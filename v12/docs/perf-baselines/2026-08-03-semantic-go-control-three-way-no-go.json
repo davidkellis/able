@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "kind": "semantic-go-control-three-way-gate",
+  "date": "2026-08-03",
+  "decision": "no-go",
+  "production_change_retained": false,
+  "diagnostic_controls_retained": true,
+  "reason": "Fib generated Able is faster than semantic Go, while Matrix's 4.41% residual is below 5%, crosses parity across paired cohorts, and exposes no distinct material assembly rule.",
+  "go_version": "go version go1.26.5 linux/amd64",
+  "protocol": {
+    "cpu": 2,
+    "gomaxprocs": 1,
+    "timeout_seconds": 55,
+    "quiet_samples_before_each_cohort": 3,
+    "max_busy_percent": 5,
+    "max_iowait_percent": 5,
+    "executed_cohorts_per_application": 6,
+    "accepted_cohorts_per_application": 5,
+    "lane_order": "six-order Latin square",
+    "application_order": "reversed on alternate rounds",
+    "spread_limit_percent": 15,
+    "timed_processes": 36,
+    "verified_processes": 36,
+    "failures": 0,
+    "timeouts": 0,
+    "preflight_attempts": [
+      8,
+      1,
+      4,
+      4,
+      22,
+      2,
+      4,
+      1,
+      1,
+      1,
+      3,
+      23
+    ]
+  },
+  "applications": [
+    {
+      "benchmark": "fib",
+      "argument": "45",
+      "dependency_count": 96,
+      "contains_interpreter_dependency": false,
+      "public_verifier": "passed",
+      "generated_compiled_go_sha256": "3eaf44e3c411f57f8e0a22817c5b43c97588eec0df54302a51d1e2c4a7ed8782",
+      "semantic_source_sha256": "77b4fba0089fc54ba979254940bb64af08528bb4ae8711a4ec033fd157ca9c15",
+      "semantic_test_sha256": "87b7f0defbc07254139d3e1b4a9a373a6c7b8ef4192a4e1ba5960e7a12700bd5",
+      "public_go_source_sha256": "d35840666fee5c1c2c45f44086e1c379331fb844bbba93e8542d8a848898d705",
+      "overflow_process_parity": {
+        "argument": "47",
+        "able_exit_status": 1,
+        "semantic_go_exit_status": 1,
+        "able_stdout_bytes": 0,
+        "semantic_go_stdout_bytes": 0,
+        "stderr": "integer overflow"
+      },
+      "rejected_cohort": {
+        "round": 3,
+        "reason": "The maximum sample occurred in every lane and made the Able lane spread 52.51%; removing the whole cohort leaves all lane spreads below 8%."
+      },
+      "accepted": {
+        "rounds": [
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "able_mean_seconds": 3.499251,
+        "able_geometric_mean_seconds": 3.498212,
+        "able_spread_percent": 7.62,
+        "semantic_go_mean_seconds": 3.576845,
+        "semantic_go_geometric_mean_seconds": 3.575758,
+        "semantic_go_spread_percent": 7.36,
+        "public_go_mean_seconds": 3.191379,
+        "public_go_geometric_mean_seconds": 3.190931,
+        "public_go_spread_percent": 4.56,
+        "able_to_semantic_geometric_paired_ratio": 0.978313,
+        "able_to_semantic_paired_range": [
+          0.94446,
+          1.020306
+        ],
+        "able_to_public_geometric_paired_ratio": 1.096298,
+        "semantic_to_public_geometric_paired_ratio": 1.1206
+      },
+      "unfiltered": {
+        "cohorts": 6,
+        "able_to_semantic_geometric_paired_ratio": 1.017187,
+        "able_to_public_geometric_paired_ratio": 1.138445,
+        "semantic_to_public_geometric_paired_ratio": 1.119209
+      },
+      "assembly": {
+        "able_text_bytes": 229,
+        "semantic_text_bytes": 200,
+        "public_text_bytes": 84,
+        "able_static_instructions": 68,
+        "semantic_static_instructions": 61,
+        "public_static_instructions": 27,
+        "able_static_branches": 6,
+        "semantic_static_branches": 7,
+        "public_static_branches": 3,
+        "able_static_calls": 6,
+        "semantic_static_calls": 4,
+        "public_static_calls": 3,
+        "able_objdump_sha256": "5f6787ed5b3ed447ea352658004b8a0163b6a25a2fc657db9d2c49031e5ba163",
+        "semantic_objdump_sha256": "a13aea68477ec6bef280a38c1692e0bf937d19bbca1575ddb5e8988b370ca654",
+        "public_objdump_sha256": "d46869d034097337486507deddc693a75d081e89edf6659777c79c67cad31c53"
+      },
+      "ssa": {
+        "able_sha256": "3d97e6250a147b786b8ffb641b02123ee0a3b8cc400f1fb7083c909a5a420070",
+        "semantic_sha256": "7f4fcafd8c8d6351eb1fb5a8c63f9a2ec427fb05cd90b9ade1d74080bb7ab06a",
+        "public_sha256": "cfa35bda259bfc487967e416e82d22de84f4bb2f13d3f654038ad2478e117747"
+      }
+    },
+    {
+      "benchmark": "matrixmultiply",
+      "argument": "1000",
+      "dependency_count": 96,
+      "contains_interpreter_dependency": false,
+      "public_verifier": "passed",
+      "generated_compiled_go_sha256": "153ac9c84d1c4999f2b649c75656f409fed73ebe20d6442dc603b81e598eeefa",
+      "semantic_source_sha256": "13df32df6f7a30c32aadf7b98b33c9020fbfbb48f29309f2a6952d776deb0527",
+      "semantic_test_sha256": "4bdff940d9ed508891073dccd9139810082e5110bb78d0f3e7daa5d5fd010ec7",
+      "public_go_source_sha256": "4b77c1e4f0add1763c830c9da22a9d92c43d14e48432bab021e2146e3ccb1e42",
+      "rejected_cohort": {
+        "round": 4,
+        "reason": "The public lane's farthest observation from its median made its spread 15.96%; removing the whole cohort leaves all lane spreads below 10%."
+      },
+      "accepted": {
+        "rounds": [
+          1,
+          2,
+          3,
+          5,
+          6
+        ],
+        "able_mean_seconds": 1.062583,
+        "able_geometric_mean_seconds": 1.061985,
+        "able_spread_percent": 8.13,
+        "semantic_go_mean_seconds": 1.017526,
+        "semantic_go_geometric_mean_seconds": 1.017106,
+        "semantic_go_spread_percent": 9.31,
+        "public_go_mean_seconds": 1.003681,
+        "public_go_geometric_mean_seconds": 1.003461,
+        "public_go_spread_percent": 5.48,
+        "able_to_semantic_geometric_paired_ratio": 1.044124,
+        "able_to_semantic_paired_range": [
+          0.979671,
+          1.083669
+        ],
+        "able_to_public_geometric_paired_ratio": 1.058322,
+        "semantic_to_public_geometric_paired_ratio": 1.013598
+      },
+      "unfiltered": {
+        "cohorts": 6,
+        "able_to_semantic_geometric_paired_ratio": 1.030996,
+        "able_to_public_geometric_paired_ratio": 1.032781,
+        "semantic_to_public_geometric_paired_ratio": 1.001732
+      },
+      "assembly": {
+        "able_text_bytes": 1765,
+        "semantic_text_bytes": 1701,
+        "public_text_bytes": 812,
+        "able_static_instructions": 398,
+        "semantic_static_instructions": 402,
+        "public_static_instructions": 189,
+        "able_static_branches": 40,
+        "semantic_static_branches": 45,
+        "public_static_branches": 27,
+        "able_static_calls": 29,
+        "semantic_static_calls": 29,
+        "public_static_calls": 15,
+        "able_objdump_sha256": "8f908420cb86f34a0675a1c448df83347f86a8eaf29c654379ae3ba284c99837",
+        "semantic_objdump_sha256": "2ae967d02f311fb7fa2e3f805f0267e35e2d5766ec687520e9ef84a29981d2e8",
+        "public_objdump_sha256": "9eaa9d06bd0e5169d4a475ca6d61a94c9b3a8233c88f9c57b3a6196f1b237aaf"
+      },
+      "ssa": {
+        "able_sha256": "723d618e1cdd343044d90f862c7fb4648768747351a8bced8a9848402a3990c2",
+        "semantic_sha256": "488d2d94be72d746f9793eafa598b6e840fb8266e100ad91fd25dc1e50bbd8b7",
+        "public_sha256": "88b19fb4dbf890914b8758d987e5cdf17ce05075ac14246892bafa82ea4e0e65"
+      },
+      "native_inner_arithmetic": [
+        "MULSD",
+        "ADDSD"
+      ]
+    }
+  ],
+  "candidate_admission": {
+    "compiler_candidate_admitted": false,
+    "third_unlike_application_opened": false,
+    "threshold_percent": 5,
+    "reason": "Neither application has a stable generated-over-semantic residual of at least 5%."
+  },
+  "artifacts": {
+    "raw": "v12/docs/perf-baselines/2026-08-03-semantic-go-control-three-way-no-go-raw.json",
+    "raw_sha256": "2e76343f352e69b85d7d8af5e680beb03ed1832857c57a4a4c4cab70c8d0e45d",
+    "record": "v12/docs/perf-baselines/2026-08-03-semantic-go-control-three-way-no-go.md"
+  },
+  "host_safety": {
+    "workspace_root": "/var/tmp",
+    "serial_builds": true,
+    "go_build_gomemlimit": "1GiB",
+    "generated_ssa_gomemlimit": "4GiB",
+    "gogc": 50,
+    "gomaxprocs": 1,
+    "product_build_cgroup_memory_high": "4G",
+    "product_build_cgroup_memory_max": "6G",
+    "available_memory_gib": 46,
+    "task_files_under_tmp": 0,
+    "memory_warning": false,
+    "killed_process": false,
+    "workspace_kib_removed": 655332,
+    "workspace_removed": true,
+    "workspace_recoverable": false
+  },
+  "production_changes": [],
+  "stdlib_changed": false,
+  "wasm_changed": false,
+  "next": {
+    "tranche": "compiled-comparator-equivalence-audit",
+    "goal": "Classify the 47 stable strict compiled rows by semantic comparator equivalence and launch-floor dominance before selecting another compiler candidate.",
+    "admission_rule": "Only a shared semantics-aligned residual material in at least three unlike sustained applications may enter implementation."
+  }
+}

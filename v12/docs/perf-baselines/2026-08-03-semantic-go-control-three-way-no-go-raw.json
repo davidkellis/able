@@ -1,0 +1,447 @@
+{
+  "schema": 1,
+  "cpu": 2,
+  "rounds_requested": 6,
+  "lane_orders": [
+    [
+      "able",
+      "semantic_go",
+      "public_go"
+    ],
+    [
+      "semantic_go",
+      "public_go",
+      "able"
+    ],
+    [
+      "public_go",
+      "able",
+      "semantic_go"
+    ],
+    [
+      "public_go",
+      "semantic_go",
+      "able"
+    ],
+    [
+      "semantic_go",
+      "able",
+      "public_go"
+    ],
+    [
+      "able",
+      "public_go",
+      "semantic_go"
+    ]
+  ],
+  "cohorts": [
+    {
+      "round": 1,
+      "application": "fib",
+      "preflight": {
+        "attempt": 8,
+        "output": "CPU 2 sample 1/3: busy=3.03% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 2/3: busy=2.02% iowait=2.02% (limits busy<=5% iowait<=5%)\nCPU 2 sample 3/3: busy=3.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 2 passed the quiet-host preflight"
+      },
+      "runs": [
+        {
+          "lane": "able",
+          "wall_seconds": 3.53251263,
+          "user_seconds": 3.516238,
+          "system_seconds": 0.003957000000000002,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        },
+        {
+          "lane": "semantic_go",
+          "wall_seconds": 3.598953336,
+          "user_seconds": 3.5856200000000005,
+          "system_seconds": 0.0019949999999999968,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        },
+        {
+          "lane": "public_go",
+          "wall_seconds": 3.110733242,
+          "user_seconds": 3.0997399999999997,
+          "system_seconds": 0.0029900000000000065,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "application": "matrixmultiply",
+      "preflight": {
+        "attempt": 1,
+        "output": "CPU 2 sample 1/3: busy=2.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 2/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 3/3: busy=1.01% iowait=1.01% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 2 passed the quiet-host preflight"
+      },
+      "runs": [
+        {
+          "lane": "able",
+          "wall_seconds": 1.03684995,
+          "user_seconds": 1.022468,
+          "system_seconds": 0.009945999999999983,
+          "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+          "stdout_bytes": 19
+        },
+        {
+          "lane": "semantic_go",
+          "wall_seconds": 1.058365554,
+          "user_seconds": 1.038494,
+          "system_seconds": 0.013899999999999996,
+          "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+          "stdout_bytes": 19
+        },
+        {
+          "lane": "public_go",
+          "wall_seconds": 1.02394389,
+          "user_seconds": 1.0050059999999998,
+          "system_seconds": 0.009950000000000014,
+          "stdout_sha256": "0dfcf69f5c73589f22465d7054ec20cd1aa43a7a1829c57673b147a49290fc13",
+          "stdout_bytes": 11
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "application": "matrixmultiply",
+      "preflight": {
+        "attempt": 4,
+        "output": "CPU 2 sample 1/3: busy=3.03% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 2/3: busy=5.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 3/3: busy=3.03% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 2 passed the quiet-host preflight"
+      },
+      "runs": [
+        {
+          "lane": "semantic_go",
+          "wall_seconds": 1.029200007,
+          "user_seconds": 1.0122300000000006,
+          "system_seconds": 0.012940000000000007,
+          "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+          "stdout_bytes": 19
+        },
+        {
+          "lane": "public_go",
+          "wall_seconds": 0.987497097,
+          "user_seconds": 0.9712520000000016,
+          "system_seconds": 0.011962000000000028,
+          "stdout_sha256": "0dfcf69f5c73589f22465d7054ec20cd1aa43a7a1829c57673b147a49290fc13",
+          "stdout_bytes": 11
+        },
+        {
+          "lane": "able",
+          "wall_seconds": 1.108922292,
+          "user_seconds": 1.0894359999999992,
+          "system_seconds": 0.012903999999999971,
+          "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+          "stdout_bytes": 19
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "application": "fib",
+      "preflight": {
+        "attempt": 4,
+        "output": "CPU 2 sample 1/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 2/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 3/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 2 passed the quiet-host preflight"
+      },
+      "runs": [
+        {
+          "lane": "semantic_go",
+          "wall_seconds": 3.632145917,
+          "user_seconds": 3.6182080000000028,
+          "system_seconds": 0.003978999999999955,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        },
+        {
+          "lane": "public_go",
+          "wall_seconds": 3.201584762,
+          "user_seconds": 3.1893910000000005,
+          "system_seconds": 0.003966000000000025,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        },
+        {
+          "lane": "able",
+          "wall_seconds": 3.640441721,
+          "user_seconds": 3.6283020000000015,
+          "system_seconds": 0.0009730000000000016,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "application": "fib",
+      "preflight": {
+        "attempt": 22,
+        "output": "CPU 2 sample 1/3: busy=2.02% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 2/3: busy=2.97% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 3/3: busy=3.03% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 2 passed the quiet-host preflight"
+      },
+      "runs": [
+        {
+          "lane": "public_go",
+          "wall_seconds": 3.75234406,
+          "user_seconds": 3.7301610000000025,
+          "system_seconds": 0.002969999999999917,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        },
+        {
+          "lane": "able",
+          "wall_seconds": 5.15858155,
+          "user_seconds": 5.097265000000004,
+          "system_seconds": 0.0068870000000000875,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        },
+        {
+          "lane": "semantic_go",
+          "wall_seconds": 4.173639449,
+          "user_seconds": 4.147973999999998,
+          "system_seconds": 0.006946000000000008,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "application": "matrixmultiply",
+      "preflight": {
+        "attempt": 2,
+        "output": "CPU 2 sample 1/3: busy=3.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 2/3: busy=3.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 3/3: busy=4.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 2 passed the quiet-host preflight"
+      },
+      "runs": [
+        {
+          "lane": "public_go",
+          "wall_seconds": 1.021259347,
+          "user_seconds": 1.0024900000000017,
+          "system_seconds": 0.013915999999999928,
+          "stdout_sha256": "0dfcf69f5c73589f22465d7054ec20cd1aa43a7a1829c57673b147a49290fc13",
+          "stdout_bytes": 11
+        },
+        {
+          "lane": "able",
+          "wall_seconds": 1.025555197,
+          "user_seconds": 1.0037650000000014,
+          "system_seconds": 0.01689699999999994,
+          "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+          "stdout_bytes": 19
+        },
+        {
+          "lane": "semantic_go",
+          "wall_seconds": 0.968268129,
+          "user_seconds": 0.9485720000000057,
+          "system_seconds": 0.01589099999999999,
+          "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+          "stdout_bytes": 19
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "application": "matrixmultiply",
+      "preflight": {
+        "attempt": 4,
+        "output": "CPU 2 sample 1/3: busy=5.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 2/3: busy=4.95% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 3/3: busy=2.04% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 2 passed the quiet-host preflight"
+      },
+      "runs": [
+        {
+          "lane": "public_go",
+          "wall_seconds": 1.125737113,
+          "user_seconds": 1.096613000000005,
+          "system_seconds": 0.021835999999999967,
+          "stdout_sha256": "0dfcf69f5c73589f22465d7054ec20cd1aa43a7a1829c57673b147a49290fc13",
+          "stdout_bytes": 11
+        },
+        {
+          "lane": "semantic_go",
+          "wall_seconds": 1.063205018,
+          "user_seconds": 1.0358329999999967,
+          "system_seconds": 0.020850999999999953,
+          "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+          "stdout_bytes": 19
+        },
+        {
+          "lane": "able",
+          "wall_seconds": 1.02895961,
+          "user_seconds": 1.0105950000000021,
+          "system_seconds": 0.012920000000000043,
+          "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+          "stdout_bytes": 19
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "application": "fib",
+      "preflight": {
+        "attempt": 1,
+        "output": "CPU 2 sample 1/3: busy=4.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 2/3: busy=2.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 3/3: busy=4.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 2 passed the quiet-host preflight"
+      },
+      "runs": [
+        {
+          "lane": "public_go",
+          "wall_seconds": 3.152079414,
+          "user_seconds": 3.1409160000000043,
+          "system_seconds": 0.0029920000000001057,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        },
+        {
+          "lane": "semantic_go",
+          "wall_seconds": 3.411942358,
+          "user_seconds": 3.4004580000000004,
+          "system_seconds": 0.0009900000000000464,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        },
+        {
+          "lane": "able",
+          "wall_seconds": 3.481224014,
+          "user_seconds": 3.4662059999999997,
+          "system_seconds": 0.004951000000000039,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "application": "fib",
+      "preflight": {
+        "attempt": 1,
+        "output": "CPU 2 sample 1/3: busy=0.00% iowait=2.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 2/3: busy=3.03% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 3/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 2 passed the quiet-host preflight"
+      },
+      "runs": [
+        {
+          "lane": "semantic_go",
+          "wall_seconds": 3.578199313,
+          "user_seconds": 3.5656469999999985,
+          "system_seconds": 0.002989999999999937,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        },
+        {
+          "lane": "able",
+          "wall_seconds": 3.382533766,
+          "user_seconds": 3.3712750000000042,
+          "system_seconds": 0.0019770000000000065,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        },
+        {
+          "lane": "public_go",
+          "wall_seconds": 3.252446993,
+          "user_seconds": 3.2410739999999976,
+          "system_seconds": 0.001990999999999965,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "application": "matrixmultiply",
+      "preflight": {
+        "attempt": 1,
+        "output": "CPU 2 sample 1/3: busy=3.06% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 2/3: busy=3.03% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 3/3: busy=3.03% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 2 passed the quiet-host preflight"
+      },
+      "runs": [
+        {
+          "lane": "semantic_go",
+          "wall_seconds": 1.013847264,
+          "user_seconds": 0.9952109999999976,
+          "system_seconds": 0.013897999999999966,
+          "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+          "stdout_bytes": 19
+        },
+        {
+          "lane": "able",
+          "wall_seconds": 1.038465137,
+          "user_seconds": 1.0160000000000053,
+          "system_seconds": 0.016861000000000015,
+          "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+          "stdout_bytes": 19
+        },
+        {
+          "lane": "public_go",
+          "wall_seconds": 0.970773711,
+          "user_seconds": 0.9523470000000032,
+          "system_seconds": 0.01390799999999981,
+          "stdout_sha256": "0dfcf69f5c73589f22465d7054ec20cd1aa43a7a1829c57673b147a49290fc13",
+          "stdout_bytes": 11
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "application": "matrixmultiply",
+      "preflight": {
+        "attempt": 3,
+        "output": "CPU 2 sample 1/3: busy=2.04% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 2/3: busy=3.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 3/3: busy=4.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 2 passed the quiet-host preflight"
+      },
+      "runs": [
+        {
+          "lane": "able",
+          "wall_seconds": 1.103121998,
+          "user_seconds": 1.0826140000000066,
+          "system_seconds": 0.015929000000000082,
+          "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+          "stdout_bytes": 19
+        },
+        {
+          "lane": "public_go",
+          "wall_seconds": 1.01493045,
+          "user_seconds": 1.0016739999999942,
+          "system_seconds": 0.008945999999999898,
+          "stdout_sha256": "0dfcf69f5c73589f22465d7054ec20cd1aa43a7a1829c57673b147a49290fc13",
+          "stdout_bytes": 11
+        },
+        {
+          "lane": "semantic_go",
+          "wall_seconds": 1.01795076,
+          "user_seconds": 0.9987689999999958,
+          "system_seconds": 0.014895000000000103,
+          "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+          "stdout_bytes": 19
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "application": "fib",
+      "preflight": {
+        "attempt": 23,
+        "output": "CPU 2 sample 1/3: busy=2.02% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 2/3: busy=3.96% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 2 sample 3/3: busy=2.02% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 2 passed the quiet-host preflight"
+      },
+      "runs": [
+        {
+          "lane": "able",
+          "wall_seconds": 3.45954193,
+          "user_seconds": 3.4451070000000072,
+          "system_seconds": 0.003975000000000062,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        },
+        {
+          "lane": "public_go",
+          "wall_seconds": 3.240050118,
+          "user_seconds": 3.224636999999987,
+          "system_seconds": 0.004977999999999927,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        },
+        {
+          "lane": "semantic_go",
+          "wall_seconds": 3.662983001,
+          "user_seconds": 3.6484179999999924,
+          "system_seconds": 0.0019970000000000265,
+          "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+          "stdout_bytes": 11
+        }
+      ]
+    }
+  ]
+}

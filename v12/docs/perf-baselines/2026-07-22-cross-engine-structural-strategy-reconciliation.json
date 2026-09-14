@@ -104,75 +104,75 @@
       "rows": [
         {
           "benchmark": "fixed_width_128",
-          "current_seconds": 9.172,
-          "current_target_excess_seconds": 8.805263158,
+          "current_seconds": 8.498,
+          "current_target_excess_seconds": 8.145157895,
           "family": "wide-numeric",
-          "modeled_seconds": 0.084,
+          "modeled_seconds": 0.08,
           "modeled_target_excess_seconds": 0.0,
           "passes_materiality_gate": true,
           "phase_one_governing": true,
-          "target_budget_seconds": 0.36673684210526314,
+          "target_budget_seconds": 0.35284210526315785,
           "target_excess_reduction_percent": 100.0
         },
         {
           "benchmark": "distance_field",
-          "current_seconds": 6.26,
-          "current_target_excess_seconds": 5.919157895,
+          "current_seconds": 5.832,
+          "current_target_excess_seconds": 5.494842105,
           "family": "float-numeric",
-          "modeled_seconds": 0.06,
+          "modeled_seconds": 0.032,
           "modeled_target_excess_seconds": 0.0,
           "passes_materiality_gate": true,
           "phase_one_governing": true,
-          "target_budget_seconds": 0.34084210526315784,
+          "target_budget_seconds": 0.33715789473684205,
           "target_excess_reduction_percent": 100.0
         },
         {
           "benchmark": "concurrent_event_routing",
-          "current_seconds": 4.694,
-          "current_target_excess_seconds": 4.639684211,
+          "current_seconds": 3.106,
+          "current_target_excess_seconds": 3.073684211,
           "family": "concurrency-text",
-          "modeled_seconds": 0.034,
+          "modeled_seconds": 0.032,
           "modeled_target_excess_seconds": 0.0,
           "passes_materiality_gate": true,
           "phase_one_governing": false,
-          "target_budget_seconds": 0.054315789473684206,
+          "target_budget_seconds": 0.03231578947368421,
           "target_excess_reduction_percent": 100.0
         },
         {
           "benchmark": "word_frequency",
-          "current_seconds": 1.45,
-          "current_target_excess_seconds": 1.424315789,
+          "current_seconds": 1.454,
+          "current_target_excess_seconds": 1.435157895,
           "family": "text-map",
           "modeled_seconds": 0.032,
-          "modeled_target_excess_seconds": 0.006315789,
+          "modeled_target_excess_seconds": 0.013157895,
           "passes_materiality_gate": true,
           "phase_one_governing": true,
-          "target_budget_seconds": 0.02568421052631579,
-          "target_excess_reduction_percent": 99.556574
+          "target_budget_seconds": 0.018842105263157893,
+          "target_excess_reduction_percent": 99.083174
         },
         {
           "benchmark": "array_slice_window",
-          "current_seconds": 0.658,
-          "current_target_excess_seconds": 0.628421053,
+          "current_seconds": 0.722,
+          "current_target_excess_seconds": 0.693263158,
           "family": "array-iterator",
-          "modeled_seconds": 0.036,
-          "modeled_target_excess_seconds": 0.006421053,
+          "modeled_seconds": 0.022,
+          "modeled_target_excess_seconds": 0.0,
           "passes_materiality_gate": true,
           "phase_one_governing": true,
-          "target_budget_seconds": 0.029578947368421052,
-          "target_excess_reduction_percent": 98.978224
+          "target_budget_seconds": 0.028736842105263158,
+          "target_excess_reduction_percent": 100.0
         },
         {
           "benchmark": "reverse_complement",
-          "current_seconds": 4.12,
-          "current_target_excess_seconds": 4.093263158,
+          "current_seconds": 3.424,
+          "current_target_excess_seconds": 3.397789474,
           "family": "byte-text",
-          "modeled_seconds": 0.04,
-          "modeled_target_excess_seconds": 0.013263158,
+          "modeled_seconds": 0.032,
+          "modeled_target_excess_seconds": 0.005789474,
           "passes_materiality_gate": true,
           "phase_one_governing": true,
-          "target_budget_seconds": 0.026736842105263156,
-          "target_excess_reduction_percent": 99.675976
+          "target_budget_seconds": 0.026210526315789472,
+          "target_excess_reduction_percent": 99.829611
         }
       ]
     },
@@ -194,69 +194,69 @@
       "rows": [
         {
           "benchmark": "fixed_width_128",
-          "current_seconds": 9.172,
-          "current_target_excess_seconds": 8.805263158,
+          "current_seconds": 8.498,
+          "current_target_excess_seconds": 8.145157895,
           "family": "wide-numeric",
-          "modeled_seconds": 6.122017749,
-          "modeled_target_excess_seconds": 5.755280907,
+          "modeled_seconds": 5.672144225,
+          "modeled_target_excess_seconds": 5.319302119,
           "passes_materiality_gate": true,
           "proved_instruction_share_percent": 33.253186,
-          "target_excess_reduction_percent": 34.638173
+          "target_excess_reduction_percent": 34.693689
         },
         {
           "benchmark": "distance_field",
-          "current_seconds": 6.26,
-          "current_target_excess_seconds": 5.919157895,
+          "current_seconds": 5.832,
+          "current_target_excess_seconds": 5.494842105,
           "family": "float-numeric",
-          "modeled_seconds": 3.691796452,
-          "modeled_target_excess_seconds": 3.350954347,
+          "modeled_seconds": 3.439386088,
+          "modeled_target_excess_seconds": 3.102228193,
           "passes_materiality_gate": true,
           "proved_instruction_share_percent": 41.025616,
-          "target_excess_reduction_percent": 43.387989
+          "target_excess_reduction_percent": 43.542906
         },
         {
           "benchmark": "concurrent_event_routing",
-          "current_seconds": 4.694,
-          "current_target_excess_seconds": 4.639684211,
+          "current_seconds": 3.106,
+          "current_target_excess_seconds": 3.073684211,
           "family": "concurrency-text",
-          "modeled_seconds": 4.286722175,
-          "modeled_target_excess_seconds": 4.232406386,
+          "modeled_seconds": 2.836505981,
+          "modeled_target_excess_seconds": 2.804190192,
           "passes_materiality_gate": false,
           "proved_instruction_share_percent": 8.676562,
-          "target_excess_reduction_percent": 8.778137
+          "target_excess_reduction_percent": 8.767785
         },
         {
           "benchmark": "word_frequency",
-          "current_seconds": 1.45,
-          "current_target_excess_seconds": 1.424315789,
+          "current_seconds": 1.454,
+          "current_target_excess_seconds": 1.435157895,
           "family": "text-map",
-          "modeled_seconds": 1.320886049,
-          "modeled_target_excess_seconds": 1.295201838,
+          "modeled_seconds": 1.324529872,
+          "modeled_target_excess_seconds": 1.305687767,
           "passes_materiality_gate": false,
           "proved_instruction_share_percent": 8.90441,
-          "target_excess_reduction_percent": 9.064981
+          "target_excess_reduction_percent": 9.021316
         },
         {
           "benchmark": "array_slice_window",
-          "current_seconds": 0.658,
-          "current_target_excess_seconds": 0.628421053,
+          "current_seconds": 0.722,
+          "current_target_excess_seconds": 0.693263158,
           "family": "array-iterator",
-          "modeled_seconds": 0.464873815,
-          "modeled_target_excess_seconds": 0.435294868,
+          "modeled_seconds": 0.510089506,
+          "modeled_target_excess_seconds": 0.481352664,
           "passes_materiality_gate": true,
           "proved_instruction_share_percent": 29.350484,
-          "target_excess_reduction_percent": 30.731972
+          "target_excess_reduction_percent": 30.567107
         },
         {
           "benchmark": "reverse_complement",
-          "current_seconds": 4.12,
-          "current_target_excess_seconds": 4.093263158,
+          "current_seconds": 3.424,
+          "current_target_excess_seconds": 3.397789474,
           "family": "byte-text",
-          "modeled_seconds": 3.16138058,
-          "modeled_target_excess_seconds": 3.134643738,
+          "modeled_seconds": 2.627322113,
+          "modeled_target_excess_seconds": 2.601111587,
           "passes_materiality_gate": false,
           "proved_instruction_share_percent": 23.267462,
-          "target_excess_reduction_percent": 23.419443
+          "target_excess_reduction_percent": 23.446947
         }
       ]
     }
@@ -295,7 +295,7 @@
   "sources": {
     "closure_ledger": {
       "path": "/home/david/sync/projects/able/v12/bench-performance-closure-ledger.json",
-      "sha256": "8bc6bcb6e47b1676e1b72b12bb0995f8f0494432f46fc250184d4fe2a507e282"
+      "sha256": "ea8e936cf1543228fccaf7cecc33c3aee198aa7f0715043db070b9aa099b628d"
     },
     "compiled_boundary_census": {
       "path": "/home/david/sync/projects/able/v12/docs/perf-baselines/2026-07-22-compiled-full-typed-semantic-boundary-census.json",
@@ -307,19 +307,19 @@
     },
     "evidence": {
       "path": "/home/david/sync/projects/able/v12/bench-cross-engine-structural-strategy.json",
-      "sha256": "5abd35f0c814e0e0ce2c0da628bb3fbed42c89f31435cb989a793e3d98c0b969"
+      "sha256": "e599b60d033f92de134b1da03fd9edf23e80d2f8f40d9f6edbb2f7d5c9dc431d"
     },
     "frontier": {
       "path": "/home/david/sync/projects/able/v12/docs/perf-baselines/2026-07-20-cross-mode-performance-frontier.json",
-      "sha256": "96dcfc3a443b0f5de892b229a9e2a40789087c6558dbac3f58da46ce9245c25e"
+      "sha256": "c5077f06e2af55bf5d6ef1d4ae9bec2064048844299a0e9480e4268229291be0"
     },
     "native_tier_budget": {
       "path": "/home/david/sync/projects/able/v12/docs/perf-baselines/2026-07-22-bytecode-native-hot-tier-design-budget.json",
-      "sha256": "4c903dffcd1cc6e5d3e498f12a276a780412a0f1a723f41263b67fd453f8f5bf"
+      "sha256": "b5dbbb00aebd9e64fcc959e9090e9d6f05ecc8f95b60e347f62c3c7cb75a343e"
     }
   },
   "summary": {
-    "bytecode_target_excess_seconds": 268.726526316,
+    "bytecode_target_excess_seconds": 238.689368426,
     "closure_count": 23,
     "concrete_admitted_route_count": 0,
     "decision": "portable-backend-performance-capable-but-no-concrete-mechanism",
@@ -330,7 +330,7 @@
     "prototype_admitted": false,
     "selected_rows": 132,
     "target_misses": 119,
-    "total_target_excess_seconds": 274.67726315789474
+    "total_target_excess_seconds": 242.32105263157897
   },
   "target_guards": [
     {

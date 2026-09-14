@@ -1,0 +1,367 @@
+{
+  "cleanup": {
+    "removed_task_workspace_approx_mib": 546,
+    "removed_validation_pycache": true,
+    "task_path_remaining": false
+  },
+  "decision": "retain-evidence-no-performance-code",
+  "generated_at": "2026-08-03T06:18:01.398835+00:00",
+  "kind": "compiled-target-guard-quiet-paired-revalidation",
+  "next": {
+    "importance": "This resumes native-carrier and semantic-boundary optimization without using a two-program coincidence or repeating a closed benchmark-family experiment.",
+    "tranche": "fib-matrix-binarytrees-shared-owner-profile",
+    "what": "Collect current main-phase CPU and allocation profiles for Fib, Matrix Multiply, and Binary Trees; advance only one exact generated/runtime owner material in all three, and preserve Binary Trees in balanced A/B/Go measurements.",
+    "why": "Fib and Matrix Multiply are durable target misses, while Binary Trees is a materially long native-carrier control that now beats Go; the three unlike shapes can distinguish a general owner from miss-only coincidence."
+  },
+  "protocol": {
+    "cpu_pool": "5,4,7,14",
+    "go_memory_guard": "GOMEMLIMIT=1GiB, GOGC=50",
+    "go_version": "go version go1.26.5 linux/amd64",
+    "initial_quiet_gate": {
+      "interval_seconds": 1,
+      "max_busy_percent": 5,
+      "max_iowait_percent": 5,
+      "samples": 5
+    },
+    "logical_cpu_contracts": {
+      "binarytrees": 4,
+      "fib": 1,
+      "matrixmultiply": 1,
+      "pidigits": 1
+    },
+    "minimum_available_gib": 24,
+    "ordering": "Able-first on odd pairs; Go-first on even pairs; application order reversed on even pairs",
+    "pair_count": 10,
+    "process_count": 80,
+    "resumed_final_pair": {
+      "intrusion_max_busy_percent": 15,
+      "reason": "A newly launched MarketLab DuckDB refresh was detected before pair 10; no pair-10 sample had started.",
+      "same_cpu_pool": true,
+      "settle_seconds": 10
+    },
+    "strict_build_argument": "--no-fallbacks",
+    "work_storage": "disk-backed /var/tmp"
+  },
+  "raw_evidence": {
+    "path": "2026-08-03-compiled-target-guard-quiet-paired-revalidation-retained-raw.json",
+    "sha256": "28fb2157ab2f7ab9c3f50df80de1fa18e6c0d2158893ada9860e4e47ec95f866"
+  },
+  "rows": [
+    {
+      "able_first_ratio": 1.1103708107267378,
+      "able_mean_seconds": 3.4650782956,
+      "able_samples_seconds": [
+        3.648877143,
+        3.693410654,
+        3.650455451,
+        3.315707347,
+        3.279726107,
+        3.638545104,
+        3.480329015,
+        3.272086003,
+        3.273644629,
+        3.398001503
+      ],
+      "able_to_go_ratio": 1.0900130182808825,
+      "all_verified": true,
+      "artifact": {
+        "binary": {
+          "matches_prior_corpus": false,
+          "path_sensitive_fingerprint_confirmed": true,
+          "prior_sha256": "22f9e89a8b00c97689db03eb2352ce19152ef10c91b84424bc79d5c520b42a2e",
+          "prior_size_bytes": 12496152,
+          "sha256": "b7abfe52b4272a4aba4f6094a290d6ced715c1da8ebfbbc4597725761f7f1afa",
+          "size_bytes": 12492000,
+          "size_change_percent": -0.03322622836213762
+        },
+        "contains_interpreter_dependency": false,
+        "dependency_count": 96,
+        "generated_tree": {
+          "file_count": 1718,
+          "matches_prior_corpus": true,
+          "sha256": "b76f27c4dc6f73a6deac24e054d9294425fe467f92a739c9d9514d2bf526ec20",
+          "size_bytes": 27981828
+        }
+      },
+      "benchmark": "fib",
+      "display_name": "Fib",
+      "go_first_ratio": 1.0703712693538507,
+      "go_mean_seconds": 3.1789329461999998,
+      "go_samples_seconds": [
+        3.088541693,
+        3.463969366,
+        3.396346753,
+        3.425078689,
+        3.025500252,
+        3.10052053,
+        3.067503112,
+        3.049180665,
+        3.032237867,
+        3.140450535
+      ],
+      "meets_95_percent_of_go_target": false,
+      "order_ratio_spread_percent": 3.73697823532142,
+      "paired_geometric_mean_ratio": 1.0901870649055767,
+      "paired_ratio_95_percent_ci": {
+        "high": 1.1351454411658553,
+        "low": 1.047009302408663
+      },
+      "paired_ratios": [
+        1.1814239552828338,
+        1.0662365234092546,
+        1.0748182433891784,
+        0.9680674951056578,
+        1.0840277090811494,
+        1.1735271767415132,
+        1.1345804349423592,
+        1.0731033554549974,
+        1.0796133986146808,
+        1.0820108341556796
+      ],
+      "prior_corpus_ratio": 1.0837754328688858,
+      "ratio_change_percent_from_prior": 0.5755422408390443,
+      "sample_count_per_implementation": 10,
+      "target_max_ratio": 1.0526315789473684
+    },
+    {
+      "able_first_ratio": 0.9608262377160923,
+      "able_mean_seconds": 9.266191927200001,
+      "able_samples_seconds": [
+        9.314721812,
+        9.327619536,
+        9.275476775,
+        9.166062799,
+        9.050767381,
+        9.592957977,
+        9.220358416,
+        9.086223485,
+        9.23912276,
+        9.388608331
+      ],
+      "able_to_go_ratio": 0.971198172272279,
+      "all_verified": true,
+      "artifact": {
+        "binary": {
+          "matches_prior_corpus": false,
+          "path_sensitive_fingerprint_confirmed": true,
+          "prior_sha256": "09fdcb2dd5b17468d6535bfa404ffcf5b76f95e27a7b1a98794ad0c5913e1d29",
+          "prior_size_bytes": 12423608,
+          "sha256": "ca7512e532a9597803acb03c06f57474a24df8a1e222427be3b2cedbdf850199",
+          "size_bytes": 12423512,
+          "size_change_percent": -0.0007727223846676345
+        },
+        "contains_interpreter_dependency": false,
+        "dependency_count": 96,
+        "generated_tree": {
+          "file_count": 1718,
+          "matches_prior_corpus": true,
+          "sha256": "ac57ff8c4d0663ad7a9a1bc2bb17f8b12fc0b08143b6f3378479e7c9ba2140d3",
+          "size_bytes": 28530816
+        }
+      },
+      "benchmark": "binarytrees",
+      "display_name": "Binary Trees",
+      "go_first_ratio": 0.9816904045077782,
+      "go_mean_seconds": 9.5409898739,
+      "go_samples_seconds": [
+        10.143719986,
+        9.85764655,
+        9.332701072,
+        9.279131018,
+        9.383366148,
+        9.400606836,
+        9.289814234,
+        9.34136067,
+        9.830402992,
+        9.551149233
+      ],
+      "meets_95_percent_of_go_target": true,
+      "order_ratio_spread_percent": 2.1714817906389072,
+      "paired_geometric_mean_ratio": 0.9714975446503573,
+      "paired_ratio_95_percent_ci": {
+        "high": 0.9935097605736182,
+        "low": 0.9499730316859204
+      },
+      "paired_ratios": [
+        0.9182747379517422,
+        0.9462318910186529,
+        0.9938684099535037,
+        0.9878147836493886,
+        0.9645544294281971,
+        1.020461566402648,
+        0.9925234438223967,
+        0.9726873638634488,
+        0.9398518827273731,
+        0.9829820581759514
+      ],
+      "prior_corpus_ratio": 1.001461922742316,
+      "ratio_change_percent_from_prior": -3.021957179077306,
+      "sample_count_per_implementation": 10,
+      "target_max_ratio": 1.0526315789473684
+    },
+    {
+      "able_first_ratio": 1.1261043845229664,
+      "able_mean_seconds": 1.0151488299,
+      "able_samples_seconds": [
+        1.024711383,
+        1.041617811,
+        0.999344196,
+        0.986912607,
+        0.988980109,
+        1.058308146,
+        0.983131065,
+        0.989585449,
+        1.060904436,
+        1.017993097
+      ],
+      "able_to_go_ratio": 1.1300767166179,
+      "all_verified": true,
+      "artifact": {
+        "binary": {
+          "matches_prior_corpus": false,
+          "path_sensitive_fingerprint_confirmed": true,
+          "prior_sha256": "94d5206536898c54e9a65faa303fd593ae9d6288400726f35b6d5e117d585935",
+          "prior_size_bytes": 12554952,
+          "sha256": "e8be64254aaa7d7d33c3e3748f145c3a75ca5ea9ed6055d22b913b88fe235473",
+          "size_bytes": 12554880,
+          "size_change_percent": -0.0005734788950162439
+        },
+        "contains_interpreter_dependency": false,
+        "dependency_count": 96,
+        "generated_tree": {
+          "file_count": 1718,
+          "matches_prior_corpus": true,
+          "sha256": "24151d667335f5359e292cb0c93e184fb4ed63a6f4e486b2a362d1d6ff19ef64",
+          "size_bytes": 28011741
+        }
+      },
+      "benchmark": "matrixmultiply",
+      "display_name": "Matrix Multiply",
+      "go_first_ratio": 1.1340477433026233,
+      "go_mean_seconds": 0.89830081,
+      "go_samples_seconds": [
+        0.888490935,
+        0.89198453,
+        0.890338408,
+        0.888149371,
+        0.899501907,
+        0.90907665,
+        0.886148093,
+        0.883701585,
+        0.926286574,
+        0.919330047
+      ],
+      "meets_95_percent_of_go_target": false,
+      "order_ratio_spread_percent": 0.7053838781581279,
+      "paired_geometric_mean_ratio": 1.1297715815900902,
+      "paired_ratio_95_percent_ci": {
+        "high": 1.1479308482119377,
+        "low": 1.1118995787566117
+      },
+      "paired_ratios": [
+        1.1533166435738593,
+        1.1677532243748667,
+        1.1224318607627675,
+        1.111201155148935,
+        1.0994752777105563,
+        1.164157220406002,
+        1.1094433004664832,
+        1.11981857427584,
+        1.1453306846699474,
+        1.1073205975611933
+      ],
+      "prior_corpus_ratio": 1.2535816618911175,
+      "ratio_change_percent_from_prior": -9.852165920080669,
+      "sample_count_per_implementation": 10,
+      "target_max_ratio": 1.0526315789473684
+    },
+    {
+      "able_first_ratio": 0.9324516606975609,
+      "able_mean_seconds": 1.0803238878,
+      "able_samples_seconds": [
+        1.076852668,
+        1.075603952,
+        1.067694279,
+        1.073572411,
+        1.083256127,
+        1.0831778,
+        1.078690201,
+        1.065380062,
+        1.124714127,
+        1.074297251
+      ],
+      "able_to_go_ratio": 0.9351719119182503,
+      "all_verified": true,
+      "artifact": {
+        "binary": {
+          "matches_prior_corpus": false,
+          "path_sensitive_fingerprint_confirmed": true,
+          "prior_sha256": "4f98119bc9be8daea4f7a327126518d745dd179c9655c56834ea1214045d01e0",
+          "prior_size_bytes": 12881240,
+          "sha256": "9cc60bb36867dd5df7364c19bb38ddf8561dec73be46c88cc5de758ba4949f70",
+          "size_bytes": 12881144,
+          "size_change_percent": -0.0007452698653209744
+        },
+        "contains_interpreter_dependency": false,
+        "dependency_count": 96,
+        "generated_tree": {
+          "file_count": 1722,
+          "matches_prior_corpus": true,
+          "sha256": "985f18cfc9cd11007b153ed6e62131c40ef60054660b9673ef134955cbf787e5",
+          "size_bytes": 28177295
+        }
+      },
+      "benchmark": "pidigits",
+      "display_name": "Pi Digits",
+      "go_first_ratio": 0.9379383108059697,
+      "go_mean_seconds": 1.1552142168,
+      "go_samples_seconds": [
+        1.146257518,
+        1.142277401,
+        1.137488479,
+        1.138307641,
+        1.162539735,
+        1.154348936,
+        1.148253842,
+        1.140648066,
+        1.230113468,
+        1.151907082
+      ],
+      "meets_95_percent_of_go_target": true,
+      "order_ratio_spread_percent": 0.5884112109687534,
+      "paired_geometric_mean_ratio": 0.9353040617216134,
+      "paired_ratio_95_percent_ci": {
+        "high": 0.9412916354827892,
+        "low": 0.9293545750295181
+      },
+      "paired_ratios": [
+        0.9394509096689736,
+        0.9416311231040453,
+        0.9386418400814414,
+        0.9431302859891811,
+        0.9318013779546211,
+        0.9383452145357198,
+        0.939417889620264,
+        0.9340129473379566,
+        0.9143173831180262,
+        0.9326249206965116
+      ],
+      "prior_corpus_ratio": 1.1416729464958555,
+      "ratio_change_percent_from_prior": -18.087582368612676,
+      "sample_count_per_implementation": 10,
+      "target_max_ratio": 1.0526315789473684
+    }
+  ],
+  "schema_version": 1,
+  "summary": {
+    "failures": 0,
+    "interpreter_free_dependency_graphs": 4,
+    "matching_generated_trees": 4,
+    "reason_no_profile": "Only Fib and Matrix Multiply miss the target; fewer than three unlike regressions remain in this control cohort.",
+    "shared_regression_owner_gate_reached": false,
+    "target_misses": 2,
+    "target_passes": 2,
+    "timeouts": 0,
+    "verified_processes": 80
+  }
+}

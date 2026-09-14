@@ -45,7 +45,7 @@ class CrossEngineStructuralStrategyTests(unittest.TestCase):
         self.assertEqual(summary["target_misses"], 119)
         self.assertAlmostEqual(
             summary["total_target_excess_seconds"],
-            274.67726315789474,
+            242.32105263157897,
         )
 
     def test_typed_specialization_fails_every_row_gate(self) -> None:

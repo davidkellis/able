@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "kind": "able-bytecode-semanticruntime-m4p-image-preparation-feasibility",
+  "date": "2026-08-03",
+  "decision": "authorize-single-constructor-cache-implementation-before-m4-retry",
+  "production_execution_changed": false,
+  "production_cache_retained": false,
+  "m4_runtime_retained": false,
+  "candidate": {
+    "historical_binary_sha256": "18b2947b392e5fd905c6c439f941caadec69a6d21b45ab9fdad42ac91578b8ce",
+    "reconstruction": "34/34 historical M4 apply-patch transactions replayed over the retained M3R source in an isolated disk-backed copy",
+    "reconstructed_binary_sha256": "ee725d859c9fddb26d3c6de9f88ba54a1c88ab9718351b1a46cfa98e50952ccc",
+    "binary_hash_note": "The isolated source path changes Go line-table bytes. Focused M4 guards passed and Future Await Race selected semantic-bytecode with verified output 96:96412966:1."
+  },
+  "protocol": {
+    "cpu_affinity": 2,
+    "gomaxprocs": 2,
+    "gomemlimit": "2GiB",
+    "workspace": "disk-backed /var/tmp",
+    "active_workstation_idle_required": false,
+    "decision_repeats": 30,
+    "total_confirmation_repeats": 50,
+    "observed_m4_source": "2026-08-03-bytecode-semanticruntime-m4-no-go.json",
+    "savings_formula": "checked lowering - exact source-key verification - compact record decode and full ValidateProgram",
+    "future_guard_band_ns": 2000000
+  },
+  "cache_model": {
+    "record": "encoding/gob feasibility carrier for immutable ProgramImage",
+    "canonical_json_rejected": true,
+    "canonical_json_future_decode_ms": 12.854,
+    "canonical_json_future_savings_ms": 6.620,
+    "canonical_json_projected_change_percent": 4.80,
+    "sole_instance_constructor_preserved": true,
+    "preflight_preserved": true,
+    "production_selection_change": false,
+    "required_key_fields": [
+      "toolchain build identity",
+      "semantic manifest identity and program format",
+      "canonical entry path and execution profile",
+      "canonical selected package roots and source classes",
+      "package manifests, lockfiles, and resolver override state",
+      "sorted dependency-closure source paths and content hashes",
+      "loaded-package directory inventories",
+      "lowering options and supported host capabilities"
+    ]
+  },
+  "cohorts": [
+    {
+      "repeats": 10,
+      "decision": "authorize",
+      "future_savings_ns": 22482234
+    },
+    {
+      "repeats": 10,
+      "decision": "no-go",
+      "future_savings_ns": 13844749,
+      "note": "Missed the separate 14 ms Future guard threshold by 155251 ns; all four projected no-regression rows still passed."
+    },
+    {
+      "repeats": 30,
+      "decision": "authorize",
+      "future_savings_ns": 14402559
+    }
+  ],
+  "decision_cohort": {
+    "repeats": 30,
+    "report_sha256": "40df5ed65722a452c34d42d35845e5beb32850085c6d2c1ff0acb08299bf9193",
+    "program_format": 3,
+    "manifest_identity_sha256": "1089eed97979bb619f8ebbf03e79fa10171a483a09e866aadfc0705afd0dfd1d",
+    "applications": [
+      {
+        "name": "fixed_width_128",
+        "cache_record_bytes": 400323,
+        "checked_lowering_ns": 34696002,
+        "key_verification_ns": 432636,
+        "decode_validate_ns": 2426762,
+        "conservative_savings_ns": 31836604,
+        "projected_m4_ns": 8192163396,
+        "legacy_ns": 8868000000,
+        "projected_change_percent": -7.621071312584574,
+        "no_regression": true
+      },
+      {
+        "name": "distance_field",
+        "cache_record_bytes": 488991,
+        "checked_lowering_ns": 40352469,
+        "key_verification_ns": 631977,
+        "decode_validate_ns": 2862911,
+        "conservative_savings_ns": 36857581,
+        "projected_m4_ns": 1329142419,
+        "legacy_ns": 6206000000,
+        "projected_change_percent": -78.58294523042217,
+        "no_regression": true
+      },
+      {
+        "name": "array_slice_window",
+        "cache_record_bytes": 241430,
+        "checked_lowering_ns": 21294610,
+        "key_verification_ns": 502990,
+        "decode_validate_ns": 1454251,
+        "conservative_savings_ns": 19337369,
+        "projected_m4_ns": 670662631,
+        "legacy_ns": 692000000,
+        "projected_change_percent": -3.083434826589595,
+        "no_regression": true
+      },
+      {
+        "name": "future_await_race",
+        "cache_record_bytes": 170677,
+        "checked_lowering_ns": 15665416,
+        "key_verification_ns": 146634,
+        "decode_validate_ns": 1116223,
+        "conservative_savings_ns": 14402559,
+        "projected_m4_ns": 109597441,
+        "legacy_ns": 112000000,
+        "projected_change_percent": -2.145141964285714,
+        "no_regression": true
+      }
+    ]
+  },
+  "combined_confirmation": {
+    "repeats": 50,
+    "applications": [
+      {
+        "name": "fixed_width_128",
+        "conservative_savings_ns": 34687060,
+        "projected_m4_ns": 8189312940,
+        "legacy_ns": 8868000000
+      },
+      {
+        "name": "distance_field",
+        "conservative_savings_ns": 39974492,
+        "projected_m4_ns": 1326025508,
+        "legacy_ns": 6206000000
+      },
+      {
+        "name": "array_slice_window",
+        "conservative_savings_ns": 21099126,
+        "projected_m4_ns": 668900874,
+        "legacy_ns": 692000000
+      },
+      {
+        "name": "future_await_race",
+        "conservative_savings_ns": 15906932,
+        "projected_m4_ns": 108093068,
+        "legacy_ns": 112000000
+      }
+    ]
+  },
+  "gates": {
+    "four_unlike_applications": true,
+    "repeated_average": true,
+    "every_decision_row_no_regression": true,
+    "future_decision_guard_band_cleared": true,
+    "every_combined_row_no_regression": true,
+    "deterministic_record_and_round_trip_guard": true,
+    "source_content_manifest_inventory_and_root_invalidation_guards": true,
+    "sole_constructor_preserved": true,
+    "production_selection_change": false
+  },
+  "retained_scope": [
+    "production-neutral loader phase observation",
+    "opaque checked-program handoff binding one loader result to one typecheck",
+    "report-only image-preparation and compact-record feasibility command",
+    "determinism, round-trip, and invalidation guards"
+  ],
+  "not_retained": [
+    "production image cache",
+    "M4 scheduler or effect runtime",
+    "new instance constructor",
+    "runtime selection change",
+    "compiler, stdlib, language, dependency, carrier, or WASM change"
+  ],
+  "next": "Implement an exact-invalidated compact semantic image cache feeding the existing sole instance constructor, then verifier-backed A/B it before reconstructing M4."
+}

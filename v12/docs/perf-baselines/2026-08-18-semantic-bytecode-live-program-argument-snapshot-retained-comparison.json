@@ -1,0 +1,1407 @@
+{
+  "generated_at": "2026-08-18T07:03:01.141270Z",
+  "suite": "custom",
+  "benchmarks": [
+    "concurrent_audio_voices",
+    "concurrent_packet_codecs",
+    "concurrent_scene_tiles",
+    "concurrent_state_machines",
+    "concurrent_stateful_pipeline",
+    "concurrent_tree_folds"
+  ],
+  "modes": [
+    "semantic-bytecode"
+  ],
+  "bytecode_runtime_calls": 1,
+  "languages": [
+    "go",
+    "python",
+    "ruby"
+  ],
+  "external_results_json": "/home/david/sync/projects/benchmarks/results.json",
+  "reference_json": "/var/tmp/able-v12-program-args-20260818/interpreter-refs.json",
+  "go_reference_json": "/var/tmp/able-v12-program-args-20260818/go-refs.json",
+  "cpu_affinity": "0-15",
+  "cpu_affinity_pool": "0-15",
+  "experimental_execution_context": false,
+  "go_toolchain": {
+    "selector": null,
+    "go_version": "go version go1.26.5 linux/amd64"
+  },
+  "rows": [
+    {
+      "benchmark": "concurrent_audio_voices",
+      "mode": "semantic-bytecode",
+      "able": {
+        "benchmark": "concurrent_audio_voices",
+        "mode": "semantic-bytecode",
+        "ok_runs": 5,
+        "timeouts": 0,
+        "failures": 0,
+        "avg_real_seconds": 1.612,
+        "avg_user_seconds": 1.546,
+        "avg_sys_seconds": 0.048,
+        "avg_gc": 9.6,
+        "samples": [
+          {
+            "run": 1,
+            "status": "ok",
+            "real_seconds": 1.88,
+            "user_seconds": 1.77,
+            "sys_seconds": 0.05,
+            "gc_count": 12.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "miss",
+            "semantic_preparation_ns": 324237442
+          },
+          {
+            "run": 2,
+            "status": "ok",
+            "real_seconds": 1.54,
+            "user_seconds": 1.48,
+            "sys_seconds": 0.05,
+            "gc_count": 9.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 9716219
+          },
+          {
+            "run": 3,
+            "status": "ok",
+            "real_seconds": 1.54,
+            "user_seconds": 1.49,
+            "sys_seconds": 0.05,
+            "gc_count": 9.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 9078047
+          },
+          {
+            "run": 4,
+            "status": "ok",
+            "real_seconds": 1.55,
+            "user_seconds": 1.49,
+            "sys_seconds": 0.05,
+            "gc_count": 9.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 5696782
+          },
+          {
+            "run": 5,
+            "status": "ok",
+            "real_seconds": 1.55,
+            "user_seconds": 1.5,
+            "sys_seconds": 0.04,
+            "gc_count": 9.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 11647946
+          }
+        ],
+        "validation": {
+          "status": "verified",
+          "verifier": "/home/david/sync/projects/benchmarks/concurrent-audio-voices/verify.rb",
+          "verified_runs": 5,
+          "failed_runs": 0,
+          "stdout_sha256": [
+            "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28"
+          ]
+        },
+        "source": {
+          "path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_audio_voices/concurrent_audio_voices.able",
+          "sha256": "b6a5d1e0d2901bd3341b02d1f3445601ef05670cb2442c9f706305f4ec8b7cad"
+        },
+        "execution_contract": {
+          "mode": "semantic-bytecode",
+          "logical_cpu_budget": 1,
+          "cpu_affinity": "0",
+          "executor_policy": "goroutine"
+        },
+        "go_toolchain": {
+          "selector": null,
+          "go_version": "go version go1.26.5 linux/amd64"
+        }
+      },
+      "execution_contract": {
+        "mode": "semantic-bytecode",
+        "logical_cpu_budget": 1,
+        "cpu_affinity": "0",
+        "executor_policy": "goroutine"
+      },
+      "benchmark_contract": {
+        "input_files": [],
+        "program_args": [],
+        "provenance": "measured",
+        "sha256": "7952c89273eace71b8e04318acd3cea58c17dd4c4e9094bf420874b84104ad26",
+        "verifier": {
+          "path": "/home/david/sync/projects/benchmarks/concurrent-audio-voices/verify.rb",
+          "sha256": "b03c00f7c71ef951a9f384f694a71a409fae28cf11323faa1e20eb3e8e33809f"
+        }
+      },
+      "comparisons": {
+        "python": {
+          "reference_real_seconds": 0.1085,
+          "reference_implementation": "python-3.14",
+          "ratio": 14.857142857142858,
+          "reference_source": {
+            "path": "/home/david/sync/projects/benchmarks/concurrent-audio-voices/python-3.14/run.py",
+            "sha256": "155733b9ae06ffdcf26e93ff29df13fbf347aa5b4d69214081514d6a1604d57f",
+            "provenance": "measured"
+          },
+          "reference_samples": [
+            {
+              "run": 1,
+              "status": "ok",
+              "real_seconds": 0.111650995,
+              "stdout_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28"
+            },
+            {
+              "run": 2,
+              "status": "ok",
+              "real_seconds": 0.108244857,
+              "stdout_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28"
+            },
+            {
+              "run": 3,
+              "status": "ok",
+              "real_seconds": 0.107235693,
+              "stdout_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28"
+            },
+            {
+              "run": 4,
+              "status": "ok",
+              "real_seconds": 0.108103886,
+              "stdout_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28"
+            },
+            {
+              "run": 5,
+              "status": "ok",
+              "real_seconds": 0.107075291,
+              "stdout_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28"
+            }
+          ],
+          "execution_contract": {
+            "mode": "bytecode",
+            "logical_cpu_budget": 1,
+            "cpu_affinity": "0",
+            "executor_policy": "goroutine"
+          }
+        },
+        "ruby": {
+          "reference_real_seconds": 0.0994,
+          "reference_implementation": "ruby-4.0",
+          "ratio": 16.217303822937627,
+          "reference_source": {
+            "path": "/home/david/sync/projects/benchmarks/concurrent-audio-voices/ruby-4.0/run.rb",
+            "sha256": "7b46e07d280de350c422e2ee61130ba5840f801132e9e441c6e4ccce30f2101a",
+            "provenance": "measured"
+          },
+          "reference_samples": [
+            {
+              "run": 1,
+              "status": "ok",
+              "real_seconds": 0.100385659,
+              "stdout_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28"
+            },
+            {
+              "run": 2,
+              "status": "ok",
+              "real_seconds": 0.099574171,
+              "stdout_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28"
+            },
+            {
+              "run": 3,
+              "status": "ok",
+              "real_seconds": 0.098423066,
+              "stdout_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28"
+            },
+            {
+              "run": 4,
+              "status": "ok",
+              "real_seconds": 0.099768373,
+              "stdout_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28"
+            },
+            {
+              "run": 5,
+              "status": "ok",
+              "real_seconds": 0.098783346,
+              "stdout_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28"
+            }
+          ],
+          "execution_contract": {
+            "mode": "bytecode",
+            "logical_cpu_budget": 1,
+            "cpu_affinity": "0",
+            "executor_policy": "goroutine"
+          }
+        }
+      }
+    },
+    {
+      "benchmark": "concurrent_packet_codecs",
+      "mode": "semantic-bytecode",
+      "able": {
+        "benchmark": "concurrent_packet_codecs",
+        "mode": "semantic-bytecode",
+        "ok_runs": 5,
+        "timeouts": 0,
+        "failures": 0,
+        "avg_real_seconds": 1.256,
+        "avg_user_seconds": 1.208,
+        "avg_sys_seconds": 0.04,
+        "avg_gc": 7.6,
+        "samples": [
+          {
+            "run": 1,
+            "status": "ok",
+            "real_seconds": 1.51,
+            "user_seconds": 1.45,
+            "sys_seconds": 0.05,
+            "gc_count": 10.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "miss",
+            "semantic_preparation_ns": 330974834
+          },
+          {
+            "run": 2,
+            "status": "ok",
+            "real_seconds": 1.19,
+            "user_seconds": 1.15,
+            "sys_seconds": 0.03,
+            "gc_count": 7.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 8318796
+          },
+          {
+            "run": 3,
+            "status": "ok",
+            "real_seconds": 1.19,
+            "user_seconds": 1.15,
+            "sys_seconds": 0.04,
+            "gc_count": 7.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 8171323
+          },
+          {
+            "run": 4,
+            "status": "ok",
+            "real_seconds": 1.2,
+            "user_seconds": 1.15,
+            "sys_seconds": 0.04,
+            "gc_count": 7.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 9478173
+          },
+          {
+            "run": 5,
+            "status": "ok",
+            "real_seconds": 1.19,
+            "user_seconds": 1.14,
+            "sys_seconds": 0.04,
+            "gc_count": 7.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 8955653
+          }
+        ],
+        "validation": {
+          "status": "verified",
+          "verifier": "/home/david/sync/projects/benchmarks/concurrent-packet-codecs/verify.rb",
+          "verified_runs": 5,
+          "failed_runs": 0,
+          "stdout_sha256": [
+            "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5"
+          ]
+        },
+        "source": {
+          "path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_packet_codecs/concurrent_packet_codecs.able",
+          "sha256": "2184c24ec515d57551c57440c9351b58cb4a43c1824e5f1df43e839b3de57481"
+        },
+        "execution_contract": {
+          "mode": "semantic-bytecode",
+          "logical_cpu_budget": 1,
+          "cpu_affinity": "0",
+          "executor_policy": "goroutine"
+        },
+        "go_toolchain": {
+          "selector": null,
+          "go_version": "go version go1.26.5 linux/amd64"
+        }
+      },
+      "execution_contract": {
+        "mode": "semantic-bytecode",
+        "logical_cpu_budget": 1,
+        "cpu_affinity": "0",
+        "executor_policy": "goroutine"
+      },
+      "benchmark_contract": {
+        "input_files": [],
+        "program_args": [],
+        "provenance": "measured",
+        "sha256": "0ee1d2da12d254e359613d874afd16d95efc8eaed926f32f33ffb6ea970f92fa",
+        "verifier": {
+          "path": "/home/david/sync/projects/benchmarks/concurrent-packet-codecs/verify.rb",
+          "sha256": "f058e0e0b0534b5a43e88b6c6d3dd2c3f5613512e090d0fe71f3374f1808113a"
+        }
+      },
+      "comparisons": {
+        "python": {
+          "reference_real_seconds": 0.0723,
+          "reference_implementation": "python-3.14",
+          "ratio": 17.372060857538035,
+          "reference_source": {
+            "path": "/home/david/sync/projects/benchmarks/concurrent-packet-codecs/python-3.14/run.py",
+            "sha256": "ae2a450cd42ddb7db9916fd5c47f788a97506c4249c74c176996e1a1e07cca1b",
+            "provenance": "measured"
+          },
+          "reference_samples": [
+            {
+              "run": 1,
+              "status": "ok",
+              "real_seconds": 0.074508185,
+              "stdout_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5"
+            },
+            {
+              "run": 2,
+              "status": "ok",
+              "real_seconds": 0.071501552,
+              "stdout_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5"
+            },
+            {
+              "run": 3,
+              "status": "ok",
+              "real_seconds": 0.07182871,
+              "stdout_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5"
+            },
+            {
+              "run": 4,
+              "status": "ok",
+              "real_seconds": 0.071820919,
+              "stdout_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5"
+            },
+            {
+              "run": 5,
+              "status": "ok",
+              "real_seconds": 0.071734656,
+              "stdout_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5"
+            }
+          ],
+          "execution_contract": {
+            "mode": "bytecode",
+            "logical_cpu_budget": 1,
+            "cpu_affinity": "0",
+            "executor_policy": "goroutine"
+          }
+        },
+        "ruby": {
+          "reference_real_seconds": 0.0707,
+          "reference_implementation": "ruby-4.0",
+          "ratio": 17.765205091937766,
+          "reference_source": {
+            "path": "/home/david/sync/projects/benchmarks/concurrent-packet-codecs/ruby-4.0/run.rb",
+            "sha256": "bfa0b0ef0ac3dd8e4f14d33ebe326db62d5076cba1e309358cb36fd2d0ceedd8",
+            "provenance": "measured"
+          },
+          "reference_samples": [
+            {
+              "run": 1,
+              "status": "ok",
+              "real_seconds": 0.070760132,
+              "stdout_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5"
+            },
+            {
+              "run": 2,
+              "status": "ok",
+              "real_seconds": 0.070724375,
+              "stdout_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5"
+            },
+            {
+              "run": 3,
+              "status": "ok",
+              "real_seconds": 0.07036446,
+              "stdout_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5"
+            },
+            {
+              "run": 4,
+              "status": "ok",
+              "real_seconds": 0.070536302,
+              "stdout_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5"
+            },
+            {
+              "run": 5,
+              "status": "ok",
+              "real_seconds": 0.071143648,
+              "stdout_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5"
+            }
+          ],
+          "execution_contract": {
+            "mode": "bytecode",
+            "logical_cpu_budget": 1,
+            "cpu_affinity": "0",
+            "executor_policy": "goroutine"
+          }
+        }
+      }
+    },
+    {
+      "benchmark": "concurrent_scene_tiles",
+      "mode": "semantic-bytecode",
+      "able": {
+        "benchmark": "concurrent_scene_tiles",
+        "mode": "semantic-bytecode",
+        "ok_runs": 5,
+        "timeouts": 0,
+        "failures": 0,
+        "avg_real_seconds": 0.578,
+        "avg_user_seconds": 0.536,
+        "avg_sys_seconds": 0.032,
+        "avg_gc": 6.6,
+        "samples": [
+          {
+            "run": 1,
+            "status": "ok",
+            "real_seconds": 0.82,
+            "user_seconds": 0.77,
+            "sys_seconds": 0.03,
+            "gc_count": 9.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "miss",
+            "semantic_preparation_ns": 325090733
+          },
+          {
+            "run": 2,
+            "status": "ok",
+            "real_seconds": 0.52,
+            "user_seconds": 0.47,
+            "sys_seconds": 0.04,
+            "gc_count": 6.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 7154896
+          },
+          {
+            "run": 3,
+            "status": "ok",
+            "real_seconds": 0.52,
+            "user_seconds": 0.48,
+            "sys_seconds": 0.03,
+            "gc_count": 6.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 9012587
+          },
+          {
+            "run": 4,
+            "status": "ok",
+            "real_seconds": 0.52,
+            "user_seconds": 0.48,
+            "sys_seconds": 0.03,
+            "gc_count": 6.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 9234606
+          },
+          {
+            "run": 5,
+            "status": "ok",
+            "real_seconds": 0.51,
+            "user_seconds": 0.48,
+            "sys_seconds": 0.03,
+            "gc_count": 6.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 7985958
+          }
+        ],
+        "validation": {
+          "status": "verified",
+          "verifier": "/home/david/sync/projects/benchmarks/concurrent-scene-tiles/verify.rb",
+          "verified_runs": 5,
+          "failed_runs": 0,
+          "stdout_sha256": [
+            "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe"
+          ]
+        },
+        "source": {
+          "path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_scene_tiles/concurrent_scene_tiles.able",
+          "sha256": "dd1b5c6eb972af1480eb87bca3096672e44280e3c8c473df95942c3f06ada71f"
+        },
+        "execution_contract": {
+          "mode": "semantic-bytecode",
+          "logical_cpu_budget": 1,
+          "cpu_affinity": "0",
+          "executor_policy": "goroutine"
+        },
+        "go_toolchain": {
+          "selector": null,
+          "go_version": "go version go1.26.5 linux/amd64"
+        }
+      },
+      "execution_contract": {
+        "mode": "semantic-bytecode",
+        "logical_cpu_budget": 1,
+        "cpu_affinity": "0",
+        "executor_policy": "goroutine"
+      },
+      "benchmark_contract": {
+        "input_files": [],
+        "program_args": [],
+        "provenance": "measured",
+        "sha256": "17961cc5328b1fc2ed7e3d9777558404f9450bb6d8008c7da5d876d1497dfb4d",
+        "verifier": {
+          "path": "/home/david/sync/projects/benchmarks/concurrent-scene-tiles/verify.rb",
+          "sha256": "04f36ba8736d947ef13d5541100aff1d2fa2eca4e696962f41331085ae2e2138"
+        }
+      },
+      "comparisons": {
+        "python": {
+          "reference_real_seconds": 0.0611,
+          "reference_implementation": "python-3.14",
+          "ratio": 9.459901800327332,
+          "reference_source": {
+            "path": "/home/david/sync/projects/benchmarks/concurrent-scene-tiles/python-3.14/run.py",
+            "sha256": "9fc09a5d4d9e8a006fd6d9928d7bf55844ed06a2b86205fee176b9391f0d9373",
+            "provenance": "measured"
+          },
+          "reference_samples": [
+            {
+              "run": 1,
+              "status": "ok",
+              "real_seconds": 0.066403562,
+              "stdout_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe"
+            },
+            {
+              "run": 2,
+              "status": "ok",
+              "real_seconds": 0.059417896,
+              "stdout_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe"
+            },
+            {
+              "run": 3,
+              "status": "ok",
+              "real_seconds": 0.059292506,
+              "stdout_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe"
+            },
+            {
+              "run": 4,
+              "status": "ok",
+              "real_seconds": 0.059795092,
+              "stdout_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe"
+            },
+            {
+              "run": 5,
+              "status": "ok",
+              "real_seconds": 0.060809812,
+              "stdout_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe"
+            }
+          ],
+          "execution_contract": {
+            "mode": "bytecode",
+            "logical_cpu_budget": 1,
+            "cpu_affinity": "0",
+            "executor_policy": "goroutine"
+          }
+        },
+        "ruby": {
+          "reference_real_seconds": 0.0588,
+          "reference_implementation": "ruby-4.0",
+          "ratio": 9.829931972789115,
+          "reference_source": {
+            "path": "/home/david/sync/projects/benchmarks/concurrent-scene-tiles/ruby-4.0/run.rb",
+            "sha256": "c25b1b0a519017921d1b2ffcfeeaabb6ce2138344c508f6b373a66a197aae21c",
+            "provenance": "measured"
+          },
+          "reference_samples": [
+            {
+              "run": 1,
+              "status": "ok",
+              "real_seconds": 0.059334035,
+              "stdout_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe"
+            },
+            {
+              "run": 2,
+              "status": "ok",
+              "real_seconds": 0.058742679,
+              "stdout_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe"
+            },
+            {
+              "run": 3,
+              "status": "ok",
+              "real_seconds": 0.059217257,
+              "stdout_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe"
+            },
+            {
+              "run": 4,
+              "status": "ok",
+              "real_seconds": 0.058478387,
+              "stdout_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe"
+            },
+            {
+              "run": 5,
+              "status": "ok",
+              "real_seconds": 0.058281439,
+              "stdout_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe"
+            }
+          ],
+          "execution_contract": {
+            "mode": "bytecode",
+            "logical_cpu_budget": 1,
+            "cpu_affinity": "0",
+            "executor_policy": "goroutine"
+          }
+        }
+      }
+    },
+    {
+      "benchmark": "concurrent_state_machines",
+      "mode": "semantic-bytecode",
+      "able": {
+        "benchmark": "concurrent_state_machines",
+        "mode": "semantic-bytecode",
+        "ok_runs": 5,
+        "timeouts": 0,
+        "failures": 0,
+        "avg_real_seconds": 0.306,
+        "avg_user_seconds": 0.268,
+        "avg_sys_seconds": 0.034,
+        "avg_gc": 5.2,
+        "samples": [
+          {
+            "run": 1,
+            "status": "ok",
+            "real_seconds": 0.53,
+            "user_seconds": 0.49,
+            "sys_seconds": 0.03,
+            "gc_count": 7.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "miss",
+            "semantic_preparation_ns": 306001883
+          },
+          {
+            "run": 2,
+            "status": "ok",
+            "real_seconds": 0.25,
+            "user_seconds": 0.21,
+            "sys_seconds": 0.04,
+            "gc_count": 5.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 7867921
+          },
+          {
+            "run": 3,
+            "status": "ok",
+            "real_seconds": 0.25,
+            "user_seconds": 0.21,
+            "sys_seconds": 0.03,
+            "gc_count": 5.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 8933929
+          },
+          {
+            "run": 4,
+            "status": "ok",
+            "real_seconds": 0.26,
+            "user_seconds": 0.23,
+            "sys_seconds": 0.03,
+            "gc_count": 5.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 4733854
+          },
+          {
+            "run": 5,
+            "status": "ok",
+            "real_seconds": 0.24,
+            "user_seconds": 0.2,
+            "sys_seconds": 0.04,
+            "gc_count": 4.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 7787587
+          }
+        ],
+        "validation": {
+          "status": "verified",
+          "verifier": "/home/david/sync/projects/benchmarks/concurrent-state-machines/verify.rb",
+          "verified_runs": 5,
+          "failed_runs": 0,
+          "stdout_sha256": [
+            "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103"
+          ]
+        },
+        "source": {
+          "path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_state_machines/concurrent_state_machines.able",
+          "sha256": "a8270e45edd0da619ec0c49ff1c09bf80a920e37ceff046e1887963059ea221e"
+        },
+        "execution_contract": {
+          "mode": "semantic-bytecode",
+          "logical_cpu_budget": 1,
+          "cpu_affinity": "0",
+          "executor_policy": "goroutine"
+        },
+        "go_toolchain": {
+          "selector": null,
+          "go_version": "go version go1.26.5 linux/amd64"
+        }
+      },
+      "execution_contract": {
+        "mode": "semantic-bytecode",
+        "logical_cpu_budget": 1,
+        "cpu_affinity": "0",
+        "executor_policy": "goroutine"
+      },
+      "benchmark_contract": {
+        "input_files": [],
+        "program_args": [],
+        "provenance": "measured",
+        "sha256": "4e035797d814a5dc9a0304a30f3c72a191a1b7220680dc2f097f1f4762fda733",
+        "verifier": {
+          "path": "/home/david/sync/projects/benchmarks/concurrent-state-machines/verify.rb",
+          "sha256": "fcbd0a0d4e7e39bcec3e8cced4158871fff2aa0e33b68fea8db68dcd965f2382"
+        }
+      },
+      "comparisons": {
+        "python": {
+          "reference_real_seconds": 0.0525,
+          "reference_implementation": "python-3.14",
+          "ratio": 5.828571428571428,
+          "reference_source": {
+            "path": "/home/david/sync/projects/benchmarks/concurrent-state-machines/python-3.14/run.py",
+            "sha256": "6d77e61d2ea1cb48d65dc96606965febba31d03ebdb047c55b37ebd98a0df643",
+            "provenance": "measured"
+          },
+          "reference_samples": [
+            {
+              "run": 1,
+              "status": "ok",
+              "real_seconds": 0.056971168,
+              "stdout_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103"
+            },
+            {
+              "run": 2,
+              "status": "ok",
+              "real_seconds": 0.051099774,
+              "stdout_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103"
+            },
+            {
+              "run": 3,
+              "status": "ok",
+              "real_seconds": 0.05195597,
+              "stdout_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103"
+            },
+            {
+              "run": 4,
+              "status": "ok",
+              "real_seconds": 0.050859348,
+              "stdout_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103"
+            },
+            {
+              "run": 5,
+              "status": "ok",
+              "real_seconds": 0.051730597,
+              "stdout_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103"
+            }
+          ],
+          "execution_contract": {
+            "mode": "bytecode",
+            "logical_cpu_budget": 1,
+            "cpu_affinity": "0",
+            "executor_policy": "goroutine"
+          }
+        },
+        "ruby": {
+          "reference_real_seconds": 0.0476,
+          "reference_implementation": "ruby-4.0",
+          "ratio": 6.428571428571428,
+          "reference_source": {
+            "path": "/home/david/sync/projects/benchmarks/concurrent-state-machines/ruby-4.0/run.rb",
+            "sha256": "188e378e8c370e6748a85cbab4185be0a0e4c1b43506d9367aa102dc1caf678e",
+            "provenance": "measured"
+          },
+          "reference_samples": [
+            {
+              "run": 1,
+              "status": "ok",
+              "real_seconds": 0.048798595,
+              "stdout_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103"
+            },
+            {
+              "run": 2,
+              "status": "ok",
+              "real_seconds": 0.047221407,
+              "stdout_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103"
+            },
+            {
+              "run": 3,
+              "status": "ok",
+              "real_seconds": 0.047657998,
+              "stdout_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103"
+            },
+            {
+              "run": 4,
+              "status": "ok",
+              "real_seconds": 0.04732923,
+              "stdout_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103"
+            },
+            {
+              "run": 5,
+              "status": "ok",
+              "real_seconds": 0.047085415,
+              "stdout_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103"
+            }
+          ],
+          "execution_contract": {
+            "mode": "bytecode",
+            "logical_cpu_budget": 1,
+            "cpu_affinity": "0",
+            "executor_policy": "goroutine"
+          }
+        }
+      }
+    },
+    {
+      "benchmark": "concurrent_stateful_pipeline",
+      "mode": "semantic-bytecode",
+      "able": {
+        "benchmark": "concurrent_stateful_pipeline",
+        "mode": "semantic-bytecode",
+        "ok_runs": 5,
+        "timeouts": 0,
+        "failures": 0,
+        "avg_real_seconds": 0.706,
+        "avg_user_seconds": 0.632,
+        "avg_sys_seconds": 0.066,
+        "avg_gc": 23.6,
+        "samples": [
+          {
+            "run": 1,
+            "status": "ok",
+            "real_seconds": 0.95,
+            "user_seconds": 0.86,
+            "sys_seconds": 0.08,
+            "gc_count": 26.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "miss",
+            "semantic_preparation_ns": 305175227
+          },
+          {
+            "run": 2,
+            "status": "ok",
+            "real_seconds": 0.65,
+            "user_seconds": 0.58,
+            "sys_seconds": 0.07,
+            "gc_count": 23.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 7962407
+          },
+          {
+            "run": 3,
+            "status": "ok",
+            "real_seconds": 0.65,
+            "user_seconds": 0.58,
+            "sys_seconds": 0.06,
+            "gc_count": 23.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 9169077
+          },
+          {
+            "run": 4,
+            "status": "ok",
+            "real_seconds": 0.64,
+            "user_seconds": 0.57,
+            "sys_seconds": 0.06,
+            "gc_count": 23.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 7704503
+          },
+          {
+            "run": 5,
+            "status": "ok",
+            "real_seconds": 0.64,
+            "user_seconds": 0.57,
+            "sys_seconds": 0.06,
+            "gc_count": 23.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 9074657
+          }
+        ],
+        "validation": {
+          "status": "verified",
+          "verifier": "/home/david/sync/projects/benchmarks/concurrent-stateful-pipeline/verify.rb",
+          "verified_runs": 5,
+          "failed_runs": 0,
+          "stdout_sha256": [
+            "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67"
+          ]
+        },
+        "source": {
+          "path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_stateful_pipeline/concurrent_stateful_pipeline.able",
+          "sha256": "99c6ecfb4eccd2c93925701f8a9845a53de88b9ac042ba6d34517ca073922bf5"
+        },
+        "execution_contract": {
+          "mode": "semantic-bytecode",
+          "logical_cpu_budget": 1,
+          "cpu_affinity": "0",
+          "executor_policy": "goroutine"
+        },
+        "go_toolchain": {
+          "selector": null,
+          "go_version": "go version go1.26.5 linux/amd64"
+        }
+      },
+      "execution_contract": {
+        "mode": "semantic-bytecode",
+        "logical_cpu_budget": 1,
+        "cpu_affinity": "0",
+        "executor_policy": "goroutine"
+      },
+      "benchmark_contract": {
+        "input_files": [],
+        "program_args": [],
+        "provenance": "measured",
+        "sha256": "67c9ef209d94b8d3d48b7cddca50877aba6a9c0b392d5cc8d0efbdbda15bff70",
+        "verifier": {
+          "path": "/home/david/sync/projects/benchmarks/concurrent-stateful-pipeline/verify.rb",
+          "sha256": "5adc1ff63b7f8a04be0d965190403ff1e1141007da6bdc58a785ea7f09977713"
+        }
+      },
+      "comparisons": {
+        "python": {
+          "reference_real_seconds": 0.0605,
+          "reference_implementation": "python-3.14",
+          "ratio": 11.669421487603305,
+          "reference_source": {
+            "path": "/home/david/sync/projects/benchmarks/concurrent-stateful-pipeline/python-3.14/run.py",
+            "sha256": "68ea570721d92effdfff1a3e4335c63985844eccee11db4b3524ec46e130a631",
+            "provenance": "measured"
+          },
+          "reference_samples": [
+            {
+              "run": 1,
+              "status": "ok",
+              "real_seconds": 0.063131029,
+              "stdout_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67"
+            },
+            {
+              "run": 2,
+              "status": "ok",
+              "real_seconds": 0.058639202,
+              "stdout_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67"
+            },
+            {
+              "run": 3,
+              "status": "ok",
+              "real_seconds": 0.058796212,
+              "stdout_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67"
+            },
+            {
+              "run": 4,
+              "status": "ok",
+              "real_seconds": 0.063458161,
+              "stdout_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67"
+            },
+            {
+              "run": 5,
+              "status": "ok",
+              "real_seconds": 0.058680819,
+              "stdout_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67"
+            }
+          ],
+          "execution_contract": {
+            "mode": "bytecode",
+            "logical_cpu_budget": 1,
+            "cpu_affinity": "0",
+            "executor_policy": "goroutine"
+          }
+        },
+        "ruby": {
+          "reference_real_seconds": 0.0471,
+          "reference_implementation": "ruby-4.0",
+          "ratio": 14.989384288747344,
+          "reference_source": {
+            "path": "/home/david/sync/projects/benchmarks/concurrent-stateful-pipeline/ruby-4.0/run.rb",
+            "sha256": "1b721ee782568d5963d05d812c41ea12cc225030328ae7ce2dd37033463d3eb4",
+            "provenance": "measured"
+          },
+          "reference_samples": [
+            {
+              "run": 1,
+              "status": "ok",
+              "real_seconds": 0.04763256,
+              "stdout_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67"
+            },
+            {
+              "run": 2,
+              "status": "ok",
+              "real_seconds": 0.04696635,
+              "stdout_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67"
+            },
+            {
+              "run": 3,
+              "status": "ok",
+              "real_seconds": 0.046863733,
+              "stdout_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67"
+            },
+            {
+              "run": 4,
+              "status": "ok",
+              "real_seconds": 0.046871817,
+              "stdout_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67"
+            },
+            {
+              "run": 5,
+              "status": "ok",
+              "real_seconds": 0.047384384,
+              "stdout_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67"
+            }
+          ],
+          "execution_contract": {
+            "mode": "bytecode",
+            "logical_cpu_budget": 1,
+            "cpu_affinity": "0",
+            "executor_policy": "goroutine"
+          }
+        }
+      }
+    },
+    {
+      "benchmark": "concurrent_tree_folds",
+      "mode": "semantic-bytecode",
+      "able": {
+        "benchmark": "concurrent_tree_folds",
+        "mode": "semantic-bytecode",
+        "ok_runs": 5,
+        "timeouts": 0,
+        "failures": 0,
+        "avg_real_seconds": 0.378,
+        "avg_user_seconds": 0.336,
+        "avg_sys_seconds": 0.03,
+        "avg_gc": 5.6,
+        "samples": [
+          {
+            "run": 1,
+            "status": "ok",
+            "real_seconds": 0.62,
+            "user_seconds": 0.57,
+            "sys_seconds": 0.04,
+            "gc_count": 8.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "miss",
+            "semantic_preparation_ns": 311556922
+          },
+          {
+            "run": 2,
+            "status": "ok",
+            "real_seconds": 0.32,
+            "user_seconds": 0.28,
+            "sys_seconds": 0.03,
+            "gc_count": 5.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 9481059
+          },
+          {
+            "run": 3,
+            "status": "ok",
+            "real_seconds": 0.32,
+            "user_seconds": 0.27,
+            "sys_seconds": 0.04,
+            "gc_count": 5.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 14364455
+          },
+          {
+            "run": 4,
+            "status": "ok",
+            "real_seconds": 0.32,
+            "user_seconds": 0.28,
+            "sys_seconds": 0.02,
+            "gc_count": 5.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 9550709
+          },
+          {
+            "run": 5,
+            "status": "ok",
+            "real_seconds": 0.31,
+            "user_seconds": 0.28,
+            "sys_seconds": 0.02,
+            "gc_count": 5.0,
+            "ns_per_op": null,
+            "bytes_per_op": null,
+            "allocs_per_op": null,
+            "stdout_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7",
+            "semantic_selection": "selected",
+            "semantic_cache_status": "hit",
+            "semantic_preparation_ns": 13342606
+          }
+        ],
+        "validation": {
+          "status": "verified",
+          "verifier": "/home/david/sync/projects/benchmarks/concurrent-tree-folds/verify.rb",
+          "verified_runs": 5,
+          "failed_runs": 0,
+          "stdout_sha256": [
+            "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7"
+          ]
+        },
+        "source": {
+          "path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_tree_folds/concurrent_tree_folds.able",
+          "sha256": "521a80923670cdbf78d12110adb8e7b8fc4aa540ac1aea39133f029aa6b2e321"
+        },
+        "execution_contract": {
+          "mode": "semantic-bytecode",
+          "logical_cpu_budget": 1,
+          "cpu_affinity": "0",
+          "executor_policy": "goroutine"
+        },
+        "go_toolchain": {
+          "selector": null,
+          "go_version": "go version go1.26.5 linux/amd64"
+        }
+      },
+      "execution_contract": {
+        "mode": "semantic-bytecode",
+        "logical_cpu_budget": 1,
+        "cpu_affinity": "0",
+        "executor_policy": "goroutine"
+      },
+      "benchmark_contract": {
+        "input_files": [],
+        "program_args": [],
+        "provenance": "measured",
+        "sha256": "3e664dc864f83e585286de98a7713d84841569e90824d572b24c4ca184ea6ae1",
+        "verifier": {
+          "path": "/home/david/sync/projects/benchmarks/concurrent-tree-folds/verify.rb",
+          "sha256": "7bcb01598b7f5a563584c23e58bf1171cedc89e376fd324424bb825708398ae7"
+        }
+      },
+      "comparisons": {
+        "python": {
+          "reference_real_seconds": 0.0562,
+          "reference_implementation": "python-3.14",
+          "ratio": 6.725978647686833,
+          "reference_source": {
+            "path": "/home/david/sync/projects/benchmarks/concurrent-tree-folds/python-3.14/run.py",
+            "sha256": "3d2c8f2fa5668db9648fa926ec384d73576ca6822783edc7f0eef1382c9a48f3",
+            "provenance": "measured"
+          },
+          "reference_samples": [
+            {
+              "run": 1,
+              "status": "ok",
+              "real_seconds": 0.057912703,
+              "stdout_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7"
+            },
+            {
+              "run": 2,
+              "status": "ok",
+              "real_seconds": 0.055747126,
+              "stdout_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7"
+            },
+            {
+              "run": 3,
+              "status": "ok",
+              "real_seconds": 0.055247199,
+              "stdout_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7"
+            },
+            {
+              "run": 4,
+              "status": "ok",
+              "real_seconds": 0.056212122,
+              "stdout_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7"
+            },
+            {
+              "run": 5,
+              "status": "ok",
+              "real_seconds": 0.056028291,
+              "stdout_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7"
+            }
+          ],
+          "execution_contract": {
+            "mode": "bytecode",
+            "logical_cpu_budget": 1,
+            "cpu_affinity": "0",
+            "executor_policy": "goroutine"
+          }
+        },
+        "ruby": {
+          "reference_real_seconds": 0.0548,
+          "reference_implementation": "ruby-4.0",
+          "ratio": 6.897810218978102,
+          "reference_source": {
+            "path": "/home/david/sync/projects/benchmarks/concurrent-tree-folds/ruby-4.0/run.rb",
+            "sha256": "6d96e3de3b3f99d2ac5b63e3f1e2101b758dc3e7316793080865e4a25e455193",
+            "provenance": "measured"
+          },
+          "reference_samples": [
+            {
+              "run": 1,
+              "status": "ok",
+              "real_seconds": 0.055493954,
+              "stdout_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7"
+            },
+            {
+              "run": 2,
+              "status": "ok",
+              "real_seconds": 0.054780189,
+              "stdout_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7"
+            },
+            {
+              "run": 3,
+              "status": "ok",
+              "real_seconds": 0.054050202,
+              "stdout_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7"
+            },
+            {
+              "run": 4,
+              "status": "ok",
+              "real_seconds": 0.053723388,
+              "stdout_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7"
+            },
+            {
+              "run": 5,
+              "status": "ok",
+              "real_seconds": 0.055720059,
+              "stdout_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7"
+            }
+          ],
+          "execution_contract": {
+            "mode": "bytecode",
+            "logical_cpu_budget": 1,
+            "cpu_affinity": "0",
+            "executor_policy": "goroutine"
+          }
+        }
+      }
+    }
+  ]
+}

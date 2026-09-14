@@ -1,0 +1,81 @@
+{
+  "date": "2026-08-03",
+  "decision": "no-go",
+  "retained_code": false,
+  "candidate_binary": {
+    "sha256": "18b2947b392e5fd905c6c439f941caadec69a6d21b45ab9fdad42ac91578b8ce"
+  },
+  "protocol": {
+    "pairs": 5,
+    "order": "balanced alternating",
+    "logical_cpu": 2,
+    "gomaxprocs": 2,
+    "gomemlimit": "2GiB",
+    "timeout_seconds": 55,
+    "workspace": "/var/tmp/able-v12-semanticruntime-m4-20260803",
+    "external_verification": "all 40 executions",
+    "paired_output": "byte-identical"
+  },
+  "applications": [
+    {
+      "name": "Fixed Width 128",
+      "semantic_seconds": [9.41, 7.36, 8.00, 8.69, 7.66],
+      "legacy_seconds": [8.58, 8.40, 9.64, 9.55, 8.17],
+      "semantic_mean_seconds": 8.224,
+      "legacy_mean_seconds": 8.868,
+      "time_change_percent": -7.2621,
+      "semantic_mean_rss_kib": 176647.2,
+      "legacy_mean_rss_kib": 203578.4
+    },
+    {
+      "name": "Distance Field",
+      "semantic_seconds": [1.45, 1.26, 1.45, 1.41, 1.26],
+      "legacy_seconds": [6.55, 6.50, 6.30, 6.05, 5.63],
+      "semantic_mean_seconds": 1.366,
+      "legacy_mean_seconds": 6.206,
+      "time_change_percent": -77.9890,
+      "semantic_mean_rss_kib": 89904.8,
+      "legacy_mean_rss_kib": 119859.2
+    },
+    {
+      "name": "Array Slice Window",
+      "semantic_seconds": [0.68, 0.72, 0.66, 0.68, 0.71],
+      "legacy_seconds": [0.68, 0.68, 0.71, 0.71, 0.68],
+      "semantic_mean_seconds": 0.690,
+      "legacy_mean_seconds": 0.692,
+      "time_change_percent": -0.2890,
+      "semantic_mean_rss_kib": 97632.0,
+      "legacy_mean_rss_kib": 90727.2
+    },
+    {
+      "name": "Future Await Race",
+      "semantic_seconds": [0.12, 0.11, 0.16, 0.11, 0.12],
+      "legacy_seconds": [0.11, 0.10, 0.11, 0.12, 0.12],
+      "semantic_mean_seconds": 0.124,
+      "legacy_mean_seconds": 0.112,
+      "time_change_percent": 10.7143,
+      "semantic_mean_rss_kib": 73405.6,
+      "legacy_mean_rss_kib": 74045.6
+    }
+  ],
+  "aggregate": {
+    "geometric_semantic_legacy_ratio": 0.688987,
+    "strict_target_excess_reduction_percent": 36.1810
+  },
+  "gates": {
+    "deterministic_scheduler": true,
+    "cleanup_and_leak": true,
+    "four_external_verifiers": true,
+    "zero_ordinary_crossings": true,
+    "five_balanced_pairs": true,
+    "target_excess_reduction_at_least_25_percent": true,
+    "no_row_regression": false
+  },
+  "restored_state": {
+    "stage": "M3R",
+    "m3r_recipe_passed": true,
+    "historical_binary_sha_reproduced": false,
+    "rebuilt_sha256": "0420a4285e99cf26f6cb03390280c229dc0f74d2b03bb990486d8e4d85f7d084",
+    "note": "Reverse replay and gofmt changed source line tables; semantic identities, frozen closure audit, generators, and M3R tests match."
+  }
+}

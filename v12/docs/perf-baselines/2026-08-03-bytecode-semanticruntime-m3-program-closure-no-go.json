@@ -1,0 +1,145 @@
+{
+  "kind": "able-semanticruntime-m3-program-closure-audit",
+  "schema_version": 1,
+  "decision": "invalidate-m2-whole-program-claim-block-m3-live-opt-in",
+  "applications": [
+    {
+      "name": "fixed_width_128",
+      "loaded_modules": 7,
+      "loaded_packages": [
+        "able.core.errors",
+        "able.core.interfaces",
+        "able.core.numeric",
+        "able.core.options",
+        "able.kernel",
+        "able.numbers.uint128",
+        "fixed_width_128.fixed_width_128"
+      ],
+      "loaded_source_sha256": "6bf939fa5db644e37bbc938ca68f79bf658f4255d175146313df41ea761fbedf",
+      "entry_image_sha256": "6e7681d9b5ab55cab1ba8b795c91aaec1c5fdcb1e53b673e1d4fc781638fa8f4",
+      "expected_functions": 256,
+      "catalogued_functions": 5,
+      "missing_functions": 251,
+      "missing_function_examples": [
+        "able.core.errors:DivisionByZeroError.cause",
+        "able.core.errors:DivisionByZeroError.message",
+        "able.core.errors:IndexError.cause",
+        "able.core.errors:IndexError.message",
+        "able.core.errors:OverflowError.cause"
+      ],
+      "expected_definitions": 251,
+      "catalogued_definitions": 0,
+      "missing_definitions": 251,
+      "missing_definition_examples": [
+        "1:able.core.errors:DivisionByZeroError",
+        "1:able.core.errors:IndexError",
+        "1:able.core.errors:OverflowError",
+        "1:able.core.errors:ParseError",
+        "1:able.core.errors:RangeError"
+      ],
+      "unfrozen_initializers": 11,
+      "unresolved_ordinary_calls": 7,
+      "closure_complete": false,
+      "m3_preflight_admitted": false
+    },
+    {
+      "name": "distance_field",
+      "loaded_modules": 8,
+      "loaded_packages": [
+        "able.core.errors",
+        "able.core.interfaces",
+        "able.core.numeric",
+        "able.core.options",
+        "able.kernel",
+        "able.math",
+        "able.numbers.primitives",
+        "distance_field.distance_field"
+      ],
+      "loaded_source_sha256": "a1eb55e47899a092e79bf9884a6aeaec9c73c1fcf983b44a2eba78cb45bc241f",
+      "entry_image_sha256": "25407117350fc0dde25030cb87c26cd816e0f00b4b9273a8b3d20f25f7313e97",
+      "expected_functions": 337,
+      "catalogued_functions": 1,
+      "missing_functions": 336,
+      "missing_function_examples": [
+        "able.core.errors:DivisionByZeroError.cause",
+        "able.core.errors:DivisionByZeroError.message",
+        "able.core.errors:IndexError.cause",
+        "able.core.errors:IndexError.message",
+        "able.core.errors:OverflowError.cause"
+      ],
+      "expected_definitions": 254,
+      "catalogued_definitions": 0,
+      "missing_definitions": 254,
+      "missing_definition_examples": [
+        "1:able.core.errors:DivisionByZeroError",
+        "1:able.core.errors:IndexError",
+        "1:able.core.errors:OverflowError",
+        "1:able.core.errors:ParseError",
+        "1:able.core.errors:RangeError"
+      ],
+      "unfrozen_initializers": 11,
+      "unresolved_ordinary_calls": 0,
+      "closure_complete": false,
+      "m3_preflight_admitted": false
+    },
+    {
+      "name": "array_slice_window",
+      "loaded_modules": 6,
+      "loaded_packages": [
+        "able.collections.array",
+        "able.core.errors",
+        "able.core.interfaces",
+        "able.core.iteration",
+        "able.kernel",
+        "array_slice_window.array_slice_window"
+      ],
+      "loaded_source_sha256": "e170ab3d1f8aa81441c2c244cffb0044b9a79b52458a52276a02ba0faa2bacca",
+      "entry_image_sha256": "d854f75a43e3b198a0911c043bc489bbacdf9d764bb6d6cd1f96025b4f4afbe0",
+      "expected_functions": 138,
+      "catalogued_functions": 4,
+      "missing_functions": 134,
+      "missing_function_examples": [
+        "able.collections.array:Array\u003cT\u003e.clone",
+        "able.collections.array:Array\u003cT\u003e.default",
+        "able.collections.array:Array\u003cT\u003e.each",
+        "able.collections.array:Array\u003cT\u003e.extend",
+        "able.collections.array:Array\u003cT\u003e.filter"
+      ],
+      "expected_definitions": 210,
+      "catalogued_definitions": 0,
+      "missing_definitions": 210,
+      "missing_definition_examples": [
+        "1:able.collections.array:ArrayIterator",
+        "1:able.core.errors:DivisionByZeroError",
+        "1:able.core.errors:IndexError",
+        "1:able.core.errors:OverflowError",
+        "1:able.core.errors:ParseError"
+      ],
+      "unfrozen_initializers": 11,
+      "unresolved_ordinary_calls": 10,
+      "closure_complete": false,
+      "m3_preflight_admitted": false
+    }
+  ],
+  "gates": {
+    "complete_dependency_closure": false,
+    "every_function_frozen": false,
+    "every_definition_frozen": false,
+    "every_initializer_frozen": false,
+    "ordinary_calls_resolved": false,
+    "live_semantic_instance": false,
+    "production_execution_change": false
+  },
+  "next_lane": "M2R-complete-program-image-dependency-closure",
+  "exclusions": [
+    "semantic executor",
+    "production dispatch",
+    "default-engine change",
+    "live fallback",
+    "runtime.Value conversion veneer",
+    "named-container or non-primitive nominal rule",
+    "benchmark branch",
+    "compiler bridge",
+    "WASM"
+  ]
+}

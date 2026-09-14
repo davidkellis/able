@@ -156,6 +156,9 @@ func (c *declarationCollector) registerExternFunction(def *ast.ExternFunctionBod
 		sig,
 		typeResolutionOptions{allowTypeConstructors: true},
 	)
+	// Extern signatures are capability/builtin declarations, not executable
+	// Able function bodies with program-image function IDs.
+	fnType.Definition = nil
 	if prev, exists := c.declNodes[name]; exists {
 		if existing, ok := c.env.Lookup(name); ok {
 			if hasExactFunctionSignature(existing, fnType) {

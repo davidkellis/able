@@ -1,0 +1,136 @@
+{
+  "kind": "able-semanticruntime-m5cf-general-union-injection-assignability-feasibility",
+  "schema_version": 1,
+  "decision": "authorize-live-general-union-injection-assignability-program-image-implementation",
+  "starting_gap": {
+    "reachable_rejection_rows": 4,
+    "source_union_injection_sites": 14,
+    "programs": 4,
+    "fixture_families": 3,
+    "category": "incompatible-register-move",
+    "general_owner": "union-injection-assignability"
+  },
+  "source_inventory": {
+    "direct_member_sites": 5,
+    "generic_substitution_sites": 8,
+    "interface_mediated_sites": 1,
+    "primitive_payload_sites": 5,
+    "nominal_payload_sites": 9,
+    "union_definitions": 6,
+    "aliases_normalized_before_records": true,
+    "invariant_type_arguments": true
+  },
+  "model": {
+    "encoding_magic": "AUI1",
+    "encoded_bytes": 1560,
+    "types": 28,
+    "type_links": 16,
+    "union_definitions": 6,
+    "parameters": 5,
+    "variants": 14,
+    "conformances": 1,
+    "values": 12,
+    "sites": 15,
+    "static_sites": 14,
+    "dynamic_sites": 1,
+    "deterministic_binary_round_trip": true,
+    "representation": {
+      "numeric_fields_only": true,
+      "canonical_type_identity": true,
+      "generic_substitution": true,
+      "interface_conformance": true,
+      "variant_order_semantic": false,
+      "ast_or_legacy_value_field": false,
+      "go_callback_field": false,
+      "any_field": false,
+      "named_container_or_nonprimitive_nominal_rule": false
+    }
+  },
+  "execution_proof": {
+    "static_injections": 14,
+    "selected_unique_variants": 14,
+    "unchanged_semantic_cells": 14,
+    "injection_allocations": 0,
+    "ordinary_crossings": 0,
+    "source_evaluations": 14,
+    "source_single_evaluation": true,
+    "roots_enumerated": true,
+    "cleanup_proved": true,
+    "dynamic_site_rejected_before_source_evaluation": true,
+    "dynamic_site_rejected_before_heap_mutation": true,
+    "ambiguity_rejected": true,
+    "missing_member_rejected": true,
+    "invariant_mismatch_rejected": true,
+    "wrong_expected_member_rejected": true
+  },
+  "unlike_fixture_gate": {
+    "repeated_model_runs": 3,
+    "repeated_parity_runs": 3,
+    "distinct_programs": 4,
+    "distinct_families": 3,
+    "programs": [
+      "04_06_01_union_payload_patterns",
+      "04_06_03_union_construction_result_option",
+      "05_02_identifier_wildcard_typed_patterns",
+      "06_12_12_stdlib_collections_persistent_map_set"
+    ]
+  },
+  "corpus_admission": {
+    "inventoried_fixtures": 284,
+    "flow_functions": 29174,
+    "preflight_functions": 83,
+    "reachable_rejections": 56,
+    "unreachable_rejections": 27,
+    "required_unresolved_call_features": 88,
+    "changed": false
+  },
+  "benchmark_admission": {
+    "current_external_applications": 66,
+    "newly_admitted_applications": 0,
+    "comparison_required": false,
+    "reason": "M5CF adds no live image, lowering, executor, or engine-selection change, so no external execution path changes."
+  },
+  "verification": {
+    "model_codec_malformed_records_and_exact_inventory_three_runs": true,
+    "four_witness_treewalker_bytecode_parity_three_runs": true,
+    "all_284_fixtures_in_16_parity_batches": true,
+    "semantic_abi_runtime_driver_and_typechecker_packages": true,
+    "cli_selection_gates": true,
+    "canonical_stdlib_treewalker_and_bytecode_suites": true,
+    "m5ai_corpus_and_benchmark_reports_unchanged": true,
+    "source_files_under_1000_lines": true,
+    "disk_backed_scratch_cleaned": true
+  },
+  "gates": {
+    "exact_residual_census_inventoried": true,
+    "one_general_union_injection_owner": true,
+    "canonical_member_identity_not_ordinal": true,
+    "primitive_and_nominal_payloads": true,
+    "generic_substitution_invariant": true,
+    "interface_variant_conformance": true,
+    "identity_preserving_unboxed_injection": true,
+    "native_primitive_carriers_preserved": true,
+    "shared_nominal_carriers_preserved": true,
+    "dynamic_preflight_proved": true,
+    "zero_ordinary_crossings": true,
+    "four_program_three_family_parity_repeated": true,
+    "full_fixture_parity_batched": true,
+    "production_selection_unchanged": true,
+    "execution_code_retained": false
+  },
+  "production_selection_changed": false,
+  "live_route_retained": false,
+  "required_next_lane": "M5UAI-live-general-union-injection-assignability-program-image-implementation",
+  "exclusions": [
+    "live program-image or executor change in M5CF",
+    "Result or Option special case",
+    "PersistentMap or HamtSlot special case",
+    "union-name discrimination",
+    "named-container or non-primitive nominal special case",
+    "legacy interpreter callback",
+    "runtime.Value conversion veneer",
+    "benchmark-specific lowering",
+    "default semantic-bytecode cutover",
+    "WASM"
+  ]
+}

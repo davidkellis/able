@@ -1,0 +1,149 @@
+{
+  "kind": "able-semanticruntime-m4c-production-cache-measurement",
+  "schema_version": 1,
+  "binary_sha256": "19abab743b208c6d3edbaaa07dced3afd9585b19cbc670d9cb01c6ca366ec003",
+  "protocol": {
+    "repeats": 5,
+    "cpu_affinity": 2,
+    "gomaxprocs": 2,
+    "gomemlimit": "2GiB",
+    "workspace": "/var/tmp/able-v12-m4c.UUYm5L",
+    "timeout_seconds": 55,
+    "serialized": true,
+    "busy_cpu_preflight": false,
+    "modes": ["disabled", "cold", "warm"]
+  },
+  "applications": [
+    {
+      "name": "fixed_width_128",
+      "entry": "v12/examples/benchmarks/fixed_width_128/fixed_width_128.able",
+      "verifier": "/home/david/sync/projects/benchmarks/fixed-width-128/verify.rb",
+      "prewarm_preparation_ns": 58977126,
+      "cache_bytes": 503230,
+      "stdout_sha256": "eceabf5869b1abca8d6dd228b64a09f89e4e98ba8cabc4833ffee1218dafa56a",
+      "disabled": {
+        "wall_ns": [6130921321, 6185829114, 6384430088, 6753955176, 6390545469],
+        "preparation_ns": [31035996, 36166546, 44619312, 27679247, 41030358],
+        "mean_wall_ns": 6369136234,
+        "mean_preparation_ns": 36106292
+      },
+      "cold": {
+        "wall_ns": [6030763332, 6160512453, 5982151992, 6336688798, 6058245384],
+        "preparation_ns": [55059523, 53434558, 34090994, 55802219, 54763263],
+        "mean_wall_ns": 6113672392,
+        "mean_preparation_ns": 50630111
+      },
+      "warm": {
+        "wall_ns": [6049658212, 6038408044, 6491950520, 6627247605, 6442015665],
+        "preparation_ns": [7031706, 3429394, 8797983, 4227785, 14203231],
+        "mean_wall_ns": 6329856009,
+        "mean_preparation_ns": 7538020
+      },
+      "warm_vs_disabled_preparation_change_percent": -79.12269695265302,
+      "warm_vs_disabled_wall_change_percent": -0.6167276622269845,
+      "cold_vs_disabled_preparation_change_percent": 40.22517460391668,
+      "projected_m4_mean_ns": 8195431728,
+      "historical_m4_legacy_mean_ns": 8868000000
+    },
+    {
+      "name": "distance_field",
+      "entry": "v12/examples/benchmarks/distance_field/distance_field.able",
+      "verifier": "/home/david/sync/projects/benchmarks/distance-field/verify.rb",
+      "prewarm_preparation_ns": 63717706,
+      "cache_bytes": 621202,
+      "stdout_sha256": "cdaaf4451b236346af59b6a407f3136da96004e0c7c39c165546b7b9b21eda94",
+      "disabled": {
+        "wall_ns": [1218645512, 1255769464, 1393329808, 1721940550, 1158134640],
+        "preparation_ns": [36415038, 35935039, 40075647, 54656896, 32746376],
+        "mean_wall_ns": 1349563995,
+        "mean_preparation_ns": 39965799
+      },
+      "cold": {
+        "wall_ns": [1268375442, 1362184113, 1485966095, 1258264957, 1130623409],
+        "preparation_ns": [67770380, 68093614, 59777056, 49444290, 56451376],
+        "mean_wall_ns": 1301082803,
+        "mean_preparation_ns": 60307343
+      },
+      "warm": {
+        "wall_ns": [1187027014, 1232380873, 1707487241, 1211513927, 1088438797],
+        "preparation_ns": [5077925, 5056676, 4759661, 5950508, 4770400],
+        "mean_wall_ns": 1285369570,
+        "mean_preparation_ns": 5123034
+      },
+      "warm_vs_disabled_preparation_change_percent": -87.18145482341039,
+      "warm_vs_disabled_wall_change_percent": -4.756678841302372,
+      "cold_vs_disabled_preparation_change_percent": 50.897378531078544,
+      "projected_m4_mean_ns": 1331157235,
+      "historical_m4_legacy_mean_ns": 6206000000
+    },
+    {
+      "name": "array_slice_window",
+      "entry": "v12/examples/benchmarks/array_slice_window/array_slice_window.able",
+      "verifier": "/home/david/sync/projects/benchmarks/array-slice-window/verify.rb",
+      "prewarm_preparation_ns": 39804980,
+      "cache_bytes": 300253,
+      "stdout_sha256": "155f89122475c7b282637dbf2ecba6d19771d396e801b581cb1d1b0cef64103e",
+      "disabled": {
+        "wall_ns": [632939771, 623778248, 648417998, 633183672, 735814778],
+        "preparation_ns": [34802396, 34729652, 33242922, 17113140, 19668982],
+        "mean_wall_ns": 654826893,
+        "mean_preparation_ns": 27911418
+      },
+      "cold": {
+        "wall_ns": [642360678, 638862642, 648346846, 657633185, 683382339],
+        "preparation_ns": [42497592, 25065836, 41408898, 40625465, 43630731],
+        "mean_wall_ns": 654117138,
+        "mean_preparation_ns": 38645704
+      },
+      "warm": {
+        "wall_ns": [627791894, 608659711, 633312135, 608660062, 720383239],
+        "preparation_ns": [2431857, 2136444, 2603907, 7906686, 7353906],
+        "mean_wall_ns": 639761408,
+        "mean_preparation_ns": 4486560
+      },
+      "warm_vs_disabled_preparation_change_percent": -83.92571814158636,
+      "warm_vs_disabled_wall_change_percent": -2.300682082707315,
+      "cold_vs_disabled_preparation_change_percent": 38.458404370569774,
+      "projected_m4_mean_ns": 666575142,
+      "historical_m4_legacy_mean_ns": 692000000
+    },
+    {
+      "name": "future_await_race",
+      "entry": "v12/examples/benchmarks/future_await_race/future_await_race.able",
+      "verifier": "/home/david/sync/projects/benchmarks/future-await-race/verify.rb",
+      "prewarm_preparation_ns": 18452570,
+      "cache_bytes": 212403,
+      "stdout_sha256": "33297798eeb96d6d471a6afe97ec8a8bf09eda0ce30e13917aed1db40fb930e4",
+      "disabled": {
+        "wall_ns": [136459460, 138980268, 218047065, 126732900, 140518087],
+        "preparation_ns": [30810409, 13173193, 46853262, 11401263, 29959626],
+        "mean_wall_ns": 152147556,
+        "mean_preparation_ns": 26439551
+      },
+      "cold": {
+        "wall_ns": [140057290, 145414560, 144770527, 206354833, 121656366],
+        "preparation_ns": [34072588, 36439212, 36137609, 19197363, 15553945],
+        "mean_wall_ns": 151650715,
+        "mean_preparation_ns": 28280143
+      },
+      "warm": {
+        "wall_ns": [119691104, 113851491, 124805061, 187433713, 119426519],
+        "preparation_ns": [1823170, 1670842, 4347240, 2874129, 1729466],
+        "mean_wall_ns": 133041578,
+        "mean_preparation_ns": 2488969
+      },
+      "warm_vs_disabled_preparation_change_percent": -90.5861903630663,
+      "warm_vs_disabled_wall_change_percent": -12.557531979021732,
+      "cold_vs_disabled_preparation_change_percent": 6.961510049849183,
+      "projected_m4_mean_ns": 100049418,
+      "historical_m4_legacy_mean_ns": 112000000
+    }
+  ],
+  "decision": {
+    "cache": "retain",
+    "runtime_selection_changed": false,
+    "m4_runtime_code_retained": false,
+    "next": "reconstruct and independently gate M4 over M3R plus M4C"
+  }
+}
+

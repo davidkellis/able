@@ -92,6 +92,11 @@ from loader node origins.
 ## Selecting new checker work
 
 There is no active checker implementation candidate solely from this roadmap.
+The v12 shared-data decision deliberately requires no static race or ownership
+checker: data races are programming errors with unspecified behavior, and
+tools may diagnose suspected races without acceptance certifying race freedom.
+No move, borrow, or runtime ownership type is introduced.
+
 The v12 inference/HKT boundary is now closed: inference is local and rank-1,
 ordinary parameters have value-type kind, and constructor abstraction exists
 only through explicit interface self patterns and matching implementation

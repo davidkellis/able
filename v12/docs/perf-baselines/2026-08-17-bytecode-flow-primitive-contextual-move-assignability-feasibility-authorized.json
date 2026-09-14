@@ -1,0 +1,75 @@
+{
+  "kind": "able-bytecode-flow-primitive-contextual-move-assignability-feasibility",
+  "schema_version": 1,
+  "date": "2026-08-17",
+  "decision": "authorize-live-general-checked-contextual-primitive-constant-carrier-lowering",
+  "corpus": {
+    "sha256": "6c51b47e63f91fbfc648556f4162f7630e76262a73cdaaccefd74c189dd293d5",
+    "deterministic_runs": 3,
+    "flow_functions": 46993,
+    "preflight_functions": 353,
+    "reachable_rejections": 118,
+    "unreachable_rejections": 235,
+    "frozen_fixtures": 243,
+    "exact_owner": "primitive-contextual-move-assignability",
+    "owner_occurrences": 10,
+    "reachable_owner_occurrences": 5,
+    "unreachable_owner_occurrences": 5,
+    "programs": 4,
+    "families": 3,
+    "reachable_pairs": {
+      "i64 <- i32": 4,
+      "i8 <- i32": 1
+    }
+  },
+  "source_proof": {
+    "all_literals_unsuffixed": true,
+    "all_checker_facts_exactly_contextual": true,
+    "ordinary_numeric_widening_present": false,
+    "explicit_suffix_conversion_present": false,
+    "nominal_move_present": false,
+    "dynamic_boundary_present": false
+  },
+  "test_owned_model": {
+    "version": 1,
+    "encoded_bytes": 1145,
+    "types": 9,
+    "legal_facts": 5,
+    "negative_cases": 11,
+    "inventory_rows": 10,
+    "inventory_encoded_bytes": 3297,
+    "deterministic_runs": 3,
+    "covers_signed_wide_and_narrow": true,
+    "covers_unsigned": true,
+    "covers_integer_to_float_context": true,
+    "covers_primitive_alias_identity": true,
+    "rejects_broad_numeric_coercion": true,
+    "rejects_ambiguous_or_forged_facts": true,
+    "rejects_nominal_targets_and_alias_cycles": true
+  },
+  "authorized_live_shape": {
+    "checker_owned_literal_facts": true,
+    "primitive_only": true,
+    "constant_emitted_in_resolved_carrier": true,
+    "strict_move_validator_preserved": true,
+    "runtime_conversion_opcode": false,
+    "boxing": false,
+    "callbacks": false,
+    "interpreter_crossings": false,
+    "nominal_special_cases": false
+  },
+  "verification": {
+    "focused_repeated_runs": 3,
+    "semantic_abi_and_program_lowering": "pass",
+    "semantic_runtime": "pass",
+    "typechecker_driver_cli": "pass",
+    "fixture_parity_rows": 284,
+    "fixture_batches": 16,
+    "slowest_fixture_batch_seconds": 2.925,
+    "canonical_stdlib_treewalker_seconds": 24,
+    "canonical_stdlib_bytecode_seconds": 15
+  },
+  "production_changes": false,
+  "ab_timing_triggered": false,
+  "next": "M5CI live general checked contextual primitive constant-carrier lowering"
+}

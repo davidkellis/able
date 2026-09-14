@@ -1,0 +1,173 @@
+{
+  "kind": "able-semanticruntime-m3p-placement-feasibility",
+  "schema_version": 1,
+  "date": "2026-08-03",
+  "decision": "authorize-m3r-no-production-code-retained",
+  "execution_contract": {
+    "cpu_affinity": "2",
+    "executor_policy": "serialized",
+    "pair_order": "alternating",
+    "pairs": 5,
+    "gomaxprocs": 2,
+    "gomemlimit": "2GiB",
+    "workspace": "/var/tmp/able-v12-semanticruntime-m3p-20260803"
+  },
+  "reconstruction": {
+    "source": "local codex session record",
+    "all_m3_recorded_hashes_matched": true,
+    "repository_visibility": "go overlay",
+    "production_tree_modified_by_prototype": false
+  },
+  "baseline_profiles": {
+    "fixed_width_128": {
+      "allocated_mib": 11530.24,
+      "field_construction_and_clone_gib": 5.57,
+      "root_open_gib": 1.43,
+      "run_code_gib": 1.98,
+      "argument_gather_gib": 0.35
+    },
+    "distance_field": {
+      "allocated_mib": 44.554
+    },
+    "array_slice_window": {
+      "allocated_mib": 588.62,
+      "run_code_mib": 240.54,
+      "root_open_mib": 174.03,
+      "argument_gather_mib": 113.50
+    }
+  },
+  "candidate_rules": [
+    "predecoded instruction metadata and call disposition",
+    "direct function-code indexing",
+    "per-code reusable frames and argument slots",
+    "one enumerated execution root refreshed before collection",
+    "generation-checked transient wide-scalar slabs",
+    "wide materialization at semantic heap, global, and host escape"
+  ],
+  "applications": [
+    {
+      "name": "fixed_width_128",
+      "candidate_seconds": [7.15, 6.41, 6.60, 6.22, 6.60],
+      "legacy_seconds": [11.62, 7.62, 7.64, 8.28, 7.66],
+      "candidate_mean_seconds": 6.596,
+      "legacy_mean_seconds": 8.564,
+      "candidate_median_seconds": 6.60,
+      "legacy_median_seconds": 7.66,
+      "runtime_delta_percent": -22.97991592713686,
+      "paired_geometric_ratio": 0.7803793207930529,
+      "m3_legacy_mean_seconds": 7.262,
+      "delta_vs_m3_legacy_percent": -9.171027265216193,
+      "allocated_mib": 2006.10,
+      "allocation_delta_percent": -82.60140291962699,
+      "wide_arena_values": 13430598,
+      "wide_materialized": 4,
+      "wide_slab_rotations": 204,
+      "wide_peak_slots": 131072,
+      "nominal_objects": 2220968,
+      "array_objects": 0,
+      "other_objects": 1000009,
+      "unprofiled_peak_rss_kib": 300332,
+      "m3_legacy_peak_rss_kib": 232424,
+      "rss_delta_vs_legacy_percent": 29.217292534333804,
+      "stdout_sha256": "eceabf5869b1abca8d6dd228b64a09f89e4e98ba8cabc4833ffee1218dafa56a",
+      "ordinary_crossings": 0,
+      "declared_host_crossings": 2
+    },
+    {
+      "name": "distance_field",
+      "candidate_seconds": [1.08, 1.04, 1.05, 1.02, 1.69],
+      "legacy_seconds": [5.78, 5.93, 6.75, 5.89, 8.74],
+      "candidate_mean_seconds": 1.176,
+      "legacy_mean_seconds": 6.618,
+      "candidate_median_seconds": 1.05,
+      "legacy_median_seconds": 5.93,
+      "runtime_delta_percent": -82.23028105167725,
+      "paired_geometric_ratio": 0.17637785133045228,
+      "m3_legacy_mean_seconds": 5.616,
+      "delta_vs_m3_legacy_percent": -79.05982905982906,
+      "allocated_mib": 41.27,
+      "allocation_delta_percent": -7.371142755500881,
+      "wide_arena_values": 3,
+      "wide_materialized": 2,
+      "wide_slab_rotations": 0,
+      "wide_peak_slots": 65536,
+      "nominal_objects": 0,
+      "array_objects": 0,
+      "other_objects": 5,
+      "stdout_sha256": "cdaaf4451b236346af59b6a407f3136da96004e0c7c39c165546b7b9b21eda94",
+      "ordinary_crossings": 0,
+      "declared_host_crossings": 2000001
+    },
+    {
+      "name": "array_slice_window",
+      "candidate_seconds": [0.57, 0.59, 0.61, 0.57, 0.58],
+      "legacy_seconds": [0.67, 0.63, 0.99, 0.74, 0.79],
+      "candidate_mean_seconds": 0.584,
+      "legacy_mean_seconds": 0.764,
+      "candidate_median_seconds": 0.58,
+      "legacy_median_seconds": 0.74,
+      "runtime_delta_percent": -23.560209424083776,
+      "paired_geometric_ratio": 0.7739092522209422,
+      "m3_legacy_mean_seconds": 0.614,
+      "delta_vs_m3_legacy_percent": -4.885993485342022,
+      "allocated_mib": 65.27,
+      "allocation_delta_percent": -88.91135197580782,
+      "wide_arena_values": 0,
+      "wide_materialized": 0,
+      "wide_slab_rotations": 0,
+      "wide_peak_slots": 0,
+      "nominal_objects": 12003,
+      "array_objects": 12002,
+      "other_objects": 8,
+      "stdout_sha256": "155f89122475c7b282637dbf2ecba6d19771d396e801b581cb1d1b0cef64103e",
+      "ordinary_crossings": 0,
+      "declared_host_crossings": 1
+    }
+  ],
+  "gates": {
+    "three_unlike_programs_profiled": true,
+    "external_verifier_all_candidate_runs": true,
+    "byte_identical_to_paired_legacy": true,
+    "ordinary_crossings_zero": true,
+    "only_declared_host_crossings": true,
+    "five_balanced_pairs": true,
+    "no_governing_timing_regression": true,
+    "bounded_generation_checked_wide_storage": true,
+    "semantic_heap_materialization_on_escape": true,
+    "named_container_or_nonprimitive_nominal_special_case": false,
+    "fixed_peak_rss_at_or_below_legacy": false,
+    "retain_live_executor": false,
+    "authorize_m3r_implementation": true
+  },
+  "prototype_limitations": [
+    "private disposable Aux marker is not a retained Cell ABI",
+    "fixed_width_128 peak RSS remains above legacy",
+    "legacy bytecode remains the sole live and default engine"
+  ],
+  "prototype_source_sha256": {
+    "executor.go": "87e9a07923c303e04dc90de39e287ff467eee652b36f16cb431e416880f99956",
+    "executor_arrays.go": "3ae7e50ebfddc87384ab485daae24f2c18e939ae0b2e51176630b7835a0763bd",
+    "executor_builtins.go": "69388420d4ad9a4b38b0a444f032013e5965a7d4a24339026662ea1f962f15ee",
+    "executor_dispatch.go": "67d64af66dea8cd56c4b58c651105783b57ddb8729e83c9aac827f0cf17affc3",
+    "executor_frame.go": "3095c8cb675332b237a528daa121d8d8f8275d69a4054e6eb768e0b8cf09b8a0",
+    "executor_globals.go": "290a23ac68ecc8f70299aa1eeb067b76aa0801f35c17361cc3f07660827ec74a",
+    "executor_objects.go": "a8f9037ec24286e59c26da0f3513fd5ef92b12f1d7d3262653424c083cf91e3f",
+    "executor_values.go": "9ea2fc8cfcecdc84473c2173bf3294e5ae76d98d7fa21146602af39b07cf967c",
+    "semanticrun_main.go": "71239dfa0ececdbf30b7df874f8e5b3ffc42087ecb68ed06539ecd708be39e4e"
+  },
+  "retained_state": [
+    "M0 semantic contract and ownership firewall",
+    "M1 single heap and non-executing instance",
+    "M2 deterministic program image",
+    "M2R whole-program closure and preflight"
+  ],
+  "next_lane": "M3R-retained-predecoded-frame-and-transient-wide-register-checkpoint",
+  "exclusions": [
+    "M4 concurrency or dynamic host expansion",
+    "WASM",
+    "named-container or non-primitive nominal special cases",
+    "runtime.Value conversion veneer",
+    "live fallback",
+    "default-engine cutover"
+  ]
+}

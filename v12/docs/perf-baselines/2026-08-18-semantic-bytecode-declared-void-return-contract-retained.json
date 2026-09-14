@@ -1,0 +1,103 @@
+{
+  "kind": "able-semantic-bytecode-declared-void-return-contract",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "retained-general-declared-void-return-coercion",
+  "production_rule": {
+    "scope": "ordinary semantic-flow functions whose alias-normalized declared return type is void",
+    "implicit_completion": "evaluate the final expression and return semantic void",
+    "explicit_completion": "evaluate the explicit return expression and return semantic void",
+    "preserves": [
+      "expression side effects",
+      "control flow",
+      "native primitive carriers",
+      "shared nominal representation"
+    ],
+    "excluded": [
+      "application names",
+      "benchmark names",
+      "member names",
+      "named containers",
+      "non-primitive nominal special cases"
+    ]
+  },
+  "broad_inventory": {
+    "applications": 12,
+    "reachable_declared_void_functions": 28,
+    "bytes": 3769,
+    "sha256": "65762fef85d3ce7c70779f1337f658feaa468540e6f7b3132a4006c9be04a98c",
+    "all_return_registers_are_void_constants": true
+  },
+  "witnesses": [
+    {
+      "fixture": "07_03_declared_void_implicit_coercion",
+      "shape": "user-struct method with side effect and implicit non-void final expression",
+      "output": ["true", "1"],
+      "engines": ["tree-walker", "legacy-bytecode", "semantic"]
+    },
+    {
+      "fixture": "07_03_declared_void_explicit_coercion",
+      "shape": "free function whose explicit return expression mutates a user struct",
+      "output": ["true", "7"],
+      "engines": ["tree-walker", "legacy-bytecode", "semantic"]
+    }
+  ],
+  "eight_application_matrix": {
+    "rows": 8,
+    "bytes": 2178,
+    "sha256": "a459915d1f7f0fdbe0fc224e73c58254641decd9b0104e6b602ea03353da52af",
+    "repeated_runs": 3,
+    "argument_builtin": "masked only in test-owned program copies",
+    "applications": {
+      "concurrent_audio_voices": {"preparation": "prepared", "execution": "canonical", "ordinary_crossings": 0},
+      "concurrent_graph_visitors": {"preparation": "rejected", "execution": "not-started", "error": "semanticruntime: executor preflight: function Deque<T>.with_capacity: unresolved call target with_capacity/1"},
+      "concurrent_packet_codecs": {"preparation": "prepared", "execution": "canonical", "ordinary_crossings": 0},
+      "concurrent_scene_tiles": {"preparation": "prepared", "execution": "canonical", "ordinary_crossings": 0},
+      "concurrent_state_machines": {"preparation": "prepared", "execution": "canonical", "ordinary_crossings": 0},
+      "concurrent_stateful_pipeline": {"preparation": "prepared", "execution": "canonical", "ordinary_crossings": 0},
+      "concurrent_tree_folds": {"preparation": "prepared", "execution": "canonical", "ordinary_crossings": 0},
+      "versioned_telemetry_pipeline": {"preparation": "rejected", "execution": "not-started", "error": "semanticruntime: executor preflight: function TelemetryWindow<T>.with_capacity: unresolved call target with_capacity/1"}
+    },
+    "summary": {"canonical": 6, "preflight_rejected": 2, "runtime_error": 0}
+  },
+  "prior_void_propagation_inventory": {
+    "rows": 18,
+    "bytes": 2344,
+    "sha256": "6b143388e374430816e85b817f4ca9665302acc2502a9ff2d0f1fc0a12484a5f"
+  },
+  "verification": {
+    "matrix_repeated_runs": 3,
+    "matrix_seconds": 17.407,
+    "flow_seconds": 0.020,
+    "semanticabi_seconds": 0.002,
+    "programlower_seconds": 50.520,
+    "semanticruntime_seconds": 78.226,
+    "cmd_able_test_seconds": 50.952,
+    "cmd_able_wall_seconds": 64.37,
+    "cmd_able_maxrss_kb": 784516,
+    "focused_fixture_parity_seconds": 0.165,
+    "full_interpreter_seconds": 151.076,
+    "memory_limit": "2GiB",
+    "gomaxprocs": 2,
+    "disk_backed_tmp": true
+  },
+  "performance": {
+    "production_selection_changed": false,
+    "program_arguments_changed": false,
+    "performance_ab_due": false,
+    "reason": "the argument builtin remains unsupported in production, so CLI timing would measure legacy bytecode fallback"
+  },
+  "scope": {
+    "semantic_flow_compiler_changed": true,
+    "semantic_abi_format_changed": false,
+    "executor_changed": false,
+    "stdlib_changed": false,
+    "legacy_interpreter_changed": false,
+    "language_changed": false,
+    "dependency_changed": false,
+    "nominal_special_case": false,
+    "benchmark_specific_rule": false,
+    "wasm_changed": false
+  },
+  "next": "refresh direct semantic program-argument admission across the full eight-application matrix and retain production support only if six applications remain canonical and two remain safely rejected before start"
+}

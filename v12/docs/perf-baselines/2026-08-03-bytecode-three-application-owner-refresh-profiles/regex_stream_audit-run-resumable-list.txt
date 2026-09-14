@@ -1,0 +1,978 @@
+Total: 8.09s
+ROUTINE ======================== able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable in /home/david/sync/projects/able/v12/interpreters/go/pkg/interpreter/bytecode_vm_run.go
+     890ms      7.05s (flat, cum) 87.14% of Total
+         .          .     11:func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (result runtime.Value, err error) {
+      10ms       10ms     12:	if vm == nil || vm.interp == nil {
+         .          .     13:		return nil, fmt.Errorf("bytecode vm missing interpreter")
+         .          .     14:	}
+         .          .     15:	if program == nil {
+         .          .     16:		return nil, fmt.Errorf("bytecode program is nil")
+         .          .     17:	}
+         .          .     18:	if vm.env == nil {
+         .          .     19:		return nil, fmt.Errorf("bytecode vm missing environment")
+         .          .     20:	}
+         .          .     21:	var serialSync *SerialExecutor
+         .          .     22:	if serial, ok := vm.interp.executor.(*SerialExecutor); ok {
+         .          .     23:		var payload *asyncContextPayload
+         .          .     24:		if vm.env != nil {
+         .          .     25:			payload = payloadFromState(vm.runtimeData())
+         .          .     26:		}
+         .       10ms     27:		if payload == nil && serial.beginSynchronousSectionIfNeeded() {
+         .          .     28:			serialSync = serial
+         .          .     29:		}
+         .          .     30:	}
+         .          .     31:	if serialSync != nil {
+         .          .     32:		defer serialSync.endSynchronousSection()
+         .          .     33:	}
+         .          .     34:	program = vm.prepareRunProgram(program, resume)
+         .          .     35:	defer vm.finishRunResumable(&err)
+         .          .     36:	defer vm.finishBytecodeInstructionDiagnostics()
+         .          .     37:	instructions := program.instructions
+         .          .     38:	validatedIntConsts := vm.validatedIntegerConstSlots(program)
+         .          .     39:	slotConstIntImmTable := vm.slotConstImmediateTable(program)
+      60ms       60ms     40:	statsEnabled := vm.interp != nil && vm.interp.bytecodeStatsEnabled
+      60ms       60ms     41:	for vm.ip < len(instructions) {
+         .          .     42:		if !resume && !statsEnabled && vm.ip == 0 && program.i32RecurrenceKernel != nil {
+         .          .     43:			if handled, result, err := vm.tryExecI32RecurrenceProgram(&program, &instructions, &validatedIntConsts, &slotConstIntImmTable, resume); handled {
+         .          .     44:				if result != nil || err != nil {
+         .          .     45:					return result, err
+         .          .     46:				}
+         .          .     47:				continue
+         .          .     48:			}
+         .          .     49:		}
+     100ms      100ms     50:		instr := &instructions[vm.ip]
+         .          .     51:		if statsEnabled {
+         .          .     52:			vm.beginBytecodeInstructionDiagnostics(instr.op, vm.ip, instr)
+         .          .     53:			vm.interp.recordBytecodeOp(instr.op)
+         .          .     54:			vm.interp.recordBytecodeProgramInstruction(program, vm.ip, instr)
+         .          .     55:			vm.recordProvenIntegerLoadShape(program, vm.ip, instr)
+         .          .     56:		}
+     160ms      160ms     57:		switch instr.op {
+         .          .     58:		case bytecodeOpConst:
+      40ms       40ms     59:			value := instr.value
+      50ms       50ms     60:			if intVal, ok := value.(runtime.IntegerValue); ok {
+         .          .     61:				needsValidation := vm.ip < 0 || vm.ip >= len(validatedIntConsts) || !validatedIntConsts[vm.ip]
+         .          .     62:				if needsValidation {
+         .          .     63:					info, err := getIntegerInfo(intVal.TypeSuffix)
+         .          .     64:					if err != nil {
+         .          .     65:						if instr.node != nil {
+         .          .     66:							err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+         .          .     67:						}
+         .          .     68:						return nil, err
+         .          .     69:					}
+         .          .     70:					if err := ensureFitsInteger(info, intVal.BigInt()); err != nil {
+         .          .     71:						err = vm.interp.wrapStandardRuntimeError(err)
+         .          .     72:						if instr.node != nil {
+         .          .     73:							err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+         .          .     74:						}
+         .          .     75:						return nil, err
+         .          .     76:					}
+         .          .     77:					if vm.ip >= 0 && vm.ip < len(validatedIntConsts) {
+         .          .     78:						validatedIntConsts[vm.ip] = true
+         .          .     79:					}
+         .          .     80:				}
+         .          .     81:			}
+         .          .     82:			vm.appendStackValue(value)
+         .          .     83:			vm.ip++
+         .          .     84:		case bytecodeOpConstI32:
+         .          .     85:			if err := vm.execConstI32(instr); err != nil {
+         .          .     86:				return nil, err
+         .          .     87:			}
+         .          .     88:		case bytecodeOpLoadName:
+         .          .     89:			if statsEnabled {
+         .          .     90:				vm.interp.recordBytecodeLoadNameLookupForName(instr.name)
+         .          .     91:			}
+         .          .     92:			var (
+         .          .     93:				val runtime.Value
+         .          .     94:				err error
+         .          .     95:			)
+         .          .     96:			if instr.nameSimple {
+         .          .     97:				val, err = vm.resolveCachedIdentifierName(program, vm.ip, instr.name)
+         .          .     98:			} else {
+         .          .     99:				val, err = vm.resolveCachedName(program, vm.ip, instr.name)
+         .          .    100:			}
+         .          .    101:			if err != nil {
+         .          .    102:				if instr.node != nil {
+         .          .    103:					err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+         .          .    104:				}
+         .          .    105:				return nil, err
+         .          .    106:			}
+         .          .    107:			vm.appendStackValue(val)
+         .          .    108:			vm.ip++
+         .          .    109:		case bytecodeOpLoadStaticReceiver:
+         .       40ms    110:			if err := vm.execLoadStaticReceiver(*instr, program); err != nil {
+         .          .    111:				return nil, err
+         .          .    112:			}
+         .          .    113:		case bytecodeOpDeclareName:
+         .          .    114:			{
+         .          .    115:				val, err := vm.pop()
+         .          .    116:				if err != nil {
+         .          .    117:					return nil, err
+         .          .    118:				}
+         .          .    119:				if vm.env.HasInCurrentScope(instr.name) {
+         .          .    120:					err := fmt.Errorf(":= requires at least one new binding")
+         .          .    121:					if instr.node != nil {
+         .          .    122:						err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+         .          .    123:					}
+         .          .    124:					return nil, err
+         .          .    125:				}
+         .          .    126:				stored := vm.environmentValue(val)
+         .          .    127:				vm.markBytecodeArrayOwnershipValueEscaped(stored, bytecodeArrayOwnershipEscapeEnvironment)
+         .          .    128:				vm.env.Define(instr.name, stored)
+         .          .    129:				if vm.interp.currentPackage != "" && vm.env.Parent() == vm.interp.global {
+         .          .    130:					vm.interp.registerSymbol(instr.name, stored)
+         .          .    131:				}
+         .          .    132:				vm.appendStackValue(val)
+         .          .    133:				vm.ip++
+         .          .    134:			}
+         .          .    135:		case bytecodeOpAssignName:
+         .          .    136:			{
+         .          .    137:				val, err := vm.pop()
+         .          .    138:				if err != nil {
+         .          .    139:					return nil, err
+         .          .    140:				}
+         .          .    141:				stored := vm.environmentValue(val)
+         .          .    142:				vm.markBytecodeArrayOwnershipValueEscaped(stored, bytecodeArrayOwnershipEscapeEnvironment)
+         .          .    143:				if !vm.env.AssignExisting(instr.name, stored) {
+         .          .    144:					vm.env.Define(instr.name, stored)
+         .          .    145:					if vm.interp.currentPackage != "" && vm.env.Parent() == vm.interp.global {
+         .          .    146:						vm.interp.registerSymbol(instr.name, stored)
+         .          .    147:					}
+         .          .    148:				}
+         .          .    149:				vm.appendStackValue(val)
+         .          .    150:				vm.ip++
+         .          .    151:			}
+         .          .    152:		case bytecodeOpAssignPattern:
+         .          .    153:			if err := vm.execAssignPattern(*instr); err != nil {
+         .          .    154:				return nil, err
+         .          .    155:			}
+         .          .    156:		case bytecodeOpAssignNameCompound:
+         .          .    157:			if err := vm.execAssignNameCompound(*instr); err != nil {
+         .          .    158:				return nil, err
+         .          .    159:			}
+         .          .    160:		case bytecodeOpDup:
+         .          .    161:			if err := vm.execDup(); err != nil {
+         .          .    162:				return nil, err
+         .          .    163:			}
+         .          .    164:		case bytecodeOpPop:
+         .      110ms    165:			if err := vm.execPop(); err != nil {
+         .          .    166:				return nil, err
+         .          .    167:			}
+         .          .    168:		case bytecodeOpBinary,
+         .          .    169:			bytecodeOpBinaryIntAdd,
+         .          .    170:			bytecodeOpBinaryIntSub,
+         .          .    171:			bytecodeOpBinaryIntLessEqual,
+         .          .    172:			bytecodeOpBinaryIntDivCast,
+         .          .    173:			bytecodeOpBinaryCastSlotFloatConstDiv,
+         .          .    174:			bytecodeOpBinaryFloatMulSlotConst,
+         .          .    175:			bytecodeOpBinaryIntAddSlotConst,
+         .          .    176:			bytecodeOpBinaryIntSubSlotConst,
+         .          .    177:			bytecodeOpBinaryIntMulSlotConst,
+         .          .    178:			bytecodeOpBinaryIntModSlotConst,
+         .          .    179:			bytecodeOpBinaryIntLessEqualSlotConst,
+         .          .    180:			bytecodeOpBinaryIntCompareSlotConst:
+         .          .    181:			{
+      20ms      100ms    182:				handled, err := vm.execBinary(instr, slotConstIntImmTable)
+         .          .    183:				if err != nil {
+         .          .    184:					return nil, err
+         .          .    185:				}
+         .          .    186:				if handled {
+         .          .    187:					continue
+         .          .    188:				}
+         .          .    189:			}
+         .          .    190:		case bytecodeOpBinaryI32Add, bytecodeOpBinaryI32Sub:
+         .          .    191:			handled, err := vm.execBinaryI32Opcode(instr)
+         .          .    192:			if err != nil {
+         .          .    193:				return nil, err
+         .          .    194:			}
+         .          .    195:			if handled {
+         .          .    196:				continue
+         .          .    197:			}
+         .          .    198:		case bytecodeOpUnboxI32:
+         .          .    199:			if err := vm.execUnboxI32(instr); err != nil {
+         .          .    200:				if vm.interp != nil {
+         .          .    201:					err = vm.interp.wrapStandardRuntimeError(err)
+         .          .    202:				}
+         .          .    203:				if instr != nil && instr.node != nil && vm.interp != nil {
+         .          .    204:					err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+         .          .    205:				}
+         .          .    206:				return nil, err
+         .          .    207:			}
+         .          .    208:		case bytecodeOpBoxI32:
+         .          .    209:			if err := vm.execBoxI32(); err != nil {
+         .          .    210:				return nil, err
+         .          .    211:			}
+         .          .    212:		case bytecodeOpUnary:
+         .          .    213:			{
+         .       10ms    214:				operand, err := vm.pop()
+         .          .    215:				if err != nil {
+         .          .    216:					return nil, err
+         .          .    217:				}
+         .          .    218:				if instr.operator == "" {
+         .          .    219:					return nil, fmt.Errorf("bytecode unary missing operator")
+         .          .    220:				}
+         .          .    221:				result, err := vm.interp.applyUnaryOperator(instr.operator, operand)
+         .          .    222:				if err != nil {
+         .          .    223:					err = vm.interp.wrapStandardRuntimeError(err)
+         .          .    224:					if instr.node != nil {
+         .          .    225:						err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+         .          .    226:						if vm.handleLoopSignal(err) {
+         .          .    227:							continue
+         .          .    228:						}
+         .          .    229:					}
+         .          .    230:					return nil, err
+         .          .    231:				}
+         .          .    232:				if result == nil {
+         .          .    233:					result = runtime.NilValue{}
+         .          .    234:				}
+         .          .    235:				vm.appendStackValue(result)
+         .          .    236:				vm.ip++
+         .          .    237:			}
+         .          .    238:		case bytecodeOpRange:
+         .          .    239:			{
+         .          .    240:				endVal, err := vm.pop()
+         .          .    241:				if err != nil {
+         .          .    242:					return nil, err
+         .          .    243:				}
+         .          .    244:				startVal, err := vm.pop()
+         .          .    245:				if err != nil {
+         .          .    246:					return nil, err
+         .          .    247:				}
+         .          .    248:				rangeExpr, ok := instr.node.(*ast.RangeExpression)
+         .          .    249:				if !ok || rangeExpr == nil {
+         .          .    250:					return nil, fmt.Errorf("bytecode range expects node")
+         .          .    251:				}
+         .          .    252:				result, err := vm.interp.evaluateRangeValues(startVal, endVal, rangeExpr.Inclusive, vm.env)
+         .          .    253:				if err != nil {
+         .          .    254:					err = vm.interp.wrapStandardRuntimeError(err)
+         .          .    255:					err = vm.interp.attachRuntimeContext(err, rangeExpr, vm.interp.stateFromEnv(vm.env))
+         .          .    256:					if vm.handleLoopSignal(err) {
+         .          .    257:						continue
+         .          .    258:					}
+         .          .    259:					return nil, err
+         .          .    260:				}
+         .          .    261:				if result == nil {
+         .          .    262:					result = runtime.NilValue{}
+         .          .    263:				}
+         .          .    264:				vm.appendStackValue(result)
+         .          .    265:				vm.ip++
+         .          .    266:			}
+         .          .    267:		case bytecodeOpCast:
+         .       10ms    268:			if err := vm.execCastOpcode(instr); err != nil {
+         .          .    269:				return nil, err
+         .          .    270:			}
+         .          .    271:		case bytecodeOpStringInterpolation:
+         .          .    272:			{
+         .          .    273:				if err := vm.execStringInterpolation(instr); err != nil {
+         .          .    274:					if instr.node != nil {
+         .          .    275:						err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+         .          .    276:						if vm.handleLoopSignal(err) {
+         .          .    277:							continue
+         .          .    278:						}
+         .          .    279:					}
+         .          .    280:					return nil, err
+         .          .    281:				}
+         .          .    282:			}
+         .          .    283:		case bytecodeOpPropagation:
+         .          .    284:			handled, err := vm.execPropagation(&program, &instructions, &validatedIntConsts, &slotConstIntImmTable, instr)
+         .          .    285:			if err != nil {
+         .          .    286:				return nil, err
+         .          .    287:			}
+         .          .    288:			if handled {
+         .          .    289:				continue
+         .          .    290:			}
+         .          .    291:		case bytecodeOpOrElse:
+         .          .    292:			{
+         .          .    293:				handled, err := vm.execOrElse(*instr)
+         .          .    294:				if err != nil {
+         .          .    295:					return nil, err
+         .          .    296:				}
+         .          .    297:				if handled {
+         .          .    298:					continue
+         .          .    299:				}
+         .          .    300:			}
+         .          .    301:		case bytecodeOpSpawn:
+         .          .    302:			if err := vm.execSpawn(*instr); err != nil {
+         .          .    303:				return nil, err
+         .          .    304:			}
+         .          .    305:		case bytecodeOpAwait:
+         .          .    306:			{
+         .          .    307:				awaitExpr, ok := instr.node.(*ast.AwaitExpression)
+         .          .    308:				if !ok || awaitExpr == nil {
+         .          .    309:					return nil, fmt.Errorf("bytecode await expects node")
+         .          .    310:				}
+         .          .    311:				iterable, err := vm.pop()
+         .          .    312:				if err != nil {
+         .          .    313:					return nil, err
+         .          .    314:				}
+         .          .    315:				val, err := vm.runAwaitExpression(awaitExpr, iterable)
+         .          .    316:				if err != nil {
+         .          .    317:					if errors.Is(err, errSerialYield) {
+         .          .    318:						vm.appendStackValue(iterable)
+         .          .    319:						return nil, err
+         .          .    320:					}
+         .          .    321:					if vm.handleLoopSignal(err) {
+         .          .    322:						continue
+         .          .    323:					}
+         .          .    324:					return nil, err
+         .          .    325:				}
+         .          .    326:				if val == nil {
+         .          .    327:					val = runtime.NilValue{}
+         .          .    328:				}
+         .          .    329:				vm.appendStackValue(val)
+         .          .    330:				vm.ip++
+         .          .    331:			}
+         .          .    332:		case bytecodeOpImplicitMember:
+         .          .    333:			{
+         .          .    334:				implicitExpr, ok := instr.node.(*ast.ImplicitMemberExpression)
+         .          .    335:				if !ok || implicitExpr == nil {
+         .          .    336:					return nil, fmt.Errorf("bytecode implicit member expects node")
+         .          .    337:				}
+         .          .    338:				if implicitExpr.Member == nil {
+         .          .    339:					return nil, fmt.Errorf("Implicit member requires identifier")
+         .          .    340:				}
+         .          .    341:				state := vm.interp.stateFromEnv(vm.env)
+         .          .    342:				receiver, ok := state.currentImplicitReceiver()
+         .          .    343:				if !ok {
+         .          .    344:					return nil, fmt.Errorf("Implicit member '#%s' requires enclosing function with a first parameter", implicitExpr.Member.Name)
+         .          .    345:				}
+         .          .    346:				val, err := vm.interp.memberAccessOnValue(receiver, implicitExpr.Member, vm.env)
+         .          .    347:				if err != nil {
+         .          .    348:					return nil, err
+         .          .    349:				}
+         .          .    350:				if val == nil {
+         .          .    351:					val = runtime.NilValue{}
+         .          .    352:				}
+         .          .    353:				vm.appendStackValue(val)
+         .          .    354:				vm.ip++
+         .          .    355:			}
+         .          .    356:		case bytecodeOpImplicitMemberSet:
+         .          .    357:			if err := vm.execImplicitMemberSet(*instr); err != nil {
+         .          .    358:				return nil, err
+         .          .    359:			}
+         .          .    360:		case bytecodeOpIteratorLiteral:
+         .          .    361:			{
+         .          .    362:				iterExpr, ok := instr.node.(*ast.IteratorLiteral)
+         .          .    363:				if !ok || iterExpr == nil {
+         .          .    364:					return nil, fmt.Errorf("bytecode iterator literal expects node")
+         .          .    365:				}
+         .          .    366:				val, err := vm.runIteratorLiteral(iterExpr, instr.program)
+         .          .    367:				if err != nil {
+         .          .    368:					return nil, err
+         .          .    369:				}
+         .          .    370:				if val == nil {
+         .          .    371:					val = runtime.NilValue{}
+         .          .    372:				}
+         .          .    373:				vm.appendStackValue(val)
+         .          .    374:				vm.ip++
+         .          .    375:			}
+         .          .    376:		case bytecodeOpBreakpoint:
+         .          .    377:			{
+         .          .    378:				breakExpr, ok := instr.node.(*ast.BreakpointExpression)
+         .          .    379:				if !ok || breakExpr == nil {
+         .          .    380:					return nil, fmt.Errorf("bytecode breakpoint expects node")
+         .          .    381:				}
+         .          .    382:				val, err := vm.runBreakpointExpression(breakExpr)
+         .          .    383:				if err != nil {
+         .          .    384:					return nil, err
+         .          .    385:				}
+         .          .    386:				if val == nil {
+         .          .    387:					val = runtime.NilValue{}
+         .          .    388:				}
+         .          .    389:				vm.appendStackValue(val)
+         .          .    390:				vm.ip++
+         .          .    391:			}
+         .          .    392:		case bytecodeOpPlaceholderLambda:
+         .          .    393:			if err := vm.execPlaceholderLambda(instr); err != nil {
+         .          .    394:				return nil, err
+         .          .    395:			}
+         .          .    396:		case bytecodeOpPlaceholderValue:
+         .          .    397:			if err := vm.execPlaceholderValue(instr); err != nil {
+         .          .    398:				return nil, err
+         .          .    399:			}
+         .          .    400:		case bytecodeOpMakeFunction:
+         .          .    401:			{
+         .          .    402:				vm.markAllBytecodeArrayOwnershipEscaped(bytecodeArrayOwnershipEscapeClosure)
+         .          .    403:				fn := &runtime.FunctionValue{Declaration: instr.node, Closure: vm.env}
+         .          .    404:				if lambda, ok := instr.node.(*ast.LambdaExpression); ok && lambda != nil && lambda.Body != nil {
+         .          .    405:					program, err := vm.interp.lowerLambdaExpressionBytecodeWithEnv(lambda, vm.env)
+         .          .    406:					if err != nil {
+         .          .    407:						return nil, err
+         .          .    408:					}
+         .          .    409:					setFunctionBytecodeProgram(fn, program)
+         .          .    410:				}
+         .          .    411:				vm.appendStackValue(fn)
+         .          .    412:				vm.ip++
+         .          .    413:			}
+         .          .    414:		case bytecodeOpDefineFunction:
+         .          .    415:			{
+         .          .    416:				def, ok := instr.node.(*ast.FunctionDefinition)
+         .          .    417:				if !ok || def == nil {
+         .          .    418:					return nil, fmt.Errorf("bytecode define expects function definition")
+         .          .    419:				}
+         .       30ms    420:				val, err := vm.interp.evaluateFunctionDefinition(def, vm.env)
+         .          .    421:				if err != nil {
+         .          .    422:					err = vm.interp.attachRuntimeContext(err, def, vm.interp.stateFromEnv(vm.env))
+         .          .    423:					return nil, err
+         .          .    424:				}
+         .          .    425:				if val == nil {
+         .          .    426:					val = runtime.NilValue{}
+         .          .    427:				}
+         .          .    428:				vm.appendStackValue(val)
+         .          .    429:				vm.ip++
+         .          .    430:			}
+         .          .    431:		case bytecodeOpDefineStruct:
+         .          .    432:			{
+         .          .    433:				def, ok := instr.node.(*ast.StructDefinition)
+         .          .    434:				if !ok || def == nil {
+         .          .    435:					return nil, fmt.Errorf("bytecode define expects struct definition")
+         .          .    436:				}
+         .          .    437:				val, err := vm.interp.evaluateStructDefinition(def, vm.env)
+         .          .    438:				if err != nil {
+         .          .    439:					err = vm.interp.attachRuntimeContext(err, def, vm.interp.stateFromEnv(vm.env))
+         .          .    440:					return nil, err
+         .          .    441:				}
+         .          .    442:				if val == nil {
+         .          .    443:					val = runtime.NilValue{}
+         .          .    444:				}
+         .          .    445:				vm.appendStackValue(val)
+         .          .    446:				vm.ip++
+         .          .    447:			}
+         .          .    448:		case bytecodeOpDefineUnion:
+         .          .    449:			if err := vm.execDefineUnion(*instr); err != nil {
+         .          .    450:				return nil, err
+         .          .    451:			}
+         .          .    452:		case bytecodeOpDefineTypeAlias:
+         .          .    453:			if err := vm.execDefineTypeAlias(*instr); err != nil {
+         .          .    454:				return nil, err
+         .          .    455:			}
+         .          .    456:		case bytecodeOpDefineMethods:
+         .       10ms    457:			if err := vm.execDefineMethods(*instr); err != nil {
+         .          .    458:				return nil, err
+         .          .    459:			}
+         .          .    460:		case bytecodeOpDefineInterface:
+         .          .    461:			if err := vm.execDefineInterface(*instr); err != nil {
+         .          .    462:				return nil, err
+         .          .    463:			}
+         .          .    464:		case bytecodeOpDefineImplementation:
+         .          .    465:			if err := vm.execDefineImplementation(*instr); err != nil {
+         .          .    466:				return nil, err
+         .          .    467:			}
+         .          .    468:		case bytecodeOpDefineExtern:
+         .          .    469:			if err := vm.execDefineExtern(*instr); err != nil {
+         .          .    470:				return nil, err
+         .          .    471:			}
+         .          .    472:		case bytecodeOpImport:
+         .          .    473:			if err := vm.execImport(*instr); err != nil {
+         .          .    474:				return nil, err
+         .          .    475:			}
+         .          .    476:		case bytecodeOpDynImport:
+         .          .    477:			if err := vm.execDynImport(*instr); err != nil {
+         .          .    478:				return nil, err
+         .          .    479:			}
+         .          .    480:		case bytecodeOpStructLiteral:
+         .          .    481:			if err := vm.execStructLiteral(instr); err != nil {
+         .          .    482:				return nil, err
+         .          .    483:			}
+         .          .    484:		case bytecodeOpStructLiteralNamedFast:
+         .      160ms    485:			if err := vm.execStructLiteralNamedFast(instr, program); err != nil {
+         .          .    486:				return nil, err
+         .          .    487:			}
+         .          .    488:		case bytecodeOpMapLiteral:
+         .          .    489:			{
+         .          .    490:				lit, ok := instr.node.(*ast.MapLiteral)
+         .          .    491:				if !ok || lit == nil {
+         .          .    492:					return nil, fmt.Errorf("bytecode map literal expects node")
+         .          .    493:				}
+         .          .    494:				val, err := vm.interp.evaluateMapLiteral(lit, vm.env)
+         .          .    495:				if err != nil {
+         .          .    496:					return nil, err
+         .          .    497:				}
+         .          .    498:				if val == nil {
+         .          .    499:					val = runtime.NilValue{}
+         .          .    500:				}
+         .          .    501:				vm.appendStackValue(val)
+         .          .    502:				vm.ip++
+         .          .    503:			}
+         .          .    504:		case bytecodeOpArrayLiteral:
+         .          .    505:			{
+         .          .    506:				if err := vm.execArrayLiteral(instr); err != nil {
+         .          .    507:					if instr.node != nil {
+         .          .    508:						err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+         .          .    509:						if vm.handleLoopSignal(err) {
+         .          .    510:							continue
+         .          .    511:						}
+         .          .    512:					}
+         .          .    513:					return nil, err
+         .          .    514:				}
+         .          .    515:			}
+         .          .    516:		case bytecodeOpIterInit:
+         .          .    517:			{
+         .          .    518:				iterable, err := vm.pop()
+         .          .    519:				if err != nil {
+         .          .    520:					return nil, err
+         .          .    521:				}
+         .          .    522:				if err := vm.pushForIterator(iterable); err != nil {
+         .          .    523:					return nil, err
+         .          .    524:				}
+         .          .    525:				vm.ip++
+         .          .    526:			}
+         .          .    527:		case bytecodeOpIterNext:
+         .          .    528:			{
+         .          .    529:				val, done, err := vm.nextForIterator()
+         .          .    530:				if err != nil {
+         .          .    531:					return nil, err
+         .          .    532:				}
+         .          .    533:				vm.appendStackPair(val, runtime.BoolValue{Val: done})
+         .          .    534:				vm.ip++
+         .          .    535:			}
+         .          .    536:		case bytecodeOpIterClose:
+         .          .    537:			{
+         .          .    538:				if err := vm.closeForIterator(); err != nil {
+         .          .    539:					return nil, err
+         .          .    540:				}
+         .          .    541:				vm.ip++
+         .          .    542:			}
+         .          .    543:		case bytecodeOpBindPattern:
+         .          .    544:			if handled, err := vm.execBindPattern(*instr); err != nil {
+         .          .    545:				return nil, err
+         .          .    546:			} else if handled {
+         .          .    547:				continue
+         .          .    548:			}
+         .          .    549:		case bytecodeOpYield:
+         .          .    550:			{
+         .          .    551:				val, err := vm.pop()
+         .          .    552:				if err != nil {
+         .          .    553:					return nil, err
+         .          .    554:				}
+         .          .    555:				if val == nil {
+         .          .    556:					val = runtime.NilValue{}
+         .          .    557:				}
+         .          .    558:				gen := vm.interp.currentGenerator()
+         .          .    559:				if gen == nil {
+         .          .    560:					return nil, fmt.Errorf("yield may only appear inside iterator literal")
+         .          .    561:				}
+         .          .    562:				if err := gen.emit(val); err != nil {
+         .          .    563:					return nil, err
+         .          .    564:				}
+         .          .    565:				vm.appendStackValue(runtime.NilValue{})
+         .          .    566:				vm.ip++
+         .          .    567:			}
+         .          .    568:		case bytecodeOpIndexGet:
+         .          .    569:			if err := vm.execIndexGet(*instr); err != nil {
+         .          .    570:				return nil, err
+         .          .    571:			}
+         .          .    572:		case bytecodeOpArrayIndexGetSlot:
+         .          .    573:			if err := vm.execArrayIndexGetSlot(instr); err != nil {
+         .          .    574:				return nil, err
+         .          .    575:			}
+         .          .    576:		case bytecodeOpArrayIndexSetSlot, bytecodeOpArrayIndexSwapSlot:
+         .          .    577:			if err := vm.execArrayIndexSlotMutation(instr); err != nil {
+         .          .    578:				return nil, err
+         .          .    579:			}
+         .          .    580:		case bytecodeOpIndexSet:
+         .          .    581:			if err := vm.execIndexSet(*instr); err != nil {
+         .          .    582:				return nil, err
+         .          .    583:			}
+         .          .    584:		case bytecodeOpArrayReadSlot:
+      10ms       90ms    585:			newProg, err := vm.execArrayReadSlot(instr, program)
+         .          .    586:			if err != nil {
+         .          .    587:				return nil, err
+         .          .    588:			}
+         .          .    589:			if newProg != nil {
+         .          .    590:				vm.switchRunProgram(&program, &instructions, &validatedIntConsts, &slotConstIntImmTable, newProg)
+         .          .    591:				continue
+         .          .    592:			}
+         .          .    593:		case bytecodeOpArrayReadSlotI32:
+         .          .    594:			if err := vm.execArrayReadSlotI32(instr, program); err != nil {
+         .          .    595:				if vm.interp != nil {
+         .          .    596:					err = vm.interp.wrapStandardRuntimeError(err)
+         .          .    597:				}
+         .          .    598:				if instr != nil && instr.node != nil && vm.interp != nil {
+         .          .    599:					err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+         .          .    600:				}
+         .          .    601:				return nil, err
+         .          .    602:			}
+         .          .    603:		case bytecodeOpArraySlotSwapSlot:
+         .          .    604:			if err := vm.execArraySlotSwapSlot(instr, program); err != nil {
+         .          .    605:				return nil, err
+         .          .    606:			}
+         .          .    607:		case bytecodeOpForLoop:
+         .          .    608:			{
+         .          .    609:				loop, ok := instr.node.(*ast.ForLoop)
+         .          .    610:				if !ok || loop == nil {
+         .          .    611:					return nil, fmt.Errorf("bytecode for loop expects node")
+         .          .    612:				}
+         .          .    613:				val, err := vm.interp.evaluateForLoop(loop, vm.env)
+         .          .    614:				if err != nil {
+         .          .    615:					return nil, err
+         .          .    616:				}
+         .          .    617:				if val == nil {
+         .          .    618:					val = runtime.NilValue{}
+         .          .    619:				}
+         .          .    620:				vm.appendStackValue(val)
+         .          .    621:				vm.ip++
+         .          .    622:			}
+         .          .    623:		case bytecodeOpCall, bytecodeOpCallName, bytecodeOpCallMember, bytecodeOpCallGenericUnionMember, bytecodeOpCallStaticMember, bytecodeOpCallMemberArrayGet, bytecodeOpCallMemberNext, bytecodeOpCallMemberArrayNew, bytecodeOpCallMemberArraySlot, bytecodeOpCallSelf, bytecodeOpCallSelfIntSubSlotConst:
+      70ms      2.42s    624:			newProg, err := vm.execCallOpcode(instr, slotConstIntImmTable, program)
+         .          .    625:			if statsEnabled {
+         .          .    626:				vm.finishBytecodeCallOperandRegion(newProg, err)
+         .          .    627:			}
+         .          .    628:			if err != nil {
+         .          .    629:				return nil, err
+         .          .    630:			}
+      10ms       10ms    631:			if newProg != nil {
+         .       80ms    632:				vm.switchRunProgram(&program, &instructions, &validatedIntConsts, &slotConstIntImmTable, newProg)
+         .          .    633:				continue
+         .          .    634:			}
+         .          .    635:		case bytecodeOpTryArrayPushF64AffineProduct:
+         .          .    636:			if err := vm.execTryArrayPushF64AffineProduct(program, instr); err != nil {
+         .          .    637:				return nil, err
+         .          .    638:			}
+         .          .    639:		case bytecodeOpTryArrayPushF64NestedGet:
+         .          .    640:			if err := vm.execTryArrayPushF64NestedGet(program, instr); err != nil {
+         .          .    641:				return nil, err
+         .          .    642:			}
+         .          .    643:		case bytecodeOpTryFloatUpdatePair:
+         .          .    644:			if err := vm.execTryFloatUpdatePair(program, instr); err != nil {
+         .          .    645:				return nil, err
+         .          .    646:			}
+         .          .    647:		case bytecodeOpMemberAccess:
+     200ms      1.03s    648:			if err := vm.execMemberAccess(*instr); err != nil {
+         .          .    649:				return nil, err
+         .          .    650:			}
+         .          .    651:		case bytecodeOpMemberSet:
+      10ms      200ms    652:			if err := vm.execMemberSet(*instr); err != nil {
+         .          .    653:				return nil, err
+         .          .    654:			}
+         .          .    655:		case bytecodeOpMatch:
+         .          .    656:			{
+         .          .    657:				matchExpr, ok := instr.node.(*ast.MatchExpression)
+         .          .    658:				if !ok || matchExpr == nil {
+         .          .    659:					return nil, fmt.Errorf("bytecode match expects node")
+         .          .    660:				}
+         .          .    661:				subject, err := vm.pop()
+         .          .    662:				if err != nil {
+         .          .    663:					return nil, err
+         .          .    664:				}
+         .          .    665:				val, err := vm.runMatchExpression(matchExpr, subject)
+         .          .    666:				if err != nil {
+         .          .    667:					err = vm.interp.attachRuntimeContext(err, matchExpr, vm.interp.stateFromEnv(vm.env))
+         .          .    668:					if vm.handleLoopSignal(err) {
+         .          .    669:						continue
+         .          .    670:					}
+         .          .    671:					return nil, err
+         .          .    672:				}
+         .          .    673:				if val == nil {
+         .          .    674:					val = runtime.NilValue{}
+         .          .    675:				}
+         .          .    676:				vm.appendStackValue(val)
+         .          .    677:				vm.ip++
+         .          .    678:			}
+         .          .    679:		case bytecodeOpRescue:
+         .          .    680:			if err := vm.execRescue(*instr); err != nil {
+         .          .    681:				if vm.handleLoopSignal(err) {
+         .          .    682:					continue
+         .          .    683:				}
+         .          .    684:				return nil, err
+         .          .    685:			}
+         .          .    686:		case bytecodeOpRaise:
+         .          .    687:			if err := vm.execRaise(instr); err != nil {
+         .          .    688:				if vm.handleLoopSignal(err) {
+         .          .    689:					continue
+         .          .    690:				}
+         .          .    691:				return nil, err
+         .          .    692:			}
+         .          .    693:		case bytecodeOpEnsure:
+         .          .    694:			if err := vm.execEnsureStart(*instr); err != nil {
+         .          .    695:				return nil, err
+         .          .    696:			}
+         .          .    697:		case bytecodeOpEnsureEnd:
+         .          .    698:			if err := vm.execEnsureEnd(*instr); err != nil {
+         .          .    699:				if vm.handleLoopSignal(err) {
+         .          .    700:					continue
+         .          .    701:				}
+         .          .    702:				return nil, err
+         .          .    703:			}
+         .          .    704:		case bytecodeOpRethrow:
+         .          .    705:			{
+         .          .    706:				rethrowStmt, ok := instr.node.(*ast.RethrowStatement)
+         .          .    707:				if !ok || rethrowStmt == nil {
+         .          .    708:					return nil, fmt.Errorf("bytecode rethrow expects node")
+         .          .    709:				}
+         .          .    710:				val, err := vm.interp.evaluateRethrowStatement(rethrowStmt, vm.env)
+         .          .    711:				if err != nil {
+         .          .    712:					err = vm.interp.attachRuntimeContext(err, rethrowStmt, vm.interp.stateFromEnv(vm.env))
+         .          .    713:					if vm.handleLoopSignal(err) {
+         .          .    714:						continue
+         .          .    715:					}
+         .          .    716:					return nil, err
+         .          .    717:				}
+         .          .    718:				if val == nil {
+         .          .    719:					val = runtime.NilValue{}
+         .          .    720:				}
+         .          .    721:				vm.appendStackValue(val)
+         .          .    722:				vm.ip++
+         .          .    723:			}
+         .          .    724:		case bytecodeOpPipe:
+         .          .    725:			{
+         .          .    726:				rhs, ok := instr.node.(ast.Expression)
+         .          .    727:				if !ok || rhs == nil {
+         .          .    728:					return nil, fmt.Errorf("bytecode pipe expects expression node")
+         .          .    729:				}
+         .          .    730:				subject, err := vm.pop()
+         .          .    731:				if err != nil {
+         .          .    732:					return nil, err
+         .          .    733:				}
+         .          .    734:				val, err := vm.interp.evaluatePipeExpression(subject, rhs, vm.env)
+         .          .    735:				if err != nil {
+         .          .    736:					if vm.handleLoopSignal(err) {
+         .          .    737:						continue
+         .          .    738:					}
+         .          .    739:					return nil, err
+         .          .    740:				}
+         .          .    741:				if val == nil {
+         .          .    742:					val = runtime.NilValue{}
+         .          .    743:				}
+         .          .    744:				vm.appendStackValue(val)
+         .          .    745:				vm.ip++
+         .          .    746:			}
+         .          .    747:		case bytecodeOpBreakLabel:
+         .          .    748:			{
+         .          .    749:				if instr.name == "" {
+         .          .    750:					return nil, fmt.Errorf("bytecode break label missing")
+         .          .    751:				}
+         .          .    752:				val, err := vm.pop()
+         .          .    753:				if err != nil {
+         .          .    754:					return nil, err
+         .          .    755:				}
+         .          .    756:				state := vm.interp.stateFromEnv(vm.env)
+         .          .    757:				if !state.hasBreakpoint(instr.name) {
+         .          .    758:					err := fmt.Errorf("Unknown break label '%s'", instr.name)
+         .          .    759:					if instr.node != nil {
+         .          .    760:						err = vm.interp.attachRuntimeContext(err, instr.node, state)
+         .          .    761:					}
+         .          .    762:					return nil, err
+         .          .    763:				}
+         .          .    764:				return nil, breakSignal{label: instr.name, value: val}
+         .          .    765:			}
+         .          .    766:		case bytecodeOpBreakSignal:
+         .          .    767:			{
+         .          .    768:				val, err := vm.pop()
+         .          .    769:				if err != nil {
+         .          .    770:					return nil, err
+         .          .    771:				}
+         .          .    772:				return nil, breakSignal{value: val}
+         .          .    773:			}
+         .          .    774:		case bytecodeOpContinueSignal:
+         .          .    775:			return nil, continueSignal{}
+         .          .    776:		case bytecodeOpJump:
+         .          .    777:			vm.ip = instr.target
+         .          .    778:		case bytecodeOpJumpIfFalse:
+         .          .    779:			if err := vm.execJumpIfFalse(instr); err != nil {
+         .          .    780:				return nil, err
+         .          .    781:			}
+         .          .    782:		case bytecodeOpJumpIfBinaryCompareFalse:
+      10ms      180ms    783:			if handled, err := vm.execJumpIfBinaryCompareFalseOpcode(instr, slotConstIntImmTable); err != nil {
+         .          .    784:				return nil, err
+         .          .    785:			} else if handled {
+         .          .    786:				continue
+         .          .    787:			}
+         .          .    788:		case bytecodeOpJumpIfBoolSlotFalse:
+         .       10ms    789:			if err := vm.execJumpIfBoolSlotFalse(instr); err != nil {
+         .          .    790:				return nil, err
+         .          .    791:			}
+         .          .    792:		case bytecodeOpJumpIfIntLessEqualSlotConstFalse, bytecodeOpJumpIfIntCompareSlotConstFalse, bytecodeOpJumpIfArrayReadSlotCompareSlotFalse, bytecodeOpJumpIfArrayIndexSlotCompareSlotFalse, bytecodeOpJumpIfFloatMulAddMulCompareConstFalse, bytecodeOpJumpIfFloatAddCompareConstFalse, bytecodeOpJumpIfIntCompareSlotFalse:
+         .       60ms    793:			if err := vm.execJumpOpcode(instr, slotConstIntImmTable, program); err != nil {
+         .          .    794:				if handled, err := vm.handleBytecodeJumpRuntimeError(err, instr.node); handled {
+         .          .    795:					continue
+         .          .    796:				} else if err != nil {
+         .          .    797:					return nil, err
+         .          .    798:				}
+         .          .    799:			}
+         .          .    800:		case bytecodeOpReturnIfIntLessEqualSlotConst, bytecodeOpReturnConstIfIntLessEqualSlotConst:
+         .          .    801:			{
+         .          .    802:				var val runtime.Value
+         .          .    803:				var returned bool
+         .          .    804:				var err error
+         .          .    805:				if instr.op == bytecodeOpReturnConstIfIntLessEqualSlotConst {
+         .          .    806:					val, returned, err = vm.execReturnConstIfIntLessEqualSlotConst(instr, slotConstIntImmTable)
+         .          .    807:				} else {
+         .          .    808:					val, returned, err = vm.execReturnIfIntLessEqualSlotConst(instr, slotConstIntImmTable)
+         .          .    809:				}
+         .          .    810:				if err != nil {
+         .          .    811:					err = vm.interp.wrapStandardRuntimeError(err)
+         .          .    812:					if instr.node != nil {
+         .          .    813:						err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+         .          .    814:						if vm.handleLoopSignal(err) {
+         .          .    815:							continue
+         .          .    816:						}
+         .          .    817:					}
+         .          .    818:					return nil, err
+         .          .    819:				}
+         .          .    820:				if !returned {
+         .          .    821:					continue
+         .          .    822:				}
+         .          .    823:				if vm.tryFinishMinimalSelfFastReturnNoCoerce(program, instr, val, bytecodeSimpleTypeCheckUnknown) {
+         .          .    824:					continue
+         .          .    825:				}
+         .          .    826:				if vm.hasCallFrames() {
+         .          .    827:					if err := vm.finishInlineReturn(&program, &instructions, &validatedIntConsts, &slotConstIntImmTable, instr, val, bytecodeSimpleTypeCheckUnknown); err != nil {
+         .          .    828:						return nil, err
+         .          .    829:					}
+         .          .    830:					continue
+         .          .    831:				}
+         .          .    832:				val, err = vm.coerceProgramReturnValue(program, instr, val, bytecodeSimpleTypeCheckUnknown, program.returnGenericNames)
+         .          .    833:				if err != nil {
+         .          .    834:					return nil, err
+         .          .    835:				}
+         .          .    836:				if instr.node != nil {
+         .          .    837:					return nil, returnSignal{value: val, node: instr.node}
+         .          .    838:				}
+         .          .    839:				return val, nil
+         .          .    840:			}
+         .          .    841:		case bytecodeOpJumpIfNil:
+         .          .    842:			{
+         .          .    843:				cond, err := vm.pop()
+         .          .    844:				if err != nil {
+         .          .    845:					return nil, err
+         .          .    846:				}
+         .          .    847:				if isNilRuntimeValue(cond) {
+         .          .    848:					vm.ip = instr.target
+         .          .    849:					break
+         .          .    850:				}
+         .          .    851:				vm.ip++
+         .          .    852:			}
+         .          .    853:		case bytecodeOpJumpIfNotNil:
+         .          .    854:			if err := vm.execJumpIfNotNil(instr); err != nil {
+         .          .    855:				return nil, err
+         .          .    856:			}
+         .          .    857:		case bytecodeOpJumpIfNotTypedPattern:
+         .      150ms    858:			if err := vm.execJumpIfNotTypedPattern(instr); err != nil {
+         .          .    859:				if instr.node != nil {
+         .          .    860:					err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+         .          .    861:					if vm.handleLoopSignal(err) {
+         .          .    862:						continue
+         .          .    863:					}
+         .          .    864:				}
+         .          .    865:				return nil, err
+         .          .    866:			}
+         .          .    867:		case bytecodeOpMatchNoClause:
+         .          .    868:			err := fmt.Errorf("Non-exhaustive match")
+         .          .    869:			if instr.node != nil {
+         .          .    870:				err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+         .          .    871:				if vm.handleLoopSignal(err) {
+         .          .    872:					continue
+         .          .    873:				}
+         .          .    874:			}
+         .          .    875:			return nil, err
+         .          .    876:		case bytecodeOpLoopEnter:
+      10ms       30ms    877:			if handled, err := vm.execLoopEnterOpcode(&program, &instructions, &validatedIntConsts, &slotConstIntImmTable, instr); err != nil {
+         .          .    878:				return nil, err
+         .          .    879:			} else if handled {
+         .          .    880:				continue
+         .          .    881:			}
+         .          .    882:		case bytecodeOpLoopExit:
+         .          .    883:			{
+         .          .    884:				if err := vm.popLoopFrame(); err != nil {
+         .          .    885:					return nil, err
+         .          .    886:				}
+         .          .    887:				vm.ip++
+         .          .    888:			}
+         .          .    889:		case bytecodeOpEnterScope:
+         .          .    890:			if instr.argCount > 0 && (program.frameLayout == nil || program.frameLayout.needsEnvScopes) {
+         .          .    891:				if err := vm.enterRuntimeScope(instr.transientScope); err != nil {
+         .          .    892:					return nil, err
+         .          .    893:				}
+         .          .    894:			}
+         .          .    895:			vm.ip++
+         .          .    896:		case bytecodeOpExitScope:
+         .          .    897:			if instr.argCount > 0 && (program.frameLayout == nil || program.frameLayout.needsEnvScopes) {
+         .          .    898:				if err := vm.exitRuntimeScopes(instr.argCount); err != nil {
+         .          .    899:					return nil, err
+         .          .    900:				}
+         .          .    901:			}
+         .          .    902:			vm.ip++
+         .          .    903:		case bytecodeOpReturnBinary, bytecodeOpReturnBinaryIntAdd, bytecodeOpReturnBinaryIntAddI32:
+         .          .    904:			{
+         .          .    905:				var val runtime.Value
+         .          .    906:				var knownReturnSimple bytecodeSimpleTypeCheck
+         .          .    907:				var err error
+         .          .    908:				if instr.op == bytecodeOpReturnBinary {
+         .          .    909:					val, knownReturnSimple, err = vm.execReturnBinary(instr)
+         .          .    910:				} else {
+         .          .    911:					val, knownReturnSimple, err = vm.execReturnBinaryIntAdd(instr)
+         .          .    912:				}
+         .          .    913:				if err != nil {
+         .          .    914:					err = vm.interp.wrapStandardRuntimeError(err)
+         .          .    915:					if instr.node != nil {
+         .          .    916:						err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+         .          .    917:						if vm.handleLoopSignal(err) {
+         .          .    918:							continue
+         .          .    919:						}
+         .          .    920:					}
+         .          .    921:					return nil, err
+         .          .    922:				}
+         .          .    923:				if vm.tryFinishMinimalSelfFastReturnNoCoerce(program, instr, val, knownReturnSimple) {
+         .          .    924:					continue
+         .          .    925:				}
+         .          .    926:				if vm.hasCallFrames() {
+         .       30ms    927:					if err := vm.finishInlineReturn(&program, &instructions, &validatedIntConsts, &slotConstIntImmTable, instr, val, knownReturnSimple); err != nil {
+         .          .    928:						return nil, err
+         .          .    929:					}
+         .          .    930:					continue
+         .          .    931:				}
+         .          .    932:				val, err = vm.coerceProgramReturnValue(program, instr, val, knownReturnSimple, program.returnGenericNames)
+         .          .    933:				if err != nil {
+         .          .    934:					return nil, err
+         .          .    935:				}
+         .          .    936:				return val, nil
+         .          .    937:			}
+         .          .    938:		case bytecodeOpLoadSlot, bytecodeOpLoadImplicitSlot, bytecodeOpLoadSlotI32, bytecodeOpLoadSlotStructField:
+      10ms      710ms    939:			if err := vm.execLoadSlotOpcode(instr); err != nil {
+         .          .    940:				return nil, err
+         .          .    941:			}
+         .          .    942:		case bytecodeOpStoreSlot, bytecodeOpStoreSlotNew, bytecodeOpStoreImplicitSlot, bytecodeOpStoreSlotI32, bytecodeOpStoreSlotCastSlotFloatConstDiv, bytecodeOpStoreSlotFloatAffine, bytecodeOpStoreSlotFloatRegion, bytecodeOpStoreSlotFloatBinary, bytecodeOpStoreSlotFloatAddSub, bytecodeOpStoreSlotFloatAddMul, bytecodeOpStoreSlotFloatAddMulSlot, bytecodeOpStoreSlotFloatAddMulArrayGet:
+      40ms      500ms    943:			if handled, err := vm.execStoreSlotOpcode(instr, &program, &instructions, &validatedIntConsts, &slotConstIntImmTable); err != nil {
+         .          .    944:				return nil, err
+         .          .    945:			} else if handled {
+         .          .    946:				continue
+         .          .    947:			}
+         .          .    948:		case bytecodeOpCompoundAssignSlotI32:
+         .          .    949:			if err := vm.execCompoundAssignSlotI32(instr); err != nil {
+         .          .    950:				return nil, err
+         .          .    951:			}
+         .          .    952:		case bytecodeOpStoreSlotBinaryIntSlotConst:
+      20ms      140ms    953:			if err := vm.execStoreSlotBinaryIntSlotConst(instr, slotConstIntImmTable); err != nil {
+         .          .    954:				return nil, err
+         .          .    955:			}
+         .          .    956:		case bytecodeOpStoreSlotIntMulConstAdd, bytecodeOpStoreSlotIntMulConstAddFromSlot:
+         .          .    957:			if err := vm.execStoreSlotIntMulConstAdd(instr); err != nil {
+         .          .    958:				return nil, err
+         .          .    959:			}
+         .          .    960:		case bytecodeOpStoreSlotIntMulConstModConst:
+         .          .    961:			if err := vm.execStoreSlotIntMulConstModConst(instr); err != nil {
+         .          .    962:				return nil, err
+         .          .    963:			}
+         .          .    964:		case bytecodeOpCompoundAssignSlot:
+         .          .    965:			if err := vm.execCompoundAssignSlot(*instr); err != nil {
+         .          .    966:				return nil, err
+         .          .    967:			}
+         .          .    968:		case bytecodeOpCompoundAssignImplicitSlot:
+         .          .    969:			if err := vm.execCompoundAssignImplicitSlot(*instr); err != nil {
+         .          .    970:				return nil, err
+         .          .    971:			}
+         .          .    972:		case bytecodeOpReturn:
+         .       10ms    973:			if vm.stackDepth() == 0 {
+         .          .    974:				return nil, fmt.Errorf("bytecode stack underflow")
+         .          .    975:			}
+         .          .    976:			valIdx := vm.stackDepth() - 1
+         .       10ms    977:			val := vm.stackValue(valIdx)
+         .          .    978:			vm.truncateStack(valIdx)
+         .          .    979:			if vm.hasCallFrames() {
+         .      430ms    980:				if err := vm.finishInlineReturn(&program, &instructions, &validatedIntConsts, &slotConstIntImmTable, instr, val, bytecodeSimpleTypeCheckUnknown); err != nil {
+         .          .    981:					return nil, err
+         .          .    982:				}
+         .          .    983:				continue
+         .          .    984:			}
+         .          .    985:			val, err := vm.coerceProgramReturnValue(program, instr, val, bytecodeSimpleTypeCheckUnknown, program.returnGenericNames)

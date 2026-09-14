@@ -1,0 +1,181 @@
+{
+  "kind": "able-semanticruntime-m5mf-general-match-pattern-feasibility",
+  "schema_version": 1,
+  "decision": "authorize-live-general-match-pattern-program-image-implementation",
+  "production_selection_changed": false,
+  "live_route_retained": false,
+  "starting_gap": {
+    "m5ci_owner": "match-pattern-lowering",
+    "reachable_occurrences": 14,
+    "programs": 14,
+    "fixture_families": 3,
+    "exact_residual_detail": "unsupported match pattern *ast.LiteralPattern",
+    "all_current_reachable_occurrences_are_literal_patterns": true,
+    "feasibility_scope": [
+      "literal patterns",
+      "binding and wildcard patterns",
+      "typed and union-domain patterns",
+      "Array patterns with rest binding",
+      "nested nominal struct patterns",
+      "guards and transactional clause bindings"
+    ]
+  },
+  "model": {
+    "sources": [
+      "v12/interpreters/go/internal/semanticruntime/match_model_test.go",
+      "v12/interpreters/go/internal/semanticruntime/match_model_codec_test.go"
+    ],
+    "types": 9,
+    "type_members": 2,
+    "constants": 6,
+    "patterns": 12,
+    "child_edges": 4,
+    "guards": 2,
+    "bodies": 6,
+    "subject_expressions": 6,
+    "clauses": 12,
+    "static_sites": 6,
+    "deterministic_binary_round_trip": true,
+    "records": [
+      "numeric type and type-member records",
+      "semantic constant records",
+      "compositional pattern and ordered child-edge records",
+      "numeric guard and body records",
+      "numeric subject-expression, clause, and match-site records"
+    ],
+    "representation": {
+      "values": "semantic cells using the shared semantic heap",
+      "nominal_identity": "exact frozen numeric definition ID plus generation-checked ObjectID",
+      "array": "native semantic Array carrier",
+      "union_and_interface_tests": "frozen numeric type-member ranges",
+      "struct_fields": "ordered frozen field selectors",
+      "bindings": "transactional clause-local semantic-cell bindings",
+      "errors": "semantic Error cells with concrete numeric error type IDs",
+      "named_type_discrimination": false,
+      "container_specific_record": false,
+      "ast_or_legacy_value_field": false
+    },
+    "prohibited_abi_field_types": {
+      "ast_pointer": 0,
+      "runtime_value": 0,
+      "legacy_environment": 0,
+      "go_function": 0,
+      "any": 0,
+      "container_name": 0
+    },
+    "ordinary_crossings_per_run": 0
+  },
+  "semantic_proofs": {
+    "selection_and_evaluation": {
+      "subject_evaluated_once": true,
+      "clauses_checked_top_to_bottom": true,
+      "first_pattern_and_guard_match_wins": true,
+      "expression_value_returned": true,
+      "proved": true
+    },
+    "literal_and_type_matching": {
+      "integer_literal": true,
+      "string_literal_semantic_equality": true,
+      "typed_binding": true,
+      "union_domain_membership": true,
+      "open_error_interface_matches_without_enumerating_implementations": true,
+      "proved": true
+    },
+    "destructuring": {
+      "nested_struct": true,
+      "array": true,
+      "array_rest_binding": true,
+      "left_to_right_trace": [
+        100,
+        101,
+        200,
+        201
+      ],
+      "whole_nominal_alias_preserves_object_id": true,
+      "proved": true
+    },
+    "guards_and_scope": {
+      "guard_reads_tentative_binding": true,
+      "failed_guard_discards_tentative_bindings": true,
+      "later_clause_reuses_binding_id_in_clean_scope": true,
+      "bindings_do_not_escape_clause_execution": true,
+      "proved": true
+    },
+    "errors_and_exhaustiveness": {
+      "typed_concrete_error_match": true,
+      "matched_error_preserves_object_id": true,
+      "non_exhaustive_path_returns_semantic_error": true,
+      "non_exhaustive_error_type_id": 1009,
+      "positive_exhaustiveness_is_metadata_not_acceptance": true,
+      "proved": true
+    },
+    "dynamic_preflight": {
+      "dynamic_sites": 1,
+      "executable": false,
+      "subject_expressions_evaluated": 0,
+      "required_action": "pre-start legacy instance selection",
+      "proved": true
+    },
+    "roots_and_cleanup": {
+      "subject_and_tentative_bindings_use_enumerated_frame_roots": true,
+      "rest_array_is_rooted_while_clause_is_active": true,
+      "all_external_roots_closed": true,
+      "live_objects_after_collection": 0,
+      "live_hosts_after_collection": 0,
+      "enumerated_roots_after_collection": 0,
+      "proved": true
+    }
+  },
+  "unlike_fixture_gate": {
+    "repeated_parity_runs": 3,
+    "distinct_programs": 14,
+    "distinct_families": 3,
+    "programs": [
+      "06_01_compiler_compound_assignment_overflow",
+      "06_01_compiler_division_by_zero",
+      "06_01_compiler_divmod_overflow",
+      "06_01_compiler_integer_overflow",
+      "06_01_compiler_integer_overflow_mul",
+      "06_01_compiler_integer_overflow_sub",
+      "06_01_compiler_pow_negative_exponent",
+      "06_01_compiler_pow_overflow",
+      "06_01_compiler_shift_out_of_range",
+      "06_01_compiler_unary_overflow",
+      "06_05_control_flow_expr_value",
+      "08_01_bytecode_match_basic",
+      "08_01_bytecode_match_subject",
+      "08_01_union_match_basic"
+    ],
+    "family_coverage": {
+      "06_01": "literal match inside arithmetic and error-control programs",
+      "06_05": "expression-valued literal match",
+      "08_01": "literal, binding, guard, subject-once, and union-typed match behavior"
+    },
+    "treewalker_bytecode_parity": true
+  },
+  "gates": {
+    "exact_residual_census_inventoried": true,
+    "one_compositional_pattern_owner": true,
+    "ast_free_records": true,
+    "deterministic_encoding": true,
+    "literal_binding_array_nested_struct_union_guard_coverage": true,
+    "left_to_right_destructuring": true,
+    "transactional_binding_scope": true,
+    "non_exhaustive_semantic_error": true,
+    "nominal_identity_proved": true,
+    "error_matching_proved": true,
+    "enumerated_roots": true,
+    "cleanup_proved": true,
+    "dynamic_preflight_proved": true,
+    "zero_ordinary_crossings": true,
+    "fourteen_program_three_family_parity_repeated": true,
+    "full_fixture_parity_batched": true,
+    "production_selection_unchanged": true,
+    "execution_code_retained": false,
+    "compiler_changed": false,
+    "stdlib_changed": false,
+    "language_changed": false,
+    "wasm_changed": false
+  },
+  "required_next_lane": "M5MI-live-general-match-pattern-program-image-implementation"
+}

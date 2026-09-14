@@ -1,0 +1,121 @@
+{
+  "kind": "able-semanticruntime-m5uai-live-general-union-injection-assignability",
+  "schema_version": 1,
+  "decision": "retain-live-general-union-injection-assignability-program-image",
+  "image": {
+    "format_version": 12,
+    "semantic_version": 12,
+    "program_format_version": 13,
+    "section_count": 9,
+    "opcode_count": 56,
+    "new_opcodes": [],
+    "records": [
+      "UnionTypeRecord",
+      "UnionInjectionRecord"
+    ],
+    "numeric_references_only": true
+  },
+  "starting_gap": {
+    "reachable_rejection_rows": 4,
+    "source_union_injection_sites": 14,
+    "programs": 4,
+    "fixture_families": 3
+  },
+  "live_rule": {
+    "canonical_instantiated_member_ids": true,
+    "invariant_generic_substitution_before_freeze": true,
+    "generic_alias_normalization_before_freeze": true,
+    "interface_conformance_before_freeze": true,
+    "unique_selection_required": true,
+    "executor_opcode": "MoveValue",
+    "executor_changed": false,
+    "source_cell_copied_unchanged": true,
+    "union_wrapper_or_box": false,
+    "injection_allocation": false,
+    "runtime_type_name_branch": false,
+    "named_nonprimitive_nominal_rule": false
+  },
+  "verifier_gate": {
+    "deterministic_codec_round_trip": true,
+    "rejects_duplicate_union_records": true,
+    "rejects_invalid_or_duplicate_members": true,
+    "rejects_unowned_member_records": true,
+    "rejects_missing_injection_selection": true,
+    "rejects_member_outside_union": true,
+    "rejects_duplicate_injection_selection": true,
+    "rejects_unowned_injection_selection": true,
+    "repeated_runs": 3
+  },
+  "governing_execution_gate": {
+    "parity_programs": 4,
+    "fixture_families": 3,
+    "repeated_parity_runs_per_program": 3,
+    "live_semantic_programs": [
+      "04_06_01_union_payload_patterns",
+      "04_06_03_union_construction_result_option"
+    ],
+    "repeated_live_runs_per_program": 3,
+    "persistent_map_create_branching_node_flow_frozen": true,
+    "val_string_injection_lowering_guard": true,
+    "exact_output": true,
+    "zero_ordinary_crossings": true,
+    "no_retained_roots_or_hosts": true,
+    "zero_objects_after_collection": true,
+    "honest_deeper_boundaries": [
+      "i32 <- Val union narrowing",
+      "PersistentMap entry explicit dynamic calls"
+    ]
+  },
+  "representative_admission": {
+    "flow_functions": 1670,
+    "preflight_functions": 0,
+    "changed": false
+  },
+  "corpus_admission": {
+    "before": {
+      "flow_functions": 29174,
+      "preflight_functions": 83,
+      "reachable_rejections": 56,
+      "unreachable_rejections": 27
+    },
+    "after": {
+      "flow_functions": 29177,
+      "preflight_functions": 80,
+      "reachable_rejections": 53,
+      "unreachable_rejections": 27
+    },
+    "recovered_flow_functions": 3,
+    "removed_original_union_injection_rows": 4,
+    "remaining_original_union_injection_rows": 0,
+    "required_unresolved_call_features": 88,
+    "inventoried_fixtures": 284,
+    "fixture_batches": 16
+  },
+  "benchmark_admission": {
+    "current_external_applications": 66,
+    "successful_image_audits": 19,
+    "applications_with_audit_errors": 47,
+    "newly_admitted_applications": 0,
+    "comparison_required": false
+  },
+  "stdlib_gate": {
+    "canonical_treewalker": true,
+    "canonical_bytecode": true,
+    "stdlib_change_required": false
+  },
+  "gates": {
+    "general_union_injection_rule": true,
+    "ast_free_runtime_metadata": true,
+    "identity_preserving_unboxed_move": true,
+    "native_primitive_carriers_preserved": true,
+    "shared_nominal_carriers_preserved": true,
+    "no_named_nonprimitive_rule": true,
+    "no_legacy_interpreter_or_conversion_veneer": true,
+    "full_fixture_parity_batched": true,
+    "generated_manifest_checks": true,
+    "all_files_under_1000_lines": true
+  },
+  "production_selection_changed": false,
+  "live_route_retained": true,
+  "required_next_lane": "bytecode-frontier-architecture-reconciliation"
+}

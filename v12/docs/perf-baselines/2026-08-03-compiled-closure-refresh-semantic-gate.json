@@ -1,0 +1,1493 @@
+{
+  "schema_version": 1,
+  "kind": "compiled-semantic-go-balanced-pair-gate",
+  "cpu": 11,
+  "pairs_per_application": 6,
+  "ordering": "alternating, application-parity-rotated",
+  "quiet_preflight": {
+    "samples": 3,
+    "interval_seconds": 1,
+    "max_busy_percent": 5,
+    "max_iowait_percent": 5
+  },
+  "rows": [
+    {
+      "benchmark": "fib",
+      "program_args": [
+        "45"
+      ],
+      "run_from": "/home/david/sync/projects/benchmarks/fib",
+      "verifier": {
+        "path": "/home/david/sync/projects/benchmarks/fib/verify.rb",
+        "sha256": "c3242e379a44e83a6e37824332f46400381539567a31c6bb0e9f2a1d1a0164af"
+      },
+      "binaries": {
+        "able": {
+          "path": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/fib/compiled",
+          "sha256": "1b2c4433d96389927f09f38658221aca24f3b43d2a0200625b2f3260791a3436",
+          "size_bytes": 12495488
+        },
+        "semantic_go": {
+          "path": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/semantic/bin/fib",
+          "sha256": "940c69e132dd0452b23e0c392a4e18179b6c4973700c514c63f49917aa767fb1",
+          "size_bytes": 2412214
+        }
+      },
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=5.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=2.04% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=3.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50286728,
+          "lanes": {
+            "able": {
+              "seconds": 3.398695441,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+              "stdout_size_bytes": 11,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 3.417596962,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+              "stdout_size_bytes": 11,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.9944693534052831
+        },
+        {
+          "pair": 2,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=3.96% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=3.96% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=3.96% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50177456,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 3.508048999,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+              "stdout_size_bytes": 11,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 3.452827819,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+              "stdout_size_bytes": 11,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.9842587204409797
+        },
+        {
+          "pair": 3,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50318656,
+          "lanes": {
+            "able": {
+              "seconds": 3.445109206,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+              "stdout_size_bytes": 11,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 3.485190044,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+              "stdout_size_bytes": 11,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.9884996693167416
+        },
+        {
+          "pair": 4,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=2.97% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50293632,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 3.473693204,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+              "stdout_size_bytes": 11,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 3.43369107,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+              "stdout_size_bytes": 11,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.9884842639661048
+        },
+        {
+          "pair": 5,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=1.01% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50313724,
+          "lanes": {
+            "able": {
+              "seconds": 3.418928594,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+              "stdout_size_bytes": 11,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 3.469859583,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+              "stdout_size_bytes": 11,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.985321887591784
+        },
+        {
+          "pair": 6,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=1.01% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.98% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50308896,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 3.438567339,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+              "stdout_size_bytes": 11,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 3.400768266,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "231e154363ef69683f6dca862f5a448e786ccc90485636bc20a86e2e470a2188",
+              "stdout_size_bytes": 11,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.9890073192485471
+        }
+      ],
+      "aggregate": {
+        "lanes": {
+          "able": {
+            "arithmetic_mean_seconds": 3.4250033993333333,
+            "geometric_mean_seconds": 3.4249408502161622,
+            "min_seconds": 3.398695441,
+            "max_seconds": 3.452827819,
+            "spread_percent": 1.5927398891638411,
+            "sample_count": 6
+          },
+          "semantic_go": {
+            "arithmetic_mean_seconds": 3.4654926885,
+            "geometric_mean_seconds": 3.4653649269893116,
+            "min_seconds": 3.417596962,
+            "max_seconds": 3.508048999,
+            "spread_percent": 2.646656057040353,
+            "sample_count": 6
+          }
+        },
+        "able_to_semantic_go_geometric_ratio": 0.9883348283298206,
+        "target_max_ratio": 1.052632,
+        "target_pass": true,
+        "all_verified": true
+      }
+    },
+    {
+      "benchmark": "matrixmultiply",
+      "program_args": [
+        "1000"
+      ],
+      "run_from": "/home/david/sync/projects/benchmarks/matrixmultiply",
+      "verifier": {
+        "path": "/home/david/sync/projects/benchmarks/matrixmultiply/verify.rb",
+        "sha256": "add2e76e5c84912baa86d6323094475ed52ac85c3d49e3583fdf39dcf4fedd0d"
+      },
+      "binaries": {
+        "able": {
+          "path": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/matrixmultiply/compiled",
+          "sha256": "23697ddb7d754e804fbbe9ed05879fbbca66478687067df428774cd55fff5edf",
+          "size_bytes": 12550120
+        },
+        "semantic_go": {
+          "path": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/semantic/bin/matrixmultiply",
+          "sha256": "b5cee5500214f6fd471a432ff989c760a3834daad6b0decbb5410ea31c871c1a",
+          "size_bytes": 2438193
+        }
+      },
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=0.99% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50269696,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 0.97450808,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+              "stdout_size_bytes": 19,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 0.992485091,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+              "stdout_size_bytes": 19,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 1.0184472672612424
+        },
+        {
+          "pair": 2,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=1.98% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50270164,
+          "lanes": {
+            "able": {
+              "seconds": 0.984524348,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+              "stdout_size_bytes": 19,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 0.983341501,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+              "stdout_size_bytes": 19,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 1.00120288526295
+        },
+        {
+          "pair": 3,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=1.96% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50271972,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 0.97074733,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+              "stdout_size_bytes": 19,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 0.986697418,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+              "stdout_size_bytes": 19,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 1.0164307307443226
+        },
+        {
+          "pair": 4,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=2.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50268888,
+          "lanes": {
+            "able": {
+              "seconds": 0.983680431,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+              "stdout_size_bytes": 19,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 0.974682787,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+              "stdout_size_bytes": 19,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 1.009231356211485
+        },
+        {
+          "pair": 5,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50241148,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 0.974053053,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+              "stdout_size_bytes": 19,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 0.985290491,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+              "stdout_size_bytes": 19,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 1.0115367822783263
+        },
+        {
+          "pair": 6,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=2.97% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50273060,
+          "lanes": {
+            "able": {
+              "seconds": 0.984683182,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+              "stdout_size_bytes": 19,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 0.986808021,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "bce2053ea5fdc1351bf8d28398b346b894f8cf35c0e047effdca9dbb47e81d0c",
+              "stdout_size_bytes": 19,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.9978467554430226
+        }
+      ],
+      "aggregate": {
+        "lanes": {
+          "able": {
+            "arithmetic_mean_seconds": 0.9862268268333333,
+            "geometric_mean_seconds": 0.9862224429589893,
+            "min_seconds": 0.983680431,
+            "max_seconds": 0.992485091,
+            "spread_percent": 0.8950732089942237,
+            "sample_count": 6
+          },
+          "semantic_go": {
+            "arithmetic_mean_seconds": 0.9773567953333333,
+            "geometric_mean_seconds": 0.9773402080623567,
+            "min_seconds": 0.97074733,
+            "max_seconds": 0.986808021,
+            "spread_percent": 1.654466667448884,
+            "sample_count": 6
+          }
+        },
+        "able_to_semantic_go_geometric_ratio": 1.0090881709596726,
+        "target_max_ratio": 1.052632,
+        "target_pass": true,
+        "all_verified": true
+      }
+    },
+    {
+      "benchmark": "tapelang_alphabet",
+      "program_args": [
+        "benchmark.tape"
+      ],
+      "run_from": "/home/david/sync/projects/benchmarks/tapelang-alphabet",
+      "verifier": {
+        "path": "/home/david/sync/projects/benchmarks/tapelang-alphabet/verify.rb",
+        "sha256": "e3cbee1ac374d917b396a334c9b4ebe1d7474e5e9428de722c2d36b3f1bbb193"
+      },
+      "binaries": {
+        "able": {
+          "path": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/tapelang_alphabet/compiled",
+          "sha256": "9fee8434e03f3024791e86e510cd8d811237b6a56d8f9038b8741823d558949f",
+          "size_bytes": 14022296
+        },
+        "semantic_go": {
+          "path": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/semantic/bin/tapelang_alphabet",
+          "sha256": "339d40ce6b643fd077e80943a296fb19fb855be573e337d743470dc877d7952c",
+          "size_bytes": 2553562
+        }
+      },
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=0.99% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50269548,
+          "lanes": {
+            "able": {
+              "seconds": 3.478999911,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "a8ac3a1054c1aa7ac25f9b1e652a96a7ac86a1c1130687fc53b90e20c766d149",
+              "stdout_size_bytes": 27,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 4.386037365,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "a8ac3a1054c1aa7ac25f9b1e652a96a7ac86a1c1130687fc53b90e20c766d149",
+              "stdout_size_bytes": 27,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.7931988766812523
+        },
+        {
+          "pair": 2,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=1.98% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50269864,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 4.379399895,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "a8ac3a1054c1aa7ac25f9b1e652a96a7ac86a1c1130687fc53b90e20c766d149",
+              "stdout_size_bytes": 27,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 3.469577982,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "a8ac3a1054c1aa7ac25f9b1e652a96a7ac86a1c1130687fc53b90e20c766d149",
+              "stdout_size_bytes": 27,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.7922496381207956
+        },
+        {
+          "pair": 3,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=3.03% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.01% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50245704,
+          "lanes": {
+            "able": {
+              "seconds": 3.429657448,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "a8ac3a1054c1aa7ac25f9b1e652a96a7ac86a1c1130687fc53b90e20c766d149",
+              "stdout_size_bytes": 27,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 4.349586511,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "a8ac3a1054c1aa7ac25f9b1e652a96a7ac86a1c1130687fc53b90e20c766d149",
+              "stdout_size_bytes": 27,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.788501950547823
+        },
+        {
+          "pair": 4,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=1.98% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=1.01% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50269804,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 4.360702221,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "a8ac3a1054c1aa7ac25f9b1e652a96a7ac86a1c1130687fc53b90e20c766d149",
+              "stdout_size_bytes": 27,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 3.494752478,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "a8ac3a1054c1aa7ac25f9b1e652a96a7ac86a1c1130687fc53b90e20c766d149",
+              "stdout_size_bytes": 27,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.8014196569465778
+        },
+        {
+          "pair": 5,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=3.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.02% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50295180,
+          "lanes": {
+            "able": {
+              "seconds": 3.540997806,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "a8ac3a1054c1aa7ac25f9b1e652a96a7ac86a1c1130687fc53b90e20c766d149",
+              "stdout_size_bytes": 27,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 4.370006969,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "a8ac3a1054c1aa7ac25f9b1e652a96a7ac86a1c1130687fc53b90e20c766d149",
+              "stdout_size_bytes": 27,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.8102956885696444
+        },
+        {
+          "pair": 6,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 2,
+          "rejected_preflights": [
+            "CPU 11 sample 1/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=3.03% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=7.92% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n"
+          ],
+          "passing_preflight": "CPU 11 sample 1/3: busy=4.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50281908,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 4.38119406,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "a8ac3a1054c1aa7ac25f9b1e652a96a7ac86a1c1130687fc53b90e20c766d149",
+              "stdout_size_bytes": 27,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 3.477559071,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "a8ac3a1054c1aa7ac25f9b1e652a96a7ac86a1c1130687fc53b90e20c766d149",
+              "stdout_size_bytes": 27,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.7937468697745838
+        }
+      ],
+      "aggregate": {
+        "lanes": {
+          "able": {
+            "arithmetic_mean_seconds": 3.481924116,
+            "geometric_mean_seconds": 3.4817672436934086,
+            "min_seconds": 3.429657448,
+            "max_seconds": 3.540997806,
+            "spread_percent": 3.246398793119365,
+            "sample_count": 6
+          },
+          "semantic_go": {
+            "arithmetic_mean_seconds": 4.371154503500001,
+            "geometric_mean_seconds": 4.371136068406978,
+            "min_seconds": 4.349586511,
+            "max_seconds": 4.386037365,
+            "spread_percent": 0.8380303255911103,
+            "sample_count": 6
+          }
+        },
+        "able_to_semantic_go_geometric_ratio": 0.7965360009857364,
+        "target_max_ratio": 1.052632,
+        "target_pass": true,
+        "all_verified": true
+      }
+    },
+    {
+      "benchmark": "sudoku_masks",
+      "program_args": [
+        "10",
+        "10"
+      ],
+      "run_from": "/home/david/sync/projects/benchmarks",
+      "verifier": {
+        "path": "/home/david/sync/projects/benchmarks/sudoku-masks/verify.rb",
+        "sha256": "2898dd09ba0cb05362589c83f95c2d8ae979b09f791cd9f2e63c762bfa221ce7"
+      },
+      "binaries": {
+        "able": {
+          "path": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/sudoku_masks/compiled",
+          "sha256": "c91a7c8c7fd5296e13375de43db6473c9be01cf5f6d14477c4287c491cad3f48",
+          "size_bytes": 14056680
+        },
+        "semantic_go": {
+          "path": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/semantic/bin/sudoku_masks",
+          "sha256": "c6514c59f111aa652dfb424e42f1f015eb6cd5962948d2894d0d6918cc77dbd1",
+          "size_bytes": 2468355
+        }
+      },
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.98% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50322664,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 1.346563665,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "35a81e448daf9986f2a9b7c3a873dc6216bd55c969efec50c9b1de6d866659ec",
+              "stdout_size_bytes": 8200,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 0.943390996,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "35a81e448daf9986f2a9b7c3a873dc6216bd55c969efec50c9b1de6d866659ec",
+              "stdout_size_bytes": 8200,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.7005914540253098
+        },
+        {
+          "pair": 2,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50321260,
+          "lanes": {
+            "able": {
+              "seconds": 0.940632363,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "35a81e448daf9986f2a9b7c3a873dc6216bd55c969efec50c9b1de6d866659ec",
+              "stdout_size_bytes": 8200,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 1.344916859,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "35a81e448daf9986f2a9b7c3a873dc6216bd55c969efec50c9b1de6d866659ec",
+              "stdout_size_bytes": 8200,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.699398149934263
+        },
+        {
+          "pair": 3,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=2.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50314096,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 1.335729638,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "35a81e448daf9986f2a9b7c3a873dc6216bd55c969efec50c9b1de6d866659ec",
+              "stdout_size_bytes": 8200,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 0.934631436,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "35a81e448daf9986f2a9b7c3a873dc6216bd55c969efec50c9b1de6d866659ec",
+              "stdout_size_bytes": 8200,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.6997160274136254
+        },
+        {
+          "pair": 4,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50285504,
+          "lanes": {
+            "able": {
+              "seconds": 0.931869664,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "35a81e448daf9986f2a9b7c3a873dc6216bd55c969efec50c9b1de6d866659ec",
+              "stdout_size_bytes": 8200,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 1.339731896,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "35a81e448daf9986f2a9b7c3a873dc6216bd55c969efec50c9b1de6d866659ec",
+              "stdout_size_bytes": 8200,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.6955642892299998
+        },
+        {
+          "pair": 5,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=1.00% iowait=1.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=0.99% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=1.98% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50294676,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 1.333722279,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "35a81e448daf9986f2a9b7c3a873dc6216bd55c969efec50c9b1de6d866659ec",
+              "stdout_size_bytes": 8200,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 0.936791206,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "35a81e448daf9986f2a9b7c3a873dc6216bd55c969efec50c9b1de6d866659ec",
+              "stdout_size_bytes": 8200,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.7023885112741676
+        },
+        {
+          "pair": 6,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50310440,
+          "lanes": {
+            "able": {
+              "seconds": 0.924786218,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "35a81e448daf9986f2a9b7c3a873dc6216bd55c969efec50c9b1de6d866659ec",
+              "stdout_size_bytes": 8200,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 1.338106309,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "35a81e448daf9986f2a9b7c3a873dc6216bd55c969efec50c9b1de6d866659ec",
+              "stdout_size_bytes": 8200,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.6911156548474207
+        }
+      ],
+      "aggregate": {
+        "lanes": {
+          "able": {
+            "arithmetic_mean_seconds": 0.9353503138333333,
+            "geometric_mean_seconds": 0.935330779144163,
+            "min_seconds": 0.924786218,
+            "max_seconds": 0.943390996,
+            "spread_percent": 2.0117923080899436,
+            "sample_count": 6
+          },
+          "semantic_go": {
+            "arithmetic_mean_seconds": 1.3397951076666665,
+            "geometric_mean_seconds": 1.339787131571147,
+            "min_seconds": 1.333722279,
+            "max_seconds": 1.346563665,
+            "spread_percent": 0.9628230855998066,
+            "sample_count": 6
+          }
+        },
+        "able_to_semantic_go_geometric_ratio": 0.6981189452441714,
+        "target_max_ratio": 1.052632,
+        "target_pass": true,
+        "all_verified": true
+      }
+    },
+    {
+      "benchmark": "monte_carlo_pi",
+      "program_args": [],
+      "run_from": "/home/david/sync/projects/benchmarks/monte_carlo_pi",
+      "verifier": {
+        "path": "/home/david/sync/projects/benchmarks/monte_carlo_pi/verify.rb",
+        "sha256": "65ce19fdadac31f45d62db73083c9c4be441b2e607698d7043d68e517798ccaa"
+      },
+      "binaries": {
+        "able": {
+          "path": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/monte_carlo_pi/compiled",
+          "sha256": "6aaad90050990fe64ddcadb67a4954c72a28cd84f30cdf5aa802261b80c84eef",
+          "size_bytes": 8494792
+        },
+        "semantic_go": {
+          "path": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/semantic/bin/monte_carlo_pi",
+          "sha256": "ac8c2bf8b48ef170569fcac427e659d15bcaf682d3faa9fb8a71171a92e015b0",
+          "size_bytes": 2429741
+        }
+      },
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50314148,
+          "lanes": {
+            "able": {
+              "seconds": 0.094255559,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "dab6ddc0a42f6644dd620c574b8b552697477be92433e886b7116ec8723123d2",
+              "stdout_size_bytes": 144,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 0.161968811,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "dab6ddc0a42f6644dd620c574b8b552697477be92433e886b7116ec8723123d2",
+              "stdout_size_bytes": 144,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.5819364754119236
+        },
+        {
+          "pair": 2,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=1.98% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50308784,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 0.162136099,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "dab6ddc0a42f6644dd620c574b8b552697477be92433e886b7116ec8723123d2",
+              "stdout_size_bytes": 144,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 0.09364568,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "dab6ddc0a42f6644dd620c574b8b552697477be92433e886b7116ec8723123d2",
+              "stdout_size_bytes": 144,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.5775745227470903
+        },
+        {
+          "pair": 3,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=0.99% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50308980,
+          "lanes": {
+            "able": {
+              "seconds": 0.094497991,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "dab6ddc0a42f6644dd620c574b8b552697477be92433e886b7116ec8723123d2",
+              "stdout_size_bytes": 144,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 0.16195446,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "dab6ddc0a42f6644dd620c574b8b552697477be92433e886b7116ec8723123d2",
+              "stdout_size_bytes": 144,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.5834849562031204
+        },
+        {
+          "pair": 4,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50305308,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 0.161717915,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "dab6ddc0a42f6644dd620c574b8b552697477be92433e886b7116ec8723123d2",
+              "stdout_size_bytes": 144,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 0.09380057,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "dab6ddc0a42f6644dd620c574b8b552697477be92433e886b7116ec8723123d2",
+              "stdout_size_bytes": 144,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.5800258431479284
+        },
+        {
+          "pair": 5,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 2,
+          "rejected_preflights": [
+            "CPU 11 sample 1/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=16.83% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n"
+          ],
+          "passing_preflight": "CPU 11 sample 1/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=2.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 49915912,
+          "lanes": {
+            "able": {
+              "seconds": 0.093424863,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "dab6ddc0a42f6644dd620c574b8b552697477be92433e886b7116ec8723123d2",
+              "stdout_size_bytes": 144,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 0.164157256,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "dab6ddc0a42f6644dd620c574b8b552697477be92433e886b7116ec8723123d2",
+              "stdout_size_bytes": 144,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.5691180839426312
+        },
+        {
+          "pair": 6,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=1.01% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.01% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=1.02% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 49874776,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 0.173734611,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "dab6ddc0a42f6644dd620c574b8b552697477be92433e886b7116ec8723123d2",
+              "stdout_size_bytes": 144,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 0.101618586,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "dab6ddc0a42f6644dd620c574b8b552697477be92433e886b7116ec8723123d2",
+              "stdout_size_bytes": 144,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.5849069763076742
+        }
+      ],
+      "aggregate": {
+        "lanes": {
+          "able": {
+            "arithmetic_mean_seconds": 0.09520720816666667,
+            "geometric_mean_seconds": 0.09516481300111918,
+            "min_seconds": 0.093424863,
+            "max_seconds": 0.101618586,
+            "spread_percent": 8.770388028291777,
+            "sample_count": 6
+          },
+          "semantic_go": {
+            "arithmetic_mean_seconds": 0.16427819200000002,
+            "geometric_mean_seconds": 0.1642232962557212,
+            "min_seconds": 0.161717915,
+            "max_seconds": 0.173734611,
+            "spread_percent": 7.430652318266673,
+            "sample_count": 6
+          }
+        },
+        "able_to_semantic_go_geometric_ratio": 0.579484245967958,
+        "target_max_ratio": 1.052632,
+        "target_pass": true,
+        "all_verified": true
+      }
+    },
+    {
+      "benchmark": "versioned_telemetry_pipeline",
+      "program_args": [],
+      "run_from": "/home/david/sync/projects/benchmarks/versioned-telemetry-pipeline",
+      "verifier": {
+        "path": "/home/david/sync/projects/benchmarks/versioned-telemetry-pipeline/verify.rb",
+        "sha256": "8438449f3a3c9d620d2e92f9630156c06d4f2b238f03856a9456ab5b90f960d6"
+      },
+      "binaries": {
+        "able": {
+          "path": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/versioned_telemetry_pipeline/compiled",
+          "sha256": "cc163b8128caa53e382e86eca3e70ce79bb4dc9ef21f2d33258469123a950ec2",
+          "size_bytes": 13097456
+        },
+        "semantic_go": {
+          "path": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/semantic/bin/versioned_telemetry_pipeline",
+          "sha256": "3f8cf780bc4bff555a07f9fc9617700799b3a3b7385a19d41284ef47e22e777d",
+          "size_bytes": 3532606
+        }
+      },
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=2.94% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=2.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 49942876,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 0.969068685,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "824f93580f56e01b938c047701218b04041ebaaab783db5d29c0f2eafae11a86",
+              "stdout_size_bytes": 97,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 0.807008258,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "824f93580f56e01b938c047701218b04041ebaaab783db5d29c0f2eafae11a86",
+              "stdout_size_bytes": 97,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.8327668311766776
+        },
+        {
+          "pair": 2,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 49993208,
+          "lanes": {
+            "able": {
+              "seconds": 0.819065896,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "824f93580f56e01b938c047701218b04041ebaaab783db5d29c0f2eafae11a86",
+              "stdout_size_bytes": 97,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 0.970858673,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "824f93580f56e01b938c047701218b04041ebaaab783db5d29c0f2eafae11a86",
+              "stdout_size_bytes": 97,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.8436510058349141
+        },
+        {
+          "pair": 3,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 1,
+          "rejected_preflights": [],
+          "passing_preflight": "CPU 11 sample 1/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.01% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=0.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 50050476,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 0.952983762,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "824f93580f56e01b938c047701218b04041ebaaab783db5d29c0f2eafae11a86",
+              "stdout_size_bytes": 97,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 0.806861439,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "824f93580f56e01b938c047701218b04041ebaaab783db5d29c0f2eafae11a86",
+              "stdout_size_bytes": 97,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.8466686119673883
+        },
+        {
+          "pair": 4,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 16,
+          "rejected_preflights": [
+            "CPU 11 sample 1/3: busy=1.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=2.97% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=8.16% iowait=1.02% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=13.86% iowait=16.83% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=30.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=16.16% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=9.09% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=5.05% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=2.02% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=13.86% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=5.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=4.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=23.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=46.07% iowait=0.98% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=12.12% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=10.89% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=37.37% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=32.32% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=45.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=45.00% iowait=11.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=5.05% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=18.00% iowait=1.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=15.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=7.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=30.61% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=22.22% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=13.86% iowait=0.99% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=11.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=9.09% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=17.82% iowait=0.99% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=9.09% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=5.10% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=5.05% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=31.31% iowait=1.01% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=50.98% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=13.26% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=7.07% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=5.05% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=4.04% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=17.17% iowait=2.02% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=8.08% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=7.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=3.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=24.24% iowait=1.01% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=3.06% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n"
+          ],
+          "passing_preflight": "CPU 11 sample 1/3: busy=3.96% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.01% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=2.97% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 48953464,
+          "lanes": {
+            "able": {
+              "seconds": 0.905838663,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "824f93580f56e01b938c047701218b04041ebaaab783db5d29c0f2eafae11a86",
+              "stdout_size_bytes": 97,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 1.075506075,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "824f93580f56e01b938c047701218b04041ebaaab783db5d29c0f2eafae11a86",
+              "stdout_size_bytes": 97,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.8422441156364459
+        },
+        {
+          "pair": 5,
+          "order": [
+            "semantic_go",
+            "able"
+          ],
+          "preflight_attempts": 5,
+          "rejected_preflights": [
+            "CPU 11 sample 1/3: busy=16.83% iowait=0.99% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=32.98% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=11.88% iowait=1.98% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=27.72% iowait=0.99% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=24.48% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=2.02% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=2.02% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=2.97% iowait=0.99% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=29.70% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=38.38% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=22.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=12.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n"
+          ],
+          "passing_preflight": "CPU 11 sample 1/3: busy=1.01% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=1.01% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=2.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 49045084,
+          "lanes": {
+            "semantic_go": {
+              "seconds": 1.031209581,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "824f93580f56e01b938c047701218b04041ebaaab783db5d29c0f2eafae11a86",
+              "stdout_size_bytes": 97,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "able": {
+              "seconds": 0.872513822,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "824f93580f56e01b938c047701218b04041ebaaab783db5d29c0f2eafae11a86",
+              "stdout_size_bytes": 97,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.8461071716904462
+        },
+        {
+          "pair": 6,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 3,
+          "rejected_preflights": [
+            "CPU 11 sample 1/3: busy=19.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=3.03% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=7.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n",
+            "CPU 11 sample 1/3: busy=15.30% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=3.88% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=52.47% iowait=0.99% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n"
+          ],
+          "passing_preflight": "CPU 11 sample 1/3: busy=4.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=4.08% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=4.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 48997956,
+          "lanes": {
+            "able": {
+              "seconds": 0.973806777,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "824f93580f56e01b938c047701218b04041ebaaab783db5d29c0f2eafae11a86",
+              "stdout_size_bytes": 97,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 1.091582,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "824f93580f56e01b938c047701218b04041ebaaab783db5d29c0f2eafae11a86",
+              "stdout_size_bytes": 97,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.8921059315745403
+        }
+      ],
+      "aggregate": {
+        "lanes": {
+          "able": {
+            "arithmetic_mean_seconds": 0.8641824758333333,
+            "geometric_mean_seconds": 0.8620820928043407,
+            "min_seconds": 0.806861439,
+            "max_seconds": 0.973806777,
+            "spread_percent": 20.69070721819437,
+            "sample_count": 6
+          },
+          "semantic_go": {
+            "arithmetic_mean_seconds": 1.0152014626666668,
+            "geometric_mean_seconds": 1.0137605215488423,
+            "min_seconds": 0.952983762,
+            "max_seconds": 1.091582,
+            "spread_percent": 14.543609610842466,
+            "sample_count": 6
+          }
+        },
+        "able_to_semantic_go_geometric_ratio": 0.8503804147820192,
+        "target_max_ratio": 1.052632,
+        "target_pass": true,
+        "all_verified": true
+      }
+    }
+  ],
+  "summary": {
+    "application_count": 6,
+    "timed_processes": 72,
+    "all_verified": true,
+    "all_target_pass": true,
+    "max_ratio": 1.0090881709596726
+  }
+}

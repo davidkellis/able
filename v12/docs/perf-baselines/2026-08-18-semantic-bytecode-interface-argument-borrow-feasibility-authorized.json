@@ -1,0 +1,121 @@
+{
+  "date": "2026-08-18",
+  "decision": "authorize-live-interface-argument-borrow-ab",
+  "production_changed": false,
+  "binary_sha256": "984c68b8195fd4d431bb9394e6a8e99e563bfcc6f5ff8ca95630cd2497f1354b",
+  "run_table": {
+    "rows": 30,
+    "warmups": 6,
+    "selected": 30,
+    "verified": 30,
+    "sha256": "691ce4c097e6be230a96343a58e141bedf87516c291362b8c4884178440f1608"
+  },
+  "merged_profile_manifest_sha256": "e5b27230cffef03b3700a330fe251bd87b21bbdaac6dee77431126d50e0cdc92",
+  "settings": {
+    "cpu": 15,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "timeout_seconds": 120,
+    "profile_runs_per_application": 5,
+    "workspace": "/var/tmp/able-v12-post-immutable-profiles-20260818"
+  },
+  "applications": [
+    {
+      "name": "concurrent_audio_voices",
+      "mean_wall_seconds": 1.54,
+      "cpu_total_seconds": 7.44,
+      "interface_cumulative_seconds": 1.05,
+      "interface_cumulative_percent": 14.11,
+      "direct_copy_alloc_mib": 15.0,
+      "direct_copy_alloc_percent": 1.42,
+      "alloc_total_mib": 1055.11,
+      "output_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28"
+    },
+    {
+      "name": "concurrent_packet_codecs",
+      "mean_wall_seconds": 1.204,
+      "cpu_total_seconds": 5.77,
+      "interface_cumulative_seconds": 2.07,
+      "interface_cumulative_percent": 35.88,
+      "direct_copy_alloc_mib": 7.5,
+      "direct_copy_alloc_percent": 1.46,
+      "alloc_total_mib": 512.61,
+      "output_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5"
+    },
+    {
+      "name": "concurrent_scene_tiles",
+      "mean_wall_seconds": 0.508,
+      "cpu_total_seconds": 2.29,
+      "interface_cumulative_seconds": 0.46,
+      "interface_cumulative_percent": 20.09,
+      "direct_copy_alloc_mib": 5.0,
+      "direct_copy_alloc_percent": 1.12,
+      "alloc_total_mib": 446.57,
+      "output_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe"
+    },
+    {
+      "name": "concurrent_state_machines",
+      "mean_wall_seconds": 0.222,
+      "cpu_total_seconds": 0.86,
+      "interface_cumulative_seconds": 0.26,
+      "interface_cumulative_percent": 30.23,
+      "direct_copy_alloc_mib": null,
+      "direct_copy_alloc_percent": null,
+      "alloc_total_mib": 148.43,
+      "output_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103"
+    },
+    {
+      "name": "concurrent_stateful_pipeline",
+      "mean_wall_seconds": 0.634,
+      "cpu_total_seconds": 2.88,
+      "interface_cumulative_seconds": 0.61,
+      "interface_cumulative_percent": 21.18,
+      "direct_copy_alloc_mib": 6.5,
+      "direct_copy_alloc_percent": 0.11,
+      "alloc_total_mib": 5684.9,
+      "output_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67"
+    },
+    {
+      "name": "concurrent_tree_folds",
+      "mean_wall_seconds": 0.298,
+      "cpu_total_seconds": 1.22,
+      "interface_cumulative_seconds": 0.44,
+      "interface_cumulative_percent": 36.07,
+      "direct_copy_alloc_mib": null,
+      "direct_copy_alloc_percent": null,
+      "alloc_total_mib": 273.19,
+      "output_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7"
+    }
+  ],
+  "candidate": {
+    "owner": "Executor.invokeInterfaceMember receiver-slot argument copy",
+    "scope": "private frame-owned argument scratch; substitute and restore slot zero only",
+    "one_copy_mean_ns": 58.518,
+    "one_copy_bytes": 128,
+    "one_copy_allocations": 1,
+    "two_copy_mean_ns": 120.0,
+    "two_copy_bytes": 256,
+    "two_copy_allocations": 2,
+    "borrow_mean_ns": 8.667,
+    "borrow_bytes": 0,
+    "borrow_allocations": 0,
+    "one_copy_speedup": 6.751817,
+    "two_copy_speedup": 13.845621
+  },
+  "verification": {
+    "focused_count": 3,
+    "focused_seconds": 0.034,
+    "semanticruntime_seconds": 75.536,
+    "model_file_lines": 224
+  },
+  "excluded": [
+    "immutable heap borrow (closed)",
+    "primitive integer plan (rejected live)",
+    "broad execution-context ABI changes",
+    "named-container and non-primitive nominal special cases",
+    "one-family resolveMember and HostRegistry.Update owners",
+    "legacy interpreter package initialization ballast",
+    "WASM"
+  ],
+  "next": "implement the private slot-zero borrow and run ten interleaved verified baseline/candidate pairs plus repeated allocation profiles across all six applications"
+}

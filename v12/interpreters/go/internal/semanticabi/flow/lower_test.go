@@ -23,6 +23,7 @@ func TestRepresentativeFunctionsLowerToValidatedFlowImages(t *testing.T) {
 		{application: "fixed_width_128", function: "ordered_select_checksum", programID: 201, minBlocks: 8, minCalls: 3},
 		{application: "distance_field", function: "main", programID: 202, minBlocks: 12, minCalls: 0, hostEffects: 2},
 		{application: "array_slice_window", function: "rolling_checksum", programID: 203, minBlocks: 14, minCalls: 3},
+		{application: "future_await_race", function: "main", programID: 204, minBlocks: 8, hostEffects: 6},
 	}
 	for _, test := range tests {
 		t.Run(test.application, func(t *testing.T) {
@@ -81,6 +82,75 @@ func TestRepresentativeFunctionsLowerToValidatedFlowImages(t *testing.T) {
 	}
 }
 
+func TestIndexFlowUsesDistinctFrozenProtocolTargetsAndRoundTrips(t *testing.T) {
+	path := filepath.Clean(filepath.Join(
+		filepath.Dir(benchmarkPath(t, "fixed_width_128")),
+		"..", "..", "..", "fixtures", "exec",
+		"06_01_compiler_compound_assignment", "main.able",
+	))
+	source, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	moduleParser, err := parser.NewModuleParser()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer moduleParser.Close()
+	module, err := moduleParser.ParseModule(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	image, coverage, err := LowerFunctionWithOptions(
+		module,
+		"main",
+		filepath.ToSlash(path),
+		205,
+		Options{},
+	)
+	if err != nil {
+		t.Fatalf("LowerFunction: %v; coverage=%+v", err, coverage)
+	}
+	var reads, assignments int
+	for _, instruction := range image.Instructions {
+		switch instruction.Opcode {
+		case semanticabi.OpIndexValue:
+			reads++
+			target := image.CallTargets[instruction.Operands[1]]
+			if target.Flags != semanticabi.CallTargetIndexGet {
+				t.Fatalf("index read target = %+v", target)
+			}
+		case semanticabi.OpIndexAssign:
+			assignments++
+			get := image.CallTargets[instruction.Operands[1]]
+			set := image.CallTargets[instruction.Operands[2]]
+			if get.Flags != semanticabi.CallTargetIndexGet ||
+				set.Flags != semanticabi.CallTargetIndexSet ||
+				instruction.Operands[1] == instruction.Operands[2] {
+				t.Fatalf("index assignment targets get=%+v set=%+v", get, set)
+			}
+		}
+	}
+	if reads != 1 || assignments != 1 {
+		t.Fatalf("index instructions reads=%d assignments=%d", reads, assignments)
+	}
+	encoded, err := semanticabi.Encode(image)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := semanticabi.Decode(encoded)
+	if err != nil {
+		t.Fatal(err)
+	}
+	roundTrip, err := semanticabi.Encode(decoded)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(encoded, roundTrip) {
+		t.Fatal("index target flags do not round-trip byte-identically")
+	}
+}
+
 func assertApplicationContracts(t *testing.T, application string, image *semanticabi.Image) {
 	t.Helper()
 	hasBackedge, hasBranch := false, false
@@ -126,8 +196,8 @@ func assertApplicationContracts(t *testing.T, application string, image *semanti
 				t.Fatalf("member target %s inferred nominal-specific return type %s", image.Strings[target.Name], typeNameAt(image, target.ReturnType))
 			}
 		}
-		if opcodes[semanticabi.OpTypeTest] != 2 || opcodes[semanticabi.OpMatchFail] != 1 || opcodes[semanticabi.OpRaiseValue] != 1 {
-			t.Fatalf("array match ops: type-test=%d match-fail=%d raise=%d", opcodes[semanticabi.OpTypeTest], opcodes[semanticabi.OpMatchFail], opcodes[semanticabi.OpRaiseValue])
+		if opcodes[semanticabi.OpPatternTest] != 2 || opcodes[semanticabi.OpMatchFail] != 1 || opcodes[semanticabi.OpRaiseValue] != 1 {
+			t.Fatalf("array match ops: pattern-test=%d match-fail=%d raise=%d", opcodes[semanticabi.OpPatternTest], opcodes[semanticabi.OpMatchFail], opcodes[semanticabi.OpRaiseValue])
 		}
 	}
 }
@@ -139,7 +209,8 @@ func typeNameAt(image *semanticabi.Image, index uint32) string {
 func assertOnlyFlowOpcodes(t *testing.T, image *semanticabi.Image) {
 	t.Helper()
 	for index, instruction := range image.Instructions {
-		if instruction.Opcode < semanticabi.OpLoadConst || instruction.Opcode > semanticabi.OpHostEffectResume {
+		if instruction.Opcode < semanticabi.OpLoadConst ||
+			instruction.Opcode > semanticabi.OpPatternMismatch {
 			t.Fatalf("instruction %d uses structural opcode %d", index, instruction.Opcode)
 		}
 	}

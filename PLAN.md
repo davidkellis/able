@@ -40,59 +40,106 @@ bytecode comparison is
 
 Start from:
 
-- `v12/docs/perf-baselines/2026-07-31-rank1-interface-hkt-static-boundary-retained.md`
-- `v12/docs/perf-baselines/2026-07-31-fixed-integer-alternative-arithmetic-retained.md`
-- `v12/docs/perf-baselines/2026-07-31-integer-literal-contextual-native-carrier-retained.md`
-- `v12/docs/perf-baselines/2026-07-31-variance-invariant-v12-editorial-reconciliation-retained.md`
-- `v12/docs/perf-baselines/2026-07-31-block-comment-contract-editorial-reconciliation-retained.md`
-- `v12/docs/perf-baselines/2026-07-31-mode-aware-release-correctness-gate-retained.md`
-- `v12/docs/perf-baselines/2026-07-31-current-default-primitive-boxing-boundary-census-no-go.md`
-- `v12/docs/perf-baselines/2026-07-31-current-default-three-application-owner-no-go.md`
-- `v12/docs/perf-baselines/2026-07-31-compiled-closure-refresh-retained.md`
+- `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-predecoded-struct-literal-metadata-retained.md`
+- `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-predecoded-struct-literal-metadata-retained.json`
+- `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-frame-pattern-binding-buffer-retained.md`
+- `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-frame-pattern-binding-buffer-retained.json`
+- `v12/design/bytecode-single-owner-runtime-migration-plan.md`
+- `v12/design/bytecode-single-owner-runtime-migration-adr.md`
 - `v12/docs/perf-baselines/external-scoreboard-current.md`
-- `v12/docs/perf-baselines/2026-07-24-static-interpreter-package-cut-retained.md`
 
 The chronological completed state is in `LOG.md` and `v12/LOG.md`. Detailed
 performance decisions live under `v12/docs/perf-baselines/`; completed task
 narratives do not belong in this plan.
 
-All 23 performance-evidence closures are current. The default compiled corpus
-has 66/66 verifier-backed rows, 66/66 resolved strict dependency graphs, and
-zero interpreter links. Nine compiled rows now have established target guards;
-57 remain misses. The full compiled Able/Go geometric-mean ratio is 4.2187x,
-while 8 of the 11 rows with Go runtimes above 100 ms meet the target.
+The compiled performance mission is closed: all 66 strict products verify,
+their dependency graphs omit `pkg/interpreter`, and all sustained
+semantics-matched Go gates meet the 1.052632x maximum. Do not reopen compiled
+work without a checked invalidation.
+
+Bytecode remains the sole unmet performance mission. `semantic-bytecode`
+remains an opt-in, pre-start-selected whole-instance path; legacy bytecode
+remains default. Primitive values and static Arrays stay native carriers. User
+nominal types use shared definition/implementation records and semantic cells.
+Ordinary execution may not use a conversion veneer or import legacy
+interpreter/runtime ownership.
+
+The retained semantic runtime now predecodes immutable `struct_literal|...`
+metadata while call targets are prepared. One executor-owned plan per distinct
+descriptor supplies mode, update count, and field names to execution without
+repeated `SplitN`, Boolean/integer parsing, or field-list splitting. Plans
+contain no runtime identity or semantic root, malformed diagnostics remain
+late, and direct/internal calls retain the old decoding fallback.
+
+The governing full-input inventory observes 1,206,036 executions over seven
+unique descriptors in channel, document, and sensor. It covers named field
+widths one, two, three, and six plus the static Array carrier. The model also
+guards positional and update modes, ordered overrides, malformed metadata,
+generic/package-qualified return types, concurrent reads, and cache reloads.
+It reduces descriptor work from 2.00 allocations to zero and from roughly
+215-227 ns/op to 18-21 ns/op.
+
+A first live design that widened every call dispatch was rejected because it
+regressed unrelated stencil, signal, and transform by 1.99%-4.15%. The
+retained narrow index adds no dispatch field or universal invocation branch.
+Five alternating A/B pairs across seven applications all verify: channel
+improves 3.46%, document 3.23%, stencil 0.87%, signal 1.37%, and sensor 5.08%;
+policy is exactly neutral and transform is a mixed +0.99% at 10 ms resolution.
+All 15 governing comparisons win, and the geometric improvement is 1.881%.
+The retained 50,875,824-byte CLI hashes to `f5a8a001...`.
+
+Current allocation profiles place struct-literal metadata parsing below the
+sample floor in channel, document, and sensor. Channel's remaining 0.64 MiB
+`strings.genSplit` sample belongs only to input line splitting. The next exact
+shared redundant owner is `newStruct -> SetCells -> cloneCells`, sampled at
+6.50 MiB, 6.00 MiB, and 5.00 MiB in those applications.
+
+The semantic runtime dependency graph still contains neither
+`pkg/interpreter` nor `pkg/runtime`. Focused guards, full semanticruntime,
+semanticabi, programlower, and `cmd/able` pass. All changed files remain below
+1,000 lines. The bytecode mission remains open: the seven current rows are
+still 6.65x-104.70x Python and 6.95x-49.51x Ruby against the prior verified
+reference cohort.
+
+The repository-wide `run_all_tests.sh` wrapper still stops on the inherited
+compiled static-boundary census/frontier hash mismatch already recorded by the
+semantic-runtime M1 evidence (`96dc...` recorded versus `c507...` current).
+Do not rewrite that historical census without a checked compiled-mission
+invalidation.
 
 ### Next tranche
 
-Resolve the remaining shared-data race and ownership guidance for v12
-concurrency.
+Build a production-neutral ownership model for the fresh cell carrier created
+by general `newStruct` before changing execution.
 
-Why: `spawn` already maps to Go goroutines and Able nominal values already use
-native carriers, but the language does not yet state whether unsynchronized
-shared mutation is invalid, undefined, or dynamically checked. Leaving that
-open makes native compiled concurrency behavior and interpreter behavior hard
-to align without accidentally introducing defensive copies or runtime checks.
+Why: refreshed profiles attribute the exact
+`newStruct -> SetCells -> cloneCells` allocation to channel (6.50 MiB),
+document (6.00 MiB), and sensor (5.00 MiB). The carrier is freshly constructed
+and unused after the setter, making its public defensive copy the next exact
+shared redundant owner, but ownership still needs verifier-backed proof.
 
-What it entails: inventory captures, mutable nominal carriers, channels,
-mutexes, interpreter scheduling, and compiled goroutine lowering; select the
-race-free source contract in the spec first; then add only the diagnostics,
-cross-engine fixtures, or native-lowering guards required by that decision.
+What it entails: inventory construction counts and field widths in all three;
+model zero/one/many fields, spare capacity, materialization and validation
+failure, roots and collection, cache reload, and public `SetCells` isolation;
+route only this private carrier through the existing unexported owned setter
+if the model clears; then require the same seven-application repeated A/B and
+allocation-profile gate.
 
-Why it matters: a source-level race and ownership rule can preserve direct
-native Go references and synchronization while avoiding implicit copying,
-boxing, or a runtime ownership layer at the compiled/interpreted boundary.
+Why it matters: removing one redundant cell-slice allocation and copy from
+ordinary nominal struct construction advances the general single-owner
+runtime without boxing native values, changing the ABI, recognizing a named
+non-primitive type, or crossing into the legacy interpreter.
 
-The completed inference/HKT tranche is recorded in
-`v12/docs/perf-baselines/2026-07-31-rank1-interface-hkt-static-boundary-retained.md`.
-
-Do not repeat closed checked-arithmetic, Array, frame, stack, register,
-call/member/index, GC, launch-floor, or global default execution-context
-rollout experiments. Do not narrow spawn activation using application names,
-nominal types, source families, or measured runtime-count thresholds.
-Any admitted production rule still requires focused semantic guards and
-five-or-more balanced public-verifier baseline/candidate/reference pairs.
-Keep large workspaces under disk-backed `/var/tmp`, clean disposable
-artifacts, preserve the dirty deferred WASM paths, and do not begin WASM work.
+Do not repeat closed compiled checked-arithmetic, Array, frame/register,
+call/member/index, GC, launch-floor, execution-context, interpreter-ballast,
+mutable heap snapshot, or rejected interface-argument experiments without a
+new checked invalidation. The exact runtime late-member and frame-owned
+pattern-buffer routes are closed after retention. Keep large workspaces under
+disk-backed `/var/tmp`, clean exact disposable artifacts, preserve the dirty
+deferred WASM paths, and
+do not begin WASM work. This active workstation does not guarantee quiet CPU;
+use fixed affinity, serialization, repeated cohorts, and averages without a
+busy-CPU preflight.
 
 ## Standing Roadmap
 
@@ -155,7 +202,9 @@ three-unlike-program evidence gate.
 - Do not retry rejected benchmark-specific, one-family, named-container,
   non-primitive nominal, broad execution-context ABI, duplicate-runtime,
   foreign-backend, JIT, or executable-memory routes without new cross-program
-  evidence.
+  evidence. Retained single-owner stages authorize only their explicitly
+  gated subset; they do not reopen those rejected routes or authorize default
+  cutover.
 - Use repeated measurements and averages. Preserve verifier output, exact
   settings, baseline/candidate artifacts, and machine-readable results.
 - Put large build/profile workspaces under disk-backed `/var/tmp`, not the

@@ -1,0 +1,108 @@
+{
+  "kind": "able-semantic-bytecode-expanded-cohort-primitive-constant-frontier",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "select-production-neutral-prepared-primitive-constant-feasibility",
+  "binary": {
+    "sha256": "9821ba56b74c5da516b6c1922a0d4593259dbd4d72559e78ff91371d38d019a6",
+    "bytes": 50810096,
+    "matches_retained_result_aux": true
+  },
+  "qualification": {
+    "probed": 10,
+    "semantic_selected_verified": [
+      "fixed_width_128",
+      "distance_field",
+      "array_slice_window",
+      "future_await_race",
+      "future_pipeline",
+      "mutex_ledger"
+    ],
+    "verified_legacy_fallback_excluded": [
+      "rational_series",
+      "option_result_config",
+      "regex_stream_audit",
+      "unicode_scalar_pipeline"
+    ],
+    "sha256": "3d444868c376e84ad60a07bc89f16b27e43a091bea65bf6f4cbe8b22a0363995"
+  },
+  "profiles": {
+    "applications": 12,
+    "expanded_applications": 6,
+    "current_applications": 6,
+    "runs_per_application": 5,
+    "processes": 60,
+    "cache_hits": 60,
+    "selected": 60,
+    "verified": 60,
+    "stable_outputs": 60,
+    "cpu_affinity": "15",
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "timeout_seconds": 120,
+    "cpu_samples_seconds": 123.19,
+    "alloc_space_bytes": 25855001723,
+    "max_rss_kb": 221968,
+    "raw_sha256": "ce766f3cc3380ee6f508c01689972e542957e63a451fde61afc197b92426d79b",
+    "summary_sha256": "0141dcb53d8fdae3cbd6c443b5da45490852aea4f152ab03f58e1e5036f06edf"
+  },
+  "selected_owner": {
+    "path": "OpLoadConstant -> Executor.loadConstant",
+    "rule": "prepare stable primitive constant values once per executable code image",
+    "expanded_reach": 5,
+    "expanded_applications": 6,
+    "expanded_flat_cpu_seconds": 0.24,
+    "expanded_cum_cpu_seconds": 3.06,
+    "all_reach": 10,
+    "all_applications": 12,
+    "all_flat_cpu_seconds": 0.28,
+    "all_cum_cpu_seconds": 3.19,
+    "integer_expanded_reach": 5,
+    "integer_expanded_flat_cpu_seconds": 0.44,
+    "integer_expanded_cum_cpu_seconds": 0.70,
+    "integer_all_reach": 9,
+    "integer_all_flat_cpu_seconds": 0.50,
+    "integer_all_cum_cpu_seconds": 0.79,
+    "fixed_width_string_cpu_seconds": 1.91,
+    "fixed_width_string_alloc_bytes": 1448920139,
+    "string_cache_authorized": false,
+    "wide_cache_authorized": false,
+    "whole_operation_predecode_reopened": false
+  },
+  "largest_excluded_allocations": {
+    "host_registry_update_bytes": 15962907491,
+    "host_registry_application_family_count": 1,
+    "new_fields_bytes": 3221345600,
+    "interpreter_box_cache_bytes": 1506775080,
+    "clone_fields_bytes": 927028436
+  },
+  "verification": {
+    "ordinary_crossings": 0,
+    "governing_program_test_seconds": 20.298,
+    "governing_wall_seconds": 20.90,
+    "governing_maxrss_kb": 193260,
+    "future_pipeline_instructions": 10486026,
+    "future_pipeline_host_crossings": 32806,
+    "mutex_ledger_instructions": 4243578,
+    "mutex_ledger_host_crossings": 16395,
+    "direct_live_hosts": 0,
+    "current_six_guard_seconds": 6.044,
+    "scratch_peak_mib": 60
+  },
+  "scope": {
+    "production_changed": false,
+    "tests_changed": false,
+    "temporary_checker_removed": true,
+    "semantic_abi_changed": false,
+    "compiler_changed": false,
+    "stdlib_changed": false,
+    "legacy_interpreter_changed": false,
+    "language_changed": false,
+    "dependency_changed": false,
+    "primitive_carrier_changed": false,
+    "nominal_special_case": false,
+    "benchmark_specific_rule": false,
+    "wasm_changed": false
+  },
+  "next": "build a production-neutral prepared-primitive-constant model and exact twelve-application dynamic reach inventory, advancing only immediate primitive constants with broad measured reach and exact parity"
+}

@@ -1,0 +1,84 @@
+{
+  "kind": "able-semantic-bytecode-global-key-feasibility",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "authorize-live-comparable-global-key-ab",
+  "production_changed": false,
+  "retained_test_file": "internal/semanticruntime/global_key_feasibility_test.go",
+  "retained_test_lines": 326,
+  "binary": {
+    "retained_sha256": "fd3d7aad8a4d7610544b6c8473c6f0f4b22d341cef7aabc918d50a120efe87f2",
+    "observer_sha256": "d7041ef401e56724d3db1832635d8b539b22bdc801636c76fb0aa555fffc39ba",
+    "final_sha256": "fd3d7aad8a4d7610544b6c8473c6f0f4b22d341cef7aabc918d50a120efe87f2"
+  },
+  "inventory": {
+    "runs_per_application": 3,
+    "measured_processes": 18,
+    "cache_hits": 18,
+    "selected": 18,
+    "verified": 18,
+    "stable_inventories": 6,
+    "attempts_per_cohort": 501978,
+    "qualified_per_cohort": 501978,
+    "indexed_hits_per_cohort": 501942,
+    "scan_hits_per_cohort": 0,
+    "ambiguities_per_cohort": 0,
+    "type_refs_per_cohort": 36,
+    "raw_sha256": "ebe339bd8044d68937ea2c12837984d8c769e6759628ff21de3025b2b1ed64ea",
+    "histograms_sha256": "22a9238c8ac15371e64b57ae0461f448899d5f787b7df4828912d1e7612ed924",
+    "applications": [
+      {"name": "concurrent_audio_voices", "attempts": 163850, "indexed_hits": 163844, "type_refs": 6, "unique_keys": 10, "digest": "1185f3f95c3a1d4041afa7d931f966e1d21a68ed8a2eae4a238ac69da3dd5f9d"},
+      {"name": "concurrent_packet_codecs", "attempts": 116755, "indexed_hits": 116749, "type_refs": 6, "unique_keys": 10, "digest": "c1c2a73f54e19e1a9f67a1593bb4ca08bac16d46c8849af963bd16ea80b0aa3d"},
+      {"name": "concurrent_scene_tiles", "attempts": 49163, "indexed_hits": 49157, "type_refs": 6, "unique_keys": 10, "digest": "ebe3a80193b1c77e31ee338e59d29bb18f1693e82ad2bf512225f77235b770d9"},
+      {"name": "concurrent_state_machines", "attempts": 32786, "indexed_hits": 32780, "type_refs": 6, "unique_keys": 9, "digest": "11bb4542e23f3edeb1be4c1c6bbd667879b65a0234f9bc503301f348584707cc"},
+      {"name": "concurrent_stateful_pipeline", "attempts": 90120, "indexed_hits": 90114, "type_refs": 6, "unique_keys": 9, "digest": "59396506d906cb804178467e357dc0a0dce131157f5df507654d7e8635b4c2ae"},
+      {"name": "concurrent_tree_folds", "attempts": 49304, "indexed_hits": 49298, "type_refs": 6, "unique_keys": 9, "digest": "dd86c142d4742deb6e4467f2d19072b5a86d5b6302e9c8cbdc658f037c5ed989"}
+    ]
+  },
+  "model": {
+    "current_key": "packageName + NUL + name",
+    "candidate_key": "comparable struct of packageName and name",
+    "real_application_parity": true,
+    "duplicate_construction_parity": true,
+    "unset_global_parity": true,
+    "unqualified_ambiguity_parity": true,
+    "scan_fallback_parity": true,
+    "type_ref_fallback_parity": true,
+    "current_allocations_per_lookup": 1,
+    "candidate_allocations_per_lookup": 0
+  },
+  "measurement": {
+    "cohorts": 5,
+    "samples": 30,
+    "current_mean_ns_per_query": 47.961,
+    "candidate_mean_ns_per_query": 22.812,
+    "speedup": 2.102,
+    "all_application_means_improve": true,
+    "raw_sha256": "708468277e11d9e4ef251205d0bee015aa4edfb9b24399b475d0025be092374c"
+  },
+  "verification": {
+    "focused_count": 5,
+    "focused_wall_seconds": 11.83,
+    "focused_maxrss_kb": 188236,
+    "semanticruntime_wall_seconds": 86.72,
+    "semanticruntime_maxrss_kb": 192948,
+    "observer_removed": true,
+    "workspace_peak_mib": 351,
+    "disk_backed_tmp": true,
+    "gomemlimit": "2GiB",
+    "gomaxprocs": 2
+  },
+  "scope": {
+    "semantic_abi_changed": false,
+    "compiler_changed": false,
+    "stdlib_changed": false,
+    "legacy_interpreter_changed": false,
+    "language_changed": false,
+    "dependency_changed": false,
+    "primitive_carrier_changed": false,
+    "nominal_special_case": false,
+    "benchmark_specific_rule": false,
+    "wasm_changed": false
+  },
+  "next": "implement one private comparable global key and require ten interleaved verified warm-cache A/B pairs plus repeated allocation profiles across all six applications"
+}

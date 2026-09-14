@@ -1,0 +1,115 @@
+{
+  "kind": "semantic-bytecode-live-string-to-builtin",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "retained",
+  "production_changes_retained": true,
+  "test_changes_retained": true,
+  "stdlib_changes": false,
+  "semantic_abi_changes": false,
+  "language_changes": false,
+  "wasm_changes": false,
+  "builtin": {
+    "name": "__able_String_to_builtin",
+    "arity": 1,
+    "signature": "Array<u8> -> String",
+    "recognition": "exact reserved builtin name",
+    "input_carrier": "semantic Array of direct immediate aux-6 u8 cells",
+    "output_carrier": "fresh semantic String",
+    "utf8_validation": true,
+    "success_output_allocations": 1,
+    "failure_output_allocations": 0,
+    "ordinary_crossings": 0,
+    "host_crossings": 0,
+    "retained_hosts": 0,
+    "semanticruntime_imports_pkg_interpreter": false,
+    "semanticruntime_imports_pkg_runtime": false
+  },
+  "production_files": {
+    "string_module": {
+      "path": "internal/semanticruntime/executor_strings.go",
+      "lines": 94,
+      "sha256": "fc8c48b6edb621dd1afa6103089cb9eec9e9c67c24fb67186052e61f8c7da08c"
+    },
+    "builtin_dispatch": {
+      "path": "internal/semanticruntime/executor_builtins.go",
+      "lines": 272,
+      "sha256": "a59082e69208b6d8603ebe7565d958d7fd7585552af30e6e67473a2839f114e0"
+    },
+    "builtin_recognition": {
+      "path": "internal/semanticruntime/executor_dispatch.go",
+      "lines": 629,
+      "sha256": "3efc8dab6fd67e6354acfe376e250d5df099881ff9422971d8c1e1c93c571cd2"
+    }
+  },
+  "composed_admission": {
+    "applications": 7,
+    "distinct_families": 7,
+    "admitted_count": 7,
+    "required_count": 6,
+    "string_to_builtin_masked": false,
+    "pending_builtins_masked": [
+      "__able_String_from_builtin/1",
+      "__able_char_from_codepoint/1"
+    ],
+    "array_associations_per_application": 7,
+    "canonical_bytes": 822,
+    "canonical_sha256": "82d3636ccb5ebd8186bdfe51cfdf34a504f0de0c85e50ffab99d223091118656"
+  },
+  "live_frontier": {
+    "applications": 7,
+    "distinct_families": 7,
+    "prepared_count": 0,
+    "next_owner": "__able_String_from_builtin/1",
+    "blocked_count": 7,
+    "canonical_bytes": 857,
+    "canonical_sha256": "62a6d3f8c291d9c335b53e86aafb32fe2664b1236ba374262de22add8b27d0ae",
+    "applications_executed": false,
+    "verifier_or_performance_claim": false
+  },
+  "verification": {
+    "focused_repetitions": 3,
+    "focused_test_seconds": 22.592,
+    "focused_wall_seconds": 23.24,
+    "focused_peak_rss_kb": 193764,
+    "legacy_bridge_repetitions": 3,
+    "legacy_bridge_test_seconds": 0.055,
+    "legacy_bridge_wall_seconds": 0.80,
+    "legacy_bridge_peak_rss_kb": 230644,
+    "compiler_native_test_seconds": 6.281,
+    "compiler_native_wall_seconds": 6.97,
+    "compiler_native_peak_rss_kb": 306064,
+    "existing_static_guard_repetitions": 3,
+    "existing_static_guard_test_seconds": 9.321,
+    "existing_static_guard_wall_seconds": 9.94,
+    "existing_static_guard_peak_rss_kb": 198376,
+    "governing_semantic_test_seconds": 20.251,
+    "governing_semantic_wall_seconds": 20.86,
+    "governing_semantic_peak_rss_kb": 198108,
+    "full_semanticruntime_test_seconds": 109.089,
+    "full_semanticruntime_wall_seconds": 110.10,
+    "full_semanticruntime_peak_rss_kb": 216140,
+    "full_cmd_able_test_seconds": 88.615,
+    "full_cmd_able_wall_seconds": 93.09,
+    "full_cmd_able_peak_rss_kb": 755628,
+    "final_binary_bytes": 50821968,
+    "final_binary_sha256": "ae4a5ab23bc70dbf2510b4083cd1aa083822ab933f1d6bcf5d9a0fc70fd23ab1",
+    "binary_growth_bytes": 11144,
+    "binary_growth_percent": 0.021932,
+    "final_build_wall_seconds": 3.06,
+    "final_build_peak_rss_kb": 426696
+  },
+  "resource_controls": {
+    "cpu_affinity": 2,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "tmpdir": "/var/tmp",
+    "disposable_scratch_removed": true
+  },
+  "next": {
+    "tranche": "live primitive __able_String_from_builtin/1 semantic runtime",
+    "reason": "all seven authorized families expose it as their first actual live pre-start blocker",
+    "entails": "exact static builtin dispatch, immutable semantic String byte borrow, fresh native Array of immediate aux-6 u8 cells, ownership/error/collection parity, zero crossings, and unchanged legacy or erased compatibility routes",
+    "importance": "this advances all seven input-dependent families through the first decoding link while retaining native String Array and integer carriers"
+  }
+}

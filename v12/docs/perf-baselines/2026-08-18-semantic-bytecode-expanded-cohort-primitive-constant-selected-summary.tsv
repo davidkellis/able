@@ -1,0 +1,14 @@
+cohort	application	cpu_total_seconds	mean_wall_seconds	mean_rss_kb	alloc_total_bytes	load_constant_flat_seconds	load_constant_cum_seconds	integer_constant_flat_seconds	integer_constant_cum_seconds	load_constant_alloc_bytes
+expanded	array_slice_window	3.04	0.652	92528.8	144484242	0.00	0.05	0.04	0.04	0
+expanded	distance_field	5.82	1.212	78753.6	156752422	0.10	0.35	0.06	0.11	0
+expanded	fixed_width_128	90.41	18.170	167235.2	6592591009	0.12	2.55	0.30	0.46	1453770923
+expanded	future_await_race	0.21	0.084	69652.8	98073022	0.00	0.00	0.00	0.00	0
+expanded	future_pipeline	4.18	0.892	171961.6	11031156800	0.00	0.08	0.03	0.08	0
+expanded	mutex_ledger	1.01	0.250	114630.4	269063343	0.02	0.03	0.01	0.01	0
+current	concurrent_audio_voices	6.71	1.394	144597.6	799533298	0.02	0.06	0.01	0.04	0
+current	concurrent_packet_codecs	5.29	1.114	116863.2	389628769	0.01	0.03	0.02	0.02	0
+current	concurrent_scene_tiles	2.02	0.456	118983.2	307960261	0.00	0.02	0.02	0.02	0
+current	concurrent_state_machines	0.78	0.204	102151.2	159420665	0.00	0.00	0.00	0.00	0
+current	concurrent_stateful_pipeline	2.63	0.586	201093.6	5647170585	0.01	0.01	0.00	0.00	0
+current	concurrent_tree_folds	1.09	0.262	108886.4	259167307	0.00	0.01	0.01	0.01	0
+aggregate	all	123.19	0.000	0.0	25855001723	0.28	3.19	0.50	0.79	1453770923

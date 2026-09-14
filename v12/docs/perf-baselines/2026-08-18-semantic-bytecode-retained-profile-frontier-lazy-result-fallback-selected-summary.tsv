@@ -1,0 +1,13 @@
+application	cpu_total_seconds	mean_wall_seconds	mean_rss_kb	alloc_total_bytes	promote_flat_seconds	promote_cum_seconds	integer_kind_flat_seconds	integer_kind_cum_seconds	resolve_aux_flat_seconds	resolve_aux_cum_seconds
+array_slice_window	2.89	0.633737	92412.0	153921858	0.00	0.00	0.01	0.01	0.00	0.00
+distance_field	5.53	1.163091	78692.0	142219170	0.03	0.05	0.04	0.04	0.00	0.00
+fixed_width_128	90.13	18.122004	179438.4	6468317782	0.17	0.31	0.44	0.44	0.05	0.06
+future_await_race	0.20	0.084943	69868.8	70012970	0.00	0.00	0.00	0.00	0.00	0.00
+future_pipeline	3.98	0.854569	191293.6	11049607780	0.00	0.00	0.09	0.09	0.00	0.00
+mutex_ledger	0.98	0.244958	116312.0	291327117	0.02	0.03	0.03	0.03	0.01	0.01
+concurrent_audio_voices	6.79	1.412915	149763.2	849686993	0.02	0.03	0.04	0.04	0.00	0.00
+concurrent_packet_codecs	5.32	1.118236	118670.4	424104336	0.00	0.00	0.01	0.01	0.00	0.00
+concurrent_scene_tiles	2.00	0.455974	118551.2	308045387	0.01	0.02	0.01	0.01	0.01	0.01
+concurrent_state_machines	0.76	0.202548	102216.8	149559002	0.00	0.00	0.01	0.01	0.00	0.00
+concurrent_stateful_pipeline	2.63	0.587142	195672.8	5858447825	0.00	0.00	0.00	0.00	0.01	0.01
+concurrent_tree_folds	1.03	0.260536	111627.2	192842571	0.00	0.00	0.01	0.01	0.00	0.00

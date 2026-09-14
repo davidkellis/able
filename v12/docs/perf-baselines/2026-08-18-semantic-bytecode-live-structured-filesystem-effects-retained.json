@@ -1,0 +1,114 @@
+{
+  "date": "2026-08-18",
+  "decision": "retain",
+  "scope": "semantic-bytecode live structured filesystem effects",
+  "services": [
+    "fs_read_lines_prefix_text_fast/2",
+    "fs_split_lines_fast/1"
+  ],
+  "ordinary_crossings": 0,
+  "semantic_applications": 7,
+  "semantic_verified_runs": 35,
+  "legacy_bytecode_verified_runs": 35,
+  "python_ruby_verified_runs": 70,
+  "semantic_cache_misses": 7,
+  "semantic_cache_hits": 28,
+  "semantic_over_legacy_geometric_mean": 3.827898183819013,
+  "rows": [
+    {
+      "application": "channel_rollup",
+      "stdout_sha256": "a6a1f91069e8c95a38fba1a3cb7fb3f582434245605091f200ee90cdb190e604",
+      "legacy_bytecode_seconds": 0.458,
+      "semantic_bytecode_seconds": 14.44,
+      "semantic_over_legacy": 31.528384,
+      "python_seconds": 0.0358,
+      "ruby_seconds": 0.0458
+    },
+    {
+      "application": "concurrent_document_pipeline",
+      "stdout_sha256": "60b369f137cf022522072c4abfd911091aa3c77597528906f58b62610f438120",
+      "legacy_bytecode_seconds": 0.222,
+      "semantic_bytecode_seconds": 15.636,
+      "semantic_over_legacy": 70.432432,
+      "python_seconds": 0.0183,
+      "ruby_seconds": 0.0387
+    },
+    {
+      "application": "concurrent_stencil_reduction",
+      "stdout_sha256": "42870ec44f0b8a860e066ec155ce13e2916bbff632d74a5c87704f7f81fa4a3b",
+      "legacy_bytecode_seconds": 1.42,
+      "semantic_bytecode_seconds": 0.848,
+      "semantic_over_legacy": 0.597183,
+      "python_seconds": 0.0697,
+      "ruby_seconds": 0.087
+    },
+    {
+      "application": "concurrent_signal_dispatch",
+      "stdout_sha256": "cb24d4b4ebe05455c69d9232b5bee08e27e1f864776c80996a0253ece9d69d94",
+      "legacy_bytecode_seconds": 1.226,
+      "semantic_bytecode_seconds": 0.742,
+      "semantic_over_legacy": 0.60522,
+      "python_seconds": 0.0567,
+      "ruby_seconds": 0.072
+    },
+    {
+      "application": "concurrent_transform_chain",
+      "stdout_sha256": "4695dbb758688b107a6c7917406311bad54f32f2f42310b2e6c2f58702468f57",
+      "legacy_bytecode_seconds": 2.15,
+      "semantic_bytecode_seconds": 1.364,
+      "semantic_over_legacy": 0.634419,
+      "python_seconds": 0.1103,
+      "ruby_seconds": 0.1098
+    },
+    {
+      "application": "concurrent_policy_callbacks",
+      "stdout_sha256": "7f1eeebf4548e851a416d06dddf41316bb9ebd4baa5f0e9e6b5265405883f210",
+      "legacy_bytecode_seconds": 0.324,
+      "semantic_bytecode_seconds": 0.904,
+      "semantic_over_legacy": 2.790123,
+      "python_seconds": 0.0448,
+      "ruby_seconds": 0.0429
+    },
+    {
+      "application": "sensor_calibration",
+      "stdout_sha256": "e96cf1e366228f34478289660b4478b345bc069ac6e6633900d9805f0340edbb",
+      "legacy_bytecode_seconds": 2.148,
+      "semantic_bytecode_seconds": 18.208,
+      "semantic_over_legacy": 8.476723,
+      "python_seconds": 0.0238,
+      "ruby_seconds": 0.0614
+    }
+  ],
+  "corrections": [
+    "nested matches retain outer pattern-bound semantic registers",
+    "nominal definition caches are included in semantic collection roots",
+    "multi-object nominal construction defers collection until the graph is owned",
+    "late primitive String members resolve through the canonical String owner"
+  ],
+  "artifacts": {
+    "comparison_json_sha256": "c37d375da4d49fb774aaadfcbb9b724a724eb999ec42ab5211fb7ac77345ce21",
+    "comparison_markdown_sha256": "6a8ff4245dcf11afb1bfa6c973cc8a417c06252f6100f4c3ad923a381f2e173b",
+    "interpreter_refs_json_sha256": "9dfa27a8bf7c15b12733fcfef85714b88c8ab6f7e1c025f5b38a5058c5e5d23e",
+    "interpreter_refs_markdown_sha256": "d8954251938b8f9f86748ea8999b44b4a994a9546701e7a205742633d681063e"
+  },
+  "verification": {
+    "focused_three_repetitions_seconds": 9.82,
+    "focused_wall_seconds": 10.41,
+    "focused_peak_rss_kib": 194924,
+    "semanticruntime_seconds": 217.719,
+    "semanticruntime_wall_seconds": 218.30,
+    "semanticruntime_peak_rss_kib": 753260,
+    "semanticabi_seconds": 0.002,
+    "programlower_seconds": 57.602,
+    "programlower_combined_wall_seconds": 58.02,
+    "programlower_peak_rss_kib": 116948,
+    "cmd_able_seconds": 81.143,
+    "cmd_able_wall_seconds": 83.53,
+    "cmd_able_peak_rss_kib": 753504,
+    "cli_bytes": 50863776,
+    "cli_sha256": "41a1bbea3b184cb22220e4ebfeee0980011f996cbf79a39092d725bcb5c3117c",
+    "semanticruntime_imports_legacy_interpreter_or_runtime": false,
+    "maximum_changed_file_lines": 868
+  },
+  "next": "Refresh warm-cache CPU and allocation profiles across all seven live filesystem applications and select only the largest exact general owner repeated in at least three unlike programs."
+}

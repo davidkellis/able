@@ -24,7 +24,7 @@
     },
     "runtime_values": {
       "path": "v12/interpreters/go/pkg/runtime/values.go",
-      "sha256": "871f0a4735ce0660c902e356c2a47c5fd0886c0e42f3641338677110e8301280"
+      "sha256": "de4b20cbf7aba59ce58e265575aa40a17c984d1d6b5556655a5ecdb80b8f23fe"
     }
   },
   "kind": "able-runtime-contract-performance-evidence-reconciliation",

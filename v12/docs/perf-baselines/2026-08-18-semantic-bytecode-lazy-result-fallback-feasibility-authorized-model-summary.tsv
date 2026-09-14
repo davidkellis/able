@@ -1,0 +1,8 @@
+application	cohorts	current_mean_ns_op	lazy_mean_ns_op	mean_speedup
+array_slice_window	5	5.951400	4.438400	1.340889
+concurrent_audio_voices	5	5.975600	5.334600	1.120159
+concurrent_packet_codecs	5	6.020400	5.068600	1.187784
+concurrent_scene_tiles	5	5.982400	4.584200	1.305004
+concurrent_tree_folds	5	6.021800	5.110400	1.178342
+fixed_width_128	5	5.961800	5.434200	1.097089
+mutex_ledger	5	5.966200	5.574200	1.070324

@@ -4105,7 +4105,67 @@ Able provides lightweight concurrency primitives inspired by Go. Asynchronous ex
 
 -   Able supports concurrent execution, allowing multiple spawned tasks to run seemingly in parallel.
 -   The underlying mechanism (e.g., OS threads, green threads, thread pool, event loop) is implementation-defined but guarantees the potential for concurrent progress.
--   Communication and synchronization between concurrent tasks (e.g., channels, mutexes) are not defined in this section but would typically be provided by the standard library.
+-   Communication and synchronization between concurrent tasks use `Future`, `Channel`, and `Mutex` as defined in this section.
+
+#### 12.1.1. Shared Values, Ownership, and Data Races
+
+Crossing a task boundary does not change Able's ordinary value and alias
+semantics. A spawned closure captures the same bindings and referenced values
+that an ordinary closure would capture. Passing a value to a function or
+through a channel likewise does not implicitly clone, freeze, move, or transfer
+that value. In particular, `spawn` and channel operations do not require an
+implementation to box a primitive/native carrier, copy a nominal value or
+Array, or introduce a runtime ownership wrapper solely because another task can
+observe it.
+
+Able v12 has no language-enforced ownership, move, or borrow system. Programs
+may follow an ownership-transfer discipline by convention—for example, a
+sender may stop using a mutable value after sending it—but the send itself does
+not invalidate the sender's aliases. Programs that require an independent
+snapshot must construct one explicitly using the value's documented copying or
+persistent-data API.
+
+For concurrency semantics, a *memory location* is one independently mutable
+piece of program state, such as a mutable binding, struct field, Array element,
+map entry, or mutable state exposed by a nominal value. Two accesses
+*conflict* when they access the same location from different concurrent tasks
+and at least one access is a write. Ordinary reads and writes, including
+primitive-valued field, element, and binding accesses, are not implicitly
+atomic or synchronizing.
+
+The *happens-before* relation is the transitive closure of:
+
+- evaluation order within one task;
+- all caller actions sequenced before submission of a `spawn` task before the
+  first action of that task;
+- a channel send before its corresponding receive, and channel close before a
+  receive that observes the closed-and-drained indication;
+- `Mutex.unlock()` before a later successful `Mutex.lock()` on the same mutex;
+- actions in a task before that task resolves or fails its Future, and that
+  terminal transition before `value()` or implicit Future evaluation returns
+  (or raises) because of it; a `status()` call that observes `Resolved` or
+  `Failed` has the same observation ordering.
+
+Cancellation is not a join. Observing `Cancelled` or a cancellation request
+does not prove that the task has stopped and does not publish arbitrary task
+writes. `future_flush()` and `future_pending_tasks()` are diagnostic helpers,
+not synchronization operations.
+
+A program has a *data race* when conflicting accesses are not ordered by
+happens-before. Data races are programming errors. Their behavior is
+unspecified, and implementations are not required to detect or dynamically
+serialize them. A typechecker or optional diagnostic tool MAY report provable
+or suspected races, but accepting a program does not certify it as race-free.
+Implementation-internal locks used to protect an interpreter's environments or
+runtime bookkeeping do not make a source-level race valid or portable.
+
+For a data-race-free program, observable behavior MUST be consistent with some
+sequential interleaving that respects each task's evaluation order and the
+happens-before edges above. Runtime services make their own internal state
+thread-safe, but that protection does not extend to mutable values reachable
+through a channel payload, Future result, or other shared alias. Programs must
+order every conflicting access to such data with language-visible
+synchronization.
 
 ### 12.2. Asynchronous Execution (`spawn`)
 
@@ -4385,7 +4445,9 @@ Semantics (Go-compatible):
 -   `receive()` returns `?T` and yields `nil` when the channel is closed and drained.
 -   Nil channels (uninitialized variables) block forever on send/receive; closing a nil channel raises a `NilChannelError`.
 -   Cancellation is cooperative: if a suspended send/receive observes that its owning spawned task has been cancelled before progress is made, it unwinds with a cancellation error (mirroring Go’s `context` cancellation). Cancellation does **not** implicitly close the channel.
--   Happens-before: a send happens-before the corresponding receive; closing happens-before a receive that returns the closed indication.
+-   Happens-before and payload aliasing follow §12.1.1: a send publishes prior
+    actions to the corresponding receive, but it neither copies the payload nor
+    protects later accesses through aliases.
 
 Iteration:
 ```able
@@ -4411,7 +4473,9 @@ for v in ch { print(v) } ## Ends when channel is closed and drained
 
 Shared-data guidance and patterns:
 
-- Prefer message passing (channels) over shared mutable memory. Design APIs to transfer ownership or pass immutable snapshots between tasks.
+- Prefer message passing (channels) over shared mutable memory. Design APIs to
+  transfer ownership by convention or pass explicitly constructed immutable
+  snapshots between tasks.
 - When sharing mutable values across tasks, guard all access with `Mutex` and keep critical sections minimal. Avoid holding a lock across blocking operations (e.g., channel send/receive, I/O).
 - Use `with_lock` helpers to guarantee unlock on early returns/exceptions.
 - Consider copy-on-write or persistent structures when contention is high.
@@ -4441,6 +4505,10 @@ val = with_lock(m, fn() { compute() })
 Semantics:
 -   Non-reentrant: locking a mutex already held by the current task blocks permanently. This matches Go’s `sync.Mutex`: the waiter never acquires the lock, so programs must ensure a task releases the mutex before calling `lock()` again (for example, by structuring critical sections carefully or using `with_lock` helpers).
 -   No poisoning: if an exception occurs while the mutex is held, subsequent lockers proceed; ensuring state consistency is the user's responsibility.
+-   Memory ordering follows §12.1.1: an unlock happens-before a later
+    successful lock on the same mutex. A mutex does not own or automatically
+    discover the values it protects; every task must consistently guard
+    conflicting accesses to those values.
 
 ### 12.6. `await` Expression and the `Awaitable` Protocol
 

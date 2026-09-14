@@ -1,0 +1,176 @@
+{
+  "kind": "able-v12-checked-signed-divmod-inline-lowering-no-go",
+  "schema_version": 1,
+  "date": "2026-08-03",
+  "decision": "reject-and-retain-no-candidate-code",
+  "applications": {
+    "versioned_telemetry_pipeline": {
+      "workload": "default",
+      "runtime_seconds_geomean": {
+        "baseline": 1.166725,
+        "candidate": 0.857634,
+        "semantic": 1.049122
+      },
+      "ratios": {
+        "baseline_over_candidate": 1.360400,
+        "baseline_over_semantic": 1.112097,
+        "candidate_over_semantic": 0.817478
+      },
+      "candidate_improvement_percent": 26.492,
+      "allocation_bytes_mean": {
+        "baseline": 430787334.4,
+        "candidate": 430787340.8,
+        "semantic": 424667224.0
+      },
+      "allocations_mean": {
+        "baseline": 13325303.0,
+        "candidate": 13325303.0,
+        "semantic": 13273879.0
+      },
+      "cpu_samples_seconds": {
+        "baseline": 6.01,
+        "candidate": 4.26,
+        "semantic": 5.56,
+        "baseline_divmod": 1.65
+      },
+      "forced_compile_seconds_mean": {
+        "baseline": 42.320,
+        "candidate": 43.010
+      },
+      "forced_compile_paired_delta_percent": 1.619
+    },
+    "binary_event_log": {
+      "workload": "events.bin --profile",
+      "runtime_seconds_geomean": {
+        "baseline": 0.124346,
+        "candidate": 0.123068,
+        "semantic": 0.080771
+      },
+      "ratios": {
+        "baseline_over_candidate": 1.010381,
+        "baseline_over_semantic": 1.539492,
+        "candidate_over_semantic": 1.523675
+      },
+      "candidate_improvement_percent": 1.027,
+      "allocation_bytes_mean": {
+        "baseline": 42770443.2,
+        "candidate": 42770449.6,
+        "semantic": 11409630.4
+      },
+      "allocations_mean": {
+        "baseline": 798760.6,
+        "candidate": 798760.8,
+        "semantic": 262203.4
+      },
+      "cpu_samples_seconds": {
+        "baseline": 2.55,
+        "candidate": 2.42,
+        "semantic": 1.58,
+        "baseline_divmod": 0.23
+      },
+      "forced_compile_seconds_mean": {
+        "baseline": 47.870,
+        "candidate": 44.983
+      },
+      "forced_compile_paired_delta_percent": -5.945
+    },
+    "concurrent_tree_folds": {
+      "workload": "300 default processes",
+      "runtime_seconds_geomean": {
+        "baseline": 1.282773,
+        "candidate": 1.279412,
+        "semantic": 1.032246
+      },
+      "ratios": {
+        "baseline_over_candidate": 1.002626,
+        "baseline_over_semantic": 1.242700,
+        "candidate_over_semantic": 1.239445
+      },
+      "candidate_improvement_percent": 0.262,
+      "allocation_bytes_mean": {
+        "baseline": 538888.0,
+        "candidate": 538920.0,
+        "semantic": 922344.0
+      },
+      "allocations_mean": {
+        "baseline": 16598.4,
+        "candidate": 16598.6,
+        "semantic": 24648.0
+      },
+      "cpu_samples_seconds": {
+        "baseline": 0.74,
+        "candidate": 0.79,
+        "semantic": 0.52,
+        "baseline_divmod": 0.04
+      },
+      "forced_compile_seconds_mean": {
+        "baseline": 43.137,
+        "candidate": 42.520
+      },
+      "forced_compile_paired_delta_percent": -1.421
+    }
+  },
+  "measurement_counts": {
+    "runtime_cohorts_per_application": 9,
+    "allocation_cohorts_per_lane": 5,
+    "cpu_profiles_per_telemetry_lane": 5,
+    "cpu_profiles_per_binary_lane": 20,
+    "cpu_profiles_per_tree_lane": 500,
+    "forced_compile_pairs_per_application": 3
+  },
+  "candidate_properties": {
+    "primitive_types": ["i8", "i16", "i32", "i64", "isize"],
+    "operators": ["//", "%", "/%"],
+    "operands_evaluated_once": true,
+    "euclidean_negative_adjustment_preserved": true,
+    "division_by_zero_control_preserved": true,
+    "minimum_divided_by_negative_one_overflow_preserved": true,
+    "dynamic_fallback_preserved": true,
+    "unsigned_route_unchanged": true,
+    "i128_route_unchanged": true,
+    "candidate_application_helper_calls": 0
+  },
+  "boundary_integrity": {
+    "generated_dependency_count": 96,
+    "interpreter_dependency_absent": true,
+    "public_verifiers_passed": true,
+    "baseline_candidate_output_identical": true
+  },
+  "profile_sha256": {
+    "versioned_telemetry_pipeline": {
+      "baseline": "e316892b4537d705350b023483bcbf76668234511abfd5777dd1a8e2de62b98a",
+      "candidate": "5bf7435a8521d11dc4c6fe683bb630ecbbaed1135d765de3fad9d68a50c9e82e",
+      "semantic": "c6e631f063879c33c6bb3c8c283c2d0321be5d7e5a5c7288f000d4ff4d37be13"
+    },
+    "binary_event_log": {
+      "baseline": "e3e297d79add76aa2e9190e7d3b5cbc639aa6338fb115fc7af64b57ae61c2209",
+      "candidate": "e4da3f63f240aedaa7508c5b229a8ee3a79255439e6196091ac6eb7dd9e3662b",
+      "semantic": "29c2cd1da019339acda3d3b562452d738d05092466f222810741c18794c23406"
+    },
+    "concurrent_tree_folds": {
+      "baseline": "fc1b5695252f3586e0883ca121df9deb76c0189d027d96d5a25a6b138678de69",
+      "candidate": "53584a0554744a4d561842e2251df8f041fc0ae3cdb814b06a86f17cf71f4959",
+      "semantic": "0fe88c3ff643d6e1455b2439a7df5677be340dc791186115f5879996ee08b6c6"
+    }
+  },
+  "retained_changes": {
+    "compiler": false,
+    "runtime": false,
+    "interpreter": false,
+    "bytecode_vm": false,
+    "stdlib": false,
+    "language": false,
+    "benchmark": false,
+    "wasm": false,
+    "documentation_only": true
+  },
+  "safety": {
+    "workspace": "/var/tmp/able-v12-divmod-inline-20260803.0FBhHI",
+    "workspace_kib_removed": 1039168,
+    "workspace_removed": true,
+    "ram_backed_tmp_artifacts": 0,
+    "memory_pressure_kills": 0,
+    "memory_warnings": 0
+  },
+  "next": "Refresh generated-code and generated-runtime owners across all 47 stable strict compiled applications; admit a prototype only for one exact avoidable owner material in at least three unlike programs, otherwise move the active lane to bytecode."
+}

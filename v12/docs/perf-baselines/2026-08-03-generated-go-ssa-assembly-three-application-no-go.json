@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "kind": "generated-go-ssa-assembly-three-application-gate",
+  "date": "2026-08-03",
+  "decision": "no-go",
+  "production_change_retained": false,
+  "reason": "No exact material instruction/lowering rule intersects Fib, Matrix Multiply, and QuickSort.",
+  "go_version": "go version go1.26.5 linux/amd64",
+  "applications": [
+    {
+      "benchmark": "fib",
+      "argument": "45",
+      "able_source_sha256": "96683db985102a2ae6d82919b95c1da572febe499cccd2490971dcd9647019cd",
+      "go_source_sha256": "d35840666fee5c1c2c45f44086e1c379331fb844bbba93e8542d8a848898d705",
+      "generated_compiled_go_sha256": "3eaf44e3c411f57f8e0a22817c5b43c97588eec0df54302a51d1e2c4a7ed8782",
+      "generated_compiled_go_bytes": 3482731,
+      "dependency_count": 96,
+      "contains_interpreter_dependency": false,
+      "public_verifier_smoke": "passed",
+      "corpus_timing": {
+        "able_mean_seconds": 3.718,
+        "go_mean_seconds": 3.4306,
+        "able_to_go_time_ratio": 1.0837754328688858
+      },
+      "assembly": {
+        "able_symbol": "main.__able_compiled_fn_fib",
+        "go_symbol": "main.fib",
+        "able_text_bytes": 229,
+        "go_text_bytes": 84,
+        "able_static_instructions": 68,
+        "go_static_instructions": 27,
+        "able_static_branches": 6,
+        "go_static_branches": 3,
+        "able_static_calls": 6,
+        "go_static_calls": 3,
+        "able_objdump_sha256": "3b6c4e73d5164ea7cc4b4f6d4c3105667ac22a8d709ca318a2e2d5013dbc092c",
+        "go_objdump_sha256": "d46869d034097337486507deddc693a75d081e89edf6659777c79c67cad31c53"
+      },
+      "ssa": {
+        "able_sha256": "9682105fb7f8f5f235a5a69ff8b4e6e54b3f7e4056a63a5bf19bdb26a6558fa4",
+        "go_sha256": "7c5b0b20d6e5f9629605412b3e2da53135ceb2a34af7595e7b0d6114e8707c3e"
+      },
+      "material_classes": [
+        "checked-fixed-width-result-addition",
+        "control-pointer-tests-after-recursive-calls"
+      ],
+      "absent_classes": [
+        "native-array-indexing",
+        "host-index-widening",
+        "capacity-plus-push"
+      ]
+    },
+    {
+      "benchmark": "matrixmultiply",
+      "argument": "1000",
+      "able_source_sha256": "ac3f407e202dd793db41431eb7b5b26e0c60472583e552624bad5ceca404c123",
+      "go_source_sha256": "4b77c1e4f0add1763c830c9da22a9d92c43d14e48432bab021e2146e3ccb1e42",
+      "generated_compiled_go_sha256": "153ac9c84d1c4999f2b649c75656f409fed73ebe20d6442dc603b81e598eeefa",
+      "generated_compiled_go_bytes": 3511219,
+      "dependency_count": 96,
+      "contains_interpreter_dependency": false,
+      "public_verifier_smoke": "passed",
+      "corpus_timing": {
+        "able_mean_seconds": 1.225,
+        "go_mean_seconds": 0.9772,
+        "able_to_go_time_ratio": 1.2535816618911175
+      },
+      "assembly": {
+        "able_symbol": "main.__able_compiled_fn_matmul",
+        "go_symbol": "main.matmul",
+        "able_text_bytes": 1765,
+        "go_text_bytes": 812,
+        "able_static_instructions": 398,
+        "go_static_instructions": 189,
+        "able_static_branches": 40,
+        "go_static_branches": 27,
+        "able_static_calls": 29,
+        "go_static_calls": 15,
+        "able_objdump_sha256": "98f2f5eb9e714687d2be999a6f7a918f2e98b61e7c10401b10be16aaf241a3b2",
+        "go_objdump_sha256": "e4b57e5390a2b618dd376f0764b44e3226726347502b68595ae8d2d9be1ca8ff"
+      },
+      "ssa": {
+        "able_sha256": "4bc98435f9c5a26660ad3b64798dea13e33c0066b44cb41b3e18cca652baa094",
+        "go_sha256": "3072f53c633d8858f2d2aafbbd4894faad0b3efffaa11b2d2db70d3bd31c1dc3"
+      },
+      "material_classes": [
+        "native-array-wrapper-index-bounds",
+        "i32-to-host-index-widening",
+        "capacity-plus-push-append"
+      ],
+      "absent_classes": [
+        "checked-fixed-width-result-addition",
+        "repeated-control-tests-after-hot-inner-loop-calls"
+      ],
+      "native_inner_arithmetic": [
+        "MULSD",
+        "ADDSD"
+      ]
+    },
+    {
+      "benchmark": "quicksort",
+      "argument": "numbers.txt",
+      "role": "third-unlike-generated-hot-census",
+      "able_source_sha256": "13dc68cc43b87d80d21943a45ca24f0722614f3b151f2ed26ef4f1025b103338",
+      "go_source_sha256": "24e8c148e54ff9ecad02af8477de362ff6da6ba5707709a44c4ff1360e393103",
+      "generated_compiled_go_sha256": "9491a578dd127058df8ef71b94c4ca5fd083d0f508ed773aaddc99e5e789b230",
+      "generated_compiled_go_bytes": 4113193,
+      "dependency_count": 96,
+      "contains_interpreter_dependency": false,
+      "public_verifier_smoke": "passed",
+      "corpus_timing": {
+        "able_mean_seconds": 1.943,
+        "go_mean_seconds": 2.7157,
+        "able_to_go_time_ratio": 0.7154693080973599
+      },
+      "assembly": {
+        "able_symbol": "main.__able_compiled_fn_quicksort",
+        "able_text_bytes": 837,
+        "able_static_instructions": 221,
+        "able_static_branches": 38,
+        "able_static_calls": 15,
+        "able_objdump_sha256": "9ae84e3cde74b1f43b6bd068605a35e018cf5e5101ec00941311fcbd70231d4d"
+      },
+      "material_classes": [
+        "checked-fixed-width-integer-arithmetic",
+        "control-pointer-tests-after-compiled-calls",
+        "native-array-wrapper-index-bounds",
+        "i32-to-host-index-widening"
+      ]
+    }
+  ],
+  "instruction_class_intersection": [],
+  "class_gate": [
+    {
+      "class": "checked-fixed-width-integer-arithmetic",
+      "fib": "material",
+      "matrixmultiply": "absent-from-hot-f64-kernel",
+      "quicksort": "material",
+      "decision": "reject"
+    },
+    {
+      "class": "control-pointer-tests-after-compiled-calls",
+      "fib": "material",
+      "matrixmultiply": "not-repeated-in-hot-inner-loop",
+      "quicksort": "material",
+      "decision": "reject"
+    },
+    {
+      "class": "native-array-wrapper-index-bounds",
+      "fib": "absent",
+      "matrixmultiply": "material",
+      "quicksort": "material",
+      "decision": "reject"
+    },
+    {
+      "class": "i32-to-host-index-widening",
+      "fib": "absent",
+      "matrixmultiply": "material",
+      "quicksort": "material",
+      "decision": "reject"
+    },
+    {
+      "class": "capacity-plus-push-append",
+      "fib": "absent",
+      "matrixmultiply": "material",
+      "quicksort": "not-material-in-generated-sort-body",
+      "decision": "reject"
+    }
+  ],
+  "measurement_admission": {
+    "candidate_admitted": false,
+    "balanced_ab_go_runs": 0,
+    "reason": "The instruction-level three-application intersection is empty."
+  },
+  "host_safety": {
+    "workspace_root": "/var/tmp",
+    "serial_builds": true,
+    "gomemlimit": "1GiB",
+    "gogc": 50,
+    "gomaxprocs": 1,
+    "product_build_cgroup_memory_high": "4G",
+    "product_build_cgroup_memory_max": "6G",
+    "memory_warning": false,
+    "killed_process": false
+  },
+  "next": {
+    "tranche": "semantics-aligned-go-controls",
+    "goal": "Separate required Able semantic cost from residual generated-code cost in Fib and Matrix Multiply.",
+    "admission_rule": "Only residual overhead beyond the semantic Go control may become a compiler candidate, and the exact residual must be material in a third unlike application."
+  }
+}

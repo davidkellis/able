@@ -1,0 +1,193 @@
+File: able
+Build ID: f6d0a075978bd98fe8926860ebe62355e6e3381a
+Type: alloc_space
+Time: 2026-08-03 13:49:21 CDT
+Showing nodes accounting for 316850548B, 100% of 316850548B total
+      flat  flat%   sum%        cum   cum%
+155193984B 48.98% 48.98% 155193984B 48.98%  able/interpreter-go/pkg/interpreter.(*Interpreter).errorInterfaceNames (inline)
+ 59292100B 18.71% 67.69%  59292100B 18.71%  able/interpreter-go/pkg/interpreter.initBytecodeSmallIntBoxCache
+ 21498432B  6.79% 74.48%  21498432B  6.79%  able/interpreter-go/pkg/runtime.NewStructInstancePositionalSized (inline)
+ 10521298B  3.32% 77.80%  10521298B  3.32%  able/interpreter-go/pkg/interpreter.init.func1 (inline)
+ 10502845B  3.31% 81.11%  10502845B  3.31%  runtime.mallocgc
+ 10486240B  3.31% 84.42%  10486240B  3.31%  able/interpreter-go/pkg/interpreter.bytecodeBoxedIntegerValue
+  9472722B  2.99% 87.41%  19994020B  6.31%  able/interpreter-go/pkg/interpreter.init
+  8388736B  2.65% 90.06%   8388736B  2.65%  able/interpreter-go/pkg/interpreter.bytecodeRawIntegerResultValue
+  2621520B  0.83% 90.89%   2621520B  0.83%  github.com/tree-sitter/go-tree-sitter.newNode (inline)
+  2180138B  0.69% 91.58%   2180138B  0.69%  able/interpreter-go/pkg/interpreter.(*Interpreter).SetNodeOrigins (inline)
+  2180137B  0.69% 92.26%   2180137B  0.69%  able/interpreter-go/pkg/interpreter.mergeNodeOrigins (inline)
+  2160542B  0.68% 92.95%   2160542B  0.68%  able/interpreter-go/pkg/driver.(*Loader).parseFile.func1
+  2098512B  0.66% 93.61%   2098512B  0.66%  able/interpreter-go/pkg/typechecker.(*declarationCollector).collectImplementationDefinition
+  1614114B  0.51% 94.12%   3774656B  1.19%  able/interpreter-go/pkg/ast.walkNode
+  1584356B   0.5% 94.62%   1584356B   0.5%  able/interpreter-go/pkg/typechecker.(*Checker).initBuiltinInterfaces
+  1583006B   0.5% 95.12%   1583006B   0.5%  able/interpreter-go/pkg/interpreter.(*bytecodeLoweringContext).emit (inline)
+  1158865B  0.37% 95.48%   1158865B  0.37%  able/interpreter-go/pkg/interpreter.newInterpreter
+  1058076B  0.33% 95.82%   1058076B  0.33%  able/interpreter-go/pkg/typechecker.InferenceMap.Clone (inline)
+  1049760B  0.33% 96.15%   5255246B  1.66%  able/interpreter-go/pkg/interpreter.(*Interpreter).lowerFunctionDefinitionBytecodeWithMethodSetEnv
+  1049232B  0.33% 96.48%   1049232B  0.33%  able/interpreter-go/pkg/interpreter.seedBytecodeLoweringStructDefs.func1
+  1048640B  0.33% 96.81%   1048640B  0.33%  able/interpreter-go/pkg/ast.NewIdentifier (inline)
+  1048640B  0.33% 97.14%   1048640B  0.33%  able/interpreter-go/pkg/ast.NewSimpleTypeExpression (inline)
+   583721B  0.18% 97.33%    583721B  0.18%  able/interpreter-go/pkg/interpreter.(*Interpreter).lowerModuleToBytecode
+   553482B  0.17% 97.50%   4760725B  1.50%  able/interpreter-go/pkg/typechecker.(*Checker).CheckModule
+   549247B  0.17% 97.67%    549247B  0.17%  able/interpreter-go/pkg/typechecker.(*ProgramChecker).buildPrelude.func2
+   535243B  0.17% 97.84%    535243B  0.17%  able/interpreter-go/pkg/typechecker.(*ProgramChecker).captureExports
+   535243B  0.17% 98.01%   2633755B  0.83%  able/interpreter-go/pkg/typechecker.(*declarationCollector).visitStatement
+   531101B  0.17% 98.18%    531101B  0.17%  able/interpreter-go/pkg/runtime.(*Environment).bumpBindingNameVersion
+   525440B  0.17% 98.34%    525440B  0.17%  sync.(*Pool).pinSlow
+   524864B  0.17% 98.51%    524864B  0.17%  able/interpreter-go/pkg/typechecker.registerBuiltins
+   524864B  0.17% 98.68%    524864B  0.17%  able/interpreter-go/pkg/typechecker.summarizeFunctionMap
+   524864B  0.17% 98.84%    524864B  0.17%  able/interpreter-go/pkg/typechecker.summarizeInterfaceType
+   524464B  0.17% 99.01%   1048784B  0.33%  able/interpreter-go/pkg/interpreter.analyzeFrameLayoutWithEnvAndMethodSet
+   524464B  0.17% 99.17%    524464B  0.17%  able/interpreter-go/pkg/interpreter.emitSimpleNamedStructLiteral
+   524392B  0.17% 99.34%    524392B  0.17%  able/interpreter-go/pkg/interpreter.(*Interpreter).registerUnnamedImpl
+   524328B  0.17% 99.50%    524328B  0.17%  able/interpreter-go/pkg/ast.NewBlockExpression (inline)
+   524312B  0.17% 99.67%    524312B  0.17%  able/interpreter-go/pkg/typechecker.(*Checker).pushConstraintScope
+   524312B  0.17% 99.83%    524312B  0.17%  able/interpreter-go/pkg/typechecker.NewEnvironment (inline)
+   524312B  0.17%   100%    524312B  0.17%  crypto/internal/fips140/edwards25519/field.init
+         0     0%   100%   1048640B  0.33%  able/interpreter-go/pkg/ast.ID (inline)
+         0     0%   100%   1572960B   0.5%  able/interpreter-go/pkg/ast.Ty (inline)
+         0     0%   100%    524320B  0.17%  able/interpreter-go/pkg/ast.TyID (inline)
+         0     0%   100%   3774656B  1.19%  able/interpreter-go/pkg/ast.Walk (inline)
+         0     0%   100%   3774656B  1.19%  able/interpreter-go/pkg/ast.walkValue
+         0     0%   100%   8493464B  2.68%  able/interpreter-go/pkg/driver.(*Loader).LoadWithOptions
+         0     0%   100%   8493464B  2.68%  able/interpreter-go/pkg/driver.(*Loader).LoadWithOptions.func1
+         0     0%   100%   8493464B  2.68%  able/interpreter-go/pkg/driver.(*Loader).parseFile
+         0     0%   100% 196092832B 61.89%  able/interpreter-go/pkg/interpreter.(*Interpreter).CallFunction
+         0     0%   100%  20792110B  6.56%  able/interpreter-go/pkg/interpreter.(*Interpreter).EvaluateProgram
+         0     0%   100%    525440B  0.17%  able/interpreter-go/pkg/interpreter.(*Interpreter).acquireNativeCallContext
+         0     0%   100% 196092832B 61.89%  able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValue (inline)
+         0     0%   100% 196092832B 61.89%  able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithMutability (inline)
+         0     0%   100% 196092832B 61.89%  able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithOptionalInjectedReceiver
+         0     0%   100% 196092832B 61.89%  able/interpreter-go/pkg/interpreter.(*Interpreter).callResolvedFunctionValue
+         0     0%   100%    524320B  0.17%  able/interpreter-go/pkg/interpreter.(*Interpreter).canonicalizeTypeExpressionCached
+         0     0%   100%    531101B  0.17%  able/interpreter-go/pkg/interpreter.(*Interpreter).defineInEnv
+         0     0%   100%   3675487B  1.16%  able/interpreter-go/pkg/interpreter.(*Interpreter).evaluateImplementationDefinition
+         0     0%   100%    531101B  0.17%  able/interpreter-go/pkg/interpreter.(*Interpreter).evaluateImportStatement (inline)
+         0     0%   100%   6894460B  2.18%  able/interpreter-go/pkg/interpreter.(*Interpreter).evaluateLoadedProgramModule
+         0     0%   100%   2104151B  0.66%  able/interpreter-go/pkg/interpreter.(*Interpreter).evaluateMethodsDefinition
+         0     0%   100%   5779638B  1.82%  able/interpreter-go/pkg/interpreter.(*Interpreter).evaluateModuleBodyBytecodeWithProgram
+         0     0%   100%   6310739B  1.99%  able/interpreter-go/pkg/interpreter.(*Interpreter).evaluateModuleWithProgram
+         0     0%   100% 196092832B 61.89%  able/interpreter-go/pkg/interpreter.(*Interpreter).invokeFunction
+         0     0%   100% 155193984B 48.98%  able/interpreter-go/pkg/interpreter.(*Interpreter).matchesErrorValue
+         0     0%   100% 155193984B 48.98%  able/interpreter-go/pkg/interpreter.(*Interpreter).matchesType
+         0     0%   100%    531101B  0.17%  able/interpreter-go/pkg/interpreter.(*Interpreter).processImport
+         0     0%   100%    531101B  0.17%  able/interpreter-go/pkg/interpreter.(*Interpreter).processImport.func1
+         0     0%   100% 155193984B 48.98%  able/interpreter-go/pkg/interpreter.(*Interpreter).propagationErrorValue
+         0     0%   100%    525440B  0.17%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execAndFinishExactNativeCall
+         0     0%   100%   8388736B  2.65%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execBinary
+         0     0%   100%    525440B  0.17%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCachedCallName
+         0     0%   100%    525440B  0.17%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallName
+         0     0%   100%    525440B  0.17%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallOpcode
+         0     0%   100%   3675487B  1.16%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execDefineImplementation
+         0     0%   100%   2104151B  0.66%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execDefineMethods
+         0     0%   100%    525440B  0.17%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execExactNativeCall
+         0     0%   100% 155193984B 48.98%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execPropagation
+         0     0%   100%  31984672B 10.09%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStructLiteralNamedFast
+         0     0%   100%  10486240B  3.31%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).fillStructLiteralNamedFastValues
+         0     0%   100%  10486240B  3.31%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).materializePrimitiveValue
+         0     0%   100%   5779638B  1.82%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).run
+         0     0%   100% 196092832B 61.89%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).runDetached
+         0     0%   100% 201872470B 63.71%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+         0     0%   100%   8388736B  2.65%  able/interpreter-go/pkg/interpreter.ApplyBinaryOperatorFast
+         0     0%   100%   1158865B  0.37%  able/interpreter-go/pkg/interpreter.NewBytecodeWithExecutor (inline)
+         0     0%   100%   9537375B  3.01%  able/interpreter-go/pkg/interpreter.TypecheckProgram
+         0     0%   100%  10486240B  3.31%  able/interpreter-go/pkg/interpreter.boxedOrSmallIntegerValue
+         0     0%   100%  10486240B  3.31%  able/interpreter-go/pkg/interpreter.bytecodeBoxRawI64Value (inline)
+         0     0%   100%  10486240B  3.31%  able/interpreter-go/pkg/interpreter.bytecodeMaterializeRawIntegerValue
+         0     0%   100%  10486240B  3.31%  able/interpreter-go/pkg/interpreter.bytecodeMaterializeRawValue
+         0     0%   100%    583721B  0.18%  able/interpreter-go/pkg/interpreter.cachedLoadedModuleBytecodeProgram
+         0     0%   100%    583721B  0.18%  able/interpreter-go/pkg/interpreter.cachedLoadedModuleBytecodeProgram.func1
+         0     0%   100%   2180137B  0.69%  able/interpreter-go/pkg/interpreter.cachedProgramNodeOrigins
+         0     0%   100%   2180137B  0.69%  able/interpreter-go/pkg/interpreter.cachedProgramNodeOrigins.func1
+         0     0%   100%    524320B  0.17%  able/interpreter-go/pkg/interpreter.canonicalizeExpandedTypeExpression
+         0     0%   100%   2107470B  0.67%  able/interpreter-go/pkg/interpreter.emitBlock (inline)
+         0     0%   100%    530455B  0.17%  able/interpreter-go/pkg/interpreter.emitBlockDiscardingFinalResult (inline)
+         0     0%   100%   2107470B  0.67%  able/interpreter-go/pkg/interpreter.emitBlockWithFinalResult
+         0     0%   100%   1579783B   0.5%  able/interpreter-go/pkg/interpreter.emitExpression
+         0     0%   100%    527687B  0.17%  able/interpreter-go/pkg/interpreter.emitIfStatement
+         0     0%   100%    530455B  0.17%  able/interpreter-go/pkg/interpreter.emitLoopExpression (inline)
+         0     0%   100%    530455B  0.17%  able/interpreter-go/pkg/interpreter.emitLoopExpressionCore
+         0     0%   100%    530455B  0.17%  able/interpreter-go/pkg/interpreter.emitSlotMatch
+         0     0%   100%   2107470B  0.67%  able/interpreter-go/pkg/interpreter.emitStatement
+         0     0%   100%   7864440B  2.48%  able/interpreter-go/pkg/interpreter.evaluateArithmeticFast
+         0     0%   100%    524296B  0.17%  able/interpreter-go/pkg/interpreter.evaluateDivModFast
+         0     0%   100%   7864440B  2.48%  able/interpreter-go/pkg/interpreter.evaluateIntegerArithmeticFast
+         0     0%   100%  59292100B 18.71%  able/interpreter-go/pkg/interpreter.init.0
+         0     0%   100%   1049232B  0.33%  able/interpreter-go/pkg/interpreter.seedBytecodeLoweringStructDefs
+         0     0%   100%   4718808B  1.49%  able/interpreter-go/pkg/parser.(*ModuleParser).ParseModule
+         0     0%   100%   1048608B  0.33%  able/interpreter-go/pkg/parser.(*parseContext).parseAssignmentExpression
+         0     0%   100%   2097240B  0.66%  able/interpreter-go/pkg/parser.(*parseContext).parseBlock
+         0     0%   100%   1572912B   0.5%  able/interpreter-go/pkg/parser.(*parseContext).parseExpression
+         0     0%   100%   1048640B  0.33%  able/interpreter-go/pkg/parser.(*parseContext).parseExternFunction
+         0     0%   100%   3145864B  0.99%  able/interpreter-go/pkg/parser.(*parseContext).parseFunctionCore
+         0     0%   100%   3145864B  0.99%  able/interpreter-go/pkg/parser.(*parseContext).parseFunctionDefinition
+         0     0%   100%   1572944B   0.5%  able/interpreter-go/pkg/parser.(*parseContext).parseFunctionSignature
+         0     0%   100%   2621560B  0.83%  able/interpreter-go/pkg/parser.(*parseContext).parseImplementationDefinition (inline)
+         0     0%   100%   2621560B  0.83%  able/interpreter-go/pkg/parser.(*parseContext).parseImplementationDefinitionNode
+         0     0%   100%   1048608B  0.33%  able/interpreter-go/pkg/parser.(*parseContext).parseInfixExpression
+         0     0%   100%    524304B  0.17%  able/interpreter-go/pkg/parser.(*parseContext).parseInterfaceDefinition
+         0     0%   100%    524304B  0.17%  able/interpreter-go/pkg/parser.(*parseContext).parseMethodsDefinition
+         0     0%   100%   1572944B   0.5%  able/interpreter-go/pkg/parser.(*parseContext).parseParameter
+         0     0%   100%   1572944B   0.5%  able/interpreter-go/pkg/parser.(*parseContext).parseParameterList
+         0     0%   100%   1572944B   0.5%  able/interpreter-go/pkg/parser.(*parseContext).parsePattern
+         0     0%   100%   1572944B   0.5%  able/interpreter-go/pkg/parser.(*parseContext).parsePatternInternal
+         0     0%   100%   1572912B   0.5%  able/interpreter-go/pkg/parser.(*parseContext).parsePipeExpression
+         0     0%   100%   1048608B  0.33%  able/interpreter-go/pkg/parser.(*parseContext).parsePostfixExpression
+         0     0%   100%   1048608B  0.33%  able/interpreter-go/pkg/parser.(*parseContext).parseRangeExpression
+         0     0%   100%    524320B  0.17%  able/interpreter-go/pkg/parser.(*parseContext).parseReturnType (inline)
+         0     0%   100%   4718808B  1.49%  able/interpreter-go/pkg/parser.(*parseContext).parseStatement
+         0     0%   100%    524304B  0.17%  able/interpreter-go/pkg/parser.(*parseContext).parseStructLiteral
+         0     0%   100%   2097248B  0.66%  able/interpreter-go/pkg/parser.(*parseContext).parseTypeExpression (inline)
+         0     0%   100%   1048608B  0.33%  able/interpreter-go/pkg/parser.(*parseContext).parseUnaryExpression
+         0     0%   100%    524304B  0.17%  able/interpreter-go/pkg/parser.firstNamedChild
+         0     0%   100%   1572912B   0.5%  able/interpreter-go/pkg/parser.parseExpressionInternal
+         0     0%   100%   1048624B  0.33%  able/interpreter-go/pkg/parser.parseReturnType (inline)
+         0     0%   100%   3145872B  0.99%  able/interpreter-go/pkg/parser.parseTypeExpression
+         0     0%   100%    531101B  0.17%  able/interpreter-go/pkg/runtime.(*Environment).Define
+         0     0%   100%   1049232B  0.33%  able/interpreter-go/pkg/runtime.(*Environment).ForEachCurrentStructDefinition
+         0     0%   100%   1058076B  0.33%  able/interpreter-go/pkg/typechecker.(*Checker).Inference (inline)
+         0     0%   100%   1048624B  0.33%  able/interpreter-go/pkg/typechecker.(*Checker).checkFunctionDefinition
+         0     0%   100%   1048624B  0.33%  able/interpreter-go/pkg/typechecker.(*Checker).checkStatement
+         0     0%   100%   3158619B     1%  able/interpreter-go/pkg/typechecker.(*Checker).collectDeclarations
+         0     0%   100%    524312B  0.17%  able/interpreter-go/pkg/typechecker.(*Environment).Extend (inline)
+         0     0%   100%   9537375B  3.01%  able/interpreter-go/pkg/typechecker.(*ProgramChecker).Check
+         0     0%   100%    549247B  0.17%  able/interpreter-go/pkg/typechecker.(*ProgramChecker).buildPrelude
+         0     0%   100%   1049728B  0.33%  able/interpreter-go/pkg/typechecker.(*ProgramChecker).clonePackageSummaries
+         0     0%   100%   1584356B   0.5%  able/interpreter-go/pkg/typechecker.New
+         0     0%   100%    524864B  0.17%  able/interpreter-go/pkg/typechecker.summarizeImplementation
+         0     0%   100%   2621520B  0.83%  github.com/tree-sitter/go-tree-sitter.(*Node).NamedChild
+         0     0%   100% 226537271B 71.50%  main.executeEntry
+         0     0%   100% 226537271B 71.50%  main.main
+         0     0%   100%   1158865B  0.37%  main.newInterpreter
+         0     0%   100% 226537271B 71.50%  main.run
+         0     0%   100% 226537271B 71.50%  main.runEntry (inline)
+         0     0%   100% 226537271B 71.50%  main.runEntryWithMode
+         0     0%   100%    524344B  0.17%  runtime.acquireSudog
+         0     0%   100%   8929413B  2.82%  runtime.allocm
+         0     0%   100%  79810432B 25.19%  runtime.doInit (inline)
+         0     0%   100%  79810432B 25.19%  runtime.doInit1
+         0     0%   100%    524344B  0.17%  runtime.ensureSigM.func1
+         0     0%   100%   1049088B  0.33%  runtime.gcBgMarkWorker
+         0     0%   100%   1049728B  0.33%  runtime.mProfStackInit (inline)
+         0     0%   100% 306347703B 96.69%  runtime.main
+         0     0%   100%   1049728B  0.33%  runtime.makeProfStackFP (inline)
+         0     0%   100%   1049728B  0.33%  runtime.makeslice
+         0     0%   100%   4202498B  1.33%  runtime.mcall
+         0     0%   100%   1049728B  0.33%  runtime.mcommoninit
+         0     0%   100%   4726915B  1.49%  runtime.mstart
+         0     0%   100%   4726915B  1.49%  runtime.mstart0
+         0     0%   100%   4726915B  1.49%  runtime.mstart1
+         0     0%   100%   1049728B  0.33%  runtime.mstartm0
+         0     0%   100%   1049728B  0.33%  runtime.newextram
+         0     0%   100%   7879685B  2.49%  runtime.newm
+         0     0%   100%   9453117B  2.98%  runtime.newobject
+         0     0%   100%   1049728B  0.33%  runtime.oneNewExtraM
+         0     0%   100%   4202498B  1.33%  runtime.park_m
+         0     0%   100%   6829061B  2.16%  runtime.resetspinning
+         0     0%   100%   7879685B  2.49%  runtime.schedule
+         0     0%   100%    524344B  0.17%  runtime.selectgo
+         0     0%   100%   7879685B  2.49%  runtime.startm
+         0     0%   100%   7879685B  2.49%  runtime.wakep
+         0     0%   100%   2763858B  0.87%  sync.(*Once).Do (inline)
+         0     0%   100%   2763858B  0.87%  sync.(*Once).doSlow
+         0     0%   100%    525440B  0.17%  sync.(*Pool).Get
+         0     0%   100%    525440B  0.17%  sync.(*Pool).pin

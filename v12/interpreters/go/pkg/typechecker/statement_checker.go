@@ -16,7 +16,10 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			if typ == nil {
 				typ = UnknownType{}
 			}
-			diags = append(diags, c.checkIndexAssignment(env, idx, typ, s.Operator)...)
+			diags = append(
+				diags,
+				c.checkIndexAssignment(env, s, idx, typ, s.Operator)...,
+			)
 			c.infer.set(s, UnknownType{})
 			return diags
 		}

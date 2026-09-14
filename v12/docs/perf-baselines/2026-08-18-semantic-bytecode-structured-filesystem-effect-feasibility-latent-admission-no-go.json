@@ -1,0 +1,117 @@
+{
+  "kind": "semantic-bytecode-structured-filesystem-effect-feasibility",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "no-go-latent-executor-admission",
+  "production_changes_retained": false,
+  "test_changes_retained": false,
+  "stdlib_changes": false,
+  "language_changes": false,
+  "wasm_changes": false,
+  "services": [
+    {
+      "name": "fs_read_lines_prefix_text_fast",
+      "arguments": ["String", "i32"],
+      "return_type": "IOError|String",
+      "effect_kind": "file"
+    },
+    {
+      "name": "fs_split_lines_fast",
+      "arguments": ["String"],
+      "return_type": "Array<String>",
+      "effect_kind": "file"
+    }
+  ],
+  "source_census": {
+    "paired_service_applications": 19,
+    "exclusive_reported_pair_blockers": 9,
+    "distinct_exclusive_families": 9,
+    "canonical_model_bytes": 2049,
+    "canonical_model_sha256": "f807934d9f2bf85019589a99820fc531466f7c76be497195552005eabecf39b5"
+  },
+  "modeled_pair_result": {
+    "feature_preflight_cleared": 9,
+    "executor_preparation_admitted": 0,
+    "latent_executor_owners": [
+      {
+        "owner": "__able_String_from_builtin/1",
+        "applications": [
+          "channel_rollup",
+          "concurrent_document_pipeline",
+          "concurrent_policy_callbacks",
+          "concurrent_signal_dispatch",
+          "concurrent_stencil_reduction",
+          "concurrent_transform_chain",
+          "sensor_calibration"
+        ]
+      },
+      {
+        "owner": "__able_hash_map_set/3",
+        "applications": [
+          "concurrent_text_index",
+          "transaction_ledger_audit"
+        ]
+      }
+    ]
+  },
+  "temporary_model": {
+    "retained": false,
+    "properties_proved": [
+      "open-before-nonpositive-count path validation",
+      "LF CRLF and bare-CR normalization",
+      "empty interior final and unterminated line behavior",
+      "large scanner tokens",
+      "byte-preserving Go String construction",
+      "fresh semantic String and Array identities",
+      "cache independence after file mutation",
+      "semantic nominal IOError construction",
+      "canonical host error-kind mapping",
+      "deterministic missing-path errors",
+      "closed synchronous file ownership",
+      "zero ordinary interpreter crossings",
+      "zero host-registry retention",
+      "complete collection after root release"
+    ],
+    "focused_repetitions": 3,
+    "focused_wall_seconds": 14.82,
+    "focused_peak_rss_kb": 196428
+  },
+  "parity": {
+    "governing_semantic_zero_crossing_guard": {
+      "passed": true,
+      "test_seconds": 21.414,
+      "command_wall_seconds": 22.06,
+      "peak_rss_kb": 196772
+    },
+    "canonical_fs_treewalker": {
+      "passed": true,
+      "wall_seconds": 1.21,
+      "peak_rss_kb": 158092
+    },
+    "canonical_fs_legacy_bytecode": {
+      "passed": true,
+      "wall_seconds": 0.63,
+      "peak_rss_kb": 150544
+    },
+    "full_canonical_stdlib_treewalker": {
+      "passed": true,
+      "wall_seconds": 15
+    },
+    "full_canonical_stdlib_legacy_bytecode": {
+      "passed": true,
+      "wall_seconds": 15
+    }
+  },
+  "resource_controls": {
+    "cpu_affinity": 15,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "tmpdir": "/var/tmp",
+    "disposable_scratch_removed": true
+  },
+  "next": {
+    "tranche": "production-neutral __able_String_from_builtin semantic feasibility",
+    "reason": "the general primitive String-to-byte-Array bridge is the first latent executor owner for seven unlike applications after the filesystem pair clears feature preflight",
+    "retention_gate": "at least six unlike applications must prepare under the composed modeled filesystem and String-bridge rules before either live service is authorized"
+  }
+}

@@ -1,0 +1,362 @@
+{
+  "schema_version": 1,
+  "kind": "able-v12-checked-signed-divmod-inline-lowering-readmitted-retained",
+  "date": "2026-08-03",
+  "decision": "retain",
+  "candidate": {
+    "scope": "statically typed signed primitive i8, i16, i32, i64, and isize //, %, and /%",
+    "success_path": "native typed Go division and remainder with inline Euclidean correction",
+    "cold_failures": [
+      "division by zero",
+      "minimum signed integer divided by negative one"
+    ],
+    "unchanged_routes": [
+      "unsigned integers",
+      "i128 and u128",
+      "dynamic operations",
+      "irreducibly polymorphic operations",
+      "interpreter fallback operations"
+    ]
+  },
+  "retained_files": [
+    {
+      "path": "v12/interpreters/go/pkg/compiler/generator_binary_divmod_inline.go",
+      "sha256": "5fd112cd9ba0cc553f859485128f1d8d0b83301c341d98b9604e480d57cc3d64"
+    },
+    {
+      "path": "v12/interpreters/go/pkg/compiler/generator_binary.go",
+      "sha256": "597772c87a9d1b2be05857eb32ffefb874eda799d63a67114bbbf84a11be3454"
+    },
+    {
+      "path": "v12/interpreters/go/pkg/compiler/compiler_divmod_inline_test.go",
+      "sha256": "28f0cd49388c98d1fe5d98942cc7552bd521f25ca09841b25c358237fda2e27d"
+    },
+    {
+      "path": "v12/tools/semantic-go-controls/monte_carlo_pi/main.go",
+      "sha256": "85100066bd58ee92c35c1bd65fccfe5da92976d57e684aed3612cfde2961a4e8"
+    },
+    {
+      "path": "v12/tools/semantic-go-controls/monte_carlo_pi/main_test.go",
+      "sha256": "6eeaba1bf764b2f066918aebec9e224033399ceff82594cfe94c3bfd458960e5"
+    }
+  ],
+  "artifact_integrity": {
+    "applications": 5,
+    "baseline_public_verifier_processes": 10,
+    "candidate_public_verifier_processes": 10,
+    "complete_and_verified": true,
+    "output_byte_identical_across_all_lanes": true,
+    "dependency_packages_per_generated_product": 96,
+    "interpreter_dependencies": 0,
+    "baseline_application_helper_calls": {
+      "sudoku_masks": 2,
+      "monte_carlo_pi": 2,
+      "versioned_telemetry_pipeline": 17,
+      "binary_event_log": 9,
+      "concurrent_tree_folds": 21
+    },
+    "candidate_application_helper_calls": {
+      "sudoku_masks": 0,
+      "monte_carlo_pi": 0,
+      "versioned_telemetry_pipeline": 0,
+      "binary_event_log": 0,
+      "concurrent_tree_folds": 0
+    },
+    "scoreboard_check": "pass",
+    "evidence_ledger_closures": 23,
+    "evidence_ledger_invalidated": 12,
+    "evidence_ledger_reason": "scope-content-drift:compiler-production"
+  },
+  "balanced_runtime": {
+    "pairs_per_application": 9,
+    "serial_cpu": 13,
+    "tree_cpu_pool": "13,9,7,15",
+    "strict_quiet_preflight": "three samples, busy and iowait each at most 5%",
+    "rejected_preflight_attempts": 3,
+    "verified_timed_processes": 5499,
+    "targets": [
+      {
+        "application": "sudoku_masks",
+        "baseline_mean_seconds": 1.3788755167777778,
+        "candidate_mean_seconds": 1.0413603276666665,
+        "semantic_mean_seconds": 1.4850309215555555,
+        "paired_geometric_baseline_candidate_ratio": 1.323265174557795,
+        "paired_geometric_improvement_percent": 24.429357076205292,
+        "paired_geometric_baseline_semantic_ratio": 0.9279658131348508,
+        "paired_geometric_candidate_semantic_ratio": 0.7012697310990261,
+        "improved_pairs": 9,
+        "pairs": [
+          1.2887577871219278,
+          1.3101900144822598,
+          1.354496503488948,
+          1.2112113725879037,
+          1.3723289476844605,
+          1.4266877274831953,
+          1.3099702570169773,
+          1.3119917609842708,
+          1.3345622566871658
+        ]
+      },
+      {
+        "application": "monte_carlo_pi",
+        "baseline_mean_seconds": 0.133589996,
+        "candidate_mean_seconds": 0.10850959111111111,
+        "semantic_mean_seconds": 0.19012558655555556,
+        "paired_geometric_baseline_candidate_ratio": 1.2312505988126992,
+        "paired_geometric_improvement_percent": 18.781765388434756,
+        "paired_geometric_baseline_semantic_ratio": 0.702788938757843,
+        "paired_geometric_candidate_semantic_ratio": 0.5707927691044746,
+        "improved_pairs": 9,
+        "pairs": [
+          1.2173725417187853,
+          1.237088705169505,
+          1.2149689507928487,
+          1.1944125748678451,
+          1.2089419158442578,
+          1.2310646487665564,
+          1.235873372897781,
+          1.2699931828743412,
+          1.2738331348616032
+        ]
+      },
+      {
+        "application": "versioned_telemetry_pipeline",
+        "baseline_mean_seconds": 1.2310551684444444,
+        "candidate_mean_seconds": 0.8964557968888889,
+        "semantic_mean_seconds": 1.0567320278888888,
+        "paired_geometric_baseline_candidate_ratio": 1.3742634857938143,
+        "paired_geometric_improvement_percent": 27.233750271522993,
+        "paired_geometric_baseline_semantic_ratio": 1.1655560017045439,
+        "paired_geometric_candidate_semantic_ratio": 0.8481313909255802,
+        "improved_pairs": 9,
+        "pairs": [
+          1.366756319060867,
+          1.3262405355493514,
+          1.3801499548850196,
+          1.3797120769480111,
+          1.396447933672956,
+          1.2854571521384581,
+          1.416912910512491,
+          1.405262804087812,
+          1.417159968946484
+        ]
+      }
+    ],
+    "negative_controls": [
+      {
+        "application": "binary_event_log",
+        "workload": "events.bin --profile",
+        "baseline_mean_seconds": 0.136437652,
+        "candidate_mean_seconds": 0.13404335477777776,
+        "paired_geometric_improvement_percent": 1.9221544719800532,
+        "improved_pairs": 7,
+        "material": false
+      },
+      {
+        "application": "concurrent_tree_folds",
+        "processes_per_lane_per_pair": 300,
+        "verified_processes_per_lane": 2700,
+        "baseline_mean_seconds": 1.324656327,
+        "candidate_mean_seconds": 1.2676952726666668,
+        "paired_geometric_improvement_percent": 4.2972933747646,
+        "improved_pairs": 8,
+        "material": false
+      }
+    ]
+  },
+  "allocation": {
+    "runs_per_lane": 5,
+    "verified_processes": 50,
+    "main_phase_means": [
+      {
+        "application": "sudoku_masks",
+        "baseline_bytes": 618856,
+        "candidate_bytes": 618856,
+        "baseline_allocations": 15018,
+        "candidate_allocations": 15018
+      },
+      {
+        "application": "monte_carlo_pi",
+        "baseline_bytes": 568,
+        "candidate_bytes": 568,
+        "baseline_allocations": 31,
+        "candidate_allocations": 31
+      },
+      {
+        "application": "versioned_telemetry_pipeline",
+        "baseline_bytes": 430787377.6,
+        "candidate_bytes": 430787337.6,
+        "baseline_allocations": 13325303.4,
+        "candidate_allocations": 13325303
+      },
+      {
+        "application": "binary_event_log",
+        "baseline_bytes": 42770452.8,
+        "candidate_bytes": 42770452.8,
+        "baseline_allocations": 798761,
+        "candidate_allocations": 798760.8
+      },
+      {
+        "application": "concurrent_tree_folds",
+        "baseline_bytes": 536936,
+        "candidate_bytes": 536968,
+        "baseline_allocations": 16591,
+        "candidate_allocations": 16591.2
+      }
+    ],
+    "candidate_regression": false
+  },
+  "cpu_profiles": [
+    {
+      "application": "sudoku_masks",
+      "runs_per_lane": 3,
+      "baseline_samples_seconds": 4.18,
+      "baseline_helper_seconds": 0.57,
+      "baseline_helper_percent": 13.64,
+      "candidate_samples_seconds": 3.06,
+      "candidate_helper_present": false,
+      "baseline_sha256": "8b6aab17ec787ed49bcb9a8e3de4769f35aaf7e9b78062d9bb66d9eebec98c77",
+      "candidate_sha256": "4cdf1449fe334a9e45fc323c752196f06ae074971ac7d7a06e0fe27929bda2f3"
+    },
+    {
+      "application": "monte_carlo_pi",
+      "runs_per_lane": 10,
+      "baseline_samples_seconds": 1.34,
+      "baseline_helper_seconds": 0.18,
+      "baseline_helper_percent": 13.43,
+      "candidate_samples_seconds": 1.01,
+      "candidate_helper_present": false,
+      "baseline_sha256": "11bab0f24950c0bae2111458f138592ad8d3e0fb28ebffa23a31e9aebfb62c97",
+      "candidate_sha256": "7fd9f1815b629c4aa54ef408a43ece0813c6eacda871e29b36c1bb2fd6e20d27"
+    },
+    {
+      "application": "versioned_telemetry_pipeline",
+      "runs_per_lane": 3,
+      "baseline_samples_seconds": 3.78,
+      "baseline_helper_seconds": 0.9,
+      "baseline_helper_percent": 23.81,
+      "candidate_samples_seconds": 2.78,
+      "candidate_helper_present": false,
+      "baseline_sha256": "9d1f7106246a0fafc776ab6fc03f2286a0f90665997ce9a9f2d88567f093f619",
+      "candidate_sha256": "93231921c85babaefad3af801fa135d777cdbeab654aec124ce80230ed797923"
+    },
+    {
+      "application": "binary_event_log",
+      "runs_per_lane": 10,
+      "baseline_samples_seconds": 1.34,
+      "baseline_helper_seconds": 0.15,
+      "baseline_helper_percent": 11.19,
+      "candidate_samples_seconds": 1.24,
+      "candidate_helper_present": false,
+      "baseline_sha256": "525ee4f351fd9ffed3de0b859b37a7a126660d2c20f9e492d4da7b47832e0761",
+      "candidate_sha256": "6154d82d56aae89e4f9bb0893dc07f340a4b2e9f06d28f07a621872af32c2e28"
+    },
+    {
+      "application": "concurrent_tree_folds",
+      "runs_per_lane": 100,
+      "baseline_samples_seconds": 0.09,
+      "baseline_helper_seconds": 0.01,
+      "baseline_helper_percent": 11.11,
+      "candidate_samples_seconds": 0.12,
+      "candidate_helper_present": false,
+      "baseline_sha256": "deca8e574ce105151697a83dba0340911dfab79bcb50a9843ee9a1fd8213e625",
+      "candidate_sha256": "a0bf0888aafbacc9f0da04fc3261b3208aeb8c02d24733b68dcf6a057f2562fa"
+    }
+  ],
+  "forced_compilation": {
+    "pairs_per_target": 3,
+    "builds": 18,
+    "all_below_one_minute": true,
+    "targets": [
+      {
+        "application": "sudoku_masks",
+        "baseline_mean_seconds": 43.28333333333333,
+        "candidate_mean_seconds": 43.160000000000004,
+        "paired_geometric_delta_percent": -0.29433819951331097,
+        "peak_rss_kib": 910600
+      },
+      {
+        "application": "monte_carlo_pi",
+        "baseline_mean_seconds": 31.506666666666664,
+        "candidate_mean_seconds": 30.873333333333335,
+        "paired_geometric_delta_percent": -2.0135582119665707,
+        "peak_rss_kib": 272992
+      },
+      {
+        "application": "versioned_telemetry_pipeline",
+        "baseline_mean_seconds": 43.48,
+        "candidate_mean_seconds": 43.906666666666666,
+        "paired_geometric_delta_percent": 0.9867281262974092,
+        "peak_rss_kib": 905652
+      }
+    ],
+    "material_regression": false
+  },
+  "artifact_sizes": [
+    {
+      "application": "sudoku_masks",
+      "baseline_binary_bytes": 14056968,
+      "candidate_binary_bytes": 14056696,
+      "binary_delta_bytes": -272,
+      "generated_source_delta_bytes": 5630,
+      "generated_source_delta_percent": 0.0196
+    },
+    {
+      "application": "monte_carlo_pi",
+      "baseline_binary_bytes": 8499552,
+      "candidate_binary_bytes": 8494816,
+      "binary_delta_bytes": -4736,
+      "generated_source_delta_bytes": 5670,
+      "generated_source_delta_percent": 0.0225
+    },
+    {
+      "application": "versioned_telemetry_pipeline",
+      "baseline_binary_bytes": 13097800,
+      "candidate_binary_bytes": 13093368,
+      "binary_delta_bytes": -4432,
+      "generated_source_delta_bytes": 11053,
+      "generated_source_delta_percent": 0.0387
+    },
+    {
+      "application": "binary_event_log",
+      "baseline_binary_bytes": 14065552,
+      "candidate_binary_bytes": 14064184,
+      "binary_delta_bytes": -1368,
+      "generated_source_delta_bytes": 8054,
+      "generated_source_delta_percent": 0.0279
+    },
+    {
+      "application": "concurrent_tree_folds",
+      "baseline_binary_bytes": 12789096,
+      "candidate_binary_bytes": 12783880,
+      "binary_delta_bytes": -5216,
+      "generated_source_delta_bytes": 12055,
+      "generated_source_delta_percent": 0.0419
+    }
+  ],
+  "raw_evidence_sha256": {
+    "baseline_report": "8af968942b7c3a5e2815a22dc149ab25745006c2edf144d32c31401f06833a07",
+    "candidate_report": "d2f7d94efe81a25442266cceb81fb7418e3e6480d660cceb0b6fb0143339c503",
+    "balanced_pairs": "8166a40abcb63c1666ecd3f5ee74341ece0de02f05b008595faff496817bb07f",
+    "allocation": "89a868a5321659666bd5d55bf151a046517538cf0d3c964584c91d0a45eb73d9",
+    "profiles": "1c1ffb57b6122a3f0c16563f1ca649971a2e2b97df00ac526f3fea6ef742531d",
+    "forced_compilation": "313a4cc5939ab756845488e1d5101ce248121fc73194e33b3023930d98f237b3"
+  },
+  "safety": {
+    "workspace": "/var/tmp/able-v12-divmod-readmit-20260803.DfMBpU",
+    "workspace_kib_before_deletion": 2043256,
+    "task_files_in_ram_backed_tmp": false,
+    "serialized_builds": true,
+    "product_build_memory_max": "6G",
+    "measurement_memory_max": "3G",
+    "go_memory_limit": "1GiB",
+    "memory_kills": 0,
+    "memory_warnings": 0
+  },
+  "next": {
+    "objective": "Refresh all 12 compiler-drifted closures, including the semantics-matched sustained compiled gate, and advance the shared compiler-production snapshot only after every selected closure is current.",
+    "why": "The retained candidate moves all three newly admitted applications below the equivalent-Go threshold and leaves no exact avoidable owner shared by their candidate profiles, while the checked ledger correctly invalidates every closure that shares the changed compiler scope.",
+    "what": "Refresh the compiled public scorecard and per-closure evidence with repeated verifier-backed Able/Go processes, current profiles, and interpreter-free dependency checks; consolidate Fib, Matrix, TapeLang, Sudoku, Monte Carlo, and Telemetry under one equivalent-Go report; reconcile cross-family architecture ownership last; and then select the current bytecode Python/Ruby miss.",
+    "importance": "This closes both the compiled performance goal and its compiler-wide evidence obligation before shifting effort to the still-open bytecode performance mission."
+  }
+}

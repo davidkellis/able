@@ -1,0 +1,145 @@
+{
+  "kind": "able-semanticruntime-m3-live-checkpoint",
+  "schema_version": 1,
+  "date": "2026-08-03",
+  "decision": "remove-live-prototype-no-go",
+  "execution_contract": {
+    "cpu_affinity": "2",
+    "logical_cpu_budget": 1,
+    "executor_policy": "serialized",
+    "pairs": 5,
+    "gomaxprocs": 2,
+    "gomemlimit": "2GiB",
+    "workspace": "/var/tmp/able-v12-semanticruntime-m3-20260803"
+  },
+  "targets": {
+    "performance_fraction": 0.95,
+    "reference_policy": "faster verified Python/Ruby mean",
+    "references_path": "v12/docs/perf-baselines/2026-08-03-bytecode-frontier-refresh-python-ruby-references.json",
+    "rows": {
+      "fixed_width_128": {
+        "python_seconds": 0.3352,
+        "ruby_seconds": 0.6135,
+        "target_seconds": 0.3528421052631579
+      },
+      "distance_field": {
+        "python_seconds": 0.5944,
+        "ruby_seconds": 0.3203,
+        "target_seconds": 0.3371578947368421
+      },
+      "array_slice_window": {
+        "python_seconds": 0.0273,
+        "ruby_seconds": 0.0571,
+        "target_seconds": 0.02873684210526316
+      }
+    }
+  },
+  "applications": [
+    {
+      "name": "fixed_width_128",
+      "semantic_seconds": [17.83, 17.50, 17.39, 17.63, 18.56],
+      "legacy_seconds": [7.05, 7.04, 7.30, 6.87, 8.05],
+      "semantic_mean_seconds": 17.782,
+      "legacy_mean_seconds": 7.262,
+      "runtime_delta_percent": 144.8636739190306,
+      "semantic_target_ratio": 50.39647971360382,
+      "legacy_target_ratio": 20.581443914081145,
+      "stdout_sha256": "eceabf5869b1abca8d6dd228b64a09f89e4e98ba8cabc4833ffee1218dafa56a",
+      "verifier": "verified",
+      "ordinary_crossings": 0,
+      "declared_host_crossings": 2
+    },
+    {
+      "name": "distance_field",
+      "semantic_seconds": [0.89, 0.90, 0.89, 0.87, 1.02],
+      "legacy_seconds": [5.36, 5.70, 5.51, 5.62, 5.89],
+      "semantic_mean_seconds": 0.914,
+      "legacy_mean_seconds": 5.616,
+      "runtime_delta_percent": -83.72507122507122,
+      "semantic_target_ratio": 2.7108960349672184,
+      "legacy_target_ratio": 16.6568841710896,
+      "stdout_sha256": "cdaaf4451b236346af59b6a407f3136da96004e0c7c39c165546b7b9b21eda94",
+      "verifier": "verified",
+      "ordinary_crossings": 0,
+      "declared_host_crossings": 2000001
+    },
+    {
+      "name": "array_slice_window",
+      "semantic_seconds": [1.00, 0.99, 0.99, 0.96, 1.03],
+      "legacy_seconds": [0.62, 0.63, 0.60, 0.60, 0.62],
+      "semantic_mean_seconds": 0.994,
+      "legacy_mean_seconds": 0.614,
+      "runtime_delta_percent": 61.88925081433225,
+      "semantic_target_ratio": 34.589743589743584,
+      "legacy_target_ratio": 21.366300366300365,
+      "stdout_sha256": "155f89122475c7b282637dbf2ecba6d19771d396e801b581cb1d1b0cef64103e",
+      "verifier": "verified",
+      "ordinary_crossings": 0,
+      "declared_host_crossings": 1
+    }
+  ],
+  "cohort": {
+    "legacy_geometric_target_ratio": 19.420764040947837,
+    "semantic_geometric_target_ratio": 16.781088794984104,
+    "geometric_target_ratio_reduction_percent": 13.592025732860424,
+    "geometric_target_excess_reduction_percent": 14.3298901179992,
+    "legacy_geometric_mean_seconds": 2.9256154328942863,
+    "semantic_geometric_mean_seconds": 2.5279650304107593
+  },
+  "fixed_width_diagnostic": {
+    "instructions": 129668726,
+    "function_calls": 11325787,
+    "ordinary_crossings": 0,
+    "declared_host_crossings": 2,
+    "semantic_collections": 33,
+    "semantic_live_objects_after_execution": 151588,
+    "semantic_peak_rss_kib": 485248,
+    "legacy_peak_rss_kib": 232424,
+    "semantic_profile_wall_seconds": 19.00,
+    "legacy_profile_wall_seconds": 8.32
+  },
+  "gates": {
+    "verifier_parity": true,
+    "output_parity_with_legacy": true,
+    "ordinary_crossings_zero": true,
+    "only_declared_host_crossings": true,
+    "five_balanced_pairs": true,
+    "geometric_target_excess_reduction_at_least_10_percent": true,
+    "no_governing_regression": false,
+    "retain_live_opt_in": false
+  },
+  "prototype_source_sha256": {
+    "executor.go": "761464945bbcb8e13103a36abbf14c7354155b8bd63addafb1b8604ee3bc6c4e",
+    "executor_arrays.go": "f765d91a255c85fca1045e753c24dbdf0bce2fac20c54c88ab5d7caef8065894",
+    "executor_builtins.go": "69388420d4ad9a4b38b0a444f032013e5965a7d4a24339026662ea1f962f15ee",
+    "executor_dispatch.go": "7b64185f64a4514bd861f1472124e4cc2c91c9e6511f93803f12d00cda62e120",
+    "executor_frame.go": "95a413923f1aa9876223e5be5b9adeb953606f01f00530c444e94a3eb09ece0e",
+    "executor_globals.go": "290a23ac68ecc8f70299aa1eeb067b76aa0801f35c17361cc3f07660827ec74a",
+    "executor_objects.go": "2880bfc0775ebd2721a9edfdb50eaf76208b71547fd32e6e47e68c21d1aee9fc",
+    "executor_values.go": "f82b6cba43cac7b256a853b7872c96195e3d2c19c8cf2464555c8b0dac1626b5",
+    "governing_test.go": "e1cd2d5cd09f43e174eca8f5f05887092fcc7f7930536013d7bff52eb879e821",
+    "semanticrun_main.go": "76b60a30f1028253c19c91e0130afe93700c55db2a7feff766a50d2574c48315",
+    "surface_audit_main.go": "db7fe669348c6fb65345aedb5d5ee11b4cea75b64eff042b17cadcec03de45a0"
+  },
+  "retained_state": [
+    "M0 semantic contract and ownership firewall",
+    "M1 single heap and non-executing instance",
+    "M2 deterministic program image",
+    "M2R whole-program closure and preflight"
+  ],
+  "removed_state": [
+    "semantic executor prototype",
+    "disposable semanticrun measurement command",
+    "governing live-execution test",
+    "reachable-surface audit command",
+    "any live semantic selector or production dispatch"
+  ],
+  "next_lane": "M3P-predecoded-call-frame-and-wide-scalar-placement-feasibility",
+  "exclusions": [
+    "M4 concurrency or dynamic host expansion",
+    "WASM",
+    "named-container or non-primitive nominal special cases",
+    "runtime.Value conversion veneer",
+    "live fallback"
+  ]
+}

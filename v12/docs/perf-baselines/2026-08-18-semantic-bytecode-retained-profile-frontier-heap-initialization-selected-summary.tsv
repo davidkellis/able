@@ -1,0 +1,7 @@
+application	profile_runs	total_cpu_s	clone_fields_flat_cpu_s	clone_fields_flat_cpu_pct	initialize_clone_region_cpu_s	resolve_clone_region_cpu_s	total_alloc_bytes	clone_fields_alloc_bytes	clone_fields_alloc_pct	initialize_clone_alloc_bytes	resolve_clone_alloc_bytes	total_alloc_objects	clone_fields_alloc_objects	initialize_clone_alloc_objects	resolve_clone_alloc_objects
+concurrent_audio_voices	5	7.18	0.22	3.06	0.08	0.42	999008272	424212696	42.46	108025024	316187672	11658103	5159706	683306	4476400
+concurrent_packet_codecs	5	5.53	0.01	0.18	0.08	0.07	585479336	78655584	13.43	40377368	38278216	6184410	829450	324798	504652
+concurrent_scene_tiles	5	2.18	0.05	2.29	0.01	0.13	406490787	77606808	19.09	16256256	61350552	4455216	697746	107874	589872
+concurrent_state_machines	5	0.87	0.00	0.00	0.03	0.01	248530456	0	0.00	0	0	3269937	0	0	0
+concurrent_stateful_pipeline	5	2.87	0.01	0.35	0.04	0.02	5890060820	101205072	1.72	63975160	37229912	6558396	978748	657595	321153
+concurrent_tree_folds	5	1.16	0.02	1.72	0.02	0.03	274523011	0	0.00	0	0	3585116	0	0	0

@@ -1,0 +1,189 @@
+{
+  "kind": "able-bytecode-pop-backedge-six-application-no-go",
+  "schema_version": 1,
+  "date": "2026-08-03",
+  "decision": "reject-and-remove-retain-evidence-only",
+  "candidate": {
+    "shape": "Pop -> backward Jump",
+    "mechanism": "shape-only fused discard/backedge bytecode",
+    "application_or_nominal_rules": false,
+    "baseline_binary_sha256": "c714937c1e3fa4e51cdfa639e346374d69c08ca781b94b581004b9918b49a385",
+    "candidate_binary_sha256": "9162c7c29e4d5b94b8b3619c523649cab78c1a3e4c887d8bb6432d3ed24878a2",
+    "restored_binary_sha256": "c714937c1e3fa4e51cdfa639e346374d69c08ca781b94b581004b9918b49a385",
+    "restored_binary_matches_baseline": true
+  },
+  "shape_verification": {
+    "static_opcode_hits": {
+      "k_nucleotide": 1,
+      "sudoku_masks": 2,
+      "tapelang_alphabet": 2,
+      "binarytrees": 1,
+      "nbody": 0,
+      "policy_record_dispatch": 1
+    },
+    "static_total_hits": 7,
+    "static_material_applications_with_hits": 3,
+    "note": "The static audit covers local application source functions. N-Body remained a zero-local-hit negative control."
+  },
+  "semantic_correction": {
+    "initial_candidate_binary_sha256": "ba6a765f2914fd2c9265dcf039fac4c32e7a1dc47b68b34eaf7d401b454ddedf",
+    "initial_tapelang_result": "bytecode stack underflow",
+    "cause": "An earlier conditional branch could target the Jump directly and bypass the adjacent Pop, so adjacency alone did not prove a single-entry region.",
+    "general_fix": "When a prior control-flow instruction targets the Jump side entry, retain that Jump and fuse only the fallthrough Pop/backedge path.",
+    "guard_added": "branch-around-Pop side-entry preservation",
+    "corrected_tapelang_output_verified": true,
+    "candidate_guards_passed": true
+  },
+  "execution_contract": {
+    "cpu_affinity": "15",
+    "logical_cpu_budget": 1,
+    "go_toolchain": "go1.26.5",
+    "gomemlimit": "2GiB",
+    "gogc": 50,
+    "memory_max": "3GiB",
+    "memory_swap_max": "6GiB",
+    "workspace_filesystem": "disk-backed-/var/tmp",
+    "busy_cpu_preflight": "ignored-by-user-direction-on-active-workstation",
+    "serialized": true,
+    "pairs_per_application": 5,
+    "order_balanced": true,
+    "final_timeout_ceiling_seconds": {
+      "k_nucleotide": 150,
+      "other_applications": 120
+    },
+    "final_gate_attempted_processes": 60,
+    "final_gate_promoted_processes": 60,
+    "final_gate_verified_processes": 60,
+    "final_gate_runtime_approx_seconds": 1385,
+    "memory_limit_events": 0
+  },
+  "results": [
+    {
+      "application": "k_nucleotide",
+      "role": "material",
+      "output_sha256": "d628623daa677c00673df8d4961d14eb271b4112cdcb65b8233f07b69d7b49b8",
+      "baseline_seconds": [53.51, 45.14, 44.86, 67.63, 48.02],
+      "candidate_seconds": [48.65, 62.77, 45.72, 49.86, 48.17],
+      "baseline_mean_seconds": 51.832,
+      "candidate_mean_seconds": 51.034,
+      "candidate_delta_percent": -1.539589,
+      "candidate_pair_delta_percent": [-9.082415, 39.056269, 1.917075, -26.275322, 0.312370],
+      "candidate_pair_wins": 2
+    },
+    {
+      "application": "sudoku_masks",
+      "role": "material",
+      "output_sha256": "9354bc257cae59f24fce2f106308db1c36a10976f52089fa54a6d50b7e50b506",
+      "baseline_seconds": [33.86, 24.76, 25.81, 26.52, 30.58],
+      "candidate_seconds": [46.32, 36.57, 24.04, 28.74, 40.25],
+      "baseline_mean_seconds": 28.306,
+      "candidate_mean_seconds": 35.184,
+      "candidate_delta_percent": 24.298735,
+      "candidate_pair_delta_percent": [36.798582, 47.697900, -6.857807, 8.371041, 31.621975],
+      "candidate_pair_wins": 1
+    },
+    {
+      "application": "tapelang_alphabet",
+      "role": "material",
+      "output_sha256": "a8ac3a1054c1aa7ac25f9b1e652a96a7ac86a1c1130687fc53b90e20c766d149",
+      "baseline_seconds": [25.99, 49.28, 21.97, 24.35, 24.91],
+      "candidate_seconds": [25.13, 37.62, 21.91, 31.63, 21.41],
+      "baseline_mean_seconds": 29.300,
+      "candidate_mean_seconds": 27.540,
+      "candidate_delta_percent": -6.006826,
+      "candidate_pair_delta_percent": [-3.308965, -23.660714, -0.273100, 29.897331, -14.050582],
+      "candidate_pair_wins": 4
+    },
+    {
+      "application": "binarytrees",
+      "role": "negative_control",
+      "output_sha256": "92b6df65f712164fc10a53dbc1085312406b233110001316a85b78ed0a16cfab",
+      "baseline_seconds": [4.82, 4.25, 4.04, 5.41, 4.26],
+      "candidate_seconds": [4.09, 4.10, 4.03, 4.92, 8.08],
+      "baseline_mean_seconds": 4.556,
+      "candidate_mean_seconds": 5.044,
+      "candidate_delta_percent": 10.711150,
+      "candidate_pair_delta_percent": [-15.145228, -3.529412, -0.247525, -9.057301, 89.671362],
+      "candidate_pair_wins": 4
+    },
+    {
+      "application": "nbody",
+      "role": "negative_control",
+      "output_sha256": "2fbaf2f7d37b8b9be70d2ee8f8fb8c5ac6d91c030077463353667e2e3fad5208",
+      "baseline_seconds": [11.08, 9.59, 10.23, 18.82, 11.46],
+      "candidate_seconds": [9.85, 9.78, 13.34, 15.52, 14.49],
+      "baseline_mean_seconds": 12.236,
+      "candidate_mean_seconds": 12.596,
+      "candidate_delta_percent": 2.942138,
+      "candidate_pair_delta_percent": [-11.101083, 1.981230, 30.400782, -17.534538, 26.439791],
+      "candidate_pair_wins": 2
+    },
+    {
+      "application": "policy_record_dispatch",
+      "role": "negative_control",
+      "output_sha256": "f15c66e53e4c89650ae12aff6c2f466f2cf0c7adb6ca3fe5be0127bfba217c05",
+      "baseline_seconds": [8.08, 8.36, 8.16, 10.59, 13.66],
+      "candidate_seconds": [7.69, 8.21, 9.92, 8.71, 9.14],
+      "baseline_mean_seconds": 9.770,
+      "candidate_mean_seconds": 8.734,
+      "candidate_delta_percent": -10.603889,
+      "candidate_pair_delta_percent": [-4.826733, -1.794258, 21.568627, -17.752597, -33.089312],
+      "candidate_pair_wins": 4
+    }
+  ],
+  "gate": {
+    "all_material_applications_improved": false,
+    "negative_controls_without_mean_regression": false,
+    "passes": false,
+    "failure_reasons": [
+      "Sudoku Masks material mean regressed 24.30% and won only one of five pairs",
+      "Binary Trees negative-control mean regressed 10.71%",
+      "N-Body negative-control mean regressed 2.94%"
+    ]
+  },
+  "retained": {
+    "documentation": true,
+    "candidate": false,
+    "compiler": false,
+    "runtime": false,
+    "interpreter": false,
+    "bytecode_vm": false,
+    "stdlib": false,
+    "language": false,
+    "benchmark": false,
+    "dependency": false,
+    "wasm": false
+  },
+  "verification": {
+    "focused_candidate_tests_passed": true,
+    "corrected_tapelang_verifier_passed": true,
+    "full_interpreter_test_passed": true,
+    "full_interpreter_test_seconds": 240.397,
+    "cmd_able_test_passed": true,
+    "cmd_able_test_seconds": 52.492,
+    "superseded_harness_failure": "A first full-suite invocation injected ABLE_STDLIB_ROOT globally and correctly tripped the distinct-stdlib-root collision test; the authoritative interpreter rerun left that variable unset.",
+    "candidate_touched_tracked_files_restored": true,
+    "candidate_new_files_removed": true,
+    "restored_binary_matches_baseline": true,
+    "all_application_outputs_verified": true,
+    "one_output_hash_per_application": true,
+    "git_diff_check": "pass"
+  },
+  "route_closure": {
+    "micro_superinstruction_route": "closed-pending-new-profile-owner",
+    "remaining_exact_shared_census_shapes": 0
+  },
+  "cleanup": {
+    "workspace_kib_before_removal": 1304972,
+    "workspace_removed": true,
+    "inactive_ram_backed_extern_test_cache_kib": 4188,
+    "inactive_ram_backed_extern_test_cache_removed": true,
+    "recoverable": false
+  },
+  "next": {
+    "kind": "evidence-only-cross-program-owner-refresh",
+    "applications": ["fixed_width_128", "discrete_event_simulation", "regex_stream_audit"],
+    "reason": "They are unlike sustained bytecode misses covering wide numeric nominals, generic event scheduling, and regex/text processing without repeating the closed six-application cohort.",
+    "implementation_gate": "Retain no code unless one concrete general owner repeats materially in all three."
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "kind": "able-v12-binary-event-semantic-control-third-helper-witness",
+  "generated_at": "2026-08-03T05:00:00-05:00",
+  "decision": "no_production_candidate_third_semantics_aligned_application_absent",
+  "breadth_gate": {
+    "required_unlike_semantics_aligned_applications": 3,
+    "semantics_aligned_material_residuals": {
+      "versioned_telemetry_pipeline": 1.9511,
+      "binary_event_log": 2.16326583
+    },
+    "material_profile_only_witness": "concurrent_tree_folds",
+    "sampled_negative_control": "concurrent_event_routing",
+    "production_change_allowed": false
+  },
+  "binary_event_log": {
+    "semantic_contract": [
+      "checked_i32_i64_arithmetic_and_overflow_control",
+      "euclidean_division_and_remainder",
+      "native_array_length_capacity_and_signed_bounds",
+      "little_endian_binary_decoding",
+      "result_like_failure_flow",
+      "nominal_event_record_pointer_identity",
+      "fnv1a_big_endian_i64_hash_and_key_equality",
+      "current_16_entry_hash_map_behavior",
+      "exact_default_and_profile_output"
+    ],
+    "strict_artifacts": {
+      "binary_sha256": "ca4603139ab96b2a8a478108345a4ed9e4704e5169c82d43a89b5e5a8eba1ff0",
+      "binary_bytes": 14067296,
+      "generated_go_sha256": "527a236c1b0caeeced149afe5da0bbd86e3c762ef58c4127cd893c2899311807",
+      "generated_go_bytes": 4254688,
+      "dependencies": 96,
+      "interpreter_dependency": false
+    },
+    "measured_semantic_binary_sha256": "c33b1a675090ca37d72578b7671b4d1b60ddfb800fdabeba5e4e6c11d2031f01",
+    "final_verified_semantic_binary_sha256": "6de531434e7f78bc43c2ea3d8d3e906fd4621ba11cea25511d7238e10c26537f",
+    "public_binary_sha256": "0ff53af711506a29e30dbf99d79261d9155be62a43868235f99282588e2f5e03",
+    "input_sha256": "b1a8e4b24ab6f0ae169112d22fc9fe44ae5c2c604bfda22168084d34ab861bc9",
+    "output_sha256": "e868e6ccf8e50f526c9534685c749b401a900fa61c57c9f5ee3472fccc26eaba",
+    "timing": {
+      "cpu": 15,
+      "gomaxprocs": 1,
+      "cohorts": 12,
+      "verified_processes": 36,
+      "preflight": "three_consecutive_one_second_samples_busy_and_iowait_at_most_5_percent",
+      "screen": "whole_cohort_max_15_percent_lane_spread",
+      "accepted_cohorts": [1, 2, 3, 4, 6, 7, 8, 9, 10],
+      "rejected_cohorts": [5, 11, 12],
+      "accepted_geometric_seconds": {
+        "able": 0.1773163246,
+        "semantic": 0.0819669604,
+        "public": 0.0182812362
+      },
+      "accepted_lane_spread_percent": {
+        "able": 6.14,
+        "semantic": 13.28,
+        "public": 11.79
+      },
+      "accepted_geometric_ratios": {
+        "able_to_semantic": 2.16326583,
+        "able_to_public": 9.69936,
+        "semantic_to_public": 4.48367
+      },
+      "all_cohort_able_to_semantic": 2.12351
+    },
+    "cpu_profiles": {
+      "runs_per_lane": 20,
+      "all_verifiers_passed": true,
+      "able_profiled_wall_mean_seconds": 0.185772,
+      "semantic_profiled_wall_mean_seconds": 0.087845,
+      "merged_samples_seconds": {
+        "able": 3.62,
+        "semantic": 1.67
+      },
+      "able_checked_arithmetic": {
+        "checked_mul_seconds": 0.60,
+        "checked_add_seconds": 0.27,
+        "divmod_seconds": 0.27,
+        "combined_seconds": 1.14,
+        "combined_percent": 31.49
+      },
+      "semantic_inlining": {
+        "checked_add_i32": "inlined_cost_32",
+        "checked_add_i64": "inlined_cost_36",
+        "checked_mul_i64": "inlined_cost_65",
+        "checked_divmod_i64": "inlined_cost_71"
+      }
+    },
+    "allocation_stats": {
+      "runs_per_lane": 5,
+      "able": {
+        "allocated_bytes_mean": 42770459.2,
+        "allocations_mean": 798760.8,
+        "gc_count_mean": 16.2
+      },
+      "semantic": {
+        "allocated_bytes_mean": 11409627.2,
+        "allocations_mean": 262203.2,
+        "gc_count_mean": 2.0
+      },
+      "ratios": {
+        "allocated_bytes": 3.7486,
+        "allocations": 3.0463,
+        "gc_count": 8.1
+      },
+      "shared_required_parse_event_objects": 212992,
+      "extra_generated_owners": {
+        "dynamic_i64_conversion": 122902,
+        "event_error": 120817,
+        "result_map_success_union": 106487,
+        "positional_nominal_construction": 49152,
+        "failure_union": 49152
+      }
+    }
+  },
+  "third_row_audit": {
+    "concurrent_tree_folds": {
+      "strict_binary_sha256": "e66969d9355a6076e611280f1e33ba3f43d30b68395aa028d8e147de89cafb02",
+      "generated_go_sha256": "0c39b58140490faafe9a3a97ec97dd92345b9b172c04fba8ac9c387c62d982b9",
+      "dependencies": 96,
+      "interpreter_dependency": false,
+      "profile_runs": 500,
+      "verified_runs": 500,
+      "profiled_wall_mean_seconds": 0.008734354008,
+      "merged_samples_seconds": 1.12,
+      "checked_arithmetic_seconds": 0.55,
+      "checked_arithmetic_percent": 49.11,
+      "semantic_control_present": false,
+      "status": "material_profile_witness_pending_semantic_control"
+    },
+    "concurrent_event_routing": {
+      "strict_binary_sha256": "4da38fc8f909149578853875b464a341b7b24bfeca98106f1be660c0b6683ab9",
+      "generated_go_sha256": "545f4fc45d76159e4d3d0c12bfa2b120070faf8625890a179c1132beec4eca64",
+      "dependencies": 96,
+      "interpreter_dependency": false,
+      "profile_runs": 200,
+      "verified_runs": 200,
+      "profiled_wall_mean_seconds": 0.019088881095,
+      "merged_samples_seconds": 2.35,
+      "checked_arithmetic_seconds": 0.05,
+      "checked_arithmetic_percent": 2.13,
+      "status": "negative_control"
+    }
+  },
+  "evidence_hashes": {
+    "binary_measurement_json": "6dd834b14e4e91f3be6f26933424b22ef02f781e96051d5fd6081104c1b97f32",
+    "binary_able_merged_cpu": "981d138c32eb46a122973d20ad3f87421e4b0d951a168c2b618cdb272a02c4f9",
+    "binary_semantic_merged_cpu": "c48c134d5ba63d0b67574e29fd968322a31341bf3e415d9d98b3d7425dcdfbc2",
+    "tree_run_ledger": "2cb9f0d055807fca81ce44a97940530c0f01378b6b866a29a730d88e8d768a13",
+    "tree_merged_cpu": "26dfc1d6db62a7ac691c78ea47af563b9a46e9bcb3bcda7745bd6a7ad2ab192c",
+    "event_run_ledger": "1181350ca19393d88042f6cae2d5b0fd6d20fda36be496a95d27233a89071796",
+    "event_merged_cpu": "e55b84b74526acc51165c7811a557baa93971f50f506018e431c5bbd30ec4145"
+  },
+  "verification": {
+    "binary_event_semantic_focused_tests": "passed",
+    "binary_event_normal_three_lane_smoke": "passed",
+    "binary_event_profile_three_lane_smoke": "passed",
+    "all_timed_and_profiled_verifiers": "passed",
+    "production_code_changed": false,
+    "benchmark_source_changed": false,
+    "stdlib_changed": false,
+    "spec_changed": false,
+    "wasm_changed": false
+  },
+  "safety": {
+    "workspace": "/var/tmp/able-v12-binary-event-semantic-20260803.QTC9JT",
+    "disk_backed": true,
+    "tmp_artifacts": false,
+    "serialized_builds": true,
+    "build_cgroup_memory_high": "4G",
+    "build_cgroup_memory_max": "6G",
+    "profile_cgroup_memory_max": "4G",
+    "go_memory_limit": "1GiB",
+    "process_kills": 0,
+    "memory_warnings": 0,
+    "workspace_kib_before_cleanup": 449384,
+    "workspace_removed": true
+  },
+  "next": {
+    "work": "build_semantics_matched_concurrent_tree_folds_go_control",
+    "why": "it_is_the_only_remaining_third_unlike_material_checked_arithmetic_profile",
+    "entails": [
+      "checked_i32_i64_arithmetic_and_euclidean_remainder",
+      "native_array_bounds",
+      "nominal_tree_and_fold_state_identity",
+      "fold_algebra_interface_dispatch",
+      "captured_weight_and_prune_callables",
+      "four_spawn_future_computations",
+      "deterministic_aggregation",
+      "verifier_backed_aggregated_profile_comparison"
+    ],
+    "importance": "confirm_or_close_the_three_application_gate_before_general_primitive_helper_lowering"
+  }
+}

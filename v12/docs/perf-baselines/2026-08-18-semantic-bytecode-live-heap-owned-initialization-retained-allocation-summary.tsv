@@ -1,0 +1,16 @@
+application	variant	total_sampled_bytes	clone_fields_bytes	initialize_clone_bytes	total_change_pct
+concurrent_audio_voices	baseline	619890679	265853384	53487848	
+concurrent_audio_voices	candidate	465098269	157307232	0	-24.9709
+concurrent_packet_codecs	baseline	315344550	54010552	27268432	
+concurrent_packet_codecs	candidate	277803501	13108984	0	-11.9048
+concurrent_scene_tiles	baseline	233296363	49290432	9963256	
+concurrent_scene_tiles	candidate	239827047	36180888	0	+2.7993
+concurrent_state_machines	baseline	137069879	0	0	
+concurrent_state_machines	candidate	91560334	0	0	-33.2017
+concurrent_stateful_pipeline	baseline	3566641629	51913504	33560912	
+concurrent_stateful_pipeline	candidate	3473617969	29364464	0	-2.6082
+concurrent_tree_folds	baseline	189225487	1048816	1048816	
+concurrent_tree_folds	candidate	165101873	0	0	-12.7486
+geometric_mean	candidate/baseline				-14.682377
+summed_baseline	baseline	5061468587			
+summed_candidate	candidate	4713008993			-6.884555

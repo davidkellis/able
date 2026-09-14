@@ -1,0 +1,147 @@
+{
+  "kind": "able-semanticruntime-m5cr-live-callable-closure-program-image",
+  "schema_version": 1,
+  "decision": "retain-live-callable-closure-program-image",
+  "production_selection_changed": false,
+  "default_engine_changed": false,
+  "image": {
+    "format_version": 4,
+    "semantic_version": 4,
+    "program_format_version": 4,
+    "opcode_count": 46,
+    "new_opcodes": [
+      "MakeClosure",
+      "LoadCapture",
+      "StoreCapture",
+      "InvokeValue",
+      "IteratorNext",
+      "InvokeEnsure",
+      "InvokeRescue"
+    ],
+    "callable_record": [
+      "ordered capture-name symbol IDs",
+      "encoded nested semantic image",
+      "SHA-256 code identity"
+    ],
+    "deterministic_nested_identity": true,
+    "ast_free": true
+  },
+  "semantic_owner": {
+    "callable_value": "semantic Function cell",
+    "environment": "semantic Environment layout",
+    "capture": "shared semantic BindingCell identity",
+    "mutable_capture_aliasing": "all closures and active frames observe the same BindingCell",
+    "ordinary_crossing_adapter": null,
+    "legacy_runtime_import": false,
+    "legacy_interpreter_import": false
+  },
+  "governing_execution": {
+    "repeated_semantic_runs": 3,
+    "repeated_treewalker_bytecode_parity_runs": 3,
+    "programs": [
+      {
+        "fixture": "07_02_lambdas_closures_capture",
+        "source_sha256": "76e9faf56474a9987de06146f910e814ce504f254d1f1d8e91be18ff72a5cc9e",
+        "output": [
+          "closure 5",
+          "factory 12",
+          "verbose 12",
+          "apply 22"
+        ],
+        "selected_before_program_evaluation": true
+      },
+      {
+        "fixture": "12_05_mutex_lock_unlock",
+        "source_sha256": "467202b30747d4e253c857195d28a20a644cb0dc2434f685047ae7404084a87b",
+        "output": [
+          "with_lock result 99",
+          "shared 3",
+          "unlock unlock error"
+        ],
+        "selected_before_program_evaluation": true
+      },
+      {
+        "fixture": "06_12_19_stdlib_concurrency_channel_mutex_queue",
+        "source_sha256": "ed4230fd8f560e7b554be3c25615c1ce60a5f59820511ca968219c2d87875ce4",
+        "output": [
+          "channel_sum 3",
+          "channel_closed true",
+          "channel_receive_after_close nil",
+          "with_lock_result 3",
+          "counter 3",
+          "mutex_manual ok",
+          "queue_try_enqueue true",
+          "queue_dequeue1 7",
+          "queue_try_dequeue 8",
+          "queue_closed true",
+          "queue_dequeue_after_close nil"
+        ],
+        "selected_before_program_evaluation": true
+      }
+    ],
+    "additional_capture_witnesses": [
+      "06_01_compiler_lambda_closure",
+      "07_14_local_lambda_monomorphic_constraint"
+    ],
+    "ordinary_crossings_per_run": 0,
+    "live_host_objects_after_run": 0,
+    "enumerated_roots_after_run": 0,
+    "live_objects_after_collection": 0
+  },
+  "representative_admission": {
+    "attempted": 12,
+    "loaded": 12,
+    "typechecked_without_errors": 12,
+    "images_frozen": 12,
+    "all_functions_flow_lowered": 5,
+    "preflight_admitted": 6,
+    "functions": 1669,
+    "flow_functions": 1658,
+    "preflight_functions": 11,
+    "previous_preflight_admitted": 3,
+    "remaining_programs": [
+      "06_08_array_ops_mutability",
+      "11_00_errors_match_loop_combo",
+      "06_07_iterator_pipeline",
+      "10_04_interface_dispatch_defaults_generics",
+      "13_04_import_alias_selective_dynimport",
+      "12_02_future_fairness_cancellation"
+    ]
+  },
+  "verification": {
+    "semantic_abi_and_runtime_packages": "pass",
+    "callable_execution_and_cleanup_count_3": "pass",
+    "callable_encoding_determinism_count_3": "pass",
+    "governing_execution_closure_admission_count_3": "pass",
+    "cli_callable_selection_count_3": "pass",
+    "complete_fixture_parity": "pass in 16 batches",
+    "broad_stdlib": "pass",
+    "governing_fixture_parity_count_3": "pass",
+    "manifest_generation_check": "pass",
+    "ownership_generation_check": "pass",
+    "program_closure_identity_check": "pass",
+    "representative_census_check": "pass"
+  },
+  "gates": {
+    "versioned_callable_records": true,
+    "three_governing_programs_execute": true,
+    "shared_mutable_bindings": true,
+    "deterministic_encoding": true,
+    "zero_ordinary_crossings": true,
+    "complete_cleanup": true,
+    "complete_fixture_parity": true,
+    "broad_stdlib": true,
+    "no_named_nominal_rule": true,
+    "no_legacy_owner_import": true,
+    "production_selection_unchanged": true
+  },
+  "required_next_lane": "M5RR-remaining-program-image-rejection-census",
+  "exclusions": [
+    "production tree-walker migration",
+    "default-engine change",
+    "mid-instance fallback",
+    "runtime.Value or Go closure adapter",
+    "named-container or non-primitive nominal rule",
+    "compiler, stdlib, dependency, language, or WASM change"
+  ]
+}

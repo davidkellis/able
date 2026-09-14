@@ -1,0 +1,129 @@
+{
+  "kind": "semantic-bytecode-live-string-from-builtin",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "retained",
+  "production_changes_retained": true,
+  "test_changes_retained": true,
+  "stdlib_changes": false,
+  "semantic_abi_changes": false,
+  "language_changes": false,
+  "wasm_changes": false,
+  "builtin": {
+    "name": "__able_String_from_builtin",
+    "arity": 1,
+    "signature": "String -> Array<u8>",
+    "recognition": "exact reserved builtin name",
+    "input_carrier": "immutable semantic String",
+    "output_carrier": "fresh semantic Array of direct immediate aux-6 u8 cells",
+    "utf8_revalidation": false,
+    "success_output_allocations": 1,
+    "failure_output_allocations": 0,
+    "ordinary_crossings": 0,
+    "host_crossings": 0,
+    "retained_hosts": 0,
+    "semanticruntime_imports_pkg_interpreter": false,
+    "semanticruntime_imports_pkg_runtime": false
+  },
+  "production_files": {
+    "string_module": {
+      "path": "internal/semanticruntime/executor_strings.go",
+      "lines": 140,
+      "sha256": "3a0bffc80e2a82ec9aaf35954d1571bce38de3b0e70fe256c03a82d835368b28"
+    },
+    "builtin_dispatch": {
+      "path": "internal/semanticruntime/executor_builtins.go",
+      "lines": 274,
+      "sha256": "a7cbc181c90b760f015d4cab0c3ed83d8ea8abd60444bcc5d5450603fb0d9e32"
+    },
+    "builtin_recognition": {
+      "path": "internal/semanticruntime/executor_dispatch.go",
+      "lines": 629,
+      "sha256": "05d769678bdba9102b0f263ab1015cd88570e58ce36bc6b7f560cc49ad3b4cae"
+    }
+  },
+  "composed_admission": {
+    "applications": 7,
+    "distinct_families": 7,
+    "admitted_count": 7,
+    "required_count": 6,
+    "live_builtins": [
+      "__able_String_from_builtin/1",
+      "__able_String_to_builtin/1"
+    ],
+    "pending_builtins_masked": [
+      "__able_char_from_codepoint/1"
+    ],
+    "array_associations_per_application": 7,
+    "canonical_bytes": 822,
+    "canonical_sha256": "82d3636ccb5ebd8186bdfe51cfdf34a504f0de0c85e50ffab99d223091118656"
+  },
+  "live_frontier": {
+    "applications": 7,
+    "distinct_families": 7,
+    "prepared_count": 3,
+    "prepared": [
+      "concurrent_signal_dispatch",
+      "concurrent_stencil_reduction",
+      "concurrent_transform_chain"
+    ],
+    "next_owner": "__able_char_from_codepoint/1",
+    "blocked_count": 4,
+    "blocked": [
+      "channel_rollup",
+      "concurrent_document_pipeline",
+      "concurrent_policy_callbacks",
+      "sensor_calibration"
+    ],
+    "canonical_bytes": 841,
+    "canonical_sha256": "8e50dbb9d360c01060cd86fb12ba5f9130e18789627a2abfebda62a5834459ec",
+    "filesystem_features_declared_only": true,
+    "applications_executed": false,
+    "verifier_or_performance_claim": false
+  },
+  "verification": {
+    "focused_repetitions": 3,
+    "focused_test_seconds": 22.367,
+    "focused_wall_seconds": 22.99,
+    "focused_peak_rss_kb": 196336,
+    "legacy_bridge_repetitions": 3,
+    "legacy_bridge_test_seconds": 0.058,
+    "legacy_bridge_wall_seconds": 0.78,
+    "legacy_bridge_peak_rss_kb": 227108,
+    "compiler_native_test_seconds": 6.325,
+    "compiler_native_wall_seconds": 7.03,
+    "compiler_native_peak_rss_kb": 267876,
+    "existing_static_guard_repetitions": 3,
+    "existing_static_guard_test_seconds": 9.399,
+    "existing_static_guard_wall_seconds": 10.01,
+    "existing_static_guard_peak_rss_kb": 197372,
+    "governing_semantic_test_seconds": 20.433,
+    "governing_semantic_wall_seconds": 21.04,
+    "governing_semantic_peak_rss_kb": 192180,
+    "full_semanticruntime_test_seconds": 109.298,
+    "full_semanticruntime_wall_seconds": 110.34,
+    "full_semanticruntime_peak_rss_kb": 205724,
+    "full_cmd_able_test_seconds": 73.780,
+    "full_cmd_able_wall_seconds": 78.20,
+    "full_cmd_able_peak_rss_kb": 754476,
+    "final_binary_bytes": 50823616,
+    "final_binary_sha256": "d734b8c39f5a08782bba037f9548bef3e7fd17daaceaec40f6aad8bdded65c3b",
+    "binary_growth_bytes": 1648,
+    "binary_growth_percent": 0.003243,
+    "final_build_wall_seconds": 2.70,
+    "final_build_peak_rss_kb": 423908
+  },
+  "resource_controls": {
+    "cpu_affinity": 2,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "tmpdir": "/var/tmp",
+    "disposable_scratch_removed": true
+  },
+  "next": {
+    "tranche": "live primitive __able_char_from_codepoint/1 semantic runtime",
+    "reason": "three unlike applications prepare with both String bridges live and the same char bridge blocks the other four",
+    "entails": "exact reserved i32 to immediate char dispatch accepting the declared i32 and canonical widened immediate integer carriers, Unicode bounds and surrogate validation, deterministic graph failures, zero allocation and crossings, and unchanged legacy or erased compatibility routes",
+    "importance": "this can advance four more input-dependent families through canonical UTF-8 validation without boxing or an interpreter boundary"
+  }
+}

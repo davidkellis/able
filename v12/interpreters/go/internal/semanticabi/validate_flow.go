@@ -1,6 +1,9 @@
 package semanticabi
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 type instructionRange struct {
 	start int
@@ -85,9 +88,9 @@ func instructionSuccessors(instruction Instruction) ([]uint32, error) {
 		return []uint32{instruction.Operands[0]}, nil
 	case OpBranch:
 		return []uint32{instruction.Operands[1], instruction.Operands[2]}, nil
-	case OpHostEffectResume:
+	case OpHostEffectResume, OpSpawnResume:
 		return []uint32{instruction.Operands[3]}, nil
-	case OpReturnValue, OpRaiseValue, OpMatchFail:
+	case OpReturnValue, OpRaiseValue, OpMatchFail, OpGeneratorStop:
 		return nil, nil
 	default:
 		return nil, fmt.Errorf("terminator opcode %d has no successor contract", instruction.Opcode)
@@ -134,13 +137,41 @@ func validateFlowInstructionTypes(image *Image, functionIndex int, function Func
 		if !constantCompatible(image, registerType, constant) {
 			return fmt.Errorf("semanticabi: function %d instruction %d constant tag %d conflicts with register type %d", functionIndex, instructionIndex, constant.Tag, registerType)
 		}
-	case OpLoadGlobal, OpUnaryValue, OpBinaryValue, OpCastValue, OpGetMemberValue:
+	case OpLoadGlobal, OpUnaryValue, OpBinaryValue, OpCastValue, OpGetMemberValue,
+		OpLoadCapture:
 		if err := checkResultType(0, 1); err != nil {
 			return err
 		}
+		if instruction.Opcode == OpLoadCapture &&
+			instruction.Operands[2] >= function.CaptureCount {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d capture %d out of range",
+				functionIndex, instructionIndex, instruction.Operands[2],
+			)
+		}
 	case OpMoveValue:
-		if !compatibleTypes(image, typeOf(instruction.Operands[0]), typeOf(instruction.Operands[1])) {
-			return fmt.Errorf("semanticabi: function %d instruction %d moves incompatible register types", functionIndex, instructionIndex)
+		targetType := typeOf(instruction.Operands[0])
+		sourceType := typeOf(instruction.Operands[1])
+		if !assignableTypes(image, targetType, sourceType) {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d moves incompatible register types %s <- %s",
+				functionIndex, instructionIndex,
+				typeNameAt(image, targetType), typeNameAt(image, sourceType),
+			)
+		}
+	case OpInterfaceUpcast:
+		if err := checkResultType(0, 1); err != nil {
+			return err
+		}
+		targetType := typeOf(instruction.Operands[0])
+		sourceType := typeOf(instruction.Operands[2])
+		if compatibleTypes(image, targetType, sourceType) {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d redundantly upcasts compatible register types %s <- %s",
+				functionIndex, instructionIndex,
+				typeNameAt(image, targetType),
+				typeNameAt(image, sourceType),
+			)
 		}
 	case OpInvoke:
 		if err := checkResultType(0, 2); err != nil {
@@ -153,19 +184,353 @@ func validateFlowInstructionTypes(image *Image, functionIndex int, function Func
 		if target.ReturnType != NoIndex && !compatibleTypes(image, instruction.Operands[2], target.ReturnType) {
 			return fmt.Errorf("semanticabi: function %d instruction %d call return type mismatch", functionIndex, instructionIndex)
 		}
+	case OpIndexValue:
+		if err := checkResultType(0, 2); err != nil {
+			return err
+		}
+		target := image.CallTargets[instruction.Operands[1]]
+		if err := validateIndexProtocolTarget(
+			image,
+			target,
+			"get",
+			2,
+			instruction.Operands[2],
+		); err != nil {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d index read: %w",
+				functionIndex,
+				instructionIndex,
+				err,
+			)
+		}
+	case OpIndexAssign:
+		if err := checkResultType(0, 3); err != nil {
+			return err
+		}
+		getTarget := image.CallTargets[instruction.Operands[1]]
+		if err := validateIndexProtocolTarget(
+			image,
+			getTarget,
+			"get",
+			2,
+			NoIndex,
+		); err != nil {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d index assignment get: %w",
+				functionIndex,
+				instructionIndex,
+				err,
+			)
+		}
+		setTarget := image.CallTargets[instruction.Operands[2]]
+		if err := validateIndexProtocolTarget(
+			image,
+			setTarget,
+			"set",
+			3,
+			NoIndex,
+		); err != nil {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d index assignment set: %w",
+				functionIndex,
+				instructionIndex,
+				err,
+			)
+		}
+	case OpPropagateValue:
+		if err := checkResultType(0, 1); err != nil {
+			return err
+		}
+	case OpMakeClosure:
+		if err := checkResultType(0, 2); err != nil {
+			return err
+		}
+		callable := instruction.Operands[1]
+		if int(callable) >= len(image.Callables) {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d callable %d out of range",
+				functionIndex, instructionIndex, callable,
+			)
+		}
+		if len(instruction.Operands)-3 != len(image.Callables[callable].CaptureNames) {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d capture arity %d, callable requires %d",
+				functionIndex, instructionIndex,
+				len(instruction.Operands)-3, len(image.Callables[callable].CaptureNames),
+			)
+		}
+	case OpStoreCapture:
+		if instruction.Operands[0] >= function.CaptureCount {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d capture %d out of range",
+				functionIndex, instructionIndex, instruction.Operands[0],
+			)
+		}
+	case OpInvokeValue:
+		if err := checkResultType(0, 2); err != nil {
+			return err
+		}
+	case OpIteratorNext:
+		if err := checkResultType(0, 2); err != nil {
+			return err
+		}
+		if typeNameAt(image, typeOf(instruction.Operands[1])) != "bool" {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d iterator done destination is not bool",
+				functionIndex,
+				instructionIndex,
+			)
+		}
+	case OpInvokeEnsure, OpInvokeRescue:
+		if err := checkResultType(0, 1); err != nil {
+			return err
+		}
 	case OpTypeTest:
 		if typeNameAt(image, typeOf(instruction.Operands[0])) != "bool" {
 			return fmt.Errorf("semanticabi: function %d instruction %d type-test destination is not bool", functionIndex, instructionIndex)
 		}
-	case OpBranch:
-		conditionType := typeNameAt(image, typeOf(instruction.Operands[0]))
-		if conditionType != "bool" && conditionType != "dynamic" {
-			return fmt.Errorf("semanticabi: function %d instruction %d branch condition type is %s", functionIndex, instructionIndex, conditionType)
+	case OpPatternTest:
+		if typeNameAt(image, typeOf(instruction.Operands[0])) != "bool" {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d pattern-test destination is not bool",
+				functionIndex,
+				instructionIndex,
+			)
 		}
-	case OpHostEffectResume:
+		clause, err := instructionMatchClause(image, instruction)
+		if err != nil {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d: %w",
+				functionIndex,
+				instructionIndex,
+				err,
+			)
+		}
+		if clause.Function != uint32(functionIndex) ||
+			clause.TestBlock != instruction.Block {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d pattern-test clause topology mismatch",
+				functionIndex,
+				instructionIndex,
+			)
+		}
+	case OpPatternBind:
+		if err := checkResultType(0, 1); err != nil {
+			return err
+		}
+		clause, err := instructionMatchClause(image, instruction)
+		if err != nil {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d: %w",
+				functionIndex,
+				instructionIndex,
+				err,
+			)
+		}
+		bindingOffset := instruction.Operands[4]
+		if bindingOffset >= clause.BindingCount {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d pattern binding %d out of range",
+				functionIndex,
+				instructionIndex,
+				bindingOffset,
+			)
+		}
+		binding := image.PatternBinds[clause.BindingStart+bindingOffset]
+		if !compatibleTypes(image, instruction.Operands[1], binding.Type) {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d pattern binding type mismatch",
+				functionIndex,
+				instructionIndex,
+			)
+		}
+		expectedBlock := clause.BodyBlock
+		if clause.GuardBlock != NoIndex {
+			expectedBlock = clause.GuardBlock
+		}
+		if clause.Function != uint32(functionIndex) ||
+			instruction.Block != expectedBlock {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d pattern-bind clause topology mismatch",
+				functionIndex,
+				instructionIndex,
+			)
+		}
+	case OpPatternMismatch:
+		if typeNameAt(image, typeOf(instruction.Operands[0])) != "dynamic" {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d pattern-mismatch destination is not dynamic",
+				functionIndex,
+				instructionIndex,
+			)
+		}
+		siteID := instruction.Operands[1]
+		if int(siteID) >= len(image.MatchSites) {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d assignment site %d out of range",
+				functionIndex,
+				instructionIndex,
+				siteID,
+			)
+		}
+		site := image.MatchSites[siteID]
+		if site.Flags&MatchSiteFlagAssignment == 0 || site.ClauseCount != 1 {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d pattern-mismatch site is not an assignment",
+				functionIndex,
+				instructionIndex,
+			)
+		}
+		if err := validateFlowAssignmentTargets(
+			image,
+			function,
+			siteID,
+			site,
+		); err != nil {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d: %w",
+				functionIndex,
+				instructionIndex,
+				err,
+			)
+		}
+		clause := image.MatchClauses[site.ClauseStart]
+		if clause.Function != uint32(functionIndex) ||
+			clause.NextBlock != instruction.Block {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d pattern-mismatch topology mismatch",
+				functionIndex,
+				instructionIndex,
+			)
+		}
+	case OpHostEffectResume, OpSpawnResume:
 		if err := checkResultType(0, 2); err != nil {
 			return err
 		}
+		if instruction.Opcode == OpSpawnResume &&
+			int(instruction.Operands[4]) >= len(image.Closures) {
+			return fmt.Errorf(
+				"semanticabi: function %d instruction %d closure %d out of range",
+				functionIndex, instructionIndex, instruction.Operands[4],
+			)
+		}
+	}
+	return nil
+}
+
+func instructionMatchClause(
+	image *Image,
+	instruction Instruction,
+) (MatchClauseRecord, error) {
+	siteID := instruction.Operands[2]
+	clauseOffset := instruction.Operands[3]
+	if int(siteID) >= len(image.MatchSites) {
+		return MatchClauseRecord{}, fmt.Errorf(
+			"match site %d out of range",
+			siteID,
+		)
+	}
+	site := image.MatchSites[siteID]
+	if clauseOffset >= site.ClauseCount {
+		return MatchClauseRecord{}, fmt.Errorf(
+			"match clause offset %d out of range",
+			clauseOffset,
+		)
+	}
+	return image.MatchClauses[site.ClauseStart+clauseOffset], nil
+}
+
+func validateFlowAssignmentTargets(
+	image *Image,
+	function FunctionRecord,
+	siteID uint32,
+	site MatchSiteRecord,
+) error {
+	if int(site.ClauseStart) >= len(image.MatchClauses) {
+		return fmt.Errorf("assignment site %d clause out of range", siteID)
+	}
+	clause := image.MatchClauses[site.ClauseStart]
+	if site.AssignmentTargetCount != clause.BindingCount {
+		return fmt.Errorf(
+			"assignment site %d target count differs from bindings",
+			siteID,
+		)
+	}
+	if err := validateRange(
+		"assignment site target",
+		int(siteID),
+		site.AssignmentTargetStart,
+		site.AssignmentTargetCount,
+		len(image.PatternAssignmentTargets),
+	); err != nil {
+		return err
+	}
+	for offset := uint32(0); offset < site.AssignmentTargetCount; offset++ {
+		index := site.AssignmentTargetStart + offset
+		target := image.PatternAssignmentTargets[index]
+		if target.Binding != clause.BindingStart+offset ||
+			target.Register >= function.RegisterCount ||
+			int(target.Type) >= len(image.Types) ||
+			int(function.RegisterStart+target.Register) >= len(image.RegisterTypes) ||
+			image.RegisterTypes[function.RegisterStart+target.Register] != target.Type {
+			return fmt.Errorf(
+				"assignment target %d has invalid binding, register, or type",
+				index,
+			)
+		}
+		if target.Flags&^PatternAssignmentTargetKnownFlags != 0 ||
+			target.Flags&PatternAssignmentTargetNewBinding != 0 &&
+				target.Flags&PatternAssignmentTargetCaptured != 0 {
+			return fmt.Errorf(
+				"assignment target %d has invalid flags %#x",
+				index,
+				target.Flags,
+			)
+		}
+		if target.Flags&PatternAssignmentTargetCaptured != 0 {
+			if target.Capture >= function.CaptureCount {
+				return fmt.Errorf(
+					"assignment target %d capture %d out of range",
+					index,
+					target.Capture,
+				)
+			}
+		} else if target.Capture != NoIndex {
+			return fmt.Errorf(
+				"assignment target %d retains a capture without a flag",
+				index,
+			)
+		}
+	}
+	return nil
+}
+
+func validateIndexProtocolTarget(
+	image *Image,
+	target CallTarget,
+	name string,
+	arity uint32,
+	returnType uint32,
+) error {
+	if target.Kind != CallTargetMember {
+		return fmt.Errorf("target kind %d is not member dispatch", target.Kind)
+	}
+	expectedFlag := CallTargetIndexGet
+	if name == "set" {
+		expectedFlag = CallTargetIndexSet
+	}
+	if target.Flags != expectedFlag {
+		return fmt.Errorf("target flags %#x, want %#x", target.Flags, expectedFlag)
+	}
+	if image.Strings[target.Name] != name {
+		return fmt.Errorf("target name %q is not %q", image.Strings[target.Name], name)
+	}
+	if target.Arity != arity {
+		return fmt.Errorf("target arity %d, want %d", target.Arity, arity)
+	}
+	if returnType != NoIndex && target.ReturnType != NoIndex &&
+		!compatibleTypes(image, returnType, target.ReturnType) {
+		return fmt.Errorf("target return type mismatch")
 	}
 	return nil
 }
@@ -194,6 +559,32 @@ func validateDefiniteAssignment(image *Image, functionIndex int, function Functi
 			for register := range inSets[block] {
 				inSets[block][register] = true
 				outSets[block][register] = true
+			}
+		}
+	}
+	for siteIndex, site := range image.MatchSites {
+		if site.Function != uint32(functionIndex) ||
+			site.Flags&MatchSiteFlagAssignment == 0 {
+			continue
+		}
+		if err := validateFlowAssignmentTargets(
+			image,
+			function,
+			uint32(siteIndex),
+			site,
+		); err != nil {
+			return err
+		}
+		clause := image.MatchClauses[site.ClauseStart]
+		for index := site.AssignmentTargetStart; index < site.AssignmentTargetStart+site.AssignmentTargetCount; index++ {
+			target := image.PatternAssignmentTargets[index]
+			if target.Flags&PatternAssignmentTargetNewBinding != 0 {
+				// A failed declaration deliberately leaves the register's zero
+				// value as the compiled representation of an absent binding.
+				// Treat the slot as available after the failure edge so later
+				// access can raise at execution rather than rejecting a valid
+				// statically-successful destructuring program.
+				writes[clause.NextBlock][target.Register] = true
 			}
 		}
 	}
@@ -263,6 +654,27 @@ func compatibleTypes(image *Image, left, right uint32) bool {
 		return true
 	}
 	return typeNameAt(image, left) == "dynamic" || typeNameAt(image, right) == "dynamic"
+}
+
+func assignableTypes(image *Image, target, source uint32) bool {
+	if compatibleTypes(image, target, source) {
+		return true
+	}
+	if _, ok := unionInjectionVariant(image, target, source); ok {
+		return true
+	}
+	targetName := typeNameAt(image, target)
+	sourceName := typeNameAt(image, source)
+	if strings.HasSuffix(targetName, "?") &&
+		(sourceName == "nil" || sourceName == strings.TrimSuffix(targetName, "?")) {
+		return true
+	}
+	for _, member := range strings.Split(targetName, "|") {
+		if member == sourceName {
+			return true
+		}
+	}
+	return false
 }
 
 func typeNameAt(image *Image, index uint32) string {

@@ -1,0 +1,4 @@
+runtime.tryDeferToSpanScan	9.48	1.09	1.85
+internal/runtime/maps.ctrlGroup.matchH2	5.85	2.49	2.60
+able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable	3.16	7.26	11.00
+able/interpreter-go/pkg/interpreter.bytecodeRawIntegerValueInfo	2.21	1.09	1.11

@@ -55,6 +55,11 @@ def main() -> None:
             line = line.rstrip("\n")
             if not line:
                 continue
+            columns = line.split("\t")
+            if len(columns) == 11:
+                columns.extend(["n/a", "n/a", "n/a"])
+            if len(columns) != 14:
+                raise SystemExit(f"unexpected sample shape: {columns!r}")
             (
                 mode,
                 run_index,
@@ -67,7 +72,10 @@ def main() -> None:
                 bytes_per_op,
                 allocs,
                 stdout_hash,
-            ) = line.split("\t")
+                semantic_selection,
+                semantic_cache_status,
+                semantic_preparation_ns,
+            ) = columns
             samples_by_mode.setdefault(mode, []).append(
                 {
                     "run": int(run_index),
@@ -80,6 +88,9 @@ def main() -> None:
                     "bytes_per_op": decode_metric(bytes_per_op),
                     "allocs_per_op": decode_metric(allocs),
                     "stdout_sha256": None if stdout_hash == "n/a" else stdout_hash,
+                    "semantic_selection": None if semantic_selection == "n/a" else semantic_selection,
+                    "semantic_cache_status": None if semantic_cache_status == "n/a" else semantic_cache_status,
+                    "semantic_preparation_ns": None if semantic_preparation_ns == "n/a" else int(semantic_preparation_ns),
                 }
             )
     results = []
@@ -147,6 +158,7 @@ def main() -> None:
         "build_timeout_seconds": int(build_timeout_seconds),
         "modes": [mode for mode in modes_csv.split(",") if mode],
         "bytecode_prechecked": "bytecode-prechecked" in modes_csv.split(","),
+        "semantic_selection_guarded": "semantic-bytecode" in modes_csv.split(","),
         "bytecode_runtime_calls": int(bytecode_runtime_calls),
         "compiled_build_args": [arg for arg in compiled_build_args.split(" ") if arg],
         "experimental_execution_context": experimental_execution_context == "true",

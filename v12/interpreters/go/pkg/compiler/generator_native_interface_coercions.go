@@ -185,7 +185,7 @@ func (g *generator) simpleTypeEquivalentModuloGenerics(leftName string, rightNam
 
 func (g *generator) isConcreteTypeName(name string) bool {
 	switch strings.TrimSpace(name) {
-	case "", "bool", "Bool", "String", "string", "char", "Char", "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "isize", "usize", "f32", "f64", "void", "Void", "Error", "Value", "nil":
+	case "", "bool", "Bool", "String", "string", "char", "Char", "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "isize", "usize", "f32", "f64", "void", "Void", "Error", "Value", "IoHandle", "ProcHandle", "nil":
 		return true
 	}
 	if g == nil {

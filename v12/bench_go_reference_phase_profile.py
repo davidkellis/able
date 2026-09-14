@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
 
@@ -110,15 +111,19 @@ def main() -> int:
     args = parser.parse_args()
 
     source = args.source.resolve().read_text(encoding="utf-8")
-    anchor = "func main() {"
-    if source.count(anchor) != 1:
+    rewritten, main_count = re.subn(
+        r"(?m)^func main\(\) \{",
+        "func benchmarkMain() {",
+        source,
+    )
+    if main_count != 1:
         raise ValueError(
-            f"expected exactly one standalone Go main, found {source.count(anchor)}"
+            f"expected exactly one standalone Go main, found {main_count}"
         )
     output_dir = args.output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "app.go").write_text(
-        source.replace(anchor, "func benchmarkMain() {"),
+        rewritten,
         encoding="utf-8",
     )
     (output_dir / "profile_main.go").write_text(WRAPPER, encoding="utf-8")

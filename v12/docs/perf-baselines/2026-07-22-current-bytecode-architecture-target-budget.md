@@ -12,16 +12,16 @@ This decision is scoped to a register representation by itself. It does not forb
 
 | Application | Family | Current / target s | Operations | Transport share | Required speedup | Uniform-cost transport speedup | Remaining speedup | Target ns / semantic op |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `fixed_width_128` | wide-numeric | 9.172 / 0.367 | 60,446,436 | 31.80% | 25.01x | 1.47x | 17.06x | 8.896 |
-| `distance_field` | float-numeric | 6.260 / 0.341 | 78,000,165 | 41.03% | 18.37x | 1.70x | 10.83x | 7.410 |
-| `concurrent_event_routing` | concurrency | 4.694 / 0.054 | 21,367,576 | 43.14% | 86.42x | 1.76x | 49.14x | 4.470 |
-| `word_frequency` | text-map | 1.450 / 0.026 | 17,591,889 | 44.32% | 56.45x | 1.80x | 31.43x | 2.622 |
-| `array_slice_window` | array-iterator | 0.658 / 0.030 | 8,751,239 | 32.79% | 22.25x | 1.49x | 14.95x | 5.029 |
-| `reverse_complement` | byte-text | 4.120 / 0.027 | 60,602,670 | 30.09% | 154.09x | 1.43x | 107.73x | 0.631 |
+| `fixed_width_128` | wide-numeric | 8.498 / 0.353 | 60,446,436 | 31.80% | 24.08x | 1.47x | 16.43x | 8.559 |
+| `distance_field` | float-numeric | 5.832 / 0.337 | 78,000,165 | 41.03% | 17.30x | 1.70x | 10.20x | 7.330 |
+| `concurrent_event_routing` | concurrency | 3.106 / 0.032 | 21,367,576 | 43.14% | 96.11x | 1.76x | 54.65x | 2.660 |
+| `word_frequency` | text-map | 1.454 / 0.019 | 17,591,889 | 44.32% | 77.17x | 1.80x | 42.96x | 1.924 |
+| `array_slice_window` | array-iterator | 0.722 / 0.029 | 8,751,239 | 32.79% | 25.12x | 1.49x | 16.89x | 4.885 |
+| `reverse_complement` | byte-text | 3.424 / 0.026 | 60,602,670 | 30.09% | 130.63x | 1.43x | 91.33x | 0.619 |
 
-Across the six applications, 89,338,836 of 246,759,975 operations are modeled transport (36.20%). The largest equal-cost planning gain is 1.80x, while the smallest remaining target requirement is still 10.83x.
+Across the six applications, 89,338,836 of 246,759,975 operations are modeled transport (36.20%). The largest equal-cost planning gain is 1.80x, while the smallest remaining target requirement is still 10.20x.
 
-The equal-cost calculation is deliberately favorable to transport removal: it charges each removed load/constant/pop the same average cost as a semantic operation, makes removal free, and adds no translation, register, merge, materialization, or code-size cost. It is a planning scenario, not a timing claim. The target nanoseconds show why representation work alone cannot close the budget: the surviving calls, branches, stores, collection operations, errors, and concurrency semantics would need to average 0.631-8.896 ns each.
+The equal-cost calculation is deliberately favorable to transport removal: it charges each removed load/constant/pop the same average cost as a semantic operation, makes removal free, and adds no translation, register, merge, materialization, or code-size cost. It is a planning scenario, not a timing claim. The target nanoseconds show why representation work alone cannot close the budget: the surviving calls, branches, stores, collection operations, errors, and concurrency semantics would need to average 0.619-8.559 ns each.
 
 ## Live opcode closure
 
@@ -51,7 +51,7 @@ All 144 live opcodes are classified exactly once. Only 6 are removable represent
 | `dynamic-environment-definitions` | Preserve lexical/global lookup, implicit receivers, lambdas, definitions, implementations, externs, imports, dynamic imports, and cache invalidation. | These operations remained semantic/materialization boundaries in the feasibility model. |
 | `source-errors-debugging` | Retain source nodes, precise Able errors, overflow/type diagnostics, breakpoints, and public materialized results. | The ordinary instruction and runtime.Value contracts remain the only complete implementation. |
 
-The current VM surface contains 133 production `bytecode_vm*.go` files / 32,833 lines and 120 test files / 36,200 lines. A complete parallel executor would therefore duplicate a large semantic authority unless it replaced the primary dispatcher incrementally; the prior cold-fallback executor never reached that point.
+The current VM surface contains 134 production `bytecode_vm*.go` files / 32,903 lines and 120 test files / 36,200 lines. A complete parallel executor would therefore duplicate a large semantic authority unless it replaced the primary dispatcher incrementally; the prior cold-fallback executor never reached that point.
 
 ## Empirical architecture gates
 

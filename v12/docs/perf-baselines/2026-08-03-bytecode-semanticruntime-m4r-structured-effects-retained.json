@@ -1,0 +1,202 @@
+{
+  "kind": "bytecode-semanticruntime-m4r-structured-effects-retained",
+  "date": "2026-08-03",
+  "decision": "retain",
+  "candidate_binary": {
+    "sha256": "d4178c06b8f443782aa54f7c3f7782924c240fb923aca552fdf116c93c744826",
+    "bytes": 49833064
+  },
+  "scope": {
+    "base": [
+      "M3R synchronous semantic executor",
+      "M4C exact-invalidated compact image cache"
+    ],
+    "added": [
+      "pointer-free structured effect requests and results",
+      "generation-checked Future, Channel, and Mutex host IDs",
+      "enumerated host-retained roots",
+      "deterministic cooperative scheduling",
+      "spawn capture lowering",
+      "await, yield, cancellation, flush, status, and cleanup"
+    ],
+    "ordinary_crossing_veneer": false,
+    "legacy_fallback_after_selection": false,
+    "default_engine_changed": false
+  },
+  "protocol": {
+    "workstation_policy": "active workstation; no idle-CPU preflight",
+    "serialized": true,
+    "cpu_affinity": "2",
+    "gomaxprocs": 2,
+    "gomemlimit": "2GiB",
+    "timeout_seconds": 55,
+    "workspace": "disk-backed /var/tmp",
+    "semantic_cache": "warm exact-key hit required for every measured semantic run",
+    "pair_count": 5,
+    "mode_order": "alternated within each application; semantic first in either two or three pairs",
+    "verification": "every process passed its external Ruby verifier and paired output matched byte-for-byte"
+  },
+  "cold_warm_parity": {
+    "application": "future_await_race",
+    "output": "96:96412966:1\n",
+    "cold_cache_status": "miss",
+    "cold_preparation_ns": 38707295,
+    "warm_cache_status": "hit",
+    "warm_preparation_ns": 2447174,
+    "selected_before_program_evaluation": true,
+    "outputs_identical": true,
+    "external_verifier_passed": true
+  },
+  "applications": [
+    {
+      "name": "Fixed Width 128",
+      "semantic_seconds": [
+        7.141817556,
+        6.889677616,
+        6.332687166,
+        7.215724162,
+        7.059070157
+      ],
+      "legacy_seconds": [
+        8.000880044,
+        7.734528397,
+        7.417671782,
+        7.807791496,
+        7.662330593
+      ],
+      "semantic_mean_seconds": 6.9277953314,
+      "legacy_mean_seconds": 7.7246404624,
+      "time_change_percent": -10.3156274377,
+      "semantic_first_pairs": 3,
+      "stdout_sha256": "eceabf5869b1abca8d6dd228b64a09f89e4e98ba8cabc4833ffee1218dafa56a"
+    },
+    {
+      "name": "Distance Field",
+      "semantic_seconds": [
+        2.178222185,
+        1.235723789,
+        1.328745896,
+        1.325988035,
+        1.20154486
+      ],
+      "legacy_seconds": [
+        5.873808425,
+        6.238698286,
+        7.020945776,
+        6.015539781,
+        5.841418612
+      ],
+      "semantic_mean_seconds": 1.454044953,
+      "legacy_mean_seconds": 6.198082176,
+      "time_change_percent": -76.5404053752,
+      "semantic_first_pairs": 2,
+      "stdout_sha256": "cdaaf4451b236346af59b6a407f3136da96004e0c7c39c165546b7b9b21eda94"
+    },
+    {
+      "name": "Array Slice Window",
+      "semantic_seconds": [
+        1.363259989,
+        0.670625198,
+        0.643621174,
+        0.798405818,
+        0.663334831
+      ],
+      "legacy_seconds": [
+        1.488638674,
+        0.694295374,
+        0.668941339,
+        0.821568999,
+        0.747399281
+      ],
+      "semantic_mean_seconds": 0.827849402,
+      "legacy_mean_seconds": 0.8841687334,
+      "time_change_percent": -6.3697492653,
+      "semantic_first_pairs": 3,
+      "stdout_sha256": "155f89122475c7b282637dbf2ecba6d19771d396e801b581cb1d1b0cef64103e"
+    },
+    {
+      "name": "Future Await Race",
+      "semantic_seconds": [
+        0.163237944,
+        0.111723737,
+        0.095442762,
+        0.10830596,
+        0.107476546
+      ],
+      "legacy_seconds": [
+        0.200151828,
+        0.115805096,
+        0.104664864,
+        0.120891156,
+        0.122452377
+      ],
+      "semantic_mean_seconds": 0.1172373898,
+      "legacy_mean_seconds": 0.1327930642,
+      "time_change_percent": -11.7142220444,
+      "semantic_first_pairs": 2,
+      "stdout_sha256": "33297798eeb96d6d471a6afe97ec8a8bf09eda0ce30e13917aed1db40fb930e4"
+    }
+  ],
+  "aggregate": {
+    "geometric_semantic_legacy_ratio": 0.6457821745,
+    "strict_target_excess_semantic_seconds": 8.5784007604,
+    "strict_target_excess_legacy_seconds": 14.1911581202,
+    "strict_target_excess_reduction_percent": 39.5510874606
+  },
+  "corroborating_unbalanced_five_pair_cohort": {
+    "purpose": "application order rotated, but per-application mode order did not alternate; retained as corroboration rather than the formal gate",
+    "fixed_width_128_change_percent": -10.3768662253,
+    "distance_field_change_percent": -77.6841297397,
+    "array_slice_window_change_percent": -3.4198080216,
+    "future_await_race_change_percent": -19.6780996453
+  },
+  "correctness": {
+    "future_output": "96:96412966:1",
+    "future_host_crossings": 780,
+    "ordinary_crossings": 0,
+    "future_repeated_runs": 3,
+    "live_hosts_after_execution": 0,
+    "host_retained_roots_after_execution": 0,
+    "focused_race_test_passed": true,
+    "sole_instance_constructor_guard_passed": true,
+    "dependency_firewall_passed": true,
+    "semantic_manifest_check_passed": true,
+    "ownership_manifest_check_passed": true,
+    "whole_program_closure_check_passed": true,
+    "m4r_consolidated_gate_passed": true,
+    "broad_cmd_able_attempt": {
+      "status": "bounded timeout",
+      "timeout_seconds": 58,
+      "blocked_test": "TestTestCommandCompiledDryRunJSONUsesSharedDiscoveryPath",
+      "blocked_owner": "unrelated live Git dependency download",
+      "m4r_focused_cli_tests_passed": true
+    }
+  },
+  "gates": {
+    "deterministic_scheduler": true,
+    "cancellation_and_cleanup_parity": true,
+    "host_root_leak_free": true,
+    "all_four_external_verifiers": true,
+    "zero_ordinary_crossings": true,
+    "no_timing_row_regressed": true,
+    "target_excess_reduction_at_least_25_percent": true,
+    "retain": true
+  },
+  "scope_exclusions": {
+    "canonical_stdlib_changed": false,
+    "language_changed": false,
+    "compiler_changed": false,
+    "legacy_runtime_or_interpreter_changed": false,
+    "dependency_changed": false,
+    "compiled_carrier_changed": false,
+    "named_nominal_or_container_rule_added": false,
+    "benchmark_specific_rule_added": false,
+    "wasm_changed": false
+  },
+  "next": {
+    "tranche": "M5 shared-owner tree-walker migration feasibility",
+    "why": "M4R closes the four-application structured-effects and concurrency gate; the tree-walker is the next remaining engine that owns a separate semantic graph.",
+    "entails": "Map tree-walker cells, image IDs, heap roots, effects, and continuations onto the retained semantic Instance without mixing legacy and semantic identity roots; first use production-neutral ownership and fixture evidence before a live cutover.",
+    "importance": "A single semantic owner across both interpreters removes cross-engine graph conversion and is required before default bytecode cutover or backend admission."
+  }
+}

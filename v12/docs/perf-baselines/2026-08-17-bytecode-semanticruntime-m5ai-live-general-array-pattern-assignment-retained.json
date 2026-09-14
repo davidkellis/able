@@ -1,0 +1,189 @@
+{
+  "kind": "able-semanticruntime-m5ai-live-general-array-pattern-assignment-program-image",
+  "schema_version": 1,
+  "decision": "retain-live-general-array-pattern-assignment-program-image",
+  "image": {
+    "format_version": 11,
+    "semantic_version": 11,
+    "program_format_version": 12,
+    "section_count": 9,
+    "opcode_count": 56,
+    "manifest_identity": "4f12b196b1b336e41c419fad2c9fac5ca3a0b41694853e2f5566a56151ad965f",
+    "version_change_required": true,
+    "version_change_reason": "Assignment target windows change the frozen match-site encoding and PatternMismatch extends the append-only executable opcode contract.",
+    "new_opcodes": [
+      "PatternMismatch"
+    ]
+  },
+  "starting_gap": {
+    "reachable_rejection_rows": 5,
+    "source_array_assignment_sites": 7,
+    "programs": 5,
+    "fixture_families": 3,
+    "declaration_sites": 6,
+    "reassignment_sites": 1,
+    "exact_arity_sites": 4,
+    "rest_sites": 3,
+    "nested_nominal_sites": 1,
+    "wildcard_sites": 1,
+    "mismatch_sites": 2,
+    "rhs_call_sites": 2
+  },
+  "implementation": {
+    "site_metadata": "A flagged one-clause match site owns an exact window of numeric assignment target records referencing the shared pattern binding graph.",
+    "target_metadata": "Each target records binding, destination register, checked type, optional capture, and new-binding status.",
+    "evaluation_order": "The RHS lowers before the target and executes exactly once.",
+    "transactionality": "PatternTest matches the entire structure; PatternBind and any interface upcasts stage all values before MoveValue and StoreCapture commit destinations.",
+    "result": "Success returns the original RHS; PatternMismatch constructs the falsy semantic Error result without committing a target.",
+    "native_carriers": "Primitive values and static Arrays remain native semantic-runtime carriers; nominal children use the shared nominal representation.",
+    "pattern_ast_executable": false,
+    "legacy_value_or_environment_field": false,
+    "ordinary_interpreter_fallback": false,
+    "named_container_or_nonprimitive_nominal_branch": false,
+    "benchmark_specific_rule": false
+  },
+  "governing_execution_gate": {
+    "parity_programs": 5,
+    "fixture_families": 3,
+    "repeated_parity_runs_per_program": 3,
+    "live_semantic_programs": [
+      "05_02_array_nested_patterns",
+      "05_03_assignment_evaluation_order",
+      "06_01_compiler_assignment_pattern_errors",
+      "06_01_compiler_assignment_pattern_rest_mismatch"
+    ],
+    "live_source_sites": 6,
+    "repeated_live_runs_per_program": 3,
+    "synthetic_wildcard_runs": 3,
+    "synthetic_transactional_failure_runs": 3,
+    "rhs_first_single_evaluation": true,
+    "exact_and_rest_arity": true,
+    "nested_identifier_wildcard_and_typed_matching": true,
+    "declaration_and_reassignment": true,
+    "failed_reassignment_preserves_existing_bindings": true,
+    "semantic_error_on_mismatch": true,
+    "exact_output": true,
+    "deterministic_program_encoding": true,
+    "malformed_target_ownership_rejected": true,
+    "zero_ordinary_crossings": true,
+    "roots_and_cleanup_proved": true
+  },
+  "governing_boundary_result": {
+    "array_assignment_rejections_before": 5,
+    "array_assignment_rejections_after": 0,
+    "newly_flow_lowered_reachable_governing_functions": 4,
+    "remaining_deeper_reachable_function_boundaries": [
+      {
+        "program": "05_02_identifier_wildcard_typed_patterns",
+        "function": "main",
+        "owner": "union-injection-assignability",
+        "detail": "Val <- String"
+      }
+    ],
+    "classification": "The assignment boundary is fully removed; one governing function exposes an earlier independent general union-injection owner."
+  },
+  "representative_admission": {
+    "before": {
+      "flow_functions": 1670,
+      "preflight_functions": 0
+    },
+    "after": {
+      "flow_functions": 1670,
+      "preflight_functions": 0
+    },
+    "newly_flow_lowered": 0,
+    "preflight_reduction": 0
+  },
+  "corpus_admission": {
+    "inventoried_fixtures": 284,
+    "source_backed_executable_fixtures": 274,
+    "frozen_fixtures": 204,
+    "before": {
+      "flow_functions": 29170,
+      "preflight_functions": 87,
+      "reachable_rejections": 60,
+      "unreachable_rejections": 27,
+      "required_unresolved_call_features": 88
+    },
+    "after": {
+      "flow_functions": 29174,
+      "preflight_functions": 83,
+      "reachable_rejections": 56,
+      "unreachable_rejections": 27,
+      "required_unresolved_call_features": 88
+    },
+    "newly_flow_lowered": 4,
+    "preflight_reduction": 4,
+    "reachable_rejection_reduction": 4,
+    "unreachable_rejection_reduction": 0,
+    "remaining_array_assignment_rejections": 0
+  },
+  "benchmark_admission": {
+    "report": "2026-08-17-bytecode-semanticruntime-m5ai-live-general-array-pattern-assignment-retained-benchmark-admission.json",
+    "current_external_applications": 66,
+    "successful_image_audits": 19,
+    "applications_with_preexisting_image_audit_errors": 47,
+    "newly_admitted_applications": 0,
+    "comparison_required": false,
+    "reason": "The executable external benchmark set is unchanged, so no equivalent-language A/B measurement is triggered."
+  },
+  "next_candidate": {
+    "owner": "union-injection-assignability",
+    "programs": [
+      "04_06_01_union_payload_patterns",
+      "04_06_03_union_construction_result_option",
+      "05_02_identifier_wildcard_typed_patterns",
+      "06_12_12_stdlib_collections_persistent_map_set"
+    ],
+    "families": [
+      "04_06",
+      "05_02",
+      "06_12"
+    ],
+    "reachable_occurrences": 4
+  },
+  "verification": {
+    "semantic_abi_runtime_program_lowering_driver_typechecker_and_cli_packages": true,
+    "five_program_parity_three_runs_each": true,
+    "four_program_exact_semantic_execution_three_runs_each": true,
+    "all_284_fixtures_in_16_parity_batches": true,
+    "canonical_stdlib_treewalker_suite": true,
+    "canonical_stdlib_bytecode_suite": true,
+    "manifest_and_ownership_generation_current": true,
+    "corpus_representative_and_benchmark_reports_regenerated": true,
+    "semantic_runtime_has_no_production_legacy_import": true,
+    "source_files_under_1000_lines": true,
+    "task_owned_var_tmp_artifacts_removed": true
+  },
+  "resource_safety": {
+    "disk_backed_tmp": "/var/tmp",
+    "go_memory_limit": "2 GiB",
+    "max_parallelism": 2,
+    "task_owned_artifacts_removed": true
+  },
+  "gates": {
+    "general_array_pattern_assignment_rule": true,
+    "reuses_compositional_match_pattern_records": true,
+    "rhs_first_single_evaluation": true,
+    "transactional_binding_commit": true,
+    "native_primitive_and_array_carriers_preserved": true,
+    "no_named_nonprimitive_rule": true,
+    "no_legacy_interpreter_or_conversion_veneer": true,
+    "dynamic_prestart_rejection": true,
+    "roots_and_heap_cleanup_proved": true,
+    "broad_admission_improved": true,
+    "production_selection_changed": false
+  },
+  "live_route_retained": true,
+  "production_selection_changed": false,
+  "required_next_lane": "M5CF-general-union-injection-assignability-feasibility",
+  "exclusions": [
+    "legacy interpreter fallback",
+    "runtime.Value conversion veneer",
+    "named-container or non-primitive nominal special case",
+    "benchmark-specific lowering",
+    "broad execution-context ABI change",
+    "default semantic-bytecode cutover",
+    "WASM"
+  ]
+}

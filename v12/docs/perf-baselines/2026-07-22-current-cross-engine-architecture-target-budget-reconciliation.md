@@ -13,16 +13,16 @@ far too small to close even the smallest modeled VM target gap.
 
 | Mode | Rows | Meets | Misses | Excess seconds | Share |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| compiled | 66 | 9 | 57 | 5.950737 | 2.17% |
-| bytecode | 66 | 4 | 62 | 268.726526 | 97.83% |
+| compiled | 66 | 9 | 57 | 3.631684 | 1.50% |
+| bytecode | 66 | 4 | 62 | 238.689368 | 98.50% |
 
-The full 132-row frontier has 119 misses and 274.677263 seconds above its aggregate target. Bytecode owns 97.83% of that gap.
+The full 132-row frontier has 119 misses and 242.321053 seconds above its aggregate target. Bytecode owns 98.50% of that gap.
 
 ## Optimistic architecture bounds
 
 | Engine | Unlike applications | Favorable assumption | Best remaining requirement | Decision |
 | --- | ---: | --- | ---: | --- |
-| bytecode | 6 | all transport free (at most 1.80x) | 10.83x | `no-go-register-representation-only` |
+| bytecode | 6 | all transport free (at most 1.80x) | 10.20x | `no-go-register-representation-only` |
 | compiled | 5 | largest exact local owner free | 3.60x | `no-go-current-compiled-architecture-mechanism` |
 
 These are upper-bound planning models, not timing claims. They omit replacement,
@@ -34,14 +34,14 @@ experiment as the next tranche.
 
 | Group | Misses | Excess seconds | Disposition |
 | --- | ---: | ---: | --- |
-| `bytecode-portable-workload-admission` | 5 | 87.373158 | `closed-no-shared-leaf` |
-| `bytecode-text-map` | 10 | 77.555789 | `closed-rejected-candidate` |
-| `bytecode-regex` | 6 | 23.836947 | `closed-rejected-candidate` |
-| `bytecode-float-numeric` | 4 | 21.764947 | `closed-rejected-candidate` |
-| `bytecode-concurrency` | 23 | 21.192316 | `closed-no-shared-leaf` |
-| `bytecode-wide-numeric` | 3 | 18.177579 | `closed-rejected-candidate` |
-| `bytecode-iterator-control` | 8 | 12.847579 | `closed-no-shared-leaf` |
-| `bytecode-byte-output` | 3 | 5.978211 | `closed-no-shared-leaf` |
+| `bytecode-portable-workload-admission` | 5 | 77.066737 | `closed-no-shared-leaf` |
+| `bytecode-text-map` | 10 | 67.899789 | `closed-rejected-candidate` |
+| `bytecode-regex` | 6 | 23.984000 | `closed-rejected-candidate` |
+| `bytecode-concurrency` | 23 | 17.954105 | `closed-no-shared-leaf` |
+| `bytecode-wide-numeric` | 3 | 17.914105 | `closed-rejected-candidate` |
+| `bytecode-float-numeric` | 4 | 16.098105 | `closed-rejected-candidate` |
+| `bytecode-iterator-control` | 8 | 12.597474 | `closed-no-shared-leaf` |
+| `bytecode-byte-output` | 3 | 5.175053 | `closed-no-shared-leaf` |
 
 ## Next recommendation
 

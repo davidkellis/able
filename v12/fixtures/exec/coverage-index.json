@@ -321,6 +321,16 @@
     "focus": "nested spawn preserves future results while tasks call native channel helpers"
   },
   {
+    "id": "exec/12_10_shared_reference_happens_before",
+    "status": "seeded",
+    "spec_sections": [
+      "12.1.1",
+      "12.3",
+      "12.5"
+    ],
+    "focus": "channel alias identity and Future completion publish live nominal field mutations"
+  },
+  {
     "id": "exec/09_04_methods_ufcs_basics",
     "status": "seeded",
     "spec_sections": [
@@ -2034,6 +2044,25 @@
       "11.1"
     ],
     "focus": "explicit return exits the function from nested blocks and supports void returns"
+  },
+  {
+    "id": "exec/07_03_declared_void_implicit_coercion",
+    "status": "seeded",
+    "spec_sections": [
+      "4.2",
+      "7.1.1-7.1.3"
+    ],
+    "focus": "declared void discards an implicit final value while preserving its side effects"
+  },
+  {
+    "id": "exec/07_03_declared_void_explicit_coercion",
+    "status": "seeded",
+    "spec_sections": [
+      "4.2",
+      "7.3",
+      "11.1"
+    ],
+    "focus": "declared void evaluates and discards an explicit return expression"
   },
   {
     "id": "exec/07_04_trailing_lambda_method_syntax",

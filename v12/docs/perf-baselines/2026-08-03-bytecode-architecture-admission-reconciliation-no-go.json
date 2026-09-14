@@ -1,0 +1,147 @@
+{
+  "kind": "able-bytecode-architecture-admission-reconciliation-no-go",
+  "schema_version": 1,
+  "date": "2026-08-03",
+  "decision": "retain-source-current-evidence-no-architecture-implementation-admitted",
+  "artifacts": {
+    "repository_commit": "f1c8a926f683a01199769f413f8c92597a1420aa",
+    "repository_dirty": true,
+    "stdlib_commit": "219eff222c28406487231713753641bc49ee5b9a",
+    "stdlib_dirty": true,
+    "spec_sha256": "2dbcd78914900066394fb363ecd9a66182504a056aa7e1834b0c510b04c411c1",
+    "performance_frontier_evidence_sha256": "06c27bfe9d366db316192c542968634b082984462339b450b30c34dd7aa2647d",
+    "bytecode_architecture_budget_sha256": "947e910a97727863a8c11090e70594a5144c062a45f8b5170d42cea3ead85260",
+    "semantic_region_feasibility_sha256": "07f23ef1b4bb4610504fa325b2660af53db2d27097cb25494836864efad166a5",
+    "native_hot_tier_budget_sha256": "b5dbbb00aebd9e64fcc959e9090e9d6f05ecc8f95b60e347f62c3c7cb75a343e",
+    "cross_engine_structural_strategy_sha256": "85fb6c2cdabb56440bfc5304dffa554d81af4d1fb46a52fec2b7c1460b40d5e0",
+    "portable_backend_adr_sha256": "e620342453a430937731c056911ed7985a3290f376dfd0d217cb2d5aadb6f016",
+    "shared_runtime_semantic_abi_sha256": "5b4d065567143f5d7ed55092f5952e53efebb9a6a7eed3d3ec23ae15615e1d3c",
+    "shared_runtime_closed_region_sha256": "9a329a8507bafc0bd0d1f3ef81d477b40438707951409af5ab27076be2d81a85",
+    "cross_engine_architecture_budget_sha256": "fa628675f6a72f1749429fbee9576dd7c60da40b1c91b09218c68ab6fcfeff94"
+  },
+  "current_frontier": {
+    "selected_rows": 132,
+    "bytecode_rows": 66,
+    "compiled_rows": 66,
+    "target_meets": 13,
+    "target_misses": 119,
+    "bytecode_target_meets": 4,
+    "bytecode_target_misses": 62,
+    "bytecode_target_excess_seconds": 238.689368426,
+    "compiled_target_excess_seconds": 3.63168420557897,
+    "total_target_excess_seconds": 242.32105263157897,
+    "bytecode_excess_share_percent": 98.501292,
+    "actionable_groups": 0
+  },
+  "architecture_classes": [
+    {
+      "class": "typed-or-register-representation",
+      "decision": "no-go-register-representation-only",
+      "unlike_families": 6,
+      "dynamic_operations": 246759975,
+      "transport_share_percent": 36.204752,
+      "optimistic_uniform_cost_transport_speedup": 1.796096,
+      "minimum_remaining_target_speedup_after_free_transport": 10.201106,
+      "empirical_gates": 3,
+      "empirical_gates_rejected": 3,
+      "implementation_admitted": false
+    },
+    {
+      "class": "go-semantic-region-tier",
+      "decision": "no-go-current-semantic-region-tier",
+      "current_semantic_candidates": 0,
+      "prototype_applications": 3,
+      "prototype_regressions": 3,
+      "rankable_current_region_rows": 4,
+      "modeled_target_closures": 0,
+      "implementation_admitted": false
+    },
+    {
+      "class": "native-hot-tier",
+      "decision": "no-go-native-tier-prototype-current-evidence",
+      "compiled_native_proxy_excess_reduction_percent": 93.742406,
+      "proxy_target_meets": 41,
+      "proxy_target_misses": 25,
+      "eligible_hot_function_classes": 0,
+      "contract_eligible_hot_functions": 0,
+      "selected_backends": 0,
+      "implementation_admitted": false
+    },
+    {
+      "class": "portable-foreign-backend",
+      "decision": "close-portable-foreign-backend-under-current-runtime-contract",
+      "maximum_static_primitive_span": 7,
+      "contract_eligible_hot_functions": 0,
+      "selected_backends": 0,
+      "implementation_admitted": false
+    },
+    {
+      "class": "shared-runtime-closed-region",
+      "decision": "close-shared-runtime-production-migration-no-three-unlike-closed-cut",
+      "material_modeled_rows": 5,
+      "bounded_adapter_free_rows": 1,
+      "bounded_unlike_families": 1,
+      "minimum_unlike_families": 3,
+      "wholesale_interpreter_runtime_cuts": 4,
+      "implementation_admitted": false
+    }
+  ],
+  "latest_dynamic_evidence": {
+    "unlike_applications_profiled": 9,
+    "local_owner_selected": false,
+    "exact_shared_micro_regions_tested": 3,
+    "exact_shared_micro_regions_retained": 0,
+    "store_discard_instruction_reduction_percent": 6.97,
+    "store_discard_broad_gate": "rejected",
+    "store_backedge_broad_gate": "rejected",
+    "pop_backedge_broad_gate": "rejected",
+    "three_application_owner_refresh_candidate_selected": false
+  },
+  "admission_gate": {
+    "material_in_at_least_three_unlike_applications": false,
+    "bounded_execution_unit_defined": false,
+    "single_semantic_runtime_preserved": false,
+    "executable_backend_selected": false,
+    "avoids_repeated_compiled_interpreter_boundaries": false,
+    "general_mechanism_selected": false,
+    "candidate_admitted": false,
+    "reason": "Every bounded current architecture class is quantitatively insufficient or empirically rejected. The performance-capable native proxy has no contract-eligible execution unit or selected executable backend, while the shared-runtime alternative requires wholesale interpreter ownership in four of five material rows."
+  },
+  "retained": {
+    "source_current_generated_evidence": true,
+    "reconciliation_record": true,
+    "compiler": false,
+    "runtime": false,
+    "interpreter": false,
+    "bytecode_vm": false,
+    "stdlib": false,
+    "language": false,
+    "benchmark": false,
+    "dependency": false,
+    "wasm": false
+  },
+  "verification": {
+    "focused_python_tests": 60,
+    "focused_python_tests_passed": 60,
+    "architecture_chain_nodes_current": 5,
+    "closure_ledger_count": 23,
+    "closure_ledger_invalidated": 0,
+    "closure_selector_count": 0,
+    "checked_generators_passed": 9,
+    "json_validation_passed": true,
+    "git_diff_check_passed": true
+  },
+  "cleanup": {
+    "disk_backed_workspace_kib_before_removal": 564,
+    "workspace_removed": true,
+    "workspace_pointer_removed": true,
+    "direct_ram_backed_tmp_able_directories_remaining": 0,
+    "recoverable": false
+  },
+  "next": {
+    "kind": "evidence-triggered-bytecode-performance-hold-and-maintainer-architecture-decision",
+    "why": "Current local, micro-region, register, semantic-region, native-tier, portable-backend, and bounded shared-runtime routes admit no general implementation under the governing constraints.",
+    "entails": "Keep the closure ledger source-current and resume implementation only when checked source or profile evidence invalidates a closure, or when a maintainer explicitly authorizes a concrete architecture expansion such as an executable foreign backend, a broader interpreter-instance runtime migration, or a revised performance target.",
+    "importance": "This prevents repeated no-go experiments and unapproved second-runtime or boundary-heavy work while making the remaining product-level decision explicit."
+  }
+}

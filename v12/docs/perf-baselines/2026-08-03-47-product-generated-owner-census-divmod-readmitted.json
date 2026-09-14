@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "kind": "able-v12-compiled-generated-owner-census",
+  "date": "2026-08-03",
+  "decision": "readmit_general_signed_divmod_experiment",
+  "production_code_retained": false,
+  "scope": {
+    "stable_strict_applications": 47,
+    "strict_build_argument": "--no-fallbacks",
+    "timing_cohorts_per_application": 2,
+    "timed_processes": 94,
+    "verified_timed_processes": 94,
+    "profiled_applications": 13,
+    "verified_profile_processes": 560
+  },
+  "resource_policy": {
+    "workspace": "disk-backed /var/tmp",
+    "execution": "serialized",
+    "cpu_affinity_pool": "12-15",
+    "systemd_memory_max": "6G",
+    "systemd_memory_swap_max": "6G",
+    "gomaxprocs": 1,
+    "gomemlimit": "1GiB",
+    "gogc": 50,
+    "task_files_in_ram_backed_tmp": false,
+    "memory_kills_observed": 0,
+    "memory_warnings_observed": 0
+  },
+  "strict_dependency_audit": {
+    "applications_checked": 47,
+    "interpreter_dependencies": 0,
+    "applications_with_96_packages": 46,
+    "applications_with_119_packages": 1,
+    "119_package_application": "base64"
+  },
+  "retained_corpus_evidence": {
+    "report_sha256": "c408fa0650051833024def4f31b3ad60cdb44ba271f263e90c86d1d309da76a2",
+    "dependency_ledger_sha256": "f3e2b1e3535f0b3d6181175e0abb3817f215c8250b062420e80bfacc0282f13c",
+    "profile_status_sha256": "8fa239e3288a71dfee58916edb5b3817b4754f295e28ef6f82e4186fa5ed601d",
+    "profile_hash_ledger_sha256": "320e3cd07367ea74aeee20daec98433abc8b4014bac98d8c81265c03c63e2599"
+  },
+  "profiles": [
+    {
+      "application": "fib",
+      "runs": 3,
+      "merged_cpu_seconds": 11.08,
+      "sha256": "c0c641721d71af2d8122cd658564ebc0fbbad5454d03c15018cb1662f67c3c01"
+    },
+    {
+      "application": "binarytrees",
+      "runs": 3,
+      "merged_cpu_seconds": 90.94,
+      "sha256": "871ca05f1d905657dec0a0be672a59d5354db8ebf2259f97a0672c2888dd58d4"
+    },
+    {
+      "application": "matrixmultiply",
+      "runs": 3,
+      "merged_cpu_seconds": 3.66,
+      "sha256": "0e0043f59084b82a36df630f273db5cde5eec616d6d5c102e10a5bdf95c4def0"
+    },
+    {
+      "application": "quicksort",
+      "runs": 3,
+      "merged_cpu_seconds": 5.35,
+      "sha256": "e9074cb7c61e5bf3ab59a90275af0375788ec0859ac6c862cca018436bd67316"
+    },
+    {
+      "application": "sudoku_masks",
+      "runs": 3,
+      "merged_cpu_seconds": 4.48,
+      "sha256": "dee4f3d52addb8ce9f574a92bb6ca7970edc81af58f12f0e5efc3afc23abdad4"
+    },
+    {
+      "application": "base64",
+      "runs": 3,
+      "merged_cpu_seconds": 6.66,
+      "sha256": "66ded6761d8d876146a7bb74589005e0eb5828d459eeca65708b152a7007ca1d"
+    },
+    {
+      "application": "json",
+      "runs": 3,
+      "merged_cpu_seconds": 1.79,
+      "sha256": "c72dfffbe3d82245b82e7372e1c05befc242a96806dde711558390c738f1889d"
+    },
+    {
+      "application": "monte_carlo_pi",
+      "runs": 10,
+      "merged_cpu_seconds": 1.38,
+      "sha256": "2e64e1e1a0f3e342988e516f4f7b689428b708c01c104351bed08ccdd4c9c6a9"
+    },
+    {
+      "application": "tapelang_alphabet",
+      "runs": 3,
+      "merged_cpu_seconds": 11.15,
+      "sha256": "d24ea674217bdfd3df8f032f524e997b717a9abec566cfb16626f3eaadc9acae"
+    },
+    {
+      "application": "versioned_telemetry_pipeline",
+      "runs": 3,
+      "merged_cpu_seconds": 3.52,
+      "sha256": "688d3f3669611f3e7878eae5b562f34773ddca9b6e0e9ae61e73245321286b7e"
+    },
+    {
+      "application": "k_nucleotide",
+      "runs": 3,
+      "merged_cpu_seconds": 3.87,
+      "sha256": "1139ed6712cdc7d1ba69c276ca0577ba27713f561bdf145089c6bf27ecea892c"
+    },
+    {
+      "application": "binary_event_log",
+      "runs": 20,
+      "merged_cpu_seconds": 2.64,
+      "sha256": "b77a46b4f9d7f59e8794ccff3a4a5d8689359b233c6f31336d961c3c8bb1ddb6"
+    },
+    {
+      "application": "concurrent_tree_folds",
+      "runs": 500,
+      "merged_cpu_seconds": 0.68,
+      "sha256": "f449c5f08197952a5a93b979116ebf0d015a3209e3e930beb2dbd46989680ddd"
+    }
+  ],
+  "admission_rule": {
+    "minimum_flat_cpu_percent": 5.0,
+    "minimum_unlike_applications": 3,
+    "exact_owner_required": true,
+    "general_rule_required": true
+  },
+  "admitted_owner": {
+    "symbol": "main.__able_divmod_signed",
+    "classification": "generated primitive signed Euclidean divmod helper",
+    "applications": [
+      {
+        "application": "sudoku_masks",
+        "flat_cpu_seconds": 0.67,
+        "merged_cpu_seconds": 4.48,
+        "flat_cpu_percent": 14.96,
+        "application_call_sites": 2,
+        "primitive_width": "i32"
+      },
+      {
+        "application": "monte_carlo_pi",
+        "flat_cpu_seconds": 0.25,
+        "merged_cpu_seconds": 1.38,
+        "flat_cpu_percent": 18.12,
+        "application_call_sites": 2,
+        "primitive_width": "i64"
+      },
+      {
+        "application": "versioned_telemetry_pipeline",
+        "flat_cpu_seconds": 0.87,
+        "merged_cpu_seconds": 3.52,
+        "flat_cpu_percent": 24.72,
+        "application_call_sites": 17,
+        "primitive_width": "i32 and i64"
+      },
+      {
+        "application": "binary_event_log",
+        "flat_cpu_seconds": 0.24,
+        "merged_cpu_seconds": 2.64,
+        "flat_cpu_percent": 9.09,
+        "application_call_sites": 9,
+        "primitive_width": "checked signed primitives"
+      },
+      {
+        "application": "concurrent_tree_folds",
+        "flat_cpu_seconds": 0.05,
+        "merged_cpu_seconds": 0.68,
+        "flat_cpu_percent": 7.35,
+        "application_call_sites": 21,
+        "primitive_width": "i32 and i64"
+      }
+    ],
+    "new_cross_program_evidence": [
+      "sudoku_masks",
+      "monte_carlo_pi"
+    ],
+    "prior_negative_controls": [
+      "binary_event_log",
+      "concurrent_tree_folds"
+    ]
+  },
+  "non_admitted_owners": [
+    {
+      "owner_family": "primitive HashMap key equality and hashing bridge",
+      "applications": [
+        "k_nucleotide",
+        "binary_event_log"
+      ],
+      "reason": "material in only two unlike applications; named-container compiler rules are forbidden"
+    },
+    {
+      "owner_family": "application-native bodies",
+      "applications": [
+        "fib",
+        "matrixmultiply",
+        "quicksort",
+        "tapelang_alphabet"
+      ],
+      "reason": "already native Go work rather than a shared avoidable generated/runtime owner"
+    },
+    {
+      "owner_family": "host library work",
+      "applications": [
+        "base64",
+        "json"
+      ],
+      "reason": "native Go standard-library work rather than an Able lowering boundary"
+    },
+    {
+      "owner_family": "allocation and Go GC",
+      "applications": [
+        "binarytrees"
+      ],
+      "reason": "one application and an already closed route"
+    }
+  ],
+  "semantic_reference_status": {
+    "sudoku_masks": "existing isolated semantics-matched Go control",
+    "versioned_telemetry_pipeline": "existing isolated semantics-matched Go control",
+    "monte_carlo_pi": "missing; public Go uses math/rand and math.Hypot while Able uses a deterministic signed-i64 recurrence"
+  },
+  "next_tranche": {
+    "objective": "Build the Monte Carlo semantic Go control, reinstate the general primitive signed Euclidean divmod candidate, and run a balanced A/B/reference gate.",
+    "applications": [
+      "sudoku_masks",
+      "monte_carlo_pi",
+      "versioned_telemetry_pipeline"
+    ],
+    "negative_controls": [
+      "binary_event_log",
+      "concurrent_tree_folds"
+    ],
+    "minimum_balanced_pairs_per_application": 5,
+    "preferred_balanced_pairs_per_application": 9,
+    "retention_gate": "All three newly admitted target applications must show repeatable material improvement without semantic, allocation, compile-time, or negative-control regression."
+  }
+}

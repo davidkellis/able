@@ -1,0 +1,130 @@
+{
+  "kind": "able-semanticruntime-m5cf-general-range-expression-feasibility",
+  "schema_version": 1,
+  "decision": "authorize-live-general-range-expression-program-image-implementation",
+  "starting_gap": {
+    "reachable_rejection_rows": 6,
+    "source_range_sites": 10,
+    "programs": 6,
+    "fixture_families": 5,
+    "category": "unsupported-ast-node",
+    "general_owner": "ast-node-rangeexpression"
+  },
+  "source_inventory": {
+    "inclusive_sites": 8,
+    "exclusive_sites": 2,
+    "ascending_sites": 8,
+    "descending_sites": 2,
+    "negative_start_sites": 1,
+    "stored_range_value_sites": 1,
+    "direct_for_loop_sites": 9
+  },
+  "model": {
+    "encoding_magic": "ARM1",
+    "encoded_bytes": 468,
+    "endpoint_expression_records": 6,
+    "range_protocol_records": 1,
+    "sites": 11,
+    "static_sites": 10,
+    "dynamic_sites": 1,
+    "integer_formats_representable": 13,
+    "endpoint_evaluation": "start once, then end once",
+    "direction": "derived from the typed endpoint comparison",
+    "step": "typed positive or negative one; not an encoded AST or named range value",
+    "inclusive_dispatch": "numeric frozen Range protocol target",
+    "exclusive_dispatch": "separate numeric frozen Range protocol target",
+    "value_carriers": "existing immediate Integer cells or indirect WideScalar cells",
+    "result_and_loop_surface": "existing iterable/Array cells and ordinary loop consumption behind the selected protocol target",
+    "limit_cases": [
+      "i8 maximum",
+      "i8 minimum descending",
+      "u8 maximum",
+      "equal exclusive bounds",
+      "i128 maximum",
+      "u128 maximum"
+    ],
+    "deterministic_binary_round_trip": true,
+    "representation": {
+      "numeric_fields_only": true,
+      "ast_or_legacy_value_field": false,
+      "go_callback_field": false,
+      "any_field": false,
+      "named_range_factory_rule": false,
+      "named_kernel_range_rule": false,
+      "named_container_or_nonprimitive_nominal_rule": false
+    }
+  },
+  "unlike_fixture_gate": {
+    "repeated_model_runs": 3,
+    "repeated_parity_runs": 3,
+    "distinct_programs": 6,
+    "distinct_families": 5,
+    "programs": [
+      "06_01_compiler_for_loop",
+      "06_02_bytecode_unary_range_cast",
+      "08_01_control_flow_fizzbuzz",
+      "08_02_numeric_sum_loop",
+      "08_02_range_inclusive_exclusive",
+      "11_00_errors_match_loop_combo"
+    ]
+  },
+  "corpus_admission": {
+    "inventoried_fixtures": 284,
+    "flow_functions": 29133,
+    "preflight_functions": 124,
+    "reachable_rejections": 76,
+    "unreachable_rejections": 48,
+    "required_unresolved_call_features": 88,
+    "changed": false
+  },
+  "benchmark_admission": {
+    "current_external_applications": 66,
+    "successful_image_audits": 19,
+    "applications_with_preexisting_image_audit_errors": 47,
+    "newly_admitted_applications": 0,
+    "comparison_required": false,
+    "reason": "M5CF adds no live lowering, image, executor, or engine-selection change, so no external execution path changes."
+  },
+  "verification": {
+    "model_codec_inventory_and_limit_tests_three_runs": true,
+    "six_witness_treewalker_bytecode_parity_three_runs": true,
+    "all_284_fixtures_in_16_parity_batches": true,
+    "semantic_abi_runtime_and_driver_packages": true,
+    "typechecker_range_and_cli_selection_gates": true,
+    "canonical_stdlib_treewalker_and_bytecode_suites": true,
+    "m5ci_representative_corpus_and_benchmark_reports_unchanged": true,
+    "source_files_under_1000_lines": true
+  },
+  "gates": {
+    "exact_residual_census_inventoried": true,
+    "one_general_range_owner": true,
+    "ast_free_numeric_records": true,
+    "deterministic_encoding": true,
+    "range_protocol_dispatch_preserved": true,
+    "inclusive_exclusive_and_direction_coverage": true,
+    "stored_value_and_direct_loop_coverage": true,
+    "start_before_end_single_evaluation_proved": true,
+    "integer_limit_termination_without_wrap_proved": true,
+    "wide_integer_root_tracing_proved": true,
+    "enumerated_roots": true,
+    "cleanup_proved": true,
+    "dynamic_preflight_proved": true,
+    "zero_ordinary_crossings": true,
+    "six_program_five_family_parity_repeated": true,
+    "full_fixture_parity_batched": true,
+    "production_selection_unchanged": true,
+    "execution_code_retained": false
+  },
+  "production_selection_changed": false,
+  "live_route_retained": false,
+  "required_next_lane": "M5RI-live-general-range-expression-program-image-implementation",
+  "exclusions": [
+    "live program-image or executor change in M5CF",
+    "RangeFactory or KernelRange named-type special case",
+    "legacy interpreter callback",
+    "runtime.Value conversion veneer",
+    "benchmark-specific lowering",
+    "default semantic-bytecode cutover",
+    "WASM"
+  ]
+}

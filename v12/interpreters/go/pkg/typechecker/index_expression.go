@@ -27,6 +27,7 @@ func (c *Checker) checkIndexExpression(env *Environment, expr *ast.IndexExpressi
 
 	indexDiags, indexType := c.checkExpression(env, expr.Index)
 	diags = append(diags, indexDiags...)
+	c.recordProtocolImplementation(expr, objectType, "Index")
 
 	switch ty := objectType.(type) {
 	case ArrayType:
@@ -163,7 +164,13 @@ func (c *Checker) checkIndexExpression(env *Environment, expr *ast.IndexExpressi
 	return diags, result
 }
 
-func (c *Checker) checkIndexAssignment(env *Environment, expr *ast.IndexExpression, valueType Type, op ast.AssignmentOperator) []Diagnostic {
+func (c *Checker) checkIndexAssignment(
+	env *Environment,
+	assignment *ast.AssignmentExpression,
+	expr *ast.IndexExpression,
+	valueType Type,
+	op ast.AssignmentOperator,
+) []Diagnostic {
 	if expr == nil {
 		return nil
 	}
@@ -173,6 +180,8 @@ func (c *Checker) checkIndexAssignment(env *Environment, expr *ast.IndexExpressi
 
 	indexDiags, indexType := c.checkExpression(env, expr.Index)
 	diags = append(diags, indexDiags...)
+	c.recordProtocolImplementation(expr, objectType, "Index")
+	c.recordProtocolImplementation(assignment, objectType, "IndexMut")
 
 	if op == ast.AssignmentDeclare {
 		diags = append(diags, Diagnostic{

@@ -1,0 +1,5106 @@
+{
+  "kind": "able-semanticruntime-m5rc-corpus-rejection-census",
+  "schema_version": 1,
+  "decision": "authorize-general-owner-feasibility-no-execution-change",
+  "corpus": {
+    "inventoried_fixtures": 284,
+    "typecheck_diagnostic_fixtures": 10,
+    "source_backed_executable_fixtures": 274,
+    "attempted_executable_fixtures": 274,
+    "loaded_fixtures": 274,
+    "typechecked_fixtures": 244,
+    "frozen_fixtures": 204,
+    "flow_functions": 29139,
+    "preflight_functions": 118,
+    "reachable_rejections": 70,
+    "unreachable_rejections": 48,
+    "required_unresolved_call_features": 88,
+    "explicit_dynamic_import_features": 5,
+    "unresolved_dynamic_call_features": 82,
+    "eligible_unresolved_call_features": 1,
+    "batch_size": 16
+  },
+  "programs": [
+    {
+      "name": "02_lexical_comments_identifiers",
+      "family": "02",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 3
+    },
+    {
+      "name": "03_blocks_expr_separation",
+      "family": "03",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_01_type_inference_constraints",
+      "family": "04_01",
+      "functions": 135,
+      "flow_functions": 134,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_02_primitives_truthiness_numeric",
+      "family": "04_02",
+      "functions": 143,
+      "flow_functions": 143,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_02_primitives_truthiness_numeric_diag",
+      "family": "04_02",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_03_type_expression_syntax",
+      "family": "04_03",
+      "functions": 132,
+      "flow_functions": 131,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_04_reserved_underscore_types",
+      "family": "04_04",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_05_01_struct_singleton_usage",
+      "family": "04_05",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_05_02_struct_named_update_mutation",
+      "family": "04_05",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_05_03_struct_positional_named_tuple",
+      "family": "04_05",
+      "functions": 130,
+      "flow_functions": 129,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_05_04_struct_literal_generic_inference",
+      "family": "04_05",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_06_01_union_payload_patterns",
+      "family": "04_06",
+      "functions": 132,
+      "flow_functions": 131,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_06_02_nullable_truthiness",
+      "family": "04_06",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_06_03_union_construction_result_option",
+      "family": "04_06",
+      "functions": 145,
+      "flow_functions": 144,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_06_04_union_guarded_match_exhaustive",
+      "family": "04_06",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_06_04_union_guarded_match_exhaustive_diag",
+      "family": "04_06",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_07_02_alias_generic_substitution",
+      "family": "04_07",
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_07_03_alias_scope_visibility_imports",
+      "family": "04_07",
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_07_04_alias_methods_impls_interaction",
+      "family": "04_07",
+      "functions": 135,
+      "flow_functions": 135,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_07_05_alias_recursion_termination",
+      "family": "04_07",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_07_06_alias_reexport_methods_impls",
+      "family": "04_07",
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "04_07_types_alias_union_generic_combo",
+      "family": "04_07",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "05_00_mutability_declaration_vs_assignment",
+      "family": "05_00",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "05_02_array_nested_patterns",
+      "family": "05_02",
+      "functions": 130,
+      "flow_functions": 129,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "05_02_identifier_wildcard_typed_patterns",
+      "family": "05_02",
+      "functions": 130,
+      "flow_functions": 129,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "05_02_struct_pattern_rename_typed",
+      "family": "05_02",
+      "functions": 130,
+      "flow_functions": 129,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "05_03_assignment_evaluation_order",
+      "family": "05_03",
+      "functions": 131,
+      "flow_functions": 130,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_bytecode_map_spread",
+      "family": "06_01",
+      "functions": 183,
+      "flow_functions": 182,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_array_struct_literal",
+      "family": "06_01",
+      "functions": 163,
+      "flow_functions": 163,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_assignment_pattern_errors",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 129,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_assignment_pattern_positional_mismatch",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 129,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_assignment_pattern_rest_mismatch",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 129,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_assignment_pattern_typed_mismatch",
+      "family": "06_01",
+      "functions": 183,
+      "flow_functions": 182,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_await_future",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_bitwise_shift",
+      "family": "06_01",
+      "functions": 135,
+      "flow_functions": 135,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_bound_method_value",
+      "family": "06_01",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_breakpoint",
+      "family": "06_01",
+      "functions": 131,
+      "flow_functions": 130,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_compound_assignment",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_compound_assignment_overflow",
+      "family": "06_01",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_division_by_zero",
+      "family": "06_01",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_division_ops",
+      "family": "06_01",
+      "functions": 139,
+      "flow_functions": 139,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_divmod",
+      "family": "06_01",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_divmod_overflow",
+      "family": "06_01",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_dynamic_member_access",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_ensure_error_passthrough",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_for_loop",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_for_loop_pattern",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 129,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_for_loop_pattern_guard",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 129,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_for_loop_pattern_mismatch",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 129,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_for_loop_struct_pattern",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 129,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_for_loop_typed_pattern",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 129,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_for_loop_typed_pattern_mismatch",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 129,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_if_block_exprs",
+      "family": "06_01",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_index_assignment",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_index_assignment_value",
+      "family": "06_01",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_index_statement",
+      "family": "06_01",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_integer_overflow",
+      "family": "06_01",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_integer_overflow_mul",
+      "family": "06_01",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_integer_overflow_sub",
+      "family": "06_01",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_iterator_literal",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_lambda_closure",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_loops",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_map_literal",
+      "family": "06_01",
+      "functions": 184,
+      "flow_functions": 183,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_map_literal_spread",
+      "family": "06_01",
+      "functions": 183,
+      "flow_functions": 182,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_map_literal_typed",
+      "family": "06_01",
+      "functions": 183,
+      "flow_functions": 182,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_member_assignment",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_method_call",
+      "family": "06_01",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_nullable_param",
+      "family": "06_01",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_nullable_return",
+      "family": "06_01",
+      "functions": 131,
+      "flow_functions": 130,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_or_else",
+      "family": "06_01",
+      "functions": 133,
+      "flow_functions": 132,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_or_else_error_union",
+      "family": "06_01",
+      "functions": 133,
+      "flow_functions": 132,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_or_else_mixed",
+      "family": "06_01",
+      "functions": 131,
+      "flow_functions": 130,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_or_else_struct_mix",
+      "family": "06_01",
+      "functions": 131,
+      "flow_functions": 130,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_pipe",
+      "family": "06_01",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_placeholder_lambda",
+      "family": "06_01",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_pow_negative_exponent",
+      "family": "06_01",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_pow_overflow",
+      "family": "06_01",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_raise_non_error",
+      "family": "06_01",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_result_return",
+      "family": "06_01",
+      "functions": 131,
+      "flow_functions": 130,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_safe_navigation",
+      "family": "06_01",
+      "functions": 133,
+      "flow_functions": 132,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 2
+    },
+    {
+      "name": "06_01_compiler_shift_out_of_range",
+      "family": "06_01",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_spawn_await",
+      "family": "06_01",
+      "functions": 164,
+      "flow_functions": 164,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_string_interpolation",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_string_interpolation_display",
+      "family": "06_01",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_struct_param_bridge",
+      "family": "06_01",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_struct_positional",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 129,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_struct_update",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_type_qualified_method",
+      "family": "06_01",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_unary_overflow",
+      "family": "06_01",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_union_param",
+      "family": "06_01",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_union_return",
+      "family": "06_01",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_compiler_verbose_anonymous_fn",
+      "family": "06_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_literals_array_map_inference",
+      "family": "06_01",
+      "functions": 183,
+      "flow_functions": 182,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_01_literals_numeric_contextual",
+      "family": "06_01",
+      "functions": 134,
+      "flow_functions": 133,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_02_block_expression_value_scope",
+      "family": "06_02",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_02_bytecode_unary_range_cast",
+      "family": "06_02",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_03_cast_error_payload_recovery",
+      "family": "06_03",
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_03_cast_semantics",
+      "family": "06_03",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_03_cast_unproven_interface",
+      "family": "06_03",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_03_fixed_integer_alternative_arithmetic",
+      "family": "06_03",
+      "functions": 140,
+      "flow_functions": 140,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_03_operator_overloading_interfaces",
+      "family": "06_03",
+      "functions": 134,
+      "flow_functions": 134,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_03_operator_precedence_associativity",
+      "family": "06_03",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_03_safe_navigation_nil_short_circuit",
+      "family": "06_03",
+      "functions": 134,
+      "flow_functions": 133,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 2
+    },
+    {
+      "name": "06_04_function_call_eval_order_trailing_lambda",
+      "family": "06_04",
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_05_control_flow_expr_value",
+      "family": "06_05",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_07_generator_yield_iterator_end",
+      "family": "06_07",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_07_iterator_pipeline",
+      "family": "06_07",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_08_array_ops_mutability",
+      "family": "06_08",
+      "functions": 163,
+      "flow_functions": 163,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_09_lexical_trailing_commas_line_join",
+      "family": "06_09",
+      "functions": 164,
+      "flow_functions": 164,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_10_dynamic_metaprogramming_package_object",
+      "family": "06_10",
+      "functions": 130,
+      "flow_functions": 129,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 4
+    },
+    {
+      "name": "06_11_truthiness_boolean_context",
+      "family": "06_11",
+      "functions": 143,
+      "flow_functions": 143,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_12_02_stdlib_array_helpers",
+      "family": "06_12",
+      "functions": 163,
+      "flow_functions": 163,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_12_03_stdlib_numeric_ratio_divmod",
+      "family": "06_12",
+      "functions": 243,
+      "flow_functions": 235,
+      "preflight_functions": 8,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 7,
+      "required_unresolved_call_features": 3
+    },
+    {
+      "name": "06_12_06_stdlib_numbers_int128",
+      "family": "06_12",
+      "functions": 290,
+      "flow_functions": 282,
+      "preflight_functions": 8,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 7,
+      "required_unresolved_call_features": 4
+    },
+    {
+      "name": "06_12_07_stdlib_numbers_uint128",
+      "family": "06_12",
+      "functions": 295,
+      "flow_functions": 287,
+      "preflight_functions": 8,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 7,
+      "required_unresolved_call_features": 5
+    },
+    {
+      "name": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "functions": 299,
+      "flow_functions": 289,
+      "preflight_functions": 10,
+      "reachable_rejections": 2,
+      "unreachable_rejections": 8,
+      "required_unresolved_call_features": 11
+    },
+    {
+      "name": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "functions": 329,
+      "flow_functions": 321,
+      "preflight_functions": 8,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 7,
+      "required_unresolved_call_features": 14
+    },
+    {
+      "name": "06_12_10_stdlib_collections_list_vector",
+      "family": "06_12",
+      "functions": 218,
+      "flow_functions": 216,
+      "preflight_functions": 2,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 1,
+      "required_unresolved_call_features": 10
+    },
+    {
+      "name": "06_12_11_stdlib_collections_tree_map_set",
+      "family": "06_12",
+      "functions": 197,
+      "flow_functions": 196,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_12_12_stdlib_collections_persistent_map_set",
+      "family": "06_12",
+      "functions": 239,
+      "flow_functions": 229,
+      "preflight_functions": 10,
+      "reachable_rejections": 9,
+      "unreachable_rejections": 1,
+      "required_unresolved_call_features": 4
+    },
+    {
+      "name": "06_12_14_stdlib_collections_linked_list_lazy_seq",
+      "family": "06_12",
+      "functions": 201,
+      "flow_functions": 199,
+      "preflight_functions": 2,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 1,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_12_15_stdlib_collections_hash_map_set",
+      "family": "06_12",
+      "functions": 215,
+      "flow_functions": 212,
+      "preflight_functions": 3,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 2,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_12_16_stdlib_collections_deque_queue",
+      "family": "06_12",
+      "functions": 196,
+      "flow_functions": 196,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_12_17_stdlib_collections_bit_set_heap",
+      "family": "06_12",
+      "functions": 186,
+      "flow_functions": 186,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_12_18_stdlib_collections_array_range",
+      "family": "06_12",
+      "functions": 164,
+      "flow_functions": 163,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 2
+    },
+    {
+      "name": "06_12_19_stdlib_concurrency_channel_mutex_queue",
+      "family": "06_12",
+      "functions": 173,
+      "flow_functions": 173,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_12_20_stdlib_math_core_numeric",
+      "family": "06_12",
+      "functions": 365,
+      "flow_functions": 357,
+      "preflight_functions": 8,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 7,
+      "required_unresolved_call_features": 4
+    },
+    {
+      "name": "06_12_29_stdlib_array_slice",
+      "family": "06_12",
+      "functions": 163,
+      "flow_functions": 163,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "06_12_30_stdlib_option_result",
+      "family": "06_12",
+      "functions": 160,
+      "flow_functions": 157,
+      "preflight_functions": 3,
+      "reachable_rejections": 3,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 13
+    },
+    {
+      "name": "07_01_function_definition_generics_inference",
+      "family": "07_01",
+      "functions": 135,
+      "flow_functions": 135,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "07_02_01_verbose_anonymous_fn",
+      "family": "07_02",
+      "functions": 132,
+      "flow_functions": 131,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "07_02_bytecode_lambda_calls",
+      "family": "07_02",
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "07_02_lambdas_closures_capture",
+      "family": "07_02",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "07_03_explicit_return_flow",
+      "family": "07_03",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "07_04_apply_callable_interface",
+      "family": "07_04",
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "07_04_trailing_lambda_method_syntax",
+      "family": "07_04",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "07_05_partial_application",
+      "family": "07_05",
+      "functions": 134,
+      "flow_functions": 134,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "07_06_shorthand_member_placeholder_lambdas",
+      "family": "07_06",
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "07_07_bytecode_implicit_iterator",
+      "family": "07_07",
+      "functions": 136,
+      "flow_functions": 136,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "07_08_bytecode_placeholder_lambda",
+      "family": "07_08",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "07_08_return_context_generic_call_inference",
+      "family": "07_08",
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "07_09_bytecode_iterator_yield",
+      "family": "07_09",
+      "functions": 135,
+      "flow_functions": 135,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "07_10_iterator_reentrancy",
+      "family": "07_10",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "07_13_explicit_invariant_reconstruction",
+      "family": "07_13",
+      "functions": 131,
+      "flow_functions": 130,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "07_14_local_lambda_monomorphic_constraint",
+      "family": "07_14",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "08_01_bytecode_if_indexing",
+      "family": "08_01",
+      "functions": 183,
+      "flow_functions": 182,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "08_01_bytecode_match_basic",
+      "family": "08_01",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "08_01_bytecode_match_subject",
+      "family": "08_01",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "08_01_control_flow_fizzbuzz",
+      "family": "08_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "08_01_if_truthiness_value",
+      "family": "08_01",
+      "functions": 143,
+      "flow_functions": 143,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "08_01_match_guards_exhaustiveness",
+      "family": "08_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "08_01_union_match_basic",
+      "family": "08_01",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "08_02_bytecode_loop_basics",
+      "family": "08_02",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "08_02_loop_expression_break_value",
+      "family": "08_02",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "08_02_numeric_sum_loop",
+      "family": "08_02",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "08_02_range_inclusive_exclusive",
+      "family": "08_02",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "08_02_while_continue_break",
+      "family": "08_02",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "08_03_breakpoint_nonlocal_jump",
+      "family": "08_03",
+      "functions": 131,
+      "flow_functions": 129,
+      "preflight_functions": 2,
+      "reachable_rejections": 2,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "09_00_bytecode_member_calls",
+      "family": "09_00",
+      "functions": 134,
+      "flow_functions": 134,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "09_00_methods_generics_imports_combo",
+      "family": "09_00",
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "09_02_methods_instance_vs_static",
+      "family": "09_02",
+      "functions": 134,
+      "flow_functions": 134,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "09_04_methods_ufcs_basics",
+      "family": "09_04",
+      "functions": 134,
+      "flow_functions": 134,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "10_01_interface_defaults_composites",
+      "family": "10_01",
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "10_03_interface_type_dynamic_dispatch",
+      "family": "10_03",
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "10_04_interface_dispatch_defaults_generics",
+      "family": "10_04",
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "10_06_interface_generic_param_dispatch",
+      "family": "10_06",
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "10_07_interface_default_chain",
+      "family": "10_07",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "10_08_interface_default_override",
+      "family": "10_08",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "10_12_interface_union_target_dispatch",
+      "family": "10_12",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "10_15_interface_default_generic_method",
+      "family": "10_15",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "10_16_interface_value_storage",
+      "family": "10_16",
+      "functions": 134,
+      "flow_functions": 134,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "10_18_recursive_self_static_safety",
+      "family": "10_18",
+      "functions": 134,
+      "flow_functions": 134,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "11_00_errors_match_loop_combo",
+      "family": "11_00",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "11_02_option_result_propagation",
+      "family": "11_02",
+      "functions": 134,
+      "flow_functions": 133,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "11_03_bytecode_ensure_basic",
+      "family": "11_03",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "11_03_bytecode_rescue_basic",
+      "family": "11_03",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "11_03_raise_exit_unhandled",
+      "family": "11_03",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "11_03_rescue_ensure",
+      "family": "11_03",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "11_03_rescue_rethrow_standard_errors",
+      "family": "11_03",
+      "functions": 166,
+      "flow_functions": 166,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "12_01_bytecode_await_default",
+      "family": "12_01",
+      "functions": 164,
+      "flow_functions": 164,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "12_01_bytecode_spawn_basic",
+      "family": "12_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "12_02_async_spawn_combo",
+      "family": "12_02",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "12_02_future_fairness_cancellation",
+      "family": "12_02",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "12_05_concurrency_channel_ping_pong",
+      "family": "12_05",
+      "functions": 134,
+      "flow_functions": 134,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "12_05_mutex_lock_unlock",
+      "family": "12_05",
+      "functions": 134,
+      "flow_functions": 134,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "12_07_channel_mutex_error_types",
+      "family": "12_07",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "12_09_nested_spawn_native_context",
+      "family": "12_09",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "12_10_shared_reference_happens_before",
+      "family": "12_10",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "13_01_package_structure_modules",
+      "family": "13_01",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "13_02_packages_visibility_diag",
+      "family": "13_02",
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "13_03_package_config_prelude",
+      "family": "13_03",
+      "functions": 131,
+      "flow_functions": 131,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "13_04_import_alias_selective_dynimport",
+      "family": "13_04",
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 2
+    },
+    {
+      "name": "13_05_dynimport_interface_dispatch",
+      "family": "13_05",
+      "functions": 132,
+      "flow_functions": 131,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 1
+    },
+    {
+      "name": "13_07_search_path_env_override",
+      "family": "13_07",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 1
+    },
+    {
+      "name": "13_08_static_interface_dictionary_capture",
+      "family": "13_08",
+      "functions": 133,
+      "flow_functions": 132,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "13_09_qualified_interface_identity",
+      "family": "13_09",
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "13_10_static_interface_distinct_dictionary_capture",
+      "family": "13_10",
+      "functions": 136,
+      "flow_functions": 135,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 2
+    },
+    {
+      "name": "14_01_operator_interfaces_arithmetic_comparison",
+      "family": "14_01",
+      "functions": 143,
+      "flow_functions": 143,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "14_02_hash_eq_custom",
+      "family": "14_02",
+      "functions": 134,
+      "flow_functions": 134,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "14_02_hash_eq_float",
+      "family": "14_02",
+      "functions": 183,
+      "flow_functions": 183,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "14_02_hash_eq_primitives",
+      "family": "14_02",
+      "functions": 145,
+      "flow_functions": 144,
+      "preflight_functions": 1,
+      "reachable_rejections": 1,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "15_01_program_entry_hello_world",
+      "family": "15_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "15_04_background_work_flush",
+      "family": "15_04",
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 0
+    },
+    {
+      "name": "16_01_host_interop_inline_extern",
+      "family": "16_01",
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "reachable_rejections": 0,
+      "unreachable_rejections": 0,
+      "required_unresolved_call_features": 1
+    }
+  ],
+  "failures": [
+    {
+      "program": "05_03_bytecode_assignment_patterns",
+      "family": "05_03",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "05_03_bytecode_assignment_patterns check: 1 diagnostic(s): exec_05_03_bytecode_assignment_patterns.exec_05_03_bytecode_assignment_patterns: typechecker: array has no member 'length' (import able.collections.array for stdlib helpers)"
+    },
+    {
+      "program": "06_01_compiler_assignment_pattern_struct_mismatch",
+      "family": "06_01",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "06_01_compiler_assignment_pattern_struct_mismatch check: 1 diagnostic(s): exec_06_01_compiler_assignment_pattern_struct_mismatch.exec_06_01_compiler_assignment_pattern_struct_mismatch: typechecker: struct pattern field 'y' not found"
+    },
+    {
+      "program": "06_01_compiler_assignment_patterns",
+      "family": "06_01",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "06_01_compiler_assignment_patterns check: 1 diagnostic(s): exec_06_01_compiler_assignment_patterns.exec_06_01_compiler_assignment_patterns: typechecker: array has no member 'length' (import able.collections.array for stdlib helpers)"
+    },
+    {
+      "program": "06_01_compiler_dynamic_member_compound",
+      "family": "06_01",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "06_01_compiler_dynamic_member_compound check: 1 diagnostic(s): exec_06_01_compiler_dynamic_member_compound.exec_06_01_compiler_dynamic_member_compound: typechecker: function 'bump' body returns Result Counter, expected Counter"
+    },
+    {
+      "program": "06_01_compiler_ensure_rethrow",
+      "family": "06_01",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "06_01_compiler_ensure_rethrow check: 1 diagnostic(s): exec_06_01_compiler_ensure_rethrow.exec_06_01_compiler_ensure_rethrow: typechecker: struct pattern cannot match type Error"
+    },
+    {
+      "program": "06_01_compiler_match_patterns",
+      "family": "06_01",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "06_01_compiler_match_patterns check: 2 diagnostic(s): exec_06_01_compiler_match_patterns.exec_06_01_compiler_match_patterns: typechecker: cannot cast Result i32 to i32 | exec_06_01_compiler_match_patterns.exec_06_01_compiler_match_patterns: typechecker: cannot cast Result i32 to i32"
+    },
+    {
+      "program": "06_01_compiler_raise_error_interface",
+      "family": "06_01",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "06_01_compiler_raise_error_interface check: 2 diagnostic(s): exec_06_01_compiler_raise_error_interface.exec_06_01_compiler_raise_error_interface: typechecker: cannot access member 'message' on type Error? | exec_06_01_compiler_raise_error_interface.exec_06_01_compiler_raise_error_interface: typechecker: cannot access member 'message' on type Error?"
+    },
+    {
+      "program": "06_01_compiler_rescue",
+      "family": "06_01",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "06_01_compiler_rescue check: 1 diagnostic(s): exec_06_01_compiler_rescue.exec_06_01_compiler_rescue: typechecker: struct pattern cannot match type Error"
+    },
+    {
+      "program": "06_01_literals_string_char_escape",
+      "family": "06_01",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "06_01_literals_string_char_escape lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "06_06_string_interpolation",
+      "family": "06_06",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "06_06_string_interpolation lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "06_12_01_stdlib_string_helpers",
+      "family": "06_12",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "06_12_01_stdlib_string_helpers lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "06_12_04_stdlib_numbers_bigint",
+      "family": "06_12",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "06_12_04_stdlib_numbers_bigint lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "06_12_05_stdlib_numbers_biguint",
+      "family": "06_12",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "06_12_05_stdlib_numbers_biguint lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "06_12_13_stdlib_collections_persistent_sorted_queue",
+      "family": "06_12",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "06_12_13_stdlib_collections_persistent_sorted_queue check: 2 diagnostic(s): exec_06_12_13_stdlib_collections_persistent_sorted_queue.exec_06_12_13_stdlib_collections_persistent_sorted_queue: typechecker: argument 2 has type Result i32, expected i32? | exec_06_12_13_stdlib_collections_persistent_sorted_queue.exec_06_12_13_stdlib_collections_persistent_sorted_queue: typechecker: argument 2 has type Result i32, expected i32?"
+    },
+    {
+      "program": "06_12_21_stdlib_fs_path",
+      "family": "06_12",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "06_12_21_stdlib_fs_path lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "06_12_22_stdlib_io_temp",
+      "family": "06_12",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "06_12_22_stdlib_io_temp check: 2 diagnostic(s): exec_06_12_22_stdlib_io_temp.exec_06_12_22_stdlib_io_temp: typechecker: argument 2 has type Result String, expected String? | exec_06_12_22_stdlib_io_temp.exec_06_12_22_stdlib_io_temp: typechecker: argument 2 has type Result String, expected String?"
+    },
+    {
+      "program": "06_12_23_stdlib_os",
+      "family": "06_12",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "06_12_23_stdlib_os lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "06_12_24_stdlib_process",
+      "family": "06_12",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "06_12_24_stdlib_process lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "06_12_25_stdlib_term",
+      "family": "06_12",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "06_12_25_stdlib_term lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "06_12_26_stdlib_test_harness_reporters",
+      "family": "06_12",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "06_12_26_stdlib_test_harness_reporters lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "06_12_27_stdlib_iterator_close",
+      "family": "06_12",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "06_12_27_stdlib_iterator_close check: 1 diagnostic(s): 06_12_27_stdlib_iterator_close.exec_06_12_27_stdlib_iterator_close: typechecker: for-loop iterable must be array, range, String, or iterator, got CountingIterator"
+    },
+    {
+      "program": "06_12_28_stdlib_fs_lines",
+      "family": "06_12",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "06_12_28_stdlib_fs_lines check: 1 diagnostic(s): 06_12_28_stdlib_fs_lines.exec_06_12_28_stdlib_fs_lines: typechecker: for-loop iterable must be array, range, String, or iterator, got FileLines"
+    },
+    {
+      "program": "07_07_overload_resolution_runtime",
+      "family": "07_07",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "07_07_overload_resolution_runtime check: 1 diagnostic(s): exec_07_07_overload_resolution_runtime.exec_07_07_overload_resolution_runtime: typechecker: ambiguous overload for collide"
+    },
+    {
+      "program": "07_10_bytecode_quicksort_hotloop",
+      "family": "07_10",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "07_10_bytecode_quicksort_hotloop check: 6 diagnostic(s): exec_07_10_bytecode_quicksort_hotloop.exec_07_10_bytecode_quicksort_hotloop: typechecker: cannot cast Result i32 to i32 | exec_07_10_bytecode_quicksort_hotloop.exec_07_10_bytecode_quicksort_hotloop: typechecker: cannot cast Result i32 to i32 | exec_07_10_bytecode_quicksort_hotloop.exec_07_10_bytecode_quicksort_hotloop: typechecker: cannot cast Result i32 to i32 | exec_07_10_bytecode_quicksort_hotloop.exec_07_10_bytecode_quicksort_hotloop: typechecker: cannot cast Result i32 to i32 | exec_07_10_bytecode_quicksort_hotloop.exec_07_10_bytecode_quicksort_hotloop: typechecker: cannot cast Result i32 to i32 | exec_07_10_bytecode_quicksort_hotloop.exec_07_10_bytecode_quicksort_hotloop: typechecker: cannot cast Result i32 to i32"
+    },
+    {
+      "program": "08_01_error_exhaustiveness_open_set",
+      "family": "08_01",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "08_01_error_exhaustiveness_open_set check: 1 diagnostic(s): exec_08_01_error_exhaustiveness_open_set.exec_08_01_error_exhaustiveness_open_set: typechecker: function 'value' body returns i32 | FirstError, expected Result i32"
+    },
+    {
+      "program": "09_05_method_set_generics_where",
+      "family": "09_05",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "09_05_method_set_generics_where check: 1 diagnostic(s): 09_05_method_set_generics_where.exec_09_05_method_set_generics_where: typechecker: methods for Box T constraint on T is not satisfied: bool does not implement Show"
+    },
+    {
+      "program": "10_02_impl_specificity_named_overrides",
+      "family": "10_02",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "10_02_impl_specificity_named_overrides check: 2 diagnostic(s): 10_02_impl_specificity_named_overrides.exec_10_02_impl_specificity_named_overrides: typechecker: impl ContainerTag for Array method 'tag' parameter 1 expected Array A A, got Array A | 10_02_impl_specificity_named_overrides.exec_10_02_impl_specificity_named_overrides: typechecker: impl ContainerTag for Crate method 'tag' parameter 1 expected Crate A A, got Crate A"
+    },
+    {
+      "program": "10_02_impl_where_clause",
+      "family": "10_02",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "10_02_impl_where_clause check: 1 diagnostic(s): exec_10_02_impl_where_clause.exec_10_02_impl_where_clause: typechecker: impl Renderable for Widget Widget Unknown"
+    },
+    {
+      "program": "10_05_interface_named_impl_defaults",
+      "family": "10_05",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "10_05_interface_named_impl_defaults check: 2 diagnostic(s): exec_10_05_interface_named_impl_defaults.exec_10_05_interface_named_impl_defaults: typechecker: implementation 'Fancy' has no method 'describe' | exec_10_05_interface_named_impl_defaults.exec_10_05_interface_named_impl_defaults: typechecker: implementation 'Plain' has no method 'describe'"
+    },
+    {
+      "program": "10_09_interface_named_impl_inherent",
+      "family": "10_09",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "10_09_interface_named_impl_inherent check: 1 diagnostic(s): exec_10_09_interface_named_impl_inherent.exec_10_09_interface_named_impl_inherent: typechecker: implementation 'Fancy' has no method 'describe'"
+    },
+    {
+      "program": "10_10_interface_inheritance_defaults",
+      "family": "10_10",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "10_10_interface_inheritance_defaults check: 1 diagnostic(s): exec_10_10_interface_inheritance_defaults.exec_10_10_interface_inheritance_defaults: typechecker: impl Child for Widget missing method 'tag'"
+    },
+    {
+      "program": "10_11_interface_generic_args_dispatch",
+      "family": "10_11",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-formatter-printer-format",
+      "detail": "10_11_interface_generic_args_dispatch lower: semanticabi program lowering: package exec_10_11_interface_generic_args_dispatch.exec_10_11_interface_generic_args_dispatch: semanticabi program lowering: duplicate function \"impl:Formatter:Printer.format\""
+    },
+    {
+      "program": "10_13_interface_param_generic_args",
+      "family": "10_13",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-formatter-printer-format",
+      "detail": "10_13_interface_param_generic_args lower: semanticabi program lowering: package exec_10_13_interface_param_generic_args.exec_10_13_interface_param_generic_args: semanticabi program lowering: duplicate function \"impl:Formatter:Printer.format\""
+    },
+    {
+      "program": "10_14_interface_return_generic_args",
+      "family": "10_14",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-formatter-printer-format",
+      "detail": "10_14_interface_return_generic_args lower: semanticabi program lowering: package exec_10_14_interface_return_generic_args.exec_10_14_interface_return_generic_args: semanticabi program lowering: duplicate function \"impl:Formatter:Printer.format\""
+    },
+    {
+      "program": "10_17_interface_overload_dispatch",
+      "family": "10_17",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "10_17_interface_overload_dispatch check: 2 diagnostic(s): 10_17_interface_overload_dispatch.exec_10_17_interface_overload_dispatch: typechecker: argument 1 has type String, expected i32 | 10_17_interface_overload_dispatch.exec_10_17_interface_overload_dispatch: typechecker: duplicate interface method 'format'"
+    },
+    {
+      "program": "11_01_return_statement_type_enforcement",
+      "family": "11_01",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "11_01_return_statement_type_enforcement check: 1 diagnostic(s): exec_11_01_return_statement_type_enforcement.exec_11_01_return_statement_type_enforcement: typechecker: return expects i32, got void"
+    },
+    {
+      "program": "11_02_bytecode_or_else_basic",
+      "family": "11_02",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "11_02_bytecode_or_else_basic check: 1 diagnostic(s): exec_11_02_bytecode_or_else_basic.exec_11_02_bytecode_or_else_basic: typechecker: function 'result_value' body returns String | MyError, expected Result String"
+    },
+    {
+      "program": "11_02_option_result_or_handlers",
+      "family": "11_02",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "11_02_option_result_or_handlers check: 1 diagnostic(s): exec_11_02_option_result_or_handlers.exec_11_02_option_result_or_handlers: typechecker: function 'result_value' body returns String | MyError, expected Result String"
+    },
+    {
+      "program": "12_03_spawn_future_status_error",
+      "family": "12_03",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "12_03_spawn_future_status_error check: 1 diagnostic(s): exec_12_03_spawn_future_status_error.exec_12_03_spawn_future_status_error: typechecker: cannot access member 'message' on type Unknown | FutureError"
+    },
+    {
+      "program": "12_04_future_handle_value_view",
+      "family": "12_04",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "12_04_future_handle_value_view check: 2 diagnostic(s): exec_12_04_future_handle_value_view.exec_12_04_future_handle_value_view: typechecker: cannot access member 'message' on type Unknown | FutureError | exec_12_04_future_handle_value_view.exec_12_04_future_handle_value_view: typechecker: cannot access member 'message' on type Unknown | FutureError"
+    },
+    {
+      "program": "12_06_await_fairness_cancellation",
+      "family": "12_06",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "12_06_await_fairness_cancellation check: 5 diagnostic(s): exec_12_06_await_fairness_cancellation.exec_12_06_await_fairness_cancellation: typechecker: ambiguous overload for send | exec_12_06_await_fairness_cancellation.exec_12_06_await_fairness_cancellation: typechecker: ambiguous overload for send | exec_12_06_await_fairness_cancellation.exec_12_06_await_fairness_cancellation: typechecker: ambiguous overload for send | exec_12_06_await_fairness_cancellation.exec_12_06_await_fairness_cancellation: typechecker: ambiguous overload for send | exec_12_06_await_fairness_cancellation.exec_12_06_await_fairness_cancellation: typechecker: struct field 'handle' expects i32, got i64"
+    },
+    {
+      "program": "12_08_blocking_io_concurrency",
+      "family": "12_08",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "12_08_blocking_io_concurrency lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "13_06_stdlib_package_resolution",
+      "family": "13_06",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "13_06_stdlib_package_resolution lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_01_language_interfaces_index_apply_iterable",
+      "family": "14_01",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "14_01_language_interfaces_index_apply_iterable check: 1 diagnostic(s): exec_14_01_language_interfaces_index_apply_iterable.exec_14_01_language_interfaces_index_apply_iterable: typechecker: for-loop iterable must be array, range, String, or iterator, got Counter"
+    },
+    {
+      "program": "14_02_regex_core_match_streaming",
+      "family": "14_02",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_02_regex_core_match_streaming lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_03_regex_option_rejection",
+      "family": "14_03",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_03_regex_option_rejection lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_04_regex_nfa_unicode_quantifiers",
+      "family": "14_04",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_04_regex_nfa_unicode_quantifiers lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_05_regex_nfa_wildcards_classes",
+      "family": "14_05",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_05_regex_nfa_wildcards_classes lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_06_regex_nfa_groups_alternation",
+      "family": "14_06",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_06_regex_nfa_groups_alternation lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_07_regex_nfa_absolute_anchors",
+      "family": "14_07",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_07_regex_nfa_absolute_anchors lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_08_regex_dot_matches_newline",
+      "family": "14_08",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_08_regex_dot_matches_newline lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_09_regex_anchored_option",
+      "family": "14_09",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_09_regex_anchored_option lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_10_regex_multiline_option",
+      "family": "14_10",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_10_regex_multiline_option lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_11_regex_case_insensitive",
+      "family": "14_11",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_11_regex_case_insensitive lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_12_regex_capture_groups",
+      "family": "14_12",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_12_regex_capture_groups lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_13_regex_named_capture_groups",
+      "family": "14_13",
+      "stage": "check",
+      "general_owner": "typecheck-admission-diagnostics",
+      "detail": "14_13_regex_named_capture_groups check: 1 diagnostic(s): 14_13_regex_named_capture_groups.exec_14_13_regex_named_capture_groups: typechecker: argument 2 has type Result Group, expected Group?"
+    },
+    {
+      "program": "14_14_regex_literal_replace",
+      "family": "14_14",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_14_regex_literal_replace lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_15_regex_function_replace",
+      "family": "14_15",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_15_regex_function_replace lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_16_regex_split",
+      "family": "14_16",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_16_regex_split lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_17_regex_set",
+      "family": "14_17",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_17_regex_set lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_18_regex_scanner_incremental",
+      "family": "14_18",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_18_regex_scanner_incremental lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_19_regex_scanner_boundaries",
+      "family": "14_19",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_19_regex_scanner_boundaries lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_20_regex_scanner_unicode_zero",
+      "family": "14_20",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_20_regex_scanner_unicode_zero lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_21_regex_scanner_multiline",
+      "family": "14_21",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_21_regex_scanner_multiline lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_22_regex_set_iter",
+      "family": "14_22",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_22_regex_set_iter lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_23_regex_set_iter_boundaries",
+      "family": "14_23",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_23_regex_set_iter_boundaries lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_24_regex_scanner_compaction",
+      "family": "14_24",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_24_regex_scanner_compaction lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "14_25_regex_builder_program",
+      "family": "14_25",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "14_25_regex_builder_program lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "15_02_entry_args_signature",
+      "family": "15_02",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "15_02_entry_args_signature lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    },
+    {
+      "program": "15_03_exit_status_return_value",
+      "family": "15_03",
+      "stage": "lower",
+      "general_owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "detail": "15_03_exit_status_return_value lower: semanticabi program lowering: package able.text.string: semanticabi program lowering: duplicate function \"impl:Iterable:String.iterator\""
+    }
+  ],
+  "admission_failure_ranking": [
+    {
+      "owner": "duplicate-function-catalogue-impl-iterable-string-iterator",
+      "programs": [
+        "06_01_literals_string_char_escape",
+        "06_06_string_interpolation",
+        "06_12_01_stdlib_string_helpers",
+        "06_12_04_stdlib_numbers_bigint",
+        "06_12_05_stdlib_numbers_biguint",
+        "06_12_21_stdlib_fs_path",
+        "06_12_23_stdlib_os",
+        "06_12_24_stdlib_process",
+        "06_12_25_stdlib_term",
+        "06_12_26_stdlib_test_harness_reporters",
+        "12_08_blocking_io_concurrency",
+        "13_06_stdlib_package_resolution",
+        "14_02_regex_core_match_streaming",
+        "14_03_regex_option_rejection",
+        "14_04_regex_nfa_unicode_quantifiers",
+        "14_05_regex_nfa_wildcards_classes",
+        "14_06_regex_nfa_groups_alternation",
+        "14_07_regex_nfa_absolute_anchors",
+        "14_08_regex_dot_matches_newline",
+        "14_09_regex_anchored_option",
+        "14_10_regex_multiline_option",
+        "14_11_regex_case_insensitive",
+        "14_12_regex_capture_groups",
+        "14_14_regex_literal_replace",
+        "14_15_regex_function_replace",
+        "14_16_regex_split",
+        "14_17_regex_set",
+        "14_18_regex_scanner_incremental",
+        "14_19_regex_scanner_boundaries",
+        "14_20_regex_scanner_unicode_zero",
+        "14_21_regex_scanner_multiline",
+        "14_22_regex_set_iter",
+        "14_23_regex_set_iter_boundaries",
+        "14_24_regex_scanner_compaction",
+        "14_25_regex_builder_program",
+        "15_02_entry_args_signature",
+        "15_03_exit_status_return_value"
+      ],
+      "families": [
+        "06_01",
+        "06_06",
+        "06_12",
+        "12_08",
+        "13_06",
+        "14_02",
+        "14_03",
+        "14_04",
+        "14_05",
+        "14_06",
+        "14_07",
+        "14_08",
+        "14_09",
+        "14_10",
+        "14_11",
+        "14_12",
+        "14_14",
+        "14_15",
+        "14_16",
+        "14_17",
+        "14_18",
+        "14_19",
+        "14_20",
+        "14_21",
+        "14_22",
+        "14_23",
+        "14_24",
+        "14_25",
+        "15_02",
+        "15_03"
+      ]
+    },
+    {
+      "owner": "typecheck-admission-diagnostics",
+      "programs": [
+        "05_03_bytecode_assignment_patterns",
+        "06_01_compiler_assignment_pattern_struct_mismatch",
+        "06_01_compiler_assignment_patterns",
+        "06_01_compiler_dynamic_member_compound",
+        "06_01_compiler_ensure_rethrow",
+        "06_01_compiler_match_patterns",
+        "06_01_compiler_raise_error_interface",
+        "06_01_compiler_rescue",
+        "06_12_13_stdlib_collections_persistent_sorted_queue",
+        "06_12_22_stdlib_io_temp",
+        "06_12_27_stdlib_iterator_close",
+        "06_12_28_stdlib_fs_lines",
+        "07_07_overload_resolution_runtime",
+        "07_10_bytecode_quicksort_hotloop",
+        "08_01_error_exhaustiveness_open_set",
+        "09_05_method_set_generics_where",
+        "10_02_impl_specificity_named_overrides",
+        "10_02_impl_where_clause",
+        "10_05_interface_named_impl_defaults",
+        "10_09_interface_named_impl_inherent",
+        "10_10_interface_inheritance_defaults",
+        "10_17_interface_overload_dispatch",
+        "11_01_return_statement_type_enforcement",
+        "11_02_bytecode_or_else_basic",
+        "11_02_option_result_or_handlers",
+        "12_03_spawn_future_status_error",
+        "12_04_future_handle_value_view",
+        "12_06_await_fairness_cancellation",
+        "14_01_language_interfaces_index_apply_iterable",
+        "14_13_regex_named_capture_groups"
+      ],
+      "families": [
+        "05_03",
+        "06_01",
+        "06_12",
+        "07_07",
+        "07_10",
+        "08_01",
+        "09_05",
+        "10_02",
+        "10_05",
+        "10_09",
+        "10_10",
+        "10_17",
+        "11_01",
+        "11_02",
+        "12_03",
+        "12_04",
+        "12_06",
+        "14_01",
+        "14_13"
+      ]
+    },
+    {
+      "owner": "duplicate-function-catalogue-impl-formatter-printer-format",
+      "programs": [
+        "10_11_interface_generic_args_dispatch",
+        "10_13_interface_param_generic_args",
+        "10_14_interface_return_generic_args"
+      ],
+      "families": [
+        "10_11",
+        "10_13",
+        "10_14"
+      ]
+    }
+  ],
+  "function_rejections": [
+    {
+      "program": "04_01_type_inference_constraints",
+      "family": "04_01",
+      "package": "exec_04_01_type_inference_constraints.exec_04_01_type_inference_constraints",
+      "function": "describe_pair",
+      "source_path": "v12/fixtures/exec/04_01_type_inference_constraints/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "04_03_type_expression_syntax",
+      "family": "04_03",
+      "package": "exec_04_03_type_expression_syntax.exec_04_03_type_expression_syntax",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/04_03_type_expression_syntax/main.able",
+      "category": "incompatible-register-move",
+      "detail": "semanticabi: function 0 instruction 3 moves incompatible register types Pair\u003ci32,String\u003e \u003c- Pair",
+      "general_owner": "generic-type-argument-normalization",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "04_05_03_struct_positional_named_tuple",
+      "family": "04_05",
+      "package": "exec_04_05_03_struct_positional_named_tuple.exec_04_05_03_struct_positional_named_tuple",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/04_05_03_struct_positional_named_tuple/main.able",
+      "category": "flow-lowering",
+      "detail": "expected identifier, got *ast.IntegerLiteral",
+      "general_owner": "flow-lowering-expected-identifier-got-ast-integerliteral",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "04_06_01_union_payload_patterns",
+      "family": "04_06",
+      "package": "exec_04_06_01_union_payload_patterns.exec_04_06_01_union_payload_patterns",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/04_06_01_union_payload_patterns/main.able",
+      "category": "incompatible-register-move",
+      "detail": "semanticabi: function 0 instruction 3 moves incompatible register types Op \u003c- Add",
+      "general_owner": "union-injection-assignability",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "04_06_03_union_construction_result_option",
+      "family": "04_06",
+      "package": "exec_04_06_03_union_construction_result_option.exec_04_06_03_union_construction_result_option",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/04_06_03_union_construction_result_option/main.able",
+      "category": "incompatible-register-move",
+      "detail": "semanticabi: function 0 instruction 1 moves incompatible register types Option\u003ci32\u003e \u003c- i32",
+      "general_owner": "union-injection-assignability",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "05_02_array_nested_patterns",
+      "family": "05_02",
+      "package": "exec_05_02_array_nested_patterns.exec_05_02_array_nested_patterns",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/05_02_array_nested_patterns/main.able",
+      "category": "unsupported-assignment-target",
+      "detail": "unsupported assignment target *ast.ArrayPattern",
+      "general_owner": "unsupported-assignment-target-unsupported-assignment-target-ast-arraypattern",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "05_02_identifier_wildcard_typed_patterns",
+      "family": "05_02",
+      "package": "exec_05_02_identifier_wildcard_typed_patterns.exec_05_02_identifier_wildcard_typed_patterns",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/05_02_identifier_wildcard_typed_patterns/main.able",
+      "category": "unsupported-assignment-target",
+      "detail": "unsupported assignment target *ast.ArrayPattern",
+      "general_owner": "unsupported-assignment-target-unsupported-assignment-target-ast-arraypattern",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "05_02_struct_pattern_rename_typed",
+      "family": "05_02",
+      "package": "exec_05_02_struct_pattern_rename_typed.exec_05_02_struct_pattern_rename_typed",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/05_02_struct_pattern_rename_typed/main.able",
+      "category": "unsupported-assignment-target",
+      "detail": "unsupported assignment target *ast.StructPattern",
+      "general_owner": "unsupported-assignment-target-unsupported-assignment-target-ast-structpattern",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "05_03_assignment_evaluation_order",
+      "family": "05_03",
+      "package": "exec_05_03_assignment_evaluation_order.exec_05_03_assignment_evaluation_order",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/05_03_assignment_evaluation_order/main.able",
+      "category": "unsupported-assignment-target",
+      "detail": "unsupported assignment target *ast.ArrayPattern",
+      "general_owner": "unsupported-assignment-target-unsupported-assignment-target-ast-arraypattern",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_bytecode_map_spread",
+      "family": "06_01",
+      "package": "exec_06_01_bytecode_map_spread.exec_06_01_bytecode_map_spread",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_bytecode_map_spread/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node MapLiteral",
+      "general_owner": "ast-node-mapliteral",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_assignment_pattern_errors",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_assignment_pattern_errors.exec_06_01_compiler_assignment_pattern_errors",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_assignment_pattern_errors/main.able",
+      "category": "unsupported-assignment-target",
+      "detail": "unsupported assignment target *ast.ArrayPattern",
+      "general_owner": "unsupported-assignment-target-unsupported-assignment-target-ast-arraypattern",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_assignment_pattern_positional_mismatch",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_assignment_pattern_positional_mismatch.exec_06_01_compiler_assignment_pattern_positional_mismatch",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_assignment_pattern_positional_mismatch/main.able",
+      "category": "unsupported-assignment-target",
+      "detail": "unsupported assignment target *ast.StructPattern",
+      "general_owner": "unsupported-assignment-target-unsupported-assignment-target-ast-structpattern",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_assignment_pattern_rest_mismatch",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_assignment_pattern_rest_mismatch.exec_06_01_compiler_assignment_pattern_rest_mismatch",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_assignment_pattern_rest_mismatch/main.able",
+      "category": "unsupported-assignment-target",
+      "detail": "unsupported assignment target *ast.ArrayPattern",
+      "general_owner": "unsupported-assignment-target-unsupported-assignment-target-ast-arraypattern",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_assignment_pattern_typed_mismatch",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_assignment_pattern_typed_mismatch.exec_06_01_compiler_assignment_pattern_typed_mismatch",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_assignment_pattern_typed_mismatch/main.able",
+      "category": "incompatible-register-move",
+      "detail": "semanticabi: function 0 instruction 2 moves incompatible register types HashMap\u003cString,i32\u003e \u003c- i32",
+      "general_owner": "register-move-assignability-hashmap-string-i32-i32",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_breakpoint",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_breakpoint.exec_06_01_compiler_breakpoint",
+      "function": "compute",
+      "source_path": "v12/fixtures/exec/06_01_compiler_breakpoint/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node BreakpointExpression",
+      "general_owner": "ast-node-breakpointexpression",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_for_loop_pattern",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_for_loop_pattern.exec_06_01_compiler_for_loop_pattern",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_for_loop_pattern/main.able",
+      "category": "unsupported-for-pattern",
+      "detail": "unsupported for pattern *ast.ArrayPattern",
+      "general_owner": "unsupported-for-pattern-unsupported-for-pattern-ast-arraypattern",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_for_loop_pattern_guard",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_for_loop_pattern_guard.exec_06_01_compiler_for_loop_pattern_guard",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_for_loop_pattern_guard/main.able",
+      "category": "unsupported-for-pattern",
+      "detail": "unsupported for pattern *ast.ArrayPattern",
+      "general_owner": "unsupported-for-pattern-unsupported-for-pattern-ast-arraypattern",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_for_loop_pattern_mismatch",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_for_loop_pattern_mismatch.exec_06_01_compiler_for_loop_pattern_mismatch",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_for_loop_pattern_mismatch/main.able",
+      "category": "unsupported-for-pattern",
+      "detail": "unsupported for pattern *ast.ArrayPattern",
+      "general_owner": "unsupported-for-pattern-unsupported-for-pattern-ast-arraypattern",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_for_loop_struct_pattern",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_for_loop_struct_pattern.exec_06_01_compiler_for_loop_struct_pattern",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_for_loop_struct_pattern/main.able",
+      "category": "unsupported-for-pattern",
+      "detail": "unsupported for pattern *ast.StructPattern",
+      "general_owner": "unsupported-for-pattern-unsupported-for-pattern-ast-structpattern",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_for_loop_typed_pattern",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_for_loop_typed_pattern.exec_06_01_compiler_for_loop_typed_pattern",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_for_loop_typed_pattern/main.able",
+      "category": "unsupported-for-pattern",
+      "detail": "unsupported for pattern *ast.TypedPattern",
+      "general_owner": "unsupported-for-pattern-unsupported-for-pattern-ast-typedpattern",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_for_loop_typed_pattern_mismatch",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_for_loop_typed_pattern_mismatch.exec_06_01_compiler_for_loop_typed_pattern_mismatch",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_for_loop_typed_pattern_mismatch/main.able",
+      "category": "unsupported-for-pattern",
+      "detail": "unsupported for pattern *ast.TypedPattern",
+      "general_owner": "unsupported-for-pattern-unsupported-for-pattern-ast-typedpattern",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_map_literal",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_map_literal.exec_06_01_compiler_map_literal",
+      "function": "build",
+      "source_path": "v12/fixtures/exec/06_01_compiler_map_literal/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node MapLiteral",
+      "general_owner": "ast-node-mapliteral",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_map_literal_spread",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_map_literal_spread.exec_06_01_compiler_map_literal_spread",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_map_literal_spread/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node MapLiteral",
+      "general_owner": "ast-node-mapliteral",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_map_literal_typed",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_map_literal_typed.exec_06_01_compiler_map_literal_typed",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_map_literal_typed/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node MapLiteral",
+      "general_owner": "ast-node-mapliteral",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_nullable_return",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_nullable_return.exec_06_01_compiler_nullable_return",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_nullable_return/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node OrElseExpression",
+      "general_owner": "ast-node-orelseexpression",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_or_else",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_or_else.exec_06_01_compiler_or_else",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_or_else/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node OrElseExpression",
+      "general_owner": "ast-node-orelseexpression",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_or_else_error_union",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_or_else_error_union.exec_06_01_compiler_or_else_error_union",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_or_else_error_union/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node OrElseExpression",
+      "general_owner": "ast-node-orelseexpression",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_or_else_mixed",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_or_else_mixed.exec_06_01_compiler_or_else_mixed",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_or_else_mixed/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node OrElseExpression",
+      "general_owner": "ast-node-orelseexpression",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_or_else_struct_mix",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_or_else_struct_mix.exec_06_01_compiler_or_else_struct_mix",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_or_else_struct_mix/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node OrElseExpression",
+      "general_owner": "ast-node-orelseexpression",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_result_return",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_result_return.exec_06_01_compiler_result_return",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_result_return/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node OrElseExpression",
+      "general_owner": "ast-node-orelseexpression",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_compiler_safe_navigation",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_safe_navigation.exec_06_01_compiler_safe_navigation",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_safe_navigation/main.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": true,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_01_compiler_struct_positional",
+      "family": "06_01",
+      "package": "exec_06_01_compiler_struct_positional.exec_06_01_compiler_struct_positional",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_compiler_struct_positional/main.able",
+      "category": "flow-lowering",
+      "detail": "expected identifier, got *ast.IntegerLiteral",
+      "general_owner": "flow-lowering-expected-identifier-got-ast-integerliteral",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_literals_array_map_inference",
+      "family": "06_01",
+      "package": "exec_06_01_literals_array_map_inference.exec_06_01_literals_array_map_inference",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_literals_array_map_inference/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node MapLiteral",
+      "general_owner": "ast-node-mapliteral",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_01_literals_numeric_contextual",
+      "family": "06_01",
+      "package": "exec_06_01_literals_numeric_contextual.exec_06_01_literals_numeric_contextual",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_01_literals_numeric_contextual/main.able",
+      "category": "incompatible-register-move",
+      "detail": "semanticabi: function 0 instruction 27 moves incompatible register types i64 \u003c- i32",
+      "general_owner": "primitive-contextual-move-assignability",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_03_safe_navigation_nil_short_circuit",
+      "family": "06_03",
+      "package": "exec_06_03_safe_navigation_nil_short_circuit.exec_06_03_safe_navigation_nil_short_circuit",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_03_safe_navigation_nil_short_circuit/main.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": true,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_10_dynamic_metaprogramming_package_object",
+      "family": "06_10",
+      "package": "exec_06_10_dynamic_metaprogramming_package_object.exec_06_10_dynamic_metaprogramming_package_object",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_10_dynamic_metaprogramming_package_object/main.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: exec.dynamic",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": true,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_03_stdlib_numeric_ratio_divmod",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "div_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_03_stdlib_numeric_ratio_divmod",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "div_mod_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_03_stdlib_numeric_ratio_divmod",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_i32",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_03_stdlib_numeric_ratio_divmod",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_i64",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_03_stdlib_numeric_ratio_divmod",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_u32",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_03_stdlib_numeric_ratio_divmod",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_u64",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_03_stdlib_numeric_ratio_divmod",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "mod_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_03_stdlib_numeric_ratio_divmod",
+      "family": "06_12",
+      "package": "exec_06_12_03_stdlib_numeric_ratio_divmod.exec_06_12_03_stdlib_numeric_ratio_divmod",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_12_03_stdlib_numeric_ratio_divmod/main.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": true,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_06_stdlib_numbers_int128",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "div_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_06_stdlib_numbers_int128",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "div_mod_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_06_stdlib_numbers_int128",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_i32",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_06_stdlib_numbers_int128",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_i64",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_06_stdlib_numbers_int128",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_u32",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_06_stdlib_numbers_int128",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_u64",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_06_stdlib_numbers_int128",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "mod_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_06_stdlib_numbers_int128",
+      "family": "06_12",
+      "package": "exec_06_12_06_stdlib_numbers_int128.exec_06_12_06_stdlib_numbers_int128",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_12_06_stdlib_numbers_int128/main.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": true,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_07_stdlib_numbers_uint128",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "div_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_07_stdlib_numbers_uint128",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "div_mod_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_07_stdlib_numbers_uint128",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_i32",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_07_stdlib_numbers_uint128",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_i64",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_07_stdlib_numbers_uint128",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_u32",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_07_stdlib_numbers_uint128",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_u64",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_07_stdlib_numbers_uint128",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "mod_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_07_stdlib_numbers_uint128",
+      "family": "06_12",
+      "package": "exec_06_12_07_stdlib_numbers_uint128.exec_06_12_07_stdlib_numbers_uint128",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_12_07_stdlib_numbers_uint128/main.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": true,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "div_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "div_mod_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_i32",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_i64",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_u32",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_u64",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "mod_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "package": "able.numbers.rational",
+      "function": "Rational.fract",
+      "source_path": "../able-stdlib/src/numbers/rational.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "package": "able.numbers.rational",
+      "function": "Rational.round",
+      "source_path": "../able-stdlib/src/numbers/rational.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": true,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "package": "exec_06_12_08_stdlib_numbers_rational.exec_06_12_08_stdlib_numbers_rational",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_12_08_stdlib_numbers_rational/main.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": true,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "div_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "div_mod_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_i32",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_i64",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_u32",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_u64",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "mod_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "package": "exec_06_12_09_stdlib_numbers_primitives.exec_06_12_09_stdlib_numbers_primitives",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_12_09_stdlib_numbers_primitives/main.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": true,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_10_stdlib_collections_list_vector",
+      "family": "06_12",
+      "package": "able.collections.list",
+      "function": "List\u003cT\u003e.append",
+      "source_path": "../able-stdlib/src/collections/list.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_10_stdlib_collections_list_vector",
+      "family": "06_12",
+      "package": "exec_06_12_10_stdlib_collections_list_vector.exec_06_12_10_stdlib_collections_list_vector",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_12_10_stdlib_collections_list_vector/main.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": true,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_11_stdlib_collections_tree_map_set",
+      "family": "06_12",
+      "package": "able.collections.tree_map",
+      "function": "TreeMap\u003cK,V\u003e.set",
+      "source_path": "../able-stdlib/src/collections/tree_map.able",
+      "category": "flow-lowering",
+      "detail": "semanticabi: function 0 instruction 17 pattern-test clause topology mismatch",
+      "general_owner": "flow-lowering-semanticabi-function-0-instruction-17-pattern-test-clause-topology-mismatch",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_12_stdlib_collections_persistent_map_set",
+      "family": "06_12",
+      "package": "able.collections.persistent_map",
+      "function": "assoc_slot",
+      "source_path": "../able-stdlib/src/collections/persistent_map.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_12_stdlib_collections_persistent_map_set",
+      "family": "06_12",
+      "package": "able.collections.persistent_map",
+      "function": "create_branching_node",
+      "source_path": "../able-stdlib/src/collections/persistent_map.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_12_stdlib_collections_persistent_map_set",
+      "family": "06_12",
+      "package": "able.collections.persistent_map",
+      "function": "create_collision",
+      "source_path": "../able-stdlib/src/collections/persistent_map.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_12_stdlib_collections_persistent_map_set",
+      "family": "06_12",
+      "package": "able.collections.persistent_map",
+      "function": "dissoc_slot",
+      "source_path": "../able-stdlib/src/collections/persistent_map.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_12_stdlib_collections_persistent_map_set",
+      "family": "06_12",
+      "package": "able.collections.persistent_map",
+      "function": "eq_key",
+      "source_path": "../able-stdlib/src/collections/persistent_map.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_12_stdlib_collections_persistent_map_set",
+      "family": "06_12",
+      "package": "able.collections.persistent_map",
+      "function": "hamt_contains",
+      "source_path": "../able-stdlib/src/collections/persistent_map.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_12_stdlib_collections_persistent_map_set",
+      "family": "06_12",
+      "package": "able.collections.persistent_map",
+      "function": "hamt_each",
+      "source_path": "../able-stdlib/src/collections/persistent_map.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_12_stdlib_collections_persistent_map_set",
+      "family": "06_12",
+      "package": "able.collections.persistent_map",
+      "function": "hamt_get",
+      "source_path": "../able-stdlib/src/collections/persistent_map.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_12_stdlib_collections_persistent_map_set",
+      "family": "06_12",
+      "package": "able.collections.persistent_map",
+      "function": "hash_key",
+      "source_path": "../able-stdlib/src/collections/persistent_map.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_12_stdlib_collections_persistent_map_set",
+      "family": "06_12",
+      "package": "exec_06_12_12_stdlib_collections_persistent_map_set.exec_06_12_12_stdlib_collections_persistent_map_set",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_12_12_stdlib_collections_persistent_map_set/main.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": true,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_14_stdlib_collections_linked_list_lazy_seq",
+      "family": "06_12",
+      "package": "able.collections.lazy_seq",
+      "function": "LazySeq\u003cT\u003e.for_each",
+      "source_path": "../able-stdlib/src/collections/lazy_seq.able",
+      "category": "flow-lowering",
+      "detail": "semanticabi: flow function 0 block 2 is unreachable",
+      "general_owner": "flow-lowering-semanticabi-flow-function-0-block-2-is-unreachable",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_14_stdlib_collections_linked_list_lazy_seq",
+      "family": "06_12",
+      "package": "exec_06_12_14_stdlib_collections_linked_list_lazy_seq.exec_06_12_14_stdlib_collections_linked_list_lazy_seq",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_12_14_stdlib_collections_linked_list_lazy_seq/main.able",
+      "category": "incompatible-register-move",
+      "detail": "semanticabi: function 0 instruction 62 moves incompatible register types LazySeq\u003ci32\u003e \u003c- LazySeq",
+      "general_owner": "generic-type-argument-normalization",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_15_stdlib_collections_hash_map_set",
+      "family": "06_12",
+      "package": "able.collections.hash_set",
+      "function": "HashSet\u003cT\u003e.map",
+      "source_path": "../able-stdlib/src/collections/hash_set.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_15_stdlib_collections_hash_map_set",
+      "family": "06_12",
+      "package": "able.collections.hash_set",
+      "function": "collect_keys",
+      "source_path": "../able-stdlib/src/collections/hash_set.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_15_stdlib_collections_hash_map_set",
+      "family": "06_12",
+      "package": "able.collections.hash_set",
+      "function": "visit_keys",
+      "source_path": "../able-stdlib/src/collections/hash_set.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_18_stdlib_collections_array_range",
+      "family": "06_12",
+      "package": "exec_06_12_18_stdlib_collections_array_range.exec_06_12_18_stdlib_collections_array_range",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_12_18_stdlib_collections_array_range/main.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": true,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_20_stdlib_math_core_numeric",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "div_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_20_stdlib_math_core_numeric",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "div_mod_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_20_stdlib_math_core_numeric",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_i32",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_20_stdlib_math_core_numeric",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_i64",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_20_stdlib_math_core_numeric",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_u32",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_20_stdlib_math_core_numeric",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "f32.to_u64",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": false,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_20_stdlib_math_core_numeric",
+      "family": "06_12",
+      "package": "able.core.numeric",
+      "function": "mod_floor",
+      "source_path": "../able-stdlib/src/core/numeric.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": false,
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_20_stdlib_math_core_numeric",
+      "family": "06_12",
+      "package": "exec_06_12_20_stdlib_math_core_numeric.exec_06_12_20_stdlib_math_core_numeric",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_12_20_stdlib_math_core_numeric/main.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": true,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_30_stdlib_option_result",
+      "family": "06_12",
+      "package": "06_12_30_stdlib_option_result.exec_06_12_30_stdlib_option_result",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_12_30_stdlib_option_result/main.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": true,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_30_stdlib_option_result",
+      "family": "06_12",
+      "package": "06_12_30_stdlib_option_result.exec_06_12_30_stdlib_option_result",
+      "function": "option_chain",
+      "source_path": "v12/fixtures/exec/06_12_30_stdlib_option_result/main.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": true,
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_30_stdlib_option_result",
+      "family": "06_12",
+      "package": "06_12_30_stdlib_option_result.exec_06_12_30_stdlib_option_result",
+      "function": "result_chain",
+      "source_path": "v12/fixtures/exec/06_12_30_stdlib_option_result/main.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": true,
+      "candidate_eligible": false
+    },
+    {
+      "program": "07_02_01_verbose_anonymous_fn",
+      "family": "07_02",
+      "package": "exec_07_02_01_verbose_anonymous_fn.exec_07_02_01_verbose_anonymous_fn",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/07_02_01_verbose_anonymous_fn/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "07_13_explicit_invariant_reconstruction",
+      "family": "07_13",
+      "package": "07_13_explicit_invariant_reconstruction.exec_07_13_explicit_invariant_reconstruction",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/07_13_explicit_invariant_reconstruction/main.able",
+      "category": "incompatible-register-move",
+      "detail": "semanticabi: function 0 instruction 1 moves incompatible register types i8 \u003c- i32",
+      "general_owner": "primitive-contextual-move-assignability",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "08_01_bytecode_if_indexing",
+      "family": "08_01",
+      "package": "exec_08_01_bytecode_if_indexing.exec_08_01_bytecode_if_indexing",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/08_01_bytecode_if_indexing/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node MapLiteral",
+      "general_owner": "ast-node-mapliteral",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "08_03_breakpoint_nonlocal_jump",
+      "family": "08_03",
+      "package": "exec_08_03_breakpoint_nonlocal_jump.exec_08_03_breakpoint_nonlocal_jump",
+      "function": "find_negative",
+      "source_path": "v12/fixtures/exec/08_03_breakpoint_nonlocal_jump/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node BreakpointExpression",
+      "general_owner": "ast-node-breakpointexpression",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "08_03_breakpoint_nonlocal_jump",
+      "family": "08_03",
+      "package": "exec_08_03_breakpoint_nonlocal_jump.exec_08_03_breakpoint_nonlocal_jump",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/08_03_breakpoint_nonlocal_jump/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node BreakpointExpression",
+      "general_owner": "ast-node-breakpointexpression",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "11_02_option_result_propagation",
+      "family": "11_02",
+      "package": "exec_11_02_option_result_propagation.exec_11_02_option_result_propagation",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/11_02_option_result_propagation/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node OrElseExpression",
+      "general_owner": "ast-node-orelseexpression",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "13_05_dynimport_interface_dispatch",
+      "family": "13_05",
+      "package": "exec_13_05_dynimport_interface_dispatch.exec_13_05_dynimport_interface_dispatch",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/13_05_dynimport_interface_dispatch/main.able",
+      "category": "flow-lowering",
+      "detail": "semanticabi: function 0 instruction 2 redundantly upcasts compatible register types Greeter \u003c- dynamic",
+      "general_owner": "flow-lowering-semanticabi-function-0-instruction-2-redundantly-upcasts-compatible-register-types-greeter-dynamic",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "13_08_static_interface_dictionary_capture",
+      "family": "13_08",
+      "package": "exec_13_08_static_interface_dictionary_capture.exec_13_08_static_interface_dictionary_capture",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/13_08_static_interface_dictionary_capture/main.able",
+      "category": "flow-lowering",
+      "detail": "semanticabi: function 0 instruction 2 redundantly upcasts compatible register types Renderable \u003c- dynamic",
+      "general_owner": "flow-lowering-semanticabi-function-0-instruction-2-redundantly-upcasts-compatible-register-types-renderable-dynamic",
+      "reachable": true,
+      "candidate_eligible": true
+    },
+    {
+      "program": "13_10_static_interface_distinct_dictionary_capture",
+      "family": "13_10",
+      "package": "exec_13_10_static_interface_distinct_dictionary_capture.exec_13_10_static_interface_distinct_dictionary_capture",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/13_10_static_interface_distinct_dictionary_capture/main.able",
+      "category": "explicit-dynamic-boundary",
+      "detail": "dynamic feature: \u003cdynamic-call\u003e",
+      "general_owner": "explicit-dynamic-boundary",
+      "reachable": true,
+      "candidate_eligible": false
+    },
+    {
+      "program": "14_02_hash_eq_primitives",
+      "family": "14_02",
+      "package": "exec_14_02_hash_eq_primitives.exec_14_02_hash_eq_primitives",
+      "function": "hash_value",
+      "source_path": "v12/fixtures/exec/14_02_hash_eq_primitives/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node WhereClauseConstraint",
+      "general_owner": "ast-node-whereclauseconstraint",
+      "reachable": true,
+      "candidate_eligible": true
+    }
+  ],
+  "unresolved_call_features": [
+    {
+      "program": "02_lexical_comments_identifiers",
+      "family": "02",
+      "name": "get",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "02_lexical_comments_identifiers",
+      "family": "02",
+      "name": "get",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "02_lexical_comments_identifiers",
+      "family": "02",
+      "name": "get",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_01_compiler_safe_navigation",
+      "family": "06_01",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_01_compiler_safe_navigation",
+      "family": "06_01",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_03_safe_navigation_nil_short_circuit",
+      "family": "06_03",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_03_safe_navigation_nil_short_circuit",
+      "family": "06_03",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_10_dynamic_metaprogramming_package_object",
+      "family": "06_10",
+      "name": "answer",
+      "classification": "explicit-dynamic-import",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_10_dynamic_metaprogramming_package_object",
+      "family": "06_10",
+      "name": "answer",
+      "classification": "explicit-dynamic-import",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_10_dynamic_metaprogramming_package_object",
+      "family": "06_10",
+      "name": "exec.dynamic",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_10_dynamic_metaprogramming_package_object",
+      "family": "06_10",
+      "name": "extra",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_03_stdlib_numeric_ratio_divmod",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_03_stdlib_numeric_ratio_divmod",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_03_stdlib_numeric_ratio_divmod",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_06_stdlib_numbers_int128",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_06_stdlib_numbers_int128",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_06_stdlib_numbers_int128",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_06_stdlib_numbers_int128",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_07_stdlib_numbers_uint128",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_07_stdlib_numbers_uint128",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_07_stdlib_numbers_uint128",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_07_stdlib_numbers_uint128",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_07_stdlib_numbers_uint128",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_08_stdlib_numbers_rational",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_09_stdlib_numbers_primitives",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_10_stdlib_collections_list_vector",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_10_stdlib_collections_list_vector",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_10_stdlib_collections_list_vector",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_10_stdlib_collections_list_vector",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_10_stdlib_collections_list_vector",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_10_stdlib_collections_list_vector",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_10_stdlib_collections_list_vector",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_10_stdlib_collections_list_vector",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_10_stdlib_collections_list_vector",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_10_stdlib_collections_list_vector",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_12_stdlib_collections_persistent_map_set",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_12_stdlib_collections_persistent_map_set",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_12_stdlib_collections_persistent_map_set",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_12_stdlib_collections_persistent_map_set",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_18_stdlib_collections_array_range",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_18_stdlib_collections_array_range",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_20_stdlib_math_core_numeric",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_20_stdlib_math_core_numeric",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_20_stdlib_math_core_numeric",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_20_stdlib_math_core_numeric",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_30_stdlib_option_result",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_30_stdlib_option_result",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_30_stdlib_option_result",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_30_stdlib_option_result",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_30_stdlib_option_result",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_30_stdlib_option_result",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_30_stdlib_option_result",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_30_stdlib_option_result",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_30_stdlib_option_result",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_30_stdlib_option_result",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_30_stdlib_option_result",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_30_stdlib_option_result",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "06_12_30_stdlib_option_result",
+      "family": "06_12",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "13_04_import_alias_selective_dynimport",
+      "family": "13_04",
+      "name": "hello",
+      "classification": "unresolved-static-import-call",
+      "general_owner": "static-import-call-resolution",
+      "candidate_eligible": true
+    },
+    {
+      "program": "13_04_import_alias_selective_dynimport",
+      "family": "13_04",
+      "name": "ping",
+      "classification": "explicit-dynamic-import",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "13_05_dynimport_interface_dispatch",
+      "family": "13_05",
+      "name": "make",
+      "classification": "explicit-dynamic-import",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "13_07_search_path_env_override",
+      "family": "13_07",
+      "name": "ping",
+      "classification": "explicit-dynamic-import",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "13_10_static_interface_distinct_dictionary_capture",
+      "family": "13_10",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "13_10_static_interface_distinct_dictionary_capture",
+      "family": "13_10",
+      "name": "\u003cdynamic-call\u003e",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    },
+    {
+      "program": "16_01_host_interop_inline_extern",
+      "family": "16_01",
+      "name": "now_nanos",
+      "classification": "unresolved-dynamic-call",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    }
+  ],
+  "reachable_owner_ranking": [
+    {
+      "owner": "ast-node-orelseexpression",
+      "programs": [
+        "06_01_compiler_nullable_return",
+        "06_01_compiler_or_else",
+        "06_01_compiler_or_else_error_union",
+        "06_01_compiler_or_else_mixed",
+        "06_01_compiler_or_else_struct_mix",
+        "06_01_compiler_result_return",
+        "11_02_option_result_propagation"
+      ],
+      "families": [
+        "06_01",
+        "11_02"
+      ],
+      "reachable_occurrences": 7,
+      "qualified": false
+    },
+    {
+      "owner": "ast-node-mapliteral",
+      "programs": [
+        "06_01_bytecode_map_spread",
+        "06_01_compiler_map_literal",
+        "06_01_compiler_map_literal_spread",
+        "06_01_compiler_map_literal_typed",
+        "06_01_literals_array_map_inference",
+        "08_01_bytecode_if_indexing"
+      ],
+      "families": [
+        "06_01",
+        "08_01"
+      ],
+      "reachable_occurrences": 6,
+      "qualified": false
+    },
+    {
+      "owner": "ast-node-whereclauseconstraint",
+      "programs": [
+        "04_01_type_inference_constraints",
+        "06_12_12_stdlib_collections_persistent_map_set",
+        "06_12_15_stdlib_collections_hash_map_set",
+        "07_02_01_verbose_anonymous_fn",
+        "14_02_hash_eq_primitives"
+      ],
+      "families": [
+        "04_01",
+        "06_12",
+        "07_02",
+        "14_02"
+      ],
+      "reachable_occurrences": 12,
+      "qualified": true
+    },
+    {
+      "owner": "unsupported-assignment-target-unsupported-assignment-target-ast-arraypattern",
+      "programs": [
+        "05_02_array_nested_patterns",
+        "05_02_identifier_wildcard_typed_patterns",
+        "05_03_assignment_evaluation_order",
+        "06_01_compiler_assignment_pattern_errors",
+        "06_01_compiler_assignment_pattern_rest_mismatch"
+      ],
+      "families": [
+        "05_02",
+        "05_03",
+        "06_01"
+      ],
+      "reachable_occurrences": 5,
+      "qualified": true
+    },
+    {
+      "owner": "unsupported-for-pattern-unsupported-for-pattern-ast-arraypattern",
+      "programs": [
+        "06_01_compiler_for_loop_pattern",
+        "06_01_compiler_for_loop_pattern_guard",
+        "06_01_compiler_for_loop_pattern_mismatch"
+      ],
+      "families": [
+        "06_01"
+      ],
+      "reachable_occurrences": 3,
+      "qualified": false
+    },
+    {
+      "owner": "ast-node-breakpointexpression",
+      "programs": [
+        "06_01_compiler_breakpoint",
+        "08_03_breakpoint_nonlocal_jump"
+      ],
+      "families": [
+        "06_01",
+        "08_03"
+      ],
+      "reachable_occurrences": 3,
+      "qualified": false
+    },
+    {
+      "owner": "flow-lowering-expected-identifier-got-ast-integerliteral",
+      "programs": [
+        "04_05_03_struct_positional_named_tuple",
+        "06_01_compiler_struct_positional"
+      ],
+      "families": [
+        "04_05",
+        "06_01"
+      ],
+      "reachable_occurrences": 2,
+      "qualified": false
+    },
+    {
+      "owner": "generic-type-argument-normalization",
+      "programs": [
+        "04_03_type_expression_syntax",
+        "06_12_14_stdlib_collections_linked_list_lazy_seq"
+      ],
+      "families": [
+        "04_03",
+        "06_12"
+      ],
+      "reachable_occurrences": 2,
+      "qualified": false
+    },
+    {
+      "owner": "primitive-contextual-move-assignability",
+      "programs": [
+        "06_01_literals_numeric_contextual",
+        "07_13_explicit_invariant_reconstruction"
+      ],
+      "families": [
+        "06_01",
+        "07_13"
+      ],
+      "reachable_occurrences": 2,
+      "qualified": false
+    },
+    {
+      "owner": "unsupported-assignment-target-unsupported-assignment-target-ast-structpattern",
+      "programs": [
+        "05_02_struct_pattern_rename_typed",
+        "06_01_compiler_assignment_pattern_positional_mismatch"
+      ],
+      "families": [
+        "05_02",
+        "06_01"
+      ],
+      "reachable_occurrences": 2,
+      "qualified": false
+    },
+    {
+      "owner": "union-injection-assignability",
+      "programs": [
+        "04_06_01_union_payload_patterns",
+        "04_06_03_union_construction_result_option"
+      ],
+      "families": [
+        "04_06"
+      ],
+      "reachable_occurrences": 2,
+      "qualified": false
+    },
+    {
+      "owner": "unsupported-for-pattern-unsupported-for-pattern-ast-typedpattern",
+      "programs": [
+        "06_01_compiler_for_loop_typed_pattern",
+        "06_01_compiler_for_loop_typed_pattern_mismatch"
+      ],
+      "families": [
+        "06_01"
+      ],
+      "reachable_occurrences": 2,
+      "qualified": false
+    },
+    {
+      "owner": "flow-lowering-semanticabi-function-0-instruction-17-pattern-test-clause-topology-mismatch",
+      "programs": [
+        "06_12_11_stdlib_collections_tree_map_set"
+      ],
+      "families": [
+        "06_12"
+      ],
+      "reachable_occurrences": 1,
+      "qualified": false
+    },
+    {
+      "owner": "flow-lowering-semanticabi-function-0-instruction-2-redundantly-upcasts-compatible-register-types-greeter-dynamic",
+      "programs": [
+        "13_05_dynimport_interface_dispatch"
+      ],
+      "families": [
+        "13_05"
+      ],
+      "reachable_occurrences": 1,
+      "qualified": false
+    },
+    {
+      "owner": "flow-lowering-semanticabi-function-0-instruction-2-redundantly-upcasts-compatible-register-types-renderable-dynamic",
+      "programs": [
+        "13_08_static_interface_dictionary_capture"
+      ],
+      "families": [
+        "13_08"
+      ],
+      "reachable_occurrences": 1,
+      "qualified": false
+    },
+    {
+      "owner": "register-move-assignability-hashmap-string-i32-i32",
+      "programs": [
+        "06_01_compiler_assignment_pattern_typed_mismatch"
+      ],
+      "families": [
+        "06_01"
+      ],
+      "reachable_occurrences": 1,
+      "qualified": false
+    },
+    {
+      "owner": "static-import-call-resolution",
+      "programs": [
+        "13_04_import_alias_selective_dynimport"
+      ],
+      "families": [
+        "13_04"
+      ],
+      "reachable_occurrences": 1,
+      "qualified": false
+    },
+    {
+      "owner": "unsupported-for-pattern-unsupported-for-pattern-ast-structpattern",
+      "programs": [
+        "06_01_compiler_for_loop_struct_pattern"
+      ],
+      "families": [
+        "06_01"
+      ],
+      "reachable_occurrences": 1,
+      "qualified": false
+    }
+  ],
+  "qualified_candidate": {
+    "owner": "ast-node-whereclauseconstraint",
+    "programs": [
+      "04_01_type_inference_constraints",
+      "06_12_12_stdlib_collections_persistent_map_set",
+      "06_12_15_stdlib_collections_hash_map_set",
+      "07_02_01_verbose_anonymous_fn",
+      "14_02_hash_eq_primitives"
+    ],
+    "families": [
+      "04_01",
+      "06_12",
+      "07_02",
+      "14_02"
+    ],
+    "reachable_occurrences": 12,
+    "qualified": true
+  },
+  "gates": {
+    "complete_executable_inventory": true,
+    "all_executable_fixtures_classified": true,
+    "all_executable_fixtures_frozen": false,
+    "exact_reason_coverage": true,
+    "reachability_separated": true,
+    "dynamic_boundary_separated": true,
+    "three_unlike_programs_share_owner": true,
+    "execution_code_retained": false,
+    "production_selection_changed": false
+  },
+  "exclusions": [
+    "typecheck-diagnostic fixtures as executable candidates",
+    "unreachable dependency functions as program witnesses",
+    "explicit dynamic imports as static lowering candidates",
+    "fewer than three distinct fixture families",
+    "named-container or non-primitive nominal special cases",
+    "benchmark-specific execution rules",
+    "runtime selection or default-engine changes",
+    "compiler, stdlib, language, dependency, or WASM changes"
+  ],
+  "required_next_lane": "M5CF-general-ast-node-whereclauseconstraint-feasibility"
+}

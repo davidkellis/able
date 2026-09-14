@@ -1,0 +1,168 @@
+{
+  "kind": "able-semanticruntime-m5pi-live-general-placeholder-expression-program-image",
+  "schema_version": 1,
+  "decision": "retain-live-general-placeholder-expression-program-image",
+  "image": {
+    "format_version": 9,
+    "semantic_version": 9,
+    "program_format_version": 9,
+    "section_count": 9,
+    "opcode_count": 55,
+    "new_opcodes": [],
+    "reused_opcodes": [
+      "MakeClosure",
+      "InvokeValue",
+      "LoadCapture",
+      "StoreCapture"
+    ],
+    "callable_flag": "placeholder",
+    "manifest_identity_sha256": "de746ab1c36be109dc3ccda6e941bf42787216657e7ce064e3fbb9f84945eba9"
+  },
+  "starting_gap": {
+    "reachable_placeholder_expression_rejections": 6,
+    "programs": 6,
+    "fixture_families": 5,
+    "category": "unsupported-ast-node"
+  },
+  "implementation": {
+    "arity": "nested callable FunctionRecord.ParameterCount",
+    "body": "ordinary AST-free flow instructions in a nested CallableRecord",
+    "captures": "shared BindingCell identities in the existing Environment layout",
+    "call_dispatch": "OpInvokeValue for lexical callable bindings and placeholder pipeline RHS values",
+    "scope_boundaries": [
+      "lambda",
+      "iterator",
+      "spawn",
+      "await"
+    ],
+    "supported_forms": [
+      "bare and repeated placeholders",
+      "numbered argument placement",
+      "partial application",
+      "placeholder pipeline RHS",
+      "nested lexical capture",
+      "call argument evaluation order"
+    ],
+    "native_carriers": [
+      "primitive semantic cells",
+      "static Array semantic cells"
+    ],
+    "ast_or_legacy_value_fields": false,
+    "go_callback_field": false,
+    "named_container_or_nonprimitive_nominal_branch": false
+  },
+  "governing_execution_gate": {
+    "repeated_runs": 3,
+    "governing_programs": 6,
+    "governing_families": 5,
+    "frozen_programs": 5,
+    "frozen_placeholder_callables": 14,
+    "live_semantic_programs": 2,
+    "live_semantic_families": 2,
+    "exact_success_programs": [
+      "06_01_compiler_placeholder_lambda",
+      "07_08_bytecode_placeholder_lambda"
+    ],
+    "image_only_or_preflight_programs_with_adjacent_blockers": [
+      "02_lexical_comments_identifiers",
+      "06_01_compiler_pipe",
+      "07_05_partial_application",
+      "07_06_shorthand_member_placeholder_lambdas"
+    ],
+    "deterministic_program_encoding": true,
+    "validator_rejects_zero_arity_placeholder_callable": true,
+    "nested_callable_return_and_invoke": true,
+    "adjacent_preflight_only_nominal_method_rejects_before_start": true,
+    "zero_ordinary_crossings": true,
+    "no_retained_roots": true,
+    "zero_live_objects_after_collection": true
+  },
+  "representative_admission": {
+    "before": {
+      "flow_functions": 1669,
+      "preflight_functions": 1
+    },
+    "after": {
+      "flow_functions": 1669,
+      "preflight_functions": 1
+    },
+    "newly_flow_lowered": 0,
+    "preflight_reduction": 0
+  },
+  "corpus_admission": {
+    "inventoried_fixtures": 284,
+    "source_backed_executable_fixtures": 274,
+    "frozen_fixtures": 204,
+    "before": {
+      "flow_functions": 29116,
+      "preflight_functions": 141,
+      "reachable_rejections": 87,
+      "unreachable_rejections": 54
+    },
+    "after": {
+      "flow_functions": 29121,
+      "preflight_functions": 136,
+      "reachable_rejections": 85,
+      "unreachable_rejections": 51
+    },
+    "newly_flow_lowered": 5,
+    "preflight_reduction": 5,
+    "reachable_rejection_reduction": 2,
+    "unreachable_rejection_reduction": 3,
+    "remaining_placeholder_expression_rejections": 0,
+    "required_unresolved_call_features_before": 123,
+    "required_unresolved_call_features_after": 93,
+    "reachability_correction": "nested frozen callable images now contribute concrete nominal method edges; three adjacent method bodies moved from unreachable to reachable without changing total rejection count"
+  },
+  "benchmark_admission": {
+    "report": "2026-08-15-bytecode-semanticruntime-m5pi-live-general-placeholder-expression-retained-benchmark-admission.json",
+    "current_external_applications": 66,
+    "source_placeholder_expressions": 0,
+    "successful_image_audits": 19,
+    "applications_with_preexisting_image_audit_errors": 47,
+    "newly_admitted_applications": 0,
+    "comparison_required": false,
+    "reason": "No current external benchmark source contains placeholder syntax, and the admitted application set is identical to M5II. No benchmark execution path changed, so equivalent-language A/B timing is not triggered."
+  },
+  "next_candidate": {
+    "owner": "ast-node-implicitmemberexpression",
+    "programs": 6,
+    "families": 5,
+    "reachable_occurrences": 9
+  },
+  "verification": {
+    "manifest_and_ownership_generators_current": true,
+    "semantic_abi_runtime_program_lowering_driver_and_typechecker_packages": true,
+    "placeholder_semantic_execution_three_runs": true,
+    "six_witness_treewalker_bytecode_parity_three_runs": true,
+    "all_284_fixtures_in_16_batches": true,
+    "stdlib_and_cli_selection_gates": true,
+    "representative_corpus_and_benchmark_reports_regenerate_identically": true,
+    "semantic_runtime_has_no_production_legacy_import": true,
+    "source_files_under_1000_lines": true
+  },
+  "gates": {
+    "general_placeholder_rule": true,
+    "ast_free_callable_body_and_numeric_arity": true,
+    "native_primitive_and_array_carriers_preserved": true,
+    "shared_capture_and_nominal_identity": true,
+    "no_named_nonprimitive_rule": true,
+    "no_legacy_interpreter_or_conversion_veneer": true,
+    "scope_and_evaluation_order_proved": true,
+    "current_roots_and_heap_cleanup_proved": true,
+    "adjacent_unsupported_methods_reject_before_execution": true,
+    "broad_admission_improved": true,
+    "production_selection_changed": false
+  },
+  "live_route_retained": true,
+  "production_selection_changed": false,
+  "required_next_lane": "M5CF-general-ast-node-implicitmemberexpression-feasibility",
+  "exclusions": [
+    "legacy interpreter fallback",
+    "runtime.Value conversion veneer",
+    "named-container or non-primitive nominal special case",
+    "benchmark-specific lowering",
+    "default semantic-bytecode cutover",
+    "WASM"
+  ]
+}

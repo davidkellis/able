@@ -4,11 +4,11 @@
   "sources": {
     "frontier": {
       "path": "v12/docs/perf-baselines/2026-07-20-cross-mode-performance-frontier.json",
-      "sha256": "96dcfc3a443b0f5de892b229a9e2a40789087c6558dbac3f58da46ce9245c25e"
+      "sha256": "c5077f06e2af55bf5d6ef1d4ae9bec2064048844299a0e9480e4268229291be0"
     },
     "bytecode_budget": {
       "path": "v12/docs/perf-baselines/2026-07-22-current-bytecode-architecture-target-budget.json",
-      "sha256": "6150341f26ecb9b9d4e79dc4bcf7e1743702882b09e281573ca039a74d50c15b"
+      "sha256": "947e910a97727863a8c11090e70594a5144c062a45f8b5170d42cea3ead85260"
     },
     "compiled_budget": {
       "path": "v12/docs/perf-baselines/2026-07-22-current-compiled-architecture-target-budget.json",

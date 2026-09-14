@@ -1,0 +1,137 @@
+{
+  "kind": "able-semanticruntime-m5cf-general-where-clause-constraint-feasibility",
+  "schema_version": 1,
+  "decision": "authorize-live-general-where-clause-constraint-program-image-implementation",
+  "starting_gap": {
+    "reachable_rejection_rows": 12,
+    "source_where_clause_subjects": 18,
+    "source_interface_obligations": 27,
+    "programs": 5,
+    "fixture_families": 4,
+    "category": "unsupported-ast-node",
+    "general_owner": "ast-node-whereclauseconstraint"
+  },
+  "source_inventory": {
+    "ordinary_generic_functions": 2,
+    "imported_stdlib_generic_functions": 9,
+    "verbose_generic_anonymous_functions": 1,
+    "functions_with_multiple_type_parameters": 6,
+    "functions_with_more_obligations_than_type_parameters": 5,
+    "constraint_interfaces": [
+      "Clone",
+      "Describable",
+      "Display",
+      "Eq",
+      "Hash"
+    ],
+    "primitive_and_nominal_subjects": true,
+    "local_and_imported_implementation_paths": true
+  },
+  "model": {
+    "encoding_magic": "AWC1",
+    "encoded_bytes": 3568,
+    "interfaces": 5,
+    "interface_methods": 5,
+    "functions": 12,
+    "type_parameters": 18,
+    "constraints": 27,
+    "implementations": 15,
+    "implementation_methods": 15,
+    "sites": 29,
+    "static_sites": 28,
+    "dynamic_sites": 1,
+    "substitutions": 40,
+    "witnesses": 58,
+    "execution": "consume frozen implementation-method targets; never evaluate a WhereClauseConstraint node",
+    "deterministic_binary_round_trip": true,
+    "representation": {
+      "numeric_fields_only": true,
+      "ast_or_legacy_value_field": false,
+      "go_callback_field": false,
+      "any_field": false,
+      "named_persistent_map_rule": false,
+      "named_hash_set_rule": false,
+      "named_container_or_nonprimitive_nominal_rule": false
+    }
+  },
+  "execution_proof": {
+    "static_site_executions": 28,
+    "witness_dispatches": 58,
+    "constraint_ast_evaluations": 0,
+    "ordinary_crossings": 0,
+    "heap_state_changes": 0,
+    "retained_roots": 0,
+    "dynamic_site_rejected_before_dispatch": true,
+    "dynamic_site_rejected_before_heap_mutation": true
+  },
+  "unlike_fixture_gate": {
+    "repeated_model_runs": 3,
+    "repeated_parity_runs": 3,
+    "distinct_programs": 5,
+    "distinct_families": 4,
+    "programs": [
+      "04_01_type_inference_constraints",
+      "06_12_12_stdlib_collections_persistent_map_set",
+      "06_12_15_stdlib_collections_hash_map_set",
+      "07_02_01_verbose_anonymous_fn",
+      "14_02_hash_eq_primitives"
+    ]
+  },
+  "corpus_admission": {
+    "inventoried_fixtures": 284,
+    "flow_functions": 29139,
+    "preflight_functions": 118,
+    "reachable_rejections": 70,
+    "unreachable_rejections": 48,
+    "required_unresolved_call_features": 88,
+    "changed": false
+  },
+  "benchmark_admission": {
+    "current_external_applications": 66,
+    "newly_admitted_applications": 0,
+    "comparison_required": false,
+    "reason": "M5CF adds no live image, lowering, executor, or engine-selection change, so no external execution path changes."
+  },
+  "verification": {
+    "model_codec_and_exact_source_inventory_three_runs": true,
+    "five_witness_treewalker_bytecode_parity_three_runs": true,
+    "all_284_fixtures_in_16_parity_batches": true,
+    "semantic_abi_runtime_and_driver_packages": true,
+    "typechecker_and_cli_selection_gates": true,
+    "canonical_stdlib_treewalker_and_bytecode_suites": true,
+    "m5ri_corpus_report_unchanged": true,
+    "source_files_under_1000_lines": true
+  },
+  "gates": {
+    "exact_residual_census_inventoried": true,
+    "one_general_where_clause_owner": true,
+    "checked_obligations_not_executable_ast": true,
+    "ast_free_numeric_records": true,
+    "deterministic_encoding": true,
+    "exact_substitution_per_type_parameter": true,
+    "exact_witness_per_constraint": true,
+    "unique_implementation_pair": true,
+    "exact_method_target": true,
+    "ordinary_imported_and_lambda_coverage": true,
+    "primitive_and_nominal_subject_coverage": true,
+    "dynamic_preflight_proved": true,
+    "zero_ordinary_crossings": true,
+    "five_program_four_family_parity_repeated": true,
+    "full_fixture_parity_batched": true,
+    "production_selection_unchanged": true,
+    "execution_code_retained": false
+  },
+  "production_selection_changed": false,
+  "live_route_retained": false,
+  "required_next_lane": "M5WI-live-general-where-clause-constraint-program-image-implementation",
+  "exclusions": [
+    "live program-image or executor change in M5CF",
+    "treating WhereClauseConstraint as an executable no-op",
+    "persistent-map, hash-set, or another named-container special case",
+    "legacy interpreter callback",
+    "runtime.Value conversion veneer",
+    "benchmark-specific lowering",
+    "default semantic-bytecode cutover",
+    "WASM"
+  ]
+}

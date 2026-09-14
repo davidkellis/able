@@ -69,6 +69,7 @@ const (
 	OperandCapability
 	OperandRegister
 	OperandCallTarget
+	OperandMatchSite
 )
 
 type OpDescriptor struct {

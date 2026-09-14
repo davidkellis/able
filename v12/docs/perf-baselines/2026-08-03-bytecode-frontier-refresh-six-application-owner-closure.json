@@ -1,0 +1,195 @@
+{
+  "kind": "able-bytecode-frontier-refresh-owner-closure",
+  "schema_version": 1,
+  "date": "2026-08-03",
+  "decision": "retain-no-production-change",
+  "target_ratio_max": 1.0526315789473684,
+  "execution_contract": {
+    "cpu_affinity": "15",
+    "logical_cpu_budget": 1,
+    "go_toolchain": "go1.26.5",
+    "python": "python-3.14",
+    "ruby": "ruby-4.0",
+    "stdlib_source_tree_sha256": "6a412c872ee66752de7c4417a5eda99806a7631da3b880c55574c6a640b82d9b",
+    "able_binary_sha256": "c714937c1e3fa4e51cdfa639e346374d69c08ca781b94b581004b9918b49a385",
+    "gomemlimit": "2GiB",
+    "gogc": 50,
+    "memory_max": "3GiB",
+    "workspace_filesystem": "disk-backed-/var/tmp",
+    "busy_cpu_preflight": "ignored-by-user-direction-on-active-workstation"
+  },
+  "processes": {
+    "ordinary_timing_attempted": 1985,
+    "ordinary_timing_accepted": 1980,
+    "able_promoted": 660,
+    "initial_unpaired_python_ruby_accepted_as_session_noise_evidence": 660,
+    "paired_python_ruby_promoted": 660,
+    "rejected_reference_verifications": 1,
+    "profile_attempted": 25,
+    "profile_promoted": 24,
+    "rejected_profile_timeouts": 1
+  },
+  "frontier": {
+    "rows": 66,
+    "able_runs_per_promoted_row": 5,
+    "reference_runs_per_language_per_row": 5,
+    "able_timeouts": 0,
+    "able_failures": 0,
+    "able_verified_runs": 330,
+    "reference_promoted_runs": 660,
+    "meets_both_targets": 4,
+    "misses_at_least_one_target": 62,
+    "empirical_process_floor_definition": "Able mean below 0.200 seconds",
+    "empirical_process_floor_rows": 1,
+    "sustained_misses": 61,
+    "target_guards": [
+      "fib",
+      "matrixmultiply",
+      "json",
+      "pidigits"
+    ]
+  },
+  "selected_profiles": [
+    {
+      "benchmark": "k_nucleotide",
+      "family": "text-map-string-integer",
+      "able_seconds": 44.722,
+      "python_ratio": 34.69511249030256,
+      "ruby_ratio": 36.147752990623985,
+      "cohort_a_seconds": 43.04,
+      "cohort_delta_percent": 3.83,
+      "cpu_samples_seconds": 94.48,
+      "run_resumable_flat_percent": 7.9,
+      "exec_call_opcode_flat_percent": 1.67,
+      "append_slot_stack_flat_percent": 1.22,
+      "allocation_sample_bytes": 2559081983,
+      "leading_allocation_owner": "runtime.NewStructInstancePositionalSized",
+      "leading_allocation_percent": 42.84
+    },
+    {
+      "benchmark": "sudoku_masks",
+      "family": "search-bitwise-array",
+      "able_seconds": 25.658,
+      "python_ratio": 14.098576844881586,
+      "ruby_ratio": 11.874305812661976,
+      "cohort_a_seconds": 24.796,
+      "cohort_delta_percent": 3.42,
+      "cpu_samples_seconds": 52.97,
+      "run_resumable_flat_percent": 13.72,
+      "exec_call_opcode_flat_percent": 3.02,
+      "append_slot_stack_flat_percent": 2.98,
+      "allocation_sample_bytes": 169043323,
+      "leading_allocation_owner": "interpreter.initBytecodeSmallIntBoxCache",
+      "leading_allocation_percent": 34.85
+    },
+    {
+      "benchmark": "tapelang_alphabet",
+      "family": "state-machine-member-array",
+      "able_seconds": 21.572,
+      "python_ratio": 33.84905068256708,
+      "ruby_ratio": 28.44409282700422,
+      "cohort_a_seconds": 20.994,
+      "cohort_delta_percent": 2.72,
+      "cpu_samples_seconds": 51.78,
+      "run_resumable_flat_percent": 9.39,
+      "exec_call_opcode_flat_percent": 1.7,
+      "append_slot_stack_flat_percent": 1.64,
+      "allocation_sample_bytes": 101152872,
+      "leading_allocation_owner": "interpreter.initBytecodeSmallIntBoxCache",
+      "leading_allocation_percent": 63.8
+    },
+    {
+      "benchmark": "binarytrees",
+      "family": "recursion-nominal-concurrency",
+      "able_seconds": 11.964,
+      "python_ratio": 20.85774058577406,
+      "ruby_ratio": 20.96740273396425,
+      "cohort_a_seconds": 12.128,
+      "cohort_delta_percent": 1.36,
+      "cpu_samples_seconds": 26.96,
+      "run_resumable_flat_percent": 4.71,
+      "exec_call_opcode_flat_percent": 1.08,
+      "append_slot_stack_flat_percent": 1.11,
+      "allocation_sample_bytes": 7658311882,
+      "leading_allocation_owner": "runtime.newEnvironmentBase",
+      "leading_allocation_percent": 61.69
+    },
+    {
+      "benchmark": "nbody",
+      "family": "float-numeric-array-member",
+      "able_seconds": 9.218,
+      "python_ratio": 45.61108362196932,
+      "ruby_ratio": 26.603174603174605,
+      "cohort_a_seconds": 8.962,
+      "cohort_delta_percent": 2.82,
+      "cpu_samples_seconds": 18.76,
+      "run_resumable_flat_percent": 7.3,
+      "exec_call_opcode_flat_percent": 1.87,
+      "append_slot_stack_flat_percent": 3.36,
+      "allocation_sample_bytes": 1005613369,
+      "leading_allocation_owner": "interpreter.bytecodeStackSnapshotValue",
+      "leading_allocation_percent": 32.53
+    },
+    {
+      "benchmark": "policy_record_dispatch",
+      "family": "regex-policy-nominal-array",
+      "able_seconds": 7.754,
+      "python_ratio": 362.33644859813086,
+      "ruby_ratio": 173.4675615212528,
+      "cohort_a_seconds": 7.602,
+      "cohort_delta_percent": 1.98,
+      "cpu_samples_seconds": 15.62,
+      "run_resumable_flat_percent": 12.48,
+      "exec_call_opcode_flat_percent": 1.15,
+      "append_slot_stack_flat_percent": 3.07,
+      "allocation_sample_bytes": 422173191,
+      "leading_allocation_owner": "runtime.ArrayEnsureCapacity",
+      "leading_allocation_percent": 12.32
+    }
+  ],
+  "cpu_intersection_at_or_above_one_percent": [
+    {
+      "symbol": "able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable",
+      "flat_percent": [7.9, 13.72, 9.39, 4.71, 7.3, 12.48],
+      "disposition": "aggregate-opcode-dispatcher"
+    },
+    {
+      "symbol": "able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallOpcode",
+      "flat_percent": [1.67, 3.02, 1.7, 1.08, 1.87, 1.15],
+      "disposition": "aggregate-call-kind-switch-with-disjoint-dominant-children"
+    },
+    {
+      "symbol": "able/interpreter-go/pkg/interpreter.(*bytecodeVM).appendSlotStackValueChecked",
+      "flat_percent": [1.22, 2.98, 1.64, 1.11, 3.36, 3.07],
+      "disposition": "closed-stack-carrier-parent-with-disjoint-required-value-shapes"
+    }
+  ],
+  "allocation_intersection_at_or_above_one_percent": [],
+  "candidate": {
+    "admitted": false,
+    "reason": "The shared CPU symbols are aggregate dispatch or the previously rejected stack-carrier parent. Exact call children and stack value shapes differ across the six applications, and no allocation leaf is material in all six."
+  },
+  "production_changes": {
+    "compiler": false,
+    "runtime": false,
+    "interpreter": false,
+    "bytecode_vm": false,
+    "stdlib": false,
+    "language": false,
+    "benchmark": false,
+    "dependency": false,
+    "wasm": false
+  },
+  "artifacts": {
+    "reference": "v12/docs/perf-baselines/2026-08-03-bytecode-frontier-refresh-python-ruby-references.json",
+    "cohort_a": "v12/docs/perf-baselines/2026-08-03-bytecode-frontier-refresh-cohort-a.json",
+    "scorecard": "v12/docs/perf-baselines/2026-08-03-bytecode-frontier-refresh-scorecard.json",
+    "profile_directory": "v12/docs/perf-baselines/2026-08-03-bytecode-frontier-refresh-profiles"
+  },
+  "next": {
+    "recommendation": "Run a release-disabled opcode-transition and closed-basic-block census across the six sustained applications before reopening quickening or a native hot tier.",
+    "why": "Whole-function profiles stop at dispatcher and closed carrier parents; the next evidence must resolve the aggregate into repeated instruction transitions without changing production execution.",
+    "entails": "Count opcode pairs and statically typed closed blocks, correlate their dynamic reach with sampled dispatcher CPU and target excess, and admit one general VM mechanism only if the same transition or block shape is material in at least three unlike applications.",
+    "importance": "Bytecode remains the only unmet performance mission, but another local helper or broad representation change would repeat closed experiments without causal evidence."
+  }
+}

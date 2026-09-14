@@ -1,0 +1,90 @@
+{
+  "kind": "able-semantic-bytecode-live-prepared-primitive-constant",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "retained",
+  "baseline": {
+    "sha256": "9821ba56b74c5da516b6c1922a0d4593259dbd4d72559e78ff91371d38d019a6",
+    "bytes": 50810096
+  },
+  "candidate": {
+    "sha256": "8a2781d2db076963645cbec11f677159b3840e044738d4ecf4e2aa290be83a1b",
+    "bytes": 50810824,
+    "byte_change": 728,
+    "percent_change": 0.001433
+  },
+  "rule": {
+    "location": "runtime-private executableCode",
+    "prepared_tags": ["bool", "nil", "void", "char", "float", "integer-at-most-64-bits"],
+    "fallback_tags": ["string", "wide-integer", "malformed", "unsupported"],
+    "instruction_layout_changed": false,
+    "semantic_abi_changed": false,
+    "ordinary_crossings_changed": false
+  },
+  "timing": {
+    "applications": 12,
+    "pairs_per_application": 20,
+    "timed_processes": 480,
+    "verified_processes": 480,
+    "candidate_pair_wins": 218,
+    "candidate_pairs": 240,
+    "geometric_wall_improvement_percent": 2.095920,
+    "geometric_rss_change_percent": 0.247339,
+    "geometric_preparation_change_percent": -2.509472,
+    "minimum_application_improvement_percent": 0.356052,
+    "maximum_application_improvement_percent": 5.604204
+  },
+  "causal_profiles": {
+    "runs_per_binary_application": 3,
+    "processes": 72,
+    "verified_processes": 72,
+    "baseline_cpu_seconds": 74.10,
+    "candidate_cpu_seconds": 73.53,
+    "baseline_load_constant_cumulative_seconds": 1.54,
+    "candidate_load_constant_cumulative_seconds": 1.06,
+    "baseline_integer_constant_cumulative_seconds": 0.34,
+    "candidate_integer_constant_cumulative_seconds": 0.0,
+    "baseline_alloc_space_mb": 14938.67,
+    "candidate_alloc_space_mb": 14992.02,
+    "alloc_space_change_percent": 0.357127,
+    "baseline_alloc_objects": 78847159,
+    "candidate_alloc_objects": 78029571,
+    "alloc_objects_change_percent": -1.036928,
+    "direct_preparation_allocation_sample": false
+  },
+  "references": {
+    "languages": ["python-3.14", "ruby-4.0"],
+    "runs_per_language_application": 5,
+    "processes": 120,
+    "verified_processes": 120,
+    "able_over_slower_reference_ratio_min": 1.8444,
+    "able_over_slower_reference_ratio_max": 32.4235,
+    "mission_closed": false
+  },
+  "verification": {
+    "focused_live_guard_runs": 3,
+    "focused_seconds": 10.546,
+    "governing_seconds": 26.156,
+    "semanticruntime_seconds": 97.857,
+    "cmd_able_seconds": 71.189,
+    "individual_test_under_60_seconds": true,
+    "final_binary_reproduced": true
+  },
+  "artifacts": {
+    "raw_timing_sha256": "eea11b8755d1f260c3438a71a1e11fdce6320d02a2b74e326099b0f3666fa792",
+    "raw_profiles_sha256": "5795274ed0061d4f80c4a7172f335b19c16b3c88b2e7ff02dced534c86b1901c",
+    "summary_sha256": "adc0c61fbcfe7417443a4c90ba3b1d38f1324ed75344b7680c361c56e7e631f9",
+    "interpreter_references_sha256": "910ab72ff505bcba4b13eef2a7ba9560bdd4f66ea0935d0fe4042fa4c7618c59"
+  },
+  "scope": {
+    "compiler_changed": false,
+    "stdlib_changed": false,
+    "legacy_interpreter_changed": false,
+    "language_changed": false,
+    "dependency_changed": false,
+    "nominal_special_case": false,
+    "benchmark_specific_rule": false,
+    "wasm_changed": false
+  },
+  "next": "capture at least five simultaneous CPU/allocation profiles per application on exact retained binary 8a2781d2 and select the largest eligible direct owner shared by unlike programs"
+}

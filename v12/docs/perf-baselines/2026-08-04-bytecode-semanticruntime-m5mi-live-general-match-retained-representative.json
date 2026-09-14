@@ -1,0 +1,291 @@
+{
+  "kind": "able-semanticruntime-m5rr-exact-rejection-census",
+  "schema_version": 1,
+  "decision": "retain-rejection-evidence-no-shared-owner",
+  "programs": [
+    {
+      "name": "04_02_primitives_truthiness_numeric",
+      "modules": 4,
+      "functions": 143,
+      "flow_functions": 142,
+      "preflight_functions": 1,
+      "rejection_reasons": 1,
+      "unresolved_dynamic_features": 0,
+      "candidate_scope": false
+    },
+    {
+      "name": "06_08_array_ops_mutability",
+      "modules": 6,
+      "functions": 163,
+      "flow_functions": 161,
+      "preflight_functions": 2,
+      "rejection_reasons": 2,
+      "unresolved_dynamic_features": 0,
+      "candidate_scope": true
+    },
+    {
+      "name": "07_02_lambdas_closures_capture",
+      "modules": 2,
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "rejection_reasons": 0,
+      "unresolved_dynamic_features": 0,
+      "candidate_scope": false
+    },
+    {
+      "name": "11_00_errors_match_loop_combo",
+      "modules": 2,
+      "functions": 132,
+      "flow_functions": 131,
+      "preflight_functions": 1,
+      "rejection_reasons": 1,
+      "unresolved_dynamic_features": 0,
+      "candidate_scope": true
+    },
+    {
+      "name": "06_07_iterator_pipeline",
+      "modules": 2,
+      "functions": 131,
+      "flow_functions": 130,
+      "preflight_functions": 1,
+      "rejection_reasons": 1,
+      "unresolved_dynamic_features": 0,
+      "candidate_scope": true
+    },
+    {
+      "name": "10_04_interface_dispatch_defaults_generics",
+      "modules": 4,
+      "functions": 132,
+      "flow_functions": 131,
+      "preflight_functions": 1,
+      "rejection_reasons": 1,
+      "unresolved_dynamic_features": 0,
+      "candidate_scope": true
+    },
+    {
+      "name": "13_01_package_structure_modules",
+      "modules": 4,
+      "functions": 132,
+      "flow_functions": 132,
+      "preflight_functions": 0,
+      "rejection_reasons": 0,
+      "unresolved_dynamic_features": 0,
+      "candidate_scope": false
+    },
+    {
+      "name": "13_04_import_alias_selective_dynimport",
+      "modules": 3,
+      "functions": 133,
+      "flow_functions": 133,
+      "preflight_functions": 0,
+      "rejection_reasons": 0,
+      "unresolved_dynamic_features": 2,
+      "candidate_scope": true
+    },
+    {
+      "name": "12_02_future_fairness_cancellation",
+      "modules": 2,
+      "functions": 130,
+      "flow_functions": 130,
+      "preflight_functions": 0,
+      "rejection_reasons": 0,
+      "unresolved_dynamic_features": 0,
+      "candidate_scope": true
+    },
+    {
+      "name": "12_05_concurrency_channel_ping_pong",
+      "modules": 2,
+      "functions": 134,
+      "flow_functions": 134,
+      "preflight_functions": 0,
+      "rejection_reasons": 0,
+      "unresolved_dynamic_features": 0,
+      "candidate_scope": false
+    },
+    {
+      "name": "12_05_mutex_lock_unlock",
+      "modules": 2,
+      "functions": 134,
+      "flow_functions": 134,
+      "preflight_functions": 0,
+      "rejection_reasons": 0,
+      "unresolved_dynamic_features": 0,
+      "candidate_scope": false
+    },
+    {
+      "name": "06_12_19_stdlib_concurrency_channel_mutex_queue",
+      "modules": 6,
+      "functions": 173,
+      "flow_functions": 171,
+      "preflight_functions": 2,
+      "rejection_reasons": 2,
+      "unresolved_dynamic_features": 0,
+      "candidate_scope": false
+    }
+  ],
+  "function_rejections": [
+    {
+      "program": "04_02_primitives_truthiness_numeric",
+      "package": "able.core.interfaces",
+      "function": "default",
+      "source_path": "../able-stdlib/src/core/interfaces.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node InterfaceConstraint",
+      "general_owner": "ast-node-interfaceconstraint",
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_07_iterator_pipeline",
+      "package": "exec_06_07_iterator_pipeline.exec_06_07_iterator_pipeline",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/06_07_iterator_pipeline/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node IteratorLiteral",
+      "general_owner": "ast-node-iteratorliteral",
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_08_array_ops_mutability",
+      "package": "able.core.interfaces",
+      "function": "default",
+      "source_path": "../able-stdlib/src/core/interfaces.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node InterfaceConstraint",
+      "general_owner": "ast-node-interfaceconstraint",
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_08_array_ops_mutability",
+      "package": "able.core.iteration",
+      "function": "impl:Iterable:KernelRange.iterator",
+      "source_path": "../able-stdlib/src/core/iteration.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node IteratorLiteral",
+      "general_owner": "ast-node-iteratorliteral",
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_19_stdlib_concurrency_channel_mutex_queue",
+      "package": "able.core.interfaces",
+      "function": "default",
+      "source_path": "../able-stdlib/src/core/interfaces.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node InterfaceConstraint",
+      "general_owner": "ast-node-interfaceconstraint",
+      "candidate_eligible": true
+    },
+    {
+      "program": "06_12_19_stdlib_concurrency_channel_mutex_queue",
+      "package": "able.core.iteration",
+      "function": "impl:Iterable:KernelRange.iterator",
+      "source_path": "../able-stdlib/src/core/iteration.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node IteratorLiteral",
+      "general_owner": "ast-node-iteratorliteral",
+      "candidate_eligible": true
+    },
+    {
+      "program": "10_04_interface_dispatch_defaults_generics",
+      "package": "exec_10_04_interface_dispatch_defaults_generics.exec_10_04_interface_dispatch_defaults_generics",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/10_04_interface_dispatch_defaults_generics/main.able",
+      "category": "incompatible-register-move",
+      "detail": "semanticabi: function 0 instruction 2 moves incompatible register types Describer \u003c- Thing",
+      "general_owner": "register-move-assignability",
+      "candidate_eligible": true
+    },
+    {
+      "program": "11_00_errors_match_loop_combo",
+      "package": "exec_11_00_errors_match_loop_combo.exec_11_00_errors_match_loop_combo",
+      "function": "main",
+      "source_path": "v12/fixtures/exec/11_00_errors_match_loop_combo/main.able",
+      "category": "unsupported-ast-node",
+      "detail": "unsupported AST node RangeExpression",
+      "general_owner": "ast-node-rangeexpression",
+      "candidate_eligible": true
+    }
+  ],
+  "unresolved_call_features": [
+    {
+      "program": "13_04_import_alias_selective_dynimport",
+      "name": "hello",
+      "owner_function": "exec_13_04_import_alias_selective_dynimport.exec_13_04_import_alias_selective_dynimport.main",
+      "owner_initializer": -1,
+      "required": true,
+      "classification": "unresolved-static-import-call",
+      "general_owner": "static-import-call-resolution",
+      "candidate_eligible": true
+    },
+    {
+      "program": "13_04_import_alias_selective_dynimport",
+      "name": "ping",
+      "owner_function": "exec_13_04_import_alias_selective_dynimport.exec_13_04_import_alias_selective_dynimport.main",
+      "owner_initializer": -1,
+      "required": true,
+      "classification": "explicit-dynamic-import",
+      "general_owner": "explicit-dynamic-boundary",
+      "candidate_eligible": false
+    }
+  ],
+  "owner_ranking": [
+    {
+      "owner": "ast-node-iteratorliteral",
+      "programs": [
+        "06_07_iterator_pipeline",
+        "06_08_array_ops_mutability"
+      ],
+      "functions": 2,
+      "candidate_eligible": true
+    },
+    {
+      "owner": "ast-node-interfaceconstraint",
+      "programs": [
+        "06_08_array_ops_mutability"
+      ],
+      "functions": 1,
+      "candidate_eligible": true
+    },
+    {
+      "owner": "ast-node-rangeexpression",
+      "programs": [
+        "11_00_errors_match_loop_combo"
+      ],
+      "functions": 1,
+      "candidate_eligible": true
+    },
+    {
+      "owner": "register-move-assignability",
+      "programs": [
+        "10_04_interface_dispatch_defaults_generics"
+      ],
+      "functions": 1,
+      "candidate_eligible": true
+    },
+    {
+      "owner": "static-import-call-resolution",
+      "programs": [
+        "13_04_import_alias_selective_dynimport"
+      ],
+      "functions": 1,
+      "candidate_eligible": true
+    }
+  ],
+  "gates": {
+    "six_programs_frozen": true,
+    "all_preflight_functions_classified": false,
+    "one_reason_per_preflight_function": true,
+    "dynamic_boundary_separated": true,
+    "three_unlike_programs_share_owner": false,
+    "execution_code_retained": false,
+    "production_selection_changed": false
+  },
+  "exclusions": [
+    "explicit dynamic imports as static lowering candidates",
+    "named-container or non-primitive nominal special cases",
+    "benchmark-specific execution rules",
+    "runtime selection or default-engine changes",
+    "compiler, stdlib, language, dependency, or WASM changes"
+  ],
+  "required_next_lane": "M5R-review-separate-program-image-gaps"
+}

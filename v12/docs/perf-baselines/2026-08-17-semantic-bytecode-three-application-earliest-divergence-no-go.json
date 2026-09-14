@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "date": "2026-08-17",
+  "decision": "rejected_and_removed",
+  "candidate_shared_owner": "interface-selected call plus captured callable plus nominal return",
+  "baseline_runs": 3,
+  "baseline_elapsed_seconds": 10.515,
+  "applications": [
+    {
+      "application": "concurrent_audio_voices",
+      "ordinary_crossings": 0,
+      "first_divergence": "captured envelope-derived scalar values",
+      "preserved_canonical_fields": ["phase_checksums", "final_phases", "final_steps"],
+      "candidate_changed_result": false,
+      "stable_output": "32768:32768:16294:3165:1400,1360,1579,1962:302719,581082,414709,431561:432357,780274,90080,121911:927166,319343,609816,158142:64274,64161,64172,60078:166,256,336,412:730068:875664"
+    },
+    {
+      "application": "concurrent_scene_tiles",
+      "ordinary_crossings": 0,
+      "first_divergence": "captured shader-derived scalar values",
+      "preserved_canonical_fields": ["minimum_distances", "maximum_distances"],
+      "candidate_changed_result": false,
+      "stable_output": "12288:12288:4560:1205:6058:940071,91367,396632,702820:805917,452190,566795,797233:-54,-65,-56,-78:80,67,85,76:130884:415778"
+    },
+    {
+      "application": "concurrent_packet_codecs",
+      "ordinary_crossings": 0,
+      "first_divergence": "declared-void function leaked nil into propagation during stream construction",
+      "baseline_boundary": "decode_stream: semanticruntime: value is not a nominal struct",
+      "valid_decode_steps_before_nil": 4095,
+      "candidate_changed_result": true,
+      "candidate_canonical_output": "16384:16384:14631:10237:2,50,2981,71:65529,65533,9377,65525:478531,117243,169364,286880:610256,204520,462962,420944:695740,94433,664404,109032:8192,3072,8192,3075:52196,22170,3486,31658:0,0,0,0:52015:505771"
+    }
+  ],
+  "packet_isolation": {
+    "trial": "coerce ordinary function declared void to semantic void carrier",
+    "candidate_runs": 3,
+    "candidate_elapsed_seconds": 11.527,
+    "direct_delta_fields": 4096,
+    "baseline_delta_stream_bytes": 4096,
+    "expected_delta_stream_bytes": 8192,
+    "root_cause_chain": [
+      "Array.push trailing no-else if returns nil despite declared void",
+      "push_word propagation returns after its first push",
+      "delta stream contains one byte per field instead of two",
+      "DeltaCodec.decode returns nil at the first missing word"
+    ],
+    "packet_output_canonical": true,
+    "audio_output_canonical": false,
+    "scene_output_canonical": false
+  },
+  "restored_state": {
+    "live_candidate_code_retained": false,
+    "temporary_diagnostics_retained": false,
+    "production_selection_changed": false,
+    "stdlib_changed": false,
+    "wasm_changed": false
+  },
+  "next_owner": "captured-callable binding and invocation across audio, scene, and one unlike corroborating application",
+  "deferred_checked_finding": "declared-void return-contract correction requires two additional unlike programs"
+}

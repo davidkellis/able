@@ -1,0 +1,28 @@
+File: able
+Build ID: f6d0a075978bd98fe8926860ebe62355e6e3381a
+Type: alloc_space
+Time: 2026-08-03 13:49:29 CDT
+Active filters:
+   focus=initBytecodeSmallIntBoxCache
+Showing nodes accounting for 59.63MB, 26.39% of 225.93MB total
+----------------------------------------------------------+-------------
+      flat  flat%   sum%        cum   cum%   calls calls% + context 	 	 
+----------------------------------------------------------+-------------
+                                           59.63MB   100% |   able/interpreter-go/pkg/interpreter.init.0
+   59.63MB 26.39% 26.39%    59.63MB 26.39%                | able/interpreter-go/pkg/interpreter.initBytecodeSmallIntBoxCache
+----------------------------------------------------------+-------------
+                                           59.63MB   100% |   runtime.doInit1
+         0     0% 26.39%    59.63MB 26.39%                | able/interpreter-go/pkg/interpreter.init.0
+                                           59.63MB   100% |   able/interpreter-go/pkg/interpreter.initBytecodeSmallIntBoxCache
+----------------------------------------------------------+-------------
+                                           59.63MB   100% |   runtime.main (inline)
+         0     0% 26.39%    59.63MB 26.39%                | runtime.doInit
+                                           59.63MB   100% |   runtime.doInit1
+----------------------------------------------------------+-------------
+                                           59.63MB   100% |   runtime.doInit
+         0     0% 26.39%    59.63MB 26.39%                | runtime.doInit1
+                                           59.63MB   100% |   able/interpreter-go/pkg/interpreter.init.0
+----------------------------------------------------------+-------------
+         0     0% 26.39%    59.63MB 26.39%                | runtime.main
+                                           59.63MB   100% |   runtime.doInit (inline)
+----------------------------------------------------------+-------------

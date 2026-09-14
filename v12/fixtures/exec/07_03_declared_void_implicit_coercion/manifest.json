@@ -1,0 +1,10 @@
+{
+  "description": "declared void discards an implicit non-void final expression after preserving side effects",
+  "expect": {
+    "stdout": [
+      "true",
+      "1"
+    ],
+    "exit": 0
+  }
+}

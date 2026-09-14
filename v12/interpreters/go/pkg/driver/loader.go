@@ -2,6 +2,7 @@ package driver
 
 import (
 	"bufio"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -34,6 +35,7 @@ type Module struct {
 	Package     string
 	AST         *ast.Module
 	Files       []string
+	SourceFiles []SourceFileSnapshot
 	Imports     []string
 	DynImports  []string
 	NodeOrigins map[ast.Node]string
@@ -41,8 +43,9 @@ type Module struct {
 
 // Program contains the entry package and dependency-ordered modules.
 type Program struct {
-	Entry   *Module
-	Modules []*Module
+	Entry                *Module
+	Modules              []*Module
+	DirectoryInventories map[string][]string
 }
 
 // LoadOptions configures optional loading behavior.
@@ -187,6 +190,7 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 	if err := l.indexAdditionalRoots(pkgIndex, origins, entryRoot, options.IncludeTests); err != nil {
 		return nil, err
 	}
+	directoryInventories := snapshotDirectoryInventories(pkgIndex)
 
 	loaded := make(map[string]*Module, len(pkgIndex))
 	inProgress := make(map[string]bool)
@@ -264,7 +268,12 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 	}
 	include[entryPackage] = struct{}{}
 
+	includeNames := make([]string, 0, len(include))
 	for name := range include {
+		includeNames = append(includeNames, name)
+	}
+	sort.Strings(includeNames)
+	for _, name := range includeNames {
 		if _, err := loadPackage(name); err != nil {
 			return nil, err
 		}
@@ -275,13 +284,18 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 		return nil, err
 	}
 
-	return &Program{Entry: entryModule, Modules: ordered}, nil
+	return &Program{
+		Entry:                entryModule,
+		Modules:              ordered,
+		DirectoryInventories: directoryInventories,
+	}, nil
 }
 
 type fileModule struct {
 	path        string
 	packageName string
 	ast         *ast.Module
+	source      SourceFileSnapshot
 	origins     map[ast.Node]string
 	imports     []string
 	dynImports  []string
@@ -524,9 +538,14 @@ func (l *Loader) parseFile(path, rootDir, rootPackage string, kind RootKind) (*f
 		path:        path,
 		packageName: pkgName,
 		ast:         moduleAST,
-		origins:     origins,
-		imports:     imports,
-		dynImports:  dynImports,
+		source: SourceFileSnapshot{
+			Path:   path,
+			SHA256: sha256.Sum256(source),
+			Bytes:  int64(len(source)),
+		},
+		origins:    origins,
+		imports:    imports,
+		dynImports: dynImports,
 	}, nil
 }
 
@@ -811,10 +830,12 @@ func combinePackageWithObserver(packageName string, files []*fileModule, observe
 	var dynImportNames []string
 	var body []ast.Statement
 	filePaths := make([]string, 0, len(files))
+	sourceFiles := make([]SourceFileSnapshot, 0, len(files))
 	var origins map[ast.Node]string
 
 	for _, fm := range files {
 		filePaths = append(filePaths, fm.path)
+		sourceFiles = append(sourceFiles, fm.source)
 		fileOrigins := fm.origins
 		if fileOrigins == nil {
 			fileOrigins = make(map[ast.Node]string)
@@ -896,6 +917,7 @@ func combinePackageWithObserver(packageName string, files []*fileModule, observe
 		Package:     packageName,
 		AST:         module,
 		Files:       filePaths,
+		SourceFiles: sourceFiles,
 		Imports:     importNames,
 		DynImports:  dynImportNames,
 		NodeOrigins: origins,

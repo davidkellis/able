@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "kind": "compiled-performance-mission-closure",
+  "date": "2026-08-03",
+  "decision": {
+    "compiled_equivalent_go_mission": "closed-pass",
+    "active_next_lane": "bytecode-python-ruby",
+    "production_change_retained_in_tranche": false,
+    "target_max_ratio": 1.052632
+  },
+  "broad_refresh": {
+    "applications": 66,
+    "strict_builds": 66,
+    "go_verified_processes": 330,
+    "able_primary_verified_processes": 660,
+    "able_replacement_verified_processes": 10,
+    "timeouts": 0,
+    "verification_failures": 0,
+    "promotion_eligible_rows": 66,
+    "public_target_meets": 9,
+    "public_target_misses": 57,
+    "public_geometric_mean_ratio": 3.6291689550643995,
+    "sustained_public_rows": 11,
+    "sustained_public_target_meets": 8,
+    "stencil_reconciliation": {
+      "primary_cohort_means_seconds": [0.026, 0.03],
+      "primary_spread_percent": 15.384615384615385,
+      "replacement_cohort_means_seconds": [0.027999999999999997, 0.027999999999999997],
+      "replacement_spread_percent": 0.0,
+      "policy": "replace-whole-row"
+    }
+  },
+  "semantic_gate": {
+    "cpu": 11,
+    "primary_timed_processes": 72,
+    "all_verified": true,
+    "all_target_pass": true,
+    "rows": [
+      {
+        "benchmark": "fib",
+        "accepted_pairs": 6,
+        "able_geometric_mean_seconds": 3.4249408502161622,
+        "semantic_go_geometric_mean_seconds": 3.4653649269893116,
+        "able_to_semantic_go_ratio": 0.9883348283298206,
+        "able_spread_percent": 1.5927398891638411,
+        "semantic_go_spread_percent": 2.646656057040353
+      },
+      {
+        "benchmark": "matrixmultiply",
+        "accepted_pairs": 6,
+        "able_geometric_mean_seconds": 0.9862224429589893,
+        "semantic_go_geometric_mean_seconds": 0.9773402080623567,
+        "able_to_semantic_go_ratio": 1.0090881709596726,
+        "able_spread_percent": 0.8950732089942237,
+        "semantic_go_spread_percent": 1.654466667448884
+      },
+      {
+        "benchmark": "tapelang_alphabet",
+        "accepted_pairs": 6,
+        "able_geometric_mean_seconds": 3.4817672436934086,
+        "semantic_go_geometric_mean_seconds": 4.371136068406978,
+        "able_to_semantic_go_ratio": 0.7965360009857364,
+        "able_spread_percent": 3.246398793119365,
+        "semantic_go_spread_percent": 0.8380303255911103
+      },
+      {
+        "benchmark": "sudoku_masks",
+        "accepted_pairs": 6,
+        "able_geometric_mean_seconds": 0.935330779144163,
+        "semantic_go_geometric_mean_seconds": 1.339787131571147,
+        "able_to_semantic_go_ratio": 0.6981189452441714,
+        "able_spread_percent": 2.0117923080899436,
+        "semantic_go_spread_percent": 0.9628230855998066
+      },
+      {
+        "benchmark": "monte_carlo_pi",
+        "accepted_pairs": 6,
+        "able_geometric_mean_seconds": 0.09516481300111918,
+        "semantic_go_geometric_mean_seconds": 0.1642232962557212,
+        "able_to_semantic_go_ratio": 0.579484245967958,
+        "able_spread_percent": 8.770388028291777,
+        "semantic_go_spread_percent": 7.430652318266673
+      },
+      {
+        "benchmark": "versioned_telemetry_pipeline",
+        "accepted_pairs": 5,
+        "able_geometric_mean_seconds": 0.8413249924602625,
+        "semantic_go_geometric_mean_seconds": 0.998875075450745,
+        "able_to_semantic_go_ratio": 0.8422724854563143,
+        "able_spread_percent": 12.266941907977348,
+        "semantic_go_spread_percent": 12.856705212150299,
+        "rejected_whole_pairs": [6],
+        "replacement_pair_ratio": 0.9522171662991644
+      }
+    ]
+  },
+  "dependency_audit": {
+    "successful_graphs": 66,
+    "interpreter_linked_graphs": 0,
+    "minimum_dependency_count": 96,
+    "maximum_dependency_count": 119,
+    "toolchain": "go version go1.26.5 linux/amd64"
+  },
+  "profile_reconciliation": {
+    "source": "v12/docs/perf-baselines/2026-08-03-checked-signed-divmod-inline-lowering-readmitted-retained.json",
+    "verified_cpu_profiles": 252,
+    "allocation_runs_per_lane": 5,
+    "allocation_result": "neutral",
+    "remaining_exact_shared_owner": null
+  },
+  "selected_closures": [
+    "compiled-architecture-target-budget",
+    "compiled-byte-output",
+    "compiled-concurrency",
+    "compiled-current-control",
+    "compiled-float-numeric",
+    "compiled-iterator-control",
+    "compiled-regex",
+    "compiled-sudoku-quotient",
+    "compiled-target-guards",
+    "compiled-text-map",
+    "compiled-wide-numeric",
+    "cross-family-architecture-ownership"
+  ],
+  "evidence": [
+    {
+      "path": "v12/docs/perf-baselines/2026-08-03-compiled-closure-refresh-go-references.json",
+      "sha256": "b23e6549a99a9f38cd26044738ce2e1b745e5c9ec20b8d2a551535bf6720ca62"
+    },
+    {
+      "path": "v12/docs/perf-baselines/2026-08-03-compiled-closure-refresh-scorecard.json",
+      "sha256": "d0c37168f4892001162329b1988e0f218f37a8922537664b5c1cf288d7bc49ed"
+    },
+    {
+      "path": "v12/docs/perf-baselines/2026-08-03-compiled-closure-refresh-preserved.json",
+      "sha256": "bdbf55f106fd7894803cb52f99be9f51b7461174f6ff78825f58537739d6ab7c"
+    },
+    {
+      "path": "v12/docs/perf-baselines/2026-08-03-compiled-closure-refresh-semantic-gate.json",
+      "sha256": "87067cd26397928c9161d16e01aa438dbb40450830bf966908b299f576fc14ff"
+    },
+    {
+      "path": "v12/docs/perf-baselines/2026-08-03-compiled-closure-refresh-semantic-telemetry-replacement.json",
+      "sha256": "db2fd931f197eb3b94a1fb9e7da04f6ee416fc1c8a351dd5a1c567b76e7a00cb"
+    },
+    {
+      "path": "v12/docs/perf-baselines/2026-08-03-compiled-closure-refresh-dependency-audit.json",
+      "sha256": "bcdf893d9772fc012004f98eff4b6c6217113702cd6ff0f861360159544a096d"
+    },
+    {
+      "path": "v12/docs/perf-baselines/2026-08-03-checked-signed-divmod-inline-lowering-readmitted-retained.json",
+      "sha256": "eb81d1d0241f67ae288787a57c4a63a648d2d2e60d5305cfc80c1812d2825ec1"
+    },
+    {
+      "path": "v12/docs/perf-baselines/2026-08-03-47-product-generated-owner-census-divmod-readmitted.json",
+      "sha256": "82b19e6a7a6ba6b464bb1aed3a3dd7faf4f68e49505ff0100e85f24eb8359fe8"
+    }
+  ],
+  "safety": {
+    "workspace": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR",
+    "workspace_kib_before_cleanup": 4224632,
+    "broad_memory_max": "6G",
+    "broad_memory_swap_max": "6G",
+    "semantic_memory_max": "2G",
+    "task_owned_tmpfs_artifacts": 0,
+    "task_process_kills": 0,
+    "genuine_memory_warnings": 0,
+    "cleanup": "exact workspace removed after durable publication and verification"
+  },
+  "next": {
+    "goal": "refresh the bytecode Python/Ruby frontier and profile three unlike sustained misses",
+    "why": "compiled equivalent-Go performance is closed while bytecode remains the unmet performance mission",
+    "what": "repeat verifier-backed bytecode/Python/Ruby measurements, separate process-floor rows, and admit only one exact VM/runtime owner material in three unlike sustained applications",
+    "importance": "moves work to the remaining goal without reopening closed compiled or WASM routes"
+  }
+}

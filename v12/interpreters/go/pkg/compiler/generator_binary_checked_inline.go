@@ -12,11 +12,16 @@ func (g *generator) inlineCheckedIntegerBinaryExpression(ctx *compileContext, le
 	}
 	switch op {
 	case "+", "-":
+		if g.isUnsignedIntegerType(operandType) {
+			return g.inlineCheckedUnsignedIntegerBinaryExpression(ctx, left, right, operandType, op, nodeName)
+		}
+	case "*":
+		if g.isSignedIntegerType(operandType) {
+			return g.inlineCheckedSignedIntegerMultiplication(ctx, left, right, operandType, nodeName)
+		}
+		return nil, "", false
 	default:
 		return nil, "", false
-	}
-	if g.isUnsignedIntegerType(operandType) {
-		return g.inlineCheckedUnsignedIntegerBinaryExpression(ctx, left, right, operandType, op, nodeName)
 	}
 	if g.isSignedIntegerType(operandType) {
 		return g.inlineCheckedSignedIntegerBinaryExpression(ctx, left, right, operandType, op, nodeName, leftExpr, rightExpr)
@@ -25,6 +30,9 @@ func (g *generator) inlineCheckedIntegerBinaryExpression(ctx *compileContext, le
 }
 
 func (g *generator) inlineCheckedSignedIntegerBinaryExpression(ctx *compileContext, left string, right string, operandType string, op string, nodeName string, leftExpr ast.Expression, rightExpr ast.Expression) ([]string, string, bool) {
+	if operandType == "int64" && op == "+" {
+		return g.inlineCheckedSignedI64Addition(ctx, left, right, nodeName)
+	}
 	lowerBound, upperBound, ok := g.fixedSignedIntegerBounds(operandType)
 	if !ok {
 		return nil, "", false
@@ -54,6 +62,74 @@ func (g *generator) inlineCheckedSignedIntegerBinaryExpression(ctx *compileConte
 		"}",
 		fmt.Sprintf("%s := %s(%s)", resultTemp, operandType, wideTemp),
 	)
+	return lines, resultTemp, true
+}
+
+func (g *generator) inlineCheckedSignedI64Addition(ctx *compileContext, left string, right string, nodeName string) ([]string, string, bool) {
+	leftTemp := ctx.newTemp()
+	rightTemp := ctx.newTemp()
+	resultTemp := ctx.newTemp()
+	overflowTransfer, ok := g.lowerControlTransfer(ctx, fmt.Sprintf("__able_raise_overflow(%s)", nodeName))
+	if !ok {
+		return nil, "", false
+	}
+	lines := []string{
+		fmt.Sprintf("%s := %s", leftTemp, left),
+		fmt.Sprintf("%s := %s", rightTemp, right),
+		fmt.Sprintf("%s := %s + %s", resultTemp, leftTemp, rightTemp),
+		fmt.Sprintf("if (%s > 0 && %s < %s) || (%s < 0 && %s > %s) {", rightTemp, resultTemp, leftTemp, rightTemp, resultTemp, leftTemp),
+	}
+	lines = append(lines, indentLines(overflowTransfer, 1)...)
+	lines = append(lines, "}")
+	return lines, resultTemp, true
+}
+
+func (g *generator) inlineCheckedSignedIntegerMultiplication(ctx *compileContext, left string, right string, operandType string, nodeName string) ([]string, string, bool) {
+	if operandType == "int64" {
+		return g.inlineCheckedSignedI64Multiplication(ctx, left, right, nodeName)
+	}
+	lowerBound, upperBound, ok := g.fixedSignedIntegerBounds(operandType)
+	if !ok {
+		return nil, "", false
+	}
+	leftTemp := ctx.newTemp()
+	rightTemp := ctx.newTemp()
+	wideTemp := ctx.newTemp()
+	resultTemp := ctx.newTemp()
+	overflowTransfer, ok := g.lowerControlTransfer(ctx, fmt.Sprintf("__able_raise_overflow(%s)", nodeName))
+	if !ok {
+		return nil, "", false
+	}
+	lines := []string{
+		fmt.Sprintf("%s := %s", leftTemp, left),
+		fmt.Sprintf("%s := %s", rightTemp, right),
+		fmt.Sprintf("%s := int64(%s) * int64(%s)", wideTemp, leftTemp, rightTemp),
+		fmt.Sprintf("if %s < %s || %s > %s {", wideTemp, lowerBound, wideTemp, upperBound),
+	}
+	lines = append(lines, indentLines(overflowTransfer, 1)...)
+	lines = append(lines,
+		"}",
+		fmt.Sprintf("%s := %s(%s)", resultTemp, operandType, wideTemp),
+	)
+	return lines, resultTemp, true
+}
+
+func (g *generator) inlineCheckedSignedI64Multiplication(ctx *compileContext, left string, right string, nodeName string) ([]string, string, bool) {
+	leftTemp := ctx.newTemp()
+	rightTemp := ctx.newTemp()
+	resultTemp := ctx.newTemp()
+	overflowTransfer, ok := g.lowerControlTransfer(ctx, fmt.Sprintf("__able_raise_overflow(%s)", nodeName))
+	if !ok {
+		return nil, "", false
+	}
+	lines := []string{
+		fmt.Sprintf("%s := %s", leftTemp, left),
+		fmt.Sprintf("%s := %s", rightTemp, right),
+		fmt.Sprintf("%s := %s * %s", resultTemp, leftTemp, rightTemp),
+		fmt.Sprintf("if (%s == -9223372036854775808 && %s == -1) || (%s == -9223372036854775808 && %s == -1) || (%s != 0 && %s / %s != %s) {", leftTemp, rightTemp, rightTemp, leftTemp, rightTemp, resultTemp, rightTemp, leftTemp),
+	}
+	lines = append(lines, indentLines(overflowTransfer, 1)...)
+	lines = append(lines, "}")
 	return lines, resultTemp, true
 }
 

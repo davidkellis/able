@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "kind": "able-bytecode-semanticruntime-m1-single-heap",
+  "date": "2026-08-03",
+  "status": "retained",
+  "decision": "retain-M1-admit-M2-program-image",
+  "production_execution_changed": false,
+  "scope": {
+    "stage": "M1",
+    "package": "able/interpreter-go/internal/semanticruntime",
+    "execution_entry_point": false,
+    "heap_implementation": true,
+    "root_registry": true,
+    "host_registry": true,
+    "instance": true,
+    "interpreter_selection": false,
+    "compiler_bridge": false
+  },
+  "promotion": {
+    "legacy_package": "able/interpreter-go/internal/semanticabi/heapmodel",
+    "legacy_files_remaining": 0,
+    "legacy_references_remaining": 0,
+    "compatibility_wrapper": false,
+    "duplicate_heap": false,
+    "promoted_capabilities": [
+      "two_phase_cyclic_allocation",
+      "layout_checked_fields",
+      "collection_storage",
+      "indirect_wide_scalar",
+      "generation_checked_ids",
+      "mutation_revisions",
+      "host_registry",
+      "deterministic_tracing",
+      "cycle_collection",
+      "stale_id_rejection"
+    ]
+  },
+  "instance": {
+    "owners": [
+      "immutable_contract",
+      "single_heap",
+      "explicit_root_registry",
+      "host_registry",
+      "capability_table"
+    ],
+    "root_categories": [
+      "globals",
+      "frames",
+      "continuations",
+      "host_retained",
+      "pinned"
+    ],
+    "host_roots_exclusively_registered_by_host_registry": true,
+    "root_snapshots_deterministic": true,
+    "root_snapshots_defensive": true,
+    "execution_methods_present": 0
+  },
+  "dependency_boundary": {
+    "direct_nonstdlib_dependencies": [
+      "able/interpreter-go/internal/semanticabi"
+    ],
+    "approved_direct_reverse_importers": [
+      "able/interpreter-go/internal/semanticabi/gobinding",
+      "able/interpreter-go/internal/semanticabi/cmd/heapreport"
+    ],
+    "forbidden_transitive_imports": [
+      "able/interpreter-go/pkg/ast",
+      "able/interpreter-go/pkg/runtime",
+      "able/interpreter-go/pkg/interpreter",
+      "able/interpreter-go/pkg/compiler",
+      "able/interpreter-go/pkg/compiler/bridge",
+      "able/interpreter-go/internal/semanticabi/gobinding"
+    ],
+    "forbidden_imports_present": 0,
+    "production_execution_importers": 0
+  },
+  "conformance": {
+    "heap_report_changed": false,
+    "binding_report_changed": false,
+    "cycle_and_stale_id_tests_passed": true,
+    "all_root_categories_tested": true,
+    "instance_isolation_tested": true,
+    "capability_snapshot_tested": true,
+    "no_execution_entry_point_tested": true
+  },
+  "files": [
+    {
+      "path": "v12/interpreters/go/internal/semanticruntime/heap.go",
+      "sha256": "a5b493c92de3b41b0370b34854bc865c0d214a3e4b3bd7b15d8b341e1a50cbce",
+      "lines": 293
+    },
+    {
+      "path": "v12/interpreters/go/internal/semanticruntime/fields.go",
+      "sha256": "3f4f2d45f6567b631aedba4de619e6328b6518e463d2f0564bccec26895915d6",
+      "lines": 111
+    },
+    {
+      "path": "v12/interpreters/go/internal/semanticruntime/collect.go",
+      "sha256": "172842c86db3e30141140acc9766add34a827404ff8fe0f4d111fd85ac1952ec",
+      "lines": 111
+    },
+    {
+      "path": "v12/interpreters/go/internal/semanticruntime/host.go",
+      "sha256": "d6e3901c3923849c217abc04eb16ec3817cab8d9dd5de515b2ba76d642b5de29",
+      "lines": 164
+    },
+    {
+      "path": "v12/interpreters/go/internal/semanticruntime/roots.go",
+      "sha256": "7d16b5e3530802a501a0685b94b573ff492e3bed285bb7ad6f8f1db21f30db85",
+      "lines": 107
+    },
+    {
+      "path": "v12/interpreters/go/internal/semanticruntime/instance.go",
+      "sha256": "0ca9676ad6bf7a2d109cf40a67296a7a91c8607feceaf132078697c70d97a677",
+      "lines": 60
+    },
+    {
+      "path": "v12/interpreters/go/internal/semanticruntime/conformance.go",
+      "sha256": "e6b7761552efb0165810c9611727032cfd89046dca206e07c59c4efc487db068",
+      "lines": 366
+    }
+  ],
+  "verification": {
+    "focused_command": "just bench-semantic-runtime-m1-check",
+    "semanticruntime_test_seconds": 0.178,
+    "ownershipgen_test_seconds": 0.002,
+    "gobinding_test_seconds": 0.041,
+    "architecture_budget_check_passed": true,
+    "go_packages_checked": 10,
+    "python_tests_checked": 70,
+    "closure_ledger_count": 23,
+    "closure_ledger_invalidated": 0,
+    "rejected_live_pilot_guard_passed": true,
+    "architecture_chain_nodes": 5,
+    "repository_all_tests": {
+      "attempted": true,
+      "passed": false,
+      "stopped_before_go_tests": true,
+      "preexisting_failure": "compiled static-boundary census frontier content address is stale against the already-modified tracked frontier",
+      "current_frontier_sha256": "c5077f06e2af55bf5d6ef1d4ae9bec2064048844299a0e9480e4268229291be0",
+      "recorded_census_frontier_sha256": "96dcfc3a443b0f5de892b229a9e2a40789087c6558dbac3f58da46ce9245c25e",
+      "m1_changed_either_input": false
+    },
+    "git_diff_check_passed": true
+  },
+  "resource_policy": {
+    "workspace_root": "/var/tmp",
+    "serialized": true,
+    "busy_cpu_preflight": false,
+    "gomaxprocs": 2,
+    "gomemlimit": "2GiB",
+    "max_go_file_lines": 366,
+    "max_test_seconds": 60
+  },
+  "cleanup": {
+    "disk_backed_workspaces_kib_before_removal": [
+      170036,
+      0,
+      141200
+    ],
+    "disk_backed_workspace_total_kib": 311236,
+    "workspaces_removed": true,
+    "direct_ram_backed_tmp_able_directories_remaining": 0,
+    "recoverable": false
+  },
+  "next": {
+    "stage": "M2",
+    "kind": "complete-and-freeze-validated-program-image",
+    "why": "M1 owns semantic state, but live semantic dispatch still requires stable IDs instead of legacy AST, type, function, and source pointers.",
+    "entails": "Lower all required functions and definitions into deterministic symbol, type, definition, source-location, block, and call-target tables; preflight capabilities and unsupported extern, dynamic, and concurrency features; shadow-lower four governing applications without changing production dispatch.",
+    "importance": "M2 enables pre-start rejection and gives M3 an AST-free image needed for a whole semantic bytecode instance with zero ordinary conversion crossings."
+  }
+}

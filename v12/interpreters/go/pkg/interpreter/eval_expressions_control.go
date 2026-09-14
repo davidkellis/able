@@ -148,6 +148,13 @@ func assignStructMember(interp *Interpreter, inst *runtime.StructInstanceValue, 
 		if idx < 0 || idx >= len(inst.Positional) {
 			return nil, fmt.Errorf("Struct field index out of bounds")
 		}
+		storeNative := func(next runtime.Value) error {
+			if native, ok := inst.Native.(runtime.StructInstanceNativeBridge); ok &&
+				!native.StoreNativeStructField(inst, idx, next) {
+				return fmt.Errorf("Struct field value does not match native carrier")
+			}
+			return nil
+		}
 		if isCanonicalArrayStructInstance(inst) &&
 			idx < len(inst.Definition.Node.Fields) &&
 			inst.Definition.Node.Fields[idx] != nil &&
@@ -156,10 +163,16 @@ func assignStructMember(interp *Interpreter, inst *runtime.StructInstanceValue, 
 			if err := prepareCanonicalArrayStructStorageHandle(inst, value, operator); err != nil {
 				return nil, err
 			}
+			if err := storeNative(value); err != nil {
+				return nil, err
+			}
 			inst.Positional[idx] = value
 			return value, nil
 		}
 		if operator == ast.AssignmentAssign {
+			if err := storeNative(value); err != nil {
+				return nil, err
+			}
 			inst.Positional[idx] = value
 			return value, nil
 		}
@@ -169,6 +182,9 @@ func assignStructMember(interp *Interpreter, inst *runtime.StructInstanceValue, 
 		current := inst.Positional[idx]
 		computed, err := applyBinaryOperator(interp, binaryOp, current, value)
 		if err != nil {
+			return nil, err
+		}
+		if err := storeNative(computed); err != nil {
 			return nil, err
 		}
 		inst.Positional[idx] = computed

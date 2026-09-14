@@ -1,0 +1,112 @@
+{
+  "kind": "able-bytecode-single-owner-runtime-migration-architecture-decision",
+  "schema_version": 1,
+  "date": "2026-08-03",
+  "decision": "authorize-single-owner-interpreter-instance-migration-planning",
+  "status": "accepted-architecture-direction-production-cutover-not-authorized",
+  "artifacts": {
+    "repository_commit": "f1c8a926f683a01199769f413f8c92597a1420aa",
+    "repository_dirty": true,
+    "stdlib_commit": "219eff222c28406487231713753641bc49ee5b9a",
+    "stdlib_dirty": true,
+    "spec_sha256": "2dbcd78914900066394fb363ecd9a66182504a056aa7e1834b0c510b04c411c1",
+    "architecture_reconciliation_sha256": "6c0ac5575d64f0334adde22b17d205a2f5377762a6dc651b4f99954c9b3a239a",
+    "portable_backend_adr_sha256": "e620342453a430937731c056911ed7985a3290f376dfd0d217cb2d5aadb6f016",
+    "semantic_abi_feasibility_sha256": "5b4d065567143f5d7ed55092f5952e53efebb9a6a7eed3d3ec23ae15615e1d3c",
+    "codec_layout_spike_sha256": "c7d99d8c59927356e7d5b5fe9dcf2c6d5a50848bde6dbc71d7ea3577aaec39eb",
+    "shadow_image_lowering_sha256": "dd370d022b626312afc2e0b99b160a1aba51967e3e98619cb00e280e804c5297",
+    "production_pilot_sha256": "08e17c09125aab9f38454350f9f1c8b3eea7abac22b5938fc8bb6366ba69a524",
+    "closed_region_decision_sha256": "9a329a8507bafc0bd0d1f3ef81d477b40438707951409af5ab27076be2d81a85",
+    "closure_ledger_sha256": "ea8e936cf1543228fccaf7cecc33c3aee198aa7f0715043db070b9aa099b628d"
+  },
+  "policy": {
+    "bytecode_performance_target_retained": true,
+    "compiled_native_carrier_contract_retained": true,
+    "foreign_backend_over_go_owned_values_rejected": true,
+    "target_revision_rejected": true,
+    "indefinite_hold_rejected_as_active_direction": true,
+    "bounded_below_interpreter_instance_constraint_relaxed": true,
+    "single_owner_interpreter_instance_selected": true,
+    "production_implementation_authorized": false,
+    "dependency_planning_authorized": true,
+    "wasm_deferred": true
+  },
+  "selected_architecture": {
+    "semantic_authority": "v12-spec-and-reference-go-behavior",
+    "ownership_boundary": "whole-interpreter-instance",
+    "value_model": "retained-pointer-free-cell-and-generation-checked-single-heap",
+    "program_model": "retained-validated-semantic-program-image",
+    "host_boundary": "explicit-capability-registry-and-structured-effect-resume",
+    "fallback_boundary": "before-interpreter-instance-start",
+    "live_frame_translation": false,
+    "ordinary_call_return_conversion": false,
+    "identity_graph_conversion": false,
+    "per_operation_go_callbacks": false,
+    "duplicate_semantic_runtime": false,
+    "backend_selected": false
+  },
+  "completed_evidence": {
+    "runtime_kind_count": 31,
+    "codec_layout_retained": true,
+    "execution_complete_shadow_lowering_retained": true,
+    "shared_heap_conformance_retained": true,
+    "go_binding_conformance_retained": true,
+    "live_call_veneer_rejected": true,
+    "live_call_veneer_verified_processes": 120,
+    "live_call_veneer_regressed_rows": 4,
+    "bounded_closed_region_unlike_families": 1,
+    "minimum_unlike_families": 3,
+    "wholesale_interpreter_runtime_cuts": 4
+  },
+  "next_gate": {
+    "kind": "source-current-single-owner-migration-dependency-plan",
+    "production_code_allowed": false,
+    "required_ownership_domains": 7,
+    "required_unlike_governing_applications": 3,
+    "requires_complete_runtime_kind_destination_map": true,
+    "requires_acyclic_one_way_migration_order": true,
+    "requires_no_live_conversion_veneer": true,
+    "requires_compiler_native_carrier_boundary_audit": true,
+    "requires_parity_performance_and_rollback_gates": true
+  },
+  "retained": {
+    "architecture_decision": true,
+    "documentation": true,
+    "compiler": false,
+    "runtime": false,
+    "interpreter": false,
+    "bytecode_vm": false,
+    "stdlib": false,
+    "language": false,
+    "benchmark": false,
+    "dependency": false,
+    "wasm": false
+  },
+  "verification": {
+    "complete_architecture_budget_gate_passed": true,
+    "focused_python_architecture_tests": 70,
+    "focused_python_architecture_tests_passed": 70,
+    "semantic_abi_packages_checked": 9,
+    "runtime_contract_reconciliation_current": true,
+    "shared_value_production_pilot_check_current": true,
+    "architecture_chain_nodes_current": 5,
+    "closure_ledger_count": 23,
+    "closure_ledger_invalidated": 0,
+    "closure_selector_count": 0,
+    "source_hash_validation_passed": true,
+    "git_diff_check_passed": true
+  },
+  "cleanup": {
+    "disk_backed_workspace_kib_before_removal": 143836,
+    "workspace_removed": true,
+    "workspace_pointer_removed": true,
+    "direct_ram_backed_tmp_able_directories_remaining": 0,
+    "recoverable": false
+  },
+  "next": {
+    "kind": "source-current-single-owner-migration-dependency-plan",
+    "why": "The architecture direction is selected, but current production ownership and dependency order must be explicit before a whole-instance migration can begin safely.",
+    "entails": "Inventory seven ownership domains and all 31 runtime kinds, trace tree-walker/bytecode/runtime/compiler-host dependencies, define an acyclic one-way cutover with whole-instance fallback, and precommit parity, rollback, and three-unlike-application gates.",
+    "importance": "This prevents the broad authorization from recreating the rejected conversion veneer or splitting identity ownership while turning the only performance-capable direction into a reviewable implementation sequence."
+  }
+}

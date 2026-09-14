@@ -1,0 +1,13 @@
+application	variant	alloc_space_total_bytes	load_global_flat_bytes	alloc_objects_total	load_global_flat_objects
+concurrent_audio_voices	baseline	524797255	19924160	6493992	311313
+concurrent_audio_voices	candidate	489911804	0	5758660	0
+concurrent_packet_codecs	baseline	297634100	13108128	3198318	178595
+concurrent_packet_codecs	candidate	267080997	0	2977295	0
+concurrent_scene_tiles	baseline	175375746	0	2127248	0
+concurrent_scene_tiles	candidate	158969062	0	2039155	0
+concurrent_state_machines	baseline	91560334	0	1114183	0
+concurrent_state_machines	candidate	91036086	0	1015876	0
+concurrent_stateful_pipeline	baseline	3548699926	19924464	3759148	249052
+concurrent_stateful_pipeline	candidate	3335602391	0	3479543	0
+concurrent_tree_folds	baseline	115910360	0	1436883	0
+concurrent_tree_folds	candidate	135046364	0	1764944	0

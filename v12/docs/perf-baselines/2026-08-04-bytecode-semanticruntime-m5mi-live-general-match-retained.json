@@ -1,0 +1,150 @@
+{
+  "kind": "able-semanticruntime-m5mi-live-general-match-pattern-program-image",
+  "schema_version": 1,
+  "decision": "retain-live-general-match-pattern-program-image",
+  "image": {
+    "format_version": 6,
+    "semantic_version": 6,
+    "program_format_version": 6,
+    "section_count": 9,
+    "opcode_count": 51,
+    "manifest_identity_sha256": "95c3d6cfad76d7fe5d54d73cb0a1203c198234296945d2d7f54de702a75b19b0"
+  },
+  "starting_gap": {
+    "qualified_literal_owner_programs": 14,
+    "qualified_literal_owner_families": 3,
+    "reachable_literal_pattern_rejections": 14,
+    "additional_reachable_guarded_match_rejections": 2,
+    "total_reachable_functions_recovered": 16
+  },
+  "implementation": {
+    "pattern_kinds": [
+      "wildcard",
+      "binding",
+      "literal",
+      "typed",
+      "struct",
+      "Array"
+    ],
+    "selector_kinds": [
+      "named field",
+      "positional field",
+      "Array element"
+    ],
+    "records": [
+      "pattern",
+      "pattern edge",
+      "pattern binding",
+      "match clause",
+      "match site"
+    ],
+    "flow_opcodes": [
+      "PatternTest",
+      "PatternBind"
+    ],
+    "subject_evaluation": "once before the ordered clause chain",
+    "binding_commit": "transactional per successful pattern and scoped through the guard and body",
+    "guard_and_body_representation": "ordinary frozen CFG blocks",
+    "runtime_value_carriers": "existing semantic cells with native immediate primitives and native static Array storage",
+    "ast_or_legacy_value_fields": false,
+    "named_container_or_nonprimitive_nominal_branch": false
+  },
+  "governing_execution_gate": {
+    "repeated_runs": 3,
+    "distinct_programs": 7,
+    "distinct_families": 4,
+    "programs": [
+      "04_06_04_union_guarded_match_exhaustive",
+      "06_03_cast_error_payload_recovery",
+      "06_05_control_flow_expr_value",
+      "08_01_bytecode_match_basic",
+      "08_01_bytecode_match_subject",
+      "08_01_match_guards_exhaustiveness",
+      "08_01_union_match_basic"
+    ],
+    "literal_binding_guard_union_nested_nominal_coverage": true,
+    "open_error_coverage": true,
+    "non_exhaustive_error_coverage": true,
+    "native_array_rest_transaction_coverage": true,
+    "exact_output_or_error": true,
+    "zero_ordinary_crossings": true,
+    "no_retained_roots_after_success_or_error": true
+  },
+  "representative_admission": {
+    "before": {
+      "flow_functions": 1661,
+      "preflight_functions": 8
+    },
+    "after": {
+      "flow_functions": 1661,
+      "preflight_functions": 8
+    },
+    "newly_flow_lowered": 0,
+    "preflight_reduction": 0
+  },
+  "corpus_admission": {
+    "inventoried_fixtures": 284,
+    "source_backed_executable_fixtures": 274,
+    "frozen_fixtures": 204,
+    "before": {
+      "flow_functions": 28976,
+      "preflight_functions": 261,
+      "reachable_rejections": 126,
+      "unreachable_rejections": 135
+    },
+    "after": {
+      "flow_functions": 28992,
+      "preflight_functions": 245,
+      "reachable_rejections": 110,
+      "unreachable_rejections": 135
+    },
+    "newly_flow_lowered": 16,
+    "preflight_reduction": 16,
+    "reachable_rejection_reduction": 16,
+    "unreachable_rejection_reduction": 0
+  },
+  "benchmark_admission": {
+    "current_external_applications": 66,
+    "newly_admitted_applications": 0,
+    "comparison_required": false,
+    "reason": "The only qualified current rejection owner was the 14-fixture literal-pattern set, and the two additional recovered functions were guarded fixture matches. The 66 current benchmark sources contain no non-nil literal match pattern; their nil and simple nominal patterns were admitted before M5MI."
+  },
+  "verification": {
+    "manifest_and_ownership_generators_current": true,
+    "codec_deterministic_round_trip": true,
+    "validator_rejects_cycles_before_recursive_walk": true,
+    "flow_and_runtime_packages": true,
+    "program_lowering_and_cli_packages": true,
+    "fourteen_literal_witnesses_treewalker_bytecode_parity_three_runs": true,
+    "all_284_fixtures_in_16_batches": true,
+    "stdlib_and_selection_gates": true,
+    "source_files_under_1000_lines": true
+  },
+  "gates": {
+    "general_compositional_rule": true,
+    "single_subject_evaluation": true,
+    "ordered_destructuring": true,
+    "transactional_binding_scope": true,
+    "guards_use_frozen_cfg": true,
+    "literal_array_nested_nominal_union_and_error_semantics": true,
+    "non_exhaustive_behavior": true,
+    "native_primitive_and_array_carriers_preserved": true,
+    "no_named_nonprimitive_rule": true,
+    "ast_free_runtime_image": true,
+    "enumerated_roots_and_cleanup": true,
+    "dynamic_preflight_preserved": true,
+    "broad_admission_improved": true,
+    "production_selection_changed": false
+  },
+  "live_route_retained": true,
+  "production_selection_changed": false,
+  "required_next_lane": "M5UF-general-interface-existential-upcast-feasibility",
+  "exclusions": [
+    "legacy interpreter fallback",
+    "runtime.Value conversion veneer",
+    "named-container or non-primitive nominal special case",
+    "benchmark-specific lowering",
+    "default semantic-bytecode cutover",
+    "WASM"
+  ]
+}

@@ -1,0 +1,112 @@
+File: able
+Build ID: f6d0a075978bd98fe8926860ebe62355e6e3381a
+Type: alloc_space
+Time: 2026-08-03 13:49:11 CDT
+Active filters:
+   focus=NewStructInstancePositionalSized
+Showing nodes accounting for 476.06MB, 16.95% of 2808.74MB total
+----------------------------------------------------------+-------------
+      flat  flat%   sum%        cum   cum%   calls calls% + context 	 	 
+----------------------------------------------------------+-------------
+                                          295.04MB 61.97% |   able/interpreter-go/pkg/interpreter.bytecodeStructInstanceU64Pair (inline)
+                                          181.02MB 38.03% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStructLiteralNamedFast (inline)
+  476.06MB 16.95% 16.95%   476.06MB 16.95%                | able/interpreter-go/pkg/runtime.NewStructInstancePositionalSized
+----------------------------------------------------------+-------------
+                                          476.06MB   100% |   main.executeEntry
+         0     0% 16.95%   476.06MB 16.95%                | able/interpreter-go/pkg/interpreter.(*Interpreter).CallFunction
+                                          476.06MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValue (inline)
+----------------------------------------------------------+-------------
+                                          476.06MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).CallFunction (inline)
+         0     0% 16.95%   476.06MB 16.95%                | able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValue
+                                          476.06MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithMutability (inline)
+----------------------------------------------------------+-------------
+                                          476.06MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValue (inline)
+         0     0% 16.95%   476.06MB 16.95%                | able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithMutability
+                                          476.06MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithOptionalInjectedReceiver
+----------------------------------------------------------+-------------
+                                          476.06MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithMutability
+         0     0% 16.95%   476.06MB 16.95%                | able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithOptionalInjectedReceiver
+                                          476.06MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callResolvedFunctionValue
+----------------------------------------------------------+-------------
+                                          476.06MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithOptionalInjectedReceiver
+         0     0% 16.95%   476.06MB 16.95%                | able/interpreter-go/pkg/interpreter.(*Interpreter).callResolvedFunctionValue
+                                          476.06MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).invokeFunction
+----------------------------------------------------------+-------------
+                                          476.06MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callResolvedFunctionValue
+         0     0% 16.95%   476.06MB 16.95%                | able/interpreter-go/pkg/interpreter.(*Interpreter).invokeFunction
+                                          476.06MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runDetached
+----------------------------------------------------------+-------------
+                                          295.04MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallMemberFastPath
+         0     0% 16.95%   295.04MB 10.50%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCachedMemberMethodFastPath
+                                          230.03MB 77.97% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execUInt128AddMemberFast
+                                           65.01MB 22.03% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execUInt128SubMemberFast
+----------------------------------------------------------+-------------
+                                          295.04MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallOpcode
+         0     0% 16.95%   295.04MB 10.50%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallMember
+                                          295.04MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallMemberFastPath
+----------------------------------------------------------+-------------
+                                          295.04MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallMember
+         0     0% 16.95%   295.04MB 10.50%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallMemberFastPath
+                                          295.04MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCachedMemberMethodFastPath
+----------------------------------------------------------+-------------
+                                          295.04MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+         0     0% 16.95%   295.04MB 10.50%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallOpcode
+                                          295.04MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallMember
+----------------------------------------------------------+-------------
+                                          181.02MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+         0     0% 16.95%   181.02MB  6.44%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStructLiteralNamedFast
+                                          181.02MB   100% |   able/interpreter-go/pkg/runtime.NewStructInstancePositionalSized (inline)
+----------------------------------------------------------+-------------
+                                          230.03MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCachedMemberMethodFastPath
+         0     0% 16.95%   230.03MB  8.19%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execUInt128AddMemberFast
+                                          230.03MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execUInt128BinaryCheckedFast
+----------------------------------------------------------+-------------
+                                          230.03MB 77.97% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execUInt128AddMemberFast
+                                           65.01MB 22.03% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execUInt128SubMemberFast
+         0     0% 16.95%   295.04MB 10.50%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execUInt128BinaryCheckedFast
+                                          295.04MB   100% |   able/interpreter-go/pkg/interpreter.bytecodeUInt128InstanceFromValue
+----------------------------------------------------------+-------------
+                                           65.01MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCachedMemberMethodFastPath
+         0     0% 16.95%    65.01MB  2.31%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execUInt128SubMemberFast
+                                           65.01MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execUInt128BinaryCheckedFast
+----------------------------------------------------------+-------------
+                                          476.06MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).invokeFunction
+         0     0% 16.95%   476.06MB 16.95%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).runDetached
+                                          476.06MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+----------------------------------------------------------+-------------
+                                          476.06MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runDetached
+         0     0% 16.95%   476.06MB 16.95%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+                                          295.04MB 61.97% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallOpcode
+                                          181.02MB 38.03% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStructLiteralNamedFast
+----------------------------------------------------------+-------------
+                                          295.04MB   100% |   able/interpreter-go/pkg/interpreter.bytecodeUInt128InstanceFromValue
+         0     0% 16.95%   295.04MB 10.50%                | able/interpreter-go/pkg/interpreter.bytecodeStructInstanceU64Pair
+                                          295.04MB   100% |   able/interpreter-go/pkg/runtime.NewStructInstancePositionalSized (inline)
+----------------------------------------------------------+-------------
+                                          295.04MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execUInt128BinaryCheckedFast
+         0     0% 16.95%   295.04MB 10.50%                | able/interpreter-go/pkg/interpreter.bytecodeUInt128InstanceFromValue
+                                          295.04MB   100% |   able/interpreter-go/pkg/interpreter.bytecodeStructInstanceU64Pair
+----------------------------------------------------------+-------------
+                                          476.06MB   100% |   main.runEntryWithMode
+         0     0% 16.95%   476.06MB 16.95%                | main.executeEntry
+                                          476.06MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).CallFunction
+----------------------------------------------------------+-------------
+                                          476.06MB   100% |   runtime.main
+         0     0% 16.95%   476.06MB 16.95%                | main.main
+                                          476.06MB   100% |   main.run
+----------------------------------------------------------+-------------
+                                          476.06MB   100% |   main.main
+         0     0% 16.95%   476.06MB 16.95%                | main.run
+                                          476.06MB   100% |   main.runEntry (inline)
+----------------------------------------------------------+-------------
+                                          476.06MB   100% |   main.run (inline)
+         0     0% 16.95%   476.06MB 16.95%                | main.runEntry
+                                          476.06MB   100% |   main.runEntryWithMode
+----------------------------------------------------------+-------------
+                                          476.06MB   100% |   main.runEntry
+         0     0% 16.95%   476.06MB 16.95%                | main.runEntryWithMode
+                                          476.06MB   100% |   main.executeEntry
+----------------------------------------------------------+-------------
+         0     0% 16.95%   476.06MB 16.95%                | runtime.main
+                                          476.06MB   100% |   main.main
+----------------------------------------------------------+-------------

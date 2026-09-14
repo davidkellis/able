@@ -1,0 +1,289 @@
+{
+  "kind": "able-semanticruntime-m2-program-image",
+  "schema_version": 1,
+  "decision": "retain-production-neutral-program-image-admit-m3",
+  "manifest_identity_sha256": "79e60c725176e314b2d0840fc99b667531f6f5866c5285de695e96b7144b9c7e",
+  "program_format": 1,
+  "applications": [
+    {
+      "name": "fixed_width_128",
+      "source": "v12/examples/benchmarks/fixed_width_128/fixed_width_128.able",
+      "source_sha256": "330ce59771b6dc41a1c147c53d82bb65b43d9a09c018d11ee527c1431a829f0e",
+      "program_id": 401,
+      "functions": 5,
+      "flow_functions": 5,
+      "preflight_functions": 0,
+      "definitions": 0,
+      "imports": 1,
+      "calls": 14,
+      "capabilities": [
+        "able.host.print"
+      ],
+      "features": [
+        "1:able.host.print"
+      ],
+      "ast_nodes": 214,
+      "function_images": [
+        {
+          "id": 0,
+          "name": "words_less",
+          "mode": "flow-validated",
+          "parameters": 2,
+          "code_bytes": 1545,
+          "code_sha256": "c7029bf613e4f1f0e0eac32c0c0b7925601d37f74f7b43870873fb9c14ced5d8",
+          "local_calls": 0,
+          "resolved_calls": 0
+        },
+        {
+          "id": 1,
+          "name": "modular_add_checksum",
+          "mode": "flow-validated",
+          "parameters": 0,
+          "code_bytes": 2699,
+          "code_sha256": "e01483f19e6838e0b2ef4db7a057eb5ccc9206bcbf70e8fdb7ef7cff7337e632",
+          "local_calls": 1,
+          "resolved_calls": 1
+        },
+        {
+          "id": 2,
+          "name": "ordered_select_checksum",
+          "mode": "flow-validated",
+          "parameters": 0,
+          "code_bytes": 2877,
+          "code_sha256": "4d7086e8430465b994faf469ce4347553b1fda67b3261262b7c7a9427c46a499",
+          "local_calls": 1,
+          "resolved_calls": 1
+        },
+        {
+          "id": 3,
+          "name": "print_words",
+          "mode": "flow-validated",
+          "parameters": 1,
+          "code_bytes": 897,
+          "code_sha256": "067af0948875f0b0afd3e75196badd5a8efd2901d503590820dde139809a970d",
+          "local_calls": 0,
+          "resolved_calls": 0
+        },
+        {
+          "id": 4,
+          "name": "main",
+          "mode": "flow-validated",
+          "parameters": 0,
+          "code_bytes": 835,
+          "code_sha256": "2e6828ea423c8a62f556e049808df1ebd73ddf2da1ccb73825b23256b9702e81",
+          "local_calls": 4,
+          "resolved_calls": 4
+        }
+      ],
+      "image_bytes": 33694,
+      "image_sha256": "5f0fecc9f2e76233ff650fd07bbc7dab0ca68ad45cb1769f525ed292d4287df4",
+      "deterministic": true,
+      "round_trip_identical": true,
+      "preflight_admitted": true
+    },
+    {
+      "name": "distance_field",
+      "source": "v12/examples/benchmarks/distance_field/distance_field.able",
+      "source_sha256": "80f96ee942dafbf81b7e09edfc3410c3af37ed3190357fcf77c5d9641a30cf88",
+      "program_id": 402,
+      "functions": 1,
+      "flow_functions": 1,
+      "preflight_functions": 0,
+      "definitions": 0,
+      "imports": 1,
+      "calls": 2,
+      "capabilities": [
+        "able.math.hypot",
+        "able.host.print"
+      ],
+      "features": [
+        "1:able.math.hypot",
+        "1:able.host.print"
+      ],
+      "ast_nodes": 89,
+      "function_images": [
+        {
+          "id": 0,
+          "name": "main",
+          "mode": "flow-validated",
+          "parameters": 0,
+          "code_bytes": 4036,
+          "code_sha256": "ed0006921e02aaeb019a4732400da899c01f642bf228075a3cdc71469c9d818b",
+          "local_calls": 0,
+          "resolved_calls": 0
+        }
+      ],
+      "image_bytes": 14182,
+      "image_sha256": "f776b4f36cc415b0dad18163cc82da284fb43bc7d4dbbde00191b30de20c8801",
+      "deterministic": true,
+      "round_trip_identical": true,
+      "preflight_admitted": true
+    },
+    {
+      "name": "array_slice_window",
+      "source": "v12/examples/benchmarks/array_slice_window/array_slice_window.able",
+      "source_sha256": "64c65a525023e5fc7000f13b9d36875716b7d8b936060fede904381b58156b4e",
+      "program_id": 403,
+      "functions": 4,
+      "flow_functions": 4,
+      "preflight_functions": 0,
+      "definitions": 0,
+      "imports": 2,
+      "calls": 14,
+      "capabilities": [
+        "able.host.print"
+      ],
+      "features": [
+        "1:able.host.print"
+      ],
+      "ast_nodes": 276,
+      "function_images": [
+        {
+          "id": 0,
+          "name": "seed_values",
+          "mode": "flow-validated",
+          "parameters": 0,
+          "code_bytes": 2029,
+          "code_sha256": "26fa621fe202fd2c34e0c015344bfdb5d1e7eeb1993c582d3a57ff40dc006545",
+          "local_calls": 0,
+          "resolved_calls": 0
+        },
+        {
+          "id": 1,
+          "name": "copy_probe",
+          "mode": "flow-validated",
+          "parameters": 1,
+          "code_bytes": 2014,
+          "code_sha256": "9bc67c8c03c7965a8a4d299e51bf887e30dc199269b7fc2f6b3be1e6bde9b432",
+          "local_calls": 0,
+          "resolved_calls": 0
+        },
+        {
+          "id": 2,
+          "name": "rolling_checksum",
+          "mode": "flow-validated",
+          "parameters": 1,
+          "code_bytes": 4813,
+          "code_sha256": "c701715c69f22c8c50e697e693323a9d2743faef36c97b56a94f4acb031ea6ef",
+          "local_calls": 0,
+          "resolved_calls": 0
+        },
+        {
+          "id": 3,
+          "name": "main",
+          "mode": "flow-validated",
+          "parameters": 0,
+          "code_bytes": 1139,
+          "code_sha256": "1c8beed8f5eeaefd135b6589959b65b9772cfc8928d72508d661739ab2516349",
+          "local_calls": 3,
+          "resolved_calls": 3
+        }
+      ],
+      "image_bytes": 39041,
+      "image_sha256": "e7ed47cfe1d6d9fe4e1d1cefe48fdbe9c036040b4f484fbb97c9706ef5eefeb5",
+      "deterministic": true,
+      "round_trip_identical": true,
+      "preflight_admitted": true
+    },
+    {
+      "name": "future_await_race",
+      "source": "v12/examples/benchmarks/future_await_race/future_await_race.able",
+      "source_sha256": "7950a425ac6225a577d7c234395ee4293d5c89c2ddfcb19fd87732e8d4d0335b",
+      "program_id": 404,
+      "functions": 2,
+      "flow_functions": 1,
+      "preflight_functions": 1,
+      "definitions": 0,
+      "imports": 1,
+      "calls": 16,
+      "capabilities": [
+        "able.host.channel.new",
+        "able.host.future.spawn",
+        "able.host.channel.send",
+        "able.host.future.yield",
+        "able.host.future.cancelled",
+        "able.host.channel.receive",
+        "able.host.future.cancel",
+        "able.host.future.await",
+        "able.host.future.value",
+        "able.host.future.flush",
+        "able.host.future.status",
+        "able.host.print"
+      ],
+      "features": [
+        "4:able.host.channel.new",
+        "4:able.host.future.spawn",
+        "4:able.host.channel.send",
+        "4:able.host.future.yield",
+        "4:able.host.future.cancelled",
+        "4:able.host.future.yield",
+        "4:able.host.future.spawn",
+        "4:able.host.channel.receive",
+        "4:able.host.future.cancel",
+        "4:able.host.future.spawn",
+        "4:able.host.future.yield",
+        "4:able.host.future.spawn",
+        "4:able.host.future.yield",
+        "4:able.host.future.spawn",
+        "4:able.host.future.await",
+        "4:able.host.future.await",
+        "4:able.host.future.value",
+        "4:able.host.future.flush",
+        "4:able.host.future.value",
+        "4:able.host.future.status",
+        "1:able.host.print"
+      ],
+      "ast_nodes": 205,
+      "function_images": [
+        {
+          "id": 0,
+          "name": "wave_score",
+          "mode": "flow-validated",
+          "parameters": 1,
+          "code_bytes": 2033,
+          "code_sha256": "44c7a3a718f60bea486f579610e065bb421198a9502513bbc0fc772b721521d3",
+          "local_calls": 0,
+          "resolved_calls": 0
+        },
+        {
+          "id": 1,
+          "name": "main",
+          "mode": "preflight-only",
+          "parameters": 0,
+          "code_bytes": 7902,
+          "code_sha256": "9d58d06e1ff2570201d1bd6e07058e57dd080dfdd5891de6593624d64443f32a",
+          "local_calls": 2,
+          "resolved_calls": 2
+        }
+      ],
+      "image_bytes": 35049,
+      "image_sha256": "7b63b0691af65b28350601e552829a8f6997476c91832a1faa840f25cd08f768",
+      "deterministic": true,
+      "round_trip_identical": true,
+      "preflight_admitted": false,
+      "preflight_error": "semanticabi: unsupported program features: 4:able.host.channel.new, 4:able.host.channel.receive, 4:able.host.channel.send, 4:able.host.future.await, 4:able.host.future.cancel, 4:able.host.future.cancelled, 4:able.host.future.flush, 4:able.host.future.spawn, 4:able.host.future.status, 4:able.host.future.value, 4:able.host.future.yield, preflight-only:main"
+    }
+  ],
+  "gates": {
+    "every_function_frozen": true,
+    "definitions_catalogued": true,
+    "stable_source_and_type_ids": true,
+    "local_calls_resolved": true,
+    "capabilities_enumerated": true,
+    "unsupported_before_instance": true,
+    "ast_free_image_types": true,
+    "four_governing_applications": true,
+    "production_execution_change": false
+  },
+  "next_lane": "M3-opt-in-whole-instance-bytecode-checkpoint",
+  "exclusions": [
+    "production dispatch",
+    "default-engine change",
+    "live fallback",
+    "runtime.Value conversion veneer",
+    "compiler bridge",
+    "named-container or non-primitive nominal rule",
+    "benchmark branch",
+    "WASM"
+  ]
+}

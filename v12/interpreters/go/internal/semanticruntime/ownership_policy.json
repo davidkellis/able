@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "domains": [
+    {
+      "name": "values_identity",
+      "canonical_owner": "semantic_cells_object_ids_single_heap_host_ids",
+      "closing_stage": "M1_with_live_proof_M3"
+    },
+    {
+      "name": "collections",
+      "canonical_owner": "heap_collection_and_storage_objects",
+      "closing_stage": "M1_with_live_proof_M3"
+    },
+    {
+      "name": "environments_closures",
+      "canonical_owner": "Environment_and_BindingCell_objects_plus_program_function_ids",
+      "closing_stage": "M1_M2_with_live_proof_M3"
+    },
+    {
+      "name": "definitions_types",
+      "canonical_owner": "validated_program_image_tables",
+      "closing_stage": "M2"
+    },
+    {
+      "name": "frames_control",
+      "canonical_owner": "cell_registers_slots_and_semantic_continuations",
+      "closing_stage": "M3_bytecode_M5_treewalker"
+    },
+    {
+      "name": "errors_cleanup",
+      "canonical_owner": "Error_ErrorContext_and_unwind_cleanup_continuations",
+      "closing_stage": "M3"
+    },
+    {
+      "name": "host_roots_effects",
+      "canonical_owner": "capability_ids_host_ids_structured_effects_and_enumerated_retained_cells",
+      "closing_stage": "M3_scalar_effects_M4_complete"
+    }
+  ],
+  "kinds": [
+    {"name": "KindString", "domain": "values_identity", "destination": "shared_heap", "layout": "String"},
+    {"name": "KindBool", "domain": "values_identity", "destination": "immediate_cell", "layout": "cell"},
+    {"name": "KindChar", "domain": "values_identity", "destination": "immediate_cell", "layout": "cell"},
+    {"name": "KindNil", "domain": "values_identity", "destination": "immediate_cell", "layout": "cell"},
+    {"name": "KindVoid", "domain": "values_identity", "destination": "immediate_cell", "layout": "cell"},
+    {"name": "KindInteger", "domain": "values_identity", "destination": "immediate_cell", "layout": "cell_or_WideScalar"},
+    {"name": "KindFloat", "domain": "values_identity", "destination": "immediate_cell", "layout": "cell"},
+    {"name": "KindArray", "domain": "collections", "destination": "shared_heap", "layout": "Array_and_SequenceStorage"},
+    {"name": "KindHashMap", "domain": "collections", "destination": "shared_heap", "layout": "HashMap_and_MapStorage"},
+    {"name": "KindHasher", "domain": "collections", "destination": "shared_heap", "layout": "Hasher"},
+    {"name": "KindFunction", "domain": "environments_closures", "destination": "shared_heap", "layout": "Function"},
+    {"name": "KindNativeFunction", "domain": "host_roots_effects", "destination": "host_registry", "layout": "capability_id"},
+    {"name": "KindFunctionOverload", "domain": "environments_closures", "destination": "shared_heap", "layout": "FunctionOverload"},
+    {"name": "KindStructDefinition", "domain": "definitions_types", "destination": "shared_heap", "layout": "StructDefinition"},
+    {"name": "KindTypeRef", "domain": "definitions_types", "destination": "shared_heap", "layout": "TypeRef"},
+    {"name": "KindStructInstance", "domain": "values_identity", "destination": "shared_heap", "layout": "StructInstance"},
+    {"name": "KindInterfaceDefinition", "domain": "definitions_types", "destination": "shared_heap", "layout": "InterfaceDefinition"},
+    {"name": "KindInterfaceValue", "domain": "values_identity", "destination": "shared_heap", "layout": "InterfaceValue"},
+    {"name": "KindUnionDefinition", "domain": "definitions_types", "destination": "shared_heap", "layout": "UnionDefinition"},
+    {"name": "KindPackage", "domain": "definitions_types", "destination": "shared_heap", "layout": "Package"},
+    {"name": "KindDynPackage", "domain": "definitions_types", "destination": "shared_heap", "layout": "DynPackage"},
+    {"name": "KindDynRef", "domain": "definitions_types", "destination": "shared_heap", "layout": "DynRef"},
+    {"name": "KindError", "domain": "errors_cleanup", "destination": "shared_heap", "layout": "Error_and_ErrorContext"},
+    {"name": "KindHostHandle", "domain": "host_roots_effects", "destination": "host_registry", "layout": "host_object_id"},
+    {"name": "KindBoundMethod", "domain": "environments_closures", "destination": "shared_heap", "layout": "BoundMethod"},
+    {"name": "KindNativeBoundMethod", "domain": "host_roots_effects", "destination": "host_registry", "layout": "capability_id"},
+    {"name": "KindImplementationNamespace", "domain": "definitions_types", "destination": "shared_heap", "layout": "ImplementationNamespace"},
+    {"name": "KindFuture", "domain": "host_roots_effects", "destination": "host_registry", "layout": "scheduler_host_id"},
+    {"name": "KindIterator", "domain": "collections", "destination": "shared_heap", "layout": "Iterator_and_IteratorState"},
+    {"name": "KindIteratorEnd", "domain": "collections", "destination": "immediate_cell", "layout": "cell"},
+    {"name": "KindPartialFunction", "domain": "environments_closures", "destination": "shared_heap", "layout": "PartialFunction"}
+  ]
+}

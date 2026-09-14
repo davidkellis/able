@@ -70,17 +70,18 @@ class CatalogExecutionContractTests(unittest.TestCase):
         )
 
     def test_interpreter_budget_stays_single_cpu_with_executor_policy(self) -> None:
-        result = self.catalog(
-            "execution-contracts", "bytecode", "fib", "binarytrees", "mutex_ledger"
-        )
-        self.assertEqual(
-            result.stdout.splitlines(),
-            [
-                "fib\tbytecode\t1\tserial",
-                "binarytrees\tbytecode\t1\tgoroutine",
-                "mutex_ledger\tbytecode\t1\tgoroutine",
-            ],
-        )
+        for mode in ("bytecode", "semantic-bytecode"):
+            result = self.catalog(
+                "execution-contracts", mode, "fib", "binarytrees", "mutex_ledger"
+            )
+            self.assertEqual(
+                result.stdout.splitlines(),
+                [
+                    f"fib\t{mode}\t1\tserial",
+                    f"binarytrees\t{mode}\t1\tgoroutine",
+                    f"mutex_ledger\t{mode}\t1\tgoroutine",
+                ],
+            )
 
     def test_cpu_pool_resolution_is_ordered_and_bounded(self) -> None:
         self.assertEqual(self.catalog("resolve-cpus", "3-5,8", "1").stdout.strip(), "3")
@@ -137,6 +138,7 @@ class CatalogExecutionContractTests(unittest.TestCase):
                 "matrixmultiply": ["400"],
             },
         )
+        self.assertEqual(arguments("semantic-bytecode"), arguments("bytecode"))
 
 
 class ScoreboardExecutionContractTests(unittest.TestCase):

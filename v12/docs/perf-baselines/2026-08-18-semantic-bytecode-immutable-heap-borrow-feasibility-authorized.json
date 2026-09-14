@@ -1,0 +1,73 @@
+{
+  "kind": "able-semantic-bytecode-immutable-heap-borrow-feasibility",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "authorize-live-executor-private-immutable-heap-borrow-ab",
+  "profile_protocol": {
+    "applications": 6,
+    "runs_per_application": 5,
+    "warmup_per_application": 1,
+    "cpu": 15,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "timeout_seconds": 120,
+    "selection": "production-semantic-bytecode-warm-cache",
+    "external_verification": true,
+    "ordinary_crossings": 0,
+    "binary_sha256": "97ead465048ad6ddbd61ac0a3acd76ea55b54c9c0162986a2d050c58a6e3c388",
+    "run_rows_sha256": "cf60c19b54bfde62e73a4cc32b9c8ab2476883b8a059ea723d9a2a1ae56f04a0"
+  },
+  "profiles": [
+    {"application":"concurrent_audio_voices","cpu_total_seconds":7.56,"interface_cumulative_percent":15.87,"direct_immutable_resolve_seconds":0.07,"direct_immutable_resolve_cpu_percent":0.93,"direct_immutable_resolve_alloc_mib":69.52,"direct_immutable_resolve_alloc_percent":6.50,"cpu_profile_sha256":"0dad2a54f25acdf68e20917631776b3b03306289e1ffd18f20cc3c96e2bba126","alloc_profile_sha256":"eb7ac626eb36bb39b1999305e29251a7d65e0cf5b4b59899aea2f3fb024a5032"},
+    {"application":"concurrent_packet_codecs","cpu_total_seconds":5.83,"interface_cumulative_percent":35.68,"direct_immutable_resolve_seconds":0.01,"direct_immutable_resolve_cpu_percent":0.17,"direct_immutable_resolve_alloc_mib":25.01,"direct_immutable_resolve_alloc_percent":4.13,"cpu_profile_sha256":"ff11659d05a56299e07814aa6c7b741420d235dd3afca062d0223d8017638e23","alloc_profile_sha256":"f4e654d4435b8aab9526030f0e79ffa351b3e7db34902cb6559fa37766e9e8e4"},
+    {"application":"concurrent_scene_tiles","cpu_total_seconds":2.31,"interface_cumulative_percent":20.78,"direct_immutable_resolve_seconds":0.02,"direct_immutable_resolve_cpu_percent":0.87,"direct_immutable_resolve_alloc_mib":14.00,"direct_immutable_resolve_alloc_percent":3.37,"cpu_profile_sha256":"4394f7f13398fb8103a68445b7724779012a59b632231b6d09ab67f27da83d5a","alloc_profile_sha256":"4784c896bf7a3cf0ada8de1242f1119f6d834d6bce54aca56dfc6e3b04463a4c"},
+    {"application":"concurrent_state_machines","cpu_total_seconds":0.95,"interface_cumulative_percent":34.74,"direct_immutable_resolve_seconds":0.02,"direct_immutable_resolve_cpu_percent":2.11,"direct_immutable_resolve_alloc_mib":null,"direct_immutable_resolve_alloc_percent":null,"cpu_profile_sha256":"88b93d77364d660716f3628208db35cf0b9d4fff0be1a4303e7b916296199258","alloc_profile_sha256":"b80a90a88db13845d35a2f9bf3de4e70864a0e743d91cc142c09fe5cbf812b84"},
+    {"application":"concurrent_stateful_pipeline","cpu_total_seconds":3.02,"interface_cumulative_percent":19.54,"direct_immutable_resolve_seconds":0.06,"direct_immutable_resolve_cpu_percent":1.99,"direct_immutable_resolve_alloc_mib":40.01,"direct_immutable_resolve_alloc_percent":0.70,"cpu_profile_sha256":"fb5a7a135c1ad3f6b7d5e9ae038d3f7e1ebe04891c69e81e9b661c821b0332e1","alloc_profile_sha256":"da19fbd8f07fa93f2e052c5a696bbc5a5a7f5108020560fd86278476d270d878"},
+    {"application":"concurrent_tree_folds","cpu_total_seconds":1.30,"interface_cumulative_percent":33.08,"direct_immutable_resolve_seconds":0.03,"direct_immutable_resolve_cpu_percent":2.31,"direct_immutable_resolve_alloc_mib":0.50,"direct_immutable_resolve_alloc_percent":0.16,"cpu_profile_sha256":"a9afc0ce0fb08e330dbc37cece4b15474e0fdf3fbe7c7a8a92c037ffbcddda8d","alloc_profile_sha256":"e9251b7c8d11f91bdedb761da55ff1d6e90a84e42b8c60f417d4eab8c5f26237"}
+  ],
+  "model": {
+    "production_changes": false,
+    "copied_allocations_per_read_pair": 7,
+    "borrowed_allocations_per_read_pair": 0,
+    "copied_bytes_per_read_pair": 664,
+    "borrowed_bytes_per_read_pair": 0,
+    "copied_ns_per_op": [479.5,480.0,480.1,492.7,480.6],
+    "copied_mean_ns_per_op": 482.58,
+    "borrowed_ns_per_op": [26.52,26.61,26.65,26.62,26.60],
+    "borrowed_mean_ns_per_op": 26.60,
+    "local_speedup": 18.1421,
+    "snapshot_isolation_preserved": true,
+    "generation_and_readiness_validation_preserved": true,
+    "immutable_layouts_modeled": ["String","Function","InterfaceValue","Error"],
+    "mutable_snapshot_exclusions": ["BindingCell","Environment","Iterator","IteratorState"]
+  },
+  "excluded_owners": [
+    "invoked Able method body ancestry",
+    "resolveMember absent from three applications",
+    "stateful-pipeline-only HostRegistry.Update",
+    "previously rejected predecoded primitive integer binary plan",
+    "legacy interpreter initialization ballast"
+  ],
+  "authorized_live_shape": {
+    "unexported_executor_private_helper": true,
+    "fully_initialized_objects_only": true,
+    "manifest_immutable_objects_only": true,
+    "synchronous_read_only_use_only": true,
+    "public_heap_resolve_snapshot_preserved": true,
+    "mutable_borrow": false,
+    "abi_change": false,
+    "boxing": false,
+    "interpreter_crossing": false,
+    "nominal_special_case": false
+  },
+  "verification": {
+    "focused_repeated_runs": 3,
+    "focused_seconds": 0.059,
+    "semanticruntime": "pass",
+    "benchmark_repetitions": 5,
+    "benchmark_seconds": 15.146,
+    "individual_test_under_60_seconds": true
+  },
+  "application_ab_triggered": false,
+  "next": "implement the executor-private immutable borrow rule and run interleaved verifier-backed baseline/candidate A/B across all six production-selected applications"
+}

@@ -1,0 +1,12 @@
+concurrent_audio_voices	baseline	628485658	4.45	0.03	0.03	0
+concurrent_audio_voices	candidate	606548971	4.28	0	0	535243
+concurrent_packet_codecs	baseline	352392749	3.46	0.05	0.06	0
+concurrent_packet_codecs	candidate	367339933	3.32	0	0	0
+concurrent_scene_tiles	baseline	242416568	1.34	0.05	0.06	0
+concurrent_scene_tiles	candidate	276081836	1.32	0	0	0
+concurrent_state_machines	baseline	89778802	0.51	0.01	0.02	0
+concurrent_state_machines	candidate	107581098	0.50	0	0	0
+concurrent_stateful_pipeline	baseline	3486486083	1.74	0.03	0.03	0
+concurrent_stateful_pipeline	candidate	3453989603	1.69	0	0	529746
+concurrent_tree_folds	baseline	163240565	0.73	0.02	0.05	0
+concurrent_tree_folds	candidate	163385867	0.72	0	0	0

@@ -1,0 +1,32 @@
+package exec_12_10_shared_reference_happens_before
+
+import able.kernel.{Channel}
+
+## Semantics: spawn, Channel, and Future synchronization publish the same
+## nominal reference; no task boundary implicitly copies or freezes it.
+
+struct Box { value: i32 }
+
+fn main() -> void {
+  box := Box { value: 1 }
+  channel: Channel Box := Channel.new(1)
+
+  worker := spawn {
+    box.value = 41
+    channel.send(box)
+    box.value = 42
+  }
+
+  received := channel.receive()
+  received match {
+    case value: Box => {
+      ## Future completion publishes the post-send mutation. Because the
+      ## channel retained the same reference, both aliases now observe 42.
+      worker.value()
+      print(`received ${value.value}`)
+      value.value = value.value + 1
+      print(`shared ${box.value}`)
+    },
+    case nil => print("unexpected nil")
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "date": "2026-08-17",
+  "decision": "retained",
+  "scope": "live exact-source structural program-image static-call association",
+  "production_rule": {
+    "requires_exact_source": true,
+    "requires_zero_target_flags": true,
+    "kinds": ["local", "imported", "member"],
+    "requires_kind_identity": true,
+    "requires_package_identity_for_local_imported": true,
+    "requires_normalized_concrete_owner_identity": true,
+    "requires_arity_identity": true,
+    "requires_selected_function_name_and_parameter_identity": true,
+    "uses_qualified_owner_substrings": false,
+    "uses_observed_call_names": false,
+    "uses_named_container_rules": false,
+    "uses_application_rules": false
+  },
+  "live_inventory": {
+    "applications": 8,
+    "sites": 22,
+    "selected_function_dispositions": 20,
+    "newly_associated_legacy_owner_mismatches": 18,
+    "covered_applications": 8,
+    "dynamic_member_dispositions": 1,
+    "unresolved_builtin_dispositions": 1,
+    "encoded_bytes": 8217,
+    "sha256": "f5e93f7b546f9cb4ebd11244a5971ac51907479aff412338b6146b0e8c0c30fb"
+  },
+  "masked_argument_preparation": {
+    "prepared_applications": 7,
+    "blocked_applications": 1,
+    "blocked": {
+      "application": "versioned_telemetry_pipeline",
+      "error": "TelemetryWindow<T>.with_capacity: unresolved call target with_capacity/1"
+    },
+    "encoded_bytes": 694,
+    "sha256": "884dffa5e191ec12a94361bc61404e972cd7d09f92477e10299d3a1288ed1577"
+  },
+  "masked_argument_execution": {
+    "canonical_output_applications": [
+      "concurrent_state_machines",
+      "concurrent_stateful_pipeline",
+      "concurrent_tree_folds"
+    ],
+    "verifier_mismatch_applications": [
+      "concurrent_audio_voices",
+      "concurrent_scene_tiles"
+    ],
+    "runtime_error_applications": [
+      {
+        "application": "concurrent_graph_visitors",
+        "error": "Deque<T>.with_capacity: unresolved call target with_capacity/1"
+      },
+      {
+        "application": "concurrent_packet_codecs",
+        "error": "decode_stream: semanticruntime: value is not a nominal struct"
+      }
+    ],
+    "ordinary_crossings_for_completed_applications": 0
+  },
+  "verification": {
+    "focused_count": 3,
+    "focused_seconds": 31.115,
+    "full_semanticruntime_seconds": 49.864,
+    "full_cmd_able_seconds": 52.489,
+    "semanticabi_seconds": 0.002,
+    "programlower_seconds": 51.850,
+    "passed": true
+  },
+  "selection_changed": false,
+  "performance_ab_due": false,
+  "next": "Prove production-neutral earliest-divergence feasibility across audio voices, scene tiles, and packet codecs, and advance only one general semantic rule shared by all three."
+}

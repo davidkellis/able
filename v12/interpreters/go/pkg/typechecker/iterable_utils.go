@@ -55,6 +55,14 @@ func arrayElementType(t Type) (Type, bool) {
 	return nil, false
 }
 
+// IsNativeIndexCarrier reports whether a checked value uses the language
+// kernel's native static-Array carrier. Non-primitive nominal containers are
+// intentionally excluded.
+func IsNativeIndexCarrier(t Type) bool {
+	_, ok := arrayElementType(t)
+	return ok
+}
+
 func iterableElementType(t Type) (Type, bool) {
 	if t == nil {
 		return UnknownType{}, true

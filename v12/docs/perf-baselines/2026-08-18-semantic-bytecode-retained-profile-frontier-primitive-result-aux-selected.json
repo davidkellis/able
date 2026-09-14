@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "select-production-neutral-feasibility",
+  "production_changed": false,
+  "test_changed": false,
+  "binary_sha256": "ceb4a48d00f5b94ea81abbe82beac32efc78b53563fc225194dcc3c94b2795a2",
+  "protocol": {
+    "applications": 6,
+    "profiles_per_application": 5,
+    "measured_processes": 30,
+    "serialized": true,
+    "cpu_affinity": 15,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "timeout_seconds": 120,
+    "scratch_root": "/var/tmp",
+    "simultaneous_cpu_and_allocation": true,
+    "warm_isolated_image_cache": true,
+    "selection_trace_required": true,
+    "external_verifier_required": true,
+    "stable_output_required": true
+  },
+  "guard": {
+    "command": "go test ./internal/semanticruntime -run '^(TestLiveStaticCallAssociationMaskedArgumentExecution|TestSemanticExecutorGoverningProgramParityAndZeroOrdinaryCrossings)$' -count=1 -timeout=60s",
+    "status": "passed",
+    "package_seconds": 25.189,
+    "wall_seconds": 25.70,
+    "maxrss_kb": 189008,
+    "ordinary_crossings": 0
+  },
+  "selected_owner": {
+    "path": "integerBinary -> auxForType -> integerAuxForName -> baseTypeName",
+    "source": "internal/semanticruntime/executor_values.go:220",
+    "kind": "runtime-private primitive result-type string normalization",
+    "cpu_seconds": 0.28,
+    "cpu_total_seconds": 19.02,
+    "cpu_percent": 1.4721,
+    "application_reach": 6,
+    "application_count": 6,
+    "allocation_bytes": 0,
+    "proposed_rule": "predecode a known primitive result type to its integer aux once per executable instruction while retaining the string and fallback for non-integer or unknown result types"
+  },
+  "applications": [
+    {"name": "concurrent_audio_voices", "cpu_total_seconds": 6.92, "owner_cpu_seconds": 0.16, "alloc_total_bytes": 866157520, "output_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28"},
+    {"name": "concurrent_packet_codecs", "cpu_total_seconds": 5.40, "owner_cpu_seconds": 0.03, "alloc_total_bytes": 439527361, "output_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5"},
+    {"name": "concurrent_scene_tiles", "cpu_total_seconds": 2.11, "owner_cpu_seconds": 0.03, "alloc_total_bytes": 355362509, "output_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe"},
+    {"name": "concurrent_state_machines", "cpu_total_seconds": 0.80, "owner_cpu_seconds": 0.02, "alloc_total_bytes": 165183483, "output_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103"},
+    {"name": "concurrent_stateful_pipeline", "cpu_total_seconds": 2.68, "owner_cpu_seconds": 0.02, "alloc_total_bytes": 5755558608, "output_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67"},
+    {"name": "concurrent_tree_folds", "cpu_total_seconds": 1.11, "owner_cpu_seconds": 0.02, "alloc_total_bytes": 208019827, "output_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7"}
+  ],
+  "larger_excluded_owners": [
+    {"owner": "runFrame, executionFrame.store, and refreshBindings", "reason": "closed frame/register route"},
+    {"owner": "resolveMember, getMember, baseTypeName outside the selected integer path", "reason": "closed member/index/type-name route"},
+    {"owner": "cloneFields", "bytes": 447279336, "reason": "remaining mutable Heap.Resolve snapshots retain copy semantics"},
+    {"owner": "NewFields and heap slot/layout storage", "reason": "required semantic state"},
+    {"owner": "pkg/interpreter.initBytecodeSmallIntBoxCache", "bytes": 785317644, "reason": "closed legacy interpreter package ballast"},
+    {"owner": "HostRegistry.Update", "bytes": 5279697348, "reason": "one-family stateful-pipeline host effect"},
+    {"owner": "cloneProgramImage, parser, loader, decode, validation, and profiler setup", "reason": "launch work"},
+    {"owner": "Go runtime, GC, cgo, maps, strings, and bytes mechanisms", "reason": "not one exact removable Able owner"}
+  ],
+  "artifacts": {
+    "raw_runs": {
+      "path": "v12/docs/perf-baselines/2026-08-18-semantic-bytecode-retained-profile-frontier-primitive-result-aux-selected-raw-runs.tsv",
+      "sha256": "1296a0d06b03f0300b2143ef8fcaaca510c9408a0372d7d828125045c802205d"
+    },
+    "summary": {
+      "path": "v12/docs/perf-baselines/2026-08-18-semantic-bytecode-retained-profile-frontier-primitive-result-aux-selected-summary.tsv",
+      "sha256": "6974961d96052f50c34a7ad533180ec50014cbf20318c44bb56b1a85923bdc13"
+    }
+  },
+  "next": {
+    "action": "build a production-neutral primitive-result-aux feasibility model and exact six-application reach inventory",
+    "authorization": "feasibility only; no live production change yet",
+    "importance": "it can remove repeated string normalization from the native primitive lane without boxing, interpreter crossings, nominal special cases, or semantic ABI changes"
+  }
+}

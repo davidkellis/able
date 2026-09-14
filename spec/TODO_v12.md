@@ -19,15 +19,12 @@ notes or residual helper names.
 
 ## Unresolved specification decisions
 
-The following markers still describe genuine language-design choices. Each
-needs a maintainer decision before implementation work is selected:
+- None.
 
-- shared-data race and ownership guidance for concurrency.
-
-Resolve one item at a time in `spec/full_spec_v12.md`. The same tranche must
-add parser/AST coverage when syntax changes and tree-walker, bytecode,
-typechecker, compiler, and fixture coverage wherever the decision affects
-those surfaces.
+When a new decision is identified, resolve one item at a time in
+`spec/full_spec_v12.md`. The same tranche must add parser/AST coverage when
+syntax changes and tree-walker, bytecode, typechecker, compiler, and fixture
+coverage wherever the decision affects those surfaces.
 
 ## Closed tracked surfaces
 
@@ -37,7 +34,7 @@ those surfaces.
   specified errors, not silently ignored features.
 - Parser/AST coverage: complete for the current v12 syntax surface; see
   `v12/design/parser-ast-coverage.md`.
-- Typechecker implementation queue: empty pending a specification decision;
+- Typechecker implementation queue: empty pending a new specified gap;
   see `v12/design/typechecker-plan.md`.
 - Compiler-native performance queue: empty pending a genuine mode-aware
   invalidation and a general owner shared by unlike programs.

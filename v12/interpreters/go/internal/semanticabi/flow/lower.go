@@ -24,11 +24,57 @@ type Options struct {
 	// HostFunctions contains resolved fully-qualified extern/native function
 	// names and their return types. It is semantic input, not name inference.
 	HostFunctions map[string]string
+	// HostEffects declares non-native structured effects. Their payloads are
+	// still restricted by the semantic host-boundary contract.
+	HostEffects map[string]HostEffectSpec
+	// Captures describes the lexical BindingCells supplied when lowering a
+	// nested callable. Ordinary top-level functions leave this empty.
+	Captures []CaptureSpec
+	// GeneratorBinding marks a nested flow function as a resumable iterator
+	// body and names its source-level generator controller.
+	GeneratorBinding string
+	// PlaceholderParameters names the synthetic parameters of one placeholder
+	// callable body. Ordinary functions and explicit lambdas leave this empty.
+	PlaceholderParameters []string
+	// ImplicitReceiverType inserts parameter zero for fn #method declarations.
+	// Ordinary functions derive #member's receiver from their declared first
+	// parameter and leave this empty.
+	ImplicitReceiverType string
+	// InterfaceTypes is the whole-program catalogue of interface base names.
+	// It authorizes only an explicit InterfaceUpcast instruction; conformance
+	// and method selection remain whole-program preflight decisions.
+	InterfaceTypes map[string]bool
+	// UnionTypes contains checked whole-program union definitions keyed by
+	// canonical base name. Local definitions take precedence.
+	UnionTypes map[string]UnionTypeSpec
+	// InterfaceConformances maps interface base names to checked concrete
+	// target type expressions. It is used only to freeze interface variants of
+	// a union; ordinary interface upcasts keep their existing dictionaries.
+	InterfaceConformances map[string][]string
+	// CheckedPrimitiveLiteralTypes contains whole-program typechecker facts for
+	// unsuffixed integer literal nodes. Flow lowering consumes only recognized
+	// native integer and float carriers and rejects malformed supplied facts.
+	CheckedPrimitiveLiteralTypes map[ast.Expression]string
+}
+
+type UnionTypeSpec struct {
+	Parameters []string
+	Members    []string
+}
+
+type CaptureSpec struct {
+	Name string
+	Type string
+}
+
+type HostEffectSpec struct {
+	ReturnType string
+	EffectKind semanticabi.ProgramEffectKind
 }
 
 func (coverage Coverage) Complete() bool {
 	return coverage.ASTNodes > 0 && coverage.Instructions > 0 && coverage.Registers > 0 &&
-		coverage.Blocks > 1 && coverage.ASTFallbacks == 0 && len(coverage.Unsupported) == 0
+		coverage.Blocks > 0 && coverage.ASTFallbacks == 0 && len(coverage.Unsupported) == 0
 }
 
 type block struct {
@@ -40,6 +86,8 @@ type block struct {
 type binding struct {
 	register uint32
 	typeID   uint32
+	capture  uint32
+	captured bool
 }
 
 type loopTarget struct {
@@ -49,23 +97,38 @@ type loopTarget struct {
 }
 
 type lowerer struct {
-	module        *ast.Module
-	function      *ast.FunctionDefinition
-	functionName  string
-	packageName   string
-	image         *semanticabi.Image
-	blocks        []*block
-	current       uint32
-	scopes        []map[string]binding
-	loops         []loopTarget
-	registerTypes []uint32
-	tables        tableBuilder
-	imports       map[string]string
-	localReturns  map[string]string
-	globalTypes   map[string]string
-	hostFunctions map[string]string
-	rootSource    uint32
-	coverage      Coverage
+	module                       *ast.Module
+	function                     *ast.FunctionDefinition
+	functionName                 string
+	packageName                  string
+	image                        *semanticabi.Image
+	blocks                       []*block
+	current                      uint32
+	scopes                       []map[string]binding
+	loops                        []loopTarget
+	registerTypes                []uint32
+	tables                       tableBuilder
+	imports                      map[string]string
+	localReturns                 map[string]string
+	globalTypes                  map[string]string
+	typeAliases                  map[string]string
+	hostFunctions                map[string]string
+	hostEffects                  map[string]HostEffectSpec
+	captures                     []CaptureSpec
+	reassigned                   map[string]bool
+	interfaceTypes               map[string]bool
+	unionTypes                   map[string]UnionTypeSpec
+	unionAliases                 map[string]unionAliasSpec
+	interfaceConformances        map[string][]string
+	checkedPrimitiveLiteralTypes map[ast.Expression]string
+	interfaceUpcasts             uint32
+	generatorBinding             string
+	placeholderParameters        []string
+	implicitReceiver             *binding
+	parameterCount               uint32
+	declaredVoid                 bool
+	rootSource                   uint32
+	coverage                     Coverage
 }
 
 func LowerFunction(module *ast.Module, functionName, sourcePath string, programID uint64) (*semanticabi.Image, Coverage, error) {
@@ -83,17 +146,35 @@ func LowerFunctionWithOptions(module *ast.Module, functionName, sourcePath strin
 	if function == nil {
 		return nil, Coverage{}, fmt.Errorf("semanticabi flow: function %q not found", functionName)
 	}
+	typeAliases := collectTypeAliases(module)
 	lower := &lowerer{
-		module:        module,
-		function:      function,
-		functionName:  functionName,
-		packageName:   modulePackageName(module),
-		image:         &semanticabi.Image{Header: semanticabi.CurrentHeader(programID)},
-		imports:       collectImports(module),
-		localReturns:  collectFunctionReturns(module),
-		globalTypes:   collectGlobalTypes(module),
-		hostFunctions: copyStringMap(options.HostFunctions),
-		coverage:      Coverage{Function: functionName, HostEffects: make([]string, 0)},
+		module:         module,
+		function:       function,
+		functionName:   functionName,
+		packageName:    modulePackageName(module),
+		image:          &semanticabi.Image{Header: semanticabi.CurrentHeader(programID)},
+		imports:        collectImports(module),
+		localReturns:   collectFunctionReturns(module, typeAliases),
+		globalTypes:    collectGlobalTypes(module, typeAliases),
+		typeAliases:    typeAliases,
+		hostFunctions:  copyStringMap(options.HostFunctions),
+		hostEffects:    copyHostEffects(options.HostEffects),
+		captures:       append([]CaptureSpec(nil), options.Captures...),
+		reassigned:     collectReassignedBindings(function),
+		interfaceTypes: collectInterfaceTypes(module, options.InterfaceTypes),
+		unionTypes:     collectUnionTypeSpecs(module, options.UnionTypes),
+		unionAliases:   collectUnionAliasSpecs(module),
+		interfaceConformances: collectInterfaceConformances(
+			module,
+			options.InterfaceConformances,
+		),
+		checkedPrimitiveLiteralTypes: options.CheckedPrimitiveLiteralTypes,
+		generatorBinding:             options.GeneratorBinding,
+		placeholderParameters:        append([]string(nil), options.PlaceholderParameters...),
+		declaredVoid: normalizeTypeAlias(
+			typeNameOrDynamic(function.ReturnType), typeAliases, make(map[string]bool),
+		) == "void",
+		coverage: Coverage{Function: functionName, HostEffects: make([]string, 0)},
 	}
 	lower.tables.init(lower.image, sourcePath)
 	if err := lower.auditASTCoverage(function); err != nil {
@@ -106,21 +187,50 @@ func LowerFunctionWithOptions(module *ast.Module, functionName, sourcePath strin
 	lower.rootSource = rootSource
 	lower.newBlock()
 	lower.pushScope()
+	if options.ImplicitReceiverType != "" {
+		typeID := lower.tables.typeIndex(options.ImplicitReceiverType)
+		receiver := binding{register: lower.newRegister(typeID), typeID: typeID}
+		lower.implicitReceiver = &receiver
+		lower.parameterCount++
+	}
 	for _, parameter := range function.Params {
 		name, ok := patternBindingName(parameter.Name)
 		if !ok {
 			return nil, lower.coverage, fmt.Errorf("semanticabi flow: unsupported parameter pattern %s", parameter.Name.NodeType())
 		}
-		typeID := lower.tables.typeIndex(typeNameOrDynamic(parameter.ParamType))
+		typeID := lower.tables.typeIndex(lower.normalizedTypeName(parameter.ParamType))
 		register := lower.newRegister(typeID)
-		lower.bind(name, binding{register: register, typeID: typeID})
+		value := binding{register: register, typeID: typeID}
+		lower.bind(name, value)
+		if lower.implicitReceiver == nil && lower.parameterCount == 0 {
+			receiver := value
+			lower.implicitReceiver = &receiver
+		}
+		lower.parameterCount++
+	}
+	for index, capture := range lower.captures {
+		typeID := lower.tables.typeIndex(capture.Type)
+		register := lower.newRegister(typeID)
+		lower.bind(capture.Name, binding{
+			register: register, typeID: typeID,
+			capture: uint32(index), captured: true,
+		})
+		if err := lower.emit(
+			function,
+			semanticabi.OpLoadCapture,
+			register,
+			typeID,
+			uint32(index),
+		); err != nil {
+			return nil, lower.coverage, err
+		}
 	}
 	result, hasResult, err := lower.lowerBlock(function.Body)
 	if err != nil {
 		return nil, lower.coverage, err
 	}
 	if !lower.currentBlock().terminated {
-		if !hasResult {
+		if lower.declaredVoid || !hasResult {
 			result, err = lower.emitVoid(function)
 			if err != nil {
 				return nil, lower.coverage, err
@@ -137,8 +247,38 @@ func LowerFunctionWithOptions(module *ast.Module, functionName, sourcePath strin
 	return lower.image, lower.coverage, nil
 }
 
+func collectReassignedBindings(function *ast.FunctionDefinition) map[string]bool {
+	counts := make(map[string]int)
+	ast.Walk(function.Body, func(node ast.Node) bool {
+		assignment, ok := node.(*ast.AssignmentExpression)
+		if !ok {
+			return true
+		}
+		name, _, ok := assignmentTargetInfo(assignment.Left)
+		if ok {
+			counts[name]++
+		}
+		return true
+	})
+	result := make(map[string]bool)
+	for name, count := range counts {
+		if count > 1 {
+			result[name] = true
+		}
+	}
+	return result
+}
+
 func copyStringMap(source map[string]string) map[string]string {
 	result := make(map[string]string, len(source))
+	for key, value := range source {
+		result[key] = value
+	}
+	return result
+}
+
+func copyHostEffects(source map[string]HostEffectSpec) map[string]HostEffectSpec {
+	result := make(map[string]HostEffectSpec, len(source))
 	for key, value := range source {
 		result[key] = value
 	}
@@ -156,17 +296,25 @@ func (lower *lowerer) finish(rootSource uint32) error {
 	packageSymbol := lower.tables.symbol(lower.packageName)
 	functionSymbol := lower.tables.symbol(lower.functionName)
 	lower.image.Packages = []semanticabi.PackageRecord{{Name: packageSymbol, FunctionCount: 1}}
+	flags := semanticabi.FunctionFlagShadowEligible | semanticabi.FunctionFlagFlowValidated
+	if lower.generatorBinding != "" {
+		flags |= semanticabi.FunctionFlagGenerator
+	}
 	lower.image.Functions = []semanticabi.FunctionRecord{{
 		Name: functionSymbol, Package: 0, Source: rootSource,
-		ParameterCount: uint32(len(lower.function.Params)), RegisterStart: 0,
+		ParameterCount: lower.parameterCount,
+		CaptureCount:   uint32(len(lower.captures)), RegisterStart: 0,
 		RegisterCount: uint32(len(lower.registerTypes)), BlockCount: uint32(len(lower.blocks)),
 		InstructionCount: uint32(len(lower.image.Instructions)),
-		Flags:            semanticabi.FunctionFlagShadowEligible | semanticabi.FunctionFlagFlowValidated,
+		Flags:            flags,
 	}}
 	lower.coverage.Instructions = len(lower.image.Instructions)
 	lower.coverage.Registers = len(lower.registerTypes)
 	lower.coverage.Blocks = len(lower.blocks)
 	lower.coverage.CallTargets = len(lower.image.CallTargets)
+	if err := lower.freezeUnionInjections(); err != nil {
+		return err
+	}
 	if !lower.coverage.Complete() {
 		return fmt.Errorf("semanticabi flow: function %q did not satisfy complete coverage", lower.functionName)
 	}
@@ -183,6 +331,12 @@ func (lower *lowerer) newBlock() uint32 {
 func (lower *lowerer) setCurrent(id uint32) { lower.current = id }
 
 func (lower *lowerer) currentBlock() *block { return lower.blocks[lower.current] }
+
+func (lower *lowerer) nextInterfaceUpcastSite() uint32 {
+	site := lower.interfaceUpcasts
+	lower.interfaceUpcasts++
+	return site
+}
 
 func (lower *lowerer) emit(node ast.Node, opcode uint16, operands ...uint32) error {
 	return lower.emitTo(lower.current, node, opcode, operands...)
@@ -252,14 +406,34 @@ func (lower *lowerer) auditASTCoverage(root ast.Node) error {
 func supportedNodeType(kind ast.NodeType) bool {
 	switch kind {
 	case ast.NodeFunctionDefinition, ast.NodeFunctionParameter, ast.NodeBlockExpression,
+		ast.NodeGenericParameter,
+		ast.NodeInterfaceConstraint,
+		ast.NodeWhereClauseConstraint,
 		ast.NodeIdentifier, ast.NodeStringLiteral, ast.NodeIntegerLiteral, ast.NodeFloatLiteral,
 		ast.NodeBooleanLiteral, ast.NodeNilLiteral, ast.NodeCharLiteral,
 		ast.NodeSimpleTypeExpression, ast.NodeGenericTypeExpression,
+		ast.NodeFunctionTypeExpression,
+		ast.NodeNullableTypeExpression, ast.NodeResultTypeExpression,
+		ast.NodeUnionTypeExpression, ast.NodeWildcardTypeExpression,
+		ast.NodeArrayLiteral, ast.NodeStructLiteral, ast.NodeStructFieldInitializer,
+		ast.NodeRangeExpression,
+		ast.NodeStringInterpolation,
 		ast.NodeAssignmentExpression, ast.NodeUnaryExpression, ast.NodeBinaryExpression,
 		ast.NodeTypeCastExpression, ast.NodeFunctionCall, ast.NodeMemberAccessExpression,
-		ast.NodeIfExpression, ast.NodeLoopExpression, ast.NodeBreakStatement,
+		ast.NodeImplicitMemberExpression,
+		ast.NodeIndexExpression,
+		ast.NodePlaceholderExpression,
+		ast.NodeLambdaExpression,
+		ast.NodeIteratorLiteral,
+		ast.NodeSpawnExpression, ast.NodeAwaitExpression, ast.NodePropagationExpression,
+		ast.NodeIfExpression, ast.NodeElseIfClause, ast.NodeLoopExpression, ast.NodeWhileLoop, ast.NodeForLoop,
+		ast.NodeBreakStatement,
 		ast.NodeContinueStatement, ast.NodeReturnStatement, ast.NodeMatchExpression,
-		ast.NodeMatchClause, ast.NodeTypedPattern, ast.NodeRaiseStatement:
+		ast.NodeMatchClause, ast.NodeTypedPattern, ast.NodeStructPattern,
+		ast.NodeStructPatternField, ast.NodeArrayPattern,
+		ast.NodeWildcardPattern, ast.NodeLiteralPattern, ast.NodeRaiseStatement,
+		ast.NodeRethrowStatement,
+		ast.NodeEnsureExpression, ast.NodeRescueExpression:
 		return true
 	default:
 		return false

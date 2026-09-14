@@ -17,6 +17,7 @@ type callKey struct {
 	kind                    semanticabi.CallTargetKind
 	packageName, ownerType  uint32
 	name, arity, returnType uint32
+	flags                   uint32
 }
 
 type tableBuilder struct {
@@ -104,31 +105,56 @@ func (tables *tableBuilder) constant(tag, aux uint32, data []byte) uint32 {
 	return index
 }
 
-func (tables *tableBuilder) capability(name string) uint32 {
-	if index, ok := tables.capabilities[name]; ok {
+func (tables *tableBuilder) capability(name string, effectKind uint32) uint32 {
+	key := fmt.Sprintf("%d:%s", effectKind, name)
+	if index, ok := tables.capabilities[key]; ok {
 		return index
 	}
 	index := uint32(len(tables.image.Capabilities))
 	tables.image.Capabilities = append(tables.image.Capabilities, semanticabi.HostCapability{
-		Name: tables.symbol(name), EffectKind: 1,
+		Name: tables.symbol(name), EffectKind: effectKind,
 	})
-	tables.capabilities[name] = index
+	tables.capabilities[key] = index
 	return index
 }
 
 func (tables *tableBuilder) callTarget(kind semanticabi.CallTargetKind, packageName string, ownerType uint32, name string, arity uint32, returnType uint32) uint32 {
+	return tables.callTargetWithFlags(
+		kind,
+		packageName,
+		ownerType,
+		name,
+		arity,
+		returnType,
+		0,
+	)
+}
+
+func (tables *tableBuilder) callTargetWithFlags(
+	kind semanticabi.CallTargetKind,
+	packageName string,
+	ownerType uint32,
+	name string,
+	arity uint32,
+	returnType uint32,
+	flags uint32,
+) uint32 {
 	packageSymbol := semanticabi.NoIndex
 	if packageName != "" {
 		packageSymbol = tables.symbol(packageName)
 	}
-	key := callKey{kind: kind, packageName: packageSymbol, ownerType: ownerType, name: tables.symbol(name), arity: arity, returnType: returnType}
+	key := callKey{
+		kind: kind, packageName: packageSymbol, ownerType: ownerType,
+		name: tables.symbol(name), arity: arity, returnType: returnType,
+		flags: flags,
+	}
 	if index, ok := tables.callTargets[key]; ok {
 		return index
 	}
 	index := uint32(len(tables.image.CallTargets))
 	tables.image.CallTargets = append(tables.image.CallTargets, semanticabi.CallTarget{
 		Kind: kind, PackageName: packageSymbol, OwnerType: ownerType, Name: key.name,
-		Arity: arity, ReturnType: returnType,
+		Arity: arity, ReturnType: returnType, Flags: flags,
 	})
 	tables.callTargets[key] = index
 	return index

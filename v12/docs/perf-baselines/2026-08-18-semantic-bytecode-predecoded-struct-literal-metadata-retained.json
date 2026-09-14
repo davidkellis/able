@@ -1,0 +1,143 @@
+{
+  "kind": "semantic-bytecode-predecoded-struct-literal-metadata-retention",
+  "date": "2026-08-18",
+  "decision": "retained",
+  "scope": {
+    "rule": "Decode each distinct struct-literal builtin descriptor once during call-target preparation and consume immutable executor-indexed metadata during execution.",
+    "dispatch_abi_changed": false,
+    "semantic_abi_changed": false,
+    "compiler_changed": false,
+    "stdlib_changed": false,
+    "legacy_runtime_changed": false,
+    "nominal_special_case_added": false,
+    "wasm_changed": false
+  },
+  "binaries": {
+    "baseline": {
+      "bytes": 50865552,
+      "sha256": "639c7502098a064865690dce6fd12e9774553e216f16e4509ad708d1f5daba05"
+    },
+    "retained": {
+      "bytes": 50875824,
+      "sha256": "f5a8a0018c9a9d8badd7c4370e52812e088a76aa0427e59bd87941db20589a13"
+    },
+    "rejected_wide_dispatch": {
+      "bytes": 50870856,
+      "sha256": "7e150321b7b115d35b2419551a2a943a48916b478cd3adf413b0a9b293a16db3"
+    }
+  },
+  "inventory": {
+    "total_executions": 1206036,
+    "unique_descriptors": 7,
+    "applications": [
+      {"name":"channel_rollup","executions":442447,"unique_descriptors":1,"field_widths":[2]},
+      {"name":"concurrent_document_pipeline","executions":414660,"unique_descriptors":3,"field_widths":[2,3]},
+      {"name":"sensor_calibration","executions":348929,"unique_descriptors":4,"field_widths":[1,2,3,6]}
+    ],
+    "all_named": true,
+    "all_update_count_zero": true,
+    "retained_path": "v12/docs/perf-baselines/2026-08-18-semantic-bytecode-predecoded-struct-literal-metadata-retained-inventory.tsv",
+    "retained_sha256": "7d4f2f192cf5f8375a77431f3b99bfc09a27997c1ed686821f7224fbc75648d0"
+  },
+  "model": {
+    "baseline_allocations_per_run": 2.0,
+    "candidate_allocations_per_run": 0.0,
+    "baseline_ns_per_op": [215,224,227,222,222],
+    "candidate_ns_per_op": [18,20,21,19,19],
+    "guards": [
+      "decode and exact diagnostic parity",
+      "named positional implicit-marker update duplicate and unknown-field parity",
+      "static Array native storage handle",
+      "generic and package-qualified result types",
+      "root-neutral immutable plan",
+      "concurrent reads and independent cache reload",
+      "production dispatch preparation and index"
+    ]
+  },
+  "protocol": {
+    "logical_cpu": 2,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "timeout_seconds": 180,
+    "pairs_per_application": 5,
+    "alternating_order": true,
+    "isolated_mode_caches": true,
+    "timed_cache_state": "hit",
+    "selection": "semantic-bytecode before evaluation",
+    "verification": "external verifier",
+    "busy_cpu_preflight": false,
+    "scratch": "disk-backed /var/tmp"
+  },
+  "application_ab": [
+    {"application":"channel_rollup","baseline_mean_seconds":2.022,"candidate_mean_seconds":1.952,"change_percent":-3.4619,"candidate_pair_wins":5},
+    {"application":"concurrent_document_pipeline","baseline_mean_seconds":1.980,"candidate_mean_seconds":1.916,"change_percent":-3.2323,"candidate_pair_wins":5},
+    {"application":"concurrent_stencil_reduction","baseline_mean_seconds":0.690,"candidate_mean_seconds":0.684,"change_percent":-0.8696,"candidate_pair_wins":2},
+    {"application":"concurrent_signal_dispatch","baseline_mean_seconds":0.582,"candidate_mean_seconds":0.574,"change_percent":-1.3746,"candidate_pair_wins":2},
+    {"application":"concurrent_transform_chain","baseline_mean_seconds":1.208,"candidate_mean_seconds":1.220,"change_percent":0.9934,"candidate_pair_wins":1},
+    {"application":"concurrent_policy_callbacks","baseline_mean_seconds":0.298,"candidate_mean_seconds":0.298,"change_percent":0.0,"candidate_pair_wins":0},
+    {"application":"sensor_calibration","baseline_mean_seconds":2.598,"candidate_mean_seconds":2.466,"change_percent":-5.0808,"candidate_pair_wins":5}
+  ],
+  "aggregate": {
+    "geometric_candidate_to_baseline_ratio": 0.9811899755406567,
+    "geometric_improvement_percent": 1.88100244593433,
+    "pair_wins": 20,
+    "pair_losses": 6,
+    "pair_ties": 9,
+    "governing_high_volume_wins": 15,
+    "governing_high_volume_pairs": 15,
+    "timed_processes_selected_hit_verified": 70
+  },
+  "raw_runs": {
+    "path": "v12/docs/perf-baselines/2026-08-18-semantic-bytecode-predecoded-struct-literal-metadata-retained-raw-runs.tsv",
+    "sha256": "049cb5affbe404e9e093653b306b84ea5d28f40bd74d7bc243106b8e7a8a4601"
+  },
+  "rejected_wide_dispatch": {
+    "reason": "A plan field in every callDispatch plus a universal invocation branch regressed unrelated applications.",
+    "regressions_percent": {
+      "concurrent_stencil_reduction": 1.9886,
+      "concurrent_signal_dispatch": 4.1522,
+      "concurrent_transform_chain": 2.0067
+    },
+    "raw_path": "v12/docs/perf-baselines/2026-08-18-semantic-bytecode-predecoded-struct-literal-metadata-retained-rejected-wide-dispatch-raw-runs.tsv",
+    "raw_sha256": "4b037d26ef919abb975c4d9320715bc8db9c138f222dcd44bd2d9900e41146fb"
+  },
+  "profiles": {
+    "runs": 7,
+    "all_selected_hit_verified": true,
+    "struct_literal_flat_metadata_allocation": "below sample floor in channel, document, and sensor",
+    "unrelated_channel_split_lines_gen_split_mib": 0.64,
+    "next_shared_owner": "Executor.newStruct -> SetCells -> cloneCells",
+    "next_shared_owner_alloc_mib": {
+      "channel_rollup": 6.5,
+      "concurrent_document_pipeline": 6.0,
+      "sensor_calibration": 5.0
+    },
+    "run_manifest_path": "v12/docs/perf-baselines/2026-08-18-semantic-bytecode-predecoded-struct-literal-metadata-retained-profile-runs.tsv",
+    "run_manifest_sha256": "700e2fd6f59e55a1ffa9c5702b23949144b3a4553a5572024104c00698ab3aff"
+  },
+  "prior_reference_ratios": [
+    {"application":"channel_rollup","python":54.53,"ruby":42.62},
+    {"application":"concurrent_document_pipeline","python":104.70,"ruby":49.51},
+    {"application":"concurrent_stencil_reduction","python":9.81,"ruby":7.86},
+    {"application":"concurrent_signal_dispatch","python":10.12,"ruby":7.97},
+    {"application":"concurrent_transform_chain","python":11.06,"ruby":11.11},
+    {"application":"concurrent_policy_callbacks","python":6.65,"ruby":6.95},
+    {"application":"sensor_calibration","python":103.61,"ruby":40.16}
+  ],
+  "validation": {
+    "focused_model_count_3_seconds": 41.524,
+    "focused_final_subtest_seconds": 15.260,
+    "semanticabi": "pass",
+    "programlower": "pass",
+    "cmd_able_seconds": 79.808,
+    "semanticruntime_seconds": 239.749,
+    "legacy_dependency_matches": 0,
+    "max_changed_file_lines": 422
+  },
+  "next": {
+    "goal": "Model and, only if authorized, remove the redundant public SetCells clone of the fresh general newStruct cell carrier.",
+    "why": "The exact owner allocates 6.50, 6.00, and 5.00 MiB in the three governing unlike applications.",
+    "entails": "Inventory widths and counts; prove ownership, errors, capacity, roots, collection, and public isolation; then run the seven-application repeated verifier-backed A/B and profiles.",
+    "importance": "It advances general single-owner nominal construction without boxing, an ABI change, a named-nominal rule, or a legacy boundary crossing."
+  }
+}

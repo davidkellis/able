@@ -1,0 +1,99 @@
+{
+  "kind": "able-semantic-bytecode-live-global-key",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "retained-general-private-comparable-key",
+  "binary": {
+    "baseline_sha256": "fd3d7aad8a4d7610544b6c8473c6f0f4b22d341cef7aabc918d50a120efe87f2",
+    "candidate_sha256": "ceb4a48d00f5b94ea81abbe82beac32efc78b53563fc225194dcc3c94b2795a2",
+    "final_sha256": "ceb4a48d00f5b94ea81abbe82beac32efc78b53563fc225194dcc3c94b2795a2"
+  },
+  "production_rule": {
+    "index": "Executor.globalByKey",
+    "key": "unexported globalLookupKey{packageName string, name string}",
+    "construction": "Executor.indexProgram",
+    "lookup": "Executor.loadGlobal",
+    "fallback_changed": false,
+    "semantic_value_changed": false,
+    "ordinary_crossing_added": false
+  },
+  "timing": {
+    "pairs_per_application": 20,
+    "measured_processes": 240,
+    "warm_cache_hits": 240,
+    "verified": 240,
+    "candidate_wins": 64,
+    "comparisons": 120,
+    "geometric_ratio": 0.996924923,
+    "geometric_change_percent": -0.307508,
+    "rss_geometric_ratio": 0.990842084,
+    "rss_geometric_change_percent": -0.915792,
+    "applications": {
+      "concurrent_audio_voices": {"baseline_seconds": 1.442422292, "candidate_seconds": 1.443362514, "change_percent": 0.065184, "wins": 7, "baseline_rss_kib": 146106.6, "candidate_rss_kib": 145812.2},
+      "concurrent_packet_codecs": {"baseline_seconds": 1.136139722, "candidate_seconds": 1.136915825, "change_percent": 0.068311, "wins": 6, "baseline_rss_kib": 116478.2, "candidate_rss_kib": 116975.6},
+      "concurrent_scene_tiles": {"baseline_seconds": 0.468086973, "candidate_seconds": 0.468163883, "change_percent": 0.016431, "wins": 10, "baseline_rss_kib": 119006.2, "candidate_rss_kib": 118202.0},
+      "concurrent_state_machines": {"baseline_seconds": 0.210694412, "candidate_seconds": 0.209425740, "change_percent": -0.602139, "wins": 12, "baseline_rss_kib": 98284.2, "candidate_rss_kib": 96906.2},
+      "concurrent_stateful_pipeline": {"baseline_seconds": 0.602039586, "candidate_seconds": 0.594842858, "change_percent": -1.195391, "wins": 15, "baseline_rss_kib": 194444.6, "candidate_rss_kib": 193213.4},
+      "concurrent_tree_folds": {"baseline_seconds": 0.266237270, "candidate_seconds": 0.265728670, "change_percent": -0.191033, "wins": 14, "baseline_rss_kib": 112591.0, "candidate_rss_kib": 109242.4}
+    },
+    "raw_sha256": "d86ff2b933bfb5d588805cfc4428114e070be9c61ef068a31065e21e1753a042"
+  },
+  "allocation": {
+    "profiles_per_variant_application": 3,
+    "processes": 36,
+    "verified": 36,
+    "geometric_bytes_change_percent": -3.120119,
+    "summed_bytes_change_percent": -5.812628,
+    "geometric_objects_change_percent": -3.247673,
+    "load_global_flat_absent_in_all_candidates": true,
+    "baseline_direct_samples": {
+      "concurrent_audio_voices": {"bytes": 19924160, "objects": 311313},
+      "concurrent_packet_codecs": {"bytes": 13108128, "objects": 178595},
+      "concurrent_scene_tiles": {"bytes": 0, "objects": 0},
+      "concurrent_state_machines": {"bytes": 0, "objects": 0},
+      "concurrent_stateful_pipeline": {"bytes": 19924464, "objects": 249052},
+      "concurrent_tree_folds": {"bytes": 0, "objects": 0}
+    },
+    "raw_sha256": "e672eba037249dd0293c4174ecda72db9e00f1b086482f833eaa70c5ec0bb85a",
+    "summary_sha256": "96f3d4088b5ec9c2910b07a107223b0c5c43a1bba822a43e92ea3eb09c827146"
+  },
+  "verification": {
+    "focused_count": 3,
+    "focused_seconds": 6.706,
+    "application_and_zero_crossing_seconds": 25.322,
+    "semanticruntime_seconds": 84.568,
+    "semanticruntime_wall_seconds": 86.83,
+    "semanticruntime_maxrss_kb": 267888,
+    "cmd_able_seconds": 50.655,
+    "cmd_able_wall_seconds": 52.70,
+    "cmd_able_maxrss_kb": 771400,
+    "ordinary_crossings": 0,
+    "stable_outputs": true,
+    "memory_limit": "2GiB",
+    "disk_backed_tmp": true
+  },
+  "processes": {
+    "warmups": 12,
+    "timing": 240,
+    "allocation_profiles": 36,
+    "total_selected_and_verified": 288,
+    "measured_warm_cache_hits": 276
+  },
+  "scope": {
+    "semantic_abi_changed": false,
+    "compiler_changed": false,
+    "stdlib_changed": false,
+    "legacy_interpreter_changed": false,
+    "language_changed": false,
+    "dependency_changed": false,
+    "primitive_carrier_changed": false,
+    "nominal_special_case": false,
+    "benchmark_specific_rule": false,
+    "wasm_changed": false
+  },
+  "scoreboard": {
+    "updated": false,
+    "reason": "selected external bytecode rows measure legacy default bytecode; this rule changes only opt-in semantic-bytecode"
+  },
+  "next": "refresh simultaneous CPU and allocation profiles on the retained binary across all six applications and select only the largest exact eligible general owner shared by at least three unlike programs"
+}

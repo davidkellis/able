@@ -1,0 +1,96 @@
+{
+  "kind": "able-semantic-bytecode-live-heap-owned-initialization",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "retained-general-private-owned-initialization",
+  "binary": {
+    "baseline_sha256": "876bc00c882ff47e0a7ee74aaf275fd64bc22df06781362ed21ac98a3d4a2c83",
+    "candidate_sha256": "fd3d7aad8a4d7610544b6c8473c6f0f4b22d341cef7aabc918d50a120efe87f2",
+    "final_sha256": "fd3d7aad8a4d7610544b6c8473c6f0f4b22d341cef7aabc918d50a120efe87f2"
+  },
+  "production_rule": {
+    "entry": "Executor.allocateLayout",
+    "heap_helper": "Heap.allocateOwnedLayout",
+    "initialization": "validate then move executor-owned fields then publish Ready",
+    "visibility": "unexported",
+    "copied_boundaries": [
+      "Heap.AllocateTag",
+      "Heap.AllocateLayout",
+      "Heap.Initialize",
+      "Heap.Resolve",
+      "Heap.Mutate",
+      "program arguments"
+    ],
+    "layout_specific": false,
+    "nominal_special_case": false
+  },
+  "timing": {
+    "pairs_per_application": 10,
+    "measured_processes": 120,
+    "warm_cache_hits": 120,
+    "verified": 120,
+    "candidate_wins": 59,
+    "comparisons": 60,
+    "geometric_ratio": 0.970677551,
+    "geometric_change_percent": -2.932245,
+    "rss_geometric_change_percent": -2.95425,
+    "applications": {
+      "concurrent_audio_voices": {"baseline_seconds": 1.489904440, "candidate_seconds": 1.449404541, "change_percent": -2.7183, "wins": 10},
+      "concurrent_packet_codecs": {"baseline_seconds": 1.165097190, "candidate_seconds": 1.144737697, "change_percent": -1.7475, "wins": 10},
+      "concurrent_scene_tiles": {"baseline_seconds": 0.489630444, "candidate_seconds": 0.475165187, "change_percent": -2.9543, "wins": 10},
+      "concurrent_state_machines": {"baseline_seconds": 0.216835425, "candidate_seconds": 0.211914888, "change_percent": -2.2692, "wins": 10},
+      "concurrent_stateful_pipeline": {"baseline_seconds": 0.624024007, "candidate_seconds": 0.603092239, "change_percent": -3.3543, "wins": 10},
+      "concurrent_tree_folds": {"baseline_seconds": 0.285140209, "candidate_seconds": 0.272234692, "change_percent": -4.5260, "wins": 9}
+    },
+    "raw_sha256": "09433dbf02274b980285b78a14ceef839552002f0602852524cf34910552cf31"
+  },
+  "allocation": {
+    "profiles_per_variant_application": 3,
+    "processes": 36,
+    "verified": 36,
+    "geometric_change_percent": -14.682377,
+    "summed_change_percent": -6.884555,
+    "initialize_copy_absent_in_all_candidates": true,
+    "baseline_direct_samples": {
+      "concurrent_audio_voices": 53487848,
+      "concurrent_packet_codecs": 27268432,
+      "concurrent_scene_tiles": 9963256,
+      "concurrent_state_machines": 0,
+      "concurrent_stateful_pipeline": 33560912,
+      "concurrent_tree_folds": 1048816
+    },
+    "state_machines_note": "below allocation sample floor in both variants",
+    "manifest_sha256": "e50827d499afdea19ca938d4acbfdaf820121350dea60df0f7eabf62261a1c61",
+    "summary_sha256": "7e35ec9ba27b03c633d2dbe87588ecaeca787129ec83eaa7b06f9923c7a121a8"
+  },
+  "verification": {
+    "focused_count": 3,
+    "focused_seconds": 16.482,
+    "semanticruntime_seconds": 80.507,
+    "semanticruntime_maxrss_kb": 192264,
+    "cmd_able_seconds": 50.121,
+    "cmd_able_maxrss_kb": 789544,
+    "ordinary_crossings": 0,
+    "stable_outputs": true,
+    "memory_limit": "2GiB",
+    "gomaxprocs": 2,
+    "disk_backed_tmp": true
+  },
+  "scope": {
+    "semantic_abi_changed": false,
+    "compiler_changed": false,
+    "stdlib_changed": false,
+    "legacy_interpreter_changed": false,
+    "language_changed": false,
+    "dependency_changed": false,
+    "primitive_carrier_changed": false,
+    "nominal_special_case": false,
+    "benchmark_specific_rule": false,
+    "wasm_changed": false
+  },
+  "scoreboard": {
+    "updated": false,
+    "reason": "selected external bytecode rows measure legacy default bytecode; this rule changes only opt-in semantic-bytecode"
+  },
+  "next": "refresh simultaneous CPU and allocation profiles on the retained binary across all six applications and select only the largest exact eligible general owner shared by at least three unlike programs"
+}

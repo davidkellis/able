@@ -26,6 +26,7 @@ func (g *generator) renderStructs(buf *bytes.Buffer) {
 			fmt.Fprintf(buf, "\tarrayStoreLease runtime.ArrayStoreLease\n")
 		}
 		fmt.Fprintf(buf, "}\n\n")
+		g.renderStructNativeBridgeMethods(buf, info)
 		info.Rendered = true
 	}
 }
@@ -221,6 +222,11 @@ func (g *generator) renderStructFrom(buf *bytes.Buffer, info *structInfo) {
 	fmt.Fprintf(buf, "\tif inst.Definition == nil || inst.Definition.Node == nil || inst.Definition.Node.ID == nil || inst.Definition.Node.ID.Name != %q {\n", info.Name)
 	fmt.Fprintf(buf, "\t\treturn out, fmt.Errorf(\"expected %s struct instance\")\n", info.Name)
 	fmt.Fprintf(buf, "\t}\n")
+	fmt.Fprintf(buf, "\tif native, ok := inst.Native.(runtime.StructInstanceNativeBridge); ok {\n")
+	fmt.Fprintf(buf, "\t\tif carrier, ok := native.NativeStructCarrier().(*%s); ok && carrier != nil {\n", info.GoName)
+	fmt.Fprintf(buf, "\t\t\treturn carrier, nil\n")
+	fmt.Fprintf(buf, "\t\t}\n")
+	fmt.Fprintf(buf, "\t}\n")
 	if len(info.Fields) == 0 {
 		fmt.Fprintf(buf, "\treturn out, nil\n")
 		fmt.Fprintf(buf, "}\n\n")
@@ -348,6 +354,7 @@ func (g *generator) renderStructTo(buf *bytes.Buffer, info *structInfo) {
 		for _, field := range info.Fields {
 			g.renderValueToRuntimeWithSeen(buf, "value."+field.GoName, field.GoType, "out.Positional", "seen")
 		}
+		g.renderStructNativeBridge(buf, info, "out", "value")
 		fmt.Fprintf(buf, "\treturn out, nil\n")
 	} else {
 		fmt.Fprintf(buf, "\tout, fields := runtime.NewStructInstancePositionalSized(def, %d, %s)\n", len(info.Fields), typeArgs)
@@ -358,6 +365,7 @@ func (g *generator) renderStructTo(buf *bytes.Buffer, info *structInfo) {
 			g.renderValueToRuntimeAssignWithSeen(buf, "value."+field.GoName, field.GoType, fmt.Sprintf("fields[%d]", idx), "seen")
 			fmt.Fprintf(buf, "\t}\n")
 		}
+		g.renderStructNativeBridge(buf, info, "out", "value")
 		fmt.Fprintf(buf, "\treturn out, nil\n")
 	}
 	fmt.Fprintf(buf, "}\n\n")
@@ -497,6 +505,7 @@ func (g *generator) renderStructApply(buf *bytes.Buffer, info *structInfo) {
 	fmt.Fprintf(buf, "\tinst.Fields = updated.Fields\n")
 	fmt.Fprintf(buf, "\tinst.Positional = updated.Positional\n")
 	fmt.Fprintf(buf, "\tinst.TypeArguments = updated.TypeArguments\n")
+	fmt.Fprintf(buf, "\tinst.Native = updated.Native\n")
 	fmt.Fprintf(buf, "\treturn nil\n")
 	fmt.Fprintf(buf, "}\n\n")
 }

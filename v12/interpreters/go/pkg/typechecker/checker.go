@@ -32,6 +32,7 @@ type Checker struct {
 	localTypeNames       map[string]struct{}
 	functionDecls        map[*ast.FunctionDefinition]FunctionType
 	methodSelections     MethodSelectionMap
+	callableSelections   CallableSelectionMap
 	patternCoverage      PatternCoverageMap
 	activeMemberAccess   *ast.MemberAccessExpression
 	lastMethodSelection  MethodSelection
@@ -100,6 +101,7 @@ func New() *Checker {
 	c := &Checker{
 		infer:              make(InferenceMap),
 		methodSelections:   make(MethodSelectionMap),
+		callableSelections: make(CallableSelectionMap),
 		patternCoverage:    make(PatternCoverageMap),
 		inferredTypeLabels: make(map[ast.TypeExpression]Type),
 		global:             NewEnvironment(nil),
@@ -162,6 +164,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	// Reset inference map between runs.
 	c.infer = make(InferenceMap)
 	c.methodSelections = make(MethodSelectionMap)
+	c.callableSelections = make(CallableSelectionMap)
 	c.patternCoverage = make(PatternCoverageMap)
 	c.activeMemberAccess = nil
 	c.lastMethodSelection = MethodSelection{}

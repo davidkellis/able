@@ -1,0 +1,72 @@
+File: able
+Build ID: f6d0a075978bd98fe8926860ebe62355e6e3381a
+Type: alloc_space
+Time: 2026-08-03 13:49:29 CDT
+Active filters:
+   focus=NewStructInstancePositionalSized
+Showing nodes accounting for 0.50MB, 0.22% of 225.93MB total
+----------------------------------------------------------+-------------
+      flat  flat%   sum%        cum   cum%   calls calls% + context 	 	 
+----------------------------------------------------------+-------------
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStructLiteralNamedFast (inline)
+    0.50MB  0.22%  0.22%     0.50MB  0.22%                | able/interpreter-go/pkg/runtime.NewStructInstancePositionalSized
+----------------------------------------------------------+-------------
+                                            0.50MB   100% |   main.executeEntry
+         0     0%  0.22%     0.50MB  0.22%                | able/interpreter-go/pkg/interpreter.(*Interpreter).CallFunction
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValue (inline)
+----------------------------------------------------------+-------------
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).CallFunction (inline)
+         0     0%  0.22%     0.50MB  0.22%                | able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValue
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithMutability (inline)
+----------------------------------------------------------+-------------
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValue (inline)
+         0     0%  0.22%     0.50MB  0.22%                | able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithMutability
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithOptionalInjectedReceiver
+----------------------------------------------------------+-------------
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithMutability
+         0     0%  0.22%     0.50MB  0.22%                | able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithOptionalInjectedReceiver
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callResolvedFunctionValue
+----------------------------------------------------------+-------------
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithOptionalInjectedReceiver
+         0     0%  0.22%     0.50MB  0.22%                | able/interpreter-go/pkg/interpreter.(*Interpreter).callResolvedFunctionValue
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).invokeFunction
+----------------------------------------------------------+-------------
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callResolvedFunctionValue
+         0     0%  0.22%     0.50MB  0.22%                | able/interpreter-go/pkg/interpreter.(*Interpreter).invokeFunction
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runDetached
+----------------------------------------------------------+-------------
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+         0     0%  0.22%     0.50MB  0.22%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStructLiteralNamedFast
+                                            0.50MB   100% |   able/interpreter-go/pkg/runtime.NewStructInstancePositionalSized (inline)
+----------------------------------------------------------+-------------
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).invokeFunction
+         0     0%  0.22%     0.50MB  0.22%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).runDetached
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+----------------------------------------------------------+-------------
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runDetached
+         0     0%  0.22%     0.50MB  0.22%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStructLiteralNamedFast
+----------------------------------------------------------+-------------
+                                            0.50MB   100% |   main.runEntryWithMode
+         0     0%  0.22%     0.50MB  0.22%                | main.executeEntry
+                                            0.50MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).CallFunction
+----------------------------------------------------------+-------------
+                                            0.50MB   100% |   runtime.main
+         0     0%  0.22%     0.50MB  0.22%                | main.main
+                                            0.50MB   100% |   main.run
+----------------------------------------------------------+-------------
+                                            0.50MB   100% |   main.main
+         0     0%  0.22%     0.50MB  0.22%                | main.run
+                                            0.50MB   100% |   main.runEntry (inline)
+----------------------------------------------------------+-------------
+                                            0.50MB   100% |   main.run (inline)
+         0     0%  0.22%     0.50MB  0.22%                | main.runEntry
+                                            0.50MB   100% |   main.runEntryWithMode
+----------------------------------------------------------+-------------
+                                            0.50MB   100% |   main.runEntry
+         0     0%  0.22%     0.50MB  0.22%                | main.runEntryWithMode
+                                            0.50MB   100% |   main.executeEntry
+----------------------------------------------------------+-------------
+         0     0%  0.22%     0.50MB  0.22%                | runtime.main
+                                            0.50MB   100% |   main.main
+----------------------------------------------------------+-------------

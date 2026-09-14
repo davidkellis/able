@@ -1,0 +1,258 @@
+{
+  "kind": "able-semanticruntime-m5p-treewalker-migration-feasibility",
+  "schema_version": 1,
+  "decision": "defer-live-m5-close-general-program-image-coverage-first",
+  "treewalker_source_census": {
+    "production_files": 160,
+    "source_lines": 42533,
+    "source_sha256": "ff6ec857cb706f3f621b36ed9706fa172289b20cd569c2ae87b0ed523af8aaab",
+    "runtime_value_files": 105,
+    "runtime_value_references": 1257,
+    "environment_files": 55,
+    "environment_references": 299,
+    "ast_identity_files": 102,
+    "ast_identity_references": 1151,
+    "semanticruntime_imports": null,
+    "gobinding_imports": null,
+    "definition": "non-test Go files in pkg/interpreter whose basename does not contain bytecode"
+  },
+  "legacy_owners": [
+    {
+      "type": "Interpreter",
+      "ownership_fields": [
+        "blockTransientRuntimeScopeCache: map[*ast.BlockExpression]bool",
+        "boundMethodCache: map[boundMethodCacheKey]runtime.Value",
+        "callLocalTypeBindingCache: map[callLocalTypeBindingCacheKey][]runtime.EnvironmentBinding",
+        "callTypeArgumentState: map[*ast.FunctionCall]callTypeArgumentState",
+        "callableExplicitRuntimeBindingUsageCache: map[ast.Node]bool",
+        "callableTransientCallEnvReuseCache: map[ast.Node]bool",
+        "compiledInstanceMethodFn: func(typeName string, methodName string) (runtime.Value, bool)",
+        "compiledInterfaceMemberFn: func(receiver runtime.Value, methodName string) (runtime.Value, bool)",
+        "dynamicPackageEnvs: map[string]*runtime.Environment",
+        "explicitCallTypeBindingCache: map[explicitCallTypeBindingCacheKey][]runtime.EnvironmentBinding",
+        "functionCallGenericPlanCache: map[ast.Node]*functionCallGenericPlan",
+        "futureStatusCancelled: runtime.Value",
+        "futureStatusPending: runtime.Value",
+        "futureStatusResolved: runtime.Value",
+        "generatorStack: []*generatorInstance",
+        "global: *runtime.Environment",
+        "inferredCallTypeArgumentCache: map[inferredCallTypeArgumentCacheKey][]ast.TypeExpression",
+        "inferredCallTypeArgumentRuntimeCache1: map[inferredCallTypeArgumentRuntimeCacheKey1][]ast.TypeExpression",
+        "inferredCallTypeArgumentRuntimeCache2: map[inferredCallTypeArgumentRuntimeCacheKey2][]ast.TypeExpression",
+        "inferredCallTypeArgumentRuntimeCache: map[inferredCallTypeArgumentRuntimeCacheKey][]ast.TypeExpression",
+        "inherentMethods: map[string]map[string]runtime.Value",
+        "interfaceMethodResolver: func(receiver runtime.Value, interfaceName string, methodName string) (runtime.Value, bool)",
+        "matchClauseScopePlanCache: map[*ast.MatchClause]clauseScopePlan",
+        "matchExpressionClausePlansCache: map[*ast.MatchExpression][]clauseScopePlan",
+        "namedStructLiteralPlanCache: map[*ast.StructLiteral]namedStructLiteralPlan",
+        "nodeOrigins: map[ast.Node]string",
+        "packageEnvs: map[string]*runtime.Environment",
+        "packageNamesByEnv: map[*runtime.Environment]string",
+        "packageRegistry: map[string]map[string]runtime.Value",
+        "pendingChannelReceives: map[*runtime.FutureValue]*channelReceiveWaiter",
+        "pendingChannelSends: map[*runtime.FutureValue]*channelSendWaiter",
+        "rescueExpressionClausePlansCache: map[*ast.RescueExpression][]clauseScopePlan",
+        "rootState: *evalState",
+        "runtimeDataCacheEnv: *runtime.Environment",
+        "runtimeStaticCallReceiverTypes: map[*ast.FunctionCall]ast.TypeExpression",
+        "structGenericInferencePlanCache: map[*ast.StructDefinition]*structGenericInferencePlan",
+        "typeAliasExpansionCache: map[ast.TypeExpression]ast.TypeExpression",
+        "typeAliasReferenceCache: map[ast.TypeExpression]bool",
+        "typeAliases: map[string]*ast.TypeAliasDefinition",
+        "typeExpressionTupleCache: map[typeExpressionSliceKey][]ast.TypeExpression",
+        "typeInfoExpressionCache: map[typeExpressionCacheKey]ast.TypeExpression"
+      ]
+    },
+    {
+      "type": "asyncContextPayload",
+      "ownership_fields": [
+        "awaitStates: map[*ast.AwaitExpression]*awaitEvalState",
+        "handle: *runtime.FutureValue",
+        "state: *evalState"
+      ]
+    },
+    {
+      "type": "blockFrame",
+      "ownership_fields": [
+        "env: *runtime.Environment",
+        "result: runtime.Value"
+      ]
+    },
+    {
+      "type": "evalState",
+      "ownership_fields": [
+        "blockFrames: map[*ast.BlockExpression]*blockFrame",
+        "callStack: []runtimeCallFrame",
+        "implicitReceivers: []runtime.Value",
+        "raiseStack: []runtime.Value"
+      ]
+    },
+    {
+      "type": "placeholderFrame",
+      "ownership_fields": [
+        "args: []runtime.Value"
+      ]
+    },
+    {
+      "type": "runtimeCallFrame",
+      "ownership_fields": [
+        "node: *ast.FunctionCall"
+      ]
+    }
+  ],
+  "ownership_routes": [
+    {
+      "domain": "values_identity",
+      "legacy_owners": [
+        "runtime.Value",
+        "runtime identity pointers"
+      ],
+      "semantic_owner": "Cell/ObjectID in Instance.Heap",
+      "image_identity": "semantic kind tags and type IDs",
+      "root_category": "enumerated by containing owner",
+      "adapter_allowed": false,
+      "model_complete": true
+    },
+    {
+      "domain": "collections",
+      "legacy_owners": [
+        "ArrayValue",
+        "HashMapValue",
+        "IteratorValue"
+      ],
+      "semantic_owner": "shared heap collection/storage layouts",
+      "image_identity": "semantic layout and type IDs",
+      "root_category": "enumerated by containing owner",
+      "adapter_allowed": false,
+      "model_complete": true
+    },
+    {
+      "domain": "environments_closures",
+      "legacy_owners": [
+        "runtime.Environment",
+        "FunctionValue.Env"
+      ],
+      "semantic_owner": "Environment/BindingCell layouts and function IDs",
+      "image_identity": "ProgramFunction ID",
+      "root_category": "globals, frames, continuations",
+      "adapter_allowed": false,
+      "model_complete": true
+    },
+    {
+      "domain": "definitions_types",
+      "legacy_owners": [
+        "definition runtime values",
+        "AST definition pointers"
+      ],
+      "semantic_owner": "frozen ProgramImage tables",
+      "image_identity": "ProgramDefinition and type IDs",
+      "root_category": "none; immutable image",
+      "adapter_allowed": false,
+      "model_complete": true
+    },
+    {
+      "domain": "frames_control",
+      "legacy_owners": [
+        "evalState",
+        "blockFrame",
+        "runtimeCallFrame",
+        "signals"
+      ],
+      "semantic_owner": "Cell locals plus image-ID continuation records",
+      "image_identity": "function/source/control IDs",
+      "root_category": "frames and continuations",
+      "adapter_allowed": false,
+      "model_complete": true
+    },
+    {
+      "domain": "errors_cleanup",
+      "legacy_owners": [
+        "raise/return/break signals",
+        "ensure/rescue state"
+      ],
+      "semantic_owner": "Error/ErrorContext layouts plus unwind continuation cells",
+      "image_identity": "source and handler IDs",
+      "root_category": "continuations",
+      "adapter_allowed": false,
+      "model_complete": true
+    },
+    {
+      "domain": "host_roots_effects",
+      "legacy_owners": [
+        "Future/Channel/Mutex handles",
+        "extern callbacks"
+      ],
+      "semantic_owner": "capability IDs, generation-checked host IDs, structured effects",
+      "image_identity": "ProgramCapability ID",
+      "root_category": "host-retained and continuations",
+      "adapter_allowed": false,
+      "model_complete": true
+    }
+  ],
+  "fixture_corpus": {
+    "total": 284,
+    "source_backed": 284,
+    "executable": 274,
+    "typecheck_diagnostic": 10,
+    "setup": 11,
+    "environment_override": 1,
+    "corpus_sha256": "b96d3f2c86b2522570a9914d5e4f845685562ae8c9d8627bef79dc15f66f7f06"
+  },
+  "representative_image_admission": {
+    "names": [
+      "04_02_primitives_truthiness_numeric",
+      "06_08_array_ops_mutability",
+      "07_02_lambdas_closures_capture",
+      "11_00_errors_match_loop_combo",
+      "06_07_iterator_pipeline",
+      "10_04_interface_dispatch_defaults_generics",
+      "13_01_package_structure_modules",
+      "13_04_import_alias_selective_dynimport",
+      "12_02_future_fairness_cancellation",
+      "12_05_concurrency_channel_ping_pong",
+      "12_05_mutex_lock_unlock",
+      "06_12_19_stdlib_concurrency_channel_mutex_queue"
+    ],
+    "attempted": 12,
+    "loaded": 12,
+    "typechecked_without_errors": 12,
+    "images_frozen": 12,
+    "all_functions_flow_lowered": 5,
+    "preflight_admitted": 6,
+    "failures": {
+      "preflight": [
+        "06_08_array_ops_mutability: semanticabi: unsupported program features: preflight-only:main",
+        "11_00_errors_match_loop_combo: semanticabi: unsupported program features: preflight-only:main, preflight-only:unwrap_or_raise",
+        "06_07_iterator_pipeline: semanticabi: unsupported program features: preflight-only:main",
+        "10_04_interface_dispatch_defaults_generics: semanticabi: unsupported program features: preflight-only:main",
+        "13_04_import_alias_selective_dynimport: semanticabi: unsupported program features: 2:hello, 2:ping",
+        "12_02_future_fairness_cancellation: semanticabi: unsupported program features: preflight-only:main"
+      ]
+    },
+    "functions": 1669,
+    "flow_functions": 1658,
+    "preflight_functions": 11
+  },
+  "gates": {
+    "seven_domains_mapped": true,
+    "no_conversion_adapter": true,
+    "no_production_semanticruntime_import": true,
+    "no_production_gobinding_import": true,
+    "complete_source_fixture_inventory": true,
+    "representative_images_frozen": true,
+    "representative_images_executable": false,
+    "production_selection_change": false,
+    "mixed_legacy_semantic_roots_allowed": false
+  },
+  "required_next_lane": "M5I-general-program-image-execution-coverage",
+  "exclusions": [
+    "production tree-walker import of semanticruntime",
+    "runtime.Value or gobinding conversion veneer",
+    "mixed legacy and semantic identity roots",
+    "production engine-selection change",
+    "named-container or non-primitive nominal rule",
+    "compiler change",
+    "stdlib change",
+    "WASM"
+  ]
+}

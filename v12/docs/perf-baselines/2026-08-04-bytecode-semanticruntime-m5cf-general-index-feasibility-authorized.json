@@ -1,0 +1,288 @@
+{
+  "kind": "able-semanticruntime-m5cf-general-index-feasibility",
+  "schema_version": 1,
+  "decision": "authorize-live-general-index-program-image-implementation",
+  "production_selection_changed": false,
+  "live_route_retained": false,
+  "starting_gap": {
+    "m5rc_owner": "ast-node-indexexpression",
+    "reachable_occurrences": 19,
+    "programs": 17,
+    "fixture_families": 10,
+    "flow_lowering": "unsupported AST node IndexExpression",
+    "required_semantics": [
+      "Index.get returns !Value",
+      "IndexMut.set returns !void",
+      "successful assignment returns the assigned value",
+      "RHS-first assignment evaluation",
+      "receiver and key each evaluated once",
+      "mutation preserves nominal receiver identity",
+      "IndexError remains a semantic Error value"
+    ]
+  },
+  "model": {
+    "sources": [
+      "v12/interpreters/go/internal/semanticruntime/index_model_test.go",
+      "v12/interpreters/go/internal/semanticruntime/index_model_codec_test.go"
+    ],
+    "functions": 4,
+    "instructions": 8,
+    "expressions": 10,
+    "static_sites": 8,
+    "numeric_nominal_receiver_types": 2,
+    "protocols": [
+      {
+        "name": "Index.get",
+        "protocol_id": 101,
+        "parameters": 2,
+        "result": "!Value"
+      },
+      {
+        "name": "IndexMut.set",
+        "protocol_id": 102,
+        "parameters": 3,
+        "result": "!void"
+      }
+    ],
+    "records": [
+      {
+        "name": "indexModelFunction",
+        "identity": [
+          "immutable function ID",
+          "immutable protocol ID",
+          "numeric receiver, key, and value type IDs"
+        ],
+        "shape": [
+          "parameter count",
+          "register count",
+          "AST-free numeric instruction records"
+        ]
+      },
+      {
+        "name": "indexModelSite",
+        "identity": [
+          "immutable site ID",
+          "numeric receiver, key, value, and result type IDs",
+          "frozen get and set target IDs"
+        ],
+        "shape": [
+          "read, assignment, or compound mode",
+          "numeric receiver, key, and value expression IDs",
+          "static/dynamic flags"
+        ]
+      },
+      {
+        "name": "indexModelExpression",
+        "identity": [
+          "immutable expression ID",
+          "numeric expression opcode"
+        ],
+        "shape": [
+          "numeric state slot",
+          "fixed-width immediate payload"
+        ]
+      }
+    ],
+    "opcodes": [
+      "LoadIndexed",
+      "StoreIndexed",
+      "Return"
+    ],
+    "representation": {
+      "receiver": "semantic StructInstance cell using the shared nominal layout",
+      "receiver_identity": "generation-checked semantic ObjectID",
+      "protocol_dispatch": "site-frozen numeric program-function target",
+      "arguments_and_results": "semantic cells in enumerated frame roots",
+      "errors": "semantic Error cell with IndexError type ID and index/length payload",
+      "mutation": "in-place shared nominal field mutation retaining ObjectID",
+      "named_type_discrimination": false,
+      "container_specific_record": false
+    },
+    "assignment_target_validation": {
+      "requires_index_get": true,
+      "requires_index_mut_set": true,
+      "plain_assignment_invokes_get": false,
+      "plain_assignment_invokes_set": true
+    },
+    "deterministic_binary_round_trip": true,
+    "prohibited_abi_field_types": {
+      "ast_pointer": 0,
+      "runtime_value": 0,
+      "legacy_environment": 0,
+      "go_function": 0,
+      "any": 0,
+      "container_name": 0
+    },
+    "ordinary_crossings_per_run": 0
+  },
+  "semantic_proofs": {
+    "alias_identity": {
+      "aliases_share_object_id": true,
+      "write_visible_through_original": true,
+      "receiver_identity_replaced": false,
+      "proved": true
+    },
+    "assignment_value": {
+      "set_result": "nil",
+      "expression_result": 9,
+      "stored_value": 9,
+      "second_nominal_receiver_type": true,
+      "proved": true
+    },
+    "compound_single_evaluation": {
+      "initial_values": [
+        1,
+        2,
+        3
+      ],
+      "initial_key": 0,
+      "rhs_updates_key_to": 1,
+      "event_order": [
+        "RHS",
+        "receiver",
+        "key",
+        "get",
+        "combine",
+        "set"
+      ],
+      "rhs_evaluations": 1,
+      "receiver_evaluations": 1,
+      "key_evaluations": 1,
+      "final_values": [
+        1,
+        3,
+        3
+      ],
+      "expression_result": 3,
+      "proved": true
+    },
+    "error_result": {
+      "out_of_bounds_read_returns_semantic_error": true,
+      "out_of_bounds_write_returns_semantic_error": true,
+      "failed_write_is_atomic": true,
+      "propagation_preserves_error_cell_identity": true,
+      "frame_roots_before_and_after_equal": true,
+      "proved": true
+    },
+    "dynamic_preflight": {
+      "dynamic_sites": 1,
+      "executable": false,
+      "expressions_evaluated": 0,
+      "protocol_targets_invoked": 0,
+      "required_action": "pre-start legacy instance selection",
+      "proved": true
+    },
+    "cleanup": {
+      "invocations_use_enumerated_frame_roots": true,
+      "all_external_roots_closed": true,
+      "live_objects_after_collection": 0,
+      "enumerated_roots_after_collection": 0,
+      "proved": true
+    }
+  },
+  "unlike_fixture_gate": {
+    "repeated_parity_runs": 3,
+    "programs": [
+      {
+        "fixture": "04_07_02_alias_generic_substitution",
+        "family": "04_07",
+        "source_sha256": "594a7941f94e3350c5ef2e0083d423bb04aa767a2788295e72490773bb55cd22",
+        "coverage": [
+          "generic aliases",
+          "indexed Result propagation",
+          "read indexing"
+        ],
+        "treewalker_bytecode_parity": true
+      },
+      {
+        "fixture": "06_01_compiler_compound_assignment",
+        "family": "06_01",
+        "source_sha256": "02ff81b8b8bb5c385de777b08856b0283cfb3cec29702f06283813464147ddbc",
+        "coverage": [
+          "RHS-first compound assignment",
+          "single key evaluation",
+          "read-modify-write"
+        ],
+        "treewalker_bytecode_parity": true
+      },
+      {
+        "fixture": "06_01_compiler_index_assignment_value",
+        "family": "06_01",
+        "source_sha256": "f318d4a711c45518b5eae9909344aa1bad0b80054aeaa055771f9d94b9a50b51",
+        "coverage": [
+          "index assignment expression",
+          "successful assignment returns RHS"
+        ],
+        "treewalker_bytecode_parity": true
+      },
+      {
+        "fixture": "06_03_operator_overloading_interfaces",
+        "family": "06_03",
+        "source_sha256": "cf92902a18268f3525778b189de84cab4398d8b171550ec535be021d4cd3cb0e",
+        "coverage": [
+          "user-defined nominal receiver",
+          "Index implementation",
+          "IndexMut implementation"
+        ],
+        "treewalker_bytecode_parity": true
+      },
+      {
+        "fixture": "06_08_array_ops_mutability",
+        "family": "06_08",
+        "source_sha256": "17ea0e61f5e0fb72b687fd21f6a65cb8defbfeeb7c3ce582940ffb93a8e3baed",
+        "coverage": [
+          "shared alias identity",
+          "mutable indexing",
+          "failed assignment returns IndexError"
+        ],
+        "treewalker_bytecode_parity": true
+      },
+      {
+        "fixture": "11_03_rescue_rethrow_standard_errors",
+        "family": "11_03",
+        "source_sha256": "c994a37ad3dd794e6e5a1596a15afbab1b6e38a977b00da0ee89dbb8cc4cf86e",
+        "coverage": [
+          "IndexError propagation",
+          "rescue and ensure",
+          "error payload identity"
+        ],
+        "treewalker_bytecode_parity": true
+      }
+    ],
+    "distinct_programs": 6,
+    "distinct_families": 5
+  },
+  "gates": {
+    "one_semantic_owner": true,
+    "frozen_protocol_targets": true,
+    "two_unrelated_nominal_receiver_types": true,
+    "no_named_type_discrimination": true,
+    "shared_nominal_representation": true,
+    "ast_free_records": true,
+    "deterministic_encoding": true,
+    "enumerated_roots": true,
+    "rhs_first_assignment": true,
+    "receiver_and_key_single_evaluation": true,
+    "assignment_value_proved": true,
+    "alias_identity_proved": true,
+    "semantic_error_result_proved": true,
+    "failed_write_atomicity_proved": true,
+    "dynamic_preflight_proved": true,
+    "cleanup_proved": true,
+    "six_program_five_family_parity_repeated": true,
+    "zero_ordinary_crossings": true,
+    "production_selection_unchanged": true
+  },
+  "required_next_lane": "M5CI-live-general-index-program-image-implementation",
+  "exclusions": [
+    "production engine-selection change",
+    "live program-image or executor change in M5CF",
+    "runtime.Value or interpreter adapter",
+    "AST callback",
+    "mixed legacy and semantic roots",
+    "Array, HashMap, stdlib-container, or other named nominal rule",
+    "benchmark-specific index fast path",
+    "closed bytecode index micro-optimization routes",
+    "compiler, stdlib, dependency, language, or WASM change"
+  ]
+}

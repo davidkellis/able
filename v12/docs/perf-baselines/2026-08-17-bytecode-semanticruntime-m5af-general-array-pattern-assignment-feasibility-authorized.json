@@ -1,0 +1,133 @@
+{
+  "kind": "able-semanticruntime-m5af-general-array-pattern-assignment-feasibility",
+  "schema_version": 1,
+  "decision": "authorize-live-general-array-pattern-assignment-program-image-implementation",
+  "starting_gap": {
+    "reachable_rejection_rows": 5,
+    "source_array_assignment_sites": 7,
+    "programs": 5,
+    "fixture_families": 3,
+    "category": "unsupported-assignment-target",
+    "general_owner": "unsupported-assignment-target-unsupported-assignment-target-ast-arraypattern"
+  },
+  "source_inventory": {
+    "declaration_sites": 6,
+    "reassignment_sites": 1,
+    "exact_arity_sites": 4,
+    "rest_sites": 3,
+    "nested_nominal_sites": 1,
+    "wildcard_sites": 1,
+    "mismatch_sites": 2,
+    "adjacent_typed_contexts": 1,
+    "rhs_call_sites": 2
+  },
+  "model": {
+    "encoding_magic": "AAP1",
+    "encoded_bytes": 3236,
+    "types": 4,
+    "patterns": 30,
+    "pattern_edges": 20,
+    "binding_records": 19,
+    "values": 33,
+    "value_children": 25,
+    "rhs_expressions": 8,
+    "sites": 9,
+    "static_sites": 8,
+    "dynamic_sites": 1,
+    "execution": "evaluate the frozen RHS once, stage the existing compositional pattern bindings, and commit only after a complete match",
+    "deterministic_binary_round_trip": true,
+    "representation": {
+      "numeric_fields_only": true,
+      "reuses_shared_pattern_records": true,
+      "ast_or_legacy_value_field": false,
+      "go_callback_field": false,
+      "any_field": false,
+      "named_container_or_nonprimitive_nominal_rule": false
+    }
+  },
+  "execution_proof": {
+    "rhs_executions": 8,
+    "rhs_events_left_to_right": true,
+    "rhs_single_evaluation": true,
+    "pattern_visits": 27,
+    "committed_writes": 13,
+    "mismatch_error_results": 3,
+    "failed_binding_commits": 0,
+    "ordinary_crossings": 0,
+    "roots_enumerated": true,
+    "cleanup_proved": true,
+    "dynamic_site_rejected_before_rhs": true,
+    "dynamic_site_rejected_before_heap_mutation": true
+  },
+  "unlike_fixture_gate": {
+    "repeated_model_runs": 3,
+    "repeated_parity_runs": 3,
+    "distinct_programs": 5,
+    "distinct_families": 3,
+    "programs": [
+      "05_02_array_nested_patterns",
+      "05_02_identifier_wildcard_typed_patterns",
+      "05_03_assignment_evaluation_order",
+      "06_01_compiler_assignment_pattern_errors",
+      "06_01_compiler_assignment_pattern_rest_mismatch"
+    ]
+  },
+  "corpus_admission": {
+    "inventoried_fixtures": 284,
+    "flow_functions": 29170,
+    "preflight_functions": 87,
+    "reachable_rejections": 60,
+    "unreachable_rejections": 27,
+    "required_unresolved_call_features": 88,
+    "changed": false
+  },
+  "benchmark_admission": {
+    "current_external_applications": 66,
+    "newly_admitted_applications": 0,
+    "comparison_required": false,
+    "reason": "M5AF adds no live image, lowering, executor, or engine-selection change, so no external execution path changes."
+  },
+  "verification": {
+    "model_codec_malformed_records_and_exact_inventory_three_runs": true,
+    "five_witness_treewalker_bytecode_parity_three_runs": true,
+    "all_284_fixtures_in_16_parity_batches": true,
+    "semantic_abi_runtime_and_driver_packages": true,
+    "typechecker_and_cli_selection_gates": true,
+    "canonical_stdlib_treewalker_and_bytecode_suites": true,
+    "m5wi_corpus_and_benchmark_reports_unchanged": true,
+    "source_files_under_1000_lines": true
+  },
+  "gates": {
+    "exact_residual_census_inventoried": true,
+    "one_general_array_assignment_owner": true,
+    "reuses_compositional_match_pattern_records": true,
+    "ast_free_numeric_records": true,
+    "deterministic_encoding": true,
+    "rhs_first_single_evaluation": true,
+    "exact_and_rest_arity": true,
+    "nested_identifier_wildcard_and_typed_patterns": true,
+    "transactional_binding_commit": true,
+    "mismatch_returns_semantic_error": true,
+    "declaration_and_reassignment_coverage": true,
+    "native_primitive_and_array_carriers_preserved": true,
+    "dynamic_preflight_proved": true,
+    "zero_ordinary_crossings": true,
+    "five_program_three_family_parity_repeated": true,
+    "full_fixture_parity_batched": true,
+    "production_selection_unchanged": true,
+    "execution_code_retained": false
+  },
+  "production_selection_changed": false,
+  "live_route_retained": false,
+  "required_next_lane": "M5AI-live-general-array-pattern-assignment-program-image-implementation",
+  "exclusions": [
+    "live program-image or executor change in M5AF",
+    "named Array container discrimination instead of the language-level array-pattern rule",
+    "named-container or non-primitive nominal special case",
+    "legacy interpreter callback",
+    "runtime.Value conversion veneer",
+    "benchmark-specific lowering",
+    "default semantic-bytecode cutover",
+    "WASM"
+  ]
+}

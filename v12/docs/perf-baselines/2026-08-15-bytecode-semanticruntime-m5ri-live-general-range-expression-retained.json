@@ -1,0 +1,175 @@
+{
+  "kind": "able-semanticruntime-m5ri-live-general-range-expression-program-image",
+  "schema_version": 1,
+  "decision": "retain-live-general-range-expression-program-image",
+  "image": {
+    "format_version": 10,
+    "semantic_version": 10,
+    "program_format_version": 10,
+    "section_count": 9,
+    "opcode_count": 55,
+    "version_change_required": true,
+    "version_change_reason": "New image and program call-target flags change range dispatch semantics and must invalidate cached version-9 programs.",
+    "new_opcodes": []
+  },
+  "starting_gap": {
+    "reachable_range_expression_rejections": 6,
+    "source_range_sites": 10,
+    "programs": 6,
+    "fixture_families": 5,
+    "category": "unsupported-ast-node"
+  },
+  "implementation": {
+    "endpoint_evaluation": "start once, then end once, into typed semantic registers",
+    "protocol_selection": "Range Start End Out is matched by all three checked interface arguments; inclusive and exclusive targets use separate numeric call flags",
+    "kernel_numeric_target": "When no Able Range implementation is loaded, the checked integer syntax target is frozen as the language kernel numeric range operation.",
+    "custom_range_implementations_bypassed": false,
+    "custom_range_behavior": "An explicit Able Range implementation remains dynamic and rejects before execution until its arbitrary Iterable result has a frozen iterator disposition.",
+    "result_carrier": "native semantic Array containing native integer cells",
+    "direction": "derived from typed endpoint comparison",
+    "termination": "compare before append and stop on endpoint equality before the next step, including integer limits",
+    "native_carriers": [
+      "all checked integer widths including i128 and u128",
+      "static Array semantic cells"
+    ],
+    "ast_or_legacy_value_fields": false,
+    "conversion_veneer": false,
+    "named_range_factory_or_kernel_range_rule": false,
+    "named_container_or_nonprimitive_nominal_branch": false
+  },
+  "adjacent_general_corrections": {
+    "float_to_integer_cast": "truncate toward zero and range-check finite values across narrow, 64-bit, and 128-bit integer targets",
+    "raised_primitive_value": "materialize the shared Error layout before rescue or match",
+    "raised_nominal_error": "preserve the nominal Error implementation as the shared Error payload and message source",
+    "error_payload_cast": "apply the specification E2 rule and unwrap a matching struct or singleton payload",
+    "string_equality": "compare UTF-8 contents for == and != while leaving nominal identity unchanged"
+  },
+  "governing_execution_gate": {
+    "repeated_runs_per_program": 3,
+    "programs": 6,
+    "fixture_families": 5,
+    "source_range_sites": 10,
+    "live_semantic_programs": [
+      "06_01_compiler_for_loop",
+      "06_02_bytecode_unary_range_cast",
+      "08_01_control_flow_fizzbuzz",
+      "08_02_numeric_sum_loop",
+      "08_02_range_inclusive_exclusive",
+      "11_00_errors_match_loop_combo"
+    ],
+    "exact_output": true,
+    "deterministic_program_encoding": true,
+    "validator_rejects_conflicting_range_modes": true,
+    "program_initializer_range": true,
+    "inclusive_exclusive_ascending_descending_negative_and_stored_forms": true,
+    "signed_unsigned_and_128_bit_limit_termination": true,
+    "dynamic_prestart_rejection": true,
+    "zero_ordinary_crossings": true,
+    "no_retained_roots": true,
+    "zero_live_objects_after_collection": true
+  },
+  "representative_admission": {
+    "before": {
+      "flow_functions": 1669,
+      "preflight_functions": 1
+    },
+    "after": {
+      "flow_functions": 1670,
+      "preflight_functions": 0
+    },
+    "newly_flow_lowered": 1,
+    "preflight_reduction": 1
+  },
+  "corpus_admission": {
+    "inventoried_fixtures": 284,
+    "source_backed_executable_fixtures": 274,
+    "frozen_fixtures": 204,
+    "before": {
+      "flow_functions": 29133,
+      "preflight_functions": 124,
+      "reachable_rejections": 76,
+      "unreachable_rejections": 48,
+      "required_unresolved_call_features": 88
+    },
+    "after": {
+      "flow_functions": 29139,
+      "preflight_functions": 118,
+      "reachable_rejections": 70,
+      "unreachable_rejections": 48,
+      "required_unresolved_call_features": 88
+    },
+    "newly_flow_lowered": 6,
+    "preflight_reduction": 6,
+    "reachable_rejection_reduction": 6,
+    "unreachable_rejection_reduction": 0,
+    "remaining_range_expression_rejections": 0
+  },
+  "benchmark_admission": {
+    "report": "2026-08-15-bytecode-semanticruntime-m5ri-live-general-range-expression-retained-benchmark-admission.json",
+    "current_external_applications": 66,
+    "direct_application_sources_with_range_syntax": 0,
+    "successful_image_audits": 19,
+    "applications_with_preexisting_image_audit_errors": 47,
+    "admission_report_identical_to_m5ci": true,
+    "newly_admitted_applications": 0,
+    "comparison_required": false,
+    "reason": "No external application changes admission and no direct benchmark source contains range syntax, so no equivalent-language A/B gate is triggered."
+  },
+  "next_candidate": {
+    "owner": "ast-node-whereclauseconstraint",
+    "programs": [
+      "04_01_type_inference_constraints",
+      "06_12_12_stdlib_collections_persistent_map_set",
+      "06_12_15_stdlib_collections_hash_map_set",
+      "07_02_01_verbose_anonymous_fn",
+      "14_02_hash_eq_primitives"
+    ],
+    "families": [
+      "04_01",
+      "06_12",
+      "07_02",
+      "14_02"
+    ],
+    "reachable_occurrences": 12
+  },
+  "verification": {
+    "manifest_and_ownership_generators_current": true,
+    "semantic_abi_runtime_program_lowering_driver_and_typechecker_packages": true,
+    "six_program_exact_semantic_execution_three_runs_each": true,
+    "all_284_fixtures_in_16_parity_batches": true,
+    "canonical_stdlib_treewalker_and_bytecode_suites": true,
+    "scoped_cli_selection_and_cache_gates": true,
+    "representative_corpus_and_benchmark_reports_regenerate_identically": true,
+    "semantic_runtime_has_no_production_legacy_import": true,
+    "source_files_under_1000_lines": true
+  },
+  "repository_wide_wrapper": {
+    "passed": false,
+    "stage": "not rerun; inherited compiled static-boundary census content-address mismatch remains authoritative",
+    "recorded_frontier_sha256_prefix": "96dc",
+    "current_frontier_sha256_prefix": "c507",
+    "classification": "closed compiled evidence mismatch already recorded by semantic-runtime M1; M5RI does not modify compiled artifacts"
+  },
+  "gates": {
+    "general_integer_range_rule": true,
+    "range_protocol_not_bypassed": true,
+    "native_primitive_and_array_carriers_preserved": true,
+    "no_named_nonprimitive_rule": true,
+    "no_legacy_interpreter_or_conversion_veneer": true,
+    "evaluation_order_and_integer_limit_termination_proved": true,
+    "roots_and_heap_cleanup_proved": true,
+    "broad_admission_improved": true,
+    "production_selection_changed": false
+  },
+  "live_route_retained": true,
+  "production_selection_changed": false,
+  "required_next_lane": "M5CF-general-ast-node-whereclauseconstraint-feasibility",
+  "exclusions": [
+    "legacy interpreter fallback",
+    "runtime.Value conversion veneer",
+    "named-container or non-primitive nominal special case",
+    "benchmark-specific lowering",
+    "default semantic-bytecode cutover",
+    "WASM"
+  ]
+}

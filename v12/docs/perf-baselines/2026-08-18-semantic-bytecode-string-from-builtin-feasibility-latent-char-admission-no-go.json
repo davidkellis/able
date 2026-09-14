@@ -1,0 +1,110 @@
+{
+  "kind": "semantic-bytecode-string-from-builtin-feasibility",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "no-go-below-six-application-admission-gate",
+  "production_changes_retained": false,
+  "test_changes_retained": false,
+  "stdlib_changes": false,
+  "language_changes": false,
+  "wasm_changes": false,
+  "builtin": {
+    "name": "__able_String_from_builtin",
+    "arity": 1,
+    "parameter": "String",
+    "return_type": "Array<u8>",
+    "semantic_input_carrier": "shared-heap String",
+    "semantic_output_carrier": "shared-heap Array with immediate u8 cells",
+    "u8_aux": 6,
+    "utf8_validation": false
+  },
+  "temporary_model": {
+    "retained": false,
+    "lines": 514,
+    "properties_proved": [
+      "empty ASCII Unicode invalid-UTF8 and all-byte preservation",
+      "96-KiB input",
+      "recursive semantic interface unwrapping",
+      "fresh mutable Array identity",
+      "immediate native u8 element carriers",
+      "Array mutation isolation from source String and sibling Arrays",
+      "caller byte-slice detachment",
+      "arity and wrong-tag diagnostics",
+      "malformed stale and cyclic interface rejection",
+      "zero ordinary interpreter crossings",
+      "zero host crossings",
+      "zero host-registry retention",
+      "complete collection after root release"
+    ]
+  },
+  "composed_inventory": {
+    "services": [
+      "fs_read_lines_prefix_text_fast",
+      "fs_split_lines_fast",
+      "__able_String_from_builtin/1"
+    ],
+    "applications": 7,
+    "distinct_families": 7,
+    "canonical_bytes": 643,
+    "canonical_sha256": "29a8206f152cd97d8f7849d463daa9d3ac505658f7ec1375b42b1d96439d712b",
+    "executor_preparation_admitted": [
+      "concurrent_signal_dispatch",
+      "concurrent_stencil_reduction",
+      "concurrent_transform_chain"
+    ],
+    "executor_preparation_blocked": [
+      {
+        "owner": "__able_char_from_codepoint/1",
+        "applications": [
+          "channel_rollup",
+          "concurrent_document_pipeline",
+          "concurrent_policy_callbacks",
+          "sensor_calibration"
+        ]
+      }
+    ],
+    "admitted_count": 3,
+    "required_count": 6
+  },
+  "verification": {
+    "final_binary_bytes": 50810824,
+    "final_binary_sha256": "8a2781d2db076963645cbec11f677159b3840e044738d4ecf4e2aa290be83a1b",
+    "final_build_wall_seconds": 1.82,
+    "final_build_peak_rss_kb": 416340,
+    "focused_model_and_composed_repetitions": 3,
+    "focused_command_wall_seconds": 11.60,
+    "focused_peak_rss_kb": 196140,
+    "legacy_builtin_tests_repetitions": 3,
+    "legacy_builtin_command_wall_seconds": 1.21,
+    "legacy_builtin_peak_rss_kb": 230776,
+    "compiler_native_and_erased_guards_passed": true,
+    "compiler_command_wall_seconds": 14.87,
+    "compiler_peak_rss_kb": 948400,
+    "canonical_io_treewalker_wall_seconds": 0.65,
+    "canonical_io_treewalker_peak_rss_kb": 153952,
+    "canonical_io_bytecode_wall_seconds": 0.52,
+    "canonical_io_bytecode_peak_rss_kb": 150752,
+    "governing_semantic_test_seconds": 20.637,
+    "governing_command_wall_seconds": 21.25,
+    "governing_peak_rss_kb": 197544
+  },
+  "resource_controls": {
+    "cpu_affinity": 15,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "tmpdir": "/var/tmp",
+    "temporary_recognizer_removed": true,
+    "disposable_scratch_removed": true
+  },
+  "next": {
+    "tranche": "production-neutral __able_char_from_codepoint semantic feasibility",
+    "composition": [
+      "fs_read_lines_prefix_text_fast",
+      "fs_split_lines_fast",
+      "__able_String_from_builtin/1",
+      "__able_char_from_codepoint/1"
+    ],
+    "reason": "three applications already prepare and the same primitive char bridge blocks the other four, so the composed cohort can still reach seven",
+    "retention_gate": "at least six unlike applications must prepare before any live dependency in the composed chain is authorized"
+  }
+}

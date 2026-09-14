@@ -1,0 +1,131 @@
+{
+  "date": "2026-08-18",
+  "runs_per_application": 3,
+  "aggregate": {
+    "attempts_per_cohort": 501978,
+    "qualified_per_cohort": 501978,
+    "indexed_hits_per_cohort": 501942,
+    "scan_hits_per_cohort": 0,
+    "ambiguities_per_cohort": 0,
+    "type_refs_per_cohort": 36
+  },
+  "applications": [
+    {
+      "name": "concurrent_audio_voices",
+      "attempts": 163850,
+      "indexed_hits": 163844,
+      "type_refs": 6,
+      "unique_keys": 10,
+      "digest": "1185f3f95c3a1d4041afa7d931f966e1d21a68ed8a2eae4a238ac69da3dd5f9d",
+      "entries": [
+        {"package": "able.collections.array", "name": "KernelArray", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelEq", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelEqual", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelGreater", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelLess", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelOrdering", "count": 1},
+        {"package": "concurrent_audio_voices.concurrent_audio_voices", "name": "CHECKSUM_MODULUS", "count": 131074},
+        {"package": "concurrent_audio_voices.concurrent_audio_voices", "name": "DEFAULT_SAMPLES", "count": 1},
+        {"package": "concurrent_audio_voices.concurrent_audio_voices", "name": "LANE_COUNT", "count": 1},
+        {"package": "concurrent_audio_voices.concurrent_audio_voices", "name": "PHASE_MODULUS", "count": 32768}
+      ]
+    },
+    {
+      "name": "concurrent_packet_codecs",
+      "attempts": 116755,
+      "indexed_hits": 116749,
+      "type_refs": 6,
+      "unique_keys": 10,
+      "digest": "c1c2a73f54e19e1a9f67a1593bb4ca08bac16d46c8849af963bd16ea80b0aa3d",
+      "entries": [
+        {"package": "able.collections.array", "name": "KernelArray", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelEq", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelEqual", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelGreater", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelLess", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelOrdering", "count": 1},
+        {"package": "concurrent_packet_codecs.concurrent_packet_codecs", "name": "CHECKSUM_MODULUS", "count": 98306},
+        {"package": "concurrent_packet_codecs.concurrent_packet_codecs", "name": "DEFAULT_FIELDS", "count": 1},
+        {"package": "concurrent_packet_codecs.concurrent_packet_codecs", "name": "LANE_COUNT", "count": 1},
+        {"package": "concurrent_packet_codecs.concurrent_packet_codecs", "name": "VALUE_MODULUS", "count": 18441}
+      ]
+    },
+    {
+      "name": "concurrent_scene_tiles",
+      "attempts": 49163,
+      "indexed_hits": 49157,
+      "type_refs": 6,
+      "unique_keys": 10,
+      "digest": "ebe3a80193b1c77e31ee338e59d29bb18f1693e82ad2bf512225f77235b770d9",
+      "entries": [
+        {"package": "able.collections.array", "name": "KernelArray", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelEq", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelEqual", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelGreater", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelLess", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelOrdering", "count": 1},
+        {"package": "concurrent_scene_tiles.concurrent_scene_tiles", "name": "DEFAULT_HEIGHT", "count": 1},
+        {"package": "concurrent_scene_tiles.concurrent_scene_tiles", "name": "DEFAULT_WIDTH", "count": 1},
+        {"package": "concurrent_scene_tiles.concurrent_scene_tiles", "name": "LANE_COUNT", "count": 1},
+        {"package": "concurrent_scene_tiles.concurrent_scene_tiles", "name": "MODULUS", "count": 49154}
+      ]
+    },
+    {
+      "name": "concurrent_state_machines",
+      "attempts": 32786,
+      "indexed_hits": 32780,
+      "type_refs": 6,
+      "unique_keys": 9,
+      "digest": "11bb4542e23f3edeb1be4c1c6bbd667879b65a0234f9bc503301f348584707cc",
+      "entries": [
+        {"package": "able.collections.array", "name": "KernelArray", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelEq", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelEqual", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelGreater", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelLess", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelOrdering", "count": 1},
+        {"package": "concurrent_state_machines.concurrent_state_machines", "name": "DEFAULT_STEPS", "count": 1},
+        {"package": "concurrent_state_machines.concurrent_state_machines", "name": "MACHINE_COUNT", "count": 1},
+        {"package": "concurrent_state_machines.concurrent_state_machines", "name": "MODULUS", "count": 32778}
+      ]
+    },
+    {
+      "name": "concurrent_stateful_pipeline",
+      "attempts": 90120,
+      "indexed_hits": 90114,
+      "type_refs": 6,
+      "unique_keys": 9,
+      "digest": "59396506d906cb804178467e357dc0a0dce131157f5df507654d7e8635b4c2ae",
+      "entries": [
+        {"package": "able.collections.array", "name": "KernelArray", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelEq", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelEqual", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelGreater", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelLess", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelOrdering", "count": 1},
+        {"package": "concurrent_stateful_pipeline.concurrent_stateful_pipeline", "name": "DEFAULT_ITEMS", "count": 1},
+        {"package": "concurrent_stateful_pipeline.concurrent_stateful_pipeline", "name": "LANE_COUNT", "count": 4097},
+        {"package": "concurrent_stateful_pipeline.concurrent_stateful_pipeline", "name": "MODULUS", "count": 86016}
+      ]
+    },
+    {
+      "name": "concurrent_tree_folds",
+      "attempts": 49304,
+      "indexed_hits": 49298,
+      "type_refs": 6,
+      "unique_keys": 9,
+      "digest": "dd86c142d4742deb6e4467f2d19072b5a86d5b6302e9c8cbdc658f037c5ed989",
+      "entries": [
+        {"package": "able.collections.array", "name": "KernelArray", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelEq", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelEqual", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelGreater", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelLess", "count": 1},
+        {"package": "able.core.interfaces", "name": "KernelOrdering", "count": 1},
+        {"package": "concurrent_tree_folds.concurrent_tree_folds", "name": "DEFAULT_LEVELS", "count": 1},
+        {"package": "concurrent_tree_folds.concurrent_tree_folds", "name": "LANE_COUNT", "count": 1},
+        {"package": "concurrent_tree_folds.concurrent_tree_folds", "name": "MODULUS", "count": 49296}
+      ]
+    }
+  ]
+}

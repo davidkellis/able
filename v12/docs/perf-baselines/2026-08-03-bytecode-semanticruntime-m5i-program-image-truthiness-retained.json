@@ -1,0 +1,140 @@
+{
+  "kind": "able-semanticruntime-m5i-program-image-execution-coverage",
+  "schema_version": 1,
+  "decision": "retain-general-image-coverage-continue-before-live-m5",
+  "production_selection_changed": false,
+  "definition_only_module": {
+    "before": "rejected: module has no functions",
+    "after": {
+      "functions": 0,
+      "definitions": 3,
+      "deterministic_round_trip": true,
+      "preflight_admitted": true
+    }
+  },
+  "representative_admission": {
+    "baseline_m5p": {
+      "attempted": 12,
+      "typechecked_without_errors": 11,
+      "images_frozen": 10,
+      "all_functions_flow_lowered": 0,
+      "preflight_admitted": 2,
+      "functions": 1403,
+      "flow_functions": 1303,
+      "preflight_functions": 100
+    },
+    "retained_m5i": {
+      "attempted": 12,
+      "typechecked_without_errors": 12,
+      "images_frozen": 12,
+      "all_functions_flow_lowered": 0,
+      "preflight_admitted": 3,
+      "functions": 1669,
+      "flow_functions": 1588,
+      "preflight_functions": 81,
+      "m5p_report_sha256": "4821b11871434fda10be174dff04a37e469c140dc0aa7e5bd3fdd34149045c9e"
+    },
+    "note": "Function totals are not a like-for-like delta because M5I admits the previously excluded definition-only interface graph and canonically corrected mutex graph."
+  },
+  "selected_general_gap": {
+    "name": "Able truthiness and value-returning boolean control flow",
+    "rules": [
+      "branch and unary-not consume Able truthiness rather than bool-only payloads",
+      "logical and/or return the selected operand through a dynamic merge register",
+      "Error implementations are falsy through frozen implementation/type IDs",
+      "ordinary values including zero and void remain truthy",
+      "elsif lowers to ordinary image-ID control flow",
+      "nullable and union targets accept their declared members directionally",
+      "reassigned unannotated bindings remain dynamic when standalone flow lowering lacks whole-program inferred widening facts",
+      "non-generic type aliases normalize through the general alias table"
+    ],
+    "ast_callbacks": 0,
+    "runtime_value_conversions": 0,
+    "ordinary_crossings": 0
+  },
+  "unlike_program_verification": {
+    "repeated_runs": 3,
+    "programs": [
+      {
+        "fixture": "04_06_02_nullable_truthiness",
+        "source_sha256": "d1370861e51e9e1a2c766c006f19be4d435a9465cc61dec165d911e0036c06e1",
+        "functions": 3,
+        "flow_functions": 3,
+        "ordinary_crossings_per_run": 0,
+        "output": [
+          "opt none",
+          "opt some 8",
+          "union none",
+          "union some 5"
+        ]
+      },
+      {
+        "fixture": "06_11_truthiness_boolean_context",
+        "source_sha256": "a44ecbb200d2a15a3d6b3d9af4f1c55e1eecae23cfdaa049dd3212fbe9f170be",
+        "functions": 1,
+        "flow_functions": 1,
+        "ordinary_crossings_per_run": 0,
+        "output": [
+          "bang_nil true",
+          "bang_zero false",
+          "bang_void false",
+          "bang_err true",
+          "and_false false",
+          "and_nil nil",
+          "and_zero 7",
+          "and_err error",
+          "or_false 9",
+          "or_nil 9",
+          "or_zero 0",
+          "or_err 9",
+          "opt falsy",
+          "opt2 truthy",
+          "res falsy",
+          "res2 truthy"
+        ]
+      },
+      {
+        "fixture": "08_01_if_truthiness_value",
+        "source_sha256": "e6a3003c4c123363bb861249dbb7a8b3814a7ba0b3061b2bdefc98cb60653b3b",
+        "functions": 1,
+        "flow_functions": 1,
+        "ordinary_crossings_per_run": 0,
+        "output": [
+          "chain zero",
+          "no_else nil",
+          "void truthy",
+          "err falsy"
+        ]
+      }
+    ]
+  },
+  "canonical_typecheck_correction": {
+    "fixture": "12_05_mutex_lock_unlock",
+    "field": "LocalMutex.handle",
+    "before": "i32",
+    "after": "i64",
+    "canonical_source": "v12/kernel/src/kernel.able: MutexHandle = i64",
+    "typecheck": "ok",
+    "treewalker_bytecode_parity": true
+  },
+  "gates": {
+    "definition_only_module_admitted": true,
+    "three_unlike_programs_wholly_flow_lowered": true,
+    "three_repeated_exact_output_runs": true,
+    "zero_ordinary_crossings": true,
+    "canonical_mutex_typecheck_passes": true,
+    "representative_images_all_freeze": true,
+    "all_fixture_parity_batches_pass": true,
+    "broad_stdlib_gate_passes": true,
+    "whole_program_closure_identity_refreshed": true,
+    "production_selection_unchanged": true
+  },
+  "required_next_lane": "M5CP-production-neutral-callable-closure-abi-feasibility",
+  "exclusions": [
+    "production tree-walker migration",
+    "AST callback or runtime.Value conversion veneer",
+    "mixed legacy and semantic identity roots",
+    "named-container or non-primitive nominal special case",
+    "stdlib, compiler, legacy runtime, dependency, or WASM change"
+  ]
+}

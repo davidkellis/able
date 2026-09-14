@@ -1,0 +1,113 @@
+{
+  "kind": "able-semanticruntime-m5ci-live-general-index",
+  "schema_version": 1,
+  "date": "2026-08-04",
+  "decision": "retain-live-general-index-program-image",
+  "image": {
+    "format_version": 5,
+    "semantic_version": 5,
+    "program_format_version": 5,
+    "opcode_count": 49,
+    "manifest_identity_sha256": "69a88bab8e414412142f762c5f3bfc7bbb9d148e175b884da02338a4dceb7eae"
+  },
+  "implementation": {
+    "indexed_read": "frozen Index.get target",
+    "plain_assignment": "validated Index.get plus invoked IndexMut.set",
+    "compound_assignment": "rhs-first single receiver/key evaluation and read-modify-write",
+    "assignment_result": "right-hand-side value",
+    "native_static_array_carrier": true,
+    "nominal_protocol_dispatch": true,
+    "explicit_member_and_protocol_targets_separated": true,
+    "dynamic_target_rejected_before_evaluation": true,
+    "ordinary_conversion_veneer": false,
+    "named_nonprimitive_container_rule": false
+  },
+  "governing_fixture_gate": {
+    "repeated_runs": 3,
+    "programs": [
+      "04_07_02_alias_generic_substitution",
+      "06_01_compiler_compound_assignment",
+      "06_01_compiler_index_assignment_value",
+      "06_03_operator_overloading_interfaces",
+      "06_08_array_ops_mutability",
+      "11_03_rescue_rethrow_standard_errors"
+    ],
+    "distinct_programs": 6,
+    "distinct_families": 5,
+    "exact_output": true,
+    "zero_ordinary_crossings": true,
+    "no_live_hosts": true,
+    "no_retained_roots": true,
+    "post_run_live_objects": 0
+  },
+  "representative_admission": {
+    "before": {
+      "flow_functions": 1658,
+      "preflight_functions": 11
+    },
+    "after": {
+      "flow_functions": 1661,
+      "preflight_functions": 8
+    },
+    "newly_flow_lowered": 3,
+    "preflight_reduction": 3
+  },
+  "corpus_admission": {
+    "inventoried_fixtures": 284,
+    "source_backed_executable_fixtures": 274,
+    "frozen_fixtures": 204,
+    "before": {
+      "flow_functions": 28952,
+      "preflight_functions": 285,
+      "reachable_rejections": 148,
+      "unreachable_rejections": 137
+    },
+    "after": {
+      "flow_functions": 28976,
+      "preflight_functions": 261,
+      "reachable_rejections": 126,
+      "unreachable_rejections": 135
+    },
+    "newly_flow_lowered": 24,
+    "preflight_reduction": 24,
+    "reachable_rejection_reduction": 22,
+    "unreachable_rejection_reduction": 2
+  },
+  "benchmark_gate": {
+    "newly_admitted_equivalent_go_candidates": 0,
+    "measurement_claim": "none",
+    "reason": "All four existing benchmark sources with indexed access remain blocked before execution by separate duplicate-function cataloguing or unresolved-call preflight failures."
+  },
+  "verification": {
+    "semanticabi_and_runtime_packages": true,
+    "six_fixture_semantic_execution_repeated": true,
+    "six_fixture_legacy_parity_repeated": true,
+    "seventeen_fixture_index_corpus_parity_repeated": true,
+    "typechecker_driver_and_cli": true,
+    "bounded_stdlib_regressions": true,
+    "full_interpreter_aggregate": "not used as a gate because the monolithic fixture suite exceeded the required 60-second package timeout; bounded governing and stdlib batches passed"
+  },
+  "gates": {
+    "general_protocol_rule": true,
+    "native_static_array_rule": true,
+    "no_named_nonprimitive_rule": true,
+    "deterministic_codec": true,
+    "validator_rejects_tampering": true,
+    "dynamic_preflight": true,
+    "rhs_first_assignment": true,
+    "receiver_and_key_single_evaluation": true,
+    "assignment_value": true,
+    "alias_identity": true,
+    "semantic_index_error": true,
+    "failed_write_atomicity": true,
+    "rescue_rethrow_ensure": true,
+    "enumerated_roots_and_cleanup": true,
+    "zero_ordinary_crossings": true,
+    "broad_admission_improved": true,
+    "production_selection_changed": false,
+    "wasm_changed": false
+  },
+  "production_selection_changed": false,
+  "live_route_retained": true,
+  "required_next_lane": "M5MF-general-match-pattern-lowering-feasibility"
+}

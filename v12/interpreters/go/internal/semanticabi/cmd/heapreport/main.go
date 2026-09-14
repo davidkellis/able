@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"able/interpreter-go/internal/semanticabi/heapmodel"
+	"able/interpreter-go/internal/semanticruntime"
 )
 
 func main() {
@@ -17,7 +17,7 @@ func main() {
 	if *outPath == "" {
 		fatalf("-out is required")
 	}
-	report, err := heapmodel.RunConformanceVectors()
+	report, err := semanticruntime.RunConformanceVectors()
 	if err != nil {
 		fatalf("%v", err)
 	}

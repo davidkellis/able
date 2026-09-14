@@ -1,0 +1,117 @@
+{
+  "kind": "able-semantic-bytecode-live-immutable-heap-borrow",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "retained",
+  "candidate": "executor-private expected-layout immutable heap borrow",
+  "binaries": {
+    "baseline_sha256": "97ead465048ad6ddbd61ac0a3acd76ea55b54c9c0162986a2d050c58a6e3c388",
+    "candidate_sha256": "984c68b8195fd4d431bb9394e6a8e99e563bfcc6f5ff8ca95630cd2497f1354b"
+  },
+  "ownership": {
+    "generation_checked": true,
+    "initialization_checked": true,
+    "expected_layout_required": true,
+    "manifest_immutable_required": true,
+    "wrong_layout_object_exposed": false,
+    "public_heap_resolve_snapshot_preserved": true,
+    "mutable_layout_borrow": false,
+    "root_required_across_collection": true,
+    "audited_layouts": ["String", "Error", "Function", "InterfaceValue"],
+    "mutable_snapshot_layouts": ["BindingCell", "Environment", "Iterator", "IteratorState"]
+  },
+  "timing_protocol": {
+    "applications": 6,
+    "warmups": 12,
+    "pairs_per_application": 10,
+    "measured_processes": 120,
+    "cpu": 15,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "timeout_seconds": 120,
+    "isolated_warm_caches": true,
+    "alternating_pair_order": true,
+    "all_cache_hits": true,
+    "all_selected_before_evaluation": true,
+    "all_verified": true,
+    "ordinary_crossings": 0,
+    "raw_sha256": "3d2a6cbab8f4839240f0bd84530b6802049a287f1dc4bae9a111d138cfd4b15d"
+  },
+  "timing": [
+    {"application":"concurrent_audio_voices","baseline_mean_seconds":1.565064000,"baseline_sd_seconds":0.009913212,"candidate_mean_seconds":1.554982403,"candidate_sd_seconds":0.011906422,"change_percent":-0.644165,"paired_geomean_ratio":0.993550103,"candidate_pair_wins":9,"baseline_peak_rss_mean_kib":153308.0,"candidate_peak_rss_mean_kib":154032.8,"peak_rss_change_percent":0.472774},
+    {"application":"concurrent_packet_codecs","baseline_mean_seconds":1.229402661,"baseline_sd_seconds":0.006966223,"candidate_mean_seconds":1.211597386,"candidate_sd_seconds":0.007742674,"change_percent":-1.448287,"paired_geomean_ratio":0.985513157,"candidate_pair_wins":10,"baseline_peak_rss_mean_kib":121912.8,"candidate_peak_rss_mean_kib":118908.4,"peak_rss_change_percent":-2.464384},
+    {"application":"concurrent_scene_tiles","baseline_mean_seconds":0.515258827,"baseline_sd_seconds":0.002741372,"candidate_mean_seconds":0.510345134,"candidate_sd_seconds":0.003589874,"change_percent":-0.953636,"paired_geomean_ratio":0.990454286,"candidate_pair_wins":10,"baseline_peak_rss_mean_kib":117427.2,"candidate_peak_rss_mean_kib":115968.8,"peak_rss_change_percent":-1.241961},
+    {"application":"concurrent_state_machines","baseline_mean_seconds":0.231247338,"baseline_sd_seconds":0.006153582,"candidate_mean_seconds":0.220322389,"candidate_sd_seconds":0.000628390,"change_percent":-4.724356,"paired_geomean_ratio":0.953049913,"candidate_pair_wins":10,"baseline_peak_rss_mean_kib":110638.4,"candidate_peak_rss_mean_kib":103766.4,"peak_rss_change_percent":-6.211225},
+    {"application":"concurrent_stateful_pipeline","baseline_mean_seconds":0.652308278,"baseline_sd_seconds":0.010147514,"candidate_mean_seconds":0.639484767,"candidate_sd_seconds":0.009080315,"change_percent":-1.965867,"paired_geomean_ratio":0.980360361,"candidate_pair_wins":9,"baseline_peak_rss_mean_kib":188434.0,"candidate_peak_rss_mean_kib":188046.4,"peak_rss_change_percent":-0.205695},
+    {"application":"concurrent_tree_folds","baseline_mean_seconds":0.305303924,"baseline_sd_seconds":0.002742116,"candidate_mean_seconds":0.300524834,"candidate_sd_seconds":0.001375704,"change_percent":-1.565355,"paired_geomean_ratio":0.984373065,"candidate_pair_wins":9,"baseline_peak_rss_mean_kib":115880.0,"candidate_peak_rss_mean_kib":116090.8,"peak_rss_change_percent":0.181912}
+  ],
+  "aggregate": {
+    "candidate_pair_wins": 57,
+    "measured_pairs": 60,
+    "application_mean_geomean_ratio": 0.981071244,
+    "wall_time_change_percent": -1.892876,
+    "peak_rss_geomean_ratio": 0.983946917,
+    "peak_rss_change_percent": -1.605308,
+    "all_application_means_improved": true
+  },
+  "allocation_protocol": {
+    "runs_per_binary_application": 3,
+    "processes": 36,
+    "profiles_excluded_from_timing_gate": true,
+    "all_cache_hits": true,
+    "all_selected": true,
+    "all_verified": true,
+    "raw_sha256": "127844322ab9b722561597f4941eff5e3997065feb9db422473cba686ecc210e"
+  },
+  "allocation": [
+    {"application":"concurrent_audio_voices","baseline_sampled_bytes":736973755,"candidate_sampled_bytes":626429922,"total_change_percent":-14.999697,"baseline_clone_fields_bytes":374400784,"candidate_clone_fields_bytes":274768576,"clone_fields_change_percent":-26.611111},
+    {"application":"concurrent_packet_codecs","baseline_sampled_bytes":337026637,"candidate_sampled_bytes":311989674,"total_change_percent":-7.428779,"baseline_clone_fields_bytes":60828720,"candidate_clone_fields_bytes":44047424,"clone_fields_change_percent":-27.587784},
+    {"application":"concurrent_scene_tiles","baseline_sampled_bytes":275541908,"candidate_sampled_bytes":279150132,"total_change_percent":1.309501,"baseline_clone_fields_bytes":71839200,"candidate_clone_fields_bytes":64496760,"clone_fields_change_percent":-10.220659},
+    {"application":"concurrent_state_machines","baseline_sampled_bytes":131947900,"candidate_sampled_bytes":114916334,"total_change_percent":-12.907796,"baseline_clone_fields_bytes":null,"candidate_clone_fields_bytes":null,"clone_fields_change_percent":null},
+    {"application":"concurrent_stateful_pipeline","baseline_sampled_bytes":3566327352,"candidate_sampled_bytes":3482555166,"total_change_percent":-2.348976,"baseline_clone_fields_bytes":91768264,"candidate_clone_fields_bytes":61876720,"clone_fields_change_percent":-32.572855},
+    {"application":"concurrent_tree_folds","baseline_sampled_bytes":154376573,"candidate_sampled_bytes":164361683,"total_change_percent":6.468022,"baseline_clone_fields_bytes":null,"candidate_clone_fields_bytes":null,"clone_fields_change_percent":null}
+  ],
+  "allocation_aggregate": {
+    "sampled_total_geomean_ratio": 0.947117042,
+    "sampled_total_change_percent": -5.288296,
+    "material_clone_fields_rows": 4,
+    "all_material_clone_fields_rows_improved": true
+  },
+  "microbenchmark": {
+    "copied_ns_per_op": [478.9, 484.5, 480.9, 482.3, 483.3],
+    "copied_mean_ns_per_op": 481.98,
+    "copied_bytes_per_op": 664,
+    "copied_allocations_per_op": 7,
+    "borrowed_ns_per_op": [36.91, 36.91, 37.00, 36.94, 36.97],
+    "borrowed_mean_ns_per_op": 36.946,
+    "borrowed_bytes_per_op": 0,
+    "borrowed_allocations_per_op": 0,
+    "local_speedup": 13.045
+  },
+  "verification": {
+    "application_processes": 168,
+    "focused_repeated_runs": 3,
+    "focused_seconds": 1.103,
+    "semanticruntime_test_seconds": 74.269,
+    "semanticruntime_wall_seconds": 74.78,
+    "semanticruntime_peak_rss_kib": 199844,
+    "cmd_able_test_seconds": 50.924,
+    "cmd_able_wall_seconds": 52.57,
+    "cmd_able_peak_rss_kib": 742180,
+    "microbenchmark_seconds": 15.168,
+    "individual_test_under_60_seconds": true
+  },
+  "scope": {
+    "semantic_abi_changed": false,
+    "compiler_changed": false,
+    "stdlib_changed": false,
+    "legacy_runtime_changed": false,
+    "language_changed": false,
+    "dependency_changed": false,
+    "public_heap_api_changed": false,
+    "nominal_special_case": false,
+    "benchmark_specific_rule": false,
+    "wasm_changed": false
+  },
+  "next": "refresh post-retention warm CPU and allocation profiles across all six production-selected applications and select only the next exact broadly shared owner"
+}

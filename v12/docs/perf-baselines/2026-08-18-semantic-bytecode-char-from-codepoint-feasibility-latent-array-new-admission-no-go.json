@@ -1,0 +1,114 @@
+{
+  "kind": "semantic-bytecode-char-from-codepoint-feasibility",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "no-go-below-six-application-admission-gate",
+  "production_changes_retained": false,
+  "test_changes_retained": false,
+  "stdlib_changes": false,
+  "language_changes": false,
+  "wasm_changes": false,
+  "builtin": {
+    "name": "__able_char_from_codepoint",
+    "arity": 1,
+    "declared_parameter": "i32",
+    "return_type": "char",
+    "semantic_input_carrier": "recursively unwrapped immediate integer",
+    "semantic_output_carrier": "immediate TagKindChar cell",
+    "output_aux": 0,
+    "unicode_min": 0,
+    "unicode_max": 1114111,
+    "surrogates_rejected": true
+  },
+  "temporary_model": {
+    "retained": false,
+    "lines": 472,
+    "direct_go_allocations_per_call": 0,
+    "properties_proved": [
+      "NUL ASCII boundary non-BMP and maximum Unicode scalars",
+      "canonical widened u8 input",
+      "recursive semantic interface unwrapping",
+      "immediate native char output carrier",
+      "Unicode bounds and surrogate rejection",
+      "arity and wrong-tag diagnostics",
+      "malformed released and cyclic interface rejection",
+      "zero semantic heap allocation for successful output",
+      "zero ordinary interpreter crossings",
+      "zero host crossings",
+      "zero host-registry retention",
+      "complete collection after root release"
+    ]
+  },
+  "composed_inventory": {
+    "services": [
+      "fs_read_lines_prefix_text_fast",
+      "fs_split_lines_fast",
+      "__able_String_from_builtin/1",
+      "__able_char_from_codepoint/1"
+    ],
+    "applications": 7,
+    "distinct_families": 7,
+    "canonical_bytes": 887,
+    "canonical_sha256": "ea44611525e5e034059bebb29ea083480d8b1fbca5e0e7ae05b9800138a564c3",
+    "executor_preparation_admitted": [
+      "channel_rollup",
+      "concurrent_document_pipeline",
+      "concurrent_signal_dispatch",
+      "concurrent_stencil_reduction",
+      "concurrent_transform_chain"
+    ],
+    "executor_preparation_blocked": [
+      {
+        "owner": "static Array.new/0 resolution in String.split",
+        "applications": [
+          "concurrent_policy_callbacks",
+          "sensor_calibration"
+        ]
+      }
+    ],
+    "admitted_count": 5,
+    "required_count": 6
+  },
+  "verification": {
+    "final_binary_bytes": 50810824,
+    "final_binary_sha256": "8a2781d2db076963645cbec11f677159b3840e044738d4ecf4e2aa290be83a1b",
+    "final_build_wall_seconds": 1.87,
+    "final_build_peak_rss_kb": 421952,
+    "focused_model_and_composed_repetitions": 3,
+    "focused_command_wall_seconds": 13.9,
+    "focused_peak_rss_kb": 270572,
+    "legacy_builtin_tests_repetitions": 3,
+    "legacy_builtin_command_wall_seconds": 0.78,
+    "legacy_builtin_peak_rss_kb": 230164,
+    "compiler_native_guards_passed": true,
+    "compiler_command_wall_seconds": 4.92,
+    "compiler_peak_rss_kb": 326584,
+    "canonical_string_split_treewalker_wall_seconds": 0.59,
+    "canonical_string_split_treewalker_peak_rss_kb": 134412,
+    "canonical_string_split_bytecode_wall_seconds": 0.57,
+    "canonical_string_split_bytecode_peak_rss_kb": 125520,
+    "governing_semantic_test_seconds": 20.565,
+    "governing_command_wall_seconds": 21.19,
+    "governing_peak_rss_kb": 191408
+  },
+  "resource_controls": {
+    "cpu_affinity": 15,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "tmpdir": "/var/tmp",
+    "temporary_recognizers_removed": true,
+    "disposable_scratch_removed": true
+  },
+  "next": {
+    "tranche": "production-neutral frozen static Array.new/0 association feasibility",
+    "composition": [
+      "fs_read_lines_prefix_text_fast",
+      "fs_split_lines_fast",
+      "__able_String_from_builtin/1",
+      "__able_char_from_codepoint/1",
+      "Array.new/0"
+    ],
+    "reason": "five applications already prepare and the same canonical static Array constructor association blocks the remaining two",
+    "retention_gate": "at least six unlike applications must prepare before any live dependency in the composed chain is authorized"
+  }
+}

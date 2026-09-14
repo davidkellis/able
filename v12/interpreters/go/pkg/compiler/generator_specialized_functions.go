@@ -16,7 +16,14 @@ func (g *generator) specializationConcreteArgTypeExpr(pkgName string, expr ast.T
 	}
 	goType, ok := g.lowerCarrierTypeInPackage(resolvedPkg, expr)
 	goType, ok = g.recoverRepresentableCarrierType(resolvedPkg, expr, goType)
-	if !ok || goType == "" || goType == "runtime.Value" || goType == "any" {
+	if !ok || goType == "" {
+		return nil, false
+	}
+	// A concrete type can intentionally use an erased host/runtime carrier.
+	// Its identity still matters when a generic body performs a typed match,
+	// cast, or interface operation. Preserve that binding so the specialized
+	// body substitutes the concrete type instead of testing an unbound T.
+	if (goType == "runtime.Value" || goType == "any") && !g.typeExprFullyBound(resolvedPkg, expr) {
 		return nil, false
 	}
 	return expr, true

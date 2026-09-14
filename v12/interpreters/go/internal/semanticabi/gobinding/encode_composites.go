@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"able/interpreter-go/internal/semanticabi"
-	"able/interpreter-go/internal/semanticabi/heapmodel"
+	"able/interpreter-go/internal/semanticruntime"
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/runtime"
 )
@@ -51,7 +51,7 @@ func (e *encoder) array(value *runtime.ArrayValue) (semanticabi.Cell, error) {
 		return semanticabi.Cell{}, err
 	}
 	result := fields(semanticabi.LayoutArray)
-	_ = heapmodel.SetCells(semanticabi.LayoutArray, result, "elements", cells...)
+	_ = semanticruntime.SetCells(semanticabi.LayoutArray, result, "elements", cells...)
 	return cell, e.snapshot.Heap.Initialize(id, result)
 }
 
@@ -92,8 +92,8 @@ func (e *encoder) hashMap(value *runtime.HashMapValue) (semanticabi.Cell, error)
 		return semanticabi.Cell{}, err
 	}
 	result := fields(semanticabi.LayoutHashMap)
-	_ = heapmodel.SetCells(semanticabi.LayoutHashMap, result, "entries", cells...)
-	_ = heapmodel.SetScalar(semanticabi.LayoutHashMap, result, "hashes", e.metadata(hashes))
+	_ = semanticruntime.SetCells(semanticabi.LayoutHashMap, result, "entries", cells...)
+	_ = semanticruntime.SetScalar(semanticabi.LayoutHashMap, result, "hashes", e.metadata(hashes))
 	return cell, e.snapshot.Heap.Initialize(id, result)
 }
 
@@ -103,7 +103,7 @@ func (e *encoder) hasher(value *runtime.HasherValue) (semanticabi.Cell, error) {
 		return cell, err
 	}
 	result := fields(semanticabi.LayoutHasher)
-	_ = heapmodel.SetScalar(semanticabi.LayoutHasher, result, "state", value.SemanticState())
+	_ = semanticruntime.SetScalar(semanticabi.LayoutHasher, result, "state", value.SemanticState())
 	return cell, e.snapshot.Heap.Initialize(id, result)
 }
 
@@ -133,10 +133,10 @@ func (e *encoder) iterator(value *runtime.IteratorValue) (semanticabi.Cell, erro
 		return semanticabi.Cell{}, err
 	}
 	result := fields(semanticabi.LayoutIterator)
-	_ = heapmodel.SetCells(semanticabi.LayoutIterator, result, "driver", driverCell)
-	_ = heapmodel.SetCells(semanticabi.LayoutIterator, result, "retained", retained...)
+	_ = semanticruntime.SetCells(semanticabi.LayoutIterator, result, "driver", driverCell)
+	_ = semanticruntime.SetCells(semanticabi.LayoutIterator, result, "retained", retained...)
 	if closed {
-		_ = heapmodel.SetScalar(semanticabi.LayoutIterator, result, "closed", 1)
+		_ = semanticruntime.SetScalar(semanticabi.LayoutIterator, result, "closed", 1)
 	}
 	return cell, e.snapshot.Heap.Initialize(id, result)
 }
@@ -152,8 +152,8 @@ func (e *encoder) function(value *runtime.FunctionValue) (semanticabi.Cell, erro
 	}
 	result := fields(semanticabi.LayoutFunction)
 	meta := functionMeta{value.Declaration, value.MethodPriority, value.TypeQualified, value.MethodSet, value.Bytecode}
-	_ = heapmodel.SetScalar(semanticabi.LayoutFunction, result, "declaration", e.metadata(meta))
-	_ = heapmodel.SetObjects(semanticabi.LayoutFunction, result, "environment", environment)
+	_ = semanticruntime.SetScalar(semanticabi.LayoutFunction, result, "declaration", e.metadata(meta))
+	_ = semanticruntime.SetObjects(semanticabi.LayoutFunction, result, "environment", environment)
 	return cell, e.snapshot.Heap.Initialize(id, result)
 }
 
@@ -171,7 +171,7 @@ func (e *encoder) functionOverload(value *runtime.FunctionOverloadValue) (semant
 		refs = append(refs, semanticabi.ObjectID(encoded.Payload))
 	}
 	result := fields(semanticabi.LayoutFunctionOverload)
-	_ = heapmodel.SetObjects(semanticabi.LayoutFunctionOverload, result, "functions", refs...)
+	_ = semanticruntime.SetObjects(semanticabi.LayoutFunctionOverload, result, "functions", refs...)
 	return cell, e.snapshot.Heap.Initialize(id, result)
 }
 
@@ -199,8 +199,8 @@ func (e *encoder) environment(value *runtime.Environment) (semanticabi.ObjectID,
 			return 0, err
 		}
 		bindingFields := fields(semanticabi.LayoutBindingCell)
-		_ = heapmodel.SetBytes(semanticabi.LayoutBindingCell, bindingFields, "name", []byte(name))
-		_ = heapmodel.SetCells(semanticabi.LayoutBindingCell, bindingFields, "value", cell)
+		_ = semanticruntime.SetBytes(semanticabi.LayoutBindingCell, bindingFields, "name", []byte(name))
+		_ = semanticruntime.SetCells(semanticabi.LayoutBindingCell, bindingFields, "value", cell)
 		binding, err := e.snapshot.Heap.AllocateLayout(semanticabi.LayoutBindingCell, bindingFields)
 		if err != nil {
 			return 0, err
@@ -208,8 +208,8 @@ func (e *encoder) environment(value *runtime.Environment) (semanticabi.ObjectID,
 		bindings = append(bindings, binding)
 	}
 	result := fields(semanticabi.LayoutEnvironment)
-	_ = heapmodel.SetObjects(semanticabi.LayoutEnvironment, result, "parent", parent)
-	_ = heapmodel.SetObjects(semanticabi.LayoutEnvironment, result, "bindings", bindings...)
+	_ = semanticruntime.SetObjects(semanticabi.LayoutEnvironment, result, "parent", parent)
+	_ = semanticruntime.SetObjects(semanticabi.LayoutEnvironment, result, "bindings", bindings...)
 	return id, e.snapshot.Heap.Initialize(id, result)
 }
 
@@ -219,8 +219,8 @@ func (e *encoder) structDefinition(value *runtime.StructDefinitionValue) (semant
 		return cell, err
 	}
 	result := fields(semanticabi.LayoutStructDefinition)
-	_ = heapmodel.SetScalar(semanticabi.LayoutStructDefinition, result, "definition", e.metadata(value))
-	_ = heapmodel.SetBytes(semanticabi.LayoutStructDefinition, result, "field_names", []byte(strings.Join(sortedKeys(value.NamedFieldIndices), "\x00")))
+	_ = semanticruntime.SetScalar(semanticabi.LayoutStructDefinition, result, "definition", e.metadata(value))
+	_ = semanticruntime.SetBytes(semanticabi.LayoutStructDefinition, result, "field_names", []byte(strings.Join(sortedKeys(value.NamedFieldIndices), "\x00")))
 	return cell, e.snapshot.Heap.Initialize(id, result)
 }
 
@@ -230,8 +230,8 @@ func (e *encoder) typeRef(value *runtime.TypeRefValue) (semanticabi.Cell, error)
 		return cell, err
 	}
 	result := fields(semanticabi.LayoutTypeRef)
-	_ = heapmodel.SetBytes(semanticabi.LayoutTypeRef, result, "name", []byte(value.TypeName))
-	_ = heapmodel.SetScalar(semanticabi.LayoutTypeRef, result, "type_arguments", e.metadata(value.TypeArgs))
+	_ = semanticruntime.SetBytes(semanticabi.LayoutTypeRef, result, "name", []byte(value.TypeName))
+	_ = semanticruntime.SetScalar(semanticabi.LayoutTypeRef, result, "type_arguments", e.metadata(value.TypeArgs))
 	return cell, e.snapshot.Heap.Initialize(id, result)
 }
 
@@ -255,10 +255,10 @@ func (e *encoder) structInstance(value *runtime.StructInstanceValue) (semanticab
 		return semanticabi.Cell{}, err
 	}
 	result := fields(semanticabi.LayoutStructInstance)
-	_ = heapmodel.SetObjects(semanticabi.LayoutStructInstance, result, "definition", semanticabi.ObjectID(definition.Payload))
-	_ = heapmodel.SetCells(semanticabi.LayoutStructInstance, result, "fields", cells...)
+	_ = semanticruntime.SetObjects(semanticabi.LayoutStructInstance, result, "definition", semanticabi.ObjectID(definition.Payload))
+	_ = semanticruntime.SetCells(semanticabi.LayoutStructInstance, result, "fields", cells...)
 	meta := structInstanceMeta{names, len(value.Positional), value.TypeArguments, value.Native}
-	_ = heapmodel.SetScalar(semanticabi.LayoutStructInstance, result, "type_arguments", e.metadata(meta))
+	_ = semanticruntime.SetScalar(semanticabi.LayoutStructInstance, result, "type_arguments", e.metadata(meta))
 	return cell, e.snapshot.Heap.Initialize(id, result)
 }
 

@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "retained",
+  "candidate": "instance-owned semantic program-argument snapshot and production selection",
+  "ownership": {
+    "copied_before_image_preparation": true,
+    "image_cache_argument_independent": true,
+    "direct_semantic_strings": true,
+    "pinned_executor_root": true,
+    "fresh_array_per_read": true,
+    "immutable_string_identity_shared": true,
+    "runtime_value_crossings": 0,
+    "post_start_fallback": false,
+    "cleanup_exactly_once": true
+  },
+  "admission": {
+    "runs": 3,
+    "elapsed_seconds": 17.276,
+    "applications": 8,
+    "prepared_canonical": 6,
+    "rejected_before_start": 2,
+    "runtime_errors": 0,
+    "ordinary_crossings": 0,
+    "rows_encoded_bytes": 2178,
+    "rows_sha256": "a459915d1f7f0fdbe0fc224e73c58254641decd9b0104e6b602ea03353da52af",
+    "complete_catalog": {
+      "applications": 66,
+      "current_selections": 13,
+      "prestart_rejections": 53,
+      "audit_errors": 0,
+      "report_sha256": "1591cfcddb7f18862eb145448b792486b0643d7ee571711e293615c1db3b448c"
+    },
+    "canonical": [
+      "concurrent_audio_voices",
+      "concurrent_packet_codecs",
+      "concurrent_scene_tiles",
+      "concurrent_state_machines",
+      "concurrent_stateful_pipeline",
+      "concurrent_tree_folds"
+    ],
+    "prestart_rejections": {
+      "concurrent_graph_visitors": "Deque<T>.with_capacity unresolved call target with_capacity/1",
+      "versioned_telemetry_pipeline": "TelemetryWindow<T>.with_capacity unresolved call target with_capacity/1"
+    }
+  },
+  "argument_inventory": {
+    "applications": 8,
+    "reachable_calls": 8,
+    "distinct_callers": 1,
+    "applications_with_explicit_arguments": 1,
+    "rows_encoded_bytes": 2442,
+    "rows_sha256": "02c974f1ec38841286c3c13c6414c3087ffc2652f52bd1d8bfa686f120c885ac"
+  },
+  "performance": {
+    "runs_per_row": 5,
+    "able_verified_samples": 30,
+    "python_ruby_verified_samples": 60,
+    "go_verified_samples": 30,
+    "bytecode_target_ratio_maximum": 1.052632,
+    "rows": [
+      {"application":"concurrent_audio_voices","able_seconds":1.6120,"warm_able_seconds":1.5450,"python_seconds":0.1085,"able_python_ratio":14.8571,"ruby_seconds":0.0994,"able_ruby_ratio":16.2173},
+      {"application":"concurrent_packet_codecs","able_seconds":1.2560,"warm_able_seconds":1.1925,"python_seconds":0.0723,"able_python_ratio":17.3721,"ruby_seconds":0.0707,"able_ruby_ratio":17.7652},
+      {"application":"concurrent_scene_tiles","able_seconds":0.5780,"warm_able_seconds":0.5175,"python_seconds":0.0611,"able_python_ratio":9.4599,"ruby_seconds":0.0588,"able_ruby_ratio":9.8299},
+      {"application":"concurrent_state_machines","able_seconds":0.3060,"warm_able_seconds":0.2500,"python_seconds":0.0525,"able_python_ratio":5.8286,"ruby_seconds":0.0476,"able_ruby_ratio":6.4286},
+      {"application":"concurrent_stateful_pipeline","able_seconds":0.7060,"warm_able_seconds":0.6450,"python_seconds":0.0605,"able_python_ratio":11.6694,"ruby_seconds":0.0471,"able_ruby_ratio":14.9894},
+      {"application":"concurrent_tree_folds","able_seconds":0.3780,"warm_able_seconds":0.3175,"python_seconds":0.0562,"able_python_ratio":6.7260,"ruby_seconds":0.0548,"able_ruby_ratio":6.8978}
+    ],
+    "all_target_misses": true,
+    "raw": {
+      "comparison_json_sha256": "8623477bbff35e503b7e12c73586442abcf00ad3c1b21e51e0540451a6449f24",
+      "comparison_md_sha256": "8bccf521b935ad0e0ca831dafa5c8e0bb625253c46493010defc224e2bbfb787",
+      "able_tsv_sha256": "f8887d19c2a7969587aafa4311080f82cc8f2f3fb9ecf422b19afa5e9dacfeec",
+      "interpreter_refs_sha256": "6d97a4fe90593911e63a6da7ee3fd28d955a75abcdd76a6ed224980dc5920523",
+      "go_refs_sha256": "f6566131cf92295c1bb1295ef27275d189c7300673214e5fb91c60009327e5a0"
+    }
+  },
+  "verification": {
+    "semanticruntime_seconds": 75.128,
+    "semanticruntime_peak_rss_kib": 194952,
+    "cmd_able_seconds": 50.382,
+    "cmd_able_peak_rss_kib": 759416,
+    "programlower_seconds": 51.532,
+    "semanticabi_passed": true,
+    "programcache_passed": true,
+    "benchmarkadmission_passed": true,
+    "run_all_tests": {
+      "passed_before_stop": ["coverage", "target_exclusions", "external_scoreboard", "performance_frontier", "performance_evidence_ledger"],
+      "inherited_stop": "compiled static-boundary frontier hash mismatch: recorded 96dcfc3a443b0f5de892b229a9e2a40789087c6558dbac3f58da46ce9245c25e, current c5077f06e2af55bf5d6ef1d4ae9bec2064048844299a0e9480e4268229291be0"
+    }
+  },
+  "next": "refresh repeated warm CPU and allocation profiles across at least three unlike newly production-selected applications and select only a broad exact shared owner"
+}

@@ -71,6 +71,17 @@ Bytecode/runtime architecture references:
   shared-runtime migration; four of five material hot functions require
   interpreter-instance ownership, while the sole bounded primitive cut covers
   only one family against the required three
+- `bytecode-single-owner-runtime-migration-adr.md`: maintainer-authorized
+  architecture direction selecting one-way interpreter-instance ownership
+  planning while retaining the bytecode target, compiled native carriers, and
+  the prohibition on conversion veneers and duplicate runtimes
+- `bytecode-single-owner-runtime-migration-plan.md`: source-current 31-kind,
+  seven-domain dependency graph, package DAG, whole-instance rollback
+  boundary, staged gates, retained M0 ownership contract, and
+  production-neutral M1 admission
+- `../docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m0-foundation-retained.md`:
+  retained AST-free ownership contract, generated 31-kind/seven-domain
+  manifest, source-drift guard, and forbidden dependency/reverse-import proof
 - `bytecode-frame-array-ownership.md`: release-disabled Array-provenance
   diagnostic boundary; its historical companion retains the sidecar proposal
   and rejected explicit-release evidence

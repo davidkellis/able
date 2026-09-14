@@ -506,6 +506,7 @@ func (c *Checker) checkOverloadedFunctionCall(
 		if len(best.inst.Obligations) > 0 {
 			c.obligations = append(c.obligations, best.inst.Obligations...)
 		}
+		c.recordCallableSelection(call, best.fn.Definition)
 		return c.applyFunctionCallSignature(call, best.inst, args, argTypes, diags)
 	}
 	if partial, ok := c.selectPartialOverload(overloads, call, argTypes, expectedReturn, explicitTypeArgs); ok {
@@ -516,6 +517,7 @@ func (c *Checker) checkOverloadedFunctionCall(
 		if len(partial.inst.Obligations) > 0 {
 			c.obligations = append(c.obligations, partial.inst.Obligations...)
 		}
+		c.recordCallableSelection(call, partial.fn.Definition)
 		return c.applyFunctionCallSignature(call, partial.inst, args, argTypes, diags)
 	}
 	return []Diagnostic{{

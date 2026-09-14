@@ -1,0 +1,180 @@
+{
+  "kind": "able-bytecode-store-backedge-six-application-no-go",
+  "schema_version": 1,
+  "date": "2026-08-03",
+  "decision": "reject-and-remove-retain-evidence-only",
+  "candidate": {
+    "shape": "StoreSlotBinaryIntSlotConst -> backward Jump",
+    "mechanism": "operator-general fused checked primitive store/backedge bytecode",
+    "application_or_nominal_rules": false,
+    "baseline_binary_sha256": "c714937c1e3fa4e51cdfa639e346374d69c08ca781b94b581004b9918b49a385",
+    "candidate_binary_sha256": "e335dba609049885519b47c0f26d4ad64847cbb171f7d2fc30670ece0a478959",
+    "restored_binary_sha256": "c714937c1e3fa4e51cdfa639e346374d69c08ca781b94b581004b9918b49a385",
+    "restored_binary_matches_baseline": true
+  },
+  "shape_verification": {
+    "static_opcode_hits": {
+      "k_nucleotide": 9,
+      "sudoku_masks": 12,
+      "tapelang_alphabet": 1,
+      "binarytrees": 1,
+      "nbody": 8,
+      "policy_record_dispatch": 0
+    },
+    "static_total_hits": 31,
+    "static_applications_with_hits": 5,
+    "policy_dynamic_opcode_hits": 3554777,
+    "policy_dynamic_output_verified": true,
+    "note": "The static audit covers local application source functions; Policy's material fused instructions are in imported program bodies."
+  },
+  "execution_contract": {
+    "cpu_affinity": "15",
+    "logical_cpu_budget": 1,
+    "go_toolchain": "go1.26.5",
+    "gomemlimit": "2GiB",
+    "gogc": 50,
+    "memory_max": "3GiB",
+    "memory_swap_max": "6GiB",
+    "workspace_filesystem": "disk-backed-/var/tmp",
+    "busy_cpu_preflight": "ignored-by-user-direction-on-active-workstation",
+    "serialized": true,
+    "pairs_per_application": 5,
+    "order_balanced": true,
+    "attempted_processes": 60,
+    "promoted_processes": 60,
+    "verified_processes": 60,
+    "service_runtime_seconds": 1350.888,
+    "memory_peak": "189.8MiB",
+    "swap_peak": "0B"
+  },
+  "results": [
+    {
+      "application": "k_nucleotide",
+      "role": "material",
+      "output_sha256": "d628623daa677c00673df8d4961d14eb271b4112cdcb65b8233f07b69d7b49b8",
+      "baseline_seconds": [56.99, 56.49, 52.55, 46.74, 47.41],
+      "candidate_seconds": [50.22, 63.48, 48.92, 49.06, 47.44],
+      "baseline_mean_seconds": 52.036,
+      "candidate_mean_seconds": 51.824,
+      "candidate_delta_percent": -0.407410,
+      "candidate_pair_delta_percent": [-11.879277, 12.373872, -6.907707, 4.963629, 0.063278],
+      "candidate_pair_wins": 2
+    },
+    {
+      "application": "sudoku_masks",
+      "role": "material",
+      "output_sha256": "9354bc257cae59f24fce2f106308db1c36a10976f52089fa54a6d50b7e50b506",
+      "baseline_seconds": [26.72, 30.71, 26.19, 25.45, 24.97],
+      "candidate_seconds": [26.82, 31.02, 29.61, 26.85, 23.81],
+      "baseline_mean_seconds": 26.808,
+      "candidate_mean_seconds": 27.622,
+      "candidate_delta_percent": 3.036407,
+      "candidate_pair_delta_percent": [0.374251, 1.009443, 13.058419, 5.500982, -4.645575],
+      "candidate_pair_wins": 1
+    },
+    {
+      "application": "policy_record_dispatch",
+      "role": "material",
+      "output_sha256": "f15c66e53e4c89650ae12aff6c2f466f2cf0c7adb6ca3fe5be0127bfba217c05",
+      "baseline_seconds": [8.11, 8.08, 8.65, 8.36, 7.74],
+      "candidate_seconds": [8.01, 7.74, 7.97, 8.26, 8.06],
+      "baseline_mean_seconds": 8.188,
+      "candidate_mean_seconds": 8.008,
+      "candidate_delta_percent": -2.198339,
+      "candidate_pair_delta_percent": [-1.233046, -4.207921, -7.861272, -1.196172, 4.134367],
+      "candidate_pair_wins": 4
+    },
+    {
+      "application": "tapelang_alphabet",
+      "role": "negative_control",
+      "output_sha256": "a8ac3a1054c1aa7ac25f9b1e652a96a7ac86a1c1130687fc53b90e20c766d149",
+      "baseline_seconds": [23.12, 27.17, 24.51, 25.57, 20.23],
+      "candidate_seconds": [22.97, 22.64, 25.96, 23.68, 20.34],
+      "baseline_mean_seconds": 24.120,
+      "candidate_mean_seconds": 23.118,
+      "candidate_delta_percent": -4.154229,
+      "candidate_pair_delta_percent": [-0.648789, -16.672801, 5.915953, -7.391474, 0.543747],
+      "candidate_pair_wins": 3
+    },
+    {
+      "application": "binarytrees",
+      "role": "negative_control",
+      "output_sha256": "92b6df65f712164fc10a53dbc1085312406b233110001316a85b78ed0a16cfab",
+      "baseline_seconds": [13.54, 13.84, 12.97, 14.37, 13.30],
+      "candidate_seconds": [13.12, 13.53, 15.67, 13.57, 12.45],
+      "baseline_mean_seconds": 13.604,
+      "candidate_mean_seconds": 13.668,
+      "candidate_delta_percent": 0.470450,
+      "candidate_pair_delta_percent": [-3.101920, -2.239884, 20.817271, -5.567154, -6.390977],
+      "candidate_pair_wins": 4
+    },
+    {
+      "application": "nbody",
+      "role": "negative_control",
+      "output_sha256": "2fbaf2f7d37b8b9be70d2ee8f8fb8c5ac6d91c030077463353667e2e3fad5208",
+      "baseline_seconds": [10.03, 9.73, 11.18, 10.29, 9.74],
+      "candidate_seconds": [10.50, 9.68, 10.45, 10.33, 9.93],
+      "baseline_mean_seconds": 10.194,
+      "candidate_mean_seconds": 10.178,
+      "candidate_delta_percent": -0.156955,
+      "candidate_pair_delta_percent": [4.685942, -0.513875, -6.529517, 0.388727, 1.950719],
+      "candidate_pair_wins": 2
+    }
+  ],
+  "gate": {
+    "all_material_applications_improved": false,
+    "negative_controls_without_mean_regression": false,
+    "passes": false,
+    "failure_reasons": [
+      "Sudoku Masks regressed 3.04% and won only one of five pairs",
+      "Binary Trees negative-control mean regressed 0.47%"
+    ]
+  },
+  "retained": {
+    "documentation": true,
+    "candidate": false,
+    "compiler": false,
+    "runtime": false,
+    "interpreter": false,
+    "bytecode_vm": false,
+    "stdlib": false,
+    "language": false,
+    "benchmark": false,
+    "dependency": false,
+    "wasm": false
+  },
+  "verification": {
+    "focused_tests_passed": true,
+    "full_go_test_packages": ["./pkg/interpreter", "./cmd/able"],
+    "full_go_test_passed": true,
+    "full_go_test_runtime_seconds": 269.450,
+    "full_go_test_memory_peak": "2.6GiB",
+    "full_go_test_swap_peak": "0B",
+    "evidence_ledger_unit_tests_passed": true,
+    "frontier_unit_tests_passed": true,
+    "current_evidence_closures": 23,
+    "invalidated_evidence_closures": 0,
+    "frontier_rows": 132,
+    "frontier_actionable_groups": 0,
+    "candidate_touched_tracked_files_restored": true,
+    "candidate_new_files_removed": true,
+    "restored_binary_matches_baseline": true,
+    "all_application_outputs_verified": true,
+    "one_output_hash_per_application": true,
+    "git_diff_check": "pass"
+  },
+  "cleanup": {
+    "workspace_kib": 851320,
+    "workspace_removed": true,
+    "inactive_ram_backed_extern_test_cache_mib": 41,
+    "inactive_ram_backed_extern_test_cache_removed": true,
+    "task_owned_go_build_directories_remaining_under_tmp": 0,
+    "recoverable": false
+  },
+  "next": {
+    "candidate": "General fused Pop -> backward Jump discard/backedge instruction",
+    "material_witnesses": ["k_nucleotide", "sudoku_masks", "tapelang_alphabet"],
+    "negative_controls": ["binarytrees", "nbody", "policy_record_dispatch"],
+    "reason": "It is the only remaining exact statically closed census block material in three unlike applications and uses a distinct discard/control-transfer mechanism."
+  }
+}

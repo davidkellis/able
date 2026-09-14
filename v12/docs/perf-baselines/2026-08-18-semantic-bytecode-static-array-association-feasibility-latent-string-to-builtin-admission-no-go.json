@@ -1,0 +1,122 @@
+{
+  "kind": "semantic-bytecode-static-array-association-feasibility",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "no-go-below-six-application-admission-gate",
+  "production_changes_retained": false,
+  "test_changes_retained": false,
+  "stdlib_changes": false,
+  "language_changes": false,
+  "wasm_changes": false,
+  "frozen_mismatch": {
+    "flow_kind": "imported",
+    "whole_program_kind": "unselected builtin placeholder",
+    "package": "able.kernel",
+    "owner": "Array",
+    "normalized_instantiated_owner": "KernelArray",
+    "name": "new",
+    "arity": 0,
+    "selected_function": "Array<T>.new",
+    "selected_function_index": 86,
+    "native_constructor": "__able_array_new"
+  },
+  "temporary_model": {
+    "retained": false,
+    "representative_associations": 7,
+    "association_members": {
+      "new/0": 4,
+      "with_capacity/1": 3
+    },
+    "only_static_array_associations_observed": true,
+    "properties_proved": [
+      "exact source package owner name and arity identity",
+      "generic base and alias normalization",
+      "unique frozen nominal member selection",
+      "same-name static shadow isolation",
+      "ambiguity and malformed metadata rejection",
+      "existing native semantic Array result carrier"
+    ]
+  },
+  "composed_inventory": {
+    "services": [
+      "fs_read_lines_prefix_text_fast",
+      "fs_split_lines_fast",
+      "__able_String_from_builtin/1",
+      "__able_char_from_codepoint/1",
+      "frozen static Array association"
+    ],
+    "applications": 7,
+    "distinct_families": 7,
+    "canonical_bytes": 1008,
+    "canonical_sha256": "d5afc72d788337830b8ade3cd8feefeb2e5b3e394528e7868d3a749a8be2e348",
+    "executor_preparation_admitted": [
+      "channel_rollup",
+      "concurrent_document_pipeline",
+      "concurrent_signal_dispatch",
+      "concurrent_stencil_reduction",
+      "concurrent_transform_chain"
+    ],
+    "executor_preparation_blocked": [
+      {
+        "owner": "__able_String_to_builtin/1 in String.split",
+        "applications": [
+          "concurrent_policy_callbacks",
+          "sensor_calibration"
+        ]
+      }
+    ],
+    "admitted_count": 5,
+    "required_count": 6
+  },
+  "verification": {
+    "admission_repetitions": 3,
+    "admission_test_seconds": 10.618,
+    "admission_command_wall_seconds": 11.25,
+    "admission_peak_rss_kb": 193452,
+    "model_inventory_repetitions": 3,
+    "model_inventory_test_seconds": 4.456,
+    "model_inventory_command_wall_seconds": 8.42,
+    "model_inventory_peak_rss_kb": 269300,
+    "existing_static_guard_repetitions": 3,
+    "existing_static_guard_test_seconds": 9.193,
+    "existing_static_guard_command_wall_seconds": 9.81,
+    "existing_static_guard_peak_rss_kb": 196556,
+    "compiler_native_guards_passed": true,
+    "compiler_test_seconds": 20.203,
+    "compiler_command_wall_seconds": 20.90,
+    "compiler_peak_rss_kb": 929852,
+    "legacy_bridge_repetitions": 3,
+    "legacy_bridge_test_seconds": 0.060,
+    "legacy_bridge_command_wall_seconds": 0.77,
+    "legacy_bridge_peak_rss_kb": 231208,
+    "governing_semantic_test_seconds": 20.599,
+    "governing_command_wall_seconds": 21.21,
+    "governing_peak_rss_kb": 196708,
+    "final_binary_bytes": 50810824,
+    "final_binary_sha256": "8a2781d2db076963645cbec11f677159b3840e044738d4ecf4e2aa290be83a1b",
+    "final_build_wall_seconds": 1.85,
+    "final_build_peak_rss_kb": 424112
+  },
+  "resource_controls": {
+    "cpu_affinity": 15,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "tmpdir": "/var/tmp",
+    "temporary_recognizers_removed": true,
+    "temporary_model_removed": true,
+    "disposable_scratch_removed": true
+  },
+  "next": {
+    "tranche": "production-neutral __able_String_to_builtin/1 semantic feasibility",
+    "composition": [
+      "fs_read_lines_prefix_text_fast",
+      "fs_split_lines_fast",
+      "__able_String_from_builtin/1",
+      "__able_char_from_codepoint/1",
+      "frozen static Array association",
+      "__able_String_to_builtin/1"
+    ],
+    "reason": "five applications prepare and the same primitive reverse String bridge blocks the remaining two after static Array association succeeds",
+    "retention_gate": "at least six unlike applications must prepare before any live dependency in the composed chain is authorized"
+  }
+}

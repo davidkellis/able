@@ -1,0 +1,17 @@
+package exec_07_03_declared_void_implicit_coercion
+
+struct Counter { value: i32 }
+
+methods Counter {
+  fn touch(self: Self) -> void {
+    self.value = self.value + 1
+    if self.value < 0 { self.value = 0 }
+  }
+}
+
+fn main() -> void {
+  counter := Counter { value: 0 }
+  result := counter.touch()
+  if result { print("true") } else { print("false") }
+  print(counter.value)
+}

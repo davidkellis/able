@@ -1,0 +1,63 @@
+{
+  "date": "2026-08-17",
+  "decision": "authorized",
+  "scope": "production-neutral program-image static-call association feasibility",
+  "applications": [
+    "concurrent_audio_voices",
+    "concurrent_graph_visitors",
+    "concurrent_packet_codecs",
+    "concurrent_scene_tiles",
+    "concurrent_state_machines",
+    "concurrent_stateful_pipeline",
+    "concurrent_tree_folds",
+    "versioned_telemetry_pipeline"
+  ],
+  "inventory": {
+    "applications": 8,
+    "sites": 22,
+    "args_sites": 8,
+    "args_applications": 8,
+    "with_capacity_sites": 14,
+    "with_capacity_applications": 5,
+    "exact_source_matches": 22,
+    "selected_function_sites": 20,
+    "current_owner_gate_failures": 18,
+    "encoded_bytes": 31653,
+    "sha256": "3663da6d2c730baaea3a66d86c5ce79fbdef3af3cff5df0e7a86e4a1c0834f0b"
+  },
+  "model": {
+    "associated_sites": 20,
+    "newly_associated_sites": 18,
+    "covered_applications": 8,
+    "deferred_builtin_dispositions": 2,
+    "uses_observed_call_names": false,
+    "uses_named_container_rules": false,
+    "uses_application_rules": false,
+    "requires_exact_source": true,
+    "fails_closed_for_dynamic": true,
+    "fails_closed_for_ambiguity": true,
+    "fails_closed_for_nominal_owner_mismatch": true
+  },
+  "deferred": [
+    {
+      "application": "concurrent_graph_visitors",
+      "caller": "Queue<T>.with_capacity",
+      "reason": "builtin program-call disposition with dynamic owner and no selected function"
+    },
+    {
+      "application": "versioned_telemetry_pipeline",
+      "caller": "TelemetryWindow<T>.with_capacity",
+      "reason": "builtin program-call disposition with no selected function"
+    }
+  ],
+  "verification": {
+    "focused_count": 3,
+    "focused_seconds": 8.312,
+    "full_semanticruntime_seconds": 28.527,
+    "individual_test_limit_seconds": 60,
+    "passed": true
+  },
+  "production_changes": false,
+  "performance_ab_due": false,
+  "next": "Implement the guarded kind-aware structural association live, preserve both deferred builtin dispositions, and repeat executor-preparation inventories across all eight applications."
+}

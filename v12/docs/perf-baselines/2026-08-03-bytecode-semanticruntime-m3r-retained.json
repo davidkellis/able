@@ -1,0 +1,113 @@
+{
+  "kind": "able-semanticruntime-m3r-retained",
+  "schema_version": 1,
+  "date": "2026-08-03",
+  "decision": "retain-opt-in-semantic-bytecode-executor",
+  "default_engine": "legacy-bytecode",
+  "execution_contract": {
+    "cpu_affinity": "2",
+    "executor_policy": "serialized",
+    "pair_order": "alternating",
+    "pairs_per_application": 5,
+    "gomaxprocs": 2,
+    "gomemlimit": "2GiB",
+    "timeout_seconds": 55,
+    "workspace": "/var/tmp/able-v12-semanticruntime-m3r-20260803",
+    "source_root_only": true
+  },
+  "binary": {
+    "path": "able-single-check",
+    "sha256": "65fa53a09d5be29f22c5d5a8332293d8712b1165c902c059e900f73e347e9dab"
+  },
+  "retained_rules": [
+    "predecoded instruction, function, symbol, type, capability, and call-dispatch metadata",
+    "direct function-code indexing with per-code reusable frames and argument slots",
+    "one enumerated collection-visible root for every active frame",
+    "executor-private generation-checked transient wide registers",
+    "semantic-heap materialization at heap, global, root, and host escape",
+    "pre-start whole-instance selection with fresh legacy-bytecode fallback",
+    "single checked program-lowering result reused by semantic admission"
+  ],
+  "applications": [
+    {
+      "name": "fixed_width_128",
+      "semantic_seconds": [7.25, 9.44, 8.28, 6.59, 6.68],
+      "legacy_seconds": [8.26, 9.45, 8.02, 7.67, 7.26],
+      "semantic_mean_seconds": 7.648,
+      "legacy_mean_seconds": 8.132,
+      "runtime_delta_percent": -5.951795376291,
+      "paired_geometric_ratio": 0.935269563226,
+      "semantic_peak_rss_kib": [177832, 180312, 181788, 180520, 167832],
+      "legacy_peak_rss_kib": [200860, 205360, 203260, 203156, 203052],
+      "semantic_mean_peak_rss_kib": 177656.8,
+      "legacy_mean_peak_rss_kib": 203137.6,
+      "rss_delta_percent": -12.543615756020,
+      "stdout_sha256": "eceabf5869b1abca8d6dd228b64a09f89e4e98ba8cabc4833ffee1218dafa56a",
+      "ordinary_crossings": 0,
+      "declared_host_crossings": 2
+    },
+    {
+      "name": "distance_field",
+      "semantic_seconds": [1.24, 1.17, 1.21, 1.22, 1.26],
+      "legacy_seconds": [5.53, 5.63, 5.69, 5.35, 5.99],
+      "semantic_mean_seconds": 1.220,
+      "legacy_mean_seconds": 5.638,
+      "runtime_delta_percent": -78.361120964881,
+      "paired_geometric_ratio": 0.216470828443,
+      "semantic_mean_peak_rss_kib": 100730.4,
+      "legacy_mean_peak_rss_kib": 119907.2,
+      "stdout_sha256": "cdaaf4451b236346af59b6a407f3136da96004e0c7c39c165546b7b9b21eda94",
+      "ordinary_crossings": 0,
+      "declared_host_crossings": 2000001
+    },
+    {
+      "name": "array_slice_window",
+      "semantic_seconds": [0.61, 0.61, 0.62, 0.67, 0.64],
+      "legacy_seconds": [0.60, 0.62, 0.65, 0.71, 0.64],
+      "semantic_mean_seconds": 0.630,
+      "legacy_mean_seconds": 0.644,
+      "runtime_delta_percent": -2.173913043478,
+      "paired_geometric_ratio": 0.979224573273,
+      "semantic_mean_peak_rss_kib": 100524.0,
+      "legacy_mean_peak_rss_kib": 91464.0,
+      "stdout_sha256": "155f89122475c7b282637dbf2ecba6d19771d396e801b581cb1d1b0cef64103e",
+      "ordinary_crossings": 0,
+      "declared_host_crossings": 1
+    }
+  ],
+  "gates": {
+    "three_unlike_programs": true,
+    "external_verifier_every_run": true,
+    "byte_identical_to_paired_legacy": true,
+    "ordinary_crossings_zero": true,
+    "only_declared_host_crossings": true,
+    "five_balanced_pairs": true,
+    "no_governing_timing_regression": true,
+    "fixed_peak_rss_at_or_below_legacy": true,
+    "private_cell_marker_retained": false,
+    "stale_generation_rejected": true,
+    "escape_materialization_guarded": true,
+    "single_enumerated_frame_root_guarded": true,
+    "pre_start_fallback_guarded": true,
+    "legacy_bytecode_remains_default": true,
+    "named_container_or_nonprimitive_nominal_special_case": false,
+    "retain_live_executor": true
+  },
+  "verification": {
+    "semanticruntime_suite_seconds": 12.840,
+    "governing_guard_seconds": 7.799,
+    "focused_cli_seconds": 2.205,
+    "semanticabi_suite_passed": true,
+    "ownership_and_manifest_generators_clean": true,
+    "whole_program_closure_check_clean": true,
+    "broad_cmd_able_attempt": "timed out at 60s in unrelated live git dependency download; focused M3R CLI tests passed"
+  },
+  "next_lane": "M4-structured-effects-dynamic-boundaries-and-concurrency",
+  "exclusions": [
+    "default bytecode cutover",
+    "mid-instance fallback",
+    "runtime.Value conversion veneer",
+    "named-container or non-primitive nominal special cases",
+    "WASM"
+  ]
+}

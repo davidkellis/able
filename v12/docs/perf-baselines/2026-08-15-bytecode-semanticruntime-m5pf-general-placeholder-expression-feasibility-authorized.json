@@ -1,0 +1,137 @@
+{
+  "kind": "able-semanticruntime-m5pf-general-placeholder-expression-feasibility",
+  "schema_version": 1,
+  "decision": "authorize-live-general-placeholder-expression-program-image-implementation",
+  "production_selection_changed": false,
+  "live_route_retained": false,
+  "starting_gap": {
+    "m5ii_owner": "ast-node-placeholderexpression",
+    "reachable_occurrences": 6,
+    "programs": 6,
+    "fixture_families": 5,
+    "category": "unsupported-ast-node",
+    "detail": "unsupported AST node PlaceholderExpression",
+    "corpus_unchanged": {
+      "inventoried_fixtures": 284,
+      "flow_functions": 29116,
+      "preflight_functions": 141,
+      "reachable_rejections": 87,
+      "unreachable_rejections": 54
+    }
+  },
+  "model": {
+    "sources": [
+      "v12/interpreters/go/internal/semanticruntime/placeholder_expression_model_test.go",
+      "v12/interpreters/go/internal/semanticruntime/placeholder_expression_model_codec_test.go",
+      "v12/interpreters/go/internal/semanticruntime/placeholder_expression_inventory_test.go"
+    ],
+    "constants": 2,
+    "instructions": 47,
+    "captures": 4,
+    "static_sites": 8,
+    "dynamic_sites": 1,
+    "deterministic_binary_round_trip": true,
+    "records": [
+      "numeric constant and expression-instruction records",
+      "numeric lexical-capture records",
+      "numeric placeholder callable creation-site records with explicit arity"
+    ],
+    "representation": {
+      "callable": "existing shared Function layout and numeric declaration identity",
+      "environment": "existing shared Environment layout",
+      "binding_captures": "existing shared BindingCell references",
+      "primitive_values": "immediate semantic cells",
+      "named_type_discrimination": false,
+      "container_specific_record": false,
+      "ast_or_legacy_value_field": false,
+      "go_callback_field": false,
+      "any_field": false
+    },
+    "prohibited_abi_field_types": {
+      "ast_pointer": 0,
+      "runtime_value": 0,
+      "legacy_environment": 0,
+      "go_function": 0,
+      "any": 0,
+      "container_name": 0
+    },
+    "ordinary_crossings_per_run": 0
+  },
+  "semantic_proofs": {
+    "holes_and_argument_placement": {
+      "bare_at_is_parameter_one": true,
+      "repeated_bare_at_reuses_one_argument": true,
+      "numbered_holes_set_arity": true,
+      "numbered_holes_preserve_source_positions": true,
+      "pipe_subject_is_first_argument": true,
+      "proved": true
+    },
+    "capture_and_evaluation": {
+      "callable_creation_does_not_execute_body": true,
+      "lexical_bindings_resolved_once_at_creation": true,
+      "captured_binding_object_ids_unchanged": true,
+      "invocation_arguments_loaded_once": true,
+      "call_arguments_execute_left_to_right": true,
+      "nested_explicit_lambda_boundary_preserved": true,
+      "proved": true
+    },
+    "dynamic_preflight": {
+      "dynamic_sites": 1,
+      "executable": false,
+      "capture_expressions_evaluated": 0,
+      "objects_allocated": 0,
+      "required_action": "pre-start legacy instance selection",
+      "proved": true
+    },
+    "roots_and_cleanup": {
+      "callables_environments_and_bindings_are_enumerated": true,
+      "all_external_roots_closed": true,
+      "live_objects_after_collection": 0,
+      "proved": true
+    }
+  },
+  "unlike_fixture_gate": {
+    "repeated_parity_runs": 3,
+    "distinct_programs": 6,
+    "distinct_families": 5,
+    "programs": [
+      "02_lexical_comments_identifiers",
+      "06_01_compiler_pipe",
+      "06_01_compiler_placeholder_lambda",
+      "07_05_partial_application",
+      "07_06_shorthand_member_placeholder_lambdas",
+      "07_08_bytecode_placeholder_lambda"
+    ],
+    "treewalker_bytecode_parity": true
+  },
+  "benchmark_disposition": {
+    "production_admission_changed": false,
+    "comparison_required": false,
+    "performance_claim": false
+  },
+  "gates": {
+    "exact_residual_census_inventoried": true,
+    "one_general_placeholder_owner": true,
+    "ast_free_numeric_records": true,
+    "deterministic_encoding": true,
+    "general_hole_and_arity_rule": true,
+    "call_member_pipe_and_partial_application_coverage": true,
+    "capture_identity_preserved": true,
+    "single_evaluation_proved": true,
+    "left_to_right_evaluation_proved": true,
+    "nested_lambda_scope_proved": true,
+    "enumerated_roots": true,
+    "cleanup_proved": true,
+    "dynamic_preflight_proved": true,
+    "zero_ordinary_crossings": true,
+    "six_program_five_family_parity_repeated": true,
+    "full_fixture_parity_batched": true,
+    "production_selection_unchanged": true,
+    "execution_code_retained": false,
+    "compiler_changed": false,
+    "stdlib_changed": false,
+    "language_changed": false,
+    "wasm_changed": false
+  },
+  "required_next_lane": "M5PI-live-general-placeholder-expression-program-image-implementation"
+}

@@ -1,0 +1,1206 @@
+{
+  "schema_version": 1,
+  "kind": "able-v12-telemetry-semantic-differential-generated-helper-census",
+  "generated_at": "2026-08-03T04:10:55-05:00",
+  "decision": "no_production_candidate_three_unlike_material_witnesses_absent",
+  "breadth_gate": {
+    "required_unlike_material_applications": 3,
+    "observed_material_applications": [
+      "versioned_telemetry_pipeline",
+      "binary_event_log"
+    ],
+    "sampled_negative_control": "policy_record_dispatch",
+    "production_change_allowed": false
+  },
+  "telemetry_differential": {
+    "cpu_profile_runs_per_lane": 5,
+    "cpu_profile_processes_verified": 10,
+    "generated_mean_profiled_seconds": 2.4642698914,
+    "semantic_mean_profiled_seconds": 1.295821804,
+    "generated_to_semantic_profiled_mean_ratio": 1.9017042959095014,
+    "merged_cpu_samples_seconds": {
+      "generated": 12.16,
+      "semantic": 6.38
+    },
+    "generated_checked_arithmetic_flat_seconds": {
+      "checked_mul_signed": 2.88,
+      "divmod_signed": 1.98,
+      "checked_add_signed": 1.31,
+      "signed_bounds_inline": 0.38,
+      "combined": 6.55,
+      "combined_percent": 53.87
+    },
+    "semantic_checked_arithmetic_flat_seconds": {
+      "checked_mul_i64_inlined": 1.76,
+      "checked_add_i64_inlined": 0.76
+    },
+    "allocation_stats": {
+      "runs_per_lane": 3,
+      "generated": {
+        "allocated_bytes": 430787312,
+        "allocations": 13325303,
+        "gc_count": 160
+      },
+      "semantic": {
+        "allocated_bytes": 424667224,
+        "allocations": 13273879,
+        "gc_count_min": 120,
+        "gc_count_max": 121
+      },
+      "generated_minus_semantic": {
+        "allocated_bytes": 6120088,
+        "allocated_bytes_percent": 1.4411491290413414,
+        "allocations": 51424,
+        "allocations_percent": 0.3874074790044313
+      },
+      "nominal_sample_object_shape": "same_one_pointer_allocation_per_accepted_sample"
+    },
+    "inlining": {
+      "generated_checked_add_signed": "not_inlined_cost_232_budget_80",
+      "generated_checked_mul_signed": "not_inlined_cost_562_budget_80",
+      "generated_divmod_signed": "not_inlined_cost_452_budget_80",
+      "semantic_checked_add_i64": "inlined_cost_36",
+      "semantic_checked_mul_i64": "inlined_cost_65"
+    },
+    "text_and_assembly": {
+      "generated_main_bytes": 7189,
+      "semantic_calculate_bytes": 6167,
+      "generated_checked_add_signed_bytes": 261,
+      "generated_checked_mul_signed_bytes": 531,
+      "generated_divmod_signed_bytes": 455,
+      "generated_main_static_instructions": 1464,
+      "semantic_calculate_static_instructions": 1336,
+      "generated_main_static_calls": 118,
+      "semantic_calculate_static_calls": 66
+    },
+    "ssa": {
+      "generated_divmod_report_sha256": "4643e0bdf98d9319db0d3cc0252e61e27f700c1030df377832c93cc6fad9d11e",
+      "semantic_calculate_report_sha256": "5e432312f7bc75573ad4f59cb710008bbe980e48f267480614aed7196d55d0f1",
+      "finding": "generated_hot_path_retains_non_inlined_control_return_helpers_while_semantic_go_inlines_checked_add_and_mul"
+    }
+  },
+  "sampled_unlike_applications": {
+    "binary_event_log": {
+      "duration_class": "short_nonfloor",
+      "diagnostic_arguments": [
+        "events.bin",
+        "--profile"
+      ],
+      "runs": 20,
+      "all_verifiers_passed": true,
+      "mean_seconds": 0.2549608306,
+      "merged_cpu_samples_seconds": 4.92,
+      "checked_arithmetic_flat_seconds": 1.55,
+      "checked_arithmetic_flat_percent": 31.50,
+      "semantic_control_present": false,
+      "confounds": [
+        "HashMap",
+        "primitive_hashing",
+        "dynamic_value_conversion"
+      ]
+    },
+    "policy_record_dispatch": {
+      "duration_class": "short_nonfloor",
+      "diagnostic_arguments": [
+        "records.txt"
+      ],
+      "runs": 100,
+      "all_verifiers_passed": true,
+      "mean_seconds": 0.055893147289999986,
+      "merged_cpu_samples_seconds": 4.53,
+      "checked_arithmetic_flat_seconds": 0.04,
+      "checked_arithmetic_flat_percent": 0.88,
+      "dominant_owner": "Regex_NFA_and_allocation",
+      "semantic_control_present": false
+    }
+  },
+  "strict_artifacts": {
+    "versioned_telemetry_pipeline": {
+      "binary_sha256": "c50d99388857abd71656441ec34edf72a95c46b37f5164821f23e9b759d94d22",
+      "generated_go_sha256": "485159545a62259d5779a6e4d3e378cddf81ba72804c5054bf9e0620021e7963",
+      "dependencies": 96,
+      "interpreter_dependency": false
+    },
+    "binary_event_log": {
+      "binary_sha256": "ab27fe1671d5f5f1111d92834919fc905a227d5e9e690f39ae55a4868b0c4300",
+      "generated_go_sha256": "527a236c1b0caeeced149afe5da0bbd86e3c762ef58c4127cd893c2899311807",
+      "dependencies": 96,
+      "interpreter_dependency": false
+    },
+    "policy_record_dispatch": {
+      "binary_sha256": "374527bdabc612a3be3e34efbc65bb09da4f4e08124a3424db9005b07ce483cc",
+      "generated_go_sha256": "941e6ae5a74ae2e5c4a400a1898cb2ff3ca1f4d6ad3aeed47f281043ad1a32ec",
+      "dependencies": 96,
+      "interpreter_dependency": false
+    },
+    "semantic_telemetry_binary_sha256": "7f17b1e5947146285596ed36898a8c5a68e80cac7703f4553e1ff70a4a9840d9"
+  },
+  "static_census": {
+    "stable_products": 47,
+    "source_audit": "/home/david/sync/projects/able/v12/docs/perf-baselines/2026-08-03-comparator-equivalence-47-row-audit-no-go.json",
+    "method": "able-v12-stable-generated-checked-helper-static-census",
+    "rows": [
+      {
+        "able_to_public_go_ratio": 1.0837754328688858,
+        "able_to_semantic_go_ratio": 0.978313,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 1,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "fib",
+        "compiled_go_bytes": 3482731,
+        "compiled_go_sha256": "3eaf44e3c411f57f8e0a22817c5b43c97588eec0df54302a51d1e2c4a7ed8782",
+        "duration_class": "sustained",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/fib.able",
+        "source_sha256": "96683db985102a2ae6d82919b95c1da572febe499cccd2490971dcd9647019cd",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 1,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 0
+        }
+      },
+      {
+        "able_to_public_go_ratio": 1.001461922742316,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 1,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "binarytrees",
+        "compiled_go_bytes": 4027106,
+        "compiled_go_sha256": "26218f66fc66c9db6aaf1e34b2cca11ddf89054aeac7c62a8ba1d55ee5d64142",
+        "duration_class": "sustained",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/binarytrees.able",
+        "source_sha256": "b2e5cd3b3f439960e39e04b2da675321e9bc45c1b5d811bdb9d61069bb168eeb",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 1,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 0
+        }
+      },
+      {
+        "able_to_public_go_ratio": 1.2535816618911175,
+        "able_to_semantic_go_ratio": 1.044124,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 2,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "matrixmultiply",
+        "compiled_go_bytes": 3511219,
+        "compiled_go_sha256": "153ac9c84d1c4999f2b649c75656f409fed73ebe20d6442dc603b81e598eeefa",
+        "duration_class": "sustained",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/matrixmultiply.able",
+        "source_sha256": "ac3f407e202dd793db41431eb7b5b26e0c60472583e552624bad5ceca404c123",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 2,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 0
+        }
+      },
+      {
+        "able_to_public_go_ratio": 0.7154693080973599,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 1,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "quicksort",
+        "compiled_go_bytes": 4113193,
+        "compiled_go_sha256": "9491a578dd127058df8ef71b94c4ca5fd083d0f508ed773aaddc99e5e789b230",
+        "duration_class": "sustained",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/quicksort/quicksort.able",
+        "source_sha256": "13dc68cc43b87d80d21943a45ca24f0722614f3b151f2ed26ef4f1025b103338",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 1,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 0
+        }
+      },
+      {
+        "able_to_public_go_ratio": 2.3279489615854483,
+        "able_to_semantic_go_ratio": 1.044105564163909,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 2,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 2
+        },
+        "benchmark": "sudoku_masks",
+        "compiled_go_bytes": 4159743,
+        "compiled_go_sha256": "f6811044d5c6031b161ea51612fd66f9c45489e9eb7f223445f97ac653e21597",
+        "duration_class": "sustained",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/sudoku_masks/sudoku_masks.able",
+        "source_sha256": "222b321f579d7b2a84f4bc0fd379064a7ebe554bd83169782b28d04eaaab90e0",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 2,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 2
+        }
+      },
+      {
+        "able_to_public_go_ratio": 0.97444089456869,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 0,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "i_before_e",
+        "compiled_go_bytes": 4083453,
+        "compiled_go_sha256": "e7424c736d89c161aeac433872877b15fb978293eed96a2873e5c382a9480a6d",
+        "duration_class": "short_nonfloor",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/i_before_e/i_before_e.able",
+        "source_sha256": "4cabfaeebf777072eb41a2411a7b9467386be7fcb55303ede708d8da50f057d9",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 0,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 0
+        }
+      },
+      {
+        "able_to_public_go_ratio": 0.9205910888872302,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 0,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "base64",
+        "compiled_go_bytes": 1040348,
+        "compiled_go_sha256": "7f76ad22b5c9781bf8dcff7c3a3188ab4736b5b2617a3c02f4bd44ec1a28737a",
+        "duration_class": "sustained",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/base64/base64.able",
+        "source_sha256": "b4676ab1b4392ed4433d7a2ce57c7388907e4719494e6edce32728b071750108",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 0,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 0
+        }
+      },
+      {
+        "able_to_public_go_ratio": 8.526315789473685,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 39,
+          "__able_checked_mul_signed": 23,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 9
+        },
+        "benchmark": "binary_event_log",
+        "compiled_go_bytes": 4254688,
+        "compiled_go_sha256": "527a236c1b0caeeced149afe5da0bbd86e3c762ef58c4127cd893c2899311807",
+        "duration_class": "short_nonfloor",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/binary_event_log/binary_event_log.able",
+        "source_sha256": "658bf062ac063af7302544b1e9d2bc30d21c5c3b535e48634f40c20ba2c8d2ea",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 39,
+          "__able_checked_mul_signed": 23,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 9
+        }
+      },
+      {
+        "able_to_public_go_ratio": 0.44563390801020725,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 0,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "json",
+        "compiled_go_bytes": 4267649,
+        "compiled_go_sha256": "1f9e4bea8f2ad5a3693c4cf1efdd90799d94c343e4be2ea0e14c2306e8b1cab0",
+        "duration_class": "sustained",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/json/json.able",
+        "source_sha256": "84a895d80fee86e71b65c3614dc71088ef36d5a469b2756162007ee49d45b62a",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 0,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 0
+        }
+      },
+      {
+        "able_to_public_go_ratio": 0.8237459733087897,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 2,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 2
+        },
+        "benchmark": "monte_carlo_pi",
+        "compiled_go_bytes": 975755,
+        "compiled_go_sha256": "a28870be9ee03b95162127fd0fef17ec1c9d03ba33f9ab2b14403c504b69ea39",
+        "duration_class": "sustained",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/monte_carlo_pi/monte_carlo_pi.able",
+        "source_sha256": "9afb1620c5f41eed0b519e225cf7a7cc32e837ccfccd2e047d56175c1805aa0c",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 2,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 2
+        }
+      },
+      {
+        "able_to_public_go_ratio": 2.781065088757397,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 0,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "reverse_complement",
+        "compiled_go_bytes": 4130241,
+        "compiled_go_sha256": "836523607f7529f8edddf1ac3ae412f13b80255b734ae9da3d3c6fc86d61fe16",
+        "duration_class": "short_nonfloor",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/reverse_complement/reverse_complement.able",
+        "source_sha256": "4bd16d4b6c65362efc5b2515548f59686144553a91eadcc65a0cde6df537e5f9",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 0,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 0
+        }
+      },
+      {
+        "able_to_public_go_ratio": 25.278592375366568,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 0,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 2
+        },
+        "benchmark": "k_nucleotide",
+        "compiled_go_bytes": 4968632,
+        "compiled_go_sha256": "cb68d3d7666050f3605e51fb3671afbfc420bc327796e158b662461036459daf",
+        "duration_class": "short_nonfloor",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/k_nucleotide/k_nucleotide.able",
+        "source_sha256": "933749cb33f84a88274e010f7459d027be839a42162f0d559eca8a1920aa8a2a",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 2,
+          "__able_checked_mul_signed": 0,
+          "__able_checked_sub_signed": 22,
+          "__able_divmod_signed": 21
+        }
+      },
+      {
+        "able_to_public_go_ratio": 2.1822541966426856,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 1,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "nbody",
+        "compiled_go_bytes": 4341781,
+        "compiled_go_sha256": "7b4241db50298fab4ba50450aa39adc83520c672ae40e5fbd418e58b2788dc7b",
+        "duration_class": "short_nonfloor",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/nbody.able",
+        "source_sha256": "7d0cb3f9291be2577e7726e6868deaaf2399223acfe48a666226d7ac697f8e49",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 2,
+          "__able_checked_mul_signed": 1,
+          "__able_checked_sub_signed": 22,
+          "__able_divmod_signed": 19
+        }
+      },
+      {
+        "able_to_public_go_ratio": 1.2129695142584673,
+        "able_to_semantic_go_ratio": 0.7928328031151476,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 0,
+          "__able_checked_sub_signed": 9,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "tapelang_alphabet",
+        "compiled_go_bytes": 4182401,
+        "compiled_go_sha256": "9b893588849b0c9933b295e1870ef8543489372fece0c9692b5bb1b460d582e8",
+        "duration_class": "sustained",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/tapelang_alphabet/tapelang_alphabet.able",
+        "source_sha256": "426a40e33840f3a0e9e62d5f9b9519a6840edd2733b8031df6a280e4b782fdb8",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 0,
+          "__able_checked_sub_signed": 11,
+          "__able_divmod_signed": 0
+        }
+      },
+      {
+        "able_to_public_go_ratio": 2.533333333333333,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 0,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "distance_field",
+        "compiled_go_bytes": 1955193,
+        "compiled_go_sha256": "ab838dcf038b882d93e4890eb23c181aaacf3979e71524ed2490cb6cf428cb5c",
+        "duration_class": "short_nonfloor",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/distance_field/distance_field.able",
+        "source_sha256": "80f96ee942dafbf81b7e09edfc3410c3af37ed3190357fcf77c5d9641a30cf88",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 2,
+          "__able_checked_mul_signed": 0,
+          "__able_checked_sub_signed": 20,
+          "__able_divmod_signed": 19
+        }
+      },
+      {
+        "able_to_public_go_ratio": 3.2258064516129035,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 5,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 2
+        },
+        "benchmark": "fasta_generation",
+        "compiled_go_bytes": 3458940,
+        "compiled_go_sha256": "280b881bbc54a8aaebed6646645f331a1135c33faa5ad558388964ce698749ef",
+        "duration_class": "short_nonfloor",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/fasta_generation/fasta_generation.able",
+        "source_sha256": "7b30ce2139b20f4b30495a44e5afc99bb4ab664c2ec9e0817512784adcb06c0e",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 0,
+          "__able_checked_mul_signed": 5,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 2
+        }
+      },
+      {
+        "able_to_public_go_ratio": 6.666666666666667,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 2,
+          "__able_checked_mul_signed": 1,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "word_frequency",
+        "compiled_go_bytes": 4549319,
+        "compiled_go_sha256": "924da4fa84d98396ce9eaefeffeb96fd6f23d3baf3044a8997c705b1ce2ad10a",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/word_frequency/word_frequency.able",
+        "source_sha256": "ad6e5d39c1685931dfb7b86fb7ce2afe783a1088ffc646a5482540606cd79a3f",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 2,
+          "__able_checked_mul_signed": 1,
+          "__able_checked_sub_signed": 3,
+          "__able_divmod_signed": 0
+        }
+      },
+      {
+        "able_to_public_go_ratio": 8.035714285714285,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 2,
+          "__able_checked_mul_signed": 1,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "lexical_rollup",
+        "compiled_go_bytes": 4664872,
+        "compiled_go_sha256": "8a476511ba38780891a810230ba8cc9b3f0dadcfae443ec31c9f42f45377b0f7",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/lexical_rollup/lexical_rollup.able",
+        "source_sha256": "567a239892f4f6b00e5d61e4d262857ff14687c31e16cd1d390d9e9dfb6b3159",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 2,
+          "__able_checked_mul_signed": 1,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 0
+        }
+      },
+      {
+        "able_to_public_go_ratio": 6.133333333333334,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 2,
+          "__able_checked_mul_signed": 1,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "channel_rollup",
+        "compiled_go_bytes": 4889864,
+        "compiled_go_sha256": "4470f81691a0b70953ea3d19bc2cd5de6a87c3c8b86553817c74a6e6d2947d6e",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/channel_rollup/channel_rollup.able",
+        "source_sha256": "cc7ddd6dca16348087e17b89f07a30afa536750d088606744f9c22ce0704808a",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 2,
+          "__able_checked_mul_signed": 1,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 0
+        }
+      },
+      {
+        "able_to_public_go_ratio": 9.0,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 6,
+          "__able_checked_mul_signed": 4,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 1
+        },
+        "benchmark": "future_await_race",
+        "compiled_go_bytes": 1155225,
+        "compiled_go_sha256": "ea0bb57615d7bc51b257d5942025088954e83c462c9e09ad7bdffeb2c0eae1b5",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/future_await_race/future_await_race.able",
+        "source_sha256": "7950a425ac6225a577d7c234395ee4293d5c89c2ddfcb19fd87732e8d4d0335b",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 6,
+          "__able_checked_mul_signed": 4,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 1
+        }
+      },
+      {
+        "able_to_public_go_ratio": 7.4576271186440675,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 12,
+          "__able_checked_mul_signed": 4,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 2
+        },
+        "benchmark": "mutex_ledger",
+        "compiled_go_bytes": 1590153,
+        "compiled_go_sha256": "09c2e0153c95ba9dfa169c9b754e7b2ca26feb09f36a1b2876726be13a10ae63",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/mutex_ledger/mutex_ledger.able",
+        "source_sha256": "2975ac5ae318fd528fd353ee8846f4cb86104e8525a43c2aa1c31e05dfdb1a61",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 12,
+          "__able_checked_mul_signed": 6,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 2
+        }
+      },
+      {
+        "able_to_public_go_ratio": 9.019607843137255,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 12,
+          "__able_checked_mul_signed": 4,
+          "__able_checked_sub_signed": 1,
+          "__able_divmod_signed": 2
+        },
+        "benchmark": "mutex_work_queue",
+        "compiled_go_bytes": 1615221,
+        "compiled_go_sha256": "6ba57a7c82270869780f6333e91e23f232aac09104690b051dfb865841013c0f",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/mutex_work_queue/mutex_work_queue.able",
+        "source_sha256": "8341715e210cd8342a49c32dd2d9ba01331f893b680e8a418f5ee2542a456113",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 12,
+          "__able_checked_mul_signed": 6,
+          "__able_checked_sub_signed": 3,
+          "__able_divmod_signed": 2
+        }
+      },
+      {
+        "able_to_public_go_ratio": 12.115384615384617,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 3,
+          "__able_checked_mul_signed": 2,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "regex_suffix_audit",
+        "compiled_go_bytes": 8034646,
+        "compiled_go_sha256": "3eff0c294f0209e28eaff6b6199c2ad710b600559d8b9a65de607d464bed62d1",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/regex_suffix_audit/regex_suffix_audit.able",
+        "source_sha256": "7f8a1b031ae20c9af490cd21ac9846ea472b43c62cd082b22cb6e600fea2c5fe",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 3,
+          "__able_checked_mul_signed": 3,
+          "__able_checked_sub_signed": 18,
+          "__able_divmod_signed": 3
+        }
+      },
+      {
+        "able_to_public_go_ratio": 10.701754385964911,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 4,
+          "__able_checked_mul_signed": 3,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "regex_set_audit",
+        "compiled_go_bytes": 8021800,
+        "compiled_go_sha256": "291ca0312a68fbb01d7fa1121be655cb5e146f21ff0472af1d3367eef260ec8b",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/regex_set_audit/regex_set_audit.able",
+        "source_sha256": "124fcfb1435ab1160adff38f7d50ba442c22b4d63cce25fa06e7799a26458b9b",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 4,
+          "__able_checked_mul_signed": 4,
+          "__able_checked_sub_signed": 18,
+          "__able_divmod_signed": 3
+        }
+      },
+      {
+        "able_to_public_go_ratio": 10.600000000000001,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 6,
+          "__able_checked_mul_signed": 4,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "log_routing_redaction",
+        "compiled_go_bytes": 8055335,
+        "compiled_go_sha256": "ad3df946235c7536344b6342ac5f6dd45c21b06010e45921d1ba1e5e13066c96",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/log_routing_redaction/log_routing_redaction.able",
+        "source_sha256": "958ad9cdee6f91694757dbca9748e6f23bff84340e52e0e1375589726be0629b",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 6,
+          "__able_checked_mul_signed": 5,
+          "__able_checked_sub_signed": 18,
+          "__able_divmod_signed": 3
+        }
+      },
+      {
+        "able_to_public_go_ratio": 12.115384615384617,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 3,
+          "__able_checked_mul_signed": 2,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 2
+        },
+        "benchmark": "unicode_scalar_pipeline",
+        "compiled_go_bytes": 3207201,
+        "compiled_go_sha256": "389e398f032183808dc7e408f3a14df7c02244ba6a20fdb5141f8d539f4238f3",
+        "duration_class": "short_nonfloor",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/unicode_scalar_pipeline/unicode_scalar_pipeline.able",
+        "source_sha256": "9ff36de9cbdd1e2b1138611fc20453e0803e3f8734769a30929eb52528ab7bdb",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 3,
+          "__able_checked_mul_signed": 2,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 2
+        }
+      },
+      {
+        "able_to_public_go_ratio": 14.105263157894738,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 12,
+          "__able_checked_mul_signed": 7,
+          "__able_checked_sub_signed": 1,
+          "__able_divmod_signed": 3
+        },
+        "benchmark": "inventory_reconciliation",
+        "compiled_go_bytes": 1885515,
+        "compiled_go_sha256": "0fd08ce6f1f263e01175da92d3f01610291016863d89586aa6cde1dc0c6fe66c",
+        "duration_class": "short_nonfloor",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/inventory_reconciliation/inventory_reconciliation.able",
+        "source_sha256": "16c408486e1f3fb1003c795b5ed0ee63b310cd2fecba4a85d9b4081c381e8d9f",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 12,
+          "__able_checked_mul_signed": 7,
+          "__able_checked_sub_signed": 4,
+          "__able_divmod_signed": 3
+        }
+      },
+      {
+        "able_to_public_go_ratio": 9.347826086956522,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 5,
+          "__able_checked_mul_signed": 5,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 7
+        },
+        "benchmark": "option_result_config",
+        "compiled_go_bytes": 1196353,
+        "compiled_go_sha256": "fc73c58beed32c4dcb8043da33751233136b995250b98f7fdce9c73b3ac57013",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/option_result_config/option_result_config.able",
+        "source_sha256": "9a0cd261ba89aad1fe1cea7da9ce78bdf356a350151ba7f17277ed5a125d7c48",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 5,
+          "__able_checked_mul_signed": 5,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 7
+        }
+      },
+      {
+        "able_to_public_go_ratio": 7.808219178082193,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 11,
+          "__able_checked_mul_signed": 3,
+          "__able_checked_sub_signed": 1,
+          "__able_divmod_signed": 0
+        },
+        "benchmark": "concurrent_text_index",
+        "compiled_go_bytes": 5295900,
+        "compiled_go_sha256": "ce11f854ceb41d182497386baeb7d2fe905a5a9dc623f83b34b9d1ef051a76fa",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_text_index/concurrent_text_index.able",
+        "source_sha256": "5a2429f00e30e21af242850073e6e8c24d4022b8cad9bc7aee5e6e7860999eef",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 11,
+          "__able_checked_mul_signed": 3,
+          "__able_checked_sub_signed": 4,
+          "__able_divmod_signed": 0
+        }
+      },
+      {
+        "able_to_public_go_ratio": 16.73076923076923,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 24,
+          "__able_checked_mul_signed": 8,
+          "__able_checked_sub_signed": 1,
+          "__able_divmod_signed": 7
+        },
+        "benchmark": "validated_job_pipeline",
+        "compiled_go_bytes": 4804003,
+        "compiled_go_sha256": "2dbbf22bdb7ee87142048b0f5d1512740f3d450415fb530c53251ae157e81b9e",
+        "duration_class": "short_nonfloor",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/validated_job_pipeline/validated_job_pipeline.able",
+        "source_sha256": "792dd2fbf2d09643082e523999f768745eb5c08af64f2b747e82901e3fe4bd8e",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 24,
+          "__able_checked_mul_signed": 8,
+          "__able_checked_sub_signed": 3,
+          "__able_divmod_signed": 7
+        }
+      },
+      {
+        "able_to_public_go_ratio": 8.225806451612904,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 25,
+          "__able_checked_mul_signed": 11,
+          "__able_checked_sub_signed": 5,
+          "__able_divmod_signed": 9
+        },
+        "benchmark": "dependency_wave_validation",
+        "compiled_go_bytes": 2374427,
+        "compiled_go_sha256": "8acc1060f72e338e34b5d08375b1fc9cc35d0414cf78624369286f967dd7464e",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/dependency_wave_validation/dependency_wave_validation.able",
+        "source_sha256": "7d200dbe3ee867e95668ae8c74a2e45893f4d369db6bf00962363348dc632a50",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 25,
+          "__able_checked_mul_signed": 11,
+          "__able_checked_sub_signed": 8,
+          "__able_divmod_signed": 9
+        }
+      },
+      {
+        "able_to_public_go_ratio": 8.360655737704919,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 35,
+          "__able_checked_mul_signed": 23,
+          "__able_checked_sub_signed": 3,
+          "__able_divmod_signed": 10
+        },
+        "benchmark": "concurrent_event_routing",
+        "compiled_go_bytes": 5445649,
+        "compiled_go_sha256": "545f4fc45d76159e4d3d0c12bfa2b120070faf8625890a179c1132beec4eca64",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_event_routing/concurrent_event_routing.able",
+        "source_sha256": "23d12e189b92ee44f83917df8a8fa8a84f2ab77242f9785474df345fbe5e274b",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 35,
+          "__able_checked_mul_signed": 23,
+          "__able_checked_sub_signed": 6,
+          "__able_divmod_signed": 10
+        }
+      },
+      {
+        "able_to_public_go_ratio": 8.444444444444445,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 19,
+          "__able_checked_mul_signed": 9,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 4
+        },
+        "benchmark": "concurrent_document_pipeline",
+        "compiled_go_bytes": 4765158,
+        "compiled_go_sha256": "ff0d68070f7740406bd7157cfa016da2fe084d817410a0681797b15446f418f0",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_document_pipeline/concurrent_document_pipeline.able",
+        "source_sha256": "5c5d8a577a404fdc73e355a9b8997ff36acd04e8ca974e07bde0729e78a7dc16",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 19,
+          "__able_checked_mul_signed": 9,
+          "__able_checked_sub_signed": 4,
+          "__able_divmod_signed": 4
+        }
+      },
+      {
+        "able_to_public_go_ratio": 7.118644067796611,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 27,
+          "__able_checked_mul_signed": 15,
+          "__able_checked_sub_signed": 4,
+          "__able_divmod_signed": 14
+        },
+        "benchmark": "concurrent_stencil_reduction",
+        "compiled_go_bytes": 4813452,
+        "compiled_go_sha256": "b610d63d6dc4af74494a6ca9215f7887e1332340ae90b23af511badb9e145171",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_stencil_reduction/concurrent_stencil_reduction.able",
+        "source_sha256": "db33fbbe0624cda3958b64f1fb51a07e950a023ca480b3469f1b09215f22501a",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 27,
+          "__able_checked_mul_signed": 15,
+          "__able_checked_sub_signed": 6,
+          "__able_divmod_signed": 14
+        }
+      },
+      {
+        "able_to_public_go_ratio": 5.915492957746479,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 45,
+          "__able_checked_mul_signed": 24,
+          "__able_checked_sub_signed": 7,
+          "__able_divmod_signed": 27
+        },
+        "benchmark": "concurrent_signal_dispatch",
+        "compiled_go_bytes": 4882202,
+        "compiled_go_sha256": "dd06925fd07fa93f36d7d2b02185b8459972d3b4faa8cb1dac8482c96e7d6b2e",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_signal_dispatch/concurrent_signal_dispatch.able",
+        "source_sha256": "79d9f7945ab5278b5725a0c28ee1e1bdf66a81530f95777c6478e9efa01d63d0",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 45,
+          "__able_checked_mul_signed": 24,
+          "__able_checked_sub_signed": 9,
+          "__able_divmod_signed": 27
+        }
+      },
+      {
+        "able_to_public_go_ratio": 7.187499999999999,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 39,
+          "__able_checked_mul_signed": 20,
+          "__able_checked_sub_signed": 7,
+          "__able_divmod_signed": 22
+        },
+        "benchmark": "concurrent_transform_chain",
+        "compiled_go_bytes": 4856313,
+        "compiled_go_sha256": "feb29abf2d685efe2f54da5e9c2afcf2cd3a89318d398b07da58382a9136c12f",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_transform_chain/concurrent_transform_chain.able",
+        "source_sha256": "378d0a572c0a23d65a80d7681c6309ee0eb1e147cdd2e3442ce628ca04c40027",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 39,
+          "__able_checked_mul_signed": 20,
+          "__able_checked_sub_signed": 9,
+          "__able_divmod_signed": 22
+        }
+      },
+      {
+        "able_to_public_go_ratio": 7.115384615384615,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 68,
+          "__able_checked_mul_signed": 49,
+          "__able_checked_sub_signed": 12,
+          "__able_divmod_signed": 12
+        },
+        "benchmark": "concurrent_audio_voices",
+        "compiled_go_bytes": 4207564,
+        "compiled_go_sha256": "4521bd8b144d04f9f2e18c3e09ebfaebfb21010afd2ff97678efe30ba5b59919",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_audio_voices/concurrent_audio_voices.able",
+        "source_sha256": "b6a5d1e0d2901bd3341b02d1f3445601ef05670cb2442c9f706305f4ec8b7cad",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 68,
+          "__able_checked_mul_signed": 49,
+          "__able_checked_sub_signed": 14,
+          "__able_divmod_signed": 12
+        }
+      },
+      {
+        "able_to_public_go_ratio": 8.409090909090908,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 75,
+          "__able_checked_mul_signed": 56,
+          "__able_checked_sub_signed": 3,
+          "__able_divmod_signed": 7
+        },
+        "benchmark": "concurrent_packet_codecs",
+        "compiled_go_bytes": 4267576,
+        "compiled_go_sha256": "3b676c7a63c2ef6f6dcb840b770fa340d69fefbd5f6b969c978d6fbd1cac158a",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_packet_codecs/concurrent_packet_codecs.able",
+        "source_sha256": "2184c24ec515d57551c57440c9351b58cb4a43c1824e5f1df43e839b3de57481",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 75,
+          "__able_checked_mul_signed": 56,
+          "__able_checked_sub_signed": 5,
+          "__able_divmod_signed": 7
+        }
+      },
+      {
+        "able_to_public_go_ratio": 8.26086956521739,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 64,
+          "__able_checked_mul_signed": 34,
+          "__able_checked_sub_signed": 19,
+          "__able_divmod_signed": 16
+        },
+        "benchmark": "concurrent_scene_tiles",
+        "compiled_go_bytes": 4196999,
+        "compiled_go_sha256": "62dce86b8ff83765b2b26c972f54327464518eb1eece038138cda30c6e61c62b",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_scene_tiles/concurrent_scene_tiles.able",
+        "source_sha256": "dd1b5c6eb972af1480eb87bca3096672e44280e3c8c473df95942c3f06ada71f",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 64,
+          "__able_checked_mul_signed": 34,
+          "__able_checked_sub_signed": 21,
+          "__able_divmod_signed": 16
+        }
+      },
+      {
+        "able_to_public_go_ratio": 7.3999999999999995,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 83,
+          "__able_checked_mul_signed": 56,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 21
+        },
+        "benchmark": "concurrent_tree_folds",
+        "compiled_go_bytes": 4234652,
+        "compiled_go_sha256": "0c39b58140490faafe9a3a97ec97dd92345b9b172c04fba8ac9c387c62d982b9",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_tree_folds/concurrent_tree_folds.able",
+        "source_sha256": "521a80923670cdbf78d12110adb8e7b8fc4aa540ac1aea39133f029aa6b2e321",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 83,
+          "__able_checked_mul_signed": 56,
+          "__able_checked_sub_signed": 4,
+          "__able_divmod_signed": 21
+        }
+      },
+      {
+        "able_to_public_go_ratio": 8.085106382978722,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 70,
+          "__able_checked_mul_signed": 42,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 22
+        },
+        "benchmark": "concurrent_state_machines",
+        "compiled_go_bytes": 4154252,
+        "compiled_go_sha256": "1b8613eb000529e57fe549e057c6acd711e5bffad050fef84dc57a32c3da102a",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_state_machines/concurrent_state_machines.able",
+        "source_sha256": "a8270e45edd0da619ec0c49ff1c09bf80a920e37ceff046e1887963059ea221e",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 70,
+          "__able_checked_mul_signed": 42,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 22
+        }
+      },
+      {
+        "able_to_public_go_ratio": 8.135593220338983,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 42,
+          "__able_checked_mul_signed": 21,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 21
+        },
+        "benchmark": "concurrent_stateful_pipeline",
+        "compiled_go_bytes": 4160123,
+        "compiled_go_sha256": "c303336e9bd76173f8e96fd88e5396fe26efe49f288e0188f69bf94e545d83d0",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/concurrent_stateful_pipeline/concurrent_stateful_pipeline.able",
+        "source_sha256": "99c6ecfb4eccd2c93925701f8a9845a53de88b9ac042ba6d34517ca073922bf5",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 42,
+          "__able_checked_mul_signed": 21,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 21
+        }
+      },
+      {
+        "able_to_public_go_ratio": 7.272727272727273,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 35,
+          "__able_checked_mul_signed": 21,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 9
+        },
+        "benchmark": "manifest_normalization",
+        "compiled_go_bytes": 4236637,
+        "compiled_go_sha256": "95f97bb25b62770b65e1bbe599bdc3aba6e0ef32f3edbea71ac3a9ce218920c5",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/manifest_normalization/manifest_normalization.able",
+        "source_sha256": "4738af1fb5aabcdafd7581c2b84289824d6bf0a5dae779e70f4db6746f63aec9",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 35,
+          "__able_checked_mul_signed": 21,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 9
+        }
+      },
+      {
+        "able_to_public_go_ratio": 16.20689655172414,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 33,
+          "__able_checked_mul_signed": 22,
+          "__able_checked_sub_signed": 1,
+          "__able_divmod_signed": 10
+        },
+        "benchmark": "policy_record_dispatch",
+        "compiled_go_bytes": 8217463,
+        "compiled_go_sha256": "8ff67118dada3fea4be2d4acbc56ad6c30bc0ea4f1d7ad139da72c1ec65519aa",
+        "duration_class": "short_nonfloor",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/policy_record_dispatch/policy_record_dispatch.able",
+        "source_sha256": "cd6089f205ff542c9c9c07c5526d47b9fc4287f9fd9c7081947d363610ec5263",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 33,
+          "__able_checked_mul_signed": 23,
+          "__able_checked_sub_signed": 19,
+          "__able_divmod_signed": 13
+        }
+      },
+      {
+        "able_to_public_go_ratio": 6.329113924050633,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 26,
+          "__able_checked_mul_signed": 14,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 5
+        },
+        "benchmark": "transaction_ledger_audit",
+        "compiled_go_bytes": 4670124,
+        "compiled_go_sha256": "cbdb4332afbd771b27fbed03819996dd7f589e3a0b81efda8927587ae7880e6d",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/transaction_ledger_audit/transaction_ledger_audit.able",
+        "source_sha256": "efed16e88aed7c6b9d4b7aef115eb1274824c5b725bbdbf845993218c9273738",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 26,
+          "__able_checked_mul_signed": 14,
+          "__able_checked_sub_signed": 5,
+          "__able_divmod_signed": 5
+        }
+      },
+      {
+        "able_to_public_go_ratio": 7.34375,
+        "able_to_semantic_go_ratio": null,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 23,
+          "__able_checked_mul_signed": 15,
+          "__able_checked_sub_signed": 0,
+          "__able_divmod_signed": 11
+        },
+        "benchmark": "generic_slot_buffer",
+        "compiled_go_bytes": 1708511,
+        "compiled_go_sha256": "b1d64c7b1896d83b1c877c375b37c77b7300fd8fc1f8c51dcd54e720fa75a1ea",
+        "duration_class": "empirical_floor_dominated",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/generic_slot_buffer/generic_slot_buffer.able",
+        "source_sha256": "6309f10f16478b34efaa12fb292b24cc22db7bbc700e6f77e4403b32dd37697b",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 23,
+          "__able_checked_mul_signed": 15,
+          "__able_checked_sub_signed": 2,
+          "__able_divmod_signed": 11
+        }
+      },
+      {
+        "able_to_public_go_ratio": 10.57366362451108,
+        "able_to_semantic_go_ratio": 1.9510642616276628,
+        "application_origin_helper_calls": {
+          "__able_checked_add_signed": 37,
+          "__able_checked_mul_signed": 24,
+          "__able_checked_sub_signed": 1,
+          "__able_divmod_signed": 17
+        },
+        "benchmark": "versioned_telemetry_pipeline",
+        "compiled_go_bytes": 4019962,
+        "compiled_go_sha256": "485159545a62259d5779a6e4d3e378cddf81ba72804c5054bf9e0620021e7963",
+        "duration_class": "sustained",
+        "source_path": "/home/david/sync/projects/able/v12/examples/benchmarks/versioned_telemetry_pipeline/versioned_telemetry_pipeline.able",
+        "source_sha256": "8701c4502963c99452439b882584aef3c8ea6b64bea024ae29447f75f9e6de20",
+        "whole_product_helper_calls": {
+          "__able_checked_add_signed": 37,
+          "__able_checked_mul_signed": 24,
+          "__able_checked_sub_signed": 3,
+          "__able_divmod_signed": 17
+        }
+      }
+    ]
+  },
+  "evidence_hashes": {
+    "telemetry_profile_runs": "d364dfee65bea4d13fe6b666c9d9ad83845b73a8e2745d93a497a40942d9df2c",
+    "telemetry_generated_cpu_profile": "11a69fc78e290e5774454f02a8eae518ff1808a9e504c224141a2e037840ff8a",
+    "telemetry_semantic_cpu_profile": "4bb9c4ca93fb433633de7314f7604ef0c29c2eb86b51df8312c481941d0ebaef",
+    "generated_helper_census": "e0a07b4d3af1d235a025506b4ef772d52420ffa04b365d7b3ef5eeb5571dd35c",
+    "binary_event_cpu_profile": "5f82ffe22502e1f7c04bc9297b4b95683bfa0587385007cd88142e35aa59b681",
+    "policy_record_cpu_profile": "d287e1b3effbe896f8d9cda62ee70137f5037a3cb47e8ce80f14c4de7470be09"
+  },
+  "verification": {
+    "semantic_control_tests": "passed",
+    "semantic_control_suite_elapsed_seconds": 0.651,
+    "profiler_focused_test_elapsed_seconds": 0.014,
+    "strict_products_public_verifier": "passed",
+    "spec_sha256": "2dbcd78914900066394fb363ecd9a66182504a056aa7e1834b0c510b04c411c1"
+  },
+  "safety": {
+    "workspace": "/var/tmp/able-v12-telemetry-differential-20260803.0iLipv",
+    "disk_backed": true,
+    "ram_backed_tmp_used": false,
+    "build_memory_high": "4G",
+    "build_memory_max": "6G",
+    "go_memory_limit": "1GiB",
+    "build_parallelism": 1,
+    "workspace_kib_before_cleanup": 2263388,
+    "workspace_removed_after_publication": true,
+    "workspace_removal_recoverable": false
+  }
+}

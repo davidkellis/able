@@ -17,14 +17,14 @@ proxy, not as a promised JIT result or a mathematical bound.
 | Measure | Result |
 | --- | ---: |
 | Common selected applications | 66 |
-| Proxy target meets | 42 |
-| Proxy target misses | 24 |
-| Current bytecode target excess | 268.726526s |
-| Proxy target excess | 12.570211s |
-| Target excess removed by proxy | 95.32% |
+| Proxy target meets | 41 |
+| Proxy target misses | 25 |
+| Current bytecode target excess | 238.689368s |
+| Proxy target excess | 14.936211s |
+| Target excess removed by proxy | 93.74% |
 
 Native-equivalent execution would be transformative, but it is not sufficient
-for the product target: 24 of 66 rows still miss when replaced wholesale by
+for the product target: 25 of 66 rows still miss when replaced wholesale by
 the current compiled engine. Concurrency, regex, text/map, nominal, and several
 control-heavy rows therefore also depend on compiler/runtime improvements.
 
@@ -36,10 +36,10 @@ only an equal-cost reach-sizing model. It cannot prove a speedup.
 
 | Application | Family | Instruction share | Required fraction to target | Modeled target ratio | Excess removed | Material? |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| `monte_carlo_pi` | stochastic-numeric | 41.79% | 52.76% | 1.21x | 79.22% | yes |
-| `rms_norm` | float-array | 11.76% | 91.14% | 9.28x | 12.91% | no |
-| `fixed_width_128` | wide-numeric | 6.62% | 96.89% | 23.37x | 6.83% | no |
-| `future_await_race` | concurrency | 48.20% | 96.51% | 3.10x | 49.94% | yes |
+| `monte_carlo_pi` | stochastic-numeric | 41.79% | 45.16% | 1.06x | 92.55% | yes |
+| `rms_norm` | float-array | 11.76% | 88.84% | 7.51x | 13.24% | no |
+| `fixed_width_128` | wide-numeric | 6.62% | 96.76% | 22.51x | 6.84% | no |
+| `future_await_race` | concurrency | 48.20% | 102.01% | 2.99x | 47.25% | yes |
 
 Only Monte Carlo Pi clears the predeclared 25% target-excess reduction gate.
 RMS Norm and Fixed Width 128 require roughly 84% and 98% compiled-equivalent
@@ -57,12 +57,12 @@ equal-cost reach models, not performance measurements.
 
 | Application | Family | Hottest program | Program share | Primitive share | Max primitive span | Hottest-program excess removed | Contract eligible? |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| `fixed_width_128` | wide-numeric | `ordered_select_checksum` | 46.74% | 34.38% | 7 | 48.24% | no |
-| `distance_field` | float-numeric | `main` | 56.41% | 35.90% | 4 | 59.09% | no |
-| `concurrent_event_routing` | concurrency-text | `split` | 38.50% | 35.16% | 4 | 38.67% | no |
-| `word_frequency` | text-map | `split` | 40.23% | 35.09% | 4 | 40.05% | no |
-| `array_slice_window` | array-iterator | `rolling_checksum` | 63.49% | 34.71% | 6 | 62.84% | no |
-| `reverse_complement` | byte-text | `reverse_complement_fasta` | 53.41% | 43.40% | 4 | 53.24% | no |
+| `fixed_width_128` | wide-numeric | `ordered_select_checksum` | 46.74% | 34.38% | 7 | 48.30% | no |
+| `distance_field` | float-numeric | `main` | 56.41% | 35.90% | 4 | 59.54% | no |
+| `concurrent_event_routing` | concurrency-text | `split` | 38.50% | 35.16% | 4 | 38.51% | no |
+| `word_frequency` | text-map | `split` | 40.23% | 35.09% | 4 | 39.86% | no |
+| `array_slice_window` | array-iterator | `rolling_checksum` | 63.49% | 34.71% | 6 | 64.11% | no |
+| `reverse_complement` | byte-text | `reverse_complement_fasta` | 53.41% | 43.40% | 4 | 53.32% | no |
 
 Work is coarse enough by source function—the hottest program owns roughly
 38% to 63% of instructions—but not by the pointer-free leaf execution unit.

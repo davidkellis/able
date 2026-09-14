@@ -1,0 +1,146 @@
+{
+  "kind": "able-semanticruntime-m5cf-general-implicit-member-expression-feasibility",
+  "schema_version": 1,
+  "decision": "authorize-live-general-implicit-member-expression-program-image-implementation",
+  "production_selection_changed": false,
+  "live_route_retained": false,
+  "starting_gap": {
+    "m5pi_owner": "ast-node-implicitmemberexpression",
+    "reachable_occurrences": 9,
+    "programs": 6,
+    "fixture_families": 5,
+    "category": "unsupported-ast-node",
+    "detail": "unsupported AST node ImplicitMemberExpression",
+    "corpus_unchanged": {
+      "inventoried_fixtures": 284,
+      "flow_functions": 29121,
+      "preflight_functions": 136,
+      "reachable_rejections": 85,
+      "unreachable_rejections": 51
+    }
+  },
+  "model": {
+    "sources": [
+      "v12/interpreters/go/internal/semanticruntime/implicit_member_model_test.go",
+      "v12/interpreters/go/internal/semanticruntime/implicit_member_model_codec_test.go",
+      "v12/interpreters/go/internal/semanticruntime/implicit_member_inventory_test.go"
+    ],
+    "members": 6,
+    "instructions": 35,
+    "functions": 9,
+    "static_sites": 9,
+    "dynamic_sites": 1,
+    "numeric_nominal_receiver_types": 3,
+    "receiver_sources": 2,
+    "deterministic_binary_round_trip": true,
+    "records": [
+      "numeric nominal field and method records",
+      "numeric flow instruction and function-window records",
+      "numeric implicit-receiver sites selecting first parameter or pipe subject"
+    ],
+    "representation": {
+      "receiver_binding": "existing shared BindingCell layout",
+      "nominal_values": "existing shared StructDefinition and StructInstance layouts",
+      "nested_capture": "existing shared Function and Environment layouts referencing the same receiver BindingCell",
+      "primitive_values": "immediate semantic cells",
+      "named_type_discrimination": false,
+      "container_specific_record": false,
+      "ast_or_legacy_value_field": false,
+      "go_callback_field": false,
+      "any_field": false
+    },
+    "prohibited_abi_field_types": {
+      "ast_pointer": 0,
+      "runtime_value": 0,
+      "legacy_environment": 0,
+      "go_function": 0,
+      "any": 0,
+      "container_name": 0
+    },
+    "ordinary_crossings_per_run": 0
+  },
+  "semantic_proofs": {
+    "receiver_binding": {
+      "function_first_parameter_evaluated_once": true,
+      "pipe_subject_evaluated_once": true,
+      "method_self_uses_parameter_zero_binding": true,
+      "standalone_function_uses_parameter_zero_binding": true,
+      "proved": true
+    },
+    "nominal_member_resolution": {
+      "field_reads_use_numeric_member_records": true,
+      "field_writes_use_the_same_numeric_member_records": true,
+      "method_dispatch_uses_numeric_method_target": true,
+      "three_unrelated_numeric_receiver_types": true,
+      "iterator_adjacent_method_context": true,
+      "proved": true
+    },
+    "assignment_and_capture": {
+      "rhs_read_add_store_order": true,
+      "assignment_returns_updated_value": true,
+      "receiver_object_id_unchanged": true,
+      "captured_binding_object_id_unchanged": true,
+      "captured_receiver_observes_mutation": true,
+      "proved": true
+    },
+    "dynamic_preflight": {
+      "dynamic_sites": 1,
+      "executable": false,
+      "receiver_expressions_evaluated": 0,
+      "objects_allocated": 0,
+      "required_action": "pre-start legacy instance selection",
+      "proved": true
+    },
+    "roots_and_cleanup": {
+      "invocation_bindings_and_registers_are_enumerated": true,
+      "captured_receiver_binding_is_enumerated": true,
+      "all_external_roots_closed": true,
+      "live_objects_after_collection": 0,
+      "proved": true
+    }
+  },
+  "unlike_fixture_gate": {
+    "repeated_parity_runs": 3,
+    "distinct_programs": 6,
+    "distinct_families": 5,
+    "programs": [
+      "06_01_compiler_method_call",
+      "06_01_compiler_pipe",
+      "07_04_trailing_lambda_method_syntax",
+      "07_05_partial_application",
+      "07_06_shorthand_member_placeholder_lambdas",
+      "07_07_bytecode_implicit_iterator"
+    ],
+    "treewalker_bytecode_parity": true
+  },
+  "benchmark_disposition": {
+    "production_admission_changed": false,
+    "comparison_required": false,
+    "performance_claim": false
+  },
+  "gates": {
+    "exact_residual_census_inventoried": true,
+    "one_general_implicit_member_owner": true,
+    "ast_free_numeric_records": true,
+    "deterministic_encoding": true,
+    "first_parameter_and_pipe_receiver_sources": true,
+    "ordinary_nominal_member_resolution": true,
+    "read_write_method_and_iterator_contexts": true,
+    "single_receiver_evaluation_proved": true,
+    "assignment_order_and_identity_proved": true,
+    "capture_identity_preserved": true,
+    "enumerated_roots": true,
+    "cleanup_proved": true,
+    "dynamic_preflight_proved": true,
+    "zero_ordinary_crossings": true,
+    "six_program_five_family_parity_repeated": true,
+    "full_fixture_parity_batched": true,
+    "production_selection_unchanged": true,
+    "execution_code_retained": false,
+    "compiler_changed": false,
+    "stdlib_changed": false,
+    "language_changed": false,
+    "wasm_changed": false
+  },
+  "required_next_lane": "M5CI-live-general-implicit-member-expression-program-image-implementation"
+}

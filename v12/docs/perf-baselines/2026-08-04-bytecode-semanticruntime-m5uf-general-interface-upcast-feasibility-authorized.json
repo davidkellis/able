@@ -1,0 +1,167 @@
+{
+  "kind": "able-semanticruntime-m5uf-general-interface-upcast-feasibility",
+  "schema_version": 1,
+  "decision": "authorize-live-general-interface-upcast-program-image-implementation",
+  "production_selection_changed": false,
+  "live_route_retained": false,
+  "starting_gap": {
+    "m5mi_owner": "interface-existential-upcast",
+    "reachable_occurrences": 10,
+    "programs": 10,
+    "fixture_families": 10,
+    "category": "incompatible-register-move",
+    "all_current_occurrences_are_concrete_to_interface_moves": true,
+    "corpus_unchanged": {
+      "inventoried_fixtures": 284,
+      "flow_functions": 28992,
+      "preflight_functions": 245,
+      "reachable_rejections": 110,
+      "unreachable_rejections": 135
+    }
+  },
+  "model": {
+    "sources": [
+      "v12/interpreters/go/internal/semanticruntime/interface_upcast_model_test.go",
+      "v12/interpreters/go/internal/semanticruntime/interface_upcast_model_codec_test.go",
+      "v12/interpreters/go/internal/semanticruntime/interface_upcast_inventory_test.go"
+    ],
+    "types": 15,
+    "type_members": 3,
+    "interfaces": 7,
+    "base_interface_edges": 2,
+    "interface_methods": 9,
+    "implementations": 7,
+    "implementation_methods": 7,
+    "type_arguments": 1,
+    "site_implementation_references": 8,
+    "static_sites": 7,
+    "dynamic_sites": 1,
+    "dispatch_sites": 11,
+    "deterministic_binary_round_trip": true,
+    "records": [
+      "numeric type and type-member records",
+      "numeric interface and ordered base-interface records",
+      "numeric signature/default-method records",
+      "numeric implementation, method-table, and type-argument records",
+      "numeric upcast-site and dispatch-site records"
+    ],
+    "representation": {
+      "existential": "existing shared InterfaceValue layout",
+      "underlying_value": "unchanged semantic cell with generation-checked ObjectID",
+      "interface_identity": "existing InterfaceDefinition object",
+      "method_table": "existing semantic Function cells",
+      "type_arguments": "frozen numeric type IDs",
+      "named_type_discrimination": false,
+      "container_specific_record": false,
+      "ast_or_legacy_value_field": false
+    },
+    "prohibited_abi_field_types": {
+      "ast_pointer": 0,
+      "runtime_value": 0,
+      "legacy_environment": 0,
+      "go_function": 0,
+      "any": 0,
+      "container_name": 0
+    },
+    "ordinary_crossings_per_run": 0
+  },
+  "semantic_proofs": {
+    "conformance": {
+      "direct_interface": true,
+      "composite_interface_base_closure": true,
+      "union_target_accepts_member": true,
+      "program_image_definitions_and_implementations_inventoried": true,
+      "proved": true
+    },
+    "identity_and_ownership": {
+      "underlying_cell_unchanged": true,
+      "underlying_object_id_unchanged": true,
+      "one_shared_heap_owner": true,
+      "exact_self_result_reuses_existential_identity": true,
+      "proved": true
+    },
+    "dispatch": {
+      "concrete_override": true,
+      "interface_default": true,
+      "default_chain_observes_concrete_override": true,
+      "union_target_implementation": true,
+      "proved": true
+    },
+    "generics": {
+      "generic_default_method": true,
+      "call_type_arguments_frozen": true,
+      "result_type_substitution_frozen": true,
+      "proved": true
+    },
+    "storage": {
+      "interface_value_stored_in_nominal_field": true,
+      "dictionary_survives_storage_and_load": true,
+      "proved": true
+    },
+    "dynamic_preflight": {
+      "dynamic_sites": 1,
+      "executable": false,
+      "value_expressions_evaluated": 0,
+      "objects_allocated": 0,
+      "required_action": "pre-start legacy instance selection",
+      "proved": true
+    },
+    "roots_and_cleanup": {
+      "underlying_and_existential_values_use_enumerated_frame_roots": true,
+      "stored_interface_graph_is_enumerated": true,
+      "all_external_roots_closed": true,
+      "live_objects_after_collection": 0,
+      "live_hosts_after_collection": 0,
+      "proved": true
+    }
+  },
+  "unlike_fixture_gate": {
+    "repeated_parity_runs": 3,
+    "distinct_programs": 10,
+    "distinct_families": 10,
+    "programs": [
+      "10_01_interface_defaults_composites",
+      "10_03_interface_type_dynamic_dispatch",
+      "10_04_interface_dispatch_defaults_generics",
+      "10_06_interface_generic_param_dispatch",
+      "10_07_interface_default_chain",
+      "10_08_interface_default_override",
+      "10_12_interface_union_target_dispatch",
+      "10_15_interface_default_generic_method",
+      "10_16_interface_value_storage",
+      "10_18_recursive_self_static_safety"
+    ],
+    "treewalker_bytecode_parity": true
+  },
+  "benchmark_disposition": {
+    "production_admission_changed": false,
+    "comparison_required": false,
+    "performance_claim": false
+  },
+  "gates": {
+    "exact_residual_census_inventoried": true,
+    "one_general_interface_owner": true,
+    "existing_program_definition_inputs_proved": true,
+    "ast_free_records": true,
+    "deterministic_encoding": true,
+    "composite_and_union_conformance": true,
+    "default_and_override_dispatch": true,
+    "generic_substitution": true,
+    "exact_self_reboxing": true,
+    "interface_storage": true,
+    "identity_preserved": true,
+    "enumerated_roots": true,
+    "cleanup_proved": true,
+    "dynamic_preflight_proved": true,
+    "zero_ordinary_crossings": true,
+    "ten_program_ten_family_parity_repeated": true,
+    "full_fixture_parity_batched": true,
+    "production_selection_unchanged": true,
+    "execution_code_retained": false,
+    "compiler_changed": false,
+    "stdlib_changed": false,
+    "language_changed": false,
+    "wasm_changed": false
+  },
+  "required_next_lane": "M5UI-live-general-interface-upcast-program-image-implementation"
+}

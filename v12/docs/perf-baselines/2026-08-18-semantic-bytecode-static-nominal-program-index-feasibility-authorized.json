@@ -1,0 +1,48 @@
+{
+  "date": "2026-08-18",
+  "decision": "authorize-live-static-nominal-program-index-trial",
+  "production_changed": false,
+  "model_test": "internal/semanticruntime/static_nominal_program_index_feasibility_test.go",
+  "settings": {
+    "gomaxprocs": 2,
+    "gomemlimit": "4GiB",
+    "workspace": "/var/tmp/able-v12-static-nominal-index-feasibility-20260818",
+    "cohorts": 5,
+    "samples_per_path_per_cohort": 7
+  },
+  "semantics": [
+    "base-owner-normalization",
+    "alias-chain",
+    "conflicting-alias-targets",
+    "alias-cycle",
+    "duplicate-identical-member",
+    "duplicate-conflicting-member",
+    "missing-member",
+    "dynamic-and-empty-input"
+  ],
+  "applications": [
+    {"application":"concurrent_audio_voices","executed_queries":104,"executed_unique_pairs":13,"executed_found":2,"image_sites":32,"image_unique_pairs":10,"parity_queries":240,"alias_heads":18,"alias_edges":18,"member_rows":266,"member_keys":233,"ambiguous_keys":31,"scan_mean_ns":246391.786,"index_mean_ns":32.572,"index_over_scan":0.0001322,"direct_reduction_percent":99.986780,"index_allocations_per_query":0},
+    {"application":"concurrent_packet_codecs","executed_queries":138,"executed_unique_pairs":19,"executed_found":6,"image_sites":62,"image_unique_pairs":15,"parity_queries":244,"alias_heads":18,"alias_edges":18,"member_rows":267,"member_keys":234,"ambiguous_keys":31,"scan_mean_ns":243121.306,"index_mean_ns":32.386,"index_over_scan":0.0001334,"direct_reduction_percent":99.986660,"index_allocations_per_query":0},
+    {"application":"concurrent_scene_tiles","executed_queries":102,"executed_unique_pairs":13,"executed_found":4,"image_sites":46,"image_unique_pairs":10,"parity_queries":239,"alias_heads":18,"alias_edges":18,"member_rows":265,"member_keys":232,"ambiguous_keys":31,"scan_mean_ns":243119.716,"index_mean_ns":32.524,"index_over_scan":0.0001340,"direct_reduction_percent":99.986600,"index_allocations_per_query":0},
+    {"application":"concurrent_state_machines","executed_queries":113,"executed_unique_pairs":11,"executed_found":3,"image_sites":20,"image_unique_pairs":9,"parity_queries":237,"alias_heads":18,"alias_edges":18,"member_rows":264,"member_keys":231,"ambiguous_keys":31,"scan_mean_ns":244462.512,"index_mean_ns":33.040,"index_over_scan":0.0001352,"direct_reduction_percent":99.986480,"index_allocations_per_query":0},
+    {"application":"concurrent_stateful_pipeline","executed_queries":100,"executed_unique_pairs":13,"executed_found":11,"image_sites":32,"image_unique_pairs":11,"parity_queries":235,"alias_heads":18,"alias_edges":18,"member_rows":262,"member_keys":229,"ambiguous_keys":31,"scan_mean_ns":244112.538,"index_mean_ns":33.230,"index_over_scan":0.0001362,"direct_reduction_percent":99.986380,"index_allocations_per_query":0},
+    {"application":"concurrent_tree_folds","executed_queries":140,"executed_unique_pairs":17,"executed_found":11,"image_sites":59,"image_unique_pairs":13,"parity_queries":240,"alias_heads":18,"alias_edges":18,"member_rows":266,"member_keys":233,"ambiguous_keys":31,"scan_mean_ns":250793.076,"index_mean_ns":33.088,"index_over_scan":0.0001318,"direct_reduction_percent":99.986820,"index_allocations_per_query":0}
+  ],
+  "evidence_sha256": {
+    "executed_query_observation": "28ab9a2da011353ffc38c3e4fafc017e118721c60e8af8bd7318a0ce50167d02",
+    "cohort_1": "19c56182cf6d9540fd3cede52935c1bcb7f6ac058a93b81fd3e894ed3561ee61",
+    "cohorts_2_through_4": "f938b7d8d67903bfa3df968c1c80941a5632ab8635e1c432a7f06eb6e02bf96d",
+    "final_model": "6204f80b7a0d3d0d6f199eee77d2bc02eca8373efed00b8fa7509f22683570dc",
+    "focused_verification": "b3e4d75d0e975411d777c41f2d9379680a7d964a7b06a6527acf0cb74868702d",
+    "full_semanticruntime": "3b31bda8006a0b439253610923f3e9eadad69da81153eb4e6e6b1efc197bd19e"
+  },
+  "verification": {
+    "adversarial_parity": "pass",
+    "real_program_parity": "pass",
+    "steady_state_index_allocations": 0,
+    "focused_count": 3,
+    "focused_seconds": 49.543,
+    "semanticruntime_seconds": 80.672
+  },
+  "next": "implement the private immutable index and require ten interleaved verifier-backed live pairs plus CPU/allocation and separate preparation measurements across all six applications"
+}

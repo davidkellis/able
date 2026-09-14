@@ -1,0 +1,143 @@
+{
+  "kind": "able-semantic-bytecode-expanded-cohort-admission-ceiling",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "no-go-insufficient-independent-semantic-admissions",
+  "binary": {
+    "sha256": "8a2781d2db076963645cbec11f677159b3840e044738d4ecf4e2aa290be83a1b",
+    "bytes": 50810824,
+    "matches_retained": true
+  },
+  "census": {
+    "catalog_applications": 66,
+    "current_frontier_applications": 12,
+    "outside_current_applications": 54,
+    "selected_and_verified": [
+      "monte_carlo_pi"
+    ],
+    "rejected_before_semantic_evaluation": 53,
+    "verified_after_legacy_fallback": 52,
+    "failed_after_legacy_fallback": [
+      "versioned_telemetry_pipeline"
+    ],
+    "cache_misses": 51,
+    "cache_hits": 3,
+    "serial_contracts": 39,
+    "goroutine_contracts": 15,
+    "wall_seconds": 221.46,
+    "qualification": {
+      "path": "v12/docs/perf-baselines/2026-08-18-semantic-bytecode-expanded-cohort-admission-ceiling-no-go-qualification.tsv",
+      "bytes": 20338,
+      "sha256": "e67eaa935d254d44e1c59a8914d49220481c6d25bc9274c15a631f70d1e842f4"
+    }
+  },
+  "selected_control": {
+    "application": "monte_carlo_pi",
+    "initial_cache_miss_selected_and_verified": true,
+    "repeated_cache_hits": 3,
+    "repeated_selected": 3,
+    "repeated_verified": 3,
+    "stable_output_sha256": "dab6ddc0a42f6644dd620c574b8b552697477be92433e886b7116ec8723123d2",
+    "wall_seconds": [
+      6.11,
+      6.10,
+      6.12
+    ],
+    "repeat_evidence": {
+      "path": "v12/docs/perf-baselines/2026-08-18-semantic-bytecode-expanded-cohort-admission-ceiling-no-go-selected-repeats.tsv",
+      "bytes": 500,
+      "sha256": "982ba81a4ab25d4102719796d48818e74955467471a89c710cf234b0b72e7b9a"
+    },
+    "direct_stats": {
+      "instructions": 417449119,
+      "function_calls": 11,
+      "ordinary_crossings": 0,
+      "host_crossings": 5,
+      "collections": 0,
+      "live_objects": 10,
+      "nominal_objects": 0,
+      "array_objects": 0,
+      "other_objects": 10
+    }
+  },
+  "blocking_owners": {
+    "overlap_note": "applications may report more than one pre-start owner",
+    "structured_filesystem_effects": {
+      "reach": 30,
+      "exclusive_current_reach": 14,
+      "services": {
+        "fs_read_lines_prefix_text_fast": 19,
+        "fs_split_lines_fast": 19,
+        "fs_read_bytes_fast": 5,
+        "fs_read_lines_fast": 5,
+        "fs_read_text_fast": 1
+      }
+    },
+    "residual_flow_lowering": {
+      "reach": 20,
+      "exclusive_current_reach": 1
+    },
+    "residual_dynamic_call_lowering": {
+      "reach": 19,
+      "exclusive_current_reach": 0
+    },
+    "static_generic_kernel_call_resolution": {
+      "reach": 14,
+      "exclusive_current_reach": 14
+    },
+    "regex_services": {
+      "reach": 6,
+      "exclusive_current_reach": 0
+    },
+    "structured_stream_io_effects": {
+      "reach": 4,
+      "exclusive_current_reach": 2
+    },
+    "bigint_host_effects": {
+      "reach": 1,
+      "exclusive_current_reach": 1
+    },
+    "summary": {
+      "path": "v12/docs/perf-baselines/2026-08-18-semantic-bytecode-expanded-cohort-admission-ceiling-no-go-blocker-summary.tsv",
+      "bytes": 2665,
+      "sha256": "2a6bbd59c51f652b5dddded2b9db4797814e32888793858aadf3aefc4ed40218"
+    }
+  },
+  "profile_decision": {
+    "required_expanded_applications": 6,
+    "available_expanded_applications": 1,
+    "profiles_collected": 0,
+    "live_optimization_selected": false,
+    "reason": "profiling one selected numeric application or any legacy fallback would violate the broad semantic-cohort gate"
+  },
+  "verification": {
+    "governing_and_argument_inventory_test_seconds": 23.061,
+    "governing_command_wall_seconds": 23.64,
+    "governing_maxrss_kb": 192280,
+    "focused_cli_test_seconds": 1.592,
+    "focused_cli_command_wall_seconds": 2.61,
+    "focused_cli_maxrss_kb": 350520,
+    "observed_process_maxrss_kb": 2018476,
+    "observed_process_maxrss_application": "base64",
+    "cpu_affinity": "15",
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "timeout_seconds": 120,
+    "scratch_peak_mib": 89
+  },
+  "scope": {
+    "production_changed": false,
+    "tests_changed": false,
+    "semantic_abi_changed": false,
+    "compiler_changed": false,
+    "stdlib_changed": false,
+    "legacy_interpreter_changed": false,
+    "language_changed": false,
+    "dependency_changed": false,
+    "primitive_carrier_changed": false,
+    "nominal_special_case": false,
+    "benchmark_specific_rule": false,
+    "wasm_changed": false
+  },
+  "next": "build a production-neutral semantic structured-filesystem-effect model for the paired line-read/split services and require at least six unlike selected-and-verified external applications before live implementation or profiling"
+}

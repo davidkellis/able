@@ -1,0 +1,81 @@
+{
+  "kind": "able-semantic-bytecode-retained-profile-frontier-post-result-aux",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "no-go-retain-no-code",
+  "binary": {
+    "sha256": "9821ba56b74c5da516b6c1922a0d4593259dbd4d72559e78ff91371d38d019a6",
+    "bytes": 50810096,
+    "matches_retained_result_aux": true
+  },
+  "measurement": {
+    "applications": 6,
+    "runs_per_application": 5,
+    "profiled_processes": 30,
+    "warmups": 6,
+    "cache_hits": 30,
+    "selected": 30,
+    "verified": 30,
+    "stable_outputs": 30,
+    "cpu_affinity": "15",
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "timeout_seconds": 120,
+    "disk_backed_tmp": true,
+    "cpu_samples_seconds": 18.64,
+    "alloc_space_bytes": 7891696606,
+    "max_profiled_rss_kb": 209472,
+    "raw_sha256": "40fcddb8cc3c795b35f480ef323ea1d2934ac81d03c0102587282123b88bb7b5",
+    "summary_sha256": "2876d1ec06d38a1511771d2c362b319fe30834995617e582ba6721edf30b2b22"
+  },
+  "applications": [
+    {"name":"concurrent_audio_voices","cpu_seconds":6.78,"alloc_space_bytes":862021987,"mean_wall_seconds":1.404,"mean_rss_kb":147362.4},
+    {"name":"concurrent_packet_codecs","cpu_seconds":5.31,"alloc_space_bytes":446313508,"mean_wall_seconds":1.120,"mean_rss_kb":119022.4},
+    {"name":"concurrent_scene_tiles","cpu_seconds":2.07,"alloc_space_bytes":373960287,"mean_wall_seconds":0.462,"mean_rss_kb":116924.8},
+    {"name":"concurrent_state_machines","cpu_seconds":0.76,"alloc_space_bytes":166021127,"mean_wall_seconds":0.202,"mean_rss_kb":100424.0},
+    {"name":"concurrent_stateful_pipeline","cpu_seconds":2.66,"alloc_space_bytes":5796644479,"mean_wall_seconds":0.586,"mean_rss_kb":199680.8},
+    {"name":"concurrent_tree_folds","cpu_seconds":1.06,"alloc_space_bytes":246735218,"mean_wall_seconds":0.266,"mean_rss_kb":105028.8}
+  ],
+  "largest_repeated_owners": [
+    {"owner":"Executor.runFrame","reach":6,"flat_cpu_seconds":1.50,"cum_cpu_seconds":15.32,"excluded":"closed-frame-register"},
+    {"owner":"Executor.resolveMember","reach":4,"flat_cpu_seconds":0.98,"cum_cpu_seconds":8.08,"excluded":"closed-member-type"},
+    {"owner":"baseTypeName","reach":3,"flat_cpu_seconds":0.33,"cum_cpu_seconds":2.22,"excluded":"closed-member-type-normalization"},
+    {"owner":"Executor.getMember","reach":6,"flat_cpu_seconds":0.33,"cum_cpu_seconds":0.43,"excluded":"closed-member-index"},
+    {"owner":"Executor.symbol","reach":4,"flat_cpu_seconds":0.26,"cum_cpu_seconds":0.26,"excluded":"required-string-table-access"},
+    {"owner":"cloneFields","reach":6,"flat_cpu_seconds":0.23,"cum_cpu_seconds":0.63,"alloc_space_bytes":432595096,"excluded":"mutable-snapshot-contract"},
+    {"owner":"executionFrame.store","reach":5,"flat_cpu_seconds":0.20,"cum_cpu_seconds":0.20,"excluded":"closed-frame-register"},
+    {"owner":"executionFrame.refreshBindings","reach":5,"flat_cpu_seconds":0.16,"cum_cpu_seconds":0.60,"excluded":"closed-frame-binding"},
+    {"owner":"Executor.integerBinaryResult","reach":6,"flat_cpu_seconds":0.14,"cum_cpu_seconds":0.37,"excluded":"required-arithmetic-and-rejected-operation-predecode"},
+    {"owner":"Executor.newStruct","reach":6,"flat_cpu_seconds":0.09,"cum_cpu_seconds":0.96,"excluded":"required-semantic-state"}
+  ],
+  "allocation_exclusions": {
+    "host_registry_update_bytes": 5321052721,
+    "host_registry_reach": 1,
+    "interpreter_box_cache_bytes": 797838612,
+    "clone_fields_bytes": 432595096,
+    "new_fields_bytes": 167808656
+  },
+  "verification": {
+    "ordinary_crossings": 0,
+    "guard_package_seconds": 20.258,
+    "guard_wall_seconds": 20.85,
+    "guard_maxrss_kb": 192936,
+    "scratch_peak_mib": 54
+  },
+  "scope": {
+    "production_changed": false,
+    "tests_changed": false,
+    "semantic_abi_changed": false,
+    "compiler_changed": false,
+    "stdlib_changed": false,
+    "legacy_interpreter_changed": false,
+    "language_changed": false,
+    "dependency_changed": false,
+    "primitive_carrier_changed": false,
+    "nominal_special_case": false,
+    "benchmark_specific_rule": false,
+    "rejected_predecode_reopened": false,
+    "wasm_changed": false
+  },
+  "next": "expand the semantic-bytecode profiling cohort with at least six unlike externally verified applications, then repeat the exact retained-binary shared-owner frontier under the same exclusions"
+}

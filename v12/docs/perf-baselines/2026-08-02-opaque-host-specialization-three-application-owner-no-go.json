@@ -1,0 +1,240 @@
+{
+  "kind": "able-opaque-host-specialization-three-application-owner-closure",
+  "schema_version": 1,
+  "date": "2026-08-02",
+  "decision": "retain-general-correctness-fix-and-no-performance-optimization",
+  "toolchain": {
+    "go": "go1.26.5 linux/amd64",
+    "git_head": "f1c8a926f683a01199769f413f8c92597a1420aa",
+    "starting_compiler_sha256": "55c1f581c3c5a5ba0a08df711c4a7f05d65a65b290ddb957ed0f5eddda342695",
+    "corrected_compiler_sha256": "27fc49d35262317ee4d686bb79f74f310dc30e828132af220ed64de2fe3d6391",
+    "spec_sha256": "2dbcd78914900066394fb363ecd9a66182504a056aa7e1834b0c510b04c411c1"
+  },
+  "correctness": {
+    "failure": "Fully bound opaque host primitives using runtime.Value/any carriers did not receive generic function specializations, leaving typed matches against an unbound T.",
+    "observed_invalid_applications": [
+      "tapelang_alphabet",
+      "sudoku_masks"
+    ],
+    "diagnostic": "Non-exhaustive match",
+    "control_application": "nbody",
+    "retained_rule": "Permit a fully bound concrete Able type to drive specialization even when its intentional Go carrier is runtime.Value or any.",
+    "concrete_opaque_host_types": [
+      "IoHandle",
+      "ProcHandle"
+    ],
+    "unresolved_polymorphism_still_rejected": true,
+    "interpreter_fallback_added": false
+  },
+  "protocol": {
+    "strict_no_fallbacks": true,
+    "cpu_affinity": "13",
+    "gomaxprocs": 1,
+    "gogc": 50,
+    "gomemlimit": "1GiB",
+    "process_timeout_seconds": 55,
+    "able_timing_pairs": {
+      "tapelang_alphabet": 5,
+      "sudoku_masks": 5,
+      "nbody": 20
+    },
+    "able_cpu_profiles": {
+      "tapelang_alphabet": 5,
+      "sudoku_masks": 10,
+      "nbody": 100
+    },
+    "go_cpu_profiles_per_application": 5,
+    "able_lightweight_allocation_profiles_per_application": 3,
+    "go_lightweight_allocation_profiles_per_application": 3,
+    "able_exact_allocation_shape_profiles_per_application": 1,
+    "public_verifier": true
+  },
+  "applications": [
+    {
+      "benchmark": "tapelang_alphabet",
+      "able_source_sha256": "426a40e33840f3a0e9e62d5f9b9519a6840edd2733b8031df6a280e4b782fdb8",
+      "go_source_sha256": "e53f36775b30177debe262c6693c40ff0c3db9a552fcf2dd8cb6c5a37174f775",
+      "binary_sha256": "1601ba2adce23b92f354f8033aa2156ed738d1dc31357e0deaa0b2dc6af377ed",
+      "binary_bytes": 13445128,
+      "dependencies": 96,
+      "interpreter_dependency": false,
+      "timing": {
+        "able_seconds_mean": 3.778,
+        "go_seconds_mean": 3.074,
+        "able_go_ratio": 1.229017566688354
+      },
+      "cpu": {
+        "able_samples_seconds": 18.6,
+        "go_samples_seconds": 15.95,
+        "able_owners": [
+          {"name": "generated_execute", "flat_percent": 63.23},
+          {"name": "Tape.inc", "flat_percent": 28.17},
+          {"name": "Tape.get", "flat_percent": 6.29},
+          {"name": "Tape.move", "flat_percent": 1.45}
+        ]
+      },
+      "allocation": {
+        "able_mean_bytes": 18792,
+        "able_mean_objects": 124,
+        "able_mean_frees": 2,
+        "able_mean_gc": 0,
+        "go_mean_bytes": 4456,
+        "go_mean_objects": 13,
+        "go_mean_frees": 0,
+        "go_mean_gc": 0,
+        "material_exact_app_leaf": null
+      }
+    },
+    {
+      "benchmark": "sudoku_masks",
+      "able_source_sha256": "222b321f579d7b2a84f4bc0fd379064a7ebe554bd83169782b28d04eaaab90e0",
+      "go_source_sha256": "9c6ac0e722416ff7dc703ad01c3fe521d8277f2c00263749d077aebe86705821",
+      "binary_sha256": "1644865b1081687266d3022ff3ccd7cbeae8153d1a3083de1a800b9debe4d051",
+      "binary_bytes": 13475856,
+      "dependencies": 96,
+      "interpreter_dependency": false,
+      "timing": {
+        "able_seconds_mean": 1.534,
+        "go_seconds_mean": 0.682,
+        "able_go_ratio": 2.249266862170088
+      },
+      "cpu": {
+        "able_samples_seconds": 15.48,
+        "go_samples_seconds": 7.38,
+        "able_owners": [
+          {"name": "find_best_empty", "flat_percent": 36.5},
+          {"name": "bit_count", "flat_percent": 14.86},
+          {"name": "signed_divmod", "flat_percent": 14.6},
+          {"name": "checked_signed_multiply", "flat_percent": 13.63},
+          {"name": "square_index", "flat_percent": 11.05}
+        ]
+      },
+      "allocation": {
+        "able_mean_bytes": 746056,
+        "able_mean_objects": 15099,
+        "able_mean_frees": 1003,
+        "able_mean_gc": 0,
+        "go_mean_bytes": 61720,
+        "go_mean_objects": 1129,
+        "go_mean_frees": 0,
+        "go_mean_gc": 0,
+        "largest_exact_sites": [
+          {"name": "board_to_string", "objects": 7600},
+          {"name": "parse_board", "flat_objects": 4700, "cumulative_objects": 5000},
+          {"name": "new_masks", "objects": 1000},
+          {"name": "String.bytes", "objects": 300}
+        ]
+      }
+    },
+    {
+      "benchmark": "nbody",
+      "able_source_sha256": "7d0cb3f9291be2577e7726e6868deaaf2399223acfe48a666226d7ac697f8e49",
+      "go_source_sha256": "8c7ecf3a42b99d2b35b69b861f844edbe7bb160f76c6530384ddf894cff4d628",
+      "binary_sha256": "17231402a21af74fc17e736647fe07791226c8625c2daa366cc180aa58bb218e",
+      "binary_bytes": 13950184,
+      "dependencies": 96,
+      "interpreter_dependency": false,
+      "timing": {
+        "able_seconds_mean": 0.219,
+        "go_seconds_mean": 0.03,
+        "able_go_ratio": 7.3,
+        "launch_floor_sensitive": true
+      },
+      "cpu": {
+        "able_samples_seconds": 20.92,
+        "go_samples_seconds": 16.55,
+        "able_owners": [
+          {"name": "canonical_sqrt", "flat_percent": 65.82},
+          {"name": "generated_advance", "flat_percent": 23.18},
+          {"name": "canonical_abs", "flat_percent": 10.04}
+        ]
+      },
+      "allocation": {
+        "able_mean_bytes": 1288,
+        "able_mean_objects": 47,
+        "able_mean_frees": 4,
+        "able_mean_gc": 0,
+        "go_mean_bytes": 376,
+        "go_mean_objects": 6,
+        "go_mean_frees": 1,
+        "go_mean_gc": 0,
+        "material_exact_app_leaf": null
+      }
+    }
+  ],
+  "owner_matrix": [
+    {
+      "owner": "generated_application_operations",
+      "tapelang_alphabet": "tape-dispatch-and-mutation",
+      "sudoku_masks": "recursive-search",
+      "nbody": "floating-numeric-simulation",
+      "disposition": "different-application-leaves"
+    },
+    {
+      "owner": "checked_integer_arithmetic",
+      "tapelang_alphabet": "absent",
+      "sudoku_masks": "material",
+      "nbody": "absent",
+      "disposition": "breadth-one-and-closed-route"
+    },
+    {
+      "owner": "canonical_sqrt",
+      "tapelang_alphabet": "absent",
+      "sudoku_masks": "absent",
+      "nbody": "dominant",
+      "disposition": "breadth-one"
+    },
+    {
+      "owner": "allocation_and_gc",
+      "tapelang_alphabet": "measurement-level",
+      "sudoku_masks": "parse-and-render",
+      "nbody": "measurement-level",
+      "disposition": "no-shared-exact-descendant"
+    }
+  ],
+  "performance_candidate": null,
+  "performance_ab_cohort": null,
+  "production_changes": [
+    "fully-bound erased-carrier generic specialization",
+    "IoHandle and ProcHandle concrete type classification"
+  ],
+  "performance_changes": [],
+  "verification": {
+    "focused_compiler_guards": "pass",
+    "ablec_package": "pass",
+    "default_v12_gate": "pass",
+    "default_v12_gate_seconds": 894.03,
+    "default_v12_gate_peak_rss_kib": 1833068,
+    "compiler_short_batches": 87,
+    "largest_compiler_batch_seconds": 53.086,
+    "canonical_expectation_outlier_seconds": 15.126,
+    "individual_test_over_one_minute": false,
+    "stdlib_treewalker_seconds": 20,
+    "stdlib_bytecode_seconds": 15,
+    "performance_evidence_pre_reconciliation_invalidations": 12,
+    "performance_evidence_closures_current": 23,
+    "architecture_nodes_current": 5
+  },
+  "closed_routes_not_reopened": [
+    "interpreter or GC ballast",
+    "broad execution-context ABI",
+    "named-container rules",
+    "non-primitive nominal special cases",
+    "benchmark-specific lowering",
+    "checked arithmetic",
+    "WASM"
+  ],
+  "cleanup": {
+    "workspace": "/var/tmp/able-v12-profile-refresh-20260802",
+    "owned_workspace_kib_before_removal": 3838328,
+    "ram_backed_tmp_used": false
+  },
+  "next": {
+    "tranche": "complete 66-application strict compiled correctness and scorecard refresh",
+    "why": "Two products failed under the starting current compiler, so all pre-fix compiled products must be rebuilt before another optimization is selected.",
+    "entails": "Regenerate all 66 applications with --no-fallbacks, resolve exact dependency graphs, run authoritative public verifiers from correct working directories, and refresh repeated compiled/Go measurements for changed products.",
+    "importance": "Correct interpreter-free current products are the prerequisite for selecting native-carrier and boundary-reduction work from trustworthy performance evidence."
+  },
+  "stdlib_changed": false,
+  "wasm_changed": false
+}

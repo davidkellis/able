@@ -1,0 +1,31 @@
+Total: 18.76s
+ROUTINE ======================== able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallOpcode in /home/david/sync/projects/able/v12/interpreters/go/pkg/interpreter/bytecode_vm_run_calls.go
+     350ms      9.14s (flat, cum) 48.72% of Total
+      20ms       20ms      3:func (vm *bytecodeVM) execCallOpcode(instr *bytecodeInstruction, slotConstIntImmTable *bytecodeSlotConstIntImmediateTable, program *bytecodeProgram) (*bytecodeProgram, error) {
+      10ms       10ms      4:	if instr == nil {
+         .          .      5:		return nil, nil
+         .          .      6:	}
+         .          .      7:	switch instr.op {
+         .          .      8:	case bytecodeOpCall:
+         .          .      9:		return vm.execCall(*instr, program)
+         .          .     10:	case bytecodeOpCallName:
+         .      310ms     11:		return vm.execCallName(*instr, program)
+         .          .     12:	case bytecodeOpCallMember:
+      60ms      4.82s     13:		return vm.execCallMember(*instr, program)
+         .          .     14:	case bytecodeOpCallGenericUnionMember:
+         .          .     15:		return vm.execCallGenericUnionMember(*instr, program)
+      10ms       10ms     16:	case bytecodeOpCallStaticMember:
+      30ms      690ms     17:		return vm.execCallStaticMember(*instr, program)
+         .          .     18:	case bytecodeOpCallMemberArrayGet:
+     220ms      1.49s     19:		return vm.execCallMemberArrayGet(*instr, program)
+         .          .     20:	case bytecodeOpCallMemberNext:
+         .          .     21:		return vm.execCallMemberNext(*instr, program)
+         .          .     22:	case bytecodeOpCallMemberArrayNew:
+         .          .     23:		return vm.execCallMemberArrayNew(*instr, program)
+         .          .     24:	case bytecodeOpCallMemberArraySlot:
+         .      1.79s     25:		return vm.execCallMemberArraySlot(instr, program)
+         .          .     26:	case bytecodeOpCallSelf:
+         .          .     27:		return vm.execCallSelf(*instr, program)
+         .          .     28:	case bytecodeOpCallSelfIntSubSlotConst:
+         .          .     29:		return vm.execCallSelfIntSubSlotConst(instr, slotConstIntImmTable, program)
+         .          .     30:	default:

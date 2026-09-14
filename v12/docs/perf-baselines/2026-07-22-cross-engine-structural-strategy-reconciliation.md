@@ -11,8 +11,8 @@ boxed values and GC roots, how effects and suspension cross the boundary, or how
 the backend is built and distributed.
 
 The governing frontier has 132 selected rows,
-119 misses, and 274.677263
-seconds of target excess. Bytecode contributes 268.726526
+119 misses, and 242.321053
+seconds of target excess. Bytecode contributes 238.689368
 seconds. All 23 completed performance closures remain current.
 
 ## Route comparison
@@ -32,12 +32,12 @@ slot hint, or Go-level specialized dispatch loop is too small.
 
 | Application | Family | Proven instruction share | Excess reduction | Gate |
 | --- | --- | ---: | ---: | --- |
-| `fixed_width_128` | wide-numeric | 33.25% | 34.64% | pass |
-| `distance_field` | float-numeric | 41.03% | 43.39% | pass |
-| `concurrent_event_routing` | concurrency-text | 8.68% | 8.78% | fail |
-| `word_frequency` | text-map | 8.90% | 9.06% | fail |
-| `array_slice_window` | array-iterator | 29.35% | 30.73% | pass |
-| `reverse_complement` | byte-text | 23.27% | 23.42% | fail |
+| `fixed_width_128` | wide-numeric | 33.25% | 34.69% | pass |
+| `distance_field` | float-numeric | 41.03% | 43.54% | pass |
+| `concurrent_event_routing` | concurrency-text | 8.68% | 8.77% | fail |
+| `word_frequency` | text-map | 8.90% | 9.02% | fail |
+| `array_slice_window` | array-iterator | 29.35% | 30.57% | pass |
+| `reverse_complement` | byte-text | 23.27% | 23.45% | fail |
 
 Only three of six rows clear 25%, so the route fails the every-governing-row
 gate. It also substantially overlaps the rejected typed-region, register-loop,
@@ -57,9 +57,9 @@ fallback for unsupported activations.
 | `fixed_width_128` | wide-numeric | yes | 100.00% | pass |
 | `distance_field` | float-numeric | yes | 100.00% | pass |
 | `concurrent_event_routing` | concurrency-text | fallback | 100.00% | pass |
-| `word_frequency` | text-map | yes | 99.56% | pass |
-| `array_slice_window` | array-iterator | yes | 98.98% | pass |
-| `reverse_complement` | byte-text | yes | 99.68% | pass |
+| `word_frequency` | text-map | yes | 99.08% | pass |
+| `array_slice_window` | array-iterator | yes | 100.00% | pass |
+| `reverse_complement` | byte-text | yes | 99.83% | pass |
 
 All 5 unlike phase-one rows clear the
 materiality bar, and five of six full-corpus rows do. This makes the route worth

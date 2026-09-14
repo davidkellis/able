@@ -585,13 +585,24 @@ func (v StructDefinitionValue) Kind() Kind { return KindStructDefinition }
 
 const structInstanceInlinePositionalCapacity = 3
 
+// StructInstanceNativeBridge keeps a compiler-native nominal carrier and its
+// semantic runtime view coherent without making either representation
+// language-visible. Implementations return false for an unknown field index or
+// for a value that cannot be represented by that native field.
+type StructInstanceNativeBridge interface {
+	NativeStructCarrier() any
+	LoadNativeStructField(view *StructInstanceValue, index int) (Value, bool)
+	StoreNativeStructField(view *StructInstanceValue, index int, value Value) bool
+}
+
 type StructInstanceValue struct {
 	Definition    *StructDefinitionValue
 	Fields        map[string]Value
 	Positional    []Value
 	TypeArguments []ast.TypeExpression
-	// Native carries implementation-private host metadata. Language-visible
-	// semantics must continue to come from Definition, Fields, and Positional.
+	// Native carries implementation-private host metadata. A
+	// StructInstanceNativeBridge may provide a live compiler-native view;
+	// otherwise language-visible semantics come from Fields and Positional.
 	Native           any
 	inlinePositional [structInstanceInlinePositionalCapacity]Value
 }

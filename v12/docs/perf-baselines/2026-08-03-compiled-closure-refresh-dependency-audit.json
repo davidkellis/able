@@ -1,0 +1,608 @@
+{
+  "schema_version": 1,
+  "kind": "preserved-compiled-dependency-audit",
+  "toolchain": "go version go1.26.5 linux/amd64",
+  "rows": [
+    {
+      "benchmark": "fib",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/fib/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "binarytrees",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/binarytrees/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "matrixmultiply",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/matrixmultiply/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "quicksort",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/quicksort/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "sudoku_masks",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/sudoku_masks/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "i_before_e",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/i_before_e/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "base64",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/base64/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 119,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "backup_dedup",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/backup_dedup/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "binary_event_log",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/binary_event_log/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "json",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/json/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "monte_carlo_pi",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/monte_carlo_pi/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "pidigits",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/pidigits/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "mandelbrot",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/mandelbrot/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "reverse_complement",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/reverse_complement/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "k_nucleotide",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/k_nucleotide/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "nbody",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/nbody/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "tapelang_alphabet",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/tapelang_alphabet/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "distance_field",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/distance_field/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "rms_norm",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/rms_norm/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "fasta_generation",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/fasta_generation/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "fixed_width_128",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/fixed_width_128/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "rational_series",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/rational_series/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "wide_integer_records",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/wide_integer_records/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "word_frequency",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/word_frequency/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "document_audit",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/document_audit/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "lexical_rollup",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/lexical_rollup/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "channel_rollup",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/channel_rollup/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "future_pipeline",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/future_pipeline/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "future_await_race",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/future_await_race/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "await_channel_mux",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/await_channel_mux/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "mutex_ledger",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/mutex_ledger/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "mutex_await_journal",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/mutex_await_journal/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "mutex_work_queue",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/mutex_work_queue/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "regex_suffix_audit",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/regex_suffix_audit/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "regex_set_audit",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/regex_set_audit/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "regex_stream_audit",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/regex_stream_audit/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "log_routing_redaction",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/log_routing_redaction/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "config_validation_extraction",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/config_validation_extraction/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "unicode_scalar_pipeline",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/unicode_scalar_pipeline/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "array_slice_window",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/array_slice_window/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "dependency_plan",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/dependency_plan/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "discrete_event_simulation",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/discrete_event_simulation/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "inventory_reconciliation",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/inventory_reconciliation/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "option_result_config",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/option_result_config/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "concurrent_text_index",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/concurrent_text_index/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "validated_job_pipeline",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/validated_job_pipeline/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "dependency_wave_validation",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/dependency_wave_validation/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "concurrent_event_routing",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/concurrent_event_routing/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "concurrent_document_pipeline",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/concurrent_document_pipeline/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "concurrent_stencil_reduction",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/concurrent_stencil_reduction/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "concurrent_signal_dispatch",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/concurrent_signal_dispatch/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "concurrent_transform_chain",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/concurrent_transform_chain/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "concurrent_policy_callbacks",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/concurrent_policy_callbacks/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "concurrent_graph_visitors",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/concurrent_graph_visitors/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "concurrent_audio_voices",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/concurrent_audio_voices/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "concurrent_packet_codecs",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/concurrent_packet_codecs/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "concurrent_scene_tiles",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/concurrent_scene_tiles/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "concurrent_tree_folds",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/concurrent_tree_folds/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "concurrent_state_machines",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/concurrent_state_machines/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "concurrent_stateful_pipeline",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/concurrent_stateful_pipeline/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "manifest_normalization",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/manifest_normalization/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "policy_record_dispatch",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/policy_record_dispatch/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "sensor_calibration",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/sensor_calibration/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "transaction_ledger_audit",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/transaction_ledger_audit/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "generic_slot_buffer",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/generic_slot_buffer/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    },
+    {
+      "benchmark": "versioned_telemetry_pipeline",
+      "generated_dir": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/versioned_telemetry_pipeline/compiled-src",
+      "exit_status": 0,
+      "dependency_count": 96,
+      "interpreter_dependency": false,
+      "interpreter_package": "able/interpreter-go/pkg/interpreter",
+      "stderr": ""
+    }
+  ],
+  "summary": {
+    "application_count": 66,
+    "successful_graphs": 66,
+    "interpreter_linked_graphs": 0,
+    "min_dependency_count": 96,
+    "max_dependency_count": 119
+  }
+}

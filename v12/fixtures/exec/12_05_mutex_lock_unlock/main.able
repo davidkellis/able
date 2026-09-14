@@ -2,7 +2,7 @@ package exec_12_05_mutex_lock_unlock
 
 ## Semantics: mutex lock/unlock and helper ensures unlock on exit.
 
-struct LocalMutex { handle: i32 }
+struct LocalMutex { handle: i64 }
 struct MutexUnlocked {}
 
 fn make_mutex() -> LocalMutex {

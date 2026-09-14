@@ -702,6 +702,12 @@ func (g *generator) compileDivModExpression(ctx *compileContext, left string, ri
 	if g.isWideIntegerType(operandType) {
 		return g.compileWideDivModExpression(ctx, left, right, operandType, op, nodeName)
 	}
+	if lines, quotient, remainder, ok := g.inlineCheckedSignedDivModPair(ctx, left, right, operandType, nodeName); ok {
+		if op == "//" {
+			return lines, quotient
+		}
+		return lines, remainder
+	}
 	leftTemp := ctx.newTemp()
 	rightTemp := ctx.newTemp()
 	bitsExpr := g.bitSizeExpr(operandType)
@@ -731,15 +737,6 @@ func (g *generator) compileDivModExpression(ctx *compileContext, left string, ri
 }
 
 func (g *generator) compileDivModResultExpression(ctx *compileContext, left string, right string, operandType string, expected string, nodeName string) ([]string, string, string, bool) {
-	leftTemp := ctx.newTemp()
-	rightTemp := ctx.newTemp()
-	bitsExpr := g.bitSizeExpr(operandType)
-	helper := "__able_divmod_signed"
-	cast := "int64"
-	if g.isUnsignedIntegerType(operandType) {
-		helper = "__able_divmod_unsigned"
-		cast = "uint64"
-	}
 	suffix, ok := g.integerTypeSuffix(operandType)
 	if !ok {
 		return nil, "", "", false
@@ -747,6 +744,38 @@ func (g *generator) compileDivModResultExpression(ctx *compileContext, left stri
 	divModTypeExpr := ast.Gen(ast.Ty("DivMod"), ast.Ty(suffix))
 	quotTemp := ctx.newTemp()
 	remTemp := ctx.newTemp()
+	var lines []string
+	if inlineLines, quotient, remainder, inlineOK := g.inlineCheckedSignedDivModPair(ctx, left, right, operandType, nodeName); inlineOK {
+		lines = append(inlineLines,
+			fmt.Sprintf("%s := %s", quotTemp, quotient),
+			fmt.Sprintf("%s := %s", remTemp, remainder),
+		)
+	} else {
+		leftTemp := ctx.newTemp()
+		rightTemp := ctx.newTemp()
+		bitsExpr := g.bitSizeExpr(operandType)
+		helper := "__able_divmod_signed"
+		cast := "int64"
+		if g.isUnsignedIntegerType(operandType) {
+			helper = "__able_divmod_unsigned"
+			cast = "uint64"
+		}
+		qTemp := ctx.newTemp()
+		rTemp := ctx.newTemp()
+		controlTemp := ctx.newTemp()
+		lines = []string{
+			fmt.Sprintf("%s := %s", leftTemp, left),
+			fmt.Sprintf("%s := %s", rightTemp, right),
+			fmt.Sprintf("%s, %s, %s := %s(%s(%s), %s(%s), %s, %s)", qTemp, rTemp, controlTemp, helper, cast, leftTemp, cast, rightTemp, bitsExpr, nodeName),
+			fmt.Sprintf("%s := %s(%s)", quotTemp, operandType, qTemp),
+			fmt.Sprintf("%s := %s(%s)", remTemp, operandType, rTemp),
+		}
+		controlLines, controlOK := g.lowerControlCheck(ctx, controlTemp)
+		if !controlOK {
+			return nil, "", "", false
+		}
+		lines = append(lines, controlLines...)
+	}
 	quotVal, ok := g.runtimeValueExpr(quotTemp, operandType)
 	if !ok {
 		return nil, "", "", false
@@ -756,21 +785,6 @@ func (g *generator) compileDivModResultExpression(ctx *compileContext, left stri
 		return nil, "", "", false
 	}
 	typeExpr := fmt.Sprintf("ast.Ty(%q)", suffix)
-	qTemp := ctx.newTemp()
-	rTemp := ctx.newTemp()
-	controlTemp := ctx.newTemp()
-	lines := []string{
-		fmt.Sprintf("%s := %s", leftTemp, left),
-		fmt.Sprintf("%s := %s", rightTemp, right),
-		fmt.Sprintf("%s, %s, %s := %s(%s(%s), %s(%s), %s, %s)", qTemp, rTemp, controlTemp, helper, cast, leftTemp, cast, rightTemp, bitsExpr, nodeName),
-		fmt.Sprintf("%s := %s(%s)", quotTemp, operandType, qTemp),
-		fmt.Sprintf("%s := %s(%s)", remTemp, operandType, rTemp),
-	}
-	controlLines, ok := g.lowerControlCheck(ctx, controlTemp)
-	if !ok {
-		return nil, "", "", false
-	}
-	lines = append(lines, controlLines...)
 	if expected != "" && expected != "runtime.Value" && expected != "any" {
 		if info := g.structInfoByGoName(expected); info != nil {
 			quotientField := g.fieldInfo(info, "quotient")

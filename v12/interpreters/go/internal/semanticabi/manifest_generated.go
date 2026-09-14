@@ -75,9 +75,27 @@ const (
 	OpRaiseValue       uint16 = 36
 	OpMatchFail        uint16 = 37
 	OpHostEffectResume uint16 = 38
+	OpSpawnResume      uint16 = 39
+	OpMakeClosure      uint16 = 40
+	OpLoadCapture      uint16 = 41
+	OpStoreCapture     uint16 = 42
+	OpInvokeValue      uint16 = 43
+	OpIteratorNext     uint16 = 44
+	OpInvokeEnsure     uint16 = 45
+	OpInvokeRescue     uint16 = 46
+	OpIndexValue       uint16 = 47
+	OpIndexAssign      uint16 = 48
+	OpPropagateValue   uint16 = 49
+	OpPatternTest      uint16 = 50
+	OpPatternBind      uint16 = 51
+	OpInterfaceUpcast  uint16 = 52
+	OpMakeIterator     uint16 = 53
+	OpGeneratorYield   uint16 = 54
+	OpGeneratorStop    uint16 = 55
+	OpPatternMismatch  uint16 = 56
 )
 
-var ManifestIdentity = [32]byte{0x79, 0xe6, 0x0c, 0x72, 0x51, 0x76, 0xe3, 0x14, 0xb2, 0xd0, 0x84, 0x0f, 0xc9, 0x9b, 0x66, 0x75, 0x31, 0xf6, 0xf5, 0x86, 0x6c, 0x52, 0x85, 0xde, 0x69, 0x5e, 0x96, 0xb7, 0x14, 0x4b, 0x9c, 0x7e}
+var ManifestIdentity = [32]byte{0x4f, 0x12, 0xb1, 0x96, 0xb1, 0xb3, 0x36, 0xe4, 0x1c, 0x41, 0x9f, 0xad, 0x2c, 0x9f, 0xac, 0x5c, 0xa3, 0xa0, 0xb4, 0x16, 0x94, 0x85, 0x3e, 0x2f, 0x55, 0x66, 0xa5, 0x61, 0x51, 0xad, 0x96, 0x5f}
 
 var KindManifest = [...]KindDescriptor{
 	{Name: "KindString", RuntimeOrdinal: 0, Tag: TagKindString, Class: KindSharedHeap},
@@ -152,6 +170,24 @@ var OpManifest = [...]OpDescriptor{
 	{Name: "RaiseValue", Opcode: OpRaiseValue, Operands: []OperandKind{OperandRegister}, Terminator: true},
 	{Name: "MatchFail", Opcode: OpMatchFail, Terminator: true},
 	{Name: "HostEffectResume", Opcode: OpHostEffectResume, Operands: []OperandKind{OperandRegister, OperandCapability, OperandType, OperandBlock}, Variadic: OperandRegister, Writes: []uint8{0}, Terminator: true},
+	{Name: "SpawnResume", Opcode: OpSpawnResume, Operands: []OperandKind{OperandRegister, OperandCapability, OperandType, OperandBlock, OperandImmediate}, Variadic: OperandRegister, Writes: []uint8{0}, Terminator: true},
+	{Name: "MakeClosure", Opcode: OpMakeClosure, Operands: []OperandKind{OperandRegister, OperandImmediate, OperandType}, Variadic: OperandRegister, Writes: []uint8{0}},
+	{Name: "LoadCapture", Opcode: OpLoadCapture, Operands: []OperandKind{OperandRegister, OperandType, OperandImmediate}, Writes: []uint8{0}},
+	{Name: "StoreCapture", Opcode: OpStoreCapture, Operands: []OperandKind{OperandImmediate, OperandRegister}},
+	{Name: "InvokeValue", Opcode: OpInvokeValue, Operands: []OperandKind{OperandRegister, OperandRegister, OperandType}, Variadic: OperandRegister, Writes: []uint8{0}},
+	{Name: "IteratorNext", Opcode: OpIteratorNext, Operands: []OperandKind{OperandRegister, OperandRegister, OperandType, OperandRegister, OperandRegister}, Writes: []uint8{0, 1, 4}},
+	{Name: "InvokeEnsure", Opcode: OpInvokeEnsure, Operands: []OperandKind{OperandRegister, OperandType, OperandRegister, OperandRegister}, Writes: []uint8{0}},
+	{Name: "InvokeRescue", Opcode: OpInvokeRescue, Operands: []OperandKind{OperandRegister, OperandType, OperandRegister, OperandRegister}, Writes: []uint8{0}},
+	{Name: "IndexValue", Opcode: OpIndexValue, Operands: []OperandKind{OperandRegister, OperandCallTarget, OperandType, OperandRegister, OperandRegister}, Writes: []uint8{0}},
+	{Name: "IndexAssign", Opcode: OpIndexAssign, Operands: []OperandKind{OperandRegister, OperandCallTarget, OperandCallTarget, OperandType, OperandSymbol, OperandRegister, OperandRegister, OperandRegister}, Writes: []uint8{0}},
+	{Name: "PropagateValue", Opcode: OpPropagateValue, Operands: []OperandKind{OperandRegister, OperandType, OperandRegister}, Writes: []uint8{0}},
+	{Name: "PatternTest", Opcode: OpPatternTest, Operands: []OperandKind{OperandRegister, OperandRegister, OperandMatchSite, OperandImmediate}, Writes: []uint8{0}},
+	{Name: "PatternBind", Opcode: OpPatternBind, Operands: []OperandKind{OperandRegister, OperandType, OperandMatchSite, OperandImmediate, OperandImmediate}, Writes: []uint8{0}},
+	{Name: "InterfaceUpcast", Opcode: OpInterfaceUpcast, Operands: []OperandKind{OperandRegister, OperandType, OperandRegister, OperandImmediate}, Writes: []uint8{0}},
+	{Name: "MakeIterator", Opcode: OpMakeIterator, Operands: []OperandKind{OperandRegister, OperandImmediate, OperandType}, Variadic: OperandRegister, Writes: []uint8{0}},
+	{Name: "GeneratorYield", Opcode: OpGeneratorYield, Operands: []OperandKind{OperandRegister}},
+	{Name: "GeneratorStop", Opcode: OpGeneratorStop},
+	{Name: "PatternMismatch", Opcode: OpPatternMismatch, Operands: []OperandKind{OperandRegister, OperandMatchSite}, Writes: []uint8{0}},
 }
 
 const (

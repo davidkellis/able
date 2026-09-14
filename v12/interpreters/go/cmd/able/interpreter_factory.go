@@ -12,6 +12,11 @@ func newInterpreter(mode interpreterMode) (*interpreter.Interpreter, error) {
 		return interpreter.NewWithExecutor(exec), nil
 	case interpreterBytecode:
 		return interpreter.NewBytecodeWithExecutor(exec), nil
+	case interpreterSemantic:
+		// Semantic selection is resolved before any legacy interpreter is
+		// created. Reaching this factory means preflight selected a fresh
+		// legacy bytecode instance.
+		return interpreter.NewBytecodeWithExecutor(exec), nil
 	default:
 		return interpreter.NewWithExecutor(exec), nil
 	}

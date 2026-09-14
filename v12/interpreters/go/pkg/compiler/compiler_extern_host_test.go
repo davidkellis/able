@@ -512,6 +512,48 @@ func TestCompilerGoExternGenericUnwrapExecutesForNativeSuccessMembers(t *testing
 	}
 }
 
+func TestCompilerGoExternGenericUnwrapSpecializesOpaqueHostHandle(t *testing.T) {
+	stdout := compileAndRunExecSourceWithOptions(t, "ablec-go-extern-generic-unwrap-handle-", strings.Join([]string{
+		"package demo",
+		"",
+		"struct IOError {",
+		"  message: String,",
+		"}",
+		"",
+		"impl Error for IOError {",
+		"  fn message(self: Self) -> String { self.message }",
+		"  fn cause(self: Self) -> ?Error { nil }",
+		"}",
+		"",
+		"extern go fn open_handle() -> IOError | IoHandle {",
+		"  return new(int)",
+		"}",
+		"",
+		"extern go fn handle_present(value: IoHandle) -> bool {",
+		"  return value != nil",
+		"}",
+		"",
+		"fn unwrap<T>(value: IOError | T) -> T {",
+		"  value match {",
+		"    case err: IOError => { raise err },",
+		"    case ok: T => ok",
+		"  }",
+		"}",
+		"",
+		"fn main() -> void {",
+		"  print(handle_present(unwrap(open_handle())))",
+		"}",
+		"",
+	}, "\n"), Options{
+		PackageName:              "main",
+		EmitMain:                 true,
+		RequireStaticNoFallbacks: true,
+	})
+	if strings.TrimSpace(stdout) != "true" {
+		t.Fatalf("expected opaque host handle to survive generic unwrap, got %q", stdout)
+	}
+}
+
 func TestCompilerGoExternGenericUnwrapPreservesNullableReturnTypeExprs(t *testing.T) {
 	stdout := compileAndRunExecSourceWithOptions(t, "ablec-go-extern-generic-unwrap-nullable-return-", strings.Join([]string{
 		"package demo",

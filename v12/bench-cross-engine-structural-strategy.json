@@ -4,11 +4,11 @@
   "sources": {
     "frontier": {
       "path": "v12/docs/perf-baselines/2026-07-20-cross-mode-performance-frontier.json",
-      "sha256": "96dcfc3a443b0f5de892b229a9e2a40789087c6558dbac3f58da46ce9245c25e"
+      "sha256": "c5077f06e2af55bf5d6ef1d4ae9bec2064048844299a0e9480e4268229291be0"
     },
     "native_tier_budget": {
       "path": "v12/docs/perf-baselines/2026-07-22-bytecode-native-hot-tier-design-budget.json",
-      "sha256": "4c903dffcd1cc6e5d3e498f12a276a780412a0f1a723f41263b67fd453f8f5bf"
+      "sha256": "b5dbbb00aebd9e64fcc959e9090e9d6f05ecc8f95b60e347f62c3c7cb75a343e"
     },
     "compiled_budget": {
       "path": "v12/docs/perf-baselines/2026-07-22-current-compiled-architecture-target-budget.json",
@@ -20,7 +20,7 @@
     },
     "closure_ledger": {
       "path": "v12/bench-performance-closure-ledger.json",
-      "sha256": "8bc6bcb6e47b1676e1b72b12bb0995f8f0494432f46fc250184d4fe2a507e282"
+      "sha256": "ea8e936cf1543228fccaf7cecc33c3aee198aa7f0715043db070b9aa099b628d"
     }
   },
   "admission": {

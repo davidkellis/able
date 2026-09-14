@@ -1,0 +1,8 @@
+application	cpu_total_seconds	load_global_cpu_seconds	concat_key_cpu_seconds	alloc_total_bytes	lookup_key_alloc_bytes	lookup_key_alloc_objects	cpu_reach	material_alloc
+concurrent_audio_voices	6.96	0.07	0.02	816024486	25167360	393237	yes	yes
+concurrent_packet_codecs	5.47	0.04	0.02	436957617	17302728	235942	yes	yes
+concurrent_scene_tiles	2.13	0.01	0.01	417885739	5243200	81923	yes	yes
+concurrent_state_machines	0.83	0.00	0.00	154131022	0	0	below CPU and allocation sample floors	no
+concurrent_stateful_pipeline	2.75	0.06	0.05	5690605876	27265056	340808	yes	yes
+concurrent_tree_folds	1.11	0.02	0.02	236448329	0	0	yes	below allocation sample floor
+aggregate	19.25	0.20	0.12	7752053069	74978344	1051910	5/6	4/6

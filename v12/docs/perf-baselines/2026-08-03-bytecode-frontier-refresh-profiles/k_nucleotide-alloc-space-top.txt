@@ -1,0 +1,78 @@
+File: able
+Build ID: f6d0a075978bd98fe8926860ebe62355e6e3381a
+Type: alloc_space
+Time: 2026-08-03 10:44:03 CDT
+Showing nodes accounting for 2442583269B, 95.45% of 2559081983B total
+Dropped 216 nodes (cum <= 12795409B)
+      flat  flat%   sum%        cum   cum%
+1096420036B 42.84% 42.84% 1096420036B 42.84%  able/interpreter-go/pkg/runtime.NewStructInstancePositionalSized (inline)
+811310684B 31.70% 74.55% 959958480B 37.51%  able/interpreter-go/pkg/interpreter.(*Interpreter).initStringHostBuiltins.func5
+175120208B  6.84% 81.39% 175120208B  6.84%  able/interpreter-go/pkg/interpreter.bytecodeBoxedIntegerI32Value (inline)
+102564828B  4.01% 85.40% 102564828B  4.01%  able/interpreter-go/pkg/interpreter.bytecodeBoxedIntegerValue
+ 62951728B  2.46% 87.86%  86752880B  3.39%  able/interpreter-go/pkg/runtime.ArrayStoreEnsure
+ 60718328B  2.37% 90.23%  60718328B  2.37%  able/interpreter-go/pkg/interpreter.initBytecodeSmallIntBoxCache
+ 34081840B  1.33% 91.56% 148647796B  5.81%  able/interpreter-go/pkg/interpreter.(*Interpreter).newArrayValue
+ 21521524B  0.84% 92.40%  27813076B  1.09%  able/interpreter-go/pkg/interpreter.(*Interpreter).trackArrayValueLocked
+ 18874656B  0.74% 93.14%  18874656B  0.74%  able/interpreter-go/pkg/interpreter.bytecodeRawI32SlotCachedValue (inline)
+ 18350360B  0.72% 93.86%  18350360B  0.72%  able/interpreter-go/pkg/interpreter.bytecodeRawIntegerResultValue
+ 15728880B  0.61% 94.47%  15728880B  0.61%  able/interpreter-go/pkg/runtime.arrayStoreRegisterLeaseCleanupLocked[go.shape.struct { Elements []able/interpreter-go/pkg/runtime.Value; Handle int64; State *able/interpreter-go/pkg/runtime.ArrayState; TrackedHandle int64; TrackedAliases bool; Lease able/interpreter-go/pkg/runtime.ArrayStoreLease }]
+ 13366034B  0.52% 95.00%  13366034B  0.52%  able/interpreter-go/pkg/interpreter.(*bytecodeLoweringContext).emit (inline)
+  8424114B  0.33% 95.32%  19994004B  0.78%  able/interpreter-go/pkg/interpreter.init
+  3150049B  0.12% 95.45%  20686636B  0.81%  able/interpreter-go/pkg/interpreter.(*Interpreter).lowerFunctionDefinitionBytecodeWithMethodSetEnv
+         0     0% 95.45%  26036055B  1.02%  able/interpreter-go/pkg/driver.(*Loader).LoadWithOptions
+         0     0% 95.45%  25507722B     1%  able/interpreter-go/pkg/driver.(*Loader).LoadWithOptions.func1
+         0     0% 95.45%  25507722B     1%  able/interpreter-go/pkg/driver.(*Loader).parseFile
+         0     0% 95.45% 2399408209B 93.76%  able/interpreter-go/pkg/interpreter.(*Interpreter).CallFunction
+         0     0% 95.45%  48163465B  1.88%  able/interpreter-go/pkg/interpreter.(*Interpreter).EvaluateProgram
+         0     0% 95.45% 2399408209B 93.76%  able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValue (inline)
+         0     0% 95.45% 2399408209B 93.76%  able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithMutability (inline)
+         0     0% 95.45% 2399408209B 93.76%  able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithOptionalInjectedReceiver
+         0     0% 95.45% 2399408209B 93.76%  able/interpreter-go/pkg/interpreter.(*Interpreter).callResolvedFunctionValue
+         0     0% 95.45% 114565956B  4.48%  able/interpreter-go/pkg/interpreter.(*Interpreter).ensureArrayState
+         0     0% 95.45%  14419716B  0.56%  able/interpreter-go/pkg/interpreter.(*Interpreter).evaluateExternFunctionBody.(*Interpreter).makeExternNative.func1
+         0     0% 95.45%  24409868B  0.95%  able/interpreter-go/pkg/interpreter.(*Interpreter).evaluateLoadedProgramModule
+         0     0% 95.45%  23860621B  0.93%  able/interpreter-go/pkg/interpreter.(*Interpreter).evaluateModuleBodyBytecodeWithProgram
+         0     0% 95.45%  23860621B  0.93%  able/interpreter-go/pkg/interpreter.(*Interpreter).evaluateModuleWithProgram
+         0     0% 95.45%  14419716B  0.56%  able/interpreter-go/pkg/interpreter.(*Interpreter).invokeExternHostFunction
+         0     0% 95.45% 2399408209B 93.76%  able/interpreter-go/pkg/interpreter.(*Interpreter).invokeFunction
+         0     0% 95.45% 102564828B  4.01%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).appendSlotStackValueChecked
+         0     0% 95.45%  18874656B  0.74%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).copyInlineCallArgToSlot
+         0     0% 95.45% 974378196B 38.08%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execAndFinishExactNativeCall
+         0     0% 95.45% 1149498404B 44.92%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCachedCallName
+         0     0% 95.45%  18874656B  0.74%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCachedResolvedMemberCall
+         0     0% 95.45%  18874656B  0.74%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallMember
+         0     0% 95.45% 1149498404B 44.92%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallName
+         0     0% 95.45% 1179451505B 46.09%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallOpcode
+         0     0% 95.45% 974378196B 38.08%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execExactNativeCall
+         0     0% 95.45%  18350360B  0.72%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpIfIntCompareSlotFalse
+         0     0% 95.45%  18350360B  0.72%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpOpcode
+         0     0% 95.45% 102564828B  4.01%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execLoadSlotOpcode
+         0     0% 95.45% 1096420036B 42.84%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStructLiteralNamedFast
+         0     0% 95.45%  18874656B  0.74%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).inlineCopyArgsToSlots
+         0     0% 95.45%  23327064B  0.91%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).run
+         0     0% 95.45% 2399408209B 93.76%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).runDetached
+         0     0% 95.45% 2422735273B 94.67%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+         0     0% 95.45%  18350360B  0.72%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).slotRuntimeValue
+         0     0% 95.45%  18874656B  0.74%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).tryInlineResolvedCallFromStack
+         0     0% 95.45%  14419716B  0.56%  able/interpreter-go/pkg/interpreter.buildExternFastInvoker.func6
+         0     0% 95.45% 175120208B  6.84%  able/interpreter-go/pkg/interpreter.bytecodeBoxRawI32Value (inline)
+         0     0% 95.45% 175120208B  6.84%  able/interpreter-go/pkg/interpreter.bytecodeMaterializeRawFloatArgs (inline)
+         0     0% 95.45% 175120208B  6.84%  able/interpreter-go/pkg/interpreter.bytecodeMaterializeRawIntegerValue
+         0     0% 95.45% 175120208B  6.84%  able/interpreter-go/pkg/interpreter.bytecodeMaterializeRawValue
+         0     0% 95.45% 175120208B  6.84%  able/interpreter-go/pkg/interpreter.bytecodePrepareExactNativeCallArgs
+         0     0% 95.45%  18350360B  0.72%  able/interpreter-go/pkg/interpreter.bytecodeSlotReadValue
+         0     0% 95.45% 102564828B  4.01%  able/interpreter-go/pkg/interpreter.bytecodeStackSnapshotIntegerPointerValue
+         0     0% 95.45%  18350360B  0.72%  able/interpreter-go/pkg/interpreter.bytecodeStackSnapshotValue
+         0     0% 95.45%  12832153B   0.5%  able/interpreter-go/pkg/interpreter.emitStatement
+         0     0% 95.45%  60718328B  2.37%  able/interpreter-go/pkg/interpreter.init.0
+         0     0% 95.45%  13121542B  0.51%  able/interpreter-go/pkg/parser.(*ModuleParser).ParseModule
+         0     0% 95.45%  16800475B  0.66%  able/interpreter-go/pkg/runtime.arrayStoreTrackArrayValueLeaseLocked
+         0     0% 95.45%  16800475B  0.66%  able/interpreter-go/pkg/runtime.arrayStoreTrackLeaseOwnerLocked[go.shape.struct { Elements []able/interpreter-go/pkg/runtime.Value; Handle int64; State *able/interpreter-go/pkg/runtime.ArrayState; TrackedHandle int64; TrackedAliases bool; Lease able/interpreter-go/pkg/runtime.ArrayStoreLease }]
+         0     0% 95.45% 2475747995B 96.74%  main.executeEntry
+         0     0% 95.45% 2475747995B 96.74%  main.main
+         0     0% 95.45% 2475747995B 96.74%  main.run
+         0     0% 95.45% 2475747995B 96.74%  main.runEntry (inline)
+         0     0% 95.45% 2475747995B 96.74%  main.runEntryWithMode
+         0     0% 95.45%  81236724B  3.17%  runtime.doInit (inline)
+         0     0% 95.45%  81236724B  3.17%  runtime.doInit1
+         0     0% 95.45% 2556984719B 99.92%  runtime.main

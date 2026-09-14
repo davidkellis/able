@@ -51,8 +51,8 @@ Options:
       --build-timeout SEC
                       Timeout for CLI/program preparation only (default: the
                       per-run timeout; 0 disables the preparation timeout)
-  -m, --modes CSV     Modes: compiled,treewalker,bytecode,bytecode-prechecked,
-                      bytecode-runtime
+  -m, --modes CSV     Modes: compiled,treewalker,bytecode,semantic-bytecode,
+                      bytecode-prechecked,bytecode-runtime
                       (default: compiled,treewalker,bytecode)
       --bytecode-runtime-calls N
                       Steady-state main() calls per bytecode-runtime benchmark
@@ -110,6 +110,9 @@ Notes:
     executes each process with `able run --skip-typecheck`. It is an explicitly
     labelled trusted execution-only lane and must not replace normal `bytecode`
     rows in an external scorecard.
+  - `semantic-bytecode` requires the opt-in semantic executor to select before
+    evaluation on every run. It records isolated-cache hit/miss and preparation
+    time while retaining complete end-to-end process timing.
   - Set `ABLE_BYTECODE_TRACE_OUT=/tmp/trace.json` to emit a sorted bytecode
     call trace for `bytecode-runtime`. `ABLE_BYTECODE_TRACE_LIMIT=N` trims the
     written trace to the top `N` entries.
@@ -436,7 +439,7 @@ for mode in "${requested_modes[@]}"; do
     compiled)
       [[ -n "$compiled_binary" ]] || need_ablec=true
       ;;
-    treewalker|bytecode|bytecode-prechecked)
+    treewalker|bytecode|semantic-bytecode|bytecode-prechecked)
       need_able=true
       ;;
     bytecode-runtime)
@@ -500,6 +503,7 @@ fi
 if [[ "$need_able" == true ]]; then
   tree_cmd="$(shell_join "$able_bin" --exec-mode=treewalker "$target_arg" "${program_args[@]}")"
   byte_cmd="$(shell_join "$able_bin" --exec-mode=bytecode "$target_arg" "${program_args[@]}")"
+  semantic_bytecode_cmd="$(shell_join "$able_bin" --exec-mode=semantic-bytecode "$target_arg" "${program_args[@]}")"
   bytecode_prechecked_cmd="$(shell_join "$able_bin" --exec-mode=bytecode run --skip-typecheck "$target_arg" "${program_args[@]}")"
 else
   tree_cmd=""
@@ -595,7 +599,10 @@ unique_stdout_hashes() {
 # Per-run rows are written outside the timed process and retained in JSON so a
 # workstation average can be inspected for spread without rerunning a workload.
 record_sample() {
-  printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "$@" >> "$sample_rows_file"
+  while (($# < 14)); do
+    set -- "$@" "n/a"
+  done
+  printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "$@" >> "$sample_rows_file"
 }
 
 run_mode() {
@@ -621,6 +628,12 @@ run_mode() {
   fi
   if [[ -n "$executor" ]]; then
     runtime_env+=(ABLE_EXECUTOR="$executor")
+  fi
+  if [[ "$mode" == "semantic-bytecode" ]]; then
+    runtime_env+=(
+      ABLE_SEMANTIC_SELECTION_TRACE=1
+      ABLE_SEMANTIC_IMAGE_CACHE_DIR="$workdir/semantic-images"
+    )
   fi
 
   local run_idx
@@ -665,6 +678,23 @@ run_mode() {
       continue
     fi
 
+    local semantic_selection="n/a" semantic_cache_status="n/a" semantic_preparation_ns="n/a"
+    if [[ "$mode" == "semantic-bytecode" ]]; then
+      local semantic_cache_line
+      semantic_cache_line="$(grep -aE '^semantic-bytecode: image cache (hit|miss) preparation_ns=[0-9]+$' "$stderr_file" | tail -n 1 || true)"
+      semantic_cache_status="$(sed -n 's/^semantic-bytecode: image cache \([^ ]*\) preparation_ns=.*/\1/p' <<<"$semantic_cache_line")"
+      semantic_preparation_ns="$(sed -n 's/.* preparation_ns=\([0-9][0-9]*\)$/\1/p' <<<"$semantic_cache_line")"
+      if grep -aq '^semantic-bytecode: selected before program evaluation$' "$stderr_file" &&
+        [[ -n "$semantic_cache_status" && -n "$semantic_preparation_ns" ]]; then
+        semantic_selection="selected"
+      else
+        echo ">>> Semantic selection proof failed for $mode run $run_idx" >&2
+        failed=$((failed + 1))
+        record_sample "$mode" "$run_idx" "selection_failed" "n/a" "n/a" "n/a" "n/a" "n/a" "n/a" "n/a" "n/a" "rejected" "${semantic_cache_status:-n/a}" "${semantic_preparation_ns:-n/a}"
+        continue
+      fi
+    fi
+
     local stdout_hash
     stdout_hash="$(sha256sum "$stdout_file" | awk '{print $1}')"
     stdout_hashes+=("$stdout_hash")
@@ -697,7 +727,7 @@ run_mode() {
     total_sys="$(awk -v a="$total_sys" -v b="$sys" 'BEGIN { printf "%.9f", a + b }')"
     total_gc=$((total_gc + gc_count))
     ok=$((ok + 1))
-    record_sample "$mode" "$run_idx" "ok" "$real" "$user" "$sys" "$gc_count" "n/a" "n/a" "n/a" "$stdout_hash"
+    record_sample "$mode" "$run_idx" "ok" "$real" "$user" "$sys" "$gc_count" "n/a" "n/a" "n/a" "$stdout_hash" "$semantic_selection" "$semantic_cache_status" "$semantic_preparation_ns"
   done
 
   local avg_real="n/a"
@@ -893,6 +923,9 @@ for mode in "${requested_modes[@]}"; do
       ;;
     bytecode)
       run_mode "bytecode" "$byte_cmd"
+      ;;
+    semantic-bytecode)
+      run_mode "semantic-bytecode" "$semantic_bytecode_cmd"
       ;;
     bytecode-prechecked)
       run_mode "bytecode-prechecked" "$bytecode_prechecked_cmd"

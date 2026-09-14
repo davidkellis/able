@@ -455,6 +455,10 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		calleeDiags, inferred := c.checkMemberAccessWithOptions(env, member, true)
 		diags = append(diags, calleeDiags...)
 		calleeType = inferred
+		if selection, selected := c.methodSelections[member]; selected && len(selection.Overloads) > 1 {
+			calleeType = FunctionOverloadType{Overloads: selection.Overloads}
+			c.infer.set(e.Callee, calleeType)
+		}
 	} else if ident, ok := e.Callee.(*ast.Identifier); ok && ident != nil {
 		if typ, ok := env.Lookup(ident.Name); ok {
 			calleeType = typ
@@ -514,6 +518,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		}
 		instantiated, instDiags := c.instantiateFunctionCall(fnType, e, argTypesForCheck, expectedReturn)
 		diags = append(diags, instDiags...)
+		c.recordCallableSelection(e, instantiated.Definition)
 		if len(instantiated.Obligations) > 0 {
 			c.obligations = append(c.obligations, instantiated.Obligations...)
 		}

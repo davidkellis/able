@@ -1,0 +1,31 @@
+Total: 94.48s
+ROUTINE ======================== able/interpreter-go/pkg/interpreter.(*bytecodeVM).appendSlotStackValueChecked in /home/david/sync/projects/able/v12/interpreters/go/pkg/interpreter/bytecode_vm_slot_operands.go
+     1.15s      2.92s (flat, cum)  3.09% of Total
+     100ms      100ms     82:func (vm *bytecodeVM) appendSlotStackValueChecked(slot int) {
+     180ms      190ms     83:	if value := vm.slots[slot]; value != nil {
+     390ms      390ms     84:		switch raw := value.(type) {
+         .          .     85:		case *bytecodeRawI64SlotCell:
+         .          .     86:			if raw != nil {
+         .          .     87:				vm.appendRawI64Stack(raw.Val)
+         .          .     88:				return
+         .          .     89:			}
+      20ms       20ms     90:		case *bytecodeRawIntegerSlotCell:
+         .          .     91:			if raw != nil {
+         .      140ms     92:				vm.appendRawIntegerStack(raw.TypeSuffix, raw.Raw)
+      10ms       10ms     93:				return
+         .          .     94:			}
+      30ms       30ms     95:		case *runtime.IntegerValue:
+         .      1.45s     96:			vm.appendStackValue(bytecodeStackSnapshotIntegerPointerValue(raw))
+         .          .     97:			return
+     360ms      360ms     98:		case runtime.IntegerValue,
+         .          .     99:			*runtime.StructInstanceValue:
+         .       60ms    100:			vm.appendStackValue(raw)
+      40ms       40ms    101:			return
+         .          .    102:		}
+      10ms      120ms    103:		vm.appendStackValue(bytecodeStackSnapshotValue(value))
+      10ms       10ms    104:		return
+         .          .    105:	}
+         .          .    106:	if raw, ok := vm.i32RegisterRaw(slot); ok {
+         .          .    107:		vm.appendStackValue(bytecodeRawI32SlotCachedValue(raw))
+         .          .    108:		return
+         .          .    109:	}

@@ -1,0 +1,46 @@
+File: able
+Build ID: f6d0a075978bd98fe8926860ebe62355e6e3381a
+Type: alloc_space
+Time: 2026-08-03 10:45:00 CDT
+Showing nodes accounting for 7588138974B, 99.08% of 7658311882B total
+Dropped 173 nodes (cum <= 38291559B)
+      flat  flat%   sum%        cum   cum%
+4724699891B 61.69% 61.69% 4724699891B 61.69%  able/interpreter-go/pkg/runtime.newEnvironmentBase (inline)
+1656952327B 21.64% 83.33% 1656952327B 21.64%  able/interpreter-go/pkg/runtime.NewStructInstancePositionalSized (inline)
+1147194656B 14.98% 98.31% 1147194656B 14.98%  able/interpreter-go/pkg/runtime.(*Environment).mutex
+ 59292100B  0.77% 99.08%  59292100B  0.77%  able/interpreter-go/pkg/interpreter.initBytecodeSmallIntBoxCache
+         0     0% 99.08% 7483770685B 97.72%  able/interpreter-go/pkg/interpreter.(*GoroutineExecutor).runTask
+         0     0% 99.08%  49289088B  0.64%  able/interpreter-go/pkg/interpreter.(*Interpreter).CallFunction
+         0     0% 99.08%  49289088B  0.64%  able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValue (inline)
+         0     0% 99.08%  49289088B  0.64%  able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithMutability (inline)
+         0     0% 99.08%  49289088B  0.64%  able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithOptionalInjectedReceiver
+         0     0% 99.08%  49289088B  0.64%  able/interpreter-go/pkg/interpreter.(*Interpreter).callResolvedFunctionValue
+         0     0% 99.08%  49289088B  0.64%  able/interpreter-go/pkg/interpreter.(*Interpreter).invokeFunction
+         0     0% 99.08% 7483770685B 97.72%  able/interpreter-go/pkg/interpreter.(*Interpreter).runAsyncBytecodeProgram
+         0     0% 99.08% 5871370163B 76.67%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).bytecodeCalleeEnv
+         0     0% 99.08%  50339496B  0.66%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCachedCallName
+         0     0% 99.08%  50339496B  0.66%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallName
+         0     0% 99.08% 5871370163B 76.67%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallOpcode
+         0     0% 99.08% 2903435537B 37.91%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallSelf
+         0     0% 99.08% 2917595130B 38.10%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallSelfIntSubSlotConst
+         0     0% 99.08% 2917595130B 38.10%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallSelfIntSubSlotConstCompact
+         0     0% 99.08% 7483770685B 97.72%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execSpawn.func1
+         0     0% 99.08% 1656952327B 21.64%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStructLiteralNamedFast
+         0     0% 99.08%  49289088B  0.64%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).runDetached
+         0     0% 99.08% 7545227303B 98.52%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+         0     0% 99.08%  50339496B  0.66%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).tryInlineCachedCallNameDirectFromStack
+         0     0% 99.08% 2903435537B 37.91%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).tryInlineSelfCallFromStack
+         0     0% 99.08% 7483770685B 97.72%  able/interpreter-go/pkg/interpreter.(*executorBase).safeInvoke
+         0     0% 99.08%  59292100B  0.77%  able/interpreter-go/pkg/interpreter.init.0
+         0     0% 99.08% 1147194656B 14.98%  able/interpreter-go/pkg/runtime.(*Environment).SetRuntimeData
+         0     0% 99.08% 4724699891B 61.69%  able/interpreter-go/pkg/runtime.NewEnvironment (inline)
+         0     0% 99.08% 4724699891B 61.69%  able/interpreter-go/pkg/runtime.NewEnvironmentWithValueCapacity (inline)
+         0     0% 99.08% 4724699891B 61.69%  able/interpreter-go/pkg/runtime.newEnvironmentWithStoredValueCapacity (inline)
+         0     0% 99.08%  95255069B  1.24%  main.executeEntry
+         0     0% 99.08%  95255069B  1.24%  main.main
+         0     0% 99.08%  95255069B  1.24%  main.run
+         0     0% 99.08%  95255069B  1.24%  main.runEntry (inline)
+         0     0% 99.08%  95255069B  1.24%  main.runEntryWithMode
+         0     0% 99.08%  77713216B  1.01%  runtime.doInit (inline)
+         0     0% 99.08%  77713216B  1.01%  runtime.doInit1
+         0     0% 99.08% 172443981B  2.25%  runtime.main

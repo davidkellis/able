@@ -88,15 +88,19 @@ func TestGeneratedKindManifestExactlyMatchesRuntimeKinds(t *testing.T) {
 }
 
 func TestGeneratedOpcodeManifestIsDenseAndTyped(t *testing.T) {
-	if len(OpManifest) != 38 {
-		t.Fatalf("opcode manifest has %d entries, want 38", len(OpManifest))
+	if len(OpManifest) != int(OpPatternMismatch) {
+		t.Fatalf(
+			"opcode manifest has %d entries, want %d",
+			len(OpManifest),
+			OpPatternMismatch,
+		)
 	}
 	for index, descriptor := range OpManifest {
 		if descriptor.Opcode != uint16(index+1) {
 			t.Fatalf("opcode %s = %d, want %d", descriptor.Name, descriptor.Opcode, index+1)
 		}
 		for _, operand := range descriptor.Operands {
-			if operand < OperandImmediate || operand > OperandCallTarget {
+			if operand < OperandImmediate || operand > OperandMatchSite {
 				t.Fatalf("opcode %s has invalid operand class %d", descriptor.Name, operand)
 			}
 		}

@@ -1,0 +1,11 @@
+{
+  "description": "spawn, channel, and Future ordering preserve one shared nominal reference",
+  "executor": "goroutine",
+  "expect": {
+    "stdout": [
+      "received 42",
+      "shared 43"
+    ],
+    "exit": 0
+  }
+}

@@ -53918,3 +53918,4024 @@
   without defensive copying, boxing, or a runtime ownership boundary.
 - Record:
   `v12/docs/perf-baselines/2026-07-31-rank1-interface-hkt-static-boundary-retained.{md,json}`.
+
+## 2026-08-01 — Concurrency shared-data contract and native identity retained
+
+- Specified the v12 data-race-free contract: task boundaries preserve ordinary
+  aliases, add no implicit copy/move/boxing or runtime ownership layer, and
+  provide happens-before ordering through spawn, Channel, Mutex, and terminal
+  Future observation. Unordered conflicting access is a programming error
+  with unspecified behavior.
+- A new cross-engine fixture exposed a strict compiler defect: a mutable
+  nominal sent through a Channel could return as a disconnected native copy.
+  Generated ordinary nominal types now implement a general live native/semantic
+  field bridge; kernel service structs keep their existing lifecycle.
+- Removed the first closure-backed prototype after noisy regressions and
+  retained allocation-free generated methods. Across Event Routing, Graph
+  Visitors, and Packet Codecs, 500/500/1,000 alternating pairs produced a
+  -1.07% geometric timing change. Ten main-phase allocation samples were
+  improved or measurement-level neutral; binary size rose 0.628% geometrically.
+- The final narrowed code passed the default v12 gate, including 284 seeded
+  fixtures, 285 fixture directories, and 87 compiler short batches. The
+  earlier full compiler release lane passed 34 core batches and 128 shards
+  each for fallback, compiled execution, strict dispatch, interface lookup,
+  and boundary markers. Final-code audits of all five modes passed for every
+  fixture using `Ratio`, `Range`, or kernel hashing. Two over-one-minute
+  aggregate release shards were decomposed; all 50 constituent tests passed
+  in at most 21.30 seconds.
+- Reconciled all 23 evidence closures and the five-node architecture chain.
+  No canonical stdlib, dependency, named-container, frozen workspace, or WASM
+  change was made.
+- Removed three exact owned `/var/tmp` workspaces totaling 30,133,748 KiB and
+  the first workspace's inventory file.
+- Next refresh interpreter-free CPU and exact-allocation profiles for at least
+  three unlike current target-miss applications, then select only an exact
+  generated/runtime owner repeated in all three. This matters because the
+  identity bridge closes correctness but not the remaining compiled Able/Go
+  gap; fresh shared-owner evidence is required before another candidate.
+- Record:
+  `v12/docs/perf-baselines/2026-08-01-concurrency-shared-data-native-identity-retained.{md,json}`.
+
+## 2026-08-02 — Opaque-host specialization retained; compiled owner refresh closed
+
+- Strict profile smoke across TapeLang Alphabet, Sudoku Masks, and N-body
+  exposed a compiler correctness defect before candidate selection: the first
+  two applications raised `Non-exhaustive match` in canonical
+  `able.io.unwrap<T>` after `fs_open` returned an `IoHandle`.
+- Retained one general correction. Fully bound Able types may now drive
+  generic specialization even when an explicit host ABI intentionally uses
+  `runtime.Value`/`any`; `IoHandle` and `ProcHandle` are recognized as
+  concrete opaque host primitives. Unresolved polymorphism remains
+  ineligible.
+- All three corrected products pass public verifiers under `--no-fallbacks`,
+  resolve 96 dependencies, and omit `pkg/interpreter`. No timing improvement
+  is claimed because two starting products were invalid.
+- Repeated main-phase CPU and exact-allocation profiles found no material exact
+  leaf shared by all three. TapeLang is native tape dispatch/mutation, Sudoku
+  is recursive search plus closed checked arithmetic, and N-body is dominated
+  by canonical `sqrt`. No performance candidate entered A/B; no stdlib,
+  runtime, interpreter, VM, benchmark, dependency, language, or WASM
+  performance change was retained.
+- The full v12 gate passed in 14:54.03 at 1,833,068 KiB peak RSS. All 87
+  compiler batches passed with a 53.086-second maximum; canonical stdlib
+  passed in tree-walker (20 seconds) and bytecode (15 seconds).
+- Reconciled the expected 12 compiler-production invalidations. All 23
+  performance closures and all five architecture nodes are current.
+- Removed the 3,838,328 KiB exact owned disk-backed workspace after publishing
+  compact evidence.
+- Next rebuild and verify the complete 66-application strict compiled corpus,
+  then refresh changed compiled/Go scorecard products. This matters because
+  pre-fix products are stale, and correct interpreter-free current binaries
+  are required before another native-carrier optimization can be selected.
+- Record:
+  `v12/docs/perf-baselines/2026-08-02-opaque-host-specialization-three-application-owner-no-go.{md,json}`.
+
+## 2026-08-02 — Corrected strict compiled corpus refresh retained
+
+- Built all 66 coverage applications with the corrected compiler and
+  `--no-fallbacks`. The exact preserved products completed 660/660
+  verifier-backed Able processes; fresh Go references completed 330/330.
+  There were zero verifier failures and zero timeouts.
+- Sudoku Masks and TapeLang Alphabet, the two original opaque-host regression
+  applications, each passed ten preserved-binary runs.
+- Resolved all 66 final dependency graphs. Sixty-five contain 96 packages;
+  Base64 contains 119 host-compression dependencies. Zero graphs contain
+  `able/interpreter-go/pkg/interpreter`.
+- Forty-seven compiled rows passed the 15% forward/reverse cohort-spread gate;
+  nineteen noisy rows were rejected. Six stable rows meet the 95%-of-Go target
+  and five exceed Go; Binary Trees is effectively equal at 1.0015x.
+- Retained no additional compiler, runtime, interpreter, VM, stdlib, benchmark,
+  dependency, language, or WASM change. The combined scoreboard was not
+  overwritten because bytecode evidence remains valid and rejected compiled
+  rows must remain unranked.
+- Kept large work under disk-backed `/var/tmp` with `GOMEMLIMIT=1GiB`. A
+  system memory warning came from a separate MarketLab DuckDB refresh; Able
+  remained serial and bounded and suffered no OOM kill. Removed the exact
+  14,629,264 KiB task workspace and validation bytecode cache after
+  publication; no task directory remains under `/tmp` or `/var/tmp`.
+- Next run a quiet alternating paired revalidation of Binary Trees, Fib,
+  Matrix Multiply, and Pi Digits. This distinguishes host contention from a
+  real regression in established native-performance guards before selecting
+  another optimization.
+- Record:
+  `v12/docs/perf-baselines/2026-08-02-corrected-opaque-host-strict-corpus-refresh-retained.{md,json}`.
+
+## 2026-08-03 — Quiet compiled target-guard revalidation retained
+
+- Rebuilt Fib, Binary Trees, Matrix Multiply, and Pi Digits with
+  `--no-fallbacks` on disk-backed `/var/tmp`. Each exact generated module
+  resolves 96 dependencies and omits `able/interpreter-go/pkg/interpreter`.
+- All four generated-tree SHA-256 fingerprints exactly match the corrected
+  2026-08-02 corpus. Ordinary executable hashes are build-path-sensitive:
+  rebuilding the unchanged Fib tree under a second path changed its hash and
+  size by 24 bytes; all current/prior executable sizes differ by at most
+  0.034%.
+- Completed ten alternating Able/Go pairs per application. All 80 processes
+  passed public verifiers with zero timeout or failure.
+- Quiet paired arithmetic means are Fib 3.4651/3.1789 seconds (1.0900x),
+  Binary Trees 9.2662/9.5410 (0.9712x), Matrix Multiply 1.0151/0.8983
+  (1.1301x), and Pi Digits 1.0803/1.1552 (0.9352x). Binary Trees and Pi
+  Digits meet the 95%-of-Go target; Fib and Matrix Multiply remain durable
+  misses.
+- The initial pool passed a simultaneous five-sample 5% busy/I/O-wait gate.
+  MarketLab service cgroups and identified manual process trees were paused
+  reversibly, with exit traps restoring every task-paused process. A newly
+  launched DuckDB refresh was detected before pair 10; no pair-10 sample had
+  started, and the same pool resumed after quiescence and safety checks.
+- Removed 17 verified-dead Go build trees before building, including about
+  218 MiB from RAM-backed `/tmp`. The task used a 24 GiB available-memory
+  floor, `GOMEMLIMIT=1GiB`, and `GOGC=50`; no OOM event occurred. After
+  publication, removed the exact task workspace (about 546 MiB) and
+  validation bytecode cache; no task path remains.
+- Retained no compiler, runtime, interpreter, VM, stdlib, benchmark,
+  dependency, language, frozen-workspace, or WASM code. Only two regressions
+  remain in the control cohort, so no owner can clear the required
+  three-unlike-program breadth gate and profiling was not admitted.
+- Next profile Fib, Matrix Multiply, and Binary Trees for one exact material
+  generated/runtime owner shared across recursive primitive computation,
+  dense native Array arithmetic, and concurrent nominal allocation. Retain no
+  code if the intersection is empty; otherwise Binary Trees must remain
+  non-regressing in balanced A/B/Go measurements.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-compiled-target-guard-quiet-paired-revalidation-retained.{md,json}`.
+
+## 2026-08-03 — Generated-body three-application owner gate closed
+
+- Rebuilt Fib, Matrix Multiply, and Binary Trees with `--no-fallbacks`. All
+  three public-verifier smokes passed, each dependency graph contains 96
+  packages and omits `pkg/interpreter`, and every generated tree exactly
+  matches the corrected 2026-08-02 corpus.
+- Collected 20 Able and eight Go reference main-phase CPU profile processes.
+  All 28 verified. Fib spends 99.71% flat CPU in its generated `fib`; Matrix
+  Multiply spends 98.02% in generated `matmul`; Binary Trees instead matches
+  Go's allocation/GC ownership shape. No exact material CPU owner repeats
+  across all three.
+- Three lightweight allocation processes per implementation/application all
+  verified. Able main-phase means are 336 bytes/12 allocations for Fib,
+  32,898,664 bytes/8,028 allocations for Matrix Multiply, and about 9.82
+  GB/613.77 million allocations for Binary Trees. Fib rules out a material
+  three-program allocation owner; Binary Trees is allocation-equivalent to
+  Go. Safe exact profiles localize Matrix's doubled row-object count to its
+  two generated matrix constructors.
+- Skipped rate-one Binary Trees profiling because instrumenting 613.8 million
+  allocations was disproportionate and could not change the already-empty
+  intersection. The task remained on disk-backed `/var/tmp` with a 1 GiB Go
+  memory limit and 24 GiB available-memory floor; no memory warning or kill
+  occurred. Removed the exact 426 MiB task workspace and task-created Python
+  cache after publication.
+- Retained no production performance code. Retained one general profiling
+  helper correctness fix: commented-out Go `main` declarations no longer
+  prevent reference instrumentation. A focused regression test covers the
+  Matrix source shape.
+- Next compare emitted Go, SSA, and assembly for the hot Fib/Matrix functions
+  against their Go references, then require any extra instruction/lowering
+  rule to be material in a third unlike generated-hot application before
+  implementation. This matters because the remaining misses are now inside
+  direct native generated computation, not an interpreter, boxing, launch, or
+  shared runtime boundary.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-generated-body-three-application-owner-no-go.{md,json}`.
+
+## 2026-08-03 — Generated Go/SSA/assembly three-application gate closed
+
+- Rebuilt strict Fib, Matrix Multiply, and QuickSort products. All three
+  public-verifier smokes passed; each generated module resolves 96 packages
+  and omits `pkg/interpreter`.
+- Compared emitted Go, optimized SSA, and assembly for generated Fib and
+  Matrix Multiply against their Go references. Fib's extra successful-path
+  work is checked `i32` result addition plus control-pointer tests after
+  recursive calls. Matrix's inner arithmetic is already direct `MULSD` /
+  `ADDSD`; its extra work is native-Array wrapper/index/bounds behavior,
+  `i32` host-index widening, and capacity-plus-push append semantics.
+- Rebuilt QuickSort as the unlike generated-hot census row. It contains both
+  families and remains an established Go-beating control, but checked/control
+  work is absent from Matrix's hot inner loop and Array/index work is absent
+  from Fib. The exact three-application instruction-rule intersection is
+  empty.
+- Retained no compiler, runtime, interpreter, VM, stdlib, benchmark,
+  dependency, language, frozen-workspace, or WASM code. No A/B timing
+  candidate was admitted.
+- Kept product builds serial and cgroup-bounded on disk-backed `/var/tmp` with
+  `GOMEMLIMIT=1GiB`; no process was killed and no memory warning occurred.
+- Next build semantics-aligned handwritten Go controls for Fib and Matrix,
+  preserving Able overflow/control/Array/bounds behavior, then compare them
+  with generated Able and the public Go references. This matters because a
+  semantic control separates required language-contract cost from residual
+  compiler overhead and makes the 95%-of-equivalent-Go denominator
+  achievable.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-generated-go-ssa-assembly-three-application-no-go.{md,json}`.
+
+## 2026-08-03 — Semantic Go control three-way gate closed
+
+- Added isolated handwritten Go controls for Fib and Matrix Multiply. They
+  preserve checked `i32` overflow/control propagation and native-Array
+  length-zero/capacity, append, signed bounds, and ragged-row semantics.
+- Focused control tests pass. Generated Able and semantic Go Fib `47` both
+  exit 1 with zero stdout and `integer overflow`; ordinary Fib and Matrix
+  products pass public verifiers, resolve 96 dependencies, and omit
+  `pkg/interpreter`.
+- Compared normal optimized generated Able, semantic Go, and public Go SSA and
+  assembly. Fib generated/semantic functions are 229/200 bytes; Matrix
+  generated/semantic functions are 1,765/1,701 bytes. Matrix generated Able
+  has 398 static instructions and 40 branches versus the semantic control's
+  402 and 45, with the same 29 static calls.
+- Completed six quiet Latin-square cohorts per application: 36/36 timed
+  processes verified. The established spread screen retains five cohorts per
+  application with all lanes represented in every timing position.
+- Accepted geometric paired ratios are Fib 0.9783x semantic Go and 1.0963x
+  public Go; Matrix is 1.0441x semantic Go and 1.0583x public Go. The
+  unfiltered Able/semantic ratios are also below 5%, and Matrix's paired range
+  crosses parity.
+- Admitted no compiler candidate and opened no third-application gate.
+  Retained only diagnostic controls and evidence; no compiler, runtime,
+  interpreter, VM, stdlib, benchmark, language, dependency, frozen-workspace,
+  or WASM production code changed.
+- Builds remained serial, disk-backed, and memory-capped. No task artifact
+  entered RAM-backed `/tmp`, no process was killed, and no memory warning
+  occurred. Removed the exact 655,332 KiB task workspace after evidence
+  publication; the task path no longer exists.
+- Next audit comparator equivalence across all 47 stable strict compiled rows,
+  classifying semantic-contract differences and launch-floor dominance before
+  selecting three unlike sustained residuals. This is important because the
+  95%-of-equivalent-Go target must separate required semantics from avoidable
+  generated/runtime cost.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-semantic-go-control-three-way-no-go.{md,json}`.
+
+## 2026-08-03 — Stable strict comparator-equivalence audit closed
+
+- Classified all 47 stable strict compiled rows by comparator duration and
+  source contract. Ten public-Go references are sustained, 26 rows are jointly
+  empirical-floor-dominated, and eleven are short non-floor rows.
+- Added isolated semantics-matched Go controls for TapeLang Alphabet, Sudoku
+  Masks, and Versioned Telemetry Pipeline. Together with Fib and Matrix, every
+  sustained public-target miss now has an equivalent-Go control.
+- The complete semantic-control suite passes uncached in 0.651 seconds.
+  Fresh TapeLang, Sudoku, and Telemetry Able products each resolve 96
+  dependencies, omit `pkg/interpreter`, and pass their public verifier along
+  with both Go lanes.
+- Completed 63 quiet, CPU-pinned, verifier-backed processes. Whole-cohort
+  spread screening retains at least five cohorts per application with every
+  lane below 15% spread.
+- Accepted Able/semantic-Go ratios are TapeLang 0.7928x, Sudoku 1.0441x, and
+  Versioned Telemetry 1.9511x. With prior Fib 0.9783x and Matrix 1.0441x,
+  Telemetry is the sole sustained equivalent-Go miss.
+- Retained diagnostic controls and complete evidence only. Retained no
+  compiler, runtime, interpreter, VM, stdlib, benchmark, dependency, language,
+  frozen-workspace, or WASM production change because the required
+  three-unlike-application residual does not exist.
+- Used serialized, cgroup-bounded builds on disk-backed `/var/tmp` with a
+  24 GiB available-memory floor. No task file entered `/tmp`, no process was
+  killed, and no memory warning occurred. Removed the exact 213,188 KiB task
+  workspace after evidence publication; the path no longer exists.
+- Next profile generated and semantic Versioned Telemetry together, subtract
+  their shared required semantic work, and census the largest generated-only
+  owner across the 47 products. This matters because Telemetry's material
+  residual is now the only measured compiled deficit, but it still needs two
+  unlike sustained witnesses before any general nominal/interface lowering
+  change can be admitted.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-comparator-equivalence-47-row-audit-no-go.{md,json}`.
+
+## 2026-08-03 — Telemetry semantic differential and helper census closed
+
+- Rebuilt strict Versioned Telemetry, Binary Event Log, and Policy Record
+  Dispatch. All verifier workloads passed; each product resolves 96 packages
+  and omits `pkg/interpreter`.
+- Added opt-in CPU, exact-allocation, and allocation-counter diagnostics to
+  the isolated semantic Telemetry Go control. The hook is inert without its
+  environment variables; the full semantic-control suite passes.
+- Merged five CPU profiles per Telemetry lane. Generated Able spends 53.87%
+  of flat CPU in non-inlined checked signed arithmetic and bounds work.
+  Semantic Go inlines its equivalent checked add and multiply operations.
+- Three allocation runs per lane are stable. Generated Able allocates 1.44%
+  more bytes and 0.39% more objects; both lanes retain one nominal `Sample`
+  pointer allocation per accepted record. No boxing/interpreter-boundary owner
+  exists.
+- Regenerated and source-audited all 47 stable products. Telemetry has 79
+  application-origin checked-helper calls. Amplified Binary Event Log spends
+  31.50% of CPU in the family, but Policy Record Dispatch spends only 0.88%
+  despite 66 static calls.
+- Retained no production compiler/runtime candidate because only two unlike
+  applications have material sampled cost and Binary Event Log has no
+  semantics-matched control.
+- Used serial, cgroup-bounded work under disk-backed `/var/tmp`; no task file
+  entered RAM-backed `/tmp`, no process was killed, and no memory warning
+  occurred. Removed the exact 2,263,388 KiB task workspace after publication.
+- Next build a semantics-matched Binary Event Log `--profile` control, then
+  seek one safe existing amplified high-helper row. This matters because a
+  third semantics-aligned witness is required before reopening general
+  checked-arithmetic lowering.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-telemetry-differential-47-product-helper-census-no-go.{md,json}`.
+
+## 2026-08-03 — Binary Event semantic control and third helper witness closed
+
+- Added an isolated Binary Event Log semantic Go control preserving checked
+  fixed-width arithmetic, Euclidean divmod, native Array/bounds behavior,
+  source-shaped Result failure flow, nominal identity, and Able integer
+  HashMap hash/equality behavior. Focused tests and normal/profile verifier
+  smokes pass.
+- Rebuilt the strict Binary Event, Concurrent Tree Folds, and Concurrent Event
+  Routing products. All pass their public verifiers, resolve 96 dependencies,
+  and omit `pkg/interpreter`.
+- Ran twelve quiet three-way Binary Event cohorts; 36/36 timed processes
+  verified. The accepted generated-Able/semantic-Go ratio is 2.1633x.
+- Twenty alternating profiles per Binary Event lane show 31.49% of generated
+  flat CPU in out-of-line checked arithmetic. Five allocation runs per lane
+  show generated Able at 3.75x semantic bytes and 3.05x objects, with extra
+  Result/error/HashMap ABI wrappers rather than interpreter boxing.
+- Five hundred verified default Concurrent Tree Folds profiles show 49.11%
+  checked-arithmetic CPU. Two hundred verified Concurrent Event Routing
+  profiles are a negative control at 2.13%.
+- Retained no production compiler/runtime candidate because Tree Folds does
+  not yet have a semantic control; only two unlike semantics-aligned
+  applications clear the materiality gate.
+- Kept all artifacts disk-backed under `/var/tmp` with serialized,
+  memory-capped builds; no task process was killed or caused a memory warning.
+  Removed the exact 449,384 KiB workspace after publishing the evidence.
+- Next build a semantics-matched Concurrent Tree Folds control preserving its
+  primitive, Array, nominal, interface/callable, and four-Future contracts.
+  This is important because it will either satisfy the third-program gate for
+  a general primitive helper-lowering A/B or close the route.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-binary-event-semantic-control-third-helper-witness-no-go.{md,json}`.
+
+## 2026-08-03 — Concurrent Tree Folds third semantic helper witness admitted
+
+- Added an isolated Concurrent Tree Folds semantic Go control preserving
+  checked `i32`/`i64` arithmetic, Euclidean remainder, native Array/bounds
+  behavior, pointer-backed nominal identity, `FoldAlgebra` and captured
+  callable dispatch, four Future computations, and deterministic aggregation.
+- Focused semantic tests complete in 0.003 seconds. Strict Able, semantic Go,
+  and public Go binaries all pass the public verifier.
+- Rebuilt strict Able with `--no-fallbacks`; it resolves 96 dependencies and
+  omits `pkg/interpreter`. Generated tree, primitive Array, nominal,
+  interface, callable, and Future paths remain native and interpreter-free.
+- Ran 1,500 alternating generated/semantic profile pairs on CPU 15. All 3,000
+  executions verified. Three 500-pair generated/semantic CPU ratios are
+  3.1944x, 2.5500x, and 2.0741x; the geometric mean is 2.5660x and the merged
+  ratio is 2.5308x.
+- Generated checked multiply/add/divmod/subtract total 1.37 of 3.29 sampled
+  seconds, or 41.64%. Semantic checked helpers are inlineable and total 0.45
+  of 1.30 sampled seconds.
+- Five allocation runs per lane show generated Able at only 0.5843x semantic
+  bytes and 0.6734x semantic objects because the existing general ownership
+  optimization reuses unaliased fold state. Allocation, GC, boxing, and an
+  interpreter boundary do not explain the CPU miss.
+- Admitted a general primitive checked signed-add/multiply lowering
+  experiment. Retained no compiler/runtime production change and made no
+  interpreter, bytecode VM, stdlib, benchmark, language, dependency,
+  frozen-workspace, or WASM change.
+- Kept all artifacts under disk-backed `/var/tmp`, serialized and
+  memory-capped builds, and capped profile work at 4 GiB. No process was
+  killed and no memory warning occurred. Removed the exact 278,848 KiB task
+  workspace after publication; its path no longer exists.
+- Next prototype inlineable statically typed success paths with cold
+  overflow/control construction, then run five-or-more balanced
+  baseline/candidate/reference pairs across Telemetry, Binary Event, and Tree
+  Folds. This matters because the three unlike semantic witnesses finally
+  justify testing a primitive-wide rule toward native Go performance.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-concurrent-tree-folds-semantic-control-third-helper-witness-admitted.{md,json}`.
+
+## 2026-08-03 — Checked signed add/multiply inline lowering retained
+
+- Retained a general compiler lowering for statically typed checked signed
+  primitive addition and multiplication. Native Go handles the success path;
+  the existing Able overflow/control transfer remains behind the failure
+  branch. Dynamic and irreducibly polymorphic routes keep their helpers.
+- Added generated-shape and executable boundary/recovery guards. Existing
+  exact overflow diagnostic fixtures and focused fixed-integer,
+  native-carrier, generic interface/collection boundary, and `cmd/ablec`
+  suites pass, all in bounded groups below one minute.
+- Built interpreter-free baseline and candidate products for Versioned
+  Telemetry, Binary Event, and Concurrent Tree Folds. Every product passes its
+  public verifier, resolves 96 dependencies, and omits `pkg/interpreter`.
+- Nine balanced baseline/candidate/semantic cohorts per application show
+  39.25%, 24.90%, and 20.93% runtime improvements. All 27
+  baseline/candidate pairs improve.
+- Five allocation measurements per lane show no baseline/candidate byte or
+  object regression. Merged profiles remove 3.77, 0.97, and 0.50 sampled
+  seconds of out-of-line add/multiply work.
+- Three balanced forced generated-Go rebuild pairs per application measure
+  only +0.91%, +1.97%, and +2.10% candidate cost. Generated source grows at
+  most 0.21%, while every candidate binary is slightly smaller.
+- Made no stdlib, runtime, interpreter, bytecode VM, language, dependency,
+  benchmark-source, frozen-workspace, or WASM change.
+- Kept all task artifacts serialized and memory-capped under disk-backed
+  `/var/tmp`; nothing entered RAM-backed `/tmp`, no process was killed, and no
+  memory warning occurred. Removed the exact 1,171,016 KiB workspace after
+  publication.
+- Next audit and, if sound, prototype general statically typed signed
+  Euclidean-divmod inline lowering. This matters because
+  `__able_divmod_signed` is now the largest generated-runtime owner repeated
+  in all three candidate profiles (24.84%, 9.27%, and 5.80%), making it the
+  next evidence-backed primitive boundary on the path to native Go
+  performance.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-checked-signed-add-multiply-inline-lowering-retained.{md,json}`.
+
+## 2026-08-03 — Checked signed divmod inline lowering rejected
+
+- Audited and prototyped a general inlineable native-Go success path for
+  statically typed signed primitive `//`, `%`, and `/%`. It preserved
+  once-only operand evaluation, division-by-zero and minimum/-1 overflow
+  control, Euclidean negative adjustment, native `DivMod<T>` carriers, exact
+  diagnostics, and all dynamic/unsigned/`i128` fallback routes.
+- Focused shape, signed-width/sign-combination, evaluation-order, recovery,
+  executable-fixture, and diagnostic-parity guards passed.
+- Built fresh interpreter-free baseline and candidate Versioned Telemetry,
+  Binary Event, and Concurrent Tree Folds products. All pass public verifiers,
+  resolve 96 dependencies, and omit `pkg/interpreter`.
+- Nine balanced baseline/candidate/semantic cohorts per application show a
+  26.49% Telemetry improvement but only 1.03% for Binary and 0.26% for Tree.
+  All Telemetry pairs improve; Binary and Tree pairs are mixed.
+- Five allocation runs per lane are baseline/candidate neutral. Merged
+  profiles remove `__able_divmod_signed` from every candidate: 1.65 seconds
+  in Telemetry, 0.23 seconds in Binary, and 0.04 seconds in Tree.
+- Three balanced forced generated-Go rebuild pairs show no stable compile
+  regression; peak RSS stays below 0.90 GiB and every build finishes below
+  one minute.
+- Rejected and fully removed the candidate because it failed the required
+  three-unlike-application runtime bar. Retained no compiler, runtime,
+  interpreter, bytecode VM, stdlib, language, benchmark, dependency,
+  frozen-workspace, or WASM code.
+- Kept work serialized and memory-capped under disk-backed `/var/tmp`; no task
+  artifact entered `/tmp`, no process was killed for memory pressure, and no
+  memory warning occurred. Removed the exact 1,039,168 KiB workspace after
+  publishing the evidence.
+- Post-removal profiles have no exact material owner shared by all three
+  witnesses: Telemetry, Binary, and Tree diverge into application/allocation,
+  primitive HashMap bridge, and nominal/runtime work.
+- Next refresh generated-code and generated-runtime owners across all 47
+  stable strict compiled applications. This matters because a corpus-wide
+  census is required to find a different three-program general target; if it
+  finds none, active performance work should move to bytecode.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-checked-signed-divmod-inline-lowering-no-go.{md,json}`.
+
+## 2026-08-03 — 47-product generated-owner census readmitted signed divmod
+
+- Rebuilt all 47 stable strict applications with `--no-fallbacks`. All 94
+  forward/reverse timed processes passed their public verifiers; 46 dependency
+  graphs contain 96 packages, Base64 contains 119, and none contains
+  `pkg/interpreter`.
+- Collected 560 verified current profile processes across thirteen
+  feature-diverse products. `__able_divmod_signed` is the only exact avoidable
+  generated owner clearing 5% flat CPU in three unlike applications:
+  Sudoku Masks 14.96%, Monte Carlo Pi 18.12%, and Versioned Telemetry 24.72%.
+- Sudoku and Monte Carlo are new witnesses not measured by the rejected
+  divmod A/B. Binary Event and Tree Folds remain negative controls at 9.09%
+  and 7.35%. This new cross-program evidence readmits one general
+  primitive-only signed Euclidean divmod experiment.
+- The primitive HashMap bridge is material only in K-Nucleotide and Binary
+  Event and is not admitted. Other products are dominated by native
+  application bodies, Go host libraries, or the closed allocation/GC route.
+- Retained evidence and handoff records only. No compiler, generated-runtime,
+  runtime, interpreter, VM, stdlib, language, benchmark, dependency,
+  frozen-workspace, or WASM production code changed.
+- All work was serialized and memory-capped under disk-backed `/var/tmp`.
+  Nothing entered RAM-backed `/tmp`, no memory kill or warning occurred, and
+  the exact 5,463,476 KiB disposable workspace was removed after publication.
+- Next build a semantics-matched Monte Carlo Go control, then run the
+  reinstated general divmod candidate in balanced baseline/candidate/reference
+  cohorts across Sudoku, Monte Carlo, and Telemetry, with Binary and Tree as
+  negative controls. This matters because the public Monte Carlo Go program
+  uses a different random-number algorithm, while the three new equivalent
+  witnesses are the only current broad route toward native Go lowering.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-47-product-generated-owner-census-divmod-readmitted.{md,json}`.
+
+## 2026-08-03 — Readmitted checked signed divmod inline lowering retained
+
+- Retained a general compiler lowering for statically typed signed primitive
+  `//`, `%`, and `/%`. Native typed Go executes the success path with inline
+  Euclidean correction; division-by-zero, minimum/-1 overflow, evaluation
+  order, recovery, diagnostics, native `DivMod<T>`, and all dynamic,
+  unsigned, and wide fallback routes are preserved.
+- Added a semantics-matched Monte Carlo Go control for Able's deterministic
+  checked `i64` recurrence. Its complete stdout is byte-identical to strict
+  Able, its focused tests pass, and the complete semantic-control suite is
+  green.
+- Nine quiet order-balanced target/reference pairs improve Sudoku Masks
+  24.43%, Monte Carlo Pi 18.78%, and Versioned Telemetry 27.23%; every one of
+  the 27 target pairs improves. Candidate/semantic-Go ratios are 0.7013x,
+  0.5708x, and 0.8481x.
+- Amplified Binary Event and 2,700-process-per-lane Tree Folds controls remain
+  non-material at 1.92% and 4.30%, with mixed pairs. Five exact main-allocation
+  runs per lane are neutral across all five applications.
+- All 252 profiles verify and remove `__able_divmod_signed` from candidate
+  application bodies. Three forced-build pairs per target are neutral
+  (-2.01% to +0.99%), peak below 911 MiB, and finish below 45 seconds.
+  Generated source grows at most 0.042%; all five binaries shrink.
+- Fresh baseline/candidate products pass public verification, each resolves 96
+  packages, and none links `pkg/interpreter`. Focused semantics, fixtures,
+  diagnostics, native/generic boundary guards, semantic controls,
+  profile hooks, `cmd/ablec`, and scoreboard checks pass.
+- The checked ledger is synchronized and correctly selects all 12 closures
+  sharing the changed compiler-production scope; none was falsely advanced
+  without its own refreshed evidence.
+- Work stayed serialized and capped under disk-backed `/var/tmp`; no task file
+  entered `/tmp`, no memory kill or warning occurred, and the exact
+  2,043,256 KiB disposable workspace was removed after publication.
+- Next refresh all 12 compiler-drifted closures, including the six-row
+  sustained semantics-matched compiled gate, and reconcile cross-family
+  architecture ownership last. This matters because a complete green refresh
+  can close both the compiled 95%-of-equivalent-Go mission and its
+  compiler-wide evidence obligation before active work moves to bytecode.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-checked-signed-divmod-inline-lowering-readmitted-retained.{md,json}`.
+
+## 2026-08-03 — Compiled performance mission closed
+
+- Rebuilt all 66 strict compiled applications before timing and ran two
+  opposite-order five-process cohorts. All 660 primary Able processes and 330
+  fresh Go 1.26.5 processes passed their public verifiers without timeout.
+- Replaced one complete 15.38%-spread, 20-30 ms stencil row with an identical
+  10-process protocol rerun whose cohort means were both 0.028 seconds. All 66
+  reconciled rows pass the fixed 15% spread ceiling.
+- Ran six quiet alternating Able/semantic-Go pairs for Fib, Matrix, TapeLang,
+  Sudoku, Monte Carlo, and Telemetry. Accepted ratios are 0.9883x, 1.0091x,
+  0.7965x, 0.6981x, 0.5795x, and 0.8423x; every row satisfies the 1.052632x
+  equivalent-Go target.
+- Resolved all 66 generated dependency graphs under Go 1.26.5. Sixty-five
+  contain 96 packages, Base64 contains 119, and zero link `pkg/interpreter`.
+- Reconciled current post-divmod profiles: 252 verified CPU profiles and
+  neutral allocation runs expose no remaining exact avoidable owner material
+  in three unlike applications.
+- Refreshed the checked 132-row public scoreboard/frontier, attached current
+  evidence to all eleven compiled closures plus the cross-family architecture
+  closure, and advanced the shared snapshot atomically. All 23 ledger closures
+  are current, with zero selections and zero actionable frontier groups.
+- Cleaned `PLAN.md` to remove the completed compiled tranche and make the
+  bytecode Python/Ruby refresh the authoritative next work.
+- Retained evidence/documentation only in this tranche. No new compiler,
+  runtime, interpreter, VM, parser, stdlib, language, benchmark, dependency,
+  frozen-workspace, or WASM source change was needed.
+- Work was serialized and cgroup-bounded under disk-backed `/var/tmp`; no
+  task-owned artifact entered `/tmp`, no task process was killed, and no
+  genuine memory warning occurred. The exact 4,224,632 KiB workspace is
+  removed after verification.
+- Next refresh the current bytecode frontier against fresh Python and Ruby
+  references, then profile three unlike sustained misses and admit only one
+  exact shared VM/runtime owner. This matters because compiled equivalent-Go
+  performance is now closed and bytecode is the remaining unmet performance
+  mission.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-compiled-performance-mission-closure-retained.{md,json}`.
+
+## 2026-08-03 — Bytecode frontier refresh and shared-owner tranche closed
+
+- Refreshed all 66 current bytecode applications against fresh Python 3.14
+  and Ruby 4.0 references. The promoted CPU-15 cohort contains five verified
+  Able and five verified reference runs per language per row, with zero Able
+  timeout or failure.
+- Rejected one complete Monte Carlo Python row after one nondeterministic
+  sample failed its public range verifier, then promoted a fresh five-of-five
+  verified replacement. Two Able cohorts and the retained unpaired reference
+  cohort bring the ordinary timing inventory to 1,980 accepted observations from
+  1,985 attempts.
+- Fib, Matrix Multiply, JSON, and Pi Digits meet both interpreter targets.
+  One row is empirically process-floor dominated and 61 rows are sustained
+  misses.
+- Collected two verified CPU and two verified allocation profiles for
+  K-Nucleotide, Sudoku Masks, TapeLang Alphabet, Binary Trees, N-Body, and
+  Policy Record Dispatch. One initial K-Nucleotide allocation timeout was
+  rejected and replaced, yielding 24 promoted profiles from 25 attempts.
+- The only CPU symbols at or above 1% flat in all six are aggregate
+  `runResumable`, aggregate `execCallOpcode`, and the already-closed
+  `appendSlotStackValueChecked` carrier parent. Call children, required value
+  shapes, and allocation owners differ; no allocation leaf reaches 1% in all
+  six.
+- Retained no production code and did not start an A/B candidate. Updated the
+  checked 132-row scoreboard/frontier; all 13 guards remain established, all
+  23 evidence closures are current, and both selectors are empty.
+- Honored the active-workstation direction to ignore busy-CPU gating. Work
+  remained serialized, CPU-15-pinned, disk-backed, and protected by a 3 GiB
+  cgroup ceiling. No task process or memory-limit event occurred. The exact
+  6,322,308 KiB disposable workspace was removed after publication.
+- Next run an opt-in opcode-transition and statically closed-basic-block
+  census across the six sustained representatives. This is important because
+  conventional profiles now stop at aggregate dispatch; causal transition
+  reach is required before reopening quickening or a native hot tier.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-frontier-refresh-six-application-owner-closure.{md,json}`.
+
+## 2026-08-03 — Bytecode region census rejected generic store/discard fusion
+
+- Added temporary, release-disabled dynamic opcode-pair and statically closed
+  basic-block instrumentation, then ran two complete verifier-backed censuses
+  across K-Nucleotide, Sudoku Masks, TapeLang Alphabet, Binary Trees, N-Body,
+  and Policy Record Dispatch.
+- All six repeated snapshots are byte-for-byte identical, cover
+  149,002,361-750,775,159 executed instructions, and drop zero programs.
+- `StoreSlotNew -> Pop` is material in all six at 3.22%-12.17%, but its reach
+  is negatively correlated with aggregate dispatcher CPU and target excess.
+  Two exact closed blocks clear the three-application, 1% dynamic threshold.
+- Admitted one general emit-time store/discard fusion. On K-Nucleotide it
+  removed 52,334,421 executed bytecodes (-6.97%) and eliminated
+  `StoreSlotNew -> Pop`, while preserving byte-identical verified output.
+- Five order-balanced pairs all regressed: the baseline mean was 43.030
+  seconds and candidate mean 46.662 seconds, a candidate slowdown of 8.44%.
+  Rejected the experiment at its first material witness and removed it before
+  testing additional applications.
+- Removed the complete diagnostic after a final N-Body snapshot reproduced
+  exactly. Every census-touched production file is back at its pre-tranche
+  Git state; only the decision record and six raw snapshots remain.
+- Full `pkg/interpreter` and `cmd/able` tests pass under a 3 GiB ceiling in
+  6m14s aggregate with a 2.8 GiB peak and zero swap. Ledger and frontier tests
+  pass; 23 closures remain current and 132 rows expose zero actionable groups.
+- Work was serialized and CPU-15-pinned without a busy-CPU preflight. Removed
+  the exact 472,832 KiB disk-backed workspace and its pointer. Go removed the
+  one observed transient `/tmp/go-build604023587` directory on test exit.
+- Next prototype the exact closed primitive
+  `StoreSlotBinaryIntSlotConst[+] -> Jump` region across K-Nucleotide, Sudoku,
+  and Policy, with TapeLang, N-Body, and Binary Trees as negative controls.
+  This is important because it is the strongest remaining census shape that
+  can remove a complete arithmetic/store/backedge region without reusing the
+  rejected store/discard path or crossing the compiled/interpreted boundary.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-region-census-store-discard-no-go.{md,json}`.
+
+## 2026-08-03 — Primitive bytecode store/backedge fusion rejected
+
+- Implemented one general, operator-safe fused
+  `StoreSlotBinaryIntSlotConst -> backward Jump` bytecode. It preserved the
+  existing checked store, primitive slot carrier, source context, and
+  error-before-control-transfer behavior without application or nominal-type
+  knowledge.
+- Static audit found 31 fused instructions across five of six application
+  sources. A verified Policy diagnostic counted 3,554,777 dynamic executions
+  from imported programs, confirming that all three material witnesses
+  exercised the candidate.
+- Completed the precommitted five balanced baseline/candidate pairs across
+  K-Nucleotide, Sudoku Masks, Policy Record Dispatch, TapeLang Alphabet,
+  Binary Trees, and N-Body: 60/60 verifier-backed processes, one stable output
+  hash per application, 22m31s total, 189.8 MiB peak, and zero swap.
+- Candidate mean changes were K-Nucleotide -0.41%, Sudoku +3.04%, Policy
+  -2.20%, TapeLang -4.15%, Binary Trees +0.47%, and N-Body -0.16%. It failed
+  because Sudoku regressed and a negative-control mean regressed.
+- Removed the candidate completely. Every candidate-touched tracked file
+  matches its pre-tranche state, both new files are absent, and the restored
+  binary SHA-256 exactly matches the isolated baseline.
+- Focused and full `pkg/interpreter`/`cmd/able` tests pass; the full run took
+  4m29s with a 2.6 GiB peak and zero swap. Ledger/frontier tests and direct
+  checks pass: 23/23 closures current, 132 rows, zero actionable groups.
+- Removed the exact 851,320 KiB disk-backed workspace and a 41 MiB inactive
+  Able extern-test cache from RAM-backed `/tmp`; no task-owned Go build
+  directory remains there.
+- Updated `PLAN.md` to remove the completed tranche. Next test the remaining
+  exact closed `Pop -> Jump` block across K-Nucleotide, Sudoku, and TapeLang
+  with three negative controls. This matters because it is the last exact
+  shared micro-region in the deterministic census; failure would close the
+  micro-superinstruction route pending a new cross-program profile owner.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-store-backedge-six-application-no-go.{md,json}`.
+
+## 2026-08-03 — Bytecode discard/backedge fusion rejected; micro-region route closed
+
+- Implemented one shape-only `Pop -> backward Jump` bytecode with no
+  application, container, nominal-type, or measured-frequency rule.
+- The first candidate exposed a control-flow correctness constraint:
+  TapeLang had a branch that targeted the `Jump` while bypassing the `Pop`.
+  Added a general side-entry rule that retained that plain `Jump` and fused
+  only fallthrough. The branch guard and TapeLang verifier then passed.
+- The corrected static audit found fused sites in K-Nucleotide (1), Sudoku
+  Masks (2), TapeLang Alphabet (2), Binary Trees (1), and Policy Record
+  Dispatch (1); N-Body was a zero-local-hit negative control.
+- Completed five order-balanced pairs across all six applications: 60/60
+  final processes verified with one output hash per application. Candidate
+  mean changes were K-Nucleotide -1.54%, Sudoku +24.30%, TapeLang -6.01%,
+  Binary Trees +10.71%, N-Body +2.94%, and Policy -10.60%.
+- Rejected the candidate because Sudoku regressed and two negative-control
+  means regressed. No final timing sample was filtered.
+- Removed every candidate source/test change. All touched tracked files are
+  clean, candidate-only files are absent, and the restored executable is
+  byte-for-byte identical to the isolated baseline SHA-256
+  `c714937c1e3fa4e51cdfa639e346374d69c08ca781b94b581004b9918b49a385`.
+- The authoritative restored-source interpreter suite passed in 240.397s and
+  `cmd/able` passed in 52.492s. One superseded run had globally injected a
+  stdlib root and correctly tripped the distinct-root collision guard; the
+  isolated rerun passed.
+- Removed the exact 1,304,972 KiB disk-backed task workspace and inactive
+  4,188 KiB `/tmp/able-v12-extern-go` cache. No `able-*` directory remains
+  directly under RAM-backed `/tmp`; these disposable artifacts are not
+  recoverable.
+- Updated `PLAN.md` to remove the completed candidate and close the current
+  micro-superinstruction route. Next profile `fixed_width_128`,
+  `discrete_event_simulation`, and `regex_stream_audit` without changing
+  code, selecting nothing unless one concrete general owner is material in
+  all three. This matters because bytecode remains the unmet mission, while
+  fresh cross-program evidence is required before another implementation.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-pop-backedge-six-application-no-go.{md,json}`.
+
+## 2026-08-03 — Bytecode three-application owner refresh selects nothing
+
+- Froze the restored bytecode CLI at SHA-256
+  `c714937c1e3fa4e51cdfa639e346374d69c08ca781b94b581004b9918b49a385`
+  and collected two CPU plus two independent cumulative-allocation profiles
+  for Fixed Width 128, Discrete Event Simulation, and Regex Stream Audit.
+- All 12 serialized, CPU-15-pinned processes passed their public verifiers.
+  Each application retained one output hash across both order-reversed rounds.
+- The exact >=1% CPU intersection contains Go GC/map leaves, aggregate
+  `runResumable`, and `bytecodeRawIntegerValueInfo`. Caller trees split by
+  wide-number materialization, event/interface/type work, and regex/Array/call
+  work; the only concrete Able leaf belongs to the completed raw-integer
+  representation route.
+- Complete-process allocation intersects only at the one-time 57-60 MiB
+  small-integer cache initializer. VM-focused allocation also finds positional
+  nominal construction, but Regex contributes just 0.50 MiB and 0.22% of its
+  full profile. Its general observable-lifetime route is already closed.
+- Discrete Event's 48.98% `errorInterfaceNames` allocation is a one-row owner
+  in this cohort and the exact immutable-name-array candidate already failed a
+  prior eight-process broad mean.
+- Retained no production code and manufactured no A/B candidate. Promoted 31
+  compact reports/caller trees and updated `PLAN.md` to close conventional
+  local-owner selection on current source identities.
+- Removed the exact 278,000 KiB disk-backed task workspace after durable
+  promotion. No direct `/tmp/able-*` directory remains in RAM-backed `/tmp`.
+- Next perform a source-current bytecode architecture admission
+  reconciliation. This matters because bytecode remains the sole unmet
+  mission, while nine current profiles and three rejected region candidates
+  show that another local helper or opcode experiment would repeat closed
+  causal routes.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-three-application-owner-refresh-no-go.{md,json}`.
+
+## 2026-08-03 — Source-current bytecode architecture reconciliation admits no implementation
+
+- Rebuilt the architecture evidence chain from the current 132-row frontier.
+  Bytecode accounts for 238.689 seconds, or 98.501%, of total target excess;
+  4/66 bytecode rows meet both interpreter targets and 62 miss.
+- Register transport remains quantitatively insufficient: its optimistic
+  maximum is 1.796x and at least 10.201x remains after making modeled transport
+  free. All three empirical register gates remain rejected.
+- The semantic-region model has zero current candidates and all three
+  prototypes regressed. The native proxy removes a modeled 93.742% of
+  bytecode excess, but has zero eligible hot-function classes, zero
+  contract-eligible functions, zero selected backends, and still leaves 25
+  misses.
+- The portable backend remains closed without a bounded execution unit. The
+  shared-runtime cut has only one bounded unlike family of the required three;
+  four of five material rows require wholesale interpreter ownership.
+- Retained generated evidence and documentation only. No compiler, runtime,
+  interpreter, VM, stdlib, language, benchmark, dependency, or WASM
+  implementation changed.
+- Advanced only the reviewed `bytecode-register-architecture` closure while
+  preserving an acyclic dependency graph. The ledger has 23/23 current
+  closures, zero invalidations, and an empty selector.
+- Updated three stale source-current test expectations. All 60 focused
+  architecture/frontier/ledger tests pass, nine generator checks reproduce,
+  the five-node architecture chain is current, JSON/hash validation passes,
+  and `git diff --check` passes.
+- Removed the exact 564 KiB disk-backed workspace and pointer. No direct
+  `/tmp/able-*` directory remains.
+- Next hold bytecode implementation performance work until checked evidence
+  invalidates a closure or a maintainer explicitly authorizes a concrete
+  architecture expansion. This matters because all bounded routes are closed;
+  the remaining gap is a product architecture decision, not another local
+  optimization tranche.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-architecture-admission-reconciliation-no-go.{md,json}`.
+
+## 2026-08-03 — Single-owner interpreter-instance migration selected for planning
+
+- Completed the maintainer architecture-decision tranche without changing
+  production execution. Retained the bytecode Python/Ruby target and rejected
+  both target weakening and a foreign backend over the current Go object
+  graph.
+- Selected one-way interpreter-instance migration to the retained semantic
+  cell/program-image/single-heap model as the architecture direction. This
+  explicitly relaxes the former requirement that a shared-runtime cut be
+  bounded below an interpreter instance.
+- Kept the important prohibitions: no ordinary call/return conversion veneer,
+  live frame or identity-graph translation, per-operation Go callback backend,
+  duplicate Able runtime, named-container/non-primitive nominal rule, or WASM.
+- Preserved compiled AOT requirements. Strict compiled primitives and static
+  Arrays remain native Go carriers and may reach semantic runtime state only
+  at already-explicit dynamic, host, concurrency, or irreducibly polymorphic
+  boundaries.
+- Production migration is not yet authorized. The ADR requires a
+  source-current seven-domain/31-kind ownership and dependency plan, acyclic
+  one-way cutover order, whole-instance fallback/rollback boundary, and at
+  least three unlike parity/performance applications before implementation.
+- Refreshed the runtime-contract reconciliation for the current
+  `runtime.Value` source identity. Its decision and 120-process measurements
+  did not change. Advanced only the affected
+  `cross-family-architecture-ownership` closure and replayed the acyclic
+  architecture chain.
+- The complete architecture budget gate passes: 70 focused Python tests, nine
+  semantic-ABI packages, generated codec/flow/heap/binding checks, the rejected
+  live-pilot guard, five architecture-chain nodes, and 23/23 current ledger
+  closures with an empty selector. Hash validation and `git diff --check`
+  pass.
+- Removed the exact 143,836 KiB disk-backed build workspace and pointer. No
+  direct `/tmp/able-*` directory remains.
+- Next complete the source-current single-owner migration dependency plan
+  without production code. This matters because the architecture is selected,
+  but a whole-instance cut must have one owner and a safe migration order
+  before implementation can begin.
+- Records:
+  `v12/design/bytecode-single-owner-runtime-migration-adr.md` and
+  `v12/docs/perf-baselines/2026-08-03-bytecode-single-owner-runtime-migration-authorized.json`.
+
+## 2026-08-03 — Single-owner migration dependency plan completed
+
+- Completed the source-current dependency plan without changing production
+  execution. All 31 runtime kinds now have exactly one immediate-cell,
+  semantic-heap, or host-registry destination, and all seven ownership domains
+  have one canonical owner.
+- Traced identity through the tree-walker, bytecode VM, runtime environments
+  and collections, compiler dynamic boundary, Go extern ABI, futures,
+  channels, mutexes, scheduler payloads, errors, diagnostics, and cleanup.
+- Defined an acyclic package boundary: the new semantic runtime may depend on
+  the retained semantic ABI but never on `pkg/runtime`, `pkg/interpreter`,
+  compiler code, or the test-only Go-binding adapter. The interpreter may
+  depend on the new owner only at a mutually exclusive whole-instance edge.
+- Defined M0-M6 migration stages, pre-start capability/feature rejection,
+  immutable whole-instance selection, rollback between fresh instances, and
+  explicit crossing classifications. A live frame or identity graph may never
+  fall back or convert after evaluation begins.
+- Selected Fixed Width 128, Array Slice Window, and Distance Field as the
+  initial unlike identity/mutation, error/control, and host-effect gates.
+  Future Await Race becomes mandatory before concurrency/host completion.
+- Preserved strict compiled native primitive/static-Array carriers and the
+  interpreter-free dependency guarantee. No runtime, interpreter, VM,
+  compiler, stdlib, dependency, language, benchmark, or WASM implementation
+  changed.
+- Admitted only M0 next: an unreferenced, AST-free
+  `internal/semanticruntime` ownership contract and generated
+  31-kind/seven-domain manifest with source-drift and forbidden-import tests.
+  No heap execution, dispatch, CLI selector, or production behavior is
+  authorized.
+- The full architecture budget check, generated ABI/flow/heap/binding checks,
+  rejected-pilot guard, closure ledger, architecture chain, JSON assertions,
+  source hashes, line limits, and `git diff --check` pass.
+- Removed the exact 145,704 KiB disk-backed build workspace after validation;
+  no direct `/tmp/able-*` directory remains.
+- Next implement M0. This is next because the dependency graph is complete and
+  a production-neutral source guard is the smallest safe way to make
+  one-owner rules enforceable. It entails only the new independent package,
+  generator, and focused tests. It matters because later heap/image/frame work
+  can then be rejected mechanically if it introduces a second owner or import
+  cycle.
+- Records:
+  `v12/design/bytecode-single-owner-runtime-migration-plan.md` and
+  `v12/docs/perf-baselines/2026-08-03-bytecode-single-owner-runtime-migration-dependency-plan.json`.
+
+## 2026-08-03 — Semantic-runtime M0 ownership foundation retained
+
+- Retained the AST-free, non-executing
+  `v12/interpreters/go/internal/semanticruntime` ownership contract. It pins
+  program-image, semantic-ABI, and ownership-ABI identities and defensively
+  snapshots the pre-start capability census.
+- Added a checked policy and generator producing exactly 31 kind destinations:
+  seven immediate cells, 20 shared-heap objects, and four host-registry IDs.
+  All seven ownership domains occur exactly once. The ownership manifest
+  identity is
+  `6cc63a9f1dfb484b274f8abb4c3c8b0cc093f32f8f735fc88b801cd5e0d574b8`.
+- Added root, structured-effect, and capability categories as contract
+  metadata only. M0 contains no heap, mutable root table, continuation,
+  scheduler, opcode dispatch, interpreter selector, CLI flag, or compiler
+  bridge.
+- Added generator drift/malformed-policy tests, manifest uniqueness/class
+  tests, capability validation and immutability tests, a transitive dependency
+  guard, and a module-wide reverse-import guard.
+- The only direct non-stdlib dependency of both the contract and generator is
+  `internal/semanticabi`. Their transitive graphs omit AST, legacy runtime,
+  interpreter, compiler, compiler bridge, and test-only Go binding. Zero
+  production packages import M0.
+- Integrated M0 into the complete architecture gate and added
+  `just bench-semantic-runtime-m0-check`. Focused tests pass in 0.162s and
+  0.002s; the complete gate passes all 11 semantic-ABI/M0 packages, 70 Python
+  tests, generators, rejected-pilot guard, five-node chain, and 23/23 current
+  ledger closures.
+- Preserved all strict compiled native carriers and dependency guarantees. No
+  production interpreter, VM, runtime, compiler, stdlib, language, benchmark,
+  fixture, dependency, or WASM execution changed.
+- Every new Go file is below 300 lines and each test is below one second.
+  Removed the exact 154,228 KiB disk-backed cache; no direct
+  `/tmp/able-*` directory remains.
+- Next complete M1, promoting rather than copying the retained heap and root
+  model into `internal/semanticruntime`, still without execution. This is next
+  because M0 now enforces every ownership and import edge; it entails the
+  generation-checked heap, layout fields, storage, wide scalars, host registry,
+  tracing, cycles, stale IDs, roots, conformance retargeting, and a
+  non-executing `Instance`. It matters because M2/M3 need one real state owner,
+  not a duplicate or test-only heap.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m0-foundation-retained.{md,json}`.
+
+## 2026-08-03 — Semantic-runtime M1 single heap retained
+
+- Promoted rather than copied the generation-checked heap, layout field
+  helpers, collection storage, indirect wide-scalar handling, host registry,
+  tracing, cycle collection, stale-ID checks, and conformance vectors from
+  `internal/semanticabi/heapmodel` into `internal/semanticruntime`.
+- Removed the former heap-model package completely. There is no compatibility
+  wrapper, second implementation, or remaining `heapmodel` reference.
+- Added deterministic categorized roots for globals, frames, continuations,
+  pinned cells, and host-retained cells. Host roots are created only by the
+  host registry, snapshots are defensive, and collection traces the unified
+  enumeration.
+- Added a non-executing `Instance` owning one heap, root registry, host
+  registry, immutable validated contract, and defensive capability table.
+  A verifier proves it exposes no `Run`, `Eval`, `Execute`, or `Dispatch`
+  method.
+- Retargeted the deterministic heap report and test-only Go-binding adapter to
+  the promoted owner. Both checked JSON artifacts remain unchanged.
+- Tightened the reverse-import guard so only the heap-report tool and
+  Go-binding adapter may directly import `semanticruntime`. Its transitive
+  graph still excludes AST, legacy runtime, interpreter, compiler, bridge,
+  and Go binding; no production execution package imports it.
+- Added `just bench-semantic-runtime-m1-check` and reordered the complete
+  architecture gate around the one-way dependency. Focused tests pass in
+  0.178s, 0.002s, and 0.041s.
+- The full gate passes 10 Go packages, 70 focused Python tests, all generated
+  artifacts, the rejected live-pilot guard, five current architecture nodes,
+  and 23/23 evidence closures with zero invalidations.
+- The repository-wide test wrapper was attempted but stopped before Go tests
+  on a pre-existing stale content address: the already-modified tracked
+  cross-mode frontier hashes to `c5077f...`, while the untouched July 31
+  compiled census records `96dcfc...`. M1 changed neither input, so the
+  historical 66-row census was not relabeled without recollection.
+- No interpreter, VM, runtime, compiler, CLI, stdlib, language, benchmark,
+  fixture, dependency, compiled native carrier, or WASM execution changed.
+  Every Go file remains below 367 lines and every test below one minute.
+- Removed the exact 170,036 KiB main and 141,200 KiB final-check disk-backed
+  caches plus the zero-byte aborted-wrapper workspace; no direct
+  `/tmp/able-*` directory remains.
+- Next complete M2’s validated program-image closure. This is next because M1
+  owns state but live semantic dispatch still depends on legacy AST/type/
+  function pointers. It entails deterministic symbol, type, definition,
+  source, block, and call-target IDs; pre-start feature/capability validation;
+  and four unlike shadow-lowering gates. It matters because M3 needs an
+  AST-free image and pre-start rejection to run with zero ordinary conversion
+  crossings.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m1-single-heap-retained.{md,json}`.
+
+## 2026-08-03 - Semantic-runtime M2 program image retained
+
+- Retained a deterministic, versioned, AST-free whole-program image with
+  stable source, import, definition, parameter, function, call-target,
+  capability, and required-feature tables.
+- Added load-time whole-module lowering that inventories top-level and nested
+  functions, freezes every body into checked semantic-ABI code, resolves local
+  calls by function ID, and keeps same-named methods on different nominal
+  owners distinct without adding nominal special cases.
+- Extended general flow coverage for straight-line functions, Array literals,
+  and string interpolation. Unsupported concurrency receives structural image
+  coverage only and is unconditionally rejected before execution.
+- Closed instance construction around `NewInstanceForProgram`: complete
+  validation and feature preflight happen before any heap, root, registry, or
+  capability state is allocated. The frozen program snapshot is defensive.
+- Fixed Width 128 (5 functions), Distance Field (1), and Array Slice Window
+  (4) deterministically pass preflight. Future Await Race freezes both
+  functions and all 12 future/channel capabilities but rejects its
+  preflight-only `main` before instance creation.
+- Added `just bench-semantic-runtime-m2-check`. The complete architecture gate
+  passes 12 Go packages, 70 focused Python tests, all checked reports and
+  generators, five evidence-chain nodes, and 23/23 current closures.
+- The repository wrapper was attempted and again stopped before Go tests at
+  the pre-existing frontier/census content-address mismatch (`c5077f...`
+  current versus `96dcfc...` recorded). M2 changed neither historical input.
+- No production interpreter, VM, runtime, compiler, CLI, stdlib, language,
+  benchmark, dependency, compiled-carrier, or WASM execution changed. No
+  named-container, non-primitive nominal, or benchmark rule was added.
+- Removed the exact 241,864 KiB disk-backed workspace; no direct
+  `/tmp/able-*` directory remains.
+- Next complete M3's opt-in whole-instance semantic bytecode checkpoint for
+  Fixed Width 128, Array Slice Window, and Distance Field. This is next
+  because M0-M2 now provide the contract, single state owner, and validated
+  complete image. It entails pre-start engine selection, one semantic
+  instance, direct cell/ID execution, declared print/math effects, parity, and
+  five balanced pairs while legacy bytecode remains default. It matters
+  because this is the first live proof of zero ordinary boxing/crossings and
+  must reduce governing target excess by at least 10% without regression.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m2-program-image-retained.{md,json}`.
+
+## 2026-08-03 - Semantic-runtime M3 program-closure checkpoint no-go
+
+- Audited the retained M2 images against the actual dependency-ordered
+  `driver.Program` loaded from the current canonical kernel and external
+  stdlib sources. The M2 report had parsed only each benchmark entry file, so
+  its package-local images were not complete whole-program images.
+- Fixed Width 128 catalogues 5/256 loaded functions and 0/251 definitions;
+  Distance Field 1/337 and 0/254; Array Slice Window 4/138 and 0/210. Each
+  image omits 11 loaded initializers, and the cohort retains 17 unresolved
+  ordinary imported/member calls.
+- Added a general `AuditProgramClosure`/`ValidateProgramClosure` preflight
+  guard plus synthetic complete/incomplete graph regression tests. Added a
+  deterministic real-loader audit tool and checked JSON evidence. This is a
+  program-graph rule, not an application, container, or nominal special case.
+- Completed M3 as a no-go before live implementation. None of the governing
+  applications passes whole-program preflight, so no semantic executor, CLI
+  selector, production dispatch, benchmark timing, legacy fallback, or
+  runtime conversion path was added. M0-M1 remain retained; M2's deterministic
+  codec and package-local image work remain useful, but its whole-program
+  completion and M3 admission claims are invalidated.
+- No compiler, runtime, interpreter, stdlib, language, fixture, dependency,
+  native compiled carrier, or WASM behavior changed.
+- Next complete M2R's transitive program-image repair. This is next because
+  imported Able bodies, executable nominal metadata, globals, initializer
+  order, and ordinary targets must exist before a semantic instance starts.
+  It entails lowering dependency-ordered `driver.Program`, assigning stable
+  program-wide IDs, encoding the missing execution metadata, resolving calls
+  generically, and passing the closure audit for all three applications. It
+  matters because M3 cannot prove zero boxing or legacy crossings while most
+  executable semantics are absent from its image.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m3-program-closure-no-go.{md,json}`.
+
+## 2026-08-03 - Semantic-runtime M2R whole-program closure retained
+
+- Repaired M2's invalidated whole-program claim by lowering the complete
+  dependency-ordered `driver.Program` into one deterministic AST-free image.
+  Program-wide remapping now covers strings, types, sources, imports,
+  definitions, members, parameters, functions, globals, initializers, calls,
+  capabilities, and required features.
+- Added executable nominal metadata for struct fields, union variants,
+  interface bases/signatures, method and implementation links, generic
+  parameters, interface arguments, and constraints. All lowering is general;
+  no named-container or non-primitive nominal rule was added.
+- Added exact typechecker-backed imported/receiver target resolution,
+  initializer-owned calls/features, initializer-seeded reachability, dynamic
+  callable classification, and required-feature admission. Unreachable
+  structural/dynamic stdlib code remains frozen but cannot force live
+  fallback; reachable unsupported work still rejects before state allocation.
+- Fixed Width 128, Distance Field, and Array Slice Window now freeze all
+  298/365/166 functions, 358/367/316 definitions, 667/709/539 nominal members,
+  11 globals and initializers each, and all 238/230/154 call dispositions.
+  Their exact reachable closures are 11/1/9 flow functions with zero
+  reachable structural or unresolved calls.
+- All three images are deterministic and round-trip stable, pass complete
+  closure and real preflight, and construct defensive semantic instances in
+  conformance tests. Future Await Race rejection and the semantic-runtime
+  production import firewall remain intact.
+- Added the checked M2R report and `just
+  bench-semantic-runtime-m2r-check`; obsolete M2/M3 generator checks now point
+  at the repaired artifact while the historical records remain unchanged.
+- The M2R recipe, semantic ABI/runtime suites, driver, and typechecker pass
+  under the one-minute gate. The broad interpreter-package attempt exceeded
+  60 seconds in the pre-existing regex-set parity corpus; this tranche does
+  not modify that package or fixture.
+- No live executor, selector, production dispatch, performance timing,
+  compiler, stdlib, language, dependency, compiled carrier, or WASM behavior
+  changed.
+- Removed the exact 433,788 KiB disk-backed M2R workspace; the unrelated
+  pre-existing `/tmp/able-v12-extern-go` directory was preserved.
+- Next restart M3's opt-in whole-instance semantic bytecode executor. This is
+  next because complete ownership and preflight are now proven. It entails
+  direct cell/ID execution for the three admitted applications, legacy
+  bytecode as default/parity oracle, zero live fallback or conversion veneer,
+  and five balanced verifier-backed timing pairs. It matters because M3 must
+  prove zero ordinary crossings and at least 10% lower geometric target
+  excess without regression.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m2r-whole-program-closure-retained.{md,json}`.
+
+## 2026-08-03 - Semantic-runtime M3 live checkpoint no-go
+
+- Built a disposable whole-instance semantic executor over the retained M2R
+  program image and M1 heap. It covered the governing scalar, wide-integer,
+  nominal, Array kernel-boundary, initializer, frame/control, match/raise,
+  string, print, and scalar-math surfaces without importing the legacy runtime
+  or interpreter.
+- Fixed Width 128, Distance Field, and Array Slice Window produced
+  byte-identical legacy output, passed all 15 external verifier runs, used
+  exactly zero ordinary crossings, and used only declared host capabilities.
+- Five serialized fixed-affinity pairs measured semantic versus legacy means
+  of 17.782s/7.262s, 0.914s/5.616s, and 0.994s/0.614s. Geometric target excess
+  fell 14.33%, but Fixed Width 128 regressed 144.86% and Array Slice Window
+  regressed 61.89%, so the mandatory no-governing-regression gate failed.
+- Fixed Width 128 exposed 129,668,726 semantic instructions, 11,325,787 calls,
+  33 collections, and 485,248 KiB peak RSS versus 232,424 KiB for legacy
+  bytecode. The blocker is now internal call/frame and heap-backed
+  wide/nominal work, not a conversion boundary.
+- Removed the executor, live test, measurement and audit commands, and all
+  disposable artifacts. No CLI selector, production dispatch, reverse import,
+  alternate heap, or live semantic lane remains. M0-M2R remain retained.
+- Next complete production-neutral M3P feasibility for predecoded calls/frames
+  and wide-scalar placement. This is next because the live checkpoint isolated
+  internal execution cost; it entails cross-program profiling and a general
+  inline-or-arena placement model before any new executor code. It matters
+  because M4 must not broaden a lane that regresses two governing programs.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m3-live-checkpoint-no-go.{md,json}`.
+
+## 2026-08-03 - Semantic-runtime M3P placement feasibility authorized
+
+- Recovered the exact removed M3 executor into a disk-backed workspace; all
+  recorded source hashes matched. A Go overlay kept the repository
+  production-neutral.
+- Baseline profiles found general frame/root/argument allocation across Fixed
+  and Array plus heap-backed wide-scalar construction in Fixed. Distance
+  remained the unlike scalar-control row.
+- Modeled predecoded instruction/function metadata, per-code frame and
+  argument reuse, one enumerated frame root, and generation-checked transient
+  wide slabs with semantic-heap materialization only on escape.
+- Fixed created 13,430,598 transient wide values, materialized four, and
+  needed at most two 65,536-value slabs. No named-container or non-primitive
+  nominal rule was introduced.
+- Five verifier-backed fixed-affinity pairs measured candidate/legacy means of
+  6.596s/8.564s, 1.176s/6.618s, and 0.584s/0.764s. Every output was
+  byte-identical, ordinary crossings were zero, and only declared host effects
+  crossed.
+- Fixed and Array allocation fell 82.60% and 88.91%. Fixed's quick 300,332
+  KiB peak remains 29.22% above legacy, so M3R must close memory parity.
+- Removed the 356,084 KiB profiling workspace after recording hashes and
+  evidence. No executor, selector, private cell marker, live dispatch, stdlib,
+  compiler, language, dependency, or WASM change was retained.
+- Next complete M3R's retained predecoded-frame and transient-wide-register
+  checkpoint. This is next because M3P clears every timing regression but is
+  only a model. It entails a production-safe private register representation,
+  stale/escape/root guards, five repeated pairs, and Fixed RSS parity. It
+  matters because M4 must build on a retained zero-crossing owner competitive
+  in both time and memory.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m3p-placement-feasibility-authorized.{md,json}`.
+
+## 2026-08-03 - Semantic-runtime M3R synchronous executor retained
+
+- Retained an opt-in `semantic-bytecode` whole-instance executor with
+  predecoded code/call metadata, per-code frame and argument reuse, one
+  enumerated frame root, and executor-private generation-checked wide
+  registers. No reserved `Cell.Aux` marker or legacy `runtime.Value`
+  conversion veneer remains.
+- Wide primitives materialize into canonical semantic cells before heap,
+  global, root, or host escape. Stale-generation, escape/rooting, collection,
+  identity, consolidated-root, and zero-preflight-allocation guards pass.
+- Added pre-start CLI selection. Unsupported programs construct a fresh
+  legacy bytecode interpreter before evaluation; failures after semantic
+  selection do not fall back. Legacy bytecode remains default.
+- Reused the typecheck result already required by whole-program lowering,
+  removing a duplicate program check while preserving diagnostic rejection
+  before semantic selection.
+- Five final serialized fixed-affinity production pairs measured
+  semantic/legacy means of 7.648s/8.132s for Fixed Width 128,
+  1.220s/5.638s for Distance Field, and 0.630s/0.644s for Array Slice Window.
+  All outputs passed external verifiers and were byte-identical; ordinary
+  crossings remained zero.
+- Fixed mean peak RSS fell from 203,137.6 to 177,656.8 KiB (-12.54%), closing
+  the M3P memory gate. No named-container, non-primitive nominal, application,
+  or benchmark-specific rule was added.
+- Semantic ABI/runtime suites, focused CLI selection/typecheck/fallback tests,
+  generators, dependency firewall, identity/collection guards, and the
+  complete-program closure check pass under one minute. A broad `cmd/able`
+  attempt stopped at 60s in an unrelated live Git dependency download.
+- No canonical stdlib, legacy runtime/interpreter, compiler, language,
+  dependency, compiled-carrier, or WASM change was required.
+- Next complete M4 structured effects, dynamic boundaries, and concurrency.
+  This is next because M3R closes the synchronous zero-crossing owner while
+  unsupported effects remain the main coverage barrier. It entails stable
+  host IDs and structured results for futures/channels/mutexes,
+  await/cancel/wakeup, files/processes/externs, enumerated retained roots, and
+  Future Await Race as a fourth governing application. It matters because
+  broad bytecode programs cannot approach Python/Ruby while these families
+  always select legacy.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m3r-retained.{md,json}`.
+
+## 2026-08-03 - Semantic-runtime M4 structured effects/concurrency no-go
+
+- Retained no M4 code. The candidate implemented structured effect records,
+  stable generation-checked Future/Channel/Mutex IDs, explicit retained roots,
+  deterministic cooperative scheduling, cancellation, cleanup, and nested
+  spawn-flow images with zero ordinary crossings.
+- Correctness, deterministic output, cancellation/status/await, host-root
+  leak, four-verifier, byte-identical-output, and aggregate-excess gates
+  passed. Future Await Race recorded 780 declared host crossings and no live
+  host after execution.
+- Five final pairs improved Fixed Width 128 by 7.26%, Distance Field by
+  77.99%, and Array Slice Window by 0.29%. Future Await Race regressed from
+  0.112s to 0.124s (+10.71%), failing the mandatory no-row-regression gate.
+- Strict governing-cohort target excess fell 36.18%, but the independent row
+  gate remains decisive. A separate ten-pair confirmation on the same binary
+  also regressed (0.111s versus 0.107s).
+- Profiles assigned the remaining short-row gap to whole-program lowering,
+  validation, freezing, and executor preparation. General JSON-decode,
+  duplicate-census/validation, eager-scheduler, and queue-scan reductions
+  narrowed intermediate gaps but did not clear the final row.
+- Rejected a second ownership-transfer instance constructor because it broke
+  the sole-preflight-constructor guard. Reversed the complete M4 patch
+  sequence and regenerated manifests; `just
+  bench-semantic-runtime-m3r-check` passes.
+- No stdlib, language, compiler, legacy interpreter/runtime, dependency,
+  compiled-carrier, named nominal/container, benchmark-specific, or WASM
+  change remains.
+- Next complete production-neutral M4P image-preparation feasibility. It will
+  phase-profile four unlike applications and model an immutable
+  prevalidated-image handoff/cache with exact invalidation and the existing
+  sole constructor. This matters because M4 execution cannot be retried until
+  admission stops regressing the mandatory short concurrency row.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m4-no-go.{md,json}`.
+
+## 2026-08-03 - Semantic-runtime M4P image preparation authorized
+
+- Retained production-neutral loader-phase observation, an opaque
+  checked-program handoff, a four-application preparation report, and compact
+  record determinism/round-trip/invalidation guards. Retained no production
+  cache and no M4 runtime code.
+- Replayed all 34 historical M4 transactions in an isolated disk-backed copy,
+  regenerated manifests, passed focused candidate guards, and verified Future
+  Await Race through semantic bytecode as `96:96412966:1`.
+- Rejected canonical JSON caching: Future decode cost 12.854ms and projected
+  M4 4.80% slower than legacy.
+- The compact fully validated record passed the 30-sample decision cohort.
+  Modeled conservative savings were 31.837ms, 36.858ms, 19.337ms, and
+  14.403ms; every projected row beat legacy.
+- One independent ten-sample Future cohort missed the 14ms guard by 0.155ms;
+  it remains in the evidence. Across all 50 samples Future saves 15.907ms and
+  projects to 108.093ms versus 112ms legacy.
+- Exact invalidation charges source/dependency verification; decoded images
+  still enter the existing sole constructor for preflight. No selection,
+  compiler, stdlib, language, dependency, carrier, named-container, or WASM
+  behavior changed.
+- Next complete M4C's exact-invalidated compact image cache. This is next
+  because the feasibility model clears the startup budget but one short cohort
+  was marginal. It entails versioned keys, atomic publication, corruption and
+  stale-record rejection, hit/miss parity, and repeated four-application
+  measurements. It matters because only production cache behavior can safely
+  authorize another M4 scheduler/effect attempt.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m4p-image-preparation-authorized.{md,json}`.
+
+## 2026-08-03 - Semantic-runtime M4C exact image cache retained
+
+- Retained a versioned compact semantic image cache keyed by executable,
+  toolchain, semantic format/manifest, entry/profile, roots/source classes,
+  resolver state, manifests/locks, exact parsed-source contents, directory
+  inventories, lowering options, and supported capabilities.
+- Hits verify the current exact key, payload hash, complete coverage, and full
+  program validation before entering the existing sole
+  `NewInstanceForProgram` constructor. Selection and pre-start fallback are
+  unchanged.
+- Added atomic private publication, per-key concurrent production, corrupt
+  record repair, stale staging cleanup, and 1,024-entry/512MiB bounds. Cache
+  failures perform ordinary checked lowering.
+- Five disabled/cold/warm runs across each of four unlike applications reduced
+  warm preparation by 79.12%-90.59%. Whole-process warm means improved
+  0.62%-12.56%; all 60 executions passed external verifiers and matched output
+  across modes.
+- Future saved 23.951ms of preparation, projecting historical M4 to 100.049ms
+  against 112ms legacy. This authorizes reconstruction but is not an M4
+  runtime claim; Future still selects fresh legacy under retained M3R.
+- Race, key/invalidation, corruption/concurrency, dependency-firewall,
+  loader-snapshot, CLI parity, semantic ABI/runtime, generator, and closure
+  gates pass below one minute.
+- Removed the exact 50MiB disk-backed measurement workspace after preserving
+  the raw samples in the dated JSON record.
+- No stdlib, language, compiler, legacy runtime/interpreter, dependency,
+  compiled-carrier, named nominal/container, benchmark-specific, or WASM
+  change was made.
+- Next complete M4R: reconstruct and independently gate general structured
+  effects/concurrency over M3R plus M4C. It matters because admission now fits
+  the short Future budget and effects remain the next major legacy-only
+  coverage family.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m4c-image-cache-retained.{md,json}`.
+
+## 2026-08-03 - Semantic-runtime M4R structured effects/concurrency retained
+
+- Reconstructed the exact general M4 structured-effect lineage over retained
+  M3R plus M4C while excluding the rejected second-constructor experiment.
+- Retained pointer-free structured effect records, stable generation-checked
+  Future/Channel/Mutex IDs, enumerated host roots, nested spawn captures,
+  deterministic scheduling, cancellation, cleanup, and zero ordinary
+  crossings.
+- Preserved the sole preflighted instance constructor, exact image-cache
+  invalidation, pre-start fresh-legacy fallback, opt-in semantic mode, and
+  legacy bytecode default.
+- Future Await Race produced `96:96412966:1` across repeated fresh instances,
+  recorded 780 declared host crossings, and left zero live hosts or retained
+  host roots.
+- Five balanced fixed-affinity warm-cache pairs measured semantic/legacy
+  means of 6.928s/7.725s, 1.454s/6.198s, 0.828s/0.884s, and
+  0.117s/0.133s across Fixed Width 128, Distance Field, Array Slice Window,
+  and Future Await Race. Every row improved by 6.37%-76.54%.
+- All outputs passed external verifiers and paired output was byte-identical.
+  Governing strict target excess fell 39.55%, clearing the 25% aggregate
+  gate. A separate five-pair cohort also improved all four rows.
+- Cold/hit parity, deterministic scheduler, leak, race, semantic/ownership
+  generator, frozen closure, dependency, cache, governing-program, and
+  focused CLI gates pass below one minute.
+- A bounded full `cmd/able` attempt reached 58 seconds in an unrelated live
+  Git dependency download; focused M4R CLI tests pass in 0.9-2.3 seconds.
+- Refreshed the frozen M2R closure record after the intentional semantic
+  identity change. No stdlib, language, compiler, legacy interpreter/runtime,
+  dependency, compiled carrier, named nominal/container, benchmark-specific,
+  or WASM change was required.
+- Removed completed M4R work from `PLAN.md`; M0-M4R are now retained.
+- Next complete M5P, a production-neutral shared-owner tree-walker
+  feasibility tranche. This is next because the tree-walker remains the next
+  distinct semantic graph owner. It entails a value/root/effect/continuation
+  census, mapping to `semanticruntime.Instance`, mixed-root exclusion, and
+  shared fixture/stdlib parity. It matters because one lowering and no
+  cross-engine boxing are prerequisites for default cutover or backend
+  admission.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m4r-structured-effects-retained.{md,json}`.
+
+## 2026-08-03 - Semantic-runtime M5P tree-walker feasibility live no-go
+
+- Retained a production-neutral deterministic tree-walker source/owner/
+  fixture/image census, a semantic-only continuation/root model, and
+  `just bench-semantic-runtime-m5p-check`.
+- Mapped all seven tree-walker ownership domains to semantic cells, image IDs,
+  one heap, structured effects, and enumerated roots with no adapter and no
+  mixed-root allowance.
+- Census found 1,257 `runtime.Value`, 299 `runtime.Environment`, and 1,151 AST
+  pointer references across the defined 160-file tree-walker surface. No
+  production semantic-runtime or Go-binding import exists.
+- All 284 fixtures are source-backed. All tree-walker/bytecode parity rows
+  passed in 16 batches of 1.866-8.169s; broad stdlib surfaces passed in
+  0.585s.
+- Live M5 was not authorized: of 12 unlike representative programs, 10 froze,
+  none was wholly flow-lowered, only two passed semantic preflight, and 100 of
+  1,403 frozen functions remained preflight-only. A definition-only interface
+  package also exposed the general no-functions lowering gap.
+- No production execution, selection, language, stdlib, compiler, legacy
+  runtime/interpreter, dependency, compiled-carrier, named nominal/container,
+  benchmark-specific, or WASM change was made.
+- Next complete M5I general program-image execution coverage. It must admit
+  definition-only modules, select the largest repeated general flow/preflight
+  gap across at least three unlike fixtures, keep lowering AST-free, and
+  resolve the semantic typecheck discrepancy canonically. This matters
+  because complete frozen images are required before the tree-walker can use
+  one owner without boxing, mixed roots, or fallback.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m5p-treewalker-feasibility-no-go.{md,json}`.
+
+## 2026-08-03 - Semantic-runtime M5I program-image truthiness coverage retained
+
+- Retained definition-only module lowering without synthetic functions and
+  general AST-free Able truthiness, value-returning `&&`/`||`, `elsif`,
+  directional nullable/union moves, non-generic alias normalization, and
+  conservative metadata for reassigned inferred bindings.
+- Indexed Error falsiness from frozen implementation/type IDs. Branches and
+  unary `!` execute on semantic cells only; no AST callback, `runtime.Value`,
+  Go-binding conversion, or ordinary crossing was added.
+- Three unlike truthiness fixtures are now wholly flow-lowered and passed
+  three repeated exact-output semantic executions with zero ordinary
+  crossings.
+- Corrected `LocalMutex.handle` from `i32` to canonical kernel
+  `MutexHandle = i64`; the fixture now typechecks and retains
+  tree-walker/bytecode parity without a bypass.
+- Representative admission improved from 11/12 typechecked, 10/12 frozen,
+  and 2/12 preflight-admitted to 12/12, 12/12, and 3/12. The expanded admitted
+  graph has 1,588 flow functions and 81 preflight-only functions.
+- The retained Future structured-effect census stayed precise, all 284 parity
+  rows passed in 16 bounded batches, and broad stdlib coverage passed.
+- Refreshed the checked M2R whole-program identities after the intentional
+  flow-code change; closure, reachability, feature, and admission gates remain
+  unchanged.
+- Production selection remains unchanged. No stdlib, compiler, legacy
+  runtime/interpreter, dependency, named-container/non-primitive-nominal,
+  benchmark-specific, or WASM change was made.
+- Removed completed M5I work from `PLAN.md`. Next complete production-neutral
+  M5CP callable/closure ABI feasibility across lambdas, mutex helpers, and
+  canonical concurrency stdlib. This is next because call-by-value and
+  captured environments are the largest repeated remaining image gap. It
+  entails function IDs, captured semantic cells, make/invoke records,
+  enumerated closure roots, recursion/mutable-capture/generic/error-cleanup
+  proofs, and zero-crossing parity. This matters because higher-order Able
+  code cannot lower once onto one owner while callable values require Go/AST
+  closures or boxed legacy state.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m5i-program-image-truthiness-retained.{md,json}`.
+
+## 2026-08-03 - Semantic-runtime M5CP callable/closure ABI authorized
+
+- Completed the production-neutral callable/closure feasibility tranche.
+  The model uses immutable function/signature/type-argument IDs, numeric
+  AST-free instruction records, semantic Function cells, Environment-owned
+  shared BindingCells, and enumerated frame roots.
+- Defined and executed model `MakeClosure`, `InvokeValue`,
+  `LoadCapture`, and `StoreCapture` operations. Six model functions and 22
+  instructions round-trip deterministically; three repeated runs each execute
+  one make and 21 invokes with zero ordinary crossings.
+- Proved returned immutable capture, two closures sharing one mutable binding,
+  a monomorphized generic callback, recursive self-capture, raised-value
+  unwind, and complete cleanup. Every scenario finishes with zero live
+  objects and zero enumerated roots.
+- Reflection guards exclude AST pointers, `runtime.Value`, legacy
+  Environments, Go functions, `any`, and other non-image carriers from the
+  model records.
+- The unlike lambda/capture, mutex helper, and canonical concurrency stdlib
+  fixtures passed tree-walker/bytecode parity in three repeated runs.
+- Authorized only the separate M5CR live program-image implementation.
+  Production execution and engine selection remain unchanged; no compiler,
+  stdlib, production interpreter/runtime, dependency, language, named
+  nominal/container, benchmark, or WASM behavior changed.
+- Removed completed M5CP work from `PLAN.md`. Next complete M5CR by versioning
+  the image/codec/validator, assigning deterministic nested function IDs,
+  lowering shared lexical BindingCells and callable opcodes, and executing the
+  three governing fixtures with exact output, complete roots/cleanup, and
+  zero ordinary crossings before broad admission/parity gates. This is next
+  because the sound representation is proven but the live frozen image still
+  rejects the repeated callable gap; it is important because higher-order Able
+  must remain on one semantic owner without AST/Go closures or boxing.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m5cp-callable-closure-abi-authorized.{md,json}`.
+
+## 2026-08-03 - Semantic-runtime M5CR live callable image retained
+
+- Advanced semantic/image/program formats to v4 and retained deterministic
+  callable records plus general make/load/store/invoke-value, iterator-next,
+  ensure, and rescue operations.
+- Lowered lambdas and lexical captures through semantic Function,
+  Environment, and shared BindingCell ownership. Captured mutation remains
+  visible to active frames and every closure with no AST/Go closure or
+  legacy-value adapter.
+- The lambda/capture, mutex helper, and canonical concurrency programs passed
+  three repeated exact semantic executions with zero ordinary crossings,
+  zero retained roots/hosts, and zero live objects after collection.
+- Complete fixture parity passed in 16 bounded batches; broad stdlib and
+  three-run governing parity, admission, CLI selection, codec, manifest,
+  ownership, and identity gates passed.
+- Representative admission improved from 3/12 to 6/12. Of 1,669 functions,
+  1,658 flow-lower and 11 remain preflight-only.
+- Refreshed intentionally invalidated M2R identities and the current M5P
+  admission census. Default engine/production selection did not change. No
+  compiler, stdlib, legacy runtime/interpreter, language, dependency, named
+  nominal/container, benchmark-specific, or WASM change was required.
+- Removed completed M5CR work from `PLAN.md`. Next complete M5RR by retaining
+  exact per-function rejection reasons and ranking shared owners across the
+  six remaining programs. This is next because their current surfaces differ
+  and no three-program owner is yet proven; it matters because the next
+  boundary removal must be broad rather than fixture-specific.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m5cr-live-callable-image-retained.{md,json}`.
+
+## 2026-08-03 - Semantic-runtime M5RR exact rejection census retained, execution no-go
+
+- Retained deterministic `FlowRejection` evidence outside the executable
+  image. Every preflight-only function now records one sorted package,
+  function, source, category, and exact-detail reason; module and
+  whole-program lowering enforce complete reason coverage.
+- Classified all 11 preflight-only occurrences across the 12 representative
+  images. Eight occur in the six remaining candidate programs.
+- No eligible owner reached three unlike candidate programs. Iterator
+  literals and struct-pattern fields each reached two; index, range,
+  interface constraint, interface move assignability, and static import
+  resolution each reached one.
+- Separated the import fixture's unresolved static `hello` alias from the
+  explicit dynamic `ping` import. The former is an eligible one-program call
+  resolution gap; the latter remains an ineligible interpreted boundary.
+- Repeated report generation was byte-identical. Focused lowering/cache tests,
+  three-run six-fixture parity, and inherited M5CR gates passed.
+- No opcode, executor, compiler, stdlib, language, dependency, runtime
+  selection, named nominal/container, benchmark-specific, or WASM change was
+  made.
+- Next complete M5RC, a corpus-wide reachable rejection census. It will use
+  the retained exact evidence across all source-backed executable fixtures
+  and authorize implementation only for one general owner shared by at least
+  three unlike verified programs. This is important because the bounded
+  representative set does not justify a broad boundary removal.
+- Record:
+  `v12/docs/perf-baselines/2026-08-03-bytecode-semanticruntime-m5rr-exact-rejection-census-no-go.{md,json}`.
+
+## 2026-08-04 - Semantic-runtime M5RC corpus rejection census authorized
+
+- Inventoried all 284 execution manifests, excluded the 10 fixtures that
+  explicitly expect typecheck diagnostics from executable candidacy, and
+  attempted all 274 remaining source-backed executable fixtures in
+  deterministic, memory-bounded batches.
+- Loaded 274, typechecked 244, and froze 204 fixtures. Exactly classified the
+  other 70 admission failures: 37 duplicate String iterator catalogue owners,
+  30 typecheck admission diagnostics, and 3 duplicate Printer formatter
+  catalogue owners. Failed fixtures cannot count as candidate witnesses.
+- The frozen corpus contains 28,952 flow-lowered functions and 285
+  preflight-only functions. Exact reachability separates 148 reachable
+  rejection sites from 137 unreachable dependency occurrences.
+- Split 120 required unresolved call features into 5 explicit dynamic
+  imports, 114 unresolved dynamic calls, and 1 eligible unresolved static
+  import call.
+- Refined incompatible-register-move classification by semantic definition
+  kind so interface upcasts, union injection, generic normalization,
+  primitive contextual moves, and unmatched concrete pairs do not form one
+  artificial owner.
+- Selected general `IndexExpression` lowering as the largest reachable owner:
+  19 occurrences in 17 parity-verified programs from 10 fixture families.
+  This authorizes only M5CF feasibility, not execution code.
+- Two full report generations were byte-identical. Focused report tests and
+  all 17 candidate parity fixtures passed three times. The inherited semantic
+  runtime chain, including all 284 parity rows in 16 bounded batches, passed
+  through `just bench-semantic-runtime-m5rc-check`.
+- Production/default selection remains unchanged. No opcode, executor,
+  compiler, stdlib, language, dependency, runtime/interpreter,
+  named-container/non-primitive-nominal, benchmark-specific, or WASM change
+  was made.
+- Removed completed M5RC work from `PLAN.md`. Next complete M5CF, a
+  production-neutral language-wide `Index`/`IndexMut` feasibility model. It
+  will cover frozen targets, read/write/value-returning forms, evaluation
+  order, Result/error propagation, alias/mutation identity, cleanup, and
+  static/dynamic preflight across at least three unlike programs, with no
+  named-container branch. This is important because a sound indexing protocol
+  can remove a broad interpreter boundary, whereas an Array-specific shortcut
+  would only move the boxing/fallback boundary.
+- Record:
+  `v12/docs/perf-baselines/2026-08-04-bytecode-semanticruntime-m5rc-corpus-rejection-census-authorized.{md,json}`.
+
+## 2026-08-04 - Semantic-runtime M5CF general index feasibility authorized
+
+- Completed the production-neutral language-wide `Index`/`IndexMut`
+  feasibility model authorized by M5RC.
+- Encoded four frozen protocol functions, eight numeric instructions, ten
+  expression records, and eight static sites. The deterministic binary model
+  carries only numeric function, protocol, type, site, expression, and
+  operand IDs.
+- Proved two unrelated numeric nominal receiver types use distinct frozen
+  targets and the same shared `StructInstance` semantic-cell representation
+  without container-name or nominal-name discrimination.
+- Assignment sites freeze and validate both `Index.get` and `IndexMut.set`, as
+  required by the language contract. Plain assignment invokes only `set` and
+  returns the assigned value after semantic `nil`.
+- Proved reads, writes, assignment-expression values, RHS-first compound
+  assignment, exactly one receiver/key evaluation, alias identity, semantic
+  `IndexError` results, failed-write atomicity, Error-cell propagation,
+  enumerated roots, complete cleanup, and zero ordinary crossings.
+- Proved a dynamic target rejects preflight before receiver, key, or value
+  evaluation and therefore requires pre-start legacy-instance selection.
+- Generic aliases, RHS-first compound assignment, assignment values,
+  user-defined interface dispatch, shared mutable aliases, and rescued
+  indexing errors passed three repeated tree-walker/bytecode parity runs
+  across six programs and five fixture families.
+- The final `just bench-semantic-runtime-m5cf-check` passed the focused model,
+  prohibited-import guard, repeated governing parity, all 284 parity rows in
+  16 bounded batches, and the inherited M0-M5RC acceptance chain. Every
+  individual Go test remained below 60 seconds.
+- M5CF retained no live opcode, lowerer, executor, compiler, stdlib, language,
+  dependency, runtime/interpreter selection, named-container/non-primitive
+  nominal rule, benchmark-specific behavior, or WASM change.
+- Removed completed M5CF work from `PLAN.md`. Next complete M5CI, the live
+  general index program-image implementation. It entails versioned
+  image/codec/validator/lowering/execution, frozen protocol targets,
+  RHS-first single evaluation, semantic Result/Error behavior, nominal
+  identity and cleanup, pre-start dynamic rejection, six-program exact
+  semantic execution, renewed admission, full parity/stdlib gates, and any
+  newly admitted verifier-backed benchmark comparisons. This matters because
+  only the live tranche can reduce preflight-only functions and interpreter
+  boundaries; named-container rules remain prohibited.
+- Record:
+  `v12/docs/perf-baselines/2026-08-04-bytecode-semanticruntime-m5cf-general-index-feasibility-authorized.{md,json}`.
+
+## 2026-08-04 - Semantic-runtime M5CI live general index retained
+
+- Advanced semantic/image/program formats to v5 and retained general frozen
+  `Index.get`/`IndexMut.set` targets for indexed reads, plain assignments, and
+  RHS-first compound assignments. Protocol targets carry explicit flags, so
+  ordinary same-named member calls cannot collide with syntax-backed
+  dispatch.
+- Static Arrays remain one native shared carrier through literals, kernel
+  methods, indexing, metadata, matching, and mutation. User nominal types use
+  exact selected implementations and the shared nominal semantic-cell path;
+  no named non-primitive container rule or conversion veneer was added.
+- Preserved one receiver/key evaluation, assignment values, alias identity,
+  semantic `IndexError`, failed-write atomicity, Result/Error propagation,
+  dynamic pre-start rejection, enumerated roots, and cleanup. General
+  rethrow, named struct-field pattern bindings, Error message dispatch, and
+  semantic `DivisionByZeroError` completed the governing error path.
+- Six governing programs passed exact semantic execution three times with
+  zero ordinary crossings, no retained roots/hosts, and zero live objects
+  after collection. Six-row and 17-row legacy parity batches, semantic
+  ABI/runtime packages, CLI selection, and bounded stdlib gates passed.
+- Representative flow coverage improved from 1,658 to 1,661 functions and
+  preflight-only functions fell from 11 to 8. Corpus flow coverage improved
+  from 28,952 to 28,976; preflight-only functions fell from 285 to 261 and
+  reachable rejections from 148 to 126.
+- No equivalent-Go benchmark became newly runnable because all four indexed
+  benchmark sources retain separate pre-existing whole-program blockers.
+  M5CI therefore makes no timing claim. The monolithic interpreter test
+  aggregate also exceeded the required one-minute package limit; all bounded
+  governing/corpus/stdlib batches passed.
+- Production/default selection remains unchanged. No compiler, canonical
+  stdlib, legacy interpreter/runtime, language, dependency,
+  named-container/non-primitive-nominal, benchmark-specific, or WASM change
+  was required.
+- Removed completed M5CI history from `PLAN.md`. Next complete M5MF, a
+  production-neutral feasibility model for general match-pattern lowering.
+  It will freeze AST-free decisions for the remaining literal, array, nested
+  struct, union, binding, and guard cases across at least three unlike
+  families. This is next because match lowering is now the largest qualified
+  reachable owner (14 programs across three families); it matters because a
+  sound representation must precede any live boundary removal.
+- Record:
+  `v12/docs/perf-baselines/2026-08-04-bytecode-semanticruntime-m5ci-general-index-retained.{md,json}`.
+
+## 2026-08-04 - Semantic-runtime M5MF general match feasibility authorized
+
+- Confirmed the post-M5CI corpus has 14 reachable
+  `match-pattern-lowering` occurrences in 14 verified programs across the
+  `06_01`, `06_05`, and `08_01` families. Every current occurrence is the
+  exact residual `unsupported match pattern *ast.LiteralPattern`.
+- Retained a production-neutral deterministic model with numeric type/member,
+  constant, pattern, ordered child-edge, guard, body, expression, clause, and
+  site records. The records contain no AST, legacy value/environment, Go
+  function, `any`, container name, or nominal-name dispatch field.
+- Proved integer and String literals, binding/wildcard patterns, typed union
+  membership, native Array/rest destructuring, nested shared nominals,
+  left-to-right order, subject-once evaluation, transactional guard bindings,
+  non-exhaustive semantic Error, exact nominal/Error identity, enumerated
+  roots, complete cleanup, dynamic preflight, and zero ordinary crossings.
+- The model and codec passed three times. All 14 current witness programs
+  passed tree-walker/bytecode parity three times, and all 284 fixture rows
+  passed in 16 bounded batches. The inherited M5CI semantic-runtime,
+  admission/corpus, stdlib, and CLI chain also passed below the per-test
+  one-minute limit.
+- M5MF changes no live opcode, image, lowerer, executor, cache identity,
+  compiler, stdlib, language, dependency, engine selection,
+  named-container/non-primitive-nominal rule, benchmark behavior, or WASM
+  path.
+- Removed completed M5MF work from `PLAN.md`. Next complete M5MI, the live
+  general match-pattern program-image implementation. It will version and
+  validate the proven records, lower and execute matches compositionally,
+  renew admission and parity/stdlib gates, and measure any newly admitted
+  existing benchmarks. This is important because only live implementation
+  can remove the 14 verified interpreter boundaries without a literal-only
+  shortcut.
+- Record:
+  `v12/docs/perf-baselines/2026-08-04-bytecode-semanticruntime-m5mf-general-match-pattern-feasibility-authorized.{md,json}`.
+
+## 2026-08-04 - Semantic-runtime M5MI live general match retained
+
+- Advanced semantic/image/program formats to v6 and retained deterministic,
+  AST-free pattern, edge, binding, clause, and site records plus live
+  `PatternTest`/`PatternBind` execution.
+- Preserved subject-once evaluation, ordered destructuring, transactional
+  guard bindings, non-exhaustive behavior, native primitive/Array carriers,
+  shared nominal/Error identity, enumerated roots, cleanup, and zero ordinary
+  crossings. No named-container or non-primitive nominal rule was added.
+- Seven live programs across four families passed exact output/error,
+  identity, and cleanup three times. A direct native Array/rest test proves
+  failed patterns expose no partial bindings.
+- The original 14 literal witnesses passed parity three times, and all 284
+  fixture rows passed in 16 bounded batches. Semantic ABI/runtime,
+  program-lowering, driver, CLI selection, and focused stdlib gates passed.
+- Corpus flow functions increased from 28,976 to 28,992; preflight functions
+  fell from 261 to 245 and reachable rejections from 126 to 110. The tranche
+  closed 14 literal and two separately classified guarded-match functions.
+- No current external benchmark was newly admitted, so no new equivalent
+  language A/B comparison was required and no performance claim is made.
+  Production selection remains unchanged; no compiler, stdlib, legacy
+  interpreter/runtime, language, dependency, benchmark-specific, or WASM
+  change was required.
+- Removed completed M5MI work from `PLAN.md`. Next complete M5UF, a
+  production-neutral general interface existential-upcast feasibility model.
+  It will inventory the 10 reachable occurrences across 10 programs/families
+  and prove identity, dispatch, generic substitution, cleanup, and dynamic
+  preflight using existing interface/implementation records. This matters
+  because interface upcasting is now the broadest repeated boundary, while a
+  feasibility gate prevents a broad ABI or named-type shortcut.
+- Record:
+  `v12/docs/perf-baselines/2026-08-04-bytecode-semanticruntime-m5mi-live-general-match-retained.{md,json}`.
+
+## 2026-08-04 - Semantic-runtime M5UF general interface upcast feasibility authorized
+
+- Confirmed the post-M5MI corpus has 10 reachable
+  `interface-existential-upcast` rejections in 10 programs across 10 distinct
+  fixture families. Every occurrence is a concrete-to-interface incompatible
+  register move.
+- Retained a production-neutral deterministic model with numeric
+  type/member, interface/base, signature/default, implementation/method-table,
+  type-argument, upcast-site, and dispatch-site records. It contains no AST,
+  legacy value/environment, Go callback, `any`, container name, or user-type
+  dispatch field.
+- Proved direct and composite conformance, union-target implementations,
+  default and override dispatch, generic call/result substitution, exact
+  `Self` reboxing, interface storage, underlying `ObjectID` identity,
+  enumerated roots, complete cleanup, dynamic preflight, and zero ordinary
+  crossings using the existing shared semantic heap and interface layouts.
+- The model, codec, and actual program-image inventory passed three times. All
+  10 witness programs passed tree-walker/bytecode parity three times; the
+  inherited M5MI semantic ABI/runtime, corpus, full batched fixture, stdlib,
+  driver, and CLI gates passed below the per-test one-minute limit.
+- M5UF changes no live image/opcode/lowerer/executor behavior, cache identity,
+  production selection, compiler, canonical stdlib, legacy interpreter,
+  language, dependency, benchmark behavior, named-container/non-primitive
+  nominal rule, or WASM path. Admission remains unchanged and no performance
+  claim is made.
+- Removed completed M5UF work from `PLAN.md`. Next complete M5UI, the live
+  general interface-upcast program-image implementation. It will version the
+  authorized records, freeze conformance and dictionaries, execute upcasts
+  through the existing shared layouts, renew exact semantic and corpus gates,
+  and compare any newly admitted benchmarks. This matters because feasibility
+  alone removes none of the 10 remaining boundaries.
+- Record:
+  `v12/docs/perf-baselines/2026-08-04-bytecode-semanticruntime-m5uf-general-interface-upcast-feasibility-authorized.{md,json}`.
+
+## 2026-08-04 - Semantic-runtime M5UI live general interface upcast retained
+
+- Advanced semantic/image/program formats to v7 and retained deterministic
+  interface upcast, implementation, method-dictionary, type-argument, and
+  interface-call disposition records plus live `InterfaceUpcast` execution.
+- Reused the shared semantic heap and existing
+  `InterfaceDefinition`/`InterfaceValue` layouts. Primitive and static Array
+  carriers remain native; no AST, legacy value/interpreter, conversion veneer,
+  named-container, or non-primitive nominal rule was added.
+- Preserved direct/composite/union conformance, concrete overrides, interface
+  defaults and default chains, constrained/default generic dispatch, stored
+  interface values, singleton union identity, and recursive exact `Self`.
+  Dynamic missing-record cases reject before evaluation, roots, or allocation.
+- Sorted loader root-package enumeration so equivalent whole-program images
+  encode deterministically. Corrected uppercase singleton patterns to lower as
+  the specified zero-field nominal pattern rather than a binding.
+- All 10 governing programs passed exact semantic execution three times with
+  zero ordinary crossings and complete cleanup. They also passed
+  tree-walker/legacy-bytecode parity three times; all 284 fixtures passed in
+  16 bounded batches. Semantic ABI/runtime/program-lowering, stdlib, driver,
+  typechecker, CLI, manifest, report, and file-size gates passed below the
+  per-test one-minute limit.
+- Corpus flow/preflight counts moved from 28,992/245 to 29,065/192.
+  Reachable rejections fell from 110 to 100 and unreachable rejections from
+  135 to 92. The 53 recovered functions plus 20 selectively materialized
+  default bodies account for the 73 additional flow functions.
+- Audited all 66 external applications. Seven carry interface records, but
+  three were already admitted through unrelated reachable paths and four
+  retain unrelated blockers. No application became newly admitted, so no
+  equivalent-language A/B timing was required and no performance claim is
+  made.
+- Production/default selection remains unchanged. No compiler, canonical
+  stdlib, legacy interpreter/runtime, language, dependency,
+  benchmark-specific, or WASM change was required.
+- Removed completed M5UI work from `PLAN.md`. Next complete M5IF, a
+  production-neutral general iterator-literal feasibility model. It will
+  freeze generator continuation ownership for yield/resume/termination,
+  nested control flow, re-entrancy, roots, and cleanup across seven programs
+  in six families. This matters because iterator literals are now the widest
+  qualified boundary, while resumable execution requires proof against hidden
+  boxing or a duplicate runtime before live implementation.
+- Record:
+  `v12/docs/perf-baselines/2026-08-04-bytecode-semanticruntime-m5ui-live-general-interface-upcast-retained.{md,json}`.
+
+## 2026-08-14 - Semantic-runtime M5IF general iterator-literal feasibility authorized
+
+- Pinned the post-M5UI qualified owner to seven reachable `IteratorLiteral`
+  rejections in seven programs across six unlike fixture families.
+- Added a production-neutral numeric generator model and deterministic codec
+  covering types, constants, instructions, captures, cleanups, continuations,
+  and creation sites. It uses the existing shared `Iterator`,
+  `IteratorState`, `BindingCell`, primitive-cell, and static Array layouts.
+- Proved lazy creation, yield/resume, sticky exhaustion, stop/return, nested
+  loop branches, continue/break, post-loop yield, captured Array identity,
+  re-entrancy failure, idempotent close, success/error cleanup, enumerated
+  roots, zero final live objects, and zero ordinary interpreter crossings.
+  Dynamic sites reject before capture evaluation or allocation.
+- The model, defensive codec, and exact corpus/source inventory passed three
+  times. All seven governing programs passed tree-walker/legacy-bytecode
+  parity three times; all fixtures passed in 16 memory-bounded batches. The
+  semantic ABI/runtime, driver, typechecker, stdlib, and CLI gates passed.
+- M5IF changes no production image/opcode/lowerer/executor, engine selection,
+  compiler, canonical stdlib, language, dependency, named non-primitive rule,
+  benchmark path, or WASM path. Corpus admission remains 29,065 flow / 192
+  preflight functions with 100 reachable and 92 unreachable rejections. No
+  application was newly admitted, so no A/B timing or performance claim was
+  triggered.
+- Removed completed M5IF work from `PLAN.md`. Next complete M5II, the live
+  general iterator-literal program-image implementation. It will version the
+  authorized records, lower resumable control and cleanup to numeric
+  continuations, execute through the existing shared iterator layouts, renew
+  exact admission/parity gates, and compare any newly admitted applications.
+  This matters because feasibility proves safety but removes none of the seven
+  live preflight boundaries.
+- Record:
+  `v12/docs/perf-baselines/2026-08-14-bytecode-semanticruntime-m5if-general-iterator-literal-feasibility-authorized.{md,json}`.
+
+## 2026-08-14 - Semantic-runtime M5II live general iterator literals retained
+
+- Advanced semantic/image/program formats to v8 and retained generator
+  callable flags plus `MakeIterator`, `GeneratorYield`, and `GeneratorStop`.
+  Numeric continuation status/PC and captures use the existing shared
+  `Iterator`, `IteratorState`, and `BindingCell` layouts.
+- Preserved lazy creation, yield/resume, sticky end, stop/return, while/loop
+  control, exact re-entrancy failure, and lazy idempotent close. Primitive and
+  static Array carriers remain native; no AST, interpreter callback,
+  conversion veneer, named non-primitive rule, or duplicate generator runtime
+  was added.
+- Five current witnesses passed exact live semantic execution three times;
+  all seven governing programs froze iterator records and passed
+  tree-walker/legacy-bytecode parity three times. Deterministic image and
+  malformed callable-kind guards, all 284 fixtures in 16 batches, stdlib,
+  typechecker, driver, CLI, manifest, ownership, and file-size gates passed.
+- Corpus flow/preflight counts moved from 29,065/192 to 29,116/141.
+  Reachable/unreachable rejections fell from 100/92 to 87/54, and exact
+  iterator-literal rejections are zero. General while CFG and static local
+  pipeline calls account for the recovery beyond the seven literal sites.
+- Audited all 66 external applications with a reusable current-source/image
+  report. No benchmark source contains an iterator literal; successful images
+  contain only unreachable iterator records, so no application was newly
+  admitted and no A/B timing was required.
+- Nested generator suspension through `ensure`/`rescue` cleanup callables
+  remains explicitly preflight-only. Production selection is unchanged, and
+  no compiler, stdlib, language, dependency, benchmark-specific, or WASM
+  change was made.
+- Removed completed M5II work from `PLAN.md`. Next complete M5PF, a
+  production-neutral general placeholder-expression feasibility model across
+  six programs in five families. It will prove deterministic holes, argument
+  placement, captures, evaluation order, roots, cleanup, and pre-start
+  rejection before live implementation. This matters because placeholder
+  syntax is now the widest qualified static boundary.
+- Record:
+  `v12/docs/perf-baselines/2026-08-14-bytecode-semanticruntime-m5ii-live-general-iterator-literal-retained.{md,json}`.
+
+## 2026-08-15 - Semantic-runtime M5PF general placeholder-expression feasibility authorized
+
+- Pinned the post-M5II qualified owner to six reachable
+  `PlaceholderExpression` rejections in six programs across five unlike
+  fixture families.
+- Added a production-neutral numeric placeholder-callable model and defensive
+  deterministic codec covering constants, expression instructions, lexical
+  captures, explicit arity, and creation sites. It reuses the existing shared
+  `Function`, `Environment`, and `BindingCell` layouts and immediate primitive
+  cells.
+- Proved bare/repeated/numbered hole semantics, pipe subject and call/member
+  argument placement, captured binding identity, body-free callable creation,
+  single argument/capture resolution, left-to-right effects, nested explicit
+  lambda scope, enumerated roots, zero final live objects, pre-start dynamic
+  rejection, and zero ordinary interpreter crossings.
+- Model/codec/inventory tests and all six governing tree-walker/legacy-bytecode
+  fixture rows passed three times. All 284 fixtures passed in 16 bounded
+  batches; semantic ABI/runtime, driver, typechecker, stdlib, and CLI guards
+  passed below the one-minute test limit.
+- M5PF changes no production image/opcode/lowerer/executor, engine selection,
+  compiler, canonical stdlib, language, dependency, named non-primitive rule,
+  benchmark path, or WASM path. Corpus admission remains 29,116 flow / 141
+  preflight functions with 87 reachable and 54 unreachable rejections. No
+  application was newly admitted, so no A/B timing or performance claim was
+  triggered.
+- Removed completed M5PF work from `PLAN.md`. Next complete M5PI, the live
+  general placeholder-expression program-image implementation. It will
+  version the authorized site/arity/instruction/capture records, preserve
+  nested callable boundaries, execute calls and pipes through the shared
+  runtime, and renew exact admission/parity/benchmark gates. This matters
+  because feasibility proves the ABI but removes none of the six live
+  preflight boundaries.
+- Record:
+  `v12/docs/perf-baselines/2026-08-15-bytecode-semanticruntime-m5pf-general-placeholder-expression-feasibility-authorized.{md,json}`.
+
+## 2026-08-15 - Semantic-runtime M5PI live general placeholder expressions retained
+
+- Retained version-9 general placeholder lowering through existing AST-free
+  callable flow code, numeric arity, shared `Environment`/`BindingCell`
+  captures, `MakeClosure`, and `InvokeValue`; no opcode or layout was added.
+- Five programs freeze 14 placeholder callables. Two execute the full live
+  route three times with exact output, zero ordinary crossings, and complete
+  cleanup. All six governing programs pass tree-walker/legacy-bytecode parity
+  three times; all 284 fixtures pass in 16 bounded batches.
+- General lexical value-call classification supports callables returned from
+  callables. Nested frozen images now contribute nominal-method reachability,
+  ensuring adjacent unsupported methods reject before execution.
+- Corpus flow/preflight totals move from 29,116/141 to 29,121/136, with 85
+  reachable and 51 unreachable rejections; exact placeholder rejections are
+  zero. Required unresolved-call features fall from 123 to 93.
+- All 66 external applications were audited. None uses placeholder syntax and
+  none becomes newly admitted, so no A/B timing or performance claim is
+  required. Production selection is unchanged; no compiler, stdlib, legacy
+  interpreter/runtime, language, dependency, named non-primitive,
+  benchmark-specific, or WASM change was made.
+- Removed completed M5PI work from `PLAN.md`. Next complete M5CF, a
+  production-neutral feasibility proof for nine reachable implicit-member
+  sites in six programs and five families. This matters because implicit
+  receiver syntax is the next shared static boundary and must lower through
+  the general nominal pipeline rather than a named-type shortcut.
+- Record:
+  `v12/docs/perf-baselines/2026-08-15-bytecode-semanticruntime-m5pi-live-general-placeholder-expression-retained.{md,json}`.
+
+## 2026-08-15 - Semantic-runtime M5CF general implicit-member feasibility authorized
+
+- Pinned the post-M5PI qualified owner to nine reachable
+  `ImplicitMemberExpression` rejection rows in six programs across five
+  unlike fixture families.
+- Added a production-neutral deterministic numeric model for nominal field and
+  method records, function/instruction windows, and implicit receiver sites.
+  Function first parameters and already-evaluated pipe subjects converge on
+  shared `BindingCell` identity and ordinary nominal member resolution.
+- Proved reads, writes, method self, standalone first-parameter access,
+  ordinary/partial/trailing-lambda calls, pipe dispatch, iterator-adjacent
+  execution, single receiver evaluation, assignment order, mutation/capture
+  identity, enumerated roots, zero final live objects, pre-start dynamic
+  rejection, and zero ordinary crossings.
+- Model, defensive codec, and exact corpus/source inventory passed three times.
+  All six governing programs passed tree-walker/legacy-bytecode parity three
+  times; all 284 fixtures passed in 16 bounded batches. Semantic ABI/runtime,
+  driver, typechecker, stdlib, CLI, report, and file-size gates passed below
+  the one-minute per-test limit.
+- M5CF changes no production image/opcode/lowerer/executor, engine selection,
+  compiler, canonical stdlib, language, dependency, named non-primitive rule,
+  benchmark path, or WASM path. Corpus admission remains 29,121 flow / 136
+  preflight functions with 85 reachable and 51 unreachable rejections. No A/B
+  timing or performance claim was triggered.
+- Removed completed M5CF work from `PLAN.md`. Next complete M5CI, the live
+  general implicit-member program-image implementation. It will lower both
+  receiver sources into existing lexical slots, reuse shared nominal member
+  operations, and renew exact live/admission/parity gates. This matters because
+  feasibility authorizes the ABI but removes none of the nine production
+  boundaries.
+- Record:
+  `v12/docs/perf-baselines/2026-08-15-bytecode-semanticruntime-m5cf-general-implicit-member-expression-feasibility-authorized.{md,json}`.
+
+## 2026-08-15 - Semantic-runtime M5CI live general implicit members retained
+
+- Retained general live lowering for implicit member reads, assignments, pipe
+  receivers, shorthand-method `self`, and checked receiver-first/UFCS calls.
+  It reuses lexical registers, shared cells, ordinary nominal member records,
+  and existing operations; no image version or opcode was added.
+- Corrected ordinary call RHS pipe argument injection for both `|>` and `|>>`
+  and stopped nested pipe placeholders from escaping their lexical scope.
+  These are syntax-wide rules with no named-container or non-primitive nominal
+  branch.
+- All six governing programs execute three times with exact output, zero
+  ordinary crossings, no retained roots, and full collection. Deterministic
+  encoding and missing-receiver validation pass.
+- Corpus flow/preflight totals move from 29,121/136 to 29,133/124. Reachable
+  rejections fall from 85 to 76, unreachable rejections from 51 to 48, and
+  required unresolved-call features from 93 to 88. Exact implicit-member and
+  unresolved pipeline-callable rejections are zero.
+- All 284 fixtures passed in 16 bounded parity batches; semantic ABI/runtime,
+  driver, typechecker, CLI, manifest/ownership, and both canonical stdlib modes
+  passed. No external application became newly admitted, so no A/B timing or
+  performance claim was triggered.
+- The repository-wide wrapper remains stopped by the inherited historical
+  compiled-census/current-frontier hash mismatch already recorded in M1. M5CI
+  does not alter those closed compiled artifacts; its bounded gates pass.
+- Production selection remains unchanged. No compiler, canonical stdlib,
+  legacy interpreter/runtime, language, dependency, benchmark-specific, named
+  non-primitive, or WASM change was made.
+- Removed completed M5CI work from `PLAN.md`. Next complete M5CF, a
+  production-neutral general `RangeExpression` feasibility proof for six
+  programs across five families. It will model typed bounds/steps, range and
+  loop contexts, order, termination, roots, cleanup, and dynamic rejection.
+  This matters because range syntax is now the widest qualified static
+  boundary and must be proven on native carriers before live lowering.
+- Record:
+  `v12/docs/perf-baselines/2026-08-15-bytecode-semanticruntime-m5ci-live-general-implicit-member-expression-retained.{md,json}`.
+
+## 2026-08-15 - Semantic-runtime M5CF general range feasibility authorized
+
+- Confirmed six reachable `RangeExpression` rejection rows in six programs
+  across five families contain ten syntax sites: eight inclusive, two
+  exclusive, two descending, one negative-start, one stored-value, and nine
+  direct-loop uses.
+- Added a test-only deterministic `ARM1` numeric model with six endpoint
+  records, one general frozen `Range Start End Out` protocol record, ten
+  static sites, and one dynamic site. Separate inclusive/exclusive numeric
+  targets preserve protocol dispatch without a `RangeFactory`, `KernelRange`,
+  container, or other nominal-name rule.
+- Proved start-before-end single evaluation, direction-derived typed step,
+  stored iterable and direct-loop behavior, i8/u8/i128/u128 limit termination
+  without wraparound, WideScalar root tracing, complete collection, pre-start
+  dynamic rejection, and zero ordinary crossings. The defensive codec rejects
+  malformed identities, types, targets, contexts, and dynamic state.
+- Model/codec/inventory/limit tests and all six governing parity rows passed
+  three times. All 284 fixtures passed in 16 bounded batches; semantic
+  ABI/runtime, driver, typechecker, legacy range, CLI, and both canonical
+  stdlib modes passed below the one-minute per-test limit.
+- M5CI census and benchmark reports regenerate identically, so admission stays
+  29,133 flow / 124 preflight functions with 76 reachable and 48 unreachable
+  rejections. No application path changed and no A/B timing or performance
+  claim was triggered.
+- M5CF changes no production image/lowerer/executor, engine selection,
+  compiler, canonical stdlib, legacy interpreter/runtime, language,
+  dependency, named non-primitive rule, benchmark path, or WASM path.
+- Removed completed M5CF work from `PLAN.md`. Next complete M5RI, the live
+  general range program-image implementation: freeze checked protocol targets,
+  lower endpoints once into typed registers, preserve iterable/loop semantics
+  and lifecycle, and renew admission/parity/benchmark gates. This matters
+  because only live lowering removes the six proven boundaries.
+- Record:
+  `v12/docs/perf-baselines/2026-08-15-bytecode-semanticruntime-m5cf-general-range-expression-feasibility-authorized.{md,json}`.
+
+## 2026-08-15 - Semantic-runtime M5RI live general range expressions retained
+
+- Advanced semantic image/program formats to v10 and retained general integer
+  `RangeExpression` lowering. Start and end evaluate once in order; checked
+  inclusive/exclusive syntax selects numeric kernel targets; native integer
+  cells materialize a native semantic Array with direction-aware,
+  limit-safe termination.
+- Preserved the language protocol boundary: explicit Able `Range`
+  implementations are never bypassed and stay preflight-only until their
+  arbitrary Iterable result has a frozen iterator disposition. No
+  `RangeFactory`, `KernelRange`, container, or non-primitive nominal rule was
+  added.
+- Corrected general semantic-runtime float-to-int range checking, primitive and
+  nominal raise wrapping, E2 Error payload casts, and content-based String
+  equality. These repairs preserve typed recovery and guarded matches and add
+  no compiler or stdlib special case.
+- Six programs across five families execute live three times with exact output,
+  zero ordinary crossings, no retained roots, and full collection. Global
+  initializer ranges, deterministic encoding, conflicting modes, dynamic
+  pre-start rejection, and signed/unsigned/i128/u128 limits pass.
+- Corpus admission improves from 29,133 flow / 124 preflight functions to
+  29,139 / 118. Reachable rejections fall from 76 to 70, unreachable remain
+  48, and no range rejection remains. The representative set reaches 1,670 /
+  0.
+- All 284 fixtures pass in 16 bounded parity batches; semantic ABI/runtime,
+  driver, typechecker, ownership, manifest, scoped CLI, and both canonical
+  stdlib modes pass. No external application is newly admitted, so no A/B
+  timing or performance claim is required.
+- Production/default selection is unchanged. No compiler, canonical stdlib,
+  legacy interpreter/runtime, language, dependency, benchmark-specific, named
+  non-primitive, or WASM change was made.
+- Removed completed M5RI work from `PLAN.md`. Next complete production-neutral
+  M5CF feasibility for 12 reachable `WhereClauseConstraint` rows in five
+  programs and four families. Prove constraints become checked AST-free
+  generic metadata rather than executable nodes; this matters because these
+  metadata boundaries currently reject otherwise checked generic functions.
+- Record:
+  `v12/docs/perf-baselines/2026-08-15-bytecode-semanticruntime-m5ri-live-general-range-expression-retained.{md,json}`.
+
+## 2026-08-16 - Semantic-runtime M5CF general where-clause feasibility authorized
+
+- Confirmed 12 reachable `WhereClauseConstraint` rejection rows in five
+  programs across four families contain 18 constraint subjects and 27
+  interface-obligation edges over Clone, Describable, Display, Eq, and Hash.
+  The inventory covers two ordinary functions, nine imported canonical-stdlib
+  functions, and one verbose generic anonymous function.
+- Added a test-only deterministic `AWC1` numeric model with 12 functions, 18
+  type parameters, 27 constraints, 15 unique implementation/method records,
+  28 representative static sites, one dynamic site, 40 substitutions, and 58
+  witnesses. Every static parameter and obligation must be complete and
+  unambiguous before execution.
+- Proved 58 witness-target dispatches with zero constraint-AST evaluations,
+  zero ordinary crossings, no heap/root change, and dynamic rejection before
+  dispatch or mutation. Defensive decoding rejects malformed windows,
+  parameters, implementations, targets, substitutions, witnesses, flags,
+  truncation, and trailing bytes.
+- Model/codec/source-inventory tests and all five governing parity rows passed
+  three times. All 284 fixtures passed in 16 bounded batches; semantic
+  ABI/runtime, driver, typechecker, CLI, and canonical stdlib passed in both
+  modes (15 seconds tree-walker, 14 seconds bytecode).
+- The M5RI corpus regenerates identically, so admission remains 29,139 flow /
+  118 preflight functions with 70 reachable and 48 unreachable rejections.
+  No external execution path changes and no A/B timing claim is triggered.
+- M5CF changes no production image/lowerer/executor, engine selection,
+  compiler, canonical stdlib, legacy interpreter/runtime, language,
+  dependency, named non-primitive rule, benchmark path, or WASM path.
+- Removed completed M5CF work from `PLAN.md`. Next complete M5WI, the live
+  general where-clause metadata implementation: freeze checked generic
+  substitutions and unique implementation-method targets for ordinary
+  functions and verbose lambdas, consume them without executable constraint
+  AST, and renew admission/parity/benchmark gates. This matters because only
+  live lowering removes the 12 proven generic metadata boundaries.
+- Record:
+  `v12/docs/perf-baselines/2026-08-16-bytecode-semanticruntime-m5cf-general-where-clause-constraint-feasibility-authorized.{md,json}`.
+
+## 2026-08-16 - Semantic-runtime M5WI live general where-clause constraints retained
+
+- Advanced the AST-free program format to v11 and retained numeric generic
+  parameters, exact constraint subjects, canonical interface provenance, and
+  constrained-call witnesses for ordinary functions and nested verbose
+  lambdas. Higher-kinded subjects such as `C<B>` preserve their full type and
+  an explicit ambient generic-constructor fact.
+- Constrained member execution consumes existing frozen nominal interface
+  dictionaries. General kernel `Display` and `Clone` builtin dictionaries keep
+  native String, bool, char, i32, f64, and nil carriers without a legacy value
+  wrapper, interpreter callback, host crossing, or named non-primitive rule.
+- Removed all 12 reachable `WhereClauseConstraint` rejection rows. Corpus
+  admission moves from 29,139 flow / 118 preflight functions to 29,170 / 87;
+  reachable rejections fall 70 to 60 and unreachable rejections 48 to 27.
+  Required unresolved-call features remain 88.
+- A nominal constrained program and the verbose generic-lambda program execute
+  three times with exact output, zero ordinary crossings, no retained roots,
+  and zero objects after collection. All five governing fixtures pass parity
+  three times; all 284 rows pass in 16 bounded batches.
+- Semantic ABI/runtime/lowering, driver, typechecker, CLI, and both canonical
+  stdlib modes pass. The 66-application scan freezes 13 additional functions
+  across five applications but admits no new application, so no A/B timing or
+  performance claim is triggered.
+- Preserved honest deeper boundaries: generic union injection in PersistentMap
+  and a dynamic-source interface upcast in primitive hashing remain separate
+  general owners. No container, benchmark, compiler, stdlib, language,
+  dependency, default-selection, or WASM change was made.
+- Heavy work used bounded disk-backed `/var/tmp`; 101 MiB of task-owned
+  scratch was removed. Completed M5WI was removed from `PLAN.md`.
+- Next complete production-neutral M5AF feasibility for five reachable array-
+  pattern assignment-target rows across five programs and three families.
+  Prove compositional, transactional destructuring before live lowering; this
+  matters because it is now the largest repeated static boundary.
+- Record:
+  `v12/docs/perf-baselines/2026-08-16-bytecode-semanticruntime-m5wi-live-general-where-clause-constraint-retained.{md,json}`.
+
+## 2026-08-17 - Semantic-runtime M5AF general array-pattern assignment feasibility authorized
+
+- Inventoried the exact next boundary: five reachable array-pattern
+  assignment rejection rows across five programs and three fixture families,
+  covering seven source sites, six declarations, one reassignment, four exact
+  targets, three rest targets, nested nominal fields, wildcard, mismatch, and
+  RHS-call evaluation-order cases.
+- Built a production-neutral `AAP1` feasibility image that reuses the live
+  compositional pattern, edge, and binding records. Its deterministic
+  3,236-byte encoding contains four types, 30 patterns, 20 edges, 19 bindings,
+  eight RHS expressions, eight static sites, and one dynamic site, with no AST,
+  legacy value, callback, `any`, or named-container discriminator.
+- Proved RHS-first left-to-right single evaluation, exact/rest arity, nested
+  identifier/wildcard/typed patterns, native rest-Array construction,
+  declaration and reassignment, transactional writes, semantic Error results,
+  roots, cleanup, and dynamic rejection before RHS or heap mutation. Eight
+  static executions performed 27 pattern visits, 13 committed writes, three
+  mismatch results, zero failed writes, and zero ordinary crossings.
+- Model/codec/malformed-record/inventory tests pass three times. All five
+  governing fixtures pass parity three times; all 284 fixtures pass in 16
+  bounded batches. Semantic ABI/runtime, driver, typechecker, CLI selection,
+  and both canonical stdlib modes pass. The M5WI corpus and 66-application
+  admission reports regenerate unchanged, so no A/B performance claim is
+  triggered.
+- Retained no production lowering, image, executor, compiler, stdlib, legacy
+  interpreter/runtime, language, dependency, named non-primitive, benchmark,
+  selection, or WASM change. Completed M5AF was removed from `PLAN.md`.
+- Next complete M5AI: implement numeric assignment-site records referencing
+  the shared pattern graph, lower RHS before target, stage then atomically
+  commit bindings, and renew all admission gates. This matters because the
+  feasibility proof is sound but the five governing functions still preflight
+  instead of remaining in the single-owner semantic runtime.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-bytecode-semanticruntime-m5af-general-array-pattern-assignment-feasibility-authorized.{md,json}`.
+
+## 2026-08-17 - Semantic-runtime M5AI live general array-pattern assignment retained
+
+- Advanced image/semantic format to v11, program format to v12, and the
+  append-only manifest to 56 opcodes. Flagged match sites now own numeric
+  assignment-target windows; `PatternMismatch` produces the Able Error result.
+- Retained RHS-first, single-evaluation lowering through the shared pattern
+  graph. Pattern values and interface conversions stage before any register or
+  capture commit, so mismatch changes no target. Primitive values and static
+  Arrays remain native carriers; nominal children use shared nominal records.
+- Four governing programs covering six source sites execute live three times,
+  plus repeated wildcard and transactional failure guards. Five governing
+  fixtures pass parity three times, malformed ownership rejects
+  deterministically, and ordinary interpreter crossings remain zero.
+- Removed all five array-assignment rejection rows. Corpus admission improves
+  from 29,170/87 to 29,174/83 flow/preflight functions; reachable rejections
+  fall 60 to 56, unreachable remain 27, and dynamic features remain 88. One
+  governing program honestly exposes its earlier `Val <- String` union
+  injection boundary.
+- All 284 fixtures pass in 16 bounded batches. ABI/runtime/lowering, driver,
+  typechecker, CLI selection, generated manifests, and both complete canonical
+  stdlib modes pass. The 66-application executable set is unchanged, so no A/B
+  timing or performance claim is triggered.
+- Used disk-backed `/var/tmp`, at most two Go workers, and a 2 GiB memory limit;
+  task scratch was removed. No compiler, stdlib, legacy interpreter/runtime,
+  language, dependency, named non-primitive, benchmark-specific, default
+  selection, or WASM change was made. Completed M5AI was removed from
+  `PLAN.md`.
+- Next complete production-neutral M5CF feasibility for four general union-
+  injection assignability rows across four programs and three families. Prove
+  one numeric primitive/nominal payload rule and rejection/cleanup properties
+  before live lowering; this matters because it is now the largest repeated
+  static boundary and must not become a Result/Option or container shortcut.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-bytecode-semanticruntime-m5ai-live-general-array-pattern-assignment-retained.{md,json}`.
+
+## 2026-08-17 - Semantic-runtime M5CF general union-injection feasibility authorized
+
+- Inventoried four reachable `union-injection-assignability` rows across four
+  programs and three families. Their checked sources contain 14 representative
+  sites through six unions: five direct, eight invariant-generic, and one
+  interface-mediated injection; five payloads are primitive and nine nominal.
+- Added only the test-owned numeric `AUI1` model, codec, validator, and exact
+  source/corpus inventory. Its deterministic 1,560-byte encoding has 28 types,
+  16 type links, six union definitions, five parameters, 14 variants, one
+  conformance, 12 values, 14 static sites, and one dynamic site.
+- Proved selection by canonical member identity rather than ordinal, invariant
+  generic substitution, interface conformance, alias normalization, ambiguity
+  and mismatch rejection, and order independence. Every static injection
+  returns the original semantic cell bit-for-bit with zero allocation, boxing,
+  conversion, wrapper, or ordinary interpreter crossing; roots, cleanup,
+  single evaluation, and dynamic pre-start rejection are covered.
+- Focused tests and all four governing parity programs pass three times. All
+  284 fixtures pass in 16 bounded batches; ABI/runtime, driver, typechecker,
+  CLI selection, and both canonical stdlib modes pass. Corpus remains 29,174
+  flow / 83 preflight with 56 reachable and 27 unreachable rejections; the
+  66-application admission set is unchanged, so no A/B timing is required.
+- Retained no production image, lowerer, executor, compiler, stdlib, legacy
+  interpreter/runtime, language, dependency, named non-primitive, benchmark,
+  selection, or WASM change. Disk-backed bounded scratch cleaned itself and no
+  recent Able task scratch remains. Completed M5CF was removed from `PLAN.md`.
+- Next complete M5UAI: freeze canonical union/member/type-argument references,
+  accept uniquely assignable moves, and execute them as unchanged cell moves;
+  then renew live, parity, stdlib, corpus, and benchmark-admission gates. This
+  matters because live lowering, not feasibility alone, removes the four
+  remaining static boundaries without adding runtime work or named shortcuts.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-bytecode-semanticruntime-m5cf-general-union-injection-assignability-feasibility-authorized.{md,json}`.
+
+## 2026-08-17 - Semantic-runtime M5UAI live general union injection retained
+
+- Advanced image/semantic format to v12 and program format to v13. Numeric
+  union/member windows and source/union/member selection records freeze unique
+  checked injections after invariant generic substitution, alias normalization,
+  and interface conformance. The 56-opcode manifest is unchanged.
+- Kept execution as the existing `MoveValue` cell copy. No wrapper, box,
+  conversion, allocation, interpreter callback, ordinary crossing, runtime
+  type-name rule, or named non-primitive nominal rule was added.
+- Added deterministic codec and fail-closed validation for duplicate, invalid,
+  missing, ambiguous, and unowned union metadata. Direct primitive, generic
+  alias, erased generic-constructor, and interface-mediated lowering guards
+  pass three times.
+- Two fully admitted governing programs execute live three times with exact
+  output, zero ordinary crossings, no retained roots/hosts, and zero objects
+  after collection. PersistentMap's generic `create_branching_node` is flow
+  frozen. All four governing parity programs pass three times.
+- Removed all four original union-injection rejection rows and recovered three
+  flow functions. Corpus admission improves from 29,174/83 to 29,177/80
+  flow/preflight; reachable rejections fall 56 to 53 and unreachable remain
+  27. The `05_02` function honestly exposes a separate later `i32 <- Val`
+  narrowing move, and PersistentMap entry retains unrelated dynamic calls.
+- All 284 fixtures pass in 16 bounded batches. ABI/runtime/lowering, driver,
+  typechecker, CLI, generated manifest/ownership, and both canonical stdlib
+  modes pass. The 66-application set is unchanged, so no A/B timing is needed.
+- No compiler, canonical stdlib, legacy interpreter/runtime, language,
+  dependency, benchmark-specific, default-selection, or WASM change was made.
+  Task-owned disk-backed scratch was bounded and removed.
+- Completed M5UAI was removed from `PLAN.md`. Next complete the bytecode-
+  frontier architecture reconciliation: correlate 47 external image-audit
+  failures with program-image catalogue/typecheck blockers and the remaining
+  flow gaps, selecting production work only if one general owner admits unlike
+  applications. This matters because the fresh selector has no qualifying
+  local lowering owner and fixture-only progress no longer advances the
+  application performance mission.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-bytecode-semanticruntime-m5uai-live-general-union-injection-assignability-retained.{md,json}`.
+
+## 2026-08-17 - Bytecode frontier architecture reconciliation retained generic interface identity
+
+- Correlated all 47 external image-audit failures with the program-image
+  catalogue. Every failure erased generic interface arguments from the
+  legitimate `Iterable u8` / `char` / `Grapheme` implementations for `String`;
+  three generic `Formatter` fixtures demonstrated the same general defect.
+- Retained interface arguments in implementation-function provenance at module
+  collection, whole-program graph, and closure-audit sites. Typechecker-selected
+  AST targets and execution remain unchanged; there is no box, wrapper,
+  allocation, conversion, opcode, image version, or interpreter crossing.
+- Three complete deterministic 66-application runs agree. Successful image
+  audits rise 19 to 60, failures fall 47 to 6, and `fib`, `nbody`, and
+  `unicode_scalar_pipeline` become fully preflight-admitted. Another 38
+  applications now expose their real host/dynamic preflight boundaries.
+- The expanded corpus freezes 219 fixtures and inventories 33,675 flow / 123
+  preflight functions with 65 reachable / 58 unreachable rejections. The
+  increase from M5UAI reflects newly visible graphs. The next qualified flow
+  owner is primitive contextual move assignability in four programs and three
+  families.
+- Complete semantic ABI/lowering tests pass. No compiler, runtime execution,
+  canonical stdlib, legacy interpreter/runtime, language, dependency,
+  benchmark-specific, default-selection, named non-primitive, or WASM change
+  was made. Disk-backed bounded scratch was cleaned.
+- Next complete production-neutral overload-aware callable-identity
+  feasibility. It must distinguish legal same-owner/same-name functions while
+  preserving exact AST-selected dispatch, then open the six remaining external
+  audit failures and 24 fixture families. This matters because those regex,
+  policy, logging, and configuration applications must enter the semantic
+  runtime before representative performance owners can be ranked.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-bytecode-frontier-architecture-reconciliation-generic-interface-identity-retained.{md,json}`.
+
+## 2026-08-17 - Overload-aware callable identity feasibility authorized
+
+- Confirmed Able's legal overload surface cannot be admitted by merely
+  accepting duplicate display names. `MethodSelection` currently identifies a
+  method/implementation block, while the lowerer returns the first same-named
+  definition; top-level overloads likewise lack an exact downstream function
+  target.
+- Added only the test-owned numeric `OCI1` callable-identity model and exact
+  source-current inventory. Its deterministic 712-byte governing image has 18
+  symbols, six callables, nine parameters, one generic, two constraints, and
+  six exact numeric call targets.
+- Proved distinct one/two-argument overloads, concrete/generic signatures,
+  inline plus `where` constraints, and named/unnamed implementation namespaces.
+  Non-contiguous IDs, invalid symbols/windows/targets, and duplicate call-site
+  IDs reject deterministically; encoded records contain no AST, runtime value,
+  callback, `any`, or nominal/container rule.
+- All six blocked external applications construct identical models three
+  times, covering 715-728 callables each. All 24 affected corpus families keep
+  both `AutomataDSL.seq` and `union` declarations while honestly reproducing
+  the unchanged production collision.
+- Focused tests pass three times, complete semantic ABI tests pass, all 284
+  fixtures pass in 16 batches, and canonical stdlib tree-walker and bytecode
+  modes pass. No production typechecker/image/lowerer, execution, compiler,
+  stdlib, language, dependency, selection, benchmark-specific, or WASM change
+  was retained. No A/B timing is triggered.
+- Next implement exact callable selections in typechecker results, bind
+  deterministic numeric function IDs into `ProgramCall.TargetFunction`, make
+  closure audits multiplicity-aware, and fail closed on missing/foreign/
+  ambiguous selections. This matters because it removes the final broad image
+  barrier without string dispatch or interpreter fallback and opens the six
+  applications needed to rerank performance owners.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-bytecode-program-image-overload-identity-feasibility-authorized.{md,json}`.
+
+## 2026-08-17 - Live overload-aware callable identity retained
+
+- Typechecking now freezes exact top-level and inherent overload declarations;
+  deterministic declaration-order IDs populate `ProgramCall.TargetFunction`.
+  Duplicate display names are metadata, and closure census preserves their
+  multiplicity. Missing, foreign, and ambiguous selections fail closed.
+- Semantic execution now binds each frozen invoke source to its exact numeric
+  program target. A three-run same-name/same-arity execution guard prints
+  `1,2,3,4` with zero ordinary crossings and no retained host objects.
+- All 66 application image audits succeed, up from 60. The same 12 remain
+  admitted, so no timing A/B is triggered. The six previously blocked apps now
+  expose real filesystem, dynamic, regex-flow, and concurrency boundaries.
+- The deterministic corpus freezes 243 fixtures, up from 219. Its new widest
+  qualified owner is 14 reachable unreachable-block rows across eight programs
+  and families. Primitive contextual move assignability reranks below it.
+- Semantic runtime, ABI/lowering, driver, typechecker, CLI, all 284 fixture
+  parity rows, and both canonical stdlib modes pass. No compiler, stdlib,
+  legacy interpreter/runtime, format, opcode, named nominal, benchmark,
+  selection, dependency, or WASM change was made.
+- Next complete production-neutral unreachable-block CFG feasibility: classify
+  dead blocks versus missing edges and prove one general rule before live code.
+  This matters because it is now the broadest reachable lowering barrier, but
+  an unsound pruning or regex-specific exception would violate semantics.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-bytecode-program-image-live-overload-callable-identity-retained.{md,json}`.
+
+## 2026-08-17 - Unbounded-loop exit feasibility authorized
+
+- Classified all 72 exact unreachable-block rows: 14 reachable and 58
+  unreachable across 24 programs. The 14 admission rows span eight families
+  but reduce to three canonical parser functions, each with an unbounded loop,
+  zero loop-scoped breaks, and a semantically dead post-loop expression.
+- Added only a test-owned 591-byte numeric CFG model and exact 14-row inventory.
+  Three unlike non-regex witnesses reproduce the defect; a real break keeps
+  the continuation reachable. Missing/foreign edges, reachable exits, and
+  malformed dead ownership reject deterministically.
+- Complete semantic packages, all 284 parity rows in 16 batches, and both
+  canonical stdlib modes pass. Production behavior and application admission
+  are unchanged, so no A/B timing is due. No compiler, stdlib, runtime,
+  image/opcode, nominal, benchmark, dependency, selection, or WASM change was
+  made.
+- Next implement live break-aware unbounded-loop lowering: allocate a
+  continuation only for a break owned by that loop, excluding nested loops and
+  callables, and renew all broad gates. This matters because it removes the
+  widest current lowering defect without masking arbitrary missing CFG edges.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-bytecode-flow-unbounded-loop-exit-feasibility-authorized.{md,json}`.
+
+## 2026-08-17 - Live break-aware unbounded-loop lowering retained
+
+- Unbounded `loop` lowering now creates its continuation only when it actually
+  lowers an unlabeled `break` owned by that loop. Nested-loop, nested-callable,
+  and unreachable source breaks do not create an outer exit; reachable breaks
+  preserve their value, jump, continuation, and later effects.
+- All 72 exact old unreachable-block rejections move to validated flow images:
+  14 reachable and 58 unreachable. Corpus flow/preflight counts move from
+  46,921/425 to 46,993/353 with 243 frozen fixtures unchanged.
+- Six external applications gain 18 flow functions and lose 18 preflight
+  functions. All 66 audits pass, but the same 12 applications remain fully
+  admitted behind later boundaries, so no application A/B timing is due.
+- Three corpus and three admission reports are byte-identical. Complete
+  semantic packages, all 284 parity rows, and both canonical stdlib modes pass.
+  No compiler, stdlib, image/opcode, nominal, benchmark-specific, dependency,
+  selection, language, or WASM change was made; bounded scratch was cleaned.
+- Next complete primitive contextual move assignability feasibility: five
+  reachable sites across four programs and three unlike families. This matters
+  because it is the next general primitive boundary preventing otherwise
+  frozen functions from remaining wholly inside the single-owner runtime.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-bytecode-flow-live-break-aware-unbounded-loop-retained.{md,json}`.
+
+## 2026-08-17 - Primitive contextual move feasibility authorized
+
+- Inventoried the exact owner at ten rejected functions: five reachable and
+  five unreachable across four programs and three families. Reachable pairs
+  are four `i64 <- i32` and one `i8 <- i32`.
+- Proved every row is a syntactically unsuffixed integer literal whose exact
+  checker inference already selected the destination carrier. No ordinary
+  widening, explicit-suffix conversion, nominal move, or dynamic boundary is
+  present.
+- Added only a test-owned 1,145-byte primitive model and 3,297-byte exact
+  source inventory. Wide/narrow signed, unsigned, float-context, and primitive
+  alias identity facts pass; coercion, overflow/underflow, ambiguity, forged
+  facts, nominal targets, alias cycles, malformed IDs, and missing literals
+  fail deterministically.
+- Three complete corpus reports remain byte-identical at
+  `6c51b47e63f91fbfc648556f4162f7630e76262a73cdaaccefd74c189dd293d5`:
+  46,993 flow, 353 preflight, and 243 frozen fixtures. Semantic packages, CLI,
+  all 284 parity rows, and both canonical stdlib modes pass under bounded
+  disk-backed scratch.
+- No production lowerer/runtime/image, compiler, stdlib, language, dependency,
+  selection, nominal, benchmark-specific, or WASM change was made. Admission
+  is unchanged, so no A/B timing is due.
+- Next implement M5CI by carrying exact checked primitive literal facts into
+  flow construction and emitting constants directly in their resolved native
+  carriers while keeping move validation strict. This matters because the
+  proof itself does not remove the five reachable single-owner boundaries.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-bytecode-flow-primitive-contextual-move-assignability-feasibility-authorized.{md,json}`.
+
+## 2026-08-17 - Live checked contextual primitive constants retained
+
+- Whole-program checked facts for exact unsuffixed integer-literal AST nodes
+  now reach each module's flow construction. Recognized integer and float
+  facts emit constants directly in their native carriers, including exact
+  compile-time `f32` rounding; lambda, iterator, and spawn bodies inherit the
+  same facts.
+- The rule is primitive-only and fail-closed. Missing facts retain strict
+  syntactic lowering; explicit suffixes, mismatched values, overflow, invalid
+  carriers, and nominal facts reject. Move validation remains unchanged, and
+  no runtime conversion, boxing, callback, interpreter crossing, or nominal
+  special case was introduced.
+- All ten exact contextual-move rejections clear: flow/preflight functions move
+  46,993/353 to 47,003/343; reachable/unreachable rejections fall 118/235 to
+  113/230; 243 frozen fixtures remain unchanged. Three full corpus reports are
+  byte-identical at `8ef0e2cabc8cd442b8ee4a155cd697887b8c28463e84e9ac5d7a7109a83a3349`.
+- A three-run live guard covers typed assignment, function arguments, struct
+  fields, unsigned values, `f32` rounding, and primitive aliases with zero
+  ordinary crossings and zero retained host values. Three 66-application
+  reports match at `90fe88a4fa5f3a915acd554ac7edf31a6ab92258311308e637aa08a5c9ec66c0`;
+  all audits succeed, the same 12 applications remain admitted, and no A/B is
+  due.
+- Semantic ABI/runtime, driver, typechecker, split-environment CLI, all 284
+  fixture parity rows, and both canonical stdlib modes pass. No compiler,
+  stdlib, legacy interpreter/runtime, image/opcode, language, dependency,
+  benchmark-specific, nominal, or WASM change was made.
+- Next complete production-neutral M5CF feasibility for the instruction-33
+  pattern-test clause topology mismatch shared by three unlike regex programs
+  and 22 unreachable rows. This matters because it is the only newly qualified
+  reachable owner, but live repair must prove a general CFG rule rather than a
+  regex/helper-name exception.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-bytecode-flow-live-checked-contextual-primitive-constant-carrier-retained.{md,json}`.
+
+## 2026-08-17 - Pattern-test clause topology feasibility authorized
+
+- Classified all 25 exact instruction-33 topology rows: three reachable across
+  `14_02`, `14_14`, and `14_15`, plus 22 unreachable rows across 24 total
+  programs/families. Two source functions expose two shapes: a two-clause
+  outer match nested in clause zero and a four-clause outer match first nested
+  in clause two.
+- Proved the general cause: `MatchSiteRecord` requires contiguous clauses, but
+  the current lowerer appends an outer clause and recursively lowers its
+  guard/body before appending the next. Nested match clauses therefore split
+  the parent range, and strict validation correctly resolves a foreign clause.
+- Added only a test-owned version-1 numeric topology model and exact inventory.
+  The 7,017-byte model has three functions, nine sites, 22 clauses, and 44
+  pattern instructions; the 5,003-byte inventory has 25 rows. Both repeat
+  identically three times. Ten malformed layouts and a non-candidate nested-
+  only-in-final-clause shape fail or classify as required.
+- Three complete corpus reports remain byte-identical at `8ef0e2ca…` with
+  47,003/343 flow/preflight functions, 113/230 reachable/unreachable
+  rejections, and 243 frozen fixtures. Three application reports remain
+  `90fe88a4…`; all 66 audit, the same 12 are admitted, and no A/B is due.
+- Semantic ABI/runtime, driver, typechecker, isolated CLI lanes, all 284 parity
+  rows, and canonical stdlib tree-walker/bytecode modes pass. No production
+  lowerer/validator/runtime, compiler, stdlib, language, dependency,
+  image/opcode, selection, nominal, benchmark-specific, or WASM change was
+  retained.
+- Next implement live contiguous match-clause reservation: reserve the full
+  parent slice before recursive guard/body lowering and fill only preassigned
+  slots. This matters because it clears the next shared single-owner boundary
+  while preserving strict topology validation and avoiding regex-specific
+  treatment.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-bytecode-flow-pattern-test-clause-topology-feasibility-authorized.{md,json}`.
+
+## 2026-08-17 - Live contiguous match-clause reservation retained
+
+- `lowerMatch` now reserves the parent site's complete clause-table span
+  before lowering any guard or body, then fills each exact preassigned slot.
+  Nested sites append after the parent range. Source evaluation order, strict
+  validation, the assignment route, opcodes, and image format are unchanged.
+- Structural guards cover nested-first, nested-later, guarded, terminating,
+  separately lowered callable, flat, and array-assignment shapes. Three
+  unlike live programs execute three times with exact output, zero ordinary
+  crossings, and complete root/host/heap cleanup.
+- All 25 exact instruction-33 rows clear. The complete general result moves 51
+  functions from preflight to flow: 47,003/343 becomes 47,054/292, with
+  reachable/unreachable rejections falling 113/230 to 97/195. No pattern-test
+  clause-topology mismatch remains and 243 frozen fixtures are unchanged.
+- Three corpus reports match at `0ca3d8fe…`; three 66-application reports
+  match at `ee51183c…`. All image audits succeed, the same 12 applications are
+  admitted, and no A/B timing is due. The three affected regex fixtures now
+  validate the target functions but remain behind later honest dynamic-call
+  and filesystem boundaries.
+- Focused tests pass three times; semantic ABI/runtime, program lowering,
+  driver, typechecker, isolated CLI lanes, all fixture parity batches, and
+  both canonical stdlib modes pass. No runtime, compiler, stdlib, language,
+  dependency, named nominal/container, benchmark-specific, or WASM change was
+  made. Bounded disk-backed scratch was cleaned.
+- Completed M5CI was removed from `PLAN.md`. Next complete the bytecode-
+  frontier architecture reconciliation: correlate the 54 blocked applications'
+  required features and reachable preflight functions with retained runtime
+  capabilities, and authorize work only for an architecture owner shared by
+  at least three unlike applications. This matters because the local corpus
+  selector is empty and another one- or two-family AST change would not advance
+  the application performance mission.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-bytecode-flow-live-contiguous-match-clause-reservation-retained.{md,json}`.
+
+## 2026-08-17 - Bytecode-frontier architecture reconciliation retained
+
+- Corrected the 66-application admission audit to use the same executor-owned
+  print/hypot/M4 capability list as the production semantic selector. The old
+  audit profile preflighted 12 images while current production preflights 27;
+  the prior same-12 result was an accounting gap, not missing runtime support.
+- Extended the deterministic matrix through executor preparation and CLI
+  program-argument selection. Only four old-profile and seven current images
+  construct executors and select; the three newly reconciled selections are
+  `future_await_race`, `future_pipeline`, and `mutex_ledger`. Each selected and
+  passed its external verifier three times.
+- Separated exact required features, reachable preflight functions,
+  executor-call failures, and argument boundaries. Three complete reports are
+  byte-identical at `2537ddcbed841651030767f767bbd7a36d413e3dd981c363645270b6996a04eb`.
+  End-to-end program-argument services are the largest qualified genuine
+  owner, projecting eight unlike applications. Unrelated unresolved calls stay
+  separate and the named-container route is ineligible.
+- Focused guards pass three times; full semantic ABI/runtime, driver,
+  typechecker, and split CLI lanes pass below one minute. No new runtime
+  capability, compiler, stdlib, legacy interpreter/runtime, language,
+  dependency, nominal special case, benchmark behavior, or WASM work was
+  added.
+- Next run a five-or-more-pair semantic-bytecode performance refresh for the
+  three newly selected applications against equivalent Python and Ruby. This
+  matters because their current performance must be measured before the
+  executor expands; afterward, the qualified eight-application argument
+  service is the next broad admission owner.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-bytecode-frontier-architecture-reconciliation-retained.{md,json}`.
+
+## 2026-08-17 - Semantic-bytecode three-application performance refresh retained
+
+- Added a general `semantic-bytecode` benchmark lane that requires the
+  production selection trace on every successful sample. Silent legacy
+  fallback is now a failed, untimed sample; isolated-cache hit/miss and
+  preparation nanoseconds are retained with end-to-end timing.
+- Five fixed-affinity Able/Python/Ruby runs covered `future_await_race`,
+  `future_pipeline`, and `mutex_ledger`. All 15 Able samples selected and
+  verified. End-to-end Able/Python ratios are 4.16x, 19.65x, and 11.90x;
+  Able/Ruby ratios are 2.97x, 16.33x, and 7.34x, all above the 1.052632x cap.
+- Cold preparation is 111.482-119.743 ms and warm preparation averages only
+  1.837-2.280 ms. Warm execution still misses both targets decisively, so
+  preparation is not the sustained owner.
+- Five selected and verified CPU/allocation profiles per application expose
+  common `runFrame`/`invoke` ancestry but divergent dominant leaves. Primitive
+  `integerBinary` is the only exact bounded CPU owner repeated in all three,
+  at 4.76%, 9.11%, and 12.40% cumulative CPU. No semantic runtime code was
+  changed.
+- Next complete production-neutral feasibility for predecoded primitive
+  integer binary operations, including exact corpus inventory, fail-closed
+  nominal/dynamic/wide-carrier guards, and a measured ceiling. This matters
+  because it is the first local runtime cost selected by all three profiles and
+  can preserve native carriers without reopening a broad execution ABI.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-semantic-bytecode-three-application-performance-refresh-retained.{md,json}`.
+
+## 2026-08-17 - Predecoded primitive integer binary feasibility authorized
+
+- Recursively inventoried 1,460 images in seven feature-covering semantic
+  applications: 1,208 binary instructions contain 61 eligible direct small-
+  primitive occurrences, 15 separately deferred wide occurrences, and 1,132
+  nominal/dynamic occurrences. The selected three contain 16 small plans and
+  are all represented; the exact 27-shape encoding repeats at `b4b24c26…`.
+- Added only a test-owned predecoded operation model and exact inventory. It
+  fails closed for nominal/dynamic/static-member dispatch, malformed carriers,
+  primitive-looking qualified names, float division, narrowing results, and
+  heap-backed 128-bit values. It matches current small-integer execution over
+  203,643 boundary cases and both modeled paths allocate zero bytes.
+- Five fixed-affinity one-second samples improve the modeled operation from a
+  21.5760 ns/op mean to 8.8418 ns/op, a 2.440x speedup. Profile-share Amdahl
+  upper bounds are 2.89%, 5.68%, and 7.90% for await race, future pipeline,
+  and mutex ledger; these are ceilings pending live application A/B.
+- Focused guards pass three times in 4.096 seconds and the full semantic-
+  runtime package passes in 26.704 seconds. No production runtime/image/ABI,
+  compiler, stdlib, legacy owner, language, dependency, selection, nominal,
+  benchmark-specific, or WASM change was made.
+- Next implement the guarded live small-primitive plan and run at least five
+  verifier-backed interleaved baseline/candidate samples for all three
+  applications. This matters because only end-to-end evidence can establish
+  that the measured local win advances the bytecode performance mission.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-semantic-bytecode-predecoded-primitive-integer-binary-feasibility-authorized.{md,json}`.
+
+## 2026-08-17 - Live predecoded primitive integer binary rejected
+
+- Implemented the authorized optional ≤64-bit primitive integer plan with
+  exact immediate-carrier guards and unchanged general fallback. It matched
+  203,643 boundary executions, rejected dynamic/nominal/wide/malformed cases,
+  and allocated zero bytes per operation.
+- Five live microbenchmark samples improved 23.8880 ns/op to 9.4208 ns/op,
+  2.536x. Fixed baseline/candidate CLIs then ran two independent alternating
+  cohorts totaling 15 selected and externally verified pairs per application.
+- Combined wall improvements were 0.027% for await race, 1.451% for future
+  pipeline, and 1.920% for mutex ledger. Await race won only 6/15 pairs and
+  reversed from 0.23% faster in the first cohort to 0.075% slower in the
+  ten-pair confirmation. The candidate therefore failed the all-three stable
+  application bar despite its local and geometric-mean gains.
+- Removed all live plan/preparation/executor/test code. Semantic runtime passes
+  in 26.000 seconds, `cmd/able` in 57.910 seconds, and the restored CLI exactly
+  reproduces the preserved baseline SHA-256 `5da00e42…`. No production,
+  stdlib, compiler, legacy owner, language, dependency, nominal, benchmark-
+  specific, or WASM change remains.
+- Next complete production-neutral semantic program-argument snapshot
+  feasibility across the eight projected new applications. This matters
+  because it is the largest remaining qualified general admission owner and
+  can eliminate both explicit-argument selection and `__able_os_args/0`
+  boundaries without `runtime.Value` conversion.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-semantic-bytecode-live-predecoded-primitive-integer-binary-three-application-no-go.{md,json}`.
+
+## 2026-08-17 - Semantic program-argument snapshot feasibility authorized
+
+- Inventoried all eight projected semantic-bytecode applications. Each has one
+  reachable canonical `os.args()` caller targeting `__able_os_args/0`; all
+  currently reach the identical executor rejection. One application also
+  launches with an explicit `--short` argument, so one snapshot covers both
+  current boundaries. Three inventories match at SHA-256 `05ed879f…`.
+- Added only test-owned feasibility guards. A copied deterministic snapshot
+  directly allocates rooted semantic Strings and returns a fresh mutable
+  semantic Array on every read while sharing only immutable String identities.
+  Empty/non-empty, arbitrary-byte, mutation-isolation, malformed-state,
+  lifetime, complete cleanup, pre-start selection, and no-post-start-fallback
+  behavior pass.
+- Focused inventory/model tests pass three times in 9.612 seconds and the full
+  semantic-runtime package passes in 29.395 seconds. No production runtime,
+  CLI, compiler, stdlib, language, dependency, nominal special case,
+  benchmark behavior, or WASM code changed.
+- Next implement the authorized executor-owned argument snapshot, remove the
+  CLI non-empty-argument rejection only after executor support exists, and
+  repeat selection, execution, cleanup, and performance gates across the eight
+  projected applications. This matters because the general rule can remove
+  two legacy-boundary owners without `runtime.Value` conversion or interpreter
+  fallback.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-semantic-bytecode-program-argument-snapshot-feasibility-authorized.{md,json}`.
+
+## 2026-08-17 - Live semantic program-argument snapshot rejected
+
+- Implemented the authorized copied snapshot, directly rooted semantic String
+  graph, fresh Array-per-read builtin, executor cleanup, and pre-start CLI
+  handoff. Three lifecycle and CLI cohorts passed explicit arguments, cache-key
+  independence, identity/mutation isolation, cleanup, and no post-start
+  fallback without `runtime.Value` or a legacy owner.
+- The broad gate failed: zero of eight projected applications prepared an
+  executor. Four next errors are unresolved `args/0`; four are unresolved
+  `with_capacity/1`. Three candidate inventories match at `0bd2a1f5…`. The
+  earlier architecture projection stopped at the first executor error and did
+  not prove admission, so no application A/B was due.
+- Removed every live candidate and live test. Restored focused lanes and full
+  semantic runtime pass; the rebuilt CLI exactly matches baseline SHA-256
+  `5da00e42…`. No production, stdlib, legacy owner, language, dependency,
+  nominal, benchmark-specific, or WASM change remains.
+- Next prove a production-neutral, name-independent program-image static-call
+  association rule across the exposed imported `args/0` and generic/static
+  `with_capacity/1` shapes. This matters because the shared resolver pipeline
+  is the actual next frontier, and later blockers must be enumerated before the
+  argument snapshot can claim broad admission.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-semantic-bytecode-live-program-argument-snapshot-eight-application-no-go.{md,json}`.
+
+## 2026-08-17 - Semantic static-call association feasibility authorized
+
+- Inventoried the transitive static function closure for all eight projected
+  semantic-bytecode applications, including nested closure/callable images.
+  The stable 31,653-byte inventory contains 22 exact-source sites at SHA-256
+  `3663da6d…`: eight `args` sites in eight applications and fourteen
+  `with_capacity` sites in five applications.
+- Isolated one general resolver defect. The current pipeline agrees on source,
+  arity, and normalized image/program owner, then wrongly requires that owner
+  to occur in selected qualified-name text. That rejects all eight imported
+  free functions and ten alias-normalized static Array calls.
+- Added a test-owned name-independent structural model. Exact source, kind,
+  package, concrete owner, arity, and selected callable identity associate 20
+  sites across all eight applications, including all 18 current failures. It
+  rejects dynamic, ambiguous, missing/mismatched source, kind, package, owner,
+  arity, callable, and unsupported-flag cases.
+- Enumerated two later builtin/no-callable dispositions in Queue and telemetry
+  wrappers and kept them unresolved. Focused guards pass three times in 8.312
+  seconds; full semantic runtime passes in 28.527 seconds. No production,
+  compiler, stdlib, legacy owner, nominal special case, benchmark-specific, or
+  WASM behavior changed.
+- Next implement only the guarded structural association in the live resolver
+  and repeat complete preparation inventories across all eight applications.
+  This matters because it repairs the shared metadata defect and exposes the
+  actual admission boundary before argument support is reconsidered.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-semantic-bytecode-static-call-association-feasibility-authorized.{md,json}`.
+
+## 2026-08-17 - Live semantic static-call association retained
+
+- Replaced qualified-owner substring inference only for exact-source,
+  flag-free local/imported/member calls with frozen structural validation of
+  kind, package, normalized concrete owner, arity, and selected function
+  identity. Production code contains no observed call, application,
+  named-container, or non-primitive nominal branch.
+- The actual resolver classifies the stable 22-site eight-application census
+  as 20 selected functions, including all 18 authorized legacy failures, one
+  unchanged dynamic member, and one unchanged unresolved builtin. The
+  8,217-byte inventory hashes to `f5e93f7b…`.
+- Masking only `__able_os_args/0` with a test-copy empty Array lets seven apps
+  prepare; telemetry retains its exact builtin/no-callable error. Three apps
+  reproduce canonical output with zero ordinary crossings. Audio and scene
+  retain stable verifier mismatches; graph reaches a later Deque construction
+  error; packet reaches a nominal-value runtime error.
+- Focused tests pass three times in 31.115 seconds; semantic runtime, CLI,
+  semantic ABI, and program lowering pass in 49.864, 52.489, 0.002, and 51.850
+  seconds. Production selection remains unchanged, so no performance A/B is
+  due. No compiler, ABI format, stdlib, legacy owner, language, dependency,
+  benchmark-specific, nominal special case, or WASM change was made.
+- Next prove the earliest shared semantic divergence across audio voices,
+  scene tiles, and packet codecs. This matters because argument support cannot
+  safely return while it would select verifier failures or runtime errors.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-semantic-bytecode-live-static-call-association-retained.{md,json}`.
+
+## 2026-08-17 - Three-application semantic earliest-divergence gate rejected
+
+- Bounded the audio, scene, and packet failures after the retained live static
+  association. Audio preserves canonical phase state and scene preserves
+  canonical distance extrema; both first diverge only in captured-callable
+  results. Packet instead completes 4,095 decode steps before a malformed
+  stream makes `DeltaCodec.decode` return `nil`.
+- Isolated packet to a general declared-return contract defect: kernel
+  `Array.push` can leak the `nil` value of its trailing no-else `if` despite a
+  declared `void` return, so `push_word` propagates after its first push and
+  writes one byte per field. A direct probe measured 4,096 rather than 8,192
+  delta-stream bytes.
+- A production-neutral declared-void coercion made packet exactly canonical
+  with zero ordinary crossings in three runs. Audio and scene remained
+  byte-for-byte at their prior verifier mismatches in all three runs, so the
+  candidate failed the required shared-owner gate.
+- Removed the candidate, direct probe, and all diagnostics. Three restored
+  runs pass the frozen rejection guards in 10.515 seconds. No production,
+  semantic ABI, compiler, CLI, stdlib, language, dependency, nominal special
+  case, benchmark-specific, or WASM change remains.
+- Next inventory captured-callable factory/binding/invocation behavior across
+  audio, scene, and one unlike zero-crossing application, then compare the
+  first returned scalar against canonical execution. This matters because the
+  two-program callback signal is now the largest shared correctness owner and
+  a third program is required to prevent a family-specific rule.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-semantic-bytecode-three-application-earliest-divergence-no-go.{md,json}`.
+
+## 2026-08-17 - Captured-callable boundary rejected as shared owner
+
+- Selected already-canonical `concurrent_state_machines` as the unlike third
+  application because it uses the same factory-created closure, interface
+  method, nominal/primitive argument, and scalar-return boundary as audio and
+  scene while completing with zero ordinary crossings.
+- The frozen three-row inventory is 1,020 bytes at SHA-256 `83f9f0e6…`.
+  Factory parameters, alphabetized capture names, closure operands, capture
+  loads, and nested static helper selections all associate exactly.
+- Two factory calls per application allocate disjoint `BindingCell` identities
+  and retain their expected values. Fixed semantic scalars are 609, 217, and
+  760; tree-walker and bytecode independently return the same three values.
+- A temporary full-application diagnostic found the correct lane-specific
+  capture set and first scalar in all four lanes of all three applications.
+  It was removed; no production hook or live correction remains.
+- Focused inventory, isolation, scalar, canonical-lane, and frozen application
+  guards pass three times in 25.647 seconds; full semantic runtime passes. No
+  performance A/B was due because production execution and selection did not
+  change.
+- Next bisect deterministic callback input/result sequences and their immediate
+  consumer-state transitions across audio, scene, and the state-machine
+  control. This matters because the checked-good boundary moves the earliest
+  possible shared defect later, where sequence hashes can distinguish input,
+  callback arithmetic, and downstream state owners without boxing or fallback.
+- Record:
+  `v12/docs/perf-baselines/2026-08-17-semantic-bytecode-captured-callable-boundary-no-go.{md,json}`.
+
+## 2026-08-18 - Semantic signed Euclidean callback correction retained
+
+- Deterministic callback/consumer bisection found one shared language rule:
+  audio's correct envelope scalar is consumed by a negative amplitude `//`,
+  while scene's box fields halve negative odd interior distances. The semantic
+  executor used Go truncation instead of Able's specified Euclidean pair.
+- Retained general signed Euclidean `//` and `%` for direct integer carriers
+  through 64 bits. The implementation contains no application, callable,
+  nominal, or container rule and adds no boxing, ABI, or interpreter crossing.
+- The nine-row, 2,280-byte checkpoint hashes to `492a5f80…`. Audio and scene
+  now match canonical/equivalent-Go output exactly in three repeated runs with
+  zero ordinary crossings; the full state-machine sequence remains unchanged.
+- Focused runs passed in 5.979, 6.073, and 6.221 seconds; full semantic runtime
+  passed in 53.096 seconds; `cmd/able` passed in 52.074 seconds; canonical
+  Euclidean guards and five fresh Ruby-verified Go controls per app passed.
+- The isolated rule remains zero-allocation. No end-to-end semantic timing is
+  claimed because production selection still stops at `__able_os_args/0` and
+  CLI fallback would measure legacy bytecode.
+- Next refresh the eight-application admission matrix and prove general
+  pre-start rejection of graph/packet post-start failures before reconsidering
+  direct semantic program arguments. This matters because five applications
+  are now correct and crossing-free but cannot yet be honestly benchmarked
+  through production semantic selection.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-euclidean-callback-sequence-retained.{md,json}`.
+
+## 2026-08-18 - Eight-application pre-start admission rule rejected
+
+- Refreshed the masked argument matrix: seven programs prepare; audio, scene,
+  state machines, stateful pipeline, and tree folds are canonical with zero
+  ordinary crossings; graph and packet fail after start; telemetry rejects in
+  preflight. The 2,230-byte eight-row census hashes to `73d09cc8…`.
+- Froze a 54-row runtime-member census at `c787371f…` and an 18-row
+  declared-`void` propagation census at `e9c46358…`. Both broad shapes occur
+  in every canonical control, so neither is a safe rejection predicate.
+- Rejected method-name compilation fanout: it rejects graph through unrelated
+  `HashMap.with_capacity`, not the runtime-selected `Deque.with_capacity`, and
+  therefore violates the name-independent nominal policy. No production
+  argument, selector, runtime, image, compiler, stdlib, or WASM change landed.
+- Focused guards passed three times in 40.420 seconds; full semantic runtime
+  and `cmd/able` passed in 66.298 and 52.606 seconds.
+- Next prove exact receiver-to-definition candidate identities for late member
+  calls across graph, telemetry, and three unlike canonical controls. This is
+  important because exact late-body closure is required to guarantee no
+  fallback or compilation failure after semantic execution starts.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-eight-application-prestart-admission-no-go.{md,json}`.
+
+## 2026-08-18 - Exact late-member identity feasibility authorized
+
+- Froze 28 non-interface late-member sites across graph, telemetry, audio,
+  scene, and state machines. Concrete register, field, `Self`, and type-ref
+  origins resolve through unique nominal definitions and receiver-scoped
+  method records; the 10,854-byte inventory hashes to `3eff8038…`.
+- Graph's Queue call resolves exactly to definition 335 and function 164,
+  `Deque<T>.with_capacity`. The test-owned preflight rejects that actual body,
+  while audio, scene, and state machines remain canonical with zero crossings
+  and telemetry retains its existing preflight rejection. The 870-byte result
+  hashes to `98eb5290…`.
+- Missing, ambiguous, wrong-arity, and unrelated same-name owner guards fail
+  closed. No global member-name fanout, speculative execution, production
+  reachability, selector, executor, compiler, stdlib, or WASM change landed.
+- Three focused repeats passed in 16.674 seconds; full semantic runtime and
+  `cmd/able` passed in 71.957 and 53.101 seconds.
+- Next implement the exact receiver-scoped edge in frozen reachability and
+  repeat the eight-application matrix. This matters because graph's actual body
+  must be compiled before execution to preserve the no-fallback-after-start
+  invariant.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-late-member-exact-identity-feasibility-authorized.{md,json}`.
+
+## 2026-08-18 - Live exact late-member reachability retained
+
+- Moved the authorized receiver-identity proof into AST-free frozen program
+  reachability. Dynamic-owner member calls add an edge only when concrete
+  register, field, `Self`, or unshadowed type-reference origins identify one
+  struct/union definition and one receiver-scoped, arity-compatible function.
+- Added production-rule guards for all four origin forms and fail-closed global
+  shadow, ambiguity, wrong arity, multiple members, unrelated owners, missing
+  origins, and interface receivers. No application, member, named-container,
+  source, or non-primitive nominal special case landed.
+- In the repeated eight-application matrix, five masked programs remain
+  canonical with zero ordinary crossings. Graph now rejects before execution
+  on exact `Deque<T>.with_capacity`; telemetry retains its preflight rejection;
+  packet remains the sole prepared runtime error. The 2,078-byte matrix hashes
+  to `c42ad8d6…`.
+- Three focused repeats passed in 56.506 seconds. Semantic ABI/program lowering,
+  full semantic runtime, and `cmd/able` passed. Production arguments and
+  selection remain unchanged, so no performance A/B was due.
+- Next inventory declared-void returns broadly and require two unlike witnesses
+  before retaining any correction. This matters because packet is the final
+  known post-start safety failure and must be fixed generally before semantic
+  program arguments and honest performance timing can reopen.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-live-late-member-exact-reachability-retained.{md,json}`.
+
+## 2026-08-18 - Semantic declared-void return contract retained
+
+- Reconciled semantic flow with the existing v12 specification, tree-walker,
+  and bytecode behavior: declared-`void` functions evaluate implicit or
+  explicit return expressions for side effects and then return semantic
+  `void`. Alias-normalized return declarations use the same general rule.
+- Froze 28 reachable declared-`void` functions across 12 unlike applications;
+  all return sites now carry void constants. The 3,769-byte census hashes to
+  `65762fef…`. Two unlike shared fixtures prove implicit and explicit coercion
+  with preserved nominal-field mutations across all three engines.
+- Packet codecs now completes canonically with zero ordinary crossings. The
+  repeated eight-row matrix has six canonical applications, two pre-start
+  rejections, no post-start failure, and hashes to `a459915d…` over 2,178
+  bytes.
+- Flow, semantic ABI, program lowering, full semantic runtime, focused and full
+  interpreter fixtures, and `cmd/able` pass under the disk-backed workspace.
+  Production arguments and selection remain unchanged, so no performance A/B
+  was due. No ABI format, executor, stdlib, legacy runtime, language,
+  dependency, nominal special case, benchmark-specific, or WASM change landed.
+- Next refresh direct semantic program-argument admission across all eight
+  applications, then retain production support only if six remain canonical
+  and graph/telemetry still reject before start. This matters because argument
+  delivery is now the remaining bridge to honest production performance
+  measurement and must not restore boxing, fallback, or unsafe execution.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-declared-void-return-contract-retained.{md,json}`.
+
+## 2026-08-18 - Live semantic program arguments and production selection retained
+
+- Added one immutable instance-owned launch-argument snapshot outside the
+  program-image cache. The semantic kernel argument builtin now returns a
+  fresh mutable Array over pinned immutable String cells; execution or
+  explicit abandonment releases the pinned owner exactly once.
+- Removed the CLI's non-empty-argument fallback gate only after live runtime
+  support passed copied-input, repeated-read, mutation-isolation, malformed-
+  state, cache, lifecycle, cleanup, and no-post-start-fallback guards. No
+  `runtime.Value`, legacy owner, nominal/container rule, or stdlib change was
+  introduced.
+- The unmasked eight-row matrix repeated three times at `a459915d…`: six
+  unlike applications are canonical with zero ordinary crossings and complete
+  cleanup; graph and telemetry reject before start at exact retained
+  `with_capacity/1` boundaries.
+- Thirty production-selected Able samples and 60 fresh Python/Ruby samples all
+  passed external verification. Able remains 5.83x-17.37x behind Python and
+  6.43x-17.77x behind Ruby; warm-cache execution still misses by
+  4.76x-16.87x. Thirty fresh Go reference samples also verified and are kept as
+  non-ranking compiled-contract context.
+- Full semantic runtime, CLI, semantic ABI, program cache, program lowering,
+  and benchmark-admission gates pass. No compiler, image format, stdlib,
+  language, dependency, benchmark-specific, non-primitive nominal, or WASM
+  change landed.
+- The repository wrapper again stops only at the inherited closed compiled
+  frontier hash mismatch (`96dc…` recorded versus `c507…` current); all
+  coverage, scoreboard, frontier, and ledger checks before it pass.
+- Next refresh repeated warm CPU and allocation profiles across at least three
+  of the six production-selected applications and select only the largest
+  exact shared general owner. This is important because the target miss is now
+  representative and sustained execution—not fallback or preparation—is the
+  active bytecode frontier.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-live-program-argument-snapshot-retained.{md,json}`.
+
+## 2026-08-18 - Six-application immutable heap-borrow feasibility authorized
+
+- Collected one warm-up plus five simultaneous CPU/allocation profile runs for
+  each of the six production-selected semantic-bytecode applications. All 30
+  samples selected from warm caches, passed external verification, and kept
+  zero ordinary crossings. The run table hashes to `cf60c19b…`.
+- Interface invocation is the largest ancestry shared by all six, but its
+  method-body descendants are not an optimization target. The exact repeated
+  local owner is the defensive `Heap.Resolve` pair for immutable
+  InterfaceValue and Function records: 0.17%-2.31% direct sampled CPU and, in
+  five material rows, 0.16%-6.50% sampled allocation space.
+- Added a production-neutral ownership model. Copied reads average 482.58 ns,
+  664 bytes, and seven allocations per pair; generation-checked immutable slot
+  borrows average 26.60 ns with no allocation. Snapshot isolation remains
+  intact, and mutable BindingCell, Environment, Iterator, and IteratorState
+  layouts remain explicitly excluded.
+- Focused ownership/allocation guards pass three times, the complete semantic-
+  runtime package passes, and the five-pair benchmark completes in 15.146
+  seconds. No live executor, heap API, ABI, compiler, stdlib, legacy runtime,
+  selection, language, dependency, nominal special case, benchmark rule, or
+  WASM change landed.
+- Next implement the unexported immutable-borrow rule and run at least five
+  interleaved verifier-backed baseline/candidate pairs across all six selected
+  applications. This is important because only application evidence can show
+  whether the allocation-free local model survives broad execution; remove
+  the candidate if any governing row materially regresses.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-immutable-heap-borrow-feasibility-authorized.{md,json}`.
+
+## 2026-08-18 - Live immutable semantic-heap borrow retained
+
+- Added one unexported, expected-layout immutable borrow over the existing
+  generation/readiness-checked heap slot. Wrong layouts expose only their ID,
+  public `Heap.Resolve` remains a copied snapshot, and mutable BindingCell,
+  Environment, Iterator, and IteratorState paths remain copied.
+- Converted only audited immutable reads for program-argument Strings, Error
+  members, callable Functions, InterfaceValues, and interface-method
+  Functions. A first broad test caught and corrected one malformed-argument
+  diagnostic drift before performance measurement.
+- Ten interleaved warm-cache pairs improve every production-selected
+  application by 0.64%-4.72%, with 57/60 candidate wins and a 1.8929%
+  geometric wall-time improvement. Peak RSS improves 1.6053% geometrically;
+  all 120 measured processes selected, verified, and retained zero ordinary
+  crossings.
+- Three allocation-profile runs per binary/application improve sampled total
+  allocation 5.2883% geometrically. Every material `cloneFields` row falls
+  10.22%-32.57%. The exact live helper remains zero-allocation and 13.05x
+  faster than copied interface/function reads locally.
+- Focused guards, complete semantic runtime, and complete `cmd/able` pass. No
+  ABI/image, compiler, stdlib, legacy runtime, language, dependency, public
+  heap API, nominal special case, benchmark rule, or WASM change landed.
+- Next refresh CPU and allocation profiles across all six applications on the
+  retained binary and select only the next largest exact broadly shared owner.
+  This matters because the pre-retention profiles now overstate the resolved
+  copy cost and cannot safely choose the next optimization.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-live-immutable-heap-borrow-retained.{md,json}`.
+
+## 2026-08-18 - Semantic interface argument-borrow feasibility authorized
+
+- Refreshed the retained semantic-bytecode frontier with one warm-up and five
+  simultaneous CPU/allocation profiles for each of six production-selected
+  applications. All 30 measured processes used the exact retained binary,
+  selected from warm caches, and passed external verification.
+- `invokeInterfaceMember` repeats in every CPU profile at 14.11%-36.07%
+  cumulative CPU. Its exact local argument-copy allocation is material in four
+  unlike rows; the two shortest rows fall below allocation sampling while
+  retaining the same CPU ancestry.
+- Added a test-owned receiver-slot borrow model. It restores frame scratch on
+  success, error, and nested calls and reduces modeled direct/upcast paths from
+  1/2 allocations and 128/256 bytes to zero. Five-run means improve from
+  58.518/120.000 ns to 8.667 ns locally.
+- Focused guards pass three times and the complete semantic-runtime package
+  passes. No production runtime, ABI, compiler, stdlib, legacy interpreter,
+  selection, language, dependency, nominal special case, benchmark rule, or
+  WASM change landed.
+- Next implement the private slot-zero borrow and run ten interleaved verified
+  baseline/candidate pairs plus allocation profiles across all six
+  applications. This matters because only broad live evidence can decide
+  whether the zero-allocation local model reduces application and GC cost.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-interface-argument-borrow-feasibility-authorized.{md,json}`.
+
+## 2026-08-18 - Live interface argument borrow rejected and removed
+
+- Trialed the authorized private slot-zero argument-scratch borrow. Focused
+  direct/default/builtin/upcast/error/nested guards, the complete semantic
+  runtime, and `cmd/able` passed before measurement.
+- All 120 authoritative high-resolution timing processes and 36 allocation-
+  profile processes selected from warm semantic caches and passed their
+  external verifiers. An earlier 120-process hundredth-resolution cohort also
+  verified but was excluded from timing decisions.
+- The exact direct `invokeInterfaceMember` allocation fell to zero in all four
+  material rows, and total sampled allocation improved 0.9424%
+  geometrically. Application timing nevertheless regressed 0.0970%
+  geometrically with only 25/60 candidate wins and five of six means slower.
+  Peak RSS regressed 0.1340% geometrically.
+- Removed the live runtime edits and candidate-specific test. The rebuilt
+  executable exactly matches the retained pre-trial `984c68…` binary. No
+  production or test code remains from this tranche.
+- Next model an immutable program-image index for static nominal owner/member
+  normalization. This matters because current profiles show that direct CPU
+  scan in all six applications, while this no-go proves local allocation
+  removal alone is not sufficient.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-live-interface-argument-borrow-no-go.{md,json}`.
+
+## 2026-08-18 - Static nominal program-index feasibility authorized
+
+- Exact temporary preparation observation found 100-140
+  `staticNominalMember` queries and 11-19 unique pairs in each of the six
+  production-selected applications. The observer was removed after capture.
+- Added a test-owned immutable program-index model covering 18 alias heads and
+  229-234 owner/member keys per image. It preserves alias chains, conflicting
+  aliases, cycles, repeated and conflicting method targets, misses, dynamic
+  owners, and the existing distinct false-result encodings.
+- Five repeated seven-sample cohorts reduce direct scan means from
+  243-251 microseconds to 32-33 nanoseconds per query in all six rows, a
+  99.986% reduction. Indexed lookup allocates zero objects per query.
+- Three focused static-association/model cohorts and the complete semantic-
+  runtime package pass. Production execution, ABI, compiler, stdlib, legacy
+  runtime, language, dependencies, nominal rules, and WASM remain unchanged.
+- Next implement the private immutable index and require separate preparation
+  measurement plus ten interleaved verifier-backed baseline/candidate pairs
+  and CPU/allocation profiles across all six applications. This is important
+  because real broad reach authorizes a live trial, but only end-to-end
+  evidence can decide whether the large local win survives total execution.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-static-nominal-program-index-feasibility-authorized.{md,json}`.
+
+## 2026-08-18 - Live static nominal program index retained
+
+- Added executor-private immutable alias-normalization and owner/member tables
+  before reachable semantic code compilation. Real executors use only the
+  index; nil-index scans remain solely for isolated manually constructed test
+  executors. Alias conflicts/cycles, member ambiguity, misses, and exact false
+  results remain unchanged.
+- Exact construction costs 44,656 bytes, 19 one-time allocations, and
+  53.0-57.5 microseconds per selected image. Indexed lookup stays
+  zero-allocation.
+- Ten interleaved pairs improve every application mean by 1.40%-4.74%, with
+  57/60 candidate wins and a 3.5081% geometric wall-time gain. Peak RSS rises
+  1.6242% geometrically; the exact retained maps are only 44.7 KiB.
+- Three CPU/allocation profiles per binary/application remove the exact
+  0.67%-6.85% baseline scan region from every candidate and lower total CPU
+  samples in all six rows. Sampled total allocation is noisy, but the exact
+  builder remains bounded and no lookup allocates.
+- Focused guards, complete semantic runtime, and complete `cmd/able` pass. All
+  170 application processes selected semantic bytecode, verified, and kept
+  zero ordinary crossings. No ABI, compiler, stdlib, legacy interpreter,
+  language, dependency, nominal special case, benchmark rule, or WASM change
+  landed.
+- Next refresh retained-binary CPU/allocation profiles across all six programs
+  and select only the next exact general owner shared by at least three unlike
+  applications. This matters because the former frontier still counts the now
+  closed scans and cannot safely rank another optimization.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-live-static-nominal-program-index-retained.{md,json}`.
+
+## 2026-08-18 - Retained semantic-bytecode profile frontier selects heap initialization
+
+- Collected one isolated warm-up plus five simultaneous CPU/allocation
+  profiles for each of the six production-selected applications using retained
+  binary `876bc00c…`. All 30 measured processes were warm-cache selections,
+  produced stable output hashes, and passed their external verifiers.
+- Exact direct-owner intersection excludes the closed frame, member/index,
+  primitive, GC/runtime, interpreter-ballast, and mutable-snapshot routes. The
+  next eligible owner is `Heap.Initialize -> cloneFields`, which reaches all
+  six CPU profiles.
+- The selected initialization region owns 0.26 of 19.79 merged CPU seconds.
+  Four material allocation rows attribute 218.04 MiB and 1,773,573 sampled
+  objects to the exact defensive initialization copy; the two shortest rows
+  retain CPU reach but fall below the allocation sample floor.
+- Retained no production or test code. The public heap copy contracts,
+  `Mutate`, mutable `Resolve` snapshots, semantic ABI, compiler, stdlib,
+  interpreter, nominal rules, and WASM remain unchanged.
+- The exact six-application guard passed in 5.463 seconds with zero ordinary
+  crossings; the governing crossing guard passed in 22.033 seconds.
+- Next build a production-neutral validate-then-move ownership model and exact
+  six-application initialization inventory before authorizing live code. This
+  matters because the profiles prove broad cost, while ownership and failure
+  parity must prove that the copy is redundant rather than observable.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-retained-profile-frontier-heap-initialization-selected.{md,json}`.
+
+## 2026-08-18 - Private semantic-heap owned initialization feasibility authorized
+
+- A temporary observer counted 270,819 successful private
+  `Executor.allocateLayout` initializations across audio, packet, scene, state
+  machines, stateful pipeline, and tree folds. All six reach the same ten
+  layouts with zero ordinary crossings; three runs produced the exact
+  `705f4175…` canonical inventory digest.
+- Audited all 18 private allocation calls across nine production files. Every
+  caller builds fresh fields, the field setters already detach external byte/
+  cell/object inputs, and no caller reuses its fields after allocation.
+- Retained a 493-line test-owned validate-then-move model. It matches all 27
+  manifest layouts and preserves public initialization/resolution copies,
+  validation and lifecycle errors, mutation snapshots, cycles, roots,
+  collection, and nested input isolation.
+- Five local one-second samples improve scalar, byte, cell, and object
+  initialization by 4.470x-8.947x and lower 1/2/2/3 copied allocations to
+  zero. The complete semantic-runtime package passes in 82.818 seconds.
+- Removed the temporary observer. The rebuilt executable exactly matches the
+  retained `876bc00c…` binary; no production path changed.
+- Next implement one unexported owned initializer used only by the private
+  executor allocation helper, then run ten interleaved verified A/B pairs and
+  repeated allocation profiles across all six applications. This matters
+  because broad application evidence must decide whether the proven local
+  copy elimination is worth retaining.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-heap-owned-initialization-feasibility-authorized.{md,json}`.
+
+## 2026-08-18 - Live semantic-heap owned initialization retained
+
+- Added one unexported validate-then-move initializer used only by the private
+  semantic executor allocation helper. Public heap entry points, mutable
+  snapshots, and program arguments remain copied; no layout or nominal-type
+  special case was added.
+- Live guards cover all 27 layouts, outer/nested aliases, public copy
+  isolation, lifecycle failures, cycles, roots, collection, and zero
+  initializer allocations for all four field shapes.
+- Ten alternating pairs improve every selected application mean by
+  1.75%-4.53%, win 59/60 comparisons, and improve wall time 2.9322%
+  geometrically. Thirty-six allocation profiles remove the selected
+  initialization-copy attribution from every candidate and improve sampled
+  allocation 14.6824% geometrically.
+- Focused guards pass three times; complete semantic runtime and `cmd/able`
+  pass. All 168 application runs select and verify with stable hashes, and the
+  six canonical programs retain zero ordinary crossings. Final binary:
+  `fd3d7aad…`.
+- Next refresh retained-binary simultaneous CPU/allocation profiles across all
+  six applications and select only a current exact general owner shared by at
+  least three unlike programs. This matters because optimization choice must
+  follow the post-initialization-copy binary.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-live-heap-owned-initialization-retained.{md,json}`.
+
+## 2026-08-18 - Retained profile frontier selects comparable global key
+
+- Rebuilt the exact retained owned-initializer executable (`fd3d7aad…`) in a
+  bounded disk-backed workspace, warmed one isolated image cache per selected
+  application, and collected five serialized simultaneous CPU/allocation
+  profiles per application.
+- All 30 measured processes hit their semantic image caches, selected before
+  evaluation, produced stable output hashes, and passed their independent
+  verifiers. The raw run table hashes to `270a0873…`; the merged summary hashes
+  to `f63d4cdd…`.
+- After excluding mandatory heap storage and closed frame/member/index,
+  mutable-snapshot, interpreter-ballast, runtime/GC, and launch routes, the
+  next eligible owner is the concatenated map key in `Executor.loadGlobal`.
+  It reaches five CPU profiles and four material allocation profiles.
+- `loadGlobal` owns 0.20 of 19.25 merged CPU seconds; its exact key-
+  concatenation child owns 0.12 seconds. The lookup expression owns 71.50 MiB
+  and 1,051,910 sampled allocations across four unlike material rows.
+- Retained no production or test code. The exact six-application and governing
+  parity/crossing guards pass together in 25.681 seconds with zero ordinary
+  crossings. The 298 MiB `/var/tmp` scratch tree was removed after capture.
+- Next inventory exact qualified global-lookup reach and build a test-owned
+  comparable `{packageName, name}` key model with full hit/fallback parity and
+  zero-allocation measurement. This matters because profiles establish broad
+  cost, while exact semantics and reach must authorize a live map-key change.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-retained-profile-frontier-global-key-selected.{md,json}`.
+
+## 2026-08-18 - Comparable global-key feasibility authorized
+
+- A temporary observer kept the original concatenated lookup active while
+  capturing three exact inventories for each selected application. All 18
+  measured processes were warm-cache semantic selections with stable verified
+  output, and every per-key histogram repeated exactly.
+- One six-application cohort executes 501,978 qualified global lookups:
+  501,942 indexed hits and 36 imported-alias `TypeRef` fallbacks. All six
+  programs reach the relation; no ordinary row uses scan or ambiguity fallback.
+- Retained only a 326-line test-owned comparable-key model. It preserves real
+  program keys plus duplicate construction, unset globals, unqualified
+  ambiguity, wrong-package name scans, and `TypeRef` fallback semantics.
+- Five direct cohorts improve every application mean by 1.931x-2.409x and the
+  unweighted mean by 2.102x, from 47.961 to 22.812 ns/query. Allocation falls
+  from exactly one object per current lookup to zero for the comparable key.
+- Focused tests pass five times; the complete semantic-runtime package passes.
+  The observer was removed and the rebuilt binary exactly matches retained
+  `fd3d7aad…`. No production, ABI, compiler, stdlib, interpreter, language,
+  nominal, benchmark-specific, dependency, or WASM rule changed.
+- Next implement only the private two-string key and require ten interleaved
+  verified A/B pairs plus allocation profiles across all six applications.
+  This matters because only end-to-end evidence can authorize retaining the
+  broadly reached zero-allocation rule.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-global-key-feasibility-authorized.{md,json}`.
+
+## 2026-08-18 - Live comparable global key retained
+
+- Replaced only the private semantic executor global index's allocated
+  concatenated string operand with an unexported comparable two-string key.
+  Global construction, hits, scans, ambiguity, unset duplicates, and imported-
+  alias `TypeRef` fallback retain their existing behavior.
+- Promoted the feasibility edge cases to a production-path guard and proved
+  zero allocations over 10,000 actual indexed lookups. The retained model
+  continues to cover all six exact current lookup distributions.
+- Expanded a marginal first cohort to 20 alternating pairs per application.
+  All 240 timed processes selected from warm caches and verified. State
+  machines, stateful pipeline, and tree folds improve 0.191%-1.195%; the other
+  three means are neutral within 0.069%. Wall time improves 0.307508% and peak
+  RSS 0.915792% geometrically; the candidate wins 64/120 pairs.
+- Thirty-six allocation profiles remove the exact `Executor.loadGlobal`
+  allocation from every candidate. Sampled bytes improve 3.120119%
+  geometrically and 5.812628% by summed bytes; sampled objects improve
+  3.247673% geometrically.
+- Focused and governing zero-crossing gates pass, as do the complete semantic
+  runtime and `cmd/able`. All 288 application processes select and verify, the
+  six canonical programs retain zero ordinary crossings, and the final binary
+  hashes to `ceb4a48d…`.
+- Next refresh at least five simultaneous CPU/allocation profiles per retained
+  application and select only the largest exact eligible general owner shared
+  by three unlike programs. This is important because the previous frontier
+  selected the allocation now removed and cannot rank current costs.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-live-global-key-retained.{md,json}`.
+
+## 2026-08-18 - Retained frontier selects primitive result aux predecode
+
+- Rebuilt the exact retained `ceb4a48d…` binary in bounded disk-backed
+  scratch, warmed six isolated semantic image caches, and collected five
+  serialized simultaneous CPU/allocation profiles for each application.
+- All 30 measured processes were warm-cache semantic selections, produced
+  stable canonical hashes, and passed independent Ruby verification. The raw
+  table hashes to `1296a0d0…`; the merged summary hashes to `6974961d…`.
+- The largest exact eligible owner is
+  `integerBinary -> auxForType -> integerAuxForName -> baseTypeName`.
+  Runtime-private executable instructions already contain the stable result
+  type, but execution recovers its primitive integer aux from that string on
+  every operation.
+- The selected subtree reaches all six unlike applications and owns 0.28 of
+  19.02 merged CPU seconds (1.47%) with no sampled allocation. The bare
+  `integerKind` switch owns 0.15 seconds but already compiles to a jump table.
+- Larger allocation and CPU samples remain excluded closed frame/member/index
+  routes, mutable snapshots, required semantic storage, interpreter ballast,
+  launch work, runtime/GC, or the one-family `HostRegistry.Update` owner.
+- Retained no production or test code. The exact governing six-application
+  parity/crossing guards pass in 25.189 seconds with zero ordinary crossings;
+  the bounded scratch tree peaked at 285 MiB and was removed after capture.
+- Next build a test-owned primitive-result-aux model and exact six-application
+  instruction inventory before any live A/B. This matters because hoisting
+  stable primitive metadata can remove measured hot-loop string work without
+  boxing or crossings, but known/fallback parity must be exact first.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-retained-profile-frontier-primitive-result-aux-selected.{md,json}`.
+
+## 2026-08-18 - Primitive result aux feasibility authorized
+
+- A temporary observer repeated the exact six-application result-aux
+  distribution three times and was removed. Each cohort performs 5,675,556
+  recoveries: 1,650,192 known primitive results and 4,025,364 operand-fallback
+  results, with zero ordinary crossings.
+- A static walk covers 271 executable code images, 733 unary/binary
+  instructions, and 651 normalization-capable sites across all six programs.
+  Its 80 aggregate rows hash to `ebccb3b9…`.
+- Retained only a 433-line test-owned `{aux, known}` model. It preserves all
+  primitive widths and aliases, qualified/generic/empty/unknown names,
+  indirect fallback bits, comparisons, casts, wide integers, and zero
+  allocation behavior.
+- Five pinned direct cohorts improve all six application distributions by
+  26.054x-29.056x locally and the unweighted mean by 27.442x, from 10.240533
+  to 0.373167 ns/query. This is feasibility evidence, not an end-to-end claim.
+- Focused tests pass three times and the full semantic runtime passes. The
+  observer is absent, and the rebuilt CLI exactly matches retained binary
+  `ceb4a48d…`; no production, ABI, compiler, stdlib, interpreter, language,
+  nominal, benchmark-specific, dependency, or WASM path changed.
+- Next implement only the executable-instruction result aux and known bit, then
+  require at least 20 interleaved verified A/B pairs plus repeated profiles
+  across all six applications. This matters because the rule has exact broad
+  reach and parity, but its 1.47% profiled CPU share makes live retention the
+  remaining authority.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-primitive-result-aux-feasibility-authorized.{md,json}`.
+
+## 2026-08-18 - Live primitive result aux retained
+
+- Unary and eligible direct binary executable instructions now normalize their
+  stable result type once and store a primitive aux plus known bit. Unknown
+  types retain operand fallback; comparisons, casts, static nominal dispatch,
+  carriers, arithmetic, wide integers, and boundaries are unchanged.
+- Packed the metadata into existing instruction padding and added a live size
+  guard. Per-operation allocation remains zero; no application, container,
+  nominal, or whole-operation predecode rule was added.
+- Twenty alternating pairs improve every application by 1.429%-3.552%, win
+  110/120 comparisons, and improve wall time 2.670704% geometrically. All 240
+  timed processes were verified warm-cache semantic selections. Peak RSS is
+  neutral at +0.141975% geometrically.
+- Thirty-six causal profiles remove the exact baseline
+  `auxForType -> integerAuxForName` execution subtree. Sampled allocation is
+  near neutral with no new direct owner: +0.449420% bytes and -0.758478%
+  objects geometrically.
+- Fresh five-run equivalent Go, Python, and Ruby rows all verify. Semantic
+  bytecode remains 3.23x-13.66x slower than Python/Ruby, so the mission remains
+  open. Full semantic-runtime and `cmd/able` suites pass with zero ordinary
+  crossings. Final binary: `9821ba56…`.
+- Next refresh at least five simultaneous CPU/allocation profiles per
+  application on the exact retained binary and select the largest eligible
+  shared owner. This matters because the removed normalization makes the old
+  frontier stale while the bytecode performance gap remains material.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-live-primitive-result-aux-retained.{md,json}`.
+
+## 2026-08-18 - Post-result-aux retained frontier is a no-go
+
+- Rebuilt exact retained semantic-bytecode binary `9821ba56…`, warmed one
+  isolated cache per selected application, and captured five serialized
+  simultaneous CPU/allocation profiles for each of six unlike programs.
+- All 30 measured processes were warm-cache semantic selections with stable
+  output and independent Ruby verification. The merged corpus contains 18.64
+  CPU seconds and 7,891,696,606 alloc-space bytes; profiled peak RSS remained
+  below 210 MiB in disk-backed scratch.
+- No exact removable general owner clears the frontier gate. Larger repeated
+  paths are closed frame/member/index work, mutable snapshots, required
+  semantic storage, interpreter ballast, launch/runtime work, the
+  stateful-pipeline-only host registry, or the rejected whole-operation
+  integer predecode.
+- Retained no production or test code. The governing six-application and
+  program parity/zero-crossing guards pass in 20.258 seconds and ordinary
+  crossings remain zero.
+- Cleaned `PLAN.md` from 256 to 209 lines, removed the completed frontier from
+  the active task, and made cohort expansion the authoritative next tranche.
+- Next qualify at least six unlike externally verified semantic-bytecode
+  applications outside the current cohort, then repeat five-profile
+  retained-binary owner intersection. This is important because broader
+  feature coverage can expose a genuinely general representation/boundary
+  owner without reopening closed routes or optimizing one family.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-retained-profile-frontier-post-result-aux-no-go.{md,json}`.
+
+## 2026-08-18 - Expanded semantic frontier selects primitive constant decoding
+
+- Qualified ten existing external applications on exact retained binary
+  `9821ba56…`. Wide integers, distance field, Array slicing, Future race,
+  Future pipeline, and mutex ledger selected before evaluation and verified;
+  four verified legacy fallbacks were excluded.
+- Captured five simultaneous CPU/allocation profiles for each new application
+  and independently recollected the current six, yielding 60/60 verified
+  warm-cache semantic selections across 12 applications.
+- The merged corpus contains 123.19 CPU seconds and 25,855,001,723 alloc-space
+  bytes. Candidate selection used per-application reach so the sustained
+  90.41-second fixed-width row could not dominate unlike shorter programs.
+- Selected `OpLoadConstant -> Executor.loadConstant` primitive decoding for
+  production-neutral feasibility. It reaches 5/6 expanded and 10/12 total
+  applications; its integer child has direct samples in five unlike new
+  programs.
+- Fixed width attributes 1.91 CPU seconds and 1,448,920,139 bytes to
+  heap-backed string constants, but that material allocation is one-program
+  evidence and does not authorize a string cache or fixed-width rule.
+- Governing and current-program guards pass; direct Future pipeline and mutex
+  ledger executions report zero ordinary crossings and zero live host
+  objects. The temporary direct checker was removed. No production or test
+  code changed.
+- Next build an exact twelve-application constant-load inventory and a
+  test-owned immediate-primitive constant table, keeping strings/wide values
+  on the existing path until identity, rooting, lifetime, and GC parity are
+  proven. This matters because stable primitive bytes can move out of the hot
+  loop without boxing, crossings, nominal specialization, or whole-operation
+  predecode.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-expanded-cohort-primitive-constant-selected.{md,json}`.
+
+## 2026-08-18 - Prepared primitive constant feasibility authorizes live A/B
+
+- A temporary `OpLoadConst` observer ran three fresh processes for each of 12
+  qualified applications and was removed. All 36 repeated exact output,
+  instruction, carrier, site, and row digests with zero ordinary crossings
+  and zero live host objects.
+- The inventory records 56,668,531 loads: 55,668,370 immediate (98.235068%),
+  six wide, 1,000,155 string, and zero unsupported fallback loads. All 12
+  programs exceed 100,000 eligible loads. Material string work remains confined
+  to fixed width and authorizes no string preparation.
+- Retained a 473-line test-only per-code model for valid immediate bool, nil,
+  void, char, float, and at-most-64-bit integers. Strings, wide values,
+  malformed records, and unsupported tags preserve current fallback.
+- Guards cover exact values/errors, source-byte independence, repeated table
+  decode, zero allocation, roots, heap/GC neutrality, unchanged code and
+  instruction size, 402 images, 744 constants, and 1,142 load sites. Of these,
+  645 constants and 906 sites are eligible.
+- Five pinned direct processes improve every captured application mix by
+  2.249x-3.189x; unweighted means move from 6.797600 to 2.314283 ns/load
+  (2.937700x). This is local feasibility evidence, not an end-to-end claim.
+- Focused guards pass three times; full semantic-runtime and `cmd/able` suites
+  pass. The rebuilt 50,810,096-byte CLI exactly matches retained binary
+  `9821ba56…`, proving no temporary production residue.
+- Next implement only the live per-code immediate table and require at least 20
+  interleaved externally verified A/B pairs plus causal profiles across all 12
+  applications before retention. This matters because whole-program time,
+  memory, cache, and preparation costs—not the local model—decide whether the
+  rule advances bytecode competitiveness.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-prepared-primitive-constant-feasibility-authorized.{md,json}`.
+
+## 2026-08-18 - Live prepared primitive constants retained
+
+- Executable code now prepares valid immediate bool, nil, void, char, float,
+  and at-most-64-bit integer constants once. Strings, wide integers, malformed
+  records, and unsupported tags retain the exact existing decoder.
+- The general rule adds one private slice header per executable code, preserves
+  instruction and semantic-ABI layouts, adds no nominal/application special
+  case, and changes no ordinary interpreter crossing.
+- Twenty alternating pairs across 12 unlike applications improve every row by
+  0.356%-5.604%, win 218/240 comparisons, and improve wall time 2.095920%
+  geometrically. All 480 timed processes selected, hit cache, and verified;
+  geometric RSS is neutral at +0.247339%.
+- Seventy-two causal profile processes reduce `loadConstant` from 1.54 to 1.06
+  cumulative CPU seconds and remove all sampled `integerConstant` execution.
+  Allocation space is +0.357127%, objects -1.036928%, and preparation has no
+  direct sampled allocation owner.
+- Focused guards pass three times; governing, full semantic-runtime, and
+  `cmd/able` gates pass. The final 50,810,824-byte binary reproduces exact SHA
+  `8a2781d2…`. All 120 fresh Python/Ruby reference processes verify, while
+  semantic bytecode remains 1.8444x-32.4235x slower than the slower reference.
+- Next collect at least five simultaneous retained-binary CPU/allocation
+  profiles per application and select the largest eligible owner shared by
+  unlike programs. This matters because the old decoder frontier is now stale
+  and the remaining bytecode gap is material.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-live-prepared-primitive-constant-retained.{md,json}`.
+
+## 2026-08-18 - Retained frontier selects lazy result fallback
+
+- Rebuilt exact retained semantic-bytecode binary `8a2781d2…`, warmed one
+  isolated cache per application, and captured five simultaneous CPU/
+  allocation profiles for each of 12 unlike applications.
+- All 60 measured processes hit cache, selected before evaluation, produced 12
+  stable output hashes, and passed independent verification. The corpus
+  contains 122.24 CPU seconds and 25,958,092,791 alloc-space bytes; peak RSS
+  was 208,464 KiB in a 57 MiB disk-backed scratch tree.
+- The per-application intersection selects eager operand-derived integer result
+  fallback. `promoteIntegerAux` owns 0.25 flat / 0.45 cumulative seconds, has
+  direct samples in five unlike applications and inclusive reach in a sixth,
+  and allocates no sampled bytes or objects.
+- Source and object-code inspection prove promotion runs before
+  `resolvePrimitiveResultAux` can return a known aux already stored on the
+  executable instruction. Unknown results still require the exact fallback;
+  this selection does not reopen whole-operation primitive predecode.
+- Larger owners remain closed frame/member/index work, required semantic
+  state, mutable snapshots, interpreter ballast, launch/runtime/GC, or the
+  two-pipeline host registry. Governing, static-call, result-aux, and
+  zero-crossing guards pass in 28.806 seconds. No production/test code changed.
+- Next inventory the exact known/unknown binary distribution across all 12
+  applications and build a test-owned lazy resolver. This matters because only
+  proven known-result reach and full fallback parity can authorize a live A/B.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-retained-profile-frontier-lazy-result-fallback-selected.{md,json}`.
+
+## 2026-08-18 - Lazy result fallback feasibility authorizes live A/B
+
+- A removed observer repeated exact eligible non-comparison integer-binary
+  inventories across 36 verified warm-cache semantic executions and 12 unlike
+  applications. One run contains 29,586,153 operations: 5,987,955 known
+  prepared results and 23,598,198 required fallbacks.
+- Seven unlike applications have at least 100,000 avoidable promotions. The
+  exact 44-row inventory covers 21,039,412 small, 3,662,889 mixed-width, and
+  4,883,852 wide operations and is pinned by a retained test-data digest.
+- Retained only a 386-line test-owned lazy resolver and canonical inventory.
+  Across 10,240 exhaustive cases it preserves exact result aux and integer
+  kind, invokes promotion for every unknown/unprepared path, excludes
+  comparisons and static dispatch, and allocates zero.
+- Five fixed-affinity direct cohorts improve all 35 material application rows.
+  The unweighted mean moves from 5.982800 to 5.077800 ns/operation, a
+  1.178227x local speedup; application means improve 1.070324x-1.340889x.
+- Focused, primitive-result, full semantic-runtime, and `cmd/able` gates pass.
+  The observer is absent and the 50,810,824-byte rebuilt CLI exactly matches
+  retained SHA `8a2781d2…`; no production path changed.
+- Next implement only the small/wide prepared-known lazy fallback resolver and
+  require 20 interleaved verified A/B pairs per application plus repeated
+  causal profiles before retention. This matters because live branch/layout
+  effects, not the local model, decide whether the general rule advances
+  bytecode competitiveness.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-lazy-result-fallback-feasibility-authorized.{md,json}`.
+
+## 2026-08-18 - Live lazy result fallback rejected
+
+- Trialed one general small/wide integer result resolver that skipped operand
+  promotion only for a known prepared result aux and preserved every unknown
+  fallback. Five repeated focused cohorts, governing zero-crossing/static-
+  dispatch guards, full semantic runtime, and `cmd/able` passed.
+- All 480 warm-cache timed processes across 20 alternating pairs for each of
+  12 applications selected semantic bytecode, produced stable output, and
+  verified. The candidate improves 5/12 means, wins 97/240 pairs, and regresses
+  wall time 0.124410% geometrically; RSS improves 0.316666%.
+- Seventy-two causal profile processes show promotion falling from 0.16 flat /
+  0.22 cumulative CPU seconds to 0.08 / 0.15, but the new resolver costs 0.15 /
+  0.40. The small and wide integer subtrees both grow, explaining why the
+  isolated model win does not become a broad application win.
+- Fresh Python/Ruby references verify 120/120. Restored semantic bytecode
+  remains 1.8466x-33.2670x slower than the slower equivalent reference.
+- Removed the live code. The final 50,810,824-byte executable is byte-for-byte
+  equal to retained baseline SHA `8a2781d2…`; no production or test change
+  remains from the trial.
+- Next expand the exact retained profile cohort with at least six unlike
+  applications from additional feature families. This matters because the
+  current shared frontier is now closed or required work, and broader coverage
+  is needed to reveal another general removable boundary/representation owner.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-live-lazy-result-fallback-no-go.{md,json}`.
+
+## 2026-08-18 - Expanded semantic profile cohort blocked by admission ceiling
+
+- Executed every one of the 54 external catalog applications outside the
+  current 12 on exact retained binary `8a2781d2…`, using canonical arguments,
+  executor policy, selection tracing, and external verification.
+- Only `monte_carlo_pi` selected semantic bytecode. Its initial cache miss and
+  three repeated hits all verified with one stable output hash; direct
+  execution completed 417,449,119 instructions with zero ordinary crossings.
+- The other 53 rows rejected before semantic evaluation and selected fresh
+  legacy instances. Fifty-two verified through that fallback; versioned
+  telemetry exposed an independent legacy typechecker failure afterward.
+- Structured filesystem effects appear in 30 rejection traces and are the
+  sole reported blocker in 14. The paired line-read/split services each reach
+  19 applications, providing the only current path to a six-application
+  expansion in one general tranche.
+- Collected no profiles and retained no code because one selected application
+  cannot satisfy the broad-corpus or three-unlike-owner gates. Governing,
+  argument-inventory, and focused CLI selection tests pass; exact binary and
+  zero-crossing invariants remain unchanged.
+- Next build a test-owned structured-filesystem-effect feasibility model for
+  the paired line-read/split services. This matters because honest wider
+  profiles require input-dependent programs to stay in semantic execution
+  instead of falling back before start.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-expanded-cohort-admission-ceiling-no-go.{md,json}`.
+
+## 2026-08-18 - Structured filesystem feasibility exposes a latent admission layer
+
+- A temporary native-Go model reproduced prefix-open validation, LF/CRLF/bare-
+  CR normalization, empty/final lines, large and invalid-byte input, canonical
+  `IOError` mapping, fresh semantic String/Array identity, cache independence,
+  collection, closed handles, and zero ordinary crossings.
+- The paired services reach 19 applications and are the only reported feature
+  blocker for nine unlike families. Modeled declarations clear feature
+  preflight for all nine, but zero executors prepare: seven next reject on
+  `__able_String_from_builtin/1` and two on `__able_hash_map_set/3`.
+- Three focused repetitions pass in 14.82 seconds at 196,428 KiB peak RSS.
+  Direct canonical filesystem suites pass through tree-walker and legacy
+  bytecode, and both full canonical stdlib suites pass in 15 seconds each.
+- Removed the temporary 936 lines of tests and the inventory. No production,
+  test, stdlib, ABI, language, nominal, benchmark, dependency, or WASM change
+  remains; the filesystem live route is not authorized because it admits zero
+  executors instead of the required six.
+- Next model the general primitive `__able_String_from_builtin/1` bridge and
+  compose it with modeled filesystem support across the seven affected
+  applications. This matters because the full pre-start dependency chain must
+  clear six unlike programs before verifier-backed semantic execution or live
+  filesystem work can begin.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-structured-filesystem-effect-feasibility-latent-admission-no-go.{md,json}`.
+
+## 2026-08-18 - String-to-byte-Array feasibility exposes a latent char bridge
+
+- A temporary 514-line model converted native semantic Strings directly into
+  fresh semantic Arrays of immediate `u8` cells, covering empty, Unicode,
+  invalid UTF-8, all byte values, large input, nested interfaces, mutation
+  isolation, malformed/stale/cyclic values, collection, and zero crossings.
+- Composed filesystem and String support across seven unlike applications
+  prepares only concurrent signal dispatch, stencil reduction, and transform
+  chain. Channel rollup, document pipeline, policy callbacks, and sensor
+  calibration next reject on `__able_char_from_codepoint/1` in UTF-8 decode.
+- The exact 643-byte inventory repeats at SHA-256 `29a8206f…`; three focused
+  repetitions pass in 11.60 seconds. Canonical legacy, compiler native/erased,
+  stdlib I/O, and governing semantic parity/zero-crossing guards pass.
+- Removed the admission recognizer, model, and inventory. No production, test,
+  stdlib, ABI, compiler, language, nominal, dependency, benchmark, or WASM
+  change remains; the final 50,810,824-byte CLI reproduces retained SHA
+  `8a2781d2…`, and three prepared applications do not meet the six-row gate.
+- Next model the general primitive `__able_char_from_codepoint/1` bridge and
+  compose it with the filesystem and String models across all seven programs.
+  This matters because the three already prepared plus four commonly blocked
+  applications can clear the breadth gate only after the full primitive UTF-8
+  chain prepares.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-string-from-builtin-feasibility-latent-char-admission-no-go.{md,json}`.
+
+## 2026-08-18 - Char-from-codepoint feasibility exposes static Array construction
+
+- A temporary 472-line model converted recursively unwrapped semantic integer
+  cells directly into immediate char cells, covering Unicode boundaries,
+  non-BMP scalars, widened `u8`, surrogate/range/type/arity errors,
+  malformed/released/cyclic interfaces, zero allocations/crossings, and full
+  collection.
+- Composed filesystem, String, and char recognition prepares channel rollup,
+  document pipeline, signal dispatch, stencil reduction, and transform chain.
+  Policy callbacks and sensor calibration next reject the canonical
+  `Array.new/0` call in `String.split`.
+- The exact 887-byte inventory repeats at SHA-256 `ea446115…`; three focused
+  repetitions pass in 13.90 seconds. Legacy char guards, compiled native-call
+  guards, canonical String split suites, and governing semantic parity and
+  zero-crossing verification pass.
+- Removed both recognizers and the model. No production, test, stdlib, ABI,
+  compiler, language, nominal, dependency, benchmark, or WASM change remains;
+  the final 50,810,824-byte CLI reproduces retained SHA `8a2781d2…`, and five
+  prepared applications remain below the six-row gate.
+- Next model the general frozen static Array constructor association behind
+  `Array.new/0` under the complete composition. This matters because five
+  applications already prepare and the same primitive/static-Array call can
+  bring the cohort to seven without a `String.split` or non-primitive
+  named-container rule.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-char-from-codepoint-feasibility-latent-array-new-admission-no-go.{md,json}`.
+
+## 2026-08-18 - Static-Array association feasibility exposes reverse String bridge
+
+- A temporary general frozen-call model reconciled exact imported flow-image
+  metadata with unselected whole-program placeholders only when source,
+  package, normalized owner, name, arity, flags, and one unique nominal member
+  agreed. Alias/generic normalization, same-name shadowing, ambiguity, and
+  malformed metadata guards passed.
+- The representative program contains seven eligible records, all canonical
+  primitive/static Array `new/0` or `with_capacity/1` calls. The selected
+  kernel functions retain the existing `__able_array_new`/
+  `__able_array_with_capacity` native carriers; no non-primitive container was
+  selected.
+- Under the complete filesystem, String-from-builtin, char, and Array model,
+  five of seven unlike executors prepare. Policy callbacks and sensor
+  calibration advance past `Array.new/0` but next reject
+  `__able_String_to_builtin/1` in `String.split`. The exact 1,008-byte result
+  repeats three times at SHA-256 `d5afc72d…`.
+- Removed both temporary test files and both primitive recognizers. Existing
+  static/nominal, compiler native-carrier, legacy bridge, and governing
+  parity/zero-crossing gates pass. The final 50,810,824-byte CLI reproduces
+  retained SHA `8a2781d2…`; disk-backed scratch was removed.
+- Next model the primitive `__able_String_to_builtin/1` bridge under the full
+  composition. This entails native semantic `Array<u8>` validation, UTF-8 and
+  ownership/error/collection parity, zero crossings, and three repeated
+  seven-program admissions. It matters because this single reverse bridge now
+  blocks the only two missing rows and can finally clear the six-application
+  breadth gate.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-static-array-association-feasibility-latent-string-to-builtin-admission-no-go.{md,json}`.
+
+## 2026-08-18 - String-to-builtin feasibility clears the native-input breadth gate
+
+- Retained a 454-line test-owned semantic model for the primitive
+  `Array<u8> -> String` bridge. It proves direct immediate-byte validation,
+  UTF-8 behavior, fresh identity, mutation isolation, graph/lifecycle errors,
+  collection, failure without output allocation, and zero ordinary/host
+  crossings.
+- Retained a 462-line exact call/admission inventory. Checked source proves
+  all three canonical `String.split` bridge arguments originate from the
+  explicit `slice_bytes -> Array<u8>` path even where the flow image is
+  erased.
+- The complete filesystem, String, char, frozen static-Array, and reverse
+  String composition prepares all seven unlike applications. Three repetitions
+  reproduce 822 bytes at SHA-256 `82d3636c…`, clearing the required six-row
+  gate.
+- Compiler native-carrier, legacy bridge, static/nominal, governing parity,
+  full semantic-runtime, and `cmd/able` guards pass. No production path was
+  retained; the 50,810,824-byte CLI exactly reproduces SHA `8a2781d2…`, and
+  the disk-backed scratch directory was removed.
+- Next implement the live general primitive `__able_String_to_builtin/1`
+  semantic operation. This entails exact static dispatch, native Array/String
+  ownership, UTF-8/error/lifecycle/collection parity, and zero-crossing
+  regression guards while leaving erased compatibility unchanged. It matters
+  because this is the first live link in the now-authorized native-input chain
+  and is required to keep canonical split segments in semantic execution.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-string-to-builtin-feasibility-authorized.{md,json}`.
+
+## 2026-08-18 - Live semantic String-to-builtin primitive retained
+
+- Added exact reserved `__able_String_to_builtin/1` recognition and a 94-line
+  semantic implementation that converts direct immediate `u8` Array cells
+  into one fresh UTF-8-validated semantic String. It preserves ownership,
+  malformed/released/cyclic failures, collection, and zero ordinary/host
+  crossings without importing legacy interpreter/runtime ownership.
+- The retained semantic tests now exercise production dispatch. Three focused
+  repetitions preserve the seven-of-seven composed admission ceiling and exact
+  822-byte SHA `82d3636c…` without masking the live bridge.
+- A fully live seven-family census now rejects every row first on
+  `__able_String_from_builtin/1`; the stable 857-byte inventory hashes to
+  `62a6d3f8…`. No new application executes end to end yet, so no application
+  performance claim was made.
+- Focused, legacy, compiler, static/nominal, governing zero-crossing, full
+  semantic-runtime, and `cmd/able` suites pass. The new 50,821,968-byte CLI
+  hashes to `ae4a5ab2…`; disk-backed scratch was removed.
+- Next implement live primitive `__able_String_from_builtin/1`. This entails
+  exact static dispatch, immutable semantic String byte borrowing, one fresh
+  native Array of immediate aux-6 `u8` cells, ownership/error/collection
+  parity, and zero crossings with legacy compatibility unchanged. It matters
+  because it is the first measured live blocker in all seven authorized input
+  families.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-live-string-to-builtin-retained.{md,json}`.
+
+## 2026-08-18 - Live semantic String-from-builtin primitive retained
+
+- Added exact reserved `__able_String_from_builtin/1` recognition and direct
+  semantic execution. It borrows immutable String bytes and returns one fresh
+  native Array of immediate aux-6 `u8` cells, preserving raw invalid UTF-8,
+  all-byte and large inputs, mutation isolation, graph/lifecycle errors,
+  collection, and zero ordinary/host crossings.
+- With both String bridges live, three focused repetitions preserve the exact
+  seven-of-seven composed ceiling at 822 bytes and SHA `82d3636c…`.
+- The live primitive frontier now prepares signal dispatch, stencil reduction,
+  and transform chain; four other families consistently reject on
+  `__able_char_from_codepoint/1`. The stable 841-byte frontier hashes to
+  `8e50dbb9…`; no application was executed or measured yet.
+- Focused, legacy, compiler, static/nominal, governing zero-crossing, full
+  semantic-runtime, and `cmd/able` suites pass. The 50,823,616-byte CLI hashes
+  to `d734b8c3…`; the semantic runtime still imports no legacy interpreter or
+  runtime package, and disk-backed scratch was removed.
+- Next implement live primitive `__able_char_from_codepoint/1`. This entails
+  exact `i32 -> char` dispatch, Unicode bounds and surrogate rejection,
+  deterministic graph failures, zero heap output/crossings, and unchanged
+  compatibility paths. It matters because this shared primitive blocks four
+  families while three already prepare.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-live-string-from-builtin-retained.{md,json}`.
+
+## 2026-08-18 - Live semantic char-from-codepoint primitive retained
+
+- Added exact reserved `__able_char_from_codepoint/1` recognition and a
+  general semantic operation for recognized direct integer carriers up to 64
+  bits. It interprets signed widths, enforces Unicode scalar bounds, rejects
+  surrogates and wide/indirect/unknown carriers, and returns one aux-zero
+  immediate char with zero direct Go or semantic allocation.
+- Generalized the existing interface unwrap helper across primitive bridges.
+  Nested-interface success, malformed/released/cyclic failures, complete
+  collection, exact recognition, and zero ordinary/host crossings are covered;
+  both String bridge suites remain green.
+- Three focused repetitions preserve the exact seven-of-seven composed ceiling
+  at 822 bytes and SHA `82d3636c…`, now with no primitive masked. The live
+  frontier advances from three to five prepared families; policy callbacks and
+  sensor calibration both stop at the general frozen `Array.new/0` static
+  association. The exact 755-byte frontier hashes to `db6a68df…`.
+- Legacy char, compiler native/erased, static/nominal fail-closed, governing
+  zero-crossing, full semantic-runtime, and full `cmd/able` verification pass.
+  The 50,825,104-byte CLI hashes to `5222e1e7…`; semanticruntime imports no
+  legacy interpreter/runtime owner, no command swapped, and disk-backed scratch
+  was removed. No application was executed or measured in this pre-start
+  dependency tranche.
+- Next implement the live general frozen static-Array constructor association.
+  This entails exact source/package/normalized-owner/name/arity/flag agreement
+  between the flow image, whole-program placeholder, and one unique nominal
+  member, with dynamic/shadowed/ambiguous/malformed/non-primitive cases failing
+  closed. It matters because five families now prepare and that one shared
+  structural association blocks the remaining two from the seven-family
+  native-input frontier.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-live-char-from-codepoint-retained.{md,json}`.
+
+## 2026-08-18 - Live frozen static-Array `new/0` association retained
+
+- Added one exact semantic-runtime association for canonical
+  `able.kernel Array.new/0`: imported flow-image target, unselected builtin
+  whole-program placeholder, exact source/package/owner/name/arity/flags, one
+  unique alias-normalized Array member, and a native Array result. Dynamic,
+  shadowed, ambiguous, malformed, interface/capability, non-primitive nominal,
+  and every other static member fail closed.
+- Replaced the admission mutation with a read-only production comparison. All
+  seven unlike native-input families now prepare, with four exact `new/0`
+  associations apiece. Three repetitions preserve the 822-byte admission SHA
+  `0c9bddb7…`; the independent fully live frontier is 661 bytes at SHA
+  `7483f713…`. Filesystem effects remain declared-only, so no new application
+  performance claim was made.
+- Rejected a broader `Array.with_capacity/1` association after it prepared all
+  eight existing argument applications but changed graph visitors from safe
+  preflight rejection to `Array index 15 outside length 15` in
+  `Deque<T>.grow`. The final rule preserves that boundary and adds no Queue,
+  Deque, named-container, or application special case.
+- Three-run admission/containment and structural/nominal/governing/package
+  guards pass; full semanticruntime, semanticabi, programlower, and `cmd/able`
+  suites pass. No command swapped. The 50,834,680-byte CLI hashes to
+  `c95dc82e…`; disk-backed scratch was removed.
+- Next diagnose `Array.with_capacity/1` as a general primitive/static-Array
+  correctness problem across graph visitors and at least two unlike programs,
+  keeping production fail-closed and retaining no named-container rule. This
+  is important because safe pre-start selection must be restored before the
+  filesystem-dependent cohort can execute and produce performance evidence.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-live-frozen-static-array-new-association-retained.{md,json}`.
+
+## 2026-08-18 - Live static-Array capacity carrier retained
+
+- Diagnosed the rejected `Array.with_capacity/1` path as a general native
+  carrier copy bug: `SetCells` and heap snapshots retained Array length and
+  elements but discarded the Go slice's spare capacity. Graph visitors passed
+  capacity 2048 correctly through Queue, Deque, and Array construction before
+  that copy reduced it to zero.
+- Cell-field and heap copies now preserve capacity with isolation. Owned Array
+  construction transfers its private carrier without a second backing-buffer
+  copy, and internal heap handle validation no longer allocates a public
+  snapshot. Public allocation, mutation, snapshot, ownership, and
+  zero-allocation handle guards pass.
+- Extended the exact frozen static-Array association to canonical
+  `able.kernel Array.with_capacity/1`. The eight-application inventory now has
+  23 sites, 22 functions, one genuinely dynamic Queue member, zero unresolved
+  sites, and all eight applications prepared; SHA-256 is `62343b7c…`.
+  Dynamic, shadowed, ambiguous, malformed, interface/capability, user-nominal,
+  and every other static member still fail closed.
+- Seven unlike applications execute to exact canonical output with zero
+  ordinary crossings. Graph visitors now completes 5,623,786 instructions;
+  versioned telemetry advances independently to the frozen interface-upcast
+  boundary at `AdaptivePolicy.apply`. The seven native-input families retain
+  their seven-of-seven preparation ceiling under declared filesystem effects.
+- Three focused repetitions passed in 54.17 wall seconds at 203,908 KiB peak
+  RSS. Full semanticruntime, semanticabi, programlower, and `cmd/able` pass.
+  The 50,836,424-byte CLI hashes to `d8adddfb…`; the semantic runtime imports
+  neither legacy interpreter nor runtime ownership. No stdlib, compiler, ABI,
+  language, dependency, benchmark, named-container, or WASM change was made.
+- Next implement the live general structured-filesystem pair and execute all
+  seven native-input applications before repeated legacy/Python/Ruby A/B
+  measurement. This matters because the full native input dependency chain now
+  prepares broadly, so the host adapters can finally produce honest
+  end-to-end performance evidence instead of remaining dormant.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-live-static-array-capacity-carrier-retained.{md,json}`.
+
+## 2026-08-18 - Live structured filesystem effects retained
+
+- Implemented the general synchronous semantic host boundary for
+  `fs_read_lines_prefix_text_fast/2` and `fs_split_lines_fast/1`. The host
+  receives copied path/count scalars and returns copied bytes or an error; the
+  executor builds semantic String, native Array, result-union, and canonical
+  `able.io.IOError` graphs. Canonical line endings, final lines, invalid bytes,
+  fresh identities, error mapping, roots, collection, and cleanup are guarded.
+- Full input exposed three general runtime defects. Nested matches no longer
+  erase committed outer bindings; cached nominal definitions are collector
+  roots and struct construction is collection-atomic; late primitive String
+  members resolve through the canonical String owner. No application,
+  benchmark, named-container, or user-nominal rule was added.
+- All seven unlike filesystem applications select semantic bytecode before
+  evaluation and verify. Five-run means beat legacy bytecode for stencil,
+  signal, and transform by 36.56%-40.28%, but regress channel, document,
+  policy, and sensor by 2.790x-70.432x; the seven-row geometric mean is
+  3.8279x legacy. All 35 semantic, 35 legacy, and 70 fresh Python/Ruby samples
+  verified. Semantic remains 12.17x-854.43x Python and 9.75x-404.03x Ruby.
+- Three focused repetitions, full semanticruntime, semanticabi,
+  programlower, and `cmd/able` pass. The 50,863,776-byte CLI hashes to
+  `41a1bbea…`; semanticruntime imports neither legacy interpreter nor runtime,
+  and every changed file remains below 1,000 lines.
+- Next refresh cache-hit CPU and allocation profiles across all seven live
+  applications, requiring the largest candidate to repeat in at least three
+  unlike programs and at least one current winner. This matters because the
+  split timing identifies a sustained semantic-runtime gap but does not yet
+  identify a general removable owner.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-live-structured-filesystem-effects-retained.{md,json}`.
+
+## 2026-08-18 - Semantic host-retained buffer reuse retained
+
+- Collected three warm-cache CPU and alloc-space profiles for each of the seven
+  live-input semantic applications. All 21 selected before evaluation and
+  verified. `HostRegistry.Update` was the largest allocation owner in five
+  applications and appeared in six, including all three current winners; its
+  merged share was 30.48%-91.88% in five rows and 7.81% in document pipeline.
+- A test-owned model proved that reusing registry-owned slice capacity keeps a
+  defensive caller copy while reducing fixed-width steady updates from one
+  allocation to zero. Retained that one general rule and added live allocation,
+  isolation, clearing, host-root, scheduler, and leak guards. No application,
+  Future/Channel, member, record, String, container, or user-nominal branch was
+  added.
+- Five alternating baseline/candidate pairs per application all verified and
+  improved every mean: channel 9.43%, document 1.53%, stencil 8.35%, signal
+  14.71%, transform 5.82%, policy 9.75%, and sensor 1.57%. The seven-row
+  geometric improvement is 7.41%; 70/70 timed processes selected semantic
+  bytecode and verified.
+- Candidate profiles reduce `HostRegistry.Update` from 4.29 GiB to 0.57 MiB in
+  channel and 14.18 MiB to 0.51 MiB in document; the owner drops below the
+  sample floor in stencil, signal, transform, and policy. Sensor reaches neither
+  baseline nor candidate owner and remains the neutrality witness.
+- Short guards passed three times; full semanticruntime, semanticabi,
+  programlower, and `cmd/able` pass. An over-broad count-three command that also
+  included the long governing application test hit its 60-second aggregate
+  timeout; the separated short guards and full package pass. The retained
+  50,863,792-byte CLI hashes to `d76cee9d…`.
+- Next build a production-neutral exact late-member dispatch-index model across
+  all seven programs. New live-input profiles attribute 60.83%-87.17%
+  cumulative CPU to `Executor.resolveMember` in the four slow rows and
+  2.91%-5.02% in all three winners, providing a checked invalidation for that
+  exact previously closed route. This matters because the next reduction must
+  replace repeated string reconstruction with frozen identity without adding
+  a special case or weakening dynamic/interface failure.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-host-retained-buffer-reuse-retained.{md,json}`.
+
+## 2026-08-18 - Semantic late-member dispatch index retained
+
+- Inventoried 2,835,254 executed late-member calls in 26 unique rows across
+  the seven live filesystem applications. The existing definition-member
+  index cannot serve this path because all seven expose a uniquely executable
+  `Array.get` where definition metadata has no unique static result.
+- A production-neutral model matched the old function/alias scan over 473-487
+  present, missing, alias, ambiguous, and package-qualified queries per image.
+  Indexed lookup allocates zero times and costs 15.96-19.39 ns versus
+  13.72-15.87 microseconds for the scan.
+- Retained one immutable executable owner/member index per semantic `Executor`.
+  It preserves the old direct-alias direction, generic/package normalization,
+  dotted suffixes, missing/ambiguous diagnostics, and non-nominal failure. It
+  adds no application, member-name, String, record, container, or user-nominal
+  special case.
+- Five alternating A/B pairs per application all verify and win 35/35:
+  channel improves 84.69%, document 87.48%, stencil 3.47%, signal 6.78%,
+  transform 3.64%, policy 61.50%, and sensor 86.15%. The seven-row geometric
+  improvement is 63.36%.
+- Candidate attribution reduces `Executor.resolveMember` from 60.83%-87.17%
+  cumulative CPU in the four formerly slow rows to 0.54%-4.00%; the remaining
+  three fall below the sample floor. Lookup alloc-space is below the sample
+  floor in all seven. Semantic bytecode remains opt-in and still trails the
+  prior Python/Ruby cohort, so the bytecode mission remains open.
+- Focused guards, full semanticruntime, semanticabi, programlower, and
+  `cmd/able` pass. The 50,865,392-byte CLI hashes to `798005d1…`; semanticruntime
+  imports neither legacy package, all changed files stay below 1,000 lines,
+  and no compiler, ABI format, stdlib, legacy runtime, language, dependency,
+  benchmark, nominal-special-case, or WASM change was made.
+- Next model reuse of frame-owned tentative pattern-binding storage across
+  channel, document, and sensor. Current profiles attribute 32.50 MiB, 26.00
+  MiB, and 31.00 MiB to the fresh clause slice that is copied into the already
+  pooled frame buffer. The model must preserve transactional failure/guards,
+  nested/rest patterns, recursion isolation, roots, and clearing before any
+  production change because this is the next exact removable shared owner.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-late-member-dispatch-index-retained.{md,json}`.
+
+## 2026-08-18 - Semantic frame pattern-binding buffer retained
+
+- Inventoried 2,603,485 channel, 2,779,271 document, and 2,362,115 sensor
+  clause attempts. The live runs cover high-volume width-zero and width-one
+  success/failure plus 8,192 successful width-six sensor clauses.
+- A production-neutral model and the production path reduce steady width-one
+  and width-six matching from one allocation to zero. Guards prove
+  transactional failure and guard rejection, nested struct/Array/rest order
+  and identity, recursive-frame isolation, heap roots, and release clearing.
+- Retained one general rule: `matchClausePattern` reuses frame-owned tentative
+  capacity, clears it on rejection/error/release, and exposes it to both heap
+  root walks. The successful-clause copy into the same frame is gone.
+- Five alternating baseline/candidate pairs across all seven applications
+  verify. Channel improves 3.92%, document 4.37%, stencil 0.60%, signal 1.06%,
+  policy 0.65%, and sensor 3.67%; transform is neutral at +0.50%. All 15
+  high-volume comparisons favor the candidate, and the geometric improvement
+  is 1.984%.
+- Refreshed candidate profiles place `matchClausePattern` allocation below the
+  sample floor in all seven. Focused guards, semanticruntime, semanticabi,
+  programlower, and `cmd/able` pass. The 50,865,552-byte CLI hashes to
+  `639c7502…`; semanticruntime imports neither legacy package, all changed
+  files stay below 1,000 lines, and no compiler, ABI format, stdlib, legacy
+  runtime, language, dependency, benchmark, nominal-special-case, or WASM
+  change was made.
+- Next model predecoded immutable struct-literal metadata across channel,
+  document, and sensor. Per-execution `struct_literal|...` splitting allocates
+  28.50 MiB, 18.50 MiB, and 21.50 MiB there; removing that repeated decode is
+  the largest exact shared redundant owner after required object storage.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-frame-pattern-binding-buffer-retained.{md,json}`.
+
+## 2026-08-18 - Semantic predecoded struct-literal metadata retained
+
+- Inventoried 1,206,036 struct-literal executions over seven immutable
+  descriptors in channel, document, and sensor. Full-input witnesses cover
+  named widths one, two, three, and six plus the native static Array carrier;
+  the model also covers positional and ordered-update modes.
+- Retained one general executor-owned plan per distinct descriptor. Call-target
+  preparation decodes mode, update count, and field names once; execution no
+  longer repeats `SplitN`, Boolean/integer parsing, or field-list splitting.
+  Late malformed diagnostics, overrides, cache reload, concurrency, and roots
+  retain parity. The model reduces 2.00 allocations to zero.
+- Rejected the first live design because adding a plan field to every dispatch
+  and branching in every invocation regressed unrelated stencil, signal, and
+  transform by 1.99%-4.15%. The retained narrow index changes neither the
+  dispatch ABI nor unrelated invocation paths.
+- Five alternating A/B pairs across seven applications all verify. Channel
+  improves 3.46%, document 3.23%, stencil 0.87%, signal 1.37%, and sensor
+  5.08%; policy is exactly neutral and transform is mixed at +0.99%. All 15
+  governing pairs win, and the geometric improvement is 1.881%.
+- Current profiles place struct-literal metadata allocation below the sample
+  floor in all three governing programs. Focused guards, semanticruntime,
+  semanticabi, programlower, and `cmd/able` pass. The 50,875,824-byte CLI
+  hashes to `f5a8a001…`; semanticruntime imports neither legacy package, all
+  touched files stay below 1,000 lines, and no compiler, ABI, stdlib, legacy,
+  nominal-special-case, benchmark, or WASM change was made.
+- Next model private ownership transfer for the fresh general `newStruct` cell
+  carrier. Its public `SetCells -> cloneCells` copy accounts for 6.50 MiB,
+  6.00 MiB, and 5.00 MiB in channel, document, and sensor. This matters because
+  it is the next exact shared allocation that can be removed without boxing,
+  changing the ABI, or weakening public isolation.
+- Record:
+  `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-predecoded-struct-literal-metadata-retained.{md,json}`.

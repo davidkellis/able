@@ -6,19 +6,19 @@
   "sources": {
     "spec": {
       "path": "spec/full_spec_v12.md",
-      "sha256": "35fddd094cae276cc0652612dd6ed309b88ab2778ffa17e425b40949be27dd6d"
+      "sha256": "2dbcd78914900066394fb363ecd9a66182504a056aa7e1834b0c510b04c411c1"
     },
     "frontier": {
       "path": "v12/docs/perf-baselines/2026-07-20-cross-mode-performance-frontier.json",
-      "sha256": "96dcfc3a443b0f5de892b229a9e2a40789087c6558dbac3f58da46ce9245c25e"
+      "sha256": "c5077f06e2af55bf5d6ef1d4ae9bec2064048844299a0e9480e4268229291be0"
     },
     "architecture_budget": {
       "path": "v12/docs/perf-baselines/2026-07-22-current-bytecode-architecture-target-budget.json",
-      "sha256": "6150341f26ecb9b9d4e79dc4bcf7e1743702882b09e281573ca039a74d50c15b"
+      "sha256": "947e910a97727863a8c11090e70594a5144c062a45f8b5170d42cea3ead85260"
     },
     "region_feasibility": {
       "path": "v12/docs/perf-baselines/2026-07-22-bytecode-semantic-region-tier-feasibility.json",
-      "sha256": "2dec65210d2b13a7e7d328e5335ddb02f14907410cffed30c57ab0a255e70b4e"
+      "sha256": "07f23ef1b4bb4610504fa325b2660af53db2d27097cb25494836864efad166a5"
     },
     "typed_region_gate": {
       "path": "v12/docs/perf-baselines/2026-07-18-bytecode-typed-loop-block-gate.md",
@@ -58,7 +58,7 @@
     },
     "runtime_values": {
       "path": "v12/interpreters/go/pkg/runtime/values.go",
-      "sha256": "871f0a4735ce0660c902e356c2a47c5fd0886c0e42f3641338677110e8301280"
+      "sha256": "de4b20cbf7aba59ce58e265575aa40a17c984d1d6b5556655a5ecdb80b8f23fe"
     },
     "raw_values": {
       "path": "v12/interpreters/go/pkg/runtime/raw_value.go",

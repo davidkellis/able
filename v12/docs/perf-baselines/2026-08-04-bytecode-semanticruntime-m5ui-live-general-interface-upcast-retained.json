@@ -1,0 +1,147 @@
+{
+  "kind": "able-semanticruntime-m5ui-live-general-interface-upcast-program-image",
+  "schema_version": 1,
+  "decision": "retain-live-general-interface-upcast-program-image",
+  "image": {
+    "format_version": 7,
+    "semantic_version": 7,
+    "program_format_version": 7,
+    "section_count": 9,
+    "opcode_count": 52,
+    "manifest_identity_sha256": "dea2439e8403edfa85676a80642f120cd5e54bed521244a5413596ac9eee30df"
+  },
+  "starting_gap": {
+    "qualified_owner_programs": 10,
+    "qualified_owner_families": 10,
+    "reachable_interface_upcast_rejections": 10,
+    "all_rejections_were_concrete_to_interface_moves": true
+  },
+  "implementation": {
+    "records": [
+      "interface upcast",
+      "implementation selection",
+      "method dictionary",
+      "type arguments",
+      "interface call disposition"
+    ],
+    "flow_opcode": "InterfaceUpcast",
+    "conformance": "frozen interface base closure and selected implementation definitions",
+    "dispatch": "frozen numeric dictionaries for concrete methods, interface defaults, overrides, constrained generic calls, and exact Self results",
+    "runtime_value_carrier": "existing shared semantic cells and InterfaceDefinition/InterfaceValue layouts",
+    "default_method_materialization": "only defaults selected by typed interface targets or checked implementation selections",
+    "ast_or_legacy_value_fields": false,
+    "named_container_or_nonprimitive_nominal_branch": false,
+    "loader_package_order_deterministic": true
+  },
+  "governing_execution_gate": {
+    "repeated_runs": 3,
+    "distinct_programs": 10,
+    "distinct_families": 10,
+    "programs": [
+      "10_01_interface_defaults_composites",
+      "10_03_interface_type_dynamic_dispatch",
+      "10_04_interface_dispatch_defaults_generics",
+      "10_06_interface_generic_param_dispatch",
+      "10_07_interface_default_chain",
+      "10_08_interface_default_override",
+      "10_12_interface_union_target_dispatch",
+      "10_15_interface_default_generic_method",
+      "10_16_interface_value_storage",
+      "10_18_recursive_self_static_safety"
+    ],
+    "direct_composite_and_union_conformance": true,
+    "default_override_and_default_chain_dispatch": true,
+    "generic_argument_dispatch": true,
+    "interface_storage": true,
+    "exact_self_identity": true,
+    "singleton_union_identity": true,
+    "exact_output": true,
+    "zero_ordinary_crossings": true,
+    "no_retained_roots_or_hosts": true,
+    "dynamic_rejection_before_evaluation_or_allocation": true
+  },
+  "representative_admission": {
+    "before": {
+      "flow_functions": 1661,
+      "preflight_functions": 8
+    },
+    "after": {
+      "flow_functions": 1666,
+      "preflight_functions": 4
+    },
+    "newly_flow_lowered": 5,
+    "preflight_reduction": 4,
+    "new_selected_default_functions": 1
+  },
+  "corpus_admission": {
+    "inventoried_fixtures": 284,
+    "source_backed_executable_fixtures": 274,
+    "frozen_fixtures": 204,
+    "before": {
+      "flow_functions": 28992,
+      "preflight_functions": 245,
+      "reachable_rejections": 110,
+      "unreachable_rejections": 135
+    },
+    "after": {
+      "flow_functions": 29065,
+      "preflight_functions": 192,
+      "reachable_rejections": 100,
+      "unreachable_rejections": 92
+    },
+    "newly_flow_lowered": 73,
+    "preflight_reduction": 53,
+    "reachable_rejection_reduction": 10,
+    "unreachable_rejection_reduction": 43,
+    "new_selected_default_functions": 20
+  },
+  "benchmark_admission": {
+    "current_external_applications": 66,
+    "applications_with_interface_upcast_records": 7,
+    "already_admitted_applications_with_only_unreachable_stdlib_upcasts": 3,
+    "application_level_interface_users_with_unrelated_remaining_blockers": 4,
+    "newly_admitted_applications": 0,
+    "comparison_required": false,
+    "reason": "The 10 removed reachable owner sites belong to the governing fixture families. The three admitted benchmark images with records use only unreachable numeric-stdlib default sites and were admitted independently of M5UI; the four benchmark sources with application-level upcasts retain unrelated unresolved-call, callable, channel, or future blockers."
+  },
+  "verification": {
+    "manifest_and_ownership_generators_current": true,
+    "codec_deterministic_round_trip": true,
+    "validator_rejects_incomplete_or_ambiguous_dictionaries": true,
+    "semantic_abi_runtime_and_program_lowering_packages": true,
+    "driver_and_typechecker_packages": true,
+    "cli_semantic_bytecode_selection_gates": true,
+    "ten_witnesses_exact_semantic_execution_three_runs": true,
+    "ten_witnesses_treewalker_bytecode_parity_three_runs": true,
+    "all_284_fixtures_in_16_batches": true,
+    "stdlib_and_selection_gates": true,
+    "representative_and_corpus_reports_regenerate_identically": true,
+    "source_files_under_1000_lines": true
+  },
+  "gates": {
+    "general_interface_rule": true,
+    "frozen_conformance_and_dictionaries": true,
+    "direct_composite_and_union_targets": true,
+    "defaults_overrides_generics_and_exact_self": true,
+    "native_primitive_and_array_carriers_preserved": true,
+    "shared_nominal_and_interface_identity": true,
+    "no_named_nonprimitive_rule": true,
+    "ast_free_runtime_image": true,
+    "no_legacy_interpreter_or_conversion_veneer": true,
+    "enumerated_roots_and_cleanup": true,
+    "dynamic_preflight_preserved": true,
+    "broad_admission_improved": true,
+    "production_selection_changed": false
+  },
+  "live_route_retained": true,
+  "production_selection_changed": false,
+  "required_next_lane": "M5IF-general-iterator-literal-feasibility",
+  "exclusions": [
+    "legacy interpreter fallback",
+    "runtime.Value conversion veneer",
+    "named-container or non-primitive nominal special case",
+    "benchmark-specific lowering",
+    "default semantic-bytecode cutover",
+    "WASM"
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "kind": "able-semantic-bytecode-predecoded-primitive-integer-binary-feasibility",
+  "schema_version": 1,
+  "date": "2026-08-17",
+  "decision": "authorize-live-fail-closed-predecoded-small-primitive-integer-binary-plan",
+  "inventory": {
+    "programs": 7,
+    "images": 1460,
+    "binary_instructions": 1208,
+    "primitive_integer_plans": 76,
+    "small_primitive_plans": 61,
+    "wide_primitive_plans": 15,
+    "dynamic_or_nominal_binaries": 1132,
+    "integer_division_to_float": 0,
+    "distinct_primitive_shapes": 27,
+    "selected_three_plan_count": 16,
+    "selected_three_all_represented": true,
+    "encoded_bytes": 3716,
+    "rows_sha256": "b4b24c26815a5f4ed1cae6c0a8dd73d2ec7ad01a05ebb202e5ad3fe140b01e9e"
+  },
+  "test_owned_model": {
+    "direct_primitive_carriers_only": true,
+    "maximum_bits": 64,
+    "boundary_executions_checked": 203643,
+    "deterministic_plan_count": 5,
+    "deterministic_encoded_bytes": 377,
+    "deterministic_sha256": "3f8a5892a360bc248c6b86f3fefaf2fb0afaf20dcf21dcaa32525c78e22c34f3",
+    "runtime_carrier_guard": true,
+    "rejects_dynamic_and_nominal": true,
+    "rejects_static_nominal_dispatch": true,
+    "rejects_malformed_facts": true,
+    "rejects_integer_float_division": true,
+    "rejects_wide_carriers": true
+  },
+  "benchmark": {
+    "cpu": 15,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "benchtime_seconds": 1,
+    "samples": 5,
+    "current_ns_per_op": [21.56, 21.44, 21.65, 21.59, 21.64],
+    "current_mean_ns_per_op": 21.5760,
+    "predecoded_ns_per_op": [8.997, 8.787, 8.821, 8.844, 8.760],
+    "predecoded_mean_ns_per_op": 8.8418,
+    "local_speedup": 2.440227,
+    "modeled_time_reduction_percent": 59.0202,
+    "current_bytes_per_op": 0,
+    "current_allocations_per_op": 0,
+    "predecoded_bytes_per_op": 0,
+    "predecoded_allocations_per_op": 0
+  },
+  "application_upper_bounds": [
+    {
+      "program": "future_await_race",
+      "integer_binary_cpu_share_percent": 4.76,
+      "projected_improvement_percent": 2.8906
+    },
+    {
+      "program": "future_pipeline",
+      "integer_binary_cpu_share_percent": 9.11,
+      "projected_improvement_percent": 5.6823
+    },
+    {
+      "program": "mutex_ledger",
+      "integer_binary_cpu_share_percent": 12.40,
+      "projected_improvement_percent": 7.8964
+    }
+  ],
+  "authorized_live_shape": {
+    "prepared_optional_instruction_plan": true,
+    "exact_runtime_immediate_carrier_guard": true,
+    "general_fallback_preserved": true,
+    "wide_integer_plan": false,
+    "new_image_or_opcode": false,
+    "boxing": false,
+    "interpreter_crossing": false,
+    "nominal_special_case": false
+  },
+  "verification": {
+    "focused_repeated_runs": 3,
+    "focused_seconds": 4.096,
+    "semantic_runtime": "pass",
+    "semantic_runtime_seconds": 26.704,
+    "benchmark_seconds": 16.274
+  },
+  "production_changes": false,
+  "application_ab_triggered": false,
+  "next": "live fail-closed predecoded small primitive integer binary plan with three-application repeated verifier-backed A/B"
+}

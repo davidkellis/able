@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "kind": "compiled-semantic-go-balanced-pair-gate",
+  "cpu": 11,
+  "pairs_per_application": 1,
+  "ordering": "alternating, application-parity-rotated",
+  "quiet_preflight": {
+    "samples": 3,
+    "interval_seconds": 1,
+    "max_busy_percent": 5,
+    "max_iowait_percent": 5
+  },
+  "rows": [
+    {
+      "benchmark": "versioned_telemetry_pipeline",
+      "program_args": [],
+      "run_from": "/home/david/sync/projects/benchmarks/versioned-telemetry-pipeline",
+      "verifier": {
+        "path": "/home/david/sync/projects/benchmarks/versioned-telemetry-pipeline/verify.rb",
+        "sha256": "8438449f3a3c9d620d2e92f9630156c06d4f2b238f03856a9456ab5b90f960d6"
+      },
+      "binaries": {
+        "able": {
+          "path": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/compiled/artifacts/versioned_telemetry_pipeline/compiled",
+          "sha256": "cc163b8128caa53e382e86eca3e70ce79bb4dc9ef21f2d33258469123a950ec2",
+          "size_bytes": 13097456
+        },
+        "semantic_go": {
+          "path": "/var/tmp/able-v12-compiled-closure-refresh-20260803.5pC0zR/semantic/bin/versioned_telemetry_pipeline",
+          "sha256": "3f8cf780bc4bff555a07f9fc9617700799b3a3b7385a19d41284ef47e22e777d",
+          "size_bytes": 3532606
+        }
+      },
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "able",
+            "semantic_go"
+          ],
+          "preflight_attempts": 2,
+          "rejected_preflights": [
+            "CPU 11 sample 1/3: busy=6.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=2.04% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=7.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 is not quiet enough for a pinned timing run\n"
+          ],
+          "passing_preflight": "CPU 11 sample 1/3: busy=3.03% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 2/3: busy=5.00% iowait=0.00% (limits busy<=5% iowait<=5%)\nCPU 11 sample 3/3: busy=4.04% iowait=0.00% (limits busy<=5% iowait<=5%)\nbench_host_cpu_check: CPU 11 passed the quiet-host preflight\n",
+          "available_memory_kib": 48584536,
+          "lanes": {
+            "able": {
+              "seconds": 1.006521878,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "824f93580f56e01b938c047701218b04041ebaaab783db5d29c0f2eafae11a86",
+              "stdout_size_bytes": 97,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            },
+            "semantic_go": {
+              "seconds": 1.057029755,
+              "exit_status": 0,
+              "verified": true,
+              "stdout_sha256": "824f93580f56e01b938c047701218b04041ebaaab783db5d29c0f2eafae11a86",
+              "stdout_size_bytes": 97,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_size_bytes": 0
+            }
+          },
+          "able_to_semantic_go_ratio": 0.9522171662991644
+        }
+      ],
+      "aggregate": {
+        "lanes": {
+          "able": {
+            "arithmetic_mean_seconds": 1.006521878,
+            "geometric_mean_seconds": 1.006521878,
+            "min_seconds": 1.006521878,
+            "max_seconds": 1.006521878,
+            "spread_percent": 0.0,
+            "sample_count": 1
+          },
+          "semantic_go": {
+            "arithmetic_mean_seconds": 1.057029755,
+            "geometric_mean_seconds": 1.057029755,
+            "min_seconds": 1.057029755,
+            "max_seconds": 1.057029755,
+            "spread_percent": 0.0,
+            "sample_count": 1
+          }
+        },
+        "able_to_semantic_go_geometric_ratio": 0.9522171662991644,
+        "target_max_ratio": 1.052632,
+        "target_pass": true,
+        "all_verified": true
+      }
+    }
+  ],
+  "summary": {
+    "application_count": 1,
+    "timed_processes": 2,
+    "all_verified": true,
+    "all_target_pass": true,
+    "max_ratio": 0.9522171662991644
+  }
+}

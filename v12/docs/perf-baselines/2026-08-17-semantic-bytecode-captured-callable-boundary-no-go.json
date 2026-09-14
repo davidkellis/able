@@ -1,0 +1,59 @@
+{
+  "schema": "able.semantic-bytecode.captured-callable-boundary.v1",
+  "date": "2026-08-17",
+  "decision": "no-go",
+  "production_change": false,
+  "third_application": "concurrent_state_machines",
+  "inventory": {
+    "rows": 3,
+    "bytes": 1020,
+    "sha256": "83f9f0e6593f5f0704fd6668c81dd73606d06feb8b22958dc809e812621e38ba"
+  },
+  "applications": [
+    {
+      "name": "concurrent_audio_voices",
+      "factory": "make_envelope",
+      "capture_names": ["attack", "decay", "sustain", "wobble"],
+      "capture_registers": [0, 1, 2, 3],
+      "semantic_scalar": 609,
+      "treewalker_scalar": 609,
+      "bytecode_scalar": 609
+    },
+    {
+      "name": "concurrent_scene_tiles",
+      "factory": "make_shader",
+      "capture_names": ["bands", "bias", "scale", "twist"],
+      "capture_registers": [2, 0, 1, 3],
+      "semantic_scalar": 217,
+      "treewalker_scalar": 217,
+      "bytecode_scalar": 217
+    },
+    {
+      "name": "concurrent_state_machines",
+      "factory": "make_adjuster",
+      "capture_names": ["bias", "factor", "twist"],
+      "capture_registers": [0, 1, 2],
+      "semantic_scalar": 760,
+      "treewalker_scalar": 760,
+      "bytecode_scalar": 760
+    }
+  ],
+  "binding_isolation": {
+    "factory_calls_per_application": 2,
+    "shared_binding_cells": 0,
+    "expected_values_preserved": true
+  },
+  "live_first_invocation_diagnostic": {
+    "applications": 3,
+    "lanes_per_application": 4,
+    "capture_mismatches": 0,
+    "scalar_mismatches": 0,
+    "diagnostic_retained": false
+  },
+  "verification": {
+    "focused_repetitions": 3,
+    "focused_seconds": 25.647,
+    "full_semanticruntime": "pass"
+  },
+  "next": "Bisect deterministic callback input/result and immediate consumer-state sequences across audio voices, scene tiles, and the state-machine control."
+}

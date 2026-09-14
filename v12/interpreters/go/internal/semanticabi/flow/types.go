@@ -30,6 +30,12 @@ func typeName(expression ast.TypeExpression) string {
 			arguments[index] = typeName(argument)
 		}
 		return typeName(value.Base) + "<" + strings.Join(arguments, ",") + ">"
+	case *ast.FunctionTypeExpression:
+		parameters := make([]string, len(value.ParamTypes))
+		for index, parameter := range value.ParamTypes {
+			parameters[index] = typeName(parameter)
+		}
+		return "fn(" + strings.Join(parameters, ",") + ")->" + typeName(value.ReturnType)
 	case *ast.NullableTypeExpression:
 		return typeName(value.InnerType) + "?"
 	case *ast.ResultTypeExpression:
@@ -79,19 +85,134 @@ func collectImports(module *ast.Module) map[string]string {
 	return result
 }
 
-func collectFunctionReturns(module *ast.Module) map[string]string {
+func collectTypeAliases(module *ast.Module) map[string]string {
+	result := make(map[string]string)
+	for _, statement := range module.Body {
+		alias, ok := statement.(*ast.TypeAliasDefinition)
+		if !ok || alias.ID == nil || len(alias.GenericParams) != 0 {
+			continue
+		}
+		result[alias.ID.Name] = typeName(alias.TargetType)
+	}
+	for name, target := range result {
+		result[name] = normalizeTypeAlias(target, result, map[string]bool{name: true})
+	}
+	return result
+}
+
+func collectInterfaceTypes(
+	module *ast.Module,
+	provided map[string]bool,
+) map[string]bool {
+	result := make(map[string]bool, len(provided))
+	for name, enabled := range provided {
+		if enabled {
+			result[baseFlowTypeName(name)] = true
+		}
+	}
+	for _, statement := range module.Body {
+		definition, ok := statement.(*ast.InterfaceDefinition)
+		if !ok || definition.ID == nil {
+			continue
+		}
+		result[baseFlowTypeName(definition.ID.Name)] = true
+	}
+	return result
+}
+
+func baseFlowTypeName(name string) string {
+	name = strings.TrimSpace(name)
+	if index := strings.IndexByte(name, '<'); index >= 0 {
+		name = name[:index]
+	}
+	if index := strings.LastIndexByte(name, '.'); index >= 0 {
+		name = name[index+1:]
+	}
+	return strings.TrimSpace(name)
+}
+
+func normalizeTypeAlias(name string, aliases map[string]string, seen map[string]bool) string {
+	target, ok := aliases[name]
+	if !ok || seen[name] {
+		return name
+	}
+	next := make(map[string]bool, len(seen)+1)
+	for current := range seen {
+		next[current] = true
+	}
+	next[name] = true
+	return normalizeTypeAlias(target, aliases, next)
+}
+
+func (lower *lowerer) normalizedTypeName(expression ast.TypeExpression) string {
+	return normalizeTypeAlias(typeNameOrDynamic(expression), lower.typeAliases, make(map[string]bool))
+}
+
+func collectFunctionReturns(module *ast.Module, aliases map[string]string) map[string]string {
 	result := make(map[string]string)
 	for _, statement := range module.Body {
 		function, ok := statement.(*ast.FunctionDefinition)
 		if !ok || function.ID == nil {
 			continue
 		}
-		result[function.ID.Name] = typeNameOrDynamic(function.ReturnType)
+		genericNames := make(map[string]bool, len(function.GenericParams))
+		for _, parameter := range function.GenericParams {
+			if parameter != nil && parameter.Name != nil {
+				genericNames[parameter.Name.Name] = true
+			}
+		}
+		if typeExpressionUsesGeneric(function.ReturnType, genericNames) {
+			result[function.ID.Name] = "dynamic"
+			continue
+		}
+		result[function.ID.Name] = normalizeTypeAlias(
+			typeNameOrDynamic(function.ReturnType), aliases, make(map[string]bool),
+		)
 	}
 	return result
 }
 
-func collectGlobalTypes(module *ast.Module) map[string]string {
+func typeExpressionUsesGeneric(
+	expression ast.TypeExpression,
+	genericNames map[string]bool,
+) bool {
+	if expression == nil || len(genericNames) == 0 {
+		return false
+	}
+	switch value := expression.(type) {
+	case *ast.SimpleTypeExpression:
+		return value.Name != nil && genericNames[value.Name.Name]
+	case *ast.GenericTypeExpression:
+		if typeExpressionUsesGeneric(value.Base, genericNames) {
+			return true
+		}
+		for _, argument := range value.Arguments {
+			if typeExpressionUsesGeneric(argument, genericNames) {
+				return true
+			}
+		}
+	case *ast.FunctionTypeExpression:
+		for _, parameter := range value.ParamTypes {
+			if typeExpressionUsesGeneric(parameter, genericNames) {
+				return true
+			}
+		}
+		return typeExpressionUsesGeneric(value.ReturnType, genericNames)
+	case *ast.NullableTypeExpression:
+		return typeExpressionUsesGeneric(value.InnerType, genericNames)
+	case *ast.ResultTypeExpression:
+		return typeExpressionUsesGeneric(value.InnerType, genericNames)
+	case *ast.UnionTypeExpression:
+		for _, member := range value.Members {
+			if typeExpressionUsesGeneric(member, genericNames) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func collectGlobalTypes(module *ast.Module, aliases map[string]string) map[string]string {
 	result := make(map[string]string)
 	for _, statement := range module.Body {
 		assignment, ok := statement.(*ast.AssignmentExpression)
@@ -103,7 +224,7 @@ func collectGlobalTypes(module *ast.Module) map[string]string {
 			continue
 		}
 		if annotation != nil {
-			result[name] = typeName(annotation)
+			result[name] = normalizeTypeAlias(typeName(annotation), aliases, make(map[string]bool))
 			continue
 		}
 		result[name] = literalTypeName(assignment.Right)
@@ -201,7 +322,11 @@ func (lower *lowerer) emitLiteral(node ast.Expression) (uint32, bool, error) {
 	typeName := literalTypeName(node)
 	switch value := node.(type) {
 	case *ast.IntegerLiteral:
-		tag, aux, data = semanticabi.TagKindInteger, integerAux(value.IntegerType), signedMagnitude(value.Value)
+		var err error
+		typeName, tag, aux, data, err = lower.integerLiteralEncoding(value)
+		if err != nil {
+			return 0, true, err
+		}
 	case *ast.FloatLiteral:
 		tag, aux = semanticabi.TagKindFloat, floatAux(value.FloatType)
 		data = make([]byte, 8)
@@ -266,11 +391,125 @@ func expressionName(expression ast.Expression) string {
 	return ""
 }
 
-func (lower *lowerer) hostCapability(callee ast.Expression) (string, string, bool) {
+func (lower *lowerer) hostCapability(callee ast.Expression) (string, string, uint32, ast.Expression, bool) {
 	name := expressionName(callee)
 	switch name {
+	case "__able_mutex_new":
+		return "able.host.mutex.new", "dynamic", uint32(semanticabi.ProgramEffectMutex), nil, true
+	case "__able_mutex_lock":
+		return "able.host.mutex.lock", "void", uint32(semanticabi.ProgramEffectMutex), nil, true
+	case "__able_mutex_unlock":
+		return "able.host.mutex.unlock", "void", uint32(semanticabi.ProgramEffectMutex), nil, true
+	case "__able_channel_new":
+		return "able.host.channel.new", "dynamic", uint32(semanticabi.ProgramEffectChannel), nil, true
+	case "__able_channel_send":
+		return "able.host.channel.send", "void", uint32(semanticabi.ProgramEffectChannel), nil, true
+	case "__able_channel_receive":
+		return "able.host.channel.receive", "dynamic", uint32(semanticabi.ProgramEffectChannel), nil, true
+	case "__able_channel_try_send":
+		return "able.host.channel.try_send", "bool", uint32(semanticabi.ProgramEffectChannel), nil, true
+	case "__able_channel_try_receive":
+		return "able.host.channel.try_receive", "dynamic", uint32(semanticabi.ProgramEffectChannel), nil, true
+	case "__able_channel_close":
+		return "able.host.channel.close", "void", uint32(semanticabi.ProgramEffectChannel), nil, true
+	case "__able_channel_is_closed":
+		return "able.host.channel.is_closed", "bool", uint32(semanticabi.ProgramEffectChannel), nil, true
+	}
+	if receiverName, member, ok := splitQualified(name); ok {
+		if receiver, found := lower.lookup(receiverName); found {
+			receiverType := lower.image.Strings[lower.image.Types[receiver.typeID].Name]
+			if index := strings.IndexByte(receiverType, '<'); index >= 0 {
+				receiverType = receiverType[:index]
+			}
+			switch {
+			case (receiverType == "Mutex" || receiverType == "KernelMutex") &&
+				member == "lock":
+				return "able.host.mutex.lock", "void", uint32(semanticabi.ProgramEffectMutex), ast.ID(receiverName), true
+			case (receiverType == "Mutex" || receiverType == "KernelMutex") &&
+				member == "unlock":
+				return "able.host.mutex.unlock", "void", uint32(semanticabi.ProgramEffectMutex), ast.ID(receiverName), true
+			case (receiverType == "Channel" || receiverType == "KernelChannel") &&
+				member == "send":
+				return "able.host.channel.send", "void", uint32(semanticabi.ProgramEffectChannel), ast.ID(receiverName), true
+			case (receiverType == "Channel" || receiverType == "KernelChannel") &&
+				member == "receive":
+				return "able.host.channel.receive", "dynamic", uint32(semanticabi.ProgramEffectChannel), ast.ID(receiverName), true
+			case (receiverType == "Channel" || receiverType == "KernelChannel") &&
+				member == "try_send":
+				return "able.host.channel.try_send", "bool", uint32(semanticabi.ProgramEffectChannel), ast.ID(receiverName), true
+			case (receiverType == "Channel" || receiverType == "KernelChannel") &&
+				member == "try_receive":
+				return "able.host.channel.try_receive", "dynamic", uint32(semanticabi.ProgramEffectChannel), ast.ID(receiverName), true
+			case (receiverType == "Channel" || receiverType == "KernelChannel") &&
+				member == "close":
+				return "able.host.channel.close", "void", uint32(semanticabi.ProgramEffectChannel), ast.ID(receiverName), true
+			case (receiverType == "Channel" || receiverType == "KernelChannel") &&
+				member == "is_closed":
+				return "able.host.channel.is_closed", "bool", uint32(semanticabi.ProgramEffectChannel), ast.ID(receiverName), true
+			}
+		}
+	}
+	switch name {
 	case "print":
-		return "able.host.print", "void", true
+		return "able.host.print", "void", uint32(semanticabi.ProgramEffectNativeCall), nil, true
+	case "future_yield":
+		return "able.host.future.yield", "void", uint32(semanticabi.ProgramEffectFuture), nil, true
+	case "future_cancelled":
+		return "able.host.future.cancelled", "bool", uint32(semanticabi.ProgramEffectFuture), nil, true
+	case "future_flush":
+		return "able.host.future.flush", "void", uint32(semanticabi.ProgramEffectFuture), nil, true
+	case "future_pending_tasks":
+		return "able.host.future.pending_tasks", "i32", uint32(semanticabi.ProgramEffectFuture), nil, true
+	}
+	if qualifier, member, ok := splitQualified(name); ok &&
+		qualifier == "Channel" &&
+		(lower.imports[qualifier] == "able.kernel" ||
+			lower.imports[qualifier] == "able.concurrency") &&
+		member == "new" {
+		return "able.host.channel.new", "dynamic", uint32(semanticabi.ProgramEffectChannel), nil, true
+	}
+	if qualifier, member, ok := splitQualified(name); ok &&
+		qualifier == "Mutex" && lower.imports[qualifier] == "able.kernel" &&
+		member == "new" {
+		return "able.host.mutex.new", "Mutex", uint32(semanticabi.ProgramEffectMutex), nil, true
+	}
+	if memberCall, ok := callee.(*ast.MemberAccessExpression); ok {
+		member, memberErr := requireIdentifier(memberCall.Member)
+		if memberErr == nil {
+			receiverType := lower.receiverTypeName(memberCall.Object)
+			switch {
+			case (receiverType == "Channel" || receiverType == "KernelChannel") &&
+				member.Name == "send":
+				return "able.host.channel.send", "void", uint32(semanticabi.ProgramEffectChannel), memberCall.Object, true
+			case (receiverType == "Channel" || receiverType == "KernelChannel") &&
+				member.Name == "receive":
+				return "able.host.channel.receive", "dynamic", uint32(semanticabi.ProgramEffectChannel), memberCall.Object, true
+			case (receiverType == "Channel" || receiverType == "KernelChannel") &&
+				member.Name == "try_send":
+				return "able.host.channel.try_send", "bool", uint32(semanticabi.ProgramEffectChannel), memberCall.Object, true
+			case (receiverType == "Channel" || receiverType == "KernelChannel") &&
+				member.Name == "try_receive":
+				return "able.host.channel.try_receive", "dynamic", uint32(semanticabi.ProgramEffectChannel), memberCall.Object, true
+			case (receiverType == "Channel" || receiverType == "KernelChannel") &&
+				member.Name == "close":
+				return "able.host.channel.close", "void", uint32(semanticabi.ProgramEffectChannel), memberCall.Object, true
+			case (receiverType == "Channel" || receiverType == "KernelChannel") &&
+				member.Name == "is_closed":
+				return "able.host.channel.is_closed", "bool", uint32(semanticabi.ProgramEffectChannel), memberCall.Object, true
+			case receiverType == "Future" && member.Name == "cancel":
+				return "able.host.future.cancel", "void", uint32(semanticabi.ProgramEffectFuture), memberCall.Object, true
+			case receiverType == "Future" && member.Name == "value":
+				return "able.host.future.value", "dynamic", uint32(semanticabi.ProgramEffectFuture), memberCall.Object, true
+			case receiverType == "Future" && member.Name == "status":
+				return "able.host.future.status", "dynamic", uint32(semanticabi.ProgramEffectFuture), memberCall.Object, true
+			case (receiverType == "Mutex" || receiverType == "KernelMutex") &&
+				member.Name == "lock":
+				return "able.host.mutex.lock", "void", uint32(semanticabi.ProgramEffectMutex), memberCall.Object, true
+			case (receiverType == "Mutex" || receiverType == "KernelMutex") &&
+				member.Name == "unlock":
+				return "able.host.mutex.unlock", "void", uint32(semanticabi.ProgramEffectMutex), memberCall.Object, true
+			}
+		}
 	}
 	qualified := name
 	if qualifier, member, ok := splitQualified(name); ok {
@@ -278,8 +517,30 @@ func (lower *lowerer) hostCapability(callee ast.Expression) (string, string, boo
 			qualified = packageName + "." + member
 		}
 	}
+	if effect, ok := lower.hostEffects[qualified]; ok {
+		return qualified, effect.ReturnType, uint32(effect.EffectKind), nil, true
+	}
 	returnType, ok := lower.hostFunctions[qualified]
-	return qualified, returnType, ok
+	return qualified, returnType, uint32(semanticabi.ProgramEffectNativeCall), nil, ok
+}
+
+func (lower *lowerer) receiverTypeName(expression ast.Expression) string {
+	identifier, ok := expression.(*ast.Identifier)
+	if !ok || identifier == nil {
+		return ""
+	}
+	value, ok := lower.lookup(identifier.Name)
+	if !ok {
+		return ""
+	}
+	name := lower.image.Strings[lower.image.Types[value.typeID].Name]
+	if index := strings.IndexByte(name, '<'); index >= 0 {
+		name = name[:index]
+	}
+	if index := strings.LastIndexByte(name, '.'); index >= 0 {
+		name = name[index+1:]
+	}
+	return name
 }
 
 func appendUnique(values []string, value string) []string {

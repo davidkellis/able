@@ -1,0 +1,104 @@
+{
+  "kind": "able-semantic-bytecode-primitive-result-aux-feasibility",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "authorize-live-primitive-result-aux-ab",
+  "production_changed": false,
+  "retained_test_file": "internal/semanticruntime/primitive_result_aux_feasibility_test.go",
+  "retained_test_lines": 433,
+  "binary": {
+    "retained_sha256": "ceb4a48d00f5b94ea81abbe82beac32efc78b53563fc225194dcc3c94b2795a2",
+    "final_sha256": "ceb4a48d00f5b94ea81abbe82beac32efc78b53563fc225194dcc3c94b2795a2"
+  },
+  "dynamic_inventory": {
+    "runs_per_application": 3,
+    "application_executions": 18,
+    "applications": 6,
+    "calls_per_run": 5675556,
+    "known_calls_per_run": 1650192,
+    "fallback_calls_per_run": 4025364,
+    "ordinary_crossings": 0,
+    "rows": 23,
+    "raw_sha256": "e2d2999b1323a5868cb6df2cab5de170c49a195105dd1c9d4276583b2598f36a",
+    "canonical_json_bytes": 1356,
+    "canonical_json_sha256": "253301d1ed7c8a96602afe40e0014bce9b664ce7eeac1061b38e8d470c32b1df",
+    "applications_detail": [
+      {"name": "concurrent_audio_voices", "calls": 2152956, "known": 587865, "fallback": 1565091},
+      {"name": "concurrent_packet_codecs", "calls": 1020002, "known": 340031, "fallback": 679971},
+      {"name": "concurrent_scene_tiles", "calls": 819382, "known": 395230, "fallback": 424152},
+      {"name": "concurrent_state_machines", "calls": 484365, "known": 24613, "fallback": 459752},
+      {"name": "concurrent_stateful_pipeline", "calls": 540676, "known": 81920, "fallback": 458756},
+      {"name": "concurrent_tree_folds", "calls": 658175, "known": 220533, "fallback": 437642}
+    ]
+  },
+  "static_inventory": {
+    "executable_code_images": 271,
+    "unary_binary_instruction_occurrences": 733,
+    "normalization_capable_sites": 651,
+    "aggregate_rows": 80,
+    "encoded_bytes": 11759,
+    "canonical_sha256": "ebccb3b91e13f22eb8e3523508a2525ea91e228d0881f0d6b4ae1477b1637c96",
+    "summary_sha256": "ceb06d2b85a9e17579ceb75cb7688734f11b5fb588f78be3f13011448447ef22",
+    "normalization_sites_by_application": {
+      "concurrent_audio_voices": 109,
+      "concurrent_packet_codecs": 124,
+      "concurrent_scene_tiles": 99,
+      "concurrent_state_machines": 107,
+      "concurrent_stateful_pipeline": 86,
+      "concurrent_tree_folds": 126
+    }
+  },
+  "model": {
+    "fields": ["aux", "known"],
+    "known_uses_stored_aux": true,
+    "unknown_uses_masked_operand_fallback": true,
+    "primitive_widths_and_aliases": true,
+    "qualified_and_generic_names": true,
+    "empty_and_unknown_names": true,
+    "indirect_aux_bits": true,
+    "comparison_exclusions": true,
+    "static_dispatch_exclusions": true,
+    "explicit_cast_decoding_unchanged": true,
+    "wide_integers": true,
+    "current_allocations_per_query": 0,
+    "model_allocations_per_query": 0
+  },
+  "measurement": {
+    "cohorts": 5,
+    "application_samples": 30,
+    "internal_samples_per_measurement": 7,
+    "current_unweighted_mean_ns_per_query": 10.240533,
+    "model_unweighted_mean_ns_per_query": 0.373167,
+    "direct_speedup": 27.442251,
+    "all_application_means_improve": true,
+    "raw_sha256": "c210ff84a70e815ceb22053f5d1b04be033607ca3d223d97c622e50daa065237"
+  },
+  "verification": {
+    "focused_count": 3,
+    "focused_wall_seconds": 11.87,
+    "focused_maxrss_kb": 275252,
+    "observer_repeat_count": 3,
+    "observer_wall_seconds": 20.61,
+    "observer_maxrss_kb": 271992,
+    "semanticruntime_wall_seconds": 95.35,
+    "semanticruntime_maxrss_kb": 241896,
+    "observer_removed": true,
+    "disk_backed_tmp": true,
+    "gomemlimit": "2GiB",
+    "gomaxprocs_max": 2
+  },
+  "scope": {
+    "semantic_abi_changed": false,
+    "compiler_changed": false,
+    "stdlib_changed": false,
+    "legacy_interpreter_changed": false,
+    "language_changed": false,
+    "dependency_changed": false,
+    "primitive_carrier_changed": false,
+    "nominal_special_case": false,
+    "benchmark_specific_rule": false,
+    "broad_operation_predecode_reopened": false,
+    "wasm_changed": false
+  },
+  "next": "implement only executable-instruction primitive result aux plus known bit and require at least 20 interleaved verified warm-cache A/B pairs plus repeated profiles across all six applications"
+}

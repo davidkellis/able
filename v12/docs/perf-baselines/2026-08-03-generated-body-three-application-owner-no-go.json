@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "kind": "able-generated-body-three-application-owner-gate",
+  "generated_at": "2026-08-03",
+  "complete": true,
+  "decision": {
+    "disposition": "closed-no-shared-material-owner",
+    "performance_candidate_admitted": false,
+    "production_code_retained": false,
+    "reason": "No exact material CPU or allocation owner repeats across Fib, Matrix Multiply, and Binary Trees."
+  },
+  "tooling": {
+    "retained_fix": "The Go reference phase-profile wrapper now matches only an actual column-zero main declaration and ignores commented-out main text.",
+    "production_effect": false,
+    "regression_test": "v12/bench_go_reference_phase_profile_test.py"
+  },
+  "protocol": {
+    "go_version": "go1.26.5 linux/amd64",
+    "strict_build_argument": "--no-fallbacks",
+    "cpu_pool": [
+      9,
+      12,
+      5,
+      1
+    ],
+    "cpu_quiet_gate": {
+      "samples": 5,
+      "interval_seconds": 1,
+      "maximum_busy_percent": 5,
+      "maximum_iowait_percent": 5,
+      "eligible_pool": [
+        9,
+        12,
+        5,
+        1
+      ]
+    },
+    "cpu_profiles": {
+      "scope": "registered Able main phase only",
+      "able_processes": 20,
+      "go_reference_processes": 8,
+      "all_publicly_verified": true
+    },
+    "allocation": {
+      "lightweight_main_phase_processes_per_implementation_per_application": 3,
+      "lightweight_processes": 18,
+      "safe_exact_rate_one_processes": 2,
+      "binary_trees_exact_rate_one_skipped": "The lightweight counter measured about 613.8 million main-phase allocations; rate-one instrumentation was unnecessary after Fib established a 336-byte main phase and would create disproportionate CPU and memory risk."
+    },
+    "profile_processes": 48,
+    "verified_profile_processes": 48,
+    "memory": {
+      "workspace": "disk-backed /var/tmp",
+      "go_memory_limit": "1GiB",
+      "gogc": 50,
+      "minimum_available_memory_kib": 25165824
+    },
+    "external_work": "Five known MarketLab user-service cgroups and identified MarketLab workers were paused reversibly only around CPU quiet gates and profile cohorts; exit traps restored them. Unrelated Codex work was never paused."
+  },
+  "applications": [
+    {
+      "benchmark": "fib",
+      "argument": "45",
+      "product": {
+        "dependency_count": 96,
+        "contains_interpreter_dependency": false,
+        "generated_tree_matches_prior": true,
+        "generated_tree_sha256": "b76f27c4dc6f73a6deac24e054d9294425fe467f92a739c9d9514d2bf526ec20",
+        "binary_sha256": "a9e41ed37373a313a71e46aa6253768892efdc182bbef9359ba926df9b7d6cd0"
+      },
+      "cpu": {
+        "able_profile_processes": 5,
+        "able_duration_seconds": 16.96,
+        "able_total_samples_seconds": 17.01,
+        "able_dominant_flat_owner": "main.__able_compiled_fn_fib",
+        "able_dominant_flat_percent": 99.71,
+        "go_profile_processes": 3,
+        "go_calls_per_process": 2,
+        "go_duration_seconds": 18.55,
+        "go_total_samples_seconds": 18.54,
+        "go_dominant_flat_owner": "main.fib",
+        "go_dominant_flat_percent": 99.68
+      },
+      "allocation_main_mean": {
+        "able_allocated_bytes": 336,
+        "able_allocations": 12,
+        "go_allocated_bytes": 376,
+        "go_allocations": 5
+      }
+    },
+    {
+      "benchmark": "matrixmultiply",
+      "argument": "1000",
+      "product": {
+        "dependency_count": 96,
+        "contains_interpreter_dependency": false,
+        "generated_tree_matches_prior": true,
+        "generated_tree_sha256": "24151d667335f5359e292cb0c93e184fb4ed63a6f4e486b2a362d1d6ff19ef64",
+        "binary_sha256": "d103b4baa3966f9c14f98d7c01a6ae043a68798ef41a553771860709a6547507"
+      },
+      "cpu": {
+        "able_profile_processes": 12,
+        "able_duration_seconds": 10.99,
+        "able_total_samples_seconds": 11.12,
+        "able_dominant_flat_owner": "main.__able_compiled_fn_matmul",
+        "able_dominant_flat_percent": 98.02,
+        "go_profile_processes": 3,
+        "go_calls_per_process": 5,
+        "go_duration_seconds": 13.14,
+        "go_total_samples_seconds": 13.14,
+        "go_dominant_flat_owner": "main.matmul",
+        "go_dominant_flat_percent": 98.86
+      },
+      "allocation_main_mean": {
+        "able_allocated_bytes": 32898664,
+        "able_allocations": 8028,
+        "go_allocated_bytes": 32867800,
+        "go_allocations": 4013
+      },
+      "exact_allocation_shape": {
+        "application_bytes": {
+          "main.__able_compiled_fn_build_matrix": 16448432,
+          "main.__able_compiled_fn_matmul": 16448408
+        },
+        "application_objects": {
+          "main.__able_compiled_fn_build_matrix": 4004,
+          "main.__able_compiled_fn_matmul": 4003
+        },
+        "interpretation": "The extra allocation count is confined to Matrix construction/result rows and is not shared by Fib or Binary Trees."
+      }
+    },
+    {
+      "benchmark": "binarytrees",
+      "argument": "21",
+      "product": {
+        "dependency_count": 96,
+        "contains_interpreter_dependency": false,
+        "generated_tree_matches_prior": true,
+        "generated_tree_sha256": "ac57ff8c4d0663ad7a9a1bc2bb17f8b12fc0b08143b6f3378479e7c9ba2140d3",
+        "binary_sha256": "895d2dc0f8ab41b0eb40f155e022bb406a7f1572d7de69a73ead3fa0f54f2715"
+      },
+      "cpu": {
+        "able_profile_processes": 3,
+        "able_duration_seconds": 34.14,
+        "able_total_samples_seconds": 132.34,
+        "able_material_flat_owners": [
+          {
+            "owner": "runtime.tryDeferToSpanScan",
+            "percent": 23.95
+          },
+          {
+            "owner": "runtime.mallocgcSmallScanNoHeader",
+            "percent": 6.68
+          },
+          {
+            "owner": "runtime.nextFreeFast",
+            "percent": 6.01
+          },
+          {
+            "owner": "runtime.scanObjectsSmall",
+            "percent": 5.0
+          },
+          {
+            "owner": "main.__able_compiled_fn_check_tree_ctx",
+            "percent": 4.38
+          },
+          {
+            "owner": "runtime.mallocgc",
+            "percent": 4.06
+          },
+          {
+            "owner": "main.__able_compiled_fn_make_tree_ctx",
+            "percent": 2.8
+          }
+        ],
+        "go_profile_processes": 2,
+        "go_calls_per_process": 1,
+        "go_duration_seconds": 23.24,
+        "go_total_samples_seconds": 89.62,
+        "go_runtime_shape_matches_able": true
+      },
+      "allocation_main_mean": {
+        "able_allocated_bytes": 9820322776,
+        "able_allocations": 613767071.6666666,
+        "go_allocated_bytes": 9820951338.666666,
+        "go_allocations": 613767211
+      }
+    }
+  ],
+  "intersection": {
+    "material_flat_threshold_percent": 1.0,
+    "exact_material_cpu_owners_shared_by_all_three": [],
+    "material_allocation_owners_shared_by_all_three": [],
+    "interpretation": "Fib and Matrix Multiply execute almost entirely inside distinct generated application functions, while Binary Trees has the same allocation/GC shape as Go. Profile-hook and launcher parents have zero flat CPU and are not reducible steady-state owners."
+  },
+  "cleanup": {
+    "removed_workspace": "/var/tmp/able-v12-fib-matrix-binarytrees-profile-20260803.ZsPUBN",
+    "removed_workspace_size_mib": 426,
+    "removed_task_python_cache": true,
+    "task_path_remains": false
+  },
+  "next": {
+    "goal": "Compare the emitted Go, compiler SSA, and assembly for the hot Fib and Matrix Multiply functions against their Go references, classify extra instruction patterns by general lowering rule, and admit work only after the same rule is material in a third unlike generated-hot corpus application.",
+    "why": "The remaining target misses are inside direct native generated functions, not interpreter linkage, boxing, launch machinery, or a shared runtime owner.",
+    "importance": "Instruction-level evidence is now required to improve direct Able-to-Go lowering without inventing a two-benchmark or named-container special case."
+  }
+}

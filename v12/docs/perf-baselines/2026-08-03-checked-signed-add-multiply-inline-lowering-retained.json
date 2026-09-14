@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "kind": "able-v12-checked-signed-add-multiply-inline-lowering",
+  "generated_at": "2026-08-03T05:45:07-05:00",
+  "decision": "retain_general_statically_typed_checked_signed_add_multiply_inline_lowering",
+  "production_change_retained": true,
+  "candidate": {
+    "scope": [
+      "signed_i8_i16_i32_multiply_via_int64_widen_and_bounds_check",
+      "signed_i64_add_via_native_result_and_wraparound_check",
+      "signed_i64_multiply_via_native_result_minimum_negative_one_guards_and_reverse_division_check"
+    ],
+    "cold_failure": "__able_raise_overflow_through_existing_control_transfer",
+    "evaluates_operands_once": true,
+    "dynamic_fallback_retained": true,
+    "application_specific": false,
+    "benchmark_specific": false,
+    "named_container_specific": false,
+    "non_primitive_nominal_specific": false
+  },
+  "applications": {
+    "versioned_telemetry_pipeline": {
+      "workload": "default",
+      "timing_seconds": {
+        "baseline": [2.06, 2.04, 1.95, 2.10, 1.97, 2.00, 2.06, 2.14, 2.01],
+        "candidate": [1.28, 1.15, 1.22, 1.20, 1.24, 1.28, 1.25, 1.33, 1.19],
+        "semantic": [1.11, 1.02, 1.00, 0.98, 0.99, 0.99, 1.13, 1.12, 1.07],
+        "geometric_means": {
+          "baseline": 2.035857,
+          "candidate": 1.236703,
+          "semantic": 1.043945
+        },
+        "ratios": {
+          "baseline_to_candidate": 1.646197,
+          "candidate_to_semantic": 1.184644,
+          "baseline_to_semantic": 1.950156
+        },
+        "candidate_improvement_percent": 39.254
+      },
+      "allocation_means": {
+        "baseline": {"bytes": 430787411.2, "allocations": 13325306.0, "gc": 158.8},
+        "candidate": {"bytes": 430787398.4, "allocations": 13325306.0, "gc": 159.0},
+        "semantic": {"bytes": 424667224.0, "allocations": 13273879.0, "gc": 120.0}
+      },
+      "cpu_samples_seconds": {"baseline": 10.78, "candidate": 6.24, "semantic": 6.03},
+      "candidate_divmod_seconds": 1.55,
+      "candidate_divmod_percent": 24.84,
+      "forced_go_rebuild_seconds": {
+        "baseline": [42.35, 42.30, 42.99],
+        "candidate": [42.38, 43.16, 43.26],
+        "paired_geometric_delta_percent": 0.907
+      },
+      "artifacts": {
+        "baseline_binary": {"sha256": "e1521322e89ab656f1608200004a186313485a2f393526cc3db053442a532d4c", "bytes": 13095336},
+        "candidate_binary": {"sha256": "3f8dc0e4150920e1b2d0b801e436b7e603e365ec30079bc489bacae7c03edda3", "bytes": 13093512},
+        "baseline_generated_go": {"sha256": "485159545a62259d5779a6e4d3e378cddf81ba72804c5054bf9e0620021e7963", "bytes": 4019962},
+        "candidate_generated_go": {"sha256": "684da5e07f574f1a55e05ca1a79c9828177ec7f351d72448f9c7f05e3bb94fa0", "bytes": 4023945},
+        "semantic_binary_sha256": "3f8cf780bc4bff555a07f9fc9617700799b3a3b7385a19d41284ef47e22e777d"
+      },
+      "profile_sha256": {
+        "baseline": "311386115f8b7f33bad7bb24415fed9e07cc724e7ccb1322d4ed7d7ccdc5de8c",
+        "candidate": "738c4474a831f1f2e2422c1c37504d4f85735c081830e73b2b82dffdc30e84e4",
+        "semantic": "8cd05d04defbf3e1109ac28fc0be18fb690c932c2603c6ae37aa0721c074ceff"
+      }
+    },
+    "binary_event_log": {
+      "workload": "existing_amplified_profile",
+      "timing_seconds": {
+        "baseline": [0.18, 0.17, 0.17, 0.19, 0.19, 0.19, 0.17, 0.17, 0.18],
+        "candidate": [0.13, 0.13, 0.13, 0.13, 0.14, 0.14, 0.14, 0.12, 0.15],
+        "semantic": [0.09, 0.07, 0.08, 0.08, 0.08, 0.07, 0.09, 0.08, 0.08],
+        "geometric_means": {
+          "baseline": 0.178676,
+          "candidate": 0.134188,
+          "semantic": 0.079721
+        },
+        "ratios": {
+          "baseline_to_candidate": 1.331534,
+          "candidate_to_semantic": 1.683233,
+          "baseline_to_semantic": 2.241283
+        },
+        "candidate_improvement_percent": 24.899
+      },
+      "allocation_means": {
+        "baseline": {"bytes": 42770513.6, "allocations": 798760.8, "gc": 16.6},
+        "candidate": {"bytes": 42770516.8, "allocations": 798760.4, "gc": 16.0},
+        "semantic": {"bytes": 11409688.0, "allocations": 262203.0, "gc": 2.0}
+      },
+      "cpu_samples_seconds": {"baseline": 3.55, "candidate": 2.48, "semantic": 1.66},
+      "candidate_divmod_seconds": 0.23,
+      "candidate_divmod_percent": 9.27,
+      "forced_go_rebuild_seconds": {
+        "baseline": [42.86, 41.98, 42.53],
+        "candidate": [43.39, 43.48, 43.00],
+        "paired_geometric_delta_percent": 1.965
+      },
+      "artifacts": {
+        "baseline_binary": {"sha256": "bdf535c8bbc84f8d62e8765ff603a9ca74a2024767e0231662fd050143086b1c", "bytes": 14063144},
+        "candidate_binary": {"sha256": "e1ac09b062dec428341712c883a65018a1ba2e2efc6c915fc71af3c11928dc69", "bytes": 14061296},
+        "baseline_generated_go": {"sha256": "527a236c1b0caeeced149afe5da0bbd86e3c762ef58c4127cd893c2899311807", "bytes": 4254688},
+        "candidate_generated_go": {"sha256": "681cf65f4153d181fa4effad32a3edc8911f7be4f8353d7ff4c79eb7d7d514ac", "bytes": 4258744},
+        "semantic_binary_sha256": "6de531434e7f78bc43c2ea3d8d3e906fd4621ba11cea25511d7238e10c26537f"
+      },
+      "profile_sha256": {
+        "baseline": "a4c17687c9d6fe346656d9e29b2f4f34f3966fbf988e794d9eeeb7e06fd9dcfd",
+        "candidate": "f47347d7a3b2053be3c66dfd492f093cfde3c709ea7d7816680044c9a1260e08",
+        "semantic": "250de0cffe41aaa9cc664edab5b1647d4e1e317b62a1d6406e6f3490091a65d9"
+      }
+    },
+    "concurrent_tree_folds": {
+      "workload": "batch_of_300_unchanged_default_processes",
+      "timing_seconds": {
+        "baseline": [1.42, 1.30, 1.37, 1.30, 1.34, 1.38, 1.52, 1.41, 1.51],
+        "candidate": [1.14, 1.01, 1.06, 1.07, 1.10, 1.18, 1.14, 1.06, 1.16],
+        "semantic": [0.76, 0.75, 0.75, 0.74, 0.74, 0.70, 0.87, 0.85, 0.71],
+        "geometric_means": {
+          "baseline": 1.392415,
+          "candidate": 1.100936,
+          "semantic": 0.761435
+        },
+        "ratios": {
+          "baseline_to_candidate": 1.264756,
+          "candidate_to_semantic": 1.445871,
+          "baseline_to_semantic": 1.828673
+        },
+        "candidate_improvement_percent": 20.933
+      },
+      "allocation_means": {
+        "baseline": {"bytes": 538920.0, "allocations": 16598.6, "gc": 0.0},
+        "candidate": {"bytes": 538920.0, "allocations": 16598.6, "gc": 0.0},
+        "semantic": {"bytes": 922344.0, "allocations": 24648.0, "gc": 0.0}
+      },
+      "cpu_samples_seconds": {"baseline": 1.45, "candidate": 0.69, "semantic": 0.66},
+      "candidate_divmod_seconds": 0.04,
+      "candidate_divmod_percent": 5.80,
+      "forced_go_rebuild_seconds": {
+        "baseline": [41.38, 41.05, 41.29],
+        "candidate": [42.05, 42.76, 41.52],
+        "paired_geometric_delta_percent": 2.103
+      },
+      "artifacts": {
+        "baseline_binary": {"sha256": "859c4abc3749ea37b0e699d9ecfb8d4e713d2753c0ae9c24789830947015efa1", "bytes": 12788840},
+        "candidate_binary": {"sha256": "93e15548dd8ee1d65f1577d5048ca89abe902403d9b88f551800dcdde6c43302", "bytes": 12784808},
+        "baseline_generated_go": {"sha256": "0c39b58140490faafe9a3a97ec97dd92345b9b172c04fba8ac9c387c62d982b9", "bytes": 4234652},
+        "candidate_generated_go": {"sha256": "500a53693a34ff012d09d3912230253402f3b8dd4e8b91537a9429335dc1a951", "bytes": 4243691},
+        "semantic_binary_sha256": "caaee74884fa8ac528e298bf4d44ce4beb9357377fb77135146358a4f819b6f7"
+      },
+      "profile_sha256": {
+        "baseline": "f19709dd190c2b1aeb9b585674afcb685ecc0840515a2d3992d0ff82b3e30a11",
+        "candidate": "a5cc016b7ae58528eacd8f1cfaea8c8017c7d16a96373a3672b092f1237003d8",
+        "semantic": "8ab71c49c1d51ae67f08b8faac5857850ab68aeb967d98d519b3d3e7cfc8089b"
+      }
+    }
+  },
+  "measurement_protocol": {
+    "timing_cohorts": 9,
+    "timed_lane_executions": 81,
+    "cpu": 15,
+    "gomaxprocs": 1,
+    "all_public_verifiers_passed": true,
+    "allocation_runs_per_lane": 5,
+    "forced_go_rebuild_pairs_per_application": 3,
+    "all_baseline_candidate_timing_pairs_improved": true
+  },
+  "verification": {
+    "focused_shape_and_execution_tests": "passed",
+    "existing_overflow_diagnostic_fixtures": "passed",
+    "primitive_native_carrier_group_seconds": 3.783,
+    "nominal_and_interface_boundary_group_seconds": 9.340,
+    "cmd_ablec_seconds": 7.750,
+    "external_scoreboard_check": "passed",
+    "scoreboard_selection_tests": "passed",
+    "external_scoreboard_rewritten": false,
+    "external_scoreboard_rewrite_reason": "targeted_ab_uses_semantic_controls_and_amplified_or_batched_contracts_that_must_not_relabel_public_target_rows",
+    "dependencies_per_product": 96,
+    "interpreter_dependency": false,
+    "stdlib_changed": false,
+    "runtime_changed": false,
+    "interpreter_changed": false,
+    "bytecode_changed": false,
+    "spec_changed": false,
+    "benchmark_source_changed": false,
+    "wasm_changed": false
+  },
+  "safety": {
+    "workspace": "/var/tmp/able-v12-checked-inline-20260803.K66pse",
+    "disk_backed": true,
+    "tmp_artifacts": false,
+    "serialized_builds": true,
+    "product_build_cgroup_memory_max": "6G",
+    "profile_cgroup_memory_max": "4G",
+    "go_memory_limit": "1GiB",
+    "maximum_forced_rebuild_rss_kib": 934492,
+    "process_kills": 0,
+    "memory_warnings": 0,
+    "workspace_kib_before_cleanup": 1171016,
+    "workspace_removed": true
+  },
+  "next": {
+    "work": "audit_then_prototype_general_statically_typed_signed_euclidean_divmod_inline_lowering",
+    "why": "__able_divmod_signed_is_the_largest_generated_runtime_owner_repeated_in_all_three_candidate_profiles",
+    "candidate_profile_shares_percent": {
+      "versioned_telemetry_pipeline": 24.84,
+      "binary_event_log": 9.27,
+      "concurrent_tree_folds": 5.80
+    },
+    "entails": [
+      "census_static_division_and_remainder_call_shapes",
+      "evaluate_operands_once",
+      "preserve_divide_by_zero_control",
+      "preserve_minimum_integer_divided_by_negative_one_overflow",
+      "preserve_euclidean_negative_remainder_adjustment",
+      "retain_dynamic_fallbacks",
+      "add_exact_semantic_shape_and_diagnostic_guards",
+      "repeat_balanced_three_application_ab_measurements"
+    ],
+    "importance": "remove_the_next_evidence_backed_primitive_runtime_boundary_toward_native_go_performance_without_nominal_special_cases"
+  }
+}

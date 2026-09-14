@@ -1,0 +1,181 @@
+File: able
+Build ID: f6d0a075978bd98fe8926860ebe62355e6e3381a
+Type: cpu
+Time: 2026-08-03 13:49:22 CDT
+Duration: 8.15s, Total samples = 8.09s (99.20%)
+Active filters:
+   focus=bytecodeRawIntegerValueInfo
+Showing nodes accounting for 0.09s, 1.11% of 8.09s total
+----------------------------------------------------------+-------------
+      flat  flat%   sum%        cum   cum%   calls calls% + context 	 	 
+----------------------------------------------------------+-------------
+                                             0.03s 33.33% |   able/interpreter-go/pkg/interpreter.inlineCoercionUnnecessaryBySimpleCheck
+                                             0.02s 22.22% |   able/interpreter-go/pkg/interpreter.bytecodeIntegerValue
+                                             0.01s 11.11% |   able/interpreter-go/pkg/interpreter.arraySlotIndexSmall
+                                             0.01s 11.11% |   able/interpreter-go/pkg/interpreter.bytecodeDirectSameTypeSmallIntPair
+                                             0.01s 11.11% |   able/interpreter-go/pkg/interpreter.bytecodeIntegerImmediateRawFast
+                                             0.01s 11.11% |   able/interpreter-go/pkg/interpreter.isNumericValue
+     0.09s  1.11%  1.11%      0.09s  1.11%                | able/interpreter-go/pkg/interpreter.bytecodeRawIntegerValueInfo
+----------------------------------------------------------+-------------
+                                             0.09s   100% |   main.executeEntry
+         0     0%  1.11%      0.09s  1.11%                | able/interpreter-go/pkg/interpreter.(*Interpreter).CallFunction
+                                             0.09s   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValue (inline)
+----------------------------------------------------------+-------------
+                                             0.02s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStructLiteralNamedFast
+         0     0%  1.11%      0.02s  0.25%                | able/interpreter-go/pkg/interpreter.(*Interpreter).arrayValueFromStructFieldValues
+                                             0.02s   100% |   able/interpreter-go/pkg/interpreter.arrayStructMetadataFromFieldValues
+----------------------------------------------------------+-------------
+                                             0.09s   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).CallFunction (inline)
+         0     0%  1.11%      0.09s  1.11%                | able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValue
+                                             0.09s   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithMutability (inline)
+----------------------------------------------------------+-------------
+                                             0.09s   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValue (inline)
+         0     0%  1.11%      0.09s  1.11%                | able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithMutability
+                                             0.09s   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithOptionalInjectedReceiver
+----------------------------------------------------------+-------------
+                                             0.09s   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithMutability
+         0     0%  1.11%      0.09s  1.11%                | able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithOptionalInjectedReceiver
+                                             0.09s   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callResolvedFunctionValue
+----------------------------------------------------------+-------------
+                                             0.09s   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithOptionalInjectedReceiver
+         0     0%  1.11%      0.09s  1.11%                | able/interpreter-go/pkg/interpreter.(*Interpreter).callResolvedFunctionValue
+                                             0.09s   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).invokeFunction
+----------------------------------------------------------+-------------
+                                             0.09s   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callResolvedFunctionValue
+         0     0%  1.11%      0.09s  1.11%                | able/interpreter-go/pkg/interpreter.(*Interpreter).invokeFunction
+                                             0.09s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runDetached
+----------------------------------------------------------+-------------
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpIfIntCompareSlotFalse
+         0     0%  1.11%      0.01s  0.12%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).compareBytecodeCondition
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.applyBinaryOperator
+----------------------------------------------------------+-------------
+                                             0.02s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+         0     0%  1.11%      0.02s  0.25%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execBinary
+                                             0.01s 50.00% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execBinaryIntSlotConstRawFast
+                                             0.01s 50.00% |   able/interpreter-go/pkg/interpreter.bytecodeDirectSameTypeSmallIntPair
+----------------------------------------------------------+-------------
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execBinary
+         0     0%  1.11%      0.01s  0.12%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execBinaryIntSlotConstRawFast
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.bytecodeIntegerImmediateRawFast
+----------------------------------------------------------+-------------
+                                             0.03s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallName
+         0     0%  1.11%      0.03s  0.37%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCachedCallName
+                                             0.03s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).tryInlineCachedCallNameDirectFromStack
+----------------------------------------------------------+-------------
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallOpcode
+         0     0%  1.11%      0.01s  0.12%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallMemberArraySlot
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).finishArrayReadSlotMemberFast
+----------------------------------------------------------+-------------
+                                             0.03s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallOpcode
+         0     0%  1.11%      0.03s  0.37%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallName
+                                             0.03s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCachedCallName
+----------------------------------------------------------+-------------
+                                             0.04s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+         0     0%  1.11%      0.04s  0.49%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallOpcode
+                                             0.03s 75.00% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallName
+                                             0.01s 25.00% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallMemberArraySlot
+----------------------------------------------------------+-------------
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpOpcode
+         0     0%  1.11%      0.01s  0.12%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpIfIntCompareSlotFalse
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).compareBytecodeCondition
+----------------------------------------------------------+-------------
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+         0     0%  1.11%      0.01s  0.12%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpOpcode
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpIfIntCompareSlotFalse
+----------------------------------------------------------+-------------
+                                             0.02s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+         0     0%  1.11%      0.02s  0.25%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStructLiteralNamedFast
+                                             0.02s   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).arrayValueFromStructFieldValues
+----------------------------------------------------------+-------------
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallMemberArraySlot
+         0     0%  1.11%      0.01s  0.12%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).finishArrayReadSlotMemberFast
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.arraySlotIndexSmall
+----------------------------------------------------------+-------------
+                                             0.09s   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).invokeFunction
+         0     0%  1.11%      0.09s  1.11%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).runDetached
+                                             0.09s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+----------------------------------------------------------+-------------
+                                             0.09s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runDetached
+         0     0%  1.11%      0.09s  1.11%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+                                             0.04s 44.44% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallOpcode
+                                             0.02s 22.22% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execBinary
+                                             0.02s 22.22% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStructLiteralNamedFast
+                                             0.01s 11.11% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpOpcode
+----------------------------------------------------------+-------------
+                                             0.03s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCachedCallName
+         0     0%  1.11%      0.03s  0.37%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).tryInlineCachedCallNameDirectFromStack
+                                             0.03s   100% |   able/interpreter-go/pkg/interpreter.inlineParamCoercionUnnecessary
+----------------------------------------------------------+-------------
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).compareBytecodeCondition
+         0     0%  1.11%      0.01s  0.12%                | able/interpreter-go/pkg/interpreter.applyBinaryOperator
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.isNumericValue
+----------------------------------------------------------+-------------
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.arrayStructMetadataFromFieldValues
+         0     0%  1.11%      0.01s  0.12%                | able/interpreter-go/pkg/interpreter.arrayIndexFromValue
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.hostIntegerValue (inline)
+----------------------------------------------------------+-------------
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).finishArrayReadSlotMemberFast
+         0     0%  1.11%      0.01s  0.12%                | able/interpreter-go/pkg/interpreter.arraySlotIndexSmall
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.bytecodeRawIntegerValueInfo
+----------------------------------------------------------+-------------
+                                             0.02s   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).arrayValueFromStructFieldValues
+         0     0%  1.11%      0.02s  0.25%                | able/interpreter-go/pkg/interpreter.arrayStructMetadataFromFieldValues
+                                             0.01s 50.00% |   able/interpreter-go/pkg/interpreter.arrayIndexFromValue
+                                             0.01s 50.00% |   able/interpreter-go/pkg/interpreter.hostIntegerToInt64
+----------------------------------------------------------+-------------
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execBinary
+         0     0%  1.11%      0.01s  0.12%                | able/interpreter-go/pkg/interpreter.bytecodeDirectSameTypeSmallIntPair
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.bytecodeRawIntegerValueInfo
+----------------------------------------------------------+-------------
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execBinaryIntSlotConstRawFast
+         0     0%  1.11%      0.01s  0.12%                | able/interpreter-go/pkg/interpreter.bytecodeIntegerImmediateRawFast
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.bytecodeRawIntegerValueInfo
+----------------------------------------------------------+-------------
+                                             0.02s   100% |   able/interpreter-go/pkg/interpreter.hostIntegerValue
+         0     0%  1.11%      0.02s  0.25%                | able/interpreter-go/pkg/interpreter.bytecodeIntegerValue
+                                             0.02s   100% |   able/interpreter-go/pkg/interpreter.bytecodeRawIntegerValueInfo
+----------------------------------------------------------+-------------
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.arrayStructMetadataFromFieldValues
+         0     0%  1.11%      0.01s  0.12%                | able/interpreter-go/pkg/interpreter.hostIntegerToInt64
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.hostIntegerValue (inline)
+----------------------------------------------------------+-------------
+                                             0.01s 50.00% |   able/interpreter-go/pkg/interpreter.arrayIndexFromValue (inline)
+                                             0.01s 50.00% |   able/interpreter-go/pkg/interpreter.hostIntegerToInt64 (inline)
+         0     0%  1.11%      0.02s  0.25%                | able/interpreter-go/pkg/interpreter.hostIntegerValue
+                                             0.02s   100% |   able/interpreter-go/pkg/interpreter.bytecodeIntegerValue
+----------------------------------------------------------+-------------
+                                             0.03s   100% |   able/interpreter-go/pkg/interpreter.inlineParamCoercionUnnecessary
+         0     0%  1.11%      0.03s  0.37%                | able/interpreter-go/pkg/interpreter.inlineCoercionUnnecessaryBySimpleCheck
+                                             0.03s   100% |   able/interpreter-go/pkg/interpreter.bytecodeRawIntegerValueInfo
+----------------------------------------------------------+-------------
+                                             0.03s   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).tryInlineCachedCallNameDirectFromStack
+         0     0%  1.11%      0.03s  0.37%                | able/interpreter-go/pkg/interpreter.inlineParamCoercionUnnecessary
+                                             0.03s   100% |   able/interpreter-go/pkg/interpreter.inlineCoercionUnnecessaryBySimpleCheck
+----------------------------------------------------------+-------------
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.applyBinaryOperator
+         0     0%  1.11%      0.01s  0.12%                | able/interpreter-go/pkg/interpreter.isNumericValue
+                                             0.01s   100% |   able/interpreter-go/pkg/interpreter.bytecodeRawIntegerValueInfo
+----------------------------------------------------------+-------------
+                                             0.09s   100% |   main.runEntryWithMode
+         0     0%  1.11%      0.09s  1.11%                | main.executeEntry
+                                             0.09s   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).CallFunction
+----------------------------------------------------------+-------------
+                                             0.09s   100% |   runtime.main
+         0     0%  1.11%      0.09s  1.11%                | main.main
+                                             0.09s   100% |   main.run
+----------------------------------------------------------+-------------
+                                             0.09s   100% |   main.main
+         0     0%  1.11%      0.09s  1.11%                | main.run
+                                             0.09s   100% |   main.runEntry (inline)
+----------------------------------------------------------+-------------
+                                             0.09s   100% |   main.run (inline)
+         0     0%  1.11%      0.09s  1.11%                | main.runEntry
+                                             0.09s   100% |   main.runEntryWithMode
+----------------------------------------------------------+-------------
+                                             0.09s   100% |   main.runEntry
+         0     0%  1.11%      0.09s  1.11%                | main.runEntryWithMode
+                                             0.09s   100% |   main.executeEntry
+----------------------------------------------------------+-------------
+         0     0%  1.11%      0.09s  1.11%                | runtime.main
+                                             0.09s   100% |   main.main
+----------------------------------------------------------+-------------

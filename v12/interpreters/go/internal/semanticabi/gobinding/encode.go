@@ -5,7 +5,7 @@ import (
 	"math/big"
 
 	"able/interpreter-go/internal/semanticabi"
-	"able/interpreter-go/internal/semanticabi/heapmodel"
+	"able/interpreter-go/internal/semanticruntime"
 	"able/interpreter-go/pkg/runtime"
 )
 
@@ -48,8 +48,8 @@ func (e *encoder) value(value runtime.Value) (semanticabi.Cell, error) {
 			sign = 1
 			bigValue.Abs(bigValue)
 		}
-		_ = heapmodel.SetScalar(semanticabi.LayoutWideScalar, wide, "format", sign)
-		_ = heapmodel.SetBytes(semanticabi.LayoutWideScalar, wide, "payload", bigValue.Bytes())
+		_ = semanticruntime.SetScalar(semanticabi.LayoutWideScalar, wide, "format", sign)
+		_ = semanticruntime.SetBytes(semanticabi.LayoutWideScalar, wide, "payload", bigValue.Bytes())
 		id, err := e.snapshot.Heap.AllocateLayout(semanticabi.LayoutWideScalar, wide)
 		if err != nil {
 			return semanticabi.Cell{}, err
@@ -204,6 +204,6 @@ func (e *encoder) host(value runtime.Value) (semanticabi.Cell, error) {
 	return e.snapshot.Heap.Hosts().Cell(tag, id)
 }
 
-func heapSetBytes(layout uint16, values []heapmodel.FieldValue, name string, value []byte) error {
-	return heapmodel.SetBytes(layout, values, name, value)
+func heapSetBytes(layout uint16, values []semanticruntime.FieldValue, name string, value []byte) error {
+	return semanticruntime.SetBytes(layout, values, name, value)
 }

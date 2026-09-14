@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "kind": "corrected-opaque-host-strict-corpus-refresh",
+  "date": "2026-08-02",
+  "decision": "accept-correctness-and-interpreter-exclusion-no-performance-change",
+  "toolchain": {
+    "compiler_sha256": "27fc49d35262317ee4d686bb79f74f310dc30e828132af220ed64de2fe3d6391",
+    "go": "go version go1.26.5 linux/amd64"
+  },
+  "protocol": {
+    "applications": 66,
+    "compiler_arguments": [
+      "--no-fallbacks"
+    ],
+    "cpu_pool": "12-15",
+    "able_cohorts": 2,
+    "able_runs_per_cohort": 5,
+    "go_runs_per_application": 5,
+    "timed_process_timeout_seconds": 55,
+    "build_timeout_seconds": 90,
+    "gomemlimit": "1GiB",
+    "gogc": 50,
+    "workspace": "/var/tmp/able-v12-strict-corpus-refresh-20260802"
+  },
+  "verification": {
+    "able_processes": 660,
+    "go_processes": 330,
+    "verifier_failures": 0,
+    "timeouts": 0,
+    "complete_compiled_rows": 66,
+    "sudoku_masks_verified_runs": 10,
+    "tapelang_alphabet_verified_runs": 10,
+    "focused_harness_tests": 6
+  },
+  "dependency_audit": {
+    "graphs": 66,
+    "failures": 0,
+    "interpreter_dependencies": 0,
+    "default_dependency_count": 96,
+    "default_dependency_rows": 65,
+    "base64_dependency_count": 119
+  },
+  "artifacts": {
+    "generated_tree_bytes": 1877717344,
+    "binary_bytes": 882141456,
+    "minimum_binary_bytes": 8500264,
+    "maximum_binary_bytes": 22501536
+  },
+  "cleanup": {
+    "workspace_kib_removed": 14629264,
+    "workspace_removed": true,
+    "validation_pycache_removed": true,
+    "recoverable": false
+  },
+  "performance": {
+    "stable_rows": 47,
+    "rejected_noisy_rows": 19,
+    "stable_target_meets": 6,
+    "stable_faster_than_go": 5,
+    "cohort_spread_limit_percent": 15,
+    "target_meets": [
+      {
+        "benchmark": "json",
+        "able_seconds": 0.716,
+        "go_seconds": 1.6067,
+        "able_go_ratio": 0.44563390801020725
+      },
+      {
+        "benchmark": "quicksort",
+        "able_seconds": 1.943,
+        "go_seconds": 2.7157,
+        "able_go_ratio": 0.7154693080973599
+      },
+      {
+        "benchmark": "monte_carlo_pi",
+        "able_seconds": 0.179,
+        "go_seconds": 0.2173,
+        "able_go_ratio": 0.8237459733087897
+      },
+      {
+        "benchmark": "base64",
+        "able_seconds": 2.4669999999999996,
+        "go_seconds": 2.6798,
+        "able_go_ratio": 0.9205910888872302
+      },
+      {
+        "benchmark": "i_before_e",
+        "able_seconds": 0.061,
+        "go_seconds": 0.0626,
+        "able_go_ratio": 0.97444089456869
+      },
+      {
+        "benchmark": "binarytrees",
+        "able_seconds": 11.166,
+        "go_seconds": 11.1497,
+        "able_go_ratio": 1.001461922742316
+      }
+    ],
+    "rejected_rows": [
+      "backup_dedup",
+      "pidigits",
+      "mandelbrot",
+      "rms_norm",
+      "fixed_width_128",
+      "rational_series",
+      "wide_integer_records",
+      "document_audit",
+      "future_pipeline",
+      "await_channel_mux",
+      "mutex_await_journal",
+      "regex_stream_audit",
+      "config_validation_extraction",
+      "array_slice_window",
+      "dependency_plan",
+      "discrete_event_simulation",
+      "concurrent_policy_callbacks",
+      "concurrent_graph_visitors",
+      "sensor_calibration"
+    ]
+  },
+  "production_changes": [],
+  "stdlib_changed": false,
+  "wasm_changed": false,
+  "evidence": {
+    "go_reference": "v12/docs/perf-baselines/2026-08-02-corrected-opaque-host-strict-corpus-go-reference.json",
+    "preserved_compiled": "v12/docs/perf-baselines/2026-08-02-corrected-opaque-host-strict-corpus-preserved-compiled.json",
+    "record": "v12/docs/perf-baselines/2026-08-02-corrected-opaque-host-strict-corpus-refresh-retained.md"
+  },
+  "next": {
+    "tranche": "quiet-paired-compiled-target-guard-revalidation",
+    "applications": [
+      "binarytrees",
+      "fib",
+      "matrixmultiply",
+      "pidigits"
+    ],
+    "why": "Separate host contention from a real regression in established native-performance guards before selecting another optimization.",
+    "what": "Run a quiet preflight, rebuild strict interpreter-free products, and collect at least ten alternating verifier-backed Able/Go pairs before profiling any repeated regression.",
+    "importance": "Protects the strongest evidence that primitive Able kernels remain on native Go carriers and prevents noisy or stale data from driving compiler work."
+  }
+}

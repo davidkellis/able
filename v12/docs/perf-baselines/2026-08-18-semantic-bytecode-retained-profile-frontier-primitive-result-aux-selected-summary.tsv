@@ -1,0 +1,8 @@
+application	cpu_total_seconds	integer_result_aux_cpu_seconds	integer_result_aux_reach	alloc_total_bytes	clone_fields_bytes	new_fields_bytes	interpreter_box_cache_bytes	host_registry_update_bytes
+concurrent_audio_voices	6.92	0.16	yes	866157520	343455840	80758272	133822504	0
+concurrent_packet_codecs	5.40	0.03	yes	439527361	26742480	19926944	139905020	0
+concurrent_scene_tiles	2.11	0.03	yes	355362509	41424712	14159016	138750540	0
+concurrent_state_machines	0.80	0.02	yes-below-direct-sample-floor	165183483	0	0	107522716	0
+concurrent_stateful_pipeline	2.68	0.02	yes-below-direct-sample-floor	5755558608	35656304	60306024	141540476	5279697348
+concurrent_tree_folds	1.11	0.02	yes-below-direct-sample-floor	208019827	0	0	123776388	0
+aggregate	19.02	0.28	6/6	7785809308	447279336	175150256	785317644	5279697348

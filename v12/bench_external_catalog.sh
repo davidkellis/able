@@ -476,7 +476,7 @@ bench_external_program_args() {
     ""|compiled)
       workload_mode="compiled"
       ;;
-    bytecode|bytecode-prechecked|bytecode-runtime|treewalker)
+    bytecode|semantic-bytecode|bytecode-prechecked|bytecode-runtime|treewalker)
       workload_mode="interpreter"
       ;;
     *)
@@ -653,7 +653,7 @@ bench_external_logical_cpu_budget() {
           ;;
       esac
       ;;
-    bytecode|bytecode-prechecked|bytecode-runtime|treewalker)
+    bytecode|semantic-bytecode|bytecode-prechecked|bytecode-runtime|treewalker)
       printf '%s\n' "1"
       ;;
     *)

@@ -1,0 +1,360 @@
+{
+  "schema_version": 1,
+  "kind": "able-bytecode-single-owner-runtime-migration-dependency-plan",
+  "date": "2026-08-03",
+  "status": "complete",
+  "decision": "retain-source-current-single-owner-dependency-plan-admit-m0-foundation",
+  "production_execution_changed": false,
+  "production_implementation_retained": false,
+  "authority": {
+    "adr": "v12/design/bytecode-single-owner-runtime-migration-adr.md",
+    "plan": "v12/design/bytecode-single-owner-runtime-migration-plan.md",
+    "spec": "spec/full_spec_v12.md"
+  },
+  "invariants": [
+    "one semantic owner per interpreter instance",
+    "whole-instance selection before evaluation",
+    "no live frame or identity graph conversion",
+    "no ordinary call-return-loop-collection runtime.Value veneer",
+    "all Go crossings are structured effects, opaque host IDs, retained cell roots, or preflight-unsupported",
+    "strict compiled primitive and static Array carriers remain native Go",
+    "no compiler-to-interpreter dependency",
+    "no named-container or non-primitive nominal rule",
+    "no WASM work"
+  ],
+  "source_current": {
+    "runtime_values": {
+      "path": "v12/interpreters/go/pkg/runtime/values.go",
+      "sha256": "de4b20cbf7aba59ce58e265575aa40a17c984d1d6b5556655a5ecdb80b8f23fe",
+      "lines": 878
+    },
+    "runtime_environment": {
+      "path": "v12/interpreters/go/pkg/runtime/environment.go",
+      "sha256": "2419913e1a26bf7c3efa4fa1b3e23795290d70f2c910a0f0feb78cf2c8bdcaad",
+      "lines": 960
+    },
+    "interpreter": {
+      "path": "v12/interpreters/go/pkg/interpreter/interpreter.go",
+      "sha256": "01ab92a34561c3e7982d66c5d66dae00b0c3f8412ef0a8cc1642b7145699519f",
+      "lines": 978
+    },
+    "bytecode_vm_types": {
+      "path": "v12/interpreters/go/pkg/interpreter/bytecode_vm_types.go",
+      "sha256": "f6dbf296c8f28673546b03250f12eab1471227309e90e6c08e0db5c10147855f",
+      "lines": 420
+    },
+    "executor": {
+      "path": "v12/interpreters/go/pkg/interpreter/executor.go",
+      "sha256": "8305b83ecc9504360d9fe53a66c45771f0be1bbc91f968440d5b7b6defc68ef1",
+      "lines": 683
+    },
+    "extern_host": {
+      "path": "v12/interpreters/go/pkg/interpreter/extern_host.go",
+      "sha256": "00ac85aa275e416d482e78bc75f87c833695418fdb94dbddb3e36a805875cbe3",
+      "lines": 235
+    },
+    "compiler_bridge": {
+      "path": "v12/interpreters/go/pkg/compiler/bridge/bridge.go",
+      "sha256": "5e18be1d049451b69ff023317e1055c70b65ae7545d92991e94029327a1cbe95",
+      "lines": 902
+    },
+    "semantic_manifest": {
+      "path": "v12/interpreters/go/internal/semanticabi/manifest_generated.go",
+      "sha256": "352d5d7d82d54c6e5dc773c7314f2be76ebdffc0ee7914c66d41b2ad89d60851",
+      "lines": 222
+    },
+    "semantic_heap_model": {
+      "path": "v12/interpreters/go/internal/semanticabi/heapmodel/heap.go",
+      "sha256": "e85b2ae10141c5ef51af78bea8eeec5d1b60254c3cd0688d0adc1533197ba3bf",
+      "lines": 298
+    },
+    "test_only_go_binding": {
+      "path": "v12/interpreters/go/internal/semanticabi/gobinding/binding.go",
+      "sha256": "601e8c8f5a3d6b0f4a236e59bd7775bee5f5699b8e43aabe2b4e5d256b8628eb",
+      "lines": 137,
+      "live_path_allowed": false
+    },
+    "ledger_scopes": {
+      "bytecode_production": {
+        "file_count": 204,
+        "tree_sha256": "30cd93bc8f94e855a1dce4501bc2238476599515681388fac81e8b5b951d34c7"
+      },
+      "runtime_production": {
+        "file_count": 42,
+        "tree_sha256": "d1953739f4e1a2a3aa2a73dcef987bf7fa0c9550a0bfa5a4e5616a48aaf95487"
+      },
+      "shared_interpreter_semantics": {
+        "file_count": 141,
+        "tree_sha256": "8dfd95b0db1cd8aedff268d19b1fc47abf90a5724075a64e8d3270cfb2df0bc0"
+      },
+      "compiler_production": {
+        "file_count": 299,
+        "tree_sha256": "bcf4608263f402225385d3d4254779d5646b315051dc110ef373c89d6ef8fff0"
+      }
+    }
+  },
+  "kind_summary": {
+    "count": 31,
+    "immediate": 7,
+    "shared_heap": 20,
+    "host_registry": 4,
+    "unmapped": 0,
+    "duplicate_destinations": 0
+  },
+  "kinds": [
+    {"tag": 1, "name": "String", "class": "shared_heap", "destination": "String"},
+    {"tag": 2, "name": "Bool", "class": "immediate", "destination": "cell"},
+    {"tag": 3, "name": "Char", "class": "immediate", "destination": "cell"},
+    {"tag": 4, "name": "Nil", "class": "immediate", "destination": "cell"},
+    {"tag": 5, "name": "Void", "class": "immediate", "destination": "cell"},
+    {"tag": 6, "name": "Integer", "class": "immediate", "destination": "cell_or_WideScalar"},
+    {"tag": 7, "name": "Float", "class": "immediate", "destination": "cell"},
+    {"tag": 8, "name": "Array", "class": "shared_heap", "destination": "Array_and_SequenceStorage"},
+    {"tag": 9, "name": "HashMap", "class": "shared_heap", "destination": "HashMap_and_MapStorage"},
+    {"tag": 10, "name": "Hasher", "class": "shared_heap", "destination": "Hasher"},
+    {"tag": 11, "name": "Function", "class": "shared_heap", "destination": "Function"},
+    {"tag": 12, "name": "NativeFunction", "class": "host_registry", "destination": "capability_id"},
+    {"tag": 13, "name": "FunctionOverload", "class": "shared_heap", "destination": "FunctionOverload"},
+    {"tag": 14, "name": "StructDefinition", "class": "shared_heap", "destination": "StructDefinition"},
+    {"tag": 15, "name": "TypeRef", "class": "shared_heap", "destination": "TypeRef"},
+    {"tag": 16, "name": "StructInstance", "class": "shared_heap", "destination": "StructInstance"},
+    {"tag": 17, "name": "InterfaceDefinition", "class": "shared_heap", "destination": "InterfaceDefinition"},
+    {"tag": 18, "name": "InterfaceValue", "class": "shared_heap", "destination": "InterfaceValue"},
+    {"tag": 19, "name": "UnionDefinition", "class": "shared_heap", "destination": "UnionDefinition"},
+    {"tag": 20, "name": "Package", "class": "shared_heap", "destination": "Package"},
+    {"tag": 21, "name": "DynPackage", "class": "shared_heap", "destination": "DynPackage"},
+    {"tag": 22, "name": "DynRef", "class": "shared_heap", "destination": "DynRef"},
+    {"tag": 23, "name": "Error", "class": "shared_heap", "destination": "Error_and_ErrorContext"},
+    {"tag": 24, "name": "HostHandle", "class": "host_registry", "destination": "host_object_id"},
+    {"tag": 25, "name": "BoundMethod", "class": "shared_heap", "destination": "BoundMethod"},
+    {"tag": 26, "name": "NativeBoundMethod", "class": "host_registry", "destination": "capability_id"},
+    {"tag": 27, "name": "ImplementationNamespace", "class": "shared_heap", "destination": "ImplementationNamespace"},
+    {"tag": 28, "name": "Future", "class": "host_registry", "destination": "scheduler_host_id"},
+    {"tag": 29, "name": "Iterator", "class": "shared_heap", "destination": "Iterator_and_IteratorState"},
+    {"tag": 30, "name": "IteratorEnd", "class": "immediate", "destination": "cell"},
+    {"tag": 31, "name": "PartialFunction", "class": "shared_heap", "destination": "PartialFunction"}
+  ],
+  "ownership_domains": [
+    {
+      "name": "values_identity",
+      "destination": "semantic_cells_object_ids_single_heap_host_ids",
+      "current_owners": ["runtime.Value", "RawValue", "StructInstanceNativeBridge", "bytecode caches"],
+      "closing_stage": "M1_with_live_proof_M3"
+    },
+    {
+      "name": "collections",
+      "destination": "heap_collection_and_storage_objects",
+      "current_owners": ["ArrayState", "HashMapValue", "HasherValue", "IteratorValue callbacks"],
+      "closing_stage": "M1_with_live_proof_M3"
+    },
+    {
+      "name": "environments_closures",
+      "destination": "Environment_and_BindingCell_objects_plus_program_function_ids",
+      "current_owners": ["runtime.Environment", "FunctionValue.Closure", "package environments"],
+      "closing_stage": "M1_M2_with_live_proof_M3"
+    },
+    {
+      "name": "definitions_types",
+      "destination": "validated_program_image_tables",
+      "current_owners": ["AST pointers", "type expressions", "definition registries", "method tables"],
+      "closing_stage": "M2"
+    },
+    {
+      "name": "frames_control",
+      "destination": "cell_registers_slots_and_semantic_continuations",
+      "current_owners": ["bytecode stacks", "call frames", "raw sidecars", "loop frames", "ensure frames", "evalState"],
+      "closing_stage": "M3_bytecode_M5_treewalker"
+    },
+    {
+      "name": "errors_cleanup",
+      "destination": "Error_ErrorContext_and_unwind_cleanup_continuations",
+      "current_owners": ["raise stack", "Go signals", "diagnostic AST call stack", "iterator finalizers"],
+      "closing_stage": "M3"
+    },
+    {
+      "name": "host_roots_effects",
+      "destination": "capability_ids_host_ids_structured_effects_and_enumerated_retained_cells",
+      "current_owners": ["native functions", "extern plugins", "futures", "channels", "mutexes", "files", "processes", "compiled yield"],
+      "closing_stage": "M3_scalar_effects_M4_complete"
+    }
+  ],
+  "dependency_graph": {
+    "edges": [
+      ["pkg/ast", "internal/semanticabi/flow"],
+      ["internal/semanticabi", "internal/semanticabi/flow"],
+      ["internal/semanticabi", "internal/semanticruntime"],
+      ["internal/semanticruntime", "pkg/interpreter"],
+      ["pkg/runtime", "pkg/interpreter"],
+      ["pkg/runtime", "pkg/compiler/bridge"]
+    ],
+    "forbidden_edges": [
+      "internal/semanticabi -> pkg/runtime|pkg/interpreter|pkg/compiler",
+      "internal/semanticruntime -> pkg/runtime|pkg/interpreter|pkg/compiler",
+      "pkg/runtime -> internal/semanticruntime",
+      "pkg/compiler|pkg/compiler/bridge -> pkg/interpreter",
+      "pkg/compiler/bridge -> internal/semanticruntime before separately reviewed ingress",
+      "production -> internal/semanticabi/gobinding"
+    ],
+    "acyclic": true
+  },
+  "crossing_dispositions": [
+    "eliminated_inside_instance",
+    "copied_structured_effect_payload",
+    "opaque_host_id",
+    "retained_semantic_cell_root",
+    "preflight_unsupported"
+  ],
+  "migration_stages": [
+    {
+      "id": "M0",
+      "name": "production-neutral-instance-contract",
+      "admitted": true,
+      "production_execution": false,
+      "entails": [
+        "new AST-free internal/semanticruntime package",
+        "generated 31-kind and seven-domain ownership manifest",
+        "source-drift and forbidden-import tests"
+      ],
+      "prohibited": ["heap execution", "opcode dispatch", "CLI selector", "runtime changes", "interpreter changes", "compiler changes"],
+      "rollback": "delete the unreferenced package and generator input/output"
+    },
+    {
+      "id": "M1",
+      "name": "promote-single-heap-and-roots",
+      "admitted": false,
+      "depends_on": ["M0"],
+      "entails": ["promote rather than copy heapmodel", "Instance heap/host/root/capability ownership"],
+      "rollback": "restore model package layout; production remains unchanged"
+    },
+    {
+      "id": "M2",
+      "name": "complete-and-freeze-program-image",
+      "admitted": false,
+      "depends_on": ["M1"],
+      "entails": ["all functions and definitions lowered before start", "AST-free execution IDs", "capability and feature preflight"],
+      "rollback": "remove shadow image construction; production remains unchanged"
+    },
+    {
+      "id": "M3",
+      "name": "opt-in-whole-instance-bytecode",
+      "admitted": false,
+      "depends_on": ["M2"],
+      "entails": ["mutually exclusive semantic bytecode instance", "all seven domains for admitted subset", "scalar and byte structured effects"],
+      "rollback": "remove live opt-in and select a fresh legacy instance before evaluation"
+    },
+    {
+      "id": "M4",
+      "name": "complete-host-dynamic-and-concurrency-effects",
+      "admitted": false,
+      "depends_on": ["M3"],
+      "entails": ["extern effect ABI", "future/channel/mutex/cancellation IDs and roots", "compiled dynamic scalar ingress"],
+      "rollback": "pre-start legacy selection for unsupported capabilities"
+    },
+    {
+      "id": "M5",
+      "name": "treewalker-same-owner",
+      "admitted": false,
+      "depends_on": ["M4"],
+      "entails": ["treewalker consumes same Instance", "legacy remains separate test oracle only"],
+      "rollback": "construct a fresh legacy treewalker instance"
+    },
+    {
+      "id": "M6",
+      "name": "default-cutover-and-backend-admission",
+      "admitted": false,
+      "depends_on": ["M5"],
+      "entails": ["66-application gate", "default selection", "later backend may reuse but not redefine ABI"],
+      "rollback": "legacy remains default until all gates pass"
+    }
+  ],
+  "whole_instance_boundary": {
+    "selection_time": "after complete image and capability preflight, before declaration evaluation",
+    "mutable_for_instance_lifetime": false,
+    "mid_instance_fallback": false,
+    "live_frame_conversion": false,
+    "live_identity_graph_conversion": false,
+    "unsupported_behavior": "construct a fresh legacy instance before evaluation"
+  },
+  "governing_applications": [
+    {
+      "name": "fixed_width_128",
+      "path": "v12/examples/benchmarks/fixed_width_128/fixed_width_128.able",
+      "sha256": "330ce59771b6dc41a1c147c53d82bb65b43d9a09c018d11ee527c1431a829f0e",
+      "coverage": ["wide_integer", "nominal_definition", "nominal_instance", "calls", "identity"]
+    },
+    {
+      "name": "array_slice_window",
+      "path": "v12/examples/benchmarks/array_slice_window/array_slice_window.able",
+      "sha256": "64c65a525023e5fc7000f13b9d36875716b7d8b936060fede904381b58156b4e",
+      "coverage": ["array_mutation", "aliasing", "iterator", "match", "raise_rescue_cleanup", "control"]
+    },
+    {
+      "name": "distance_field",
+      "path": "v12/examples/benchmarks/distance_field/distance_field.able",
+      "sha256": "80f96ee942dafbf81b7e09edfc3410c3af37ed3190357fcf77c5d9641a30cf88",
+      "coverage": ["f64", "loops", "hypot_host_effect", "print_host_effect"]
+    },
+    {
+      "name": "future_await_race",
+      "path": "v12/examples/benchmarks/future_await_race/future_await_race.able",
+      "sha256": "7950a425ac6225a577d7c234395ee4293d5c89c2ddfcb19fd87732e8d4d0335b",
+      "coverage": ["future", "await", "channel", "cancellation", "scheduler"],
+      "required_from_stage": "M4"
+    }
+  ],
+  "gates": {
+    "M0": ["31 kinds exactly once", "seven domains exactly once", "reproducible generation", "forbidden imports absent", "tests below 60 seconds"],
+    "M1": ["codec/heap/binding conformance", "cycle and stale-ID checks", "enumerated roots", "no production runtime import", "no execution entry point"],
+    "M2": ["deterministic validated image", "complete feature census", "no dropped function", "no execution-time AST lookup", "four shadow applications"],
+    "M3": ["treewalker and legacy bytecode parity", "zero ordinary conversions", "declared host effects only", "five balanced pairs", "no row regression", "at least 10 percent governing target-excess reduction"],
+    "M4": ["scheduler/cancellation/cleanup parity", "host-root leak checks", "four application verifiers", "five balanced pairs", "zero ordinary conversions", "no row regression", "at least 25 percent governing target-excess reduction"],
+    "M5": ["shared fixtures", "broad stdlib", "no mixed roots", "each test below 60 seconds"],
+    "M6": ["all 66 bytecode applications", "at least 50 percent aggregate target-excess reduction before default", "release target at most 1.052632x relevant Python/Ruby target"]
+  },
+  "resource_budget": {
+    "workspace_root": "/var/tmp",
+    "serialized": true,
+    "busy_cpu_preflight": false,
+    "gomaxprocs": 2,
+    "gomemlimit": "2GiB",
+    "memory_ceiling": "3GiB",
+    "swap_ceiling": "6GiB",
+    "max_source_file_lines": 999,
+    "max_individual_test_seconds": 60
+  },
+  "admission": {
+    "runtime_kinds_mapped": 31,
+    "runtime_kinds_total": 31,
+    "ownership_domains_mapped": 7,
+    "ownership_domains_total": 7,
+    "production_stage_admitted": "M0",
+    "later_stages_admitted": false
+  },
+  "verification": {
+    "architecture_budget_check_passed": true,
+    "semantic_abi_packages_checked": 9,
+    "generated_manifest_check_passed": true,
+    "generated_flow_check_passed": true,
+    "generated_heap_check_passed": true,
+    "generated_binding_check_passed": true,
+    "rejected_live_pilot_guard_passed": true,
+    "closure_ledger_check_passed": true,
+    "architecture_chain_check_passed": true,
+    "kind_domain_stage_assertions_passed": true,
+    "source_hash_validation_passed": true,
+    "governing_application_hash_validation_passed": true,
+    "git_diff_check_passed": true
+  },
+  "cleanup": {
+    "disk_backed_workspace_kib_before_removal": 145704,
+    "workspace_removed": true,
+    "direct_ram_backed_tmp_able_directories_remaining": 0,
+    "recoverable": false
+  },
+  "next": {
+    "kind": "implement-M0-production-neutral-semanticruntime-contract",
+    "why": "The dependency plan is complete; the smallest safe code step is a checked ownership contract with no execution path.",
+    "entails": "Add an AST-free internal/semanticruntime package and generated 31-kind/seven-domain ownership manifest, with source-drift and forbidden-import tests; do not change interpreter, runtime, compiler, CLI, heap execution, or dispatch.",
+    "importance": "This makes one-owner and acyclic-package rules mechanically enforceable before any production state can cross the boundary."
+  }
+}

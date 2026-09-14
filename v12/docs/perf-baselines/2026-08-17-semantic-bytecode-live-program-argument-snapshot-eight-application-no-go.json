@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "date": "2026-08-17",
+  "decision": "rejected_and_removed",
+  "candidate": "live executor-owned semantic program-argument snapshot",
+  "candidate_semantics": {
+    "copied_before_image_preparation": true,
+    "image_cache_argument_independent": true,
+    "direct_semantic_string_allocation": true,
+    "fresh_semantic_array_per_read": true,
+    "immutable_string_identity_shared": true,
+    "complete_root_cleanup": true,
+    "post_start_fallback": false,
+    "runtime_value_conversion": false,
+    "legacy_owner_import": false
+  },
+  "candidate_verification": {
+    "lifecycle_runs": 3,
+    "cli_selection_runs": 3,
+    "direct_semantic_selection_with_explicit_arguments": true,
+    "cache_miss_then_hit_with_different_arguments": true,
+    "post_start_failure_remained_semantic": true,
+    "focused_runtime_elapsed_seconds": 8.907,
+    "focused_cli_elapsed_seconds": 4.765
+  },
+  "broad_gate": {
+    "projected_applications": 8,
+    "executor_prepared": 0,
+    "executor_rejected": 8,
+    "new_semantic_selections": 0,
+    "performance_ab_due": false,
+    "candidate_inventory_runs": 3,
+    "candidate_inventory_rows_encoded_bytes": 2212,
+    "candidate_inventory_rows_sha256": "0bd2a1f50977179f576ea93d704dbf7e274f8c955e8304442466636977415488",
+    "next_first_error_counts": {
+      "args/0": 4,
+      "with_capacity/1": 4
+    },
+    "rows": [
+      {"application": "concurrent_audio_voices", "first_error": "semanticruntime: executor preflight: function main: unresolved call target args/0"},
+      {"application": "concurrent_graph_visitors", "first_error": "semanticruntime: executor preflight: function build_graph: unresolved call target with_capacity/1"},
+      {"application": "concurrent_packet_codecs", "first_error": "semanticruntime: executor preflight: function build_delta_stream: unresolved call target with_capacity/1"},
+      {"application": "concurrent_scene_tiles", "first_error": "semanticruntime: executor preflight: function main: unresolved call target args/0"},
+      {"application": "concurrent_state_machines", "first_error": "semanticruntime: executor preflight: function main: unresolved call target args/0"},
+      {"application": "concurrent_stateful_pipeline", "first_error": "semanticruntime: executor preflight: function main: unresolved call target args/0"},
+      {"application": "concurrent_tree_folds", "first_error": "semanticruntime: executor preflight: function build_tree: unresolved call target with_capacity/1"},
+      {"application": "versioned_telemetry_pipeline", "first_error": "semanticruntime: executor preflight: function TelemetryWindow<T>.with_capacity: unresolved call target with_capacity/1"}
+    ]
+  },
+  "restored_state": {
+    "live_candidate_code_retained": false,
+    "semanticruntime_elapsed_seconds": 28.142,
+    "focused_cli_elapsed_seconds": 3.204,
+    "focused_snapshot_elapsed_seconds": 3.055,
+    "restored_cli_sha256": "5da00e421c897572a3d7339ff88e1c745ac7b5bf824f1e58b8f07e6785b1b886",
+    "preserved_baseline_cli_sha256": "5da00e421c897572a3d7339ff88e1c745ac7b5bf824f1e58b8f07e6785b1b886",
+    "exact_binary_restore": true
+  },
+  "invalidation": {
+    "architecture_projection_stopped_at_first_executor_error": true,
+    "prior_eight_application_admission_projection_valid": false,
+    "next_production_neutral_owner": "general program-image static call association"
+  }
+}

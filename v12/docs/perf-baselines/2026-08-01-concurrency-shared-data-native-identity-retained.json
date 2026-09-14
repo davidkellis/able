@@ -1,0 +1,182 @@
+{
+  "kind": "able-concurrency-shared-data-native-identity-retained",
+  "schema_version": 1,
+  "date": "2026-08-01",
+  "decision": "retain-race-free-contract-and-native-nominal-identity-bridge",
+  "contract": {
+    "task_boundary_aliasing": "spawn, Channel, and Future observation preserve ordinary Able aliases and do not implicitly copy, freeze, move, transfer, or box values",
+    "ownership": "conventional; Able v12 has no move, borrow, or runtime ownership enforcement",
+    "data_race": "unordered conflicting access is a programming error with unspecified behavior",
+    "guarantee": "data-race-free execution is sequentially consistent with happens-before"
+  },
+  "implementation": {
+    "native_carrier": "generated Go nominal pointer",
+    "semantic_view": "runtime.StructInstanceValue",
+    "bridge_shape": "methods on each eligible generated native nominal type",
+    "per_instance_closures": 0,
+    "implicit_copy": false,
+    "runtime_ownership_check": false,
+    "interpreter_fallback": false,
+    "kernel_runtime_service_structs_changed": false,
+    "kernel_runtime_service_structs_excluded_from_bridge": [
+      "HashMap",
+      "Channel",
+      "Mutex",
+      "AwaitWaker",
+      "AwaitRegistration"
+    ]
+  },
+  "correctness_fixture": {
+    "path": "v12/fixtures/exec/12_10_shared_reference_happens_before",
+    "engines": ["treewalker", "bytecode", "compiled-strict"],
+    "expected_stdout": ["received 42", "shared 43"],
+    "properties": [
+      "Channel receive observes the same Box identity",
+      "Future terminal observation publishes the worker's post-send write",
+      "receiver mutation remains visible through the original alias"
+    ]
+  },
+  "measurement": {
+    "host": "linux-amd64",
+    "go_version": "go1.26.5",
+    "cpu_affinity": "12-15",
+    "gomaxprocs": 4,
+    "gogc": 50,
+    "gomemlimit": "1GiB",
+    "public_verifier": true,
+    "paired_alternating_launches": {
+      "concurrent_event_routing": {
+        "pairs": 500,
+        "baseline_mean_seconds": 0.013987134916,
+        "candidate_mean_seconds": 0.013361349296,
+        "candidate_vs_baseline_percent": -4.47400860689603,
+        "mean_pair_delta_seconds": -0.00062578562
+      },
+      "concurrent_graph_visitors": {
+        "pairs": 500,
+        "baseline_mean_seconds": 0.007082950138,
+        "candidate_mean_seconds": 0.00706620534,
+        "candidate_vs_baseline_percent": -0.23640993757905182,
+        "mean_pair_delta_seconds": -0.000016744798
+      },
+      "concurrent_packet_codecs": {
+        "pairs": 1000,
+        "baseline_mean_seconds": 0.006689911745,
+        "candidate_mean_seconds": 0.006796854488,
+        "candidate_vs_baseline_percent": 1.5985673216082352,
+        "mean_pair_delta_seconds": 0.000106942743
+      },
+      "geometric_candidate_vs_baseline_percent": -1.0702141755203454
+    },
+    "main_phase_allocation_samples_per_variant": 10,
+    "main_phase_allocations": {
+      "concurrent_event_routing": {
+        "baseline_bytes_mean": 4227887.2,
+        "candidate_bytes_mean": 4162940.8,
+        "bytes_percent": -1.5361431591647046,
+        "baseline_objects_mean": 70742.1,
+        "candidate_objects_mean": 66644.1,
+        "objects_percent": -5.792872985110709
+      },
+      "concurrent_graph_visitors": {
+        "baseline_bytes_mean": 803944.0,
+        "candidate_bytes_mean": 803948.8,
+        "bytes_percent": 0.0005970565114088444,
+        "baseline_objects_mean": 38698.5,
+        "candidate_objects_mean": 38698.5,
+        "objects_percent": 0.0
+      },
+      "concurrent_packet_codecs": {
+        "baseline_bytes_mean": 567112.0,
+        "candidate_bytes_mean": 567160.0,
+        "bytes_percent": 0.008463936576896813,
+        "baseline_objects_mean": 16620.1,
+        "candidate_objects_mean": 16620.4,
+        "objects_percent": 0.0018050432909699765
+      }
+    },
+    "binary_size": {
+      "concurrent_event_routing": {
+        "baseline_bytes": 15010976,
+        "candidate_bytes": 15103936,
+        "percent": 0.6192801853790231
+      },
+      "concurrent_graph_visitors": {
+        "baseline_bytes": 13704808,
+        "candidate_bytes": 13791480,
+        "percent": 0.6324203885234914
+      },
+      "concurrent_packet_codecs": {
+        "baseline_bytes": 12740160,
+        "candidate_bytes": 12820824,
+        "percent": 0.6331474643960444
+      },
+      "geometric_percent": 0.6282824776418838
+    }
+  },
+  "artifact_sha256": {
+    "baseline_compiler": "da4c70e5f34160196fcae536c055d32ba35671db837dabe9d5c09d55440c4ed7",
+    "candidate_compiler": "55c1f581c3c5a5ba0a08df711c4a7f05d65a65b290ddb957ed0f5eddda342695",
+    "spec": "2dbcd78914900066394fb363ecd9a66182504a056aa7e1834b0c510b04c411c1",
+    "baseline_event_routing": "c8d18992d705a7e5298d2e86a9fe6d7cebe48c217eb8fb503f4a5480c386f9e6",
+    "candidate_event_routing": "2f27e7ecfe201ce27481f4919c08dbaca617085d99ade7b096ab7f483489b998",
+    "baseline_graph_visitors": "d77199d473a898e95292854a04a88f611f105b060dcd94434f4ee9775f18a6ce",
+    "candidate_graph_visitors": "9426d32262e88f5135cde29fca71e32bbd09c4edf200e5f17832ce333155d249",
+    "baseline_packet_codecs": "cacfde2a50781ea507c59031b23773084629ea9075bb1de552a5663b41dd3dd7",
+    "candidate_packet_codecs": "40e3f4d56258d876f7e4dc78c7c959fc79ae1ae5c366467d819c8171f957b08c"
+  },
+  "closed_routes": [
+    "implicit task-boundary copies",
+    "runtime ownership enforcement",
+    "named-container or non-primitive nominal special cases",
+    "broad execution-context ABI changes",
+    "interpreter or GC ballast removal",
+    "WASM work"
+  ],
+  "verification": {
+    "default_v12_gate": "pass",
+    "seeded_exec_fixtures": 284,
+    "fixture_directories": 285,
+    "compiler_short_batches": 87,
+    "compiler_release_lane": "pass-before-final-kernel-value-exemption-narrowing",
+    "compiler_core_batches": 34,
+    "compiler_fallback_audit_batches": 128,
+    "compiler_exec_fixture_batches": 128,
+    "compiler_strict_dispatch_batches": 128,
+    "compiler_interface_lookup_batches": 128,
+    "compiler_boundary_audit_batches": 128,
+    "largest_final_default_batch_seconds": 48.453,
+    "final_affected_kernel_value_fixtures": [
+      "04_07_06_alias_reexport_methods_impls",
+      "06_12_03_stdlib_numeric_ratio_divmod",
+      "06_12_20_stdlib_math_core_numeric",
+      "14_02_hash_eq_primitives"
+    ],
+    "final_affected_kernel_value_audits": [
+      "compiled execution",
+      "fallback freedom",
+      "strict dispatch",
+      "interface lookup",
+      "boundary markers"
+    ],
+    "final_affected_kernel_value_audits_status": "pass",
+    "over_minute_release_aggregates_seconds": [76.948, 69.735],
+    "largest_isolated_constituent_seconds": [21.30, 15.63],
+    "individual_test_over_one_minute": false,
+    "performance_evidence_closures_current": 23,
+    "performance_evidence_closures_invalidated": 0,
+    "architecture_nodes_current": 5
+  },
+  "cleanup": {
+    "owned_workspace_kib_before_removal": 26738624,
+    "owned_workspace": "/var/tmp/able-v12-race-ownership-20260801",
+    "owned_inventory": "/var/tmp/able-concurrency-inventory.txt",
+    "final_measurement_workspace_kib_before_removal": 3250812,
+    "final_measurement_workspace": "/var/tmp/able-v12-concurrency-final-20260801",
+    "final_guard_workspace_kib_before_removal": 144312,
+    "final_guard_workspace": "/var/tmp/able-v12-concurrency-final-guard-20260801",
+    "total_owned_workspace_kib_before_removal": 30133748
+  },
+  "stdlib_changed": false,
+  "wasm_changed": false
+}

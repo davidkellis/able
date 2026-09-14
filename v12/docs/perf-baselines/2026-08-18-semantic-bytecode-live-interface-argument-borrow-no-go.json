@@ -1,0 +1,59 @@
+{
+  "date": "2026-08-18",
+  "decision": "reject-and-remove-live-interface-argument-borrow",
+  "production_changed": false,
+  "baseline_binary_sha256": "984c68b8195fd4d431bb9394e6a8e99e563bfcc6f5ff8ca95630cd2497f1354b",
+  "candidate_binary_sha256": "31423d84518c6dd32ea1b678d0c2ccdf13d65f472de376447209df76f5d1edb5",
+  "restored_binary_sha256": "984c68b8195fd4d431bb9394e6a8e99e563bfcc6f5ff8ca95630cd2497f1354b",
+  "settings": {
+    "cpu": 15,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "timeout_seconds": 120,
+    "timing_pairs_per_application": 10,
+    "allocation_profiles_per_binary_application": 3,
+    "workspace": "/var/tmp/able-v12-interface-argument-borrow-live-20260818"
+  },
+  "processes": {
+    "warmups": 12,
+    "excluded_coarse_timing": 120,
+    "authoritative_timing": 120,
+    "allocation_profiles": 36,
+    "total_selected_and_verified": 288
+  },
+  "evidence": {
+    "excluded_coarse_timing_sha256": "2f217c8da43568508f586ddfc5c14f2a24d3e8fe4d53c590e0789fa20174abc0",
+    "authoritative_timing_sha256": "92c836cc3be57bc7131631bc3c1d13a7807f09c29fc95a2cefe2a08b4c589bb1",
+    "allocation_run_table_sha256": "f8cdcd80378169e860b7865b56e907bb15862564da1f05c6742c1877a0b10654",
+    "merged_allocation_manifest_sha256": "2849e4760729de354ccd8e38533073ac9bac29940e0d52411d3552efef2e88b3"
+  },
+  "timing": [
+    {"application":"concurrent_audio_voices","baseline_mean_seconds":1.544759632,"candidate_mean_seconds":1.545997754,"delta_percent":0.0801,"wins":4,"rss_delta_percent":1.7915},
+    {"application":"concurrent_packet_codecs","baseline_mean_seconds":1.199590397,"candidate_mean_seconds":1.202067567,"delta_percent":0.2065,"wins":3,"rss_delta_percent":-0.4369},
+    {"application":"concurrent_scene_tiles","baseline_mean_seconds":0.509005267,"candidate_mean_seconds":0.509943141,"delta_percent":0.1843,"wins":5,"rss_delta_percent":-0.1502},
+    {"application":"concurrent_state_machines","baseline_mean_seconds":0.221314513,"candidate_mean_seconds":0.220343133,"delta_percent":-0.4389,"wins":6,"rss_delta_percent":-0.6517},
+    {"application":"concurrent_stateful_pipeline","baseline_mean_seconds":0.636824753,"candidate_mean_seconds":0.639667371,"delta_percent":0.4464,"wins":3,"rss_delta_percent":-0.5938},
+    {"application":"concurrent_tree_folds","baseline_mean_seconds":0.299524964,"candidate_mean_seconds":0.299841185,"delta_percent":0.1056,"wins":4,"rss_delta_percent":0.8692}
+  ],
+  "timing_geomean_delta_percent": 0.096966,
+  "timing_candidate_wins": 25,
+  "timing_total_pairs": 60,
+  "rss_geomean_delta_percent": 0.134023,
+  "allocation": [
+    {"application":"concurrent_audio_voices","baseline_total_mib":591.25,"candidate_total_mib":610.42,"delta_percent":3.2423,"direct_copy_baseline_mib":13.5,"direct_copy_candidate_mib":0},
+    {"application":"concurrent_packet_codecs","baseline_total_mib":302.06,"candidate_total_mib":283.97,"delta_percent":-5.9889,"direct_copy_baseline_mib":3.0,"direct_copy_candidate_mib":0},
+    {"application":"concurrent_scene_tiles","baseline_total_mib":259.71,"candidate_total_mib":273.47,"delta_percent":5.2982,"direct_copy_baseline_mib":3.0,"direct_copy_candidate_mib":0},
+    {"application":"concurrent_state_machines","baseline_total_mib":88.04,"candidate_total_mib":85.40,"delta_percent":-2.9986,"direct_copy_baseline_mib":null,"direct_copy_candidate_mib":null},
+    {"application":"concurrent_stateful_pipeline","baseline_total_mib":3286.11,"candidate_total_mib":3238.04,"delta_percent":-1.4628,"direct_copy_baseline_mib":6.0,"direct_copy_candidate_mib":0},
+    {"application":"concurrent_tree_folds","baseline_total_mib":167.40,"candidate_total_mib":161.90,"delta_percent":-3.2855,"direct_copy_baseline_mib":null,"direct_copy_candidate_mib":null}
+  ],
+  "allocation_geomean_delta_percent": -0.942385,
+  "verification": {
+    "focused_candidate_count": 3,
+    "focused_candidate_seconds": 3.791,
+    "semanticruntime_seconds": 73.447,
+    "cmd_able_seconds": 51.866,
+    "focused_restored_seconds": 1.175
+  },
+  "next": "model an immutable program-image index for static nominal owner/member normalization before any live change"
+}

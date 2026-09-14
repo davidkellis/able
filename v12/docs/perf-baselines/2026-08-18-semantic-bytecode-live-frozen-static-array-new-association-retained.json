@@ -1,0 +1,127 @@
+{
+  "kind": "semantic-bytecode-live-frozen-static-array-new-association",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "retained",
+  "production_changes_retained": true,
+  "test_changes_retained": true,
+  "stdlib_changes": false,
+  "semantic_abi_changes": false,
+  "compiler_changes": false,
+  "legacy_runtime_changes": false,
+  "language_changes": false,
+  "dependency_changes": false,
+  "wasm_changes": false,
+  "association": {
+    "package": "able.kernel",
+    "owner": "Array",
+    "name": "new",
+    "arity": 0,
+    "image_kind": "imported",
+    "program_placeholder_kind": "builtin",
+    "requires_exact_source": true,
+    "requires_zero_flags": true,
+    "requires_no_dynamic_capability_interface_or_constraint_metadata": true,
+    "requires_normalized_static_array_owner_identity": true,
+    "requires_unique_nominal_member": true,
+    "requires_function_package_name_arity_and_array_return": true,
+    "alias_and_reexport_normalization": true,
+    "with_capacity_admitted": false,
+    "named_container_rule": false,
+    "non_primitive_nominal_rule": false,
+    "application_rule": false,
+    "benchmark_rule": false
+  },
+  "seven_family_admission": {
+    "applications": 7,
+    "distinct_families": 7,
+    "prepared_count": 7,
+    "array_new_associations_per_application": 4,
+    "canonical_bytes": 822,
+    "canonical_sha256": "0c9bddb72a0057989de10fc0860eb420506af4855e8f5bae633832f6a2a02ab0",
+    "live_frontier_bytes": 661,
+    "live_frontier_sha256": "7483f7132bef3f79f85bc040f4625e96f43afff32600dd36a0b0df30dbd99a45",
+    "filesystem_features_declared_only": true,
+    "applications_executed": false,
+    "verifier_or_performance_claim": false
+  },
+  "broader_factory_trial": {
+    "retained": false,
+    "candidate": "Array.with_capacity/1",
+    "prepared_applications": 8,
+    "selected_functions": 22,
+    "graph_execution": "runtime-error",
+    "graph_error": "Array index 15 outside length 15",
+    "final_containment": "with_capacity/1 remains unresolved and preflight-rejected",
+    "named_container_fix_added": false
+  },
+  "production_files": {
+    "association": {
+      "path": "internal/semanticruntime/executor_static_array_association.go",
+      "lines": 94,
+      "sha256": "734f5ea1636952b5868a2bf6a65381153dc6c3d38f751cb23eb6ac004cf71128"
+    },
+    "dispatch": {
+      "path": "internal/semanticruntime/executor_dispatch.go",
+      "lines": 636,
+      "sha256": "c84f1748befaa439699a6be52664fd012b0571cf2be675f299dac8ce874f9bec"
+    }
+  },
+  "test_files": {
+    "adversarial_association": {
+      "path": "internal/semanticruntime/executor_static_array_association_test.go",
+      "lines": 186,
+      "sha256": "fcaebac308499e2dfd8a6fd208c5f339f5ff41f22d3e0c9e4e43c755b81ae7c5"
+    },
+    "seven_family_frontier": {
+      "path": "internal/semanticruntime/string_to_builtin_admission_feasibility_test.go",
+      "lines": 509,
+      "sha256": "1017cac13b5229b02f2b9257eac70dc17f6462945688551d6c3a8b2a22edc514"
+    },
+    "eight_application_containment": {
+      "path": "internal/semanticruntime/executor_static_call_association_inventory_test.go",
+      "lines": 462,
+      "sha256": "f079bccefb04fc5fd874ce6b513a6a3292c4ebf4464603bf7927d4ccaacff987"
+    }
+  },
+  "verification": {
+    "focused_repetitions": 3,
+    "focused_test_seconds": 46.416,
+    "focused_wall_seconds": 47.01,
+    "focused_peak_rss_kb": 197800,
+    "governing_repetitions": 3,
+    "governing_test_seconds": 90.935,
+    "governing_wall_seconds": 91.53,
+    "governing_peak_rss_kb": 195500,
+    "full_semanticruntime_test_seconds": 105.689,
+    "full_semanticruntime_wall_seconds": 106.29,
+    "full_semanticruntime_peak_rss_kb": 197700,
+    "semanticabi_test_seconds": 0.002,
+    "programlower_test_seconds": 58.240,
+    "semanticabi_programlower_wall_seconds": 60.05,
+    "semanticabi_programlower_peak_rss_kb": 118792,
+    "full_cmd_able_test_seconds": 72.667,
+    "full_cmd_able_wall_seconds": 108.04,
+    "full_cmd_able_peak_rss_kb": 753812,
+    "final_binary_bytes": 50834680,
+    "final_binary_sha256": "c95dc82e84cfd6042eb496f9ff1877ccc555297f0ad331d465cd7e85a649be66",
+    "binary_growth_bytes": 9576,
+    "binary_growth_percent": 0.018841,
+    "final_build_wall_seconds": 2.58,
+    "final_build_peak_rss_kb": 426920,
+    "all_commands_swaps": 0
+  },
+  "resource_controls": {
+    "cpu_affinity": 2,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "tmpdir": "/var/tmp",
+    "disposable_scratch_removed": true
+  },
+  "next": {
+    "tranche": "general Array.with_capacity/1 semantic correctness feasibility",
+    "reason": "the structurally exact broader association changes graph visitors from safe preflight rejection to a native Array bounds failure",
+    "entails": "keep the call fail-closed; trace capacity, length, argument carrier, nominal-field, and future ownership across graph visitors and at least two unlike static-Array programs; compare canonical runtimes and retain only a general primitive/static-Array correction with no named-container or application rule",
+    "importance": "safe pre-start selection is a correctness prerequisite and the correction can unlock native capacity-backed Arrays before filesystem-dependent application execution"
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "kind": "semantic-bytecode-string-to-builtin-feasibility",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "go-seven-application-admission-authorizes-live-dependency-sequence",
+  "production_changes_retained": false,
+  "test_changes_retained": true,
+  "stdlib_changes": false,
+  "language_changes": false,
+  "wasm_changes": false,
+  "primitive_contract": {
+    "signature": "Array<u8> -> String",
+    "accepted_carrier": "semantic Array of direct immediate u8 cells",
+    "fresh_string_per_success": true,
+    "utf8_validation": true,
+    "input_mutation_isolation": true,
+    "failure_output_allocations": 0,
+    "ordinary_crossings": 0,
+    "host_crossings": 0,
+    "retained_hosts": 0,
+    "failure_guards": [
+      "arity",
+      "wrong tag or layout",
+      "malformed or released Array",
+      "wrong-width non-integer indirect or out-of-range element",
+      "invalid UTF-8",
+      "malformed released or cyclic InterfaceValue"
+    ]
+  },
+  "checked_call_inventory": {
+    "package": "able.text.string",
+    "function": "String.split",
+    "builtin": "__able_String_to_builtin/1",
+    "source_lines": [254, 285, 295],
+    "flow_argument_types": ["dynamic", "dynamic", "Array<u8>"],
+    "checked_source_producer": "slice_bytes",
+    "checked_source_type": "Array<u8>",
+    "builtin_result_type": "String",
+    "exact_whole_program_records": 3
+  },
+  "composed_inventory": {
+    "services": [
+      "fs_read_lines_prefix_text_fast",
+      "fs_split_lines_fast",
+      "__able_String_from_builtin/1",
+      "__able_char_from_codepoint/1",
+      "frozen static Array association",
+      "__able_String_to_builtin/1"
+    ],
+    "applications": 7,
+    "distinct_families": 7,
+    "array_associations_per_application": 7,
+    "canonical_bytes": 822,
+    "canonical_sha256": "82d3636ccb5ebd8186bdfe51cfdf34a504f0de0c85e50ffab99d223091118656",
+    "executor_preparation_admitted": [
+      "channel_rollup",
+      "concurrent_document_pipeline",
+      "concurrent_policy_callbacks",
+      "concurrent_signal_dispatch",
+      "concurrent_stencil_reduction",
+      "concurrent_transform_chain",
+      "sensor_calibration"
+    ],
+    "admitted_count": 7,
+    "required_count": 6,
+    "modeled_applications_executed": false,
+    "verifier_or_performance_claim": false
+  },
+  "retained_tests": {
+    "semantic_model": "internal/semanticruntime/string_to_builtin_feasibility_test.go",
+    "semantic_model_lines": 454,
+    "semantic_model_sha256": "c48fa334a7b97d8fe62e3de23a347826d07f1fad7838bed110ef87842c1ce090",
+    "admission_inventory": "internal/semanticruntime/string_to_builtin_admission_feasibility_test.go",
+    "admission_inventory_lines": 462,
+    "admission_inventory_sha256": "7e330e5a9fef7c405ce89303b34ac9af8d0a453bfabb3ccfb80891fbd78260c6"
+  },
+  "verification": {
+    "model_inventory_admission_repetitions": 3,
+    "model_inventory_admission_test_seconds": 11.491,
+    "model_inventory_admission_wall_seconds": 12.10,
+    "model_inventory_admission_peak_rss_kb": 195832,
+    "legacy_bridge_repetitions": 3,
+    "legacy_bridge_test_seconds": 0.054,
+    "legacy_bridge_wall_seconds": 0.77,
+    "legacy_bridge_peak_rss_kb": 230272,
+    "compiler_native_test_seconds": 6.159,
+    "compiler_native_wall_seconds": 6.87,
+    "compiler_native_peak_rss_kb": 348760,
+    "existing_static_guard_repetitions": 3,
+    "existing_static_guard_test_seconds": 9.052,
+    "existing_static_guard_wall_seconds": 9.64,
+    "existing_static_guard_peak_rss_kb": 197264,
+    "governing_semantic_test_seconds": 20.468,
+    "governing_semantic_wall_seconds": 21.09,
+    "governing_semantic_peak_rss_kb": 198724,
+    "full_semanticruntime_test_seconds": 216.566,
+    "full_cmd_able_test_seconds": 105.361,
+    "full_cmd_able_wall_seconds": 108.74,
+    "full_cmd_able_peak_rss_kb": 723796,
+    "final_binary_bytes": 50810824,
+    "final_binary_sha256": "8a2781d2db076963645cbec11f677159b3840e044738d4ecf4e2aa290be83a1b",
+    "production_dispatch_sha256": "94d47bc99903e4dcf328894343ea78e08df6c9fe1bb398e0c152c519198273ac",
+    "final_build_wall_seconds": 1.79,
+    "final_build_peak_rss_kb": 427100
+  },
+  "resource_controls": {
+    "cpu_affinity": 2,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "tmpdir": "/var/tmp",
+    "temporary_production_recognizers_removed": true,
+    "disposable_scratch_removed": true
+  },
+  "next": {
+    "tranche": "live primitive __able_String_to_builtin/1 semantic runtime",
+    "reason": "the retained model defines the bridge contract and the complete production-neutral composition clears the six-application breadth gate at seven of seven",
+    "entails": "exact static builtin dispatch, native Array u8 validation, UTF-8 and fresh String ownership, deterministic graph failure and collection guards, zero crossings, and preservation of the dynamic compatibility route",
+    "importance": "this is the first live link in the authorized native input chain and the shared reverse bridge required to keep canonical String.split inside semantic execution"
+  }
+}

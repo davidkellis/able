@@ -134,6 +134,11 @@ func bytecodeDirectPlannedStructMemberValue(receiver runtime.Value, plan bytecod
 		return nil, false
 	}
 	val := inst.Positional[plan.fieldIndex]
+	if native, ok := inst.Native.(runtime.StructInstanceNativeBridge); ok {
+		if current, ok := native.LoadNativeStructField(inst, plan.fieldIndex); ok {
+			val = current
+		}
+	}
 	if preferMethods && !isCallableRuntimeValue(val) {
 		return nil, false
 	}
@@ -154,7 +159,17 @@ func bytecodeDirectPlannedStructMemberSet(interp *Interpreter, receiver runtime.
 	if plan.fieldIndex < 0 || plan.fieldIndex >= len(inst.Positional) {
 		return nil, false, nil
 	}
+	storeNative := func(next runtime.Value) error {
+		if native, ok := inst.Native.(runtime.StructInstanceNativeBridge); ok &&
+			!native.StoreNativeStructField(inst, plan.fieldIndex, next) {
+			return fmt.Errorf("bytecode struct field value does not match native carrier")
+		}
+		return nil
+	}
 	if op == ast.AssignmentAssign {
+		if err := storeNative(value); err != nil {
+			return nil, true, err
+		}
 		inst.Positional[plan.fieldIndex] = value
 		return value, true, nil
 	}
@@ -164,6 +179,9 @@ func bytecodeDirectPlannedStructMemberSet(interp *Interpreter, receiver runtime.
 	current := inst.Positional[plan.fieldIndex]
 	computed, err := applyBinaryOperator(interp, binaryOp, current, value)
 	if err != nil {
+		return nil, true, err
+	}
+	if err := storeNative(computed); err != nil {
 		return nil, true, err
 	}
 	inst.Positional[plan.fieldIndex] = computed

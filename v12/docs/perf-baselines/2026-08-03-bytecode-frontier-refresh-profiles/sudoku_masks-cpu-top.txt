@@ -1,0 +1,125 @@
+File: able
+Build ID: f6d0a075978bd98fe8926860ebe62355e6e3381a
+Type: cpu
+Time: 2026-08-03 10:37:42 CDT
+Duration: 53.24s, Total samples = 52.97s (99.50%)
+Showing nodes accounting for 41.19s, 77.76% of 52.97s total
+Dropped 468 nodes (cum <= 0.26s)
+      flat  flat%   sum%        cum   cum%
+     7.27s 13.72% 13.72%     52.52s 99.15%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+     1.72s  3.25% 16.97%      4.76s  8.99%  able/interpreter-go/pkg/interpreter.bytecodeDirectSameTypeRawIntegerBitwise
+     1.60s  3.02% 19.99%     14.99s 28.30%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallOpcode
+     1.58s  2.98% 22.98%      2.21s  4.17%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).appendSlotStackValueChecked
+     1.39s  2.62% 25.60%     12.93s 24.41%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execBinary
+     1.36s  2.57% 28.17%      6.11s 11.53%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallMemberArrayGet
+     1.34s  2.53% 30.70%      1.34s  2.53%  able/interpreter-go/pkg/interpreter.bytecodeRawIntegerValueInfo
+     0.97s  1.83% 32.53%      2.54s  4.80%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStoreSlot
+     0.83s  1.57% 34.09%      0.84s  1.59%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).appendStackValue (inline)
+     0.81s  1.53% 35.62%      2.73s  5.15%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).finishArrayGetMemberFast
+     0.80s  1.51% 37.13%      0.80s  1.51%  aeshashbody
+     0.75s  1.42% 38.55%      1.45s  2.74%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).popCallFrameFields
+     0.69s  1.30% 39.85%      1.66s  3.13%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).switchRunProgramWithActiveLookupState
+     0.69s  1.30% 41.16%      1.65s  3.11%  runtime.mapaccess2_faststr
+     0.68s  1.28% 42.44%      1.04s  1.96%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).runtimeData
+     0.68s  1.28% 43.72%      0.81s  1.53%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).storeOwnedI32SlotRaw
+     0.64s  1.21% 44.93%      0.93s  1.76%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpIfIntCompareSlotConstFalse
+     0.63s  1.19% 46.12%      5.61s 10.59%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).finishInlineReturn
+     0.63s  1.19% 47.31%      0.91s  1.72%  able/interpreter-go/pkg/interpreter.execBinaryDirectIntegerComparisonFast
+     0.61s  1.15% 48.46%      0.73s  1.38%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).pushCallFrame
+     0.58s  1.09% 49.56%      2.89s  5.46%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).tryInlineCachedCallNameDirectFromSlots
+     0.52s  0.98% 50.54%      0.52s  0.98%  able/interpreter-go/pkg/interpreter.bytecodeArrayGetResultMatchesToken
+     0.51s  0.96% 51.50%      1.35s  2.55%  able/interpreter-go/pkg/interpreter.evaluateDivModFast
+     0.50s  0.94% 52.44%      1.28s  2.42%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).tryStoreRawIntegerSlotValue
+     0.47s  0.89% 53.33%      2.71s  5.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execLoadSlotOpcode
+     0.44s  0.83% 54.16%      0.44s  0.83%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.43s  0.81% 54.97%      0.53s  1.00%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).validatedIntegerConstSlots
+     0.43s  0.81% 55.79%      0.44s  0.83%  able/interpreter-go/pkg/interpreter.ensureFitsInt64Type
+     0.41s  0.77% 56.56%      0.65s  1.23%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execPop (inline)
+     0.41s  0.77% 57.33%      0.41s  0.77%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).stackValue (inline)
+     0.39s  0.74% 58.07%      0.85s  1.60%  able/interpreter-go/pkg/interpreter.bytecodeDirectSameTypeSmallIntPair
+     0.38s  0.72% 58.79%      0.54s  1.02%  able/interpreter-go/pkg/interpreter.bytecodeDirectFloatCompareFast
+     0.37s   0.7% 59.49%      1.24s  2.34%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStoreSlotBinaryIntSlotConstDiscardI32Fast
+     0.36s  0.68% 60.17%      3.21s  6.06%  able/interpreter-go/pkg/interpreter.ApplyBinaryOperatorFast
+     0.33s  0.62% 60.79%      0.33s  0.62%  able/interpreter-go/pkg/interpreter.(*Interpreter).recordBytecodeCallTrace
+     0.33s  0.62% 61.41%      0.33s  0.62%  able/interpreter-go/pkg/interpreter.(*bytecodeInlineArrayGetCallCacheEntry).matchesCanonicalArrayGetCallIdentity (inline)
+     0.33s  0.62% 62.04%      0.33s  0.62%  able/interpreter-go/pkg/interpreter.bytecodeStackSnapshotValue
+     0.32s   0.6% 62.64%      0.50s  0.94%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).lookupCachedCallName
+     0.32s   0.6% 63.24%      0.39s  0.74%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).releaseSlotFrameRawCells
+     0.30s  0.57% 63.81%      0.47s  0.89%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).slotDirectSmallI32ValueValidated
+     0.28s  0.53% 64.34%      0.28s  0.53%  able/interpreter-go/pkg/interpreter.bytecodeRawI32SlotCachedValue (inline)
+     0.27s  0.51% 64.85%      3.73s  7.04%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallName
+     0.26s  0.49% 65.34%      1.85s  3.49%  able/interpreter-go/pkg/interpreter.lookupIntegerInfo (inline)
+     0.25s  0.47% 65.81%      1.49s  2.81%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStoreSlotBinaryIntSlotConst
+     0.20s  0.38% 66.19%      0.79s  1.49%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpIfBinaryCompareFalse
+     0.20s  0.38% 66.57%      0.43s  0.81%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).materializePrimitiveValue
+     0.20s  0.38% 66.94%      0.33s  0.62%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).stackRawI32Value
+     0.20s  0.38% 67.32%      0.28s  0.53%  able/interpreter-go/pkg/interpreter.bytecodeDirectIntegerCompare
+     0.20s  0.38% 67.70%      0.58s  1.09%  able/interpreter-go/pkg/interpreter.bytecodeDirectIntegerValue
+     0.20s  0.38% 68.08%      0.60s  1.13%  able/interpreter-go/pkg/interpreter.bytecodeIntegerImmediateRawFast
+     0.20s  0.38% 68.45%      0.69s  1.30%  able/interpreter-go/pkg/interpreter.evaluateArithmeticFast
+     0.19s  0.36% 68.81%      0.53s  1.00%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).restoreI32RegisterFrame
+     0.19s  0.36% 69.17%      0.27s  0.51%  able/interpreter-go/pkg/interpreter.seedInlineCalleeI32RegisterSlotFromValidatedCallerSlot
+     0.18s  0.34% 69.51%      1.22s  2.30%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).canSkipArrayGetSuccessPropagation
+     0.18s  0.34% 69.85%      0.28s  0.53%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execReturnBinaryIntAdd
+     0.18s  0.34% 70.19%      2.72s  5.13%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStoreSlotOpcode
+     0.18s  0.34% 70.53%      0.35s  0.66%  able/interpreter-go/pkg/interpreter.bytecodeDirectFloatValue (inline)
+     0.17s  0.32% 70.85%      1.32s  2.49%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpOpcode
+     0.17s  0.32% 71.17%      0.88s  1.66%  able/interpreter-go/pkg/interpreter.bytecodeTryMaterializedProgramReturnNoCoercion
+     0.17s  0.32% 71.49%      0.43s  0.81%  runtime.mapassign_fast64
+     0.16s   0.3% 71.80%         1s  1.89%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).canUseCanonicalArrayGetCallCacheForArray
+     0.16s   0.3% 72.10%      1.22s  2.30%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execBinaryIntSlotConstRawFast
+     0.16s   0.3% 72.40%      0.78s  1.47%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).lookupCachedCanonicalArrayGetCallForArray
+     0.16s   0.3% 72.70%      0.57s  1.08%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).lookupCachedMemberMethodEntry
+     0.15s  0.28% 72.98%      0.59s  1.11%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).storeSlotBinaryIntSlotConstI32RawFast
+     0.15s  0.28% 73.27%      0.32s   0.6%  able/interpreter-go/pkg/interpreter.inlineCoercionUnnecessaryBySimpleCheck
+     0.15s  0.28% 73.55%      0.31s  0.59%  able/interpreter-go/pkg/interpreter.overloadArgKeyForValue
+     0.14s  0.26% 73.82%      0.47s  0.89%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).stackRawIntegerValue
+     0.14s  0.26% 74.08%      0.77s  1.45%  runtime.mapaccess2
+     0.13s  0.25% 74.33%      0.43s  0.81%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).releaseSlotFrame
+     0.12s  0.23% 74.55%      0.30s  0.57%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).releaseSlotFrame4
+     0.12s  0.23% 74.78%      0.45s  0.85%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).replaceTop2RawIntegerUnchecked
+     0.11s  0.21% 74.99%      0.33s  0.62%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).acquireSlotFrame
+     0.11s  0.21% 75.19%      1.80s  3.40%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCachedResolvedMemberCall
+     0.10s  0.19% 75.38%      2.61s  4.93%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallMember
+     0.09s  0.17% 75.55%      0.28s  0.53%  able/interpreter-go/pkg/interpreter.bytecodeDirectFloatArithmeticRawValue
+     0.09s  0.17% 75.72%      0.37s   0.7%  able/interpreter-go/pkg/interpreter.bytecodeTryRawProgramReturnNoCoercion
+     0.09s  0.17% 75.89%      0.40s  0.76%  able/interpreter-go/pkg/interpreter.overloadArgSignatureForValues
+     0.08s  0.15% 76.04%      0.53s  1.00%  able/interpreter-go/pkg/interpreter.(*Interpreter).matchesType
+     0.07s  0.13% 76.18%      0.34s  0.64%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).releaseActiveI32RegisterFrame
+     0.07s  0.13% 76.31%      0.33s  0.62%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).storeRawIntegerSlot
+     0.07s  0.13% 76.44%      1.04s  1.96%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).switchRunProgram (inline)
+     0.06s  0.11% 76.55%      0.32s   0.6%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).acquireInlineCalleeI32RegisterFrame
+     0.06s  0.11% 76.67%      0.91s  1.72%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallMemberArraySlot
+     0.06s  0.11% 76.78%      0.27s  0.51%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).releaseI32RegisterFrame (inline)
+     0.06s  0.11% 76.89%      0.65s  1.23%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).tryInlineResolvedCallFromStack
+     0.06s  0.11% 77.01%      0.27s  0.51%  able/interpreter-go/pkg/interpreter.evaluateIntegerArithmeticFast
+     0.05s 0.094% 77.10%      0.74s  1.40%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).coerceCachedCanonicalProgramReturnValue
+     0.04s 0.076% 77.18%      0.38s  0.72%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).appendRawIntegerStack
+     0.04s 0.076% 77.25%      0.47s  0.89%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execArrayLenMemberFast
+     0.04s 0.076% 77.33%      0.83s  1.57%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpIfBinaryCompareFalseOpcode
+     0.04s 0.076% 77.40%      0.32s   0.6%  able/interpreter-go/pkg/runtime.ArrayStoreSize
+     0.03s 0.057% 77.46%      0.35s  0.66%  able/interpreter-go/pkg/interpreter.(*Interpreter).expandTypeAliasesCached
+     0.03s 0.057% 77.52%      0.84s  1.59%  able/interpreter-go/pkg/interpreter.(*Interpreter).selectRuntimeOverload
+     0.03s 0.057% 77.57%      0.32s   0.6%  able/interpreter-go/pkg/interpreter.(*Interpreter).typeExpressionReferencesAliasCached
+     0.03s 0.057% 77.63%      0.27s  0.51%  able/interpreter-go/pkg/interpreter.bytecodeRawIntegerReturnMatchesSimpleCheck
+     0.02s 0.038% 77.67%      0.82s  1.55%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).coerceProgramReturnValue
+     0.02s 0.038% 77.70%      1.02s  1.93%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).resolveConcreteMemberOverload
+     0.02s 0.038% 77.74%      0.27s  0.51%  able/interpreter-go/pkg/interpreter.isRatioValue (inline)
+     0.01s 0.019% 77.76%      0.84s  1.59%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).hasRuntimeData (inline)
+         0     0% 77.76%     52.51s 99.13%  able/interpreter-go/pkg/interpreter.(*Interpreter).CallFunction
+         0     0% 77.76%     52.51s 99.13%  able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValue (inline)
+         0     0% 77.76%     52.51s 99.13%  able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithMutability (inline)
+         0     0% 77.76%     52.51s 99.13%  able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithOptionalInjectedReceiver
+         0     0% 77.76%     52.51s 99.13%  able/interpreter-go/pkg/interpreter.(*Interpreter).callResolvedFunctionValue
+         0     0% 77.76%     52.51s 99.13%  able/interpreter-go/pkg/interpreter.(*Interpreter).invokeFunction
+         0     0% 77.76%      0.34s  0.64%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).arraySizeI32Fast
+         0     0% 77.76%      0.83s  1.57%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).coerceInlineProgramReturnValue
+         0     0% 77.76%     52.51s 99.13%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).runDetached
+         0     0% 77.76%      0.29s  0.55%  able/interpreter-go/pkg/interpreter.bytecodeMaterializeRawValue
+         0     0% 77.76%     52.79s 99.66%  main.executeEntry
+         0     0% 77.76%     52.79s 99.66%  main.main
+         0     0% 77.76%     52.79s 99.66%  main.run
+         0     0% 77.76%     52.79s 99.66%  main.runEntry (inline)
+         0     0% 77.76%     52.79s 99.66%  main.runEntryWithMode
+         0     0% 77.76%     52.79s 99.66%  runtime.main
+         0     0% 77.76%      0.28s  0.53%  type:.hash.able/interpreter-go/pkg/interpreter.overloadCacheKey

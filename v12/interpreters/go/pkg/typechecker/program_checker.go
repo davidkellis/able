@@ -4,6 +4,7 @@ package typechecker
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -42,6 +43,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 	var diagnostics []ModuleDiagnostic
 	inferred := make(map[string]InferenceMap)
 	methodSelections := make(map[string]MethodSelectionMap)
+	callableSelections := make(map[string]CallableSelectionMap)
 	patternCoverage := make(map[string]PatternCoverageMap)
 	seenAliases := make(map[string]aliasDeclInfo)
 	for _, mod := range program.Modules {
@@ -60,6 +62,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		if mod.Package != "" {
 			inferred[mod.Package] = checker.Inference()
 			methodSelections[mod.Package] = checker.MethodSelections()
+			callableSelections[mod.Package] = checker.CallableSelections()
 			patternCoverage[mod.Package] = checker.PatternCoverage()
 		}
 
@@ -92,11 +95,13 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 			})
 		}
 	}
+	pc.freezeProgramRangeSelections(program, inferred, methodSelections)
 	return CheckResult{
 		Diagnostics: diagnostics,
 		Packages:    pc.clonePackageSummaries(),
 		Inferred:    inferred,
 		Methods:     methodSelections,
+		Calls:       callableSelections,
 		Coverage:    patternCoverage,
 	}, nil
 }
@@ -416,9 +421,6 @@ func (pc *ProgramChecker) addReexportsToSymbols(pkgName string, symbols map[stri
 }
 
 func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPackage string) (*Environment, []ImplementationSpec, []MethodSetSpec, []Diagnostic) {
-	if len(imports) == 0 {
-		return nil, nil, nil, nil
-	}
 	env := NewEnvironment(nil)
 	var (
 		impls    []ImplementationSpec
@@ -565,6 +567,38 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 			pkgType.PrivateSymbols = map[string]Type{}
 		}
 		bindImport(alias, pkgType, imp)
+	}
+
+	// Range is a syntax-backed protocol registered across the loaded program,
+	// matching interpreter registration. Ordinary implementation and member
+	// lookup remains import-scoped.
+	packages := make([]string, 0, len(pc.exports))
+	for packageName := range pc.exports {
+		packages = append(packages, packageName)
+	}
+	sort.Strings(packages)
+	seenRange := make(map[*ast.ImplementationDefinition]bool)
+	for _, implementation := range impls {
+		if implementation.InterfaceName == "Range" &&
+			implementation.Definition != nil {
+			seenRange[implementation.Definition] = true
+		}
+	}
+	for _, packageName := range packages {
+		exported := pc.exports[packageName]
+		if exported == nil {
+			continue
+		}
+		for _, implementation := range exported.impls {
+			if implementation.InterfaceName != "Range" ||
+				implementation.ImplName != "" ||
+				implementation.Definition == nil ||
+				seenRange[implementation.Definition] {
+				continue
+			}
+			seenRange[implementation.Definition] = true
+			impls = append(impls, implementation)
+		}
 	}
 
 	if !hasScope {

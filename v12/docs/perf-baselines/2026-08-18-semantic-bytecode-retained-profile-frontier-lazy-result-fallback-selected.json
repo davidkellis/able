@@ -1,0 +1,98 @@
+{
+  "kind": "able-semantic-bytecode-retained-profile-frontier-lazy-result-fallback",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "selected-production-neutral-feasibility-target",
+  "binary": {
+    "sha256": "8a2781d2db076963645cbec11f677159b3840e044738d4ecf4e2aa290be83a1b",
+    "bytes": 50810824,
+    "matches_retained": true
+  },
+  "protocol": {
+    "applications": 12,
+    "warmups": 12,
+    "profiles_per_application": 5,
+    "profiled_processes": 60,
+    "cache_hits": 60,
+    "selected": 60,
+    "verified": 60,
+    "stable_application_hashes": 12,
+    "cpu_affinity": "15",
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "timeout_seconds": 120,
+    "disk_backed_tmp": true,
+    "busy_cpu_preflight_required": false,
+    "peak_rss_kb": 208464,
+    "scratch_peak_mib": 57
+  },
+  "corpus": {
+    "cpu_seconds": 122.24,
+    "alloc_space_bytes": 25958092791,
+    "alloc_space_mib": 24755.57,
+    "alloc_objects": 130454309
+  },
+  "selected_owner": {
+    "name": "semanticruntime.promoteIntegerAux eager fallback under resolvePrimitiveResultAux",
+    "direct_flat_sample_applications": 5,
+    "inclusive_sample_applications": 6,
+    "aggregate_flat_cpu_seconds": 0.25,
+    "aggregate_cumulative_cpu_seconds": 0.45,
+    "aggregate_cpu_percent": 0.37,
+    "alloc_space_bytes": 0,
+    "alloc_objects": 0,
+    "cause": "Go evaluates promoteIntegerAux(left.aux(), right.aux()) before resolvePrimitiveResultAux can select a known prepared result aux",
+    "eligible_rule": "compute operand-derived promotion only when the prepared result aux is unknown",
+    "whole_operation_predecode_reopened": false
+  },
+  "selected_application_samples": [
+    {"application":"distance_field","flat_seconds":0.03,"cumulative_seconds":0.05},
+    {"application":"fixed_width_128","flat_seconds":0.17,"cumulative_seconds":0.31},
+    {"application":"future_pipeline","flat_seconds":0.00,"cumulative_seconds":0.01},
+    {"application":"mutex_ledger","flat_seconds":0.02,"cumulative_seconds":0.03},
+    {"application":"concurrent_audio_voices","flat_seconds":0.02,"cumulative_seconds":0.03},
+    {"application":"concurrent_scene_tiles","flat_seconds":0.01,"cumulative_seconds":0.02}
+  ],
+  "larger_owner_exclusions": [
+    "closed frame/register/binding routes",
+    "closed member/index/type-name routes",
+    "required primitive classification, arithmetic, cells, and semantic state",
+    "mutable Heap.Resolve snapshots",
+    "interpreter-package initialization ballast",
+    "two-pipeline HostRegistry family",
+    "parser, loader, image decode, validation, profiling, Go runtime, and GC",
+    "rejected whole-operation primitive integer predecode"
+  ],
+  "verification": {
+    "guard_tests": [
+      "TestSemanticExecutorGoverningProgramParityAndZeroOrdinaryCrossings",
+      "TestLiveStaticCallAssociationMaskedArgumentExecution",
+      "TestPrimitiveResultAux*"
+    ],
+    "seconds": 28.806,
+    "wall_seconds": 29.31,
+    "maxrss_kb": 187576,
+    "ordinary_crossings": 0,
+    "production_changed": false,
+    "test_changed": false
+  },
+  "artifacts": {
+    "raw_runs_sha256": "031f2a684fa414d5e1ae9eab16302e8129e8f9465586f09f110951d0225f48ac",
+    "summary_sha256": "b8bcaa4944c62d12649d9730c239ddadb6ba914e7187f6a4115669da33b27808",
+    "cpu_intersection_sha256": "0db6dfa084389539eaabfe2508ee71bd37e5e1ff3c70136059b8e93565a299c8",
+    "alloc_intersection_sha256": "3b81f609f6e55e4dd0a8aedeae067c027ba40b17d72e77698f0382cc59dad624"
+  },
+  "scope": {
+    "semantic_abi_changed": false,
+    "compiler_changed": false,
+    "stdlib_changed": false,
+    "legacy_interpreter_changed": false,
+    "language_changed": false,
+    "dependency_changed": false,
+    "primitive_carrier_changed": false,
+    "nominal_special_case": false,
+    "benchmark_specific_rule": false,
+    "wasm_changed": false
+  },
+  "next": "inventory known and unknown eligible integer binary results across all 12 applications and build a test-owned lazy fallback model before authorizing any live executor change"
+}

@@ -1,0 +1,70 @@
+{
+  "kind": "able-bytecode-program-image-live-overload-callable-identity",
+  "schema_version": 1,
+  "date": "2026-08-17",
+  "decision": "retain-live-general-overload-callable-identity",
+  "identity": {
+    "typechecker_exact_top_level_selection": true,
+    "typechecker_exact_inherent_selection": true,
+    "deterministic_declaration_order_function_ids": true,
+    "program_call_numeric_target": true,
+    "runtime_source_specific_numeric_dispatch": true,
+    "closure_multiplicity_aware": true,
+    "descriptive_names_are_identity": false,
+    "missing_foreign_ambiguous_fail_closed": true
+  },
+  "execution_guard": {
+    "runs": 3,
+    "same_name_same_arity_top_level_overloads": true,
+    "inherent_overloads": true,
+    "output": ["1", "2", "3", "4"],
+    "ordinary_crossings": 0,
+    "retained_host_objects": 0
+  },
+  "benchmark_admission": {
+    "sha256": "09c6bcbf09fa7fad7fc257b50f5b9b8104eb07939a4bbcd91d7d6b66b42ea7ad",
+    "deterministic_runs": 3,
+    "applications": 66,
+    "successful_image_audits": 66,
+    "previous_successful_image_audits": 60,
+    "audit_errors": 0,
+    "preflight_admitted": 12,
+    "newly_admitted": 0,
+    "decision": "no-new-benchmark-admission-no-ab-required"
+  },
+  "corpus": {
+    "sha256": "9fd2fdfff9275f365c9b7182593eacfea8ed79848f4c0922fa76dc7c97aa5f09",
+    "inventoried": 284,
+    "executable_attempts": 274,
+    "typechecked": 244,
+    "frozen": 243,
+    "previous_frozen": 219,
+    "flow_functions": 46921,
+    "preflight_functions": 425,
+    "reachable_rejections": 132,
+    "unreachable_rejections": 293,
+    "required_unresolved_features": 192,
+    "eligible_unresolved_features": 0,
+    "qualified_owner": "flow-lowering-semanticabi-flow-function-0-block-8-is-unreachable",
+    "qualified_owner_programs": 8,
+    "qualified_owner_families": 8,
+    "qualified_owner_occurrences": 14
+  },
+  "format_changes": {
+    "opcode": false,
+    "semantic_image_version": false,
+    "program_image_version": false
+  },
+  "excluded_changes": [
+    "compiler",
+    "canonical stdlib",
+    "legacy interpreter/runtime",
+    "language",
+    "dependency",
+    "named non-primitive nominal special case",
+    "benchmark-specific rule",
+    "default runtime selection",
+    "WASM"
+  ],
+  "next": "production-neutral unreachable-block flow-topology feasibility"
+}

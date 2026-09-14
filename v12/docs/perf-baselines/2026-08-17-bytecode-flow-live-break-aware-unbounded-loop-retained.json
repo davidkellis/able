@@ -1,0 +1,63 @@
+{
+  "kind": "able-bytecode-flow-live-break-aware-unbounded-loop",
+  "schema_version": 1,
+  "date": "2026-08-17",
+  "decision": "retain-general-lazy-break-owned-continuation-lowering",
+  "production_rule": {
+    "unbounded_loop_exit_allocation": "first-actually-lowered-owned-unlabeled-break",
+    "break_value_lowered_before_target_resolution": true,
+    "nested_loop_breaks_excluded": true,
+    "nested_callable_breaks_excluded": true,
+    "unreachable_source_breaks_excluded": true,
+    "reachable_break_continuations_preserved": true,
+    "broad_unreachable_block_deletion": false
+  },
+  "corpus": {
+    "sha256": "6c51b47e63f91fbfc648556f4162f7630e76262a73cdaaccefd74c189dd293d5",
+    "deterministic_runs": 3,
+    "frozen_fixtures": 243,
+    "before": {
+      "flow_functions": 46921,
+      "preflight_functions": 425,
+      "reachable_rejections": 132,
+      "unreachable_rejections": 293
+    },
+    "after": {
+      "flow_functions": 46993,
+      "preflight_functions": 353,
+      "reachable_rejections": 118,
+      "unreachable_rejections": 235
+    },
+    "cleared_exact_owner": "semanticabi: flow function 0 block 8 is unreachable",
+    "cleared_reachable_occurrences": 14,
+    "cleared_unreachable_occurrences": 58
+  },
+  "application_admission": {
+    "sha256": "90fe88a4fa5f3a915acd554ac7edf31a6ab92258311308e637aa08a5c9ec66c0",
+    "deterministic_runs": 3,
+    "applications": 66,
+    "successful_image_audits": 66,
+    "preflight_admitted": 12,
+    "newly_admitted": 0,
+    "flow_functions_gained": 18,
+    "preflight_functions_removed": 18,
+    "affected_applications": 6,
+    "ab_timing_triggered": false
+  },
+  "verification": {
+    "focused_live_and_inventory_guards": "pass",
+    "semantic_abi_runtime_driver_typechecker_cli": "pass",
+    "programlower_package_seconds": 42.950,
+    "cli_package_seconds": 52.954,
+    "fixture_parity_rows": 284,
+    "fixture_batches": 16,
+    "slowest_fixture_batch_seconds": 2.950,
+    "canonical_stdlib_treewalker_seconds": 14,
+    "canonical_stdlib_bytecode_seconds": 13
+  },
+  "production_changes": true,
+  "compiler_changes": false,
+  "stdlib_changes": false,
+  "image_or_opcode_changes": false,
+  "next": "M5CF-general-primitive-contextual-move-assignability-feasibility"
+}

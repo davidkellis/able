@@ -1,0 +1,91 @@
+{
+  "kind": "semantic-bytecode-live-static-array-capacity-carrier",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "retained",
+  "production_changes_retained": true,
+  "test_changes_retained": true,
+  "stdlib_changes": false,
+  "compiler_changes": false,
+  "semantic_abi_changes": false,
+  "language_changes": false,
+  "wasm_changes": false,
+  "root_cause": "cell-field copies preserved Array length but discarded native Go slice spare capacity",
+  "correction": {
+    "public_cell_copies_preserve_capacity_and_isolation": true,
+    "heap_snapshots_preserve_capacity_and_isolation": true,
+    "owned_array_carrier_copy_eliminated": true,
+    "internal_cell_handle_snapshot_copy_eliminated": true,
+    "cell_handle_allocations_per_call": 0
+  },
+  "static_array_associations": [
+    {"package": "able.kernel", "name": "new", "arity": 0},
+    {"package": "able.kernel", "name": "with_capacity", "arity": 1}
+  ],
+  "eight_application_inventory": {
+    "sites": 23,
+    "selected_functions": 22,
+    "dynamic_members": 1,
+    "unresolved": 0,
+    "legacy_owner_mismatches": 18,
+    "prepared_applications": 8,
+    "encoded_bytes": 8584,
+    "sha256": "62343b7c05a8acc82cb964a390f43de07aaddbc6fa790541aff3059f15367422",
+    "preparation_encoded_bytes": 565,
+    "preparation_sha256": "1ac20aee90d23e226d710a047818346a10f9f3828f2f34aeacfd03dc67edca62"
+  },
+  "execution": {
+    "canonical_applications": 7,
+    "ordinary_crossings": 0,
+    "graph_visitors_instructions": 5623786,
+    "graph_visitors_host_crossings": 10,
+    "graph_visitors_output_bytes": 108,
+    "graph_visitors_output_sha256": "7083e50ab25e7ade4896c4f101be11ba85974bba155503104c808ce6c6c6e1bf",
+    "versioned_telemetry_next_boundary": "no frozen interface upcast accepts AdaptivePolicy.apply"
+  },
+  "native_input_admission": {
+    "applications": 7,
+    "array_associations_per_application": 7,
+    "encoded_bytes": 822,
+    "sha256": "82d3636ccb5ebd8186bdfe51cfdf34a504f0de0c85e50ffab99d223091118656",
+    "live_frontier_bytes": 661,
+    "live_frontier_sha256": "7483f7132bef3f79f85bc040f4625e96f43afff32600dd36a0b0df30dbd99a45",
+    "filesystem_adapters_live": false
+  },
+  "verification": {
+    "focused_repetitions": 3,
+    "focused_test_seconds": 53.579,
+    "focused_wall_seconds": 54.17,
+    "focused_peak_rss_kib": 203908,
+    "semanticruntime_test_seconds": 117.902,
+    "semanticruntime_wall_seconds": 122.29,
+    "semanticruntime_peak_rss_kib": 292964,
+    "semanticabi_test_seconds": 0.002,
+    "programlower_test_seconds": 60.658,
+    "programlower_wall_seconds": 61.98,
+    "programlower_peak_rss_kib": 120652,
+    "cmd_able_test_seconds": 86.306,
+    "cmd_able_wall_seconds": 123.44,
+    "cmd_able_peak_rss_kib": 753008,
+    "legacy_dependency_matches": 0
+  },
+  "binary": {
+    "bytes": 50836424,
+    "sha256": "d8adddfb6948dd6e3a212be96516e1914035cdc136c7c6f6a0a72ac9397690d9",
+    "build_wall_seconds": 2.67,
+    "build_peak_rss_kib": 427648
+  },
+  "performance_claim_changed": false,
+  "resource_controls": {
+    "cpu_affinity": 2,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "tmpdir": "/var/tmp",
+    "disposable_scratch_removed": true
+  },
+  "next": {
+    "tranche": "live structured filesystem effects",
+    "reason": "all seven unlike filesystem-dependent applications now clear the complete native input pre-start chain",
+    "retention_gate": "canonical end-to-end execution with zero ordinary crossings plus repeated broad A/B evidence"
+  }
+}

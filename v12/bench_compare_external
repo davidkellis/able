@@ -58,8 +58,8 @@ Options:
                             concurrent-stateful-pipeline
       --list-suites         Print available suite names and benchmark members
   -b, --benchmarks CSV      Benchmarks to compare
-  -m, --modes CSV           Modes: compiled,bytecode,bytecode-prechecked,
-                            treewalker,bytecode-runtime
+  -m, --modes CSV           Modes: compiled,bytecode,semantic-bytecode,
+                            bytecode-prechecked,treewalker,bytecode-runtime
                             (default: compiled,bytecode,treewalker)
   -l, --languages CSV       External language families to report (default: go,ruby,python)
   -r, --runs N              Runs per Able benchmark/mode (default: 5)
@@ -322,7 +322,7 @@ IFS=',' read -r -a requested_benchmarks <<<"$benchmarks_csv"
 IFS=',' read -r -a requested_modes <<<"$modes_csv"
 for mode in "${requested_modes[@]}"; do
   case "$mode" in
-    ""|compiled|bytecode|bytecode-prechecked|treewalker|bytecode-runtime)
+    ""|compiled|bytecode|semantic-bytecode|bytecode-prechecked|treewalker|bytecode-runtime)
       ;;
     *)
       die "unknown mode: $mode"
@@ -893,6 +893,8 @@ if "bytecode-runtime" in requested_modes:
     lines.append(f"- Warmed bytecode main() calls per run: `{payload['bytecode_runtime_calls']}`")
 if "bytecode-prechecked" in requested_modes:
     lines.append("- `bytecode-prechecked` performs one `able check` outside timing, then uses trusted `run --skip-typecheck`; it is not scorecard input.")
+if "semantic-bytecode" in requested_modes:
+    lines.append("- `semantic-bytecode` requires traced pre-start semantic selection on every successful sample; legacy fallback is a failed sample.")
 lines.append(f"- Reference languages: `{', '.join(requested_languages)}`")
 lines.append(f"- CPU pool: `{cpu_pool}` (each row records its resolved catalog budget)")
 if payload["experimental_execution_context"]:

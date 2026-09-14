@@ -137,6 +137,7 @@ type FunctionType struct {
 	TypeParams  []GenericParamSpec
 	Where       []WhereConstraintSpec
 	Obligations []ConstraintObligation
+	Definition  *ast.FunctionDefinition
 }
 
 func (f FunctionType) Name() string { return "Function" }
@@ -208,10 +209,19 @@ type MethodSetSpec struct {
 	TypeParams    []GenericParamSpec
 	Target        Type
 	Methods       map[string]FunctionType
+	Overloads     map[string][]MethodOverloadSpec
 	TypeQualified map[string]bool
 	Where         []WhereConstraintSpec
 	Obligations   []ConstraintObligation
 	Definition    *ast.MethodsDefinition
+}
+
+// MethodOverloadSpec preserves the callable and invocation form for each
+// declaration in an inherent methods block. Names are descriptive metadata;
+// overload resolution uses the complete signature and exact declaration.
+type MethodOverloadSpec struct {
+	Function      FunctionType
+	TypeQualified bool
 }
 
 type ConstraintObligation struct {

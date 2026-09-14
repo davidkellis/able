@@ -1,0 +1,139 @@
+{
+  "kind": "semantic-bytecode-live-char-from-codepoint",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "retained",
+  "production_changes_retained": true,
+  "test_changes_retained": true,
+  "stdlib_changes": false,
+  "semantic_abi_changes": false,
+  "compiler_changes": false,
+  "legacy_runtime_changes": false,
+  "language_changes": false,
+  "wasm_changes": false,
+  "builtin": {
+    "name": "__able_char_from_codepoint",
+    "arity": 1,
+    "signature": "i32 -> char",
+    "recognition": "exact reserved builtin name",
+    "input_carriers": "recognized direct immediate integer carriers up to 64 bits, including declared i32 and canonical widened u8",
+    "output_carrier": "immediate TagKindChar cell with aux zero",
+    "unicode_min": 0,
+    "unicode_max": 1114111,
+    "surrogates_rejected": true,
+    "success_semantic_allocations": 0,
+    "success_direct_go_allocations_per_call": 0,
+    "failure_output_allocations": 0,
+    "ordinary_crossings": 0,
+    "host_crossings": 0,
+    "retained_hosts": 0,
+    "semanticruntime_imports_pkg_interpreter": false,
+    "semanticruntime_imports_pkg_runtime": false
+  },
+  "production_files": {
+    "char_module": {
+      "path": "internal/semanticruntime/executor_chars.go",
+      "lines": 72,
+      "sha256": "4a8bb725c4b76a771a25b355c24fc2d391a64166e3fdf18700d76380ca82fd75"
+    },
+    "primitive_interface_unwrap": {
+      "path": "internal/semanticruntime/executor_strings.go",
+      "lines": 140,
+      "sha256": "404709fbfa5372af04025c6c8fec3a6e0cf32a6af8706caa109d248a589fcf22"
+    },
+    "builtin_dispatch": {
+      "path": "internal/semanticruntime/executor_builtins.go",
+      "lines": 276,
+      "sha256": "d82f3ba68071237b4d2283937633488f5e82ebf9c9267b06f4db9fde11ebd64f"
+    },
+    "builtin_recognition": {
+      "path": "internal/semanticruntime/executor_dispatch.go",
+      "lines": 630,
+      "sha256": "8fe234b9a0f65f7f5958256e21219da6215d1056ed7b89ddfe27237a78cc1d22"
+    }
+  },
+  "composed_admission": {
+    "applications": 7,
+    "distinct_families": 7,
+    "admitted_count": 7,
+    "required_count": 6,
+    "live_builtins": [
+      "__able_String_from_builtin/1",
+      "__able_String_to_builtin/1",
+      "__able_char_from_codepoint/1"
+    ],
+    "pending_builtins_masked": [],
+    "array_associations_per_application": 7,
+    "canonical_bytes": 822,
+    "canonical_sha256": "82d3636ccb5ebd8186bdfe51cfdf34a504f0de0c85e50ffab99d223091118656"
+  },
+  "live_frontier": {
+    "applications": 7,
+    "distinct_families": 7,
+    "prepared_count": 5,
+    "prepared": [
+      "channel_rollup",
+      "concurrent_document_pipeline",
+      "concurrent_signal_dispatch",
+      "concurrent_stencil_reduction",
+      "concurrent_transform_chain"
+    ],
+    "next_owner": "general frozen static Array.new/0 association",
+    "blocked_count": 2,
+    "blocked": [
+      "concurrent_policy_callbacks",
+      "sensor_calibration"
+    ],
+    "canonical_bytes": 755,
+    "canonical_sha256": "db6a68df65ba7b3e1d10cee86ae8373b03f5e1edbb727f1d7170a64b77fd16e5",
+    "filesystem_features_declared_only": true,
+    "applications_executed": false,
+    "verifier_or_performance_claim": false
+  },
+  "verification": {
+    "focused_repetitions": 3,
+    "focused_test_seconds": 21.49,
+    "focused_wall_seconds": 25.56,
+    "focused_peak_rss_kb": 291796,
+    "legacy_char_repetitions": 3,
+    "legacy_char_test_seconds": 0.051,
+    "legacy_char_wall_seconds": 0.75,
+    "legacy_char_peak_rss_kb": 229908,
+    "compiler_native_test_seconds": 19.696,
+    "compiler_native_wall_seconds": 20.38,
+    "compiler_native_peak_rss_kb": 892628,
+    "existing_static_guard_repetitions": 3,
+    "existing_static_guard_test_seconds": 28.501,
+    "existing_static_guard_wall_seconds": 29.12,
+    "existing_static_guard_peak_rss_kb": 196608,
+    "governing_semantic_test_seconds": 20.672,
+    "governing_semantic_wall_seconds": 21.29,
+    "governing_semantic_peak_rss_kb": 198396,
+    "full_semanticruntime_test_seconds": 129.348,
+    "full_semanticruntime_wall_seconds": 129.94,
+    "full_semanticruntime_peak_rss_kb": 197660,
+    "full_cmd_able_test_seconds": 87.083,
+    "full_cmd_able_wall_seconds": 90.62,
+    "full_cmd_able_peak_rss_kb": 752664,
+    "final_binary_bytes": 50825104,
+    "final_binary_sha256": "5222e1e7775b2fa90d390fdc455da208b218c802d57ad909a02126a679fd8fbc",
+    "binary_growth_bytes": 1488,
+    "binary_growth_percent": 0.002928,
+    "final_build_wall_seconds": 2.63,
+    "final_build_peak_rss_kb": 430576,
+    "all_commands_swaps": 0
+  },
+  "resource_controls": {
+    "cpu_affinity": 2,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "tmpdir": "/var/tmp",
+    "disposable_scratch_removed": true
+  },
+  "next": {
+    "tranche": "live general frozen static-Array constructor association",
+    "reason": "five unlike applications prepare with all three primitive bridges live and the same Array.new/0 association blocks the remaining two",
+    "entails": "reconcile exact imported image metadata with an unselected whole-program placeholder and one unique normalized nominal member by source, package, owner, name, arity, and flags; retain only primitive/static Array observations and fail closed for shadowing, ambiguity, malformed records, dynamic calls, and non-primitive nominal selection",
+    "importance": "this can complete the seven-family pre-execution native-input frontier while preserving native static-Array carriers and zero interpreter crossings"
+  }
+}

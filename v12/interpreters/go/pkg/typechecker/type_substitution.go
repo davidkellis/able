@@ -32,6 +32,7 @@ func substituteFunctionType(fn FunctionType, subst map[string]Type) FunctionType
 		TypeParams:  typeParams,
 		Where:       where,
 		Obligations: obligations,
+		Definition:  fn.Definition,
 	}
 }
 

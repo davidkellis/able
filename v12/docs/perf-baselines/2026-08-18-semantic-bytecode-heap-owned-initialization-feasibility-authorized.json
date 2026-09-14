@@ -1,0 +1,69 @@
+{
+  "date": "2026-08-18",
+  "decision": "authorize-live-private-heap-owned-initialization-ab",
+  "production_changed": false,
+  "binary_sha256": "876bc00c882ff47e0a7ee74aaf275fd64bc22df06781362ed21ac98a3d4a2c83",
+  "inventory": {
+    "runs": 3,
+    "applications": 6,
+    "private_initializations": 270819,
+    "shared_layouts": 10,
+    "struct_instance_initializations": 270402,
+    "struct_instance_percent": 99.846023,
+    "canonical_bytes": 2831,
+    "canonical_sha256": "705f4175081a70e88b88fe68e3f36d977f13ec30071cf4f5a72dea1f76e78c6a",
+    "file_sha256": "1669c697d1fbcc0846337da4429463937bebd23c5e57ff31622390c1dfa6e18b",
+    "ordinary_crossings": 0,
+    "seconds": 15.121
+  },
+  "applications": [
+    {"name": "concurrent_audio_voices", "initializations": 98396, "layouts": 10, "instructions": 9938473},
+    {"name": "concurrent_packet_codecs", "initializations": 49248, "layouts": 10, "instructions": 5595983},
+    {"name": "concurrent_scene_tiles", "initializations": 36949, "layouts": 10, "instructions": 3550771},
+    {"name": "concurrent_state_machines", "initializations": 16451, "layouts": 10, "instructions": 1377198},
+    {"name": "concurrent_stateful_pipeline", "initializations": 45111, "layouts": 10, "instructions": 1726792},
+    {"name": "concurrent_tree_folds", "initializations": 24664, "layouts": 10, "instructions": 2623035}
+  ],
+  "ownership": {
+    "production_call_sites_audited": 18,
+    "production_files_audited": 9,
+    "manifest_layouts_tested": 27,
+    "private_outer_fields_owned": true,
+    "setter_external_inputs_copied": true,
+    "public_allocate_layout_copied": true,
+    "public_initialize_copied": true,
+    "public_mutate_copied": true,
+    "public_resolve_copied": true,
+    "program_arguments_copied": true,
+    "validation_failure_parity": true,
+    "lifecycle_error_parity": true,
+    "cycles_and_roots_preserved": true
+  },
+  "benchmarks": [
+    {"shape": "scalar", "copied_mean_ns": 78.050, "owned_mean_ns": 17.462, "speedup": 4.469706, "copied_bytes": 80, "copied_allocations": 1, "owned_bytes": 0, "owned_allocations": 0},
+    {"shape": "bytes", "copied_mean_ns": 100.264, "owned_mean_ns": 17.258, "speedup": 5.809711, "copied_bytes": 96, "copied_allocations": 2, "owned_bytes": 0, "owned_allocations": 0},
+    {"shape": "cells", "copied_mean_ns": 160.180, "owned_mean_ns": 19.098, "speedup": 8.387266, "copied_bytes": 224, "copied_allocations": 2, "owned_bytes": 0, "owned_allocations": 0},
+    {"shape": "objects", "copied_mean_ns": 171.600, "owned_mean_ns": 19.180, "speedup": 8.946820, "copied_bytes": 200, "copied_allocations": 3, "owned_bytes": 0, "owned_allocations": 0}
+  ],
+  "benchmark": {
+    "runs_per_shape": 5,
+    "seconds": 51.691,
+    "raw_sha256": "d796a2509df5b1f9b0f702285a210fa131d595700568cf3e3365cab0a97d5de4"
+  },
+  "verification": {
+    "focused_count": 3,
+    "focused_seconds": 0.062,
+    "semanticruntime_seconds": 82.818,
+    "model_file_lines": 493,
+    "final_binary_matches_retained": true
+  },
+  "authorized_scope": {
+    "path": "unexported validate-then-move initialization used only by Executor.allocateLayout",
+    "live_ab_authorized": true,
+    "named_layout_special_cases": false,
+    "public_api_change": false,
+    "abi_change": false,
+    "interpreter_crossing": false
+  },
+  "next": "implement the private owned initializer and run ten interleaved verified baseline/candidate pairs plus repeated allocation profiles across all six applications"
+}

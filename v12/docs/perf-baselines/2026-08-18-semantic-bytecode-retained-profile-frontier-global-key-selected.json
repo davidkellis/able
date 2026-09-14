@@ -1,0 +1,99 @@
+{
+  "kind": "able-semantic-bytecode-retained-profile-frontier-global-key",
+  "schema_version": 1,
+  "date": "2026-08-18",
+  "decision": "select-comparable-global-key-feasibility",
+  "production_changed": false,
+  "test_code_changed": false,
+  "binary_sha256": "fd3d7aad8a4d7610544b6c8473c6f0f4b22d341cef7aabc918d50a120efe87f2",
+  "settings": {
+    "cpu": 15,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "timeout_seconds": 120,
+    "warmups": 6,
+    "profile_runs_per_application": 5,
+    "profiles": 60,
+    "workspace_peak_mib": 298,
+    "disk_backed_tmp": true,
+    "busy_cpu_gate": false
+  },
+  "run_table": {
+    "rows": 30,
+    "cache_hits": 30,
+    "selected": 30,
+    "verified": 30,
+    "stable_output_hashes": 6,
+    "sha256": "270a08731314d5142de939f66b359ea452ea0d8ee7c5b43150330e81fad8a1c0"
+  },
+  "profile_summary_sha256": "f63d4cddeee13900e90d2ed0c206df094a37a667f00d25419e129c1245af60ef",
+  "applications": [
+    {"name": "concurrent_audio_voices", "cpu_total_seconds": 6.96, "load_global_cpu_seconds": 0.07, "concat_key_cpu_seconds": 0.02, "alloc_total_bytes": 816024486, "lookup_key_alloc_bytes": 25167360, "lookup_key_alloc_objects": 393237},
+    {"name": "concurrent_packet_codecs", "cpu_total_seconds": 5.47, "load_global_cpu_seconds": 0.04, "concat_key_cpu_seconds": 0.02, "alloc_total_bytes": 436957617, "lookup_key_alloc_bytes": 17302728, "lookup_key_alloc_objects": 235942},
+    {"name": "concurrent_scene_tiles", "cpu_total_seconds": 2.13, "load_global_cpu_seconds": 0.01, "concat_key_cpu_seconds": 0.01, "alloc_total_bytes": 417885739, "lookup_key_alloc_bytes": 5243200, "lookup_key_alloc_objects": 81923},
+    {"name": "concurrent_state_machines", "cpu_total_seconds": 0.83, "load_global_cpu_seconds": 0.0, "concat_key_cpu_seconds": 0.0, "alloc_total_bytes": 154131022, "lookup_key_alloc_bytes": 0, "lookup_key_alloc_objects": 0, "sample_note": "below CPU and allocation sample floors"},
+    {"name": "concurrent_stateful_pipeline", "cpu_total_seconds": 2.75, "load_global_cpu_seconds": 0.06, "concat_key_cpu_seconds": 0.05, "alloc_total_bytes": 5690605876, "lookup_key_alloc_bytes": 27265056, "lookup_key_alloc_objects": 340808},
+    {"name": "concurrent_tree_folds", "cpu_total_seconds": 1.11, "load_global_cpu_seconds": 0.02, "concat_key_cpu_seconds": 0.02, "alloc_total_bytes": 236448329, "lookup_key_alloc_bytes": 0, "lookup_key_alloc_objects": 0, "sample_note": "allocation below sample floor"}
+  ],
+  "aggregate": {
+    "cpu_total_seconds": 19.25,
+    "load_global_cpu_seconds": 0.20,
+    "load_global_cpu_percent": 1.038961,
+    "concat_key_cpu_seconds": 0.12,
+    "concat_key_cpu_percent": 0.623377,
+    "alloc_total_bytes": 7752053069,
+    "lookup_key_alloc_bytes": 74978344,
+    "lookup_key_alloc_mib": 71.504921,
+    "lookup_key_alloc_percent": 0.967206,
+    "lookup_key_alloc_objects": 1051910
+  },
+  "candidate": {
+    "owner": "Executor.loadGlobal map lookup at executor_globals.go:10",
+    "current_key": "packageName + NUL + name",
+    "proposed_model": "private comparable struct of packageName and name",
+    "cpu_profile_reach": 5,
+    "material_allocation_profile_reach": 4,
+    "general_runtime_rule": true,
+    "nominal_special_case": false,
+    "live_change_authorized": false
+  },
+  "verification": {
+    "tests": [
+      "TestLiveStaticCallAssociationMaskedArgumentExecution",
+      "TestSemanticExecutorGoverningProgramParityAndZeroOrdinaryCrossings"
+    ],
+    "go_test_seconds": 25.681,
+    "wall_seconds": 28.46,
+    "maxrss_kb": 255020,
+    "ordinary_crossings": 0
+  },
+  "excluded": [
+    "frame, stack, register, and binding work",
+    "member, index, and type-name work",
+    "required NewFields and heap object storage",
+    "mutable Resolve snapshot copies",
+    "legacy interpreter initialization ballast",
+    "parser, loader, image preparation, and launch work",
+    "Go runtime, GC, cgo, and profiling work",
+    "one-family host work",
+    "named-container and non-primitive nominal special cases",
+    "WASM"
+  ],
+  "scope": {
+    "semantic_abi_changed": false,
+    "compiler_changed": false,
+    "stdlib_changed": false,
+    "legacy_interpreter_changed": false,
+    "language_changed": false,
+    "dependency_changed": false,
+    "primitive_carrier_changed": false,
+    "nominal_special_case": false,
+    "benchmark_specific_rule": false,
+    "wasm_changed": false
+  },
+  "scoreboard": {
+    "updated": false,
+    "reason": "selected external bytecode rows measure legacy default bytecode; this tranche profiles only opt-in semantic-bytecode"
+  },
+  "next": "inventory exact global lookup reach and model a comparable two-string global key with parity and zero-allocation guards before any live A/B"
+}

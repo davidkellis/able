@@ -2,6 +2,7 @@ package semanticabi
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"fmt"
 )
 
@@ -28,6 +29,9 @@ func Validate(image *Image) error {
 			return err
 		}
 	}
+	if err := validateUnionInjectionRecords(image); err != nil {
+		return err
+	}
 	for index, record := range image.Sources {
 		if err := validateIndex("source file", index, record.File, len(image.Strings)); err != nil {
 			return err
@@ -53,6 +57,12 @@ func Validate(image *Image) error {
 		}
 	}
 	for index, record := range image.Functions {
+		if record.Flags&^FunctionKnownFlags != 0 {
+			return fmt.Errorf(
+				"semanticabi: function %d has invalid flags %d",
+				index, record.Flags,
+			)
+		}
 		if err := validateIndex("function name", index, record.Name, len(image.Strings)); err != nil {
 			return err
 		}
@@ -71,6 +81,12 @@ func Validate(image *Image) error {
 			}
 			if record.ParameterCount > record.RegisterCount {
 				return fmt.Errorf("semanticabi: function %d has %d parameters but only %d registers", index, record.ParameterCount, record.RegisterCount)
+			}
+			if record.CaptureCount > record.RegisterCount-record.ParameterCount {
+				return fmt.Errorf(
+					"semanticabi: function %d has %d captures outside %d non-parameter registers",
+					index, record.CaptureCount, record.RegisterCount-record.ParameterCount,
+				)
 			}
 		}
 		if err := validateRange("function instruction", index, record.InstructionStart, record.InstructionCount, len(image.Instructions)); err != nil {
@@ -92,9 +108,26 @@ func Validate(image *Image) error {
 			return fmt.Errorf("semanticabi: register type %d index %d out of range", index, typeIndex)
 		}
 	}
+	if err := validateUnionInjectionOwnership(image); err != nil {
+		return err
+	}
 	for index, target := range image.CallTargets {
 		if target.Kind < CallTargetLocal || target.Kind > CallTargetBuiltin {
 			return fmt.Errorf("semanticabi: call target %d has invalid kind %d", index, target.Kind)
+		}
+		if target.Flags&^CallTargetKnownFlags != 0 {
+			return fmt.Errorf("semanticabi: call target %d has unknown flags %#x", index, target.Flags)
+		}
+		if target.Flags&CallTargetIndexGet != 0 &&
+			target.Flags&CallTargetIndexSet != 0 {
+			return fmt.Errorf("semanticabi: call target %d selects both index get and set", index)
+		}
+		if target.Flags&CallTargetRangeInclusive != 0 &&
+			target.Flags&CallTargetRangeExclusive != 0 {
+			return fmt.Errorf("semanticabi: call target %d selects both range modes", index)
+		}
+		if target.Flags != 0 && target.Kind != CallTargetMember {
+			return fmt.Errorf("semanticabi: call target %d protocol flags require member dispatch", index)
 		}
 		if target.PackageName != NoIndex && int(target.PackageName) >= len(image.Strings) {
 			return fmt.Errorf("semanticabi: call target %d package %d out of range", index, target.PackageName)
@@ -107,6 +140,81 @@ func Validate(image *Image) error {
 		}
 		if target.ReturnType != NoIndex && int(target.ReturnType) >= len(image.Types) {
 			return fmt.Errorf("semanticabi: call target %d return type %d out of range", index, target.ReturnType)
+		}
+	}
+	if err := validatePatterns(image); err != nil {
+		return err
+	}
+	for index, encoded := range image.Closures {
+		closure, err := Decode(encoded)
+		if err != nil {
+			return fmt.Errorf("semanticabi: closure %d: %w", index, err)
+		}
+		if closure.Header.ProgramID != image.Header.ProgramID ||
+			len(closure.Functions) != 1 ||
+			closure.Functions[0].Flags&FunctionFlagFlowValidated == 0 {
+			return fmt.Errorf("semanticabi: closure %d is not one flow function in the same program", index)
+		}
+	}
+	for index, record := range image.Callables {
+		if record.Flags&^CallableKnownFlags != 0 {
+			return fmt.Errorf(
+				"semanticabi: callable %d has invalid flags %d",
+				index, record.Flags,
+			)
+		}
+		for capture, name := range record.CaptureNames {
+			if int(name) >= len(image.Strings) {
+				return fmt.Errorf(
+					"semanticabi: callable %d capture %d name %d out of range",
+					index, capture, name,
+				)
+			}
+		}
+		if sha256.Sum256(record.Code) != record.CodeIdentity {
+			return fmt.Errorf("semanticabi: callable %d code identity mismatch", index)
+		}
+		callable, err := Decode(record.Code)
+		if err != nil {
+			return fmt.Errorf("semanticabi: callable %d: %w", index, err)
+		}
+		if callable.Header.ProgramID != image.Header.ProgramID ||
+			len(callable.Functions) != 1 ||
+			callable.Functions[0].Flags&FunctionFlagFlowValidated == 0 ||
+			callable.Functions[0].CaptureCount != uint32(len(record.CaptureNames)) {
+			return fmt.Errorf(
+				"semanticabi: callable %d is not one matching flow function in the same program",
+				index,
+			)
+		}
+		if record.Flags&CallableFlagGenerator != 0 &&
+			record.Flags&CallableFlagPlaceholder != 0 {
+			return fmt.Errorf(
+				"semanticabi: callable %d cannot be both generator and placeholder",
+				index,
+			)
+		}
+		if record.Flags&CallableFlagGenerator != 0 &&
+			(callable.Functions[0].ParameterCount != 0 ||
+				callable.Functions[0].Flags&FunctionFlagGenerator == 0) {
+			return fmt.Errorf(
+				"semanticabi: generator callable %d has invalid function flags or parameters",
+				index,
+			)
+		}
+		if record.Flags&CallableFlagGenerator == 0 &&
+			callable.Functions[0].Flags&FunctionFlagGenerator != 0 {
+			return fmt.Errorf(
+				"semanticabi: ordinary callable %d contains a generator function",
+				index,
+			)
+		}
+		if record.Flags&CallableFlagPlaceholder != 0 &&
+			callable.Functions[0].ParameterCount == 0 {
+			return fmt.Errorf(
+				"semanticabi: placeholder callable %d has zero parameters",
+				index,
+			)
 		}
 	}
 	for index, record := range image.Capabilities {
@@ -162,11 +270,37 @@ func validateInstruction(image *Image, functionIndex, instructionIndex int, func
 			limit = int(function.RegisterCount)
 		case OperandCallTarget:
 			limit = len(image.CallTargets)
+		case OperandMatchSite:
+			limit = len(image.MatchSites)
 		default:
 			return fmt.Errorf("semanticabi: opcode %s has unknown operand class %d", descriptor.Name, kind)
 		}
 		if int(value) >= limit {
 			return fmt.Errorf("semanticabi: instruction %d operand %d (%d) out of range", instructionIndex, operandIndex, value)
+		}
+	}
+	switch instruction.Opcode {
+	case OpMakeClosure, OpMakeIterator:
+		callable := instruction.Operands[1]
+		if int(callable) >= len(image.Callables) {
+			return fmt.Errorf(
+				"semanticabi: instruction %d callable %d out of range",
+				instructionIndex, callable,
+			)
+		}
+		generator := image.Callables[callable].Flags&CallableFlagGenerator != 0
+		if (instruction.Opcode == OpMakeIterator) != generator {
+			return fmt.Errorf(
+				"semanticabi: instruction %d callable kind mismatch",
+				instructionIndex,
+			)
+		}
+	case OpGeneratorYield, OpGeneratorStop:
+		if function.Flags&FunctionFlagGenerator == 0 {
+			return fmt.Errorf(
+				"semanticabi: instruction %d generator opcode outside generator",
+				instructionIndex,
+			)
 		}
 	}
 	return nil

@@ -1,0 +1,135 @@
+{
+  "date": "2026-08-18",
+  "decision": "select-private-semantic-heap-initialization-ownership-feasibility",
+  "production_changed": false,
+  "test_code_changed": false,
+  "binary_sha256": "876bc00c882ff47e0a7ee74aaf275fd64bc22df06781362ed21ac98a3d4a2c83",
+  "settings": {
+    "cpu": 15,
+    "gomaxprocs": 1,
+    "gomemlimit": "2GiB",
+    "timeout_seconds": 120,
+    "warmups": 6,
+    "profile_runs_per_application": 5,
+    "profiles": 60,
+    "workspace_peak_mib": 297
+  },
+  "run_table": {
+    "rows": 30,
+    "cache_hits": 30,
+    "selected": 30,
+    "verified": 30,
+    "stable_output_hashes": 6,
+    "sha256": "c89f072cd9c137e6d35c664dd5a55945d6e76b16b2061d185117a638b2a8ab02"
+  },
+  "profile_summary_sha256": "6725ca6bf5e4f62d23ef83500a4942e4af5be62f2838cb9b69687605ee8310ab",
+  "applications": [
+    {
+      "name": "concurrent_audio_voices",
+      "cpu_total_seconds": 7.18,
+      "initialize_clone_cpu_seconds": 0.08,
+      "initialize_clone_cpu_percent": 1.11,
+      "alloc_total_bytes": 999008272,
+      "initialize_clone_alloc_bytes": 108025024,
+      "initialize_clone_alloc_percent": 10.81,
+      "initialize_clone_alloc_objects": 683306,
+      "output_sha256": "6ec28390bc9c749cf18e4a6fbd4bc03154345e1acf0a2f6601baab16884a6e28"
+    },
+    {
+      "name": "concurrent_packet_codecs",
+      "cpu_total_seconds": 5.53,
+      "initialize_clone_cpu_seconds": 0.08,
+      "initialize_clone_cpu_percent": 1.45,
+      "alloc_total_bytes": 585479336,
+      "initialize_clone_alloc_bytes": 40377368,
+      "initialize_clone_alloc_percent": 6.90,
+      "initialize_clone_alloc_objects": 324798,
+      "output_sha256": "cf10b00cfd2619f5162ee99687f8e059e9333c4597169846846468fa20c230a5"
+    },
+    {
+      "name": "concurrent_scene_tiles",
+      "cpu_total_seconds": 2.18,
+      "initialize_clone_cpu_seconds": 0.01,
+      "initialize_clone_cpu_percent": 0.46,
+      "alloc_total_bytes": 406490787,
+      "initialize_clone_alloc_bytes": 16256256,
+      "initialize_clone_alloc_percent": 4.00,
+      "initialize_clone_alloc_objects": 107874,
+      "output_sha256": "2c60d0d812049ff61485905f50f92e678610e9708c24849927292dd7566a15fe"
+    },
+    {
+      "name": "concurrent_state_machines",
+      "cpu_total_seconds": 0.87,
+      "initialize_clone_cpu_seconds": 0.03,
+      "initialize_clone_cpu_percent": 3.45,
+      "alloc_total_bytes": 248530456,
+      "initialize_clone_alloc_bytes": null,
+      "initialize_clone_alloc_percent": null,
+      "initialize_clone_alloc_objects": null,
+      "output_sha256": "96296c1ea028df4cae0d4dde3e2f8a91533b7bb4daf1f19a611ea9b0ec2b0103"
+    },
+    {
+      "name": "concurrent_stateful_pipeline",
+      "cpu_total_seconds": 2.87,
+      "initialize_clone_cpu_seconds": 0.04,
+      "initialize_clone_cpu_percent": 1.39,
+      "alloc_total_bytes": 5890060820,
+      "initialize_clone_alloc_bytes": 63975160,
+      "initialize_clone_alloc_percent": 1.09,
+      "initialize_clone_alloc_objects": 657595,
+      "output_sha256": "b76b6e24e86beed9a7fc734ccfdf62266d67dea722d758656456824ecee96b67"
+    },
+    {
+      "name": "concurrent_tree_folds",
+      "cpu_total_seconds": 1.16,
+      "initialize_clone_cpu_seconds": 0.02,
+      "initialize_clone_cpu_percent": 1.72,
+      "alloc_total_bytes": 274523011,
+      "initialize_clone_alloc_bytes": null,
+      "initialize_clone_alloc_percent": null,
+      "initialize_clone_alloc_objects": null,
+      "output_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7"
+    }
+  ],
+  "aggregate": {
+    "cpu_total_seconds": 19.79,
+    "initialize_clone_cpu_seconds": 0.26,
+    "initialize_clone_cpu_percent": 1.313795,
+    "alloc_total_bytes": 8404092682,
+    "initialize_clone_alloc_bytes_material_rows": 228633808,
+    "initialize_clone_alloc_mib_material_rows": 218.042191,
+    "initialize_clone_alloc_percent_of_all_rows": 2.720506,
+    "alloc_objects_total": 35711178,
+    "initialize_clone_alloc_objects_material_rows": 1773573,
+    "initialize_clone_alloc_objects_percent_of_all_rows": 4.966437
+  },
+  "candidate": {
+    "owner": "Heap.Initialize -> cloneFields",
+    "scope": "unexported executor-owned validate-then-move initialization only",
+    "reaches_cpu_profiles": 6,
+    "material_allocation_profiles": 4,
+    "public_initialize_copy_preserved": true,
+    "public_allocate_layout_copy_preserved": true,
+    "mutate_copy_preserved": true,
+    "resolve_snapshot_copy_preserved": true,
+    "live_change_authorized": false
+  },
+  "verification": {
+    "live_six_application_zero_crossing_seconds": 5.463,
+    "governing_zero_crossing_seconds": 22.033,
+    "ordinary_crossings": 0
+  },
+  "excluded": [
+    "frame, stack, and register work",
+    "call, member, and index work",
+    "primitive checked arithmetic",
+    "Go runtime and GC work",
+    "legacy interpreter launch ballast",
+    "mutable Resolve snapshot copies",
+    "one-family HostRegistry.Update",
+    "broad execution-context changes",
+    "named-container and non-primitive nominal special cases",
+    "WASM"
+  ],
+  "next": "model private owned heap initialization, inventory exact six-application reach, and authorize production A/B only after ownership and public-copy parity pass"
+}

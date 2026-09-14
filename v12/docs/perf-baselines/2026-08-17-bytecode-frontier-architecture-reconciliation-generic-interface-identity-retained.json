@@ -1,0 +1,153 @@
+{
+  "kind": "able-bytecode-frontier-architecture-reconciliation-generic-interface-identity",
+  "schema_version": 1,
+  "date": "2026-08-17",
+  "decision": "retain-general-generic-interface-instantiation-function-identity",
+  "artifacts": {
+    "repository_commit": "f1c8a926f683a01199769f413f8c92597a1420aa",
+    "repository_dirty": true,
+    "stdlib_commit": "219eff222c28406487231713753641bc49ee5b9a",
+    "stdlib_dirty": true,
+    "spec_sha256": "2dbcd78914900066394fb363ecd9a66182504a056aa7e1834b0c510b04c411c1",
+    "candidate_benchmark_admission_sha256": "ee138a8606d0e5b0ee3f636c745b2a048a14a7b9f0f1c67b807bd776b001e939",
+    "candidate_corpus_sha256": "89546dd739906f548f7add8247f4a8d8e10dec5534c3f17e2e04fa91830bb08f"
+  },
+  "starting_frontier": {
+    "external_applications": 66,
+    "successful_image_audits": 19,
+    "image_audit_failures": 47,
+    "preflight_admitted": 9,
+    "preflight_rejected": 10,
+    "flow_functions": 29177,
+    "preflight_functions": 80,
+    "reachable_rejections": 53,
+    "unreachable_rejections": 27
+  },
+  "selected_owner": {
+    "owner": "generic-interface-instantiation-function-identity",
+    "external_applications_blocked": 47,
+    "corpus_programs_blocked_by_iterable_string": 37,
+    "corpus_families_blocked_by_iterable_string": 30,
+    "generic_formatter_programs_blocked": 3,
+    "generic_formatter_families_blocked": 3,
+    "source_examples": [
+      "impl Iterable u8 for String",
+      "impl Iterable char for String",
+      "impl Iterable Grapheme for String",
+      "impl Formatter String for Printer",
+      "impl Formatter i32 for Printer"
+    ],
+    "erased_identity": "impl:Iterable:String.iterator",
+    "corrected_identity_examples": [
+      "impl:Iterable<u8>:String.iterator",
+      "impl:Iterable<char>:String.iterator",
+      "impl:Iterable<Grapheme>:String.iterator",
+      "impl:Formatter<String>:Printer.format",
+      "impl:Formatter<i32>:Printer.format"
+    ]
+  },
+  "external_admission_after": {
+    "external_applications": 66,
+    "successful_image_audits": 60,
+    "image_audit_failures": 6,
+    "preflight_admitted": 12,
+    "preflight_rejected": 48,
+    "cleared_image_audits": 41,
+    "newly_preflight_admitted": [
+      "fib",
+      "nbody",
+      "unicode_scalar_pipeline"
+    ],
+    "newly_preflight_rejected": 38,
+    "overlapping_preflight_owner_counts": {
+      "concurrency_or_mutex_host": 26,
+      "filesystem_or_stream_io_host": 26,
+      "dynamic_or_preflight_only": 15,
+      "bigint_host": 1
+    },
+    "remaining_image_audit_applications": [
+      "config_validation_extraction",
+      "log_routing_redaction",
+      "policy_record_dispatch",
+      "regex_set_audit",
+      "regex_stream_audit",
+      "regex_suffix_audit"
+    ],
+    "remaining_image_audit_owner": "duplicate-function-catalogue-automatadsl-seq"
+  },
+  "corpus_after": {
+    "inventoried_fixtures": 284,
+    "frozen_fixtures": 219,
+    "flow_functions": 33675,
+    "preflight_functions": 123,
+    "reachable_rejections": 65,
+    "unreachable_rejections": 58,
+    "required_unresolved_call_features": 143,
+    "newly_visible_coverage": true,
+    "raw_rejection_counts_comparable_to_starting_corpus": false,
+    "admission_failure_ranking": [
+      {
+        "owner": "typecheck-admission-diagnostics",
+        "programs": 30,
+        "families": 19
+      },
+      {
+        "owner": "duplicate-function-catalogue-automatadsl-seq",
+        "programs": 24,
+        "families": 24
+      },
+      {
+        "owner": "generic-interface-upcast-ambiguity",
+        "programs": 1,
+        "families": 1
+      }
+    ],
+    "qualified_flow_candidate": {
+      "owner": "primitive-contextual-move-assignability",
+      "programs": 4,
+      "families": 3,
+      "reachable_occurrences": 5
+    }
+  },
+  "gates": {
+    "one_general_program_image_owner": true,
+    "material_in_three_unlike_external_applications": true,
+    "typechecker_selected_ast_targets_preserved": true,
+    "no_dispatch_or_execution_change": true,
+    "no_image_or_opcode_version_change": true,
+    "native_primitive_and_static_array_carriers_preserved": true,
+    "no_named_nonprimitive_rule": true,
+    "no_legacy_interpreter_or_conversion_veneer": true,
+    "zero_new_ordinary_crossings": true,
+    "production_rule_retained": true
+  },
+  "verification": {
+    "focused_programlower_test_passed": true,
+    "complete_semanticabi_suite_passed": true,
+    "benchmark_admission_complete_runs": 3,
+    "benchmark_admission_byte_identical_rechecks": 2,
+    "corpus_report_completed": true,
+    "max_go_workers": 2,
+    "max_memory_gib": 2,
+    "disk_backed_scratch": true
+  },
+  "retained": {
+    "program_image_generic_interface_identity": true,
+    "runtime_execution": false,
+    "compiler": false,
+    "stdlib": false,
+    "legacy_interpreter_or_runtime": false,
+    "language": false,
+    "dependency": false,
+    "benchmark_specific_rule": false,
+    "default_selection": false,
+    "wasm": false
+  },
+  "required_next_lane": "bytecode-program-image-overload-identity-feasibility",
+  "next": {
+    "kind": "production-neutral-overload-aware-callable-identity-feasibility",
+    "why": "Legal AutomataDSL method overloads are the only repeated external image-construction failure, blocking six applications and 24 fixture families.",
+    "entails": "Define deterministic signature-backed or numeric identities for same-owner/same-name functions, cover parameter, generic, constraint, and named-implementation distinctions, prove exact AST-target-to-image mapping, and rerun the six applications and corpus without changing dispatch or execution.",
+    "importance": "Removing the last broad static image barrier opens regex, policy, log-routing, and configuration applications for representative semantic-runtime profiling and exposes their real performance boundaries."
+  }
+}

@@ -1,0 +1,607 @@
+File: able
+Build ID: f6d0a075978bd98fe8926860ebe62355e6e3381a
+Type: cpu
+Time: 2026-08-03 13:49:22 CDT
+Duration: 8.15s, Total samples = 8.09s (99.20%)
+Showing nodes accounting for 8.09s, 100% of 8.09s total
+      flat  flat%   sum%        cum   cum%
+     0.89s 11.00% 11.00%      6.99s 86.40%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+     0.36s  4.45% 15.45%      0.39s  4.82%  runtime.cgocall
+     0.29s  3.58% 19.04%      0.36s  4.45%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).appendSlotStackValueChecked
+     0.26s  3.21% 22.25%      0.42s  5.19%  able/interpreter-go/pkg/interpreter.structDefinitionNamedFieldIndex
+     0.23s  2.84% 25.09%      0.33s  4.08%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).lookupCachedCanonicalArraySlotCallForArrayValidatedWithVersions
+     0.21s  2.60% 27.69%      0.21s  2.60%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.17s  2.10% 29.79%      0.17s  2.10%  able/interpreter-go/pkg/interpreter.structUsesNamedFieldStorage (inline)
+     0.16s  1.98% 31.77%      0.16s  1.98%  memeqbody
+     0.15s  1.85% 33.62%      0.34s  4.20%  runtime.mapaccess2_fast64
+     0.15s  1.85% 35.48%      0.19s  2.35%  runtime.tryDeferToSpanScan
+     0.13s  1.61% 37.08%      0.70s  8.65%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execLoadSlotOpcode
+     0.12s  1.48% 38.57%      0.19s  2.35%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).tryStoreRawIntegerSlotValue
+     0.11s  1.36% 39.93%      0.11s  1.36%  sync/atomic.(*Int32).Add (inline)
+     0.10s  1.24% 41.16%      1.26s 15.57%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallMemberArraySlot
+     0.10s  1.24% 42.40%      0.42s  5.19%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStoreSlot
+     0.10s  1.24% 43.63%      0.39s  4.82%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).tryInlineCachedCallNameDirectFromStack
+     0.09s  1.11% 44.75%      2.36s 29.17%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallOpcode
+     0.09s  1.11% 45.86%      0.12s  1.48%  able/interpreter-go/pkg/interpreter.bytecodeMaterializeRawIntegerValue
+     0.09s  1.11% 46.97%      0.09s  1.11%  able/interpreter-go/pkg/interpreter.bytecodeRawIntegerValueInfo
+     0.08s  0.99% 47.96%      0.08s  0.99%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).appendStackValue (inline)
+     0.08s  0.99% 48.95%      0.40s  4.94%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).finishArrayReadSlotMemberFast
+     0.08s  0.99% 49.94%      0.10s  1.24%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).popCallFrameFields
+     0.08s  0.99% 50.93%      0.27s  3.34%  able/interpreter-go/pkg/interpreter.bytecodeNamedStructMemberPlanForInstruction
+     0.07s  0.87% 51.79%      0.11s  1.36%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).lookupCachedCallName
+     0.07s  0.87% 52.66%      0.07s  0.87%  aeshashbody
+     0.06s  0.74% 53.40%      0.11s  1.36%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execPop (inline)
+     0.06s  0.74% 54.14%      0.06s  0.74%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).pop
+     0.06s  0.74% 54.88%      0.08s  0.99%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).pushCallFrame
+     0.06s  0.74% 55.62%      0.65s  8.03%  able/interpreter-go/pkg/interpreter.structNamedFieldValue
+     0.06s  0.74% 56.37%      0.06s  0.74%  internal/runtime/gc/scan.scanSpanPackedAVX512
+     0.06s  0.74% 57.11%      0.18s  2.22%  runtime.mapaccess2_faststr
+     0.06s  0.74% 57.85%      0.06s  0.74%  runtime.memmove
+     0.05s  0.62% 58.47%      0.83s 10.26%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execMemberAccess
+     0.05s  0.62% 59.09%      0.46s  5.69%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).finishInlineReturn
+     0.05s  0.62% 59.70%      0.18s  2.22%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).materializePrimitiveValue
+     0.05s  0.62% 60.32%      0.07s  0.87%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).noRuntimeDataGlobalAndMethodVersions
+     0.05s  0.62% 60.94%      0.06s  0.74%  able/interpreter-go/pkg/interpreter.bytecodeArraySlotIndexI32
+     0.05s  0.62% 61.56%      0.09s  1.11%  able/interpreter-go/pkg/interpreter.bytecodeMatchExactStructDefinition
+     0.05s  0.62% 62.18%      0.05s  0.62%  able/interpreter-go/pkg/interpreter.bytecodeStackSnapshotValue
+     0.05s  0.62% 62.79%      0.10s  1.24%  able/interpreter-go/pkg/interpreter.execBinaryDirectIntegerComparisonFast
+     0.05s  0.62% 63.41%      0.19s  2.35%  runtime.scanObject
+     0.04s  0.49% 63.91%      0.16s  1.98%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpIfBinaryCompareFalse
+     0.04s  0.49% 64.40%      0.46s  5.69%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStoreSlotOpcode
+     0.04s  0.49% 64.89%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).releaseSlotFrameRawCells
+     0.04s  0.49% 65.39%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).storeCanonicalArraySlotCallDirect (inline)
+     0.04s  0.49% 65.88%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.boxedSmallIntValue
+     0.04s  0.49% 66.38%      0.05s  0.62%  able/interpreter-go/pkg/interpreter.bytecodeDirectIntegerCompare
+     0.04s  0.49% 66.87%      0.05s  0.62%  able/interpreter-go/pkg/interpreter.bytecodeDirectSmallI32Value (inline)
+     0.04s  0.49% 67.37%      0.06s  0.74%  able/interpreter-go/pkg/interpreter.bytecodeTryMaterializedProgramReturnNoCoercion
+     0.04s  0.49% 67.86%      0.20s  2.47%  able/interpreter-go/pkg/runtime.ArrayStoreMonoPrimitiveReadInfoIntoFresh
+     0.04s  0.49% 68.36%      0.04s  0.49%  internal/runtime/atomic.(*Uint32).CompareAndSwap (inline)
+     0.04s  0.49% 68.85%      0.04s  0.49%  internal/runtime/maps.(*groupsReference).group (inline)
+     0.04s  0.49% 69.34%      0.04s  0.49%  runtime.deferprocStack
+     0.04s  0.49% 69.84%      0.04s  0.49%  runtime.memequal
+     0.04s  0.49% 70.33%      0.04s  0.49%  runtime.memhash64
+     0.04s  0.49% 70.83%      0.04s  0.49%  runtime.spanClass.sizeclass (inline)
+     0.03s  0.37% 71.20%      0.15s  1.85%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpIfNotTypedPattern
+     0.03s  0.37% 71.57%      0.19s  2.35%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execMemberSet
+     0.03s  0.37% 71.94%      0.12s  1.48%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStoreSlotBinaryIntSlotConstDiscardI32Fast
+     0.03s  0.37% 72.31%      0.31s  3.83%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).readArraySlotValueFastChecked
+     0.03s  0.37% 72.68%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).setStackValue (inline)
+     0.03s  0.37% 73.05%      0.05s  0.62%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).slotDirectSmallI32ValueValidated
+     0.03s  0.37% 73.42%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).slotStackValueChecked
+     0.03s  0.37% 73.79%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).stackValue (inline)
+     0.03s  0.37% 74.17%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).storeOwnedI32SlotRaw
+     0.03s  0.37% 74.54%      0.08s  0.99%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).validatedIntegerConstSlots
+     0.03s  0.37% 74.91%      0.03s  0.37%  able/interpreter-go/pkg/runtime.fillMonoArrayI32PrimitiveReadInfo (inline)
+     0.03s  0.37% 75.28%      0.03s  0.37%  internal/runtime/maps.(*Map).Used (inline)
+     0.03s  0.37% 75.65%      0.08s  0.99%  runtime.cgoCheckArg
+     0.03s  0.37% 76.02%      0.05s  0.62%  runtime.cgoIsGoPointer
+     0.03s  0.37% 76.39%      0.07s  0.87%  runtime.mapaccess1_fast64
+     0.03s  0.37% 76.76%      0.03s  0.37%  runtime.spanOf (inline)
+     0.03s  0.37% 77.13%      0.03s  0.37%  runtime.typePointers.next
+     0.02s  0.25% 77.38%      0.06s  0.74%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).acquireSlotFrame
+     0.02s  0.25% 77.63%      0.05s  0.62%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).canonicalRuntimeTypeExpression
+     0.02s  0.25% 77.87%      0.21s  2.60%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execAndFinishExactNativeCall
+     0.02s  0.25% 78.12%      0.60s  7.42%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCachedCallName
+     0.02s  0.25% 78.37%      0.80s  9.89%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallName
+     0.02s  0.25% 78.62%      0.12s  1.48%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).finishArrayWriteSlotMemberFast
+     0.02s  0.25% 78.86%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).promoteCanonicalArraySlotCallHot
+     0.02s  0.25% 79.11%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).stackDepth (inline)
+     0.02s  0.25% 79.36%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).storeRawIntegerSlot
+     0.02s  0.25% 79.60%      0.13s  1.61%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).switchRunProgramWithActiveLookupState
+     0.02s  0.25% 79.85%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).topInlineFrameStackBase
+     0.02s  0.25% 80.10%      0.12s  1.48%  able/interpreter-go/pkg/interpreter.assignStructMember
+     0.02s  0.25% 80.35%      0.56s  6.92%  able/interpreter-go/pkg/interpreter.bytecodeDirectStructMemberValue
+     0.02s  0.25% 80.59%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.bytecodeProgramNeedsI32RegisterFrame (inline)
+     0.02s  0.25% 80.84%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.bytecodeRawIntegerStoreKindFits (inline)
+     0.02s  0.25% 81.09%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.bytecodeSlotReadValue
+     0.02s  0.25% 81.33%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.exactNamedStructCoercionValueForName
+     0.02s  0.25% 81.58%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.storeSlotBinaryIntSlotConstI32Raw
+     0.02s  0.25% 81.83%      0.08s  0.99%  able/interpreter-go/pkg/interpreter.updateArrayElementTypeTokenForWrite
+     0.02s  0.25% 82.08%      0.15s  1.85%  able/interpreter-go/pkg/runtime.ArrayStoreSize
+     0.02s  0.25% 82.32%      0.02s  0.25%  able/interpreter-go/pkg/runtime.IntegerValue.IsSmall (inline)
+     0.02s  0.25% 82.57%      0.02s  0.25%  internal/runtime/maps.(*ctrlGroup).setEmpty (inline)
+     0.02s  0.25% 82.82%      0.02s  0.25%  internal/runtime/maps.h1 (inline)
+     0.02s  0.25% 83.07%      0.02s  0.25%  internal/sync.(*Mutex).Lock (inline)
+     0.02s  0.25% 83.31%      0.02s  0.25%  runtime.(*mspan).specialFindSplicePoint (inline)
+     0.02s  0.25% 83.56%      0.02s  0.25%  runtime.nextFreeFast (inline)
+     0.01s  0.12% 83.68%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).applyCachedEqualityDispatch
+     0.01s  0.12% 83.81%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).canonicalTypeNamePair
+     0.01s  0.12% 83.93%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.(*Interpreter).ensureArrayState
+     0.01s  0.12% 84.05%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*Interpreter).matchesTypeWithoutRuntimeValue
+     0.01s  0.12% 84.18%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).packageNameForEnvironment
+     0.01s  0.12% 84.30%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).resolveDirectCallMemberCallable
+     0.01s  0.12% 84.43%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).runtimeDataFromEnv
+     0.01s  0.12% 84.55%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*Interpreter).stateFromEnv
+     0.01s  0.12% 84.67%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).activeCallNameCacheEntries
+     0.01s  0.12% 84.80%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).appendRawIntegerStack
+     0.01s  0.12% 84.92%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).appendReturnValue
+     0.01s  0.12% 85.04%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).callNameCacheEntries
+     0.01s  0.12% 85.17%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).callNameEntryCurrentEnvValid (inline)
+     0.01s  0.12% 85.29%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).canUseMemberMethodCacheForReceiver
+     0.01s  0.12% 85.41%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).clearActiveValueSlotI32
+     0.01s  0.12% 85.54%      0.10s  1.24%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).coerceCachedCanonicalProgramReturnValue
+     0.01s  0.12% 85.66%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).copyInlineCallArgToSlot
+     0.01s  0.12% 85.78%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).detachActiveI32RegisterFrame (inline)
+     0.01s  0.12% 85.91%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).detachActiveValueSlotFloatFrame (inline)
+     0.01s  0.12% 86.03%      0.08s  0.99%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execArrayReadSlot
+     0.01s  0.12% 86.16%      0.08s  0.99%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execBinary
+     0.01s  0.12% 86.28%      0.17s  2.10%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallMember
+     0.01s  0.12% 86.40%      0.19s  2.35%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execExactNativeCall
+     0.01s  0.12% 86.53%      0.17s  2.10%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpIfBinaryCompareFalseOpcode
+     0.01s  0.12% 86.65%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpIfBoolSlotFalse
+     0.01s  0.12% 86.77%      0.21s  2.60%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execLoadSlotStructField
+     0.01s  0.12% 86.90%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execLoopEnterOpcode
+     0.01s  0.12% 87.02%      0.16s  1.98%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStructLiteralNamedFast
+     0.01s  0.12% 87.14%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).promoteValidatedIntegerConstSlotsHotAlt (inline)
+     0.01s  0.12% 87.27%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).pushLoopFrame
+     0.01s  0.12% 87.39%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).releaseSlotFrame
+     0.01s  0.12% 87.52%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).replaceTop2RawIntegerUnchecked
+     0.01s  0.12% 87.64%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).restoreI32RegisterFrame
+     0.01s  0.12% 87.76%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).restoreOrSetActiveLookupProgram (inline)
+     0.01s  0.12% 87.89%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).restoreValueSlotSidecarFrames
+     0.01s  0.12% 88.01%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).runtimeData
+     0.01s  0.12% 88.13%      0.06s  0.74%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).slotDirectSmallI32Value
+     0.01s  0.12% 88.26%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).staticMemberCallCacheKey
+     0.01s  0.12% 88.38%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).truncateStack (inline)
+     0.01s  0.12% 88.50%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).tryCallDirectFunctionValue
+     0.01s  0.12% 88.63%      0.05s  0.62%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).tryInlineCachedCallNameDirectFromSlots
+     0.01s  0.12% 88.75%      0.05s  0.62%  able/interpreter-go/pkg/interpreter.applyBinaryOperator
+     0.01s  0.12% 88.88%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.arraySlotIndexSmall
+     0.01s  0.12% 89.00%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.arrayStateWriteKeepsMaterializedValues (inline)
+     0.01s  0.12% 89.12%      0.07s  0.87%  able/interpreter-go/pkg/interpreter.boxedOrSmallIntegerValue
+     0.01s  0.12% 89.25%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeArraySlotCallFastPathForInstruction (inline)
+     0.01s  0.12% 89.37%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.bytecodeBoxRawI32Value (inline)
+     0.01s  0.12% 89.49%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeBoxedIntegerI32Value (inline)
+     0.01s  0.12% 89.62%      0.06s  0.74%  able/interpreter-go/pkg/interpreter.bytecodeBoxedIntegerValue
+     0.01s  0.12% 89.74%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeCompareInt64 (inline)
+     0.01s  0.12% 89.86%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeDirectIntegerCompare.func1 (inline)
+     0.01s  0.12% 89.99%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeDirectPlannedStructMemberValue
+     0.01s  0.12% 90.11%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeDirectRawFloatValue (inline)
+     0.01s  0.12% 90.23%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeI32StructField
+     0.01s  0.12% 90.36%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeInstructionExactStructDefinition (inline)
+     0.01s  0.12% 90.48%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeIsRawIntegerCarrier (inline)
+     0.01s  0.12% 90.61%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeMatchSimpleIteratorEndTypedPattern
+     0.01s  0.12% 90.73%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeMaterializeRawFloatValue (inline)
+     0.01s  0.12% 90.85%      0.14s  1.73%  able/interpreter-go/pkg/interpreter.bytecodeMaterializeRawValue
+     0.01s  0.12% 90.98%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeMonoPrimitiveArrayDispatch
+     0.01s  0.12% 91.10%      0.16s  1.98%  able/interpreter-go/pkg/interpreter.bytecodeNamedStructMemberPlanAt (inline)
+     0.01s  0.12% 91.22%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeProgramUsesI32RegisterFrame (inline)
+     0.01s  0.12% 91.35%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeResolveCachedCallNameFunction
+     0.01s  0.12% 91.47%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeSameStructDefinition (inline)
+     0.01s  0.12% 91.59%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.canonicalizeExpandedTypeExpression
+     0.01s  0.12% 91.72%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.ensureFitsInt64Type
+     0.01s  0.12% 91.84%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.exprUsesImplicitMember
+     0.01s  0.12% 91.97%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.fastExactNamedStructTypeMatch
+     0.01s  0.12% 92.09%      0.09s  1.11%  able/interpreter-go/pkg/interpreter.fastNamedStructTypeNameIsNonNominal
+     0.01s  0.12% 92.21%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.inlineCoerceValueBySimpleType
+     0.01s  0.12% 92.34%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.inlineExactNamedStructNoCoercionBytecodeExactDef
+     0.01s  0.12% 92.46%      0.16s  1.98%  able/interpreter-go/pkg/interpreter.inlineParamCoercionUnnecessary
+     0.01s  0.12% 92.58%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.inlineParamNeedsRuntimeCoercion
+     0.01s  0.12% 92.71%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.interfaceValueMethodIsBound (inline)
+     0.01s  0.12% 92.83%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.isSingletonStructDef (inline)
+     0.01s  0.12% 92.95%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.monoArrayHandleAndElementTypeName
+     0.01s  0.12% 93.08%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.normalizeKernelAliasName (inline)
+     0.01s  0.12% 93.20%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.seedInlineCalleeI32RegisterSlot
+     0.01s  0.12% 93.33%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.simpleNamedStructLiteralFieldValue (inline)
+     0.01s  0.12% 93.45%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.typeExprUsesGeneric
+     0.01s  0.12% 93.57%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.unwrapInterfaceValue (inline)
+     0.01s  0.12% 93.70%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.unwrapScalarValue
+     0.01s  0.12% 93.82%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.updateKnownI32FirstElementMetadataForWrite
+     0.01s  0.12% 93.94%      0.21s  2.60%  able/interpreter-go/pkg/parser.(*parseContext).parseExpression
+     0.01s  0.12% 94.07%      0.17s  2.10%  able/interpreter-go/pkg/parser.(*parseContext).parseUnaryExpression
+     0.01s  0.12% 94.19%      0.03s  0.37%  able/interpreter-go/pkg/parser.annotateExpression (inline)
+     0.01s  0.12% 94.31%      0.01s  0.12%  able/interpreter-go/pkg/runtime.(*Environment).RevisionWithHint
+     0.01s  0.12% 94.44%      0.01s  0.12%  able/interpreter-go/pkg/runtime.(*Environment).RuntimeData
+     0.01s  0.12% 94.56%      0.03s  0.37%  able/interpreter-go/pkg/runtime.(*Environment).lookupCurrentValueNoLock
+     0.01s  0.12% 94.68%      0.04s  0.49%  able/interpreter-go/pkg/runtime.(*Environment).lookupValueWithOwnerAndRevisionSingleThread
+     0.01s  0.12% 94.81%      0.01s  0.12%  able/interpreter-go/pkg/runtime.(*IntegerValue).IsSmallRef (inline)
+     0.01s  0.12% 94.93%      0.07s  0.87%  able/interpreter-go/pkg/runtime.ArrayStoreNewReservedCapacity
+     0.01s  0.12% 95.06%      0.01s  0.12%  able/interpreter-go/pkg/runtime.arrayStoreLeaseKeyForLocked (inline)
+     0.01s  0.12% 95.18%      0.04s  0.49%  able/interpreter-go/pkg/runtime.arrayStoreUpdateLeaseLocked
+     0.01s  0.12% 95.30%      0.01s  0.12%  able/interpreter-go/pkg/runtime.cachedArrayHandleKind (inline)
+     0.01s  0.12% 95.43%      0.03s  0.37%  able/interpreter-go/pkg/typechecker.(*Checker).checkExpression
+     0.01s  0.12% 95.55%      0.01s  0.12%  able/interpreter-go/pkg/typechecker.(*Checker).lookupMethodInImplementations
+     0.01s  0.12% 95.67%      0.01s  0.12%  able/interpreter-go/pkg/typechecker.structName
+     0.01s  0.12% 95.80%      0.01s  0.12%  github.com/tree-sitter/go-tree-sitter.newNode (inline)
+     0.01s  0.12% 95.92%      0.01s  0.12%  internal/runtime/maps.(*Iter).Next
+     0.01s  0.12% 96.04%      0.01s  0.12%  internal/runtime/maps.(*Map).directoryAt (inline)
+     0.01s  0.12% 96.17%      0.02s  0.25%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+     0.01s  0.12% 96.29%      0.03s  0.37%  internal/runtime/maps.(*table).uncheckedPutSlot
+     0.01s  0.12% 96.42%      0.01s  0.12%  internal/runtime/maps.NewMap
+     0.01s  0.12% 96.54%      0.01s  0.12%  internal/runtime/maps.bitset.shiftOutLowest (inline)
+     0.01s  0.12% 96.66%      0.01s  0.12%  internal/runtime/maps.ctrlGroup.matchFull (inline)
+     0.01s  0.12% 96.79%      0.01s  0.12%  internal/runtime/maps.h2 (inline)
+     0.01s  0.12% 96.91%      0.05s  0.62%  internal/runtime/maps.typedmemmove
+     0.01s  0.12% 97.03%      0.01s  0.12%  internal/sync.(*Mutex).Unlock (inline)
+     0.01s  0.12% 97.16%      0.01s  0.12%  reflect.Value.Field
+     0.01s  0.12% 97.28%      0.01s  0.12%  runtime.(*gcBitsArena).tryAlloc (inline)
+     0.01s  0.12% 97.40%      0.01s  0.12%  runtime.(*gcWork).tryGetObjFast (inline)
+     0.01s  0.12% 97.53%      0.01s  0.12%  runtime.(*mspan).init
+     0.01s  0.12% 97.65%      0.01s  0.12%  runtime.(*mspan).moveInlineMarks
+     0.01s  0.12% 97.78%      0.01s  0.12%  runtime.(*spanSet).push
+     0.01s  0.12% 97.90%      0.02s  0.25%  runtime.inHeapOrStack
+     0.01s  0.12% 98.02%      0.01s  0.12%  runtime.interequal
+     0.01s  0.12% 98.15%      0.01s  0.12%  runtime.interhash
+     0.01s  0.12% 98.27%      0.01s  0.12%  runtime.lock2
+     0.01s  0.12% 98.39%      0.07s  0.87%  runtime.mallocgc
+     0.01s  0.12% 98.52%      0.05s  0.62%  runtime.mapaccess2
+     0.01s  0.12% 98.64%      0.03s  0.37%  runtime.mapassign_faststr
+     0.01s  0.12% 98.76%      0.01s  0.12%  runtime.memclrNoHeapPointers
+     0.01s  0.12% 98.89%      0.01s  0.12%  runtime.memequal128
+     0.01s  0.12% 99.01%      0.01s  0.12%  runtime.mergeSummaries
+     0.01s  0.12% 99.13%      0.01s  0.12%  runtime.pageIndexOf (inline)
+     0.01s  0.12% 99.26%      0.01s  0.12%  runtime.popDefer
+     0.01s  0.12% 99.38%      0.01s  0.12%  runtime.rand
+     0.01s  0.12% 99.51%      0.03s  0.37%  runtime.scanObjectsSmall
+     0.01s  0.12% 99.63%      0.18s  2.22%  runtime.scanSpan
+     0.01s  0.12% 99.75%      0.02s  0.25%  runtime.spanSetScans
+     0.01s  0.12% 99.88%      0.06s  0.74%  runtime.typedmemmove
+     0.01s  0.12%   100%      0.01s  0.12%  strings.genSplit
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/ast.Walk (inline)
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/ast.walkNode
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/ast.walkValue
+         0     0%   100%      0.39s  4.82%  able/interpreter-go/pkg/driver.(*Loader).LoadWithOptions
+         0     0%   100%      0.39s  4.82%  able/interpreter-go/pkg/driver.(*Loader).LoadWithOptions.func1
+         0     0%   100%      0.38s  4.70%  able/interpreter-go/pkg/driver.(*Loader).parseFile
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/driver.combinePackageWithObserver
+         0     0%   100%      6.95s 85.91%  able/interpreter-go/pkg/interpreter.(*Interpreter).CallFunction
+         0     0%   100%      0.12s  1.48%  able/interpreter-go/pkg/interpreter.(*Interpreter).EvaluateProgram
+         0     0%   100%      0.07s  0.87%  able/interpreter-go/pkg/interpreter.(*Interpreter).HashMapHashValue
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).SetNodeOrigins (inline)
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.(*Interpreter).applyEqualityInterface
+         0     0%   100%      0.07s  0.87%  able/interpreter-go/pkg/interpreter.(*Interpreter).arrayValueFromHandle
+         0     0%   100%      0.09s  1.11%  able/interpreter-go/pkg/interpreter.(*Interpreter).arrayValueFromStructFieldValues
+         0     0%   100%      0.07s  0.87%  able/interpreter-go/pkg/interpreter.(*Interpreter).arrayValueFromStructMetadata
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).buildFunctionRuntimeGenericBindingPlan
+         0     0%   100%      6.95s 85.91%  able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValue (inline)
+         0     0%   100%      6.95s 85.91%  able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithMutability (inline)
+         0     0%   100%      6.95s 85.91%  able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithOptionalInjectedReceiver
+         0     0%   100%      6.95s 85.91%  able/interpreter-go/pkg/interpreter.(*Interpreter).callResolvedFunctionValue
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).canonicalInterfaceName (inline)
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*Interpreter).canonicalizeTypeExpressionCached
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).coerceValueToTypeForPackage
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*Interpreter).coerceValueToTypeInEnv
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.(*Interpreter).evaluateFunctionDefinition
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*Interpreter).evaluateLoadedProgramModule
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).evaluateMethodsDefinition
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*Interpreter).evaluateModuleBodyBytecodeWithProgram
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*Interpreter).evaluateModuleWithProgram
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.(*Interpreter).expandTypeAliasesCached
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).functionRuntimeGenericBindingPlan
+         0     0%   100%      0.07s  0.87%  able/interpreter-go/pkg/interpreter.(*Interpreter).hashMapInsertEntry
+         0     0%   100%      0.07s  0.87%  able/interpreter-go/pkg/interpreter.(*Interpreter).initArrayBuiltins.func3
+         0     0%   100%      0.07s  0.87%  able/interpreter-go/pkg/interpreter.(*Interpreter).initHashMapBuiltins.func5
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).initStringHostBuiltins.func4
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.(*Interpreter).initStringHostBuiltins.func5
+         0     0%   100%      6.95s 85.91%  able/interpreter-go/pkg/interpreter.(*Interpreter).invokeFunction
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).isKnownTypeName
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*Interpreter).lookupEqualityDispatchCache
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).lookupKnownTypeNameCache
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.(*Interpreter).lowerFunctionDefinitionBytecodeWithEnv (inline)
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*Interpreter).lowerFunctionDefinitionBytecodeWithMethodSetEnv
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).matchTypedPatternValueInEnv
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*Interpreter).matchesMonoArrayElementTypeWithoutMaterializing
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).matchesParamTypeForOverload
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).matchesSingleRuntimeOverload
+         0     0%   100%      0.12s  1.48%  able/interpreter-go/pkg/interpreter.(*Interpreter).matchesType
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*Interpreter).newArrayValue
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*Interpreter).newU8ArrayValueFromString
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).pushBytecodeInferenceFacts
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).trackArrayValue
+         0     0%   100%      0.06s  0.74%  able/interpreter-go/pkg/interpreter.(*Interpreter).trackArrayValueLocked
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).tryFastArrayTypeCoercion
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*Interpreter).tryFastSimpleTypeCoercion
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.(*Interpreter).typeExpressionReferencesAliasCached
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*SerialExecutor).beginSynchronousSectionIfNeeded
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeLoweringContext).emit (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).activeScopeLookupCacheEntries
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).appendTrackedArrayValueFast
+         0     0%   100%      0.07s  0.87%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).arrayReadSlotValue
+         0     0%   100%      0.15s  1.85%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).arraySizeI32Fast
+         0     0%   100%      0.12s  1.48%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).assignMemberValue
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).bytecodeCalleeEnv
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).bytecodeValidatedStringIteratorBytesFast
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).callCallableValueMutable
+         0     0%   100%      0.07s  0.87%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).callCallableValueWithInjectedReceiver
+         0     0%   100%      0.07s  0.87%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).callResolvedCallableWithInjectedReceiver
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).canUseInterfaceMemberMethodCache
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).canonicalStringCharsIteratorInterfaceValue
+         0     0%   100%      0.11s  1.36%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).coerceInlineProgramReturnValue
+         0     0%   100%      0.11s  1.36%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).coerceProgramReturnValue
+         0     0%   100%      0.05s  0.62%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).compareBytecodeCondition
+         0     0%   100%      0.22s  2.72%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execArrayLenMemberFast
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execArrayPushMemberFast
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execBinaryIntSlotConstRawFast
+         0     0%   100%      0.06s  0.74%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCachedMemberMethodFastPath
+         0     0%   100%      0.05s  0.62%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCachedNextCallMemberFast
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCachedResolvedMemberCall
+         0     0%   100%      0.06s  0.74%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallMemberFastPath
+         0     0%   100%      0.05s  0.62%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallMemberNext
+         0     0%   100%      0.06s  0.74%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCallStaticMember
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execCastOpcode
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execDefineMethods
+         0     0%   100%      0.06s  0.74%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpIfIntCompareSlotFalse
+         0     0%   100%      0.06s  0.74%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execJumpOpcode
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execLoadStaticReceiver
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStaticMemberCallable
+         0     0%   100%      0.12s  1.48%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStoreSlotBinaryIntSlotConst
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStringCharIteratorNextMemberFast
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).execStringCharsMemberFast
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).fillStructLiteralNamedFastValues
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).finishCompletedCall
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).finishInlineCachedMemberMethodEntry
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).genericArrayReadSlotCompareValue
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).inlineResolvedCallEnvForBindings
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).lookupCachedCanonicalArraySlotCallForArrayValidated
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).lookupCachedMemberMethodEntry
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).lookupCachedOrRefreshScopeEntryWithVersion (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).lookupCachedScopeEntryWithVersionInternal
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).lookupCachedStaticMemberCall
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).lookupIdentifierNameForCallCache
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).memberMethodCacheIdentity
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).prepareValueSlotI32Frame
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).pushCallNameSlotArgs
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).releaseSlotFrame2
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).replaceTop1Unchecked (inline)
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).run
+         0     0%   100%      6.95s 85.91%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).runDetached
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).scopeLookupCacheEntries
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).staticMemberCallLexicalState
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).storeCachedMemberMethod
+         0     0%   100%      0.08s  0.99%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).storeSlotBinaryIntSlotConstI32RawFast
+         0     0%   100%      0.08s  0.99%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).switchRunProgram (inline)
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).switchRunProgramI32RegisterFrameIfNeeded
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).tryExecStoreTypedExactRawInteger
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).tryInlineResolvedCallFromStack
+         0     0%   100%      0.10s  1.24%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).typedSlotAssignmentValues
+         0     0%   100%      0.10s  1.24%  able/interpreter-go/pkg/interpreter.(*bytecodeVM).writeArraySlotValueFastChecked
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.TypecheckProgram
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.analyzeFrameLayoutWithEnvAndMethodSet
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.appendTypeExpressionString
+         0     0%   100%      0.07s  0.87%  able/interpreter-go/pkg/interpreter.arrayHandleForCapacity
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.arrayIndexFromValue
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.arrayStructMetadataFromFieldValues
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.blockUsesImplicitMember (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeBoxRawI64Value (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeCachedMemberMethodValidForReceiver
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeCanDirectMemberCall
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeDirectSameTypeSmallIntPair
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.bytecodeIndexValueTypeToken
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeInferenceFactsForCheckedProgram
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeIntegerImmediateRawFast
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/interpreter.bytecodeIntegerValue
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeMatchSimpleTypedPattern
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.bytecodeSimpleIntegerTargetKind (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeStaticMemberCallableInlineTarget
+         0     0%   100%      0.09s  1.11%  able/interpreter-go/pkg/interpreter.bytecodeSyncUnaliasedTrackedArrayWrite
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.bytecodeU32ValueFast
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.cachedProgramNodeOrigins
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.cachedProgramNodeOrigins.func1
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.canonicalTypeName
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.emitBlock (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.emitBlockWithFinalResult
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.emitExpression
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.emitSlotMatch
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.emitStatement
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.exactNamedStructValueHasName (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.expandTypeAliases
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.externU8ArrayBytes
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.genericNameSet (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.hostIntegerToInt64
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.hostIntegerValue (inline)
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/interpreter.inlineCoercionUnnecessaryBySimpleCheck
+         0     0%   100%      0.10s  1.24%  able/interpreter-go/pkg/interpreter.inlineCoercionUnnecessaryBySimpleTypeWithInterpreter
+         0     0%   100%      0.10s  1.24%  able/interpreter-go/pkg/interpreter.inlineExactNamedStructNoCoercion
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.interfaceValueLookupLocalMethod (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.interfaceValueLookupMethod (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.isNumericValue
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.lookupIntegerInfo (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.mergeNodeOrigins (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.paramUsesGeneric (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.primitiveArrayElementTypeName
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.runtimeBindingIdentifierNames (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.seedBytecodeLoweringStructDefs
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.seedBytecodeLoweringStructDefs.func1
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.simpleNamedStructLiteralSyntacticEligible
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.stmtUsesImplicitMember
+         0     0%   100%      0.38s  4.70%  able/interpreter-go/pkg/interpreter.structNamedFieldIndex
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.tryFastSimpleTypeCoercionByName
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/interpreter.typeExpressionToString (inline)
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/interpreter.updateTrackedArrayI32RawCacheForWrite
+         0     0%   100%      0.35s  4.33%  able/interpreter-go/pkg/parser.(*ModuleParser).ParseModule
+         0     0%   100%      0.21s  2.60%  able/interpreter-go/pkg/parser.(*parseContext).parseAssignmentExpression
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/parser.(*parseContext).parseAssignmentTarget
+         0     0%   100%      0.12s  1.48%  able/interpreter-go/pkg/parser.(*parseContext).parseBlock
+         0     0%   100%      0.06s  0.74%  able/interpreter-go/pkg/parser.(*parseContext).parseCallArguments
+         0     0%   100%      0.06s  0.74%  able/interpreter-go/pkg/parser.(*parseContext).parseFunctionCore
+         0     0%   100%      0.06s  0.74%  able/interpreter-go/pkg/parser.(*parseContext).parseFunctionDefinition
+         0     0%   100%      0.05s  0.62%  able/interpreter-go/pkg/parser.(*parseContext).parseIfExpression
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/parser.(*parseContext).parseImplementationDefinition (inline)
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/parser.(*parseContext).parseImplementationDefinitionNode
+         0     0%   100%      0.19s  2.35%  able/interpreter-go/pkg/parser.(*parseContext).parseInfixExpression
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/parser.(*parseContext).parseLoopExpression
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/parser.(*parseContext).parseMatchClause
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/parser.(*parseContext).parseMatchExpression
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/parser.(*parseContext).parseMethodsDefinition
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/parser.(*parseContext).parsePattern
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/parser.(*parseContext).parsePatternInternal
+         0     0%   100%      0.21s  2.60%  able/interpreter-go/pkg/parser.(*parseContext).parsePipeExpression
+         0     0%   100%      0.16s  1.98%  able/interpreter-go/pkg/parser.(*parseContext).parsePostfixExpression
+         0     0%   100%      0.19s  2.35%  able/interpreter-go/pkg/parser.(*parseContext).parseRangeExpression
+         0     0%   100%      0.14s  1.73%  able/interpreter-go/pkg/parser.(*parseContext).parseStatement
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/parser.(*parseContext).parseTypeExpression (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/parser.(*parseContext).parseUnionDefinition
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/parser.annotateSpan
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/parser.childByFieldName
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/parser.firstNamedChild
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/parser.isIgnorableNode (inline)
+         0     0%   100%      0.07s  0.87%  able/interpreter-go/pkg/parser.nodeKind
+         0     0%   100%      0.21s  2.60%  able/interpreter-go/pkg/parser.parseExpressionInternal
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/parser.parseIdentifier
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/parser.parseTypeExpression
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/parser.repairTypeAliasTargets
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/parser.spanFromNode
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/runtime.(*Environment).ForEachCurrentStructDefinition
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/runtime.(*Environment).Lookup
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/runtime.(*Environment).LookupWithOwnerAndRevisionHint
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/runtime.(*Environment).lookupValueWithOwnerSingleThread (inline)
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/runtime.ArrayStoreEnsure
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/runtime.ArrayStoreMonoBorrowedU8BytesIfAvailable
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/runtime.ArrayStoreMonoElementTypeNameIfKnown
+         0     0%   100%      0.20s  2.47%  able/interpreter-go/pkg/runtime.ArrayStoreMonoPrimitiveReadInfoInto
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/runtime.ArrayStoreMonoValueFromU8Bytes
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/runtime.ArrayStoreMonoValueFromU8String (inline)
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/runtime.ArrayStoreTrackArrayValueLease
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/runtime.ArrayStoreValueViewFromHandle
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/runtime.NewStructInstancePositionalSized (inline)
+         0     0%   100%      0.12s  1.48%  able/interpreter-go/pkg/runtime.arrayHandleHasKindBackingLocked
+         0     0%   100%      0.13s  1.61%  able/interpreter-go/pkg/runtime.arrayHandleKindLocked
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/runtime.arrayStoreDecrementLeaseCountLocked (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/runtime.arrayStoreHandleDefinedLocked
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/runtime.arrayStoreMonoU8State
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/runtime.arrayStoreRegisterLeaseCleanupLocked[go.shape.struct { Elements []able/interpreter-go/pkg/runtime.Value; Handle int64; State *able/interpreter-go/pkg/runtime.ArrayState; TrackedHandle int64; TrackedAliases bool; Lease able/interpreter-go/pkg/runtime.ArrayStoreLease }]
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/runtime.arrayStoreReleaseLeaseByCleanup
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/runtime.arrayStoreReleaseLeaseByKeyLocked
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/runtime.arrayStoreRemoveBackingStateLocked
+         0     0%   100%      0.05s  0.62%  able/interpreter-go/pkg/runtime.arrayStoreTrackArrayValueLeaseLocked
+         0     0%   100%      0.05s  0.62%  able/interpreter-go/pkg/runtime.arrayStoreTrackLeaseOwnerLocked[go.shape.struct { Elements []able/interpreter-go/pkg/runtime.Value; Handle int64; State *able/interpreter-go/pkg/runtime.ArrayState; TrackedHandle int64; TrackedAliases bool; Lease able/interpreter-go/pkg/runtime.ArrayStoreLease }]
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/runtime.cacheArrayHandleRevision
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/runtime.removeArrayHandleKind
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/typechecker.(*Checker).CheckModule
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/typechecker.(*Checker).checkBinaryExpression
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/typechecker.(*Checker).checkBlockExpressionWithExpectedType
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/typechecker.(*Checker).checkExpressionWithExpectedType
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/typechecker.(*Checker).checkFunctionCallExpression (inline)
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/typechecker.(*Checker).checkFunctionCallExpressionWithExpectedReturn
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/typechecker.(*Checker).checkFunctionDefinition
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/typechecker.(*Checker).checkIfExpressionWithExpectedType
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/typechecker.(*Checker).checkIfExpressionWithExpectedType.func1
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/typechecker.(*Checker).checkLoopExpression
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/typechecker.(*Checker).checkMatchExpression
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/typechecker.(*Checker).checkMemberAccess (inline)
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/typechecker.(*Checker).checkMemberAccessWithOptions
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/typechecker.(*Checker).checkReturnStatement
+         0     0%   100%      0.03s  0.37%  able/interpreter-go/pkg/typechecker.(*Checker).checkStatement
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/typechecker.(*Checker).collectDeclarations
+         0     0%   100%      0.02s  0.25%  able/interpreter-go/pkg/typechecker.(*Checker).lookupMethod
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/typechecker.(*Checker).lookupMethodInMethodSets
+         0     0%   100%      0.04s  0.49%  able/interpreter-go/pkg/typechecker.(*ProgramChecker).Check
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/typechecker.(*declarationCollector).collectInterfaceMethods
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/typechecker.(*declarationCollector).registerTypeDeclaration
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/typechecker.InferenceMap.Clone (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/typechecker.isStringStructType (inline)
+         0     0%   100%      0.01s  0.12%  able/interpreter-go/pkg/typechecker.matchMethodTarget
+         0     0%   100%      0.02s  0.25%  github.com/tree-sitter/go-tree-sitter.(*Node).ChildByFieldId
+         0     0%   100%      0.02s  0.25%  github.com/tree-sitter/go-tree-sitter.(*Node).ChildByFieldId.func1 (inline)
+         0     0%   100%      0.07s  0.87%  github.com/tree-sitter/go-tree-sitter.(*Node).KindId
+         0     0%   100%      0.07s  0.87%  github.com/tree-sitter/go-tree-sitter.(*Node).KindId.func1 (inline)
+         0     0%   100%      0.07s  0.87%  github.com/tree-sitter/go-tree-sitter.(*Node).NamedChild
+         0     0%   100%      0.06s  0.74%  github.com/tree-sitter/go-tree-sitter.(*Node).NamedChild.func1 (inline)
+         0     0%   100%      0.02s  0.25%  github.com/tree-sitter/go-tree-sitter.(*Node).NamedChildCount
+         0     0%   100%      0.02s  0.25%  github.com/tree-sitter/go-tree-sitter.(*Node).NamedChildCount.func1 (inline)
+         0     0%   100%      0.01s  0.12%  github.com/tree-sitter/go-tree-sitter.(*Node).StartByte
+         0     0%   100%      0.01s  0.12%  github.com/tree-sitter/go-tree-sitter.(*Node).StartByte.func1 (inline)
+         0     0%   100%      0.02s  0.25%  github.com/tree-sitter/go-tree-sitter.(*Node).StartPosition
+         0     0%   100%      0.02s  0.25%  github.com/tree-sitter/go-tree-sitter.(*Node).StartPosition.func1 (inline)
+         0     0%   100%      0.25s  3.09%  github.com/tree-sitter/go-tree-sitter.(*Parser).Parse
+         0     0%   100%      0.25s  3.09%  github.com/tree-sitter/go-tree-sitter.(*Parser).ParseWithOptions
+         0     0%   100%      0.25s  3.09%  github.com/tree-sitter/go-tree-sitter.(*Parser).ParseWithOptions.func2 (inline)
+         0     0%   100%      0.02s  0.25%  github.com/tree-sitter/go-tree-sitter.(*Tree).Close
+         0     0%   100%      0.02s  0.25%  github.com/tree-sitter/go-tree-sitter.(*Tree).Close.func1 (inline)
+         0     0%   100%      0.02s  0.25%  github.com/tree-sitter/go-tree-sitter._Cfunc_ts_node_child_by_field_id
+         0     0%   100%      0.04s  0.49%  github.com/tree-sitter/go-tree-sitter._Cfunc_ts_node_named_child
+         0     0%   100%      0.01s  0.12%  github.com/tree-sitter/go-tree-sitter._Cfunc_ts_node_named_child_count
+         0     0%   100%      0.01s  0.12%  github.com/tree-sitter/go-tree-sitter._Cfunc_ts_node_start_byte
+         0     0%   100%      0.04s  0.49%  github.com/tree-sitter/go-tree-sitter._Cfunc_ts_node_symbol
+         0     0%   100%      0.25s  3.09%  github.com/tree-sitter/go-tree-sitter._Cfunc_ts_parser_parse_with_options
+         0     0%   100%      0.02s  0.25%  github.com/tree-sitter/go-tree-sitter._Cfunc_ts_tree_delete
+         0     0%   100%      0.06s  0.74%  internal/runtime/gc/scan.ScanSpanPacked (inline)
+         0     0%   100%      0.06s  0.74%  internal/runtime/gc/scan.ScanSpanPackedAVX512
+         0     0%   100%      0.03s  0.37%  internal/runtime/maps.(*Map).Delete
+         0     0%   100%      0.01s  0.12%  internal/runtime/maps.(*Map).growToSmall
+         0     0%   100%      0.02s  0.25%  internal/runtime/maps.(*table).Delete
+         0     0%   100%      0.02s  0.25%  internal/runtime/maps.(*table).grow
+         0     0%   100%      0.06s  0.74%  internal/runtime/maps.(*table).rehash
+         0     0%   100%      0.03s  0.37%  internal/runtime/maps.(*table).reset
+         0     0%   100%      0.04s  0.49%  internal/runtime/maps.(*table).split
+         0     0%   100%      0.02s  0.25%  internal/runtime/maps.newGroups (inline)
+         0     0%   100%      0.03s  0.37%  internal/runtime/maps.newTable
+         0     0%   100%      0.02s  0.25%  internal/runtime/maps.newarray
+         0     0%   100%      7.46s 92.21%  main.executeEntry
+         0     0%   100%      7.46s 92.21%  main.main
+         0     0%   100%      7.46s 92.21%  main.run
+         0     0%   100%      7.46s 92.21%  main.runEntry (inline)
+         0     0%   100%      7.46s 92.21%  main.runEntryWithMode
+         0     0%   100%      0.01s  0.12%  reflect.Value.Interface (inline)
+         0     0%   100%      0.01s  0.12%  reflect.packEface (inline)
+         0     0%   100%      0.01s  0.12%  reflect.packEfaceData
+         0     0%   100%      0.01s  0.12%  reflect.typedmemmove
+         0     0%   100%      0.01s  0.12%  reflect.valueInterface
+         0     0%   100%      0.01s  0.12%  runtime.(*_panic).nextDefer
+         0     0%   100%      0.01s  0.12%  runtime.(*gcWork).tryStealSpan
+         0     0%   100%      0.04s  0.49%  runtime.(*mcache).nextFree
+         0     0%   100%      0.04s  0.49%  runtime.(*mcache).refill
+         0     0%   100%      0.03s  0.37%  runtime.(*mcentral).cacheSpan
+         0     0%   100%      0.03s  0.37%  runtime.(*mcentral).grow
+         0     0%   100%      0.01s  0.12%  runtime.(*mcentral).uncacheSpan
+         0     0%   100%      0.02s  0.25%  runtime.(*mheap).alloc
+         0     0%   100%      0.02s  0.25%  runtime.(*mheap).alloc.func1
+         0     0%   100%      0.02s  0.25%  runtime.(*mheap).allocSpan
+         0     0%   100%      0.01s  0.12%  runtime.(*mheap).initSpan
+         0     0%   100%      0.01s  0.12%  runtime.(*mspan).initHeapBits
+         0     0%   100%      0.01s  0.12%  runtime.(*pageAlloc).alloc
+         0     0%   100%      0.01s  0.12%  runtime.(*pageAlloc).allocRange
+         0     0%   100%      0.01s  0.12%  runtime.(*pageAlloc).update
+         0     0%   100%      0.01s  0.12%  runtime.(*spanQueue).refill
+         0     0%   100%      0.01s  0.12%  runtime.(*spanQueue).steal
+         0     0%   100%      0.02s  0.25%  runtime.(*sweepLocked).sweep
+         0     0%   100%      0.01s  0.12%  runtime.AddCleanup[go.shape.struct { Elements []able/interpreter-go/pkg/runtime.Value; Handle int64; State *able/interpreter-go/pkg/runtime.ArrayState; TrackedHandle int64; TrackedAliases bool; Lease able/interpreter-go/pkg/runtime.ArrayStoreLease },go.shape.struct { able/interpreter-go/pkg/runtime.address uintptr; able/interpreter-go/pkg/runtime.generation uint64 }]
+         0     0%   100%      0.01s  0.12%  runtime.addCleanup
+         0     0%   100%      0.01s  0.12%  runtime.addspecial
+         0     0%   100%      0.02s  0.25%  runtime.bgsweep
+         0     0%   100%      0.01s  0.12%  runtime.bulkBarrierPreWrite
+         0     0%   100%      0.04s  0.49%  runtime.callCleanup[go.shape.struct { able/interpreter-go/pkg/runtime.address uintptr; able/interpreter-go/pkg/runtime.generation uint64 }]
+         0     0%   100%      0.08s  0.99%  runtime.cgoCheckPointer
+         0     0%   100%      0.01s  0.12%  runtime.convT
+         0     0%   100%      0.03s  0.37%  runtime.exitsyscall
+         0     0%   100%      0.02s  0.25%  runtime.findObject
+         0     0%   100%      0.40s  4.94%  runtime.gcBgMarkWorker
+         0     0%   100%      0.40s  4.94%  runtime.gcBgMarkWorker.func2
+         0     0%   100%      0.40s  4.94%  runtime.gcDrain
+         0     0%   100%      0.14s  1.73%  runtime.gcDrainMarkWorkerDedicated (inline)
+         0     0%   100%      0.26s  3.21%  runtime.gcDrainMarkWorkerIdle (inline)
+         0     0%   100%      0.02s  0.25%  runtime.getOrAddWeakHandle
+         0     0%   100%      0.02s  0.25%  runtime.getWeakHandle
+         0     0%   100%      0.02s  0.25%  runtime.growslice
+         0     0%   100%      0.01s  0.12%  runtime.lock (inline)
+         0     0%   100%      0.01s  0.12%  runtime.lockWithRank (inline)
+         0     0%   100%      7.46s 92.21%  runtime.main
+         0     0%   100%      0.01s  0.12%  runtime.makemap
+         0     0%   100%      0.02s  0.25%  runtime.mallocgcSmallScanHeader
+         0     0%   100%      0.04s  0.49%  runtime.mallocgcSmallScanNoHeader
+         0     0%   100%      0.01s  0.12%  runtime.mapIterNext
+         0     0%   100%      0.01s  0.12%  runtime.mapaccess1_faststr
+         0     0%   100%      0.08s  0.99%  runtime.mapassign
+         0     0%   100%      0.06s  0.74%  runtime.mapassign_fast64
+         0     0%   100%      0.03s  0.37%  runtime.mapdelete_fast64
+         0     0%   100%      0.01s  0.12%  runtime.markroot
+         0     0%   100%      0.01s  0.12%  runtime.markrootBlock
+         0     0%   100%      0.01s  0.12%  runtime.newMarkBits
+         0     0%   100%      0.02s  0.25%  runtime.newarray
+         0     0%   100%      0.03s  0.37%  runtime.newobject
+         0     0%   100%      0.04s  0.49%  runtime.runCleanups
+         0     0%   100%      0.01s  0.12%  runtime.scanblock
+         0     0%   100%      0.02s  0.25%  runtime.sweepone
+         0     0%   100%      0.42s  5.19%  runtime.systemstack
+         0     0%   100%      0.02s  0.25%  runtime.typedslicecopy
+         0     0%   100%      0.01s  0.12%  strings.(*Builder).WriteString (inline)
+         0     0%   100%      0.01s  0.12%  strings.Split (inline)
+         0     0%   100%      0.02s  0.25%  sync.(*Mutex).Lock (inline)
+         0     0%   100%      0.01s  0.12%  sync.(*Mutex).Unlock
+         0     0%   100%      0.01s  0.12%  sync.(*Once).Do (inline)
+         0     0%   100%      0.01s  0.12%  sync.(*Once).doSlow
+         0     0%   100%      0.05s  0.62%  sync.(*RWMutex).RLock (inline)
+         0     0%   100%      0.05s  0.62%  sync.(*RWMutex).RUnlock
+         0     0%   100%      0.01s  0.12%  sync.(*RWMutex).Unlock
+         0     0%   100%      0.02s  0.25%  weak.Make[go.shape.struct { Elements []able/interpreter-go/pkg/runtime.Value; Handle int64; State *able/interpreter-go/pkg/runtime.ArrayState; TrackedHandle int64; TrackedAliases bool; Lease able/interpreter-go/pkg/runtime.ArrayStoreLease }]
+         0     0%   100%      0.02s  0.25%  weak.runtime_registerWeakPointer

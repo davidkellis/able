@@ -1,0 +1,8 @@
+application	cpu_total_seconds	run_frame_flat_seconds	resolve_member_flat_seconds	get_member_flat_seconds	symbol_flat_seconds	clone_fields_flat_seconds	frame_store_flat_seconds	frame_refresh_flat_seconds	integer_binary_result_flat_seconds	integer_binary_result_cum_seconds	new_struct_flat_seconds	allocation_total_bytes	clone_fields_alloc_bytes	new_fields_alloc_bytes	interpreter_box_cache_bytes	host_registry_update_bytes
+concurrent_audio_voices	6.78	0.73	0.42	0.11	0.12	0.11	0.11	0.04	0.06	0.13	0.05	862021987	321955752	70270224	150831384	0
+concurrent_packet_codecs	5.31	0.35	0.48	0.08	0.10	0.01	0.01	0.05	0.02	0.11	0.01	446313508	19925408	25171360	137723584	0
+concurrent_scene_tiles	2.07	0.18	0.08	0.06	0.03	0.09	0.02	0.02	0.03	0.05	0.01	373960287	52435936	9439232	136297356	0
+concurrent_state_machines	0.76	0.05	0.00	0.02	0.00	0.01	0.04	0.00	0.00	0.02	0.00	166021127	0	0	110081756	0
+concurrent_stateful_pipeline	2.66	0.06	0.00	0.03	0.00	0.01	0.00	0.04	0.01	0.03	0.02	5796644479	38278000	62927840	126313760	5321052721
+concurrent_tree_folds	1.06	0.13	0.00	0.03	0.01	0.00	0.02	0.01	0.02	0.03	0.00	246735218	0	0	136590772	0
+aggregate	18.64	1.50	0.98	0.33	0.26	0.23	0.20	0.16	0.14	0.37	0.09	7891696606	432595096	167808656	797838612	5321052721

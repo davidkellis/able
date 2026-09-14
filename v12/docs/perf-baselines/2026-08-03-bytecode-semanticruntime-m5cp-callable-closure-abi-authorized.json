@@ -1,0 +1,175 @@
+{
+  "kind": "able-semanticruntime-m5cp-callable-closure-abi-feasibility",
+  "schema_version": 1,
+  "decision": "authorize-live-callable-closure-image-implementation",
+  "production_selection_changed": false,
+  "live_route_retained": false,
+  "starting_gap": {
+    "direct_named_call_opcode": "Invoke",
+    "spawn_nested_code": "encoded single-function closure image with copied capture arguments",
+    "ordinary_call_by_value_opcode": null,
+    "ordinary_closure_environment_record": null,
+    "lambda_flow_lowering": "unsupported AST node LambdaExpression",
+    "dynamic_callee_program_feature": "<dynamic-call>",
+    "reason_spawn_capture_is_insufficient": "copied arguments do not preserve shared mutable lexical bindings"
+  },
+  "model": {
+    "source": "v12/interpreters/go/internal/semanticruntime/callable_model_test.go",
+    "functions": 6,
+    "instructions": 22,
+    "make_closure_instructions_per_run": 1,
+    "invoke_value_instructions_per_run": 21,
+    "repeated_runs": 3,
+    "records": [
+      {
+        "name": "callableModelFunction",
+        "identity": [
+          "immutable function ID",
+          "immutable signature ID",
+          "monomorphized type argument IDs"
+        ],
+        "shape": [
+          "parameter count",
+          "register count",
+          "capture count",
+          "AST-free instruction records"
+        ]
+      },
+      {
+        "name": "callableModelInstruction",
+        "identity": [
+          "numeric opcode",
+          "fixed-width numeric operands"
+        ]
+      }
+    ],
+    "opcodes": [
+      "Const",
+      "LoadCapture",
+      "StoreCapture",
+      "AddI32",
+      "SubI32",
+      "BranchZero",
+      "MakeClosure",
+      "InvokeValue",
+      "Raise",
+      "Return"
+    ],
+    "closure_representation": {
+      "value": "semantic Function cell",
+      "function_identity": "Function.declaration immutable program-function ID",
+      "environment": "Function.environment -> Environment.bindings",
+      "capture_storage": "shared BindingCell objects containing semantic Cells",
+      "mutable_capture": "all closures referencing a binding observe the same BindingCell identity",
+      "roots": "closure and registers enumerated in RootFrames; environments and binding cells trace through the closure graph"
+    },
+    "deterministic_binary_round_trip": true,
+    "prohibited_abi_field_types": {
+      "ast_pointer": 0,
+      "runtime_value": 0,
+      "legacy_environment": 0,
+      "go_function": 0,
+      "any": 0
+    },
+    "ordinary_crossings_per_run": 0
+  },
+  "semantic_proofs": {
+    "immutable_capture_factory": {
+      "function_id": 1,
+      "result": 5,
+      "proved": true
+    },
+    "shared_mutable_capture": {
+      "closures": 2,
+      "final_binding_value": 2,
+      "proved": true
+    },
+    "generic_callback": {
+      "specialization": "ApplyI32",
+      "type_argument_ids_retained": true,
+      "invoked_by_value": true,
+      "proved": true
+    },
+    "recursive_self_capture": {
+      "initial_argument": 8,
+      "result": 0,
+      "binding_cycle": "BindingCell.value -> Function -> Environment.bindings -> BindingCell",
+      "proved": true
+    },
+    "error_unwind": {
+      "raised_payload": 77,
+      "frame_roots_before_and_after_equal": true,
+      "proved": true
+    },
+    "cleanup": {
+      "each_scenario_closes_external_roots": true,
+      "live_objects_after_collection": 0,
+      "enumerated_roots_after_collection": 0,
+      "proved": true
+    }
+  },
+  "unlike_fixture_gate": {
+    "repeated_parity_runs": 3,
+    "programs": [
+      {
+        "fixture": "07_02_lambdas_closures_capture",
+        "source_sha256": "76e9faf56474a9987de06146f910e814ce504f254d1f1d8e91be18ff72a5cc9e",
+        "coverage": [
+          "lambda value",
+          "captured outer binding",
+          "returned closure factory",
+          "higher-order apply_twice"
+        ],
+        "treewalker_bytecode_parity": true
+      },
+      {
+        "fixture": "12_05_mutex_lock_unlock",
+        "source_sha256": "467202b30747d4e253c857195d28a20a644cb0dc2434f685047ae7404084a87b",
+        "coverage": [
+          "generic fn() -> T callback",
+          "shared mutable capture",
+          "ensure cleanup",
+          "rescued error"
+        ],
+        "treewalker_bytecode_parity": true
+      },
+      {
+        "fixture": "06_12_19_stdlib_concurrency_channel_mutex_queue",
+        "source_sha256": "ed4230fd8f560e7b554be3c25615c1ce60a5f59820511ca968219c2d87875ce4",
+        "coverage": [
+          "imported generic with_lock callback",
+          "mutable capture",
+          "canonical Channel and Mutex stdlib graph",
+          "nominal queue values"
+        ],
+        "treewalker_bytecode_parity": true
+      }
+    ]
+  },
+  "gates": {
+    "one_semantic_owner": true,
+    "immutable_image_function_identity": true,
+    "shared_mutable_binding_identity": true,
+    "ast_free_records": true,
+    "deterministic_encoding": true,
+    "enumerated_roots": true,
+    "recursion_proved": true,
+    "mutable_capture_proved": true,
+    "generic_callback_proved": true,
+    "error_unwind_proved": true,
+    "cleanup_proved": true,
+    "three_unlike_fixture_parity_repeated": true,
+    "zero_ordinary_crossings": true,
+    "production_selection_unchanged": true
+  },
+  "required_next_lane": "M5CR-live-callable-closure-program-image-implementation",
+  "exclusions": [
+    "production tree-walker migration",
+    "production engine-selection change",
+    "runtime.Value or Go closure adapter",
+    "AST callback",
+    "mixed legacy and semantic roots",
+    "named-container or non-primitive nominal rule",
+    "compiler, stdlib, dependency, or WASM change"
+  ]
+}

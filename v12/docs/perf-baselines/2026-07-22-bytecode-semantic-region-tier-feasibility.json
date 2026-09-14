@@ -40,15 +40,15 @@
   "sources": {
     "architecture_budget": {
       "path": "/home/david/sync/projects/able/v12/docs/perf-baselines/2026-07-22-current-bytecode-architecture-target-budget.json",
-      "sha256": "6150341f26ecb9b9d4e79dc4bcf7e1743702882b09e281573ca039a74d50c15b"
+      "sha256": "947e910a97727863a8c11090e70594a5144c062a45f8b5170d42cea3ead85260"
     },
     "evidence": {
       "path": "/home/david/sync/projects/able/v12/bench-bytecode-semantic-region-feasibility.json",
-      "sha256": "b6f0fb49323d4d73758a228d5a47ce0a8396f162843dd179eee052d38a8848ae"
+      "sha256": "885ffb3ea272ed88c64ab3df5c7cda1d20be1f35465f61d01fa2d3d9b512d749"
     },
     "frontier": {
       "path": "/home/david/sync/projects/able/v12/docs/perf-baselines/2026-07-20-cross-mode-performance-frontier.json",
-      "sha256": "96dcfc3a443b0f5de892b229a9e2a40789087c6558dbac3f58da46ce9245c25e"
+      "sha256": "c5077f06e2af55bf5d6ef1d4ae9bec2064048844299a0e9480e4268229291be0"
     },
     "ownership_census": {
       "path": "/home/david/sync/projects/able/v12/docs/perf-baselines/2026-07-21-truthiness-cast-cross-family-architecture-ownership-census.json",
@@ -80,7 +80,7 @@
     "current_semantic_candidate_count": 0,
     "decision": "no-go-current-semantic-region-tier",
     "material_region_family_count": 5,
-    "minimum_remaining_speedup_after_free_transport": 10.83139,
+    "minimum_remaining_speedup_after_free_transport": 10.201106,
     "minimum_unlike_families": 3,
     "prototype_application_count": 3,
     "prototype_regression_count": 3,
@@ -91,52 +91,52 @@
     {
       "benchmark": "monte_carlo_pi",
       "current_rankable": true,
-      "current_seconds": 3.192,
+      "current_seconds": 2.754,
       "family": "stochastic-numeric",
       "instruction_share_percent": 41.7938,
-      "remaining_speedup_in_uniform_cost_model": 1.174504,
-      "required_speedup": 2.017833,
+      "remaining_speedup_in_uniform_cost_model": 1.025142,
+      "required_speedup": 1.761225,
       "scope": "full",
-      "target_budget_seconds": 1.581894736842105,
+      "target_budget_seconds": 1.5636842105263158,
       "uniform_cost_model_reaches_target": false,
       "uniform_instruction_cost_free_region_speedup": 1.71803
     },
     {
       "benchmark": "rms_norm",
       "current_rankable": true,
-      "current_seconds": 5.548,
+      "current_seconds": 4.738,
       "family": "float-array",
       "instruction_share_percent": 11.7647,
-      "remaining_speedup_in_uniform_cost_model": 9.267696,
-      "required_speedup": 10.503388,
+      "remaining_speedup_in_uniform_cost_model": 7.500584,
+      "required_speedup": 8.500661,
       "scope": "full",
-      "target_budget_seconds": 0.5282105263157895,
+      "target_budget_seconds": 0.5573684210526315,
       "uniform_cost_model_reaches_target": false,
       "uniform_instruction_cost_free_region_speedup": 1.133333
     },
     {
       "benchmark": "fixed_width_128",
       "current_rankable": true,
-      "current_seconds": 9.172,
+      "current_seconds": 8.498,
       "family": "wide-numeric",
       "instruction_share_percent": 6.6174,
-      "remaining_speedup_in_uniform_cost_model": 23.354763,
-      "required_speedup": 25.009759,
+      "remaining_speedup_in_uniform_cost_model": 22.490664,
+      "required_speedup": 24.084427,
       "scope": "full",
-      "target_budget_seconds": 0.36673684210526314,
+      "target_budget_seconds": 0.35284210526315785,
       "uniform_cost_model_reaches_target": false,
       "uniform_instruction_cost_free_region_speedup": 1.070863
     },
     {
       "benchmark": "future_await_race",
       "current_rankable": true,
-      "current_seconds": 0.184,
+      "current_seconds": 0.142,
       "family": "concurrency",
       "instruction_share_percent": 48.2013,
-      "remaining_speedup_in_uniform_cost_model": 2.694766,
-      "required_speedup": 5.202381,
+      "remaining_speedup_in_uniform_cost_model": 2.469132,
+      "required_speedup": 4.766784,
       "scope": "full",
-      "target_budget_seconds": 0.03536842105263158,
+      "target_budget_seconds": 0.029789473684210522,
       "uniform_cost_model_reaches_target": false,
       "uniform_instruction_cost_free_region_speedup": 1.93055
     },

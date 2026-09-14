@@ -134,11 +134,11 @@ engine keep these whole effectful functions inside one native address space.
 
 | Application | Family | Hottest function | Dynamic share | Target excess removed | Gate |
 | --- | --- | --- | ---: | ---: | --- |
-| `fixed_width_128` | wide-numeric | `ordered_select_checksum` | 46.74% | 48.24% | pass |
-| `distance_field` | float-numeric | `main` | 56.41% | 59.09% | pass |
-| `word_frequency` | text-map | `split` | 40.23% | 40.05% | pass |
-| `array_slice_window` | array-iterator | `rolling_checksum` | 63.49% | 62.84% | pass |
-| `reverse_complement` | byte-text | `reverse_complement_fasta` | 53.41% | 53.24% | pass |
+| `fixed_width_128` | wide-numeric | `ordered_select_checksum` | 46.74% | 48.30% | pass |
+| `distance_field` | float-numeric | `main` | 56.41% | 59.54% | pass |
+| `word_frequency` | text-map | `split` | 40.23% | 39.86% | pass |
+| `array_slice_window` | array-iterator | `rolling_checksum` | 63.49% | 64.11% | pass |
+| `reverse_complement` | byte-text | `reverse_complement_fasta` | 53.41% | 53.32% | pass |
 
 All 5 serial/effectful rows clear the
 25% materiality gate, satisfying the required three-unlike-family planning bar.

@@ -1,0 +1,100 @@
+{
+  "kind": "able-bytecode-flow-live-contiguous-match-clause-reservation",
+  "schema_version": 1,
+  "date": "2026-08-17",
+  "decision": "retain-general-contiguous-match-clause-range-reservation",
+  "production_rule": {
+    "reserve_complete_clause_slice_before_recursive_lowering": true,
+    "fill_only_preassigned_clause_slots": true,
+    "nested_sites_append_after_reserved_parent_range": true,
+    "source_evaluation_order_changed": false,
+    "strict_topology_validator_preserved": true,
+    "assignment_pattern_route_changed": false,
+    "image_or_opcode_change": false
+  },
+  "exact_owner": {
+    "name": "flow-lowering-semanticabi-function-0-instruction-33-pattern-test-clause-topology-mismatch",
+    "starting_rows": 25,
+    "starting_reachable_rows": 3,
+    "starting_unreachable_rows": 22,
+    "programs": 24,
+    "families": 24,
+    "remaining_rows": 0
+  },
+  "corpus": {
+    "sha256": "0ca3d8feaced031f5e5b851a2d78f52a659f0ec48afa0fc5747ad5fe546d1548",
+    "deterministic_runs": 3,
+    "before": {
+      "flow_functions": 47003,
+      "preflight_functions": 343,
+      "reachable_rejections": 113,
+      "unreachable_rejections": 230,
+      "frozen_fixtures": 243
+    },
+    "after": {
+      "flow_functions": 47054,
+      "preflight_functions": 292,
+      "reachable_rejections": 97,
+      "unreachable_rejections": 195,
+      "frozen_fixtures": 243,
+      "pattern_test_clause_topology_mismatches": 0
+    },
+    "qualified_candidate": null,
+    "required_next_lane": "bytecode-frontier-architecture-reconciliation"
+  },
+  "execution": {
+    "representative_programs": 3,
+    "runs_per_program": 3,
+    "nested_first": true,
+    "nested_guarded_later": true,
+    "terminating_nested_clause": true,
+    "ordinary_crossings": 0,
+    "retained_roots_or_hosts": 0,
+    "live_objects_after_collection": 0
+  },
+  "source_current_reachable_fixtures": {
+    "programs": [
+      "14_02_regex_core_match_streaming",
+      "14_14_regex_literal_replace",
+      "14_15_regex_function_replace"
+    ],
+    "affected_functions_flow_validated": true,
+    "whole_program_admitted": false,
+    "later_boundary": "dynamic-call-and-regex-codepoints"
+  },
+  "application_admission": {
+    "sha256": "ee51183c04c4de4360f5ec17da4a678110a446978f405679834d6116e880937d",
+    "deterministic_runs": 3,
+    "applications": 66,
+    "successful_image_audits": 66,
+    "preflight_admitted": 12,
+    "newly_admitted": 0,
+    "decision": "no-new-benchmark-admission-no-ab-required",
+    "ab_timing_triggered": false
+  },
+  "verification": {
+    "focused_runs": 3,
+    "programlower_package_seconds": 51.601,
+    "semanticruntime_package_seconds": 21.162,
+    "cli_environment_owned_tests": 7,
+    "cli_environment_owned_seconds": 3.394,
+    "cli_remaining_tests": 142,
+    "cli_remaining_seconds": 48.880,
+    "fixture_parity_batches": 16,
+    "slowest_warm_fixture_parity_batch_seconds": 3.27,
+    "canonical_stdlib_treewalker_seconds": 21.72,
+    "canonical_stdlib_bytecode_seconds": 15.36,
+    "largest_touched_file_lines": 652
+  },
+  "scope": {
+    "runtime_change": false,
+    "compiler_change": false,
+    "stdlib_change": false,
+    "language_change": false,
+    "dependency_change": false,
+    "named_nominal_or_container_rule": false,
+    "benchmark_specific_rule": false,
+    "wasm_change": false
+  },
+  "next": "bytecode-frontier-architecture-reconciliation"
+}

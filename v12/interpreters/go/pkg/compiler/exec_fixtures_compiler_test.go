@@ -511,6 +511,7 @@ func defaultCompilerExecFixtures() []string {
 		"11_02_option_result_or_handlers",
 		"12_02_future_fairness_cancellation",
 		"12_08_blocking_io_concurrency",
+		"12_10_shared_reference_happens_before",
 		"13_04_import_alias_selective_dynimport",
 		"13_05_dynimport_interface_dispatch",
 		"13_06_stdlib_package_resolution",

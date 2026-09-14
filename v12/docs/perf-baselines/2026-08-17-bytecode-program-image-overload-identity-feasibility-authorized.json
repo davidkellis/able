@@ -1,0 +1,141 @@
+{
+  "kind": "able-bytecode-program-image-overload-identity-feasibility",
+  "schema_version": 1,
+  "date": "2026-08-17",
+  "decision": "authorize-live-general-overload-aware-callable-identity",
+  "artifacts": {
+    "repository_commit": "f1c8a926f683a01199769f413f8c92597a1420aa",
+    "repository_dirty": true,
+    "stdlib_commit": "219eff222c28406487231713753641bc49ee5b9a",
+    "stdlib_dirty": true,
+    "spec_sha256": "2dbcd78914900066394fb363ecd9a66182504a056aa7e1834b0c510b04c411c1",
+    "model_test_sha256": "a35ef4775c3c1e377001bfa4d43994afabd65fda567057412b81daee380a48f2",
+    "inventory_test_sha256": "99d2f584e65699bf8138305c8fdeb418eaa2adb7103386e64bf7d4ae54120d21"
+  },
+  "starting_gap": {
+    "external_applications": 6,
+    "corpus_programs": 24,
+    "corpus_families": 24,
+    "production_error": "semanticabi program lowering: duplicate function \"AutomataDSL.seq\"",
+    "canonical_overload_groups": [
+      {
+        "owner": "AutomataDSL",
+        "name": "seq",
+        "parameter_shapes": [
+          ["Array<AutomataExpr>"],
+          ["AutomataExpr", "AutomataExpr"]
+        ]
+      },
+      {
+        "owner": "AutomataDSL",
+        "name": "union",
+        "parameter_shapes": [
+          ["Array<AutomataExpr>"],
+          ["AutomataExpr", "AutomataExpr"]
+        ]
+      }
+    ],
+    "correctness_blocker": "MethodSelection identifies the selected method-set block but not the exact same-named overload function; selectedMethodTarget currently returns the first declaration."
+  },
+  "model": {
+    "encoding_magic": "OCI1",
+    "encoding_version": 1,
+    "encoded_bytes": 712,
+    "symbols": 18,
+    "callables": 6,
+    "parameters": 9,
+    "generics": 1,
+    "constraints": 2,
+    "exact_call_targets": 6,
+    "deterministic_binary_round_trip": true,
+    "repeated_model_runs": 3,
+    "representation": {
+      "numeric_callable_ids": true,
+      "numeric_call_target_ids": true,
+      "descriptive_names_not_identity": true,
+      "parameter_windows": true,
+      "generic_windows": true,
+      "constraint_windows": true,
+      "named_implementation_namespace": true,
+      "ast_or_legacy_value_field": false,
+      "go_callback_field": false,
+      "any_field": false,
+      "named_container_or_nonprimitive_nominal_rule": false
+    },
+    "malformed_rejections": [
+      "non-contiguous-callable-id",
+      "invalid-symbol-reference",
+      "invalid-parameter-window",
+      "invalid-call-target",
+      "duplicate-call-site-id"
+    ]
+  },
+  "application_gate": [
+    {"application": "config_validation_extraction", "callables": 717, "parameters": 1198, "generics": 164, "constraints": 10, "encoded_bytes": 68806},
+    {"application": "log_routing_redaction", "callables": 718, "parameters": 1198, "generics": 164, "constraints": 10, "encoded_bytes": 68860},
+    {"application": "policy_record_dispatch", "callables": 728, "parameters": 1215, "generics": 164, "constraints": 10, "encoded_bytes": 69817},
+    {"application": "regex_set_audit", "callables": 715, "parameters": 1193, "generics": 164, "constraints": 10, "encoded_bytes": 68597},
+    {"application": "regex_stream_audit", "callables": 715, "parameters": 1194, "generics": 164, "constraints": 10, "encoded_bytes": 68608},
+    {"application": "regex_suffix_audit", "callables": 716, "parameters": 1194, "generics": 164, "constraints": 10, "encoded_bytes": 68686}
+  ],
+  "coverage": {
+    "external_applications_modeled": 6,
+    "external_application_model_runs_each": 3,
+    "affected_corpus_programs_modeled": 24,
+    "affected_corpus_families_modeled": 24,
+    "parameter_arity_and_type_shapes": true,
+    "generic_and_constraint_distinctions": true,
+    "named_and_unnamed_implementation_distinctions": true,
+    "exact_ast_declaration_to_numeric_id": true,
+    "current_production_collision_preserved": true
+  },
+  "gates": {
+    "one_general_callable_identity_rule": true,
+    "material_in_three_unlike_external_applications": true,
+    "numeric_identity_not_display_string_identity": true,
+    "exact_typechecker_callable_selection_required": true,
+    "interface_methods_not_reclassified_as_overloads": true,
+    "no_dispatch_or_execution_change_retained": true,
+    "native_primitive_and_static_array_carriers_preserved": true,
+    "no_named_nonprimitive_rule": true,
+    "no_legacy_interpreter_or_conversion_veneer": true,
+    "production_implementation_authorized": true
+  },
+  "verification": {
+    "focused_model_and_inventory_runs": 3,
+    "focused_tests_passed": true,
+    "complete_semanticabi_suite_passed": true,
+    "fixture_parity_programs": 284,
+    "fixture_batches": 16,
+    "fixture_parity_passed": true,
+    "stdlib_treewalker_passed": true,
+    "stdlib_bytecode_passed": true,
+    "model_file_lines": 551,
+    "inventory_file_lines": 253,
+    "max_go_workers": 2,
+    "max_memory_gib": 2,
+    "disk_backed_scratch": true,
+    "scratch_removed": true
+  },
+  "retained": {
+    "test_only_model": true,
+    "test_only_inventory": true,
+    "production_typechecker": false,
+    "production_program_image_or_lowerer": false,
+    "runtime_or_interpreter": false,
+    "compiler": false,
+    "stdlib": false,
+    "language": false,
+    "dependency": false,
+    "benchmark_specific_rule": false,
+    "default_selection": false,
+    "wasm": false
+  },
+  "required_next_lane": "bytecode-program-image-overload-identity-live-implementation",
+  "next": {
+    "kind": "live-general-overload-aware-callable-identity",
+    "why": "All six external and 24 corpus collision shapes fit the deterministic numeric model, but production lowering still rejects them and lacks exact overload-function selections.",
+    "entails": "Record exact top-level and inherent overload declarations in typechecker results, assign deterministic numeric function IDs, bind ProgramCall.TargetFunction from AST selections, make closure validation multiplicity-aware, and reject missing, foreign, or ambiguous targets before rerunning the complete admission gates.",
+    "importance": "This removes the last broad static image-construction barrier without string dispatch or interpreter fallback and opens the expanded applications needed to select the next real performance owner."
+  }
+}

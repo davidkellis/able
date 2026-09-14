@@ -52,61 +52,84 @@ func (c *Checker) lookupMethodInMethodSets(object Type, name string, allowMethod
 			substitution["Self"] = object
 		}
 		method, ok := spec.Methods[name]
+		methodOverloads := spec.Overloads[name]
 		derivedFromConstraints := false
-		isTypeQualified := spec.TypeQualified != nil && spec.TypeQualified[name]
-		if isTypeQualified && !allowTypeQualified {
-			continue
+		if len(methodOverloads) == 0 && ok {
+			methodOverloads = []MethodOverloadSpec{{
+				Function:      method,
+				TypeQualified: spec.TypeQualified != nil && spec.TypeQualified[name],
+			}}
 		}
-		if !ok {
+		if len(methodOverloads) == 0 {
 			if inferred, inferredOK := c.methodFromMethodSetConstraints(spec.Obligations, substitution, name); inferredOK {
 				method = inferred
-				ok = true
+				methodOverloads = []MethodOverloadSpec{{Function: method}}
 				derivedFromConstraints = true
 			}
 		}
-		if !ok {
+		if len(methodOverloads) == 0 {
 			continue
 		}
-		if isTypeQualified && len(substitution) > 0 {
-			for _, param := range spec.TypeParams {
-				if param.Name == "" {
-					continue
-				}
-				if val, exists := substitution[param.Name]; exists {
-					if val == nil || isUnknownType(val) {
-						delete(substitution, param.Name)
+		prepared := make([]FunctionType, 0, len(methodOverloads))
+		for _, overload := range methodOverloads {
+			if overload.TypeQualified && !allowTypeQualified {
+				continue
+			}
+			currentSubstitution := cloneTypeMap(substitution)
+			if overload.TypeQualified && len(currentSubstitution) > 0 {
+				for _, param := range spec.TypeParams {
+					if param.Name == "" {
+						continue
+					}
+					if val, exists := currentSubstitution[param.Name]; exists &&
+						(val == nil || isUnknownType(val)) {
+						delete(currentSubstitution, param.Name)
 					}
 				}
 			}
-		}
-		if len(substitution) > 0 {
-			method = substituteFunctionType(method, substitution)
-		}
-		if len(spec.Obligations) > 0 && !derivedFromConstraints {
-			obligations := populateObligationSubjects(spec.Obligations, object)
-			obligations = substituteObligations(obligations, substitution)
-			if len(obligations) > 0 {
-				ownerLabel := methodSetOwnerLabel(spec, substitution, name)
-				for i := range obligations {
-					if obligations[i].Owner == "" || !strings.Contains(obligations[i].Owner, "::") {
-						obligations[i].Owner = ownerLabel
-					}
-				}
-				method.Obligations = append(method.Obligations, obligations...)
+			current := overload.Function
+			if len(currentSubstitution) > 0 {
+				current = substituteFunctionType(current, currentSubstitution)
 			}
+			if len(spec.Obligations) > 0 && !derivedFromConstraints {
+				obligations := populateObligationSubjects(spec.Obligations, object)
+				obligations = substituteObligations(obligations, currentSubstitution)
+				if len(obligations) > 0 {
+					ownerLabel := methodSetOwnerLabel(spec, currentSubstitution, name)
+					for i := range obligations {
+						if obligations[i].Owner == "" || !strings.Contains(obligations[i].Owner, "::") {
+							obligations[i].Owner = ownerLabel
+						}
+					}
+					current.Obligations = append(current.Obligations, obligations...)
+				}
+			}
+			if shouldBindSelfParam(current, object) && !overload.TypeQualified {
+				current = bindMethodType(current)
+			}
+			prepared = append(prepared, current)
 		}
-		if shouldBindSelfParam(method, object) && !isTypeQualified {
-			method = bindMethodType(method)
+		if len(prepared) == 0 {
+			continue
+		}
+		method = prepared[0]
+		if len(prepared) > 1 {
+			method = FunctionType{Return: UnknownType{}}
+		}
+		selection := MethodSelection{
+			Kind:              MethodSelectionMethodSet,
+			MethodSet:         spec.Definition,
+			Target:            spec.Target,
+			GenericNamedUnion: methodSetTargetsGenericNamedUnion(spec),
+			Overloads:         prepared,
+		}
+		if len(prepared) == 1 {
+			selection.Function = prepared[0].Definition
 		}
 		candidates = append(candidates, candidate{
-			fn:    method,
-			score: score,
-			selection: MethodSelection{
-				Kind:              MethodSelectionMethodSet,
-				MethodSet:         spec.Definition,
-				Target:            spec.Target,
-				GenericNamedUnion: methodSetTargetsGenericNamedUnion(spec),
-			},
+			fn:        method,
+			score:     score,
+			selection: selection,
 		})
 	}
 	if len(candidates) == 0 {
@@ -546,6 +569,7 @@ func bindMethodType(method FunctionType) FunctionType {
 		TypeParams:  method.TypeParams,
 		Where:       method.Where,
 		Obligations: method.Obligations,
+		Definition:  method.Definition,
 	}
 }
 

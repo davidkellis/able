@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "date": "2026-08-17",
+  "decision": "authorized_for_live_implementation",
+  "scope": "production-neutral semantic program-argument snapshot feasibility",
+  "production_changes": false,
+  "applications": [
+    {"name": "concurrent_audio_voices", "explicit_arguments": []},
+    {"name": "concurrent_graph_visitors", "explicit_arguments": []},
+    {"name": "concurrent_packet_codecs", "explicit_arguments": []},
+    {"name": "concurrent_scene_tiles", "explicit_arguments": []},
+    {"name": "concurrent_state_machines", "explicit_arguments": []},
+    {"name": "concurrent_stateful_pipeline", "explicit_arguments": []},
+    {"name": "concurrent_tree_folds", "explicit_arguments": []},
+    {"name": "versioned_telemetry_pipeline", "explicit_arguments": ["--short"]}
+  ],
+  "inventory": {
+    "applications": 8,
+    "applications_with_reachable_os_args_call": 8,
+    "applications_with_explicit_cli_arguments": 1,
+    "applications_with_both_boundaries": 1,
+    "reachable_os_argument_calls": 8,
+    "distinct_callers": 1,
+    "caller": "args",
+    "call": "__able_os_args/0",
+    "call_target_kind": 4,
+    "flags": 0,
+    "target_function": 4294967295,
+    "source_suffix": "able-stdlib/src/os.able",
+    "source_line": 84,
+    "current_executor_rejection": "semanticruntime: executor preflight: function args: unresolved call target __able_os_args/0",
+    "rows_encoded_bytes": 2924,
+    "rows_sha256": "05ed879fb59ae61a0c75c2cd8391e143e5c3a785e702fa2c5b791aaedbaa7918",
+    "identical_runs": 3
+  },
+  "model": {
+    "snapshot_version": 1,
+    "copied_input": true,
+    "arbitrary_argument_bytes": true,
+    "representative_argument_count": 5,
+    "representative_encoding_bytes": 80,
+    "representative_encoding_sha256": "1de9b2079b9b206b998df437793a1fcc41fb7d54ca034d3a8668b3821ddcbd07",
+    "rooted_immutable_string_templates": true,
+    "fresh_mutable_array_per_call": true,
+    "shared_string_identity_only": true,
+    "empty_snapshot": true,
+    "malformed_state_rejected": true,
+    "complete_cleanup": true,
+    "pre_start_selection": true,
+    "post_start_fallback": false
+  },
+  "verification": {
+    "focused_count": 3,
+    "focused_elapsed_seconds": 9.612,
+    "semanticruntime_elapsed_seconds": 29.395,
+    "all_passed": true,
+    "maximum_test_seconds": 29.395
+  },
+  "authorized_live_shape": {
+    "freeze_cli_arguments_before_selection": true,
+    "image_cache_key_includes_arguments": false,
+    "semantic_string_templates_owned_by_executor": true,
+    "semantic_array_allocated_per_builtin_call": true,
+    "runtime_value_conversion": false,
+    "legacy_interpreter_or_runtime_import": false,
+    "fallback_after_execution_start": false,
+    "selection_gate_removed_for_nonempty_arguments_only_after_executor_support": true
+  }
+}

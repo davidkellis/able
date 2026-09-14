@@ -1,0 +1,4 @@
+application	run	exit	cache	selection	verification	output_sha256	wall_seconds	user_seconds	system_seconds	maxrss_kb
+monte_carlo_pi	1	0	hit	selected	verified	dab6ddc0a42f6644dd620c574b8b552697477be92433e886b7116ec8723123d2	6.11	6.08	0.02	67344
+monte_carlo_pi	2	0	hit	selected	verified	dab6ddc0a42f6644dd620c574b8b552697477be92433e886b7116ec8723123d2	6.10	6.06	0.02	66972
+monte_carlo_pi	3	0	hit	selected	verified	dab6ddc0a42f6644dd620c574b8b552697477be92433e886b7116ec8723123d2	6.12	6.09	0.02	67284

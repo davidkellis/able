@@ -1,0 +1,57 @@
+{
+  "kind": "able-bytecode-flow-unbounded-loop-exit-feasibility",
+  "schema_version": 1,
+  "date": "2026-08-17",
+  "decision": "authorize-live-general-break-aware-unbounded-loop-continuation-lowering",
+  "corpus": {
+    "sha256": "9fd2fdfff9275f365c9b7182593eacfea8ed79848f4c0922fa76dc7c97aa5f09",
+    "exact_owner": "flow-lowering-semanticabi-flow-function-0-block-8-is-unreachable",
+    "total_occurrences": 72,
+    "reachable_occurrences": 14,
+    "unreachable_occurrences": 58,
+    "programs_with_occurrences": 24,
+    "families_with_occurrences": 24,
+    "reachable_programs": 8,
+    "reachable_families": 8,
+    "distinct_source_functions": 3,
+    "source_functions": [
+      "parse_regex_class",
+      "parse_regex_named_capture",
+      "parse_regex_replacement_name"
+    ]
+  },
+  "topology": {
+    "unbounded_loop": true,
+    "loop_scoped_breaks": 0,
+    "post_loop_statement": true,
+    "post_loop_continuation_reachable": false,
+    "missing_cfg_edge": false,
+    "nested_loop_and_callable_breaks_excluded": true
+  },
+  "test_owned_model": {
+    "version": 1,
+    "encoded_bytes": 591,
+    "programs": 3,
+    "blocks": 17,
+    "edges": 13,
+    "unlike_non_regex_witnesses": 3,
+    "inventory_encoded_bytes": 2624,
+    "deterministic_runs": 3,
+    "rejects_reachable_exit": true,
+    "rejects_missing_edge": true,
+    "rejects_foreign_edge": true,
+    "rejects_malformed_dead_ownership": true
+  },
+  "verification": {
+    "focused_model_and_inventory": "pass",
+    "semantic_abi_and_runtime": "pass",
+    "fixture_parity_rows": 284,
+    "fixture_batches": 16,
+    "slowest_fixture_batch_seconds": 6.977,
+    "canonical_stdlib_treewalker_seconds": 14,
+    "canonical_stdlib_bytecode_seconds": 13
+  },
+  "production_changes": false,
+  "ab_timing_triggered": false,
+  "next": "live general break-aware unbounded-loop continuation lowering"
+}

@@ -1,0 +1,96 @@
+{
+  "kind": "able-bytecode-flow-live-checked-contextual-primitive-constant-carrier",
+  "schema_version": 1,
+  "date": "2026-08-17",
+  "decision": "retain-general-checker-owned-contextual-primitive-constant-carrier-lowering",
+  "production_rule": {
+    "fact_owner": "whole-program-typechecker-check-result",
+    "fact_scope": "per-module-unsuffixed-integer-literal-ast-node",
+    "integer_carriers": [
+      "i8",
+      "i16",
+      "i32",
+      "i64",
+      "i128",
+      "u8",
+      "u16",
+      "u32",
+      "u64",
+      "u128"
+    ],
+    "float_carriers": [
+      "f32",
+      "f64"
+    ],
+    "compile_time_f32_rounding": true,
+    "strict_move_validation_preserved": true,
+    "missing_or_invalid_fact_fails_closed": true,
+    "runtime_conversion_opcode": false,
+    "boxing": false,
+    "callbacks": false,
+    "ordinary_interpreter_crossings": false,
+    "nominal_special_cases": false
+  },
+  "corpus": {
+    "sha256": "8ef0e2cabc8cd442b8ee4a155cd697887b8c28463e84e9ac5d7a7109a83a3349",
+    "deterministic_runs": 3,
+    "frozen_fixtures": 243,
+    "before": {
+      "flow_functions": 46993,
+      "preflight_functions": 353,
+      "reachable_rejections": 118,
+      "unreachable_rejections": 235
+    },
+    "after": {
+      "flow_functions": 47003,
+      "preflight_functions": 343,
+      "reachable_rejections": 113,
+      "unreachable_rejections": 230
+    },
+    "cleared_exact_owner": "primitive-contextual-move-assignability",
+    "cleared_reachable_occurrences": 5,
+    "cleared_unreachable_occurrences": 5,
+    "remaining_exact_owner_occurrences": 0
+  },
+  "live_execution": {
+    "deterministic_runs": 3,
+    "covers": [
+      "typed-assignment",
+      "function-argument",
+      "struct-field",
+      "unsigned-integer",
+      "f32-rounding",
+      "primitive-alias"
+    ],
+    "ordinary_crossings": 0,
+    "retained_host_values": 0
+  },
+  "application_admission": {
+    "sha256": "90fe88a4fa5f3a915acd554ac7edf31a6ab92258311308e637aa08a5c9ec66c0",
+    "deterministic_runs": 3,
+    "applications": 66,
+    "successful_image_audits": 66,
+    "preflight_admitted": 12,
+    "newly_admitted": 0,
+    "ab_timing_triggered": false
+  },
+  "verification": {
+    "focused_lowering_execution_inventory_runs": 3,
+    "semantic_abi_runtime_driver_typechecker": "pass",
+    "programlower_package_seconds": 46.141,
+    "semanticruntime_package_seconds": 21.943,
+    "cli_environment_owned_tests_seconds": 2.882,
+    "cli_remaining_tests_seconds": 44.178,
+    "fixture_parity_rows": 284,
+    "fixture_batches": 16,
+    "slowest_fixture_batch_seconds": 8.422,
+    "canonical_stdlib_treewalker_seconds": 18,
+    "canonical_stdlib_bytecode_seconds": 14,
+    "largest_touched_file_lines": 979
+  },
+  "production_changes": true,
+  "compiler_changes": false,
+  "stdlib_changes": false,
+  "image_or_opcode_changes": false,
+  "next": "M5CF-general-flow-lowering-semanticabi-function-0-instruction-33-pattern-test-clause-topology-mismatch-feasibility"
+}

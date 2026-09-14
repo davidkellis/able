@@ -1,0 +1,84 @@
+File: able
+Build ID: f6d0a075978bd98fe8926860ebe62355e6e3381a
+Type: alloc_space
+Time: 2026-08-03 13:49:21 CDT
+Active filters:
+   focus=errorInterfaceNames
+Showing nodes accounting for 148MB, 48.98% of 302.17MB total
+----------------------------------------------------------+-------------
+      flat  flat%   sum%        cum   cum%   calls calls% + context 	 	 
+----------------------------------------------------------+-------------
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).matchesErrorValue (inline)
+     148MB 48.98% 48.98%      148MB 48.98%                | able/interpreter-go/pkg/interpreter.(*Interpreter).errorInterfaceNames
+----------------------------------------------------------+-------------
+                                             148MB   100% |   main.executeEntry
+         0     0% 48.98%      148MB 48.98%                | able/interpreter-go/pkg/interpreter.(*Interpreter).CallFunction
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValue (inline)
+----------------------------------------------------------+-------------
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).CallFunction (inline)
+         0     0% 48.98%      148MB 48.98%                | able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValue
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithMutability (inline)
+----------------------------------------------------------+-------------
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValue (inline)
+         0     0% 48.98%      148MB 48.98%                | able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithMutability
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithOptionalInjectedReceiver
+----------------------------------------------------------+-------------
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithMutability
+         0     0% 48.98%      148MB 48.98%                | able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithOptionalInjectedReceiver
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callResolvedFunctionValue
+----------------------------------------------------------+-------------
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callCallableValueWithOptionalInjectedReceiver
+         0     0% 48.98%      148MB 48.98%                | able/interpreter-go/pkg/interpreter.(*Interpreter).callResolvedFunctionValue
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).invokeFunction
+----------------------------------------------------------+-------------
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).callResolvedFunctionValue
+         0     0% 48.98%      148MB 48.98%                | able/interpreter-go/pkg/interpreter.(*Interpreter).invokeFunction
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runDetached
+----------------------------------------------------------+-------------
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).matchesType
+         0     0% 48.98%      148MB 48.98%                | able/interpreter-go/pkg/interpreter.(*Interpreter).matchesErrorValue
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).errorInterfaceNames (inline)
+----------------------------------------------------------+-------------
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).propagationErrorValue
+         0     0% 48.98%      148MB 48.98%                | able/interpreter-go/pkg/interpreter.(*Interpreter).matchesType
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).matchesErrorValue
+----------------------------------------------------------+-------------
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execPropagation
+         0     0% 48.98%      148MB 48.98%                | able/interpreter-go/pkg/interpreter.(*Interpreter).propagationErrorValue
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).matchesType
+----------------------------------------------------------+-------------
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+         0     0% 48.98%      148MB 48.98%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).execPropagation
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).propagationErrorValue
+----------------------------------------------------------+-------------
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).invokeFunction
+         0     0% 48.98%      148MB 48.98%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).runDetached
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+----------------------------------------------------------+-------------
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).runDetached
+         0     0% 48.98%      148MB 48.98%                | able/interpreter-go/pkg/interpreter.(*bytecodeVM).runResumable
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*bytecodeVM).execPropagation
+----------------------------------------------------------+-------------
+                                             148MB   100% |   main.runEntryWithMode
+         0     0% 48.98%      148MB 48.98%                | main.executeEntry
+                                             148MB   100% |   able/interpreter-go/pkg/interpreter.(*Interpreter).CallFunction
+----------------------------------------------------------+-------------
+                                             148MB   100% |   runtime.main
+         0     0% 48.98%      148MB 48.98%                | main.main
+                                             148MB   100% |   main.run
+----------------------------------------------------------+-------------
+                                             148MB   100% |   main.main
+         0     0% 48.98%      148MB 48.98%                | main.run
+                                             148MB   100% |   main.runEntry (inline)
+----------------------------------------------------------+-------------
+                                             148MB   100% |   main.run (inline)
+         0     0% 48.98%      148MB 48.98%                | main.runEntry
+                                             148MB   100% |   main.runEntryWithMode
+----------------------------------------------------------+-------------
+                                             148MB   100% |   main.runEntry
+         0     0% 48.98%      148MB 48.98%                | main.runEntryWithMode
+                                             148MB   100% |   main.executeEntry
+----------------------------------------------------------+-------------
+         0     0% 48.98%      148MB 48.98%                | runtime.main
+                                             148MB   100% |   main.main
+----------------------------------------------------------+-------------

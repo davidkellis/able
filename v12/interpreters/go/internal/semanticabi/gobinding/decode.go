@@ -6,7 +6,7 @@ import (
 	"math/big"
 
 	"able/interpreter-go/internal/semanticabi"
-	"able/interpreter-go/internal/semanticabi/heapmodel"
+	"able/interpreter-go/internal/semanticruntime"
 	"able/interpreter-go/pkg/runtime"
 )
 
@@ -173,18 +173,18 @@ func (d *decoder) host(cell semanticabi.Cell) (runtime.Value, error) {
 	}
 }
 
-func (d *decoder) object(id semanticabi.ObjectID, layoutID uint16) (heapmodel.Object, error) {
+func (d *decoder) object(id semanticabi.ObjectID, layoutID uint16) (semanticruntime.Object, error) {
 	object, err := d.snapshot.Heap.Resolve(id)
 	if err != nil {
-		return heapmodel.Object{}, err
+		return semanticruntime.Object{}, err
 	}
 	if object.LayoutID != layoutID {
-		return heapmodel.Object{}, fmt.Errorf("semanticabi Go binding: object %d layout=%d want=%d", id, object.LayoutID, layoutID)
+		return semanticruntime.Object{}, fmt.Errorf("semanticabi Go binding: object %d layout=%d want=%d", id, object.LayoutID, layoutID)
 	}
 	return object, nil
 }
 
-func field(object heapmodel.Object, name string) heapmodel.FieldValue {
+func field(object semanticruntime.Object, name string) semanticruntime.FieldValue {
 	layout, _ := semanticabi.ObjectLayoutByID(object.LayoutID)
 	for index, descriptor := range layout.Fields {
 		if descriptor.Name == name {

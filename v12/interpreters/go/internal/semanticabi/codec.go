@@ -15,6 +15,7 @@ const (
 	sectionSources
 	sectionConstants
 	sectionPackagesFunctions
+	sectionPatterns
 	sectionInstructions
 	sectionCapabilities
 )
@@ -40,10 +41,16 @@ func Encode(image *Image) ([]byte, error) {
 	sections := []section{
 		{kind: sectionHeader, payload: encodeHeader(image.Header)},
 		{kind: sectionStrings, payload: encodeStrings(image.Strings)},
-		{kind: sectionTypes, payload: encodeTypes(image.Types)},
+		{kind: sectionTypes, payload: encodeTypes(
+			image.Types,
+			image.UnionTypes,
+			image.UnionMembers,
+			image.UnionInjections,
+		)},
 		{kind: sectionSources, payload: encodeSources(image.Sources)},
 		{kind: sectionConstants, payload: encodeConstants(image.Constants)},
-		{kind: sectionPackagesFunctions, payload: encodePackagesFunctions(image.Packages, image.Functions, image.RegisterTypes, image.CallTargets)},
+		{kind: sectionPackagesFunctions, payload: encodePackagesFunctions(image.Packages, image.Functions, image.RegisterTypes, image.CallTargets, image.Closures, image.Callables)},
+		{kind: sectionPatterns, payload: encodePatterns(image.Patterns, image.PatternEdges, image.PatternBinds, image.MatchClauses, image.MatchSites, image.PatternAssignmentTargets)},
 		{kind: sectionInstructions, payload: encodeInstructions(image.Instructions)},
 		{kind: sectionCapabilities, payload: encodeCapabilities(image.Capabilities)},
 	}
@@ -125,7 +132,8 @@ func Decode(data []byte) (*Image, error) {
 	if image.Strings, err = decodeStrings(sections[1]); err != nil {
 		return nil, err
 	}
-	if image.Types, err = decodeTypes(sections[2]); err != nil {
+	if image.Types, image.UnionTypes, image.UnionMembers,
+		image.UnionInjections, err = decodeTypes(sections[2]); err != nil {
 		return nil, err
 	}
 	if image.Sources, err = decodeSources(sections[3]); err != nil {
@@ -134,13 +142,16 @@ func Decode(data []byte) (*Image, error) {
 	if image.Constants, err = decodeConstants(sections[4]); err != nil {
 		return nil, err
 	}
-	if image.Packages, image.Functions, image.RegisterTypes, image.CallTargets, err = decodePackagesFunctions(sections[5]); err != nil {
+	if image.Packages, image.Functions, image.RegisterTypes, image.CallTargets, image.Closures, image.Callables, err = decodePackagesFunctions(sections[5]); err != nil {
 		return nil, err
 	}
-	if image.Instructions, err = decodeInstructions(sections[6]); err != nil {
+	if image.Patterns, image.PatternEdges, image.PatternBinds, image.MatchClauses, image.MatchSites, image.PatternAssignmentTargets, err = decodePatterns(sections[6]); err != nil {
 		return nil, err
 	}
-	if image.Capabilities, err = decodeCapabilities(sections[7]); err != nil {
+	if image.Instructions, err = decodeInstructions(sections[7]); err != nil {
+		return nil, err
+	}
+	if image.Capabilities, err = decodeCapabilities(sections[8]); err != nil {
 		return nil, err
 	}
 	if err := Validate(image); err != nil {
@@ -192,32 +203,117 @@ func decodeStrings(data []byte) ([]string, error) {
 	return result, decoder.finish()
 }
 
-func encodeTypes(values []TypeRecord) []byte {
-	encoder := newEncoder(4 + len(values)*8)
+func encodeTypes(
+	values []TypeRecord,
+	unions []UnionTypeRecord,
+	members []uint32,
+	injections []UnionInjectionRecord,
+) []byte {
+	encoder := newEncoder(
+		16 + len(values)*8 + len(unions)*12 +
+			len(members)*4 + len(injections)*12,
+	)
 	encoder.count(len(values))
 	for _, value := range values {
 		encoder.u32(value.Name)
 		encoder.u32(value.Flags)
 	}
+	encoder.count(len(unions))
+	for _, value := range unions {
+		encoder.u32(value.Type)
+		encoder.u32(value.MemberStart)
+		encoder.u32(value.MemberCount)
+	}
+	encoder.count(len(members))
+	for _, value := range members {
+		encoder.u32(value)
+	}
+	encoder.count(len(injections))
+	for _, value := range injections {
+		encoder.u32(value.UnionType)
+		encoder.u32(value.SourceType)
+		encoder.u32(value.MemberType)
+	}
 	return encoder.data
 }
 
-func decodeTypes(data []byte) ([]TypeRecord, error) {
+func decodeTypes(data []byte) (
+	[]TypeRecord,
+	[]UnionTypeRecord,
+	[]uint32,
+	[]UnionInjectionRecord,
+	error,
+) {
 	decoder := newDecoder("types", data)
 	count, err := decoder.count()
 	if err != nil {
-		return nil, err
+		return nil, nil, nil, nil, err
 	}
 	result := make([]TypeRecord, count)
 	for index := range result {
 		if result[index].Name, err = decoder.u32(); err != nil {
-			return nil, err
+			return nil, nil, nil, nil, err
 		}
 		if result[index].Flags, err = decoder.u32(); err != nil {
-			return nil, err
+			return nil, nil, nil, nil, err
 		}
 	}
-	return result, decoder.finish()
+	unionCount, err := decoder.count()
+	if err != nil {
+		return nil, nil, nil, nil, err
+	}
+	var unions []UnionTypeRecord
+	if unionCount != 0 {
+		unions = make([]UnionTypeRecord, unionCount)
+	}
+	for index := range unions {
+		fields := []*uint32{
+			&unions[index].Type,
+			&unions[index].MemberStart,
+			&unions[index].MemberCount,
+		}
+		for _, field := range fields {
+			if *field, err = decoder.u32(); err != nil {
+				return nil, nil, nil, nil, err
+			}
+		}
+	}
+	memberCount, err := decoder.count()
+	if err != nil {
+		return nil, nil, nil, nil, err
+	}
+	var members []uint32
+	if memberCount != 0 {
+		members = make([]uint32, memberCount)
+	}
+	for index := range members {
+		if members[index], err = decoder.u32(); err != nil {
+			return nil, nil, nil, nil, err
+		}
+	}
+	injectionCount, err := decoder.count()
+	if err != nil {
+		return nil, nil, nil, nil, err
+	}
+	var injections []UnionInjectionRecord
+	if injectionCount != 0 {
+		injections = make(
+			[]UnionInjectionRecord,
+			injectionCount,
+		)
+	}
+	for index := range injections {
+		if injections[index].UnionType, err = decoder.u32(); err != nil {
+			return nil, nil, nil, nil, err
+		}
+		if injections[index].SourceType, err = decoder.u32(); err != nil {
+			return nil, nil, nil, nil, err
+		}
+		if injections[index].MemberType, err = decoder.u32(); err != nil {
+			return nil, nil, nil, nil, err
+		}
+	}
+	return result, unions, members, injections, decoder.finish()
 }
 
 func encodeSources(values []SourceRecord) []byte {
@@ -284,8 +380,8 @@ func decodeConstants(data []byte) ([]ConstantRecord, error) {
 	return result, decoder.finish()
 }
 
-func encodePackagesFunctions(packages []PackageRecord, functions []FunctionRecord, registerTypes []uint32, callTargets []CallTarget) []byte {
-	encoder := newEncoder(16 + len(packages)*12 + len(functions)*40 + len(registerTypes)*4 + len(callTargets)*28)
+func encodePackagesFunctions(packages []PackageRecord, functions []FunctionRecord, registerTypes []uint32, callTargets []CallTarget, closures [][]byte, callables []CallableRecord) []byte {
+	encoder := newEncoder(16 + len(packages)*12 + len(functions)*44 + len(registerTypes)*4 + len(callTargets)*28)
 	encoder.count(len(packages))
 	for _, value := range packages {
 		encoder.u32(value.Name)
@@ -298,6 +394,7 @@ func encodePackagesFunctions(packages []PackageRecord, functions []FunctionRecor
 		encoder.u32(value.Package)
 		encoder.u32(value.Source)
 		encoder.u32(value.ParameterCount)
+		encoder.u32(value.CaptureCount)
 		encoder.u32(value.RegisterStart)
 		encoder.u32(value.RegisterCount)
 		encoder.u32(value.BlockCount)
@@ -319,40 +416,54 @@ func encodePackagesFunctions(packages []PackageRecord, functions []FunctionRecor
 		encoder.u32(value.ReturnType)
 		encoder.u32(value.Flags)
 	}
+	encoder.count(len(closures))
+	for _, value := range closures {
+		encoder.bytes(value)
+	}
+	encoder.count(len(callables))
+	for _, value := range callables {
+		encoder.count(len(value.CaptureNames))
+		for _, name := range value.CaptureNames {
+			encoder.u32(name)
+		}
+		encoder.bytes(value.Code)
+		encoder.bytes(value.CodeIdentity[:])
+		encoder.u32(value.Flags)
+	}
 	return encoder.data
 }
 
-func decodePackagesFunctions(data []byte) ([]PackageRecord, []FunctionRecord, []uint32, []CallTarget, error) {
+func decodePackagesFunctions(data []byte) ([]PackageRecord, []FunctionRecord, []uint32, []CallTarget, [][]byte, []CallableRecord, error) {
 	decoder := newDecoder("packages-functions", data)
 	packageCount, err := decoder.count()
 	if err != nil {
-		return nil, nil, nil, nil, err
+		return nil, nil, nil, nil, nil, nil, err
 	}
 	packages := make([]PackageRecord, packageCount)
 	for index := range packages {
 		fields := []*uint32{&packages[index].Name, &packages[index].FunctionStart, &packages[index].FunctionCount}
 		for _, field := range fields {
 			if *field, err = decoder.u32(); err != nil {
-				return nil, nil, nil, nil, err
+				return nil, nil, nil, nil, nil, nil, err
 			}
 		}
 	}
 	functionCount, err := decoder.count()
 	if err != nil {
-		return nil, nil, nil, nil, err
+		return nil, nil, nil, nil, nil, nil, err
 	}
 	functions := make([]FunctionRecord, functionCount)
 	for index := range functions {
-		fields := []*uint32{&functions[index].Name, &functions[index].Package, &functions[index].Source, &functions[index].ParameterCount, &functions[index].RegisterStart, &functions[index].RegisterCount, &functions[index].BlockCount, &functions[index].InstructionStart, &functions[index].InstructionCount, &functions[index].Flags}
+		fields := []*uint32{&functions[index].Name, &functions[index].Package, &functions[index].Source, &functions[index].ParameterCount, &functions[index].CaptureCount, &functions[index].RegisterStart, &functions[index].RegisterCount, &functions[index].BlockCount, &functions[index].InstructionStart, &functions[index].InstructionCount, &functions[index].Flags}
 		for _, field := range fields {
 			if *field, err = decoder.u32(); err != nil {
-				return nil, nil, nil, nil, err
+				return nil, nil, nil, nil, nil, nil, err
 			}
 		}
 	}
 	registerCount, err := decoder.count()
 	if err != nil {
-		return nil, nil, nil, nil, err
+		return nil, nil, nil, nil, nil, nil, err
 	}
 	var registerTypes []uint32
 	if registerCount != 0 {
@@ -360,12 +471,12 @@ func decodePackagesFunctions(data []byte) ([]PackageRecord, []FunctionRecord, []
 	}
 	for index := range registerTypes {
 		if registerTypes[index], err = decoder.u32(); err != nil {
-			return nil, nil, nil, nil, err
+			return nil, nil, nil, nil, nil, nil, err
 		}
 	}
 	targetCount, err := decoder.count()
 	if err != nil {
-		return nil, nil, nil, nil, err
+		return nil, nil, nil, nil, nil, nil, err
 	}
 	var callTargets []CallTarget
 	if targetCount != 0 {
@@ -374,17 +485,69 @@ func decodePackagesFunctions(data []byte) ([]PackageRecord, []FunctionRecord, []
 	for index := range callTargets {
 		kind, kindErr := decoder.u32()
 		if kindErr != nil {
-			return nil, nil, nil, nil, kindErr
+			return nil, nil, nil, nil, nil, nil, kindErr
 		}
 		callTargets[index].Kind = CallTargetKind(kind)
 		fields := []*uint32{&callTargets[index].PackageName, &callTargets[index].OwnerType, &callTargets[index].Name, &callTargets[index].Arity, &callTargets[index].ReturnType, &callTargets[index].Flags}
 		for _, field := range fields {
 			if *field, err = decoder.u32(); err != nil {
-				return nil, nil, nil, nil, err
+				return nil, nil, nil, nil, nil, nil, err
 			}
 		}
 	}
-	return packages, functions, registerTypes, callTargets, decoder.finish()
+	closureCount, err := decoder.count()
+	if err != nil {
+		return nil, nil, nil, nil, nil, nil, err
+	}
+	var closures [][]byte
+	if closureCount != 0 {
+		closures = make([][]byte, closureCount)
+	}
+	for index := range closures {
+		if closures[index], err = decoder.bytes(); err != nil {
+			return nil, nil, nil, nil, nil, nil, err
+		}
+	}
+	callableCount, err := decoder.count()
+	if err != nil {
+		return nil, nil, nil, nil, nil, nil, err
+	}
+	var callables []CallableRecord
+	if callableCount != 0 {
+		callables = make([]CallableRecord, callableCount)
+	}
+	for index := range callables {
+		captureCount, captureErr := decoder.count()
+		if captureErr != nil {
+			return nil, nil, nil, nil, nil, nil, captureErr
+		}
+		if captureCount != 0 {
+			callables[index].CaptureNames = make([]uint32, captureCount)
+		}
+		for capture := range callables[index].CaptureNames {
+			if callables[index].CaptureNames[capture], err = decoder.u32(); err != nil {
+				return nil, nil, nil, nil, nil, nil, err
+			}
+		}
+		if callables[index].Code, err = decoder.bytes(); err != nil {
+			return nil, nil, nil, nil, nil, nil, err
+		}
+		identity, identityErr := decoder.bytes()
+		if identityErr != nil {
+			return nil, nil, nil, nil, nil, nil, identityErr
+		}
+		if len(identity) != len(callables[index].CodeIdentity) {
+			return nil, nil, nil, nil, nil, nil, fmt.Errorf(
+				"semanticabi: callable %d identity has length %d",
+				index, len(identity),
+			)
+		}
+		copy(callables[index].CodeIdentity[:], identity)
+		if callables[index].Flags, err = decoder.u32(); err != nil {
+			return nil, nil, nil, nil, nil, nil, err
+		}
+	}
+	return packages, functions, registerTypes, callTargets, closures, callables, decoder.finish()
 }
 
 func encodeInstructions(values []Instruction) []byte {

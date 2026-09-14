@@ -1,0 +1,9 @@
+application	descriptor	executions	positional	update_count	field_count
+channel_rollup	struct_literal|false|0|codepoint\x1fnext_offset	442447	false	0	2
+concurrent_document_pipeline	struct_literal|false|0|codepoint\x1fnext_offset	412608	false	0	2
+concurrent_document_pipeline	struct_literal|false|0|sequence\x1fbucket\x1fvalue	1028	false	0	3
+concurrent_document_pipeline	struct_literal|false|0|sequence\x1fline	1024	false	0	2
+sensor_calibration	struct_literal|false|0|code	1280	false	0	1
+sensor_calibration	struct_literal|false|0|codepoint\x1fnext_offset	282368	false	0	2
+sensor_calibration	struct_literal|false|0|length\x1fcapacity\x1fstorage_handle	57345	false	0	3
+sensor_calibration	struct_literal|false|0|sensor\x1fkind\x1fraw\x1foffset\x1fscale\x1fquality	7936	false	0	6

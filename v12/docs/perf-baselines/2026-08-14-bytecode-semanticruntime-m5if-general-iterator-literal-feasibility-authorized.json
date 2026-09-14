@@ -1,0 +1,158 @@
+{
+  "kind": "able-semanticruntime-m5if-general-iterator-literal-feasibility",
+  "schema_version": 1,
+  "decision": "authorize-live-general-iterator-literal-program-image-implementation",
+  "production_selection_changed": false,
+  "live_route_retained": false,
+  "starting_gap": {
+    "m5ui_owner": "ast-node-iteratorliteral",
+    "reachable_occurrences": 7,
+    "programs": 7,
+    "fixture_families": 6,
+    "category": "unsupported-ast-node",
+    "detail": "unsupported AST node IteratorLiteral",
+    "corpus_unchanged": {
+      "inventoried_fixtures": 284,
+      "flow_functions": 29065,
+      "preflight_functions": 192,
+      "reachable_rejections": 100,
+      "unreachable_rejections": 92
+    }
+  },
+  "model": {
+    "sources": [
+      "v12/interpreters/go/internal/semanticruntime/iterator_literal_model_test.go",
+      "v12/interpreters/go/internal/semanticruntime/iterator_literal_model_codec_test.go",
+      "v12/interpreters/go/internal/semanticruntime/iterator_literal_inventory_test.go"
+    ],
+    "types": 2,
+    "constants": 8,
+    "instructions": 30,
+    "captures": 5,
+    "cleanups": 4,
+    "generators": 5,
+    "static_sites": 5,
+    "dynamic_sites": 1,
+    "deterministic_binary_round_trip": true,
+    "records": [
+      "numeric primitive and Array type records",
+      "numeric constant and instruction records",
+      "numeric capture and cleanup records",
+      "numeric generator-continuation and creation-site records"
+    ],
+    "representation": {
+      "iterator": "existing shared Iterator layout",
+      "continuation": "existing shared IteratorState layout",
+      "primitive_values": "immediate semantic cells",
+      "array_values": "unchanged shared Array cell and generation-checked ObjectID",
+      "binding_captures": "existing shared BindingCell references",
+      "named_type_discrimination": false,
+      "container_specific_record": false,
+      "ast_or_legacy_value_field": false,
+      "go_callback_or_goroutine_field": false
+    },
+    "prohibited_abi_field_types": {
+      "ast_pointer": 0,
+      "runtime_value": 0,
+      "legacy_environment": 0,
+      "go_function": 0,
+      "any": 0,
+      "container_name": 0
+    },
+    "ordinary_crossings_per_run": 0
+  },
+  "semantic_proofs": {
+    "resumption": {
+      "creation_is_lazy": true,
+      "yield_suspends_and_returns": true,
+      "next_resumes_after_yield": true,
+      "stop_and_return_terminate": true,
+      "iterator_end_is_sticky": true,
+      "proved": true
+    },
+    "control_flow": {
+      "while_and_loop": true,
+      "continue_and_break": true,
+      "post_loop_yield": true,
+      "branch_targets_are_generator_local": true,
+      "proved": true
+    },
+    "identity_and_ownership": {
+      "captured_array_cell_unchanged": true,
+      "captured_array_object_id_unchanged": true,
+      "one_shared_heap_owner": true,
+      "proved": true
+    },
+    "termination_and_cleanup": {
+      "normal_stop_cleanup": true,
+      "explicit_close_cleanup": true,
+      "close_is_idempotent": true,
+      "exception_cleanup": true,
+      "sticky_exception": true,
+      "proved": true
+    },
+    "reentrancy": {
+      "running_state_reentry_rejected": true,
+      "cleanup_runs_once": true,
+      "proved": true
+    },
+    "dynamic_preflight": {
+      "dynamic_sites": 1,
+      "executable": false,
+      "capture_expressions_evaluated": 0,
+      "objects_allocated": 0,
+      "required_action": "pre-start legacy instance selection",
+      "proved": true
+    },
+    "roots_and_cleanup": {
+      "iterator_state_and_captures_are_enumerated": true,
+      "all_external_roots_closed": true,
+      "live_objects_after_collection": 0,
+      "proved": true
+    }
+  },
+  "unlike_fixture_gate": {
+    "repeated_parity_runs": 3,
+    "distinct_programs": 7,
+    "distinct_families": 6,
+    "programs": [
+      "06_01_compiler_iterator_literal",
+      "06_07_generator_yield_iterator_end",
+      "06_07_iterator_pipeline",
+      "06_12_18_stdlib_collections_array_range",
+      "07_07_bytecode_implicit_iterator",
+      "07_09_bytecode_iterator_yield",
+      "07_10_iterator_reentrancy"
+    ],
+    "treewalker_bytecode_parity": true
+  },
+  "benchmark_disposition": {
+    "production_admission_changed": false,
+    "comparison_required": false,
+    "performance_claim": false
+  },
+  "gates": {
+    "exact_residual_census_inventoried": true,
+    "one_general_iterator_owner": true,
+    "ast_free_numeric_records": true,
+    "deterministic_encoding": true,
+    "lazy_resume_and_sticky_end": true,
+    "nested_control_flow": true,
+    "native_primitive_and_array_carriers": true,
+    "shared_nominal_identity": true,
+    "reentrancy_proved": true,
+    "enumerated_roots": true,
+    "cleanup_proved": true,
+    "dynamic_preflight_proved": true,
+    "zero_ordinary_crossings": true,
+    "seven_program_six_family_parity_repeated": true,
+    "full_fixture_parity_batched": true,
+    "production_selection_unchanged": true,
+    "execution_code_retained": false,
+    "compiler_changed": false,
+    "stdlib_changed": false,
+    "language_changed": false,
+    "wasm_changed": false
+  },
+  "required_next_lane": "M5II-live-general-iterator-literal-program-image-implementation"
+}

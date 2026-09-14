@@ -1,0 +1,14 @@
+package exec_07_03_declared_void_explicit_coercion
+
+struct Record { value: i32 }
+
+fn update(record: Record) -> void {
+  return record.value = record.value + 2
+}
+
+fn main() -> void {
+  record := Record { value: 5 }
+  result := update(record)
+  if result { print("true") } else { print("false") }
+  print(record.value)
+}

@@ -62,6 +62,14 @@ func (c *Checker) checkRangeExpression(env *Environment, expr *ast.RangeExpressi
 	}
 
 	rangeType := RangeType{Element: elementType, Bounds: bounds}
+	if !isUnknownType(elementType) {
+		c.recordRangeProtocolImplementation(
+			expr,
+			startType,
+			endType,
+			elementType,
+		)
+	}
 	c.infer.set(expr, rangeType)
 	return diags, rangeType
 }

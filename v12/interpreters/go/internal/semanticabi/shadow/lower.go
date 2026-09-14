@@ -193,6 +193,16 @@ func (builder *builder) lowerNode(node ast.Node, rootSource uint32, coverage *Co
 		} else {
 			emit(semanticabi.OpCall, uint32(len(value.Arguments)))
 		}
+	case *ast.SpawnExpression:
+		capabilityName := "able.host.future.spawn"
+		emit(semanticabi.OpHostEffect, builder.capability(capabilityName), 1)
+		coverage.HostEffects = appendUnique(coverage.HostEffects, capabilityName)
+	case *ast.AwaitExpression:
+		capabilityName := "able.host.future.await"
+		emit(semanticabi.OpHostEffect, builder.capability(capabilityName), 1)
+		coverage.HostEffects = appendUnique(coverage.HostEffects, capabilityName)
+	case *ast.PropagationExpression:
+		emit(semanticabi.OpCast)
 	case *ast.MemberAccessExpression:
 		name := "<dynamic-member>"
 		if identifier, ok := value.Member.(*ast.Identifier); ok {
@@ -217,14 +227,28 @@ func (builder *builder) lowerNode(node ast.Node, rootSource uint32, coverage *Co
 		emit(semanticabi.OpMatchClause, guard)
 	case ast.Pattern:
 		emit(semanticabi.OpPattern, builder.symbol(string(value.NodeType())))
+	case *ast.StructPatternField:
+		emit(semanticabi.OpPattern, builder.symbol(string(value.NodeType())))
 	case *ast.RaiseStatement, *ast.RethrowStatement:
 		emit(semanticabi.OpRaise)
 	case *ast.ArrayLiteral:
 		emit(semanticabi.OpArray, uint32(len(value.Elements)))
+	case *ast.StructLiteral:
+		name := "<anonymous>"
+		if value.StructType != nil {
+			name = value.StructType.Name
+		}
+		emit(semanticabi.OpPattern, builder.symbol("struct:"+name))
+	case *ast.StructFieldInitializer:
+		name := "<positional>"
+		if value.Name != nil {
+			name = value.Name.Name
+		}
+		emit(semanticabi.OpPattern, builder.symbol("field:"+name))
 	case *ast.StringInterpolation:
 		emit(semanticabi.OpInterpolate, uint32(len(value.Parts)))
 	default:
-		return fmt.Errorf("semanticabi shadow: unsupported node %s", node.NodeType())
+		emit(semanticabi.OpPattern, builder.symbol("structural:"+string(node.NodeType())))
 	}
 	return nil
 }

@@ -4,7 +4,7 @@
       "application_count": 6,
       "decision": "no-go-register-representation-only",
       "maximum_optimistic_speedup": 1.796096,
-      "minimum_remaining_target_speedup": 10.83139,
+      "minimum_remaining_target_speedup": 10.201106,
       "optimistic_model": "make all stack-transport operations free at uniform average operation cost",
       "unlike_family_count": 6
     },
@@ -22,160 +22,160 @@
     {
       "disposition": "closed-no-shared-leaf",
       "id": "bytecode-portable-workload-admission",
-      "maximum_ratio": 45.639374425023,
+      "maximum_ratio": 45.61108362196932,
       "miss_count": 5,
       "mode": "bytecode",
       "row_count": 5,
-      "total_excess_seconds": 87.37315789473685
+      "total_excess_seconds": 77.06673684210526
     },
     {
       "disposition": "closed-rejected-candidate",
       "id": "bytecode-text-map",
-      "maximum_ratio": 120.10471204188482,
+      "maximum_ratio": 147.42331288343559,
       "miss_count": 10,
       "mode": "bytecode",
       "row_count": 10,
-      "total_excess_seconds": 77.55578947368421
+      "total_excess_seconds": 67.89978947368422
     },
     {
       "disposition": "closed-rejected-candidate",
       "id": "bytecode-regex",
-      "maximum_ratio": 284.8550724637681,
+      "maximum_ratio": 362.33644859813086,
       "miss_count": 6,
       "mode": "bytecode",
       "row_count": 6,
-      "total_excess_seconds": 23.836947368421054
-    },
-    {
-      "disposition": "closed-rejected-candidate",
-      "id": "bytecode-float-numeric",
-      "maximum_ratio": 19.332921556516368,
-      "miss_count": 4,
-      "mode": "bytecode",
-      "row_count": 4,
-      "total_excess_seconds": 21.764947368421055
+      "total_excess_seconds": 23.983999999999998
     },
     {
       "disposition": "closed-no-shared-leaf",
       "id": "bytecode-concurrency",
-      "maximum_ratio": 90.96899224806201,
+      "maximum_ratio": 101.17263843648207,
       "miss_count": 23,
       "mode": "bytecode",
       "row_count": 23,
-      "total_excess_seconds": 21.192315789473685
+      "total_excess_seconds": 17.954105263157896
     },
     {
       "disposition": "closed-rejected-candidate",
       "id": "bytecode-wide-numeric",
-      "maximum_ratio": 82.01238390092878,
+      "maximum_ratio": 91.38364779874213,
       "miss_count": 3,
       "mode": "bytecode",
       "row_count": 3,
-      "total_excess_seconds": 18.17757894736842
+      "total_excess_seconds": 17.914105263157897
+    },
+    {
+      "disposition": "closed-rejected-candidate",
+      "id": "bytecode-float-numeric",
+      "maximum_ratio": 18.207930065563534,
+      "miss_count": 4,
+      "mode": "bytecode",
+      "row_count": 4,
+      "total_excess_seconds": 16.098105263157894
     },
     {
       "disposition": "closed-no-shared-leaf",
       "id": "bytecode-iterator-control",
-      "maximum_ratio": 36.849315068493155,
+      "maximum_ratio": 48.111111111111114,
       "miss_count": 8,
       "mode": "bytecode",
       "row_count": 8,
-      "total_excess_seconds": 12.84757894736842
+      "total_excess_seconds": 12.597473684210525
     },
     {
       "disposition": "closed-no-shared-leaf",
       "id": "bytecode-byte-output",
-      "maximum_ratio": 162.20472440944883,
+      "maximum_ratio": 137.51004016064257,
       "miss_count": 3,
       "mode": "bytecode",
       "row_count": 3,
-      "total_excess_seconds": 5.97821052631579
-    },
-    {
-      "disposition": "closed-no-shared-leaf",
-      "id": "compiled-iterator-control",
-      "maximum_ratio": 11.05263157894737,
-      "miss_count": 9,
-      "mode": "compiled",
-      "row_count": 9,
-      "total_excess_seconds": 2.0323157894736843
+      "total_excess_seconds": 5.175052631578948
     },
     {
       "disposition": "closed-no-shared-leaf",
       "id": "compiled-text-map",
-      "maximum_ratio": 21.03225806451613,
+      "maximum_ratio": 21.01806239737274,
       "miss_count": 8,
       "mode": "compiled",
       "row_count": 9,
-      "total_excess_seconds": 1.5502105263157895
+      "total_excess_seconds": 1.488421052631579
     },
     {
-      "disposition": "closed-insufficient-breadth",
-      "id": "compiled-sudoku-quotient",
-      "maximum_ratio": 2.1151307103247956,
-      "miss_count": 1,
+      "disposition": "closed-no-shared-leaf",
+      "id": "compiled-iterator-control",
+      "maximum_ratio": 6.808510638297872,
+      "miss_count": 9,
       "mode": "compiled",
-      "row_count": 1,
-      "total_excess_seconds": 0.8047368421052633
+      "row_count": 9,
+      "total_excess_seconds": 0.6756842105263159
     },
     {
       "disposition": "closed-rejected-candidate",
       "id": "compiled-concurrency",
-      "maximum_ratio": 23.829787234042552,
+      "maximum_ratio": 15.471698113207548,
       "miss_count": 23,
       "mode": "compiled",
       "row_count": 23,
-      "total_excess_seconds": 0.7198947368421053
+      "total_excess_seconds": 0.5853684210526315
     },
     {
-      "disposition": "closed-no-shared-leaf",
-      "id": "compiled-current-control",
-      "maximum_ratio": 1.1427147263154616,
+      "disposition": "closed-insufficient-breadth",
+      "id": "compiled-sudoku-quotient",
+      "maximum_ratio": 1.4948535233570863,
       "miss_count": 1,
       "mode": "compiled",
-      "row_count": 3,
-      "total_excess_seconds": 0.2891578947368423
+      "row_count": 1,
+      "total_excess_seconds": 0.2792631578947369
     },
     {
       "disposition": "closed-rejected-candidate",
       "id": "compiled-regex",
-      "maximum_ratio": 12.830188679245284,
+      "maximum_ratio": 10.24390243902439,
       "miss_count": 6,
       "mode": "compiled",
       "row_count": 6,
-      "total_excess_seconds": 0.2506315789473684
+      "total_excess_seconds": 0.2396842105263158
     },
     {
       "disposition": "closed-rejected-candidate",
       "id": "compiled-wide-numeric",
-      "maximum_ratio": 13.125,
+      "maximum_ratio": 10.526315789473685,
       "miss_count": 3,
       "mode": "compiled",
       "row_count": 3,
-      "total_excess_seconds": 0.14378947368421055
+      "total_excess_seconds": 0.132
+    },
+    {
+      "disposition": "closed-no-shared-leaf",
+      "id": "compiled-current-control",
+      "maximum_ratio": 1.0907403109770248,
+      "miss_count": 1,
+      "mode": "compiled",
+      "row_count": 3,
+      "total_excess_seconds": 0.11494736842105269
     },
     {
       "disposition": "closed-rejected-candidate",
       "id": "compiled-float-numeric",
-      "maximum_ratio": 3.8461538461538463,
+      "maximum_ratio": 2.3529411764705883,
       "miss_count": 4,
       "mode": "compiled",
       "row_count": 4,
-      "total_excess_seconds": 0.1163157894736842
+      "total_excess_seconds": 0.08842105263157897
     },
     {
       "disposition": "closed-no-shared-leaf",
       "id": "compiled-byte-output",
-      "maximum_ratio": 2.3255813953488373,
+      "maximum_ratio": 1.9753086419753088,
       "miss_count": 2,
       "mode": "compiled",
       "row_count": 2,
-      "total_excess_seconds": 0.0436842105263158
+      "total_excess_seconds": 0.027894736842105264
     },
     {
       "disposition": "target-guard",
       "id": "bytecode-target-guards",
-      "maximum_ratio": 0.7979077508321445,
+      "maximum_ratio": 0.6262964536525629,
       "miss_count": 0,
       "mode": "bytecode",
       "row_count": 4,
@@ -184,7 +184,7 @@
     {
       "disposition": "target-guard",
       "id": "compiled-target-guards",
-      "maximum_ratio": 0.975044489508753,
+      "maximum_ratio": 0.8679100444138083,
       "miss_count": 0,
       "mode": "compiled",
       "row_count": 6,
@@ -198,14 +198,14 @@
       "row_count": 66,
       "target_meets": 9,
       "target_misses": 57,
-      "total_excess_seconds": 5.950736842105264
+      "total_excess_seconds": 3.6316842105263163
     },
     {
       "mode": "bytecode",
       "row_count": 66,
       "target_meets": 4,
       "target_misses": 62,
-      "total_excess_seconds": 268.7265263157895
+      "total_excess_seconds": 238.68936842105265
     }
   ],
   "next_architecture_lane": {
@@ -218,7 +218,7 @@
   "sources": {
     "bytecode_budget": {
       "path": "/home/david/sync/projects/able/v12/docs/perf-baselines/2026-07-22-current-bytecode-architecture-target-budget.json",
-      "sha256": "6150341f26ecb9b9d4e79dc4bcf7e1743702882b09e281573ca039a74d50c15b"
+      "sha256": "947e910a97727863a8c11090e70594a5144c062a45f8b5170d42cea3ead85260"
     },
     "compiled_budget": {
       "path": "/home/david/sync/projects/able/v12/docs/perf-baselines/2026-07-22-current-compiled-architecture-target-budget.json",
@@ -226,21 +226,21 @@
     },
     "evidence": {
       "path": "/home/david/sync/projects/able/v12/bench-cross-engine-architecture-budget.json",
-      "sha256": "13f5ccf7ecead5bd08db5246e6da1ce524666fe5b843c6fcad38c8e43bd477cc"
+      "sha256": "666408dcdffda11228454d99531f9ecfbdfdf14627ad3ce031f6652803d31856"
     },
     "frontier": {
       "path": "/home/david/sync/projects/able/v12/docs/perf-baselines/2026-07-20-cross-mode-performance-frontier.json",
-      "sha256": "96dcfc3a443b0f5de892b229a9e2a40789087c6558dbac3f58da46ce9245c25e"
+      "sha256": "c5077f06e2af55bf5d6ef1d4ae9bec2064048844299a0e9480e4268229291be0"
     }
   },
   "summary": {
-    "bytecode_excess_share_percent": 97.833553,
+    "bytecode_excess_share_percent": 98.501292,
     "candidate_eligible": false,
     "decision": "no-go-current-cross-engine-local-mechanism",
     "minimum_unlike_families": 3,
     "selected_rows": 132,
     "target_meets": 13,
     "target_misses": 119,
-    "total_excess_seconds": 274.67726315789474
+    "total_excess_seconds": 242.32105263157897
   }
 }

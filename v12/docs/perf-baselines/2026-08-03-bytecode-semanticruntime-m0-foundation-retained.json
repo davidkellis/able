@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "kind": "able-bytecode-semanticruntime-m0-foundation",
+  "date": "2026-08-03",
+  "status": "retained",
+  "decision": "retain-M0-admit-M1-production-neutral-heap-root-promotion",
+  "production_execution_changed": false,
+  "production_reverse_importers": 0,
+  "scope": {
+    "stage": "M0",
+    "package": "able/interpreter-go/internal/semanticruntime",
+    "execution_entry_point": false,
+    "heap_implementation": false,
+    "interpreter_selection": false,
+    "compiler_bridge": false
+  },
+  "manifest": {
+    "runtime_kinds": 31,
+    "immediate_cell_kinds": 7,
+    "shared_heap_kinds": 20,
+    "host_registry_kinds": 4,
+    "ownership_domains": 7,
+    "unmapped_kinds": 0,
+    "duplicate_kinds": 0,
+    "duplicate_domains": 0,
+    "semantic_abi_identity": "79e60c725176e314b2d0840fc99b667531f6f5866c5285de695e96b7144b9c7e",
+    "ownership_manifest_identity": "6cc63a9f1dfb484b274f8abb4c3c8b0cc093f32f8f735fc88b801cd5e0d574b8"
+  },
+  "contract": {
+    "identities": [
+      "program_image",
+      "semantic_abi",
+      "ownership_abi"
+    ],
+    "root_categories": 5,
+    "effect_categories": 9,
+    "capability_categories": 5,
+    "capability_validation": [
+      "nonzero_id",
+      "nonempty_name",
+      "valid_kind",
+      "unique_id",
+      "defensive_snapshot"
+    ]
+  },
+  "dependency_boundary": {
+    "direct_nonstdlib_imports": {
+      "able/interpreter-go/internal/semanticruntime": [
+        "able/interpreter-go/internal/semanticabi"
+      ],
+      "able/interpreter-go/internal/semanticruntime/cmd/ownershipgen": [
+        "able/interpreter-go/internal/semanticabi"
+      ]
+    },
+    "forbidden_transitive_imports": [
+      "able/interpreter-go/pkg/ast",
+      "able/interpreter-go/pkg/runtime",
+      "able/interpreter-go/pkg/interpreter",
+      "able/interpreter-go/pkg/compiler",
+      "able/interpreter-go/pkg/compiler/bridge",
+      "able/interpreter-go/internal/semanticabi/gobinding"
+    ],
+    "forbidden_imports_present": 0,
+    "production_reverse_importers": 0
+  },
+  "files": [
+    {
+      "path": "v12/interpreters/go/internal/semanticruntime/contract.go",
+      "sha256": "186d9aa19e2d3d4c5ba14ff33bb6566552ad89a2d64e95dcee19af3cb0bd73ae",
+      "lines": 248
+    },
+    {
+      "path": "v12/interpreters/go/internal/semanticruntime/ownership_policy.json",
+      "sha256": "54f13b9e0ed296513c7f17bb2d88e105a839413f29eecc6d9bc6e341f59f5786"
+    },
+    {
+      "path": "v12/interpreters/go/internal/semanticruntime/ownership_generated.go",
+      "sha256": "c6d43231cfbca89381611a5e76c66eb8bf4c86c0ad9315533d0da7808e1cdc55",
+      "lines": 53,
+      "generated": true
+    },
+    {
+      "path": "v12/interpreters/go/internal/semanticruntime/contract_test.go",
+      "sha256": "e9c36813892b855a9956e4720f41ef36c26deeee745a063b8e8eda1652cb3b01",
+      "lines": 126
+    },
+    {
+      "path": "v12/interpreters/go/internal/semanticruntime/imports_test.go",
+      "sha256": "299b44a67566579f617d37bdf75b8b310f77c3916cc99fddd1dbb0eeaf8adfde",
+      "lines": 76
+    },
+    {
+      "path": "v12/interpreters/go/internal/semanticruntime/cmd/ownershipgen/main.go",
+      "sha256": "2eb30c48683c57b8ebd707ecb55d84cc613e355af941b4e6035d4596092a2dc8",
+      "lines": 281
+    },
+    {
+      "path": "v12/interpreters/go/internal/semanticruntime/cmd/ownershipgen/main_test.go",
+      "sha256": "c167ad0c3c30c0e53f39355de89bf221984cb7096757baf2282fb9d23ee0a189",
+      "lines": 109
+    }
+  ],
+  "verification": {
+    "focused_command": "just bench-semantic-runtime-m0-check",
+    "runtime_kind_source_drift_check_passed": true,
+    "ownership_generation_check_passed": true,
+    "semanticruntime_test_seconds": 0.162,
+    "ownershipgen_test_seconds": 0.002,
+    "malformed_policy_tests_passed": true,
+    "transitive_dependency_test_passed": true,
+    "reverse_import_test_passed": true,
+    "architecture_budget_check_passed": true,
+    "semantic_abi_packages_checked": 9,
+    "semanticruntime_packages_checked": 2,
+    "closure_ledger_count": 23,
+    "closure_ledger_invalidated": 0,
+    "rejected_live_pilot_guard_passed": true,
+    "architecture_chain_check_passed": true,
+    "git_diff_check_passed": true
+  },
+  "resource_policy": {
+    "workspace_root": "/var/tmp",
+    "serialized": true,
+    "busy_cpu_preflight": false,
+    "gomaxprocs": 2,
+    "gomemlimit": "2GiB",
+    "max_source_file_lines": 999,
+    "max_test_seconds": 60
+  },
+  "cleanup": {
+    "disk_backed_workspace_kib_before_removal": 154228,
+    "workspace_removed": true,
+    "direct_ram_backed_tmp_able_directories_remaining": 0,
+    "recoverable": false
+  },
+  "next": {
+    "stage": "M1",
+    "kind": "promote-single-heap-and-root-registry-without-execution",
+    "why": "M0 now pins every owner and dependency; the next acyclic dependency is the one state owner future image and engine work will consume.",
+    "entails": "Promote rather than copy the retained heapmodel allocation, fields, storage, wide scalar, host registry, tracing, cycle, stale-ID, and root logic into internal/semanticruntime; make existing conformance suites consume it; compose a non-executing Instance with no interpreter dispatch.",
+    "importance": "This establishes one real heap implementation before values, frames, or effects become live and prevents a duplicate runtime."
+  }
+}

@@ -6,12 +6,12 @@ import (
 	"sort"
 
 	"able/interpreter-go/internal/semanticabi"
-	"able/interpreter-go/internal/semanticabi/heapmodel"
+	"able/interpreter-go/internal/semanticruntime"
 	"able/interpreter-go/pkg/runtime"
 )
 
 type Snapshot struct {
-	Heap         *heapmodel.Heap
+	Heap         *semanticruntime.Heap
 	Roots        []semanticabi.Cell
 	metadata     []any
 	hostMetadata map[semanticabi.ObjectID]any
@@ -46,7 +46,7 @@ func (e *UnsupportedError) Error() string {
 }
 
 func Encode(values ...runtime.Value) (*Snapshot, error) {
-	snapshot := &Snapshot{Heap: heapmodel.New(), hostMetadata: make(map[semanticabi.ObjectID]any)}
+	snapshot := &Snapshot{Heap: semanticruntime.NewHeap(), hostMetadata: make(map[semanticabi.ObjectID]any)}
 	enc := &encoder{snapshot: snapshot, objects: make(map[pointerKey]semanticabi.ObjectID), hosts: make(map[pointerKey]semanticabi.ObjectID), envs: make(map[*runtime.Environment]semanticabi.ObjectID)}
 	for _, value := range values {
 		cell, err := enc.value(value)
@@ -119,8 +119,8 @@ func (e *encoder) reserve(value any, layoutID uint16, tag uint32) (semanticabi.O
 	return id, cell, false, err
 }
 
-func fields(layoutID uint16) []heapmodel.FieldValue {
-	result, err := heapmodel.NewFields(layoutID)
+func fields(layoutID uint16) []semanticruntime.FieldValue {
+	result, err := semanticruntime.NewFields(layoutID)
 	if err != nil {
 		panic(err)
 	}

@@ -151,6 +151,13 @@ func structNamedFieldValue(inst *runtime.StructInstanceValue, name string) (runt
 	if inst == nil || name == "" {
 		return nil, false
 	}
+	if idx, ok := structNamedFieldIndex(inst, name); ok {
+		if native, ok := inst.Native.(runtime.StructInstanceNativeBridge); ok {
+			if value, ok := native.LoadNativeStructField(inst, idx); ok {
+				return value, true
+			}
+		}
+	}
 	if inst.Fields != nil {
 		val, ok := inst.Fields[name]
 		return val, ok
@@ -180,6 +187,12 @@ func structSetNamedFieldValue(inst *runtime.StructInstanceValue, name string, va
 	if inst == nil || name == "" {
 		return false
 	}
+	idx, indexed := structNamedFieldIndex(inst, name)
+	if native, ok := inst.Native.(runtime.StructInstanceNativeBridge); ok {
+		if !indexed || !native.StoreNativeStructField(inst, idx, value) {
+			return false
+		}
+	}
 	if inst.Fields != nil {
 		if _, ok := inst.Fields[name]; !ok {
 			return false
@@ -193,8 +206,7 @@ func structSetNamedFieldValue(inst *runtime.StructInstanceValue, name string, va
 	if !structUsesNamedFieldStorage(inst) {
 		return false
 	}
-	idx, ok := structNamedFieldIndex(inst, name)
-	if !ok || idx < 0 || idx >= len(inst.Positional) {
+	if !indexed || idx < 0 || idx >= len(inst.Positional) {
 		return false
 	}
 	inst.Positional[idx] = value

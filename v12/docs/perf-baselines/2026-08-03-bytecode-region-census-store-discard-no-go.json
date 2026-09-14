@@ -1,0 +1,209 @@
+{
+  "kind": "able-bytecode-region-census-store-discard-no-go",
+  "schema_version": 1,
+  "date": "2026-08-03",
+  "decision": "retain-evidence-only",
+  "materiality": {
+    "minimum_dynamic_instruction_share_percent": 1.0,
+    "minimum_unlike_applications": 3
+  },
+  "execution_contract": {
+    "cpu_affinity": "15",
+    "logical_cpu_budget": 1,
+    "go_toolchain": "go1.26.5",
+    "gomemlimit": "2GiB",
+    "gogc": 50,
+    "memory_max": "3GiB",
+    "memory_swap_max": "6GiB",
+    "workspace_filesystem": "disk-backed-/var/tmp",
+    "busy_cpu_preflight": "ignored-by-user-direction-on-active-workstation",
+    "serialized": true
+  },
+  "census": {
+    "attempted_processes": 13,
+    "promoted_processes": 12,
+    "rejected_wrong_working_directory_launches": 1,
+    "verified_promoted_processes": 12,
+    "runs_per_application": 2,
+    "byte_identical_repeats": 6,
+    "programs_dropped": 0,
+    "diagnostic_binary_sha256": "c08dc1c44871ef120881eaa138636ffe686131e554207a5c76727e9123ef75b5",
+    "final_diagnostic_binary_sha256": "a16dd02afb657ea204375a95e573b337ab0c07a857bb9ce37bf377028bb69307",
+    "profiles": [
+      {
+        "application": "k_nucleotide",
+        "dynamic_instructions": 750775159,
+        "transition_shapes": 232,
+        "statically_closed_shapes": 16,
+        "json_sha256": "6dcf211ce3b657c732c9d3bff7d33ad8b6620ad3332798f41abd54b349b70368",
+        "output_sha256": "d628623daa677c00673df8d4961d14eb271b4112cdcb65b8233f07b69d7b49b8"
+      },
+      {
+        "application": "sudoku_masks",
+        "dynamic_instructions": 735748477,
+        "transition_shapes": 151,
+        "statically_closed_shapes": 15,
+        "json_sha256": "2c09c9469d8a11a1bb0e70911731b4b61b5d0d4f0efdb5e53989624e18c6050c",
+        "output_sha256": "9354bc257cae59f24fce2f106308db1c36a10976f52089fa54a6d50b7e50b506"
+      },
+      {
+        "application": "tapelang_alphabet",
+        "dynamic_instructions": 377761258,
+        "transition_shapes": 124,
+        "statically_closed_shapes": 8,
+        "json_sha256": "a90d68813f1de2d4189e296e9af29ee391fb054a5d541f91e8ff506645a5f857",
+        "output_sha256": "a8ac3a1054c1aa7ac25f9b1e652a96a7ac86a1c1130687fc53b90e20c766d149"
+      },
+      {
+        "application": "binarytrees",
+        "dynamic_instructions": 158084526,
+        "transition_shapes": 127,
+        "statically_closed_shapes": 6,
+        "json_sha256": "db2e03783d7bbea4aafe8bc077081e9b14db38a2c50338d7608f56f8783e1031",
+        "output_sha256": "92b6df65f712164fc10a53dbc1085312406b233110001316a85b78ed0a16cfab"
+      },
+      {
+        "application": "nbody",
+        "dynamic_instructions": 149002361,
+        "transition_shapes": 113,
+        "statically_closed_shapes": 8,
+        "json_sha256": "7f2bbde96ac5c81760699602d12340c0adabcfd0906ea57435338fff3660c19e",
+        "output_sha256": "2fbaf2f7d37b8b9be70d2ee8f8fb8c5ac6d91c030077463353667e2e3fad5208"
+      },
+      {
+        "application": "policy_record_dispatch",
+        "dynamic_instructions": 149848174,
+        "transition_shapes": 359,
+        "statically_closed_shapes": 38,
+        "json_sha256": "19b4856e44391d2fd8ff20c64142c7802353f1f0e673fb8cecda06a37b48d7da",
+        "output_sha256": "f15c66e53e4c89650ae12aff6c2f466f2cf0c7adb6ca3fe5be0127bfba217c05"
+      }
+    ]
+  },
+  "shared_material_transition": {
+    "shape": "StoreSlotNew -> Pop",
+    "dynamic_share_percent": {
+      "k_nucleotide": 5.1060,
+      "sudoku_masks": 6.1654,
+      "tapelang_alphabet": 3.2158,
+      "binarytrees": 12.1744,
+      "nbody": 6.9127,
+      "policy_record_dispatch": 6.1900
+    },
+    "pearson_correlation": {
+      "run_resumable_flat_cpu": -0.546098,
+      "exec_call_opcode_flat_cpu": -0.353275,
+      "target_excess_seconds": -0.425292,
+      "minimum_python_or_ruby_ratio": -0.117061
+    }
+  },
+  "material_statically_closed_blocks": [
+    {
+      "shape": "StoreSlotBinaryIntSlotConst[+] -> Jump",
+      "material_applications": [
+        "k_nucleotide",
+        "sudoku_masks",
+        "policy_record_dispatch"
+      ],
+      "dynamic_share_percent": {
+        "k_nucleotide": 2.6734,
+        "sudoku_masks": 4.2243,
+        "tapelang_alphabet": 0.0001,
+        "binarytrees": 0.0,
+        "nbody": 0.0,
+        "policy_record_dispatch": 2.7775
+      }
+    },
+    {
+      "shape": "Pop -> Jump",
+      "material_applications": [
+        "k_nucleotide",
+        "sudoku_masks",
+        "tapelang_alphabet"
+      ],
+      "dynamic_share_percent": {
+        "k_nucleotide": 1.1366,
+        "sudoku_masks": 1.7943,
+        "tapelang_alphabet": 1.5310,
+        "binarytrees": 0.0,
+        "nbody": 0.0,
+        "policy_record_dispatch": 0.1061
+      }
+    }
+  ],
+  "candidate": {
+    "description": "Generic emit-time StoreSlot, StoreSlotNew, or StoreImplicitSlot followed by Pop fusion using the existing discard-result store behavior",
+    "candidate_binary_sha256": "d6578683f53fcfa217b51999be23a5e744eef031903d8de2be65ab1f0d8b78ed",
+    "application": "k_nucleotide",
+    "baseline_dynamic_instructions": 750775159,
+    "candidate_dynamic_instructions": 698440738,
+    "removed_dynamic_instructions": 52334421,
+    "dynamic_instruction_delta_percent": -6.970718,
+    "baseline_store_slot_new_pop": 38334293,
+    "candidate_store_slot_new_pop": 0,
+    "baseline_seconds": [42.13, 41.63, 43.52, 43.79, 44.08],
+    "candidate_seconds": [46.30, 45.47, 47.45, 48.02, 46.07],
+    "baseline_mean_seconds": 43.030,
+    "candidate_mean_seconds": 46.662,
+    "candidate_wall_delta_percent": 8.440623,
+    "all_pairs_regressed": true,
+    "verified_pairs": 5,
+    "output_byte_identical": true,
+    "decision": "reject-and-remove-before-additional-applications"
+  },
+  "retained": {
+    "raw_census_profiles": true,
+    "documentation": true,
+    "diagnostic_instrumentation": false,
+    "candidate": false,
+    "compiler": false,
+    "runtime": false,
+    "interpreter": false,
+    "bytecode_vm": false,
+    "stdlib": false,
+    "language": false,
+    "benchmark": false,
+    "dependency": false,
+    "wasm": false
+  },
+  "verification": {
+    "go_test_packages": [
+      "./pkg/interpreter",
+      "./cmd/able"
+    ],
+    "go_test_passed": true,
+    "aggregate_runtime_seconds": 374.509,
+    "memory_peak": "2.8GiB",
+    "swap_peak": "0B",
+    "evidence_ledger_unit_tests_passed": 10,
+    "evidence_ledger_unit_tests_skipped": 1,
+    "frontier_unit_tests_passed": 5,
+    "current_evidence_closures": 23,
+    "invalidated_evidence_closures": 0,
+    "frontier_rows": 132,
+    "frontier_actionable_groups": 0,
+    "git_diff_check": "pass",
+    "census_touched_production_files_restored": true
+  },
+  "cleanup": {
+    "workspace_kib": 472832,
+    "workspace_removed": true,
+    "workspace_pointer_removed": true,
+    "transient_ram_backed_go_build_directory_removed_by_go": "/tmp/go-build604023587",
+    "recoverable": false
+  },
+  "next": {
+    "candidate": "General fused StoreSlotBinaryIntSlotConst[+] -> Jump primitive store/backedge superinstruction",
+    "material_witnesses": [
+      "k_nucleotide",
+      "sudoku_masks",
+      "policy_record_dispatch"
+    ],
+    "negative_controls": [
+      "tapelang_alphabet",
+      "nbody",
+      "binarytrees"
+    ],
+    "reason": "This is the strongest remaining exact statically closed primitive block material in three unlike applications and does not reuse the rejected generic store/discard path."
+  }
+}

@@ -599,6 +599,47 @@ func TestRangeExpressionProducesRangeType(t *testing.T) {
 		t.Fatalf("expected range element type i32, got %#v", rt.Element)
 	}
 }
+
+func TestRangeExpressionFreezesUniqueProtocolImplementation(t *testing.T) {
+	checker := New()
+	implementation := ast.Impl(
+		"Range",
+		ast.Ty("Factory"),
+		nil,
+		nil,
+		[]*ast.GenericParameter{ast.GenericParam("T")},
+		[]ast.TypeExpression{ast.Ty("T"), ast.Ty("T"), ast.Ty("T")},
+		nil,
+		false,
+	)
+	checker.implementations = []ImplementationSpec{{
+		InterfaceName: "Range",
+		TypeParams:    []GenericParamSpec{{Name: "T"}},
+		Target:        StructType{StructName: "Factory"},
+		InterfaceArgs: []Type{
+			TypeParameterType{ParameterName: "T"},
+			TypeParameterType{ParameterName: "T"},
+			TypeParameterType{ParameterName: "T"},
+		},
+		Definition: implementation,
+	}}
+	rangeExpr := ast.Range(ast.Int(1), ast.Int(3), true)
+	diagnostics, inferred := checker.checkRangeExpression(
+		NewEnvironment(nil),
+		rangeExpr,
+	)
+	if len(diagnostics) != 0 {
+		t.Fatalf("range diagnostics = %v", diagnostics)
+	}
+	if _, ok := inferred.(RangeType); !ok {
+		t.Fatalf("range inference = %#v", inferred)
+	}
+	selection, ok := checker.methodSelections[rangeExpr]
+	if !ok || selection.Kind != MethodSelectionImplementation ||
+		selection.Implementation != implementation {
+		t.Fatalf("range selection = %#v", selection)
+	}
+}
 func TestRangeExpressionRequiresNumericBounds(t *testing.T) {
 	checker := New()
 	rangeExpr := ast.Range(ast.Str("a"), ast.Int(3), false)

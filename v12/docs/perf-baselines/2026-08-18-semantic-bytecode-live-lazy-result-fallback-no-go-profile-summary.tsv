@@ -1,0 +1,3 @@
+variant	total_cpu_seconds	integer_binary_flat_seconds	integer_binary_cumulative_seconds	wide_binary_flat_seconds	wide_binary_cumulative_seconds	promote_flat_seconds	promote_cumulative_seconds	resolver_flat_seconds	resolver_cumulative_seconds	alloc_space_bytes	alloc_objects
+baseline	73.80	0.35	2.24	0.23	0.78	0.16	0.22	0.00	0.00	15588635967	77440383
+candidate	73.71	0.28	2.35	0.17	1.02	0.08	0.15	0.15	0.40	15880266899	78769223

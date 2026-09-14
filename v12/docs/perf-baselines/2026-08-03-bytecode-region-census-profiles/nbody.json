@@ -1,0 +1,667 @@
+{
+  "enabled": true,
+  "dynamic_instructions": 149002361,
+  "programs": 24,
+  "programs_dropped": 0,
+  "transitions": [
+    {
+      "from": "LoadSlot",
+      "to": "LoadSlot",
+      "count": 29600387
+    },
+    {
+      "from": "Pop",
+      "to": "LoadSlot",
+      "count": 12900089
+    },
+    {
+      "from": "StoreSlotNew",
+      "to": "Pop",
+      "count": 10300145
+    },
+    {
+      "from": "LoadSlot",
+      "to": "Binary",
+      "count": 8000087
+    },
+    {
+      "from": "LoadSlot",
+      "to": "CallMemberArrayGet",
+      "count": 7300210
+    },
+    {
+      "from": "LoadSlot",
+      "to": "CallMemberArraySlot",
+      "count": 5750017
+    },
+    {
+      "from": "CallMemberArrayGet",
+      "to": "LoadSlot",
+      "count": 3750090
+    },
+    {
+      "from": "JumpIfBinaryCompareFalse",
+      "to": "LoadSlot",
+      "count": 3550024
+    },
+    {
+      "from": "Binary",
+      "to": "LoadSlot",
+      "count": 3500050
+    },
+    {
+      "from": "Binary",
+      "to": "BinaryIntAdd",
+      "count": 3250070
+    },
+    {
+      "from": "Pop",
+      "to": "Const",
+      "count": 2950017
+    },
+    {
+      "from": "CallMemberArraySlot",
+      "to": "StoreSlotNew",
+      "count": 2900006
+    },
+    {
+      "from": "Return",
+      "to": "Pop",
+      "count": 2900003
+    },
+    {
+      "from": "Pop",
+      "to": "BinaryIntCompareSlotConst",
+      "count": 2850013
+    },
+    {
+      "from": "BinaryIntCompareSlotConst",
+      "to": "Dup",
+      "count": 2850008
+    },
+    {
+      "from": "Dup",
+      "to": "JumpIfFalse",
+      "count": 2850008
+    },
+    {
+      "from": "JumpIfFalse",
+      "to": "Pop",
+      "count": 2850008
+    },
+    {
+      "from": "CallMember",
+      "to": "LoadSlot",
+      "count": 2850003
+    },
+    {
+      "from": "CallMemberArraySlot",
+      "to": "Pop",
+      "count": 2850003
+    },
+    {
+      "from": "Const",
+      "to": "Return",
+      "count": 2850003
+    },
+    {
+      "from": "LoadSlot",
+      "to": "JumpIfBinaryCompareFalse",
+      "count": 2850003
+    },
+    {
+      "from": "LoadSlot",
+      "to": "StoreSlotNew",
+      "count": 2850003
+    },
+    {
+      "from": "BinaryIntAdd",
+      "to": "CallMember",
+      "count": 2250000
+    },
+    {
+      "from": "StoreSlot",
+      "to": "Pop",
+      "count": 1550030
+    },
+    {
+      "from": "BinaryIntSub",
+      "to": "StoreSlotNew",
+      "count": 1500060
+    },
+    {
+      "from": "CallMemberArrayGet",
+      "to": "BinaryIntSub",
+      "count": 1500060
+    },
+    {
+      "from": "Binary",
+      "to": "BinaryIntSub",
+      "count": 1500020
+    },
+    {
+      "from": "BinaryIntSub",
+      "to": "StoreSlot",
+      "count": 1500020
+    },
+    {
+      "from": "CallMemberArrayGet",
+      "to": "StoreSlotNew",
+      "count": 1300010
+    },
+    {
+      "from": "LoadSlot",
+      "to": "Const",
+      "count": 1050066
+    },
+    {
+      "from": "Const",
+      "to": "JumpIfBinaryCompareFalse",
+      "count": 1000041
+    },
+    {
+      "from": "StoreSlotBinaryIntSlotConst",
+      "to": "Jump",
+      "count": 1000040
+    },
+    {
+      "from": "Pop",
+      "to": "StoreSlotBinaryIntSlotConst",
+      "count": 1000030
+    },
+    {
+      "from": "Jump",
+      "to": "JumpIfIntCompareSlotFalse",
+      "count": 800035
+    },
+    {
+      "from": "JumpIfIntCompareSlotFalse",
+      "to": "LoadSlot",
+      "count": 800035
+    },
+    {
+      "from": "CallMemberArrayGet",
+      "to": "Binary",
+      "count": 750050
+    },
+    {
+      "from": "LoadSlot",
+      "to": "CallMember",
+      "count": 600000
+    },
+    {
+      "from": "Return",
+      "to": "StoreSlotNew",
+      "count": 500031
+    },
+    {
+      "from": "BinaryIntAdd",
+      "to": "LoadSlot",
+      "count": 500030
+    },
+    {
+      "from": "Pop",
+      "to": "LoadStaticReceiver",
+      "count": 500028
+    },
+    {
+      "from": "CallName",
+      "to": "Return",
+      "count": 500023
+    },
+    {
+      "from": "LoadStaticReceiver",
+      "to": "LoadSlot",
+      "count": 500021
+    },
+    {
+      "from": "CallStaticMember",
+      "to": "LoadSlot",
+      "count": 500020
+    },
+    {
+      "from": "JumpIfBinaryCompareFalse",
+      "to": "CallName",
+      "count": 500020
+    },
+    {
+      "from": "LoadSlot",
+      "to": "CallStaticMember",
+      "count": 500001
+    },
+    {
+      "from": "Binary",
+      "to": "Binary",
+      "count": 500000
+    },
+    {
+      "from": "Binary",
+      "to": "StoreSlotNew",
+      "count": 500000
+    },
+    {
+      "from": "BinaryIntAdd",
+      "to": "StoreSlotNew",
+      "count": 500000
+    },
+    {
+      "from": "Const",
+      "to": "Jump",
+      "count": 300015
+    },
+    {
+      "from": "Jump",
+      "to": "LoopExit",
+      "count": 300015
+    },
+    {
+      "from": "Pop",
+      "to": "LoopEnter",
+      "count": 300015
+    },
+    {
+      "from": "LoopExit",
+      "to": "Pop",
+      "count": 250015
+    },
+    {
+      "from": "JumpIfIntCompareSlotFalse",
+      "to": "Const",
+      "count": 250014
+    },
+    {
+      "from": "LoopEnter",
+      "to": "JumpIfIntCompareSlotFalse",
+      "count": 250014
+    },
+    {
+      "from": "BinaryIntSubSlotConst",
+      "to": "JumpIfBinaryCompareFalse",
+      "count": 250000
+    },
+    {
+      "from": "LoadSlot",
+      "to": "BinaryIntSubSlotConst",
+      "count": 250000
+    },
+    {
+      "from": "BinaryIntAddSlotConst",
+      "to": "StoreSlotNew",
+      "count": 200010
+    },
+    {
+      "from": "Pop",
+      "to": "BinaryIntAddSlotConst",
+      "count": 200010
+    },
+    {
+      "from": "Jump",
+      "to": "LoadSlot",
+      "count": 200005
+    },
+    {
+      "from": "Const",
+      "to": "StoreSlotNew",
+      "count": 50013
+    },
+    {
+      "from": "JumpIfBinaryCompareFalse",
+      "to": "Const",
+      "count": 50001
+    },
+    {
+      "from": "LoopEnter",
+      "to": "LoadSlot",
+      "count": 50001
+    },
+    {
+      "from": "CallName",
+      "to": "LoadSlot",
+      "count": 50000
+    },
+    {
+      "from": "Const",
+      "to": "CallName",
+      "count": 50000
+    },
+    {
+      "from": "Const",
+      "to": "StoreSlot",
+      "count": 50000
+    },
+    {
+      "from": "LoopExit",
+      "to": "Return",
+      "count": 50000
+    },
+    {
+      "from": "CallMemberArraySlot",
+      "to": "LoadSlot",
+      "count": 35
+    },
+    {
+      "from": "LoadSlot",
+      "to": "BinaryFloatMulSlotConst",
+      "count": 22
+    },
+    {
+      "from": "BinaryIntAdd",
+      "to": "CallStaticMember",
+      "count": 20
+    },
+    {
+      "from": "LoadSlot",
+      "to": "StoreSlotFloatAddMulArrayGet",
+      "count": 15
+    },
+    {
+      "from": "BinaryFloatMulSlotConst",
+      "to": "CallMemberArraySlot",
+      "count": 12
+    },
+    {
+      "from": "Const",
+      "to": "CallMemberArraySlot",
+      "count": 12
+    },
+    {
+      "from": "BinaryFloatMulSlotConst",
+      "to": "LoadSlot",
+      "count": 10
+    },
+    {
+      "from": "BinaryIntAdd",
+      "to": "Binary",
+      "count": 10
+    },
+    {
+      "from": "BinaryIntAdd",
+      "to": "StoreSlot",
+      "count": 10
+    },
+    {
+      "from": "Const",
+      "to": "LoadSlot",
+      "count": 10
+    },
+    {
+      "from": "Const",
+      "to": "Unary",
+      "count": 10
+    },
+    {
+      "from": "StoreSlotFloatAddMulArrayGet",
+      "to": "LoadSlot",
+      "count": 10
+    },
+    {
+      "from": "CallStaticMember",
+      "to": "CallName",
+      "count": 9
+    },
+    {
+      "from": "LoadStaticReceiver",
+      "to": "CallStaticMember",
+      "count": 8
+    },
+    {
+      "from": "CallName",
+      "to": "StoreSlotNew",
+      "count": 7
+    },
+    {
+      "from": "Const",
+      "to": "Const",
+      "count": 7
+    },
+    {
+      "from": "LoadSlot",
+      "to": "StructLiteralNamedFast",
+      "count": 7
+    },
+    {
+      "from": "StructLiteralNamedFast",
+      "to": "Return",
+      "count": 7
+    },
+    {
+      "from": "Unary",
+      "to": "LoadSlot",
+      "count": 7
+    },
+    {
+      "from": "CallMemberArraySlot",
+      "to": "JumpIfBinaryCompareFalse",
+      "count": 6
+    },
+    {
+      "from": "Unary",
+      "to": "CallMemberArraySlot",
+      "count": 6
+    },
+    {
+      "from": "ArrayReadSlot",
+      "to": "StoreSlotNew",
+      "count": 5
+    },
+    {
+      "from": "BinaryIntCompareSlotConst",
+      "to": "JumpIfFalse",
+      "count": 5
+    },
+    {
+      "from": "BinaryIntSubSlotConst",
+      "to": "Cast",
+      "count": 5
+    },
+    {
+      "from": "Cast",
+      "to": "StoreSlotIntMulConstAddFromSlot",
+      "count": 5
+    },
+    {
+      "from": "JumpIfBinaryCompareFalse",
+      "to": "ArrayReadSlot",
+      "count": 5
+    },
+    {
+      "from": "JumpIfFalse",
+      "to": "BinaryIntSubSlotConst",
+      "count": 5
+    },
+    {
+      "from": "StoreSlotFloatAddMulArrayGet",
+      "to": "StoreSlotBinaryIntSlotConst",
+      "count": 5
+    },
+    {
+      "from": "StoreSlotIntMulConstAddFromSlot",
+      "to": "StoreSlotBinaryIntSlotConst",
+      "count": 5
+    },
+    {
+      "from": "Binary",
+      "to": "CallMemberArraySlot",
+      "count": 4
+    },
+    {
+      "from": "CallName",
+      "to": "Const",
+      "count": 4
+    },
+    {
+      "from": "LoadSlot",
+      "to": "Return",
+      "count": 4
+    },
+    {
+      "from": "Binary",
+      "to": "CallMember",
+      "count": 3
+    },
+    {
+      "from": "LoadSlot",
+      "to": "CallName",
+      "count": 3
+    },
+    {
+      "from": "LoadSlot",
+      "to": "Unary",
+      "count": 3
+    },
+    {
+      "from": "Return",
+      "to": "CallName",
+      "count": 2
+    },
+    {
+      "from": "CallMemberArrayGet",
+      "to": "CallName",
+      "count": 1
+    },
+    {
+      "from": "CallMemberArraySlot",
+      "to": "Const",
+      "count": 1
+    },
+    {
+      "from": "CallName",
+      "to": "LoadStaticReceiver",
+      "count": 1
+    },
+    {
+      "from": "CallName",
+      "to": "Pop",
+      "count": 1
+    },
+    {
+      "from": "Const",
+      "to": "CallMemberArrayGet",
+      "count": 1
+    },
+    {
+      "from": "JumpIfIntCompareSlotConstFalse",
+      "to": "LoadSlot",
+      "count": 1
+    },
+    {
+      "from": "Pop",
+      "to": "CallName",
+      "count": 1
+    },
+    {
+      "from": "Pop",
+      "to": "JumpIfIntCompareSlotConstFalse",
+      "count": 1
+    },
+    {
+      "from": "Pop",
+      "to": "StoreSlotFloatRegion",
+      "count": 1
+    },
+    {
+      "from": "Return",
+      "to": "Return",
+      "count": 1
+    },
+    {
+      "from": "StoreSlotFloatRegion",
+      "to": "Const",
+      "count": 1
+    }
+  ],
+  "statically_closed_blocks": [
+    {
+      "shape": "LoadSlot\u003cprimitive-slot-float\u003e -\u003e Const\u003cf64\u003e -\u003e JumpIfBinaryCompareFalse\u003cprimitive-float-compare\u003e[\u003c]",
+      "opcodes": [
+        "LoadSlot\u003cprimitive-slot-float\u003e",
+        "Const\u003cf64\u003e",
+        "JumpIfBinaryCompareFalse\u003cprimitive-float-compare\u003e[\u003c]"
+      ],
+      "static_blocks": 1,
+      "instructions_per_block": 3,
+      "dynamic_entries": 500020,
+      "dynamic_instructions": 1500060
+    },
+    {
+      "shape": "LoadSlot\u003cprimitive-slot-float\u003e -\u003e Const\u003cf64\u003e -\u003e JumpIfBinaryCompareFalse\u003cprimitive-float-compare\u003e[==]",
+      "opcodes": [
+        "LoadSlot\u003cprimitive-slot-float\u003e",
+        "Const\u003cf64\u003e",
+        "JumpIfBinaryCompareFalse\u003cprimitive-float-compare\u003e[==]"
+      ],
+      "static_blocks": 1,
+      "instructions_per_block": 3,
+      "dynamic_entries": 500020,
+      "dynamic_instructions": 1500060
+    },
+    {
+      "shape": "JumpIfIntCompareSlotFalse[\u003e=]",
+      "opcodes": [
+        "JumpIfIntCompareSlotFalse[\u003e=]"
+      ],
+      "static_blocks": 6,
+      "instructions_per_block": 1,
+      "dynamic_entries": 1050049,
+      "dynamic_instructions": 1050049
+    },
+    {
+      "shape": "LoadSlot\u003cprimitive-slot-integer\u003e -\u003e BinaryIntSubSlotConst[-] -\u003e JumpIfBinaryCompareFalse\u003cprimitive-integer-compare\u003e[\u003e=]",
+      "opcodes": [
+        "LoadSlot\u003cprimitive-slot-integer\u003e",
+        "BinaryIntSubSlotConst[-]",
+        "JumpIfBinaryCompareFalse\u003cprimitive-integer-compare\u003e[\u003e=]"
+      ],
+      "static_blocks": 1,
+      "instructions_per_block": 3,
+      "dynamic_entries": 250000,
+      "dynamic_instructions": 750000
+    },
+    {
+      "shape": "BinaryIntSubSlotConst[-] -\u003e Cast\u003cprimitive-numeric-cast\u003e -\u003e StoreSlotIntMulConstAddFromSlot[+] -\u003e StoreSlotBinaryIntSlotConst[+] -\u003e Jump",
+      "opcodes": [
+        "BinaryIntSubSlotConst[-]",
+        "Cast\u003cprimitive-numeric-cast\u003e",
+        "StoreSlotIntMulConstAddFromSlot[+]",
+        "StoreSlotBinaryIntSlotConst[+]",
+        "Jump"
+      ],
+      "static_blocks": 1,
+      "instructions_per_block": 5,
+      "dynamic_entries": 5,
+      "dynamic_instructions": 25
+    },
+    {
+      "shape": "Pop -\u003e BinaryIntCompareSlotConst[\u003e]",
+      "opcodes": [
+        "Pop",
+        "BinaryIntCompareSlotConst[\u003e]"
+      ],
+      "static_blocks": 1,
+      "instructions_per_block": 2,
+      "dynamic_entries": 5,
+      "dynamic_instructions": 10
+    },
+    {
+      "shape": "Jump",
+      "opcodes": [
+        "Jump"
+      ],
+      "static_blocks": 3,
+      "instructions_per_block": 1,
+      "dynamic_entries": 0,
+      "dynamic_instructions": 0
+    },
+    {
+      "shape": "Pop -\u003e Jump",
+      "opcodes": [
+        "Pop",
+        "Jump"
+      ],
+      "static_blocks": 13,
+      "instructions_per_block": 2,
+      "dynamic_entries": 0,
+      "dynamic_instructions": 0
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "kind": "able-v12-concurrent-tree-folds-semantic-control-third-helper-witness",
+  "generated_at": "2026-08-03T05:03:42-05:00",
+  "decision": "admit_general_primitive_checked_signed_arithmetic_lowering_experiment",
+  "production_change_retained": false,
+  "breadth_gate": {
+    "required_unlike_semantics_aligned_applications": 3,
+    "witnesses": {
+      "versioned_telemetry_pipeline": {
+        "generated_checked_helper_percent": 53.87,
+        "generated_to_semantic_ratio": 1.9511,
+        "ratio_kind": "accepted_wall_time"
+      },
+      "binary_event_log": {
+        "generated_checked_helper_percent": 31.49,
+        "generated_to_semantic_ratio": 2.1633,
+        "ratio_kind": "accepted_wall_time"
+      },
+      "concurrent_tree_folds": {
+        "generated_checked_helper_percent": 41.64,
+        "generated_to_semantic_ratio": 2.566,
+        "ratio_kind": "three_cohort_geometric_cpu_samples"
+      }
+    },
+    "negative_control": {
+      "application": "concurrent_event_routing",
+      "generated_checked_helper_percent": 2.13
+    },
+    "experiment_admitted": true
+  },
+  "concurrent_tree_folds": {
+    "semantic_contract": [
+      "checked_i32_i64_add_subtract_multiply_and_overflow_control",
+      "euclidean_remainder",
+      "native_array_capacity_and_signed_bounds",
+      "pointer_backed_nominal_identity",
+      "fold_algebra_interface_dispatch",
+      "captured_weight_and_prune_callables",
+      "four_goroutine_backed_future_computations",
+      "future_publication_and_memoized_value",
+      "deterministic_aggregation",
+      "exact_default_and_profile_argument_behavior"
+    ],
+    "strict_artifacts": {
+      "binary_sha256": "ea03d5610e8147c5c709d225c2ccf6dca00281927ef343465307dd5a89a164b5",
+      "binary_bytes": 12788912,
+      "generated_go_sha256": "0c39b58140490faafe9a3a97ec97dd92345b9b172c04fba8ac9c387c62d982b9",
+      "generated_go_bytes": 4234652,
+      "dependencies": 96,
+      "interpreter_dependency": false
+    },
+    "semantic_binary": {
+      "sha256": "caaee74884fa8ac528e298bf4d44ce4beb9357377fb77135146358a4f819b6f7",
+      "bytes": 3565841
+    },
+    "public_binary": {
+      "sha256": "3d59910a9ba2a35296eb4f72d8161a27d7cff81217e6a0e27c3e4982c76b7358",
+      "bytes": 2452669
+    },
+    "source_hashes": {
+      "able": "521a80923670cdbf78d12110adb8e7b8fc4aa540ac1aea39133f029aa6b2e321",
+      "public_go": "d3529a8d32b897661b0246b2d3a4c200efea2a4b9938e958e6cf3761d1b07cbe"
+    },
+    "output_sha256": "ea4c3694c769a63e64e13afa98ee33a5a2edcd8d1ec0cd821c01bb257b2166d7",
+    "profile_output_sha256": "774d282b0e482560db859c2324bf349ddba54f1480f61661194336275d2352e1",
+    "verification": {
+      "focused_tests_seconds": 0.003,
+      "focused_tests_passed": true,
+      "strict_able_smoke": "passed",
+      "semantic_go_smoke": "passed",
+      "public_go_smoke": "passed",
+      "profiled_pairs": 1500,
+      "profiled_processes": 3000,
+      "all_profiled_verifiers_passed": true
+    },
+    "cpu_profiles": {
+      "cpu": 15,
+      "gomaxprocs": 1,
+      "cohorts": [
+        {
+          "pairs": 500,
+          "able_samples_seconds": 1.15,
+          "semantic_samples_seconds": 0.36,
+          "able_to_semantic": 3.1944
+        },
+        {
+          "pairs": 500,
+          "able_samples_seconds": 1.02,
+          "semantic_samples_seconds": 0.40,
+          "able_to_semantic": 2.55
+        },
+        {
+          "pairs": 500,
+          "able_samples_seconds": 1.12,
+          "semantic_samples_seconds": 0.54,
+          "able_to_semantic": 2.0741
+        }
+      ],
+      "cohort_geometric_ratio": 2.566,
+      "merged_samples_seconds": {
+        "able": 3.29,
+        "semantic": 1.30,
+        "able_to_semantic": 2.5308
+      },
+      "able_checked_arithmetic": {
+        "checked_multiply_seconds": 0.83,
+        "checked_add_seconds": 0.35,
+        "divmod_seconds": 0.17,
+        "checked_subtract_seconds": 0.02,
+        "combined_seconds": 1.37,
+        "combined_percent": 41.64
+      },
+      "semantic_checked_arithmetic": {
+        "checked_multiply_seconds": 0.19,
+        "euclidean_remainder_seconds": 0.20,
+        "checked_add_seconds": 0.06,
+        "combined_seconds": 0.45
+      },
+      "wall_timing_claimed": false,
+      "wall_timing_reason": "default_process_is_launch_floor_dominated",
+      "merged_profile_hashes": {
+        "able": "944e084bbc8e5ab9937221115d8b0b0d9b6ae29e45b2fc0999a1d30251450350",
+        "semantic": "b6eaf7019fdd86380fc6d99e69644328e3b936fb020dd80c844be84d6594c55f"
+      }
+    },
+    "allocation_stats": {
+      "runs_per_lane": 5,
+      "able": {
+        "allocated_bytes_mean": 538888.0,
+        "allocations_mean": 16598.4,
+        "gc_count_mean": 0.0
+      },
+      "semantic": {
+        "allocated_bytes_mean": 922344.0,
+        "allocations_mean": 24648.0,
+        "gc_count_mean": 0.0
+      },
+      "able_to_semantic_ratios": {
+        "allocated_bytes": 0.5843,
+        "allocations": 0.6734
+      },
+      "interpretation": "generated_owned_state_reuse_beats_fresh_semantic_nominal_allocation"
+    }
+  },
+  "verification": {
+    "production_code_changed": false,
+    "benchmark_source_changed": false,
+    "stdlib_changed": false,
+    "spec_changed": false,
+    "interpreter_changed": false,
+    "bytecode_changed": false,
+    "wasm_changed": false
+  },
+  "safety": {
+    "workspace": "/var/tmp/able-v12-tree-fold-semantic-20260803.Cx5h2M",
+    "disk_backed": true,
+    "tmp_artifacts": false,
+    "serialized_builds": true,
+    "build_cgroup_memory_max": "6G",
+    "profile_cgroup_memory_max": "4G",
+    "go_memory_limit": "1GiB",
+    "process_kills": 0,
+    "memory_warnings": 0,
+    "workspace_kib_before_cleanup": 278848,
+    "workspace_removed": true
+  },
+  "next": {
+    "work": "prototype_inlineable_statically_typed_checked_signed_add_and_multiply_lowering",
+    "why": "three_unlike_semantics_aligned_applications_repeat_material_out_of_line_helper_cost",
+    "entails": [
+      "preserve_all_signed_width_overflow_behavior",
+      "preserve_exact_source_control_metadata",
+      "keep_euclidean_and_dynamic_fallback_semantics",
+      "add_overflow_and_generated_shape_guards",
+      "run_five_or_more_balanced_baseline_candidate_reference_pairs",
+      "verify_telemetry_binary_event_and_tree_folds",
+      "measure_cpu_allocation_compile_time_generated_size_and_binary_size"
+    ],
+    "importance": "advance_native_primitive_lowering_toward_go_performance_without_semantic_or_nominal_special_cases"
+  }
+}

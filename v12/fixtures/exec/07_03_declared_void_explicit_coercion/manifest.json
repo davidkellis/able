@@ -1,0 +1,10 @@
+{
+  "description": "declared void evaluates an explicit return expression for side effects and discards its value",
+  "expect": {
+    "stdout": [
+      "true",
+      "7"
+    ],
+    "exit": 0
+  }
+}

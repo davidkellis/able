@@ -63,6 +63,7 @@ func (c *declarationCollector) functionTypeFromDefinitionWithOptions(
 		Return:     returnType,
 		TypeParams: typeParams,
 		Where:      where,
+		Definition: def,
 	}
 	fnType.Obligations = obligationsFromSpecs(owner, typeParams, where, node)
 	c.obligations = append(c.obligations, fnType.Obligations...)
@@ -485,6 +486,7 @@ func (c *declarationCollector) collectMethodsDefinition(def *ast.MethodsDefiniti
 
 	var diags []Diagnostic
 	methods := make(map[string]FunctionType, len(def.Definitions))
+	overloads := make(map[string][]MethodOverloadSpec, len(def.Definitions))
 	typeQualified := make(map[string]bool)
 	baseName := typeName(targetType)
 	for _, fn := range def.Definitions {
@@ -496,13 +498,6 @@ func (c *declarationCollector) collectMethodsDefinition(def *ast.MethodsDefiniti
 			continue
 		}
 		name := fn.ID.Name
-		if existing, exists := methods[name]; exists {
-			// Flag overloaded method sets as unknown to avoid mismatched arity diagnostics.
-			if !isUnknownFunctionSignature(existing) {
-				methods[name] = FunctionType{Return: UnknownType{}}
-			}
-			continue
-		}
 		methodOwner := fmt.Sprintf("%s::%s", methodsLabel, functionName(fn))
 		fnType := c.functionTypeFromDefinition(fn, scope, methodOwner, fn)
 		fnType = applyImplicitSelfParam(fn, fnType, targetType)
@@ -546,7 +541,17 @@ func (c *declarationCollector) collectMethodsDefinition(def *ast.MethodsDefiniti
 			}
 			typeQualified[name] = true
 		}
-		methods[name] = fnType
+		overloads[name] = append(overloads[name], MethodOverloadSpec{
+			Function:      fnType,
+			TypeQualified: !isSelfMethod,
+		})
+		if existing, exists := methods[name]; !exists {
+			methods[name] = fnType
+		} else if !isUnknownFunctionSignature(existing) {
+			// Member access records the complete overload set below; the legacy
+			// single-signature view stays unknown until call arguments select one.
+			methods[name] = FunctionType{Return: UnknownType{}}
+		}
 	}
 
 	exported := make(map[string]struct{})
@@ -578,6 +583,7 @@ func (c *declarationCollector) collectMethodsDefinition(def *ast.MethodsDefiniti
 		TypeParams:    params,
 		Target:        targetType,
 		Methods:       methods,
+		Overloads:     overloads,
 		TypeQualified: typeQualified,
 		Where:         where,
 		Definition:    def,

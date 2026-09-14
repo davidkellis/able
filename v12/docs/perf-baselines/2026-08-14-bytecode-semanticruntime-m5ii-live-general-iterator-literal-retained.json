@@ -1,0 +1,163 @@
+{
+  "kind": "able-semanticruntime-m5ii-live-general-iterator-literal-program-image",
+  "schema_version": 1,
+  "decision": "retain-live-general-iterator-literal-program-image",
+  "image": {
+    "format_version": 8,
+    "semantic_version": 8,
+    "program_format_version": 8,
+    "section_count": 9,
+    "opcode_count": 55,
+    "new_opcodes": [
+      "MakeIterator",
+      "GeneratorYield",
+      "GeneratorStop"
+    ],
+    "manifest_identity_sha256": "de746ab1c36be109dc3ccda6e941bf42787216657e7ce064e3fbb9f84945eba9"
+  },
+  "starting_gap": {
+    "reachable_iterator_literal_rejections": 7,
+    "programs": 7,
+    "fixture_families": 6,
+    "category": "unsupported-ast-node"
+  },
+  "implementation": {
+    "callable_flag": "generator",
+    "continuation": "numeric instruction position and status in the existing IteratorState layout",
+    "captures": "shared BindingCell identities referenced by the existing IteratorState layout",
+    "driver": "executor-global numeric callable ID stored in the existing Iterator layout",
+    "supported_control": [
+      "lazy creation",
+      "yield and resume",
+      "sticky exhaustion",
+      "stop and return",
+      "loop, while, break, and continue",
+      "re-entrancy rejection",
+      "idempotent close"
+    ],
+    "native_carriers": [
+      "primitive semantic cells",
+      "static Array semantic cells"
+    ],
+    "ast_or_legacy_value_fields": false,
+    "go_callback_or_goroutine_continuation": false,
+    "named_container_or_nonprimitive_nominal_branch": false,
+    "bounded_preflight": "yield through nested generator ensure/rescue callables remains preflight-only until cleanup continuations are frozen"
+  },
+  "governing_execution_gate": {
+    "repeated_runs": 3,
+    "frozen_programs": 7,
+    "frozen_families": 6,
+    "live_semantic_programs": 5,
+    "live_semantic_families": 4,
+    "exact_success_programs": [
+      "06_01_compiler_iterator_literal",
+      "06_07_generator_yield_iterator_end",
+      "06_07_iterator_pipeline",
+      "07_09_bytecode_iterator_yield"
+    ],
+    "exact_reentrancy_failure_program": "07_10_iterator_reentrancy",
+    "image_only_programs_with_unrelated_blockers": [
+      "06_12_18_stdlib_collections_array_range",
+      "07_07_bytecode_implicit_iterator"
+    ],
+    "lazy_close_idempotence_and_sticky_end": true,
+    "deterministic_program_encoding": true,
+    "validator_rejects_callable_kind_mismatch": true,
+    "zero_ordinary_crossings": true,
+    "no_retained_roots": true,
+    "zero_live_objects_after_collection": true
+  },
+  "representative_admission": {
+    "before": {
+      "flow_functions": 1666,
+      "preflight_functions": 4
+    },
+    "after": {
+      "flow_functions": 1669,
+      "preflight_functions": 1
+    },
+    "newly_flow_lowered": 3,
+    "preflight_reduction": 3
+  },
+  "corpus_admission": {
+    "inventoried_fixtures": 284,
+    "source_backed_executable_fixtures": 274,
+    "frozen_fixtures": 204,
+    "before": {
+      "flow_functions": 29065,
+      "preflight_functions": 192,
+      "reachable_rejections": 100,
+      "unreachable_rejections": 92
+    },
+    "after": {
+      "flow_functions": 29116,
+      "preflight_functions": 141,
+      "reachable_rejections": 87,
+      "unreachable_rejections": 54
+    },
+    "newly_flow_lowered": 51,
+    "preflight_reduction": 51,
+    "reachable_rejection_reduction": 13,
+    "unreachable_rejection_reduction": 38,
+    "remaining_iterator_literal_rejections": 0,
+    "additional_general_rules": [
+      "while-loop CFG lowering",
+      "static local pipeline-call lowering"
+    ]
+  },
+  "benchmark_admission": {
+    "report": "2026-08-14-bytecode-semanticruntime-m5ii-live-general-iterator-literal-retained-benchmark-admission.json",
+    "current_external_applications": 66,
+    "applications_with_source_iterator_literals": 0,
+    "successful_image_audits": 19,
+    "applications_with_iterator_records": 9,
+    "already_admitted_with_only_unreachable_records": 4,
+    "blocked_with_only_unreachable_records": 5,
+    "applications_with_preexisting_image_audit_errors": 47,
+    "newly_admitted_applications": 0,
+    "comparison_required": false,
+    "reason": "No current benchmark source contains an iterator literal. Every iterator record in a successful current image is unreachable; the remaining applications are already stopped by the pre-existing generic Iterable<String> implementation-identity collision. M5II therefore admits no benchmark execution path."
+  },
+  "next_candidate": {
+    "owner": "ast-node-placeholderexpression",
+    "programs": 6,
+    "families": 5,
+    "reachable_occurrences": 6
+  },
+  "verification": {
+    "manifest_and_ownership_generators_current": true,
+    "semantic_abi_runtime_program_lowering_and_driver_packages": true,
+    "iterator_semantic_execution_three_runs": true,
+    "seven_witness_treewalker_bytecode_parity_three_runs": true,
+    "all_284_fixtures_in_16_batches": true,
+    "stdlib_typechecker_and_cli_selection_gates": true,
+    "representative_corpus_and_benchmark_reports_regenerate_identically": true,
+    "semantic_runtime_has_no_production_legacy_import": true,
+    "source_files_under_1000_lines": true
+  },
+  "gates": {
+    "general_iterator_rule": true,
+    "ast_free_numeric_continuation": true,
+    "native_primitive_and_array_carriers_preserved": true,
+    "shared_nominal_and_binding_identity": true,
+    "no_named_nonprimitive_rule": true,
+    "no_legacy_interpreter_or_conversion_veneer": true,
+    "reentrancy_and_close_semantics_proved": true,
+    "current_roots_and_heap_cleanup_proved": true,
+    "unsupported_cleanup_continuations_reject_before_execution": true,
+    "broad_admission_improved": true,
+    "production_selection_changed": false
+  },
+  "live_route_retained": true,
+  "production_selection_changed": false,
+  "required_next_lane": "M5PF-general-placeholder-expression-feasibility",
+  "exclusions": [
+    "legacy interpreter fallback",
+    "runtime.Value conversion veneer",
+    "named-container or non-primitive nominal special case",
+    "benchmark-specific lowering",
+    "default semantic-bytecode cutover",
+    "WASM"
+  ]
+}

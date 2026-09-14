@@ -1,0 +1,161 @@
+{
+  "kind": "able-bytecode-three-application-owner-refresh-no-go",
+  "schema_version": 1,
+  "date": "2026-08-03",
+  "decision": "retain-evidence-only-no-candidate-admitted",
+  "artifacts": {
+    "repository_commit": "f1c8a926f683a01199769f413f8c92597a1420aa",
+    "repository_dirty": true,
+    "stdlib_commit": "219eff222c28406487231713753641bc49ee5b9a",
+    "stdlib_dirty": true,
+    "go_version": "go1.26.5",
+    "able_cli_sha256": "c714937c1e3fa4e51cdfa639e346374d69c08ca781b94b581004b9918b49a385",
+    "able_cli_matches_preceding_restored_baseline": true,
+    "spec_sha256": "2dbcd78914900066394fb363ecd9a66182504a056aa7e1834b0c510b04c411c1",
+    "durable_profile_report_directory": "v12/docs/perf-baselines/2026-08-03-bytecode-three-application-owner-refresh-profiles",
+    "durable_profile_report_files": 31,
+    "durable_profile_report_kib": 696,
+    "durable_profile_report_manifest_sha256": "bddbf2e7edff51e883ffc0160ebce2aff170ef17e6b1e03bf6a6deee84fd9a06"
+  },
+  "execution_contract": {
+    "cpu_affinity": "15",
+    "logical_cpu_budget": 1,
+    "serialized": true,
+    "rounds": 2,
+    "cpu_profile_processes": 6,
+    "allocation_profile_processes": 6,
+    "total_processes": 12,
+    "verified_processes": 12,
+    "collection_order_reversed_second_round": true,
+    "gomemlimit": "2GiB",
+    "gogc": 50,
+    "memory_max": "3GiB",
+    "memory_swap_max": "6GiB",
+    "workspace_filesystem": "disk-backed-/var/tmp",
+    "busy_cpu_preflight": "ignored-by-user-direction-on-active-workstation",
+    "executor": "serial",
+    "source_root_only": true,
+    "canonical_external_stdlib": true,
+    "timeout_seconds": 180
+  },
+  "applications": [
+    {
+      "application": "fixed_width_128",
+      "family": "wide-numeric-nominals",
+      "source_sha256": "330ce59771b6dc41a1c147c53d82bb65b43d9a09c018d11ee527c1431a829f0e",
+      "output_sha256": "eceabf5869b1abca8d6dd228b64a09f89e4e98ba8cabc4833ffee1218dafa56a",
+      "cpu_profile_seconds": [7.11, 6.38],
+      "cpu_profile_mean_seconds": 6.745,
+      "allocation_profile_seconds": [6.73, 6.18],
+      "allocation_profile_mean_seconds": 6.455,
+      "merged_cpu_samples_seconds": 18.98,
+      "merged_allocation_space_bytes": 2945180935,
+      "vm_focused_allocation_space_bytes": 2826746924
+    },
+    {
+      "application": "discrete_event_simulation",
+      "family": "generic-event-scheduling",
+      "source_sha256": "f4229da6b02e7e79c49b81f266a08efb87476edade1255277a55fda77f10f22f",
+      "output_sha256": "6aebca9b31a78441438d2321290a7b66dc831ddbc7671d783e4a725aed6e7405",
+      "cpu_profile_seconds": [5.03, 4.70],
+      "cpu_profile_mean_seconds": 4.865,
+      "allocation_profile_seconds": [5.23, 4.92],
+      "allocation_profile_mean_seconds": 5.075,
+      "merged_cpu_samples_seconds": 10.05,
+      "merged_allocation_space_bytes": 316850548,
+      "vm_focused_allocation_space_bytes": 201872470
+    },
+    {
+      "application": "regex_stream_audit",
+      "family": "regex-text-file",
+      "source_sha256": "ed58e3975b12776a03ace5bd7e066b570e7538f303f631db9c1704d3a1eaa999",
+      "output_sha256": "dd7801f0b104d8bd47aaef64d685bc65a06263851f12c8df8cf75260d09e717b",
+      "cpu_profile_seconds": [4.34, 3.90],
+      "cpu_profile_mean_seconds": 4.120,
+      "allocation_profile_seconds": [3.55, 3.67],
+      "allocation_profile_mean_seconds": 3.610,
+      "merged_cpu_samples_seconds": 8.09,
+      "merged_allocation_space_bytes": 236901881,
+      "vm_focused_allocation_space_bytes": 45086988
+    }
+  ],
+  "exact_cpu_flat_intersection_ge_1_percent": [
+    {
+      "symbol": "runtime.tryDeferToSpanScan",
+      "shares_percent": [9.48, 1.09, 1.85],
+      "disposition": "go-gc-symptom-over-different-semantic-allocations"
+    },
+    {
+      "symbol": "internal/runtime/maps.ctrlGroup.matchH2",
+      "shares_percent": [5.85, 2.49, 2.60],
+      "disposition": "go-map-parent-with-different-able-owners"
+    },
+    {
+      "symbol": "(*bytecodeVM).runResumable",
+      "shares_percent": [3.16, 7.26, 11.00],
+      "disposition": "aggregate-opcode-dispatcher"
+    },
+    {
+      "symbol": "bytecodeRawIntegerValueInfo",
+      "shares_percent": [2.21, 1.09, 1.11],
+      "disposition": "closed-raw-integer-representation-family"
+    }
+  ],
+  "exact_full_process_allocation_flat_intersection_ge_1_percent": [
+    {
+      "symbol": "initBytecodeSmallIntBoxCache",
+      "shares_percent": [2.04, 18.71, 26.39],
+      "disposition": "one-time-package-init-and-rejected-lazy-cache-route"
+    }
+  ],
+  "vm_focused_allocation_intersection": {
+    "symbol": "NewStructInstancePositionalSized",
+    "sampled_bytes": [499183104, 21498432, 524352],
+    "vm_focused_shares_percent": [17.66, 10.65, 1.16],
+    "full_profile_shares_percent": [16.95, 6.79, 0.22],
+    "full_process_material_in_all_three": false,
+    "disposition": "regex-below-materiality-and-closed-observable-nominal-lifetime-route"
+  },
+  "single_application_owner": {
+    "application": "discrete_event_simulation",
+    "symbol": "errorInterfaceNames",
+    "allocation_space_share_percent": 48.98,
+    "cohort_reach": 1,
+    "disposition": "exact-immutable-name-array-candidate-previously-rejected-by-eight-process-binary-event-log-mean"
+  },
+  "gate": {
+    "same_concrete_general_open_owner_material_in_all_three": false,
+    "candidate_admitted": false,
+    "ab_timing_required": false,
+    "reasons": [
+      "The only exact Able CPU leaf is in the completed raw-integer representation family.",
+      "The complete-process allocation intersection is one-time package initialization whose lazy variant already regressed unlike warmed bytecode guards.",
+      "Positional nominal construction is only 0.22% and 0.50 MiB in Regex Stream's full profile and its observable lifetime route is already closed.",
+      "Map, GC, and dispatcher frames normalize to different concrete semantic owners."
+    ]
+  },
+  "retained": {
+    "documentation": true,
+    "compiler": false,
+    "runtime": false,
+    "interpreter": false,
+    "bytecode_vm": false,
+    "stdlib": false,
+    "language": false,
+    "benchmark": false,
+    "dependency": false,
+    "wasm": false
+  },
+  "cleanup": {
+    "workspace_kib_before_removal": 278000,
+    "workspace_removed": true,
+    "direct_ram_backed_tmp_able_directories_remaining": 0,
+    "recoverable": false
+  },
+  "next": {
+    "kind": "source-current-bytecode-architecture-admission-reconciliation",
+    "why": "Nine current application profiles and three rejected region implementations close conventional local-owner and micro-superinstruction selection.",
+    "entails": "Reconcile the current 66-row bytecode scorecard and latest dynamic reach evidence against the native-hot-tier, semantic-region, and closed-runtime-cut budgets; admit no implementation unless one bounded general architecture mechanism explains material target reduction in at least three unlike applications.",
+    "importance": "Bytecode remains the sole unmet mission, and a checked architecture decision is more useful than repeating local costs whose general causal variants already failed."
+  }
+}
