@@ -31,3 +31,13 @@ coverage.out
 
 # Local build sandboxes
 target/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Raw benchmark/profile evidence stays out of the repo (summaries only)
+*.tar.gz
+*.tar.xz
+*.jfr
+v12/docs/perf-baselines/**/*.log

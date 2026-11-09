@@ -50,6 +50,12 @@ Unconditionally read PLAN.md plus `spec/full_spec_v12.md` before starting any wo
 - Remember to keep files under one thousand lines and to refactor them if they are going to exceed one thousand lines.
 - Tests should run quickly; no test should take more than one minute to complete.
 
+## Workspace & Repository Hygiene
+- Commit working increments regularly on a feature branch; do not leave weeks of work uncommitted or new source trees untracked.
+- Temporary build/test/benchmark workspaces must be deleted when the job finishes. Keep them under one root (`/var/tmp/able-work/`) and never mark them read-only. Retaining a workspace is opt-in (e.g. `--keep-artifacts`) and must be cleaned up before the session ends.
+- Raw evidence (logs, JFR/profile dumps, archives of binaries, per-run command/audit/preflight records, source manifests) does not belong in the repository. Commit only a short human-readable summary (design note or `v12/docs/perf-baselines/<date>-<topic>.md`) with the numbers that matter; reproduce raw data from the committed benchmark sources when needed.
+- Prefer updating an existing design note over creating a new one per increment.
+
 ## Concurrency Expectations
 - Go interpreters must implement Able `spawn`/`Future` semantics with goroutines/channels while preserving observable behavior (status, value, cancellation, cooperative helpers).
 - The runtime exposes `future_yield()`, `future_cancelled()`, `future_flush()`, and `future_pending_tasks()` so fixtures/tests can drive (and introspect) the scheduler deterministically.
