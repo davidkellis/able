@@ -182,6 +182,24 @@ decisions above), 5 are compiler gaps. `ablegraal test` rejects the stdlib
 suite (60 strict diagnostics). No application program has a matched Go
 version yet; the pipe stream is 1.56x.
 
+Phase 1 progress (2026-11-10): `TestGraalExecFixtureSweep` (opt-in,
+`ABLE_GRAAL_FIXTURE_SWEEP=1`, runs the built `ablegraal` per fixture) passes
+549 of 563 exec fixtures. Failing: 04_07_06_alias_reexport_methods_impls
+(method on kernel `Range` alias), 06_12_13 persistent_sorted_queue, 06_12_22
+io_temp and 14_13 regex_named_capture_groups (outcome value coercion),
+07_07_overload_resolution_runtime (ambiguity), 09_04_method_set_block_imports
+(block imports), 09_05_method_set_generics_where, 10_17 interface overload
+dispatch (duplicate method), 11_01 return type enforcement, 12_05 channel
+ping-pong (method call), 12_06 await fairness (i64 carrier), 12_08 blocking IO
+and 16_01 host interop (Go-only externs `pipe_reader`, `now_nanos`), 14_02
+hash/eq on floats. Stdlib: generic `RaiseErrorMatcher` landed; 30 strict
+diagnostics remain (27 `!` in void test bodies, fixed by `!void` test bodies;
+2 `be_within` on `!f64`, fixed by `!!`; 1 `find` element type). Stdlib host
+gaps on the JVM: base64 (6 functions), `json.parse`/`f64_field_means`, md5
+hex helpers exist only as Go/TypeScript externs. Also found: `?T`/`!T`
+methods (`unwrap`) need `import able.core.options`, the Go runtime cannot call
+them on primitive success values, and Graal does not lower them yet.
+
 Phases:
 1. Correctness on real code: implement the `!!`/`main`/test-body spec, fix
    the example programs and stdlib tests, generic `RaiseErrorMatcher`, then
