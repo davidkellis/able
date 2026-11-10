@@ -53,7 +53,7 @@ fn char_count(text: String) -> i32 {
   total
 }
 
-fn main() -> i64 {
+fn run_case() -> i64 {
   text := build_text()
   total := text.len_bytes() as i64
   if text.contains("able") {
@@ -69,7 +69,7 @@ fn main() -> i64 {
   total
 }
 
-main()
+run_case()
 `
 
 	program := mustLoadAbleProgramFromSource(t, source)
@@ -122,7 +122,7 @@ func TestBytecodeVM_CanonicalStringCharsFastPathFallsBackForInvalidUTF8(t *testi
 import able.core.interfaces.{Error}
 import able.text.string.{String, StringBuilder}
 
-fn main() -> String {
+fn run_case() -> String {
   builder := StringBuilder.new()
   builder.push_string("ok")
   builder.finish() match {
@@ -131,7 +131,7 @@ fn main() -> String {
   }
 }
 
-main()
+run_case()
 `)
 	stringDef, ok := interp.lookupStructDefinition("String")
 	if !ok || stringDef == nil {

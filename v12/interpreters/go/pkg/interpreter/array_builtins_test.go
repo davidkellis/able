@@ -316,11 +316,11 @@ func TestArrayWithCapacityFromSourcePreservesMonoU32Handle(t *testing.T) {
 	program := mustLoadAbleProgramFromSource(t, `
 import able.kernel.{Array}
 
-fn main() -> Array u32 {
+fn run_case() -> Array u32 {
   Array.with_capacity(4)
 }
 
-main()
+run_case()
 `)
 
 	assertMonoU32Array := func(t *testing.T, value runtime.Value, mode string) {
@@ -388,11 +388,11 @@ func TestArrayWithCapacityFromSourcePreservesMonoPrimitiveHandles(t *testing.T) 
 			program := mustLoadAbleProgramFromSource(t, fmt.Sprintf(`
 import able.kernel.{Array}
 
-fn main() -> Array %s {
+fn run_case() -> Array %s {
   Array.with_capacity(4)
 }
 
-main()
+run_case()
 `, tc.typeName))
 
 			assertMonoArray := func(t *testing.T, value runtime.Value, mode string) {
@@ -470,11 +470,11 @@ func TestArrayWithCapacityFromSourceKeepsDynamicHandlesForNonPrimitiveArrays(t *
 			program := mustLoadAbleProgramFromSource(t, fmt.Sprintf(`
 import able.kernel.{Array}
 
-fn main() -> %s {
+fn run_case() -> %s {
   %s
 }
 
-main()
+run_case()
 `, tc.returnType, tc.body))
 
 			assertDynamicArray := func(t *testing.T, value runtime.Value, mode string) {

@@ -40,11 +40,11 @@ fn build<T>() -> Bitmap T {
   bitmap
 }
 
-fn main() -> u64 {
+fn run_case() -> u64 {
   build<i32>().value
 }
 
-main()
+run_case()
 `)
 
 	want := mustEvalModule(t, New(), module)

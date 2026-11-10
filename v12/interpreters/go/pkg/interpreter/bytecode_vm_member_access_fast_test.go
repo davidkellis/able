@@ -203,7 +203,7 @@ struct Ledger {
   checksum: i64
 }
 
-fn main() -> i64 {
+fn run_case() -> i64 {
   ledger := Ledger { total: 0_i64, commits: 0_i64, checksum: 0_i64 }
   ledger.total = ledger.total + 37_i64
   ledger.commits = ledger.commits + 1_i64
@@ -211,7 +211,7 @@ fn main() -> i64 {
   (ledger.commits * 1_000_000_i64) + (ledger.total * 1_000_i64) + ledger.checksum
 }
 
-main()
+run_case()
 `)
 
 	want := mustEvalModule(t, New(), module)
@@ -236,11 +236,11 @@ func TestBytecodeVM_MemberAccessMaterializesRawFloatCarrier(t *testing.T) {
 	module := mustParseModuleSource(t, `
 import able.numbers.primitives
 
-fn main() -> bool {
+fn run_case() -> bool {
   ((2.75.fract() - 0.75).abs()) < 0.000000000001
 }
 
-main()
+run_case()
 `)
 
 	treeInterp := New()

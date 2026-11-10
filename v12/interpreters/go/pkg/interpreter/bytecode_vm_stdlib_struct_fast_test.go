@@ -82,7 +82,7 @@ func TestBytecodeVM_CanonicalStdlibNumericStructMethodsUseFastPathsFromSource(t 
 import able.numbers.int128.{Int128}
 import able.numbers.uint128.{UInt128}
 
-fn main() -> !i64 {
+fn run_case() -> !i64 {
   total := 0_i64
   lhs := Int128.zero()
   lhs = lhs.add(Int128.from_i64(7_i64))
@@ -99,7 +99,7 @@ fn main() -> !i64 {
   total
 }
 
-main()
+run_case()
 `
 
 	program := mustLoadAbleProgramFromSource(t, source)

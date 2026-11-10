@@ -107,11 +107,11 @@ fn is_less(left: i32, right: i32) -> bool {
   left.cmp(right) == Less
 }
 
-fn main() -> bool {
+fn run_case() -> bool {
   is_less(1, 2) && is_less(1, 2)
 }
 
-main()
+run_case()
 `)
 
 	want, _, _, err := New().EvaluateProgram(program, ProgramEvaluationOptions{})

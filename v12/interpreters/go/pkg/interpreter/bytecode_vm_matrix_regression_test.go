@@ -88,11 +88,11 @@ fn build_matrix(n: i32) -> Array (Array f64) {
   m
 }
 
-fn main() -> f64 {
+fn run_case() -> f64 {
   build_matrix(6).get(3)!.get(2)!
 }
 
-main()
+run_case()
 `)
 
 	treeInterp := New()
@@ -162,14 +162,14 @@ build_matrix(6)
 
 func TestBytecodeVM_ChainedFloatMultiplyWithCastsParity(t *testing.T) {
 	module := mustParseModuleSource(t, `
-fn main() -> f64 {
+fn run_case() -> f64 {
   t := 1.0 / 6.0 / 6.0
   i := 3
   j := 2
   t * ((i - j) as f64) * ((i + j) as f64)
 }
 
-main()
+run_case()
 `)
 
 	want := mustEvalModule(t, New(), module)
@@ -186,7 +186,7 @@ func TestBytecodeVM_ArrayPushOfChainedFloatMultiplyParity(t *testing.T) {
 import able.kernel.{Array}
 import able.collections.array
 
-fn main() -> f64 {
+fn run_case() -> f64 {
   row: Array f64 := Array.new()
   t := 1.0 / 6.0 / 6.0
   i := 3
@@ -195,7 +195,7 @@ fn main() -> f64 {
   row.get(0)!
 }
 
-main()
+run_case()
 `)
 
 	treeInterp := New()
@@ -216,7 +216,7 @@ func TestBytecodeVM_LoopedArrayPushOfChainedFloatMultiplyParity(t *testing.T) {
 import able.kernel.{Array}
 import able.collections.array
 
-fn main() -> f64 {
+fn run_case() -> f64 {
   row: Array f64 := Array.new()
   t := 1.0 / 6.0 / 6.0
   i := 3
@@ -229,7 +229,7 @@ fn main() -> f64 {
   row.get(2)!
 }
 
-main()
+run_case()
 `)
 
 	treeInterp := New()
@@ -250,7 +250,7 @@ func TestBytecodeVM_NestedArrayRowParity(t *testing.T) {
 import able.kernel.{Array}
 import able.collections.array
 
-fn main() -> f64 {
+fn run_case() -> f64 {
   m: Array (Array f64) := Array.new()
   i := 0
   loop {
@@ -263,7 +263,7 @@ fn main() -> f64 {
   m.get(3)!.get(0)!
 }
 
-main()
+run_case()
 `)
 
 	treeInterp := New()
@@ -281,7 +281,7 @@ main()
 
 func TestBytecodeVM_NestedLoopFloatComputationParity(t *testing.T) {
 	module := mustParseModuleSource(t, `
-fn main() -> f64 {
+fn run_case() -> f64 {
   t := 1.0 / 6.0 / 6.0
   last := 0.0
   i := 0
@@ -298,7 +298,7 @@ fn main() -> f64 {
   last
 }
 
-main()
+run_case()
 `)
 
 	want := mustEvalModule(t, New(), module)
@@ -315,7 +315,7 @@ func TestBytecodeVM_NestedLoopRowBuildParity(t *testing.T) {
 import able.kernel.{Array}
 import able.collections.array
 
-fn main() -> f64 {
+fn run_case() -> f64 {
   t := 1.0 / 6.0 / 6.0
   last := 0.0
   i := 0
@@ -334,7 +334,7 @@ fn main() -> f64 {
   last
 }
 
-main()
+run_case()
 `)
 
 	treeInterp := New()
@@ -368,11 +368,11 @@ fn build_row() -> Array f64 {
   row
 }
 
-fn main() -> f64 {
+fn run_case() -> f64 {
   build_row().get(2)!
 }
 
-main()
+run_case()
 `)
 
 	treeInterp := New()
@@ -406,11 +406,11 @@ fn build_rows() -> Array (Array f64) {
   m
 }
 
-fn main() -> f64 {
+fn run_case() -> f64 {
   build_rows().get(3)!.get(0)!
 }
 
-main()
+run_case()
 `)
 
 	treeInterp := New()
@@ -493,12 +493,12 @@ fn matmul(a: Array (Array f64), b: Array (Array f64)) -> Array (Array f64) {
   d
 }
 
-fn main() -> f64 {
+fn run_case() -> f64 {
   d := matmul(build_matrix(6), build_matrix(6))
   d.get(3)!.get(3)!
 }
 
-main()
+run_case()
 `)
 
 	treeInterp := New()

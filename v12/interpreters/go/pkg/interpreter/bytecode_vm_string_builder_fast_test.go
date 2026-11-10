@@ -19,7 +19,7 @@ func TestBytecodeVM_StringBuilderMethodsUseFastPathsFromSource(t *testing.T) {
 import able.core.interfaces.{Error}
 import able.text.string.{StringBuilder}
 
-fn main() -> String {
+fn run_case() -> String {
   builder := StringBuilder.with_capacity(16)
   builder.push_string(` + "`ab`" + `)
   builder.push_char('c')
@@ -30,7 +30,7 @@ fn main() -> String {
   }
 }
 
-main()
+run_case()
 `
 	if err := os.WriteFile(entryPath, []byte(source), 0o644); err != nil {
 		t.Fatalf("write string-builder trace fixture: %v", err)

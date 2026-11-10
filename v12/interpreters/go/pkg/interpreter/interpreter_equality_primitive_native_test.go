@@ -71,9 +71,9 @@ impl Eq for Key {
   fn eq(self: Self, other: Self) -> bool { self.id == other.id }
 }
 
-fn main() -> bool { Key { id: 7 } == Key { id: 7 } }
+fn run_case() -> bool { Key { id: 7 } == Key { id: 7 } }
 
-main()
+run_case()
 `)
 	interp := NewBytecode()
 	result, _, _, err := interp.EvaluateProgram(program, ProgramEvaluationOptions{})
