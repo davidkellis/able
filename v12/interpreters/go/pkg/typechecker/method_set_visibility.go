@@ -1,0 +1,241 @@
+//go:build !(js && wasm)
+
+package typechecker
+
+import (
+	"sort"
+	"strings"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+const kernelPackageName = "able.kernel"
+
+// Method-set visibility (§9.4): a method set is visible at a call site when it
+// is declared in the package that defines the receiver's nominal type, in the
+// current package, or in a package imported at the call site. Free functions
+// still need their names in scope; that is handled by ordinary name lookup.
+
+// moduleNominalTypeNames lists the struct, union and interface names a module
+// declares. Aliases are excluded: methods on an alias extend its target, whose
+// defining package is elsewhere.
+func moduleNominalTypeNames(module *ast.Module) map[string]struct{} {
+	names := make(map[string]struct{})
+	if module == nil {
+		return names
+	}
+	for _, stmt := range module.Body {
+		switch def := stmt.(type) {
+		case *ast.StructDefinition:
+			if def != nil && def.ID != nil {
+				names[def.ID.Name] = struct{}{}
+			}
+		case *ast.UnionDefinition:
+			if def != nil && def.ID != nil {
+				names[def.ID.Name] = struct{}{}
+			}
+		case *ast.InterfaceDefinition:
+			if def != nil && def.ID != nil {
+				names[def.ID.Name] = struct{}{}
+			}
+		}
+	}
+	return names
+}
+
+// homeMethodSets returns every loaded method set declared by the package that
+// defines its target type. These are visible without any import.
+func (pc *ProgramChecker) homeMethodSets(currentPackage string) []MethodSetSpec {
+	packages := make([]string, 0, len(pc.exports))
+	for name := range pc.exports {
+		packages = append(packages, name)
+	}
+	sort.Strings(packages)
+	var out []MethodSetSpec
+	for _, name := range packages {
+		export := pc.exports[name]
+		if export == nil {
+			continue
+		}
+		var home []MethodSetSpec
+		for _, spec := range export.methodSets {
+			if spec.HomePackage {
+				home = append(home, spec)
+			}
+		}
+		out = appendVisibleMethodSets(out, home, currentPackage)
+	}
+	return out
+}
+
+// appendVisibleMethodSets appends method sets declared in another package,
+// hiding their private methods (§13.5).
+func appendVisibleMethodSets(dst []MethodSetSpec, specs []MethodSetSpec, currentPackage string) []MethodSetSpec {
+	for _, spec := range specs {
+		if spec.Package != "" && spec.Package != currentPackage {
+			var ok bool
+			if spec, ok = publicMethodSetView(spec); !ok {
+				continue
+			}
+		}
+		dst = append(dst, spec)
+	}
+	return dst
+}
+
+// excludeShadowedMethodSets drops other packages' method sets whose target
+// has the name of a type the current module declares. Such a set cannot
+// extend the local type (that would need an import cycle); it targets a
+// same-named type elsewhere, which the checker would otherwise conflate.
+func excludeShadowedMethodSets(specs []MethodSetSpec, currentPackage string, localTypes map[string]struct{}) []MethodSetSpec {
+	if len(localTypes) == 0 {
+		return specs
+	}
+	out := specs[:0]
+	for _, spec := range specs {
+		if spec.Package != "" && spec.Package != currentPackage {
+			if _, shadowed := localTypes[nominalBaseName(spec.Target)]; shadowed {
+				continue
+			}
+		}
+		out = append(out, spec)
+	}
+	return out
+}
+
+// reexportedMethodSets returns method sets visible through package pkg
+// because pkg re-exports their target type (§13.4): for each type pkg exposes
+// without declaring it (an alias or re-export), method sets for that type in
+// pkg's dependencies are visible to importers of pkg.
+func (pc *ProgramChecker) reexportedMethodSets(pkg string) []MethodSetSpec {
+	export := pc.exports[pkg]
+	if export == nil {
+		return nil
+	}
+	types := make(map[string]struct{})
+	for name, typ := range export.symbols {
+		if _, declared := export.nominals[name]; declared {
+			continue
+		}
+		switch typ.(type) {
+		case AliasType, StructType, UnionType, InterfaceType:
+			if base := nominalBaseName(typ); base != "" {
+				types[base] = struct{}{}
+			}
+		}
+	}
+	prefix := pkg + "."
+	for fq, target := range reexportedSymbols {
+		if strings.HasPrefix(fq, prefix) {
+			types[target[strings.LastIndex(target, ".")+1:]] = struct{}{}
+		}
+	}
+	if len(types) == 0 {
+		return nil
+	}
+	var out []MethodSetSpec
+	visited := map[string]bool{pkg: true}
+	var walk func(string)
+	walk = func(name string) {
+		dep := pc.exports[name]
+		if dep == nil {
+			return
+		}
+		for _, spec := range dep.methodSets {
+			if _, ok := types[nominalBaseName(spec.Target)]; ok {
+				out = append(out, spec)
+			}
+		}
+		for _, next := range dep.imports {
+			if !visited[next] {
+				visited[next] = true
+				walk(next)
+			}
+		}
+	}
+	for _, next := range export.imports {
+		if !visited[next] {
+			visited[next] = true
+			walk(next)
+		}
+	}
+	return out
+}
+
+func dedupeMethodSets(specs []MethodSetSpec) []MethodSetSpec {
+	seen := make(map[*ast.MethodsDefinition]struct{}, len(specs))
+	out := specs[:0]
+	for _, spec := range specs {
+		if spec.Definition != nil {
+			if _, dup := seen[spec.Definition]; dup {
+				continue
+			}
+			seen[spec.Definition] = struct{}{}
+		}
+		out = append(out, spec)
+	}
+	return out
+}
+
+// publicMethodSetView removes private methods. It reports false when nothing
+// public remains.
+func publicMethodSetView(spec MethodSetSpec) (MethodSetSpec, bool) {
+	private := make(map[*ast.FunctionDefinition]bool)
+	if spec.Definition != nil {
+		for _, fn := range spec.Definition.Definitions {
+			if fn != nil && fn.IsPrivate {
+				private[fn] = true
+			}
+		}
+	}
+	if len(private) == 0 {
+		return spec, true
+	}
+	isPrivate := func(fn FunctionType) bool {
+		return fn.Definition != nil && private[fn.Definition]
+	}
+	methods := make(map[string]FunctionType, len(spec.Methods))
+	overloads := make(map[string][]MethodOverloadSpec, len(spec.Overloads))
+	for name, list := range spec.Overloads {
+		var kept []MethodOverloadSpec
+		for _, overload := range list {
+			if !isPrivate(overload.Function) {
+				kept = append(kept, overload)
+			}
+		}
+		if len(kept) > 0 {
+			overloads[name] = kept
+		}
+	}
+	for name, fn := range spec.Methods {
+		if !isPrivate(fn) {
+			methods[name] = fn
+		} else if kept := overloads[name]; len(kept) > 0 {
+			methods[name] = kept[0].Function
+		}
+	}
+	if len(methods) == 0 && len(overloads) == 0 {
+		return MethodSetSpec{}, false
+	}
+	spec.Methods = methods
+	spec.Overloads = overloads
+	return spec, true
+}
+
+// blockImportBinder resolves imports that appear inside functions or blocks
+// using the same rules as package-level imports.
+func (pc *ProgramChecker) blockImportBinder(currentPackage string, localTypes map[string]struct{}) func(*Environment, *ast.ImportStatement) ([]ImplementationSpec, []MethodSetSpec, []Diagnostic) {
+	return func(env *Environment, imp *ast.ImportStatement) ([]ImplementationSpec, []MethodSetSpec, []Diagnostic) {
+		scope, impls, methods, diags := pc.buildPrelude([]*ast.ImportStatement{imp}, currentPackage)
+		methods = excludeShadowedMethodSets(methods, currentPackage, localTypes)
+		if scope != nil && env != nil {
+			scope.ForEach(func(name string, typ Type) {
+				env.Define(name, typ)
+				if scope.isTypeNamespace(name) {
+					env.typeNamespaces[name] = true
+				}
+			})
+		}
+		return impls, methods, diags
+	}
+}

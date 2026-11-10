@@ -104,7 +104,10 @@ func (c *Checker) lookupMethodInMethodSets(object Type, name string, allowMethod
 					current.Obligations = append(current.Obligations, obligations...)
 				}
 			}
-			if shouldBindSelfParam(current, object) && !overload.TypeQualified {
+			if c.typeQualifiedSelfLookup && overload.TypeQualified {
+				continue
+			}
+			if shouldBindSelfParam(current, object) && !overload.TypeQualified && !c.typeQualifiedSelfLookup {
 				current = bindMethodType(current)
 			}
 			prepared = append(prepared, current)

@@ -160,6 +160,8 @@ type CheckResult struct {
 }
 
 type packageExports struct {
+	// nominals are the struct, union and interface names the package declares.
+	nominals       map[string]struct{}
 	name           string
 	visibility     string
 	symbols        map[string]Type

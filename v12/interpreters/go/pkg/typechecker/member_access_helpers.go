@@ -119,3 +119,111 @@ func (c *Checker) errorMemberType(memberName string) (Type, bool) {
 		return nil, false
 	}
 }
+
+// namedFunctionWinsTie applies the §9.4 step 3 tie-break: a free function
+// whose name is bound at the call site and that is as specific as the selected
+// inherent method wins over it. Inherent methods reachable by name are already
+// candidates through their method sets, so they get no name priority (this
+// also covers the method itself imported by name). The free function ties
+// only when its receiver parameter has the method target's nominal type; a
+// bare type parameter or another nominal type (union, interface) is less
+// specific. Type-qualified access (Type.f) never takes a free function.
+func (c *Checker) namedFunctionWinsTie(env *Environment, expr *ast.MemberAccessExpression, name string, methods []FunctionType, ufcs Type) bool {
+	if c.isTypeNamespaceReceiver(env, expr) {
+		return false
+	}
+	selection, ok := c.methodSelections[expr]
+	if !ok || selection.Kind != MethodSelectionMethodSet || selection.Function == nil || len(methods) != 1 {
+		return false
+	}
+	bound, ok := ufcs.(FunctionType)
+	if !ok || bound.Definition == nil || len(bound.Params) != len(methods[0].Params) {
+		return false
+	}
+	if c.isInherentMethodDefinition(bound.Definition) {
+		return false
+	}
+	original, ok := env.Lookup(name)
+	if !ok {
+		return false
+	}
+	fn, ok := original.(FunctionType)
+	if !ok || len(fn.Params) == 0 {
+		return false
+	}
+	receiver := nominalBaseName(fn.Params[0])
+	return receiver != "" && receiver == nominalBaseName(selection.Target)
+}
+
+func (c *Checker) isInherentMethodDefinition(def *ast.FunctionDefinition) bool {
+	for _, spec := range c.methodSets {
+		if spec.Definition == nil {
+			continue
+		}
+		for _, method := range spec.Definition.Definitions {
+			if method == def {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// nominalBaseName returns the nominal type name a method set or receiver
+// parameter refers to, after alias expansion. Type parameters, unions
+// literals and functions have none.
+func nominalBaseName(t Type) string {
+	switch tv := t.(type) {
+	case StructType:
+		return tv.StructName
+	case StructInstanceType:
+		return tv.StructName
+	case UnionType:
+		return tv.UnionName
+	case InterfaceType:
+		return tv.InterfaceName
+	case ArrayType:
+		return "Array"
+	case RangeType:
+		return "Range"
+	case IteratorType:
+		return "Iterator"
+	case FutureType:
+		return "Future"
+	case AppliedType:
+		return nominalBaseName(tv.Base)
+	case AliasType:
+		return nominalBaseName(tv.Target)
+	case PrimitiveType, IntegerType, FloatType:
+		return typeName(t)
+	default:
+		return ""
+	}
+}
+
+// isTypeNamespaceReceiver reports member access of the form Type.m.
+func (c *Checker) isTypeNamespaceReceiver(env *Environment, expr *ast.MemberAccessExpression) bool {
+	if env == nil || expr == nil {
+		return false
+	}
+	ident, ok := expr.Object.(*ast.Identifier)
+	return ok && ident != nil && env.isTypeNamespace(ident.Name)
+}
+
+// lookupTypeQualifiedSelfMethod resolves Type.m(receiver, ...) for a method
+// whose first parameter is Self. Only Type's visible method sets participate
+// (§7.4.3); the receiver stays an explicit first parameter.
+func (c *Checker) lookupTypeQualifiedSelfMethod(object Type, name string) (FunctionType, bool) {
+	previous := c.typeQualifiedSelfLookup
+	c.typeQualifiedSelfLookup = true
+	defer func() { c.typeQualifiedSelfLookup = previous }()
+	c.lastMethodSelection = MethodSelection{}
+	fn, _, found, _ := c.lookupMethodInMethodSets(object, name, true, true)
+	if !found || len(fn.Params) == 0 {
+		c.lastMethodSelection = MethodSelection{}
+		return FunctionType{}, false
+	}
+	c.recordActiveMethodSelection(c.lastMethodSelection)
+	c.lastMethodSelection = MethodSelection{}
+	return fn, true
+}

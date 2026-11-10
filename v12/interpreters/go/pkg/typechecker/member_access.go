@@ -76,7 +76,6 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		}
 	}
 
-	receiverScopeNames := receiverNamesForType(objectType)
 	if alias, ok := objectType.(AliasType); ok {
 		if target, _ := instantiateAlias(alias, nil); target != nil {
 			objectType = target
@@ -115,6 +114,12 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			candidates  []FunctionType
 			methodFound bool
 		)
+		if c.isTypeNamespaceReceiver(env, expr) {
+			if fnType, ok := c.lookupTypeQualifiedSelfMethod(objectType, memberName); ok {
+				final := c.finalizeMemberAccessType(expr, wrapType, fnType)
+				return diags, final
+			}
+		}
 		if fnType, ok, detail := c.lookupMethod(objectType, memberName, true, true); ok {
 			candidates = append(candidates, fnType)
 			methodFound = true
@@ -132,7 +137,11 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				return diags, final
 			}
 		}
-		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && !methodFound {
+		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
+			if methodFound {
+				candidates = candidates[:0]
+				delete(c.methodSelections, expr)
+			}
 			var done bool
 			var final Type
 			candidates, final, done = c.appendUfcsCandidate(candidates, ufcsType, expr, wrapType)
@@ -207,7 +216,11 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				return diags, final
 			}
 		}
-		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && !methodFound {
+		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
+			if methodFound {
+				candidates = candidates[:0]
+				delete(c.methodSelections, expr)
+			}
 			var done bool
 			var final Type
 			candidates, final, done = c.appendUfcsCandidate(candidates, ufcsType, expr, wrapType)
@@ -256,7 +269,11 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			c.infer.set(expr, UnknownType{})
 			return diags, UnknownType{}
 		}
-		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && !methodFound {
+		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
+			if methodFound {
+				candidates = candidates[:0]
+				delete(c.methodSelections, expr)
+			}
 			var done bool
 			var final Type
 			candidates, final, done = c.appendUfcsCandidate(candidates, ufcsType, expr, wrapType)
@@ -304,7 +321,11 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			c.infer.set(expr, UnknownType{})
 			return diags, UnknownType{}
 		}
-		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && !methodFound {
+		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
+			if methodFound {
+				candidates = candidates[:0]
+				delete(c.methodSelections, expr)
+			}
 			var done bool
 			var final Type
 			candidates, final, done = c.appendUfcsCandidate(candidates, ufcsType, expr, wrapType)
@@ -352,7 +373,11 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				c.infer.set(expr, UnknownType{})
 				return diags, UnknownType{}
 			}
-			if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && !methodFound {
+			if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
+				if methodFound {
+					candidates = candidates[:0]
+					delete(c.methodSelections, expr)
+				}
 				var done bool
 				var final Type
 				candidates, final, done = c.appendUfcsCandidate(candidates, ufcsType, expr, wrapType)
@@ -422,7 +447,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				return diags, final
 			}
 		}
-		allowMethodSets := allowMethodSetsForMember(env, memberName, receiverScopeNames)
+		allowMethodSets := true
 		if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, false); ok {
 			final := c.finalizeMemberAccessType(expr, wrapType, fnType)
 			return diags, final
@@ -477,7 +502,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 					return diags, final
 				}
 			}
-			allowMethodSets := allowMethodSetsForMember(env, memberName, receiverScopeNames)
+			allowMethodSets := true
 			if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, false); ok {
 				final := c.finalizeMemberAccessType(expr, wrapType, fnType)
 				return diags, final
@@ -546,7 +571,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			candidates  []FunctionType
 			methodFound bool
 		)
-		allowMethodSets := allowMethodSetsForMember(env, memberName, receiverScopeNames)
+		allowMethodSets := true
 		if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, false); ok {
 			candidates = append(candidates, fnType)
 			methodFound = true
@@ -558,7 +583,11 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			c.infer.set(expr, UnknownType{})
 			return diags, UnknownType{}
 		}
-		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && !methodFound {
+		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
+			if methodFound {
+				candidates = candidates[:0]
+				delete(c.methodSelections, expr)
+			}
 			var done bool
 			var final Type
 			candidates, final, done = c.appendUfcsCandidate(candidates, ufcsType, expr, wrapType)
@@ -633,7 +662,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				return diags, final
 			}
 		}
-		allowMethodSets := allowMethodSetsForMember(env, memberName, receiverScopeNames)
+		allowMethodSets := true
 		if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, true); ok {
 			final := c.finalizeMemberAccessType(expr, wrapType, fnType)
 			return diags, final
@@ -662,7 +691,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			break
 		}
 		if memberName != "status" && memberName != "value" && memberName != "cancel" {
-			allowMethodSets := allowMethodSetsForMember(env, memberName, receiverScopeNames)
+			allowMethodSets := true
 			if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, false); ok {
 				return diags, c.finalizeMemberAccessType(expr, wrapType, fnType)
 			} else if detail != "" {
@@ -757,7 +786,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		}
 		var candidates []FunctionType
 		methodFound := false
-		allowMethodSets := allowMethodSetsForMember(env, memberName, receiverScopeNames)
+		allowMethodSets := true
 		if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, false); ok {
 			candidates = append(candidates, fnType)
 			methodFound = true
@@ -769,7 +798,11 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			c.infer.set(expr, UnknownType{})
 			return diags, UnknownType{}
 		}
-		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && !methodFound {
+		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
+			if methodFound {
+				candidates = candidates[:0]
+				delete(c.methodSelections, expr)
+			}
 			var done bool
 			var final Type
 			candidates, final, done = c.appendUfcsCandidate(candidates, ufcsType, expr, wrapType)
@@ -797,40 +830,6 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 
 	c.infer.set(expr, UnknownType{})
 	return diags, UnknownType{}
-}
-
-func receiverNamesForType(t Type) []string {
-	var names []string
-	if alias, ok := t.(AliasType); ok && alias.AliasName != "" {
-		names = append(names, alias.AliasName)
-	}
-	if name, ok := structName(t); ok && name != "" {
-		for _, existing := range names {
-			if existing == name {
-				return names
-			}
-		}
-		names = append(names, name)
-	}
-	return names
-}
-
-func allowMethodSetsForMember(env *Environment, memberName string, receiverNames []string) bool {
-	if env == nil {
-		return false
-	}
-	if _, ok := env.Lookup(memberName); ok {
-		return true
-	}
-	for _, name := range receiverNames {
-		if name == "" {
-			continue
-		}
-		if _, ok := env.Lookup(name); ok {
-			return true
-		}
-	}
-	return false
 }
 
 func (c *Checker) interfaceMemberFunction(iface InterfaceType, args []Type, self Type, name string) (FunctionType, bool) {

@@ -226,6 +226,12 @@ type MethodSetSpec struct {
 	Where         []WhereConstraintSpec
 	Obligations   []ConstraintObligation
 	Definition    *ast.MethodsDefinition
+	// Package is the declaring package; empty means the module being checked.
+	Package string
+	// HomePackage reports that Package also defines the target's nominal type
+	// (always true for able.kernel). Such method sets are visible wherever a
+	// value of the type is used (§9.4).
+	HomePackage bool
 }
 
 // MethodOverloadSpec preserves the callable and invocation form for each

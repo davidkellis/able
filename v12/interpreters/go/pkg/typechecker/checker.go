@@ -38,6 +38,13 @@ type Checker struct {
 	activeMemberAccess   *ast.MemberAccessExpression
 	activeMemberCall     *ast.MemberAccessExpression
 	lastMethodSelection  MethodSelection
+	// typeQualifiedSelfLookup selects Self methods unbound for Type.m(receiver).
+	typeQualifiedSelfLookup bool
+	// blockImports records method sets and impls added by imports inside the
+	// block currently being checked, so they can be removed when it ends.
+	blockImports []blockImportFrame
+	// importBinder resolves block-scoped imports; set by ProgramChecker.
+	importBinder         func(env *Environment, imp *ast.ImportStatement) ([]ImplementationSpec, []MethodSetSpec, []Diagnostic)
 	constraintProofs     map[string]*constraintProof
 	constraintProofStack []string
 	inferredTypeLabels   map[ast.TypeExpression]Type

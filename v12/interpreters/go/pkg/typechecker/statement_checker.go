@@ -181,6 +181,8 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		return c.checkLocalTypeDeclaration(identifierName(s.ID), s)
 	case *ast.TypeAliasDefinition:
 		return c.checkLocalTypeDeclaration(identifierName(s.ID), s)
+	case *ast.ImportStatement:
+		return c.checkBlockImport(env, s)
 	case *ast.DynImportStatement:
 		placeholder := Type(UnknownType{})
 		if s.IsWildcard {

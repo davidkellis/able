@@ -78,6 +78,8 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		return c.checkMapLiteral(env, e, nil)
 	case *ast.BlockExpression:
 		blockEnv := env.Extend()
+		c.pushBlockImportFrame()
+		defer c.popBlockImportFrame()
 		for _, stmt := range e.Body {
 			def, ok := stmt.(*ast.FunctionDefinition)
 			if !ok || def == nil || def.ID == nil {
@@ -350,6 +352,8 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 
 func (c *Checker) checkBlockExpressionWithExpectedType(env *Environment, e *ast.BlockExpression, expected Type) ([]Diagnostic, Type) {
 	blockEnv := env.Extend()
+	c.pushBlockImportFrame()
+	defer c.popBlockImportFrame()
 	for _, stmt := range e.Body {
 		def, ok := stmt.(*ast.FunctionDefinition)
 		if !ok || def == nil || def.ID == nil {

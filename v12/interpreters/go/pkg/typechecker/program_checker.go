@@ -51,8 +51,11 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 			continue
 		}
 		env, impls, methods, importDiags := pc.buildPrelude(mod.AST.Imports, mod.Package)
+		localTypes := moduleNominalTypeNames(mod.AST)
+		methods = excludeShadowedMethodSets(methods, mod.Package, localTypes)
 		checker := New()
 		checker.SetPrelude(env, impls, methods)
+		checker.importBinder = pc.blockImportBinder(mod.Package, localTypes)
 		checker.SetNodeOrigins(mod.NodeOrigins)
 
 		moduleDiags, err := checker.CheckModule(mod.AST)
@@ -465,9 +468,6 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 		if len(export.impls) > 0 {
 			impls = append(impls, export.impls...)
 		}
-		if len(export.methodSets) > 0 {
-			methods = append(methods, export.methodSets...)
-		}
 		for _, dep := range export.imports {
 			collectImpls(dep)
 		}
@@ -499,6 +499,8 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 		collectImpls(pkgName)
 		if _, already := seen[pkgName]; !already {
 			seen[pkgName] = struct{}{}
+			methods = appendVisibleMethodSets(methods, export.methodSets, currentPackage)
+			methods = appendVisibleMethodSets(methods, pc.reexportedMethodSets(pkgName), currentPackage)
 		}
 
 		if imp.IsWildcard {
@@ -613,6 +615,9 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 		}
 	}
 
+	methods = append(methods, pc.homeMethodSets(currentPackage)...)
+	methods = dedupeMethodSets(methods)
+
 	if !hasScope {
 		env = nil
 	}
@@ -653,6 +658,7 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 		visibility = "private"
 	}
 	export := &packageExports{
+		nominals:       moduleNominalTypeNames(mod.AST),
 		name:           mod.Package,
 		visibility:     visibility,
 		symbols:        make(map[string]Type),
@@ -705,7 +711,11 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 	}
 	// Note: impl methods are not exported as standalone symbols. They are
 	// resolved via interface/method lookup instead of importable names.
+	homeTypes := export.nominals
 	for _, methods := range checker.ModuleMethodSets() {
+		methods.Package = mod.Package
+		_, home := homeTypes[nominalBaseName(methods.Target)]
+		methods.HomePackage = home || mod.Package == kernelPackageName
 		export.methodSets = append(export.methodSets, methods)
 	}
 
