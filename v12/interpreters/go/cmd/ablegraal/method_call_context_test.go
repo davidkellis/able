@@ -36,6 +36,21 @@ fn main() {
 	}
 }
 
+// The word-count shape: the only determining call's argument depends on the
+// local itself.
+func TestFactoryLocalInfersFromSelfDependentArgument(t *testing.T) {
+	source := `import able.kernel.{HashMap}
+fn main() {
+ counts := HashMap.new()
+ for w in ["a", "b", "a"] { counts.raw_set(w, (counts.raw_get(w) or { 0_i64 }) + 1_i64) }
+ print(counts.raw_get("a") or { 0_i64 })
+ print(counts.raw_size())
+}`
+	if got := runJar(t, graalJava(t), hashKernelJar(t, source)); got != "2\n2\n" {
+		t.Fatalf("self-dependent use: %q", got)
+	}
+}
+
 func TestFactoryLocalRejectsConflictingLaterCalls(t *testing.T) {
 	source := `import able.kernel.{HashMap}
 fn main() {

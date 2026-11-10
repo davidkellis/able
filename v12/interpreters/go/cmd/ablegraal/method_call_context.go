@@ -64,7 +64,19 @@ func (g *gen) methodCallContext(name string, initializer ast.Expression, followi
 			typ, err := g.inferMemberReceiver(probe, value)
 			delete(g.receiverContexts, probe)
 			if err != nil {
-				break
+				// An argument that depends on the local itself (the word-count
+				// shape `m.set(w, (m.get(w) or { 0 }) + 1)`) is probed through
+				// the literal that fixes its type. The real call is still
+				// compiled and checked against the inferred type.
+				call, ok := selfFreeProbeCall(value, name)
+				if !ok {
+					break
+				}
+				typ, err = g.inferMemberReceiver(probe, call)
+				delete(g.receiverContexts, probe)
+				if err != nil {
+					break
+				}
 			}
 			if have && (!selected.same(typ) || conflictingTypeEvidence(selected, typ)) {
 				conflict = true
@@ -102,4 +114,56 @@ func (g *gen) forProbeElement(iterable ast.Expression) (valType, bool) {
 		return longType(), true
 	}
 	return valType{}, false
+}
+
+// selfFreeProbeCall copies call, replacing each argument that mentions name
+// by the literal its type comes from; ok is false when some such argument has
+// none.
+func selfFreeProbeCall(call *ast.FunctionCall, name string) (*ast.FunctionCall, bool) {
+	copied := *call
+	copied.Arguments = append([]ast.Expression(nil), call.Arguments...)
+	changed := false
+	for i, arg := range copied.Arguments {
+		if !patternNames(arg, name) {
+			continue
+		}
+		literal := typeFixingLiteral(arg, name)
+		if literal == nil {
+			return nil, false
+		}
+		copied.Arguments[i], changed = literal, true
+	}
+	return &copied, changed
+}
+
+// typeFixingLiteral finds, in an expression that mentions name, a literal that
+// determines its type: either operand of arithmetic, or an `or` default.
+func typeFixingLiteral(expr ast.Expression, name string) ast.Expression {
+	switch e := expr.(type) {
+	case *ast.IntegerLiteral, *ast.FloatLiteral, *ast.StringLiteral, *ast.BooleanLiteral, *ast.CharLiteral:
+		return e
+	case *ast.BinaryExpression:
+		switch e.Operator {
+		case "+", "-", "*", "/", "//", "%":
+			for _, side := range []ast.Expression{e.Right, e.Left} {
+				if !patternNames(side, name) {
+					if literal := typeFixingLiteral(side, name); literal != nil {
+						return literal
+					}
+				}
+			}
+			for _, side := range []ast.Expression{e.Left, e.Right} {
+				if literal := typeFixingLiteral(side, name); literal != nil {
+					return literal
+				}
+			}
+		}
+	case *ast.OrElseExpression:
+		if e.Handler != nil && len(e.Handler.Body) > 0 {
+			if last, ok := e.Handler.Body[len(e.Handler.Body)-1].(ast.Expression); ok {
+				return typeFixingLiteral(last, name)
+			}
+		}
+	}
+	return nil
 }
