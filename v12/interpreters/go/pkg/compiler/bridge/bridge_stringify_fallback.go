@@ -48,12 +48,12 @@ func fallbackValueToString(value runtime.Value) string {
 		}
 		return v.String()
 	case runtime.FloatValue:
-		return fmt.Sprintf("%g", v.Val)
+		return FormatFloatDisplay(float64(v.Val), 'g', 64)
 	case *runtime.FloatValue:
 		if v == nil {
 			return "<nil>"
 		}
-		return fmt.Sprintf("%g", v.Val)
+		return FormatFloatDisplay(float64(v.Val), 'g', 64)
 	case runtime.NilValue, *runtime.NilValue:
 		return "nil"
 	case runtime.VoidValue, *runtime.VoidValue:

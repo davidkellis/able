@@ -248,9 +248,9 @@ fn main() {
   print(risky(4) rescue {
     case _ => 0.0
   })
-  caught := (100 / 0 rescue {
-    case DivisionByZeroError {} => 5.0,
-    case _ => 0.0
+  caught := (100 // 0 rescue {
+    case DivisionByZeroError {} => 5,
+    case _ => 0
   }) ensure {
     print(1)
   }

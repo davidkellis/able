@@ -2212,7 +2212,7 @@ type MutexHandle = i64
 - `print(value: _) -> void` — formatting rules:
   - `string`: printed as-is
   - `i32`/`i64`/`i128`: decimal representation
-  - `f32`/`f64`: shortest decimal representation (e.g. `3.14`, `1e10`)
+  - `f32`/`f64`: shortest decimal representation (e.g. `3.14`, `1e10`); non-finite values print as `inf`, `-inf` and `NaN`
   - `bool`: `true` or `false`
   - `char`: the character itself
   - `nil`: `nil`

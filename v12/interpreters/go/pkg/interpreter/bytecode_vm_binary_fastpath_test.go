@@ -491,18 +491,20 @@ func TestBytecodeVM_BinaryIntDivCastFloatFallbackParity(t *testing.T) {
 	}
 }
 
+// 9 / 0 is inf (spec §6.3.2), so `(9 / 0) as i32` fails in the cast, the
+// same way in both modes.
 func TestBytecodeVM_BinaryIntDivCastDivisionByZeroParity(t *testing.T) {
 	module := ast.Mod([]ast.Statement{
 		ast.NewTypeCastExpression(ast.Bin("/", ast.Int(9), ast.Int(0)), ast.Ty("i32")),
 	}, nil, nil)
 
 	treeErr := evalModuleError(t, New(), module)
-	if treeErr == nil || !strings.Contains(treeErr.Error(), "division by zero") {
-		t.Fatalf("expected tree division by zero error, got: %v", treeErr)
+	if treeErr == nil || !strings.Contains(treeErr.Error(), "non-finite") {
+		t.Fatalf("expected tree non-finite cast error, got: %v", treeErr)
 	}
 	byteErr := runBytecodeModuleError(t, NewBytecode(), module)
-	if byteErr == nil || !strings.Contains(byteErr.Error(), "division by zero") {
-		t.Fatalf("expected bytecode division by zero error, got: %v", byteErr)
+	if byteErr == nil || byteErr.Error() != treeErr.Error() {
+		t.Fatalf("bytecode error %v, want %v", byteErr, treeErr)
 	}
 }
 

@@ -621,11 +621,9 @@ func (g *generator) typedStringifyExpr(expr string, goType string) (string, bool
 	case "rune":
 		return fmt.Sprintf("string(%s)", expr), true
 	case "float32":
-		g.needsStrconv = true
-		return fmt.Sprintf("strconv.FormatFloat(float64(%s), 'f', -1, 32)", expr), true
+		return fmt.Sprintf("bridge.FormatFloatDisplay(float64(%s), 'f', 32)", expr), true
 	case "float64":
-		g.needsStrconv = true
-		return fmt.Sprintf("strconv.FormatFloat(%s, 'f', -1, 64)", expr), true
+		return fmt.Sprintf("bridge.FormatFloatDisplay(%s, 'f', 64)", expr), true
 	case "int":
 		g.needsStrconv = true
 		return fmt.Sprintf("strconv.FormatInt(int64(%s), 10)", expr), true

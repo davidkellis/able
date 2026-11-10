@@ -38,19 +38,21 @@ fn main() {
   print(-0.0 == 0.0)
   print(2.0_f32 > 1_i64)
 }`, "true\nfalse\nfalse\ntrue\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\n"},
-		{"zero_division_and_cast", `
+		{"ieee_division_and_cast", `
 fn quotient(x: f64, y: f64) -> f64 { x / y }
 fn main() {
-  print(10.0 + quotient(1.0, -0.0) rescue { case DivisionByZeroError {} => 7.5 })
-  print((2 / 0) rescue { case DivisionByZeroError {} => 9.0 })
-  print((2.0_f32 / 0.0_f32) rescue { case DivisionByZeroError {} => 4.0_f32 })
+  print(10.0 + quotient(1.0, -0.0))
+  print(2 / 0)
+  print(2.0_f32 / 0.0_f32)
+  nan := 0.0 / 0.0
+  print(nan == nan)
   print(3.75 as i64)
   print(-3.75 as i64)
   print(7_i64 as f64)
   print(1.25 as f32)
   print((9223372036854775808.0 as i64) rescue { case OverflowError {} => 1 })
   print((((-1.0) ^ 0.5) as i64) rescue { case OverflowError {} => 2 })
-}`, "7.5\n9\n4\n3\n-3\n7\n1.25\n1\n2\n"},
+}`, "-inf\ninf\ninf\nfalse\n3\n-3\n7\n1.25\n1\n2\n"},
 		{"fields_captures_and_results", `
 struct Point { x: f64, y: f32 }
 fn some(x: f64) -> ?f64 { x }

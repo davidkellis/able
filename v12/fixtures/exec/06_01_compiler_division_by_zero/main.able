@@ -10,7 +10,7 @@ fn uncompiled() -> void {
   return
 }
 
-fn boom() -> f64 { 1 / 0 }
+fn boom() -> i32 { 1 // 0 }
 
 fn main() -> void {
   uncompiled()

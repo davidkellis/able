@@ -644,6 +644,8 @@ func (g *generator) bitSizeExpr(goType string) string {
 	}
 }
 
+// compileDivisionExpression lowers `/`, which divides as f64 under IEEE-754
+// (spec §6.3.2): a zero divisor yields ±Inf or NaN, never an error.
 func (g *generator) compileDivisionExpression(ctx *compileContext, left string, right string, operandType string, resultType string, nodeName string) ([]string, string) {
 	leftTemp := ctx.newTemp()
 	rightTemp := ctx.newTemp()
@@ -652,38 +654,14 @@ func (g *generator) compileDivisionExpression(ctx *compileContext, left string, 
 		fmt.Sprintf("%s := %s", leftTemp, left),
 		fmt.Sprintf("%s := %s", rightTemp, right),
 	}
-	if g.isWideIntegerType(operandType) {
-		transferLines, ok := g.lowerControlTransfer(ctx, "control")
-		if !ok {
-			return nil, ""
-		}
-		lines = append(lines, fmt.Sprintf("if %s.IsZero() {", rightTemp))
-		lines = append(lines, indentLines([]string{
-			fmt.Sprintf("if control := __able_raise_division_by_zero(%s); control != nil {", nodeName),
-		}, 1)...)
-		lines = append(lines, indentLines(transferLines, 2)...)
-		lines = append(lines, "\t}", "}")
+	switch {
+	case g.isWideIntegerType(operandType):
 		lines = append(lines, fmt.Sprintf("%s := (%s).Float64() / (%s).Float64()", resultTemp, leftTemp, rightTemp))
-		return lines, resultTemp
-	}
-	if g.isIntegerType(operandType) {
-		transferLines, ok := g.lowerControlTransfer(ctx, fmt.Sprintf("control"))
-		if !ok {
-			return nil, ""
-		}
-		lines = append(lines, fmt.Sprintf("if %s == 0 {", rightTemp))
-		lines = append(lines, indentLines([]string{
-			fmt.Sprintf("if control := __able_raise_division_by_zero(%s); control != nil {", nodeName),
-		}, 1)...)
-		lines = append(lines, indentLines(transferLines, 2)...)
-		lines = append(lines, indentLines([]string{
-			"}",
-		}, 1)...)
-		lines = append(lines, "}")
+	case g.isIntegerType(operandType):
 		lines = append(lines, fmt.Sprintf("%s := float64(%s) / float64(%s)", resultTemp, leftTemp, rightTemp))
-		return lines, resultTemp
+	default:
+		lines = append(lines, fmt.Sprintf("%s := (%s / %s)", resultTemp, leftTemp, rightTemp))
 	}
-	lines = append(lines, fmt.Sprintf("%s := (%s / %s)", resultTemp, leftTemp, rightTemp))
 	return lines, resultTemp
 }
 

@@ -6,7 +6,7 @@ fn main() -> void {
   log := ""
   do {
     log = log + "try;"
-    1 / 0
+    1 // 0
     "ok"
   } ensure {
     log = log + "ensure;"

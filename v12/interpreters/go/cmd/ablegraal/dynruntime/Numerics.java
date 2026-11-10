@@ -134,14 +134,14 @@ public final class Numerics {
 
     public static String format(double value) {
         if (Double.isNaN(value)) return "NaN";
-        if (Double.isInfinite(value)) return value < 0 ? "-Inf" : "+Inf";
+        if (Double.isInfinite(value)) return value < 0 ? "-inf" : "inf";
         if (value == 0) return Double.doubleToRawLongBits(value) < 0 ? "-0" : "0";
         return new BigDecimal(Double.toString(value)).stripTrailingZeros().toPlainString();
     }
 
     public static String format(float value) {
         if (Float.isNaN(value)) return "NaN";
-        if (Float.isInfinite(value)) return value < 0 ? "-Inf" : "+Inf";
+        if (Float.isInfinite(value)) return value < 0 ? "-inf" : "inf";
         if (value == 0) return Float.floatToRawIntBits(value) < 0 ? "-0" : "0";
         return new BigDecimal(Float.toString(value)).stripTrailingZeros().toPlainString();
     }

@@ -2,6 +2,7 @@ package interpreter
 
 import (
 	"fmt"
+	"math"
 	"sort"
 	"strings"
 
@@ -211,7 +212,7 @@ func valueToString(val runtime.Value) string {
 	case runtime.IntegerValue:
 		return v.String()
 	case runtime.FloatValue:
-		return fmt.Sprintf("%g", v.Val)
+		return formatFloatDisplay(v.Val)
 	case runtime.NilValue:
 		return "nil"
 	case *runtime.ArrayValue:
@@ -373,4 +374,18 @@ func structInstanceToString(inst *runtime.StructInstanceValue) string {
 		return fmt.Sprintf("%s { %s }", name, strings.Join(parts, ", "))
 	}
 	return fmt.Sprintf("%s { }", name)
+}
+
+// formatFloatDisplay prints non-finite floats as inf, -inf and NaN (spec
+// §6.3.2 and the print rules); finite values keep the shortest %g form.
+func formatFloatDisplay(value float64) string {
+	switch {
+	case math.IsNaN(value):
+		return "NaN"
+	case math.IsInf(value, 1):
+		return "inf"
+	case math.IsInf(value, -1):
+		return "-inf"
+	}
+	return fmt.Sprintf("%g", value)
 }

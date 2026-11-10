@@ -41,7 +41,7 @@ fn main()->void {
   print(problem.detail.number)
   do {fail(problem)} rescue {case concrete:Problem=>print(concrete.value)}
   do {fail_host()} rescue {case caught=>{print(caught.message());print(caught.value==nil)}}
-  do {1/0} rescue {case caught=>caught.value match {case _:DivisionByZeroError=>print("division"),case _=>print("wrong")}}
+  do {1//0} rescue {case caught=>caught.value match {case _:DivisionByZeroError=>print("division"),case _=>print("wrong")}}
   values:Array i32:=[4,5]
   do {values[6]!} rescue {case caught=>caught.value match {case IndexError {index,length}=>print(`index ${index} ${length}`),case _=>print("wrong")}}
   print(captured?.value==nil)

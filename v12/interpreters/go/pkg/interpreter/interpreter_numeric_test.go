@@ -63,7 +63,6 @@ func TestDivisionByZeroDiagnostics(t *testing.T) {
 	interp := New()
 	env := interp.GlobalEnvironment()
 	cases := []ast.Expression{
-		ast.Bin("/", ast.Int(4), ast.Int(0)),
 		ast.Bin("//", ast.Int(4), ast.Int(0)),
 		ast.Bin("%", ast.Int(4), ast.Int(0)),
 		ast.Bin("/%", ast.Int(4), ast.Int(0)),
@@ -75,6 +74,29 @@ func TestDivisionByZeroDiagnostics(t *testing.T) {
 		}
 		if err.Error() != "division by zero" {
 			t.Fatalf("case %d: expected 'division by zero', got %q", idx, err.Error())
+		}
+	}
+}
+
+// `/` divides as f64 under IEEE-754 (spec §6.3.2): no error for a zero divisor.
+func TestDivisionIsIEEE(t *testing.T) {
+	interp := New()
+	env := interp.GlobalEnvironment()
+	cases := []struct {
+		expr ast.Expression
+		want string
+	}{
+		{ast.Bin("/", ast.Int(4), ast.Int(0)), "inf"},
+		{ast.Bin("/", ast.Int(-4), ast.Int(0)), "-inf"},
+		{ast.Bin("/", ast.Flt(0), ast.Flt(0)), "NaN"},
+	}
+	for idx, tc := range cases {
+		got, err := interp.evaluateExpression(tc.expr, env)
+		if err != nil {
+			t.Fatalf("case %d: %v", idx, err)
+		}
+		if text := valueToString(got); text != tc.want {
+			t.Fatalf("case %d: got %s, want %s", idx, text, tc.want)
 		}
 	}
 }

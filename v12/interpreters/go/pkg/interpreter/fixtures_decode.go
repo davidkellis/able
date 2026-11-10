@@ -782,7 +782,7 @@ func formatRuntimeValue(val runtime.Value) string {
 	case runtime.IntegerValue:
 		return v.String()
 	case runtime.FloatValue:
-		return fmt.Sprintf("%g", v.Val)
+		return formatFloatDisplay(v.Val)
 	default:
 		return fmt.Sprintf("[%s]", v.Kind())
 	}

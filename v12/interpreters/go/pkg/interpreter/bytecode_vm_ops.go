@@ -145,7 +145,8 @@ func execBinaryIntDivCastFastPath(targetKind runtime.IntegerType, left runtime.V
 			return nil, false, nil
 		}
 		if r == 0 {
-			return nil, true, newDivisionByZeroError()
+			// 1 / 0 is inf (spec §6.3.2); the general path reports the cast.
+			return nil, false, nil
 		}
 		var quotient int64
 		if r == 2 && l >= 0 {

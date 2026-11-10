@@ -76,23 +76,10 @@ func (a *assembler) floatDup(typ valType) {
 	}
 }
 
+// Float division follows IEEE-754 (spec §6.3.2): a zero divisor yields ±Inf
+// or NaN, as the JVM's ddiv/fdiv do, so no check is emitted.
 func (g *gen) emitFloatDivision(typ valType, op byte) {
-	operands := append([]vinfo(nil), g.a.stack...)
-	fail, done := g.fresh("float_zero"), g.fresh("float_divided")
-	g.a.floatDup(typ)
-	g.a.floatConst(0, typ.vinfo())
-	g.a.floatCompare(typ.vinfo(), false)
-	g.a.ifBranch(0x99, fail)
 	g.a.floatOp(op, typ.vinfo())
-	result := append([]vinfo(nil), g.a.stack...)
-	g.a.gotoLabel(done)
-	g.a.setStack(operands)
-	g.a.label(fail)
-	g.discard(typ)
-	g.discard(typ)
-	g.raiseEmpty("DivisionByZeroError")
-	g.a.setStack(result)
-	g.a.label(done)
 }
 
 func (g *gen) emitFloatComparison(expr *ast.BinaryExpression, typ valType) error {

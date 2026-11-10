@@ -185,24 +185,16 @@ func evaluateDivision(i *Interpreter, left runtime.Value, right runtime.Value) (
 	if !ok {
 		return nil, fmt.Errorf("Arithmetic requires numeric operands")
 	}
-	if rightInt.IsZero() {
-		return nil, newDivisionByZeroError()
-	}
-	// Int64 fast path for integer-to-float division.
+	// Integer operands divide as f64 under IEEE-754 (spec §6.3.2): a zero
+	// divisor gives ±Inf or NaN rather than an error.
 	if l, lok := leftInt.ToInt64(); lok {
 		if r, rok := rightInt.ToInt64(); rok {
-			if r == 0 {
-				return nil, newDivisionByZeroError()
-			}
 			val := normalizeFloat(runtime.FloatF64, float64(l)/float64(r))
 			return runtime.FloatValue{Val: val, TypeSuffix: runtime.FloatF64}, nil
 		}
 	}
 	leftFloat := bigIntToFloat(leftInt.BigInt())
 	rightFloat := bigIntToFloat(rightInt.BigInt())
-	if rightFloat == 0 {
-		return nil, newDivisionByZeroError()
-	}
 	val := normalizeFloat(runtime.FloatF64, leftFloat/rightFloat)
 	return runtime.FloatValue{Val: val, TypeSuffix: runtime.FloatF64}, nil
 }

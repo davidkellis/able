@@ -6,7 +6,7 @@ import able.core.errors.{DivisionByZeroError, IndexError}
 ## Semantics: arithmetic/indexing runtime errors flow through rescue/ensure with rethrow support.
 
 fn div_zero() {
-  1 / 0
+  1 // 0
 }
 
 fn div_with_rethrow() -> void {

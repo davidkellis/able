@@ -354,24 +354,15 @@ func evaluateDivisionFast(left runtime.Value, right runtime.Value) (runtime.Valu
 	leftInt, leftIsInt := bytecodeDirectIntegerValue(left)
 	rightInt, rightIsInt := bytecodeDirectIntegerValue(right)
 	if leftIsInt && rightIsInt {
-		if rightInt.IsZero() {
-			return nil, newDivisionByZeroError()
-		}
-		// Int64 fast path for integer-to-float division.
+		// IEEE-754 f64 division (spec §6.3.2): a zero divisor gives ±Inf or NaN.
 		if l, lok := leftInt.ToInt64(); lok {
 			if r, rok := rightInt.ToInt64(); rok {
-				if r == 0 {
-					return nil, newDivisionByZeroError()
-				}
 				val := normalizeFloat(runtime.FloatF64, float64(l)/float64(r))
 				return runtime.FloatValue{Val: val, TypeSuffix: runtime.FloatF64}, nil
 			}
 		}
 		leftFloat := bigIntToFloat(leftInt.BigInt())
 		rightFloat := bigIntToFloat(rightInt.BigInt())
-		if rightFloat == 0 {
-			return nil, newDivisionByZeroError()
-		}
 		val := normalizeFloat(runtime.FloatF64, leftFloat/rightFloat)
 		return runtime.FloatValue{Val: val, TypeSuffix: runtime.FloatF64}, nil
 	}
