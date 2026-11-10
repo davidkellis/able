@@ -334,7 +334,11 @@ Type constraints restrict the types that can be used for a generic type paramete
   - Existential/interface types for dynamic dispatch views.
 - Type argument inference is rank-1 and local to one function, method, or
   struct-literal call. It unifies the complete invariant argument shapes and
-  then the expected result shape. It neither generalizes a local value binding
+  then the expected result shape. When the expected result is an interface type
+  and the call produces a different nominal type, the expected shape is reached
+  through the single implementation that the resulting upcast selects
+  (§7.1.4, §10.3.4); this does not make implementations a subtyping relation.
+  It neither generalizes a local value binding
   nor infers a type parameter's kind from an application such as `F T`.
 - Every ordinary type parameter has value-type kind: after substitution it
   denotes one fully bound type. All call-site type arguments must therefore
@@ -351,7 +355,7 @@ Type constraints restrict the types that can be used for a generic type paramete
 - Variance:
   - All type parameters are invariant in v12. V12 provides no syntax for declaring covariance or contravariance, so no type can opt out of invariance. A conversion valid for `A` to `B` does not imply a conversion from `F A` to `F B`; this includes stdlib containers (`Array T` is invariant in `T`). Function types likewise require equivalent complete signatures; v12 defines neither parameter contravariance nor result covariance.
 - Coercion:
-  - There is no implicit subtyping-based coercion. Coercions occur only via explicit constructors/conversions or unions (upcast into a union). Numeric widening follows operator rules in §6.3.2; no silent narrowing.
+  - There is no implicit subtyping-based coercion. Coercions occur only via explicit constructors/conversions, upcasts into a union, or upcasts of a concrete value into an interface type (§10.3.4). Numeric widening follows operator rules in §6.3.2; no silent narrowing.
 - HKTs (higher-kinded interfaces):
   - V12 has one higher-kinded form: an explicit interface self pattern such as
     `for M _` (or a multi-parameter pattern containing additional `_`
@@ -2432,7 +2436,10 @@ fn process(x: i32) -> String {
 #### 7.1.4. Generic Argument Inference and Annotation Rules
 
 - Generic parameters in `fn` definitions may be omitted at call sites; the compiler infers them from argument types and, when needed, the expected return type at the call site.
-- The expected type may come from assignment targets, explicit type annotations, or return positions (explicit `return` or implicit final-expression returns). This expected type participates in generic inference for the call expression so chained calls (e.g., `iter.collect()`) can infer their output type from the enclosing context.
+- The expected type may come from assignment targets, explicit type annotations, return positions (explicit `return` or implicit final-expression returns), or argument positions. This expected type participates in generic inference for the call expression so chained calls (e.g., `iter.collect()`) can infer their output type from the enclosing context.
+- **Argument positions:** When a generic call is an argument of an enclosing call, its expected type is the enclosing callee's parameter type at that position, after substituting the enclosing call's explicit type arguments, its receiver's type arguments, and the type arguments bound by earlier arguments. The argument is inferred without an expected type if that parameter type still mentions an unbound type parameter of the enclosing call, or if the enclosing call is overloaded and the candidates remaining after arity filtering (§7.7) do not all have the same parameter type at that position. Inference therefore stays local to each call; type parameters of two calls are never solved together.
+- **Expected interface types:** If the expected type is an interface application `I A1 … An` and the call's result type is a nominal type `N T1 … Tm` other than `I`, inference considers the visible unnamed implementations of `I` for `N` (§10.2.5). If exactly one most-specific implementation `impl I B1 … Bn for N P1 … Pm` applies, unifying its `Bi` with the `Ai` binds the call's remaining type parameters, and the result is upcast through that same implementation (§10.3.4). If no implementation or no single most-specific one applies, the expected type binds nothing and ordinary assignability reports any mismatch.
+- **Precedence:** Types of the arguments bind first. The expected type binds only parameters that are still unbound and must agree with existing bindings, because inference is invariant. An unsuffixed literal argument does not bind a parameter by itself; it stays pending (§6.1.1, rule 4) and adopts the type the expected type resolves, falling back to its default only when nothing else constrains it.
 - Inference is invariant and rank-1. It binds ordinary parameters to concrete
   types only; it does not infer that an ordinary parameter is a type
   constructor from syntax such as `F T`, and it does not pass polymorphic
@@ -2449,6 +2456,24 @@ fn build_set(input: String) -> HashSet u8 {
     .bytes()
     .collect()
 }
+```
+
+Example (argument-position and interface-expected inference):
+
+```able
+fn eq<T>(expected: T) -> EqMatcher T { ... }
+impl Matcher T for EqMatcher T { ... }
+methods Expectation T { fn to(self: Self, matcher: Matcher T) -> void { ... } }
+
+x: ?i32 := 5
+expect(x).to(eq(5))         ## `to` expects Matcher ?i32; the impl gives T = ?i32
+n: i64 := 5
+expect(n).to(eq(5))         ## T = i64; the literal adopts i64
+fn wanted() -> Matcher i64 { eq(5) }   ## return position: T = i64
+
+y: i32 := 5
+# expect(x).to(eq(y))       ## Error: y binds T = i32, and EqMatcher i32 is not Matcher ?i32
+expect(x).to(eq<?i32>(y))   ## OK: explicit type argument
 ```
 
 #### 7.1.5. Optional Generic Parameter Declarations
@@ -2622,13 +2647,14 @@ ReceiverExpression . FunctionOrMethodName ( RemainingArgumentList )
 ##### Semantics (Simplified)
 When `receiver.name(args...)` is encountered:
 1.  If `receiver` has a callable field `name`, invoke it.
-2.  Otherwise, resolve `name` against the unified callable pool consisting only of callable *names that are actually in scope* whose first parameter is compatible with the receiver (inherent functions from `methods` blocks, interface methods, and free/UFCS functions). Pick the single most specific candidate.
+2.  Otherwise, resolve `name` against the unified callable pool of callables whose first parameter is compatible with the receiver: the receiver type's visible inherent methods (§9.4), interface methods whose implementations are in scope, and free/UFCS functions whose *names are actually in scope*. Pick the single most specific candidate.
 3.  Invoke the chosen callable with `receiver` prepended as the first argument.
 4.  Ambiguity or no match results in an error.
 
 Notes:
-- Functions defined inside `methods Type { ... }` whose first parameter is `Self` are exported under their unqualified name (e.g., `foo`) and are eligible for method-call sytactic sugar and UFCS.
+- Functions defined inside `methods Type { ... }` whose first parameter is `Self` are exported under their unqualified name (e.g., `foo`). Method-call syntax finds them through the receiver's type (§9.4) without importing that name; calling one as an ordinary function (`foo(value)`) requires the name to be in scope like any other function.
 - Functions in `methods` blocks whose first parameter is **not** `Self` are *type-qualified functions*; they export as `Type.foo` (Type = the base nominal name) and are called only with type qualification (`Type.foo<T>(...)`), never via receiver syntax.
+- A function with a `Self` first parameter may also be called in type-qualified form, `Type.foo(receiver, ...)`. This considers only the visible method sets of `Type` (never free functions), so it bypasses a same-named function in scope; if several visible method sets define a matching `foo`, qualify by package instead (`pkg.foo(receiver, ...)`).
 - Method-call syntax is sugar for calling a function with the receiver as the first argument; there are no special “method objects” beyond the callable values themselves.
 
 ##### Example (Method Call Syntax on Free Function)
@@ -2642,7 +2668,7 @@ methods Point {
 }
 point = Point { x: 3.0, y: 4.0 }
 dist = point.norm()  ## Calls Point.norm via inherent method step (preferred)
-dist2 = norm(point) ## UFCS-style invocation of the same method
+dist2 = norm(point) ## UFCS-style invocation; requires `norm` in scope by name
 ```
 
 #### 7.4.4. Callable Value Invocation (`Apply` Interface)
@@ -2812,7 +2838,7 @@ Able allows multiple functions (or inherent methods) with the same name in the *
 **Resolution order**
 1. Collect visible definitions with the target name in the applicable scope (top-level or inherent method set).
 2. Filter by arity match.
-3. Type-check each remaining candidate against the call-site arguments, performing generic inference per the existing rules. Discard candidates whose inference fails or whose parameter types are incompatible.
+3. Type-check each remaining candidate against the call-site arguments, performing generic inference per the existing rules. An argument receives an expected type from the candidates' parameter only when every remaining candidate has the same parameter type at that position (§7.1.4). Discard candidates whose inference fails or whose parameter types are incompatible.
 4. If exactly one candidate remains, select it.
 5. If multiple remain, choose the **most specific**:
    - A non-generic signature beats a generic one when both match.
@@ -2826,7 +2852,7 @@ Able allows multiple functions (or inherent methods) with the same name in the *
 **Non-participating surfaces**
 - Interface methods are not overloaded; each interface method name has one signature, and multiple interface impls with the same method name remain subject to the impl-specific specificity/ambiguity rules in §10.2.5.
 - Named implementations are never chosen implicitly via instance syntax; use the impl name in function position (`ImplName.method(value, ...)`) to disambiguate when needed.
-**UFCS Callable Pool**: Inherent methods (when imported), interface methods (with impls in scope), and free functions in scope can all be candidates via method syntax per §9.4; named impls still require explicit selection.
+**UFCS Callable Pool**: The receiver type's visible inherent methods, interface methods (with impls in scope), and free functions whose names are in scope can all be candidates via method syntax per §9.4; named impls still require explicit selection.
 
 ## 8. Control Flow
 
@@ -3286,21 +3312,44 @@ This section details how Able resolves `ReceiverExpression.Identifier(ArgumentLi
 Let `ReceiverType` be the static type of `ReceiverExpression`. The compiler resolves as follows:
 
 1.  **Callable Field:** If `ReceiverType` has a field named `Identifier` whose value is callable (a function/closure or implements `Apply`), call it directly with `ReceiverExpression` removed and `ArgumentList` as arguments. If the field exists but is not callable, invoking it is a compile-time error.
-2.  **Callable Pool (names in scope only):** Gather callables named `Identifier` that are **actually in scope by name** (locally defined or imported via wildcard/selective/rename; package-alias-only imports do not contribute names) and whose first parameter is compatible with `ReceiverType`. Compatibility covers direct type equality (after alias canonicalization), interface satisfaction, and generic constraints (e.g., `fn foo<T: Display>(x: T, ...)` when `ReceiverType` satisfies `Display`). Sources:
-    *   Inherent functions from `methods` blocks for the receiver type, but only if their **function names** are in scope.
+2.  **Callable Pool:** Gather callables named `Identifier` whose first parameter is compatible with `ReceiverType`. Compatibility covers direct type equality (after alias canonicalization), interface satisfaction, and generic constraints (e.g., `fn foo<T: Display>(x: T, ...)` when `ReceiverType` satisfies `Display`). Sources:
+    *   Inherent methods: functions whose first parameter is `Self` in `methods` blocks for the receiver's canonical type, taken from every **visible method set**. A method set is visible at the call site when it is declared (a) in the package that defines the receiver's nominal type, (b) in the current package, or (c) in a package imported at the call site by any import form (including a package-alias-only import), directly or through a re-exporting package (§13.4). The method's own name need not be in scope. A definition reachable both by a name in scope and through a visible method set is a single candidate. Private methods remain usable only inside their declaring package (§13.5). Primitive and kernel-resident types are defined by `able.kernel`; method sets that other packages declare for them are visible through (b) or (c).
     *   Interface methods for interfaces that `ReceiverType` implements and whose impls are in scope.
-    *   Free/UFCS functions that are in scope and whose first parameter matches.
+    *   Free/UFCS functions that are **actually in scope by name** (locally defined or imported via wildcard/selective/rename; package-alias-only imports do not contribute names) and whose first parameter matches.
     *   **Excluded:** type-qualified functions (`Type.Identifier`) because their first parameter is not `Self`; call them via type qualification instead.
-3.  **Select Most Specific:** Apply the existing overload/specificity rules (arity, type specificity, constraints) to choose a single best candidate from the pool. The receiver is treated as the first argument for scoring. If an inherent method and an interface method remain equally specific and have the same parameter signature after alias canonicalization, prefer the inherent method. Return types do not distinguish these signatures. This tie-break applies only after the ordinary specificity rules; it does not make a less-specific inherent method win, and it supplies no priority over free/UFCS functions. Generic implementation parameters participate in specificity before their call-site substitution, just as method-set parameters do.
+3.  **Select Most Specific:** Apply the existing overload/specificity rules (arity, type specificity, constraints) to choose a single best candidate from the pool. The receiver is treated as the first argument for scoring. If an inherent method and an interface method remain equally specific and have the same parameter signature after alias canonicalization, prefer the inherent method. Return types do not distinguish these signatures. This tie-break applies only after the ordinary specificity rules; it does not make a less-specific inherent method win, and it supplies no priority over free/UFCS functions. Generic implementation parameters participate in specificity before their call-site substitution, just as method-set parameters do. If candidates still remain equally specific and exactly one of them is a function whose name is in scope at the call site (locally defined or imported by name), it is preferred over inherent methods that are visible only through their method set. A name the call site explicitly binds therefore takes precedence over a same-signature method it never named, and `receiver.name(...)` agrees with `name(receiver, ...)`.
 4.  **Ambiguity:** If no single most specific candidate exists, emit a compile-time ambiguity error. The caller must disambiguate with explicit qualification (`pkg.name(receiver, ...)`, `Type.name(receiver, ...)`, `Interface.name(receiver, ...)`, or by narrowing imports).
 5.  **Dispatch:** Invoke the chosen callable directly with `ReceiverExpression` prepended as the first argument, followed by `ArgumentList`. No pipe transformation is involved.
 
 For example, a concrete Array's inherent `get(index) -> ?T` wins an equally specific `Index.get(index) -> !T`. A call through an `Index` interface view still invokes the interface method. The different return types do not make a concrete receiver call ambiguous.
 
+Name precedence and explicit selection:
+
+```able
+## package shapes
+struct Widget { value: i32 }
+methods Widget { fn bump(self: Self) -> String { "shapes" } }
+
+## package app
+import shapes
+import shapes.{Widget}
+fn bump(w: Widget) -> String { "app" }
+
+w := Widget { value: 1 }
+w.bump()            ## "app": the local name wins the tie with the method set
+bump(w)             ## "app"
+shapes.bump(w)      ## "shapes": package-qualified
+Widget.bump(w)      ## "shapes": type-qualified (method sets only)
+do {
+  import shapes.{bump}
+  w.bump()          ## "shapes": the inner import binds the name in this block
+}
+```
+
 **Precedence and Error Handling:**
 
 *   If a callable field is usable, it wins. Otherwise, resolution uses the unified pool. No match yields "method not found".
-*   Named implementations still require explicit selection where applicable; visibility rules apply (import scope for free functions/inherent methods; interface impls must be in scope). Type-qualified functions require type qualification; they are never candidates for receiver syntax.
+*   Named implementations still require explicit selection where applicable; visibility rules apply (visible method sets for inherent methods, per step 2; names in scope for free functions; interface impls must be in scope). Type-qualified functions require type qualification; they are never candidates for receiver syntax.
 
 ### 9.5. Method-Set Generics and Where-Clause Obligations
 
@@ -4752,7 +4801,7 @@ The `import` statement makes identifiers from other packages available in the cu
 *   **Qualified Access Is First-Class**: A package alias binding supports member access (`pkg.name`) that yields the exported runtime value. The resulting value can be passed around like any other value (e.g., `iter.map(pkg.to_ascii_lower)` or `fn f = pkg.some_helper`). Type aliases remain type-only and do not introduce runtime values.
 *   **Re-exports preserve identity**:
     -   Selective or wildcard imports that are immediately re-exported (e.g., `import able.kernel.{Array}; export Array;` or `export * from able.kernel;`) do **not** create a new type. They bind the same nominal definition to an additional package path.
-    -   Method or `impl` blocks declared for a re-exported struct/union/interface extend that original nominal type. Once the exporting package is imported, those methods become available on all values of that type, regardless of where the value was constructed.
+    -   Method or `impl` blocks declared for a re-exported struct/union/interface extend that original nominal type. Once the exporting package is imported (in any form), those methods become available through method-call syntax on all values of that type, regardless of where the value was constructed (§9.4).
     -   The only way to get a distinct nominal type is to declare a new `struct/union/interface` with its own name. Aliases (§4.7) and re-exports never introduce a fresh nominal type.
 *   **Aliases extend the underlying type (even when the alias is private)**:
     -   `type Alias = Target` never introduces a new nominal type. Any `methods Alias { ... }` or `impl Interface for Alias` attaches to `Target`.

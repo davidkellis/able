@@ -892,6 +892,11 @@ infer a new Go/bytecode performance task from historical status notes.
   declaration/member positions or those APIs must change. Maintainer
   clarification was requested on 2026-10-24. Blanket keyword enforcement
   and its negative tests remain held; preserve existing APIs meanwhile.
+- `export Name` / `export * from path` exist in the grammar and appear in one
+  §13.4 example, but their semantics are undefined. Implementations currently
+  re-export imported bindings implicitly (e.g. `able.spec` exposes `to`, which it
+  only imports from `able.spec.assertions`). Decide whether top-level imports
+  are re-exported and specify `export`. Identified 2026-11-09.
 
 When a new decision is identified, resolve one item at a time in
 `spec/full_spec_v12.md`. The same tranche must add parser/AST coverage when
