@@ -15,6 +15,16 @@ function ensurePipe() {
 }
 }
 
+prelude java {
+final class PipeState {
+  static java.nio.channels.Pipe pipe;
+  static synchronized java.nio.channels.Pipe get() throws java.io.IOException {
+    if (pipe == null) pipe = java.nio.channels.Pipe.open();
+    return pipe;
+  }
+}
+}
+
 prelude go {
 import "os"
 
@@ -54,6 +64,12 @@ extern typescript fn pipe_writer() -> IoHandle {
   const stream = ensurePipe();
   return { stream };
 }
+
+extern java fn pipe_reader() -> IoHandle { return PipeState.get().source(); }
+
+extern java fn pipe_writer() -> IoHandle { return PipeState.get().sink(); }
+
+extern java fn reset_pipe() -> void { PipeState.pipe = null; }
 
 extern go fn pipe_reader() -> IoHandle {
   r, _ := ensurePipe()
@@ -108,7 +124,7 @@ fn main() -> void {
     close(writer_handle)
   }
 
-  reader.value()!
-  writer.value()!
+  reader.value()!!
+  writer.value()!!
   print(trace)
 }
