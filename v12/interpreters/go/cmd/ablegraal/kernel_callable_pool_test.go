@@ -68,23 +68,36 @@ fn main(){label:="local";push:=fn(a:Array i64,n:i64)->void{print(label)};a:Array
 	}
 }
 
-func TestKernelCallablePoolKeepsUFCSAmbiguity(t *testing.T) {
-	for _, expression := range []string{"a.push(7_i64)", "spawn a.push(7_i64)", "a.push", "a.write_slot(0)", "spawn a.write_slot(0)"} {
+// A free function named at the call site wins the kernel method set's equally
+// specific method (§9.4 step 3).
+func TestKernelCallablePoolPrefersNamedUFCS(t *testing.T) {
+	for _, expression := range []string{"a.push(7_i64)", "f:=spawn a.push(7_i64);f.value()!", "g:=a.push;g(7_i64)", "a.write_slot(0,9_i64)", "f:=spawn a.write_slot(0,9_i64);f.value()!"} {
 		t.Run(expression, func(t *testing.T) {
 			source := `import able.kernel.{Array}
-fn push<T>(a:Array T,value:T)->void{}
-fn write_slot<T>(a:Array T,index:i32,value:T)->void{}
-fn main(){a:Array i64:=[1_i64];result:=` + expression + `}`
-			_, err := kernelPoolProgram(t, source, false)
-			if err == nil || !strings.Contains(err.Error(), "ambiguous") {
-				t.Fatalf("equal UFCS/inherent signatures must stay ambiguous: %v", err)
+fn push<T>(a:Array T,value:T)->void{print("free push")}
+fn write_slot<T>(a:Array T,index:i32,value:T)->void{print("free write")}
+fn main(){a:Array i64:=[1_i64];` + expression + `;print(a.size());print(a.read_slot(0))}`
+			want := "free push\n1\n1\n"
+			if strings.Contains(expression, "write_slot") {
+				want = "free write\n1\n1\n"
+			}
+			body, err := kernelPoolProgram(t, source, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			jar := filepath.Join(t.TempDir(), "pool.jar")
+			if err := os.WriteFile(jar, body, 0600); err != nil {
+				t.Fatal(err)
+			}
+			if got := runJar(t, graalJava(t), jar); got != want {
+				t.Fatalf("output %q, want %q", got, want)
 			}
 			t.Run("dynamic", func(t *testing.T) {
 				t.Setenv("ABLEGRAAL", buildAblegraal(t))
 				quoted, _ := json.Marshal(strings.Replace(source, "fn main()", "fn run()", 1))
-				outer := `fn main(){p:=dyn.def_package("pool.rejected")!;result:=p.def(` + string(quoted) + `);print(result match{case e:Error=>e.message().contains("ambiguous"),case _=>false})}`
-				if got := runJar(t, graalJava(t), compileJar(t, "kernel_pool_rejected.able", outer)); got != "true\n" {
-					t.Fatalf("dynamic ambiguity: %q", got)
+				outer := `fn main(){p:=dyn.def_package("pool.named")!;p.def(` + string(quoted) + `)or{e=>raise e};dynimport pool.named.{run};run()}`
+				if got := runJar(t, graalJava(t), compileJar(t, "kernel_pool_named.able", outer)); got != want {
+					t.Fatalf("dynamic output %q, want %q", got, want)
 				}
 			})
 		})

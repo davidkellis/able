@@ -91,13 +91,15 @@ fn inspect<T>(value:T)->i64{99_i64}
 	runScopedSource(t, source, "7\n", false)
 }
 
-func TestScopedGenericMemberAmbiguityFollowsArguments(t *testing.T) {
+// The named free function wins the equally specific method set (§9.4 step 3)
+// once the argument has been evaluated.
+func TestScopedGenericMemberNamedFunctionTieFollowsArguments(t *testing.T) {
 	source := `methods Array T{fn inspect(self:Self,n:i32)->i64{7_i64}}
 fn inspect<T>(value:Array T,n:i32)->i64{99_i64}
 ` + scopedArrayProducer + `
- do{a.inspect(do{print("argument");1});print("wrong")}rescue{case e:Error=>print(e.message().contains("ambiguous"))}
+ print(a.inspect(do{print("argument");1}))
 }`
-	runScopedSource(t, source, "argument\ntrue\n", false)
+	runScopedSource(t, source, "argument\n99\n", false)
 }
 
 func TestScopedGenericMembersKeepStoredFieldsFirst(t *testing.T) {

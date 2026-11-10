@@ -48,3 +48,20 @@ func TestMethodSetVisibilityHidesTransitiveDependencyMethods(t *testing.T) {
 	}
 	runImplementationEntry(t, entry, "ext3 hidden\n")
 }
+
+// Inside an interface default body `self` has type Self, so a call naming an
+// interface method uses the implementation, not a same-named inherent method
+// of the concrete type.
+func TestDefaultBodySelfCallsUseInterfaceMethod(t *testing.T) {
+	source := `interface Src for Self {
+  fn items(self: Self) -> String
+  fn show(self: Self) -> String { self.items() }
+}
+struct W {}
+methods W { fn items(self: Self) -> String { "inherent" } }
+impl Src for W { fn items(self: Self) -> String { "impl" } }
+fn main() { w := W {}; print(w.items()); print(w.show()); v: Src := w; print(v.show()) }`
+	if got := runJar(t, graalJava(t), compileJar(t, "default_self.able", source)); got != "inherent\nimpl\nimpl\n" {
+		t.Fatalf("default body self call: %q", got)
+	}
+}

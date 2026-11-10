@@ -118,3 +118,25 @@ func packageDependsOn(scope *pkgScope, full string) bool {
 	}
 	return walk(scope)
 }
+
+// defaultBodyUsesInterface reports whether a call on a Self-typed receiver
+// inside an interface default body names a method of that interface. The
+// body is checked generically, so the receiver's static type is the type
+// parameter Self and only the interface (or its bases) supplies the method;
+// the concrete type's inherent methods are not candidates there.
+func (g *gen) defaultBodyUsesInterface(value valType, name string) bool {
+	ctx := g.defaultInterfaceContext(value)
+	if ctx == nil {
+		return false
+	}
+	found, err := methodsNamed(value, name, g.structs, g.ifaces, ctx)
+	if err != nil {
+		return false
+	}
+	for _, method := range found {
+		if method.iface != nil && (method.iface.className == ctx.className || interfaceProvides(ctx, method.iface.className)) {
+			return true
+		}
+	}
+	return false
+}

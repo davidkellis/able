@@ -52,10 +52,6 @@ fn main() {xs:Array i32:=[7,8];print(xs.len())}`
 
 func TestCallablePoolRejectsAmbiguityWithoutCategoryPriority(t *testing.T) {
 	for name, source := range map[string]string{
-		"equal": `struct Item {}
-methods Item {fn pick(self:Self)->String {"method"}}
-fn pick(value:Item)->String {"free"}
-fn main() {print(Item {}.pick())}`,
 		"interface": `interface Label for Self {fn label(self:Self)->String}
 fn label(value:Label)->String {value.label()}
 fn main() {}`,
@@ -70,6 +66,18 @@ fn main() {xs:Array i32:=[1];print(xs.choose(3))}`,
 				t.Fatalf("expected ambiguity, got %v", err)
 			}
 		})
+	}
+}
+
+// An exact tie between a free function named at the call site and an
+// inherent method goes to the free function (§9.4 step 3).
+func TestCallablePoolNamedFunctionWinsExactTie(t *testing.T) {
+	source := `struct Item {}
+methods Item {fn pick(self:Self)->String {"method"}}
+fn pick(value:Item)->String {"free"}
+fn main() {print(Item {}.pick())}`
+	if got := runJar(t, graalJava(t), compileJar(t, "equal_tie.able", source)); got != "free\n" {
+		t.Fatalf("exact tie: %q", got)
 	}
 }
 

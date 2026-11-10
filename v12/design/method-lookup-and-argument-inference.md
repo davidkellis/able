@@ -124,7 +124,15 @@ block-import rows). Shared rules, as implemented:
   method name, wildcard import) get no priority. The checker and Go runtime
   approximate "equally specific" as: same parameter count and the function's
   receiver parameter has the method target's nominal type (a bare type
-  parameter loses); Graal uses its full specificity order.
+  parameter loses); Graal requires the remaining signatures to be equally
+  specific in both directions (incomparable signatures stay ambiguous).
+- **Interface default bodies (Graal).** A default method is lowered once per
+  concrete `Self`, but its body is checked with `self: Self`, a type
+  parameter. A call on a `Self`-typed receiver that names a method of the
+  default's interface (or a base) therefore takes no inherent candidates of the
+  concrete type. Without this, `impl Iterable char for String` used String's
+  inherent `iterator() -> Iterator u8` inside the `each` default once the
+  defining package's method set became visible everywhere.
 - **`Type.m(receiver)`** selects a `Self` method unbound from `Type`'s method
   sets only; `Type.f` never takes free functions.
 - **Block imports.** Checker: names bind in the block environment and the
@@ -152,6 +160,14 @@ Consequences found while testing:
   not checked. They are now checked; 13 exec fixtures and 14 stdlib test
   diagnostics cleared, and one stdlib source file needed an explicit
   `import able.collections.array` (`src/io.able`, `push_all`).
+- `Array.get`/`set` returning `?T`/`!void` live in `able.collections.array`;
+  the `Index`/`IndexMut` impls in the same package are still visible
+  transitively. A module that stops seeing the method set silently gets
+  `Index.get -> !T` instead, so an out-of-range `get` raises rather than
+  returning `nil` and `case nil` arms stop matching. Found by checking the
+  whole stdlib with those impls removed: `src/term.able`,
+  `tests/list.test.able` and `tests/text/string_methods.test.able` now import
+  `able.collections.array`.
 - `expect(x).to(eq(v))` is still an error when `v` binds `T` to a narrower
   type than `x` (`eq(nil)` or `eq("s")` for `x: ?String`, `eq(Less)` for an
   `Ordering`). This is the approved rule (argument bindings first); the stdlib

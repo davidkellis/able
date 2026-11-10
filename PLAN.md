@@ -161,6 +161,13 @@ and `v12/docs/*.json` records remain.
      `RaiseErrorMatcher`, and 27 are `!`/`?` propagation in void callbacks.
   3. Follow-ups: define `export` semantics and stop the implementation's
      implicit re-export of imported bindings.
+  4. Go runtimes: inside an interface default body, a call on `self` that
+     names an interface method still prefers the concrete type's inherent
+     method when the default is reached through a concrete receiver
+     (`w.show()` gives "inherent"; through a view, `v: Src := w; v.show()`,
+     it gives "impl"). Graal
+     and the static reading (`self: Self`) give "impl" both ways. This
+     predates the method-lookup work.
 - Fix the Go CLI TAP reporter's missing `1..N` plan line and the legacy
   `able test --compiled` runner build failure (`RawStringBytesIter` wrappers).
 

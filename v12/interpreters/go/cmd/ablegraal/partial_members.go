@@ -117,7 +117,11 @@ func (g *gen) partialMember(mem *ast.MemberAccessExpression, value valType, args
 			return nil
 		})
 	}
-	for method := range methodTargetsNamed(id.Name) {
+	inherent := methodTargetsNamed(id.Name)
+	if g.defaultBodyUsesInterface(value, id.Name) {
+		inherent = nil
+	}
+	for method := range inherent {
 		if method.static || !g.methodSetVisible(method) {
 			continue
 		}

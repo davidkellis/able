@@ -60,6 +60,9 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 	var failure error
 	owner := typeQualifiedOwner(site)
 	methods := methodTargetsNamed(name)
+	if owner == "" && g.defaultBodyUsesInterface(value, name) {
+		methods = nil
+	}
 	for method := range methods {
 		if method.static || !g.methodSetVisible(method) || owner != "" && targetBaseName(method.target) != owner {
 			continue

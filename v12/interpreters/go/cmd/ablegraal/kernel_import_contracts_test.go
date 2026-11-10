@@ -53,7 +53,6 @@ func TestKernelImportsRejectInvalidMemberCalls(t *testing.T) {
 		`fn send(channel:Channel i32)->void{};fn main(){channel:Channel i32:=Channel.new(1);channel.send(1,2)}`,
 		`fn send(channel:Channel i32)->void{};fn main(){channel:Channel i32:=Channel.new(1);channel.send<String>(1)}`,
 		`struct Box;fn missing(value:Box,other:i32)->void{};fn main(){box:=Box;box.missing(1,2)}`,
-		`struct Box;methods Box{fn name(self:Self)->i32{1}};fn name(value:Box)->i32{2};fn main(){box:=Box;print(box.name())}`,
 	} {
 		entry := filepath.Join(t.TempDir(), "main.able")
 		if err := os.WriteFile(entry, []byte("import able.kernel.{Array,Channel}\n"+source), 0600); err != nil {
