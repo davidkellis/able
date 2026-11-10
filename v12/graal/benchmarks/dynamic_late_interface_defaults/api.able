@@ -1,0 +1,5 @@
+package api
+import late_defaults_bench.defs.{Read}
+struct Box {bias:i64}
+private impl Read for Box {fn base(self:Self,index:i64)->i64 {self.bias+index}}
+fn make()->Read {Box {bias:7_i64}}

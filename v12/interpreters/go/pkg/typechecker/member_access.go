@@ -496,8 +496,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			break
 		}
 		var (
-			fieldType Type
-			hasField  bool
+			fieldType  Type
+			hasField   bool
+			nativeType Type
 		)
 		if baseStruct, ok := ty.Base.(StructType); ok {
 			subst := make(map[string]Type, len(baseStruct.TypeParams))
@@ -536,6 +537,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 						return diags, final
 					}
 				}
+			}
+			if member, ok := baseStruct.nativeMembers[memberName]; ok {
+				nativeType = substituteType(member, subst)
 			}
 		}
 		var (
@@ -577,6 +581,13 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		if hasField {
 			final := c.finalizeMemberAccessType(expr, wrapType, fieldType)
 			return diags, final
+		}
+		if nativeType != nil {
+			return diags, c.finalizeMemberAccessType(expr, wrapType, nativeType)
+		}
+		if base, ok := ty.Base.(StructType); ok &&
+			(base.Fields != nil || base.Positional != nil || len(base.TypeParams) > 0) {
+			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: type '%s' has no member '%s'", typeName(ty), memberName), Node: expr})
 		}
 	case IteratorType:
 		if positionalAccess {
@@ -649,6 +660,19 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				Node:    expr,
 			})
 			break
+		}
+		if memberName != "status" && memberName != "value" && memberName != "cancel" {
+			allowMethodSets := allowMethodSetsForMember(env, memberName, receiverScopeNames)
+			if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, false); ok {
+				return diags, c.finalizeMemberAccessType(expr, wrapType, fnType)
+			} else if detail != "" {
+				diags = append(diags, Diagnostic{Message: "typechecker: " + detail, Node: expr})
+				c.infer.set(expr, UnknownType{})
+				return diags, UnknownType{}
+			}
+			if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok {
+				return diags, c.finalizeMemberAccessType(expr, wrapType, ufcsType)
+			}
 		}
 		fnType, futureDiags := c.futureMemberFunction(memberName, ty, expr)
 		diags = append(diags, futureDiags...)
@@ -831,7 +855,7 @@ func (c *Checker) interfaceMemberFunction(iface InterfaceType, args []Type, self
 		}
 	}
 	c.applySelfPatternConstructorSubstitution(subst, iface, self)
-	methodType = substituteFunctionType(methodType, subst)
+	methodType = substituteFunctionScope(methodType, subst)
 	methodType = bindMethodType(methodType)
 	return methodType, true
 }

@@ -39,6 +39,11 @@ func primitiveCanonicalValue(value runtime.Value) runtime.Value {
 
 func primitiveReceiverTypeName(receiver runtime.Value) (string, bool) {
 	switch v := primitiveCanonicalValue(receiver).(type) {
+	case *runtime.HostHandleValue:
+		if v != nil && (v.HandleType == "IoHandle" || v.HandleType == "ProcHandle") {
+			return v.HandleType, true
+		}
+		return "", false
 	case runtime.StringValue:
 		return "String", true
 	case runtime.BoolValue:
@@ -248,6 +253,10 @@ func (i *Interpreter) primitiveHashNativeMethod(typeName string) runtime.NativeF
 
 func (i *Interpreter) writePrimitiveHash(receiver runtime.Value, hasher runtime.Value) error {
 	switch v := primitiveCanonicalValue(receiver).(type) {
+	case *runtime.HostHandleValue:
+		var buf [8]byte
+		binary.BigEndian.PutUint64(buf[:], v.IdentityHash())
+		return i.writeHasherBytes(hasher, buf[:])
 	case runtime.StringValue:
 		return i.writeHasherBytes(hasher, []byte(v.Val))
 	case runtime.BoolValue:
@@ -444,6 +453,12 @@ func primitiveEqualValues(left runtime.Value, right runtime.Value) (bool, error)
 
 func primitiveEqualCanonicalValues(left runtime.Value, right runtime.Value) (bool, error) {
 	switch lv := left.(type) {
+	case *runtime.HostHandleValue:
+		rv, ok := right.(*runtime.HostHandleValue)
+		if !ok || lv == nil || rv == nil || lv.HandleType != rv.HandleType {
+			return false, fmt.Errorf("eq expects matching opaque handle type")
+		}
+		return lv.Equal(rv), nil
 	case runtime.StringValue:
 		rv, ok := right.(runtime.StringValue)
 		if !ok {

@@ -1,0 +1,16 @@
+package exec_07_16_interface_method_result_context
+
+struct Parcel T {items:Array T}
+interface Build {fn make<T>(self:Self,items:Array T)->Parcel T;fn empty<T>(self:Self)->Parcel T;fn map<T>(self:Self,apply:i32->T)->Parcel T}
+struct Builder {}
+impl Build for Builder {
+ fn make<T>(self:Self,items:Array T)->Parcel T {Parcel T {items:items}}
+ fn empty<T>(self:Self)->Parcel T {Parcel T {items:[]}}
+ fn map<T>(self:Self,apply:i32->T)->Parcel T {Parcel T {items:[apply(7)]}}
+}
+
+fn direct()->Parcel u8 {Builder {}.make([])}
+fn absent(value:Build)->Parcel u8 {value.empty()}
+fn bytes()->Parcel u8 {Builder {}.make([1_u8,255_u8])}
+fn callback(value:Build)->Parcel u8 {value.map({n=>255_u8})}
+fn main() {print(direct().items.len());print(absent(Builder {}).items.len());print(bytes().items[1]);print(callback(Builder {}).items[0])}

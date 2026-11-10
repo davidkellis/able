@@ -1,0 +1,46 @@
+package exec_12_24_spawn_callable_targets
+import able.kernel.{Channel}
+
+struct Box {value:i64}
+methods Box {
+ fn add<R>(self:Self,n:i64,f:fn(i64)->R)->R {f(self.value+n)}
+ fn plus(self:Self,n:i64)->i64 {self.value+n}
+ fn keep(self:Self)->Self {self}
+ fn factory(self:Self,n:i64)->fn(i64)->i64 {
+  offset:=self.value+n
+  return fn(m:i64)->i64 {m+offset}
+ }
+ fn make<T>(value:T)->T {value}
+}
+interface Read {fn read(self:Self,n:i64)->i64}
+impl Read for Box {fn read(self:Self,n:i64)->i64 {self.value+n}}
+interface Apply A R {fn apply(self:Self,n:A)->R}
+struct Multiplier {factor:i64}
+impl Apply i64 i64 for Multiplier {fn apply(self:Self,n:i64)->i64 {self.factor*n}}
+struct Holder {work:fn(i64)->i64}
+struct Notification {done:Channel bool}
+methods Notification {fn signal(self:Self)->void {self.done.send(true)}}
+
+fn exercise()->!void {
+ box:=Box{value:5_i64}
+ first:=spawn box.add<i64>(7_i64,fn(n){n+1_i64})
+ print(first.value()!);print(first.value()!)
+ mapped:=spawn box.add(9_i64,fn(n){if n==14_i64 {"mapped"}else{"wrong"}})
+ print(mapped.value()!)
+ view:Read:=box;reading:=spawn view.read(7_i64);print(reading.value()!)
+ multiplier:=Multiplier{factor:2_i64};applied:=spawn multiplier(7_i64);print(applied.value()!)
+ holder:=Holder{work:fn(n:i64)->i64{n+5_i64}}
+ field:=spawn holder.work(7_i64);print(field.value()!)
+ bound:=box.plus;bound_task:=spawn bound(7_i64);print(bound_task.value()!)
+ unbound:=spawn plus(box,8_i64);print(unbound.value()!)
+ factory:=spawn box.factory(7_i64);callback:=factory.value()!;print(callback(3_i64))
+ static_task:=spawn Box.make<i64>(17_i64);print(static_task.value()!)
+ done:Channel bool:=Channel.new(1);notice:=Notification{done:done}
+ signal:=spawn notice.signal();signal.value()!;print(done.receive() or {false})
+ argument:=fn()->i64{holder.work=fn(n:i64)->i64{n+100_i64};return 7_i64}
+ selected:=spawn holder.work(argument());print(selected.value()!);print(holder.work(7_i64))
+ kept:=spawn box.keep();alias:=kept.value()!;alias.value=6_i64;print(box.value)
+ void
+}
+
+fn main()->void {exercise() or{e=>raise e}}

@@ -40,13 +40,13 @@ type methodScopeHasCacheEntry struct {
 const methodScopeLookupCacheMaxEntries = 2048
 const methodScopeLookupCacheInitialEntries = methodScopeLookupCacheMaxEntries / 2
 
-func (i *Interpreter) lookupMethodScopeCallable(env *runtime.Environment, name string) (runtime.Value, functionScopeFilter, bool) {
+func (i *Interpreter) lookupMethodScopeCallableBinding(env *runtime.Environment, name string) (runtime.Value, functionScopeFilter, bool) {
 	if i == nil || env == nil || name == "" {
 		return nil, functionScopeFilter{}, false
 	}
 	if !i.envSingleThread {
 		val, ok := env.Lookup(name)
-		if !ok || !isCallableRuntimeValue(val) {
+		if !ok || !methodScopeCallableValue(val) {
 			return nil, functionScopeFilter{}, false
 		}
 		return val, functionScopeFilterFromValue(val), true
@@ -70,7 +70,7 @@ func (i *Interpreter) lookupMethodScopeCallable(env *runtime.Environment, name s
 		})
 		return nil, functionScopeFilter{}, false
 	}
-	if !isCallableRuntimeValue(val) {
+	if !methodScopeCallableValue(val) {
 		i.storeMethodScopeCallableCache(key, methodScopeCallableCacheEntry{
 			stateID:      stateID,
 			shapeVersion: shapeVersion,

@@ -1,0 +1,12 @@
+package api
+import captured_bench.defs.{Lens}
+struct Item {value:i64}
+count:i64:=0_i64
+private fn advance(amount:i64)->i64 {count=count.wrapping_add(amount);count}
+private impl Lens for Item {
+ fn read(self:Self)->i64 {self.value}
+ fn step<V>(self:Self,tag:V,amount:i64)->i64 {self.value=self.value.wrapping_add(advance(amount));self.value}
+}
+original:=Item {value:7_i64}
+fn make()->Lens {original}
+fn reset()->void {count=0_i64;original.value=7_i64}

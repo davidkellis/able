@@ -1,0 +1,9 @@
+fn make()->Future (i64|void) {
+ spawn {value:(i64|void):=7_i64;value}
+}
+fn read(task:Future (i64|void))->i64 {
+ (task.value() or {err=>raise err}) match {
+  case n:i64=>n
+  case void=>0_i64
+ }
+}

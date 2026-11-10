@@ -1,0 +1,32 @@
+package exec_06_12_32_utf8_byte_snapshots
+
+import able.kernel.{__able_String_to_builtin::decode,__able_String_from_builtin::encode}
+
+fn snapshot(n:i64)->Array u8 {
+  bytes:=[(65_i64+n%26_i64) as u8,195_u8,169_u8]
+  text:=decode(bytes)
+  bytes[0]=90_u8
+  result:=encode(text)
+  result
+}
+
+fn main() {
+  first:=snapshot(0_i64)
+  print(first[0]);print(first.size())
+  first[0]=88_u8
+  second:=snapshot(-2_i64)
+  print(second[0]);print(first[0])
+
+  text:=decode([66_u8,0_u8])
+  one:=encode(text)
+  one[0]=90_u8
+  two:=encode(text)
+  print(two[0]);print(two[1])
+
+  repeated:=decode([67_u8])
+  for index in 0...2 {
+    bytes:=encode(repeated)
+    print(bytes[0])
+    bytes[0]=0_u8
+  }
+}

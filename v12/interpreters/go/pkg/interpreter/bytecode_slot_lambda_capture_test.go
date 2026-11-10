@@ -65,6 +65,31 @@ func TestAnalyzeFrameLayoutRejectsCapturingLambda(t *testing.T) {
 	}
 }
 
+func TestLambdaAssignmentsCaptureExistingBindings(t *testing.T) {
+	for _, op := range []ast.AssignmentOperator{ast.AssignmentAssign, ast.AssignmentAdd} {
+		t.Run(string(op), func(t *testing.T) {
+			def := ast.Fn("f", nil, []ast.Statement{
+				ast.Assign(ast.ID("count"), ast.Int(1)),
+				ast.Assign(ast.ID("update"), ast.Lam(nil, ast.Block(
+					ast.AssignOp(op, ast.ID("count"), ast.Int(4)),
+					ast.ID("count"),
+				))),
+				ast.CallExpr(ast.ID("update")),
+				ast.ID("count"),
+			}, ast.Ty("i32"), nil, nil, false, false)
+			if analyzeFrameLayout(NewBytecode(), def) != nil {
+				t.Fatal("assignment to an outer binding must preserve its environment")
+			}
+			module := ast.Mod([]ast.Statement{def, ast.Call("f")}, nil, nil)
+			want := mustEvalModule(t, New(), module)
+			got := runBytecodeModule(t, module)
+			if !valuesEqual(got, want) {
+				t.Fatalf("captured assignment mismatch: got=%#v want=%#v", got, want)
+			}
+		})
+	}
+}
+
 func TestAnalyzeFrameLayoutLambdaParamShadowsOuterLocal(t *testing.T) {
 	def := ast.Fn(
 		"f",

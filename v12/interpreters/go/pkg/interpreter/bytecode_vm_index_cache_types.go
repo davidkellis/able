@@ -98,13 +98,15 @@ func bytecodeArrayReceiverForIndexCache(value runtime.Value) (*runtime.ArrayValu
 	case *runtime.ArrayValue:
 		return v, v != nil
 	case runtime.InterfaceValue:
-		if arr, ok := v.Underlying.(*runtime.ArrayValue); ok && arr != nil {
-			return arr, true
+		if v.Interface == nil && len(v.Methods) == 0 && len(v.SharedMethods) == 0 {
+			if array, ok := v.Underlying.(*runtime.ArrayValue); ok && array != nil {
+				return array, true
+			}
 		}
 	case *runtime.InterfaceValue:
-		if v != nil {
-			if arr, ok := v.Underlying.(*runtime.ArrayValue); ok && arr != nil {
-				return arr, true
+		if v != nil && v.Interface == nil && len(v.Methods) == 0 && len(v.SharedMethods) == 0 {
+			if array, ok := v.Underlying.(*runtime.ArrayValue); ok && array != nil {
+				return array, true
 			}
 		}
 	}

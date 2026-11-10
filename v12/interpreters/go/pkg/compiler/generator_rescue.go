@@ -193,6 +193,13 @@ func (g *generator) compileRescueExpression(ctx *compileContext, expr *ast.Rescu
 	lines = append(lines, fmt.Sprintf("if false { goto %s }", monitoredDoneLabel))
 	lines = append(lines, fmt.Sprintf("%s:", monitoredDoneLabel))
 	lines = append(lines, fmt.Sprintf("if %s != nil {", controlTemp))
+	returnTransfer, ok := g.lowerCapturedControlTransfer(ctx, controlTemp)
+	if !ok {
+		return nil, "", "", false
+	}
+	lines = append(lines, fmt.Sprintf("\tif %s.Kind == __ableControlReturn {", controlTemp))
+	lines = append(lines, indentLines(returnTransfer, 2)...)
+	lines = append(lines, "\t}")
 	lines = append(lines, fmt.Sprintf("\t%s := __able_control_value(%s)", subjectTemp, controlTemp))
 	lines = append(lines, fmt.Sprintf("\t_ = %s", subjectTemp))
 	lines = append(lines, fmt.Sprintf("\t%s := false", matchedTemp))

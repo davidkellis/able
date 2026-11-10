@@ -1,0 +1,7 @@
+{
+  "description": "Interface alias implementations and dependent signatures retain their defining package",
+  "expect": {
+    "stdout": ["7", "7", "17", "true", "false", "item"],
+    "exit": 0
+  }
+}

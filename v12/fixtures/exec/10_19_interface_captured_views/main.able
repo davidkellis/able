@@ -1,0 +1,16 @@
+package exec_10_19_interface_captured_views
+
+interface Left for T {fn tag(self:Self)->String;fn answer(self:Self)->String {self.tag()}}
+interface Right for T {fn tag(self:Self)->String;fn answer(self:Self)->String {self.tag()}}
+struct Cell {text:String}
+impl Left for Cell {fn tag(self:Self)->String {"left:"+self.text}}
+impl Right for Cell {fn tag(self:Self)->String {"right:"+self.text}}
+fn main() {
+  cell:=Cell {text:"one"}
+  left:Left:=cell
+  right:Right:=cell
+  print(left.answer());print(right.answer())
+  cell.text="two"
+  print(left.answer());print(right.answer())
+  print(left match {case item:Cell=>item.text,case _=>"wrong"})
+}

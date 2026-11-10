@@ -1,0 +1,7 @@
+{
+  "description": "Static safe bound callable capture, partials, void values, mutation, fields, flattening and nil argument skipping",
+  "expect": {
+    "stdout": ["receiver", "captured", "read", "13", "true", "29", "true", "-1", "26", "17", "read", "17"],
+    "exit": 0
+  }
+}

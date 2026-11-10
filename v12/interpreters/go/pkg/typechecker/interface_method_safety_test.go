@@ -110,7 +110,7 @@ func TestInterfaceValueMemberRejectsStaticOnlySelfSignature(t *testing.T) {
 		},
 	}
 	checker := New()
-	checker.global.Define("DuplicatePair", iface)
+	checker.global.DefineType("DuplicatePair", iface)
 	env := checker.global.Extend()
 	env.Define("value", iface)
 
@@ -139,7 +139,7 @@ func TestInterfaceValueMemberAllowsExactSelfResult(t *testing.T) {
 		},
 	}
 	checker := New()
-	checker.global.Define("Clone", iface)
+	checker.global.DefineType("Clone", iface)
 	env := checker.global.Extend()
 	env.Define("value", iface)
 
@@ -171,7 +171,7 @@ func TestInterfaceTypeNamespaceDoesNotApplyDynamicSafety(t *testing.T) {
 		},
 	}
 	checker := New()
-	checker.global.Define("DuplicatePair", iface)
+	checker.global.DefineType("DuplicatePair", iface)
 	env := checker.global.Extend()
 
 	diags, inferred := checker.checkMemberAccessWithOptions(

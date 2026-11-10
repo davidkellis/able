@@ -86,6 +86,7 @@ type executionFrame struct {
 	patternSite   uint32
 	patternClause uint32
 	patternReady  bool
+	liveBindings  int
 }
 
 // Executor is an opt-in whole-instance evaluator. Construction decodes and

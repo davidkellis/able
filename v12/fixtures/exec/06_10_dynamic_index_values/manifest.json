@@ -1,0 +1,41 @@
+{
+  "description": "Dynamic indexed reads, stored callable snapshots, nominal Index, higher-order calls and partial captures",
+  "expect": {
+    "stdout": [
+      "3",
+      "7",
+      "11",
+      "index 99 out of bounds for length 2",
+      "13",
+      "new",
+      "5",
+      "true",
+      "get",
+      "7",
+      "get",
+      "true",
+      "get",
+      "handled:missing",
+      "get",
+      "getter raised",
+      "0",
+      "3",
+      "8",
+      "27",
+      "3",
+      "5",
+      "3",
+      "5",
+      "8",
+      "99",
+      "7",
+      "7",
+      "14",
+      "7",
+      "9",
+      "702"
+    ],
+    "exit": 0
+  },
+  "executor": "goroutine"
+}

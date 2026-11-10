@@ -1,0 +1,6 @@
+fn add(left:i64,right:i64)->i64 {left+right}
+fn step(n:i64)->i64 {
+  partial:=n |> add
+  adjusted:=partial(3_i64)
+  adjusted |> (@*2_i64)
+}

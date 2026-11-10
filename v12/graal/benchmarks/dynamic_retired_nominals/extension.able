@@ -1,0 +1,9 @@
+fn total(count:i64)->i64 {
+ state.value=0_i64
+ index:=0_i64
+ while index < count {
+   alias.value+=index+7_i64
+   index+=1_i64
+ }
+ state.value
+}

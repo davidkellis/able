@@ -1,0 +1,16 @@
+{
+  "description": "Compact comparisons share angle tokens with generic calls; explicit generic spacing and spawned call chains retain their AST and behavior",
+  "expect": {
+    "stdout": [
+      "10",
+      "true",
+      "true",
+      "true",
+      "true",
+      "7",
+      "11"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "description": "Definition completion returns actual void and continues through propagation without an or handler",
+  "expect": {"result": {"kind": "bool", "value": true}},
+  "entry": "module.json"
+}

@@ -1,0 +1,14 @@
+{
+  "description": "Parameterized interface argument constraints survive default/generic/Self-return slots, signatures and generic function inference across modules.",
+  "expect": {
+    "stdout": [
+      "14",
+      "18",
+      "14",
+      "18",
+      "14",
+      "18"
+    ],
+    "exit": 0
+  }
+}

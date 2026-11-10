@@ -1,0 +1,5 @@
+package a
+import interface_joins_fixture.contracts.{Key,Left,lens}
+impl Left for Key {fn left(self:Self)->bool {true}}
+fn extra<T:Left>(value:T)->T {value}
+fn view() {lens(extra(Key {value:7_i64}))}

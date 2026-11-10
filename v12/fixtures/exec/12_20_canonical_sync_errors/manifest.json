@@ -1,0 +1,30 @@
+{
+  "description": "Canonical synchronization errors preserve declared empty payload identity, messages and causes across raw, typed and await kernel boundaries",
+  "expect": {
+    "stdout": [
+      "nil",
+      "nil channel",
+      "true",
+      "closed",
+      "channel already closed",
+      "true",
+      "send",
+      "send on closed channel",
+      "true",
+      "unlock",
+      "unlock of unlocked mutex",
+      "true",
+      "send",
+      "send on closed channel",
+      "true",
+      "unlock",
+      "unlock of unlocked mutex",
+      "true",
+      "send",
+      "9",
+      "nil channel",
+      "true"
+    ],
+    "exit": 0
+  }
+}

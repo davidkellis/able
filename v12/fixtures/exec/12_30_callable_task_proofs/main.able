@@ -1,0 +1,14 @@
+package callable_task_proofs
+
+fn main()->void{
+ p:=dyn.def_package("proof.relink.producer")or{e=>raise e}
+ p.def("import able.kernel.{Channel};gate:Channel i32:=Channel.new(1);fn make()->(i64->i64){fn(n:i64)->i64{n.wrapping_add(1_i64)}};fn release()->void{gate.send(1)}")or{e=>raise e}
+ q:=dyn.def_package("proof.relink.consumer")or{e=>raise e}
+ q.def("fn run(block:bool)->void{dynimport proof.relink.producer.{make,release};f:=make();task:=spawn f(7_i64);if block{print(task.status()match{case Pending=>true,case _=>false});release()};print(task.value()or{e=>raise e})}")or{e=>raise e}
+ dynimport proof.relink.consumer.{run}
+ run(false)
+ p.def("fn make()->(i64->i64){fn(n:i64)->i64{gate.receive();n.wrapping_add(100_i64)}}")or{e=>raise e}
+ run(true)
+ p.def("fn make()->(i64->i64){fn(n:i64)->i64{n.wrapping_add(2_i64)}}")or{e=>raise e}
+ run(false)
+ }

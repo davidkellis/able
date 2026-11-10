@@ -1,0 +1,25 @@
+{
+  "description": "Dynamic nominal Add/Neg protocols, indexed updates, returned/raised Errors and callable results/arguments",
+  "expect": {
+    "stdout": [
+      "9",
+      "-7",
+      "12",
+      "9",
+      "9",
+      "7",
+      "18",
+      "9",
+      "missing",
+      "41",
+      "42",
+      "missing",
+      "missing",
+      "12",
+      "13",
+      "17"
+    ],
+    "exit": 0
+  },
+  "executor": "goroutine"
+}

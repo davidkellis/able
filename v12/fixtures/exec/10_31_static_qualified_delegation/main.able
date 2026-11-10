@@ -1,0 +1,6 @@
+interface Factory {fn zero()->Self}
+struct Item {value:i32}
+methods Item {fn zero()->Item {Item {value:3}}}
+impl Factory for Item {fn zero()->Self {Item.zero()}}
+fn construct<T:Factory>()->T {T.zero()}
+fn main() {print(Item.zero().value);print(construct<Item>().value)}

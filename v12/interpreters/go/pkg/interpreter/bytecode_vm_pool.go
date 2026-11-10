@@ -36,6 +36,7 @@ func (vm *bytecodeVM) resetForRun(interp *Interpreter, env *runtime.Environment)
 	vm.runtimeDataCacheKnown = false
 	vm.ip = 0
 	vm.currentProgram = nil
+	vm.expressionReturnType = nil
 	vm.bytecodeProgramEntryPending = false
 	vm.activeLookup = bytecodeActiveLookupProgramState{}
 	vm.i32RegisterProgram = nil

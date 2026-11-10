@@ -72,7 +72,7 @@ func (executor *Executor) makeIterator(
 			if err != nil {
 				return executionValue{}, err
 			}
-			frame.bindings[register] = binding
+			frame.setBinding(register, binding)
 		}
 		bindings[index] = binding
 	}

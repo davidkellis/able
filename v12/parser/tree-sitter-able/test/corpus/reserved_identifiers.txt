@@ -1,0 +1,21 @@
+==================
+Reserved loop cannot name a function
+:skip
+==================
+
+fn loop(n:i64)->i64 {n}
+
+---
+
+(source_file)
+
+==================
+Reserved spawn cannot name a parameter
+:skip
+==================
+
+fn work(spawn:i64)->i64 {1}
+
+---
+
+(source_file)

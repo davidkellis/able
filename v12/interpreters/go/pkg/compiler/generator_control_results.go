@@ -20,20 +20,30 @@ func (g *generator) controlTransferLines(ctx *compileContext, controlExpr string
 			transfer,
 		}, true
 	}
+	var prefix []string
+	returns := ctx.handlingPropagationReturn && scopeUsesPropagation(ctx)
+	if returns {
+		// Control construction can adapt a user Error; evaluate it once.
+		controlTemp := ctx.newTemp()
+		prefix = []string{fmt.Sprintf("%s := %s", controlTemp, controlExpr)}
+		controlExpr = controlTemp
+	}
 	if ctx.controlMode == compileControlModeNativeCall {
-		return []string{
-			fmt.Sprintf("return nil, __able_control_to_error(__able_runtime, callCtx, %s)", controlExpr),
-		}, true
+		if returns {
+			prefix = append(prefix, fmt.Sprintf("if %s != nil && %s.Kind == __ableControlReturn { return __able_control_value(%s), nil }", controlExpr, controlExpr, controlExpr))
+		}
+		return append(prefix, fmt.Sprintf("return nil, __able_control_to_error(__able_runtime, callCtx, %s)", controlExpr)), true
 	}
 	if ctx.controlMode == compileControlModeErrorOnly {
-		return []string{
+		return append(prefix, []string{
 			fmt.Sprintf("return __able_control_to_error(__able_runtime, nil, %s)", controlExpr),
-		}, true
+		}...), true
 	}
 	if ctx.controlMode == compileControlModeRuntimeValueError {
-		return []string{
-			fmt.Sprintf("return nil, __able_control_to_error(__able_runtime, nil, %s)", controlExpr),
-		}, true
+		if returns {
+			prefix = append(prefix, fmt.Sprintf("if %s != nil && %s.Kind == __ableControlReturn { return __able_control_value(%s), nil }", controlExpr, controlExpr, controlExpr))
+		}
+		return append(prefix, fmt.Sprintf("return nil, __able_control_to_error(__able_runtime, nil, %s)", controlExpr)), true
 	}
 	if ctx.returnType == "" {
 		ctx.setReason("missing control return type")
@@ -44,7 +54,14 @@ func (g *generator) controlTransferLines(ctx *compileContext, controlExpr string
 		ctx.setReason("missing control return zero value")
 		return nil, false
 	}
-	return []string{fmt.Sprintf("return %s, %s", zeroExpr, controlExpr)}, true
+	if returns {
+		lines, ok := g.propagatedControlReturnLines(ctx, controlExpr)
+		if !ok {
+			return nil, false
+		}
+		prefix = append(prefix, lines...)
+	}
+	return append(prefix, fmt.Sprintf("return %s, %s", zeroExpr, controlExpr)), true
 }
 
 func (g *generator) controlCheckLines(ctx *compileContext, controlExpr string) ([]string, bool) {
@@ -87,7 +104,10 @@ func (g *generator) nilPropagationReturnLines(ctx *compileContext) ([]string, bo
 		}
 		return nil, false
 	}
-	return []string{fmt.Sprintf("return %s, nil", expr)}, true
+	if !scopeUsesPropagation(ctx) || ctx.controlCaptureVar == "" {
+		return []string{fmt.Sprintf("return %s, nil", expr)}, true
+	}
+	return g.propagationReturnLines(ctx, "runtime.NilValue{}", "runtime.NilValue")
 }
 
 func (g *generator) nilPropagationTypeMismatchLines(ctx *compileContext) ([]string, bool) {

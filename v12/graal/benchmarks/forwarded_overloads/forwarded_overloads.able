@@ -1,0 +1,12 @@
+struct Offset {value:i64}
+fn choose(v:i64,cb:fn(i64)->bool)->bool{cb(v)}
+fn choose<R>(v:i64,cb:fn(i64)->R)->R{cb(v)}
+fn relay(v:i64,cb){choose(v,cb)}
+fn step(count:i64)->i64 {
+ if count < 0_i64 || count > 1000000_i64 {raise "count out of range"}
+ offset:=Offset{value:7_i64}
+ saved:=fn(v){v+offset.value}
+ total:=0_i64;index:=0_i64
+ while index < count {total+=relay(index,saved);index+=1_i64}
+ total
+}

@@ -1,0 +1,11 @@
+import able.kernel.{Channel}
+import able.concurrency.{Await}
+
+gate:Channel i64=Channel.new(1)
+
+fn step(n:i64)->i64 {
+  if n%2_i64==0_i64 {gate.send(n)}
+  receive:=fn(value:?i64)->i64 {(value or {raise "closed"})+1_i64}
+  fallback:=fn()->i64 {n+2_i64}
+  await [gate.await_receive(receive),Await.default(fallback)]
+}

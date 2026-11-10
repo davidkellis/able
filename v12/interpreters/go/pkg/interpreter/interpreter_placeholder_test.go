@@ -196,7 +196,7 @@ func TestPipeRhsMustBeCallableWithoutTopic(t *testing.T) {
 	}
 }
 
-func TestPipeImplicitMethodShorthand(t *testing.T) {
+func TestPipePlaceholderCallsShorthandMethod(t *testing.T) {
 	interp := New()
 	module := ast.Mod([]ast.Statement{
 		ast.StructDef(
@@ -240,12 +240,12 @@ func TestPipeImplicitMethodShorthand(t *testing.T) {
 				nil,
 			),
 		),
-		ast.Bin("|>", ast.ID("item"), ast.ImplicitMember("increment")),
+		ast.Bin("|>", ast.ID("item"), ast.CallExpr(ast.Member(ast.NewPlaceholderExpression(nil), "increment"))),
 	}, nil, nil)
 
 	result, _, err := interp.EvaluateModule(module)
 	if err != nil {
-		t.Fatalf("pipe implicit method failed: %v", err)
+		t.Fatalf("pipe placeholder method failed: %v", err)
 	}
 	intResult, ok := result.(runtime.IntegerValue)
 	if !ok {

@@ -53,9 +53,16 @@ func (vm *bytecodeVM) tryCallDirectFunctionValue(callee runtime.Value, args []ru
 	if !ok || fn == nil {
 		return nil, false, nil
 	}
+	provided := len(args)
+	if hasInjectedReceiver {
+		provided++
+	}
+	if provided < minArgsForFunctionValue(fn) {
+		return nil, false, nil
+	}
 	evalArgs := vm.prepareResolvedFunctionCallArgsWithOptionalReceiver(
 		args,
-		bytecodeCallTargetNeedsStableArgs(callee),
+		bytecodeCallTargetNeedsStableArgs(callee) || hasInjectedReceiver,
 		injectedReceiver,
 		hasInjectedReceiver,
 	)
@@ -95,10 +102,17 @@ func (vm *bytecodeVM) tryCallDirectFunctionValueFromStack(callee runtime.Value, 
 	if !ok || fn == nil {
 		return nil, false, nil
 	}
+	provided := argCount
+	if hasInjectedReceiver {
+		provided++
+	}
+	if provided < minArgsForFunctionValue(fn) {
+		return nil, false, nil
+	}
 	args := vm.stackValues(argBase, argBase+argCount)
 	evalArgs := vm.prepareResolvedFunctionCallArgsWithOptionalReceiver(
 		args,
-		bytecodeCallTargetNeedsStableArgs(callee),
+		bytecodeCallTargetNeedsStableArgs(callee) || hasInjectedReceiver,
 		injectedReceiver,
 		hasInjectedReceiver,
 	)

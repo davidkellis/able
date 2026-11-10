@@ -1,0 +1,2 @@
+fn choose(task:Future bool)->Future bool {task}
+fn read(task:Future i32)->Future i32 {task}

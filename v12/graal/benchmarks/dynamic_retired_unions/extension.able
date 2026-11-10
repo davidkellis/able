@@ -1,0 +1,14 @@
+fn total(count:i64)->i64 {
+ state match {
+   case payload:Counter i64 => {
+     payload.value=0_i64
+     index:=0_i64
+     while index < count {
+       payload.value+=index+7_i64
+       index+=1_i64
+     }
+     payload.value
+   },
+   case _ => -1_i64
+ }
+}

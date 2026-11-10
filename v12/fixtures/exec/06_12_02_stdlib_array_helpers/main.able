@@ -5,12 +5,12 @@ import able.core.errors.{IndexError}
 
 ## Semantics: Array helpers expose size/push/pop/get/set/clear with bounds checks.
 
-fn main() -> void {
+fn check_array_helpers() -> !void {
   arr := [1, 2]
   print(`size ${arr.size()}`)
 
   arr.set(0, 5) match {
-    case nil => print(`set ${arr[0]!}`),
+    case void => print(`set ${arr[0]!}`),
     case _: IndexError => print("set error")
   }
 
@@ -30,7 +30,7 @@ fn main() -> void {
 
   arr.set(99, 10) match {
     case _: IndexError => print("set error"),
-    case nil => print("set ok")
+    case void => print("set ok")
   }
 
   arr.clear()
@@ -40,4 +40,9 @@ fn main() -> void {
     case nil => print("pop nil"),
     case value: i32 => print(`pop ${value}`)
   }
+  void
+}
+
+fn main() -> void {
+  check_array_helpers() or { err => raise err }
 }

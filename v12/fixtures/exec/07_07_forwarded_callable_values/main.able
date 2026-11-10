@@ -1,0 +1,15 @@
+interface Apply A R for Self{fn apply(self:Self,value:A)->R};struct Handler0;impl Apply (fn(i64)->i64) i64 for Handler0{fn apply(self:Self,value:fn(i64)->i64)->i64{value(347_i64)}};struct Holder0{action:Handler0};methods Holder0{fn action(self:Self,cb:fn(bool)->i64)->i64{cb(true)}};fn relay0(holder:Holder0,cb){holder.action(cb)};fn main0(){print(relay0(Holder0{action:Handler0},fn(v){v+2_i64}))}
+struct Handler1;impl Apply (fn(i64)->i64) i64 for Handler1{fn apply(self:Self,value:fn(i64)->i64)->i64{value(351_i64)}};fn relay1(action:Handler1,cb){action(cb)};fn main1(){print(relay1(Handler1,fn(v){v+2_i64}))}
+struct Holder2 F{action:F};fn relay2(holder,cb){holder.action(357_i64,cb)};fn main2(){holder:=Holder2{action:fn<T,R>(v:T,cb:fn(T)->R)->R{cb(v)}};print(relay2(holder,fn(v){v+2_i64}))}
+struct Holder3{action:?(fn(fn(i64)->i64)->i64)};fn relay3(holder:Holder3,cb){(holder.action or {raise "missing"})(cb)};fn main3(){holder:=Holder3{action:fn(cb:fn(i64)->i64)->i64{cb(365_i64)}};print(relay3(holder,fn(v){v+2_i64}))}
+struct Holder4{action:fn(fn(i64)->i64)->i64};fn relay4(holder:?Holder4,cb){holder?.action(cb) or {0_i64}};fn main4(){holder:=Holder4{action:fn(cb:fn(i64)->i64)->i64{cb(371_i64)}};print(relay4(holder,fn(v){v+2_i64}));print(relay4(nil,fn(v){v+2_i64}))}
+fn wrapped_run()->!i64{p:=dyn.def_package("probe.callables")!;p.def("struct Holder{action:?(fn(fn(i64)->i64)->i64)};fn relay(holder:Holder,cb){holder.action(cb)};fn run(){holder:=Holder{action:fn(cb:fn(i64)->i64)->i64{cb(377_i64)}};print(relay(holder,fn(v){v+2_i64}))}")!;dynimport probe.callables.{run};run();0_i64}
+
+fn main(){
+ main0()
+ main1()
+ main2()
+ main3()
+ main4()
+ wrapped_run()!
+}

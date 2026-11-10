@@ -1,0 +1,7 @@
+{
+  "description": "Loop and breakpoint values retain bare breaks, normal unit completion and cleanup transfers",
+  "expect": {
+    "stdout": ["3", "6", "nil", "void", "1", "2", "12", "void", "nil", "cleanup", "done"],
+    "exit": 0
+  }
+}

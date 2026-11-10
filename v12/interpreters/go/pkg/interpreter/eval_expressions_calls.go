@@ -55,6 +55,11 @@ func (i *Interpreter) coerceReturnValue(returnType ast.TypeExpression, value run
 	if !returnTypeHasAlias && isVoidTypeExpr(returnType) {
 		return runtime.VoidValue{}, nil
 	}
+	var err error
+	value, err = i.futureValueForExpectedType(returnType, value, env)
+	if err != nil {
+		return nil, err
+	}
 	if !returnTypeHasAlias {
 		if coerced, ok, err := i.tryFastSimpleTypeCoercion(returnType, value); ok {
 			return coerced, err
@@ -243,13 +248,13 @@ func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.V
 		missingOptional := optionalLast && len(args) == expectedArgs-1
 		receiver, hasReceiver := resolveMethodSetReceiver(decl, args)
 		if hasReceiver {
-			if err := i.enforceMethodSetConstraints(fn, receiver); err != nil {
+			if err := i.enforceMethodSetConstraints(fn, receiver, env); err != nil {
 				return nil, err
 			}
 		}
 		needsCallLocalTypeBindings := hasReceiver && callPlan.callLocalUsed
 		if call != nil && len(decl.GenericParams) > 0 && callPlan.hasGenericConstraints {
-			if err := i.enforceGenericConstraintsIfAny(decl, call); err != nil {
+			if err := i.enforceGenericConstraintsIfAny(decl, call, env); err != nil {
 				return nil, err
 			}
 		}
@@ -334,7 +339,7 @@ func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.V
 			return nil, fmt.Errorf("Function '%s' expects %d arguments, got %d", name, paramCount, len(bindArgs))
 		}
 		if slotLayout != nil {
-			coercedArgs, mutated, err := invokeFunctionBindArgsForSlotLayout(i, fn, slotLayout, bindArgs, argsMutable)
+			coercedArgs, mutated, err := invokeFunctionBindArgsForSlotLayout(i, fn, env, slotLayout, bindArgs, argsMutable)
 			if err != nil {
 				return nil, err
 			}
@@ -365,17 +370,23 @@ func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.V
 					bindArgs[idx] = coerced
 				}
 				if bindSimpleIdentifierPatternIntoEnv(localEnv, param.Name, arg) {
+					i.rememberPatternBindingTypes(ast.TypedP(param.Name, param.ParamType), localEnv)
 					continue
 				}
 				if err := i.assignPattern(param.Name, arg, localEnv, true, nil); err != nil {
 					return nil, err
 				}
+				i.rememberPatternBindingTypes(ast.TypedP(param.Name, param.ParamType), localEnv)
 			}
 		}
 		localEnv = i.asyncCallableEnv(localEnv, env)
 		if slotLayoutUsesImplicitReceiver(slotLayout, hasImplicit) {
 			state := i.stateFromEnv(localEnv)
-			state.pushImplicitReceiver(implicitReceiver)
+			if slotLayout == nil {
+				state.pushImplicitReceiverForCall(implicitReceiver, localEnv, decl)
+			} else {
+				state.pushImplicitReceiver(implicitReceiver)
+			}
 			defer state.popImplicitReceiver()
 		}
 		if thunk, ok := fn.Bytecode.(CompiledThunk); ok && thunk != nil {
@@ -463,7 +474,7 @@ func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.V
 			}
 			return nil, fmt.Errorf("bytecode missing for function %s", name)
 		}
-		result, err := i.evaluateBlock(decl.Body, localEnv)
+		result, err := i.evaluateCallableBody(decl.Body, decl.ReturnType, localEnv)
 		if err != nil {
 			if ret, ok := err.(returnSignal); ok {
 				retVal := ret.value
@@ -486,6 +497,9 @@ func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.V
 		}
 		return i.coerceCallableReturnValue(fn, decl.ReturnType, result, localEnv)
 	case *ast.LambdaExpression:
+		if count := len(decl.Params); count > 0 && len(args) == count-1 && isNullableParam(decl.Params[count-1]) {
+			args = append(append([]runtime.Value(nil), args...), runtime.NilValue{})
+		}
 		callPlan := i.functionRuntimeGenericBindingPlan(fn)
 		if call != nil {
 			if len(decl.GenericParams) > 0 {
@@ -495,7 +509,7 @@ func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.V
 			}
 		}
 		if call != nil && len(decl.GenericParams) > 0 && callPlan.hasGenericConstraints {
-			if err := i.enforceGenericConstraintsIfAny(decl, call); err != nil {
+			if err := i.enforceGenericConstraintsIfAny(decl, call, env); err != nil {
 				return nil, err
 			}
 		}
@@ -542,7 +556,7 @@ func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.V
 			hasImplicit = true
 		}
 		if slotLayout != nil {
-			coercedArgs, _, err := invokeFunctionBindArgsForSlotLayout(i, fn, slotLayout, bindArgs, argsMutable)
+			coercedArgs, _, err := invokeFunctionBindArgsForSlotLayout(i, fn, env, slotLayout, bindArgs, argsMutable)
 			if err != nil {
 				return nil, err
 			}
@@ -553,17 +567,23 @@ func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.V
 					return nil, fmt.Errorf("lambda parameter %d is nil", idx)
 				}
 				if bindSimpleIdentifierPatternIntoEnv(localEnv, param.Name, bindArgs[idx]) {
+					i.rememberPatternBindingTypes(ast.TypedP(param.Name, param.ParamType), localEnv)
 					continue
 				}
 				if err := i.assignPattern(param.Name, bindArgs[idx], localEnv, true, nil); err != nil {
 					return nil, err
 				}
+				i.rememberPatternBindingTypes(ast.TypedP(param.Name, param.ParamType), localEnv)
 			}
 		}
 		localEnv = i.asyncCallableEnv(localEnv, env)
 		if slotLayoutUsesImplicitReceiver(slotLayout, hasImplicit) {
 			state := i.stateFromEnv(localEnv)
-			state.pushImplicitReceiver(implicitReceiver)
+			if slotLayout == nil {
+				state.pushImplicitReceiverForCall(implicitReceiver, localEnv, decl)
+			} else {
+				state.pushImplicitReceiver(implicitReceiver)
+			}
 			defer state.popImplicitReceiver()
 		}
 		if i.execMode == execModeBytecode {
@@ -608,7 +628,7 @@ func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.V
 			}
 			return nil, fmt.Errorf("bytecode missing for lambda")
 		}
-		result, err := i.evaluateExpression(decl.Body, localEnv)
+		result, err := i.evaluateCallableBody(decl.Body, decl.ReturnType, localEnv)
 		if err != nil {
 			if ret, ok := err.(returnSignal); ok {
 				retVal := ret.value
@@ -680,6 +700,14 @@ func (i *Interpreter) callCallableValueWithOptionalInjectedReceiver(callee runti
 		return nil, fmt.Errorf("call target missing function value")
 	}
 	switch fn := callee.(type) {
+	case runtime.BoundMethodValue:
+		if dynamicMethodReferenceValue(fn.Method) {
+			return i.callCallableValueWithOptionalInjectedReceiver(fn.Method, args, env, call, argsMutable, fn.Receiver, true)
+		}
+	case *runtime.BoundMethodValue:
+		if fn != nil && dynamicMethodReferenceValue(fn.Method) {
+			return i.callCallableValueWithOptionalInjectedReceiver(fn.Method, args, env, call, argsMutable, fn.Receiver, true)
+		}
 	case runtime.PartialFunctionValue:
 		merged := mergePartialCallArgs(fn.BoundArgs, args)
 		return i.callCallableValueWithOptionalInjectedReceiver(fn.Target, merged, env, call, false, injectedReceiver, hasInjectedReceiver)
@@ -826,12 +854,12 @@ func (i *Interpreter) callCallableValueWithOptionalInjectedReceiver(callee runti
 
 	if len(overloads) == 0 {
 		if applyMethod, err := i.findApplyMethod(callee); err == nil && applyMethod != nil {
-			bound := runtime.BoundMethodValue{Receiver: callee, Method: applyMethod}
+			bound := i.bindApplyMethod(callee, applyMethod)
 			return i.callCallableValueWithOptionalInjectedReceiver(bound, args, env, call, false, nil, false)
 		} else if err != nil {
 			return nil, err
 		}
-		return nil, fmt.Errorf("calling non-function value of kind %s (%T)", callee.Kind(), callee)
+		return nil, raiseSignal{value: runtime.ErrorValue{Message: fmt.Sprintf("calling non-function value of kind %s (%T)", callee.Kind(), callee)}}
 	}
 
 	if len(overloads) == 1 {
@@ -867,10 +895,6 @@ func (i *Interpreter) callCallableValueWithOptionalInjectedReceiver(callee runti
 }
 
 func (i *Interpreter) evaluatePipeExpression(subject runtime.Value, rhs ast.Expression, env *runtime.Environment) (runtime.Value, error) {
-	state := i.stateFromEnv(env)
-	state.pushImplicitReceiver(subject)
-	defer state.popImplicitReceiver()
-
 	if placeholderCallable, ok, err := i.tryBuildPlaceholderFunction(rhs, env); err != nil {
 		return nil, err
 	} else if ok {
@@ -897,13 +921,7 @@ func (i *Interpreter) evaluatePipeExpression(subject runtime.Value, rhs ast.Expr
 			}
 			argValues = append(argValues, val)
 		}
-		callArgs := argValues
-		switch calleeVal.(type) {
-		case runtime.BoundMethodValue, *runtime.BoundMethodValue, runtime.NativeBoundMethodValue, *runtime.NativeBoundMethodValue:
-			// Bound methods already capture the receiver.
-		default:
-			callArgs = append([]runtime.Value{subject}, argValues...)
-		}
+		callArgs := append([]runtime.Value{subject}, argValues...)
 		result, callErr := i.callCallableValue(calleeVal, callArgs, env, call)
 		if callErr != nil {
 			return nil, fmt.Errorf("pipe RHS must be callable: %w", callErr)
@@ -919,10 +937,7 @@ func (i *Interpreter) evaluatePipeExpression(subject runtime.Value, rhs ast.Expr
 		return nil, err
 	}
 	callArgs := []runtime.Value{subject}
-	switch rhsVal.(type) {
-	case runtime.BoundMethodValue, *runtime.BoundMethodValue, runtime.NativeBoundMethodValue, *runtime.NativeBoundMethodValue:
-		callArgs = nil
-	}
+
 	result, err := i.callCallableValue(rhsVal, callArgs, env, nil)
 	if err != nil {
 		return nil, fmt.Errorf("pipe RHS must be callable: %w", err)
@@ -949,9 +964,9 @@ func (i *Interpreter) evaluateIteratorLiteral(expr *ast.IteratorLiteral, env *ru
 	if bindingName != "gen" {
 		iterEnv.DefineWithoutMerge("gen", controller)
 	}
-	return runtime.NewIteratorValueWithRaw(func() (runtime.RawValue, bool, error) {
+	return runtime.NewIteratorValueWithRawError(func() (runtime.RawValue, bool, error) {
 		return instance.nextRaw()
-	}, instance.close), nil
+	}, instance.closeWithError), nil
 }
 
 func (i *Interpreter) evaluateLambdaExpression(expr *ast.LambdaExpression, env *runtime.Environment) (runtime.Value, error) {

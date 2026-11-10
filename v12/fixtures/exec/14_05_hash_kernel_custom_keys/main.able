@@ -1,0 +1,16 @@
+import able.kernel.{HashMap,Hash,Eq,Hasher}
+hash_calls:=0_i64;eq_calls:=0_i64
+struct Key {value:i64}
+methods Key {
+ fn hash(self:Self,state:Hasher)->void {raise "inherent hash selected"}
+ fn eq(self:Self,other:Self)->bool {false}
+}
+impl Eq for Key {fn eq(self:Self,other:Self)->bool {eq_calls=eq_calls+1;self.value==other.value}}
+impl Hash for Key {fn hash(self:Self,state:Hasher)->void {hash_calls=hash_calls+1;state.write_u8(1_u8)}}
+fn main() {
+ map:HashMap Key i64:=HashMap.new();map.raw_set(Key {value:1_i64},7_i64);map.raw_set(Key {value:2_i64},9_i64)
+ print(map.raw_get(Key {value:1_i64}));print(map.raw_get(Key {value:2_i64}));print(map.raw_size())
+ before_hash:=hash_calls;before_eq:=eq_calls;copy:=map.raw_clone();print(hash_calls==before_hash);print(eq_calls==before_eq)
+ copy.raw_set(Key {value:1_i64},11_i64);print(map.raw_get(Key {value:1_i64}));print(copy.raw_get(Key {value:1_i64}))
+ total:=0_i64;map.raw_for_each(fn(key:Key,value:i64)->void {total=total+key.value+value});print(total)
+}

@@ -1,0 +1,14 @@
+package exec_07_05_partial_callable_capture
+
+fn add(a:i32,b:i32)->i32 {a+b}
+fn subtract(a:i32,b:i32)->i32 {a-b}
+fn mark(label:String,value:i32)->i32 {print(label);value}
+fn choose()->(i32,i32)->i32 {print("callee");add}
+fn main(){
+ add(1)
+ value:=2; partial:=add(value);value=99
+ print(partial(3));print(partial(4));print(add()(2,3));print(add(3)(4))
+ callback:(i32,i32)->i32:=add
+ saved:=callback(mark("argument",4));callback=subtract;print(saved(3))
+ ordered:=choose()(mark("supplied",5));print(ordered(6));print(ordered(7))
+}

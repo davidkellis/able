@@ -1,0 +1,8 @@
+{
+  "description": "Open Error returns preserve failure in !void and equivalent alias/union contracts; a later void replacement remains successful.",
+  "expect": {
+    "stdout": ["true", "true", "true", "true", "true", "true"],
+    "stderr": [],
+    "exit": 0
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "description": "Implicit members follow the lexical first-parameter binding after reassignment, through aliases, shadowing and captured writes",
+  "expect": {
+    "stdout": [
+      "9",
+      "11",
+      "3",
+      "99",
+      "11",
+      "11",
+      "7",
+      "13",
+      "17"
+    ],
+    "exit": 0
+  }
+}

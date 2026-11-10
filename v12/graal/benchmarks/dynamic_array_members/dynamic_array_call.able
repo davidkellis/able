@@ -1,0 +1,13 @@
+fn step(count:i64)->i64{
+ dynimport bench.array_provider.{make}
+ a:=make()
+ 
+ total:=0_i64;index:=0_i64
+ while index < count{
+  a.push(index)
+  value:=a.pop()or{e=>raise e}
+  total=total.wrapping_add(value)
+  index+=1_i64
+ }
+ total
+}

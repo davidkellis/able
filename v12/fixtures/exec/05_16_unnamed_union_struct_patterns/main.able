@@ -1,0 +1,42 @@
+package exec_05_16_unnamed_union_struct_patterns
+
+struct Left {value:i32,extra:bool}
+struct Right {value:String}
+struct Other {code:i32}
+union Choice = Left | Right | Other | nil
+
+fn read(item:Choice)->String {
+  item match {case {value} => `${value}`,case _ => "missing"}
+}
+
+fn guarded(item:Choice)->String {
+  item match {
+    case {value} if false => "bad",
+    case {value} => `${value}`,
+    case _ => "missing",
+  }
+}
+
+struct Box T {value:T}
+union Boxes = Box i32 | Box String
+fn generic(item:Boxes)->String {item match {case {value} => `${value}`}}
+
+struct Pair {i32,String}
+struct Duo {String,i32}
+union Pairs = Pair | Duo | i32
+fn positional(item:Pairs)->String {
+  item match {case {first,second} => `${first}/${second}`,case _ => "other"}
+}
+
+fn main()->void {
+  print(read(Left {value:7,extra:true}))
+  print(read(Right {value:"text"}))
+  print(read(Other {code:2}))
+  print(read(nil))
+  print(guarded(Right {value:"guarded"}))
+  print(generic(Box i32 {value:8}))
+  print(generic(Box String {value:"box"}))
+  print(positional(Pair {1,"a"}))
+  print(positional(Duo {"b",2}))
+  print(positional(3))
+}

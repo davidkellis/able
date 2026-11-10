@@ -65,6 +65,7 @@ func bytecodeCallMemberInstructionForName(name string, argCount int, node ast.No
 }
 
 type bytecodeLoweringContext struct {
+	lexicalMemberNames        map[string]bool
 	instructions              []bytecodeInstruction
 	scopeDepth                int
 	scopeStack                []bytecodeLexicalScope
@@ -72,9 +73,11 @@ type bytecodeLoweringContext struct {
 	allowPlaceholderLambda    bool
 	frameLayout               *bytecodeFrameLayout // non-nil = slot mode
 	definitionEnv             *runtime.Environment
+	inferenceFacts            bytecodeInferenceFacts
 	slotScopes                []map[string]int   // scope stack for slot lookups
 	implicitSlotScopes        []map[string]int   // runtime-guarded `=` local slots
 	slotKinds                 []bytecodeCellKind // typed-cell kind by slot while lowering
+	slotBindingTypes          map[int]ast.TypeExpression
 	slotSimpleChecks          []bytecodeSimpleTypeCheck
 	collectScalarProofs       bool
 	scalarProofChecks         []bytecodeSimpleTypeCheck
@@ -119,6 +122,7 @@ func (i *Interpreter) lowerModuleToBytecode(module *ast.Module) (*bytecodeProgra
 		return nil, fmt.Errorf("bytecode lowering module is nil")
 	}
 	ctx := &bytecodeLoweringContext{
+		inferenceFacts:         i.runtimeInferenceFactsSnapshot(),
 		instructions:           make([]bytecodeInstruction, 0, len(module.Body)*2),
 		allowPlaceholderLambda: true,
 		collectScalarProofs:    i != nil && i.bytecodeStatsEnabled,
@@ -157,6 +161,7 @@ func (i *Interpreter) lowerExpressionToBytecodeWithOptions(expr ast.Expression, 
 	}
 	i.recordBytecodeExpressionCacheMiss()
 	ctx := &bytecodeLoweringContext{
+		inferenceFacts:         i.runtimeInferenceFactsSnapshot(),
 		instructions:           make([]bytecodeInstruction, 0, 4),
 		allowPlaceholderLambda: allowPlaceholderLambda,
 		collectScalarProofs:    i != nil && i.bytecodeStatsEnabled,
@@ -180,6 +185,7 @@ func (i *Interpreter) lowerBlockExpressionToBytecode(block *ast.BlockExpression,
 		return nil, fmt.Errorf("bytecode lowering block is nil")
 	}
 	ctx := &bytecodeLoweringContext{
+		inferenceFacts:         i.runtimeInferenceFactsSnapshot(),
 		instructions:           make([]bytecodeInstruction, 0, len(block.Body)*2),
 		allowPlaceholderLambda: allowPlaceholderLambda,
 		collectScalarProofs:    i != nil && i.bytecodeStatsEnabled,

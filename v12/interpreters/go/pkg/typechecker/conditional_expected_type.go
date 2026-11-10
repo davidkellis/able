@@ -64,6 +64,9 @@ func (c *Checker) typeAssignableInExpectedContext(actual, expected Type) bool {
 	if actual == nil || isUnknownType(actual) {
 		return true
 	}
+	if success, ok := resultSuccessType(expandAliasForUnion(expected)); ok {
+		return c.resultMemberAssignable(actual, success)
+	}
 	if typeAssignable(actual, expected) {
 		return true
 	}

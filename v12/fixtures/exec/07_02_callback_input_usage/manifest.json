@@ -1,0 +1,25 @@
+{
+  "description": "Monomorphic callback input inference from direct calls, forwarding, stored captures, nominal methods and partial contracts, including runtime definitions",
+  "expect": {
+    "stdout": [
+      "9",
+      "13",
+      "15",
+      "19",
+      "23",
+      "29",
+      "31",
+      "37",
+      "9",
+      "13",
+      "15",
+      "19",
+      "23",
+      "29",
+      "31",
+      "37"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

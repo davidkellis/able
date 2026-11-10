@@ -1,0 +1,4 @@
+gate:=__able_channel_new(1)
+struct Holder{task:Future i64}
+stored:=Holder{task:spawn{__able_channel_receive(gate);13_i64}}
+private fn retained()->Holder{stored}

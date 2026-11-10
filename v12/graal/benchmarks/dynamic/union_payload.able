@@ -1,0 +1,11 @@
+union Scalar = i64 | bool
+fn select(n:i64)->Scalar {
+  if n % 5 == 0 { n % 2 == 0 } else { n }
+}
+fn step(n:i64)->i64 {
+  value := select(n)
+  value match {
+    case flag:bool => if flag { n + 1 } else { n + 2 },
+    case integer:i64 => integer + 3
+  }
+}

@@ -1,0 +1,5 @@
+import able.kernel.{HashMap,__able_hash_map_size}
+fn main() {
+ map:HashMap f64 i64:=HashMap.new()
+ do {map.raw_set(1.0,7_i64)} rescue {case err=>print(err.message())}
+}

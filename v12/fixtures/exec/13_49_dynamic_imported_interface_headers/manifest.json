@@ -1,0 +1,12 @@
+{
+  "description": "Dynamically imported interface and nominal declarations retain producer identity while concrete consumer methods and captured private dictionaries remain distinct",
+  "expect": {
+    "stdout": [
+      "7",
+      "900",
+      "11"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

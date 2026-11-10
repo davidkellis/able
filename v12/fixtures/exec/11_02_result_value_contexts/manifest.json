@@ -1,0 +1,15 @@
+{
+  "description": "Result arguments, tail and explicit returns accept every valid success or concrete Error alternative while retaining overload and indirect-call checking",
+  "expect": {
+    "stdout": [
+      "value 7",
+      "problem",
+      "value 11",
+      "value 13",
+      "Future failed: boom",
+      "result",
+      "value 7"
+    ],
+    "exit": 0
+  }
+}

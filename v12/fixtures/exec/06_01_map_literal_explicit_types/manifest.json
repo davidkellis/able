@@ -1,0 +1,15 @@
+{
+  "description": "06 01 map literal explicit types",
+  "expect": {
+    "stdout": [
+      "kvs",
+      "254",
+      "7",
+      "0",
+      "9",
+      "253",
+      "8"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,5 @@
+fn step(n: i64) -> i64 {
+  words := ["red", "blue", "é", "green", ""]
+  words[1] = words[2]
+  words[n % 5].len_bytes() + n
+}

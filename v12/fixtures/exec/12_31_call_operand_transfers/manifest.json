@@ -1,0 +1,27 @@
+{
+  "description": "Call operands transfer control without invoking the target; caller spawn preparation, cleanup, guarded joins and deferred task bodies retain scope",
+  "expect": {
+    "stdout": [
+      "first",
+      "second",
+      "stop",
+      "spawn",
+      "caller",
+      "prefix",
+      "cleanup",
+      "43",
+      "44",
+      "nil",
+      "safe",
+      "9",
+      "8",
+      "false",
+      "true",
+      "generic",
+      "7",
+      "9",
+      "dynamic"
+    ],
+    "exit": 0
+  }
+}

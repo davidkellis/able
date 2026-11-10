@@ -1,0 +1,13 @@
+type Values T = Array T
+methods Values T {
+  fn fold(self:Self,initial:T,combine:(T,T)->T)->T {
+    result:=initial;i:=0
+    while i < self.len() {result=combine(result,self.read_slot(i));i=i+1}
+    result
+  }
+}
+fn add(left:i64,right:i64)->i64 {left+right}
+fn step(n:i64)->i64 {
+  values:Values i64:=[n,n+1,n+2,n+3]
+  values.fold(0_i64,add)
+}

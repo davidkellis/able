@@ -1,0 +1,6 @@
+fn step(n:i64)->i64 {
+  dynimport bench.absence.{absent,accept}
+  missing:nil:=absent()
+  result:i64:=accept(missing,n,n)
+  result
+}

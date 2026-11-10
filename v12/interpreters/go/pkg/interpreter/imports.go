@@ -213,9 +213,14 @@ func (i *Interpreter) evaluateDynImportStatement(imp *ast.DynImportStatement, en
 	return i.processImport(imp.PackagePath, imp.IsWildcard, imp.Selectors, imp.Alias, env, true)
 }
 
-func (i *Interpreter) processImport(packagePath []*ast.Identifier, isWildcard bool, selectors []*ast.ImportSelector, alias *ast.Identifier, env *runtime.Environment, dynamic bool) (runtime.Value, error) {
+func (i *Interpreter) processImport(packagePath []*ast.Identifier, isWildcard bool, selectors []*ast.ImportSelector, alias *ast.Identifier, env *runtime.Environment, dynamic bool) (result runtime.Value, err error) {
 	pkgParts := identifiersToStrings(packagePath)
 	pkgName := strings.Join(pkgParts, ".")
+	defer func() {
+		if err == nil {
+			i.recordImplementationImport(i.packageNameForEnvironment(env), pkgName)
+		}
+	}()
 
 	if dynamic {
 		return i.processDynImport(pkgName, pkgParts, isWildcard, selectors, alias, env)
@@ -226,6 +231,9 @@ func (i *Interpreter) processImport(packagePath []*ast.Identifier, isWildcard bo
 		}
 		if existing, ok := env.LookupInCurrentScope(name); ok &&
 			(namedImplementationNamespaceValue(existing) || namedImplementationNamespaceValue(value)) {
+			if sameNamedImplementationNamespace(existing, value) {
+				return nil
+			}
 			return fmt.Errorf("Import error: named implementation binding '%s' conflicts with an existing import; use a selector alias", name)
 		}
 		i.defineInEnv(env, name, value)
@@ -300,6 +308,9 @@ func (i *Interpreter) processImport(packagePath []*ast.Identifier, isWildcard bo
 			}
 			if existing, exists := env.LookupInCurrentScope(aliasName); exists && !i.dynamicDefinitionMode {
 				if namedImplementationNamespaceValue(existing) || namedImplementationNamespaceValue(val) {
+					if sameNamedImplementationNamespace(existing, val) {
+						continue
+					}
 					return nil, fmt.Errorf("Import error: named implementation binding '%s' conflicts with an existing import; use a selector alias", aliasName)
 				}
 				continue
@@ -344,6 +355,26 @@ func namedImplementationNamespaceValue(value runtime.Value) bool {
 	default:
 		return false
 	}
+}
+
+// Static imports may reach the same declaration through several re-export
+// paths. Same-spelled declarations from different packages remain distinct.
+func sameNamedImplementationNamespace(left, right runtime.Value) bool {
+	namespace := func(value runtime.Value) (runtime.ImplementationNamespaceValue, bool) {
+		switch value := value.(type) {
+		case runtime.ImplementationNamespaceValue:
+			return value, value.Name != nil
+		case *runtime.ImplementationNamespaceValue:
+			if value != nil {
+				return *value, value.Name != nil
+			}
+		}
+		return runtime.ImplementationNamespaceValue{}, false
+	}
+	a, aOK := namespace(left)
+	b, bOK := namespace(right)
+	return aOK && bOK && a.Name == b.Name && a.InterfaceName == b.InterfaceName &&
+		a.TargetType == b.TargetType && a.IsPrivate == b.IsPrivate
 }
 
 func (i *Interpreter) processDynImport(pkgName string, pkgParts []string, isWildcard bool, selectors []*ast.ImportSelector, alias *ast.Identifier, env *runtime.Environment) (runtime.Value, error) {
@@ -406,7 +437,7 @@ func (i *Interpreter) processDynImport(pkgName string, pkgParts []string, isWild
 
 	if isWildcard {
 		for name, val := range bucket {
-			if isPrivateSymbol(val) {
+			if isPrivateDynamicSymbol(val) {
 				continue
 			}
 			i.defineInEnv(env, name, runtime.DynRefValue{Package: pkgName, Name: name})
@@ -425,7 +456,7 @@ func (i *Interpreter) processDynImport(pkgName string, pkgParts []string, isWild
 				aliasName = sel.Alias.Name
 			}
 			if sym, ok := bucket[original]; ok {
-				if isPrivateSymbol(sym) {
+				if isPrivateDynamicSymbol(sym) {
 					return nil, dynImportPrivacyError(original, sym)
 				}
 			}

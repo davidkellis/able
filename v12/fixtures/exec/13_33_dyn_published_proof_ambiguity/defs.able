@@ -1,0 +1,3 @@
+package defs
+struct Item {value:i64}
+interface Reader {fn read(self:Self)->i64}

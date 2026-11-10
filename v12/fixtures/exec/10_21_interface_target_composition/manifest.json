@@ -1,0 +1,13 @@
+{
+  "description": "Inferred impl parameters and captured generic interface-target slots, defaults, and exact Self returns",
+  "expect": {
+    "stdout": [
+      "42",
+      "42",
+      "42",
+      "text",
+      "text"
+    ],
+    "exit": 0
+  }
+}

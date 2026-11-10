@@ -1,0 +1,9 @@
+channel:=__able_channel_new(1)
+
+fn step(n:i64)->i64 {
+  __able_channel_send(channel,n)
+  __able_channel_receive(channel) match {
+    case value:i64=>value,
+    case _=>-1_i64,
+  }
+}

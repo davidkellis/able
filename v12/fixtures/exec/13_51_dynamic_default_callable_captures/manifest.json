@@ -1,0 +1,15 @@
+{
+  "description": "Local private helper values and partial applications in imported defaults capture producer targets at creation; later values observe compatible replacements",
+  "expect": {
+    "stdout": [
+      "10",
+      "old",
+      "10",
+      "old",
+      "21",
+      "new"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

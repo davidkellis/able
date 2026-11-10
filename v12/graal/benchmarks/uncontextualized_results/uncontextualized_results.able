@@ -1,0 +1,13 @@
+fn flag(value: i64) -> bool { (value .& 1_i64) == 1_i64 }
+
+fn step(count: i64) -> i64 {
+  dynimport bench.late_results.{flag}
+  total := 0_i64
+  index := 0_i64
+  while index < count {
+    selected := flag(index) rescue { case _: Error => false }
+    if selected { total = total.wrapping_add(index) }
+    index += 1_i64
+  }
+  total
+}

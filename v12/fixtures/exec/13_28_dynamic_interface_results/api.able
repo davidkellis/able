@@ -1,0 +1,7 @@
+package api
+import dynamic_interface_results.defs.{Lens,Item}
+private impl Lens for Item {fn render(self:Self)->String {"private:"+self.text}}
+original:=Item {text:"old"}
+fn make()->Lens {original}
+fn cell()->Item {original}
+fn preload_label()->String {make().label(1_i64)}

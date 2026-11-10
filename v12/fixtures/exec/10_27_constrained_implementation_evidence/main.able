@@ -1,0 +1,13 @@
+package main
+import constrained_impl_fixture.contracts.{Score,Ops,Box}
+struct Key {value:i64}
+impl Score for Key {fn score(self:Self)->i64 {self.value}}
+impl Score for i64 {fn score(self:Self)->i64 {100_i64+self}}
+fn main() {
+ first:=Box {value:Key {value:7_i64}};second:=Box {value:7_i64}
+ print(first.read());print(second.read())
+ view:Ops:=first;other:Ops:=second
+ print(view.same().twice());print(other.same().twice())
+ print(first.generic(true));print(second.generic("value"))
+ print(Ops.read(first));print(Ops.read(second))
+}

@@ -1,0 +1,4 @@
+{
+  "description": "Callable fields and the unified UFCS pool preserve evaluation order and generic specificity",
+  "expect": {"stdout": ["receiver", "argument", "7", "field", "concrete free", "generic method", "9", "array shape", "variable shape"], "exit": 0}
+}

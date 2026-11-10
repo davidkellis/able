@@ -1,10 +1,9 @@
 {
-  "description": "Or else handler runs when propagation raises",
+  "description": "Raised exceptions propagate through or to the surrounding rescue or caller",
   "expect": {
-    "result": {
-      "kind": "String",
-      "value": "handled"
-    }
+    "errors": [
+      "boom"
+    ]
   },
   "entry": "module.json"
 }

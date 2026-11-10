@@ -1,0 +1,10 @@
+{
+  "description": "Concrete static interface bodies delegate to type-qualified declarations",
+  "expect": {
+    "stdout": [
+      "3",
+      "3"
+    ],
+    "exit": 0
+  }
+}

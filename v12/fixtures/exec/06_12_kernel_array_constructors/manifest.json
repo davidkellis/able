@@ -1,0 +1,17 @@
+{
+  "description": "Kernel constructor function values, caller-side spawn preparation, Future failures and nonlocal capacity control flow",
+  "expect": {
+    "stdout": [
+      "3",
+      "1",
+      "7",
+      "0",
+      "count",
+      "3",
+      "0",
+      "true",
+      "17"
+    ],
+    "exit": 0
+  }
+}

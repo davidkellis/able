@@ -1,0 +1,7 @@
+{
+  "description": "Explicit dynamic interface adaptation returns nil on nonconformance and preserves captured methods, defaults, primitive impls and nominal identity",
+  "expect": {
+    "stdout": ["7", "9", "9", "true", "true", "true", "true", "9", "7", "-1", "9", "9", "true", "true", "9", "true", "true", "11"],
+    "exit": 0
+  }
+}

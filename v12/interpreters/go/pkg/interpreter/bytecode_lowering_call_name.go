@@ -2,6 +2,27 @@ package interpreter
 
 import "able/interpreter-go/pkg/ast"
 
+// A visible argument write must not replace the function selected for this
+// call. Other name calls retain their existing cache and unwind behavior.
+func bytecodeCallNeedsCalleeSnapshot(call *ast.FunctionCall) bool {
+	id, ok := call.Callee.(*ast.Identifier)
+	if !ok {
+		return false
+	}
+	written := false
+	for _, arg := range call.Arguments {
+		ast.Walk(arg, func(node ast.Node) bool {
+			if write, ok := node.(*ast.AssignmentExpression); ok && write.Operator != ast.AssignmentDeclare {
+				if target, ok := write.Left.(*ast.Identifier); ok && target.Name == id.Name {
+					written = true
+				}
+			}
+			return !written
+		})
+	}
+	return written
+}
+
 func bytecodeCallNameSlotArgsInstruction(ctx *bytecodeLoweringContext, name string, call *ast.FunctionCall) (bytecodeInstruction, bool) {
 	if ctx == nil || ctx.frameLayout == nil || call == nil || name == "" {
 		return bytecodeInstruction{}, false

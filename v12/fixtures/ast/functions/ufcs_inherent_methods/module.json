@@ -403,17 +403,26 @@
         },
         {
           "type": "BinaryExpression",
-          "operator": "|\u003e",
+          "operator": "|>",
           "left": {
             "type": "Identifier",
             "name": "p"
           },
           "right": {
-            "type": "ImplicitMemberExpression",
-            "member": {
-              "type": "Identifier",
-              "name": "norm"
-            }
+            "type": "FunctionCall",
+            "callee": {
+              "type": "MemberAccessExpression",
+              "object": {
+                "type": "PlaceholderExpression",
+                "index": 1
+              },
+              "member": {
+                "type": "Identifier",
+                "name": "norm"
+              }
+            },
+            "arguments": [],
+            "isTrailingLambda": false
           }
         },
         {

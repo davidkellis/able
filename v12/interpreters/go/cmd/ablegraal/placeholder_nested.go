@@ -1,0 +1,68 @@
+package main
+
+import "able/interpreter-go/pkg/ast"
+
+// Make inner callable boundaries explicit before arity collection and rewriting
+// create an enclosing shorthand lambda. Its parameters must remain independent.
+func (g *gen) bindNestedPlaceholderArguments(expr ast.Expression) (ast.Expression, error) {
+	var err error
+	visit := func(child ast.Expression) ast.Expression {
+		if err != nil {
+			return child
+		}
+		var result ast.Expression
+		result, err = g.bindNestedPlaceholderArguments(child)
+		return result
+	}
+	switch n := expr.(type) {
+	case *ast.FunctionCall:
+		copy := *n
+		copy.Callee = visit(n.Callee)
+		copy.Arguments = append([]ast.Expression(nil), n.Arguments...)
+		params := g.declaredArgumentContexts(n)
+		for i, arg := range n.Arguments {
+			if err != nil {
+				break
+			}
+			if i < len(params) && params[i].kind == kindFunc {
+				saved, hinted := g.hint, g.hinted
+				g.hint, g.hinted = params[i], true
+				lambda, owned, failure := g.placeholderLambda(arg)
+				g.hint, g.hinted = saved, hinted
+				if failure != nil {
+					return nil, failure
+				}
+				if owned {
+					copy.Arguments[i] = lambda
+					continue
+				}
+			}
+			copy.Arguments[i] = visit(arg)
+		}
+		expr = &copy
+	case *ast.BinaryExpression:
+		if isPipe(n.Operator) {
+			break
+		}
+		copy := *n
+		copy.Left, copy.Right = visit(n.Left), visit(n.Right)
+		expr = &copy
+	case *ast.UnaryExpression:
+		copy := *n
+		copy.Operand = visit(n.Operand)
+		expr = &copy
+	case *ast.TypeCastExpression:
+		copy := *n
+		copy.Expression = visit(n.Expression)
+		expr = &copy
+	case *ast.MemberAccessExpression:
+		copy := *n
+		copy.Object = visit(n.Object)
+		expr = &copy
+	case *ast.IndexExpression:
+		copy := *n
+		copy.Object, copy.Index = visit(n.Object), visit(n.Index)
+		expr = &copy
+	}
+	return expr, err
+}

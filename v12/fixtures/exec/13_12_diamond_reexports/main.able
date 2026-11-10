@@ -1,0 +1,30 @@
+package main
+import diamond_reexports.base.*
+import diamond_reexports.left.*
+import diamond_reexports.right.*
+import diamond_reexports.base.{Cell,Box,Choice,MaybeCell,Alias,Wrapped,Shown,Named,identity,describe,shared}
+import diamond_reexports.left
+import diamond_reexports.left
+import diamond_reexports.right::bundle
+
+fn main() {
+  print(shared.bump(4))
+  print(left.shared.value)
+  value:Alias:=shared
+  boxed:Wrapped i32:=Box i32 {value:identity(value.value)}
+  choice:Choice i32:=boxed.value
+  print(choice)
+  maybe:MaybeCell:=value
+  print(maybe match {case c:Cell=>c.value,case _=>0})
+  print(describe(1));print(describe("text"))
+  print(label(2));print(label("alias"))
+  shown:Shown:=shared
+  print(shown.show())
+  print(Named.show(shared))
+  print(bundle.shared.value)
+  second:Box i32:=Box i32 {value:2}
+  print(second.value)
+  print(bundle.label("namespace"))
+  callback:i32->String:=bundle.label
+  print(callback(4))
+}

@@ -1,0 +1,39 @@
+package exec_11_02_or_returned_values_only
+
+struct Problem {code:i32}
+impl Error for Problem {
+  fn message(self:Self)->String {`problem ${self.code}`}
+  fn cause(self:Self)->?Error {nil}
+}
+fn raising(problem:Problem)->?i32 {raise problem}
+fn returned(problem:Problem)->!i32 {problem}
+fn absent()->?i32 {nil}
+fn nested(problem:Problem)->?i32 {raising(problem) or {nil}}
+fn choose()->i32 {absent() or {return 13};99}
+
+fn main()->void {
+  problem:=Problem{code:7}
+  handlers:=0
+  raised:=do {raising(problem) or {handlers=handlers+1;9};1} rescue {case caught:Problem=>caught.code}
+  print(raised)
+  print(handlers)
+  value:=returned(problem) or {err=>handlers=handlers+1;print(err.message());9}
+  print(value)
+  print(handlers)
+  fallback:=absent() or {handlers=handlers+1;3}
+  print(fallback)
+  print(handlers)
+  cleaned:=do {(raising(problem) ensure {print("cleanup")}) or {handlers=handlers+1;9};1} rescue {case caught:Problem=>caught.code}
+  print(cleaned)
+  print(handlers)
+  handler_raise:=do {absent() or {handlers=handlers+1;raise problem};1} rescue {case caught:Problem=>caught.code}
+  print(handler_raise)
+  print(handlers)
+  outer:=do {nested(problem) or {handlers=handlers+1;9};1} rescue {case caught:Problem=>caught.code}
+  print(outer)
+  print(handlers)
+  rescued:=do {raising(problem)} rescue {case caught:Problem=>caught}
+  print(rescued or {err=>handlers=handlers+1;err.message()})
+  print(handlers)
+  print(choose())
+}

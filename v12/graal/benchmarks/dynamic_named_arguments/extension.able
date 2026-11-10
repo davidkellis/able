@@ -1,0 +1,11 @@
+fn make()->Box {Box{value:7_i64}}
+fn total(count:i64)->i64 {
+  dynimport bench.dynamic.{make,step}
+  box:=make()
+  sum:=0_i64;index:=0_i64
+  while index < count {
+    sum+=step(box,index)
+    index+=1_i64
+  }
+  sum
+}

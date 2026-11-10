@@ -1,0 +1,9 @@
+fn install()->!void {
+ p:=dyn.def_package("bench.default_helper.owner")!
+ p.def("private fn helper(delta:i64)->i64 {delta.wrapping_mul(3_i64).wrapping_add(1_i64)}\ninterface Step {\n fn add(self:Self,delta:i64)->i64\n fn advance(self:Self,delta:i64)->i64 {self.add(helper(delta))}\n}\nstruct Counter {n:i64};fn make()->Counter {Counter {n:0_i64}}")!
+ q:=dyn.def_package("bench.default_helper.consumer")!
+ q.def("dynimport bench.default_helper.owner.{Step,Counter,make}\nimpl Step for Counter {fn add(self:Self,delta:i64)->i64 {self.n=self.n.wrapping_add(delta);self.n}}\nfn compute(count:i64)->i64 {\n counter:=make();total:=0_i64;index:=0_i64\n while index<count {total=total.wrapping_add(counter.advance(index) as i64);index+=1_i64}\n total\n}")!
+ void
+}
+fn run(count:i64)->i64 {dynimport bench.default_helper.consumer.{compute};compute(count)}
+fn main()->void {}

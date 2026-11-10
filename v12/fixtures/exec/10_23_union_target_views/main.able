@@ -1,0 +1,46 @@
+package main
+import union_views.a.{make::private_a}
+import union_views.b.{make::private_b}
+
+interface Tag {
+ fn tag(self:Self)->String
+ fn flip(self:Self)->Self
+ fn again(self:Self)->Self {self.flip()}
+ fn echo<T>(self:Self,value:T)->T {value}
+}
+struct Alpha {}
+struct Beta {}
+impl Tag for Alpha | Beta {
+ fn tag(self:Self)->String {self match {case Alpha=>"alpha",case Beta=>"beta"}}
+ fn flip(self:Self)->Self {self match {case Alpha=>Beta {},case Beta=>Alpha {}}}
+}
+fn inspect(value:Tag)->String {value match {case _:Alpha=>"A",case _:Beta=>"B",case _=>"bad"}}
+fn main() {
+ first:Tag:=Alpha {};second:Tag:=Beta {}
+ print(first.tag());print(second.tag());print(inspect(first));print(inspect(second))
+ changed:=first.flip();print(changed.tag());print(inspect(changed))
+ print(first.again().tag());print(Alpha {}.flip().tag());print(Alpha {}.again().tag())
+ bound:=Alpha {}.flip;print(bound().tag())
+ print(first.echo("captured"));print(Alpha {}.echo(17))
+ check_specificity();check_generic()
+ print(private_a().copy().name());print(private_b().copy().name())
+}
+
+interface Rank {fn tag(self:Self)->String}
+struct RankAlpha {}
+struct RankBeta {}
+struct RankGamma {}
+impl Rank for RankAlpha | RankBeta | RankGamma {fn tag(self:Self)->String {"wide"}}
+impl Rank for RankAlpha | RankBeta {fn tag(self:Self)->String {"subset"}}
+impl Rank for RankAlpha {fn tag(self:Self)->String {"exact"}}
+fn check_specificity() {
+ a:Rank:=RankAlpha {};b:Rank:=RankBeta {};c:Rank:=RankGamma {}
+ print(a.tag());print(b.tag());print(c.tag())
+ print(RankAlpha {}.tag());print(RankBeta {}.tag());print(RankGamma {}.tag())
+}
+
+interface Get T {fn get(self:Self)->T}
+struct Box T {value:T}
+struct Other T {value:T}
+impl Get T for (Box T) | (Other T) {fn get(self:Self)->T {self match {case Box {value}=>value,case Other {value}=>value}}}
+fn check_generic() {first:Get i32:=Box i32 {value:7};second:Get i32:=Other i32 {value:9};print(first.get());print(second.get());print(Other String {value:"generic"}.get())}

@@ -1,0 +1,9 @@
+import able.kernel.{__able_hash_map_new,__able_hash_map_set,__able_hash_map_get}
+fn main() {
+ pkg:=dyn.def_package("hash.dynamic")!
+ pkg.def("fn fetch(handle:i64)->i64 { value:?i64:=__able_hash_map_get(handle,\"é😀\");value match {case n:i64=>n,case nil=>-1_i64} }")!
+ handle:=__able_hash_map_new();__able_hash_map_set(handle,"é😀",42_i64)
+ dynimport hash.dynamic.{fetch};print(fetch(handle))
+ pkg.def("fn fetch(handle:i64)->i64 {__able_hash_map_set(handle,\"é😀\",44_i64);44_i64}")!
+ print(fetch(handle));value:?i64:=__able_hash_map_get(handle,"é😀");print(value)
+}

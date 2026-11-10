@@ -1,0 +1,11 @@
+package main
+import default_scope.contracts.{Build::Factory,Convert}
+interface Build {fn unrelated(self:Self)->bool}
+struct Product {value:i32}
+impl Factory for Product {fn build()->Self {Product {value:42}}}
+struct Source {}
+impl Convert i32 for Source {
+ fn source(self:Self)->i32 {7}
+
+}
+fn main() {print(Source {}.into<Product>().value);print(Source {}.source())}

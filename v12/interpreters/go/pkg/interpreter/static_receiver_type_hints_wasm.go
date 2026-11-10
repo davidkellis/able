@@ -10,3 +10,7 @@ import (
 func (i *Interpreter) staticReceiverTypeForCall(_ *ast.FunctionCall, _ *runtime.Environment) ast.TypeExpression {
 	return nil
 }
+
+func (i *Interpreter) staticAssignmentDestinationType(_ ast.AssignmentTarget) ast.TypeExpression {
+	return nil
+}

@@ -1,0 +1,28 @@
+import able.kernel.{Channel}
+type Job = Future i64
+fn keep(task:Job)->Job {task}
+fn cancel_and_continue(task:Job)->void {
+ task.cancel()!
+ print("after")
+}
+fn main()->void {
+ gate:Channel i64 := Channel.new(0)
+ task:Job := spawn {gate.receive() or {err=>raise err}}
+ bound:=task.keep
+ retained:=bound()
+ print(retained.status() match {case Pending{}=>true,case _=>false})
+ print(retained.cancel()==void)
+ hits:=0_i32
+ retained.cancel() or {hits=1_i32;void}
+ print(hits)
+ cancel_and_continue(retained)
+ gate.close()
+ done:Future i64 := spawn {17_i64}
+ value:i64 := done
+ print(value)
+ print(done.cancel()==void)
+ boolean:Future bool := spawn {false}
+ print(boolean.value() or {true})
+ empty:Future nil := spawn {nil}
+ print(empty.value()==nil)
+}

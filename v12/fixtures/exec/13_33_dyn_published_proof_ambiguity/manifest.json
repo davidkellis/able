@@ -1,0 +1,13 @@
+{
+  "description": "A published visible implementation can make a previously known conformance ambiguous; a captured view keeps its original dictionary",
+  "expect": {
+    "stdout": [
+      "7",
+      "9",
+      "ambiguous",
+      "typed ambiguous",
+      "7"
+    ],
+    "exit": 0
+  }
+}

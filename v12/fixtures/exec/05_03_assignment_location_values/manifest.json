@@ -1,0 +1,23 @@
+{
+  "description": "Single-location assignment values retain converted payloads and interface views through fields, arrays and protocol setters, with RHS-first evaluation and setter Error preservation",
+  "expect": {
+    "stdout": [
+      "8",
+      "8",
+      "0",
+      "10",
+      "1",
+      "12",
+      "true",
+      "11",
+      "1",
+      "10",
+      "2",
+      "18",
+      "-3",
+      "17",
+      "23"
+    ],
+    "exit": 0
+  }
+}

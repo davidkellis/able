@@ -1,0 +1,16 @@
+import able.kernel.{Array}
+import able.text.string.*
+
+fn count()->i32{print("count");3}
+fn returned()->Array i32{Array.with_capacity(do{return [17];0})}
+
+fn main()->void{
+ allocate:(i32)->Array i32:=Array.with_capacity
+ a:=allocate(3);a.push(7);print(a.capacity);print(a.len());print(a.read_slot(0))
+ empty:()->Array i32:=Array.new;print(empty().len())
+ task:Future(Array i32):=spawn Array.with_capacity(count())
+ observed:=task.value()or{e=>raise e};print(observed.capacity);print(observed.len())
+ failed:Future(Array i32):=spawn Array.with_capacity(-1)
+ print(failed.value()or{e=>e.message().contains("capacity")})
+ print(returned().read_slot(0))
+}

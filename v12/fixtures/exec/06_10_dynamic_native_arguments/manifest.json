@@ -1,0 +1,22 @@
+{
+  "description": "Native named dynamic arguments preserve optional Future handles, Array/nominal/callback aliases, returned failures and nested dynamic results",
+  "expect": {
+    "stdout": [
+      "pending",
+      "7",
+      "20",
+      "10",
+      "7",
+      "11",
+      "error",
+      "8",
+      "4",
+      "pending",
+      "7",
+      "9"
+    ],
+    "stderr": [],
+    "exit": 0
+  },
+  "executor": "goroutine"
+}

@@ -108,9 +108,10 @@ func (e *encoder) hasher(value *runtime.HasherValue) (semanticabi.Cell, error) {
 }
 
 type iteratorDriverMeta struct {
-	Next     func() (runtime.Value, bool, error)
-	NextRaw  func() (runtime.RawValue, bool, error)
-	Finalize func()
+	Next        func() (runtime.Value, bool, error)
+	NextRaw     func() (runtime.RawValue, bool, error)
+	Finalize    func()
+	FinalizeErr func() error
 }
 
 func (e *encoder) iterator(value *runtime.IteratorValue) (semanticabi.Cell, error) {
@@ -127,7 +128,7 @@ func (e *encoder) iterator(value *runtime.IteratorValue) (semanticabi.Cell, erro
 	if err != nil {
 		return semanticabi.Cell{}, err
 	}
-	e.snapshot.hostMetadata[hostID] = iteratorDriverMeta{Next: driver.Next, NextRaw: driver.NextRaw, Finalize: driver.Finalize}
+	e.snapshot.hostMetadata[hostID] = iteratorDriverMeta{Next: driver.Next, NextRaw: driver.NextRaw, Finalize: driver.Finalize, FinalizeErr: driver.FinalizeErr}
 	driverCell, err := e.snapshot.Heap.Hosts().Cell(semanticabi.TagKindHostHandle, hostID)
 	if err != nil {
 		return semanticabi.Cell{}, err

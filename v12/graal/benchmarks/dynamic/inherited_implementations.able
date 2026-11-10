@@ -1,0 +1,19 @@
+interface Parent {
+  fn read(self:Self)->i64
+  fn echo<T>(self:Self,value:T)->T
+  fn copy(self:Self)->Self {self}
+}
+interface Child for Self : Parent {fn score(self:Self)->i64 {self.read()+1}}
+struct Counter {value:i64}
+impl Child for Counter {}
+impl Parent for Counter {
+  fn read(self:Self)->i64 {self.value}
+  fn echo<U>(self:Self,value:U)->U {value}
+}
+fn step(n:i64)->i64 {
+  counter:=Counter {value:n}
+  view:Child:=counter
+  copied:=view.copy()
+  counter.value=counter.value+1
+  Parent.read(copied)+view.score()+Child.echo(view,n)
+}

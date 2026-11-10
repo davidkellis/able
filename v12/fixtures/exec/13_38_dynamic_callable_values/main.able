@@ -1,0 +1,21 @@
+fn main() -> void {
+  p := dyn.def_package("callables.fixture") or { e => raise e }
+  p.def("fn choose<T>(n:T)->T{n}") or { e => raise e }
+  dynimport callables.fixture.{choose}
+  saved := choose
+  print(saved<i64>(7))
+  print(saved(false) or { true })
+  items := [saved]
+  copy := items[0] or { e => raise e }
+  print(copy("stored"))
+  p.def("fn choose(n:i64)->i64{n+1_i64};fn choose(n:bool)->bool{n}") or { e => raise e }
+  print(saved(7_i64))
+  print(copy(false))
+  task := spawn saved(do {
+    print("argument")
+    p.def("fn choose(n:i64)->i64{107_i64};fn choose(n:bool)->bool{n}") or { e => raise e }
+    7_i64
+  })
+  print(task.value() or { e => raise e })
+  print(saved(7_i64))
+}

@@ -1,0 +1,40 @@
+fn main(){
+do {
+
+
+ p:=dyn.def_package("uniongraph.tags")!
+ p.def("union Choice = i64 | String;number:Choice:=7_i64;text:Choice:=\"old\";fn old()->i64 {number match {case n:i64=>n,case _=>-1_i64}}")!
+ p.def("union Choice = String | i64")!
+ p.def("fn read()->void {print(number match {case n:i64=>n,case _=>-1_i64});print(text match {case s:String=>s,case _=>\"wrong\"})};fn current()->Choice {\"current\"}")!
+ dynimport uniongraph.tags.{old,read,current}
+ print(old());read();print(current())
+ p.def("number=11_i64;text=\"changed\"")!
+ print(old());read()
+
+
+}
+do {
+
+
+ p:=dyn.def_package("uniongraph.nested")!
+ p.def("struct Box T {value:T};union Choice = Box i64 | String;box:=Box {value:23_i64};item:Choice:=box;items:=[item];task:=spawn {item}")!
+ p.def("struct Box T {changed:T};union Choice = bool | String")!
+ p.def("fn read()->void {a:=items[0] or {err=>raise err};b:=task.value() or {err=>raise err};print(item match {case {value::n}=>n,case _=>-1_i64});print(a match {case {value::n}=>n,case _=>-1_i64});print(b match {case {value::n}=>n,case _=>-1_i64})};fn update()->i64 {box.value=29_i64}")!
+ dynimport uniongraph.nested.{read,update}
+ read();print(update());read()
+
+
+}
+do {
+
+
+ p:=dyn.def_package("uniongraph.recursive")!
+ p.def("union List = nil | Node;struct Node {value:i64,next:List};tail:=Node {value:31_i64,next:nil};head:=Node {value:3_i64,next:tail};item:List:=head")!
+ p.def("union List = String | bool;struct Node {value:String}")!
+ p.def("fn read()->i64 {item match {case {value::a,next::rest}=>a+(rest match {case {value::b}=>b,case _=>0_i64}),case _=>0_i64}};fn update()->i64 {tail.value=37_i64}")!
+ dynimport uniongraph.recursive.{read,update}
+ print(read());print(update());print(read())
+
+
+}
+}

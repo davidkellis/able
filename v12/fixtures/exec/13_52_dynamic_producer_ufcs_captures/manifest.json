@@ -1,0 +1,17 @@
+{
+  "description": "52 dynamic producer ufcs captures",
+  "expect": {
+    "stdout": [
+      "initialized",
+      "10",
+      "21",
+      "10",
+      "10",
+      "21",
+      "21",
+      "21",
+      "private-blocked"
+    ],
+    "exit": 0
+  }
+}

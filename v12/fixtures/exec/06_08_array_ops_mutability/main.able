@@ -5,7 +5,7 @@ import able.core.errors.{IndexError}
 
 ## Semantics: arrays are mutable containers; aliasing shares storage; get/set/indexing obey bounds; size/push/pop reflect mutations.
 
-fn main() -> void {
+fn check_array_mutability() -> !void {
   arr := [1, 2, 3]
   print(`size ${arr.size()}`)
 
@@ -29,7 +29,7 @@ fn main() -> void {
 
   arr.set(99, 10) match {
     case _: IndexError => print("set error"),
-    case nil => print("set ok")
+    case void => print("set ok")
   }
 
   assign_result := (arr[99] = 10)
@@ -39,11 +39,16 @@ fn main() -> void {
   }
 
   arr.set(0, 8) match {
-    case nil => print(`set ${arr[0]!}`),
+    case void => print(`set ${arr[0]!}`),
     case _: IndexError => print("set error")
   }
 
   sum := 0
   for v in arr { sum = sum + v }
   print(`sum ${sum}`)
+  void
+}
+
+fn main() -> void {
+  check_array_mutability() or { err => raise err }
 }

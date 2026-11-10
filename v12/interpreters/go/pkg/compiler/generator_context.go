@@ -115,6 +115,7 @@ func (c *compileContext) child() *compileContext {
 	}
 	return &compileContext{
 		function:                      c.function,
+		propagationNode:               c.propagationNode,
 		locals:                        make(map[string]paramInfo),
 		integerFacts:                  cloneIntegerFacts(c.integerFacts),
 		functions:                     c.functions,

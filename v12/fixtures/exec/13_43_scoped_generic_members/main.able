@@ -1,0 +1,30 @@
+import able.collections.array.*
+
+visits:i64:=0_i64
+private fn next_visit()->i64{visits+=1_i64;visits}
+methods Array T{
+  fn visit(self:Self)->i64{next_visit()}
+}
+
+fn main()->void{
+  provider:=dyn.def_package("scoped.fixture.provider")or{err=>raise err}
+  provider.def("fn make()->Array i64{[7_i64,8_i64]}")or{err=>raise err}
+  dynimport scoped.fixture.provider.{make}
+  values:=make()
+  print(values.first()or{0_i64})
+  print(values.last()or{0_i64})
+  print(values.visit())
+  visits=20_i64
+  print(values.visit())
+  print(visits)
+  saved:=values.get
+  print(values.set(0,13_i64)==void)
+  print(saved(0)or{0_i64})
+  values.push_all([11_i64,17_i64])
+  print(values.size())
+  print(values.last()or{0_i64})
+  task:Future i64:=spawn values.visit()
+  print(task.value()or{err=>raise err})
+  print(visits)
+  print(values.get(99)==nil)
+}

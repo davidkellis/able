@@ -1,0 +1,14 @@
+{
+  "description": "implicit primitive Clone includes nil, narrow floating and wide integer carriers",
+  "expect": {
+    "stdout": [
+      "7",
+      "true",
+      "é😀",
+      "nil",
+      "1.5",
+      "340282366920938463463374607431768211455"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,6 @@
+package contracts
+interface Build {fn build()->Self}
+interface Convert T {
+ fn source(self:Self)->T
+ fn into<U>(self:Self)->U where U:Build {U.build()}
+}

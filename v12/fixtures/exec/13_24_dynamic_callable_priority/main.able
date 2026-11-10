@@ -1,0 +1,110 @@
+fn main() {
+  do {
+    p := dyn.def_package("checked.shared.priority.zero")!
+    p.def("struct Holder{callback:?(() -> i64)};methods Holder{fn callback(self:Self)->i64{99_i64}}\nfn run(present:bool)->i64{callback:?(() -> i64):=if present{fn()->i64{7_i64}}else{nil};holder:=Holder{callback};holder.callback()}")!
+    dynimport checked.shared.priority.zero.{run}
+    print(run(true));print(run(false))
+  }
+  do {
+    p := dyn.def_package("checked.shared.priority.optional")!
+    p.def("struct Holder{callback:?(i64->i64)};methods Holder{fn callback(self:Self,x:i64)->i64{99_i64}}\nfn run(present:bool)->i64{callback:?(i64->i64):=if present{fn(x:i64)->i64{x+1_i64}}else{nil};holder:=Holder{callback};holder.callback(7_i64)}")!
+    dynimport checked.shared.priority.optional.{run}
+    print(run(true));print(run(false))
+  }
+  do {
+    p := dyn.def_package("checked.shared.priority.result")!
+    p.def("struct ResultStop{};impl Error for ResultStop{fn message(self:Self)->String{\"stop\"};fn cause(self:Self)->?Error{nil}}\nstruct Holder{callback:!(i64->i64)};methods Holder{fn callback(self:Self,x:i64)->i64{99_i64}}\nfn run(present:bool)->i64{callback:!(i64->i64):=if present{fn(x:i64)->i64{x+1_i64}}else{ResultStop{}};holder:=Holder{callback};holder.callback(7_i64)}")!
+    dynimport checked.shared.priority.result.{run}
+    print(run(true));print(run(false))
+  }
+  do {
+    p := dyn.def_package("checked.shared.priority.snapshot")!
+    p.def("struct Holder{callback:?(i64->i64)};methods Holder{fn callback(self:Self,x:i64)->i64{99_i64}}\nfn change(holder:Holder)->i64{print(\"argument\");holder.callback=fn(x:i64)->i64{100_i64};7_i64}\nfn run(present:bool)->i64{callback:?(i64->i64):=if present{fn(x:i64)->i64{x+1_i64}}else{nil};holder:=Holder{callback};holder.callback(change(holder))}")!
+    dynimport checked.shared.priority.snapshot.{run}
+    print(run(true));print(run(false))
+  }
+  do {
+    p := dyn.def_package("checked.shared.priority.receiver")!
+    p.def("struct Holder{callback:?(i64->i64)};methods Holder{fn callback(self:Self,x:i64)->i64{print(\"method\");99_i64}}\nfn receiver(holder:Holder)->Holder{print(\"receiver\");holder};fn event()->i64{print(\"argument\");7_i64}\nfn run(present:bool)->i64{callback:?(i64->i64):=if present{fn(x:i64)->i64{print(\"field\");x+1_i64}}else{nil};holder:=Holder{callback};receiver(holder).callback(event())}")!
+    dynimport checked.shared.priority.receiver.{run}
+    print(run(true));print(run(false))
+  }
+  do {
+    p := dyn.def_package("checked.shared.priority.partial")!
+    p.def("struct Holder{value:i64,callback:?((i64,i64)->i64)};methods Holder{fn callback(self:Self,a:i64,b:i64)->i64{self.value+a+b}}\nfn event(n:i64)->i64{print(n);n}\nfn run(present:bool)->i64{callback:?((i64,i64)->i64):=if present{fn(a:i64,b:i64)->i64{a+b}}else{nil};holder:=Holder{value:20_i64,callback};selected:=holder.callback(event(3_i64));holder.callback=nil;holder.value=40_i64;selected(event(5_i64))}")!
+    dynimport checked.shared.priority.partial.{run}
+    print(run(true));print(run(false))
+  }
+  do {
+    p := dyn.def_package("checked.shared.priority.ufcs")!
+    p.def("struct Holder{value:i64,callback:?(i64->i64)};fn callback(self:Holder,x:i64)->i64{self.value+x}\nfn run(present:bool)->i64{value:?(i64->i64):=if present{fn(x:i64)->i64{x+1_i64}}else{nil};holder:=Holder{value:20_i64,callback:value};holder.callback(7_i64)}")!
+    dynimport checked.shared.priority.ufcs.{run}
+    print(run(true));print(run(false))
+  }
+  do {
+    p := dyn.def_package("checked.shared.priority.lexical")!
+    p.def("struct Holder{value:i64,callback:?(i64->i64)}\nfn run(present:bool)->i64{offset:=20_i64;fn callback(self:Holder,x:i64)->i64{self.value+x+offset};value:?(i64->i64):=if present{fn(x:i64)->i64{x+1_i64}}else{nil};holder:=Holder{value:10_i64,callback:value};holder.callback(7_i64)}")!
+    dynimport checked.shared.priority.lexical.{run}
+    print(run(true));print(run(false))
+  }
+  do {
+    p := dyn.def_package("checked.shared.priority.void")!
+    p.def("struct Holder{callback:?(i64->void)};methods Holder{fn callback(self:Self,x:i64)->void{print(\"method\");print(x)}}\nfn run(present:bool)->bool{callback:?(i64->void):=if present{fn(x:i64)->void{print(\"field\");print(x)}}else{nil};holder:=Holder{callback};holder.callback(7_i64)==void}")!
+    dynimport checked.shared.priority.void.{run}
+    print(run(true));print(run(false))
+  }
+  do {
+    p := dyn.def_package("checked.shared.priority.prefix")!
+    p.def("struct Holder{callback:?(f64->f64)};methods Holder{fn callback(self:Self,x:f64)->f64{99.0}}\nfn run(present:bool)->f64{callback:?(f64->f64):=if present{fn(x:f64)->f64{x+0.25}}else{nil};holder:=Holder{callback};100.0+holder.callback(1.5)}")!
+    dynimport checked.shared.priority.prefix.{run}
+    print(run(true));print(run(false))
+  }
+  do {
+    p := dyn.def_package("checked.shared.priority.safe")!
+    p.def("struct Holder{callback:?(i64->i64)};methods Holder{fn callback(self:Self,x:i64)->i64{99_i64}}\nfn event()->i64{print(\"argument\");7_i64}\nfn run(present:bool)->i64{value:=Holder{callback:fn(x:i64)->i64{x+1_i64}};holder:?Holder:=if present{value}else{nil};holder?.callback(event()) or {-1_i64}}")!
+    dynimport checked.shared.priority.safe.{run}
+    print(run(true));print(run(false))
+  }
+  do {
+    p := dyn.def_package("checked.shared.priority.overload")!
+    p.def("struct Holder{callback:?(i64->i64)};methods Holder{fn callback(self:Self,x:i64)->i64{99_i64};fn callback(self:Self,x:String)->String{x}}\nfn run(present:bool)->i64{callback:?(i64->i64):=if present{fn(x:i64)->i64{x+1_i64}}else{nil};holder:=Holder{callback};holder.callback(7_i64)}")!
+    dynimport checked.shared.priority.overload.{run}
+    print(run(true));print(run(false))
+  }
+  do {
+    p := dyn.def_package("checked.shared.priority.argument_error")!
+    p.def("struct ArgumentErrorStop{};impl Error for ArgumentErrorStop{fn message(self:Self)->String{\"stop\"};fn cause(self:Self)->?Error{nil}}\nstruct Holder{callback:?(i64->i64)};methods Holder{fn callback(self:Self,x:i64)->i64{print(\"wrong\");99_i64}}\nfn event()->i64{print(\"argument\");raise ArgumentErrorStop{}}\nfn run(present:bool)->bool{callback:?(i64->i64):=if present{fn(x:i64)->i64{x+1_i64}}else{nil};holder:=Holder{callback};do{holder.callback(event());false}rescue{case _:ArgumentErrorStop=>true,case _:Error=>false}}")!
+    dynimport checked.shared.priority.argument_error.{run}
+    print(run(true));print(run(false))
+  }
+  do {
+    p := dyn.def_package("checked.shared.priority.returned_error")!
+    p.def("struct ReturnedErrorStop{};impl Error for ReturnedErrorStop{fn message(self:Self)->String{\"stop\"};fn cause(self:Self)->?Error{nil}}\nstruct Holder{callback:?(bool->!i64)};methods Holder{fn callback(self:Self,ok:bool)->!i64{99_i64}}\nfn run(present:bool,ok:bool)->i64{callback:?(bool->!i64):=if present{fn(ok:bool)->!i64{if ok{7_i64}else{ReturnedErrorStop{}}}}else{nil};holder:=Holder{callback};holder.callback(ok) or {-1_i64}}")!
+    dynimport checked.shared.priority.returned_error.{run}
+    print(run(true,true));print(run(true,false));print(run(false,true));print(run(false,false))
+  }
+  do {
+    p := dyn.def_package("checked.shared.priority.raised_error")!
+    p.def("struct RaisedErrorStop{};impl Error for RaisedErrorStop{fn message(self:Self)->String{\"stop\"};fn cause(self:Self)->?Error{nil}}\nstruct Holder{callback:?(i64->i64)};methods Holder{fn callback(self:Self,x:i64)->i64{99_i64}}\nfn run(present:bool)->bool{callback:?(i64->i64):=if present{fn(x:i64)->i64{raise RaisedErrorStop{}}}else{nil};holder:=Holder{callback};do{holder.callback(7_i64);false}rescue{case _:RaisedErrorStop=>true,case _:Error=>false}}")!
+    dynimport checked.shared.priority.raised_error.{run}
+    print(run(true));print(run(false))
+  }
+  do {
+    p := dyn.def_package("checked.shared.priority.nested")!
+    p.def("struct NestedStop{};impl Error for NestedStop{fn message(self:Self)->String{\"stop\"};fn cause(self:Self)->?Error{nil}}\ntype Callback=i64->i64;struct Holder{callback:?!Callback};methods Holder{fn callback(self:Self,x:i64)->i64{99_i64}}\nfn run(tag:i64)->i64{callback:?!Callback:=if tag==0_i64{nil}else{if tag==1_i64{NestedStop{}}else{fn(x:i64)->i64{x+1_i64}}};holder:=Holder{callback};holder.callback(7_i64)}")!
+    dynimport checked.shared.priority.nested.{run}
+    print(run(0_i64));print(run(1_i64));print(run(2_i64))
+  }
+  do {
+    p := dyn.def_package("checked.shared.priority.safe_lexical")!
+    p.def("struct Holder{value:i64,callback:?(i64->i64)}\nfn event()->i64{print(\"argument\");7_i64}\nfn run(receiverPresent:bool,present:bool)->i64{offset:=20_i64;fn callback(self:Holder,x:i64)->i64{self.value+x+offset};value:?(i64->i64):=if present{fn(x:i64)->i64{x+1_i64}}else{nil};record:=Holder{value:10_i64,callback:value};holder:?Holder:=if receiverPresent{record}else{nil};holder?.callback(event()) or {-1_i64}}")!
+    dynimport checked.shared.priority.safe_lexical.{run}
+    print(run(true,true));print(run(true,false));print(run(false,false))
+  }
+  do {
+    p := dyn.def_package("checked.shared.priority.generic_owner")!
+    p.def("struct Holder T{value:T,callback:?(T->T)};methods Holder T{fn callback(self:Self,x:T)->T{self.value}}\nfn run(present:bool)->i64{value:?(i64->i64):=if present{fn(x:i64)->i64{x+1_i64}}else{nil};holder:Holder i64:=Holder{value:20_i64,callback:value};holder.callback(7_i64)}")!
+    dynimport checked.shared.priority.generic_owner.{run}
+    print(run(true));print(run(false))
+  }
+}

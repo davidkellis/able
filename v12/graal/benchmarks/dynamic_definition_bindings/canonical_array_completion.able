@@ -1,0 +1,25 @@
+struct Problem { code: i64 }
+impl Error for Problem {
+  fn message(self: Self) -> String { "payload" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn step(count: i64) -> i64 {
+  dynimport able.collections.array.{get, set}
+  issue := Problem { code: 0_i64 }
+  values: Array Error := [issue]
+  total := 0_i64
+  index := 0_i64
+  while index < count {
+    issue.code = index
+    set(values, 0, issue) or { err => raise err }
+    saved: Error := get(values, 0) or { err => err }
+    value := saved match {
+      case problem: Problem => problem.code,
+      case _ => { raise "wrong payload" }
+    }
+    total = total.wrapping_add(value)
+    index += 1_i64
+  }
+  total
+}

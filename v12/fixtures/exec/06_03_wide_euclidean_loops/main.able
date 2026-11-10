@@ -1,0 +1,61 @@
+import able.core.errors.{OverflowError}
+
+fn reduce(a: i128, b: i128) -> i128 {
+  x := a
+  y := b
+  loop {
+    if y == 0 { break }
+    remainder := x % y
+    x = y
+    y = remainder
+  }
+  x
+}
+fn reduce_unsigned(a: u128, b: u128) -> u128 {
+  x := a
+  y := b
+  loop {
+    if y == 0 { break }
+    remainder := x % y
+    x = y
+    y = remainder
+  }
+  x
+}
+fn captured(a: i128, b: i128) -> i128 {
+  x := a
+  y := b
+  read := fn() { x }
+  loop {
+    if y == 0 { break }
+    remainder := x % y
+    x = y
+    y = remainder
+  }
+  read()
+}
+fn consume(prefix: i64, value: void) -> i64 { prefix }
+fn prefixed(a: i128, b: i128) -> i64 {
+  x := a
+  y := b
+  prefix := consume(7, loop {
+    if y == 0 { break }
+    remainder := x % y
+    x = y
+    y = remainder
+  })
+  prefix + (x as i64)
+}
+fn main() {
+  print(reduce(1071, 462))
+  print(reduce(-1071, 462))
+  print(reduce(6, -3))
+  print(reduce(7540113804746346429, 4660046610375530309))
+  print(reduce(18446744073709551616, 3))
+  print(reduce(-170141183460469231731687303715884105728_i128, 0))
+  print(reduce_unsigned(18446744073709551615, 18446744073709551614))
+  print(reduce_unsigned(340282366920938463463374607431768211455_u128, 170141183460469231731687303715884105728_u128))
+  print(captured(1071, 462))
+  print(prefixed(1071, 462))
+  print(reduce(-170141183460469231731687303715884105728_i128, -1) rescue { case _: OverflowError => 99_i128 })
+}

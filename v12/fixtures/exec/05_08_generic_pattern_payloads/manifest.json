@@ -1,0 +1,4 @@
+{
+  "description": "Generic nominal payloads, option patterns, residual bindings, and concrete error alternatives",
+  "expect": {"stdout": ["170141183460469231731687303715884105727", "text", "optional", "none", "text", "fallback", "typed", "struct", "third", "number", "first", "true", "true"], "exit": 0}
+}

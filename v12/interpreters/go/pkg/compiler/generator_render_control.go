@@ -9,6 +9,7 @@ func (g *generator) renderControlHelpers(buf *bytes.Buffer) {
 	fmt.Fprintf(buf, "type __ableControlKind uint8\n\n")
 	fmt.Fprintf(buf, "const (\n")
 	fmt.Fprintf(buf, "\t__ableControlRaise __ableControlKind = iota + 1\n")
+	fmt.Fprintf(buf, "\t__ableControlReturn\n")
 	fmt.Fprintf(buf, ")\n\n")
 	fmt.Fprintf(buf, "type __ableControl struct {\n")
 	fmt.Fprintf(buf, "\tKind  __ableControlKind\n")

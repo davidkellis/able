@@ -1,0 +1,7 @@
+{
+  "description": "Kernel-provided primitive Display applies at every integer width, both float widths, bool, char and String in constrained functions and interface views.",
+  "expect": {
+    "stdout": ["-128", "-32768", "-2147483648", "-9223372036854775808", "-170141183460469231731687303715884105728", "255", "65535", "4294967295", "18446744073709551615", "340282366920938463463374607431768211455", "true", "😀", "é😀", "1.5", "-2.5", "17", "é", "false", "view", "negation checked"],
+    "exit": 0
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "description": "Explicit map arguments survive canonical AST export and ordered spread evaluation",
+  "expect": {
+    "result": {
+      "kind": "struct_instance",
+      "entries": [
+        {
+          "key": {
+            "kind": "String",
+            "value": "a"
+          },
+          "value": {
+            "kind": "u8",
+            "value": "255"
+          }
+        },
+        {
+          "key": {
+            "kind": "String",
+            "value": "b"
+          },
+          "value": {
+            "kind": "u8",
+            "value": "2"
+          }
+        }
+      ]
+    }
+  },
+  "entry": "module.json"
+}

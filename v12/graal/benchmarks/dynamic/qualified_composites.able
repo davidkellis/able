@@ -1,0 +1,16 @@
+struct Cell {value:i64}
+interface Read {
+  fn read(self:Self)->i64
+  fn copy(self:Self)->Self {self}
+}
+interface Scale {fn scale(self:Self)->i64}
+interface Both = Read + Scale
+impl Read for Cell {fn read(self:Self)->i64 {self.value}}
+impl Scale for Cell {fn scale(self:Self)->i64 {self.value*2}}
+fn step(n:i64)->i64 {
+  cell:=Cell {value:n}
+  view:Both:=cell
+  copy:=Both.copy(view)
+  cell.value=cell.value+1
+  Read.read(cell)+Both.read(copy)+Both.scale(view)
+}

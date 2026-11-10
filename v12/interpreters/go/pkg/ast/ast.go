@@ -319,11 +319,12 @@ type MapLiteral struct {
 	statementMarker
 	literalMarker
 
-	Elements []MapLiteralElement `json:"elements"`
+	Elements      []MapLiteralElement `json:"elements"`
+	TypeArguments []TypeExpression    `json:"typeArguments,omitempty"`
 }
 
-func NewMapLiteral(elements []MapLiteralElement) *MapLiteral {
-	return &MapLiteral{nodeImpl: newNodeImpl(NodeMapLiteral), Elements: elements}
+func NewMapLiteral(elements []MapLiteralElement, typeArgs ...TypeExpression) *MapLiteral {
+	return &MapLiteral{nodeImpl: newNodeImpl(NodeMapLiteral), Elements: elements, TypeArguments: typeArgs}
 }
 
 // Expressions

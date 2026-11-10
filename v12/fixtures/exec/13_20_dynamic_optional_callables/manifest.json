@@ -1,0 +1,26 @@
+{
+  "description": "Runtime-defined optional function/generic/partial/Apply calls check nil after arguments, preserving captured targets and raised Error",
+  "expect": {
+    "typecheckDiagnostics": [],
+    "stdout": [
+      "7",
+      "8",
+      "7",
+      "true",
+      "3",
+      "5",
+      "8",
+      "3",
+      "true",
+      "11",
+      "11",
+      "11",
+      "true",
+      "3",
+      "12",
+      "3",
+      "true"
+    ],
+    "exit": 0
+  }
+}

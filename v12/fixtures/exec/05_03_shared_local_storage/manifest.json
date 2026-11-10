@@ -1,0 +1,11 @@
+{
+  "description": "Heterogeneous locals retain shared closure identity, conditional writes and assignment values; truthiness placeholders accept each actual operand type",
+  "expect": {
+    "stdout": [
+      "true", "11", "false", "true", "false", "true", "false",
+      "true", "false", "23", "i64", "now", "12", "stop",
+      "fallback", "3", "fallback", "false", "next", "nil", "true"
+    ],
+    "exit": 0
+  }
+}

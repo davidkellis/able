@@ -1,9 +1,11 @@
 package parser
 
 import (
+	"bytes"
 	"fmt"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	sitter "github.com/tree-sitter/go-tree-sitter"
 
@@ -48,6 +50,20 @@ func (p *ModuleParser) ParseModule(source []byte) (*ast.Module, error) {
 	if p == nil || p.parser == nil {
 		return nil, fmt.Errorf("parser: nil parser")
 	}
+	if !utf8.Valid(source) {
+		offset := 0
+		for offset < len(source) {
+			_, size := utf8.DecodeRune(source[offset:])
+			if size == 1 && source[offset] >= utf8.RuneSelf {
+				break
+			}
+			offset += size
+		}
+		return nil, &ParseError{Message: "parser: source is not valid UTF-8", StartByte: uint(offset), EndByte: uint(offset + 1)}
+	}
+	if bytes.HasPrefix(source, []byte{0xef, 0xbb, 0xbf}) {
+		return nil, &ParseError{Message: "parser: byte order mark is not permitted", EndByte: 3}
+	}
 	observer := p.phaseObserver
 	var nativeStart time.Time
 	if observer != nil {
@@ -76,12 +92,12 @@ func (p *ModuleParser) ParseModule(source []byte) (*ast.Module, error) {
 	}
 	if nodeKind(root) != "source_file" {
 		if root.HasError() {
-			return nil, syntaxError(root)
+			return nil, syntaxError(root, source)
 		}
 		return nil, fmt.Errorf("parser: unexpected root node")
 	}
 	if root.HasError() && !recoverableInterfaceBaseErrors(root, source) && !recoverableWhitespaceErrors(root, source) {
-		return nil, syntaxError(root)
+		return nil, syntaxError(root, source)
 	}
 	ctx := newParseContext(source)
 

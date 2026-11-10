@@ -3,7 +3,7 @@ package exec_06_01_compiler_index_assignment_value
 ## Semantics: index assignment returns the assigned value.
 
 fn assign_and_return(nums: Array i32) -> i32 {
-  nums[0] = 9
+  ((nums[0] = 9) or {err=>raise err})
 }
 
 fn main() -> void {

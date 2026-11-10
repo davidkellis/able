@@ -1,0 +1,12 @@
+fn step(count:i64)->i64 {
+  items:Array i64:=[]
+  index:=0_i64
+  while index < count {
+    task:=spawn items.push(index)
+    task.value() or {err=>raise err}
+    index+=1_i64
+  }
+  total:=0_i64
+  for value in items {total+=value}
+  total+items.len()
+}

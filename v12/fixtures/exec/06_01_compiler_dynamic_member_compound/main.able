@@ -6,8 +6,8 @@ struct Counter { value: i32 }
 
 fn bump() -> Counter {
   arr := [Counter { value: 1 }]
-  arr[0].value += 2
-  arr[0]
+  ((arr[0]) or {err=>raise err}).value += 2
+  ((arr[0]) or {err=>raise err})
 }
 
 fn main() -> void {

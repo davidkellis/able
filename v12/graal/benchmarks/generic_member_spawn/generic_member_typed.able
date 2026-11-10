@@ -1,0 +1,14 @@
+struct Holder F { work: F }
+fn holder() { dynimport bench.member_provider.{identity}; Holder { work: identity } }
+fn step(count: i64) -> i64 {
+  dynimport bench.member_consumer.{holder}
+  box := holder()
+  total := 0_i64
+  index := 0_i64
+  while index < count {
+    task: Future i64 := spawn box.work<i64>(index)
+    total = total.wrapping_add(task.value() or { e => raise e })
+    index += 1_i64
+  }
+  total
+}

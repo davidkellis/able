@@ -1,0 +1,13 @@
+package defs
+struct Item {n:i32}
+struct Secret {n:i32}
+interface Left {
+  fn name(self:Self)->String
+  fn describe(self:Self)->String {"left:"+self.name()}
+  fn copy(self:Self)->Self {self}
+  fn label<T>(self:Self,value:T)->String {self.name()}
+  fn choose<T>(self:Self,other:Self,value:T)->Self
+}
+interface Right {fn name(self:Self)->String}
+interface Tag {fn tag(self:Self)->String}
+interface Both = Left + Tag

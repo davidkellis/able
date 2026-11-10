@@ -1,0 +1,7 @@
+fn visit(n:i64,yield:i64->void)->void {yield(n);yield(n+1_i64);yield(n+2_i64);yield(n+3_i64)}
+fn step(n:i64)->i64 {
+  values:=Iterator i64 {gen=>visit(n,gen.yield)}
+  total:=0_i64
+  for value in values {total+=value}
+  total
+}

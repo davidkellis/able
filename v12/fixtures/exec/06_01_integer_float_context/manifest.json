@@ -1,0 +1,25 @@
+{
+  "description": "Integer literal float contexts, direct IEEE f32 rounding, signed zero, generic/field/array and outcome contexts",
+  "expect": {
+    "stdout": [
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true"
+    ],
+    "exit": 0
+  }
+}

@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/interpreter"
 	"able/interpreter-go/pkg/runtime"
 )
@@ -68,6 +69,8 @@ func formatRuntimeValue(interp *interpreter.Interpreter, val runtime.Value) stri
 		return "<function>"
 	}
 	switch v := val.(type) {
+	case *runtime.HostHandleValue:
+		return v.Display()
 	case runtime.StringValue:
 		return v.Val
 	case runtime.BoolValue:
@@ -83,6 +86,16 @@ func formatRuntimeValue(interp *interpreter.Interpreter, val runtime.Value) stri
 		return string(v.Val)
 	case runtime.NilValue:
 		return "nil"
+	case runtime.StructDefinitionValue:
+		if v.Node != nil && v.Node.Kind == ast.StructKindSingleton && v.Node.ID != nil {
+			return v.Node.ID.Name + " { }"
+		}
+		return fmt.Sprintf("<%s>", v.Kind())
+	case *runtime.StructDefinitionValue:
+		if v != nil && v.Node != nil && v.Node.Kind == ast.StructKindSingleton && v.Node.ID != nil {
+			return v.Node.ID.Name + " { }"
+		}
+		return fmt.Sprintf("<%s>", v.Kind())
 	case *runtime.ArrayValue:
 		elems := make([]string, len(v.Elements))
 		for i, el := range v.Elements {

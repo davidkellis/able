@@ -1,0 +1,10 @@
+package main
+
+import singleton_static_reexport.facade.{Maker}
+import singleton_static_reexport.base.{marker}
+
+fn main() -> void {
+  print(Maker.make(7).value)
+  copy := Maker
+  print(copy.marker())
+}

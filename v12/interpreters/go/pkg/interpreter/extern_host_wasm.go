@@ -24,6 +24,10 @@ func (i *Interpreter) isKernelExtern(name string) bool {
 func (i *Interpreter) registerExternStatements(_ *ast.Module) {
 }
 
+func (i *Interpreter) matchingGoExtern(_ *ast.FunctionDefinition, _ *runtime.Environment) *ast.ExternFunctionBody {
+	return nil
+}
+
 func (i *Interpreter) invokeExternHostFunction(_ string, def *ast.ExternFunctionBody, _ []runtime.Value) (runtime.Value, error) {
 	name := "<unknown>"
 	if def != nil && def.Signature != nil && def.Signature.ID != nil && def.Signature.ID.Name != "" {

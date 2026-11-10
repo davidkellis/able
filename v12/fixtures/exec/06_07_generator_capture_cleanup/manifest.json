@@ -1,0 +1,7 @@
+{
+  "description": "Lazy generators retain live lexical captures through callbacks and unwind once on close",
+  "expect": {
+    "stdout": ["created", "started", "value 6", "callback resumed", "value 9", "closed", "end", "end"],
+    "exit": 0
+  }
+}

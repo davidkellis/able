@@ -1,0 +1,7 @@
+fn value(n:i64,extra:?i64)->i64 {n+(extra or {7_i64})}
+fn total(count:i64)->i64 {
+ dynimport bench.dynamic.{value}
+ sum:=0_i64;index:=0_i64
+ while index < count {sum+=value(index);index+=1_i64}
+ sum
+}

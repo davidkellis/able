@@ -115,6 +115,16 @@ func (vm *bytecodeVM) execCompoundAssignSlot(instr bytecodeInstruction) error {
 		}
 		return err
 	}
+	stored, result, shouldStore, err := vm.typedSlotAssignmentValues(instr, computed)
+	if err != nil {
+		return vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+	}
+	if !shouldStore {
+		vm.appendStackValue(result)
+		vm.ip++
+		return nil
+	}
+	computed = stored
 	vm.clearActiveValueSlotI32(instr.target)
 	vm.clearActiveValueSlotFloat(instr.target)
 	vm.slots[instr.target] = computed
@@ -163,6 +173,15 @@ func (vm *bytecodeVM) execAssignNameCompound(instr bytecodeInstruction) error {
 			return vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
 		}
 		return err
+	}
+	computed, err = vm.interp.convertBindingAssignment(instr.name, computed, vm.env)
+	if err != nil {
+		if message, mismatch := asPatternMismatch(err); mismatch {
+			vm.appendStackValue(runtime.ErrorValue{Message: message})
+			vm.ip++
+			return nil
+		}
+		return vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
 	}
 	if err := vm.env.Assign(instr.name, vm.environmentValue(computed)); err != nil {
 		if instr.node != nil {

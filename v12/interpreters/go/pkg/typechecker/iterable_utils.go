@@ -105,22 +105,39 @@ func iterableElementType(t Type) (Type, bool) {
 			return UnknownType{}, true
 		}
 	}
-	if applied, ok := t.(AppliedType); ok {
-		switch base := applied.Base.(type) {
-		case InterfaceType:
-			if base.InterfaceName == "Iterable" {
-				if len(applied.Arguments) == 0 {
-					return UnknownType{}, true
-				}
-				elem := applied.Arguments[0]
-				if elem == nil || isUnknownType(elem) {
-					return UnknownType{}, true
-				}
-				return elem, true
-			}
-		}
+	if element, ok := interfaceIterableElement(t, map[string]bool{}); ok {
+		return element, true
 	}
 	return UnknownType{}, false
+}
+
+// Follow ordinary nominal interface bases, retaining each application rather
+// than assuming the iterator element is the derived interface's first argument.
+func interfaceIterableElement(t Type, active map[string]bool) (Type, bool) {
+	return interfaceIterationElement(t, "", active)
+}
+
+func interfaceIterationElement(t Type, protocol string, active map[string]bool) (Type, bool) {
+	iface, args, ok := resolveInterfaceDecl(t, nil)
+	if !ok || active[iface.InterfaceName] {
+		return nil, false
+	}
+	if (iface.InterfaceName == "Iterator" || iface.InterfaceName == "Iterable") &&
+		(protocol == "" || iface.InterfaceName == protocol) {
+		return argumentOrUnknown(args, 0), true
+	}
+	active[iface.InterfaceName] = true
+	defer delete(active, iface.InterfaceName)
+	bound := make(map[string]Type)
+	for i, parameter := range iface.TypeParams {
+		bound[parameter.Name] = argumentOrUnknown(args, i)
+	}
+	for _, base := range iface.Bases {
+		if element, ok := interfaceIterationElement(substituteType(base, bound), protocol, active); ok {
+			return element, true
+		}
+	}
+	return nil, false
 }
 
 func typeArgumentOrUnknown(t Type, idx int) Type {

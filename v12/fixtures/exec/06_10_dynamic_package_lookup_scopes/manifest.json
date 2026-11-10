@@ -1,0 +1,27 @@
+{
+  "description": "Dynamic package lookup, recoverable definition errors, and late-bound namespace/selective imports retain module and block scope.",
+  "expect": {
+    "stdout": [
+      "123",
+      "126",
+      "dyn.package: package 'lookup.missing' not found",
+      "definition error",
+      "126",
+      "14",
+      "84",
+      "13",
+      "33",
+      "35",
+      "42",
+      "43",
+      "129",
+      "division by zero",
+      "54",
+      "custom error",
+      "true",
+      "66",
+      "98"
+    ],
+    "exit": 0
+  }
+}

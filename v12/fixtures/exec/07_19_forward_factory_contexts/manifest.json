@@ -1,0 +1,34 @@
+{
+  "description": "Forward factory fields and assignments, match sibling contexts and typed kernel arguments preserve effects and exact types",
+  "expect": {
+    "stdout": [
+      "factory",
+      "projected",
+      "-1",
+      "empty",
+      "item",
+      "7",
+      "1",
+      "0",
+      "8",
+      "box",
+      "-1",
+      "value",
+      "index",
+      "value",
+      "index",
+      "value",
+      "7",
+      "index",
+      "option",
+      "9",
+      "255",
+      "true",
+      "ok",
+      "i32",
+      "capacity",
+      "255"
+    ],
+    "exit": 0
+  }
+}

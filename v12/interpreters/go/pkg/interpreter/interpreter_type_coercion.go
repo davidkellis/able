@@ -14,6 +14,10 @@ func (i *Interpreter) coerceValueToType(typeExpr ast.TypeExpression, value runti
 }
 
 func (i *Interpreter) coerceValueToTypeInEnv(typeExpr ast.TypeExpression, value runtime.Value, env *runtime.Environment) (runtime.Value, error) {
+	value, err := i.futureValueForExpectedType(typeExpr, value, env)
+	if err != nil {
+		return nil, err
+	}
 	return i.coerceValueToTypeForPackage(typeExpr, value, i.packageNameForEnvironment(env))
 }
 
@@ -412,7 +416,8 @@ func (i *Interpreter) CoerceValueToType(typeExpr ast.TypeExpression, value runti
 	return i.coerceValueToType(typeExpr, value)
 }
 
-func (i *Interpreter) interfaceDispatchSets(interfaceName string) (map[string]struct{}, map[string]struct{}) {
+func (i *Interpreter) interfaceDispatchSets(info typeInfo, packageName string) (map[string]struct{}, map[string]struct{}) {
+	interfaceName := info.name
 	base := make(map[string]struct{})
 	impls := make(map[string]struct{})
 	addExpanded := func(name string, target map[string]struct{}) {
@@ -426,10 +431,29 @@ func (i *Interpreter) interfaceDispatchSets(interfaceName string) (map[string]st
 		}
 	}
 	addExpanded(interfaceName, base)
-	if entries, ok := i.implMethods[interfaceName]; ok {
-		for _, entry := range entries {
-			addExpanded(entry.interfaceName, impls)
+	addApplicable := func(entry *implEntry) {
+		if entry.definition == nil || entry.definition.ImplName != nil || (entry.definition.IsPrivate && entry.packageName != packageName) {
+			return
 		}
+		bindings, ok := i.matchImplEntry(entry, info)
+		if !ok {
+			return
+		}
+		if err := i.enforceConstraintSpecsForPackage(collectConstraintSpecs(entry.genericParams, entry.whereClause), bindings, packageName); err != nil {
+			return
+		}
+		addExpanded(entry.interfaceName, impls)
+	}
+	if entries, ok := i.implMethods[interfaceName]; ok {
+		for index := range entries {
+			addApplicable(&entries[index])
+		}
+	}
+	// Generic interface targets live outside the nominal bucket. Capture only
+	// applicable, visible slots; an unrelated failed constraint is not an error
+	// when constructing the original interface view.
+	for index := range i.genericImpls {
+		addApplicable(&i.genericImpls[index])
 	}
 	for name := range base {
 		delete(impls, name)
@@ -456,18 +480,8 @@ func (i *Interpreter) buildInterfaceMethodDictionaryForPackage(interfaceName str
 		typeArgs = info.typeArgs
 	}
 	baseInterfaceArgs := make(map[string][]ast.TypeExpression)
-	if ifaceDef, ok := i.interfaces[interfaceName]; ok && ifaceDef != nil && ifaceDef.Node != nil {
-		for _, base := range ifaceDef.Node.BaseInterfaces {
-			baseInfo, ok := parseTypeExpression(base)
-			if !ok || baseInfo.name == "" {
-				continue
-			}
-			if len(baseInfo.typeArgs) > 0 {
-				baseInterfaceArgs[baseInfo.name] = baseInfo.typeArgs
-			}
-		}
-	}
-	base, impls := i.interfaceDispatchSets(interfaceName)
+	i.boundInterfaceHierarchy(interfaceName, i.cachedTypeExpressionFromInfo(info), typeArgs, baseInterfaceArgs)
+	base, impls := i.interfaceDispatchSets(typeInfo{name: interfaceName, typeArgs: typeArgs}, packageName)
 	collect := func(ifaceName string, targetInfo typeInfo, ifaceArgs []ast.TypeExpression) error {
 		ifaceDef, ok := i.interfaces[ifaceName]
 		if !ok || ifaceDef == nil || ifaceDef.Node == nil {

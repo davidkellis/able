@@ -1,10 +1,15 @@
 package runtime
 
-import "sync"
+import (
+	"sync"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 type environmentMeta struct {
-	structs map[string]*StructDefinitionValue
-	data    any
+	structs      map[string]*StructDefinitionValue
+	data         any
+	bindingTypes map[string]ast.TypeExpression
 }
 
 type environmentState struct {

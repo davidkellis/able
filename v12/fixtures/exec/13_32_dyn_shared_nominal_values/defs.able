@@ -1,0 +1,8 @@
+package defs
+struct Item { value: i64 }
+interface Transfer {
+  fn change(self: Self, item: Item, delta: i64) -> Item
+  fn maybe(self: Self, item: Item, present: bool) -> ?Item
+  fn checked(self: Self, item: Item, present: bool) -> !Item
+}
+interface Reader { fn read(self: Self) -> i64 }

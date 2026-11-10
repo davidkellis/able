@@ -1,0 +1,16 @@
+{
+  "description": "Nominal fallback sorts named fields, preserves positional fields and recursively formats generic/recursive values",
+  "executor": "serial",
+  "expect": {
+    "stdout": [
+      "Record { a: false, z: 7 }",
+      "Node { children: [], next: nil, value: 7 }",
+      "Node { children: [Node { children: [], next: nil, value: 7 }], next: Node { children: [], next: nil, value: 7 }, value: 9 }",
+      "Box { value: [Node { children: [Node { children: [], next: nil, value: 7 }], next: Node { children: [], next: nil, value: 7 }, value: 9 }] }",
+      "Pair { 13, hi }",
+      "Empty { }",
+      "prefix Box { value: Node { children: [], next: nil, value: 7 } } suffix"
+    ],
+    "exit": 0
+  }
+}

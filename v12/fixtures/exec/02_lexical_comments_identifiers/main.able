@@ -22,8 +22,8 @@ fn main() -> void {
   ]
 
   pair := Pair {
-    first: values[0],
-    second: values[1],
+    first: ((values[0]) or {err=>raise err}),
+    second: ((values[1]) or {err=>raise err}),
   }
 
   placeholder_sum := snake_case_1 |> (@ + camelCase2)

@@ -42,12 +42,12 @@ func (vm *bytecodeVM) inlineResolvedCallEnvForBindings(fn *runtime.FunctionValue
 		}
 	}
 	if needsMethodSetConstraintCheck {
-		if err := vm.interp.enforceMethodSetConstraints(fn, receiver); err != nil {
+		if err := vm.interp.enforceMethodSetConstraints(fn, receiver, vm.env); err != nil {
 			return nil, vm.attachBytecodeRuntimeContext(err, callNode, nil)
 		}
 	}
 	if needsConstraintCheck {
-		if err := vm.interp.enforceGenericConstraintsIfAny(decl, callNode); err != nil {
+		if err := vm.interp.enforceGenericConstraintsIfAny(decl, callNode, vm.env); err != nil {
 			return nil, err
 		}
 	}

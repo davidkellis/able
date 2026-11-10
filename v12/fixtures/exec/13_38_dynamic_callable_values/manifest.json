@@ -1,0 +1,8 @@
+{
+  "description": "Retained dynamic function values preserve generic and overloaded calls, storage, live replacement and caller-side spawn capture",
+  "expect": {
+    "stdout": ["7", "false", "stored", "8", "false", "argument", "8", "107"],
+    "stderr": [],
+    "exit": 0
+  }
+}

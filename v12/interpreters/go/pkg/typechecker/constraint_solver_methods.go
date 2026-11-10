@@ -122,7 +122,7 @@ func methodSetSatisfiesInterface(c *Checker, spec MethodSetSpec, iface Interface
 	var obligations []ConstraintObligation
 
 	for name, ifaceMethod := range iface.Methods {
-		expected := substituteFunctionType(ifaceMethod, ifaceSubst)
+		expected := substituteFunctionScope(ifaceMethod, ifaceSubst)
 		actual, ok := spec.Methods[name]
 		if !ok {
 			if iface.DefaultMethods != nil && iface.DefaultMethods[name] {
@@ -130,6 +130,8 @@ func methodSetSatisfiesInterface(c *Checker, spec MethodSetSpec, iface Interface
 			}
 			return false, nil, fmt.Sprintf("method '%s' not provided", name)
 		}
+		// This is instantiation against the demanded interface signature,
+		// rather than substitution of an enclosing lexical scope.
 		actualInst := substituteFunctionType(actual, combined)
 		if !functionSignaturesCompatible(expected, actualInst) {
 			return false, nil, fmt.Sprintf("method '%s' signature does not satisfy interface", name)

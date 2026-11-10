@@ -1,0 +1,4 @@
+{
+  "description": "Filesystem capability flags, logical cwd, Unicode directory ordering, and nonterminal character devices agree across hosts",
+  "expect": {"stdout": ["a", "abcx", "true", "true", "true", "true", "true", "true", "true"], "exit": 0}
+}

@@ -162,8 +162,11 @@ func assignmentHasFreeIdentifier(expr *ast.AssignmentExpression, bound map[strin
 	}
 	name, ok := resolveAssignmentTargetName(expr.Left)
 	if ok && name != "" && name != "_" {
-		bound[name]++
-		return false
+		if expr.Operator == ast.AssignmentDeclare {
+			bound[name]++
+			return false
+		}
+		return !isScopedNameBound(name, bound)
 	}
 	switch target := expr.Left.(type) {
 	case *ast.IndexExpression:

@@ -132,11 +132,6 @@ func (ctx *parseContext) parseHandlingExpression(node *sitter.Node) (ast.Express
 	}
 
 	current := baseExpr
-	var assignment *ast.AssignmentExpression
-	if assign, ok := baseExpr.(*ast.AssignmentExpression); ok {
-		assignment = assign
-		current = assign.Right
-	}
 	for i := uint(1); i < node.NamedChildCount(); i++ {
 		child := node.NamedChild(i)
 		if child == nil || nodeKind(child) != "or_handler_clause" {
@@ -154,18 +149,6 @@ func (ctx *parseContext) parseHandlingExpression(node *sitter.Node) (ast.Express
 		orElse := ast.NewOrElseExpression(prev, handler, binding)
 		annotateCompositeExpression(orElse, prev, child)
 		current = orElse
-		if assignment != nil {
-			extendExpressionToNode(assignment, child)
-		}
-	}
-
-	if assignment != nil {
-		if current == nil {
-			return nil, fmt.Errorf("parser: or-else assignment missing right-hand expression")
-		}
-		assignment.Right = current
-		extendExpressionToNode(assignment, node)
-		return assignment, nil
 	}
 
 	return current, nil
@@ -245,7 +228,7 @@ func (ctx *parseContext) parseRescueExpression(node *sitter.Node) (ast.Expressio
 		return nil, err
 	}
 
-	if assignment, ok := expr.(*ast.AssignmentExpression); ok {
+	if assignment, ok := expr.(*ast.AssignmentExpression); ok && !groupedExpressionNode(monitoredNode) {
 		if assignment.Right == nil {
 			return nil, fmt.Errorf("parser: rescue assignment missing right-hand expression")
 		}
@@ -317,7 +300,7 @@ func (ctx *parseContext) parseEnsureExpression(node *sitter.Node) (ast.Expressio
 		return nil, err
 	}
 
-	if assignment, ok := tryExpr.(*ast.AssignmentExpression); ok {
+	if assignment, ok := tryExpr.(*ast.AssignmentExpression); ok && !groupedExpressionNode(tryNode) {
 		if assignment.Right == nil {
 			return nil, fmt.Errorf("parser: ensure assignment missing right-hand expression")
 		}

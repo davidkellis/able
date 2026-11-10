@@ -1,0 +1,32 @@
+{
+  "description": "Refutable assignments preserve RHS effects, atomic commit, existing captured values, later writes and per-iteration lexical storage.",
+  "expect": {
+    "stdout": [
+      "rhs",
+      "true",
+      "11",
+      "13",
+      "true",
+      "17",
+      "19",
+      "true",
+      "23",
+      "31",
+      "37",
+      "true",
+      "41",
+      "112",
+      "61",
+      "true",
+      "67",
+      "73",
+      "79",
+      "mismatch",
+      "10",
+      "12",
+      "4294967296",
+      "1"
+    ],
+    "exit": 0
+  }
+}

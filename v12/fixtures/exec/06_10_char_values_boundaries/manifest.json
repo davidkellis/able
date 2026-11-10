@@ -1,0 +1,18 @@
+{
+  "description": "Character identity across arrays, interface views, generic values, captures, and Future payloads",
+  "expect": {
+    "stdout": [
+      "💡",
+      "😄",
+      "true",
+      "true",
+      "matched",
+      "character",
+      "generic",
+      "💡",
+      "π"
+    ],
+    "exit": 0
+  },
+  "executor": "goroutine"
+}

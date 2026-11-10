@@ -1,0 +1,61 @@
+import able.core.errors.{IndexError}
+import able.kernel.{Channel}
+
+struct Problem { code: i64 }
+impl Error for Problem {
+  fn message(self: Self) -> String { "payload" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn install(items: Array i64) -> !void {
+  dynimport able.collections.array.{set}
+  set(items, 0, 9_i64)!
+  print("continued")
+  void
+}
+
+fn main() -> void {
+  pkg := dyn.def_package("fixture.definition_bindings") or { err => raise err }
+  pkg.def("struct Box T { value: T }; Factory := do { print(\"init\"); Box }; methods Box T { fn from(value: T) -> Box T { Box { value } } }; fn identity<T>(value: T) -> T { copy := Factory; copy.from(value).value }; fn make() -> Array i64 { [7_i64] }") or { err => raise err }
+  dynimport fixture.definition_bindings.{identity, make}
+  print(identity(7_i64))
+  print(identity("text"))
+  pkg.def("fn unrelated() -> void {}") or { err => raise err }
+  print(identity(false))
+
+  dynimport able.collections.array.{get, set}
+  values := make()
+  read := values.get
+  print(read(0) or { 0_i64 })
+  install(values) or { err => raise err }
+  print(get(values, 0) or { 0_i64 })
+
+  flags: Array ?bool := [true]
+  set(flags, 0, nil) or { raise "unexpected write failure" }
+  print(get(flags, 0) == nil)
+  set(flags, 0, false) or { raise "unexpected write failure" }
+  print(get(flags, 0) or { true })
+
+  issue := Problem { code: 19_i64 }
+  errors: Array Error := [issue]
+  print(set(errors, 0, issue) == void)
+  issue.code = 23_i64
+  print(get(errors, 0) or { err => err match {
+    case problem: Problem => problem.code,
+    case _ => 0_i64
+  } })
+  failure: !void := set(flags, 9, nil)
+  failure or { err => err match {
+    case index: IndexError => { print(index.index); print(index.length) },
+    case _ => { raise "wrong error" }
+  } }
+
+  gate: Channel i32 := Channel.new(1)
+  pending: Future i64 := spawn do { gate.receive(); 7_i64 }
+  handles: Array (Future i64) := [pending]
+  print(set(handles, 0, pending) == void)
+  print("stored")
+  gate.send(1)
+  saved: Future i64 := get(handles, 0) or { err => raise err }
+  print(saved.value() or { err => raise err })
+}

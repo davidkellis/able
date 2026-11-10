@@ -1,0 +1,18 @@
+package main
+import benchlocalversions.defs.{Cell}
+fn install()->!i64 {0_i64}
+fn versioned(seed:i64)->i64 {
+  state:=seed
+  state=Cell {value:state%1021_i64}
+  alias:=state
+  state.value+=1_i64
+  state=alias.value
+  state
+}
+fn run(count:i64)->i64 {
+  if count < 0_i64 || count > 1000000_i64 {raise "count out of range"}
+  index:=0_i64;total:=0_i64
+  while index < count {total+=versioned(index);index+=1_i64}
+  total
+}
+fn main() {}

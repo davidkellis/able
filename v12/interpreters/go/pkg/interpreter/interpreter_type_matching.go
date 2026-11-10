@@ -712,7 +712,7 @@ func isCallableValue(value runtime.Value) bool {
 
 func isPrimitiveName(name string) bool {
 	switch name {
-	case "bool", "String", "char", "nil", "void":
+	case "IoHandle", "ProcHandle", "bool", "String", "char", "nil", "void":
 		return true
 	case "f32", "f64":
 		return true
@@ -780,6 +780,9 @@ func primitiveImplementsInterfaceMethod(typeName, ifaceName, methodName string) 
 	}
 	if typeName == "nil" {
 		return ifaceName == "Clone" && methodName == "clone"
+	}
+	if typeName == "IoHandle" || typeName == "ProcHandle" {
+		return (ifaceName == "Clone" && methodName == "clone") || (ifaceName == "Eq" || ifaceName == "PartialEq") && (methodName == "eq" || methodName == "ne") || ifaceName == "Hash" && methodName == "hash"
 	}
 	if !isPrimitiveName(typeName) {
 		return false

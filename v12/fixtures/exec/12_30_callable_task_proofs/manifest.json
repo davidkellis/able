@@ -1,0 +1,12 @@
+{
+  "description": "Open function values retain their actual bodies across pure, blocking and pure replacements; preparation and Future handles remain ordinary",
+  "expect": {
+    "stdout": [
+      "8",
+      "true",
+      "107",
+      "9"
+    ],
+    "exit": 0
+  }
+}

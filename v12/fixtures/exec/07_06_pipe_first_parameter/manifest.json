@@ -1,0 +1,7 @@
+{
+  "description": "Pipes preserve the enclosing first-parameter receiver and pass their subject to bound callables",
+  "expect": {
+    "stdout": ["13", "17", "110", "21", "14", "15", "101", "100", "6", "23"],
+    "exit": 0
+  }
+}

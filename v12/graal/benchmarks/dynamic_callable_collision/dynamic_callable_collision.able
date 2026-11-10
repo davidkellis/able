@@ -1,0 +1,7 @@
+struct Holder {seed:i64, callback:?(i64->i64)}
+fn callback(self:Holder, amount:i64)->i64 {self.seed-amount}
+fn step(n:i64)->i64 {
+  value:?(i64->i64):=if n%8_i64==0_i64 {nil}else{fn(amount:i64)->i64{n+amount}}
+  holder:=Holder{seed:n,callback:value}
+  holder.callback(7_i64)
+}

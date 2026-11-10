@@ -1,0 +1,12 @@
+{
+  "description": "Primitive String source interchange",
+  "expect": {
+    "stdout": [
+      "3",
+      "true",
+      "aé",
+      "aé"
+    ],
+    "exit": 0
+  }
+}

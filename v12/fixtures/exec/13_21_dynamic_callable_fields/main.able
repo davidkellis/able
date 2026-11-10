@@ -1,0 +1,9 @@
+fn main(){
+ p:=dyn.def_package("checked.field.values")!
+ p.def("struct Unary {callback:?(i64->i64)}\nstruct Binary {callback:?((i64,i64)->i64)}\nstruct Generic F {callback:F}\nfn event(n:i64)->i64 {print(n);n}\nfn optional(present:bool)->i64 {\n callback:?(i64->i64):=if present {fn(x:i64)->i64{x+1_i64}}else{nil}\n holder:=Unary{callback};holder.callback(event(7_i64))\n}\nfn partial(present:bool)->i64 {\n callback:?((i64,i64)->i64):=if present {fn(a:i64,b:i64)->i64{a+b}}else{nil}\n holder:=Binary{callback};selected:=holder.callback(event(3_i64));holder.callback=nil;selected(event(5_i64))\n}\nfn generic(present:bool)->i64 {\n callback:=if present {fn<T>(x:T)->T{x}}else{nil}\n holder:=Generic{callback};holder.callback(event(11_i64))\n}\nfn change(holder:Unary)->i64 {print(\"argument\");holder.callback=fn(x:i64)->i64{99_i64};7_i64}\nfn snapshot(present:bool)->i64 {\n callback:?(i64->i64):=if present {fn(x:i64)->i64{x+1_i64}}else{nil}\n holder:=Unary{callback};holder.callback(change(holder))\n}\n")!
+ dynimport checked.field.values.{optional,partial,generic,snapshot}
+ print(optional(true));print(do {optional(false);false} rescue {case _:Error=>true})
+ print(partial(true));print(do {partial(false);false} rescue {case _:Error=>true})
+ print(generic(true));print(do {generic(false);false} rescue {case _:Error=>true})
+ print(snapshot(true));print(do {snapshot(false);false} rescue {case _:Error=>true})
+}

@@ -1,0 +1,26 @@
+{
+  "description": "Single-step nil/Error propagation across union and nested shorthand representations, mixed handler result types and effects",
+  "expect": {
+    "stdout": [
+      "107",
+      "nil",
+      "optional-error",
+      "108",
+      "nil",
+      "result-error",
+      "9",
+      "nil",
+      "direct-error",
+      "3",
+      "fallback",
+      "end",
+      "early",
+      "number",
+      "handler",
+      "handled",
+      "18446744073709551626",
+      "30"
+    ],
+    "exit": 0
+  }
+}

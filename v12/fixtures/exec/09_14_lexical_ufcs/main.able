@@ -1,0 +1,25 @@
+fn plus(left: i32, right: i32) -> i32 { left + right }
+fn old(left: i32, right: i32) -> String { "old" }
+fn changed(left: i32, right: i32) -> String { "new" }
+fn invoke(call: (i32, i32) -> i32) -> i32 { 3.call(4) }
+
+fn main() {
+  count := 0
+  fn combine(left: i32, right: i32) -> i32 { count += 1; left + right }
+  fn use(value: i32) -> i32 { #combine(4) }
+  print(use(3))
+  print(count)
+  copy := plus
+  print(3.copy(4))
+  print(invoke(copy))
+  fn choose<T>(first: T, second: T) -> T { count += 1; second }
+  print(3.choose(4))
+  print("first".choose<String>("second"))
+  print(count)
+  call := old
+  fn change() -> i32 { call = changed; 3 }
+  held := 1.call
+  print(1.call(change()))
+  print(held(2))
+  print(1.call(2))
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Producer-private interface views retain direct, bound, default and Self slots, mutable receiver snapshots, nullable arguments, Future results and old generations across replacement",
+  "expect": {
+    "stdout": [
+      "7",
+      "11",
+      "11",
+      "22",
+      "13",
+      "11",
+      "none",
+      "tag",
+      "11",
+      "11",
+      "19",
+      "11"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

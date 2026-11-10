@@ -1,0 +1,17 @@
+package exec_09_07_inherent_interface_ties
+
+struct Failure {message:String}
+impl Error for Failure {fn message(self:Self)->String {self.message};fn cause(self:Self)->?Error {nil}}
+interface Read V {fn get(self:Self,key:i32)->!V}
+struct Box T {value:T}
+methods Box T {fn get(self:Self,key:i32)->?T {if key==0 {self.value} else {nil}}}
+impl<T> Read T for Box T {fn get(self:Self,key:i32)->!T {if key==0 {self.value} else {Failure {message:"interface error"}}}}
+interface Label {fn label(self:Self)->String}
+struct Item {}
+methods Item {fn label(self:Self)->String {"inherent"}}
+impl Label for Item {fn label(self:Self)->String {"interface"}}
+fn main() {
+ box:=Box u8 {value:255_u8};print(box.get(0) or {0_u8});print(box.get(9)==nil)
+ view:Read u8:=box;print(view.get(9) or {error=>print(error.message());0_u8})
+ print(Item {}.label());label:Label:=Item {};print(label.label())
+}

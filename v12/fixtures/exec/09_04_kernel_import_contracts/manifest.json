@@ -1,0 +1,12 @@
+{
+  "description": "Canonical kernel imports preserve complete inherent methods alongside nonviable UFCS overloads.",
+  "expect": {
+    "stdout": [
+      "7",
+      "9",
+      "ok"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

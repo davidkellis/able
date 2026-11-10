@@ -1,0 +1,4 @@
+{
+  "description": "Error payloads preserve concrete identity, declared fields, aliases and rethrow; host errors without payloads expose nil",
+  "expect": {"stdout": ["payload","payload","payload","false","9","payload","host missing","true","division","index 6 2","false","true","true"], "exit": 0}
+}

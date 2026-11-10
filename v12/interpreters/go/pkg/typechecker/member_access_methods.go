@@ -89,7 +89,7 @@ func (c *Checker) lookupMethodInMethodSets(object Type, name string, allowMethod
 			}
 			current := overload.Function
 			if len(currentSubstitution) > 0 {
-				current = substituteFunctionType(current, currentSubstitution)
+				current = substituteFunctionScope(current, currentSubstitution)
 			}
 			if len(spec.Obligations) > 0 && !derivedFromConstraints {
 				obligations := populateObligationSubjects(spec.Obligations, object)
@@ -194,7 +194,7 @@ func (c *Checker) methodFromMethodSetConstraints(obligations []ConstraintObligat
 			}
 		}
 		if len(replacement) > 0 {
-			method = substituteFunctionType(method, replacement)
+			method = substituteFunctionScope(method, replacement)
 		}
 		return method, true
 	}
@@ -276,7 +276,7 @@ func (c *Checker) buildImplementationMethodCandidate(spec ImplementationSpec, ob
 		}
 	}
 	if len(substitution) > 0 {
-		method = substituteFunctionType(method, substitution)
+		method = substituteFunctionScope(method, substitution)
 	}
 	if len(substitutedObligations) > 0 {
 		method.Obligations = append(method.Obligations, substitutedObligations...)
@@ -403,7 +403,7 @@ func (c *Checker) lookupImplementationNamespaceMethod(ns ImplementationNamespace
 		}
 	}
 	if len(substitution) > 0 {
-		method = substituteFunctionType(method, substitution)
+		method = substituteFunctionScope(method, substitution)
 	}
 	if len(ns.Impl.Obligations) > 0 {
 		obligations := populateObligationSubjects(ns.Impl.Obligations, target)
@@ -447,7 +447,7 @@ func (c *Checker) lookupUfcsInherentMethod(object Type, name string) (FunctionTy
 			continue
 		}
 		if len(substitution) > 0 {
-			method = substituteFunctionType(method, substitution)
+			method = substituteFunctionScope(method, substitution)
 		}
 		if len(spec.Obligations) > 0 && !derivedFromConstraints {
 			obligations := populateObligationSubjects(spec.Obligations, object)
@@ -485,20 +485,22 @@ func (c *Checker) lookupUfcsFreeFunction(env *Environment, object Type, name str
 	}
 	switch fnType := typ.(type) {
 	case FunctionType:
-		if !shouldBindSelfParam(fnType, object) {
+		if bound, ok := c.bindUfcsReceiver(fnType, object); ok {
+			return bound, true
+		} else {
 			return nil, false
 		}
-		return bindMethodType(fnType), true
 	case FunctionOverloadType:
 		matches := make([]FunctionType, 0, len(fnType.Overloads))
+		origins := make([]FunctionType, 0, len(fnType.Overloads))
 		for _, overload := range fnType.Overloads {
-			if !shouldBindSelfParam(overload, object) {
+			bound, ok := c.bindUfcsReceiver(overload, object)
+			if !ok {
 				continue
 			}
-			bound := bindMethodType(overload)
 			duplicate := false
-			for _, existing := range matches {
-				if functionSignaturesEquivalent(existing, bound) {
+			for _, existing := range origins {
+				if functionSignaturesEquivalent(existing, overload) {
 					duplicate = true
 					break
 				}
@@ -507,6 +509,7 @@ func (c *Checker) lookupUfcsFreeFunction(env *Environment, object Type, name str
 				continue
 			}
 			matches = append(matches, bound)
+			origins = append(origins, overload)
 		}
 		if len(matches) == 0 {
 			return nil, false
@@ -524,7 +527,7 @@ func (c *Checker) lookupTypeParamMethod(paramName, methodName string) (FunctionT
 	constraints := c.typeParamConstraints(paramName)
 	for _, constraint := range constraints {
 		if fnType, ok := c.methodFromConstraint(paramName, constraint, methodName); ok {
-			return bindMethodType(fnType), true
+			return fnType, true
 		}
 	}
 	return FunctionType{}, false
@@ -542,6 +545,7 @@ func (c *Checker) methodFromConstraint(paramName string, constraint Type, method
 	if !ok {
 		return FunctionType{}, false
 	}
+	bindReceiver := len(method.Params) > 0 && isExactSelfType(method.Params[0])
 	subst := make(map[string]Type)
 	subst["Self"] = TypeParameterType{ParameterName: paramName}
 	for idx, spec := range res.iface.TypeParams {
@@ -552,7 +556,10 @@ func (c *Checker) methodFromConstraint(paramName string, constraint Type, method
 		subst[spec.Name] = arg
 	}
 	if len(subst) > 0 {
-		method = substituteFunctionType(method, subst)
+		method = substituteFunctionScope(method, subst)
+	}
+	if bindReceiver {
+		method = bindMethodType(method)
 	}
 	return method, true
 }
@@ -564,12 +571,14 @@ func bindMethodType(method FunctionType) FunctionType {
 	params := make([]Type, len(method.Params)-1)
 	copy(params, method.Params[1:])
 	return FunctionType{
-		Params:      params,
-		Return:      method.Return,
-		TypeParams:  method.TypeParams,
-		Where:       method.Where,
-		Obligations: method.Obligations,
-		Definition:  method.Definition,
+		Params:           params,
+		Return:           method.Return,
+		TypeParams:       method.TypeParams,
+		Where:            method.Where,
+		Obligations:      method.Obligations,
+		Definition:       method.Definition,
+		receiverParam:    method.receiverParam,
+		receiverConcrete: method.receiverConcrete,
 	}
 }
 

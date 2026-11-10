@@ -1,0 +1,20 @@
+{
+  "description": "Native indexed writes return RHS or IndexError; compound getter failures stop before arithmetic/set and preserve RHS/address evaluation order",
+  "expect": {
+    "typecheckDiagnostics": [],
+    "stdout": [
+      "8",
+      "index 99 out of bounds for length 1",
+      "rhs",
+      "receiver",
+      "key",
+      "11",
+      "rhs",
+      "receiver",
+      "key",
+      "index 99 out of bounds for length 1",
+      "11"
+    ],
+    "exit": 0
+  }
+}

@@ -34,13 +34,13 @@ fn main() -> void {
   print(`typed ${typed}`)
 
   array_typed := arr match {
-    case xs: Array i32 => xs[0] as i32,
+    case xs: Array i32 => ((xs[0]) or {err=>raise err}) as i32,
     case _ => 0,
   }
   print(`array ${array_typed}`)
 
   tail_first := arr match {
-    case [1, 2, ...tail] => tail[0] as i32,
+    case [1, 2, ...tail] => ((tail[0]) or {err=>raise err}) as i32,
     case _ => 0,
   }
   print(`tail ${tail_first}`)
@@ -54,7 +54,7 @@ fn main() -> void {
 
   values := #{ "a": 1, "b": 2 }
   map_label := values match {
-    case m: HashMap String i32 => `map ${m["a"]!}`,
+    case m: HashMap String i32 => `map ${(m["a"] or{err=>raise err})}`,
     case _ => "no map",
   }
   print(map_label)

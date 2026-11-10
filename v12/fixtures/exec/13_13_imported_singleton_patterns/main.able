@@ -1,0 +1,5 @@
+package main
+import singleton_scope.facade.{Color,First,Second}
+fn label(value:Color)->String {value match {case First=>"red",case Second=>"blue"}}
+fn shadow(value:Color,First:i32)->String {value match {case First=>"bound"}}
+fn main() {print(label(First));print(label(Second));print(shadow(First,0));print(shadow(Second,0))}

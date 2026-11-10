@@ -1,0 +1,32 @@
+{
+  "description": "Named dynamic partial calls preserve selected bodies, argument evaluation, native aliases, Future handles, typed callbacks, nullable completion and numeric carriers",
+  "expect": {
+    "stdout": [
+      "argument",
+      "103",
+      "103",
+      "203",
+      "9",
+      "18",
+      "14",
+      "captured",
+      "pending",
+      "9",
+      "17",
+      "10",
+      "9",
+      "13",
+      "5",
+      "saved:none",
+      "saved:tag",
+      "full:none",
+      "zero:none",
+      "18446744073709551618",
+      "3.75",
+      "9"
+    ],
+    "stderr": [],
+    "exit": 0
+  },
+  "executor": "goroutine"
+}

@@ -1,0 +1,24 @@
+fn main() -> void {
+  p := dyn.def_package("overloads.fixture") or { e => raise e }
+  p.def("calls:=0_i64;fn choose(n:i64)->i64{calls+=1_i64;n+1_i64};fn choose(n:bool)->bool{calls+=1_i64;n};fn choose(n:Array i64)->Array i64{calls+=1_i64;n};fn read()->i64{calls}") or { e => raise e }
+  dynimport overloads.fixture.{choose, read}
+  print(choose(7_i64))
+  print(choose(false))
+  values := [3_i64]
+  again: Array i64 := choose(values)
+  again[0] = 13_i64
+  print(values[0] or { e => raise e })
+  value := dyn.eval("false") or { e => raise e }
+  print(choose(value))
+  print(read())
+  task := spawn choose(do {
+    print("argument")
+    p.def("fn choose(n:i64)->i64{107_i64};fn choose(n:bool)->bool{n};fn choose(n:Array i64)->Array i64{n}") or { e => raise e }
+    7_i64
+  })
+  print(task.value() or { e => raise e })
+  print(choose(7_i64))
+  print(read())
+  p.def("fn choose(n:i64)->i64{19_i64}") or { e => raise e }
+  print(choose(7_i64))
+}

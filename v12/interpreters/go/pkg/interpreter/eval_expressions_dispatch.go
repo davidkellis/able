@@ -192,8 +192,11 @@ func (i *Interpreter) evaluateExpression(node ast.Expression, env *runtime.Envir
 	case *ast.SpawnExpression:
 		i.ensureConcurrencyBuiltins()
 		i.ensureMultiThread()
+		if call, ok := n.Expression.(*ast.FunctionCall); ok {
+			return i.evaluateSpawnCall(call, env)
+		}
 		task := i.makeAsyncTask(n.Expression, env)
-		future := i.executor.RunFuture(task)
+		future := i.scheduleFutureTask(task, env)
 		return future, nil
 	case *ast.AwaitExpression:
 		return i.evaluateAwaitExpression(n, env)
@@ -259,7 +262,7 @@ func (i *Interpreter) evaluateExpressionLeafFastPath(node ast.Expression, env *r
 }
 
 func (i *Interpreter) evaluateIfExpression(expr *ast.IfExpression, env *runtime.Environment) (runtime.Value, error) {
-	cond, err := i.evaluateExpression(expr.IfCondition, env)
+	cond, err := i.evaluateTruthOperand(expr.IfCondition, env)
 	if err != nil {
 		return nil, err
 	}
@@ -267,7 +270,7 @@ func (i *Interpreter) evaluateIfExpression(expr *ast.IfExpression, env *runtime.
 		return i.evaluateBlock(expr.IfBody, env)
 	}
 	for _, clause := range expr.ElseIfClauses {
-		clauseCond, err := i.evaluateExpression(clause.Condition, env)
+		clauseCond, err := i.evaluateTruthOperand(clause.Condition, env)
 		if err != nil {
 			return nil, err
 		}
@@ -298,7 +301,7 @@ func (i *Interpreter) evaluateMatchExpression(expr *ast.MatchExpression, env *ru
 			continue
 		}
 		if clause.Guard != nil {
-			guardVal, err := i.evaluateExpression(clause.Guard, clauseEnv)
+			guardVal, err := i.evaluateTruthOperand(clause.Guard, clauseEnv)
 			if err != nil {
 				i.releaseTransientClauseMatch(transientEnv, transientBindings)
 				return nil, err
@@ -335,7 +338,7 @@ func (i *Interpreter) evaluateRescueExpression(expr *ast.RescueExpression, env *
 		state := i.stateFromEnv(clauseEnv)
 		state.pushRaise(rs.value)
 		if clause.Guard != nil {
-			guardVal, gErr := i.evaluateExpression(clause.Guard, clauseEnv)
+			guardVal, gErr := i.evaluateTruthOperand(clause.Guard, clauseEnv)
 			if gErr != nil {
 				state.popRaise()
 				i.releaseTransientClauseMatch(transientEnv, transientBindings)
@@ -367,6 +370,10 @@ func (i *Interpreter) evaluatePropagationExpression(expr *ast.PropagationExpress
 		return nil, returnSignal{value: runtime.NilValue{}, node: expr}
 	}
 	if errVal, ok := i.propagationErrorValue(val, env); ok {
+		state := i.stateFromEnv(env)
+		if len(state.returnTypes) > 0 && i.acceptsPropagationError(state.returnTypes[len(state.returnTypes)-1], val, env) {
+			return nil, returnSignal{value: val, node: expr}
+		}
 		return nil, raiseSignal{value: errVal}
 	}
 	return val, nil
@@ -375,24 +382,6 @@ func (i *Interpreter) evaluatePropagationExpression(expr *ast.PropagationExpress
 func (i *Interpreter) evaluateOrElseExpression(expr *ast.OrElseExpression, env *runtime.Environment) (runtime.Value, error) {
 	val, err := i.evaluateExpression(expr.Expression, env)
 	if err != nil {
-		if rs, ok := err.(raiseSignal); ok {
-			handlerCapacity := blockLocalBindingCapacity(expr.Handler)
-			var handlerEnv *runtime.Environment
-			if expr.ErrorBinding != nil {
-				handlerCapacity++
-				handlerEnv = runtime.NewEnvironmentWithSingleBinding(env, handlerCapacity, expr.ErrorBinding.Name, rs.value)
-			} else {
-				handlerEnv = runtime.NewEnvironmentWithValueCapacity(env, handlerCapacity)
-			}
-			result, handlerErr := i.evaluateBlock(expr.Handler, handlerEnv)
-			if handlerErr != nil {
-				return nil, handlerErr
-			}
-			if result == nil {
-				return runtime.NilValue{}, nil
-			}
-			return result, nil
-		}
 		return nil, err
 	}
 	failureKind := ""
@@ -490,9 +479,18 @@ func (i *Interpreter) evaluateBreakpointExpression(expr *ast.BreakpointExpressio
 }
 
 func (i *Interpreter) evaluateUnaryExpression(expr *ast.UnaryExpression, env *runtime.Environment) (runtime.Value, error) {
+	if value, ok := signedMinimumLiteral(expr); ok {
+		return value, nil
+	}
 	operand, err := i.evaluateExpression(expr.Operand, env)
 	if err != nil {
 		return nil, err
+	}
+	if expr.Operator == "!" {
+		operand, err = i.valueForTruth(operand, env)
+		if err != nil {
+			return nil, err
+		}
 	}
 	return i.applyUnaryOperator(string(expr.Operator), operand)
 }
@@ -650,25 +648,23 @@ func (i *Interpreter) evaluateBinaryExpression(expr *ast.BinaryExpression, env *
 	if expr.Operator == "|>" || expr.Operator == "|>>" {
 		return i.evaluatePipeExpression(leftVal, expr.Right, env)
 	}
+	if expr.Operator == "&&" || expr.Operator == "||" {
+		leftVal, err = i.valueForTruth(leftVal, env)
+		if err != nil {
+			return nil, err
+		}
+	}
 	switch expr.Operator {
 	case "&&":
 		if !i.isTruthy(leftVal) {
 			return leftVal, nil
 		}
-		rightVal, err := i.evaluateExpression(expr.Right, env)
-		if err != nil {
-			return nil, err
-		}
-		return rightVal, nil
+		return i.evaluateTruthOperand(expr.Right, env)
 	case "||":
 		if i.isTruthy(leftVal) {
 			return leftVal, nil
 		}
-		rightVal, err := i.evaluateExpression(expr.Right, env)
-		if err != nil {
-			return nil, err
-		}
-		return rightVal, nil
+		return i.evaluateTruthOperand(expr.Right, env)
 	default:
 		rightVal, err := i.evaluateExpression(expr.Right, env)
 		if err != nil {
@@ -678,14 +674,9 @@ func (i *Interpreter) evaluateBinaryExpression(expr *ast.BinaryExpression, env *
 			rawLeft := unwrapInterfaceValue(leftVal)
 			rawRight := unwrapInterfaceValue(rightVal)
 			if ls, ok := rawLeft.(runtime.StringValue); ok {
-				rs, ok := rawRight.(runtime.StringValue)
-				if !ok {
-					return nil, fmt.Errorf("Arithmetic requires numeric operands")
+				if rs, ok := rawRight.(runtime.StringValue); ok {
+					return runtime.StringValue{Val: ls.Val + rs.Val}, nil
 				}
-				return runtime.StringValue{Val: ls.Val + rs.Val}, nil
-			}
-			if _, ok := rawRight.(runtime.StringValue); ok {
-				return nil, fmt.Errorf("Arithmetic requires numeric operands")
 			}
 		}
 		return applyBinaryOperator(i, expr.Operator, leftVal, rightVal)

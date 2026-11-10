@@ -1,0 +1,7 @@
+cell:=retained()
+fn step(count:i64)->i64{
+ cell.value=0_i64
+ i:=0_i64
+ while i < count {cell.value+=1_i64;i+=1_i64}
+ cell.value
+}

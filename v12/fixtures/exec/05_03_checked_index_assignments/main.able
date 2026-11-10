@@ -1,0 +1,2 @@
+fn install()->!void{p:=dyn.def_package("checked.index.fixture")!;p.def("fn key()->i64{print(\"key\");0_i64}\nfn run()->void{\n values:Array i64:=[7_i64]\n (values[key()]=\"wrong\") or{err=>print(\"returned\")}\n print(values[0])\n print(values[key()]=13_i32)\n print(values[0] match{case _:i64=>true,case _=>false})\n (values[99]=19_i64) or{err=>print(err.message())}\n print(values[0])\n}\n")!;void}
+fn main()->void{install() or{err=>raise err};dynimport checked.index.fixture.{run};run()}

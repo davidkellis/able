@@ -1,0 +1,31 @@
+interface Index Key Value {fn get(self:Self,key:Key)->!Value}
+interface IndexMut Key Value {fn set(self:Self,key:Key,value:Value)->!void}
+struct Missing {}
+impl Error for Missing {
+  fn message(self:Self)->String {"missing"}
+  fn cause(self:Self)->?Error {nil}
+}
+struct Box {value:i64}
+impl Index u8 i64 for Box {
+  fn get(self:Self,key:u8)->!i64 {
+    if key==255 {return Missing {}}
+    self.value+(key as i64)
+  }
+}
+impl IndexMut u8 i64 for Box {
+  fn set(self:Self,key:u8,value:i64)->!void {
+    if key==255 {return Missing {}}
+    self.value=value+(key as i64)
+    return void
+  }
+}
+fn step(n:i64)->i64 {
+  value:=Box {value:n}
+  alias:=value
+  view:Index u8 i64:=value
+  value[2]=n+1
+  value[255]=n+9
+  key:u8:=if n%5==0 {255_u8} else {4_u8}
+  result:=view[key] or {n+2}
+  result+alias.value
+}

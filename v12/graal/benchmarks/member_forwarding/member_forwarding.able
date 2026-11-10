@@ -1,0 +1,11 @@
+struct Runner{offset:i64}
+struct Offset{value:i64}
+methods Runner{fn feed<R>(self:Self,value:i64,cb:fn(i64)->R)->R{cb(value+self.offset)}}
+fn relay(owner:Runner,value:i64,cb){owner.feed(value,cb)}
+fn step(count:i64)->i64{
+ if count < 0_i64 || count > 1000000_i64 {raise "count out of range"}
+ owner:=Runner{offset:3_i64};offset:=Offset{value:4_i64}
+ saved:=fn(v){v+offset.value};sum:=0_i64;index:=0_i64
+ while index < count {sum+=relay(owner,index,saved);index+=1_i64}
+ sum
+}

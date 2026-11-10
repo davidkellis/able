@@ -1,0 +1,237 @@
+package able.prog;
+
+import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.HexFormat;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.zip.ZipFile;
+
+/** Cold, declaration-checked reuse of an identical parent nominal representation. */
+public final class NominalClasses {
+    private record Candidate(String identity, String digest, boolean reference) {
+        boolean sameImage(Candidate other) {
+            return other != null && identity.equals(other.identity) && digest.equals(other.digest);
+        }
+    }
+    private static final String metadata = "META-INF/able-jvm-interface-proofs";
+    private static final ClassValue<Artifact> parents = new ClassValue<>() {
+        protected Artifact computeValue(Class<?> anchor) {
+            return new Artifact(anchor.getProtectionDomain().getCodeSource().getLocation());
+        }
+    };
+    private static final class Artifact {
+        final URL source;
+        final Map<String, Candidate> candidates = new HashMap<>();
+        final Map<String, byte[]> images = new HashMap<>();
+        String codeContext;
+        Artifact(URL source) {
+            this.source = source;
+            try (ZipFile archive = open()) {
+                var context = archive.getEntry("META-INF/able-jvm-code-context");
+                if (context != null) {
+                    String text = new String(archive.getInputStream(context).readAllBytes(), StandardCharsets.UTF_8);
+                    if (text.matches("ABLE-JVM-CODE-CONTEXT-1\n[0-9a-f]{64}\n")) codeContext = text;
+                }
+                var entry = archive.getEntry(metadata);
+                if (entry == null) return;
+                String[] lines = new String(archive.getInputStream(entry).readAllBytes(), StandardCharsets.UTF_8).split("\n");
+                if (!lines[0].equals("ABLE-JVM-INTERFACE-PROOFS-4")) return;
+                for (String line : lines) {
+                    String[] row = line.split("\t", -1);
+                    if (row.length == 4 && (row[0].equals("C") || row[0].equals("E"))
+                            && row[3].matches("[0-9a-f]{64}"))
+                        candidates.put(row[1], new Candidate(row[2], row[3], row[0].equals("E")));
+                }
+            } catch (Exception ignored) { candidates.clear(); }
+        }
+        private ZipFile open() throws Exception {
+            return new ZipFile(Path.of(source.toURI()).toFile());
+        }
+        synchronized byte[] image(String name) throws Exception {
+            byte[] known = images.get(name);
+            if (known != null) return known;
+            try (ZipFile archive = open()) {
+                var entry = archive.getEntry(name.replace('.', '/') + ".class");
+                if (entry == null) throw new IOException("missing nominal class image");
+                byte[] bytes = archive.getInputStream(entry).readAllBytes();
+                images.put(name, bytes);
+                return bytes;
+            }
+        }
+    }
+
+    // Retain actual canonical carrier owners, rather than chaining every
+    // preceding Program loader. Identical declaration graphs can then preserve
+    // live values across a namespace update, including private call boundaries.
+    static java.util.List<Class<?>> signatureOwners(Class<?> program) {
+        Set<Class<?>> owners = new HashSet<>();
+        for (var method : program.getDeclaredMethods()) {
+            if (!java.lang.reflect.Modifier.isStatic(method.getModifiers())) continue;
+            var types = new java.util.ArrayList<Class<?>>(java.util.List.of(method.getParameterTypes()));
+            types.add(method.getReturnType());
+            for (Class<?> type : types) {
+                if (!type.isPrimitive() && type.getClassLoader() != null
+                        && parents.get(type).candidates.containsKey(type.getName())) owners.add(type);
+            }
+        }
+        return owners.stream().sorted(java.util.Comparator.comparing(Class::getName)).toList();
+    }
+
+    private final Artifact local;
+    private final Artifact inherited;
+    private final ClassLoader parent;
+    private final Set<String> runtime;
+    private final Set<String> approved = new HashSet<>();
+    private final Set<String> rejected = new HashSet<>();
+
+    public NominalClasses(URL source, Class<?> anchor, ClassLoader parent, Set<String> runtime) {
+        local = new Artifact(source);
+        inherited = parents.get(anchor);
+        this.parent = parent;
+        this.runtime = runtime;
+    }
+
+    public synchronized Class<?> sharedClass(String name) {
+        Map<String, Class<?>> graph = sharedGraph(name);
+        return graph == null ? null : graph.get(name);
+    }
+
+    public synchronized Map<String, Class<?>> sharedGraph(String name) {
+        if (!local.candidates.containsKey(name) || rejected.contains(name)) return null;
+        try {
+            if (requiresOriginal(name)) {
+                var graph = new HashMap<String,Class<?>>();
+                Class<?> original = Class.forName(name, false, parent);
+                if (!originalGraph(original, graph)) { rejected.add(name); return null; }
+                return graph;
+            }
+            Set<String> pending = new HashSet<>();
+            if (!verify(name, pending, inherited)) { rejected.add(name); return null; }
+            Class<?> result = Class.forName(name, false, parent);
+            var source = result.getProtectionDomain().getCodeSource();
+            if (source == null) return null;
+            Artifact actual = parents.get(result);
+            Set<String> verified = new HashSet<>();
+            if (!verify(name, verified, actual)) return null;
+            Map<String, Class<?>> graph = new HashMap<>();
+            for (String dependency : verified) {
+                Class<?> value = Class.forName(dependency, false, result.getClassLoader());
+                Artifact owner = parents.get(value);
+                Candidate expected = local.candidates.get(dependency);
+                if (expected == null || !expected.equals(owner.candidates.get(dependency))
+                        || !digest(owner.image(dependency)).equals(expected.digest())) return null;
+                graph.put(dependency, value);
+            }
+            approved.addAll(pending);
+            return graph;
+        } catch (Exception | LinkageError exc) { rejected.add(name); return null; }
+    }
+
+    public boolean requiresOriginal(String name) {
+        Candidate value = local.candidates.get(name);
+        return value != null && value.reference();
+    }
+
+    // An explicit foreign reference retains the defining object's behavior.
+    // Its body keeps its own loader; only checked ABI dependencies enter this
+    // loader. In particular, do not substitute the helper's Program for the
+    // original Error implementation's private functions or global state.
+    private boolean originalGraph(Class<?> value, Map<String,Class<?>> graph) throws Exception {
+        String name = value.getName();
+        if (runtime.contains(name) || !name.startsWith("able.prog.")) return true;
+        Class<?> previous = graph.get(name);
+        if (previous != null) return previous == value;
+        Candidate expected = local.candidates.get(name);
+        Artifact actual = parents.get(value);
+        Candidate defined = actual.candidates.get(name);
+        if (expected == null || !expected.sameImage(defined) || defined.reference()
+                || !digest(actual.image(name)).equals(expected.digest())) return false;
+        if (!expected.reference()) {
+            Set<String> verified = new HashSet<>();
+            if (!verify(name, verified, actual)) return false;
+            for (String dependency : verified) {
+                Class<?> type = Class.forName(dependency, false, value.getClassLoader());
+                Candidate wanted = local.candidates.get(dependency);
+                Artifact owner = parents.get(type);
+                if (wanted == null || !wanted.equals(owner.candidates.get(dependency))
+                        || !digest(owner.image(dependency)).equals(wanted.digest())) return false;
+                Class<?> conflict = graph.putIfAbsent(dependency, type);
+                if (conflict != null && conflict != type) return false;
+            }
+            return true;
+        }
+        graph.put(name, value);
+        Set<Class<?>> dependencies = new HashSet<>();
+        if (value.getSuperclass() != null) dependencies.add(value.getSuperclass());
+        dependencies.addAll(java.util.List.of(value.getInterfaces()));
+        for (var field : value.getDeclaredFields()) dependencies.add(field.getType());
+        for (var method : value.getDeclaredMethods()) {
+            dependencies.add(method.getReturnType());
+            dependencies.addAll(java.util.List.of(method.getParameterTypes()));
+        }
+        for (var constructor : value.getDeclaredConstructors())
+            dependencies.addAll(java.util.List.of(constructor.getParameterTypes()));
+        for (Class<?> type : dependencies)
+            if (local.candidates.containsKey(type.getName()) && !originalGraph(type, graph)) return false;
+        return true;
+    }
+
+    private boolean verify(String name, Set<String> pending, Artifact ancestor) throws Exception {
+        if (runtime.contains(name) || !name.startsWith("able.prog.")) return true;
+        if (name.equals("able.prog.Program") || name.startsWith("able.prog.Program$"))
+            return local.codeContext != null && local.codeContext.equals(ancestor.codeContext);
+        if (pending.contains(name)) return true;
+        Candidate mine = local.candidates.get(name), theirs = ancestor.candidates.get(name);
+        if (mine == null || !mine.equals(theirs)) return false;
+        byte[] bytes = local.image(name);
+        if (!digest(bytes).equals(mine.digest()) || !digest(ancestor.image(name)).equals(mine.digest())) return false;
+        pending.add(name);
+        for (String dependency : dependencies(bytes)) if (!verify(dependency, pending, ancestor)) return false;
+        return true;
+    }
+
+    private static String digest(byte[] bytes) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+    }
+
+    // Descriptors contain dependencies even when there is no CONSTANT_Class
+    // entry (notably abstract methods). Check both forms before sharing a graph.
+    private static Set<String> dependencies(byte[] bytes) throws IOException {
+        var input = new DataInputStream(new ByteArrayInputStream(bytes));
+        if (input.readInt() != 0xcafebabe) throw new IOException("invalid nominal class");
+        input.readInt();
+        int count = input.readUnsignedShort();
+        String[] text = new String[count];
+        int[] names = new int[count];
+        for (int i = 1; i < count; i++) {
+            switch (input.readUnsignedByte()) {
+                case 1 -> text[i] = input.readUTF();
+                case 3, 4, 9, 10, 11, 12, 17, 18 -> input.skipNBytes(4);
+                case 5, 6 -> { input.skipNBytes(8); i++; }
+                case 7 -> names[i] = input.readUnsignedShort();
+                case 8, 16, 19, 20 -> input.skipNBytes(2);
+                case 15 -> input.skipNBytes(3);
+                default -> throw new IOException("invalid nominal constant pool");
+            }
+        }
+        Set<String> result = new HashSet<>();
+        Pattern descriptors = Pattern.compile("L(able/prog/[^;]+);");
+        for (int i = 1; i < count; i++) {
+            if (names[i] != 0 && text[names[i]].startsWith("able/prog/")) result.add(text[names[i]].replace('/', '.'));
+            if (text[i] != null) {
+                var matcher = descriptors.matcher(text[i]);
+                while (matcher.find()) result.add(matcher.group(1).replace('/', '.'));
+            }
+        }
+        return result;
+    }
+}

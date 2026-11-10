@@ -1,0 +1,6 @@
+fn step(n:i64)->i64 {
+  a:u128:=(n as u128) .<< 64
+  b:u128:=18446744073709551613
+  value:=(a+b).wrapping_mul(3_u128)
+  ((value .>> 64) as i64)+((value as i64) .& 65535_i64)
+}

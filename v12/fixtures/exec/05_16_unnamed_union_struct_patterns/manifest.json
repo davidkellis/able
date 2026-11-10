@@ -1,0 +1,7 @@
+{
+  "description": "Unnamed struct patterns select closed nominal union alternatives and join their field bindings without losing variant identity",
+  "expect": {
+    "stdout": ["7", "text", "missing", "missing", "guarded", "8", "box", "1/a", "b/2", "other"],
+    "exit": 0
+  }
+}

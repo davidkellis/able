@@ -1,0 +1,18 @@
+{
+  "description": "Runtime-defined saved bodies use current public/private helper bindings; native arguments and initialization preserve shared state",
+  "expect": {
+    "stdout": [
+      "13",
+      "103",
+      "103",
+      "5",
+      "105",
+      "3",
+      "10",
+      "100",
+      "101"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

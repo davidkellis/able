@@ -1,0 +1,18 @@
+{
+  "description": "Named generic values retain polymorphism across aliases, mutation and monomorphic projection",
+  "expect": {
+    "stdout": [
+      "3",
+      "text",
+      "changed",
+      "4",
+      "changed",
+      "true",
+      "changed",
+      "8",
+      "direct",
+      "false"
+    ],
+    "exit": 0
+  }
+}

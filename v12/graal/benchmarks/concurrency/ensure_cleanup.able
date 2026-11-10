@@ -1,0 +1,10 @@
+counter:=0_i64
+fn install()->!void {void}
+fn shield(value:i64)->i64 {value ensure {counter=counter.wrapping_add(1_i64)}}
+fn run(count:i64)->i64 {
+ counter=0_i64
+ index:=0_i64;total:=0_i64
+ while index<count {total=total.wrapping_add(shield(index));index=index.wrapping_add(1_i64)}
+ total.wrapping_add(counter)
+}
+fn main()->void {}

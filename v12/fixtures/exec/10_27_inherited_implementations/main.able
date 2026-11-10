@@ -1,0 +1,16 @@
+package main
+import inherited_implementations.defs.{Item,Parent,Child}
+import inherited_implementations.a.{make::make_a}
+import inherited_implementations.b.{make::make_b}
+private fn secret()->String {"consumer"}
+fn main() {
+  a:=make_a();b:=make_b()
+  print(a.render());print(b.render())
+  print(a.label(7));print(b.label("word"))
+  print(a.child());print(b.child())
+  copied:=a.copy()
+  a match {case item:Item=>item.text="changed",case _=>void}
+  print(copied.render());print(copied.child())
+  base:Parent:=copied
+  print(base.label(true));print(Parent.render(copied));print(Child.label(b,false))
+}

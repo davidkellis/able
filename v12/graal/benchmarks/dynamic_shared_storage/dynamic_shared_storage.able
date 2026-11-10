@@ -1,0 +1,17 @@
+fn make32(value:i64)->i32 {value as i32}
+fn make64(value:i64)->i64 {value}
+fn step(count:i64)->i64 {
+ if count < 0_i64 || count > 1000000_i64 {raise "count out of range"}
+ value:=0_i32
+ read:=fn()->i64 {
+  value match {case n:i32=>(n as i64)*3_i64,case n:i64=>n*5_i64}
+ }
+ total:=0_i64
+ index:=0_i64
+ while index < count {
+  if (index .& 1_i64)==0_i64 {value=make32(index)} else {value=make64(index)}
+  total+=read()
+  index+=1_i64
+ }
+ total
+}

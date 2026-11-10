@@ -1,0 +1,14 @@
+{
+  "description": "Equally specific inherent/interface signatures choose inherent methods, preserving interface view dispatch and result types",
+  "expect": {
+    "stdout": [
+      "255",
+      "true",
+      "interface error",
+      "0",
+      "inherent",
+      "interface"
+    ],
+    "exit": 0
+  }
+}

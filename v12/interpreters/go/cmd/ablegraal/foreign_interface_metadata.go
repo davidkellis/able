@@ -1,0 +1,262 @@
+package main
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+const foreignInterfacesClass = "able/prog/ForeignInterfaces"
+const foreignViewClass = foreignInterfacesClass + "$View"
+const interfaceProofsPath = "META-INF/able-jvm-interface-proofs"
+
+func foreignNominalDeclaration(filename string, declaration ast.Node) string {
+	if origin := dynamicNominalOrigin(filename, declaration); origin != "" {
+		return origin
+	}
+	if origin := sourceOrigins[declaration]; origin != "" {
+		return origin
+	}
+	return filename
+}
+
+func interfaceBridgeSlots(iface *ifaceLayout) []ifaceMethod {
+	declared := iface
+	if declared.origin != nil {
+		declared = declared.origin
+	}
+	if declared.abi != nil {
+		declared = declared.abi
+	}
+	slots := append([]ifaceMethod(nil), declared.methods...)
+	for _, base := range iface.concreteBaseLayouts {
+		source := base
+		if source.origin != nil {
+			source = source.origin
+		}
+		if source.abi != nil {
+			source = source.abi
+		}
+		slots = append(slots, source.methods...)
+	}
+	seen := map[string]bool{}
+	var result []ifaceMethod
+	for _, slot := range slots {
+		key := interfaceMethodJVM(slot) + methodDesc(slot.params, slot.ret)
+		if !slot.staticOnly && !seen[key] {
+			seen[key] = true
+			result = append(result, slot)
+		}
+	}
+	return result
+}
+
+func foreignSlotIdentity(slot ifaceMethod) string {
+	var parts []string
+	for _, param := range slot.params {
+		parts = append(parts, foreignTypeIdentity(param, map[string]bool{}))
+	}
+	ret := foreignTypeIdentity(slot.ret, map[string]bool{})
+	if slot.selfRet {
+		ret = "Self"
+	}
+	return strings.Join(parts, ",") + "->" + ret
+}
+
+// A shared outer helper (for example Outcome) does not make a nested nominal
+// payload assignable across loaders. Such slots need explicit value conversion.
+func foreignSlotRepresentable(slot ifaceMethod) bool {
+	for _, param := range slot.params {
+		if !foreignValueRepresentable(param) {
+			return false
+		}
+	}
+	return slot.selfRet || foreignValueRepresentable(slot.ret)
+}
+
+func foreignValueRepresentable(value valType) bool {
+	switch value.kind {
+	case kindVoid, kindUnit, kindLong, kindFloat, kindDouble, kindBool, kindString, kindNil, kindWide, kindFieldValue, kindHostHandle, kindMutex, kindDyn:
+		return true
+	case kindStruct, kindInterface, kindUnion, kindFunc, kindArray, kindRange, kindIter:
+		return true // The linked slot must prove every actual nested Class identity.
+	case kindOption, kindResult, kindChannel, kindFuture:
+		return value.elem != nil && foreignValueRepresentable(*value.elem)
+	}
+	return false
+}
+
+func foreignScopeName(home *pkgScope) string {
+	if home == nil {
+		return ""
+	}
+	if home.dynamicSource {
+		return "@dynamic"
+	}
+	return home.full
+}
+
+func (g *gen) foreignAdapterScope() string {
+	var home *pkgScope
+	if g.fn != nil {
+		home = g.fn.home
+	}
+	if home == nil && activeGlobals != nil {
+		home = activeGlobals.home
+	}
+	seen := map[*pkgScope]bool{}
+	names := map[string]bool{}
+	var visit func(*pkgScope)
+	visit = func(scope *pkgScope) {
+		if scope == nil || seen[scope] {
+			return
+		}
+		seen[scope] = true
+		names[foreignScopeName(scope)] = true
+		for _, imported := range scope.imports {
+			visit(imported)
+		}
+	}
+	visit(home)
+	ordered := []string{foreignScopeName(home)}
+	for name := range names {
+		ordered = append(ordered, name)
+	}
+	sort.Strings(ordered[1:])
+	return strings.Join(ordered, "\n")
+}
+
+func foreignCapturedInterfaces(iface *ifaceLayout) []*ifaceLayout {
+	seen := map[string]bool{}
+	var result []*ifaceLayout
+	var add func(*ifaceLayout)
+	add = func(iface *ifaceLayout) {
+		if iface == nil || seen[iface.className] {
+			return
+		}
+		seen[iface.className] = true
+		result = append(result, iface)
+		for _, base := range append(append([]*ifaceLayout(nil), iface.bases...), iface.concreteBaseLayouts...) {
+			add(base)
+		}
+	}
+	add(iface)
+	return result
+}
+
+func foreignInterfaceProofMetadata(classes map[string][]byte, structs map[string]*structLayout) []byte {
+	var rows []string
+	for _, layout := range allImplementationLayouts(structs) {
+		if layout.primitiveType != nil {
+			continue
+		}
+		carrier := strings.ReplaceAll(layout.className, "/", ".")
+		origin := foreignCarrierOrigin(layout, map[string]bool{})
+		rows = append(rows, "N\t"+carrier+"\t"+origin)
+		rows = append(rows, unresolvedForeignProofs(carrier, layoutSelfType(layout), origin)...)
+		seen := map[*ifaceLayout]bool{}
+		for _, owner := range implementationLayoutsWithCarrier(layoutSelfType(layout), layout) {
+			for _, method := range owner.methodImpls {
+				seen[method.iface] = true
+			}
+			for _, method := range owner.genericImpls {
+				seen[method.via] = true
+			}
+		}
+		for iface := range seen {
+			if iface == nil || iface.implementation == nil {
+				continue
+			}
+			impl := iface.implementation
+			viewName := ""
+			if impl.target.same(layoutSelfType(layout)) {
+				viewName = interfaceViewName(layoutSelfType(layout), valType{kind: kindInterface, class: iface.className}) + "_" + implementationIdentity(iface)
+				view := interfaceView{value: layoutSelfType(layout), iface: iface, layout: layout}
+				existing, captured := interfaceViews[viewName]
+				if captured {
+					view = existing
+				}
+				_, iterator := iteratorElement(valType{kind: kindInterface, class: iface.className})
+				if body, err := emitInterfaceViewClass(viewName, view); err == nil && (!iterator || captured) {
+					classes[viewName+".class"] = body
+					interfaceViews[viewName] = view
+				} else {
+					// A proof remains present even when a required ABI slot is not
+					// lowered. It must never turn into false nonconformance.
+					viewName = ""
+				}
+			}
+			var dominated []string
+			for other := range seen {
+				if other != nil && implementationMoreSpecific(iface, other) {
+					dominated = append(dominated, implementationIdentity(other))
+				}
+			}
+			sort.Strings(dominated)
+			owner := ""
+			if impl.site != nil {
+				owner = foreignScopeName(impl.site.home)
+			}
+			rows = append(rows, strings.Join([]string{"P", carrier, foreignInterfaceIdentity(iface), owner, fmt.Sprint(impl.private), impl.name, strings.ReplaceAll(viewName, "/", "."), implementationIdentity(iface), strings.Join(dominated, ","), origin, foreignProofSymbol(iface)}, "\t"))
+		}
+	}
+	for name, view := range interfaceViews {
+		class := strings.ReplaceAll(name, "/", ".")
+		for _, iface := range foreignCapturedInterfaces(view.iface) {
+			rows = append(rows, "V\t"+class+"\t"+foreignInterfaceIdentity(iface))
+		}
+		for _, slot := range interfaceBridgeSlots(view.iface) {
+			rows = append(rows, strings.Join([]string{"S", class, interfaceMethodJVM(slot), methodDesc(slot.params, slot.ret), foreignSlotIdentity(slot), fmt.Sprint(slot.selfRet), foreignSelfReturnIdentity(slot), foreignSlotClasses(slot)}, "\t"))
+		}
+	}
+	for name, bridge := range foreignInterfaceBridges {
+		iface := allIfaces[bridge.target.class]
+		class := strings.ReplaceAll(name, "/", ".")
+		for _, captured := range foreignCapturedInterfaces(iface) {
+			rows = append(rows, "V\t"+class+"\t"+foreignInterfaceIdentity(captured))
+		}
+		for _, slot := range interfaceBridgeSlots(iface) {
+			rows = append(rows, strings.Join([]string{"S", class, interfaceMethodJVM(slot), methodDesc(slot.params, slot.ret), foreignSlotIdentity(slot), fmt.Sprint(slot.selfRet), foreignSelfReturnIdentity(slot), foreignSlotClasses(slot)}, "\t"))
+		}
+	}
+	sort.Strings(rows)
+	var unique []string
+	for _, row := range rows {
+		if len(unique) == 0 || unique[len(unique)-1] != row {
+			unique = append(unique, row)
+		}
+	}
+	return []byte("ABLE-JVM-INTERFACE-PROOFS-4\n" + strings.Join(unique, "\n") + "\n")
+}
+
+// Do not instantiate unrelated library bodies merely to serialize an inventory.
+// Unmaterialized generic evidence stays explicit: absence is not nonconformance.
+func unresolvedForeignProofs(carrier string, actual valType, origin string) []string {
+	var rows []string
+	for _, template := range interfaceImplTemplates {
+		if template.target != nil || template.applied[implementationEligibilityKey(actual)] {
+			continue
+		}
+		covered := false
+		for _, iface := range template.materializations {
+			covered = covered || unionTargetContains(implementationTarget(iface), actual)
+		}
+		if covered || len(template.definition.GenericParams) == 0 && len(template.materializations) != 0 {
+			continue
+		}
+		family := "*"
+		symbol := "alias:" + template.definition.InterfaceName.Name
+		if template.iface != nil {
+			family = foreignInterfaceFamily(template.iface)
+			symbol = template.iface.idPrefix + ":" + template.iface.name
+		}
+		name := ""
+		if template.definition.ImplName != nil {
+			name = template.definition.ImplName.Name
+		}
+		rows = append(rows, strings.Join([]string{"U", carrier, family, foreignScopeName(template.home), fmt.Sprint(template.definition.IsPrivate), name, origin, symbol}, "\t"))
+	}
+	return rows
+}

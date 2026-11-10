@@ -1,0 +1,10 @@
+package definitions
+private fn suffix()->String {"definition"}
+fn choose(value:i32)->String {suffix()}
+fn choose(value:String)->String {value}
+private fn choose(value:bool)->String {"private"}
+fn wrap<T>(value:T,tag:?String)->String {tag or {suffix()}}
+fn wrap(value:i32,tag:?String)->String {"concrete"}
+fn local()->String {choose(true)}
+callback:i32->String:=fn(value:i32)->String {"module-function"}
+

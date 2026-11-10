@@ -19,10 +19,11 @@ type packageMeta struct {
 type evalState struct {
 	raiseStack        []runtime.Value
 	breakpoints       []string
-	implicitReceivers []runtime.Value
+	implicitReceivers []implicitReceiverBinding
 	placeholderStack  []placeholderFrame
 	blockFrames       map[*ast.BlockExpression]*blockFrame
 	callStack         []runtimeCallFrame
+	returnTypes       []ast.TypeExpression
 	pendingDiagCtxs   []*runtimeDiagnosticContext
 }
 
@@ -30,7 +31,7 @@ func newEvalState() *evalState {
 	return &evalState{
 		raiseStack:        make([]runtime.Value, 0),
 		breakpoints:       make([]string, 0),
-		implicitReceivers: make([]runtime.Value, 0),
+		implicitReceivers: make([]implicitReceiverBinding, 0),
 		placeholderStack:  make([]placeholderFrame, 0),
 		blockFrames:       make(map[*ast.BlockExpression]*blockFrame),
 		callStack:         make([]runtimeCallFrame, 0),
@@ -91,27 +92,6 @@ func (s *evalState) peekRaise() (runtime.Value, bool) {
 		return nil, false
 	}
 	return s.raiseStack[len(s.raiseStack)-1], true
-}
-
-func (s *evalState) pushImplicitReceiver(val runtime.Value) {
-	if s == nil {
-		return
-	}
-	s.implicitReceivers = append(s.implicitReceivers, val)
-}
-
-func (s *evalState) popImplicitReceiver() {
-	if s == nil || len(s.implicitReceivers) == 0 {
-		return
-	}
-	s.implicitReceivers = s.implicitReceivers[:len(s.implicitReceivers)-1]
-}
-
-func (s *evalState) currentImplicitReceiver() (runtime.Value, bool) {
-	if s == nil || len(s.implicitReceivers) == 0 {
-		return nil, false
-	}
-	return s.implicitReceivers[len(s.implicitReceivers)-1], true
 }
 
 func (s *evalState) pushPlaceholderFrame(paramCount int, args []runtime.Value) {
@@ -236,10 +216,13 @@ type Interpreter struct {
 	packageMetadata        map[string]packageMeta
 	packageEnvs            map[string]*runtime.Environment
 	packageNamesByEnv      map[*runtime.Environment]string
+	implementationImports  map[string]map[string]bool
+	implementationScopeMu  sync.RWMutex
 	externHostPackages     map[string]*externHostPackage
 	externHostMu           sync.Mutex
 	currentPackage         string
 	dynamicDefinitionMode  bool
+	dynamicFunctionBatch   map[dynamicFunctionBinding]bool
 	dynPackageDefMethod    runtime.NativeFunctionValue
 	dynPackageEvalMethod   runtime.NativeFunctionValue
 	dynamicPackageEnvs     map[string]*runtime.Environment
@@ -295,6 +278,7 @@ type Interpreter struct {
 	generatorStack []*generatorInstance
 
 	interfaceBuiltinsReady bool
+	builtinDisplay         *runtime.InterfaceDefinitionValue
 	envSingleThread        bool
 
 	methodCache                                map[methodCacheKey]methodCacheEntry
@@ -550,10 +534,15 @@ func (i *Interpreter) registerSymbol(name string, value runtime.Value) {
 			}
 		}
 	}
+	delete(i.dynamicFunctionBatch, dynamicFunctionBinding{packageName: i.currentPackage, name: name})
 	bucket[name] = value
 	i.updateKnownTypeNameCacheForPackageSymbol(name, value)
 	if qn := i.qualifiedName(name); qn != "" {
-		i.global.Define(qn, value)
+		if i.dynamicDefinitionMode && i.global.HasInCurrentScope(qn) {
+			_ = i.global.Assign(qn, value)
+		} else {
+			i.global.Define(qn, value)
+		}
 	}
 }
 
@@ -866,6 +855,9 @@ func (i *Interpreter) EvaluateModule(module *ast.Module) (runtime.Value, *runtim
 }
 
 func (i *Interpreter) evaluateModuleWithProgram(module *ast.Module, program *bytecodeProgram) (runtime.Value, *runtime.Environment, error) {
+	if members := ast.UnboundImplicitMembers(module); len(members) != 0 {
+		return nil, nil, fmt.Errorf("Implicit member '#%s' requires enclosing function with a first parameter", members[0].Member.Name)
+	}
 	moduleEnv := i.global
 	prevPackage := i.currentPackage
 	defer func() { i.currentPackage = prevPackage }()

@@ -1,0 +1,29 @@
+package exec_04_06_04_union_payload_identity
+struct Cell {value:i64}
+union Value = i32 | i64 | f32 | f64 | bool | String | nil | i128 | char | Cell
+union Base = String | i64
+union Extended = Base | bool
+union Maybe T = nil | T
+union Chain T = nil | Link T
+struct Link T {value:T,next:Chain T}
+fn label(value:Value)->String {
+  value match {
+    case _:i32=>"i32",case _:i64=>"i64",case _:f32=>"f32",case _:f64=>"f64",
+    case _:bool=>"bool",case _:String=>"String",case nil=>"nil",case _:i128=>"i128",
+    case _:char=>"char",case Cell {value}=>`${value}`
+  }
+}
+fn truth(value:Value)->bool {if value {true} else {false}}
+fn describe(value:Extended)->String {value match {case text:String=>text,case _:i64=>"number",case _:bool=>"flag"}}
+fn nested(value:Maybe Base)->String {value match {case nil=>"none",case text:String=>text,case _:i64=>"integer"}}
+fn recursive(value:Chain i64)->i64 {value match {case nil=>0_i64,case Link {value,next}=>value+recursive(next)}}
+fn main() {
+  print(label(7_i32));print(label(7_i64));print(label(1.5_f32));print(label(1.5_f64))
+  print(label(false));print(label("hello"));print(label(nil));print(label(18446744073709551616_i128));print(label('x'))
+  cell:=Cell {value:4_i64};wrapped:Value:=cell;cell.value=9_i64;print(label(wrapped))
+  print(truth(false));print(truth(true));print(truth(nil));print(truth(0_i64));print(truth(""))
+  base:Base:=3_i64;print(describe(base));print(describe("hello"));print(describe(false))
+  print(nested(base));print(nested(nil));print(nested("nested"))
+  tail:Chain i64:=Link i64 {value:3_i64,next:nil}
+  head:Chain i64:=Link i64 {value:2_i64,next:tail};print(recursive(head))
+}

@@ -1,0 +1,32 @@
+interface Add Rhs Result {fn add(self:Self,rhs:Rhs)->Result}
+interface Mul Rhs Result {fn mul(self:Self,rhs:Rhs)->Result}
+interface Rem Rhs Result {fn rem(self:Self,rhs:Rhs)->Result}
+struct Less {};struct Equal {};struct Greater {}
+union Ordering = Less | Equal | Greater
+interface PartialOrd Rhs {fn partial_cmp(self:Self,rhs:Rhs)->Ordering}
+struct Counter {value:i64}
+impl Add i64 Counter for Counter {
+  fn add(self:Self,rhs:i64)->Counter {Counter {value:self.value+rhs}}
+}
+impl Mul i64 Counter for Counter {
+  fn mul(self:Self,rhs:i64)->Counter {Counter {value:self.value*rhs}}
+}
+impl Rem i64 i64 for Counter {
+  fn rem(self:Self,rhs:i64)->i64 {self.value%rhs}
+}
+impl PartialOrd i64 for Counter {
+  fn partial_cmp(self:Self,rhs:i64)->Ordering {
+    if self.value < rhs {return Less {}}
+    if self.value > rhs {return Greater {}}
+    Equal {}
+  }
+}
+fn step(n:i64)->i64 {
+  value:=Counter {value:n}
+  alias:=value
+  value+=3
+  value*=2
+  alias.value=alias.value+1
+  bonus:i64:=if value > n {3} else {7}
+  value.value+alias.value+(value%17)+bonus
+}

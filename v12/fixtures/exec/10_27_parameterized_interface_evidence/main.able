@@ -1,0 +1,11 @@
+package main
+import parameterized_interface_evidence_fixture.contracts.{Score,Read,Box,pass}
+import parameterized_interface_evidence_fixture.values.{Key}
+impl Score for Key {fn score(self:Self)->i64 {self.value*2_i64}}
+fn main() {
+ left:Read Key:=Box {value:Key {value:7_i64}}
+ right:Read Key:=Box {value:Key {value:9_i64}}
+ print(left.scored());print(right.same().scored())
+ print(left.generic_score(true));print(right.generic_score("item"))
+ print(pass(left).generic_value(false).score());print(pass(right).get().score())
+}

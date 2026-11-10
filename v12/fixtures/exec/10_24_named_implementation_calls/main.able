@@ -1,0 +1,39 @@
+package main
+import named_calls.defs.{Box}
+import named_calls.a::scope
+import named_calls.a.{Fancy::First,own}
+import named_calls.b.{Fancy::Second}
+
+interface Monoid for T {
+  fn id()->Self
+  fn op(self:Self,other:Self)->Self
+}
+impl Monoid for i32 {
+  fn id()->Self {0}
+  fn op(self:Self,other:Self)->Self {42}
+}
+Sum = impl Monoid for i32 {
+  fn id()->Self {0}
+  fn op(self:Self,other:Self)->Self {self+other}
+}
+Product = impl Monoid for i32 {
+  fn id()->Self {1}
+  fn op(self:Self,other:Self)->Self {self*other}
+}
+
+fn main() {
+  item:=Box {value:7}
+  print(First.describe(item));print(Second.describe(item))
+  print(scope.Fancy.name(Box {value:"text"}))
+  print(First.copy(item).value)
+  print(First.label(item,false));print(Second.label<i32>(item,2))
+  label:(Box i32,bool)->String:=Second.label
+  print(label(item,true))
+  partial:bool->String:=First.label(item);print(partial(false))
+  describe:(Box i32)->String:=scope.Fancy.describe;print(describe(item))
+  print(own())
+  print(5.op(2));print(Sum.id());print(Product.id())
+  print(Sum.op(5,2));print(Product.op(5,2))
+  combine:=Sum.op;print(combine(3,4))
+  add5:=Sum.op(5);print(add5(8));print(5 |> Product.op(6))
+}

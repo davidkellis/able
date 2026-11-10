@@ -4,6 +4,9 @@ func (vm *bytecodeVM) execCallOpcode(instr *bytecodeInstruction, slotConstIntImm
 	if instr == nil {
 		return nil, nil
 	}
+	if program, handled, err := vm.execPreparedFieldCall(instr, program); handled {
+		return program, err
+	}
 	switch instr.op {
 	case bytecodeOpCall:
 		return vm.execCall(*instr, program)

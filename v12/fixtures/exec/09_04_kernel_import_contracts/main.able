@@ -1,0 +1,15 @@
+import able.kernel.{Channel,Mutex}
+fn send(channel:Channel i32)->void {channel.send(7)}
+fn receive(channel:Channel i32,ignored:i32)->?i32 {nil}
+fn lock(mutex:Mutex,ignored:i32)->void {}
+fn main()->void {
+ channel:Channel i32:=Channel.new(1)
+ send(channel)
+ print(channel.receive() or{err=>raise err})
+ channel.send(9)
+ print(channel.receive() or{err=>raise err})
+ mutex:=Mutex.new()
+ mutex.lock()
+ mutex.unlock()
+ print("ok")
+}

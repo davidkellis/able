@@ -27,18 +27,19 @@ func TestRescueExpressionPattern(t *testing.T) {
 func TestOrElseExpressionBindsError(t *testing.T) {
 	interp := New()
 	env := interp.GlobalEnvironment()
+	env.Define("failure", runtime.ErrorValue{Message: "x"})
 	expr := ast.OrElse(
-		ast.Prop(ast.Block(ast.Raise(ast.Str("x")))),
+		ast.ID("failure"),
 		"e",
-		ast.Str("handled"),
+		ast.ID("e"),
 	)
 	val, err := interp.evaluateExpression(expr, env)
 	if err != nil {
 		t.Fatalf("or else evaluation failed: %v", err)
 	}
-	strVal, ok := val.(runtime.StringValue)
-	if !ok || strVal.Val != "handled" {
-		t.Fatalf("expected string 'handled', got %#v", val)
+	errorVal, ok := val.(runtime.ErrorValue)
+	if !ok || errorVal.Message != "x" {
+		t.Fatalf("expected bound returned Error, got %#v", val)
 	}
 }
 
@@ -241,23 +242,21 @@ func TestPropagationErrorValueFastNegativePlainValues(t *testing.T) {
 	}
 }
 
-func TestOrElseExpressionHandlesRaise(t *testing.T) {
+func TestOrElseExpressionPropagatesRaise(t *testing.T) {
 	interp := New()
-	module := ast.Mod([]ast.Statement{
-		ast.OrElse(
-			ast.Prop(ast.Block(ast.Raise(ast.Str("x")))),
-			"e",
-			ast.Str("handled"),
-		),
-	}, nil, nil)
-
-	result, _, err := interp.EvaluateModule(module)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
+	expr := ast.OrElse(
+		ast.Prop(ast.Block(ast.Raise(ast.Str("x")))),
+		"e",
+		ast.Str("handled"),
+	)
+	_, err := interp.evaluateExpression(expr, interp.GlobalEnvironment())
+	raised, ok := err.(raiseSignal)
+	if !ok {
+		t.Fatalf("expected original raise, got %v", err)
 	}
-	str, ok := result.(runtime.StringValue)
-	if !ok || str.Val != "handled" {
-		t.Fatalf("expected 'handled', got %#v", result)
+	problem, ok := raised.value.(runtime.ErrorValue)
+	if !ok || problem.Message != "x" {
+		t.Fatalf("expected original Error, got %#v", raised.value)
 	}
 }
 

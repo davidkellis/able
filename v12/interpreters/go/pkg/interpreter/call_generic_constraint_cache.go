@@ -3,9 +3,11 @@ package interpreter
 import "able/interpreter-go/pkg/ast"
 
 type functionCallConstraintResultCacheKey struct {
-	function ast.Node
-	call     *ast.FunctionCall
-	version  uint64
+	function    ast.Node
+	call        *ast.FunctionCall
+	version     uint64
+	packageName string
+	hostScope   bool
 }
 
 type functionCallConstraintResultCacheEntry struct {

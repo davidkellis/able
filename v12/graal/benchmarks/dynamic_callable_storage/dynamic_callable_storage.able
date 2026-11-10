@@ -1,0 +1,16 @@
+fn step(count:i64)->i64 {
+ if count < 0_i64 || count > 1000000_i64 {raise "count out of range"}
+ selected:=fn(value:i64)->i32 {value as i32}
+ read:=fn(value:i64)->i64 {
+  selected(value) match {case n:i32=>(n as i64)*3_i64,case n:i64=>n*5_i64}
+ }
+ total:=0_i64
+ index:=0_i64
+ while index < count {
+  if (index .& 1_i64)==0_i64 {selected=fn(value:i64)->i32 {value as i32}}
+  else {selected=fn(value:i64)->i64 {value}}
+  total+=read(index)
+  index+=1_i64
+ }
+ total
+}

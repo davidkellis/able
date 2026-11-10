@@ -1,0 +1,6 @@
+package impls
+import protocol_contexts.defs.{Adapter,Tagged,Key}
+struct Maker {label:String}
+impl Adapter for Maker {
+  fn wrap<U>(self:Self,input:Key U)->Tagged U {Tagged U {tag:self.label,value:input.value}}
+}

@@ -1,0 +1,7 @@
+{
+  "description": "Canonical read_all retains every byte across short/default chunks, nonpositive chunk sizes and empty EOF, and raises closed-handle failures.",
+  "expect": {
+    "stdout": ["true", "true", "true", "true", "true", "true", "true", "0", "closed"],
+    "exit": 0
+  }
+}

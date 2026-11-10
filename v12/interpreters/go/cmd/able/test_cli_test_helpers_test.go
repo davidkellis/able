@@ -614,6 +614,7 @@ func requireGoToolchain(t *testing.T) {
 
 func configureMinimalTestCliEnv(t *testing.T, stdlibSrc string, kernelInModulePaths bool) {
 	t.Helper()
+	t.Setenv("ABLE_HOME", filepath.Join(t.TempDir(), "home"))
 
 	if kernelInModulePaths {
 		t.Setenv("ABLE_MODULE_PATHS", stdlibSrc+string(os.PathListSeparator)+repoKernelPath(t))
@@ -626,6 +627,7 @@ func configureMinimalTestCliEnv(t *testing.T, stdlibSrc string, kernelInModulePa
 
 func configureRepoCompiledEnv(t *testing.T) {
 	t.Helper()
+	t.Setenv("ABLE_HOME", filepath.Join(t.TempDir(), "home"))
 
 	requireGoToolchain(t)
 	t.Setenv("ABLE_MODULE_PATHS", repoStdlibPath(t))

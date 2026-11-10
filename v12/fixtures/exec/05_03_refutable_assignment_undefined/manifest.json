@@ -1,0 +1,7 @@
+{
+  "description": "A failed declaration preserves an existing value and leaves a fresh pattern binding undefined.",
+  "expect": {
+    "stdout": ["true", "83"],
+    "exit": 1
+  }
+}

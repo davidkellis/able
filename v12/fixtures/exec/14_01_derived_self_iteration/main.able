@@ -1,0 +1,23 @@
+package exec_14_01_derived_self_iteration
+import able.core.iteration.{Iterator,IteratorEnd}
+import able.collections.array.{Array}
+interface SelfCursor for Self : Iterator Self {}
+interface SelfRows for Self : Iterator (Array Self) {}
+struct Cursor {index:i32,value:i32,closed:i32}
+impl SelfCursor for Cursor {
+ fn next(self:Self)->Self|IteratorEnd {self.index+=1;if self.index==1 {self} else {IteratorEnd {}}}
+ fn close(self:Self)->void {self.closed+=1}
+}
+struct Rows {index:i32,value:i32,closed:i32}
+impl SelfRows for Rows {
+ fn next(self:Self)->(Array Self)|IteratorEnd {self.index+=1;if self.index==1 {[self]} else {IteratorEnd {}}}
+ fn close(self:Self)->void {self.closed+=1}
+}
+fn main()->void {
+ cursor:=Cursor {index:0,value:7,closed:0}
+ for item in cursor {print(item.value)}
+ print(cursor.closed)
+ rows:=Rows {index:0,value:11,closed:0}
+ for row in rows {for item in row {print(item.value)};break}
+ print(rows.closed)
+}

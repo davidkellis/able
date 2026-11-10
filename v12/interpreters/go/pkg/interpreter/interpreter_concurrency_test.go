@@ -187,9 +187,26 @@ func TestFutureCancelBeforeStart(t *testing.T) {
 	}
 	interp.executor = NewGoroutineExecutor(nil)
 	global := interp.GlobalEnvironment()
+	release := make(chan struct{})
+	defer func() {
+		if release != nil {
+			close(release)
+		}
+	}()
+	// Yield alone does not prevent the task from resolving before cancellation.
+	// Keep its body behind a barrier until the request is visible.
+	gate := release
+	global.Define("cancel_start_gate", &runtime.NativeFunctionValue{
+		Name: "cancel_start_gate", Arity: 0,
+		Impl: func(_ *runtime.NativeCallContext, _ []runtime.Value) (runtime.Value, error) {
+			<-gate
+			return runtime.NilValue{}, nil
+		},
+	})
 
 	handleVal, err := interp.evaluateExpression(
 		ast.Spawn(ast.Block(
+			ast.Call("cancel_start_gate"),
 			ast.Call("future_yield"),
 			ast.Int(42),
 		)),
@@ -206,6 +223,8 @@ func TestFutureCancelBeforeStart(t *testing.T) {
 	if handle != nil {
 		handle.RequestCancel()
 	}
+	close(release)
+	release = nil
 	if !waitForStatus(handle, runtime.FutureCancelled, 100*time.Millisecond) {
 		t.Fatalf("expected handle to enter cancelled state, got %v", futureStatus(handle))
 	}
@@ -412,8 +431,8 @@ func TestFutureFlushDelegatesToExecutor(t *testing.T) {
 	if err != nil {
 		t.Fatalf("future_flush evaluation failed: %v", err)
 	}
-	if _, ok := val.(runtime.NilValue); !ok {
-		t.Fatalf("expected future_flush to return nil, got %#v", val)
+	if _, ok := val.(runtime.VoidValue); !ok {
+		t.Fatalf("expected future_flush to return void, got %#v", val)
 	}
 	if stub.flushCalls != 1 {
 		t.Fatalf("expected executor flush to be called exactly once, got %d", stub.flushCalls)

@@ -1,0 +1,5 @@
+fn project(word:String,enabled:bool,low:f32,high:f64)->f64 {
+  width:=word.len_bytes() as f64
+  if enabled {high+(low as f64)+width}
+  else {high-(low as f64)+width}
+}

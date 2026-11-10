@@ -1,0 +1,2 @@
+fn identity(value:i64)->i64{value+1_i64}
+fn identity(value:bool)->bool{value}

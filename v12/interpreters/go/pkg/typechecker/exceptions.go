@@ -6,6 +6,7 @@ func (c *Checker) checkPropagationExpression(env *Environment, expr *ast.Propaga
 	bodyDiags, bodyType := c.checkExpression(env, expr.Expression)
 	var diags []Diagnostic
 	diags = append(diags, bodyDiags...)
+	diags = append(diags, c.checkPropagationReturn(expr, bodyType)...)
 	success := stripOptionOrResultType(c, bodyType)
 	c.infer.set(expr, success)
 	return diags, success
@@ -33,6 +34,7 @@ func unionSuccessBranch(union UnionLiteralType) Type {
 }
 
 func stripOptionOrResultType(c *Checker, t Type) Type {
+	t = normalizeSpecialType(expandAliasForUnion(t))
 	if t == nil || isUnknownType(t) {
 		return t
 	}

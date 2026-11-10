@@ -1,0 +1,8 @@
+fn double(n: i64) -> i64 {
+  n + n
+}
+
+fn main() {
+  value := spawn double(21)
+  print(value)
+}

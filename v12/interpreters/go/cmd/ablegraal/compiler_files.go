@@ -1,0 +1,81 @@
+package main
+
+import (
+	"able/interpreter-go/internal/moduleenv"
+	"able/interpreter-go/pkg/driver"
+	"able/interpreter-go/pkg/parser"
+	"fmt"
+	"os"
+)
+
+func compileFile(path string) ([]byte, error) {
+	return compileFileWithContext(path, path)
+}
+
+func compileFileWithContext(path, contextEntry string, dynamicSource ...bool) ([]byte, error) {
+	if runtimeSourceFlag(dynamicSource) {
+		return compileDynamicDefinition(path, contextEntry, "")
+	}
+	return compileFileUnit(path, contextEntry, dynamicSource...)
+}
+
+func compileFileUnit(path, contextEntry string, dynamicSource ...bool) ([]byte, error) {
+	if compilerTestModule(path) && !compilerIncludeTests {
+		return nil, fmt.Errorf("%s: test module requires -with-tests", path)
+	}
+	source, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	modParser, err := parser.NewModuleParser()
+	if err != nil {
+		return nil, err
+	}
+	defer modParser.Close()
+	module, err := modParser.ParseModule(source)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	if len(dynamicSource) != 0 && dynamicSource[0] {
+		if err := rejectDynamicModuleExterns(path, module); err != nil {
+			return nil, err
+		}
+	}
+	searchPaths, err := moduleenv.EntrySearchPaths(contextEntry)
+	if err != nil {
+		return nil, err
+	}
+	var body []byte
+	if module.Package == nil && len(module.Imports) == 0 && (!compilerIncludeTests || runtimeSourceFlag(dynamicSource)) {
+		body, err = compileSource(path, source, dynamicSource...)
+	} else {
+		body, err = compileLoaded(path, searchPaths, dynamicSource...)
+	}
+	if err != nil {
+		return nil, err
+	}
+	body, err = withDynamicImports(body, module)
+	if err != nil {
+		return nil, err
+	}
+	return withSourceContext(body, contextEntry)
+}
+
+func compileLoaded(path string, searchPaths []driver.SearchPath, dynamicSource ...bool) ([]byte, error) {
+	resetCompileState()
+	loader, err := driver.NewLoader(searchPaths)
+	if err != nil {
+		return nil, err
+	}
+	defer loader.Close()
+	program, err := loader.LoadWithOptions(path, compilerLoadOptions())
+	if err != nil {
+		return nil, err
+	}
+	if len(dynamicSource) != 0 && dynamicSource[0] && program.Entry != nil {
+		if err := rejectDynamicPackageExterns(program, program.Entry.Package); err != nil {
+			return nil, err
+		}
+	}
+	return compileLoadedProgram(path, program, dynamicSource...)
+}

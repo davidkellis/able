@@ -1,6 +1,6 @@
 package exec_14_24_regex_scanner_compaction
 
-import able.text.regex.{Match, Regex, RegexScanner}
+import able.text.regex.{Match, Regex, RegexScanner, Span}
 
 fn show_next(label: String, scanner: RegexScanner) -> void {
   scanner.next() match {
@@ -15,7 +15,8 @@ fn show_capture(label: String, scanner: RegexScanner) -> void {
       group := found.groups.read_slot(0)
       group.value match {
         case value: String => group.span match {
-          case span => print(`${label} ${found.span.start}-${found.span.end} ${value} ${span.start}-${span.end}`)
+          case span: Span => print(`${label} ${found.span.start}-${found.span.end} ${value} ${span.start}-${span.end}`),
+          case nil => print(`${label} missing`)
         },
         case _ => print(`${label} missing`)
       }

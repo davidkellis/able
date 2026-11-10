@@ -1,0 +1,16 @@
+fn main()->void {
+ p:=dyn.def_package("fixture.captured.proofs")or{e=>raise e}
+ p.def("interface Valued{fn value(self:Self)->i64};interface Echo{fn echo<U>(self:Self,value:U)->U};struct Item{n:i64};private impl Valued for Item{fn value(self:Self)->i64{self.n}};private impl Echo for Item{fn echo<U>(self:Self,value:U)->U{value}};struct Wrap T:Valued+Echo{item:T};struct Holder F{call:F,item:Item};fn factory<T:Valued+Echo>(seed:T){wrapped:=Wrap{item:seed};Holder{item:seed,call:fn<U>(value:U)->U{print(wrapped.item.value());seed.echo<U>(value)}}};fn make(){factory(Item{n:7_i64})}")or{e=>raise e}
+ dynimport fixture.captured.proofs.{make}
+ first:=make()
+ second:=make()
+ print(first.call(1_i64))
+ first.item.n=11_i64
+ print(first.call("text"))
+ print(second.call(false))
+ print(first.call<void>(void)or{"wrong"})
+ print(first.call<nil>(nil)or{"missing"})
+ task:=spawn first.call<bool>(false)
+ print(task.value()or{true})
+ print(first.item.n)
+}

@@ -1,0 +1,6 @@
+package base
+struct Counter {value:i64}
+fn make(value:i64)->Counter {Counter {value:value}}
+fn forward<T>(value:T)->T {value}
+fn read(value:Counter)->i64 {value.value}
+fn adjust(value:Counter,delta:i64)->void {value.value+=delta}

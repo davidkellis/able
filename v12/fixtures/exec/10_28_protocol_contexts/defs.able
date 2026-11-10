@@ -1,0 +1,9 @@
+package defs
+struct Tagged T {tag:String,value:T}
+struct Key T {value:T}
+interface Shown {fn show(self:Self)->String}
+interface Adapter {
+  fn wrap<T>(self:Self,input:Key T)->Tagged T
+  fn echo<T>(self:Self,input:T)->Tagged T {Tagged T {tag:"defs",value:input}}
+  fn choose<T:Shown>(self:Self,input:T)->String {input.show()}
+}

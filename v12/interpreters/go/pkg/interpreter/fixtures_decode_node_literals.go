@@ -64,7 +64,21 @@ func decodeLiteralNodes(node map[string]any, typ string) (ast.Node, bool, error)
 			}
 			elements = append(elements, elem)
 		}
-		return ast.NewMapLiteral(elements), true, nil
+		var typeArgs []ast.TypeExpression
+		if args, ok := node["typeArguments"].([]any); ok {
+			for _, raw := range args {
+				typeNode, ok := raw.(map[string]any)
+				if !ok {
+					return nil, true, fmt.Errorf("invalid map type argument %T", raw)
+				}
+				typ, err := decodeTypeExpression(typeNode)
+				if err != nil {
+					return nil, true, err
+				}
+				typeArgs = append(typeArgs, typ)
+			}
+		}
+		return ast.NewMapLiteral(elements, typeArgs...), true, nil
 	case "StructLiteral":
 		fieldsVal, _ := node["fields"].([]any)
 		fields := make([]*ast.StructFieldInitializer, 0, len(fieldsVal))

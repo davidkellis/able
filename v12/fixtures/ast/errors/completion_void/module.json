@@ -1,0 +1,208 @@
+{
+  "type": "Module",
+  "imports": [],
+  "body": [
+    {
+      "type": "AssignmentExpression",
+      "operator": ":=",
+      "left": {
+        "type": "Identifier",
+        "name": "continued"
+      },
+      "right": {
+        "type": "IntegerLiteral",
+        "value": 0
+      }
+    },
+    {
+      "type": "FunctionDefinition",
+      "id": {
+        "type": "Identifier",
+        "name": "install"
+      },
+      "params": [],
+      "returnType": {
+        "type": "ResultTypeExpression",
+        "innerType": {
+          "type": "SimpleTypeExpression",
+          "name": {
+            "type": "Identifier",
+            "name": "void"
+          }
+        }
+      },
+      "body": {
+        "type": "BlockExpression",
+        "body": [
+          {
+            "type": "AssignmentExpression",
+            "operator": ":=",
+            "left": {
+              "type": "Identifier",
+              "name": "p"
+            },
+            "right": {
+              "type": "PropagationExpression",
+              "expression": {
+                "type": "FunctionCall",
+                "callee": {
+                  "type": "MemberAccessExpression",
+                  "object": {
+                    "type": "Identifier",
+                    "name": "dyn"
+                  },
+                  "member": {
+                    "type": "Identifier",
+                    "name": "def_package"
+                  }
+                },
+                "arguments": [
+                  {
+                    "type": "StringLiteral",
+                    "value": "fixture.completion"
+                  }
+                ],
+                "isTrailingLambda": false
+              }
+            }
+          },
+          {
+            "type": "PropagationExpression",
+            "expression": {
+              "type": "FunctionCall",
+              "callee": {
+                "type": "MemberAccessExpression",
+                "object": {
+                  "type": "Identifier",
+                  "name": "p"
+                },
+                "member": {
+                  "type": "Identifier",
+                  "name": "def"
+                }
+              },
+              "arguments": [
+                {
+                  "type": "StringLiteral",
+                  "value": "fn answer() -\u003e i32 { 7 }"
+                }
+              ],
+              "isTrailingLambda": false
+            }
+          },
+          {
+            "type": "AssignmentExpression",
+            "operator": "+=",
+            "left": {
+              "type": "Identifier",
+              "name": "continued"
+            },
+            "right": {
+              "type": "IntegerLiteral",
+              "value": 1
+            }
+          },
+          {
+            "type": "BlockExpression",
+            "body": []
+          }
+        ]
+      },
+      "isMethodShorthand": false,
+      "isPrivate": false
+    },
+    {
+      "type": "AssignmentExpression",
+      "operator": ":=",
+      "left": {
+        "type": "Identifier",
+        "name": "completed"
+      },
+      "right": {
+        "type": "FunctionCall",
+        "callee": {
+          "type": "Identifier",
+          "name": "install"
+        },
+        "arguments": [],
+        "isTrailingLambda": false
+      }
+    },
+    {
+      "type": "AssignmentExpression",
+      "operator": ":=",
+      "left": {
+        "type": "Identifier",
+        "name": "handled"
+      },
+      "right": {
+        "type": "BooleanLiteral",
+        "value": false
+      }
+    },
+    {
+      "type": "OrElseExpression",
+      "expression": {
+        "type": "Identifier",
+        "name": "completed"
+      },
+      "handler": {
+        "type": "BlockExpression",
+        "body": [
+          {
+            "type": "AssignmentExpression",
+            "operator": "=",
+            "left": {
+              "type": "Identifier",
+              "name": "handled"
+            },
+            "right": {
+              "type": "BooleanLiteral",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "BinaryExpression",
+      "operator": "\u0026\u0026",
+      "left": {
+        "type": "BinaryExpression",
+        "operator": "\u0026\u0026",
+        "left": {
+          "type": "BinaryExpression",
+          "operator": "==",
+          "left": {
+            "type": "Identifier",
+            "name": "completed"
+          },
+          "right": {
+            "type": "BlockExpression",
+            "body": []
+          }
+        },
+        "right": {
+          "type": "BinaryExpression",
+          "operator": "==",
+          "left": {
+            "type": "Identifier",
+            "name": "continued"
+          },
+          "right": {
+            "type": "IntegerLiteral",
+            "value": 1
+          }
+        }
+      },
+      "right": {
+        "type": "UnaryExpression",
+        "operator": "!",
+        "operand": {
+          "type": "Identifier",
+          "name": "handled"
+        }
+      }
+    }
+  ]
+}

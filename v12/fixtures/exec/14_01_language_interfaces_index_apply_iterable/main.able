@@ -14,7 +14,7 @@ impl Index i32 i32 for Shelf {
 impl IndexMut i32 i32 for Shelf {
   fn set(self: Self, idx: i32, value: i32) -> !void {
     self.items[idx] = value + 1
-    return
+    return void
   }
 }
 
@@ -47,9 +47,9 @@ fn format_next(value: i32 | IteratorEnd) -> String {
 
 fn main() -> void {
   shelf := Shelf { items: [10, 20, 30] }
-  first := shelf[0]!
+  first := (shelf[0] or{err=>raise err})
   shelf[1] = 40
-  second := shelf[1]!
+  second := (shelf[1] or{err=>raise err})
   print(`index ${first} ${second}`)
 
   multiplier := Multiplier { factor: 6 }

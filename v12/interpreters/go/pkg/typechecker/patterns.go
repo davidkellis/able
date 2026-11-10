@@ -71,6 +71,28 @@ func (c *Checker) bindPattern(env *Environment, target ast.AssignmentTarget, val
 		if expected != nil && !isUnknownType(expected) {
 			innerType = expected
 		}
+		var declaredName string
+		if id, ok := pat.Pattern.(*ast.Identifier); ok {
+			introduces := allowDefine
+			if introduces && intent != nil && intent.declarationNames != nil {
+				_, introduces = intent.declarationNames[id.Name]
+			}
+			if !introduces {
+				if existing, found := env.Lookup(id.Name); found && !isUnknownType(existing) {
+					if declared, ok := env.declaredBindingType(id.Name); ok {
+						existing = declared
+					}
+					if !isUnknownType(expected) && c.assignmentGuardCanFail(expected, existing) {
+						diags = append(diags, Diagnostic{Message: "typechecker: annotation is incompatible with declared binding type", Node: pat})
+					}
+					innerType = existing
+				} else if !found {
+					declaredName = id.Name
+				}
+			} else {
+				declaredName = id.Name
+			}
+		}
 		if inner, ok := pat.Pattern.(ast.AssignmentTarget); ok {
 			diags = append(diags, c.bindPattern(env, inner, innerType, allowDefine, intent)...)
 		} else if pat.Pattern != nil {
@@ -80,6 +102,9 @@ func (c *Checker) bindPattern(env *Environment, target ast.AssignmentTarget, val
 					Node:    node,
 				})
 			}
+		}
+		if declaredName != "" {
+			env.declareBindingType(declaredName, expected)
 		}
 		finalType := valueType
 		if expected != nil && !isUnknownType(expected) {
@@ -139,6 +164,10 @@ func (c *Checker) resolveTypeReferenceWithOptions(expr ast.TypeExpression, skipA
 			return UnknownType{}
 		}
 		switch name {
+		case "IoHandle":
+			return PrimitiveType{Kind: PrimitiveIoHandle}
+		case "ProcHandle":
+			return PrimitiveType{Kind: PrimitiveProcHandle}
 		case "bool":
 			return PrimitiveType{Kind: PrimitiveBool}
 		case "string":
@@ -227,6 +256,8 @@ func (c *Checker) resolveTypeReferenceWithOptions(expr ast.TypeExpression, skipA
 			Base:      base,
 			Arguments: args,
 		}
+	case *ast.FunctionTypeExpression, *ast.ResultTypeExpression, *ast.UnionTypeExpression:
+		return c.resolveLocalTypeReference(nil, expr)
 	case *ast.NullableTypeExpression:
 		inner := c.resolveTypeReference(t.InnerType)
 		return NullableType{Inner: inner}

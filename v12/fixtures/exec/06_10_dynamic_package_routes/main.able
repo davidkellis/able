@@ -1,0 +1,27 @@
+package exec_06_10_dynamic_package_routes
+
+fn install()->!void{
+ p:=dyn.def_package("routes.parent")!
+ p.def("fn value()->i32{3}")!
+ p.def("package Child;count:i32:=0;fn value()->i32{7};fn next()->i32{count+=1;count}")!
+ child:=dyn.package("routes.parent.Child")!
+ print(child.eval("value()"))
+ child.def("fn more()->i32{value()+2}")!
+ p.def("package Child;fn value()->i32{11}")!
+ child.def("fn extra()->i32{value()+4}")!
+ p.def("package Sibling;fn value()->i32{23}")!
+ nested:=dyn.package("routes.parent.Child")!;nested.def("package Leaf;fn value()->i32{17}")!
+ print(p.def("package Child;fn value()->i32{99};fn broken(") match{case _:ParseError=>true,case _=>false})
+ print(p.def("package Missing;fn broken(") match{case _:ParseError=>true,case _=>false})
+ print(dyn.package("routes.parent.Missing") match{case _:Error=>true,case _=>false})
+ print(p.eval("package Child;next()"))
+ void
+}
+fn main()->void{
+ install() or{e=>raise e}
+ dynimport routes.parent.{value}
+ dynimport routes.parent.Child.{value::child_value,next,more,extra}
+ dynimport routes.parent.Sibling.{value::sibling}
+ dynimport routes.parent.Child.Leaf.{value::shared}
+ print(value());print(child_value());print(more());print(extra());print(next());print(sibling());print(shared())
+}

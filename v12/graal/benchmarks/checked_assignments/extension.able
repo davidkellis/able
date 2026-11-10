@@ -1,0 +1,17 @@
+fn work(cell:Counter,count:i64)->i64{
+ cell.value=0_i64
+ local:i64:=0_i64
+ failed:=0_i64
+ i:=0_i64
+ while i < count {
+  field_result:=(cell.value="wrong")
+  if field_result match{case _:Error=>true,case _=>false}{failed+=1_i64}else{raise "field assignment succeeded"}
+  local_result:=(local="wrong")
+  if local_result match{case _:Error=>true,case _=>false}{failed+=1_i64}else{raise "local assignment succeeded"}
+  cell.value+=1_i64
+  local+=1_i64
+  i+=1_i64
+ }
+ cell.value+local+failed
+}
+fn step(count:i64)->i64{work(retained(),count)}

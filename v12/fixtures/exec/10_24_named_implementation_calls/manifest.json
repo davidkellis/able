@@ -1,0 +1,7 @@
+{
+  "description": "Named implementation imports, generic targets and methods, captured defaults, concrete Self, statics, callable values, partial calls and pipes",
+  "expect": {
+    "stdout": ["desc:a", "desc:b", "a", "7", "a", "b", "b", "a", "desc:a", "desc:hidden", "42", "0", "1", "7", "10", "7", "13", "30"],
+    "exit": 0
+  }
+}

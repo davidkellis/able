@@ -176,23 +176,20 @@
       "right": {
         "type": "OrElseExpression",
         "expression": {
-          "type": "PropagationExpression",
-          "expression": {
-            "type": "FunctionCall",
-            "callee": {
-              "type": "MemberAccessExpression",
-              "object": {
-                "type": "Identifier",
-                "name": "future"
-              },
-              "member": {
-                "type": "Identifier",
-                "name": "value"
-              }
+          "type": "FunctionCall",
+          "callee": {
+            "type": "MemberAccessExpression",
+            "object": {
+              "type": "Identifier",
+              "name": "future"
             },
-            "arguments": [],
-            "isTrailingLambda": false
-          }
+            "member": {
+              "type": "Identifier",
+              "name": "value"
+            }
+          },
+          "arguments": [],
+          "isTrailingLambda": false
         },
         "handler": {
           "type": "BlockExpression",

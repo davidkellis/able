@@ -1,0 +1,28 @@
+fn main() -> void {
+  p := dyn.def_package("member_spawn.fixture.provider") or { e => raise e }
+  p.def("fn identity<T>(n:T)->T{n}") or { e => raise e }
+  q := dyn.def_package("member_spawn.fixture.holder") or { e => raise e }
+  q.def("dynimport member_spawn.fixture.provider.{identity};struct Box F{run:F};fn make(present:bool){if present{Box{run:identity}}else{nil}}") or { e => raise e }
+  dynimport member_spawn.fixture.holder.{make}
+  box := make(true)
+  first := spawn box.run<i64>(7)
+  print(first.value() or { e => raise e })
+  flag := spawn box?.run<bool>(false)
+  print(flag.value() or { true })
+  old := spawn box.run<i64>(do {
+    print("argument")
+    p.def("fn identity<T>(n:T)->i64{107_i64}") or { e => raise e }
+    7
+  })
+  print(old.value() or { e => raise e })
+  print(box.run<i64>(7))
+  empty := make(false)
+  skipped := spawn empty?.run<i64>(do { print("wrong"); 7 })
+  print(skipped.value() or { "skipped" })
+  p.def("fn identity<T>(n:T)->T{n}") or { e => raise e }
+  wide := spawn box?.run<u128>(do { print("wide"); 340282366920938463463374607431768211455 })
+  print(wide.value() or { e => raise e })
+  p.def("fn identity<T>()->Array T{[]}") or { e => raise e }
+  task: Future (Array i64) := spawn box.run<i64>()
+  print((task.value() or { e => raise e }).len())
+}

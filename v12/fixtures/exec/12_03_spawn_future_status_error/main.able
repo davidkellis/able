@@ -31,7 +31,7 @@ fn main() -> void {
   err_value := err_future.value()
   err_message := err_value.message()
   err_rethrow := (do {
-    err_future.value()!
+    err_future.value() or{err=>raise err}
     "no"
   } rescue {
     case err => err.message()

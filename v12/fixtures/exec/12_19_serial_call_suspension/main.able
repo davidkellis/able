@@ -1,0 +1,28 @@
+package exec_12_19_serial_call_suspension
+
+import able.kernel.{Channel}
+
+struct State {steps:i32}
+fn send_nested(channel:Channel i32,value:i32)->void {channel.send(value)}
+fn receive_nested(channel:Channel i32)->i32 {channel.receive() or {raise("receive failed")}}
+fn pause(state:State)->void {
+  state.steps+=1
+  future_yield()
+  state.steps+=1
+}
+fn main()->void {
+  channel:Channel i32:=Channel.new(0)
+  sender:=spawn {send_nested(channel,21);7}
+  future_flush()
+  print(receive_nested(channel))
+  print(sender.value())
+  buffered:Channel i32:=Channel.new(1)
+  receiver:=spawn {receive_nested(buffered)}
+  future_flush()
+  buffered.send(34)
+  print(receiver.value())
+  state:=State {steps:0}
+  yielding:=spawn {pause(state);8}
+  print(yielding.value())
+  print(state.steps)
+}

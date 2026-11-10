@@ -4,24 +4,35 @@ import "able/interpreter-go/pkg/ast"
 
 func (c *Checker) finalizeMemberAccessType(expr *ast.MemberAccessExpression, objectType Type, memberType Type) Type {
 	final := memberType
-	if expr != nil && expr.Safe && typeCanBeNil(objectType) && !typeCanBeNil(memberType) {
-		if fn, ok := memberType.(FunctionType); ok {
-			wrapped := fn
-			if wrapped.Return == nil {
-				wrapped.Return = UnknownType{}
-			}
-			wrapped.Return = NullableType{Inner: wrapped.Return}
-			final = wrapped
-		} else if memberType == nil {
-			final = NullableType{Inner: UnknownType{}}
-		} else {
-			final = NullableType{Inner: memberType}
-		}
+	if expr != nil && expr.Safe && typeCanBeNil(objectType) {
+		final = safeAccessValueType(memberType)
 	}
 	if expr != nil {
 		c.infer.set(expr, final)
 	}
+	if expr != nil && c.activeMemberCall == expr {
+		return memberType
+	}
 	return final
+}
+
+func safeAccessValueType(typ Type) Type {
+	if typ == nil {
+		return NullableType{Inner: UnknownType{}}
+	}
+	if typeCanBeNil(typ) {
+		return typ
+	}
+	return NullableType{Inner: typ}
+}
+
+func (c *Checker) checkMemberCallTarget(env *Environment, member *ast.MemberAccessExpression) ([]Diagnostic, Type) {
+	previous := c.activeMemberCall
+	c.activeMemberCall = member
+	defer func() { c.activeMemberCall = previous }()
+	// Check the present receiver's ordinary callable. The caller adds nil to
+	// the completed call/partial value, while member inference retains ?T.
+	return c.checkMemberAccessWithOptions(env, member, true)
 }
 
 func (c *Checker) appendUfcsCandidate(

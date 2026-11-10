@@ -1,0 +1,7 @@
+{
+  "description": "Single-location assignment returns the RHS after setter success, preserves setter errors, and evaluates RHS/address once without a getter readback",
+  "expect": {
+    "stdout": ["7", "8", "9", "rhs", "receiver", "key", "set", "10", "10", "rhs", "receiver", "key", "set", "-1", "10", "set", "12", "12", "12"],
+    "exit": 0
+  }
+}

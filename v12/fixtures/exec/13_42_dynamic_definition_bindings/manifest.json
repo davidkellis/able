@@ -1,0 +1,8 @@
+{
+  "description": "Retained generic definition aliases, once-only initialization, canonical dynamic Array methods, void completion, Error payload identity and pending Future handles",
+  "expect": {
+    "stdout": ["init", "7", "text", "false", "7", "continued", "9", "true", "false", "true", "23", "9", "1", "true", "stored", "7"],
+    "stderr": [],
+    "exit": 0
+  }
+}

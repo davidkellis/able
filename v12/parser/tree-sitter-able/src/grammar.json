@@ -1303,16 +1303,20 @@
           ]
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "where_clause"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
+          "type": "FIELD",
+          "name": "where_clause",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "where_clause"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
         }
       ]
     },
@@ -2398,6 +2402,10 @@
         {
           "type": "STRING",
           "value": "ruby"
+        },
+        {
+          "type": "STRING",
+          "value": "java"
         }
       ]
     },
@@ -2804,12 +2812,12 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "spawn_expression"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "await_expression"
+          "type": "PREC",
+          "value": 1,
+          "content": {
+            "type": "SYMBOL",
+            "name": "spawn_expression"
+          }
         },
         {
           "type": "SYMBOL",
@@ -3331,43 +3339,51 @@
       ]
     },
     "spawn_expression": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "spawn"
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "block"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "do_expression"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "call_target"
-            }
-          ]
-        }
-      ]
+      "type": "PREC_RIGHT",
+      "value": 16,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "spawn"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "block"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "do_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "call_target"
+              }
+            ]
+          }
+        ]
+      }
     },
     "await_expression": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "await"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "postfix_expression"
-        }
-      ]
+      "type": "PREC_RIGHT",
+      "value": 16,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "await"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "postfix_expression"
+          }
+        ]
+      }
     },
     "breakpoint_expression": {
       "type": "SEQ",
@@ -4665,6 +4681,14 @@
       "type": "CHOICE",
       "members": [
         {
+          "type": "SYMBOL",
+          "name": "await_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "spawn_expression"
+        },
+        {
           "type": "PREC_RIGHT",
           "value": 16,
           "content": {
@@ -4826,8 +4850,8 @@
       ]
     },
     "postfix_expression": {
-      "type": "PREC_LEFT",
-      "value": 18,
+      "type": "PREC_DYNAMIC",
+      "value": 0,
       "content": {
         "type": "SEQ",
         "members": [
@@ -4839,20 +4863,20 @@
                 "name": "primary_expression"
               },
               {
-                "type": "SYMBOL",
-                "name": "spawn_expression"
+                "type": "PREC_DYNAMIC",
+                "value": 1,
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "breakpoint_expression"
+                }
               },
               {
-                "type": "SYMBOL",
-                "name": "await_expression"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "breakpoint_expression"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "match_expression"
+                "type": "PREC_DYNAMIC",
+                "value": 1,
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "match_expression"
+                }
               }
             ]
           },
@@ -4900,8 +4924,8 @@
       }
     },
     "_postfix_expression_without_match": {
-      "type": "PREC_LEFT",
-      "value": 18,
+      "type": "PREC_DYNAMIC",
+      "value": 0,
       "content": {
         "type": "SEQ",
         "members": [
@@ -4913,12 +4937,12 @@
                 "name": "primary_expression"
               },
               {
-                "type": "SYMBOL",
-                "name": "spawn_expression"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "breakpoint_expression"
+                "type": "PREC_DYNAMIC",
+                "value": 1,
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "breakpoint_expression"
+                }
               }
             ]
           },
@@ -4966,8 +4990,8 @@
       }
     },
     "rescue_postfix_expression": {
-      "type": "PREC_LEFT",
-      "value": 18,
+      "type": "PREC_DYNAMIC",
+      "value": 0,
       "content": {
         "type": "SEQ",
         "members": [
@@ -5019,8 +5043,8 @@
       }
     },
     "call_target": {
-      "type": "PREC_LEFT",
-      "value": 18,
+      "type": "PREC_DYNAMIC",
+      "value": 0,
       "content": {
         "type": "SEQ",
         "members": [
@@ -5032,12 +5056,12 @@
                 "name": "primary_expression"
               },
               {
-                "type": "SYMBOL",
-                "name": "spawn_expression"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "breakpoint_expression"
+                "type": "PREC_DYNAMIC",
+                "value": 1,
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "breakpoint_expression"
+                }
               }
             ]
           },
@@ -5238,16 +5262,13 @@
     },
     "type_arguments": {
       "type": "PREC_DYNAMIC",
-      "value": 1,
+      "value": 2,
       "content": {
         "type": "SEQ",
         "members": [
           {
-            "type": "IMMEDIATE_TOKEN",
-            "content": {
-              "type": "STRING",
-              "value": "<"
-            }
+            "type": "STRING",
+            "value": "<"
           },
           {
             "type": "CHOICE",
@@ -5311,8 +5332,38 @@
             ]
           },
           {
-            "type": "STRING",
-            "value": ">"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": ">"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "TOKEN",
+                  "content": {
+                    "type": "PREC",
+                    "value": 1,
+                    "content": {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "PATTERN",
+                          "value": "(?:\\r?\\n[ \\t]*)+"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": ">"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "named": false,
+                "value": ">"
+              }
+            ]
           }
         ]
       }
@@ -6394,6 +6445,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "void_literal"
+        },
+        {
+          "type": "SYMBOL",
           "name": "array_literal"
         },
         {
@@ -6424,6 +6479,10 @@
         {
           "type": "SYMBOL",
           "name": "nil_literal"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "void_literal"
         }
       ]
     },
@@ -6783,8 +6842,34 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "STRING",
-          "value": "#{"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "#{"
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "#"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "type_arguments",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "type_arguments"
+                  }
+                },
+                {
+                  "type": "STRING",
+                  "value": "{"
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "CHOICE",
@@ -8124,8 +8209,12 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "qualified_identifier"
+          "type": "RESERVED",
+          "content": {
+            "type": "SYMBOL",
+            "name": "qualified_identifier"
+          },
+          "context_name": "type_words"
         },
         {
           "type": "STRING",
@@ -8206,7 +8295,8 @@
         "value": -1,
         "content": {
           "type": "PATTERN",
-          "value": "[A-KM-Za-km-zA-Z_][A-Za-z0-9_]*|l|lo|loo|l[A-Za-np-zA-Z0-9_][A-Za-z0-9_]*|lo[A-Za-np-zA-Z0-9_][A-Za-z0-9_]*|loo[A-Za-oq-zA-Z0-9_][A-Za-z0-9_]*|loop[A-Za-z0-9_]+"
+          "value": "[_\\p{L}\\p{Nl}][_\\p{L}\\p{Nl}\\p{Nd}]*",
+          "flags": "u"
         }
       }
     },
@@ -8364,12 +8454,16 @@
     "nil_literal": {
       "type": "STRING",
       "value": "nil"
+    },
+    "void_literal": {
+      "type": "STRING",
+      "value": "void"
     }
   },
   "extras": [
     {
       "type": "PATTERN",
-      "value": "[ \\t\\f\\v\\uFEFF\\u2060\\u200B]"
+      "value": "[ \\t\\f\\v\\u2060\\u200B]"
     },
     {
       "type": "SYMBOL",
@@ -8377,6 +8471,29 @@
     }
   ],
   "conflicts": [
+    [
+      "call_target"
+    ],
+    [
+      "pipe_operand_base",
+      "postfix_expression",
+      "_postfix_expression_without_match"
+    ],
+    [
+      "matchable_expression",
+      "rescue_postfix_expression"
+    ],
+    [
+      "postfix_expression",
+      "_postfix_expression_without_match"
+    ],
+    [
+      "postfix_expression"
+    ],
+    [
+      "pipe_operand_base",
+      "postfix_expression"
+    ],
     [
       "primary_expression",
       "qualified_identifier"
@@ -8493,6 +8610,10 @@
       "nil_literal"
     ],
     [
+      "type_identifier",
+      "void_literal"
+    ],
+    [
       "pattern_base",
       "wildcard_type"
     ],
@@ -8568,5 +8689,169 @@
     "pattern",
     "literal"
   ],
-  "reserved": {}
+  "reserved": {
+    "global": [],
+    "type_words": [
+      {
+        "type": "STRING",
+        "value": "struct"
+      },
+      {
+        "type": "STRING",
+        "value": "union"
+      },
+      {
+        "type": "STRING",
+        "value": "interface"
+      },
+      {
+        "type": "STRING",
+        "value": "impl"
+      },
+      {
+        "type": "STRING",
+        "value": "methods"
+      },
+      {
+        "type": "STRING",
+        "value": "type"
+      },
+      {
+        "type": "STRING",
+        "value": "package"
+      },
+      {
+        "type": "STRING",
+        "value": "import"
+      },
+      {
+        "type": "STRING",
+        "value": "dynimport"
+      },
+      {
+        "type": "STRING",
+        "value": "extern"
+      },
+      {
+        "type": "STRING",
+        "value": "prelude"
+      },
+      {
+        "type": "STRING",
+        "value": "private"
+      },
+      {
+        "type": "STRING",
+        "value": "Self"
+      },
+      {
+        "type": "STRING",
+        "value": "do"
+      },
+      {
+        "type": "STRING",
+        "value": "return"
+      },
+      {
+        "type": "STRING",
+        "value": "if"
+      },
+      {
+        "type": "STRING",
+        "value": "elsif"
+      },
+      {
+        "type": "STRING",
+        "value": "or"
+      },
+      {
+        "type": "STRING",
+        "value": "else"
+      },
+      {
+        "type": "STRING",
+        "value": "while"
+      },
+      {
+        "type": "STRING",
+        "value": "loop"
+      },
+      {
+        "type": "STRING",
+        "value": "for"
+      },
+      {
+        "type": "STRING",
+        "value": "in"
+      },
+      {
+        "type": "STRING",
+        "value": "match"
+      },
+      {
+        "type": "STRING",
+        "value": "case"
+      },
+      {
+        "type": "STRING",
+        "value": "breakpoint"
+      },
+      {
+        "type": "STRING",
+        "value": "break"
+      },
+      {
+        "type": "STRING",
+        "value": "continue"
+      },
+      {
+        "type": "STRING",
+        "value": "raise"
+      },
+      {
+        "type": "STRING",
+        "value": "rescue"
+      },
+      {
+        "type": "STRING",
+        "value": "ensure"
+      },
+      {
+        "type": "STRING",
+        "value": "rethrow"
+      },
+      {
+        "type": "STRING",
+        "value": "spawn"
+      },
+      {
+        "type": "STRING",
+        "value": "await"
+      },
+      {
+        "type": "STRING",
+        "value": "as"
+      },
+      {
+        "type": "STRING",
+        "value": "nil"
+      },
+      {
+        "type": "STRING",
+        "value": "void"
+      },
+      {
+        "type": "STRING",
+        "value": "true"
+      },
+      {
+        "type": "STRING",
+        "value": "false"
+      },
+      {
+        "type": "STRING",
+        "value": "where"
+      }
+    ]
+  }
 }

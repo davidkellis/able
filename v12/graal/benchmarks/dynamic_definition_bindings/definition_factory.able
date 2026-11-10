@@ -1,0 +1,4 @@
+fn step(count: i64) -> i64 {
+  dynimport bench.definition_provider.{evaluate}
+  evaluate(false, count)
+}

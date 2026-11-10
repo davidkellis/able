@@ -1,0 +1,27 @@
+package bit_set_bounds
+
+import able.collections.bit_set.*
+
+fn main() -> void {
+  bits := BitSet.new()
+  print(bits.contains(-1))
+  print(bits.contains(65))
+  bits.reset(-1)
+  bits.reset(65)
+  bits.set(-1)
+  bits.set(0)
+  bits.set(63)
+  bits.set(64)
+  print(bits.contains(0))
+  print(bits.contains(63))
+  print(bits.contains(64))
+  print(bits.contains(65))
+  total := 0
+  for bit in bits { total = total + bit }
+  print(total)
+  bits.flip(64)
+  print(bits.contains(64))
+  bits.clear()
+  print(bits.contains(0))
+  print(bits.contains(63))
+}

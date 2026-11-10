@@ -1,0 +1,8 @@
+struct Greater;struct Equal;struct Less
+union Ordering=Greater|Equal|Less
+interface PartialOrd Rhs {fn partial_cmp(self:Self,rhs:Rhs)->Ordering}
+struct Box {limit:i64}
+impl PartialOrd i64 for Box {fn partial_cmp(self:Self,rhs:i64)->Ordering {
+ if self.limit < rhs {Less} else {if self.limit > rhs {Greater} else {Equal}}
+}}
+fn make()->Box {Box {limit:250000_i64}}

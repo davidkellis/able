@@ -372,7 +372,8 @@ func (executor *Executor) newStruct(definition uint32, values map[string]executi
 	if err := SetObjects(semanticabi.LayoutStructInstance, fields, "definition", definitionObject); err != nil {
 		return executionValue{}, err
 	}
-	if err := SetCells(semanticabi.LayoutStructInstance, fields, "fields", structFields...); err != nil {
+	// structFields is freshly constructed and unused after publish.
+	if err := setCellsOwned(semanticabi.LayoutStructInstance, fields, "fields", structFields...); err != nil {
 		return executionValue{}, err
 	}
 	if err := SetScalar(semanticabi.LayoutStructInstance, fields, "type_arguments", 0); err != nil {

@@ -1,0 +1,13 @@
+package defs
+struct Vessel T {items:Array T}
+methods Vessel T {
+ fn empty()->Self {Vessel {items:[]}}
+ fn from(value:T)->Vessel T {Vessel {items:[value]}}
+ fn map<U>(value:T,apply:(T)->U)->Vessel U {Vessel U {items:[apply(value)]}}
+ private fn secret()->Self {Vessel {items:[]}}
+}
+union Selection T = nil|T
+methods Selection T {
+ fn some(value:T)->Selection T {value}
+ fn none()->Selection T {nil}
+}

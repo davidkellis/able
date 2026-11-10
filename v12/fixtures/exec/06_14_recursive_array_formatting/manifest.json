@@ -1,0 +1,22 @@
+{
+  "description": "Recursive Array formatting preserves primitive carriers, outcomes and interpolation prefixes",
+  "executor": "serial",
+  "expect": {
+    "stdout": [
+      "[]",
+      "[1, -2, 3]",
+      "[255, 128]",
+      "[[1], [2, 3]]",
+      "[nil, 7]",
+      "[true, false]",
+      "[a, two]",
+      "[a, \ud83d\ude00]",
+      "[1.5, 2.25]",
+      "[18446744073709551615, 0]",
+      "[340282366920938463463374607431768211455, 0]",
+      "[7]",
+      "prefix [7] suffix"
+    ],
+    "exit": 0
+  }
+}

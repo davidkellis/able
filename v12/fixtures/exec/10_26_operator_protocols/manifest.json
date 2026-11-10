@@ -1,0 +1,7 @@
+{
+  "description": "Typed operator results, nominal compound updates, captured ordering, Display, and unit outcome returns",
+  "expect": {
+    "stdout": ["6", "rhs", "receiver", "12", "10", "rhs", "0", "0", "33", "33", "23", "negative", "true", "2", "right", "Box(6)", "value Box(6)", "true", "false", "true", "true", "clean", "void", "void", "x"],
+    "exit": 0
+  }
+}

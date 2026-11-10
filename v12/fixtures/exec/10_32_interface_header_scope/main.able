@@ -1,0 +1,6 @@
+package main
+import header_context.contracts.{Contract,Payload}
+struct Evidence {}
+struct Reader {}
+impl Contract Payload for Reader {fn read(self:Self,value:Payload)->i64 {value.id}}
+fn main() {print(Reader {}.read(Payload {id:7_i64}))}

@@ -1,0 +1,7 @@
+package facade
+import singleton_scope.defs.{Red,Blue,Color::ColorType}
+type Color = ColorType
+type First = Red
+type Second = Blue
+First := Red
+Second := Blue

@@ -119,7 +119,8 @@ func (i *Interpreter) matchesSingleRuntimeOverload(fn *runtime.FunctionValue, ev
 		}
 		return true
 	case *ast.LambdaExpression:
-		return len(decl.Params) == len(evalArgs)
+		count := len(decl.Params)
+		return arityMatchesRuntime(count, len(evalArgs), count > 0 && isNullableParam(decl.Params[count-1]))
 	default:
 		return true
 	}
@@ -274,7 +275,7 @@ func (i *Interpreter) selectRuntimeOverload(overloads []*runtime.FunctionValue, 
 	// Cache lookup: use first overload pointer as set identity.
 	// Only cache when no overload has generic parameters (generics need full type checking).
 	var cacheKey overloadCacheKey
-	useCache := len(overloads) > 1 && len(overloads) <= 32 && !overloadsHaveGenerics(overloads)
+	useCache := len(overloads) > 1 && len(overloads) <= 32 && !overloadsHaveGenerics(overloads) && !i.callHasExplicitTypeArguments(call)
 	if useCache {
 		cacheKey = overloadCacheKey{
 			firstOverload: overloads[0],
@@ -290,6 +291,7 @@ func (i *Interpreter) selectRuntimeOverload(overloads []*runtime.FunctionValue, 
 		fn       *runtime.FunctionValue
 		score    float64
 		priority float64
+		generic  bool
 	}
 	candidates := make([]candidate, 0, len(overloads))
 	for _, fn := range overloads {
@@ -331,21 +333,30 @@ func (i *Interpreter) selectRuntimeOverload(overloads []*runtime.FunctionValue, 
 					break
 				}
 				if param.ParamType != nil {
+					pattern := param.ParamType
+					if named, ok := pattern.(*ast.SimpleTypeExpression); ok && named.Name != nil && named.Name.Name == "Self" && fn.MethodSet != nil {
+						pattern = fn.MethodSet.TargetType
+					}
 					if i.functionParamUsesGenerics(fn, idx, param.ParamType) {
+						score += float64(parameterSpecificity(pattern, generics))
 						continue
 					}
 					if !i.matchesParamTypeForOverload(fn, param.ParamType, argsForCheck[idx]) {
 						compatible = false
 						break
 					}
-					score += float64(parameterSpecificity(param.ParamType, generics))
+					score += float64(parameterSpecificity(pattern, generics))
 				}
 			}
+			if compatible && !i.overloadConstraintsMatch(fn, evalArgs, call) {
+				compatible = false
+			}
 			if compatible {
-				candidates = append(candidates, candidate{fn: fn, score: score, priority: fn.MethodPriority})
+				candidates = append(candidates, candidate{fn: fn, score: score, priority: fn.MethodPriority, generic: len(generics) != 0})
 			}
 		case *ast.LambdaExpression:
-			if len(decl.Params) != len(evalArgs) {
+			count := len(decl.Params)
+			if !arityMatchesRuntime(count, len(evalArgs), count > 0 && isNullableParam(decl.Params[count-1])) {
 				continue
 			}
 			candidates = append(candidates, candidate{fn: fn, score: 0, priority: fn.MethodPriority})
@@ -359,15 +370,31 @@ func (i *Interpreter) selectRuntimeOverload(overloads []*runtime.FunctionValue, 
 	best := candidates[0]
 	ties := []candidate{best}
 	for _, cand := range candidates[1:] {
-		if cand.score > best.score || (cand.score == best.score && cand.priority > best.priority) {
+		if (!cand.generic && best.generic) || (cand.generic == best.generic && (cand.score > best.score || (cand.score == best.score && cand.priority > best.priority))) {
 			best = cand
 			ties = []candidate{cand}
-		} else if cand.score == best.score && cand.priority == best.priority {
+		} else if cand.generic == best.generic && cand.score == best.score && cand.priority == best.priority {
 			ties = append(ties, cand)
 		}
 	}
 	if len(ties) > 1 {
-		return nil, fmt.Errorf("Ambiguous overload for %s", overloadName(call))
+		var maximal []candidate
+		for _, cand := range ties {
+			dominated := false
+			for _, other := range ties {
+				if i.overloadConstraintsMoreSpecific(other.fn, cand.fn) {
+					dominated = true
+					break
+				}
+			}
+			if !dominated {
+				maximal = append(maximal, cand)
+			}
+		}
+		if len(maximal) != 1 {
+			return nil, fmt.Errorf("Ambiguous overload for %s", overloadName(call))
+		}
+		best = maximal[0]
 	}
 	if useCache {
 		i.overloadCache[cacheKey] = best.fn

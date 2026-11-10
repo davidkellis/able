@@ -1,0 +1,10 @@
+package main
+import late_defaults.defs.{Lens}
+dynimport late_defaults.api.{make}
+dynimport late_defaults.consumer.{later}
+fn main(){
+ first:Lens:=make();print(first.read())
+ c:=dyn.def_package("late_defaults.consumer")!
+ c.def("import late_defaults.defs.{Lens};dynimport late_defaults.api.{make};calls:i64:=0;fn argument()->i64 {calls=calls+1;3};fn later()->i64 {value:Lens:=make();print(value.copy().bump(false,argument()));print(calls);print(value.echo(\"late\"));value.twice(1_i64)}")!
+ result:i64:=later();print(result);print(first.read())
+}

@@ -1,0 +1,6 @@
+fn step(n:i64)->i64 {
+  gate:=Channel.new(0)
+  task:=spawn {gate.send("ready"); n+1}
+  gate.receive()
+  task
+}

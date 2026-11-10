@@ -1,0 +1,7 @@
+{
+  "description": "Source-backed dynamic package assembly, initialization, lookup and redefinition",
+  "expect": {
+    "stdout": ["one! 11", "two! 12", "three! replaced", "12"],
+    "exit": 0
+  }
+}

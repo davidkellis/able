@@ -1,0 +1,16 @@
+{
+  "description": "Callback inputs through Apply objects, generic function fields, explicit outcome handling, safe calls and runtime-defined optional fields",
+  "expect": {
+    "stdout": [
+      "349",
+      "353",
+      "359",
+      "367",
+      "373",
+      "0",
+      "379"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

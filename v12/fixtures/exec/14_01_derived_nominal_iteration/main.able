@@ -1,0 +1,22 @@
+package exec_14_01_derived_nominal_iteration
+import able.core.iteration.{Iterator::Walk,Iterable::Sequence,IteratorEnd}
+interface Read K V for Self : Walk V {}
+interface Rows K V for Self : Sequence V {}
+struct Cursor T {value:T,index:i32,closes:i32}
+impl<T> Read String T for Cursor T {
+ fn next(self:Self)->T|IteratorEnd {self.index+=1;if self.index==1 {self.value} else {IteratorEnd {}}}
+ fn close(self:Self)->void {self.closes+=1}
+}
+struct Group T {cursor:Cursor T}
+impl<T> Rows String T for Group T {
+ fn iterator(self:Self)->Walk T {self.cursor}
+}
+fn main()->void {
+ cursor:Cursor i32:=Cursor {value:7,index:0,closes:0}
+ for value in cursor {print(value+1)}
+ print(cursor.closes)
+ cursor=Cursor {value:9,index:0,closes:0}
+ group:Group i32:=Group {cursor}
+ for value in group {print(value+2);break}
+ print(cursor.closes)
+}

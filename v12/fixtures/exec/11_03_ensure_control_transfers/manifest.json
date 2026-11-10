@@ -1,0 +1,42 @@
+{
+  "description": "Ensure cleanup on returns, nil/Error propagation, nested cleanup, break, continue, and breakpoint exits",
+  "expect": {
+    "stdout": [
+      "try",
+      "normal",
+      "7",
+      "optional-cleanup",
+      "true",
+      "optional-cleanup",
+      "4",
+      "error-cleanup",
+      "99",
+      "9",
+      "7",
+      "inner",
+      "outer",
+      "saved",
+      "wide-cleanup",
+      "true",
+      "wide-cleanup",
+      "18446744073709551626",
+      "raising",
+      "cleanup",
+      "9",
+      "5",
+      "6",
+      "caller-continues",
+      "1",
+      "2",
+      "loop-done",
+      "breakpoint-cleanup",
+      "17",
+      "2",
+      "loop-inside",
+      "1",
+      "2",
+      "2"
+    ],
+    "exit": 0
+  }
+}

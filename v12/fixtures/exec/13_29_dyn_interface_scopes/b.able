@@ -1,0 +1,6 @@
+package b
+import adapterscope.defs.{Item,Lens}
+import adapterscope.consumer.{consume}
+private impl Lens for Item {fn render(self:Self)->String {"b:"+self.text}}
+fn make()->Lens {Item {text:"kept"}}
+fn invoke()->String {consume(Item {text:"argument"})}

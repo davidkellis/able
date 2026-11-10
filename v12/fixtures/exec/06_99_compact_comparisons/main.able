@@ -1,0 +1,11 @@
+fn identity<T>(value:T)->T{value}
+fn main(){
+  n:=5;i:=0;total:=0
+  while i<n{total+=i;i+=1}
+  print(total)
+  print(1<2);print(2>1);print(2<=2);print(2>=2)
+  print(identity <i64>(7_i64))
+  task:=spawn identity<i64>(11_i64)
+  result:i64:=task
+  print(result)
+}

@@ -1,0 +1,4 @@
+private fn adjust(value:i64)->i64 {value+7_i64}
+struct Box T {value:T}
+type Item=Box i64
+methods Box T {fn get(self:Self)->T {self.value}}

@@ -14,15 +14,10 @@ func (vm *bytecodeVM) execOrElse(instr bytecodeInstruction) (bool, error) {
 	}
 	val, err := vm.evalExpressionBytecode(orElseExpr.Expression, vm.env)
 	if err != nil {
-		if rs, ok := err.(raiseSignal); ok {
-			err = nil
-			val = rs.value
-		} else {
-			if vm.handleLoopSignal(err) {
-				return true, nil
-			}
-			return false, err
+		if vm.handleLoopSignal(err) {
+			return true, nil
 		}
+		return false, err
 	}
 	failureKind := ""
 	var failureValue runtime.Value

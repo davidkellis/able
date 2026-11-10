@@ -1,0 +1,3 @@
+package defs
+struct Item {value:i64}
+interface Counter {fn bump(self:Self,item:Item,delta:i64)->Item}

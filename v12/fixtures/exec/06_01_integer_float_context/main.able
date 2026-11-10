@@ -1,0 +1,35 @@
+import able.kernel.{__able_f32_bits}
+struct Point {value:f32}
+fn single(value:f32)->f32 {value}
+fn identity<T>(value:T)->T {value}
+fn result()->!f32 {return 10}
+fn choice()->Error|f32 {15}
+fn choose(flag:bool)->f32 {if flag {16} else {17.0_f32}}
+fn early(n:i32)->f32 {if n<=1_i32 {return 20};21}
+fn exact(flag:bool)->String {
+ value:=if flag {1} else {2.0}
+ value match {case _:i32=>"integer",case _:f64=>"double"}
+}
+fn exact_single(flag:bool)->String {
+ value:=if flag {1} else {2.0_f32}
+ value match {case _:i32=>"integer",case _:f32=>"single"}
+}
+fn main() {
+ print(single(10)==10.0_f32)
+ print(single(16777217)==16777216.0_f32)
+ print(single(1152921573326323713)==1152921642045800448.0_f32)
+ print(__able_f32_bits(single(-0))==2147483648_u32)
+ print((Point {value:12}).value==12.0_f32)
+ print(identity<f32>(13)==13.0_f32)
+ value:f32:=identity(14)
+ print(value==14.0_f32)
+ print(result() match {case n:f32=>n==10.0_f32,case _=>false})
+ print(single(1.25_f32)==1.25_f32)
+ print(choice() match {case n:f32=>n==15.0_f32,case _=>false})
+ print(choose(true)==16.0_f32)
+ values:Array f32:=[18,19]
+ print(values[1]==19.0_f32)
+ print(early(0_i32) match {case value:f32=>value==20.0_f32,case _=>false})
+ print(exact(true)=="integer");print(exact(false)=="double")
+ print(exact_single(true)=="integer");print(exact_single(false)=="single")
+}

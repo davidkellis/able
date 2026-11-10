@@ -1,0 +1,6 @@
+fn step(n:i64)->i64 {
+  values:=Iterator i64 {gen=>gen.yield(n);gen.yield(n+1_i64);gen.yield(n+2_i64);gen.yield(n+3_i64)}
+  total:=0_i64
+  for value in values {total+=value}
+  total
+}

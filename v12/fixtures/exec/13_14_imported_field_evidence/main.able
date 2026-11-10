@@ -1,0 +1,12 @@
+package main
+import field_evidence_fixture.contracts.{Score::LibraryScore,Crate}
+interface Score for T {fn unrelated(self:Self)->bool}
+struct Key {value:i64}
+impl LibraryScore for Key {fn score(self:Self)->i64 {self.value}}
+type Wrapped=Crate Key
+fn consume(value:Wrapped)->i64 {value.read()}
+fn main() {
+ direct:Crate Key:=Crate {value:Key {value:7_i64}}
+ built:Wrapped:=Crate.of(Key {value:9_i64})
+ print(consume(direct));print(consume(built))
+}

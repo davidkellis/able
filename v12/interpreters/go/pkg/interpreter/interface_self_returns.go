@@ -20,7 +20,20 @@ func (i *Interpreter) interfaceMethodReturnsSelf(value *runtime.InterfaceValue, 
 	if value.Interface == nil || value.Interface.Node == nil {
 		return false
 	}
-	return i.interfaceDefinitionMethodReturnsSelf(value.Interface, methodName, nil)
+	if i.interfaceDefinitionMethodReturnsSelf(value.Interface, methodName, nil) {
+		return true
+	}
+	// A composed slot can come from an interface implemented by this view.
+	// Inspect its captured callable rather than selecting an implementation again.
+	if method, ok := interfaceValueLookupMethod(value, methodName); ok {
+		if function := firstFunction(method); function != nil {
+			if definition, ok := function.Declaration.(*ast.FunctionDefinition); ok {
+				simple, ok := definition.ReturnType.(*ast.SimpleTypeExpression)
+				return ok && simple != nil && simple.Name != nil && simple.Name.Name == "Self"
+			}
+		}
+	}
+	return false
 }
 
 func (i *Interpreter) interfaceDefinitionMethodReturnsSelf(definition *runtime.InterfaceDefinitionValue, methodName string, visited map[string]struct{}) bool {

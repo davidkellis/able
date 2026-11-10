@@ -291,6 +291,7 @@ fn main() {
 
 func TestRunFileWithoutManifestStdlibAvailable(t *testing.T) {
 	tempDir := t.TempDir()
+	t.Setenv("ABLE_HOME", filepath.Join(tempDir, "home"))
 	projectDir := filepath.Join(tempDir, "project")
 	if err := os.MkdirAll(projectDir, 0o755); err != nil {
 		t.Fatalf("mkdir project: %v", err)
@@ -820,6 +821,7 @@ fn main() {
 
 func TestRunFileWithoutManifestMissingDependencyFails(t *testing.T) {
 	tempDir := t.TempDir()
+	t.Setenv("ABLE_HOME", filepath.Join(tempDir, "home"))
 	projectDir := filepath.Join(tempDir, "project")
 	if err := os.MkdirAll(projectDir, 0o755); err != nil {
 		t.Fatalf("mkdir project: %v", err)

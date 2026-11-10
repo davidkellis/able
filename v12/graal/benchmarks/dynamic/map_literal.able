@@ -1,0 +1,9 @@
+import able.kernel.{HashMap,Clone}
+fn step(n:i64)->i64 {
+  base:=#{"a":n,"b":n+1}
+  merged:=#{...base,"a":n+2}
+  total:=0_i64
+  merged.raw_for_each(fn(key:String,value:i64)->void {total=total+value.clone()})
+  found:=merged.raw_get("a") match {case value:i64=>value.clone(),case nil=>0_i64}
+  total+found
+}

@@ -245,12 +245,14 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral) 
 			chosen = valueType
 		}
 		if expected != nil && !isUnknownType(expected) && valueType != nil && !isUnknownType(valueType) {
-			if msg, ok := literalMismatchMessage(valueType, expected); ok {
+			if detail := c.staticInterfaceUpcastAmbiguity(valueType, expected); detail != "" {
+				diags = append(diags, Diagnostic{Message: "typechecker: " + detail, Node: field.Value})
+			} else if msg, ok := literalMismatchMessage(valueType, expected); ok {
 				diags = append(diags, Diagnostic{
 					Message: fmt.Sprintf("typechecker: %s", msg),
 					Node:    field.Value,
 				})
-			} else if !typeAssignable(valueType, expected) {
+			} else if !c.typeAssignableInExpectedContext(valueType, expected) {
 				label := name
 				if label == "" {
 					label = fmt.Sprintf("#%d", idx)

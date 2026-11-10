@@ -1,0 +1,12 @@
+fn make()->(i64->i64) {fn(n:i64)->i64 {n+7_i64}}
+fn total(count:i64)->i64 {
+  dynimport bench.dynamic.{make}
+  value:=make()
+  sum:i64:=0_i64
+  index:=0_i64
+  while index < count {
+    sum+=value(index)
+    index+=1_i64
+  }
+  sum
+}

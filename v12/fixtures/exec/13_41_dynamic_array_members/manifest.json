@@ -1,0 +1,8 @@
+{
+  "description": "Open kernel Array methods, retained callable receivers, shallow clone independence and caller-side spawned argument evaluation",
+  "expect": {
+    "stdout": ["1", "2", "8", "1", "7", "9", "argument", "2", "false", "0"],
+    "stderr": [],
+    "exit": 0
+  }
+}

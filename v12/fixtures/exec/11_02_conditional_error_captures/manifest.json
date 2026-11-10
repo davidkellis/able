@@ -1,0 +1,17 @@
+{
+  "description": "Conditional error-name lookup, live outer fallback, deferred undefined captures, and distinct handler activations",
+  "expect": {
+    "stdout": [
+      "changed",
+      "error",
+      "initial",
+      "created",
+      "function",
+      "1",
+      "2",
+      "3",
+      "outer"
+    ],
+    "exit": 0
+  }
+}

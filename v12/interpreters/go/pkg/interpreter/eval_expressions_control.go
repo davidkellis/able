@@ -98,9 +98,20 @@ func numericToFloat(val runtime.Value) (float64, error) {
 	}
 }
 
-func assignStructMember(interp *Interpreter, inst *runtime.StructInstanceValue, member ast.Expression, value runtime.Value, operator ast.AssignmentOperator, binaryOp string, isCompound bool) (runtime.Value, error) {
+func assignStructMember(interp *Interpreter, inst *runtime.StructInstanceValue, member ast.Expression, value runtime.Value, operator ast.AssignmentOperator, binaryOp string, isCompound bool, scopes ...*runtime.Environment) (runtime.Value, error) {
 	if inst == nil {
 		return nil, fmt.Errorf("struct instance is nil")
+	}
+	env := interp.global
+	if len(scopes) != 0 && scopes[0] != nil {
+		env = scopes[0]
+	}
+	if operator == ast.AssignmentAssign {
+		var err error
+		value, err = interp.convertStructFieldAssignment(inst, member, value, env)
+		if err != nil {
+			return assignmentMismatchResult(err)
+		}
 	}
 	switch mem := member.(type) {
 	case *ast.Identifier:
@@ -132,6 +143,10 @@ func assignStructMember(interp *Interpreter, inst *runtime.StructInstanceValue, 
 		computed, err := applyBinaryOperator(interp, binaryOp, current, value)
 		if err != nil {
 			return nil, err
+		}
+		computed, err = interp.convertStructFieldAssignment(inst, member, computed, env)
+		if err != nil {
+			return assignmentMismatchResult(err)
 		}
 		if !structSetNamedFieldValue(inst, mem.Name, computed) {
 			return nil, fmt.Errorf("No field named '%s'", mem.Name)
@@ -183,6 +198,10 @@ func assignStructMember(interp *Interpreter, inst *runtime.StructInstanceValue, 
 		computed, err := applyBinaryOperator(interp, binaryOp, current, value)
 		if err != nil {
 			return nil, err
+		}
+		computed, err = interp.convertStructFieldAssignment(inst, member, computed, env)
+		if err != nil {
+			return assignmentMismatchResult(err)
 		}
 		if err := storeNative(computed); err != nil {
 			return nil, err

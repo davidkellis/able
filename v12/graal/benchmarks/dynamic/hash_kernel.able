@@ -1,0 +1,20 @@
+import able.kernel.{HashMap}
+state:HashMap String i64:=HashMap.with_capacity(4)
+fn read(map:HashMap String i64,key:String)->i64 {
+  map.raw_get(key) match {case value:i64=>value,case nil=>0_i64}
+}
+fn step(n:i64)->i64 {
+  alias:=state
+  alias.raw_set("a",n)
+  alias.raw_set("b",n+1)
+  state.raw_remove("c")
+  if n%5==0 {state.raw_set("c",n+2)}
+  total:=0_i64
+  state.raw_for_each(fn(key:String,value:i64)->void {total=total+value})
+  if n%97==0 {
+    copy:=state.raw_clone()
+    copy.raw_set("a",n+3)
+    total=total+read(copy,"a")
+  }
+  total
+}

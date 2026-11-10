@@ -1,0 +1,20 @@
+fn main() -> void {
+  p := dyn.def_package("conformance.lexical.generics") or { err => raise err }
+  p.def("fn make()->Array i64 {[7_i64,8_i64]}") or { err => raise err }
+  dynimport conformance.lexical.generics.{make}
+  values := make()
+  count := 0
+  choose := fn<T>(array: Array T, value: T) -> T { count += 1; value }
+  print(values.choose(11_i64))
+  inspect := fn<U>(array: Array i64, value: U) -> U { count += 1; value }
+  print(values.inspect("text"))
+  print(values.inspect(false))
+  captured := fn() -> i64 { values.inspect(13_i64) }
+  print(captured())
+  print(count)
+  task := spawn values.inspect(17_i64)
+  print(task.value() or { err => raise err })
+  print(count)
+  measure := fn<T>(array: Array T) -> u64 { array.size() }
+  print(values.measure<i64>())
+}

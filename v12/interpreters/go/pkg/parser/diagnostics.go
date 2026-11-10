@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"strings"
@@ -19,8 +20,11 @@ type SourceLocation struct {
 
 // ParseError includes a message plus a best-effort source location.
 type ParseError struct {
-	Message  string
-	Location SourceLocation
+	Message      string
+	Location     SourceLocation
+	StartByte    uint
+	EndByte      uint
+	IsIncomplete bool
 }
 
 func (e *ParseError) Error() string {
@@ -39,12 +43,14 @@ func wrapParseError(node *sitter.Node, err error) error {
 		return err
 	}
 	return &ParseError{
-		Message:  err.Error(),
-		Location: locationForNode(node),
+		Message:   err.Error(),
+		Location:  locationForNode(node),
+		StartByte: node.StartByte(),
+		EndByte:   node.EndByte(),
 	}
 }
 
-func syntaxError(root *sitter.Node) *ParseError {
+func syntaxError(root *sitter.Node, source []byte) *ParseError {
 	missing := findFirstMissingNode(root)
 	errorNode := missing
 	if errorNode == nil {
@@ -68,10 +74,21 @@ func syntaxError(root *sitter.Node) *ParseError {
 	if expected != "" {
 		message = fmt.Sprintf("parser: syntax error: expected %s", expected)
 	}
-	return &ParseError{
+	result := &ParseError{
 		Message:  message,
 		Location: location,
 	}
+	if errorNode != nil {
+		result.StartByte, result.EndByte = errorNode.StartByte(), errorNode.EndByte()
+	}
+	end := uint(len(bytes.TrimRight(source, " \t\n\r\v\f")))
+	walkNodes(root, func(node *sitter.Node) {
+		if node.IsMissing() && node.StartByte() >= end || node.IsError() && node.EndByte() >= end {
+			result.IsIncomplete = true
+		}
+	})
+	result.IsIncomplete = result.IsIncomplete && !invalidDelimiterPrefix(root, source)
+	return result
 }
 
 func locationForNode(node *sitter.Node) SourceLocation {

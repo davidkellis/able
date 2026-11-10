@@ -1,0 +1,22 @@
+package main
+import adapterscope.a.{make::make_a,invoke::invoke_a}
+import adapterscope.b.{make::make_b,invoke::invoke_b}
+import adapterscope.c.{make::make_c}
+import adapterscope.d.{make::make_d}
+import adapterscope.defs.{Item,Lens,Packet,Route}
+fn main() {
+  a:=dyn.as_interface(make_a(),Lens)!
+  b:=dyn.as_interface(make_b(),Lens)!
+  print(a.render());print(b.render());print(a.copy().render());print(b.label(1_i64))
+  print(dyn.as_interface(Item {text:"hidden"},Lens)==nil)
+  h:=__able_channel_new(1)
+  __able_channel_send(h,a)
+  print(dyn.as_interface(__able_channel_receive(h),Lens)!.render())
+  c:=dyn.as_interface(make_c(),Route)!
+  d:=dyn.as_interface(make_d(),Route)!
+  print(c.route());print(d.route())
+  __able_channel_send(h,Packet {})
+  do {dyn.as_interface(__able_channel_receive(h),Route);print("wrong")}
+  rescue {case err:Error=>print("ambiguous")}
+  print(invoke_a());print(invoke_b())
+}

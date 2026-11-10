@@ -1,0 +1,11 @@
+fn step(count:i64)->i64{
+  dynimport bench.method_provider.{make,choose}
+  box:=make()
+  saved:=box.choose
+  total:=0_i64;index:=0_i64
+  while index < count{
+    if saved<bool>((index .& 1_i64)==1_i64){total=total.wrapping_add(index)}
+    index+=1_i64
+  }
+  total
+}

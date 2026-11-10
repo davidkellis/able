@@ -1,0 +1,18 @@
+{
+  "description": "Nested optional channel/future payload patterns, whole optional bindings and unguarded residual narrowing",
+  "executor": "goroutine",
+  "expect": {
+    "stdout": [
+      "true",
+      "true",
+      "whole nil",
+      "whole 8",
+      "0",
+      "10",
+      "closed",
+      "future nil",
+      "future 11"
+    ],
+    "exit": 0
+  }
+}

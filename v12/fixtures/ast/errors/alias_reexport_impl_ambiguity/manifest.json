@@ -1,5 +1,5 @@
 {
-  "description": "Conflicting alias-attached impls surface a duplicate impl error when both packages are imported",
+  "description": "Conflicting alias-attached impls are ambiguous when both defining packages are imported",
   "setup": [
     "base.able",
     "alias_a.able",
@@ -7,7 +7,7 @@
   ],
   "expect": {
     "errors": [
-      "Unnamed impl for (alias_reexport_impl_ambiguity_base.Taggable, Widget) already exists"
+      "ambiguous implementations of alias_reexport_impl_ambiguity_base.Taggable for Widget: impl alias_reexport_impl_ambiguity_base.Taggable for Widget"
     ],
     "typecheckDiagnostics": [
       "typechecker: v12/fixtures/ast/errors/alias_reexport_impl_ambiguity/source.able:8:1 typechecker: ambiguous implementations of Taggable for Widget: impl Taggable for Widget"

@@ -39,6 +39,7 @@ func (i *Interpreter) makeInterfaceImplCacheKeyForPackage(info typeInfo, interfa
 		interfaceName: interfaceName,
 		ifaceArgs:     makeTypeExpressionSliceKey(ifaceArgs),
 		packageName:   packageName,
+		hostScope:     i.currentPackage == "",
 	}
 }
 
@@ -52,6 +53,7 @@ func (i *Interpreter) makeInterfaceMethodDictionaryCacheKeyForPackage(info typeI
 		interfaceName: interfaceName,
 		ifaceArgs:     makeTypeExpressionSliceKey(ifaceArgs),
 		packageName:   packageName,
+		hostScope:     i.currentPackage == "",
 	}
 }
 
@@ -366,7 +368,7 @@ func (i *Interpreter) findMethodCached(info typeInfo, methodName string, interfa
 
 func (i *Interpreter) findMethodCachedForPackage(info typeInfo, methodName string, interfaceFilter string, packageName string) (runtime.Value, error) {
 	typeName := i.cachedTypeInfoName(info)
-	key := methodCacheKey{typeName: typeName, methodName: methodName, ifaceFilter: interfaceFilter, packageName: packageName}
+	key := methodCacheKey{typeName: typeName, methodName: methodName, ifaceFilter: interfaceFilter, packageName: packageName, hostScope: i.currentPackage == ""}
 	i.methodCacheMu.RLock()
 	entry, ok := i.methodCache[key]
 	i.methodCacheMu.RUnlock()
@@ -433,24 +435,18 @@ func (i *Interpreter) findMethodForPackage(info typeInfo, methodName string, int
 		method := cand.entry.methods[methodName]
 		if method == nil {
 			if ifaceDef, ok := i.interfaces[cand.entry.interfaceName]; ok && ifaceDef.Node != nil {
-				for _, sig := range ifaceDef.Node.Signatures {
-					if sig == nil || sig.Name == nil || sig.Name.Name != methodName || sig.DefaultImpl == nil {
-						continue
-					}
-					defaultVal, ok, err := i.interfaceDefaultMethodValue(ifaceDef, methodName)
-					if err != nil {
-						return nil, err
-					}
-					if !ok {
-						break
-					}
-					method = defaultVal
-					if cand.entry.methods == nil {
-						cand.entry.methods = make(map[string]runtime.Value)
-					}
-					mergeFunctionLike(cand.entry.methods, methodName, method)
-					break
+				defaultVal, ok, err := i.interfaceDefaultMethodValue(ifaceDef, methodName)
+				if err != nil {
+					return nil, err
 				}
+				if !ok {
+					continue
+				}
+				method = defaultVal
+				if cand.entry.methods == nil {
+					cand.entry.methods = make(map[string]runtime.Value)
+				}
+				mergeFunctionLike(cand.entry.methods, methodName, method)
 			}
 		}
 		if method == nil {
@@ -590,7 +586,7 @@ func (i *Interpreter) typeImplementsInterfaceForPackage(info typeInfo, interface
 	visited[cacheKey] = struct{}{}
 	ifaceDef, ok := i.interfaces[interfaceName]
 	if ok && ifaceDef != nil && ifaceDef.Node != nil && len(ifaceDef.Node.BaseInterfaces) > 0 {
-		for _, base := range ifaceDef.Node.BaseInterfaces {
+		for _, base := range i.boundInterfaceBases(ifaceDef, i.cachedTypeExpressionFromInfo(info), ifaceArgs) {
 			baseInfo, ok := parseTypeExpression(base)
 			if !ok || baseInfo.name == "" {
 				i.storeInterfaceImplCache(cacheKey, false, nil)
@@ -637,6 +633,9 @@ func (i *Interpreter) interfaceMatches(val *runtime.InterfaceValue, interfaceNam
 		if interfaceDefinitionIdentity(val.Interface) == interfaceName && interfaceArgsEqual(i, val.InterfaceArgs, ifaceArgs) {
 			return true
 		}
+	}
+	if i.capturedInterfaceExtends(val, interfaceName, ifaceArgs) {
+		return true
 	}
 	info, ok := i.getTypeInfoForValue(val.Underlying)
 	if !ok {

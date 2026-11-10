@@ -1,0 +1,14 @@
+{
+  "description": "Future receiver-style function captures retain pending handles, alias signatures and canonical status/value methods. The selected callback does not join before an unbuffered send.",
+  "executor": "goroutine",
+  "expect": {
+    "stdout": [
+      "true",
+      "true",
+      "7",
+      "7",
+      "true"
+    ],
+    "exit": 0
+  }
+}

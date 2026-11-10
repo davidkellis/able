@@ -1,0 +1,18 @@
+{
+  "description": "Late generic slots from merged definitions retain declaration identities, private callable namespace, live state and one-time root initialization",
+  "expect": {
+    "stdout": [
+      "setup",
+      "19",
+      "34",
+      "49",
+      "15",
+      "53",
+      "78",
+      "103",
+      "25"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

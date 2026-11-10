@@ -1,0 +1,7 @@
+{
+  "description": "Qualified interface calls and callable values, concrete Self methods, inherent defaults and private composite dictionaries",
+  "expect": {
+    "stdout": ["left:L", "R", "7", "L", "9", "R", "left:L", "left:L", "L", "L", "left:L", "true", "false", "inherent", "a", "b", "a:tag", "b:tag", "a", "b:tag", "a", "b", "a", "a"],
+    "exit": 0
+  }
+}

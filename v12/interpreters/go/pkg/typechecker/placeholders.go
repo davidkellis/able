@@ -39,7 +39,7 @@ func placeholderFunctionPlan(expr ast.Expression) (placeholderPlan, bool) {
 				break
 			}
 		}
-		if calleeHas && !argsHave {
+		if calleeHas && !argsHave && !ast.PlaceholderReceiver(call.Callee) {
 			return placeholderPlan{}, false
 		}
 	}
@@ -78,6 +78,9 @@ func (p *placeholderAnalyzer) visitExpression(expr ast.Expression) error {
 		}
 		return nil
 	case *ast.BinaryExpression:
+		if e.Operator == "|>" || e.Operator == "|>>" {
+			return nil
+		}
 		if err := p.visitExpression(e.Left); err != nil {
 			return err
 		}

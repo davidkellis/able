@@ -144,7 +144,7 @@ func TestBytecodeVM_ZigzagCharShapeUsesMonoCharFastPathsFromSource(t *testing.T)
 import able.kernel.{Array}
 import able.collections.array
 
-fn build_input(length: i32) -> Array char {
+fn build_input(length: i32) -> !Array char {
   pattern: Array char = ['A', 'B', 'L', 'E']
   pattern_len := pattern.len()
   out: Array char = Array.with_capacity(length)
@@ -202,8 +202,8 @@ fn zigzag(chars: Array char, rows: i32) -> !Array char {
   result
 }
 
-fn main() -> i32 {
-  current := build_input(64)
+fn main() -> !i32 {
+  current := build_input(64)!
   total := 0
   iter := 0
   loop {

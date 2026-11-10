@@ -1,0 +1,33 @@
+fn factory<T>(seed:T)->i32->T {
+ count:=0
+ fn read(amount:i32)->T {count+=amount;print(count);seed}
+ read
+}
+fn exercise()->!void{
+ count:=0
+ fn identity<T>(value:T)->T {count+=1;value}
+ copy:=identity
+ print(copy(7));print(copy("text"))
+ narrow:i32->i32:=copy
+ print(narrow(9));print(count)
+ fn sum(n:i32)->i32 {if n==0 {0}else{n+sum(n-1)}}
+ addition:=sum;print(addition(5))
+ fn first<T>(n:i32,value:T)->T {if n==0 {value}else{second(n-1,value)}}
+ fn second<T>(n:i32,value:T)->T {if n==0 {value}else{first(n-1,value)}}
+ recursive:=first;print(recursive(3,"done"));print(second(2,true))
+ a:=factory("first");b:=factory(8_i32)
+ print(a(2));print(b(3));print(a(4))
+ callbacks:Array (i32->i32):=[]
+ index:=0
+ while index < 3 {
+  value:=index
+  fn read(amount:i32)->i32 {value+=amount;value}
+  callbacks.push(read)
+  index+=1
+ }
+ one:=callbacks[0]!;two:=callbacks[1]!;three:=callbacks[2]!
+ print(one(10));print(two(10));print(one(1));print(three(10))
+ do {}
+}
+
+fn main(){exercise()}

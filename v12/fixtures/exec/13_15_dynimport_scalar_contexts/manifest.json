@@ -1,0 +1,7 @@
+{
+  "description": "Typed dynamic scalar arguments/results, formatting, discarded effects and redefinition",
+  "expect": {
+    "stdout": ["typed!", "false", "0.75", "5", "called!", "formatted!", "boolean true", "effect", "after", "new:called", "text new:formatted"],
+    "exit": 0
+  }
+}

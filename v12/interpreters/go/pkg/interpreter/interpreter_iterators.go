@@ -32,6 +32,7 @@ type generatorInstance struct {
 
 	requests chan struct{}
 	results  chan generatorResult
+	stopped  chan struct{}
 
 	mu      sync.Mutex
 	started bool
@@ -60,6 +61,7 @@ func newGeneratorInstanceWithBytecode(i *Interpreter, env *runtime.Environment, 
 		bytecode:    program,
 		requests:    make(chan struct{}),
 		results:     make(chan generatorResult, 1),
+		stopped:     make(chan struct{}),
 	}
 }
 
@@ -130,6 +132,7 @@ func (g *generatorInstance) nextRaw() (runtime.RawValue, bool, error) {
 }
 
 func (g *generatorInstance) run() {
+	defer close(g.stopped)
 	defer close(g.results)
 
 	g.interpreter.pushGenerator(g)
@@ -216,15 +219,32 @@ func (g *generatorInstance) awaitRequest() bool {
 	return ok
 }
 
-func (g *generatorInstance) close() {
+func (g *generatorInstance) closeWithError() error {
 	g.mu.Lock()
+	completed := g.done
+	g.mu.Unlock()
+	if g.requestClose() {
+		// Public close completes cleanup before returning. Driver stop/close
+		// only request shutdown because they execute on the producer itself.
+		<-g.stopped
+	}
+	if completed {
+		return nil
+	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.err
+}
+
+func (g *generatorInstance) requestClose() bool {
+	g.mu.Lock()
+	defer g.mu.Unlock()
 	if g.closed {
-		g.mu.Unlock()
-		return
+		return g.started && !g.busy
 	}
 	g.closed = true
 	close(g.requests)
-	g.mu.Unlock()
+	return g.started && !g.busy
 }
 
 func (i *Interpreter) pushGenerator(g *generatorInstance) {
@@ -266,7 +286,7 @@ var (
 			if err := generator.emit(value); err != nil {
 				return nil, err
 			}
-			return runtime.NilValue{}, nil
+			return runtime.VoidValue{}, nil
 		},
 		RawImpl: func(_ *runtime.NativeCallContext, args []runtime.RawValue) (runtime.RawValue, error) {
 			_, generator, err := generatorControllerFromRawArgs(args, "gen.yield")
@@ -283,7 +303,7 @@ var (
 			if err := generator.emitRaw(value); err != nil {
 				return runtime.RawValue{}, err
 			}
-			return runtime.NewRawValue(runtime.NilValue{}), nil
+			return runtime.NewRawValue(runtime.VoidValue{}), nil
 		},
 	}
 	generatorControllerCloseNative = runtime.NativeFunctionValue{
@@ -299,8 +319,8 @@ var (
 			if len(args) != 1 {
 				return nil, fmt.Errorf("gen.close expects no arguments")
 			}
-			generator.close()
-			return runtime.NilValue{}, nil
+			generator.requestClose()
+			return runtime.VoidValue{}, nil
 		},
 	}
 	generatorControllerStopNative = runtime.NativeFunctionValue{
@@ -316,8 +336,8 @@ var (
 			if len(args) != 1 {
 				return nil, fmt.Errorf("gen.stop expects no arguments")
 			}
-			generator.close()
-			return runtime.NilValue{}, generatorStopSignal{}
+			generator.requestClose()
+			return runtime.VoidValue{}, generatorStopSignal{}
 		},
 	}
 )

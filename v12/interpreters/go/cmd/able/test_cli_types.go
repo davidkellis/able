@@ -5,40 +5,18 @@ import (
 	testclipkg "able/interpreter-go/pkg/testcli"
 )
 
-type TestReporterFormat string
+type TestReporterFormat = testclipkg.ReporterFormat
 
 const (
-	reporterDoc      TestReporterFormat = "doc"
-	reporterProgress TestReporterFormat = "progress"
-	reporterTap      TestReporterFormat = "tap"
-	reporterJSON     TestReporterFormat = "json"
+	reporterDoc      = testclipkg.ReporterDoc
+	reporterProgress = testclipkg.ReporterProgress
+	reporterTap      = testclipkg.ReporterTap
+	reporterJSON     = testclipkg.ReporterJSON
 )
 
-type TestCliFilters struct {
-	IncludePaths []string
-	ExcludePaths []string
-	IncludeNames []string
-	ExcludeNames []string
-	IncludeTags  []string
-	ExcludeTags  []string
-}
-
-type TestRunOptions struct {
-	FailFast    bool
-	Repeat      int
-	Parallelism int
-	ShuffleSeed *int64
-}
-
-type TestCliConfig struct {
-	Targets        []string
-	Filters        TestCliFilters
-	Run            TestRunOptions
-	ReporterFormat TestReporterFormat
-	ListOnly       bool
-	DryRun         bool
-	Compiled       bool
-}
+type TestCliFilters = testclipkg.Filters
+type TestRunOptions = testclipkg.RunOptions
+type TestCliConfig = testclipkg.Config
 
 type TestEventState = testclipkg.EventState
 

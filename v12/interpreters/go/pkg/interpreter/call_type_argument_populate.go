@@ -46,7 +46,7 @@ infer:
 	return nil
 }
 
-func (i *Interpreter) enforceGenericConstraintsIfAny(funcNode ast.Node, call *ast.FunctionCall) error {
+func (i *Interpreter) enforceGenericConstraintsIfAny(funcNode ast.Node, call *ast.FunctionCall, callEnvs ...*runtime.Environment) error {
 	if funcNode == nil || call == nil {
 		return nil
 	}
@@ -60,15 +60,22 @@ func (i *Interpreter) enforceGenericConstraintsIfAny(funcNode ast.Node, call *as
 	if len(plan.constraints) == 0 {
 		return nil
 	}
+	var callEnv *runtime.Environment
+	if len(callEnvs) > 0 {
+		callEnv = callEnvs[0]
+	}
+	packageName := i.packageNameForEnvironment(callEnv)
 	cacheKey := functionCallConstraintResultCacheKey{
-		function: funcNode,
-		call:     call,
-		version:  i.inferredCallTypeArgumentVersion(call),
+		function:    funcNode,
+		call:        call,
+		version:     i.inferredCallTypeArgumentVersion(call),
+		packageName: packageName,
+		hostScope:   i.currentPackage == "",
 	}
 	if cached, ok := i.lookupFunctionCallConstraintResultCache(cacheKey); ok {
 		return cached.err
 	}
-	err := i.enforceConstraintSpecsWithTypeArgs(plan.constraints, plan.namesByIndex, plan.expectedCount, call.TypeArguments, plan.callingCtx)
+	err := i.enforceConstraintSpecsWithTypeArgsForPackage(plan.constraints, plan.namesByIndex, plan.expectedCount, call.TypeArguments, plan.callingCtx, packageName)
 	i.storeFunctionCallConstraintResultCache(cacheKey, err)
 	return err
 }

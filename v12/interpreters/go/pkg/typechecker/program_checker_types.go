@@ -160,16 +160,17 @@ type CheckResult struct {
 }
 
 type packageExports struct {
-	name       string
-	visibility string
-	symbols    map[string]Type
-	private    map[string]Type
-	imports    []string
-	impls      []ImplementationSpec
-	methodSets []MethodSetSpec
-	structs    map[string]StructType
-	interfaces map[string]InterfaceType
-	functions  map[string]FunctionType
+	name           string
+	visibility     string
+	symbols        map[string]Type
+	private        map[string]Type
+	imports        []string
+	impls          []ImplementationSpec
+	methodSets     []MethodSetSpec
+	structs        map[string]StructType
+	interfaces     map[string]InterfaceType
+	functions      map[string]FunctionType
+	typeNamespaces map[string]bool
 }
 
 type aliasDeclInfo struct {

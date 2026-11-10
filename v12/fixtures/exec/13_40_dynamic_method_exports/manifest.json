@@ -1,0 +1,20 @@
+{
+  "description": "Scoped dynamic method exports, owner/method generics, bound receiver values, spawned caller arguments, typed factory results and live replacement and repeated call-site snapshot invalidation",
+  "expect": {
+    "stdout": [
+      "7",
+      "text",
+      "false",
+      "9",
+      "argument",
+      "13",
+      "0",
+      "107",
+      "107",
+      "107",
+      "109"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

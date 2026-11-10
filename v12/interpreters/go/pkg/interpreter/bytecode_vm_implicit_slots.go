@@ -116,6 +116,20 @@ func (vm *bytecodeVM) execAssignExistingImplicitSlotName(instr *bytecodeInstruct
 			return err
 		}
 	}
+	if shouldAssign {
+		var err error
+		storeVal, err = vm.interp.convertBindingAssignment(instr.name, storeVal, vm.env)
+		if err != nil {
+			if message, mismatch := asPatternMismatch(err); mismatch {
+				stackVal = runtime.ErrorValue{Message: message}
+				shouldAssign = false
+			} else {
+				return vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+			}
+		} else {
+			stackVal = storeVal
+		}
+	}
 	if shouldAssign && !vm.env.AssignExisting(instr.name, vm.environmentValue(storeVal)) {
 		return fmt.Errorf("Undefined variable '%s'", instr.name)
 	}

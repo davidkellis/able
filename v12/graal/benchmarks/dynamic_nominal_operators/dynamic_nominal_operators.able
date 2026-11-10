@@ -1,0 +1,4 @@
+interface Add Rhs Result {fn add(self:Self,rhs:Rhs)->Result}
+struct Box {offset:i64}
+impl Add i64 i64 for Box {fn add(self:Self,rhs:i64)->i64 {self.offset+rhs}}
+fn make()->Box {Box {offset:1_i64}}

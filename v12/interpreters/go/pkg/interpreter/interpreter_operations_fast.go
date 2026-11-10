@@ -37,10 +37,10 @@ func ApplyBinaryOperatorFast(op string, left runtime.Value, right runtime.Value)
 				if rs, ok := stringFromValue(rawRight); ok {
 					return runtime.StringValue{Val: ls + rs}, true, nil
 				}
-				return nil, true, fmt.Errorf("Arithmetic requires numeric operands")
+				return nil, false, nil
 			}
 			if _, ok := stringFromValue(rawRight); ok {
-				return nil, true, fmt.Errorf("Arithmetic requires numeric operands")
+				return nil, false, nil
 			}
 		}
 		if isNumericValue(rawLeft) && isNumericValue(rawRight) {
@@ -272,7 +272,7 @@ func evaluateIntegerArithmeticFast(op string, leftInt runtime.IntegerValue, righ
 		result.Mul(lv, rv)
 	case "^":
 		if rv.Sign() < 0 {
-			return nil, fmt.Errorf("Negative integer exponent is not supported")
+			return nil, newNegativeExponentError()
 		}
 		result.Exp(lv, rv, nil)
 	default:
@@ -335,7 +335,7 @@ func evaluateIntegerArithmeticInt64Raw(op string, left int64, right int64) (int6
 		result, overflow = mulInt64Overflow(left, right)
 	case "^":
 		if right < 0 {
-			return 0, true, fmt.Errorf("Negative integer exponent is not supported")
+			return 0, true, newNegativeExponentError()
 		}
 		result, overflow = expInt64Overflow(left, right)
 	default:
@@ -407,12 +407,17 @@ func evaluateDivModFast(op string, left runtime.Value, right runtime.Value) (run
 			if err != nil {
 				return nil, err
 			}
-			q, rem := euclideanDivModInt64(l, r)
+			q, rem, fits := euclideanDivModInt64(l, r)
+			if !fits {
+				return evaluateDivModFastWide(op, lv, rv)
+			}
+			// All division-family operations validate the Euclidean pair,
+			// including a quotient discarded by remainder-only syntax.
+			if err := ensureFitsInt64Type(targetType, q); err != nil {
+				return nil, err
+			}
 			switch op {
 			case "//":
-				if err := ensureFitsInt64Type(targetType, q); err != nil {
-					return nil, err
-				}
 				return bytecodeRawIntegerResultValue(targetType, q), nil
 			case "%":
 				if err := ensureFitsInt64Type(targetType, rem); err != nil {
@@ -424,6 +429,10 @@ func evaluateDivModFast(op string, left runtime.Value, right runtime.Value) (run
 			}
 		}
 	}
+	return evaluateDivModFastWide(op, lv, rv)
+}
+
+func evaluateDivModFastWide(op string, lv, rv runtime.IntegerValue) (runtime.Value, error) {
 	quotient, remainder, targetType, err := computeDivMod(lv, rv)
 	if err != nil {
 		return nil, err

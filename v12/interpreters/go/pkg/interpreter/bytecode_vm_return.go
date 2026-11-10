@@ -8,19 +8,19 @@ import (
 	"able/interpreter-go/pkg/runtime"
 )
 
-func (vm *bytecodeVM) restoreCallFrameControlStacks(iterBase int, loopBase int) {
+func (vm *bytecodeVM) restoreCallFrameControlStacks(iterBase int, loopBase int) (err error) {
 	if vm == nil {
-		return
+		return nil
 	}
-	if len(vm.iterStack) > iterBase {
-		for idx := len(vm.iterStack) - 1; idx >= iterBase; idx-- {
-			vm.closeForLoopIterator(&vm.iterStack[idx])
+	for len(vm.iterStack) > iterBase {
+		if closeErr := vm.closeForIterator(); closeErr != nil {
+			err = closeErr
 		}
-		vm.iterStack = vm.iterStack[:iterBase]
 	}
 	if len(vm.loopStack) > loopBase {
 		vm.loopStack = vm.loopStack[:loopBase]
 	}
+	return err
 }
 
 func bytecodeTryMaterializedProgramReturnNoCoercion(vm *bytecodeVM, i *Interpreter, program *bytecodeProgram, instr *bytecodeInstruction, val runtime.Value, knownReturnSimple bytecodeSimpleTypeCheck) (runtime.Value, bool) {
@@ -142,6 +142,11 @@ func (vm *bytecodeVM) coerceCachedCanonicalProgramReturnValue(canonical ast.Type
 	}
 	if isVoidTypeExpr(canonical) {
 		return runtime.VoidValue{}, nil
+	}
+	var err error
+	val, err = vm.interp.futureValueForExpectedType(canonical, val, vm.env)
+	if err != nil {
+		return nil, err
 	}
 	if isVoidValue(val) {
 		if vm.interp.matchesType(canonical, val) || isResultVoidType(canonical) {
@@ -332,8 +337,9 @@ func (vm *bytecodeVM) finishInlineReturn(program **bytecodeProgram, instructions
 		if !reusesSlots {
 			vm.restoreValueSlotSidecarFrames(returnSlots, slotI32Values, slotI32Valid, slotFloatValues, slotFloatKinds, slotFloatValid)
 		}
+		var closeErr error
 		if len(vm.iterStack) != iterBase || len(vm.loopStack) != loopBase {
-			vm.restoreCallFrameControlStacks(iterBase, loopBase)
+			closeErr = vm.restoreCallFrameControlStacks(iterBase, loopBase)
 		}
 		vm.ip = returnIP
 		vm.env = returnEnv
@@ -351,6 +357,9 @@ func (vm *bytecodeVM) finishInlineReturn(program **bytecodeProgram, instructions
 			}
 		}
 		vm.interp.recordBytecodeInlineFrameBalance(instr, stackBase, vm.stackDepth())
+		if closeErr != nil {
+			return closeErr
+		}
 		vm.completeBytecodeInlineCallOperandRegion(vm.stackDepth() + 1)
 		vm.appendReturnValue(val)
 		return nil
@@ -388,8 +397,9 @@ func (vm *bytecodeVM) finishInlineReturn(program **bytecodeProgram, instructions
 	if !selfFast {
 		vm.switchRunProgramWithActiveLookupState(program, instructions, validatedIntConsts, slotConstIntImmTable, returnProgram, activeLookup)
 	}
+	var closeErr error
 	if len(vm.iterStack) != iterBase || len(vm.loopStack) != loopBase {
-		vm.restoreCallFrameControlStacks(iterBase, loopBase)
+		closeErr = vm.restoreCallFrameControlStacks(iterBase, loopBase)
 	}
 	if !sameSlotFrame(calleeSlots, returnSlots) {
 		switch len(calleeSlots) {
@@ -402,6 +412,9 @@ func (vm *bytecodeVM) finishInlineReturn(program **bytecodeProgram, instructions
 		}
 	}
 	vm.interp.recordBytecodeInlineFrameBalance(instr, stackBase, vm.stackDepth())
+	if closeErr != nil {
+		return closeErr
+	}
 	vm.completeBytecodeInlineCallOperandRegion(vm.stackDepth() + 1)
 	vm.appendReturnValue(val)
 	return nil
@@ -437,6 +450,13 @@ func (vm *bytecodeVM) finishMinimalSelfFastReturnNoCoerce(val runtime.Value) boo
 	frame := &vm.selfFastMinimal[idx]
 	if !frame.reusesSlots || len(frame.slots) == 0 {
 		return false
+	}
+	// The compact return cannot report cleanup errors. Leave real iterator
+	// drivers to the ordinary return path; inert control frames remain cheap.
+	for _, iterator := range vm.iterStack[frame.iterBase:] {
+		if iterator.iter != nil || iterator.closeCallable != nil {
+			return false
+		}
 	}
 	returnIP := frame.returnIP
 	returnSlots := frame.slots

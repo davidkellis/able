@@ -1,0 +1,26 @@
+package open_callable_spawn
+
+fn main() -> void {
+  p := dyn.def_package("spawn.open.fixture") or { err => raise err }
+  f := p.eval("fn(n:i64)->i64{n+1_i64}") or { err => raise err }
+  task := spawn f(do { print("argument"); 7_i64 })
+  print(task.value() or { err => raise err })
+
+  add := p.eval("fn(a:i64,b:i64)->i64{a+b}") or { err => raise err }
+  partial_task := spawn add(5_i64)
+  remaining := partial_task.value() or { err => raise err }
+  print(remaining(7_i64))
+
+  finish := p.eval("fn()->void{}") or { err => raise err }
+  completed := spawn finish()
+  result := completed.value() or { err => raise err }
+  print(result == void)
+
+  flag := p.eval("fn()->bool{false}") or { err => raise err }
+  flag_task := spawn flag()
+  print(flag_task.value() or { true })
+
+  empty := p.eval("fn()->?i64{nil}") or { err => raise err }
+  nil_task := spawn empty()
+  print(nil_task.value() or { 17_i64 })
+}

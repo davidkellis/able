@@ -1,0 +1,13 @@
+package contracts
+interface Score for T {fn score(self:Self)->i64}
+interface Ops for T {
+ fn same(self:Self)->Self
+ fn read(self:Self)->i64
+ fn twice(self:Self)->i64 {self.read()+self.read()}
+ fn generic<U>(self:Self,value:U)->i64 {self.read()}
+}
+struct Box T {value:T}
+impl Ops for Box T where T:Score {
+ fn same(self:Self)->Self {self}
+ fn read(self:Self)->i64 {self.value.score()}
+}

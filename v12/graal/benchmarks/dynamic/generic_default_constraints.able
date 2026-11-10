@@ -1,0 +1,11 @@
+import bench_default_contracts.contracts.{Build::Factory,Convert}
+struct Product {value:i64}
+impl Factory for Product {fn build(n:i64)->Self {Product {value:n}}}
+struct Source {}
+impl Convert i32 for Source {fn source(self:Self)->i32 {0}}
+fn step(n:i64)->i64 {
+  selected:=if n%2==0 {n} else {0}
+  maybe:?i64:=selected
+  value:=if maybe {maybe} else {0_i64}
+  Source {}.into<Product>(value).value+n
+}

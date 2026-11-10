@@ -12,6 +12,14 @@ func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *
 	if err != nil {
 		return nil, err
 	}
+	if assign.Operator == ast.AssignmentAssign {
+		if expected := i.assignmentDestinationType(assign.Left, env); expected != nil {
+			value, err = i.assignmentTypedPatternValue(expected, value, env)
+			if err != nil {
+				return assignmentMismatchResult(err)
+			}
+		}
+	}
 	binaryOp, isCompound := binaryOpForAssignment(assign.Operator)
 
 	switch lhs := assign.Left.(type) {
@@ -26,12 +34,17 @@ func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *
 				i.registerSymbol(lhs.Name, value)
 			}
 		case ast.AssignmentAssign:
+			value, err = i.convertBindingAssignment(lhs.Name, value, env)
+			if err != nil {
+				return assignmentMismatchResult(err)
+			}
 			if !env.AssignExisting(lhs.Name, value) {
 				env.Define(lhs.Name, value)
 				if i.currentPackage != "" && env.Parent() == i.global {
 					i.registerSymbol(lhs.Name, value)
 				}
 			}
+			i.publishDynamicAssignment(env, lhs.Name, value)
 		default:
 			if !isCompound {
 				return nil, fmt.Errorf("unsupported assignment operator %s", assign.Operator)
@@ -43,6 +56,10 @@ func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *
 			computed, err := applyBinaryOperator(i, binaryOp, current, value)
 			if err != nil {
 				return nil, err
+			}
+			computed, err = i.convertBindingAssignment(lhs.Name, computed, env)
+			if err != nil {
+				return assignmentMismatchResult(err)
 			}
 			if err := env.Assign(lhs.Name, computed); err != nil {
 				return nil, err
@@ -62,7 +79,7 @@ func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *
 		}
 		switch inst := target.(type) {
 		case *runtime.StructInstanceValue:
-			return assignStructMember(i, inst, lhs.Member, value, assign.Operator, binaryOp, isCompound)
+			return assignStructMember(i, inst, lhs.Member, value, assign.Operator, binaryOp, isCompound, env)
 		case *runtime.ArrayValue:
 			arrayVal := inst
 			switch member := lhs.Member.(type) {
@@ -137,7 +154,7 @@ func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *
 					}
 					newLen, err := arrayIndexFromValue(value)
 					if err != nil {
-						return nil, fmt.Errorf("array length must be a non-negative integer")
+						return nil, raiseSignal{value: runtime.ErrorValue{Message: "array length must be a non-negative integer"}}
 					}
 					setArrayLength(state, newLen)
 					i.syncArrayHandleLength(arrayVal.Handle, state)
@@ -149,7 +166,7 @@ func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *
 					}
 					newCap, err := arrayIndexFromValue(value)
 					if err != nil {
-						return nil, fmt.Errorf("array capacity must be a non-negative integer")
+						return nil, raiseSignal{value: runtime.ErrorValue{Message: "array capacity must be a non-negative integer"}}
 					}
 					if newCap < len(state.Values) {
 						newCap = len(state.Values)
@@ -187,7 +204,7 @@ func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *
 		}
 		switch inst := receiver.(type) {
 		case *runtime.StructInstanceValue:
-			return assignStructMember(i, inst, lhs.Member, value, assign.Operator, binaryOp, isCompound)
+			return assignStructMember(i, inst, lhs.Member, value, assign.Operator, binaryOp, isCompound, env)
 		default:
 			return nil, fmt.Errorf("Implicit member assignments supported only on struct instances")
 		}
@@ -200,7 +217,7 @@ func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *
 		if err != nil {
 			return nil, err
 		}
-		return i.assignIndex(arrObj, idxVal, value, assign.Operator, binaryOp, isCompound)
+		return i.assignIndex(arrObj, idxVal, value, assign.Operator, binaryOp, isCompound, indexAssignmentContext{expected: i.assignmentDestinationType(lhs, env), env: env})
 	case ast.Pattern:
 		if isCompound {
 			return nil, fmt.Errorf("compound assignment not supported with patterns")
@@ -221,7 +238,7 @@ func (i *Interpreter) indexGet(obj runtime.Value, idxVal runtime.Value) (runtime
 	if method, err := i.findIndexMethod(obj, "get", "Index"); err != nil {
 		return nil, err
 	} else if method != nil {
-		return i.CallFunction(method, []runtime.Value{obj, idxVal})
+		return i.callIndexMethod(method, obj, idxVal)
 	}
 	return i.indexGetWithoutMethod(obj, idxVal)
 }
@@ -249,7 +266,7 @@ func (i *Interpreter) indexGetWithoutMethod(obj runtime.Value, idxVal runtime.Va
 	return val, nil
 }
 
-func (i *Interpreter) assignIndex(obj runtime.Value, idxVal runtime.Value, value runtime.Value, op ast.AssignmentOperator, binaryOp string, isCompound bool) (runtime.Value, error) {
+func (i *Interpreter) assignIndex(obj runtime.Value, idxVal runtime.Value, value runtime.Value, op ast.AssignmentOperator, binaryOp string, isCompound bool, declared ...indexAssignmentContext) (runtime.Value, error) {
 	if op == ast.AssignmentDeclare {
 		return nil, fmt.Errorf("Cannot use := on index assignment")
 	}
@@ -257,7 +274,11 @@ func (i *Interpreter) assignIndex(obj runtime.Value, idxVal runtime.Value, value
 		return nil, err
 	} else if setMethod != nil {
 		if op == ast.AssignmentAssign {
-			setResult, err := i.CallFunction(setMethod, []runtime.Value{obj, idxVal, value})
+			value, err = i.convertIndexSetterValue(setMethod, obj, value, declared...)
+			if err != nil {
+				return assignmentMismatchResult(err)
+			}
+			setResult, err := i.callIndexMethod(setMethod, obj, idxVal, value)
 			if err != nil {
 				return nil, err
 			}
@@ -276,15 +297,22 @@ func (i *Interpreter) assignIndex(obj runtime.Value, idxVal runtime.Value, value
 		if getMethod == nil {
 			return nil, fmt.Errorf("Compound index assignment requires readable Index implementation")
 		}
-		current, err := i.CallFunction(getMethod, []runtime.Value{obj, idxVal})
+		current, err := i.callIndexMethod(getMethod, obj, idxVal)
 		if err != nil {
 			return nil, err
+		}
+		if isErrorResult(i, current) {
+			return current, nil
 		}
 		computed, err := applyBinaryOperator(i, binaryOp, current, value)
 		if err != nil {
 			return nil, err
 		}
-		setResult, err := i.CallFunction(setMethod, []runtime.Value{obj, idxVal, computed})
+		computed, err = i.convertIndexSetterValue(setMethod, obj, computed, declared...)
+		if err != nil {
+			return assignmentMismatchResult(err)
+		}
+		setResult, err := i.callIndexMethod(setMethod, obj, idxVal, computed)
 		if err != nil {
 			return nil, err
 		}
@@ -313,7 +341,7 @@ func (i *Interpreter) assignIndexWithoutMethods(obj runtime.Value, idxVal runtim
 		return nil, err
 	}
 	if idx < 0 || idx >= len(state.Values) {
-		return nil, fmt.Errorf("Array index out of bounds")
+		return i.makeIndexErrorValue(idx, len(state.Values)), nil
 	}
 	if op == ast.AssignmentAssign {
 		state.Values[idx] = value
@@ -324,9 +352,24 @@ func (i *Interpreter) assignIndexWithoutMethods(obj runtime.Value, idxVal runtim
 		return nil, fmt.Errorf("unsupported assignment operator %s", op)
 	}
 	current := state.Values[idx]
+	if current == nil {
+		return i.makeIndexErrorValue(idx, len(state.Values)), nil
+	}
+	if isErrorResult(i, current) {
+		return current, nil
+	}
 	computed, err := applyBinaryOperator(i, binaryOp, current, value)
 	if err != nil {
 		return nil, err
+	}
+	// The operator may mutate the array's storage or length. The setter uses
+	// the same receiver/key values against the current storage, as IndexMut does.
+	state, err = i.ensureArrayState(arr, 0)
+	if err != nil {
+		return nil, err
+	}
+	if idx < 0 || idx >= len(state.Values) {
+		return i.makeIndexErrorValue(idx, len(state.Values)), nil
 	}
 	state.Values[idx] = computed
 	i.syncArrayValues(arr.Handle, state)

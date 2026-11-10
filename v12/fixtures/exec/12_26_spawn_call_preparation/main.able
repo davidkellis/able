@@ -1,0 +1,34 @@
+package exec_12_26_spawn_call_preparation
+import able.kernel.{Channel}
+
+struct Holder {work:fn(i64)->i64}
+struct Problem {code:i32}
+impl Error for Problem {
+ fn message(self:Self)->String {"argument"}
+ fn cause(self:Self)->?Error {nil}
+}
+fn take(n:i64)->i64 {n+1_i64}
+fn bad()->i64 {raise(Problem{code:77});0_i64}
+fn generic<T>(n:T)->T {n}
+fn exercise()->!void {
+ trace:=""
+ pick:=fn()->fn(i64,i64)->i64 {trace=trace+"callee";return fn(x:i64,y:i64)->i64{x+y}}
+ first:=fn()->i64 {trace=trace+" first";return 5_i64}
+ second:=fn()->i64 {trace=trace+" second";return 7_i64}
+ ordered:=spawn pick()(first(),second());print(trace);print(ordered.value()!)
+ holder:=Holder{work:fn(n:i64)->i64{n+5_i64}}
+ argument:=fn()->i64{holder.work=fn(n:i64)->i64{n+100_i64};return 7_i64}
+ selected:=spawn holder.work(argument());print(selected.value()!);print(holder.work(7_i64))
+ print(do {task:=spawn take(bad());0} rescue {case problem:Problem=>problem.code,case _=>-1})
+ failed:Future i64:=spawn bad()
+ print(do {task:=spawn take(failed);0} rescue {case problem:Problem=>problem.code,case _=>-1})
+ gate:Channel bool:=Channel.new(1);calls:=0_i64
+ read:=fn()->i64{calls+=1_i64;return 7_i64}
+ deferred:=spawn do {gate.receive() or {err=>raise err};take(read())}
+ print(calls);gate.send(true);print(deferred.value()!);print(calls)
+ source:Future i64:=spawn do {future_yield();7_i64}
+ converted:=spawn generic<i64>(source);print(converted.value()!);print(source.value()!)
+ void
+}
+
+fn main()->void {exercise() or{e=>raise e}}

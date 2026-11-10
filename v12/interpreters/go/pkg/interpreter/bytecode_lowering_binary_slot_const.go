@@ -261,6 +261,9 @@ func bytecodeReturnIfBinarySlotConstInstruction(ctx *bytecodeLoweringContext, co
 		}, true
 	}
 	if lit, ok := ret.Argument.(*ast.IntegerLiteral); ok && lit != nil {
+		if !contextualLiteralUsesI32(ctx.inferenceFacts, lit) {
+			return bytecodeInstruction{}, false
+		}
 		if imm, _, ok := bytecodeSlotConstIntegerLiteralImmediate(lit); ok {
 			return bytecodeInstruction{
 				op:              bytecodeOpReturnConstIfIntLessEqualSlotConst,

@@ -1,0 +1,14 @@
+package exec_08_12_non_nil_guards
+
+fn direct(value:?i32)->i32 {if value!=nil {value+1} else {0}}
+fn reversed(value:?i32)->i32 {if nil==value {0} else {value+2}}
+fn chain(value:?i32)->i32 {if value == nil {0} elsif value < 0 {-1} else {value+3}}
+fn negated(value:?i32)->i32 {if !(value==nil) {value+4} else {0}}
+fn nested(value:?i32)->i32 {if value!=nil {if true {value+5} else {value+6}} else {0}}
+fn mutation(value:?i32)->i32 {if value!=nil {value=nil;value or {7}} else {0}}
+fn captured()->i32 {value:?i32:=1;reset:=fn()->void {value=nil};if value!=nil {reset();value or {8}} else {0}}
+fn main() {
+ print(direct(1));print(direct(nil));print(reversed(1));print(reversed(nil))
+ print(chain(1));print(chain(-1));print(chain(nil));print(negated(1));print(negated(nil))
+ print(nested(1));print(mutation(1));print(captured())
+}

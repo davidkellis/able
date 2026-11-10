@@ -26,7 +26,8 @@ fn main() -> void {
         callback: fn(found: Match) -> String {
           calls = `${calls}${found.matched}@${found.span.start};`
           word := found.groups.read_slot(0)
-          `<${word.value!}>`
+          text := word.value or { raise ReplaceCallbackError {} }
+          `<${text}>`
         }
       }
       show_result("captures", regex.replace("zab ab", replacement))

@@ -1,0 +1,25 @@
+fn feed(value:i64,cb:fn(i64)->i64)->i64{cb(value)}
+struct Box{value:i64}
+methods Box{fn use(self:Self,cb:fn(i64)->i64)->i64{cb(self.value)}}
+struct Factory
+methods Factory{fn use(value:i64,cb:fn(i64)->i64)->i64{cb(value)}}
+struct FieldRunner{use:fn(fn(i64)->i64)->i64}
+interface Mapper{fn map(self:Self,cb:fn(i64)->i64)->i64}
+impl Mapper for Box{fn map(self:Self,cb:fn(i64)->i64)->i64{cb(self.value)}}
+fn free_relay(value:i64,cb){value.feed(cb)}
+fn method_relay(box:Box,cb){box.use(cb)}
+fn static_relay(value:i64,cb){Factory.use(value,cb)}
+fn field_relay(box:FieldRunner,cb){box.use(cb)}
+fn interface_relay(box:Mapper,cb){box.map(cb)}
+fn lexical_relay(value:i64,invoke:fn(i64,fn(i64)->i64)->i64,cb){value.invoke(cb)}
+fn main(){
+ print(free_relay(5_i64,fn(v){v+2_i64}))
+ print(method_relay(Box{value:9_i64},fn(v){v+2_i64}))
+ print(static_relay(15_i64,fn(v){v+2_i64}))
+ field:=FieldRunner{use:fn(cb:fn(i64)->i64)->i64{cb(21_i64)}}
+ print(field_relay(field,fn(v){v+2_i64}))
+ print(interface_relay(Box{value:27_i64},fn(v){v+2_i64}))
+ print(lexical_relay(36_i64,fn(v:i64,cb:fn(i64)->i64)->i64{cb(v)},fn(v){v+2_i64}))
+ box:=Box{value:40_i64};offset:=1_i64;saved:=fn(v){v+offset};alias:=saved;offset=3_i64
+ print(box.use(alias))
+}

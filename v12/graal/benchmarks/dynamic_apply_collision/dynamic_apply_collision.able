@@ -1,0 +1,9 @@
+interface Apply A R for Self {fn apply(self:Self,amount:A)->R}
+struct Addend {value:i64}
+impl Apply i64 i64 for Addend {fn apply(self:Self,amount:i64)->i64{self.value+amount}}
+struct Holder {seed:i64,callback:?Addend}
+fn callback(self:Holder,amount:i64)->i64{self.seed-amount}
+fn step(n:i64)->i64 {
+ value:?Addend:=if n%8_i64==0_i64{nil}else{Addend{value:n}}
+ holder:=Holder{seed:n,callback:value};holder.callback(7_i64)
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Field types contextualize constructors and callable fields",
+  "expect": {
+    "stdout": [
+      "97",
+      "8",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "98"
+    ],
+    "exit": 0
+  }
+}

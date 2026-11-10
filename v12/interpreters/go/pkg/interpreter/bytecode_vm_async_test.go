@@ -488,13 +488,13 @@ func TestBytecodeVM_MemberMethodCacheInvalidatesOnImplChange(t *testing.T) {
 	scopeGreet := ast.Fn(
 		"greet",
 		[]*ast.FunctionParameter{
-			ast.Param("self", ast.Ty("S")),
+			ast.Param("self", ast.Ty("T")),
 		},
 		[]ast.Statement{
 			ast.Int(1),
 		},
 		ast.Ty("i32"),
-		nil,
+		[]*ast.GenericParameter{ast.GenericParam("T", nil)},
 		nil,
 		false,
 		false,

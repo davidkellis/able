@@ -1,0 +1,12 @@
+{
+  "description": "interface generic method result contexts preserve owner parameters, callbacks and empty arrays",
+  "expect": {
+    "stdout": [
+      "0",
+      "0",
+      "255",
+      "255"
+    ],
+    "exit": 0
+  }
+}

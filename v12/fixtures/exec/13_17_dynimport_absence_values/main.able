@@ -1,0 +1,39 @@
+package exec_13_17_dynimport_absence_values
+
+fn nil_argument()->nil {print("nil argument");nil}
+fn unit_argument()->void {print("unit argument")}
+fn integer_argument()->i64 {print("integer argument");17_i64}
+fn typed_nil()->nil {dynimport absence.shared.{give_nil};give_nil()}
+fn truth()->bool {dynimport absence.shared.{value};if value() {true}else{false}}
+fn negated()->bool {dynimport absence.shared.{value};!value()}
+
+fn exercise()->!void {
+  values:=dyn.def_package("absence.shared")!
+  values.def("fn give_nil()->nil {nil}\nfn give_unit()->void {}\nfn take_nil(value:nil)->bool {value==nil}\nfn take_unit(value:void)->bool {value!=nil}\nfn identity(value:void){value}\nfn mix(a:nil,b:void,c:i64)->String {`${a==nil}:${b==nil}:${c}`}\nfn relay(value:void)->bool {dynimport absence.shared.{take_unit};take_unit(value)}")!
+  dynimport absence.shared.{give_nil,give_unit,take_nil,take_unit,identity,mix,relay}
+  n:nil:=give_nil()
+  v:void:=give_unit()
+  discarded:void:=give_nil()
+  print(`values ${n==nil} ${v==nil} ${discarded==nil}`)
+  print(`truth ${!n} ${!v}`)
+  print(`arguments ${take_nil(n)} ${take_unit(v)} ${take_unit(n)} ${take_unit(7_i64)}`)
+  same:void:=identity(v)
+  print(`identity ${same==v} ${relay(v)}`)
+  print(mix(nil_argument(),unit_argument(),3_i64))
+  print(`coerced ${take_unit(integer_argument())}`)
+  print(give_nil())
+  i:i64:=0
+  while i < 1000_i64 {typed_nil();i=i+1}
+  print(`typed ${typed_nil()==nil}`)
+  values.def("fn value()->nil {nil}")!
+  print(`nil ${truth()} ${negated()}`)
+  values.def("fn value()->void {print(\"void effect\")}")!
+  print(`void ${truth()} ${negated()}`)
+  values.def("fn value()->bool {false}")!
+  print(`false ${truth()} ${negated()}`)
+  values.def("fn value()->i64 {0_i64}")!
+  print(`zero ${truth()} ${negated()}`)
+  void
+}
+
+fn main()->void { exercise() or {err=>raise err} }

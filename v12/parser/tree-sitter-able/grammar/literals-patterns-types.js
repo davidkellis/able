@@ -22,6 +22,7 @@ module.exports = {
     $.struct_literal,
     $.boolean_literal,
     $.nil_literal,
+    $.void_literal,
     $.array_literal,
     $.map_literal,
   ),
@@ -32,6 +33,7 @@ module.exports = {
     $.string_literal,
     $.boolean_literal,
     $.nil_literal,
+    $.void_literal,
   ),
 
   array_literal: $ => seq(
@@ -90,7 +92,7 @@ module.exports = {
   ),
 
   map_literal: $ => seq(
-    "#{",
+    choice("#{", seq("#", field("type_arguments", $.type_arguments), "{")),
     choice(
       seq(
         optional($._line_breaks),
@@ -359,7 +361,7 @@ module.exports = {
   wildcard_type: _ => "_",
 
   type_identifier: $ => choice(
-    $.qualified_identifier,
+    reserved("type_words", $.qualified_identifier),
     "Self",
     "nil",
     "void",
@@ -376,7 +378,7 @@ module.exports = {
     field("member", $.identifier),
   ),
 
-  identifier: _ => token(prec(-1, /[A-KM-Za-km-zA-Z_][A-Za-z0-9_]*|l|lo|loo|l[A-Za-np-zA-Z0-9_][A-Za-z0-9_]*|lo[A-Za-np-zA-Z0-9_][A-Za-z0-9_]*|loo[A-Za-oq-zA-Z0-9_][A-Za-z0-9_]*|loop[A-Za-z0-9_]+/)),
+  identifier: _ => token(prec(-1, /[_\p{L}\p{Nl}][_\p{L}\p{Nl}\p{Nd}]*/u)),
   keyword_identifier: _ => "package",
 
   numeric_member: _ => token.immediate(/[0-9]+/),
@@ -415,4 +417,5 @@ module.exports = {
   boolean_literal: _ => choice("true", "false"),
 
   nil_literal: _ => "nil",
+  void_literal: _ => "void",
 };

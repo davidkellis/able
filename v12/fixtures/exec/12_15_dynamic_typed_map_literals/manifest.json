@@ -1,0 +1,10 @@
+{
+  "description": "12 15 dynamic typed map literals",
+  "expect": {
+    "stdout": [
+      "17",
+      "19"
+    ],
+    "exit": 0
+  }
+}

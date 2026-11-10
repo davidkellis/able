@@ -1,0 +1,15 @@
+{
+  "description": "Concurrent scalar reductions preserve complete checked arithmetic prefixes, empty ranges and overflow store ordering",
+  "expect": {
+    "stdout": [
+      "2112519:2049:ok",
+      "10:3:ok",
+      "17:7:ok",
+      "17:1:overflow",
+      "6917529027641081856:1:overflow",
+      "9223372036854775807:2:ok"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "10 29 generic default constraint scope",
+  "expect": {
+    "stdout": [
+      "42",
+      "7"
+    ],
+    "exit": 0
+  }
+}

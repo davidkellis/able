@@ -753,10 +753,10 @@ func registerPrint(interp *Interpreter, buffer *[]string) {
 		Impl: func(_ *runtime.NativeCallContext, args []runtime.Value) (runtime.Value, error) {
 			var parts []string
 			for _, arg := range args {
-				parts = append(parts, formatRuntimeValue(arg))
+				parts = append(parts, interp.fixturePrintText(arg))
 			}
 			*buffer = append(*buffer, strings.Join(parts, " "))
-			return runtime.NilValue{}, nil
+			return runtime.VoidValue{}, nil
 		},
 	}
 	interp.GlobalEnvironment().Define("print", printFn)
@@ -764,8 +764,12 @@ func registerPrint(interp *Interpreter, buffer *[]string) {
 
 func formatRuntimeValue(val runtime.Value) string {
 	switch v := val.(type) {
+	case *runtime.HostHandleValue:
+		return v.Display()
 	case runtime.StringValue:
 		return v.Val
+	case runtime.CharValue:
+		return string(v.Val)
 	case runtime.BoolValue:
 		if v.Val {
 			return "true"
@@ -773,6 +777,8 @@ func formatRuntimeValue(val runtime.Value) string {
 		return "false"
 	case runtime.VoidValue:
 		return "void"
+	case runtime.NilValue, *runtime.NilValue:
+		return "nil"
 	case runtime.IntegerValue:
 		return v.String()
 	case runtime.FloatValue:

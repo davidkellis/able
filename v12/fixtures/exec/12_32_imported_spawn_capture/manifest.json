@@ -1,0 +1,8 @@
+{
+  "description": "Imported spawn captures its declaration before caller argument effects and preserves native preparation, generic, partial and Future failure contracts",
+  "expect": {
+    "stdout": ["argument", "8", "107", "7", "void", "false", "17", "12", "true", "true", "second", "caller"],
+    "stderr": [],
+    "exit": 0
+  }
+}

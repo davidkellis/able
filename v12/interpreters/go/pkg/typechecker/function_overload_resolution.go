@@ -99,22 +99,13 @@ func (c *Checker) scoreCompatibility(params []Type, argTypes []Type, allowUnknow
 			return -1
 		}
 		if !typeAssignable(actual, expected) {
-			if iface, args, ok := interfaceFromType(expected); ok {
-				if okImpl, _ := c.typeImplementsInterface(actual, iface, args); okImpl {
-					score += 1
-					continue
-				}
-			}
-			if nullable, ok := expected.(NullableType); ok {
-				if iface, args, ok := interfaceFromType(nullable.Inner); ok {
-					if okImpl, _ := c.typeImplementsInterface(actual, iface, args); okImpl {
-						score += 1
-						continue
-					}
-				}
+			if c.typeAssignableInExpectedContext(actual, expected) {
+				score += 1
+				continue
 			}
 			return -1
 		}
+
 		if _, ok := expected.(NullableType); ok {
 			score += 1
 		} else {
@@ -314,7 +305,7 @@ func (c *Checker) selectPartialOverload(
 	var best overloadCandidate
 	bestSet := false
 	for _, fn := range overloads {
-		if explicitTypeArgs > 0 && len(fn.TypeParams) != explicitTypeArgs {
+		if explicitTypeArgs > 0 && len(sourceCallTypeParameters(fn)) != explicitTypeArgs {
 			continue
 		}
 		inst, inferred, instDiags := c.instantiateOverloadCandidate(fn, call, argTypes, expectedReturn)
@@ -360,26 +351,7 @@ func (c *Checker) applyFunctionCallSignature(
 ) ([]Diagnostic, Type) {
 	expectedParams := fn.Params
 	optionalLast := hasOptionalLastParam(expectedParams)
-	argMatches := func(actual Type, expected Type) bool {
-		if typeAssignable(actual, expected) {
-			return true
-		}
-		if expected != nil {
-			if iface, args, ok := interfaceFromType(expected); ok {
-				if okImpl, _ := c.typeImplementsInterface(actual, iface, args); okImpl {
-					return true
-				}
-			}
-			if nullable, ok := expected.(NullableType); ok {
-				if iface, args, ok := interfaceFromType(nullable.Inner); ok {
-					if okImpl, _ := c.typeImplementsInterface(actual, iface, args); okImpl {
-						return true
-					}
-				}
-			}
-		}
-		return false
-	}
+	argMatches := c.typeAssignableInExpectedContext
 	argCount := len(argTypes)
 	paramCount := len(expectedParams)
 	minArgs := paramCount
@@ -457,7 +429,7 @@ func (c *Checker) checkOverloadedFunctionCall(
 	allowUnknown := len(overloads) <= 1
 	candidates := make([]overloadCandidate, 0, len(overloads))
 	for _, fn := range overloads {
-		if explicitTypeArgs > 0 && len(fn.TypeParams) != explicitTypeArgs {
+		if explicitTypeArgs > 0 && len(sourceCallTypeParameters(fn)) != explicitTypeArgs {
 			continue
 		}
 		inst, inferred, instDiags := c.instantiateOverloadCandidate(fn, call, argTypes, expectedReturn)
@@ -477,6 +449,9 @@ func (c *Checker) checkOverloadedFunctionCall(
 		isGeneric := len(fn.TypeParams) > 0
 		if isGeneric {
 			sigParams := dropOptionalParam(fn.Params, argCount, optionalLast)
+			for _, receiver := range fn.boundReceivers {
+				sigParams = append([]Type{receiver.parameter}, sigParams...)
+			}
 			specificity = signatureSpecificityScore(sigParams)
 		}
 		candidates = append(candidates, overloadCandidate{

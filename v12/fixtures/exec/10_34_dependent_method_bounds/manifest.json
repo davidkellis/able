@@ -1,0 +1,16 @@
+{
+  "description": "Dependent self/forward/where bounds on inherent, owner and interface methods, alpha-renamed implementation binders and existential/default dispatch",
+  "expect": {
+    "stdout": [
+      "6",
+      "8",
+      "projected",
+      "projected",
+      "10",
+      "20",
+      "12",
+      "17"
+    ],
+    "exit": 0
+  }
+}

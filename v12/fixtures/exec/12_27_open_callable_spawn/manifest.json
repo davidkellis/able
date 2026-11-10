@@ -1,0 +1,4 @@
+{
+  "description": "Open callable spawn prepares native arguments in the caller, returns partials without invoking them, and preserves void, false and nil results",
+  "expect": {"stdout": ["argument", "8", "12", "true", "false", "17"], "exit": 0}
+}

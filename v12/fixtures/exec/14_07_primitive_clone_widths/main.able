@@ -1,0 +1,5 @@
+package exec_14_07_primitive_clone_widths
+
+import able.core.interfaces.{Clone}
+fn copy<T:Clone>(value:T)->T {value.clone()}
+fn main() {print(copy(7_i64));print(copy(true));print(copy("é😀"));print(copy(nil));print(copy(1.5_f32));print(copy(340282366920938463463374607431768211455_u128))}

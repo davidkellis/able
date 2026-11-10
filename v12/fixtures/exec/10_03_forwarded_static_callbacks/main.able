@@ -1,0 +1,13 @@
+interface Build{fn build(cb:fn(i64)->i64)->i64}
+struct Factory
+impl Build for Factory{fn build(cb:fn(i64)->i64)->i64{cb(467_i64)}}
+struct NamedFactory
+Chosen = impl Build for NamedFactory{fn build(cb:fn(i64)->i64)->i64{cb(477_i64)}}
+fn concrete(cb)->i64{Factory.build(cb)}
+fn constrained<T:Build>(cb)->i64{T.build(cb)}
+fn named(cb)->i64{Chosen.build(cb)}
+fn main(){
+ print(concrete(fn(v){v+2_i64}))
+ print(constrained<Factory>(fn(v){v+4_i64}))
+ print(named(fn(v){v+2_i64}))
+}

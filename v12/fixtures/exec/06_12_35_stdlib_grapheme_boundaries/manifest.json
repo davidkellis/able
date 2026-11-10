@@ -1,0 +1,14 @@
+{
+  "description": "Unicode extended clusters, sized iterator inheritance, remaining counts and byte snapshots",
+  "expect": {
+    "stdout": [
+      "combining 4 3 2 2", "initial 2 2", "3:1;1:0;", "finished 0", "ordinary 2",
+      "emoji 23 6 2 2", "initial 2 2", "15:1;8:0;", "finished 0", "ordinary 2",
+      "hangul 9 3 1 1", "initial 1 1", "9:0;", "finished 0", "ordinary 1",
+      "controls 3 3 2 2", "initial 2 2", "2:1;1:0;", "finished 0", "ordinary 2",
+      "empty 0 0 0 0", "initial 0 0", "", "finished 0", "ordinary 0",
+      "snapshot 101 é 3", "chars 3", "chars 2", "chars 0", "bytes 2", "bytes 1", "bytes 0"
+    ],
+    "exit": 0
+  }
+}

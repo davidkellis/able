@@ -1,0 +1,79 @@
+package able.prog;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Source metadata is read only on publication or an uncaught error. */
+public final class Diagnostics {
+    private Diagnostics() {}
+    private static final ConcurrentHashMap<String, String[]> sources = new ConcurrentHashMap<>();
+
+    public static void register(Class<?> program) {
+        ClassLoader loader = program.getClassLoader();
+        String name = loader == null ? "" : loader.getName();
+        sources.computeIfAbsent(name == null ? "" : name, ignored -> {
+            ArrayList<String> positions = new ArrayList<>();
+            positions.add("");
+            // A parent-first resource lookup could select another artifact's
+            // unrelated numeric site IDs. Read the defining JAR directly.
+            try {
+                var location = program.getProtectionDomain().getCodeSource().getLocation();
+                var resource = new java.net.URL("jar:" + location.toExternalForm() + "!/META-INF/able-source-sites");
+                try (var input = resource.openStream();
+                     var reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
+                    if (!"ABLE-SOURCE-SITES-1".equals(reader.readLine())) return new String[0];
+                    for (String line; (line = reader.readLine()) != null;) {
+                        positions.add(new String(Base64.getDecoder().decode(line), StandardCharsets.UTF_8));
+                    }
+                }
+            } catch (Exception unavailable) {
+                return new String[0];
+            }
+            return positions.toArray(String[]::new);
+        });
+    }
+
+    public static void uncaught(Throwable error, Class<?> program) {
+        register(program);
+        String message = message(error);
+        if (message == null) {
+            error.printStackTrace(System.err);
+            return;
+        }
+        boolean first = true;
+        for (StackTraceElement frame : error.getStackTrace()) {
+            if ((!frame.getClassName().equals("able.prog.Program") &&
+                 !frame.getClassName().startsWith("able.prog.Program$ArgumentProfile$")) ||
+                frame.getMethodName().equals("main")) continue;
+            String loader = frame.getClassLoaderName();
+            String[] positions = sources.get(loader == null ? "" : loader);
+            int site = frame.getLineNumber();
+            if (positions == null || site <= 0 || site >= positions.length) continue;
+            for (String position : positions[site].split("\n")) {
+                System.err.println((first ? "runtime: " : "note: ") + position +
+                                   (first ? " " + message : " called from here"));
+                first = false;
+            }
+        }
+        if (first) System.err.println("runtime: " + message);
+    }
+
+    private static String message(Throwable error) {
+        if (error instanceof ArithmeticException) {
+            return "/ by zero".equals(error.getMessage()) ? "division by zero" : "integer overflow";
+        }
+        if (!error.getClass().getName().equals("able.prog.Raised")) return null;
+        // Error values may come from a dynamically compiled child artifact.
+        // Reflection is confined to this uncaught diagnostic path.
+        try {
+            Object value = error.getClass().getField("value").get(error);
+            return (String) value.getClass().getMethod("message").invoke(value);
+        } catch (ReflectiveOperationException unavailable) {
+            return null;
+        }
+    }
+}

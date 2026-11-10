@@ -1,0 +1,11 @@
+fn work(value: i64) -> i64 { value + 1_i64 }
+fn choose() -> bool { true }
+fn run_loop<T>(selected: T, count: i64) -> i64 {
+  total := 0_i64
+  index := 0_i64
+  while index < count {
+    if selected { total = total.wrapping_add(index) }
+    index += 1_i64
+  }
+  total
+}

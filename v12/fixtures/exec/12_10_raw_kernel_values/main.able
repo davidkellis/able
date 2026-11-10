@@ -1,0 +1,51 @@
+package exec_12_10_raw_kernel_values
+import able.concurrency.{Await}
+
+struct Pipe {handle:i64}
+struct Packet {value:i32}
+methods Pipe {
+ fn send<T>(self:Self,value:T)->void {__able_channel_send(self.handle,value)}
+ fn receive(self:Self) {__able_channel_receive(self.handle)}
+ fn close(self:Self)->void {__able_channel_close(self.handle)}
+}
+fn pipe(capacity:i32)->Pipe {Pipe {handle:__able_channel_new(capacity)}}
+fn task_status_name(value)->String {value match {case Cancelled {}=>"cancelled",case _=>"wrong"}}
+
+fn main()->void {
+ queue:=pipe(2)
+ producer:=spawn {queue.send(1_i32);queue.send(2_i32);queue.close()}
+ consumer:=spawn {print(queue.receive());print(queue.receive());print(queue.receive()==nil)}
+ producer.value();consumer.value()
+ print(__able_channel_is_closed(queue.handle))
+
+ data:=__able_channel_new(2)
+ original:=Packet {value:3}
+ __able_channel_send(data,original)
+ __able_channel_receive(data) match {case packet:Packet=>{packet.value=9},case _=>{}}
+ print(original.value)
+ __able_channel_send(data,7_i8)
+ __able_channel_receive(data) match {case number:i8=>print(number),case _=>print("wrong width")}
+ __able_channel_send(data,18446744073709551615_u64)
+ print(__able_channel_receive(data))
+ __able_channel_send(data,nil);print(__able_channel_receive(data)==nil)
+ print(__able_channel_try_receive(data)==nil)
+
+ __able_channel_send(data,"ready")
+ selected:=spawn {await [__able_channel_await_try_recv(data,fn(value){value}),Await.default(fn()->String {"idle"})]}
+ print(selected.value())
+ idle:=spawn {await [Await.default(fn()->String {"idle"})]};print(idle.value())
+ __able_channel_close(data)
+ drained:=spawn {await [__able_channel_await_try_recv(data,fn(value){value==nil})]};print(drained.value())
+
+ mutex:=__able_mutex_new()
+ __able_mutex_lock(mutex)
+ do {print("locked")} ensure {__able_mutex_unlock(mutex)}
+ do {__able_mutex_unlock(mutex)} rescue {case error=>print(error.message())}
+ do {__able_channel_close(0)} rescue {case error=>print(error.message())}
+
+ hits:=0
+ waiting:=__able_channel_new(0)
+ task:=spawn {await [__able_channel_await_try_recv(waiting,fn(value){hits+=1;value})]}
+ future_flush();task.cancel();future_flush()
+ print(hits);print(task_status_name(task.status()))
+}

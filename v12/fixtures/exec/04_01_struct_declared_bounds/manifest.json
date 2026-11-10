@@ -1,0 +1,12 @@
+{
+  "description": "Struct trailing and inline bounds survive parsing and generic construction, aliases and receiver matching",
+  "expect": {
+    "stdout": [
+      "7",
+      "9",
+      "11",
+      "13"
+    ],
+    "exit": 0
+  }
+}

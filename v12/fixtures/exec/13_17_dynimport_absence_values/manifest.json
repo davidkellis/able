@@ -1,0 +1,26 @@
+{
+  "description": "Dynamic nil/void identity, implicit void coercion, once-only arguments and late-bound truthiness",
+  "expect": {
+    "stdout": [
+      "values true false false",
+      "truth true false",
+      "arguments true true true true",
+      "identity true true",
+      "nil argument",
+      "unit argument",
+      "true:false:3",
+      "integer argument",
+      "coerced true",
+      "nil",
+      "typed true",
+      "nil false true",
+      "void effect",
+      "void effect",
+      "void true false",
+      "false false true",
+      "zero true false"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

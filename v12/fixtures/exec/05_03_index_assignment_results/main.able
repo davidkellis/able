@@ -1,0 +1,45 @@
+import able.core.interfaces.{Index, IndexMut}
+
+struct WriteDenied { code: i32 }
+impl Error for WriteDenied {
+  fn message(self: Self) -> String { "write denied" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+struct Cell { value: i32 }
+impl Index i32 i32 for Cell {
+  fn get(self: Self, key: i32) -> !i32 { print("get"); self.value }
+}
+impl IndexMut i32 i32 for Cell {
+  fn set(self: Self, key: i32, value: i32) -> !void {
+    print("set")
+    if key < 0 { return WriteDenied { code: key } }
+    self.value = value
+    return void
+  }
+}
+
+fn rhs(value: i32) -> i32 { print("rhs"); value }
+fn receiver(cell: Cell) -> Cell { print("receiver"); cell }
+fn key(value: i32) -> i32 { print("key"); value }
+
+fn main() {
+  variable := 0
+  print(variable = 7)
+  cell := Cell { value: 1 }
+  print(cell.value = 8)
+  items := [0]
+  print(items[0] = 9)
+  result := (receiver(cell)[key(0)] = rhs(10))
+  print(result)
+  print(cell.value)
+  failed := (receiver(cell)[key(-1)] = rhs(11))
+  failed match {
+    case error: WriteDenied => print(error.code)
+    case _ => print("missing error")
+  }
+  print(cell.value)
+  print(cell[0] = ((items[0] = 12) or {err=>raise err}))
+  print(cell.value)
+  print(items[0])
+}

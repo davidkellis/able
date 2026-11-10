@@ -1,0 +1,12 @@
+interface Build{fn build(value:i64,cb:fn(i64)->i64)->i64}
+struct Factory
+struct Offset{value:i64}
+impl Build for Factory{fn build(value:i64,cb:fn(i64)->i64)->i64{cb(value+3_i64)}}
+fn relay<T:Build>(value:i64,cb)->i64{T.build(value,cb)}
+fn step(count:i64)->i64{
+ if count < 0_i64 || count > 1000000_i64 {raise "count out of range"}
+ offset:=Offset{value:4_i64};saved:=fn(v){v+offset.value}
+ sum:=0_i64;index:=0_i64
+ while index < count {sum+=relay<Factory>(index,saved);index+=1_i64}
+ sum
+}

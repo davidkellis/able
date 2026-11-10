@@ -1,0 +1,7 @@
+{
+  "description": "Indexed compound writes stage RHS/address once, return computed RHS or the original getter/setter Error, skip arithmetic/set on getter failure, and preserve Error identity through cached calls",
+  "expect": {
+    "stdout": ["rhs", "receiver", "key", "get", "add", "set", "100", "10", "11", "rhs", "receiver", "key", "get", "200", "17", "18", "7", "rhs", "receiver", "key", "get", "200", "18", "19", "7", "rhs", "receiver", "key", "get", "add", "set", "300", "-2", "7"],
+    "exit": 0
+  }
+}

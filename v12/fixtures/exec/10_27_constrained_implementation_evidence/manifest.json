@@ -1,0 +1,16 @@
+{
+  "description": "Imported constrained generic implementation receivers, captured views, defaults, generic and qualified calls",
+  "expect": {
+    "stdout": [
+      "7",
+      "107",
+      "14",
+      "214",
+      "7",
+      "107",
+      "7",
+      "107"
+    ],
+    "exit": 0
+  }
+}

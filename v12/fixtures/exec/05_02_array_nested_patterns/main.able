@@ -26,5 +26,5 @@ fn main() -> void {
 
   print(`p1 ${x1},${y1}`)
   print(`p2 ${x2},${y2}`)
-  print(`rest ${rest[0].x},${rest[0].y}`)
+  print(`rest ${((rest[0]) or {err=>raise err}).x},${((rest[0]) or {err=>raise err}).y}`)
 }

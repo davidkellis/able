@@ -1,0 +1,4 @@
+{
+  "description": "Call spawn prepares callee and arguments in the caller, propagates preparation failures there, and leaves explicit block operands deferred",
+  "expect": {"stdout": ["callee first second", "12", "12", "107", "77", "77", "0", "8", "1", "7", "7"], "exit": 0}
+}

@@ -1,0 +1,36 @@
+{
+  "description": "Checked interface patterns and required projections over erased values preserve methods, defaults, captured views, identity, nonconformance, nil, and single evaluation in both static and dynamic source",
+  "expect": {
+    "stdout": [
+      "9",
+      "11",
+      "11",
+      "true",
+      "next",
+      "true",
+      "13",
+      "17",
+      "17",
+      "mismatch",
+      "19",
+      "23",
+      "true",
+      "29",
+      "9",
+      "11",
+      "11",
+      "true",
+      "next",
+      "true",
+      "13",
+      "17",
+      "17",
+      "mismatch",
+      "19",
+      "23",
+      "true",
+      "29"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "description": "Concrete, constrained and named interface statics retain every callable parameter and infer callback inputs",
+  "expect": {
+    "stdout": [
+      "469",
+      "471",
+      "479"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "copied generic definitions preserve static factory owners",
+  "expect": {
+    "stdout": [
+      "7",
+      "nil"
+    ],
+    "exit": 0
+  }
+}

@@ -49,7 +49,7 @@ func (vm *bytecodeVM) execStructLiteralNamedFast(instr *bytecodeInstruction, pro
 	if structDefVal == nil || structDefVal.Node == nil {
 		return fmt.Errorf("struct definition '%s' unavailable", lit.StructType.Name)
 	}
-	if singletonValue, ok, err := vm.interp.singletonStructLiteralValueIfPossible(structDefVal, lit.StructType.Name, lit.TypeArguments); ok {
+	if singletonValue, ok, err := vm.interp.singletonStructLiteralValueIfPossible(structDefVal, lit.StructType.Name, lit.TypeArguments, vm.env); ok {
 		if err != nil {
 			return err
 		}
@@ -82,7 +82,7 @@ func (vm *bytecodeVM) execStructLiteralNamedFast(instr *bytecodeInstruction, pro
 		if err != nil {
 			return err
 		}
-		if err := vm.interp.enforceStructConstraints(structDefVal.Node, typeArgs, lit.StructType.Name); err != nil {
+		if err := vm.interp.enforceStructConstraints(structDefVal.Node, typeArgs, lit.StructType.Name, vm.env); err != nil {
 			return err
 		}
 		arr, err := vm.interp.arrayValueFromStructFieldValues(structDefVal.Node.Fields, values)
@@ -103,7 +103,7 @@ func (vm *bytecodeVM) execStructLiteralNamedFast(instr *bytecodeInstruction, pro
 	if err != nil {
 		return err
 	}
-	if err := vm.interp.enforceStructConstraints(structDefVal.Node, typeArgs, lit.StructType.Name); err != nil {
+	if err := vm.interp.enforceStructConstraints(structDefVal.Node, typeArgs, lit.StructType.Name, vm.env); err != nil {
 		return err
 	}
 	vm.markBytecodeArrayOwnershipValuesEscaped(values, bytecodeArrayOwnershipEscapeAggregate)

@@ -1,0 +1,11 @@
+import captured_bench.defs.{Lens}
+dynimport captured_bench.api.{make}
+dynimport captured_bench.consumer.{later}
+fn install()->!void {
+ value:Lens:=make()
+ consumer:=dyn.def_package("captured_bench.consumer")!
+ consumer.def("import captured_bench.defs.{Lens};dynimport captured_bench.api.{make,reset};fn later(n:i64)->i64 {reset();value:Lens:=make();index:=0_i64;total:=0_i64;while index<n {total=total.wrapping_add(value.step(false,index));index=index.wrapping_add(1_i64)};total.wrapping_add(value.read())}")!
+ void
+}
+fn run(n:i64)->i64 {result:i64:=later(n);result}
+fn main()->void {}

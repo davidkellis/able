@@ -1,0 +1,80 @@
+package exec_06_10_dynamic_package_lookup_scopes
+
+dynimport lookup.outer::api
+dynimport lookup.outer.{answer::selected}
+dynimport lookup.outer.{missing}
+dynimport lookup.outer
+
+pkg := dyn.def_package("lookup.outer")!
+pkg.def("fn answer()->i64 {41}")!
+
+fn from_module_imports()->i64 {
+  api.answer() + selected() + outer.answer()
+}
+
+fn recovered_call()->i64 {
+  30_i64 + (missing() rescue { case _: Error => 3_i64 })
+}
+
+fn make_reader()->(()->i64) {
+  dynimport lookup.outer::read_api
+  fn() { read_api.answer() }
+}
+
+fn exercise()->!void {
+  print(from_module_imports())
+  alias := dyn.package("lookup.outer")!
+  alias.def("fn answer()->i64 {42}")!
+  print(from_module_imports())
+  dyn.package("lookup.missing") match {
+    case failure: Error => print(failure.message())
+    case _ => print("unexpected package")
+  }
+  alias.def("fn answer(") match {
+    case _: Error => print("definition error")
+    case _ => print("unexpected success")
+  }
+  print(from_module_imports())
+  other := dyn.def_package("lookup.other")!
+  other.def("fn answer()->i64 {7}")!
+  if true {
+    dynimport lookup.other::api
+    dynimport lookup.other.{answer::selected}
+    print(api.answer() + selected())
+  }
+  print(api.answer() + selected())
+  print(10_i64 + (dyn.package("lookup.missing") match {
+    case _: Error => 3_i64
+    case _ => 0_i64
+  }))
+  print(recovered_call())
+  alias.def("fn missing()->i64 {5}")!
+  print(recovered_call())
+  reader := make_reader()
+  print(reader())
+  alias.def("fn answer()->i64 {43}")!
+  print(reader())
+  print(from_module_imports())
+  alias.def("fn division(n:i64)->i64 {n // 0}")!
+  dynimport lookup.outer.{division}
+  print(50_i64 + (division(1_i64) rescue {
+    case failure:Error => {print(failure.message());4_i64}
+  }))
+  alias.def("struct Problem {text:String}
+    impl Error for Problem {
+      fn message(self:Self)->String {self.text}
+      fn cause(self:Self)->?Error {nil}
+    }
+    fn problem()->i64 {raise Problem {text:\"custom error\"}}")!
+  dynimport lookup.outer.{problem}
+  print(60_i64 + (problem() rescue {
+    case failure:Error => {print(failure.message());print(failure.cause() == nil);6_i64}
+  }))
+  alias.def("fn inner()->i64 {raise \"nested error\"}
+    fn outer()->i64 {dynimport lookup.outer.{inner};inner()}")!
+  dynimport lookup.outer.{outer::nested}
+  print(90_i64 + (nested() rescue {case _:Error => 8_i64}))
+void
+}
+
+fn main()->void {exercise() or {err=>raise err}}

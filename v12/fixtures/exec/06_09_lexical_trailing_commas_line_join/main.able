@@ -11,7 +11,7 @@ struct Pair { left: i32, right: i32 }
 
 fn add(a: i32, b: i32) -> i32 { a + b }
 
-fn main() -> void {
+fn check_lexical_arrays() -> !void {
   joined := add(
     5,
     7
@@ -30,10 +30,15 @@ fn main() -> void {
 
   arr.set(99, 1) match {
     case _: IndexError => print("set error"),
-    case nil => print("set ok")
+    case void => print("set ok")
   }
 
   print(`joined ${joined}`)
   print(`arr ${arr[0]!} ${arr[1]!}`)
   print(`pair ${pair.left} ${pair.right}`)
+  void
+}
+
+fn main() -> void {
+  check_lexical_arrays() or { err => raise err }
 }

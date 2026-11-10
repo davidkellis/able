@@ -1,0 +1,21 @@
+package exec_12_10_future_payload_types
+
+struct Item {n:i32}
+fn text(n:i32, flag:bool)->String {if flag {`item:${n}`} else {"bad"}}
+fn narrow()->u8 {255_u8}
+fn floating()->f32 {1.25_f32}
+fn nominal()->Item {Item {n:7}}
+fn empty()->void {}
+
+fn main() -> void {
+  a:Future String:=spawn text(3,true)
+  b:Future u8:=spawn narrow()
+  c:Future f32:=spawn floating()
+  d:Future Item:=spawn nominal()
+  e:Future void:=spawn empty()
+  print(a.value())
+  print(b.value())
+  print(c.value())
+  print((d.value() or{err=>raise err}).n)
+  print(e.value())
+}

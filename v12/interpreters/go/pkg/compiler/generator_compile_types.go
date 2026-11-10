@@ -31,6 +31,8 @@ type nominalCoercionOrigin struct {
 
 type compileContext struct {
 	function                      *functionInfo
+	propagationNode               ast.Node
+	handlingPropagationReturn     bool
 	params                        map[string]paramInfo
 	locals                        map[string]paramInfo
 	integerFacts                  map[string]integerFact

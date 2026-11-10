@@ -1,0 +1,10 @@
+struct Holder {callback:?(i64->i64)}
+fn step(n:i64)->i64 {
+ key:=n%4_i64
+ selected:=if key==0_i64 {fn(value:i64)->i64{value+1_i64}}
+  elsif key==1_i64 {fn(value:i64)->i64{value+2_i64}}
+  elsif key==2_i64 {fn(value:i64)->i64{value+3_i64}}
+  else {fn(value:i64)->i64{value+4_i64}}
+ holder:=Holder{callback:selected}
+ n+holder.callback(n)
+}

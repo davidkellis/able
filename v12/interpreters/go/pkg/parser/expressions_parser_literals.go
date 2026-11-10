@@ -281,6 +281,10 @@ func (ctx *parseContext) parseMapLiteral(node *sitter.Node) (ast.Expression, err
 	if node == nil || nodeKind(node) != "map_literal" {
 		return nil, fmt.Errorf("parser: expected map literal node")
 	}
+	typeArgs, err := ctx.parseTypeArgumentList(childByFieldName(node, "type_arguments"))
+	if err != nil {
+		return nil, err
+	}
 	elements := make([]ast.MapLiteralElement, 0)
 	for i := uint(0); i < node.NamedChildCount(); i++ {
 		child := node.NamedChild(i)
@@ -293,6 +297,8 @@ func (ctx *parseContext) parseMapLiteral(node *sitter.Node) (ast.Expression, err
 			}
 		}
 		switch nodeKind(child) {
+		case "type_arguments":
+			continue
 		case "map_literal_entry":
 			keyNode := childByFieldName(child, "key")
 			valueNode := childByFieldName(child, "value")
@@ -329,5 +335,5 @@ func (ctx *parseContext) parseMapLiteral(node *sitter.Node) (ast.Expression, err
 			return nil, fmt.Errorf("parser: unsupported map literal element %s", nodeKind(child))
 		}
 	}
-	return annotateExpression(ast.NewMapLiteral(elements), node), nil
+	return annotateExpression(ast.NewMapLiteral(elements, typeArgs...), node), nil
 }

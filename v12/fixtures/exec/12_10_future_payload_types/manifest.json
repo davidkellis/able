@@ -1,0 +1,8 @@
+{
+  "description": "Future payloads preserve primitive widths, floating values, nominal values, and void across task boundaries",
+  "executor": "goroutine",
+  "expect": {
+    "stdout": ["item:3", "255", "1.25", "7", "void"],
+    "exit": 0
+  }
+}

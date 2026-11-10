@@ -157,17 +157,26 @@
       },
       "right": {
         "type": "BinaryExpression",
-        "operator": "|\u003e",
+        "operator": "|>",
         "left": {
           "type": "Identifier",
           "name": "box"
         },
         "right": {
-          "type": "ImplicitMemberExpression",
-          "member": {
-            "type": "Identifier",
-            "name": "increment"
-          }
+          "type": "FunctionCall",
+          "callee": {
+            "type": "MemberAccessExpression",
+            "object": {
+              "type": "PlaceholderExpression",
+              "index": 1
+            },
+            "member": {
+              "type": "Identifier",
+              "name": "increment"
+            }
+          },
+          "arguments": [],
+          "isTrailingLambda": false
         }
       }
     },
@@ -180,17 +189,26 @@
       },
       "right": {
         "type": "BinaryExpression",
-        "operator": "|\u003e",
+        "operator": "|>",
         "left": {
           "type": "Identifier",
           "name": "box"
         },
         "right": {
-          "type": "ImplicitMemberExpression",
-          "member": {
-            "type": "Identifier",
-            "name": "double"
-          }
+          "type": "FunctionCall",
+          "callee": {
+            "type": "MemberAccessExpression",
+            "object": {
+              "type": "PlaceholderExpression",
+              "index": 1
+            },
+            "member": {
+              "type": "Identifier",
+              "name": "double"
+            }
+          },
+          "arguments": [],
+          "isTrailingLambda": false
         }
       }
     },

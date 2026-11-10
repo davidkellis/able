@@ -12,13 +12,14 @@ fn make_duo<T>(value: T) -> Duo T {
 }
 
 fn first<T>(values: Pair T) -> T {
-  values[0]
+  (values[0] or {err=>raise err})
 }
 
 fn recover<T>(pair: MaybePair T, fallback: T) -> T {
   pair[0] match {
+    case err: Error => {raise err},
     case nil => fallback,
-    case value => value
+    case value: T => value
   }
 }
 

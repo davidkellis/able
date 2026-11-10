@@ -1,0 +1,10 @@
+package state_defs
+counter:i64:=0_i64
+private fn advance(amount:i64)->i64 {counter=counter.wrapping_add(amount);counter}
+fn reset_state()->void {counter=0_i64;void}
+fn observed()->i64 {counter}
+interface Lens {
+ fn read(self:Self)->i64
+ fn write(self:Self,value:i64)->i64
+ fn step<U>(self:Self,tag:U,amount:i64)->i64 {self.write(self.read().wrapping_add(advance(amount)))}
+}

@@ -1,0 +1,56 @@
+fn work(a: i64, b: i64) -> i64 { print("wrong body"); a + b }
+fn predicate(n: i64) -> bool { print("wrong body"); true }
+fn identity<T>(value: T) -> T { print("wrong body"); value }
+
+struct Box;
+methods Box {
+  fn take(self: Self, value: i64) -> i64 { print("wrong body"); value }
+}
+
+fn through_cleanup() -> i64 {
+  do {
+    work(do { print("prefix"); 7_i64 }, do { return 43_i64 })
+  } ensure { print("cleanup") }
+  99_i64
+}
+
+fn sum(a: i64, b: i64) -> i64 { a + b }
+fn prefix_guard(number: i64) -> i64 {
+  sum(5_i64, do {
+    number match { case 1 if predicate(do { raise "guard" }) => print("wrong"), case _ => void }
+    2_i64
+  })
+}
+
+fn main() -> void {
+  print(work(do { print("first"); 1_i64 }, do { print("second"); raise "stop" })
+    rescue { case error: Error => error.message() })
+  box := Box
+  do {
+    task := spawn box.take(do { print("spawn"); raise "caller" })
+    print("wrong")
+  } rescue { case error: Error => print(error.message()) }
+  print(through_cleanup())
+  result := breakpoint 'done {
+    work(1_i64, do { break 'done 44_i64 })
+    99_i64
+  }
+  print(result)
+  for value: ?Box in [nil, Box] {
+    print(value?.take(do { raise "safe" }) rescue { case error: Error => error.message() })
+  }
+  for number in [1, 2] {
+    print((number match {
+      case 1 if predicate(do { raise "guard" }) => 7_i64,
+      case _ => 8_i64
+    }) rescue { case _: Error => 9_i64 })
+  }
+  print(false && predicate(do { raise "wrong" }))
+  print(true || predicate(do { raise "wrong" }))
+  print(identity<i64>(do { raise "generic" }) rescue { case error: Error => error.message() })
+  print(prefix_guard(2_i64))
+  print(prefix_guard(1_i64) rescue { case _: Error => 9_i64 })
+  package_value := dyn.def_package("operand.fixture") or { error => raise error }
+  callback := package_value.eval("fn(value:i64)->i64{print(\"wrong body\");value}") or { error => raise error }
+  print(callback(do { raise "dynamic" }) rescue { case error: Error => error.message() })
+}

@@ -1,0 +1,7 @@
+{
+  "description": "Implicit member reads, calls, bound values and mutations use each function's first parameter",
+  "expect": {
+    "stdout": ["3", "7", "7", "11", "7", "10", "30", "10"],
+    "exit": 0
+  }
+}

@@ -1,0 +1,9 @@
+package b
+import inherited_implementations.defs.{Cell,Parent,Child}
+private fn secret()->String {"b"}
+private impl<T> Child for Cell T {}
+private impl<T> Parent for Cell T {
+  fn render(self:Self)->String {secret()+":"+self.text}
+  fn label<U>(self:Self,value:U)->String {secret()}
+}
+fn make()->Child {Cell {text:"two",value:7}}

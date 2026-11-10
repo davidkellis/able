@@ -1,0 +1,16 @@
+{
+  "description": "Unbound generic methods retain receiver identity, method generics and concrete callable contexts; repeated field discards bind no names",
+  "expect": {
+    "stdout": [
+      "7",
+      "word",
+      "8",
+      "chosen",
+      "9",
+      "10",
+      "true",
+      "true"
+    ],
+    "exit": 0
+  }
+}

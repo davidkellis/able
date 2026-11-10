@@ -1,0 +1,5 @@
+package a
+import named_calls.defs.{Box,Label}
+Fancy = impl<T> Label for Box T {fn name(self:Self)->String {"a"}}
+Hidden = private impl Label for i32 {fn name(self:Self)->String {"hidden"}}
+fn own()->String {Hidden.describe(7)}

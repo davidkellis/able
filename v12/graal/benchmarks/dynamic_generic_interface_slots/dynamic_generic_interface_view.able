@@ -1,0 +1,13 @@
+package main
+import generic_slots_bench.defs.{Read}
+dynimport generic_slots_bench.api.{make}
+struct CountError;impl Error for CountError {fn message(self:Self)->String {"count out of range"};fn cause(self:Self)->?Error {nil}}
+fn install()->!i64 {p:=dyn.package("generic_slots_bench.api")!;p.def("fn make()->Read {Box {bias:7_i64}}")!;0_i64}
+fn run(count:i64)->i64 {
+ if count < 0_i64 || count > 1000000_i64 {raise CountError}
+ sum:=0_i64;index:=0_i64
+ value:Read:=make()
+ while index < count {sum+=value.read(index,index);index+=1_i64}
+ sum
+}
+fn main(){}

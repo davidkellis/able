@@ -8,5 +8,5 @@ fn build() -> HashMap String i32 {
 
 fn main() -> void {
   values := build()
-  print(`map ${values["a"]!} ${values["b"]!}`)
+  print(`map ${(values["a"] or{err=>raise err})} ${(values["b"] or{err=>raise err})}`)
 }

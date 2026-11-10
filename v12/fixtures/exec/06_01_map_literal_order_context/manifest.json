@@ -1,0 +1,14 @@
+{
+  "description": "map literals preserve clause order, spread overwrite and independent fresh storage",
+  "expect": {
+    "stdout": [
+      "kvs",
+      "3",
+      "7",
+      "3",
+      "4",
+      "9"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "chained static generic factory receiver inference from method arguments",
+  "expect": {
+    "stdout": [
+      "4",
+      "7"
+    ],
+    "exit": 0
+  }
+}

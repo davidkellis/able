@@ -1,0 +1,23 @@
+package exec_04_02_unit_literal
+
+struct Holder {value:void}
+fn unit()->void {void}
+fn pass(value:void)->void {value}
+fn choose(flag:bool)->i32|void {if flag {7} else {void}}
+
+fn main()->void {
+  print(void)
+  print(unit())
+  print(pass(void))
+  print(void==void)
+  print(void==nil)
+  print(void match {case void=>"unit",case _=>"wrong"})
+  print(nil match {case void=>"wrong",case nil=>"nil",case _=>"wrong"})
+  print(choose(true))
+  print(choose(false))
+  print(Holder {value:void}.value)
+  values:Array void:=[void,void]
+  values.push(void)
+  print(values[1])
+  print(values.len())
+}

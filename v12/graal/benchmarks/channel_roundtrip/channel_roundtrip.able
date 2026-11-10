@@ -1,0 +1,12 @@
+import able.kernel.{Channel}
+fn step(count:i64)->i64{
+ channel:?(Channel i64):=Channel.new(1)
+ actual:=channel or{raise "nil channel"}
+ total:=0_i64;index:=0_i64
+ while index < count{
+  actual.send(index)
+  total=total.wrapping_add(actual.receive() or{raise "closed channel"})
+  index+=1_i64
+ }
+ total
+}

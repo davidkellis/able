@@ -1,0 +1,16 @@
+{
+  "description": "Large immutable UTF-8 literals and long source lines preserve byte lengths, scalar sequences and static/dynamic equality",
+  "expect": {
+    "stdout": [
+      "90000",
+      "84000",
+      "true",
+      "false",
+      "90000",
+      "84000",
+      "true",
+      "false"
+    ],
+    "exit": 0
+  }
+}

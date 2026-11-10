@@ -339,7 +339,7 @@ func (i *Interpreter) fromHostValue(typeExpr ast.TypeExpression, value reflect.V
 			}
 			if externIsArrayU8Type(t) {
 				if bytes, ok := externReflectU8SliceBytes(value); ok {
-					return i.newOwnedU8ArrayValueFromBytes(bytes), nil
+					return i.newU8ArrayValueFromBytes(bytes), nil
 				}
 			}
 			if externIsArrayStringType(t) {
@@ -380,7 +380,7 @@ func (i *Interpreter) fromHostValue(typeExpr ast.TypeExpression, value reflect.V
 				return runtime.CharValue{Val: rune(value.Int())}, nil
 			}
 		case "IoHandle", "ProcHandle":
-			return &runtime.HostHandleValue{HandleType: name, Value: value.Interface()}, nil
+			return runtime.NewHostHandleValue(name, value.Interface())
 		case "f32", "f64":
 			if value.Kind() == reflect.Float32 || value.Kind() == reflect.Float64 {
 				return runtime.FloatValue{Val: value.Convert(reflect.TypeOf(float64(0))).Float(), TypeSuffix: runtime.FloatType(name)}, nil

@@ -323,22 +323,21 @@ func parseFnKeywordParameterTypes(node *sitter.Node, source []byte) ([]ast.TypeE
 	if !strings.HasPrefix(text, "fn(") || !strings.HasSuffix(text, ")") {
 		return nil, false
 	}
-	parsed := parseTypeExpression(node, source)
-	applied, ok := parsed.(*ast.GenericTypeExpression)
-	if !ok {
+	current := node
+	for current != nil && current.NamedChildCount() == 1 {
+		current = current.NamedChild(0)
+	}
+	if current == nil || nodeKind(current) != "type_suffix" || current.NamedChildCount() != 2 {
 		return nil, false
 	}
-	base, ok := applied.Base.(*ast.SimpleTypeExpression)
-	if !ok || base.Name == nil || base.Name.Name != "fn" {
+	base, ok := parseTypeExpression(current.NamedChild(0), source).(*ast.SimpleTypeExpression)
+	arguments := current.NamedChild(1)
+	if !ok || base.Name == nil || base.Name.Name != "fn" || nodeKind(arguments) != "parenthesized_type" {
 		return nil, false
 	}
-	if len(applied.Arguments) == 1 {
-		if empty, ok := applied.Arguments[0].(*ast.SimpleTypeExpression); ok &&
-			empty.Name != nil && empty.Name.Name == "()" {
-			return []ast.TypeExpression{}, true
-		}
-	}
-	return applied.Arguments, true
+	// The parentheses contain a parameter list, not one grouped generic type.
+	// Mapping them as a generic application silently discarded later parameters.
+	return parseFunctionParameterTypes(arguments, source)
 }
 
 func parseTypeParameters(node *sitter.Node, source []byte) ([]*ast.GenericParameter, error) {

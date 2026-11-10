@@ -1,0 +1,16 @@
+interface Feed0{fn feed(self:Self,cb:fn(i64)->i64)->i64};struct Factory0;impl Feed0 for Factory0{fn feed(self:Self,cb:fn(i64)->i64)->i64{cb(477_i64)}};fn relay0(owner:Factory0,cb)->i64{Feed0.feed(owner,cb)};fn main0(){print(relay0(Factory0,fn(v){v+2_i64}))}
+interface Feed1{fn feed<R>(self:Self,cb:fn(i64)->R)->R};struct Factory1;impl Feed1 for Factory1{fn feed<R>(self:Self,cb:fn(i64)->R)->R{cb(485_i64)}};fn relay1(owner:Factory1,cb){Feed1.feed(owner,cb)};fn main1(){print(relay1(Factory1,fn(v){v+2_i64}))}
+interface Feed2{fn feed<R>(self:Self,cb:fn(i64)->R)->R};struct Factory2;impl Feed2 for Factory2{fn feed<R>(self:Self,cb:fn(i64)->R)->R{cb(531_i64)}};fn main2(){print(Feed2.feed<i64>(Factory2,fn(v){v+2_i64}))}
+interface Clone3{fn clone(self:Self)->Self};struct Box3{value:i64};impl Clone3 for Box3{fn clone(self:Self)->Self{Box3{value:self.value}}};fn main3(){v:Box3:=Clone3.clone(Box3{value:537_i64});print(v.value)}
+interface Edit4{fn edit(self:Self,cb:fn(Self)->Self)->Self};struct Box4{value:i64};impl Edit4 for Box4{fn edit(self:Self,cb:fn(Self)->Self)->Self{cb(self)}};fn main4(){v:Box4:=Edit4.edit(Box4{value:539_i64},fn(b){b.value+=2_i64;b});print(v.value)}
+interface Clone5{fn clone(self:Self)->Self};struct Box5{value:i64};impl Clone5 for Box5{fn clone(self:Self)->Self{Box5{value:self.value}}};fn main5(){copy:fn(Box5)->Box5:=Clone5.clone;print(copy(Box5{value:547_i64}).value)}
+interface Feed6{fn feed(self:Self,cb:fn(i64)->i64)->i64};struct Factory6;impl Feed6 for Factory6{fn feed(self:Self,cb:fn(i64)->i64)->i64{cb(555_i64)}};fn main6(){view:Feed6:=Factory6;print(Feed6.feed(view,fn(v){v+2_i64}))}
+fn main(){
+ main0()
+ main1()
+ main2()
+ main3()
+ main4()
+ main5()
+ main6()
+}

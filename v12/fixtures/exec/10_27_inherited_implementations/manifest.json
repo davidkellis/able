@@ -1,0 +1,7 @@
+{
+  "description": "Inherited required/default/generic slots, forward impl declarations, private dictionaries and Self aliases across modules",
+  "expect": {
+    "stdout": ["a:one", "b:two", "a", "b", "child:a", "child:b", "a:changed", "child:a", "a", "a:changed", "b"],
+    "exit": 0
+  }
+}

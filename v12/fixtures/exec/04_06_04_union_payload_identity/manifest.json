@@ -1,0 +1,30 @@
+{
+  "description": "Union carrier identity, truthiness, payload aliasing, nested alternatives and recursive generic struct boundaries",
+  "expect": {
+    "stdout": [
+      "i32",
+      "i64",
+      "f32",
+      "f64",
+      "bool",
+      "String",
+      "nil",
+      "i128",
+      "char",
+      "9",
+      "false",
+      "true",
+      "false",
+      "true",
+      "true",
+      "number",
+      "hello",
+      "flag",
+      "integer",
+      "none",
+      "nested",
+      "5"
+    ],
+    "exit": 0
+  }
+}

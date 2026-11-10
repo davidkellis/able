@@ -1,0 +1,8 @@
+{
+  "description": "Late generic defaults preserve captured private slots, Self dictionaries, argument effects and live receiver aliases",
+  "expect": {
+    "stdout": ["7", "10", "1", "late", "12", "12"],
+    "stderr": [],
+    "exit": 0
+  }
+}

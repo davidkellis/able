@@ -1,0 +1,16 @@
+fn versioned(seed:i32)->i64 {
+  state:=seed
+  do {state+=7_i64}
+  state=state as i32
+  state+=2_i64
+  state
+}
+fn step(count:i64)->i64 {
+  if count < 0_i64 || count > 1000000_i64 {raise "count out of range"}
+  index:=0_i64;total:=0_i64
+  while index < count {
+    total+=versioned((index%1021_i64) as i32)
+    index+=1_i64
+  }
+  total
+}

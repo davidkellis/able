@@ -69,6 +69,8 @@ type StructType struct {
 	Fields     map[string]Type
 	Positional []Type
 	Where      []WhereConstraintSpec
+	// Native runtime signatures supplement ordinary member resolution.
+	nativeMembers map[string]FunctionType
 }
 
 func (s StructType) Name() string { return "Struct:" + s.StructName }
@@ -84,6 +86,7 @@ func (s StructInstanceType) Name() string { return "StructInstance:" + s.StructN
 
 type InterfaceType struct {
 	InterfaceName   string
+	Bases           []Type
 	TypeParams      []GenericParamSpec
 	Where           []WhereConstraintSpec
 	Methods         map[string]FunctionType
@@ -113,6 +116,7 @@ type PackageType struct {
 	Package        string
 	Symbols        map[string]Type
 	PrivateSymbols map[string]Type
+	TypeNamespaces map[string]bool
 }
 
 func (p PackageType) Name() string {
@@ -132,12 +136,20 @@ type UnionType struct {
 func (u UnionType) Name() string { return "Union:" + u.UnionName }
 
 type FunctionType struct {
-	Params      []Type
-	Return      Type
-	TypeParams  []GenericParamSpec
-	Where       []WhereConstraintSpec
-	Obligations []ConstraintObligation
-	Definition  *ast.FunctionDefinition
+	Params           []Type
+	Return           Type
+	TypeParams       []GenericParamSpec
+	Where            []WhereConstraintSpec
+	Obligations      []ConstraintObligation
+	Definition       *ast.FunctionDefinition
+	boundReceivers   []boundFunctionReceiver
+	receiverParam    string // Inferred namespace receiver; never a source type argument.
+	receiverConcrete bool
+}
+
+type boundFunctionReceiver struct {
+	parameter Type
+	value     Type
 }
 
 func (f FunctionType) Name() string { return "Function" }

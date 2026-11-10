@@ -1,0 +1,28 @@
+package array_metadata_writes
+import able.kernel.{Array}
+import able.collections.array.*
+
+fn receiver(value:Array i32)->Array i32 {print("receiver");value}
+fn count()->i32 {print("rhs");1}
+fn main()->void {
+  values:Array i32:=[7,11]
+  alias:=values
+  print(receiver(values).length=count())
+  print(alias.length);print(alias.read_slot(0))
+  print(values.capacity=9);print(alias.capacity)
+  print(values.capacity=0);print(alias.capacity)
+  for value in values {
+    print(value)
+    alias.length=3
+    alias.write_slot(1,13);alias.write_slot(2,17)
+  }
+  print(values.length);print(values.read_slot(1));print(values.read_slot(2))
+  nullable:Array(?i32):=[19,23]
+  nullable.length=0;nullable.length=3
+  print(nullable.length);print(nullable.capacity)
+  for value in nullable {print(value)};
+  (values.length=-1) rescue {case e:Error=>print(e.message())}
+  print(alias.length);
+  (values.capacity=-1) rescue {case e:Error=>print(e.message())}
+  print(alias.capacity)
+}

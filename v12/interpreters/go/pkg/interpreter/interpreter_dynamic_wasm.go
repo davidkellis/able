@@ -97,9 +97,10 @@ func (i *Interpreter) initDynamicBuiltins() {
 		NamePath:  []string{"dyn"},
 		IsPrivate: false,
 		Public: map[string]runtime.Value{
-			"package":     packageFn,
-			"def_package": defPackageFn,
-			"eval":        evalFn,
+			"as_interface": i.dynamicInterfaceBuiltin(),
+			"package":      packageFn,
+			"def_package":  defPackageFn,
+			"eval":         evalFn,
 		},
 	}
 	i.global.Define("dyn", dynPkg)

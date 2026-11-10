@@ -622,17 +622,20 @@ func (e *SerialExecutor) runSerialTask(task serialTask, workerTask bool) error {
 		payload = &asyncContextPayload{kind: task.kind, handle: task.handle}
 		task.payload = payload
 	}
-	payload.kind = task.kind
-	payload.handle = task.handle
-	payload.setAwaitBlocked(false)
-	payload.resume = func() {
-		e.mu.Lock()
-		if e.blocked != nil {
-			delete(e.blocked, task.handle)
+	if payload.resume == nil {
+		// Task identity and its wake callback stay immutable after publication.
+		payload.kind = task.kind
+		payload.handle = task.handle
+		payload.resume = func() {
+			e.mu.Lock()
+			if e.blocked != nil {
+				delete(e.blocked, task.handle)
+			}
+			e.mu.Unlock()
+			e.enqueue(task)
 		}
-		e.mu.Unlock()
-		e.enqueue(task)
 	}
+	payload.setAwaitBlocked(false)
 	ctx = contextWithPayload(ctx, payload)
 	task.handle.MarkStarted()
 

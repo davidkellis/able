@@ -1,0 +1,90 @@
+import able.kernel.{Channel}
+
+fn selected(tasks:Array (Future (i64|void)), index:i32)->!(Future (i64|void)) {tasks[index]!}
+fn read(tasks:Array (Future (i64|void)), index:i32)->!(i64|void) {(tasks[index]!).value()!}
+fn state(tasks:Array (Future (i64|void)))->!FutureStatus {(tasks[0]!).status()}
+fn bound(tasks:Array (Future (i64|void)))->!(i64|void) {f:=(tasks[0]!).value;f()!}
+fn optional(task:?(Future (i64|void)))->?(Future (i64|void)) {task!}
+fn result(task:!(Future (i64|void)))->!(Future (i64|void)) {task!}
+fn composite(tasks:Array (Future (i64|void)))->!(i64|void) {
+  (if true {do {tasks[0]!}} else {tasks[0]!}).value()!
+}
+fn FuturePropagationHandleContexts() {
+  gate:Channel i64:=Channel.new(0)
+  task:=spawn {gate.receive();value:(i64|void):=17_i64;value}
+  tasks:=[task]
+  print((state(tasks) or {err=>raise err}) match {case Pending {}=>"pending",case _=>"wrong"})
+  alias:Future (i64|void):=selected(tasks,0) or {err=>raise err}
+  opt:Future (i64|void):=optional(task) or {raise "missing"}
+  res:Future (i64|void):=result(task) or {err=>raise err}
+  print(alias.status() match {case Pending {}=>"pending",case _=>"wrong"})
+  print(read(tasks,1) or {err=>"bounds"})
+  gate.send(1)
+  print(read(tasks,0));print(bound(tasks));print(composite(tasks))
+  print(opt.value());print(res.value())
+  void
+}
+
+struct Broken {}
+impl Error for Broken {fn message(self:Self)->String {"broken"};fn cause(self:Self)->?Error {nil}}
+fn failed()->bool {raise Broken {}}
+fn task(value:bool)->Future bool {spawn {value}}
+fn nested()->Future (Future bool) {spawn {inner:Future bool:=task(false);inner}}
+fn FutureBooleanContexts() {
+  count:=0_i64
+  memo:=spawn {count+=1_i64;false}
+  if memo {print("wrong")} else {print("false")}
+  if memo {print("wrong")} else {print(count)}
+  if task(false) {print("wrong")} elsif task(true) {print("else-if")}
+  while task(false) {print("wrong")}
+  print(!task(false));print(!task(true))
+  print(task(false)&&failed());print(task(true)||failed())
+  print(true&&task(false));print(false||task(false))
+  print(1 match {case _ if task(false)=>"wrong",case _=>"guard"})
+  print(do {raise Broken {}} rescue {case _ if task(false)=>"wrong",case _=>"rescue guard"})
+  raised:=spawn failed()
+  print(do {if raised {"wrong"} else {"wrong"}} rescue {case _:Broken=>"raised"})
+  print(do {if raised {"wrong"} else {"wrong"}} rescue {case _:Broken=>"memoized raise"})
+  returned:=spawn {value:!bool:=Broken {};value}
+  if returned {print("wrong")} else {print("returned error")}
+  if nested() {print("wrong")} else {print("nested false")}
+  print(nested()||false)
+  gate:Channel bool:=Channel.new(0)
+  cancelled:=spawn {gate.receive();false}
+  cancelled.cancel()
+  print(do {if cancelled {"wrong"} else {"wrong"}} rescue {case _:FutureError=>"cancelled"})
+  void
+}
+
+fn condition()->bool {dynimport future.results.{fetch};if fetch() {true} else {false}}
+fn scalar()->i64 {dynimport future.results.{number};number()}
+fn DynamicFutureResultContexts() {
+  p:=dyn.def_package("future.results") or {err=>raise err}
+  p.def("fn fetch()->Future bool {spawn {false}};fn number()->Future i32 {spawn {7_i32}}") or {err=>raise err}
+  dynimport future.results.{fetch,number}
+  if fetch() {print("wrong")} else {print("dynamic false")}
+  print(condition());print(scalar())
+  value:i64:=number();print(value)
+  p.def("fn fetch()->Future bool {spawn {true}};fn number()->Future i32 {spawn {11_i32}}") or {err=>raise err}
+  print(condition());print(scalar())
+  p.def("fn fail()->bool {raise \"original\"};fn fetch()->Future bool {spawn fail()}") or {err=>raise err}
+  print(do {condition();"wrong"} rescue {case err:Error=>err.message()})
+  p.def("fn fetch()->Future ?bool {spawn {value:?bool:=false;value}}") or {err=>raise err}
+  print(condition())
+  p.def("fn fetch()->Future ?bool {spawn {value:?bool:=nil;value}}") or {err=>raise err}
+  print(condition())
+  p.def("fn fetch()->Future (Future bool) {spawn {inner:Future bool:=spawn {false};inner}}") or {err=>raise err}
+  print(condition())
+  p.def("fn fetch()->bool {true};fn number()->Future f32 {spawn {2.5_f32}}") or {err=>raise err}
+  print(condition());f:f64:=number();print(f)
+  p.def("fn number()->Future u64 {spawn {18446744073709551615_u64}}") or {err=>raise err}
+  wide:i128:=number();print(wide)
+  void
+}
+
+fn main() {
+  FuturePropagationHandleContexts()
+  FutureBooleanContexts()
+  DynamicFutureResultContexts()
+  void
+}

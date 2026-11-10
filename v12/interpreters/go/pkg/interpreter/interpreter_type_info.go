@@ -249,6 +249,12 @@ func (i *Interpreter) arrayValuesForTypeInspection(arr *runtime.ArrayValue) []ru
 }
 
 func (i *Interpreter) getTypeInfoForValue(value runtime.Value) (typeInfo, bool) {
+	if handle, ok := value.(*runtime.HostHandleValue); ok {
+		if handle == nil || handle.HandleType == "" {
+			return typeInfo{}, false
+		}
+		return typeInfo{name: handle.HandleType}, true
+	}
 	value = bytecodeSlotReadValue(value)
 	switch v := value.(type) {
 	case bytecodeRawI32SlotValue:

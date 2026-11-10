@@ -1,0 +1,21 @@
+package exec_11_02_union_failure_normalization
+struct Failure {message:String}
+impl Error for Failure {fn message(self:Self)->String {self.message};fn cause(self:Self)->?Error {nil}}
+union Report = nil | Error | i32 | String
+fn nullable(value:?(!i32))->Report {100 + value!}
+fn commuted(value:!(?i32))->Report {100 + value!}
+fn direct(value:Report)->Report {value!}
+fn describe(value:Report)->String {
+ value match {case nil=>"nil",case error:Error=>error.message(),case number:i32=>`${number}`,case text:String=>text}
+}
+fn mixed(value:?i32) {value or {"fallback"}}
+fn early(value:Report)->String {value or {error=>return "early"};"end"}
+fn handler(value:Report)->String {(value or {error=>print("handler");"handled"}) match {case n:i32=>"number",case text:String=>text}}
+fn wide(value:!i128)->i128 {10_i128 + (value or {20_i128})}
+fn main() {
+ print(describe(nullable(7)));print(describe(nullable(nil)));print(describe(nullable(Failure {message:"optional-error"})))
+ print(describe(commuted(8)));print(describe(commuted(nil)));print(describe(commuted(Failure {message:"result-error"})))
+ print(describe(direct(9)));print(describe(direct(nil)));print(describe(direct(Failure {message:"direct-error"})))
+ print(mixed(3));print(mixed(nil));print(early(1));print(early(nil));print(handler(5));print(handler(Failure {message:"bad"}))
+ print(wide(18446744073709551616_i128));print(wide(Failure {message:"wide-error"}))
+}

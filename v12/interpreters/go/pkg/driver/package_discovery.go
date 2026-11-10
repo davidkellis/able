@@ -18,6 +18,7 @@ type PackageSource struct {
 // as Loader, so callers can safely pass the returned names to LoadOptions.
 func DiscoverPackages(searchPaths []SearchPath, includeTests bool) ([]PackageSource, error) {
 	byName := make(map[string]PackageSource)
+	seenRoots := make(map[string]RootKind)
 	for _, searchPath := range searchPaths {
 		if searchPath.Path == "" {
 			continue
@@ -27,6 +28,19 @@ func DiscoverPackages(searchPaths []SearchPath, includeTests bool) ([]PackageSou
 			return nil, err
 		}
 		kind, _ := determineSearchRootMetadata(searchPath, rootDir, rootName)
+		// Match loader root selection without publishing aliases for overlapping
+		// user directories; repeated source roots do not redeclare packages.
+		skip := false
+		for previous, previousKind := range seenRoots {
+			if previous == rootDir || pathsOverlap(previous, rootDir) && (kind != RootStdlib || previousKind == RootStdlib) {
+				skip = true
+				break
+			}
+		}
+		if skip {
+			continue
+		}
+		seenRoots[rootDir] = kind
 		packages, _, err := indexSourceFiles(rootDir, rootName, kind, includeTests)
 		if err != nil {
 			return nil, err

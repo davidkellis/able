@@ -65,21 +65,22 @@ func TestCompilerResultPropagationUsesNativeCarrier(t *testing.T) {
 		"  if ok { \"ok\" } else { MyError { message: \"bad\" } }",
 		"}",
 		"",
+		"fn forwarded() -> !String { value(false)! }",
 		"fn main() -> String {",
-		"  value(false)! or { err => err.message() }",
+		"  forwarded() or { err => err.message() }",
 		"}",
 		"",
 	}, "\n"))
 
-	body, ok := findCompiledFunction(result, "__able_compiled_fn_main")
+	body, ok := findCompiledFunction(result, "__able_compiled_fn_forwarded")
 	if !ok {
 		t.Fatalf("could not find compiled main function")
 	}
 	if strings.Contains(body, "__able_is_error(") {
 		t.Fatalf("expected native result propagation to avoid runtime-value error probing:\n%s", body)
 	}
-	if !strings.Contains(body, "__able_raise_control(") {
-		t.Fatalf("expected native result propagation to raise the error branch directly:\n%s", body)
+	if !strings.Contains(body, "_wrap_runtime_ErrorValue(") || strings.Contains(body, "__able_raise_control(") {
+		t.Fatalf("expected native result propagation to return the original Error carrier:\n%s", body)
 	}
 	if !strings.Contains(body, "_as_") {
 		t.Fatalf("expected native result propagation/or-else to unwrap carrier helpers:\n%s", body)
@@ -102,7 +103,7 @@ func TestCompilerResultPropagationErrorBindingStaysNativeErrorCarrier(t *testing
 		"}",
 		"",
 		"fn main() -> String {",
-		"  value(false)! or { err => err.message() }",
+		"  value(false) or { err => err.message() }",
 		"}",
 		"",
 	}, "\n"))
@@ -142,7 +143,7 @@ func TestCompilerResultPropagationBlockErrorBindingStaysNativeErrorCarrier(t *te
 		"",
 		"fn main() -> String {",
 		"  do {",
-		"    text := value(false)!",
+		"    text := value(false)",
 		"    text",
 		"  } or { err => err.message() }",
 		"}",
@@ -181,8 +182,9 @@ fn value(ok: bool) -> !String {
   if ok { "ok" } else { MyError { message: "bad" } }
 }
 
+fn forwarded()->!String{value(false)!}
 fn main() {
-  handled := value(false)! or { err => err.message() }
+  handled := forwarded() or { err => err.message() }
   if handled == "bad" {
     __able_os_exit(0)
   }
@@ -301,7 +303,7 @@ func TestCompilerResultVoidReturnUsesNativeCarrier(t *testing.T) {
 		"",
 		"fn touch(ok: bool) -> !void {",
 		"  if ok {",
-		"    return",
+		"    return void",
 		"  }",
 		"  MyError { message: \"bad\" }",
 		"}",

@@ -1,0 +1,7 @@
+{
+  "description": "Named generic functions substitute all parameters into inline and where bounds before selecting caller evidence",
+  "expect": {
+    "stdout": ["7", "mixed", "mixed"],
+    "exit": 0
+  }
+}

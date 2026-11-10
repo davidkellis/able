@@ -1,0 +1,12 @@
+{
+  "description": "Generic phantom tags retain nominal identity and interfaces",
+  "expect": {
+    "stdout": [
+      "true",
+      "true",
+      "true",
+      "tag"
+    ],
+    "exit": 0
+  }
+}

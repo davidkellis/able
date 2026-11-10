@@ -1,0 +1,38 @@
+{
+  "description": "Dynamic field projections on erased values preserve nested/positional data, nominal identity, widths, safe nil, compiled values and redefinition",
+  "expect": {
+    "stdout": [
+      "7",
+      "nested",
+      "7",
+      "second",
+      "9",
+      "19",
+      "true",
+      "error",
+      "7",
+      "7",
+      "-1",
+      "34",
+      "8",
+      "34",
+      "101.5",
+      "0",
+      "i8",
+      "generic",
+      "0",
+      "true",
+      "7",
+      "-1",
+      "7",
+      "11",
+      "true",
+      "7",
+      "-1",
+      "7",
+      "-1",
+      "34"
+    ],
+    "exit": 0
+  }
+}

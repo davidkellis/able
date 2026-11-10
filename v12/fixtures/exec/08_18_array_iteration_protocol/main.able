@@ -1,0 +1,52 @@
+package exec_08_18_array_iteration_protocol
+import able.collections.array.*
+import able.core.iteration.{Iterator,Iterable,IteratorEnd}
+made:=0;closed:=0;steps:=0;inputs:=0
+struct Issue {details:String}
+impl Error for Issue {fn message(self:Self)->String {self.details};fn cause(self:Self)->?Error {nil}}
+struct Cursor {index:i32}
+impl Iterator i16 for Cursor {
+ fn next(self:Self)->i16|IteratorEnd {
+  steps+=1
+  if self.index>=3 {return IteratorEnd}
+  self.index+=1
+  self.index as i16
+ }
+ fn close(self:Self)->void {closed+=1}
+}
+impl Iterable i16 for Array i16 {
+ fn iterator(self:Self)->(Iterator i16) {made+=1;Cursor {index:0}}
+}
+fn input()->Array i64 {inputs+=1;[1_i64,2_i64]}
+fn grow()->void {
+ a:=input()
+ for value in a {print(value);if value==1_i64 {a.push(3_i64);a[1]=9_i64}}
+ print(a.length);print(inputs)
+}
+fn rebind()->void {
+ a:Array i64:=[1_i64,2_i64]
+ for value in a {print(value);a=[8_i64,9_i64,10_i64]}
+ print(a.length)
+}
+fn visit(mode:i32)->i64 {
+ values:Array i16:=[99_i16];sum:=0_i64
+ for value in values {
+  if mode==1 && value==1_i16 {continue}
+  if mode==2 && value==2_i16 {break}
+  if mode==3 && value==2_i16 {return sum}
+  if mode==4 && value==2_i16 {raise Issue {details:"body"}}
+  sum+=value as i64
+ }
+ sum
+}
+fn main()->void {
+ grow();rebind()
+ for mode in 0...5 {
+  made=0;closed=0;steps=0
+  do {print(visit(mode))} rescue {case e:Error=>print(e.message())}
+  print(made);print(closed);print(steps)
+ }
+ e:=Issue {details:"element"}
+ values:Array (nil|void|bool|Issue):=[nil,void,false,true,e]
+ for value in values {value match {case err:Issue=>print(err.details),case rest=>print(rest)}}
+}

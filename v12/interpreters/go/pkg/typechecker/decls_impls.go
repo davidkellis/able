@@ -246,9 +246,13 @@ func (c *declarationCollector) collectImplementationDefinition(def *ast.Implemen
 		methodWhereCounts[fn.ID.Name] = len(fn.WhereClause)
 	}
 
+	canonicalInterfaceName := interfaceName
+	if ifaceType.InterfaceName != "" {
+		canonicalInterfaceName = ifaceType.InterfaceName
+	}
 	spec := &ImplementationSpec{
 		ImplName:                identifierName(def.ImplName),
-		InterfaceName:           interfaceName,
+		InterfaceName:           canonicalInterfaceName,
 		Interface:               ifaceType,
 		TypeParams:              params,
 		Target:                  targetType,

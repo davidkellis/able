@@ -1,0 +1,18 @@
+fn condition()->bool {dynimport declarations.nominal.{fetch};if fetch() {true} else {false}}
+fn main() {
+  p:=dyn.def_package("declarations.nominal") or {err=>raise err}
+  p.def("struct Broken {};impl Error for Broken {fn message(self:Self)->String {\"returned\"};fn cause(self:Self)->?Error {nil}};fn fetch()->Future bool {spawn {true}}") or {err=>raise err}
+  print(condition())
+  p.def("fn fetch()->Future Broken {spawn {Broken {}}}") or {err=>raise err}
+  print(condition())
+  p.def("private fn helper(x:i64)->i64 {x+3_i64};struct Box T {value:T};type Item=Box i64;methods Box T {fn get(self:Self)->T {self.value}}") or {err=>raise err}
+  p.def("fn read()->i64 {item:Item:=Box {value:helper(4_i64)};item.get()}") or {err=>raise err}
+  dynimport declarations.nominal.{read}
+  print(read())
+  p.def("private fn helper(x:i64)->i64 {x+5_i64}") or {err=>raise err}
+  print(read())
+  p.def("methods Box T {fn other(self:Self)->T {self.value}};fn read()->i64 {item:Item:=Box {value:helper(8_i64)};item.get()+item.other()}") or {err=>raise err}
+  print(read())
+  p.def("fn read(") match {case _:Error=>print("parse error"),case _=>print("wrong")}
+  print(read())
+}

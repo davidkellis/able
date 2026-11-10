@@ -1,0 +1,80 @@
+package exec_08_14_mutable_optional_flow
+
+struct Node {value:i32,next:?Node}
+type Maybe T = ?T
+
+fn identity<T>(value:Maybe T)->Maybe T {value}
+fn pick<T>(first:Maybe T,last:T)->T {first or {last}}
+
+fn walk(cursor:?Node)->i32 {
+  total:=0
+  loop {
+    if cursor==nil {break}
+    total+=cursor!.value
+    cursor=cursor!.next
+  }
+  total
+}
+
+fn walk_while(cursor:?Node)->i32 {
+  total:=0
+  while cursor!=nil {
+    total+=cursor.value
+    cursor=cursor.next
+  }
+  total
+}
+
+fn advance(value:?i32)->i32 {
+  if value==nil {return -1}
+  value=value+1
+  if value==nil {return -2}
+  value+2
+}
+
+fn field_update(node:?Node)->i32 {
+  if node!=nil {node.value=17;node.value} else {0}
+}
+
+fn reset(value:?i32)->i32 {
+  if value!=nil {value=nil;value or {31}} else {0}
+}
+
+fn captured()->i32 {
+  value:?i32:=4
+  reset:=fn()->void {value=nil}
+  if value!=nil {reset();value or {37}} else {0}
+}
+
+fn residual(value:?i32)->i32 {
+  value match {case nil=>-1,case _=>value+4}
+}
+
+fn statement_match(value:?i32)->i32 {
+  result:=0
+  value match {case nil=>result=-2,case _=>result=value+5}
+  result
+}
+
+fn guarded(value:?i32)->i32 {
+  value match {case nil=>-3,case _ if value>0=>value+6,case _=>value+7}
+}
+
+fn stable_capture(value:?i32)->i32 {
+  read:=fn()->?i32 {value}
+  if value!=nil {print(read());value+1} else {0}
+}
+
+fn main() {
+  nodes:=Node{value:3,next:Node{value:5,next:nil}}
+  print(walk(nodes));print(walk(nil))
+  print(walk_while(nodes));print(walk_while(nil))
+  print(advance(7));print(advance(nil))
+  print(field_update(nodes));print(walk(nodes))
+  print(reset(4));print(captured())
+  print(residual(10));print(residual(nil))
+  print(statement_match(10));print(statement_match(nil))
+  print(guarded(10));print(guarded(-10));print(guarded(nil))
+  print(identity(7_i32));print(pick(nil,8_i32))
+  print(stable_capture(7));print(stable_capture(nil))
+}

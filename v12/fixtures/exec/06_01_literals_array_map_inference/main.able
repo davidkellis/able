@@ -9,17 +9,17 @@ fn main() -> void {
   nested := [[1], [2, 3]]
 
   mixed := [1, true]
-  first := (mixed[0]!) match {
+  first := ((mixed[0] or{err=>raise err})) match {
     case n: i32 => n + 1,
     case _ => 0
   }
-  second := (mixed[1]!) match {
+  second := ((mixed[1] or{err=>raise err})) match {
     case b: bool => if b { 1 } else { 0 },
     case _ => 0
   }
 
-  print(`array ${numbers[0]!} ${numbers[2]!}`)
-  print(`nested ${nested[0]![0]!} ${nested[1]![1]!}`)
+  print(`array ${(numbers[0] or{err=>raise err})} ${(numbers[2] or{err=>raise err})}`)
+  print(`nested ${((nested[0] or{err=>raise err})[0] or{err=>raise err})} ${((nested[1] or{err=>raise err})[1] or{err=>raise err})}`)
   print(`mixed ${first} ${second}`)
 
   base := #{ "a": 1, "b": 2 }
@@ -31,5 +31,5 @@ fn main() -> void {
     "d": 4
   }
 
-  print(`map ${merged["a"]!} ${merged["b"]!} ${merged["c"]!} ${merged["d"]!}`)
+  print(`map ${(merged["a"] or{err=>raise err})} ${(merged["b"] or{err=>raise err})} ${(merged["c"] or{err=>raise err})} ${(merged["d"] or{err=>raise err})}`)
 }

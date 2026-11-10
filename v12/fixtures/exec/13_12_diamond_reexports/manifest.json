@@ -1,0 +1,7 @@
+{
+  "description": "diamond re-exports preserve nominal, alias, callable, dictionary and shared storage identities",
+  "expect": {
+    "stdout": ["initialize", "7", "7", "7", "7", "integer", "text", "integer", "alias", "cell", "named", "7", "2", "namespace", "integer"],
+    "exit": 0
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "54 dynamic producer ufcs tasks",
+  "expect": {
+    "stdout": [
+      "7"
+    ],
+    "exit": 0
+  },
+  "executor": "goroutine"
+}

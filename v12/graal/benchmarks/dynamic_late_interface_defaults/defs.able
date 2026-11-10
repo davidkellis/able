@@ -1,0 +1,5 @@
+package defs
+interface Read {
+ fn base(self:Self,index:i64)->i64
+ fn read<U>(self:Self,tag:U,index:i64)->i64 {self.base(index)}
+}

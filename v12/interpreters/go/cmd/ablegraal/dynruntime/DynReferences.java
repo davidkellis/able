@@ -1,0 +1,181 @@
+package able.prog;
+
+import java.lang.invoke.*;
+import java.util.concurrent.Callable;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Live imported callable values use the same producer preparation as named calls. */
+public final class DynReferences {
+    private DynReferences() {}
+    private static final MethodHandle SELECT, INVOKE, RECEIVER;
+    static {
+        try {
+            var lookup=MethodHandles.lookup();
+            SELECT=lookup.findStatic(DynReferences.class,"select",MethodType.methodType(DynSpawns.Target.class,FieldValue.class));
+            INVOKE=lookup.findStatic(DynReferences.class,"invoke",MethodType.methodType(FieldValue.class,Callable.class));
+            RECEIVER=lookup.findStatic(DynReferences.class,"boundReceiver",MethodType.methodType(FieldValue.class,FieldValue.class));
+        } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+    }
+    private static final class Reference implements FieldValue.ValueView, FieldText {
+        final MethodHandle capture;
+        Reference(MethodHandle capture) { this.capture=capture; }
+        public boolean observes() { return false; }
+        public FieldValue observe(Object value) { throw new AssertionError("reference is not a Future"); }
+        public String $fieldText() { return "[function]"; }
+    }
+    private static final class Snapshot implements FieldValue.ValueView, FieldText {
+        static final Snapshot INSTANCE=new Snapshot();
+        public boolean observes() { return false; }
+        public FieldValue observe(Object value) { throw new AssertionError("snapshot is not a Future"); }
+        public String $fieldText() { return "[function]"; }
+    }
+    private record Bound(FieldValue source, FieldValue receiver, String shape) {}
+    private record BoundKey(Object source, String shape) {}
+    private static Object sourceKey(FieldValue source) {
+        return source.operations() instanceof Snapshot ? source.value : source;
+    }
+    static Object callKey(FieldValue value) {
+        if (PolyCalls.isCallable(value)) return value.value.getClass();
+        if (!(value.operations() instanceof BoundView)) return value.operations();
+        Bound binding=(Bound)value.value;
+        return new BoundKey(sourceKey(binding.source()),binding.shape());
+    }
+    static boolean matchesKey(Object expected, FieldValue value) {
+        if (expected instanceof Class<?> type) return PolyCalls.isCallable(value) && value.value.getClass()==type;
+        if (!(expected instanceof BoundKey key)) return value.operations()==expected;
+        if (!(value.operations() instanceof BoundView)) return false;
+        Bound binding=(Bound)value.value;
+        return sourceKey(binding.source())==key.source() && binding.shape().equals(key.shape());
+    }
+    private static final class BoundView implements FieldValue.ValueView, FieldText {
+        static final BoundView INSTANCE=new BoundView();
+        public boolean observes() { return false; }
+        public FieldValue observe(Object value) { throw new AssertionError("bound reference is not a Future"); }
+        public String $fieldText() { return "[function]"; }
+    }
+    private static FieldValue bound(Bound value) {
+        return new FieldValue(value,"dynamic-bound-reference",0,false,true,null,BoundView.INSTANCE)
+            .withValueView(BoundView.INSTANCE);
+    }
+    public static FieldValue bind(FieldValue source, FieldValue receiver, String shape) throws Throwable {
+        select(source); // Validate the visible symbol without invoking its body.
+        return bound(new Bound(source,receiver,shape));
+    }
+    private static FieldValue boundReceiver(FieldValue value) { return ((Bound)value.value).receiver(); }
+    static FieldValue reference(Object identity, MethodHandle capture) {
+        Reference view=new Reference(capture);
+        return new FieldValue(identity,"dynamic-reference",0,false,true,null,view).withValueView(view);
+    }
+    public static boolean isReference(FieldValue value) {
+        return value.operations() instanceof Reference || value.operations() instanceof Snapshot
+            || value.operations() instanceof BoundView;
+    }
+    private static DynSpawns.Target select(FieldValue value) throws Throwable {
+        if (value.operations() instanceof Snapshot) return (DynSpawns.Target)value.value;
+        if (value.operations() instanceof Reference ref) {
+            try { return (DynSpawns.Target)ref.capture.invokeExact(); }
+            catch (IllegalStateException failure) { throw new KernelFailure("CallError",failure.getMessage()); }
+        }
+        throw new KernelFailure("CallError","runtime value is not an imported callable");
+    }
+    /** Cold version-owned function values; the call site owns the consumer facade. */
+    static final class ValuePlan {
+        final Class<?> result,caller;
+        final MethodType expected;
+        final String identity,declaration;
+        final MethodHandle factory;
+        ValuePlan(MethodType type, Class<?> facade, Class<?> caller, String identity, String declaration, String descriptor)
+                throws ReflectiveOperationException {
+            if (type.parameterCount()!=0) throw new IllegalArgumentException("invalid producer function-value site");
+            this.result=type.returnType();this.caller=caller;this.identity=identity;this.declaration=declaration;
+            this.expected=MethodType.fromMethodDescriptorString(descriptor,caller.getClassLoader());
+            this.factory=MethodHandles.publicLookup().findStatic(facade,"project",MethodType.methodType(result,FieldValue.class));
+        }
+        MethodHandle getter(String name, MethodHandle body, String shape, Class<?> owner) {
+            if (body==null) return failure("producer function value is unavailable: "+name);
+            String[] wanted=DynScalars.declaredShape(declaration.isEmpty()?null:declaration,expected);
+            String[] actual=DynScalars.declaredShape(shape,body.type());
+            if (!body.type().equals(expected) || actual==null || wanted==null || !java.util.Arrays.equals(actual,wanted))
+                return failure("producer function value has an incompatible signature: "+name);
+            for (int i=0;i<wanted.length;i++)
+                if (!DynFutures.compatible(actual[i],wanted[i],caller,owner))
+                    return failure("producer function value has an incompatible payload owner: "+name);
+            var target=new DynSpawns.Target(name,body,shape,owner,null);
+            var value=new FieldValue(target,identity,0,false,true,null,Snapshot.INSTANCE).withValueView(Snapshot.INSTANCE);
+            try {return MethodHandles.constant(result,factory.invoke(value));}
+            catch(VirtualMachineError fatal) {throw fatal;}
+            catch(Throwable failure) {return failure("producer function facade linkage failed: "+failure.getMessage());}
+        }
+        private MethodHandle failure(String message) {
+            try {
+                return MethodHandles.insertArguments(MethodHandles.lookup().findStatic(DynReferences.class,"functionValueFailure",
+                    MethodType.methodType(Object.class,String.class)),0,message).asType(MethodType.methodType(result));
+            } catch(ReflectiveOperationException impossible) {throw new ExceptionInInitializerError(impossible);}
+        }
+    }
+    private static Object functionValueFailure(String message) {throw new KernelFailure("CallError",message);}
+
+    public static FieldValue captureForSpawn(FieldValue value) throws Throwable {
+        if (value.operations() instanceof BoundView) {
+            Bound captured=(Bound)value.value;
+            return bound(new Bound(captureForSpawn(captured.source()),captured.receiver(),captured.shape()));
+        }
+        if (!isReference(value)) return value;
+        return new FieldValue(select(value),value.identity,0,false,true,null,Snapshot.INSTANCE)
+            .withValueView(Snapshot.INSTANCE);
+    }
+    static MethodHandle target(Class<?> caller, MethodType site, DynGenerics.Request request, boolean explicit, boolean spawn) {
+        MethodType preparation=site.changeReturnType(Callable.class).changeParameterType(0,DynSpawns.Target.class);
+        MethodHandle factory=DynSpawns.site(caller,preparation,request,explicit).dynamicInvoker();
+        factory=MethodHandles.filterArguments(factory,0,SELECT);
+        return spawn ? factory : MethodHandles.filterReturnValue(factory,INVOKE);
+    }
+    static MethodHandle targetForValue(Class<?> caller, MethodType site, DynGenerics.Request request,
+            boolean explicit, boolean spawn, FieldValue value) {
+        if (!(value.operations() instanceof BoundView)) return target(caller,site,request,explicit,spawn);
+        if (request==null) throw new KernelFailure("CallError","bound method call context is unavailable");
+        Bound binding=(Bound)value.value;
+        String body=prepend(request.body(),"args",binding.shape());
+        body=prepend(body,"literals","\"\"");
+        var open=new ArrayList<Integer>();open.add(0);
+        for (int index:request.open()) open.add(index+1);
+        var extended=new DynGenerics.Request(body,List.copyOf(open));
+        MethodType expanded=site.insertParameterTypes(1,FieldValue.class);
+        MethodHandle invoke=target(caller,expanded,extended,explicit,spawn);
+        // The call-site guard fixes only the source and request shape. The
+        // receiver remains an invocation operand and may differ on every call.
+        invoke=MethodHandles.insertArguments(invoke,0,binding.source());
+        return MethodHandles.filterArguments(invoke,0,RECEIVER);
+    }
+
+    // Only cold linkage edits this compiler-owned JSON. Scan top-level keys so
+    // nested nominal fields and escaped strings cannot be mistaken for one.
+    static String prepend(String body, String key, String value) {
+        int depth=0,at=-1;
+        String quoted="\""+key+"\"";
+        for (int index=0;index<body.length();index++) {
+            char item=body.charAt(index);
+            if (item=='\"') {
+                int begin=index++;
+                while (index<body.length() && body.charAt(index)!='\"') {
+                    if (body.charAt(index)=='\\') index++;
+                    index++;
+                }
+                if (depth==1 && body.regionMatches(begin,quoted,0,quoted.length())
+                        && index-begin+1==quoted.length() && index+1<body.length() && body.charAt(index+1)==':') {
+                    at=index+2;break;
+                }
+            } else if (item=='{' || item=='[') depth++;
+            else if (item=='}' || item==']') depth--;
+        }
+        if (at<0) return body.substring(0,body.length()-1)+","+quoted+":["+value+"]}";
+        if (body.startsWith("null",at)) return body.substring(0,at)+"["+value+"]"+body.substring(at+4);
+        if (body.charAt(at)!='[') throw new KernelFailure("CallError","invalid bound method call context");
+        return body.substring(0,at+1)+value+(body.charAt(at+1)==']'?"":",")+body.substring(at+1);
+    }
+    private static FieldValue invoke(Callable<?> prepared) throws Exception {
+        // Remove task-transport marking without observing a returned Future.
+        return ((FieldValue)prepared.call()).outcomeValue();
+    }
+}

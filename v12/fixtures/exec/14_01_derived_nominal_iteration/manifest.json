@@ -1,0 +1,12 @@
+{
+  "description": "Concrete nominal values use substituted, renamed derived iteration protocols and close on completion or break",
+  "expect": {
+    "stdout": [
+      "8",
+      "1",
+      "11",
+      "1"
+    ],
+    "exit": 0
+  }
+}

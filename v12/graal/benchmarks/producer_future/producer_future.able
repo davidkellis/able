@@ -1,0 +1,9 @@
+fn install()->!void {
+ p:=dyn.def_package("bench.producer_future.owner")!
+ p.def("type Count = i64\ntype Identity T = T\nprivate fn helper(delta:Identity Count)->Count {delta.wrapping_mul(3_i64).wrapping_add(1_i64)}\nprivate fn keep(task:Future i64)->Future i64 {task}\ninterface Step {\n fn retain(self:Self,task:Future i64)->Future i64 {keep(task)}\n fn add(self:Self,delta:i64)->i64\n fn advance(self:Self,delta:i64)->i64 {self.add(delta.helper())}\n}\nstruct Counter {n:i64};fn make()->Counter {Counter {n:0_i64}}")!
+ q:=dyn.def_package("bench.producer_future.consumer")!
+ q.def("import able.kernel.{Channel}\ndynimport bench.producer_future.owner.{Step,Counter,make}\nimpl Step for Counter {fn add(self:Self,delta:i64)->i64 {self.n=self.n.wrapping_add(delta);self.n}}\nfn compute(count:i64)->i64 {\n gate:Channel i64:=Channel.new(0)\n task:=spawn{gate.receive() or{e=>raise e}}\n counter:=make();handle:=counter.retain(task);gate.send(count)\n limit:=handle.value() or{e=>raise e}\n total:=0_i64;index:=0_i64\n while index<limit {total=total.wrapping_add(counter.advance(index) as i64);index+=1_i64}\n total\n}")!
+ void
+}
+fn run(count:i64)->i64 {dynimport bench.producer_future.consumer.{compute};compute(count)}
+fn main()->void {}

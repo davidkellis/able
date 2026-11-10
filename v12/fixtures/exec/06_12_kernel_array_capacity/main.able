@@ -1,0 +1,15 @@
+package kernel_array_capacity
+import able.kernel.{Array}
+fn prepare(a:Array i32)->!void{a.reserve(9)!;print("continued");void}
+fn main()->void{
+ a:Array i32:=Array.with_capacity(2_i8);a.push(7);a.push(11);alias:=a
+ prepare(a)or{e=>raise e};print(alias.capacity>=9);print(alias.length)
+ print(alias.read_slot(0));print(alias.read_slot(1))
+ before:=a.capacity;saved:=a.reserve;partial:=saved();partial(0)or{raise "wrong"};print(alias.capacity==before)
+ do{saved(-1)}or{print("wrong")}rescue{case _:Error=>print("reserve failed")}
+ do{b:Array i32:=Array.with_capacity(-1);print("wrong")}rescue{case _:Error=>print("construction failed")}
+ print(alias.length);print(alias.capacity==before);print(alias.read_slot(0));print(alias.read_slot(1))
+ optional:Array ?bool:=[false,nil];optional.reserve(9)or{raise "wrong"}
+ print(optional.read_slot(0));print(optional.read_slot(1)==nil)
+ print(a[0]=19);print(alias.read_slot(0))
+}

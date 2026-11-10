@@ -1,0 +1,7 @@
+package Child
+fn step(count:i64)->i64{
+ sum:=0_i64
+ i:=0_i64
+ while i < count {sum+=adjust(i);i+=1_i64}
+ sum
+}

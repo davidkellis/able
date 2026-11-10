@@ -1,0 +1,10 @@
+package state_api
+import captured_bench.state_defs.{Lens,reset_state}
+struct Item {value:i64}
+private impl Lens for Item {
+ fn read(self:Self)->i64 {self.value}
+ fn write(self:Self,value:i64)->i64 {self.value=value;self.value}
+}
+original:=Item {value:7_i64}
+fn make()->Lens {original}
+fn reset()->void {reset_state();original.value=7_i64;void}

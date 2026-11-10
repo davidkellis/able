@@ -1,0 +1,21 @@
+fn install()->!void {
+  p:=dyn.def_package("bench.lexical_provider")!
+  p.def("fn make()->Array i64 {[7_i64,8_i64]}")!
+  void
+}
+
+fn run(count:i64)->i64 {
+  dynimport bench.lexical_provider.{make}
+  values:=make()
+  total:=0_i64
+  consume:=fn<T>(array:Array T,value:i64)->void {
+    total=total.wrapping_add(value).wrapping_add(array.size() as i64)
+  }
+  index:=0_i64
+  while index < count {
+    values.consume<i64>(index)
+    index+=1_i64
+  }
+  total
+}
+fn main()->void {}

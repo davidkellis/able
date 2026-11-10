@@ -10,6 +10,7 @@ import (
 type Checker struct {
 	infer                InferenceMap
 	global               *Environment
+	moduleEnv            *Environment
 	nodeOrigins          map[ast.Node]string
 	returnTypeStack      []Type
 	functionGenericStack []functionGenericContext
@@ -35,6 +36,7 @@ type Checker struct {
 	callableSelections   CallableSelectionMap
 	patternCoverage      PatternCoverageMap
 	activeMemberAccess   *ast.MemberAccessExpression
+	activeMemberCall     *ast.MemberAccessExpression
 	lastMethodSelection  MethodSelection
 	constraintProofs     map[string]*constraintProof
 	constraintProofStack []string
@@ -167,6 +169,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.callableSelections = make(CallableSelectionMap)
 	c.patternCoverage = make(PatternCoverageMap)
 	c.activeMemberAccess = nil
+	c.activeMemberCall = nil
 	c.lastMethodSelection = MethodSelection{}
 	c.constraintProofs = make(map[string]*constraintProof)
 	c.constraintProofStack = nil
@@ -184,6 +187,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.constraintStack = nil
 	c.allowDynamicLookups = false
 	c.publicDeclarations = nil
+	c.moduleEnv = nil
 	c.preludeImplCount = 0
 	c.preludeMethodCount = 0
 	c.pendingDiagnostics = nil
@@ -192,6 +196,12 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	declDiags := c.collectDeclarations(module)
 	var diagnostics []Diagnostic
 	diagnostics = append(diagnostics, declDiags...)
+	for _, member := range ast.UnboundImplicitMembers(module) {
+		diagnostics = append(diagnostics, Diagnostic{
+			Message: fmt.Sprintf("typechecker: implicit member '#%s' requires an enclosing function with a first parameter", member.Member.Name),
+			Node:    member,
+		})
+	}
 
 	activeBuiltins := c.builtinImplsForModule(module)
 	builtinCount := len(activeBuiltins)
@@ -219,10 +229,12 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	}
 
 	env := c.global.Extend()
+	c.moduleEnv = env
 	c.applyImports(env, module.Imports)
 	for _, stmt := range module.Body {
 		stDiags := c.checkStatement(env, stmt)
 		diagnostics = append(diagnostics, stDiags...)
+		c.recordModuleBindings(env, stmt)
 	}
 
 	constraintDiags := c.resolveObligations()
@@ -339,9 +351,16 @@ func (c *Checker) ExportedSymbols() []ExportedSymbol {
 		if rec.name == "" {
 			continue
 		}
-		typ, ok := c.global.Lookup(rec.name)
+		exportEnv := c.moduleEnv
+		if exportEnv == nil {
+			exportEnv = c.global
+		}
+		typ, ok := exportEnv.Lookup(rec.name)
 		if !ok || typ == nil {
 			continue
+		}
+		if _, declaration := rec.node.(*ast.FunctionDefinition); declaration {
+			typ = publicFunctionOverloads(typ)
 		}
 		out = append(out, ExportedSymbol{
 			Name: rec.name,

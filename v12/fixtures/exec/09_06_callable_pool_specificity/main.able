@@ -1,0 +1,17 @@
+package exec_09_06_callable_pool_specificity
+struct Callable {pick:i32->String}
+methods Callable {fn pick(self:Self,n:i32)->String {"method"}}
+fn pick(value:Callable,n:i32)->String {"free"}
+fn receiver()->Callable {print("receiver");Callable {pick:fn(n:i32)->String {print(n);"field"}}}
+fn argument()->i32 {print("argument");7}
+struct Box T {value:T}
+methods Box T {fn choose(self:Self)->String {"generic method"}}
+fn choose(value:Box i32)->String {"concrete free"}
+fn identity<T>(value:T)->T {value}
+methods Array T {fn describe(self:Self)->String {"array shape"}}
+fn describe<T>(value:T)->String {"variable shape"}
+fn main() {
+  print(receiver().pick(argument()))
+  print(Box i32 {value:1}.choose());print(Box String {value:"x"}.choose())
+  n:=9;print(n.identity());xs:Array i32:=[1];print(xs.describe());print(n.describe())
+}

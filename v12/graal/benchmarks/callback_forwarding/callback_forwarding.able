@@ -1,0 +1,11 @@
+struct Offset {value:i64}
+fn apply(value:i64,callback){callback(value)}
+fn relay(value:i64,callback){apply(value,callback)}
+fn step(count:i64)->i64 {
+ if count < 0_i64 || count > 1000000_i64 {raise "count out of range"}
+ offset:=Offset{value:7_i64}
+ saved:=fn(value){value+offset.value}
+ total:=0_i64;index:=0_i64
+ while index < count {total+=relay(index,saved);index+=1_i64}
+ total
+}

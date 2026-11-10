@@ -1,0 +1,8 @@
+{
+  "description": "Ordinary imported generic methods on dynamic values preserve native module state, bound receivers, Array aliasing, void completion and caller-prepared tasks",
+  "expect": {
+    "stdout": ["7", "8", "1", "21", "21", "true", "13", "4", "17", "22", "22", "true"],
+    "stderr": [],
+    "exit": 0
+  }
+}

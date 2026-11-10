@@ -1,0 +1,17 @@
+{
+  "description": "Qualified generic interface namespaces infer receiver applications, constructor prefixes, source method arguments and method-value contexts without runtime constructors.",
+  "expect": {
+    "stdout": [
+      "box",
+      "named",
+      "pair",
+      "pair",
+      "mapped",
+      "box",
+      "box",
+      "611",
+      "613"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "description": "Generic shorthand/explicit union conversion preserves nil, Error identity, nested outcomes, false and primitive widths",
+  "expect": {
+    "stdout": [
+      "7",
+      "nil",
+      "8",
+      "failed",
+      "false",
+      "false",
+      "changed",
+      "9",
+      "nil",
+      "nested",
+      "10",
+      "nil",
+      "commuted",
+      "18446744073709551616:12",
+      "18446744073709551616:nil",
+      "255",
+      "18446744073709551616",
+      "1.5"
+    ],
+    "exit": 0
+  }
+}

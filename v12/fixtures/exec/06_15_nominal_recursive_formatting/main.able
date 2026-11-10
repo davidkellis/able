@@ -1,0 +1,13 @@
+struct Record { z:i64, a:bool }
+struct Node { value:i64, next:?Node, children:Array Node }
+struct Box T { value:T }
+struct Pair { i64, String }
+struct Empty;
+fn main()->void {
+ print(Record{z:7_i64,a:false})
+ leaf:=Node{value:7_i64,next:nil,children:[]}
+ root:=Node{value:9_i64,next:leaf,children:[leaf]}
+ print(leaf);print(root);print(Box{value:[root]})
+ print(Pair{13_i64,"hi"});print(Empty{})
+ print(`prefix ${Box{value:leaf}} suffix`)
+}

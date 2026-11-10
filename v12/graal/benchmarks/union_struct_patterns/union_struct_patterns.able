@@ -1,0 +1,19 @@
+struct Left {value:i64}
+struct Right {value:i64,tag:i32}
+union Choice = Left | Right
+
+fn read(item:Choice)->i64 {
+  item match {
+    case {value} if value % 7_i64 == 0_i64 => value + 5_i64,
+    case {value} => value + 1_i64,
+  }
+}
+
+fn step(n:i64)->i64 {
+  item:Choice := if n % 2_i64 == 0_i64 {
+    Left {value:n+1_i64}
+  } else {
+    Right {value:2_i64*n+3_i64,tag:1}
+  }
+  read(item)
+}

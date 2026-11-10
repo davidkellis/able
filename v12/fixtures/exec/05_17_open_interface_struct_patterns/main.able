@@ -1,0 +1,51 @@
+package exec_05_17_open_interface_struct_patterns
+
+struct Text {message:String}
+struct Number {message:i64}
+struct Missing {code:i32}
+impl Error for Text {
+  fn message(self:Self)->String {self.message}
+  fn cause(self:Self)->?Error {nil}
+}
+impl Error for Number {
+  fn message(self:Self)->String {"number method"}
+  fn cause(self:Self)->?Error {nil}
+}
+impl Error for Missing {
+  fn message(self:Self)->String {"missing method"}
+  fn cause(self:Self)->?Error {nil}
+}
+
+fn read(error:Error)->String {
+  error match {case {message}=>`${message}`,case _=>"no field"}
+}
+fn change(problem:Text)->bool {problem.message="changed";false}
+fn guarded(error:Error,problem:Text)->String {
+  error match {
+    case {message} if change(problem)=>"bad",
+    case {message}=>`${message}`,
+  }
+}
+
+interface Marker {fn mark(self:Self)->i32}
+struct Payload T {value:T}
+impl<T> Marker for Payload T {fn mark(self:Self)->i32 {1}}
+fn show(item:Marker)->String {item match {case {value}=>`${value}`}}
+
+fn main()->void {
+  print(read(Text {message:"field"}))
+  print(read(Number {message:7_i64}))
+  print(read(Missing {code:2}))
+  print(show(Payload String {value:"payload"}))
+  print(show(Payload i64 {value:8_i64}))
+  print(show(Payload bool {value:false}))
+  problem:=Text {message:"before"}
+  print(guarded(problem,problem))
+  callback:()->String:=fn()->String {"missing"}
+  (problem as Error) match {
+    case {message}=>callback=fn()->String {`${message}`},
+  }
+  problem.message="after"
+  print(callback())
+  print(problem.message)
+}

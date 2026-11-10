@@ -1,0 +1,26 @@
+{
+  "description": "Retired named union storage preserves original tags, recursive payload graphs and shared aliases across dynamic type replacement; common reference-runtime subset",
+  "expect": {
+    "stdout": [
+      "7",
+      "7",
+      "old",
+      "current",
+      "11",
+      "11",
+      "changed",
+      "23",
+      "23",
+      "23",
+      "29",
+      "29",
+      "29",
+      "29",
+      "34",
+      "37",
+      "40"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

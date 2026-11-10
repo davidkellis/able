@@ -1,0 +1,4 @@
+package defs
+struct Red {}
+struct Blue {}
+union Color = Red|Blue

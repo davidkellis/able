@@ -1,0 +1,34 @@
+{
+  "description": "Runtime-defined safe bound methods preserve deferred invocation, receiver snapshots, void, generic/interface signatures, UFCS, partials, Results and operand prefixes",
+  "expect": {
+    "stdout": [
+      "receiver",
+      "captured",
+      "method",
+      "11",
+      "receiver",
+      "true",
+      "captured",
+      "method",
+      "true",
+      "10",
+      "true",
+      "argument",
+      "15",
+      "10",
+      "10",
+      "chosen",
+      "11",
+      "true",
+      "7",
+      "problem",
+      "101.5",
+      "100",
+      "8",
+      "true",
+      "7",
+      "10"
+    ],
+    "exit": 0
+  }
+}

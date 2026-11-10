@@ -1,0 +1,22 @@
+package main
+import publishedambiguity.defs.{Item, Reader}
+impl Reader for Item { fn read(self: Self) -> i64 { self.value } }
+
+fn main() {
+  channel := __able_channel_new(1)
+  __able_channel_send(channel, Item {value: 7_i64})
+  item := __able_channel_receive(channel)
+  typed := Item {value: 9_i64}
+  kept := dyn.as_interface(item, Reader)!
+  print(kept.read())
+  print(dyn.as_interface(typed, Reader)!.read())
+  pkg := dyn.def_package("publishedambiguity.extra")!
+  pkg.def("import publishedambiguity.defs.{Item,Reader};impl Reader for Item {fn read(self:Self)->i64 {self.value+1_i64}};fn marker()->i64 {0_i64}")!
+  dynimport publishedambiguity.extra.{marker}
+  do { dyn.as_interface(item, Reader); print("wrong") }
+  rescue { case _: Error => print("ambiguous") }
+  do { dyn.as_interface(typed, Reader); print("wrong") }
+  rescue { case _: Error => print("typed ambiguous") }
+  print(kept.read())
+  __able_channel_close(channel)
+}

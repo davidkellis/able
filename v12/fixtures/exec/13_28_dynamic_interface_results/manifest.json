@@ -1,0 +1,15 @@
+{
+  "description": "Static interface-typed dynamic call results retain private producer dictionaries, alias state, narrower consumer carriers and replacement recovery",
+  "expect": {
+    "stdout": [
+      "private:changed",
+      "private:changed",
+      "mismatch",
+      "private:changed",
+      "private:new",
+      "private:changed"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

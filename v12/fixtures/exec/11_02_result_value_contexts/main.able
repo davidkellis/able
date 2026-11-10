@@ -1,0 +1,41 @@
+package exec_11_02_result_value_contexts
+
+struct Problem {}
+impl Error for Problem {
+  fn message(self:Self)->String {"problem"}
+  fn cause(self:Self)->?Error {nil}
+}
+
+fn classify(value:!i32)->String {
+  value match {
+    case number:i32 => `value ${number}`,
+    case error:Error => error.message()
+  }
+}
+
+fn relay()->!i32 {
+  task:=spawn {11}
+  task.value()
+}
+
+fn explicit_relay()->!i32 {
+  task:=spawn {13}
+  return task.value()
+}
+
+fn fail()->i32 {raise "boom"}
+fn route(value:!i32)->String {"result"}
+fn route(value:String)->String {"text"}
+
+fn main()->void {
+  task:=spawn {7}
+  print(classify(task.value()))
+  print(classify(Problem {}))
+  print(classify(relay()))
+  print(classify(explicit_relay()))
+  failed:=spawn fail()
+  print(classify(failed.value()))
+  print(route(task.value()))
+  callback:=classify
+  print(callback(task.value()))
+}

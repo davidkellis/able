@@ -1,0 +1,16 @@
+{
+  "description": "Receiver, static, field, interface and lexical forwarding infer native callback inputs; complete higher-order parameter lists and shared mutable captures remain intact",
+  "expect": {
+    "stdout": [
+      "7",
+      "11",
+      "17",
+      "23",
+      "29",
+      "38",
+      "43"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

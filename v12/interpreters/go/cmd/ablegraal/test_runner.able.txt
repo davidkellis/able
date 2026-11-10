@@ -1,0 +1,81 @@
+import able.kernel.{Array}
+import able.collections.array
+import able.test.harness.{discover_all,run_plan}
+import able.test.protocol.{DiscoveryRequest,RunOptions,TestPlan,TestDescriptor,MetadataEntry,SourceLocation,Failure,Reporter,TestEvent,case_started,case_passed,case_failed,case_skipped,framework_error}
+import able.test.reporters.{DocReporter,ProgressReporter}
+
+extern java fn test_cli_complete(code:i32)->void {
+ try {
+  java.nio.file.Files.writeString(java.nio.file.Path.of(System.getenv("ABLEGRAAL_TEST_STATUS")),Integer.toString(code));
+ } catch (java.io.IOException error) { throw new java.io.UncheckedIOException(error); }
+ System.exit(code);
+}
+
+fn main()->void {
+ test_cli_run() rescue {case err:Error=>{test_cli_framework_error(err.message());test_cli_complete(2)}}
+}
+
+fn test_cli_run()->void {
+ request:=__REQUEST__
+ options:=__OPTIONS__
+ discover_all(request) match {
+  case err:Failure=>{test_cli_framework_error(err.message);test_cli_complete(2)},
+  case descriptors:Array TestDescriptor=>{
+   if __LIST_ONLY__ {
+    if __FORMAT__ == "json" {print(test_cli_descriptors(descriptors))} else {
+     for descriptor in descriptors {print(`${descriptor.module_path}::${descriptor.display_name}`)}
+    }
+    test_cli_complete(0)
+   }
+   if descriptors.len()==0 {if __FORMAT__ == "tap" {print("TAP version 13");print("1..0 # SKIP no tests to run")} else {if __FORMAT__ != "json" {print("able test: no tests to run")}};test_cli_complete(0)}
+   progress:=ProgressReporter({line=>print(line)})
+   inner:Reporter:=if __FORMAT__ == "progress" {progress} else {DocReporter({line=>print(line)})}
+   reporter:=TestCliReporter{inner,failed:0,framework_errors:0,index:0}
+   if __FORMAT__ == "tap" {print("TAP version 13")}
+   failure:=run_plan(TestPlan{descriptors},options,reporter)
+   if __FORMAT__ == "progress" {progress.finish()}
+   failure match {case nil=>void,case err:Failure=>{test_cli_framework_error(err.message);test_cli_complete(2)}}
+   if __FORMAT__ == "tap" {print(`1..${reporter.index}`)}
+   if reporter.framework_errors>0 {test_cli_complete(2)}
+   if reporter.failed>0 {test_cli_complete(1)}
+   test_cli_complete(0)
+  }
+ }
+}
+
+struct TestCliReporter {inner:Reporter,failed:i32,framework_errors:i32,index:i32}
+impl Reporter for TestCliReporter {
+ fn emit(self:Self,event:TestEvent)->void {
+  if __FORMAT__ == "doc" || __FORMAT__ == "progress" {self.inner.emit(event)}
+  event match {
+   case case_started{descriptor}=>{
+    if __FORMAT__ == "json" {print(`{"event":"case_started","descriptor":${test_cli_descriptor(descriptor)}}`)}
+   },
+   case case_passed{descriptor,duration_ms}=>{
+    self.index+=1
+    if __FORMAT__ == "json" {print(`{"event":"case_passed","descriptor":${test_cli_descriptor(descriptor)},"duration_ms":${duration_ms}}`)}
+    if __FORMAT__ == "tap" {print(`ok ${self.index} - ${descriptor.display_name}`)}
+   },
+   case case_failed{descriptor,duration_ms,failure}=>{
+    self.index+=1;self.failed+=1
+    if __FORMAT__ == "json" {print(`{"event":"case_failed","descriptor":${test_cli_descriptor(descriptor)},"duration_ms":${duration_ms},"failure":${test_cli_failure(failure)}}`)}
+    if __FORMAT__ == "tap" {print(`not ok ${self.index} - ${descriptor.display_name}`);print("  ---");print(`  message: ${test_cli_quote(failure.message)}`);print("  ...")}
+   },
+   case case_skipped{descriptor,reason}=>{
+    self.index+=1
+    if __FORMAT__ == "json" {print(`{"event":"case_skipped","descriptor":${test_cli_descriptor(descriptor)},"reason":${test_cli_optional_string(reason)}}`)}
+    if __FORMAT__ == "tap" {text:=reason match{case nil=>"skipped",case value:String=>value};print(`ok ${self.index} - ${descriptor.display_name} # SKIP ${text}`)}
+   },
+   case framework_error{message}=>{
+    self.framework_errors+=1
+    if __FORMAT__ == "json" || __FORMAT__ == "tap" {test_cli_framework_error(message)}
+   }
+  }
+ }
+}
+
+fn test_cli_framework_error(message:String)->void {
+ if __FORMAT__ == "json" {print(`{"event":"framework_error","message":${test_cli_quote(message)}}`)} else {
+  if __FORMAT__ == "tap" {print(`Bail out! ${message}`)} else {print(`framework error: ${message}`)}
+ }
+}

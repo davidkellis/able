@@ -1,0 +1,27 @@
+package exec_12_25_spawn_partial_calls
+
+fn add(x:i64,y:i64)->i64 {x+y}
+fn choose<T>(x:T,y:T)->T {x}
+struct Counter {calls:i64,value:i64}
+methods Counter {
+ fn work(self:Self,x:i64,y:i64)->i64 {self.calls+=1_i64;self.value+x+y}
+}
+interface Apply A R {fn apply(self:Self,x:A,y:A)->R}
+struct Multiplier {factor:i64}
+impl Apply i64 i64 for Multiplier {
+ fn apply(self:Self,x:i64,y:i64)->i64 {self.factor*(x+y)}
+}
+fn exercise()->!void {
+ task:=spawn add(5_i64);f:=task.value()!;print(f(7_i64))
+ generic:=spawn choose<String>("kept");pick:=generic.value()!;print(pick("other"))
+ placeholder:=spawn add(@,7_i64);mapped:=placeholder.value()!;print(mapped(5_i64))
+ counter:=Counter{calls:0_i64,value:3_i64};method:=spawn counter.work(4_i64)
+ work:=method.value()!;print(counter.calls);counter.value=10_i64
+ print(work(5_i64));print(counter.calls)
+ again:=method.value()!;print(counter.calls);print(again(6_i64));print(counter.calls)
+ multiplier:=Multiplier{factor:2_i64};applied:=spawn multiplier(4_i64)
+ apply:=applied.value()!;print(apply(5_i64))
+ void
+}
+
+fn main()->void {exercise() or{e=>raise e}}

@@ -1,0 +1,29 @@
+{
+  "description": "Ordinary overload specificity and nullable final arguments through shared callable rules",
+  "expect": {
+    "stdout": [
+      "integer",
+      "text",
+      "true",
+      "concrete",
+      "generic",
+      "box",
+      "any",
+      "marked",
+      "3",
+      "7",
+      "none",
+      "tag",
+      "integer",
+      "ufcs",
+      "box",
+      "none",
+      "integer",
+      "integer",
+      "integer",
+      "spawn",
+      "none"
+    ],
+    "exit": 0
+  }
+}

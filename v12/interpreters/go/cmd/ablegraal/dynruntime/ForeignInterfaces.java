@@ -1,0 +1,407 @@
+package able.prog;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.lang.invoke.CallSite;
+import java.lang.invoke.ConstantCallSite;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.zip.ZipFile;
+
+/** Cold proof selection and linking. Generated view methods invoke exact handles. */
+public final class ForeignInterfaces {
+    public interface Context { String ablePackage(); }
+    public static final class Selection {
+        public final View view;
+        public final String failure;
+        Selection(View view, String failure) { this.view = view; this.failure = failure; }
+    }
+    private record Proof(String target, String owner, boolean hidden, String name,
+                         String view, String identity, Set<String> dominates, String symbol) {}
+    private record Slot(String descriptor, String semantic, boolean self, String selfIdentity, String classes) {}
+    private record Request(String slots, Class<?> target, Class<?> caller) {}
+    private record Plan(MethodHandle[] methods, MethodHandle[] invokers, MethodHandle payload, MethodHandle carrier, MethodHandle identity) {}
+    // One current executable owner per namespace declaration slot. Replacing
+    // a slot releases its old owner; already captured views retain their own code.
+    static record ProofHint(String carrier, String origin, String target, String owner,
+                            boolean hidden, String name, String identity, boolean unresolved,
+                            String view, Set<String> dominates, String symbol, Class<?> source) {}
+    private record Choice(Proof proof, ProofHint published) {}
+
+    private static final ClassValue<List<String[]>> metadata = new ClassValue<>() {
+        protected List<String[]> computeValue(Class<?> type) {
+            try {
+                var source = type.getProtectionDomain().getCodeSource();
+                if (source == null) throw new IllegalStateException("missing nominal source archive");
+                try (ZipFile archive = new ZipFile(Path.of(source.getLocation().toURI()).toFile())) {
+                    var entry = archive.getEntry("META-INF/able-jvm-interface-proofs");
+                    if (entry == null) throw new IllegalStateException("missing nominal interface proof metadata");
+                    try (var reader = new BufferedReader(new InputStreamReader(archive.getInputStream(entry), StandardCharsets.UTF_8))) {
+                        if (!"ABLE-JVM-INTERFACE-PROOFS-4".equals(reader.readLine())) throw new IllegalStateException("invalid nominal interface proof metadata");
+                        List<String[]> rows = new ArrayList<>();
+                        String line;
+                        while ((line = reader.readLine()) != null) rows.add(line.split("\t", -1));
+                        return List.copyOf(rows);
+                    }
+                }
+            } catch (Exception exc) { throw new IllegalStateException(exc.getMessage(), exc); }
+        }
+    };
+
+    // Read the defining archive, never a parent's resource of the same name.
+    // An older producer without this optional inventory proves no defaults.
+    private static final ClassValue<Map<String, String>> defaults = new ClassValue<>() {
+        protected Map<String, String> computeValue(Class<?> type) {
+            try {
+                var source = type.getProtectionDomain().getCodeSource();
+                if (source == null) return Map.of();
+                try (ZipFile archive = new ZipFile(Path.of(source.getLocation().toURI()).toFile())) {
+                    var entry = archive.getEntry("META-INF/able-jvm-generic-defaults");
+                    if (entry == null) return Map.of();
+                    try (var reader = new BufferedReader(new InputStreamReader(archive.getInputStream(entry), StandardCharsets.UTF_8))) {
+                        if (!"ABLE-JVM-GENERIC-DEFAULTS-1".equals(reader.readLine())) throw new IllegalStateException("invalid captured generic default metadata");
+                        Map<String, String> found = new HashMap<>();
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            if (line.isEmpty()) continue;
+                            String[] row = line.split("\t", -1);
+                            if (row.length != 3) throw new IllegalStateException("invalid captured generic default record");
+                            if (!row[0].equals(type.getName())) continue;
+                            String prior = found.putIfAbsent(row[1], row[2]);
+                            if (prior != null && !prior.equals(row[2])) throw new IllegalStateException("conflicting captured generic default proofs");
+                        }
+                        return Map.copyOf(found);
+                    }
+                }
+            } catch (Exception exc) { throw new IllegalStateException(exc.getMessage(), exc); }
+        }
+    };
+
+    // ClassValue ownership lets an old source snapshot and its dictionaries die
+    // with its loader. No global registry retains every dynamic generation.
+    private static final ClassValue<Inventory> inventories = new ClassValue<>() {
+        protected Inventory computeValue(Class<?> type) { return new Inventory(type); }
+    };
+    private static final class Inventory {
+        final Class<?> type;
+        final Set<String> captured = new HashSet<>();
+        final List<Proof> proofs = new ArrayList<>();
+        final List<Proof> unresolved = new ArrayList<>();
+        final Map<String, Slot> slots = new HashMap<>();
+        // Requests contain consumer classes from other loaders. Bound this
+        // cross-loader cache even while the producer remains reachable.
+        final Map<Request, Plan> plans = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
+            protected boolean removeEldestEntry(Map.Entry<Request, Plan> entry) { return size() > 16; }
+        });
+        final ConcurrentHashMap<String, MethodHandle> constructors = new ConcurrentHashMap<>();
+        boolean nominal;
+        String origin;
+        String failure;
+
+        Inventory(Class<?> type) {
+            this.type = type;
+            try {
+                for (String[] row : metadata.get(type)) {
+                    if (row.length < 2 || !row[1].equals(type.getName())) continue;
+                    switch (row[0]) {
+                        case "N" -> { nominal = true; origin = row[2]; }
+                        case "C" -> { }
+                        case "V" -> captured.add(row[2]);
+                        case "P" -> proofs.add(new Proof(row[2], row[3], Boolean.parseBoolean(row[4]), row[5], row[6], row[7], Set.of(row[8].split(",")), row[10]));
+                        case "U" -> unresolved.add(new Proof(row[2], row[3], Boolean.parseBoolean(row[4]), row[5], "", "", Set.of(), row[7]));
+                        case "S" -> {
+                            Slot slot = new Slot(row[3], row[4], Boolean.parseBoolean(row[5]), row[6], row[7]);
+                            slots.put(row[2] + row[3], slot);
+                            if (slot.self()) slots.put(selfSlotKey(row[2], row[3], slot.selfIdentity()), slot);
+                        }
+                        default -> throw new IllegalStateException("invalid nominal interface proof record");
+                    }
+                }
+            } catch (Exception exc) { failure = exc.getMessage(); }
+        }
+
+        Object construct(Proof proof, Object value) throws Throwable {
+            return construct(proof, type, type.getClassLoader(), value);
+        }
+
+        Object construct(Proof proof, Class<?> carrierType, ClassLoader loader, Object value) throws Throwable {
+            if (proof.view().isEmpty()) throw new IllegalStateException("foreign interface dictionary requires an unsupported nominal carrier");
+            MethodHandle constructor = constructors.get(proof.view());
+            if (constructor == null) {
+                Class<?> view = Class.forName(proof.view(), true, loader);
+                constructor = MethodHandles.publicLookup().findConstructor(view, MethodType.methodType(void.class, carrierType))
+                    .asType(MethodType.methodType(Object.class, Object.class));
+                MethodHandle prior = constructors.putIfAbsent(proof.view(), constructor);
+                if (prior != null) constructor = prior;
+            }
+            return (Object) constructor.invokeExact(value);
+        }
+
+        Plan link(String requested, Class<?> target, Class<?> caller) throws ReflectiveOperationException {
+            Request request = new Request(requested, target, caller);
+            Plan known = plans.get(request);
+            if (known != null) return known;
+            List<MethodHandle> methods = new ArrayList<>();
+            List<MethodHandle> invokers = new ArrayList<>();
+            var lookup = MethodHandles.publicLookup();
+            MethodHandle receiver = lookup.findGetter(View.class, "receiver", Object.class);
+            if (!requested.isEmpty()) for (String line : requested.split("\n")) {
+                String[] row = line.split("\t", -1);
+                Slot slot = slots.get(row[0] + row[1]);
+                boolean self = Boolean.parseBoolean(row[3]);
+                String selfIdentity = row.length > 4 ? row[4] : "";
+                if (self && (slot == null || !slot.selfIdentity().equals(selfIdentity))) {
+                    slot = slots.get(selfSlotKey(row[0], row[1], selfIdentity));
+                }
+                String classes = row.length > 5 ? row[5] : "";
+                if (slot == null && !self && classes.isEmpty() && row.length >= 9 && !row[6].isEmpty()
+                        && row[7].equals(defaults.get(type).get(row[6]))) {
+                    MethodType targetType = MethodType.fromMethodDescriptorString(row[1], target.getClassLoader());
+                    Class<?> helper = Class.forName(row[8], false, caller.getClassLoader());
+                    invokers.add(lookup.findStatic(helper, "invoke", targetType.insertParameterTypes(0, View.class)));
+                    methods.add(null);
+                    continue;
+                }
+                if (slot == null && !self && classes.isEmpty() && row.length == 11 && !row[9].isEmpty()) {
+                    MethodType targetType = MethodType.fromMethodDescriptorString(row[1], target.getClassLoader());
+                    MethodHandle specialized = ForeignGenericSlots.link(type, row[9], row[10], targetType);
+                    if (specialized != null) {
+                        invokers.add(specialized); methods.add(null); continue;
+                    }
+                }
+                if (slot == null || !slot.semantic().equals(row[2]) || slot.self() != self) {
+                    throw new IllegalStateException("foreign interface slot is unavailable: " + row[0] + row[1]);
+                }
+                MethodType sourceType = MethodType.fromMethodDescriptorString(slot.descriptor(), type.getClassLoader());
+                MethodType targetType = MethodType.fromMethodDescriptorString(row[1], target.getClassLoader());
+                if (!slot.classes().equals(classes)) throw new IllegalStateException("foreign nominal interface slot conversion is not lowered yet");
+                if (!classes.isEmpty()) for (String name : classes.split(",")) {
+                    if (Class.forName(name, false, type.getClassLoader()) != Class.forName(name, false, target.getClassLoader())) {
+                        throw new IllegalStateException("foreign nominal interface slot conversion is not lowered yet");
+                    }
+                }
+                for (int i = 0; i < sourceType.parameterCount(); i++) {
+                    if (sourceType.parameterType(i) != targetType.parameterType(i)) {
+                        throw new IllegalStateException("foreign nominal interface argument conversion is not lowered yet");
+                    }
+                }
+                if (self) targetType = targetType.changeReturnType(Object.class);
+                else if (sourceType.returnType() != targetType.returnType()) {
+                    throw new IllegalStateException("foreign nominal interface result conversion is not lowered yet");
+                }
+                MethodHandle method = MethodHandles.publicLookup().findVirtual(type, row[0], sourceType);
+                method = method.asType(targetType.insertParameterTypes(0, Object.class));
+                methods.add(method);
+                invokers.add(MethodHandles.filterArguments(method, 0, receiver));
+            }
+            Plan plan = new Plan(methods.toArray(MethodHandle[]::new), invokers.toArray(MethodHandle[]::new),
+                lookup.findVirtual(type, "$payload", MethodType.methodType(Object.class)).asType(MethodType.methodType(Object.class, Object.class)),
+                lookup.findVirtual(type, "$carrier", MethodType.methodType(Object.class)).asType(MethodType.methodType(Object.class, Object.class)),
+                lookup.findVirtual(type, "$typeIdentity", MethodType.methodType(String.class)).asType(MethodType.methodType(String.class, Object.class)));
+            Plan prior = plans.putIfAbsent(request, plan);
+            return prior == null ? plan : prior;
+        }
+    }
+
+    private static String selfSlotKey(String name, String descriptor, String identity) {
+        return "$Self$" + name + descriptor.substring(0, descriptor.indexOf(')') + 1) + identity;
+    }
+
+    public static final class View {
+        public final Object receiver;
+        private final Plan plan;
+        View(Object receiver, Plan plan) { this.receiver = receiver; this.plan = plan; }
+        public MethodHandle slot(int index) {
+            MethodHandle method = plan.methods()[index];
+            return method != null ? method : MethodHandles.dropArguments(plan.invokers()[index].bindTo(this), 0, Object.class);
+        }
+        public MethodHandle invoker(int index) { return plan.invokers()[index]; }
+        public Object dictionary() { return plan; }
+        public View withReceiver(Object next) { return new View(next, plan); }
+        public void close() {
+            if (receiver instanceof AutoCloseable closeable) {
+                try { closeable.close(); }
+                catch (Throwable exc) { ForeignInterfaces.<Object, RuntimeException>rethrow(exc); }
+            }
+        }
+        public Object payload() {
+            try { return (Object) plan.payload().invokeExact(receiver); }
+            catch (Throwable exc) { return rethrow(exc); }
+        }
+        public Object carrier() {
+            try { return (Object) plan.carrier().invokeExact(receiver); }
+            catch (Throwable exc) { return rethrow(exc); }
+        }
+        public String identity() {
+            try { return (String) plan.identity().invokeExact(receiver); }
+            catch (Throwable exc) { return rethrow(exc); }
+        }
+    }
+
+    private static String owner(String name, Class<?> source) {
+        if (name.equals("@dynamic") && source.getClassLoader() instanceof Context context) return context.ablePackage();
+        return name;
+    }
+
+    public static void importPackage(String scope, String imported, Class<?> caller) {
+        Dyn.noteImplementationImport(owner(scope, caller), imported);
+    }
+
+    public static CallSite bootstrapImport(MethodHandles.Lookup caller, String name, MethodType type,
+                                           String scope, String imported) {
+        importPackage(scope, imported, caller.lookupClass());
+        return new ConstantCallSite(MethodHandles.empty(type));
+    }
+
+    static void publish(String pkg, Class<?> source) {
+        for (String[] row : metadata.get(source)) {
+            boolean unresolved = row[0].equals("U");
+            if (!unresolved && !row[0].equals("P")) continue;
+            String home = owner(row[3], source);
+            String origin = row[unresolved ? 6 : 9];
+            String symbol = row[unresolved ? 7 : 10];
+            String key = row[0] + "\n" + home + "\n" + row[1] + "\n" + symbol + "\n" + row[5];
+            Dyn.publishInterfaceProof(pkg, key, new ProofHint(row[1], origin, row[2], home,
+                Boolean.parseBoolean(row[4]), row[5], unresolved ? "" : row[7], unresolved,
+                unresolved ? "" : row[6], unresolved ? Set.of() : Set.of(row[8].split(",")), symbol, unresolved ? null : source));
+        }
+    }
+
+    public static boolean captures(FieldValue value, String identity) {
+        Object captured = value.capturedView();
+        return captured != null && inventories.get(captured.getClass()).captured.contains(identity);
+    }
+
+    public static Selection select(FieldValue value, String identity, String scope, String slots, Class<?> target, Class<?> caller) {
+        try {
+            Object captured = value.capturedView();
+            if (captured != null) {
+                Inventory inventory = inventories.get(captured.getClass());
+                if (inventory.captured.contains(identity)) return selected(captured, inventory, slots, target, caller);
+            }
+            // A Future's intrinsic value view is not a foreign nominal object.
+            // Let the caller's required-type probe retry after observing it.
+            if (value.operations() != null && value.operations().observes()) return new Selection(null, null);
+            Object payload = value.value;
+            if (payload == null || value.kind != 0) return new Selection(null, null);
+            Inventory inventory = inventories.get(payload.getClass());
+            if (inventory.failure != null) throw new IllegalStateException(inventory.failure);
+            if (!inventory.nominal) throw new IllegalStateException("foreign value lacks a nominal interface proof inventory");
+            String[] scopes = scope.split("\n", -1);
+            String own = owner(scopes[0], caller);
+            Set<String> visible = new HashSet<>();
+            for (String imported : scopes) visible.add(owner(imported, caller));
+            List<String> pending = new ArrayList<>(visible);
+            for (int index = 0; index < pending.size(); index++) {
+                for (String imported : Dyn.implementationImports(pending.get(index))) {
+                    if (visible.add(imported)) pending.add(imported);
+                }
+            }
+            List<Proof> candidates = new ArrayList<>();
+            String family = identity.substring(0, identity.indexOf(':'));
+            for (Proof proof : inventory.unresolved) {
+                String home = owner(proof.owner(), payload.getClass());
+                if ((proof.target().equals("*") || proof.target().equals(family)) && proof.name().isEmpty()
+                        && (home.isEmpty() || home.equals(own) || !proof.hidden() && visible.contains(home))) {
+                    throw new IllegalStateException("foreign interface proof requires an unmaterialized generic implementation");
+                }
+            }
+            for (Proof proof : inventory.proofs) {
+                String home = owner(proof.owner(), payload.getClass());
+                if (proof.target().equals(identity) && proof.name().isEmpty()
+                        && (home.isEmpty() || home.equals(own) || !proof.hidden() && visible.contains(home))) candidates.add(proof);
+            }
+            List<Choice> choices = publishedProofs(inventory, identity, family, own, visible, candidates);
+            Set<String> dominated = new HashSet<>();
+            for (Choice choice : choices) dominated.addAll(choice.proof().dominates());
+            choices.removeIf(choice -> dominated.contains(choice.proof().identity()));
+            if (choices.isEmpty()) return new Selection(null, null);
+            if (choices.size() != 1) throw new IllegalStateException("ambiguous implementations of foreign interface " + target.getName());
+            Choice choice = choices.getFirst();
+            Object view;
+            if (choice.published() == null) view = inventory.construct(choice.proof(), payload);
+            else {
+                ProofHint hint = choice.published();
+                ClassLoader loader = hint.source().getClassLoader();
+                Class<?> carrier = Class.forName(hint.carrier(), false, loader);
+                if (carrier != payload.getClass()) throw new IllegalStateException("foreign interface proof from a separate artifact requires shared nominal conversion");
+                view = inventories.get(hint.source()).construct(choice.proof(), carrier, loader, payload);
+            }
+            return selected(view, inventories.get(view.getClass()), slots, target, caller);
+        } catch (Throwable exc) {
+            if (exc instanceof java.lang.Error error) throw error;
+            return new Selection(null, exc.getMessage() == null ? exc.toString() : exc.getMessage());
+        }
+    }
+
+    // A carrier's own archive cannot prove absence of later, visible impls.
+    private static List<Choice> publishedProofs(Inventory inventory, String identity, String family,
+                                                String own, Set<String> visible, List<Proof> candidates) {
+        List<Choice> choices = new ArrayList<>();
+        Set<String> existing = new HashSet<>();
+        for (Proof proof : candidates) { existing.add(proof.identity()); choices.add(new Choice(proof, null)); }
+        for (ProofHint hint : Dyn.interfaceProofHints()) {
+            if (!hint.name().isEmpty() || !hint.origin().equals(inventory.origin)) continue;
+            if (hint.unresolved()) {
+                if (!hint.target().equals("*") && !hint.target().equals(family)) continue;
+            } else if (!hint.target().equals(identity) || existing.contains(hint.identity())) continue;
+            String home = hint.owner();
+            choices.removeIf(choice -> owner(choice.proof().owner(), inventory.type).equals(home) && choice.proof().symbol().equals(hint.symbol()));
+            if (home.isEmpty() || home.equals(own) || !hint.hidden() && visible.contains(home)) {
+                if (hint.unresolved()) throw new IllegalStateException("foreign interface proof requires an unmaterialized generic implementation");
+                Proof proof = new Proof(hint.target(), home, hint.hidden(), hint.name(), hint.view(), hint.identity(), hint.dominates(), hint.symbol());
+                choices.add(new Choice(proof, hint));
+                existing.add(hint.identity());
+            }
+        }
+        return choices;
+    }
+
+    static boolean hasSupplementalProof(Class<?> actual, String identity, String scope, Class<?> caller) {
+        Inventory inventory = inventories.get(actual);
+        String family = identity.substring(0, identity.indexOf(':'));
+        String[] scopes = scope.split("\n", -1);
+        String own = owner(scopes[0], caller);
+        Set<String> visible = new HashSet<>();
+        for (String imported : scopes) visible.add(owner(imported, caller));
+        List<String> pending = new ArrayList<>(visible);
+        for (int i = 0; i < pending.size(); i++) for (String imported : Dyn.implementationImports(pending.get(i))) {
+            if (visible.add(imported)) pending.add(imported);
+        }
+        Set<String> known = new HashSet<>();
+        Set<String> knownSlots = new HashSet<>();
+        for (String[] row : metadata.get(caller)) {
+            if (row[0].equals("P") && row[2].equals(identity) && row[9].equals(inventory.origin)) {
+                known.add(row[7]);
+                knownSlots.add(owner(row[3], caller) + "\n" + row[10]);
+            }
+        }
+        for (ProofHint hint : Dyn.interfaceProofHints()) {
+            if (!hint.name().isEmpty() || !hint.origin().equals(inventory.origin)) continue;
+            if (hint.unresolved() ? !hint.target().equals("*") && !hint.target().equals(family) : !hint.target().equals(identity) || known.contains(hint.identity())) continue;
+            if (knownSlots.contains(hint.owner() + "\n" + hint.symbol())) return true;
+            if (hint.owner().isEmpty() || hint.owner().equals(own) || !hint.hidden() && visible.contains(hint.owner())) return true;
+        }
+        return false;
+    }
+
+    private static Selection selected(Object receiver, Inventory inventory, String slots, Class<?> target, Class<?> caller) throws ReflectiveOperationException {
+        if (inventory.failure != null) throw new IllegalStateException(inventory.failure);
+        return new Selection(new View(receiver, inventory.link(slots, target, caller)), null);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T, E extends Throwable> T rethrow(Throwable exc) throws E { throw (E) exc; }
+}

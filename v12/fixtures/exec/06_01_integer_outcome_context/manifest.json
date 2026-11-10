@@ -1,0 +1,15 @@
+{
+  "description": "integer return contexts through optional, result and union types",
+  "expect": {
+    "stdout": [
+      "0",
+      "255",
+      "1",
+      "7",
+      "42",
+      "i32",
+      "i64"
+    ],
+    "exit": 0
+  }
+}

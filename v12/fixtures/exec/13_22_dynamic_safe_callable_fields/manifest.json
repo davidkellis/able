@@ -1,0 +1,34 @@
+{
+  "description": "Safe callable fields skip absent receiver arguments and preserve checked invocation, snapshots, generic/partial values and void results",
+  "expect": {
+    "stdout": [
+      "argument",
+      "8",
+      "0",
+      "argument",
+      "true",
+      "3",
+      "5",
+      "8",
+      "5",
+      "0",
+      "3",
+      "true",
+      "argument",
+      "7",
+      "0",
+      "argument",
+      "true",
+      "8",
+      "0",
+      "true",
+      "argument",
+      "7",
+      "1",
+      "0",
+      "argument",
+      "true"
+    ],
+    "exit": 0
+  }
+}

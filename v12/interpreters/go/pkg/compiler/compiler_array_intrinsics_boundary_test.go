@@ -80,9 +80,9 @@ func TestCompilerPatternAssignmentArrayRestBindingStaysNative(t *testing.T) {
 func TestCompilerArrayHelperFixtureNullableIntrinsicsStayNative(t *testing.T) {
 	result := compileExecFixtureResult(t, "06_12_02_stdlib_array_helpers")
 
-	mainBody, ok := findCompiledFunction(result, "__able_compiled_fn_main")
+	mainBody, ok := findCompiledFunction(result, "__able_compiled_fn_check_array_helpers")
 	if !ok {
-		t.Fatalf("could not find compiled main function")
+		t.Fatalf("could not find compiled array helper function")
 	}
 	for _, fragment := range []string{
 		"var popped __able_nullable[int32] =",

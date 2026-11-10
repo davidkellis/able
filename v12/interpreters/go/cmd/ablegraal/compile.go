@@ -1,0 +1,996 @@
+package main
+
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/parser"
+)
+
+const (
+	programClass = "able/prog/Program"
+	futureClass  = "java/util/concurrent/FutureTask"
+	tempCount    = 8
+)
+
+type fnSig struct {
+	importedProducer *producerFunction
+
+	polyCaptures        []captured
+	polyAmbient         map[string]valType
+	exportedEntry       bool
+	exportedTarget      *fnSig
+	name                string
+	jvm                 string
+	params              []valType
+	ret                 valType
+	desc                string
+	fn                  *ast.FunctionDefinition
+	self                valType
+	home                *pkgScope
+	generic             bool
+	typeParams          []string
+	constraints         map[string][]string
+	dependentBounds     map[string][]*ast.InterfaceConstraint
+	subst               map[string]valType
+	captureNames        []string
+	captureTypes        []valType
+	undefinedCaptures   map[string]string
+	inferReturn         bool
+	inferredAbrupt      bool
+	inferring           bool
+	spawnCallable       *valType
+	spawnTarget         *partialPlan
+	spawnResult         ast.Expression
+	spawnSafe           *safeSpawnCallPlan
+	spawnOpen           bool
+	spawnOpenMember     *openMemberSpawnPlan
+	spawnDynamic        *dynamicSpawnPlan
+	nativeNonSuspending bool
+	defaultIface        *ifaceLayout
+	namedMethod         *boundMethod
+	overloads           []*fnSig
+	dynImports          map[string]dynBinding
+	extern              *javaExtern
+	kernelDelegate      bool
+	localReturns        *localReturnScope
+	lexicalReturns      *localReturnScope
+	formatting          *formattingPlan
+}
+
+type binding struct {
+	slot int
+	typ  valType
+}
+
+type spawnSite struct {
+	pure        bool
+	target      *partialPlan
+	result      bool
+	wrapOption  bool
+	openResult  bool
+	bodyRet     valType
+	inline      bool
+	bounded     bool
+	joined      bool
+	calleeClass string
+	className   string
+	jvm         string
+	desc        string
+	argc        int
+	params      []valType
+	argSlots    []int
+	ret         valType
+	cells       []string
+	cellSlots   []int
+}
+
+type gen struct {
+	arrayReserves          *privateArrayReserveState
+	loopRemainders         map[*ast.BinaryExpression]binding
+	preserveRuntimeCodec   bool
+	semanticTypeOwner      string
+	dynamicGenericExpected *valType
+	dynamicOutcomeFailure  bool
+	callbackInputs         *callbackInputProbe
+	file                   string
+	fn                     *fnSig
+	fns                    map[string]*fnSig
+	bindings               map[string]binding
+	patternAssignments     *patternAssignmentState
+	finiteCallables        *finiteCallableState
+	nativeMemberOrigins    *nativeMemberOriginState
+	paramSlots             int
+	nextSlot               int
+	tempBase               int
+	scratchInt             int
+	scratchRef             int
+	scratchObj             int
+	totalSlots             int
+	schedulerBudget        int
+	euclidBase             int
+	euclidReady            bool
+	powBase                int
+	powReady               bool
+	holdBase               int
+	floatBase              int
+	holdReady              bool
+	labelN                 int
+	formatters             map[string]*fnSig
+	a                      *assembler
+	spawns                 *[]spawnSite
+	structs                map[string]*structLayout
+	ifaces                 map[string]*ifaceLayout
+	generics               map[string]*fnSig
+	specs                  map[string]*fnSig
+	subst                  map[string]valType
+	aliases                map[string]*pkgScope
+	boxed                  map[int]int
+	updateSlots            map[*ast.StructLiteral]map[string]binding
+	channelElem            *valType
+	channelNews            map[*ast.MemberAccessExpression]valType
+	awaitCollections       map[*ast.AwaitExpression]*ast.BlockExpression
+	dynNames               map[string]dynBinding
+	arrays                 map[string]valType
+	patBind                map[ast.Pattern]binding
+	structPatterns         map[*ast.StructPattern]*structPatternPlan
+	typedConversions       map[*ast.TypedPattern]binding
+	typedStorePatterns     map[*ast.TypedPattern]*ast.TypedPattern
+	patternSubjects        map[*ast.AssignmentExpression]binding
+	nestedSlots            map[ast.Pattern]binding
+	matchSubject           map[*ast.MatchExpression]binding
+	matchSeen              map[*ast.MatchExpression]bool
+	patternSlots           []binding
+	overlay                map[string]binding
+	orBound                map[*ast.OrElseExpression]binding
+	orScanned              map[*ast.OrElseExpression]bool
+	orPlans                map[*ast.OrElseExpression]orPlan
+	orHandles              map[*ast.OrElseExpression]bool
+	undefinedSlots         map[int]string
+	forLoops               map[*ast.ForLoop]forState
+	whileResults           map[*ast.WhileLoop]binding
+	provenIntegerSteps     map[ast.Node]string
+	openIntegerSteps       map[ast.Node]binding
+	openLoopBounds         map[*ast.WhileLoop]binding
+	whileAdditions         map[*ast.WhileLoop][]boundedAddition
+	whileIndexRanges       map[*ast.WhileLoop]*indexRangeLoop
+	whilePrimitiveChunks   map[*ast.WhileLoop]binding
+	boundedAdditions       map[ast.Node]boundedAddition
+	hint                   valType
+	hinted                 bool
+	followingStmts         []ast.Statement
+	returnedBindings       map[string]valType
+	localVersions          *localVersionState
+	sharedLocals           *sharedLocalState
+	mapLiterals            map[*ast.MapLiteral]*mapLiteralPlan
+	receiverContexts       map[*ast.MemberAccessExpression]valType
+	matchContexts          map[*ast.MatchClause]valType
+	hashTraversals         map[ast.Expression]hashTraversal
+	hashHandleScratch      *binding
+	nonNilReads            map[string]bool
+	unstableCaptures       map[string]bool
+	patternDoomed          bool
+	rangeParts             map[*ast.RangeExpression]rangeParts
+	rescues                map[*ast.RescueExpression]rescueState
+	ensures                map[*ast.EnsureExpression]ensureState
+	ensureStack            []*ensureScope
+	returnLocal            binding
+	handler                binding
+	handling               bool
+	rawFuture              bool
+	futureExpected         *valType
+	spawnFns               map[*ast.SpawnExpression]*fnSig
+	immediateJoins         map[*ast.SpawnExpression]bool
+	spawnArgs              map[*ast.SpawnExpression][]binding
+	partials               map[ast.Expression]*partialPlan
+	safeMemberCalls        map[ast.Expression]*safeMemberCallPlan
+	wrappedFieldCalls      map[*ast.FunctionCall]*wrappedFieldCallPlan
+	openMemberCalls        map[ast.Expression]*openMemberCallPlan
+	memberFallbacks        map[ast.Expression]bool
+	pipes                  map[*ast.BinaryExpression]*pipePlan
+	generators             map[*ast.IteratorLiteral]*generatorPlan
+	generatorFusions       map[*ast.IteratorLiteral]*ast.ForLoop
+	loopStack              []loopTarget
+	loops                  map[*ast.LoopExpression]loopInfo
+	bpStack                []bpTarget
+	bps                    map[*ast.BreakpointExpression]bpInfo
+	breakTypes             map[*ast.BreakStatement]valType
+	numericUnions          map[*ast.BinaryExpression]*numericUnionPlan
+	numericUnaryUnions     map[*ast.UnaryExpression]*numericUnaryUnionPlan
+	scalarArrays           *scalarArrayState
+	utf8Snapshots          *utf8SnapshotState
+	scannedStmts           map[ast.Statement]bool
+	indexState
+	contextualLambdas           map[*ast.LambdaExpression]*ast.LambdaExpression
+	structLiteralTypes          map[*ast.StructLiteral]valType
+	structLiteralSlots          map[*ast.StructLiteral][]binding
+	inferringGlobal             *ast.AssignmentExpression
+	returnInference             *returnInference
+	checkingUnreachableOperands bool
+}
+
+func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byte, error) {
+	modParser, err := parser.NewModuleParser()
+	if err != nil {
+		return nil, err
+	}
+	defer modParser.Close()
+	module, err := modParser.ParseModule(source)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", filename, err)
+	}
+	if err := checkSourceImports(module); err != nil {
+		return nil, fmt.Errorf("%s: %w", filename, err)
+	}
+	resetCompileState()
+	scopedProgram = &scopedProgramSource{Version: 1, Entry: filename, Single: true, Dynamic: runtimeSourceFlag(dynamicSource), Context: captureScopedCompilerContext(),
+		Modules: []scopedModuleSource{{Name: filename, Files: []scopedSourceFile{{Path: filename, Source: string(source)}}}}}
+	if len(incomingScopedProgram) != 0 {
+		if err := restoreScopedProgramMetadata(); err != nil {
+			return nil, err
+		}
+	}
+	if body, handled, err := compileDynamicImportedSource(filename, module, dynamicSource...); handled || err != nil {
+		return body, err
+	}
+	if err := prepareModuleGlobals(filename, module, nil); err != nil {
+		return nil, err
+	}
+	if err := resolveModuleBindings(filename, module); err != nil {
+		return nil, err
+	}
+	if err := collectAliases(filename, module); err != nil {
+		return nil, err
+	}
+	ifaces, err := declareInterfaces(filename, module, "")
+	if err != nil {
+		return nil, err
+	}
+	structs, structOrder, err := collectStructs(filename, module, ifaces, "")
+	if err != nil {
+		return nil, err
+	}
+	if err := defineInterfaceMethods(filename, module, ifaces, structs); err != nil {
+		return nil, err
+	}
+	fns, generics, err := collectFunctions(filename, module, structs, ifaces, "")
+	if err != nil {
+		return nil, err
+	}
+	home := &pkgScope{types: currentTypes(), full: filename, ast: module, structs: structs, ifaces: ifaces,
+		fns: fns, fnByName: map[string]*fnSig{}, generics: generics, specs: map[string]*fnSig{}}
+	for _, fn := range fns {
+		setFunctionHome(fn, home)
+		home.fnByName[fn.name] = fn
+		if fn.subst != nil {
+			home.specs[fn.jvm] = fn
+		}
+	}
+	for _, fn := range generics {
+		setFunctionHome(fn, home)
+	}
+	if activeGlobals != nil {
+		activeGlobals.home = home
+	}
+	home.dynamicSource = runtimeSourceFlag(dynamicSource)
+	setTemplateHomes(home)
+	return finishProgram(filename, fns, generics, structs, structOrder, ifaces)
+}
+
+func (g *gen) prescan(fn *ast.FunctionDefinition) error {
+	if g.fn != nil {
+		if err := validateImportedProducerBody(g.fn.home, fn.Body); err != nil {
+			return g.fail(fn, "%v", err)
+		}
+	}
+	g.initScanState(fn)
+	slot := g.bindCaptureParams()
+	for _, param := range fn.Params {
+		name, typ, err := paramType(param, g.structs, g.fn.self, g.ifaces, g.subst)
+		if err != nil {
+			return fmt.Errorf("%s:%d: %w", g.file, lineOf(param), err)
+		}
+		if _, ok := g.bindings[name]; ok {
+			return g.fail(param, "duplicate parameter %s", name)
+		}
+		g.bindings[name] = binding{slot: slot, typ: typ}
+		slot += typ.slots()
+	}
+	g.paramSlots = slot
+	g.nextSlot = slot
+	g.bindPolymorphicCaptures()
+	if err := g.bindModuleDynImports(); err != nil {
+		return err
+	}
+	savedHint, hadHint := g.hint, g.hinted
+	if fn.ReturnType != nil && g.fn.ret.kind != kindVoid {
+		g.hint, g.hinted = g.fn.ret, true
+	}
+	g.noteReturnedBindingContexts(fn.Body)
+	err := g.scanStmts(fn.Body.Body)
+	g.hint, g.hinted = savedHint, hadHint
+	if err != nil {
+		return err
+	}
+	if len(g.ensures) != 0 && g.fn.ret.kind != kindVoid {
+		g.returnLocal = g.allocSlot(g.fn.ret)
+	}
+	for expr, sig := range g.spawnFns {
+		if _, block := expr.Expression.(*ast.BlockExpression); block {
+			continue
+		}
+		for _, typ := range sig.params {
+			g.spawnArgs[expr] = append(g.spawnArgs[expr], g.allocSlot(typ))
+		}
+	}
+	g.finishLocals()
+	return nil
+}
+
+func paramType(param *ast.FunctionParameter, structs map[string]*structLayout, self valType, ifaces map[string]*ifaceLayout, subst map[string]valType) (string, valType, error) {
+	if param == nil || param.Name == nil {
+		return "", valType{}, fmt.Errorf("missing parameter name")
+	}
+	switch name := param.Name.(type) {
+	case *ast.Identifier:
+		if param.ParamType == nil {
+			return "", valType{}, fmt.Errorf("parameter %s needs a type", name.Name)
+		}
+		typ, err := resolveParamType(param.ParamType, structs, self, ifaces, subst)
+		if err != nil {
+			return "", valType{}, err
+		}
+		return name.Name, valueType(typ), nil
+	case *ast.TypedPattern:
+		id, ok := name.Pattern.(*ast.Identifier)
+		if !ok {
+			return "", valType{}, fmt.Errorf("parameter must be a plain name")
+		}
+		typ, err := resolveParamType(name.TypeAnnotation, structs, self, ifaces, subst)
+		if err != nil {
+			return "", valType{}, err
+		}
+		return id.Name, valueType(typ), nil
+	default:
+		return "", valType{}, fmt.Errorf("parameter must be a plain name")
+	}
+}
+
+func (g *gen) emitFunctionBody(block *ast.BlockExpression) (bool, error) {
+	defer g.enterSequenceFacts()()
+	if block == nil {
+		return false, g.fail(nil, "function %s is missing a body", g.fn.name)
+	}
+	if handled, err := g.emitConditionalNominalTail(block); handled || err != nil {
+		return handled, err
+	}
+	stmts := block.Body
+	for i, stmt := range stmts {
+		last := i == len(stmts)-1
+		if last && g.fn.ret.kind != kindVoid && g.fn.ret.kind != kindUnit && !g.statementTerminates(stmt) {
+			var typ valType
+			var err error
+			if expr, ok := stmt.(ast.Expression); ok && isValueStmt(stmt) {
+				if g.flowNever(expr) {
+					_, err := g.emitTransferExpr(expr)
+					return true, err
+				}
+				if err := g.noteExpectedLambda(expr, g.fn.ret); err != nil {
+					return false, err
+				}
+				typ, err = g.emitExpected(expr, g.fn.ret)
+			} else {
+				typ, err = g.emitStatementValue(stmt)
+			}
+			if err != nil {
+				return false, err
+			}
+			if err := g.adaptReturn(typ, stmt); err != nil {
+				return false, err
+			}
+			return true, nil
+		}
+		terminated, err := g.emitStmt(stmt)
+		if err != nil || terminated {
+			return terminated, err
+		}
+		g.noteFallthrough(stmt)
+	}
+	return false, nil
+}
+
+func (g *gen) emitStmtList(stmts []ast.Statement) (bool, error) {
+	g.initializeLocalFunctions(stmts)
+	defer g.enterSequenceFacts()()
+	for _, stmt := range stmts {
+		terminated, err := g.emitStmt(stmt)
+		if err != nil || terminated {
+			return terminated, err
+		}
+		g.noteFallthrough(stmt)
+	}
+	return false, nil
+}
+
+func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
+	defer func() {
+		if err == transferredOperand {
+			terminated, err = true, nil
+		}
+	}()
+	defer g.enterOperandFacts(stmt)()
+	defer g.source(stmt)()
+	if expr, ok := stmt.(ast.Expression); ok {
+		if plan, err := g.wrappedFieldCall(expr); plan != nil || err != nil {
+			if err != nil {
+				return false, err
+			}
+			typ, err := g.emitExpr(expr)
+			if err == nil {
+				g.discard(typ)
+			}
+			return false, err
+		}
+		if plan, err := g.partialValue(expr); plan != nil || err != nil {
+			if err != nil {
+				return false, err
+			}
+			typ, err := g.emitExpr(expr)
+			if err == nil {
+				g.discard(typ)
+			}
+			return false, err
+		}
+	}
+	switch n := stmt.(type) {
+	case *ast.PropagationExpression:
+		typ, err := g.emitTransferExpr(n)
+		if err != nil || typ.kind == kindNever {
+			return typ.kind == kindNever, err
+		}
+		g.discard(typ)
+		return false, nil
+	case *ast.ReturnStatement:
+		if n.Argument == nil {
+			if g.fn.ret.kind != kindVoid {
+				if g.fn.ret.kind == kindUnit || g.fn.fn != nil && g.fn.fn.ReturnType == nil && g.assignable(unitType(), g.fn.ret) {
+					g.emitUnit()
+					return true, g.adaptReturn(unitType(), n)
+				}
+				return false, g.fail(n, "return needs a value")
+			}
+			return true, g.returnValue(valType{kind: kindVoid})
+		}
+		if g.fn.ret.kind == kindVoid || g.fn.ret.kind == kindUnit {
+			if statement, ok := n.Argument.(ast.Statement); ok {
+				terminated, err := g.emitStmt(statement)
+				if err != nil || terminated {
+					return terminated, err
+				}
+			} else {
+				typ, err := g.emitExpr(n.Argument)
+				if err != nil {
+					return false, err
+				}
+				g.discard(typ)
+			}
+			if g.fn.ret.kind == kindUnit {
+				g.emitUnit()
+			}
+			return true, g.returnValue(g.fn.ret)
+		}
+		if err := g.noteExpectedLambda(n.Argument, g.fn.ret); err != nil {
+			return false, err
+		}
+		typ, err := g.emitExpected(n.Argument, g.fn.ret)
+		if err != nil {
+			return false, err
+		}
+		if err := g.adaptReturn(typ, n); err != nil {
+			return false, err
+		}
+		return true, nil
+	case *ast.EnsureExpression, *ast.RescueExpression, *ast.OrElseExpression:
+		typ, err := g.emitTransferExpr(n.(ast.Expression))
+		if err != nil || typ.kind == kindNever {
+			return typ.kind == kindNever, err
+		}
+		g.discard(typ)
+		return false, nil
+	case *ast.IfExpression:
+		return g.emitIf(n, false)
+	case *ast.WhileLoop:
+		typ, err := g.emitWhileValue(n, false)
+		return typ.kind == kindNever, err
+	case *ast.ForLoop:
+		return false, g.emitFor(n)
+	case *ast.MatchExpression:
+		return g.emitMatchStmt(n)
+	case *ast.LoopExpression:
+		typ, err := g.emitLoop(n, false)
+		return typ.kind == kindNever, err
+	case *ast.BreakpointExpression:
+		typ, err := g.emitBreakpoint(n, false)
+		return typ.kind == kindNever, err
+	case *ast.BreakStatement:
+		return true, g.emitBreak(n)
+	case *ast.ContinueStatement:
+		return true, g.emitContinue(n)
+	case *ast.AssignmentExpression:
+		return g.flowNever(n), g.emitAssign(n)
+	case *ast.BlockExpression:
+		return g.emitPlannedBlock(n)
+	case *ast.FunctionCall:
+		if typ, found, err := g.emitArrayFactory(n); found || err != nil {
+			if err != nil {
+				return false, err
+			}
+			g.discard(typ)
+			return false, nil
+		}
+		if plan, err := g.openMemberCall(n); plan != nil || err != nil {
+			if err != nil {
+				return false, err
+			}
+			typ, err := g.emitExpr(n)
+			if err == nil {
+				g.discard(typ)
+			}
+			return false, err
+		}
+		if member, ok := n.Callee.(*ast.MemberAccessExpression); ok && member.Safe {
+			typ, err := g.emitExpr(n)
+			if err == nil {
+				g.discard(typ)
+			}
+			return false, err
+		}
+		if typ, found, err := g.emitKernelBridge(n, false); found || err != nil {
+			if err != nil {
+				return false, err
+			}
+			g.discard(typ)
+			return false, nil
+		}
+		if typ, ok, err := g.emitFutureHelper(n); ok || err != nil {
+			if err != nil {
+				return false, err
+			}
+			g.discard(typ)
+			return false, nil
+		}
+		if typ, ok, err := g.emitFuncCall(n); ok || err != nil {
+			if err != nil {
+				return false, err
+			}
+			g.discard(typ)
+			return false, nil
+		}
+		if rewritten := selfCall(n); rewritten != nil {
+			n = rewritten
+		}
+		if typ, ok, err := g.emitDynScalarCall(n, "discard"); ok || err != nil {
+			if err != nil {
+				return false, err
+			}
+			g.discard(typ)
+			return false, nil
+		}
+		if typ, ok, err := g.emitPackageCall(n); ok || err != nil {
+			if err != nil {
+				return false, err
+			}
+			g.discard(typ)
+			return false, nil
+		}
+		if mem, ok := n.Callee.(*ast.MemberAccessExpression); ok {
+			typ, err := g.emitArrayCall(mem, n, false)
+			if err != nil {
+				return false, err
+			}
+			g.discard(typ)
+			return false, nil
+		}
+		if isPrint(n) {
+			return false, g.emitPrint(n)
+		}
+		sig, err := g.prepareCall(n)
+		if err != nil {
+			return false, err
+		}
+		sig, err = g.discardedResultMethod(sig)
+		if err != nil {
+			return false, err
+		}
+		g.a.invoke(0xb8, programClass, sig.jvm, sig.desc, false)
+		g.discard(sig.ret)
+		return false, nil
+	case *ast.SpawnExpression:
+		if err := g.emitSpawnRef(n); err != nil {
+			return false, err
+		}
+		g.a.popCat1()
+		return false, nil
+	case *ast.DynImportStatement:
+		return false, g.emitDynImport(n)
+	case *ast.RaiseStatement:
+		if err := g.emitRaise(n.Expression); err != nil {
+			return false, err
+		}
+		return true, nil
+	case *ast.RethrowStatement:
+		if !g.handling {
+			return false, g.fail(n, "rethrow is only valid inside rescue")
+		}
+		g.a.aload(g.handler.slot)
+		g.a.athrow()
+		return true, nil
+	default:
+		if expr, ok := stmt.(ast.Expression); ok && isValueStmt(stmt) {
+			typ, err := g.emitHandle(expr)
+			if err != nil {
+				return false, err
+			}
+			g.discard(typ)
+			return false, nil
+		}
+		return false, g.fail(stmt, "unsupported statement")
+	}
+}
+
+func (g *gen) emitRawExpr(expr ast.Expression) (valType, error) {
+	if binding, found := g.importedCallableValue(expr); found {
+		g.emitDynamicConsumer(binding, "()"+fieldValueType().descriptor(), "reference")
+		return dynamicValueType(), nil
+	}
+	if typ, ok, err := g.emitPlaceholder(expr); ok || err != nil {
+		return typ, err
+	}
+	if typ, found, err := g.emitAbruptOperation(expr); found || err != nil {
+		return typ, err
+	}
+	switch n := expr.(type) {
+	case *ast.IntegerLiteral:
+		return g.emitIntegerLiteral(n, false)
+	case *ast.FloatLiteral:
+		typ := floatLiteralType(n)
+		g.a.floatConst(n.Value, typ.vinfo())
+		return typ, nil
+	case *ast.CharLiteral:
+		return g.emitCharLiteral(n)
+	case *ast.BooleanLiteral:
+		if n.Value {
+			g.a.iconst(1)
+		} else {
+			g.a.iconst(0)
+		}
+		return boolType(), nil
+	case *ast.StringLiteral:
+		g.a.ldcString(n.Value)
+		if g.a.err != nil {
+			return valType{}, g.fail(n, "%v", g.a.err)
+		}
+		return stringType(), nil
+	case *ast.StringInterpolation:
+		return g.emitInterpolation(n)
+	case *ast.RangeExpression:
+		return g.emitRange(n)
+	case *ast.LoopExpression:
+		return g.emitLoop(n, true)
+	case *ast.BreakpointExpression:
+		return g.emitBreakpoint(n, true)
+	case *ast.ImplicitMemberExpression:
+		return g.emitImplicitMember(n)
+	case *ast.Identifier:
+		if n.Name == "void" {
+			g.emitUnit()
+			return unitType(), nil
+		}
+		if typ, found, err := g.emitFiniteCallableValue(n); found || err != nil {
+			return typ, err
+		}
+		if g.overlay != nil {
+			if b, ok := g.overlay[n.Name]; ok {
+				g.load(b.slot, b.typ)
+				return b.typ, nil
+			}
+		}
+		b, ok := g.bindings[n.Name]
+		if !ok {
+			if typ, ok := g.singletonByName(n.Name); ok {
+				g.emitSingleton(typ)
+				return typ, nil
+			}
+			if typ, ok := g.definitionValue(n.Name); ok {
+				g.a.newObject(typ.class)
+				g.a.dup()
+				g.a.invoke(0xb7, typ.class, "<init>", "()V", true)
+				return typ, nil
+			}
+			return g.emitNamedFunc(n)
+		}
+		g.load(b.slot, b.typ)
+		typ := g.refinedReadType(n.Name, b)
+		if !typ.same(b.typ) {
+			if err := g.emitNarrowValue(b.typ, typ); err != nil {
+				return valType{}, err
+			}
+		}
+		return typ, nil
+	case *ast.UnaryExpression:
+		if result, handled, err := g.emitDynamicUnary(n); handled || err != nil {
+			return result, err
+		}
+		if n.Operator == ast.UnaryOperatorNegate || n.Operator == ast.UnaryOperatorBitNot {
+			if typ, err := g.inferType(n.Operand); err == nil && numericUnaryUnion(typ, n.Operator) {
+				return g.emitNumericUnaryUnion(n, typ)
+			}
+		}
+		if candidate, value, found, err := g.protocolUnary(n); found || err != nil {
+			if err != nil {
+				return valType{}, err
+			}
+			if _, err := g.emitExpr(n.Operand); err != nil {
+				return valType{}, err
+			}
+			return g.emitProtocolMethod(candidate, value, n)
+		}
+		if n.Operator == ast.UnaryOperatorNegate {
+			if lit, ok := n.Operand.(*ast.IntegerLiteral); ok {
+				return g.emitIntegerLiteral(lit, true)
+			}
+		}
+		if n.Operator == ast.UnaryOperatorNot {
+			return g.emitNot(n.Operand)
+		}
+		if n.Operator == ast.UnaryOperatorBitNot {
+			typ, err := g.emitExpr(n.Operand)
+			if err != nil {
+				return valType{}, err
+			}
+			if typ.kind == kindWide {
+				g.a.invoke(0xb8, wideClass, "not", "("+typ.descriptor()+")"+typ.descriptor(), false)
+				return typ, nil
+			}
+			if typ.kind != kindLong || typ.character {
+				return valType{}, g.fail(n, "bitwise complement requires an i64")
+			}
+			g.a.lconst(-1)
+			g.a.lxor()
+			if typ.unsigned && typ.bits() < 64 {
+				g.a.lconst(int64((uint64(1) << typ.bits()) - 1))
+				g.a.land()
+			}
+			return typ, nil
+		}
+		if n.Operator != ast.UnaryOperatorNegate {
+			return valType{}, g.fail(n, "operator %s is not lowered yet", n.Operator)
+		}
+		typ, err := g.emitExpr(n.Operand)
+		if err != nil {
+			return valType{}, err
+		}
+		if typ.floating() {
+			g.a.floatNeg(typ.vinfo())
+			return typ, nil
+		}
+		if typ.kind == kindWide {
+			g.a.iconst(boolInt(typ.unsigned))
+			g.a.invoke(0xb8, wideClass, "negate", "("+typ.descriptor()+"Z)"+typ.descriptor(), false)
+			return typ, nil
+		}
+		if typ.kind != kindLong || typ.character {
+			return valType{}, g.fail(n, "negation requires a numeric operand")
+		}
+		g.integerShape(typ)
+		g.a.invoke(0xb8, "able/prog/Numerics", "negate", "(JIZ)J", false)
+		return typ, nil
+	case *ast.TypeCastExpression:
+		return g.emitCast(n)
+	case *ast.BinaryExpression:
+		if n.Operator == "&&" || n.Operator == "||" {
+			return g.emitLogic(n.Operator, n.Left, n.Right)
+		}
+		return g.emitBinary(n)
+	case *ast.FunctionCall:
+		if typ, found, err := g.emitKernelBridge(n, false); found || err != nil {
+			return typ, err
+		}
+		if typ, ok, err := g.emitFutureHelper(n); ok || err != nil {
+			return typ, err
+		}
+		if rewritten := selfCall(n); rewritten != nil {
+			n = rewritten
+		}
+		if typ, ok, err := g.emitArrayFactory(n); ok || err != nil {
+			return typ, err
+		}
+		if typ, ok, err := g.emitFuncCall(n); ok || err != nil {
+			return typ, err
+		}
+		if typ, ok, err := g.emitDynFunc(n); ok || err != nil {
+			return typ, err
+		}
+		if typ, ok, err := g.emitPackageCall(n); ok || err != nil {
+			return typ, err
+		}
+		if mem, ok := n.Callee.(*ast.MemberAccessExpression); ok {
+			return g.emitArrayCall(mem, n, true)
+		}
+		if isPrint(n) {
+			return valType{kind: kindVoid}, g.emitPrint(n)
+		}
+		sig, err := g.prepareCall(n)
+		if err != nil {
+			return valType{}, err
+		}
+
+		g.a.invoke(0xb8, programClass, sig.jvm, sig.desc, false)
+		return sig.ret, nil
+	case *ast.IfExpression:
+		if _, err := g.emitIf(n, true); err != nil {
+			return valType{}, err
+		}
+		return g.inferHandleType(n)
+	case *ast.BlockExpression:
+		return g.emitValueBlock(n)
+	case *ast.StructLiteral:
+		return g.emitStructLiteral(n)
+	case *ast.MapLiteral:
+		return g.emitMapLiteral(n)
+	case *ast.ArrayLiteral:
+		return g.emitArrayLiteral(n)
+	case *ast.IndexExpression:
+		return g.emitIndex(n)
+	case *ast.MatchExpression:
+		return g.emitMatch(n)
+	case *ast.RescueExpression:
+		return g.emitRescue(n)
+	case *ast.EnsureExpression:
+		return g.emitEnsure(n)
+	case *ast.NilLiteral:
+		g.a.aconstNull()
+		g.a.checkcast("java/lang/Object")
+		return nilType(), nil
+	case *ast.LambdaExpression:
+		return g.emitLambda(n)
+	case *ast.IteratorLiteral:
+		return g.emitGenerator(n)
+	case *ast.PropagationExpression:
+		return g.emitPropagate(n)
+	case *ast.OrElseExpression:
+		return g.emitOrElse(n)
+	case *ast.MemberAccessExpression:
+		return g.emitMember(n)
+	case *ast.SpawnExpression:
+		typ, err := g.spawnType(n)
+		if err != nil {
+			return valType{}, err
+		}
+		if err := g.emitSpawnRef(n); err != nil {
+			return valType{}, err
+		}
+		return typ, nil
+	case *ast.AwaitExpression:
+		return g.emitAwait(n)
+	case *ast.AssignmentExpression:
+		return g.emitAssignmentValue(n)
+	default:
+		return valType{}, g.fail(expr, "unsupported expression")
+	}
+}
+
+func (g *gen) scanTypedDecl(expr *ast.AssignmentExpression, typed *ast.TypedPattern) error {
+	id, ok := typed.Pattern.(*ast.Identifier)
+	if !ok {
+		return g.fail(expr, "declaration target must be a name")
+	}
+	declared, err := g.typeOf(typed.TypeAnnotation)
+	declared = valueType(declared)
+	if err != nil {
+		return g.fail(expr, "%v", err)
+	}
+	if err := g.resolvePendingPatternBinding(id.Name, declared, expr.Operator); err != nil {
+		return err
+	}
+	g.noteExpectedChannel(expr.Right, declared)
+	if _, exists := g.bindings[id.Name]; exists {
+		if expr.Operator == ast.AssignmentDeclare {
+			return g.fail(expr, "%s is already declared", id.Name)
+		}
+	}
+	if err := g.noteExpectedLambda(expr.Right, declared); err != nil {
+		return err
+	}
+	prev, had := g.hint, g.hinted
+	_, iteratorContext := iteratorElement(declared)
+	_, mapContext := expr.Right.(*ast.MapLiteral)
+	if mapContext || declared.kind == kindNil || declared.kind == kindUnit || declared.kind == kindString || declared.kind == kindBool || declared.kind == kindLong || declared.kind == kindWide || declared.floating() || declared.kind == kindUnion || declared.kind == kindOption || declared.kind == kindResult || declared.kind == kindStruct || declared.kind == kindInterface || declared.kind == kindFunc || declared.kind == kindFuture || iteratorContext || (declared.kind == kindArray && declared.elem != nil) {
+		g.hint = declared
+		g.hinted = true
+	}
+	raw := g.rawFuture
+	g.rawFuture = declared.kind == kindFuture
+	leaveFutureContext := g.expectFutureValue(declared)
+	typ, err := g.inferType(expr.Right)
+	leaveFutureContext()
+	g.rawFuture = raw
+	g.hint, g.hinted = prev, had
+	if err != nil {
+		return err
+	}
+	if g.inDynamicRealm() && g.directDynamicResult(expr.Right) && !assignmentContainsVoid(declared) {
+		return g.scanTypedAssertion(expr, typed, dynamicValueType(), declared)
+	}
+	if existing, exists := g.lookupBinding(id.Name); exists && !existing.typ.same(declared) {
+		return g.scanTypedAssertion(expr, typed, typ, declared)
+	}
+	if !g.assignable(typ, declared) {
+		return g.scanTypedAssertion(expr, typed, typ, declared)
+	}
+	if _, exists := g.lookupBinding(id.Name); !exists {
+		g.bindings[id.Name] = binding{slot: g.nextSlot, typ: declared}
+		g.nextSlot += declared.slots()
+	}
+	g.hint, g.hinted = declared, true
+	err = g.scanExpr(expr.Right)
+	g.hint, g.hinted = prev, had
+	return err
+}
+
+func (g *gen) prepareCall(call *ast.FunctionCall) (*fnSig, error) {
+	if sig, ok, err := g.preparePackageCall(call); ok || err != nil {
+		return sig, err
+	}
+	id, ok := call.Callee.(*ast.Identifier)
+	if !ok {
+		return nil, g.fail(call, "call target must be a function name")
+	}
+	sig, normalized, err := g.namedFunction(g.fns[id.Name], g.generics[id.Name], call)
+	if err != nil {
+		return nil, err
+	}
+	if sig == nil {
+		if method, found, err := g.methodFunctionSig(activeGlobals, id.Name, call); found || err != nil {
+			if err != nil {
+				return nil, err
+			}
+			return method, g.emitCallArguments(method, call)
+		}
+		return nil, g.fail(call, "unknown function %s", id.Name)
+	}
+	if err := g.emitCallArguments(sig, normalized); err != nil {
+		return nil, err
+	}
+	return sig, nil
+}
+
+func (g *gen) emitCallArguments(sig *fnSig, call *ast.FunctionCall) error {
+	args := completeCallArguments(sig.params, call.Arguments)
+	if len(args) != len(sig.params) {
+		return g.fail(call, "function %s expects %d arguments", sig.name, len(sig.params))
+	}
+	for i, arg := range args {
+		if err := g.noteExpectedLambda(arg, sig.params[i]); err != nil {
+			return err
+		}
+		prev, had := g.hint, g.hinted
+		if sig.params[i].kind == kindFunc || sig.params[i].kind == kindArray {
+			g.hint = sig.params[i]
+			g.hinted = true
+		}
+		typ, err := g.emitExpected(arg, sig.params[i])
+		g.hint, g.hinted = prev, had
+		if err != nil {
+			return err
+		}
+		typ, err = g.fitUnion(typ, sig.params[i])
+		if err != nil {
+			return err
+		}
+		if err := g.coerce(typ, sig.params[i], arg); err != nil {
+			return err
+		}
+	}
+	return nil
+}

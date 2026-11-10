@@ -1,0 +1,5 @@
+package facade
+export * from bench_reexports.left
+export * from bench_reexports.right
+import bench_reexports.base.{forward::identity}
+export identity

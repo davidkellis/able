@@ -1,0 +1,61 @@
+package operator_protocols
+
+import able.core.interfaces.{Add, Neg, Not, BitAnd, Display, PartialOrd, Ordering, Less, Equal, Greater}
+
+struct Box { value: i32 }
+struct Holder { item: Box }
+struct Wrapped T { value: T }
+
+impl Add Box Box for Box {
+  fn add(self: Self, rhs: Box) -> Box { Box { value: self.value + rhs.value } }
+}
+impl<T> Add T T for Wrapped T { fn add(self: Self, rhs: T) -> T { rhs } }
+impl Neg String for Box { fn neg(self: Self) -> String { "negative" } }
+impl Not bool for Box { fn not(self: Self) -> bool { true } }
+impl BitAnd i32 i32 for Box {
+  fn bit_and(self: Self, rhs: i32) -> i32 { self.value .& rhs }
+}
+impl Display for Box {
+  fn to_string(self: Self) -> String { `Box(${self.value})` }
+}
+impl PartialOrd i32 for Box {
+  fn partial_cmp(self: Self, rhs: i32) -> Ordering {
+    if self.value < rhs { return Less {} }
+    if self.value > rhs { return Greater {} }
+    Equal {}
+  }
+}
+
+fn index(n: i32) -> i32 { print(n); n }
+fn receiver(value: Holder) -> Holder { print("receiver"); value }
+fn operand(n: i32) -> Box { print("rhs"); Box { value: n } }
+fn success() -> !void { do { return void } ensure { print("clean") } }
+fn optional() -> ?void { return void }
+
+fn main() {
+  a := Box { value: 1 }
+  print((a += (a = Box { value: 3 })).value)
+  h := Holder { item: Box { value: 10 } }
+  alias := h.item
+  print((receiver(h).item += operand(2)).value)
+  print(alias.value)
+  xs: Array Box := [Box { value: 10 }]
+  ys: Array Box := [Box { value: 20 }]
+  print(((xs[index(0)] += ((ys[index(0)] += operand(3)) or {err=>raise err})) or {err=>raise err}).value)
+  print(((xs[0]) or {err=>raise err}).value)
+  print(((ys[0]) or {err=>raise err}).value)
+  print(-a)
+  print(.~a)
+  print(a .& 3)
+  print(Wrapped { value: "left" } + "right")
+  print(a.to_string())
+  print(`value ${a}`)
+  view: PartialOrd i32 := a
+  print(view < 7)
+  print(view > 7)
+  print(view <= 6)
+  print(view >= 6)
+  print(success())
+  print(optional())
+  print('x')
+}

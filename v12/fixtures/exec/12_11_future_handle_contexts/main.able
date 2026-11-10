@@ -1,0 +1,35 @@
+package exec_12_11_future_handle_contexts
+
+import able.kernel.{Channel}
+
+fn identity(value) {value}
+fn describe(status)->String {
+  status match {
+    case Pending {}=>"pending",
+    case Resolved {}=>"resolved",
+    case Cancelled {}=>"cancelled",
+    case Failed {error}=>"failed"
+  }
+}
+
+fn main() -> void {
+  task:=spawn {7_i64}
+  alias:=identity(task)
+  print(alias)
+  print(alias.value())
+  print(describe(task.status()))
+  second:=spawn {"text"}
+  print(identity(second).value())
+  gate:Channel String:=Channel.new(1)
+  blocked:=spawn {gate.receive(); "released"}
+  branch:=if true {blocked} else {blocked}
+  block:=do {blocked}
+  selected:=true match {case true=>blocked,case _=>blocked}
+  handles:=[branch,block,selected]
+  blocked
+  print(describe(((handles[0]) or {err=>raise err}).status()))
+  print(describe(((handles[1]) or {err=>raise err}).status()))
+  print(describe(((handles[2]) or {err=>raise err}).status()))
+  gate.send("release")
+  print(((handles[0]) or {err=>raise err}).value())
+}

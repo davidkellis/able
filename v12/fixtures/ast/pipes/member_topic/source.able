@@ -10,6 +10,6 @@ methods Box {
   }
 }
 box := Box { value: 5 };
-first := (box |> #increment);
-second := (box |> #double);
+first := (box |> (@1.increment()));
+second := (box |> (@1.double()));
 `${first},${second}`;

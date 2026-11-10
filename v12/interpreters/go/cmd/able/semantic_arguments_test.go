@@ -41,6 +41,7 @@ func TestSemanticBytecodeSelectsWithProgramArgumentsAndKeepsCacheIndependent(t *
 
 func configureSemanticArgumentTestEnv(t *testing.T) {
 	t.Helper()
+	t.Setenv("ABLE_HOME", filepath.Join(t.TempDir(), "home"))
 	t.Setenv("ABLE_MODULE_PATHS", repoStdlibPath(t))
 	t.Setenv("ABLE_PATH", repoKernelPath(t))
 }

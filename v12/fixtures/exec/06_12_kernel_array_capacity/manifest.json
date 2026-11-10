@@ -1,0 +1,24 @@
+{
+  "description": "Kernel signed i32 capacity counts, reserve callables, void completion, alias/data preservation and catchable atomic negative failures",
+  "expect": {
+    "stdout": [
+      "continued",
+      "true",
+      "2",
+      "7",
+      "11",
+      "true",
+      "reserve failed",
+      "construction failed",
+      "2",
+      "true",
+      "7",
+      "11",
+      "false",
+      "true",
+      "19",
+      "19"
+    ],
+    "exit": 0
+  }
+}

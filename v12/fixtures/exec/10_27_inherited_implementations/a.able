@@ -1,0 +1,9 @@
+package a
+import inherited_implementations.defs.{Item,Parent,Child}
+private fn secret()->String {"a"}
+private impl Child for Item {}
+private impl Parent for Item {
+  fn render(self:Self)->String {secret()+":"+self.text}
+  fn label<T>(self:Self,value:T)->String {secret()}
+}
+fn make()->Child {Item {text:"one"}}

@@ -1,0 +1,4 @@
+{
+  "description": "Normal exit 143 differs from SIGTERM, and concurrent process waits share the same status",
+  "expect": {"stdout": ["143", "true", "143", "-1", "TERM", "7", "7", "7"], "exit": 0}
+}

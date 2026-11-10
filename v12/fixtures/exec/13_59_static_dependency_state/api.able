@@ -1,0 +1,5 @@
+package api
+import sourced.defs.{Lens}
+struct Item {value:i64}
+private impl Lens for Item {fn raw(self:Self)->i64 {self.value}}
+fn make()->Lens {Item {value:7_i64}}

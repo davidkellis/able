@@ -17,6 +17,9 @@ func valuesEqual(left runtime.Value, right runtime.Value) bool {
 		return valuesEqual(left, iv.Underlying)
 	}
 	switch lv := left.(type) {
+	case *runtime.HostHandleValue:
+		rv, ok := right.(*runtime.HostHandleValue)
+		return ok && lv.Equal(rv)
 	case *runtime.StructDefinitionValue:
 		if lv == nil {
 			return false

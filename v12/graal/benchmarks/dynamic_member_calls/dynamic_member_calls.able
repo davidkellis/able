@@ -1,0 +1,2 @@
+struct Holder {callback:i64->i64}
+fn make()->Holder {Holder{callback:fn(n:i64)->i64{n+3_i64}}}

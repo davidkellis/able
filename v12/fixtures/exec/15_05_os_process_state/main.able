@@ -1,0 +1,40 @@
+import able.os
+import able.io.{IOError, InvalidInput, NotFound, stdin, stdout, try_read, try_write}
+
+fn main() {
+  first := os.args()
+  second := os.args()
+  first.push("private")
+  print(first.len() == second.len() + 1)
+  print(os.args().len() == second.len())
+
+  os.set_env("ABLE_OS_STATE_FIXTURE", "é😀")
+  print(os.env("ABLE_OS_STATE_FIXTURE"))
+  os.try_set_env("", "invalid") match {
+    case error: IOError => {
+      print(error.kind match { case _: InvalidInput => true, case _ => false })
+      print(error.path match { case path: String => path == "", case nil => false })
+    },
+    case _ => print("unexpected success")
+  }
+
+  original := os.cwd()
+  temporary := os.temp_dir()
+  os.chdir(temporary)
+  print(os.cwd() != "")
+  os.chdir(original)
+  print(os.cwd() == original)
+  os.try_chdir("") match {
+    case error: IOError => {
+      print(error.kind match { case _: NotFound => true, case _ => false })
+      print(error.path match { case path: String => path == "", case nil => false })
+    },
+    case _ => print("unexpected success")
+  }
+
+  try_read(stdin(), 0) match {
+    case bytes: Array u8 => print(bytes.len()),
+    case _ => print("unexpected read")
+  }
+  print(try_write(stdout(), []))
+}

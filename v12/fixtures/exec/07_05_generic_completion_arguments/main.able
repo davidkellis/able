@@ -1,0 +1,50 @@
+import able.collections.array.*
+
+fn identity<T>(value:T)->T { value }
+fn relay<T>(value:T)->T { identity<T>(value) }
+
+struct Problem { code:i64 }
+impl Error for Problem {
+  fn message(self:Self)->String { `${self.code}` }
+  fn cause(self:Self)->?Error { nil }
+}
+
+type Completion = !void
+union Finished = void | Error
+union Failures = Problem | FutureError
+
+fn main() {
+  p := Problem { code:7_i64 }
+  view:Error := p
+  sum:Failures := p
+  direct := identity<!void>(p)
+  alias := identity<Completion>(view)
+  named := identity<Finished>(sum)
+  explicit := identity<(Error|void)>(p)
+  forwarded := relay<!void>(p)
+  held := identity
+  retained := held<!void>(p)
+  p.code = 17_i64
+  print(direct or { e => e.message() })
+  print(alias or { e => e.message() })
+  print(named or { e => e.message() })
+  print(explicit or { e => e.message() })
+  print(forwarded or { e => e.message() })
+  print(retained or { e => e.message() })
+  print(identity<!void>(void) == void)
+  print(identity<Completion>(void) == void)
+  print(identity<Finished>(void) == void)
+  check_receiver() or { e => raise e }
+}
+
+fn check_receiver()->!void {
+  items:Array<!void> := [void]
+  problem := Problem { code:7_i64 }
+  print(items.set(0, problem) == void)
+  items.set(0, problem)!
+  print("after")
+  problem.code = 17_i64
+  err:Error := Problem { code:-1_i64 }
+  print(items.get(0) or { err => err.message() })
+  void
+}

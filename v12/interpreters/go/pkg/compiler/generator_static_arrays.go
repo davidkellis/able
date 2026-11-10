@@ -212,7 +212,7 @@ func (g *generator) staticArrayMethodResultTypeExpr(ctx *compileContext, receive
 	case "get", "pop", "first", "last":
 		return ast.NewNullableTypeExpression(elemTypeExpr), true
 	case "set":
-		return ast.NewResultTypeExpression(ast.Ty("nil")), true
+		return ast.NewResultTypeExpression(ast.Ty("void")), true
 	case "clone_shallow":
 		return receiverTypeExpr, true
 	default:

@@ -1,0 +1,28 @@
+{
+  "description": "Index read and write outcomes preserve false, true, nil and Error truthiness through nested nullable/result values and stack prefixes",
+  "expect": {
+    "typecheckDiagnostics": [],
+    "stdout": [
+      "0",
+      "1",
+      "0",
+      "0",
+      "1",
+      "0",
+      "0",
+      "1",
+      "0",
+      "1",
+      "0",
+      "0",
+      "1",
+      "0",
+      "0",
+      "1",
+      "0",
+      "0",
+      "51"
+    ],
+    "exit": 0
+  }
+}

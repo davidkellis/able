@@ -74,7 +74,7 @@ func determineEntryRootMetadata(rootDir, rootName string, searchPaths []SearchPa
 		kind = RootStdlib
 	}
 	for _, sp := range searchPaths {
-		if sp.Kind != RootStdlib || !pathsOverlap(sp.Path, rootDir) {
+		if sp.Kind != RootStdlib || !containsPathPrefix(sp.Path, rootDir) {
 			continue
 		}
 		kind = RootStdlib
@@ -187,6 +187,15 @@ func collectVisibleStdlibCandidates(searchPaths []SearchPath) ([]stdlibRootCandi
 			return nil, err
 		}
 		if rootName != "able" {
+			continue
+		}
+		// A directory basename is a fallback package name, not an explicit
+		// stdlib declaration. Candidates must actually declare name: able.
+		declaredName, err := findManifestName(rootDir)
+		if err != nil {
+			return nil, err
+		}
+		if declaredName != "able" {
 			continue
 		}
 		canonicalRoot, err := CanonicalizeStdlibCandidateRoot(rootDir)

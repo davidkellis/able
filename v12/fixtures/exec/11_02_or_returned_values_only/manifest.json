@@ -1,0 +1,25 @@
+{
+  "description": "or handles returned failure values, while raised errors pass to rescue with handler effects and ensure cleanup preserved",
+  "expect": {
+    "stdout": [
+      "7",
+      "0",
+      "problem 7",
+      "9",
+      "1",
+      "3",
+      "2",
+      "cleanup",
+      "7",
+      "2",
+      "7",
+      "3",
+      "7",
+      "3",
+      "problem 7",
+      "4",
+      "13"
+    ],
+    "exit": 0
+  }
+}

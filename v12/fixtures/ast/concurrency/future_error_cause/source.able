@@ -12,7 +12,7 @@ future := spawn {
   raise "boom"
 };
 future_flush();
-summary := future.value()! or {
+summary := future.value() or {
   err =>
   describe_error(err);
 };

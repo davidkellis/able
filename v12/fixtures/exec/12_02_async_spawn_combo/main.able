@@ -1,33 +1,44 @@
 package exec_12_02_async_spawn_combo
+import able.kernel.{Channel}
 
-## Semantics: cooperative scheduling across spawned tasks; `future_yield` interleaves work, `future_flush` drains tasks, and future status/value reflect completion.
-
+## Channels order observations; task start and yield do not promise queue order.
 fn status_name(status) -> String {
   status match {
-    case Pending { } => "Pending",
-    case Resolved { } => "Resolved",
-    case Cancelled { } => "Cancelled",
-    case Failed { } => "Failed",
+    case Pending {} => "Pending",
+    case Resolved {} => "Resolved",
+    case Cancelled {} => "Cancelled",
+    case Failed {} => "Failed",
     case _ => "Unknown"
   }
 }
 
 fn main() -> void {
-  spawn {
-    print("spawn:start")
-    future_yield()
-    print("spawn:end")
+  probe := spawn do {
+    start_first:Channel bool:=Channel.new(0)
+    start_second:Channel bool:=Channel.new(0)
+    started_first:Channel bool:=Channel.new(0)
+    started_second:Channel bool:=Channel.new(0)
+    finish_first:Channel bool:=Channel.new(0)
+    finish_second:Channel bool:=Channel.new(0)
+    first:=spawn do {
+      start_first.receive();print("spawn:start");started_first.send(true)
+      future_yield();finish_first.receive();print("spawn:end");void
+    }
+    future:=spawn do {
+      start_second.receive();print("spawn:start");started_second.send(true)
+      future_yield();finish_second.receive();print("spawn:end");"done"
+    }
+    print(`future initial ${status_name(future.status())}`)
+    start_first.send(true);started_first.receive()
+    start_second.send(true);started_second.receive()
+    finish_first.send(true)
+    first.value() match {case err:Error=>do {raise err},case _=>void}
+    finish_second.send(true)
+    done:String:=future.value() or {err=>raise err}
+    print(`future final ${status_name(future.status())}`)
+    print(`future value ${done}`)
+    void
   }
-
-  future := spawn {
-    print("spawn:start")
-    future_yield()
-    print("spawn:end")
-    "done"
-  }
-
-  print(`future initial ${status_name(future.status())}`)
+  probe.value() match {case err:Error=>do {raise err},case _=>void}
   future_flush()
-  print(`future final ${status_name(future.status())}`)
-  print(`future value ${future.value()}`)
 }

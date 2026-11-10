@@ -1,0 +1,8 @@
+package main
+import iterator_scope.collection.{Sequence,Cursor}
+struct IteratorEnd {unrelated:bool}
+fn main() {
+ closes:=[0];sum:=0;for value in Sequence {closes} {sum=sum+value}
+ print(sum);print(closes[0]);for value in Cursor {next_value:0,closes} {print(value);break}
+ print(closes[0])
+}

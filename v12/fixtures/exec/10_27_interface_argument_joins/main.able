@@ -1,0 +1,11 @@
+package main
+import interface_joins_fixture.a.{view::a}
+import interface_joins_fixture.b.{view::b}
+fn main() {
+ views:=[a(),b(),a()]
+ for view in views {print(view.get().score());print(view.scored())}
+ first:=if true {a()} else {b()}
+ second:=if false {a()} else {b()}
+ left:=first.get;right:=second.get
+ print(left().score());print(right().score())
+}

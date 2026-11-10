@@ -1,0 +1,31 @@
+import able.kernel.{Channel}
+
+struct Boom{code:i64}
+impl Error for Boom{
+ fn message(self:Self)->String{"boom"}
+ fn cause(self:Self)->?Error{nil}
+}
+struct Holder{task:Future i64}
+struct Counter{n:i64}
+fn make()->Future i64{spawn do{raise Boom{code:7_i64}}}
+fn inspect(task:Future i64)->void{
+ print(task.value()match{case _:Error=>"argument failed",case _=>"wrong"})
+}
+fn main()->void{
+ local:Future i64:=spawn do{raise Boom{code:7_i64}}
+ print("local stored")
+ print(local.value()match{case _:Error=>"local failed",case _=>"wrong"})
+ returned:Future i64:=make()
+ print(returned.value()match{case _:Error=>"return failed",case _=>"wrong"})
+ inspect(spawn do{raise Boom{code:7_i64}})
+ tasks:Array(Future i64):=[spawn do{raise Boom{code:7_i64}}]
+ element:Future i64:=tasks[0]or{e=>raise e}
+ print(element.value()match{case _:Error=>"array failed",case _=>"wrong"})
+ gate:Channel i64:=Channel.new(1);counter:=Counter{n:0_i64};issue:=Boom{code:17_i64}
+ holder:=Holder{task:spawn do{gate.receive();counter.n+=1_i64;raise issue}}
+ print("field stored");gate.send(1_i64)
+ print(holder.task.value()match{case _:Error=>"field failed",case _=>"wrong"});print(counter.n)
+ print(holder.task.value()match{case _:Error=>"memoized",case _=>"wrong"});print(counter.n)
+ do{value:i64:=holder.task;print(value)}rescue{case err:Boom=>{print(err.code);err.code=19_i64}}
+ print(issue.code)
+}

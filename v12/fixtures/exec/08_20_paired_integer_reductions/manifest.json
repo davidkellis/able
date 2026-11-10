@@ -1,0 +1,39 @@
+{
+  "description": "Private integer reductions preserve paired/odd/negative starts, partial pairs, overflow position and source calls",
+  "expect": {
+    "typecheckDiagnostics": [],
+    "stdout": [
+      "0",
+      "1",
+      "2",
+      "9223372036854775806",
+      "0",
+      "1",
+      "2",
+      "3",
+      "99",
+      "0",
+      "1",
+      "88",
+      "7",
+      "0",
+      "1",
+      "77",
+      "1",
+      "2",
+      "9223372036854775806",
+      "-2",
+      "-1",
+      "4",
+      "-1",
+      "2",
+      "7",
+      "0",
+      "7",
+      "0",
+      "1",
+      "9223372036854775807"
+    ],
+    "exit": 0
+  }
+}

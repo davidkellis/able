@@ -107,6 +107,16 @@ func bytecodeMatchSimpleTypedPattern(vm *bytecodeVM, check bytecodeSimpleTypeChe
 	if check == bytecodeSimpleTypeCheckUnknown {
 		return nil, false, false
 	}
+	if target, ok := check.integerType(); ok {
+		if matched, _ := numericPatternTypeCompatible(string(target), value); !matched {
+			return nil, false, true
+		}
+	} else if target, ok := check.floatType(); ok {
+		if matched, _ := numericPatternTypeCompatible(string(target), value); !matched {
+			return nil, false, true
+		}
+	}
+	value = unwrapInterfaceValue(value)
 	if check == bytecodeSimpleTypeCheckIteratorEnd {
 		return bytecodeMatchSimpleIteratorEndTypedPattern(value)
 	}
@@ -301,7 +311,7 @@ func bytecodeMatchExactStructDefinition(def *runtime.StructDefinitionValue, valu
 	if _, _, ok := bytecodeDirectRawFloatValue(value); ok {
 		return nil, false
 	}
-	value = bytecodeMaterializeRawValue(bytecodeSlotReadValue(value))
+	value = unwrapInterfaceValue(bytecodeMaterializeRawValue(bytecodeSlotReadValue(value)))
 	switch v := value.(type) {
 	case runtime.IteratorEndValue:
 		if def.Node.ID != nil && def.Node.ID.Name == "IteratorEnd" {
@@ -413,6 +423,7 @@ func (vm *bytecodeVM) bytecodeMatchExactGenericStructPattern(typeExpr ast.TypeEx
 		return nil, false, false
 	}
 	baseName := base.Name.Name
+	value = unwrapInterfaceValue(value)
 	inst, ok := vm.materializePrimitiveValue(bytecodeMaterializationCandidateStatic, bytecodeMaterializationReasonPattern, bytecodeSlotReadValue(value)).(*runtime.StructInstanceValue)
 	if !ok || inst == nil || inst.Definition == nil || inst.Definition.Node == nil || inst.Definition.Node.ID == nil {
 		return nil, false, false
@@ -427,6 +438,7 @@ func (vm *bytecodeVM) bytecodeMatchExactGenericStructPatternPlan(plan *bytecodeG
 	if plan == nil || plan.baseName == "" {
 		return nil, false, false
 	}
+	value = unwrapInterfaceValue(value)
 	inst, ok := vm.materializePrimitiveValue(bytecodeMaterializationCandidateStatic, bytecodeMaterializationReasonPattern, bytecodeSlotReadValue(value)).(*runtime.StructInstanceValue)
 	if !ok || inst == nil || inst.Definition == nil || inst.Definition.Node == nil || inst.Definition.Node.ID == nil {
 		return nil, false, false

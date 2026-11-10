@@ -1,0 +1,13 @@
+interface Apply{fn apply<T>(self:Self,item:T)->T}
+struct Identity
+impl Apply for Identity{fn apply<T>(self:Self,item:T)->T{item}}
+fn step(count:i64)->i64{
+ identity:=Identity
+ view:Apply:=identity
+ total:=0_i64;index:=0_i64
+ while index < count{
+  total=total.wrapping_add(view(identity(index)))
+  index+=1_i64
+ }
+ total
+}

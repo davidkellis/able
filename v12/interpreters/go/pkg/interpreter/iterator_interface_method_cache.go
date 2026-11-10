@@ -77,10 +77,8 @@ func (i *Interpreter) interfaceDefaultMethodValue(ifaceDef *runtime.InterfaceDef
 }
 
 func (i *Interpreter) buildInterfaceDefaultMethodValue(ifaceDef *runtime.InterfaceDefinitionValue, name string) (runtime.Value, bool, error) {
-	for _, sig := range ifaceDef.Node.Signatures {
-		if sig == nil || sig.Name == nil || sig.Name.Name != name || sig.DefaultImpl == nil {
-			continue
-		}
+	ifaceDef, sig := i.interfaceDefaultDeclaration(ifaceDef, name, map[string]bool{})
+	if sig != nil {
 		defaultDef := ast.NewFunctionDefinition(sig.Name, sig.Params, sig.DefaultImpl, sig.ReturnType, sig.GenericParams, sig.WhereClause, false, false)
 		// A dynamic interface default has both its method-level generic
 		// parameters and the enclosing interface parameters. Preserve the latter
@@ -91,7 +89,7 @@ func (i *Interpreter) buildInterfaceDefaultMethodValue(ifaceDef *runtime.Interfa
 			GenericParams: ifaceDef.Node.GenericParams,
 			WhereClause:   ifaceDef.Node.WhereClause,
 		}
-		defaultVal := &runtime.FunctionValue{Declaration: defaultDef, Closure: ifaceDef.Env, MethodPriority: -1, MethodSet: methodSet}
+		defaultVal := &runtime.FunctionValue{Declaration: defaultDef, Closure: ifaceDef.Env, MethodPriority: -1, MethodSet: methodSet, InterfaceDefault: true}
 		if program, err := i.lowerFunctionDefinitionBytecodeWithMethodSetEnv(defaultDef, ifaceDef.Env, methodSet); err != nil {
 			if i.execMode == execModeBytecode {
 				return nil, false, err

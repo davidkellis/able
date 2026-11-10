@@ -1,0 +1,101 @@
+==================
+Fn-prefixed callable argument lists
+==================
+
+fn register(handler: fn(i64, String) -> i64, nested: fn(i64, fn(i64) -> i64) -> i64) {}
+
+---
+
+(source_file
+  (function_definition
+    (identifier)
+    (parameter_list
+      (parameter
+        (typed_pattern
+          (pattern_base
+            (identifier))
+          (type_union
+            (type_arrow
+              (type_suffix
+                (type_prefix
+                  (type_atom
+                    (type_identifier
+                      (qualified_identifier
+                        (identifier)))))
+                (parenthesized_type
+                  (type_union
+                    (type_arrow
+                      (type_suffix
+                        (type_prefix
+                          (type_atom
+                            (type_identifier
+                              (qualified_identifier
+                                (identifier))))))))
+                  (type_union
+                    (type_arrow
+                      (type_suffix
+                        (type_prefix
+                          (type_atom
+                            (type_identifier
+                              (qualified_identifier
+                                (identifier))))))))))
+              (type_arrow
+                (type_suffix
+                  (type_prefix
+                    (type_atom
+                      (type_identifier
+                        (qualified_identifier
+                          (identifier)))))))))))
+      (parameter
+        (typed_pattern
+          (pattern_base
+            (identifier))
+          (type_union
+            (type_arrow
+              (type_suffix
+                (type_prefix
+                  (type_atom
+                    (type_identifier
+                      (qualified_identifier
+                        (identifier)))))
+                (parenthesized_type
+                  (type_union
+                    (type_arrow
+                      (type_suffix
+                        (type_prefix
+                          (type_atom
+                            (type_identifier
+                              (qualified_identifier
+                                (identifier))))))))
+                  (type_union
+                    (type_arrow
+                      (type_suffix
+                        (type_prefix
+                          (type_atom
+                            (type_identifier
+                              (qualified_identifier
+                                (identifier)))))
+                        (parenthesized_type
+                          (type_union
+                            (type_arrow
+                              (type_suffix
+                                (type_prefix
+                                  (type_atom
+                                    (type_identifier
+                                      (qualified_identifier
+                                        (identifier))))))))))
+                      (type_arrow
+                        (type_suffix
+                          (type_prefix
+                            (type_atom
+                              (type_identifier
+                                (qualified_identifier
+                                  (identifier)))))))))))
+              (type_arrow
+                (type_suffix
+                  (type_prefix
+                    (type_atom
+                      (type_identifier
+                        (qualified_identifier
+                          (identifier))))))))))))
+    (block)))

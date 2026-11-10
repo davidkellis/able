@@ -57,3 +57,15 @@ func TestFormatRuntimeValueFormatsStdlibStringStruct(t *testing.T) {
 		t.Fatalf("formatRuntimeValue(stdlib String) = %q, want %q", got, "Hi")
 	}
 }
+
+func TestFormatRuntimeValueOpaqueHostIdentity(t *testing.T) {
+	for _, kind := range []string{"IoHandle", "ProcHandle"} {
+		value, err := runtime.NewHostHandleValue(kind, new(int))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := formatRuntimeValue(nil, value); got != "<"+kind+">" {
+			t.Fatalf("opaque display %q", got)
+		}
+	}
+}

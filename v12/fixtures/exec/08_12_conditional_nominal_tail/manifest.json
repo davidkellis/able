@@ -1,0 +1,7 @@
+{
+  "description": "Conditional nominal tail consumption preserves condition/cleanup order, early returns and escaping aliases",
+  "expect": {
+    "stdout": ["condition", "left", "cleanup-left", "consume", "3", "condition", "right", "cleanup-right", "consume", "4", "77", "consume", "8", "31", "9", "31", "12"],
+    "exit": 0
+  }
+}

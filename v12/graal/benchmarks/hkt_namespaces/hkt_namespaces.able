@@ -1,0 +1,10 @@
+interface Feed A for M _{fn feed<R>(self:Self A,value:i64,cb:fn(i64)->R)->R}
+struct Runner T{offset:i64,item:T}
+struct Offset{value:i64}
+impl Feed A for Runner{fn feed<R>(self:Runner A,value:i64,cb:fn(i64)->R)->R{cb(value+self.offset)}}
+fn step(count:i64)->i64{
+ if count < 0_i64 || count > 1000000_i64 {raise "count out of range"}
+ owner:=Runner i64{offset:3_i64,item:0_i64};offset:=Offset{value:4_i64};sum:=0_i64;index:=0_i64
+ while index < count {sum+=Feed.feed<i64>(owner,index,fn(v){v+offset.value});index+=1_i64}
+ sum
+}

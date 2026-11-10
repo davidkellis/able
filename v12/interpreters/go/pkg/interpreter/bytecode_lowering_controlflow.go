@@ -49,6 +49,10 @@ func emitBlockDiscardingFinalResult(ctx *bytecodeLoweringContext, i *Interpreter
 }
 
 func emitBlockWithFinalResult(ctx *bytecodeLoweringContext, i *Interpreter, block *ast.BlockExpression, keepFinalResult bool) error {
+	return emitBlockWithTail(ctx, i, block, keepFinalResult, nil)
+}
+
+func emitBlockWithTail(ctx *bytecodeLoweringContext, i *Interpreter, block *ast.BlockExpression, keepFinalResult bool, tail func(ast.Statement) error) error {
 	if block == nil {
 		return bytecodeUnsupported("nil block")
 	}
@@ -75,6 +79,12 @@ func emitBlockWithFinalResult(ctx *bytecodeLoweringContext, i *Interpreter, bloc
 		stmt := block.Body[idx]
 		if stmt == nil {
 			return bytecodeUnsupported("nil statement in block")
+		}
+		if tail != nil && idx == len(block.Body)-1 {
+			if err := tail(stmt); err != nil {
+				return err
+			}
+			continue
 		}
 		if consumed, err := emitFloatMulAddMulCompareConstTempIfStatement(ctx, i, block.Body[idx:]); err != nil {
 			return err

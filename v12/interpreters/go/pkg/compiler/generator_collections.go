@@ -113,13 +113,23 @@ func (g *generator) compileMapLiteral(ctx *compileContext, lit *ast.MapLiteral, 
 		ctx.setReason("missing map literal")
 		return "", "", false
 	}
+	typeArgs, carriers, ok := g.explicitMapLiteralTypes(ctx, lit)
+	if !ok {
+		return "", "", false
+	}
 	hashMapType, ok := g.nativeStructCarrierType(ctx.packageName, "HashMap")
 	if !ok {
 		ctx.setReason("map literal type mismatch")
 		return "", "", false
 	}
 	returnType := hashMapType
-	if expected != "" && expected != "runtime.Value" && expected != "any" {
+	if len(typeArgs) == 2 {
+		returnType, ok = g.nativeStructCarrierTypeForExpr(ctx.packageName, ast.Gen(ast.Ty("HashMap"), typeArgs...))
+		if !ok {
+			ctx.setReason("unsupported explicit map literal carrier")
+			return "", "", false
+		}
+	} else if expected != "" && expected != "runtime.Value" && expected != "any" {
 		if expectedInfo := g.structInfoByGoName(expected); expectedInfo != nil && expectedInfo.Name == "HashMap" {
 			returnType = expected
 		} else if baseName, ok := g.structBaseName(expected); ok && baseName == "HashMap" {
@@ -141,7 +151,7 @@ func (g *generator) compileMapLiteral(ctx *compileContext, lit *ast.MapLiteral, 
 				ctx.setReason("unsupported map literal entry")
 				return "", "", false
 			}
-			keyExpr, keyType, ok := g.compileExpr(ctx, entry.Key, "")
+			keyExpr, keyType, ok := g.compileMapComponent(ctx, entry.Key, typeArgs, carriers, 0)
 			if !ok {
 				return "", "", false
 			}
@@ -150,7 +160,7 @@ func (g *generator) compileMapLiteral(ctx *compileContext, lit *ast.MapLiteral, 
 				ctx.setReason("map literal key unsupported")
 				return "", "", false
 			}
-			valueExpr, valueType, ok := g.compileExpr(ctx, entry.Value, "")
+			valueExpr, valueType, ok := g.compileMapComponent(ctx, entry.Value, typeArgs, carriers, 1)
 			if !ok {
 				return "", "", false
 			}
@@ -445,9 +455,18 @@ func (g *generator) compileMapLiteral(ctx *compileContext, lit *ast.MapLiteral, 
 			buf.WriteString("\t\t\tif len(args) != 2 {\n")
 			buf.WriteString("\t\t\t\treturn nil, fmt.Errorf(\"map literal spread callback expects key and value\")\n")
 			buf.WriteString("\t\t\t}\n")
-			buf.WriteString("\t\t\tkeyType = mergeType(keyType, typeFromValue(args[0]))\n")
-			buf.WriteString("\t\t\tvalueType = mergeType(valueType, typeFromValue(args[1]))\n")
-			buf.WriteString(fmt.Sprintf("\t\t\t_, err := %s([]runtime.Value{%s, args[0], args[1]}%s)\n", hashMapSet, "handleVal", contextArg))
+			key, value, ok := g.emitMapSpreadComponents(&buf, typeArgs)
+			if !ok {
+				ctx.setReason("unsupported explicit map spread types")
+				return "", "", false
+			}
+			buf.WriteString(fmt.Sprintf("\t\t\tkeyType = mergeType(keyType, typeFromValue(%s))\n", key))
+			buf.WriteString(fmt.Sprintf("\t\t\tvalueType = mergeType(valueType, typeFromValue(%s))\n", value))
+			assign := ":="
+			if len(typeArgs) != 0 {
+				assign = "="
+			}
+			buf.WriteString(fmt.Sprintf("\t\t\t_, err %s %s([]runtime.Value{%s, %s, %s}%s)\n", assign, hashMapSet, "handleVal", key, value, contextArg))
 			buf.WriteString("\t\t\tif err != nil {\n")
 			buf.WriteString("\t\t\t\treturn nil, err\n")
 			buf.WriteString("\t\t\t}\n")
@@ -610,7 +629,12 @@ func (g *generator) compileMemberAccess(ctx *compileContext, expr *ast.MemberAcc
 		return nil, "", "", false
 	}
 	if field != nil {
-		fieldExpr := fmt.Sprintf("%s.%s", objectExpr, field.GoName)
+		receiver := objectExpr
+		// Go selectors bind tighter than unary address/dereference operators.
+		if strings.HasPrefix(receiver, "&") || strings.HasPrefix(receiver, "*") {
+			receiver = "(" + receiver + ")"
+		}
+		fieldExpr := fmt.Sprintf("%s.%s", receiver, field.GoName)
 		fieldType := field.GoType
 		if fieldType == "runtime.Value" && expected != "" && expected != "runtime.Value" && expected != "any" {
 			lines := append([]string{}, objLines...)

@@ -375,6 +375,9 @@ func runtimeExprUsesBindingNames(expr ast.Expression, identifierNames map[string
 	case *ast.ArrayLiteral:
 		return runtimeExpressionsUseBindingNames(n.Elements, identifierNames, typeNames)
 	case *ast.MapLiteral:
+		if runtimeTypeExpressionsUseBindingNames(n.TypeArguments, typeNames) {
+			return true
+		}
 		for _, el := range n.Elements {
 			switch item := el.(type) {
 			case *ast.MapLiteralEntry:

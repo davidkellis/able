@@ -1,16 +1,16 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"os"
 
+	"able/interpreter-go/internal/moduleenv"
 	"able/interpreter-go/pkg/profilehook"
 )
 
 const cliToolVersion = "able-cli 0.0.0-dev"
 
-var errManifestNotFound = errors.New("package.yml not found")
+var errManifestNotFound = moduleenv.ErrManifestNotFound
 
 type executionMode int
 

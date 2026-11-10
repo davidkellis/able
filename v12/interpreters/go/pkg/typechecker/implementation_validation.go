@@ -24,13 +24,17 @@ func (c *Checker) validateImplementations() []Diagnostic {
 			continue
 		}
 
-		decl, ok := c.global.Lookup(spec.InterfaceName)
-		if !ok {
-			continue
-		}
-		iface, _, ok := resolveInterfaceDecl(decl, spec.InterfaceArgs)
-		if !ok {
-			continue
+		iface := spec.Interface
+		if iface.InterfaceName == "" {
+			decl, ok := c.global.Lookup(spec.InterfaceName)
+			if !ok {
+				continue
+			}
+			var resolved bool
+			iface, _, resolved = resolveInterfaceDecl(decl, spec.InterfaceArgs)
+			if !resolved {
+				continue
+			}
 		}
 		if len(iface.Methods) == 0 {
 			continue
@@ -40,7 +44,7 @@ func (c *Checker) validateImplementations() []Diagnostic {
 		label := fmt.Sprintf("impl %s for %s", spec.InterfaceName, describeImplTarget(c, spec))
 
 		for name, ifaceMethod := range iface.Methods {
-			expected := substituteFunctionType(ifaceMethod, subst)
+			expected := substituteFunctionScope(ifaceMethod, subst)
 			actual, ok := spec.Methods[name]
 			if !ok {
 				if iface.DefaultMethods != nil && iface.DefaultMethods[name] {
@@ -72,6 +76,9 @@ func buildImplementationSubstitution(c *Checker, spec ImplementationSpec, iface 
 	}
 	if selfType != nil && !isUnknownType(selfType) {
 		subst["Self"] = selfType
+		if constructor, _, ok := c.interfaceSelfConstructor(selfType, interfaceConstructorArity(iface)); ok {
+			subst[appliedSelfConstructorSubstitution] = constructor
+		}
 	} else {
 		subst["Self"] = UnknownType{}
 	}

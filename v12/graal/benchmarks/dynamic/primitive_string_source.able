@@ -1,0 +1,9 @@
+import able.text.string.*
+import able.kernel.{__able_String_from_builtin}
+fn step(n:i64)->i64 {
+  bytes:=[(65_i64+n%26) as u8,195_u8,169_u8]
+  text:=String.from_bytes_unchecked(bytes)
+  bytes[0]=90_u8
+  snapshot:=__able_String_from_builtin(text)
+  (snapshot.read_slot(0) as i64)+(snapshot.len() as i64)+n
+}

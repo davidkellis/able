@@ -1,0 +1,28 @@
+package exec_07_07_function_groups
+struct Box T {value:T}
+interface Mark {fn mark(self:Self)->String}
+struct Item
+impl Mark for Item {fn mark(self:Self)->String {"marked"}}
+fn pick(value:i32)->String {"integer"}
+fn pick(value:String)->String {value}
+fn pick(value:bool)->String {if value {"true"} else {"false"}}
+fn rank<T>(value:T)->String {"generic"}
+fn rank(value:i32)->String {"concrete"}
+fn shape<T>(value:T)->String {"any"}
+fn shape<T>(value:Box T)->String {"box"}
+fn constrained<T>(value:T)->String {"any"}
+fn constrained<T:Mark>(value:T)->String {value.mark()}
+fn arity(value:i32)->i32 {value}
+fn arity(value:i32,other:i32)->i32 {value+other}
+fn note<T>(value:T,tag:?String)->String {tag or {"none"}}
+fn call(value:i32,callback:i32->String)->String {callback(value)}
+fn chosen()->i32->String {pick}
+fn main(){
+ print(pick(1));print(pick("text"));print(pick(true))
+ print(rank(1));print(rank("s"));print(shape(Box i32 {value:1}));print(shape(1));print(constrained(Item))
+ print(arity(3));print(arity(3,4));print(note(1));print(note("a","tag"))
+ print(1.pick());print("ufcs".pick());print((Box {value:1}).shape());print(1.note())
+ callback:i32->String:=pick;print(callback(1));print(call(1,pick));print(chosen()(1))
+ handle:Future String:=spawn pick("spawn");print(handle.value() or {"failed"})
+ handle2:Future String:=spawn note(1);print(handle2.value() or {"failed"})
+}

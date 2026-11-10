@@ -383,14 +383,15 @@ var IteratorEnd = IteratorEndValue{}
 //-----------------------------------------------------------------------------
 
 type FunctionValue struct {
-	Declaration    ast.Node // LambdaExpression or FunctionDefinition
-	Closure        *Environment
-	MethodPriority float64
-	TypeQualified  bool
-	MethodSet      *MethodSet
-	Bytecode       any // interpreter-specific compiled program (e.g., *bytecodeProgram)
-	genericNames   map[string]struct{}
-	genericOnce    sync.Once
+	Declaration      ast.Node // LambdaExpression or FunctionDefinition
+	Closure          *Environment
+	MethodPriority   float64
+	TypeQualified    bool
+	InterfaceDefault bool // Dynamic defaults receive the captured interface view.
+	MethodSet        *MethodSet
+	Bytecode         any // interpreter-specific compiled program (e.g., *bytecodeProgram)
+	genericNames     map[string]struct{}
+	genericOnce      sync.Once
 }
 
 func (v *FunctionValue) Kind() Kind { return KindFunction }
@@ -542,9 +543,19 @@ func MergeFunctionValues(existing, incoming Value) (Value, bool) {
 	if !IsFunctionLike(existing) || !IsFunctionLike(incoming) {
 		return nil, false
 	}
+	if existing == incoming {
+		return existing, true
+	}
 	all := make([]*FunctionValue, 0, 2)
-	all = append(all, FlattenFunctionOverloads(existing)...)
-	all = append(all, FlattenFunctionOverloads(incoming)...)
+	seen := map[*FunctionValue]bool{}
+	for _, value := range []Value{existing, incoming} {
+		for _, function := range FlattenFunctionOverloads(value) {
+			if !seen[function] {
+				seen[function] = true
+				all = append(all, function)
+			}
+		}
+	}
 	return &FunctionOverloadValue{Overloads: all}, true
 }
 

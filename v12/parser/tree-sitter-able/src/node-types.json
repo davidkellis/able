@@ -48,6 +48,10 @@
       {
         "type": "struct_literal",
         "named": true
+      },
+      {
+        "type": "void_literal",
+        "named": true
       }
     ]
   },
@@ -488,10 +492,6 @@
         },
         {
           "type": "propagate_suffix",
-          "named": true
-        },
-        {
-          "type": "spawn_expression",
           "named": true
         },
         {
@@ -1823,6 +1823,10 @@
         {
           "type": "string_literal",
           "named": true
+        },
+        {
+          "type": "void_literal",
+          "named": true
         }
       ]
     }
@@ -1890,7 +1894,18 @@
   {
     "type": "map_literal",
     "named": true,
-    "fields": {},
+    "fields": {
+      "type_arguments": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type_arguments",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": false,
@@ -2392,10 +2407,6 @@
       "required": true,
       "types": [
         {
-          "type": "await_expression",
-          "named": true
-        },
-        {
           "type": "breakpoint_expression",
           "named": true
         },
@@ -2422,10 +2433,6 @@
       "multiple": true,
       "required": true,
       "types": [
-        {
-          "type": "await_expression",
-          "named": true
-        },
         {
           "type": "breakpoint_expression",
           "named": true
@@ -2456,10 +2463,6 @@
         },
         {
           "type": "propagate_suffix",
-          "named": true
-        },
-        {
-          "type": "spawn_expression",
           "named": true
         },
         {
@@ -2854,17 +2857,17 @@
             "named": true
           }
         ]
+      },
+      "where_clause": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "where_clause",
+            "named": true
+          }
+        ]
       }
-    },
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "where_clause",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -3374,7 +3377,15 @@
       "required": true,
       "types": [
         {
+          "type": "await_expression",
+          "named": true
+        },
+        {
           "type": "exponent_expression",
+          "named": true
+        },
+        {
+          "type": "spawn_expression",
           "named": true
         },
         {
@@ -3475,6 +3486,11 @@
         ]
       }
     }
+  },
+  {
+    "type": "void_literal",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "where_clause",
@@ -3885,6 +3901,10 @@
   {
     "type": "interpolation_text",
     "named": true
+  },
+  {
+    "type": "java",
+    "named": false
   },
   {
     "type": "label",

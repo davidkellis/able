@@ -1,0 +1,22 @@
+{
+  "description": "Dynamic signed-i64 indexed loops preserve alias stores, counter values, checked key failures and overflow fallbacks",
+  "expect": {
+    "stdout": [
+      "12",
+      "6",
+      "8",
+      "10",
+      "9",
+      "true",
+      "key error",
+      "1",
+      "1",
+      "2",
+      "overflow",
+      "9223372036854775807",
+      "2"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

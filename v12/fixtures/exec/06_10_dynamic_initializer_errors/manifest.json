@@ -1,0 +1,12 @@
+{
+  "description": "Dynamic definition/eval initializer Errors preserve payload and alias identity without publishing failed bindings",
+  "expect": {
+    "stdout": [
+      "77",
+      "79",
+      "true",
+      "79"
+    ],
+    "exit": 0
+  }
+}

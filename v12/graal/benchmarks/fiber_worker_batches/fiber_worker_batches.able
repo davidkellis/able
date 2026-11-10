@@ -1,0 +1,20 @@
+struct CountError
+impl Error for CountError {fn message(self:Self)->String {"count out of range"};fn cause(self:Self)->?Error {nil}}
+fn worker(tag:i64,ready:Channel i64,release:Channel i64)->i64 {
+ if tag < 0_i64 || tag > 63_i64 {raise CountError}
+ ready.send(tag);release.receive()
+ sum:=0_i64;index:=0_i64
+ while index < 25000_i64 {sum+=index+tag;index+=1_i64}
+ sum
+}
+fn install()->!i64 {0_i64}
+fn run(count:i64)->i64 {
+ if count < 0_i64 || count > 64_i64 {raise CountError}
+ ready:Channel i64:=Channel.new(count);release:Channel i64:=Channel.new(0)
+ tasks:Array (Future i64):=[]
+ index:=0_i64;while index < count {tasks.push(spawn worker(index,ready,release));index+=1_i64}
+ index=0_i64;while index < count {ready.receive();index+=1_i64}
+ release.close();sum:=0_i64;for task in tasks {sum+=(task.value() or {err=>raise err})}
+ sum
+}
+fn main(){}

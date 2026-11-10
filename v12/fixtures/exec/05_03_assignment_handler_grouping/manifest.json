@@ -1,0 +1,18 @@
+{
+  "description": "Parentheses select the entire assignment as an or-handler subject; bare assignment handles only its RHS.",
+  "expect": {
+    "stdout": [
+      "41",
+      "nil",
+      "42",
+      "8",
+      "12",
+      "index 9 out of bounds for length 1",
+      "8",
+      "13",
+      "index 9 out of bounds for length 1",
+      "8"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "description": "Host primitive-array widths, unsigned boundaries, live length, independent input/output copies and nested deep copies on Go and Java",
+  "expect": {
+    "stdout": [
+      "[-128, 127]",
+      "[-32768, 32767]",
+      "[-2147483648, 2147483647]",
+      "[-9223372036854775808, 9223372036854775807]",
+      "[0, 128, 255]",
+      "[0, 32768, 65535]",
+      "[0, 2147483648, 4294967295]",
+      "[false, true]",
+      "[a, \ud83d\ude00]",
+      "[128]",
+      "[255]",
+      "[]",
+      "0",
+      "[[128]]",
+      "[[255]]"
+    ],
+    "exit": 0
+  }
+}

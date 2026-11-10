@@ -1,0 +1,5 @@
+{
+  "description": "Expected future payloads across unlike alternatives, memoized aliases and unselected pending tasks",
+  "executor": "goroutine",
+  "expect": {"stdout": ["left 4", "right 5", "9", "1", "handle", "left 9", "right 8", "12", "12", "12", "12", "nil", "12", "true"], "exit": 0}
+}

@@ -103,6 +103,10 @@ func (ctx *parseContext) parseLiteralPattern(node *sitter.Node) (ast.Pattern, er
 	if literalNode == nil {
 		return nil, fmt.Errorf("parser: literal pattern missing literal")
 	}
+	if nodeKind(literalNode) == "void_literal" {
+		// void has one value, so a typed discard is its exact literal pattern.
+		return annotatePattern(ast.NewTypedPattern(ast.NewWildcardPattern(), ast.Ty("void")), node), nil
+	}
 
 	litExpr, err := ctx.parseExpression(literalNode)
 	if err != nil {

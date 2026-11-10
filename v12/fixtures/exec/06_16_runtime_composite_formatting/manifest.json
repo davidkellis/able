@@ -1,0 +1,19 @@
+{
+  "description": "Runtime-known eval values retain recursive formatting and function/void/nil distinctions",
+  "executor": "serial",
+  "expect": {
+    "stdout": [
+      "[1, -2, 3]",
+      "[[1], [2, 3]]",
+      "Node { next: Node { next: nil, z: 9 }, z: 7 }",
+      "Pair { 11, second }",
+      "Marker { }",
+      "<function>",
+      "[<function>]",
+      "[void, void]",
+      "[true, false]",
+      "[nil, 7]"
+    ],
+    "exit": 0
+  }
+}

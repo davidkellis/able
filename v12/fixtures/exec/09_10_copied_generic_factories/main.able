@@ -1,0 +1,4 @@
+struct Box T {value:?T}
+methods Box T {fn empty()->Self {Box {value:nil}};fn from(value:T)->Self {Box {value:value}}}
+Builder:=Box
+fn main() {factory:=Builder;value:Box i64:=factory.from(7_i64);print(value.value);empty:Box u8:=factory.empty();print(empty.value)}

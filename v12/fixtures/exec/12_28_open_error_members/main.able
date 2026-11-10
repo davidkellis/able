@@ -1,0 +1,10 @@
+package open_error_members
+
+fn main()->void{
+ p:=dyn.def_package("fixture.error_members.producer")or{e=>raise e}
+ p.def("struct Problem{code:i64};impl Error for Problem{fn message(self:Self)->String{if self.code==43_i64{\"changed\"}else{\"original\"}};fn cause(self:Self)->?Error{nil}};problem:=Problem{code:41_i64};fn make()->(()->!i64){fn()->!i64{problem}};fn change()->void{problem.code=43_i64};fn inspect()->Problem{problem}")or{e=>raise e}
+ q:=dyn.def_package("fixture.error_members.consumer")or{e=>raise e}
+ q.def("fn run()->void{dynimport fixture.error_members.producer.{make,change,inspect};f:=make();failure:=f()or{e=>e};message:=failure.message;payload:=inspect();print(message());print(payload.code);change();print(message());print(payload.code);print(failure.cause()==nil);print(failure?.message())}")or{e=>raise e}
+ dynimport fixture.error_members.consumer.{run}
+ run()
+}

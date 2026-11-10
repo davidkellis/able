@@ -1,0 +1,7 @@
+import able.kernel.{__able_channel_await_try_recv}
+channel:=__able_channel_new(1)
+fn receive_arm(h:i64,cb){__able_channel_await_try_recv(h,cb)}
+fn step(n:i64)->i64 {
+ __able_channel_send(channel,n)
+ await [receive_arm(channel,fn(value){value match {case number:i64=>number+7_i64,case _=>-1_i64}})]
+}

@@ -1,0 +1,4 @@
+{
+  "description": "Alias and generic method targets retain native carriers, exact Self, and callable arguments",
+  "expect": {"stdout": ["6", "1", "10", "170141183460469231731687303715884105727", "nominal", "4", "4"], "exit": 0}
+}

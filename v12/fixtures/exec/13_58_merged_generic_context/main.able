@@ -1,0 +1,13 @@
+package main
+fn main()->void {
+ producer:=dyn.def_package("merged.fixture.producer") or {err=>raise err}
+ producer.def("interface Lens {fn read(self:Self)->i64;fn bump<U>(self:Self,tag:U,amount:i64)->i64 {999_i64};fn peek<U>(self:Self,tag:U)->i64 {observed()+self.read()}};struct Item {value:i64};count:i64:=do {print(\"setup\");10_i64};private fn advance(amount:i64)->i64 {count+=amount;count};private impl Lens for Item {fn read(self:Self)->i64 {self.value};fn bump<V>(self:Self,tag:V,amount:i64)->i64 {self.value+=advance(amount);self.value}};original:=Item {value:7_i64};fn make()->Lens {original};fn observed()->i64 {count}") or {err=>raise err}
+ producer.def("fn make()->Lens {original}") or {err=>raise err}
+ consumer:=dyn.def_package("merged.fixture.consumer") or {err=>raise err}
+ consumer.def("dynimport merged.fixture.producer.{Lens,make};fn advance(amount:i64)->i64 {999_i64};fn observed()->i64 {999_i64};fn later()->i64 {value:Lens:=make();print(value.bump(false,2_i64));print(value.bump(\"tag\",3_i64));value.peek(false)}") or {err=>raise err}
+ dynimport merged.fixture.consumer.{later}
+ dynimport merged.fixture.producer.{observed}
+ result:i64:=later();print(result);print(observed())
+ producer.def("private fn advance(amount:i64)->i64 {count+=amount.wrapping_mul(2_i64);count}") or {err=>raise err}
+ next:i64:=later();print(next);print(observed())
+}

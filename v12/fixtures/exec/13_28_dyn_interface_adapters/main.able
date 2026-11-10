@@ -1,0 +1,46 @@
+interface Reader {
+  fn read(self:Self)->i64
+  fn copy(self:Self)->Self {self}
+  fn default_read(self:Self)->i64 {self.read()}
+}
+struct Cell {value:i64}
+impl Reader for Cell {fn read(self:Self)->i64 {self.value}}
+interface Flag {fn flag(self:Self)->bool}
+impl Flag for bool {fn flag(self:Self)->bool {self}}
+interface Read R {fn read(self:Self)->R}
+impl Read i64 for Cell {fn read(self:Self)->i64 {self.value}}
+fn adapt<I,T>(value:T)->?I {dyn.as_interface(value,I)}
+fn main() {
+  cell:=Cell {value:7_i64}
+  view:=dyn.as_interface(cell,Reader)!
+  print(view.read())
+  cell.value=9_i64
+  print(view.copy().default_read())
+  original:Reader:=cell
+  print(dyn.as_interface(original,Reader)!.read())
+  print(dyn.as_interface(3_i64,Reader)==nil)
+  print(dyn.as_interface(nil,Reader)==nil)
+  print(dyn.as_interface(true,Flag)!.flag())
+  print(dyn.as_interface(1_i64,Flag)==nil)
+  Lens:=Reader
+  print(dyn.as_interface(cell,Lens)!.read())
+  for present in [true,false] {
+    item:=if present {Cell {value:7_i64}} else {3_i64}
+    print(dyn.as_interface(item,Reader) match {case v:Reader=>v.read(),case nil=>-1_i64})
+  }
+  h:=__able_channel_new(1)
+  __able_channel_send(h,cell)
+  print(dyn.as_interface(__able_channel_receive(h),Reader)!.read())
+  __able_channel_send(h,original)
+  print(dyn.as_interface(__able_channel_receive(h),Reader)!.copy().read())
+  __able_channel_send(h,true)
+  print(dyn.as_interface(__able_channel_receive(h),Flag)!.flag())
+  __able_channel_close(h)
+  print(dyn.as_interface(__able_channel_receive(h),Reader)==nil)
+  print(adapt<Read i64,Cell>(cell)!.read())
+  print(adapt<Read i64,bool>(false)==nil)
+  p:=dyn.def_package("adapters.fixture")!
+  p.def("interface Read {fn read(self:Self)->i64};struct Cell {value:i64};impl Read for Cell {fn read(self:Self)->i64 {self.value}};fn run()->i64 {cell:=Cell {value:7_i64};view:=dyn.as_interface(cell,Read) or {raise \"missing Read\"};cell.value=11_i64;print(dyn.as_interface(false,Read)==nil);view.read()}")!
+  dynimport adapters.fixture.{run}
+  print(run())
+}

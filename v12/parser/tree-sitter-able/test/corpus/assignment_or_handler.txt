@@ -1,0 +1,337 @@
+==================
+Unparenthesized assignment keeps the handler on its RHS
+==================
+
+value = source or { fallback }
+
+---
+
+(source_file
+  (expression_statement
+    (low_precedence_pipe_expression
+      (assignment_expression
+        (assignment_target
+          (postfix_expression
+            (primary_expression
+              (identifier))))
+        (assignment_operator)
+        (assignment_expression
+          (pipe_expression
+            (matchable_expression
+              (handling_expression
+                (pipe_operand_base
+                  (range_expression
+                    (logical_or_expression
+                      (logical_and_expression
+                        (bitwise_or_expression
+                          (bitwise_xor_expression
+                            (bitwise_and_expression
+                              (equality_expression
+                                (comparison_expression
+                                  (shift_expression
+                                    (additive_expression
+                                      (multiplicative_expression
+                                        (unary_expression
+                                          (exponent_expression
+                                            (postfix_expression
+                                              (primary_expression
+                                                (identifier)))))))))))))))))
+                (or_handler_clause
+                  (handling_block
+                    (expression_statement
+                      (low_precedence_pipe_expression
+                        (assignment_expression
+                          (pipe_expression
+                            (matchable_expression
+                              (pipe_operand_base
+                                (range_expression
+                                  (logical_or_expression
+                                    (logical_and_expression
+                                      (bitwise_or_expression
+                                        (bitwise_xor_expression
+                                          (bitwise_and_expression
+                                            (equality_expression
+                                              (comparison_expression
+                                                (shift_expression
+                                                  (additive_expression
+                                                    (multiplicative_expression
+                                                      (unary_expression
+                                                        (exponent_expression
+                                                          (postfix_expression
+                                                            (primary_expression
+                                                              (identifier))))))))))))))))))))))))))))))))
+
+==================
+Parenthesized assignment is the handler subject
+==================
+
+(value = source) or { fallback }
+
+---
+
+(source_file
+  (expression_statement
+    (low_precedence_pipe_expression
+      (assignment_expression
+        (pipe_expression
+          (matchable_expression
+            (handling_expression
+              (pipe_operand_base
+                (range_expression
+                  (logical_or_expression
+                    (logical_and_expression
+                      (bitwise_or_expression
+                        (bitwise_xor_expression
+                          (bitwise_and_expression
+                            (equality_expression
+                              (comparison_expression
+                                (shift_expression
+                                  (additive_expression
+                                    (multiplicative_expression
+                                      (unary_expression
+                                        (exponent_expression
+                                          (postfix_expression
+                                            (primary_expression
+                                              (parenthesized_expression
+                                                (low_precedence_pipe_expression
+                                                  (assignment_expression
+                                                    (assignment_target
+                                                      (pattern_base
+                                                        (identifier)))
+                                                    (assignment_operator)
+                                                    (assignment_expression
+                                                      (pipe_expression
+                                                        (matchable_expression
+                                                          (pipe_operand_base
+                                                            (range_expression
+                                                              (logical_or_expression
+                                                                (logical_and_expression
+                                                                  (bitwise_or_expression
+                                                                    (bitwise_xor_expression
+                                                                      (bitwise_and_expression
+                                                                        (equality_expression
+                                                                          (comparison_expression
+                                                                            (shift_expression
+                                                                              (additive_expression
+                                                                                (multiplicative_expression
+                                                                                  (unary_expression
+                                                                                    (exponent_expression
+                                                                                      (postfix_expression
+                                                                                        (primary_expression
+                                                                                          (identifier)))))))))))))))))))))))))))))))))))))))
+              (or_handler_clause
+                (handling_block
+                  (expression_statement
+                    (low_precedence_pipe_expression
+                      (assignment_expression
+                        (pipe_expression
+                          (matchable_expression
+                            (pipe_operand_base
+                              (range_expression
+                                (logical_or_expression
+                                  (logical_and_expression
+                                    (bitwise_or_expression
+                                      (bitwise_xor_expression
+                                        (bitwise_and_expression
+                                          (equality_expression
+                                            (comparison_expression
+                                              (shift_expression
+                                                (additive_expression
+                                                  (multiplicative_expression
+                                                    (unary_expression
+                                                      (exponent_expression
+                                                        (postfix_expression
+                                                          (primary_expression
+                                                            (identifier)))))))))))))))))))))))))))))))
+
+==================
+Nested parentheses preserve the assignment handler subject
+==================
+
+((value = source)) or { fallback }
+
+---
+
+(source_file
+  (expression_statement
+    (low_precedence_pipe_expression
+      (assignment_expression
+        (pipe_expression
+          (matchable_expression
+            (handling_expression
+              (pipe_operand_base
+                (range_expression
+                  (logical_or_expression
+                    (logical_and_expression
+                      (bitwise_or_expression
+                        (bitwise_xor_expression
+                          (bitwise_and_expression
+                            (equality_expression
+                              (comparison_expression
+                                (shift_expression
+                                  (additive_expression
+                                    (multiplicative_expression
+                                      (unary_expression
+                                        (exponent_expression
+                                          (postfix_expression
+                                            (primary_expression
+                                              (parenthesized_expression
+                                                (low_precedence_pipe_expression
+                                                  (assignment_expression
+                                                    (pipe_expression
+                                                      (matchable_expression
+                                                        (pipe_operand_base
+                                                          (range_expression
+                                                            (logical_or_expression
+                                                              (logical_and_expression
+                                                                (bitwise_or_expression
+                                                                  (bitwise_xor_expression
+                                                                    (bitwise_and_expression
+                                                                      (equality_expression
+                                                                        (comparison_expression
+                                                                          (shift_expression
+                                                                            (additive_expression
+                                                                              (multiplicative_expression
+                                                                                (unary_expression
+                                                                                  (exponent_expression
+                                                                                    (postfix_expression
+                                                                                      (primary_expression
+                                                                                        (parenthesized_expression
+                                                                                          (low_precedence_pipe_expression
+                                                                                            (assignment_expression
+                                                                                              (assignment_target
+                                                                                                (pattern_base
+                                                                                                  (identifier)))
+                                                                                              (assignment_operator)
+                                                                                              (assignment_expression
+                                                                                                (pipe_expression
+                                                                                                  (matchable_expression
+                                                                                                    (pipe_operand_base
+                                                                                                      (range_expression
+                                                                                                        (logical_or_expression
+                                                                                                          (logical_and_expression
+                                                                                                            (bitwise_or_expression
+                                                                                                              (bitwise_xor_expression
+                                                                                                                (bitwise_and_expression
+                                                                                                                  (equality_expression
+                                                                                                                    (comparison_expression
+                                                                                                                      (shift_expression
+                                                                                                                        (additive_expression
+                                                                                                                          (multiplicative_expression
+                                                                                                                            (unary_expression
+                                                                                                                              (exponent_expression
+                                                                                                                                (postfix_expression
+                                                                                                                                  (primary_expression
+                                                                                                                                    (identifier))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+              (or_handler_clause
+                (handling_block
+                  (expression_statement
+                    (low_precedence_pipe_expression
+                      (assignment_expression
+                        (pipe_expression
+                          (matchable_expression
+                            (pipe_operand_base
+                              (range_expression
+                                (logical_or_expression
+                                  (logical_and_expression
+                                    (bitwise_or_expression
+                                      (bitwise_xor_expression
+                                        (bitwise_and_expression
+                                          (equality_expression
+                                            (comparison_expression
+                                              (shift_expression
+                                                (additive_expression
+                                                  (multiplicative_expression
+                                                    (unary_expression
+                                                      (exponent_expression
+                                                        (postfix_expression
+                                                          (primary_expression
+                                                            (identifier)))))))))))))))))))))))))))))))
+
+==================
+Declaration stores the handled assignment result
+==================
+
+result := (value = source) or { fallback }
+
+---
+
+(source_file
+  (expression_statement
+    (low_precedence_pipe_expression
+      (assignment_expression
+        (assignment_target
+          (pattern_base
+            (identifier)))
+        (assignment_operator)
+        (assignment_expression
+          (pipe_expression
+            (matchable_expression
+              (handling_expression
+                (pipe_operand_base
+                  (range_expression
+                    (logical_or_expression
+                      (logical_and_expression
+                        (bitwise_or_expression
+                          (bitwise_xor_expression
+                            (bitwise_and_expression
+                              (equality_expression
+                                (comparison_expression
+                                  (shift_expression
+                                    (additive_expression
+                                      (multiplicative_expression
+                                        (unary_expression
+                                          (exponent_expression
+                                            (postfix_expression
+                                              (primary_expression
+                                                (parenthesized_expression
+                                                  (low_precedence_pipe_expression
+                                                    (assignment_expression
+                                                      (assignment_target
+                                                        (pattern_base
+                                                          (identifier)))
+                                                      (assignment_operator)
+                                                      (assignment_expression
+                                                        (pipe_expression
+                                                          (matchable_expression
+                                                            (pipe_operand_base
+                                                              (range_expression
+                                                                (logical_or_expression
+                                                                  (logical_and_expression
+                                                                    (bitwise_or_expression
+                                                                      (bitwise_xor_expression
+                                                                        (bitwise_and_expression
+                                                                          (equality_expression
+                                                                            (comparison_expression
+                                                                              (shift_expression
+                                                                                (additive_expression
+                                                                                  (multiplicative_expression
+                                                                                    (unary_expression
+                                                                                      (exponent_expression
+                                                                                        (postfix_expression
+                                                                                          (primary_expression
+                                                                                            (identifier)))))))))))))))))))))))))))))))))))))))
+                (or_handler_clause
+                  (handling_block
+                    (expression_statement
+                      (low_precedence_pipe_expression
+                        (assignment_expression
+                          (pipe_expression
+                            (matchable_expression
+                              (pipe_operand_base
+                                (range_expression
+                                  (logical_or_expression
+                                    (logical_and_expression
+                                      (bitwise_or_expression
+                                        (bitwise_xor_expression
+                                          (bitwise_and_expression
+                                            (equality_expression
+                                              (comparison_expression
+                                                (shift_expression
+                                                  (additive_expression
+                                                    (multiplicative_expression
+                                                      (unary_expression
+                                                        (exponent_expression
+                                                          (postfix_expression
+                                                            (primary_expression
+                                                              (identifier))))))))))))))))))))))))))))))))

@@ -216,9 +216,9 @@ func buildExternFastInvoker(def *ast.ExternFunctionBody, raw any) externHostInvo
 					return nil, fmt.Errorf("extern fast invoker expected String argument")
 				}
 				if i != nil {
-					return i.newOwnedU8ArrayValueFromBytes(fn(value)), nil
+					return i.newU8ArrayValueFromBytes(fn(value)), nil
 				}
-				return runtime.ArrayStoreMonoValueFromOwnedU8Bytes(fn(value)), nil
+				return runtime.ArrayStoreMonoValueFromU8Bytes(fn(value)), nil
 			}
 		case func(string) interface{}:
 			return func(i *Interpreter, args []runtime.Value) (runtime.Value, error) {
@@ -243,9 +243,9 @@ func buildExternFastInvoker(def *ast.ExternFunctionBody, raw any) externHostInvo
 				if externUnionHasArrayU8Member(def.Signature.ReturnType) {
 					if bytes, ok := externReflectU8SliceBytes(reflect.ValueOf(result)); ok {
 						if i != nil {
-							return i.newOwnedU8ArrayValueFromBytes(bytes), nil
+							return i.newU8ArrayValueFromBytes(bytes), nil
 						}
-						return runtime.ArrayStoreMonoValueFromOwnedU8Bytes(bytes), nil
+						return runtime.ArrayStoreMonoValueFromU8Bytes(bytes), nil
 					}
 				}
 				if i == nil {

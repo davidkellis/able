@@ -1,4 +1,8 @@
 handle := spawn {
+  loop {
+    if future_cancelled() { break }
+    future_yield()
+  }
   0;
 };
 _cancelResult := handle.cancel();

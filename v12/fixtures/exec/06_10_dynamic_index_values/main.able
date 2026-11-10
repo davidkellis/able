@@ -1,0 +1,58 @@
+fn check_0(){
+ p:=dyn.def_package("index.snapshots.producer") or {err=>raise err}
+ p.def("fn make()->Array i64 {[3_i64,5_i64]}") or {err=>raise err}
+ q:=dyn.def_package("index.snapshots.consumer") or {err=>raise err}
+ q.def("fn run()->i64 {dynimport index.snapshots.producer.{make};\n values:=make();saved:=values\n print(values[0]);print(values[1]+2_i64)\n print(values[-1] or {11_i64})\n print(values[99] or {err=>print(err.message());13_i64})\n p:=dyn.package(\"index.snapshots.producer\") or {err=>raise err}\n p.def(\"fn make()->Array String {[\\\"new\\\"]}\") or {err=>raise err}\n fresh:=make();print(fresh[0]);print(saved[1])\n print(saved[0] match {case _:i64=>true,case _=>false});0_i64}") or {err=>raise err}
+ dynimport index.snapshots.consumer.{run};run()
+}
+
+fn check_1(){
+ p:=dyn.def_package("index.nominal.producer") or {err=>raise err}
+ p.def("\n interface Index K V {fn get(self:Self,key:K)->!V}\n struct Missing;impl Error for Missing {fn message(self:Self)->String {\"missing\"};fn cause(self:Self)->?Error {nil}}\n struct Rack {item:u8}\n impl Index u8 u8 for Rack {fn get(self:Self,key:u8)->!u8 {print(\"get\");if key==3_u8 {raise Missing};if key==1_u8 {self.item} else {Missing}}}\n methods Rack {fn get(self:Self,key:u8)->String {\"wrong\"}}\n fn make()->Rack {Rack{item:7_u8}}") or {err=>raise err}
+ q:=dyn.def_package("index.nominal.consumer") or {err=>raise err}
+ q.def("fn run()->i64 {dynimport index.nominal.producer.{make};\n value:=make();print(value[1_u8]);print(value[1_u8] match {case _:u8=>true,case _=>false})\n print(value[2_u8] or {err=>\"handled:\"+err.message()});do {print(value[3_u8] or {9_u8})} rescue {case _:Error=>print(\"getter raised\")};0_i64}") or {err=>raise err}
+ dynimport index.nominal.consumer.{run};run()
+}
+
+fn check_2(){
+ p:=dyn.def_package("index.loops.producer") or {err=>raise err}
+ p.def("fn make()->Array i64 {[3_i64,5_i64]}") or {err=>raise err}
+ q:=dyn.def_package("index.loops.consumer") or {err=>raise err}
+ q.def("fn run()->i64 {dynimport index.loops.producer.{make};\n fn total(count:i64)->i64 {\n  values:=make();sum:i64:=0_i64;index:=0_i64\n  while index < count {sum+=(values[index .& 1_i64] or {err=>raise err});index+=1_i64}\n  sum\n }\n print(total(0_i64));print(total(1_i64));print(total(2_i64));print(total(7_i64))\n value:=make();for index in 0..3 {print(value[index .& 1] or {err=>raise err})};0_i64}") or {err=>raise err}
+ dynimport index.loops.consumer.{run};run()
+}
+
+fn check_3(){
+ p:=dyn.def_package("index.call_snapshot.producer") or {err=>raise err}
+ p.def("\n callbacks:Array(i64->i64):=[fn(n:i64)->i64 {n+1_i64}]\n fn make()->Array(i64->i64) {callbacks}\n fn change()->i64 {callbacks[0]=fn(n:i64)->i64 {99_i64};7_i64}") or {err=>raise err}
+ q:=dyn.def_package("index.call_snapshot.consumer") or {err=>raise err}
+ q.def("fn run()->i64 {dynimport index.call_snapshot.producer.{make};\n dynimport index.call_snapshot.producer.{change}\n values:=make();print(values[0](change()));print(values[0](7_i64));0_i64}") or {err=>raise err}
+ dynimport index.call_snapshot.consumer.{run};run()
+}
+
+
+fn check_5(){
+ p:=dyn.def_package("index.call_nominal.producer") or {err=>raise err}
+ p.def("\n interface Read R {fn read(self:Self)->R}\n struct Box {value:i64}\n impl Read i64 for Box {fn read(self:Self)->i64 {self.value}}\n fn make()->(Box->Box) {fn(value:Box)->Box {value}}\n fn argument()->Box {Box{value:7_i64}}\n fn reader()->((Read i64)->i64) {fn(value:Read i64)->i64 {value.read()}}") or {err=>raise err}
+ q:=dyn.def_package("index.call_nominal.consumer") or {err=>raise err}
+ q.def("fn run()->i64 {dynimport index.call_nominal.producer.{make};\n dynimport index.call_nominal.producer.{argument,reader}\n f:=make();value:=argument();print(f(value).value)\n r:=reader();print(r(value));0_i64}") or {err=>raise err}
+ dynimport index.call_nominal.consumer.{run};run()
+}
+
+fn check_6(){
+ p:=dyn.def_package("index.call_higher.producer") or {err=>raise err}
+ p.def("\n fn make()->(((i64->i64),i64)->i64) {fn(callback:i64->i64,n:i64)->i64 {callback(n)}}\n fn callback()->(i64->i64) {fn(n:i64)->i64 {n*2_i64}}\n fn outer()->(i64->(i64->i64)) {fn(a:i64)->(i64->i64) {fn(b:i64)->i64 {a+b}}}") or {err=>raise err}
+ q:=dyn.def_package("index.call_higher.consumer") or {err=>raise err}
+ q.def("fn run()->i64 {dynimport index.call_higher.producer.{make};\n dynimport index.call_higher.producer.{callback,outer}\n f:=make();c:=callback();print(f(c,7))\n o:=outer();inner:=o(3);print(inner(4));0_i64}") or {err=>raise err}
+ dynimport index.call_higher.consumer.{run};run()
+}
+
+fn check_7(){
+ p:=dyn.def_package("index.call_partial_rebind.producer") or {err=>raise err}
+ p.def("fn make()->((i64,i64)->i64) {fn(a:i64,b:i64)->i64 {a+b}}") or {err=>raise err}
+ q:=dyn.def_package("index.call_partial_rebind.consumer") or {err=>raise err}
+ q.def("fn run()->i64 {dynimport index.call_partial_rebind.producer.{make};\n f:=make();partial:=f(7)\n p:=dyn.package(\"index.call_partial_rebind.producer\") or {err=>raise err}\n p.def(\"fn make()->((i64,i64)->i64) {fn(a:i64,b:i64)->i64 {a*100_i64+b}}\") or {err=>raise err}\n f=make();print(partial(2));print(f(7,2));0_i64}") or {err=>raise err}
+ dynimport index.call_partial_rebind.consumer.{run};run()
+}
+
+fn main(){check_0();check_1();check_2();check_3();check_5();check_6();check_7()}

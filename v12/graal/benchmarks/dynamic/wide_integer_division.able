@@ -1,0 +1,6 @@
+fn step(n:i64)->i64 {
+  a:u128:=((n as u128)+1) .<< 80
+  b:u128:=1208925819614629174706179
+  pair:=a /% b
+  (pair.quotient as i64)+((pair.remainder .>> 64) as i64)
+}

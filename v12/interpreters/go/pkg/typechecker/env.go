@@ -4,9 +4,11 @@ import "able/interpreter-go/pkg/ast"
 
 // Environment represents a lexical scope used during typechecking.
 type Environment struct {
-	parent       *Environment
-	symbols      map[string]Type
-	localLambdas map[string]*localLambdaBinding
+	parent         *Environment
+	symbols        map[string]Type
+	localLambdas   map[string]*localLambdaBinding
+	declaredTypes  map[string]Type
+	typeNamespaces map[string]bool
 }
 
 type localLambdaBinding struct {
@@ -19,15 +21,32 @@ type localLambdaBinding struct {
 // NewEnvironment creates a new environment with an optional parent.
 func NewEnvironment(parent *Environment) *Environment {
 	return &Environment{
-		parent:       parent,
-		symbols:      make(map[string]Type),
-		localLambdas: make(map[string]*localLambdaBinding),
+		parent:         parent,
+		symbols:        make(map[string]Type),
+		localLambdas:   make(map[string]*localLambdaBinding),
+		typeNamespaces: make(map[string]bool),
 	}
 }
 
 // Define binds a name to a type in the current scope.
 func (e *Environment) Define(name string, typ Type) {
 	e.symbols[name] = typ
+	delete(e.declaredTypes, name)
+	delete(e.typeNamespaces, name)
+}
+
+func (e *Environment) DefineType(name string, typ Type) {
+	e.Define(name, typ)
+	e.typeNamespaces[name] = true
+}
+
+func (e *Environment) isTypeNamespace(name string) bool {
+	for scope := e; scope != nil; scope = scope.parent {
+		if _, found := scope.symbols[name]; found {
+			return scope.typeNamespaces[name]
+		}
+	}
+	return false
 }
 
 // ForEach walks all bindings in lexical order (outer scopes first).
@@ -96,6 +115,7 @@ func (e *Environment) clearLocalLambda(name string) bool {
 func (e *Environment) Assign(name string, typ Type) bool {
 	if _, ok := e.symbols[name]; ok {
 		e.symbols[name] = typ
+		delete(e.typeNamespaces, name)
 		return true
 	}
 	if e.parent != nil {
@@ -119,6 +139,14 @@ func (e *Environment) Clone() *Environment {
 	e.ForEach(func(name string, typ Type) {
 		clone.Define(name, typ)
 	})
+	for name := range clone.symbols {
+		if e.isTypeNamespace(name) {
+			clone.typeNamespaces[name] = true
+		}
+		if declared, ok := e.declaredBindingType(name); ok {
+			clone.declareBindingType(name, declared)
+		}
+	}
 	return clone
 }
 

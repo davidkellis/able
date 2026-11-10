@@ -1,0 +1,6 @@
+fn step(count: i64) -> i64 {
+  dynimport bench.spawn_provider.{run_loop, choose}
+  selected := choose()
+  task := spawn run_loop(selected, count)
+  task.value() or { err => raise err }
+}

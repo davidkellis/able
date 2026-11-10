@@ -14,6 +14,10 @@ func (vm *bytecodeVM) execJumpIfFalse(instr *bytecodeInstruction) error {
 	if err != nil {
 		return err
 	}
+	cond, err = vm.interp.valueForTruth(cond, vm.env)
+	if err != nil {
+		return err
+	}
 	if !vm.interp.isTruthy(cond) {
 		vm.ip = instr.target
 		return nil
@@ -79,10 +83,28 @@ func (vm *bytecodeVM) execJumpIfBoolSlotFalse(instr *bytecodeInstruction) error 
 		vm.ip++
 		return nil
 	}
-	if !vm.interp.isTruthy(vm.slots[slot]) {
+	cond, err := vm.interp.valueForTruth(vm.slots[slot], vm.env)
+	if err != nil {
+		return err
+	}
+	if !vm.interp.isTruthy(cond) {
 		vm.ip = instr.target
 		return nil
 	}
+	vm.ip++
+	return nil
+}
+
+func (vm *bytecodeVM) execValueForTruth(instr *bytecodeInstruction) error {
+	value, err := vm.pop()
+	if err != nil {
+		return err
+	}
+	value, err = vm.interp.valueForTruth(value, vm.env)
+	if err != nil {
+		return vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+	}
+	vm.appendStackValue(value)
 	vm.ip++
 	return nil
 }

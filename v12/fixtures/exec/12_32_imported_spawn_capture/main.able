@@ -1,0 +1,35 @@
+fn main() -> void {
+  p := dyn.def_package("tasks.fixture") or { err => raise err }
+  p.def("fn work(n:i64)->i64{n+1_i64}") or { err => raise err }
+  dynimport tasks.fixture.{work}
+  argument := fn() -> i64 {
+    print("argument")
+    p.def("fn work(n:i64)->i64{n+100_i64}") or { err => raise err }
+    7_i64
+  }
+  task := spawn work(argument())
+  print(task.value() or { err => raise err })
+  print(work(7_i64))
+
+  p.def("fn identity<T>(n:T)->T{n};fn complete()->void{};fn flag()->bool{false};fn optional()->?i64{nil};fn add(a:i64,b:i64)->i64{a+b};fn boom()->i64{raise \"worker\"}") or { err => raise err }
+  dynimport tasks.fixture.{identity, complete, flag, optional, add, boom}
+  typed: Future i64 := spawn identity(7_i64)
+  print(typed.value() or { err => raise err })
+  completed := spawn complete()
+  print(completed.value() or { err => raise err })
+  boolean := spawn flag()
+  print(boolean.value() or { true })
+  missing := spawn optional()
+  print(missing.value() or { 17_i64 })
+  deferred := spawn add(5_i64)
+  partial := deferred.value() or { err => raise err }
+  print(partial(7_i64))
+
+  failed := spawn boom()
+  failed.value() or { err => print(true) }
+  print(failed.status() match { case Failed { error } => true, case _ => false })
+  do {
+    invalid := spawn add("wrong", do { print("second"); 7_i64 })
+    print("wrong")
+  } rescue { case _: Error => print("caller") }
+}

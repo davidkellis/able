@@ -1,0 +1,14 @@
+{
+  "description": "Await cancels every registration on protocol failure, preserves the original failure, and clears state before retry",
+  "executor": "goroutine",
+  "expect": {
+    "stdout": [
+      "register", "1", "1", "0",
+      "probe", "2", "2", "0",
+      "commit", "2", "2", "1",
+      "commit", "2", "2", "1",
+      "probe", "ok", "4", "4", "1"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "description": "Native array ! returns bounds Errors from the enclosing callable through rescue, match, ensure, or-else and breakpoint subexpressions",
+  "expect": {
+    "typecheckDiagnostics": [],
+    "stdout": [
+      "context error original",
+      "context error original",
+      "ensure",
+      "context error original",
+      "context error original",
+      "context error original",
+      "array after",
+      "array value 7",
+      "array error index 9 out of bounds for length 1",
+      "array ensure",
+      "scalar value 5",
+      "array ensure",
+      "scalar error index 4294967296 out of bounds for length 2"
+    ],
+    "exit": 0
+  }
+}

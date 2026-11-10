@@ -9,8 +9,6 @@ import (
 )
 
 type forLoopIterator struct {
-	values          []runtime.Value
-	index           int
 	iter            *runtime.IteratorValue
 	nextCallable    runtime.Value
 	closeCallable   runtime.Value
@@ -24,13 +22,6 @@ type forLoopIterator struct {
 
 func (vm *bytecodeVM) pushForIterator(value runtime.Value) error {
 	switch it := value.(type) {
-	case *runtime.ArrayValue:
-		state, err := vm.interp.ensureArrayState(it, 0)
-		if err != nil {
-			return err
-		}
-		vm.iterStack = append(vm.iterStack, forLoopIterator{values: state.Values})
-		return nil
 	case *runtime.IteratorValue:
 		vm.iterStack = append(vm.iterStack, forLoopIterator{iter: it})
 		return nil
@@ -49,17 +40,6 @@ func (vm *bytecodeVM) nextForIterator() (runtime.Value, bool, error) {
 		return nil, true, fmt.Errorf("bytecode iterator stack underflow")
 	}
 	frame := &vm.iterStack[len(vm.iterStack)-1]
-	if frame.values != nil {
-		if frame.index >= len(frame.values) {
-			return runtime.NilValue{}, true, nil
-		}
-		val := frame.values[frame.index]
-		frame.index++
-		if val == nil {
-			val = runtime.NilValue{}
-		}
-		return val, false, nil
-	}
 	if frame.iter == nil {
 		if frame.nextCallable != nil {
 			return vm.nextForLoopIteratorFrame(frame)
@@ -83,15 +63,16 @@ func (vm *bytecodeVM) closeForIterator() error {
 	}
 	last := vm.iterStack[len(vm.iterStack)-1]
 	vm.iterStack = vm.iterStack[:len(vm.iterStack)-1]
-	vm.closeForLoopIterator(&last)
-	return nil
+	return vm.closeForLoopIterator(&last)
 }
 
-func (vm *bytecodeVM) closeAllIterators() {
-	for idx := len(vm.iterStack) - 1; idx >= 0; idx-- {
-		vm.closeForLoopIterator(&vm.iterStack[idx])
+func (vm *bytecodeVM) closeAllIterators() (err error) {
+	for len(vm.iterStack) > 0 {
+		if closeErr := vm.closeForIterator(); closeErr != nil {
+			err = closeErr
+		}
 	}
-	vm.iterStack = vm.iterStack[:0]
+	return err
 }
 
 func (vm *bytecodeVM) execSpawn(instr bytecodeInstruction) error {
@@ -102,6 +83,7 @@ func (vm *bytecodeVM) execSpawn(instr bytecodeInstruction) error {
 	vm.markAllBytecodeArrayOwnershipEscaped(bytecodeArrayOwnershipEscapeFuture)
 	vm.interp.ensureConcurrencyBuiltins()
 	vm.interp.ensureMultiThread()
+	interp := vm.interp
 	capturedEnv := runtime.NewEnvironment(vm.env)
 	program := instr.program
 	if program == nil {
@@ -118,9 +100,10 @@ func (vm *bytecodeVM) execSpawn(instr bytecodeInstruction) error {
 		} else {
 			payload.kind = asyncContextFuture
 		}
-		return vm.interp.runAsyncBytecodeProgram(payload, program, capturedEnv)
+		// The spawning VM may return to the pool before this task starts.
+		return interp.runAsyncBytecodeProgram(payload, program, capturedEnv)
 	}
-	future := vm.interp.executor.RunFuture(task)
+	future := vm.interp.scheduleFutureTask(task, vm.env)
 	if future == nil {
 		vm.appendStackValue(runtime.NilValue{})
 	} else {
@@ -151,6 +134,7 @@ func (vm *bytecodeVM) evalExpressionBytecodeProgram(program *bytecodeProgram, en
 	}
 	innerVM := vm.interp.acquireBytecodeVM(env)
 	defer vm.interp.releaseBytecodeVM(innerVM)
+	innerVM.expressionReturnType = vm.propagationReturnType(vm.currentProgram)
 	val, err := innerVM.run(program)
 	if err != nil {
 		return nil, err
@@ -181,6 +165,9 @@ func (vm *bytecodeVM) runMatchExpression(expr *ast.MatchExpression, subject runt
 				return nil, err
 			}
 			guardVal, err := vm.evalExpressionBytecodeProgram(guardProgram, clauseEnv)
+			if err == nil {
+				guardVal, err = vm.interp.valueForTruth(guardVal, clauseEnv)
+			}
 			if err != nil {
 				vm.interp.releaseTransientClauseMatch(transientEnv, transientBindings)
 				return nil, err
@@ -256,9 +243,9 @@ func (vm *bytecodeVM) runIteratorLiteral(expr *ast.IteratorLiteral, program *byt
 	for _, name := range bindingNames {
 		iterEnv.DefineWithoutMerge(name, controller)
 	}
-	return runtime.NewIteratorValueWithRaw(func() (runtime.RawValue, bool, error) {
+	return runtime.NewIteratorValueWithRawError(func() (runtime.RawValue, bool, error) {
 		return instance.nextRaw()
-	}, instance.close), nil
+	}, instance.closeWithError), nil
 }
 
 func (vm *bytecodeVM) runAwaitExpression(expr *ast.AwaitExpression, iterable runtime.Value) (runtime.Value, error) {
@@ -307,7 +294,7 @@ func (vm *bytecodeVM) runAwaitExpression(expr *ast.AwaitExpression, iterable run
 	for {
 		winner, err := vm.interp.selectReadyAwaitArm(state, vm.env)
 		if err != nil {
-			return nil, err
+			return vm.interp.failAwait(payload, expr, state, vm.env, err)
 		}
 		if winner != nil {
 			return vm.interp.completeAwait(payload, expr, state, winner, vm.env)
@@ -325,8 +312,7 @@ func (vm *bytecodeVM) runAwaitExpression(expr *ast.AwaitExpression, iterable run
 		}
 		if state.beginWaiting() {
 			if err := vm.interp.registerAwaitState(state, vm.env); err != nil {
-				state.clearWaiting()
-				return nil, err
+				return vm.interp.failAwait(payload, expr, state, vm.env, err)
 			}
 		}
 
@@ -334,6 +320,9 @@ func (vm *bytecodeVM) runAwaitExpression(expr *ast.AwaitExpression, iterable run
 		payload.setAwaitBlocked(true)
 
 		if _, ok := vm.interp.executor.(*SerialExecutor); ok {
+			if resumeStackfulYield(payload) {
+				continue
+			}
 			return nil, errSerialYield
 		}
 
@@ -356,7 +345,6 @@ func (vm *bytecodeVM) runAwaitExpression(expr *ast.AwaitExpression, iterable run
 		}
 		vm.interp.markUnblocked(handle)
 		payload.setAwaitBlocked(false)
-		vm.interp.clearAwaitRegistrations(state, vm.env)
-		state.clearWaiting()
+		state.markWakePending()
 	}
 }

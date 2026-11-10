@@ -1,0 +1,25 @@
+{
+  "description": "Raw kernel channels preserve payload types and aliases; valid Self methods, await, cancellation and mutex errors share runtime semantics",
+  "expect": {
+    "stdout": [
+      "1",
+      "2",
+      "true",
+      "true",
+      "9",
+      "7",
+      "18446744073709551615",
+      "true",
+      "true",
+      "ready",
+      "idle",
+      "true",
+      "locked",
+      "unlock of unlocked mutex",
+      "close of nil channel",
+      "0",
+      "cancelled"
+    ],
+    "exit": 0
+  }
+}

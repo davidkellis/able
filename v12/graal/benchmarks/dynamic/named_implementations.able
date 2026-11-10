@@ -1,0 +1,18 @@
+struct Counter {value:i64}
+interface Measure {
+  fn read(self:Self)->i64
+  fn next(self:Self)->Self
+  fn measure(self:Self)->i64 {self.read()+self.next().read()}
+}
+First = impl Measure for Counter {
+  fn read(self:Self)->i64 {self.value}
+  fn next(self:Self)->Self {Counter {value:self.value+3}}
+}
+Second = impl Measure for Counter {
+  fn read(self:Self)->i64 {self.value*2}
+  fn next(self:Self)->Self {Counter {value:self.value+3}}
+}
+fn step(n:i64)->i64 {
+  value:=Counter {value:n}
+  First.measure(value)+Second.measure(value)
+}

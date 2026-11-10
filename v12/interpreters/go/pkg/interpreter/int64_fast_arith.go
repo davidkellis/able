@@ -33,6 +33,9 @@ func mulInt64Overflow(a, b int64) (int64, bool) {
 	if a == 0 || b == 0 {
 		return 0, false
 	}
+	if a == -1 && b == math.MinInt64 {
+		return 0, true
+	}
 	result := a * b
 	if result/a != b {
 		return 0, true
@@ -180,8 +183,12 @@ func int64Bounds(info integerInfo) (int64, int64) {
 	}
 }
 
-// euclideanDivModInt64 performs Euclidean division/modulo on int64 values.
-func euclideanDivModInt64(dividend, divisor int64) (int64, int64) {
+// Callers check zero first. A false result requires the wide path: Go wraps
+// MinInt64 / -1, although its mathematical quotient may fit a wider Able type.
+func euclideanDivModInt64(dividend, divisor int64) (int64, int64, bool) {
+	if dividend == math.MinInt64 && divisor == -1 {
+		return 0, 0, false
+	}
 	q := dividend / divisor
 	r := dividend % divisor
 	if r < 0 {
@@ -193,7 +200,7 @@ func euclideanDivModInt64(dividend, divisor int64) (int64, int64) {
 			r -= divisor
 		}
 	}
-	return q, r
+	return q, r, true
 }
 
 // bigNewInt returns a *big.Int from an int64 value. This is just big.NewInt

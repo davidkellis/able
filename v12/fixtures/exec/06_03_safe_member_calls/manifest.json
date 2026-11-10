@@ -1,0 +1,12 @@
+{
+  "description": "Safe method calls preserve nil-only short-circuiting, void, Result, partial, generic interface, UFCS, contextual arguments and live operand prefixes",
+  "expect": {
+    "stdout": [
+      "receiver", "argument", "true", "receiver", "true", "10",
+      "13", "0", "11", "0", "argument", "18", "true",
+      "value", "error", "nil", "103", "100", "13", "11", "0",
+      "argument", "true", "true", "2", "0"
+    ],
+    "exit": 0
+  }
+}

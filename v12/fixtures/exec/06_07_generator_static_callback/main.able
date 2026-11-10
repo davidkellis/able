@@ -1,0 +1,25 @@
+package exec_06_07_generator_static_callback
+
+fn mark(n:i32)->i32 {print("argument");n}
+fn visit(n:i32,yield:i32->void)->void {
+  local:=n
+  yield(local)
+  local+=1
+  yield(local)
+}
+
+fn main()->void {
+  n:=2
+  values:=Iterator i32 {gen=>visit(mark(n),gen.yield);visit(mark(n),gen.yield)}
+  print("created")
+  print(values.next())
+  n=8
+  print(values.next())
+  print(values.next())
+  print(values.next())
+  print(values.next())
+  total:=0
+  private_values:=Iterator i32 {gen=>visit(3,gen.yield)}
+  for n in private_values {total+=n}
+  print(total)
+}

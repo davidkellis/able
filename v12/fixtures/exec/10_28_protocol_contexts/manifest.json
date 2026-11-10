@@ -1,0 +1,7 @@
+{
+  "description": "Declaration-owned generic signature types, caller-owned explicit types and constraints, typed Index reads and statement mutations",
+  "expect": {
+    "stdout": ["wrap", "hello", "defs", "9", "client9", "rhs", "receiver", "key", "12", "13", "15", "true", "97", "17"],
+    "exit": 0
+  }
+}

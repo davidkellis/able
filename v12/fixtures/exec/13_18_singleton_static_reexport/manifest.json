@@ -1,0 +1,4 @@
+{
+  "description": "A singleton/type reexport preserves type-qualified generic functions and ordinary instance values",
+  "expect": {"stdout": ["made", "7", "instance"], "exit": 0}
+}

@@ -102,6 +102,9 @@ func (vm *bytecodeVM) tryExecStoreTypedExactRawInteger(instr *bytecodeInstructio
 	if vm == nil || instr == nil || !instr.storeTyped || instr.typeExpr == nil {
 		return false, nil
 	}
+	if bindingType := vm.assignmentSlotBindingType(*instr); bindingType != nil && !typeExpressionsEqual(bindingType, instr.typeExpr) {
+		return false, nil
+	}
 	targetKind, ok := bytecodeSimpleIntegerTargetKind(instr.typeExpr)
 	if !ok || !bytecodeRawIntegerKindSupported(targetKind) {
 		return false, nil
@@ -181,7 +184,14 @@ func bytecodeIntegerImmediateRawFast(left runtime.Value, operator string, right 
 		if rightVal == 0 {
 			return kind, 0, true, newDivisionByZeroError()
 		}
-		_, result = euclideanDivModInt64(leftVal, rightVal)
+		quotient, remainder, fits := euclideanDivModInt64(leftVal, rightVal)
+		if !fits {
+			return "", 0, false, nil
+		}
+		if err := ensureFitsInt64Type(kind, quotient); err != nil {
+			return kind, 0, true, err
+		}
+		result = remainder
 	default:
 		return "", 0, false, nil
 	}

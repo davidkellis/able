@@ -1,0 +1,14 @@
+{
+  "description": "Known arguments and matching callback input contracts infer through overloaded wrappers and native methods, preserving captures and nominal aliases",
+  "expect": {
+    "stdout": [
+      "9",
+      "word!",
+      "13",
+      "21",
+      "37"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

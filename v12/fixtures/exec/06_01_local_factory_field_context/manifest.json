@@ -1,0 +1,9 @@
+{
+  "description": "unresolved local array factory receives its declared field destination context",
+  "expect": {
+    "stdout": [
+      "254"
+    ],
+    "exit": 0
+  }
+}

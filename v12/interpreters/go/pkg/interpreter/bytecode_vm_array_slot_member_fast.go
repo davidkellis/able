@@ -1,8 +1,6 @@
 package interpreter
 
 import (
-	"fmt"
-
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/runtime"
 )
@@ -40,7 +38,7 @@ func bytecodeArraySlotIndexI32(val runtime.Value) (int, bool, error) {
 		return 0, false, nil
 	}
 	if idx < 0 {
-		return 0, true, fmt.Errorf("array index must be non-negative")
+		return 0, true, arrayNegativeSlotError()
 	}
 	return int(idx), true, nil
 }

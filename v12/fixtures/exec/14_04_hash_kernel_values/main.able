@@ -1,0 +1,12 @@
+import able.kernel.{HashMap}
+fn main() {
+ map:HashMap String i64:=HashMap.with_capacity(2);alias:=map
+ map.raw_set("é😀",7_i64);alias.raw_set("other",9_i64)
+ print(map.raw_size());print(map.raw_get("é😀"));print(map.raw_contains("absent"))
+ copy:=map.raw_clone();copy.raw_set("é😀",11_i64);print(map.raw_get("é😀"));print(copy.raw_get("é😀"))
+ sum:=0_i64;copy.raw_for_each(fn(key:String,value:i64)->void {sum=sum+value});print(sum)
+ print(copy.raw_remove("other"));print(copy.raw_remove("other"));copy.raw_clear();print(copy.raw_size());print(map.raw_size())
+ nils:HashMap String ?i64:=HashMap.new();nils.raw_set("nil",nil);print(nils.raw_contains("nil"));print(nils.raw_get("nil"))
+ wide:HashMap u128 bool:=HashMap.new();wide.raw_set(340282366920938463463374607431768211455_u128,false);print(wide.raw_get(340282366920938463463374607431768211455_u128))
+ chars:HashMap char i32:=HashMap.new();chars.raw_set('😀',42);print(chars.raw_get('😀'))
+}

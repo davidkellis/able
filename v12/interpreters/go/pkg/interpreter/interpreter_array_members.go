@@ -18,6 +18,9 @@ func (i *Interpreter) arrayMember(arr *runtime.ArrayValue, member ast.Expression
 	}
 	switch ident.Name {
 	case "storage_handle":
+		if _, err := i.ensureArrayStateForMetadata(arr, 0); err != nil {
+			return nil, err
+		}
 		handle := arrayValueHandle(arr)
 		if boxed, ok := boxedSmallIntValue(runtime.IntegerI64, handle); ok {
 			return boxed, nil

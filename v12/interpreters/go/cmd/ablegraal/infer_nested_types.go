@@ -1,0 +1,108 @@
+package main
+
+import (
+	"fmt"
+	"strings"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+func sourceTypeParameters(fn *fnSig) []string {
+	var names []string
+	for _, name := range fn.typeParams {
+		if !strings.HasPrefix(name, "$argument_") {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+func bindNestedType(expr ast.TypeExpression, got valType, bound map[string]valType, params map[string]bool, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType) (bool, error) {
+	bind := func(expr ast.TypeExpression, typ valType) error {
+		return bindTypeExpr(expr, typ, bound, params, structs, ifaces, subst)
+	}
+	switch t := expr.(type) {
+	case *ast.UnionTypeExpression:
+		return true, bindUnionTypePattern(t, got, bound, params, structs, ifaces, subst)
+	case *ast.ResultTypeExpression:
+		if got.kind == kindResult && got.elem != nil {
+			return true, bind(t.InnerType, *got.elem)
+		}
+		// Error is the fixed failure alternative; a success value supplies
+		// evidence for the inner parameters without an explicit Result tag.
+		if implementsErrorType(got, structs) {
+			return true, nil
+		}
+		return true, bind(t.InnerType, got)
+	case *ast.NullableTypeExpression:
+		// Nil is the fixed failure alternative and supplies no evidence for
+		// the inner parameters. The completed signature still validates them.
+		if got.kind == kindNil {
+			return true, nil
+		}
+		if got.kind == kindOption && got.elem != nil {
+			return true, bind(t.InnerType, *got.elem)
+		}
+		return true, bind(t.InnerType, got)
+	case *ast.FunctionTypeExpression:
+		if got.kind == kindFunc {
+			shape := functionShape(got)
+			if len(t.ParamTypes) != len(shape.params) {
+				return true, fmt.Errorf("function argument has the wrong parameter count")
+			}
+			for i, expr := range t.ParamTypes {
+				if err := bind(expr, shape.params[i]); err != nil {
+					return true, err
+				}
+			}
+			return true, bind(t.ReturnType, shape.ret)
+		}
+	case *ast.GenericTypeExpression:
+		name, ok := typeNameOf(t.Base)
+		if !ok {
+			return false, nil
+		}
+		var args []valType
+		if template := structTemplates[name]; template != nil && template.kernelKind != kindVoid && got.elem != nil && template.kernelKind == got.kind {
+			args = []valType{*got.elem}
+		}
+		// These are language/kernel type constructors, not nominal names.
+		if args != nil {
+			// Canonical kernel identity also works through import renames.
+		} else if len(t.Arguments) == 1 && got.elem != nil &&
+			((name == "Future" && got.kind == kindFuture) ||
+				(name == "Channel" && got.kind == kindChannel) ||
+				(name == "Iterator" && got.kind == kindIter) ||
+				(name == "Array" && got.kind == kindArray)) {
+			args = []valType{*got.elem}
+		} else if tmpl := structTemplates[name]; tmpl != nil && got.kind == kindStruct {
+			layout := tmpl.specs[got.class]
+			if layout != nil {
+				args = nominalArguments(got, layout)
+			}
+		} else if tmpl := ifaces[name]; tmpl != nil && got.kind == kindInterface {
+			if layout := tmpl.specs[got.class]; layout != nil {
+				args = interfaceArguments(got, layout)
+			}
+		} else if tmpl := unionTemplates[name]; tmpl != nil {
+			if layout := allUnions[got.class]; got.kind == kindUnion && layout != nil && layout.declaration == tmpl {
+				args = unionArguments(got, layout)
+			} else {
+				return true, bindGenericUnionMember(t, tmpl, got, bound, params, structs, ifaces, subst)
+			}
+		}
+		if args == nil {
+			return false, nil
+		}
+		if len(t.Arguments) != len(args) {
+			return true, fmt.Errorf("type %s has the wrong argument count", name)
+		}
+		for i, arg := range t.Arguments {
+			if err := bind(arg, args[i]); err != nil {
+				return true, err
+			}
+		}
+		return true, nil
+	}
+	return false, nil
+}

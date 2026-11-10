@@ -1,0 +1,4 @@
+package d
+import adapterscope.defs.{Packet,Route}
+impl Route for Packet {fn route(self:Self)->String {"d"}}
+fn make()->Route {Packet {}}

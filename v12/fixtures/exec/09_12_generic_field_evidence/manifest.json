@@ -1,0 +1,10 @@
+{
+  "description": "Generic nested/array/callable fields and destructuring retain independently constrained type parameters",
+  "expect": {
+    "stdout": [
+      "29",
+      "29"
+    ],
+    "exit": 0
+  }
+}

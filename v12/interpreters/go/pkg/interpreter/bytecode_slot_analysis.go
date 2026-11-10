@@ -36,6 +36,7 @@ type bytecodeFrameLayout struct {
 	firstParamType         ast.TypeExpression // cached first parameter type for self-call inline checks/coercion
 	firstParamSimple       string             // cached simple type name for first parameter (empty for non-simple)
 	slotKinds              []bytecodeCellKind // typed-cell kind by slot after lowering finalizes locals
+	bindingTypes           map[int]ast.TypeExpression
 	hasTypedSlots          bool
 	i32RegisterFrame       bool
 	i32FrameProof          *bytecodeI32FrameProof // typechecker-backed VM-v2 eligibility metadata
@@ -55,6 +56,15 @@ func analyzeFrameLayoutWithEnv(i *Interpreter, def *ast.FunctionDefinition, env 
 
 func analyzeFrameLayoutWithEnvAndMethodSet(i *Interpreter, def *ast.FunctionDefinition, env *runtime.Environment, methodSet *runtime.MethodSet) *bytecodeFrameLayout {
 	if def == nil || def.Body == nil {
+		return nil
+	}
+	// An implicit receiver whose parameter can change needs addressable lexical
+	// storage, including captures and shadowing. Keep it in the environment until
+	// the slot frame can expose the same mutable binding.
+	if mutableImplicitParameter(def) {
+		return nil
+	}
+	if len(bytecodeLexicalMemberNames(def, env, i.runtimeInferenceFactsSnapshot())) != 0 {
 		return nil
 	}
 	// All params must be simple identifiers (no destructuring patterns).

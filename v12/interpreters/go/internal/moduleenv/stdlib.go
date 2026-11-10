@@ -1,0 +1,106 @@
+package moduleenv
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+
+	"able/interpreter-go/pkg/driver"
+)
+
+// EnsureCachedStdlib uses the same pinned source and cache for every frontend.
+// Installation is cold; successful builds only read the canonical source tree.
+func EnsureCachedStdlib() (string, error) { return ensureCachedStdlib(EnsureGitCheckout) }
+
+func InstalledStdlib() (string, error) {
+	home, err := ResolveAbleHome()
+	if err != nil {
+		return "", err
+	}
+	src := filepath.Join(home, "pkg", "src", "able", DefaultStdlibVersion, "src")
+	info, err := os.Stat(src)
+	if err != nil {
+		return "", err
+	}
+	if !info.IsDir() {
+		return "", fmt.Errorf("stdlib source %s is not a directory", src)
+	}
+	return src, nil
+}
+
+func ensureCachedStdlib(fetch func(string, string, *driver.DependencySpec) (string, string, error)) (string, error) {
+	home, err := ResolveAbleHome()
+	if err != nil {
+		return "", err
+	}
+	base := filepath.Join(home, "pkg", "src", "able")
+	target := filepath.Join(base, DefaultStdlibVersion)
+	if info, err := os.Stat(filepath.Join(target, "src")); err == nil && info.IsDir() {
+		return filepath.Join(target, "src"), nil
+	}
+	if override := LoadGlobalOverrides()[NormalizeGitURL(DefaultStdlibGitURL)]; override != "" {
+		return ResolvePackageSrcPath(override), nil
+	}
+	version, _, err := fetch(base, DefaultStdlibGitURL, &driver.DependencySpec{Git: DefaultStdlibGitURL, Tag: "v" + DefaultStdlibVersion})
+	if err != nil {
+		return "", fmt.Errorf("auto-install stdlib %s: %w", DefaultStdlibVersion, err)
+	}
+	checkout := filepath.Join(base, SanitizePathSegment(version))
+	manifest, err := driver.LoadManifest(filepath.Join(checkout, "package.yml"))
+	if err != nil {
+		return "", err
+	}
+	if manifest.Name != "able" || manifest.Version != DefaultStdlibVersion {
+		return "", fmt.Errorf("stdlib tag v%s contains package %s version %s", DefaultStdlibVersion, manifest.Name, manifest.Version)
+	}
+	staging, err := os.MkdirTemp(base, "stdlib-install-")
+	if err != nil {
+		return "", err
+	}
+	defer os.RemoveAll(staging)
+	if err := copySourceFile(filepath.Join(checkout, "package.yml"), filepath.Join(staging, "package.yml")); err != nil {
+		return "", err
+	}
+	if err := filepath.WalkDir(filepath.Join(checkout, "src"), func(path string, entry os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		rel, err := filepath.Rel(checkout, path)
+		if err != nil {
+			return err
+		}
+		dst := filepath.Join(staging, rel)
+		if entry.IsDir() {
+			return os.MkdirAll(dst, 0o755)
+		}
+		return copySourceFile(path, dst)
+	}); err != nil {
+		return "", err
+	}
+	if err := os.Rename(staging, target); err != nil {
+		// A concurrent frontend may have completed the identical pinned install.
+		if info, statErr := os.Stat(filepath.Join(target, "src")); statErr != nil || !info.IsDir() {
+			return "", err
+		}
+	}
+	return filepath.Join(target, "src"), nil
+}
+
+func copySourceFile(src, dst string) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	out, err := os.Create(dst)
+	if err != nil {
+		return err
+	}
+	_, copyErr := io.Copy(out, in)
+	closeErr := out.Close()
+	if copyErr != nil {
+		return copyErr
+	}
+	return closeErr
+}

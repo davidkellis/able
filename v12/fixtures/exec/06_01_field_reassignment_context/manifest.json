@@ -1,0 +1,10 @@
+{
+  "description": "field reassignments preserve array and function result contexts",
+  "expect": {
+    "stdout": [
+      "255",
+      "254"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,23 @@
+package exec_07_05_bound_callable_values
+
+struct Counter {value:i32}
+methods Counter {
+ fn inc(self:Self)->i32 {self.value+1}
+ fn add(self:Self,a:i32,b:i32)->i32 {self.value+a+b}
+ fn replace(self:Self,value:i32)->Self {Counter {value:value}}
+}
+interface Add {fn add(self:Self,a:i32,b:i32)->i32}
+struct Other {value:i32}
+impl Add for Other {fn add(self:Self,a:i32,b:i32)->i32 {self.value+a+b}}
+struct Box T {value:T}
+methods Box T {fn keep<U>(self:Self,ignored:U)->T {self.value}}
+fn append(value:String,suffix:String)->String {value+suffix}
+fn main(){
+ counter:=Counter {value:9};original:=counter;read:=counter.inc;add:=counter.add
+ counter=Counter {value:100};print(read());print(add(1,2))
+ original.value=20;print(read());partial:=original.add(3);print(partial(4))
+ replace:=original.replace;print(replace(5).value)
+ view:Add:=Other {value:30};via:=view.add;print(via(1,2));vp:=view.add(4);print(vp(5))
+ text:="hello";suffix:=text.append;text="changed";print(suffix("!"))
+ box:=Box String {value:"boxed"};keep:i32->String:=box.keep;print(keep(1))
+}

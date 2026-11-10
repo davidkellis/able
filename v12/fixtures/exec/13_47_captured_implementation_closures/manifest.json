@@ -1,0 +1,22 @@
+{
+  "description": "Private captured interface dictionaries and generic methods retain lexical package scope, nested constrained types and mutable aliases across independent closures, transparent completions and caller-prepared tasks",
+  "expect": {
+    "stdout": [
+      "7",
+      "1",
+      "11",
+      "text",
+      "7",
+      "false",
+      "11",
+      "void",
+      "11",
+      "missing",
+      "11",
+      "false",
+      "11"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

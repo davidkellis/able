@@ -1,0 +1,24 @@
+interface Read {fn read(self:Self)->i64}
+struct First {value:i64}
+struct Second {value:i64}
+struct Missing {}
+impl Read for First {fn read(self:Self)->i64 {self.value}}
+impl Read for Second {fn read(self:Self)->i64 {self.value}}
+fn step(count:i64)->i64 {
+  first:=First {value:0_i64};second:=Second {value:0_i64}
+  h:=__able_channel_new(3)
+  __able_channel_send(h,first);__able_channel_send(h,second);__able_channel_send(h,Missing {})
+  left:=__able_channel_receive(h);right:=__able_channel_receive(h);absent:=__able_channel_receive(h)
+  __able_channel_close(h)
+  index:=0_i64;total:=0_i64
+  while index < count {
+    first.value=index;second.value=index+1_i64
+    selected:=if index%3_i64==0_i64 {left} else {if index%3_i64==1_i64 {right} else {absent}}
+    dyn.as_interface(selected,Read) match {
+      case view:Read=>total+=view.read(),
+      case nil=>total+=2_i64
+    }
+    index+=1_i64
+  }
+  total
+}

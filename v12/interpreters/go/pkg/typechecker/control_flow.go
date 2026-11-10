@@ -47,13 +47,17 @@ func (c *Checker) checkForLoop(env *Environment, loop *ast.ForLoop) ([]Diagnosti
 
 	iterDiags, iterableType := c.checkExpression(env, loop.Iterable)
 	diags = append(diags, iterDiags...)
-	elementType, ok := iterableElementType(iterableType)
+	elementType, ok, iterableDetail := c.checkedIterableElement(iterableType)
 	if !ok {
 		if iterableType == nil || isUnknownType(iterableType) {
 			elementType = UnknownType{}
 		} else {
+			message := fmt.Sprintf("typechecker: for-loop iterable must be array, range, String, or iterator, got %s", typeName(iterableType))
+			if iterableDetail != "" {
+				message = iterableDetail
+			}
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: for-loop iterable must be array, range, String, or iterator, got %s", typeName(iterableType)),
+				Message: message,
 				Node:    loop.Iterable,
 			})
 			elementType = UnknownType{}

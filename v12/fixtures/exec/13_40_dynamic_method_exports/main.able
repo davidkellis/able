@@ -1,0 +1,23 @@
+fn main()->void{
+  p:=dyn.def_package("fixtures.method_exports")or{e=>raise e}
+  p.def("struct Box T{base:T};methods Box T{fn echo<U>(self:Self,value:U)->U{value};fn empty<U>(self:Self)->Array U{[]}};fn make()->Box i64{Box{base:11_i64}}")or{e=>raise e}
+  dynimport fixtures.method_exports.{make,echo,empty}
+  box:=make()
+  print(echo<i64>(box,7))
+  print(box.echo<String>("text"))
+  print(box?.echo<bool>(false))
+  saved:=box.echo
+  print(saved<i64>(9))
+  task:=spawn saved<i64>(do{print("argument");13})
+  print(task.value()or{e=>raise e})
+  empty_task:Future(Array i64):=spawn box.empty<i64>()
+  print((empty_task.value()or{e=>raise e}).len())
+  p.def("methods Box T{fn echo<U>(self:Self,value:U)->i64{107_i64}}")or{e=>raise e}
+  print(saved<i64>(7))
+  print(box.echo<i64>(7))
+  for unused in [true,false]{
+    task:=spawn saved<i64>(7)
+    print(task.value()or{e=>raise e})
+    p.def("methods Box T{fn echo<U>(self:Self,value:U)->i64{109_i64}}")or{e=>raise e}
+  }
+}

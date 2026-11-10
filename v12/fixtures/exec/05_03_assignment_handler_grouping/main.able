@@ -1,0 +1,17 @@
+package assignment_handler_grouping
+
+fn mark(n:i64)->i64 {print(n);n}
+
+fn main() {
+  value:?i64:=1_i64
+  print((value=nil) or {41_i64})
+  print(value)
+  value=nil or {42_i64}
+  print(value)
+  values:Array i64:=[7_i64]
+  print((values[0]=8_i64) or {-1_i64})
+  print((values[9]=mark(12)) or {err=>err.message()})
+  print(values[0] or {-1_i64})
+  print(((values[9]+=mark(13))) or {err=>err.message()})
+  print(values[0] or {-1_i64})
+}

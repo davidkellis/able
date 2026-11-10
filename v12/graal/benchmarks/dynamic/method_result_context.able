@@ -1,0 +1,14 @@
+struct Packet T {value:T}
+struct Maker T {value:T}
+methods Maker T {
+  fn transform<U>(self:Self,apply:T->U)->Packet U {
+    Packet U {value:apply(self.value)}
+  }
+}
+fn make(n:i64)->Packet i64 {Maker i64 {value:n}.transform({value=>value+1})}
+fn step(n:i64)->i64 {
+  packet:=make(n)
+  alias:=packet
+  alias.value=alias.value+1
+  packet.value+n
+}

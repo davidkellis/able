@@ -1,0 +1,7 @@
+{
+  "description": "Uncontextualized dynamic calls preserve actual results across rescue joins, shape replacement, unit/nil, safe callable members and Future handles",
+  "expect": {
+    "stdout": ["true", "false", "true", "13", "true", "true", "absent", "nil", "argument", "7", "21", "23"],
+    "exit": 0
+  }
+}

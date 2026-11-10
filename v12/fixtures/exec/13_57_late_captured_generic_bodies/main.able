@@ -1,0 +1,10 @@
+package main
+import captured_late.defs.{Lens}
+dynimport captured_late.api.{make}
+dynimport captured_late.consumer.{later}
+fn main()->void {
+ first:Lens:=make();print(first.read())
+ consumer:=dyn.def_package("captured_late.consumer") or {err=>raise err}
+ consumer.def("import captured_late.defs.{Lens};dynimport captured_late.api.{make};fn secret()->i64 {999_i64};fn advance(amount:i64)->i64 {999_i64};fn later()->i64 {value:Lens:=make();print(value.bump(false,2_i64));print(value.bump(\"text\",3_i64));print(value.bump(1_i32,1_i64));print(value.inspect(false));value.inspect(\"text\")}") or {err=>raise err}
+ result:i64:=later();print(result);print(first.read())
+}

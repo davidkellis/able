@@ -1,0 +1,4 @@
+package contracts
+struct IteratorEnd {}
+interface Iterator T {fn next(self:Self)->T|IteratorEnd;fn close(self:Self)->void}
+interface Iterable T {fn iterator(self:Self)->Iterator T}

@@ -1,0 +1,26 @@
+package exec_04_02_wide_integer_value_boundaries
+
+struct Box T {value:T}
+interface Value for T {fn value(self:Self)->Self}
+impl Value for i128 {fn value(self:Self)->Self {self}}
+fn identity<T>(value:T)->T {value}
+fn widened(value:i64)->i128 {value}
+fn doubled(value:i128)->i128 {value+value}
+fn main() {
+  a:i128:=18446744073709551616
+  print(a);print(doubled(a));print(widened(-1_i64))
+  print(18446744073709551615_u64+(-1_i32))
+  print(identity(a));print(Box {value:a}.value)
+  values:Array i128:=[a,-1_i128]
+  values[1]=values[0]!+7
+  print(values[1]!)
+  view:Value:=a
+  print(view.value() match {case value:i128=>value,case _=>0_i128})
+  task:=spawn {a+3}
+  print(task.value() or {0_i128})
+  read:()->i128:=fn()->i128 {a}
+  a=a+4
+  print(read())
+  value:i128|String:=a
+  print(value match {case x:i128=>x,case _=>0_i128})
+}

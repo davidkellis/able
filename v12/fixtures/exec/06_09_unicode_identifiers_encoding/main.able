@@ -1,0 +1,14 @@
+package exec_06_09_unicode_identifiers_encoding
+
+struct Σ {𐐀:i32}
+
+fn λ(κόσμος:i32)->i32 {κόσμος+1}
+fn looped(n:i64)->i64 {n+2}
+
+fn main() -> void {
+  Ⅷ:=Σ {𐐀:4}
+  print(λ(Ⅷ.𐐀))
+  task:=spawn looped(40)
+  print(task.value())
+  print("é\u0000😀")
+}

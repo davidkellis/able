@@ -1,0 +1,17 @@
+{
+  "description": "08 13 truthy option guards",
+  "expect": {
+    "stdout": [
+      "1",
+      "0",
+      "3",
+      "0",
+      "4",
+      "-1",
+      "0",
+      "7",
+      "4"
+    ],
+    "exit": 0
+  }
+}

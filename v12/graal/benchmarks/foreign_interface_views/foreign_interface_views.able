@@ -1,0 +1,21 @@
+package main
+import benchforeign.defs.{Counter}
+fn install()->!i64 {
+  pkg:=dyn.def_package("benchforeign.provider")!
+  pkg.def("import benchforeign.defs.{Counter};struct Cell {value:i64};impl Counter for Cell {fn bump(self:Self,delta:i64)->i64 {self.value+=delta;self.value}};fn send(h:i64)->i64 {__able_channel_send(h,Cell {value:0_i64});0_i64}")!
+  0_i64
+}
+fn run(count:i64)->i64 {
+  dynimport benchforeign.provider.{send}
+  h:=__able_channel_new(1)
+  send(h)
+  view:=dyn.as_interface(__able_channel_receive(h),Counter) or {raise "missing Counter"}
+  __able_channel_close(h)
+  index:=0_i64;total:=0_i64
+  while index < count {
+    total+=view.bump(index%3_i64)
+    index+=1_i64
+  }
+  total
+}
+fn main() {}

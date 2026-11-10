@@ -489,8 +489,12 @@ func (vm *bytecodeVM) execCallMemberStructCallableField(instr bytecodeInstructio
 		return nil, false, nil
 	}
 	callee, ok := structNamedFieldValue(receiver, instr.name)
-	if !ok || !isCallableRuntimeValue(callee) {
+	if !ok {
 		return nil, false, nil
+	}
+	callee, callable, err := vm.interp.callableFieldValue(callee)
+	if !callable || err != nil {
+		return nil, err != nil, err
 	}
 	if target, ok := bytecodeResolveExactNativeCallTarget(callee, instr.argCount); ok {
 		if vm.interp != nil {
@@ -501,7 +505,7 @@ func (vm *bytecodeVM) execCallMemberStructCallableField(instr bytecodeInstructio
 		newProg, finishErr := vm.execAndFinishExactNativeCall(target, args, callNode)
 		return newProg, true, finishErr
 	}
-	if newProg, err := vm.tryInlineMemberCallableFromStack(callee, receiver, argBase, instr.argCount, receiverIndex, callNode, currentProgram); err != nil {
+	if newProg, err := vm.tryInlineCallFromStack(callee, argBase, instr.argCount, receiverIndex, callNode, currentProgram); err != nil {
 		return nil, true, err
 	} else if newProg != nil {
 		if vm.interp != nil {

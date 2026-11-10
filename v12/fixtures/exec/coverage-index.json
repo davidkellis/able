@@ -1,2483 +1,561 @@
 [
-  {
-    "id": "exec/15_01_program_entry_hello_world",
-    "status": "seeded",
-    "spec_sections": [
-      "15.1",
-      "15.6",
-      "6.6"
-    ],
-    "focus": "program entry, print output, implicit void main"
-  },
-  {
-    "id": "exec/15_02_entry_args_signature",
-    "status": "seeded",
-    "spec_sections": [
-      "15.2"
-    ],
-    "focus": "main signature with explicit void and os.args access"
-  },
-  {
-    "id": "exec/15_03_exit_status_return_value",
-    "status": "seeded",
-    "spec_sections": [
-      "15.3"
-    ],
-    "focus": "os.exit sets exit status and stops execution"
-  },
-  {
-    "id": "exec/15_04_background_work_flush",
-    "status": "seeded",
-    "spec_sections": [
-      "15.4"
-    ],
-    "focus": "background tasks are not awaited at program exit"
-  },
-  {
-    "id": "exec/16_01_host_interop_inline_extern",
-    "status": "seeded",
-    "spec_sections": [
-      "16"
-    ],
-    "focus": "extern host function bodies bind to native handlers"
-  },
-  {
-    "id": "exec/08_02_numeric_sum_loop",
-    "status": "seeded",
-    "spec_sections": [
-      "6.1",
-      "6.3",
-      "8.2.2"
-    ],
-    "focus": "integer literals, arithmetic, accumulation in for-range loop"
-  },
-  {
-    "id": "exec/08_02_bytecode_loop_basics",
-    "status": "seeded",
-    "spec_sections": [
-      "8.2.1",
-      "8.2.2",
-      "8.2.4"
-    ],
-    "focus": "bytecode-friendly while and for loops with continue"
-  },
-  {
-    "id": "exec/08_02_while_continue_break",
-    "status": "seeded",
-    "spec_sections": [
-      "8.2.1",
-      "8.2.4"
-    ],
-    "focus": "while loop condition checks with continue skipping and break exiting"
-  },
-  {
-    "id": "exec/08_02_loop_expression_break_value",
-    "status": "seeded",
-    "spec_sections": [
-      "8.2.3",
-      "8.3.5"
-    ],
-    "focus": "loop expression yields break payloads or nil for bare breaks"
-  },
-  {
-    "id": "exec/08_02_range_inclusive_exclusive",
-    "status": "seeded",
-    "spec_sections": [
-      "8.2.5"
-    ],
-    "focus": "inclusive/exclusive range iteration with ascending and descending bounds"
-  },
-  {
-    "id": "exec/08_03_breakpoint_nonlocal_jump",
-    "status": "seeded",
-    "spec_sections": [
-      "8.3"
-    ],
-    "focus": "breakpoint returns labeled break payloads from nested blocks"
-  },
-  {
-    "id": "exec/06_07_iterator_pipeline",
-    "status": "seeded",
-    "spec_sections": [
-      "6.1.8",
-      "6.3",
-      "6.4"
-    ],
-    "focus": "generator literal yield/next protocol and pipeline operator"
-  },
-  {
-    "id": "exec/08_01_union_match_basic",
-    "status": "seeded",
-    "spec_sections": [
-      "6.6",
-      "4.6",
-      "8.1.2"
-    ],
-    "focus": "union match ordering with wildcard fallback"
-  },
-  {
-    "id": "exec/08_01_error_exhaustiveness_open_set",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.7",
-      "8.1.2",
-      "10.3.4",
-      "11.3.2"
-    ],
-    "focus": "open Error coverage, typed catch-alls, guarded refutability, and partial rescue re-propagation"
-  },
-  {
-    "id": "exec/08_01_control_flow_fizzbuzz",
-    "status": "seeded",
-    "spec_sections": [
-      "8.1.1",
-      "8.2.2",
-      "6.3"
-    ],
-    "focus": "if/elsif/else branching with inclusive range iteration"
-  },
-  {
-    "id": "exec/08_01_bytecode_if_indexing",
-    "status": "seeded",
-    "spec_sections": [
-      "8.1.1",
-      "8.2.2",
-      "6.8"
-    ],
-    "focus": "bytecode-friendly if/elsif/else with array/map index assignment"
-  },
-  {
-    "id": "exec/08_01_if_truthiness_value",
-    "status": "seeded",
-    "spec_sections": [
-      "8.1.1",
-      "6.11"
-    ],
-    "focus": "if/elsif truthiness evaluation, branch values, and nil when no else"
-  },
-  {
-    "id": "exec/08_01_bytecode_match_basic",
-    "status": "seeded",
-    "spec_sections": [
-      "8.1.2"
-    ],
-    "focus": "bytecode-friendly match with literals, guards, and wildcard"
-  },
-  {
-    "id": "exec/08_01_bytecode_match_subject",
-    "status": "seeded",
-    "spec_sections": [
-      "8.1.2"
-    ],
-    "focus": "bytecode-friendly match subject evaluated once"
-  },
-  {
-    "id": "exec/08_01_match_guards_exhaustiveness",
-    "status": "seeded",
-    "spec_sections": [
-      "8.1.2"
-    ],
-    "focus": "match guards fall through to defaults and error on non-exhaustive coverage"
-  },
-  {
-    "id": "exec/11_03_raise_exit_unhandled",
-    "status": "seeded",
-    "spec_sections": [
-      "11.3"
-    ],
-    "focus": "uncaught raise terminates with non-zero exit"
-  },
-  {
-    "id": "exec/11_03_bytecode_rescue_basic",
-    "status": "seeded",
-    "spec_sections": [
-      "11.3"
-    ],
-    "focus": "bytecode-friendly rescue handles raise with wildcard"
-  },
-  {
-    "id": "exec/11_03_bytecode_ensure_basic",
-    "status": "seeded",
-    "spec_sections": [
-      "11.3"
-    ],
-    "focus": "bytecode-friendly ensure runs after success"
-  },
-  {
-    "id": "exec/11_03_rescue_ensure",
-    "status": "seeded",
-    "spec_sections": [
-      "11.3"
-    ],
-    "focus": "rescue before ensure with side effects preserved"
-  },
-  {
-    "id": "exec/11_03_rescue_rethrow_standard_errors",
-    "status": "seeded",
-    "spec_sections": [
-      "11.3"
-    ],
-    "focus": "standard arithmetic/index errors rescued, rethrown, and ensured"
-  },
-  {
-    "id": "exec/12_05_concurrency_channel_ping_pong",
-    "status": "seeded",
-    "spec_sections": [
-      "12.5"
-    ],
-    "focus": "channel send/receive, close returning nil to consumer"
-  },
-  {
-    "id": "exec/12_01_bytecode_spawn_basic",
-    "status": "seeded",
-    "spec_sections": [
-      "12.2"
-    ],
-    "focus": "bytecode-friendly spawn with future.value()"
-  },
-  {
-    "id": "exec/12_01_bytecode_await_default",
-    "status": "seeded",
-    "spec_sections": [
-      "12.6"
-    ],
-    "focus": "bytecode-friendly await default arm"
-  },
-  {
-    "id": "exec/12_02_async_spawn_combo",
-    "status": "seeded",
-    "spec_sections": [
-      "12.2",
-      "12.3",
-      "12.6"
-    ],
-    "focus": "spawn task scheduling, cancellation, fairness, and await integration"
-  },
-  {
-    "id": "exec/12_02_future_fairness_cancellation",
-    "status": "seeded",
-    "spec_sections": [
-      "12.2.5"
-    ],
-    "focus": "future_yield fairness, future_cancelled, and future_flush draining"
-  },
-  {
-    "id": "exec/12_03_spawn_future_status_error",
-    "status": "seeded",
-    "spec_sections": [
-      "12.3"
-    ],
-    "focus": "future status/value memoization and error propagation"
-  },
-  {
-    "id": "exec/12_04_future_handle_value_view",
-    "status": "seeded",
-    "spec_sections": [
-      "12.4"
-    ],
-    "focus": "future handle vs value view, error propagation, and cancellation"
-  },
-  {
-    "id": "exec/12_05_mutex_lock_unlock",
-    "status": "seeded",
-    "spec_sections": [
-      "12.5"
-    ],
-    "focus": "mutex lock/unlock and helper usage"
-  },
-  {
-    "id": "exec/12_06_await_fairness_cancellation",
-    "status": "seeded",
-    "spec_sections": [
-      "12.6"
-    ],
-    "focus": "await fairness, default arm, and cancellation"
-  },
-  {
-    "id": "exec/12_07_channel_mutex_error_types",
-    "status": "seeded",
-    "spec_sections": [
-      "12.7"
-    ],
-    "focus": "channel/mutex error structs surfaced via err.value"
-  },
-  {
-    "id": "exec/12_08_blocking_io_concurrency",
-    "status": "seeded",
-    "spec_sections": [
-      "12.2.5",
-      "16.4"
-    ],
-    "focus": "blocking io reads suspend only the current task while peers continue"
-  },
-  {
-    "id": "exec/12_09_nested_spawn_native_context",
-    "status": "seeded",
-    "spec_sections": [
-      "12.2",
-      "12.3",
-      "12.5"
-    ],
-    "focus": "nested spawn preserves future results while tasks call native channel helpers"
-  },
-  {
-    "id": "exec/12_10_shared_reference_happens_before",
-    "status": "seeded",
-    "spec_sections": [
-      "12.1.1",
-      "12.3",
-      "12.5"
-    ],
-    "focus": "channel alias identity and Future completion publish live nominal field mutations"
-  },
-  {
-    "id": "exec/09_04_methods_ufcs_basics",
-    "status": "seeded",
-    "spec_sections": [
-      "7.4",
-      "9",
-      "10"
-    ],
-    "focus": "method call syntax, UFCS, inherent vs interface dispatch"
-  },
-  {
-    "id": "exec/09_05_method_set_generics_where",
-    "status": "seeded",
-    "spec_sections": [
-      "9.5"
-    ],
-    "focus": "method-set generic parameters and where-clause enforcement on instance and UFCS calls"
-  },
-  {
-    "id": "exec/10_01_interface_defaults_composites",
-    "status": "seeded",
-    "spec_sections": [
-      "10.1"
-    ],
-    "focus": "interface defaults, implicit vs explicit Self, and composite aliases"
-  },
-  {
-    "id": "exec/10_02_impl_specificity_named_overrides",
-    "status": "seeded",
-    "spec_sections": [
-      "10.2.1-10.2.5"
-    ],
-    "focus": "impl specificity ordering, named impl disambiguation, and HKT target dispatch"
-  },
-  {
-    "id": "exec/10_02_impl_where_clause",
-    "status": "seeded",
-    "spec_sections": [
-      "10.2.1",
-      "4.1.5"
-    ],
-    "focus": "impl-level where clauses apply to method bodies without duplicating method constraints"
-  },
-  {
-    "id": "exec/13_02_packages_visibility_diag",
-    "status": "seeded",
-    "spec_sections": [
-      "13.2-13.5"
-    ],
-    "focus": "package imports, private type/impl visibility errors"
-  },
-  {
-    "id": "exec/13_03_package_config_prelude",
-    "status": "seeded",
-    "spec_sections": [
-      "13.3"
-    ],
-    "focus": "package.yml root name selection and package-scope preludes"
-  },
-  {
-    "id": "exec/13_04_import_alias_selective_dynimport",
-    "status": "seeded",
-    "spec_sections": [
-      "13.4"
-    ],
-    "focus": "import aliases, selective renames, and dynimport package bindings"
-  },
-  {
-    "id": "exec/13_05_dynimport_interface_dispatch",
-    "status": "seeded",
-    "spec_sections": [
-      "13.4",
-      "10.3.4"
-    ],
-    "focus": "dynimported packages return interface-typed values with working dispatch"
-  },
-  {
-    "id": "exec/13_06_stdlib_package_resolution",
-    "status": "seeded",
-    "spec_sections": [
-      "13.6"
-    ],
-    "focus": "stdlib able.* packages resolve via bundled roots without extra search paths"
-  },
-  {
-    "id": "exec/13_07_search_path_env_override",
-    "status": "seeded",
-    "spec_sections": [
-      "13.7"
-    ],
-    "focus": "ABLE_MODULE_PATHS injects roots for static imports and dynimport"
-  },
-  {
-    "id": "exec/13_08_static_interface_dictionary_capture",
-    "status": "seeded",
-    "spec_sections": [
-      "10.3.4",
-      "13.4",
-      "13.5"
-    ],
-    "focus": "static-imported factories retain the dictionary captured for a private concrete implementation"
-  },
-  {
-    "id": "exec/13_09_qualified_interface_identity",
-    "status": "seeded",
-    "spec_sections": [
-      "10.3.4",
-      "13.4",
-      "13.5"
-    ],
-    "focus": "imported interface identity remains package-qualified through return, cast, parameter coercion, and dispatch despite a kernel short-name collision"
-  },
-  {
-    "id": "exec/13_10_static_interface_distinct_dictionary_capture",
-    "status": "seeded",
-    "spec_sections": [
-      "10.3.4",
-      "13.4",
-      "13.5"
-    ],
-    "focus": "separate static upcasts retain distinct private implementation dictionaries for one interface and concrete type"
-  },
-  {
-    "id": "exec/04_07_02_alias_generic_substitution",
-    "status": "seeded",
-    "spec_sections": [
-      "4.7.2"
-    ],
-    "focus": "generic alias substitution/inference through chains and nested arguments"
-  },
-  {
-    "id": "exec/04_07_03_alias_scope_visibility_imports",
-    "status": "seeded",
-    "spec_sections": [
-      "4.7.3",
-      "13.4"
-    ],
-    "focus": "alias export/import visibility with selective vs qualified access"
-  },
-  {
-    "id": "exec/04_07_04_alias_methods_impls_interaction",
-    "status": "seeded",
-    "spec_sections": [
-      "4.7.4",
-      "9",
-      "14.1.6"
-    ],
-    "focus": "alias-attached methods and impls dispatching via the underlying type"
-  },
-  {
-    "id": "exec/04_07_05_alias_recursion_termination",
-    "status": "seeded",
-    "spec_sections": [
-      "4.7.5"
-    ],
-    "focus": "recursive alias allowed through nominal indirection; direct cycles rejected"
-  },
-  {
-    "id": "exec/04_07_06_alias_reexport_methods_impls",
-    "status": "seeded",
-    "spec_sections": [
-      "4.7.4",
-      "13.4"
-    ],
-    "focus": "private alias methods/impls remain visible when the underlying type is re-exported"
-  },
-  {
-    "id": "exec/05_00_mutability_declaration_vs_assignment",
-    "status": "seeded",
-    "spec_sections": [
-      "5.0",
-      "5.1"
-    ],
-    "focus": "declaring vs reassigning bindings and shared mutation across aliases"
-  },
-  {
-    "id": "exec/05_02_identifier_wildcard_typed_patterns",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.1",
-      "5.2.2",
-      "5.2.7"
-    ],
-    "focus": "identifier vs wildcard patterns with inline type annotations in destructuring"
-  },
-  {
-    "id": "exec/05_02_struct_pattern_rename_typed",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.3"
-    ],
-    "focus": "struct pattern rename operator with inline type annotations and nesting"
-  },
-  {
-    "id": "exec/05_02_array_nested_patterns",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.5",
-      "5.2.6"
-    ],
-    "focus": "array and nested destructuring with rest bindings"
-  },
-  {
-    "id": "exec/05_03_assignment_evaluation_order",
-    "status": "seeded",
-    "spec_sections": [
-      "5.3",
-      "5.3.1"
-    ],
-    "focus": "assignment evaluates RHS once before binding compound patterns"
-  },
-  {
-    "id": "exec/05_03_bytecode_assignment_patterns",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.3",
-      "5.2.5",
-      "5.2.7",
-      "5.3.1"
-    ],
-    "focus": "bytecode-friendly pattern assignments and identifier compound assignments"
-  },
-  {
-    "id": "exec/06_01_literals_array_map_inference",
-    "status": "seeded",
-    "spec_sections": [
-      "6.1.7",
-      "6.1.8"
-    ],
-    "focus": "array literal inference with nested arrays maintaining element typing"
-  },
-  {
-    "id": "exec/06_01_compiler_array_struct_literal",
-    "status": "seeded",
-    "spec_sections": [
-      "6.1.7",
-      "6.1.8",
-      "4.5.2"
-    ],
-    "focus": "compiler handles array literals with struct elements"
-  },
-  {
-    "id": "exec/06_01_compiler_struct_update",
-    "status": "seeded",
-    "spec_sections": [
-      "4.5.2"
-    ],
-    "focus": "compiler handles named struct functional updates"
-  },
-  {
-    "id": "exec/06_01_compiler_struct_positional",
-    "status": "seeded",
-    "spec_sections": [
-      "4.5.3"
-    ],
-    "focus": "compiler handles positional struct literals and index access"
-  },
-  {
-    "id": "exec/06_01_compiler_map_literal",
-    "status": "seeded",
-    "spec_sections": [
-      "6.1.8",
-      "6.8"
-    ],
-    "focus": "compiler handles map literals with explicit entries"
-  },
-  {
-    "id": "exec/06_01_compiler_map_literal_spread",
-    "status": "seeded",
-    "spec_sections": [
-      "6.1.8",
-      "6.8"
-    ],
-    "focus": "compiler handles map literal spread with overrides"
-  },
-  {
-    "id": "exec/06_01_compiler_map_literal_typed",
-    "status": "seeded",
-    "spec_sections": [
-      "6.1.8",
-      "5.3"
-    ],
-    "focus": "compiler handles typed HashMap literals"
-  },
-  {
-    "id": "exec/06_01_compiler_index_statement",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2",
-      "6.8"
-    ],
-    "focus": "compiler evaluates index expressions as statements"
-  },
-  {
-    "id": "exec/06_01_compiler_index_assignment",
-    "status": "seeded",
-    "spec_sections": [
-      "5.3",
-      "5.3.1",
-      "6.3.2",
-      "6.8"
-    ],
-    "focus": "compiler mutates array elements via index assignment"
-  },
-  {
-    "id": "exec/06_01_compiler_index_assignment_value",
-    "status": "seeded",
-    "spec_sections": [
-      "5.3",
-      "5.3.1",
-      "6.3.2",
-      "6.8"
-    ],
-    "focus": "compiler preserves assignment expression value for index updates"
-  },
-  {
-    "id": "exec/06_01_compiler_member_assignment",
-    "status": "seeded",
-    "spec_sections": [
-      "5.3",
-      "5.3.1",
-      "4.5.2"
-    ],
-    "focus": "compiler mutates struct fields via member assignment"
-  },
-  {
-    "id": "exec/06_01_compiler_division_ops",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2"
-    ],
-    "focus": "compiler handles /, //, and % with Euclidean semantics"
-  },
-  {
-    "id": "exec/06_01_compiler_division_by_zero",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2"
-    ],
-    "focus": "compiler raises DivisionByZeroError for zero division"
-  },
-  {
-    "id": "exec/06_01_compiler_bitwise_shift",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2"
-    ],
-    "focus": "compiler handles bitwise operators and shifts"
-  },
-  {
-    "id": "exec/06_01_compiler_shift_out_of_range",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2"
-    ],
-    "focus": "compiler raises shift out of range errors"
-  },
-  {
-    "id": "exec/06_01_compiler_divmod",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2"
-    ],
-    "focus": "compiler handles /% div-mod struct results"
-  },
-  {
-    "id": "exec/06_01_compiler_divmod_overflow",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2"
-    ],
-    "focus": "compiler raises integer overflow errors for div-mod edge cases"
-  },
-  {
-    "id": "exec/06_01_compiler_integer_overflow",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2"
-    ],
-    "focus": "compiler raises integer overflow errors for addition"
-  },
-  {
-    "id": "exec/06_01_compiler_integer_overflow_sub",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2"
-    ],
-    "focus": "compiler raises integer overflow errors for subtraction"
-  },
-  {
-    "id": "exec/06_01_compiler_integer_overflow_mul",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2"
-    ],
-    "focus": "compiler raises integer overflow errors for multiplication"
-  },
-  {
-    "id": "exec/06_01_compiler_pow_overflow",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2"
-    ],
-    "focus": "compiler raises integer overflow errors for exponentiation"
-  },
-  {
-    "id": "exec/06_01_compiler_pow_negative_exponent",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2"
-    ],
-    "focus": "compiler rejects negative integer exponents"
-  },
-  {
-    "id": "exec/06_01_compiler_unary_overflow",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2"
-    ],
-    "focus": "compiler raises integer overflow for unary negation on minimum values"
-  },
-  {
-    "id": "exec/06_01_compiler_compound_assignment",
-    "status": "seeded",
-    "spec_sections": [
-      "5.3.1",
-      "6.3.2"
-    ],
-    "focus": "compiler handles compound assignments with RHS-first evaluation"
-  },
-  {
-    "id": "exec/06_01_compiler_compound_assignment_overflow",
-    "status": "seeded",
-    "spec_sections": [
-      "5.3.1",
-      "6.3.2"
-    ],
-    "focus": "compiler raises integer overflow errors for compound assignments"
-  },
-  {
-    "id": "exec/06_01_compiler_dynamic_member_compound",
-    "status": "seeded",
-    "spec_sections": [
-      "5.3.1",
-      "4.5.2"
-    ],
-    "focus": "compiler handles dynamic compound member assignment"
-  },
-  {
-    "id": "exec/06_01_compiler_dynamic_member_access",
-    "status": "seeded",
-    "spec_sections": [
-      "4.5.2"
-    ],
-    "focus": "compiler handles runtime member access"
-  },
-  {
-    "id": "exec/06_01_compiler_safe_navigation",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.4"
-    ],
-    "focus": "compiler handles safe navigation with nil short-circuiting"
-  },
-  {
-    "id": "exec/06_01_compiler_breakpoint",
-    "status": "seeded",
-    "spec_sections": [
-      "8.3"
-    ],
-    "focus": "compiler lowers breakpoint with labeled breaks"
-  },
-  {
-    "id": "exec/06_01_compiler_placeholder_lambda",
-    "status": "seeded",
-    "spec_sections": [
-      "7.5",
-      "7.6.3"
-    ],
-    "focus": "compiler lowers placeholder lambdas for partial application"
-  },
-  {
-    "id": "exec/06_01_compiler_pipe",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2"
-    ],
-    "focus": "compiler lowers pipe operators with callable RHS"
-  },
-  {
-    "id": "exec/06_01_compiler_if_block_exprs",
-    "status": "seeded",
-    "spec_sections": [
-      "6.2",
-      "6.5",
-      "8.1.1"
-    ],
-    "focus": "compiler handles if/do expressions in value positions"
-  },
-  {
-    "id": "exec/06_01_compiler_loops",
-    "status": "seeded",
-    "spec_sections": [
-      "8.2.1",
-      "8.2.3",
-      "8.3.5"
-    ],
-    "focus": "compiler lowers while loops and loop expressions"
-  },
-  {
-    "id": "exec/06_01_compiler_for_loop",
-    "status": "seeded",
-    "spec_sections": [
-      "8.2.2",
-      "8.2.5"
-    ],
-    "focus": "compiler lowers for loops over arrays and ranges"
-  },
-  {
-    "id": "exec/06_01_compiler_for_loop_pattern",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.5",
-      "5.3",
-      "8.2.2"
-    ],
-    "focus": "compiler lowers for loops with pattern destructuring"
-  },
-  {
-    "id": "exec/06_01_compiler_for_loop_pattern_mismatch",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.5",
-      "5.3",
-      "8.2.2"
-    ],
-    "focus": "compiler errors on for-loop pattern mismatches"
-  },
-  {
-    "id": "exec/06_01_compiler_for_loop_struct_pattern",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.3",
-      "5.2.4",
-      "5.3",
-      "8.2.2"
-    ],
-    "focus": "compiler lowers for loops with struct pattern destructuring"
-  },
-  {
-    "id": "exec/06_01_compiler_for_loop_pattern_guard",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.5",
-      "8.1.2",
-      "8.2.2"
-    ],
-    "focus": "compiler lowers for loops with pattern bindings used in guarded matches"
-  },
-  {
-    "id": "exec/06_01_compiler_for_loop_typed_pattern",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.1",
-      "5.3",
-      "8.2.2"
-    ],
-    "focus": "compiler lowers for loops with typed pattern bindings"
-  },
-  {
-    "id": "exec/06_01_compiler_for_loop_typed_pattern_mismatch",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.1",
-      "5.3",
-      "8.2.2"
-    ],
-    "focus": "compiler errors when for-loop typed pattern bindings mismatch"
-  },
-  {
-    "id": "exec/06_01_compiler_nullable_return",
-    "status": "seeded",
-    "spec_sections": [
-      "11.2.1",
-      "11.2.3"
-    ],
-    "focus": "compiler handles nullable return types with mixed branch values"
-  },
-  {
-    "id": "exec/06_01_compiler_union_return",
-    "status": "seeded",
-    "spec_sections": [
-      "4.6",
-      "8.1.1"
-    ],
-    "focus": "compiler handles union return types with mixed branch values"
-  },
-  {
-    "id": "exec/06_01_compiler_result_return",
-    "status": "seeded",
-    "spec_sections": [
-      "11.2.1",
-      "11.2.3"
-    ],
-    "focus": "compiler handles result return types with or-else handling"
-  },
-  {
-    "id": "exec/06_01_compiler_union_param",
-    "status": "seeded",
-    "spec_sections": [
-      "4.6",
-      "7.4"
-    ],
-    "focus": "compiler accepts union-typed parameters with primitive arguments"
-  },
-  {
-    "id": "exec/06_01_compiler_nullable_param",
-    "status": "seeded",
-    "spec_sections": [
-      "4.6.2",
-      "7.4"
-    ],
-    "focus": "compiler accepts nullable-typed parameters with primitive/nil arguments"
-  },
-  {
-    "id": "exec/06_01_compiler_struct_param_bridge",
-    "status": "seeded",
-    "spec_sections": [
-      "4.5.2",
-      "7.4"
-    ],
-    "focus": "compiler converts struct params/returns across the runtime bridge"
-  },
-  {
-    "id": "exec/06_01_compiler_match_patterns",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.3",
-      "5.2.5",
-      "8.1.2"
-    ],
-    "focus": "compiler matches struct and array patterns with guards"
-  },
-  {
-    "id": "exec/06_01_compiler_assignment_patterns",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.3",
-      "5.2.5",
-      "5.3"
-    ],
-    "focus": "compiler handles pattern assignments with structs and arrays"
-  },
-  {
-    "id": "exec/06_01_compiler_assignment_pattern_errors",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.5",
-      "5.3"
-    ],
-    "focus": "compiler reports runtime errors on pattern assignment mismatches"
-  },
-  {
-    "id": "exec/06_01_compiler_assignment_pattern_typed_mismatch",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.1",
-      "5.2.5",
-      "5.3"
-    ],
-    "focus": "compiler reports runtime errors on typed pattern assignment mismatches"
-  },
-  {
-    "id": "exec/06_01_compiler_assignment_pattern_rest_mismatch",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.5",
-      "5.3"
-    ],
-    "focus": "compiler reports runtime errors when rest patterns require more elements"
-  },
-  {
-    "id": "exec/06_01_compiler_assignment_pattern_struct_mismatch",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.3",
-      "5.3"
-    ],
-    "focus": "compiler reports runtime errors when struct patterns mismatch the subject type"
-  },
-  {
-    "id": "exec/06_01_compiler_assignment_pattern_positional_mismatch",
-    "status": "seeded",
-    "spec_sections": [
-      "5.2.4",
-      "5.3"
-    ],
-    "focus": "compiler reports runtime errors when positional struct patterns have mismatched arity"
-  },
-  {
-    "id": "exec/06_01_compiler_iterator_literal",
-    "status": "seeded",
-    "spec_sections": [
-      "6.7"
-    ],
-    "focus": "compiler lowers iterator literals and generator control methods"
-  },
-  {
-    "id": "exec/06_01_compiler_spawn_await",
-    "status": "seeded",
-    "spec_sections": [
-      "12.2",
-      "12.6"
-    ],
-    "focus": "compiler lowers spawn with await default arm"
-  },
-  {
-    "id": "exec/06_01_compiler_await_future",
-    "status": "seeded",
-    "spec_sections": [
-      "12.2",
-      "12.6"
-    ],
-    "focus": "compiler lowers await on future handles"
-  },
-  {
-    "id": "exec/06_01_compiler_rescue",
-    "status": "seeded",
-    "spec_sections": [
-      "11.3"
-    ],
-    "focus": "compiler lowers raise/rescue with error pattern matching"
-  },
-  {
-    "id": "exec/06_01_compiler_ensure_rethrow",
-    "status": "seeded",
-    "spec_sections": [
-      "11.3"
-    ],
-    "focus": "compiler lowers ensure and rethrow with rescue re-raising"
-  },
-  {
-    "id": "exec/06_01_compiler_ensure_error_passthrough",
-    "status": "seeded",
-    "spec_sections": [
-      "11.3"
-    ],
-    "focus": "compiler ensure runs for non-raise errors"
-  },
-  {
-    "id": "exec/06_01_compiler_raise_error_interface",
-    "status": "seeded",
-    "spec_sections": [
-      "11.3"
-    ],
-    "focus": "compiler raise uses Error.message/cause implementations"
-  },
-  {
-    "id": "exec/06_01_compiler_raise_non_error",
-    "status": "seeded",
-    "spec_sections": [
-      "11.3"
-    ],
-    "focus": "compiler raise string payload yields message text"
-  },
-  {
-    "id": "exec/06_01_compiler_or_else",
-    "status": "seeded",
-    "spec_sections": [
-      "11.2"
-    ],
-    "focus": "compiler lowers or-else and propagation"
-  },
-  {
-    "id": "exec/06_01_compiler_or_else_mixed",
-    "status": "seeded",
-    "spec_sections": [
-      "11.2"
-    ],
-    "focus": "compiler or-else supports mixed result types"
-  },
-  {
-    "id": "exec/06_01_compiler_or_else_struct_mix",
-    "status": "seeded",
-    "spec_sections": [
-      "11.2"
-    ],
-    "focus": "compiler or-else supports struct vs primitive mix"
-  },
-  {
-    "id": "exec/06_01_compiler_or_else_error_union",
-    "status": "seeded",
-    "spec_sections": [
-      "11.2"
-    ],
-    "focus": "compiler or-else handles Error-implementer unions"
-  },
-  {
-    "id": "exec/06_01_compiler_bound_method_value",
-    "status": "seeded",
-    "spec_sections": [
-      "7.4.3",
-      "9.4"
-    ],
-    "focus": "compiler handles bound method values"
-  },
-  {
-    "id": "exec/06_01_compiler_string_interpolation",
-    "status": "seeded",
-    "spec_sections": [
-      "6.6"
-    ],
-    "focus": "compiler handles string interpolation with Display conversion"
-  },
-  {
-    "id": "exec/06_01_compiler_method_call",
-    "status": "seeded",
-    "spec_sections": [
-      "7.4.3",
-      "9.4"
-    ],
-    "focus": "compiler handles method call syntax via runtime dispatch"
-  },
-  {
-    "id": "exec/06_01_compiler_string_interpolation_display",
-    "status": "seeded",
-    "spec_sections": [
-      "6.6",
-      "9.4"
-    ],
-    "focus": "compiler interpolation uses struct to_string via Display"
-  },
-  {
-    "id": "exec/06_01_compiler_type_qualified_method",
-    "status": "seeded",
-    "spec_sections": [
-      "7.4.3",
-      "9.4"
-    ],
-    "focus": "compiler handles type-qualified methods from methods blocks"
-  },
-  {
-    "id": "exec/06_01_compiler_lambda_closure",
-    "status": "seeded",
-    "spec_sections": [
-      "7.2.2",
-      "7.2.3"
-    ],
-    "focus": "compiler lowers lambda expressions with captures"
-  },
-  {
-    "id": "exec/06_01_compiler_verbose_anonymous_fn",
-    "status": "seeded",
-    "spec_sections": [
-      "7.2.1",
-      "7.2.3"
-    ],
-    "focus": "compiler lowers verbose anonymous functions with explicit returns"
-  },
-  {
-    "id": "exec/06_01_bytecode_map_spread",
-    "status": "seeded",
-    "spec_sections": [
-      "6.1.8"
-    ],
-    "focus": "map literal spread merges entries with later overrides"
-  },
-  {
-    "id": "exec/06_02_bytecode_unary_range_cast",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2",
-      "6.6",
-      "8.2.5"
-    ],
-    "focus": "bytecode-friendly unary ops, ranges, type casts, and interpolation"
-  },
-  {
-    "id": "exec/06_02_block_expression_value_scope",
-    "status": "seeded",
-    "spec_sections": [
-      "6.2"
-    ],
-    "focus": "block expression value equals last expression; inner bindings stay scoped"
-  },
-  {
-    "id": "exec/06_03_operator_precedence_associativity",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.1"
-    ],
-    "focus": "operator precedence/associativity across arithmetic and boolean chains"
-  },
-  {
-    "id": "exec/06_03_operator_overloading_interfaces",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2",
-      "6.3.3",
-      "14.1.1",
-      "14.1.4"
-    ],
-    "focus": "operator dispatch via Add/Index/IndexMut interfaces on custom structs"
-  },
-  {
-    "id": "exec/06_03_fixed_integer_alternative_arithmetic",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2"
-    ],
-    "focus": "wrapping, saturating, and checked fixed-width arithmetic across all signed and unsigned primitive carriers"
-  },
-  {
-    "id": "exec/06_03_cast_semantics",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.5"
-    ],
-    "focus": "explicit casts for numeric conversions and interface upcasts"
-  },
-  {
-    "id": "exec/06_03_cast_unproven_interface",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.5",
-      "11.3"
-    ],
-    "focus": "unproven explicit interface casts remain typecheck-valid and fail only at runtime"
-  },
-  {
-    "id": "exec/06_03_cast_error_payload_recovery",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.5",
-      "11.3"
-    ],
-    "focus": "cast unwraps payload structs from raised Error values"
-  },
-  {
-    "id": "exec/14_01_language_interfaces_index_apply_iterable",
-    "status": "seeded",
-    "spec_sections": [
-      "14.1.1-14.1.3"
-    ],
-    "focus": "Index/IndexMut, Iterable/Iterator, and Apply interfaces driving [], for/each, and call syntax"
-  },
-  {
-    "id": "exec/14_01_operator_interfaces_arithmetic_comparison",
-    "status": "seeded",
-    "spec_sections": [
-      "14.1.4-14.1.7"
-    ],
-    "focus": "operator interfaces for arithmetic/comparison plus display/clone/default helpers"
-  },
-  {
-    "id": "exec/14_02_hash_eq_float",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2",
-      "14.1.5"
-    ],
-    "focus": "IEEE float equality/ordering edge cases and HashMap key constraints"
-  },
-  {
-    "id": "exec/14_02_hash_eq_primitives",
-    "status": "seeded",
-    "spec_sections": [
-      "14.1.5"
-    ],
-    "focus": "primitive hashing and kernel hasher availability"
-  },
-  {
-    "id": "exec/14_02_hash_eq_custom",
-    "status": "seeded",
-    "spec_sections": [
-      "14.1.5"
-    ],
-    "focus": "custom Hash/Eq implementations and collision handling in HashMap"
-  },
-  {
-    "id": "exec/14_02_regex_core_match_streaming",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "regex compile/match/find_all and streaming scanner spans"
-  },
-  {
-    "id": "exec/14_03_regex_option_rejection",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "unsupported non-Unicode regex options reject at compile time rather than silently changing matching semantics"
-  },
-  {
-    "id": "exec/14_04_regex_nfa_unicode_quantifiers",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "Unicode code-point regex NFA matching, greedy bounded quantifiers, non-overlap, and zero-length progression"
-  },
-  {
-    "id": "exec/14_05_regex_nfa_wildcards_classes",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "Unicode wildcard, positive and negated character classes, ranges, quantifiers, and invalid class ranges"
-  },
-  {
-    "id": "exec/14_06_regex_nfa_groups_alternation",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "non-capturing groups, alternation precedence, nested repetition, and explicit lookaround rejection"
-  },
-  {
-    "id": "exec/14_07_regex_nfa_absolute_anchors",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "absolute start/end anchors, Unicode byte spans, grouped anchored expressions, empty input, and invalid anchor quantification"
-  },
-  {
-    "id": "exec/14_08_regex_dot_matches_newline",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "dot_matches_newline option changes wildcard transitions while preserving the default no-newline contract"
-  },
-  {
-    "id": "exec/14_09_regex_anchored_option",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "anchored option requires complete Unicode or zero-length haystack matches through shared NFA predicates"
-  },
-  {
-    "id": "exec/14_10_regex_multiline_option",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "multiline U+000A anchor boundaries, Unicode line spans, empty lines, and anchored-option interaction"
-  },
-  {
-    "id": "exec/14_11_regex_case_insensitive",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "Unicode simple-fold literals, classes, ranges, negation, no-expansion behavior, and anchored matching"
-  },
-  {
-    "id": "exec/14_12_regex_capture_groups",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "numbered capture groups preserve source-order values and byte spans across alternation, repetition, nesting, optional groups, Unicode, empty matches, iterators, and scanners"
-  },
-  {
-    "id": "exec/14_13_regex_named_capture_groups",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "named capture groups populate ordinal and name-indexed results across repetition, nesting, alternation, optional groups, iterators, scanners, and invalid-name cases"
-  },
-  {
-    "id": "exec/14_14_regex_literal_replace",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "literal regex replacement expands whole, ordinal, named, optional, Unicode, and zero-length matches while rejecting invalid capture references"
-  },
-  {
-    "id": "exec/14_15_regex_function_replace",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "functional regex replacement receives ordered capture-aware matches, preserves Unicode zero-length progression, skips no-match callbacks, and propagates callback errors"
-  },
-  {
-    "id": "exec/14_16_regex_split",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "regex split preserves leading/trailing and empty segments, limits delimiter matches, and advances zero-width Unicode delimiters safely"
-  },
-  {
-    "id": "exec/14_17_regex_set",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "regex sets use one combined NFA, preserve source-pattern index order, share option/error semantics, and handle empty or zero-width patterns"
-  },
-  {
-    "id": "exec/14_18_regex_scanner_incremental",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "regex scanners preserve active NFA state across chunks, defer greedy matches until flush, and emit finalized non-overlapping spans"
-  },
-  {
-    "id": "exec/14_19_regex_scanner_boundaries",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "regex scanners defer absolute end-anchor matches until flush"
-  },
-  {
-    "id": "exec/14_20_regex_scanner_unicode_zero",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "regex scanners advance zero-width matches by Unicode scalar boundaries without rescanning earlier chunks"
-  },
-  {
-    "id": "exec/14_21_regex_scanner_multiline",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "regex scanners retain multiline end-anchor context when a later chunk provides the line terminator"
-  },
-  {
-    "id": "exec/14_22_regex_set_iter",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "regex-set span iteration uses one combined NFA with deterministic leftmost-longest non-overlap and source-ordered same-span indices"
-  },
-  {
-    "id": "exec/14_23_regex_set_iter_boundaries",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "regex-set span iteration preserves Unicode zero-width progression, multiline anchor context, and empty-set behavior"
-  },
-  {
-    "id": "exec/14_24_regex_scanner_compaction",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2"
-    ],
-    "focus": "incremental regex scanner compaction preserves later absolute literal, Unicode, and capture spans while releasing consumed input"
-  },
-  {
-    "id": "exec/06_03_safe_navigation_nil_short_circuit",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.4"
-    ],
-    "focus": "safe navigation short-circuits on nil and skips argument evaluation"
-  },
-  {
-    "id": "exec/06_04_function_call_eval_order_trailing_lambda",
-    "status": "seeded",
-    "spec_sections": [
-      "6.4",
-      "7.4.1",
-      "7.4.2"
-    ],
-    "focus": "call argument evaluation order and trailing lambda equivalence"
-  },
-  {
-    "id": "exec/06_06_string_interpolation",
-    "status": "seeded",
-    "spec_sections": [
-      "6.6"
-    ],
-    "focus": "string interpolation with escapes and multiline literals"
-  },
-  {
-    "id": "exec/06_07_generator_yield_iterator_end",
-    "status": "seeded",
-    "spec_sections": [
-      "6.7"
-    ],
-    "focus": "generator yield/stop and IteratorEnd exhaustion"
-  },
-  {
-    "id": "exec/06_08_array_ops_mutability",
-    "status": "seeded",
-    "spec_sections": [
-      "6.8"
-    ],
-    "focus": "array mutation, bounds checks, and iteration semantics"
-  },
-  {
-    "id": "exec/06_09_lexical_trailing_commas_line_join",
-    "status": "seeded",
-    "spec_sections": [
-      "6.9"
-    ],
-    "focus": "line joining within delimiters and trailing commas in literals/imports"
-  },
-  {
-    "id": "exec/06_10_dynamic_metaprogramming_package_object",
-    "status": "seeded",
-    "spec_sections": [
-      "6.10",
-      "13.4"
-    ],
-    "focus": "dynamic packages, runtime definitions, and top-level/local late-bound dynimport"
-  },
-  {
-    "id": "exec/06_11_truthiness_boolean_context",
-    "status": "seeded",
-    "spec_sections": [
-      "6.11",
-      "6.3.2"
-    ],
-    "focus": "truthiness in boolean contexts, logical operators, and unary not"
-  },
-  {
-    "id": "exec/06_12_01_stdlib_string_helpers",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12.1"
-    ],
-    "focus": "string helper lengths, substring bounds, split/replace, and prefix/suffix checks"
-  },
-  {
-    "id": "exec/06_12_02_stdlib_array_helpers",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12.2"
-    ],
-    "focus": "array helper size, push/pop, get/set, and clear behaviors"
-  },
-  {
-    "id": "exec/06_12_03_stdlib_numeric_ratio_divmod",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12.3"
-    ],
-    "focus": "Ratio normalization and divmod quotient/remainder semantics"
-  },
-  {
-    "id": "exec/06_12_04_stdlib_numbers_bigint",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12.3"
-    ],
-    "focus": "BigInt arithmetic, comparison, clamp behavior, and conversion error handling"
-  },
-  {
-    "id": "exec/06_12_05_stdlib_numbers_biguint",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12.3"
-    ],
-    "focus": "BigUint arithmetic, comparison, clamp behavior, and conversion/underflow error handling"
-  },
-  {
-    "id": "exec/06_12_06_stdlib_numbers_int128",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12.3"
-    ],
-    "focus": "Int128 arithmetic, comparison, clamp behavior, and conversion/division error handling"
-  },
-  {
-    "id": "exec/06_12_07_stdlib_numbers_uint128",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12.3"
-    ],
-    "focus": "UInt128 arithmetic, comparison, bit-helper, clamp behavior, and conversion/division/underflow error handling"
-  },
-  {
-    "id": "exec/06_12_08_stdlib_numbers_rational",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12.3"
-    ],
-    "focus": "Rational normalization, arithmetic, comparison, rounding, and conversion/division/clamp-order error handling"
-  },
-  {
-    "id": "exec/06_12_09_stdlib_numbers_primitives",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12.3"
-    ],
-    "focus": "primitive numeric helper methods and conversion/clamp/division diagnostics from able.numbers.primitives"
-  },
-  {
-    "id": "exec/06_12_10_stdlib_collections_list_vector",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12"
-    ],
-    "focus": "persistent list/vector prepend/append/set/pop/read semantics from able.collections.list and able.collections.vector"
-  },
-  {
-    "id": "exec/06_12_11_stdlib_collections_tree_map_set",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12"
-    ],
-    "focus": "ordered tree map/set insert/update/remove/access semantics from able.collections.tree_map and able.collections.tree_set"
-  },
-  {
-    "id": "exec/06_12_12_stdlib_collections_persistent_map_set",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12"
-    ],
-    "focus": "persistent hash map/set HAMT insert/update/remove/access, collision handling, and builder semantics from able.collections.persistent_map"
-  },
-  {
-    "id": "exec/06_12_13_stdlib_collections_persistent_sorted_queue",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12"
-    ],
-    "focus": "persistent sorted-set/queue ordering, persistence, range, and FIFO iteration semantics from able.collections.persistent_sorted_set and able.collections.persistent_queue"
-  },
-  {
-    "id": "exec/06_12_14_stdlib_collections_linked_list_lazy_seq",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12"
-    ],
-    "focus": "linked-list node-handle mutation and lazy-seq cache-backed get/take/each semantics from able.collections.linked_list and able.collections.lazy_seq"
-  },
-  {
-    "id": "exec/06_12_15_stdlib_collections_hash_map_set",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12"
-    ],
-    "focus": "hash-map key/value operations and hash-set set-algebra semantics from able.collections.hash_map and able.collections.hash_set"
-  },
-  {
-    "id": "exec/06_12_16_stdlib_collections_deque_queue",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12"
-    ],
-    "focus": "deque/queue push-pop, growth, and iteration semantics from able.collections.deque and able.collections.queue"
-  },
-  {
-    "id": "exec/06_12_17_stdlib_collections_bit_set_heap",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12"
-    ],
-    "focus": "bit-set membership/iteration and heap ordering semantics from able.collections.bit_set and able.collections.heap"
-  },
-  {
-    "id": "exec/06_12_18_stdlib_collections_array_range",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12"
-    ],
-    "focus": "array helper methods and range factory iteration semantics from able.collections.array and able.collections.range"
-  },
-  {
-    "id": "exec/06_12_19_stdlib_concurrency_channel_mutex_queue",
-    "status": "seeded",
-    "spec_sections": [
-      "12.5"
-    ],
-    "focus": "stdlib channel/mutex wrappers and concurrent_queue enqueue/dequeue/close semantics from able.concurrency modules"
-  },
-  {
-    "id": "exec/06_12_20_stdlib_math_core_numeric",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12.3"
-    ],
-    "focus": "math helper functions and core numeric ratio conversion semantics from able.math and able.core.numeric"
-  },
-  {
-    "id": "exec/06_12_21_stdlib_fs_path",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12"
-    ],
-    "focus": "path normalization helpers and fs read/write/rename/remove semantics from able.io.path and able.fs"
-  },
-  {
-    "id": "exec/06_12_22_stdlib_io_temp",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12"
-    ],
-    "focus": "io read/write and temp file/dir lifecycle semantics from able.io and able.io.temp"
-  },
-  {
-    "id": "exec/06_12_23_stdlib_os",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12"
-    ],
-    "focus": "os args/env/cwd/chdir helpers and typed missing-directory error semantics from able.os"
-  },
-  {
-    "id": "exec/06_12_24_stdlib_process",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12"
-    ],
-    "focus": "process spawn/wait/stdio helpers, method-chain ProcessSpec setup, and missing-command IOError mapping from able.process"
-  },
-  {
-    "id": "exec/06_12_25_stdlib_term",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12"
-    ],
-    "focus": "term tty/size/raw-mode helpers with typed IOError fallbacks from able.term"
-  },
-  {
-    "id": "exec/06_12_26_stdlib_test_harness_reporters",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12"
-    ],
-    "focus": "test harness discovery and doc/progress reporter emission semantics from able.test.harness and able.test.reporters"
-  },
-  {
-    "id": "exec/06_12_27_stdlib_iterator_close",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12"
-    ],
-    "focus": "public Iterator.close idempotence plus filter/map/filter_map/collect/each upstream close propagation"
-  },
-  {
-    "id": "exec/06_12_28_stdlib_fs_lines",
-    "status": "seeded",
-    "spec_sections": [
-      "6.12"
-    ],
-    "focus": "lazy fs.lines FileLines iteration, LF/CRLF/final-line behavior, and iterator-owned file-handle cleanup"
-  },
-  {
-    "id": "exec/06_12_29_stdlib_array_slice",
-    "status": "seeded",
-    "spec_sections": [
-      "6.8"
-    ],
-    "focus": "end-exclusive Array slice bounds, independently-backed shallow copy, and exact result capacity"
-  },
-  {
-    "id": "exec/06_12_30_stdlib_option_result",
-    "status": "seeded",
-    "spec_sections": [
-      "4.6",
-      "6.12",
-      "7.1",
-      "11.3"
-    ],
-    "focus": "generic named-union Option/Result method dispatch, chained result typing, and typed unwrap rescue"
-  },
-  {
-    "id": "exec/04_07_types_alias_union_generic_combo",
-    "status": "seeded",
-    "spec_sections": [
-      "4.7",
-      "4.6",
-      "7.1"
-    ],
-    "focus": "type aliases/unions with generic function calls and inference"
-  },
-  {
-    "id": "exec/11_02_option_result_propagation",
-    "status": "seeded",
-    "spec_sections": [
-      "11.2"
-    ],
-    "focus": "option/result propagation with ! and or handling"
-  },
-  {
-    "id": "exec/11_02_bytecode_or_else_basic",
-    "status": "seeded",
-    "spec_sections": [
-      "11.2.3"
-    ],
-    "focus": "bytecode-friendly or-else handling for nil and error bindings"
-  },
-  {
-    "id": "exec/11_02_option_result_or_handlers",
-    "status": "seeded",
-    "spec_sections": [
-      "11.2.3"
-    ],
-    "focus": "or handlers for Option/Result with error binding and Error-implementer unions"
-  },
-  {
-    "id": "exec/11_01_return_statement_type_enforcement",
-    "status": "seeded",
-    "spec_sections": [
-      "11.1"
-    ],
-    "focus": "return statements enforce declared return types and skip unreachable tails"
-  },
-  {
-    "id": "exec/02_lexical_comments_identifiers",
-    "status": "seeded",
-    "spec_sections": [
-      "2",
-      "6.9"
-    ],
-    "focus": "identifiers vs placeholder tokens, comments ignored, trailing commas, delimiter-based line joining"
-  },
-  {
-    "id": "exec/03_blocks_expr_separation",
-    "status": "seeded",
-    "spec_sections": [
-      "3",
-      "6.2"
-    ],
-    "focus": "block expression separation via newline/semicolon with last expression value and scoped bindings"
-  },
-  {
-    "id": "exec/04_01_hkt_static_boundary_diag",
-    "status": "seeded",
-    "spec_sections": [
-      "4.1.4-4.1.7"
-    ],
-    "focus": "runtime value annotations reject unbound type constructors"
-  },
-  {
-    "id": "exec/04_01_type_inference_constraints",
-    "status": "seeded",
-    "spec_sections": [
-      "4.1.4-4.1.6"
-    ],
-    "focus": "generic inference via combine helper with Display-backed to_string output"
-  },
-  {
-    "id": "exec/04_02_primitives_truthiness_numeric",
-    "status": "seeded",
-    "spec_sections": [
-      "4.2",
-      "6.1.1-6.1.3",
-      "6.3.2",
-      "6.11"
-    ],
-    "focus": "primitive literal forms, Euclidean div/mod, and truthiness for nil/false/error"
-  },
-  {
-    "id": "exec/04_02_primitives_truthiness_numeric_diag",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3.2",
-      "11.3.3"
-    ],
-    "focus": "division by zero raises a runtime error"
-  },
-  {
-    "id": "exec/04_03_type_expression_syntax",
-    "status": "seeded",
-    "spec_sections": [
-      "4.3"
-    ],
-    "focus": "nested type expressions with generic application and unions"
-  },
-  {
-    "id": "exec/04_03_type_expression_arity_diag",
-    "status": "seeded",
-    "spec_sections": [
-      "4.3"
-    ],
-    "focus": "generic application arity rejects extra space-delimited arguments"
-  },
-  {
-    "id": "exec/04_03_type_expression_associativity_diag",
-    "status": "seeded",
-    "spec_sections": [
-      "4.3"
-    ],
-    "focus": "unparenthesized type application does not group right-associatively"
-  },
-  {
-    "id": "exec/04_04_reserved_underscore_types",
-    "status": "seeded",
-    "spec_sections": [
-      "4.4"
-    ],
-    "focus": "underscore placeholder for unbound type parameters in type expressions"
-  },
-  {
-    "id": "exec/04_05_01_struct_singleton_usage",
-    "status": "seeded",
-    "spec_sections": [
-      "4.5.1"
-    ],
-    "focus": "singleton structs as enum-style tags used directly in expressions and patterns"
-  },
-  {
-    "id": "exec/04_05_02_struct_named_update_mutation",
-    "status": "seeded",
-    "spec_sections": [
-      "4.5.2"
-    ],
-    "focus": "named struct literals with functional update vs in-place mutation"
-  },
-  {
-    "id": "exec/04_05_02_struct_named_update_mutation_diag",
-    "status": "seeded",
-    "spec_sections": [
-      "4.5.2"
-    ],
-    "focus": "functional update rejects mismatched struct sources"
-  },
-  {
-    "id": "exec/04_05_03_struct_positional_named_tuple",
-    "status": "seeded",
-    "spec_sections": [
-      "4.5.3",
-      "5.2.4"
-    ],
-    "focus": "positional struct literals, indexed access/mutation, and positional destructuring"
-  },
-  {
-    "id": "exec/04_05_04_struct_literal_generic_inference",
-    "status": "seeded",
-    "spec_sections": [
-      "4.5.2",
-      "6.1.8",
-      "7.1.5"
-    ],
-    "focus": "generic struct literal inference from contextual return types"
-  },
-  {
-    "id": "exec/06_01_literals_numeric_contextual",
-    "status": "seeded",
-    "spec_sections": [
-      "6.1.1",
-      "6.1.2"
-    ],
-    "focus": "contextual numeric literal adoption for direct, generic, integer, and float targets"
-  },
-  {
-    "id": "exec/06_01_literals_explicit_suffix_mismatch_diag",
-    "status": "seeded",
-    "spec_sections": [
-      "6.1.1"
-    ],
-    "focus": "explicit integer suffix rejects an incompatible typed context"
-  },
-  {
-    "id": "exec/06_01_literals_numeric_contextual_diag",
-    "status": "seeded",
-    "spec_sections": [
-      "6.1.1",
-      "6.1.2"
-    ],
-    "focus": "out-of-range numeric literal in typed context raises an error"
-  },
-  {
-    "id": "exec/06_01_literals_string_char_escape",
-    "status": "seeded",
-    "spec_sections": [
-      "6.1.4",
-      "6.1.5"
-    ],
-    "focus": "string/char escapes and non-interpolated double-quoted literals"
-  },
-  {
-    "id": "exec/06_05_control_flow_expr_value",
-    "status": "seeded",
-    "spec_sections": [
-      "6.5",
-      "8.1"
-    ],
-    "focus": "if/match expressions evaluate to the selected branch value"
-  },
-  {
-    "id": "exec/07_01_function_definition_generics_inference",
-    "status": "seeded",
-    "spec_sections": [
-      "7.1.3-7.1.5"
-    ],
-    "focus": "implicit/explicit generics in function definitions with inferred return types"
-  },
-  {
-    "id": "exec/07_08_return_context_generic_call_inference",
-    "status": "seeded",
-    "spec_sections": [
-      "7.1.4",
-      "7.4.1"
-    ],
-    "focus": "return-context expected types drive generic call inference (collect without explicit type args)"
-  },
-  {
-    "id": "exec/07_03_explicit_return_flow",
-    "status": "seeded",
-    "spec_sections": [
-      "7.3",
-      "11.1"
-    ],
-    "focus": "explicit return exits the function from nested blocks and supports void returns"
-  },
-  {
-    "id": "exec/07_03_declared_void_implicit_coercion",
-    "status": "seeded",
-    "spec_sections": [
-      "4.2",
-      "7.1.1-7.1.3"
-    ],
-    "focus": "declared void discards an implicit final value while preserving its side effects"
-  },
-  {
-    "id": "exec/07_03_declared_void_explicit_coercion",
-    "status": "seeded",
-    "spec_sections": [
-      "4.2",
-      "7.3",
-      "11.1"
-    ],
-    "focus": "declared void evaluates and discards an explicit return expression"
-  },
-  {
-    "id": "exec/07_04_trailing_lambda_method_syntax",
-    "status": "seeded",
-    "spec_sections": [
-      "7.4.1-7.4.3"
-    ],
-    "focus": "method call syntax with trailing lambdas matches UFCS and explicit call forms"
-  },
-  {
-    "id": "exec/07_04_apply_callable_interface",
-    "status": "seeded",
-    "spec_sections": [
-      "7.4.4"
-    ],
-    "focus": "Apply implementors behave as callables, including interface-typed values"
-  },
-  {
-    "id": "exec/07_05_partial_application",
-    "status": "seeded",
-    "spec_sections": [
-      "7.5"
-    ],
-    "focus": "placeholder partial application with numbered placeholders and evaluation order"
-  },
-  {
-    "id": "exec/07_06_shorthand_member_placeholder_lambdas",
-    "status": "seeded",
-    "spec_sections": [
-      "7.6"
-    ],
-    "focus": "implicit member shorthand and placeholder lambdas within nested callables"
-  },
-  {
-    "id": "exec/07_07_bytecode_implicit_iterator",
-    "status": "seeded",
-    "spec_sections": [
-      "6.7",
-      "7.6.1"
-    ],
-    "focus": "bytecode-friendly implicit members and iterator literals"
-  },
-  {
-    "id": "exec/07_08_bytecode_placeholder_lambda",
-    "status": "seeded",
-    "spec_sections": [
-      "7.6.3"
-    ],
-    "focus": "bytecode-friendly placeholder lambdas"
-  },
-  {
-    "id": "exec/07_09_bytecode_iterator_yield",
-    "status": "seeded",
-    "spec_sections": [
-      "6.7",
-      "8.2",
-      "8.2.1",
-      "8.2.4"
-    ],
-    "focus": "bytecode-friendly iterator yields with while-loop control"
-  },
-  {
-    "id": "exec/07_10_bytecode_quicksort_hotloop",
-    "status": "seeded",
-    "spec_sections": [
-      "6.3",
-      "6.8",
-      "7.4",
-      "8.2.3"
-    ],
-    "focus": "recursive quicksort array indexing, mutation, and control-flow semantic parity"
-  },
-  {
-    "id": "exec/07_10_iterator_reentrancy",
-    "status": "seeded",
-    "spec_sections": [
-      "6.7"
-    ],
-    "focus": "iterator.next raises an error when re-entered while suspended at yield"
-  },
-  {
-    "id": "exec/07_11_invariant_type_arguments_diag",
-    "status": "seeded",
-    "spec_sections": [
-      "4.1.7"
-    ],
-    "focus": "nested generic arguments remain invariant across static call boundaries"
-  },
-  {
-    "id": "exec/07_12_callable_signature_diag",
-    "status": "seeded",
-    "spec_sections": [
-      "4.1.7",
-      "7.2"
-    ],
-    "focus": "callable values require equivalent complete parameter and result signatures"
-  },
-  {
-    "id": "exec/07_13_explicit_invariant_reconstruction",
-    "status": "seeded",
-    "spec_sections": [
-      "4.1.7"
-    ],
-    "focus": "explicit reconstruction preserves legal top-level element conversion without container coercion"
-  },
-  {
-    "id": "exec/07_14_local_lambda_monomorphic_constraint",
-    "status": "seeded",
-    "spec_sections": [
-      "7.2.2"
-    ],
-    "focus": "compatible complete static uses solve a local unannotated lambda to one monomorphic callable signature"
-  },
-  {
-    "id": "exec/07_15_local_lambda_conflicting_constraints_diag",
-    "status": "seeded",
-    "spec_sections": [
-      "7.2.2"
-    ],
-    "focus": "conflicting complete static callable constraints on one local lambda are rejected before execution"
-  },
-  {
-    "id": "exec/07_07_overload_resolution_runtime",
-    "status": "seeded",
-    "spec_sections": [
-      "7.7"
-    ],
-    "focus": "overload selection, nullable tail omission, and ambiguity diagnostics at runtime"
-  },
-  {
-    "id": "exec/07_02_01_verbose_anonymous_fn",
-    "status": "seeded",
-    "spec_sections": [
-      "7.2.1"
-    ],
-    "focus": "verbose anonymous function syntax with generics and where clauses"
-  },
-  {
-    "id": "exec/07_02_bytecode_lambda_calls",
-    "status": "seeded",
-    "spec_sections": [
-      "7.2",
-      "7.4",
-      "9.4"
-    ],
-    "focus": "bytecode-friendly lambda calls, closures, and safe member access"
-  },
-  {
-    "id": "exec/07_02_lambdas_closures_capture",
-    "status": "seeded",
-    "spec_sections": [
-      "7.2",
-      "7.3"
-    ],
-    "focus": "lambda closures capture outer bindings with explicit return"
-  },
-  {
-    "id": "exec/04_06_01_union_payload_patterns",
-    "status": "seeded",
-    "spec_sections": [
-      "4.6.1",
-      "4.6.3",
-      "4.6.4",
-      "8.1.2",
-      "4.7.2"
-    ],
-    "focus": "payload-bearing union variants matched via struct patterns with generic alias expansion"
-  },
-  {
-    "id": "exec/04_06_02_nullable_truthiness",
-    "status": "seeded",
-    "spec_sections": [
-      "4.6.2",
-      "6.11"
-    ],
-    "focus": "nullable sugar maps to nil | T and truthiness treats nil as falsy"
-  },
-  {
-    "id": "exec/04_06_03_union_construction_result_option",
-    "status": "seeded",
-    "spec_sections": [
-      "4.6.3"
-    ],
-    "focus": "construct Option/Result unions directly and consume via match without propagation"
-  },
-  {
-    "id": "exec/04_06_04_union_guarded_match_exhaustive",
-    "status": "seeded",
-    "spec_sections": [
-      "4.6.4",
-      "8.1.2"
-    ],
-    "focus": "union match ordering with guards and exhaustive coverage"
-  },
-  {
-    "id": "exec/04_06_04_union_guarded_match_exhaustive_diag",
-    "status": "seeded",
-    "spec_sections": [
-      "4.6.4",
-      "8.1.2"
-    ],
-    "focus": "non-exhaustive match over union raises a runtime error"
-  },
-  {
-    "id": "exec/09_02_methods_instance_vs_static",
-    "status": "seeded",
-    "spec_sections": [
-      "7.4.3",
-      "9.1-9.3",
-      "13.4"
-    ],
-    "focus": "instance vs static methods across imports with UFCS to free functions"
-  },
-  {
-    "id": "exec/10_03_interface_type_dynamic_dispatch",
-    "status": "seeded",
-    "spec_sections": [
-      "10.3"
-    ],
-    "focus": "interface-typed values dispatch to concrete impl methods"
-  },
-  {
-    "id": "exec/10_04_interface_dispatch_defaults_generics",
-    "status": "seeded",
-    "spec_sections": [
-      "10.1.2",
-      "10.3.4"
-    ],
-    "focus": "interface-typed values dispatch default + generic methods across packages"
-  },
-  {
-    "id": "exec/10_05_interface_named_impl_defaults",
-    "status": "seeded",
-    "spec_sections": [
-      "10.1.2",
-      "10.3.3"
-    ],
-    "focus": "named impl disambiguation across packages using default interface methods"
-  },
-  {
-    "id": "exec/10_06_interface_generic_param_dispatch",
-    "status": "seeded",
-    "spec_sections": [
-      "10.2.1",
-      "10.3.4"
-    ],
-    "focus": "generic constraints and interface-typed parameters dispatch across packages"
-  },
-  {
-    "id": "exec/10_07_interface_default_chain",
-    "status": "seeded",
-    "spec_sections": [
-      "10.1.2",
-      "10.3.4"
-    ],
-    "focus": "default methods can call other defaults through interface-typed values"
-  },
-  {
-    "id": "exec/10_08_interface_default_override",
-    "status": "seeded",
-    "spec_sections": [
-      "10.1.2",
-      "10.3.4"
-    ],
-    "focus": "default methods dispatch to overridden impl methods"
-  },
-  {
-    "id": "exec/10_09_interface_named_impl_inherent",
-    "status": "seeded",
-    "spec_sections": [
-      "10.1.2",
-      "10.3.3",
-      "9.1"
-    ],
-    "focus": "named impl defaults can call inherent methods on the receiver"
-  },
-  {
-    "id": "exec/10_10_interface_inheritance_defaults",
-    "status": "seeded",
-    "spec_sections": [
-      "10.1.2",
-      "10.3.4"
-    ],
-    "focus": "child interface values inherit base interface defaults"
-  },
-  {
-    "id": "exec/10_11_interface_generic_args_dispatch",
-    "status": "seeded",
-    "spec_sections": [
-      "10.1.1",
-      "10.3.4"
-    ],
-    "focus": "interface-typed values choose impls based on interface arguments"
-  },
-  {
-    "id": "exec/10_12_interface_union_target_dispatch",
-    "status": "seeded",
-    "spec_sections": [
-      "10.2.1",
-      "10.3.4",
-      "4.6"
-    ],
-    "focus": "union-target impls dispatch via interface dictionaries"
-  },
-  {
-    "id": "exec/14_25_regex_builder_program",
-    "status": "seeded",
-    "spec_sections": [
-      "14.2",
-      "14.2.1",
-      "14.2.2"
-    ],
-    "focus": "canonical regex builder composition and immutable NFA/DFA program introspection"
-  },
-  {
-    "id": "exec/10_13_interface_param_generic_args",
-    "status": "seeded",
-    "spec_sections": [
-      "10.1.1",
-      "10.3.4"
-    ],
-    "focus": "interface-typed parameters select impls using interface arguments"
-  },
-  {
-    "id": "exec/10_14_interface_return_generic_args",
-    "status": "seeded",
-    "spec_sections": [
-      "10.1.1",
-      "10.3.4"
-    ],
-    "focus": "interface-typed return values preserve interface arguments"
-  },
-  {
-    "id": "exec/10_15_interface_default_generic_method",
-    "status": "seeded",
-    "spec_sections": [
-      "10.1.1",
-      "10.1.2",
-      "10.3.4"
-    ],
-    "focus": "default generic interface methods dispatch via interface dictionaries"
-  },
-  {
-    "id": "exec/10_16_interface_value_storage",
-    "status": "seeded",
-    "spec_sections": [
-      "10.3.4"
-    ],
-    "focus": "interface-typed values retain dispatch when stored in structs"
-  },
-  {
-    "id": "exec/10_17_interface_overload_dispatch",
-    "status": "seeded",
-    "spec_sections": [
-      "10.1.2",
-      "10.3.4"
-    ],
-    "focus": "interface-typed values dispatch correctly across overloaded interface methods"
-  },
-  {
-    "id": "exec/10_18_recursive_self_static_safety",
-    "status": "seeded",
-    "spec_sections": [
-      "10.1.3",
-      "10.3.4"
-    ],
-    "focus": "recursive Self stays structural for concrete and constrained calls while exact Self remains dynamically safe"
-  },
-  {
-    "id": "exec/13_01_package_structure_modules",
-    "status": "seeded",
-    "spec_sections": [
-      "13.1",
-      "13.2",
-      "13.4"
-    ],
-    "focus": "directory-derived package paths, hyphen normalization, and package-segment imports"
-  },
-  {
-    "id": "exec/09_00_bytecode_member_calls",
-    "status": "seeded",
-    "spec_sections": [
-      "9.1",
-      "9.4",
-      "6.3"
-    ],
-    "focus": "bytecode-friendly member access, method calls, and safe navigation"
-  },
-  {
-    "id": "exec/09_00_methods_generics_imports_combo",
-    "status": "seeded",
-    "spec_sections": [
-      "7.1",
-      "7.4",
-      "9",
-      "13.4"
-    ],
-    "focus": "composition of generic helpers, inherent methods, and cross-package imports"
-  },
-  {
-    "id": "exec/11_00_errors_match_loop_combo",
-    "status": "seeded",
-    "spec_sections": [
-      "8.1.2",
-      "8.2.2",
-      "11.3"
-    ],
-    "focus": "match-driven control flow with raise/rescue inside a loop"
-  },
-  {
-    "id": "exec/11_01_return_statement_typecheck_diag",
-    "status": "seeded",
-    "spec_sections": [
-      "7.3"
-    ],
-    "focus": "typechecker flags return type mismatches that would surface at runtime"
-  }
+  {"id": "exec/02_lexical_comments_identifiers","status": "seeded","spec_sections": ["2","6.9"],"focus": "identifiers vs placeholder tokens, comments ignored, trailing commas, delimiter-based line joining"},
+  {"id": "exec/03_blocks_expr_separation","status": "seeded","spec_sections": ["3","6.2"],"focus": "block expression separation via newline/semicolon with last expression value and scoped bindings"},
+  {"id": "exec/04_01_hkt_static_boundary_diag","status": "seeded","spec_sections": ["4.1.4-4.1.7"],"focus": "runtime value annotations reject unbound type constructors"},
+  {"id": "exec/04_01_struct_declared_bounds","status": "seeded","spec_sections": ["4.1.5","4.5","9.4"],"focus": "declared nominal bounds, generic factories, aliases and methods"},
+  {"id": "exec/04_01_type_inference_constraints","status": "seeded","spec_sections": ["4.1.4-4.1.6"],"focus": "generic inference via combine helper with Display-backed to_string output"},
+  {"id": "exec/04_02_primitive_integer_array_storage","status": "seeded","spec_sections": ["4.2","6.12","7.1.4","14.1.1"],"focus": "signed and unsigned primitive Array values across mutations, aliases, copying, growth, iteration and optional reads"},
+  {"id": "exec/04_02_primitives_truthiness_numeric","status": "seeded","spec_sections": ["4.2","6.1.1-6.1.3","6.3.2","6.11"],"focus": "primitive literal forms, Euclidean div/mod, and truthiness for nil/false/error"},
+  {"id": "exec/04_02_primitives_truthiness_numeric_diag","status": "seeded","spec_sections": ["6.3.2","11.3.3"],"focus": "division by zero raises a runtime error"},
+  {"id": "exec/04_02_unit_literal","spec_sections": ["4.2","5.2","6.1"],"status": "seeded","focus": "Unit literal value, pattern, callable and aggregate semantics"},
+  {"id": "exec/04_02_wide_integer_value_boundaries","status": "seeded","focus": "128-bit values across primitive, nominal, array, interface, closure, and Future boundaries","spec_sections": ["4.2","6.3.2","10.3.4","12.2"]},
+  {"id": "exec/04_03_type_expression_arity_diag","status": "seeded","spec_sections": ["4.3"],"focus": "generic application arity rejects extra space-delimited arguments"},
+  {"id": "exec/04_03_type_expression_associativity_diag","status": "seeded","spec_sections": ["4.3"],"focus": "unparenthesized type application does not group right-associatively"},
+  {"id": "exec/04_03_type_expression_syntax","status": "seeded","spec_sections": ["4.3"],"focus": "nested type expressions with generic application and unions"},
+  {"id": "exec/04_04_reserved_underscore_types","status": "seeded","spec_sections": ["4.4"],"focus": "underscore placeholder for unbound type parameters in type expressions"},
+  {"id": "exec/04_05_01_struct_singleton_usage","status": "seeded","spec_sections": ["4.5.1"],"focus": "singleton structs as enum-style tags used directly in expressions and patterns"},
+  {"id": "exec/04_05_02_struct_named_update_mutation","status": "seeded","spec_sections": ["4.5.2"],"focus": "named struct literals with functional update vs in-place mutation"},
+  {"id": "exec/04_05_02_struct_named_update_mutation_diag","status": "seeded","spec_sections": ["4.5.2"],"focus": "functional update rejects mismatched struct sources"},
+  {"id": "exec/04_05_03_struct_positional_named_tuple","status": "seeded","spec_sections": ["4.5.3","5.2.4"],"focus": "positional struct literals, indexed access/mutation, and positional destructuring"},
+  {"id": "exec/04_05_04_struct_literal_generic_inference","status": "seeded","spec_sections": ["4.5.2","6.1.8","7.1.5"],"focus": "generic struct literal inference from contextual return types"},
+  {"id": "exec/04_05_generic_empty_tags","status": "seeded","spec_sections": ["4.1.5","4.5.1","7.1.4","10.3.4"],"focus": "empty generic nominal identity and method/interface contexts"},
+  {"id": "exec/04_06_01_union_payload_patterns","status": "seeded","spec_sections": ["4.6.1","4.6.3","4.6.4","8.1.2","4.7.2"],"focus": "payload-bearing union variants matched via struct patterns with generic alias expansion"},
+  {"id": "exec/04_06_02_nullable_truthiness","status": "seeded","spec_sections": ["4.6.2","6.11"],"focus": "nullable sugar maps to nil | T and truthiness treats nil as falsy"},
+  {"id": "exec/04_06_03_union_construction_result_option","status": "seeded","spec_sections": ["4.6.3"],"focus": "construct Option/Result unions directly and consume via match without propagation"},
+  {"id": "exec/04_06_04_union_guarded_match_exhaustive","status": "seeded","spec_sections": ["4.6.4","8.1.2"],"focus": "union match ordering with guards and exhaustive coverage"},
+  {"id": "exec/04_06_04_union_guarded_match_exhaustive_diag","status": "seeded","spec_sections": ["4.6.4","8.1.2"],"focus": "non-exhaustive match over union raises a runtime error"},
+  {"id": "exec/04_06_04_union_payload_identity","status": "seeded","spec_sections": ["4.6.1","4.6.3","4.6.4","6.11"],"focus": "Union payload identity and aliases, truthiness, composition and recursive generic struct boundaries"},
+  {"id": "exec/04_07_02_alias_generic_substitution","status": "seeded","spec_sections": ["4.7.2"],"focus": "generic alias substitution/inference through chains and nested arguments"},
+  {"id": "exec/04_07_03_alias_scope_visibility_imports","status": "seeded","spec_sections": ["4.7.3","13.4"],"focus": "alias export/import visibility with selective vs qualified access"},
+  {"id": "exec/04_07_04_alias_methods_impls_interaction","status": "seeded","spec_sections": ["4.7.4","9","14.1.6"],"focus": "alias-attached methods and impls dispatching via the underlying type"},
+  {"id": "exec/04_07_05_alias_recursion_termination","status": "seeded","spec_sections": ["4.7.5"],"focus": "recursive alias allowed through nominal indirection; direct cycles rejected"},
+  {"id": "exec/04_07_06_alias_reexport_methods_impls","status": "seeded","spec_sections": ["4.7.4","13.4"],"focus": "private alias methods/impls remain visible when the underlying type is re-exported"},
+  {"id": "exec/04_07_types_alias_union_generic_combo","status": "seeded","spec_sections": ["4.7","4.6","7.1"],"focus": "type aliases/unions with generic function calls and inference"},
+  {"id": "exec/05_00_mutability_declaration_vs_assignment","status": "seeded","spec_sections": ["5.0","5.1"],"focus": "declaring vs reassigning bindings and shared mutation across aliases"},
+  {"id": "exec/05_02_array_nested_patterns","status": "seeded","spec_sections": ["5.2.5","5.2.6"],"focus": "array and nested destructuring with rest bindings"},
+  {"id": "exec/05_02_identifier_wildcard_typed_patterns","status": "seeded","spec_sections": ["5.2.1","5.2.2","5.2.7"],"focus": "identifier vs wildcard patterns with inline type annotations in destructuring"},
+  {"id": "exec/05_02_struct_pattern_rename_typed","status": "seeded","spec_sections": ["5.2.3"],"focus": "struct pattern rename operator with inline type annotations and nesting"},
+  {"id": "exec/05_03_assignment_conversions","status": "seeded","spec_sections": ["5.3","6.1.1","14.1.1"],"focus": "Required conversions precede storage and successful assignment values; exact widths, native/protocol writes, captures, generic reuse and unchanged destructuring aggregate"},
+  {"id": "exec/05_03_assignment_evaluation_order","status": "seeded","spec_sections": ["5.3","5.3.1"],"focus": "assignment evaluates RHS once before binding compound patterns"},
+  {"id": "exec/05_03_assignment_handler_grouping","spec_sections": ["5.3","6.3.1","11.2","14.1.1"],"status": "seeded","focus": "parenthesized assignment outcome handlers versus RHS handlers, including indexed simple/compound Error results"},
+  {"id": "exec/05_03_assignment_location_values","status": "seeded","spec_sections": ["5.3","7.6.1","14.1.1"],"focus": "RHS values through field/index/interface storage, scalar-array and protocol paths, Error preservation and one-time RHS-first address evaluation"},
+  {"id": "exec/05_03_bytecode_assignment_patterns","status": "seeded","spec_sections": ["5.2.3","5.2.5","5.2.7","5.3.1"],"focus": "bytecode-friendly pattern assignments and identifier compound assignments"},
+  {"id": "exec/05_03_checked_assignment_failures","status": "seeded","spec_sections": ["5.3","6.10","11.2.3"],"focus": "staged known-field and explicit-binding mismatch results, unchanged storage, converted successes and raised RHS payloads"},
+  {"id": "exec/05_03_checked_index_assignments","status": "seeded","spec_sections": ["5.3","14.1.1"],"focus": "Indexed conversion failures skip target evaluation and stores; converted successful values and returned bounds errors"},
+  {"id": "exec/05_03_compound_storage_results","status": "seeded","spec_sections": ["5.3","6.3.2"],"focus": "compound storage conversions and errors, assigned-value result, single RHS/receiver evaluation order"},
+  {"id": "exec/05_03_dynamic_field_assignment_failures","status": "seeded","spec_sections": ["5.3","6.10","11.2.3"],"focus": "runtime field assignment mismatches return Error atomically, preserve RHS/receiver order and yield the converted assigned value on success"},
+  {"id": "exec/05_03_index_assignment_results","status": "seeded","spec_sections": ["5.3","14.1.1"],"focus": "single-location assignment RHS results, typed IndexMut setter success/errors, nested writes and exactly-once RHS/address effects"},
+  {"id": "exec/05_03_index_compound_results","status": "seeded","spec_sections": ["5.3","6.3.2","14.1.1"],"focus": "indexed compound update order, original getter Error identity, skipped operator/setter, setter failure and computed-value results"},
+  {"id": "exec/05_03_linear_local_versions","status": "seeded","spec_sections": ["5.3","5.3.1","6.1.1","6.3.2","7.1.3"],"focus": "Sequential local storage versions preserve promoted compound results, one-time ordered RHS effects, integer/float widths, return flow, lexical identity and nominal aliases"},
+  {"id": "exec/05_03_refutable_assignment_storage","status": "seeded","spec_sections": ["5.2.3","5.2.4","5.2.5","5.2.6","5.2.7","5.3","7.6"],"focus": "Atomic refutable assignment, RHS effects, static nominal/arity mismatch, later writes and loop captures."},
+  {"id": "exec/05_03_refutable_assignment_undefined","status": "seeded","spec_sections": ["5.2.3","5.2.4","5.2.5","5.2.6","5.2.7","5.3","7.6"],"focus": "Failed declaration preserves existing values and leaves fresh bindings undefined."},
+  {"id": "exec/05_03_region_local_versions","status": "seeded","spec_sections": ["5.3","6.3.2","7.1.3","8.1","8.2","8.3.5","11.2.3","11.3"],"focus": "Branch and iteration-local native versions preserve widths, aliases and transfer values; unconstrained numeric flow alternatives remain exact"},
+  {"id": "exec/05_03_shared_computed_storage","status": "seeded","spec_sections": ["5.3","5.3.1","6.3.2","6.10","7.4","8.1.1"],"focus": "Computed shared binding storage, capture aliasing, lexical dependency types, numeric promotion, post-conversion assignment values and ordered single evaluation"},
+  {"id": "exec/05_03_shared_handle_storage","status": "seeded","spec_sections": ["5.3","6.10","7.2.3","12.4"],"focus": "Shared future/interface/callable carriers and typed callable result dispatch preserve aliases, lexical captures, callee/argument order and staged future handles"},
+  {"id": "exec/05_03_shared_local_storage","status": "seeded","spec_sections": ["5.3","6.3.2","6.11","7.2","7.5"],"focus": "shared heterogeneous local storage, deferred writes, assignment values, lexical shadowing and truthiness placeholder specialization"},
+  {"id": "exec/05_03_shared_pattern_storage","status": "seeded","spec_sections": ["5.2","5.3","6.10","7.2.3","8.1.1","11.2.3"],"focus": "Shared pattern declarations, assignments and mixed bindings, optional/result/anonymous union carriers, rest-array aliasing, lifetime, original RHS identity and failed-write atomicity"},
+  {"id": "exec/05_03_shared_unit_storage","status": "seeded","spec_sections": ["4.2","5.2","5.3","7.2.3","13.5"],"focus": "Unit initial storage, discard annotations, closures, assignments, patterns, outcomes, aliases and dynamic code"},
+  {"id": "exec/05_08_generic_pattern_payloads","status": "seeded","spec_sections": ["4.6","4.7.2","5.2","8.1.2","11.2"],"focus": "Canonical generic payload patterns, residual bindings, nullable aliases, and concrete error narrowing"},
+  {"id": "exec/05_09_typed_assignment_assertions","spec_sections": ["5.1.1","5.2.7","5.3"],"status": "seeded","focus": "Runtime annotation checks, atomic reassignment, RHS identity and evaluation order"},
+  {"id": "exec/05_10_nested_outcome_patterns","status": "seeded","spec_sections": ["4.6.2","5.2","8.1.2","12.2","12.5"],"focus": "Logical nested optional leaves, typed optional bindings, residual narrowing and native channel/future boundaries"},
+  {"id": "exec/05_16_unnamed_union_struct_patterns","status": "seeded","spec_sections": ["4.6.2","5.2.3","5.2.4","8.1.2"],"focus": "Unnamed patterns over multiple nominal union alternatives, generic instances, positional fields, joined bindings and guard fallthrough"},
+  {"id": "exec/05_17_open_interface_struct_patterns","status": "seeded","spec_sections": ["5.2.3","7.3","8.1.2","11.3.2"],"focus": "Runtime field shapes through open Error/user interfaces, generic payloads, guard mutation and captured snapshots"},
+  {"id": "exec/06_01_bytecode_map_spread","status": "seeded","spec_sections": ["6.1.8"],"focus": "map literal spread merges entries with later overrides"},
+  {"id": "exec/06_01_compiler_array_struct_literal","status": "seeded","spec_sections": ["6.1.7","6.1.8","4.5.2"],"focus": "compiler handles array literals with struct elements"},
+  {"id": "exec/06_01_compiler_assignment_pattern_errors","status": "seeded","spec_sections": ["5.2.5","5.3"],"focus": "compiler reports runtime errors on pattern assignment mismatches"},
+  {"id": "exec/06_01_compiler_assignment_pattern_positional_mismatch","status": "seeded","spec_sections": ["5.2.4","5.3"],"focus": "compiler reports runtime errors when positional struct patterns have mismatched arity"},
+  {"id": "exec/06_01_compiler_assignment_pattern_rest_mismatch","status": "seeded","spec_sections": ["5.2.5","5.3"],"focus": "compiler reports runtime errors when rest patterns require more elements"},
+  {"id": "exec/06_01_compiler_assignment_pattern_struct_mismatch","status": "seeded","spec_sections": ["5.2.3","5.3"],"focus": "compiler reports runtime errors when struct patterns mismatch the subject type"},
+  {"id": "exec/06_01_compiler_assignment_pattern_typed_mismatch","status": "seeded","spec_sections": ["5.2.1","5.2.5","5.3"],"focus": "compiler reports runtime errors on typed pattern assignment mismatches"},
+  {"id": "exec/06_01_compiler_assignment_patterns","status": "seeded","spec_sections": ["5.2.3","5.2.5","5.3"],"focus": "compiler handles pattern assignments with structs and arrays"},
+  {"id": "exec/06_01_compiler_await_future","status": "seeded","spec_sections": ["12.2","12.6"],"focus": "compiler lowers await on future handles"},
+  {"id": "exec/06_01_compiler_bitwise_shift","status": "seeded","spec_sections": ["6.3.2"],"focus": "compiler handles bitwise operators and shifts"},
+  {"id": "exec/06_01_compiler_bound_method_value","status": "seeded","spec_sections": ["7.4.3","9.4"],"focus": "compiler handles bound method values"},
+  {"id": "exec/06_01_compiler_breakpoint","status": "seeded","spec_sections": ["8.3"],"focus": "compiler lowers breakpoint with labeled breaks"},
+  {"id": "exec/06_01_compiler_compound_assignment","status": "seeded","spec_sections": ["5.3.1","6.3.2"],"focus": "compiler handles compound assignments with RHS-first evaluation"},
+  {"id": "exec/06_01_compiler_compound_assignment_overflow","status": "seeded","spec_sections": ["5.3.1","6.3.2"],"focus": "compiler raises integer overflow errors for compound assignments"},
+  {"id": "exec/06_01_compiler_division_by_zero","status": "seeded","spec_sections": ["6.3.2"],"focus": "compiler raises DivisionByZeroError for zero division"},
+  {"id": "exec/06_01_compiler_division_ops","status": "seeded","spec_sections": ["6.3.2"],"focus": "compiler handles /, //, and % with Euclidean semantics"},
+  {"id": "exec/06_01_compiler_divmod","status": "seeded","spec_sections": ["6.3.2"],"focus": "compiler handles /% div-mod struct results"},
+  {"id": "exec/06_01_compiler_divmod_overflow","status": "seeded","spec_sections": ["6.3.2"],"focus": "compiler raises integer overflow errors for div-mod edge cases"},
+  {"id": "exec/06_01_compiler_dynamic_member_access","status": "seeded","spec_sections": ["4.5.2"],"focus": "compiler handles runtime member access"},
+  {"id": "exec/06_01_compiler_dynamic_member_compound","status": "seeded","spec_sections": ["5.3.1","4.5.2"],"focus": "compiler handles dynamic compound member assignment"},
+  {"id": "exec/06_01_compiler_ensure_error_passthrough","status": "seeded","spec_sections": ["11.3"],"focus": "compiler ensure runs for non-raise errors"},
+  {"id": "exec/06_01_compiler_ensure_rethrow","status": "seeded","spec_sections": ["11.3"],"focus": "compiler lowers ensure and rethrow with rescue re-raising"},
+  {"id": "exec/06_01_compiler_for_loop","status": "seeded","spec_sections": ["8.2.2","8.2.5"],"focus": "compiler lowers for loops over arrays and ranges"},
+  {"id": "exec/06_01_compiler_for_loop_pattern","status": "seeded","spec_sections": ["5.2.5","5.3","8.2.2"],"focus": "compiler lowers for loops with pattern destructuring"},
+  {"id": "exec/06_01_compiler_for_loop_pattern_guard","status": "seeded","spec_sections": ["5.2.5","8.1.2","8.2.2"],"focus": "compiler lowers for loops with pattern bindings used in guarded matches"},
+  {"id": "exec/06_01_compiler_for_loop_pattern_mismatch","status": "seeded","spec_sections": ["5.2.5","5.3","8.2.2"],"focus": "compiler errors on for-loop pattern mismatches"},
+  {"id": "exec/06_01_compiler_for_loop_struct_pattern","status": "seeded","spec_sections": ["5.2.3","5.2.4","5.3","8.2.2"],"focus": "compiler lowers for loops with struct pattern destructuring"},
+  {"id": "exec/06_01_compiler_for_loop_typed_pattern","status": "seeded","spec_sections": ["5.2.1","5.3","8.2.2"],"focus": "compiler lowers for loops with typed pattern bindings"},
+  {"id": "exec/06_01_compiler_for_loop_typed_pattern_mismatch","status": "seeded","spec_sections": ["5.2.1","5.3","8.2.2"],"focus": "compiler errors when for-loop typed pattern bindings mismatch"},
+  {"id": "exec/06_01_compiler_if_block_exprs","status": "seeded","spec_sections": ["6.2","6.5","8.1.1"],"focus": "compiler handles if/do expressions in value positions"},
+  {"id": "exec/06_01_compiler_index_assignment","status": "seeded","spec_sections": ["5.3","5.3.1","6.3.2","6.8"],"focus": "compiler mutates array elements via index assignment"},
+  {"id": "exec/06_01_compiler_index_assignment_value","status": "seeded","spec_sections": ["5.3","5.3.1","6.3.2","6.8"],"focus": "compiler preserves assignment expression value for index updates"},
+  {"id": "exec/06_01_compiler_index_statement","status": "seeded","spec_sections": ["6.3.2","6.8"],"focus": "compiler evaluates index expressions as statements"},
+  {"id": "exec/06_01_compiler_integer_overflow","status": "seeded","spec_sections": ["6.3.2"],"focus": "compiler raises integer overflow errors for addition"},
+  {"id": "exec/06_01_compiler_integer_overflow_mul","status": "seeded","spec_sections": ["6.3.2"],"focus": "compiler raises integer overflow errors for multiplication"},
+  {"id": "exec/06_01_compiler_integer_overflow_sub","status": "seeded","spec_sections": ["6.3.2"],"focus": "compiler raises integer overflow errors for subtraction"},
+  {"id": "exec/06_01_compiler_iterator_literal","status": "seeded","spec_sections": ["6.7"],"focus": "compiler lowers iterator literals and generator control methods"},
+  {"id": "exec/06_01_compiler_lambda_closure","status": "seeded","spec_sections": ["7.2.2","7.2.3"],"focus": "compiler lowers lambda expressions with captures"},
+  {"id": "exec/06_01_compiler_loops","status": "seeded","spec_sections": ["8.2.1","8.2.3","8.3.5"],"focus": "compiler lowers while loops and loop expressions"},
+  {"id": "exec/06_01_compiler_map_literal","status": "seeded","spec_sections": ["6.1.8","6.8"],"focus": "compiler handles map literals with explicit entries"},
+  {"id": "exec/06_01_compiler_map_literal_spread","status": "seeded","spec_sections": ["6.1.8","6.8"],"focus": "compiler handles map literal spread with overrides"},
+  {"id": "exec/06_01_compiler_map_literal_typed","status": "seeded","spec_sections": ["6.1.8","5.3"],"focus": "compiler handles typed HashMap literals"},
+  {"id": "exec/06_01_compiler_match_patterns","status": "seeded","spec_sections": ["5.2.3","5.2.5","8.1.2"],"focus": "compiler matches struct and array patterns with guards"},
+  {"id": "exec/06_01_compiler_member_assignment","status": "seeded","spec_sections": ["5.3","5.3.1","4.5.2"],"focus": "compiler mutates struct fields via member assignment"},
+  {"id": "exec/06_01_compiler_method_call","status": "seeded","spec_sections": ["7.4.3","9.4"],"focus": "compiler handles method call syntax via runtime dispatch"},
+  {"id": "exec/06_01_compiler_nullable_param","status": "seeded","spec_sections": ["4.6.2","7.4"],"focus": "compiler accepts nullable-typed parameters with primitive/nil arguments"},
+  {"id": "exec/06_01_compiler_nullable_return","status": "seeded","spec_sections": ["11.2.1","11.2.3"],"focus": "compiler handles nullable return types with mixed branch values"},
+  {"id": "exec/06_01_compiler_or_else","status": "seeded","spec_sections": ["11.2"],"focus": "compiler lowers or-else and propagation"},
+  {"id": "exec/06_01_compiler_or_else_error_union","status": "seeded","spec_sections": ["11.2"],"focus": "compiler or-else handles Error-implementer unions"},
+  {"id": "exec/06_01_compiler_or_else_mixed","status": "seeded","spec_sections": ["11.2"],"focus": "compiler or-else supports mixed result types"},
+  {"id": "exec/06_01_compiler_or_else_struct_mix","status": "seeded","spec_sections": ["11.2"],"focus": "compiler or-else supports struct vs primitive mix"},
+  {"id": "exec/06_01_compiler_pipe","status": "seeded","spec_sections": ["6.3.2"],"focus": "compiler lowers pipe operators with callable RHS"},
+  {"id": "exec/06_01_compiler_placeholder_lambda","status": "seeded","spec_sections": ["7.5","7.6.3"],"focus": "compiler lowers placeholder lambdas for partial application"},
+  {"id": "exec/06_01_compiler_pow_negative_exponent","status": "seeded","spec_sections": ["6.3.2"],"focus": "compiler rejects negative integer exponents"},
+  {"id": "exec/06_01_compiler_pow_overflow","status": "seeded","spec_sections": ["6.3.2"],"focus": "compiler raises integer overflow errors for exponentiation"},
+  {"id": "exec/06_01_compiler_raise_error_interface","status": "seeded","spec_sections": ["11.3"],"focus": "compiler raise uses Error.message/cause implementations"},
+  {"id": "exec/06_01_compiler_raise_non_error","status": "seeded","spec_sections": ["11.3"],"focus": "compiler raise string payload yields message text"},
+  {"id": "exec/06_01_compiler_rescue","status": "seeded","spec_sections": ["11.3"],"focus": "compiler lowers raise/rescue with error pattern matching"},
+  {"id": "exec/06_01_compiler_result_return","status": "seeded","spec_sections": ["11.2.1","11.2.3"],"focus": "compiler handles result return types with or-else handling"},
+  {"id": "exec/06_01_compiler_safe_navigation","status": "seeded","spec_sections": ["6.3.4"],"focus": "compiler handles safe navigation with nil short-circuiting"},
+  {"id": "exec/06_01_compiler_shift_out_of_range","status": "seeded","spec_sections": ["6.3.2"],"focus": "compiler raises shift out of range errors"},
+  {"id": "exec/06_01_compiler_spawn_await","status": "seeded","spec_sections": ["12.2","12.6"],"focus": "compiler lowers spawn with await default arm"},
+  {"id": "exec/06_01_compiler_string_interpolation","status": "seeded","spec_sections": ["6.6"],"focus": "compiler handles string interpolation with Display conversion"},
+  {"id": "exec/06_01_compiler_string_interpolation_display","status": "seeded","spec_sections": ["6.6","9.4"],"focus": "compiler interpolation uses struct to_string via Display"},
+  {"id": "exec/06_01_compiler_struct_param_bridge","status": "seeded","spec_sections": ["4.5.2","7.4"],"focus": "compiler converts struct params/returns across the runtime bridge"},
+  {"id": "exec/06_01_compiler_struct_positional","status": "seeded","spec_sections": ["4.5.3"],"focus": "compiler handles positional struct literals and index access"},
+  {"id": "exec/06_01_compiler_struct_update","status": "seeded","spec_sections": ["4.5.2"],"focus": "compiler handles named struct functional updates"},
+  {"id": "exec/06_01_compiler_type_qualified_method","status": "seeded","spec_sections": ["7.4.3","9.4"],"focus": "compiler handles type-qualified methods from methods blocks"},
+  {"id": "exec/06_01_compiler_unary_overflow","status": "seeded","spec_sections": ["6.3.2"],"focus": "compiler raises integer overflow for unary negation on minimum values"},
+  {"id": "exec/06_01_compiler_union_param","status": "seeded","spec_sections": ["4.6","7.4"],"focus": "compiler accepts union-typed parameters with primitive arguments"},
+  {"id": "exec/06_01_compiler_union_return","status": "seeded","spec_sections": ["4.6","8.1.1"],"focus": "compiler handles union return types with mixed branch values"},
+  {"id": "exec/06_01_compiler_verbose_anonymous_fn","status": "seeded","spec_sections": ["7.2.1","7.2.3"],"focus": "compiler lowers verbose anonymous functions with explicit returns"},
+  {"id": "exec/06_01_conditional_integer_context","spec_sections": ["6.1.1","8.1.1"],"status": "seeded","focus": "conditional integer literals preserve contextual widths"},
+  {"id": "exec/06_01_field_reassignment_context","status": "seeded","spec_sections": ["6.1.1","7.1.4","5.3"],"focus": "field reassignments preserve array and function result contexts"},
+  {"id": "exec/06_01_integer_float_context","status": "seeded","spec_sections": ["6.1.1","6.1.2","7.1","7.2"],"focus": "Resolved integer-to-float literal adoption, direct f32 rounding and negative zero through generic, nominal and outcome boundaries"},
+  {"id": "exec/06_01_integer_outcome_context","status": "seeded","spec_sections": ["6.1.1","7.1.4","11.2"],"focus": "integer return contexts through optional, result and union types"},
+  {"id": "exec/06_01_literals_array_map_inference","status": "seeded","spec_sections": ["6.1.7","6.1.8"],"focus": "array literal inference with nested arrays maintaining element typing"},
+  {"id": "exec/06_01_literals_explicit_suffix_mismatch_diag","status": "seeded","spec_sections": ["6.1.1"],"focus": "explicit integer suffix rejects an incompatible typed context"},
+  {"id": "exec/06_01_literals_numeric_contextual","status": "seeded","spec_sections": ["6.1.1","6.1.2"],"focus": "contextual numeric literal adoption for direct, generic, integer, and float targets"},
+  {"id": "exec/06_01_literals_numeric_contextual_diag","status": "seeded","spec_sections": ["6.1.1","6.1.2"],"focus": "out-of-range numeric literal in typed context raises an error"},
+  {"id": "exec/06_01_literals_string_char_escape","status": "seeded","spec_sections": ["6.1.4","6.1.5"],"focus": "string/char escapes and non-interpolated double-quoted literals"},
+  {"id": "exec/06_01_local_factory_field_context","status": "seeded","spec_sections": ["4.1.6","5.3","6.1.7"],"focus": "unresolved local array factory receives its declared field destination context"},
+  {"id": "exec/06_01_map_literal_explicit_types","status": "seeded","spec_sections": ["6.1.9","4.3","5.2.3"],"focus": "06 01 map literal explicit types"},
+  {"id": "exec/06_01_map_literal_order_context","status": "seeded","spec_sections": ["6.1.9","14.1.5"],"focus": "map literals preserve clause order, spread overwrite and independent fresh storage"},
+  {"id": "exec/06_01_struct_field_context","status": "seeded","focus": "field context for named, positional, generic and update constructors","spec_sections": ["4.5","6.1.3"]},
+  {"id": "exec/06_02_block_expression_value_scope","status": "seeded","spec_sections": ["6.2"],"focus": "block expression value equals last expression; inner bindings stay scoped"},
+  {"id": "exec/06_02_bytecode_unary_range_cast","status": "seeded","spec_sections": ["6.3.2","6.6","8.2.5"],"focus": "bytecode-friendly unary ops, ranges, type casts, and interpolation"},
+  {"id": "exec/06_03_cast_error_payload_recovery","status": "seeded","spec_sections": ["6.3.5","11.3"],"focus": "cast unwraps payload structs from raised Error values"},
+  {"id": "exec/06_03_cast_semantics","status": "seeded","spec_sections": ["6.3.5"],"focus": "explicit casts for numeric conversions and interface upcasts"},
+  {"id": "exec/06_03_cast_unproven_interface","status": "seeded","spec_sections": ["6.3.5","11.3"],"focus": "unproven explicit interface casts remain typecheck-valid and fail only at runtime"},
+  {"id": "exec/06_03_constant_divisibility","status": "seeded","spec_sections": ["4.2","6.3.2"],"focus": "constant remainder equality with negative signed values, full-width unsigned values, operand effects, nested expressions and arithmetic errors"},
+  {"id": "exec/06_03_fixed_integer_alternative_arithmetic","status": "seeded","spec_sections": ["6.3.2"],"focus": "wrapping, saturating, and checked fixed-width arithmetic across all signed and unsigned primitive carriers"},
+  {"id": "exec/06_03_indexed_outcome_truthiness","spec_sections": ["5.3","6.3.1","6.3.2","14.1.1"],"status": "seeded","focus": "Successful false/nil payloads keep their truth value through indexed Results, nested nullable Results and inspected writes"},
+  {"id": "exec/06_03_numeric_union_dispatch","status": "seeded","spec_sections": ["6.1.1","6.3.2","8.1.1","11.3"],"focus": "Concrete primitive operator dispatch across anonymous numeric unions; promotion/result identity, overflow, NaN, shifts, DivMod and evaluation order"},
+  {"id": "exec/06_03_operator_overloading_interfaces","status": "seeded","spec_sections": ["6.3.2","6.3.3","14.1.1","14.1.4"],"focus": "operator dispatch via Add/Index/IndexMut interfaces on custom structs"},
+  {"id": "exec/06_03_operator_precedence_associativity","status": "seeded","spec_sections": ["6.3.1"],"focus": "operator precedence/associativity across arithmetic and boolean chains"},
+  {"id": "exec/06_03_pipe_call_evaluation","spec_sections": ["6.3.2","7.4.1","7.5","7.6.3"],"status": "seeded","focus": "Ordered pipe evaluation, typed partial results, placeholders, generic calls and assignment precedence"},
+  {"id": "exec/06_03_safe_bound_member_values","spec_sections": ["6.3.4","7.4","7.5","11.2.3"],"status": "seeded","focus": "Static safe callable captures and partials, receiver identity and mutation, void fields, nil arguments and flattened results"},
+  {"id": "exec/06_03_safe_member_calls","spec_sections": ["6.3.4","7.4","7.5","9.4","10.3.4","11.2"],"status": "seeded","focus": "Safe calls reuse ordinary resolution after the nil check, retaining void, Result, generic interface, UFCS, partial and contextual calls"},
+  {"id": "exec/06_03_safe_navigation_nil_short_circuit","status": "seeded","spec_sections": ["6.3.4"],"focus": "safe navigation short-circuits on nil and skips argument evaluation"},
+  {"id": "exec/06_03_wide_euclidean_loops","status": "seeded","spec_sections": ["4.2","6.3.2","8"],"focus": "wide Euclidean loop semantics, large/negative/unsigned values, lexical capture, loop-value prefixes and checked quotient overflow"},
+  {"id": "exec/06_03_wide_integer_arithmetic","status": "seeded","focus": "128-bit arithmetic, casts, standardized failures, typed DivMod, and unsigned operations","spec_sections": ["6.3.2","6.3.5"]},
+  {"id": "exec/06_04_function_call_eval_order_trailing_lambda","status": "seeded","spec_sections": ["6.4","7.4.1","7.4.2"],"focus": "call argument evaluation order and trailing lambda equivalence"},
+  {"id": "exec/06_04_numeric_unary_unions","status": "seeded","spec_sections": ["6.3.2","6.3.3","11.3","14.1.4"],"focus": "Unary numeric union widths, integer/unsigned/wide overflow and complement, floating signed zero and NaN, one-time effects and loop frames"},
+  {"id": "exec/06_05_control_flow_expr_value","status": "seeded","spec_sections": ["6.5","8.1"],"focus": "if/match expressions evaluate to the selected branch value"},
+  {"id": "exec/06_05_large_string_literals","status": "seeded","spec_sections": ["2","6.1.5","6.10","6.12.1","13.2"],"focus": "Source lines and immutable literal values beyond scanner/constant-pool entry sizes, including combining/supplementary scalars and dynamic definitions"},
+  {"id": "exec/06_06_string_interpolation","status": "seeded","spec_sections": ["6.6"],"focus": "string interpolation with escapes and multiline literals"},
+  {"id": "exec/06_07_generator_capture_cleanup","spec_sections": ["6.7","6.12","14.1.2"],"status": "seeded","focus": "Lazy callback suspension, live lexical captures, idempotent close and ensure cleanup"},
+  {"id": "exec/06_07_generator_static_callback","spec_sections": ["6.7","7.3","7.5","14.1.2"],"status": "seeded","focus": "Argument timing, helper-local lifetime, repeated callback calls and private iteration"},
+  {"id": "exec/06_07_generator_yield_iterator_end","status": "seeded","spec_sections": ["6.7"],"focus": "generator yield/stop and IteratorEnd exhaustion"},
+  {"id": "exec/06_07_iterator_pipeline","status": "seeded","spec_sections": ["6.1.8","6.3","6.4"],"focus": "generator literal yield/next protocol and pipeline operator"},
+  {"id": "exec/06_08_array_ops_mutability","status": "seeded","spec_sections": ["6.8"],"focus": "array mutation, bounds checks, and iteration semantics"},
+  {"id": "exec/06_09_lexical_trailing_commas_line_join","status": "seeded","spec_sections": ["6.9"],"focus": "line joining within delimiters and trailing commas in literals/imports"},
+  {"id": "exec/06_09_unicode_identifiers_encoding","status": "seeded","spec_sections": ["6.9","4.5","12.2"],"focus": "Unicode names, complete keyword prefixes in spawn calls, and text encoding"},
+  {"id": "exec/06_10_char_values_boundaries","status": "seeded","spec_sections": ["4.2","6.1.4","6.8","10.3.4","12.2"],"focus": "Character identity across arrays, interface views, generic values, captures, and Future payloads"},
+  {"id": "exec/06_10_dynamic_callable_members","status": "seeded","spec_sections": ["6.3.4","6.10","7.4","7.5","9.4","12.3"],"focus": "unknown receiver callable fields, nil argument skips, native callable signatures and preserved captured targets"},
+  {"id": "exec/06_10_dynamic_field_writes","status": "seeded","spec_sections": ["4.5.2","5.3","6.10"],"focus": "Retained function results in unannotated dynamic global storage preserve aliased field mutation across definitions."},
+  {"id": "exec/06_10_dynamic_index_updates","status": "seeded","spec_sections": ["5.3","6.3.2","6.10","11.2","14.1.1"],"focus": "Unknown-receiver indexed compound writes: converted stored result, alias mutation, getter Error short circuit, setter Error identity, loop joins, RHS/receiver/key evaluation order and operand returns"},
+  {"id": "exec/06_10_dynamic_index_values","status": "seeded","spec_sections": ["5.3","6.10","7.2.3","7.4.1","11.2","12.3","14.1.1","14.1.3"],"focus": "dynamic indexed reads, callable snapshots, protocol selection, higher-order calls and captured partials"},
+  {"id": "exec/06_10_dynamic_initializer_errors","status": "seeded","spec_sections": ["6.10","11.2.3","11.3.2"],"focus": "Actual returned initializer Errors, preserved mutable payload aliases, failed binding publication and eval identity"},
+  {"id": "exec/06_10_dynamic_local_values","status": "seeded","spec_sections": ["5.0","5.3","6.3.2","6.10","7.2.3","13.4"],"focus": "Stored dynamic results retain snapshots, captures, rebinding and primitive operator types through checked native lowering"},
+  {"id": "exec/06_10_dynamic_metaprogramming_package_object","status": "seeded","spec_sections": ["6.10","13.4"],"focus": "dynamic packages, runtime definitions, and top-level/local late-bound dynimport"},
+  {"id": "exec/06_10_dynamic_named_partials","status": "seeded","spec_sections": ["6.10","7.4.1","7.5","12.3"],"focus": "Named dynamic partials retain converted supplied arguments and the selected native body, preserving aliases, Future handles and complete typed callback contexts"},
+  {"id": "exec/06_10_dynamic_native_arguments","status": "seeded","spec_sections": ["6.10","7.4","12.3"],"focus": "named dynamic argument decoders retain optional Future handles, mutable nominal/Array aliases, callbacks and nested runtime results"},
+  {"id": "exec/06_10_dynamic_nominal_comparisons","status": "seeded","spec_sections": ["6.3.2","6.3.3","6.10","14.1.5"],"focus": "Native dynamic comparison bridges, Eq/Ord selection, generic field aliasing and IEEE/Unicode/wide/nil comparisons"},
+  {"id": "exec/06_10_dynamic_nominal_operators","status": "seeded","spec_sections": ["6.3.3","6.10","11.2","12.3","14.1.1","14.1.4"],"focus": "Native producer-owned nominal operator bridges, checked arguments and declared results, indexed updates, returned versus raised Errors, callable results and parameters"},
+  {"id": "exec/06_10_dynamic_omitted_arguments","status": "seeded","spec_sections": ["6.10","7.4.1","11.2.3","12.3"],"focus": "Final nullable defaults for named dynamic calls, native semantic argument projections and direct returned-outcome handling"},
+  {"id": "exec/06_10_dynamic_package_lookup_scopes","status": "seeded","spec_sections": ["6.10","13.4"],"focus": "dynamic package lookup and errors, atomic failed-definition recovery, module and nested namespace/selective import scopes"},
+  {"id": "exec/06_10_dynamic_package_routes","status": "seeded","spec_sections": ["6.10","11.2.2","11.3.2","13.2"],"focus": "Parser-owned relative dynamic namespaces, retained state and callables, eval and failure rollback"},
+  {"id": "exec/06_10_dynamic_result_comparisons","status": "seeded","spec_sections": ["6.3.2","6.10","13.4","14.1.5"],"focus": "Dynamic comparison result encoders retain actual scalar types across redefinition, preserve operand order and parameter checks, and compare strings by Unicode scalar order"},
+  {"id": "exec/06_10_dynamic_retained_declarations","status": "seeded","spec_sections": ["4.5","4.7","6.10","9","10","13.5"],"focus": "Dynamic package definitions retain private helpers, generic nominal types, aliases and methods across extensions, including replacement, Future consumers and parse-failure recovery"},
+  {"id": "exec/06_10_dynamic_retired_nominals","status": "seeded","spec_sections": ["4.5","5.0","6.10","7.2.3","12.3.2","13.5"],"focus": "retired nominal generations in retained dynamic globals; native nested/generic/recursive storage, aliases, Future payloads and publication failure"},
+  {"id": "exec/06_10_dynamic_retired_unions","status": "seeded","spec_sections": ["4.6","5.0","6.10","7.2.3","12.3.2"],"focus": "Retained union generations, producer tag order, generic instances, nested/callable/outcome/Future payloads and recursive struct-union graphs"},
+  {"id": "exec/06_10_dynamic_shared_globals","status": "seeded","spec_sections": ["5.0","5.1","5.3.1","6.10","7.2.3","12.1.1","13.5"],"focus": "Later dynamic definitions share native global locations without initializer replay, retaining scalar/composite types, nominal/callable aliases, Future visibility, namespace separation and declaration rules"},
+  {"id": "exec/06_11_truthiness_boolean_context","status": "seeded","spec_sections": ["6.11","6.3.2"],"focus": "truthiness in boolean contexts, logical operators, and unary not"},
+  {"id": "exec/06_12_01_stdlib_string_helpers","status": "seeded","spec_sections": ["6.12.1"],"focus": "string helper lengths, substring bounds, split/replace, and prefix/suffix checks"},
+  {"id": "exec/06_12_02_stdlib_array_helpers","status": "seeded","spec_sections": ["6.12.2"],"focus": "array helper size, push/pop, get/set, and clear behaviors"},
+  {"id": "exec/06_12_03_stdlib_numeric_ratio_divmod","status": "seeded","spec_sections": ["6.12.3"],"focus": "Ratio normalization and divmod quotient/remainder semantics"},
+  {"id": "exec/06_12_04_stdlib_numbers_bigint","status": "seeded","spec_sections": ["6.12.3"],"focus": "BigInt arithmetic, comparison, clamp behavior, and conversion error handling"},
+  {"id": "exec/06_12_05_stdlib_numbers_biguint","status": "seeded","spec_sections": ["6.12.3"],"focus": "BigUint arithmetic, comparison, clamp behavior, and conversion/underflow error handling"},
+  {"id": "exec/06_12_06_stdlib_numbers_int128","status": "seeded","spec_sections": ["6.12.3"],"focus": "Int128 arithmetic, comparison, clamp behavior, and conversion/division error handling"},
+  {"id": "exec/06_12_07_stdlib_numbers_uint128","status": "seeded","spec_sections": ["6.12.3"],"focus": "UInt128 arithmetic, comparison, bit-helper, clamp behavior, and conversion/division/underflow error handling"},
+  {"id": "exec/06_12_08_stdlib_numbers_rational","status": "seeded","spec_sections": ["6.12.3"],"focus": "Rational normalization, arithmetic, comparison, rounding, and conversion/division/clamp-order error handling"},
+  {"id": "exec/06_12_09_stdlib_numbers_primitives","status": "seeded","spec_sections": ["6.12.3"],"focus": "primitive numeric helper methods and conversion/clamp/division diagnostics from able.numbers.primitives"},
+  {"id": "exec/06_12_10_stdlib_collections_list_vector","status": "seeded","spec_sections": ["6.12"],"focus": "persistent list/vector prepend/append/set/pop/read semantics from able.collections.list and able.collections.vector"},
+  {"id": "exec/06_12_11_stdlib_collections_tree_map_set","status": "seeded","spec_sections": ["6.12"],"focus": "ordered tree map/set insert/update/remove/access semantics from able.collections.tree_map and able.collections.tree_set"},
+  {"id": "exec/06_12_12_stdlib_collections_persistent_map_set","status": "seeded","spec_sections": ["6.12"],"focus": "persistent hash map/set HAMT insert/update/remove/access, collision handling, and builder semantics from able.collections.persistent_map"},
+  {"id": "exec/06_12_13_stdlib_collections_persistent_sorted_queue","status": "seeded","spec_sections": ["6.12"],"focus": "persistent sorted-set/queue ordering, persistence, range, and FIFO iteration semantics from able.collections.persistent_sorted_set and able.collections.persistent_queue"},
+  {"id": "exec/06_12_14_stdlib_collections_linked_list_lazy_seq","status": "seeded","spec_sections": ["6.12"],"focus": "linked-list node-handle mutation and lazy-seq cache-backed get/take/each semantics from able.collections.linked_list and able.collections.lazy_seq"},
+  {"id": "exec/06_12_15_stdlib_collections_hash_map_set","status": "seeded","spec_sections": ["6.12"],"focus": "hash-map key/value operations and hash-set set-algebra semantics from able.collections.hash_map and able.collections.hash_set"},
+  {"id": "exec/06_12_16_stdlib_collections_deque_queue","status": "seeded","spec_sections": ["6.12"],"focus": "deque/queue push-pop, growth, and iteration semantics from able.collections.deque and able.collections.queue"},
+  {"id": "exec/06_12_17_stdlib_collections_bit_set_heap","status": "seeded","spec_sections": ["6.12"],"focus": "bit-set membership/iteration and heap ordering semantics from able.collections.bit_set and able.collections.heap"},
+  {"id": "exec/06_12_18_stdlib_collections_array_range","status": "seeded","spec_sections": ["6.12"],"focus": "array helper methods and range factory iteration semantics from able.collections.array and able.collections.range"},
+  {"id": "exec/06_12_19_stdlib_concurrency_channel_mutex_queue","status": "seeded","spec_sections": ["12.5"],"focus": "stdlib channel/mutex wrappers and concurrent_queue enqueue/dequeue/close semantics from able.concurrency modules"},
+  {"id": "exec/06_12_20_stdlib_math_core_numeric","status": "seeded","spec_sections": ["6.12.3"],"focus": "math helper functions and core numeric ratio conversion semantics from able.math and able.core.numeric"},
+  {"id": "exec/06_12_21_stdlib_fs_path","status": "seeded","spec_sections": ["6.12"],"focus": "path normalization helpers and fs read/write/rename/remove semantics from able.io.path and able.fs"},
+  {"id": "exec/06_12_22_stdlib_io_temp","status": "seeded","spec_sections": ["6.12"],"focus": "io read/write and temp file/dir lifecycle semantics from able.io and able.io.temp"},
+  {"id": "exec/06_12_23_stdlib_os","status": "seeded","spec_sections": ["6.12"],"focus": "os args/env/cwd/chdir helpers and typed missing-directory error semantics from able.os"},
+  {"id": "exec/06_12_24_stdlib_process","status": "seeded","spec_sections": ["6.12"],"focus": "process spawn/wait/stdio helpers, method-chain ProcessSpec setup, and missing-command IOError mapping from able.process"},
+  {"id": "exec/06_12_25_stdlib_term","status": "seeded","spec_sections": ["6.12"],"focus": "term tty/size/raw-mode helpers with typed IOError fallbacks from able.term"},
+  {"id": "exec/06_12_26_stdlib_test_harness_reporters","status": "seeded","spec_sections": ["6.12"],"focus": "test harness discovery and doc/progress reporter emission semantics from able.test.harness and able.test.reporters"},
+  {"id": "exec/06_12_27_stdlib_iterator_close","status": "seeded","spec_sections": ["6.12"],"focus": "public Iterator.close idempotence plus filter/map/filter_map/collect/each upstream close propagation"},
+  {"id": "exec/06_12_28_stdlib_fs_lines","status": "seeded","spec_sections": ["6.12"],"focus": "lazy fs.lines FileLines iteration, LF/CRLF/final-line behavior, and iterator-owned file-handle cleanup"},
+  {"id": "exec/06_12_29_stdlib_array_slice","status": "seeded","spec_sections": ["6.8"],"focus": "end-exclusive Array slice bounds, independently-backed shallow copy, and exact result capacity"},
+  {"id": "exec/06_12_30_stdlib_option_result","status": "seeded","spec_sections": ["4.6","6.12","7.1","11.3"],"focus": "generic named-union Option/Result method dispatch, chained result typing, and typed unwrap rescue"},
+  {"id": "exec/06_12_31_stdlib_string_representation","status": "seeded","focus": "literal/canonical String type identity and UTF-8 boundaries","spec_sections": ["4.2","6.12.1"]},
+  {"id": "exec/06_12_32_utf8_byte_snapshots","status": "seeded","spec_sections": ["4.2","6.12.0","6.12.1"],"focus": "immutable byte snapshots, UTF-8 round trips, negative remainder and repeated conversion"},
+  {"id": "exec/06_12_33_array_metadata_fields","status": "seeded","spec_sections": ["4.5","6.3.4","6.8","6.10","6.12.2","9.4"],"focus": "Kernel Array metadata field widths, reference aliasing, method/field priority, receiver effects and safe member stack prefixes."},
+  {"id": "exec/06_12_35_stdlib_grapheme_boundaries","status": "seeded","spec_sections": ["6.12.1","10.1","14.2"],"focus": "extended clusters across canonical String methods, SizedIterator inherited protocol, remaining state and byte snapshots"},
+  {"id": "exec/06_12_36_stdlib_bit_set_bounds","spec_sections": ["6.12","11.2.2","14.1"],"status": "seeded","focus": "guarded word reads, negative and outside BitSet indices, word edges, iteration, flip and clear"},
+  {"id": "exec/06_12_37_ratio_operator_protocols","status": "seeded","spec_sections": ["6.3.2","6.12.3","10.2"],"focus": "canonical Ratio arithmetic/comparison protocols, generic operator bounds, normalization, alias preservation and arithmetic errors"},
+  {"id": "exec/06_12_kernel_scalar_unicode_ratio","status": "seeded","spec_sections": ["4.2","6.3.2","6.12.1","6.12.2"],"focus": "Kernel scalar and text exports, Unicode folding, IEEE bits, and exact normalized float ratios"},
+  {"id": "exec/06_13_eager_expression_transfers","status": "seeded","spec_sections": ["3","6.3.2","6.3.5","7.3","8.2.4","8.3","11.3"],"focus": "Eager operators retain control transfers, operand effects, cleanup, safe skipping and raised Error identity"},
+  {"id": "exec/06_14_recursive_array_formatting","status": "seeded","spec_sections": ["6.12.0"],"focus": "Recursive Array printing and interpolation across primitive, nested and nullable/result carriers."},
+  {"id": "exec/06_15_nominal_recursive_formatting","status": "seeded","spec_sections": ["6.12.0"],"focus": "Alphabetic nominal fallback fields, positional order and recursive generic/Array/optional field graphs."},
+  {"id": "exec/06_16_runtime_composite_formatting","status": "seeded","spec_sections": ["6.10","6.12.0"],"focus": "producer-owned formatting of runtime-known arrays, nominal values, functions and completion leaves"},
+  {"id": "exec/06_99_compact_comparisons","status": "seeded","spec_sections": ["2","6.4","7.2","12.2.2"],"focus": "compact comparison tokens, whitespace-independent generic calls and spawned call chains"},
+  {"id": "exec/07_01_14_dependent_function_constraints","status": "seeded","spec_sections": ["7.1.4","10.2"],"focus": "dependent inline/where bounds, forward type-parameter references, contextual return inference and type-alias shadowing"},
+  {"id": "exec/07_01_canonical_callable_abi","status": "seeded","spec_sections": ["4.1.7","7.1.4","7.2.3","13.5"],"focus": "Canonical callable ABI with equivalent anonymous union order, alias-preserving generic storage, conversions, nested functions and dynamic source"},
+  {"id": "exec/07_01_channel_constructor_contexts","status": "seeded","spec_sections": ["7.1.4","12.5"],"focus": "Unique Channel constructor element contexts through transparent outcomes, aliases, result positions, parameters, fields and globals."},
+  {"id": "exec/07_01_complete_callback_keys","status": "seeded","spec_sections": ["4.1.7","7.1.4","7.2.3","13.5"],"focus": "Complete callback specialization identity, invariant inputs, captured state, aliasing, generic nominal fields, factories, methods and dynamic source"},
+  {"id": "exec/07_01_function_definition_generics_inference","status": "seeded","spec_sections": ["7.1.3-7.1.5"],"focus": "implicit/explicit generics in function definitions with inferred return types"},
+  {"id": "exec/07_02_01_verbose_anonymous_fn","status": "seeded","spec_sections": ["7.2.1"],"focus": "verbose anonymous function syntax with generics and where clauses"},
+  {"id": "exec/07_02_bytecode_lambda_calls","status": "seeded","spec_sections": ["7.2","7.4","9.4"],"focus": "bytecode-friendly lambda calls, closures, and safe member access"},
+  {"id": "exec/07_02_callback_input_usage","status": "seeded","spec_sections": ["7.1.5","7.2.2","7.2.3","7.7","12.6"],"focus": "Partial callable input contracts, ordinary forwarding and monomorphic storage preserve captures and independent native results"},
+  {"id": "exec/07_02_equivalent_function_carriers","status": "seeded","spec_sections": ["4.1.7","5.3","7.2.3","13.5"],"focus": "Equivalent callable union representations, invariant signatures, capture state, argument widths, nested callbacks, outcomes, effects and runtime definitions"},
+  {"id": "exec/07_02_lambdas_closures_capture","status": "seeded","spec_sections": ["7.2","7.3"],"focus": "lambda closures capture outer bindings with explicit return"},
+  {"id": "exec/07_03_declared_void_explicit_coercion","status": "seeded","spec_sections": ["4.2","7.3","11.1"],"focus": "declared void evaluates and discards an explicit return expression"},
+  {"id": "exec/07_03_declared_void_implicit_coercion","status": "seeded","spec_sections": ["4.2","7.1.1-7.1.3"],"focus": "declared void discards an implicit final value while preserving its side effects"},
+  {"id": "exec/07_03_explicit_return_flow","status": "seeded","spec_sections": ["7.3","11.1"],"focus": "explicit return exits the function from nested blocks and supports void returns"},
+  {"id": "exec/07_04_apply_callable_capture","spec_sections": ["7.4.4","7.4.1","10.3.4"],"status": "seeded","focus": "Partial and bound callable capture, typed invocation, and Apply protocol identity"},
+  {"id": "exec/07_04_apply_callable_interface","status": "seeded","spec_sections": ["7.4.4"],"focus": "Apply implementors behave as callables, including interface-typed values"},
+  {"id": "exec/07_04_generic_apply","status": "seeded","spec_sections": ["7.4.4","10.3.4","12.2.2"],"focus": "generic Apply inference, captured interface calls and spawn"},
+  {"id": "exec/07_04_nullable_arguments","spec_sections": ["7.4.1","9.4","10.3.4"],"status": "seeded","focus": "Shared function declaration/call coverage"},
+  {"id": "exec/07_04_trailing_lambda_method_syntax","status": "seeded","spec_sections": ["7.4.1-7.4.3"],"focus": "method call syntax with trailing lambdas matches UFCS and explicit call forms"},
+  {"id": "exec/07_05_bound_callable_values","spec_sections": ["7.5","7.7","9.4"],"status": "seeded","focus": "Partial and bound callable capture, typed invocation, and Apply protocol identity"},
+  {"id": "exec/07_05_generic_completion_arguments","status": "seeded","spec_sections": ["4.3","7.1.2","11.2.2","12.2.3"],"focus": "fixed generic arguments admit existing Error and void members without changing transparent union propagation or payload identity"},
+  {"id": "exec/07_05_partial_application","status": "seeded","spec_sections": ["7.5"],"focus": "placeholder partial application with numbered placeholders and evaluation order"},
+  {"id": "exec/07_05_partial_callable_capture","spec_sections": ["7.4.1","7.5","7.7"],"status": "seeded","focus": "Partial and bound callable capture, typed invocation, and Apply protocol identity"},
+  {"id": "exec/07_06_implicit_first_parameter","spec_sections": ["7.6.1","7.6.2","7.2.3","5.3"],"status": "seeded","focus": "Implicit first parameter identity across functions, lambdas, methods, bound values and field mutation"},
+  {"id": "exec/07_06_implicit_parameter_rebinding","spec_sections": ["5.3.1","7.6.1"],"status": "seeded","focus": "Implicit member reads and writes follow the current lexical first-parameter storage"},
+  {"id": "exec/07_06_pipe_first_parameter","spec_sections": ["6.2","7.6.1"],"status": "seeded","focus": "Pipes preserve lexical first-parameter receivers and pass subjects to bound methods and callable fields"},
+  {"id": "exec/07_06_shorthand_member_placeholder_lambdas","status": "seeded","spec_sections": ["7.6"],"focus": "implicit member shorthand and placeholder lambdas within nested callables"},
+  {"id": "exec/07_07_bytecode_implicit_iterator","status": "seeded","spec_sections": ["6.7","7.6.1"],"focus": "bytecode-friendly implicit members and iterator literals"},
+  {"id": "exec/07_07_forwarded_callable_values","status": "seeded","spec_sections": ["6.3.4","6.10","7.4.4","9.4","11.2.3"],"focus": "Call operator protocol identity and callback input inference through native callable values, safe and explicitly handled fields"},
+  {"id": "exec/07_07_forwarded_callback_groups","status": "seeded","spec_sections": ["7.1.4","7.2.3","7.7","9.4"],"focus": "Known argument filtering and common callback input contracts across overloaded forwarding; native method results, shared captures and nominal aliases"},
+  {"id": "exec/07_07_forwarded_member_callbacks","status": "seeded","spec_sections": ["4.3","7.1.4","7.2.3","7.7","9.4","10.3"],"focus": "Member/UFCS/static/interface callback input contracts, complete higher-order parameter lists and shared captures"},
+  {"id": "exec/07_07_function_groups","spec_sections": ["7.7","7.4.1","7.2.2","12.2"],"status": "seeded","focus": "Shared function declaration/call coverage"},
+  {"id": "exec/07_07_overload_resolution_runtime","status": "seeded","spec_sections": ["7.7"],"focus": "overload selection, nullable tail omission, and ambiguity diagnostics at runtime"},
+  {"id": "exec/07_08_bytecode_placeholder_lambda","status": "seeded","spec_sections": ["7.6.3"],"focus": "bytecode-friendly placeholder lambdas"},
+  {"id": "exec/07_08_return_context_generic_call_inference","status": "seeded","spec_sections": ["7.1.4","7.4.1"],"focus": "return-context expected types drive generic call inference (collect without explicit type args)"},
+  {"id": "exec/07_09_bytecode_iterator_yield","status": "seeded","spec_sections": ["6.7","8.2","8.2.1","8.2.4"],"focus": "bytecode-friendly iterator yields with while-loop control"},
+  {"id": "exec/07_10_bytecode_quicksort_hotloop","status": "seeded","spec_sections": ["6.3","6.8","7.4","8.2.3"],"focus": "recursive quicksort array indexing, mutation, and control-flow semantic parity"},
+  {"id": "exec/07_10_iterator_reentrancy","status": "seeded","spec_sections": ["6.7"],"focus": "iterator.next raises an error when re-entered while suspended at yield"},
+  {"id": "exec/07_11_invariant_type_arguments_diag","status": "seeded","spec_sections": ["4.1.7"],"focus": "nested generic arguments remain invariant across static call boundaries"},
+  {"id": "exec/07_12_callable_signature_diag","status": "seeded","spec_sections": ["4.1.7","7.2"],"focus": "callable values require equivalent complete parameter and result signatures"},
+  {"id": "exec/07_13_explicit_invariant_reconstruction","status": "seeded","spec_sections": ["4.1.7"],"focus": "explicit reconstruction preserves legal top-level element conversion without container coercion"},
+  {"id": "exec/07_14_generic_result_context","status": "seeded","spec_sections": ["4.5","6.1.1","7.1.4","7.2"],"focus": "generic result contexts across returns, nested calls, literals, branches, closures and result-only parameters"},
+  {"id": "exec/07_14_local_lambda_monomorphic_constraint","status": "seeded","spec_sections": ["7.2.2"],"focus": "compatible complete static uses solve a local unannotated lambda to one monomorphic callable signature"},
+  {"id": "exec/07_15_inherent_method_result_context","status": "seeded","focus": "inherent method type arguments inferred from result/argument contexts","spec_sections": ["4.5","7.1.4","7.2","9.5","10.1.3"]},
+  {"id": "exec/07_15_local_lambda_conflicting_constraints_diag","status": "seeded","spec_sections": ["7.2.2"],"focus": "conflicting complete static callable constraints on one local lambda are rejected before execution"},
+  {"id": "exec/07_16_interface_method_result_context","status": "seeded","focus": "interface method type arguments inferred from result/argument contexts","spec_sections": ["4.5","7.1.4","7.2","9.5","10.1.3"]},
+  {"id": "exec/07_16_recursive_return_inference","status": "seeded","spec_sections": ["7.1.1","7.1.4","7.2.3"],"focus": "productive recursive and mutually recursive inferred returns, generic contexts and nil/void alternatives"},
+  {"id": "exec/07_17_generic_anonymous_values","status": "seeded","spec_sections": ["7.2.1","7.2.3","7.5","12.2","14.1.7"],"focus": "explicit generic closures, captured mutable cells, typed callback contexts, partials, spawned calls and primitive Display dictionaries"},
+  {"id": "exec/07_18_polymorphic_closure_values","status": "seeded","spec_sections": ["4.1.6","4.1.7","7.2.1","7.2.3"],"focus": "equivalent generic closure values across reassignment, joins, aliases, snapshots and typed specialization"},
+  {"id": "exec/07_19_dependent_closure_bounds","status": "seeded","spec_sections": ["7.1.4","7.2","10.2"],"focus": "dependent generic closure bounds, forward binders, alpha-equivalent reassignment, captures and monomorphic projection"},
+  {"id": "exec/07_19_forward_factory_contexts","status": "seeded","spec_sections": ["4.1.6","5.3","6.12.2","7.1.4","8.1.2","12.5"],"focus": "forward nominal and assignment contexts, empty match factories, typed kernel writes and nested channel constructors, unchanged evaluation order and numeric domains"},
+  {"id": "exec/07_20_method_parameter_inference","status": "seeded","spec_sections": ["7.1.4","9.3","9.5","12.4","13.5"],"focus": "Inherent parameter inference shares free-function specialization, preserves explicit generic arity, owner obligations, partials and handles in runtime-defined packages"},
+  {"id": "exec/07_20_named_generic_values","status": "seeded","spec_sections": ["7.1.4","7.2","7.4.1"],"focus": "named generic values, aliases, reassignment, monomorphic projection and direct-call coexistence"},
+  {"id": "exec/08_01_bytecode_if_indexing","status": "seeded","spec_sections": ["8.1.1","8.2.2","6.8"],"focus": "bytecode-friendly if/elsif/else with array/map index assignment"},
+  {"id": "exec/08_01_bytecode_match_basic","status": "seeded","spec_sections": ["8.1.2"],"focus": "bytecode-friendly match with literals, guards, and wildcard"},
+  {"id": "exec/08_01_bytecode_match_subject","status": "seeded","spec_sections": ["8.1.2"],"focus": "bytecode-friendly match subject evaluated once"},
+  {"id": "exec/08_01_control_flow_fizzbuzz","status": "seeded","spec_sections": ["8.1.1","8.2.2","6.3"],"focus": "if/elsif/else branching with inclusive range iteration"},
+  {"id": "exec/08_01_error_exhaustiveness_open_set","status": "seeded","spec_sections": ["5.2.7","8.1.2","10.3.4","11.3.2"],"focus": "open Error coverage, typed catch-alls, guarded refutability, and partial rescue re-propagation"},
+  {"id": "exec/08_01_if_truthiness_value","status": "seeded","spec_sections": ["8.1.1","6.11"],"focus": "if/elsif truthiness evaluation, branch values, and nil when no else"},
+  {"id": "exec/08_01_match_guards_exhaustiveness","status": "seeded","spec_sections": ["8.1.2"],"focus": "match guards fall through to defaults and error on non-exhaustive coverage"},
+  {"id": "exec/08_01_union_match_basic","status": "seeded","spec_sections": ["6.6","4.6","8.1.2"],"focus": "union match ordering with wildcard fallback"},
+  {"id": "exec/08_02_bytecode_loop_basics","status": "seeded","spec_sections": ["8.2.1","8.2.2","8.2.4"],"focus": "bytecode-friendly while and for loops with continue"},
+  {"id": "exec/08_02_loop_expression_break_value","status": "seeded","spec_sections": ["8.2.3","8.3.5"],"focus": "loop expression yields break payloads or nil for bare breaks"},
+  {"id": "exec/08_02_numeric_sum_loop","status": "seeded","spec_sections": ["6.1","6.3","8.2.2"],"focus": "integer literals, arithmetic, accumulation in for-range loop"},
+  {"id": "exec/08_02_range_inclusive_exclusive","status": "seeded","spec_sections": ["8.2.5"],"focus": "inclusive/exclusive range iteration with ascending and descending bounds"},
+  {"id": "exec/08_02_while_continue_break","status": "seeded","spec_sections": ["8.2.1","8.2.4"],"focus": "while loop condition checks with continue skipping and break exiting"},
+  {"id": "exec/08_03_breakpoint_nonlocal_jump","status": "seeded","spec_sections": ["8.3"],"focus": "breakpoint returns labeled break payloads from nested blocks"},
+  {"id": "exec/08_04_loop_breakpoint_results","spec_sections": ["8.2","8.3","11.3"],"status": "seeded","focus": "Valued and bare loop exits, breakpoint tails, normal unit completion and cleanup"},
+  {"id": "exec/08_12_conditional_nominal_tail","status": "seeded","spec_sections": ["5.3","8.1.1","8.1.2","11.1","11.3.2"],"focus": "Conditional nominal tail consumption preserves condition effects, cleanup, early return and escaping aliases"},
+  {"id": "exec/08_12_non_nil_guards","status": "seeded","focus": "explicit non-nil guards with stable branch facts","spec_sections": ["5.1","6.3.2","8.1.1"]},
+  {"id": "exec/08_13_truthy_option_guards","spec_sections": ["6.11","8.1.1"],"status": "seeded","focus": "truthy optional payload guards and mutation fallbacks"},
+  {"id": "exec/08_14_mutable_optional_flow","status": "seeded","spec_sections": ["4.1.6","4.6.2","5.3","8.1.1","8.1.2","8.2","11.2.2"],"focus": "mutable optional narrowing, per-iteration guards, residual match facts, field mutation, write and closure invalidation; optional-alias inference from present values and later arguments"},
+  {"id": "exec/08_20_paired_integer_reductions","status": "seeded","spec_sections": ["5.3","8.2.1","11.1"],"focus": "Private unit-counter reductions retain partial pairs, odd/negative starts, source effects and exact overflow position"},
+  {"id": "exec/08_21_profiled_loop_effects","status": "seeded","spec_sections": ["5.3","7.1.1","8.2.1","11.1"],"focus": "Every invocation executes effects once through warmup, argument changes and overflow handling"},
+  {"id": "exec/09_00_bytecode_member_calls","status": "seeded","spec_sections": ["9.1","9.4","6.3"],"focus": "bytecode-friendly member access, method calls, and safe navigation"},
+  {"id": "exec/09_00_methods_generics_imports_combo","status": "seeded","spec_sections": ["7.1","7.4","9","13.4"],"focus": "composition of generic helpers, inherent methods, and cross-package imports"},
+  {"id": "exec/09_02_methods_instance_vs_static","status": "seeded","spec_sections": ["7.4.3","9.1-9.3","13.4"],"focus": "instance vs static methods across imports with UFCS to free functions"},
+  {"id": "exec/09_04_alias_method_targets","status": "seeded","spec_sections": ["4.7.4","9","10.2","6.12.2"],"focus": "Generic alias method targets, nested aliases, higher-order methods, and native array dictionaries"},
+  {"id": "exec/09_04_kernel_import_contracts","status": "seeded","spec_sections": ["9.4","12.5","13.4"],"focus": "Canonical Channel/Mutex declarations keep complete method contracts when source UFCS names have different arities."},
+  {"id": "exec/09_04_methods_ufcs_basics","status": "seeded","spec_sections": ["7.4","9","10"],"focus": "method call syntax, UFCS, inherent vs interface dispatch"},
+  {"id": "exec/09_05_method_set_generics_where","status": "seeded","spec_sections": ["9.5"],"focus": "method-set generic parameters and where-clause enforcement on instance and UFCS calls"},
+  {"id": "exec/09_06_callable_pool_specificity","status": "seeded","spec_sections": ["7.7","9.4"],"focus": "Callable field priority, UFCS, argument order, and generic specificity across categories"},
+  {"id": "exec/09_06_unbound_method_values","status": "seeded","spec_sections": ["5.2.2","7.1.4","7.4.3","9.3","9.5"],"focus": "unbound generic method values, aliases, concrete projections, direct-call coexistence and repeated field discards"},
+  {"id": "exec/09_07_inherent_interface_ties","status": "seeded","focus": "inherent/interface exact signature ties, generic implementation shapes and interface view dispatch","spec_sections": ["7.7","9.4","10.2.5","14.1.1"]},
+  {"id": "exec/09_07_local_named_function_values","status": "seeded","spec_sections": ["4.1.5","7.1.3","7.1.4","7.2.3","7.4.1","11.2.2"],"focus": "Local named function values retain typed captures, aliases, polymorphism, projections, self/mutual recursion and fresh iteration cells"},
+  {"id": "exec/09_08_generic_factory_contexts","status": "seeded","spec_sections": ["7.1.4","7.1.5","9.3","13.2"],"focus": "imported generic static factory owner and return contexts"},
+  {"id": "exec/09_09_chained_generic_factory","status": "seeded","spec_sections": ["7.1.4","9.3","9.4"],"focus": "chained static generic factory receiver inference from method arguments"},
+  {"id": "exec/09_10_copied_generic_factories","status": "seeded","spec_sections": ["7.1.4","9.3"],"focus": "copied generic definitions preserve static factory owners"},
+  {"id": "exec/09_12_generic_field_evidence","status": "seeded","spec_sections": ["4.1.5","5.2","9.5"],"focus": "generic nested, array and callable field evidence through destructuring"},
+  {"id": "exec/09_13_generic_union_evidence","status": "seeded","spec_sections": ["4.1.5","4.6","9.5","10.2"],"focus": "generic union field evidence, receiver arguments and concrete variant inference"},
+  {"id": "exec/09_14_lexical_ufcs","status": "seeded","spec_sections": ["7.1.4","7.2.3","7.4.1","7.4.3","7.6.1","9.4"],"focus": "Lexical callable aliases, generic receiver inference, captures and stable callee selection before argument evaluation"},
+  {"id": "exec/09_15_local_recursive_results","status": "seeded","spec_sections": ["7.1.1","7.1.3","7.1.4","7.2.3","7.4.1"],"focus": "Inferred self/mutual local results, forward captures, floating argument contexts, recursive callbacks and escaped iteration cells"},
+  {"id": "exec/10_01_interface_defaults_composites","status": "seeded","spec_sections": ["10.1"],"focus": "interface defaults, implicit vs explicit Self, and composite aliases"},
+  {"id": "exec/10_02_impl_specificity_named_overrides","status": "seeded","spec_sections": ["10.2.1-10.2.5"],"focus": "impl specificity ordering, named impl disambiguation, and HKT target dispatch"},
+  {"id": "exec/10_02_impl_where_clause","status": "seeded","spec_sections": ["10.2.1","4.1.5"],"focus": "impl-level where clauses apply to method bodies without duplicating method constraints"},
+  {"id": "exec/10_03_forwarded_static_callbacks","status": "seeded","spec_sections": ["7.1.4","9.4","10.3.2","10.3.3"],"focus": "Callable context through concrete and captured-dictionary statics and named implementation function calls"},
+  {"id": "exec/10_03_interface_type_dynamic_dispatch","status": "seeded","spec_sections": ["10.3"],"focus": "interface-typed values dispatch to concrete impl methods"},
+  {"id": "exec/10_03_open_constructor_calls","spec_sections": ["4.1.7","7.4.1","9.4","10.1.3","10.3.3"],"focus": "Concrete receiver selection fixes interface arguments and explicit constructor Self before qualified calls; method generics and values retain source arity","status": "seeded"},
+  {"id": "exec/10_03_qualified_self_callbacks","status": "seeded","spec_sections": ["7.1.4","9.4","10.1.3","10.3.3","10.3.4"],"focus": "Unbound namespace receiver inference retains structural Self and source generic arity while bound interface values remain bound"},
+  {"id": "exec/10_04_interface_dispatch_defaults_generics","status": "seeded","spec_sections": ["10.1.2","10.3.4"],"focus": "interface-typed values dispatch default + generic methods across packages"},
+  {"id": "exec/10_05_interface_named_impl_defaults","status": "seeded","spec_sections": ["10.1.2","10.3.3"],"focus": "named impl disambiguation across packages using default interface methods"},
+  {"id": "exec/10_06_interface_generic_param_dispatch","status": "seeded","spec_sections": ["10.2.1","10.3.4"],"focus": "generic constraints and interface-typed parameters dispatch across packages"},
+  {"id": "exec/10_07_interface_default_chain","status": "seeded","spec_sections": ["10.1.2","10.3.4"],"focus": "default methods can call other defaults through interface-typed values"},
+  {"id": "exec/10_08_interface_default_override","status": "seeded","spec_sections": ["10.1.2","10.3.4"],"focus": "default methods dispatch to overridden impl methods"},
+  {"id": "exec/10_09_interface_named_impl_inherent","status": "seeded","spec_sections": ["10.1.2","10.3.3","9.1"],"focus": "named impl defaults can call inherent methods on the receiver"},
+  {"id": "exec/10_10_interface_inheritance_defaults","status": "seeded","spec_sections": ["10.1.2","10.3.4"],"focus": "child interface values inherit base interface defaults"},
+  {"id": "exec/10_11_interface_generic_args_dispatch","status": "seeded","spec_sections": ["10.1.1","10.3.4"],"focus": "interface-typed values choose impls based on interface arguments"},
+  {"id": "exec/10_12_interface_union_target_dispatch","status": "seeded","spec_sections": ["10.2.1","10.3.4","4.6"],"focus": "union-target impls dispatch via interface dictionaries"},
+  {"id": "exec/10_13_interface_param_generic_args","status": "seeded","spec_sections": ["10.1.1","10.3.4"],"focus": "interface-typed parameters select impls using interface arguments"},
+  {"id": "exec/10_14_interface_return_generic_args","status": "seeded","spec_sections": ["10.1.1","10.3.4"],"focus": "interface-typed return values preserve interface arguments"},
+  {"id": "exec/10_15_interface_default_generic_method","status": "seeded","spec_sections": ["10.1.1","10.1.2","10.3.4"],"focus": "default generic interface methods dispatch via interface dictionaries"},
+  {"id": "exec/10_16_interface_value_storage","status": "seeded","spec_sections": ["10.3.4"],"focus": "interface-typed values retain dispatch when stored in structs"},
+  {"id": "exec/10_17_interface_overload_dispatch","status": "seeded","spec_sections": ["10.1.2","10.3.4"],"focus": "interface-typed values dispatch correctly across overloaded interface methods"},
+  {"id": "exec/10_18_recursive_self_static_safety","status": "seeded","spec_sections": ["10.1.3","10.3.4"],"focus": "recursive Self stays structural for concrete and constrained calls while exact Self remains dynamically safe"},
+  {"id": "exec/10_19_interface_captured_views","status": "seeded","spec_sections": ["10.3.4","10.1.3","4.5"],"focus": "Captured interface slots preserve defaults, disambiguate methods, and retain nominal aliases"},
+  {"id": "exec/10_20_interface_self_factories","status": "seeded","spec_sections": ["10.1.3","10.3","4.5","6.1.7"],"focus": "Interface self binders, static factories, generic struct inference, and initializer source order"},
+  {"id": "exec/10_21_interface_target_composition","status": "seeded","spec_sections": ["10.2","10.3.4"],"focus": "Generic interface-target slots retain defaults and Self-return dictionaries"},
+  {"id": "exec/10_22_interface_alias_definition_scopes","spec_sections": ["4.7.2","4.7.3","4.7.4","10.1.3","10.2.1"],"status": "seeded","focus": "Transparent generic interface aliases, imported dependent bases and defining-package signature names"},
+  {"id": "exec/10_23_union_target_views","status": "seeded","spec_sections": ["10.2.1","10.2.5","10.3","13.8"],"focus": "Union receiver conversion, captured dictionary scope, Self results, generic target instantiation and precise payload identity"},
+  {"id": "exec/10_24_named_implementation_calls","status": "seeded","spec_sections": ["10.2.1","10.3.2","10.3.3","13.8"],"focus": "Explicit named dictionaries, imported defaults, generic targets/methods, concrete Self, statics, partial values and pipes"},
+  {"id": "exec/10_25_interface_call_paths","status": "seeded","spec_sections": ["10.1.5","10.3.3","10.3.4","13.8"],"focus": "Qualified concrete/view calls, static-only concrete callable values, inherent defaults and captured composite Self/generic dictionaries"},
+  {"id": "exec/10_26_operator_protocols","status": "seeded","spec_sections": ["5.3","6.3.3","6.4","10.2","14.1.4","14.1.5","14.1.6"],"focus": "typed operator results, single-address compound updates, captured comparison, Display and unit outcome returns"},
+  {"id": "exec/10_27_constrained_implementation_evidence","status": "seeded","spec_sections": ["4.1.5","9.4","10.2.5","13.5"],"focus": "constraint dictionaries on implementation receivers, views, default and qualified/generic calls"},
+  {"id": "exec/10_27_inherited_implementations","status": "seeded","spec_sections": ["10.1","10.2","10.3.4","13.4"],"focus": "inherited required/default/generic methods, declaration order, private implementation capture, generic body scope and Self aliasing"},
+  {"id": "exec/10_27_interface_argument_joins","status": "seeded","spec_sections": ["4.1.5","7.1.4","8.1","10.3.4","13.5"],"focus": "common interface argument obligations across Array and branch joins, returned values and bound methods"},
+  {"id": "exec/10_27_parameterized_interface_evidence","status": "seeded","spec_sections": ["4.1.5","7.1.4","10.1.2","10.3.4","13.5"],"focus": "parameterized interface argument evidence across defaults, generic slots, Self returns and generic functions"},
+  {"id": "exec/10_28_protocol_contexts","status": "seeded","spec_sections": ["5.3","7.1.5","10.2","10.3.4","11.2","14.1.1"],"focus": "declaration-owned generic signatures, caller-owned type arguments and constraints, Index results and statement mutation order"},
+  {"id": "exec/10_29_generic_default_constraint_scope","spec_sections": ["9.5","10.1.2","10.2.2","14.1.7"],"status": "seeded","focus": "generic default constraints retain declaration scope"},
+  {"id": "exec/10_30_iterator_declaration_scope","spec_sections": ["8.2","14.2"],"status": "seeded","focus": "protocol iteration retains declaration sentinel identity and cleanup"},
+  {"id": "exec/10_31_static_qualified_delegation","status": "seeded","focus": "qualified static delegation avoids interface self-recursion","spec_sections": ["9.2","10.3.2"]},
+  {"id": "exec/10_32_interface_header_scope","status": "seeded","spec_sections": ["10.1","10.2","13.4"],"focus": "interface header constraint names resolve in their declaration package"},
+  {"id": "exec/10_33_constructor_interfaces","status": "seeded","spec_sections": ["4.1.7","10.1.3","10.2.3"],"focus": "Explicit HKT implementation constructor binding, changed element type, concrete nominal identity and default Self application"},
+  {"id": "exec/10_34_dependent_method_bounds","spec_sections": ["4.1.5","7.1.4","9.1","10.1.2","10.3.4"],"status": "seeded","focus": "dependent method self/forward/where constraints, alpha-renaming, owner bounds, direct/default/existential dispatch"},
+  {"id": "exec/11_00_errors_match_loop_combo","status": "seeded","spec_sections": ["8.1.2","8.2.2","11.3"],"focus": "match-driven control flow with raise/rescue inside a loop"},
+  {"id": "exec/11_01_return_statement_type_enforcement","status": "seeded","spec_sections": ["11.1"],"focus": "return statements enforce declared return types and skip unreachable tails"},
+  {"id": "exec/11_01_return_statement_typecheck_diag","status": "seeded","spec_sections": ["7.3"],"focus": "typechecker flags return type mismatches that would surface at runtime"},
+  {"id": "exec/11_02_bytecode_or_else_basic","status": "seeded","spec_sections": ["11.2.3"],"focus": "bytecode-friendly or-else handling for nil and error bindings"},
+  {"id": "exec/11_02_conditional_error_captures","status": "seeded","spec_sections": ["11.2.3","7.3","5.1"],"focus": "Conditional error-name lookup, live outer fallback, deferred undefined captures, and distinct handler activations"},
+  {"id": "exec/11_02_native_index_assignment_results","spec_sections": ["5.3","6.3.2","11.2","14.1.1"],"status": "seeded","focus": "native indexed write results, compound getter Error short-circuiting and RHS/address evaluation order"},
+  {"id": "exec/11_02_native_index_propagation","status": "seeded","spec_sections": ["7.1.1","11.2.2","11.3","14.1.1"],"focus": "Original propagated Errors return through nested expression programs, native array/scalar bounds checks, full-width keys and ensure cleanup"},
+  {"id": "exec/11_02_option_result_or_handlers","status": "seeded","spec_sections": ["11.2.3"],"focus": "or handlers for Option/Result with error binding and Error-implementer unions"},
+  {"id": "exec/11_02_option_result_propagation","status": "seeded","spec_sections": ["11.2"],"focus": "option/result propagation with ! and or handling"},
+  {"id": "exec/11_02_or_returned_values_only","spec_sections": ["11.2.3","11.3"],"status": "seeded","focus": "Returned Error/nil handling versus raised errors, nested or, handler raises, cleanup and original nominal error payloads"},
+  {"id": "exec/11_02_outcome_union_conversion","status": "seeded","focus": "shorthand and explicit generic unions exchange nil/Error and nested payloads with preserved identity and numeric widths","spec_sections": ["4.6.1","4.6.2","6.4","7.1.4","11.2.1"]},
+  {"id": "exec/11_02_result_value_contexts","status": "seeded","spec_sections": ["4.1.6","7.1.1","7.7","11.2","12.2.3"],"focus": "success/Error alternative checking for Result arguments, explicit/tail returns, overloads and function values"},
+  {"id": "exec/11_02_union_failure_normalization","status": "seeded","spec_sections": ["11.2.1","11.2.2","11.2.3","4.6"],"focus": "Composite union and shorthand failure propagation, early returns, mixed results and handler effects"},
+  {"id": "exec/11_03_bytecode_ensure_basic","status": "seeded","spec_sections": ["11.3"],"focus": "bytecode-friendly ensure runs after success"},
+  {"id": "exec/11_03_bytecode_rescue_basic","status": "seeded","spec_sections": ["11.3"],"focus": "bytecode-friendly rescue handles raise with wildcard"},
+  {"id": "exec/11_03_ensure_control_transfers","status": "seeded","spec_sections": ["11.3.2","11.2.2","8.2","8.3"],"focus": "Ensure cleanup on returns, nil/Error propagation, nested cleanup, break, continue, and breakpoint exits"},
+  {"id": "exec/11_03_raise_exit_unhandled","status": "seeded","spec_sections": ["11.3"],"focus": "uncaught raise terminates with non-zero exit"},
+  {"id": "exec/11_03_rescue_ensure","status": "seeded","spec_sections": ["11.3"],"focus": "rescue before ensure with side effects preserved"},
+  {"id": "exec/11_03_rescue_rethrow_standard_errors","status": "seeded","spec_sections": ["11.3"],"focus": "standard arithmetic/index errors rescued, rethrown, and ensured"},
+  {"id": "exec/11_05_completion_void","status": "seeded","spec_sections": ["6.8","6.10","6.11","6.12.2","11.2.2","11.2.3","14.1.1"],"focus": "Actual void completion, preserved errors and assigned values across dynamic definitions, arrays and transparent outcomes"},
+  {"id": "exec/11_05_open_completion_values","status": "seeded","spec_sections": ["4.2","4.6","6.10","11.2"],"focus": "Open Error/void return values retain failure or success under shorthand, alias and explicit union contracts."},
+  {"id": "exec/11_12_error_payload_identity","status": "seeded","spec_sections": ["11.3.2","11.3.3","16.3"],"focus": "Error.value payload identity, aliases, declared fields, rethrow, canonical runtime errors and absent host-error payloads"},
+  {"id": "exec/12_01_bytecode_await_default","status": "seeded","spec_sections": ["12.6"],"focus": "bytecode-friendly await default arm"},
+  {"id": "exec/12_01_bytecode_spawn_basic","status": "seeded","spec_sections": ["12.2"],"focus": "bytecode-friendly spawn with future.value()"},
+  {"id": "exec/12_02_async_spawn_combo","status": "seeded","spec_sections": ["12.2","12.3","12.6"],"focus": "spawn task scheduling, cancellation, fairness, and await integration"},
+  {"id": "exec/12_02_future_fairness_cancellation","status": "seeded","spec_sections": ["12.2.5"],"focus": "future_yield fairness, future_cancelled, and future_flush draining"},
+  {"id": "exec/12_03_spawn_future_status_error","status": "seeded","spec_sections": ["12.3"],"focus": "future status/value memoization and error propagation"},
+  {"id": "exec/12_04_future_cancel_barriers","status": "seeded","spec_sections": ["11.3.2","12.1.1","12.2.3","12.2.4"],"focus": "channel-ordered cancellation observation in cleanup, repeated terminal values, idempotent cancellation and resolved-task stability"},
+  {"id": "exec/12_04_future_handle_value_view","status": "seeded","spec_sections": ["12.4"],"focus": "future handle vs value view, error propagation, and cancellation"},
+  {"id": "exec/12_04_open_future_handle_methods","status": "seeded","spec_sections": ["6.10","12.2.3","12.3"],"focus": "Open Future fields preserve nonblocking status and explicit value observation across dynamic namespaces."},
+  {"id": "exec/12_05_concurrency_channel_ping_pong","status": "seeded","spec_sections": ["12.5"],"focus": "channel send/receive, close returning nil to consumer"},
+  {"id": "exec/12_05_mutex_lock_unlock","status": "seeded","spec_sections": ["12.5"],"focus": "mutex lock/unlock and helper usage"},
+  {"id": "exec/12_06_await_fairness_cancellation","status": "seeded","spec_sections": ["12.6"],"focus": "await fairness, default arm, and cancellation"},
+  {"id": "exec/12_07_channel_mutex_error_types","status": "seeded","spec_sections": ["12.7"],"focus": "channel/mutex error structs surfaced via err.value"},
+  {"id": "exec/12_08_blocking_io_concurrency","status": "seeded","spec_sections": ["12.2.5","16.4"],"focus": "blocking io reads suspend only the current task while peers continue"},
+  {"id": "exec/12_09_nested_spawn_native_context","status": "seeded","spec_sections": ["12.2","12.3","12.5"],"focus": "nested spawn preserves future results while tasks call native channel helpers"},
+  {"id": "exec/12_10_future_payload_types","status": "seeded","spec_sections": ["12.2","12.3"],"focus": "typed Future payloads and task arguments"},
+  {"id": "exec/12_10_raw_kernel_values","status": "seeded","spec_sections": ["12.1.1","12.5","12.6","12.7"],"focus": "Raw channel/mutex kernel transport: exact scalar widths, nominal aliases, valid Self methods, await values, cancellation and errors"},
+  {"id": "exec/12_10_shared_reference_happens_before","status": "seeded","spec_sections": ["12.1.1","12.3","12.5"],"focus": "channel alias identity and Future completion publish live nominal field mutations"},
+  {"id": "exec/12_11_future_handle_contexts","status": "seeded","spec_sections": ["12.2.3","12.3"],"focus": "Future aliases, generic/composite handle views, and canonical status"},
+  {"id": "exec/12_12_future_result_protocol","status": "seeded","spec_sections": ["12.2.3","12.3","11.2"],"focus": "explicit Future results, cancellation, and already-result payloads"},
+  {"id": "exec/12_13_dynamic_hash_handles","status": "seeded","spec_sections": ["6.10","13.4","14.1.5"],"focus": "dynamic definitions and redefinitions share live kernel hash storage"},
+  {"id": "exec/12_14_dynamic_owned_hash_handles","status": "seeded","spec_sections": ["6.10","13.4","14.1.5"],"focus": "dynamic map construction exposes a shared integer handle across definitions"},
+  {"id": "exec/12_15_dynamic_typed_map_literals","status": "seeded","spec_sections": ["6.1.9","6.10","13.4"],"focus": "12 15 dynamic typed map literals"},
+  {"id": "exec/12_15_kernel_await_wrapper_context","status": "seeded","spec_sections": ["7.1.5","7.2.3","12.5","12.6"],"focus": "Wrapper callback input context with independent native result inference, aliases and nil semantics"},
+  {"id": "exec/12_16_typed_await_protocol","status": "seeded","spec_sections": ["6.12","12.2","12.3","12.4","12.6"],"focus": "typed captured await callbacks, user Awaitable registration cleanup, collected call operands and first-class native arms"},
+  {"id": "exec/12_17_await_error_cleanup","spec_sections": ["11.3","12.2.4","12.6.2"],"status": "seeded","focus": "Protocol failure cleanup, original error retention, state retirement before retry, and cancellation callbacks that raise"},
+  {"id": "exec/12_17_future_expected_value_views","status": "seeded","spec_sections": ["5.3","12.2.3","12.3.1","12.3.2"],"focus": "Expected future payloads across unlike alternatives, memoized aliases and unselected pending handles"},
+  {"id": "exec/12_18_future_implicit_failures","status": "seeded","spec_sections": ["11.3.2","12.2.3","12.3.1","12.3.2"],"focus": "Implicit future reads preserve original memoized exceptions, resolved Error results and cancellation errors"},
+  {"id": "exec/12_19_serial_call_suspension","status": "seeded","spec_sections": ["12.1","12.2.4","12.3","12.5"],"focus": "Nested call stacks survive serial channel blocking and explicit future yield without replay or lost receivers"},
+  {"id": "exec/12_20_canonical_sync_errors","status": "seeded","spec_sections": ["11.3.2","12.5","12.6.5","12.7"],"focus": "canonical synchronization error identity, source message/cause and raw/typed/await transport"},
+  {"id": "exec/12_21_future_payload_abi","status": "seeded","spec_sections": ["4.1.7","7.1.4","7.2.3","12.2.3","12.3","12.5.2","13.5"],"focus": "Canonical Future payload storage, explicit/implicit/await observations, invariant callable/generic carriers, shared aliases and dynamic boundary linking"},
+  {"id": "exec/12_22_future_value_contexts","status": "seeded","spec_sections": ["6.11","11.2.2","12.2.3","12.3"],"focus": "Indexed propagation preserves Future handles; Boolean contexts observe memoized task values, failures and cancellation, including dynamic results and redefinition"},
+  {"id": "exec/12_23_reduction_chunks","status": "seeded","spec_sections": ["5.3","6.3.2","8.2.1","12.1.1","12.2.4"],"focus": "concurrent scalar reductions preserve checked arithmetic prefixes, empty ranges and overflow store ordering"},
+  {"id": "exec/12_24_spawn_callable_targets","status": "seeded","spec_sections": ["7.4.1","9.4","12.1.1","12.2.1","12.2.2","12.2.3"],"focus": "Spawned callable selection and caller captures retain typed generic methods, callable fields, interface/Apply targets, memoized results and nominal aliases"},
+  {"id": "exec/12_25_spawn_partial_calls","status": "seeded","spec_sections": ["7.4.4","7.5","7.6","12.2.2","12.2.3"],"focus": "Spawned partial applications produce memoized callable payloads and preserve method receivers and mutable aliases"},
+  {"id": "exec/12_26_spawn_call_preparation","status": "seeded","spec_sections": ["7.4.1","11.2","12.2.2","12.3"],"focus": "Caller-side callable and left-to-right argument preparation, caller failures, Future parameter conversions and block deferral"},
+  {"id": "exec/12_27_open_callable_spawn","status": "seeded","spec_sections": ["6.10","7.5","11.2","12.2.2","12.3"],"focus": "open callable caller-side preparation, asynchronous invocation, partial results and void/nil/false boundaries"},
+  {"id": "exec/12_28_open_error_members","status": "seeded","spec_sections": ["6.10","6.3.4","9.4","11.2","11.3"],"focus": "Error interface views retain message/cause bound methods and original nominal payload fields through dynamic results"},
+  {"id": "exec/12_29_open_member_spawn","status": "seeded","spec_sections": ["6.10","7.4.1","9.4","12.2.2"],"focus": "Open callable field snapshots and scoped UFCS fallback in caller-prepared spawn; safe nil skips arguments"},
+  {"id": "exec/12_30_callable_task_proofs","status": "seeded","spec_sections": ["6.10","7.2.3","12.2.2","12.2.4"],"focus": "Source-body-specific open callable spawn, same-signature dynamic replacement and a channel-gated unproved body"},
+  {"id": "exec/12_31_call_operand_transfers","status": "seeded","spec_sections": ["6.3.4","7.2.3","8.1.2","11.1","11.3","12.2.2"],"focus": "Non-returning call arguments, caller-side spawn failures, evaluated prefixes, cleanup and guarded joins"},
+  {"id": "exec/12_32_imported_spawn_capture","status": "seeded","spec_sections": ["6.10","7.1.4","7.4.1","11.2.3","12.2.2","12.2.3","12.3","13.4"],"focus": "Imported spawn callee snapshot, caller argument preparation, generic and partial results, void/nil/false and Future error boundaries"},
+  {"id": "exec/12_33_portable_channel_await_io","status": "seeded","spec_sections": ["12.1.1","12.2.2","12.2.5","12.6","12.7","16.2","16.4"],"focus": "Typed canonical channel transfer, round-robin await/default selection, registration cancellation cleanup and blocking Java/Go pipes with explicit synchronization"},
+  {"id": "exec/12_34_future_ufcs","status": "seeded","spec_sections": ["7.6","9.4","12.2.3","12.3"],"focus": "Future UFCS method captures preserve pending handles, alias signatures and canonical members"},
+  {"id": "exec/12_35_future_annotation_completion","status": "seeded","spec_sections": ["4.7","9.4","11.2","12.2.3","12.3"],"focus": "Annotated Future method contracts, pending UFCS captures, void cancellation completion and preserved nil/false Future results"},
+  {"id": "exec/12_36_global_completion_contracts","status": "seeded","spec_sections": ["6.12.0","11.2","12.2.4"],"focus": "Global completion values are actual void in serial/goroutine execution; postfix ! continues and or skips handlers."},
+  {"id": "exec/13_01_package_structure_modules","status": "seeded","spec_sections": ["13.1","13.2","13.4"],"focus": "directory-derived package paths, hyphen normalization, and package-segment imports"},
+  {"id": "exec/13_02_packages_visibility_diag","status": "seeded","spec_sections": ["13.2-13.5"],"focus": "package imports, private type/impl visibility errors"},
+  {"id": "exec/13_03_package_config_prelude","status": "seeded","spec_sections": ["13.3"],"focus": "package.yml root name selection and package-scope preludes"},
+  {"id": "exec/13_04_import_alias_selective_dynimport","status": "seeded","spec_sections": ["13.4"],"focus": "import aliases, selective renames, and dynimport package bindings"},
+  {"id": "exec/13_05_dynimport_interface_dispatch","status": "seeded","spec_sections": ["13.4","10.3.4"],"focus": "dynimported packages return interface-typed values with working dispatch"},
+  {"id": "exec/13_06_stdlib_package_resolution","status": "seeded","spec_sections": ["13.6"],"focus": "stdlib able.* packages resolve via bundled roots without extra search paths"},
+  {"id": "exec/13_07_search_path_env_override","status": "seeded","spec_sections": ["13.7"],"focus": "ABLE_MODULE_PATHS injects roots for static imports and dynimport"},
+  {"id": "exec/13_08_static_interface_dictionary_capture","status": "seeded","spec_sections": ["10.3.4","13.4","13.5"],"focus": "static-imported factories retain the dictionary captured for a private concrete implementation"},
+  {"id": "exec/13_09_qualified_interface_identity","status": "seeded","spec_sections": ["10.3.4","13.4","13.5"],"focus": "imported interface identity remains package-qualified through return, cast, parameter coercion, and dispatch despite a kernel short-name collision"},
+  {"id": "exec/13_10_static_interface_distinct_dictionary_capture","status": "seeded","spec_sections": ["10.3.4","13.4","13.5"],"focus": "separate static upcasts retain distinct private implementation dictionaries for one interface and concrete type"},
+  {"id": "exec/13_11_overloaded_imports","status": "seeded","spec_sections": ["13.4","13.5","7.7","7.4","12.2"],"focus": "Overload binding identity, renamed imports, private siblings, and qualified function values/calls"},
+  {"id": "exec/13_12_diamond_reexports","status": "seeded","focus": "diamond nominal/alias/callable/dictionary re-exports and shared initializer identity","spec_sections": ["4.7.3","7.7","10.2.5","13.4","13.5"]},
+  {"id": "exec/13_13_imported_singleton_patterns","status": "seeded","spec_sections": ["4.7","5.2.1","13.2"],"focus": "imported singleton type/value aliases remain patterns with local shadowing"},
+  {"id": "exec/13_14_imported_field_evidence","status": "seeded","spec_sections": ["4.1.5","9.5","13.3"],"focus": "imported generic fields retain caller-selected dictionaries"},
+  {"id": "exec/13_15_dynimport_scalar_contexts","status": "seeded","spec_sections": ["6.6","6.10","7.1","13.4"],"focus": "Typed dynamic String/bool/f32/f64 contexts, formatting, discarded effects and late redefinition"},
+  {"id": "exec/13_16_source_backed_dynimport","status": "seeded","spec_sections": ["6.10","13.4","13.7"],"focus": "source-backed dynamic package assembly, initialization, lookup and redefinition"},
+  {"id": "exec/13_17_dynimport_absence_values","status": "seeded","spec_sections": ["4.2","6.10","6.11"],"focus": "dynamic nil/void identity, void coercion, argument effects and late-bound truthiness"},
+  {"id": "exec/13_18_singleton_static_reexport","spec_sections": ["9.2","9.3","13.2"],"status": "seeded","focus": "type-qualified generic functions through matching singleton/type aliases, copied instance values and distinct return types"},
+  {"id": "exec/13_19_dynamic_indexed_callables","spec_sections": ["6.10","7.4","7.5","11.3","14.1.1"],"status": "seeded","focus": "Checked runtime invocation of indexed callable Results, argument order, partial snapshots and generic/nominal Apply values"},
+  {"id": "exec/13_20_dynamic_optional_callables","spec_sections": ["6.10","7.4","7.5","11.3","14.1.1"],"status": "seeded","focus": "Checked runtime invocation of optional callable values, nil handling, argument order, captured targets and generic/nominal Apply values"},
+  {"id": "exec/13_21_dynamic_callable_fields","spec_sections": ["6.10","7.4","7.5","9.4","11.3"],"status": "seeded","focus": "Runtime calls through optional/generic struct fields, argument effects, captured target replacement and partial arity"},
+  {"id": "exec/13_22_dynamic_safe_callable_fields","spec_sections": ["6.3.4","6.10","7.4","7.5","9.4","11.3"],"status": "seeded","focus": "Safe callable-field receiver short-circuiting, generic and partial calls, nil target checks and void results"},
+  {"id": "exec/13_23_dynamic_safe_bound_members","spec_sections": ["6.3.4","6.10","7.4","7.5","9.4","10.3.4"],"status": "seeded","focus": "Runtime-defined safe bound method values reuse ordinary capture/dispatch; void callable returns use Unit"},
+  {"id": "exec/13_24_dynamic_callable_priority","spec_sections": ["6.3.4","6.10","7.4","7.5","9.4","11.2.3"],"status": "seeded","focus": "Actual wrapped callable fields before methods/UFCS, captured targets and receivers, partial/zero/void calls, nested outcomes, errors, generics and safe navigation"},
+  {"id": "exec/13_25_dynamic_apply_priority","spec_sections": ["6.3.4","6.10","7.4.3","7.4.4","7.5","8.1.2","9.4","14.1.3"],"status": "seeded","focus": "Actual Apply objects before colliding methods/UFCS, nil/Error fallback, callable Errors, captured protocol targets, generic and interface fields"},
+  {"id": "exec/13_26_dynamic_generic_field_priority","spec_sections": ["4.1.5","6.3.4","6.10","7.1.3","7.4.3","7.5","9.4","11.2.3"],"status": "seeded","focus": "Stored generic families before methods/UFCS, retained explicit and hidden type arguments, generic proof selection, partial snapshots and nested inference"},
+  {"id": "exec/13_26_dynamic_local_bindings","status": "seeded","spec_sections": ["6.10","7.4.1"],"focus": "saved dynamic bodies use current public/private helpers; native arguments and initializers preserve shared state"},
+  {"id": "exec/13_27_dynamic_index_ranges","status": "seeded","spec_sections": ["4.2","5.3","6.4","13","14.1.1"],"focus": "dynamic indexed cycles, immediate alias writes, i64 counter exit/error state, checked key arithmetic and overflow fallback"},
+  {"id": "exec/13_27_dynamic_open_fields","spec_sections": ["4.5.2","4.5.3","5.2.7","6.3.4","6.10","12.5"],"status": "seeded","focus": "Checked field projections on erased dynamic values, aliasing, type identity, compiled nominal objects and redefinition"},
+  {"id": "exec/13_28_dyn_interface_adapters","spec_sections": ["6.10","10.3.4"],"status": "seeded","focus": "Explicit interface adaptation preserves captured methods, identity, defaults and nil failure in static and runtime-defined source"},
+  {"id": "exec/13_28_dynamic_interface_results","status": "seeded","spec_sections": ["5.3","10.3.4","13.4","13.5"],"focus": "complete interface result contexts, private captured dictionaries, producer-only generic slots, mutable aliasing and dynamic replacement recovery"},
+  {"id": "exec/13_29_dyn_interface_scopes","spec_sections": ["6.10","10.3.4","13.2"],"status": "seeded","focus": "Adaptation preserves private dictionaries and Self/generic slots across package and erased boundaries; runtime ambiguity remains an Error"},
+  {"id": "exec/13_29_dynamic_generic_interface_slots","status": "seeded","spec_sections": ["10.3.4","13.4","13.5"],"focus": "consumer-requested generic interface method specializations, private producer overrides, Self views, aliases and replacement"},
+  {"id": "exec/13_30_dyn_foreign_interface_proofs","spec_sections": ["5.0","6.10","10.3.4","13.2"],"status": "seeded","focus": "Foreign nominal adaptation preserves scope, private captured dictionaries, aliases, defaults, Self results and views retained across dynamic redefinition"},
+  {"id": "exec/13_30_late_generic_interface_defaults","status": "seeded","spec_sections": ["10.3.4","13.4","13.5"],"focus": "late generic forwarding defaults retain captured private slots, Self dictionaries, argument effects and live aliases"},
+  {"id": "exec/13_31_dyn_declaration_identity","spec_sections": ["4.1.3","6.10","10.3.4","13.4"],"status": "seeded","focus": "Entry/import interface and bound nominal argument identities agree across dynamic artifacts while unrelated declarations remain distinct"},
+  {"id": "exec/13_31_dynamic_helper_results","status": "seeded","spec_sections": ["6.10","7.2.3","12.3","13.5"],"focus": "saved dynamic bodies retain their code while inferred, nominal and Future helper bindings update"},
+  {"id": "exec/13_32_dyn_shared_nominal_values","spec_sections": ["5.3","6.10","10.3.4","11.2","13.2"],"status": "seeded","focus": "Foreign nominal arguments and nested outcomes retain mutable storage; separately published proofs respect import execution, replacement and captured views"},
+  {"id": "exec/13_33_dyn_published_proof_ambiguity","spec_sections": ["6.10","10.3.4","13.2"],"status": "seeded","focus": "New visible dynamic evidence invalidates static positive adaptation assumptions and captured dictionaries remain stable"},
+  {"id": "exec/13_34_open_interface_patterns","status": "seeded","spec_sections": ["5.1.1","5.2","6.10","10.3"],"focus": "Checked interface patterns and required projections for erased semantic values, including captured proof, live identity, defaults, failure, nullable interfaces and one-time evaluation"},
+  {"id": "exec/13_35_late_result_values","status": "seeded","spec_sections": ["6.10","7.1.4","8.1.1","11.2","11.3.2","12.3","13.4"],"focus": "Late-bound result joins preserve actual scalar widths, redefinition, void/nil, safe member skipping and Future handles"},
+  {"id": "exec/13_36_dynamic_generic_exports","status": "seeded","spec_sections": ["6.10","7.1.4","7.1.5","11.2.3","13.4"],"focus": "runtime generic export specialization, scalar/void identity, live globals and shared nominal/array storage"},
+  {"id": "exec/13_37_dynamic_concrete_overloads","status": "seeded","spec_sections": ["6.10","7.7","11.2.3","12.2.2","13.4","13.5"],"focus": "Concrete dynamic overload publication, semantic argument shapes, shared arrays, live globals and callee snapshots before spawn argument effects"},
+  {"id": "exec/13_38_dynamic_callable_values","status": "seeded","spec_sections": ["6.10","7.4.4","12.2.2","13.4","13.5"],"focus": "Retained imported generic and overloaded callables, closure/array storage, live replacement and caller-side spawn capture"},
+  {"id": "exec/13_39_generic_member_spawn","status": "seeded","spec_sections": ["6.1","6.10","7.4.3","12.2.2","12.3"],"focus": "Generic field/safe spawn capture, contextual literal blocks, nil skipping and typed task results"},
+  {"id": "exec/13_40_dynamic_method_exports","status": "seeded","spec_sections": ["6.10","7.4.3","9.3","9.4","9.5","12.2.2","12.3","13.5"],"focus": "Public dynamic method functions, method/owner generics, retained receivers, caller-side spawn preparation, typed factory task results and live namespace replacement"},
+  {"id": "exec/13_41_dynamic_array_members","status": "seeded","spec_sections": ["6.8","6.10","6.12.2","9.4","12.2.2"],"focus": "Open native Array calls, retained and partial members, receiver aliasing, typed outcomes, nil/false/Error storage and caller-side spawn preparation"},
+  {"id": "exec/13_42_dynamic_definition_bindings","status": "seeded","spec_sections": ["5.3","6.8","6.10","6.12.2","11.2.2","12.3"],"focus": "Retained definition factories, canonical dynamic Array methods, successful void completion, original Error payloads and pending Future handles"},
+  {"id": "exec/13_43_scoped_generic_members","status": "seeded","spec_sections": ["6.8","6.10","9.4","12.2.2","13.4"],"focus": "ordinary scoped generic methods on dynamic values retain native globals, bound receivers, Array aliasing, completion values and caller-prepared tasks"},
+  {"id": "exec/13_44_kernel_nullable_array_gaps","status": "seeded","spec_sections": ["6.8","6.12.0","6.12.2","9.4","13.4"],"focus": "Logical nil in optional, alias, union and nested-result kernel storage; original native globals across scoped generic helpers"},
+  {"id": "exec/13_45_scoped_lexical_generics","status": "seeded","spec_sections": ["7.1.4","7.2.3","9.4","12.2.2","6.10"],"focus": "Captured lexical generic method syntax on dynamic receivers with statically resolved receiver shapes, shared cells and caller-prepared spawn"},
+  {"id": "exec/13_46_opaque_polymorphic_values","status": "seeded","spec_sections": ["7.1.4","7.2.3","6.10","11.2.3","12.2.2"],"focus": "Opaque generic function fields preserve mutable lexical cells across signatures, separate instances, caller-prepared tasks and void/nil/false outcomes"},
+  {"id": "exec/13_47_captured_implementation_closures","status": "seeded","spec_sections": ["7.1.4","7.2.3","6.10","9.2","12.2.2"],"focus": "Captured private implementation dictionaries and generic interface methods retain lexical scope, nested constrained type arguments, mutable aliases and transparent completions across tasks"},
+  {"id": "exec/13_48_open_interface_members","status": "seeded","spec_sections": ["6.10","7.5.2","10.3.4","11.2.3","12.2.2"],"focus": "Open interface values expose producer-owned captured method slots, defaults and exact Self results across saved methods, mutation, tasks and replacement"},
+  {"id": "exec/13_49_dynamic_imported_interface_headers","status": "seeded","spec_sections": ["6.10","7.1.4","9.2","9.4","13.5"],"focus": "Runtime imported type headers retain nominal identity and consumer implementation scope without reselecting a captured producer-private dictionary"},
+  {"id": "exec/13_50_dynamic_original_default_helpers","status": "seeded","spec_sections": ["6.10","9.4","10.3","13.4"],"focus": "Imported defaults retain original private helpers and live primitive cells across consumer shadows and producer replacement; initialization is not replayed"},
+  {"id": "exec/13_51_dynamic_default_callable_captures","status": "seeded","spec_sections": ["7.2","7.3","9.4","13.4"],"focus": "Imported default private function values and partials capture original native targets across compatible helper replacement"},
+  {"id": "exec/13_52_dynamic_producer_ufcs_captures","status": "seeded","spec_sections": ["6.10","7.4","9.4","12.2.2","13.5"],"focus": "Original private UFCS producer binding, callee/receiver capture and argument order; independent task execution and privacy preserved"},
+  {"id": "exec/13_53_dynamic_producer_ufcs_argument_order","status": "seeded","spec_sections": ["6.10","7.4","9.4","12.2.2","13.5"],"focus": "Original private UFCS producer binding, callee/receiver capture and argument order; independent task execution and privacy preserved"},
+  {"id": "exec/13_54_dynamic_producer_ufcs_tasks","status": "seeded","spec_sections": ["6.10","7.4","9.4","12.2.2","13.5"],"focus": "Original private UFCS producer binding, callee/receiver capture and argument order; independent task execution and privacy preserved"},
+  {"id": "exec/13_55_dynamic_producer_alias_signatures","status": "seeded","spec_sections": ["4.7","6.10","7.4","9.4","13.5"],"focus": "Original private helpers resolve transparent primitive and closed generic aliases before native ABI selection; consumer shadows, captures and compatible redefinitions preserve owner scope."},
+  {"id": "exec/13_56_dynamic_producer_future_signatures","status": "seeded","spec_sections": ["12.2.3","12.3","13.5"],"focus": "Original private Future signatures preserve pending handles, payload ownership, callable snapshots and compatible replacement."},
+  {"id": "exec/13_57_late_captured_generic_bodies","status": "seeded","spec_sections": ["6.10","10.3.4","13.5"],"focus": "Late generic override and default bodies retain producer-private helpers, live native/namespace state and receiver aliases."},
+  {"id": "exec/13_58_merged_generic_context","status": "seeded","spec_sections": ["6.10","10.3.4","13.5"],"focus": "Merged definition snapshots retain original declaration identity, private live helpers and root state for late native generic slots."},
+  {"id": "exec/14_01_language_interfaces_index_apply_iterable","status": "seeded","spec_sections": ["14.1.1-14.1.3"],"focus": "Index/IndexMut, Iterable/Iterator, and Apply interfaces driving [], for/each, and call syntax"},
+  {"id": "exec/14_01_operator_interfaces_arithmetic_comparison","status": "seeded","spec_sections": ["14.1.4-14.1.7"],"focus": "operator interfaces for arithmetic/comparison plus display/clone/default helpers"},
+  {"id": "exec/14_02_hash_eq_custom","status": "seeded","spec_sections": ["14.1.5"],"focus": "custom Hash/Eq implementations and collision handling in HashMap"},
+  {"id": "exec/14_02_hash_eq_float","status": "seeded","spec_sections": ["6.3.2","14.1.5"],"focus": "IEEE float equality/ordering edge cases and HashMap key constraints"},
+  {"id": "exec/14_02_hash_eq_primitives","status": "seeded","spec_sections": ["14.1.5"],"focus": "primitive hashing and kernel hasher availability"},
+  {"id": "exec/14_02_regex_core_match_streaming","status": "seeded","spec_sections": ["14.2"],"focus": "regex compile/match/find_all and streaming scanner spans"},
+  {"id": "exec/14_03_ordering_equality","status": "seeded","focus": "ordinary equality and inequality of Ordering markers","spec_sections": ["14.1.5","10.2.2"]},
+  {"id": "exec/14_03_regex_option_rejection","status": "seeded","spec_sections": ["14.2"],"focus": "unsupported non-Unicode regex options reject at compile time rather than silently changing matching semantics"},
+  {"id": "exec/14_04_hash_kernel_values","status": "seeded","spec_sections": ["14.1.5","4.4","4.6"],"focus": "kernel hash storage preserves aliases, clone independence, nil values and primitive keys"},
+  {"id": "exec/14_04_regex_nfa_unicode_quantifiers","status": "seeded","spec_sections": ["14.2"],"focus": "Unicode code-point regex NFA matching, greedy bounded quantifiers, non-overlap, and zero-length progression"},
+  {"id": "exec/14_05_hash_kernel_custom_keys","status": "seeded","spec_sections": ["14.1.5","9.4","10.2"],"focus": "kernel hashes dispatch Hash and Eq, handle collisions and clone without redispatch"},
+  {"id": "exec/14_05_regex_nfa_wildcards_classes","status": "seeded","spec_sections": ["14.2"],"focus": "Unicode wildcard, positive and negated character classes, ranges, quantifiers, and invalid class ranges"},
+  {"id": "exec/14_06_hash_kernel_invalid_key","status": "seeded","spec_sections": ["14.1.5","11.1"],"focus": "non-hashable keys produce a rescuable language Error"},
+  {"id": "exec/14_06_regex_nfa_groups_alternation","status": "seeded","spec_sections": ["14.2"],"focus": "non-capturing groups, alternation precedence, nested repetition, and explicit lookaround rejection"},
+  {"id": "exec/14_07_primitive_clone_widths","status": "seeded","spec_sections": ["14.1.7"],"focus": "implicit primitive Clone includes nil, narrow floating and wide integer carriers"},
+  {"id": "exec/14_07_regex_nfa_absolute_anchors","status": "seeded","spec_sections": ["14.2"],"focus": "absolute start/end anchors, Unicode byte spans, grouped anchored expressions, empty input, and invalid anchor quantification"},
+  {"id": "exec/14_08_hash_handle_exposure","status": "seeded","spec_sections": ["5.2.3","6.1.9","14.1.5"],"focus": "kernel handle exposure preserves aliases, functional updates, patterns and raw storage"},
+  {"id": "exec/14_08_primitive_display_widths","status": "seeded","spec_sections": ["10.3.4","14.1.6","14.1.7"],"focus": "implicit primitive Display across numeric widths and ordinary constrained and existential calls"},
+  {"id": "exec/14_08_regex_dot_matches_newline","status": "seeded","spec_sections": ["14.2"],"focus": "dot_matches_newline option changes wildcard transitions while preserving the default no-newline contract"},
+  {"id": "exec/14_09_regex_anchored_option","status": "seeded","spec_sections": ["14.2"],"focus": "anchored option requires complete Unicode or zero-length haystack matches through shared NFA predicates"},
+  {"id": "exec/14_10_regex_multiline_option","status": "seeded","spec_sections": ["14.2"],"focus": "multiline U+000A anchor boundaries, Unicode line spans, empty lines, and anchored-option interaction"},
+  {"id": "exec/14_11_regex_case_insensitive","status": "seeded","spec_sections": ["14.2"],"focus": "Unicode simple-fold literals, classes, ranges, negation, no-expansion behavior, and anchored matching"},
+  {"id": "exec/14_12_regex_capture_groups","status": "seeded","spec_sections": ["14.2"],"focus": "numbered capture groups preserve source-order values and byte spans across alternation, repetition, nesting, optional groups, Unicode, empty matches, iterators, and scanners"},
+  {"id": "exec/14_13_regex_named_capture_groups","status": "seeded","spec_sections": ["14.2"],"focus": "named capture groups populate ordinal and name-indexed results across repetition, nesting, alternation, optional groups, iterators, scanners, and invalid-name cases"},
+  {"id": "exec/14_14_regex_literal_replace","status": "seeded","spec_sections": ["14.2"],"focus": "literal regex replacement expands whole, ordinal, named, optional, Unicode, and zero-length matches while rejecting invalid capture references"},
+  {"id": "exec/14_15_regex_function_replace","status": "seeded","spec_sections": ["14.2"],"focus": "functional regex replacement receives ordered capture-aware matches, preserves Unicode zero-length progression, skips no-match callbacks, and propagates callback errors"},
+  {"id": "exec/14_16_regex_split","status": "seeded","spec_sections": ["14.2"],"focus": "regex split preserves leading/trailing and empty segments, limits delimiter matches, and advances zero-width Unicode delimiters safely"},
+  {"id": "exec/14_17_regex_set","status": "seeded","spec_sections": ["14.2"],"focus": "regex sets use one combined NFA, preserve source-pattern index order, share option/error semantics, and handle empty or zero-width patterns"},
+  {"id": "exec/14_18_regex_scanner_incremental","status": "seeded","spec_sections": ["14.2"],"focus": "regex scanners preserve active NFA state across chunks, defer greedy matches until flush, and emit finalized non-overlapping spans"},
+  {"id": "exec/14_19_regex_scanner_boundaries","status": "seeded","spec_sections": ["14.2"],"focus": "regex scanners defer absolute end-anchor matches until flush"},
+  {"id": "exec/14_20_regex_scanner_unicode_zero","status": "seeded","spec_sections": ["14.2"],"focus": "regex scanners advance zero-width matches by Unicode scalar boundaries without rescanning earlier chunks"},
+  {"id": "exec/14_21_regex_scanner_multiline","status": "seeded","spec_sections": ["14.2"],"focus": "regex scanners retain multiline end-anchor context when a later chunk provides the line terminator"},
+  {"id": "exec/14_22_regex_set_iter","status": "seeded","spec_sections": ["14.2"],"focus": "regex-set span iteration uses one combined NFA with deterministic leftmost-longest non-overlap and source-ordered same-span indices"},
+  {"id": "exec/14_23_regex_set_iter_boundaries","status": "seeded","spec_sections": ["14.2"],"focus": "regex-set span iteration preserves Unicode zero-width progression, multiline anchor context, and empty-set behavior"},
+  {"id": "exec/14_24_regex_scanner_compaction","status": "seeded","spec_sections": ["14.2"],"focus": "incremental regex scanner compaction preserves later absolute literal, Unicode, and capture spans while releasing consumed input"},
+  {"id": "exec/14_25_regex_builder_program","status": "seeded","spec_sections": ["14.2","14.2.1","14.2.2"],"focus": "canonical regex builder composition and immutable NFA/DFA program introspection"},
+  {"id": "exec/15_01_program_entry_hello_world","status": "seeded","spec_sections": ["15.1","15.6","6.6"],"focus": "program entry, print output, implicit void main"},
+  {"id": "exec/15_02_entry_args_signature","status": "seeded","spec_sections": ["15.2"],"focus": "main signature with explicit void and os.args access"},
+  {"id": "exec/15_03_exit_status_return_value","status": "seeded","spec_sections": ["15.3"],"focus": "os.exit sets exit status and stops execution"},
+  {"id": "exec/15_04_background_work_flush","status": "seeded","spec_sections": ["15.4"],"focus": "background tasks are not awaited at program exit"},
+  {"id": "exec/15_05_os_process_state","status": "seeded","spec_sections": ["15.2","15.3","16.1.2","16.2","16.3"],"focus": "fresh argument snapshots, Unicode environment, nominal IO error records, directory restoration and empty stream operations"},
+  {"id": "exec/15_06_filesystem_capabilities","status": "seeded","spec_sections": ["4.2","6.12.4","16"],"focus": "filesystem flags, logical cwd, Unicode directory ordering and nonterminal character devices"},
+  {"id": "exec/15_07_process_status_signals","status": "seeded","spec_sections": ["6.12.4","12","16"],"focus": "exact process exit/signal status and concurrent wait memoization"},
+  {"id": "exec/16_01_host_interop_inline_extern","status": "seeded","spec_sections": ["16"],"focus": "extern host function bodies bind to native handlers"},
+  {"id": "exec/16_02_host_core_copy_identity","status": "seeded","spec_sections": ["4.2.1","16.1.2","16.2","16.6"],"focus": "Go/Java extern targets, array copy-in/copy-out with retained host aliases, opaque IO/process identity and display"},
+  {"id": "exec/16_04_read_all_chunks","status": "seeded","spec_sections": ["6.8","11.2","16.2","16.4"],"focus": "Canonical binary IO accumulation preserves chunk boundaries, nonpositive/default sizes, empty EOF and raised closed-handle failures"},
+  {"id": "exec/12_24_spawn_abrupt_contexts","status": "seeded","spec_sections": ["4.1.7","12.2","12.3.2"],"focus": "Fresh non-returning spawned blocks in required Future handle contexts; captured failure identity and memoization"},
+  {"id": "exec/16_05_host_primitive_array_copies","status": "seeded","spec_sections": ["6.8","16.2"],"focus": "Primitive host-array width restoration, unsigned range boundaries, live length and independent nested copies"},
+  {"id": "exec/06_19_private_array_construction","status": "seeded","spec_sections": ["6.8","8.2.2","12.2.4"],"focus": "Private Array construction preserves capacity, later closure capture, identity and alias mutation"},
+  {"id": "exec/08_18_array_iteration_protocol","status": "seeded","spec_sections": ["6.8","8.2.2","14.1.2"],"focus": "Actual Array iterator selection, growth and alias behavior, cleanup on loop exits and nil/void/false/Error elements"},
+  {"id": "exec/08_19_array_metadata_writes","status": "seeded","spec_sections": ["5.3","6.12.0","8.2.2","11.3.2"],"focus": "Kernel metadata writes, aliasing, assigned values, nullable growth, iterator snapshots, grouped rescue and rejected-write atomicity"},
+  {"id": "exec/06_12_kernel_array_slots","status": "seeded","spec_sections": ["6.12.0","7.1.4","11.2.3","11.3","14.1.1"],"focus": "Kernel signed i32 slot indices, first-class callables, nullable values, void success and raised negative failures without mutation"},
+  {"id": "exec/06_12_kernel_array_capacity","status": "seeded","spec_sections": ["6.8","6.12.0","7.4.1","11.2.2","11.3"],"focus": "signed i32 capacities, reserve bound/partial calls, void success, preserved elements and negative-capacity raises"},
+  {"id": "exec/06_12_kernel_array_constructors","status": "seeded","spec_sections": ["6.12.0","7.1.4","7.4","11.1","12.2.2"],"focus": "Array constructor callable contexts, independent storage, spawned counts and negative failures, nonlocal argument returns"},
+  {"id": "exec/06_07_iterator_cleanup_errors","status": "seeded","spec_sections": ["6.7","11.2","11.3.2","14.1.2"],"focus": "Actual void completion, raised close errors through loop exits and returns, nested cleanup precedence, Error identity and nil elements"},
+  {"id": "exec/14_01_derived_nominal_iteration","status": "seeded","spec_sections": ["10.1.5","13.4","14.1.2"],"focus": "concrete generic nominal iteration through renamed derived interfaces preserves base argument substitution and cleanup"},
+  {"id": "exec/14_01_derived_self_iteration","status": "seeded","spec_sections": ["10.1.3","10.1.5","14.1.2"],"focus": "Concrete implementing Self is recursively substituted into derived iteration element types; existential Self stays abstract"},
+  {"id": "exec/13_59_static_dependency_state","spec_sections": ["6.10","13.4"],"status": "seeded","focus": "Static dependency initialization and native mutable state remain shared across dynamic source loading and producer extensions"}
 ]

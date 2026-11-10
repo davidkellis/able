@@ -1,0 +1,22 @@
+package exec_12_12_future_result_protocol
+
+import able.kernel.{Channel}
+
+fn fail()->i64 {raise "boom"}
+fn result(good:bool)->!String {
+  if good {"ready"} else {FutureError {details:"returned"}}
+}
+
+fn main()->void {
+  failed:=spawn fail()
+  print(failed.value() or {err=>print(err.message()); 9_i64})
+  good:=spawn result(true)
+  bad:=spawn result(false)
+  print(good.value() or {"wrong"})
+  print(bad.value() or {err=>print(err.message()); "fallback"})
+  print(bad.status() match {case Resolved {}=>true,case _=>false})
+  gate:Channel String:=Channel.new(0)
+  blocked:=spawn {gate.send("blocked"); 1_i64}
+  blocked.cancel()
+  print(blocked.value() match {case e:Error=>true,case _=>false})
+}

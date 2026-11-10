@@ -1,0 +1,29 @@
+package exec_05_08_generic_pattern_payloads
+struct Empty
+struct Some T {value:T}
+union Option T = Empty | Some T
+type Present T = Some T
+type Maybe T = T | nil
+fn read<T>(value:Option T,fallback:T)->T {value match {case Some {value}=>value,case Empty=>fallback}}
+fn optional(value:?Some String)->String {value match {case Present {value}=>value,case nil=>"none"}}
+fn recover<T>(value:Maybe T,fallback:T)->T {value match {case nil=>fallback,case found=>found}}
+struct First {code:i32}
+struct Second {code:i32}
+struct Third {code:i32}
+impl Error for First {fn message(self:Self)->String {"first"};fn cause(self:Self)->?Error {nil}}
+impl Error for Second {fn message(self:Self)->String {"second"};fn cause(self:Self)->?Error {nil}}
+impl Error for Third {fn message(self:Self)->String {"third"};fn cause(self:Self)->?Error {nil}}
+union Attempt = Error | i32
+fn read_attempt(value:Attempt)->String {
+  value match {case first:First=>"typed",case Second {code}=>"struct",case remaining:Error=>remaining.message(),case _:i32=>"number"}
+}
+fn read_result(value:!String)->String {value match {case text:String=>text,case error=>error.message()}}
+fn main() {
+  xs:Option i128:=Some i128 {value:170141183460469231731687303715884105727_i128}
+  words:Option String:=Some String {value:"text"}
+  print(read(xs,0_i128));print(read(words,"fallback"))
+  print(optional(Some String {value:"optional"}));print(optional(nil))
+  print(recover("text","fallback"));print(recover(nil,"fallback"))
+  print(read_attempt(First {code:1}));print(read_attempt(Second {code:2}));print(read_attempt(Third {code:3}));print(read_attempt(7))
+  print(read_result(First {code:1}));none:?i32:=nil;some:?i32:=3;print(none==nil);print(nil!=some)
+}

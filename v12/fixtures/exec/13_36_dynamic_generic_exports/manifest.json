@@ -1,0 +1,7 @@
+{
+  "description": "Runtime-defined generic functions retain scalar types, shared arrays/nominals, void, open arguments, live state and replacement",
+  "expect": {
+    "stdout": ["7", "text", "13", "19", "true", "false", "6", "23", "6"],
+    "exit": 0
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Qualified interface calls preserve explicit receiver arguments, source generics, nested Self, method references and interface views",
+  "expect": {
+    "stdout": [
+      "479",
+      "487",
+      "533",
+      "537",
+      "541",
+      "547",
+      "557"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

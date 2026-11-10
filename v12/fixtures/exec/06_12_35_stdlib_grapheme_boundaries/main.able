@@ -1,0 +1,48 @@
+package exec_06_12_35_stdlib_grapheme_boundaries
+
+import able.text.string.*
+import able.collections.array.*
+import able.core.iteration.{Iterator, SizedIterator, IteratorEnd}
+
+fn ordinary(it: Iterator Grapheme) -> i32 {
+  count := 0
+  for part in it { count = count + 1 }
+  count
+}
+
+fn show(label: String, text: String) -> void {
+  print(`${label} ${text.len_bytes()} ${text.len_chars()} ${text.len_graphemes()} ${text.split("").size()}`)
+  it: SizedIterator Grapheme := text.graphemes() as SizedIterator Grapheme
+  print(`initial ${it.size()} ${it.size()}`)
+  widths := ""
+  for part in it { widths = `${widths}${part.len_bytes()}:${it.size()};` }
+  print(widths)
+  print(`finished ${it.size()}`)
+  print(`ordinary ${ordinary(text.graphemes() as SizedIterator Grapheme)}`)
+}
+
+fn main() -> void {
+  show("combining", "e\u{0301}x")
+  show("emoji", "👩🏽‍💻🇺🇸")
+  show("hangul", "\u{1100}\u{1161}\u{11A8}")
+  show("controls", "\r\nx")
+  show("empty", "")
+  for part in "e\u{0301}".graphemes() {
+    first := part.bytes()
+    second := part.bytes()
+    first[0] = 120_u8
+    print(`snapshot ${second[0]} ${part.as_string()} ${part.len_bytes()}`)
+  }
+  chars := "e\u{0301}x".chars() as SizedIterator char
+  print(`chars ${chars.size()}`)
+  chars.next()
+  print(`chars ${chars.size()}`)
+  chars.close()
+  print(`chars ${chars.size()}`)
+  bytes := "é".bytes() as SizedIterator u8
+  print(`bytes ${bytes.size()}`)
+  bytes.next()
+  print(`bytes ${bytes.size()}`)
+  bytes.close()
+  print(`bytes ${bytes.size()}`)
+}

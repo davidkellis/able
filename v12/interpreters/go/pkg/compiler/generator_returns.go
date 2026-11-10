@@ -11,13 +11,7 @@ func (g *generator) compileReturnStatement(ctx *compileContext, returnType strin
 		if g.isVoidType(returnType) {
 			return lines, "struct{}{}", true
 		}
-		if g.isNilType(returnType) {
-			return lines, "runtime.NilValue{}", true
-		}
-		if successExpr, ok := g.nativeResultVoidSuccessExpr(ctx, returnType); ok {
-			return lines, successExpr, true
-		}
-		ctx.setReason("missing return expression")
+		ctx.setReason("bare return requires a void function")
 		return nil, "", false
 	}
 	if g.isVoidType(returnType) {

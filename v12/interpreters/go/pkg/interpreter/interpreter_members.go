@@ -75,7 +75,18 @@ func (i *Interpreter) memberAccessOnValueWithOptions(obj runtime.Value, member a
 	case *runtime.HasherValue:
 		return i.hasherMember(v, member)
 	case *runtime.FutureValue:
-		return i.futureMember(v, member)
+		if value, err := i.futureMember(v, member); err == nil {
+			return value, nil
+		} else if ident, ok := member.(*ast.Identifier); ok {
+			if bound, lookupErr := i.resolveMethodFromPool(env, ident.Name, v, ""); lookupErr != nil {
+				return nil, lookupErr
+			} else if bound != nil {
+				return bound, nil
+			}
+			return nil, err
+		} else {
+			return nil, err
+		}
 	case *runtime.IteratorValue:
 		if val, err := i.iteratorMember(v, member); err == nil {
 			return val, nil
@@ -247,11 +258,19 @@ func (i *Interpreter) toArrayValue(val runtime.Value) (*runtime.ArrayValue, erro
 
 func (i *Interpreter) findIndexMethod(val runtime.Value, methodName string, iface string) (runtime.Value, error) {
 	if ifaceVal, ok := val.(*runtime.InterfaceValue); ok && ifaceVal != nil {
+		if i.interfaceExtendsInterface(interfaceDefinitionIdentity(ifaceVal.Interface), iface, make(map[string]struct{})) {
+			if method, found := interfaceValueLookupMethod(ifaceVal, methodName); found {
+				return method, nil
+			}
+		}
 		if method, err := i.findIndexMethod(ifaceVal.Underlying, methodName, iface); err == nil && method != nil {
 			return method, nil
 		} else if err != nil {
 			return nil, err
 		}
+	}
+	if ifaceVal, ok := val.(runtime.InterfaceValue); ok {
+		return i.findIndexMethod(&ifaceVal, methodName, iface)
 	}
 	info, ok := i.getTypeInfoForValue(val)
 	if !ok {
@@ -276,12 +295,12 @@ func (i *Interpreter) IndexGet(obj runtime.Value, idx runtime.Value, _ *runtime.
 }
 
 // IndexAssign is an exported wrapper for index assignment to support compiled interop.
-func (i *Interpreter) IndexAssign(obj runtime.Value, idx runtime.Value, value runtime.Value, _ *runtime.Environment) (runtime.Value, error) {
-	return i.assignIndex(obj, idx, value, ast.AssignmentAssign, "", false)
+func (i *Interpreter) IndexAssign(obj runtime.Value, idx runtime.Value, value runtime.Value, env *runtime.Environment) (runtime.Value, error) {
+	return i.assignIndex(obj, idx, value, ast.AssignmentAssign, "", false, indexAssignmentContext{env: env})
 }
 
 // MemberAssign is an exported wrapper for member assignment to support compiled interop.
-func (i *Interpreter) MemberAssign(obj runtime.Value, member runtime.Value, value runtime.Value, _ *runtime.Environment) (runtime.Value, error) {
+func (i *Interpreter) MemberAssign(obj runtime.Value, member runtime.Value, value runtime.Value, env *runtime.Environment) (runtime.Value, error) {
 	if i == nil {
 		return nil, fmt.Errorf("interpreter: nil interpreter")
 	}
@@ -294,7 +313,7 @@ func (i *Interpreter) MemberAssign(obj runtime.Value, member runtime.Value, valu
 		if inst == nil {
 			return nil, fmt.Errorf("member assignment expects struct instance")
 		}
-		return assignStructMember(i, inst, memberExpr, value, ast.AssignmentAssign, "", false)
+		return assignStructMember(i, inst, memberExpr, value, ast.AssignmentAssign, "", false, env)
 	case *runtime.ArrayValue:
 		if inst == nil {
 			return nil, fmt.Errorf("array receiver is nil")
@@ -355,7 +374,7 @@ func (i *Interpreter) MemberAssign(obj runtime.Value, member runtime.Value, valu
 				}
 				newLen, err := arrayIndexFromValue(value)
 				if err != nil {
-					return nil, fmt.Errorf("array length must be a non-negative integer")
+					return nil, raiseSignal{value: runtime.ErrorValue{Message: "array length must be a non-negative integer"}}
 				}
 				setArrayLength(state, newLen)
 				i.syncArrayHandleLength(inst.Handle, state)
@@ -367,7 +386,7 @@ func (i *Interpreter) MemberAssign(obj runtime.Value, member runtime.Value, valu
 				}
 				newCap, err := arrayIndexFromValue(value)
 				if err != nil {
-					return nil, fmt.Errorf("array capacity must be a non-negative integer")
+					return nil, raiseSignal{value: runtime.ErrorValue{Message: "array capacity must be a non-negative integer"}}
 				}
 				if newCap < len(state.Values) {
 					newCap = len(state.Values)
@@ -443,7 +462,14 @@ func memberExpressionFromValue(member runtime.Value) (ast.Expression, error) {
 }
 
 func (i *Interpreter) findApplyMethod(val runtime.Value) (runtime.Value, error) {
+	if view, ok := val.(runtime.InterfaceValue); ok {
+		return i.findApplyMethod(&view)
+	}
 	if ifaceVal, ok := val.(*runtime.InterfaceValue); ok && ifaceVal != nil {
+		if i.interfaceExtendsInterface(interfaceDefinitionIdentity(ifaceVal.Interface), "Apply", make(map[string]struct{})) {
+			method, _, err := i.resolveInterfaceMethodCallable(ifaceVal, "apply")
+			return method, err
+		}
 		if method, err := i.findApplyMethod(ifaceVal.Underlying); err == nil && method != nil {
 			return method, nil
 		} else if err != nil {
@@ -504,8 +530,8 @@ func (i *Interpreter) structInstanceMember(inst *runtime.StructInstanceValue, me
 		}
 		if preferMethods {
 			if val, ok := structNamedFieldValue(inst, ident.Name); ok {
-				if isCallableRuntimeValue(val) {
-					return val, nil
+				if callee, callable, err := i.callableFieldValue(val); callable || err != nil {
+					return callee, err
 				}
 				// Fall back to methods when the field exists but is not callable.
 			}
@@ -563,6 +589,7 @@ func isCallableRuntimeValue(val runtime.Value) bool {
 	switch val.(type) {
 	case *runtime.FunctionValue,
 		*runtime.FunctionOverloadValue,
+		runtime.DynRefValue, *runtime.DynRefValue,
 		runtime.NativeFunctionValue, *runtime.NativeFunctionValue,
 		runtime.BoundMethodValue, *runtime.BoundMethodValue,
 		runtime.NativeBoundMethodValue, *runtime.NativeBoundMethodValue,
@@ -575,6 +602,8 @@ func isCallableRuntimeValue(val runtime.Value) bool {
 
 func isPrimitiveReceiver(val runtime.Value) bool {
 	switch v := val.(type) {
+	case *runtime.HostHandleValue:
+		return v != nil && (v.HandleType == "IoHandle" || v.HandleType == "ProcHandle")
 	case runtime.StringValue, *runtime.StringValue,
 		runtime.BoolValue, runtime.CharValue, runtime.NilValue, *runtime.NilValue,
 		runtime.IntegerValue, *runtime.IntegerValue,
@@ -677,8 +706,10 @@ func iteratorCloseNativeMethod() runtime.NativeFunctionValue {
 			if !ok {
 				return nil, fmt.Errorf("close receiver must be an iterator")
 			}
-			receiver.Close()
-			return runtime.NilValue{}, nil
+			if err := receiver.CloseWithError(); err != nil {
+				return nil, err
+			}
+			return runtime.VoidValue{}, nil
 		},
 		RawImpl: func(_ *runtime.NativeCallContext, args []runtime.RawValue) (runtime.RawValue, error) {
 			if len(args) != 1 {
@@ -689,8 +720,10 @@ func iteratorCloseNativeMethod() runtime.NativeFunctionValue {
 			if !ok {
 				return runtime.RawValue{}, fmt.Errorf("close receiver must be an iterator")
 			}
-			receiver.Close()
-			return runtime.NewRawValue(runtime.NilValue{}), nil
+			if err := receiver.CloseWithError(); err != nil {
+				return runtime.RawValue{}, err
+			}
+			return runtime.NewRawValue(runtime.VoidValue{}), nil
 		},
 	}
 }

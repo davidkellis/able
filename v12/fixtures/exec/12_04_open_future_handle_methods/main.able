@@ -1,0 +1,13 @@
+fn install() -> !void {
+  p := dyn.def_package("future.handles.producer")!
+  p.def("gate:=__able_channel_new(1);struct Holder{task:Future i64};fn make()->Holder{Holder{task:spawn{__able_channel_receive(gate);7_i64}}};fn release()->void{__able_channel_send(gate,1_i32)}")!
+  q := dyn.def_package("future.handles.consumer")!
+  q.def("dynimport future.handles.producer.{make,release};fn run()->void{holder:=make();print(\"created\");print(holder.task.status() match{case Pending=>true,case _=>false});release();print(holder.task.value() or{err=>raise err});print(holder.task.status() match{case Resolved=>true,case _=>false})}")!
+  void
+}
+
+fn main() -> void {
+  install() or { err => raise err }
+  dynimport future.handles.consumer.{run}
+  run()
+}

@@ -3,6 +3,8 @@ package interpreter
 import "fmt"
 
 var bytecodeOpNames = [...]string{
+	bytecodeOpValueForTruth:                         "ValueForTruth",
+	bytecodeOpConvertAssignment:                     "ConvertAssignment",
 	bytecodeOpConst:                                 "Const",
 	bytecodeOpLoadName:                              "LoadName",
 	bytecodeOpLoadStaticReceiver:                    "LoadStaticReceiver",
@@ -31,6 +33,9 @@ var bytecodeOpNames = [...]string{
 	bytecodeOpStringInterpolation:                   "StringInterpolation",
 	bytecodeOpPropagation:                           "Propagation",
 	bytecodeOpOrElse:                                "OrElse",
+	bytecodeOpPrepareSpawnCall:                      "PrepareSpawnCall",
+	bytecodeOpSpawnPreparedCall:                     "SpawnPreparedCall",
+	bytecodeOpSpawnValue:                            "SpawnValue",
 	bytecodeOpSpawn:                                 "Spawn",
 	bytecodeOpAwait:                                 "Await",
 	bytecodeOpImplicitMember:                        "ImplicitMember",
@@ -147,6 +152,7 @@ var bytecodeOpNames = [...]string{
 	bytecodeOpCallSelf:                              "CallSelf",
 	bytecodeOpCallSelfIntSubSlotConst:               "CallSelfIntSubSlotConst",
 	bytecodeOpJumpIfBinaryCompareFalse:              "JumpIfBinaryCompareFalse",
+	bytecodeOpPrepareFieldCall:                      "PrepareFieldCall",
 }
 
 func bytecodeOpName(op bytecodeOp) string {

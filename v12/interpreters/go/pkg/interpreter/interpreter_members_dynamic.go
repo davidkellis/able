@@ -189,9 +189,18 @@ func bindResolvedMethodValue(receiver runtime.Value, method runtime.Value, membe
 }
 
 func interfaceMethodReceiver(i *Interpreter, val *runtime.InterfaceValue, method runtime.Value) runtime.Value {
-	_ = i
 	if val == nil {
 		return nil
+	}
+	if function := firstFunction(method); function != nil {
+		if function.InterfaceDefault {
+			return val
+		}
+		if i != nil && function.MethodSet != nil {
+			if target, ok := parseTypeExpression(function.MethodSet.TargetType); ok && i.interfaces[i.canonicalInterfaceName(target.name)] != nil {
+				return val
+			}
+		}
 	}
 	switch bound := method.(type) {
 	case runtime.BoundMethodValue:
@@ -236,19 +245,20 @@ func unwrapInterfaceMethodReceiver(val runtime.Value) runtime.Value {
 func (i *Interpreter) resolveDynRef(ref runtime.DynRefValue) (runtime.Value, error) {
 	bucket, ok := i.packageRegistry[ref.Package]
 	if !ok {
-		return nil, fmt.Errorf("dyn ref '%s.%s' not found", ref.Package, ref.Name)
+		return nil, raiseSignal{value: runtime.ErrorValue{Message: fmt.Sprintf("dyn ref '%s.%s' not found", ref.Package, ref.Name)}}
 	}
 	val, ok := bucket[ref.Name]
 	if !ok {
-		return nil, fmt.Errorf("dyn ref '%s.%s' not found", ref.Package, ref.Name)
+		return nil, raiseSignal{value: runtime.ErrorValue{Message: fmt.Sprintf("dyn ref '%s.%s' not found", ref.Package, ref.Name)}}
 	}
-	if isPrivateSymbol(val) {
-		return nil, fmt.Errorf("dyn ref '%s.%s' is private", ref.Package, ref.Name)
+	val = publicDynamicFunctions(val)
+	if val == nil || isPrivateSymbol(val) {
+		return nil, raiseSignal{value: runtime.ErrorValue{Message: fmt.Sprintf("dyn ref '%s.%s' is private", ref.Package, ref.Name)}}
 	}
 	if runtime.IsFunctionLike(val) {
 		return val, nil
 	}
-	return nil, fmt.Errorf("dyn ref '%s.%s' is not callable", ref.Package, ref.Name)
+	return nil, raiseSignal{value: runtime.ErrorValue{Message: fmt.Sprintf("dyn ref '%s.%s' is not callable", ref.Package, ref.Name)}}
 }
 
 func toStructDefinitionValue(val runtime.Value, name string) (*runtime.StructDefinitionValue, error) {

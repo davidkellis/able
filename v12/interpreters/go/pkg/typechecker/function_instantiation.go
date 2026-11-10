@@ -7,18 +7,19 @@ import (
 )
 
 func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.FunctionCall, argTypes []Type, expectedReturn Type) (FunctionType, []Diagnostic) {
+	sourceParams := sourceCallTypeParameters(fnType)
 	subst := make(map[string]Type)
 	var diags []Diagnostic
 
 	argNodes := make(map[string]ast.Node)
 	var callArgumentNodes []ast.Node
-	if call != nil && len(call.TypeArguments) > 0 && len(fnType.TypeParams) > 0 {
+	if call != nil && len(call.TypeArguments) > 0 && len(sourceParams) > 0 {
 		limit := len(call.TypeArguments)
-		if len(fnType.TypeParams) < limit {
-			limit = len(fnType.TypeParams)
+		if len(sourceParams) < limit {
+			limit = len(sourceParams)
 		}
 		for i := 0; i < limit; i++ {
-			param := fnType.TypeParams[i]
+			param := sourceParams[i]
 			if param.Name == "" {
 				continue
 			}
@@ -40,13 +41,13 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 		}
 	}
 
-	if fnType.TypeParams != nil && call != nil && len(call.TypeArguments) > 0 {
-		limit := len(fnType.TypeParams)
+	if sourceParams != nil && call != nil && len(call.TypeArguments) > 0 {
+		limit := len(sourceParams)
 		if len(call.TypeArguments) < limit {
 			limit = len(call.TypeArguments)
 		}
 		for i := 0; i < limit; i++ {
-			param := fnType.TypeParams[i]
+			param := sourceParams[i]
 			if param.Name == "" {
 				continue
 			}
@@ -68,6 +69,13 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 		}
 	}
 
+	for _, receiver := range fnType.boundReceivers {
+		diags = append(diags, c.inferTypeArguments(receiver.parameter, receiver.value, subst, call, -1)...)
+	}
+	fixed := make(map[string]Type, len(subst))
+	for name, typ := range subst {
+		fixed[name] = typ
+	}
 	paramLen := len(fnType.Params)
 	if len(argTypes) < paramLen {
 		paramLen = len(argTypes)
@@ -79,7 +87,8 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 				argNode = node
 			}
 		}
-		diags = append(diags, c.inferTypeArguments(fnType.Params[i], argTypes[i], subst, argNode, i)...)
+		actual := c.fixedCallArgument(fnType.Params[i], argTypes[i], fixed, fnType.TypeParams)
+		diags = append(diags, c.inferTypeArguments(fnType.Params[i], actual, subst, argNode, i)...)
 	}
 
 	if expectedReturn != nil && !isUnknownType(expectedReturn) && len(fnType.TypeParams) > 0 {
@@ -100,10 +109,16 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 	}
 
 	inst := substituteFunctionType(fnType, subst)
+	if fnType.receiverConcrete {
+		if _, _, dynamic := resolveInterfaceDecl(subst[fnType.receiverParam], nil); dynamic {
+			diags = append(diags, Diagnostic{Code: DiagnosticCodeStaticOnlyInterfaceMethod,
+				Message: "typechecker: qualified static-only interface method requires a concrete receiver", Node: call})
+		}
+	}
 	if call != nil && len(call.TypeArguments) == 0 && len(fnType.TypeParams) > 0 {
-		inferred := make([]ast.TypeExpression, len(fnType.TypeParams))
+		inferred := make([]ast.TypeExpression, len(sourceParams))
 		hasBinding := false
-		for i, param := range fnType.TypeParams {
+		for i, param := range sourceParams {
 			if param.Name == "" {
 				inferred[i] = ast.NewWildcardTypeExpression()
 				continue
@@ -167,6 +182,15 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 			return c.inferTypeArguments(exp.Inner, actual, subst, node, index)
 		}
 	case AppliedType:
+		if base, ok := exp.Base.(TypeParameterType); ok && base.ParameterName == namespaceConstructorParameter {
+			if constructor, arguments, ok := c.interfaceSelfConstructor(actual, len(exp.Arguments)); ok {
+				result := bindTypeParameter(base.ParameterName, constructor, subst, node, index)
+				for i, argument := range arguments {
+					result = append(result, c.inferTypeArguments(exp.Arguments[i], argument, subst, node, index)...)
+				}
+				return result
+			}
+		}
 		switch act := actual.(type) {
 		case AppliedType:
 			var result []Diagnostic
@@ -249,8 +273,9 @@ func bindTypeParameter(name string, actual Type, subst map[string]Type, node ast
 			return nil
 		}
 		argLabel := index + 1
+		label := namespaceParameterLabel(name)
 		return []Diagnostic{{
-			Message: fmt.Sprintf("typechecker: type parameter %s inferred as %s but argument %d has type %s", name, typeName(existing), argLabel, typeName(actual)),
+			Message: fmt.Sprintf("typechecker: type parameter %s inferred as %s but argument %d has type %s", label, typeName(existing), argLabel, typeName(actual)),
 			Node:    node,
 		}}
 	}

@@ -1,0 +1,45 @@
+extern java fn test_cli_quote(value:String)->String {
+ StringBuilder out=new StringBuilder();out.append('"');String hex="0123456789abcdef";
+ for(int i=0;i<value.length();i++) {
+  char c=value.charAt(i);
+  switch(c) {
+   case '"':out.append("\\\"");break;
+   case '\\':out.append("\\\\");break;
+   case '\n':out.append("\\n");break;
+   case '\r':out.append("\\r");break;
+   case '\t':out.append("\\t");break;
+   case '\b':out.append("\\b");break;
+   case '\f':out.append("\\f");break;
+   default:if(c<32)out.append("\\u00").append(hex.charAt(c>>>4)).append(hex.charAt(c&15));else out.append(c);
+  }
+ }
+ return out.append('"').toString();
+}
+
+fn test_cli_optional_string(value:?String)->String {
+ value match {case nil=>"null",case text:String=>test_cli_quote(text)}
+}
+fn test_cli_location(value:?SourceLocation)->String {
+ value match {case nil=>"null",case location:SourceLocation=>`{"module_path":${test_cli_quote(location.module_path)},"line":${location.line},"column":${location.column}}`}
+}
+fn test_cli_strings(values:Array String)->String {
+ result:="[";separator:=""
+ for value in values {result=`${result}${separator}${test_cli_quote(value)}`;separator=","}
+ `${result}]`
+}
+fn test_cli_metadata(values:Array MetadataEntry)->String {
+ result:="[";separator:=""
+ for value in values {result=`${result}${separator}{"key":${test_cli_quote(value.key)},"value":${test_cli_quote(value.value)}}`;separator=","}
+ `${result}]`
+}
+fn test_cli_descriptor(value:TestDescriptor)->String {
+ `{"framework_id":${test_cli_quote(value.framework_id)},"module_path":${test_cli_quote(value.module_path)},"test_id":${test_cli_quote(value.test_id)},"display_name":${test_cli_quote(value.display_name)},"tags":${test_cli_strings(value.tags)},"metadata":${test_cli_metadata(value.metadata)},"location":${test_cli_location(value.location)}}`
+}
+fn test_cli_descriptors(values:Array TestDescriptor)->String {
+ result:="[";separator:=""
+ for value in values {result=`${result}${separator}${test_cli_descriptor(value)}`;separator=","}
+ `${result}]`
+}
+fn test_cli_failure(value:Failure)->String {
+ `{"message":${test_cli_quote(value.message)},"details":${test_cli_optional_string(value.details)},"location":${test_cli_location(value.location)}}`
+}

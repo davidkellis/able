@@ -75,61 +75,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 	case *ast.ArrayLiteral:
 		return c.checkArrayLiteral(env, e)
 	case *ast.MapLiteral:
-		var diags []Diagnostic
-		var keyType Type = UnknownType{}
-		var valueType Type = UnknownType{}
-		extractHashMapArgs := func(t Type) (Type, Type, bool) {
-			if name, ok := structName(t); ok && name == "HashMap" {
-				return typeArgumentOrUnknown(t, 0), typeArgumentOrUnknown(t, 1), true
-			}
-			return nil, nil, false
-		}
-		for _, element := range e.Elements {
-			switch entry := element.(type) {
-			case *ast.MapLiteralEntry:
-				keyDiags, inferredKey := c.checkExpression(env, entry.Key)
-				diags = append(diags, keyDiags...)
-				valueDiags, inferredValue := c.checkExpression(env, entry.Value)
-				diags = append(diags, valueDiags...)
-				var mergeDiags []Diagnostic
-				keyType, mergeDiags = mergeMapComponentType(keyType, inferredKey, "map key", entry.Key)
-				diags = append(diags, mergeDiags...)
-				valueType, mergeDiags = mergeMapComponentType(valueType, inferredValue, "map value", entry.Value)
-				diags = append(diags, mergeDiags...)
-			case *ast.MapLiteralSpread:
-				spreadDiags, spreadType := c.checkExpression(env, entry.Expression)
-				diags = append(diags, spreadDiags...)
-				if mapType, ok := spreadType.(MapType); ok {
-					var mergeDiags []Diagnostic
-					keyType, mergeDiags = mergeMapComponentType(keyType, mapType.Key, "map key", entry.Expression)
-					diags = append(diags, mergeDiags...)
-					valueType, mergeDiags = mergeMapComponentType(valueType, mapType.Value, "map value", entry.Expression)
-					diags = append(diags, mergeDiags...)
-				} else if keyArg, valArg, ok := extractHashMapArgs(spreadType); ok {
-					var mergeDiags []Diagnostic
-					keyType, mergeDiags = mergeMapComponentType(keyType, keyArg, "map key", entry.Expression)
-					diags = append(diags, mergeDiags...)
-					valueType, mergeDiags = mergeMapComponentType(valueType, valArg, "map value", entry.Expression)
-					diags = append(diags, mergeDiags...)
-				} else if !isUnknownType(spreadType) {
-					diags = append(diags, Diagnostic{
-						Message: fmt.Sprintf("typechecker: map spread expects Map/HashMap, got %s", spreadType.Name()),
-						Node:    entry.Expression,
-					})
-				}
-			default:
-				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: unsupported map literal element %T", element),
-					Node:    e,
-				})
-			}
-		}
-		resultType := StructInstanceType{
-			StructName: "HashMap",
-			TypeArgs:   []Type{keyType, valueType},
-		}
-		c.infer.set(e, resultType)
-		return diags, resultType
+		return c.checkMapLiteral(env, e, nil)
 	case *ast.BlockExpression:
 		blockEnv := env.Extend()
 		for _, stmt := range e.Body {
@@ -155,7 +101,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 				assignDiags := c.checkStatement(blockEnv, s)
 				diags = append(diags, assignDiags...)
 				if idx == len(e.Body)-1 {
-					if inferred, ok := c.infer.get(s.Right); ok {
+					if inferred, ok := c.infer.get(s); ok {
 						resultType = inferred
 					}
 				}
@@ -185,8 +131,11 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		return c.checkFunctionCallExpression(env, e)
 	case *ast.AssignmentExpression:
 		diags := c.checkStatement(env, e)
-		c.infer.set(e, UnknownType{})
-		return diags, UnknownType{}
+		result, ok := c.infer.get(e)
+		if !ok {
+			result = UnknownType{}
+		}
+		return diags, result
 	case *ast.MemberAccessExpression:
 		return c.checkMemberAccess(env, e)
 	case *ast.IndexExpression:
@@ -213,10 +162,14 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		var diags []Diagnostic
 		iterDiags, iterType := c.checkExpression(env, e.Expression)
 		diags = append(diags, iterDiags...)
-		elemType, ok := iterableElementType(iterType)
+		elemType, ok, iterableDetail := c.checkedIterableElement(iterType)
 		if !ok && !isUnknownType(iterType) {
+			message := fmt.Sprintf("typechecker: await expects an Iterable of Awaitable values (got %s)", typeName(iterType))
+			if iterableDetail != "" {
+				message = iterableDetail
+			}
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: await expects an Iterable of Awaitable values (got %s)", typeName(iterType)),
+				Message: message,
 				Node:    e.Expression,
 			})
 		}
@@ -370,6 +323,9 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 			}
 		}
 	}
+	if literal, ok := expr.(*ast.MapLiteral); ok {
+		return c.checkMapLiteral(env, literal, expected)
+	}
 	if block, ok := expr.(*ast.BlockExpression); ok && block != nil {
 		return c.checkBlockExpressionWithExpectedType(env, block, expected)
 	}
@@ -380,6 +336,12 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 		return c.checkIfExpressionWithExpectedType(env, conditional, expected)
 	}
 	diags, actual := c.checkExpression(env, expr)
+	if callable, ok := expected.(FunctionType); ok && completeMonomorphicFunctionType(callable) {
+		contextDiags, resolved := c.contextualFunctionValue(expr, actual, callable)
+		diags = append(diags, contextDiags...)
+		actual = resolved
+		c.infer.set(expr, actual)
+	}
 	if adopted, ok := c.adoptNumericLiteralContext(expr, actual, expected); ok {
 		return diags, adopted
 	}
@@ -435,8 +397,14 @@ loop:
 	return diags, resultType
 }
 
-func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment, e *ast.FunctionCall, expectedReturn Type) ([]Diagnostic, Type) {
-	var diags []Diagnostic
+func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment, e *ast.FunctionCall, expectedReturn Type) (diags []Diagnostic, resultType Type) {
+	safeCall := false
+	defer func() {
+		if safeCall {
+			resultType = safeAccessValueType(resultType)
+			c.infer.set(e, resultType)
+		}
+	}()
 	var builtinName string
 	if ident, ok := e.Callee.(*ast.Identifier); ok && ident != nil {
 		builtinName = ident.Name
@@ -452,12 +420,23 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 	argTypesForCheck := argTypes
 	calleeType := Type(UnknownType{})
 	if member, ok := e.Callee.(*ast.MemberAccessExpression); ok && member != nil {
-		calleeDiags, inferred := c.checkMemberAccessWithOptions(env, member, true)
+		calleeDiags, inferred := c.checkMemberCallTarget(env, member)
 		diags = append(diags, calleeDiags...)
 		calleeType = inferred
+		receiver, _ := c.infer.get(member.Object)
+		safeCall = member.Safe && typeCanBeNil(receiver)
+		if safeCall {
+			if nullable, ok := expectedReturn.(NullableType); ok {
+				expectedReturn = nullable.Inner
+			}
+		}
 		if selection, selected := c.methodSelections[member]; selected && len(selection.Overloads) > 1 {
 			calleeType = FunctionOverloadType{Overloads: selection.Overloads}
-			c.infer.set(e.Callee, calleeType)
+			memberType := calleeType
+			if safeCall {
+				memberType = safeAccessValueType(memberType)
+			}
+			c.infer.set(e.Callee, memberType)
 		}
 	} else if ident, ok := e.Callee.(*ast.Identifier); ok && ident != nil {
 		if typ, ok := env.Lookup(ident.Name); ok {
@@ -478,7 +457,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		calleeType = inferred
 	}
 
-	resultType := Type(UnknownType{})
+	resultType = UnknownType{}
 	if overloads, ok := calleeType.(FunctionOverloadType); ok {
 		overloadDiags, overloadType := c.checkOverloadedFunctionCall(e, overloads.Overloads, argsForCheck, argTypesForCheck, expectedReturn)
 		diags = append(diags, overloadDiags...)
@@ -510,9 +489,9 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			c.infer.set(e, resultType)
 			return diags, resultType
 		}
-		if len(e.TypeArguments) > 0 && len(fnType.TypeParams) != len(e.TypeArguments) {
+		if len(e.TypeArguments) > 0 && len(sourceCallTypeParameters(fnType)) != len(e.TypeArguments) {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: function expects %d type arguments, got %d", len(fnType.TypeParams), len(e.TypeArguments)),
+				Message: fmt.Sprintf("typechecker: function expects %d type arguments, got %d", len(sourceCallTypeParameters(fnType)), len(e.TypeArguments)),
 				Node:    e,
 			})
 		}
@@ -564,26 +543,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 				optionalLast = true
 			}
 		}
-		argMatches := func(actual Type, expected Type) bool {
-			if typeAssignable(actual, expected) {
-				return true
-			}
-			if expected != nil {
-				if iface, args, ok := interfaceFromType(expected); ok {
-					if okImpl, _ := c.typeImplementsInterface(actual, iface, args); okImpl {
-						return true
-					}
-				}
-				if nullable, ok := expected.(NullableType); ok {
-					if iface, args, ok := interfaceFromType(nullable.Inner); ok {
-						if okImpl, _ := c.typeImplementsInterface(actual, iface, args); okImpl {
-							return true
-						}
-					}
-				}
-			}
-			return false
-		}
+		argMatches := c.typeAssignableInExpectedContext
 		argCount := len(argTypesForCheck)
 		paramCount := len(expectedParams)
 		minArgs := paramCount
@@ -768,7 +728,7 @@ func (c *Checker) resolveApplyCall(calleeType Type, argTypes []Type, call *ast.F
 				optionalLast = false
 			}
 		}
-		if len(argTypes) != len(params) && !(optionalLast && len(argTypes) == len(params)-1) {
+		if len(argTypes) > len(params) {
 			diags = append(diags, Diagnostic{
 				Message: fmt.Sprintf("typechecker: Apply.apply expects %d arguments, got %d", len(params), len(argTypes)),
 				Node:    call,
@@ -803,6 +763,9 @@ func (c *Checker) resolveApplyCall(calleeType Type, argTypes []Type, call *ast.F
 				}
 			}
 		}
+		if len(argTypes) < len(params) {
+			return FunctionType{Params: params[len(argTypes):], Return: fnType.Return}, diags, true
+		}
 		return fnType.Return, diags, true
 	} else if detail != "" {
 		diags = append(diags, Diagnostic{
@@ -817,7 +780,11 @@ func (c *Checker) resolveApplyCall(calleeType Type, argTypes []Type, call *ast.F
 			if len(t.Arguments) > 1 {
 				ret = t.Arguments[1]
 			}
-			if len(argTypes) != 1 {
+			if len(argTypes) == 0 && len(t.Arguments) > 0 {
+				if _, nullable := t.Arguments[0].(NullableType); !nullable {
+					return FunctionType{Params: []Type{t.Arguments[0]}, Return: ret}, diags, true
+				}
+			} else if len(argTypes) != 1 {
 				diags = append(diags, Diagnostic{
 					Message: fmt.Sprintf("typechecker: Apply.apply expects 1 argument, got %d", len(argTypes)),
 					Node:    call,

@@ -1,0 +1,9 @@
+struct Chain T {value:?T}
+methods Chain T {
+ fn empty()->Self {Chain {value:nil}}
+ fn prepend(self:Self,value:T)->Self {Chain {value:value}}
+}
+fn main() {
+ values:=Chain.empty().prepend(3).prepend(4);print(values.value)
+ wide:=Chain.empty().prepend(7_i64);print(wide.value)
+}

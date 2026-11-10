@@ -1,0 +1,4 @@
+fn step(n: i64) -> i64 {
+  part := "north/south/café/west".substring(n % 13, 5) or { "" }
+  if part.contains("o") { part.len_bytes() + 1 } else { part.len_chars() }
+}

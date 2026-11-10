@@ -1,0 +1,53 @@
+package exec_11_12_error_payload_identity
+
+import able.core.errors.{DivisionByZeroError,IndexError}
+
+struct Detail {number:i32}
+struct Problem {detail:Detail,value:String}
+impl Error for Problem {
+  fn message(self:Self)->String {self.value}
+  fn cause(self:Self)->?Error {nil}
+}
+extern go fn host_failure()->!i32 {return host_error[int32]("host missing")}
+extern java fn host_failure()->!i32 {throw host_error("host missing");}
+
+fn fail(problem:Problem)->void {raise problem}
+fn forward(problem:Problem)->void {
+  do {fail(problem)} rescue {case caught:Error=>{
+    caught.value match {
+      case p:Problem => {p.detail.number+=1},
+      case _ => {}
+    }
+    rethrow
+  }}
+}
+fn fail_host()->void {
+  host_failure() match {
+    case error:Error => {raise error},
+    case _:i32 => {}
+  }
+}
+fn main()->void {
+  problem:=Problem {detail:Detail {number:7},value:"payload"}
+  captured:?Error:=nil
+  do {forward(problem)} rescue {case caught=>{
+    captured=caught
+    print(caught.message())
+    snapshot:=caught.value
+    snapshot match {case p:Problem=>print(p.message()),case _=>print("wrong")}
+    snapshot match {case p:Problem=>{p.detail.number+=1;print(p.value)},case _=>print("wrong")}
+    print(caught.value==nil)
+  }}
+  print(problem.detail.number)
+  do {fail(problem)} rescue {case concrete:Problem=>print(concrete.value)}
+  do {fail_host()} rescue {case caught=>{print(caught.message());print(caught.value==nil)}}
+  do {1/0} rescue {case caught=>caught.value match {case _:DivisionByZeroError=>print("division"),case _=>print("wrong")}}
+  values:Array i32:=[4,5]
+  do {values[6]!} rescue {case caught=>caught.value match {case IndexError {index,length}=>print(`index ${index} ${length}`),case _=>print("wrong")}}
+  print(captured?.value==nil)
+  absent:?Error:=nil
+  print(absent?.value==nil)
+  host:?Error:=nil
+  do {fail_host()} rescue {case caught=>{host=caught}}
+  print(host?.value==nil)
+}

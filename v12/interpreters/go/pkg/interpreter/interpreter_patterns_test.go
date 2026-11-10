@@ -471,7 +471,7 @@ func TestMatchTypedPatternExactSingletonStructFastPath(t *testing.T) {
 
 func TestMatchTypedPatternSimpleIntegerCoercionFastPath(t *testing.T) {
 	interp := New()
-	value := runtime.NewSmallInt(7, runtime.IntegerI32)
+	value := runtime.NewSmallInt(7, runtime.IntegerU32)
 
 	got, ok := interp.matchTypedPatternValue(ast.Ty("u64"), value)
 	if !ok {

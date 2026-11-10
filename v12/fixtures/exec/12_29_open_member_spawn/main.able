@@ -1,0 +1,10 @@
+package open_member_spawn
+
+fn main()->void{
+ p:=dyn.def_package("fixture.member_spawn.producer")or{e=>raise e}
+ p.def("struct Box{work:i64->i64}\nbox:=Box{work:fn(n:i64)->i64{n+1_i64}}\nfn make()->Box{box}\nfn absent()->?Box{nil}\nfn argument()->i64{print(\"argument\");box.work=fn(n:i64)->i64{99_i64};7_i64}\n")or{e=>raise e}
+ q:=dyn.def_package("fixture.member_spawn.consumer")or{e=>raise e}
+ q.def("fn run()->void{\n dynimport fixture.member_spawn.producer.{make,absent,argument}\n fn extra<T>(value:T,n:i64)->i64{n+2_i64}\n holder:=make()\n task:=spawn holder.work(argument())\n print(task.value()or{e=>raise e})\n skipped:=spawn absent()?.work(argument())\n print(skipped.value()match{case nil=>true,case _=>false})\n fallback:=spawn holder?.extra(7_i64)\n print(fallback.value()or{e=>raise e})\n safe:=spawn holder?.work(7_i64)\n print(safe.value()or{e=>raise e})\n}\n")or{e=>raise e}
+ dynimport fixture.member_spawn.consumer.{run}
+ run()
+}

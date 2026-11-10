@@ -1,0 +1,12 @@
+package exec_06_12_31_stdlib_string_representation
+
+import able.text.string.*
+import able.text.string.{String::Text}
+import able.kernel.{__able_String_from_builtin,__able_String_to_builtin}
+fn literal()->Text {"aé"}
+fn main() {
+ value:Text:=literal();print(value.len_bytes());print(Text.empty().is_empty())
+ made:=Text.from_bytes_unchecked([97_u8,195_u8,169_u8]);print(__able_String_to_builtin(__able_String_from_builtin(made)))
+ print(made.to_builtin() or {"failed"})
+}
+

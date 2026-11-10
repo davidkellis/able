@@ -84,3 +84,25 @@ func registerNamedImplementationNamespace(interp *Interpreter, pkg, name string,
 		IsPrivate: private,
 	})
 }
+
+func TestStaticRepeatedNamedImplementationImportsPreserveIdentity(t *testing.T) {
+	for _, newInterpreter := range []func() *Interpreter{New, NewBytecode} {
+		interp := newInterpreter()
+		namespace := runtime.ImplementationNamespaceValue{Name: ast.ID("Fancy"), Methods: map[string]runtime.Value{}}
+		interp.RegisterPackageSymbol("first", "Fancy", namespace)
+		interp.RegisterPackageSymbol("wrapper", "Fancy", &namespace)
+		module := ast.Mod(nil, []*ast.ImportStatement{
+			ast.Imp([]interface{}{"first"}, true, nil, nil),
+			ast.Imp([]interface{}{"wrapper"}, true, nil, nil),
+			ast.Imp([]interface{}{"wrapper"}, false, []*ast.ImportSelector{ast.ImpSel("Fancy", nil)}, nil),
+		}, nil)
+		_, env, err := interp.EvaluateModule(module)
+		if err != nil {
+			t.Fatal(err)
+		}
+		value, err := env.Get("Fancy")
+		if err != nil || !sameNamedImplementationNamespace(namespace, value) {
+			t.Fatalf("repeated import identity: %T, %v", value, err)
+		}
+	}
+}

@@ -1,0 +1,29 @@
+package exec_14_08_primitive_display_widths
+
+import able.core.interfaces.{Display}
+
+fn render<T:Display>(value:T)->String { value.to_string() }
+fn show(value:Display)->String { value.to_string() }
+
+fn main() {
+  print(render(-128_i8))
+  print(render(-32768_i16))
+  print(render(-2147483648_i32))
+  print(render(-9223372036854775808_i64))
+  print(render(-170141183460469231731687303715884105728_i128))
+  print(render(255_u8))
+  print(render(65535_u16))
+  print(render(4294967295_u32))
+  print(render(18446744073709551615_u64))
+  print(render(340282366920938463463374607431768211455_u128))
+  print(render(true))
+  print(render('😀'))
+  print(render("é😀"))
+  print(render(1.5_f32))
+  print(render(-2.5_f64))
+  print(show(17_i32))
+  print(show('é'))
+  print(show(false))
+  print(show("view"))
+  do { print(-(-128_i8)) } rescue { case _ => print("negation checked") }
+}

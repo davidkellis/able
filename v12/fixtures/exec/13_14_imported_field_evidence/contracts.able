@@ -1,0 +1,7 @@
+package contracts
+interface Score for T {fn score(self:Self)->i64}
+struct Crate T {value:T} where T:Score
+methods Crate U where U:Score {
+ fn of(value:U)->Crate U {Crate {value:value}}
+ fn read(self:Self)->i64 {self.value.score()}
+}

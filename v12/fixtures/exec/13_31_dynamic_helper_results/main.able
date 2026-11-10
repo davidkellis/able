@@ -1,0 +1,8 @@
+package exec_13_31_dynamic_helper_results
+
+## Saved bodies observe current helpers; each typed result preserves its native view.
+fn main(){
+ do{p:=dyn.def_package("fixtures.helper_results.inferred")!;p.def("private fn helper(){10_i64};fn run(n:i64)->i64{helper()+n}")!;dynimport fixtures.helper_results.inferred.{run};saved:(i64->i64):=run();print(saved(1_i64));p.def("private fn helper(){100_i64}")!;print(saved(1_i64));print(run(2_i64))}
+ do{p:=dyn.def_package("fixtures.helper_results.nominal")!;p.def("struct Box {value:i64};private fn helper()->Box{Box{value:10_i64}};fn run(n:i64)->i64{helper().value+n}")!;dynimport fixtures.helper_results.nominal.{run};saved:(i64->i64):=run();print(saved(1_i64));p.def("private fn helper()->Box{Box{value:100_i64}}")!;print(saved(1_i64));print(run(2_i64))}
+ do{p:=dyn.def_package("fixtures.helper_results.future")!;p.def("private fn helper()->Future i64{spawn{10_i64}};fn run(n:i64)->i64{task:Future i64:=helper();(task.value() or{err=>raise err})+n}")!;dynimport fixtures.helper_results.future.{run};saved:(i64->i64):=run();print(saved(1_i64));p.def("private fn helper()->Future i64{spawn{100_i64}}")!;print(saved(1_i64));print(run(2_i64))}
+}

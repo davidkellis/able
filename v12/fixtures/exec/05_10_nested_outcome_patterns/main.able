@@ -1,0 +1,21 @@
+import able.kernel.{Channel}
+fn whole(value:?(?i64))->String {
+ value match {case inner:?i64=>inner match {case nil=>"whole nil",case n:i64=>`whole ${n}`}}
+}
+fn residual(value:?(?i64))->i64 {
+ value match {case nil=>0_i64,case number=>number+1_i64}
+}
+fn optional(value:?i64)->?i64 {value}
+fn main() {
+ values:Channel (?i64):=Channel.new(6)
+ values.send(nil);values.send(7_i64);values.send(nil);values.send(8_i64);values.send(nil);values.send(9_i64)
+ print(values.receive() match {case nil=>true,case _=>false})
+ print(values.receive() match {case number:i64=>number==7_i64,case _=>false})
+ print(whole(values.receive()));print(whole(values.receive()))
+ print(residual(values.receive()));print(residual(values.receive()))
+ values.close();print(values.receive() match {case nil=>"closed",case _=>"bad"})
+ first:=spawn {optional(nil)}
+ print(first.value() match {case nil=>"future nil",case _:Error=>"future error",case _:i64=>"future number"})
+ second:=spawn {optional(11_i64)}
+ print(second.value() match {case nil=>"future nil",case _:Error=>"future error",case n:i64=>`future ${n}`})
+}

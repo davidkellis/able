@@ -26,13 +26,23 @@ func substituteFunctionType(fn FunctionType, subst map[string]Type) FunctionType
 		}
 		typeParams = filtered
 	}
+	receivers := make([]boundFunctionReceiver, len(fn.boundReceivers))
+	for i, receiver := range fn.boundReceivers {
+		receivers[i] = boundFunctionReceiver{
+			parameter: substituteType(receiver.parameter, subst),
+			value:     substituteType(receiver.value, subst),
+		}
+	}
 	return FunctionType{
-		Params:      params,
-		Return:      ret,
-		TypeParams:  typeParams,
-		Where:       where,
-		Obligations: obligations,
-		Definition:  fn.Definition,
+		Params:           params,
+		Return:           ret,
+		TypeParams:       typeParams,
+		Where:            where,
+		Obligations:      obligations,
+		Definition:       fn.Definition,
+		boundReceivers:   receivers,
+		receiverParam:    fn.receiverParam,
+		receiverConcrete: fn.receiverConcrete,
 	}
 }
 
@@ -47,7 +57,7 @@ func substituteType(t Type, subst map[string]Type) Type {
 		}
 		return v
 	case FunctionType:
-		return substituteFunctionType(v, subst)
+		return substituteFunctionScope(v, subst)
 	case ArrayType:
 		return ArrayType{Element: substituteType(v.Element, subst)}
 	case NullableType:
@@ -81,6 +91,11 @@ func substituteType(t Type, subst map[string]Type) Type {
 		}
 	case AppliedType:
 		base := substituteType(v.Base, subst)
+		if parameter, ok := v.Base.(TypeParameterType); ok && parameter.ParameterName == "Self" {
+			if constructor, exists := subst[appliedSelfConstructorSubstitution]; exists {
+				base = constructor
+			}
+		}
 		args := make([]Type, len(v.Arguments))
 		for i, arg := range v.Arguments {
 			args[i] = substituteType(arg, subst)

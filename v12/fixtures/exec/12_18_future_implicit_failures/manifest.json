@@ -1,0 +1,5 @@
+{
+  "description": "Implicit future evaluation re-raises memoized original errors, returns resolved Error values and raises on cancellation",
+  "executor": "goroutine",
+  "expect": {"stdout": ["77", "77", "31", "45", "cancelled"], "exit": 0}
+}

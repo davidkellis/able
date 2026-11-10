@@ -1,0 +1,28 @@
+{
+  "description": "Completion API void success, returned failures, transparent propagation and indexed-assignment values",
+  "expect": {
+    "stdout": [
+      "defined",
+      "true",
+      "true",
+      "updated",
+      "true",
+      "true",
+      "false",
+      "99",
+      "true",
+      "true",
+      "9",
+      "9",
+      "true",
+      "false",
+      "true",
+      "99",
+      "true",
+      "true",
+      "true",
+      "returned failure ignored"
+    ],
+    "exit": 0
+  }
+}

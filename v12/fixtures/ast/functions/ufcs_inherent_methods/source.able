@@ -13,4 +13,4 @@ methods Point {
 p := Point { x: 3, y: 4 };
 scaled := p.scale(2);
 pipeScaled := p.scale(3);
-[p.norm(), scaled.x, scaled.y, p |> #norm, pipeScaled.x, pipeScaled.y];
+[p.norm(), scaled.x, scaled.y, p |> (@1.norm()), pipeScaled.x, pipeScaled.y];

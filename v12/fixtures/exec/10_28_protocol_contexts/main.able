@@ -1,0 +1,50 @@
+package main
+import protocol_contexts.defs.{Adapter,Shown,Key::Request}
+import protocol_contexts.impls.{Maker}
+import able.core.interfaces.{Index,IndexMut}
+
+## These names must not replace the interface's signature types.
+struct Tagged T {value:String}
+struct Key T {label:bool}
+struct Client {n:i32}
+type ClientAlias = Client
+impl Shown for Client {fn show(self:Self)->String {`client${self.n}`}}
+
+struct Missing {code:i32}
+impl Error for Missing {
+  fn message(self:Self)->String {"missing"}
+  fn cause(self:Self)->?Error {nil}
+}
+struct Buffer {value:i32}
+impl Index u8 i32 for Buffer {
+  fn get(self:Self,key:u8)->!i32 {
+    if key==255 {return Missing {code:17}}
+    self.value+(key as i32)
+  }
+}
+impl IndexMut u8 i32 for Buffer {
+  fn set(self:Self,key:u8,value:i32)->!void {
+    self.value=value+(key as i32)
+    return void
+  }
+}
+fn receiver(value:Buffer)->Buffer {print("receiver");value}
+fn key()->u8 {print("key");2}
+fn rhs()->i32 {print("rhs");10}
+fn read(value:Index u8 i32)->!i32 {value[2]! + 1}
+
+fn main() {
+  view:Adapter := Maker {label:"wrap"}
+  first:=view.wrap(Request {value:"hello"})
+  print(first.tag);print(first.value)
+  second:=view.echo<ClientAlias>(Client {n:9})
+  print(second.tag);print(second.value.n)
+  print(view.choose(Client {n:9}))
+  buffer:=Buffer {value:3}
+  receiver(buffer)[key()]=rhs()
+  print(buffer[0])
+  indexed:Index u8 i32 := buffer
+  print(indexed[1]);print(read(indexed))
+  print(!buffer[255]);print(buffer[255] or {97})
+  buffer[255] match {case missing:Missing=>print(missing.code),case _=>print("bad")}
+}

@@ -1,0 +1,13 @@
+package base
+
+struct Factory {}
+struct Product T {value: T}
+
+methods Factory {
+  fn make<T>(value: T) -> Product T {
+    print("made")
+    Product T {value}
+  }
+
+  fn marker(self: Self) -> String { "instance" }
+}

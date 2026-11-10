@@ -1,0 +1,12 @@
+package exec_12_14_dynamic_owned_hash_handles
+
+import able.kernel.{HashMap,__able_hash_map_get,__able_hash_map_set}
+fn main() {
+ pkg:=dyn.def_package("owned.dynamic")!
+ pkg.def("import able.kernel.{HashMap};fn make()->i64 {map:HashMap String i64:=HashMap.new();map.raw_set(\"a\",42_i64);map.handle}")!
+ dynimport owned.dynamic.{make};handle:=make()
+ value:?i64:=__able_hash_map_get(handle,"a");print(value)
+ pkg.def("fn change(handle:i64)->i64 {__able_hash_map_set(handle,\"a\",44_i64);44_i64}")!
+ dynimport owned.dynamic.{change};print(change(handle))
+ final:?i64:=__able_hash_map_get(handle,"a");print(final)
+}

@@ -1,15 +1,21 @@
 package exec_11_02_option_result_propagation
 
 ## Semantics: `or {}` handles nil Option results, `!` unwraps a present value,
-## nil through `!` returns from the current function, and `! or { err => ... }`
-## handles a raised error via propagation.
+## nil through `!` returns from the current function, and `or { err => ... }`
+## handles a returned Error value. Exceptions require rescue (spec 11.3).
+
+struct ResultFailure {}
+impl Error for ResultFailure {
+  fn message(self:Self)->String {"boom"}
+  fn cause(self:Self)->?Error {nil}
+}
 
 fn maybe_id(ok: bool) -> ?i32 {
   if ok { 10 } else { nil }
 }
 
 fn fallible(ok: bool) -> !String {
-  if ok { "ok" } else { raise "boom" }
+  if ok { "ok" } else { ResultFailure {} }
 }
 
 fn require_present() -> ?i32 {
@@ -26,7 +32,7 @@ fn main() -> void {
   missing := maybe_id(false) or { -1 }   ## fallback on nil Option
   propagated_value := propagate_missing()
   nil_propagated := propagated_value or { -2 }
-  error_handled := fallible(false)! or { err => err.message() } ## handler sees raised error
+  error_handled := fallible(false) or { err => err.message() } ## handler sees returned Error
 
   print(`present ${present}`)
   print(`missing ${missing}`)

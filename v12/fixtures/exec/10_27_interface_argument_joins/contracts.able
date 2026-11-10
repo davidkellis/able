@@ -1,0 +1,13 @@
+package contracts
+interface Score for T {fn score(self:Self)->i64}
+interface Left for T {fn left(self:Self)->bool}
+interface Right for T {fn right(self:Self)->bool}
+interface Read Value:Score for Self {
+ fn get(self:Self)->Value
+ fn scored(self:Self)->i64 {self.get().score()}
+}
+struct Key {value:i64}
+impl Score for Key {fn score(self:Self)->i64 {self.value}}
+struct Box Item {value:Item}
+impl Read Item for Box Item where Item:Score {fn get(self:Self)->Item {self.value}}
+fn lens<T:Score>(value:T)->Read T {Box {value:value}}

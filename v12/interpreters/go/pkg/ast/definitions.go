@@ -307,6 +307,7 @@ const (
 	HostTargetTypeScript HostTarget = "typescript"
 	HostTargetPython     HostTarget = "python"
 	HostTargetRuby       HostTarget = "ruby"
+	HostTargetJava       HostTarget = "java"
 )
 
 type PreludeStatement struct {

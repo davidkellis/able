@@ -1,0 +1,86 @@
+package main
+
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+func (g *gen) coerceFunctionCarrier(got, want valType, at ast.Node) error {
+	if got.class == want.class {
+		return nil
+	}
+	class := fmt.Sprintf("able/prog/CallableCarrier_%d", lambdaSerial)
+	lambdaSerial++
+	body, err := g.functionCarrierAdapter(class, got, want, at)
+	if err != nil {
+		return err
+	}
+	lambdaClasses = append(lambdaClasses, namedBytes{name: class, body: body})
+	// Wrap the evaluated function value; never rebuild its closure or cells.
+	g.a.newObject(class)
+	g.a.dupX1()
+	g.a.swap()
+	g.a.invoke(0xb7, class, "<init>", methodDesc([]valType{got}, valType{}), true)
+	return nil
+}
+
+func (g *gen) functionCarrierAdapter(class string, got, want valType, at ast.Node) ([]byte, error) {
+	pool := newConstPool()
+	init := newAssembler(pool)
+	init.noteLocal(0, vinfo{kind: vtObject, class: class})
+	init.noteLocal(1, got.vinfo())
+	init.aload(0)
+	init.invoke(0xb7, "java/lang/Object", "<init>", "()V", true)
+	init.aload(0)
+	init.aload(1)
+	init.putfield(class, "value", got.descriptor())
+	init.retV()
+	constructor, err := init.finish(0x0001, "<init>", methodDesc([]valType{got}, valType{}))
+	if err != nil {
+		return nil, err
+	}
+	a := newAssembler(pool)
+	a.noteLocal(0, vinfo{kind: vtObject, class: class})
+	a.aload(0)
+	a.getfield(class, "value", got.descriptor())
+	from, to := functionShape(got), functionShape(want)
+	slot := 1
+	for _, parameter := range to.params {
+		a.noteLocal(slot, parameter.vinfo())
+		slot += parameter.slots()
+	}
+	context := *g
+	context.a, context.labelN, context.tempBase = a, 0, slot
+	context.scratchInt, context.scratchRef, context.scratchObj = slot+tempCount*2, slot+tempCount*2+1, slot+tempCount*2+2
+	context.totalSlots = slot + tempCount*2 + 3
+	context.nextSlot = context.totalSlots
+	context.holdReady, context.euclidReady, context.powReady = false, false, false
+	// Outcome conversion can skip a payload branch. Keep its scratch local
+	// initialized on every edge before any conversion emits stack-map joins.
+	a.aconstNull()
+	a.checkcast("java/lang/Object")
+	a.astore(context.scratchObj, "java/lang/Object")
+	slot = 1
+	for i, parameter := range to.params {
+		loadPartialLocal(a, slot, parameter)
+		if err := context.coerce(parameter, from.params[i], at); err != nil {
+			return nil, err
+		}
+		slot += parameter.slots()
+	}
+	if err := context.invokeFunctionValue(got, at); err != nil {
+		return nil, err
+	}
+	if err := context.coerce(from.ret, to.ret, at); err != nil {
+		return nil, err
+	}
+	returnPartialValue(a, to.ret)
+	call, err := a.finish(0x0001, "call", methodDesc(to.params, to.ret))
+	if err != nil {
+		return nil, err
+	}
+	return g.finishFunctionClass(&classImage{name: class, super: "java/lang/Object", access: 0x0031, pool: pool,
+		interfaces: []string{want.class}, fields: []fieldInfo{{access: 0x0012, name: "value", desc: got.descriptor()}},
+		methods: []methodInfo{constructor, call}}, want)
+}

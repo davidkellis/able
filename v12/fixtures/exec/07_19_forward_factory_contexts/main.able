@@ -1,0 +1,67 @@
+package exec_07_19_forward_factory_contexts
+import able.kernel.{Array,Channel}
+import able.collections.array
+
+struct Pair A B {left:?A,right:?B}
+methods Pair A B {
+ fn empty()->Self {print("factory");Pair {left:nil,right:nil}}
+}
+type Swapped A B = Pair B A
+fn build()->String {
+ left:?i32:=nil;right:?String:=nil
+ value:=Pair.empty()
+ left=value.left
+ right=value.right
+ print("projected")
+ print(left or {-1})
+ right or {"empty"}
+}
+fn run_fields(){print(build())}
+struct Empty {}
+struct Value T {value:T}
+union Slot T = Empty | Value T
+fn slot_empty<T>()->Slot T {print("value");Empty {}}
+fn missing<T>()->?T {print("option");nil}
+fn index()->i32 {print("index");0}
+fn run_arrays() {
+ values:Array (Slot i32):=[]
+ values.push(slot_empty())
+ _ = values.set(index(),slot_empty())
+ values.write_slot(index(),slot_empty())
+ values.write_slot(0,Value {value:7})
+ values.read_slot(0) match {case v:Value i32=>print(v.value),case _=>print(-1)}
+ options:Array (?i32):=Array.with_capacity(1)
+ options.write_slot(index(),missing())
+ print(options.read_slot(0) or {9})
+ bytes:Array u8:=Array.with_capacity(2)
+ bytes.write_slot(1,255)
+ print(bytes.read_slot(1))
+}
+struct Box T {value:?T}
+struct Source {items:Array i32,box:Box i32}
+fn box_empty<T>()->Box T {print("box");Box {value:nil}}
+fn arrays(source:Source,flag:bool)->Array i32 {
+ result:=flag match {case true=>source.items,case _=>Array.with_capacity(1)}
+ result
+}
+fn boxes(source:Source,flag:bool)->Box i32 {
+ result:=flag match {case true=>source.box,case _=>box_empty()}
+ result
+}
+fn run_match() {
+ source:=Source {items:[7],box:Box i32 {value:8}}
+ print(arrays(source,true).len());print(arrays(source,false).len())
+ print(boxes(source,true).value or {-1});print(boxes(source,false).value or {-1})
+}
+struct Item T {value:?T}
+fn item_empty<T>()->Item T {print("item");Item {value:nil}}
+fn copy_known(known:Item i32)->i32 {fresh:=item_empty();known=fresh;known.value or {7}}
+struct Wrap T {channel:Channel T}
+fn make_wrap<T>()->Wrap T {Wrap {channel:Channel.new(identity(1))}}
+fn run_channel(){value:=make_wrap<String>();print(value.channel.try_send("ok"));print(value.channel.receive() or {"missing"})}
+fn identity<T>(value:T)->T {value}
+struct Numeric {value:f64}
+fn run_numeric(){source:=Numeric {value:1.5};value:=false match {case true=>source.value,case _=>identity(1)};value match {case _:i32=>print("i32"),case _=>print("wrong")}}
+fn capacity_value<T>(value:T)->T {print("capacity");value}
+fn run_capacity(){bytes:Array u8:=Array.with_capacity(capacity_value(1));bytes.write_slot(0,255);print(bytes.read_slot(0))}
+fn main(){run_fields();print(copy_known(Item i32 {value:1}));run_match();run_arrays();run_channel();run_numeric();run_capacity()}

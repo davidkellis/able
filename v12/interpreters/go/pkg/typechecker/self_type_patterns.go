@@ -8,26 +8,26 @@ import (
 )
 
 var primitiveTypeNameSet = map[string]struct{}{
-	"i8":     {},
-	"i16":    {},
-	"i32":    {},
-	"i64":    {},
-	"i128":   {},
-	"u8":     {},
-	"u16":    {},
-	"u32":    {},
-	"u64":    {},
-	"u128":   {},
-	"f32":    {},
-	"f64":    {},
-	"bool":   {},
-	"string": {},
-	"String": {},
-	"IoHandle": {},
+	"i8":         {},
+	"i16":        {},
+	"i32":        {},
+	"i64":        {},
+	"i128":       {},
+	"u8":         {},
+	"u16":        {},
+	"u32":        {},
+	"u64":        {},
+	"u128":       {},
+	"f32":        {},
+	"f64":        {},
+	"bool":       {},
+	"string":     {},
+	"String":     {},
+	"IoHandle":   {},
 	"ProcHandle": {},
-	"char":   {},
-	"nil":    {},
-	"void":   {},
+	"char":       {},
+	"nil":        {},
+	"void":       {},
 }
 
 func collectGenericParamNameSet(params []GenericParamSpec) map[string]struct{} {
@@ -483,10 +483,14 @@ func (c *Checker) applySelfPatternConstructorSubstitution(subst map[string]Type,
 		return
 	}
 	names := c.collectSelfPatternConstructorPlaceholders(iface)
-	if len(names) == 0 {
+	if len(names) == 0 && interfaceConstructorArity(iface) == 0 {
 		return
 	}
 	constructor := c.selfTypeConstructor(self)
+	if applied, _, ok := c.interfaceSelfConstructor(self, interfaceConstructorArity(iface)); ok {
+		constructor = applied
+		subst[appliedSelfConstructorSubstitution] = constructor
+	}
 	if constructor == nil || isUnknownType(constructor) {
 		return
 	}

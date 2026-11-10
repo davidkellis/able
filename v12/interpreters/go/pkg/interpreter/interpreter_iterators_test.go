@@ -2,7 +2,6 @@ package interpreter
 
 import (
 	"testing"
-	"time"
 
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/runtime"
@@ -45,19 +44,12 @@ iter := Iterator i32 { gen =>
 		t.Fatalf("next after close = (done=%t, err=%v), want (true, nil)", done, err)
 	}
 
-	deadline := time.Now().Add(time.Second)
-	for {
-		touched, err := env.Get("touched")
-		if err != nil {
-			t.Fatalf("lookup touched: %v", err)
-		}
-		if valuesEqual(touched, runtime.NewSmallInt(10, runtime.IntegerI32)) {
-			return
-		}
-		if time.Now().After(deadline) {
-			t.Fatalf("ensure did not finish after close; touched=%#v", touched)
-		}
-		time.Sleep(time.Millisecond)
+	touched, err := env.Get("touched")
+	if err != nil {
+		t.Fatalf("lookup touched: %v", err)
+	}
+	if !valuesEqual(touched, runtime.NewSmallInt(10, runtime.IntegerI32)) {
+		t.Fatalf("ensure did not finish before close returned; touched=%#v", touched)
 	}
 }
 

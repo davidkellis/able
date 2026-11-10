@@ -1,0 +1,18 @@
+{
+  "description": "Compound writes return the final converted assignment value or returned conversion Error; preserve storage and RHS/address order.",
+  "expect": {
+    "stdout": [
+      "mismatch",
+      "7",
+      "8",
+      "i64",
+      "20",
+      "rhs",
+      "receiver",
+      "field",
+      "7"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

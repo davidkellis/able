@@ -1,0 +1,8 @@
+{
+  "description": "Typed captured await callbacks, source registration cleanup, collection call syntax, first-class native arm arrays and unbuffered rendezvous",
+  "executor": "goroutine",
+  "expect": {
+    "stdout": ["captured", "1", "received", "captured", "2", "custom", "1", "1", "1", "sent", "seven", "locked", "true"],
+    "exit": 0
+  }
+}

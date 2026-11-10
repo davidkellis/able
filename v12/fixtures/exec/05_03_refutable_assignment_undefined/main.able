@@ -1,0 +1,8 @@
+package refutable_assignment_undefined
+
+fn main() {
+  existing := 83
+  print(!([existing, fresh] := [89]))
+  print(existing)
+  print(fresh)
+}

@@ -78,6 +78,18 @@ interface Ord for T : PartialOrd T {
   fn cmp(self: Self, other: Self) -> Ordering;
 }
 
+private fn ordering_equal(left: Ordering, right: Ordering) -> bool {
+  left match {
+    case Less {} => right match { case Less {} => true, case _ => false },
+    case Equal {} => right match { case Equal {} => true, case _ => false },
+    case Greater {} => right match { case Greater {} => true, case _ => false }
+  }
+}
+
+impl Eq for Ordering {
+  fn eq(self: Self, other: Self) -> bool { ordering_equal(self, other) }
+}
+
 ## Default hash sink interface implemented in Able code (FNV-1a).
 interface Hasher for T {
   fn finish(self: Self) -> u64;

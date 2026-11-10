@@ -1,0 +1,22 @@
+{
+  "description": "kernel hash storage preserves aliases, clone independence, nil values and primitive keys",
+  "expect": {
+    "stdout": [
+      "2",
+      "7",
+      "false",
+      "7",
+      "11",
+      "20",
+      "9",
+      "nil",
+      "0",
+      "2",
+      "true",
+      "nil",
+      "false",
+      "42"
+    ],
+    "exit": 0
+  }
+}

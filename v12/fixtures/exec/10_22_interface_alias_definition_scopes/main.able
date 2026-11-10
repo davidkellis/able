@@ -1,0 +1,18 @@
+package main
+import exec_10_22_interface_alias_definition_scopes.contracts.{ReaderAgain, Compare, Complete}
+import exec_10_22_interface_alias_definition_scopes.values.{Box, Item}
+
+fn number(value:ReaderAgain i32)->i32 {value.read(0).n}
+fn text(value:ReaderAgain String)->i32 {value.read("marker").n}
+fn adjusted_number(value:ReaderAgain i32)->i32 {value.adjusted(0)}
+fn check(value:Compare Item,other:Item)->bool {value.same(other)}
+fn describe(value:Complete)->String {value.label()}
+fn main(){
+  print(number(Box {value:5}))
+  print(text(Box {value:"value"}))
+  print(adjusted_number(Box {value:9}))
+  item:=Item {n:4}
+  print(check(item,Item {n:4}))
+  print(check(item,Item {n:5}))
+  print(describe(item))
+}

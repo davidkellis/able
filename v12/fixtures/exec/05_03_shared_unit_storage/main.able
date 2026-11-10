@@ -1,0 +1,28 @@
+struct UnitBox T {value:T}
+struct UnitIssue;
+impl Error for UnitIssue {fn message(self:Self)->String{"issue"};fn cause(self:Self)->?Error{nil}}
+fn unit_label(value:void|nil|i32|i64|i128|String|Error)->String {
+ value match {case void=>"unit",case nil=>"nil",case n:i32=>`i32 ${n}`,case n:i64=>`i64 ${n}`,case n:i128=>`i128 ${n}`,case s:String=>s,case e:Error=>e.message(),case _=>"other"}
+}
+fn unit_done()->void {print("effect")}
+fn unit_option()->?void {void}
+fn unit_result()->!void {void}
+fn unit_make(seed:i64)->(()->String){x:=void;read:=fn()->String{unit_label(x)};x=seed;read}
+fn unit_run(){
+ do{x:=void;read:=fn()->String{unit_label(x)};print(read());x=7_i32;print(read());x="text";print(read());x=void;print(read())}
+ do{x:=void;x=11_i64;print(unit_label(x));x=void;print(unit_label(x))}
+ do{x:=unit_done();read:=fn()->String{unit_label(x)};print(read());x=13_i64;print(read());x=unit_done();print(read())}
+ do{[x]:=[void];read:=fn()->String{unit_label(x)};[x]=[17_i64];print(read());UnitBox{value::x}=UnitBox{value:"box"};print(read());empty:Array i64:=[];bad:=([x]=empty);print(bad match{case _:Error=>true,case _=>false});print(read())}
+ do{x:void:=void;read:=fn()->String{unit_label(x)};assigned:=(x=19_i32);print(unit_label(assigned));print(read())}
+ do{x:=unit_option();read:=fn()->String{unit_label(x)};print(read());x=23_i64;print(read());x=nil;print(read());x=void;print(read())}
+ do{x:=unit_result();read:=fn()->String{unit_label(x)};print(read());x=UnitIssue;print(read());x=29_i64;print(read());x=void;print(read())}
+ do{x:=void;read:=fn()->bool{if x{true}else{false}};print(read());x=false;print(read());x=nil;print(read());x=0_i32;print(read());x=void;print(read())}
+ do{x:=void;read:=fn()->i64{x match{case box:UnitBox i64=>box.value,case _=>0_i64}};box:=UnitBox{value:31_i64};x=box;print(read());box.value=37_i64;print(read());x=void;print(read());print(box.value)}
+ do{x:=void;read:=fn()->String{unit_label(x)};print(100_i64+(x=41_i64));print(read());x=void;print(read());print(200_i128+(x=43_i128));print(read())}
+ do{x:=void;read:=fn()->i64{x match{case f:(i64->i64)=>f(3_i64),case _=>0_i64}};print(read());x=fn(n:i64)->i64{n+47_i64};print(read());x=void;print(read())}
+ do{a:=unit_make(59_i64);b:=unit_make(61_i64);print(a());print(b());print(a())}
+ do{x:=void;read:=fn()->String{unit_label(x)};write:=fn(value:i64)->void{x=value};print(read());write(67_i64);print(read());x=void;print(read())}
+ do{[x]:=[void];read:=fn()->String{unit_label(x)};[x,other]:=[71_i64,73_i64];print(read());print(other);values:=[79_i64];assigned:=(([x]=values) or {err=>raise err});values[0]=83_i64;print(read());print(assigned[0]);[x]=[void];print(read())}
+}
+
+fn main(){unit_run();p:=dyn.def_package("shared.unit.fixture")!;p.def("struct DynamicUnitBox T {value:T}\nstruct DynamicUnitIssue;\nimpl Error for DynamicUnitIssue {fn message(self:Self)->String{\"issue\"};fn cause(self:Self)->?Error{nil}}\nfn unit_label(value:void|nil|i32|i64|i128|String|Error)->String {\n value match {case void=>\"unit\",case nil=>\"nil\",case n:i32=>`i32 ${n}`,case n:i64=>`i64 ${n}`,case n:i128=>`i128 ${n}`,case s:String=>s,case e:Error=>e.message(),case _=>\"other\"}\n}\nfn unit_done()->void {print(\"effect\")}\nfn unit_option()->?void {void}\nfn unit_result()->!void {void}\nfn unit_make(seed:i64)->(()->String){x:=void;read:=fn()->String{unit_label(x)};x=seed;read}\nfn unit_run(){\n do{x:=void;read:=fn()->String{unit_label(x)};print(read());x=7_i32;print(read());x=\"text\";print(read());x=void;print(read())}\n do{x:=void;x=11_i64;print(unit_label(x));x=void;print(unit_label(x))}\n do{x:=unit_done();read:=fn()->String{unit_label(x)};print(read());x=13_i64;print(read());x=unit_done();print(read())}\n do{[x]:=[void];read:=fn()->String{unit_label(x)};[x]=[17_i64];print(read());DynamicUnitBox{value::x}=DynamicUnitBox{value:\"box\"};print(read());empty:Array i64:=[];bad:=([x]=empty);print(bad match{case _:Error=>true,case _=>false});print(read())}\n do{x:void:=void;read:=fn()->String{unit_label(x)};assigned:=(x=19_i32);print(unit_label(assigned));print(read())}\n do{x:=unit_option();read:=fn()->String{unit_label(x)};print(read());x=23_i64;print(read());x=nil;print(read());x=void;print(read())}\n do{x:=unit_result();read:=fn()->String{unit_label(x)};print(read());x=DynamicUnitIssue;print(read());x=29_i64;print(read());x=void;print(read())}\n do{x:=void;read:=fn()->bool{if x{true}else{false}};print(read());x=false;print(read());x=nil;print(read());x=0_i32;print(read());x=void;print(read())}\n do{x:=void;read:=fn()->i64{x match{case box:DynamicUnitBox i64=>box.value,case _=>0_i64}};box:=DynamicUnitBox{value:31_i64};x=box;print(read());box.value=37_i64;print(read());x=void;print(read());print(box.value)}\n do{x:=void;read:=fn()->String{unit_label(x)};print(100_i64+(x=41_i64));print(read());x=void;print(read());print(200_i128+(x=43_i128));print(read())}\n do{x:=void;read:=fn()->i64{x match{case f:(i64->i64)=>f(3_i64),case _=>0_i64}};print(read());x=fn(n:i64)->i64{n+47_i64};print(read());x=void;print(read())}\n do{a:=unit_make(59_i64);b:=unit_make(61_i64);print(a());print(b());print(a())}\n do{x:=void;read:=fn()->String{unit_label(x)};write:=fn(value:i64)->void{x=value};print(read());write(67_i64);print(read());x=void;print(read())}\n do{[x]:=[void];read:=fn()->String{unit_label(x)};[x,other]:=[71_i64,73_i64];print(read());print(other);values:=[79_i64];assigned:=(([x]=values) or {err=>raise err});values[0]=83_i64;print(read());print(assigned[0]);[x]=[void];print(read())}\n}\n")!;dynimport shared.unit.fixture.{unit_run::dynamic_unit_run};dynamic_unit_run()}

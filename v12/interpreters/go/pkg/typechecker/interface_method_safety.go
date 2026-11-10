@@ -9,6 +9,9 @@ import (
 // interfaceMethodDynamicSafety classifies a raw interface method signature
 // before Self is substituted with an existential interface view.
 func interfaceMethodDynamicSafety(method FunctionType) (bool, string) {
+	if len(method.Params) == 0 || !interfaceSelfReceiver(method.Params[0]) {
+		return false, "static method has no dispatch receiver"
+	}
 	for index, param := range method.Params {
 		if index == 0 && isExactSelfType(param) {
 			continue
@@ -153,7 +156,13 @@ func (c *Checker) interfaceMemberFunctionForAccess(
 	if !ok {
 		return FunctionType{}, nil, false
 	}
-	if !c.interfaceMemberObjectIsTypeNamespace(env, expr.Object) {
+	if c.interfaceMemberObjectIsTypeNamespace(env, expr.Object) {
+		if len(raw.Params) == 0 || (!interfaceSelfReceiver(raw.Params[0]) && !c.interfaceConstructorReceiver(iface, raw.Params[0])) {
+			return FunctionType{}, []Diagnostic{{Code: DiagnosticCodeStaticOnlyInterfaceMethod,
+				Message: "typechecker: interface statics require a concrete type or named implementation", Node: expr}}, true
+		}
+		return c.qualifiedInterfaceFunction(iface, args, raw), nil, true
+	} else {
 		if safe, reason := interfaceMethodDynamicSafety(raw); !safe {
 			return FunctionType{}, []Diagnostic{{
 				Code: DiagnosticCodeStaticOnlyInterfaceMethod,
@@ -179,10 +188,10 @@ func (c *Checker) interfaceMemberObjectIsTypeNamespace(env *Environment, object 
 			if !ok {
 				continue
 			}
-			if scope != c.global {
+			if !scope.typeNamespaces[value.Name] {
 				return false
 			}
-			_, _, isInterface := interfaceFromType(typ)
+			_, _, isInterface := resolveInterfaceDecl(typ, nil)
 			return isInterface
 		}
 	case *ast.MemberAccessExpression:
@@ -199,10 +208,10 @@ func (c *Checker) interfaceMemberObjectIsTypeNamespace(env *Environment, object 
 			return false
 		}
 		typ, ok := pkg.Symbols[member.Name]
-		if !ok {
+		if !ok || !pkg.TypeNamespaces[member.Name] {
 			return false
 		}
-		_, _, isInterface := interfaceFromType(typ)
+		_, _, isInterface := resolveInterfaceDecl(typ, nil)
 		return isInterface
 	}
 	return false

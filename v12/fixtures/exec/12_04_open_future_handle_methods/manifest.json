@@ -1,0 +1,8 @@
+{
+  "description": "Methods on an open Future field inspect its handle without implicitly awaiting its payload.",
+  "expect": {
+    "stdout": ["created", "true", "7", "true"],
+    "stderr": [],
+    "exit": 0
+  }
+}

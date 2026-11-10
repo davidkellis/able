@@ -105,6 +105,7 @@ type methodCacheKey struct {
 	methodName  string
 	ifaceFilter string
 	packageName string
+	hostScope   bool
 }
 
 type methodCacheEntry struct {
@@ -117,6 +118,7 @@ type interfaceImplCacheKey struct {
 	interfaceName string
 	ifaceArgs     typeExpressionSliceKey
 	packageName   string
+	hostScope     bool
 }
 
 type interfaceImplCacheEntry struct {
@@ -135,6 +137,7 @@ type interfaceMethodDictionaryCacheKey struct {
 	interfaceName string
 	ifaceArgs     typeExpressionSliceKey
 	packageName   string
+	hostScope     bool
 }
 
 type interfaceMethodDictionaryCacheEntry struct {
@@ -147,13 +150,22 @@ type boundMethodCacheKey struct {
 	methodName    string
 	ifaceFilter   string
 	allowInherent bool
+	packageName   string
+	hostScope     bool
 }
 
 const boundMethodCacheMaxEntries = 2048
 const boundMethodCacheInitialEntries = boundMethodCacheMaxEntries / 2
 
+type opaqueHostMethodKey string
+
 func boundMethodReceiverKey(receiver runtime.Value) (any, bool) {
 	switch r := receiver.(type) {
+	case *runtime.HostHandleValue:
+		if r == nil || r.HandleType != "IoHandle" && r.HandleType != "ProcHandle" {
+			return nil, false
+		}
+		return opaqueHostMethodKey(r.HandleType), true
 	case runtime.StringValue:
 		return primitiveMethodCacheKeyString, true
 	case *runtime.StringValue:
@@ -391,13 +403,13 @@ func (a *methodResolutionAccumulator) addFunctionCandidate(fn *runtime.FunctionV
 	a.singleFunction = nil
 }
 
-func (a *methodResolutionAccumulator) addCallable(funcName string, method runtime.Value, privacyContext string) error {
+func (a *methodResolutionAccumulator) addCallable(funcName string, method runtime.Value, privacyContext string, lexical bool) error {
 	switch fn := method.(type) {
 	case *runtime.FunctionValue:
 		if fn == nil {
 			return nil
 		}
-		if fnDecl, ok := fn.Declaration.(*ast.FunctionDefinition); ok && fnDecl != nil && fnDecl.IsPrivate {
+		if fnDecl, ok := fn.Declaration.(*ast.FunctionDefinition); ok && fnDecl != nil && fnDecl.IsPrivate && !lexical {
 			name := privacyContext
 			if name == "" {
 				name = "<unknown>"
@@ -413,7 +425,7 @@ func (a *methodResolutionAccumulator) addCallable(funcName string, method runtim
 			if entry == nil {
 				continue
 			}
-			if err := a.addCallable(funcName, entry, privacyContext); err != nil {
+			if err := a.addCallable(funcName, entry, privacyContext, lexical); err != nil {
 				return err
 			}
 		}
@@ -464,6 +476,7 @@ func (i *Interpreter) resolveMethodFromPool(env *runtime.Environment, funcName s
 }
 
 func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, funcName string, receiver runtime.Value, ifaceFilter string) (runtime.Value, bool, error) {
+	packageName := i.packageNameForEnvironment(env)
 	acc := methodResolutionAccumulator{}
 	cacheReceiver, cacheableReceiver := boundMethodReceiverKey(receiver)
 	primitiveReceiver := isPrimitiveReceiver(receiver)
@@ -476,8 +489,11 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 		}
 	}
 	hasImplMethodContext := implCtx != nil
-	if cacheableReceiver && !hasImplMethodContext && primitiveReceiver {
+	_, _, scopedName := i.lookupMethodScopeCallable(env, funcName)
+	if cacheableReceiver && !hasImplMethodContext && primitiveReceiver && !scopedName {
 		earlyCacheKey := boundMethodCacheKey{
+			packageName:   packageName,
+			hostScope:     i.currentPackage == "",
 			receiver:      cacheReceiver,
 			methodName:    funcName,
 			ifaceFilter:   ifaceFilter,
@@ -527,12 +543,15 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 		allowInherent = nameInScope || typeNameInScope
 	}
 	cacheKey := boundMethodCacheKey{
+		packageName:   packageName,
+		hostScope:     i.currentPackage == "",
 		receiver:      cacheReceiver,
 		methodName:    funcName,
 		ifaceFilter:   ifaceFilter,
 		allowInherent: allowInherent,
 	}
 
+	inherentFilter := i.dynamicInherentMethodScopeFilter(env, funcName, scopeFilter)
 	if implCtx != nil {
 		// Inside an impl/default method body, plain member syntax on the concrete
 		// receiver should still prefer an inherent method with the same name.
@@ -543,7 +562,7 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 			for _, name := range i.canonicalTypeNames(receiverTypeName) {
 				if bucket, ok := i.inherentMethods[name]; ok {
 					if method := bucket[funcName]; method != nil {
-						if callable, ok := i.selectUfcsCallable(method, receiver, true, functionScopeFilter{}); ok {
+						if callable, ok := i.selectUfcsCallable(method, receiver, true, inherentFilter); ok {
 							if err := checkPrivateMethod(funcName, name, callable); err != nil {
 								return nil, false, err
 							}
@@ -556,7 +575,7 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 			for _, name := range i.canonicalTypeNames(info.name) {
 				if bucket, ok := i.inherentMethods[name]; ok {
 					if method := bucket[funcName]; method != nil {
-						if callable, ok := i.selectUfcsCallable(method, receiver, true, functionScopeFilter{}); ok {
+						if callable, ok := i.selectUfcsCallable(method, receiver, true, inherentFilter); ok {
 							if err := checkPrivateMethod(funcName, name, callable); err != nil {
 								return nil, false, err
 							}
@@ -584,7 +603,7 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 			}
 		}
 	}
-	if cacheableReceiver && !hasImplMethodContext {
+	if cacheableReceiver && !hasImplMethodContext && !scopedName {
 		if cached, ok := i.lookupBoundMethodCache(cacheKey); ok {
 			return cached, true, nil
 		}
@@ -595,8 +614,8 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 			for _, name := range i.canonicalTypeNames(info.name) {
 				if bucket, ok := i.inherentMethods[name]; ok {
 					if method := bucket[funcName]; method != nil {
-						if callable, ok := i.selectUfcsCallable(method, receiver, true, functionScopeFilter{}); ok {
-							if err := acc.addCallable(funcName, callable, name); err != nil {
+						if callable, ok := i.selectUfcsCallable(method, receiver, true, inherentFilter); ok {
+							if err := acc.addCallable(funcName, callable, name, false); err != nil {
 								return nil, false, err
 							}
 						}
@@ -605,9 +624,9 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 			}
 		}
 		existing := acc.count()
-		if method, err := i.findMethodCached(info, funcName, ifaceFilter); err == nil && method != nil {
+		if method, err := i.findMethodInLexicalOrHostScope(info, funcName, ifaceFilter, packageName); err == nil && method != nil {
 			if callable, ok := i.selectUfcsCallable(method, receiver, true, functionScopeFilter{}); ok {
-				if err := acc.addCallable(funcName, callable, info.name); err != nil {
+				if err := acc.addCallable(funcName, callable, info.name, false); err != nil {
 					return nil, false, err
 				}
 			}
@@ -618,7 +637,7 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 		}
 		if acc.count() == 0 && i.compiledInstanceMethodFn != nil {
 			if method, found := i.compiledInstanceMethodFn(info.name, funcName); found && method != nil {
-				if err := acc.addCallable(funcName, method, info.name); err != nil {
+				if err := acc.addCallable(funcName, method, info.name, false); err != nil {
 					return nil, false, err
 				}
 			}
@@ -626,7 +645,7 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 		if acc.count() == 0 && i.interfaceMethodResolver != nil {
 			if ifaceFilter != "" {
 				if resolved, found := i.interfaceMethodResolver(receiver, ifaceFilter, funcName); found && resolved != nil {
-					if err := acc.addCallable(funcName, resolved, info.name); err != nil {
+					if err := acc.addCallable(funcName, resolved, info.name, false); err != nil {
 						return nil, false, err
 					}
 				}
@@ -634,7 +653,7 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 		}
 		if acc.count() == 0 && i.compiledInterfaceMemberFn != nil {
 			if resolved, found := i.compiledInterfaceMemberFn(receiver, funcName); found && resolved != nil {
-				if err := acc.addCallable(funcName, resolved, info.name); err != nil {
+				if err := acc.addCallable(funcName, resolved, info.name, false); err != nil {
 					return nil, false, err
 				}
 			}
@@ -643,7 +662,7 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 
 	hasMethodCandidate := acc.count() > 0
 
-	if primitiveReceiver && !hasMethodCandidate && env != nil {
+	if primitiveReceiver && env != nil {
 		if val, filter, ok := i.lookupMethodScopeCallable(env, funcName); ok {
 			nameInScope = true
 			scopeCallable = val
@@ -651,10 +670,12 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 		}
 	}
 
-	if env != nil && nameInScope && !hasMethodCandidate {
+	if env != nil && nameInScope {
 		if scopeCallable != nil {
 			if callable, ok := i.selectUfcsCallable(scopeCallable, receiver, false, scopeFilter); ok {
-				if err := acc.addCallable(funcName, callable, ""); err != nil {
+				// Lexical lookup already enforces import visibility. A private function
+				// in that scope (or an explicitly passed value) remains callable via UFCS.
+				if err := acc.addCallable(funcName, callable, "", true); err != nil {
 					return nil, false, err
 				}
 			}
@@ -664,7 +685,7 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 	if acc.functionCount() > 0 && acc.nativeCount() > 0 {
 		return nil, false, fmt.Errorf("Ambiguous overload for %s", funcName)
 	}
-	canStoreBoundCache := cacheableReceiver && !hasImplMethodContext && (!primitiveReceiver || hasMethodCandidate)
+	canStoreBoundCache := cacheableReceiver && !hasImplMethodContext && !scopedName && (!primitiveReceiver || hasMethodCandidate)
 	if acc.functionCount() > 0 {
 		var callable runtime.Value
 		switch {
@@ -678,6 +699,7 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 		if callable == nil {
 			return nil, false, nil
 		}
+		callable = i.preserveDynamicMethodReference(env, funcName, callable, scopeFilter)
 		if canStoreBoundCache {
 			i.storeBoundMethodCache(cacheKey, callable)
 		}
@@ -737,36 +759,6 @@ func (f functionScopeFilter) contains(fn *runtime.FunctionValue) bool {
 		}
 	}
 	return false
-}
-
-func (i *Interpreter) methodTargetMatchesReceiver(fn *runtime.FunctionValue, receiver runtime.Value) bool {
-	if fn == nil || fn.MethodSet == nil || fn.MethodSet.TargetType == nil {
-		return true
-	}
-	inst, ok := receiver.(*runtime.StructInstanceValue)
-	if !ok || inst == nil || inst.Definition == nil {
-		return true
-	}
-	target := fn.MethodSet.TargetType
-	var targetName string
-	switch t := target.(type) {
-	case *ast.SimpleTypeExpression:
-		if t.Name != nil {
-			targetName = t.Name.Name
-		}
-	case *ast.GenericTypeExpression:
-		if base, ok := t.Base.(*ast.SimpleTypeExpression); ok && base.Name != nil {
-			targetName = base.Name.Name
-		}
-	}
-	if targetName == "" || fn.Closure == nil {
-		return true
-	}
-	def, ok := fn.Closure.StructDefinition(targetName)
-	if !ok || def == nil {
-		return true
-	}
-	return def == inst.Definition
 }
 
 func (i *Interpreter) selectUfcsCallable(method runtime.Value, receiver runtime.Value, requireSelf bool, scopeFilter functionScopeFilter) (runtime.Value, bool) {

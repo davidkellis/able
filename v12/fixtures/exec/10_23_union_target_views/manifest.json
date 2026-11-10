@@ -1,0 +1,31 @@
+{
+  "description": "Union-target dictionaries preserve payloads, Self-changing carriers, subset specificity, generic methods and imported private choices",
+  "expect": {
+    "stdout": [
+      "alpha",
+      "beta",
+      "A",
+      "B",
+      "beta",
+      "B",
+      "beta",
+      "beta",
+      "beta",
+      "beta",
+      "captured",
+      "17",
+      "exact",
+      "subset",
+      "wide",
+      "exact",
+      "subset",
+      "wide",
+      "7",
+      "9",
+      "generic",
+      "a",
+      "b"
+    ],
+    "exit": 0
+  }
+}

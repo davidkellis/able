@@ -9,12 +9,13 @@
 const declarationRules = require("./grammar/declarations");
 const expressionRules = require("./grammar/expressions");
 const literalPatternTypeRules = require("./grammar/literals-patterns-types");
+const { KEYWORDS } = require("./grammar/helpers");
 
 module.exports = grammar({
   name: "able",
 
   extras: $ => [
-    /[ \t\f\v\uFEFF\u2060\u200B]/,
+    /[ \t\f\v\u2060\u200B]/,
     $.comment,
   ],
 
@@ -25,6 +26,11 @@ module.exports = grammar({
 
   word: $ => $.identifier,
 
+  reserved: {
+    global: _ => [],
+    type_words: _ => KEYWORDS.filter(word => word !== "fn" && word !== "Iterator"),
+  },
+
   supertypes: $ => [
     $.statement,
     $.expression,
@@ -34,6 +40,12 @@ module.exports = grammar({
   ],
 
   conflicts: $ => [
+    [$.call_target],
+    [$.pipe_operand_base, $.postfix_expression, $._postfix_expression_without_match],
+    [$.matchable_expression, $.rescue_postfix_expression],
+    [$.postfix_expression, $._postfix_expression_without_match],
+    [$.postfix_expression],
+    [$.pipe_operand_base, $.postfix_expression],
     [$.primary_expression, $.qualified_identifier],
     [$.primary_expression, $.pattern_base],
     [$.named_implementation_definition, $.primary_expression, $.pattern_base],
@@ -60,6 +72,7 @@ module.exports = grammar({
     [$.block, $.struct_pattern],
     [$.struct_record, $.struct_tuple],
     [$.type_identifier, $.nil_literal],
+    [$.type_identifier, $.void_literal],
     [$.pattern_base, $.wildcard_type],
     [$.struct_pattern, $.type_identifier],
     [$.type_suffix, $.type_prefix],

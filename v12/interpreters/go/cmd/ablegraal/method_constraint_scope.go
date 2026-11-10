@@ -1,0 +1,45 @@
+package main
+
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+// Owner and method binders inhabit separate lexical scopes. Resolve names in
+// the declaration, then select each requirement's dictionary at the caller.
+func bindMethodScopeRequirements(parameters []*ast.GenericParameter, where []*ast.WhereClauseConstraint, bound map[string]valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, caller *globalScope) (map[string]valType, error) {
+	names := make([]string, 0, len(bound))
+	for name := range bound {
+		names = append(names, name)
+	}
+	constraints := map[string][]string{}
+	for _, parameter := range parameters {
+		name := parameter.Name.Name
+		if _, ok := bound[name]; !ok {
+			return nil, fmt.Errorf("cannot infer %s", name)
+		}
+		for _, requirement := range parameter.Constraints {
+			class, err := constraintClass(requirement, structs, ifaces, bound)
+			if err != nil {
+				return nil, err
+			}
+			constraints[name] = append(constraints[name], class)
+		}
+	}
+	if err := addWhereConstraints(where, names, constraints, structs, ifaces, bound); err != nil {
+		return nil, err
+	}
+	previous := activeGlobals
+	activeGlobals = caller
+	defer func() { activeGlobals = previous }()
+	bound = copyEnv(bound)
+	for name, classes := range constraints {
+		typ, err := bindConstraintDictionaries(bound[name], classes, structs, ifaces)
+		if err != nil {
+			return nil, err
+		}
+		bound[name] = typ
+	}
+	return bound, nil
+}

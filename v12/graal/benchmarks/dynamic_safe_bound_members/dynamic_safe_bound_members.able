@@ -1,0 +1,20 @@
+interface Advance {
+  fn advance(self:Self, amount:i64)->i64
+  fn record(self:Self, amount:i64)->void
+}
+struct Counter {value:i64}
+impl Advance for Counter {
+  fn advance(self:Self, amount:i64)->i64 {self.value+amount}
+  fn record(self:Self, amount:i64)->void {self.value=self.value+amount}
+}
+fn step(n:i64)->i64 {
+  counter:=Counter{value:n}
+  view:Advance:=counter
+  receiver:?Advance:=if n%8_i64==0_i64 {nil}else{view}
+  candidate:=receiver?.advance
+  action:=receiver?.record
+  selected:=candidate or {fn(amount:i64)->i64{0_i64}}
+  write:=action or {fn(amount:i64)->void{}}
+  write(3_i64)
+  selected(7_i64)
+}

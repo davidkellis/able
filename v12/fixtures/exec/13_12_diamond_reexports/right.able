@@ -1,0 +1,4 @@
+package right
+import diamond_reexports.left.{label}
+export * from diamond_reexports.base
+export label

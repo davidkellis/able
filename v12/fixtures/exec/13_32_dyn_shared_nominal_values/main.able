@@ -1,0 +1,44 @@
+package main
+import nominalvalues.defs.{Item, Transfer, Reader}
+
+fn main() {
+  pkg := dyn.def_package("nominalvalues.provider")!
+  pkg.def("import nominalvalues.defs.{Item,Transfer};struct Foreign {};struct Stop {};impl Error for Stop {fn message(self:Self)->String {\"stop\"};fn cause(self:Self)->?Error {nil}};impl Transfer for Foreign {fn change(self:Self,item:Item,delta:i64)->Item {item.value+=delta;item};fn maybe(self:Self,item:Item,present:bool)->?Item {if present {item} else {nil}};fn checked(self:Self,item:Item,present:bool)->!Item {if present {item} else {Stop {}}}};fn send(h:i64)->i64 {__able_channel_send(h,Foreign {});0_i64}")!
+  dynimport nominalvalues.provider.{send}
+  channel := __able_channel_new(1)
+  send(channel)
+  view := dyn.as_interface(__able_channel_receive(channel), Transfer)!
+  item := Item {value: 5_i64}
+  changed := view.change(item, 2_i64)
+  print(changed.value)
+  changed.value += 1_i64
+  print(item.value)
+  maybe := view.maybe(item, true)!
+  maybe.value += 2_i64
+  print(item.value)
+  print(view.maybe(item, false) == nil)
+  item.value = 11_i64
+  print(view.change(item, 3_i64).value)
+  checked := view.checked(item, true)!
+  checked.value = 17_i64
+  print(item.value)
+  returned := view.checked(item, false) or { err => print(err.message()); item }
+  print(returned.value)
+
+  __able_channel_send(channel, item)
+  erased := __able_channel_receive(channel)
+  print(dyn.as_interface(erased, Reader) == nil)
+  print(dyn.as_interface(item, Reader) == nil)
+  evidence := dyn.def_package("nominalvalues.evidence")!
+  evidence.def("import nominalvalues.defs.{Item,Reader};impl Reader for Item {fn read(self:Self)->i64 {self.value}};fn marker()->i64 {0_i64}")!
+  dynimport nominalvalues.evidence.{marker}
+  reader := dyn.as_interface(erased, Reader)!
+  print(reader.read())
+  print(dyn.as_interface(item, Reader)!.read())
+  item.value = 19_i64
+  print(reader.read())
+  evidence.def("fn unrelated()->i64 {0_i64}")!
+  item.value = 21_i64
+  print(reader.read())
+  __able_channel_close(channel)
+}

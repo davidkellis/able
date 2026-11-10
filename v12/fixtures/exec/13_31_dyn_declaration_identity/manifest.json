@@ -1,0 +1,7 @@
+{
+  "description": "Entry and imported uses of one interface and nominal type argument retain declaration identity across dynamic artifacts; unrelated arguments remain distinct",
+  "expect": {
+    "stdout": ["false", "7", "false", "9", "true"],
+    "exit": 0
+  }
+}

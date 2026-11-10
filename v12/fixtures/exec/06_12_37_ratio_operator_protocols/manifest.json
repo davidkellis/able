@@ -1,0 +1,7 @@
+{
+  "description": "Ratio arithmetic and ordering use ordinary operator protocols, including generic bounds, reduction, aliases and overflow",
+  "expect": {
+    "stdout": ["ratio 17 12", "ratio -1 12", "ratio 1 2", "ratio 8 9", "ratio -2 3", "true", "true", "true", "true", "true", "true", "less", "ratio 2 3", "ratio 0 1", "ratio 9223372036854775807 1", "zero", "zero denominator", "overflow", "negation overflow"],
+    "exit": 0
+  }
+}

@@ -1,0 +1,5 @@
+package contracts
+interface Evidence for Self {fn evidence(self:Self)->bool}
+struct Payload {id:i64}
+impl Evidence for Payload {fn evidence(self:Self)->bool {true}}
+interface Contract T for Self where T:Evidence {fn read(self:Self,value:T)->i64}

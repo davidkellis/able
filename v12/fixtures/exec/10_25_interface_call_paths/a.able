@@ -1,0 +1,10 @@
+package a
+import interface_calls.defs.{Secret,Left,Tag,Both}
+private fn secret()->String {"a"}
+private impl Left for Secret {
+  fn name(self:Self)->String {secret()}
+  fn label<T>(self:Self,value:T)->String {secret()}
+  fn choose<T>(self:Self,other:Self,value:T)->Self {other}
+}
+private impl Tag for Secret {fn tag(self:Self)->String {secret()+":tag"}}
+fn make()->Both {Secret {n:7}}

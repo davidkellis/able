@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+"""Check the retained July census and its original, content-addressed input.
+
+These historical results do not qualify the current compiler or frontier.
+"""
 import hashlib
 import json
 import unittest
@@ -11,9 +15,9 @@ REPORT = (
     V12
     / "docs/perf-baselines/2026-07-31-current-default-primitive-boxing-boundary-census-no-go.json"
 )
-FRONTIER = (
+HISTORICAL_FRONTIER = (
     V12
-    / "docs/perf-baselines/2026-07-20-cross-mode-performance-frontier.json"
+    / "docs/perf-baselines/2026-07-31-static-boundary-census-frontier-input.json"
 )
 
 
@@ -40,10 +44,10 @@ class CompiledStaticBoundaryCensusTest(unittest.TestCase):
     def test_inputs_are_content_addressed(self) -> None:
         self.assertEqual(
             self.report["inputs"]["frontier_sha256"],
-            sha256(FRONTIER),
+            sha256(HISTORICAL_FRONTIER),
         )
 
-    def test_current_census_admits_no_named_or_cold_candidate(self) -> None:
+    def test_historical_census_admitted_no_named_or_cold_candidate(self) -> None:
         decision = self.report["decision"]
         self.assertEqual(decision["status"], "retain-no-code")
         self.assertIsNone(decision["admitted_category"])

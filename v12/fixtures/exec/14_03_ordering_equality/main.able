@@ -1,0 +1,7 @@
+import able.kernel.{Ordering,Less,Equal,Greater,Eq}
+fn main() {
+ values:Array Ordering:=[Less,Equal,Greater]
+ for left in values {for right in values {print(left==right)}}
+ left:Ordering:=Less;right:Ordering:=Greater
+ print(left!=right)
+}

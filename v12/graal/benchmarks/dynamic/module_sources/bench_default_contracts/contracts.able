@@ -1,0 +1,6 @@
+package contracts
+interface Build {fn build(n:i64)->Self}
+interface Convert T {
+  fn source(self:Self)->T
+  fn into<U>(self:Self,n:i64)->U where U:Build {U.build(n)}
+}

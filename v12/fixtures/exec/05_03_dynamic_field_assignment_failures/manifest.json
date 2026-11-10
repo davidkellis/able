@@ -1,0 +1,8 @@
+{
+  "description": "Runtime field type mismatches return Error without changing storage; RHS effects precede receiver effects and successful writes yield converted values.",
+  "expect": {
+    "stdout": ["true", "handled", "7", "rhs", "receiver", "returned", "7", "13", "13"],
+    "stderr": [],
+    "exit": 0
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "description": "Static dependency initialization and native storage remain shared across source-backed dynamic loading and package extension",
+  "expect": {
+    "stdout": [
+      "setup",
+      "8",
+      "1",
+      "52",
+      "10",
+      "3"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

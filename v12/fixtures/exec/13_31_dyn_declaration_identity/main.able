@@ -1,0 +1,34 @@
+package contract
+
+interface Reader {
+  fn read(self: Self) -> i64
+  fn copy(self: Self) -> Self { self }
+}
+interface Brand T { fn read(self: Self) -> i64 }
+struct Tag {}
+struct OtherTag {}
+
+fn adapt<I>(channel: i64) -> ?I {
+  dyn.as_interface(__able_channel_receive(channel), I)
+}
+
+fn main() {
+  pkg := dyn.def_package("foreignroots.provider")!
+  pkg.def("import foreignroots.contract.{Reader,Brand,Tag};struct Foreign {};impl Reader for Foreign {fn read(self:Self)->i64 {7_i64}};impl Brand Tag for Foreign {fn read(self:Self)->i64 {9_i64}};fn send(h:i64)->i64 {__able_channel_send(h,Foreign {});0_i64}")!
+  dynimport foreignroots.provider.{send}
+  channel := __able_channel_new(1)
+  send(channel)
+  reader := dyn.as_interface(__able_channel_receive(channel), Reader)
+  print(reader == nil)
+  reader match {
+    case value: Reader => print(value.copy().read()),
+    case nil => print(-1_i64)
+  }
+  send(channel)
+  branded := adapt<Brand Tag>(channel)
+  print(branded == nil)
+  if branded == nil { print(-1_i64) } else { print(branded!.read()) }
+  send(channel)
+  print(adapt<Brand OtherTag>(channel) == nil)
+  __able_channel_close(channel)
+}

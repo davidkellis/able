@@ -1,0 +1,22 @@
+fn main()->void {
+ owner:=dyn.def_package("open.interface_members")or{e=>raise e}
+ owner.def("interface Valued{fn value(self:Self)->i64;fn add(self:Self,amount:i64)->i64;fn twice(self:Self)->i64{self.value()+self.value()};fn copy(self:Self)->Self;fn tag(self:Self,suffix:?String)->String}\nstruct Item{n:i64}\nprivate impl Valued for Item{fn value(self:Self)->i64{self.n};fn add(self:Self,amount:i64)->i64{self.n+=amount;self.n};fn copy(self:Self)->Self{Item{n:self.n}};fn tag(self:Self,suffix:?String)->String{suffix or {\"none\"}}}\nshared:=Item{n:7_i64}\nfn make()->Valued{shared}")or{e=>raise e}
+ dynimport open.interface_members.{make}
+ view:=make()
+ print(view.value())
+ read:=view.value
+ print(view.add(4_i64))
+ print(read())
+ print(view.twice())
+ copied:=view.copy()
+ print(copied.add(2_i64))
+ print(view.value())
+ print(view.tag())
+ print(view.tag("tag"))
+ task:=spawn read()
+ print(task.value()or{e=>raise e})
+ print(task.value()or{e=>raise e})
+ owner.def("fn make()->Valued{Item{n:19_i64}}")or{e=>raise e}
+ print(make().value())
+ print(read())
+}

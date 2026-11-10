@@ -1,0 +1,8 @@
+{
+  "description": "Explicit generic field and safe spawns preserve caller-side callee/argument capture, nil skipping, wide literal context and typed result payloads",
+  "expect": {
+    "stdout": ["7", "false", "argument", "7", "107", "skipped", "wide", "340282366920938463463374607431768211455", "0"],
+    "stderr": [],
+    "exit": 0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "description": "imported generic static factory owner and return contexts",
+  "expect": {
+    "stdout": [
+      "255",
+      "0",
+      "7",
+      "0"
+    ],
+    "exit": 0
+  }
+}

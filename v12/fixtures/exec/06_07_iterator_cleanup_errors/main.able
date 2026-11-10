@@ -1,0 +1,45 @@
+package exec_06_07_iterator_cleanup_errors
+import able.core.iteration.{Iterator,IteratorEnd}
+import able.collections.array.{Array}
+struct Issue {code:i32}
+impl Error for Issue {fn message(self:Self)->String {"cleanup"};fn cause(self:Self)->?Error {nil}}
+struct Cursor {index:i32,closed:i32,failure:Issue}
+impl Iterator i32 for Cursor {
+ fn next(self:Self)->i32|IteratorEnd {self.index+=1;if self.index<=1 {7} else {IteratorEnd {}}}
+ fn close(self:Self)->void {self.closed+=1;raise self.failure}
+}
+fn cursor()->Cursor {Cursor {index:0,closed:0,failure:Issue {code:17}}}
+fn read(c:Cursor)->i32 {for value in c {return value};99}
+fn close_ok(it:Iterator i32,checks:Array i32)->!void {it.close()!;checks[0]=1;void}
+fn main()->void {
+ c:=cursor()
+ result:=(do {for value in c {void};99}) rescue {case e:Issue=>e.code}
+ print(result+c.closed*100)
+ c=cursor()
+ result=(do {for value in c {break};99}) rescue {case e:Issue=>e.code}
+ print(result+c.closed*100)
+ c=cursor()
+ result=(do {for value in c {raise Issue {code:99}};99}) rescue {case e:Issue=>e.code}
+ print(result+c.closed*100)
+ c=cursor()
+ result=read(c) rescue {case e:Issue=>e.code}
+ print(result+c.closed*100)
+ c=cursor()
+ do {for value in c {break}} rescue {case e:Issue=>{e.code+=100}}
+ print(c.failure.code+c.closed*1000)
+ outer:=cursor();inner:=cursor();outer.failure.code=23
+ result=(do {for x in outer {for y in inner {break};break};99}) rescue {case e:Issue=>e.code}
+ print(result+outer.closed*100+inner.closed*1000)
+ checks:=[0]
+ it:=Iterator i32 {gen=>gen.yield(7)!;print("yield resumed")}
+ print(it.next());it.next()
+ close_ok(it,checks) or {err=>raise err}
+ print(checks.read_slot(0))
+ bad:=Iterator i32 {gen=>do {gen.yield(3)} ensure {raise Issue {code:17}}}
+ bad.next()
+ do {bad.close();print("unreachable")} rescue {case e:Issue=>print(e.code)}
+ bad.close()
+ print(bad.next() match {case IteratorEnd=>true,case _=>false})
+ nullable:=Iterator ?i32 {gen=>gen.yield(nil);gen.yield(8)}
+ print(nullable.next());print(nullable.next());nullable.close()
+}

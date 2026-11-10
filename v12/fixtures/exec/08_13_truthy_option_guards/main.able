@@ -1,0 +1,11 @@
+fn direct(value:?i32)->i32 {if value {value+1} else {0}}
+fn reversed(value:?i32)->i32 {if !value {0} else {value+2}}
+fn selected(value:?i32)->i32 {if !value {0} elsif value < 0 {-1} else {value+3}}
+fn mutate(value:?i32)->i32 {if value {value=nil;value or {7}} else {0}}
+fn main() {
+ print(direct(0));print(direct(nil));print(reversed(1));print(reversed(nil))
+ print(selected(1));print(selected(-1));print(selected(nil));print(mutate(1))
+ count:=0
+ iter:=Iterator i32 {gen=>value:?i32:=4;if value {gen.yield(value)}}
+ for value in iter {count=count+value};print(count)
+}

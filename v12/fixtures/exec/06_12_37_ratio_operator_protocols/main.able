@@ -1,0 +1,31 @@
+import able.core.numeric.*
+import able.core.interfaces.{Add, Ord, Ordering, Less}
+import able.core.errors.{OverflowError, DivisionByZeroError}
+
+fn combine<T: Add T T>(lhs: T, rhs: T) -> T { lhs + rhs }
+fn compare<T: Ord>(lhs: T, rhs: T) -> Ordering { lhs.cmp(rhs) }
+fn show(value: Ratio) { print(`ratio ${value.numerator()} ${value.denominator()}`) }
+
+fn main() {
+  left := Ratio.new(2, 3)
+  right := Ratio.new(3, 4)
+  show(combine(left, right))
+  show(left - right)
+  show(left * right)
+  show(left / right)
+  show(-left)
+  print(left == Ratio.new(4, 6))
+  print(left != right)
+  print(left < right)
+  print(left <= Ratio.new(4, 6))
+  print(right > left)
+  print(right >= Ratio.new(6, 8))
+  compare(left, right) match { case Less {} => print("less"), case _ => print("wrong") }
+  show(left)
+  show(Ratio.new(0, -5))
+  show(Ratio.new(9223372036854775807_i64, 2) + Ratio.new(9223372036854775807_i64, 2))
+  do { show(left / Ratio.new(0, 1)) } rescue { case _: DivisionByZeroError => print("zero") }
+  do { show(Ratio.new(1, 0)) } rescue { case _: DivisionByZeroError => print("zero denominator") }
+  do { show(Ratio.new(9223372036854775807_i64, 1) + Ratio.new(1, 1)) } rescue { case _: OverflowError => print("overflow") }
+  do { show(-Ratio.new(-9223372036854775808_i64, 1)) } rescue { case _: OverflowError => print("negation overflow") }
+}

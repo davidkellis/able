@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -52,6 +53,11 @@ type Program struct {
 type LoadOptions struct {
 	IncludePackages []string
 	IncludeTests    bool
+	// KernelProvided is for backends that install kernel capabilities themselves.
+	// Explicit kernel imports remain dependencies and are always loaded.
+	KernelProvided bool
+	// ResolveDynamicAtUse leaves dynimport packages to the runtime's loader.
+	ResolveDynamicAtUse bool
 }
 
 type packageLocation struct {
@@ -206,7 +212,7 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 		}
 		loc, ok := pkgIndex[name]
 		if !ok || loc == nil || len(loc.files) == 0 {
-			return nil, fmt.Errorf("loader: package %s not found", name)
+			return nil, &PackageNotFoundError{Package: name}
 		}
 		inProgress[name] = true
 		defer delete(inProgress, name)
@@ -234,13 +240,16 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 				continue
 			}
 			if _, ok := pkgIndex[dep]; !ok {
-				return nil, fmt.Errorf("loader: package %s imports unknown package %s", name, dep)
+				return nil, &PackageNotFoundError{Package: dep, Importer: name}
 			}
 			if _, err := loadPackage(dep); err != nil {
 				return nil, err
 			}
 		}
 		for _, dep := range mod.DynImports {
+			if options.ResolveDynamicAtUse {
+				break
+			}
 			if dep == name {
 				continue
 			}
@@ -263,8 +272,10 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 		}
 		include[name] = struct{}{}
 	}
-	for _, name := range collectKernelPackages(origins) {
-		include[name] = struct{}{}
+	if !options.KernelProvided {
+		for _, name := range collectKernelPackages(origins) {
+			include[name] = struct{}{}
+		}
 	}
 	include[entryPackage] = struct{}{}
 
@@ -649,9 +660,15 @@ func scanPackageDeclaration(path string) ([]string, error) {
 	}
 	defer file.Close()
 
-	scanner := bufio.NewScanner(file)
-	for scanner.Scan() {
-		line := scanner.Text()
+	reader := bufio.NewReader(file)
+	for {
+		line, err := reader.ReadString('\n')
+		if err != nil && err != io.EOF {
+			return nil, fmt.Errorf("loader: read %s: %w", path, err)
+		}
+		if line == "" && err == io.EOF {
+			return nil, nil
+		}
 		trimmed := strings.TrimSpace(line)
 		if idx := strings.Index(trimmed, "##"); idx >= 0 {
 			trimmed = strings.TrimSpace(trimmed[:idx])
@@ -666,6 +683,8 @@ func scanPackageDeclaration(path string) ([]string, error) {
 			continue
 		}
 		rest := strings.TrimSpace(strings.TrimPrefix(trimmed, "package"))
+		// A semicolon ends the header even when declarations follow on this line.
+		rest = strings.SplitN(rest, ";", 2)[0]
 		rest = strings.TrimSuffix(rest, ";")
 		rest = strings.TrimSpace(rest)
 		if rest == "" {
@@ -685,10 +704,6 @@ func scanPackageDeclaration(path string) ([]string, error) {
 		}
 		return segments, nil
 	}
-	if err := scanner.Err(); err != nil {
-		return nil, fmt.Errorf("loader: read %s: %w", path, err)
-	}
-	return nil, nil
 }
 
 func buildPackageSegments(rootDir, rootPackage, filePath string, declared []string) ([]string, error) {

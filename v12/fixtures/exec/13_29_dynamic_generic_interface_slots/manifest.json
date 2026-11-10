@@ -1,0 +1,8 @@
+{
+  "description": "Consumer generic interface specializations retain private producer overrides, Self dictionaries, mutable aliases and dynamic replacement",
+  "expect": {
+    "stdout": ["private:changed!", "private:changed!!", "private:changed!!!", "private:new!", "private:changed!!!!", "changed!!!!"],
+    "stderr": [],
+    "exit": 0
+  }
+}

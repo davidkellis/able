@@ -1,0 +1,30 @@
+{
+  "description": "Private primitive Array construction preserves doubling capacity, elements, later closure publication and alias mutation",
+  "expect": {
+    "stdout": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "4",
+      "0",
+      "19",
+      "4",
+      "4",
+      "6",
+      "19",
+      "5",
+      "8",
+      "10",
+      "19",
+      "1025",
+      "2048",
+      "125710",
+      "19"
+    ],
+    "exit": 0
+  }
+}

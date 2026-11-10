@@ -1,0 +1,53 @@
+package exec_12_17_await_error_cleanup
+
+import able.kernel.{Awaitable,AwaitWaker,AwaitRegistration}
+
+struct Fault {code:String}
+impl Error for Fault {
+  fn message(self:Self)->String {self.code}
+  fn cause(self:Self)->?Error {nil}
+}
+struct State {phase:String,registered:i32,cancelled:i32,committed:i32,active:bool}
+struct Arm {state:State,index:i32}
+impl Awaitable String for Arm {
+  fn is_ready(self:Self)->bool {
+    if self.state.registered==0_i32 {return false}
+    if self.state.phase=="probe" {raise Fault {code:"probe"}}
+    self.index==0_i32 && self.state.active
+  }
+  fn register(self:Self,waker:AwaitWaker)->AwaitRegistration {
+    if self.state.phase=="register" && self.index==1_i32 {raise Fault {code:"register"}}
+    self.state.registered+=1_i32
+    self.state.active=true
+    waker.wake()
+    AwaitRegistration {cancel:fn()->void {
+      self.state.cancelled+=1_i32
+      self.state.active=false
+      if self.state.phase=="cancel" {raise Fault {code:"cancel"}}
+      void
+    }}
+  }
+  fn commit(self:Self)->String {
+    self.state.committed+=1_i32
+    if self.state.phase=="commit" || self.state.phase=="cancel" {raise Fault {code:"commit"}}
+    "ok"
+  }
+}
+fn attempt(state:State)->String {
+  await [Arm {state:state,index:0_i32},Arm {state:state,index:1_i32}]
+}
+fn check(phase:String)->void {
+  state:=State {phase:phase,registered:0_i32,cancelled:0_i32,committed:0_i32,active:false}
+  task:=spawn {attempt(state) rescue {case error:Error=>error.message()}}
+  print(task.value());print(state.registered);print(state.cancelled);print(state.committed)
+}
+fn main()->void {
+  check("register");check("probe");check("commit");check("cancel")
+  state:=State {phase:"probe",registered:0_i32,cancelled:0_i32,committed:0_i32,active:false}
+  task:=spawn {
+    print(attempt(state) rescue {case error:Error=>error.message()})
+    state.phase="success"
+    attempt(state)
+  }
+  print(task.value());print(state.registered);print(state.cancelled);print(state.committed)
+}

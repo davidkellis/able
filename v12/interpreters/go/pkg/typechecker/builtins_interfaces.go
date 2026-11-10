@@ -66,13 +66,10 @@ func (c *Checker) initBuiltinInterfaces() {
 		{"Display", PrimitiveType{Kind: PrimitiveString}},
 		{"Display", PrimitiveType{Kind: PrimitiveBool}},
 		{"Display", PrimitiveType{Kind: PrimitiveChar}},
+		{"Display", PrimitiveType{Kind: PrimitiveIoHandle}},
+		{"Display", PrimitiveType{Kind: PrimitiveProcHandle}},
 		{"Display", IntegerType{Suffix: "i32"}},
 		{"Display", FloatType{Suffix: "f64"}},
-		{"Clone", PrimitiveType{Kind: PrimitiveString}},
-		{"Clone", PrimitiveType{Kind: PrimitiveBool}},
-		{"Clone", PrimitiveType{Kind: PrimitiveChar}},
-		{"Clone", IntegerType{Suffix: "i32"}},
-		{"Clone", FloatType{Suffix: "f64"}},
 		{"Ord", PrimitiveType{Kind: PrimitiveBool}},
 		{"Ord", PrimitiveType{Kind: PrimitiveChar}},
 		{"Ord", PrimitiveType{Kind: PrimitiveString}},
@@ -101,11 +98,6 @@ func (c *Checker) initBuiltinInterfaces() {
 				Params: []Type{entry.typ},
 				Return: stringType,
 			}
-		case "Clone":
-			methods["clone"] = FunctionType{
-				Params: []Type{entry.typ},
-				Return: entry.typ,
-			}
 		case "Error":
 			methods["message"] = FunctionType{
 				Params: []Type{entry.typ},
@@ -124,5 +116,17 @@ func (c *Checker) initBuiltinInterfaces() {
 			IsBuiltin:     true,
 		})
 	}
-	c.builtinImplementations = impls
+	cloneTypes := []Type{PrimitiveType{Kind: PrimitiveString}, PrimitiveType{Kind: PrimitiveBool},
+		PrimitiveType{Kind: PrimitiveIoHandle}, PrimitiveType{Kind: PrimitiveProcHandle},
+		PrimitiveType{Kind: PrimitiveChar}, PrimitiveType{Kind: PrimitiveNil},
+		FloatType{Suffix: "f32"}, FloatType{Suffix: "f64"}}
+	for _, suffix := range []string{"i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128"} {
+		cloneTypes = append(cloneTypes, IntegerType{Suffix: suffix})
+	}
+	for _, typ := range cloneTypes {
+		impls = append(impls, ImplementationSpec{InterfaceName: "Clone", Target: typ,
+			InterfaceArgs: []Type{typ}, IsBuiltin: true,
+			Methods: map[string]FunctionType{"clone": {Params: []Type{typ}, Return: typ}}})
+	}
+	c.builtinImplementations = append(impls, builtinHostHandleImplementations()...)
 }

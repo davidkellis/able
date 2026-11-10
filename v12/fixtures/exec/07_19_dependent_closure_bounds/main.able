@@ -1,0 +1,29 @@
+import able.core.interfaces.{Add}
+
+struct Box { value: i32 }
+impl Add Box Box for Box {
+  fn add(self: Self, rhs: Box) -> Box { Box { value: self.value + rhs.value } }
+}
+struct Projector {}
+impl Add i32 String for Projector {
+  fn add(self: Self, rhs: i32) -> String { "projected" }
+}
+
+fn main() {
+  count := 0
+  combine := fn<T: Add T T>(value: T) -> T { count += 1; value + value }
+  original := combine
+  print(combine(Box { value: 3 }).value)
+  combine = fn<U>(value: U) -> U where U: Add U U { count += 10; value + value }
+  print(combine(Box { value: 4 }).value)
+  held: (Box) -> Box := combine
+  combine = original
+  print(held(Box { value: 5 }).value)
+  print(count)
+  print(combine(Box { value: 6 }).value)
+  project := fn<T: Add U V, U, V>(lhs: T, rhs: U) -> V { lhs + rhs }
+  print(project<Projector, i32, String>(Projector {}, 9))
+  project = fn<A, B, C>(lhs: A, rhs: B) -> C where A: Add B C { lhs + rhs }
+  answer: String := project(Projector {}, 10)
+  print(answer)
+}

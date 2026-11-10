@@ -2,6 +2,7 @@ package interpreter
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 
@@ -568,7 +569,13 @@ func (i *Interpreter) channelSendOp(callCtx *runtime.NativeCallContext, handleVa
 	}
 
 	if _, ok := i.executor.(*SerialExecutor); ok {
-		return i.channelSendSerial(callCtx, state, payload)
+		for {
+			value, err := i.channelSendSerial(callCtx, state, payload)
+			if errors.Is(err, errSerialYield) && resumeStackfulYield(payloadFromState(callCtx.State)) {
+				continue
+			}
+			return value, err
+		}
 	}
 
 	state.mu.Lock()
@@ -630,7 +637,13 @@ func (i *Interpreter) channelReceiveOp(callCtx *runtime.NativeCallContext, handl
 	}
 
 	if _, ok := i.executor.(*SerialExecutor); ok {
-		return i.channelReceiveSerial(callCtx, state)
+		for {
+			value, err := i.channelReceiveSerial(callCtx, state)
+			if errors.Is(err, errSerialYield) && resumeStackfulYield(payloadFromState(callCtx.State)) {
+				continue
+			}
+			return value, err
+		}
 	}
 
 	state.mu.Lock()

@@ -1,0 +1,19 @@
+interface Transform A for M _ {
+  fn map<B>(self:M A,f:A->B)->M B
+  fn extract(self:M A)->A
+  fn copy(self:M A)->Self A {self}
+}
+
+struct Box T {value:T}
+
+impl Transform A for Box {
+  fn map<B>(self:Self,f:A->B)->Self B {Box B {value:f(self.value)}}
+  fn extract(self:Self)->A {self.value}
+}
+
+fn increment(value:i64)->i64 {value.wrapping_add(1_i64)}
+
+fn step(n:i64)->i64 {
+  original:=Box i64 {value:n}
+  original.map(increment).copy().extract()
+}

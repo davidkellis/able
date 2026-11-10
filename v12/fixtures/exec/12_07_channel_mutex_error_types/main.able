@@ -2,10 +2,7 @@ package exec_12_07_channel_mutex_error_types
 
 ## Semantics: channel/mutex errors surface standardized payload structs via err.value.
 
-struct ChannelClosed {}
-struct ChannelNil {}
-struct ChannelSendOnClosed {}
-struct MutexUnlocked {}
+import able.concurrency.{ChannelClosed, ChannelNil, ChannelSendOnClosed, MutexUnlocked}
 
 fn capture(action: fn() -> String) -> String {
   do { action(); "ok" } rescue {

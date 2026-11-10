@@ -1,0 +1,11 @@
+struct Empty
+struct Some T {value:T}
+union Maybe T = Empty | Some T
+fn unfold<T>(value:Maybe T,fallback:T)->T {value match {case Some {value}=>value,case Empty=>fallback}}
+fn apply<T,U>(value:T,callback:T->U)->U {callback(value)}
+fn increment(value:i64)->i64 {value+3}
+fn step(n:i64)->i64 {
+  value:Maybe i64:=if n % 5 == 0 {Empty} else {Some i64 {value:n}}
+  unfolded:=unfold(value,n+1)
+  unfolded.apply(increment)
+}

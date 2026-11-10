@@ -1,0 +1,10 @@
+fn make()->Box {Box {limit:500000_i64}}
+fn total(count:i64)->i64 {
+ dynimport bench.dynamic.{make}
+ value:=make();sum:i64:=0_i64;index:=0_i64
+ while index < count {
+  sum+=if value < index {1_i64} else {0_i64}
+  index+=1_i64
+ }
+ sum
+}

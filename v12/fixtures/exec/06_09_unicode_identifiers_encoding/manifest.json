@@ -1,0 +1,11 @@
+{
+  "description": "Unicode identifier categories, complete keyword prefixes, and NUL/supplementary text survive parsing and execution",
+  "expect": {
+    "stdout": [
+      "5",
+      "42",
+      "é\u0000😀"
+    ],
+    "exit": 0
+  }
+}

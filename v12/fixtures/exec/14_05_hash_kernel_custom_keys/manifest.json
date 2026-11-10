@@ -1,0 +1,16 @@
+{
+  "description": "kernel hashes dispatch Hash and Eq, handle collisions and clone without redispatch",
+  "expect": {
+    "stdout": [
+      "7",
+      "9",
+      "2",
+      "true",
+      "true",
+      "7",
+      "11",
+      "19"
+    ],
+    "exit": 0
+  }
+}

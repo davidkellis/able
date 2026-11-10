@@ -1,0 +1,5 @@
+fn step(n: i64) -> i64 {
+  flags := [true,false,false,true,false,false,true,false,false,true,false,false,true,false,false,true,false,false,true,false,false,true,false,false,true,false,false,true,false,false,true]
+  flags[n % 31] = flags[(n + 1) % 31]
+  if flags[n % 31] { n + 3 } else { n + 1 }
+}

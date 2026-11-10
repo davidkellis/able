@@ -328,7 +328,7 @@ func (i *Interpreter) tryBuildPlaceholderFunctionWithState(node ast.Expression, 
 				break
 			}
 		}
-		if calleeHas && !argsHave {
+		if calleeHas && !argsHave && !ast.PlaceholderReceiver(call.Callee) {
 			return nil, false, nil
 		}
 	}

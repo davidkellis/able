@@ -1,0 +1,26 @@
+interface Tag A for M _ {fn tag(self:Self A)->String}
+interface NamedTag A for N _ {fn tag(self:N A)->String}
+interface Mapper A for M _ {fn map<B>(self:Self A,f:fn(A)->B)->Self B}
+struct Box T {value:T}
+struct Pair K V {key:K,value:V}
+impl Tag A for Box {fn tag(self:Box A)->String {"box"}}
+impl NamedTag A for Box {fn tag(self:Box A)->String {"named"}}
+impl Tag A for Pair String {fn tag(self:Pair String A)->String {self.key}}
+impl Mapper A for Box {
+ fn map<B>(self:Box A,f:fn(A)->B)->Box B {Box B {value:f(self.value)}}
+}
+interface Feed A {fn feed(self:Self,value:A)->A}
+struct Token
+impl Feed i64 for Token {fn feed(self:Self,value:i64)->i64 {value}}
+fn main() {
+ x:Box i64:=Box i64 {value:607_i64}
+ print(Tag.tag(x));print(NamedTag.tag(x))
+ pair:Pair String i64:=Pair String i64 {key:"pair",value:605_i64}
+ print(Tag.tag(pair));print(pair.tag())
+ mapped:Box String:=Mapper.map<String>(x,fn(n){if n==607_i64{"mapped"}else{"wrong"}})
+ print(mapped.value);print(Tag.tag(mapped))
+ tag:fn(Box i64)->String:=Tag.tag
+ print(tag(x));print(Feed.feed(Token,611_i64))
+ view:Feed i64:=Token
+ print(Feed.feed(view,613_i64))
+}

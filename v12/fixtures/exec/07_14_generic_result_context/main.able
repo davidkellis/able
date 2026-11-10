@@ -1,0 +1,24 @@
+package main
+
+struct Parcel T {items:Array T}
+fn collect<T>(items:Array T)->Parcel T {Parcel T {items:items}}
+fn identity<T>(value:T)->T {value}
+fn empty<T>()->Array T {[]}
+fn explicit()->Parcel u8 {return collect([])}
+fn implicit()->Parcel u8 {collect([])}
+fn nested()->Parcel u8 {identity(collect([]))}
+fn bytes()->Parcel u8 {collect([1_u8,255_u8])}
+fn result_only()->Array u8 {empty()}
+fn branch(flag:bool)->Array u8 {if flag {empty()} else {empty()}}
+fn producer()->()->Parcel u8 {{=>collect([])}}
+
+fn main() {
+  print(explicit().items.len())
+  print(implicit().items.len())
+  print(nested().items.len())
+  print(bytes().items[1])
+  print(result_only().len())
+  print(branch(true).len())
+  print(branch(false).len())
+  print(producer()().items.len())
+}

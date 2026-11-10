@@ -1,0 +1,12 @@
+struct Accumulator {bias:i64}
+methods Accumulator {
+  fn add(self:Self,left:i64,right:i64)->i64 {self.bias+left+right}
+}
+fn plus(left:i64,right:i64)->i64 {left+right}
+fn step(n:i64)->i64 {
+  add:=plus(n)
+  accumulator:=Accumulator {bias:n}
+  bound:=accumulator.add
+  partial:=accumulator.add(3_i64)
+  add(2_i64)+bound(1_i64,2_i64)+partial(4_i64)
+}

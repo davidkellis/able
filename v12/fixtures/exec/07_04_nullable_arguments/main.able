@@ -1,0 +1,13 @@
+package exec_07_04_nullable_arguments
+struct Thing
+methods Thing {fn label(self:Self,tag:?String)->String {tag or {"method"}}}
+interface Label {fn label(self:Self,tag:?String)->String}
+struct Other
+impl Label for Other {fn label(self:Self,tag:?String)->String {tag or {"interface"}}}
+fn make()->(?String)->String {fn(tag:?String)->String {tag or {"value"}}}
+fn main(){
+ print(label(Thing));print(label(Thing,"explicit"));print(label(Thing))
+ thing:=Thing;print(thing.label());print(thing.label("member"))
+ other:Label:=Other;print(other.label());print(other.label("view"))
+ print(make()());print(make()("function"))
+}

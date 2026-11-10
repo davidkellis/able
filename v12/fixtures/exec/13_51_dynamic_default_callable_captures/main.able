@@ -1,0 +1,8 @@
+fn main()->void {
+ p:=dyn.def_package("capture.reference.owner") or{e=>raise e};p.def("private fn helper(a:i64,b:i64)->i64 {a+b}\nprivate fn named(a:i64)->String {\"old\"}\ninterface Captures {\n fn partial(self:Self,a:i64)->(i64->i64) {helper(a)}\n fn value(self:Self)->(i64->String) {named}\n}\nstruct Item {n:i64};fn make()->Item {Item {n:0_i64}}") or{e=>raise e}
+ q:=dyn.def_package("capture.reference.consumer") or{e=>raise e};q.def("dynimport capture.reference.owner.{Captures,Item,make};impl Captures for Item {}\nfn partial()->(i64->i64) {make().partial(7_i64)}\nfn value()->(i64->String) {make().value()}") or{e=>raise e}
+ dynimport capture.reference.consumer.{partial,value};old_partial:=partial();old_value:=value()
+ print(old_partial(3_i64));print(old_value(3_i64))
+ p.def("private fn helper(a:i64,b:i64)->i64 {a*b};private fn named(a:i64)->String {\"new\"}") or{e=>raise e}
+ print(old_partial(3_i64));print(old_value(3_i64));print(partial()(3_i64));print(value()(3_i64))
+}

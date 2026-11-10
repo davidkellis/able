@@ -1,0 +1,35 @@
+fn quicksort(values:Array i64, low:i64, high:i64) {
+  if low >= high {return}
+  pivot := values[(low + high) // 2_i64] as i64
+  left := low
+  right := high
+  while left <= right {
+    while (values[left] as i64) < pivot {left = left + 1_i64}
+    while (values[right] as i64) > pivot {right = right - 1_i64}
+    if left <= right {
+      saved := values[left] as i64
+      values[left] = values[right] as i64
+      values[right] = saved
+      left = left + 1_i64
+      right = right - 1_i64
+    }
+  }
+  if low < right {quicksort(values,low,right)}
+  if left < high {quicksort(values,left,high)}
+}
+
+fn step(seed:i64)->i64 {
+  values:Array i64:=[]
+  values.reserve(64_i32)
+  value := seed % 10007_i64
+  index:i64:=0_i64
+  while index < 64_i64 {
+    value = (value * 73_i64 + 19_i64) % 10007_i64
+    values.push(value)
+    index = index + 1_i64
+  }
+  quicksort(values,0_i64,63_i64)
+  hash:i64:=0_i64
+  for item in values {hash = (hash * 131_i64 + item) % 1000000007_i64}
+  hash
+}

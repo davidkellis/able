@@ -1,0 +1,6 @@
+fn step(count:i64)->i64{
+  dynimport bench.method_provider.{make,run_loop}
+  box:=make();saved:=box.run_loop
+  task:=spawn saved<bool>(true,count)
+  task.value()or{e=>raise e}
+}

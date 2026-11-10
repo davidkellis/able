@@ -1,0 +1,7 @@
+{
+  "description": "Unit literals preserve value, type, pattern and aggregate semantics",
+  "expect": {
+    "stdout": ["void", "void", "void", "true", "false", "unit", "nil", "7", "void", "void", "void", "3"],
+    "exit": 0
+  }
+}

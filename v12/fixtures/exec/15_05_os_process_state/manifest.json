@@ -1,0 +1,4 @@
+{
+  "description": "OS argument snapshots, Unicode environment, nominal errors, directory restoration and empty stream operations agree across runtimes",
+  "expect": {"stdout": ["true", "true", "é😀", "true", "true", "true", "true", "true", "true", "0", "0"], "exit": 0}
+}

@@ -1,0 +1,9 @@
+struct Offset {value:i64}
+private fn helper(){Offset{value:3_i64}}
+private fn read()->i64 {value:Offset:=helper();value.value}
+saved:(i64->i64):=fn(n:i64)->i64 {read()+n}
+fn total(count:i64)->i64 {
+ sum:=0_i64;index:=0_i64
+ while index < count {sum+=saved(index);index+=1_i64}
+ sum
+}

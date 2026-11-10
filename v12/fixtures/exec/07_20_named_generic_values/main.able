@@ -1,0 +1,9 @@
+fn identity<T>(value:T)->T {value}
+fn changed<T>(value:T)->T {print("changed");value}
+shared:=identity
+fn main() {
+ copy:=shared;print(copy(3));print(copy("text"))
+ copy=changed;print(copy(4_i64));print(copy(true))
+ narrow:i32->i32:=copy;print(narrow(8))
+ print(identity("direct"));print(shared(false))
+}

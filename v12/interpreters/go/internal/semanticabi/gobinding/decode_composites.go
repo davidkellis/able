@@ -76,7 +76,7 @@ func (d *decoder) iterator(id semanticabi.ObjectID) (runtime.Value, error) {
 	if err != nil {
 		return nil, err
 	}
-	value.RestoreHostDriver(runtime.IteratorHostDriver{Next: meta.Next, NextRaw: meta.NextRaw, Finalize: meta.Finalize, Retained: retained}, field(object, "closed").Scalar != 0)
+	value.RestoreHostDriver(runtime.IteratorHostDriver{Next: meta.Next, NextRaw: meta.NextRaw, Finalize: meta.Finalize, FinalizeErr: meta.FinalizeErr, Retained: retained}, field(object, "closed").Scalar != 0)
 	return value, nil
 }
 

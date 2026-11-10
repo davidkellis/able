@@ -13,7 +13,9 @@ func (vm *bytecodeVM) finishRunResumable(runErr *error) {
 	}
 	nonYieldExit := *runErr == nil || !errors.Is(*runErr, errSerialYield)
 	if nonYieldExit {
-		vm.closeAllIterators()
+		if closeErr := vm.closeAllIterators(); closeErr != nil {
+			*runErr = closeErr
+		}
 		vm.loopStack = vm.loopStack[:0]
 	}
 	// Unwind inline call frames on error, adding "called from here"

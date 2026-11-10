@@ -177,7 +177,7 @@ func (vm *bytecodeVM) tryInlineCall(callee runtime.Value, args []runtime.Value, 
 	}
 	if decl, ok := fn.Declaration.(*ast.FunctionDefinition); ok {
 		if receiver, hasReceiver := resolveMethodSetReceiver(decl, args); hasReceiver {
-			if err := vm.interp.enforceMethodSetConstraints(fn, receiver); err != nil {
+			if err := vm.interp.enforceMethodSetConstraints(fn, receiver, vm.env); err != nil {
 				return nil, vm.attachBytecodeRuntimeContext(err, callNode, nil)
 			}
 		}
@@ -288,6 +288,19 @@ func (vm *bytecodeVM) tryInlineResolvedCallFromStack(fn *runtime.FunctionValue, 
 	layout := prog.frameLayout
 	paramCount := layout.paramSlots
 	expectedArgs := paramCount
+	if layout.methodShorthand && !hasInjectedReceiver {
+		expectedArgs++
+	} else if !layout.methodShorthand && hasInjectedReceiver {
+		expectedArgs--
+	}
+	// A zero-argument call may produce a partial. Reject the inline lane
+	// before reading its first argument from the empty operand-stack region.
+	if expectedArgs < 0 || argCount != expectedArgs {
+		if vm.interp != nil {
+			vm.interp.recordBytecodeInlineResolvedMiss(bytecodeInlineResolvedMissArity)
+		}
+		return nil, nil
+	}
 	sourceArgBase := argBase
 	var implicitReceiver runtime.Value
 	injectReceiverIntoSlot0 := hasInjectedReceiver && !layout.methodShorthand
@@ -296,20 +309,12 @@ func (vm *bytecodeVM) tryInlineResolvedCallFromStack(fn *runtime.FunctionValue, 
 			implicitReceiver = injectedReceiver
 		} else {
 			implicitReceiver = vm.stackValue(argBase)
-			expectedArgs++
 			sourceArgBase++
 		}
 	} else if hasInjectedReceiver {
-		expectedArgs--
 		implicitReceiver = injectedReceiver
 	} else if paramCount > 0 {
 		implicitReceiver = vm.stackValue(argBase)
-	}
-	if expectedArgs < 0 || argCount != expectedArgs {
-		if vm.interp != nil {
-			vm.interp.recordBytecodeInlineResolvedMiss(bytecodeInlineResolvedMissArity)
-		}
-		return nil, nil
 	}
 	if bytecodeInlineSkipsGenericLambda(fn) {
 		if vm.interp != nil {

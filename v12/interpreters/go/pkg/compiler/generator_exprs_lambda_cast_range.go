@@ -149,6 +149,7 @@ func (g *generator) compileLambdaExpression(ctx *compileContext, expr *ast.Lambd
 	}
 
 	lambdaCtx := ctx.closureChild()
+	lambdaCtx.propagationNode = expr.Body
 	if lambdaCtx == nil {
 		ctx.setReason("missing lambda context")
 		return "", "", false
@@ -352,6 +353,13 @@ func (g *generator) compileLambdaExpression(ctx *compileContext, expr *ast.Lambd
 		}
 		implLines = append(implLines, fmt.Sprintf("break %s", controlDoneLabel))
 		implLines = append(implLines, "}")
+		if scopeUsesPropagation(lambdaCtx) {
+			returns, ok := g.propagatedControlReturnLines(lambdaCtx, controlTemp)
+			if !ok {
+				return "", "", false
+			}
+			implLines = append(implLines, returns...)
+		}
 		implLines = append(implLines, fmt.Sprintf("if %s != nil { return %s, %s }", controlTemp, zeroExpr, controlTemp))
 		implLines = append(implLines, "return struct{}{}, nil")
 	} else {
@@ -362,6 +370,13 @@ func (g *generator) compileLambdaExpression(ctx *compileContext, expr *ast.Lambd
 		implLines = append(implLines, fmt.Sprintf("%s = %s", resultTemp, bodyExpr))
 		implLines = append(implLines, fmt.Sprintf("break %s", controlDoneLabel))
 		implLines = append(implLines, "}")
+		if scopeUsesPropagation(lambdaCtx) {
+			returns, ok := g.propagatedControlReturnLines(lambdaCtx, controlTemp)
+			if !ok {
+				return "", "", false
+			}
+			implLines = append(implLines, returns...)
+		}
 		implLines = append(implLines, fmt.Sprintf("if %s != nil { return %s, %s }", controlTemp, zeroExpr, controlTemp))
 		implLines = append(implLines, fmt.Sprintf("return %s, nil", resultTemp))
 	}

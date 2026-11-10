@@ -10,6 +10,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 	switch s := stmt.(type) {
 	case *ast.AssignmentExpression:
 		if idx, ok := s.Left.(*ast.IndexExpression); ok {
+			c.infer.set(s, UnknownType{})
 			var diags []Diagnostic
 			rhsDiags, typ := c.checkExpression(env, s.Right)
 			diags = append(diags, rhsDiags...)
@@ -20,10 +21,15 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 				diags,
 				c.checkIndexAssignment(env, s, idx, typ, s.Operator)...,
 			)
-			c.infer.set(s, UnknownType{})
 			return diags
 		}
-		if member, ok := s.Left.(*ast.MemberAccessExpression); ok {
+		member, explicitMember := s.Left.(*ast.MemberAccessExpression)
+		implicit, implicitMember := s.Left.(*ast.ImplicitMemberExpression)
+		if explicitMember || implicitMember {
+			var target ast.Expression = member
+			if implicitMember {
+				target = implicit
+			}
 			var diags []Diagnostic
 			if s.Operator == ast.AssignmentDeclare {
 				diags = append(diags, Diagnostic{
@@ -31,7 +37,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 					Node:    s,
 				})
 			}
-			memberDiags, memberType := c.checkMemberAccess(env, member)
+			memberDiags, memberType := c.checkExpression(env, target)
 			diags = append(diags, memberDiags...)
 			rhsDiags, rhsType := c.checkExpression(env, s.Right)
 			diags = append(diags, rhsDiags...)
@@ -41,7 +47,10 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			if rhsType == nil {
 				rhsType = UnknownType{}
 			}
-			if !isUnknownType(memberType) && !isUnknownType(rhsType) && !typeAssignable(rhsType, memberType) {
+			if detail := c.staticInterfaceUpcastAmbiguity(rhsType, memberType); detail != "" {
+				diags = append(diags, Diagnostic{Message: "typechecker: " + detail, Node: s.Right})
+			}
+			if !isUnknownType(memberType) && !isUnknownType(rhsType) && !c.typeAssignableInExpectedContext(rhsType, memberType) {
 				if msg, ok := literalMismatchMessage(rhsType, memberType); ok {
 					diags = append(diags, Diagnostic{
 						Message: fmt.Sprintf("typechecker: %s", msg),
@@ -54,7 +63,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 					})
 				}
 			}
-			c.infer.set(s, UnknownType{})
+			c.infer.set(s, assignmentValueType(rhsType, memberType))
 			return diags
 		}
 		var diags []Diagnostic
@@ -71,13 +80,25 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			diags = append(diags, c.bindPattern(env, s.Left, UnknownType{}, true, intent)...)
 		}
 		expectedType := Type(UnknownType{})
+		var declaredTarget Type
 		reassignsExistingIdentifier := false
 		if typed, ok := s.Left.(*ast.TypedPattern); ok && typed.TypeAnnotation != nil {
 			expectedType = c.resolveLocalTypeReference(env, typed.TypeAnnotation)
+			if s.Operator == ast.AssignmentAssign {
+				if name, ok := typed.Pattern.(*ast.Identifier); ok {
+					declaredTarget, _ = env.declaredBindingType(name.Name)
+					if declaredTarget == nil {
+						declaredTarget, _ = env.Lookup(name.Name)
+					}
+				}
+			}
 		} else if s.Operator == ast.AssignmentAssign {
 			if ident, ok := s.Left.(*ast.Identifier); ok && ident.Name != "" {
 				if existing, ok := env.Lookup(ident.Name); ok {
 					expectedType = existing
+					if declared, ok := env.declaredBindingType(ident.Name); ok {
+						expectedType = declared
+					}
 					reassignsExistingIdentifier = true
 				}
 			}
@@ -87,6 +108,18 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		if typ == nil {
 			typ = UnknownType{}
 		}
+		resultType := typ
+		if simpleAssignmentTarget(s.Left) {
+			destination := expectedType
+			if declaredTarget != nil {
+				destination = declaredTarget
+			}
+			resultType = assignmentValueType(typ, destination)
+			if _, guarded := s.Left.(*ast.TypedPattern); guarded && (c.assignmentGuardCanFail(typ, expectedType) || declaredTarget != nil && !exactTypeEquivalent(expectedType, declaredTarget)) {
+				resultType = AppliedType{Base: StructType{StructName: "Result"}, Arguments: []Type{resultType}}
+			}
+		}
+		c.infer.set(s, resultType)
 		if detail := c.staticInterfaceUpcastAmbiguity(typ, expectedType); detail != "" {
 			diags = append(diags, Diagnostic{
 				Message: "typechecker: " + detail,
@@ -107,7 +140,11 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		}
 		if s.Operator == ast.AssignmentAssign {
 			assignIntent := &patternIntent{allowFallback: true}
-			diags = append(diags, c.bindPattern(env, s.Left, typ, false, assignIntent)...)
+			boundType := typ
+			if reassignsExistingIdentifier {
+				boundType = resultType
+			}
+			diags = append(diags, c.bindPattern(env, s.Left, boundType, false, assignIntent)...)
 			if ident, ok := s.Left.(*ast.Identifier); ok && ident != nil {
 				if reassignsExistingIdentifier {
 					env.clearLocalLambda(ident.Name)

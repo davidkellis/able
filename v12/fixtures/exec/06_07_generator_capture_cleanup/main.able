@@ -1,0 +1,32 @@
+package exec_06_07_generator_capture_cleanup
+
+fn visit(callback:i32->void)->void {
+  callback(2)
+  print("callback resumed")
+  callback(3)
+}
+
+fn describe(value:i32|IteratorEnd)->String {
+  value match {case n:i32=>`value ${n}`,case _=>"end"}
+}
+
+fn main()->void {
+  offset:=1
+  values:=Iterator i32 {gen=>
+    do {
+      print("started")
+      visit(fn(n:i32)->void {gen.yield(n+offset)})
+    } ensure {print("closed")}
+  }
+  print("created")
+  offset=4
+  print(describe(values.next()))
+  offset=6
+  print(describe(values.next()))
+  values.close()
+  values.close()
+  print(describe(values.next()))
+  abandoned:=Iterator i32 {gen=>print("must not start");gen.yield(9)}
+  abandoned.close()
+  print(describe(abandoned.next()))
+}

@@ -1,0 +1,18 @@
+{
+  "description": "Typed callable capture, invocation and value identity",
+  "expect": {
+    "stdout": [
+      "5",
+      "6",
+      "5",
+      "7",
+      "argument",
+      "7",
+      "callee",
+      "supplied",
+      "11",
+      "12"
+    ],
+    "exit": 0
+  }
+}

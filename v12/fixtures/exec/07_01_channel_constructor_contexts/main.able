@@ -1,0 +1,19 @@
+import able.kernel.{Channel}
+type Pipe = ?Channel i32
+stored:Pipe:=Channel.new(1)
+struct Holder{channel:Pipe}
+fn create()->Pipe{Channel.new(1)}
+fn read(channel:Pipe,value:i32)->i32 {
+ actual:=channel or{raise "nil"}
+ actual.send(value)
+ actual.receive() or{raise "empty"}
+}
+fn main()->void{
+ print(read(Channel.new(1),7))
+ print(read(create(),9))
+ print(read(stored,11))
+ holder:=Holder{channel:Channel.new(1)}
+ print(read(holder.channel,13))
+ result:!Channel i32:=Channel.new(1)
+ print(read(result or{err=>raise err},17))
+}

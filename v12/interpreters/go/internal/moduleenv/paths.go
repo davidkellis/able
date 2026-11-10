@@ -1,0 +1,384 @@
+package moduleenv
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+
+	"able/interpreter-go/pkg/driver"
+)
+
+const DefaultStdlibVersion = "0.1.0"
+const DefaultStdlibGitURL = "https://github.com/davidkellis/able-stdlib.git"
+
+type SearchPathOptions struct {
+	SkipStdlibDiscovery bool
+	EnsureStdlib        func() (string, error)
+}
+
+func (opts SearchPathOptions) ensureStdlib() (string, error) {
+	if opts.EnsureStdlib != nil {
+		return opts.EnsureStdlib()
+	}
+	return EnsureCachedStdlib()
+}
+
+func CollectSearchPaths(base string, opts SearchPathOptions, extra ...driver.SearchPath) []driver.SearchPath {
+	seen := make(map[string]struct{})
+	var paths []driver.SearchPath
+
+	add := func(path string, kind driver.RootKind, source driver.StdlibSourceClass) {
+		if path == "" {
+			return
+		}
+		abs, err := filepath.Abs(path)
+		if err != nil {
+			return
+		}
+		if kind != driver.RootStdlib && LooksLikeStdlibPath(abs) {
+			kind = driver.RootStdlib
+		}
+		if kind != driver.RootStdlib && LooksLikeKernelPath(abs) {
+			kind = driver.RootStdlib
+		}
+		info, err := os.Stat(abs)
+		if err != nil || !info.IsDir() {
+			return
+		}
+		if _, ok := seen[abs]; ok {
+			return
+		}
+		seen[abs] = struct{}{}
+		paths = append(paths, driver.SearchPath{
+			Path:         abs,
+			Kind:         kind,
+			StdlibSource: source,
+		})
+	}
+
+	for _, sp := range extra {
+		add(sp.Path, sp.Kind, sp.StdlibSource)
+	}
+
+	if base != "" {
+		add(base, driver.RootUser, driver.StdlibSourceWorkspace)
+	}
+
+	if !SourceRootOnlySearchPaths() {
+		if cwd, err := os.Getwd(); err == nil {
+			add(cwd, driver.RootUser, driver.StdlibSourceWorkspace)
+		}
+	}
+
+	for _, part := range SplitPathListEnv(os.Getenv("ABLE_PATH")) {
+		add(part, driver.RootUser, driver.StdlibSourceEnv)
+	}
+
+	for _, part := range SplitPathListEnv(os.Getenv("ABLE_MODULE_PATHS")) {
+		add(part, driver.RootUser, driver.StdlibSourceEnv)
+	}
+
+	if !opts.SkipStdlibDiscovery {
+		overrides := LoadGlobalOverrides()
+		if stdlibPath, ok := overrides[NormalizeGitURL(DefaultStdlibGitURL)]; ok {
+			add(ResolvePackageSrcPath(stdlibPath), driver.RootStdlib, driver.StdlibSourceOverride)
+		} else if hasEnvironmentStdlib(paths) {
+			// An explicit environment root satisfies ad-hoc discovery. Keep an
+			// existing cache visible for collision checking, but do not create a
+			// new competing install as a side effect of selecting the env root.
+			if cached, err := InstalledStdlib(); err == nil {
+				add(cached, driver.RootStdlib, driver.StdlibSourceCache)
+			}
+		} else if cachedPath, err := opts.ensureStdlib(); err == nil {
+			add(cachedPath, driver.RootStdlib, driver.StdlibSourceCache)
+		}
+		// Kernel: always use filesystem walk / embedded (no overrides).
+		for _, path := range CollectKernelPaths(base) {
+			add(path, driver.RootStdlib, driver.StdlibSourceUnknown)
+		}
+	}
+
+	return paths
+}
+
+func hasEnvironmentStdlib(paths []driver.SearchPath) bool {
+	for _, path := range paths {
+		if path.StdlibSource != driver.StdlibSourceEnv {
+			continue
+		}
+		manifestPath, err := FindManifest(path.Path)
+		if err != nil {
+			continue
+		}
+		manifest, err := driver.LoadManifest(manifestPath)
+		if err == nil && manifest.Name == "able" {
+			return true
+		}
+	}
+	return false
+}
+
+// sourceRootOnlySearchPaths lets a caller execute an explicit entry while its
+// process working directory is purely an input-data directory. It keeps the
+// entry root and explicit module paths, but prevents unrelated CWD sources
+// from becoming a second user module root.
+func SourceRootOnlySearchPaths() bool {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("ABLE_SOURCE_ROOT_ONLY"))) {
+	case "1", "true", "yes", "on":
+		return true
+	default:
+		return false
+	}
+}
+
+func FinalizeSearchPaths(searchPaths []driver.SearchPath, manifestBased bool) ([]driver.SearchPath, error) {
+	return driver.ResolveCanonicalStdlibSearchPaths(searchPaths, manifestBased)
+}
+
+func SplitPathListEnv(value string) []string {
+	if value == "" {
+		return nil
+	}
+	raw := strings.Split(value, string(os.PathListSeparator))
+	out := make([]string, 0, len(raw))
+	for _, part := range raw {
+		if trimmed := strings.TrimSpace(part); trimmed != "" {
+			out = append(out, trimmed)
+		}
+	}
+	return out
+}
+
+func LooksLikeStdlibPath(path string) bool {
+	clean := filepath.Clean(path)
+	parts := strings.Split(clean, string(os.PathSeparator))
+	for _, part := range parts {
+		lower := strings.ToLower(part)
+		if lower == "stdlib" || strings.HasPrefix(lower, "stdlib_") || lower == "able-stdlib" || lower == "able_stdlib" {
+			return true
+		}
+	}
+	return false
+}
+
+func LooksLikeKernelPath(path string) bool {
+	clean := filepath.Clean(path)
+	parts := strings.Split(clean, string(os.PathSeparator))
+	for _, part := range parts {
+		switch strings.ToLower(part) {
+		case "kernel", "ablekernel", "able_kernel":
+			return true
+		}
+	}
+	return false
+}
+
+func CollectKernelPaths(base string) []string {
+	var paths []string
+
+	add := func(candidate string) {
+		if candidate == "" {
+			return
+		}
+		abs, err := filepath.Abs(candidate)
+		if err != nil {
+			return
+		}
+		for _, existing := range paths {
+			if existing == abs {
+				return
+			}
+		}
+		paths = append(paths, abs)
+	}
+
+	// Discover bundled kernel relative to the entry directory first.
+	if base != "" {
+		for _, found := range FindKernelRoots(base) {
+			add(found)
+		}
+		if len(paths) > 0 {
+			return paths
+		}
+	}
+
+	for _, entry := range SplitPathListEnv(os.Getenv("ABLE_MODULE_PATHS")) {
+		for _, found := range environmentKernelRoots(entry) {
+			add(found)
+		}
+	}
+	for _, entry := range SplitPathListEnv(os.Getenv("ABLE_PATH")) {
+		for _, found := range environmentKernelRoots(entry) {
+			add(found)
+		}
+	}
+	if len(paths) > 0 {
+		return paths
+	}
+
+	// Discover bundled kernel relative to the working directory.
+	if cwd, err := os.Getwd(); err == nil {
+		for _, found := range FindKernelRoots(cwd) {
+			add(found)
+		}
+		if len(paths) > 0 {
+			return paths
+		}
+	}
+
+	// Also probe relative to the executable for installed builds.
+	if exe, err := os.Executable(); err == nil {
+		for _, found := range FindKernelRoots(filepath.Dir(exe)) {
+			add(found)
+		}
+	}
+
+	// Fall back to embedded kernel extracted to ABLE_HOME cache.
+	if len(paths) == 0 {
+		if kernelPath, err := EnsureEmbeddedKernel(); err == nil {
+			add(kernelPath)
+		}
+	}
+
+	return paths
+}
+
+// Environment paths also contain ordinary user packages. Only an actual kernel
+// source can satisfy discovery and suppress the working-directory/cache fallback.
+func environmentKernelRoots(entry string) []string {
+	abs, err := filepath.Abs(entry)
+	if err != nil {
+		return nil
+	}
+	if manifest, err := LoadManifestFrom(abs); err == nil {
+		switch strings.TrimSpace(manifest.Name) {
+		case "kernel":
+			return []string{ResolvePackageSrcPath(filepath.Dir(manifest.Path))}
+		}
+	}
+	return FindKernelRoots(abs)
+}
+
+func CollectStdlibPaths(base string) []string {
+	var paths []string
+
+	add := func(candidate string) {
+		if candidate == "" {
+			return
+		}
+		abs, err := filepath.Abs(candidate)
+		if err != nil {
+			return
+		}
+		for _, existing := range paths {
+			if existing == abs {
+				return
+			}
+		}
+		paths = append(paths, abs)
+	}
+
+	// Discover bundled stdlib relative to the entry directory first.
+	if base != "" {
+		for _, found := range FindStdlibRoots(base) {
+			add(found)
+		}
+		if len(paths) > 0 {
+			return paths
+		}
+	}
+
+	for _, entry := range SplitPathListEnv(os.Getenv("ABLE_MODULE_PATHS")) {
+		add(entry)
+	}
+	for _, entry := range SplitPathListEnv(os.Getenv("ABLE_PATH")) {
+		add(entry)
+	}
+	if len(paths) > 0 {
+		return paths
+	}
+
+	// Discover bundled stdlib relative to the working directory.
+	if cwd, err := os.Getwd(); err == nil {
+		for _, found := range FindStdlibRoots(cwd) {
+			add(found)
+		}
+		if len(paths) > 0 {
+			return paths
+		}
+	}
+
+	// Also probe relative to the executable for installed builds.
+	if exe, err := os.Executable(); err == nil {
+		for _, found := range FindStdlibRoots(filepath.Dir(exe)) {
+			add(found)
+		}
+	}
+
+	return paths
+}
+
+func FindKernelRoots(start string) []string {
+	var roots []string
+	add := func(candidate string) {
+		if candidate == "" {
+			return
+		}
+		if info, err := os.Stat(candidate); err == nil && info.IsDir() {
+			roots = append(roots, candidate)
+		}
+	}
+
+	dir := start
+	for {
+		for _, candidate := range []string{
+			filepath.Join(dir, "kernel", "src"),
+			filepath.Join(dir, "v12", "kernel", "src"),
+			filepath.Join(dir, "ablekernel", "src"),
+			filepath.Join(dir, "able_kernel", "src"),
+		} {
+			add(candidate)
+		}
+		if len(roots) > 0 {
+			return roots
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			break
+		}
+		dir = parent
+	}
+	return roots
+}
+
+func FindStdlibRoots(start string) []string {
+	var roots []string
+	add := func(candidate string) {
+		if candidate == "" {
+			return
+		}
+		if info, err := os.Stat(candidate); err == nil && info.IsDir() {
+			roots = append(roots, candidate)
+		}
+	}
+
+	dir := start
+	for {
+		for _, candidate := range []string{
+			filepath.Join(dir, "stdlib", "src"),
+			filepath.Join(dir, "able-stdlib", "src"),
+			filepath.Join(dir, "able_stdlib", "src"),
+		} {
+			add(candidate)
+		}
+		if len(roots) > 0 {
+			return roots
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			break
+		}
+		dir = parent
+	}
+	return roots
+}

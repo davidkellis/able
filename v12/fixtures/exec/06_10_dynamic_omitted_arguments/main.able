@@ -1,0 +1,39 @@
+import able.kernel.{Channel}
+fn main(){
+do {
+
+ p:=dyn.def_package("omission.scalars")!
+ p.def("fn value(n:i64,extra:?i64)->i64 {n+(extra or {7_i64})};fn text(tag:?String)->String {tag or {\"none\"}};fn wide(n:u128,extra:?i64)->u128 {n};fn single(n:f32,extra:?i64)->f32 {n}")!
+ dynimport omission.scalars.{value,text,wide,single}
+ print(value(5));print(value(5,9));print(text());print(text("explicit"))
+ print(wide(18446744073709551616_u128));print(single(1.5_f32))
+
+}
+do {
+p:=dyn.def_package("index.omitted_aliases.producer")!;p.def("\n struct Box {value:i64}\n struct Holder {box:Box,items:Array i64,callback:i64->i64}\n fn make()->Holder {Holder{box:Box{value:7_i64},items:[3_i64],callback:fn(n:i64)->i64{n+4_i64}}}\n fn box(value:Box,other:?Box)->i64 {value.value+=1_i64;(other or {value}).value}\n fn array(value:Array i64,other:?Array i64)->i64 {value[0]+=2_i64;(other or {value})[0] or {err=>raise err}}\n fn callback(value:i64->i64,other:?(i64->i64))->i64 {(other or {value})(9_i64)}")!;q:=dyn.def_package("index.omitted_aliases.consumer")!;q.def("fn run()->i64 {dynimport index.omitted_aliases.producer.{make};\n dynimport index.omitted_aliases.producer.{box,array,callback}\n holder:=make();print(box(holder.box));print(array(holder.items));print(callback(holder.callback))\n print(holder.box.value);print(holder.items[0]);0_i64}")!;dynimport index.omitted_aliases.consumer.{run};run()
+}
+do {
+p:=dyn.def_package("index.omitted_future.producer")!;p.def("\n import able.kernel.{Channel}\n gate:Channel i32:=Channel.new(0)\n struct Holder {task:Future i64}\n fn make()->Holder {Holder{task:spawn {gate.receive();7_i64}}}\n fn finish(task:Future i64,other:?Future i64)->i64 {\n   print(task.status() match {case Pending=>\"pending\",case _=>\"wrong\"})\n   gate.send(1);(other or {task}).value() or {err=>raise err}}")!;q:=dyn.def_package("index.omitted_future.consumer")!;q.def("fn run()->i64 {dynimport index.omitted_future.producer.{make};\n dynimport index.omitted_future.producer.{finish}\n holder:=make();print(finish(holder.task));0_i64}")!;dynimport index.omitted_future.consumer.{run};run()
+}
+do {
+
+ p:=dyn.def_package("arguments.returned_outcomes")!
+ p.def("struct Missing;impl Error for Missing {fn message(self:Self)->String{\"missing\"};fn cause(self:Self)->?Error{nil}};fn error()->!i64 {Missing};fn absent()->?i64 {nil};fn present()->?i64 {7_i64};fn fail()->i64 {raise Missing}")!
+ dynimport arguments.returned_outcomes.{error,absent,present,fail}
+ print(error() or {err=>err.message()});print(absent() or {11_i64});print(present() or {99_i64})
+ do {print(fail() or {99_i64})} rescue {case err:Error=>print("raised:"+err.message())}
+
+}
+do {
+
+ gate:Channel i32:=Channel.new(0)
+ p:=dyn.def_package("arguments.returned_handle")!
+ p.def("fn same(task:Future i64)->?Future i64 {task}")!
+ dynimport arguments.returned_handle.{same}
+ task:Future i64:=spawn {gate.receive();7_i64}
+ handle:Future i64:=same(task) or {err=>raise err}
+ print(handle.status() match {case Pending=>"pending",case _=>"wrong"})
+ gate.send(1);print(handle.value() or {err=>raise err})
+
+}
+}

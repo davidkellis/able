@@ -8,6 +8,7 @@ import (
 
 	sitter "github.com/tree-sitter/go-tree-sitter"
 
+	"able/interpreter-go/internal/dynpackage"
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/parser"
 	"able/interpreter-go/pkg/parser/language"
@@ -100,9 +101,10 @@ func (i *Interpreter) initDynamicBuiltins() {
 		NamePath:  []string{"dyn"},
 		IsPrivate: false,
 		Public: map[string]runtime.Value{
-			"package":     packageFn,
-			"def_package": defPackageFn,
-			"eval":        evalFn,
+			"as_interface": i.dynamicInterfaceBuiltin(),
+			"package":      packageFn,
+			"def_package":  defPackageFn,
+			"eval":         evalFn,
 		},
 	}
 	i.global.Define("dyn", dynPkg)
@@ -188,6 +190,7 @@ func (i *Interpreter) evaluateDynamicDefinition(pkgName, source string) runtime.
 		targetParts = baseParts
 	}
 	mod.Package = ast.NewPackageStatement(stringsToIdentifiers(targetParts), false)
+	defer i.beginDynamicFunctionBatch()()
 
 	prevDynamic := i.dynamicDefinitionMode
 	prevTypecheck := i.typecheckerEnabled
@@ -258,6 +261,7 @@ func (i *Interpreter) evaluateDynamicEval(pkgName, source string) runtime.Value 
 		targetParts = baseParts
 	}
 	mod.Package = ast.NewPackageStatement(stringsToIdentifiers(targetParts), false)
+	defer i.beginDynamicFunctionBatch()()
 
 	prevDynamic := i.dynamicDefinitionMode
 	prevTypecheck := i.typecheckerEnabled
@@ -294,28 +298,7 @@ func parseDynamicModule(source string) (*ast.Module, error) {
 }
 
 func resolveDynamicPackage(base, target []string) []string {
-	if len(target) == 0 {
-		return base
-	}
-	if len(target) > 0 && target[0] == "root" {
-		return target
-	}
-	if len(base) > 0 && len(target) >= len(base) {
-		matches := true
-		for i := range base {
-			if target[i] != base[i] {
-				matches = false
-				break
-			}
-		}
-		if matches {
-			return target
-		}
-	}
-	combined := make([]string, 0, len(base)+len(target))
-	combined = append(combined, base...)
-	combined = append(combined, target...)
-	return combined
+	return dynpackage.Resolve(base, target)
 }
 
 func stringsToIdentifiers(parts []string) []*ast.Identifier {

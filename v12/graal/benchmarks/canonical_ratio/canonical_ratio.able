@@ -1,0 +1,8 @@
+import able.core.numeric.*
+
+fn step(n: i64) -> i64 {
+  left := Ratio.new(n % 127_i64 + 1_i64, 3_i64)
+  right := Ratio.new(n % 89_i64 + 1_i64, 5_i64)
+  result := (left + right) * Ratio.new(3_i64, 7_i64)
+  result.numerator() + result.denominator()
+}

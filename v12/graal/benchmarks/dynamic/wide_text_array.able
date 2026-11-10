@@ -1,0 +1,4 @@
+fn step(n: i64) -> i64 {
+  words := ["a","bb","ccc","dddd","eeeee","ffffff","ggggggg","hhhhhhhh","iiiiiiiii","jjjjjjjjjj","kkkkkkkkkkk","llllllllllll","mmmmmmmmmmmmm","nnnnnnnnnnnnnn","ooooooooooooooo","pppppppppppppppp","qqqqqqqqqqqqqqqqq"]
+  words[n % 17].len_bytes() + n
+}

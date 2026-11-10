@@ -1,0 +1,8 @@
+{
+  "description": "Inferred local recursive results retain mutual signatures, forward captures, numeric contexts, nested callbacks and fresh escaped cells",
+  "expect": {
+    "typecheckDiagnostics": [],
+    "stdout": ["15", "true", "false", "7", "4.5", "15", "7", "nil", "first", "3", "true", "2", "first", "4", "2", "3", "3"],
+    "exit": 0
+  }
+}

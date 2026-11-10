@@ -1,0 +1,14 @@
+{
+  "description": "53 dynamic producer ufcs argument order",
+  "expect": {
+    "stdout": [
+      "receiver",
+      "argument",
+      "10",
+      "receiver",
+      "argument",
+      "21"
+    ],
+    "exit": 0
+  }
+}

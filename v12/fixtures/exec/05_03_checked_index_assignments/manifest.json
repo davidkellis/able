@@ -1,0 +1,16 @@
+{
+  "description": "Indexed mismatch returns Error before resolving the address; success returns the converted value and bounds errors remain returned.",
+  "expect": {
+    "stdout": [
+      "returned",
+      "7",
+      "key",
+      "13",
+      "true",
+      "index 99 out of bounds for length 1",
+      "13"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

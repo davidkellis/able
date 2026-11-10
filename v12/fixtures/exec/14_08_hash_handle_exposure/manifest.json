@@ -1,0 +1,18 @@
+{
+  "description": "kernel handle exposure preserves aliases, functional updates, patterns and raw storage",
+  "expect": {
+    "stdout": [
+      "true",
+      "7",
+      "true",
+      "true",
+      "11",
+      "true",
+      "11",
+      "17",
+      "19",
+      "true"
+    ],
+    "exit": 0
+  }
+}

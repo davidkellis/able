@@ -295,7 +295,7 @@ func (vm *bytecodeVM) finishCompletedCall(result runtime.Value, err error, callN
 		if errors.Is(err, errSerialYield) {
 			payload := payloadFromState(vm.runtimeData())
 			if !payload.isAwaitBlocked() {
-				vm.appendStackValue(runtime.NilValue{})
+				vm.appendStackValue(runtime.VoidValue{})
 				vm.ip++
 			}
 			return nil, err

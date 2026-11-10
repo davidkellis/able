@@ -134,10 +134,14 @@ func bytecodeIntMulConstModConstFast(base runtime.Value, mulImmediate runtime.In
 	mulRaw := mulRef.Int64FastRef()
 	modRaw := modRef.Int64FastRef()
 	if modRaw == 0 {
-		return nil, true, newDivisionByZeroError()
+		// The multiplication may overflow first; preserve ordinary evaluation.
+		return nil, false, nil
 	}
 	if mulRaw > 0 && modRaw > 0 {
 		if baseRaw, ok := bytecodeDirectPositiveSmallIntOfKind(base, mulImmediate.TypeSuffix); ok {
+			if mulImmediate.TypeSuffix == runtime.IntegerI32 && baseRaw > math.MaxInt32/mulRaw {
+				return nil, true, newOverflowError("integer overflow")
+			}
 			if rem, ok, err := bytecodePositiveIntMulConstModFast(baseRaw, mulRaw, modRaw); ok {
 				if err != nil {
 					return nil, true, err
@@ -161,7 +165,16 @@ func bytecodeIntMulConstModConstFast(base runtime.Value, mulImmediate runtime.In
 	if overflow {
 		return nil, true, newOverflowError("integer overflow")
 	}
-	_, rem := euclideanDivModInt64(product, modRaw)
+	if err := ensureFitsInt64Type(mulImmediate.TypeSuffix, product); err != nil {
+		return nil, true, err
+	}
+	quotient, rem, fits := euclideanDivModInt64(product, modRaw)
+	if !fits {
+		return nil, true, newOverflowError("integer overflow")
+	}
+	if err := ensureFitsInt64Type(mulImmediate.TypeSuffix, quotient); err != nil {
+		return nil, true, err
+	}
 	if err := ensureFitsInt64Type(mulImmediate.TypeSuffix, rem); err != nil {
 		return nil, true, err
 	}

@@ -360,12 +360,20 @@ func (vm *bytecodeVM) resolveIndexSet(obj runtime.Value, idxVal runtime.Value, v
 		result, _, err := vm.resolveDirectArrayIndexSet(arr, idxVal, value, op, binaryOp, isCompound)
 		return result, err
 	}
+	declared := []indexAssignmentContext{{env: vm.env}}
+	if vm.currentProgram != nil && vm.ip >= 0 && vm.ip < len(vm.currentProgram.instructions) {
+		instruction := vm.currentProgram.instructions[vm.ip]
+		declared[0].expected = instruction.typeExpr
+		if assignment, ok := instruction.node.(*ast.AssignmentExpression); ok && declared[0].expected == nil {
+			declared[0].expected = vm.interp.assignmentDestinationType(assignment.Left, vm.env)
+		}
+	}
 	setMethod, setFastPath, hasSetMethod, cacheable, err := vm.resolveCachedIndexMethodWithVersions(vm.currentProgram, vm.ip, obj, "set", "IndexMut", globalRevision, methodCacheVersion)
 	if err != nil {
 		return nil, err
 	}
 	if !cacheable {
-		return vm.interp.assignIndex(obj, idxVal, value, op, binaryOp, isCompound)
+		return vm.interp.assignIndex(obj, idxVal, value, op, binaryOp, isCompound, declared...)
 	}
 	if !hasSetMethod {
 		if arr, ok := obj.(*runtime.ArrayValue); ok {
@@ -384,6 +392,10 @@ func (vm *bytecodeVM) resolveIndexSet(obj runtime.Value, idxVal runtime.Value, v
 		return nil, fmt.Errorf("Cannot use := on index assignment")
 	}
 	if op == ast.AssignmentAssign {
+		value, err = vm.interp.convertIndexSetterValue(setMethod, obj, value, declared...)
+		if err != nil {
+			return assignmentMismatchResult(err)
+		}
 		setResult, err := vm.interp.CallFunction(setMethod, []runtime.Value{obj, idxVal, value})
 		if err != nil {
 			return nil, err
@@ -407,9 +419,16 @@ func (vm *bytecodeVM) resolveIndexSet(obj runtime.Value, idxVal runtime.Value, v
 	if err != nil {
 		return nil, err
 	}
+	if isErrorResult(vm.interp, current) {
+		return current, nil
+	}
 	computed, err := applyBinaryOperator(vm.interp, binaryOp, current, value)
 	if err != nil {
 		return nil, err
+	}
+	computed, err = vm.interp.convertIndexSetterValue(setMethod, obj, computed, declared...)
+	if err != nil {
+		return assignmentMismatchResult(err)
 	}
 	setResult, err := vm.interp.CallFunction(setMethod, []runtime.Value{obj, idxVal, computed})
 	if err != nil {
@@ -687,15 +706,20 @@ func (vm *bytecodeVM) resolveDirectArrayIndexSet(arr *runtime.ArrayValue, idxVal
 		return vm.interp.makeIndexErrorValue(idx, len(state.Values)), true, nil
 	}
 	current := state.Values[idx]
+	if current == nil {
+		return vm.interp.makeIndexErrorValue(idx, len(state.Values)), true, nil
+	}
+	if isErrorResult(vm.interp, current) {
+		return current, true, nil
+	}
 	computed, err := applyBinaryOperator(vm.interp, binaryOp, current, value)
 	if err != nil {
 		return nil, true, err
 	}
-	state.Values[idx] = computed
-	if !bytecodeSyncUnaliasedTrackedArrayWrite(arr, state, idx, computed) {
-		vm.interp.syncTrackedArrayWrite(arr, state, idx, computed)
-	}
-	return computed, true, nil
+	// User operators can change the receiver's storage/length. Resolve the
+	// setter against its current state, preserving the original receiver/key.
+	result, err := vm.resolveDirectArrayIndexSetAt(arr, idx, computed)
+	return result, true, err
 }
 
 func (vm *bytecodeVM) resolveDirectArrayIndexSetAt(arr *runtime.ArrayValue, idx int, value runtime.Value) (runtime.Value, error) {

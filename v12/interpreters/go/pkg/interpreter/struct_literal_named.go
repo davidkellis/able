@@ -74,7 +74,7 @@ func simpleNamedStructLiteralEligibleForDefinition(lit *ast.StructLiteral, def *
 	return simpleNamedStructLiteralDefinitionEligible(def, lit.StructType.Name)
 }
 
-func (i *Interpreter) singletonStructLiteralValueIfPossible(structDefVal *runtime.StructDefinitionValue, structName string, explicitTypeArgs []ast.TypeExpression) (runtime.Value, bool, error) {
+func (i *Interpreter) singletonStructLiteralValueIfPossible(structDefVal *runtime.StructDefinitionValue, structName string, explicitTypeArgs []ast.TypeExpression, callEnvs ...*runtime.Environment) (runtime.Value, bool, error) {
 	if i == nil || structDefVal == nil || structDefVal.Node == nil || !isSingletonStructDef(structDefVal.Node) {
 		return nil, false, nil
 	}
@@ -82,7 +82,7 @@ func (i *Interpreter) singletonStructLiteralValueIfPossible(structDefVal *runtim
 	if err != nil {
 		return nil, true, err
 	}
-	if err := i.enforceStructConstraints(structDefVal.Node, typeArgs, structName); err != nil {
+	if err := i.enforceStructConstraints(structDefVal.Node, typeArgs, structName, callEnvs...); err != nil {
 		return nil, true, err
 	}
 	return structDefVal, true, nil
@@ -114,7 +114,7 @@ func (i *Interpreter) evaluateSimpleNamedStructLiteralIfPossible(lit *ast.Struct
 	if err != nil {
 		return nil, false, err
 	}
-	if singletonValue, ok, err := i.singletonStructLiteralValueIfPossible(structDefVal, lit.StructType.Name, explicitTypeArgs); ok {
+	if singletonValue, ok, err := i.singletonStructLiteralValueIfPossible(structDefVal, lit.StructType.Name, explicitTypeArgs, env); ok {
 		return singletonValue, true, err
 	}
 	inst, values := runtime.NewStructInstancePositionalSized(structDefVal, len(structDef.Fields), nil)
@@ -134,7 +134,7 @@ func (i *Interpreter) evaluateSimpleNamedStructLiteralIfPossible(lit *ast.Struct
 	if err != nil {
 		return nil, true, err
 	}
-	if err := i.enforceStructConstraints(structDef, typeArgs, lit.StructType.Name); err != nil {
+	if err := i.enforceStructConstraints(structDef, typeArgs, lit.StructType.Name, env); err != nil {
 		return nil, true, err
 	}
 	if lit.StructType.Name == "Array" {

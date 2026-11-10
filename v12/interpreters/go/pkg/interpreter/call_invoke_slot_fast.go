@@ -9,7 +9,7 @@ func ensureMutableCallArgs(args []runtime.Value, argsMutable bool) ([]runtime.Va
 	return append([]runtime.Value(nil), args...), true
 }
 
-func invokeFunctionBindArgsForSlotLayout(i *Interpreter, fn *runtime.FunctionValue, layout *bytecodeFrameLayout, bindArgs []runtime.Value, argsMutable bool) ([]runtime.Value, bool, error) {
+func invokeFunctionBindArgsForSlotLayout(i *Interpreter, fn *runtime.FunctionValue, callerEnv *runtime.Environment, layout *bytecodeFrameLayout, bindArgs []runtime.Value, argsMutable bool) ([]runtime.Value, bool, error) {
 	if layout == nil || len(bindArgs) == 0 || !layout.anyParamCoercion {
 		return bindArgs, argsMutable, nil
 	}
@@ -31,7 +31,7 @@ func invokeFunctionBindArgsForSlotLayout(i *Interpreter, fn *runtime.FunctionVal
 			return nil, argsMutable, err
 		}
 		if !ok {
-			coerced, err = i.coerceValueToTypeInEnv(paramType, arg, fn.Closure)
+			coerced, err = i.coerceValueToTypeInEnv(paramType, arg, callerEnv)
 			if err != nil {
 				return nil, argsMutable, err
 			}

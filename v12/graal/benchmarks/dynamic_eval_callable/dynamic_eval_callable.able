@@ -1,0 +1,10 @@
+callback:=dyn.eval("fn(value:i64)->i64{value*2_i64+1_i64}")!
+fn step(count:i64)->i64 {
+  total:=0_i64
+  index:=0_i64
+  while index < count {
+    total+=callback(index)
+    index+=1_i64
+  }
+  total
+}

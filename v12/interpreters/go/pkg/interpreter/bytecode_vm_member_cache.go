@@ -633,7 +633,7 @@ func bindMemberMethodTemplate(receiver runtime.Value, template runtime.Value) (r
 			return nil, false
 		}
 		return runtime.NativeBoundMethodValue{Receiver: receiver, Method: *method}, true
-	case *runtime.FunctionValue, *runtime.FunctionOverloadValue:
+	case *runtime.FunctionValue, *runtime.FunctionOverloadValue, runtime.DynRefValue, *runtime.DynRefValue:
 		return runtime.BoundMethodValue{Receiver: receiver, Method: method}, true
 	default:
 		return nil, false

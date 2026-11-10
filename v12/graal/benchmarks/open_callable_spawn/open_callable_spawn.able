@@ -1,0 +1,1 @@
+fn retained()->(i64->i64){fn(n:i64)->i64{n.wrapping_add(1_i64)}}

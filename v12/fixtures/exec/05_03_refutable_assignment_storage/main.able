@@ -1,0 +1,73 @@
+package refutable_assignment_storage
+
+struct Point { x: i32, y: i32 }
+struct Other { x: i32 }
+struct Pair { i32, i32 }
+struct Row { values: Array i32, tail: i32 }
+union Value = i32 | String
+struct Tagged { Value, i32 }
+
+fn event() -> Other { print("rhs"); Other { x: 7 } }
+
+fn wide() -> i64 {
+  Pair { first, second, third } := Pair { 1, 2 }
+  third: i64 = 4294967296_i64
+}
+
+fn single() -> f32 {
+  Pair { first, second, third } := Pair { 1, 2 }
+  third: f32 = 1.0_f32
+}
+
+fn main() {
+  x := 11
+  print(!(Point { x, y } := event()))
+  print(x)
+  y = 13
+  read := fn() -> i32 { y }
+  print(read())
+
+  first := 17
+  print(!(Pair { first, second, third } := Pair { 1, 2 }))
+  print(first)
+  third = 19
+  print(third)
+
+  existing := 23
+  print(!([existing, fresh] := [29]))
+  print(existing)
+  [existing, fresh] = [31, 37]
+  captured := fn() -> i32 { fresh }
+  print(existing)
+  print(captured())
+
+  tail := 41
+  print(!(Row { values: Array i32 [a, b], tail } := Row { values: [43], tail: 47 }))
+  print(tail)
+  Row { values: Array i32 [a, b], tail } = Row { values: [53, 59], tail: 61 }
+  print(a + b)
+  print(tail)
+
+  number := 67
+  print(!(Tagged { (number: i32), other } := Tagged { "wrong", 71 }))
+  print(number)
+  Tagged { (number: i32), other } = Tagged { 73, 79 }
+  print(number)
+  print(other)
+
+  callbacks: Array (i32 -> i32) := []
+  index := 0
+  while index < 3 {
+    input := if index == 1 { [index] } else { [index, index + 10] }
+    if [head, last] := input {
+      callbacks.push(fn(unused: i32) -> i32 { last })
+    } else {
+      print("mismatch")
+    }
+    index = index + 1
+  }
+  print(((callbacks[0]) or {err=>raise err})(0))
+  print(((callbacks[1]) or {err=>raise err})(0))
+  print(wide())
+  print(single())
+}

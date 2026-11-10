@@ -1,0 +1,10 @@
+fn step(n:i64)->i64 {
+  delta:=n%17_i64
+  choose:=fn<T>(first:T,second:T)->T {delta+=1_i64;first}
+  integers:(i64,i64)->i64:=choose
+  strings:(String,String)->String:=choose
+  first:=choose(n,n+1_i64)
+  second:=integers(n+2_i64,n+3_i64)
+  text:=strings("able","ignored")
+  first+second+delta+(if text=="able" {1_i64} else {0_i64})
+}

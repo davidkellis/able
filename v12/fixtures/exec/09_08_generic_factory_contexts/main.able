@@ -1,0 +1,7 @@
+package main
+import factory_contexts.defs.{Vessel::Crate,Selection::Choice}
+fn make()->Crate u8 {Crate.empty()}
+fn main() {
+ value:Crate u8:=Crate.empty();value.items.push(255_u8);print(value.items[0]);print(make().items.len())
+ inferred:=Crate.from(7_i64);print(inferred.items[0]);explicit:=Crate.empty<u8>();print(explicit.items.len())
+}

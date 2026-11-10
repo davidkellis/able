@@ -18,6 +18,7 @@ type declarationCollector struct {
 	exports          []exportRecord
 	duplicates       map[*ast.FunctionDefinition]struct{}
 	functionDecls    map[*ast.FunctionDefinition]FunctionType
+	functionBodies   map[string][]functionBodyDeclaration
 	localTypeNames   map[string]struct{}
 	importedBindings map[string]Type
 	refreshingTypes  bool
@@ -26,11 +27,19 @@ type declarationCollector struct {
 func (c *Checker) collectDeclarations(module *ast.Module) []Diagnostic {
 	builtinEnv := NewEnvironment(nil)
 	registerBuiltins(builtinEnv)
+	for name, typ := range builtinEnv.symbols {
+		if _, _, ok := resolveInterfaceDecl(typ, nil); ok {
+			builtinEnv.typeNamespaces[name] = true
+		}
+	}
 	rootEnv := NewEnvironment(builtinEnv)
 	importedBindings := make(map[string]Type)
 	if c.preludeEnv != nil {
 		c.preludeEnv.ForEach(func(name string, typ Type) {
 			rootEnv.Define(name, typ)
+			if c.preludeEnv.isTypeNamespace(name) {
+				rootEnv.typeNamespaces[name] = true
+			}
 			importedBindings[name] = typ
 		})
 	}
@@ -66,6 +75,9 @@ func (c *Checker) collectDeclarations(module *ast.Module) []Diagnostic {
 	c.duplicateFunctions = collector.duplicates
 	c.functionDecls = collector.functionDecls
 	c.localTypeNames = collector.localTypeNames
+	for name := range c.localTypeNames {
+		collector.env.typeNamespaces[name] = true
+	}
 	return collector.diags
 }
 
@@ -159,38 +171,10 @@ func (c *declarationCollector) registerExternFunction(def *ast.ExternFunctionBod
 	// Extern signatures are capability/builtin declarations, not executable
 	// Able function bodies with program-image function IDs.
 	fnType.Definition = nil
-	if prev, exists := c.declNodes[name]; exists {
-		if existing, ok := c.env.Lookup(name); ok {
-			if hasExactFunctionSignature(existing, fnType) {
-				return
-			}
-			if merged, okMerge, duplicate := mergeFunctionOverload(existing, fnType); okMerge {
-				if duplicate {
-					location := formatNodeLocation(prev, c.origins)
-					msg := fmt.Sprintf("typechecker: duplicate declaration '%s' (previous declaration at %s)", name, location)
-					c.diags = append(c.diags, Diagnostic{Message: msg, Node: def})
-					if c.duplicates != nil && def.Signature != nil {
-						c.duplicates[def.Signature] = struct{}{}
-					}
-				} else {
-					c.env.Define(name, merged)
-				}
-				return
-			}
-		}
-		location := formatNodeLocation(prev, c.origins)
-		msg := fmt.Sprintf("typechecker: duplicate declaration '%s' (previous declaration at %s)", name, location)
-		c.diags = append(c.diags, Diagnostic{Message: msg, Node: def})
-		if c.duplicates != nil && def.Signature != nil {
-			c.duplicates[def.Signature] = struct{}{}
-		}
+	if c.coalesceFunctionBody(name, fnType, sig, def.Target) {
 		return
 	}
-	c.env.Define(name, fnType)
-	c.declNodes[name] = sig
-	if shouldExportTopLevel(sig) {
-		c.exports = append(c.exports, exportRecord{name: name, node: sig})
-	}
+	c.declare(name, fnType, sig)
 }
 
 func (c *declarationCollector) registerTypeDeclaration(stmt ast.Statement) {
@@ -263,6 +247,9 @@ func (c *declarationCollector) registerTypeDeclaration(stmt ast.Statement) {
 				DefaultMethods:  defaults,
 				SelfTypePattern: s.SelfTypePattern,
 			}
+			for _, base := range s.BaseInterfaces {
+				ifaceType.Bases = append(ifaceType.Bases, c.resolveTypeExpression(base, paramScope))
+			}
 			c.declare(s.ID.Name, ifaceType, s)
 		}
 	case *ast.TypeAliasDefinition:
@@ -279,7 +266,9 @@ func (c *declarationCollector) visitStatement(stmt ast.Statement) {
 			if c.functionDecls != nil {
 				c.functionDecls[s] = sig
 			}
-			c.declare(s.ID.Name, sig, s)
+			if !c.coalesceFunctionBody(s.ID.Name, sig, s, "") {
+				c.declare(s.ID.Name, sig, s)
+			}
 		}
 	case *ast.ExternFunctionBody:
 		c.registerExternFunction(s)
@@ -330,6 +319,9 @@ func (c *declarationCollector) declare(name string, typ Type, node ast.Node) {
 							}
 						} else {
 							c.env.Define(name, merged)
+							if shouldExportTopLevel(node) {
+								c.recordExport(name, node)
+							}
 						}
 						return
 					}
@@ -349,7 +341,7 @@ func (c *declarationCollector) declare(name string, typ Type, node ast.Node) {
 	c.env.Define(name, typ)
 	c.declNodes[name] = node
 	if shouldExportTopLevel(node) {
-		c.exports = append(c.exports, exportRecord{name: name, node: node})
+		c.recordExport(name, node)
 	}
 }
 

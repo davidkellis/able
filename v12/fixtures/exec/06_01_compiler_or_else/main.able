@@ -2,6 +2,12 @@ package exec_06_01_compiler_or_else
 
 ## Semantics: compiler lowers or-else and propagation for option/result handling.
 
+struct ResultFailure {}
+impl Error for ResultFailure {
+  fn message(self:Self)->String {"boom"}
+  fn cause(self:Self)->?Error {nil}
+}
+
 fn maybe_id(ok: bool) {
   if ok { 10 } else { nil }
 }
@@ -10,14 +16,14 @@ fn maybe_text(ok: bool) {
   if ok { "ok" } else { nil }
 }
 
-fn fallible(ok: bool) {
-  if ok { "ok" } else { raise "boom" }
+fn fallible(ok: bool)->!String {
+  if ok { "ok" } else { ResultFailure {} }
 }
 
 fn main() -> void {
-  present := maybe_id(true)!
+  present := maybe_id(true) or{err=>raise err}
   missing := maybe_id(false) or { -1 }
-  handled := fallible(false)! or { err => err.message() }
+  handled := fallible(false) or { err => err.message() }
   nil_bound := maybe_text(false) or { "nil" }
   ok_bound := maybe_text(true) or { err => "bad" }
 

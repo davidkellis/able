@@ -1,0 +1,118 @@
+fn check_0()->void {
+  p:=dyn.def_package("globals.shared") or {err=>raise err}
+  p.def("fn initial()->i64 {print(\"initialized\");7_i64};value:=initial();fn bump()->i64 {value+=1_i64;value}") or {err=>raise err}
+  dynimport globals.shared.{bump}
+  print(bump())
+  p.def("fn read()->i64 {value};fn write(n:i64)->i64 {value=n}") or {err=>raise err}
+  dynimport globals.shared.{read,write}
+  print(read());print(write(19_i64));print(bump());print(read())
+  p.def("fn initial()->String {\"changed initializer\"}") or {err=>raise err}
+  print(read())
+  p.def("value=31_i64") or {err=>raise err}
+  print(read());print(bump())
+  p.def("fn read(") match {case _:Error=>print("parse error"),case _=>print("wrong")}
+  print(read())
+  q:=dyn.def_package("globals.separate") or {err=>raise err}
+  q.def("value:i64:=101_i64;fn read()->i64 {value}") or {err=>raise err}
+  dynimport globals.separate.{read::separate}
+  print(separate());print(read())
+}
+
+fn check_1()->void {
+  p:=dyn.def_package("globals.nominal") or {err=>raise err}
+  p.def("struct Box T {value:T};box:=Box {value:7_i64};alias:=box;fn old()->i64 {alias.value}") or {err=>raise err}
+  dynimport globals.nominal.{old}
+  print(old())
+  p.def("fn set(n:i64)->i64 {box.value=n;alias.value};fn rebound()->i64 {box=Box {value:29_i64};box.value}") or {err=>raise err}
+  dynimport globals.nominal.{set,rebound}
+  print(set(13_i64));print(old());print(rebound());print(old())
+  p.def("fn read()->i64 {box.value};fn alias_read()->i64 {alias.value}") or {err=>raise err}
+  dynimport globals.nominal.{read,alias_read}
+  print(read());print(alias_read())
+  p.def("counter:i64:=0_i64;callback:=fn(n:i64)->i64 {counter+=n;counter}") or {err=>raise err}
+  p.def("fn invoke(n:i64)->i64 {callback(n)};fn reset()->i64 {counter=17_i64}") or {err=>raise err}
+  dynimport globals.nominal.{invoke,reset}
+  print(invoke(3_i64));print(reset());print(invoke(5_i64))
+}
+
+fn check_2()->void {
+  p:=dyn.def_package("globals.pattern") or {err=>raise err}
+  p.def("[left,right]:=[7_i64,11_i64]") or {err=>raise err}
+  p.def("fn read()->i64 {left+right}") or {err=>raise err}
+  dynimport globals.pattern.{read}
+  print(read())
+  p.def("[left,extra]:=[17_i64,19_i64]") or {err=>raise err}
+  p.def("fn read()->i64 {left+right+extra}") or {err=>raise err}
+  print(read())
+  p.def("fn left()->i64 {23_i64};fn read()->i64 {left()+right+extra}") or {err=>raise err}
+  print(read())
+  p.def("fn read()->i64 {right+extra}") or {err=>raise err}
+  print(read())
+}
+
+fn check_3()->void {
+  p:=dyn.def_package("globals.types") or {err=>raise err}
+  p.def("flag:=false;text:=\"old\";fraction:=1.25_f32;wide:=18446744073709551615_u64;letter:char:='λ';items:=[7_i64,11_i64];maybe:?i64:=nil;result:!i64:=17_i64;task:Future i64:=spawn {19_i64};union Choice=i64|String;choice:Choice:=\"union\"") or {err=>raise err}
+  p.def("fn show()->void {print(flag);print(text);print(fraction);print(wide);print(letter);print(items[0] or {err=>raise err});print(maybe==nil);print(result or {err=>raise err});print(task.value() or {err=>raise err});choice match {case s:String=>print(s),case _=>print(\"wrong\")}}") or {err=>raise err}
+  dynimport globals.types.{show}
+  show()
+  p.def("flag=true;text=\"new\";fraction=2.5_f32;items[0]=23_i64;maybe=29_i64") or {err=>raise err}
+  show()
+}
+
+fn check_4()->void {
+  p:=dyn.def_package("globals.tasks") or {err=>raise err}
+  p.def("value:i64:=7_i64;fn read()->i64 {value}") or {err=>raise err}
+  p.def("fn write(n:i64)->i64 {value=n}") or {err=>raise err}
+  dynimport globals.tasks.{read,write}
+  task:=spawn {write(23_i64)}
+  print(task.value() or {err=>raise err});print(read())
+  p.def("fn add(n:i64)->i64 {value+=n;value}") or {err=>raise err}
+  dynimport globals.tasks.{add}
+  next:=spawn {add(11_i64)}
+  print(next.value() or {err=>raise err});print(read())
+}
+
+fn check_5()->void {
+  p:=dyn.def_package("globals.redeclare") or {err=>raise err}
+  p.def("counter:i64:=7_i64;fn read()->i64 {counter}") or {err=>raise err}
+  dynimport globals.redeclare.{read}
+  print(read())
+  p.def("counter:i64:=11_i64") match {case _:Error=>print("redeclaration"),case _=>print("wrong")}
+  print(read())
+  p.def("counter=11_i64") or {err=>raise err}
+  print(read())
+}
+
+fn check_6()->void {
+  p:=dyn.def_package("globals.interfaces") or {err=>raise err}
+  p.def("interface Read R {fn read(self:Self)->R};struct Box T {value:T};impl<T> Read T for Box T {fn read(self:Self)->T {self.value}};first:Read i64:=Box {value:7_i64};second:Read String:=Box {value:\"text\"}") or {err=>raise err}
+  p.def("fn first_read()->i64 {first.read()};fn second_read()->String {second.read()}") or {err=>raise err}
+  dynimport globals.interfaces.{first_read,second_read}
+  print(first_read());print(second_read())
+  p.def("impl Read i64 for Box i64 {fn read(self:Self)->i64 {self.value+100_i64}};fn fresh()->i64 {view:Read i64:=Box {value:7_i64};view.read()}") or {err=>raise err}
+  dynimport globals.interfaces.{fresh}
+  print(first_read());print(second_read());print(fresh())
+}
+
+fn check_7()->void {
+  p:=dyn.def_package("globals.iterator") or {err=>raise err}
+  p.def("stream:=Iterator i64 {gen=>gen.yield(7_i64);gen.yield(11_i64)}") or {err=>raise err}
+  p.def("fn take()->i64 {stream.next() match {case n:i64=>n,case _=>-1_i64}}") or {err=>raise err}
+  dynimport globals.iterator.{take}
+  print(take())
+  p.def("fn stop()->void {stream.close()}") or {err=>raise err}
+  dynimport globals.iterator.{stop}
+  print(take());stop();print(take())
+}
+
+fn main()->void {
+  check_0()
+  check_1()
+  check_2()
+  check_3()
+  check_4()
+  check_5()
+  check_6()
+  check_7()
+}

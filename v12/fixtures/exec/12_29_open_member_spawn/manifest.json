@@ -1,0 +1,13 @@
+{
+  "description": "Open callable member snapshots, skipped safe arguments and scoped UFCS preparation before task submission",
+  "expect": {
+    "stdout": [
+      "argument",
+      "8",
+      "true",
+      "9",
+      "99"
+    ],
+    "exit": 0
+  }
+}

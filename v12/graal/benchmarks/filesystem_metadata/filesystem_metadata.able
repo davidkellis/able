@@ -1,0 +1,12 @@
+import able.fs
+import able.os
+
+path := os.env("ABLE_BENCH_FS_PATH") match {
+  case value: String => value,
+  case nil => { raise "missing benchmark path" }
+}
+
+fn step(n:i64)->i64 {
+  metadata := fs.stat(path)
+  if metadata.is_file && !metadata.is_dir { n + metadata.size } else { -1_i64 }
+}

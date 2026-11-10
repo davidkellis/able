@@ -1,0 +1,17 @@
+struct Box T { value: T }
+Factory := Box
+methods Box T {
+  fn from(value: T) -> Box T { Box { value } }
+}
+
+fn evaluate<T>(marker: T, count: i64) -> i64 {
+  factory := Factory
+  total := 0_i64
+  index := 0_i64
+  while index < count {
+    value := factory.from(index)
+    total = total.wrapping_add(value.value)
+    index += 1_i64
+  }
+  total
+}

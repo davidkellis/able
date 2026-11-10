@@ -40,6 +40,9 @@ func (vm *bytecodeVM) execRescue(instr bytecodeInstruction) error {
 		state.pushRaise(rs.value)
 		if clause.Guard != nil {
 			guardVal, err := vm.evalExpressionBytecode(clause.Guard, clauseEnv)
+			if err == nil {
+				guardVal, err = vm.interp.valueForTruth(guardVal, clauseEnv)
+			}
 			if err != nil {
 				state.popRaise()
 				vm.interp.releaseTransientClauseMatch(transientEnv, transientBindings)

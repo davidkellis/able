@@ -8,6 +8,8 @@ import (
 type methodSetConstraintResultCacheKey struct {
 	methodSet    *runtime.MethodSet
 	receiverType string
+	packageName  string
+	hostScope    bool
 }
 
 type methodSetConstraintResultCacheEntry struct {
@@ -57,7 +59,7 @@ func (i *Interpreter) storeMethodSetConstraintResultCache(key methodSetConstrain
 	i.methodSetConstraintResultCache[key] = methodSetConstraintResultCacheEntry{err: err}
 }
 
-func (i *Interpreter) enforceMethodSetConstraints(fn *runtime.FunctionValue, receiver runtime.Value) error {
+func (i *Interpreter) enforceMethodSetConstraints(fn *runtime.FunctionValue, receiver runtime.Value, callEnvs ...*runtime.Environment) error {
 	if fn == nil || fn.MethodSet == nil {
 		return nil
 	}
@@ -65,7 +67,14 @@ func (i *Interpreter) enforceMethodSetConstraints(fn *runtime.FunctionValue, rec
 	if plan == nil || len(plan.constraints) == 0 {
 		return nil
 	}
+	var callEnv *runtime.Environment
+	if len(callEnvs) > 0 {
+		callEnv = callEnvs[0]
+	}
+	packageName := i.packageNameForEnvironment(callEnv)
 	cacheKey := methodSetConstraintResultCacheKey{
+		packageName:  packageName,
+		hostScope:    i.currentPackage == "",
 		methodSet:    fn.MethodSet,
 		receiverType: i.receiverTypeName(receiver),
 	}
@@ -90,7 +99,7 @@ func (i *Interpreter) enforceMethodSetConstraints(fn *runtime.FunctionValue, rec
 	}
 	bindings["Self"] = actualExpanded
 	i.addStructTypeArgBindings(bindings, receiver)
-	err := i.enforceConstraintSpecs(plan.constraints, bindings)
+	err := i.enforceConstraintSpecsForPackage(plan.constraints, bindings, packageName)
 	i.storeMethodSetConstraintResultCache(cacheKey, err)
 	return err
 }

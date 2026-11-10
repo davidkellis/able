@@ -1,0 +1,18 @@
+fn invoke(f:(i32|i64)->(i32|i64), value:i32|i64)->i32|i64 {f(value)}
+fn calculate(seed:i32)->i64 {
+  value:i32|i64:=if (seed .& 1_i32)==0_i32 {seed} else {seed as i64}
+  result:=invoke((.~@),value)
+  result match {
+    case n:i32=> -(n as i64)*3_i64,
+    case n:i64=> -n*5_i64
+  }
+}
+fn step(count:i64)->i64 {
+  if count < 0_i64 || count > 1000000_i64 {raise "count out of range"}
+  index:=0_i64;total:=0_i64
+  while index < count {
+    total+=calculate((index%1021_i64) as i32)
+    index+=1_i64
+  }
+  total
+}

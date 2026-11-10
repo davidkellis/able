@@ -1,0 +1,17 @@
+{
+  "description": "Foreign interface proofs preserve caller visibility, private captured dictionaries, aliases, defaults, Self results and views from old dynamic definitions",
+  "expect": {
+    "stdout": [
+      "7",
+      "9",
+      "true",
+      "true",
+      "11",
+      "9",
+      "113",
+      "9",
+      "true"
+    ],
+    "exit": 0
+  }
+}

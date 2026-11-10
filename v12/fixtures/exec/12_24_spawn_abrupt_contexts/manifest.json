@@ -1,0 +1,21 @@
+{
+  "description": "Non-returning spawn blocks retain required Future handles across locals, fields, returns, arguments and arrays; captured failure identity and memoization remain intact",
+  "executor": "goroutine",
+  "expect": {
+    "stdout": [
+      "local stored",
+      "local failed",
+      "return failed",
+      "argument failed",
+      "array failed",
+      "field stored",
+      "field failed",
+      "1",
+      "memoized",
+      "1",
+      "17",
+      "19"
+    ],
+    "exit": 0
+  }
+}

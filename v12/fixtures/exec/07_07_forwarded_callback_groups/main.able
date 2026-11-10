@@ -1,0 +1,20 @@
+struct Box {value:i64}
+struct Values {value:i64}
+fn choose(v:i64,cb:fn(i64)->i64)->i64{cb(v)}
+fn choose(v:String,cb:fn(String)->String)->String{cb(v)}
+fn box_choose(v:i64,cb:fn(i64)->Box)->Box{cb(v)}
+fn box_choose(v:String,cb:fn(String)->String)->String{cb(v)}
+fn relay(v:i64,cb){choose(v,cb)}
+fn text(v:String,cb){choose(v,cb)}
+fn make(v:i64,cb){box_choose(v,cb)}
+methods Values {fn apply(self:Self,cb){choose(self.value,cb)}}
+fn check(){
+ print(relay(7_i64,fn(v){v+2_i64}))
+ print(text("word",fn(v){v+"!"}))
+ offset:=1_i64;offset=2_i64
+ print(relay(11_i64,fn(v){v+offset}))
+ print(Values{value:19_i64}.apply(fn(v){v+2_i64}))
+ box:=make(29_i64,fn(v){Box{value:v+2_i64}})
+ alias:=box;alias.value=37_i64;print(box.value)
+}
+fn main(){check()}

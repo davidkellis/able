@@ -218,10 +218,7 @@ func (c *Checker) checkBinaryExpression(env *Environment, expr *ast.BinaryExpres
 			break
 		}
 		resultType = AppliedType{
-			Base: StructType{
-				StructName: "DivMod",
-				TypeParams: []GenericParamSpec{{Name: "T"}},
-			},
+			Base:      builtinDivModType(),
 			Arguments: []Type{intType},
 		}
 	case ">", "<", ">=", "<=":

@@ -51,17 +51,19 @@ func (g *generator) compilePropagationExpression(ctx *compileContext, expr *ast.
 		ctx.setReason("missing propagation expression")
 		return nil, "", "", false
 	}
+	valueCtx := ctx.child()
+	valueCtx.discardResult = false
 	if indexExpr, ok := expr.Expression.(*ast.IndexExpression); ok {
-		if lines, fastExpr, fastType, fastOK := g.compilePropagationMonoArrayIndex(ctx, indexExpr, expected); fastOK {
+		if lines, fastExpr, fastType, fastOK := g.compilePropagationMonoArrayIndex(valueCtx, indexExpr, expected); fastOK {
 			return lines, fastExpr, fastType, true
 		}
 	}
 	if callExpr, ok := expr.Expression.(*ast.FunctionCall); ok {
-		if lines, fastExpr, fastType, fastOK := g.compilePropagationStaticArrayAccessCall(ctx, callExpr, expected); fastOK {
+		if lines, fastExpr, fastType, fastOK := g.compilePropagationStaticArrayAccessCall(valueCtx, callExpr, expected); fastOK {
 			return lines, fastExpr, fastType, true
 		}
 	}
-	valueLines, valueExpr, valueType, ok := g.compileTailExpression(ctx, "", expr.Expression)
+	valueLines, valueExpr, valueType, ok := g.compileTailExpression(valueCtx, "", expr.Expression)
 	if !ok {
 		return nil, "", "", false
 	}
@@ -85,14 +87,14 @@ func (g *generator) compilePropagationExpression(ctx *compileContext, expr *ast.
 			fmt.Sprintf("%s := %s", valueTemp, valueExpr),
 			fmt.Sprintf("%s, %s := %s(%s)", failureTemp, failureOkTemp, unionFailureMember.UnwrapHelper, valueTemp),
 		)
-		failureRuntimeLines, failureRuntimeExpr, ok := g.lowerRuntimeValue(ctx, failureTemp, unionFailureMember.GoType)
+		failureRuntimeLines, failureRuntimeExpr, ok := g.nativeErrorValueLines(ctx, unionFailureMember.GoType, failureTemp)
 		if !ok {
 			ctx.setReason("propagation type mismatch")
 			return nil, "", "", false
 		}
 		lines = append(lines, indentLines(failureRuntimeLines, 0)...)
 		lines = append(lines, fmt.Sprintf("%s := %s", failureRuntimeTemp, failureRuntimeExpr))
-		transferLines, ok := g.lowerControlTransfer(ctx, g.raiseControlExpr("nil", failureRuntimeTemp))
+		transferLines, ok := g.propagationReturnLines(ctx, failureRuntimeTemp, "runtime.ErrorValue")
 		if !ok {
 			return nil, "", "", false
 		}
@@ -142,6 +144,19 @@ func (g *generator) compilePropagationExpression(ctx *compileContext, expr *ast.
 		return lines, unwrappedExpr, innerType, true
 	}
 	if valueType != "runtime.Value" {
+		if g.isNativeErrorCarrierType(valueType) {
+			converted, failure, ok := g.nativeErrorValueLines(ctx, valueType, valueExpr)
+			if !ok {
+				ctx.setReason("propagated Error conversion unsupported")
+				return nil, "", "", false
+			}
+			transfer, ok := g.propagationReturnLines(ctx, failure, "runtime.ErrorValue")
+			if !ok {
+				return nil, "", "", false
+			}
+			zero, ok := g.zeroValueExpr(resultType)
+			return append(append(valueLines, converted...), transfer...), zero, resultType, ok
+		}
 		if !g.typeMatches(resultType, valueType) {
 			ctx.setReason("propagation type mismatch")
 			return nil, "", "", false
@@ -160,7 +175,7 @@ func (g *generator) compilePropagationExpression(ctx *compileContext, expr *ast.
 		lines = append(lines, indentLines(nilTransferLines, 1)...)
 		lines = append(lines, "}")
 	}
-	transferLines, ok := g.lowerControlTransfer(ctx, g.raiseControlExpr("nil", fmt.Sprintf("__able_error_value(%s)", valueTemp)))
+	transferLines, ok := g.propagationReturnLines(ctx, valueTemp)
 	if !ok {
 		return nil, "", "", false
 	}
@@ -217,7 +232,7 @@ func (g *generator) compilePropagationMonoArrayIndex(ctx *compileContext, expr *
 	if !ok {
 		return nil, "", "", false
 	}
-	transferLines, ok := g.lowerControlTransfer(ctx, g.raiseControlExpr("nil", fmt.Sprintf("__able_error_value(__able_index_error(%s, %s))", indexTemp, lengthTemp)))
+	transferLines, ok := g.propagationReturnLines(ctx, fmt.Sprintf("__able_index_error(%s, %s)", indexTemp, lengthTemp), "runtime.ErrorValue")
 	if !ok {
 		return nil, "", "", false
 	}
@@ -355,8 +370,10 @@ func (g *generator) compileOrElseExpression(ctx *compileContext, expr *ast.OrEls
 	controlTemp := ctx.newTemp()
 	valueDoneLabel := ctx.newTemp()
 	valueCtx := ctx.child()
+	valueCtx.discardResult = false
 	valueCtx.controlCaptureVar = controlTemp
 	valueCtx.controlCaptureLabel = valueDoneLabel
+	valueCtx.controlCaptureBreak = false
 	valueLines, valueExpr, valueType, ok := g.compileTailExpression(valueCtx, "", expr.Expression)
 	if !ok {
 		return nil, "", "", false
@@ -471,15 +488,11 @@ func (g *generator) compileOrElseExpression(ctx *compileContext, expr *ast.OrEls
 	valueTemp := ctx.newTemp()
 	failureTemp := ""
 	errorTemp := ""
-	controlValueTemp := ""
 	successTemp := ""
 	successOkTemp := ""
 	if bindingName != "" {
 		failureTemp = ctx.newTemp()
 		errorTemp = ctx.newTemp()
-		if bindingType != "runtime.Value" {
-			controlValueTemp = ctx.newTemp()
-		}
 	}
 	if valueErrorUnion {
 		successTemp = ctx.newTemp()
@@ -507,26 +520,13 @@ func (g *generator) compileOrElseExpression(ctx *compileContext, expr *ast.OrEls
 	lines = append(lines, fmt.Sprintf("if false { goto %s }", valueDoneLabel))
 	lines = append(lines, fmt.Sprintf("%s:", valueDoneLabel))
 
-	if bindingName != "" {
-		if bindingType == "runtime.Value" {
-			lines = append(lines, fmt.Sprintf("if %s != nil { %s = __able_control_value(%s); %s = true; %s = true }", controlTemp, failureTemp, controlTemp, failedTemp, errorTemp))
-		} else {
-			controlFailureLines, convertedFailure, ok := g.lowerExpectRuntimeValue(ctx, controlValueTemp, bindingType)
-			if !ok {
-				ctx.setReason("or-else binding type mismatch")
-				return nil, "", "", false
-			}
-			lines = append(lines, fmt.Sprintf("if %s != nil {", controlTemp))
-			lines = append(lines, fmt.Sprintf("\t%s := __able_control_value(%s)", controlValueTemp, controlTemp))
-			lines = append(lines, indentLines(controlFailureLines, 1)...)
-			lines = append(lines, fmt.Sprintf("\t%s = %s", failureTemp, convertedFailure))
-			lines = append(lines, fmt.Sprintf("\t%s = true", failedTemp))
-			lines = append(lines, fmt.Sprintf("\t%s = true", errorTemp))
-			lines = append(lines, "}")
-		}
-	} else {
-		lines = append(lines, fmt.Sprintf("if %s != nil { %s = true }", controlTemp, failedTemp))
+	transferLines, ok := g.lowerCapturedControlTransfer(ctx, controlTemp)
+	if !ok {
+		return nil, "", "", false
 	}
+	lines = append(lines, fmt.Sprintf("if %s != nil {", controlTemp))
+	lines = append(lines, indentLines(transferLines, 1)...)
+	lines = append(lines, "}")
 
 	successExpr := valueTemp
 	successType := effectiveValueType

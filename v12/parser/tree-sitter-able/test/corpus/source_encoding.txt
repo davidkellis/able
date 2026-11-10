@@ -1,0 +1,10 @@
+==================
+Source rejects a leading byte order mark
+:error
+==================
+
+﻿fn main() {}
+
+---
+
+(source_file)

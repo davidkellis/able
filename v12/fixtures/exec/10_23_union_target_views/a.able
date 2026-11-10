@@ -1,0 +1,4 @@
+package a
+import union_views.defs.{View,Left,Right}
+private impl View for Left | Right {fn name(self:Self)->String {"a"}}
+fn make()->View {Left {}}

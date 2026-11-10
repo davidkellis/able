@@ -1,0 +1,24 @@
+{
+  "description": "Typed assignments assert runtime union, optional, result and interface values atomically and return the RHS or an Error",
+  "expect": {
+    "stdout": [
+      "7",
+      "rhs",
+      "true",
+      "7",
+      "rhs",
+      "9",
+      "mismatch",
+      "11",
+      "true",
+      "11",
+      "13",
+      "17",
+      "19",
+      "19",
+      "0",
+      "2"
+    ],
+    "exit": 0
+  }
+}

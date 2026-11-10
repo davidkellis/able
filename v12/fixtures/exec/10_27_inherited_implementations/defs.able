@@ -1,0 +1,11 @@
+package defs
+struct Item {text:String}
+struct Cell T {text:String,value:T}
+interface Parent {
+  fn render(self:Self)->String
+  fn label<T>(self:Self,value:T)->String
+  fn copy(self:Self)->Self {self}
+}
+interface Child for Self : Parent {
+  fn child(self:Self)->String {"child:"+self.label(false)}
+}

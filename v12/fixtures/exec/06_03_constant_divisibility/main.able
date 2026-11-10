@@ -1,0 +1,22 @@
+fn operand(value: i64) -> i64 {
+  print("operand")
+  value
+}
+
+fn main() {
+  print(-9223372036854775808_i64 % 3_i64 == 0)
+  print(-9223372036854775807_i64 % 7_i64 == 0)
+  print(0 == -15_i64 % 5_i64)
+  print(-14_i64 % 5_i64 != 0)
+  print(0 != -15_i64 % 5_i64)
+  print(18446744073709551615_u64 % 3_u64 == 0_u64)
+  print(18446744073709551615_u64 % 18446744073709551615_u64 == 0_u64)
+  print(9223372036854775808_u64 % 9223372036854775809_u64 == 0_u64)
+  print(-128_i8 % 3_i8 == 0_i8)
+  print(4294967295_u32 % 5_u32 == 0_u32)
+  print(operand(-9_i64) % 3_i64 == 0)
+  print(0 == operand(-8_i64) % 3_i64)
+  print(4_i64 + (if operand(21_i64) % 7_i64 == 0 { 9_i64 } else { 2_i64 }))
+  do { print(1_i64 % 0_i64 == 0) } rescue { case _: Error => print("zero") }
+  do { print(-9223372036854775808_i64 % -1_i64 == 0) } rescue { case _: Error => print("overflow") }
+}

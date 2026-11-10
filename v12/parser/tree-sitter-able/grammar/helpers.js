@@ -116,6 +116,7 @@ const INTERPOLATION_CHUNK_PATTERN = "(?:[^`\\\\$]+|\\\\[`$\\\\]|\\\\.)";
 const ITERATOR_KEYWORD = token(seq("Iterator", /[A-Za-z_0-9]*/));
 
 module.exports = {
+  KEYWORDS,
   PREC,
   sep1,
   lineOp,

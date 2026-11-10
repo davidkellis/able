@@ -1,0 +1,23 @@
+{
+  "description": "Kernel signed i32 slot calls, bound/partial callables, value-preserving void completion and catchable atomic negative failures",
+  "expect": {
+    "stdout": [
+      "9",
+      "17",
+      "receiver",
+      "index",
+      "value",
+      "array index must be non-negative",
+      "array index must be non-negative",
+      "2",
+      "9",
+      "17",
+      "after nil",
+      "true",
+      "false",
+      "19",
+      "19"
+    ],
+    "exit": 0
+  }
+}

@@ -3,6 +3,7 @@ package compiler
 import (
 	"strings"
 	"unicode"
+	"unicode/utf8"
 )
 
 var goKeywords = map[string]struct{}{
@@ -53,7 +54,8 @@ func exportIdent(name string) string {
 	if safe == "" {
 		return "X"
 	}
-	return strings.ToUpper(safe[:1]) + safe[1:]
+	_, size := utf8.DecodeRuneInString(safe)
+	return strings.ToUpper(safe[:size]) + safe[size:]
 }
 
 type nameMangler struct {

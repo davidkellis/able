@@ -145,7 +145,7 @@ func bytecodeDirectPlannedStructMemberValue(receiver runtime.Value, plan bytecod
 	return val, true
 }
 
-func bytecodeDirectPlannedStructMemberSet(interp *Interpreter, receiver runtime.Value, plan bytecodeNamedStructMemberPlan, value runtime.Value, op ast.AssignmentOperator, binaryOp string, isCompound bool) (runtime.Value, bool, error) {
+func bytecodeDirectPlannedStructMemberSet(interp *Interpreter, receiver runtime.Value, plan bytecodeNamedStructMemberPlan, value runtime.Value, op ast.AssignmentOperator, binaryOp string, isCompound bool, scopes ...*runtime.Environment) (runtime.Value, bool, error) {
 	if plan.definition == nil {
 		return nil, false, nil
 	}
@@ -167,6 +167,16 @@ func bytecodeDirectPlannedStructMemberSet(interp *Interpreter, receiver runtime.
 		return nil
 	}
 	if op == ast.AssignmentAssign {
+		env := interp.global
+		if len(scopes) != 0 && scopes[0] != nil {
+			env = scopes[0]
+		}
+		var err error
+		value, err = interp.convertStructFieldAssignment(inst, ast.Int(int64(plan.fieldIndex)), value, env)
+		if err != nil {
+			failed, err := assignmentMismatchResult(err)
+			return failed, true, err
+		}
 		if err := storeNative(value); err != nil {
 			return nil, true, err
 		}
@@ -181,6 +191,15 @@ func bytecodeDirectPlannedStructMemberSet(interp *Interpreter, receiver runtime.
 	if err != nil {
 		return nil, true, err
 	}
+	env := interp.global
+	if len(scopes) != 0 && scopes[0] != nil {
+		env = scopes[0]
+	}
+	computed, err = interp.convertStructFieldAssignment(inst, ast.Int(int64(plan.fieldIndex)), computed, env)
+	if err != nil {
+		failed, err := assignmentMismatchResult(err)
+		return failed, true, err
+	}
 	if err := storeNative(computed); err != nil {
 		return nil, true, err
 	}
@@ -193,6 +212,14 @@ func (vm *bytecodeVM) execMemberAccess(instr bytecodeInstruction) error {
 		return fmt.Errorf("bytecode stack underflow")
 	}
 	obj := vm.stackValue(vm.stackDepth() - 1)
+	if obj == nil {
+		if member, ok := instr.node.(*ast.MemberAccessExpression); ok && member != nil {
+			if name, ok := member.Object.(*ast.Identifier); ok && name != nil {
+				return fmt.Errorf("Undefined variable '%s'", name.Name)
+			}
+		}
+		return fmt.Errorf("Member access on an undefined value")
+	}
 	if instr.safe && isNilRuntimeValue(obj) {
 		vm.replaceTop1Unchecked(runtime.NilValue{})
 		vm.ip++
@@ -234,6 +261,16 @@ func (vm *bytecodeVM) execMemberAccess(instr bytecodeInstruction) error {
 	}
 	if memberExpr == nil {
 		return fmt.Errorf("bytecode member access requires member expression")
+	}
+	if instr.preferMethods {
+		if callee, callable, err := vm.interp.structCallableField(obj, memberName); callable || err != nil {
+			if err != nil {
+				return vm.attachBytecodeRuntimeContext(err, instr.node, nil)
+			}
+			vm.replaceTop1Unchecked(callee)
+			vm.ip++
+			return nil
+		}
 	}
 	useMethodCache := vm.canUseMemberMethodCache(memberName, instr.preferMethods)
 	if useMethodCache {
@@ -279,7 +316,7 @@ func (vm *bytecodeVM) execMemberSet(instr bytecodeInstruction) error {
 	}
 	binaryOp, isCompound := binaryOpForAssignment(op)
 	if plan, ok := bytecodeNamedStructMemberPlanForInstruction(vm.currentProgram, vm.ip, &instr); ok {
-		if result, handled, err := bytecodeDirectPlannedStructMemberSet(vm.interp, obj, plan, val, op, binaryOp, isCompound); handled {
+		if result, handled, err := bytecodeDirectPlannedStructMemberSet(vm.interp, obj, plan, val, op, binaryOp, isCompound, vm.env); handled {
 			if err != nil {
 				err = vm.interp.wrapStandardRuntimeError(err)
 				if instr.node != nil {
@@ -344,7 +381,7 @@ func (vm *bytecodeVM) execImplicitMemberSet(instr bytecodeInstruction) error {
 	binaryOp, isCompound := binaryOpForAssignment(op)
 	switch inst := receiver.(type) {
 	case *runtime.StructInstanceValue:
-		result, err := assignStructMember(vm.interp, inst, implicitExpr.Member, val, op, binaryOp, isCompound)
+		result, err := assignStructMember(vm.interp, inst, implicitExpr.Member, val, op, binaryOp, isCompound, vm.env)
 		if err != nil {
 			err = vm.interp.wrapStandardRuntimeError(err)
 			if instr.node != nil {
@@ -363,7 +400,7 @@ func (vm *bytecodeVM) execImplicitMemberSet(instr bytecodeInstruction) error {
 func (vm *bytecodeVM) assignMemberValue(target runtime.Value, member ast.Expression, value runtime.Value, op ast.AssignmentOperator, binaryOp string, isCompound bool) (runtime.Value, error) {
 	switch inst := target.(type) {
 	case *runtime.StructInstanceValue:
-		return assignStructMember(vm.interp, inst, member, value, op, binaryOp, isCompound)
+		return assignStructMember(vm.interp, inst, member, value, op, binaryOp, isCompound, vm.env)
 	case *runtime.ArrayValue:
 		arrayVal := inst
 		switch mem := member.(type) {
@@ -438,7 +475,7 @@ func (vm *bytecodeVM) assignMemberValue(target runtime.Value, member ast.Express
 				}
 				newLen, err := arrayIndexFromValue(value)
 				if err != nil {
-					return nil, fmt.Errorf("array length must be a non-negative integer")
+					return nil, raiseSignal{value: runtime.ErrorValue{Message: "array length must be a non-negative integer"}}
 				}
 				setArrayLength(state, newLen)
 				vm.interp.syncArrayHandleLength(arrayVal.Handle, state)
@@ -450,7 +487,7 @@ func (vm *bytecodeVM) assignMemberValue(target runtime.Value, member ast.Express
 				}
 				newCap, err := arrayIndexFromValue(value)
 				if err != nil {
-					return nil, fmt.Errorf("array capacity must be a non-negative integer")
+					return nil, raiseSignal{value: runtime.ErrorValue{Message: "array capacity must be a non-negative integer"}}
 				}
 				if newCap < len(state.Values) {
 					newCap = len(state.Values)

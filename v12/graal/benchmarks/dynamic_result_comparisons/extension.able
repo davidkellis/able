@@ -1,0 +1,1 @@
+fn label(index:i64)->String {if index%2_i64==0_i64 {"selected"} else {"other"}}

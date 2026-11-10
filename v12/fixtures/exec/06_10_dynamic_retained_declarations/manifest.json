@@ -1,0 +1,16 @@
+{
+  "description": "Dynamic definitions retain nominal types, aliases, private helpers and methods; extensions replace functions and failed definitions preserve the previous namespace",
+  "expect": {
+    "stdout": [
+      "true",
+      "false",
+      "7",
+      "9",
+      "26",
+      "parse error",
+      "26"
+    ],
+    "exit": 0
+  },
+  "executor": "goroutine"
+}

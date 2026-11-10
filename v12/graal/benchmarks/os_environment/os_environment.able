@@ -1,0 +1,9 @@
+import able.os
+
+fn step(n:i64)->i64 {
+  name := if n % 2_i64 == 0_i64 {"ABLE_BENCH_OS_PRESENT"} else {"ABLE_BENCH_OS_ABSENT"}
+  os.env(name) match {
+    case text: String => if text == "present" {n + 1_i64} else {-1_i64},
+    case nil => n + 3_i64
+  }
+}

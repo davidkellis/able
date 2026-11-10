@@ -1,0 +1,10 @@
+union Reply T = Error|T
+union Number = i32|i64
+fn zero()->Reply i64 {return 0}
+fn byte(flag:bool)->Reply u8 {if flag {return 255_u8};1_u8}
+fn optional()->?u8 {return 7_u8}
+fn read(value:Reply i64)->i64 {value match {case n:i64=>n,case _:Error=>-1_i64}}
+fn read_byte(value:Reply u8)->i32 {value match {case n:u8=>n as i32,case _:Error=>-1}}
+fn consume(value:Reply u8)->void {print(read_byte(value))}
+fn label(value:Number)->String {value match {case _:i32=>"i32",case _:i64=>"i64"}}
+fn main() {print(read(zero()));print(read_byte(byte(true)));print(read_byte(byte(false)));print(optional());consume(42_u8);print(label(0));print(label(0_i64))}

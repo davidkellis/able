@@ -1,0 +1,2 @@
+package defs
+interface Counter {fn bump(self:Self,delta:i64)->i64}

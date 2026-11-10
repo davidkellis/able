@@ -534,13 +534,17 @@ func (i *Interpreter) enforceConstraintSpecs(constraints []constraintSpec, typeA
 }
 
 func (i *Interpreter) enforceConstraintSpecsWithTypeArgs(constraints []constraintSpec, namesByIndex []string, expectedCount int, provided []ast.TypeExpression, context string) error {
+	return i.enforceConstraintSpecsWithTypeArgsForPackage(constraints, namesByIndex, expectedCount, provided, context, i.currentPackage)
+}
+
+func (i *Interpreter) enforceConstraintSpecsWithTypeArgsForPackage(constraints []constraintSpec, namesByIndex []string, expectedCount int, provided []ast.TypeExpression, context, packageName string) error {
 	lookup, err := indexedTypeArgumentsByNames(namesByIndex, expectedCount, provided, context)
 	if err != nil {
 		return err
 	}
 	for _, spec := range constraints {
 		subject := substituteTypeParamsWithIndexedArgs(spec.subject, lookup)
-		if err := i.enforceConstraintSpecSubject(spec, subject); err != nil {
+		if err := i.enforceConstraintSpecSubjectForPackage(spec, subject, packageName); err != nil {
 			return err
 		}
 	}
@@ -687,6 +691,10 @@ func (i *Interpreter) constraintSubjectHasUnknownNames(expr ast.TypeExpression) 
 }
 
 func (i *Interpreter) enforceConstraintSpecSubject(spec constraintSpec, subject ast.TypeExpression) error {
+	return i.enforceConstraintSpecSubjectForPackage(spec, subject, i.currentPackage)
+}
+
+func (i *Interpreter) enforceConstraintSpecSubjectForPackage(spec constraintSpec, subject ast.TypeExpression, packageName string) error {
 	if i.constraintSubjectHasUnknownNames(subject) {
 		return nil
 	}
@@ -695,10 +703,14 @@ func (i *Interpreter) enforceConstraintSpecSubject(spec constraintSpec, subject 
 		return nil
 	}
 	context := typeInfoToString(tInfo)
-	return i.ensureTypeSatisfiesInterface(tInfo, spec.ifaceType, context, nil)
+	return i.ensureTypeSatisfiesInterfaceForPackage(tInfo, spec.ifaceType, context, nil, packageName)
 }
 
 func (i *Interpreter) ensureTypeSatisfiesInterface(tInfo typeInfo, ifaceExpr ast.TypeExpression, context string, visited map[string]struct{}) error {
+	return i.ensureTypeSatisfiesInterfaceForPackage(tInfo, ifaceExpr, context, visited, i.currentPackage)
+}
+
+func (i *Interpreter) ensureTypeSatisfiesInterfaceForPackage(tInfo typeInfo, ifaceExpr ast.TypeExpression, context string, visited map[string]struct{}, packageName string) error {
 	ifaceInfo, ok := parseTypeExpression(ifaceExpr)
 	if !ok {
 		return nil
@@ -723,7 +735,7 @@ func (i *Interpreter) ensureTypeSatisfiesInterface(tInfo typeInfo, ifaceExpr ast
 			visited[ifaceInfo.name] = struct{}{}
 		}
 		for _, base := range ifaceDef.Node.BaseInterfaces {
-			if err := i.ensureTypeSatisfiesInterface(tInfo, base, context, visited); err != nil {
+			if err := i.ensureTypeSatisfiesInterfaceForPackage(tInfo, base, context, visited, packageName); err != nil {
 				return err
 			}
 		}
@@ -732,7 +744,7 @@ func (i *Interpreter) ensureTypeSatisfiesInterface(tInfo typeInfo, ifaceExpr ast
 				continue
 			}
 			methodName := sig.Name.Name
-			if !i.typeHasMethod(tInfo, methodName, ifaceInfo.name) {
+			if !i.typeHasMethodForPackage(tInfo, methodName, ifaceInfo.name, packageName) {
 				return fmt.Errorf("Type '%s' does not satisfy interface '%s': missing method '%s'", tInfo.name, ifaceInfo.name, methodName)
 			}
 		}
@@ -741,6 +753,10 @@ func (i *Interpreter) ensureTypeSatisfiesInterface(tInfo typeInfo, ifaceExpr ast
 }
 
 func (i *Interpreter) typeHasMethod(info typeInfo, methodName, ifaceName string) bool {
+	return i.typeHasMethodForPackage(info, methodName, ifaceName, i.currentPackage)
+}
+
+func (i *Interpreter) typeHasMethodForPackage(info typeInfo, methodName, ifaceName, packageName string) bool {
 	if info.name == "" {
 		return false
 	}
@@ -754,7 +770,7 @@ func (i *Interpreter) typeHasMethod(info typeInfo, methodName, ifaceName string)
 			}
 		}
 	}
-	method, err := i.findMethodCached(info, methodName, ifaceName)
+	method, err := i.findMethodInLexicalOrHostScope(info, methodName, ifaceName, packageName)
 	if err == nil && method != nil {
 		return true
 	}

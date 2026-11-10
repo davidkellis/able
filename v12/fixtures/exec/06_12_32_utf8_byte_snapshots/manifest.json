@@ -1,0 +1,7 @@
+{
+  "description": "Immutable UTF-8 snapshots, source mutation, negative remainder and repeated conversion",
+  "expect": {
+    "stdout": ["65", "3", "89", "88", "66", "0", "67", "67"],
+    "exit": 0
+  }
+}

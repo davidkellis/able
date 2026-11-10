@@ -1,0 +1,5 @@
+private fn lookup(n:i64)->!i64 {
+  values:=[n,n+1,n+2,n+3]
+  values[n%5]!
+}
+fn step(n:i64)->i64 {lookup(n) or {-1_i64}}

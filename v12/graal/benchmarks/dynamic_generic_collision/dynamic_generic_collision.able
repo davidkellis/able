@@ -1,0 +1,7 @@
+fn identity<T>(value:T)->T{value}
+struct Holder F{seed:i64,callback:F}
+fn callback<F>(self:Holder F,amount:i64)->i64{self.seed-7_i64}
+fn step(n:i64)->i64{
+ value:=if n%8_i64==0_i64{nil}else{identity}
+ holder:=Holder{seed:n,callback:value};holder.callback(n+7_i64)
+}

@@ -1,0 +1,11 @@
+package main
+import overload_imports.definitions::scope
+import overload_imports.definitions.{choose::pick,wrap}
+fn get_function()->i32->String {scope.choose}
+fn main(){
+ print(scope.choose(1));print(scope.choose("qualified"));print(pick(1));print("renamed".pick())
+ print(wrap("s"));print(scope.wrap(1));print(scope.local())
+ callback:i32->String:=scope.choose;print(callback(1));print(get_function()(1))
+ handle:Future String:=spawn scope.choose("spawn-qualified");print(handle.value() or {"failed"})
+ print(scope.callback(1))
+}

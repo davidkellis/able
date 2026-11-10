@@ -1,0 +1,13 @@
+{
+  "description": "Captured interface slots preserve defaults, disambiguate methods, and retain nominal aliases",
+  "expect": {
+    "stdout": [
+      "left:one",
+      "right:one",
+      "left:two",
+      "right:two",
+      "two"
+    ],
+    "exit": 0
+  }
+}

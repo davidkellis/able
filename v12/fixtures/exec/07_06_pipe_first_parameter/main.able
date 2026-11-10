@@ -1,0 +1,36 @@
+package exec_07_06_pipe_first_parameter
+
+struct Box { value: i32 }
+methods Box {
+  fn #inc() -> i32 { #value + 1 }
+  fn #add(n: i32) -> i32 { #value + n }
+  fn #combine(a: i32, b: i32) -> i32 { #value + a + b }
+  fn #from(other: Self) -> i32 { #value + other.value }
+}
+struct Holder { callback: i32 -> i32 }
+
+fn simple(first: Box) -> i32 { 3 |> #add }
+fn explicit(first: Box) -> i32 { 3 |> #combine(4) }
+fn boxes(first: Box, subject: Box) -> i32 { subject |> #from }
+fn nested(first: Box) -> i32 { 1 |> #add |> #add }
+fn field(first: Holder) -> i32 { 3 |> #callback }
+fn inner(first: Box) -> i32 {
+  callback := fn(value: Box) -> i32 { 3 |> #add }
+  callback(Box { value: 20 })
+}
+
+fn main() {
+  first := Box { value: 10 }
+  other := Box { value: 100 }
+  print(simple(first))
+  print(explicit(first))
+  print(boxes(first, other))
+  print(nested(first))
+  print(4 |> first.add)
+  print(2 |> first.combine(3))
+  print(other |> (@.inc()))
+  callback := fn(value: Box) -> i32 { #value }
+  print(other |> callback)
+  print(field(Holder { callback: fn(n: i32) -> i32 { n * 2 } }))
+  print(inner(first))
+}

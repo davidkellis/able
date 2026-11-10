@@ -1,0 +1,3 @@
+struct Holder F { work: F }
+fn holder(){dynimport bench.member_provider.{run_loop};Holder{work:run_loop}}
+fn step(count:i64)->i64{dynimport bench.member_consumer.{holder};box:=holder();task:=spawn box.work<bool>(true,count);task.value()or{e=>raise e}}

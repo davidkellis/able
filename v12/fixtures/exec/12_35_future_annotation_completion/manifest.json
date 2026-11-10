@@ -1,0 +1,17 @@
+{
+  "description": "Annotated/aliased Future handles preserve pending captures and void cancellation completion; nil/false task values retain their original meaning.",
+  "executor": "goroutine",
+  "expect": {
+    "stdout": [
+      "true",
+      "true",
+      "0",
+      "after",
+      "17",
+      "true",
+      "false",
+      "true"
+    ],
+    "exit": 0
+  }
+}

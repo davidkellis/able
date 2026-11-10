@@ -1,0 +1,9 @@
+package defs
+interface Lens {
+  fn render(self:Self)->String
+  fn copy(self:Self)->Self {self}
+  fn label<T>(self:Self,value:T)->String {self.render()}
+}
+struct Item {text:String}
+interface Route {fn route(self:Self)->String}
+struct Packet {}

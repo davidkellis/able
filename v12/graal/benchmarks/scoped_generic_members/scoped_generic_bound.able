@@ -1,0 +1,21 @@
+import able.collections.array.{get,set}
+
+fn install()->!i64{
+ provider:=dyn.def_package("bench.scoped_provider")!
+ provider.def("fn make()->Array i64{[0_i64]}")!
+ 0_i64
+}
+
+fn run(count:i64)->i64{
+ dynimport bench.scoped_provider.{make}
+ values:=make();write:=values.set;read:=values.get
+ total:=0_i64;index:=0_i64
+ while index < count{
+  write(0,index)or{err=>raise err}
+  value:=read(0)or{raise "missing element"}
+  total=total.wrapping_add(value)
+  index+=1_i64
+ }
+ total
+}
+fn main(){}

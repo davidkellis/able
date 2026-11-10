@@ -1,0 +1,39 @@
+package array_metadata_fields
+import able.kernel.{Array}
+
+fn width(value:i32)->i32 {value}
+fn length(value:Array i32)->i32 {99}
+fn source()->Array i32 {print("source");[7,11]}
+fn case_0() {
+  values:Array i32:=Array.with_capacity(8)
+  print(width(values.length));print(width(values.capacity))
+  values.push(3);values.push(5)
+  alias:=values
+  print(alias.length);print(values.length());print(values.len())
+  print(values.capacity());print(values.length)
+  values.pop();print(alias.length)
+  values.clear();print(alias.length);print(alias.capacity)
+  bytes:=[1_u8,2_u8];print(bytes.capacity)
+  bits:=[true,false,true];print(bits.capacity)
+  words:=["one","two"];print(words.capacity)
+  print(source().length)
+}
+struct Point {x:i32}
+struct Box {items:?Array i32}
+fn combine(left:i32,right:?i32)->i32 {left+(right or {0})}
+fn case_1() {
+  values:?Array i32:=[3,5]
+  print(combine(7,values?.length))
+  print(combine(11,values?.capacity))
+  values=nil
+  print(combine(13,values?.length))
+  point:?Point:=Point{x:17}
+  print(combine(19,point?.x))
+  point=nil
+  print(combine(23,point?.x))
+  box:?Box:=Box{items:[29,31,37]}
+  print(combine(41,box?.items?.length))
+  box=nil
+  print(combine(43,box?.items?.length))
+}
+fn main() {case_0();case_1()}

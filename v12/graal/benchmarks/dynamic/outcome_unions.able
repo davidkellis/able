@@ -1,0 +1,8 @@
+union Selection T = T | nil
+fn nullable<T>(value:T,present:bool)->?T {if present {value} else {nil}}
+fn explicit<T>(value:?T)->Selection T {value}
+fn restored<T>(value:Selection T)->?T {value}
+fn step(n:i64)->i64 {
+  value:=restored<i64>(explicit<i64>(nullable<i64>(n+1,n%3!=0)))
+  (value or {2_i64})+n
+}

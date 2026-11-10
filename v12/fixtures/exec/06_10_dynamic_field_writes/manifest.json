@@ -1,0 +1,8 @@
+{
+  "description": "Retained function results support unannotated dynamic globals and aliased field mutation across definitions.",
+  "expect": {
+    "stdout": ["8", "13", "13"],
+    "stderr": [],
+    "exit": 0
+  }
+}

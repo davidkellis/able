@@ -1,0 +1,163 @@
+package main
+
+import "able/interpreter-go/pkg/ast"
+
+// A method's result context belongs to the call, not directly to its receiver.
+// If the receiver is an unspecialized factory, infer its nominal arguments from
+// the method's other arguments, then retry the factory in that concrete context.
+func (g *gen) inferMemberReceiver(mem *ast.MemberAccessExpression, call *ast.FunctionCall) (valType, error) {
+	if native, known := g.localDynamicReceiver(mem.Object); known {
+		return native, nil
+	}
+	if g.inDynamicRealm() && g.directDynamicResult(mem.Object) {
+		return fieldValueType(), nil
+	}
+	if want, ok := g.receiverContexts[mem]; ok {
+		return g.inferReceiverExpected(mem.Object, want)
+	}
+	leave := g.withoutValueContext()
+	typ, original := g.inferHandleType(mem.Object)
+	leave()
+	if original == nil {
+		return g.dynamicMemberReceiver(typ, mem, call)
+	}
+	name, ok := mem.Member.(*ast.Identifier)
+	if !ok {
+		return valType{}, original
+	}
+	var owners []valType
+	structure, union := g.receiverFactoryOwner(mem.Object)
+	for method := range methodTargetsNamed(name.Name) {
+		if method.static || method.fn.ID.Name != name.Name || !method.visible() || len(method.fn.Params) == 0 {
+			continue
+		}
+		if (structure != nil || union != nil) && !method.hasGenericOwner(structure, union) {
+			continue
+		}
+		bound := map[string]valType{}
+		sourceParameters := explicitTypeParameters(method.fn.GenericParams)
+		if len(call.TypeArguments) != 0 && len(call.TypeArguments) != len(sourceParameters) {
+			continue
+		}
+		valid := true
+		for i, argument := range call.TypeArguments {
+			value, err := g.typeOf(argument)
+			if err != nil {
+				valid = false
+				break
+			}
+			bound[sourceParameters[i].Name.Name] = value
+		}
+		if !valid {
+			continue
+		}
+		parameters := append([]*ast.GenericParameter(nil), method.ownerParams...)
+		parameters = append(parameters, method.fn.GenericParams...)
+		inferred, err := g.inferMethodTargetArguments(method, 1, parameters, bound, call.Arguments, nil)
+		if err != nil {
+			continue
+		}
+		structs, ifaces, leave := method.enter()
+		owner, err := resolveTypeEnv(method.target, structs, ifaces, inferred)
+		leave()
+		if err != nil {
+			continue
+		}
+		duplicate := false
+		for _, existing := range owners {
+			duplicate = duplicate || existing.same(owner)
+		}
+		if !duplicate {
+			owners = append(owners, owner)
+		}
+	}
+	// Never commit a tentative lambda/factory specialization from an arbitrary
+	// candidate. Ordinary callable selection still validates the unique owner.
+	if len(owners) != 1 {
+		return valType{}, original
+	}
+	typ, err := g.inferReceiverExpected(mem.Object, owners[0])
+	if mem.Safe && err != nil {
+		typ, err = g.inferReceiverExpected(mem.Object, outcomeType(kindOption, owners[0]))
+	}
+	receiver := typ
+	if mem.Safe && typ.kind == kindOption && typ.elem != nil {
+		receiver = *typ.elem
+	}
+	if err != nil || !receiver.same(owners[0]) {
+		return valType{}, original
+	}
+	if _, found, err := g.memberCallable(receiver, name.Name, call.Arguments, call.TypeArguments, mem); err != nil || !found {
+		return valType{}, original
+	}
+	if g.receiverContexts == nil {
+		g.receiverContexts = map[*ast.MemberAccessExpression]valType{}
+	}
+	g.receiverContexts[mem] = typ
+	return typ, nil
+}
+
+func (g *gen) receiverFactoryOwner(expr ast.Expression) (*structTemplate, *unionTemplate) {
+	call, ok := expr.(*ast.FunctionCall)
+	if !ok {
+		return nil, nil
+	}
+	member, ok := call.Callee.(*ast.MemberAccessExpression)
+	if !ok || member.Safe {
+		return nil, nil
+	}
+	owner, ok := member.Object.(*ast.Identifier)
+	if !ok {
+		return nil, nil
+	}
+	if bound, exists := g.lookupBinding(owner.Name); exists && bound.typ.kind != kindDefinition {
+		return nil, nil
+	}
+	if definition, copied := g.definitionFactoryTarget(owner.Name); copied {
+		return definition.structure, definition.union
+	}
+	return factoryNominalOwner(ast.Ty(owner.Name), map[ast.TypeExpression]bool{})
+}
+
+func (g *gen) inferReceiverExpected(expr ast.Expression, want valType) (valType, error) {
+	saved, hinted := g.hint, g.hinted
+	g.hint, g.hinted = want, true
+	defer func() { g.hint, g.hinted = saved, hinted }()
+	return g.inferHandleType(expr)
+}
+
+func (g *gen) emitMemberReceiver(mem *ast.MemberAccessExpression, call *ast.FunctionCall) (valType, error) {
+	if _, err := g.inferMemberReceiver(mem, call); err != nil {
+		return valType{}, err
+	}
+	saved, hinted := g.hint, g.hinted
+	g.hint, g.hinted = g.receiverContexts[mem]
+	defer func() { g.hint, g.hinted = saved, hinted }()
+	want, err := g.inferMemberReceiver(mem, call)
+	if err != nil {
+		return valType{}, err
+	}
+	got, err := g.emitHandle(mem.Object)
+	if err != nil {
+		return valType{}, err
+	}
+	if !got.same(want) {
+		err = g.coerce(got, want, mem.Object)
+	}
+	return want, err
+}
+
+// Keep explicit callables on the Result receiver in the ordinary pool. Only
+// payload-specific runtime calls request a checked projection of that carrier.
+func (g *gen) dynamicMemberReceiver(value valType, mem *ast.MemberAccessExpression, call *ast.FunctionCall) (valType, error) {
+	view := g.dynamicOperandType(value)
+	if view.same(value) {
+		return value, nil
+	}
+	if name, ok := mem.Member.(*ast.Identifier); ok {
+		if _, found, err := g.memberCallable(value, name.Name, call.Arguments, call.TypeArguments, mem); found || err != nil {
+			return value, err
+		}
+	}
+	return view, nil
+}

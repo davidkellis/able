@@ -1,0 +1,12 @@
+fn install()->!void {
+ p:=dyn.def_package("bench.imported_header.owner")!
+ p.def("interface Step{fn advance(self:Self,delta:i64)->i64};struct Counter{n:i64};fn make()->Counter{Counter{n:0_i64}}")!
+ q:=dyn.def_package("bench.imported_header.consumer")!
+ q.def("dynimport bench.imported_header.owner.{Step,Counter,make};impl Step for Counter{fn advance(self:Self,delta:i64)->i64{self.n=self.n.wrapping_add(delta);self.n}};fn compute(count:i64)->i64{counter:=make();total:=0_i64;index:=0_i64;while index<count{total=total.wrapping_add(counter.advance(index) as i64);index+=1_i64};total}")!
+ void
+}
+fn run(count:i64)->i64 {
+ dynimport bench.imported_header.consumer.{compute}
+ compute(count)
+}
+fn main()->void {}

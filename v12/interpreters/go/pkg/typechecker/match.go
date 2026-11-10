@@ -12,11 +12,16 @@ func (c *Checker) checkMatchExpression(env *Environment, expr *ast.MatchExpressi
 	diags = append(diags, subjectDiags...)
 
 	branchTypes := make([]Type, 0, len(expr.Clauses))
+	remaining, knownAlternatives := c.patternCoverageComponents(subjectType)
 	for _, clause := range expr.Clauses {
 		if clause == nil {
 			continue
 		}
 		clauseEnv := env.Extend()
+		patternSubject := subjectType
+		if knownAlternatives && len(remaining) == 1 && c.patternUniversallyIrrefutable(env, clause.Pattern) {
+			patternSubject = remaining[0]
+		}
 		reachable := true
 		if typed, ok := clause.Pattern.(*ast.TypedPattern); ok && typed.TypeAnnotation != nil && subjectType != nil && !isUnknownType(subjectType) {
 			expected := c.resolveTypeReference(typed.TypeAnnotation)
@@ -26,7 +31,7 @@ func (c *Checker) checkMatchExpression(env *Environment, expr *ast.MatchExpressi
 		}
 		if clause.Pattern != nil {
 			if target, ok := clause.Pattern.(ast.AssignmentTarget); ok {
-				diags = append(diags, c.bindPattern(clauseEnv, target, subjectType, true, nil)...)
+				diags = append(diags, c.bindPattern(clauseEnv, target, patternSubject, true, nil)...)
 			}
 		}
 		if clause.Guard != nil {
@@ -39,6 +44,15 @@ func (c *Checker) checkMatchExpression(env *Environment, expr *ast.MatchExpressi
 			bodyType = UnknownType{}
 		}
 		branchTypes = append(branchTypes, bodyType)
+		if knownAlternatives && clause.Guard == nil {
+			uncovered := make([]Type, 0, len(remaining))
+			for _, alternative := range remaining {
+				if !c.patternIrrefutableForType(env, clause.Pattern, alternative) {
+					uncovered = append(uncovered, alternative)
+				}
+			}
+			remaining = uncovered
+		}
 	}
 
 	resultType := mergeBranchTypes(branchTypes)

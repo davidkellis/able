@@ -303,13 +303,18 @@ func (c *declarationCollector) convertGenericParams(params []*ast.GenericParamet
 	}
 	specs := make([]GenericParamSpec, 0, len(params))
 	typeScope := make(map[string]Type, len(params))
+	// Every binder is in scope throughout the parameter list, including bounds
+	// on earlier parameters that mention a later one.
+	for _, param := range params {
+		if param != nil && param.Name != nil {
+			typeScope[param.Name.Name] = TypeParameterType{ParameterName: param.Name.Name}
+		}
+	}
 	for _, param := range params {
 		if param == nil || param.Name == nil {
 			continue
 		}
 		name := param.Name.Name
-		typeParam := TypeParameterType{ParameterName: name}
-		typeScope[name] = typeParam
 
 		constraints := make([]Type, 0, len(param.Constraints))
 		constraintNodes := make([]ast.TypeExpression, 0, len(param.Constraints))
@@ -448,7 +453,7 @@ func (c *declarationCollector) collectInterfaceMethods(def *ast.InterfaceDefinit
 					continue
 				}
 				if len(substitution) > 0 {
-					method = substituteFunctionType(method, substitution)
+					method = substituteFunctionScope(method, substitution)
 				}
 				methods[name] = method
 				if iface.DefaultMethods != nil && iface.DefaultMethods[name] {

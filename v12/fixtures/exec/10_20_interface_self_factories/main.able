@@ -1,0 +1,17 @@
+package exec_10_20_interface_self_factories
+
+interface Labelled for T {fn label(self:T)->String}
+interface Buildable for T {fn make()->Self}
+struct Item {n:i64}
+struct Pair T {first:T,second:T}
+impl Labelled for Item {fn label(self:Self)->String {"item"}}
+impl Buildable for Item {fn make()->Item {Item {n:7}}}
+fn create<T:Buildable>()->T {T.make()}
+fn render_label(value:Labelled)->String {value.label()}
+fn mark(n:i64)->i64 {print(n);n}
+fn main() {
+  item:=Item.make()
+  print(item.n);print(render_label(item));print(create<Item>().n)
+  pair:=Pair {second:mark(2),first:mark(1)}
+  print(pair.first);print(pair.second)
+}

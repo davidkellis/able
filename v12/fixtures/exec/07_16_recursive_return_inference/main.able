@@ -1,0 +1,43 @@
+package exec_07_16_recursive_return_inference
+
+fn factorial(n:i64) {
+  if n <= 1 {1} else {n * factorial(n - 1)}
+}
+
+fn odd(n:i32) {even(n - 1)}
+fn even(n:i32) {
+  if n == 0 {true} else {if n == 1 {false} else {odd(n - 1)}}
+}
+
+fn identity_at<T>(value:T, depth:i32) {
+  if depth == 0 {value} else {identity_at(value, depth - 1)}
+}
+
+fn optional_unit(n:i32) {
+  if n == 0 {return}
+  if n > 0 {optional_unit(n - 1)}
+}
+
+struct Marker {value:i32}
+
+fn reverse(values:Array i32, low:i32, high:i32) {
+  if low >= high {return}
+  saved := ((values[low]) or {err=>raise err}) as i32
+  values[low] = ((values[high]) or {err=>raise err}) as i32
+  values[high] = saved
+  reverse(values,low+1,high-1)
+}
+
+fn main()->void {
+  print(factorial(10_i64))
+  callback:(i64 -> i64):=factorial
+  print(callback(5_i64))
+  print(odd(5));print(even(6))
+  print(identity_at("captured",3));print(identity_at(42_i64,2))
+  print(optional_unit(0));print(optional_unit(2));print(optional_unit(-1))
+  print(identity_at(Marker {value:7},3).value)
+  values := [1,2,3,4]
+  alias := values
+  reverse(values,0,3)
+  for value in alias {print(value)}
+}

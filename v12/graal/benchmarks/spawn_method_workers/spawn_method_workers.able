@@ -1,0 +1,24 @@
+struct Runner {bias:i64,ready:Channel bool,release:Channel bool}
+struct Offset {value:i64}
+methods Runner {
+ fn work<R>(self:Self,callback:fn(i64)->R)->R {
+  self.ready.send(true);self.release.receive()
+  sum:=0_i64;index:=0_i64
+  while index < 25000_i64 {sum+=index;index+=1_i64}
+  callback(sum+self.bias)
+ }
+}
+fn step(count:i64)->i64 {
+ if count < 0_i64 || count > 64_i64 {raise "count out of range"}
+ ready:Channel bool:=Channel.new(count);release:Channel bool:=Channel.new(0)
+ runner:=Runner{bias:3_i64,ready:ready,release:release};offset:=Offset{value:4_i64}
+ tasks:Array (Future i64):=[]
+ index:=0_i64
+ while index < count {tasks.push(spawn runner.work<i64>(fn(value){value+offset.value}));index+=1_i64}
+ index=0_i64
+ while index < count {ready.receive();index+=1_i64}
+ release.close()
+ total:=0_i64
+ for task in tasks {total+=(task.value() or {err=>raise err})}
+ total
+}

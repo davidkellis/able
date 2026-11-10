@@ -1,0 +1,8 @@
+{
+  "description": "Untyped aliases and generic arguments retain Future handles; status observes the completed task",
+  "executor": "goroutine",
+  "expect": {
+    "stdout": ["[future]", "7", "resolved", "text", "pending", "pending", "pending", "released"],
+    "exit": 0
+  }
+}

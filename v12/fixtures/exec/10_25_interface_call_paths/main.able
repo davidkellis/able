@@ -1,0 +1,32 @@
+package main
+import interface_calls.defs.{Item,Left,Right,Tag,Both}
+import interface_calls.a.{make::make_a}
+import interface_calls.b.{make::make_b}
+
+impl Left for Item {
+  fn name(self:Self)->String {"L"}
+  fn choose<T>(self:Self,other:Self,value:T)->Self {other}
+}
+impl Right for Item {fn name(self:Self)->String {"R"}}
+impl Tag for Item {fn tag(self:Self)->String {"consumer"}}
+interface Same {fn same(self:Self,other:Self)->bool}
+impl Same for Item {fn same(self:Self,other:Self)->bool {self.n==other.n}}
+interface Local {fn local(self:Self)->String {self.inherent()}}
+methods Item {fn inherent(self:Self)->String {"inherent"}}
+Named = impl Local for Item {}
+
+fn describe<T:Left>(value:T)->String {Left.describe(value)}
+fn main() {
+  item:=Item {n:7}
+  print(Left.describe(item));print(Right.name(item));print(Left.copy(item).n)
+  print(Left.label(item,false));print(Left.choose(item,Item {n:9},false).n)
+  render:Item->String:=Right.name;print(render(item));print(item |> Left.describe)
+  view:Left:=item;print(Left.describe(view));print(Left.copy(view).name())
+  label:(Left,bool)->String:=Left.label;print(label(view,false));print(describe(item))
+  compare:=item.same;print(compare(item));print(compare(Item {n:9}))
+  print(Named.local(item))
+  a:=make_a();b:=make_b()
+  print(a.name());print(b.name());print(a.tag());print(b.tag())
+  print(a.copy().name());print(b.copy().tag())
+  print(a.label(false));print(b.label(1));print(Both.label(a,1));print(Left.name(a))
+}

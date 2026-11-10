@@ -1,0 +1,5 @@
+fn step(n:i64)->i64 {
+  dynimport bench.width.{value}
+  text := `${value(n)}`
+  n + (text.len_bytes() as i64)
+}

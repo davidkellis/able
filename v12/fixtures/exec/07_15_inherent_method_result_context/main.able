@@ -1,0 +1,20 @@
+package exec_07_15_inherent_method_result_context
+
+struct Parcel T {items:Array T}
+struct Maker T {value:T}
+methods Maker T {
+ fn make<U>(self:Self,items:Array U)->Parcel U {Parcel U {items:items}}
+ fn empty<U>(self:Self)->Parcel U {Parcel U {items:[]}}
+ fn transform<U>(self:Self,apply:T->U)->Parcel U {Parcel U {items:[apply(self.value)]}}
+}
+struct Factory {}
+methods Factory {fn empty<T>()->Parcel T {Parcel T {items:[]}}}
+fn explicit()->Parcel u8 {return Maker i32 {value:1}.make([])}
+fn implicit()->Parcel u8 {Maker i32 {value:1}.empty()}
+fn callback()->Parcel u8 {Maker i32 {value:1}.transform({value=>255})}
+fn literal()->Parcel u8 {Maker i32 {value:1}.make([1,255])}
+fn static()->Parcel u8 {Factory.empty()}
+fn main() {
+ print(explicit().items.len());print(implicit().items.len());print(callback().items[0])
+ print(literal().items[1]);print(static().items.len())
+}

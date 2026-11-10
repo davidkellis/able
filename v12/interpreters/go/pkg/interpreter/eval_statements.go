@@ -102,6 +102,16 @@ func (i *Interpreter) evaluateStatement(node ast.Statement, env *runtime.Environ
 }
 
 func (i *Interpreter) evaluateBlock(block *ast.BlockExpression, env *runtime.Environment) (runtime.Value, error) {
+	return i.evaluateBlockWithTail(block, env, nil)
+}
+
+func (i *Interpreter) evaluateBlockWithTail(block *ast.BlockExpression, env *runtime.Environment, tail func(ast.Statement, *runtime.Environment) (runtime.Value, error)) (runtime.Value, error) {
+	evaluate := func(index int, scope *runtime.Environment) (runtime.Value, error) {
+		if tail != nil && index == len(block.Body)-1 {
+			return tail(block.Body[index], scope)
+		}
+		return i.evaluateStatement(block.Body[index], scope)
+	}
 	payload := payloadFromState(i.runtimeDataFromEnv(env))
 	scopeCapacity := blockLocalBindingCapacity(block)
 	if payload == nil {
@@ -110,8 +120,8 @@ func (i *Interpreter) evaluateBlock(block *ast.BlockExpression, env *runtime.Env
 			defer i.releaseTransientRuntimeScopeEnv(scope)
 		}
 		var result runtime.Value = runtime.VoidValue{}
-		for _, stmt := range block.Body {
-			val, err := i.evaluateStatement(stmt, scope)
+		for index := range block.Body {
+			val, err := evaluate(index, scope)
 			if err != nil {
 				return nil, err
 			}
@@ -144,13 +154,13 @@ func (i *Interpreter) evaluateBlock(block *ast.BlockExpression, env *runtime.Env
 	result := frame.result
 	idx := frame.index
 	for idx < len(block.Body) {
-		stmt := block.Body[idx]
-		val, err := i.evaluateStatement(stmt, scope)
+		val, err := evaluate(idx, scope)
 		if err != nil {
 			if errors.Is(err, errSerialYield) {
 				nextIdx := idx
 				if !payload.isAwaitBlocked() {
 					nextIdx++
+					result = runtime.VoidValue{}
 				}
 				frame.index = nextIdx
 				frame.result = result
@@ -168,7 +178,7 @@ func (i *Interpreter) evaluateBlock(block *ast.BlockExpression, env *runtime.Env
 
 func (i *Interpreter) evaluateWhileLoop(loop *ast.WhileLoop, env *runtime.Environment) (runtime.Value, error) {
 	for {
-		cond, err := i.evaluateExpression(loop.Condition, env)
+		cond, err := i.evaluateTruthOperand(loop.Condition, env)
 		if err != nil {
 			return nil, err
 		}
@@ -255,12 +265,6 @@ func (i *Interpreter) evaluateForLoop(loop *ast.ForLoop, env *runtime.Environmen
 	}
 	baseEnv := runtime.NewEnvironment(env)
 	switch it := iterable.(type) {
-	case *runtime.ArrayValue:
-		state, err := i.ensureArrayState(it, 0)
-		if err != nil {
-			return nil, err
-		}
-		return i.iterateStaticValues(loop, baseEnv, state.Values)
 	case *runtime.IteratorValue:
 		return i.iterateDynamicIterator(loop, baseEnv, it)
 	default:
@@ -272,24 +276,15 @@ func (i *Interpreter) evaluateForLoop(loop *ast.ForLoop, env *runtime.Environmen
 	}
 }
 
-func (i *Interpreter) iterateStaticValues(loop *ast.ForLoop, baseEnv *runtime.Environment, values []runtime.Value) (runtime.Value, error) {
-	for _, el := range values {
-		val, continueLoop, err := i.runForLoopBody(loop, baseEnv, el)
-		if err != nil {
-			return nil, err
-		}
-		if !continueLoop {
-			return val, nil
-		}
-	}
-	return runtime.VoidValue{}, nil
-}
-
-func (i *Interpreter) iterateDynamicIterator(loop *ast.ForLoop, baseEnv *runtime.Environment, iterator *runtime.IteratorValue) (runtime.Value, error) {
+func (i *Interpreter) iterateDynamicIterator(loop *ast.ForLoop, baseEnv *runtime.Environment, iterator *runtime.IteratorValue) (value runtime.Value, err error) {
 	if iterator == nil {
 		return nil, fmt.Errorf("iterator is nil")
 	}
-	defer iterator.Close()
+	defer func() {
+		if closeErr := iterator.CloseWithError(); closeErr != nil {
+			value, err = nil, closeErr
+		}
+	}()
 	for {
 		value, done, err := iterator.Next()
 		if err != nil {
@@ -471,13 +466,14 @@ func (i *Interpreter) adaptIteratorValue(candidate runtime.Value, env *runtime.E
 		}
 		return res, false, nil
 	}
-	var closer func()
+	var closer func() error
 	if closeVal != nil {
-		closer = func() {
-			_, _ = i.CallFunction(closeVal, nil)
+		closer = func() error {
+			_, err := i.CallFunction(closeVal, nil)
+			return err
 		}
 	}
-	return runtime.NewIteratorValue(step, closer), nil
+	return runtime.NewIteratorValueFromHostDriver(runtime.IteratorHostDriver{Next: step, FinalizeErr: closer}, false), nil
 }
 
 func (i *Interpreter) isIteratorEnd(val runtime.Value) bool {

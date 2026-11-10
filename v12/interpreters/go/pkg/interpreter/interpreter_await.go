@@ -2,6 +2,7 @@ package interpreter
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 
@@ -224,7 +225,7 @@ func (i *Interpreter) awaitWithState(payload *asyncContextPayload, expr *ast.Awa
 	for {
 		winner, err := i.selectReadyAwaitArm(state, env)
 		if err != nil {
-			return nil, err
+			return i.failAwait(payload, expr, state, env, err)
 		}
 		if winner != nil {
 			return i.completeAwait(payload, expr, state, winner, env)
@@ -242,8 +243,7 @@ func (i *Interpreter) awaitWithState(payload *asyncContextPayload, expr *ast.Awa
 		}
 		if state.beginWaiting() {
 			if err := i.registerAwaitState(state, env); err != nil {
-				state.clearWaiting()
-				return nil, err
+				return i.failAwait(payload, expr, state, env, err)
 			}
 		}
 
@@ -278,12 +278,13 @@ func (i *Interpreter) awaitWithState(payload *asyncContextPayload, expr *ast.Awa
 		}
 		i.markUnblocked(handle)
 		payload.setAwaitBlocked(false)
-		i.clearAwaitRegistrations(state, env)
-		state.clearWaiting()
+		// Readiness may depend on the registration itself (rendezvous arms).
+		// Keep it until the next probe; refresh only if that probe misses.
+		state.markWakePending()
 	}
 }
 
-func (i *Interpreter) collectAwaitArms(iterable runtime.Value, env *runtime.Environment) ([]*awaitArmState, error) {
+func (i *Interpreter) collectAwaitArms(iterable runtime.Value, env *runtime.Environment) (arms []*awaitArmState, err error) {
 	if arr, err := i.toArrayValue(iterable); err == nil {
 		state, err := i.ensureArrayState(arr, 0)
 		if err != nil {
@@ -302,8 +303,12 @@ func (i *Interpreter) collectAwaitArms(iterable runtime.Value, env *runtime.Envi
 	if err != nil {
 		return nil, fmt.Errorf("await requires an Iterable of Awaitable values: %w", err)
 	}
-	defer iter.Close()
-	arms := make([]*awaitArmState, 0)
+	defer func() {
+		if closeErr := iter.CloseWithError(); closeErr != nil {
+			arms, err = nil, closeErr
+		}
+	}()
+	arms = make([]*awaitArmState, 0)
 	for {
 		val, done, stepErr := iter.Next()
 		if stepErr != nil {
@@ -387,7 +392,7 @@ func (i *Interpreter) completeAwait(payload *asyncContextPayload, expr *ast.Awai
 	}
 	result, err := i.invokeAwaitableMethod(winner.awaitable, "commit", nil, env)
 	if err != nil {
-		return nil, err
+		return i.failAwait(payload, expr, state, env, err)
 	}
 	i.cleanupAwaitState(payload, expr, state, env)
 	payload.setAwaitBlocked(false)
@@ -395,6 +400,15 @@ func (i *Interpreter) completeAwait(payload *asyncContextPayload, expr *ast.Awai
 		return runtime.NilValue{}, nil
 	}
 	return result, nil
+}
+
+func (i *Interpreter) failAwait(payload *asyncContextPayload, expr *ast.AwaitExpression, state *awaitEvalState, env *runtime.Environment, err error) (runtime.Value, error) {
+	// A cooperative suspension retains the iterable snapshot and the winning
+	// registration. Every terminal failure releases them before rescue/retry.
+	if !errors.Is(err, errSerialYield) {
+		i.cleanupAwaitState(payload, expr, state, env)
+	}
+	return nil, err
 }
 
 func (i *Interpreter) cleanupAwaitState(payload *asyncContextPayload, expr *ast.AwaitExpression, state *awaitEvalState, env *runtime.Environment) {
@@ -406,10 +420,9 @@ func (i *Interpreter) cleanupAwaitState(payload *asyncContextPayload, expr *ast.
 	}
 }
 
-// clearAwaitRegistrations discards registrations after a wake as well as at
-// final cleanup. A wake only says that the awaitable should be checked again;
-// another task can win it before this task commits, in which case its old
-// registration cannot be reused for the next wait cycle.
+// clearAwaitRegistrations discards registrations after a woken readiness probe
+// misses, or at final cleanup. Keep them alive through the probe and commit;
+// readiness itself can depend on an active registration.
 func (i *Interpreter) clearAwaitRegistrations(state *awaitEvalState, env *runtime.Environment) {
 	if state == nil {
 		return

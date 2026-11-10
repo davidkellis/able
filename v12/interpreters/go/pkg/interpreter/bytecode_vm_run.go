@@ -138,6 +138,15 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 				if err != nil {
 					return nil, err
 				}
+				val, err = vm.interp.convertBindingAssignment(instr.name, val, vm.env)
+				if err != nil {
+					if message, mismatch := asPatternMismatch(err); mismatch {
+						vm.appendStackValue(runtime.ErrorValue{Message: message})
+						vm.ip++
+						continue
+					}
+					return nil, vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+				}
 				stored := vm.environmentValue(val)
 				vm.markBytecodeArrayOwnershipValueEscaped(stored, bytecodeArrayOwnershipEscapeEnvironment)
 				if !vm.env.AssignExisting(instr.name, stored) {
@@ -146,6 +155,7 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 						vm.interp.registerSymbol(instr.name, stored)
 					}
 				}
+				vm.interp.publishDynamicAssignment(vm.env, instr.name, stored)
 				vm.appendStackValue(val)
 				vm.ip++
 			}
@@ -159,6 +169,10 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 			}
 		case bytecodeOpDup:
 			if err := vm.execDup(); err != nil {
+				return nil, err
+			}
+		case bytecodeOpValueForTruth:
+			if err := vm.execValueForTruth(instr); err != nil {
 				return nil, err
 			}
 		case bytecodeOpPop:
@@ -218,7 +232,13 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 				if instr.operator == "" {
 					return nil, fmt.Errorf("bytecode unary missing operator")
 				}
-				result, err := vm.interp.applyUnaryOperator(instr.operator, operand)
+				if instr.operator == "!" {
+					operand, err = vm.interp.valueForTruth(operand, vm.env)
+				}
+				var result runtime.Value
+				if err == nil {
+					result, err = vm.interp.applyUnaryOperator(instr.operator, operand)
+				}
 				if err != nil {
 					err = vm.interp.wrapStandardRuntimeError(err)
 					if instr.node != nil {
@@ -264,6 +284,10 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 				vm.appendStackValue(result)
 				vm.ip++
 			}
+		case bytecodeOpConvertAssignment:
+			if err := vm.execConvertAssignment(instr); err != nil {
+				return nil, err
+			}
 		case bytecodeOpCast:
 			if err := vm.execCastOpcode(instr); err != nil {
 				return nil, err
@@ -288,9 +312,9 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 			if handled {
 				continue
 			}
-		case bytecodeOpOrElse:
+		case bytecodeOpOrElse, bytecodeOpRescue, bytecodeOpEnsureEnd, bytecodeOpMatch, bytecodeOpBreakpoint:
 			{
-				handled, err := vm.execOrElse(*instr)
+				handled, err := vm.execScopedOutcome(&program, &instructions, &validatedIntConsts, &slotConstIntImmTable, instr)
 				if err != nil {
 					return nil, err
 				}
@@ -300,6 +324,18 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 			}
 		case bytecodeOpSpawn:
 			if err := vm.execSpawn(*instr); err != nil {
+				return nil, err
+			}
+		case bytecodeOpPrepareSpawnCall:
+			if err := vm.execPrepareSpawnCall(*instr); err != nil {
+				return nil, err
+			}
+		case bytecodeOpSpawnPreparedCall:
+			if err := vm.execSpawnPreparedCall(*instr); err != nil {
+				return nil, err
+			}
+		case bytecodeOpSpawnValue:
+			if err := vm.execSpawnValue(*instr); err != nil {
 				return nil, err
 			}
 		case bytecodeOpAwait:
@@ -364,22 +400,6 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 					return nil, fmt.Errorf("bytecode iterator literal expects node")
 				}
 				val, err := vm.runIteratorLiteral(iterExpr, instr.program)
-				if err != nil {
-					return nil, err
-				}
-				if val == nil {
-					val = runtime.NilValue{}
-				}
-				vm.appendStackValue(val)
-				vm.ip++
-			}
-		case bytecodeOpBreakpoint:
-			{
-				breakExpr, ok := instr.node.(*ast.BreakpointExpression)
-				if !ok || breakExpr == nil {
-					return nil, fmt.Errorf("bytecode breakpoint expects node")
-				}
-				val, err := vm.runBreakpointExpression(breakExpr)
 				if err != nil {
 					return nil, err
 				}
@@ -562,7 +582,7 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 				if err := gen.emit(val); err != nil {
 					return nil, err
 				}
-				vm.appendStackValue(runtime.NilValue{})
+				vm.appendStackValue(runtime.VoidValue{})
 				vm.ip++
 			}
 		case bytecodeOpIndexGet:
@@ -644,43 +664,16 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 			if err := vm.execTryFloatUpdatePair(program, instr); err != nil {
 				return nil, err
 			}
+		case bytecodeOpPrepareFieldCall:
+			if err := vm.execPrepareFieldCall(*instr); err != nil {
+				return nil, err
+			}
 		case bytecodeOpMemberAccess:
 			if err := vm.execMemberAccess(*instr); err != nil {
 				return nil, err
 			}
 		case bytecodeOpMemberSet:
 			if err := vm.execMemberSet(*instr); err != nil {
-				return nil, err
-			}
-		case bytecodeOpMatch:
-			{
-				matchExpr, ok := instr.node.(*ast.MatchExpression)
-				if !ok || matchExpr == nil {
-					return nil, fmt.Errorf("bytecode match expects node")
-				}
-				subject, err := vm.pop()
-				if err != nil {
-					return nil, err
-				}
-				val, err := vm.runMatchExpression(matchExpr, subject)
-				if err != nil {
-					err = vm.interp.attachRuntimeContext(err, matchExpr, vm.interp.stateFromEnv(vm.env))
-					if vm.handleLoopSignal(err) {
-						continue
-					}
-					return nil, err
-				}
-				if val == nil {
-					val = runtime.NilValue{}
-				}
-				vm.appendStackValue(val)
-				vm.ip++
-			}
-		case bytecodeOpRescue:
-			if err := vm.execRescue(*instr); err != nil {
-				if vm.handleLoopSignal(err) {
-					continue
-				}
 				return nil, err
 			}
 		case bytecodeOpRaise:
@@ -692,13 +685,6 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 			}
 		case bytecodeOpEnsure:
 			if err := vm.execEnsureStart(*instr); err != nil {
-				return nil, err
-			}
-		case bytecodeOpEnsureEnd:
-			if err := vm.execEnsureEnd(*instr); err != nil {
-				if vm.handleLoopSignal(err) {
-					continue
-				}
 				return nil, err
 			}
 		case bytecodeOpRethrow:

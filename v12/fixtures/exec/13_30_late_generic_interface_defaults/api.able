@@ -1,0 +1,9 @@
+package api
+import late_defaults.defs.{Lens}
+struct Item {value:i64}
+private impl Lens for Item {
+ fn read(self:Self)->i64 {self.value}
+ fn step(self:Self,amount:i64)->i64 {self.value=self.value+amount;self.value}
+}
+original:=Item {value:7}
+fn make()->Lens {original}

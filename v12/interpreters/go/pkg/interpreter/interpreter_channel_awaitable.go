@@ -21,6 +21,7 @@ type channelAwaitRegistration struct {
 	waker  runtime.Value
 	env    *runtime.Environment
 	interp *Interpreter
+	owner  *runtime.FutureValue
 
 	mu        sync.Mutex
 	cancelled bool
@@ -34,12 +35,11 @@ const (
 )
 
 type channelAwaitable struct {
-	interp       *Interpreter
-	handle       int64
-	op           channelAwaitOperation
-	payload      runtime.Value
-	callback     runtime.Value
-	registration *channelAwaitRegistration
+	interp   *Interpreter
+	handle   int64
+	op       channelAwaitOperation
+	payload  runtime.Value
+	callback runtime.Value
 }
 
 func (r *channelAwaitRegistration) cancel() {
@@ -77,7 +77,7 @@ func (r *channelAwaitRegistration) trigger() {
 	r.interp.invokeAwaitWaker(r.waker, r.env)
 }
 
-func (i *Interpreter) addChannelAwaiter(state *channelState, kind channelAwaitKind, waker runtime.Value, env *runtime.Environment) *channelAwaitRegistration {
+func (i *Interpreter) addChannelAwaiter(state *channelState, kind channelAwaitKind, waker runtime.Value, env *runtime.Environment, owner *runtime.FutureValue) *channelAwaitRegistration {
 	if state == nil {
 		return nil
 	}
@@ -87,6 +87,7 @@ func (i *Interpreter) addChannelAwaiter(state *channelState, kind channelAwaitKi
 		waker:  waker,
 		env:    env,
 		interp: i,
+		owner:  owner,
 	}
 	state.mu.Lock()
 	switch kind {
@@ -106,6 +107,10 @@ func (i *Interpreter) addChannelAwaiter(state *channelState, kind channelAwaitKi
 }
 
 func (i *Interpreter) notifyChannelAwaiters(state *channelState, kind channelAwaitKind) {
+	i.notifyChannelAwaitersExceptOwner(state, kind, nil)
+}
+
+func (i *Interpreter) notifyChannelAwaitersExceptOwner(state *channelState, kind channelAwaitKind, owner *runtime.FutureValue) {
 	if state == nil {
 		return
 	}
@@ -123,11 +128,17 @@ func (i *Interpreter) notifyChannelAwaiters(state *channelState, kind channelAwa
 	}
 	state.mu.Unlock()
 	for _, reg := range regs {
-		reg.trigger()
+		if owner == nil || reg.owner != owner {
+			reg.trigger()
+		}
 	}
 }
 
 func (a *channelAwaitable) isReady() (bool, error) {
+	return a.isReadyForOwner(nil)
+}
+
+func (a *channelAwaitable) isReadyForOwner(owner *runtime.FutureValue) (bool, error) {
 	if a == nil || a.interp == nil {
 		return false, fmt.Errorf("awaitable not initialized")
 	}
@@ -138,18 +149,44 @@ func (a *channelAwaitable) isReady() (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	pendingSend := a.interp.pendingSendWaiter(owner)
+	pendingRecv := a.interp.pendingReceiveWaiter(owner)
 	state.mu.Lock()
+	defer state.mu.Unlock()
+	if a.op == channelAwaitOpSend && pendingSend != nil && pendingSend.state == state && pendingSend.delivered {
+		return true, nil
+	}
+	if a.op == channelAwaitOpReceive && pendingRecv != nil && pendingRecv.state == state && pendingRecv.ready {
+		return true, nil
+	}
 	closed := state.closed
 	capacity := state.capacity
-	sendWaiters := state.sendWaiters + len(state.serialSendWaiters)
-	recvWaiters := state.recvWaiters + len(state.serialRecvWaiters)
-	sendAwaiters := len(state.sendAwaiters)
-	recvAwaiters := len(state.recvAwaiters)
+	sendWaiters, recvWaiters := state.sendWaiters, state.recvWaiters
+	for _, waiter := range state.serialSendWaiters {
+		if owner == nil || waiter.handle != owner {
+			sendWaiters++
+		}
+	}
+	for _, waiter := range state.serialRecvWaiters {
+		if owner == nil || waiter.handle != owner {
+			recvWaiters++
+		}
+	}
+	sendAwaiters, recvAwaiters := 0, 0
+	for reg := range state.sendAwaiters {
+		if owner == nil || reg.owner != owner {
+			sendAwaiters++
+		}
+	}
+	for reg := range state.recvAwaiters {
+		if owner == nil || reg.owner != owner {
+			recvAwaiters++
+		}
+	}
 	length := len(state.ch)
 	if serialLen := len(state.serialQueue); serialLen > length {
 		length = serialLen
 	}
-	state.mu.Unlock()
 
 	switch a.op {
 	case channelAwaitOpReceive:
@@ -187,23 +224,27 @@ func (a *channelAwaitable) register(callCtx *runtime.NativeCallContext, waker ru
 	if err != nil {
 		return nil, err
 	}
-	if a.registration != nil {
-		return a.interp.makeAwaitRegistrationValue(a.registration.cancel), nil
+	var env *runtime.Environment
+	if callCtx != nil {
+		env = callCtx.Env
 	}
-	var reg *channelAwaitRegistration
+	owner := a.interp.getFutureHandle(callCtx)
+	kind, peer := channelAwaitSend, channelAwaitRecv
 	if a.op == channelAwaitOpReceive {
-		reg = a.interp.addChannelAwaiter(state, channelAwaitRecv, waker, callCtx.Env)
-	} else {
-		reg = a.interp.addChannelAwaiter(state, channelAwaitSend, waker, callCtx.Env)
+		kind, peer = channelAwaitRecv, channelAwaitSend
 	}
-	a.registration = reg
-	cancelFn := func() {
-		if a.registration != nil {
-			a.registration.cancel()
-			a.registration = nil
-		}
+	reg := a.interp.addChannelAwaiter(state, kind, waker, env, owner)
+	// Installing a rendezvous arm can make another task ready even before
+	// either task enters the channel operation. Arms of one task cannot pair.
+	if state.capacity == 0 {
+		a.interp.notifyChannelAwaitersExceptOwner(state, peer, owner)
 	}
-	return a.interp.makeAwaitRegistrationValue(cancelFn), nil
+	// Close the poll/register window, including closed-channel errors which
+	// the next readiness probe must report through the ordinary await path.
+	if ready, readyErr := a.isReadyForOwner(owner); ready || readyErr != nil {
+		reg.trigger()
+	}
+	return a.interp.makeAwaitRegistrationValue(reg.cancel), nil
 }
 
 func (a *channelAwaitable) commit(callCtx *runtime.NativeCallContext) (runtime.Value, error) {
@@ -247,17 +288,7 @@ func (a *channelAwaitable) toStruct() *runtime.StructInstanceValue {
 		Name:  "Awaitable.is_ready",
 		Arity: 0,
 		Impl: func(callCtx *runtime.NativeCallContext, _ []runtime.Value) (runtime.Value, error) {
-			if callCtx != nil {
-				if payload := payloadFromState(callCtx.State); payload != nil {
-					if pendingSend := a.interp.pendingSendWaiter(payload.handle); pendingSend != nil && pendingSend.delivered {
-						return runtime.BoolValue{Val: true}, nil
-					}
-					if pendingRecv := a.interp.pendingReceiveWaiter(payload.handle); pendingRecv != nil && pendingRecv.ready {
-						return runtime.BoolValue{Val: true}, nil
-					}
-				}
-			}
-			ready, err := a.isReady()
+			ready, err := a.isReadyForOwner(a.interp.getFutureHandle(callCtx))
 			if err != nil {
 				return nil, err
 			}

@@ -1,0 +1,10 @@
+fn doubled<T>(marker:T,value:i64)->i64 {value.wrapping_add(value)}
+fn unchanged<U>(marker:U,value:i64)->i64 {value}
+fn step(n:i64)->i64 {
+ selected:=doubled
+ if n%2_i64!=0_i64 {selected=unchanged}
+ if n==0_i64 {
+  if selected("x",3_i64)!=6_i64 {return -1_i64}
+ }
+ selected(n,n)
+}

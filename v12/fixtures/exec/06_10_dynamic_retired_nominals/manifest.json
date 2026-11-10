@@ -1,0 +1,35 @@
+{
+  "description": "Retained dynamic global locations preserve nominal generations and shared aliases after type replacement",
+  "expect": {
+    "stdout": [
+      "7",
+      "7",
+      "new",
+      "19",
+      "19",
+      "19",
+      "19",
+      "true",
+      "33",
+      "13",
+      "39",
+      "20",
+      "23",
+      "26",
+      "7",
+      "old",
+      "29",
+      "29",
+      "old",
+      "31",
+      "37",
+      "37",
+      "failed",
+      "41",
+      "41",
+      "43"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

@@ -1,0 +1,12 @@
+package exec_07_04_apply_callable_capture
+
+import able.core.interfaces.{Apply}
+interface Other for Self {fn apply(self:Self,value:i32)->i32}
+struct Callable {factor:i32}
+impl Apply i32 i32 for Callable {fn apply(self:Self,value:i32)->i32 {self.factor*value}}
+impl Other for Callable {fn apply(self:Self,value:i32)->i32 {999}}
+struct Holder {callback:Callable}
+fn make()->Callable {print("callee");Callable {factor:5}}
+fn mark()->i32 {print("argument");2}
+fn main(){callable:=Callable {factor:4};print(callable(3));partial:=callable();print(partial(4))
+ holder:=Holder {callback:callable};print(holder.callback(5));print(make()(mark()))}

@@ -1,0 +1,187 @@
+import able.collections.array.*
+
+fn make_i8()->Array i8 {[(-127_i8-1_i8),127_i8]}
+fn check_i8() {
+ values:=make_i8()
+ correct:=values[0]==(-127_i8-1_i8) && values[1]==127_i8
+ alias:=values;alias[1]=(-127_i8-1_i8)
+ correct=correct && values[1]==(-127_i8-1_i8)
+ copy:=values.clone_shallow();copy.reserve(12_i32)
+ copy.write_slot(4_i32,127_i8)
+ correct=correct && copy.len()==5_i32
+ correct=correct && copy.read_slot(4_i32)==127_i8 && values.len()==2_i32
+ copy.push((-127_i8-1_i8));popped:=copy.pop() or {0_i8}
+ correct=correct && popped==(-127_i8-1_i8)
+ values.push_all(copy.slice(0_i32,2_i32))
+ correct=correct && values.len()==4_i32
+ for value in values {correct=correct && value==(-127_i8-1_i8)}
+ values.clear();correct=correct && values.len()==0_i32
+ values.push(127_i8)
+ first:=values.first() or {0_i8};last:=values.last() or {0_i8}
+ correct=correct && first==127_i8 && last==127_i8
+ print(correct)
+}
+
+
+fn make_u8()->Array u8 {[0_u8,255_u8]}
+fn check_u8() {
+ values:=make_u8()
+ correct:=values[0]==0_u8 && values[1]==255_u8
+ alias:=values;alias[1]=0_u8
+ correct=correct && values[1]==0_u8
+ copy:=values.clone_shallow();copy.reserve(12_i32)
+ copy.write_slot(4_i32,255_u8)
+ correct=correct && copy.len()==5_i32
+ correct=correct && copy.read_slot(4_i32)==255_u8 && values.len()==2_i32
+ copy.push(0_u8);popped:=copy.pop() or {0_u8}
+ correct=correct && popped==0_u8
+ values.push_all(copy.slice(0_i32,2_i32))
+ correct=correct && values.len()==4_i32
+ for value in values {correct=correct && value==0_u8}
+ values.clear();correct=correct && values.len()==0_i32
+ values.push(255_u8)
+ first:=values.first() or {0_u8};last:=values.last() or {0_u8}
+ correct=correct && first==255_u8 && last==255_u8
+ print(correct)
+}
+
+
+fn make_i16()->Array i16 {[(-32767_i16-1_i16),32767_i16]}
+fn check_i16() {
+ values:=make_i16()
+ correct:=values[0]==(-32767_i16-1_i16) && values[1]==32767_i16
+ alias:=values;alias[1]=(-32767_i16-1_i16)
+ correct=correct && values[1]==(-32767_i16-1_i16)
+ copy:=values.clone_shallow();copy.reserve(12_i32)
+ copy.write_slot(4_i32,32767_i16)
+ correct=correct && copy.len()==5_i32
+ correct=correct && copy.read_slot(4_i32)==32767_i16 && values.len()==2_i32
+ copy.push((-32767_i16-1_i16));popped:=copy.pop() or {0_i16}
+ correct=correct && popped==(-32767_i16-1_i16)
+ values.push_all(copy.slice(0_i32,2_i32))
+ correct=correct && values.len()==4_i32
+ for value in values {correct=correct && value==(-32767_i16-1_i16)}
+ values.clear();correct=correct && values.len()==0_i32
+ values.push(32767_i16)
+ first:=values.first() or {0_i16};last:=values.last() or {0_i16}
+ correct=correct && first==32767_i16 && last==32767_i16
+ print(correct)
+}
+
+
+fn make_u16()->Array u16 {[0_u16,65535_u16]}
+fn check_u16() {
+ values:=make_u16()
+ correct:=values[0]==0_u16 && values[1]==65535_u16
+ alias:=values;alias[1]=0_u16
+ correct=correct && values[1]==0_u16
+ copy:=values.clone_shallow();copy.reserve(12_i32)
+ copy.write_slot(4_i32,65535_u16)
+ correct=correct && copy.len()==5_i32
+ correct=correct && copy.read_slot(4_i32)==65535_u16 && values.len()==2_i32
+ copy.push(0_u16);popped:=copy.pop() or {0_u16}
+ correct=correct && popped==0_u16
+ values.push_all(copy.slice(0_i32,2_i32))
+ correct=correct && values.len()==4_i32
+ for value in values {correct=correct && value==0_u16}
+ values.clear();correct=correct && values.len()==0_i32
+ values.push(65535_u16)
+ first:=values.first() or {0_u16};last:=values.last() or {0_u16}
+ correct=correct && first==65535_u16 && last==65535_u16
+ print(correct)
+}
+
+
+fn make_i32()->Array i32 {[(-2147483647_i32-1_i32),2147483647_i32]}
+fn check_i32() {
+ values:=make_i32()
+ correct:=values[0]==(-2147483647_i32-1_i32) && values[1]==2147483647_i32
+ alias:=values;alias[1]=(-2147483647_i32-1_i32)
+ correct=correct && values[1]==(-2147483647_i32-1_i32)
+ copy:=values.clone_shallow();copy.reserve(12_i32)
+ copy.write_slot(4_i32,2147483647_i32)
+ correct=correct && copy.len()==5_i32
+ correct=correct && copy.read_slot(4_i32)==2147483647_i32 && values.len()==2_i32
+ copy.push((-2147483647_i32-1_i32));popped:=copy.pop() or {0_i32}
+ correct=correct && popped==(-2147483647_i32-1_i32)
+ values.push_all(copy.slice(0_i32,2_i32))
+ correct=correct && values.len()==4_i32
+ for value in values {correct=correct && value==(-2147483647_i32-1_i32)}
+ values.clear();correct=correct && values.len()==0_i32
+ values.push(2147483647_i32)
+ first:=values.first() or {0_i32};last:=values.last() or {0_i32}
+ correct=correct && first==2147483647_i32 && last==2147483647_i32
+ print(correct)
+}
+
+
+fn make_u32()->Array u32 {[0_u32,4294967295_u32]}
+fn check_u32() {
+ values:=make_u32()
+ correct:=values[0]==0_u32 && values[1]==4294967295_u32
+ alias:=values;alias[1]=0_u32
+ correct=correct && values[1]==0_u32
+ copy:=values.clone_shallow();copy.reserve(12_i32)
+ copy.write_slot(4_i32,4294967295_u32)
+ correct=correct && copy.len()==5_i32
+ correct=correct && copy.read_slot(4_i32)==4294967295_u32 && values.len()==2_i32
+ copy.push(0_u32);popped:=copy.pop() or {0_u32}
+ correct=correct && popped==0_u32
+ values.push_all(copy.slice(0_i32,2_i32))
+ correct=correct && values.len()==4_i32
+ for value in values {correct=correct && value==0_u32}
+ values.clear();correct=correct && values.len()==0_i32
+ values.push(4294967295_u32)
+ first:=values.first() or {0_u32};last:=values.last() or {0_u32}
+ correct=correct && first==4294967295_u32 && last==4294967295_u32
+ print(correct)
+}
+
+
+fn make_i64()->Array i64 {[(-9223372036854775807_i64-1_i64),9223372036854775807_i64]}
+fn check_i64() {
+ values:=make_i64()
+ correct:=values[0]==(-9223372036854775807_i64-1_i64) && values[1]==9223372036854775807_i64
+ alias:=values;alias[1]=(-9223372036854775807_i64-1_i64)
+ correct=correct && values[1]==(-9223372036854775807_i64-1_i64)
+ copy:=values.clone_shallow();copy.reserve(12_i32)
+ copy.write_slot(4_i32,9223372036854775807_i64)
+ correct=correct && copy.len()==5_i32
+ correct=correct && copy.read_slot(4_i32)==9223372036854775807_i64 && values.len()==2_i32
+ copy.push((-9223372036854775807_i64-1_i64));popped:=copy.pop() or {0_i64}
+ correct=correct && popped==(-9223372036854775807_i64-1_i64)
+ values.push_all(copy.slice(0_i32,2_i32))
+ correct=correct && values.len()==4_i32
+ for value in values {correct=correct && value==(-9223372036854775807_i64-1_i64)}
+ values.clear();correct=correct && values.len()==0_i32
+ values.push(9223372036854775807_i64)
+ first:=values.first() or {0_i64};last:=values.last() or {0_i64}
+ correct=correct && first==9223372036854775807_i64 && last==9223372036854775807_i64
+ print(correct)
+}
+
+
+fn make_u64()->Array u64 {[0_u64,18446744073709551615_u64]}
+fn check_u64() {
+ values:=make_u64()
+ correct:=values[0]==0_u64 && values[1]==18446744073709551615_u64
+ alias:=values;alias[1]=0_u64
+ correct=correct && values[1]==0_u64
+ copy:=values.clone_shallow();copy.reserve(12_i32)
+ copy.write_slot(4_i32,18446744073709551615_u64)
+ correct=correct && copy.len()==5_i32
+ correct=correct && copy.read_slot(4_i32)==18446744073709551615_u64 && values.len()==2_i32
+ copy.push(0_u64);popped:=copy.pop() or {0_u64}
+ correct=correct && popped==0_u64
+ values.push_all(copy.slice(0_i32,2_i32))
+ correct=correct && values.len()==4_i32
+ for value in values {correct=correct && value==0_u64}
+ values.clear();correct=correct && values.len()==0_i32
+ values.push(18446744073709551615_u64)
+ first:=values.first() or {0_u64};last:=values.last() or {0_u64}
+ correct=correct && first==18446744073709551615_u64 && last==18446744073709551615_u64
+ print(correct)
+}
+
+
+fn main() {check_i8();check_u8();check_i16();check_u16();check_i32();check_u32();check_i64();check_u64()}

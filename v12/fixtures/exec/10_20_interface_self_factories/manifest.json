@@ -1,0 +1,15 @@
+{
+  "description": "Interface self binders, static factories, generic struct inference, and initializer source order",
+  "expect": {
+    "stdout": [
+      "7",
+      "item",
+      "7",
+      "2",
+      "1",
+      "1",
+      "2"
+    ],
+    "exit": 0
+  }
+}

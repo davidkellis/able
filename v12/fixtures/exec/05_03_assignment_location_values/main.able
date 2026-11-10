@@ -1,0 +1,60 @@
+interface Index Key Value { fn get(self: Self, key: Key) -> !Value }
+interface IndexMut Key Value { fn set(self: Self, key: Key, value: Value) -> !void }
+union Value = i32 | String
+struct Slot { value: Value }
+struct Problem { code: i32 }
+impl Error for Problem {
+  fn message(self: Self) -> String { "denied" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+struct Box { value: Value }
+impl Index i32 Value for Box {
+  fn get(self: Self, key: i32) -> !Value {
+    print("getter should not run")
+    self.value
+  }
+}
+impl IndexMut i32 Value for Box {
+  fn set(self: Self, key: i32, value: Value) -> !void {
+    if key < 0 { return Problem { code: key } }
+    self.value = value
+    return void
+  }
+}
+interface Named { fn name(self: Self) -> String }
+struct NamedValue { n: i32 }
+impl Named for NamedValue { fn name(self: Self) -> String { "named" } }
+fn take(n: i32) -> i32 { n + 1 }
+fn update(slot: Slot) -> i32 { assigned := (#value = 7); take(assigned) }
+fn main() {
+  slot := Slot { value: 0 }
+  field_assigned := (slot.value = 7)
+  print(take(field_assigned))
+  print(update(slot))
+  hits := 0
+  receiver := fn() -> Slot { hits += 1; slot }
+  rhs := fn() -> i32 { print(hits); 9 }
+  field_once := (receiver().value = rhs())
+  print(take(field_once))
+  print(hits)
+  xs: Array Value := [0]
+  indexed := (xs[0] = 11)
+  print(take(indexed!))
+  failed := (xs[2] = 13)
+  print(!failed)
+  print(xs[0]! match { case n: i32 => n, case _ => -1 })
+  ys: Array Value := [0]
+  address := fn() -> Array Value { hits += 1; ys }
+  once := (address()[0] = rhs())
+  print(take(once!))
+  print(hits)
+  box := Box { value: 0 }
+  protocol := (box[0] = 17)
+  print(take(protocol!))
+  denied := (box[-3] = 19)
+  denied match { case problem: Problem => print(problem.code), case _ => print("bad") }
+  print(box.value match { case n: i32 => n, case _ => -1 })
+  typed: Named := NamedValue { n: 0 }
+  assigned := (typed = NamedValue { n: 23 })
+  assigned match { case concrete: NamedValue => print(concrete.n), case _ => print("bad") }
+}

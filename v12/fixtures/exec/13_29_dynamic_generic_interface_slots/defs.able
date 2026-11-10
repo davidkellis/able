@@ -1,0 +1,7 @@
+package defs
+interface Lens {
+ fn render(self:Self)->String
+ fn copy(self:Self)->Self {self}
+ fn label<U>(self:Self,value:U)->String {"wrong-default"}
+}
+struct Item {text:String}

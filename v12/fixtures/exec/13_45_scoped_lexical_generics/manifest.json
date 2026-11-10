@@ -1,0 +1,8 @@
+{
+  "description": "Captured lexical generic UFCS on runtime-created arrays retains inference, shared cells, false results and caller-prepared tasks",
+  "expect": {
+    "stdout": ["11", "text", "false", "13", "4", "17", "5", "2"],
+    "stderr": [],
+    "exit": 0
+  }
+}

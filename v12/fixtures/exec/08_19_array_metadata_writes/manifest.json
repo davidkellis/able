@@ -1,0 +1,30 @@
+{
+  "description": "Kernel Array length/capacity writes preserve aliasing, converted results, RHS/receiver order, source iterator length snapshots, nullable growth and rejected-write atomicity",
+  "expect": {
+    "stdout": [
+      "rhs",
+      "receiver",
+      "1",
+      "1",
+      "7",
+      "9",
+      "16",
+      "0",
+      "16",
+      "7",
+      "3",
+      "13",
+      "17",
+      "3",
+      "4",
+      "nil",
+      "nil",
+      "nil",
+      "array length must be a non-negative integer",
+      "3",
+      "array capacity must be a non-negative integer",
+      "16"
+    ],
+    "exit": 0
+  }
+}

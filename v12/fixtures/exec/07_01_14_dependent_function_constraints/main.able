@@ -1,0 +1,21 @@
+interface Add Rhs Output { fn add(self: Self, rhs: Rhs) -> Output }
+struct Box { value: i32 }
+struct Projector {}
+impl Add Box Box for Box {
+  fn add(self: Self, rhs: Box) -> Box { Box { value: self.value + rhs.value } }
+}
+impl Add i32 String for Projector {
+  fn add(self: Self, rhs: i32) -> String { "mixed" }
+}
+
+type T = String
+fn combine<T: Add T T>(lhs: T, rhs: T) -> T { lhs + rhs }
+fn forward<T: Add U V, U, V>(lhs: T, rhs: U) -> V { lhs + rhs }
+fn where_bound<T, U, V>(lhs: T, rhs: U) -> V where T: Add U V { lhs + rhs }
+
+fn main() {
+  print(combine(Box { value: 3 }, Box { value: 4 }).value)
+  print(forward<Projector, i32, String>(Projector {}, 4))
+  result: String := where_bound(Projector {}, 4)
+  print(result)
+}

@@ -98,6 +98,7 @@ func (i *Interpreter) collectPatternBindings(pattern ast.Pattern, value runtime.
 		}
 		return bindings, nil
 	case *ast.StructPattern:
+		value = unwrapInterfaceValue(value)
 		if errVal, ok := value.(runtime.ErrorValue); ok {
 			value = i.errorValueToStructInstance(errVal)
 		}
@@ -115,11 +116,8 @@ func (i *Interpreter) collectPatternBindings(pattern ast.Pattern, value runtime.
 		if !ok {
 			return bindings, patternMismatchError{message: "Cannot destructure non-struct value"}
 		}
-		if p.StructType != nil {
-			def := structVal.Definition
-			if def == nil || def.Node == nil || def.Node.ID == nil || def.Node.ID.Name != p.StructType.Name {
-				return bindings, patternMismatchError{message: "Struct type mismatch in destructuring"}
-			}
+		if !i.structPatternTypeMatches(p, structVal, env) {
+			return bindings, patternMismatchError{message: "Struct type mismatch in destructuring"}
 		}
 		if structVal.Positional != nil && !structUsesNamedFieldStorage(structVal) {
 			if len(p.Fields) != len(structVal.Positional) {
@@ -234,17 +232,7 @@ func (i *Interpreter) collectPatternBindings(pattern ast.Pattern, value runtime.
 		}
 		return bindings, nil
 	case *ast.TypedPattern:
-		typeExpr := i.canonicalizeTypeExpressionCached(p.TypeAnnotation, env, i.typeExpressionReferencesAliasCached(p.TypeAnnotation))
-		if !i.matchesType(typeExpr, value) {
-			expected := typeExpressionToString(typeExpr)
-			actualExpr := i.typeExpressionFromValue(value)
-			actual := value.Kind().String()
-			if actualExpr != nil {
-				actual = typeExpressionToString(actualExpr)
-			}
-			return bindings, patternMismatchError{message: fmt.Sprintf("Typed pattern mismatch in assignment: expected %s, got %s", expected, actual)}
-		}
-		coerced, err := i.coerceValueToTypeInEnv(typeExpr, value, env)
+		coerced, err := i.assignmentTypedPatternValue(p.TypeAnnotation, value, env)
 		if err != nil {
 			return bindings, err
 		}
@@ -295,6 +283,7 @@ func (i *Interpreter) matchPatternIntoClauseEnv(pattern ast.Pattern, value runti
 		}
 		return matchEnv, nil
 	case *ast.StructPattern:
+		value = unwrapInterfaceValue(value)
 		if errVal, ok := value.(runtime.ErrorValue); ok {
 			value = i.errorValueToStructInstance(errVal)
 		}
@@ -312,11 +301,8 @@ func (i *Interpreter) matchPatternIntoClauseEnv(pattern ast.Pattern, value runti
 		if !ok {
 			return nil, patternMismatchError{message: "Cannot destructure non-struct value"}
 		}
-		if p.StructType != nil {
-			def := structVal.Definition
-			if def == nil || def.Node == nil || def.Node.ID == nil || def.Node.ID.Name != p.StructType.Name {
-				return nil, patternMismatchError{message: "Struct type mismatch in destructuring"}
-			}
+		if !i.structPatternTypeMatches(p, structVal, base) {
+			return nil, patternMismatchError{message: "Struct type mismatch in destructuring"}
 		}
 		if structVal.Positional != nil && !structUsesNamedFieldStorage(structVal) {
 			if len(p.Fields) != len(structVal.Positional) {
@@ -429,17 +415,7 @@ func (i *Interpreter) matchPatternIntoClauseEnv(pattern ast.Pattern, value runti
 		}
 		return matchEnv, nil
 	case *ast.TypedPattern:
-		typeExpr := i.canonicalizeTypeExpressionCached(p.TypeAnnotation, base, i.typeExpressionReferencesAliasCached(p.TypeAnnotation))
-		if !i.matchesType(typeExpr, value) {
-			expected := typeExpressionToString(typeExpr)
-			actualExpr := i.typeExpressionFromValue(value)
-			actual := value.Kind().String()
-			if actualExpr != nil {
-				actual = typeExpressionToString(actualExpr)
-			}
-			return nil, patternMismatchError{message: fmt.Sprintf("Typed pattern mismatch in assignment: expected %s, got %s", expected, actual)}
-		}
-		coerced, err := i.coerceValueToTypeInEnv(typeExpr, value, base)
+		coerced, err := i.assignmentTypedPatternValue(p.TypeAnnotation, value, base)
 		if err != nil {
 			return nil, err
 		}
@@ -447,50 +423,6 @@ func (i *Interpreter) matchPatternIntoClauseEnv(pattern ast.Pattern, value runti
 	default:
 		return nil, fmt.Errorf("unsupported pattern %s", pattern.NodeType())
 	}
-}
-
-func (i *Interpreter) assignPatternExpression(pattern ast.Pattern, value runtime.Value, env *runtime.Environment, op ast.AssignmentOperator) (runtime.Value, error) {
-	if pattern == nil {
-		return nil, fmt.Errorf("missing assignment pattern")
-	}
-	if env == nil {
-		return nil, fmt.Errorf("missing assignment environment")
-	}
-	switch op {
-	case ast.AssignmentDeclare, ast.AssignmentAssign:
-	default:
-		return nil, fmt.Errorf("unsupported assignment operator %s", op)
-	}
-	var intent *bindingIntent
-	isDeclaration := op == ast.AssignmentDeclare
-	if isDeclaration {
-		newNames, hasAny := analyzePatternDeclarationNames(env, pattern)
-		if !hasAny || len(newNames) == 0 {
-			return nil, fmt.Errorf(":= requires at least one new binding")
-		}
-		intent = &bindingIntent{declarationNames: newNames}
-	} else {
-		intent = &bindingIntent{allowFallback: true}
-	}
-	var inline [inlinePatternBindingStorage]patternBinding
-	bindings := inline[:0]
-	var err error
-	bindings, err = i.collectPatternBindings(pattern, value, env, bindings)
-	if err != nil {
-		if msg, ok := asPatternMismatch(err); ok {
-			return runtime.ErrorValue{Message: msg}, nil
-		}
-		return nil, err
-	}
-	for _, binding := range bindings {
-		if err := declareOrAssign(env, binding.Name, binding.Value, isDeclaration, intent); err != nil {
-			return nil, err
-		}
-	}
-	if value == nil {
-		value = runtime.NilValue{}
-	}
-	return value, nil
 }
 
 func (i *Interpreter) assignPatternForLoop(pattern ast.Pattern, value runtime.Value, env *runtime.Environment) (runtime.Value, error) {
@@ -513,10 +445,10 @@ func (i *Interpreter) assignPatternForLoop(pattern ast.Pattern, value runtime.Va
 	if len(bindings) > 0 {
 		env.DefineWithoutMergeBindings(bindings)
 	}
-	if value == nil {
-		value = runtime.NilValue{}
-	}
-	return value, nil
+	i.rememberPatternBindingTypes(pattern, env)
+	// This helper returns binding status, not the bound element: an Error is
+	// a valid element and must not be mistaken for a pattern mismatch.
+	return runtime.VoidValue{}, nil
 }
 
 func (i *Interpreter) assignPattern(
@@ -548,6 +480,7 @@ func (i *Interpreter) assignPattern(
 		}
 		return nil
 	case *ast.StructPattern:
+		value = unwrapInterfaceValue(value)
 		switch value.(type) {
 		case runtime.IteratorEndValue, *runtime.IteratorEndValue:
 			if p.StructType != nil && p.StructType.Name == "IteratorEnd" && len(p.Fields) == 0 {
@@ -565,11 +498,8 @@ func (i *Interpreter) assignPattern(
 		if !ok {
 			return fmt.Errorf("Cannot destructure non-struct value")
 		}
-		if p.StructType != nil {
-			def := structVal.Definition
-			if def == nil || def.Node == nil || def.Node.ID == nil || def.Node.ID.Name != p.StructType.Name {
-				return fmt.Errorf("Struct type mismatch in destructuring")
-			}
+		if !i.structPatternTypeMatches(p, structVal, env) {
+			return fmt.Errorf("Struct type mismatch in destructuring")
 		}
 		if structVal.Positional != nil && !structUsesNamedFieldStorage(structVal) {
 			if len(p.Fields) != len(structVal.Positional) {
@@ -682,21 +612,15 @@ func (i *Interpreter) assignPattern(
 		}
 		return nil
 	case *ast.TypedPattern:
-		typeExpr := i.canonicalizeTypeExpressionCached(p.TypeAnnotation, env, i.typeExpressionReferencesAliasCached(p.TypeAnnotation))
-		if !i.matchesType(typeExpr, value) {
-			expected := typeExpressionToString(typeExpr)
-			actualExpr := i.typeExpressionFromValue(value)
-			actual := value.Kind().String()
-			if actualExpr != nil {
-				actual = typeExpressionToString(actualExpr)
-			}
-			return fmt.Errorf("Typed pattern mismatch in assignment: expected %s, got %s", expected, actual)
-		}
-		coerced, err := i.coerceValueToTypeInEnv(typeExpr, value, env)
+		coerced, err := i.assignmentTypedPatternValue(p.TypeAnnotation, value, env)
 		if err != nil {
 			return err
 		}
-		return i.assignPattern(p.Pattern, coerced, env, isDeclaration, intent)
+		if err := i.assignPattern(p.Pattern, coerced, env, isDeclaration, intent); err != nil {
+			return err
+		}
+		i.rememberPatternBindingTypes(p, env)
+		return nil
 	default:
 		return fmt.Errorf("unsupported pattern %s", pattern.NodeType())
 	}
@@ -786,6 +710,7 @@ func (i *Interpreter) matchPatternFastWithScopeReuse(pattern ast.Pattern, value 
 		}
 		return bindinglessPatternEnv(base, reuseBaseForBindingless, scopeCapacity), true, true
 	case *ast.StructPattern:
+		value = unwrapInterfaceValue(value)
 		if zeroFieldStructPatternMatchesValue(p, value) {
 			return bindinglessPatternEnv(base, reuseBaseForBindingless, scopeCapacity), true, true
 		}
@@ -811,10 +736,26 @@ func (i *Interpreter) matchTypedPatternValue(typeExpr ast.TypeExpression, value 
 
 func (i *Interpreter) matchTypedPatternValueInEnv(typeExpr ast.TypeExpression, value runtime.Value, env *runtime.Environment) (runtime.Value, bool) {
 	typeExpr = i.canonicalizeTypeExpressionCached(typeExpr, env, i.typeExpressionReferencesAliasCached(typeExpr))
-	if coerced, ok := matchTypedPatternExactPrimitive(typeExpr, value); ok {
+	// Concrete typed patterns inspect an existential's payload; interface
+	// patterns below retain the captured implementation dictionary.
+	underlying := unwrapInterfaceValue(value)
+	if cachedSimpleTypeName(typeExpr) == "void" {
+		switch unit := underlying.(type) {
+		case runtime.VoidValue:
+			return unit, true
+		case *runtime.VoidValue:
+			return unit, unit != nil
+		default:
+			return nil, false
+		}
+	}
+	if !numericPatternAllowed(typeExpr, underlying) {
+		return nil, false
+	}
+	if coerced, ok := matchTypedPatternExactPrimitive(typeExpr, underlying); ok {
 		return coerced, true
 	}
-	if coerced, ok := matchTypedPatternExactNamedStruct(typeExpr, value); ok {
+	if coerced, ok := matchTypedPatternExactNamedStruct(typeExpr, underlying); ok {
 		return coerced, true
 	}
 	if coerced, ok, err := i.tryFastSimpleTypeCoercion(typeExpr, value); ok {
@@ -829,7 +770,13 @@ func (i *Interpreter) matchTypedPatternValueInEnv(typeExpr ast.TypeExpression, v
 		}
 		return bytecodeStackSnapshotValue(value), true
 	}
-	if !i.matchesType(typeExpr, value) {
+	// Interface proofs are selected in the binding's lexical package. The
+	// legacy unscoped type predicate cannot choose that dictionary.
+	if info, ok := parseTypeExpression(typeExpr); ok && info.name != "Error" && i.interfaces[i.canonicalInterfaceName(info.name)] != nil {
+		coerced, err := i.coerceValueToTypeInEnv(typeExpr, value, env)
+		return coerced, err == nil
+	}
+	if !i.patternTypeMatches(typeExpr, value) {
 		return nil, false
 	}
 	coerced, err := i.coerceValueToTypeInEnv(typeExpr, value, env)

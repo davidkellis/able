@@ -1,0 +1,37 @@
+import able.fs
+import able.io.{read_all,write_all,close,IOError}
+import able.io.temp
+
+fn check(path:String,chunk:?i32)->bool {
+  handle:=fs.open(path,fs.read_only(),nil)
+  bytes:=read_all(handle,chunk) ensure {close(handle)}
+  if bytes.len()!=513 {return false}
+  for index in 0...513 {
+    if (bytes[index] or {err=>raise err})!=((index%256) as u8) {return false}
+  }
+  true
+}
+
+fn main()->void {
+  file:=temp.file("able-read-all-chunks-")
+  do {
+    data:Array u8:=[]
+    for index in 0...513 {data.push((index%256) as u8)}
+    write_all(file.handle,data)
+    close(file.handle)
+    print(check(file.path,1))
+    print(check(file.path,2))
+    print(check(file.path,7))
+    print(check(file.path,4096))
+    print(check(file.path,nil))
+    print(check(file.path,0))
+    print(check(file.path,-3))
+    empty:=fs.open(file.path,fs.write_only(true,true),nil)
+    close(empty)
+    reader:=fs.open(file.path,fs.read_only(),nil)
+    print((read_all(reader,3) ensure {close(reader)}).len())
+    do {read_all(reader,3);print("unexpected success")} rescue {
+      case _:IOError=>print("closed")
+    }
+  } ensure {temp.cleanup(file)}
+}

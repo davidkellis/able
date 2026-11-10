@@ -1,0 +1,20 @@
+import able.concurrency.{Channel}
+fn install()->!void {void}
+fn run(count:i64)->i64 {
+ channel:Channel i64:=Channel.new(0)
+ producer:=spawn do {
+  index:=0_i64
+  while index<count {channel.send(index);index+=1_i64}
+  channel.close()
+ }
+ total:=0_i64
+ index:=0_i64
+ while index<count {
+  value:=channel.receive() or {raise "early channel close"}
+  total=total.wrapping_add(value)
+  index+=1_i64
+ }
+ producer.value() or {err=>raise err}
+ total
+}
+fn main()->void {}

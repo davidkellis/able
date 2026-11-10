@@ -12,9 +12,10 @@ import (
 type standardRuntimeErrorKind string
 
 const (
-	standardDivisionByZero  standardRuntimeErrorKind = "DivisionByZeroError"
-	standardOverflow        standardRuntimeErrorKind = "OverflowError"
-	standardShiftOutOfRange standardRuntimeErrorKind = "ShiftOutOfRangeError"
+	standardDivisionByZero   standardRuntimeErrorKind = "DivisionByZeroError"
+	standardOverflow         standardRuntimeErrorKind = "OverflowError"
+	standardShiftOutOfRange  standardRuntimeErrorKind = "ShiftOutOfRangeError"
+	standardNegativeExponent standardRuntimeErrorKind = "NegativeExponentError"
 )
 
 type standardRuntimeError struct {
@@ -35,6 +36,10 @@ func (e standardRuntimeError) Error() string {
 
 func newDivisionByZeroError() error {
 	return standardRuntimeError{kind: standardDivisionByZero, message: "division by zero"}
+}
+
+func newNegativeExponentError() error {
+	return standardRuntimeError{kind: standardNegativeExponent, message: "Negative integer exponent is not supported"}
 }
 
 func (i *Interpreter) StandardDivisionByZeroErrorValue() runtime.ErrorValue {

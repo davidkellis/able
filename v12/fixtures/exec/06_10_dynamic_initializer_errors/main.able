@@ -1,0 +1,14 @@
+package exec_06_10_dynamic_initializer_errors
+
+fn main()->void{
+ p:=dyn.def_package("probe.initializer") or{e=>raise e}
+ p.def("struct Failure{code:i32};impl Error for Failure{fn message(self:Self)->String{\"initializer\"};fn cause(self:Self)->?Error{nil}};problem:=Failure{code:77};fn bad()->i32{raise problem};fn inspect(error:Error)->i32{error match{case failure:Failure=>failure.code,case _=>0}};fn change()->void{problem.code=79}") or{e=>raise e}
+ result:=p.def("new_value:i32:=bad()")
+ dynimport probe.initializer.{inspect,change}
+ failure:Error:=result match{case e:Error=>e,case _=>{raise "missing failure"}}
+ print(inspect(failure))
+ change()
+ print(inspect(failure))
+ print(p.eval("new_value") match{case _:Error=>true,case _=>false})
+ print(p.eval("temp:i32:=bad();temp") or{e=>inspect(e)})
+}

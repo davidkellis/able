@@ -1,0 +1,28 @@
+package exec_13_15_dynimport_scalar_contexts
+
+fn call_text(value: String) -> String {
+  dynimport exec.scalar_contexts.{text}
+  text(value)
+}
+
+fn main() -> void {
+  pkg := dyn.def_package("exec.scalar_contexts") or{err=>raise err}
+  pkg.def("fn text(value:String)->String {value + \"!\"}\nfn flip(value:bool)->bool {!value}\nfn half(value:f32)->f32 {value * 0.5_f32}\nfn twice(value:f64)->f64 {value * 2.0}\nfn notify(value:String)->void {print(value)}") or{err=>raise err}
+  dynimport exec.scalar_contexts.{text, flip, half, twice, notify}
+  named: String := text("typed")
+  flag: bool := flip(true)
+  narrow: f32 := half(1.5_f32)
+  wide: f64 := twice(2.5)
+  print(named)
+  print(flag)
+  print(narrow)
+  print(wide)
+  print(call_text("called"))
+  print(text("formatted"))
+  print(`boolean ${flip(false)}`)
+  notify("effect")
+  print("after")
+  pkg.def("fn text(value:String)->String {\"new:\" + value}") or{err=>raise err}
+  print(call_text("called"))
+  print(`text ${text("formatted")}`)
+}

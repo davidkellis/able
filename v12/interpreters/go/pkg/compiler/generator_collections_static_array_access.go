@@ -250,16 +250,10 @@ func (g *generator) compilePrimitiveMethodIntrinsicCall(
 			fmt.Sprintf("%s := %s", lengthTemp, g.staticArrayLengthExpr(objTemp)),
 		)
 		if !ctx.discardResult {
-			lines = append(lines, fmt.Sprintf("var %s runtime.Value = runtime.NilValue{}", resultTemp))
+			lines = append(lines, fmt.Sprintf("var %s runtime.Value = runtime.VoidValue{}", resultTemp))
 		}
 		lines = append(lines, fmt.Sprintf("if %s < 0 || %s >= %s {", indexTemp, indexTemp, lengthTemp))
-		if ctx.discardResult {
-			transferLines, ok := g.lowerControlTransfer(ctx, g.raiseControlExpr("nil", fmt.Sprintf("__able_error_value(__able_index_error(%s, %s))", indexTemp, lengthTemp)))
-			if !ok {
-				return nil, "", "", false
-			}
-			lines = append(lines, indentLines(transferLines, 1)...)
-		} else {
+		if !ctx.discardResult {
 			lines = append(lines, fmt.Sprintf("\t%s = __able_index_error(%s, %s)", resultTemp, indexTemp, lengthTemp))
 		}
 		lines = append(lines,

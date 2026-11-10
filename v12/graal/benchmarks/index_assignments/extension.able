@@ -1,0 +1,22 @@
+fn known(values:Array i64,count:i64)->i64{
+ failed:=0_i64;i:=0_i64
+ while i < count{
+  result:=(values[i .& 1_i64]="wrong")
+  if result match{case _:Error=>true,case _=>false}{failed+=1_i64}else{raise "write succeeded"}
+  values[i .& 1_i64]=(values[i .& 1_i64] or{err=>raise err})+1_i64
+  i+=1_i64
+ }
+ failed
+}
+fn step(count:i64)->i64{
+ values:=retained();values[0]=0_i64;values[1]=0_i64
+ failed:=0_i64;i:=0_i64
+ while i < count{
+  result:=(values[i .& 1_i64]="wrong")
+  if result match{case _:Error=>true,case _=>false}{failed+=1_i64}else{raise "write succeeded"}
+  values[i .& 1_i64]=(values[i .& 1_i64] or{err=>raise err})+1_i64
+  i+=1_i64
+ }
+ failed+=known(values,count)
+ (values[0] or{err=>raise err})+(values[1] or{err=>raise err})+failed
+}

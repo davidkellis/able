@@ -1,0 +1,9 @@
+{
+  "description": "non-hashable keys produce a rescuable language Error",
+  "expect": {
+    "stdout": [
+      "HashMap key type f64 does not implement Hash.hash"
+    ],
+    "exit": 0
+  }
+}

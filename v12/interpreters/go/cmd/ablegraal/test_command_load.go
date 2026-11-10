@@ -1,0 +1,121 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"able/interpreter-go/internal/moduleenv"
+	"able/interpreter-go/pkg/driver"
+	"able/interpreter-go/pkg/testcli"
+	"able/interpreter-go/pkg/typechecker"
+)
+
+func compileTestCommand(config testcli.Config, files []string, dir string) ([]byte, []string, error) {
+	seen := map[string]bool{}
+	var paths []driver.SearchPath
+	for _, file := range files {
+		resolved, err := moduleenv.EntrySearchPaths(file)
+		if err != nil {
+			return nil, nil, err
+		}
+		for _, path := range resolved {
+			key := filepath.Clean(path.Path)
+			if !seen[key] {
+				seen[key] = true
+				paths = append(paths, path)
+			}
+		}
+	}
+	packages, err := driver.DiscoverPackages(paths, true)
+	if err != nil {
+		return nil, nil, err
+	}
+	selected := map[string]bool{}
+	for _, file := range files {
+		selected[filepath.Clean(file)] = true
+	}
+	found := map[string]bool{}
+	var include []string
+	names := map[string]bool{}
+	for _, pkg := range packages {
+		names[pkg.Name] = true
+		for _, file := range pkg.Files {
+			if selected[filepath.Clean(file)] {
+				include = append(include, pkg.Name)
+				for _, member := range pkg.Files {
+					if selected[filepath.Clean(member)] {
+						found[filepath.Clean(member)] = true
+					}
+				}
+				break
+			}
+		}
+	}
+	for _, file := range files {
+		if !found[filepath.Clean(file)] {
+			return nil, nil, fmt.Errorf("test target was not discovered: %s", file)
+		}
+	}
+	if len(include) == 0 {
+		return nil, nil, fmt.Errorf("test target packages were not discovered")
+	}
+	sort.Strings(include)
+	root := "able_graal_tests_" + strings.ReplaceAll(filepath.Base(dir), "-", "_")
+	for names[root] {
+		root += "_"
+	}
+	if err = os.WriteFile(filepath.Join(dir, "package.yml"), []byte("name: "+root+"\n"), 0600); err != nil {
+		return nil, nil, err
+	}
+	entry := filepath.Join(dir, "runner.able")
+	if err = os.WriteFile(entry, []byte(testCommandSource(config)), 0600); err != nil {
+		return nil, nil, err
+	}
+	paths = append(paths, driver.SearchPath{Path: dir, Kind: driver.RootUser})
+	options := compilerLoadOptions()
+	options.IncludePackages = include
+	load := func() (*driver.Program, error) {
+		loader, e := driver.NewLoader(paths)
+		if e != nil {
+			return nil, e
+		}
+		defer loader.Close()
+		return loader.LoadWithOptions(entry, options)
+	}
+	checked, err := load()
+	if err != nil {
+		return nil, nil, err
+	}
+	result, err := typechecker.NewProgramChecker().Check(checked)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, diagnostic := range result.Diagnostics {
+		fmt.Fprintln(os.Stderr, typechecker.DescribeModuleDiagnostic(diagnostic))
+	}
+	if len(result.Diagnostics) > 0 {
+		return nil, nil, fmt.Errorf("test source checking failed with %d diagnostic(s)", len(result.Diagnostics))
+	}
+	// Lower a separate AST: checker inference must not mutate emitted source.
+	program, err := load()
+	if err != nil {
+		return nil, nil, err
+	}
+	resetCompileState()
+	jar, err := compileLoadedProgram(entry, program)
+	if err != nil {
+		return nil, nil, err
+	}
+	jar, err = withSourceContext(jar, files[0])
+	if err != nil {
+		return nil, nil, err
+	}
+	search := make([]string, 0, len(paths))
+	for _, p := range paths {
+		search = append(search, p.Path)
+	}
+	return jar, search, nil
+}

@@ -1,0 +1,14 @@
+{
+  "description": "Channel constructor element inference follows nullable/result/alias expected types in returns, arguments, fields and globals.",
+  "expect": {
+    "stdout": [
+      "7",
+      "9",
+      "11",
+      "13",
+      "17"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

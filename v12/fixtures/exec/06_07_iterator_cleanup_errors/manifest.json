@@ -1,0 +1,21 @@
+{
+  "description": "Iterator completion is void, raised cleanup failures override exits and preserve Error identity, yielded nil remains a value",
+  "expect": {
+    "stdout": [
+      "117",
+      "117",
+      "117",
+      "117",
+      "1117",
+      "1123",
+      "7",
+      "yield resumed",
+      "1",
+      "17",
+      "true",
+      "nil",
+      "8"
+    ],
+    "exit": 0
+  }
+}

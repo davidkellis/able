@@ -1,0 +1,41 @@
+package exec_11_05_completion_void
+import able.kernel.{Array}
+import able.collections.array
+import able.core.interfaces.{Error,Index,IndexMut}
+import able.core.errors.{IndexError}
+type Completion=!void
+type Explicit=void|Error
+struct Fault{code:i32}
+impl Error for Fault{fn message(self:Self)->String{"fault"};fn cause(self:Self)->?Error{nil}}
+fn define()->!void{p:=dyn.def_package("completion.calls")!;p.def("fn answer()->i32{7}")!;print("defined");void}
+fn update(a:Array ?i32)->Completion{a.set(0,nil)!;print("updated");void}
+fn explicit()->Explicit{void}
+fn pass(e:Error)->Completion{e!;void}
+fn nil_result()->!nil{nil}
+fn nil_alias()->Error|nil{nil_result()!;raise "wrong"}
+fn failed_set(a:Array ?i32)->!void{a.set(99,nil)!;print("wrong setter continuation");void}
+fn failed_def()->!void{p:=dyn.def_package("completion.failure")!;p.def("fn broken(")!;print("wrong definition continuation");void}
+fn assign_nil(a:Array ?i32)->!(?i32){(a[0]=nil)!;print("wrong nil continuation");7}
+fn main()->void{
+ define() or{e=>raise e}
+ p:=dyn.package("completion.calls") or{e=>raise e}
+ print(p.def("fn answer()->i32{9}")==void)
+ p.def("fn other()->i32{11}") or{raise "wrong"}
+ print(p.def("fn broken(") match{case _:Error=>true,case _=>false})
+ a:Array ?i32:=[7];update(a) or{e=>raise e};print(a.set(0,nil)==void)
+ a.set(0,nil) or{raise "wrong"}
+ b:=[true];print(b.set(0,false)==void);print(b.get(0) or{true})
+ a.set(99,nil) or{e=>print(e match{case i:IndexError=>i.index,case _=>0})}
+ print((a[0]=nil) match{case nil=>true,case _=>false})
+ fault:=Fault{code:7};errors:Array Error:=[fault];print(errors.set(0,fault)==void)
+ r:=pass(fault);fault.code=9;print(r match{case e:Fault=>e.code,case _=>0})
+ print((errors[0]=fault) match{case e:Fault=>e.code,case _=>0})
+ explicit() or{raise "wrong"};print(nil_alias() match{case nil=>true,case _=>false})
+ print(false or{true});print(dyn.eval("nil") match{case nil=>true,case _=>false})
+ failed_set(a) or{e=>print(e match{case i:IndexError=>i.index,case _=>0})}
+ print(failed_def() match{case _:Error=>true,case _=>false})
+ a.set(0,7) or{e=>raise e}
+ print(assign_nil(a) match{case nil=>true,case _=>false})
+ print(a.get(0) match{case nil=>true,case _=>false})
+ a.set(99,nil);print("returned failure ignored")
+}

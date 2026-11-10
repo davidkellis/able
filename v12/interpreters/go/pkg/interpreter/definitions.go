@@ -178,6 +178,9 @@ func (i *Interpreter) evaluateFunctionDefinition(def *ast.FunctionDefinition, en
 	if def.ID == nil {
 		return nil, fmt.Errorf("Function definition requires identifier")
 	}
+	if external := i.matchingGoExtern(def, env); external != nil {
+		return i.evaluateExternFunctionBody(external, env)
+	}
 	if err := i.validateGenericConstraints(def); err != nil {
 		return nil, err
 	}
@@ -192,8 +195,7 @@ func (i *Interpreter) evaluateFunctionDefinition(def *ast.FunctionDefinition, en
 			setFunctionBytecodeProgram(fnVal, program)
 		}
 	}
-	i.defineInEnv(env, def.ID.Name, fnVal)
-	i.registerSymbol(def.ID.Name, fnVal)
+	i.bindFunctionDeclaration(env, def.ID.Name, fnVal)
 	return runtime.NilValue{}, nil
 }
 
@@ -344,6 +346,12 @@ func (i *Interpreter) evaluateInterfaceDefinition(def *ast.InterfaceDefinition, 
 		identity = def.ID.Name
 	}
 	ifaceVal := &runtime.InterfaceDefinitionValue{Node: def, Env: env, QualifiedName: identity}
+	// The kernel exports the host's implicit primitive Display capability.
+	// Reuse its identity and dictionary rather than creating a second nominal
+	// interface with no primitive implementations. User interfaces stay local.
+	if identity == "able.kernel.Display" && i.builtinDisplay != nil {
+		ifaceVal = i.builtinDisplay
+	}
 	i.defineInEnv(env, def.ID.Name, ifaceVal)
 	i.RegisterInterfaceDefinition(def.ID.Name, ifaceVal)
 	// A dynamic redefinition replaces the package-qualified definition, as the
@@ -358,7 +366,10 @@ func (i *Interpreter) evaluateImplementationDefinition(def *ast.ImplementationDe
 	if def.InterfaceName == nil {
 		return nil, fmt.Errorf("Implementation requires interface name")
 	}
-	ifaceName := canonicalTypeName(env, def.InterfaceName.Name)
+	ifaceName, ifaceArgs, err := i.implementationInterfaceAlias(def, env)
+	if err != nil {
+		return nil, err
+	}
 	ifaceDef, ok := i.interfaces[ifaceName]
 	if !ok {
 		return nil, fmt.Errorf("Interface '%s' is not defined", ifaceName)
@@ -366,8 +377,10 @@ func (i *Interpreter) evaluateImplementationDefinition(def *ast.ImplementationDe
 	canonicalTarget := canonicalizeTypeExpression(def.TargetType, env, i.typeAliases)
 	canonicalDef := *def
 	canonicalDef.InterfaceName = ast.ID(ifaceName)
+	canonicalDef.InterfaceArgs = ifaceArgs
 	canonicalDef.TargetType = canonicalTarget
-	variants, unionSignatures, err := expandImplementationTargetVariants(canonicalDef.TargetType, i.typeAliases)
+	receiverTarget := implementationReceiverTarget(&canonicalDef, ifaceDef, env)
+	variants, unionSignatures, err := expandImplementationTargetVariants(receiverTarget, i.typeAliases)
 	if err != nil {
 		return nil, err
 	}
@@ -376,7 +389,7 @@ func (i *Interpreter) evaluateImplementationDefinition(def *ast.ImplementationDe
 	}
 	mergedGenerics := i.mergeImplementationGenerics(&canonicalDef, env)
 	methodSet := &runtime.MethodSet{
-		TargetType:    canonicalDef.TargetType,
+		TargetType:    receiverTarget,
 		GenericParams: mergedGenerics,
 		WhereClause:   canonicalDef.WhereClause,
 	}
@@ -430,7 +443,7 @@ func (i *Interpreter) evaluateImplementationDefinition(def *ast.ImplementationDe
 			selfBindings := make(map[string]ast.TypeExpression)
 			i.bindInterfaceSelfPatternBindings(selfBindings, ifaceName, implTarget)
 			i.defineTypeBindingValues(defaultEnv, selfBindings)
-			defaultVal := &runtime.FunctionValue{Declaration: defaultDef, Closure: defaultEnv, MethodPriority: -1, MethodSet: methodSet}
+			defaultVal := &runtime.FunctionValue{Declaration: defaultDef, Closure: defaultEnv, MethodPriority: -1, MethodSet: methodSet, InterfaceDefault: true}
 			if program, err := i.lowerFunctionDefinitionBytecodeWithMethodSetEnv(defaultDef, defaultEnv, methodSet); err != nil {
 				if i.execMode == execModeBytecode {
 					return nil, err
@@ -579,8 +592,7 @@ func (i *Interpreter) evaluateMethodsDefinition(def *ast.MethodsDefinition, env 
 			setFunctionBytecodeProgram(fnVal, program)
 		}
 		mergeFunctionLike(bucket, fn.ID.Name, fnVal)
-		i.defineInEnv(env, exportedName, fnVal)
-		i.registerSymbol(exportedName, fnVal)
+		i.bindFunctionDeclaration(env, exportedName, fnVal)
 	}
 	return runtime.NilValue{}, nil
 }
@@ -766,7 +778,7 @@ func (i *Interpreter) evaluateStructLiteral(lit *ast.StructLiteral, env *runtime
 		if err != nil {
 			return nil, err
 		}
-		if err := i.enforceStructConstraints(structDef, typeArgs, structName); err != nil {
+		if err := i.enforceStructConstraints(structDef, typeArgs, structName, env); err != nil {
 			return nil, err
 		}
 		if structName == "Array" {
@@ -906,7 +918,7 @@ func (i *Interpreter) evaluateStructLiteral(lit *ast.StructLiteral, env *runtime
 			}
 		}
 	}
-	if err := i.enforceStructConstraints(structDef, typeArgs, structName); err != nil {
+	if err := i.enforceStructConstraints(structDef, typeArgs, structName, env); err != nil {
 		return nil, err
 	}
 	if structName == "Array" {
@@ -960,7 +972,7 @@ func (i *Interpreter) inferStructTypeArguments(def *ast.StructDefinition, named 
 	return i.inferStructTypeArgumentsWithSeen(def, named, positional, nil)
 }
 
-func (i *Interpreter) enforceStructConstraints(def *ast.StructDefinition, typeArgs []ast.TypeExpression, structName string) error {
+func (i *Interpreter) enforceStructConstraints(def *ast.StructDefinition, typeArgs []ast.TypeExpression, structName string, callEnvs ...*runtime.Environment) error {
 	if def == nil || len(def.GenericParams) == 0 {
 		return nil
 	}
@@ -972,5 +984,9 @@ func (i *Interpreter) enforceStructConstraints(def *ast.StructDefinition, typeAr
 	if err != nil {
 		return err
 	}
-	return i.enforceConstraintSpecs(constraints, bindings)
+	var env *runtime.Environment
+	if len(callEnvs) > 0 {
+		env = callEnvs[0]
+	}
+	return i.enforceConstraintSpecsForPackage(constraints, bindings, i.packageNameForEnvironment(env))
 }

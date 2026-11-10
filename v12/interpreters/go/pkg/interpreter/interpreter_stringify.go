@@ -226,12 +226,18 @@ func valueToString(val runtime.Value) string {
 		name := "struct"
 		if v.Node != nil && v.Node.ID != nil {
 			name = v.Node.ID.Name
+			if v.Node.Kind == ast.StructKindSingleton {
+				return name + " { }"
+			}
 		}
 		return fmt.Sprintf("<struct %s>", name)
 	case *runtime.StructDefinitionValue:
 		name := "struct"
-		if v.Node != nil && v.Node.ID != nil {
+		if v != nil && v.Node != nil && v.Node.ID != nil {
 			name = v.Node.ID.Name
+			if v.Node.Kind == ast.StructKindSingleton {
+				return name + " { }"
+			}
 		}
 		return fmt.Sprintf("<struct %s>", name)
 	case *runtime.InterfaceDefinitionValue:
@@ -294,6 +300,8 @@ func valueToString(val runtime.Value) string {
 		return v.Message
 	case *runtime.IteratorValue:
 		return "<iterator>"
+	case *runtime.HostHandleValue:
+		return v.Display()
 	case runtime.IteratorEndValue:
 		return "IteratorEnd"
 	case *runtime.IteratorEndValue:
@@ -318,8 +326,24 @@ func structInstanceToString(inst *runtime.StructInstanceValue) string {
 		if structUsesNamedFieldStorage(inst) {
 			def := inst.Definition
 			if def != nil && def.Node != nil && len(def.Node.Fields) == len(inst.Positional) {
+				order := make([]int, len(inst.Positional))
+				for idx := range order {
+					order[idx] = idx
+				}
+				sort.SliceStable(order, func(a, b int) bool {
+					left, right := def.Node.Fields[order[a]], def.Node.Fields[order[b]]
+					var leftName, rightName string
+					if left != nil && left.Name != nil {
+						leftName = left.Name.Name
+					}
+					if right != nil && right.Name != nil {
+						rightName = right.Name.Name
+					}
+					return leftName < rightName
+				})
 				parts := make([]string, 0, len(inst.Positional))
-				for idx, el := range inst.Positional {
+				for _, idx := range order {
+					el := inst.Positional[idx]
 					field := def.Node.Fields[idx]
 					if field != nil && field.Name != nil {
 						parts = append(parts, fmt.Sprintf("%s: %s", field.Name.Name, valueToString(el)))

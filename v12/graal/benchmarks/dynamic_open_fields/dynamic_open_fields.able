@@ -1,0 +1,20 @@
+struct First {value:i64}
+struct Second {value:i64}
+fn step(count:i64)->i64 {
+  first:=First {value:0_i64};second:=Second {value:0_i64}
+  h:=__able_channel_new(2)
+  __able_channel_send(h,first);__able_channel_send(h,second)
+  left:=__able_channel_receive(h);right:=__able_channel_receive(h)
+  __able_channel_close(h)
+  index:=0_i64;total:=0_i64
+  while index < count {
+    first.value=index;second.value=index+1_i64
+    selected:=if index%2_i64==0_i64 {left} else {right}
+    selected.value match {
+      case number:i64=>total+=number,
+      case _=>{raise DivisionByZeroError {}}
+    }
+    index+=1_i64
+  }
+  total
+}

@@ -366,8 +366,8 @@ func MapSpread(expr Expression) *MapLiteralSpread {
 	return NewMapLiteralSpread(expr)
 }
 
-func MapLit(elements []MapLiteralElement) *MapLiteral {
-	return NewMapLiteral(elements)
+func MapLit(elements []MapLiteralElement, typeArgs ...TypeExpression) *MapLiteral {
+	return NewMapLiteral(elements, typeArgs...)
 }
 
 func UnionDef(name interface{}, variants []TypeExpression, generics []*GenericParameter, whereClause []*WhereClauseConstraint, isPrivate bool) *UnionDefinition {

@@ -1,0 +1,12 @@
+package api
+
+import exec_13_16_source_backed_dynimport.helper.{suffix}
+
+count:i64:=10
+
+fn bump(text:String)->String {
+  count=count+increment()
+  `${text}${suffix()} ${count}`
+}
+
+fn current()->i64 {count}

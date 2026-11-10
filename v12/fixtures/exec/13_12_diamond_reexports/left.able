@@ -1,0 +1,5 @@
+package left
+import diamond_reexports.base.*
+import diamond_reexports.base.{describe::label}
+export * from diamond_reexports.base
+export label

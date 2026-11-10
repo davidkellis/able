@@ -1,0 +1,26 @@
+struct Left {value:i64}
+struct Right {value:i64,tag:i32}
+impl Error for Left {
+  fn message(self:Self)->String {"left"}
+  fn cause(self:Self)->?Error {nil}
+}
+impl Error for Right {
+  fn message(self:Self)->String {"right"}
+  fn cause(self:Self)->?Error {nil}
+}
+
+fn read(item:Error)->i64 {
+  item match {
+    case {value:i64} if value % 7_i64 == 0_i64 => value + 5_i64,
+    case {value:i64} => value + 1_i64,
+  }
+}
+
+fn step(n:i64)->i64 {
+  item:Error := if n % 2_i64 == 0_i64 {
+    Left {value:n+1_i64}
+  } else {
+    Right {value:2_i64*n+3_i64,tag:1}
+  }
+  read(item)
+}

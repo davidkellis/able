@@ -7,6 +7,9 @@ func inlineCoerceValueBySimpleType(typeName string, value runtime.Value) (runtim
 		return nil, false, nil
 	}
 	typeName = normalizeKernelAliasName(typeName)
+	if typeName == "void" {
+		return runtime.VoidValue{}, true, nil
+	}
 
 	targetInt := runtime.IntegerType(typeName)
 	if _, ok := lookupIntegerInfo(targetInt); ok {

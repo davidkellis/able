@@ -1,0 +1,32 @@
+{
+  "description": "Omitted inherent parameters use value inference while explicit generic arguments, owner types, partial calls and Future handles retain their meaning in static and dynamic code",
+  "expect": {
+    "stdout": [
+      "9",
+      "word",
+      "true",
+      "extra",
+      "true",
+      "11",
+      "last",
+      "partial",
+      "23",
+      "31",
+      "8",
+      "13",
+      "9",
+      "word",
+      "true",
+      "extra",
+      "true",
+      "11",
+      "last",
+      "partial",
+      "23",
+      "31",
+      "8",
+      "13"
+    ],
+    "exit": 0
+  }
+}

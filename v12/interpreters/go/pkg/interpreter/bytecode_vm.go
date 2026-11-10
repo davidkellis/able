@@ -151,9 +151,15 @@ const (
 	bytecodeOpCallSelf
 	bytecodeOpCallSelfIntSubSlotConst
 	bytecodeOpJumpIfBinaryCompareFalse
+	bytecodeOpPrepareFieldCall
+	bytecodeOpConvertAssignment
+	bytecodeOpValueForTruth
+	bytecodeOpPrepareSpawnCall
+	bytecodeOpSpawnPreparedCall
+	bytecodeOpSpawnValue
 )
 
-const bytecodeOpCount = int(bytecodeOpJumpIfBinaryCompareFalse) + 1
+const bytecodeOpCount = int(bytecodeOpSpawnValue) + 1
 
 func (vm *bytecodeVM) run(program *bytecodeProgram) (runtime.Value, error) {
 	if vm != nil && vm.interp != nil && vm.interp.bytecodeArrayOwnershipProfile != nil {

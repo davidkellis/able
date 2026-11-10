@@ -1,0 +1,4 @@
+struct Counter T {value:T}
+union Choice = Counter i64 | String
+counter:=Counter {value:0_i64}
+state:Choice:=counter

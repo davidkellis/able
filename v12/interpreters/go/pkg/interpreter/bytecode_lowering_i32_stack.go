@@ -32,6 +32,9 @@ func bytecodeCanEmitRawI32CompoundAssign(op ast.AssignmentOperator) bool {
 func bytecodeCanEmitRawI32StackExprWithSlots(ctx *bytecodeLoweringContext, expr ast.Expression) bool {
 	switch n := expr.(type) {
 	case *ast.IntegerLiteral:
+		if ctx != nil && !contextualLiteralUsesI32(ctx.inferenceFacts, n) {
+			return false
+		}
 		_, ok := bytecodeI32LiteralRaw(n)
 		return ok
 	case *ast.Identifier:

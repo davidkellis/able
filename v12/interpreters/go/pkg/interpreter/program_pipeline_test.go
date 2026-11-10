@@ -198,7 +198,7 @@ func registerTestPrint(interp *Interpreter, logs *[]string) {
 				parts = append(parts, formatTestRuntimeValue(arg))
 			}
 			*logs = append(*logs, strings.Join(parts, " "))
-			return runtime.NilValue{}, nil
+			return runtime.VoidValue{}, nil
 		},
 	}
 	interp.GlobalEnvironment().Define("print", printFn)

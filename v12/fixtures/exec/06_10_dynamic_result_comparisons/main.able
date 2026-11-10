@@ -1,0 +1,52 @@
+fn same()->bool {
+ dynimport results.actual.{left,right}
+ left()==right()
+}
+fn check_0()->void {
+ p:=dyn.def_package("results.actual") or {err=>raise err}
+ p.def("fn left()->String {\"initial\"};fn right()->String {\"initial\"}") or {err=>raise err}
+ print(same())
+ dynimport results.actual.{left,right}
+ print(left() != "changed");print("initial" == right())
+ print(left() < "z");print("a" <= left());print(left() > "a");print("z" >= right())
+ p.def("fn left()->bool {true};fn right()->bool {true}") or {err=>raise err}
+ print(same())
+ p.def("fn left()->i64 {7_i64};fn right()->u8 {7_u8}") or {err=>raise err}
+ print(same());print(left()>6_i32)
+ p.def("fn left()->f32 {7.0_f32};fn right()->f64 {7.0_f64}") or {err=>raise err}
+ print(same())
+ p.def("fn left()->i128 {18446744073709551615_i128};fn right()->u64 {18446744073709551615_u64}") or {err=>raise err}
+ print(same());print(left()>9223372036854775807_i64)
+ p.def("fn left()->void {};fn right()->void {}") or {err=>raise err}
+ print(same());print(left()==void)
+ p.def("fn left()->nil {nil};fn right()->nil {nil}") or {err=>raise err}
+ print(same());print(left()==nil)
+}
+
+fn check_1()->void {
+ p:=dyn.def_package("results.order") or {err=>raise err}
+ p.def("fn mark(n:i64)->i64 {print(n);n};fn text(n:i64)->String {print(n);\"same\"}") or {err=>raise err}
+ dynimport results.order.{mark,text}
+ print(text(mark(1_i64))==text(mark(2_i64)))
+ print("same"==text(mark(3_i64)))
+ print(text(mark(4_i64))!="other")
+}
+
+fn check_2()->void {
+ p:=dyn.def_package("results.numeric") or {err=>raise err}
+ p.def("fn nan()->f64 {(-1.0_f64)^0.5_f64};fn wide()->u128 {340282366920938463463374607431768211455_u128}") or {err=>raise err}
+ dynimport results.numeric.{nan,wide}
+ print(nan()==nan());print(nan() != nan());print(nan() < 0.0_f64);print(nan() >= 0.0_f64)
+ print(wide() > -1_i128);print(wide() != 340282366920938463463374607431768211454_u128)
+}
+
+fn compare(a:String,b:String)->bool {a < b}
+fn check_3()->void {
+ print(compare("\u{10000}","\u{E000}"));print(compare("\u{E000}","\u{10000}"))
+ p:=dyn.def_package("results.unicode") or {err=>raise err}
+ p.def("fn text()->String {\"\\u{10000}\"}") or {err=>raise err}
+ dynimport results.unicode.{text}
+ print(text() < "\u{E000}");print("\u{E000}" < text());print(text() > "\u{FFFF}")
+}
+
+fn main() {check_0();check_1();check_2();check_3()}

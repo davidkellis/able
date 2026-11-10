@@ -1,0 +1,14 @@
+package main
+import dynamic_interface_results.defs.{Lens,Item}
+dynimport dynamic_interface_results.api.{make,cell}
+fn read()->String {result:=(value:Lens:=make());result match {case _:Error=>"mismatch",case _=>value.copy().render()}}
+fn main(){
+ saved:Lens=make();original:Item:=cell();original.text="changed"
+ print(saved.render());print(read())
+ p:=dyn.package("dynamic_interface_results.api")!
+ p.def("fn make()->bool {false}")!
+ print(read() rescue {case _:Error=>"mismatch"})
+ print(saved.render())
+ p.def("import dynamic_interface_results.defs.{Lens,Item};fn make()->Lens {Item {text:\"new\"}}")!
+ print(read());print(saved.render())
+}

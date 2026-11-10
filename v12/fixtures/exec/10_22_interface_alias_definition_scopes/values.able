@@ -1,0 +1,13 @@
+package values
+import exec_10_22_interface_alias_definition_scopes.contracts.{ReaderAgain, Answer::ContractAnswer, Complete}
+
+struct Answer {text:String}
+struct Box T {value:T}
+impl<T> ReaderAgain T for Box T {
+  fn read(self:Self,marker:T)->ContractAnswer {ContractAnswer {n:7}}
+}
+struct Item {n:i32}
+impl Complete for Item {
+  fn same(self:Self,other:Self)->bool {self.n==other.n}
+  fn label(self:Self)->String {"item"}
+}

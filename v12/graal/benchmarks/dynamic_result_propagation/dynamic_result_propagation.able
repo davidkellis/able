@@ -1,0 +1,22 @@
+struct Negative{}
+impl Error for Negative {
+  fn message(self:Self)->String {"negative"}
+  fn cause(self:Self)->?Error {nil}
+}
+negative:=Negative{}
+
+fn checked_double(value:i64)->!i64 {
+  if value < 0_i64 {negative} else {value*2_i64}
+}
+
+fn forward(value:i64)->!i64 {checked_double(value)!+1_i64}
+
+fn step(count:i64)->i64 {
+  total:=0_i64
+  index:=0_i64
+  while index < count {
+    total+=forward(index) or {err=>raise err}
+    index+=1_i64
+  }
+  total
+}

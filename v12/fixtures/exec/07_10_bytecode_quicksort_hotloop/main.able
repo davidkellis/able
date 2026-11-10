@@ -3,24 +3,24 @@ package exec_07_10_bytecode_quicksort_hotloop
 import able.kernel.{Array}
 
 fn swap(arr: Array i32, a: i32, b: i32) {
-  tmp: i32 := arr[a] as i32
-  arr[a] = arr[b] as i32
+  tmp: i32 := ((arr[a]) or {err=>raise err}) as i32
+  arr[a] = ((arr[b]) or {err=>raise err}) as i32
   arr[b] = tmp
 }
 
 fn quicksort(arr: Array i32, lo: i32, hi: i32) {
   if lo >= hi { return }
-  pivot := arr[((lo + hi) / 2) as i32] as i32
+  pivot := ((arr[((lo + hi) / 2) as i32]) or {err=>raise err}) as i32
   i := lo
   j := hi
   loop {
     if i > j { break }
     loop {
-      if arr[i] as i32 >= pivot { break }
+      if ((arr[i]) or {err=>raise err}) as i32 >= pivot { break }
       i = i + 1
     }
     loop {
-      if arr[j] as i32 <= pivot { break }
+      if ((arr[j]) or {err=>raise err}) as i32 <= pivot { break }
       j = j - 1
     }
     if i <= j {
@@ -54,7 +54,7 @@ fn main() {
   i := 0
   loop {
     if i >= 200 { break }
-    checksum = checksum + (nums[i] as i32)
+    checksum = checksum + (((nums[i]) or {err=>raise err}) as i32)
     i = i + 1
   }
   print(checksum)

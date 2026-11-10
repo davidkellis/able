@@ -100,8 +100,9 @@ func bytecodeNominalNamedStructTypeName(ctx *bytecodeLoweringContext, typeExpr a
 		switch t.Name.Name {
 		case "Self", "SelfType":
 			if ctx != nil && ctx.methodSet != nil && ctx.methodSet.TargetType != nil {
-				return bytecodeNominalNamedStructTypeName(ctx, ctx.methodSet.TargetType)
+				return bytecodeNominalNamedStructTypeName(nil, ctx.methodSet.TargetType)
 			}
+			return ""
 		}
 		return t.Name.Name
 	case *ast.GenericTypeExpression:

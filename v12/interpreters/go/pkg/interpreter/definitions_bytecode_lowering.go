@@ -16,6 +16,8 @@ func (i *Interpreter) lowerFunctionDefinitionBytecodeWithMethodSetEnv(def *ast.F
 	layout := analyzeFrameLayoutWithEnvAndMethodSet(i, def, env, methodSet)
 	if layout == nil {
 		ctx := &bytecodeLoweringContext{
+			lexicalMemberNames:     bytecodeLexicalMemberNames(def, env, i.runtimeInferenceFactsSnapshot()),
+			inferenceFacts:         i.runtimeInferenceFactsSnapshot(),
 			instructions:           make([]bytecodeInstruction, 0, len(def.Body.Body)*2),
 			allowPlaceholderLambda: true,
 			collectScalarProofs:    i != nil && i.bytecodeStatsEnabled,
@@ -47,6 +49,7 @@ func (i *Interpreter) lowerFunctionDefinitionBytecodeWithMethodSetEnv(def *ast.F
 		return i.annotateBytecodeProgramReachWithScalarChecks(program, "function", bytecodeFunctionReachName(def), def, ctx.scalarProofChecks), nil
 	}
 	ctx := &bytecodeLoweringContext{
+		inferenceFacts:         i.runtimeInferenceFactsSnapshot(),
 		instructions:           make([]bytecodeInstruction, 0, len(def.Body.Body)*2),
 		allowPlaceholderLambda: true,
 		collectScalarProofs:    i != nil && i.bytecodeStatsEnabled,
@@ -89,6 +92,7 @@ func (i *Interpreter) lowerFunctionDefinitionBytecodeWithMethodSetEnv(def *ast.F
 	ctx.emit(bytecodeInstruction{op: bytecodeOpReturn})
 	bytecodeFuseImplicitReturnBinary(ctx.instructions, layout)
 	layout.slotCount = ctx.nextSlot
+	layout.bindingTypes = ctx.slotBindingTypes
 	layout.slotKinds = make([]bytecodeCellKind, layout.slotCount)
 	copy(layout.slotKinds, ctx.slotKinds)
 	layout.hasTypedSlots = false

@@ -1,0 +1,48 @@
+struct Failure { code: i64 }
+impl Error for Failure {
+  fn message(self: Self) -> String { "failure" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+struct Box;
+methods Box {
+  fn take(self: Self, value: i64) -> i64 { print("wrong body"); value }
+}
+
+fn through_cleanup() -> i64 {
+  do { 7_i64 + do { return 41_i64 } } ensure { print("cleanup") }
+  99_i64
+}
+
+fn main() -> void {
+  print((do { print("first"); 7_i64 } + do { print("second"); raise "stop" })
+    rescue { case error: Error => error.message() })
+  print((-do { raise "unary" }) rescue { case error: Error => error.message() })
+  print((do { raise "cast" } as i64) rescue { case error: Error => error.message() })
+  print(through_cleanup())
+  result := breakpoint 'done {
+    7_i64 + do { break 'done 42_i64 }
+    false
+  }
+  print(result)
+  count := 0
+  while count < 2 {
+    count += 1
+    7_i64 + do { continue }
+    print("wrong")
+  }
+  print(count)
+  print(false && (7_i64 + do { raise "wrong" }))
+  print(true || (7_i64 + do { raise "wrong" }))
+  for box: ?Box in [nil, Box] {
+    print(box?.take(7_i64 + do { raise "safe" })
+      rescue { case error: Error => error.message() })
+  }
+  error := Failure { code: 7_i64 }
+  do { 7_i64 + do { raise error } } rescue { case caught: Failure => caught.code = 9_i64 }
+  print(error.code)
+  pkg := dyn.def_package("expression.fixture") or { error => raise error }
+  pkg.def("fn run()->i64{7_i64+do{raise \"dynamic\"}}") or { error => raise error }
+  dynimport expression.fixture.{run}
+  print(run() rescue { case error: Error => error.message() })
+}

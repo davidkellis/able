@@ -1,0 +1,61 @@
+package exec_12_17_future_expected_value_views
+
+import able.kernel.{Channel}
+
+struct Left {value:i32}
+struct Right {value:i32}
+impl Error for Left {
+  fn message(self:Self)->String {`left ${self.value}`}
+  fn cause(self:Self)->?Error {nil}
+}
+impl Error for Right {
+  fn message(self:Self)->String {`right ${self.value}`}
+  fn cause(self:Self)->?Error {nil}
+}
+fn choose(flag:bool)->String {
+  picked:Error:=if flag {spawn {Left {value:4}}} else {spawn {Right {value:5}}}
+  picked.message()
+}
+fn existing(flag:bool,left:Future Left,right:Future Right)->String {
+  selected:=if flag {left} else {right}
+  picked:Error:=selected
+  picked.message()
+}
+fn echo(value:i32)->i32 {value}
+fn promised(task:Future i32)->i32 {task}
+fn main()->void {
+  print(choose(true))
+  print(choose(false))
+  runs:=0
+  original:=Left {value:7}
+  task:Future Left:=spawn {runs=runs+1;original}
+  first:Left:=task
+  first.value=9
+  second:Left:=task
+  print(second.value)
+  print(runs)
+  gate:Channel i32:=Channel.new(1)
+  pending:Future Right:=spawn {gate.receive();Right {value:8}}
+  held:Future Right|String:=pending
+  print(held match {case handle:Future Right=>"handle",case _=>"bad"})
+  print(existing(true,task,pending))
+  gate.send(1)
+  print(existing(false,task,pending))
+  integer:Future i32:=spawn {12}
+  print(echo(integer))
+  print(promised(integer))
+  print((observed:i32:=integer))
+  optional:?(Future i32):=integer
+  viewed:?i32:=optional
+  print(viewed)
+  absent:?(Future i32):=nil
+  empty:?i32:=absent
+  print(empty)
+  outcome:!(Future i32):=integer
+  outcome_value:!i32:=outcome
+  print(outcome_value)
+  done:=false
+  empty_task:Future void:=spawn {done=true;void}
+  waited:void:=empty_task
+  print(done)
+}

@@ -1,0 +1,47 @@
+package exec_12_04_future_cancel_barriers
+
+## Channels order cancellation after task entry and before release.
+## Cleanup publishes the observation even if cancellation interrupts receive.
+## The observation channel, rather than cancellation status, synchronizes tasks.
+
+fn exercise(){
+  started:=__able_channel_new(0)
+  release:=__able_channel_new(1)
+  observed:=__able_channel_new(1)
+  task:=spawn {
+    do {
+      __able_channel_send(started,1)
+      __able_channel_receive(release)
+    } ensure {
+      ## This send cannot block while the task is unwinding cancellation.
+      __able_channel_try_send(observed,future_cancelled())
+    }
+    99
+  }
+  __able_channel_receive(started)
+  task.cancel()
+  task.cancel()
+  __able_channel_send(release,1)
+  seen:=__able_channel_receive(observed);print(`cancel seen ${seen}`)
+  first:=task.value()
+  second:=task.value()
+  first_error:=first match {case _:FutureError=>true,case _=>false}
+  second_error:=second match {case _:FutureError=>true,case _=>false}
+  first_value:=first match {case n:i32=>n==99,case _=>false}
+  second_value:=second match {case n:i32=>n==99,case _=>false}
+  consistent:=task.status() match {
+    case Cancelled {}=>first_error&&second_error,
+    case Resolved {}=>first_value&&second_value,
+    case Failed {}=>first_error&&second_error,
+    case _=>false
+  }
+  print(`cancel result consistent ${consistent}`)
+  finished:=spawn {31}
+  print(`resolved first ${finished.value()!}`)
+  finished.cancel()
+  finished.cancel()
+  print(`resolved second ${finished.value()!}`)
+  resolved:=finished.status() match {case Resolved {}=>true,case _=>false};print(`resolved status ${resolved}`)
+}
+
+fn main(){runner:=spawn {exercise()};runner.value()!;void}

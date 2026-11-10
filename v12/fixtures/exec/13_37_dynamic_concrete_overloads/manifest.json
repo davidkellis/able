@@ -1,0 +1,8 @@
+{
+  "description": "Concrete dynamic overload families preserve scalar/open arguments, Array aliases, live globals, atomic replacement and caller-side spawn capture",
+  "expect": {
+    "stdout": ["8", "false", "13", "false", "4", "argument", "8", "107", "5", "19"],
+    "stderr": [],
+    "exit": 0
+  }
+}

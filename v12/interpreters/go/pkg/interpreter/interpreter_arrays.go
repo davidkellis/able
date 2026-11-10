@@ -685,10 +685,7 @@ func (i *Interpreter) initArrayBuiltins() {
 			}
 			capacity, err := arrayIndexFromValue(args[0])
 			if err != nil {
-				return nil, fmt.Errorf("capacity must be a non-negative integer")
-			}
-			if capacity < 0 {
-				capacity = 0
+				return nil, raiseSignal{value: runtime.ErrorValue{Message: "capacity must be a non-negative integer"}}
 			}
 			var env *runtime.Environment
 			if ctx != nil {
@@ -785,7 +782,7 @@ func (i *Interpreter) initArrayBuiltins() {
 			if err != nil {
 				return nil, err
 			}
-			idx, err := arrayIndexFromValue(args[1])
+			idx, err := arrayBufferSlotIndex(args[1])
 			if err != nil {
 				return nil, err
 			}
@@ -809,18 +806,15 @@ func (i *Interpreter) initArrayBuiltins() {
 			if err != nil {
 				return nil, err
 			}
-			idx, err := arrayIndexFromValue(args[1])
+			idx, err := arrayBufferSlotIndex(args[1])
 			if err != nil {
 				return nil, err
-			}
-			if idx < 0 {
-				return nil, fmt.Errorf("index must be non-negative")
 			}
 			if err := runtime.ArrayStoreWrite(handle, idx, args[2]); err != nil {
 				return nil, err
 			}
 			i.syncArrayHandleWriteAfterStore(handle, idx, args[2])
-			return runtime.NilValue{}, nil
+			return runtime.VoidValue{}, nil
 		},
 	}
 
@@ -838,7 +832,7 @@ func (i *Interpreter) initArrayBuiltins() {
 			}
 			minCapacity, err := arrayIndexFromValue(args[1])
 			if err != nil {
-				return nil, fmt.Errorf("capacity must be a non-negative integer")
+				return nil, raiseSignal{value: runtime.ErrorValue{Message: "capacity must be a non-negative integer"}}
 			}
 			if err := runtime.ArrayStoreReserve(handle, minCapacity); err != nil {
 				return nil, err

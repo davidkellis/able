@@ -1,0 +1,33 @@
+package exec_07_06_implicit_first_parameter
+
+struct Box { value: i32 }
+
+methods Box {
+  fn #read() -> i32 { #value }
+  fn add(box: Self, n: i32) -> i32 { #value + n }
+}
+
+fn inspect(box: Box) -> i32 { #value }
+fn update(box: Box, n: i32) -> i32 { #value = n; #value += 2; #read() }
+fn choose(box: Box, self: Box) -> i32 { #value }
+fn bound(box: Box) -> (i32 -> i32) { #add }
+fn nested(outer: Box) -> i32 {
+  other := Box { value: 20 }
+  callback := fn(inner: Box) -> i32 { #value + outer.value }
+  print(callback(other))
+  #value
+}
+
+fn main() {
+  box := Box { value: 3 }
+  other := Box { value: 100 }
+  print(inspect(box))
+  print(update(box, 5))
+  print(choose(box, other))
+  print(bound(box)(4))
+  reader := fn(item: Box) -> i32 { #value }
+  print(reader(box))
+  change: (Box, i32) -> i32 := { item, n => #value += n; #read() }
+  print(change(box, 3))
+  print(nested(box))
+}

@@ -1,0 +1,13 @@
+{
+  "description": "inherent generic method result contexts preserve owner parameters, callbacks and empty arrays",
+  "expect": {
+    "stdout": [
+      "0",
+      "0",
+      "255",
+      "255",
+      "0"
+    ],
+    "exit": 0
+  }
+}

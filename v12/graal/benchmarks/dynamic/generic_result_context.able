@@ -1,0 +1,11 @@
+struct Packet T {value:T}
+fn transform<T,U>(value:T,apply:T->U)->Packet U {
+  Packet U {value:apply(value)}
+}
+fn make(n:i64)->Packet i64 {transform(n,{value=>value+1})}
+fn step(n:i64)->i64 {
+  packet:=make(n)
+  alias:=packet
+  alias.value=alias.value+1
+  packet.value+n
+}

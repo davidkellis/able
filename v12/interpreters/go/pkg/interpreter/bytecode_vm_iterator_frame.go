@@ -187,7 +187,7 @@ func (vm *bytecodeVM) prepareForLoopIteratorBytecodeCall(fn *runtime.FunctionVal
 		}
 	}
 	if hasReceiver {
-		if err := vm.interp.enforceMethodSetConstraints(fn, receiver); err != nil {
+		if err := vm.interp.enforceMethodSetConstraints(fn, receiver, vm.env); err != nil {
 			return nil
 		}
 	}
@@ -320,14 +320,16 @@ func (vm *bytecodeVM) callForLoopIteratorBytecodeNext(plan *forLoopIteratorBytec
 	return result, nil
 }
 
-func (vm *bytecodeVM) closeForLoopIterator(frame *forLoopIterator) {
+func (vm *bytecodeVM) closeForLoopIterator(frame *forLoopIterator) error {
 	if frame == nil {
-		return
+		return nil
 	}
 	if frame.iter != nil {
-		frame.iter.Close()
+		return frame.iter.CloseWithError()
 	}
 	if frame.closeCallable != nil {
-		_, _ = vm.interp.CallFunction(frame.closeCallable, nil)
+		_, err := vm.interp.CallFunction(frame.closeCallable, nil)
+		return err
 	}
+	return nil
 }

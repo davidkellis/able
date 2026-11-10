@@ -31,7 +31,17 @@ func typeAssignable(from, to Type) bool {
 	if isTypeParameter(from) {
 		return true
 	}
+	// A Result is the union of its success type and Error in every value
+	// context, including arguments and bindings as well as function returns.
+	if success, ok := resultSuccessType(to); ok {
+		if _, wrapped := resultSuccessType(from); !wrapped && typeAssignable(from, success) {
+			return true
+		}
+	}
 	if literalAssignableTo(from, to) {
+		return true
+	}
+	if interfaceBaseAssignable(from, to, map[string]bool{}) {
 		return true
 	}
 	if sourceInt, ok := from.(IntegerType); ok {
@@ -39,6 +49,11 @@ func typeAssignable(from, to Type) bool {
 			if integerRangeWithin(sourceInt.Suffix, targetInt.Suffix) {
 				return true
 			}
+		}
+	}
+	if sourceFloat, ok := from.(FloatType); ok {
+		if targetFloat, ok := to.(FloatType); ok && sourceFloat.Suffix == "f32" && targetFloat.Suffix == "f64" {
+			return true
 		}
 	}
 	if future, ok := from.(FutureType); ok {

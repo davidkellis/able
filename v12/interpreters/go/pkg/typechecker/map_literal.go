@@ -1,0 +1,108 @@
+package typechecker
+
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+func mapLiteralArguments(typ Type) (Type, Type, bool) {
+	if mapped, ok := typ.(MapType); ok {
+		return mapped.Key, mapped.Value, true
+	}
+	if name, ok := structName(typ); ok && name == "HashMap" {
+		return typeArgumentOrUnknown(typ, 0), typeArgumentOrUnknown(typ, 1), true
+	}
+	if applied, ok := typ.(AppliedType); ok && len(applied.Arguments) == 2 {
+		if iface, ok := applied.Base.(InterfaceType); ok && iface.InterfaceName == "Map" {
+			return applied.Arguments[0], applied.Arguments[1], true
+		}
+	}
+	return nil, nil, false
+}
+
+func (c *Checker) checkMapLiteral(env *Environment, literal *ast.MapLiteral, expected Type) ([]Diagnostic, Type) {
+	var diags []Diagnostic
+	var key, value Type = UnknownType{}, UnknownType{}
+	contextual := false
+	if len(literal.TypeArguments) != 0 {
+		if len(literal.TypeArguments) != 2 {
+			diags = append(diags, Diagnostic{Message: "typechecker: map literal requires two type arguments", Node: literal})
+		} else {
+			key = c.resolveTypeReference(literal.TypeArguments[0])
+			value = c.resolveTypeReference(literal.TypeArguments[1])
+			contextual = true
+		}
+	} else if k, v, ok := mapLiteralArguments(expected); ok {
+		key, value, contextual = k, v, true
+	}
+	checkComponent := func(expr ast.Expression, want Type, label string) Type {
+		var actual Type
+		var issues []Diagnostic
+		if contextual {
+			issues, actual = c.checkExpressionWithExpectedType(env, expr, want)
+		} else {
+			issues, actual = c.checkExpression(env, expr)
+		}
+		diags = append(diags, issues...)
+		if contextual && !typeAssignable(actual, want) {
+			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: map %s expects %s, got %s", label, typeName(want), typeName(actual)), Node: expr})
+		}
+		return actual
+	}
+	for _, element := range literal.Elements {
+		var k, v Type
+		switch entry := element.(type) {
+		case *ast.MapLiteralEntry:
+			k = checkComponent(entry.Key, key, "key")
+			v = checkComponent(entry.Value, value, "value")
+		case *ast.MapLiteralSpread:
+			issues, typ := c.checkExpression(env, entry.Expression)
+			diags = append(diags, issues...)
+			var ok bool
+			k, v, ok = mapLiteralArguments(typ)
+			if !ok {
+				if !isUnknownType(typ) {
+					diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: map spread expects Map/HashMap, got %s", typeName(typ)), Node: entry.Expression})
+				}
+				continue
+			}
+			if contextual && (!typeAssignable(k, key) || !typeAssignable(v, value)) {
+				diags = append(diags, Diagnostic{Message: "typechecker: map spread does not match its key/value context", Node: entry.Expression})
+			}
+		default:
+			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: unsupported map literal element %T", element), Node: literal})
+			continue
+		}
+		if !contextual {
+			var issues []Diagnostic
+			key, issues = mergeMapComponentType(key, k, "map key", element)
+			diags = append(diags, issues...)
+			value, issues = mergeMapComponentType(value, v, "map value", element)
+			diags = append(diags, issues...)
+		}
+	}
+	result := StructInstanceType{StructName: "HashMap", TypeArgs: []Type{key, value}}
+	if !isUnknownType(key) && !isTypeParameter(key) && !implementationTargetUsesTypeParams(key) {
+		for _, name := range []string{"Hash", "Eq"} {
+			iface := InterfaceType{InterfaceName: name}
+			if c.preludeEnv != nil {
+				if declared, ok := c.preludeEnv.Lookup(name); ok {
+					if resolved, _, ok := resolveInterfaceDecl(declared, nil); ok {
+						iface = resolved
+					}
+				}
+			}
+			if ok, _ := c.typeImplementsInterface(key, iface, nil); !ok {
+				diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: map literal key must implement %s", name), Node: literal})
+			}
+		}
+	}
+	if declaration, ok := c.global.Lookup("HashMap"); ok {
+		if instance, ok := literalStructInstance(declaration, result.TypeArgs); ok {
+			result = instance
+		}
+	}
+	c.infer.set(literal, result)
+	return diags, result
+}

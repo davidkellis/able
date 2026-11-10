@@ -10,6 +10,31 @@ import (
 	"able/interpreter-go/pkg/typechecker"
 )
 
+func contextualLiteralUsesI32(facts bytecodeInferenceFacts, literal *ast.IntegerLiteral) bool {
+	if literal == nil || literal.IntegerType != nil {
+		return true
+	}
+	switch typ := facts[literal].(type) {
+	case typechecker.IntegerType:
+		return typ.Suffix == "" || typ.Suffix == string(runtime.IntegerI32)
+	case typechecker.FloatType:
+		return false
+	default:
+		return true
+	}
+}
+
+func (i *Interpreter) contextualNumericLiteralCarrier(literal *ast.IntegerLiteral) string {
+	switch target := i.runtimeInferenceFactsSnapshot()[literal].(type) {
+	case typechecker.IntegerType:
+		return target.Suffix
+	case typechecker.FloatType:
+		return target.Suffix
+	default:
+		return ""
+	}
+}
+
 func (i *Interpreter) contextualNumericLiteralValue(literal *ast.IntegerLiteral) (runtime.Value, bool, error) {
 	if i == nil || literal == nil || literal.IntegerType != nil || literal.Value == nil {
 		return nil, false, nil
@@ -31,10 +56,14 @@ func (i *Interpreter) contextualNumericLiteralValue(literal *ast.IntegerLiteral)
 		}
 		return runtime.NewBigIntValue(value, kind), true, nil
 	case typechecker.FloatType:
-		value, _ := new(big.Float).SetInt(literal.Value).Float64()
+		precise := new(big.Float).SetInt(literal.Value)
+		var value float64
 		kind := runtime.FloatType(target.Suffix)
 		if kind == runtime.FloatF32 {
-			value = float64(float32(value))
+			single, _ := precise.Float32()
+			value = float64(single)
+		} else {
+			value, _ = precise.Float64()
 		}
 		return runtime.FloatValue{Val: value, TypeSuffix: kind}, true, nil
 	default:

@@ -1,0 +1,38 @@
+package exec_13_35_late_result_values
+
+fn observe() {
+  dynimport late_results.flow.{read}
+  read() rescue { case e: Error => e.message() }
+}
+
+fn argument() -> i64 { print("argument"); 7_i64 }
+
+fn main() -> void {
+  pkg := dyn.def_package("late_results.flow") or { err => raise err }
+  pkg.def("fn read() -> bool { true }") or { err => raise err }
+  print(observe())
+  pkg.def("fn read() -> bool { false }") or { err => raise err }
+  print(observe())
+  pkg.def("fn read() -> i8 { 13_i8 }") or { err => raise err }
+  value := observe()
+  print(value match { case _: i8 => true, case _ => false })
+  print(value)
+  pkg.def("fn read() -> void { void }") or { err => raise err }
+  print(observe() == void)
+  pkg.def("fn read() -> nil { nil }") or { err => raise err }
+  absent := observe()
+  print(absent == nil)
+  print(absent or { "absent" })
+  pkg.def("struct Box { work: i64 -> i64 }; fn make(present: bool) -> ?Box { if present { Box { work: fn(n: i64) -> i64 { n } } } else { nil } }; fn task() -> Future i64 { spawn do { 21_i64 } }") or { err => raise err }
+  dynimport late_results.flow.{make, task}
+  for present in [false, true] {
+    box := make(present)
+    print(box?.work(argument()))
+  }
+  handle: Future i64 := task()
+  print(handle.value())
+  pkg.def("fn number() -> i64 { 23_i64 }") or { err => raise err }
+  dynimport late_results.flow.{number}
+  contextual: Future i64 := spawn do { number() }
+  print(contextual.value())
+}

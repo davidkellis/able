@@ -1,0 +1,19 @@
+struct Left {value:i64}
+struct Right {value:i64}
+interface Metric {
+  fn read(self:Self)->i64
+  fn flip(self:Self)->Self
+  fn measure(self:Self)->i64 {self.read()+self.flip().read()}
+}
+impl Metric for Left | Right {
+  fn read(self:Self)->i64 {
+    self match {case Left {value}=>value,case Right {value}=>value*2}
+  }
+  fn flip(self:Self)->Self {
+    self match {case Left {value}=>Right {value:value+3},case Right {value}=>Left {value:value+3}}
+  }
+}
+fn step(n:i64)->i64 {
+  value:Metric:=if n%2==0 {Left {value:n}} else {Right {value:n}}
+  value.measure()
+}

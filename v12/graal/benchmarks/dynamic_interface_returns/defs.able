@@ -1,0 +1,2 @@
+package defs
+interface Read {fn read(self:Self,index:i64)->i64}

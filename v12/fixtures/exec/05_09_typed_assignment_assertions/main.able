@@ -1,0 +1,52 @@
+package exec_05_09_typed_assignment_assertions
+
+union Value = i32 | String
+struct Record { value:i32 }
+interface Readable { fn read(self:Self)->i32 }
+impl Readable for Record {fn read(self:Self)->i32 {self.value}}
+fn event(value:Value)->Value {print("rhs");value}
+fn main() {
+  value:Value:=7
+  number:i32:=value
+  read:=fn()->i32 {number}
+  print(read())
+  value="wrong"
+  result:=(number:i32 = event(value))
+  print(!result)
+  print(read())
+  value=9
+  if number:i32 = event(value) {print(read())} else {print("bad")}
+  result match {case _:Error=>print("mismatch"),case _=>print("bad")}
+  optional:?i32:=11
+  from_optional:i32:=optional
+  print(from_optional)
+  optional=nil
+  print(!(from_optional:i32=optional))
+  print(from_optional)
+  outcome:!i32:=13
+  from_outcome:i32:=outcome
+  print(from_outcome)
+  view:Readable:=Record {value:17}
+  record:Record:=view
+  print(record.value)
+  value=19
+  returned:=(fresh:i32:=value)
+  print(fresh)
+  returned match {case n:i32=>print(n),case _=>print("bad")}
+  loop_assertions()
+}
+
+fn loop_assertions() {
+  first:i32->i32:=fn(unused:i32)->i32 {-100}
+  last:i32->i32:=first
+  index:=0
+  while index < 3 {
+    value:Value:=if index==1 {"wrong"} else {index}
+    number:i32:=value
+    if index==0 {first=fn(unused:i32)->i32 {number}}
+    if index==2 {last=fn(unused:i32)->i32 {number}}
+    index=index+1
+  }
+  print(first(0))
+  print(last(0))
+}

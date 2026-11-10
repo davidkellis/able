@@ -1,0 +1,17 @@
+{
+  "description": "Ordinary overload specificity and nullable final arguments through shared callable rules",
+  "expect": {
+    "stdout": [
+      "method",
+      "explicit",
+      "method",
+      "method",
+      "member",
+      "interface",
+      "view",
+      "value",
+      "function"
+    ],
+    "exit": 0
+  }
+}

@@ -118,15 +118,15 @@ func (i *Interpreter) initConcurrencyBuiltins() {
 					if payload.compiledYield != nil && payload.compiledResume != nil {
 						payload.compiledYield <- compiledYield{}
 						<-payload.compiledResume
-						return runtime.NilValue{}, nil
+						return runtime.VoidValue{}, nil
 					}
 					serial.YieldCurrent()
-					return runtime.NilValue{}, nil
+					return runtime.VoidValue{}, nil
 				}
 				return nil, errSerialYield
 			}
 			goRuntime.Gosched()
-			return runtime.NilValue{}, nil
+			return runtime.VoidValue{}, nil
 		},
 	}
 	i.global.Define("future_yield", futureYield)
@@ -149,7 +149,7 @@ func (i *Interpreter) initConcurrencyBuiltins() {
 		Arity: 0,
 		Impl: func(_ *runtime.NativeCallContext, _ []runtime.Value) (runtime.Value, error) {
 			i.executor.Flush()
-			return runtime.NilValue{}, nil
+			return runtime.VoidValue{}, nil
 		},
 	}
 	i.global.Define("future_flush", futureFlush)
@@ -234,15 +234,17 @@ func (i *Interpreter) RunCompiledFuture(env *runtime.Environment, task func(*run
 		var started atomic.Bool
 		proc := func(ctx context.Context) (runtime.Value, error) {
 			payload := payloadFromContext(ctx)
-			if payload == nil {
-				payload = &asyncContextPayload{kind: asyncContextFuture, compiled: true}
-			} else {
-				payload.kind = asyncContextFuture
-				payload.compiled = true
-			}
-			payload.compiledYield = yieldCh
-			payload.compiledResume = resumeCh
 			if started.CompareAndSwap(false, true) {
+				if payload == nil {
+					payload = &asyncContextPayload{kind: asyncContextFuture, compiled: true}
+				} else {
+					payload.kind = asyncContextFuture
+					payload.compiled = true
+				}
+				// The worker reads the channel before receiving the resume token.
+				// Publish immutable channels once before starting that worker.
+				payload.compiledYield = yieldCh
+				payload.compiledResume = resumeCh
 				go func(taskPayload *asyncContextPayload) {
 					<-resumeCh
 					result, err := i.runCompiledTask(taskPayload, capturedEnv, task)
@@ -398,6 +400,8 @@ func (i *Interpreter) asyncFailure(payload *asyncContextPayload, err error) erro
 		return err
 	}
 	switch sig := err.(type) {
+	case taskStatusError:
+		return err
 	case raiseSignal:
 		return i.futureFailure(payload, sig.value, "task failed")
 	default:
@@ -418,6 +422,7 @@ func (i *Interpreter) futureFailure(payload *asyncContextPayload, value runtime.
 	details := i.futureErrorDetails(futureErr)
 	message := fmt.Sprintf("Future failed: %s", details)
 	runtimeErr := i.makeFutureRuntimeError(message, futureErr)
+	runtimeErr.Payload["original_raise"] = value
 	return newTaskFailure(runtimeErr, runtimeErr.Message)
 }
 
@@ -623,7 +628,7 @@ func (i *Interpreter) futureMember(future *runtime.FutureValue, member ast.Expre
 					return nil, fmt.Errorf("cancel receiver must be a future")
 				}
 				if recv.Status() != runtime.FuturePending {
-					return runtime.NilValue{}, nil
+					return runtime.VoidValue{}, nil
 				}
 				recv.RequestCancel()
 				if !recv.Started() {
@@ -632,7 +637,7 @@ func (i *Interpreter) futureMember(future *runtime.FutureValue, member ast.Expre
 				if serial, ok := i.executor.(*SerialExecutor); ok {
 					serial.ResumeHandle(recv)
 				}
-				return runtime.NilValue{}, nil
+				return runtime.VoidValue{}, nil
 			},
 		}
 		return &runtime.NativeBoundMethodValue{Receiver: future, Method: fn}, nil

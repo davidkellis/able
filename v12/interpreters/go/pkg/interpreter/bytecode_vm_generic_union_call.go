@@ -125,7 +125,9 @@ func (vm *bytecodeVM) execCallGenericUnionMember(instr bytecodeInstruction, curr
 	receiver = vm.materializePrimitiveValue(bytecodeMaterializationRequiredDynamic, bytecodeMaterializationReasonInterfaceUnion, receiver)
 	vm.setStackValue(receiverIndex, receiver)
 	callNode, _ := instr.node.(*ast.FunctionCall)
-	if directCallMemberNeedsMemberAccessFallback(receiver, instr.name) {
+	if _, callable, err := vm.interp.structCallableField(receiver, instr.name); err != nil {
+		return nil, vm.attachBytecodeRuntimeContext(err, instr.node, nil)
+	} else if callable {
 		return vm.execCallMember(instr, currentProgram)
 	}
 	if cached, ok := vm.lookupCachedGenericUnionCall(currentProgram, vm.ip, instr.name); ok {

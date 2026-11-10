@@ -1,0 +1,7 @@
+{
+  "description": "Interface adapters preserve private producer dictionaries and captured Self/generic slots, reject invisible implementations and raise runtime ambiguity",
+  "expect": {
+    "stdout": ["a:kept", "b:kept", "a:kept", "b:kept", "true", "a:kept", "c", "d", "ambiguous", "a:argument", "b:argument"],
+    "exit": 0
+  }
+}

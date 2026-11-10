@@ -1,0 +1,7 @@
+fn main()->void {
+ p:=dyn.def_package("alias.private.owner") or{e=>raise e}
+ p.def("print(\"initialized\")\ntype Amount = i64\ntype Identity T = T\ntype Total = Identity Amount\nprivate fn helper(a:Total,b:Identity Amount)->Amount {a+b}\ninterface Actions {\n fn direct(self:Self)->Amount {helper(7_i64,3_i64)}\n fn ufcs(self:Self)->Amount {(7_i64).helper(3_i64)}\n fn bound(self:Self)->(Amount->Amount) {(7_i64).helper}\n fn partial(self:Self)->(Amount->Amount) {helper(7_i64)}\n}\nstruct Item{n:i64};fn make()->Item {Item{n:0_i64}}\n") or{e=>raise e}
+ q:=dyn.def_package("alias.private.consumer") or{e=>raise e}
+ q.def("dynimport alias.private.owner.{Actions,Item,make}\nfn helper(a:i64,b:i64)->i64 {999_i64}\nimpl Actions for Item {}\nfn read()->void {\n item:=make();saved:=item.bound();prefix:=item.partial()\n print(item.direct());print(item.ufcs())\n p:=dyn.package(\"alias.private.owner\") or{e=>raise e}\n p.def(\"private fn helper(a:i64,b:i64)->i64 {a*b}\") or{e=>raise e}\n print(saved(3_i64));print(prefix(3_i64));print(item.direct());print(item.ufcs())\n print(item.bound()(3_i64))\n}\n") or{e=>raise e}
+ dynimport alias.private.consumer.{read};read()
+}

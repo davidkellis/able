@@ -100,7 +100,11 @@ func (g *generator) compileUnaryExpression(ctx *compileContext, expr *ast.UnaryE
 			lines = append(lines, convLines...)
 			return lines, converted, expected, true
 		}
-		return operandLines, fmt.Sprintf("(-%s)", operand), operandType, true
+		// Go constants have no signed zero. Materialize the floating operand
+		// before negation so IEEE -0 survives both literal and outcome contexts.
+		temp := ctx.newTemp()
+		operandLines = append(operandLines, fmt.Sprintf("var %s %s = %s", temp, operandType, operand))
+		return operandLines, fmt.Sprintf("(-%s)", temp), operandType, true
 	case ast.UnaryOperatorNot:
 		if expected != "" && expected != "bool" {
 			ctx.setReason("unary expression type mismatch")

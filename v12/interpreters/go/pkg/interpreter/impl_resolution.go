@@ -123,9 +123,7 @@ func dedupeMethodMatches(matches []methodMatch) []methodMatch {
 
 func (i *Interpreter) registerUnnamedImpl(ifaceName string, ifaceArgs []ast.TypeExpression, variant targetVariant, unionSignatures []string, baseConstraintSig string, targetDescription string, packageName string, isPrivate bool, isBuiltin bool) error {
 	key := ifaceName + "::" + variant.typeName
-	if isPrivate {
-		key = packageName + "::private::" + key
-	}
+	key = packageName + "::" + key
 	bucket, ok := i.unnamedImpls[key]
 	if !ok {
 		bucket = make(map[string]map[string]bool)
@@ -301,7 +299,7 @@ func (i *Interpreter) collectImplCandidatesForPackage(info typeInfo, interfaceFi
 	var constraintErr error
 	for idx := range entries {
 		entry := &entries[idx]
-		if entry.definition != nil && entry.definition.IsPrivate && entry.packageName != packageName {
+		if !i.implementationVisibleFrom(entry, packageName) {
 			continue
 		}
 		if interfaceFilter != "" && !i.interfaceExtendsInterface(entry.interfaceName, interfaceFilter, make(map[string]struct{})) {
@@ -315,12 +313,12 @@ func (i *Interpreter) collectImplCandidatesForPackage(info typeInfo, interfaceFi
 		if !ok {
 			continue
 		}
-		if len(ifaceArgs) > 0 && !i.matchInterfaceArgs(entry, ifaceArgs, bindings) {
+		if len(ifaceArgs) > 0 && !i.matchInheritedInterfaceArgs(entry, interfaceFilter, ifaceArgs, info, bindings) {
 			continue
 		}
 		constraints := collectConstraintSpecs(entry.genericParams, entry.whereClause)
 		if len(constraints) > 0 {
-			if err := i.enforceConstraintSpecs(constraints, bindings); err != nil {
+			if err := i.enforceConstraintSpecsForPackage(constraints, bindings, packageName); err != nil {
 				if constraintErr == nil {
 					constraintErr = err
 				}
@@ -357,13 +355,8 @@ func (i *Interpreter) implProvidesMethod(entry *implEntry, methodName string) bo
 	if !ok || ifaceDef == nil || ifaceDef.Node == nil {
 		return false
 	}
-	for _, sig := range ifaceDef.Node.Signatures {
-		if sig == nil || sig.Name == nil || sig.Name.Name != methodName {
-			continue
-		}
-		return sig.DefaultImpl != nil
-	}
-	return false
+	_, signature := i.interfaceDefaultDeclaration(ifaceDef, methodName, map[string]bool{})
+	return signature != nil
 }
 
 func (i *Interpreter) compareMethodMatches(a, b implCandidate) int {

@@ -1,0 +1,1 @@
+fn evaluate(index:i64)->i64 {index+7_i64}

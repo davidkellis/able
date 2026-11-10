@@ -1,5 +1,5 @@
 {
-  "description": "Pipe uses pipe/apply to call implicit methods without topic placeholder",
+  "description": "Pipe invokes methods through explicit placeholder lambdas",
   "expect": {
     "result": {
       "kind": "String",

@@ -13,7 +13,7 @@ pkg2.def("fn extra() -> i32 { 3 }")!
 fn main() -> void {
   dynimport exec.dynamic.{extra}
   print(`first ${answer()}`)
-  pkg.def("fn answer() -> i32 { 7 }")!
+  pkg.def("fn answer() -> i32 { 7 }") or{err=>raise err}
   print(`second ${answer()}`)
   print(`extra ${extra()}`)
 }

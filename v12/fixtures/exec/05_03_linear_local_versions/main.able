@@ -1,0 +1,31 @@
+fn width(value:i32|i64|i128|f32|f64)->i32 {value match {case _:i32=>32,case _:i64=>64,case _:i128=>128,case _:f32=>132,case _=>164}};struct Parcel {value:i32};interface Add Rhs Result {fn add(self:Self,rhs:Rhs)->Result};impl Add i32 i32 for Parcel {fn add(self:Self,rhs:i32)->i32 {self.value+rhs}};
+fn case_simple(){n:=0;n+=7_i64;print(n);print(width(n));return}
+fn case_value(){n:=0;r:=(n+=7_i64);print(n);print(r);print(width(n));print(width(r));return}
+fn case_stages(){n:=1_i8;n+=2_i32;print(width(n));n*=3_i64;print(n);print(width(n));n+=4_i128;print(n);print(width(n));return}
+fn case_division(){n:=7;n/=2;print(n);print(width(n));return}
+fn case_float(){n:=1.25_f32;n+=2.5_f64;print(n);print(width(n));return}
+fn case_block(){n:=0;do {n+=7_i64};print(n);print(width(n));return}
+fn case_nested_declaration(){do {n:=0;n+=7_i64;print(n);print(width(n))};return}
+fn case_shadow(){n:=0;do {n:=1;n+=7_i64;print(width(n))};print(width(n));n+=3_i64;print(n);return}
+fn case_call(){fn next()->i64 {print("rhs");7_i64};n:=0;n+=next();print(n);print(width(n));return}
+fn case_expression_write(){fn next()->String {"after"};n:=0;do {n=next()};print(n);return}
+fn case_return(){fn next(){n:=0;return n+=7_i64};print(next());print(width(next()));return}
+fn case_explicit_width_rebind(){n:=0_i64;n=7_i32;print(width(n));return}
+fn case_literal_expression(){n:=0_i64;n=2+3;print(width(n));return}
+fn case_returned_width_rebind(){fn read()->i32 {7};n:=0_i64;n=read();print(width(n));return}
+fn case_direct_literal(){n:=0_i64;n=7;print(width(n));return}
+fn case_wide_literal_context(){n:=0_i64;n=2147483648;print(n);print(width(n));return}
+fn case_promotion_boundary(){n:=2147483647;n+=1_i64;print(n);print(width(n));return}
+fn case_mixed_sign(){n:=1_u64;n+=(-2_i32);print(n);print(width(n));return}
+fn case_early_return(){fn choose(flag:bool){n:=0;if flag {return n};do {n+=7_i64};n};print(width(choose(true)));print(width(choose(false)));return}
+fn case_nominal_alias(){original:=Parcel {value:3};current:=original;do {current="after"};print(original.value);print(current);return}
+fn case_checked_overflow(){fn overflow(){n:=2147483647;n+=1};do {overflow();print("wrong")} rescue {case _:Error=>print("overflow")};return}
+fn case_block_literal(){n:=0_i64;n=do {7};print(width(n));return}
+fn case_unsigned_literal(){fn tag(value:i32|u64)->i32 {value match {case _:i32=>32,case _=>64}};n:=0_u64;do {n=7};print(tag(n));return}
+fn case_float_integer_literal(){n:=0.5_f64;do {n=7};print(width(n));return}
+fn case_rhs_rebind(){n:=0;before:=n;n=do {n=7_i64;print(n);2_i32};print(n);print(before);print(width(n));return}
+fn case_rhs_rebind_context(){n:=0_i64;n=do {n=2_i32;7};print(n);print(width(n));return}
+fn case_compound_rhs_rebind(){n:=0;n+=do {n=7_i64;2_i64};print(n);print(width(n));return}
+fn case_nominal_compound(){before:=Parcel {value:3};n:=before;r:=(n+=4);print(n);print(r);print(before.value);return}
+fn run(){case_simple();case_value();case_stages();case_division();case_float();case_block();case_nested_declaration();case_shadow();case_call();case_expression_write();case_return();case_explicit_width_rebind();case_literal_expression();case_returned_width_rebind();case_direct_literal();case_wide_literal_context();case_promotion_boundary();case_mixed_sign();case_early_return();case_nominal_alias();case_checked_overflow();case_block_literal();case_unsigned_literal();case_float_integer_literal();case_rhs_rebind();case_rhs_rebind_context();case_compound_rhs_rebind();case_nominal_compound()}
+fn main(){run();p:=dyn.def_package("linear.locals.fixture")!;p.def("fn width(value:i32|i64|i128|f32|f64)->i32 {value match {case _:i32=>32,case _:i64=>64,case _:i128=>128,case _:f32=>132,case _=>164}};struct DynamicParcel {value:i32};\nfn case_simple(){n:=0;n+=7_i64;print(n);print(width(n));return}\nfn case_value(){n:=0;r:=(n+=7_i64);print(n);print(r);print(width(n));print(width(r));return}\nfn case_stages(){n:=1_i8;n+=2_i32;print(width(n));n*=3_i64;print(n);print(width(n));n+=4_i128;print(n);print(width(n));return}\nfn case_division(){n:=7;n/=2;print(n);print(width(n));return}\nfn case_float(){n:=1.25_f32;n+=2.5_f64;print(n);print(width(n));return}\nfn case_block(){n:=0;do {n+=7_i64};print(n);print(width(n));return}\nfn case_nested_declaration(){do {n:=0;n+=7_i64;print(n);print(width(n))};return}\nfn case_shadow(){n:=0;do {n:=1;n+=7_i64;print(width(n))};print(width(n));n+=3_i64;print(n);return}\nfn case_call(){fn next()->i64 {print(\"rhs\");7_i64};n:=0;n+=next();print(n);print(width(n));return}\nfn case_expression_write(){fn next()->String {\"after\"};n:=0;do {n=next()};print(n);return}\nfn case_return(){fn next(){n:=0;return n+=7_i64};print(next());print(width(next()));return}\nfn case_explicit_width_rebind(){n:=0_i64;n=7_i32;print(width(n));return}\nfn case_literal_expression(){n:=0_i64;n=2+3;print(width(n));return}\nfn case_returned_width_rebind(){fn read()->i32 {7};n:=0_i64;n=read();print(width(n));return}\nfn case_promotion_boundary(){n:=2147483647;n+=1_i64;print(n);print(width(n));return}\nfn case_mixed_sign(){n:=1_u64;n+=(-2_i32);print(n);print(width(n));return}\nfn case_early_return(){fn choose(flag:bool){n:=0;if flag {return n};do {n+=7_i64};n};print(width(choose(true)));print(width(choose(false)));return}\nfn case_nominal_alias(){original:=DynamicParcel {value:3};current:=original;do {current=\"after\"};print(original.value);print(current);return}\nfn case_checked_overflow(){fn overflow(){n:=2147483647;n+=1};do {overflow();print(\"wrong\")} rescue {case _:Error=>print(\"overflow\")};return}\nfn case_rhs_rebind(){n:=0;before:=n;n=do {n=7_i64;print(n);2_i32};print(n);print(before);print(width(n));return}\nfn case_compound_rhs_rebind(){n:=0;n+=do {n=7_i64;2_i64};print(n);print(width(n));return}\nfn run(){case_simple();case_value();case_stages();case_division();case_float();case_block();case_nested_declaration();case_shadow();case_call();case_expression_write();case_return();case_explicit_width_rebind();case_literal_expression();case_returned_width_rebind();case_promotion_boundary();case_mixed_sign();case_early_return();case_nominal_alias();case_checked_overflow();case_rhs_rebind();case_compound_rhs_rebind()}")!;dynimport linear.locals.fixture.{run::dynamic_run};dynamic_run()}

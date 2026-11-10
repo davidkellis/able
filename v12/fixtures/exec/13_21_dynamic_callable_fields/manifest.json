@@ -1,0 +1,26 @@
+{
+  "description": "Runtime callable fields retain nil and captured targets until checked invocation; partial and generic calls preserve arguments and receiver arity",
+  "expect": {
+    "typecheckDiagnostics": [],
+    "stdout": [
+      "7",
+      "8",
+      "7",
+      "true",
+      "3",
+      "5",
+      "8",
+      "3",
+      "true",
+      "11",
+      "11",
+      "11",
+      "true",
+      "argument",
+      "8",
+      "argument",
+      "true"
+    ],
+    "exit": 0
+  }
+}

@@ -9,5 +9,5 @@ fn main() -> void {
     "b": 3,
     "c": 4
   }
-  print(`map ${merged["a"]!} ${merged["b"]!} ${merged["c"]!}`)
+  print(`map ${(merged["a"] or{err=>raise err})} ${(merged["b"] or{err=>raise err})} ${(merged["c"] or{err=>raise err})}`)
 }

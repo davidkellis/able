@@ -1,0 +1,17 @@
+fn install()->!void {
+ p:=dyn.def_package("bench.open_interface_member")!
+ p.def("interface Step{fn advance(self:Self,delta:i64)->i64};struct Counter{n:i64};private impl Step for Counter{fn advance(self:Self,delta:i64)->i64{self.n=self.n.wrapping_add(delta);self.n}};fn make()->Step{Counter{n:0_i64}}")!
+ void
+}
+fn run(count:i64)->i64 {
+ dynimport bench.open_interface_member.{make}
+ view:=make()
+ total:=0_i64
+ index:=0_i64
+ while index<count {
+  total=total.wrapping_add(view.advance(index) as i64)
+  index+=1_i64
+ }
+ total
+}
+fn main()->void {}

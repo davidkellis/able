@@ -1,0 +1,53 @@
+fn check_0() {
+ p:=dyn.def_package("locals.snapshots") or {err=>raise err}
+ p.def("fn read()->String {\"old\"}") or {err=>raise err}
+ dynimport locals.snapshots.{read}
+ original:=read();alias:=original
+ print(original=="old");print(alias != "changed")
+ p.def("fn read()->bool {false}") or {err=>raise err}
+ changed:=read();print(changed==false);print(!changed)
+ print(original=="old");print(alias==original)
+ p.def("fn read()->u8 {13_u8}") or {err=>raise err}
+ small:=read();print(small match {case _:u8=>true,case _=>false})
+ print(small+2_u8);print((small+2_u8) match {case _:u8=>true,case _=>false})
+ small+=2_u8;print(small)
+ wide:i64:=small;print(wide)
+ p.def("fn read()->f32 {1.5_f32}") or {err=>raise err}
+ fraction:=read();print(fraction+0.5_f32)
+ print(fraction match {case _:f32=>true,case _=>false})
+ p.def("fn read()->void {}") or {err=>raise err}
+ unit:=read();print(unit==void);print(!unit)
+ p.def("fn read()->nil {nil}") or {err=>raise err}
+ absent:=read();print(absent==nil);print(!absent)
+}
+fn check_1() {
+ p:=dyn.def_package("locals.captures") or {err=>raise err}
+ p.def("fn read()->String {\"old\"}") or {err=>raise err}
+ dynimport locals.captures.{read}
+ value:=read();copy:=value
+ same:=fn()->bool {value=="old"}
+ replace:=fn()->void {value=read()}
+ print(same());value="new";print(same());print(copy=="old")
+ p.def("fn read()->String {\"old\"}") or {err=>raise err};replace();print(same())
+ do {value="nested"};print(same());print(value)
+ p.def("fn read()->i64 {17_i64}") or {err=>raise err};replace();print(value);print(value==17_i64)
+ count:=0_i32
+ while count < 2 {value=read();count+=1}
+ print(value==17_i64);print(copy=="old")
+}
+fn check_2() {
+ p:=dyn.def_package("locals.operators") or {err=>raise err}
+ p.def("fn left()->i8 {-7_i8};fn right()->u16 {3_u16}") or {err=>raise err}
+ dynimport locals.operators.{left,right}
+ a:=left();b:=right()
+ print(a+b);print(a-b);print(a*b);print(a/b)
+ print(a//b);print(a%b);pair:=a/%b;view:DivMod i32:=pair;print(view.quotient);print(view.remainder)
+ print(-a);print(.~b);print(b .<< 2_i32);print(b .>> 1_i32)
+ print(b .& 1_u16);print(b .| 4_u16);print(b .^ 1_u16)
+ print(b^2_u16)
+ p.def("fn left()->String {\"first\"};fn right()->String {\"second\"}") or {err=>raise err}
+ text:=left();other:=right();print(text+other);print("before:"+text)
+ p.def("fn left()->u128 {340282366920938463463374607431768211455_u128};fn right()->u128 {1_u128}") or {err=>raise err}
+ big:=left();one:=right();print(big-one);print(big .>> 127_u32)
+}
+fn main(){check_0();check_1();check_2()}

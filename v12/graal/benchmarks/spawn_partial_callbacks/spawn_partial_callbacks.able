@@ -1,0 +1,21 @@
+struct Worker {bias:i64}
+methods Worker {
+ fn run(self:Self,seed:i64,extra:i64)->i64 {
+  total:=0_i64;index:=0_i64
+  while index < 25000_i64 {total+=index+seed;index+=1_i64}
+  total+self.bias+extra
+ }
+}
+fn step(count:i64)->i64 {
+ if count < 0_i64 || count > 64_i64 {raise "count out of range"}
+ owner:=Worker{bias:3_i64}
+ tasks:Array (Future (fn(i64)->i64)):=[]
+ index:=0_i64
+ while index < count {tasks.push(spawn owner.run(index));index+=1_i64}
+ total:=0_i64
+ for task in tasks {
+  callback:=task.value() or {err=>raise err}
+  total+=callback(4_i64)
+ }
+ total
+}

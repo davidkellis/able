@@ -1,0 +1,17 @@
+package exec_06_19_private_array_construction
+fn build(n:i64)->Array u8 {
+ data:Array u8:=[];i:=0_i64
+ while i<n {data.push((i%251_i64) as u8);i+=1_i64}
+ inspect:=fn()->i32 {data.length}
+ if inspect()!=data.length {raise "capture"}
+ data
+}
+fn report(n:i64)->void {
+ data:=build(n);alias:=data;sum:=0_i64
+ for value in data {sum+=value as i64}
+ print(data.length);print(data.capacity);print(sum)
+ if data.length>0 {alias[0]=19_u8;print(data[0] or {e=>raise e})}
+}
+fn main()->void {
+ for n in [-1_i64,0_i64,1_i64,4_i64,5_i64,1025_i64] {report(n)}
+}

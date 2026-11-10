@@ -1,0 +1,12 @@
+package contracts
+interface Score for T {fn score(self:Self)->i64}
+interface Read Value:Score for Self {
+ fn get(self:Self)->Value
+ fn scored(self:Self)->i64 {self.get().score()}
+ fn generic_score<U>(self:Self,item:U)->i64 {self.get().score()}
+ fn generic_value<U>(self:Self,item:U)->Value {self.get()}
+ fn same(self:Self)->Self {self}
+}
+struct Box Item {value:Item}
+impl Read Item for Box Item where Item:Score {fn get(self:Self)->Item {self.value}}
+fn pass<T:Score>(value:Read T)->Read T {value}

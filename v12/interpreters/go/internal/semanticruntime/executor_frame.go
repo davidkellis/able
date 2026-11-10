@@ -77,7 +77,9 @@ func (executor *Executor) runFrame(
 		}
 		jumped := false
 		for pc := start; pc < end; pc++ {
-			instruction := code.instructions[pc]
+			// The instruction record is 256 bytes; copy-by-value is dispatch
+			// fetch cost, not a register ABI. The compiled image is frozen.
+			instruction := &code.instructions[pc]
 			executor.stats.Instructions++
 			operands := instruction.operands
 			switch instruction.opcode {
@@ -150,7 +152,7 @@ func (executor *Executor) runFrame(
 				var binaryErr error
 				if instruction.dispatch.function != semanticabi.NoIndex {
 					value, binaryErr = executor.invoke(
-						instruction.dispatch,
+						&instruction.dispatch,
 						[]executionValue{
 							frame.registers[operands[3]],
 							frame.registers[operands[4]],
@@ -198,7 +200,7 @@ func (executor *Executor) runFrame(
 			case semanticabi.OpInvoke:
 				arguments := frame.loadArguments(operands[3:])
 				value, callErr := executor.invoke(
-					instruction.dispatch, arguments,
+					&instruction.dispatch, arguments,
 					instruction.typeName,
 				)
 				if callErr != nil {
@@ -212,7 +214,7 @@ func (executor *Executor) runFrame(
 				}
 			case semanticabi.OpIndexValue:
 				value, callErr := executor.invoke(
-					instruction.dispatch,
+					&instruction.dispatch,
 					[]executionValue{
 						frame.registers[operands[3]],
 						frame.registers[operands[4]],
@@ -234,7 +236,7 @@ func (executor *Executor) runFrame(
 				value := frame.registers[operands[7]]
 				if instruction.name != "" {
 					current, callErr := executor.invoke(
-						instruction.dispatch,
+						&instruction.dispatch,
 						[]executionValue{receiver, key},
 						instruction.typeName,
 					)
@@ -266,7 +268,7 @@ func (executor *Executor) runFrame(
 					}
 				}
 				setResult, callErr := executor.invoke(
-					instruction.second,
+					&instruction.second,
 					[]executionValue{receiver, key, value},
 					"dynamic",
 				)
@@ -337,7 +339,7 @@ func (executor *Executor) runFrame(
 				if captureErr != nil {
 					return result, captureErr
 				}
-				frame.bindings[operands[0]] = binding
+				frame.setBinding(operands[0], binding)
 				frame.registers[operands[0]] = value
 			case semanticabi.OpStoreCapture:
 				if storeErr := executor.storeCapture(
@@ -618,6 +620,7 @@ func (executor *Executor) releaseFrame(frame *executionFrame) {
 	clear(frame.bindings)
 	clear(frame.captures)
 	clear(frame.arguments)
+	frame.liveBindings = 0
 	code := frame.code
 	frame.code = nil
 	code.framePool = append(code.framePool, frame)
@@ -644,7 +647,17 @@ func (frame *executionFrame) store(
 	return executor.storeBinding(binding, value)
 }
 
+func (frame *executionFrame) setBinding(register uint32, binding semanticabi.ObjectID) {
+	if frame.bindings[register] == 0 && binding != 0 {
+		frame.liveBindings++
+	}
+	frame.bindings[register] = binding
+}
+
 func (frame *executionFrame) refreshBindings(executor *Executor) error {
+	if frame.liveBindings == 0 {
+		return nil
+	}
 	for register, binding := range frame.bindings {
 		if binding == 0 {
 			continue
@@ -666,7 +679,11 @@ func (frame *executionFrame) loadArguments(indexes []uint32) []executionValue {
 	return result
 }
 
-func (executor *Executor) invoke(dispatch callDispatch, arguments []executionValue, returnType string) (executionValue, error) {
+// invoke borrows a frozen instruction dispatch. Callers must not mutate it.
+func (executor *Executor) invoke(dispatch *callDispatch, arguments []executionValue, returnType string) (executionValue, error) {
+	if dispatch == nil {
+		return executionValue{}, fmt.Errorf("semanticruntime: invalid call dispatch")
+	}
 	var (
 		result executionValue
 		err    error

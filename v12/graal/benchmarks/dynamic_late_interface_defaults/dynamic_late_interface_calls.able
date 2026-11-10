@@ -1,0 +1,10 @@
+package main
+dynimport late_defaults_bench.consumer.{work}
+fn install()->!i64 {
+ producer:=dyn.package("late_defaults_bench.api")!
+ consumer:=dyn.def_package("late_defaults_bench.consumer")!
+ consumer.def("import late_defaults_bench.defs.{Read}\ndynimport late_defaults_bench.api.{make}\nstruct CountError;impl Error for CountError {fn message(self:Self)->String {\"count out of range\"};fn cause(self:Self)->?Error {nil}}\nfn work(count:i64)->i64 {\n if count < 0_i64 || count > 1000000_i64 {raise CountError}\n sum:=0_i64;index:=0_i64\n while index < count {value:Read:=make();sum+=value.read(index,index);index+=1_i64}\n sum\n}")!
+ 0_i64
+}
+fn run(count:i64)->i64 {work(count)}
+fn main(){}

@@ -1,0 +1,9 @@
+package defs
+interface Lens {
+ fn read(self:Self)->i64
+ fn step(self:Self,amount:i64)->i64
+ fn copy(self:Self)->Self {self}
+ fn bump<U>(self:Self,tag:U,amount:i64)->i64 {self.step(amount)}
+ fn twice<U>(self:Self,tag:U)->i64 {self.step(2_i64);self.read()}
+ fn echo<U>(self:Self,value:U)->U {value}
+}

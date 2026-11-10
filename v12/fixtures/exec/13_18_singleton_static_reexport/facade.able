@@ -1,0 +1,6 @@
+package facade
+
+import singleton_static_reexport.base.{Factory::Original}
+
+type Maker = Original
+Maker := Original

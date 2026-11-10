@@ -1,0 +1,32 @@
+interface Add Rhs Output {fn add(self:Self,rhs:Rhs)->Output}
+struct Box {value:i32}
+impl Add Box Box for Box {fn add(self:Self,rhs:Box)->Box {Box {value:self.value+rhs.value}}}
+struct Projector {}
+impl Add i32 String for Projector {fn add(self:Self,rhs:i32)->String {"projected"}}
+interface Calculator {
+ fn same<T:Add T T>(self:Self,value:T)->T
+ fn project<T:Add U V,U,V>(self:Self,value:T,rhs:U)->V
+ fn default_project<T,U,V>(self:Self,value:T,rhs:U)->V where T:Add U V {value+rhs}
+}
+struct Worker {}
+impl Calculator for Worker {
+ fn same<X:Add X X>(self:Self,value:X)->X {value+value}
+ fn project<B:Add C A,C,A>(self:Self,value:B,rhs:C)->A {value+rhs}
+}
+struct Tools {}
+methods Tools {fn twice<T:Add T T>(self:Self,value:T)->T {value+value}}
+struct Container T {value:T}
+methods Container T where T:Add T T {fn twice(self:Self)->T {self.value+self.value}}
+struct Shadow T {value:T}
+methods Shadow T {fn twice<T:Add T T>(self:Self,value:T)->T {value+value}}
+fn main(){
+ print(Worker {}.same(Box {value:3}).value)
+ calculator:Calculator:=Worker {}
+ print(calculator.same(Box {value:4}).value)
+ print(calculator.project<Projector,i32,String>(Projector {},7))
+ print(calculator.default_project<Projector,i32,String>(Projector {},7))
+ print(Tools {}.twice(Box {value:5}).value)
+ print(Container Box {value:Box {value:10}}.twice().value)
+ shadow:=Shadow i32 {value:17}
+ print(shadow.twice(Box {value:6}).value);print(shadow.value)
+}

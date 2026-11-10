@@ -153,6 +153,9 @@ func (l *IRLowerer) lowerMapLiteral(expr *ast.MapLiteral) (IRValueRef, error) {
 	if expr == nil {
 		return nil, fmt.Errorf("compiler: map literal is nil")
 	}
+	if len(expr.TypeArguments) != 0 {
+		return nil, fmt.Errorf("compiler: explicit map type arguments require nominal lowering")
+	}
 	elements := make([]IRMapElement, 0, len(expr.Elements))
 	for _, element := range expr.Elements {
 		switch entry := element.(type) {

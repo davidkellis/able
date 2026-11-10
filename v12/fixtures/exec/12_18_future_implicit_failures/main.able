@@ -1,0 +1,26 @@
+package exec_12_18_future_implicit_failures
+
+import able.kernel.{Channel}
+
+struct Problem {code:i32}
+impl Error for Problem {
+  fn message(self:Self)->String {"original"}
+  fn cause(self:Self)->?Error {nil}
+}
+fn explode()->i32 {raise(Problem {code:77});0}
+fn returned()->!i32 {Problem {code:31}}
+fn main()->void {
+  failed:Future i32:=spawn explode()
+  print(do {value:i32:=failed;value} rescue {case problem:Problem=>problem.code,case _=>-1})
+  print(do {value:i32:=failed;value} rescue {case problem:Problem=>problem.code,case _=>-1})
+  resolved:Future !i32:=spawn returned()
+  result:!i32:=resolved
+  print(result match {case problem:Problem=>problem.code,case _=>-1})
+  wrapped:!(Future i32):=Problem {code:45}
+  untouched:!i32:=wrapped
+  print(untouched match {case problem:Problem=>problem.code,case _=>-1})
+  gate:Channel i32:=Channel.new(1)
+  cancelled:Future i32:=spawn {gate.receive() or {raise("receive failed")}}
+  cancelled.cancel()
+  print(do {value:i32:=cancelled;"bad"} rescue {case error:FutureError=>"cancelled",case _=>"bad type"})
+}

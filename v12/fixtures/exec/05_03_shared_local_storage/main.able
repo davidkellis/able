@@ -1,0 +1,65 @@
+struct Stop {}
+impl Error for Stop {
+  fn message(self: Self) -> String { "stop" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn choose(flag: bool) -> bool {
+  value := Stop {}
+  if flag { value = 11 }
+  !value
+}
+
+fn main() {
+  value := Stop {}
+  read := fn() -> bool { !value }
+  alias := read
+  print(read())
+  assigned := (value = 11)
+  print(assigned)
+  print(alias())
+  print(choose(false))
+  print(choose(true))
+
+  deferred := Stop {}
+  write := fn() -> void { deferred = 13 }
+  see := fn() -> bool { !deferred }
+  print(see())
+  write()
+  print(see())
+
+  topic := Stop {}
+  short := @ || !topic
+  print(short(false))
+  topic = 17
+  print(short(false))
+  print(short(23))
+
+  number := 7_i64
+  width := fn() -> String {
+    number match { case _: i64 => "i64", case _ => "wrong" }
+  }
+  if true { number = 11 }
+  print(width())
+
+  text := 7_i64
+  current := fn() { text }
+  text = "now"
+  print(current())
+
+  outer := Stop {}
+  outer_read := fn() -> String { outer.message() }
+  inner := fn(outer: i32) -> i32 { outer = 12; outer }
+  print(inner(3))
+  print(outer_read())
+
+  any_or := @ || "fallback"
+  print(any_or(false))
+  print(any_or(3))
+  print(any_or(nil))
+  any_and := @ && "next"
+  print(any_and(false))
+  print(any_and(3))
+  print(any_and(nil))
+  print(!any_and(Stop {}))
+}

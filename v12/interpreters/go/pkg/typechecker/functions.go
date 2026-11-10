@@ -81,6 +81,9 @@ func (c *Checker) checkFunctionDefinition(env *Environment, def *ast.FunctionDef
 		}
 		if target, ok := param.Name.(ast.AssignmentTarget); ok {
 			diags = append(diags, c.bindPattern(bodyEnv, target, paramType, true, nil)...)
+			if name, ok := target.(*ast.Identifier); ok {
+				bodyEnv.declareBindingType(name.Name, paramType)
+			}
 		} else {
 			diags = append(diags, Diagnostic{
 				Message: fmt.Sprintf("typechecker: unsupported function parameter pattern %T", param.Name),
@@ -97,14 +100,24 @@ func (c *Checker) checkFunctionDefinition(env *Environment, def *ast.FunctionDef
 		var bodyDiags []Diagnostic
 		var bodyType Type
 		if expectedReturn != nil && !isUnknownType(expectedReturn) && !isVoidType(expectedReturn) {
-			bodyDiags, bodyType = c.checkExpressionWithExpectedType(bodyEnv, def.Body, expectedReturn)
+			bodyDiags, bodyType = c.checkBlockExpressionWithExpectedType(bodyEnv, def.Body, expectedReturn)
 		} else {
-			bodyDiags, bodyType = c.checkExpression(bodyEnv, def.Body)
+			bodyDiags, bodyType = c.checkBlockExpressionWithExpectedType(bodyEnv, def.Body, nil)
 		}
 		diags = append(diags, bodyDiags...)
 
 		if isVoidType(expectedReturn) {
 			bodyType = expectedReturn
+		}
+		if def.ReturnType == nil && isUnknownType(expectedReturn) {
+			// A local declaration starts with an unknown result so its body can
+			// refer to itself and its peers. Publish all anchored return paths for
+			// subsequent calls and escaped values in the declaration's scope.
+			result := c.localFunctionBodyResult(def.Body, bodyType)
+			if _, collected := c.functionDecls[def]; !collected && def.ID != nil && fnType.Definition == def && exactTypeEquivalent(result, result) {
+				fnType.Return = result
+				env.Assign(def.ID.Name, fnType)
+			}
 		}
 
 		if expectedReturn != nil && !isUnknownType(expectedReturn) && bodyType != nil && !isUnknownType(bodyType) {
@@ -125,18 +138,9 @@ func (c *Checker) checkFunctionDefinition(env *Environment, def *ast.FunctionDef
 			if coerced, ok := normalizeResultReturn(bodyType, expectedReturn); ok {
 				bodyType = coerced
 			} else {
-				assignable := typeAssignable(bodyType, expectedReturn)
+				assignable := c.typeAssignableInExpectedContext(bodyType, expectedReturn)
 				if !assignable {
 					assignable = c.typeAssignableToExpectedInterfaceMember(bodyType, expectedReturn)
-				}
-				if !assignable {
-					if isResultType(expectedReturn) {
-						if ok, _ := c.typeImplementsInterface(bodyType, InterfaceType{InterfaceName: "Error"}, nil); ok {
-							assignable = true
-						} else if name, ok := structName(bodyType); ok && strings.HasSuffix(name, "Error") {
-							assignable = true
-						}
-					}
 				}
 				if !assignable {
 					diags = append(diags, assignabilityDiagnostic(
@@ -162,6 +166,20 @@ func (c *Checker) localFunctionSignature(def *ast.FunctionDefinition) FunctionTy
 	if def == nil {
 		return FunctionType{}
 	}
+	parentScope := map[string]Type{}
+	for _, scope := range c.constraintStack {
+		for name := range scope {
+			parentScope[name] = TypeParameterType{ParameterName: name}
+		}
+	}
+	collector := &declarationCollector{env: c.global, localTypeNames: c.localTypeNames}
+	collector.ensureFunctionGenericInference(def, parentScope)
+	for _, diagnostic := range collector.diags {
+		c.addDiagnostic(diagnostic)
+	}
+	typeParams, whereSpecs := c.callableGenericSignature(def.GenericParams, def.WhereClause)
+	c.pushConstraintScope(typeParams, whereSpecs)
+	defer c.popConstraintScope()
 	paramTypes := make([]Type, len(def.Params))
 	for idx, param := range def.Params {
 		if param == nil {
@@ -181,7 +199,7 @@ func (c *Checker) localFunctionSignature(def *ast.FunctionDefinition) FunctionTy
 	if def.ReturnType != nil {
 		returnType = c.resolveTypeReference(def.ReturnType)
 	}
-	return FunctionType{Params: paramTypes, Return: returnType}
+	return FunctionType{Params: paramTypes, Return: returnType, TypeParams: typeParams, Where: whereSpecs, Definition: def, Obligations: obligationsFromSpecs("fn "+defName(def), typeParams, whereSpecs, def)}
 }
 
 func (c *Checker) pushFunctionGenericContext(def *ast.FunctionDefinition) {
@@ -302,67 +320,7 @@ func (c *Checker) checkLambdaExpressionWithExpectedType(
 
 	lambdaEnv := env.Extend()
 	var diags []Diagnostic
-	var typeParams []GenericParamSpec
-	var whereSpecs []WhereConstraintSpec
-
-	if len(expr.GenericParams) > 0 || len(expr.WhereClause) > 0 {
-		tempParams := make([]GenericParamSpec, 0, len(expr.GenericParams))
-		for _, param := range expr.GenericParams {
-			if param == nil || param.Name == nil || param.Name.Name == "" {
-				continue
-			}
-			tempParams = append(tempParams, GenericParamSpec{Name: param.Name.Name})
-		}
-		if len(tempParams) > 0 {
-			c.pushConstraintScope(tempParams, nil)
-		}
-		for _, param := range expr.GenericParams {
-			if param == nil || param.Name == nil || param.Name.Name == "" {
-				continue
-			}
-			name := param.Name.Name
-			constraints := make([]Type, 0, len(param.Constraints))
-			constraintNodes := make([]ast.TypeExpression, 0, len(param.Constraints))
-			for _, constraint := range param.Constraints {
-				if constraint == nil || constraint.InterfaceType == nil {
-					continue
-				}
-				constraints = append(constraints, c.resolveTypeReference(constraint.InterfaceType))
-				constraintNodes = append(constraintNodes, constraint.InterfaceType)
-			}
-			typeParams = append(typeParams, GenericParamSpec{
-				Name:            name,
-				Constraints:     constraints,
-				ConstraintNodes: constraintNodes,
-				IsInferred:      param.IsInferred,
-			})
-		}
-		for _, clause := range expr.WhereClause {
-			if clause == nil || clause.TypeParam == nil {
-				continue
-			}
-			label := formatTypeExpressionNode(clause.TypeParam)
-			subject := c.resolveTypeReference(clause.TypeParam)
-			constraints := make([]Type, 0, len(clause.Constraints))
-			constraintNodes := make([]ast.TypeExpression, 0, len(clause.Constraints))
-			for _, constraint := range clause.Constraints {
-				if constraint == nil || constraint.InterfaceType == nil {
-					continue
-				}
-				constraints = append(constraints, c.resolveTypeReference(constraint.InterfaceType))
-				constraintNodes = append(constraintNodes, constraint.InterfaceType)
-			}
-			whereSpecs = append(whereSpecs, WhereConstraintSpec{
-				TypeParam:       label,
-				Subject:         subject,
-				Constraints:     constraints,
-				ConstraintNodes: constraintNodes,
-			})
-		}
-		if len(tempParams) > 0 {
-			c.popConstraintScope()
-		}
-	}
+	typeParams, whereSpecs := c.callableGenericSignature(expr.GenericParams, expr.WhereClause)
 	if len(typeParams) > 0 || len(whereSpecs) > 0 {
 		c.pushConstraintScope(typeParams, whereSpecs)
 		defer c.popConstraintScope()
@@ -383,6 +341,9 @@ func (c *Checker) checkLambdaExpressionWithExpectedType(
 		paramTypes[idx] = paramType
 		if target, ok := param.Name.(ast.AssignmentTarget); ok {
 			diags = append(diags, c.bindPattern(lambdaEnv, target, paramType, true, nil)...)
+			if name, ok := target.(*ast.Identifier); ok {
+				lambdaEnv.declareBindingType(name.Name, paramType)
+			}
 		} else {
 			diags = append(diags, Diagnostic{
 				Message: fmt.Sprintf("typechecker: unsupported lambda parameter pattern %T", param.Name),
@@ -402,7 +363,13 @@ func (c *Checker) checkLambdaExpressionWithExpectedType(
 	}
 
 	c.pushReturnType(expectedReturn)
-	bodyDiags, inferredReturn := c.checkExpressionWithExpectedType(lambdaEnv, expr.Body, expectedReturn)
+	var bodyDiags []Diagnostic
+	var inferredReturn Type
+	if block, ok := expr.Body.(*ast.BlockExpression); ok {
+		bodyDiags, inferredReturn = c.checkBlockExpressionWithExpectedType(lambdaEnv, block, expectedReturn)
+	} else {
+		bodyDiags, inferredReturn = c.checkExpressionWithExpectedType(lambdaEnv, expr.Body, expectedReturn)
+	}
 	c.popReturnType()
 
 	diags = append(diags, bodyDiags...)
@@ -436,7 +403,7 @@ func (c *Checker) checkLambdaExpressionWithExpectedType(
 			}
 			if coerced, ok := normalizeResultReturn(bodyType, expectedReturn); ok {
 				bodyType = coerced
-			} else if !typeAssignable(bodyType, expectedReturn) &&
+			} else if !c.typeAssignableInExpectedContext(bodyType, expectedReturn) &&
 				!c.typeAssignableToExpectedInterfaceMember(bodyType, expectedReturn) {
 				diags = append(diags, assignabilityDiagnostic(
 					fmt.Sprintf("typechecker: lambda body returns %s, expected %s", typeName(bodyType), typeName(expectedReturn)),
@@ -517,22 +484,13 @@ func (c *Checker) checkReturnStatement(env *Environment, stmt *ast.ReturnStateme
 			if coerced, ok := normalizeResultReturn(returnType, expected); ok {
 				returnType = coerced
 			} else {
-				assignable := typeAssignable(returnType, expected)
+				assignable := c.typeAssignableInExpectedContext(returnType, expected)
 				if !assignable {
 					assignable = c.typeAssignableToExpectedInterfaceMember(returnType, expected)
 				}
 				if !assignable {
 					if iface, args, ok := interfaceFromType(expected); ok {
 						if ok, _ := c.typeImplementsInterface(returnType, iface, args); ok {
-							assignable = true
-						}
-					}
-				}
-				if !assignable {
-					if isResultType(expected) {
-						if ok, _ := c.typeImplementsInterface(returnType, InterfaceType{InterfaceName: "Error"}, nil); ok {
-							assignable = true
-						} else if name, ok := structName(returnType); ok && strings.HasSuffix(name, "Error") {
 							assignable = true
 						}
 					}

@@ -1,0 +1,13 @@
+package exec_06_01_map_literal_order_context
+
+import able.collections.hash_map.*
+trace:=""
+fn key()->String {trace=trace+"k";"same"}
+fn value()->i32 {trace=trace+"v";2}
+fn base()->HashMap String i32 {trace=trace+"s";#{"old":7,"same":8}}
+fn main() {
+ map:=#{key():value(),...base(),"same":3}
+ print(trace);print(map["same"]!);print(map["old"]!)
+ copy:=#{...map};copy.set("same",4);print(map["same"]!);print(copy["same"]!)
+ empty:HashMap String i32:=#{};empty.set("first",9);print(empty["first"]!)
+}

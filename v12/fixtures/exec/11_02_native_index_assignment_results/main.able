@@ -1,0 +1,29 @@
+fn receiver(values: Array i64) -> Array i64 {
+  print("receiver")
+  values
+}
+
+fn key(index: i64) -> i64 {
+  print("key")
+  index
+}
+
+fn rhs() -> i64 {
+  print("rhs")
+  3_i64
+}
+
+fn update(values: Array i64, index: i64) -> !i64 {
+  receiver(values)[key(index)] += rhs()
+}
+
+fn main() -> void {
+  values: Array i64 := [7_i64]
+  assigned := (values[0] = 8_i64)
+  print(assigned)
+  denied := (values[99] = 12_i64)
+  print(denied or { error => error.message() })
+  print(update(values, 0_i64) or { error => error.message() })
+  print(update(values, 99_i64) or { error => error.message() })
+  print(values[0] or { raise "missing" })
+}

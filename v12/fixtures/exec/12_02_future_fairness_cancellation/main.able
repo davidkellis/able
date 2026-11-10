@@ -1,90 +1,57 @@
 package exec_12_02_future_fairness_cancellation
+import able.kernel.{Channel}
 
-## Semantics: future_yield requeues behind runnable work, future_cancelled observes cancellation, future_flush drains.
+## Channel handoffs order the trace; cancellation is observed after cleanup.
+fn status_name(status) -> String {
+  status match {
+    case Pending {} => "Pending",
+    case Resolved {} => "Resolved",
+    case Cancelled {} => "Cancelled",
+    case Failed {} => "Failed",
+    case _ => "Other"
+  }
+}
 
 fn main() -> void {
-  do {
-    trace := ""
-    first_stage := 0
-    second_stage := 0
-
-    first := spawn {
-      if first_stage == 0 {
-        trace = trace + "A"
-        first_stage = 1
-        future_yield()
-      }
-      if first_stage == 1 {
-        trace = trace + "B"
-        first_stage = 2
-      }
+    trace:=""
+    right:Channel bool:=Channel.new(1)
+    left:Channel bool:=Channel.new(1)
+    first:=spawn do {
+      trace=trace+"A";right.send(true);future_yield()
+      left.receive();trace=trace+"B";right.send(true);void
     }
-
-    second := spawn {
-      if second_stage == 0 {
-        trace = trace + "1"
-        second_stage = 1
-        future_yield()
-      }
-      if second_stage == 1 {
-        trace = trace + "2"
-        second_stage = 2
-      }
+    second:=spawn do {
+      right.receive();trace=trace+"1";left.send(true);future_yield()
+      right.receive();trace=trace+"2";void
     }
-
     future_flush()
-
-    status_first := first.status() match {
-      case Pending {} => "Pending",
-      case Resolved {} => "Resolved",
-      case Cancelled {} => "Cancelled",
-      case Failed { error } => "Failed",
-      case _ => "Other"
-    }
-    status_second := second.status() match {
-      case Pending {} => "Pending",
-      case Resolved {} => "Resolved",
-      case Cancelled {} => "Cancelled",
-      case Failed { error } => "Failed",
-      case _ => "Other"
-    }
-
     print(`fair trace ${trace}`)
-    print(`fair status ${status_first} ${status_second}`)
-  }
+    print(`fair status ${status_name(first.status())} ${status_name(second.status())}`)
 
-  do {
-    cancel_stage := 0
-    cancelled_seen := false
-
-    worker := spawn {
-      if cancel_stage == 0 {
-        cancel_stage = 1
-        future_yield()
+  cancellation_probe:=spawn do {
+    cancel_stage:=0
+    cancelled_seen:=false
+    started:Channel bool:=Channel.new(1)
+    hold:Channel bool:=Channel.new(0)
+    finished:Channel bool:=Channel.new(1)
+    worker:=spawn do {
+      do {
+        cancel_stage=1;started.send(true);hold.receive()
+      } ensure {
+        cancelled_seen=future_cancelled();cancel_stage=2;finished.try_send(true)
       }
-      if cancel_stage == 1 {
-        cancelled_seen = future_cancelled()
-        cancel_stage = 2
-      }
+      void
     }
-
-    canceller := spawn {
-      worker.cancel()
-    }
-
-    future_flush()
-
-    cancel_status := worker.status() match {
-      case Pending {} => "Pending",
-      case Resolved {} => "Resolved",
-      case Cancelled {} => "Cancelled",
-      case Failed { error } => "Failed",
-      case _ => "Other"
-    }
-
+    canceller:=spawn do {started.receive();worker.cancel();void}
+    finished.receive()
+    worker.value() match {case _:Error=>void,case _=>void}
+    canceller.value() match {case err:Error=>do {raise err},case _=>void}
     print(`cancel stage ${cancel_stage}`)
     print(`cancel seen ${cancelled_seen}`)
-    print(`cancel status ${cancel_status}`)
-    print(`pending ${future_pending_tasks()}`)
+    print(`cancel status ${status_name(worker.status())}`)
+    void
   }
+  cancellation_probe.value() match {case err:Error=>do {raise err},case _=>void}
+  future_flush()
+  print(`pending ${future_pending_tasks()}`)
 }

@@ -4,5 +4,5 @@ import able.collections.hash_map.*
 
 fn main() -> void {
   values: HashMap String i32 := #{ "a": 1, "b": 2 }
-  print(`map ${values["a"]!} ${values["b"]!}`)
+  print(`map ${(values["a"] or{err=>raise err})} ${(values["b"] or{err=>raise err})}`)
 }

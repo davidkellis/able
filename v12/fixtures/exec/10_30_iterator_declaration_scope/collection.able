@@ -1,0 +1,12 @@
+package collection
+import iterator_scope.contracts.{Iterator,Iterable,IteratorEnd}
+struct Cursor {next_value:i32,closes:Array i32}
+impl Iterator i32 for Cursor {
+ fn next(self:Self)->i32|IteratorEnd {
+  if self.next_value>=3 {return IteratorEnd}
+  value:=self.next_value;self.next_value=self.next_value+1;value
+ }
+ fn close(self:Self)->void {self.closes[0]=((self.closes[0]) or {err=>raise err})+1}
+}
+struct Sequence {closes:Array i32}
+impl Iterable i32 for Sequence {fn iterator(self:Self)->Iterator i32 {Cursor {next_value:0,closes:self.closes}}}

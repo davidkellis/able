@@ -1,0 +1,50 @@
+import able.core.interfaces.{Error}
+import able.concurrency.{Channel, ChannelNil, ChannelClosed, ChannelSendOnClosed}
+import able.concurrency.{Mutex, MutexUnlocked}
+fn label(error: Error) -> String {
+  error.value match {
+    case _: ChannelNil => "nil",
+    case _: ChannelClosed => "closed",
+    case _: ChannelSendOnClosed => "send",
+    case _: MutexUnlocked => "unlock",
+    case _ => "wrong"
+  }
+}
+fn payload_message(error: Error) -> String {
+  error.value match {
+    case value: ChannelNil => value.message(),
+    case value: ChannelClosed => value.message(),
+    case value: ChannelSendOnClosed => value.message(),
+    case value: MutexUnlocked => value.message(),
+    case _ => "wrong"
+  }
+}
+fn inspect(action: () -> void) -> void {
+  do { action() } rescue { case error: Error => {
+    print(label(error))
+    print(payload_message(error))
+    print(error.cause() == nil)
+  }}
+}
+fn main() {
+  inspect(fn() -> void { __able_channel_close(0) })
+  handle := __able_channel_new(1)
+  __able_channel_close(handle)
+  inspect(fn() -> void { __able_channel_close(handle) })
+  inspect(fn() -> void { __able_channel_send(handle, 1_i64) })
+  mutex := __able_mutex_new()
+  inspect(fn() -> void { __able_mutex_unlock(mutex) })
+  channel: Channel i64 := Channel.new(1)
+  channel.close()
+  inspect(fn() -> void { channel.send(1_i64) })
+  typed_mutex := Mutex.new()
+  inspect(fn() -> void { typed_mutex.unlock() })
+  task := spawn {
+    do { await [channel.await_send(2_i64, fn() -> i64 { 1_i64 })] }
+    rescue { case error: Error => { print(label(error)); 9_i64 } }
+  }
+  print(task.value())
+  made: Error := ChannelNil {}
+  print(made.message())
+  print(made.cause() == nil)
+}

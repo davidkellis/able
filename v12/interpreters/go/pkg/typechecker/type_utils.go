@@ -54,7 +54,7 @@ func formatType(t Type) string {
 		if val.ParameterName == "" {
 			return "Unknown"
 		}
-		return val.ParameterName
+		return namespaceParameterLabel(val.ParameterName)
 	case StructType:
 		return val.StructName
 	case StructInstanceType:

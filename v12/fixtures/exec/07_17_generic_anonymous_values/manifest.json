@@ -1,0 +1,7 @@
+{
+  "description": "Explicit generic closures retain lexical cells across typed calls, aliases, monomorphic contexts, partials, escaping factories and spawn; canonical primitive Display supplies ordinary dictionaries.",
+  "expect": {
+    "stdout": ["7", "text", "19", "3", "8", "9", "10", "6", "12", "true", "é", "1.5", "display", "17", "first", "1", "true", "first", "2", "12", "3", "1", "second", "7", "21", "7"],
+    "exit": 0
+  }
+}

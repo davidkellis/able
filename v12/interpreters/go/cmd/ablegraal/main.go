@@ -1,0 +1,148 @@
+package main
+
+import (
+	"errors"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"able/interpreter-go/pkg/driver"
+)
+
+func main() {
+	os.Exit(run(os.Args[1:]))
+}
+
+func run(args []string) int {
+	if len(args) > 0 && args[0] == "test" {
+		return runTestCommand(args[1:])
+	}
+	fs := flag.NewFlagSet("ablegraal", flag.ContinueOnError)
+	fs.SetOutput(os.Stderr)
+	out := fs.String("o", "", "output jar (default: input name with .jar)")
+	checkMode := fs.String("typecheck", "off", "source checking: off, warn, or strict (runtime source remains dynamic)")
+	withTests := fs.Bool("with-tests", false, "include test modules in the package build/check profile")
+	contextEntry := fs.String("context-entry", "", "entry whose module resolution context is inherited")
+	dynamicRoute := fs.String("dynamic-route", "", "parse the destination of a runtime package definition")
+	dynamicPackage := fs.String("dynamic-package", "", "compile a source-backed dynamic package at runtime")
+	dynamicSource := fs.Bool("dynamic-source", false, "compile runtime-defined Able source (host externs forbidden)")
+	dynamicEval := fs.Bool("dynamic-eval", false, "return the last runtime-defined module value")
+	dynamicState := fs.String("dynamic-state", "", "prior parsed dynamic declaration snapshot")
+	dynamicTypeImports := fs.String("dynamic-type-imports", "", "owner snapshots for runtime imported type declarations")
+	dynamicDiagnostic := fs.String("dynamic-diagnostic", "", "structured dynamic parse failure output")
+	dynamicGeneric := fs.String("dynamic-generic", "", "producer-owned dynamic generic specialization request")
+	dynamicGenericArguments := fs.String("dynamic-generic-arguments", "", "reified dynamic generic argument types")
+	scopedSource := fs.String("scoped-program", "", "retained program for an owner-scoped specialization")
+	var demandPaths []string
+	fs.Func("interface-demands", "consumer native generic interface method requests (repeatable)", func(path string) error {
+		demandPaths = append(demandPaths, path)
+		return nil
+	})
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	if fs.NArg() != 1 {
+		fmt.Fprintln(os.Stderr, "usage: ablegraal -o program.jar program.able")
+		return 2
+	}
+	if *checkMode != "off" && *checkMode != "warn" && *checkMode != "strict" {
+		fmt.Fprintln(os.Stderr, "typecheck must be off, warn, or strict")
+		return 2
+	}
+	if *checkMode != "off" && (*dynamicSource || *dynamicEval || *dynamicRoute != "" || *dynamicPackage != "" || *dynamicState != "" || *dynamicTypeImports != "" || *dynamicGeneric != "" || *scopedSource != "") {
+		fmt.Fprintln(os.Stderr, "source checking is unavailable for runtime-defined source or specialization")
+		return 2
+	}
+	if *dynamicTypeImports != "" && !*dynamicSource && !*dynamicEval {
+		fmt.Fprintln(os.Stderr, "dynamic type imports require runtime-defined source")
+		return 2
+	}
+	previousProfile := compilerIncludeTests
+	compilerIncludeTests = *withTests
+	defer func() { compilerIncludeTests = previousProfile }()
+	previousGeneric := incomingDynamicGeneric
+	defer func() { incomingDynamicGeneric = previousGeneric }()
+	var genericErr error
+	incomingDynamicGeneric, genericErr = readDynamicGenericRequest(*dynamicGeneric)
+	if genericErr != nil {
+		fmt.Fprintln(os.Stderr, genericErr)
+		return 1
+	}
+	if err := applyDynamicGenericArguments(incomingDynamicGeneric, *dynamicGenericArguments); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	previousDemands := incomingInterfaceDemands
+	defer func() { incomingInterfaceDemands = previousDemands }()
+	incomingInterfaceDemands = nil
+	for _, path := range demandPaths {
+		demands, demandErr := readInterfaceDemands(path)
+		if demandErr != nil {
+			fmt.Fprintln(os.Stderr, demandErr)
+			return 1
+		}
+		incomingInterfaceDemands = append(incomingInterfaceDemands, demands...)
+	}
+	path := fs.Arg(0)
+	previousTypeImports := incomingDynamicTypeImports
+	defer func() { incomingDynamicTypeImports = previousTypeImports }()
+	incomingDynamicTypeImports, genericErr = readDynamicTypeImports(*dynamicTypeImports)
+	if genericErr != nil {
+		fmt.Fprintln(os.Stderr, genericErr)
+		return 1
+	}
+	anchor := path
+	if *contextEntry != "" {
+		anchor = *contextEntry
+	}
+	if err := checkCompilerSource(path, anchor, *checkMode, os.Stderr); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	var jar []byte
+	var err error
+	previousScoped := incomingScopedProgram
+	defer func() { incomingScopedProgram = previousScoped }()
+	incomingScopedProgram = nil
+	if *scopedSource != "" {
+		incomingScopedProgram, err = os.ReadFile(*scopedSource)
+		if err == nil {
+			jar, err = compileScopedProgram(incomingScopedProgram)
+		}
+	} else if *dynamicRoute != "" {
+		var name string
+		name, err = dynamicPackageRoute(path, *dynamicRoute)
+		jar = []byte("ABLE-JVM-DYNAMIC-NAMESPACE-1\n" + name + "\n")
+	} else if *dynamicPackage != "" {
+		jar, err = compileSourcePackage(*dynamicPackage, anchor)
+	} else if *dynamicSource || *dynamicEval {
+		jar, err = compileDynamicDefinition(path, anchor, *dynamicState, *dynamicEval)
+	} else {
+		jar, err = compileFileWithContext(path, anchor, *dynamicSource)
+	}
+	if err != nil {
+		if *dynamicSource || *dynamicEval || *dynamicRoute != "" {
+			if diagnosticErr := writeDynamicParseDiagnostic(*dynamicDiagnostic, err); diagnosticErr != nil {
+				fmt.Fprintln(os.Stderr, diagnosticErr)
+			}
+		}
+		fmt.Fprintln(os.Stderr, err)
+		var missing *driver.PackageNotFoundError
+		if *dynamicPackage != "" && errors.As(err, &missing) && missing.Package == *dynamicPackage {
+			return 3
+		}
+		return 1
+	}
+	dest := *out
+	if dest == "" {
+		dest = strings.TrimSuffix(path, filepath.Ext(path)) + ".jar"
+	}
+	if err := os.WriteFile(dest, jar, 0o644); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	fmt.Fprintf(os.Stderr, "wrote %s\n", dest)
+	return 0
+}

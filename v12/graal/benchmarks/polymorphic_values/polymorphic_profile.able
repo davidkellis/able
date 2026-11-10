@@ -1,0 +1,18 @@
+fn install()->!void {
+  p:=dyn.def_package("bench.polymorphic_provider")!
+  p.def("struct Holder F{call:F};fn make(){counter:=0_i64;Holder{call:fn<T>(value:T)->i64{counter=counter.wrapping_add(1_i64);counter}}};fn left()->i8{7_i8};fn right()->bool{false}")!
+  void
+}
+fn run(count:i64)->i64 {
+  dynimport bench.polymorphic_provider.{make,left,right}
+  box:=make()
+  a:=left();b:=right()
+  total:=0_i64
+  index:=0_i64
+  while index<count {
+    total=total.wrapping_add(box.call(if index%2_i64==0_i64{a}else{b}) as i64)
+    index+=1_i64
+  }
+  total
+}
+fn main()->void {}

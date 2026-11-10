@@ -1,0 +1,15 @@
+{
+  "description": "Dynamically imported interface defaults retain private primitive helper bindings and original live scalar cells across consumer shadowing and producer replacement without initializer replay",
+  "expect": {
+    "stdout": [
+      "initialized",
+      "1",
+      "1",
+      "11",
+      "11",
+      "11"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

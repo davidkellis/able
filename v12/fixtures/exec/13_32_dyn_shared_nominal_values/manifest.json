@@ -1,0 +1,22 @@
+{
+  "description": "Shared nominal arguments and outcome payloads preserve mutable aliases; visible separately published implementations adapt existing values and views survive unrelated publication",
+  "expect": {
+    "stdout": [
+      "7",
+      "8",
+      "10",
+      "true",
+      "14",
+      "17",
+      "stop",
+      "17",
+      "true",
+      "true",
+      "17",
+      "17",
+      "19",
+      "21"
+    ],
+    "exit": 0
+  }
+}

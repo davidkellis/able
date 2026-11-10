@@ -1,0 +1,42 @@
+package exec_16_05_host_primitive_array_copies
+
+extern go fn echo_i8(x:Array i8)->Array i8 {return x}
+extern java fn echo_i8(x:Array i8)->Array i8 {return x;}
+extern go fn echo_i16(x:Array i16)->Array i16 {return x}
+extern java fn echo_i16(x:Array i16)->Array i16 {return x;}
+extern go fn echo_i32(x:Array i32)->Array i32 {return x}
+extern java fn echo_i32(x:Array i32)->Array i32 {return x;}
+extern go fn echo_i64(x:Array i64)->Array i64 {return x}
+extern java fn echo_i64(x:Array i64)->Array i64 {return x;}
+extern go fn echo_u8(x:Array u8)->Array u8 {return x}
+extern java fn echo_u8(x:Array u8)->Array u8 {return x;}
+extern go fn echo_u16(x:Array u16)->Array u16 {return x}
+extern java fn echo_u16(x:Array u16)->Array u16 {return x;}
+extern go fn echo_u32(x:Array u32)->Array u32 {return x}
+extern java fn echo_u32(x:Array u32)->Array u32 {return x;}
+extern go fn echo_bool(x:Array bool)->Array bool {return x}
+extern java fn echo_bool(x:Array bool)->Array bool {return x;}
+extern go fn echo_char(x:Array char)->Array char {return x}
+extern java fn echo_char(x:Array char)->Array char {return x;}
+prelude go {var primitiveSaved []uint8}
+prelude java {final class PrimitiveSaved{static short[] value;}}
+extern go fn keep(x:Array u8)->Array u8{primitiveSaved=x;x[0]=255;return x}
+extern java fn keep(x:Array u8)->Array u8{PrimitiveSaved.value=x;x[0]=255;return x;}
+extern go fn mutate()->void{primitiveSaved[0]=0}
+extern java fn mutate()->void{PrimitiveSaved.value[0]=0;}
+extern go fn nested(x:Array(Array u8))->Array(Array u8){x[0][0]=255;return x}
+extern java fn nested(x:Array(Array u8))->Array(Array u8){x[0][0]=255;return x;}
+fn main()->void{
+ a_i8:Array i8:=[-128_i8,127_i8];print(echo_i8(a_i8))
+ a_i16:Array i16:=[-32768_i16,32767_i16];print(echo_i16(a_i16))
+ a_i32:Array i32:=[-2147483648_i32,2147483647_i32];print(echo_i32(a_i32))
+ a_i64:Array i64:=[-9223372036854775808_i64,9223372036854775807_i64];print(echo_i64(a_i64))
+ a_u8:Array u8:=[0_u8,128_u8,255_u8];print(echo_u8(a_u8))
+ a_u16:Array u16:=[0_u16,32768_u16,65535_u16];print(echo_u16(a_u16))
+ a_u32:Array u32:=[0_u32,2147483648_u32,4294967295_u32];print(echo_u32(a_u32))
+ a_bool:Array bool:=[false,true];print(echo_bool(a_bool))
+ a_char:Array char:=['a','😀'];print(echo_char(a_char))
+ input:Array u8:=[128_u8];input.reserve(8);output:=keep(input);mutate();print(input);print(output)
+ empty:Array i32:=[];empty.reserve(8);copied:=echo_i32(empty);print(copied);print(copied.capacity())
+ rows:Array(Array u8):=[[128_u8]];copy:=nested(rows);print(rows);print(copy)
+}

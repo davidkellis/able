@@ -1,0 +1,12 @@
+struct Tag T {}
+type IntTag = Tag i32
+interface Label {fn label(self:Self)->String}
+impl<T> Label for Tag T {fn label(self:Self)->String {"tag"}}
+methods Tag T {fn copy(self:Self)->Self {Tag T {}}}
+fn main() {
+ first:=Tag i32 {};second:=Tag String {};alias:IntTag:=Tag i32 {}
+ print(first match {case _:Tag i32=>true,case _=>false})
+ print(second match {case _:Tag String=>true,case _=>false})
+ print(alias match {case _:Tag i32=>true,case _=>false})
+ view:Label:=first.copy();print(view.label())
+}

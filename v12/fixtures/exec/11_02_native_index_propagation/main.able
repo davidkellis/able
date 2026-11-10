@@ -1,0 +1,38 @@
+package exec_11_02_native_index_propagation
+
+struct Marker {message:String}
+impl Error for Marker {
+  fn message(self:Self)->String {self.message}
+  fn cause(self:Self)->?Error {nil}
+}
+fn failure()->!i32 {Marker {message:"original"}}
+fn context(mode:i32)->!i32 {
+  if mode==0 {do {failure()!} rescue {case _=>19}}
+  if mode==1 {true match {case true=>failure()!,case _=>19}}
+  if mode==2 {do {failure()!} ensure {print("ensure")}}
+  if mode==3 {nil or {failure()!}}
+  if mode==4 {breakpoint 'stop {failure()!}}
+  27
+}
+fn read<T>(items:Array T,key:i64)->!T {
+  value:=do {items[key]!} rescue {case _:Error=>{print("wrong rescue");items[0]!}}
+  print("array after")
+  value
+}
+fn scalar(key:i64)->!i32 {
+  values:=[2,5]
+  do {values[key]!} ensure {print("array ensure")}
+}
+fn show(label:String,value:!i32)->void {
+  value match {
+    case error:Error=>print(`${label} error ${error.message()}`),
+    case item:i32=>print(`${label} value ${item}`)
+  }
+}
+fn main()->void {
+  for mode in [0,1,2,3,4] {show("context",context(mode))}
+  show("array",read([7],0))
+  show("array",read([7],9))
+  show("scalar",scalar(1))
+  show("scalar",scalar(4294967296_i64))
+}

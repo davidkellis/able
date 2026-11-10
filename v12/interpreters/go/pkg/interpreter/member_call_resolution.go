@@ -5,18 +5,6 @@ import (
 	"able/interpreter-go/pkg/runtime"
 )
 
-func directCallMemberNeedsMemberAccessFallback(receiver runtime.Value, memberName string) bool {
-	if memberName == "" {
-		return false
-	}
-	inst, ok := receiver.(*runtime.StructInstanceValue)
-	if !ok || inst == nil {
-		return false
-	}
-	val, ok := structNamedFieldValue(inst, memberName)
-	return ok && isCallableRuntimeValue(val)
-}
-
 func (i *Interpreter) resolveStaticMemberCallable(receiver runtime.Value, memberName string) (runtime.Value, bool, error) {
 	if i == nil || memberName == "" {
 		return nil, false, nil
@@ -85,8 +73,18 @@ func (i *Interpreter) resolveDirectCallMemberCallable(env *runtime.Environment, 
 	if i == nil || memberName == "" {
 		return nil, nil, false, false, nil
 	}
-	if directCallMemberNeedsMemberAccessFallback(receiver, memberName) {
-		return nil, nil, false, false, nil
+	if callee, callable, err := i.structCallableField(receiver, memberName); callable || err != nil {
+		return callee, nil, false, callable, err
+	}
+	switch receiver.(type) {
+	case runtime.PackageValue, *runtime.PackageValue,
+		runtime.DynPackageValue, *runtime.DynPackageValue,
+		runtime.ImplementationNamespaceValue, *runtime.ImplementationNamespaceValue,
+		runtime.InterfaceDefinitionValue, *runtime.InterfaceDefinitionValue:
+		// Qualification selects a namespace symbol, before ordinary UFCS can
+		// consider a generic first parameter that would accept the namespace.
+		callable, found, err := i.resolveStaticMemberCallable(receiver, memberName)
+		return callable, nil, false, found, err
 	}
 	if callable, found := i.resolveStaticGenericUnionMethodCallable(env, memberName, receiverTypeHint); found {
 		return callable, receiver, true, true, nil

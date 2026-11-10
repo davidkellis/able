@@ -1,0 +1,17 @@
+interface Read T for Self {fn read(self:Self)->T}
+interface View T for Self {
+  fn item(self:Self)->T
+  fn same(self:Self)->Self {self}
+}
+struct Cell {value:i64}
+impl Read i64 for Cell {fn read(self:Self)->i64 {self.value}}
+impl View T for Read T {fn item(self:Self)->T {self.read()}}
+fn source(value:Cell)->Read i64 {value}
+fn compose(value:Read i64)->View i64 {value}
+fn step(n:i64)->i64 {
+  cell:=Cell {value:n}
+  view:=compose(source(cell))
+  copy:=view.same()
+  cell.value=cell.value+1
+  view.item()+copy.item()
+}

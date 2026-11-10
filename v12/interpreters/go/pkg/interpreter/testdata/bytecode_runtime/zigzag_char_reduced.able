@@ -1,7 +1,7 @@
 import able.kernel.{Array}
 import able.collections.array
 
-fn build_input(length: i32) -> Array char {
+fn build_input(length: i32) -> !Array char {
   pattern: Array char = [
     'P','A','Y','P','A','L','I','S','H','I','R','I','N','G',
     'A','B','L','E','L','A','N','G','X','Y','Z'
@@ -74,12 +74,12 @@ fn flatten(rows: Array (Array char)) -> !Array char {
 }
 
 fn main() -> void {
-  current := build_input(1024)
+  current := build_input(1024) or { err => raise err }
   total := 0
   iter := 0
   loop {
     if iter >= 256 { break }
-    current = zigzag(current, 7)!
+    current = (zigzag(current, 7) or { err => raise err })
     total = total + current.len()
     iter = iter + 1
   }

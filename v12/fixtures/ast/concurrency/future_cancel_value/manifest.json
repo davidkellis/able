@@ -1,5 +1,5 @@
 {
-  "description": "Future cancellation before start returns an error value",
+  "description": "Cooperative cancellation before completion returns an error instead of the task's late value",
   "expect": {
     "result": {
       "kind": "error"

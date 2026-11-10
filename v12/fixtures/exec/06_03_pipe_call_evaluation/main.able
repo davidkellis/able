@@ -1,0 +1,32 @@
+package exec_06_03_pipe_call_evaluation
+
+fn mark(label: String, n: i32) -> i32 { print(label); n }
+fn add(a: i32, b: i32) -> i32 { a + b }
+fn subtract(a: i32, b: i32) -> i32 { a - b }
+fn pick() -> ((i32, i32) -> i32) { print("callee"); add }
+fn identity<T>(value: T) -> T { value }
+fn chain(value: i32) -> i32 { value |> add(2) |> identity }
+
+fn main() {
+  print(mark("subject", 5) |> pick()(mark("argument", 3)))
+  print(5 |> subtract(3))
+  partial := 5 |> subtract
+  print(partial(2))
+  print(5 |> (@ + 1))
+  print(5 |> @ * @ |> @ + @)
+  print("hello" |> (@ + "!"))
+  print(2.5 |> (@ + 1.0))
+  print(chain(3))
+  number := 1
+  number = 5 |>> print
+  print(number)
+  callback: i32 -> i32 := { value => value * 2 }
+  print(7 |> callback)
+  value := 4
+  offset := 2
+  ph1 := 100
+  print(value |> (@ + offset + ph1))
+  values := [1, 2, 3]
+  print(values |> @[1])
+  print(values |> @[offset])
+}

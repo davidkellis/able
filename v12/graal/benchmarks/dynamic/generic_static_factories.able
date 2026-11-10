@@ -1,0 +1,14 @@
+struct Slot T {value:?T}
+methods Slot T {
+  fn empty()->Self {Slot {value:nil}}
+  fn put(self:Self,value:T)->Self {self.value=value;self}
+  fn map<U>(value:T,apply:T->U)->Slot U {Slot U {value:apply(value)}}
+}
+fn read(slot:Slot i64)->i64 {slot.value match {case value:i64=>value,case nil=>-1_i64}}
+fn step(n:i64)->i64 {
+  empty:=Slot.empty().put(n)
+  mapped:Slot i64:=Slot.map(n,{value=>value+1})
+  alias:=empty
+  alias.value=n+2
+  read(empty)+read(mapped)
+}

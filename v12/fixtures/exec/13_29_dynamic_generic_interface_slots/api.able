@@ -1,0 +1,9 @@
+package api
+import consumer_slots.defs.{Lens,Item}
+private impl Lens for Item {
+ fn render(self:Self)->String {"private:"+self.text}
+ fn label<U>(self:Self,value:U)->String {self.text=self.text+"!";self.render()}
+}
+original:=Item {text:"old"}
+fn make()->Lens {original}
+fn cell()->Item {original}

@@ -1,0 +1,4 @@
+import able.collections.hash_map.*
+explicitBase:=#<String,u8>{"a":1};
+explicitHeaders:=#<String,u8>{...explicitBase,"a":255,"b":2};
+explicitHeaders;

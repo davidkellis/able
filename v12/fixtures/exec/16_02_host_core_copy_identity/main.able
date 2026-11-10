@@ -1,0 +1,48 @@
+package exec_16_02_host_core_copy_identity
+
+import able.kernel.{Display,Clone,Eq,Hash,KernelHasher,HashMap}
+
+prelude go {
+type HostAnchor struct { value int }
+var sharedAnchor = &HostAnchor{value: 1}
+var savedArray []int32
+}
+prelude java {
+final class CoreHostValues { static Object anchor=new Object(); static int[] saved; }
+}
+
+extern go fn mutate_copy(values:Array i32)->Array i32 { values[0]=17; savedArray=values; return values }
+extern java fn mutate_copy(values:Array i32)->Array i32 { values[0]=17; CoreHostValues.saved=values; return values; }
+extern go fn mutate_saved()->void { savedArray[0]=99 }
+extern java fn mutate_saved()->void { CoreHostValues.saved[0]=99; }
+extern go fn host_io()->IoHandle { return sharedAnchor }
+extern java fn host_io()->IoHandle { return CoreHostValues.anchor; }
+extern go fn host_proc()->ProcHandle { return sharedAnchor }
+extern java fn host_proc()->ProcHandle { return CoreHostValues.anchor; }
+extern go fn same_io(value:IoHandle)->IoHandle { return value }
+extern java fn same_io(value:IoHandle)->IoHandle { return value; }
+
+fn show<T:Display>(value:T)->String { value.to_string() }
+fn copy<T:Clone>(value:T)->T { value.clone() }
+fn same<T:Eq>(left:T,right:T)->bool { left.eq(right) }
+fn digest<T:Hash>(value:T)->u64 { state:=KernelHasher.new();value.hash(state);state.finish() }
+
+fn main()->void {
+  input:Array i32:=[3,4]
+  output:=mutate_copy(input)
+  mutate_saved()
+  print(input[0])
+  print(output[0])
+  handle:=host_io()
+  print(handle)
+  print(host_proc())
+  print(handle==host_io())
+  print(handle==same_io(handle))
+  print(show(handle))
+  print(copy(handle)==handle)
+  print(same(handle,host_io()))
+  print(digest(handle)==digest(host_io()))
+  map:HashMap IoHandle i32:=HashMap.new()
+  map.raw_set(handle,23)
+  print(map.raw_get(host_io()))
+}

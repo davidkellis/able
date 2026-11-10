@@ -1,0 +1,3 @@
+package b
+import named_calls.defs.{Box,Label}
+Fancy = impl<T> Label for Box T {fn name(self:Self)->String {"b"}}

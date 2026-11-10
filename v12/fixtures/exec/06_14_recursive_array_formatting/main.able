@@ -1,0 +1,19 @@
+fn main()->void {
+ empty:Array i64:=[]
+ print(empty)
+ print([1_i64,-2_i64,3_i64])
+ print([255_u8,128_u8])
+ print([[1_i64],[2_i64,3_i64]])
+ maybe:Array ?i64:=[nil,7_i64]
+ print(maybe)
+ print([true,false])
+ print(["a","two"])
+ print(['a','😀'])
+ print([1.5_f32,2.25_f32])
+ print([18446744073709551615_u64,0_u64])
+ print([340282366920938463463374607431768211455_u128,0_u128])
+ items:Array (Array i64):=[[7_i64]]
+ print(items[0])
+ print(`prefix ${items[0]} suffix`)
+ void
+}

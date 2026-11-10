@@ -197,7 +197,7 @@ module.exports = {
       field("record", $.struct_record),
       field("tuple", $.struct_tuple),
     )),
-    optional($.where_clause),
+    field("where_clause", optional($.where_clause)),
   ),
 
   struct_record: $ => seq(
@@ -359,7 +359,7 @@ module.exports = {
     field("body", $.host_code_block),
   ),
 
-  host_language: _ => choice("go", "crystal", "typescript", "python", "ruby"),
+  host_language: _ => choice("go", "crystal", "typescript", "python", "ruby", "java"),
 
   host_code_block: $ => seq(
     "{",

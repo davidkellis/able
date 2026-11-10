@@ -1,0 +1,7 @@
+{
+  "description": "Generator callbacks preserve eager arguments, suspended helper locals, repeated calls and iteration",
+  "expect": {
+    "stdout": ["created", "argument", "2", "3", "argument", "8", "9", "[iterator_end]", "7"],
+    "exit": 0
+  }
+}

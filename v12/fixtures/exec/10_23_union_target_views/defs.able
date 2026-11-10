@@ -1,0 +1,4 @@
+package defs
+interface View {fn name(self:Self)->String;fn copy(self:Self)->Self {self}}
+struct Left {}
+struct Right {}

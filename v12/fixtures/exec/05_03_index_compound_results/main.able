@@ -1,0 +1,58 @@
+import able.core.interfaces.{Add, Index, IndexMut}
+
+struct Failure { code: i32 }
+impl Error for Failure {
+  fn message(self: Self) -> String { "index failed" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+struct Value { number: i32 }
+impl Add Value Value for Value {
+  fn add(self: Self, rhs: Value) -> Value {
+    print("add")
+    Value { number: self.number + rhs.number }
+  }
+}
+struct Cell { value: Value, failure: Failure }
+impl Index i32 Value for Cell {
+  fn get(self: Self, key: i32) -> !Value {
+    print("get")
+    if key == -1 { return self.failure }
+    self.value
+  }
+}
+impl IndexMut i32 Value for Cell {
+  fn set(self: Self, key: i32, value: Value) -> !void {
+    print("set")
+    if key == -2 { return Failure { code: -2 } }
+    self.value = Value { number: value.number + 1 }
+    return void
+  }
+}
+fn rhs(cell: Cell) -> Value {
+  print("rhs")
+  cell.value = Value { number: 7 }
+  Value { number: 3 }
+}
+fn receiver(cell: Cell) -> Cell { print("receiver"); cell }
+fn key(value: i32) -> i32 { print("key"); value }
+fn report(prefix: i32, result: !Value) -> void {
+  print(prefix)
+  result match {
+    case value: Value => print(value.number)
+    case failure: Failure => { print(failure.code); failure.code += 1 }
+  }
+}
+fn main() {
+  cell := Cell { value: Value { number: 1 }, failure: Failure { code: 17 } }
+  report(100, (receiver(cell)[key(0)] += rhs(cell)))
+  print(cell.value.number)
+  i := 0
+  while i < 2 {
+    report(200, (receiver(cell)[key(-1)] += rhs(cell)))
+    print(cell.failure.code)
+    print(cell.value.number)
+    i += 1
+  }
+  report(300, (receiver(cell)[key(-2)] += rhs(cell)))
+  print(cell.value.number)
+}

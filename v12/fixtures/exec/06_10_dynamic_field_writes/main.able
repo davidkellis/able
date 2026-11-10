@@ -1,0 +1,22 @@
+fn install() -> !void {
+  p := dyn.def_package("retained.fields")!
+  p.def("struct Box{value:i32};saved:=Box{value:7};private fn helper()->Box{saved};fn read()->i32{saved.value}")!
+  p.def("fresh:=helper();fn next()->i32{fresh.value+=1;fresh.value}")!
+  void
+}
+
+fn extend() -> !void {
+  p := dyn.package("retained.fields")!
+  p.def("fn later()->i32{fresh.value=13_i32;fresh.value}")!
+  void
+}
+
+fn main() -> void {
+  install() or { err => raise err }
+  dynimport retained.fields.{next,read}
+  print(next())
+  extend() or { err => raise err }
+  dynimport retained.fields.{later}
+  print(later())
+  print(read())
+}

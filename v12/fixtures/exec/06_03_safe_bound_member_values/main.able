@@ -1,0 +1,35 @@
+struct Counter {value:i64}
+methods Counter {
+  fn #read()->i64 {print("read"); #value}
+  fn #write(amount:i64)->void {#value=#value+amount}
+  fn #add(a:i64,b:i64)->i64 {#value+a+b}
+  fn #maybe()->?i64 {#value}
+}
+struct Holder {callback:i64->i64}
+struct Outer {inner:?Counter}
+fn receiver(value:?Counter)->?Counter {print("receiver");value}
+
+fn main() {
+  counter:=Counter{value:11_i64}
+  present:?Counter:=counter
+  absent:?Counter:=nil
+  captured:=receiver(present)?.read
+  print("captured")
+  counter.value=13_i64
+  read:=captured or {fn()->i64{0_i64}}
+  print(read())
+  write:=present?.write or {fn(amount:i64)->void{}}
+  print(write(4_i64)==void)
+  partial:=present?.add(5_i64) or {fn(amount:i64)->i64{0_i64}}
+  print(partial(7_i64))
+  print(absent?.add(do{print("wrong");2_i64},3_i64)==nil)
+  fallback:=absent?.read or {fn()->i64{-1_i64}}
+  print(fallback())
+  holder:?Holder:=Holder{callback:fn(amount:i64)->i64{counter.value+amount}}
+  held:=holder?.callback or {fn(amount:i64)->i64{0_i64}}
+  print(held(9_i64))
+  maybe:?i64:=present?.maybe()
+  print(maybe or {0_i64})
+  outer:?Outer:=Outer{inner:present}
+  print(outer?.inner?.read() or {0_i64})
+}

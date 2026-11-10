@@ -1,0 +1,13 @@
+package contracts
+
+private type Local = i32
+struct Answer {n:Local}
+private fn adjust(value:Answer)->i32 {value.n+10}
+interface Read T for Self {
+  fn read(self:Self,marker:T)->Answer
+  fn adjusted(self:Self,marker:T)->i32 {adjust(self.read(marker))}
+}
+type Reader U = Read U
+type ReaderAgain U = Reader U
+interface Compare R for S {fn same(self:Self,other:R)->bool}
+interface Complete for T : Compare T {fn label(self:Self)->String}

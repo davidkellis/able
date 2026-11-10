@@ -1,0 +1,9 @@
+fn step(n:i64)->i64 {
+ callbacks := [
+  fn(value:i64)->i64 {value+1_i64},
+  fn(value:i64)->i64 {value+2_i64},
+  fn(value:i64)->i64 {value+3_i64},
+  fn(value:i64)->i64 {value+4_i64}
+ ]
+ n+callbacks[n%4_i64](n)
+}

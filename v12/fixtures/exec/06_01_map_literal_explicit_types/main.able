@@ -1,0 +1,21 @@
+package exec_06_01_map_literal_explicit_types
+import able.kernel.{HashMap}
+type Byte=u8
+type ByteMap=HashMap String Byte
+trace:=""
+fn key()->String {trace=trace+"k";"a"}
+fn value()->Byte {trace=trace+"v";255_u8}
+fn source()->HashMap String Byte {trace=trace+"s";#<String,Byte>{"a":254}}
+fn wrap<T>(value:T)->HashMap String T {#<String,T>{"key":value}}
+fn main() {
+ map:=#<String,Byte>{key():value(),...source(),"b":7}
+ print(trace);print(map.raw_get("a"));print(map.raw_get("b"))
+ empty:=#<
+ String,
+ Byte
+ >{}
+ print(empty.raw_size());print(wrap<i64>(9_i64).raw_get("key"))
+ nested:=#<String,ByteMap>{"inner":#{"byte":253}}
+ nested.raw_get("inner") match {case child:ByteMap=>print(child.raw_get("byte")),case nil=>print("missing")}
+ small:=#<u8,u8>{7:8};wide:=#<u64,u64>{...small};print(wide.raw_get(7_u64))
+}

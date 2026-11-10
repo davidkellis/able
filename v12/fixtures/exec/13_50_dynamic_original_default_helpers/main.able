@@ -1,0 +1,12 @@
+## Defaults retain the producer scope and live locations across helper replacement.
+fn main()->void {
+ p:=dyn.def_package("imports.shared.owner") or{e=>raise e}
+ p.def("print(\"initialized\");counter:=0_i64\nprivate fn helper(value:i64)->i64 {counter+=value;counter}\ninterface Counted {\n fn count(self:Self)->i64 {helper(1_i64)}\n fn direct(self:Self)->i64 {counter}\n}\nstruct Item {n:i64};fn make()->Item {Item {n:0_i64}}\nfn current()->i64 {counter}") or{e=>raise e}
+ q:=dyn.def_package("imports.shared.consumer") or{e=>raise e}
+ q.def("dynimport imports.shared.owner.{Counted,Item,make}\ncounter:=900_i64;fn helper(value:i64)->i64 {999_i64}\nimpl Counted for Item {}\nfn read()->void {item:=make();print(item.count());print(item.direct())}") or{e=>raise e}
+ dynimport imports.shared.consumer.{read};read()
+ p.def("private fn helper(value:i64)->i64 {counter+=value*10_i64;counter}") or{e=>raise e}
+ q.def("fn again()->void {read()}") or{e=>raise e}
+ dynimport imports.shared.consumer.{again};again()
+ dynimport imports.shared.owner.{current};print(current())
+}

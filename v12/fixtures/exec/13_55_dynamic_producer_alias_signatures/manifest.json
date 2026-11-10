@@ -1,0 +1,16 @@
+{
+  "description": "Transparent primitive and closed generic aliases in original private helper signatures; UFCS and function snapshots retain original value bindings across consumer helper shadows and compatible redefinition. Producer/consumer type-alias name collisions have separate JVM coverage and retained Go reference failures.",
+  "expect": {
+    "stdout": [
+      "initialized",
+      "10",
+      "10",
+      "10",
+      "10",
+      "21",
+      "21",
+      "21"
+    ],
+    "exit": 0
+  }
+}

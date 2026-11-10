@@ -1,0 +1,7 @@
+import bench_reexports.facade.{Counter,make,read,adjust,identity}
+fn step(n:i64)->i64 {
+  value:Counter:=identity(make(n))
+  alias:=value
+  adjust(value,1)
+  read(alias)+n
+}

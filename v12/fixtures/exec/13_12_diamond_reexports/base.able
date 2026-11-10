@@ -1,0 +1,23 @@
+package base
+
+struct Cell {value:i32}
+struct Box T {value:T}
+union Choice<T> = T | nil
+union MaybeCell = Cell | nil
+type Alias = Cell
+type Wrapped T = Box T
+
+interface Shown {fn show(self:Self)->String}
+impl Shown for Cell {fn show(self:Self)->String {"cell"}}
+Named = impl Shown for Cell {fn show(self:Self)->String {"named"}}
+
+fn initial()->Cell {print("initialize");Cell {value:3}}
+shared := initial()
+
+fn identity<T>(value:T)->T {value}
+fn describe(value:i32)->String {"integer"}
+fn describe(value:String)->String {value}
+methods Cell {
+  fn bump(self:Self,delta:i32)->i32 {self.value+=delta;self.value}
+}
+private struct Hidden {}

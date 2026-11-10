@@ -1,0 +1,23 @@
+{
+  "description": "Kernel await callback parameter inference through ordinary wrappers, aliases and native result carriers, including runtime definitions",
+  "expect": {
+    "stdout": [
+      "prefix word",
+      "8",
+      "13",
+      "13",
+      "true",
+      "typed",
+      "inferred",
+      "prefix word",
+      "8",
+      "13",
+      "13",
+      "true",
+      "typed",
+      "inferred"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

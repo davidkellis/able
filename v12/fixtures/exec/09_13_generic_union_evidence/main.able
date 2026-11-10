@@ -1,0 +1,27 @@
+package exec_09_13_generic_union_evidence
+interface Score for T {fn score(self:Self)->i64}
+interface Rebuild for T {fn rebuild(self:Self)->Self}
+struct Key {value:i64}
+impl Score for Key {fn score(self:Self)->i64 {self.value}}
+struct Empty {}
+struct Leaf T {value:T}
+union Value T = Empty | Leaf T
+struct Envelope T {payload:Value T} where T:Score
+fn make<T:Score>(value:T)->Envelope T {Envelope {payload:Leaf {value:value}}}
+fn repack<T:Score>(box:Envelope T)->Envelope T {Envelope {payload:box.payload}}
+fn inspect<T:Score>(box:Envelope T)->i64 {
+ box.payload match {case Leaf {value::value}=>value.score(),case _=>0_i64}
+}
+impl Rebuild for Envelope T where T:Score {
+ fn rebuild(self:Self)->Self {Envelope {payload:self.payload}}
+}
+fn choose<T>(value:Value T,fallback:T)->T {
+ value match {case Leaf {value::value}=>value,case _=>fallback}
+}
+fn main() {
+ value:=make(Key {value:7_i64})
+ print(inspect(repack(value)))
+ print(inspect(value.rebuild()))
+ print(choose(Empty {},9_i64))
+ print(choose(Leaf {value:11_i64},0_i64))
+}

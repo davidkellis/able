@@ -1,0 +1,30 @@
+{
+  "description": "Canonical Array metadata reads preserve i32 widths, aliases, call/field priority, receiver effects and safe navigation.",
+  "expect": {
+    "stdout": [
+      "0",
+      "8",
+      "2",
+      "99",
+      "2",
+      "8",
+      "2",
+      "1",
+      "0",
+      "8",
+      "2",
+      "3",
+      "2",
+      "source",
+      "2",
+      "9",
+      "13",
+      "13",
+      "36",
+      "23",
+      "44",
+      "43"
+    ],
+    "exit": 0
+  }
+}

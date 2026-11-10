@@ -8,6 +8,39 @@ import (
 	"able/interpreter-go/pkg/typechecker"
 )
 
+func (i *Interpreter) staticAssignmentDestinationType(target ast.AssignmentTarget) ast.TypeExpression {
+	var node ast.Node
+	switch left := target.(type) {
+	case *ast.MemberAccessExpression:
+		node = left
+	case *ast.ImplicitMemberExpression:
+		node = left
+	case *ast.IndexExpression:
+		node = left
+	default:
+		return nil
+	}
+	typ := i.runtimeInferenceFactsSnapshot()[node]
+	if _, indexed := target.(*ast.IndexExpression); indexed {
+		if result, ok := typ.(typechecker.AppliedType); ok && len(result.Arguments) == 1 {
+			typ = result.Arguments[0]
+		} else {
+			return nil
+		}
+	}
+	if typ == nil {
+		return nil
+	}
+	if _, unknown := typ.(typechecker.UnknownType); unknown {
+		return nil
+	}
+	expression := inferredTypeExpression(typ)
+	if !assignmentTypeIsConcrete(expression) {
+		return nil
+	}
+	return expression
+}
+
 // staticReceiverTypeForCall exposes a checked receiver type to generic union
 // methods. It is intentionally call-local: dynamically typed and unchecked
 // evaluation keeps the existing runtime-only dispatch behaviour.
@@ -16,7 +49,7 @@ func (i *Interpreter) staticReceiverTypeForCall(call *ast.FunctionCall, env *run
 		return nil
 	}
 	if registered := i.registeredStaticCallReceiverType(call); registered != nil {
-		return resolveStaticReceiverTypeBindings(registered, env, make(map[string]struct{}))
+		return resolveRuntimeTypeBindings(registered, env, make(map[string]struct{}))
 	}
 	member, ok := call.Callee.(*ast.MemberAccessExpression)
 	if !ok || member == nil || member.Object == nil {
@@ -27,7 +60,7 @@ func (i *Interpreter) staticReceiverTypeForCall(call *ast.FunctionCall, env *run
 	if !ok || typ == nil {
 		return nil
 	}
-	return resolveStaticReceiverTypeBindings(inferredTypeExpression(typ), env, make(map[string]struct{}))
+	return resolveRuntimeTypeBindings(inferredTypeExpression(typ), env, make(map[string]struct{}))
 }
 
 func inferredTypeExpression(typ typechecker.Type) ast.TypeExpression {
@@ -133,85 +166,4 @@ func inferredUnionTypeExpression(members []typechecker.Type) ast.TypeExpression 
 		expressions[index] = inferredTypeExpression(member)
 	}
 	return ast.NewUnionTypeExpression(expressions)
-}
-
-func resolveStaticReceiverTypeBindings(expr ast.TypeExpression, env *runtime.Environment, seen map[string]struct{}) ast.TypeExpression {
-	if expr == nil || env == nil {
-		return expr
-	}
-	switch value := expr.(type) {
-	case *ast.SimpleTypeExpression:
-		if value == nil || value.Name == nil || value.Name.Name == "" {
-			return expr
-		}
-		name := value.Name.Name
-		if _, resolving := seen[name]; resolving {
-			return expr
-		}
-		raw, ok := env.Lookup(name)
-		if !ok {
-			return expr
-		}
-		ref, ok := runtimeTypeRefExpression(raw)
-		if !ok {
-			return expr
-		}
-		seen[name] = struct{}{}
-		resolved := resolveStaticReceiverTypeBindings(ref, env, seen)
-		delete(seen, name)
-		return resolved
-	case *ast.GenericTypeExpression:
-		if value == nil {
-			return expr
-		}
-		base := resolveStaticReceiverTypeBindings(value.Base, env, seen)
-		args := make([]ast.TypeExpression, len(value.Arguments))
-		for index, arg := range value.Arguments {
-			args[index] = resolveStaticReceiverTypeBindings(arg, env, seen)
-		}
-		return ast.NewGenericTypeExpression(base, args)
-	case *ast.NullableTypeExpression:
-		inner := resolveStaticReceiverTypeBindings(value.InnerType, env, seen)
-		return ast.NewNullableTypeExpression(inner)
-	case *ast.ResultTypeExpression:
-		inner := resolveStaticReceiverTypeBindings(value.InnerType, env, seen)
-		return ast.NewResultTypeExpression(inner)
-	case *ast.UnionTypeExpression:
-		members := make([]ast.TypeExpression, len(value.Members))
-		for index, member := range value.Members {
-			members[index] = resolveStaticReceiverTypeBindings(member, env, seen)
-		}
-		return ast.NewUnionTypeExpression(members)
-	case *ast.FunctionTypeExpression:
-		params := make([]ast.TypeExpression, len(value.ParamTypes))
-		for index, param := range value.ParamTypes {
-			params[index] = resolveStaticReceiverTypeBindings(param, env, seen)
-		}
-		result := resolveStaticReceiverTypeBindings(value.ReturnType, env, seen)
-		return ast.NewFunctionTypeExpression(params, result)
-	default:
-		return expr
-	}
-}
-
-func runtimeTypeRefExpression(value runtime.Value) (ast.TypeExpression, bool) {
-	var ref runtime.TypeRefValue
-	switch typed := value.(type) {
-	case runtime.TypeRefValue:
-		ref = typed
-	case *runtime.TypeRefValue:
-		if typed == nil {
-			return nil, false
-		}
-		ref = *typed
-	default:
-		return nil, false
-	}
-	if ref.TypeName == "" {
-		return nil, false
-	}
-	if len(ref.TypeArgs) == 0 {
-		return ast.Ty(ref.TypeName), true
-	}
-	return ast.Gen(ast.Ty(ref.TypeName), ref.TypeArgs...), true
 }

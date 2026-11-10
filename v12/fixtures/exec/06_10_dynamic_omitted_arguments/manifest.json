@@ -1,0 +1,29 @@
+{
+  "description": "Named dynamic calls supply final nullable defaults while preserving native aliases, Future handles and returned/raised Error behavior",
+  "expect": {
+    "stdout": [
+      "12",
+      "14",
+      "none",
+      "explicit",
+      "18446744073709551616",
+      "1.5",
+      "8",
+      "5",
+      "13",
+      "8",
+      "5",
+      "pending",
+      "7",
+      "missing",
+      "11",
+      "7",
+      "raised:missing",
+      "pending",
+      "7"
+    ],
+    "stderr": [],
+    "exit": 0
+  },
+  "executor": "goroutine"
+}

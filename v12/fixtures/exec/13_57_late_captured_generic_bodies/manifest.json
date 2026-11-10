@@ -1,0 +1,16 @@
+{
+  "description": "Late generic overrides/default bodies retain original private helpers, live namespace/native globals and receiver aliases",
+  "expect": {
+    "stdout": [
+      "7",
+      "9",
+      "14",
+      "20",
+      "120",
+      "220",
+      "20"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "description": "Generic Apply methods use ordinary inference through callable syntax, captured interface views and caller-prepared spawn.",
+  "expect": {
+    "stdout": [
+      "7",
+      "ok",
+      "13",
+      "17"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

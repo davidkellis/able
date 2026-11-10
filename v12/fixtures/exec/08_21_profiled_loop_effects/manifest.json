@@ -1,0 +1,17 @@
+{
+  "description": "Repeated loop calls retain every effect, changing starts/arguments and exact overflow behavior across runtime profiling",
+  "expect": {
+    "typecheckDiagnostics": [],
+    "stdout": [
+      "200",
+      "21",
+      "27",
+      "202",
+      "0",
+      "200",
+      "600",
+      "0"
+    ],
+    "exit": 0
+  }
+}

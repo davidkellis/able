@@ -1,0 +1,29 @@
+package exec_07_18_polymorphic_closure_values
+
+fn use<F>(callback:F)->i32 {callback(9_i32)}
+
+fn main() {
+  count:=0
+  identity:=fn<T>(value:T)->T {count+=1;value}
+  old:=identity
+  print(identity(7))
+  print(identity("first"))
+  identity=fn<U>(item:U)->U {count+=10;item}
+  print(identity(true))
+  print(identity(8_i64))
+  print(count)
+  print(old("old"))
+  print(count)
+  view:(i32)->i32:=identity
+  identity=old
+  print(view(3))
+  print(count)
+  joined:=if true {identity} else {fn<V>(value:V)->V {value}}
+  print(joined("joined"))
+  print(use(joined))
+  callbacks:=[identity,fn<W>(value:W)->W {value}]
+  print(((callbacks[1]) or {err=>raise err})(17_i64))
+  inferred:=fn<X>(value:X) {value}
+  inferred=fn<Y>(value:Y) {value}
+  print(inferred("inferred"))
+}

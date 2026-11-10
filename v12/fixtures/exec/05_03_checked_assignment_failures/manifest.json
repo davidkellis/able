@@ -1,0 +1,23 @@
+{
+  "description": "Known-field and typed local/captured/global/parameter mismatches return Error without storing; successful writes convert values and RHS exceptions preserve their payload.",
+  "expect": {
+    "stdout": [
+      "field",
+      "7",
+      "captured",
+      "11",
+      "global",
+      "17",
+      "parameter",
+      "19",
+      "13",
+      "23",
+      "29",
+      "raised",
+      "31",
+      "23"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

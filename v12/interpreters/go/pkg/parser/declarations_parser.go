@@ -722,6 +722,8 @@ func (ctx *parseContext) parseHostTarget(node *sitter.Node) (ast.HostTarget, err
 		return ast.HostTargetPython, nil
 	case "ruby":
 		return ast.HostTargetRuby, nil
+	case "java":
+		return ast.HostTargetJava, nil
 	default:
 		return "", fmt.Errorf("parser: unsupported host target")
 	}

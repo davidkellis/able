@@ -1,0 +1,4 @@
+{
+  "description": "Native kernel scalar bridges preserve Unicode, IEEE bits, wrapping multiply, UTF-8, and exact ratios",
+  "expect": {"stdout": ["128512", "😀", "K", "K", "1069547520", "9223372036854775808", "3", "18446744073709551614", "7", "128", "aé😀", "-3", "4", "9"], "exit": 0}
+}

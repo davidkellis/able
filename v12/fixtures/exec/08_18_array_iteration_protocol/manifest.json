@@ -1,0 +1,40 @@
+{
+  "description": "Array for uses the selected iterator: snapshot length, current backing after growth, one source evaluation, rebinding, specific implementations, cleanup on normal/break/return/raise and transparent failure-valued elements",
+  "expect": {
+    "stdout": [
+      "1",
+      "9",
+      "3",
+      "1",
+      "1",
+      "2",
+      "3",
+      "6",
+      "1",
+      "1",
+      "4",
+      "5",
+      "1",
+      "1",
+      "4",
+      "1",
+      "1",
+      "1",
+      "2",
+      "1",
+      "1",
+      "1",
+      "2",
+      "body",
+      "1",
+      "1",
+      "2",
+      "nil",
+      "void",
+      "false",
+      "true",
+      "element"
+    ],
+    "exit": 0
+  }
+}

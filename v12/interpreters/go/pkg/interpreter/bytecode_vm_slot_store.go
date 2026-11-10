@@ -261,7 +261,11 @@ func storeSlotBinaryIntSlotConstI32Raw(operator string, leftVal int64, rightVal 
 		if rightVal == 0 {
 			return 0, true, newDivisionByZeroError()
 		}
-		_, result = euclideanDivModInt64(leftVal, rightVal)
+		quotient, remainder, fits := euclideanDivModInt64(leftVal, rightVal)
+		if !fits || quotient < math.MinInt32 || quotient > math.MaxInt32 {
+			return 0, true, newOverflowError("integer overflow")
+		}
+		result = remainder
 	default:
 		return 0, false, nil
 	}
@@ -344,7 +348,11 @@ func storeSlotBinaryIntSlotConstI32RawResult(operator string, leftVal int64, rig
 		if rightVal == 0 {
 			return nil, true, newDivisionByZeroError()
 		}
-		_, result = euclideanDivModInt64(leftVal, rightVal)
+		quotient, remainder, fits := euclideanDivModInt64(leftVal, rightVal)
+		if !fits || quotient < math.MinInt32 || quotient > math.MaxInt32 {
+			return nil, true, newOverflowError("integer overflow")
+		}
+		result = remainder
 	default:
 		return nil, false, nil
 	}
@@ -465,22 +473,40 @@ func (vm *bytecodeVM) typedSlotAssignmentValues(instr bytecodeInstruction, value
 	}
 	value = vm.materializePrimitiveValue(bytecodeMaterializationCandidateStatic, bytecodeMaterializationReasonPattern, value)
 	typeExpr := vm.canonicalRuntimeTypeExpression(instr.typeExpr)
-	if !vm.interp.matchesType(typeExpr, value) {
-		expected := typeExpressionToString(typeExpr)
-		actualExpr := vm.interp.typeExpressionFromValue(value)
-		actual := value.Kind().String()
-		if actualExpr != nil {
-			actual = typeExpressionToString(actualExpr)
+	coerced, err := vm.interp.assignmentTypedPatternValue(typeExpr, value, vm.env)
+	if err == nil {
+		if bindingType := vm.assignmentSlotBindingType(instr); bindingType != nil && !typeExpressionsEqual(bindingType, instr.typeExpr) {
+			coerced, err = vm.interp.assignmentTypedPatternValue(bindingType, coerced, vm.env)
 		}
-		return nil, runtime.ErrorValue{
-			Message: fmt.Sprintf("Typed pattern mismatch in assignment: expected %s, got %s", expected, actual),
-		}, false, nil
 	}
-	coerced, err := vm.interp.coerceValueToTypeInEnv(typeExpr, value, vm.env)
 	if err != nil {
+		if message, mismatch := asPatternMismatch(err); mismatch {
+			return nil, runtime.ErrorValue{Message: message}, false, nil
+		}
 		return nil, nil, false, err
 	}
-	return coerced, value, true, nil
+	return coerced, coerced, true, nil
+}
+
+func (vm *bytecodeVM) assignmentSlotBindingType(instr bytecodeInstruction) ast.TypeExpression {
+	switch instr.op {
+	case bytecodeOpStoreSlot, bytecodeOpStoreSlotNew, bytecodeOpStoreImplicitSlot,
+		bytecodeOpCompoundAssignSlot, bytecodeOpCompoundAssignImplicitSlot:
+	default:
+		return nil
+	}
+	slot := instr.target
+	if vm == nil || vm.currentProgram == nil || vm.currentProgram.frameLayout == nil {
+		return nil
+	}
+	layout := vm.currentProgram.frameLayout
+	if annotation := layout.bindingTypes[slot]; annotation != nil {
+		return annotation
+	}
+	if slot >= 0 && slot < len(layout.paramTypes) {
+		return layout.paramTypes[slot]
+	}
+	return nil
 }
 
 func typedIdentifierPatternFromTarget(target ast.AssignmentTarget) (*ast.TypedPattern, bool) {

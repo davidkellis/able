@@ -1,4 +1,5 @@
 package exec_12_04_future_handle_value_view
+import able.kernel.{Channel}
 
 ## Semantics: spawn returns a Future handle with explicit status/value/cancel control; handle vs value view share the same memoized task.
 
@@ -41,21 +42,21 @@ fn main() -> void {
 
   future_flush()
 
-  err_a := handle_fail_a.value()
-  err_b := handle_fail_b.value()
+  err_a:Error := handle_fail_a.value()
+  err_b:Error := handle_fail_b.value()
 
   print(`first error ${err_a.message()}`)
   print(`second error ${err_b.message()}`)
 
   raised_a := (do {
-    handle_fail_a.value()!
+    handle_fail_a.value() or{err=>raise err}
     "no"
   } rescue {
     case err => err.message()
   })
 
   raised_b := (do {
-    handle_fail_b.value()!
+    handle_fail_b.value() or{err=>raise err}
     "no"
   } rescue {
     case err => err.message()
@@ -64,25 +65,18 @@ fn main() -> void {
   print(`first raised ${raised_a}`)
   print(`second raised ${raised_b}`)
 
-  cancel_stage := 0
-  cancelled_seen := false
-
-  cancellable := spawn {
-    if cancel_stage == 0 {
-      cancel_stage = 1
-      future_yield()
-    }
-    if cancel_stage == 1 {
-      cancelled_seen = future_cancelled()
-      cancel_stage = 2
-    }
+  ## Start and cleanup channels establish ordering; yield/flush do not.
+  cancellation_probe:=spawn do {
+  started:Channel bool:=Channel.new(1)
+  blocked:Channel bool:=Channel.new(0)
+  finished:Channel bool:=Channel.new(1)
+  cancelled_seen:=false
+  cancellable:=spawn {
+    do {started.send(true);blocked.receive()}
+    ensure {cancelled_seen=future_cancelled();finished.try_send(true)}
   }
-
-  canceller := spawn {
-    cancellable.cancel()
-  }
-
-  future_flush()
+  canceller:=spawn {started.receive();cancellable.cancel()}
+  finished.receive()
 
   cancel_status := cancellable.status() match {
     case Pending { } => "Pending",
@@ -94,4 +88,9 @@ fn main() -> void {
 
   print(`cancel seen ${cancelled_seen}`)
   print(`cancel status ${cancel_status}`)
+  }
+  observed:=cancellation_probe.value()
+  failed:=observed match {case _:Error=>true,case _=>false}
+  if failed {raise "cancellation probe failed"}
+
 }

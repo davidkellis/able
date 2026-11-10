@@ -1,0 +1,18 @@
+{
+  "description": "Saved dynamic bodies observe replaced inferred, nominal and Future helpers",
+  "expect": {
+    "stdout": [
+      "11",
+      "101",
+      "102",
+      "11",
+      "101",
+      "102",
+      "11",
+      "101",
+      "102"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

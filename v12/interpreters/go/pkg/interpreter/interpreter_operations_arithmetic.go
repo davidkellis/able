@@ -30,10 +30,6 @@ func applyBinaryOperator(i *Interpreter, op string, left runtime.Value, right ru
 				if rs, ok := stringFromValue(rawRight); ok {
 					return runtime.StringValue{Val: ls + rs}, nil
 				}
-				return nil, fmt.Errorf("Arithmetic requires numeric operands")
-			}
-			if _, ok := stringFromValue(rawRight); ok {
-				return nil, fmt.Errorf("Arithmetic requires numeric operands")
 			}
 		}
 		if isNumericValue(rawLeft) && isNumericValue(rawRight) {
@@ -229,8 +225,8 @@ func evaluateDivMod(i *Interpreter, op string, left runtime.Value, right runtime
 			if r == 0 {
 				return nil, newDivisionByZeroError()
 			}
-			q, rem := euclideanDivModInt64(l, r)
-			if err := ensureFitsInt64Type(targetType, q); err == nil {
+			q, rem, fits := euclideanDivModInt64(l, r)
+			if err := ensureFitsInt64Type(targetType, q); fits && err == nil {
 				if err := ensureFitsInt64Type(targetType, rem); err == nil {
 					switch op {
 					case "//":
@@ -534,7 +530,7 @@ func evaluateArithmetic(i *Interpreter, op string, left runtime.Value, right run
 					result, overflow = mulInt64Overflow(l, r)
 				case "^":
 					if r < 0 {
-						return nil, fmt.Errorf("Negative integer exponent is not supported")
+						return nil, newNegativeExponentError()
 					}
 					result, overflow = expInt64Overflow(l, r)
 				default:
@@ -565,7 +561,7 @@ func evaluateArithmetic(i *Interpreter, op string, left runtime.Value, right run
 			result.Mul(lv, rv)
 		case "^":
 			if rv.Sign() < 0 {
-				return nil, fmt.Errorf("Negative integer exponent is not supported")
+				return nil, newNegativeExponentError()
 			}
 			result.Exp(lv, rv, nil)
 		default:
@@ -619,8 +615,8 @@ func computeDivMod(left runtime.IntegerValue, right runtime.IntegerValue) (runti
 			if r == 0 {
 				return runtime.IntegerValue{}, runtime.IntegerValue{}, runtime.IntegerI32, newDivisionByZeroError()
 			}
-			q, rem := euclideanDivModInt64(l, r)
-			if err := ensureFitsInt64Type(targetType, q); err == nil {
+			q, rem, fits := euclideanDivModInt64(l, r)
+			if err := ensureFitsInt64Type(targetType, q); fits && err == nil {
 				if err := ensureFitsInt64Type(targetType, rem); err == nil {
 					return runtime.NewSmallInt(q, targetType),
 						runtime.NewSmallInt(rem, targetType),

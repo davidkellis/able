@@ -1,0 +1,3 @@
+package other
+struct Vessel T {content:T}
+methods Vessel T {fn empty()->Self {raise "wrong owner"}}

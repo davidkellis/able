@@ -15,7 +15,7 @@ fn main() -> void {
   print(`lambda ${5 |> (@ + 1)}`)
 
   box := Box { value: 4 }
-  print(`method ${box |> #inc}`)
+  print(`method ${box |> (@.inc())}`)
 
   value := 5 |>> add(2)
   print(`low ${value}`)

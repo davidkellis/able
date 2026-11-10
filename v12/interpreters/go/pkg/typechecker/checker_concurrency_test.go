@@ -82,8 +82,8 @@ func TestSpawnHandleMethodsHaveExpectedTypes(t *testing.T) {
 		t.Fatalf("expected cancel member inference")
 	}
 	cancelFn, ok := cancelType.(FunctionType)
-	if !ok || typeName(cancelFn.Return) != "nil" {
-		t.Fatalf("expected cancel() to return nil, got %#v", cancelType)
+	if !ok || typeName(cancelFn.Return) != "void" {
+		t.Fatalf("expected cancel() to return void, got %#v", cancelType)
 	}
 }
 func TestFutureCancelAllowed(t *testing.T) {
@@ -181,11 +181,11 @@ func TestFutureYieldAllowedInsideSpawn(t *testing.T) {
 	if !ok {
 		t.Fatalf("expected FutureType, got %#v", typ)
 	}
-	if futureType.Result == nil || typeName(futureType.Result) != "nil" {
-		t.Fatalf("expected future result nil, got %#v", futureType.Result)
+	if futureType.Result == nil || typeName(futureType.Result) != "void" {
+		t.Fatalf("expected future result void, got %#v", futureType.Result)
 	}
 }
-func TestFutureFlushReturnsNil(t *testing.T) {
+func TestFutureFlushReturnsVoid(t *testing.T) {
 	checker := New()
 	call := ast.Call("future_flush")
 	module := ast.NewModule([]ast.Statement{call}, nil, nil)
@@ -200,8 +200,8 @@ func TestFutureFlushReturnsNil(t *testing.T) {
 	if !ok {
 		t.Fatalf("expected inference entry for future_flush call")
 	}
-	if typ == nil || typeName(typ) != "nil" {
-		t.Fatalf("expected future_flush to return nil, got %#v", typ)
+	if typ == nil || typeName(typ) != "void" {
+		t.Fatalf("expected future_flush to return void, got %#v", typ)
 	}
 }
 

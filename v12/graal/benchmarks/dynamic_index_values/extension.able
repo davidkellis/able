@@ -1,0 +1,13 @@
+fn make()->Array i64 {[3_i64,5_i64,7_i64,11_i64]}
+fn total(count:i64)->i64 {
+  dynimport bench.dynamic.{make}
+  values:=make()
+  sum:i64:=0_i64
+  index:=0_i64
+  while index < count {
+    value:=values[index .& 3_i64] or {err=>raise err}
+    sum+=value
+    index+=1_i64
+  }
+  sum
+}

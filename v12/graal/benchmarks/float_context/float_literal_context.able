@@ -1,0 +1,9 @@
+fn identity<T>(value:T)->T {value}
+fn bias()->?f32 {16777217}
+fn step(n:i64)->i64 {
+  base:f32:=identity(16777217)
+  zero:f32:=-0
+  offset:=(n%1024_i64) as f32
+  result:=base+offset+(bias() or {0.0_f32})-16777216.0_f32+zero
+  (result as i64)*(2_i64*(n%8_i64)+1_i64)+n
+}

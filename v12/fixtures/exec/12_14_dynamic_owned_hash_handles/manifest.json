@@ -1,0 +1,11 @@
+{
+  "description": "dynamic map construction exposes a shared integer handle across definitions",
+  "expect": {
+    "stdout": [
+      "42",
+      "44",
+      "44"
+    ],
+    "exit": 0
+  }
+}

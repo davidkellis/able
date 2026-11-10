@@ -1,0 +1,1 @@
+fn make()->Array i64{[0_i64]}

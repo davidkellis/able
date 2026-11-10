@@ -1,0 +1,17 @@
+fn install()->!void {
+ p:=dyn.def_package("bench.captured_dictionary")!
+ p.def("interface Step{fn advance(self:Self,delta:i64)->i64};struct Counter{n:i64};private impl Step for Counter{fn advance(self:Self,delta:i64)->i64{self.n=self.n.wrapping_add(delta);self.n}};struct Holder F{call:F};fn factory<T:Step>(state:T){Holder{call:fn<U>(unused:U,delta:i64)->i64{state.advance(delta)}}};fn make(){factory(Counter{n:0_i64})}")!
+ void
+}
+fn run(count:i64)->i64 {
+ dynimport bench.captured_dictionary.{make}
+ box:=make()
+ total:=0_i64
+ index:=0_i64
+ while index<count {
+  total=total.wrapping_add(box.call<bool>(false,index) as i64)
+  index+=1_i64
+ }
+ total
+}
+fn main()->void {}

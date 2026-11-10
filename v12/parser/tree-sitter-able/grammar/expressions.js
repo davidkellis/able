@@ -38,8 +38,7 @@ module.exports = {
   ),
 
   pipe_operand_base: $ => choice(
-    $.spawn_expression,
-    $.await_expression,
+    prec(1, $.spawn_expression),
     $.breakpoint_expression,
     $.match_expression,
     $.range_expression,
@@ -110,19 +109,19 @@ module.exports = {
     "}",
   ),
 
-  spawn_expression: $ => seq(
+  spawn_expression: $ => prec.right(PREC.unary, seq(
     "spawn",
     choice(
       $.block,
       $.do_expression,
       $.call_target,
     ),
-  ),
+  )),
 
-  await_expression: $ => seq(
+  await_expression: $ => prec.right(PREC.unary, seq(
     "await",
     $.postfix_expression,
-  ),
+  )),
 
   breakpoint_expression: $ => seq(
     "breakpoint",
@@ -321,6 +320,8 @@ module.exports = {
   ),
 
   unary_expression: $ => choice(
+    $.await_expression,
+    $.spawn_expression,
     prec.right(
       PREC.unary,
       seq(
@@ -353,15 +354,13 @@ module.exports = {
     $.postfix_expression,
   ),
 
-  postfix_expression: $ => prec.left(
-      PREC.call,
+  // Leave angle-token alternatives open until complete suffix context selects them.
+  postfix_expression: $ => prec.dynamic(0,
       seq(
         choice(
           $.primary_expression,
-          $.spawn_expression,
-          $.await_expression,
-          $.breakpoint_expression,
-          $.match_expression,
+          prec.dynamic(1, $.breakpoint_expression),
+          prec.dynamic(1, $.match_expression),
         ),
       repeat(choice(
         $.type_arguments,
@@ -374,13 +373,11 @@ module.exports = {
     ),
   ),
 
-  _postfix_expression_without_match: $ => prec.left(
-    PREC.call,
+  _postfix_expression_without_match: $ => prec.dynamic(0,
     seq(
       choice(
         $.primary_expression,
-        $.spawn_expression,
-        $.breakpoint_expression,
+        prec.dynamic(1, $.breakpoint_expression),
       ),
       repeat(choice(
         $.type_arguments,
@@ -393,8 +390,7 @@ module.exports = {
     ),
   ),
 
-  rescue_postfix_expression: $ => prec.left(
-    PREC.call,
+  rescue_postfix_expression: $ => prec.dynamic(0,
     seq(
       $.rescue_expression,
       repeat(choice(
@@ -408,13 +404,11 @@ module.exports = {
     ),
   ),
 
-  call_target: $ => prec.left(
-    PREC.call,
+  call_target: $ => prec.dynamic(0,
     seq(
       choice(
         $.primary_expression,
-        $.spawn_expression,
-        $.breakpoint_expression,
+        prec.dynamic(1, $.breakpoint_expression),
       ),
       repeat(choice(
         $.type_arguments,
@@ -451,12 +445,13 @@ module.exports = {
     ),
   )),
 
-  type_arguments: $ => prec.dynamic(1, seq(
-    token.immediate("<"),
+  // A complete generic call must outweigh call_suffix's dynamic penalty.
+  type_arguments: $ => prec.dynamic(2, seq(
+    "<",
     optional($._line_breaks),
     sep1($, $.type_expression, $._comma_sep),
     optional($._line_breaks),
-    ">",
+    choice(">", lineOp(">")),
   )),
 
   index_suffix: $ => seq(

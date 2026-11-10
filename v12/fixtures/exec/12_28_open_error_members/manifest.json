@@ -1,0 +1,14 @@
+{
+  "description": "Retained Error interface methods, bound snapshots and live payload fields across dynamic packages",
+  "expect": {
+    "stdout": [
+      "original",
+      "41",
+      "changed",
+      "43",
+      "true",
+      "changed"
+    ],
+    "exit": 0
+  }
+}

@@ -4,6 +4,8 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
+var primitiveDisplayTypes = []string{"IoHandle", "ProcHandle", "String", "bool", "char", "i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128", "f32", "f64"}
+
 type interfaceBundle struct {
 	interfaces      []*ast.InterfaceDefinition
 	implementations []*ast.ImplementationDefinition
@@ -19,6 +21,9 @@ func (i *Interpreter) initInterfaceBuiltins() {
 			continue
 		}
 		_, _ = i.evaluateInterfaceDefinition(iface, i.global)
+		if iface.ID != nil && iface.ID.Name == "Display" {
+			i.builtinDisplay = i.interfaces["Display"]
+		}
 	}
 	for _, impl := range bundle.implementations {
 		if impl == nil {
@@ -76,10 +81,10 @@ func buildInterfaceBundle() interfaceBundle {
 	errorDef := ast.NewInterfaceDefinition(ast.NewIdentifier("Error"), []*ast.FunctionSignature{errorMessageSig, errorCauseSig}, nil, nil, nil, nil, false)
 
 	var implementations []*ast.ImplementationDefinition
-	for _, typeName := range []string{"String", "i32", "bool", "char", "f64"} {
+	for _, typeName := range primitiveDisplayTypes {
 		implementations = append(implementations, makeDisplayImpl(typeName))
 	}
-	for _, typeName := range []string{"String", "i32", "bool", "char", "f64", "nil"} {
+	for _, typeName := range []string{"IoHandle", "ProcHandle", "String", "bool", "char", "nil", "i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128", "f32", "f64"} {
 		implementations = append(implementations, makeCloneImpl(typeName))
 	}
 	implementations = append(implementations, makeErrorImpl())

@@ -1,0 +1,20 @@
+{
+  "description": "Producer-private Future signatures preserve pending handles, ordinary and saved function calls, compatible live replacement and exactly-once initialization. Typed Future assignment joins successful values and raises original task failures. Future receiver-style private helper calls remain covered by the JVM tests, with retained Go reference failures.",
+  "expect": {
+    "stdout": [
+      "initialized",
+      "true",
+      "true",
+      "true",
+      "7",
+      "7",
+      "7",
+      "original failure",
+      "7",
+      "8",
+      "8"
+    ],
+    "exit": 0
+  },
+  "executor": "goroutine"
+}

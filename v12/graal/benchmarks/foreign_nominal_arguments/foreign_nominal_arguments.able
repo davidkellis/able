@@ -1,0 +1,22 @@
+package main
+import benchnominal.defs.{Counter, Item}
+fn install()->!i64 {
+  pkg:=dyn.def_package("benchnominal.provider")!
+  pkg.def("import benchnominal.defs.{Counter,Item};struct Foreign {};impl Counter for Foreign {fn bump(self:Self,item:Item,delta:i64)->Item {item.value+=delta;item}};fn send(h:i64)->i64 {__able_channel_send(h,Foreign {});0_i64}")!
+  0_i64
+}
+fn run(count:i64)->i64 {
+  dynimport benchnominal.provider.{send}
+  h:=__able_channel_new(1)
+  send(h)
+  view:=dyn.as_interface(__able_channel_receive(h),Counter) or {raise "missing Counter"}
+  __able_channel_close(h)
+  item:=Item {value:0_i64}
+  index:=0_i64;total:=0_i64
+  while index < count {
+    total+=view.bump(item,index%3_i64).value
+    index+=1_i64
+  }
+  total
+}
+fn main() {}

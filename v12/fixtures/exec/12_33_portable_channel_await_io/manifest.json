@@ -1,0 +1,16 @@
+{
+  "description": "Portable canonical channels, fair await, cancellation cleanup and non-seekable host pipe IO; synchronization uses Future joins and explicit host signals",
+  "executor": "goroutine",
+  "expect": {
+    "stdout": [
+      "3",
+      "A1B1A2B2",
+      "idle",
+      "true",
+      "true",
+      "1",
+      "pong"
+    ],
+    "exit": 0
+  }
+}

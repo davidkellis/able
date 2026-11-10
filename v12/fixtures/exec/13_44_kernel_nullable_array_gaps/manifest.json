@@ -1,0 +1,27 @@
+{
+  "description": "Kernel nullable array gaps retain native nil across alias, union, nested Result and scoped native-global storage; equivalent nil/Error spellings retain nil gaps",
+  "expect": {
+    "stdout": [
+      "true",
+      "text",
+      "true",
+      "alias",
+      "true",
+      "choice",
+      "true",
+      "result",
+      "true",
+      "done",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

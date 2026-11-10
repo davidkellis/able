@@ -20,6 +20,7 @@ func (e *Environment) resetForReuseNoLock(parent *Environment, valueCapacity int
 	}
 	hadRuntimeData := false
 	if meta := e.metaNoLock(); meta != nil {
+		clear(meta.bindingTypes)
 		hadRuntimeData = meta.data != nil
 		if meta.structs != nil {
 			clear(meta.structs)

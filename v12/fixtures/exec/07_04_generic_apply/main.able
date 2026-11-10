@@ -1,0 +1,11 @@
+interface Apply{fn apply<T>(self:Self,item:T)->T}
+struct Identity
+impl Apply for Identity{fn apply<T>(self:Self,item:T)->T{item}}
+fn main()->void{
+ identity:=Identity
+ print(identity(7_i64));print(identity("ok"))
+ view:Apply:=identity
+ print(view(13_i64))
+ task:=spawn identity(17_i64)
+ print(task.value() or{err=>raise err})
+}

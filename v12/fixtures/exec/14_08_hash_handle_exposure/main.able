@@ -1,0 +1,17 @@
+package exec_14_08_hash_handle_exposure
+
+import able.kernel.{HashMap,HashMapHandle,__able_hash_map_new,__able_hash_map_set,__able_hash_map_get,__able_hash_map_clone}
+struct Unrelated {storage:HashMapHandle}
+fn expose(map:HashMap String i64)->String {print(map.handle>0_i64);"a"}
+fn main() {
+ first:=#{"a":7_i64};alias:=first
+ snapshot:?i64:=__able_hash_map_get(first.handle,expose(first));print(snapshot);print(first.handle==alias.handle)
+ second:=#{"a":9_i64};print(first.handle!=second.handle)
+ copy:HashMap String i64:=HashMap {...second};copy.raw_set("a",11_i64);print(second.raw_get("a"))
+ first.handle=0_i64;print(first.handle==0_i64);first.handle=second.handle;print(first.raw_get("a"))
+ hidden:=#{"a":17_i64};{handle::token:i64}:=hidden
+ captured:?i64:=__able_hash_map_get(token,"a");print(captured)
+ owned:=Unrelated {storage:__able_hash_map_new()};__able_hash_map_set(owned.storage,"a",19_i64)
+ other:=Unrelated {storage:__able_hash_map_clone(owned.storage)}
+ value:?i64:=__able_hash_map_get(other.storage,"a");print(value);print(other.storage!=owned.storage)
+}

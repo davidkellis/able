@@ -1,0 +1,6 @@
+package defs
+fn initial()->i64 {print("setup");0_i64}
+count:i64:=initial()
+private fn advance()->i64 {count+=1_i64;count}
+fn observed()->i64 {count}
+interface Lens {fn raw(self:Self)->i64;fn read(self:Self)->i64 {advance()+self.raw()}}

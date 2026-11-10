@@ -8,6 +8,15 @@ import (
 	"able/interpreter-go/pkg/runtime"
 )
 
+func (i *Interpreter) publishModulePatternBindings(env *runtime.Environment, bindings []patternBinding) {
+	if env == nil || env.Parent() != i.global || i.currentPackage == "" {
+		return
+	}
+	for _, binding := range bindings {
+		i.registerSymbol(binding.Name, binding.Value)
+	}
+}
+
 // evaluateModuleExports publishes explicit source re-exports only after the
 // module's declarations have run. This keeps `export Name` order-independent
 // while preserving the original runtime value and nominal identity.

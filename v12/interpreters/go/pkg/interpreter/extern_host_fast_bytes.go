@@ -129,9 +129,9 @@ func buildExternPrimitiveByteArrayFastInvoker(def *ast.ExternFunctionBody, raw a
 			}
 			result := fn(value)
 			if i != nil {
-				return i.newOwnedU8ArrayValueFromBytes(result), nil
+				return i.newU8ArrayValueFromBytes(result), nil
 			}
-			return runtime.ArrayStoreMonoValueFromOwnedU8Bytes(result), nil
+			return runtime.ArrayStoreMonoValueFromU8Bytes(result), nil
 		}
 	case func([]byte) interface{}:
 		return func(i *Interpreter, args []runtime.Value) (runtime.Value, error) {
@@ -146,9 +146,9 @@ func buildExternPrimitiveByteArrayFastInvoker(def *ast.ExternFunctionBody, raw a
 			if externUnionHasArrayU8Member(returnType) {
 				if bytes, ok := externReflectU8SliceBytes(reflect.ValueOf(result)); ok {
 					if i != nil {
-						return i.newOwnedU8ArrayValueFromBytes(bytes), nil
+						return i.newU8ArrayValueFromBytes(bytes), nil
 					}
-					return runtime.ArrayStoreMonoValueFromOwnedU8Bytes(bytes), nil
+					return runtime.ArrayStoreMonoValueFromU8Bytes(bytes), nil
 				}
 			}
 			if i == nil {

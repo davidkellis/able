@@ -1,0 +1,3 @@
+struct Box {value:i64}
+fn make()->Box {Box{value:3_i64}}
+fn step(box:Box,n:i64)->i64 {box.value+n}

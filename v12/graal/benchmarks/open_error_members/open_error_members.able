@@ -1,0 +1,7 @@
+struct Problem {code:i64}
+impl Error for Problem {
+ fn message(self:Self)->String {"payload"}
+ fn cause(self:Self)->?Error {nil}
+}
+problem:Error:=Problem{code:41_i64}
+fn retained()->!i64 {problem}

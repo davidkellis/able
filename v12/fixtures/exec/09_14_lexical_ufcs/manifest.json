@@ -1,0 +1,7 @@
+{
+  "description": "Lexical UFCS retains captures, generic receiver inference, aliases, first-class parameters and callee evaluation order",
+  "expect": {
+    "stdout": ["7", "1", "7", "7", "4", "second", "3", "old", "old", "new"],
+    "exit": 0
+  }
+}

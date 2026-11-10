@@ -1,0 +1,5 @@
+package api
+import generic_slots_bench.defs.{Read}
+struct Box {bias:i64}
+private impl Read for Box {fn read<U>(self:Self,tag:U,index:i64)->i64 {self.bias+index}}
+fn make()->Read {Box {bias:3_i64}}

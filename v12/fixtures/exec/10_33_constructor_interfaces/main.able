@@ -1,0 +1,20 @@
+package constructor_interfaces
+
+interface Transform A for M _ {
+ fn first(self:M A)->A
+ fn map<B>(self:M A, f:A->B)->M B
+ fn copy(self:M A)->Self A {self}
+ fn twice(self:M A)->A {self.first()}
+}
+
+struct Basket T {value:T}
+impl Transform A for Basket {
+ fn first(self:Self)->A {self.value}
+ fn map<B>(self:Self, f:A->B)->Basket B {Basket B {value:f(self.value)}}
+}
+fn main() {
+ x:=Basket i64 {value:7_i64}
+ print(x.first());print(x.copy().twice())
+ y:=x.map(fn(n:i64)->String { if n == 7_i64 {"value 7"} else {"bad"} })
+ print(y.first());print(y.copy().twice())
+}

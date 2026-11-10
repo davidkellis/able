@@ -1,0 +1,24 @@
+fn main()->void {
+  pkg:=dyn.def_package("fixture.array_members") or {err=>raise err}
+  pkg.def("fn make()->Array i64{[7_i64]}") or {err=>raise err}
+  dynimport fixture.array_members.{make}
+  values:=make()
+  count:=values.size
+  append:=values.push
+  take:=values.pop
+  print(count())
+  append(8)
+  print(count())
+  print(take() or {err=>raise err})
+  copy:=values.clone_shallow()
+  print(copy.size())
+  copy[0]=9_i64
+  print(values[0] or {err=>raise err})
+  print(copy[0] or {err=>raise err})
+  task:=spawn append(do {print("argument");11})
+  task.value() or {err=>raise err}
+  print(count())
+  print(values.is_empty())
+  values.clear()
+  print(count())
+}

@@ -1,0 +1,5 @@
+{
+  "description": "Serial tasks preserve nested method/function frames across channel send, receive and explicit yield",
+  "executor": "serial",
+  "expect": {"stdout": ["21", "7", "34", "8", "2"], "exit": 0}
+}

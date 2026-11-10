@@ -1,0 +1,116 @@
+package main
+
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+func (g *gen) iteratorValueElement(typ valType) (valType, bool) {
+	if elem, ok := iteratorElement(typ); ok {
+		return elem, true
+	}
+	if layout := implementationLayout(typ, g.structs); layout != nil {
+		for _, method := range layout.methodImpls {
+			if base := iteratorBaseLayout(method.iface, map[*ifaceLayout]bool{}); base != nil && dictionaryAllows(typ, method.iface) {
+				return base.args[0], true
+			}
+		}
+	}
+	return valType{}, false
+}
+
+func (g *gen) iteratorEndType(typ valType) (valType, error) {
+	if family := generatorFamilyFor(typ); family != nil {
+		return family.end, nil
+	}
+	owner := iteratorInterfaceLayout(typ)
+	if owner == nil {
+		if layout := implementationLayout(typ, g.structs); layout != nil {
+			for _, method := range layout.methodImpls {
+				if base := iteratorBaseLayout(method.iface, map[*ifaceLayout]bool{}); base != nil && dictionaryAllows(typ, method.iface) {
+					owner = base
+					break
+				}
+			}
+		}
+	}
+	structs, ifaces, leave := enterInterfaceTypes(owner, g.structs, g.ifaces)
+	defer leave()
+	return resolveTypeEnv(ast.Ty("IteratorEnd"), structs, ifaces, nil)
+}
+
+// Express protocol iteration using the same loops, patterns and cleanup as
+// ordinary source. The iterator expression and next result each evaluate once.
+func (g *gen) scanProtocolFor(loop *ast.ForLoop, typ valType) error {
+	if fused, err := g.scanFusedGeneratorFor(loop); fused || err != nil {
+		return err
+	}
+	source := loop.Iterable
+	if _, iterator := g.iteratorValueElement(typ); !iterator {
+		call := ast.NewFunctionCall(ast.Member(source, "iterator"), nil, nil, false)
+		produced, err := g.inferHandleType(call)
+		if err != nil {
+			return g.fail(loop.Iterable, "for requires an Iterator or Iterable: %v", err)
+		}
+		if _, iterator := g.iteratorValueElement(produced); !iterator {
+			return g.fail(loop.Iterable, "iterator() must return an Iterator")
+		}
+		source = call
+		typ = produced
+	}
+	name := fmt.Sprintf("$iterator_for_%d", len(g.forLoops))
+	g.forLoops[loop] = forState{}
+	iterator := ast.ID(name)
+	step := ast.ID(name + "_step")
+	endType, err := g.iteratorEndType(typ)
+	if err != nil {
+		return err
+	}
+	annotation, ok := resolvedTypeExpression(endType)
+	if !ok {
+		return g.fail(loop, "iterator end type is not available")
+	}
+	end := ast.NewTypedPattern(ast.NewWildcardPattern(), annotation)
+	finish := ast.NewBlockExpression([]ast.Statement{ast.NewBreakStatement(nil, ast.ID("void"))})
+	clauses := []*ast.MatchClause{
+		ast.NewMatchClause(end, finish, nil),
+		ast.NewMatchClause(loop.Pattern, loop.Body, nil),
+	}
+	types := []valType{unitType()}
+	if _, _, err := forPatternName(loop.Pattern); err != nil {
+		failure := ast.NewStructLiteral(nil, false, ast.ID("PatternMismatchError"), nil, nil)
+		clauses = append(clauses, ast.NewMatchClause(ast.NewWildcardPattern(), ast.NewBlockExpression([]ast.Statement{ast.NewBreakStatement(nil, failure)}), nil))
+		types = append(types, g.patternErrorType())
+	}
+	body := ast.NewLoopExpression(ast.NewBlockExpression([]ast.Statement{
+		ast.NewAssignmentExpression(ast.AssignmentDeclare, step, ast.NewFunctionCall(ast.Member(iterator, "next"), nil, nil, false)),
+		ast.NewMatchExpression(step, clauses),
+	}))
+	protected := ast.NewEnsureExpression(body, ast.NewBlockExpression([]ast.Statement{ast.NewFunctionCall(ast.Member(iterator, "close"), nil, nil, false)}))
+	block := ast.NewBlockExpression([]ast.Statement{ast.NewAssignmentExpression(ast.AssignmentDeclare, iterator, source), protected})
+	ast.SetSpan(block, loop.Span())
+	if err := g.scanStmt(block.Body[0]); err != nil {
+		return err
+	}
+	if err := g.scanStmts(body.Body.Body); err != nil {
+		return err
+	}
+	types = append(types, g.sequenceBreakTypes(loop.Body)...)
+	loopResult, err := g.unifyTypes(types, loop)
+	if err != nil {
+		return err
+	}
+	// A for loop permits an unvalued break. Preserve its result rules instead
+	// of applying the stricter source-level valued-loop requirement.
+	g.loops[body] = loopInfo{valued: true, result: g.allocSlot(loopResult)}
+	if err := g.scanExpr(protected); err != nil {
+		return err
+	}
+	result, err := g.inferHandleType(block)
+	if err != nil {
+		return err
+	}
+	g.forLoops[loop] = forState{protocol: block, result: g.allocSlot(result)}
+	return nil
+}

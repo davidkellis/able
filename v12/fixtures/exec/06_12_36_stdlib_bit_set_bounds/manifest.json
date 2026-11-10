@@ -1,0 +1,7 @@
+{
+  "description": "Guarded BitSet word access preserves negative/outside indices, word boundaries and iteration",
+  "expect": {
+    "stdout": ["false", "false", "true", "true", "true", "false", "127", "false", "false", "false"],
+    "exit": 0
+  }
+}

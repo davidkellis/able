@@ -1,0 +1,5 @@
+{
+  "description": "The void literal uses the canonical empty-block unit encoding",
+  "expect": {"result": {"kind": "void"}},
+  "entry": "module.json"
+}

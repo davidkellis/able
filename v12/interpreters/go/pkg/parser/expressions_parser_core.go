@@ -69,6 +69,10 @@ func parseExpressionInternal(ctx *parseContext, node *sitter.Node) (ast.Expressi
 			return nil, err
 		}
 		return expr, nil
+	case "void_literal":
+		// The canonical AST already represents the unit value with an empty
+		// block. Keep one unit encoding across source literals and do {}.
+		return annotateExpression(ast.NewBlockExpression([]ast.Statement{}), node), nil
 	case "string_literal":
 		expr, err := ctx.parseStringLiteral(node)
 		if err != nil {

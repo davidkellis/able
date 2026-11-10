@@ -242,12 +242,7 @@ func TestAmbiguousCallablePoolWithInherentAndFreeFunction(t *testing.T) {
 		nil,
 		nil,
 	)
-	value := mustEvalModule(t, interp, module)
-	str, ok := value.(runtime.StringValue)
-	if !ok {
-		t.Fatalf("expected string result, got %#v", value)
-	}
-	if str.Val != "method" {
-		t.Fatalf("expected inherent method to win, got %q", str.Val)
+	if _, _, err := interp.EvaluateModule(module); err == nil || !strings.Contains(err.Error(), "Ambiguous overload") {
+		t.Fatalf("expected equal inherent/free signatures to be ambiguous, got %v", err)
 	}
 }

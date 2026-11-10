@@ -272,139 +272,7 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 		ctx.emit(bytecodeInstruction{op: bytecodeOpIndexGet, node: n})
 		return nil
 	case *ast.FunctionCall:
-		if member, ok := n.Callee.(*ast.MemberAccessExpression); ok && member != nil {
-			memberName := bytecodeIdentifierMemberName(member.Member)
-			if instr, ok := bytecodeArrayReadSlotInstruction(ctx, n, member, memberName); ok {
-				ctx.emit(instr)
-				return nil
-			}
-			staticReceiver := false
-			if instr, ok := bytecodeStaticReceiverInstruction(ctx, member, memberName, len(n.Arguments)); ok {
-				ctx.emit(instr)
-				staticReceiver = true
-			} else if err := emitExpression(ctx, i, member.Object); err != nil {
-				return err
-			}
-			if member.Safe {
-				ctx.emit(bytecodeInstruction{op: bytecodeOpDup})
-				jumpToNil := ctx.emit(bytecodeInstruction{op: bytecodeOpJumpIfNil, target: -1})
-				for _, arg := range n.Arguments {
-					if err := emitExpression(ctx, i, arg); err != nil {
-						return err
-					}
-				}
-				if memberName != "" {
-					op := bytecodeOpCallMember
-					if i.bytecodeGenericUnionMethodCallProven(n) {
-						op = bytecodeOpCallGenericUnionMember
-					}
-					ctx.emit(bytecodeInstruction{op: op, name: memberName, argCount: len(n.Arguments), node: n, safe: true})
-				} else {
-					ctx.emit(bytecodeInstruction{
-						op:            bytecodeOpMemberAccess,
-						name:          memberName,
-						node:          member,
-						preferMethods: true,
-					})
-					ctx.emit(bytecodeInstruction{op: bytecodeOpCall, argCount: len(n.Arguments), node: n})
-				}
-				jumpToEnd := ctx.emit(bytecodeInstruction{op: bytecodeOpJump, target: -1})
-				ctx.patchJump(jumpToNil, len(ctx.instructions))
-				ctx.emit(bytecodeInstruction{op: bytecodeOpPop})
-				ctx.emit(bytecodeInstruction{op: bytecodeOpConst, value: runtime.NilValue{}})
-				ctx.patchJump(jumpToEnd, len(ctx.instructions))
-				return nil
-			}
-			for _, arg := range n.Arguments {
-				if err := emitExpression(ctx, i, arg); err != nil {
-					return err
-				}
-			}
-			if memberName != "" {
-				if staticReceiver {
-					ctx.emit(bytecodeStaticMemberCallInstruction(memberName, len(n.Arguments), n))
-				} else if i.bytecodeGenericUnionMethodCallProven(n) {
-					ctx.emit(bytecodeInstruction{op: bytecodeOpCallGenericUnionMember, name: memberName, argCount: len(n.Arguments), node: n})
-				} else {
-					ctx.emit(bytecodeCallMemberInstructionForName(memberName, len(n.Arguments), n))
-				}
-			} else {
-				ctx.emit(bytecodeInstruction{
-					op:            bytecodeOpMemberAccess,
-					name:          memberName,
-					node:          member,
-					preferMethods: true,
-				})
-				ctx.emit(bytecodeInstruction{op: bytecodeOpCall, argCount: len(n.Arguments), node: n})
-			}
-			return nil
-		}
-		if ident, ok := n.Callee.(*ast.Identifier); ok && ident != nil {
-			if slot, memberName, ok := bytecodeDottedSlotMemberCall(ctx, ident); ok {
-				ctx.emit(bytecodeInstruction{op: bytecodeOpLoadSlot, target: slot, name: ident.Name, node: ident})
-				for _, arg := range n.Arguments {
-					if err := emitExpression(ctx, i, arg); err != nil {
-						return err
-					}
-				}
-				ctx.emit(bytecodeCallMemberInstructionForName(memberName, len(n.Arguments), n))
-				return nil
-			}
-			if slot, implicit, found := ctx.lookupAnySlot(ident.Name); found {
-				op := bytecodeOpLoadSlot
-				if implicit {
-					op = bytecodeOpLoadImplicitSlot
-				}
-				ctx.emit(bytecodeInstruction{op: op, target: slot, name: ident.Name, nameSimple: bytecodeSimpleLookupName(ident.Name), node: ident})
-				for _, arg := range n.Arguments {
-					if err := emitExpression(ctx, i, arg); err != nil {
-						return err
-					}
-				}
-				ctx.emit(bytecodeInstruction{op: bytecodeOpCall, argCount: len(n.Arguments), node: n})
-				return nil
-			}
-			if ctx.selfCallSlot >= 0 && ctx.selfCallName != "" && ident.Name == ctx.selfCallName {
-				if instr, ok := bytecodeSelfCallSlotConstInstruction(ctx, n); ok {
-					ctx.emit(instr)
-					return nil
-				}
-				for _, arg := range n.Arguments {
-					if err := emitExpression(ctx, i, arg); err != nil {
-						return err
-					}
-				}
-				ctx.emit(bytecodeInstruction{op: bytecodeOpCallSelf, target: ctx.selfCallSlot, argCount: len(n.Arguments), node: n})
-				return nil
-			}
-			if instr, ok := bytecodeCallNameSlotArgsInstruction(ctx, ident.Name, n); ok {
-				ctx.emit(instr)
-				return nil
-			}
-			for _, arg := range n.Arguments {
-				if err := emitExpression(ctx, i, arg); err != nil {
-					return err
-				}
-			}
-			ctx.emit(bytecodeInstruction{
-				op:         bytecodeOpCallName,
-				name:       ident.Name,
-				nameSimple: bytecodeSimpleLookupName(ident.Name),
-				argCount:   len(n.Arguments),
-				node:       n,
-			})
-			return nil
-		}
-		if err := emitExpression(ctx, i, n.Callee); err != nil {
-			return err
-		}
-		for _, arg := range n.Arguments {
-			if err := emitExpression(ctx, i, arg); err != nil {
-				return err
-			}
-		}
-		ctx.emit(bytecodeInstruction{op: bytecodeOpCall, argCount: len(n.Arguments), node: n})
-		return nil
+		return emitBytecodeFunctionCall(ctx, i, n)
 	case *ast.LambdaExpression:
 		ctx.emit(bytecodeInstruction{op: bytecodeOpMakeFunction, node: n})
 		return nil
@@ -461,18 +329,21 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 			if err := emitExpression(ctx, i, n.Left); err != nil {
 				return err
 			}
+			ctx.emit(bytecodeInstruction{op: bytecodeOpValueForTruth, node: n.Left})
 			ctx.emit(bytecodeInstruction{op: bytecodeOpDup})
 			jumpToEnd := ctx.emit(bytecodeInstruction{op: bytecodeOpJumpIfFalse, target: -1})
 			ctx.emit(bytecodeInstruction{op: bytecodeOpPop})
 			if err := emitExpression(ctx, i, n.Right); err != nil {
 				return err
 			}
+			ctx.emit(bytecodeInstruction{op: bytecodeOpValueForTruth, node: n.Right})
 			ctx.patchJump(jumpToEnd, len(ctx.instructions))
 			return nil
 		case "||":
 			if err := emitExpression(ctx, i, n.Left); err != nil {
 				return err
 			}
+			ctx.emit(bytecodeInstruction{op: bytecodeOpValueForTruth, node: n.Left})
 			ctx.emit(bytecodeInstruction{op: bytecodeOpDup})
 			jumpToRight := ctx.emit(bytecodeInstruction{op: bytecodeOpJumpIfFalse, target: -1})
 			jumpToEnd := ctx.emit(bytecodeInstruction{op: bytecodeOpJump, target: -1})
@@ -481,6 +352,7 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 			if err := emitExpression(ctx, i, n.Right); err != nil {
 				return err
 			}
+			ctx.emit(bytecodeInstruction{op: bytecodeOpValueForTruth, node: n.Right})
 			ctx.patchJump(jumpToEnd, len(ctx.instructions))
 			return nil
 		case "|>", "|>>":
@@ -518,6 +390,10 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 			return nil
 		}
 	case *ast.UnaryExpression:
+		if value, ok := signedMinimumLiteral(n); ok {
+			ctx.emit(bytecodeInstruction{op: bytecodeOpConst, value: value, node: n})
+			return nil
+		}
 		if err := emitExpression(ctx, i, n.Operand); err != nil {
 			return err
 		}
@@ -528,8 +404,11 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 			if err := emitExpression(ctx, i, n.Right); err != nil {
 				return err
 			}
+			expected, guard := ctx.emitAssignmentConversion(i, n)
 			if instr, ok := bytecodeArrayIndexSetSlotInstruction(ctx, n, idxExpr); ok {
+				instr.typeExpr = expected
 				ctx.emit(instr)
+				ctx.patchJump(guard, len(ctx.instructions))
 				return nil
 			}
 			if err := emitExpression(ctx, i, idxExpr.Object); err != nil {
@@ -538,13 +417,15 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 			if err := emitExpression(ctx, i, idxExpr.Index); err != nil {
 				return err
 			}
-			ctx.emit(bytecodeInstruction{op: bytecodeOpIndexSet, operator: string(n.Operator), node: n})
+			ctx.emit(bytecodeInstruction{op: bytecodeOpIndexSet, operator: string(n.Operator), typeExpr: expected, node: n})
+			ctx.patchJump(guard, len(ctx.instructions))
 			return nil
 		}
 		if memberExpr, ok := n.Left.(*ast.MemberAccessExpression); ok {
 			if err := emitExpression(ctx, i, n.Right); err != nil {
 				return err
 			}
+			_, guard := ctx.emitAssignmentConversion(i, n)
 			if err := emitExpression(ctx, i, memberExpr.Object); err != nil {
 				return err
 			}
@@ -556,13 +437,16 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 				safe:     memberExpr.Safe,
 			})
 			bytecodeStoreNamedStructMemberPlan(ctx, memberIP, memberExpr)
+			ctx.patchJump(guard, len(ctx.instructions))
 			return nil
 		}
 		if implicitExpr, ok := n.Left.(*ast.ImplicitMemberExpression); ok {
 			if err := emitExpression(ctx, i, n.Right); err != nil {
 				return err
 			}
+			_, guard := ctx.emitAssignmentConversion(i, n)
 			ctx.emit(bytecodeInstruction{op: bytecodeOpImplicitMemberSet, operator: string(n.Operator), node: implicitExpr})
+			ctx.patchJump(guard, len(ctx.instructions))
 			return nil
 		}
 		name, ok := resolveAssignmentTargetName(n.Left)
@@ -607,6 +491,12 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 			return bytecodeUnsupported("assignment expression operator %q target %T", n.Operator, n.Left)
 		}
 		typedPattern, hasTypedStore := typedIdentifierPatternFromTarget(n.Left)
+		if !hasTypedStore && n.Operator == ast.AssignmentAssign {
+			if annotation := ctx.assignmentBindingType(name); annotation != nil && !bytecodeAssignmentConversionIsIdentity(ctx, n.Right, annotation) {
+				typedPattern = ast.TypedP(ast.ID(name), annotation)
+				hasTypedStore = true
+			}
+		}
 		if handled, err := emitGuardedImplicitSlotAssignment(ctx, i, n, name, typedPattern, hasTypedStore); handled || err != nil {
 			return err
 		}
@@ -784,7 +674,7 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 				return nil
 			}
 			if n.Operator == ast.AssignmentAssign {
-				if slot, found := ctx.lookupSlot(name); found && ctx.slotKind(slot) == bytecodeCellKindI32 {
+				if slot, found := ctx.lookupSlot(name); found && ctx.slotKind(slot) == bytecodeCellKindI32 && (!hasTypedStore || bytecodeCellKindForTypeExpr(typedPattern.TypeAnnotation) == bytecodeCellKindI32) {
 					if instr, ok := bytecodeArrayReadSlotI32Instruction(ctx, n.Right); ok {
 						ctx.emit(instr)
 					} else if bytecodeCanEmitRawI32StackExprWithSlots(ctx, n.Right) {
@@ -904,10 +794,14 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 			bindingName = n.ErrorBinding.Name
 		}
 		jumpToEnd := ctx.emit(bytecodeInstruction{op: bytecodeOpOrElse, node: n, name: bindingName, target: -1})
+		// OrElse enters its handler environment itself. Track that scope so
+		// normal completion and jumps both leave the conditional binding.
+		ctx.scopeDepth++
+		ctx.scopeStack = append(ctx.scopeStack, bytecodeLexicalScope{runtime: true})
 		if err := emitExpression(ctx, i, n.Handler); err != nil {
 			return err
 		}
-		ctx.emit(bytecodeInstruction{op: bytecodeOpExitScope})
+		ctx.exitScope()
 		ctx.patchJump(jumpToEnd, len(ctx.instructions))
 		return nil
 	case *ast.PropagationExpression:
@@ -923,6 +817,9 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 		ctx.emit(bytecodeInstruction{op: bytecodeOpAwait, node: n})
 		return nil
 	case *ast.SpawnExpression:
+		if call, ok := n.Expression.(*ast.FunctionCall); ok {
+			return emitBytecodeSpawnCall(ctx, i, call)
+		}
 		var program *bytecodeProgram
 		if n != nil && n.Expression != nil {
 			lowered, err := i.lowerExpressionToBytecode(n.Expression)
@@ -961,6 +858,18 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 }
 
 func (ctx *bytecodeLoweringContext) emit(instr bytecodeInstruction) int {
+	ctx.rememberSlotBindingType(instr)
+	if instr.storeTyped {
+		if annotation := ctx.slotBindingType(instr.target); annotation != nil {
+			ctx.setSlotSimpleCheck(instr.target, bytecodeSimpleTypeCheckForName(cachedSimpleTypeName(annotation)))
+			ctx.setSlotExactStructDef(instr.target, bytecodeNominalNamedStructDefinitionForTypeExpr(ctx, annotation))
+		}
+	}
+	if instr.op == bytecodeOpCompoundAssignSlot || instr.op == bytecodeOpCompoundAssignImplicitSlot {
+		if annotation := ctx.slotBindingType(instr.target); annotation != nil {
+			instr.storeTyped, instr.typeExpr = true, annotation
+		}
+	}
 	ctx.instructions = append(ctx.instructions, instr)
 	if ctx.collectScalarProofs {
 		check := bytecodeSimpleTypeCheckUnknown

@@ -1,0 +1,26 @@
+package exec_09_12_generic_field_evidence
+interface Left for T {fn left(self:Self)->i64}
+interface Right for T {fn right(self:Self)->i64}
+struct Key {value:i64}
+impl Left for Key {fn left(self:Self)->i64 {self.value}}
+impl Right for Key {fn right(self:Self)->i64 {10_i64*self.value}}
+struct Cell T {value:T}
+struct Bundle A B {first:Cell A,second:Cell B,items:Array A,access:A->A}
+fn inspect<X:Left,Y:Right>(bundle:Bundle X Y)->i64 {
+ {first::first,second::second,items::items,access::callback}:=bundle
+ sum:=first.value.left()+second.value.right()+callback(first.value).left()
+ for item in items {sum=sum+item.left()}
+ sum
+}
+methods Bundle L R where L:Left,R:Right {
+ fn read(self:Self)->i64 {inspect(self)}
+}
+fn main() {
+ bundle:Bundle Key Key:=Bundle {
+  first:Cell {value:Key {value:1_i64}},
+  second:Cell {value:Key {value:2_i64}},
+  items:[Key {value:3_i64},Key {value:4_i64}],
+  access:fn(value:Key)->Key {value}
+ }
+ print(inspect(bundle));print(bundle.read())
+}

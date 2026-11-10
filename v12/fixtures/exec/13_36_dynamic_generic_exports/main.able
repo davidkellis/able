@@ -1,0 +1,29 @@
+struct Box T { value: T }
+
+fn main() -> void {
+  p := dyn.def_package("generic.fixture") or { e => raise e }
+  p.def("count := 0_i64; fn identity<T>(value:T)->T { count += 1_i64; value }; fn calls()->i64 { count }") or { e => raise e }
+  dynimport generic.fixture.{identity, calls}
+
+  print(identity(7_i8))
+  print(identity("text"))
+
+  values := [3_i64]
+  again: Array i64 := identity(values)
+  again[0] = 13_i64
+  print(values[0] or { e => raise e })
+
+  box: Box i64 := Box { value: 17_i64 }
+  copied: Box i64 := identity(box)
+  copied.value = 19_i64
+  print(box.value)
+  print(identity<void>(void) == void)
+
+  value := dyn.eval("false") or { e => raise e }
+  print(identity(value))
+  print(calls())
+
+  p.def("fn identity<T>(value:T)->i64 { 23_i64 }") or { e => raise e }
+  print(identity(7_i64))
+  print(calls())
+}

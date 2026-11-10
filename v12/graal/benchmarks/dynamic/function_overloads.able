@@ -1,0 +1,7 @@
+struct Envelope T {value:T}
+fn choose<T>(value:T)->i64 {1_i64}
+fn choose(value:i64)->i64 {value+3}
+fn choose<T>(value:Envelope T)->T {value.value}
+fn step(n:i64)->i64 {
+  choose(n)+choose(Envelope i64 {value:n})+choose(true)
+}

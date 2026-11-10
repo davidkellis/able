@@ -202,7 +202,12 @@ func (c *Checker) checkIndexAssignment(
 		if expected == nil {
 			expected = UnknownType{}
 		}
-		if valueType != nil && expected != nil && !isUnknownType(valueType) && !isUnknownType(expected) && !typeAssignable(valueType, expected) {
+		c.infer.set(expr, AppliedType{Base: StructType{StructName: "Result"}, Arguments: []Type{expected}})
+		c.infer.set(assignment, AppliedType{Base: StructType{StructName: "Result"}, Arguments: []Type{assignmentValueType(valueType, expected)}})
+		if detail := c.staticInterfaceUpcastAmbiguity(valueType, expected); detail != "" {
+			diags = append(diags, Diagnostic{Message: "typechecker: " + detail, Node: expr})
+		}
+		if valueType != nil && expected != nil && !isUnknownType(valueType) && !isUnknownType(expected) && !c.typeAssignableInExpectedContext(valueType, expected) {
 			diags = append(diags, Diagnostic{
 				Message: fmt.Sprintf("typechecker: index assignment expects value type %s, got %s", typeName(expected), typeName(valueType)),
 				Node:    expr,

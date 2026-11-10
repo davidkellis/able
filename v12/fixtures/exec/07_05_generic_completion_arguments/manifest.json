@@ -1,0 +1,7 @@
+{
+  "description": "Fixed generic completion arguments preserve Error identity and genuine void members across transparent union spellings",
+  "expect": {
+    "stdout": ["17", "17", "17", "17", "17", "17", "true", "true", "true", "true", "after", "17"],
+    "exit": 0
+  }
+}

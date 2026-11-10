@@ -1,0 +1,5 @@
+fn worker(n:i64)->i64 {n+1}
+fn step(n:i64)->i64 {
+  task:=spawn worker(n)
+  task
+}

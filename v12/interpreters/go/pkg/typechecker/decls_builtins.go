@@ -6,6 +6,7 @@ func registerBuiltins(env *Environment) {
 	}
 
 	nilType := PrimitiveType{Kind: PrimitiveNil}
+	voidType := StructType{StructName: "void"}
 	boolType := PrimitiveType{Kind: PrimitiveBool}
 	i32Type := IntegerType{Suffix: "i32"}
 	i64Type := IntegerType{Suffix: "i64"}
@@ -18,7 +19,7 @@ func registerBuiltins(env *Environment) {
 
 	procYield := FunctionType{
 		Params: nil,
-		Return: nilType,
+		Return: voidType,
 	}
 	procCancelled := FunctionType{
 		Params: nil,
@@ -26,7 +27,7 @@ func registerBuiltins(env *Environment) {
 	}
 	procFlush := FunctionType{
 		Params: nil,
-		Return: nilType,
+		Return: voidType,
 	}
 	procPendingTasks := FunctionType{
 		Params: nil,
@@ -34,7 +35,7 @@ func registerBuiltins(env *Environment) {
 	}
 	printFn := FunctionType{
 		Params: []Type{UnknownType{}},
-		Return: nilType,
+		Return: voidType,
 	}
 	awaitableIface := InterfaceType{
 		InterfaceName: "Awaitable",
@@ -83,7 +84,7 @@ func registerBuiltins(env *Environment) {
 	env.Define("future_flush", procFlush)
 	env.Define("future_pending_tasks", procPendingTasks)
 	env.Define("print", printFn)
-	env.Define("dyn", anyType)
+	registerDynamicBuiltins(env)
 	env.Define("AwaitWaker", StructType{StructName: "AwaitWaker"})
 	env.Define("AwaitRegistration", StructType{StructName: "AwaitRegistration"})
 	env.Define("Awaitable", awaitableIface)
@@ -349,15 +350,7 @@ func registerBuiltins(env *Environment) {
 		"num": i64Type,
 		"den": i64Type,
 	}
-	divModFields := map[string]Type{
-		"quotient":  TypeParameterType{ParameterName: "T"},
-		"remainder": TypeParameterType{ParameterName: "T"},
-	}
-	env.Define("DivMod", StructType{
-		StructName: "DivMod",
-		TypeParams: []GenericParamSpec{{Name: "T"}},
-		Fields:     divModFields,
-	})
+	env.Define("DivMod", builtinDivModType())
 	env.Define("Ratio", StructType{
 		StructName: "Ratio",
 		Fields:     ratioFields,
@@ -388,4 +381,22 @@ func registerBuiltins(env *Environment) {
 		UnionName: "FutureStatus",
 		Variants:  []Type{pendingType, resolvedType, cancelledType, failedType},
 	})
+	// Seed the language Future contract before optional stdlib imports. The
+	// declaration stays in the builtin parent scope, so source types can shadow it.
+	env.DefineType("Future", StructType{
+		StructName: "Future",
+		TypeParams: []GenericParamSpec{{Name: "T"}},
+		nativeMembers: map[string]FunctionType{
+			"status": {Return: UnionType{UnionName: "FutureStatus", Variants: []Type{pendingType, resolvedType, cancelledType, failedType}}},
+			"value":  {Return: makeValueUnion(TypeParameterType{ParameterName: "T"})},
+			"cancel": {Return: StructType{StructName: "void"}},
+		},
+	})
+}
+
+// The /% syntax and the builtin declaration share the same complete field types.
+func builtinDivModType() StructType {
+	parameter := TypeParameterType{ParameterName: "T"}
+	return StructType{StructName: "DivMod", TypeParams: []GenericParamSpec{{Name: "T"}},
+		Fields: map[string]Type{"quotient": parameter, "remainder": parameter}}
 }

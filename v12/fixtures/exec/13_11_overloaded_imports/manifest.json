@@ -1,0 +1,19 @@
+{
+  "description": "Imported overload groups retain privacy, generic definition scope, callable values, and qualified spawn behavior",
+  "expect": {
+    "stdout": [
+      "definition",
+      "qualified",
+      "definition",
+      "renamed",
+      "definition",
+      "concrete",
+      "private",
+      "definition",
+      "definition",
+      "spawn-qualified",
+      "module-function"
+    ],
+    "exit": 0
+  }
+}

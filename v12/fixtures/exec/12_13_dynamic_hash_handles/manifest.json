@@ -1,0 +1,11 @@
+{
+  "description": "dynamic definitions and redefinitions share live kernel hash storage",
+  "expect": {
+    "stdout": [
+      "42",
+      "44",
+      "44"
+    ],
+    "exit": 0
+  }
+}

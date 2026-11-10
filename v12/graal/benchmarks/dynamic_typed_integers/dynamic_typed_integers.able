@@ -1,0 +1,5 @@
+fn step(n:i64)->i64 {
+  dynimport bench.typed.{value}
+  result:u32 := value(n as u32)
+  result as i64
+}

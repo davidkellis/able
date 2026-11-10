@@ -1,0 +1,10 @@
+{
+  "description": "Eager arithmetic, unary and cast operands retain lexical transfers, effects, cleanup, safe skipping and Error identity in static and dynamically defined code",
+  "expect": {
+    "stdout": [
+      "first", "second", "stop", "unary", "cast", "cleanup", "41", "42",
+      "2", "false", "true", "nil", "safe", "9", "dynamic"
+    ],
+    "exit": 0
+  }
+}

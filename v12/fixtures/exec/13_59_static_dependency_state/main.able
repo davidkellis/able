@@ -1,0 +1,9 @@
+package main
+import sourced.defs.{Lens,observed}
+dynimport sourced.api.{make}
+fn main()->void {
+ first:Lens:=make();print(first.read());print(observed())
+ p:=dyn.package("sourced.api")or{e=>raise e}
+ p.def("import sourced.defs.{Lens};struct Later{value:i64};impl Lens for Later{fn raw(self:Self)->i64{self.value}};fn make()->Lens {Later {value:50_i64}}")or{e=>raise e}
+ second:Lens:=make();print(second.read());print(first.read());print(observed())
+}

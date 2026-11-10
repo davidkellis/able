@@ -1,0 +1,13 @@
+continued := 0
+
+fn install() -> !void {
+  p := dyn.def_package("fixture.completion")!
+  p.def("fn answer() -> i32 { 7 }")!
+  continued += 1
+  void
+}
+
+completed := install()
+handled := false
+completed or { handled = true }
+completed == void && continued == 1 && !handled

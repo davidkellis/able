@@ -1,0 +1,129 @@
+package main
+
+import "fmt"
+
+// Eligibility depends on both captured proofs and the caller's visible impls.
+// The scope pointer stays in the compiler cache, never in emitted identities.
+func implementationEligibilityKey(value valType) string {
+	return fmt.Sprintf("%s%s:scope:%p", typeKey(value), dictionarySpecKey(value), activeGlobals)
+}
+
+func sameImplementationDeclaration(left, right *ifaceLayout) bool {
+	return left != nil && right != nil && left.implementation != nil && right.implementation != nil &&
+		left.implementation.declarationID != "" && left.implementation.declarationID == right.implementation.declarationID
+}
+
+func implementationReceiverType(layout *structLayout, iface *ifaceLayout) valType {
+	carrier := layoutSelfType(layout)
+	if target := implementationTarget(iface); target.same(carrier) {
+		return target
+	}
+	return carrier
+}
+
+// A shared carrier can host several specializations of one declaration. Only
+// the specialization compatible with this value's captured/visible proofs
+// participates in lookup. Looking at cached fields must not invent evidence.
+func implementationEvidenceAllows(value valType, iface *ifaceLayout) bool {
+	if iface == nil || iface.implementation == nil {
+		return true
+	}
+	// Extra proofs may create another specialization of this declaration. The
+	// caller selects its exact materialization, rather than every compatible
+	// subset; unrelated constraints must not create overload ambiguity.
+	if family := iface.implementation.family; family != nil {
+		if selected := family.selections[implementationEligibilityKey(value)]; selected != nil && selected != iface {
+			return false
+		}
+	}
+	target := iface.implementation.target
+	if target.same(value) {
+		return typeEvidenceAvailable(value, target)
+	}
+	if target.kind == kindUnion {
+		for _, variant := range patternAlternatives(target) {
+			if variant.same(value) {
+				return typeEvidenceAvailable(value, variant)
+			}
+		}
+	}
+	return true
+}
+
+func typeEvidenceAvailable(value, required valType) bool {
+	for _, want := range required.dictionaries {
+		found := false
+		for _, captured := range value.dictionaries {
+			if interfaceProvides(captured, want.className) {
+				if captured != want && want.implementation != nil {
+					return false
+				}
+				found = true
+			}
+		}
+		if !found && (want.isOpaqueProof || !implementationVisible(want)) {
+			return false
+		}
+	}
+	if value.elem != nil && required.elem != nil && !typeEvidenceAvailable(*value.elem, *required.elem) {
+		return false
+	}
+	arguments := value.arguments
+	if len(arguments) == 0 && value.kind == kindStruct {
+		if layout := allStructs[value.class]; layout != nil {
+			arguments = nominalArguments(value, layout)
+		}
+	}
+	if len(arguments) == 0 && value.kind == kindUnion {
+		if layout := allUnions[value.class]; layout != nil {
+			arguments = unionArguments(value, layout)
+		}
+	}
+	if len(arguments) != len(required.arguments) {
+		for _, argument := range required.arguments {
+			if !typeEvidenceAvailable(valType{}, argument) {
+				return false
+			}
+		}
+	}
+	if len(arguments) == len(required.arguments) {
+		for i, argument := range arguments {
+			if !typeEvidenceAvailable(argument, required.arguments[i]) {
+				return false
+			}
+		}
+	}
+	if len(value.variants) == len(required.variants) {
+		for i, variant := range value.variants {
+			if !typeEvidenceAvailable(variant, required.variants[i]) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// Self bounds use proofs already carried by the actual receiver. Copy only the
+// declared obligations: copying its own implementation dictionary into the
+// target would create another specialization of that same dictionary.
+func implementationSelfEvidence(target, value valType, classes []string) valType {
+	if !target.same(value) {
+		return target
+	}
+	target.dictionaries = append([]*ifaceLayout(nil), target.dictionaries...)
+	for _, dictionary := range value.dictionaries {
+		for _, class := range classes {
+			if interfaceProvides(dictionary, class) {
+				found := false
+				for _, existing := range target.dictionaries {
+					found = found || existing == dictionary
+				}
+				if !found {
+					target.dictionaries = append(target.dictionaries, dictionary)
+				}
+				break
+			}
+		}
+	}
+	return target
+}

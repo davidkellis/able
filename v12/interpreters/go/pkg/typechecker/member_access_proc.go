@@ -32,7 +32,7 @@ func (c *Checker) futureMemberFunction(name string, future FutureType, node ast.
 	case "cancel":
 		return FunctionType{
 			Params: nil,
-			Return: PrimitiveType{Kind: PrimitiveNil},
+			Return: StructType{StructName: "void"},
 		}, diags
 	default:
 		diags = append(diags, Diagnostic{

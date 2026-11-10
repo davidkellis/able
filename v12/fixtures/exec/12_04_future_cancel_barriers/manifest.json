@@ -1,0 +1,13 @@
+{
+  "description": "Channel-ordered cancellation observation, consistent repeated Future values, and cancellation after resolution without scheduler-order assumptions",
+  "expect": {
+    "stdout": [
+      "cancel seen true",
+      "cancel result consistent true",
+      "resolved first 31",
+      "resolved second 31",
+      "resolved status true"
+    ],
+    "exit": 0
+  }
+}

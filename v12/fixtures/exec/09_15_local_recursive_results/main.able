@@ -1,0 +1,50 @@
+fn factory<T>(seed: T) -> i32 -> i32 {
+  count := 0
+  fn visit(n: i32) {
+    count += 1
+    if n == 0 { print(seed); count } else { visit(n - 1) }
+  }
+  visit
+}
+
+fn iterate() -> !void {
+  callbacks: Array (i32 -> i32) := []
+  index := 0
+  while index < 3 {
+    value := index
+    fn read(n: i32) {
+      if n == 0 { value } else { value += 1; read(n - 1) }
+    }
+    callbacks.push(read)
+    index += 1
+  }
+  one := callbacks[0]!
+  two := callbacks[1]!
+  print(one(2)); print(two(2)); print(one(1))
+  do {}
+}
+
+fn main() -> void {
+  fn sum(n: i32) { if n == 0 { 0 } else { n + sum(n - 1) } }
+  print(sum(5))
+  fn even(n: i32) { if n == 0 { true } else { odd(n - 1) } }
+  fn odd(n: i32) { if n == 0 { false } else { even(n - 1) } }
+  print(even(8)); print(odd(8))
+  fn first(n: i32) { second(n) }
+  base := 6
+  middle := base + 1
+  fn second(n: i32) { if n == 0 { middle } else { first(n - 1) } }
+  print(first(3))
+  fn floating(n: i32) { if n == 0 { 1.5_f64 } else { floating(n - 1) + 1.0_f64 } }
+  print(floating(3))
+  fn nested(n: i32) {
+    if n == 0 { 0 } else { call := fn(value: i32) { nested(value) }; n + call(n - 1) }
+  }
+  print(nested(5))
+  fn choice(n: i32) { if n == 0 { nil } else { if n == 1 { 7 } else { choice(n - 1) } } }
+  print(choice(3)); print(choice(0))
+  first_visit := factory("first")
+  second_visit := factory(true)
+  print(first_visit(2)); print(second_visit(1)); print(first_visit(0))
+  iterate()
+}

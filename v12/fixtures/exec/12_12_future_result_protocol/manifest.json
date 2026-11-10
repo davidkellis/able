@@ -1,0 +1,8 @@
+{
+  "description": "Future.value returns errors as values, flattens result payloads, and reports cancellation without raising",
+  "executor": "goroutine",
+  "expect": {
+    "stdout": ["Future failed: boom", "9", "ready", "returned", "fallback", "true", "true"],
+    "exit": 0
+  }
+}

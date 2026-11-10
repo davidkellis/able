@@ -1,0 +1,45 @@
+effect_count := 0_i64
+term_count := 0_i64
+overflow_count := 0_i64
+
+fn sample(n: i64) -> i64 {
+  effect_count = effect_count + 1_i64
+  i := effect_count % 4_i64
+  sum := 0_i64
+  while i < n { sum = sum + i; i = i + 1_i64 }
+  sum
+}
+
+fn overflow_term(i: i64) -> i64 {
+  term_count = term_count + 1_i64
+  if i == 0_i64 { 0_i64 } elsif i == 1_i64 { 9223372036854775807_i64 } else {
+    if overflow_count % 17_i64 == 0_i64 { 2_i64 } else { -1_i64 }
+  }
+}
+
+fn overflow_sample(n: i64) -> i64 {
+  overflow_count = overflow_count + 1_i64
+  i := 0_i64
+  sum := 0_i64
+  while i < n { sum = sum + overflow_term(i); i = i + 1_i64 }
+  sum
+}
+
+fn main() -> void {
+  wrong := 0
+  for _ in 0...200 {
+    got := sample(8_i64)
+    start := effect_count % 4_i64
+    expected := 28_i64 - (start * (start - 1_i64) // 2_i64)
+    if got != expected { wrong += 1 }
+  }
+  print(effect_count)
+  print(sample(7_i64)); print(sample(8_i64)); print(effect_count); print(wrong)
+  wrong_overflow := 0
+  for _ in 0...200 {
+    got := overflow_sample(3_i64) rescue { case _ => -1_i64 }
+    expected := if overflow_count % 17_i64 == 0_i64 { -1_i64 } else { 9223372036854775806_i64 }
+    if got != expected { wrong_overflow += 1 }
+  }
+  print(overflow_count); print(term_count); print(wrong_overflow)
+}

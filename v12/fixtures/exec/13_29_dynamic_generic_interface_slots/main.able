@@ -1,0 +1,10 @@
+package main
+import consumer_slots.defs.{Lens,Item}
+dynimport consumer_slots.api.{make,cell}
+fn main(){
+ a:Lens:=make();original:Item:=cell();original.text="changed"
+ print(a.label(1_i64));print(a.label(false));print(a.copy().label("text"))
+ p:=dyn.package("consumer_slots.api")!
+ p.def("import consumer_slots.defs.{Lens,Item};fn make()->Lens {Item {text:\"new\"}}")!
+ b:Lens:=make();print(b.label(2_i64));print(a.label(3_i64));print(original.text)
+}

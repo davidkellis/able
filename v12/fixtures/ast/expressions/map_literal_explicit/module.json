@@ -1,0 +1,127 @@
+{
+  "type": "Module",
+  "imports": [
+    {
+      "type": "ImportStatement",
+      "packagePath": [
+        {
+          "type": "Identifier",
+          "name": "able"
+        },
+        {
+          "type": "Identifier",
+          "name": "collections"
+        },
+        {
+          "type": "Identifier",
+          "name": "hash_map"
+        }
+      ],
+      "isWildcard": true
+    }
+  ],
+  "body": [
+    {
+      "type": "AssignmentExpression",
+      "operator": ":=",
+      "left": {
+        "type": "Identifier",
+        "name": "explicitBase"
+      },
+      "right": {
+        "type": "MapLiteral",
+        "elements": [
+          {
+            "type": "MapLiteralEntry",
+            "key": {
+              "type": "StringLiteral",
+              "value": "a"
+            },
+            "value": {
+              "type": "IntegerLiteral",
+              "value": 1
+            }
+          }
+        ],
+        "typeArguments": [
+          {
+            "type": "SimpleTypeExpression",
+            "name": {
+              "type": "Identifier",
+              "name": "String"
+            }
+          },
+          {
+            "type": "SimpleTypeExpression",
+            "name": {
+              "type": "Identifier",
+              "name": "u8"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "AssignmentExpression",
+      "operator": ":=",
+      "left": {
+        "type": "Identifier",
+        "name": "explicitHeaders"
+      },
+      "right": {
+        "type": "MapLiteral",
+        "elements": [
+          {
+            "type": "MapLiteralSpread",
+            "expression": {
+              "type": "Identifier",
+              "name": "explicitBase"
+            }
+          },
+          {
+            "type": "MapLiteralEntry",
+            "key": {
+              "type": "StringLiteral",
+              "value": "a"
+            },
+            "value": {
+              "type": "IntegerLiteral",
+              "value": 255
+            }
+          },
+          {
+            "type": "MapLiteralEntry",
+            "key": {
+              "type": "StringLiteral",
+              "value": "b"
+            },
+            "value": {
+              "type": "IntegerLiteral",
+              "value": 2
+            }
+          }
+        ],
+        "typeArguments": [
+          {
+            "type": "SimpleTypeExpression",
+            "name": {
+              "type": "Identifier",
+              "name": "String"
+            }
+          },
+          {
+            "type": "SimpleTypeExpression",
+            "name": {
+              "type": "Identifier",
+              "name": "u8"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Identifier",
+      "name": "explicitHeaders"
+    }
+  ]
+}

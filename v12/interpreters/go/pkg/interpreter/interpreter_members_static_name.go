@@ -50,15 +50,8 @@ func (i *Interpreter) interfaceDefinitionMemberName(def *runtime.InterfaceDefini
 	if def == nil || def.Node == nil || def.Node.ID == nil {
 		return nil, fmt.Errorf("interface definition missing identifier")
 	}
-	ifaceName := def.Node.ID.Name
-	var sig *ast.FunctionSignature
-	for _, candidate := range def.Node.Signatures {
-		if candidate == nil || candidate.Name == nil || candidate.Name.Name != memberName {
-			continue
-		}
-		sig = candidate
-		break
-	}
+	ifaceName := interfaceDefinitionIdentity(def)
+	sig := i.qualifiedInterfaceSignature(def, memberName, make(map[string]bool))
 	if sig == nil {
 		return nil, fmt.Errorf("No method '%s' for interface %s", memberName, ifaceName)
 	}
@@ -69,6 +62,15 @@ func (i *Interpreter) interfaceDefinitionMemberName(def *runtime.InterfaceDefini
 		Impl: func(ctx *runtime.NativeCallContext, args []runtime.Value) (runtime.Value, error) {
 			if len(args) < 1 {
 				return nil, fmt.Errorf("%s.%s requires a receiver", ifaceName, memberName)
+			}
+			if view, ok := args[0].(*runtime.InterfaceValue); ok && view != nil && i.interfaceExtendsInterface(interfaceDefinitionIdentity(view.Interface), ifaceName, make(map[string]struct{})) {
+				method, found, err := i.resolveInterfaceMethodCallable(view, memberName)
+				if err != nil || !found {
+					return nil, err
+				}
+				callArgs := append([]runtime.Value{interfaceMethodReceiver(i, view, method)}, args[1:]...)
+				result, err := i.callCallableValue(method, callArgs, ctx.Env, nil)
+				return i.preserveInterfaceMethodSelfReturn(view, memberName, result, err)
 			}
 			receiver := unwrapInterfaceValue(args[0])
 			method, err := i.resolveInterfaceMethod(receiver, ifaceName, memberName)
@@ -154,7 +156,7 @@ func (i *Interpreter) dynPackageMemberAccessName(pkg runtime.DynPackageValue, me
 	if !ok {
 		return nil, fmt.Errorf("dyn package '%s' has no member '%s'", pkgName, memberName)
 	}
-	if isPrivateSymbol(sym) {
+	if isPrivateDynamicSymbol(sym) {
 		return nil, fmt.Errorf("dyn package '%s' member '%s' is private", pkgName, memberName)
 	}
 	return runtime.DynRefValue{Package: pkgName, Name: memberName}, nil

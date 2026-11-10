@@ -1,0 +1,22 @@
+{
+  "description": "Runtime generic function fields retain shared lexical cells across signatures, independent instances, caller-prepared tasks and transparent void/nil/false values; ignored unconstrained values preserve their completion",
+  "expect": {
+    "stdout": [
+      "1",
+      "7",
+      "2",
+      "text",
+      "3",
+      "false",
+      "1",
+      "13",
+      "4",
+      "void",
+      "5",
+      "missing",
+      "17"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

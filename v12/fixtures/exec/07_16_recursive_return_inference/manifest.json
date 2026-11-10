@@ -1,0 +1,7 @@
+{
+  "description": "Productive recursive return inference preserves numeric promotion, mutually recursive results, generic instantiations, callable values and nil versus void.",
+  "expect": {
+    "stdout": ["3628800", "120", "true", "true", "captured", "42", "void", "void", "nil", "7", "4", "3", "2", "1"],
+    "exit": 0
+  }
+}

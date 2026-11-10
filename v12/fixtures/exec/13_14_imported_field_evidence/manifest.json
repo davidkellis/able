@@ -1,0 +1,10 @@
+{
+  "description": "An imported generic field method uses caller evidence and declaration interface identity despite a shadowed name",
+  "expect": {
+    "stdout": [
+      "7",
+      "9"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "description": "Open-interface struct patterns read concrete fields, preserve generic payload types and snapshot captures, and reread after failed guards",
+  "expect": {
+    "stdout": ["field", "7", "no field", "payload", "8", "false", "changed", "changed", "after"],
+    "exit": 0
+  }
+}

@@ -15,6 +15,44 @@
           "type": "BlockExpression",
           "body": [
             {
+              "type": "LoopExpression",
+              "body": {
+                "type": "BlockExpression",
+                "body": [
+                  {
+                    "type": "IfExpression",
+                    "ifCondition": {
+                      "type": "FunctionCall",
+                      "callee": {
+                        "type": "Identifier",
+                        "name": "future_cancelled"
+                      },
+                      "arguments": [],
+                      "isTrailingLambda": false
+                    },
+                    "ifBody": {
+                      "type": "BlockExpression",
+                      "body": [
+                        {
+                          "type": "BreakStatement"
+                        }
+                      ]
+                    },
+                    "elseIfClauses": []
+                  },
+                  {
+                    "type": "FunctionCall",
+                    "callee": {
+                      "type": "Identifier",
+                      "name": "future_yield"
+                    },
+                    "arguments": [],
+                    "isTrailingLambda": false
+                  }
+                ]
+              }
+            },
+            {
               "type": "IntegerLiteral",
               "value": 0
             }

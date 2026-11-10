@@ -1,0 +1,25 @@
+import able.io.{read_all,write_all,close}
+prelude java {
+final class StreamPipe {
+ static java.nio.channels.Pipe.SinkChannel writer;
+}
+}
+extern java fn new_reader()->IoHandle {
+ var pipe=java.nio.channels.Pipe.open();
+ StreamPipe.writer=pipe.sink();return pipe.source();
+}
+extern java fn new_writer()->IoHandle {return StreamPipe.writer;}
+fn install()->!void {void}
+fn run(count:i64)->i64 {
+ data:Array u8:=[]
+ index:=0_i64
+ while index<count {data.push((index%251_i64) as u8);index+=1_i64}
+ reader:=new_reader();writer:=new_writer()
+ producer:=spawn do {write_all(writer,data) ensure {close(writer)}}
+ received:=read_all(reader,nil) ensure {close(reader)}
+ producer.value() or {err=>raise err}
+ total:=0_i64
+ for byte in received {total=total.wrapping_add(byte as i64)}
+ total
+}
+fn main()->void {}

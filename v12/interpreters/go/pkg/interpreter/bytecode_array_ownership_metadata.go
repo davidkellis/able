@@ -44,7 +44,7 @@ func bytecodeArrayOwnershipMetadataForInstructions(instructions []bytecodeInstru
 			metadata.hasCaptureBarrier = true
 		case bytecodeOpDynImport:
 			metadata.hasDynamicBarrier = true
-		case bytecodeOpSpawn:
+		case bytecodeOpSpawn, bytecodeOpSpawnPreparedCall, bytecodeOpSpawnValue:
 			metadata.hasSpawnBarrier = true
 		case bytecodeOpStructLiteral, bytecodeOpMapLiteral:
 			metadata.hasAggregateBarrier = true

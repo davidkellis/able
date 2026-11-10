@@ -1,0 +1,8 @@
+package exec_12_15_dynamic_typed_map_literals
+fn main() {
+ pkg:=dyn.def_package("typed.maps")!
+ pkg.def("import able.kernel.{HashMap};fn value()->i64 {map:=#<String,i64>{\"a\":17};map.raw_get(\"a\") or {0_i64}}")!
+ dynimport typed.maps.{value};print(value())
+ pkg.def("fn value()->i64 {map:=#<String,i64>{\"a\":19};map.raw_get(\"a\") or {0_i64}}")!
+ print(value())
+}

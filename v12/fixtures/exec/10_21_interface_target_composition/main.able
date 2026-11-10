@@ -1,0 +1,19 @@
+package exec_10_21_interface_target_composition
+interface Read A for Self {fn read(self:Self)->A}
+interface View A for Self {
+  fn item(self:Self)->A
+  fn same(self:Self)->Self {self}
+  fn twice(self:Self)->A {self.item()}
+}
+struct Box T {value:T}
+impl Read T for Box T {fn read(self:Self)->T {self.value}}
+impl View X for Read X {fn item(self:Self)->X {self.read()}}
+interface Label for Self {fn label(self:Self)->String}
+interface Conditional for Self {fn conditional(self:Self)->String}
+impl Conditional for Read X where X:Label {fn conditional(self:Self)->String {self.read().label()}}
+fn main() {
+  read:Read i32:=Box i32 {value:42}
+  print(read.item());print(read.twice());print(read.same().read())
+  text:Read String:=Box String {value:"text"}
+  print(text.item());print(text.same().twice())
+}

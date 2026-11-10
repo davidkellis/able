@@ -1,0 +1,40 @@
+type Completion = !void
+type Explicit = void | Error
+
+fn shorthand() -> !void {
+  dynimport completion.open.{problem}
+  problem()
+}
+
+fn alias() -> Completion {
+  dynimport completion.open.{problem}
+  problem()
+}
+
+fn explicit() -> Explicit {
+  dynimport completion.open.{problem}
+  problem()
+}
+
+fn install() -> !void {
+  p := dyn.def_package("completion.open")!
+  p.def("struct Fault;impl Error for Fault{fn message(self:Self)->String{\"fault\"};fn cause(self:Self)->?Error{nil}};fn problem()->Error{Fault}")!
+  void
+}
+
+fn succeed() -> !void {
+  p := dyn.package("completion.open")!
+  p.def("fn problem()->void{void}")!
+  void
+}
+
+fn main() -> void {
+  install() or { err => raise err }
+  print(shorthand() match { case _:Error => true, case _ => false })
+  print(alias() match { case _:Error => true, case _ => false })
+  print(explicit() match { case _:Error => true, case _ => false })
+  succeed() or { err => raise err }
+  print((shorthand() or { err => raise err }) == void)
+  print((alias() or { err => raise err }) == void)
+  print((explicit() or { err => raise err }) == void)
+}

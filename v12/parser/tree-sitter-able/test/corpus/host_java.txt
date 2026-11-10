@@ -1,0 +1,30 @@
+==================
+Java host target
+==================
+
+prelude java { import java.time.Instant; }
+extern java fn nanos() -> i64 { return Instant.now().getNano(); }
+
+---
+
+(source_file
+  (prelude_statement
+    (host_language)
+    (host_code_block
+      (host_code_chunk)))
+  (extern_function
+    (host_language)
+    (function_signature
+      (identifier)
+      (parameter_list)
+      (return_type
+        (type_union
+          (type_arrow
+            (type_suffix
+              (type_prefix
+                (type_atom
+                  (type_identifier
+                    (qualified_identifier
+                      (identifier))))))))))
+    (host_code_block
+      (host_code_chunk))))

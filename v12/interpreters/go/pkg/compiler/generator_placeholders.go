@@ -505,6 +505,7 @@ func (g *generator) compilePlaceholderLambda(ctx *compileContext, expr ast.Expre
 	}
 
 	lambdaCtx := ctx.closureChild()
+	lambdaCtx.propagationNode = expr
 	lambdaCtx.inPlaceholder = true
 	if g.callableExecutionContextsEnabled() {
 		lambdaCtx.executionContextExpr = "__able_exec_ctx"
@@ -632,6 +633,13 @@ func (g *generator) compilePlaceholderLambda(ctx *compileContext, expr ast.Expre
 		}
 		implLines = append(implLines, fmt.Sprintf("break %s", controlDoneLabel))
 		implLines = append(implLines, "}")
+		if scopeUsesPropagation(lambdaCtx) {
+			returns, ok := g.propagatedControlReturnLines(lambdaCtx, controlTemp)
+			if !ok {
+				return "", "", false
+			}
+			implLines = append(implLines, returns...)
+		}
 		implLines = append(implLines, fmt.Sprintf("if %s != nil { return %s, %s }", controlTemp, zeroExpr, controlTemp))
 		implLines = append(implLines, "return struct{}{}, nil")
 	} else {
@@ -642,6 +650,13 @@ func (g *generator) compilePlaceholderLambda(ctx *compileContext, expr ast.Expre
 		implLines = append(implLines, fmt.Sprintf("%s = %s", resultTemp, exprValue))
 		implLines = append(implLines, fmt.Sprintf("break %s", controlDoneLabel))
 		implLines = append(implLines, "}")
+		if scopeUsesPropagation(lambdaCtx) {
+			returns, ok := g.propagatedControlReturnLines(lambdaCtx, controlTemp)
+			if !ok {
+				return "", "", false
+			}
+			implLines = append(implLines, returns...)
+		}
 		implLines = append(implLines, fmt.Sprintf("if %s != nil { return %s, %s }", controlTemp, zeroExpr, controlTemp))
 		implLines = append(implLines, fmt.Sprintf("return %s, nil", resultTemp))
 	}

@@ -1,0 +1,7 @@
+import able.kernel.{Array}
+struct Holder {items:Array u8,apply:i64->u8}
+fn main() {
+ value:=Holder {items:[1_u8],apply:fn(n:i64)->u8 {1_u8}}
+ value.items=Array.new();value.items.push(255_u8)
+ value.apply={n=>254_u8};print(value.items[0]);print(value.apply(1_i64))
+}

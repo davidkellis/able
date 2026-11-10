@@ -397,6 +397,9 @@ func (pc *ProgramChecker) addReexportsToEnv(pkgName string, env *Environment) {
 		}
 		if typ, ok := pc.resolveReexportTarget(target); ok {
 			env.Define(name, typ)
+			if pc.exportTypeNamespace(pkgName, name) {
+				env.typeNamespaces[name] = true
+			}
 		}
 	}
 }
@@ -430,7 +433,7 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 	)
 	seen := make(map[string]struct{})
 	implSeen := make(map[string]struct{})
-	bindImport := func(name string, typ Type, node ast.Node) bool {
+	bindImport := func(name string, typ Type, node ast.Node, namespace bool) bool {
 		if name == "" {
 			return false
 		}
@@ -440,6 +443,9 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 			return false
 		}
 		env.Define(name, typ)
+		if namespace {
+			env.typeNamespaces[name] = true
+		}
 		hasScope = true
 		return true
 	}
@@ -500,7 +506,7 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 				if typ == nil {
 					typ = UnknownType{}
 				}
-				bindImport(name, typ, imp)
+				bindImport(name, typ, imp, pc.exportTypeNamespace(pkgName, name))
 			}
 			pc.addReexportsToEnv(pkgName, env)
 			continue
@@ -516,11 +522,11 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 					alias = sel.Alias.Name
 				}
 				if typ, exists := export.symbols[sel.Name.Name]; exists && typ != nil {
-					bindImport(alias, typ, sel)
+					bindImport(alias, typ, sel, pc.exportTypeNamespace(pkgName, sel.Name.Name))
 					continue
 				}
 				if typ, ok := pc.resolveReexportedSymbol(pkgName, sel.Name.Name); ok && typ != nil {
-					bindImport(alias, typ, sel)
+					bindImport(alias, typ, sel, pc.exportTypeNamespace(pkgName, sel.Name.Name))
 					continue
 				}
 				if export.private != nil {
@@ -551,8 +557,9 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 			alias = tail
 		}
 		pkgType := PackageType{
-			Package: pkgName,
-			Symbols: nil,
+			Package:        pkgName,
+			Symbols:        nil,
+			TypeNamespaces: make(map[string]bool),
 		}
 		if export != nil {
 			symbols := make(map[string]Type, len(export.symbols))
@@ -560,13 +567,18 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 				symbols[name] = typ
 			}
 			pc.addReexportsToSymbols(pkgName, symbols)
+			for name := range symbols {
+				if pc.exportTypeNamespace(pkgName, name) {
+					pkgType.TypeNamespaces[name] = true
+				}
+			}
 			pkgType.Symbols = symbols
 			pkgType.PrivateSymbols = export.private
 		} else {
 			pkgType.Symbols = map[string]Type{}
 			pkgType.PrivateSymbols = map[string]Type{}
 		}
-		bindImport(alias, pkgType, imp)
+		bindImport(alias, pkgType, imp, false)
 	}
 
 	// Range is a syntax-backed protocol registered across the loaded program,
@@ -641,13 +653,14 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 		visibility = "private"
 	}
 	export := &packageExports{
-		name:       mod.Package,
-		visibility: visibility,
-		symbols:    make(map[string]Type),
-		private:    make(map[string]Type),
-		structs:    make(map[string]StructType),
-		interfaces: make(map[string]InterfaceType),
-		functions:  make(map[string]FunctionType),
+		name:           mod.Package,
+		visibility:     visibility,
+		symbols:        make(map[string]Type),
+		private:        make(map[string]Type),
+		structs:        make(map[string]StructType),
+		interfaces:     make(map[string]InterfaceType),
+		functions:      make(map[string]FunctionType),
+		typeNamespaces: make(map[string]bool),
 	}
 	if mod.AST != nil && len(mod.AST.Imports) > 0 {
 		seen := make(map[string]struct{})
@@ -666,8 +679,15 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 			export.imports = append(export.imports, pkgName)
 		}
 	}
+	exportEnv := checker.moduleEnv
+	if exportEnv == nil {
+		exportEnv = checker.global
+	}
 	for _, sym := range checker.ExportedSymbols() {
 		export.symbols[sym.Name] = sym.Type
+		if exportEnv.isTypeNamespace(sym.Name) {
+			export.typeNamespaces[sym.Name] = true
+		}
 		switch t := sym.Type.(type) {
 		case StructType:
 			export.structs[sym.Name] = t
@@ -777,7 +797,7 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 	}
 
 	var exportDiags []Diagnostic
-	publishExport := func(name string, typ Type, node ast.Node) {
+	publishExport := func(name string, typ Type, node ast.Node, namespace bool) {
 		if name == "" || typ == nil {
 			return
 		}
@@ -791,6 +811,9 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 			return
 		}
 		export.symbols[name] = typ
+		if namespace {
+			export.typeNamespaces[name] = true
+		}
 		switch value := typ.(type) {
 		case StructType:
 			export.structs[name] = value
@@ -872,7 +895,7 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 					exportDiags = append(exportDiags, Diagnostic{Message: fmt.Sprintf("typechecker: export references unknown symbol '%s'", name), Node: stmt})
 					continue
 				}
-				publishExport(name, typ, stmt)
+				publishExport(name, typ, stmt, exportEnv.isTypeNamespace(name))
 				continue
 			}
 
@@ -888,7 +911,7 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 			}
 			appendImport(pkgName)
 			for name, typ := range source.symbols {
-				publishExport(name, typ, stmt)
+				publishExport(name, typ, stmt, pc.exportTypeNamespace(pkgName, name))
 			}
 		}
 	}

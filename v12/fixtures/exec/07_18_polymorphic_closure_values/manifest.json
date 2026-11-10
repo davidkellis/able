@@ -1,0 +1,7 @@
+{
+  "description": "Equivalent explicit generic closures preserve polymorphism, lexical mutation and function-value snapshots across reassignment, joins, arrays and generic callbacks.",
+  "expect": {
+    "stdout": ["7", "first", "true", "8", "22", "old", "23", "3", "33", "joined", "9", "17", "inferred"],
+    "exit": 0
+  }
+}

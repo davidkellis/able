@@ -345,9 +345,12 @@ func TestPreparedPrimitiveConstantsCoverTwelveApplicationImages(t *testing.T) {
 	t.Logf("applications=%d images=%d constants=%d prepared_constants=%d load_sites=%d prepared_load_sites=%d sha256=%s",
 		len(rows), images, constants, preparedConstants, loadSites,
 		preparedLoadSites, digestText)
-	const wantDigest = "543e4d4b3918305af683f66602a8fd12a6866d662310bc1f5231b2c364f59091"
-	if len(rows) != 12 || images != 402 || constants != 744 ||
-		preparedConstants != 645 || loadSites != 1142 || preparedLoadSites != 906 ||
+	// Checked module bindings expose the existing Array.with_capacity call in
+	// array_slice_window. The isolated comparison retains the historical 402
+	// image inventory in graalvm-checked-function-exports.md.
+	const wantDigest = "f5c21b7c9978e2fa967ba615f8a3d3b984c24013d79f2be52086bf393fce5ee5"
+	if len(rows) != 12 || images != 403 || constants != 745 ||
+		preparedConstants != 646 || loadSites != 1143 || preparedLoadSites != 907 ||
 		digestText != wantDigest {
 		t.Fatalf("static inventory drifted: applications=%d images=%d constants=%d prepared=%d load_sites=%d prepared_load_sites=%d digest=%s",
 			len(rows), images, constants, preparedConstants, loadSites,

@@ -1,0 +1,18 @@
+fn install() -> !i64 {
+  p := dyn.def_package("bench.nullable_tail")!
+  p.def("fn omitted(value: i64, tail: !nil) -> i64 { value }")!
+  0_i64
+}
+
+fn run(count: i64) -> i64 {
+  dynimport bench.nullable_tail.{omitted}
+  total := 0_i64
+  index := 0_i64
+  while index < count {
+    total = total.wrapping_add(omitted(index))
+    index += 1_i64
+  }
+  total
+}
+
+fn main() {}

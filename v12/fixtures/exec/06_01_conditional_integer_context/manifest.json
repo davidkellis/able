@@ -1,0 +1,17 @@
+{
+  "description": "06 01 conditional integer context",
+  "expect": {
+    "stdout": [
+      "5",
+      "1",
+      "100",
+      "200",
+      "wide",
+      "narrow",
+      "1",
+      "6",
+      "3"
+    ],
+    "exit": 0
+  }
+}

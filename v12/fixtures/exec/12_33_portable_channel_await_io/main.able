@@ -1,0 +1,117 @@
+package exec_12_33_portable_channel_await_io
+
+import able.concurrency.{Channel,Await}
+import able.kernel.{Awaitable,AwaitWaker,AwaitRegistration}
+import able.io.{read_all,write_all,close,string_to_bytes,bytes_to_string}
+
+fn channel_test()->void {
+ channel:Channel i64:=Channel.new(2)
+ sender:=spawn do {channel.send(1_i64);channel.send(2_i64);channel.close()}
+ receiver:=spawn do {
+  total:=0_i64
+  loop {value:=channel.receive();if value==nil {break};total+=value or {raise "closed"}}
+  total
+ }
+ sender.value() or {e=>raise e}
+ print(receiver.value() or {e=>raise e})
+}
+fn take(value:?String)->String {value or {raise "closed"}}
+fn fairness_test()->void {
+ first:Channel String:=Channel.new(2);second:Channel String:=Channel.new(2)
+ first.send("A1");first.send("A2");second.send("B1");second.send("B2")
+ runner:=spawn do {
+  trace:=""
+  index:=0_i32
+  while index<4 {trace=trace+await [first.await_receive(take),second.await_receive(take)];index+=1_i32}
+  trace
+ }
+ print(runner.value() or {e=>raise e})
+ defaulted:=spawn do {await [Await.default(fn()->String {"idle"})]}
+ print(defaulted.value() or {e=>raise e})
+}
+prelude java {
+final class PipeState {
+ static java.nio.channels.Pipe pipe;
+ static synchronized java.nio.channels.Pipe get() throws java.io.IOException {
+  if(pipe==null) pipe=java.nio.channels.Pipe.open();return pipe;
+ }
+}
+}
+prelude go {
+import ("os";"sync/atomic")
+var pipeReader *os.File
+var pipeWriter *os.File
+func pipeHandles() (*os.File,*os.File) {
+ if pipeReader==nil {var err error;pipeReader,pipeWriter,err=os.Pipe();if err!=nil {panic(err)}}
+ return pipeReader,pipeWriter
+}
+}
+extern java fn pipe_reader()->IoHandle {return PipeState.get().source();}
+extern java fn pipe_writer()->IoHandle {return PipeState.get().sink();}
+extern go fn pipe_reader()->IoHandle {r,_:=pipeHandles();return r}
+extern go fn pipe_writer()->IoHandle {_,w:=pipeHandles();return w}
+fn io_test()->void {
+ reader_handle:=pipe_reader();writer_handle:=pipe_writer()
+ ready:Channel bool:=Channel.new(0)
+ reader:=spawn do {
+  ready.send(true)
+  result:=bytes_to_string(read_all(reader_handle,nil))
+  close(reader_handle);result
+ }
+ writer:=spawn do {ready.receive();write_all(writer_handle,string_to_bytes("pong"));close(writer_handle)}
+ print(reader.value() or {e=>raise e})
+ writer.value() or {e=>raise e}
+}
+prelude java {
+final class Signals {
+ static java.util.concurrent.CountDownLatch registered=new java.util.concurrent.CountDownLatch(1);
+ static java.util.concurrent.CountDownLatch cancelled=new java.util.concurrent.CountDownLatch(1);
+ static java.util.concurrent.atomic.AtomicInteger cancels=new java.util.concurrent.atomic.AtomicInteger();
+}
+}
+prelude go {
+var registeredSignal=make(chan struct{})
+var cancelledSignal=make(chan struct{})
+var cancelCount int32
+}
+extern java fn mark_registered()->void {Signals.registered.countDown();}
+extern java fn wait_registered()->void {Signals.registered.await();}
+extern java fn mark_cancelled()->void {Signals.cancels.incrementAndGet();Signals.cancelled.countDown();}
+extern java fn wait_cancelled()->void {Signals.cancelled.await();}
+extern java fn cancels()->i32 {return Signals.cancels.get();}
+extern go fn mark_registered()->void {close(registeredSignal)}
+extern go fn wait_registered()->void {<-registeredSignal}
+extern go fn mark_cancelled()->void {atomic.AddInt32(&cancelCount,1);close(cancelledSignal)}
+extern go fn wait_cancelled()->void {<-cancelledSignal}
+extern go fn cancels()->i32 {return atomic.LoadInt32(&cancelCount)}
+struct Never {}
+impl Awaitable String for Never {
+ fn is_ready(self:Self)->bool {false}
+ fn register(self:Self,waker:AwaitWaker)->AwaitRegistration {
+  mark_registered()
+  AwaitRegistration {cancel:fn()->void {mark_cancelled()}}
+ }
+ fn commit(self:Self)->String {raise "unexpected commit"}
+}
+fn cancellation_test()->void {
+ arm:Awaitable String:=Never {}
+ task:=spawn do {await [arm]}
+ wait_registered();task.cancel();wait_cancelled()
+ print(task.status() match {case Cancelled {}=>true,case _=>false})
+ print(task.value() match {case _:FutureError=>true,case _=>false})
+ print(cancels())
+}
+
+extern java fn reset_state()->void {
+ PipeState.pipe=null;
+ Signals.registered=new java.util.concurrent.CountDownLatch(1);
+ Signals.cancelled=new java.util.concurrent.CountDownLatch(1);
+ Signals.cancels.set(0);
+}
+extern go fn reset_state()->void {
+ pipeReader=nil;pipeWriter=nil
+ registeredSignal=make(chan struct{});cancelledSignal=make(chan struct{});atomic.StoreInt32(&cancelCount,0)
+}
+fn main()->void {
+ reset_state();channel_test();fairness_test();cancellation_test();io_test()
+}

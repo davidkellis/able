@@ -1,0 +1,16 @@
+package exec_06_16_runtime_composite_formatting
+
+fn main() -> void {
+  scope := dyn.def_package("fixtures.runtime.composite_formatting") or { err => raise err }
+  scope.def("struct Node { z: i64, next: ?Node }; struct Pair { i64, String }; struct Marker; fn identity(n: i64) -> i64 { n }") or { err => raise err }
+  print(scope.eval("[1_i64, -2_i64, 3_i64]"))
+  print(scope.eval("[[1_i64], [2_i64, 3_i64]]"))
+  print(scope.eval("Node { z: 7_i64, next: Node { z: 9_i64, next: nil } }"))
+  print(scope.eval("Pair { 11_i64, \"second\" }"))
+  print(scope.eval("Marker {}"))
+  print(scope.eval("identity"))
+  print(scope.eval("[identity]"))
+  print(scope.eval("[void, void]"))
+  print(scope.eval("[true, false]"))
+  print(scope.eval("[nil, 7_i64] as Array ?i64"))
+}

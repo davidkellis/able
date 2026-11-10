@@ -1,0 +1,7 @@
+{
+  "description": "Dependent generic closure bounds retain binder relationships, alpha-equivalent forall schemes, captured cells, projection and forward/where evidence",
+  "expect": {
+    "stdout": ["6", "8", "10", "21", "12", "projected", "projected"],
+    "exit": 0
+  }
+}

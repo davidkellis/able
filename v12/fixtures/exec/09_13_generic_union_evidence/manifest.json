@@ -1,0 +1,12 @@
+{
+  "description": "Generic nominal union fields, constrained implementation Self and variant argument inference",
+  "expect": {
+    "stdout": [
+      "7",
+      "7",
+      "9",
+      "11"
+    ],
+    "exit": 0
+  }
+}

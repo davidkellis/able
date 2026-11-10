@@ -1,0 +1,122 @@
+package able.prog;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.zip.ZipFile;
+
+/** Cold source acquisition; published call sites bypass this class entirely. */
+public final class DynSource {
+    private static final ConcurrentHashMap<Class<?>, Optional<Context>> contexts = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, Load> loads = new ConcurrentHashMap<>();
+    private record Context(String entry, boolean withTests) {}
+    private record Load(Thread owner, CompletableFuture<Void> done) {}
+    private DynSource() {}
+
+    public static String context(Class<?> caller) {
+        Context context = sourceContext(caller);
+        return context == null ? null : context.entry();
+    }
+
+    private static Context sourceContext(Class<?> caller) {
+        return caller == null ? null : contexts.computeIfAbsent(caller,
+            key -> Optional.ofNullable(readContext(key))).orElse(null);
+    }
+
+    static void arguments(List<String> command, Class<?> caller) {
+        Context context = sourceContext(caller);
+        if (context != null && context.withTests()) command.add("-with-tests");
+    }
+
+    private static Context readContext(Class<?> caller) {
+        try {
+            var source = caller.getProtectionDomain().getCodeSource();
+            if (source == null || !source.getLocation().getProtocol().equals("file")) return null;
+            Path jar = Path.of(source.getLocation().toURI());
+            if (!Files.isRegularFile(jar)) return null;
+            // Read the defining archive, not parent-first resource lookup.
+            try (ZipFile archive = new ZipFile(jar.toFile())) {
+                var entry = archive.getEntry("META-INF/able-jvm-source-context");
+                if (entry == null) return null;
+                try (var reader = new BufferedReader(new InputStreamReader(archive.getInputStream(entry), StandardCharsets.UTF_8))) {
+                    if (!"ABLE-JVM-SOURCE-CONTEXT-1".equals(reader.readLine())) throw new IllegalStateException("invalid dynamic source context");
+                    String path = reader.readLine();
+                    if (path == null || path.isEmpty()) throw new IllegalStateException("missing dynamic source context");
+                    String profile = reader.readLine();
+                    if (profile != null && !profile.equals("with-tests"))
+                        throw new IllegalStateException("invalid dynamic source profile");
+                    return new Context(path, "with-tests".equals(profile));
+                }
+            }
+        } catch (IllegalStateException exc) {
+            throw exc;
+        } catch (Exception exc) {
+            throw new IllegalStateException("dynamic source context: " + exc.getMessage(), exc);
+        }
+    }
+
+    public static String lookup(String name, Class<?> caller) {
+        try {
+            load(caller, name);
+            return Dyn.findPackage(name) == null ? "dyn.package: package '" + name + "' not found" : null;
+        } catch (IllegalStateException exc) {
+            return "dyn.package: " + exc.getMessage();
+        }
+    }
+
+    public static void load(Class<?> caller, String name) {
+        if (Dyn.findPackage(name) != null) return;
+        String anchor = context(caller);
+        if (anchor == null) return;
+        Load next = new Load(Thread.currentThread(), new CompletableFuture<>());
+        Load active = loads.putIfAbsent(name, next);
+        if (active != null) {
+            if (!active.done().isDone() && active.owner() == Thread.currentThread()) {
+                throw new IllegalStateException("recursive dynamic package load: " + name);
+            }
+            try { active.done().join(); }
+            catch (CompletionException exc) { throw new IllegalStateException(exc.getCause().getMessage(), exc.getCause()); }
+            return;
+        }
+        try {
+            if (Dyn.findPackage(name) == null) {
+                String compiler = ProcessState.environment("ABLEGRAAL");
+                if (compiler == null || compiler.isEmpty()) throw new IllegalStateException("ABLEGRAAL is not set");
+                Path dir = Files.createTempDirectory("able-dyn-package");
+                Path jar = dir.resolve("package.jar");
+                List<String> command = new ArrayList<>(List.of(compiler, "-dynamic-package", name,
+                    "-o", jar.toString()));
+                arguments(command, caller);
+                InterfaceDemands.arguments(command, caller, dir);
+                command.add(anchor);
+                DynCompiler.Result compiled = DynCompiler.run(command);
+                byte[] output = compiled.output();
+                int status = compiled.exit();
+                if (status == 3) {
+                    next.done().complete(null);
+                    loads.remove(name, next);
+                    return;
+                }
+                if (status != 0) {
+                    throw new IllegalStateException("dynamic package " + name + " compile failed: " + new String(output, StandardCharsets.UTF_8));
+                }
+                Dyn.loadSourcePackage(name, jar, caller);
+            }
+            next.done().complete(null);
+        } catch (Throwable exc) {
+            next.done().completeExceptionally(exc);
+            loads.remove(name, next); // Missing/broken sources may be repaired later.
+            if (exc instanceof InterruptedException) Thread.currentThread().interrupt();
+            if (exc instanceof java.lang.Error error) throw error;
+            throw new IllegalStateException(exc.getMessage(), exc);
+        }
+    }
+}

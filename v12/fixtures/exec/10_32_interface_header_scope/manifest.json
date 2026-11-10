@@ -1,0 +1,9 @@
+{
+  "description": "interface header constraint names resolve in their declaration package",
+  "expect": {
+    "stdout": [
+      "7"
+    ],
+    "exit": 0
+  }
+}

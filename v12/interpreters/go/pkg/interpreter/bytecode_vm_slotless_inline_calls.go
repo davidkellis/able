@@ -127,22 +127,24 @@ func (vm *bytecodeVM) tryInlineSlotlessResolvedCallFromStack(fn *runtime.Functio
 		arg = vm.materializePrimitiveValue(bytecodeMaterializationCandidateStatic, bytecodeMaterializationReasonStaticCall, arg)
 		paramType := vm.interp.canonicalizeTypeExpressionCached(param.ParamType, fn.Closure, vm.interp.typeExpressionReferencesAliasCached(param.ParamType))
 		if paramType != nil && !callPlan.paramUsesGeneric(idx) && !vm.interp.coerceValueToTypeWouldBeNoOp(paramType) && !inlineCoercionUnnecessaryWithInterpreter(vm.interp, paramType, arg) {
-			coerced, err := vm.interp.coerceValueToTypeInEnv(paramType, arg, fn.Closure)
+			coerced, err := vm.interp.coerceValueToTypeInEnv(paramType, arg, vm.env)
 			if err != nil {
 				return nil, err
 			}
 			arg = coerced
 		}
 		if bindSimpleIdentifierPatternIntoEnv(callEnv, param.Name, arg) {
+			vm.interp.rememberPatternBindingTypes(ast.TypedP(param.Name, param.ParamType), callEnv)
 			continue
 		}
 		if err := vm.interp.assignPattern(param.Name, arg, callEnv, true, nil); err != nil {
 			return nil, err
 		}
+		vm.interp.rememberPatternBindingTypes(ast.TypedP(param.Name, param.ParamType), callEnv)
 	}
 	if hasImplicit {
 		state := vm.interp.stateFromEnv(callEnv)
-		state.pushImplicitReceiver(vm.materializePrimitiveValue(bytecodeMaterializationCandidateStatic, bytecodeMaterializationReasonStaticCall, implicitReceiver))
+		state.pushImplicitReceiverForCall(vm.materializePrimitiveValue(bytecodeMaterializationCandidateStatic, bytecodeMaterializationReasonStaticCall, implicitReceiver), callEnv, decl)
 	}
 
 	vm.truncateStack(truncateTo)
