@@ -256,6 +256,7 @@ func (c *Checker) buildImplementationMethodCandidate(spec ImplementationSpec, ob
 		extendImplementationSubstitution(substitution, iface, spec.InterfaceArgs)
 		applySelfPatternBindings(c, substitution, spec, iface)
 		c.applySelfPatternConstructorSubstitution(substitution, iface, object)
+		c.bindImplementationParamsFromSelf(substitution, method, object)
 	}
 	for _, param := range spec.TypeParams {
 		if param.Name == "" {
@@ -621,4 +622,48 @@ func shouldBindSelfParam(method FunctionType, subject Type) bool {
 		}
 	}
 	return false
+}
+
+// bindImplementationParamsFromSelf binds implementation parameters that the
+// target alone leaves open, such as A in `impl Enumerable A for Array`, by
+// unifying the method's self parameter (`C A`, with C already bound to the
+// constructor) with the receiver: `Array A` against `Array i32` gives A = i32.
+func (c *Checker) bindImplementationParamsFromSelf(substitution map[string]Type, method FunctionType, object Type) {
+	if object == nil || isUnknownType(object) || len(method.Params) == 0 {
+		return
+	}
+	// Unknown entries mark parameters still to be solved; keep them as
+	// variables so unification with the receiver can bind them.
+	known := make(map[string]Type, len(substitution))
+	for name, typ := range substitution {
+		if typ != nil && !isUnknownType(typ) {
+			known[name] = typ
+		}
+	}
+	selfParam := substituteType(method.Params[0], known)
+	inferred := make(map[string]Type)
+	_ = c.inferTypeArguments(selfParam, object, inferred, nil, -1)
+	changed := false
+	for name, typ := range inferred {
+		if typ == nil || isUnknownType(typ) {
+			continue
+		}
+		if existing, ok := substitution[name]; !ok || shouldOverrideSelfPatternPlaceholder(existing, name) {
+			substitution[name] = typ
+			changed = true
+		}
+	}
+	if !changed {
+		return
+	}
+	// Interface parameters mapped to implementation parameters follow them.
+	for name, typ := range substitution {
+		if param, ok := typ.(TypeParameterType); ok && param.ParameterName != name {
+			if bound, ok := substitution[param.ParameterName]; ok && bound != nil && !isUnknownType(bound) {
+				if _, still := bound.(TypeParameterType); !still {
+					substitution[name] = bound
+				}
+			}
+		}
+	}
 }
