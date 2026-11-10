@@ -192,13 +192,29 @@ io_temp and 14_13 regex_named_capture_groups (outcome value coercion),
 dispatch (duplicate method), 11_01 return type enforcement, 12_05 channel
 ping-pong (method call), 12_06 await fairness (i64 carrier), 12_08 blocking IO
 and 16_01 host interop (Go-only externs `pipe_reader`, `now_nanos`), 14_02
-hash/eq on floats. Stdlib: generic `RaiseErrorMatcher` landed; 30 strict
-diagnostics remain (27 `!` in void test bodies, fixed by `!void` test bodies;
-2 `be_within` on `!f64`, fixed by `!!`; 1 `find` element type). Stdlib host
-gaps on the JVM: base64 (6 functions), `json.parse`/`f64_field_means`, md5
-hex helpers exist only as Go/TypeScript externs. Also found: `?T`/`!T`
-methods (`unwrap`) need `import able.core.options`, the Go runtime cannot call
-them on primitive success values, and Graal does not lower them yet.
+hash/eq on floats.
+
+Done in phase 1 (2026-11-10): `!!`, `main` exit codes, `ExitStatus` and
+`!void` test bodies in the spec, checker, both Go runtimes, the legacy Go
+compiler and Graal; generic `RaiseErrorMatcher`; the checker binds an
+implementation's parameters from the receiver. The stdlib test suite has 0
+strict diagnostics and 67 of 69 test files pass on the Go interpreter (the
+two failures are Go runtime iterator bugs: `lazy_seq.able:162` "No field or
+method named 'next'" and `tests/core/iteration.test.able` "expected
+Iterable<i32>, got iterator"). All 67 example programs type-check.
+Stdlib host gaps on the JVM: base64 (6 functions), `json.parse`/
+`f64_field_means`, md5 hex helpers exist only as Go/TypeScript externs. Also
+found: `?T`/`!T` methods (`unwrap`) need `import able.core.options`, the Go
+runtime cannot call them on primitive success values, and Graal does not
+lower them yet.
+
+Legacy Go compiler (`pkg/compiler`): kept for semantics only and not run as a
+full suite any more (one process needs more than 3 GiB and was OOM-killed;
+sampled failures such as the `RawStringBytesIter` adapter build error,
+`IndexMut` bare return and the mono-array matrix test also fail before this
+session's work). Known gaps: `ExitStatus` is not consulted without an
+interpreter, and rescuing a standard error by type pattern does not work.
+Run only the compiler tests that touch a change.
 
 Phases:
 1. Correctness on real code: implement the `!!`/`main`/test-body spec, fix
@@ -222,13 +238,8 @@ Phases:
   1. Graal: function/block-scoped `import` (Go checker and runtimes support
      it; Graal still reports "unsupported statement"). Fixture:
      `exec/09_04_method_set_block_imports`.
-  2. Stdlib test suite (`../able-stdlib`, `able test --list tests`): 60
-     strict diagnostics remain (195 before this work; 112 before widening to
-     the expected type, approved and implemented 2026-11-10). Remaining: 27
-     `!`/`?` propagation in void callbacks, ~30 `raise_error` cases that need a
-     generic `RaiseErrorMatcher`, two `be_within` calls on `!f64` values, and
-     one `expect(values.find(...)).to(eq(nil))` where the checker loses
-     `find`'s element type.
+  2. Stdlib test suite (`../able-stdlib`, `able test --list tests`): 0
+     strict diagnostics (195 before this work).
   3. Follow-ups: define `export` semantics and stop the implementation's
      implicit re-export of imported bindings.
   4. Go runtimes: inside an interface default body, a call on `self` that
