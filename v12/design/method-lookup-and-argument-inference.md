@@ -223,6 +223,11 @@ Implementation:
   union, result and function bindings are representable
   (`runtime.TypeRefValue.Type`).
 
+Full `./cmd/ablegraal` suite at `2e6d2b55`: only the known baseline failure
+(`TestMatchesGoCompiler` arrayreserve/arrayslot), plus
+`TestDynamicCanonicalArrayMethodsRetainDefinition`, whose JVM was killed while
+the Go suites shared the machine; it passes alone.
+
 Effect: stdlib test diagnostics 112 → 60 (`able test --list tests`). All
 narrower-`eq` cases cleared except `expect(values.find(...)).to(eq(nil))`,
 where the checker does not know `find`'s element type (`Unknown?`), so there

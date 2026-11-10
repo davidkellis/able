@@ -276,9 +276,11 @@ func appendCallLocalTypeBindingRuntimeValues(values []runtime.EnvironmentBinding
 		Value: runtime.StringValue{Val: typeExpressionToString(expr)},
 	})
 	if info, ok := parseTypeExpression(expr); ok && info.name != "" {
+		// Type keeps the call site's own node so resolving the binding yields a
+		// stable expression rather than a rebuilt one.
 		values = append(values, runtime.EnvironmentBinding{
 			Name:  name,
-			Value: runtime.TypeRefValue{TypeName: info.name, TypeArgs: info.typeArgs},
+			Value: runtime.TypeRefValue{TypeName: info.name, TypeArgs: info.typeArgs, Type: expr},
 		})
 	} else if structuralRuntimeTypeBinding(expr) {
 		values = append(values, runtime.EnvironmentBinding{

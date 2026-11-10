@@ -78,7 +78,7 @@ func (vm *bytecodeVM) execStructLiteralNamedFast(instr *bytecodeInstruction, pro
 		if err := vm.fillStructLiteralNamedFastValues(values, lit, structDefVal, plan, planOK, base); err != nil {
 			return err
 		}
-		typeArgs, err := vm.interp.resolveStructTypeArguments(structDefVal.Node, vm.interp.structLiteralTypeArguments(lit.TypeArguments, vm.env), nil, nil, values)
+		typeArgs, err := vm.interp.resolvedStructLiteralTypeArguments(structDefVal.Node, lit.TypeArguments, vm.env, values)
 		if err != nil {
 			return err
 		}
@@ -99,7 +99,7 @@ func (vm *bytecodeVM) execStructLiteralNamedFast(instr *bytecodeInstruction, pro
 	if err := vm.fillStructLiteralNamedFastValues(values, lit, structDefVal, plan, planOK, base); err != nil {
 		return err
 	}
-	typeArgs, err := vm.interp.resolveStructTypeArguments(structDefVal.Node, vm.interp.structLiteralTypeArguments(lit.TypeArguments, vm.env), nil, nil, values)
+	typeArgs, err := vm.interp.resolvedStructLiteralTypeArguments(structDefVal.Node, lit.TypeArguments, vm.env, values)
 	if err != nil {
 		return err
 	}

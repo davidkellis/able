@@ -351,22 +351,25 @@ type Interpreter struct {
 	typeInfoNameCache                          map[typeInfoCacheKey]string
 	typeInfoExpressionCache                    map[typeExpressionCacheKey]ast.TypeExpression
 	typeExpressionTupleCache                   map[typeExpressionSliceKey][]ast.TypeExpression
-	bytecodeVMPool                             sync.Pool
-	bytecodeArrayOwnershipProfile              *bytecodeArrayOwnershipProfile
-	bytecodeStringStats                        *bytecodeStringStats
-	nativeCallContextPool                      sync.Pool
-	nativeBorrowCallArgScratchPool             sync.Pool
-	fixedCallArg2Pool                          sync.Pool
-	bytecodeExprCacheMu                        sync.RWMutex
-	bytecodeExprCache                          map[bytecodeExpressionProgramCacheKey]*bytecodeProgram
-	bytecodeLambdaCacheMu                      sync.RWMutex
-	bytecodeLambdaCache                        map[bytecodeLambdaProgramCacheKey]*bytecodeProgram
-	bytecodeLambdaDependencyNames              map[*ast.LambdaExpression][]string
-	bytecodeInferenceFactsMu                   sync.RWMutex
-	bytecodeInferenceFacts                     bytecodeInferenceFacts
-	bytecodeMethodSelections                   bytecodeMethodSelections
-	runtimeInferenceFacts                      bytecodeInferenceFacts
-	runtimeStaticCallReceiverTypes             map[*ast.FunctionCall]ast.TypeExpression
+	// literalTypeArgumentIntern keeps one node per resolved struct-literal type
+	// argument (keyed by its printed form) so identity-keyed caches stay bounded.
+	literalTypeArgumentIntern      map[string]ast.TypeExpression
+	bytecodeVMPool                 sync.Pool
+	bytecodeArrayOwnershipProfile  *bytecodeArrayOwnershipProfile
+	bytecodeStringStats            *bytecodeStringStats
+	nativeCallContextPool          sync.Pool
+	nativeBorrowCallArgScratchPool sync.Pool
+	fixedCallArg2Pool              sync.Pool
+	bytecodeExprCacheMu            sync.RWMutex
+	bytecodeExprCache              map[bytecodeExpressionProgramCacheKey]*bytecodeProgram
+	bytecodeLambdaCacheMu          sync.RWMutex
+	bytecodeLambdaCache            map[bytecodeLambdaProgramCacheKey]*bytecodeProgram
+	bytecodeLambdaDependencyNames  map[*ast.LambdaExpression][]string
+	bytecodeInferenceFactsMu       sync.RWMutex
+	bytecodeInferenceFacts         bytecodeInferenceFacts
+	bytecodeMethodSelections       bytecodeMethodSelections
+	runtimeInferenceFacts          bytecodeInferenceFacts
+	runtimeStaticCallReceiverTypes map[*ast.FunctionCall]ast.TypeExpression
 
 	bytecodeStatsEnabled                         bool
 	bytecodePrimitiveMaterializationStatsEnabled bool
