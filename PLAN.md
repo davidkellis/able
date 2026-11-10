@@ -222,17 +222,31 @@ skips fixtures the strict checker rejects (07_07, 09_05, 11_01: they test
 interpreter runtime checks). Remaining: 09_04 (Graal block-scoped imports)
 and 14_02_hash_eq_float (open question below).
 
-Open questions for the maintainer (found 2026-11-10):
-1. Float division by zero: spec §6 says `/` raises `DivisionByZeroError`
-   (Graal does this); the Go runtimes and fixture 14_02_hash_eq_float return
-   IEEE NaN/Inf. IEEE is what Go does and costs nothing per division.
-2. `HashMap K V` has no `K: Hash + Eq` bound, so `HashMap f64 i32` passes the
-   checker and fails at run time (Graal rejects it at compile time instead).
-3. A bare `self` parameter in a methods block (`fn close(self)`) is not
-   specified; the Go runtimes treat it as `self: Self`, Graal does not.
-4. Locals declared from an unspecialized factory (`xs := Array.new()`, 81
-   sites in examples/stdlib/fixtures) take their type from later use; the spec
-   only says `[]` "requires context or annotation". Specify the rule.
+Decided and implemented 2026-11-10 (spec text approved first):
+1. Float `/` follows IEEE-754 (±inf, NaN; `//`, `%`, `/%` still raise);
+   non-finite floats print `inf`, `-inf`, `NaN`. All four implementations.
+2. Struct `where` constraints hold wherever the type is named with concrete
+   arguments, and are implied by signatures that name it with a declaration's
+   own type parameter. Kernel `HashMap K V` and stdlib `HashSet T` require
+   `Hash + Eq` keys. The grammar placed a struct's `where` after the body
+   (unlike the spec, `fn`, `methods`, `impl`); it now precedes the body and all
+   sources moved. Fixture 14_02_hash_map_key_bound_diag.
+3. A bare `self` parameter is a checker error (write `self: Self` or `fn #m`).
+4. Spec §5.1.2 "Types from Later Use": implemented in the checker (method
+   calls, arguments, returns; weak untyped literals; undetermined locals are
+   errors). Graal handles method calls (including inside `for` bodies),
+   arguments and returns.
+
+Known gaps from this work:
+- Graal: a later use whose argument depends on the local itself
+  (`counts.set(w, (counts.get(w) or { 0 }) + 1)`, the word-count shape) does
+  not determine it; the checker accepts it. Needs unification in Graal's
+  inference rather than probing.
+- Graal: a `Future` returned by a dynamically imported generic function
+  (`dynimport able.collections.array.{get}`; `get` is now a generic free
+  function re-exported for the kernel method) bound to a static local is then
+  looked up as a scoped global ("Undefined variable 'saved$4'"). i64 values
+  work. Affects fixture 13_42 and the dynamic canonical-array tests.
 
 Legacy Go compiler (`pkg/compiler`): kept for semantics only and not run as a
 full suite any more (one process needs more than 3 GiB and was OOM-killed;
