@@ -58,6 +58,16 @@ func (c *declarationCollector) functionTypeFromDefinitionWithOptions(
 	}
 
 	where := c.convertWhereClause(def.WhereClause, scope)
+	signature := make([]ast.TypeExpression, 0, len(def.Params)+1)
+	for _, param := range def.Params {
+		if param != nil {
+			signature = append(signature, param.ParamType)
+		}
+	}
+	signature = append(signature, def.ReturnType)
+	implied, concrete := c.impliedStructBounds(signature, typeParams, scope)
+	where = append(where, implied...)
+	c.obligations = append(c.obligations, concrete...)
 	fnType := FunctionType{
 		Params:     paramTypes,
 		Return:     returnType,
@@ -471,6 +481,9 @@ func (c *declarationCollector) collectMethodsDefinition(def *ast.MethodsDefiniti
 	scope["Self"] = targetType
 
 	where := c.convertWhereClause(def.WhereClause, scope)
+	implied, concrete := c.impliedStructBounds([]ast.TypeExpression{def.TargetType}, params, scope)
+	where = append(where, implied...)
+	c.obligations = append(c.obligations, concrete...)
 	methodsLabel := fmt.Sprintf("methods for %s", nonEmpty(typeName(targetType)))
 	obligations := obligationsFromSpecs(methodsLabel, params, where, def)
 	functionObligations := obligations

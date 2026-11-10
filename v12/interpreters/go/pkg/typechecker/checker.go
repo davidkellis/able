@@ -44,6 +44,8 @@ type Checker struct {
 	// instantiated; widening to the expected type applies only to the selected
 	// candidate (§7.1.4, §7.7).
 	expectedWideningSuppressed int
+	structBoundsChecked        map[ast.TypeExpression]bool
+	structBoundFailures        map[string]bool
 	// blockImports records method sets and impls added by imports inside the
 	// block currently being checked, so they can be removed when it ends.
 	blockImports []blockImportFrame

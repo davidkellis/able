@@ -193,11 +193,11 @@ module.exports = {
     "struct",
     field("name", $.identifier),
     field("type_parameters", optional($.declaration_type_parameters)),
+    field("where_clause", optional($.where_clause)),
     optional(choice(
       field("record", $.struct_record),
       field("tuple", $.struct_tuple),
     )),
-    field("where_clause", optional($.where_clause)),
   ),
 
   struct_record: $ => seq(

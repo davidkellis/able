@@ -6,7 +6,7 @@ impl Score for Key {fn score(self:Self)->i64 {self.value}}
 struct Empty {}
 struct Leaf T {value:T}
 union Value T = Empty | Leaf T
-struct Envelope T {payload:Value T} where T:Score
+struct Envelope T where T:Score {payload:Value T}
 fn make<T:Score>(value:T)->Envelope T {Envelope {payload:Leaf {value:value}}}
 fn repack<T:Score>(box:Envelope T)->Envelope T {Envelope {payload:box.payload}}
 fn inspect<T:Score>(box:Envelope T)->i64 {

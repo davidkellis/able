@@ -7,7 +7,7 @@ import (
 )
 
 func TestSourceStructBoundsInReferenceModes(t *testing.T) {
-	for _, declaration := range []string{"struct Crate T {value:T} where T:Score", "struct Crate T:Score {value:T}"} {
+	for _, declaration := range []string{"struct Crate T where T:Score {value:T}", "struct Crate T:Score {value:T}"} {
 		source := `interface Score for T {fn score(self:Self)->i64}
 struct Key {value:i64}
 impl Score for Key {fn score(self:Self)->i64 {self.value}}
@@ -27,7 +27,7 @@ fn main() {crate:=make(Key {value:7_i64});print(crate.value.score())}`
 
 func TestSourceStructBoundsRejectMissingRuntimeProof(t *testing.T) {
 	t.Setenv(fixtureTypecheckEnv, "off")
-	for _, declaration := range []string{"struct Crate T {value:T} where T:Score", "struct Crate T:Score {value:T}"} {
+	for _, declaration := range []string{"struct Crate T where T:Score {value:T}", "struct Crate T:Score {value:T}"} {
 		source := `interface Score for T {fn score(self:Self)->i64}
 struct Key {value:i64}
 ` + declaration + `

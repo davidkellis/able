@@ -30,7 +30,7 @@ fn lens<T:Score>(value:T)->Read T {Box {value:value}}`
  fn generic_packet<U>(self:Self,item:U)->Packet Value {Packet {value:self.get()}}
  fn extra_value(self:Self)->bool {self.get().extra()}`, 1)
 		contracts += `
-struct Packet T {value:T} where T:Extra
+struct Packet T where T:Extra {value:T}
 fn read<T:Score+Extra>(value:T)->i64 {value.score()}
 `
 	}
@@ -155,7 +155,7 @@ func TestJoinedInterfacesProjectOnlyRequestedMetadata(t *testing.T) {
 	body = strings.ReplaceAll(body, "Value:Score", "Value:Score+Extra")
 	body = strings.ReplaceAll(body, "where Item:Score", "where Item:Score+Extra")
 	body = strings.ReplaceAll(body, "fn lens<T:Score>", "fn lens<T:Score+Extra>")
-	body += "\nstruct Packet T {value:T} where T:Extra\n"
+	body += "\nstruct Packet T where T:Extra\n {value:T}"
 	writeImplementationVariant(t, entry, "contracts.able", body)
 	runImplementationEntry(t, entry, "7\n7\n")
 }

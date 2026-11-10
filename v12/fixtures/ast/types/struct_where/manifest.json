@@ -1,5 +1,5 @@
 {
-  "description": "Canonical struct AST retains its trailing where clause and enforces the bound",
+  "description": "Canonical struct AST retains its where clause and enforces the bound",
   "expect": {
     "result": {
       "kind": "i64",

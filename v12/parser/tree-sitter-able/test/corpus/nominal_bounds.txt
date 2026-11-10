@@ -1,11 +1,11 @@
 ===================
-Nominal inline and trailing constraints
+Nominal inline and where-clause constraints
 ===================
 
-struct Named T {value:T} where T:Score
-struct Positional T {T} where T:Score
+struct Named T where T:Score {value:T}
+struct Positional T where T:Score {T}
 struct Inline T:Score {value:T}
-struct Dependent A B {left:A,right:B} where A: Relate B, B: Clone
+struct Dependent A B where A: Relate B, B: Clone {left:A,right:B}
 
 ---
 
@@ -16,6 +16,25 @@ struct Dependent A B {left:A,right:B} where A: Relate B, B: Clone
       (generic_parameter_list
         (generic_parameter
           (identifier))))
+    (where_clause
+      (where_constraint
+        (type_union
+          (type_arrow
+            (type_suffix
+              (type_prefix
+                (type_atom
+                  (type_identifier
+                    (qualified_identifier
+                      (identifier))))))))
+        (type_bound_list
+          (type_union
+            (type_arrow
+              (type_suffix
+                (type_prefix
+                  (type_atom
+                    (type_identifier
+                      (qualified_identifier
+                        (identifier)))))))))))
     (struct_record
       (struct_field
         (identifier)
@@ -26,7 +45,13 @@ struct Dependent A B {left:A,right:B} where A: Relate B, B: Clone
                 (type_atom
                   (type_identifier
                     (qualified_identifier
-                      (identifier))))))))))
+                      (identifier)))))))))))
+  (struct_definition
+    (identifier)
+    (declaration_type_parameters
+      (generic_parameter_list
+        (generic_parameter
+          (identifier))))
     (where_clause
       (where_constraint
         (type_union
@@ -45,13 +70,7 @@ struct Dependent A B {left:A,right:B} where A: Relate B, B: Clone
                   (type_atom
                     (type_identifier
                       (qualified_identifier
-                        (identifier))))))))))))
-  (struct_definition
-    (identifier)
-    (declaration_type_parameters
-      (generic_parameter_list
-        (generic_parameter
-          (identifier))))
+                        (identifier)))))))))))
     (struct_tuple
       (type_union
         (type_arrow
@@ -60,26 +79,7 @@ struct Dependent A B {left:A,right:B} where A: Relate B, B: Clone
               (type_atom
                 (type_identifier
                   (qualified_identifier
-                    (identifier)))))))))
-    (where_clause
-      (where_constraint
-        (type_union
-          (type_arrow
-            (type_suffix
-              (type_prefix
-                (type_atom
-                  (type_identifier
-                    (qualified_identifier
-                      (identifier))))))))
-        (type_bound_list
-          (type_union
-            (type_arrow
-              (type_suffix
-                (type_prefix
-                  (type_atom
-                    (type_identifier
-                      (qualified_identifier
-                        (identifier))))))))))))
+                    (identifier))))))))))
   (struct_definition
     (identifier)
     (declaration_type_parameters
@@ -114,27 +114,6 @@ struct Dependent A B {left:A,right:B} where A: Relate B, B: Clone
           (identifier))
         (generic_parameter
           (identifier))))
-    (struct_record
-      (struct_field
-        (identifier)
-        (type_union
-          (type_arrow
-            (type_suffix
-              (type_prefix
-                (type_atom
-                  (type_identifier
-                    (qualified_identifier
-                      (identifier)))))))))
-      (struct_field
-        (identifier)
-        (type_union
-          (type_arrow
-            (type_suffix
-              (type_prefix
-                (type_atom
-                  (type_identifier
-                    (qualified_identifier
-                      (identifier))))))))))
     (where_clause
       (where_constraint
         (type_union
@@ -176,4 +155,25 @@ struct Dependent A B {left:A,right:B} where A: Relate B, B: Clone
                   (type_atom
                     (type_identifier
                       (qualified_identifier
-                        (identifier)))))))))))))
+                        (identifier)))))))))))
+    (struct_record
+      (struct_field
+        (identifier)
+        (type_union
+          (type_arrow
+            (type_suffix
+              (type_prefix
+                (type_atom
+                  (type_identifier
+                    (qualified_identifier
+                      (identifier)))))))))
+      (struct_field
+        (identifier)
+        (type_union
+          (type_arrow
+            (type_suffix
+              (type_prefix
+                (type_atom
+                  (type_identifier
+                    (qualified_identifier
+                      (identifier))))))))))))

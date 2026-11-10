@@ -11,7 +11,7 @@ func TestNominalBoundsConstructorsUseCallerImplementationsAndDeclarationNames(t 
 	entry := writeReexportPackage(t, map[string]string{
 		"contracts.able": `package contracts
 interface Score for T {fn score(self:Self)->i64}
-struct Crate T {value:T} where T:Score
+struct Crate T where T:Score {value:T}
 type Parcel T = Crate T
 type Restricted T:Score = Crate T
 methods Crate T where T:Score {
@@ -51,7 +51,7 @@ func TestNominalBoundsRejectMissingImplementation(t *testing.T) {
 	entry := writeReexportPackage(t, map[string]string{
 		"contracts.able": `package contracts
 interface Score for T {fn score(self:Self)->i64}
-struct Crate T {value:T} where T:Score`,
+struct Crate T where T:Score {value:T}`,
 		"main.able": `package main
 import collisions.contracts.{Crate}
 struct Key {value:i64}
@@ -72,7 +72,7 @@ func TestNominalCachedLayoutDoesNotExportPrivateBoundEvidence(t *testing.T) {
 			entry := writeReexportPackage(t, map[string]string{
 				"contracts.able": `package contracts
 interface Score for T {fn score(self:Self)->i64}
-struct Crate T {value:T} where T:Score`,
+struct Crate T where T:Score {value:T}`,
 				"values.able": `package values
 struct Key {value:i64}`,
 				"secret.able": `package secret
@@ -103,7 +103,7 @@ func TestNominalBoundsResolveDependentInterfaceArguments(t *testing.T) {
 			entry := writeReexportPackage(t, map[string]string{
 				"contracts.able": `package contracts
 interface Relates R for T {fn relates(self:Self,other:R)->bool}
-struct Pair A B {left:A,right:B} where A:Relates B`,
+struct Pair A B where A:Relates B {left:A,right:B}`,
 				"main.able": `package main
 import collisions.contracts.{Relates::LibraryRelates,Pair}
 struct Relates {}

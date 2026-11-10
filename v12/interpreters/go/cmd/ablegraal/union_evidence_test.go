@@ -24,7 +24,7 @@ interface Score for T {fn score(self:Self)->i64}
 struct Missing {}
 struct Leaf T {value:T}
 union Value T = Missing | Leaf T
-struct Envelope T {payload:Value T} where T:Score
+struct Envelope T where T:Score {payload:Value T}
 fn make<T:Score>(value:T)->Envelope T {Envelope {payload:Leaf {value:value}}}
 fn rebuild<T:Score>(box:Envelope T)->Envelope T {Envelope {payload:box.payload}}
 fn inspect<T:Score>(box:Envelope T)->i64 {
@@ -108,7 +108,7 @@ impl Score for Key {fn score(self:Self)->i64 {self.value}}
 struct Leaf T {value:T}
 struct Missing {}
 union Value T = Missing | Leaf T
-struct Envelope T {payload:Value T} where T:Score
+struct Envelope T where T:Score {payload:Value T}
 impl Rebuild for Envelope T where T:Score {fn rebuild(self:Self)->Self {Envelope {payload:self.payload}}}
 fn make<T:Score>(v:T)->Envelope T {Envelope {payload:Leaf {value:v}}}
 fn inspect<T:Score>(box:Envelope T)->i64 {box.payload match {case Leaf {value::v}=>v.score(),case _=>0_i64}}

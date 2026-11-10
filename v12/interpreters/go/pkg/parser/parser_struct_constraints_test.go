@@ -11,10 +11,10 @@ func TestStructBoundsRetainDeclarationAndDependentArguments(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer p.Close()
-	module, err := p.ParseModule([]byte(`struct Named T {value:T} where T:Score
-struct Positional T {T} where T:Score
+	module, err := p.ParseModule([]byte(`struct Named T where T:Score {value:T}
+struct Positional T where T:Score {T}
 struct Inline T:Score {value:T}
-struct Dependent A B {left:A,right:B} where A:Relate B, B:Clone`))
+struct Dependent A B where A:Relate B, B:Clone {left:A,right:B}`))
 	if err != nil {
 		t.Fatal(err)
 	}

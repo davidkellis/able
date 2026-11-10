@@ -1,0 +1,9 @@
+{
+  "description": "HashMap K V requires K: Hash + Eq; an f64 key type is a compile-time error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/14_02_hash_map_key_bound_diag/main.able:9:19 typechecker: struct HashMap constraint on K is not satisfied: f64 does not implement Hash",
+      "typechecker: v12/fixtures/exec/14_02_hash_map_key_bound_diag/main.able:9:19 typechecker: struct HashMap constraint on K is not satisfied: f64 does not implement Eq"
+    ]
+  }
+}

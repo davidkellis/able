@@ -1,0 +1,11 @@
+package exec_14_02_hash_map_key_bound_diag
+
+import able.collections.hash_map.{HashMap}
+
+## Semantics: HashMap K V requires K: Hash + Eq (kernel types); f64 implements
+## neither, so naming HashMap f64 i32 is a compile-time error.
+
+fn main() -> void {
+  scores: HashMap f64 i32 := HashMap.new()
+  scores.set(0.5, 1)
+}

@@ -12,7 +12,7 @@ struct Array T {
   storage_handle: ArrayHandle
 }
 
-struct HashMap K V {
+struct HashMap K V where K: Hash + Eq {
   handle: HashMapHandle
 }
 

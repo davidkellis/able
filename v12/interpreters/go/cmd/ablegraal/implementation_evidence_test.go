@@ -16,7 +16,7 @@ interface Repack for T {fn repack(self:Self)->Self}
 struct Missing {}
 struct Leaf T {value:T}
 union Value T = Missing | Leaf T
-struct Envelope T {payload:Value T} where T:Score
+struct Envelope T where T:Score {payload:Value T}
 fn make<T:Score>(value:T)->Envelope T {Envelope {payload:Leaf {value:value}}}
 fn inspect<T:Score>(box:Envelope T)->i64 {box.payload match {case Leaf {value::v}=>v.score(),case _=>0_i64}}
 impl Repack for Envelope T where T:Score {fn repack(self:Self)->Self {Envelope {payload:self.payload}}}`,
@@ -155,7 +155,7 @@ fn main() {print(a());print(b());plain:=Envelope {payload:Leaf {value:Key {value
 		if err != nil {
 			t.Fatal(err)
 		}
-		writeImplementationVariant(t, entry, "contracts.able", strings.Replace(string(body), `struct Envelope T {payload:Value T} where T:Score`, `struct Envelope T {payload:Value T}`, 1))
+		writeImplementationVariant(t, entry, "contracts.able", strings.Replace(string(body), `struct Envelope T where T:Score {payload:Value T}`, `struct Envelope T {payload:Value T}`, 1))
 		if _, err := compileFile(entry); err == nil {
 			t.Fatalf("private proof escaped through cached implementation: %s", operation)
 		}

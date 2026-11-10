@@ -66,6 +66,7 @@ func (c *Checker) bindPattern(env *Environment, target ast.AssignmentTarget, val
 				diags = append(diags, unboundValueTypeDiagnostic(pat.TypeAnnotation))
 			}
 			expected = c.resolveTypeReference(pat.TypeAnnotation)
+			diags = append(diags, c.concreteStructBoundDiagnostics(pat.TypeAnnotation)...)
 		}
 		innerType := valueType
 		if expected != nil && !isUnknownType(expected) {

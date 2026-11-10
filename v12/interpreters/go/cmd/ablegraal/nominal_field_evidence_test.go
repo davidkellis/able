@@ -12,7 +12,7 @@ func TestNominalFieldRetainsCallerEvidence(t *testing.T) {
 		"package.yml": "name: nominal_scope\n",
 		"contracts.able": `package contracts
 interface Score for T {fn score(self:Self)->i64}
-struct Crate T {value:T} where T:Score
+struct Crate T where T:Score {value:T}
 methods Crate T where T:Score {
  fn of(value:T)->Crate T {Crate {value:value}}
  fn read(self:Self)->i64 {self.value.score()}

@@ -32,10 +32,10 @@ struct MinRemoveResult T {
   value: T
 }
 
-struct PersistentSortedSet T {
+struct PersistentSortedSet T where T: Ord + Clone {
   root: Tree T,
   size: i32
-} where T: Ord + Clone
+}
 
 fn tree_height<T>(tree: Tree T) -> i32 {
   tree match {

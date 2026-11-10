@@ -649,7 +649,7 @@ struct Person { name: String }
 impl Greeter for Person {
   fn greet(self: Self) -> String { "hi " + self.name }
 }
-struct Box T { value: T } where T: Greeter
+struct Box T where T: Greeter { value: T }
 fn show(box: Box Person) -> String { box.value.greet() }
 fn main() {
   person := Person { name: "Ada" }

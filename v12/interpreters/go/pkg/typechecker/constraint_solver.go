@@ -40,8 +40,23 @@ func (c *Checker) evaluateObligations(obligations []ConstraintObligation) []Diag
 		filtered = append(filtered, ob)
 	}
 	var diags []Diagnostic
+	reported := map[string]bool{}
 	for _, ob := range filtered {
-		diags = append(diags, c.evaluateObligation(ob)...)
+		if strings.HasPrefix(ob.Owner, "methods for ") && c.structBoundFailures[structBoundFailureKey(ob)] {
+			continue
+		}
+		for _, diag := range c.evaluateObligation(ob) {
+			// The same unmet constraint can arrive through several owners
+			// (a method's block and the method itself); report it once per site.
+			if detail := strings.Index(diag.Message, " is not satisfied: "); detail >= 0 && ob.Node != nil {
+				key := fmt.Sprintf("%p|%s", ob.Node, diag.Message[detail:])
+				if reported[key] {
+					continue
+				}
+				reported[key] = true
+			}
+			diags = append(diags, diag)
+		}
 	}
 	return diags
 }

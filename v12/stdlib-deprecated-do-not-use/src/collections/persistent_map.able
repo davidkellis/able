@@ -418,14 +418,14 @@ fn hamt_each<K, V>(slot: HamtSlot K V, visit: MapEntry K V -> void) -> void wher
   }
 }
 
-struct PersistentMap K V {
+struct PersistentMap K V where K: Hash + Eq + Clone, V: Clone {
   root: HamtSlot K V,
   count: i32
-} where K: Hash + Eq + Clone, V: Clone
+}
 
-struct PersistentMapBuilder K V {
+struct PersistentMapBuilder K V where K: Hash + Eq + Clone, V: Clone {
   entries: Array (MapEntry K V)
-} where K: Hash + Eq + Clone, V: Clone
+}
 
 methods PersistentMap K V where K: Hash + Eq + Clone, V: Clone {
   fn empty() -> PersistentMap K V {
@@ -498,13 +498,13 @@ methods PersistentMapBuilder K V where K: Hash + Eq + Clone, V: Clone {
   }
 }
 
-struct PersistentSet T {
+struct PersistentSet T where T: Hash + Eq + Clone {
   map: PersistentMap T nil
-} where T: Hash + Eq + Clone
+}
 
-struct PersistentSetBuilder T {
+struct PersistentSetBuilder T where T: Hash + Eq + Clone {
   builder: PersistentMapBuilder T nil
-} where T: Hash + Eq + Clone
+}
 
 methods PersistentSet T where T: Hash + Eq + Clone {
   fn empty() -> PersistentSet T {

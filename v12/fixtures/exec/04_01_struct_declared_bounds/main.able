@@ -2,7 +2,7 @@ package exec_04_01_struct_declared_bounds
 interface Score for T {fn score(self:Self)->i64}
 struct Key {value:i64}
 impl Score for Key {fn score(self:Self)->i64 {self.value}}
-struct Crate T {value:T} where T:Score
+struct Crate T where T:Score {value:T}
 struct Inline T:Score {value:T}
 type BoundAlias T:Score = Crate T;
 methods Crate T where T:Score {

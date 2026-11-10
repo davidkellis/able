@@ -1,6 +1,6 @@
 interface Score for T {fn score(self:Self)->i64}
 struct Key {value:i64}
 impl Score for Key {fn score(self:Self)->i64 {self.value}}
-struct Crate T {value:T} where T:Score
+struct Crate T where T:Score {value:T}
 bounded:=Crate {value:Key {value:7_i64}}
 bounded.value.score()
