@@ -142,6 +142,59 @@ and `v12/docs/*.json` records remain.
   to complete the goal. Do not call the implementation complete until both
   the conformance and performance gates pass.
 
+## Roadmap to a finished Graal toolchain (agreed 2026-11-10)
+
+Goal: a finished Graal compiler and one `able` binary that builds runnable
+programs; a v12 stdlib in `../able-stdlib` with Scala/Crystal-quality
+ergonomics; generated programs within 1.02x of equivalent native Go
+(warmed steady state; startup measured separately). Spec changes are allowed
+where they make the language more regular or ergonomic; each goes through a
+spec-text approval first.
+
+Decisions (maintainer, 2026-11-10):
+- `!` keeps one meaning (return the failure to the caller). Added: `x!!`
+  (unwrap or raise; raises the original error, `UnwrapError` for nil;
+  `unwrap()` gets the same semantics), `main` returning `void`, `i32`,
+  `!void` or `!i32`, the `ExitStatus` interface for error exit codes, and test
+  bodies returning `!void` (spec §11.2.3, §15, §17.3).
+- Delivery: JVM with the JIT is the default target; startup is reduced with
+  the GraalVM 25 AOT cache and reported separately. A native-executable target
+  for programs that use dynamic features sparingly comes later, with dynamic
+  code run by an interpreter (plain Java, or Truffle so it can still be
+  JIT-compiled).
+- Benchmarks: start with ~20 of `v12/examples/benchmarks` across categories,
+  each with a hand-written matched Go program and output checks, plus 3-4
+  dynamism workloads (ActiveRecord-like model layer) compared with static Go.
+  Grow to all 67.
+- Stdlib: style guide first (naming, one error convention, resources, one
+  collection API), then: collections polish, formatting, time, CLI
+  (options, logging, stdio), files/processes, data formats (JSON derive, CSV,
+  TOML), networking (URL, HTTP client/server, TCP/UDP), then hashing, UUID,
+  compression, SQL.
+- Design notes for approval before building: stdlib style guide, dynamism
+  (type introspection, adding methods at runtime, missing-method hook,
+  compile-time derive), structured concurrency (task scopes, cancellation,
+  timeouts, parallel map).
+
+State measured 2026-11-10: 16 of 67 example programs compile on Graal; 46
+failures use `!` where the function cannot return the failure (fixed by the
+decisions above), 5 are compiler gaps. `ablegraal test` rejects the stdlib
+suite (60 strict diagnostics). No application program has a matched Go
+version yet; the pipe stream is 1.56x.
+
+Phases:
+1. Correctness on real code: implement the `!!`/`main`/test-body spec, fix
+   the example programs and stdlib tests, generic `RaiseErrorMatcher`, then
+   diff Graal against the Go interpreter on every fixture, the stdlib suite and
+   all 67 programs; fix every divergence in the compiler.
+2. The `able` binary: `able build` targets Graal (launcher + jar or trimmed
+   runtime, AOT cache); runs on a clean machine.
+3. Design notes (style guide, dynamism, structured concurrency) and the
+   resulting spec changes.
+4. Performance and stdlib modules, interleaved: one benchmark runner replacing
+   the per-feature scripts, matched Go programs, profile and fix each miss in
+   the compiler/runtime.
+
 ## Next work
 
 - **Method lookup and argument inference (approved 2026-11-09): implemented

@@ -112,7 +112,8 @@
     *   [11.2. Option/Result Types and Operators (`?Type`, `!Type`, `!`, `else`)](#112-optionresult-types-and-operators-type-type--else)
         *   [11.2.1. Core Types (`?Type`, `!Type`)](#1121-core-types-type-type)
         *   [11.2.2. Propagation (`!`)](#1122-propagation-)
-        *   [11.2.3. Handling (`or {}`)](#1123-handling-or-)
+        *   [11.2.3. Unwrap or Raise (`!!`)](#1123-unwrap-or-raise-)
+        *   [11.2.4. Handling (`or {}`)](#1124-handling-or-)
     *   [11.3. Exceptions (`raise` / `rescue`)](#113-exceptions-raise--rescue)
         *   [11.3.1. Raising Exceptions (`raise`)](#1131-raising-exceptions-raise)
         *   [11.3.2. Rescuing Exceptions (`rescue`)](#1132-rescuing-exceptions-rescue)
@@ -1937,6 +1938,8 @@ fn main() -> void {
 
 `install` accepts a propagated `Error`. A statically checked `main() -> void`
 must handle that failure explicitly; it cannot use `install()!` to discard it.
+A `main() -> !void` may propagate it with `install()!` (§15.3), and any
+function may raise it with `install()!!` (§11.2.3).
 
 Relative vs absolute package paths inside `def`:
 -   If the code inside `def` begins with `package Foo;` and `p` is bound to package `Qux`, the definitions land under `Qux.Foo` (relative subpackage).
@@ -4016,7 +4019,63 @@ fn get_nested_value(data: ?Container) -> ?Value {
 }
 ```
 
-#### 11.2.3. Error/Option Handling (`or {}`)
+#### 11.2.3. Unwrap or Raise (`!!`)
+
+The postfix `!!` operator yields the successful value of an `Option` or
+`Result`, and raises an exception when there is none. Use it where a missing
+value or an error indicates a bug rather than an expected outcome; use `!` to
+hand an expected failure to the caller.
+
+##### Syntax
+```able
+ExpressionReturningOptionOrResult!!
+```
+
+`!!` is a single postfix token. `(x!)!` with parentheses remains two
+propagation operators.
+
+##### Semantics
+-   Applies to the same operand types as `!` (§11.2.2): `?T`, `!T`, and unions
+    containing `nil` and/or `Error`. Failure is decided by the actual value, as
+    for `!`.
+-   On the successful variant, the expression evaluates to the unwrapped value
+    (type `T`).
+-   On `nil`, it raises `UnwrapError` (from `able.core.interfaces`, implementing
+    `Error`, message `"unwrapped nil"`).
+-   On an `Error` value, it raises that same error value unchanged, so
+    `rescue` patterns match its actual type and `message()` is the original.
+-   `!!` places no requirement on the enclosing function's return type and is
+    allowed in any expression context, including `main`, lambdas, and `void`
+    functions.
+-   The raised exception follows §11.3: it unwinds until a matching `rescue`,
+    and an unrescued one ends the program per §15.3.
+-   The standard library's `unwrap()` methods on `Option` and `Result` have
+    exactly the semantics of `!!`.
+
+| | `x!` | `x!!` |
+|---|---|---|
+| success | unwrapped value | unwrapped value |
+| `nil` | returns `nil` from the current function | raises `UnwrapError` |
+| `Error` | returns the error from the current function | raises the error |
+| allowed in | functions whose return type accepts the failure | any function |
+
+##### Example
+```able
+fn read_port(path: String) -> !i32 {
+  text := fs.read(path)!       ## a missing file is returned to the caller
+  parse_i32(text)!
+}
+
+fn main() -> void {
+  port := read_port("port.txt")!!   ## any failure raises; unrescued, exit code 1
+  args := os.args()
+  if args.len() > 0 {
+    name := args.get(0)!!            ## cannot be nil here; a nil would be a bug
+  }
+}
+```
+
+#### 11.2.4. Error/Option Handling (`or {}`)
 
 Provides a way to handle the `nil` or `Error` case of an `Option` or `Result` immediately, typically providing a default value or executing alternative logic. Implementations also treat any value that implements the `Error` interface as a failure for the purposes of `or` handling.
 
@@ -5594,18 +5653,36 @@ Able programs may define one or more executables via `main` functions located in
 
 ### 15.1. Location and Multiplicity
 
--   Multiple binaries are supported: any package that defines a non-private, top-level `fn main() -> void` produces an executable named after that package path (build tooling may provide renaming). If dependencies also define `main`, they produce their own binaries when built as roots; they do not affect the current package's binary unless explicitly selected by tooling.
+-   Multiple binaries are supported: any package that defines a non-private, top-level `fn main` with a signature permitted by §15.2 produces an executable named after that package path (build tooling may provide renaming). If dependencies also define `main`, they produce their own binaries when built as roots; they do not affect the current package's binary unless explicitly selected by tooling.
 
 ### 15.2. Signature and Arguments
 
--   Signature: `fn main() -> void`.
+-   `main` takes no parameters. Its return type is `T` or `!T`, where `T` is
+    `void` or `i32`: `fn main() -> void`, `fn main() -> i32`,
+    `fn main() -> !void`, or `fn main() -> !i32`. Any other return type is a
+    compile-time error.
 -   Command-line arguments are accessed at runtime via `os.args()`.
 
 ### 15.3. Exit Behavior
 
--   Returning from `main` exits with code 0.
--   An unhandled exception exits with code 1 and prints the error message.
--   To set a custom exit code, use a standard library function: `os.exit(code)`.
+-   Returning normally from a `void` or `!void` `main` exits with code 0.
+-   Returning an `i32` from an `i32` or `!i32` `main` exits with that code.
+-   Returning an `Error` from a `!void` or `!i32` `main`, or an exception that
+    no `rescue` handles, prints the error's message to standard error and
+    exits with the error's exit status: `exit_code()` when the error's type
+    implements `ExitStatus`, otherwise 1. The rule is the same whether the
+    error was returned or raised.
+-   `ExitStatus` is defined in `able.core.interfaces`:
+
+    ```able
+    interface ExitStatus for Self {
+      fn exit_code(self: Self) -> i32
+    }
+    ```
+
+-   `os.exit(code)` exits immediately with `code` from any task.
+-   Exit codes outside 0–255 are passed to the host unchanged; their
+    observable value is host-defined.
 
 ### 15.4. Background Work
 
@@ -5623,6 +5700,22 @@ fn main() -> void {
     print("Hello, Able!")
     ## Access args via os.args()
     ## Exit explicitly if desired: os.exit(12)
+}
+```
+
+```able
+## Exit codes from main and from errors
+struct UsageError { message: String }
+impl Error for UsageError {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
+}
+impl ExitStatus for UsageError { fn exit_code(self: Self) -> i32 { 64 } }
+
+fn main() -> !i32 {
+  pattern := os.args().get(0) or { return UsageError { message: "usage: find PATTERN" } }
+  found := search(pattern)!      ## an I/O error prints its message and exits 1
+  if found { 0 } else { 1 }      ## 1 means "no match", as with grep
 }
 ```
 
@@ -5802,6 +5895,10 @@ builds remain slim but tests can still share package scope.
 - `able.test.harness` provides `discover_all` + `run_plan` orchestration.
 - `able.test.reporters` supplies default reporters used by the CLI.
 - `able.spec` is the default spec-style DSL; importing it registers a framework.
+- Test bodies return `!void` (in `able.spec`, an example body has type
+  `ExampleContext -> !void`), so `!` may propagate an `Error` out of a test. A
+  returned `Error` fails that test with the error's message, exactly as a
+  raised one does; returning normally passes it.
 
 # Open Work Index
 
