@@ -118,7 +118,7 @@ func (g *gen) partialMember(mem *ast.MemberAccessExpression, value valType, args
 		})
 	}
 	for method := range methodTargetsNamed(id.Name) {
-		if method.static || !method.visible() {
+		if method.static || !g.methodSetVisible(method) {
 			continue
 		}
 		bound, matches := method.receiverBindings(value)

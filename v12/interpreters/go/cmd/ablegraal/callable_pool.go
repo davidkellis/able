@@ -58,9 +58,10 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 	}
 	var candidates []*callableCandidate
 	var failure error
+	owner := typeQualifiedOwner(site)
 	methods := methodTargetsNamed(name)
 	for method := range methods {
-		if method.static || !method.visible() {
+		if method.static || !g.methodSetVisible(method) || owner != "" && targetBaseName(method.target) != owner {
 			continue
 		}
 		bound, matches := method.receiverBindings(value)
@@ -80,6 +81,13 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 		shapes, generic := methodCallableShapes(method, sig.subst, structs, ifaces)
 		leave()
 		candidates = append(candidates, &callableCandidate{declaration: method, sig: sig, params: sig.params, ret: sig.ret, generic: generic, patterns: shapes, arguments: actuals, inherent: true})
+	}
+	if owner != "" {
+		if len(candidates) == 0 {
+			return nil, failure != nil, failure
+		}
+		selected, err := g.selectCallable(candidates, name)
+		return selected, true, err
 	}
 	// Lexical bindings shadow the module free-function binding, while their
 	// signatures compete with other callable categories through the same pool.

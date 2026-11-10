@@ -745,6 +745,9 @@ func (g *gen) emitArrayCall(mem *ast.MemberAccessExpression, call *ast.FunctionC
 	if typ, ok, err := g.emitDynStatic(mem, name.Name, args); ok || err != nil {
 		return typ, err
 	}
+	if rewritten, member, ok := g.typeQualifiedSelfCall(mem, call); ok {
+		return g.emitArrayCall(member, rewritten, asValue)
+	}
 	if typ, ok, err := g.emitStaticStructCall(mem, name.Name, args, call.TypeArguments); ok || err != nil {
 		return typ, err
 	}

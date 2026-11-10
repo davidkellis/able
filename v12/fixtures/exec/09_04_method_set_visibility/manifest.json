@@ -1,0 +1,16 @@
+{
+  "description": "type-directed method lookup: visible method sets, local-name tie-break, Type.m(receiver)",
+  "expect": {
+    "stdout": [
+      "app bump",
+      "app bump",
+      "shapes grow",
+      "shapes bump",
+      "shapes bump",
+      "shapes grow",
+      "gadgets spin",
+      "ext extra"
+    ],
+    "exit": 0
+  }
+}

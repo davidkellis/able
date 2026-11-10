@@ -103,7 +103,7 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 				break
 			}
 		}
-		if needsInference {
+		if needsInference && !c.inferThroughExpectedInterface(fnType.Return, expectedReturn, subst) {
 			_ = c.inferTypeArguments(fnType.Return, expectedReturn, subst, call, -1)
 		}
 	}

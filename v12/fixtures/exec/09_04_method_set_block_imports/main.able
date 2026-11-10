@@ -1,0 +1,29 @@
+package exec_09_04_method_set_block_imports
+
+## Semantics (§13.4, §9.4): an import inside a function or block binds names
+## and exposes the package's method sets for the rest of that block only.
+
+import exec_09_04_method_set_block_imports.shapes.{Widget}
+
+fn bump(w: Widget) -> String { "app bump" }
+
+fn via_block_import(w: Widget) -> String {
+  import exec_09_04_method_set_block_imports.shapes.{bump}
+  w.bump()
+}
+
+fn via_scoped_method_set(w: Widget) -> String {
+  import exec_09_04_method_set_block_imports.ext_block
+  w.scoped()
+}
+
+fn main() -> void {
+  w := Widget { value: 1 }
+  print(w.bump())
+  print(via_block_import(w))
+  print(via_scoped_method_set(w))
+  do {
+    import exec_09_04_method_set_block_imports.ext
+    print(w.extra())
+  }
+}

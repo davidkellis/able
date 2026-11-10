@@ -252,6 +252,7 @@ func (i *Interpreter) evaluateStructDefinition(def *ast.StructDefinition, env *r
 	}
 	structVal := newStructDefinitionValue(def)
 	i.defineInEnv(env, def.ID.Name, structVal)
+	i.recordTypeDeclaration(def, env)
 	env.DefineStruct(def.ID.Name, structVal)
 	i.registerSymbol(def.ID.Name, structVal)
 	return runtime.NilValue{}, nil
@@ -263,6 +264,7 @@ func (i *Interpreter) evaluateUnionDefinition(def *ast.UnionDefinition, env *run
 	}
 	unionVal := runtime.UnionDefinitionValue{Node: def}
 	i.defineInEnv(env, def.ID.Name, unionVal)
+	i.recordTypeDeclaration(def, env)
 	i.unionDefinitions[def.ID.Name] = &unionVal
 	i.registerSymbol(def.ID.Name, unionVal)
 	return runtime.NilValue{}, nil
@@ -346,6 +348,7 @@ func (i *Interpreter) evaluateInterfaceDefinition(def *ast.InterfaceDefinition, 
 		identity = def.ID.Name
 	}
 	ifaceVal := &runtime.InterfaceDefinitionValue{Node: def, Env: env, QualifiedName: identity}
+	i.recordTypeDeclaration(def, env)
 	// The kernel exports the host's implicit primitive Display capability.
 	// Reuse its identity and dictionary rather than creating a second nominal
 	// interface with no primitive implementations. User interfaces stay local.

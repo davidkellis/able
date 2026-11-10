@@ -1,0 +1,25 @@
+package exec_09_04_method_set_visibility
+
+## Semantics (§9.4): receiver.m() finds methods from the receiver type's
+## package, the current package, and imported packages (any import form)
+## without importing m. A local function bound by name wins an exact tie.
+## Type.m(receiver) selects the method set.
+
+import exec_09_04_method_set_visibility.shapes
+import exec_09_04_method_set_visibility.shapes.{Widget, grow::lib_grow}
+import exec_09_04_method_set_visibility.factory
+import exec_09_04_method_set_visibility.ext
+
+fn bump(w: Widget) -> String { "app bump" }
+
+fn main() -> void {
+  w := Widget { value: 1 }
+  print(w.bump())
+  print(bump(w))
+  print(w.grow())
+  print(shapes.bump(w))
+  print(Widget.bump(w))
+  print(w.lib_grow())
+  print(factory.gadget().spin())
+  print(w.extra())
+}

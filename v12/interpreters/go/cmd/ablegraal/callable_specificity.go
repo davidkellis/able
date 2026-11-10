@@ -272,7 +272,10 @@ type callableAmbiguity struct{ error }
 func (g *gen) selectCallable(candidates []*callableCandidate, name string) (*callableCandidate, error) {
 	selected, ambiguous := g.mostSpecificCallable(candidates)
 	if ambiguous {
-		return nil, &callableAmbiguity{g.fail(nil, "method %s is ambiguous", name)}
+		selected = g.namedFunctionTieWinner(candidates)
+		if selected == nil {
+			return nil, &callableAmbiguity{g.fail(nil, "method %s is ambiguous", name)}
+		}
 	}
 	if selected != nil && selected.sig != nil {
 		ret, err := g.functionReturn(selected.sig)

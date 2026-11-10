@@ -18,7 +18,7 @@ func (g *gen) fieldCallableType(receiver valType, member *ast.MemberAccessExpres
 		return field
 	}
 	for method := range methodTargetsNamed(name.Name) {
-		if !method.static && method.visible() {
+		if !method.static && g.methodSetVisible(method) {
 			if _, matches := method.receiverBindings(receiver); matches {
 				return field
 			}

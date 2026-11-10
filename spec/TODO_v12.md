@@ -897,6 +897,12 @@ infer a new Go/bytecode performance task from historical status notes.
   re-export imported bindings implicitly (e.g. `able.spec` exposes `to`, which it
   only imports from `able.spec.assertions`). Decide whether top-level imports
   are re-exported and specify `export`. Identified 2026-11-09.
+- §7.1.4 argument-position inference binds argument types first, so
+  `expect(x).to(eq(nil))` / `eq("s")` with `x: ?String`, and `eq(Less)` for an
+  `Ordering`, are errors (`EqMatcher nil` is not `Matcher ?String`); callers
+  must write `eq<?String>(nil)`. ~70 stdlib test calls hit this. Decide whether
+  that is intended or whether an expected type should be allowed to widen an
+  argument-bound parameter to a union containing it. Identified 2026-11-10.
 
 When a new decision is identified, resolve one item at a time in
 `spec/full_spec_v12.md`. The same tranche must add parser/AST coverage when

@@ -1,0 +1,9 @@
+package ext
+
+## Semantics: a third package extends Widget; importing ext in any form exposes it.
+
+import exec_09_04_method_set_visibility.shapes.{Widget}
+
+methods Widget {
+  fn extra(self: Self) -> String { "ext extra" }
+}

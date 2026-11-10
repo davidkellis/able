@@ -1,0 +1,13 @@
+{
+  "description": "A package alias import exposes the package's method sets to receiver syntax without importing method names (§9.4)",
+  "setup": [
+    "package.json"
+  ],
+  "expect": {
+    "result": {
+      "kind": "i32",
+      "value": "4"
+    }
+  },
+  "entry": "module.json"
+}

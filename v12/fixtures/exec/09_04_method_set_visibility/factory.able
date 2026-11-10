@@ -1,0 +1,5 @@
+package factory
+
+import exec_09_04_method_set_visibility.gadgets.{Gadget}
+
+fn gadget() -> Gadget { Gadget { id: 1 } }

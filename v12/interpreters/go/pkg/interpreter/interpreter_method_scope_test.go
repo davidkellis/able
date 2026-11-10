@@ -84,7 +84,9 @@ func methodScopePackageModule() *ast.Module {
 	return ast.Mod([]ast.Statement{counterStruct, methods}, nil, ast.Pkg([]interface{}{"pkgmethods"}, false))
 }
 
-func TestMethodCallRequiresImportedName(t *testing.T) {
+// §9.4: a package alias import exposes the package's method sets to receiver
+// syntax without importing the method name.
+func TestMethodCallWithPackageAliasImport(t *testing.T) {
 	i := New()
 	if _, _, err := i.EvaluateModule(methodScopePackageModule()); err != nil {
 		t.Fatalf("package setup failed: %v", err)
@@ -110,10 +112,12 @@ func TestMethodCallRequiresImportedName(t *testing.T) {
 		nil,
 	)
 
-	if _, _, err := i.EvaluateModule(entry); err == nil {
-		t.Fatalf("expected method lookup to fail without importing name")
-	} else if got := err.Error(); got != "No field or method named 'bump'" {
-		t.Fatalf("unexpected error: %v", err)
+	result, _, err := i.EvaluateModule(entry)
+	if err != nil {
+		t.Fatalf("method lookup through package alias import failed: %v", err)
+	}
+	if got, ok := result.(runtime.IntegerValue); !ok || got.String() != "5" {
+		t.Fatalf("expected 5, got %#v", result)
 	}
 }
 

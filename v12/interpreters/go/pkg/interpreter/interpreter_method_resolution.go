@@ -490,6 +490,8 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 	}
 	hasImplMethodContext := implCtx != nil
 	_, _, scopedName := i.lookupMethodScopeCallable(env, funcName)
+	blockImports := i.blockMethodImports(env)
+	scopedName = scopedName || blockImports != nil
 	if cacheableReceiver && !hasImplMethodContext && primitiveReceiver && !scopedName {
 		earlyCacheKey := boundMethodCacheKey{
 			packageName:   packageName,
@@ -517,30 +519,15 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 	var scopeCallable runtime.Value
 	var scopeFilter functionScopeFilter
 	nameInScope := false
-	typeNameInScope := false
-	allowInherent := primitiveReceiver
+	// Inherent methods are filtered per method set by visibility (§9.4), not
+	// by whether their names are in scope.
+	allowInherent := true
 	if !primitiveReceiver && env != nil {
 		if val, filter, ok := i.lookupMethodScopeCallable(env, funcName); ok {
 			nameInScope = true
 			scopeCallable = val
 			scopeFilter = filter
 		}
-		if hasReceiverTypeName {
-			for _, name := range i.canonicalTypeNames(receiverTypeName) {
-				if i.methodTypeNameInScope(env, name) {
-					typeNameInScope = true
-					break
-				}
-			}
-		} else if i.ensureMethodReceiverTypeInfo(receiver, &info, &hasInfo, &infoLoaded) {
-			for _, name := range i.canonicalTypeNames(info.name) {
-				if i.methodTypeNameInScope(env, name) {
-					typeNameInScope = true
-					break
-				}
-			}
-		}
-		allowInherent = nameInScope || typeNameInScope
 	}
 	cacheKey := boundMethodCacheKey{
 		packageName:   packageName,
@@ -561,7 +548,7 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 		if ifaceFilter == "" && allowInherent && hasReceiverTypeName {
 			for _, name := range i.canonicalTypeNames(receiverTypeName) {
 				if bucket, ok := i.inherentMethods[name]; ok {
-					if method := bucket[funcName]; method != nil {
+					if method := i.visibleInherentCallable(bucket[funcName], name, packageName, blockImports); method != nil {
 						if callable, ok := i.selectUfcsCallable(method, receiver, true, inherentFilter); ok {
 							if err := checkPrivateMethod(funcName, name, callable); err != nil {
 								return nil, false, err
@@ -574,7 +561,7 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 		} else if ifaceFilter == "" && allowInherent && i.ensureMethodReceiverTypeInfo(receiver, &info, &hasInfo, &infoLoaded) {
 			for _, name := range i.canonicalTypeNames(info.name) {
 				if bucket, ok := i.inherentMethods[name]; ok {
-					if method := bucket[funcName]; method != nil {
+					if method := i.visibleInherentCallable(bucket[funcName], name, packageName, blockImports); method != nil {
 						if callable, ok := i.selectUfcsCallable(method, receiver, true, inherentFilter); ok {
 							if err := checkPrivateMethod(funcName, name, callable); err != nil {
 								return nil, false, err
@@ -613,7 +600,7 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 		if allowInherent {
 			for _, name := range i.canonicalTypeNames(info.name) {
 				if bucket, ok := i.inherentMethods[name]; ok {
-					if method := bucket[funcName]; method != nil {
+					if method := i.visibleInherentCallable(bucket[funcName], name, packageName, blockImports); method != nil {
 						if callable, ok := i.selectUfcsCallable(method, receiver, true, inherentFilter); ok {
 							if err := acc.addCallable(funcName, callable, name, false); err != nil {
 								return nil, false, err
@@ -678,6 +665,7 @@ func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, fu
 				if err := acc.addCallable(funcName, callable, "", true); err != nil {
 					return nil, false, err
 				}
+				i.preferNamedFunction(&acc, callable, i.methodReceiverTypeName(receiver, receiverTypeName, hasReceiverTypeName, &info, &hasInfo, &infoLoaded))
 			}
 		}
 	}

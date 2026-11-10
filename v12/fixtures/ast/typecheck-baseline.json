@@ -102,7 +102,6 @@
     "typechecker: v12/fixtures/ast/errors/interface_upcast_impl_ambiguity/source.able:35:20 typechecker: ambiguous implementations of Show for Wrapper Unknown: impl Show for Wrapper Unknown"
   ],
   "errors/logic_operand_type": [],
-  "errors/method_scope_missing_import": [],
   "errors/method_set_where_constraint": [
     "typechecker: v12/fixtures/ast/errors/method_set_where_constraint/source.able:16:1 typechecker: methods for Wrapper::describe constraint on Self is not satisfied: Wrapper does not implement CustomDisplay: methods for Wrapper: method 'show' not provided"
   ],
@@ -167,6 +166,7 @@
   "functions/implicit_generic_inference": [],
   "functions/lambda_expression": [],
   "functions/method_scope_imports": [],
+  "functions/method_scope_package_alias_import": [],
   "functions/method_set_where_constraint_ok": [],
   "functions/overload_function_ambiguity": [
     "typechecker: v12/fixtures/ast/functions/overload_function_ambiguity/source.able:4:1 typechecker: duplicate declaration 'collide' (previous declaration at v12/fixtures/ast/functions/overload_function_ambiguity/source.able:1:1)"

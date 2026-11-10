@@ -218,6 +218,7 @@ type Interpreter struct {
 	packageNamesByEnv      map[*runtime.Environment]string
 	implementationImports  map[string]map[string]bool
 	implementationScopeMu  sync.RWMutex
+	methodImports          *methodImportScope
 	externHostPackages     map[string]*externHostPackage
 	externHostMu           sync.Mutex
 	currentPackage         string
@@ -572,6 +573,7 @@ func newInterpreter(exec Executor, mode execMode) *Interpreter {
 		rangeImplementations: make([]rangeImplementation, 0),
 		unnamedImpls:         make(map[string]map[string]map[string]bool),
 		packageRegistry:      make(map[string]map[string]runtime.Value),
+		methodImports:        &methodImportScope{},
 		packageMetadata:      make(map[string]packageMeta),
 		packageEnvs:          make(map[string]*runtime.Environment),
 		packageNamesByEnv:    make(map[*runtime.Environment]string),

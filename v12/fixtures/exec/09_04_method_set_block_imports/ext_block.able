@@ -1,0 +1,7 @@
+package ext_block
+
+import exec_09_04_method_set_block_imports.shapes.{Widget}
+
+methods Widget {
+  fn scoped(self: Self) -> String { "ext_block scoped" }
+}

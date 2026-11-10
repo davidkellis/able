@@ -1,0 +1,20 @@
+package exec_09_04_method_set_visibility_diag
+
+## Semantics (§9.4): method sets from packages that are not imported stay
+## hidden; calling a method as a function needs its name; private methods stay
+## in their package; two imported method sets with the same signature are
+## ambiguous; a block import ends with its block.
+
+import exec_09_04_method_set_visibility_diag.shapes.{Widget}
+import exec_09_04_method_set_visibility_diag.ext
+import exec_09_04_method_set_visibility_diag.ext2
+
+fn main() -> void {
+  w := Widget { value: 1 }
+  print(w.hidden())
+  print(bump(w))
+  print(w.secret())
+  print(w.extra())
+  do { import exec_09_04_method_set_visibility_diag.ext3 }
+  print(w.hidden())
+}

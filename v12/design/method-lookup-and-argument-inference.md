@@ -1,7 +1,7 @@
 # Type-directed method lookup and argument-position inference
 
-Date: 2026-11-09. Status: spec approved and committed (`6c35ec1e`);
-implementation not started. This note is the handoff for that work.
+Date: 2026-11-09. Status: spec approved (`6c35ec1e`); implemented
+2026-11-10 except Graal block-scoped imports (see "Implementation").
 
 ## What the spec now says
 
@@ -105,3 +105,64 @@ fn main() -> void { w := Widget { value: 1 }; print(w.bump()) }
   `run_bounded.py` for it: it injects `JAVA_TOOL_OPTIONS` and tests require
   empty JVM stderr.
 - `pkg/interpreter` exceeds an hour as one process; run it by `-run` groups.
+
+## Implementation (2026-11-10)
+
+All three implementations now follow the probe table above (Graal except the
+block-import rows). Shared rules, as implemented:
+
+- **Visible method sets.** A method set records its declaring package and
+  whether that package declares the target's struct/union/interface (the kernel
+  counts as declaring every type it has methods for). Visible: the current
+  package, packages imported in scope (any form), the declaring package of the
+  type, and dependencies of an imported package that re-exports the type
+  (exposes it without declaring it, e.g. `type Range = KernelRange`). Method
+  sets of merely transitive dependencies are hidden; private methods stay in
+  their package. Impl visibility is unchanged (still transitive).
+- **Name tie-break.** A free function bound by name wins an equally specific
+  inherent method. Inherent methods reachable by name (selective import of a
+  method name, wildcard import) get no priority. The checker and Go runtime
+  approximate "equally specific" as: same parameter count and the function's
+  receiver parameter has the method target's nominal type (a bare type
+  parameter loses); Graal uses its full specificity order.
+- **`Type.m(receiver)`** selects a `Self` method unbound from `Type`'s method
+  sets only; `Type.f` never takes free functions.
+- **Block imports.** Checker: names bind in the block environment and the
+  package's method sets/impls are added until the block ends. Go runtime:
+  imports evaluated in a non-package environment are recorded per environment
+  and consulted by walking the call-site environment chain (results under such
+  scopes are not cached). The loader now loads packages imported only inside
+  functions.
+- **Name-based nominal identity.** The checker identifies nominal types by
+  name, so other packages' method sets targeting a type name that the current
+  module declares are excluded (a local `struct Channel` no longer picks up the
+  kernel's `methods Channel T`). The runtime and Graal compare declarations.
+- **Argument-position inference.** The checker resolves the callee before
+  checking arguments; a call argument is checked with the parameter type as
+  expected type when that type is fully known after explicit type arguments,
+  receiver bindings and earlier arguments (overloads must agree after arity
+  filtering). An expected interface application is solved through the single
+  most-specific visible unnamed impl (a tie binds nothing). Expected types only
+  fill unbound or pending-literal parameters.
+
+Consequences found while testing:
+
+- Kernel method sets were previously invisible to the checker in user modules,
+  so calls on `Array`/`String` values often degraded to unknown types and were
+  not checked. They are now checked; 13 exec fixtures and 14 stdlib test
+  diagnostics cleared, and one stdlib source file needed an explicit
+  `import able.collections.array` (`src/io.able`, `push_all`).
+- `expect(x).to(eq(v))` is still an error when `v` binds `T` to a narrower
+  type than `x` (`eq(nil)` or `eq("s")` for `x: ?String`, `eq(Less)` for an
+  `Ordering`). This is the approved rule (argument bindings first); the stdlib
+  tests have ~70 such calls. Maintainer decision pending (PLAN.md).
+
+Tests: `pkg/typechecker` `TestMethodSetVisibility`,
+`TestArgumentPositionInference`; `pkg/interpreter`
+`TestMethodSetVisibilityRuntimeWithoutTypecheck`,
+`TestMethodCallWithPackageAliasImport`,
+`TestDynamicMethodScopeDefiningPackage`; `cmd/ablegraal`
+`TestMethodSetVisibility*`; exec fixtures `09_04_method_set_visibility`,
+`09_04_method_set_visibility_diag`, `09_04_method_set_block_imports`; AST
+fixture `functions/method_scope_package_alias_import` (was
+`errors/method_scope_missing_import`).

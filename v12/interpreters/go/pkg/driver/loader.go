@@ -528,6 +528,11 @@ func (l *Loader) parseFile(path, rootDir, rootPackage string, kind RootKind) (*f
 			if name := joinIdentifiers(dyn.PackagePath); name != "" {
 				dynImportSet[name] = struct{}{}
 			}
+		} else if imp, ok := node.(*ast.ImportStatement); ok && imp != nil {
+			// Imports inside functions and blocks are dependencies too (§13.4).
+			if name := joinIdentifiers(imp.PackagePath); name != "" {
+				importSet[name] = struct{}{}
+			}
 		}
 		return true
 	})

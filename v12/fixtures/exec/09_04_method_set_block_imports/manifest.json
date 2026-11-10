@@ -1,0 +1,12 @@
+{
+  "description": "function- and block-scoped imports bind names and method sets for the rest of their block",
+  "expect": {
+    "stdout": [
+      "app bump",
+      "shapes bump",
+      "ext_block scoped",
+      "ext extra"
+    ],
+    "exit": 0
+  }
+}

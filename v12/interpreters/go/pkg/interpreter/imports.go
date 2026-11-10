@@ -219,6 +219,7 @@ func (i *Interpreter) processImport(packagePath []*ast.Identifier, isWildcard bo
 	defer func() {
 		if err == nil {
 			i.recordImplementationImport(i.packageNameForEnvironment(env), pkgName)
+			i.recordMethodSetImport(env, pkgName)
 		}
 	}()
 

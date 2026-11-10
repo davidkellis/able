@@ -1,0 +1,11 @@
+package ext
+
+## Semantics: a third package extends Widget; importing ext in any form exposes it.
+## ext depends on ext3, but that does not expose ext3's methods to importers of ext.
+
+import exec_09_04_method_set_visibility_diag.shapes.{Widget}
+import exec_09_04_method_set_visibility_diag.ext3
+
+methods Widget {
+  fn extra(self: Self) -> String { "ext extra" }
+}

@@ -1,0 +1,194 @@
+package typechecker
+
+import "able/interpreter-go/pkg/ast"
+
+// Argument-position expected types (§7.1.4). A generic call passed as an
+// argument is inferred against the enclosing callee's parameter type once
+// that type is fully known: after substituting the call's explicit type
+// arguments, its receiver's type arguments, and the bindings of earlier
+// arguments. Overloaded callees supply an expected type only when every
+// arity-compatible candidate has the same parameter type at that position.
+
+// argumentNeedsExpectedType limits the rule to generic call arguments; other
+// argument forms keep their existing contextual rules (lambdas, literals).
+func argumentNeedsExpectedType(arg ast.Expression) bool {
+	call, ok := arg.(*ast.FunctionCall)
+	return ok && call != nil
+}
+
+func (c *Checker) argumentExpectedType(callee Type, call *ast.FunctionCall, index int, prior []Type) Type {
+	switch fn := callee.(type) {
+	case FunctionType:
+		return c.functionArgumentExpectedType(fn, call, index, prior)
+	case FunctionOverloadType:
+		var agreed Type
+		for _, overload := range fn.Overloads {
+			if !overloadArityAccepts(overload, len(call.Arguments)) {
+				continue
+			}
+			expected := c.functionArgumentExpectedType(overload, call, index, prior)
+			if expected == nil {
+				return nil
+			}
+			if agreed == nil {
+				agreed = expected
+			} else if !typesEquivalentForSignature(agreed, expected) {
+				return nil
+			}
+		}
+		return agreed
+	default:
+		return nil
+	}
+}
+
+func overloadArityAccepts(fn FunctionType, args int) bool {
+	params := len(fn.Params)
+	if params == args {
+		return true
+	}
+	if params > 0 && params-1 == args {
+		_, optional := fn.Params[params-1].(NullableType)
+		return optional
+	}
+	return false
+}
+
+func (c *Checker) functionArgumentExpectedType(fn FunctionType, call *ast.FunctionCall, index int, prior []Type) Type {
+	if isUnknownFunctionSignature(fn) || index >= len(fn.Params) {
+		return nil
+	}
+	param := fn.Params[index]
+	if param == nil || isUnknownType(param) {
+		return nil
+	}
+	names := make(map[string]bool, len(fn.TypeParams))
+	for _, spec := range fn.TypeParams {
+		if spec.Name != "" {
+			names[spec.Name] = true
+		}
+	}
+	if len(names) == 0 {
+		if typeMentionsUnknown(param) {
+			return nil
+		}
+		return param
+	}
+	subst := make(map[string]Type)
+	sourceParams := sourceCallTypeParameters(fn)
+	if call != nil {
+		for i, typeArg := range call.TypeArguments {
+			if i >= len(sourceParams) || typeArg == nil || sourceParams[i].Name == "" {
+				continue
+			}
+			if resolved := c.resolveCallTypeArgument(typeArg); resolved != nil {
+				subst[sourceParams[i].Name] = resolved
+			}
+		}
+	}
+	for _, receiver := range fn.boundReceivers {
+		_ = c.inferTypeArguments(receiver.parameter, receiver.value, subst, nil, -1)
+	}
+	for i := 0; i < index && i < len(prior) && i < len(fn.Params); i++ {
+		if prior[i] == nil || isUnknownType(prior[i]) {
+			continue
+		}
+		_ = c.inferTypeArguments(fn.Params[i], prior[i], subst, nil, i)
+	}
+	for name, bound := range subst {
+		if bound == nil || isUnknownType(bound) || isPendingIntegerLiteral(bound) {
+			delete(subst, name)
+		}
+	}
+	expected := substituteType(param, subst)
+	if typeMentionsParameters(expected, names) || typeMentionsUnknown(expected) {
+		return nil
+	}
+	return expected
+}
+
+// typeMentionsParameters reports whether t still refers to one of the named
+// type parameters.
+func typeMentionsParameters(t Type, names map[string]bool) bool {
+	switch v := t.(type) {
+	case TypeParameterType:
+		return names[v.ParameterName]
+	case AppliedType:
+		if typeMentionsParameters(v.Base, names) {
+			return true
+		}
+		for _, arg := range v.Arguments {
+			if typeMentionsParameters(arg, names) {
+				return true
+			}
+		}
+	case NullableType:
+		return typeMentionsParameters(v.Inner, names)
+	case UnionLiteralType:
+		for _, member := range v.Members {
+			if typeMentionsParameters(member, names) {
+				return true
+			}
+		}
+	case FunctionType:
+		for _, param := range v.Params {
+			if typeMentionsParameters(param, names) {
+				return true
+			}
+		}
+		return typeMentionsParameters(v.Return, names)
+	case ArrayType:
+		return typeMentionsParameters(v.Element, names)
+	case IteratorType:
+		return typeMentionsParameters(v.Element, names)
+	case RangeType:
+		return typeMentionsParameters(v.Element, names)
+	case MapType:
+		return typeMentionsParameters(v.Key, names) || typeMentionsParameters(v.Value, names)
+	case FutureType:
+		return typeMentionsParameters(v.Result, names)
+	case StructInstanceType:
+		for _, arg := range v.TypeArgs {
+			if typeMentionsParameters(arg, names) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func typeMentionsUnknown(t Type) bool {
+	switch v := t.(type) {
+	case nil:
+		return true
+	case UnknownType:
+		return true
+	case AppliedType:
+		if typeMentionsUnknown(v.Base) {
+			return true
+		}
+		for _, arg := range v.Arguments {
+			if typeMentionsUnknown(arg) {
+				return true
+			}
+		}
+	case NullableType:
+		return typeMentionsUnknown(v.Inner)
+	case UnionLiteralType:
+		for _, member := range v.Members {
+			if typeMentionsUnknown(member) {
+				return true
+			}
+		}
+	case ArrayType:
+		return typeMentionsUnknown(v.Element)
+	}
+	return false
+}
+
+func (c *Checker) callArgumentExpectedType(callee Type, call *ast.FunctionCall, index int, prior []Type, arg ast.Expression) Type {
+	if !argumentNeedsExpectedType(arg) {
+		return nil
+	}
+	return c.argumentExpectedType(callee, call, index, prior)
+}

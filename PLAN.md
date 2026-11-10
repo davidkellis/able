@@ -144,24 +144,23 @@ and `v12/docs/*.json` records remain.
 
 ## Next work
 
-- **Next (approved 2026-11-09): implement two spec changes** in the Go
-  typechecker, both Go runtimes and the Graal compiler. Handoff with code
-  locations, probes and test setup: `v12/design/method-lookup-and-argument-inference.md`.
-  1. Generic inference from argument positions and through an expected
-     interface's unique implementation (§4.1.6, §4.1.7, §7.1.4, §7.7), so
-     `expect(x).to(eq(5))` infers `eq`'s `T` from `.to`'s `Matcher ?i32`.
-  2. Type-directed method lookup (§7.4.3, §7.7, §9.4, §13.4): `value.m()`
-     sees method sets declared in the receiver type's package, the current
-     package, or any imported package (any import form) without importing the
-     name; free functions still need their names in scope; on an exact tie a
-     name bound at the call site wins; `Type.m(receiver)` selects method sets
-     only. Also implement block/function-scoped `import` (§13.4; the checker
-     rejects it today) and type-qualified calls of `Self` methods.
-  Then flip `ast/errors/method_scope_missing_import` to a positive fixture
-  (plus a negative `m(value)`-needs-name control), make `RaiseErrorMatcher`
-  generic, and get the canonical stdlib test suite (525 strict diagnostics
-  today) passing on every runtime. Follow-ups: define `export` semantics and
-  stop the implementation's implicit re-export of imported bindings.
+- **Method lookup and argument inference (approved 2026-11-09): implemented
+  2026-11-10** in the Go typechecker, both Go runtimes and Graal; see
+  `v12/design/method-lookup-and-argument-inference.md` ("Implementation").
+  Remaining:
+  1. Graal: function/block-scoped `import` (Go checker and runtimes support
+     it; Graal still reports "unsupported statement"). Fixture:
+     `exec/09_04_method_set_block_imports`.
+  2. Stdlib test suite (`../able-stdlib`, `able test --list tests`): 112
+     strict diagnostics remain (195 before this work, same command). About 70
+     are `expect(x).to(eq(v))` where `v` already binds `T` to a narrower type
+     than `x` (`eq(nil)`/`eq("s")` against `?String`, `eq(Less)` against
+     `Ordering`); the approved rule makes these errors, so either the tests
+     use `eq<?String>(...)`/`be_nil()` or the rule needs revisiting
+     (maintainer decision pending). Then ~30 `raise_error` cases need a generic
+     `RaiseErrorMatcher`, and 27 are `!`/`?` propagation in void callbacks.
+  3. Follow-ups: define `export` semantics and stop the implementation's
+     implicit re-export of imported bindings.
 - Fix the Go CLI TAP reporter's missing `1..N` plan line and the legacy
   `able test --compiled` runner build failure (`RawStringBytesIter` wrappers).
 

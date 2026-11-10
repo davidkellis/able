@@ -1,0 +1,7 @@
+package gadgets
+
+struct Gadget { id: i32 }
+
+methods Gadget {
+  fn spin(self: Self) -> String { "gadgets spin" }
+}

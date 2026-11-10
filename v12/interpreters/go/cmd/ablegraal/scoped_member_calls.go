@@ -12,7 +12,7 @@ func (g *gen) scopedMemberAvailable(plan *openMemberCallPlan, name string) bool 
 		return false
 	}
 	for method := range methodTargetsNamed(name) {
-		if !method.static && method.visible() && len(method.ownerParams) != 0 {
+		if !method.static && g.methodSetVisible(method) && len(method.ownerParams) != 0 {
 			return true
 		}
 	}

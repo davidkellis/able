@@ -1,0 +1,11 @@
+package shapes
+
+## Semantics: Widget's own package declares its inherent methods.
+
+struct Widget { value: i32 }
+
+methods Widget {
+  private fn secret(self: Self) -> String { "secret" }
+  fn bump(self: Self) -> String { "shapes bump" }
+  fn grow(self: Self) -> String { "shapes grow" }
+}

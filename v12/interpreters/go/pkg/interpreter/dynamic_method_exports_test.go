@@ -3,7 +3,6 @@ package interpreter
 import (
 	"reflect"
 	"strconv"
-	"strings"
 	"testing"
 )
 
@@ -58,19 +57,17 @@ func TestDynamicMethodScopeAndCapture(t *testing.T) {
 	}
 }
 
-func TestDynamicMethodScopeDiagnostics(t *testing.T) {
-	cases := []struct{ name, declaration, imports, diagnostic string }{
-		{"unimported", `struct Box{base:i64};methods Box{fn echo<T>(self:Self,v:T)->T{v}};fn make()->Box{Box{base:11_i64}}`, "make", "No field or method"},
-	}
+// §9.4: methods declared by the package that defines the receiver's type are
+// visible without importing their names, including for dynamic packages.
+func TestDynamicMethodScopeDefiningPackage(t *testing.T) {
+	declaration := `struct Box{base:i64};methods Box{fn echo<T>(self:Self,v:T)->T{v}};fn make()->Box{Box{base:11_i64}}`
 	for _, mode := range []testExecMode{testExecTreewalker, testExecBytecode} {
-		for _, tc := range cases {
-			t.Run(string(mode)+"/"+tc.name, func(t *testing.T) {
-				source := `fn main()->void{p:=dyn.def_package("method.scope.negative")or{e=>raise e};p.def(` + strconv.Quote(tc.declaration) + `)or{e=>raise e};dynimport method.scope.negative.{` + tc.imports + `};box:=make();print(box.echo<i64>(7))}`
-				got, err := runStdlibExecSource(t, source, mode)
-				if err == nil || !strings.Contains(err.Error(), tc.diagnostic) || len(got) != 0 {
-					t.Fatalf("scope diagnostic: %q, %v", got, err)
-				}
-			})
-		}
+		t.Run(string(mode), func(t *testing.T) {
+			source := `fn main()->void{p:=dyn.def_package("method.scope.home")or{e=>raise e};p.def(` + strconv.Quote(declaration) + `)or{e=>raise e};dynimport method.scope.home.{make};box:=make();print(box.echo<i64>(7))}`
+			got, err := runStdlibExecSource(t, source, mode)
+			if err != nil || len(got) != 1 || got[0] != "7" {
+				t.Fatalf("defining-package method: %q, %v", got, err)
+			}
+		})
 	}
 }

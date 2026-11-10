@@ -414,14 +414,6 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		builtinName = ident.Name
 	}
 	argTypes := make([]Type, len(e.Arguments))
-	for i, arg := range e.Arguments {
-		argDiags, argType := c.checkExpression(env, arg)
-		diags = append(diags, argDiags...)
-		argTypes[i] = argType
-	}
-
-	argsForCheck := e.Arguments
-	argTypesForCheck := argTypes
 	calleeType := Type(UnknownType{})
 	if member, ok := e.Callee.(*ast.MemberAccessExpression); ok && member != nil {
 		calleeDiags, inferred := c.checkMemberCallTarget(env, member)
@@ -460,6 +452,22 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		diags = append(diags, calleeDiags...)
 		calleeType = inferred
 	}
+
+	// Arguments are checked after the callee so a generic call argument can be
+	// inferred against its parameter type (§7.1.4).
+	for i, arg := range e.Arguments {
+		var argDiags []Diagnostic
+		var argType Type
+		if expected := c.callArgumentExpectedType(calleeType, e, i, argTypes, arg); expected != nil {
+			argDiags, argType = c.checkExpressionWithExpectedType(env, arg, expected)
+		} else {
+			argDiags, argType = c.checkExpression(env, arg)
+		}
+		diags = append(diags, argDiags...)
+		argTypes[i] = argType
+	}
+	argsForCheck := e.Arguments
+	argTypesForCheck := argTypes
 
 	resultType = UnknownType{}
 	if overloads, ok := calleeType.(FunctionOverloadType); ok {

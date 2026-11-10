@@ -525,6 +525,9 @@ func (g *gen) inferRawType(expr ast.Expression) (valType, error) {
 			if typ, ok, err := g.dynCallType(mem, n.Arguments); ok || err != nil {
 				return typ, err
 			}
+			if rewritten, _, ok := g.typeQualifiedSelfCall(mem, n); ok {
+				return g.inferRawType(rewritten)
+			}
 			if typ, ok, err := g.staticStructCallType(mem, n); ok || err != nil {
 				return typ, err
 			}
