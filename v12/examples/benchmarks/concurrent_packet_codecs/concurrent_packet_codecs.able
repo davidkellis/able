@@ -365,7 +365,7 @@ fn decode_stream(
 }
 
 fn packet_fields(args: Array String) -> i32 {
-  if args.len() > 0 && args.get(0)! == "--profile" {
+  if args.len() > 0 && args.get(0)!! == "--profile" {
     PROFILE_FIELDS
   } else {
     DEFAULT_FIELDS
@@ -430,10 +430,10 @@ fn main() -> void {
   }
   future_flush()
 
-  first_report := first.value()!
-  second_report := second.value()!
-  third_report := third.value()!
-  fourth_report := fourth.value()!
+  first_report := first.value()!!
+  second_report := second.value()!!
+  third_report := third.value()!!
+  fourth_report := fourth.value()!!
   expected := (field_count as i64) * LANE_COUNT
   fields := first_report.fields
     + second_report.fields

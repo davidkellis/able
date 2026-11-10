@@ -62,7 +62,7 @@ fn dependency_error(code: i32) -> Error {
 }
 
 fn lookup(results: Map i64 WaveResult, id: i64) -> WaveResult {
-  results.get(id)!
+  results.get(id)!!
 }
 
 fn include_dependency(task: WaveTask, dependency: WaveResult) -> WaveTask {
@@ -165,7 +165,7 @@ fn main() -> void {
     received := 0_i64
     loop {
       if received >= WIDTH { break }
-      result := results.receive()!
+      result := results.receive()!!
       completed.set(result.id, result)
       if result.accepted() { accepted = accepted + 1_i64 } else { recovered = recovered + 1_i64 }
       total = total + result.value()
@@ -181,7 +181,7 @@ fn main() -> void {
   worker_messages := 0_i64
   loop {
     if finished >= WORKER_COUNT { break }
-    result := results.receive()!
+    result := results.receive()!!
     if result.id < 0_i64 {
       worker_messages = worker_messages + result.value()
       finished = finished + 1_i64

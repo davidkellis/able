@@ -52,6 +52,6 @@ fn main() -> void {
   third := spawn { run_lane(2_i64, rounds, journal, mutex) }
   fourth := spawn { run_lane(3_i64, rounds, journal, mutex) }
 
-  worker_total := (first.value()! as i64) + (second.value()! as i64) + (third.value()! as i64) + (fourth.value()! as i64)
+  worker_total := (first.value()!! as i64) + (second.value()!! as i64) + (third.value()!! as i64) + (fourth.value()!! as i64)
   print(`${lanes}:${rounds}:${journal.commits}:${journal.total}:${journal.checksum}:${worker_total}`)
 }

@@ -121,12 +121,12 @@ fn map_count(counts: HashMap i64 i64, key: i64) -> i64 {
 }
 
 fn rounds_for(args: Array String) -> i32 {
-  if args.len() > 1 && args.get(1)! == "--profile" { PROFILE_ROUNDS } else { DEFAULT_ROUNDS }
+  if args.len() > 1 && args.get(1)!! == "--profile" { PROFILE_ROUNDS } else { DEFAULT_ROUNDS }
 }
 
 fn main() -> void {
   args := os.args()
-  path := if args.len() > 0 { args.get(0)! } else { "events.bin" }
+  path := if args.len() > 0 { args.get(0)!! } else { "events.bin" }
   bytes := fs.read_bytes(path)
   if !valid_header(bytes) {
     print("invalid binary event log")

@@ -246,7 +246,7 @@ fn work(jobs: Channel PolicyTask, results: Channel PolicyScore) -> i64 {
 }
 
 fn benchmark_rounds(args: Array String) -> i32 {
-  if args.len() > 1 && args.get(1)! == "--profile" {
+  if args.len() > 1 && args.get(1)!! == "--profile" {
     PROFILE_ROUNDS
   } else {
     DEFAULT_ROUNDS
@@ -255,7 +255,7 @@ fn benchmark_rounds(args: Array String) -> i32 {
 
 fn main() -> void {
   args := os.args()
-  path := if args.len() > 0 { args.get(0)! } else { "policies.txt" }
+  path := if args.len() > 0 { args.get(0)!! } else { "policies.txt" }
   records := load_records(path)
   rounds := benchmark_rounds(args)
   task_count := records.len() * rounds
@@ -306,7 +306,7 @@ fn main() -> void {
   checksum := 0_i64
   loop {
     if finished >= WORKER_COUNT { break }
-    score := results.receive()!
+    score := results.receive()!!
     if score.sequence < 0_i64 {
       worker_total = worker_total + score.value
       finished = finished + 1
@@ -324,9 +324,9 @@ fn main() -> void {
     }
   }
 
-  future_total := (first.value()! as i64)
-    + (second.value()! as i64)
-    + (third.value()! as i64)
-    + (fourth.value()! as i64)
+  future_total := (first.value()!! as i64)
+    + (second.value()!! as i64)
+    + (third.value()!! as i64)
+    + (fourth.value()!! as i64)
   print(`${task_count}:${worker_total}:${future_total}:${weighted_total}:${momentum_total}:${callbacks.read_slot(0)},${callbacks.read_slot(1)},${callbacks.read_slot(2)}:${buckets.read_slot(0)},${buckets.read_slot(1)},${buckets.read_slot(2)},${buckets.read_slot(3)}:${total}:${exposure_total}:${checksum}`)
 }

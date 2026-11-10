@@ -165,7 +165,7 @@ fn run_stage(
 }
 
 fn item_count(args: Array String) -> i32 {
-  if args.len() > 0 && args.get(0)! == "--profile" {
+  if args.len() > 0 && args.get(0)!! == "--profile" {
     PROFILE_ITEMS
   } else {
     DEFAULT_ITEMS
@@ -219,9 +219,9 @@ fn main() -> void {
     }
   }
 
-  produced := producer.value()! as i64
-  first_state := first.value()!
-  second_state := second.value()!
-  third_state := third.value()!
+  produced := producer.value()!! as i64
+  first_state := first.value()!!
+  second_state := second.value()!!
+  third_state := third.value()!!
   print(`${count}:${produced}:${received}:${first_state.count},${second_state.count},${third_state.count}:${lanes.read_slot(0)},${lanes.read_slot(1)},${lanes.read_slot(2)},${lanes.read_slot(3)}:${value_total}:${trail_total}:${checksum}:${first_state.total},${first_state.checksum}:${second_state.total},${second_state.checksum}:${third_state.total},${third_state.checksum}`)
 }

@@ -44,12 +44,12 @@ fn resolve_deployment_plan(graph: Array (Array i32)) -> i64 {
   service = 0
   loop {
     if service >= count { break }
-    downstream := graph[service]!
+    downstream := graph[service]!!
     index := 0
     loop {
       if index >= downstream.len() { break }
-      next := downstream[index]!
-      indegree[next] = indegree[next]! + 1
+      next := downstream[index]!!
+      indegree[next] = indegree[next]!! + 1
       index = index + 1
     }
     service = service + 1
@@ -59,7 +59,7 @@ fn resolve_deployment_plan(graph: Array (Array i32)) -> i64 {
   service = 0
   loop {
     if service >= count { break }
-    if indegree[service]! == 0 { ready.enqueue(service) }
+    if indegree[service]!! == 0 { ready.enqueue(service) }
     service = service + 1
   }
 
@@ -71,13 +71,13 @@ fn resolve_deployment_plan(graph: Array (Array i32)) -> i64 {
       case service: i32 => {
         processed = processed + 1
         checksum = checksum + (service as i64) + (processed as i64)
-        downstream := graph[service]!
+        downstream := graph[service]!!
         index := 0
         loop {
           if index >= downstream.len() { break }
-          next := downstream[index]!
-          indegree[next] = indegree[next]! - 1
-          if indegree[next]! == 0 { ready.enqueue(next) }
+          next := downstream[index]!!
+          indegree[next] = indegree[next]!! - 1
+          if indegree[next]!! == 0 { ready.enqueue(next) }
           index = index + 1
         }
       }

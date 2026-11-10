@@ -85,12 +85,12 @@ fn normalize(record: ManifestRecord, sequence: i64, salt: i64) -> NormalizedMani
 }
 
 fn normalization_rounds(args: Array String) -> i32 {
-  if args.len() > 1 && args.get(1)! == "--profile" { 1 } else { DEFAULT_ROUNDS }
+  if args.len() > 1 && args.get(1)!! == "--profile" { 1 } else { DEFAULT_ROUNDS }
 }
 
 fn main() -> void {
   args := os.args()
-  path := if args.len() > 0 { args.get(0)! } else { "manifests.txt" }
+  path := if args.len() > 0 { args.get(0)!! } else { "manifests.txt" }
   lines := fs.read_lines_prefix(path, RECORD_LIMIT)
   rounds := normalization_rounds(args)
   salt := 29_i64
@@ -111,7 +111,7 @@ fn main() -> void {
     index := 0
     loop {
       if index >= lines.len() { break }
-      resolved := parse_manifest(lines.get(index)!).map<NormalizedManifest>({ record => normalizer(record, sequence) })
+      resolved := parse_manifest(lines.get(index)!!).map<NormalizedManifest>({ record => normalizer(record, sequence) })
       if resolved.is_ok() {
         accepted = accepted + 1_i64
         normalized := resolved.unwrap_or(NormalizedManifest { bucket: 0, value: 0_i64 })

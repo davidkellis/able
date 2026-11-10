@@ -48,7 +48,7 @@ fn main() -> void {
       right_value = await [right]
       (left_value as i64) + (right_value as i64)
     }
-    total = total + (joined.value()! as i64)
+    total = total + (joined.value()!! as i64)
     round = round + 1_i64
   }
 

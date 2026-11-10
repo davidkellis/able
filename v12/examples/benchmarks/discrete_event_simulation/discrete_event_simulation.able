@@ -117,7 +117,7 @@ fn main() -> void {
   kind_zero := 0_i64
   loop {
     if processed >= EVENTS_TO_PROCESS { break }
-    scheduled := queue.pop()!
+    scheduled := queue.pop()!!
     event := scheduled.value
     last_at = scheduled.at
     if event.kind == 0 { kind_zero = kind_zero + 1_i64 }

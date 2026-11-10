@@ -49,6 +49,6 @@ fn main() -> void {
   fourth := spawn { process(ledger, mutex, 3_i64, rounds) }
 
   future_flush()
-  worker_total := (first.value()! as i64) + (second.value()! as i64) + (third.value()! as i64) + (fourth.value()! as i64)
+  worker_total := (first.value()!! as i64) + (second.value()!! as i64) + (third.value()!! as i64) + (fourth.value()!! as i64)
   print(`${lanes}:${rounds}:${ledger.commits}:${ledger.total}:${ledger.checksum}:${worker_total}`)
 }

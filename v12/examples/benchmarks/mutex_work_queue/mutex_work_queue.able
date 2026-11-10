@@ -73,6 +73,6 @@ fn main() -> void {
   third := spawn { run_worker(queue, mutex, jobs) }
   fourth := spawn { run_worker(queue, mutex, jobs) }
 
-  worker_total := (first.value()! as i64) + (second.value()! as i64) + (third.value()! as i64) + (fourth.value()! as i64)
+  worker_total := (first.value()!! as i64) + (second.value()!! as i64) + (third.value()!! as i64) + (fourth.value()!! as i64)
   print(`${workers}:${jobs}:${queue.next_job}:${queue.completed}:${queue.total}:${queue.checksum}:${worker_total}`)
 }

@@ -116,12 +116,12 @@ fn parse_reading(line: String) -> Result SensorReading {
 }
 
 fn calibration_rounds(args: Array String) -> i32 {
-  if args.len() > 1 && args.get(1)! == "--profile" { 1 } else { DEFAULT_ROUNDS }
+  if args.len() > 1 && args.get(1)!! == "--profile" { 1 } else { DEFAULT_ROUNDS }
 }
 
 fn main() -> void {
   args := os.args()
-  path := if args.len() > 0 { args.get(0)! } else { "readings.txt" }
+  path := if args.len() > 0 { args.get(0)!! } else { "readings.txt" }
   lines := fs.read_lines_prefix(path, RECORD_LIMIT)
   rounds := calibration_rounds(args)
   counts: Array i64 := Array.with_capacity(3)

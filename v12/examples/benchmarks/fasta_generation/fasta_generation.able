@@ -2,6 +2,7 @@ package fasta_generation
 
 import able.io.{stdout, string_to_bytes, write_all}
 import able.kernel.{Array}
+import able.collections.array
 
 N: i32 := 100000
 IM: i32 := 139968

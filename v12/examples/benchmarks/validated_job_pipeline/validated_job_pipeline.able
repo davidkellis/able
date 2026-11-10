@@ -34,8 +34,7 @@ methods JobResult {
 }
 
 fn validation_error(code: i32) -> Error {
-  err: Error = ValidationError { code }
-  err
+  ValidationError { code }
 }
 
 fn validate(task: JobTask) -> Result i64 {
@@ -74,7 +73,7 @@ fn produce(lines: Array String, rounds: i32, jobs: Channel JobTask) -> i64 {
     index := 0
     loop {
       if index >= lines.len() { break }
-      jobs.send(JobTask { id, label: lines.get(index)! })
+      jobs.send(JobTask { id, label: lines.get(index)!! })
       id = id + 1_i64
       index = index + 1
     }
@@ -103,7 +102,7 @@ fn work(jobs: Channel JobTask, results: Channel JobResult) -> i64 {
 
 fn main() -> void {
   args := os.args()
-  path := if args.len() > 0 { args.get(0)! } else { "jobs.txt" }
+  path := if args.len() > 0 { args.get(0)!! } else { "jobs.txt" }
   lines := fs.read_lines_prefix(path, RECORD_LIMIT)
   task_count := lines.len() * DEFAULT_ROUNDS
   jobs: Channel JobTask = Channel.new(task_count)
@@ -122,7 +121,7 @@ fn main() -> void {
   checksum := 0_i64
   loop {
     if finished >= WORKER_COUNT { break }
-    result := results.receive()!
+    result := results.receive()!!
     if result.value < 0_i64 {
       finished = finished + 1
     } else {
@@ -132,7 +131,7 @@ fn main() -> void {
     }
   }
 
-  produced := producer.value()! as i64
-  worker_total := (first.value()! as i64) + (second.value()! as i64) + (third.value()! as i64) + (fourth.value()! as i64)
+  produced := producer.value()!! as i64
+  worker_total := (first.value()!! as i64) + (second.value()!! as i64) + (third.value()!! as i64) + (fourth.value()!! as i64)
   print(`${task_count}:${produced}:${worker_total}:${accepted}:${recovered}:${total}:${checksum}`)
 }

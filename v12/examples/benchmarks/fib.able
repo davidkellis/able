@@ -20,7 +20,7 @@ fn parse_positive_i32(text: String) -> i32 {
 fn requested_n() -> i32 {
   args := os.args()
   if args.len() > 0 {
-    n := parse_positive_i32(args.get(0)!)
+    n := parse_positive_i32(args.get(0)!!)
     if n > 0 { return n }
   }
   45

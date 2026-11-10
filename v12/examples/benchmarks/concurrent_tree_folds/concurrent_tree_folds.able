@@ -274,19 +274,19 @@ fn fold_tree(
   index := nodes.len() - 1
   loop {
     if index < 0 { break }
-    node := nodes[index]!
-    left := if node.left < 0 { 0_i64 } else { values[node.left]! }
-    right := if node.right < 0 { 0_i64 } else { values[node.right]! }
+    node := nodes[index]!!
+    left := if node.left < 0 { 0_i64 } else { values[node.left]!! }
+    right := if node.right < 0 { 0_i64 } else { values[node.right]!! }
     step := algebra.combine(node, left, right, state, lane, weight, prune)
     values[index] = step.value
     state = step.state
     index = index - 1
   }
-  state.report(lane, values[0]!)
+  state.report(lane, values[0]!!)
 }
 
 fn tree_levels(args: Array String) -> i32 {
-  if args.len() > 0 && args.get(0)! == "--profile" {
+  if args.len() > 0 && args.get(0)!! == "--profile" {
     PROFILE_LEVELS
   } else {
     DEFAULT_LEVELS
@@ -315,10 +315,10 @@ fn main() -> void {
   fourth := spawn { fold_tree(3_i64, levels, fourth_algebra, fourth_weight, fourth_prune) }
   future_flush()
 
-  first_report := first.value()!
-  second_report := second.value()!
-  third_report := third.value()!
-  fourth_report := fourth.value()!
+  first_report := first.value()!!
+  second_report := second.value()!!
+  third_report := third.value()!!
+  fourth_report := fourth.value()!!
   nodes := first_report.nodes
     + second_report.nodes
     + third_report.nodes

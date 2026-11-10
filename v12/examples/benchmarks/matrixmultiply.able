@@ -22,7 +22,7 @@ fn parse_positive_i32(text: String) -> i32 {
 fn requested_size() -> i32 {
   args := os.args()
   if args.len() > 0 {
-    n := parse_positive_i32(args.get(0)!)
+    n := parse_positive_i32(args.get(0)!!)
     if n > 0 { return n }
   }
   1000
@@ -57,7 +57,7 @@ fn matmul(a: Array (Array f64), b: Array (Array f64)) -> Array (Array f64) {
     j := 0
     loop {
       if j >= n { break }
-      ci.push(b.get(j)!.get(i)!)
+      ci.push(b.get(j)!!.get(i)!!)
       j = j + 1
     }
     c.push(ci)
@@ -69,16 +69,16 @@ fn matmul(a: Array (Array f64), b: Array (Array f64)) -> Array (Array f64) {
   loop {
     if i >= n { break }
     di: Array f64 := Array.with_capacity(n)
-    ai := a.get(i)!
+    ai := a.get(i)!!
     j := 0
     loop {
       if j >= n { break }
       s := 0.0
-      cj := c.get(j)!
+      cj := c.get(j)!!
       k := 0
       loop {
         if k >= n { break }
-        s = s + ai.get(k)! * cj.get(k)!
+        s = s + ai.get(k)!! * cj.get(k)!!
         k = k + 1
       }
       di.push(s)

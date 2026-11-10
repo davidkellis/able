@@ -34,13 +34,13 @@ fn accepted_checksum(found: Match, line_index: i32) -> i64 {
 }
 
 fn audit_rounds(args: Array String) -> i32 {
-  if args.len() > 1 && args.get(1)! == "--profile" { return 1 }
+  if args.len() > 1 && args.get(1)!! == "--profile" { return 1 }
   4
 }
 
 fn main() -> void {
   args := os.args()
-  path := if args.len() > 0 { args.get(0)! } else { "deployments.cfg" }
+  path := if args.len() > 0 { args.get(0)!! } else { "deployments.cfg" }
   lines := fs.read_lines_prefix(path, 24)
   rounds := audit_rounds(args)
 

@@ -226,15 +226,15 @@ fn traverse(
     pending.dequeue() match {
       case nil => { break },
       case item: VisitItem => {
-        if !seen[item.node_id]! {
+        if !seen[item.node_id]!! {
           seen[item.node_id] = true
-          node := graph[item.node_id]!
+          node := graph[item.node_id]!!
           state = visitor.inspect(node, state, item.depth, lane, score)
           edge_index := 0
           loop {
             if edge_index >= node.edge_count() { break }
-            next_id := node.edges[edge_index]!
-            if !seen[next_id]! {
+            next_id := node.edges[edge_index]!!
+            if !seen[next_id]!! {
               pending.enqueue(VisitItem {
                 node_id: next_id,
                 depth: item.depth + 1
@@ -250,7 +250,7 @@ fn traverse(
 }
 
 fn node_count(args: Array String) -> i32 {
-  if args.len() > 0 && args.get(0)! == "--profile" {
+  if args.len() > 0 && args.get(0)!! == "--profile" {
     PROFILE_NODES
   } else {
     DEFAULT_NODES
@@ -275,10 +275,10 @@ fn main() -> void {
   fourth := spawn { traverse(3_i64, count, fourth_visitor, fourth_score) }
   future_flush()
 
-  first_report := first.value()!
-  second_report := second.value()!
-  third_report := third.value()!
-  fourth_report := fourth.value()!
+  first_report := first.value()!!
+  second_report := second.value()!!
+  third_report := third.value()!!
+  fourth_report := fourth.value()!!
   visited := first_report.visited
     + second_report.visited
     + third_report.visited

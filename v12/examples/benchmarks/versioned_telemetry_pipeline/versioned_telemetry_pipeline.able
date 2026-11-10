@@ -137,7 +137,7 @@ fn window_checksum<W>(window: W, seed: i64) -> i64
   index := 0
   loop {
     if index >= window.length() { break }
-    sample := window.read(index)!
+    sample := window.read(index)!!
     checksum = (
       checksum * 65_599_i64 +
       sample.calibrated +
@@ -150,7 +150,7 @@ fn window_checksum<W>(window: W, seed: i64) -> i64
 }
 
 fn rounds_for(args: Array String) -> i32 {
-  if args.len() > 0 && args.get(0)! == "--short" { SHORT_ROUNDS } else { DEFAULT_ROUNDS }
+  if args.len() > 0 && args.get(0)!! == "--short" { SHORT_ROUNDS } else { DEFAULT_ROUNDS }
 }
 
 fn main() -> void {
@@ -195,7 +195,7 @@ fn main() -> void {
   loop {
     if round >= rounds { break }
     sensor := (round * 73 + 19) % SENSOR_COUNT
-    previous := window.get(sensor)!
+    previous := window.get(sensor)!!
     generation := previous.generation + 1_i64
     raw := (
       ((round as i64) * 48_271_i64 +

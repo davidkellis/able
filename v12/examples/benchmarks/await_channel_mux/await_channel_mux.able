@@ -42,7 +42,7 @@ fn main() -> void {
       }
       0_i64
     }
-    total = total + (receiver.value()! as i64)
+    total = total + (receiver.value()!! as i64)
     sender.value()
 
     idle := spawn {
@@ -52,7 +52,7 @@ fn main() -> void {
         Await.default({ => -1_i64 })
       ]
     }
-    idle_hits = idle_hits + (idle.value()! as i64)
+    idle_hits = idle_hits + (idle.value()!! as i64)
     round = round + 1_i64
   }
 

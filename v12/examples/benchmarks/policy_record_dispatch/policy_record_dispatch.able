@@ -158,12 +158,12 @@ fn lookup(counts: Map i32 i64, bucket: i32) -> i64 {
 }
 
 fn policy_rounds(args: Array String) -> i32 {
-  if args.len() > 1 && args.get(1)! == "--profile" { 1 } else { DEFAULT_ROUNDS }
+  if args.len() > 1 && args.get(1)!! == "--profile" { 1 } else { DEFAULT_ROUNDS }
 }
 
 fn main() -> void {
   args := os.args()
-  path := if args.len() > 0 { args.get(0)! } else { "records.txt" }
+  path := if args.len() > 0 { args.get(0)!! } else { "records.txt" }
   lines := fs.read_lines_prefix(path, RECORD_LIMIT)
   rounds := policy_rounds(args)
   schema := compile_regex("^([a-z]+)[|](INFO|WARN|ERROR|DEBUG)[|](us-east|eu-west|ap-south)[|]([a-z]+)[|]([a-z-]{5,})$")
@@ -182,7 +182,7 @@ fn main() -> void {
     index := 0
     loop {
       if index >= lines.len() { break }
-      decision := evaluate(schema, lines.get(index)!, sequence, scorer)
+      decision := evaluate(schema, lines.get(index)!!, sequence, scorer)
       if decision.accepted() {
         accepted = accepted + 1_i64
         bucket := decision.bucket()

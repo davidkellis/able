@@ -179,7 +179,7 @@ fn run_machine(
 }
 
 fn step_count(args: Array String) -> i32 {
-  if args.len() > 0 && args.get(0)! == "--profile" {
+  if args.len() > 0 && args.get(0)!! == "--profile" {
     PROFILE_STEPS
   } else {
     DEFAULT_STEPS
@@ -205,10 +205,10 @@ fn main() -> void {
   fourth := spawn { run_machine(3_i64, steps, fourth_handler, fourth_adjust) }
   future_flush()
 
-  first_report := first.value()!
-  second_report := second.value()!
-  third_report := third.value()!
-  fourth_report := fourth.value()!
+  first_report := first.value()!!
+  second_report := second.value()!!
+  third_report := third.value()!!
+  fourth_report := fourth.value()!!
   completed := first_report.steps
     + second_report.steps
     + third_report.steps

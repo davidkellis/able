@@ -171,12 +171,12 @@ fn lookup(counts: Map i32 i64, bucket: i32) -> i64 {
 }
 
 fn routing_rounds(args: Array String) -> i32 {
-  if args.len() > 1 && args.get(1)! == "--profile" { 1 } else { DEFAULT_ROUNDS }
+  if args.len() > 1 && args.get(1)!! == "--profile" { 1 } else { DEFAULT_ROUNDS }
 }
 
 fn main() -> void {
   args := os.args()
-  path := if args.len() > 0 { args.get(0)! } else { "events.txt" }
+  path := if args.len() > 0 { args.get(0)!! } else { "events.txt" }
   lines := fs.read_lines_prefix(path, RECORD_LIMIT)
   rounds := routing_rounds(args)
   task_count := lines.len() * rounds
@@ -194,7 +194,7 @@ fn main() -> void {
     index := 0
     loop {
       if index >= lines.len() { break }
-      jobs.send(EventTask { sequence, line: lines.get(index)! })
+      jobs.send(EventTask { sequence, line: lines.get(index)!! })
       sequence = sequence + 1_i64
       index = index + 1
     }
@@ -212,7 +212,7 @@ fn main() -> void {
   checksum := 0_i64
   loop {
     if finished >= WORKER_COUNT { break }
-    result := results.receive()!
+    result := results.receive()!!
     if result.sequence < 0_i64 {
       worker_total = worker_total + result.value()
       finished = finished + 1

@@ -96,12 +96,12 @@ fn lookup(balances: Map String i64, key: String) -> i64 {
 }
 
 fn audit_rounds(args: Array String) -> i32 {
-  if args.len() > 1 && args.get(1)! == "--profile" { 1 } else { DEFAULT_ROUNDS }
+  if args.len() > 1 && args.get(1)!! == "--profile" { 1 } else { DEFAULT_ROUNDS }
 }
 
 fn main() -> void {
   args := os.args()
-  path := if args.len() > 0 { args.get(0)! } else { "transactions.txt" }
+  path := if args.len() > 0 { args.get(0)!! } else { "transactions.txt" }
   lines := fs.read_lines_prefix(path, RECORD_LIMIT)
   rounds := audit_rounds(args)
   balances: HashMap String i64 = HashMap.with_capacity(RECORD_LIMIT)

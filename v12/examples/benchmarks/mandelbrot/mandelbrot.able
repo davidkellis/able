@@ -2,6 +2,7 @@ package mandelbrot
 
 import able.io.{stdout, string_to_bytes, write_all}
 import able.kernel.{Array}
+import able.collections.array
 
 SIZE: i32 := 800_i32
 ROW_BYTES: i32 := 100_i32

@@ -31,7 +31,7 @@ fn replace_all(regex: Regex, text: String, replacement: String) -> String {
 }
 
 fn audit_rounds(args: Array String) -> i32 {
-  if args.len() > 1 && args.get(1)! == "--profile" { return 1 }
+  if args.len() > 1 && args.get(1)!! == "--profile" { return 1 }
   4
 }
 
@@ -41,7 +41,7 @@ fn byte_size(text: String) -> i64 {
 
 fn main() -> void {
   args := os.args()
-  path := if args.len() > 0 { args.get(0)! } else { "logs.txt" }
+  path := if args.len() > 0 { args.get(0)!! } else { "logs.txt" }
   lines := fs.read_lines_prefix(path, 20)
   rounds := audit_rounds(args)
   routes := RegexSet.compile(routing_patterns()) match {

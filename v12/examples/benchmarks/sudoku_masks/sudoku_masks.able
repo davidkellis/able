@@ -27,7 +27,7 @@ fn parse_positive_i32(text: String) -> i32 {
 
 fn positive_arg(args: Array String, index: i32, fallback: i32) -> i32 {
   if index < args.len() {
-    value := parse_positive_i32(args.get(index)!)
+    value := parse_positive_i32(args.get(index)!!)
     if value > 0 { return value }
   }
   fallback
@@ -98,9 +98,9 @@ fn find_best_empty(
     j := 0
     loop {
       if j >= 9 { break }
-      if board.get(i)!.get(j)! == 0 {
+      if board.get(i)!!.get(j)!! == 0 {
         square := square_index(i, j)
-        used := row_masks.get(i)! .| col_masks.get(j)! .| square_masks.get(square)!
+        used := row_masks.get(i)!! .| col_masks.get(j)!! .| square_masks.get(square)!!
         choices := 511_i32 .^ used
         count := bit_count(choices)
         if count < best_count {
@@ -138,16 +138,16 @@ fn solve_with_masks(
     loop {
       if digit > 9 || solved { break }
       if (choices .& bit) != 0 {
-        board.get(row)!.set(col, digit)
-        row_masks.set(row, row_masks.get(row)! .| bit)
-        col_masks.set(col, col_masks.get(col)! .| bit)
-        square_masks.set(square, square_masks.get(square)! .| bit)
+        board.get(row)!!.set(col, digit)
+        row_masks.set(row, row_masks.get(row)!! .| bit)
+        col_masks.set(col, col_masks.get(col)!! .| bit)
+        square_masks.set(square, square_masks.get(square)!! .| bit)
         solved = solve_with_masks(board, row_masks, col_masks, square_masks)
         if !solved {
-          board.get(row)!.set(col, 0)
-          row_masks.set(row, row_masks.get(row)! .^ bit)
-          col_masks.set(col, col_masks.get(col)! .^ bit)
-          square_masks.set(square, square_masks.get(square)! .^ bit)
+          board.get(row)!!.set(col, 0)
+          row_masks.set(row, row_masks.get(row)!! .^ bit)
+          col_masks.set(col, col_masks.get(col)!! .^ bit)
+          square_masks.set(square, square_masks.get(square)!! .^ bit)
         }
       }
       digit = digit + 1
@@ -167,13 +167,13 @@ fn solve(board: Array (Array i32)) -> bool {
     col := 0
     loop {
       if col >= 9 { break }
-      digit := board.get(row)!.get(col)!
+      digit := board.get(row)!!.get(col)!!
       if digit > 0 {
         bit := 1_i32 .<< (digit - 1)
         square := square_index(row, col)
-        row_masks.set(row, row_masks.get(row)! .| bit)
-        col_masks.set(col, col_masks.get(col)! .| bit)
-        square_masks.set(square, square_masks.get(square)! .| bit)
+        row_masks.set(row, row_masks.get(row)!! .| bit)
+        col_masks.set(col, col_masks.get(col)!! .| bit)
+        square_masks.set(square, square_masks.get(square)!! .| bit)
       }
       col = col + 1
     }
@@ -190,7 +190,7 @@ fn board_to_string(board: Array (Array i32)) -> String {
     j := 0
     loop {
       if j >= 9 { break }
-      result = `${result}${board.get(i)!.get(j)!}`
+      result = `${result}${board.get(i)!!.get(j)!!}`
       j = j + 1
     }
     i = i + 1

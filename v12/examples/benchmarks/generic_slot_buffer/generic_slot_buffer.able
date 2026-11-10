@@ -113,7 +113,7 @@ fn interface_checksum<B>(
   index := 0
   loop {
     if index >= buffer.length() { break }
-    value := buffer.read(index)!
+    value := buffer.read(index)!!
     checksum = (
       checksum * 65_599_i64 +
       value +
@@ -141,7 +141,7 @@ fn main() -> void {
   loop {
     if round >= UPDATE_ROUNDS { break }
     slot_index := (round * 73 + 19) % SLOT_COUNT
-    old_value := buffer.get(slot_index)!
+    old_value := buffer.get(slot_index)!!
     new_value := (
       old_value * 48_271_i64 +
       (round as i64) * 31_i64 +
@@ -157,7 +157,7 @@ fn main() -> void {
 
     if round % 16 == 0 {
       alias_index := (slot_index + 157) % SLOT_COUNT
-      alias_slot := alias.slot(alias_index)!
+      alias_slot := alias.slot(alias_index)!!
       alias_slot.value = (
         alias_slot.value +
         (round as i64) * 19_i64 +
@@ -188,7 +188,7 @@ fn main() -> void {
   index = 0
   loop {
     if index >= buffer.len() { break }
-    slot := buffer.slot(index)!
+    slot := buffer.slot(index)!!
     generation_total = (
       generation_total +
       slot.generation * ((index as i64) + 1_i64)
@@ -196,7 +196,7 @@ fn main() -> void {
     index = index + 1
   }
 
-  alias_probe := alias.get(157)!
+  alias_probe := alias.get(157)!!
   print(
     `${buffer.len()}:${alias.len()}:${buffer.mutations}:${alias_probe}:`
     + `${direct_checksum}:${interface_total}:${iterator_total}:${generation_total}`
