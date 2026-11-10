@@ -238,10 +238,9 @@ Decided and implemented 2026-11-10 (spec text approved first):
    arguments and returns.
 
 Known gaps from this work:
-- Graal: a later use whose argument depends on the local itself
-  (`counts.set(w, (counts.get(w) or { 0 }) + 1)`, the word-count shape) does
-  not determine it; the checker accepts it. Needs unification in Graal's
-  inference rather than probing.
+- Graal infers the word-count shape (`counts.set(w, (counts.get(w) or { 0 })
+  + 1)`) by probing the argument's type-fixing literal; deeper self-dependent
+  arguments still need annotations.
 - Graal: a `Future` returned by a dynamically imported generic function
   (`dynimport able.collections.array.{get}`; `get` is now a generic free
   function re-exported for the kernel method) bound to a static local is then
