@@ -138,7 +138,7 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 		}
 		if err != nil {
 			if structure, union := g.receiverFactoryOwner(n.Right); (structure != nil || union != nil) && strings.HasPrefix(err.Error(), "type ") && strings.HasSuffix(err.Error(), " is not lowered yet") {
-				return g.fail(n, "cannot infer the type arguments of %s; annotate the declaration (%s: Type Args := ...)", id.Name, id.Name)
+				return g.fail(n, "cannot infer the type arguments of %s; annotate the declaration (%s: Type Args := ...)", lexicalSourceName(id.Name), lexicalSourceName(id.Name))
 			}
 			return err
 		}

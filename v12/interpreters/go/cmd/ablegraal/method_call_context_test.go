@@ -23,6 +23,19 @@ fn main() {
 	}
 }
 
+// A use inside a for loop body sees the loop variable's element type.
+func TestFactoryLocalInfersFromLoopBody(t *testing.T) {
+	source := `import able.kernel.{HashMap}
+fn main() {
+ m := HashMap.new()
+ for word in ["a", "b", "a"] { m.raw_set(word, 1_i64) }
+ print(m.raw_size())
+}`
+	if got := runJar(t, graalJava(t), hashKernelJar(t, source)); got != "2\n" {
+		t.Fatalf("loop-body use: %q", got)
+	}
+}
+
 func TestFactoryLocalRejectsConflictingLaterCalls(t *testing.T) {
 	source := `import able.kernel.{HashMap}
 fn main() {
