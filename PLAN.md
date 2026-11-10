@@ -241,11 +241,14 @@ Known gaps from this work:
 - Graal infers the word-count shape (`counts.set(w, (counts.get(w) or { 0 })
   + 1)`) by probing the argument's type-fixing literal; deeper self-dependent
   arguments still need annotations.
-- Graal: a `Future` returned by a dynamically imported generic function
-  (`dynimport able.collections.array.{get}`; `get` is now a generic free
-  function re-exported for the kernel method) bound to a static local is then
-  looked up as a scoped global ("Undefined variable 'saved$4'"). i64 values
-  work. Affects fixture 13_42 and the dynamic canonical-array tests.
+- Graal (pre-existing, exposed by `get` becoming a generic free function):
+  a dynamic generic call returning `?T` with `T = Future` is unwrapped by
+  `FieldValue.outcomeValue()`, whose layer loop observes (awaits) the future,
+  so `saved: Future i64 := get(handles, 0)!!` fails its conversion and leaves
+  `saved` undefined. `fn at<T>(xs: Array T) -> T` works; `fn opt<T>(x: T) ->
+  ?T` fails. Fix: type dynamic generic calls from their declared signatures,
+  or stop outcome unwrapping from observing futures. Affects fixture 13_42 and
+  TestDynamicCanonicalArray*/TestForeignError* style tests.
 
 Legacy Go compiler (`pkg/compiler`): kept for semantics only and not run as a
 full suite any more (one process needs more than 3 GiB and was OOM-killed;
