@@ -1,0 +1,96 @@
+{
+  "date": "2026-11-09",
+  "increment": "Graal test-command adapter",
+  "workspace": "/var/tmp/able-graal-test-command-e5bwgh7x",
+  "compiler_sha256": "abf05162d893a873c1223727b3c53062e16c1e3a42646ed8ce0a56f93ae20767",
+  "source_manifest_sha256": "d5ca1922224842f3aef5846709d8112f5a545257f14df873a62f2c051bdae191",
+  "source_inputs": 6168,
+  "changed_source_paths": 15,
+  "jvm_roots": 230,
+  "jvm_subtests": 108,
+  "max_root_seconds": 21.45,
+  "actual_jvm_roots": 28,
+  "actual_shared_go_roots": 7,
+  "runtime_context_probe": true,
+  "shared_go_roots": 41,
+  "shared_go_subtests": 10,
+  "corpus": {
+    "total": 559,
+    "statuses": {
+      "pass": 540,
+      "compile_error": 9,
+      "diagnostic_unverified": 10
+    },
+    "source_oracle_outcomes_preserved": true
+  },
+  "strict_diagnostics": 10,
+  "original_wrapper": {
+    "exit": 1,
+    "failure_labels": [
+      "test_checked_artifacts_are_current",
+      "test_current_design_does_not_admit_a_prototype",
+      "test_three_family_reach_without_backend_does_not_admit"
+    ],
+    "matches_inherited_three_labels": true,
+    "command": [
+      "/home/david/sync/projects/able/run_all_tests.sh"
+    ],
+    "script_sha256": "50a5a3e45e3e62313d003ba3268f0598961228a2056e28638c087ea93d32beda",
+    "scope": "Original wrapper stops before Go suites on the existing budget/admission labels; targeted runtime and official fixture harness results are separate."
+  },
+  "performance": {
+    "workload": "pipe_stream",
+    "native_go": "Standalone handwritten Go, ordinary go build, no Able runtime",
+    "mean_ns": {
+      "go": 102234.7721,
+      "trial": 159915.49475
+    },
+    "review": {
+      "ratio_of_means": 1.5641986719898016,
+      "paired_cohort_ratios": [
+        1.5060228771180473,
+        1.5544517982996136,
+        1.5907761864480148,
+        1.5312026475206097,
+        1.639018636445222
+      ],
+      "paired_descriptive_95pct_interval": [
+        1.4995594582511107,
+        1.6290294000814922
+      ],
+      "all_timed_phases_jit_clean": true,
+      "target_qualified": false
+    },
+    "warmups_by_implementation": {
+      "go": 100,
+      "trial": 320000
+    },
+    "raw": "/var/tmp/able-graal-test-command-e5bwgh7x/qualification/primary.json",
+    "raw_sha256": "5fa6af8223587490116248e49825ba13e30ebcd729f24337bae104890b9fb092",
+    "timing_transferred_to_actual_binary": false
+  },
+  "resource_limits": {
+    "memory_max": 3221225472,
+    "memory_high": 2147483648,
+    "memory_swap_max": 0,
+    "pids_max": 128,
+    "host_reserve": 8589934592,
+    "serial": true,
+    "peak_observed_before_seal_audit": 1214504960,
+    "oom_observed": false,
+    "short_scopes_without_final_cgroup_sample": [
+      "able-graal-bounded-spec-probe-1249468.scope",
+      "able-graal-bounded-strict-diagnostics-1454471.scope"
+    ]
+  },
+  "remaining": [
+    "Canonical SpecFramework ignores repeat, shuffle_seed and parallelism",
+    "Selective-import Expectation.to checking fails",
+    "Full normative, generic/callable/nominal ownership and application performance acceptance",
+    "General void-union coercion, inferred/top-level propagation, nil/void implementing Error"
+  ],
+  "full_v12_complete": false,
+  "full_testing_tooling_complete": false,
+  "performance_target_complete": false,
+  "parent_seal_sha256": "f0be824d534b06abc2be4aa37cb21ec875a87f1bb8dc5ce95d6db63312b2bf3e"
+}

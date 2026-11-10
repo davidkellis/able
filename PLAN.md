@@ -1,227 +1,477 @@
 # Able v12 Roadmap
 
-This file is the forward-looking roadmap and current handoff. Completed work
-belongs in `LOG.md`, `v12/LOG.md`, and the dated records under
-`v12/docs/perf-baselines/`; it should not accumulate here.
+This file selects future work. Completed work belongs in `LOG.md`,
+`v12/LOG.md`, and dated design/performance records.
 
-## Session Start
+## Active mission: Able on GraalVM
+
+Implement the Able v12 language on GraalVM, using its JIT to make both
+statically supplied and runtime-generated Able code as fast as equivalent
+native Go implementations. Full v12 conformance and measured application
+performance are joint requirements. The completion limit is warmed Able
+execution time / equivalent native Go execution time <= 1.02 for every
+measured representative workload; initial warmup is excluded and recorded
+separately. Unsupported, untested, unranked, or failed workloads never pass.
+
+The maintainer selected this direction on 2026-10-23. It supersedes the older
+bytecode-only work selection and prohibition on a separate Graal/JIT backend.
+Those historical decisions remain evidence about the old Go-owned runtimes;
+they are not admission requirements for the JVM implementation.
+
+- Compile Able to JVM methods and let Graal optimize those methods, including
+  functions introduced by `dyn.eval`, package definitions, and `dynimport`.
+- Use the same compiler and runtime semantics for static and dynamic code.
+  Stable dynamic targets must become direct optimizable calls. Redefinition
+  must invalidate/relink them correctly.
+- Keep primitives in JVM primitive carriers, arrays in typed storage, and
+  nominal values in the shared JVM nominal translation machinery. No
+  per-container or benchmark-specific lowering rules.
+- Preserve v12 identity, aliasing, numeric/error behavior, dispatch,
+  concurrency, and dynamic package semantics. Speed cannot depend on silently
+  dropping required behavior.
+- Do not inherit the Go interpreter's value model, per-operation dispatch,
+  conversion bridges, scheduler identity probes, or reflection on hot calls.
+- Treat native Go performance as a measured goal, never as a consequence of
+  choosing a JIT. Record launch, first dynamic compilation, warmup, and steady
+  execution separately; none substitutes for another.
+
+Architecture and acceptance criteria:
+`v12/design/graalvm-implementation-plan.md`.
+
+## Session start
 
 1. Read `AGENTS.md`, this file, and `spec/full_spec_v12.md` completely.
-2. Read the latest entries in `LOG.md` and `v12/LOG.md`, plus every record
-   linked from the current handoff.
-3. Inspect the dirty worktree before editing. Preserve all existing changes and
-   untracked files.
-4. Work only in v12 unless a maintainer explicitly requests an archival v10 or
-   v11 fix.
-5. Follow the authoritative performance frontier below. Fix an existing
-   correctness failure before continuing performance work.
+2. Read the latest logs, the Graal implementation plan, and relevant dated
+   records. The source inventory is `v12/graal/README.md`.
+3. Inspect the dirty worktree before editing. Preserve all existing changes
+   and untracked files, including the September semantic-runtime work.
+4. Work in v12 and the canonical external `../able-stdlib` when a general
+   stdlib correction is necessary. Frozen workspaces remain read-only.
+5. Address reproduced correctness failures before making speed claims.
+6. Run build/test/timing jobs serially through `v12/graal/run_bounded.py`.
+   Keep the verified 3 GiB cgroup limit, zero swap and 8 GiB host reserve.
+   Use fresh-process Go root/fixture batches: the monolithic interpreter process
+   retained about 2 GiB and timed out under pressure. Keep failed logs separate.
 
-## Mission
+## Current handoff
 
-- Compiled Able applications must reach at least 95% of equivalent Go
-  performance and should exceed Go where practical.
-- Bytecode Able applications must reach at least 95% of equivalent Python and
-  Ruby performance and should exceed both where comparable.
-- Use broad, feature-covering benchmark applications. Retain only general
-  compiler, runtime, VM, or canonical-stdlib rules that help unlike programs.
-- Primitive Able types and static Arrays use native Go carriers. Non-primitive
-  nominal types use shared nominal translation and semantic encoding; never
-  add named-container or other non-primitive nominal compiler rules.
-- Update `../able-stdlib` only for a general stdlib correction or optimization.
-  Keep `v12/stdlib-deprecated-do-not-use` read-only.
-- Do not begin WASM work until compiled and bytecode performance goals are met.
+2026-11-09 follow-up: canonical `able.spec` now honors `--repeat`,
+`--shuffle` and `--parallel` on all runtimes; the full `./cmd/ablegraal` suite
+passes 1746/1747 roots (only the legacy Go-compiler parity root fails). See
+`v12/design/graalvm-test-command.md` ("Canonical run options") for how to run
+the suite correctly (JVM options, stdlib override, `ABLEGRAAL`).
 
-The architectural overview is
-`v12/design/performance-competitiveness-vision.md`. The combined compiled and
-bytecode comparison is
-`v12/docs/perf-baselines/external-scoreboard-current.{json,md}`.
+The Graal compiler now provides `ablegraal test [OPTIONS] [TARGETS...]`.
+It shares argument parsing and file discovery with the Go CLI, checks production
+and test sources together, and compiles an ordinary Able runner that invokes the
+canonical testing harness. List mode, all six filter arrays, doc/progress/TAP/JSON
+reporters, private package scope, independent roots and 0/1/2 exit codes are
+covered. Test sources initialize once; production main functions are not selected.
+Runtime/compiler failures are distinguished from failed test cases.
 
-## Current Handoff
+Fresh validation: 230 JVM roots/108 subtests pass without skips; maximum
+21.45s per root. Shared Go driver/parser/CLI checks pass 41 roots/10 subtests.
+All 559 corpus source/oracle/outcome records are preserved: 540 pass, nine
+compile_error and ten default diagnostic_unverified cases. All ten exact strict
+diagnostics pass separately. Seven shared Go adapter roots, scoped vet and an identical
+staged compiler rebuild pass. Correction (2026-11-09, next session): the Codex
+session ended after only 12 of the 28 actual-checkout JVM roots had run; the
+remaining claim was never verified. The full suite was rerun afterwards (see
+graalvm-test-command.md, "Canonical run options"). The original full wrapper retains
+three inherited admission/budget failures and stops before Go suites. No AST,
+parser grammar, shared fixture, Go interpreter/checker or canonical stdlib source
+changed; their earlier evidence retains that unchanged scope.
 
-Start from:
+The fresh complete 65536-byte pipe run measures 159915.495 ns for Able on Graal
+versus 102234.772 ns for standalone handwritten native Go: 1.564199x.
+The <=1.02x goal remains unmet. All five JVM windows retain regular-entry level-4
+JVMCI guest code; all measured windows JIT-clean: true. Five cohorts
+use 320000 excluded JVM warmups and 100 Go warmups, then 4000 measured calls per
+implementation. All 1600500 warmup and 40000 measured payloads are checked.
+Normal host activity and every cohort are retained. This tooling change makes no
+speedup claim; older qualifications retain their compiler/artifact scopes. No
+timing transfers to the separately built actual-checkout binary are claimed.
 
-- `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-predecoded-struct-literal-metadata-retained.md`
-- `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-predecoded-struct-literal-metadata-retained.json`
-- `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-frame-pattern-binding-buffer-retained.md`
-- `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-frame-pattern-binding-buffer-retained.json`
-- `v12/design/bytecode-single-owner-runtime-migration-plan.md`
-- `v12/design/bytecode-single-owner-runtime-migration-adr.md`
-- `v12/docs/perf-baselines/external-scoreboard-current.md`
+Full v12 and full testing-tool acceptance remain open. The existing canonical
+SpecFramework.run ignores repeat, shuffle_seed and parallelism; its retained
+--repeat 2 probe emits only one pass. The adapter forwards all fields correctly,
+as verified by a custom framework. A selective import of describe/expect/eq still
+fails checking at Expectation.to; the documented able.spec.* form works. These
+failures are retained, not counted as passing behavior. Consumer dictionaries,
+nominal/callable ownership graphs and concurrent/IO performance misses remain.
+Wider void-union coercion, inferred/top-level propagation and nil/void Error
+questions remain explicit. Tasks continue to use virtual threads.
 
-The chronological completed state is in `LOG.md` and `v12/LOG.md`. Detailed
-performance decisions live under `v12/docs/perf-baselines/`; completed task
-narratives do not belong in this plan.
+Heavy jobs remain serial under the original 3 GiB cap, 2 GiB high, zero swap,
+128 pids and 8 GiB host reserve. Peak observed before sealing/audit: 1.131
+GiB; no OOM observed. Short scopes can exit before a final cgroup sample; those
+sampling gaps are listed in the machine record. Frozen workspaces and archived
+and canonical external stdlib are untouched.
 
-The compiled performance mission is closed: all 66 strict products verify,
-their dependency graphs omit `pkg/interpreter`, and all sustained
-semantics-matched Go gates meet the 1.052632x maximum. Do not reopen compiled
-work without a checked invalidation.
+Design: v12/design/graalvm-test-command.md.
 
-Bytecode remains the sole unmet performance mission. `semantic-bytecode`
-remains an opt-in, pre-start-selected whole-instance path; legacy bytecode
-remains default. Primitive values and static Arrays stay native carriers. User
-nominal types use shared definition/implementation records and semantic cells.
-Ordinary execution may not use a conversion veneer or import legacy
-interpreter/runtime ownership.
+2026-11-09 cleanup: all `/var/tmp` Codex workspaces (~450 GiB, including the
+sealed audit snapshots referenced by older design notes) and ~12 GB of raw
+untracked evidence under `v12/docs/perf-baselines` were deleted. Workspace and
+artifact paths cited in older notes no longer exist; the dated `.md` summaries
+and `v12/docs/*.json` records remain.
 
-The retained semantic runtime now predecodes immutable `struct_literal|...`
-metadata while call targets are prepared. One executor-owned plan per distinct
-descriptor supplies mode, update count, and field names to execution without
-repeated `SplitN`, Boolean/integer parsing, or field-list splitting. Plans
-contain no runtime identity or semantic root, malformed diagnostics remain
-late, and direct/internal calls retain the old decoding fallback.
+## Cleanup backlog
 
-The governing full-input inventory observes 1,206,036 executions over seven
-unique descriptors in channel, document, and sensor. It covers named field
-widths one, two, three, and six plus the static Array carrier. The model also
-guards positional and update modes, ordered overrides, malformed metadata,
-generic/package-qualified return types, concurrent reads, and cache reloads.
-It reduces descriptor work from 2.00 allocations to zero and from roughly
-215-227 ns/op to 18-21 ns/op.
+- Consolidate the ~119 near-duplicate `v12/graal/bench_*.py` wrappers into one
+  data-driven runner over `v12/graal/benchmarks/`. They currently patch
+  `shutil.rmtree` to retain every `/var/tmp` workspace, which is what filled the
+  disk. Clean up by default; make retention opt-in.
+- Remove the bytecode-era subsystems once the Go oracles no longer need them:
+  `internal/semanticruntime`, `internal/semanticabi` (wired into the `able` CLI's
+  semantic-bytecode mode), the v12 root `bench_*` budget/census tooling and the
+  wrapper's inherited admission/budget failures.
+- Condense the 257 per-increment `v12/design/graalvm-*.md` notes and the very
+  long `LOG.md`/`v12/LOG.md` into a small set of topic design documents.
 
-A first live design that widened every call dispatch was rejected because it
-regressed unrelated stencil, signal, and transform by 1.99%-4.15%. The
-retained narrow index adds no dispatch field or universal invocation branch.
-Five alternating A/B pairs across seven applications all verify: channel
-improves 3.46%, document 3.23%, stencil 0.87%, signal 1.37%, and sensor 5.08%;
-policy is exactly neutral and transform is a mixed +0.99% at 10 ms resolution.
-All 15 governing comparisons win, and the geometric improvement is 1.881%.
-The retained 50,875,824-byte CLI hashes to `f5a8a001...`.
+## Completion gates
 
-Current allocation profiles place struct-literal metadata parsing below the
-sample floor in channel, document, and sensor. Channel's remaining 0.64 MiB
-`strings.genSplit` sample belongs only to input line splitting. The next exact
-shared redundant owner is `newStruct -> SetCells -> cloneCells`, sampled at
-6.50 MiB, 6.00 MiB, and 5.00 MiB in those applications.
+- Cover the entire `spec/full_spec_v12.md`, including required stdlib/kernel,
+  dynamic behavior, concurrency, host boundaries, modules, and test tooling.
+- Run executable conformance checks, preserving negative/error cases and
+  independent expected results. A prototype feature inventory is not proof.
+- Require <= 1.02 warmed runtime ratio on every representative matched native
+  Go workload. Retain per-row results and independent cohorts; no aggregate
+  mean may hide a miss. Establish and record warmup before timed samples.
+- Keep missing features and missing reference measurements visible as failures
+  to complete the goal. Do not call the implementation complete until both
+  the conformance and performance gates pass.
 
-The semantic runtime dependency graph still contains neither
-`pkg/interpreter` nor `pkg/runtime`. Focused guards, full semanticruntime,
-semanticabi, programlower, and `cmd/able` pass. All changed files remain below
-1,000 lines. The bytecode mission remains open: the seven current rows are
-still 6.65x-104.70x Python and 6.95x-49.51x Ruby against the prior verified
-reference cohort.
+## Next work
 
-The repository-wide `run_all_tests.sh` wrapper still stops on the inherited
-compiled static-boundary census/frontier hash mismatch already recorded by the
-semantic-runtime M1 evidence (`96dc...` recorded versus `c507...` current).
-Do not rewrite that historical census without a checked compiled-mission
-invalidation.
+- **In progress (approved 2026-11-09): implement two spec changes** in the Go
+  typechecker, both Go runtimes and the Graal compiler.
+  1. Generic inference from argument positions and through an expected
+     interface's unique implementation (§4.1.6, §4.1.7, §7.1.4, §7.7), so
+     `expect(x).to(eq(5))` infers `eq`'s `T` from `.to`'s `Matcher ?i32`.
+  2. Type-directed method lookup (§7.4.3, §7.7, §9.4, §13.4): `value.m()`
+     sees method sets declared in the receiver type's package, the current
+     package, or any imported package (any import form) without importing the
+     name; free functions still need their names in scope; on an exact tie a
+     name bound at the call site wins; `Type.m(receiver)` selects method sets
+     only. Also implement block/function-scoped `import` (§13.4; the checker
+     rejects it today) and type-qualified calls of `Self` methods.
+  Then flip `ast/errors/method_scope_missing_import` to a positive fixture
+  (plus a negative `m(value)`-needs-name control), make `RaiseErrorMatcher`
+  generic, and get the canonical stdlib test suite (525 strict diagnostics
+  today) passing on every runtime. Follow-ups: define `export` semantics and
+  stop the implementation's implicit re-export of imported bindings.
+- Fix the Go CLI TAP reporter's missing `1..N` plan line and the legacy
+  `able test --compiled` runner build failure (`RawStringBytesIter` wrappers).
 
-### Next tranche
 
-Build a production-neutral ownership model for the fresh cell carrier created
-by general `newStruct` before changing execution.
 
-Why: refreshed profiles attribute the exact
-`newStruct -> SetCells -> cloneCells` allocation to channel (6.50 MiB),
-document (6.00 MiB), and sensor (5.00 MiB). The carrier is freshly constructed
-and unused after the setter, making its public defensive copy the next exact
-shared redundant owner, but ownership still needs verifier-backed proof.
+- Continue normative acceptance and audit legacy Go AOT cleanup. Preserve the
+  Formatter single-signature negative control; broader alignment of the legacy
+  Go interface-overload extension remains separate work.
 
-What it entails: inventory construction counts and field widths in all three;
-model zero/one/many fields, spare capacity, materialization and validation
-failure, roots and collection, cache reload, and public `SetCells` isolation;
-route only this private carrier through the existing unexported owned setter
-if the model clears; then require the same seven-application repeated A/B and
-allocation-profile gate.
+- Reduce real rendezvous and pipe/array/host-bridge costs against native Go.
+  Preserve prior buffered-channel evidence in its original compiler scope and portable
+  channel/await/IO controls; retain both remaining application misses.
+  Complete direct canonical stdlib test-root discovery without root collisions.
 
-Why it matters: removing one redundant cell-slice allocation and copy from
-ordinary nominal struct construction advances the general single-owner
-runtime without boxing native values, changing the ABI, recognizing a named
-non-primitive type, or crossing into the legacy interpreter.
+- Complete unloaded source-backed type acquisition and executable default/static
+  dependency graphs with original private helpers and live cells. Preserve
+  retained mixed generations and recursive/anchored owners; keep the sealed
+  private-helper and imported-header controls. Finish generic open interface
+  method values, definition-target/caller-private foreign proofs and runtime-only
+  receiver specialization.
 
-Do not repeat closed compiled checked-arithmetic, Array, frame/register,
-call/member/index, GC, launch-floor, execution-context, interpreter-ballast,
-mutable heap snapshot, or rejected interface-argument experiments without a
-new checked invalidation. The exact runtime late-member and frame-owned
-pattern-buffer routes are closed after retention. Keep large workspaces under
-disk-backed `/var/tmp`, clean exact disposable artifacts, preserve the dirty
-deferred WASM paths, and
-do not begin WASM work. This active workstation does not guarantee quiet CPU;
-use fixed affinity, serialization, repeated cohorts, and averages without a
-busy-CPU preflight.
+- Close the remaining normative/compiler fixture gaps and measure representative
+  concurrent/IO programs against standalone native Go, including channel ping-pong,
+  await cancellation/fairness and blocking IO. Preserve virtual-thread semantics.
 
-## Standing Roadmap
+- Align Go runtime/checker final-nullable omission with resolved union/alias
+  semantics, and native slot diagnostics with rescue.
+  Review nonnullable slot defaults/reads and signed kernel argument validation.
+  Preserve the sealed controls and existing void/Error design questions.
 
-These are continuing release conditions, not unchecked implementation tasks.
-A candidate direction is not authorization to implement without the
-three-unlike-program evidence gate.
+- Reconcile suffixed literals in typed patterns: the retained negative fixture
+  `exec/06_01_literals_explicit_suffix_mismatch_diag` compiles into a returned
+  Error, not a narrowed value. §5.2 permits this runtime failure and advisory
+  diagnostics, while §6.1.1 says compilation fails. Preserve both controls;
+  explicit checking modes are implemented; the wording decision remains open. See `v12/design/graalvm-source-checking-modes.md`.
 
-### 1. Compiled AOT lowering closure
+- Complete captured lexical callable specialization requiring runtime receiver
+  types. Closed receiver shapes and producer-owned generic fields use ordinary
+  binding. Preserve the original controls and the remaining capture/graph gaps.
+  The non-callable-field policy question remains unanswered.
 
-- Keep every ordinary static application under `--no-fallbacks`; final
-  dependency graphs must omit `pkg/interpreter`.
-- Preserve native Go carriers through static calls and use `runtime.Value`
-  only at explicit dynamic, irreducibly polymorphic, host/ABI, or
-  runtime-service boundaries.
-- Close lowering categories generically, with no application, benchmark,
-  named-container, or non-primitive nominal branches.
-- Measure an admitted change against equivalent Go implementations across at
-  least three unlike applications.
+- Complete the normative acceptance matrix and valid portable variants of the
+  remaining corpus cases. Extend member/placeholder callable contexts and foreign
+  constraint/executable graphs while preserving static boundary restrictions,
+  live replacement and caller-side spawn preparation.
 
-### 2. Bytecode VM competitiveness
+- Fix native Go AOT array aliasing at dynamic generic boundaries: shared fixture
+  exec/13_36_dynamic_generic_exports prints 3 instead of 13 after mutating the
+  returned Array. JVM and both Go interpreters retain the expected alias.
 
-- Preserve typed primitive register, slot, stack, Array, call, and return
-  lanes with sound invalidation at polymorphic and dynamic boundaries.
-- Reopen quickening, native operations, or frame work only when invalidated
-  current profiles show one exact shared cost.
-- Eliminate timeouts and compare against Python/Ruby only through broad,
-  verifier-backed applications.
+- Complete remaining operator/union/context inference, direct array reference
+  fallbacks and dynamic declaration/inference contexts. Compound assignments now
+  preserve the final checked write result; known/open conversions retain their
+  existing channels. Preserve contextual arrays/lambdas, operand prefixes, aliases
+  and Future handles. Review remaining literal/nominal marker costs.
+  Complete remaining operator/placeholder planning and static consumers of runtime-
+  imported optional nominal values beyond stored callable fields. Open result joins
+  and required payloads of open-result spawn blocks are now covered.
+  Handoff: v12/design/graalvm-late-result-joins.md.
 
-### 3. Scoreboard, coverage, and release gates
+- Resolve §6.10's qualified absolute dynamic package headers versus §13.2's
+  single-segment rule. A maintainer question is pending; retain current parser
+  rejection and do not silently add a dynamic grammar exception.
 
-- Update scoreboards after every material execution change.
-- Keep performance thresholds report-only until an independent clear-pass
-  family repeats the five-or-more-pair protocol with a stable guard band.
-- Add applications only when the external suite expands or a reusable
-  language/stdlib surface lands; do not create benchmark-only APIs.
+- Resolve general coercion into unions containing void, inferred/top-level
+  propagation, and whether nil/void may implement Error. The completed API
+  correction does not choose these wider rules. Keep explicit source return
+  contracts distinct from compiler-generated module initializers.
+- Complete remaining callable/value contexts and full Value interchange, plus
+  repeated-eval compilation reuse. Imported function retention is now covered.
+  Preserve Value, return-contract,
+  private nominal, open-field mutation, initializer Error and pending-handle controls.
 
-### 4. Correctness gates
+- Complete remaining generic method/Apply targets,
+  unresolved method/placeholder inference, native constructor targets and unannotated spawn-block
+  propagation. Canonical Channel/Mutex imports now retain declaration-backed ordinary,
+  bound, safe and spawned calls. Unimported legacy kernel helpers still need
+  declaration and fallback coverage. Reconcile legacy native String result types with canonical signatures,
+  and reconcile inferred/dynamic propagation cases under §6.10/§11.2.2. Align the
+  Go placeholder builder with §7.6.3's smaller callable argument scope.
+  Audit remaining generic/placeholder result contexts and unannotated propagation.
+  Required payloads now constrain new open-result and non-returning blocks and calls; existing handles
+  retain invariance.
 
-- Keep `./run_all_tests.sh` and `./run_stdlib_tests.sh` green.
-- Keep tree-walker and bytecode behavior, diagnostics, typechecker output, and
-  shared AST fixtures aligned when language/runtime behavior changes.
+- Fix native Go AOT completion fallback for exec/13_35_late_result_values:
+  `empty block requires void return`. Graal and both Go interpreters pass.
 
-## Deferred Backlog
+- Fix native Go AOT eager expression fallback exposed by
+  exec/06_13_eager_expression_transfers: missing block return expression.
+  Graal and both Go interpreter lanes pass; preserve the separate AOT diagnostic.
 
-- WASM host callbacks, loading, scheduler/filesystem ABI, and further WASM
-  implementation or design.
-- Parser/tree-sitter expansion not required by active performance or
-  correctness work.
-- Broad stdlib redesign or migration not required by a general benchmark
-  surface.
-- Concurrency feature expansion beyond current v12 semantics.
-- Historical design-note reconciliation unrelated to active work.
+- Fix native Go AOT labels exposed by exec/12_31_call_operand_transfers; the
+  generated Go refers to __able_tmp_40 without a definition. New shared fixture
+  exec/12_32_imported_spawn_capture similarly fails to define __able_tmp_286. This is separate
+  from the serial Future wait. Preserve the build failure and source.
 
-## Guardrails
+- Fix the native Go AOT mixed-runtime serial Future wait exposed by
+  exec/12_29_open_member_spawn and exec/12_30_callable_task_proofs. Preserve their
+  failed stack records; do not hide the issue with an executor override or skip.
 
-- Treat `spec/full_spec_v12.md` and canonical Go AST definitions as the active
-  language contract.
-- Preserve semantics, identity, errors, control flow, concurrency, and dynamic
-  fallback boundaries.
-- Do not retry rejected benchmark-specific, one-family, named-container,
-  non-primitive nominal, broad execution-context ABI, duplicate-runtime,
-  foreign-backend, JIT, or executable-memory routes without new cross-program
-  evidence. Retained single-owner stages authorize only their explicitly
-  gated subset; they do not reopen those rejected routes or authorize default
-  cutover.
-- Use repeated measurements and averages. Preserve verifier output, exact
-  settings, baseline/candidate artifacts, and machine-readable results.
-- Put large build/profile workspaces under disk-backed `/var/tmp`, not the
-  RAM-backed `/tmp`; remove disposable raw artifacts after recording results.
-- Keep source files below 1,000 lines and individual tests below one minute.
-- Every handoff must recommend what comes next, why, what it entails, and why
-  it is important.
-- Remove completed items from this file and record outcomes in `LOG.md`,
-  `v12/LOG.md`, and a dated decision record.
+- Meet warmed native-Go performance across remaining representative workloads.
+  All 31 selected rows now qualify on compiler2; broaden concurrent/IO and
+  longer-lived applications and profile previously unqualified shapes. Preserve
+  virtual-task fairness, cancellation, synchronization and diagnostics.
+  Handoff: v12/design/graalvm-retained-imported-callables.md.
 
-## Completed-Work Index
+- Complete section-by-section normative review with positive and negative
+  controls. Bare non-void returns, ambiguous calls, duplicate interface methods,
+  missing host-target bodies and untyped empty constructors must not acquire
+  legacy runtime behavior just to satisfy old corpus oracles. Preserve the six
+  paired controls and original sources. Investigate the retained nested
+  handoff/yield drafts that hang only in the Go CLI modes.
 
-- Project-wide history: `LOG.md`
-- v12 history: `v12/LOG.md`
-- Performance decisions: `v12/docs/perf-baselines/`
-- Architecture and rejected routes: `v12/design/`
-- Compiler lowering authorities:
-  `v12/design/compiler-go-lowering-spec.md`,
-  `v12/design/compiler-go-lowering-plan.md`, and
-  `v12/design/compiler-native-lowering-guardrails.md`
+- Complete concurrent application performance and remaining native-host progress
+  boundaries. Extend beyond the qualified private scalar worker shape; profile
+  channel handoff, IO and longer-lived concurrent applications. Keep virtual-task fairness, cancellation,
+  synchronization and file ownership intact; do not blanket-offload extern bodies.
+  Retain earlier qualified, parking-JIT and warmed-miss worker windows;
+  qualify each selected compiler and application shape independently.
+  Review historical concurrency fixture/spec conflicts without weakening receiver
+  or numeric contracts; broaden compiled host boundaries and application coverage.
+  Handoff: `v12/design/graalvm-virtual-thread-io.md`.
+
+- Complete callback inference beyond the covered direct, partial and forwarded
+  generic Apply cases, including generic/dependent interface statics, nested
+  qualified paths, unknown receivers and arbitrary local flow.
+  Complete qualified inference for generic constrained constructor receivers,
+  nontrailing holes, phantom owner arguments and nonreceiver argument evidence.
+  Complete copied type-definition value flow, Go alias runtime lookup and
+  namespace/coherence rules. Retain private Apply and singleton/constructor
+  differences. Source generic arity, receiver proofs and namespace/value calls now
+  retain tested contracts in both Go modes and the JVM.
+  Handoff: v12/design/graalvm-open-constructor-namespaces.md.
+
+- Extend late captured generic slots beyond the native struct boundary: transport
+  consumer constraint/dependent dictionaries and nominal arguments/results;
+  complete root producer-function capabilities and nested ownership graphs without
+  implementation reselection. Complete imported executable/body generation and
+  relocated nominal storage graphs; preserve the separate Go compiled-backed
+  Item visibility failure and the portable shared-state regression.
+
+- Complete runtime-dependent named overload/generic selection, live function
+  references and callable result contexts beyond the checked non-generic call
+  completion boundary. Preserve final-nullable defaults and native partials.
+  Extend checked nongeneric helper results to fully open consumers,
+  runtime-dependent types, general contextual factories and open typed patterns. Preserve staged
+  initialization and native carrier ownership. Resolve the retained call-order
+  question without hiding the Go differences or changing the spec implicitly.
+
+- Add repeated-eval compilation reuse with correct namespace invalidation and
+  bounded artifact/loader ownership; measure repeated-eval applications.
+- Complete retired executable/proof, Error/interface and declaration scope graphs
+  after dynamic type replacement. Native struct and named-union storage, including
+  recursive graphs and source-backed carriers, now survive checked extensions. Complete fully dynamic typing, remaining generic callable exports,
+  relative namespace routing and value/type/callable interchange. Preserve the
+  exact replacement/private/method reference differences. Complete unknown-receiver
+  method/UFCS calls, general simple indexed writes, runtime-dependent operator overload
+  selection and remaining comparison contexts. Stored reads, nominal indexed updates
+  and callable/partial values now use checked producer-owned native bridges.
+- Align Go Future !T postfix propagation with §12.3, preserving handles inside
+  indexed/optional/results while observing a task that itself produces a result.
+  Align comparison value views with §12.3 as well; retain the separate dynamic
+  incompatible-result validation-order difference.
+
+- Complete remaining mutable nominal representation conversions, equivalent
+  callable generic/overloaded contexts and runtime publication. Complete shared
+  planning for initial carrier kinds, named union
+  identity, polymorphic callable families, type-growing dependency cycles and
+  unsuffixed numeric writes across widths. Complete heterogeneous callable
+  argument contracts, partial values and joined captured proof contexts.
+  Complete generic/overloaded/method/operator/indexer placeholder contexts and
+  unconstrained callable inference. Preserve annotations and exact flow values.
+
+- Complete general JVM method splitting, constant-pool/name limits and resource
+  diagnostics beyond the checked code/local/stack bounds. Preserve original
+  large-source failures and the new cached literal/digest controls.
+
+- Extend qualified native-speed coverage beyond the checked small signed-i64
+  indexed loops, interface-return and generic-slot rows, and the four refreshed
+  call controls. Broaden safe key/storage shapes
+  and profile remaining native misses without delaying stores or dropping
+  numeric, error or scheduler behavior. Preserve compiler-scoped qualification
+  for older interface, adapter and union records; other means remain unqualified.
+
+- Continue language completeness while the host is busy. Before another float
+  optimization, obtain profiling of the actual argument-specialized
+  body and separate conversion, reduction-guard, inlining and loop-shape costs.
+  Four conversion variants are unselected; do not infer a win from partial or
+  concurrent timing. See `v12/design/graalvm-float-conversion-trials.md`.
+
+- Review deferred implicit accesses and shorthand receiver storage in the
+  normative audit. Current explicit named-parameter rebinding is corrected.
+
+- Review the repository wrapper's stale compiled static-boundary census input
+  digest. The performance selection report is fixed with all 23 closures
+  invalidated, without advancing historical snapshots or measurements.
+
+- Extend local type inference and native union/flow storage to captured cells,
+  conditional writes, inferred early returns and heterogeneous callable rebinding.
+  Retain exact evidence for still-unresolved captured/callable contexts.
+  Inspect actual argument-specialized bodies when profiling the float
+  miss; retain every earlier benchmark input and oracle.
+
+- Complete nominal conversion when source and consumer representations differ;
+  extend declaration identity to runtime generations and independently relocated
+  packages. Materialize checked first-use generic slots and blanket proofs, and
+  review namespace ownership and atomic publication.
+
+- Complete heterogeneous callable/value/union/arity dispatch, dynamic nominal
+  interchange, namespace/protocol scope and remaining checker omissions.
+  Preserve reference member Error/narrowing/Display probes, namespace-local
+  Apply and canonical-import preload failures, and static Array lookup gaps.
+  Checked field reads and foreign bridges do not establish a complete dynamic
+  ABI. Obtain the final compiler's qualified 71-row window and profile retained
+  misses. Current handoff: `v12/design/graalvm-foreign-interface-bridges.md`.
+
+- In progress: evaluate two-arm await selection with separate predicate and
+  commit profiles, preserving every protocol effect. The primitive-mask trial
+  regressed and remains unselected; both new variants pass focused checks and
+  remain isolated pending a paired warmed comparison. See
+  `v12/design/graalvm-small-await-snapshots.md`.
+- In progress: validate general void self-call backedges for recursive code,
+  preserving argument effects, local lifetime, handlers/captures and scheduler
+  progress. The second candidate passes broader validation and changes only
+  quicksort across 390 JAR payloads. Scratch-initialization variants pass focused
+  checks. Contended diagnostics show no reliable gain; qualifying windows were
+  unavailable and all variants remain unselected. See
+  `v12/design/graalvm-void-self-tail-calls.md`.
+
+- Complete callable specificity and static/generic method inference through
+  the shared target matcher, runtime-polymorphic overload dispatch/values,
+  unresolved/type-qualified and null-safe partial targets, and all
+  visibility/coherence rules. Reconcile the
+  pending non-callable-field collision policy. The approved inherent-method
+  tie-break remains part of the callable contract. Complete transparent cyclic/expanding union
+  graphs, full outcome/shorthand interchange and truthiness, arbitrary value
+  control-transfer contexts, unresolved/forward captures, and mixed interface
+  Error detection. Complete remaining source/kernel ABI
+  and await kernel exports. Keep
+  preceding compilers/evidence immutable and capture the selected pinned
+  stdlib cache as well as canonical reference sources.
+- Inventory every v12 semantic surface against JVM tests. Audit Graal-only
+  examples against the spec; use the Go compiler as an output oracle where
+  it implements the specified behavior.
+- Complete primitive numeric types and boundary shape validation. Current
+  lowering has native `f32`/`f64`, narrow integer carriers, and native long pairs
+  for 128-bit integers.
+  Finish remaining numeric/context/helper rules, wide array storage, ranges,
+  general contextual widening, and primitive interface proof coverage.
+- Complete dynamic namespace operations, value/callable/type interchange,
+  compiled-to-dynamic callbacks, class identity, redefinition, and
+  recoverable errors without losing JIT visibility of stable targets.
+- Finish remaining imported declaration graphs, contextual/flow typing, newly
+  introduced pattern bindings after failed matches, recursive return
+  inference, and control-transfer/cleanup paths. Preserve source errors and
+  the ensure-error fixture's recorded missing stderr oracle.
+- Complete general interfaces and stdlib/kernel source lowering, Awaitable
+  registration/wakers/callback captures/result types, open/safe/partial spawned targets, custom
+  error details/identity, cancellation/flush races, and blocking host calls.
+- Profile the preserved historical misses in channel handoff, floating
+  arithmetic, result processing and dispatch, plus the nullable field loop's
+  remaining CPU cost. Establish fresh results for the current compiler.
+  Keep the optional deterministic fixture executor distinct from production
+  scheduling; three serial-order fixtures remain recorded mismatches.
+- Integrate a representative verified Graal-vs-native-Go performance corpus,
+  covering arithmetic, collections, text, nominal/generic dispatch,
+  closures, dynamic code/redefinition, and concurrent applications. Expand
+  support through shared language mechanisms when a workload is blocked.
+- Keep source files below 1,000 lines and individual tests below one minute;
+  split parity groups further as conformance coverage grows.
+
+Select subsequent implementation from concrete conformance failures and
+measured generated-code/runtime costs. Profile stable hot paths, allocations,
+JIT compilation/inlining, and invalidation before adding optimizations.
+
+The executable inventory is `v12/graal/check_conformance.py`. The current
+compatibility result and timing disposition are stated above. The adjacent
+source manifest binds corpus, benchmark inputs, controls and compiler identities.
+Preserve older windows and experiments as historical records; their scores do
+not establish this compiler's performance.
+
+## Existing runtimes and historical evidence
+
+The Go tree-walker and compiler remain semantic comparison tools. Keep
+existing behavior green and preserve all unrelated changes. The earlier
+compiled/bytecode performance records and scoreboards remain historical
+measurements for those implementations, not JVM performance evidence.
+
+The previous roadmap is retained in
+`v12/design/semantic-bytecode-handoff-2026-09-14.md`. It records the rejected
+MoveValue and other bytecode experiments and the inherited repository-wrapper
+census/hash mismatch. Do not erase or manufacture historical evidence to make
+that wrapper pass. Validate the changed JVM package directly while reporting
+any unresolved broader gate accurately.
+
+WASM, new language syntax, unrelated Go/bytecode optimization, broad stdlib
+redesign, and archival v10/v11 work remain deferred.
+
+## Guardrails and handoff
+
+- The v12 spec and canonical Go AST are authoritative. Share frontend syntax
+  and semantic contracts; report implementation mismatches as bugs.
+- Use general primitive/kernel and nominal lowering. Never special-case
+  named containers, application names, benchmark inputs, or expected results.
+- Runtime-defined code must preserve late binding and whole-symbol atomic
+  replacement. Unsupported boundary shapes must report errors, not execute
+  stale targets or silently fall back to the old interpreter.
+- Use repeatable verifier-backed comparisons against semantically equivalent
+  native Go, with source/settings/artifact identities and raw samples.
+- Put large build/profile workspaces under disk-backed `/var/tmp/able-work/`
+  and delete them when the job finishes. Raw samples/logs stay out of the repo;
+  commit summaries only (see AGENTS.md "Workspace & Repository Hygiene").
+- Update logs/design records after each tranche. Remove completed tasks here.
+  State what comes next, why it matters, and what it entails.

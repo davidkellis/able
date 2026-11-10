@@ -1,0 +1,628 @@
+{
+  "schema": 1,
+  "date": "2026-11-04",
+  "scope": "Checked native field mutation through open/retained values and preservation of open Error completion conversions",
+  "compiler": "/var/tmp/able-graal-retained-values-vp6s1cio/compiler5",
+  "compiler_sha256": "b011e3bd19d6c2352060c0e17d8396f4e15f4ccfe26287fc84c4f4b0e7af98d0",
+  "cold_compiler_sha256": "b011e3bd19d6c2352060c0e17d8396f4e15f4ccfe26287fc84c4f4b0e7af98d0",
+  "identical_cold_rebuild": true,
+  "preceding_checkpoint": "v12/docs/graal-dynamic-package-routing-2026-11-04.json",
+  "full_spec_conformance_established": false,
+  "universal_warmed_target_established": false,
+  "semantic_changes": [
+    "Generate producer-owned checked native field setters for all nominal layouts.",
+    "Preserve RHS-before-receiver single evaluation, contextual integer constants, converted assignment results, aliasing and raw Future handle distinctions.",
+    "Inventory compiler-generated projection helpers in the existing identical-image/dependency proof; Program dependencies remain rejected.",
+    "Propagate bottom control flow from an open field assignment RHS before evaluating its address.",
+    "Preserve actual Error before admitted discard-to-void completion conversion, including aliases and explicit Error|void contracts. Existing non-Error acceptance paths remain unchanged."
+  ],
+  "tests": {
+    "jvm": {
+      "files": [
+        "/var/tmp/able-graal-retained-values-vp6s1cio/jvm3-0.jsonl",
+        "/var/tmp/able-graal-retained-values-vp6s1cio/jvm3-1.jsonl",
+        "/var/tmp/able-graal-retained-values-vp6s1cio/jvm3-2.jsonl",
+        "/var/tmp/able-graal-retained-values-vp6s1cio/jvm3-3.jsonl"
+      ],
+      "counts": {
+        "pass": 2885,
+        "skip": 2
+      },
+      "max_leaf_seconds": 23.21,
+      "failures": [],
+      "roots": 1276
+    },
+    "go_tree": {
+      "files": [
+        "/var/tmp/able-graal-retained-values-vp6s1cio/go-tree1.jsonl"
+      ],
+      "counts": {
+        "pass": 3212,
+        "skip": 3
+      },
+      "max_leaf_seconds": 44.29,
+      "failures": [],
+      "combined_with_late_fixtures": {
+        "pass": 3214,
+        "skip": 3
+      }
+    },
+    "go_bytecode": {
+      "files": [
+        "/var/tmp/able-graal-retained-values-vp6s1cio/go-bytecode1.jsonl"
+      ],
+      "counts": {
+        "pass": 3212,
+        "skip": 3
+      },
+      "max_leaf_seconds": 45.77,
+      "failures": [],
+      "combined_with_late_fixtures": {
+        "pass": 3214,
+        "skip": 3
+      }
+    },
+    "frontends": {
+      "files": [
+        "/var/tmp/able-graal-retained-values-vp6s1cio/frontends1.jsonl"
+      ],
+      "counts": {
+        "pass": 828,
+        "skip": 1
+      },
+      "max_leaf_seconds": 0.01,
+      "failures": [],
+      "package_counts": {
+        "able/interpreter-go/pkg/parser": {
+          "pass": 309,
+          "skip": 1
+        },
+        "able/interpreter-go/pkg/driver": {
+          "pass": 39
+        },
+        "able/interpreter-go/internal/dynpackage": {
+          "pass": 7
+        },
+        "able/interpreter-go/pkg/typechecker": {
+          "pass": 473
+        }
+      }
+    },
+    "late_go_tree_fixtures": {
+      "files": [
+        "/var/tmp/able-graal-retained-values-vp6s1cio/go-fixture2.jsonl"
+      ],
+      "counts": {
+        "pass": 4
+      },
+      "max_leaf_seconds": 0.07,
+      "failures": []
+    },
+    "late_go_bytecode_fixtures": {
+      "files": [
+        "/var/tmp/able-graal-retained-values-vp6s1cio/go-fixture-bytecode2.jsonl"
+      ],
+      "counts": {
+        "pass": 4
+      },
+      "max_leaf_seconds": 0.08,
+      "failures": []
+    }
+  },
+  "go_coverage_note": "Full runs precede the second new fixture. Late replays cover both new fixtures; union with full runs is 3214 distinct passing leaves per mode, not 3216. Bytecode explicitly uses --exec-mode=bytecode.",
+  "vet": {
+    "passed": true,
+    "log": "/var/tmp/able-graal-retained-values-vp6s1cio/vet5.log"
+  },
+  "root_wrapper": {
+    "passed": false,
+    "historical_spec_fingerprint_failures": 3,
+    "log": "/var/tmp/able-graal-retained-values-vp6s1cio/root-wrapper1.log",
+    "historical_evidence_rebased": false
+  },
+  "native_go_compiler_baseline": {
+    "known_failures": 4,
+    "audit_repeated_this_checkpoint": false,
+    "record": "v12/docs/graal-completion-void-2026-11-04.json",
+    "native_go_compiler_code_changed_by_this_checkpoint": false
+  },
+  "corpus": {
+    "report": "/var/tmp/able-graal-retained-values-vp6s1cio/conformance2-final.json",
+    "fixtures": 498,
+    "counts": {
+      "pass": 479,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "numbered_headings": 227,
+    "full_spec_conformance_established": false,
+    "nonpasses": [
+      {
+        "fixture": "exec/04_01_hkt_static_boundary_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "exec_04_01_hkt_static_boundary_diag.exec_04_01_hkt_static_boundary_diag:4: field values: type _ is not lowered yet\n"
+      },
+      {
+        "fixture": "exec/04_03_type_expression_arity_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "exec_04_03_type_expression_arity_diag.exec_04_03_type_expression_arity_diag:6: main must be public, non-generic, and take no parameters\n"
+      },
+      {
+        "fixture": "exec/04_03_type_expression_associativity_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "exec_04_03_type_expression_associativity_diag.exec_04_03_type_expression_associativity_diag:6: main must be public, non-generic, and take no parameters\n"
+      },
+      {
+        "fixture": "exec/04_05_02_struct_named_update_mutation_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "v12/fixtures/exec/04_05_02_struct_named_update_mutation_diag/main.able:10: functional update source must be same struct type\n"
+      },
+      {
+        "fixture": "exec/06_01_literals_explicit_suffix_mismatch_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "wrote /var/tmp/able-graal-conformance-ymr6q8ty/06_01_literals_explicit_suffix_mismatch_diag.jar\n"
+      },
+      {
+        "fixture": "exec/06_01_literals_numeric_contextual_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "v12/fixtures/exec/06_01_literals_numeric_contextual_diag/main.able:6: literal 300 does not fit in u8\n"
+      },
+      {
+        "fixture": "exec/07_07_overload_resolution_runtime",
+        "status": "compile_error",
+        "diagnostic": "v12/fixtures/exec/07_07_overload_resolution_runtime/main.able:33: Ambiguous overload for collide\n"
+      },
+      {
+        "fixture": "exec/07_11_invariant_type_arguments_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "v12/fixtures/exec/07_11_invariant_type_arguments_diag/main.able:7: value does not match Lable/prog/Array_i32; (got Lable/prog/Array_i8;)\n"
+      },
+      {
+        "fixture": "exec/07_12_callable_signature_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "v12/fixtures/exec/07_12_callable_signature_diag/main.able:8: value does not match Lable/prog/Fn1_i32_i32; (got Lable/prog/Fn1_i8_i8;)\n"
+      },
+      {
+        "fixture": "exec/07_15_local_lambda_conflicting_constraints_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "07_15_local_lambda_conflicting_constraints_diag.exec_07_15_local_lambda_conflicting_constraints_diag:9: typechecker: local lambda 'callback' has conflicting callable constraints fn(i32) -> i32 and fn(i64) -> i64\n"
+      },
+      {
+        "fixture": "exec/09_05_method_set_generics_where",
+        "status": "compile_error",
+        "diagnostic": "Z does not implement able/prog/I_Show\n"
+      },
+      {
+        "fixture": "exec/10_17_interface_overload_dispatch",
+        "status": "compile_error",
+        "diagnostic": "10_17_interface_overload_dispatch.exec_10_17_interface_overload_dispatch:5: duplicate method format\n"
+      },
+      {
+        "fixture": "exec/11_01_return_statement_type_enforcement",
+        "status": "compile_error",
+        "diagnostic": "v12/fixtures/exec/11_01_return_statement_type_enforcement/main.able:17: return needs a value\n"
+      },
+      {
+        "fixture": "exec/11_01_return_statement_typecheck_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "v12/fixtures/exec/11_01_return_statement_typecheck_diag/main.able:7: return needs a value\n"
+      },
+      {
+        "fixture": "exec/12_05_concurrency_channel_ping_pong",
+        "status": "compile_error",
+        "diagnostic": "v12/fixtures/exec/12_05_concurrency_channel_ping_pong/main.able:23: this method call is not lowered yet\n"
+      },
+      {
+        "fixture": "exec/12_06_await_fairness_cancellation",
+        "status": "compile_error",
+        "diagnostic": "v12/fixtures/exec/12_06_await_fairness_cancellation/main.able:15: value does not match J (got i64)\n"
+      },
+      {
+        "fixture": "exec/12_08_blocking_io_concurrency",
+        "status": "compile_error",
+        "diagnostic": "v12/fixtures/exec/12_08_blocking_io_concurrency/main.able:78: unknown function pipe_reader\n"
+      },
+      {
+        "fixture": "exec/14_02_hash_eq_float",
+        "status": "compile_error",
+        "diagnostic": "type K is not lowered yet\n"
+      },
+      {
+        "fixture": "exec/16_01_host_interop_inline_extern",
+        "status": "compile_error",
+        "diagnostic": "v12/fixtures/exec/16_01_host_interop_inline_extern/main.able:8: unknown function now_nanos\n"
+      }
+    ]
+  },
+  "checksums": {
+    "complete": true,
+    "compiler_sha256": "b011e3bd19d6c2352060c0e17d8396f4e15f4ccfe26287fc84c4f4b0e7af98d0",
+    "workloads": 122,
+    "counts": {
+      "pass": 122,
+      "failed": 0
+    },
+    "checksums": {
+      "warmup": 244,
+      "sample": 1220
+    },
+    "preceding_inputs_unchanged": 318,
+    "inputs": 318,
+    "report": "/var/tmp/able-graal-retained-values-vp6s1cio/smokes122-2.json",
+    "original_execution_report": "/var/tmp/able-graal-retained-values-vp6s1cio/smokes222-1.json"
+  },
+  "performance": [
+    {
+      "compiler_sha256": {
+        "trial": "b011e3bd19d6c2352060c0e17d8396f4e15f4ccfe26287fc84c4f4b0e7af98d0"
+      },
+      "workload": "dynamic_field_writes",
+      "iterations": 10000,
+      "expected_checksum": 10000,
+      "checksums": {
+        "warmup": 100500,
+        "sample": 1000
+      },
+      "mean_ns": {
+        "go": 32796.144,
+        "trial": 9308.464
+      },
+      "comparisons": {
+        "trial_to_go": {
+          "ratio_of_means": 0.28382800124307295,
+          "paired_cohort_ratios": [
+            0.3550401980662325,
+            0.3994912583642508,
+            0.3188320605208815,
+            0.39456059450925407,
+            0.15221968874195332
+          ],
+          "paired_ratio_mean": 0.32402876004051445,
+          "paired_ratio_descriptive_95pct_t_interval": [
+            0.19804972371202006,
+            0.45000779636900884
+          ]
+        }
+      },
+      "quiet_admitted": false,
+      "admission_policy": "normal_host",
+      "user_instruction": "the timings are not that sensitive, just continue as normal.",
+      "observed_build_test_interference": true,
+      "no_jvm_compilation_or_invalidation_in_timed_phase": {
+        "trial": true
+      },
+      "measurement_status": "normal_host",
+      "warmups_by_implementation": {
+        "go": 100,
+        "trial": 20000
+      },
+      "target_all_cohorts_met": true,
+      "target_mean_met": true,
+      "target_upper_interval_met": true,
+      "full_spec_conformance_established": false,
+      "universal_warmed_target_established": false,
+      "review": "/var/tmp/able-graal-retained-values-vp6s1cio/qualification3/timing1-dynamic_field_writes/review-normal1.json",
+      "compiled_before_timing_proof": "/var/tmp/able-graal-retained-values-vp6s1cio/qualification3/timing1-dynamic_field_writes/compiled-before5.json",
+      "jit_clean_phases": 5,
+      "review_sha256": "c3b4efe9bd237fc039d4a0ca98d648941d49c52b6236cd067cf8cb5ceb261dfe"
+    },
+    {
+      "compiler_sha256": {
+        "trial": "b011e3bd19d6c2352060c0e17d8396f4e15f4ccfe26287fc84c4f4b0e7af98d0"
+      },
+      "workload": "dynamic_result_propagation",
+      "iterations": 64,
+      "expected_checksum": 4096,
+      "checksums": {
+        "warmup": 1000500,
+        "sample": 100000
+      },
+      "mean_ns": {
+        "go": 134.40192,
+        "trial": 160.8332
+      },
+      "comparisons": {
+        "trial_to_go": {
+          "ratio_of_means": 1.1966585001166652,
+          "paired_cohort_ratios": [
+            0.8340006352375334,
+            0.35777301156509045,
+            0.777441344399041,
+            4.87170192302583,
+            0.7416686953126794
+          ],
+          "paired_ratio_mean": 1.516517121908035,
+          "paired_ratio_descriptive_95pct_t_interval": [
+            -0.8239787408867001,
+            3.85701298470277
+          ]
+        }
+      },
+      "quiet_admitted": false,
+      "admission_policy": "normal_host",
+      "user_instruction": "the timings are not that sensitive, just continue as normal.",
+      "observed_build_test_interference": true,
+      "no_jvm_compilation_or_invalidation_in_timed_phase": {
+        "trial": true
+      },
+      "measurement_status": "normal_host",
+      "warmups_by_implementation": {
+        "go": 100,
+        "trial": 200000
+      },
+      "target_all_cohorts_met": false,
+      "target_mean_met": false,
+      "target_upper_interval_met": false,
+      "full_spec_conformance_established": false,
+      "universal_warmed_target_established": false,
+      "review": "/var/tmp/able-graal-retained-values-vp6s1cio/qualification3/timing1-dynamic_result_propagation/review-normal1.json",
+      "compiled_before_timing_proof": "/var/tmp/able-graal-retained-values-vp6s1cio/qualification3/timing1-dynamic_result_propagation/compiled-before5.json",
+      "jit_clean_phases": 5,
+      "review_sha256": "aba3fe994d680988ede475bc0566cd4c57744aa542219be79ab5d95ad9e544b2"
+    },
+    {
+      "compiler_sha256": {
+        "trial": "b011e3bd19d6c2352060c0e17d8396f4e15f4ccfe26287fc84c4f4b0e7af98d0"
+      },
+      "workload": "wrapped_await",
+      "iterations": 1000,
+      "expected_checksum": 506500,
+      "checksums": {
+        "warmup": 250500,
+        "sample": 100000
+      },
+      "mean_ns": {
+        "go": 119147.11898,
+        "trial": 77493.0022
+      },
+      "comparisons": {
+        "trial_to_go": {
+          "ratio_of_means": 0.6503976165215372,
+          "paired_cohort_ratios": [
+            1.072419232698518,
+            0.3369295487037024,
+            0.4936869140222028,
+            0.946214031427908,
+            1.1956121811605795
+          ],
+          "paired_ratio_mean": 0.8089723816025822,
+          "paired_ratio_descriptive_95pct_t_interval": [
+            0.34440117473504167,
+            1.2735435884701227
+          ]
+        }
+      },
+      "quiet_admitted": false,
+      "admission_policy": "normal_host",
+      "user_instruction": "the timings are not that sensitive, just continue as normal.",
+      "observed_build_test_interference": true,
+      "no_jvm_compilation_or_invalidation_in_timed_phase": {
+        "trial": true
+      },
+      "measurement_status": "normal_host",
+      "warmups_by_implementation": {
+        "go": 100,
+        "trial": 50000
+      },
+      "target_all_cohorts_met": false,
+      "target_mean_met": true,
+      "target_upper_interval_met": false,
+      "full_spec_conformance_established": false,
+      "universal_warmed_target_established": false,
+      "review": "/var/tmp/able-graal-retained-values-vp6s1cio/qualification3/timing1-wrapped_await/review-normal1.json",
+      "compiled_before_timing_proof": "/var/tmp/able-graal-retained-values-vp6s1cio/qualification3/timing1-wrapped_await/compiled-before5.json",
+      "jit_clean_phases": 5,
+      "review_sha256": "f7f88da3f812dcdc8e649f24799a036177328456111429f3f507699ebfad4257"
+    }
+  ],
+  "performance_qualifications": {
+    "qualified": 1,
+    "windows": 3,
+    "mean_ratios_meet_limit": 2,
+    "jit_clean_phases": 15,
+    "total_phases": 15,
+    "checksums": {
+      "warmup": 1351500,
+      "sample": 201000
+    },
+    "scope": "Only the final field-write row qualifies. All failed cohorts, intervals and earlier compiler windows remain visible."
+  },
+  "earlier_timing": [
+    {
+      "compiler_sha256": {
+        "trial": "e6970087e43ce4889ff3ac369bd0eac93a4daf8faaf8abc42cc2620683af195c"
+      },
+      "workload": "dynamic_field_writes",
+      "comparisons": {
+        "trial_to_go": {
+          "ratio_of_means": 0.32783042388815664,
+          "paired_cohort_ratios": [
+            0.1993870189727111,
+            0.27696044314114854,
+            0.40873601212682764,
+            0.39035038670379363,
+            0.35395491157549297
+          ],
+          "paired_ratio_mean": 0.32587775450399475,
+          "paired_ratio_descriptive_95pct_t_interval": [
+            0.21798267668715737,
+            0.43377283232083214
+          ]
+        }
+      },
+      "jit_clean": {
+        "trial": true
+      },
+      "target_all_cohorts_met": true,
+      "target_upper_interval_met": true,
+      "review": "/var/tmp/able-graal-retained-values-vp6s1cio/qualification1/timing1-dynamic_field_writes/review-normal1.json",
+      "transfers_to_final_compiler": false
+    },
+    {
+      "compiler_sha256": {
+        "trial": "e6970087e43ce4889ff3ac369bd0eac93a4daf8faaf8abc42cc2620683af195c"
+      },
+      "workload": "dynamic_result_propagation",
+      "comparisons": {
+        "trial_to_go": {
+          "ratio_of_means": 1.2286359104964808,
+          "paired_cohort_ratios": [
+            0.7744413784229753,
+            0.536004151958565,
+            3.068900221650691,
+            1.3000826267348302,
+            0.6697773153166018
+          ],
+          "paired_ratio_mean": 1.2698411388167326,
+          "paired_ratio_descriptive_95pct_t_interval": [
+            -0.02969272549856461,
+            2.5693750031320297
+          ]
+        }
+      },
+      "jit_clean": {
+        "trial": false
+      },
+      "target_all_cohorts_met": false,
+      "target_upper_interval_met": false,
+      "review": "/var/tmp/able-graal-retained-values-vp6s1cio/qualification2/timing1-dynamic_result_propagation/review-normal1.json",
+      "transfers_to_final_compiler": false
+    },
+    {
+      "compiler_sha256": {
+        "trial": "e6970087e43ce4889ff3ac369bd0eac93a4daf8faaf8abc42cc2620683af195c"
+      },
+      "workload": "wrapped_await",
+      "comparisons": {
+        "trial_to_go": {
+          "ratio_of_means": 0.38705939554729074,
+          "paired_cohort_ratios": [
+            0.5299607202023727,
+            0.28304527994840445,
+            0.3792799563494366,
+            0.5368542572459093,
+            0.3399546744477575
+          ],
+          "paired_ratio_mean": 0.4138189776387761,
+          "paired_ratio_descriptive_95pct_t_interval": [
+            0.271734926758193,
+            0.5559030285193592
+          ]
+        }
+      },
+      "jit_clean": {
+        "trial": true
+      },
+      "target_all_cohorts_met": true,
+      "target_upper_interval_met": true,
+      "review": "/var/tmp/able-graal-retained-values-vp6s1cio/qualification2/timing1-wrapped_await/review-normal1.json",
+      "transfers_to_final_compiler": false
+    }
+  ],
+  "diagnostic": {
+    "accepted_performance_evidence": false,
+    "report": "/var/tmp/able-graal-retained-values-vp6s1cio/propagation-profile1/analysis.json",
+    "status": "/var/tmp/able-graal-retained-values-vp6s1cio/propagation-profile1/status.json",
+    "finding": "Only byte arrays were sampled in the timed diagnostic phase; two GC pauses preceded it. Sampling cannot prove zero allocation or attribute the earlier scored long samples."
+  },
+  "input_guard": {
+    "source_manifest": "/var/tmp/able-graal-retained-values-vp6s1cio/source4.json",
+    "inputs": 5513,
+    "issues": [],
+    "changed_files": [
+      "/home/david/sync/projects/able/v12/fixtures/exec/06_10_dynamic_field_writes/main.able",
+      "/home/david/sync/projects/able/v12/fixtures/exec/06_10_dynamic_field_writes/manifest.json",
+      "/home/david/sync/projects/able/v12/fixtures/exec/11_05_open_completion_values/main.able",
+      "/home/david/sync/projects/able/v12/fixtures/exec/11_05_open_completion_values/manifest.json",
+      "/home/david/sync/projects/able/v12/fixtures/exec/coverage-index.json",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_field_writes.py",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_field_writes/dynamic_field_writes.able",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_field_writes/extension.able",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_field_writes/reference.go",
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/compile.go",
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/completion_projection.go",
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynamic_field_assign.go",
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynamic_field_writes_test.go",
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynruntime/FieldValue.java",
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynruntime/NominalFields.java",
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/flow_syntax.go",
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/foreign_nominal_metadata.go",
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_assignment_value.go",
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_field_assign.go",
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_result.go",
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_struct_generic.go",
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/nominal_field_assignment.go",
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/nominal_fields.go",
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/scan_field_context.go",
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/semantic_projection.go"
+    ],
+    "code_files": 18,
+    "python_adapter_syntax": "pass",
+    "compiler_sha256": "b011e3bd19d6c2352060c0e17d8396f4e15f4ccfe26287fc84c4f4b0e7af98d0",
+    "cold_compiler_sha256": "b011e3bd19d6c2352060c0e17d8396f4e15f4ccfe26287fc84c4f4b0e7af98d0"
+  },
+  "new_fixtures": [
+    "exec/06_10_dynamic_field_writes",
+    "exec/11_05_open_completion_values"
+  ],
+  "spec_source_changed_this_checkpoint": false,
+  "parser_or_ast_shape_changed": false,
+  "canonical_external_stdlib_changed_this_checkpoint": false,
+  "frozen_workspaces_modified_by_this_checkpoint": false,
+  "superseded_validation": {
+    "first_campaign": "/var/tmp/able-graal-retained-values-vp6s1cio/jvm-status1.json",
+    "setup_failures": "Seven roots initially lacked private sibling JDK tools; controls pass after links are completed. The final full campaign is fresh and passes without replay.",
+    "setup_replay": "/var/tmp/able-graal-retained-values-vp6s1cio/setup-replays2.jsonl",
+    "interrupted_campaign": "/var/tmp/able-graal-retained-values-vp6s1cio/validation2-stop.json",
+    "draft_failures": [
+      "focus1.jsonl",
+      "focus2.jsonl",
+      "focus3.jsonl",
+      "completion-focus1.jsonl",
+      "completion-focus2.jsonl",
+      "completion-focus3.jsonl"
+    ],
+    "final_campaign": "/var/tmp/able-graal-retained-values-vp6s1cio/jvm-status3.json"
+  },
+  "completion_before_fix_probe": {
+    "compiler": "/var/tmp/able-graal-retained-values-vp6s1cio/compiler3",
+    "output": "/var/tmp/able-graal-retained-values-vp6s1cio/completion-before3-run.log",
+    "failure_recognition": [
+      false,
+      false,
+      true
+    ],
+    "final_shared_fixture": "Shorthand, alias and explicit union all preserve Error; subsequent void replacement succeeds."
+  },
+  "remaining_work": [
+    "Direct .status() on an open Future-valued field observes the task and can block; explicit Future projection works.",
+    "Reconcile existing raised projection/write failures with section 5.3 returned assignment mismatch Errors while retaining RHS, receiver and Future exceptions.",
+    "General union-with-void coercion and differing existing non-Error acceptance paths; inferred/top-level propagation; user Error implementations for nil/void.",
+    "Qualified dynamic package headers under sections 6.10 and 13.2; prior maintainer question remains pending.",
+    "Generic dynamic exports, repeated-eval reuse, remaining callable/value flow and diagnostic/normative coverage.",
+    "All current representative performance qualification, unresolved measured misses and broader application/channel/IO/native-host concurrency."
+  ],
+  "concurrency": "General tasks retain virtual threads. Counter mutation does not qualify concurrent application throughput.",
+  "cleanup": {
+    "scope": "only this checkpoint private inactive rebuildable files",
+    "directories": [
+      "go-cache",
+      "cold-cache1",
+      "cold-cache5",
+      "extern-cache",
+      "tmp"
+    ],
+    "files": 29601,
+    "logical_bytes_removed": 3518741109,
+    "allocated_bytes_removed": 3622674432,
+    "filesystem_free_delta_bytes": 1572417536,
+    "own_env_active_processes": [],
+    "retained": "source snapshots, compilers, testmains, failure drafts, runtime classes, logs, profiles, qualification artifacts and checksums",
+    "inventory": "/var/tmp/able-graal-retained-values-vp6s1cio/cleanup-inventory5.json.gz"
+  },
+  "raw_evidence": "/var/tmp/able-graal-retained-values-vp6s1cio",
+  "evidence_seal": "/var/tmp/able-graal-retained-values-vp6s1cio/sealed-evidence5.json",
+  "spec_sha256": "085e97b23d2e430f5f08d0a393e18027b4f29dee942c7807e86269ea0232402f",
+  "publication_guard": "/var/tmp/able-graal-retained-values-vp6s1cio/publication-guard5.json",
+  "scoped_git_diff_check": "pass"
+}

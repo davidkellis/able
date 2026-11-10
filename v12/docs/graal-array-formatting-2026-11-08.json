@@ -1,0 +1,627 @@
+{
+  "date": "2026-11-08",
+  "scope": "Recursive concrete Array formatting, fixture-printer alignment, alias/Future regressions; two host-copy trials withdrawn",
+  "verified": true,
+  "workspace": "/var/tmp/able-graal-host-array-copy-08ded_1u",
+  "source": "/var/tmp/able-graal-host-array-copy-08ded_1u/source8.json",
+  "source_sha256": "6f3b4fb6b0943f6d3c0c61b885751fc3e2c3b609ccec9683ab0bbc091f19f4bc",
+  "source_inputs": 6034,
+  "actual_source_inputs": 6032,
+  "changed_paths": [
+    "able/v12/fixtures/exec/06_14_recursive_array_formatting/main.able",
+    "able/v12/fixtures/exec/06_14_recursive_array_formatting/manifest.json",
+    "able/v12/fixtures/exec/coverage-index.json",
+    "able/v12/interpreters/go/cmd/ablegraal/array_text_aliasing_test.go",
+    "able/v12/interpreters/go/cmd/ablegraal/array_text_test.go",
+    "able/v12/interpreters/go/cmd/ablegraal/compile.go",
+    "able/v12/interpreters/go/cmd/ablegraal/lower_array_text.go",
+    "able/v12/interpreters/go/cmd/ablegraal/lower_print.go",
+    "able/v12/interpreters/go/cmd/ablegraal/lower_text.go",
+    "able/v12/interpreters/go/pkg/interpreter/fixture_array_text.go",
+    "able/v12/interpreters/go/pkg/interpreter/fixtures_decode.go"
+  ],
+  "compiler": "/var/tmp/able-graal-host-array-copy-08ded_1u/compiler8",
+  "compiler_sha256": "4a745616a84b12aa3e4c2b24ec7e3c9c8a9155b71a08bc65a6eee94b0187d6d4",
+  "compiler_byte_identical_rebuild": true,
+  "checker": {
+    "complete": true,
+    "roots": 334,
+    "subtests": 217,
+    "skips": [],
+    "max_root_seconds": 0.01
+  },
+  "interpreter": {
+    "complete": true,
+    "roots": 520,
+    "subtests": 197,
+    "skips": [],
+    "max_root_seconds": 4.64
+  },
+  "jvm": {
+    "complete": true,
+    "roots": 243,
+    "subtests": 197,
+    "skips": [],
+    "max_root_seconds": 22.1
+  },
+  "additional_jvm_regression": {
+    "verified": true,
+    "roots": 1,
+    "subtests": 2,
+    "max_root_seconds": 1.34
+  },
+  "effective_selected_jvm_roots": 244,
+  "effective_selected_jvm_subtests": 199,
+  "retained_validation_scope": {
+    "source": "/var/tmp/able-graal-host-array-copy-08ded_1u/source7.json",
+    "source_sha256": "f50545b6463ccea0dba8b137e02cb0d89eed009da67997a1ddd28b82bd2cef20",
+    "production_prior_tests_and_all_fixtures_identical": true,
+    "added_test_only": {
+      "verified": true,
+      "prior_source": "/var/tmp/able-graal-host-array-copy-08ded_1u/source7.json",
+      "selected_source": "/var/tmp/able-graal-host-array-copy-08ded_1u/source8.json",
+      "all_production_and_prior_test_fixture_inputs_identical": true,
+      "added_test": "able/v12/interpreters/go/cmd/ablegraal/array_text_aliasing_test.go"
+    },
+    "scope": "Full checker, selected Go/JVM units, scoped vet, all AST and strict Go exec fixtures use source7. Source8 adds one separate regression file; its two new cases, rebuild, JVM corpus, strict diagnostics, app controls and actual-checkout tests are fresh."
+  },
+  "go_ast_fixtures": {
+    "fixtures": 183,
+    "modes": 2,
+    "typechecking": "warn, chosen by the unchanged AST harness",
+    "full_report": "/var/tmp/able-graal-host-array-copy-08ded_1u/ast-complete7.json"
+  },
+  "go_exec_fixtures": {
+    "fixtures": 543,
+    "modes": 2,
+    "harnesses_per_mode": 2,
+    "typechecking": "strict",
+    "fixture_pass_events": 2172
+  },
+  "actual_smoke": {
+    "verified": true,
+    "roots": [
+      {
+        "package": "cmd/ablegraal",
+        "root": "TestRecursiveArrayFormattingCarriers",
+        "seconds": 0.31
+      },
+      {
+        "package": "cmd/ablegraal",
+        "root": "TestArrayFormattingDisplayAndRaisedErrors",
+        "seconds": 0.3
+      },
+      {
+        "package": "cmd/ablegraal",
+        "root": "TestArrayFormattingSingleCarrier",
+        "seconds": 0.29
+      },
+      {
+        "package": "cmd/ablegraal",
+        "root": "TestRecursiveArrayFormattingSharedStrict",
+        "seconds": 0.31
+      },
+      {
+        "package": "cmd/ablegraal",
+        "root": "TestArrayFormattingAliasingAndFutureViews",
+        "seconds": 1.33
+      }
+    ],
+    "new_shared_fixture_passes": {
+      "treewalker": [
+        "TestExecFixtureParity/06_14_recursive_array_formatting",
+        "TestExecFixtures/06_14_recursive_array_formatting"
+      ],
+      "bytecode": [
+        "TestExecFixtureParity/06_14_recursive_array_formatting",
+        "TestExecFixtures/06_14_recursive_array_formatting"
+      ]
+    }
+  },
+  "compatibility": {
+    "verified": true,
+    "prior_fixtures": 542,
+    "all_prior_sources_oracles_and_statuses_preserved": true,
+    "added": {
+      "exec/06_14_recursive_array_formatting": "pass"
+    },
+    "current_counts": {
+      "pass": 524,
+      "compile_error": 9,
+      "diagnostic_unverified": 10
+    },
+    "fresh_runs_per_fixture": 1,
+    "full_v12_complete": false,
+    "application_target_complete": false
+  },
+  "strict_diagnostics": 10,
+  "catalog": {
+    "verified": true,
+    "parent_entries": 542,
+    "current_entries": 543,
+    "all_prior_entries_preserved": true,
+    "all_ids_unique_and_equal_manifest_paths": true,
+    "added": [
+      {
+        "id": "exec/06_14_recursive_array_formatting",
+        "status": "seeded",
+        "spec_sections": [
+          "6.12.0"
+        ],
+        "focus": "Recursive Array printing and interpolation across primitive, nested and nullable/result carriers."
+      }
+    ]
+  },
+  "production_go_print_control": {
+    "verified": true,
+    "rows": [
+      {
+        "mode": "treewalker",
+        "command": [
+          "/var/tmp/able-graal-host-array-copy-08ded_1u/able-reference0",
+          "--exec-mode=treewalker",
+          "run",
+          "/var/tmp/able-graal-host-array-copy-08ded_1u/stage7/able/v12/fixtures/exec/06_14_recursive_array_formatting/main.able"
+        ],
+        "exit": 0,
+        "stdout_matches": true
+      },
+      {
+        "mode": "bytecode",
+        "command": [
+          "/var/tmp/able-graal-host-array-copy-08ded_1u/able-reference0",
+          "--exec-mode=bytecode",
+          "run",
+          "/var/tmp/able-graal-host-array-copy-08ded_1u/stage7/able/v12/fixtures/exec/06_14_recursive_array_formatting/main.able"
+        ],
+        "exit": 0,
+        "stdout_matches": true
+      }
+    ],
+    "scope": "Unchanged production Go CLI already implements the new shared Array formatting oracle; only fixture-printer alignment is required."
+  },
+  "source_probes": {
+    "verified": true,
+    "rows": [
+      {
+        "name": "union_future",
+        "jvm_exit": 0,
+        "expected": "[1, 2]\ntext\n[[future]]\n7\n",
+        "jvm_stdout": "[1, 2]\ntext\n[[future]]\n7\n"
+      },
+      {
+        "name": "alias_effects",
+        "jvm_exit": 0,
+        "expected": "[1, 9]\n[1, 2]\n34\n",
+        "jvm_stdout": "[1, 9]\n[1, 2]\n34\n"
+      },
+      {
+        "name": "alias_effects",
+        "mode": "treewalker",
+        "exit": 0,
+        "stdout": "[1, 9]\n[1, 2]\n34\n"
+      },
+      {
+        "name": "alias_effects",
+        "mode": "bytecode",
+        "exit": 0,
+        "stdout": "[1, 9]\n[1, 2]\n34\n"
+      }
+    ]
+  },
+  "source_probe_inputs": [
+    {
+      "name": "union_future",
+      "entry": "/var/tmp/able-graal-host-array-copy-08ded_1u/format-probes7c/union_future/main.able",
+      "sha256": "ef42d6f79820db20e98defddb4001d6729aaac53ba4299d2eacb1b942d98f1ab",
+      "expected": "[1, 2]\ntext\n[[future]]\n7\n"
+    },
+    {
+      "name": "alias_effects",
+      "entry": "/var/tmp/able-graal-host-array-copy-08ded_1u/format-probes7c/alias_effects/main.able",
+      "sha256": "ea82a0ad8abb87291e41d70375a6ca7e5c8ef62188541f7d7af5729230ce7a9c",
+      "expected": "[1, 9]\n[1, 2]\n34\n"
+    }
+  ],
+  "baseline": {
+    "three_original_jvm_roots_reject_arrays": true,
+    "raw_results": "/var/tmp/able-graal-host-array-copy-08ded_1u/focused-status6.json",
+    "scope": "Read-only baseline overlay adds tests only; all three implementation controls fail on unsupported Array formatting and pass after the independent source6 change."
+  },
+  "app_controls": {
+    "complete": true,
+    "rows": [
+      {
+        "name": "pipe_stream",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-gvql2vmh/pipe_stream/main.able",
+        "entry_sha256": "a2073c5b0ed95f267efc7e1297c5d78b7c0fc78d74c106f571043c3daf79af89",
+        "parent_jar": "/var/tmp/able-graal-global-completions-d3g5jdxd/app-controls2/pipe_stream.jar",
+        "parent_jar_sha256": "5aaaadd837ffd5b12baaf18f7ae589defa50bb08dc878b24f3d01359a77b4b9f",
+        "current_jar": "/var/tmp/able-graal-host-array-copy-08ded_1u/app-format8/pipe_stream.jar",
+        "current_jar_sha256": "6b8ea6d7d56517f1abd78b65852082ea35ff97616a6ee2a3db7aa0b174af3737",
+        "class_files": 561,
+        "changed_classes": [],
+        "all_other_classes_equal_after_literal_compiler_path": true,
+        "smoke_samples": 5,
+        "ranked": false
+      },
+      {
+        "name": "channel_rendezvous",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-mlor7yjn/channel_rendezvous/main.able",
+        "entry_sha256": "1d2b5ba35045d7a0580af6187974387289864f7b05100606d3c087afd677d85e",
+        "parent_jar": "/var/tmp/able-graal-global-completions-d3g5jdxd/app-controls2/channel_rendezvous.jar",
+        "parent_jar_sha256": "da9fc0db09a33ccd4fc9ef42ad1e46434abf40d59f7c9d5915c701b31265d197",
+        "current_jar": "/var/tmp/able-graal-host-array-copy-08ded_1u/app-format8/channel_rendezvous.jar",
+        "current_jar_sha256": "b84e4d4c5fab9bcb541da3a50ba0fa7a812719d6a5d17483ec96d6fcfbfd0e6e",
+        "class_files": 391,
+        "changed_classes": [],
+        "all_other_classes_equal_after_literal_compiler_path": true,
+        "smoke_samples": 5,
+        "ranked": false
+      },
+      {
+        "name": "channel_buffered",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-0vzl33n2/channel_buffered/main.able",
+        "entry_sha256": "3fe2370ea601f3a56235bb535efbb15fdba7fbb5e94c49c9e8ed98630301b9aa",
+        "parent_jar": "/var/tmp/able-graal-global-completions-d3g5jdxd/app-controls2/channel_buffered.jar",
+        "parent_jar_sha256": "f7e66793151cae5d3b94bcb27431f701216e55322d1816a43f57cad8eb270255",
+        "current_jar": "/var/tmp/able-graal-host-array-copy-08ded_1u/app-format8/channel_buffered.jar",
+        "current_jar_sha256": "3369aea6d08f7a9dbb482a89da8f95ffca191fba164d2bf80de8b745daba2e11",
+        "class_files": 391,
+        "changed_classes": [],
+        "all_other_classes_equal_after_literal_compiler_path": true,
+        "smoke_samples": 5,
+        "ranked": false
+      }
+    ],
+    "scope": "Unranked checksum and class-fingerprint controls only. Older timings retain their own scope; no timing qualification is inherited."
+  },
+  "app_control_scope": "All 1343 application class instances match W13 after only literal compiler executable path normalization, with five checksum smokes/app. These are unranked controls and do not refresh timing qualifications.",
+  "host_copy_trials": {
+    "variants": [
+      {
+        "source": "/var/tmp/able-graal-host-array-copy-08ded_1u/source2.json",
+        "source_sha256": "dab9301cca5a1131e992d65fdaf02fde1815ac7be0a33f6fbfe37508cb14ae19",
+        "compiler": "/var/tmp/able-graal-host-array-copy-08ded_1u/compiler2",
+        "compiler_sha256": "608efb2ace9a65a3730cd73b3d0e4be4ecb01fadb85e43937d2ff19b0a1b557c",
+        "review": "/var/tmp/able-graal-host-array-copy-08ded_1u/qualification-pipe1/review1.json",
+        "effect": {
+          "phase": "completed source2 comparison",
+          "ratio_of_means": 0.9936367033695361,
+          "paired_cohort_ratios": [
+            1.0532957792403959,
+            1.0030937669114008,
+            1.0070344952429893,
+            0.9205554879042879,
+            0.9847767099420599
+          ],
+          "paired_descriptive_95pct_interval": [
+            0.9340498007760636,
+            1.05345269492039
+          ],
+          "all_cohorts_retained": true,
+          "reliable_gain_established": false
+        },
+        "mean_ns": {
+          "go": 104453.2356,
+          "base": 344253.8557,
+          "trial": 342063.2663
+        },
+        "native_reviews": {
+          "base": {
+            "ratio_of_means": 3.2957701474974703,
+            "paired_cohort_ratios": [
+              3.2017834147599338,
+              3.163403685001597,
+              3.204291146812972,
+              3.455891400757501,
+              3.4757520709873546
+            ],
+            "paired_descriptive_95pct_interval": [
+              3.111246608388613,
+              3.48920207893913
+            ],
+            "all_timed_phases_jit_clean": true,
+            "target_qualified": false
+          },
+          "trial": {
+            "ratio_of_means": 3.2747981844231164,
+            "paired_cohort_ratios": [
+              3.37242495680854,
+              3.1731905186496583,
+              3.2268317176423804,
+              3.181339794568554,
+              3.4228396890412283
+            ],
+            "paired_descriptive_95pct_interval": [
+              3.132661904476247,
+              3.417988766207898
+            ],
+            "all_timed_phases_jit_clean": true,
+            "target_qualified": false
+          }
+        },
+        "checksums": {
+          "warmup": 800500,
+          "sample": 60000
+        },
+        "selected": false
+      },
+      {
+        "source": "/var/tmp/able-graal-host-array-copy-08ded_1u/source5.json",
+        "source_sha256": "7125debf790197f0c114837bd8031f495fa0432dc7d78eb50d91ecc2bf40f638",
+        "compiler": "/var/tmp/able-graal-host-array-copy-08ded_1u/compiler5",
+        "compiler_sha256": "2d4fa09c072a6d37a4b4e902e950442e512d4354426e22dd29d15cc9e5306d18",
+        "review": "/var/tmp/able-graal-host-array-copy-08ded_1u/qualification-pipe2/review2.json",
+        "effect": {
+          "ratio_of_means": 0.9558043913869148,
+          "paired_cohort_ratios": [
+            1.0404057104923838,
+            0.8251118470785035,
+            0.9688505621781073,
+            0.9540895035252586,
+            0.9974199174391098
+          ],
+          "paired_descriptive_95pct_interval": [
+            0.8568126437013873,
+            1.057538372583958
+          ],
+          "all_cohorts_retained": true,
+          "reliable_gain_established": false
+        },
+        "mean_ns": {
+          "go": 102672.81255,
+          "base": 332865.15135,
+          "trial": 318153.9734
+        },
+        "native_reviews": {
+          "base": {
+            "ratio_of_means": 3.2419989584672186,
+            "paired_cohort_ratios": [
+              3.0879653609683384,
+              3.2012769287118608,
+              3.348955006213375,
+              3.3931418342011446,
+              3.1822366592938107
+            ],
+            "paired_descriptive_95pct_interval": [
+              3.0865942823871406,
+              3.3988360333682714
+            ],
+            "all_timed_phases_jit_clean": true,
+            "target_qualified": false
+          },
+          "trial": {
+            "ratio_of_means": 3.0987168413747717,
+            "paired_cohort_ratios": [
+              3.212736795354134,
+              2.641411519659242,
+              3.244636940479015,
+              3.2373610079837554,
+              3.1740262259845413
+            ],
+            "paired_descriptive_95pct_interval": [
+              2.780481843267296,
+              3.423587152516979
+            ],
+            "all_timed_phases_jit_clean": false,
+            "target_qualified": false
+          }
+        },
+        "checksums": {
+          "warmup": 800500,
+          "sample": 60000
+        },
+        "selected": false
+      }
+    ],
+    "selected": false,
+    "reason": "Neither variant demonstrates a reliable paired application gain; all are far above native-Go target. The second also has timed JIT activity. Complete checksums/cohorts and failures are retained.",
+    "production_host_copy_unchanged": true,
+    "selected_followup": "/var/tmp/able-graal-host-array-copy-08ded_1u/source7.json",
+    "full_v12_complete": false,
+    "application_target_complete": false
+  },
+  "clean_jit_windows": {
+    "1": {
+      "base": 5,
+      "trial": 5
+    },
+    "2": {
+      "base": 5,
+      "trial": 1
+    }
+  },
+  "latest_clean_pipe_baseline": {
+    "ratio": 3.2419989584672186,
+    "mean_ns": {
+      "go": 102672.81255,
+      "base": 332865.15135,
+      "trial": 318153.9734
+    },
+    "compiler": "/var/tmp/able-graal-host-array-copy-08ded_1u/compiler0",
+    "compiler_sha256": "9cf32d71a564ae0400110de62bb2b46b99f8dc1c757568d7b4da17165f82de92",
+    "review": "/var/tmp/able-graal-host-array-copy-08ded_1u/qualification-pipe2/review2.json",
+    "all_five_timed_windows_clean": true,
+    "target_qualified": false,
+    "scope": "Fresh baseline comparison retains its compiler/workload scope. The final formatting implementation is separately checked by class identity; no timing qualification transfers."
+  },
+  "native_reference": "Equivalent standalone handwritten Go using direct goroutines, os.Pipe and io.ReadAll, ordinary go build with GOFLAGS unset. Able-to-Go is not the performance baseline.",
+  "preserved_drafts": {
+    "source1": "The nested isolation draft attempted Array printing, exposing the independent normative compiler gap. Source2 checks scalar elements for the host-copy control.",
+    "source3": "A new unsigned-position test used untyped empty handler arrays; source4 uses explicitly typed elements. The source4 candidate then exposed character carriers marked unsigned; source5 excludes them and retains Unicode scalar checks.",
+    "artifact2": "The first admission check expected Program.class to change. The optimization changes only an existing host bridge body; corrected controls inspect that bridge and preserve the stable ABI.",
+    "checker_driver": "A copied controller accidentally invoked nonexistent test7json. The corrected controller invokes test2json; the failed setup log is retained.",
+    "ownership_observer": "The expanded default run encountered one opt-in observer skip. The resumed run explicitly configures the new fixture and owned output; the initial skip and the passed rerun remain preserved. Fifty-nine already-passed source7 roots are retained by their explicit pass events.",
+    "source_probes": "Initial alias-effect probes lacked the Array helper import and failed checking for len/size. The imported source is pinned and passes strict Graal plus both unchanged production Go modes.",
+    "source8_inventory": "gofmt finalized the sole new regression file after the initial inventory draft. The fingerprint was finalized and verified before any source8 build/test; the unconsumed draft and finalization record are preserved."
+  },
+  "wrapper": {
+    "log": "/var/tmp/able-graal-host-array-copy-08ded_1u/array-text-wrapper8.log",
+    "existing_failures": 3,
+    "cause": "Inherited BytecodeNativeHotTierBudgetTests spec-fingerprint/admission failures stop wrapper preflight; the independent scoped suites above pass."
+  },
+  "spec_sha256": "32448544d47765663823b4f6ab2be4fb01ba17d53c3adf58480657460f0d6e9a",
+  "canonical_stdlib": "All pinned canonical external stdlib inputs are unchanged; archived/frozen implementations and preceding evidence remain untouched.",
+  "resources": {
+    "completed_reports": 879,
+    "all_recorded_limits_verified": true,
+    "peak_observed_bytes": 1289846784,
+    "no_oom_observed": true,
+    "short_scopes_without_event_sample": 616,
+    "nonzero_or_cancelled_jobs": [
+      {
+        "report": "array-text-focused0-0-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "array-text-focused0-1-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "array-text-focused0-2-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "array-text-wrapper8-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "array-text7-checker-all-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "array-text7-extra-probes-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "array-text7-extra-probes-retry-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "array-text8-corpus8-0-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "array-text8-corpus8-10-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "array-text8-corpus8-11-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "array-text8-corpus8-2-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "array-text8-corpus8-3-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "array-text8-corpus8-4-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "array-text8-corpus8-6-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "array-text8-corpus8-8-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "array-text8-corpus8-9-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "host-array-artifacts2-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "host-array-focused0-3-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "host-array-focused30-4-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "host-array-focused44-0-resources.json",
+        "exit": 1,
+        "reason": null
+      }
+    ],
+    "host_reserve_bytes": 8589934592,
+    "scope_limit_bytes": 3221225472,
+    "swap_bytes": 0,
+    "full_report": "/var/tmp/able-graal-host-array-copy-08ded_1u/resources-summary8.json",
+    "full_report_sha256": "60c863f7343b54c81e8f73b8b0597a603d0ed39ed0589b344346a32b343830b6"
+  },
+  "cleanup": {
+    "paths": [
+      {
+        "path": "/var/tmp/able-graal-host-array-copy-08ded_1u/go-cache",
+        "files_removed": 5506,
+        "logical_bytes_removed": 1515449924,
+        "allocated_bytes_removed": 1535303680
+      },
+      {
+        "path": "/var/tmp/able-graal-host-array-copy-08ded_1u/runtime-cache",
+        "files_removed": 3,
+        "logical_bytes_removed": 386838,
+        "allocated_bytes_removed": 393216
+      },
+      {
+        "path": "/var/tmp/able-graal-host-array-copy-08ded_1u/extern-cache",
+        "files_removed": 70,
+        "logical_bytes_removed": 50627108,
+        "allocated_bytes_removed": 50810880
+      },
+      {
+        "path": "/var/tmp/able-graal-host-array-copy-08ded_1u/tmp",
+        "files_removed": 5016,
+        "logical_bytes_removed": 442583066,
+        "allocated_bytes_removed": 458989568
+      }
+    ],
+    "allocated_bytes_removed": 2045497344,
+    "logical_bytes_removed": 2009046936,
+    "fs_free_before_bytes": 161766588416,
+    "fs_free_after_bytes": 162137833472,
+    "fs_free_change_bytes": 371245056,
+    "scope": "Only owned rebuildable caches/tmp; source snapshots, binaries, raw benchmark records/JIT XML, oracles and unit logs are preserved."
+  },
+  "parent_sealed_files_verified": 26517,
+  "remaining": [
+    "Complete normative v12 acceptance, producer signatures/owners/dependencies/mixed generations and all representative native-Go workloads.",
+    "Shared generated formatter helpers are needed for recursive Array/nominal type graphs; the current implementation diagnoses formatting recursion/depth at 64 rather than overflowing the compiler stack.",
+    "Complete runtime-only/open FieldValue formatting, nominal fallback field rendering, and the remaining generic/interface/Error formatter and fixture-printer surfaces.",
+    "Audit actual argument-specialized append/copy loops and selected kernel effects, including existing scheduler polling. Prior JFR shows inlined push and 89/576 execution leaves in Futures.poll; this is attribution, not a new cost measurement or authorization to drop progress checks.",
+    "The numeric host-copy variants remain withdrawn. Another comparison would need sufficient IO poller warmup; the aggregate variant still compiled sun.nio.ch.Poller.pollerLoop in four of five timed windows after 80000 guest warmups.",
+    "Review the nine legacy raw JVM compile errors and ten default diagnostic cases against normative source/oracle and diagnostic-phase rules; raw counts are not nine proven missing features.",
+    "Helper-function async-context checking, other kernel/Able-to-Go completions, native/free specificity, broader Go alias/qualified-call gaps, native Array helper typing and canonical test discovery remain open.",
+    "General coercion into unions containing void, inferred/top-level propagation, and whether user nil/void may implement Error remain undecided."
+  ],
+  "full_v12_complete": false,
+  "application_target_complete": false
+}

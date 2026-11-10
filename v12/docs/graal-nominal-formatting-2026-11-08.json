@@ -1,0 +1,361 @@
+{
+  "date": "2026-11-08",
+  "scope": "General nominal fallback and finite composite formatter graphs; shared Go formatting parity; no performance optimization",
+  "verified": true,
+  "workspace": "/var/tmp/able-graal-nominal-format-astq0sh6",
+  "source": "/var/tmp/able-graal-nominal-format-astq0sh6/source5.json",
+  "source_sha256": "77e35e37d81b4307a04368986fc93bae53cae7a6f5559ba0d3b489556d54abfd",
+  "source_inputs": 6040,
+  "actual_source_inputs": 6038,
+  "changed_paths": [
+    "able/v12/fixtures/exec/06_15_nominal_recursive_formatting/main.able",
+    "able/v12/fixtures/exec/06_15_nominal_recursive_formatting/manifest.json",
+    "able/v12/fixtures/exec/coverage-index.json",
+    "able/v12/interpreters/go/cmd/ablegraal/compile.go",
+    "able/v12/interpreters/go/cmd/ablegraal/compile_function.go",
+    "able/v12/interpreters/go/cmd/ablegraal/lower_array_text.go",
+    "able/v12/interpreters/go/cmd/ablegraal/lower_composite_text.go",
+    "able/v12/interpreters/go/cmd/ablegraal/lower_text.go",
+    "able/v12/interpreters/go/cmd/ablegraal/nominal_text_test.go",
+    "able/v12/interpreters/go/pkg/interpreter/fixture_array_text.go",
+    "able/v12/interpreters/go/pkg/interpreter/interpreter_stringify.go",
+    "able/v12/interpreters/go/cmd/ablegraal/nominal_text_scope_test.go",
+    "able/v12/interpreters/go/cmd/able/runtime_utils.go"
+  ],
+  "compiler": "/var/tmp/able-graal-nominal-format-astq0sh6/compiler5",
+  "compiler_sha256": "f382a830247ad33cd86cc3ba8186edd628acbadb16ba3693655bc8cc5620e629",
+  "compiler_byte_identical_rebuild": true,
+  "checker": {
+    "complete": true,
+    "roots": 334,
+    "subtests": 217,
+    "skips": [],
+    "max_root_seconds": 0.01
+  },
+  "interpreter": {
+    "complete": true,
+    "roots": 520,
+    "subtests": 197,
+    "skips": [],
+    "max_root_seconds": 4.03
+  },
+  "jvm": {
+    "complete": true,
+    "roots": 250,
+    "subtests": 199,
+    "skips": [],
+    "max_root_seconds": 22.26
+  },
+  "final_focused_jvm": [
+    {
+      "root": "TestNominalFormattingPrivateFieldDictionaries",
+      "exit": 0,
+      "passed": true,
+      "max_root_seconds": 0.3
+    },
+    {
+      "root": "TestNominalFormattingRuntimeCompiledSource",
+      "exit": 0,
+      "passed": true,
+      "max_root_seconds": 1.85
+    },
+    {
+      "root": "TestNominalFallbackSortedRecursiveFields",
+      "exit": 0,
+      "passed": true,
+      "max_root_seconds": 0.3
+    },
+    {
+      "root": "TestNominalFallbackEffectsAndFailures",
+      "exit": 0,
+      "passed": true,
+      "max_root_seconds": 0.3
+    },
+    {
+      "root": "TestNominalFallbackCarriersAndSingleThread",
+      "exit": 0,
+      "passed": true,
+      "max_root_seconds": 0.31
+    },
+    {
+      "root": "TestCompositeFormattingDeepArrayGraph",
+      "exit": 0,
+      "passed": true,
+      "max_root_seconds": 0.36
+    },
+    {
+      "root": "TestCompositeFormattingScopes",
+      "exit": 0,
+      "passed": true,
+      "max_root_seconds": 0.46
+    },
+    {
+      "root": "TestNominalFormattingSharedStrict",
+      "exit": 0,
+      "passed": true,
+      "max_root_seconds": 0.3
+    }
+  ],
+  "effective_selected_jvm_roots": 252,
+  "effective_selected_jvm_subtests": 199,
+  "retained_validation_scope": {
+    "source": "source3",
+    "final_source": "source5",
+    "changed_prior_files": [
+      "able/v12/interpreters/go/pkg/interpreter/interpreter_stringify.go",
+      "able/v12/interpreters/go/cmd/able/runtime_utils.go",
+      "able/v12/interpreters/go/pkg/interpreter/fixture_array_text.go"
+    ],
+    "added_test": "cmd/ablegraal/nominal_text_scope_test.go",
+    "note": "All JVM backend/runtime and preceding test/fixture bytes are identical; final source5 Go roots, AST/exec fixtures, JVM corpus, strict diagnostics, focused regressions, production CLI and app controls are fresh."
+  },
+  "go_ast_fixtures": {
+    "fixtures": 183,
+    "modes": [
+      "treewalker",
+      "bytecode"
+    ],
+    "typechecking": "warn: unchanged AST harness"
+  },
+  "go_exec_fixtures": {
+    "fixtures": 544,
+    "modes": [
+      "treewalker",
+      "bytecode"
+    ],
+    "harnesses": [
+      "TestExecFixtures",
+      "TestExecFixtureParity"
+    ],
+    "explicit_fixture_passes": 2176,
+    "typechecking": "strict"
+  },
+  "actual_smoke": {
+    "verified": true,
+    "rows": [
+      {
+        "label": "jvm",
+        "exit": 0,
+        "passed": [
+          "TestNominalFormattingPrivateFieldDictionaries",
+          "TestNominalFormattingRuntimeCompiledSource",
+          "TestNominalFallbackSortedRecursiveFields",
+          "TestNominalFallbackEffectsAndFailures",
+          "TestNominalFallbackCarriersAndSingleThread",
+          "TestCompositeFormattingDeepArrayGraph",
+          "TestCompositeFormattingScopes",
+          "TestNominalFormattingSharedStrict"
+        ],
+        "max_root_seconds": 7.28
+      },
+      {
+        "label": "treewalker",
+        "exit": 0,
+        "passed": [
+          "TestExecFixtureParity/06_15_nominal_recursive_formatting",
+          "TestExecFixtureParity",
+          "TestExecFixtures/06_15_nominal_recursive_formatting",
+          "TestExecFixtures"
+        ],
+        "max_root_seconds": 0.1
+      },
+      {
+        "label": "bytecode",
+        "exit": 0,
+        "passed": [
+          "TestExecFixtureParity/06_15_nominal_recursive_formatting",
+          "TestExecFixtureParity",
+          "TestExecFixtures/06_15_nominal_recursive_formatting",
+          "TestExecFixtures"
+        ],
+        "max_root_seconds": 0.09
+      }
+    ]
+  },
+  "compatibility": {
+    "total": 544,
+    "counts": {
+      "pass": 525,
+      "compile_error": 9,
+      "diagnostic_unverified": 10
+    },
+    "preceding_sources_oracles_outcomes_preserved": 543,
+    "raw_report": "/var/tmp/able-graal-nominal-format-astq0sh6/corpus-complete5.json",
+    "raw_report_sha256": "bd2152c61fd90c94a32bbbcaaa16c4725fe2c0410e38eb34951a8bc5b845686f"
+  },
+  "strict_diagnostics": {
+    "verified": 10,
+    "raw_report": "/var/tmp/able-graal-nominal-format-astq0sh6/strict-diagnostics5.json"
+  },
+  "catalog": {
+    "entries": 544,
+    "preceding_entries_preserved": 543
+  },
+  "baseline_reproductions": {
+    "jvm_rejections": "/var/tmp/able-graal-nominal-format-astq0sh6/control1.json",
+    "production_go_before": "/var/tmp/able-graal-nominal-format-astq0sh6/go-control0.json",
+    "production_go_after": "/var/tmp/able-graal-nominal-format-astq0sh6/reference-nominal5.json"
+  },
+  "app_controls": {
+    "complete": true,
+    "rows": [
+      {
+        "name": "pipe_stream",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-gvql2vmh/pipe_stream/main.able",
+        "entry_sha256": "a2073c5b0ed95f267efc7e1297c5d78b7c0fc78d74c106f571043c3daf79af89",
+        "parent_jar": "/var/tmp/able-graal-global-completions-d3g5jdxd/app-controls2/pipe_stream.jar",
+        "parent_jar_sha256": "5aaaadd837ffd5b12baaf18f7ae589defa50bb08dc878b24f3d01359a77b4b9f",
+        "current_jar": "/var/tmp/able-graal-nominal-format-astq0sh6/app-format5/pipe_stream.jar",
+        "current_jar_sha256": "138f8ba4f0b89848f6bb365d2deafac9c3d390e652eae5f0d3f52676dd94dc94",
+        "class_files": 561,
+        "changed_classes": [],
+        "all_other_classes_equal_after_literal_compiler_path": true,
+        "smoke_samples": 5,
+        "ranked": false
+      },
+      {
+        "name": "channel_rendezvous",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-mlor7yjn/channel_rendezvous/main.able",
+        "entry_sha256": "1d2b5ba35045d7a0580af6187974387289864f7b05100606d3c087afd677d85e",
+        "parent_jar": "/var/tmp/able-graal-global-completions-d3g5jdxd/app-controls2/channel_rendezvous.jar",
+        "parent_jar_sha256": "da9fc0db09a33ccd4fc9ef42ad1e46434abf40d59f7c9d5915c701b31265d197",
+        "current_jar": "/var/tmp/able-graal-nominal-format-astq0sh6/app-format5/channel_rendezvous.jar",
+        "current_jar_sha256": "d445afa26f688cd6501eab38dd4eddaa9a1d104e73dd057cef88acf1d3d0cef1",
+        "class_files": 391,
+        "changed_classes": [],
+        "all_other_classes_equal_after_literal_compiler_path": true,
+        "smoke_samples": 5,
+        "ranked": false
+      },
+      {
+        "name": "channel_buffered",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-0vzl33n2/channel_buffered/main.able",
+        "entry_sha256": "3fe2370ea601f3a56235bb535efbb15fdba7fbb5e94c49c9e8ed98630301b9aa",
+        "parent_jar": "/var/tmp/able-graal-global-completions-d3g5jdxd/app-controls2/channel_buffered.jar",
+        "parent_jar_sha256": "f7e66793151cae5d3b94bcb27431f701216e55322d1816a43f57cad8eb270255",
+        "current_jar": "/var/tmp/able-graal-nominal-format-astq0sh6/app-format5/channel_buffered.jar",
+        "current_jar_sha256": "1d1e9127e5301915017fa129b0ba9618a01c18f34c4f207a69fbbb809d0a6fdf",
+        "class_files": 391,
+        "changed_classes": [],
+        "all_other_classes_equal_after_literal_compiler_path": true,
+        "smoke_samples": 5,
+        "ranked": false
+      }
+    ],
+    "scope": "Unranked checksum and class-fingerprint controls only. Older timings retain their own scope; no timing qualification is inherited."
+  },
+  "copy_loop_audit": {
+    "verified": true,
+    "source_sha256": "312734c4a9ed18cdba69628f93314a2ed624cacad94f870d476cf2078a7c4b03",
+    "rows": [
+      {
+        "lane": "jvm",
+        "exit": 0,
+        "stdout": "16\n",
+        "stderr": ""
+      },
+      {
+        "lane": "treewalker",
+        "exit": 0,
+        "stdout": "16\n",
+        "stderr": ""
+      },
+      {
+        "lane": "bytecode",
+        "exit": 0,
+        "stdout": "16\n",
+        "stderr": ""
+      }
+    ],
+    "scope": "Canonical source append of ten elements into an empty Array retains capacity 16. The native helper emitter instead chooses max(4,oldCapacity*2,total), inferred 10 here; it cannot substitute for this source body unchanged. No optimization applied."
+  },
+  "performance": {
+    "native_reference": "Equivalent handwritten standalone Go compiled by native Go; not Able-to-Go output",
+    "maximum_warmed_elapsed_ratio": 1.02,
+    "new_timing_qualification": false,
+    "latest_clean_pipe_baseline_ratio": 3.24199895847,
+    "baseline_scope": "/var/tmp/able-graal-host-array-copy-08ded_1u/qualification-pipe2/review2.json",
+    "note": "All 1343 application class instances unchanged after literal compiler-path normalization; fifteen checksum smokes are unranked and do not refresh older timing scopes."
+  },
+  "wrapper": {
+    "exit": 1,
+    "failures": [
+      "test_checked_artifacts_are_current (__main__.BytecodeNativeHotTierBudgetTests.test_checked_artifacts_are_current)",
+      "test_current_design_does_not_admit_a_prototype (__main__.BytecodeNativeHotTierBudgetTests.test_current_design_does_not_admit_a_prototype)",
+      "test_three_family_reach_without_backend_does_not_admit (__main__.BytecodeNativeHotTierBudgetTests.test_three_family_reach_without_backend_does_not_admit)"
+    ],
+    "inherited_exact_failure_names": true,
+    "reason": "Existing BytecodeNativeHotTierBudgetTests spec fingerprint/admission preflight; no frozen evidence changed.",
+    "raw_log": "/var/tmp/able-graal-nominal-format-astq0sh6/nominal-wrapper5.log"
+  },
+  "resources": {
+    "completed_reports": 138,
+    "all_recorded_limits_verified": true,
+    "peak_observed_bytes": 1401249792,
+    "no_oom_observed": true,
+    "short_scopes_without_event_sample": 6,
+    "limits": {
+      "memory.max": 3221225472,
+      "memory.high": 2147483648,
+      "memory.swap.max": 0,
+      "pids.max": 128
+    },
+    "host_reserve_bytes": 8589934592
+  },
+  "resources_record": "/var/tmp/able-graal-nominal-format-astq0sh6/resources-summary5.json",
+  "resources_sha256": "aff1dce47a569324abd4c453cc8d9a8526a068b541b8e5585f7691031c8b21f6",
+  "cleanup": {
+    "removed_owned_rebuildable_only": true,
+    "rows": [
+      {
+        "path": "/var/tmp/able-graal-nominal-format-astq0sh6/tmp",
+        "allocated_bytes": 461881344
+      },
+      {
+        "path": "/var/tmp/able-graal-nominal-format-astq0sh6/go-cache",
+        "allocated_bytes": 1186004992
+      },
+      {
+        "path": "/var/tmp/able-graal-nominal-format-astq0sh6/runtime-cache",
+        "allocated_bytes": 393216
+      },
+      {
+        "path": "/var/tmp/able-graal-nominal-format-astq0sh6/extern-cache",
+        "allocated_bytes": 50810880
+      },
+      {
+        "path": "/var/tmp/able-graal-nominal-format-astq0sh6/conformance-tmp1",
+        "allocated_bytes": 0
+      },
+      {
+        "path": "/var/tmp/able-graal-nominal-format-astq0sh6/strict-diagnostics-tmp1",
+        "allocated_bytes": 0
+      }
+    ],
+    "allocated_bytes": 1699090432,
+    "filesystem_free_change_bytes": 16211968,
+    "scope": "Only this workspace caches and temporary directories; source snapshots, binaries, raw reports and all prior sealed workspaces retained."
+  },
+  "parent_sealed_files_verified": 70619,
+  "preserved_drafts": {
+    "setup_collision": "nominal-setup0.log: bounded runner had already created tmp; setup1 resumes with idempotent directories",
+    "baseline_probe_isolation": "nominal-control0.log: separate mains must be in separate directories; control1 isolates them",
+    "nil_source_node": "source1/focused1 compiler panic fixed in source2 by guarding inherited source locations",
+    "test_quoting": "source4-unconsumed-draft.json and source4-finalization.json: test-only readability correction before its first build",
+    "singleton_parity": "nominal-artifacts4.log and source3 fixture batch 7 retain the original placeholder failure; final source5 corrects production/fixture Go formatting",
+    "standalone_control_outputs": "Source4 and source5 control scripts reused standalone stdout names. The original failure stdout remains in the source4 traceback; reference4-preserved-failure.json records the later output snapshots."
+  },
+  "spec_sha256": "32448544d47765663823b4f6ab2be4fb01ba17d53c3adf58480657460f0d6e9a",
+  "canonical_stdlib": "Unchanged and verified among pinned actual inputs",
+  "remaining": [
+    "Runtime-only FieldValue/open producer/interface formatting and broader Display/Error selection",
+    "Remaining source/oracle phase and native/free selection work",
+    "Proved general append/copy loops with unchanged callables, growth, aliases, error prefixes and scheduler progress",
+    "Concurrent/IO application performance <=1.02x handwritten native Go",
+    "Existing Go/AOT completion/formatting gaps outside this correction",
+    "Wider coercion into void-containing unions, inferred/top-level propagation and nil/void Error implementations remain unresolved"
+  ],
+  "full_v12_complete": false,
+  "application_target_complete": false,
+  "resources_scope": "Main-workspace reports; the final bounded sealing audit records its own limits and resources in the separate audit directory."
+}

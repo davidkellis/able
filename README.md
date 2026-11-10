@@ -9,6 +9,10 @@ Able is an experimental programming language. The repository now carries multipl
 Shared coordination docs (`README.md`, `PLAN.md`, `AGENTS.md`) live at the repo root so contributors can quickly see the roadmap and the “v12-only” expectation.
 
 ## Project Highlights
+- **GraalVM implementation**: v12 emits JVM methods for static and dynamic
+  Able code. Full v12 semantics and warmed execution within 2% of native Go
+  remain the goal; the implementation is partial. Current scope and evidence:
+  [`v12/design/graalvm-slot-bounds-and-nullable-arguments.md`](v12/design/graalvm-slot-bounds-and-nullable-arguments.md).
 - **Spec-first**: `spec/full_spec_v12.md` is the active specification and must reflect behaviour before/alongside code. Older specs are reference-only.
 - **Go-first runtimes**: the v12 workspace ships Go interpreters (tree-walker + bytecode VM). These must stay in semantic lockstep.
 - **Canonical AST & semantics**: every runtime consumes the same AST contract captured in the spec. Divergences are bugs.

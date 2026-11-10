@@ -70,6 +70,26 @@ emission through this protocol. Other frameworks can implement the same
 interface; they must not require a compiler, VM, or named-container special
 case.
 
+`able.spec` honors every `RunOptions` field:
+
+- `repeat` N (default 1) runs the whole plan N times. Each pass is
+  independent: suite `before_all` hooks run once per pass before the suite's
+  first example, and `after_all` hooks run at the end of each pass. Every
+  execution emits its own `case_started`/result events.
+- `shuffle_seed`, when present, permutes each pass with a seeded
+  Fisher–Yates shuffle (`able.random.Random.shuffle`). One generator is shared
+  across passes, so passes differ from each other but a given seed always
+  reproduces the same sequence of orders.
+- `parallelism` P > 1 runs runnable examples in windows of at most P
+  concurrent tasks (`spawn`). Suite `before_all` hooks run sequentially before
+  the window that needs them. All reporter events are emitted from the calling
+  task in plan order (`case_started` for the window, then results), so
+  reporters need no synchronization and output stays deterministic. Examples
+  in one window may observe each other's shared state; parallel mode is opt-in.
+- `fail_fast` stops after the first failing example, ending the current pass
+  and all remaining passes; with P > 1 the rest of the failing window still
+  completes and reports.
+
 The CLI renders doc and progress reporters through canonical stdlib helpers;
 TAP and JSON are direct structured event streams. A framework error produces
 exit code two, while a `case_failed` event produces exit code one.

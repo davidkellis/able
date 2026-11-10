@@ -1,0 +1,232 @@
+{
+  "date": "2026-11-08",
+  "workspace": "/var/tmp/able-graal-spawn-context-56acgjn4",
+  "source_manifest": "/var/tmp/able-graal-spawn-context-56acgjn4/source3.json",
+  "compiler_sha256": "20bf83a5841057328cfe1825cc2b9ae627a0a6c1aab47909f332e75e8f9c8aaa",
+  "change": "Fresh non-returning spawned blocks retain explicitly required Future handles; preserve known payload invariance and uncontextualized inference.",
+  "implementation_files": [
+    "compile.go",
+    "lower_return_infer.go",
+    "return_inference_cycles.go",
+    "spawn_result_context.go"
+  ],
+  "shared_fixture": "exec/12_24_spawn_abrupt_contexts",
+  "validation": {
+    "complete": true,
+    "identical_rebuild": true,
+    "compiler_sha256": "20bf83a5841057328cfe1825cc2b9ae627a0a6c1aab47909f332e75e8f9c8aaa",
+    "jvm": {
+      "roots": 341,
+      "subtests": 533,
+      "max_root_seconds": 53.32,
+      "skips": 0,
+      "full_backend_suite": false,
+      "new_roots": 6,
+      "new_subtests": 19,
+      "source_checking": "Positive new roots explicitly run independent strict checker ASTs; negative binding controls deliberately use runtime assertions. Initial focused2 mode environment did not select compileFile checking and is not strict-check evidence."
+    },
+    "go_exec": {
+      "fixtures": 546,
+      "checking": "strict",
+      "explicit_passes": 2184,
+      "modes": [
+        {
+          "mode": "treewalker",
+          "passes": {
+            "TestExecFixtures": 546,
+            "TestExecFixtureParity": 546
+          },
+          "max_root_seconds": 13.44
+        },
+        {
+          "mode": "bytecode",
+          "passes": {
+            "TestExecFixtures": 546,
+            "TestExecFixtureParity": 546
+          },
+          "max_root_seconds": 13.22
+        }
+      ]
+    },
+    "go_ast": [
+      {
+        "mode": "treewalker",
+        "fixtures": 183,
+        "passed_nodes": 237,
+        "checking": "warn explicitly selected by unchanged harness"
+      },
+      {
+        "mode": "bytecode",
+        "fixtures": 183,
+        "passed_nodes": 237,
+        "checking": "warn explicitly selected by unchanged harness"
+      }
+    ],
+    "jvm_corpus": {
+      "fixtures": 546,
+      "counts": {
+        "pass": 527,
+        "diagnostic_unverified": 10,
+        "compile_error": 9
+      },
+      "preceding_fixtures_unchanged": 545,
+      "strict_diagnostics": 10
+    },
+    "retained_inputs": {
+      "go_selected_roots": 520,
+      "go_subtests": 197,
+      "checker_roots": 334,
+      "checker_subtests": 217,
+      "scope": "Prior selected Go/checker root runs retained with unchanged production/parser/kernel/stdlib inputs; shared fixture additions freshly exercised in official harnesses. Not a fresh unit/checker root run."
+    },
+    "full_v12_complete": false,
+    "application_target_complete": false
+  },
+  "actual": {
+    "verified": true,
+    "roots": [
+      {
+        "root": "TestSpawnAbruptRequiredContexts",
+        "subtests": 7,
+        "seconds": 13.39
+      },
+      {
+        "root": "TestSpawnAbruptRequiredPayloads",
+        "subtests": 8,
+        "seconds": 8.42
+      },
+      {
+        "root": "TestSpawnAbruptCapturedFailureIdentity",
+        "subtests": 0,
+        "seconds": 2.05
+      },
+      {
+        "root": "TestSpawnAbruptKeepsKnownPayloadInvariance",
+        "subtests": 4,
+        "seconds": 4.25
+      },
+      {
+        "root": "TestSpawnAbruptUncontextualizedHandle",
+        "subtests": 0,
+        "seconds": 1.26
+      },
+      {
+        "root": "TestSpawnAbruptRuntimeCompilationAndRedefinition",
+        "subtests": 0,
+        "seconds": 1.83
+      }
+    ],
+    "fixtures": [
+      {
+        "mode": "treewalker",
+        "passes": [
+          "TestExecFixtureParity/12_24_spawn_abrupt_contexts",
+          "TestExecFixtures/12_24_spawn_abrupt_contexts"
+        ]
+      },
+      {
+        "mode": "bytecode",
+        "passes": [
+          "TestExecFixtureParity/12_24_spawn_abrupt_contexts",
+          "TestExecFixtures/12_24_spawn_abrupt_contexts"
+        ]
+      }
+    ],
+    "wrapper_exit": 1,
+    "wrapper_failures": [
+      [
+        "test_checked_artifacts_are_current",
+        "__main__.BytecodeNativeHotTierBudgetTests.test_checked_artifacts_are_current"
+      ],
+      [
+        "test_current_design_does_not_admit_a_prototype",
+        "__main__.BytecodeNativeHotTierBudgetTests.test_current_design_does_not_admit_a_prototype"
+      ],
+      [
+        "test_three_family_reach_without_backend_does_not_admit",
+        "__main__.BytecodeNativeHotTierBudgetTests.test_three_family_reach_without_backend_does_not_admit"
+      ]
+    ],
+    "wrapper_matches_preceding_three_failures": true,
+    "actual_inputs_verified": 6061
+  },
+  "propagation_controls": {
+    "verified": true,
+    "compile_rejections": 16,
+    "strict_diagnostics_identical_before_after": true,
+    "unchecked_literal_diagnostic_phase_changed": true,
+    "scope": "Four Future i64 failure-propagation controls reject under both checking modes on both compilers. Literal nil/Error unchecked diagnostics move from payload mismatch to a propagation return-contract rejection. Broader inferred propagation policies are not established.",
+    "initial_probe_rejected_invalid_nil_pattern": "/var/tmp/able-graal-spawn-context-56acgjn4/propagation-probe3.json"
+  },
+  "performance": {
+    "new_qualification": false,
+    "comparison": "Standalone independently written native Go, never Able-to-Go output",
+    "retained_preceding_pipe_ratio": 2.219568873164369,
+    "retained_preceding_compiler_sha256": "9103d10c928e4339a8d52fa154017f02c5eceff5aa306c66af65c0cfb5acd003",
+    "retained_review": "/var/tmp/able-graal-open-format-03z6hf61/qualification-pipe18b/review18b.json",
+    "fresh_application_checksum_controls": "/var/tmp/able-graal-spawn-context-56acgjn4/application-smoke3.json",
+    "fresh_artifact_control": "/var/tmp/able-graal-spawn-context-56acgjn4/artifact-control3b.json",
+    "all_1423_compared_class_images_and_all_jar_entry_contents_identical": true,
+    "archive_bytes_differ": true,
+    "diagnostic_able": "/var/tmp/able-graal-spawn-context-56acgjn4/pipe-calls3.json",
+    "diagnostic_go": "/var/tmp/able-graal-spawn-context-56acgjn4/go-pipe-calls3.json",
+    "diagnostics_ranked": false,
+    "jfr_profile": "/var/tmp/able-graal-spawn-context-56acgjn4/profile-pipe3.json",
+    "jfr_details": "/var/tmp/able-graal-spawn-context-56acgjn4/profile-details3.json",
+    "archive_disassembly": "/var/tmp/able-graal-spawn-context-56acgjn4/profile-pipe3/archive-disassembly.txt",
+    "profile_guest_execution_samples": 3283,
+    "profile_guest_native_samples": 191,
+    "profile_jit_clean": false
+  },
+  "resource_summary": {
+    "path": "/var/tmp/able-graal-spawn-context-56acgjn4/resource-summary3.json",
+    "pre_close_reports": 113,
+    "pre_close_peak_observed_bytes": 1223516160,
+    "no_observed_oom": true,
+    "missing_final_event_samples": 5,
+    "scope": "Pre-close census excludes its own cleanup scope, publication and final sealing/audit. All heavy scopes use verified 3 GiB maximum, zero swap and shared serialization."
+  },
+  "cleanup": {
+    "verified_owned_paths": true,
+    "removed": [
+      {
+        "path": "/var/tmp/able-graal-spawn-context-56acgjn4/tmp",
+        "files": 7546,
+        "logical_bytes": 661884015,
+        "allocated_bytes": 686792704
+      },
+      {
+        "path": "/var/tmp/able-graal-spawn-context-56acgjn4/go-cache",
+        "files": 4775,
+        "logical_bytes": 759630559,
+        "allocated_bytes": 776904704
+      },
+      {
+        "path": "/var/tmp/able-graal-spawn-context-56acgjn4/runtime-cache",
+        "files": 3,
+        "logical_bytes": 389175,
+        "allocated_bytes": 397312
+      },
+      {
+        "path": "/var/tmp/able-graal-spawn-context-56acgjn4/extern-cache",
+        "files": 58,
+        "logical_bytes": 40961078,
+        "allocated_bytes": 41103360
+      }
+    ],
+    "removed_logical_bytes": 1462864827,
+    "removed_allocated_bytes": 1505198080,
+    "observed_immediate_filesystem_free_delta": 5308416,
+    "scope": "Only this session workspace rebuildable caches/tmp. Source snapshots, binaries, diagnostic JARs, failed logs, raw application controls and all preceding evidence remain retained. Filesystem free delta is separate from removed allocated bytes."
+  },
+  "full_v12_complete": false,
+  "application_target_complete": false,
+  "final_audit_pointer": "/var/tmp/able-graal-spawn-context-56acgjn4/audit-location3.json",
+  "remaining": [
+    "Normative phase/oracle coverage",
+    "Broader open/interface/native-free and consumer selection",
+    "Redefinition and foreign proof graphs",
+    "Native-Go concurrent/IO application performance",
+    "General void-union coercion, inferred/top-level propagation and nil/void Error policies remain unchosen"
+  ]
+}

@@ -1,0 +1,501 @@
+{
+  "schema": 1,
+  "date": "2026-11-04",
+  "correction": "Generic Apply value calls, partials, callback contexts and caller-prepared spawn share ordinary method specialization",
+  "compiler": "/var/tmp/able-graal-open-spawn-jsmere6d/compiler3",
+  "compiler_sha256": "a1f3eb86133d834ce298ed2dc8458847f9b288e2a36d182d9ef4b422b8da51c6",
+  "cold_binary_identical": true,
+  "compiler_build_flags": [
+    "-trimpath",
+    "-buildvcs=false"
+  ],
+  "raw_evidence_root": "/var/tmp/able-graal-open-spawn-jsmere6d",
+  "source_manifest": {
+    "path": "/var/tmp/able-graal-open-spawn-jsmere6d/source1.json",
+    "sha256": "ca15413d0c11a0d44d32af74765c5fa1c232baaa7862fe30f0e7b7ba5e0bce10",
+    "inputs": 5580,
+    "changed_inputs": 11,
+    "guard": "/var/tmp/able-graal-open-spawn-jsmere6d/source-guard1.json"
+  },
+  "spec_sha256": "085e97b23d2e430f5f08d0a393e18027b4f29dee942c7807e86269ea0232402f",
+  "validation": {
+    "jvm_selected": {
+      "root_counts": {
+        "pass": 1300
+      },
+      "terminal_counts": {
+        "pass": 2993,
+        "skip": 2
+      },
+      "slowest_terminal": [
+        {
+          "test": "TestLexicalUFCSSharedFixtures/06_12_26_stdlib_test_harness_reporters",
+          "seconds": 31.5
+        },
+        {
+          "test": "TestDynamicParseErrorAcrossLoaders",
+          "seconds": 16.89
+        },
+        {
+          "test": "TestDynamicPackageRetainsImportsAcrossAliasesAndFailedDefinitions",
+          "seconds": 16.81
+        },
+        {
+          "test": "TestLargeStringSharedFixture",
+          "seconds": 13.98
+        },
+        {
+          "test": "TestCanonicalSyncErrorsAcrossDynamicLoaders",
+          "seconds": 12.3
+        }
+      ],
+      "failures": [],
+      "over_one_minute": []
+    },
+    "go_tree": {
+      "root_counts": {
+        "pass": 1684,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3248,
+        "skip": 3
+      },
+      "slowest_terminal": [
+        {
+          "test": "TestBytecodeHeapI32BenchWarmup",
+          "seconds": 45.2
+        },
+        {
+          "test": "TestBytecodeLinkedListIteratorCollectBenchWarmup",
+          "seconds": 26.81
+        },
+        {
+          "test": "TestExecFixtureParity/06_05_large_string_literals",
+          "seconds": 22.64
+        },
+        {
+          "test": "TestExecFixtures/06_05_large_string_literals",
+          "seconds": 22.01
+        },
+        {
+          "test": "TestBytecodeVMI32RecurrenceKernelAdditionalExactIntegerWidthParity/u32",
+          "seconds": 8.95
+        }
+      ],
+      "failures": [],
+      "over_one_minute": []
+    },
+    "go_bytecode": {
+      "root_counts": {
+        "pass": 1684,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3248,
+        "skip": 3
+      },
+      "slowest_terminal": [
+        {
+          "test": "TestBytecodeHeapI32BenchWarmup",
+          "seconds": 45.52
+        },
+        {
+          "test": "TestBytecodeLinkedListIteratorCollectBenchWarmup",
+          "seconds": 25.88
+        },
+        {
+          "test": "TestExecFixtureParity/06_05_large_string_literals",
+          "seconds": 22.85
+        },
+        {
+          "test": "TestBytecodeLinkedListIteratorFilterMapBenchWarmup",
+          "seconds": 9.03
+        },
+        {
+          "test": "TestBytecodeVMI32RecurrenceKernelAdditionalExactIntegerWidthParity/u32",
+          "seconds": 8.71
+        }
+      ],
+      "failures": [],
+      "over_one_minute": []
+    },
+    "frontends": {
+      "root_counts": {
+        "pass": 482,
+        "skip": 1
+      },
+      "terminal_counts": {
+        "pass": 835,
+        "skip": 1
+      },
+      "slowest_terminal": [
+        {
+          "test": "TestConstraintProofGraphRejectsGrowingCycle",
+          "seconds": 0.04
+        },
+        {
+          "test": "TestQualifiedInterfaceFunctionContracts/concrete_static_only",
+          "seconds": 0.03
+        },
+        {
+          "test": "TestApplyImplementationCallable",
+          "seconds": 0.02
+        },
+        {
+          "test": "TestParseConcurrencyFixtures/concurrency/channel_send_receive_progress",
+          "seconds": 0.01
+        },
+        {
+          "test": "TestParseFunctionFixtures/functions/overload_resolution_success",
+          "seconds": 0.01
+        }
+      ],
+      "failures": [],
+      "over_one_minute": []
+    },
+    "compiler_affected": {
+      "root_counts": {
+        "pass": 44
+      },
+      "terminal_counts": {
+        "pass": 50
+      },
+      "slowest_terminal": [
+        {
+          "test": "TestCompilerDiscardedPatternAssignmentsPreserveSemantics",
+          "seconds": 7.22
+        },
+        {
+          "test": "TestCompilerDynamicBoundaryCallbackInterfaceConversionSuccessMarkers",
+          "seconds": 4.18
+        },
+        {
+          "test": "TestCompilerMonoArrayMetadataAssignmentExecutes",
+          "seconds": 3.95
+        },
+        {
+          "test": "TestCompilerDynamicBoundaryCallbackNullableConversionSuccessMarkers",
+          "seconds": 3.94
+        },
+        {
+          "test": "TestCompilerDynamicBoundaryCallbackUnionConversionFailureMarkers",
+          "seconds": 3.92
+        }
+      ],
+      "failures": [],
+      "over_one_minute": []
+    }
+  },
+  "validation_status_files": [
+    "/var/tmp/able-graal-open-spawn-jsmere6d/jvm-status1.json",
+    "/var/tmp/able-graal-open-spawn-jsmere6d/validation-other-status1.json",
+    "/var/tmp/able-graal-open-spawn-jsmere6d/extra-validation-status1.json",
+    "/var/tmp/able-graal-open-spawn-jsmere6d/focus-status4.json",
+    "/var/tmp/able-graal-open-spawn-jsmere6d/fixture-focus-status1.json",
+    "/var/tmp/able-graal-open-spawn-jsmere6d/cold-status1.json"
+  ],
+  "jvm_setup_replays": 0,
+  "focused_initial_failures_retained": true,
+  "corpus": {
+    "report": "/var/tmp/able-graal-open-spawn-jsmere6d/conformance1.json",
+    "fixtures": 504,
+    "counts": {
+      "pass": 485,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "preceding_sources_oracles_statuses_unchanged": 503,
+    "per_invocation_timeout_seconds": 55,
+    "numbered_normative_sections": 227,
+    "normative_review_complete": false
+  },
+  "checksums": {
+    "report": "/var/tmp/able-graal-open-spawn-jsmere6d/checksum-report1.json",
+    "workloads": 129,
+    "counts": {
+      "pass": 129,
+      "failed": 0
+    },
+    "checksums": {
+      "warmup": 258,
+      "sample": 1290
+    },
+    "benchmark_inputs": 344,
+    "preceding_inputs_unchanged": 341,
+    "new_inputs": 3,
+    "timings_ranked": false
+  },
+  "preceding_checkpoint": {
+    "root": "/var/tmp/able-graal-or-flow-p0vu5ylf",
+    "sealed_evidence_sha256": "aa37f9450c83b445abdbd14405873890dfe7164ba2f42862ef1feaa4454767fd",
+    "modified": false
+  },
+  "historical_failures": {
+    "repository_wrapper_rerun": true,
+    "last_known_spec_fingerprint_failures": 3,
+    "full_native_compiler_audit_rerun": false,
+    "last_known_native_compiler_failures": 4,
+    "affected_native_compiler_tests_pass": 50,
+    "historical_records_rebased": false,
+    "wrapper_exit": 1,
+    "current_wrapper_spec_fingerprint_failures": 3,
+    "wrapper_stopped_before_go_tests": true,
+    "wrapper_log": "/var/tmp/able-graal-open-spawn-jsmere6d/wrapper1.log",
+    "wrapper_status": "/var/tmp/able-graal-open-spawn-jsmere6d/wrapper-status1.json"
+  },
+  "semantic_controls": {
+    "shared_fixture": "v12/fixtures/exec/07_04_generic_apply",
+    "new_jvm_roots": 5,
+    "new_terminal_cases": 32,
+    "negative_sources": 6,
+    "go_runtime_checker_changes": false,
+    "contracts": [
+      "Apply protocol filters unrelated apply methods",
+      "ordinary method type inference, nullable defaults, result/callback/partial context and bounds",
+      "static-only Self accepted for concrete receivers and rejected through hidden interface receivers",
+      "callee/receiver and arguments captured in caller before spawning",
+      "argument exceptions reach caller rescue; nested Future handles remain pending",
+      "explicit generic arity and conflicting specialization rejected"
+    ]
+  },
+  "retained_generic_widening_gap": {
+    "report": "/var/tmp/able-graal-open-spawn-jsmere6d/explicit-widen-controls1.json",
+    "status": "Both previous and current compilers reject explicit identity<i64>(13_i32), dot generic apply and value generic Apply through the shared binder; not fixed or broadened here"
+  },
+  "performance": {
+    "policy": "Normal host; five alternating paired cohorts and every sample retained. Warmup excluded and checksummed. Whole phase JIT review with 2ms margin includes library/harness.",
+    "selected_windows": [
+      {
+        "workload": "generic_apply",
+        "path": "/var/tmp/able-graal-open-spawn-jsmere6d/qualification1/timing1-generic_apply/review-normal1.json",
+        "mean_ratio": 0.1497638672781172,
+        "cohort_ratios": [
+          0.14367785531263466,
+          0.16780700824039035,
+          0.16104982370106602,
+          0.13147577166624314,
+          0.14831167017175398
+        ],
+        "interval": [
+          0.13264236547401742,
+          0.16828648616281783
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "trial": 5
+        },
+        "qualified": true
+      },
+      {
+        "workload": "dynamic_result_propagation",
+        "path": "/var/tmp/able-graal-open-spawn-jsmere6d/qualification1/timing1-dynamic_result_propagation/review-normal1.json",
+        "mean_ratio": 0.916061080009042,
+        "cohort_ratios": [
+          1.1162101113852425,
+          1.0118084570864128,
+          1.0620307296976066,
+          0.6128982232794058,
+          0.8104087927596586
+        ],
+        "interval": [
+          0.6641590365693826,
+          1.1811834891139479
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "previous": 5,
+          "trial": 5
+        },
+        "qualified": false
+      },
+      {
+        "workload": "index_assignments",
+        "path": "/var/tmp/able-graal-open-spawn-jsmere6d/qualification1/timing1-index_assignments/review-normal1.json",
+        "mean_ratio": 1.385306602010228,
+        "cohort_ratios": [
+          1.5739526128131962,
+          1.5278824011053327,
+          1.4400081009837569,
+          1.1777940119594663,
+          1.2219137044431785
+        ],
+        "interval": [
+          1.1656563739725625,
+          1.6109639585494095
+        ],
+        "jit_clean": false,
+        "jit_clean_phases": {
+          "previous": 4,
+          "trial": 4
+        },
+        "qualified": false
+      },
+      {
+        "workload": "checked_assignments",
+        "path": "/var/tmp/able-graal-open-spawn-jsmere6d/qualification1/timing1-checked_assignments/review-normal1.json",
+        "mean_ratio": 0.5122604254935625,
+        "cohort_ratios": [
+          0.49714246866865036,
+          0.5401401138503105,
+          0.5238580307006874,
+          0.4552411664883508,
+          0.5471812865212385
+        ],
+        "interval": [
+          0.46621244508379445,
+          0.5592127814079005
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "trial": 5
+        },
+        "qualified": true
+      },
+      {
+        "workload": "dynamic_field_writes",
+        "path": "/var/tmp/able-graal-open-spawn-jsmere6d/qualification1/timing1-dynamic_field_writes/review-normal1.json",
+        "mean_ratio": 0.33268570773208905,
+        "cohort_ratios": [
+          0.2770397129571078,
+          0.4065519415718578,
+          0.29504388726819425,
+          0.36782574574916205,
+          0.3249386503203386
+        ],
+        "interval": [
+          0.2684257343013133,
+          0.40013424084535093
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "trial": 5
+        },
+        "qualified": true
+      },
+      {
+        "workload": "dynamic_assignment_failures",
+        "path": "/var/tmp/able-graal-open-spawn-jsmere6d/qualification1/timing1-dynamic_assignment_failures/review-normal1.json",
+        "mean_ratio": 0.32344462297271676,
+        "cohort_ratios": [
+          0.2716889030932058,
+          0.4163645659620266,
+          0.21295071383752612,
+          0.35087355517836605,
+          0.36170048056023674
+        ],
+        "interval": [
+          0.22312119816480014,
+          0.4223100892877444
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "trial": 5
+        },
+        "qualified": true
+      },
+      {
+        "workload": "dynamic_future_handles",
+        "path": "/var/tmp/able-graal-open-spawn-jsmere6d/qualification1/timing1-dynamic_future_handles/review-normal1.json",
+        "mean_ratio": 0.18274874404745964,
+        "cohort_ratios": [
+          0.12049005318895369,
+          0.20834092245273045,
+          0.27068177670282134,
+          0.17009392795725117,
+          0.1565595152724514
+        ],
+        "interval": [
+          0.11423416069194181,
+          0.2562323175377414
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "trial": 5
+        },
+        "qualified": true
+      },
+      {
+        "workload": "wrapped_await",
+        "path": "/var/tmp/able-graal-open-spawn-jsmere6d/qualification1/timing1-wrapped_await/review-normal1.json",
+        "mean_ratio": 0.9855745446020672,
+        "cohort_ratios": [
+          0.8778919678061922,
+          1.0256852810180193,
+          1.2171857629881468,
+          0.9511793428738605,
+          0.8619177679683069
+        ],
+        "interval": [
+          0.8075729534812223,
+          1.1659710955805882
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "trial": 5
+        },
+        "qualified": false
+      }
+    ],
+    "primary_windows": 8,
+    "qualified_windows": 5,
+    "current_jit_clean_phases": 39,
+    "current_phases": 40,
+    "previous_jit_clean_phases": 9,
+    "previous_phases": 10,
+    "primary_payloads": {
+      "warmup": 5454000,
+      "sample": 413000
+    },
+    "all_payloads": {
+      "warmup": 7454000,
+      "sample": 513000
+    },
+    "full_summary": {
+      "path": "/var/tmp/able-graal-open-spawn-jsmere6d/performance-summary1.json",
+      "sha256": "fd4e01b0a6d1bebd86396fd4b3076f06a4ae0a2a705e1e072296a2c5c8a0c33f"
+    },
+    "generic_native_reference": "Ordinary Go generic identity plus concrete and interface calls; Go inlines/devirtualizes the identity calls. Both programs use wrapping accumulation.",
+    "generic_native_inline_log": "/var/tmp/able-graal-open-spawn-jsmere6d/native-inline1.log",
+    "normal_compiler_speed_change_established": false,
+    "prior_scores_transfer": false,
+    "index_window_jit_activity": "PrintStream.writeln compilation and invalidation occur in preceding cohort3 and current cohort0; raw results retained unqualified.",
+    "diagnostics": [
+      "/var/tmp/able-graal-open-spawn-jsmere6d/profiles/index1/review1.json",
+      "/var/tmp/able-graal-open-spawn-jsmere6d/profiles/index2/review1.json",
+      "/var/tmp/able-graal-open-spawn-jsmere6d/profiles/index-inlining1/review1.json"
+    ]
+  },
+  "cleanup": {
+    "scope": "only this checkpoint private inactive rebuildable files",
+    "directories": [
+      "go-cache",
+      "cold-go-cache1",
+      "extern-cache",
+      "tmp"
+    ],
+    "files": 21107,
+    "logical_bytes_removed": 2687677839,
+    "allocated_bytes_removed": 2761392128,
+    "filesystem_free_delta_bytes": 857808896,
+    "own_env_active_processes": [],
+    "retained": "source snapshots, compilers, testmains, failure drafts, runtime classes, logs, profiles, qualification artifacts and checksums",
+    "inventory": "/var/tmp/able-graal-open-spawn-jsmere6d/cleanup-inventory1.json.gz"
+  },
+  "remaining_work": [
+    "fully open spawned targets, remaining callback/inference contexts, dynamic generic exports and late generic slots",
+    "existing explicit generic widening and remaining operator/union/context/declaration cases",
+    "repeated-eval ownership/reuse and full normative review",
+    "indexed/propagation/await performance misses and representative concurrent/IO/host applications"
+  ],
+  "remaining_design_questions": [
+    "general union-with-void coercion",
+    "inferred/top-level propagation",
+    "nil/void implementing Error",
+    "qualified dynamic package headers"
+  ],
+  "spec_ast_parser_stdlib_modified": false,
+  "frozen_workspaces_modified": false,
+  "full_spec_conformance_established": false,
+  "universal_warmed_target_established": false
+}

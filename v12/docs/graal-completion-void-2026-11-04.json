@@ -1,0 +1,853 @@
+{
+  "schema": 1,
+  "date": "2026-11-04",
+  "correction": "Approved !void completion APIs with transparent value-based propagation and assigned-value indexed writes",
+  "compiler": {
+    "path": "/var/tmp/able-graal-immediate-join-r1jf3bs3/compiler4",
+    "sha256": "09b983fd3dbfed2dda74ce1ca5f3d63009f7e6edd45c4048ac6a8efc8d0e023b",
+    "identical_rebuilds": [
+      "/var/tmp/able-graal-immediate-join-r1jf3bs3/compiler-cold4",
+      "/var/tmp/able-graal-immediate-join-r1jf3bs3/compiler-final5"
+    ]
+  },
+  "toolchain": {
+    "go": "go version go1.26.5 linux/amd64",
+    "jdk": "/home/david/.sdkman/candidates/java/25.0.4-graal"
+  },
+  "raw_evidence_root": "/var/tmp/able-graal-immediate-join-r1jf3bs3",
+  "source_manifest": {
+    "path": "/var/tmp/able-graal-immediate-join-r1jf3bs3/source5.json",
+    "sha256": "a918ec142b9fea9f7c0fa31c11eadb8fa0eabef33e34414d87c7a700abcefa20",
+    "inputs": 5456,
+    "guard": {
+      "source_manifest": "/var/tmp/able-graal-immediate-join-r1jf3bs3/source5.json",
+      "checked": 5456,
+      "drift": []
+    }
+  },
+  "validation": {
+    "jvm": {
+      "roots": 1262,
+      "root_counts": {
+        "pass": 1262
+      },
+      "leaf_counts": {
+        "pass": 2857,
+        "skip": 2
+      },
+      "max_leaf_seconds": 21.66,
+      "failed_tests": [],
+      "leaves_over_one_minute": []
+    },
+    "go_tree": {
+      "roots": 1684,
+      "root_counts": {
+        "pass": 1681,
+        "skip": 3
+      },
+      "leaf_counts": {
+        "pass": 3206,
+        "skip": 3
+      },
+      "max_leaf_seconds": 23.7,
+      "failed_tests": [],
+      "leaves_over_one_minute": [],
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./pkg/interpreter",
+        "-count=1",
+        "-timeout=20m"
+      ]
+    },
+    "go_bytecode": {
+      "roots": 1684,
+      "root_counts": {
+        "pass": 1681,
+        "skip": 3
+      },
+      "leaf_counts": {
+        "pass": 3206,
+        "skip": 3
+      },
+      "max_leaf_seconds": 14.85,
+      "failed_tests": [],
+      "leaves_over_one_minute": [],
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./pkg/interpreter",
+        "-count=1",
+        "-timeout=20m",
+        "-args",
+        "--exec-mode=bytecode"
+      ]
+    },
+    "typechecker": {
+      "roots": 330,
+      "root_counts": {
+        "pass": 330
+      },
+      "leaf_counts": {
+        "pass": 473
+      },
+      "max_leaf_seconds": 0.01,
+      "failed_tests": [],
+      "leaves_over_one_minute": []
+    },
+    "native_go_compiler_audit": {
+      "roots": 387,
+      "root_counts": {
+        "pass": 383,
+        "fail": 4
+      },
+      "leaf_counts": {
+        "pass": 385,
+        "fail": 4
+      },
+      "max_leaf_seconds": 28.09,
+      "failed_tests": [
+        "TestCompilerExperimentalMonoArraysMatrixMultiplyBuilds",
+        "TestCompilerImportedGenericStructUnionAliasWithShadowedCallableArgumentStaysNative",
+        "TestCompilerNoFallbacksStringBuilderUsesNativeArrayPushAll",
+        "TestCompilerCanonicalStringSplitPreservesUnicodeErrorsAndFreshArray"
+      ],
+      "leaves_over_one_minute": []
+    },
+    "native_go_preceding_control": {
+      "roots": 4,
+      "root_counts": {
+        "fail": 4
+      },
+      "leaf_counts": {
+        "fail": 4
+      },
+      "max_leaf_seconds": 4.59,
+      "failed_tests": [
+        "TestCompilerExperimentalMonoArraysMatrixMultiplyBuilds",
+        "TestCompilerImportedGenericStructUnionAliasWithShadowedCallableArgumentStaysNative",
+        "TestCompilerNoFallbacksStringBuilderUsesNativeArrayPushAll",
+        "TestCompilerCanonicalStringSplitPreservesUnicodeErrorsAndFreshArray"
+      ],
+      "leaves_over_one_minute": []
+    },
+    "corpus_correction_go": {
+      "roots": 2,
+      "root_counts": {
+        "pass": 2
+      },
+      "leaf_counts": {
+        "pass": 28
+      },
+      "max_leaf_seconds": 0.61,
+      "failed_tests": [],
+      "leaves_over_one_minute": []
+    },
+    "corpus_correction_bytecode": {
+      "roots": 2,
+      "root_counts": {
+        "pass": 2
+      },
+      "leaf_counts": {
+        "pass": 28
+      },
+      "max_leaf_seconds": 0.39,
+      "failed_tests": [],
+      "leaves_over_one_minute": []
+    },
+    "completion_final": {
+      "roots": 9,
+      "root_counts": {
+        "pass": 9
+      },
+      "leaf_counts": {
+        "pass": 42
+      },
+      "max_leaf_seconds": 2.3,
+      "failed_tests": [],
+      "leaves_over_one_minute": []
+    },
+    "native_go_completion_final": {
+      "roots": 3,
+      "root_counts": {
+        "pass": 3
+      },
+      "leaf_counts": {
+        "pass": 3
+      },
+      "max_leaf_seconds": 0.42,
+      "failed_tests": [],
+      "leaves_over_one_minute": []
+    },
+    "earlier_bytecode_attempt_note": "bytecode-final2 and corpus-correction-bytecode2 repeated default tree mode because ABLE_VM_MODE is not the harness selector. bytecode-final3 was stopped for a missing import in a new test. bytecode-final4 uses the explicit mode flag and completes successfully."
+  },
+  "corpus": {
+    "selected": 494,
+    "counts": {
+      "pass": 475,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "spec_headings": 227,
+    "primary": "/var/tmp/able-graal-immediate-join-r1jf3bs3/conformance4.json",
+    "final": "/var/tmp/able-graal-immediate-join-r1jf3bs3/conformance5.json",
+    "post_campaign_corrected_sources": [
+      "/home/david/sync/projects/able/v12/fixtures/exec/06_01_compiler_or_else/main.able",
+      "/home/david/sync/projects/able/v12/fixtures/exec/06_10_dynamic_metaprogramming_package_object/main.able",
+      "/home/david/sync/projects/able/v12/fixtures/exec/12_03_spawn_future_status_error/main.able",
+      "/home/david/sync/projects/able/v12/fixtures/exec/12_04_future_handle_value_view/main.able",
+      "/home/david/sync/projects/able/v12/fixtures/exec/12_10_future_payload_types/main.able",
+      "/home/david/sync/projects/able/v12/fixtures/exec/13_15_dynimport_scalar_contexts/main.able",
+      "/home/david/sync/projects/able/v12/fixtures/exec/14_01_language_interfaces_index_apply_iterable/main.able",
+      "/home/david/sync/projects/able-stdlib/src/collections/heap.able",
+      "/home/david/sync/projects/able/v12/fixtures/exec/06_01_compiler_assignment_patterns/main.able",
+      "/home/david/sync/projects/able/v12/fixtures/exec/06_01_compiler_map_literal/main.able",
+      "/home/david/sync/projects/able/v12/fixtures/exec/06_01_compiler_map_literal_spread/main.able",
+      "/home/david/sync/projects/able/v12/fixtures/exec/06_01_compiler_map_literal_typed/main.able",
+      "/home/david/sync/projects/able/v12/fixtures/exec/06_01_compiler_match_patterns/main.able",
+      "/home/david/sync/projects/able/v12/fixtures/exec/06_01_literals_array_map_inference/main.able"
+    ],
+    "timeout_replays": 16,
+    "expected_outputs_preserved": true,
+    "remaining_compilation_failures": [
+      {
+        "fixture": "exec/07_07_overload_resolution_runtime",
+        "diagnostic": "v12/fixtures/exec/07_07_overload_resolution_runtime/main.able:33: Ambiguous overload for collide\n"
+      },
+      {
+        "fixture": "exec/09_05_method_set_generics_where",
+        "diagnostic": "Z does not implement able/prog/I_Show\n"
+      },
+      {
+        "fixture": "exec/10_17_interface_overload_dispatch",
+        "diagnostic": "10_17_interface_overload_dispatch.exec_10_17_interface_overload_dispatch:5: duplicate method format\n"
+      },
+      {
+        "fixture": "exec/11_01_return_statement_type_enforcement",
+        "diagnostic": "v12/fixtures/exec/11_01_return_statement_type_enforcement/main.able:17: return needs a value\n"
+      },
+      {
+        "fixture": "exec/12_05_concurrency_channel_ping_pong",
+        "diagnostic": "v12/fixtures/exec/12_05_concurrency_channel_ping_pong/main.able:23: this method call is not lowered yet\n"
+      },
+      {
+        "fixture": "exec/12_06_await_fairness_cancellation",
+        "diagnostic": "v12/fixtures/exec/12_06_await_fairness_cancellation/main.able:15: value does not match J (got i64)\n"
+      },
+      {
+        "fixture": "exec/12_08_blocking_io_concurrency",
+        "diagnostic": "v12/fixtures/exec/12_08_blocking_io_concurrency/main.able:78: unknown function pipe_reader\n"
+      },
+      {
+        "fixture": "exec/14_02_hash_eq_float",
+        "diagnostic": "type K is not lowered yet\n"
+      },
+      {
+        "fixture": "exec/16_01_host_interop_inline_extern",
+        "diagnostic": "v12/fixtures/exec/16_01_host_interop_inline_extern/main.able:8: unknown function now_nanos\n"
+      }
+    ],
+    "diagnostic_unverified": [
+      "exec/04_01_hkt_static_boundary_diag",
+      "exec/04_03_type_expression_arity_diag",
+      "exec/04_03_type_expression_associativity_diag",
+      "exec/04_05_02_struct_named_update_mutation_diag",
+      "exec/06_01_literals_explicit_suffix_mismatch_diag",
+      "exec/06_01_literals_numeric_contextual_diag",
+      "exec/07_11_invariant_type_arguments_diag",
+      "exec/07_12_callable_signature_diag",
+      "exec/07_15_local_lambda_conflicting_constraints_diag",
+      "exec/11_01_return_statement_typecheck_diag"
+    ]
+  },
+  "checksums": {
+    "primary": "/var/tmp/able-graal-immediate-join-r1jf3bs3/smokes122-4.json",
+    "primary_counts": {
+      "pass": 121,
+      "failed": 1
+    },
+    "final_counts": {
+      "pass": 122,
+      "failed": 0
+    },
+    "replay": {
+      "status": {
+        "exit": 0,
+        "seconds": 2.829299959994387,
+        "command": [
+          "python3",
+          "v12/graal/bench_frontier.py",
+          "--child",
+          "/var/tmp/able-graal-native-read-outcomes-dynamic-entry-adapter4.py",
+          "--compiler",
+          "current=/var/tmp/able-graal-immediate-join-r1jf3bs3/compiler4",
+          "--warmups",
+          "1",
+          "--samples",
+          "5",
+          "--cohorts",
+          "1",
+          "--cpu",
+          "0",
+          "--output",
+          "/var/tmp/able-graal-immediate-join-r1jf3bs3/smokes4/index_protocols-replay1.json",
+          "--able-source-root",
+          "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/module_sources/bench_default_contracts",
+          "--able-source-root",
+          "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/module_sources/bench_reexports",
+          "--able-source-root",
+          "/home/david/sync/projects/able/v12/kernel/src",
+          "--workload",
+          "index_protocols"
+        ],
+        "source_before_sha256": "4a6536823faa5c4e0b937b1f8f864563e7bd536dd29c04eee4221bce4ac72579",
+        "source_after_sha256": "c88cf7e5c06e09ad0e5852590c6d5121882fdffa314dc968349a188c17411620",
+        "change": "Explicit void success instead of invalid bare !void return; native control and oracle unchanged."
+      },
+      "report": "/var/tmp/able-graal-immediate-join-r1jf3bs3/smokes4/index_protocols-replay1.json",
+      "checksums": {
+        "warmup": 2,
+        "sample": 10
+      }
+    },
+    "compiler_sha256": "09b983fd3dbfed2dda74ce1ca5f3d63009f7e6edd45c4048ac6a8efc8d0e023b",
+    "unchanged_preceding_inputs": 317,
+    "corrected_preceding_inputs": 1,
+    "source_correction": "Explicit void success instead of invalid bare !void return; native control and oracle unchanged.",
+    "historical_home_policy": "Earlier row-specific dependency snapshots retained for checksum continuity; current canonical semantic validation is separate.",
+    "accepted_performance_evidence": false,
+    "input_sha256": {
+      "/home/david/sync/projects/able/v12/graal/benchmarks/await_protocol/AwaitBench.java": "dd9cda45c084295a738d274926253c518abf1a45714a8b4a36b62bb2ca01211d",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/await_protocol/await_protocol.able": "ef7a7062ddc017a1305ca758c96be0e305a0149a94d275d803de06fb21b6a685",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/await_protocol/reference.go": "def29a92e8717d1d7e020abc795e292cf2c3c3cd149ab8d8f9f77cfb35abd658",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/canonical_ratio/canonical_ratio.able": "e4a06e43d0be75db2e37e6194e642f9b40a637357079114527164babdf0570ae",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/canonical_ratio/reference.go": "26b3c01bd33a5b8a044b450c0f21f2fbb652f14411de077c2fcfa7faf06334e8",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/constructor_interfaces/constructor_interfaces.able": "4a0e02c77261724c387422cf3e1974e6cd35544ab0e5540e055fce54c339b547",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/constructor_interfaces/reference.go": "44b739735ba17e74cdb557bdc0b05088db747dd3a497e61c4c7ba88306ff0cbf",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/DynamicBench.java": "7f0cf2e9bb056fe8db363dfdca8cf3fd0d977fbe5d8841c8164cfe63df5eb77e",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/arithmetic.able": "d56941751cd6601e295fc1db536e7e4f9d390fe9bf43db097a6317243b0b4590",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/array.able": "582841e8ce49307dd5c3d55614db28a2065b6605b8f6341cef0d246a654156e2",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/array_method_fold.able": "34ecfc38cd074ed28da896e3c5c7f364f32380966d4b34e1b3630b1b22745a54",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/bool_array.able": "4703c312654aee1082cdf995282c036309101deefdef9247b29da36a63333937",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/float_arithmetic.able": "a6860abd77ac57abb658b9b3df9188381d588c394a7c22165aedb291917d2ea0",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/function_overloads.able": "f21a57590da4092919de5a1de63eb7b8f2829e11c7322c8e4ed97b2622940547",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/generator_callback.able": "483e1e8a4d38ec711710a54dc13d2c50b63a48bfc1a53f6f531e415966bd5026",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/generator_linear.able": "7d0c0a1a6decd08cf68fca69f860ac7f1d6c8c6589fd82fd09509d08739b4d3e",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/generic_default_constraints.able": "982c0357c6440df8fbe8b9b9ab61d1630fbb83951bc0ca24682b1731b74bb4ed",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/generic_result_context.able": "62c9998a8987d9b321c5b76da940d719b93c2905bd6bf63329ae225caf48a8f0",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/generic_static_factories.able": "688542bcda0be08932822d7969c956bd982f27eb7f5a0c174ed29d5704a3f922",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/hash_kernel.able": "119e03e49508d13d49eac21fd0564c7cd664b7970698cac6430464d8f0171a22",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/index_protocols.able": "c88cf7e5c06e09ad0e5852590c6d5121882fdffa314dc968349a188c17411620",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/inherited_implementations.able": "97b7da2bcd4198cd18d507eb6dbc8c9b83665de8d7a70d7f858158d01e23f410",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/interface_composition.able": "c56f4343c9e94224772c69cefd0db8db4f45f2ff2e09abaedd5664d64193a89f",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/interface_values.able": "dde34adfd5209515bf8320bf92bd6ec265eee41e1c6767a68f28ec4dc0b0f872",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/map_literal.able": "e96bf1e6df5c134f47f6a44cffe934077ff142eb9e66840dd4e78052f1ba2df6",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/method_result_context.able": "1331b54434f5fdc5b6f45607ecd498c90d75314293084db4730a6d713dba9f92",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/module_reexports.able": "378502471827db1c89672b1f4db1a44e3d00162bc0df7fcfd251e0b8d1481669",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/module_sources/bench_default_contracts/contracts.able": "4526513f0c1bd8949b4d87b8f96c888434c8af8349ff98d1194bcf07c4e110f2",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/module_sources/bench_default_contracts/package.yml": "6a6364a3a2e7e03bf3026f4209cfe15b9ea127dbfe0aa605a2944167acc08096",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/module_sources/bench_reexports/base.able": "ca35313b91a751b11584e300073236cb448511ce5c944e63d77022de754cdf04",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/module_sources/bench_reexports/facade.able": "efca64c84d6f6fcc0f35a06151e1bba0630c482d0fa3d1fb595c33c60ac3d99f",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/module_sources/bench_reexports/left.able": "3e7ab63a6e3dc03410359048bea4536ad55284a31031361b4284757e026b1d9f",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/module_sources/bench_reexports/package.yml": "b173eb059f2d837af6585cd795ce9b2bf3cf2c9f0f8fd9cfbd81538cdea0b068",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/module_sources/bench_reexports/right.able": "6a4bad1bb10efe436793d94f5611df61aa9937a02c12bcf7c9b69b77506cfc12",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/named_implementations.able": "39ac92a97af9231dfde64138f326ee398e5cf3fe0e673b5e35715fb6139630d2",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/operator_protocols.able": "c146340c3f1c6fa68b735a3c411639d693d51e4c775570bfefa5d7986770d11e",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/outcome_unions.able": "a10d095d0da605b51c4c5f43b8a99e2c75c78b3e23c4fd3c025dcf2b04cfd91d",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/partial_callables.able": "3b92f072084409d40e4b8e3447d7ca90994a33dd8608759fc1c42b5e304c9f8b",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/pipe_calls.able": "6e4bc52a202d7aea66deb4f87e84d3776ffa725c6916f0c744ecc9a62a7cb4bf",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/primitive_string_source.able": "692d0bba4e457bc7698186634285aa610a89c14680f474bda7c4d25b40c1f60b",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/qualified_composites.able": "f20be9a525ae878f22cfd2ee1d9040222594e48724eb0c9dcb05f253f6dc7a6c",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference.go": "388c59ed75dd53f14123c6fa3946b457e58b35318ffb30f8d493fa0aa6e1a122",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_composition.go": "905f1f34e19036f7b592005956d67121baccfdc06aae6f1b553c7a0032c4f005",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_generators.go": "9c6254da47a6d249d7d619158f8df37188e6b643e43853dda2a2f6a32c8261c7",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_generic_default_constraints.go": "e32bfc39cbf608347880a07394a8462165cb139763a5e1463e15aec618381aee",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_generic_result_context.go": "39b9ac0dd4b480f914fc63d45214702f949f77d20ecacc7605857576de5155db",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_generic_static_factories.go": "19421d902c7290d71a6d3dd2d7c55551e4a8acdae28d3f3f750493d201aeee04",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_hash_kernel.go": "48656c8575af04567e2fcd5fddb00e734115f66d1b71d27d18691d1b0a5402d2",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_index_protocols.go": "06cc694ef3b37007d5cee49c96bc08ddefc0a4c5ef826299ec77eae350c25c36",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_inherited_implementations.go": "c63f40a125467be1dd8d8afc8f0ed9402aaaae87775d00ed5710ea8680135dea",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_method_result_context.go": "93bf266c94a8121e3f6246481e1227af54165b83edfe8b4d1dda950bfa61e08e",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_methods.go": "f369f0d63ba450ef2c3e47fe4d5a96c5d44e2b137cded09b72054f8b69bc6e65",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_module_reexports.go": "dd0268ee6068cedaf4413bcf10c934859cd24e39dbeb448b4b58869b2bb56991",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_named_implementations.go": "3a48b925ec26318b62f408b5fdf2633d0cb714dd02ff71fdb740283f2ad91177",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_operator_protocols.go": "ca31b8687d4ece976829a6b830a474d427e089072ef32aeddb7d5005ab4d3c1c",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_outcome_unions.go": "d0dd41d237062cacd2d82adfe3ed7d8e9b367a929ca3ab3abc18369eec5f67bf",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_primitive_string_source.go": "b8714fe43a1a59d7b55d00665cbd7c42e710ca3d8738d42665f903cc839d4218",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_qualified_composites.go": "ba4dc4213a7b56a90f2420d030b2f98172302ee96a03033506a90d1618e6ea3e",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_union_views.go": "31b3ff07b8a2dc83388d2083813e63e52f7c5cf873dc9146a6ae9638ece0f190",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/reference_wide.go": "a110038ed3399517c1a709204aa3dc71421fdf49bf5786fc6e49ef0e035c6603",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/spawn_handoff.able": "7065df6df6d543164cb4b2ede7d726f9c442c5bb83720371f80de2f5568d9ea9",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/spawn_roundtrip.able": "f93e2a5bd64cf8119ad24122854ec0b5cdf5472480474f11f1d79aabcd8d1dd6",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/spawn_yield.able": "133d415a4fcfa33e63748756aa1eb63fc4b6e5886afd4dddf44fd16de4c4cf3c",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/text.able": "576edf2215f0b97f913da96ea3083d6005fa9cb18ea9da80d13c34dac2b8721c",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/text_array.able": "e9a6e6d840f0725a834e9cdf3a70ac8ad60a1b1782e21e0e25b0242f91630fc9",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/ufcs_pattern.able": "ed662bc59e198caa57679e8b68a9689f1bc245ee0de605fcde2260f149b5f7b9",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/union_interfaces.able": "b2cd4bcd88bfc633e1a4ce4a86e327d35d119ce0fd312bcc7e8ff0fdfa97b6af",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/union_payload.able": "59d4b6101771c64c155a1ffa8baaea7ebc40b4e8136fbf28aae69a78e9139f3c",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/wide_array.able": "e7ca1d4d9f66739b82e2cb24a9147ccef0ed296a985d30fdf7f11e402c9c8876",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/wide_bool_array.able": "802056931356d90547911d2802229cb8d90c983936b4f0d3d1adc7f56f6cf4fd",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/wide_integer.able": "7100518ffee68b769b08df8192f18d6e47638c1a828ca6ba45cbe241e956b124",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/wide_integer_division.able": "86ec22d9d67075e126c51defcd3f61c32199272ad3e3d61e64aa8858964e0146",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic/wide_text_array.able": "11903d5a6df442e600192c78672ff6ee631b299c0124f4a7793f88f1572b4315",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_absence/dynamic_absence.able": "575d0d5197259fd452770855efed85c570182b15fddd3f126161776b4844ae0b",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_absence/reference.go": "927739e4cb4ddd5cf2ba9d1cba2954fca255bd23d395719b0b8d5992453a4f6f",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_integer_results/dynamic_integer_results.able": "b8089692b6ca3accbeafb578da0ae29b6a9a2db5f649ad08fa247ddf6feefeeb",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_integer_results/reference.go": "9778346084476c17529fa2257342f6b3daa9cdbe3e11256bfd7000c611c6db5d",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_scalars/dynamic_scalar_context.able": "250a4a2c83f44612c2456ea70476942cbfe971f2910910b18579534a403511f4",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_scalars/helpers.able": "03aacb7bce09d4d2328a01974e97ef7270cbe075cb65180db98655913a4d1479",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_scalars/reference.go": "bd1d10c0588662d9a207d812b895f3070a87e4e446075e3078215d08856e4362",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_typed_integers/dynamic_typed_integers.able": "372ba34d8faa87116e6aa4c7d03eb7e42e6d3bddb841f45d25ccb489f2aae96e",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_typed_integers/reference.go": "7ff5effe5ea067db9ca19340b8c512f8fdfc21ec864e7cbd9dc5250ee82b06b3",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_wide_integers/dynamic_wide_integers.able": "3732a3e44a9965e679da92b9d12ec0c33e9b72136c093a57e72c3fe85b1c4a24",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_wide_integers/reference.go": "eb24b8aac78702e9298d7857cbb1ef6697a257a00b3a23c5044abc6c77a44f72",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/filesystem_metadata/filesystem_metadata.able": "5c9002dfbddc7bae1a192abd34e48cfa7280bb6e1a5713a8a2e8f43008a6f315",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/filesystem_metadata/reference.go": "2452c25069eb5209a55a266c241dad5b874d31d50876432cb53f46239666f320",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/float_context/float_literal_context.able": "c962a35ecf0dfe1cc935989544220a7d0bf7afb30fc8d6ce6ca13e752033ba56",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/float_context/reference.go": "b918a09f32c3c23e24cbe469e29ed7d263b9cbfab272b1b804f14d84e3c5ae7a",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/generic_closures/generic_closures.able": "ea0b64235466cc9cb24c33a9ad9fb74561df75310962d325cc5bbe92f81c9b66",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/generic_closures/reference.go": "9d813df2e1eadd24accbb216d84fd70fef5579a8df940bd08679484f3ff98fa4",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/named_generic_values/named_generic_values.able": "c42100ba3649c3df39ed45db2837a33facd24ccc8732006c608225673de6ec14",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/named_generic_values/reference.go": "ef5592f8161023b3d36d084a2e51385470c98b4c207c55ff1caeb0fd5b1abb1f",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/native_index_results/native_index_results.able": "1b752c069c4d5ce6832c0a1eac825b4ad305423d65074ca878d9ce6e05f3195c",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/native_index_results/reference.go": "17edd89d0c46f617c0b5cef8a82faea7499481747c7038e0cdf047454bb33457",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/open_struct_fields/open_struct_fields.able": "f8581e8dd2a1a30946f2af73e5fa14748931874efbb8b6f9d1a2bc9b4af5fe76",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/open_struct_fields/reference.go": "eae266680163a8966b635d8dca4b3f8a135c7fead22f9bc985695f9adbb364c9",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/os_environment/os_environment.able": "b3f3fed8ebf8fe31270f88b8ef8925b31254ba2629cfebb53f1ca729ff9fff1d",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/os_environment/reference.go": "e18f56f84335e8dd8c9b307385e395a264ca9a1616c90a444b63360a469dc24d",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/poly_closure_values/poly_closure_values.able": "fd35d1a6c85bdafdc41a7cf3166f4af652a731c616fe99524161f1c6295e4eb6",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/poly_closure_values/reference.go": "d2a64a2d75eb7530ae96f05b51ec52de137f8fd7d8db69cae87fc95e3070a3f3",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/raw_kernel_channels/raw_kernel_channels.able": "3b1365d71c9f65cb67660395063cac60c57b99c03d25e217db9498831beb8b37",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/raw_kernel_channels/reference.go": "d8fd1c06656c309511895941ba728a5fe8324bf0ce4777f02c60d2dc5ff8d1a0",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/recursive/recursive_quicksort.able": "e7571b863f354feb267420ea067d44ccecb9e061c752ecafadc3bc8461b5a6d5",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/recursive/reference.go": "23374a6aef4686682abce3f3cbf789ed507ca3bddb78ae2a4e16f928f5450f30",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/source_packages/package.yml": "0737d430b637d1bdb1c97bc6217000c6f15b04155d44aac69655a7bce2821bd1",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/source_packages/scalar_helpers.able": "bf41df1b081c7eeb4bf99934fa3b0710f3b3ddad33b834835028b48647904367",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/unbound_method_values/reference.go": "7f09ddb5c5eb91f966060e4e0209fd2d9ec323c73a1b8e8d2614862b2a65343a",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/unbound_method_values/unbound_method_values.able": "6ac9d1e1f1a8d716198252ad748423ce88ed5b6f19fcabf273ef30127bd26ff1",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/union_struct_patterns/reference.go": "ec1a90090d86a8cec348bea8dea52ecc195d1258bc7a0c6269ef38c09d4bcd7b",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/union_struct_patterns/union_struct_patterns.able": "5cf7bd7fa69c87be60cc45191db5d77fcf0dd05d057acec0a22e19f5fe5d9833",
+      "/home/david/sync/projects/able/v12/graal/bench_await_protocol.py": "f71bbe50948e66043dbf81538f465b1d0261ac9fb62e2693659286d9ae9a5b61",
+      "/home/david/sync/projects/able/v12/graal/bench_canonical_ratio.py": "0e73e6992a852b1a3a14c6b56a0e47ef53813cc8f3d0e695cc1c37d808596f62",
+      "/home/david/sync/projects/able/v12/graal/bench_constructor_interfaces.py": "8384f49b309962cce6531090aa3f5a184a1c1e66fa8855bd28ee6c5094c901ba",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic.py": "bf7dca5622bf3e2df9b7fb44aa524d3ab9617115d82036a2f38aa1b1b0b81421",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_absence.py": "0f192699884651fa0d8d67eae12a67249acb405377e692327791feabb42ad3c9",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_integer_results.py": "c1acaf2f0af235fedd1199d6b8927aed3a4649c37ede1417514466d4d3dc077a",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_scalars.py": "296a7e2e3d9d19f17d1fa1ea0ed2b4459e1917b320bd6aff676a695b755f45c9",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_typed_integers.py": "85dd0220deba8cb5afc35c614d6a5169a790f929639cf018316991ac4c69a244",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_wide_integers.py": "85cdf786ade26ac2e547110c7684025bd675db5d2360467ec4a9856cbd167be7",
+      "/home/david/sync/projects/able/v12/graal/bench_filesystem_metadata.py": "b4997531290a5baf6ed719cf68d0e53609db49fc4c067ba58c69e7e6da33cfec",
+      "/home/david/sync/projects/able/v12/graal/bench_float_context.py": "b09666b5f1c3cc3340bf0517e456d17add664e0e7df7d0991e09be334f1fdda8",
+      "/home/david/sync/projects/able/v12/graal/bench_frontier.py": "d23b148654f77042c7fe1408ff506270340540aadd399d8facf102de8fccbfbe",
+      "/home/david/sync/projects/able/v12/graal/bench_generic_closures.py": "20c66bcc0510133b693a689afa23d0e2b9a49f43704d96d63d0b43dc3c56985e",
+      "/home/david/sync/projects/able/v12/graal/bench_named_generic_values.py": "c74e502d9fe9a587c1b701b2579ec296a412669e57e0cdc9aae5882a4469260e",
+      "/home/david/sync/projects/able/v12/graal/bench_native_index_results.py": "65c5135787e6be83a288ac4992172988ad5b706647cfcde8d84fd5f4e6be4321",
+      "/home/david/sync/projects/able/v12/graal/bench_open_struct_fields.py": "aa17df51c04ebb1447a492f5dd6b79df94950f43e9cb3f139cf2fbcf6c9c48b1",
+      "/home/david/sync/projects/able/v12/graal/bench_os_environment.py": "616010ea6ecefcf4a353c5005a91f9e04f685e407cd2f7d51bb90d4734114724",
+      "/home/david/sync/projects/able/v12/graal/bench_poly_closure_values.py": "92118bd22892acd19fc543fb7c2345a1d8e65ba1dec2ffd5338779e8ebcee479",
+      "/home/david/sync/projects/able/v12/graal/bench_raw_kernel_channels.py": "1c7362afe0801af17f3faf0f21304ed01cd9f4d244641f6e4ec2f26c71552bd0",
+      "/home/david/sync/projects/able/v12/graal/bench_recursive.py": "551ff5be5a2332e512fb5fb698ce31654147ad32a2c47677743ce7678b979d00",
+      "/home/david/sync/projects/able/v12/graal/bench_source_packages.py": "ccede2172e8dddb71de436e312ad1db1dff5bf98535ac7579444ffda731aabb5",
+      "/home/david/sync/projects/able/v12/graal/bench_unbound_method_values.py": "f91879cf35b13dda4859584b6e4567aaa9f20191332873539af1683e9074e267",
+      "/home/david/sync/projects/able/v12/graal/bench_union_struct_patterns.py": "c07886f7262828d70abf1d35746dd29c8b87981365c9c1e8f6665a533bf1b659",
+      "/home/david/sync/projects/able/v12/kernel/src/kernel.able": "48a155f082bd65e34f4b31934c9392e290d7ac0999e85d554895babd81c5dcb9",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_indexed_callables.py": "1297005fc12b86c7edcae9b4b2c2c821afa2eee346981f1405390c2dbee90dfc",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_indexed_callables/dynamic_indexed_callables.able": "cbda1ee2c042834f3dae5cdd0df09b84c5006f9a3453997181e3f203063b1424",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_indexed_callables/reference.go": "1457539bd5c91e9e05dbfc031f163c4302f3df08f5ead4d1b6aa37305d45b7ac",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_callable_fields.py": "bc57a835af854868847e6f768e25fefec2f4102b8f176357ba073300abcb2262",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_callable_fields/dynamic_callable_fields.able": "040bb185e3559116c375521c91aa29e5bed95cf16acfb982b7ba83737fb69792",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_callable_fields/reference.go": "dc7969a7170acec249a2c3a8aee4b627db782598a3f790a546ef5e733f1ce428",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_safe_callable_fields.py": "092b490c8455f866022e046af693fbec01d4809650ebbf629a1e94db38734f5e",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_safe_callable_fields/dynamic_safe_callable_fields.able": "cc8be7ce260457d1b05ac840ed79528db7e23dd311ac502ead0de98a29249580",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_safe_callable_fields/reference.go": "b2c0f3cd6e1cb4bda2f2625820b6c993df21436bd8b54681343e941a8c7b9d94",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_safe_bound_members.py": "aa6fe05d71905c6eed073e8b7402edbafb27147190f33492dc144406b969cdf3",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_safe_bound_members/dynamic_safe_bound_members.able": "0181da173cb364c6f5cf4bc02295477ea964e1c0cceb42b33bb03e4cd5917eac",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_safe_bound_members/reference.go": "59dd2f5543d9cf1199d6426be0b3d339888f5e96ed55f66075ef70d57cb1b324",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_callable_collision.py": "8279b131bc7f7b26647ffcb7d48fb6ae21d93dac0cf12e1ad023cbe2d7abd4ca",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_callable_collision/dynamic_callable_collision.able": "7132b5b4816caf48f2984dfcf6d83c5d67eaccb4f0214d1993676f4c9f239548",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_callable_collision/reference.go": "41bd59d56ab68dfc3a08276a53d6c8bb72894d40a872fcef4cd7867dd801882b",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_apply_collision.py": "b7e3a85de917626120229767ef036f582d59d92ece5044bd91bb5abf47b50695",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_apply_collision/dynamic_apply_collision.able": "c0eb5a4d16b97584eab78bda907182acf5f9bea1dbb73c4b40ab114e1ebcd57f",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_apply_collision/reference.go": "da2e51edeef37d2fd490ac7438f39a95548d0f0490636b51f9467a339e5fc61c",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_generic_collision.py": "d6e52f9acb0c077523a7af37c62a6ba001fc41cf81cb0c45d1a5546ee27eb77c",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_generic_collision/dynamic_generic_collision.able": "6c7944e8c45310cd5edbb6f02faa57a8ef4d72c7cd1f6489febe026a8b7d61d8",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_generic_collision/reference.go": "62c43599a7760aa721dccf5e5f87f3032ccd06d06ca97ff89b896b21f0476bff",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_open_fields.py": "e2a0969b6dd549c5c24f45536df58061faabeb2060771a76504b0b3da365e6aa",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_open_fields/dynamic_open_fields.able": "188c9c4d639a7a8fcab7b983acfa753150d00c28119ba254c33a315b229c126f",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_open_fields/reference.go": "1e529cf96627a3e8a61d9dcbc91a5fc7246d34ea28aa083337bc7c466c008cdc",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_nullable_open_fields.py": "aca170a45e20afb7f7467857cc8e90945f7299129f1c73f518b798cdd03c694c",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_nullable_open_fields/dynamic_nullable_open_fields.able": "8c97241a4091d9da835f2daa31b61037f8a75d66a95e0fdc54df8f23cd2517b0",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_nullable_open_fields/reference.go": "d2768692e92c89adbb1e478aaf6367c0159233cc528f77664031bbf2cc95a905",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_interface_adapters.py": "f6d3eab872aced6f92aabe746a6f3d85561960f5e1e78bae684e00cdb99f5325",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_interface_adapters/dynamic_interface_adapters.able": "c716a5ca36afff275d77bca8c40482d3610a60122fb14babab1fd6be523dff3d",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_interface_adapters/reference.go": "20ce81468581ff168b770c947bd68e4348a031a680929161d0609d8238788b7c",
+      "/home/david/sync/projects/able/v12/graal/bench_foreign_interface_views.py": "df92775a84b33a2207c8e4fcb0d427e8091d64cc3657f79c270f221a713167ba",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/foreign_interface_views/foreign_interface_views.able": "37241d0dac03a4ecc4cb0e8616fb9f2ee2382442bb9310dfbe382c431037f3e8",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/foreign_interface_views/defs.able": "daa9a0f858f70f5182087061fbca67be6cef7849101686222595536dc3e8fa67",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/foreign_interface_views/package.yml": "7841196237a9171740314e5b9f82111ce35762f9197faa2f7e0b00ccf6a5f960",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/foreign_interface_views/reference.go": "16f806b3f50fb7c980393ce725c7662fcc47d66d9f899e400aa8c152885f2297",
+      "/home/david/sync/projects/able/v12/graal/bench_foreign_nominal_arguments.py": "51923aa28e15f2dad1a6a1a9dab927973fd7881414cc66fe713472bfdab61eb4",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/foreign_nominal_arguments/defs.able": "4b6eb30fdbd8db57407e85709a52f962c60792b3babf18995d39327874082e91",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/foreign_nominal_arguments/foreign_nominal_arguments.able": "f5e3ecab919443fe65fa97d3dd6d1d2464572e8998c155bc880eca62bc58e09a",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/foreign_nominal_arguments/package.yml": "938fe925892c7fa0440d92d7d73d31784cf6317983d0a89b4911300b4aec1058",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/foreign_nominal_arguments/reference.go": "8bb4e56aaade1f5a9d493f71057bdb6fdacc10a247cbd13149e0051d5f2900b5",
+      "/home/david/sync/projects/able/v12/graal/bench_local_versions.py": "04312da1f1967ebdedcf2673649731b959bd3a2586bc7519f38c51cf4103f54d",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/local_versions/defs.able": "7fcf88dce6add3d42990a3bb3e48dbfac7db6434d4db91be8afb034e8e7275dd",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/local_versions/local_versions.able": "a15360ca9f72017a1867ae5219c824024d17e22dd54566ae794606229afc8dd3",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/local_versions/package.yml": "df5bfbb9d588f7ea1e88232d81fa2ebbc5feaf771f491900aa5bc22e0cd7b76e",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/local_versions/reference.go": "a0e6433170a261be97800be290217c73c7bb67a788457df97a36d6251645a214",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_interface_patterns/dynamic_interface_patterns.able": "5b74c34aa25e9695246298d46856ce4930177bc793fda4b4379fb082d2f6b9bb",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_interface_patterns/reference.go": "92569ea1f3a953b465b625a1a0991de9d35dfaf45a88a356c7c9051027f7bf1b",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_numeric_unary_ops/dynamic_numeric_unary_ops.able": "02cf604683fd1b36d6496ed4fd334623ff4745d24af1f5f169de3b40394f68a1",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_numeric_unary_ops/reference.go": "94fb7d57eb10a5a0bf34d7422f16d08a5c7bdebdc11a044a270bc8cbb55524f2",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_numeric_union_ops/dynamic_numeric_union_ops.able": "3a30030949db745a264f05490fe183ef13ef73d5266bcd330fd74ffd0a7612e0",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_numeric_union_ops/reference.go": "4bd3da6e7eda5127c3eb211248e804fd00eede1f633df6d3e36d4cfc38e1b12d",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/local_compound_versions/local_compound_versions.able": "10d937f98381bb0c8e694cd98f965bda280b76be5c1599e6674cb3bf8417b7f5",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/local_compound_versions/reference.go": "72366f5d4eb236395553aaaa20ce8ae08b7a8efca6717c98778386315e49a8de",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_large_literals/dynamic_large_literals.able": "41be4bf634541d39963ddd8edb86f1b724ac8314d7d165bea364d57cbba0b32f",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_large_literals/reference.go": "131a4a7e32f81b91a49dff6f9f55f6d55df3d875ffe8fa2efae70f3b5998c600",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_shared_storage/dynamic_shared_storage.able": "d4eb344d2cb12e07484e2c6ee232e1b967cc8aca1e901c09276bdc7be9d676ec",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_shared_storage/reference.go": "9a7123f8ec0582a8b6bebfb82607eddf4700ab1267892ccac0163f21ed3d3059",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_pattern_storage/dynamic_pattern_storage.able": "24fd8ac93e6a8fd21eea226632a4c973dddbda99a72000502e840a30a5bd9bb9",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_pattern_storage/reference.go": "cc185be68f5f9b6acb8bbb784354d3fbc010831601d2fa52d8f6bb1cd3b013e5",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_callable_storage/dynamic_callable_storage.able": "33e4550a0292e7cd949e422c013dcebbf3aaf123be5938053bcb6fb313cdcb6f",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_callable_storage/reference.go": "2a77db780f6f6cd57d081939e9458ac4c2f2a63c1c679096e8fb83d433da7e70",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_unit_storage/dynamic_unit_storage.able": "c8a7d00e4aacab4269a0e9b4977a274be6147e9cc49213528623bdbcb58b3005",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_unit_storage/reference.go": "37acb6e5b732a6187c035eb47179fc1432e6ce56a566f0792de2fa68a592a114",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_callback_keys/dynamic_callback_keys.able": "037c66bb6c6957b273d95d3bd1e6b8adf7c7eb2ed454be9a3fb5f4d6ce270f14",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_callback_keys/reference.go": "c0691a32ea56c185f2256bc5e3721646e64f37be1b551dbe5a27ad3cea128a2a",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_callable_abi/dynamic_callable_abi.able": "e62ea7cb14ca73b7701abadfb082e3d1c9414035998d1d811ac90047f8d815c2",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_callable_abi/reference.go": "02a53677b77be25e16ea10fe6ff818cfd2ff9ac0d7924bdd030ec84ff6925997",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_future_payload_abi/dynamic_future_payload_abi.able": "f8a08248fd712483dac7a96eaad86fdcadbd2a4756d2f06afb5c479841b690cc",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_future_payload_abi/reference.go": "12c6b6d6071c8b5852ab90f8fc164923ffe7d2d22bca50fa712a7c3c02dc374e",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_future_value_contexts/dynamic_future_value_contexts.able": "c8cfe5e7346dfca56bb0a657045d6e9d722e58a829c910425f965256428200a7",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_future_value_contexts/reference.go": "ab9e08086bdd6edb74f9a1e1b0cf919636fc2fa24946eb4206bb57fa8aad8faa",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_declaration_scope/dynamic_declaration_scope.able": "a33a56d22810864c49589977a356936f67bea97d62d8d3680bd4809668336885",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_declaration_scope/extension.able": "82250180d9ffdcd239453154dccbce8f2472e5c16f53f5fc6407debf47fd219a",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_declaration_scope/reference.go": "836f1346d6e8cb12fb7958ffd556082f9116bcae269cf17463700e3eea3366fd",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_shared_globals/dynamic_shared_globals.able": "404d1c821623a4f984a980562ed4d942f31f748284a055923cec0a229857ac40",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_shared_globals/extension.able": "a3bf049329ce29efa28338d21f307cd6e65e5cfc8e96a0608ddce66397e2e65b",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_shared_globals/reference.go": "4582b01b3fbd65a7c6ad2e540994320540c005f8deb710632b2b468577074679",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_result_comparisons/dynamic_result_comparisons.able": "0086432bced4d4e2d85cbec06f128fe9e8c6cb294e0a0bd0f3894375dc6f5487",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_result_comparisons/extension.able": "44b9c655f2eaf6261984953829e123e50685feaf39a99b2df529f095d99d9df4",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_result_comparisons/reference.go": "85d63b15f1dcd313de7e81c1b050b926a21a067d66d191e630ad0f7b0b15efaa",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_local_values/dynamic_local_values.able": "0086432bced4d4e2d85cbec06f128fe9e8c6cb294e0a0bd0f3894375dc6f5487",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_local_values/extension.able": "44b9c655f2eaf6261984953829e123e50685feaf39a99b2df529f095d99d9df4",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_local_values/reference.go": "7bd10c6e438f563318088c39fe66de09e530884f0390c8212fa502ff68543c94",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_local_arithmetic/dynamic_local_arithmetic.able": "7d4aa17238b270c22f9dee47133a20d7c9962a2685dfbe864980702fa59ca961",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_local_arithmetic/extension.able": "c4924af8e09be908808465ae5c8bdc63c5eb32258dfb335aa95d81098406189b",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_local_arithmetic/reference.go": "119262d6031b21bab414025e76e44f72818eedb9025d605c7f6194f39e1e5f37",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_index_values/dynamic_index_values.able": "28a6197db41a3b93b7cc0eee9d920617e942269ef68873a1598d4953976a92a3",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_index_values/extension.able": "aafeccfdfcd7db389f37ad523da3a9c47ca7e5e5bcbcb84474555093cbfcfcb0",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_index_values/reference.go": "0db7762b27238e5bbeffb4a6f2a365089808db5ff0d2f7fa1ccc08930f201a0b",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_callable_values/dynamic_callable_values.able": "7c28c004ee944e5dc7dbf8bb71c63be33acb00eb76c3c5bf4da6b1a6422d77c0",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_callable_values/extension.able": "64f1391f4b571bab23f693b5da837110881fde02533125f11e14d57dd033b60d",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_callable_values/reference.go": "48ac59710bdea52b2c1d042fd342aa3bab15da553bee4d37651dd91175226e12",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_index_updates/dynamic_index_updates.able": "28a6197db41a3b93b7cc0eee9d920617e942269ef68873a1598d4953976a92a3",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_index_updates/extension.able": "cc3f3d36059832253cfaae1254aacf13b3138868fe4e699a26144bfa3d25af93",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_index_updates/reference.go": "2cbbf8d91d2804d51bf3f3bdb73a523869d6809208e89149a44bf514cf7373b8",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_nominal_operators/dynamic_nominal_operators.able": "d3d55634cd591dd3ad2fdb62503e4a86be27be17ed714dcd19ccdd54f1713219",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_nominal_operators/extension.able": "973c9e64650fed5221a3bd92dced1441fcdcab94278c149d0f8c47a8657c9274",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_nominal_operators/reference.go": "590c69dc909954497136bbc0ea87aa09cb1113854de59b5542cf1e31b96fb3a4",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_nominal_comparisons/dynamic_nominal_comparisons.able": "fb6c9b8fd9a7135f763d9cf923da75a2a3b7024d06ffec43f0c0a7b7070aec36",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_nominal_comparisons/extension.able": "32e58122162d33acd2700bfeaec9438891ba0f55880c650d53efc2f15fa46acf",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_nominal_comparisons/reference.go": "a38f728bda55dd46fea2bd9a5e070db800bab6117abf49f684391f12a40982d2",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_member_calls/dynamic_member_calls.able": "8acc7866d1ac2bbb3acac4cda4c398a6931ed8790b56d7f973fb908d4397aae5",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_member_calls/extension.able": "01bd0bbcbdae72d4fcf10c52877f10034964966d96c90da33a6adf01a1c10608",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_member_calls/reference.go": "3ad07a5109517aaeb8e8c65bc0a186f2010b964efeffb584424cdb243cd06b95",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_named_arguments/dynamic_named_arguments.able": "52621ba4a5fa7e8a6eba4a85926e64d1c101be87ff3c978545f52cdb79571785",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_named_arguments/extension.able": "043821e4d256d5151ed1004a2dabe7aadf5e0ab6abf1426bec9be7de480362a0",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_named_arguments/reference.go": "afeb45ee102c8044f7482e0953cc7001a14a4f495f6b8c0058c027fdda4dd585",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_omitted_arguments/dynamic_omitted_arguments.able": "5ed42ee2a77148b197623e8595c893d22b5da9987f4f722287310512cf4dd98d",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_omitted_arguments/extension.able": "d21ac1c36b0fe6a10d072c99f00d4f2a42833484cae2b6a6f4a9b35ea872f0bf",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_omitted_arguments/reference.go": "67a77ed3f6992dfef39d7406090f39047bfc26a2517f9011874139320cb0da3d",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_named_partials/dynamic_named_partials.able": "e0a2450b78efdeaaf19419b4110b3868e0c50869bc0e908d2609831638b20d50",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_named_partials/extension.able": "cc2a832395ca7f87922832090c0c16655cdabec646b2162499bad91b0fa9655b",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_named_partials/reference.go": "c1e004f37f3506522d843b9e240dc9a2021a9899a1ffd6e790c28158ebf0113e",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_local_bindings/dynamic_local_bindings.able": "5af48e2b9a52e5459141c758d3d83934c0d3d63cff083b1c72732782ecc2a124",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_local_bindings/extension.able": "0420e721cacc4f059c053eef167e1d5b70b3367c81d3cc77d7135a84f93e6420",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_local_bindings/reference.go": "1353eb7ac4c6694528a9de846e6e32c47606b914e50afe8acce30a94c96a2d69",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_interface_returns/api.able": "d587bf15363c6bff3036144d5728c857a785b3b957af35a3b464ce2b794921c0",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_interface_returns/defs.able": "bc71172a53df97eda1ceb9d5bcf22b06197d215d7ae9f151746d2c93de776428",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_interface_returns/dynamic_interface_return_calls.able": "f969c66487ef88f854209b2e7f5a2124fb1fb4029f264d70c859c765d177aeed",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_interface_returns/dynamic_interface_return_view.able": "90631c3402f98ec0fb92687747ed7e5b95adfe9cb23a676b18255f540c4c18e0",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_interface_returns/package.yml": "520c742522882d99c5c03c6721a4ca17266a884197af3edd65661a01fe3cb99d",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_interface_returns/reference.go": "0ad0f5911be13089738ccf8024f91ce0e5fe2c97e45fab0d897c8e2bd15db1db",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_generic_interface_slots/api.able": "b6702eb2f01fabfcb367a1ae7e90755b1b589d3f820e88fd4caebd9a21ba4be5",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_generic_interface_slots/defs.able": "c162f082ba617a6144fea2ceae0174fd9e6b9ec2839dbc008826ce19439677d3",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_generic_interface_slots/dynamic_generic_interface_calls.able": "08b81a35643a72f1f6f47405cc1467fa6abc58134681b71b734aa2421aaf102b",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_generic_interface_slots/dynamic_generic_interface_view.able": "5c424c61a04388442bb3c3cac37978900f75aca17e597ec0c9ba1840d431a44e",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_generic_interface_slots/package.yml": "67eb526475a60a2c33a80eae65ef043bede19210f75535be860641f2317584f9",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_generic_interface_slots/reference.go": "46d6c6cb76bfb347ccc9cc619eb02acd3b95fc7303be8dbb0e8f96d54a95292e",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_late_interface_defaults/api.able": "75ccccc4ee74bec419eacd75d12c3a9e57d19b04d7f4f1e4b4e8b142e119bfd4",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_late_interface_defaults/defs.able": "2e9dcb1bc7b93b800b23a46f2133aa6989b1de3120d46d94890cab1d24e6bfa7",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_late_interface_defaults/dynamic_late_interface_calls.able": "5af77aafaac6abb0126b266d357463a7966fdcd48493a8e217f199de11793bb8",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_late_interface_defaults/dynamic_late_interface_view.able": "0af4a4288995583e789993ca0bf2ebfda468dd9a574c5af0c31ed923e9e7aa8f",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_late_interface_defaults/package.yml": "6dddee6f841542686c9fc63d9f9d3e9abe4afdc12ac85325cf5e5e9012fff308",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_late_interface_defaults/reference.go": "859e5db2eedfd82e2f3439ac7f093ac9c4ce9ebddb60ab6e8b4eb9d91f628712",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/fiber_worker_batches/fiber_worker_batches.able": "3ba7b7a7b14ce203592575a35fdd15c3c69669583010c58bd86d121ba80a6449",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/fiber_worker_batches/reference.go": "b360a0892ebdd259d6ca9a5f4eaa704671292362ee375da97c41b0ea3ff2ec0b",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_helper_results.py": "b092acfa53103ffaef5f860a195085f4a205b961c3a6bc7166b5356ca63c91e2",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_helper_results/dynamic_helper_results.able": "0865d88ed540dd40e550fc3bb6cbffff9b85b1a51a2a475f99854a6d7139b391",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_helper_results/extension.able": "39a598245b04f7dff5fb77121dad4a0c150b353d805588e655b426a6ee946f86",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_helper_results/reference.go": "687acfcd348e9c1c7c487fc5e6e170b0b25f4b952dadd06f098351411eb06e11",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_retired_nominals.py": "fb4627998c0d91d4a16df377e3189b5d140929db5a11c3aa0978751acada91ba",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_retired_nominals/dynamic_retired_nominals.able": "404d1c821623a4f984a980562ed4d942f31f748284a055923cec0a229857ac40",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_retired_nominals/extension.able": "4884fe6b646bceb5e71ee7a3ab6083fd695d7a73508a13fabcebffe72c608bb8",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_retired_nominals/replacement.able": "eb43dbaa47fe1cb7995976425fb22a16b9c46311627351ee076aac8a3e6966ee",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_retired_nominals/reference.go": "b35d6c7580dc772ec09b290d8a2b91135264ef4d6cf7b1c116aa09421882cf57",
+      "/home/david/sync/projects/able/v12/graal/bench_dynamic_retired_unions.py": "3c72a7c8fe252d2f19337935f7fcb767994d4b5b43933a775019f1fc62f4e8e5",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_retired_unions/dynamic_retired_unions.able": "a638ec2ed64a377a5d733241c7fff86ad91830c5b6b5e28eed8e3e1815c603e3",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_retired_unions/extension.able": "79c997695cf834c37866e009331f8c67f940fdc7c6ff76e1859a1834af9c8566",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_retired_unions/replacement.able": "0b8be8de29f3c16c0205f8cd64e88189ebafb4b16377187f1bf402c45950f9d2",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_retired_unions/reference.go": "110a264fb0cecf794df4b712b89ed9fe1b1520e8e453fd919bfeb495656afcaa",
+      "/home/david/sync/projects/able/v12/graal/bench_wrapped_await.py": "3d30b067a4ebea00c2c86e1752ace5b0741914b81a0bf7857a1114156b6a16f9",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/wrapped_await/wrapped_await.able": "cd9b252375d306a622ce0b2faf4aaf6bb554d1d2326ee91568dd7f258de77770",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/wrapped_await/reference.go": "0d1bdb8d2ff26677bbc1914643ad09538891bf8a6a3df0dede1a36a338c1d1f0",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/wrapped_await/AwaitBench.java": "dd9cda45c084295a738d274926253c518abf1a45714a8b4a36b62bb2ca01211d",
+      "/home/david/sync/projects/able/v12/graal/bench_callback_forwarding.py": "23b36d4b91cd643fe67725c18f68e1f2186de1e00994e0ffbe9f323cc83b243f",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/callback_forwarding/callback_forwarding.able": "98e3bea09cf325bd060816fe0239db0b707965b755d0456cba886bded1f6f25b",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/callback_forwarding/reference.go": "bd06a34cb7e9597619e0051a621ef82b3a4dd935a721a1e2bd00b6dc61c260e5",
+      "/home/david/sync/projects/able/v12/graal/bench_overload_callbacks.py": "88ecf53df8099bfe7d3efc601cc7d58db2abc7b72b0849a5e6a2cae36e4f3341",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/overload_callbacks/overload_callbacks.able": "f810374cbec1c959749c428b02feaa46cf93e2c8d5ebf098d37f460dfc5e3b38",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/overload_callbacks/reference.go": "4dcd3bf8c4574fdbd832a17a9fa6c14fcac89982cb59151aa1ca8c6c47f51792",
+      "/home/david/sync/projects/able/v12/graal/bench_forwarded_overloads.py": "32a056c6a1f0539a7db2bd2da72ba445c25ef01b722d904a97bd710a09e30ed3",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/forwarded_overloads/forwarded_overloads.able": "72d600e30745fda2520ed8cf5567f4e2211ae94459645a8d1f8ebc27c06db18e",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/forwarded_overloads/reference.go": "26ca830075907fd4c39f726c8419a80416cb606280a1127cd6004f4930570f3f",
+      "/home/david/sync/projects/able/v12/graal/bench_member_forwarding.py": "40ea4ef3e20aa4cb1499d0c8f6f1c8f425655a4db26c2768d29fcb6596995996",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/member_forwarding/member_forwarding.able": "3691cfa12c3875a9565e2a88da2db1db54640a4295ef582c1b7c1491c0bfd63e",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/member_forwarding/reference.go": "3c049d8f305a9e0c1cc3c0502ee8bd1a8225d13cbda57639d9d1102d30dcb90a",
+      "/home/david/sync/projects/able/v12/graal/bench_callable_forwarding.py": "2d5f9dec97628c342d3d97393d23dfb4e3eed70fc0286284a0c8fc64e47b3c74",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/callable_forwarding/callable_forwarding.able": "c54e867d8e80effd804ad932d78bfcd4b0aa7c8856815bf79f76bcfd51f9cca2",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/callable_forwarding/reference.go": "295985e8078d854244131302f052639ab27dd77a46b9039e705e9536c11309b5",
+      "/home/david/sync/projects/able/v12/graal/bench_static_forwarding.py": "856707d1fc11679b26f43d92708f909687dd45321f72fb40ea563413edc60361",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/static_forwarding/static_forwarding.able": "fa7927b3b8b13b35d99f3ff8ea5686e4daf3af54b0d1be90b6d890cb37e0ea62",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/static_forwarding/reference.go": "22d7604ebf84d22e26f7d9962bdf206d500b19fa8e177b21deecce95bbba52bb",
+      "/home/david/sync/projects/able/v12/graal/bench_qualified_callbacks.py": "ba86de5aae5a68b443bf6fd5e0db33efb33b16552387265c4012ad3710e16a91",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/qualified_callbacks/qualified_callbacks.able": "0b7370346b134ea9b6353be8df097dd1387f9fd1b637420dcefd08cb9f5755a8",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/qualified_callbacks/reference.go": "03baf58b2abc5755791355fc76daad32a5939800e24677cce0876ef611eb6857",
+      "/home/david/sync/projects/able/v12/graal/bench_hkt_namespaces.py": "d47fa34fbdee73400dc8d4841ea242965fa6952a0f7e892cd5784b3128eff4f8",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/hkt_namespaces/hkt_namespaces.able": "abc24aa78f835b3408eb71f8ed4709a87cccf8b56c59d63de97b12f3684dba85",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/hkt_namespaces/reference.go": "f270d14f3a3df3295dee89d5e28ce0d54a7a9e82bae7497c74735e282257f880",
+      "/home/david/sync/projects/able/v12/graal/bench_spawn_method_workers.py": "63b1ffcf2315e660271524eb60ca89d15046f6fb196035e06626f180fa7524c8",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/spawn_method_workers/spawn_method_workers.able": "16ca38defa45523178aad9a0b516eebfe4c6b2c7045f4d39fe6b2ab6f6cf36e3",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/spawn_method_workers/reference.go": "26809b60069eaf0808016df26d34400e52bdaaf3bd33a2033430cf33e70b3db9",
+      "/home/david/sync/projects/able/v12/graal/bench_spawn_partial_callbacks.py": "d43e7f5fa678738af5a152561662122c1e87c0f4f73828e7da869ca79cba0b98",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/spawn_partial_callbacks/spawn_partial_callbacks.able": "6cd620aa54c7a7848059844b8a7504a1559b0954c9ef0865ff5cebc1511b658c",
+      "/home/david/sync/projects/able/v12/graal/benchmarks/spawn_partial_callbacks/reference.go": "83a8d987b3761963a9af406bc7d92abca39ea133e3ace2faccdfc478ded92471"
+    },
+    "checksums": {
+      "warmup": 244,
+      "sample": 1220
+    }
+  },
+  "performance": {
+    "compiler_sha256": {
+      "trial": "09b983fd3dbfed2dda74ce1ca5f3d63009f7e6edd45c4048ac6a8efc8d0e023b"
+    },
+    "workload": "spawn_kernel_calls",
+    "iterations": 8,
+    "expected_checksum": 36,
+    "checksums": {
+      "warmup": 1000500,
+      "sample": 100000
+    },
+    "mean_ns": {
+      "go": 10165.76026,
+      "trial": 350.15442
+    },
+    "comparisons": {
+      "trial_to_go": {
+        "ratio_of_means": 0.034444489250624925,
+        "paired_cohort_ratios": [
+          0.04086024109787111,
+          0.036376977085654384,
+          0.02626295718423335,
+          0.03617765509314977,
+          0.034722206173323764
+        ],
+        "paired_ratio_mean": 0.03488000732684648,
+        "paired_ratio_descriptive_95pct_t_interval": [
+          0.02825231071879917,
+          0.04150770393489379
+        ]
+      }
+    },
+    "quiet_admitted": false,
+    "admission_policy": "normal_host",
+    "user_instruction": "the timings are not that sensitive, just continue as normal.",
+    "observed_build_test_interference": true,
+    "no_jvm_compilation_or_invalidation_in_timed_phase": {
+      "trial": true
+    },
+    "phase_reviews": {
+      "trial": [
+        {
+          "cohort": 0,
+          "phase_start_jvm_seconds": 3.817219779,
+          "phase_end_jvm_seconds": 3.87814445,
+          "clock_margin_seconds": 0.002,
+          "events": [],
+          "compilation_spans": [],
+          "sample_mean_ns": 355.9516,
+          "first_half_mean_ns": 360.2924,
+          "second_half_mean_ns": 351.6108,
+          "p95_ns": 504,
+          "max_ns": 21200
+        },
+        {
+          "cohort": 1,
+          "phase_start_jvm_seconds": 3.481905876,
+          "phase_end_jvm_seconds": 3.529734556,
+          "clock_margin_seconds": 0.002,
+          "events": [],
+          "compilation_spans": [],
+          "sample_mean_ns": 370.5422,
+          "first_half_mean_ns": 374.087,
+          "second_half_mean_ns": 366.9974,
+          "p95_ns": 506,
+          "max_ns": 57367
+        },
+        {
+          "cohort": 2,
+          "phase_start_jvm_seconds": 3.632829636,
+          "phase_end_jvm_seconds": 3.6725797300000003,
+          "clock_margin_seconds": 0.002,
+          "events": [],
+          "compilation_spans": [],
+          "sample_mean_ns": 308.2494,
+          "first_half_mean_ns": 328.134,
+          "second_half_mean_ns": 288.3648,
+          "p95_ns": 444,
+          "max_ns": 20400
+        },
+        {
+          "cohort": 3,
+          "phase_start_jvm_seconds": 3.548984323,
+          "phase_end_jvm_seconds": 3.600236051,
+          "clock_margin_seconds": 0.002,
+          "events": [],
+          "compilation_spans": [],
+          "sample_mean_ns": 368.9633,
+          "first_half_mean_ns": 382.5152,
+          "second_half_mean_ns": 355.4114,
+          "p95_ns": 501,
+          "max_ns": 23757
+        },
+        {
+          "cohort": 4,
+          "phase_start_jvm_seconds": 3.410250197,
+          "phase_end_jvm_seconds": 3.4565152660000003,
+          "clock_margin_seconds": 0.002,
+          "events": [],
+          "compilation_spans": [],
+          "sample_mean_ns": 347.0656,
+          "first_half_mean_ns": 339.195,
+          "second_half_mean_ns": 354.9362,
+          "p95_ns": 489,
+          "max_ns": 24591
+        }
+      ]
+    },
+    "measurement_status": "normal_host",
+    "warmups_by_implementation": {
+      "go": 100,
+      "trial": 200000
+    },
+    "target_all_cohorts_met": true,
+    "target_mean_met": true,
+    "target_upper_interval_met": true,
+    "full_spec_conformance_established": false,
+    "universal_warmed_target_established": false,
+    "scope": "Only unchanged spawn_kernel_calls, eight updates per benchmark call; previous compiler qualifications do not transfer.",
+    "raw_report": "/var/tmp/able-graal-immediate-join-r1jf3bs3/qualification5/timing1-spawn_kernel_calls/primary.json",
+    "phase_review": "/var/tmp/able-graal-immediate-join-r1jf3bs3/qualification5/timing1-spawn_kernel_calls/review-normal1.json",
+    "predeclared_plan": "/var/tmp/able-graal-immediate-join-r1jf3bs3/qualification5/timing-plans1.json"
+  },
+  "root_wrapper": {
+    "path": "/var/tmp/able-graal-immediate-join-r1jf3bs3/root-wrapper3.log",
+    "status": "failed",
+    "historical_failures": 3,
+    "cause": "Historical spec source fingerprint assertions; expected hashes were not rewritten."
+  },
+  "canonical_stdlib": {
+    "root": "/home/david/sync/projects/able-stdlib",
+    "changed_by_correction": [
+      "src/collections/array.able",
+      "src/collections/heap.able",
+      "tests/collections/array_smoke.test.able"
+    ],
+    "cli_smokes": [
+      "/var/tmp/able-graal-immediate-join-r1jf3bs3/stdlib-array-tree3.log",
+      "/var/tmp/able-graal-immediate-join-r1jf3bs3/stdlib-array-bytecode3.log",
+      "/var/tmp/able-graal-immediate-join-r1jf3bs3/stdlib-heap-tree1.log",
+      "/var/tmp/able-graal-immediate-join-r1jf3bs3/stdlib-heap-bytecode1.log"
+    ],
+    "status": "pass; explicit treewalker and bytecode CLI flags; exact smoke sources retained in isolated package directories"
+  },
+  "focused_fixture": {
+    "jar": "/var/tmp/able-graal-immediate-join-r1jf3bs3/final-completion.jar",
+    "jar_sha256": "1e060b45c169344958c681e00e8b36d00f6372b12adcaf63b223ac3f8542d820",
+    "run": "/var/tmp/able-graal-immediate-join-r1jf3bs3/final-completion-run.log",
+    "expected_lines": 20,
+    "matched": true
+  },
+  "static_analysis": {
+    "vet": "/var/tmp/able-graal-immediate-join-r1jf3bs3/vet-final4.log",
+    "vet_exit": 0,
+    "whitespace_check": "/var/tmp/able-graal-immediate-join-r1jf3bs3/diff-check1.log",
+    "whitespace_exit": 0
+  },
+  "remaining_semantic_questions": [
+    "General coercion into unions containing void",
+    "Inferred/top-level propagation and check timing",
+    "User Error implementations on nil or void"
+  ],
+  "cleanup": {
+    "entries": [
+      {
+        "path": "/var/tmp/able-graal-immediate-join-r1jf3bs3/go-cache",
+        "apparent_bytes": 5897477351,
+        "allocated_bytes": 5927215104
+      },
+      {
+        "path": "/var/tmp/able-graal-immediate-join-r1jf3bs3/cold-cache",
+        "apparent_bytes": 182681310,
+        "allocated_bytes": 190550016
+      },
+      {
+        "path": "/var/tmp/able-graal-immediate-join-r1jf3bs3/cold-cache3",
+        "apparent_bytes": 182734459,
+        "allocated_bytes": 190603264
+      },
+      {
+        "path": "/var/tmp/able-graal-immediate-join-r1jf3bs3/cold-cache4",
+        "apparent_bytes": 182738039,
+        "allocated_bytes": 190607360
+      },
+      {
+        "path": "/var/tmp/able-graal-immediate-join-r1jf3bs3/tmp",
+        "apparent_bytes": 1453554134,
+        "allocated_bytes": 1511034880
+      }
+    ],
+    "apparent_bytes": 7899185293,
+    "allocated_bytes": 8010010624,
+    "seconds": 0.9003791059949435,
+    "retained": "Frozen sources, testmains, compiler binaries, final completion jar, runtime class cache, phase logs and raw results; no other project paths removed."
+  },
+  "intermediate_attempts": {
+    "scheduler_campaigns_stopped_for_user_correction": "/var/tmp/able-graal-immediate-join-r1jf3bs3/intermediate-validation-stop1.json",
+    "intermediate_jvm3": "/var/tmp/able-graal-immediate-join-r1jf3bs3/jvm-status3.json",
+    "native_go_previous_attempt": "/var/tmp/able-graal-immediate-join-r1jf3bs3/compiler-broad2.jsonl",
+    "native_go_preceding_source_control": "/var/tmp/able-graal-immediate-join-r1jf3bs3/compiler-preceding-control2.jsonl",
+    "harness_setup_failure": "/var/tmp/able-graal-immediate-join-r1jf3bs3/qualification4/timing1-spawn_kernel_calls/runner.log",
+    "mode_selector_correction": "ABLE_VM_MODE did not select bytecode; only bytecode-final4 with -args --exec-mode=bytecode is final full bytecode evidence.",
+    "post_campaign_source_policy": "Backend/runtime are stable. Native Go compiler refinements, fixture/heap corrections and added Future cases are tracked in source4/source5 and covered by final replays."
+  },
+  "full_spec_conformance_established": false,
+  "universal_warmed_target_established": false,
+  "evidence_manifest": "/var/tmp/able-graal-immediate-join-r1jf3bs3/sealed-evidence6.json"
+}

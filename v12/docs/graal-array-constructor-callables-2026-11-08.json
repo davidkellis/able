@@ -1,0 +1,416 @@
+{
+  "workspace": "/var/tmp/able-graal-array-constructors-kpltzpeb",
+  "source": {
+    "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/source.json",
+    "sha256": "da4ab6ac7b242272c2b743aa65e5faf0b18fda3ca1cbbbda73f834bba0d48f56",
+    "selected_files": 6102
+  },
+  "compiler": {
+    "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/compiler",
+    "sha256": "005ca1af5b75115e58f34944575af7135c0ebaa9d77b90e13c9a32737775be40"
+  },
+  "units": {
+    "jvm": {
+      "roots": 588,
+      "subtests": 852,
+      "max_root_seconds": 51.6,
+      "skips": []
+    },
+    "go": {
+      "roots": 250,
+      "subtests": 74,
+      "max_root_seconds": 0.45,
+      "skips": []
+    }
+  },
+  "exec": {
+    "treewalker": {
+      "fixtures_per_official_harness": 553,
+      "explicit_passes": 1106,
+      "max_root_seconds": 13.25
+    },
+    "bytecode": {
+      "fixtures_per_official_harness": 553,
+      "explicit_passes": 1106,
+      "max_root_seconds": 13.15
+    }
+  },
+  "ast": {
+    "fixture_ids_per_mode": 183,
+    "scheduler_children_per_mode": 54,
+    "explicit_pass_nodes_per_mode": 237,
+    "typecheck": "warn (existing policy explicitly selected)"
+  },
+  "actual": {
+    "verified_source_files": 6102,
+    "changed_paths": 13,
+    "fresh_smoke_roots": 10,
+    "fresh_fixture_passes": 4,
+    "compiler_sha256": "f7d9ec925941c6d211c365e60f31ad7d056614a812f42e0b36b8112e991fa058",
+    "timing_transfers": false
+  },
+  "wrapper": {
+    "exit": 1,
+    "failure_labels": [
+      "test_checked_artifacts_are_current",
+      "test_current_design_does_not_admit_a_prototype",
+      "test_three_family_reach_without_backend_does_not_admit"
+    ],
+    "matches_inherited_three_labels": true,
+    "command": [
+      "/home/david/sync/projects/able/run_all_tests.sh"
+    ],
+    "script_sha256": "50a5a3e45e3e62313d003ba3268f0598961228a2056e28638c087ea93d32beda",
+    "scope": "Original wrapper stops before Go suites on the existing budget/admission labels; targeted runtime and official fixture harness results are separate."
+  },
+  "raw_jvm_corpus": {
+    "fixtures": 553,
+    "counts": {
+      "pass": 534,
+      "compile_error": 9,
+      "diagnostic_unverified": 10
+    },
+    "batches": [
+      {
+        "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/corpus-0.json",
+        "sha256": "b8f104d6884d6c2faba72bd5357659cf0f97f20a0d22e707d2ebf71900151744"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/corpus-1.json",
+        "sha256": "655583e76b5bc2343055d2aa7abdaf278544027d29782b680f78ba7788891259"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/corpus-2.json",
+        "sha256": "b90924b7f63543d9897802b49d1d9f37d85b4a8744b9b3a720e37b71440547e8"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/corpus-3.json",
+        "sha256": "eac529c8a33797971d0a97e20e7238e5c5626fbc4b5446e99b71cb658fd2204a"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/corpus-4.json",
+        "sha256": "f6625a7d65f64a5c353fb8a42a5f0256ef8cddc0a0ed76c92f27172e28f72362"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/corpus-5.json",
+        "sha256": "819f8bc94e42f2adfac8cf07647051323bb5458db609d54c33594e991c656d8d"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/corpus-6.json",
+        "sha256": "91e0b39d762198945cc54f207df6545df9cee0cdfbff0cd35362c103cd01d9de"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/corpus-7.json",
+        "sha256": "d150726d135fde433b519424215a6a46d9e4e6b31c248c62856bea62f2361dcf"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/corpus-8.json",
+        "sha256": "8aa2efddc8890ec5fe8b617400613b284a5371bd4811682ac698d0b3b24d2b91"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/corpus-9.json",
+        "sha256": "f55df06efe37f4278b593b0ffaeb9fe4fdd707f19506bc1c8b9a15c001062e7d"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/corpus-10.json",
+        "sha256": "6af013283d7c636f6ac118021a984064c319ddf9567af8b5d7dfca1529bd5490"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/corpus-11.json",
+        "sha256": "d2a28ba117b27163c7b4741abbe7913f3f94b8380e6c36c616cf4e1ba6335440"
+      }
+    ],
+    "preceding_sources_oracles_and_statuses_preserved": 552,
+    "full_spec_conformance_established": false
+  },
+  "strict_diagnostics": {
+    "verified": 10,
+    "total": 10,
+    "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/strict-diagnostics.json",
+    "sha256": "f288a047687ab163db3a22e8f748f07d83fd8e92099e4d8909469551eb3b0574"
+  },
+  "constructor_controls": {
+    "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/constructor-controls-guarded.json",
+    "sha256": "897704274a86897ef62dbf2be23d200b2b774454ce919fdd155341cfeb8aacbb",
+    "fixed": [
+      "first-class with_capacity",
+      "direct spawn with_capacity",
+      "nonlocal capacity operands"
+    ],
+    "previous_compiler_fails_all_three": true
+  },
+  "captured_static_dictionary_control": {
+    "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/dictionary-control.json",
+    "sha256": "128aaf1cec903191adda918e232ed21e17adf558afb5725f6548da6e586a6e6d",
+    "unguarded_candidate_fails": true,
+    "selected_compiler_passes": true
+  },
+  "constrained_static_values": {
+    "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/dictionary-values.json",
+    "sha256": "49a923671521164b792ebaadd9539433e0cf6c0d3cbb70ff622490adbc583094",
+    "selected_passes": true,
+    "previous_passes": false
+  },
+  "reference_differences": [
+    "Go canonical receiver-bound nullable generic omission remains reproduced in the predecessor workspace; shared fixtures provide explicit nil"
+  ],
+  "failed_attempts": [
+    "Initial prototype fixed saved/spawned constructors but nonlocal operands still failed; constructor statement lowering and Never handling corrected",
+    "Missing string-helper import in shared fixture corrected and rerun",
+    "Overly broad substitution guard found in review; candidate validation interrupted, guard restricted to kernel delegates and captured static dictionary regression added",
+    "Archived compiler copy lacked executable permission; corrected before rerunning dictionary control"
+  ],
+  "recovered_attempt_sources": {
+    "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/attempt-source-recovery.json",
+    "sha256": "4e9d5125b35334061d09c80f794753fb7134dd0aeeb8f938f3b298fa5f0e1502",
+    "snapshots": 5,
+    "complete": true
+  },
+  "full_v12_complete": false,
+  "performance_target_complete": false,
+  "performance": {
+    "review": {
+      "workload": "pipe_stream",
+      "source": "/var/tmp/able-graal-array-constructors-kpltzpeb/source.json",
+      "source_sha256": "da4ab6ac7b242272c2b743aa65e5faf0b18fda3ca1cbbbda73f834bba0d48f56",
+      "compiler_sha256": {
+        "trial": "005ca1af5b75115e58f34944575af7135c0ebaa9d77b90e13c9a32737775be40"
+      },
+      "mean_ns": {
+        "go": 101047.09015,
+        "trial": 167990.30425
+      },
+      "cohort_means": {
+        "go": {
+          "0": 103358.96475,
+          "1": 100562.33075,
+          "2": 100565.231,
+          "3": 100487.20475,
+          "4": 100261.7195
+        },
+        "trial": {
+          "0": 156550.93175,
+          "1": 174432.29075,
+          "2": 176167.0345,
+          "3": 156356.4435,
+          "4": 176444.82075
+        }
+      },
+      "reviews": {
+        "trial": {
+          "ratio_of_means": 1.6624952188195197,
+          "paired_cohort_ratios": [
+            1.5146333182482847,
+            1.7345688932334138,
+            1.751768804667689,
+            1.555983608947984,
+            1.7598423568827781
+          ],
+          "paired_descriptive_95pct_interval": [
+            1.516647214033271,
+            1.8100715787587887
+          ],
+          "all_timed_phases_jit_clean": true,
+          "target_qualified": false
+        }
+      },
+      "checksums": {
+        "warmup": 1600500,
+        "sample": 40000
+      },
+      "phase_reviews": [
+        {
+          "label": "trial",
+          "cohort": 0,
+          "start": 58.307095340000004,
+          "end": 58.973902978,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 156550.93175,
+          "first_half_ns": 156434.2675,
+          "second_half_ns": 156667.596
+        },
+        {
+          "label": "trial",
+          "cohort": 1,
+          "start": 58.12373551,
+          "end": 58.864594724,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 174432.29075,
+          "first_half_ns": 191295.393,
+          "second_half_ns": 157569.1885
+        },
+        {
+          "label": "trial",
+          "cohort": 2,
+          "start": 64.824031607,
+          "end": 65.569688796,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 176167.0345,
+          "first_half_ns": 176394.876,
+          "second_half_ns": 175939.193
+        },
+        {
+          "label": "trial",
+          "cohort": 3,
+          "start": 58.070519073,
+          "end": 58.734881013,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 156356.4435,
+          "first_half_ns": 155982.555,
+          "second_half_ns": 156730.332
+        },
+        {
+          "label": "trial",
+          "cohort": 4,
+          "start": 64.581342452,
+          "end": 65.328200198,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 176444.82075,
+          "first_half_ns": 176128.1255,
+          "second_half_ns": 176761.516
+        }
+      ],
+      "relative_trial_to_base": null,
+      "native_go_baseline": "Handwritten native Go: allocate/fill bytes, open an OS pipe, spawn a goroutine writer, read all bytes through EOF, close/join, then sum the complete payload. Ordinary go build with GOFLAGS unset.",
+      "warmups_by_implementation": {
+        "go": 100,
+        "trial": 320000
+      },
+      "all_cohorts_retained": true,
+      "full_v12_complete": false,
+      "application_target_complete": false,
+      "benchmark_java_execution": {
+        "path": "/home/david/.sdkman/candidates/java/25.0.4-graal/bin/java",
+        "flags": [
+          "-Xbatch",
+          "-XX:ActiveProcessorCount=1",
+          "-Xms128m",
+          "-Xmx512m"
+        ],
+        "limit": "All processes stay in the verified 3 GiB/zero swap cgroup; compile/test Java wrappers do not wrap benchmark Java. Actual execution uses the SDK binary and explicit flags shown in its progress commands."
+      }
+    },
+    "artifact": {
+      "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/qualification-pipe/artifact-reach.json",
+      "sha256": "b38338f205df4c9a6154c1396dca92d2be3705537650bb67c8eda145c10f7441"
+    },
+    "jvmci_proof": {
+      "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/qualification-pipe/graal-compiler-proof.json",
+      "sha256": "232529f896b7c99858d49c59ecafa78c44976687aeb51e6e5cb808c7ddb05a8c"
+    },
+    "benchmark_deadline_seconds": 240,
+    "unit_deadline_seconds": 59,
+    "baseline": "Independent handwritten standalone native Go; no Able-to-Go baseline"
+  },
+  "resources": {
+    "scopes": 72,
+    "peak_observed_bytes": 1593016320,
+    "verified_limits": {
+      "memory.max": 3221225472,
+      "memory.high": 2147483648,
+      "memory.swap.max": 0,
+      "pids.max": 128
+    },
+    "missing_final_events": 6,
+    "oom_observed": false,
+    "host_reserve_bytes": 8589934592
+  },
+  "cleanup": {
+    "removed": [
+      {
+        "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/go-cache",
+        "allocated_bytes": 937717760,
+        "files": 4707
+      },
+      {
+        "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/runtime-cache",
+        "allocated_bytes": 397312,
+        "files": 3
+      },
+      {
+        "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/extern-cache",
+        "allocated_bytes": 50569216,
+        "files": 71
+      },
+      {
+        "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/tmp",
+        "allocated_bytes": 990461952,
+        "files": 10850
+      }
+    ],
+    "owned_allocated_bytes": 1979146240,
+    "free_before": 174366158848,
+    "free_after": 174557200384,
+    "scope": "Only this session own build/runtime/extern caches and tmp. Current sources, binaries, controls, raw benchmarks, bench-tmp directories, profiles, sealed predecessors and archived workspaces preserved."
+  },
+  "identity": {
+    "source_sha256": "da4ab6ac7b242272c2b743aa65e5faf0b18fda3ca1cbbbda73f834bba0d48f56",
+    "compiler_sha256": "005ca1af5b75115e58f34944575af7135c0ebaa9d77b90e13c9a32737775be40",
+    "actual_compiler_sha256": "f7d9ec925941c6d211c365e60f31ad7d056614a812f42e0b36b8112e991fa058",
+    "selected_sources": 6102,
+    "tool_sha256": {
+      "/home/david/.sdkman/candidates/java/25.0.4-graal/bin/java": "12af243cba3b835fa518eda24743d10e7c243ff057be3463b90acaa2c81e39bb",
+      "/home/david/.sdkman/candidates/java/25.0.4-graal/bin/javac": "2aff6d180155d7a71c141a374dfbb96afc316df65002f5abf69690abbb938fdc",
+      "/home/david/.sdkman/candidates/java/25.0.4-graal/bin/javap": "f86c5bef0aa03990248e9dae46bddcfcc40e725521bceb497872236deb032993",
+      "/home/david/.sdkman/candidates/java/25.0.4-graal/lib/server/libjvm.so": "66c0e7cfd5ac17f9c3cf2f30bafd25cc1403dc6a9444611db88505c1ec4451c8",
+      "/home/david/.sdkman/candidates/java/25.0.4-graal/release": "f18043a7d5db6262a53302924782aa227046387123c6390e391ff7cf8a15f399",
+      "/home/david/.local/share/mise/installs/go/1.26.5/bin/go": "8da5fd321795754b994c64e3eb8a5a14ff47bd285559a7e876f3c79abafc67f9",
+      "/home/david/.local/share/mise/installs/go/1.26.5/pkg/tool/linux_amd64/compile": "10c67b9de41c1e546b9bf416ceef410e5e3dd87a76d129b08b74a9570db9c463",
+      "/home/david/.local/share/mise/installs/go/1.26.5/pkg/tool/linux_amd64/link": "e58a36e6550a32ed7175cd6e2a1824dc66c034d1e3539ebeac8af719a9150d5d"
+    },
+    "versions": {
+      "java": "NOTE: Picked up JDK_JAVA_OPTIONS: \nPicked up JAVA_TOOL_OPTIONS: \njava version \"25.0.4\" 2026-07-21 LTS\nJava(TM) SE Runtime Environment Oracle GraalVM 25.0.4+7.1 (build 25.0.4+7-LTS-jvmci-b01)\nJava HotSpot(TM) 64-Bit Server VM Oracle GraalVM 25.0.4+7.1 (build 25.0.4+7-LTS-jvmci-b01, mixed mode, sharing)\n",
+      "go": "go version go1.26.5 linux/amd64\n"
+    },
+    "full_v12_complete": false,
+    "performance_target_complete": false
+  },
+  "performance_profile": {
+    "path": "/var/tmp/able-graal-array-constructors-kpltzpeb/profile.json",
+    "sha256": "34daa7604a81df61d5fa5f9fd3d0514f80b0b565afd2212a5eb29c7a4a6737a8",
+    "verified": true,
+    "diagnostic_only": true,
+    "cost_attribution_established": false,
+    "jar_sha256": "8ca13f3b403204169011c7850057da94ffa919e553d7d0f2684849ab08df50e8"
+  }
+}

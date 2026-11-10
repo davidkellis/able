@@ -1,0 +1,141 @@
+{
+  "verified": true,
+  "verification": {
+    "verified": true,
+    "workspace": "/var/tmp/able-graal-error-arguments-2odcjugu",
+    "seal": "/var/tmp/able-graal-error-arguments-2odcjugu/sealed-evidence1.json",
+    "seal_sha256": "3ccf843311695dc95c06dba37d9e3530061030e28605026386a06f8ab42706e7",
+    "source": "/var/tmp/able-graal-error-arguments-2odcjugu/source5.json",
+    "source_sha256": "fe9b87531b0fa9e0f3b42e29d078f60abe408ec00201c45b2b2f9e407f44eaa4",
+    "compiler": "/var/tmp/able-graal-error-arguments-2odcjugu/compiler2",
+    "compiler_sha256": "9971c0c9ec67c70f54871cf9b734b4519d34ec09dbb4b8257d441a88f2fbdf90",
+    "sealed_files": 5940,
+    "sealed_symlinks": 73,
+    "live_and_frozen_input_files": 5897,
+    "published_files_verified": 9,
+    "parent_seal_unchanged": true,
+    "all_source_and_artifact_hashes_match": true,
+    "full_v12_complete": false,
+    "universal_target_established": false
+  },
+  "verification_report_sha256": "e950d493cded23526f82b7d497edecdb8460165e8d2dae2da93368b7504215e7",
+  "seal_resources": {
+    "command": [
+      "python3",
+      "-B",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/seal1.py",
+      "/var/tmp/able-graal-completion-audit-9uflk7if"
+    ],
+    "cwd": "/home/david/sync/projects/able",
+    "unit": "able-graal-bounded-seal1-1073491.scope",
+    "exit": 0,
+    "reason": null,
+    "seconds": 2.001787660003174,
+    "verified_limits": {
+      "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/able-graal-bounded-seal1-1073491.scope",
+      "limits": {
+        "memory.max": 3221225472,
+        "memory.high": 2147483648,
+        "memory.swap.max": 0,
+        "pids.max": 128
+      }
+    },
+    "peak_observed_bytes": 333316096,
+    "last_cgroup": {
+      "memory.max": "3221225472",
+      "memory.high": "2147483648",
+      "memory.swap.max": "0",
+      "pids.max": "128",
+      "memory.current": "333316096",
+      "memory.peak": "333316096",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    },
+    "samples": [
+      {
+        "seconds": 0.00044538499787449837,
+        "available": 41449127936
+      },
+      {
+        "seconds": 0.500623537984211,
+        "available": 41428254720,
+        "memory.current": 234680320,
+        "memory.peak": 234680320
+      },
+      {
+        "seconds": 1.0009935940033756,
+        "available": 41440464896,
+        "memory.current": 327897088,
+        "memory.peak": 327897088
+      },
+      {
+        "seconds": 1.5013606539869215,
+        "available": 41439858688,
+        "memory.current": 333316096,
+        "memory.peak": 333316096
+      }
+    ]
+  },
+  "verification_resources": {
+    "command": [
+      "python3",
+      "-B",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/verify-seal1.py",
+      "/var/tmp/able-graal-completion-audit-9uflk7if"
+    ],
+    "cwd": "/home/david/sync/projects/able",
+    "unit": "able-graal-bounded-verification1-1073891.scope",
+    "exit": 0,
+    "reason": null,
+    "seconds": 2.0019345119944774,
+    "verified_limits": {
+      "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/able-graal-bounded-verification1-1073891.scope",
+      "limits": {
+        "memory.max": 3221225472,
+        "memory.high": 2147483648,
+        "memory.swap.max": 0,
+        "pids.max": 128
+      }
+    },
+    "peak_observed_bytes": 16850944,
+    "last_cgroup": {
+      "memory.max": "3221225472",
+      "memory.high": "2147483648",
+      "memory.swap.max": "0",
+      "pids.max": "128",
+      "memory.current": "14393344",
+      "memory.peak": "16850944",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    },
+    "samples": [
+      {
+        "seconds": 0.0004719170101452619,
+        "available": 41058390016
+      },
+      {
+        "seconds": 0.5006762609991711,
+        "available": 41137221632,
+        "memory.current": 10125312,
+        "memory.peak": 11149312
+      },
+      {
+        "seconds": 1.001060395006789,
+        "available": 41132691456,
+        "memory.current": 11173888,
+        "memory.peak": 11173888
+      },
+      {
+        "seconds": 1.5014369240088854,
+        "available": 41124757504,
+        "memory.current": 14393344,
+        "memory.peak": 16850944
+      }
+    ]
+  },
+  "all_recorded_scopes_peak_bytes": 1471889408,
+  "no_oom_observed": true,
+  "source": "/var/tmp/able-graal-error-arguments-2odcjugu/source5.json",
+  "compiler_sha256": "9971c0c9ec67c70f54871cf9b734b4519d34ec09dbb4b8257d441a88f2fbdf90",
+  "main_publication": "v12/docs/graal-generic-completion-arguments-2026-11-06.json",
+  "full_v12_complete": false,
+  "universal_target_established": false
+}

@@ -1,0 +1,978 @@
+{
+  "verified": true,
+  "workspace": "/var/tmp/able-graal-error-arguments-2odcjugu",
+  "source": "/var/tmp/able-graal-error-arguments-2odcjugu/source5.json",
+  "source_sha256": "fe9b87531b0fa9e0f3b42e29d078f60abe408ec00201c45b2b2f9e407f44eaa4",
+  "source_inputs": 5897,
+  "compiler_sha256": "9971c0c9ec67c70f54871cf9b734b4519d34ec09dbb4b8257d441a88f2fbdf90",
+  "cold_identical": true,
+  "parent_seal_unchanged": true,
+  "jvm": {
+    "roots": 1469,
+    "pass_events": 3896,
+    "leaf_passes": 3641,
+    "skips": 2,
+    "max_test_seconds": 52.28,
+    "all_pass": true
+  },
+  "jvm_logs": [
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-full2-0.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-full2-1.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-0.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-1.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-2.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-3.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-4.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-5.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-6.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-7.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-8.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-9.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-10.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-11.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-12.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-13.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-14.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-15.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-16.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-17.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-18.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-19.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-20.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-21.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-22.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-23.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-0.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-1.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-2.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-3.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-4.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-5.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-6.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-7.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-8.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-9.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-10.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-11.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-12.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-13.log",
+    "/var/tmp/able-graal-error-arguments-2odcjugu/receiver-jvm1.log"
+  ],
+  "frontends": {
+    "roots": 486,
+    "pass_events": 908,
+    "leaf_passes": 856,
+    "skips": 1,
+    "max_test_seconds": 0.03,
+    "all_pass": true
+  },
+  "go": {
+    "treewalker": {
+      "roots": 1695,
+      "pass_events": 3561,
+      "leaf_passes": 3388,
+      "skips": 3,
+      "max_test_seconds": 43.44,
+      "all_pass": true
+    },
+    "bytecode": {
+      "roots": 1695,
+      "pass_events": 3561,
+      "leaf_passes": 3388,
+      "skips": 3,
+      "max_test_seconds": 51.83,
+      "all_pass": true
+    }
+  },
+  "corpus_counts": {
+    "pass": 506,
+    "diagnostic_unverified": 10,
+    "compile_error": 9
+  },
+  "corpus_status_changes": [],
+  "preceding_fixture_inputs_oracles_unchanged": true,
+  "strict_diagnostics": 10,
+  "performance": [
+    {
+      "name": "uncontextualized_results",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/uncontextualized_results",
+      "ratio": 0.18306010572262157,
+      "paired_cohort_ratios": [
+        0.15011329046161806,
+        0.20030615985776978,
+        0.20052397616525808,
+        0.19466363047938184,
+        0.19694439555555857
+      ],
+      "paired_interval": [
+        0.16168633523753456,
+        0.21533424577029997
+      ],
+      "qualified": true
+    },
+    {
+      "name": "eager_operator_returns",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/eager_operator_returns",
+      "ratio": 0.08794885353241953,
+      "paired_cohort_ratios": [
+        0.08731275464275126,
+        0.11799530733254653,
+        0.0755866957778435,
+        0.07905026626259136,
+        0.07928028318637097
+      ],
+      "paired_interval": [
+        0.06624678056827796,
+        0.10944334231256347
+      ],
+      "qualified": true
+    },
+    {
+      "name": "call_operand_returns",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/call_operand_returns",
+      "ratio": 0.07889778486877591,
+      "paired_cohort_ratios": [
+        0.07844778677312603,
+        0.07923781352719764,
+        0.07736250568242847,
+        0.08090859538589473,
+        0.07855326958707659
+      ],
+      "paired_interval": [
+        0.07727864481228024,
+        0.08052534357000914
+      ],
+      "qualified": true
+    },
+    {
+      "name": "open_callable_spawn",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/open_callable_spawn",
+      "ratio": 0.05690243549738131,
+      "paired_cohort_ratios": [
+        0.056415880591864996,
+        0.05695899328699777,
+        0.056212804784778456,
+        0.05626657698718015,
+        0.05866761838258637
+      ],
+      "paired_interval": [
+        0.05562665295359717,
+        0.058182096659765925
+      ],
+      "qualified": true
+    },
+    {
+      "name": "foreign_provider",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/foreign_provider",
+      "ratio": 0.20275565275985763,
+      "paired_cohort_ratios": [
+        0.20804303571185778,
+        0.19881691107675914,
+        0.20337817282758883,
+        0.19649669047042917,
+        0.20731816016138097
+      ],
+      "paired_interval": [
+        0.19648439135135073,
+        0.2091367967478556
+      ],
+      "qualified": true
+    },
+    {
+      "name": "foreign_mixed",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/foreign_mixed",
+      "ratio": 0.16080807140113193,
+      "paired_cohort_ratios": [
+        0.15878621943134777,
+        0.1636834239702617,
+        0.16181900689759343,
+        0.160617039514663,
+        0.1592196994182697
+      ],
+      "paired_interval": [
+        0.15834676028468092,
+        0.1633033954081733
+      ],
+      "qualified": true
+    },
+    {
+      "name": "dynamic_generic_exports",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/dynamic_generic_exports",
+      "ratio": 0.20484665005732022,
+      "paired_cohort_ratios": [
+        0.21358163603042388,
+        0.20487330146178276,
+        0.20123390142535041,
+        0.2052970894805944,
+        0.1995123405726813
+      ],
+      "paired_interval": [
+        0.19815579638970854,
+        0.21164351119862457
+      ],
+      "qualified": true
+    },
+    {
+      "name": "dynamic_generic_open",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/dynamic_generic_open",
+      "ratio": 0.2172255120378652,
+      "paired_cohort_ratios": [
+        0.2114603323980287,
+        0.21803224600127527,
+        0.22304613391557257,
+        0.2168877509335637,
+        0.21724173191087015
+      ],
+      "paired_interval": [
+        0.21222077019898053,
+        0.2224465078647436
+      ],
+      "qualified": true
+    },
+    {
+      "name": "imported_spawn_call",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/imported_spawn_call",
+      "ratio": 0.0006202081022435904,
+      "paired_cohort_ratios": [
+        0.0006301189561879415,
+        0.0006098471100057856,
+        0.0006274531629161571,
+        0.0006234724261652479,
+        0.0006099665418497459
+      ],
+      "paired_interval": [
+        0.0006081716648943833,
+        0.000632171613955568
+      ],
+      "qualified": true
+    },
+    {
+      "name": "imported_spawn_generic",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/imported_spawn_generic",
+      "ratio": 0.15392362356370842,
+      "paired_cohort_ratios": [
+        0.14058055510726875,
+        0.12458176509082551,
+        0.14143936083264355,
+        0.1869856347806065,
+        0.18038500540370392
+      ],
+      "paired_interval": [
+        0.12087891473607092,
+        0.18871001374994834
+      ],
+      "qualified": true
+    },
+    {
+      "name": "imported_spawn_open",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/imported_spawn_open",
+      "ratio": 0.16823006831960563,
+      "paired_cohort_ratios": [
+        0.16196856895689496,
+        0.20893836879871447,
+        0.14696565646922138,
+        0.14399854298294457,
+        0.17487760328656457
+      ],
+      "paired_interval": [
+        0.1346393299764932,
+        0.20006016622124279
+      ],
+      "qualified": true
+    },
+    {
+      "name": "dynamic_concrete_overloads",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/dynamic_concrete_overloads",
+      "ratio": 0.18437166712105305,
+      "paired_cohort_ratios": [
+        0.21028473023777325,
+        0.19093473738718916,
+        0.1576008013748639,
+        0.21351617048892466,
+        0.1590331932347891
+      ],
+      "paired_interval": [
+        0.15281466780791533,
+        0.21973318528150068
+      ],
+      "qualified": true
+    },
+    {
+      "name": "dynamic_concrete_open",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/dynamic_concrete_open",
+      "ratio": 0.2099319780991008,
+      "paired_cohort_ratios": [
+        0.19486172265283916,
+        0.21556205005252113,
+        0.22848211932483475,
+        0.19709608588371524,
+        0.21680242100990305
+      ],
+      "paired_interval": [
+        0.19286005061853717,
+        0.22826170895098818
+      ],
+      "qualified": true
+    },
+    {
+      "name": "dynamic_concrete_spawn",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/dynamic_concrete_spawn",
+      "ratio": 0.0005170232173452276,
+      "paired_cohort_ratios": [
+        0.0005041901127206757,
+        0.0005096591966735113,
+        0.00033334278279552884,
+        0.000707548143902489,
+        0.0006798852822233502
+      ],
+      "paired_interval": [
+        0.0003582998258214484,
+        0.0007355503815047737
+      ],
+      "qualified": true
+    },
+    {
+      "name": "retained_generic_call",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/retained_generic_call",
+      "ratio": 0.20849373864966256,
+      "paired_cohort_ratios": [
+        0.21137851240585448,
+        0.17687145497422585,
+        0.2236428396484188,
+        0.22387460660911132,
+        0.2182717785458939
+      ],
+      "paired_interval": [
+        0.18641939639307337,
+        0.23519628048032837
+      ],
+      "qualified": true
+    },
+    {
+      "name": "retained_overloaded_call",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/retained_overloaded_call",
+      "ratio": 0.210459788964181,
+      "paired_cohort_ratios": [
+        0.18131814152963918,
+        0.2147509820146604,
+        0.20663972400937786,
+        0.24957973613521267,
+        0.20249876027884836
+      ],
+      "paired_interval": [
+        0.18007301010353474,
+        0.24184192748356062
+      ],
+      "qualified": true
+    },
+    {
+      "name": "retained_spawn_call",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/retained_spawn_call",
+      "ratio": 0.0007564244874911941,
+      "paired_cohort_ratios": [
+        0.001206936374213007,
+        0.00064454518812864,
+        0.0006701536209291814,
+        0.0005913641390008663,
+        0.0006755311112730193
+      ],
+      "paired_interval": [
+        0.00044315737460626806,
+        0.0010722547988116175
+      ],
+      "qualified": true
+    },
+    {
+      "name": "generic_member_spawn",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/generic_member_spawn",
+      "ratio": 0.005959161359314904,
+      "paired_cohort_ratios": [
+        0.005036347030082318,
+        0.0052756372157798,
+        0.007085131604936429,
+        0.006217035434367364,
+        0.0062359686221650865
+      ],
+      "paired_interval": [
+        0.00494440428555841,
+        0.0069956436773739895
+      ],
+      "qualified": true
+    },
+    {
+      "name": "generic_member_typed",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/generic_member_typed",
+      "ratio": 0.0058730105373386784,
+      "paired_cohort_ratios": [
+        0.005868233357913623,
+        0.005838528007386848,
+        0.006564151403936915,
+        0.005905289077837031,
+        0.005225024889581765
+      ],
+      "paired_interval": [
+        0.005291418627842628,
+        0.006469072066819846
+      ],
+      "qualified": true
+    },
+    {
+      "name": "generic_member_worker",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/generic_member_worker",
+      "ratio": 0.12811493508647487,
+      "paired_cohort_ratios": [
+        0.13268050542087803,
+        0.14247010499723878,
+        0.15570286273155134,
+        0.10518146513910329,
+        0.1142853980486333
+      ],
+      "paired_interval": [
+        0.10457051272447172,
+        0.1555576218104902
+      ],
+      "qualified": true
+    },
+    {
+      "name": "dynamic_method_call",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/dynamic_method_call",
+      "ratio": 0.2334280939136197,
+      "paired_cohort_ratios": [
+        0.22155543636113187,
+        0.2727633918059172,
+        0.24871888949037008,
+        0.21639949119497084,
+        0.20968024183219158
+      ],
+      "paired_interval": [
+        0.20111803812019674,
+        0.2665289421536359
+      ],
+      "qualified": true
+    },
+    {
+      "name": "dynamic_method_bound",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/dynamic_method_bound",
+      "ratio": 0.22316335157159983,
+      "paired_cohort_ratios": [
+        0.2673346347812853,
+        0.2103148805527968,
+        0.20372688540568648,
+        0.22853836933396304,
+        0.20722109004145814
+      ],
+      "paired_interval": [
+        0.19071303557326427,
+        0.2561413084728116
+      ],
+      "qualified": true
+    },
+    {
+      "name": "dynamic_method_worker",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/dynamic_method_worker",
+      "ratio": 0.22779151530560868,
+      "paired_cohort_ratios": [
+        0.2111349562921285,
+        0.234889352572387,
+        0.21578405394217065,
+        0.23797139791284647,
+        0.2403369221644939
+      ],
+      "paired_interval": [
+        0.2112178384441138,
+        0.2448288347094968
+      ],
+      "qualified": true
+    },
+    {
+      "name": "dynamic_array_call",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/dynamic_array_call",
+      "ratio": 0.787495450580174,
+      "paired_cohort_ratios": [
+        0.7903752243926091,
+        0.805137694593562,
+        0.7970755953109264,
+        0.7752356236012854,
+        0.771970834266894
+      ],
+      "paired_interval": [
+        0.7703820602208917,
+        0.8055359286452191
+      ],
+      "qualified": true
+    },
+    {
+      "name": "dynamic_array_bound",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/dynamic_array_bound",
+      "ratio": 0.8082536743817915,
+      "paired_cohort_ratios": [
+        0.8679441299678453,
+        0.7838468906056626,
+        0.7900842440500094,
+        0.7845039591047961,
+        0.8150617358534431
+      ],
+      "paired_interval": [
+        0.7639555595425223,
+        0.8526208242901803
+      ],
+      "qualified": true
+    },
+    {
+      "name": "definition_factory",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification6/definition_factory",
+      "ratio": 0.11763762388819483,
+      "paired_cohort_ratios": [
+        0.11168271420403797,
+        0.12301843529567069,
+        0.1273270975141758,
+        0.1280944009912319,
+        0.10316193119344133
+      ],
+      "paired_interval": [
+        0.1051690628828253,
+        0.13214476879659778
+      ],
+      "qualified": true
+    },
+    {
+      "name": "canonical_array_completion",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/canonical_array_completion",
+      "ratio": 0.09319375313216648,
+      "paired_cohort_ratios": [
+        0.08924205137016628,
+        0.09388582879001288,
+        0.08712931302874932,
+        0.1195871474033557,
+        0.07761405471416352
+      ],
+      "paired_interval": [
+        0.07394023321477029,
+        0.11304312490780878
+      ],
+      "qualified": true
+    },
+    {
+      "name": "scoped_generic_call",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/scoped_generic_call",
+      "ratio": 0.6438673596656675,
+      "paired_cohort_ratios": [
+        0.6468950071153016,
+        0.6492109766341103,
+        0.6424732858832264,
+        0.6439855076491966,
+        0.6368331048302863
+      ],
+      "paired_interval": [
+        0.6380174530939644,
+        0.649741699750884
+      ],
+      "qualified": true
+    },
+    {
+      "name": "scoped_generic_bound",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/scoped_generic_bound",
+      "ratio": 0.684273910540508,
+      "paired_cohort_ratios": [
+        0.7361433435872008,
+        0.6867853750860817,
+        0.6612925873664296,
+        0.6709410966306336,
+        0.6682454893888239
+      ],
+      "paired_interval": [
+        0.6471290421599568,
+        0.7222341146637111
+      ],
+      "qualified": true
+    },
+    {
+      "name": "nullable_tail_call",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/nullable_tail_call",
+      "ratio": 0.12026991874068892,
+      "paired_cohort_ratios": [
+        0.1189867420565448,
+        0.13271517695779297,
+        0.14207039174078484,
+        0.1040969925170858,
+        0.11137068930374262
+      ],
+      "paired_interval": [
+        0.10261122307714429,
+        0.14108477395323613
+      ],
+      "qualified": true
+    },
+    {
+      "name": "explicit_nullable_tail_call",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification7/explicit_nullable_tail_call",
+      "ratio": 0.12941727720395166,
+      "paired_cohort_ratios": [
+        0.11667099505745793,
+        0.13554290199701977,
+        0.1309162916023417,
+        0.1320927913520859,
+        0.1339003023935836
+      ],
+      "paired_interval": [
+        0.12043665567781853,
+        0.13921265728317705
+      ],
+      "qualified": true
+    },
+    {
+      "name": "generic_completion_error",
+      "directory": "/var/tmp/able-graal-error-arguments-2odcjugu/qualification4/generic_completion_error",
+      "ratio": 0.6076985268409978,
+      "paired_cohort_ratios": [
+        0.55678494950282,
+        0.5597017118847571,
+        0.5685945103296647,
+        0.7347515344272325,
+        0.6601699568867575
+      ],
+      "paired_interval": [
+        0.5178852838509608,
+        0.7141157813615319
+      ],
+      "qualified": true
+    }
+  ],
+  "selected_rows": 32,
+  "raw_streams_verified": 320,
+  "checksummed_values": 21416000,
+  "jit_logs_bound": 160,
+  "short_window_retained_unqualified": true,
+  "resources": {
+    "reports": [
+      "/var/tmp/able-graal-error-arguments-2odcjugu/audit1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/baseline-control1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/benchmark-completion1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/benchmark-completion2-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/benchmark-review2-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/build1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/build2-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/cold-build1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/cold-build2-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-0-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-10-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-11-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-2-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-3-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-4-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-5-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-6-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-7-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-8-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-9-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/control1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/control2-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/control3-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/control4-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/control5-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/coverage1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/declaration-controls1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/declaration-controls2-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/declaration-controls3-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/declaration-focus1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/factory-retry1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/factory-retry2-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/factory-review2-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/fixture-focus1-bytecode-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/fixture-focus1-treewalker-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/focused2-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/focused3-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/frontend-full1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/frontends2-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/frontends3-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/graal-focus1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/interpreter-bytecode1-0-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/interpreter-bytecode1-1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/interpreter-bytecode1-2-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/interpreter-bytecode1-3-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/interpreter-bytecode1-4-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/interpreter-bytecode1-5-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/interpreter-treewalker1-0-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/interpreter-treewalker1-1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/interpreter-treewalker1-2-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/interpreter-treewalker1-3-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/interpreter-treewalker1-4-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/interpreter-treewalker1-5-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/inventory1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/inventory2-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/inventory3-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-full1-0-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-full1-1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-full2-0-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-full2-1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-0-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-10-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-11-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-12-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-13-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-14-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-15-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-16-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-17-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-18-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-19-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-2-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-20-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-21-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-22-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-23-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-3-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-4-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-5-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-6-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-7-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-8-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/jvm-remainder1-9-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-0-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-10-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-11-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-12-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-13-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-2-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-3-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-4-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-5-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-6-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-7-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-8-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/native-parity2-9-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/nullable-retry1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/nullable-review1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/plain-void-control1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/receiver-control1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/receiver-control2-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/receiver-fixture1-bytecode-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/receiver-fixture1-treewalker-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/receiver-jvm1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/strict-diagnostics1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing3-call_operand_returns-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing3-call_operand_returns-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing3-eager_operator_returns-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing3-eager_operator_returns-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing3-foreign_mixed-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing3-foreign_provider-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing3-foreign_provider-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing3-open_callable_spawn-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing3-open_callable_spawn-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing3-uncontextualized_results-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing3-uncontextualized_results-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-call_operand_returns-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-call_operand_returns-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-canonical_array_completion-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-canonical_array_completion-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-definition_factory-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-definition_factory-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_array_bound-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_array_bound-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_array_call-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_array_call-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_concrete_open-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_concrete_open-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_concrete_overloads-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_concrete_overloads-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_concrete_spawn-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_concrete_spawn-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_generic_exports-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_generic_exports-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_generic_open-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_generic_open-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_method_bound-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_method_bound-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_method_call-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_method_call-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_method_worker-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-dynamic_method_worker-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-eager_operator_returns-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-eager_operator_returns-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-explicit_nullable_tail_call-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-explicit_nullable_tail_call-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-foreign_mixed-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-foreign_mixed-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-foreign_provider-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-foreign_provider-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-generic_completion_error-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-generic_completion_error-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-generic_member_spawn-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-generic_member_spawn-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-generic_member_typed-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-generic_member_typed-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-generic_member_worker-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-generic_member_worker-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-imported_spawn_call-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-imported_spawn_call-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-imported_spawn_generic-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-imported_spawn_generic-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-imported_spawn_open-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-imported_spawn_open-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-nullable_tail_call-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-nullable_tail_call-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-open_callable_spawn-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-open_callable_spawn-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-retained_generic_call-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-retained_generic_call-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-retained_overloaded_call-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-retained_overloaded_call-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-retained_spawn_call-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-retained_spawn_call-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-scoped_generic_bound-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-scoped_generic_bound-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-scoped_generic_call-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-scoped_generic_call-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-uncontextualized_results-measure-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/timing4-uncontextualized_results-review-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/unchanged-compiler3-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/vet1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/wrapper1-resources.json"
+    ],
+    "peak_observed_bytes": 1471889408,
+    "no_oom_observed": true,
+    "fast_scopes_without_final_counter_observation": [
+      "/var/tmp/able-graal-error-arguments-2odcjugu/baseline-control1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/control5-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/coverage1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/plain-void-control1-resources.json",
+      "/var/tmp/able-graal-error-arguments-2odcjugu/strict-diagnostics1-resources.json"
+    ]
+  },
+  "native_go_baseline_audit": "/var/tmp/able-graal-error-arguments-2odcjugu/native-reference-audit1.json",
+  "go_constructor_difference": "/var/tmp/able-graal-error-arguments-2odcjugu/control5.json",
+  "failed_attempts": [
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/audit1-resources.json",
+      "exit": 1,
+      "reason": null
+    },
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-1-resources.json",
+      "exit": 1,
+      "reason": null
+    },
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-10-resources.json",
+      "exit": 1,
+      "reason": null
+    },
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-11-resources.json",
+      "exit": 1,
+      "reason": null
+    },
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-2-resources.json",
+      "exit": 1,
+      "reason": null
+    },
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-3-resources.json",
+      "exit": 1,
+      "reason": null
+    },
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-4-resources.json",
+      "exit": 1,
+      "reason": null
+    },
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-5-resources.json",
+      "exit": 1,
+      "reason": null
+    },
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-6-resources.json",
+      "exit": 1,
+      "reason": null
+    },
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-7-resources.json",
+      "exit": 1,
+      "reason": null
+    },
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-8-resources.json",
+      "exit": 1,
+      "reason": null
+    },
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/conformance-batch1-9-resources.json",
+      "exit": 1,
+      "reason": null
+    },
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/control2-resources.json",
+      "exit": 1,
+      "reason": null
+    },
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/control3-resources.json",
+      "exit": 1,
+      "reason": null
+    },
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/control4-resources.json",
+      "exit": 1,
+      "reason": null
+    },
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/factory-retry1-resources.json",
+      "exit": 2,
+      "reason": null
+    },
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/graal-focus1-resources.json",
+      "exit": 1,
+      "reason": null
+    },
+    {
+      "path": "/var/tmp/able-graal-error-arguments-2odcjugu/wrapper1-resources.json",
+      "exit": 1,
+      "reason": null
+    }
+  ],
+  "full_spec_complete": false,
+  "universal_target_established": false,
+  "publication_date": "2026-11-06",
+  "native_go_baseline": {
+    "description": "Equivalent standalone Go programs compiled directly with native go build; Able-to-Go output is used only for semantic parity",
+    "audit": "/var/tmp/able-graal-error-arguments-2odcjugu/native-reference-audit1.json",
+    "sha256": "19dccfa169d91dd5440864f35d02010422edfd6079f6569e2a7012cd9464b286",
+    "rows": 32,
+    "standalone_go_sources": 18
+  },
+  "wrapper_existing_failures": [
+    "test_checked_artifacts_are_current",
+    "test_current_design_does_not_admit_a_prototype",
+    "test_three_family_reach_without_backend_does_not_admit"
+  ],
+  "cleanup": {
+    "path": "/var/tmp/able-graal-error-arguments-2odcjugu/cleanup1.json",
+    "sha256": "13281edd11bb89ff5027265cb59f4dd1963bbe06cf774c7083acd410f5d781b1",
+    "logical_bytes_reclaimed": 8698387453,
+    "allocated_bytes_reclaimed": 8809242624
+  },
+  "main_resources_through_audit_cleanup": {
+    "peak_observed_bytes": 1471889408,
+    "no_oom_observed": true,
+    "memory_max": 3221225472,
+    "memory_high": 2147483648,
+    "task_swap_max": 0,
+    "host_reserve_bytes": 8589934592
+  },
+  "known_go_constructor_difference": "/var/tmp/able-graal-error-arguments-2odcjugu/control5.json",
+  "remaining": [
+    "Full section-by-section normative v12 acceptance",
+    "Opaque polymorphic schemes and lexical generic callable captures",
+    "Additional foreign executable/constructor and imported declaration graphs",
+    "Go nullable omission, native slot boundary and constructor visibility comparison gaps",
+    "Broader concurrent, IO and long-running applications; universal native-Go parity",
+    "Open general void-union coercion, inferred/top-level propagation and nil/void Error questions"
+  ],
+  "goal_complete": false
+}

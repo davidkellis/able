@@ -1,0 +1,467 @@
+{
+  "schema": 1,
+  "checkpoint": "shared_kernel_callable_pool_and_task_entry",
+  "raw_frame": "/var/tmp/able-graal-kernel-pool1",
+  "compiler_sha256": "0c4a65e0d0f55863fff7722daef66cd1fe15f02bec9cfc5e9c1bd566a4c51f4d",
+  "reference_sha256": "1b601404c9d2f89e70f041d82f824e936bffce2e1136713afe2de188601cf19e",
+  "spec_sha256": "2b9988fb3941248a5ee005ce57e1249e09dd6c874c264cbdca588b33e4fae05f",
+  "independent_cold_rebuild_matches": true,
+  "jvm": {
+    "roots": 1232,
+    "short_mode": false,
+    "batches": [
+      {
+        "batch": 0,
+        "exit": 0,
+        "seconds": 830.6961513130082,
+        "log": "/var/tmp/able-graal-kernel-pool1/jvm4-0.jsonl"
+      },
+      {
+        "batch": 1,
+        "exit": 0,
+        "seconds": 796.4534327480069,
+        "log": "/var/tmp/able-graal-kernel-pool1/jvm4-1.jsonl"
+      },
+      {
+        "batch": 2,
+        "exit": 0,
+        "seconds": 791.5356468740065,
+        "log": "/var/tmp/able-graal-kernel-pool1/jvm4-2.jsonl"
+      },
+      {
+        "batch": 3,
+        "exit": 0,
+        "seconds": 777.9055550210032,
+        "log": "/var/tmp/able-graal-kernel-pool1/jvm4-3.jsonl"
+      }
+    ],
+    "passing_leaves": 2795,
+    "pass_events": 2960,
+    "skips": [
+      "TestMatchesGoCompiler/patternmiss",
+      "TestMatchesGoCompiler/error"
+    ],
+    "max_leaf_seconds": 23.62
+  },
+  "go_interpreter_suites": [
+    {
+      "mode": "treewalker",
+      "passing_leaves": 3199,
+      "pass_events": 3326,
+      "skips": [
+        "TestBytecodeBenchmarkOpcodeAudit",
+        "TestBytecodeProgramRuntimeRetention",
+        "TestBytecodeProgramRuntimeArrayOwnership"
+      ],
+      "max_leaf_seconds": 32.78
+    },
+    {
+      "mode": "bytecode",
+      "passing_leaves": 3199,
+      "pass_events": 3326,
+      "skips": [
+        "TestBytecodeBenchmarkOpcodeAudit",
+        "TestBytecodeProgramRuntimeRetention",
+        "TestBytecodeProgramRuntimeArrayOwnership"
+      ],
+      "max_leaf_seconds": 25.71
+    }
+  ],
+  "historical_root_evidence_checks_failing": 3,
+  "compatibility": {
+    "available": 493,
+    "counts": {
+      "pass": 474,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "preceding_sources_oracles_statuses_unchanged": 493
+  },
+  "kernel_pool_reference_controls": 14,
+  "checksums": {
+    "workloads": 123,
+    "preceding_workloads": 122,
+    "source_inputs_unchanged": 321,
+    "warmup_payloads": 246,
+    "sample_payloads": 1230,
+    "performance_qualification": false
+  },
+  "kernel_count_controls": {
+    "passing": 10,
+    "static_explicit_handler": 5,
+    "runtime_defined": 5,
+    "counts": [
+      0,
+      1,
+      3,
+      8,
+      17
+    ]
+  },
+  "normative_review": {
+    "partial": 17,
+    "unverified": 210,
+    "complete": 0
+  },
+  "full_spec_conformance_established": false,
+  "universal_native_performance_established": false,
+  "performance": {
+    "compiler_sha256": "0c4a65e0d0f55863fff7722daef66cd1fe15f02bec9cfc5e9c1bd566a4c51f4d",
+    "eligible_windows": 16,
+    "unique_workloads": 16,
+    "qualified": 13,
+    "unqualified": [
+      "overload_callbacks",
+      "wrapped_await",
+      "spawn_method_workers"
+    ],
+    "mean_ratios_meet_limit": 16,
+    "jit_clean_phases": 77,
+    "graal_compiled_phases": 80,
+    "total_phases": 80,
+    "checksums": {
+      "warmup": 11008000,
+      "sample": 1600000
+    },
+    "checked_payloads": 12608000,
+    "source_inputs_unchanged": 321,
+    "normal_background_activity_permitted": true,
+    "remaining_checksum_workloads_untimed": 107,
+    "full_spec_conformance_established": false,
+    "universal_warmed_target_established": false,
+    "superseded_candidate_observations_retained": "/var/tmp/able-graal-kernel-pool1/qualification1",
+    "rows": [
+      {
+        "name": "spawn_kernel_calls",
+        "ratio": 0.6266959055153238,
+        "cohort_ratios": [
+          0.26316642154549535,
+          0.8449126528822365,
+          0.7739429172409812,
+          0.7422513655153481,
+          0.7576433273697584
+        ],
+        "upper_interval": 0.9673211390801819,
+        "jit_clean": true,
+        "qualified": true,
+        "review": "/var/tmp/able-graal-kernel-pool1/qualification2/timing1-spawn_kernel_calls/review-normal1.json"
+      },
+      {
+        "name": "spawn_partial_callbacks",
+        "ratio": 0.12134394272522919,
+        "cohort_ratios": [
+          0.10984237660908254,
+          0.13448445778155896,
+          0.15273360622888377,
+          0.11896520020941387,
+          0.10303652079118467
+        ],
+        "upper_interval": 0.14865054688250648,
+        "jit_clean": true,
+        "qualified": true,
+        "review": "/var/tmp/able-graal-kernel-pool1/qualification2/timing1-spawn_partial_callbacks/review-normal1.json"
+      },
+      {
+        "name": "member_forwarding",
+        "ratio": 0.08356715235421121,
+        "cohort_ratios": [
+          0.07993280735246716,
+          0.08592946790158351,
+          0.09291835067611953,
+          0.06993203208515031,
+          0.09088953074509053
+        ],
+        "upper_interval": 0.09545427972099513,
+        "jit_clean": true,
+        "qualified": true,
+        "review": "/var/tmp/able-graal-kernel-pool1/qualification2/timing1-member_forwarding/review-normal1.json"
+      },
+      {
+        "name": "forwarded_overloads",
+        "ratio": 0.09057318236360035,
+        "cohort_ratios": [
+          0.08148705056290545,
+          0.09573573529650532,
+          0.06465368192061359,
+          0.10812169161126525,
+          0.1166100110234935
+        ],
+        "upper_interval": 0.11913754961989462,
+        "jit_clean": true,
+        "qualified": true,
+        "review": "/var/tmp/able-graal-kernel-pool1/qualification2/timing1-forwarded_overloads/review-normal1.json"
+      },
+      {
+        "name": "overload_callbacks",
+        "ratio": 0.10102995659760312,
+        "cohort_ratios": [
+          0.08985807875690739,
+          0.09603861122501027,
+          0.08666382968068535,
+          0.1030590602176882,
+          0.13437315788172297
+        ],
+        "upper_interval": 0.12577978026016026,
+        "jit_clean": false,
+        "qualified": false,
+        "review": "/var/tmp/able-graal-kernel-pool1/qualification2/timing1-overload_callbacks/review-normal1.json"
+      },
+      {
+        "name": "callback_forwarding",
+        "ratio": 0.09935447553284628,
+        "cohort_ratios": [
+          0.12015155459561759,
+          0.07456361866134421,
+          0.10751393829115621,
+          0.09498690496468626,
+          0.10400329831171123
+        ],
+        "upper_interval": 0.12130109047944586,
+        "jit_clean": true,
+        "qualified": true,
+        "review": "/var/tmp/able-graal-kernel-pool1/qualification2/timing1-callback_forwarding/review-normal1.json"
+      },
+      {
+        "name": "wrapped_await",
+        "ratio": 0.8509255162168491,
+        "cohort_ratios": [
+          0.9014948159281166,
+          1.0407831069909956,
+          1.1505351622800342,
+          0.6596224399413524,
+          0.6460303127059166
+        ],
+        "upper_interval": 1.1592814112368133,
+        "jit_clean": true,
+        "qualified": false,
+        "review": "/var/tmp/able-graal-kernel-pool1/qualification2/timing1-wrapped_await/review-normal1.json"
+      },
+      {
+        "name": "dynamic_retired_unions",
+        "ratio": 0.5814459831021512,
+        "cohort_ratios": [
+          0.4964423457442438,
+          0.5118054208271134,
+          0.6335739109384335,
+          0.5227787004896497,
+          0.8139007507474931
+        ],
+        "upper_interval": 0.7614215558508947,
+        "jit_clean": true,
+        "qualified": true,
+        "review": "/var/tmp/able-graal-kernel-pool1/qualification2/timing1-dynamic_retired_unions/review-normal1.json"
+      },
+      {
+        "name": "dynamic_retired_nominals",
+        "ratio": 0.6785201469888971,
+        "cohort_ratios": [
+          0.6370979232570679,
+          0.6602708749986417,
+          0.5419856448255612,
+          0.572799846487871,
+          0.9263586959191009
+        ],
+        "upper_interval": 0.8567315542778076,
+        "jit_clean": true,
+        "qualified": true,
+        "review": "/var/tmp/able-graal-kernel-pool1/qualification2/timing1-dynamic_retired_nominals/review-normal1.json"
+      },
+      {
+        "name": "dynamic_helper_results",
+        "ratio": 0.10347382874839459,
+        "cohort_ratios": [
+          0.10771969695685071,
+          0.1070397942596118,
+          0.1028259424649787,
+          0.1031349653968936,
+          0.09691377670328721
+        ],
+        "upper_interval": 0.10887818826385111,
+        "jit_clean": true,
+        "qualified": true,
+        "review": "/var/tmp/able-graal-kernel-pool1/qualification2/timing1-dynamic_helper_results/review-normal1.json"
+      },
+      {
+        "name": "fiber_worker_batches",
+        "ratio": 0.2716366798502021,
+        "cohort_ratios": [
+          0.24032225944293303,
+          0.2814730208128552,
+          0.27346140004704994,
+          0.2671283554310911,
+          0.29963269337314075
+        ],
+        "upper_interval": 0.2993353315245506,
+        "jit_clean": true,
+        "qualified": true,
+        "review": "/var/tmp/able-graal-kernel-pool1/qualification2/timing1-fiber_worker_batches/review-normal1.json"
+      },
+      {
+        "name": "callable_forwarding",
+        "ratio": 0.2889465478578582,
+        "cohort_ratios": [
+          0.27403902477706443,
+          0.3218230948941907,
+          0.2743132109037101,
+          0.2956811180870122,
+          0.2801591991816448
+        ],
+        "upper_interval": 0.31434091468486025,
+        "jit_clean": true,
+        "qualified": true,
+        "review": "/var/tmp/able-graal-kernel-pool1/qualification2/timing1-callable_forwarding/review-normal1.json"
+      },
+      {
+        "name": "static_forwarding",
+        "ratio": 0.08280256337345973,
+        "cohort_ratios": [
+          0.09418665360949027,
+          0.07978920609048361,
+          0.0826301263110752,
+          0.08032051372911339,
+          0.07721128634417997
+        ],
+        "upper_interval": 0.0910668046753766,
+        "jit_clean": true,
+        "qualified": true,
+        "review": "/var/tmp/able-graal-kernel-pool1/qualification2/timing1-static_forwarding/review-normal1.json"
+      },
+      {
+        "name": "qualified_callbacks",
+        "ratio": 0.07873906149277266,
+        "cohort_ratios": [
+          0.07798624952631186,
+          0.07993824375553468,
+          0.07740501817554891,
+          0.08311453363818279,
+          0.07525528433965036
+        ],
+        "upper_interval": 0.08241621324745917,
+        "jit_clean": true,
+        "qualified": true,
+        "review": "/var/tmp/able-graal-kernel-pool1/qualification2/timing1-qualified_callbacks/review-normal1.json"
+      },
+      {
+        "name": "hkt_namespaces",
+        "ratio": 0.07638858080717273,
+        "cohort_ratios": [
+          0.07334342090106974,
+          0.07925203331709813,
+          0.0778311001588461,
+          0.0775448892372464,
+          0.07421456522033203
+        ],
+        "upper_interval": 0.07957868494085762,
+        "jit_clean": true,
+        "qualified": true,
+        "review": "/var/tmp/able-graal-kernel-pool1/qualification2/timing1-hkt_namespaces/review-normal1.json"
+      },
+      {
+        "name": "spawn_method_workers",
+        "ratio": 0.32435661861139686,
+        "cohort_ratios": [
+          0.342033437193067,
+          0.3242375954731992,
+          0.31317580668452694,
+          0.31188136897655677,
+          0.32928517649800376
+        ],
+        "upper_interval": 0.3395456174766092,
+        "jit_clean": false,
+        "qualified": false,
+        "review": "/var/tmp/able-graal-kernel-pool1/qualification2/timing1-spawn_method_workers/review-normal1.json"
+      }
+    ],
+    "complete_evidence": "/var/tmp/able-graal-kernel-pool1/performance-summary2.json"
+  },
+  "cleanup": {
+    "caches": 10,
+    "rows": [
+      {
+        "path": "/var/tmp/able-graal-kernel-pool1/dev-cache1",
+        "apparent_bytes_before": 436924723,
+        "apparent_bytes_after": 228,
+        "apparent_bytes_cleared": 436924495
+      },
+      {
+        "path": "/var/tmp/able-graal-kernel-pool1/validation-cache2",
+        "apparent_bytes_before": 382417444,
+        "apparent_bytes_after": 228,
+        "apparent_bytes_cleared": 382417216
+      },
+      {
+        "path": "/var/tmp/able-graal-kernel-pool1/cold-cache3",
+        "apparent_bytes_before": 182914357,
+        "apparent_bytes_after": 228,
+        "apparent_bytes_cleared": 182914129
+      },
+      {
+        "path": "/var/tmp/able-graal-kernel-pool1/native-cache1",
+        "apparent_bytes_before": 36700499,
+        "apparent_bytes_after": 228,
+        "apparent_bytes_cleared": 36700271
+      },
+      {
+        "path": "/var/tmp/able-graal-kernel-pool1/native-cache4",
+        "apparent_bytes_before": 36992365,
+        "apparent_bytes_after": 228,
+        "apparent_bytes_cleared": 36992137
+      },
+      {
+        "path": "/var/tmp/able-graal-kernel-pool1/cold-cache7",
+        "apparent_bytes_before": 182920657,
+        "apparent_bytes_after": 228,
+        "apparent_bytes_cleared": 182920429
+      },
+      {
+        "path": "/var/tmp/able-graal-kernel-pool1/native-cache8",
+        "apparent_bytes_before": 37854371,
+        "apparent_bytes_after": 228,
+        "apparent_bytes_cleared": 37854143
+      },
+      {
+        "path": "/var/tmp/able-graal-kernel-pool1/native-cache9",
+        "apparent_bytes_before": 43611052,
+        "apparent_bytes_after": 228,
+        "apparent_bytes_cleared": 43610824
+      },
+      {
+        "path": "/var/tmp/able-graal-kernel-pool1/reference-cache5",
+        "apparent_bytes_before": 182987470,
+        "apparent_bytes_after": 228,
+        "apparent_bytes_cleared": 182987242
+      },
+      {
+        "path": "/var/tmp/able-graal-kernel-pool1/validation-cache6",
+        "apparent_bytes_before": 832328465,
+        "apparent_bytes_after": 228,
+        "apparent_bytes_cleared": 832328237
+      },
+      {
+        "path": "/var/tmp/able-graal-kernel-pool1/tmp1",
+        "apparent_bytes_before": 1947972834,
+        "apparent_bytes_after": 0,
+        "apparent_bytes_cleared": 1947972834,
+        "operation": "clear private temporary scratch after jobs complete"
+      }
+    ],
+    "apparent_bytes_cleared": 4303621957,
+    "preceding_artifacts_to_verify": 3916
+  },
+  "closed_source": "/var/tmp/able-graal-kernel-pool1/source-closure2.json",
+  "source_guard": "/var/tmp/able-graal-kernel-pool1/source-guard-final1.json",
+  "preceding_artifacts_preserved": 3916,
+  "changes": [
+    "Canonical kernel declarations participate in shared inherent/interface/UFCS selection.",
+    "Generated kernel export bodies alone bypass source lookup for carrier delegation.",
+    "Only genuine ambiguity survives unsuccessful partial probes.",
+    "Owned virtual task entry skips redundant registry/context operations; borrowed execution restores context."
+  ],
+  "superseded_attempts_retained": true,
+  "additional_result_consumer_audit": {
+    "path": "/var/tmp/able-graal-kernel-pool1/result-link-audit5.json",
+    "valid_propagation_rejected": true,
+    "forwarding_and_explicit_handler_controls_pass": true,
+    "normative_completion": false
+  }
+}

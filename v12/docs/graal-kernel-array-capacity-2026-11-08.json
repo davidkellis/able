@@ -1,0 +1,388 @@
+{
+  "workspace": "/var/tmp/able-graal-array-capacity-r6ecv_dt",
+  "source": {
+    "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/source.json",
+    "sha256": "f760a2d5a620041cafcf2d92ff8c15a9e151c214328c86d6b8b95c6532744fbb",
+    "selected_files": 6098
+  },
+  "compiler": {
+    "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/compiler",
+    "sha256": "ed72c06802ea17a5f96ee1f8e22ef6b9c49c4266d21f21b3bb1cd5eea945d591"
+  },
+  "units": {
+    "jvm": {
+      "roots": 107,
+      "subtests": 107,
+      "max_root_seconds": 16.21,
+      "skips": []
+    },
+    "go": {
+      "roots": 250,
+      "subtests": 74,
+      "max_root_seconds": 3.86,
+      "skips": []
+    }
+  },
+  "exec": {
+    "treewalker": {
+      "fixtures_per_official_harness": 552,
+      "explicit_passes": 1104,
+      "max_root_seconds": 14.61
+    },
+    "bytecode": {
+      "fixtures_per_official_harness": 552,
+      "explicit_passes": 1104,
+      "max_root_seconds": 14.25
+    }
+  },
+  "ast": {
+    "fixture_ids_per_mode": 183,
+    "scheduler_children_per_mode": 54,
+    "explicit_pass_nodes_per_mode": 237,
+    "typecheck": "warn (existing policy explicitly selected)"
+  },
+  "actual": {
+    "verified_source_files": 6098,
+    "changed_paths": 13,
+    "fresh_smoke_roots": 9,
+    "fresh_fixture_passes": 4,
+    "compiler_sha256": "1c8deb3af128574e2949c70913187bddfb5a13bbf23d27b8de64578de2cc2c2a",
+    "timing_transfers": false
+  },
+  "wrapper": {
+    "exit": 1,
+    "failure_labels": [
+      "test_checked_artifacts_are_current",
+      "test_current_design_does_not_admit_a_prototype",
+      "test_three_family_reach_without_backend_does_not_admit"
+    ],
+    "matches_inherited_three_labels": true,
+    "command": [
+      "/home/david/sync/projects/able/run_all_tests.sh"
+    ],
+    "script_sha256": "50a5a3e45e3e62313d003ba3268f0598961228a2056e28638c087ea93d32beda",
+    "scope": "Original wrapper stops before Go suites on the existing budget/admission labels; targeted runtime and official fixture harness results are separate."
+  },
+  "raw_jvm_corpus": {
+    "fixtures": 552,
+    "counts": {
+      "pass": 533,
+      "compile_error": 9,
+      "diagnostic_unverified": 10
+    },
+    "batches": [
+      {
+        "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/corpus-0.json",
+        "sha256": "89ea805f8f9675d59e79971c101b3766b75b335fd9a43d85e04c241baa87edca"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/corpus-1.json",
+        "sha256": "d30d32368bc44494c99beb6a241138fa7f51112fa970741c2078de9327706f77"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/corpus-2.json",
+        "sha256": "50f18baf68ecd381946f444b39fddf1a9a7ca4c0419ee7f837d4a45637f46bdd"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/corpus-3.json",
+        "sha256": "04de8482c2eb21f272d901c7a927e5e01522246dccbb76e6edabf8953f8e93b3"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/corpus-4.json",
+        "sha256": "a5a53d526a2cf529c2ddca9efa662810c8f49acc6fa31c187e7812dce13992b9"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/corpus-5.json",
+        "sha256": "582b7bb6848d600c15f9cda57da619bfa1979977ac10b0a4cb1c280e5a377875"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/corpus-6.json",
+        "sha256": "be4a452106f5cf6bec44d507d1625e1223760c8b9c17336ac458bd87f5d7bde6"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/corpus-7.json",
+        "sha256": "81ded97c2d6533035236e2667be60d0f51c63028b0c349893e541de530f65854"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/corpus-8.json",
+        "sha256": "40ea58db7fd4cd0c80964ff48abfef41c4d5eb0992df1daf4debc5b4b52e1187"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/corpus-9.json",
+        "sha256": "8f473decaa8b887166295f8177aaef00f9651a6798654d79452b290e55812ee5"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/corpus-10.json",
+        "sha256": "7a5702d6edb680ea860fcb550fa5df75bcfe07774a82ebc398e54020b965ab78"
+      },
+      {
+        "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/corpus-11.json",
+        "sha256": "791f22c8c4180a033da75bcfb87888d50eaef690a31410b559c82d65e4e795b3"
+      }
+    ],
+    "preceding_sources_oracles_and_statuses_preserved": 550,
+    "full_spec_conformance_established": false
+  },
+  "strict_diagnostics": {
+    "verified": 10,
+    "total": 10,
+    "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/strict-diagnostics.json",
+    "sha256": "b4bab05ada29a7552bb972c78d11a80c5e3a1b49e83ab0e99275e0b8e2a5c801"
+  },
+  "preexisting_constructor_gaps": {
+    "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/supplemental-isolated.json",
+    "sha256": "ed0bad7079017fee6126ec77607d8985914ae97e51d323147984b0c7781c5921",
+    "both_compilers_fail": [
+      "first-class with_capacity",
+      "direct spawn with_capacity",
+      "nonlocal return in capacity operand"
+    ]
+  },
+  "reference_differences": [
+    "Go canonical receiver-bound nullable generic omission remains reproduced in the predecessor workspace; shared fixtures provide explicit nil"
+  ],
+  "failed_attempts": [
+    "First focused JVM run exposed uncatchable constructor IllegalArgumentException; fixed before final build",
+    "First corpus driver failed before running cases: local ast.py shadowed stdlib ast; renamed, full corpus rerun",
+    "Initial constructor probes lacked canonical import, then shared a source directory; corrected isolated probes are the counted controls"
+  ],
+  "full_v12_complete": false,
+  "performance_target_complete": false,
+  "performance": {
+    "review": {
+      "workload": "pipe_stream",
+      "source": "/var/tmp/able-graal-array-capacity-r6ecv_dt/source.json",
+      "source_sha256": "f760a2d5a620041cafcf2d92ff8c15a9e151c214328c86d6b8b95c6532744fbb",
+      "compiler_sha256": {
+        "trial": "ed72c06802ea17a5f96ee1f8e22ef6b9c49c4266d21f21b3bb1cd5eea945d591"
+      },
+      "mean_ns": {
+        "go": 100880.1816,
+        "trial": 166120.17745
+      },
+      "cohort_means": {
+        "go": {
+          "0": 100185.575,
+          "1": 101725.56225,
+          "2": 100768.84825,
+          "3": 100432.72275,
+          "4": 101288.19975
+        },
+        "trial": {
+          "0": 177278.65225,
+          "1": 159192.1895,
+          "2": 177117.96725,
+          "3": 156231.6035,
+          "4": 160780.47475
+        }
+      },
+      "reviews": {
+        "trial": {
+          "ratio_of_means": 1.646707755827434,
+          "paired_cohort_ratios": [
+            1.769502767738769,
+            1.564918256325489,
+            1.7576658890710304,
+            1.555584666253609,
+            1.5873564259888033
+          ],
+          "paired_descriptive_95pct_interval": [
+            1.5139889604217842,
+            1.780022241729296
+          ],
+          "all_timed_phases_jit_clean": true,
+          "target_qualified": false
+        }
+      },
+      "checksums": {
+        "warmup": 1600500,
+        "sample": 40000
+      },
+      "phase_reviews": [
+        {
+          "label": "trial",
+          "cohort": 0,
+          "start": 65.34729192,
+          "end": 66.09770634499999,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 177278.65225,
+          "first_half_ns": 175925.743,
+          "second_half_ns": 178631.5615
+        },
+        {
+          "label": "trial",
+          "cohort": 1,
+          "start": 59.073030862,
+          "end": 59.74818968,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 159192.1895,
+          "first_half_ns": 159689.6405,
+          "second_half_ns": 158694.7385
+        },
+        {
+          "label": "trial",
+          "cohort": 2,
+          "start": 65.055706867,
+          "end": 65.804466329,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 177117.96725,
+          "first_half_ns": 178068.608,
+          "second_half_ns": 176167.3265
+        },
+        {
+          "label": "trial",
+          "cohort": 3,
+          "start": 58.765771845,
+          "end": 59.428650566,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 156231.6035,
+          "first_half_ns": 156262.6695,
+          "second_half_ns": 156200.5375
+        },
+        {
+          "label": "trial",
+          "cohort": 4,
+          "start": 58.046302551,
+          "end": 58.729679903,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 160780.47475,
+          "first_half_ns": 157783.3725,
+          "second_half_ns": 163777.577
+        }
+      ],
+      "relative_trial_to_base": null,
+      "native_go_baseline": "Handwritten native Go: allocate/fill bytes, open an OS pipe, spawn a goroutine writer, read all bytes through EOF, close/join, then sum the complete payload. Ordinary go build with GOFLAGS unset.",
+      "warmups_by_implementation": {
+        "go": 100,
+        "trial": 320000
+      },
+      "all_cohorts_retained": true,
+      "full_v12_complete": false,
+      "application_target_complete": false,
+      "benchmark_java_execution": {
+        "path": "/home/david/.sdkman/candidates/java/25.0.4-graal/bin/java",
+        "flags": [
+          "-Xbatch",
+          "-XX:ActiveProcessorCount=1",
+          "-Xms128m",
+          "-Xmx512m"
+        ],
+        "limit": "All processes stay in the verified 3 GiB/zero swap cgroup; compile/test Java wrappers do not wrap benchmark Java. Actual execution uses the SDK binary and explicit flags shown in its progress commands."
+      }
+    },
+    "artifact": {
+      "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/qualification-pipe/artifact-reach.json",
+      "sha256": "31dd8787124b5405e52d80c90a9a517bafb4cded0a7d992901a382abfec23607"
+    },
+    "jvmci_proof": {
+      "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/qualification-pipe/graal-compiler-proof.json",
+      "sha256": "dbff31226d094bea01f64634bb4f7c2c8ee8673f387480281e0a4ca8e77e5a0b"
+    },
+    "benchmark_deadline_seconds": 240,
+    "unit_deadline_seconds": 59,
+    "baseline": "Independent handwritten standalone native Go; no Able-to-Go baseline"
+  },
+  "resources": {
+    "scopes": 63,
+    "peak_observed_bytes": 1668648960,
+    "verified_limits": {
+      "memory.max": 3221225472,
+      "memory.high": 2147483648,
+      "memory.swap.max": 0,
+      "pids.max": 128
+    },
+    "missing_final_events": 9,
+    "oom_observed": false,
+    "host_reserve_bytes": 8589934592
+  },
+  "cleanup": {
+    "removed": [
+      {
+        "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/go-cache",
+        "allocated_bytes": 636301312,
+        "files": 4631
+      },
+      {
+        "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/runtime-cache",
+        "allocated_bytes": 397312,
+        "files": 3
+      },
+      {
+        "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/extern-cache",
+        "allocated_bytes": 50569216,
+        "files": 71
+      },
+      {
+        "path": "/var/tmp/able-graal-array-capacity-r6ecv_dt/tmp",
+        "allocated_bytes": 356110336,
+        "files": 3851
+      }
+    ],
+    "owned_allocated_bytes": 1043378176,
+    "free_before": 175717294080,
+    "free_after": 175717294080,
+    "scope": "Only this session own build/runtime/extern caches and tmp. Current sources, binaries, controls, raw benchmarks, bench-tmp directories, profiles, sealed predecessors and archived workspaces preserved."
+  },
+  "identity": {
+    "source_sha256": "f760a2d5a620041cafcf2d92ff8c15a9e151c214328c86d6b8b95c6532744fbb",
+    "compiler_sha256": "ed72c06802ea17a5f96ee1f8e22ef6b9c49c4266d21f21b3bb1cd5eea945d591",
+    "actual_compiler_sha256": "1c8deb3af128574e2949c70913187bddfb5a13bbf23d27b8de64578de2cc2c2a",
+    "selected_sources": 6098,
+    "tool_sha256": {
+      "/home/david/.sdkman/candidates/java/25.0.4-graal/bin/java": "12af243cba3b835fa518eda24743d10e7c243ff057be3463b90acaa2c81e39bb",
+      "/home/david/.sdkman/candidates/java/25.0.4-graal/bin/javac": "2aff6d180155d7a71c141a374dfbb96afc316df65002f5abf69690abbb938fdc",
+      "/home/david/.sdkman/candidates/java/25.0.4-graal/bin/javap": "f86c5bef0aa03990248e9dae46bddcfcc40e725521bceb497872236deb032993",
+      "/home/david/.sdkman/candidates/java/25.0.4-graal/lib/server/libjvm.so": "66c0e7cfd5ac17f9c3cf2f30bafd25cc1403dc6a9444611db88505c1ec4451c8",
+      "/home/david/.sdkman/candidates/java/25.0.4-graal/release": "f18043a7d5db6262a53302924782aa227046387123c6390e391ff7cf8a15f399",
+      "/home/david/.local/share/mise/installs/go/1.26.5/bin/go": "8da5fd321795754b994c64e3eb8a5a14ff47bd285559a7e876f3c79abafc67f9",
+      "/home/david/.local/share/mise/installs/go/1.26.5/pkg/tool/linux_amd64/compile": "10c67b9de41c1e546b9bf416ceef410e5e3dd87a76d129b08b74a9570db9c463",
+      "/home/david/.local/share/mise/installs/go/1.26.5/pkg/tool/linux_amd64/link": "e58a36e6550a32ed7175cd6e2a1824dc66c034d1e3539ebeac8af719a9150d5d"
+    },
+    "versions": {
+      "java": "NOTE: Picked up JDK_JAVA_OPTIONS: \nPicked up JAVA_TOOL_OPTIONS: \njava version \"25.0.4\" 2026-07-21 LTS\nJava(TM) SE Runtime Environment Oracle GraalVM 25.0.4+7.1 (build 25.0.4+7-LTS-jvmci-b01)\nJava HotSpot(TM) 64-Bit Server VM Oracle GraalVM 25.0.4+7.1 (build 25.0.4+7-LTS-jvmci-b01, mixed mode, sharing)\n",
+      "go": "go version go1.26.5 linux/amd64\n"
+    },
+    "full_v12_complete": false,
+    "performance_target_complete": false
+  }
+}

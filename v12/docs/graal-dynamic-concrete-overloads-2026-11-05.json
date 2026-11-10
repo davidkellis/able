@@ -1,0 +1,626 @@
+{
+  "date": "2026-11-05",
+  "scope": "Concrete dynamic overload publication and post-body result checks",
+  "workspace": "/var/tmp/able-graal-public-overloads-a6sg4mb2",
+  "compiler": "/var/tmp/able-graal-public-overloads-a6sg4mb2/compiler4",
+  "compiler_sha256": "4cd40682d7ed340c3a66aebbfe9936cad4cdba08bc92ac8ac3c16ecd1b65e55c",
+  "source_manifest": "/var/tmp/able-graal-public-overloads-a6sg4mb2/source4.json",
+  "source_manifest_sha256": "50de598645d77c0ccb439f108f3cc0495b22819267fe31ea571dcecc100cc4da",
+  "source_inputs": 5688,
+  "changed_inputs": 32,
+  "oracle_corrections": [
+    {
+      "test": "TestDynamicAbsenceRedefinitionAndRecovery",
+      "reason": "The invoked body runs before a native result mismatch is raised; retain unit effect before result rejected",
+      "only_expected_stdout_changed": true
+    },
+    {
+      "test": "TestDynamicScalarLinkPublicationAndEffects",
+      "reason": "Seven rejected result consumers each execute the void body; use post-body mismatch diagnostic",
+      "only_expected_count_and_diagnostic_changed": true
+    },
+    {
+      "test": "TestDynamicAbsenceLinkPublicationAndEffects",
+      "reason": "Rejected nil-result consumer invokes void body once after 15000 accepted calls",
+      "only_expected_count_changed": true
+    }
+  ],
+  "validation": {
+    "jvm": {
+      "root_counts": {
+        "pass": 1367
+      },
+      "terminal_counts": {
+        "pass": 3385,
+        "skip": 2
+      },
+      "max_terminal_seconds": 11.14,
+      "packages_pass": 6
+    },
+    "go_tree": {
+      "root_counts": {
+        "pass": 1686,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3290,
+        "skip": 3
+      },
+      "max_terminal_seconds": 15.37,
+      "packages_pass": 22
+    },
+    "go_bytecode": {
+      "root_counts": {
+        "pass": 1686,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3290,
+        "skip": 3
+      },
+      "max_terminal_seconds": 15.7,
+      "packages_pass": 22
+    },
+    "frontends": {
+      "root_counts": {
+        "pass": 482,
+        "skip": 1
+      },
+      "terminal_counts": {
+        "pass": 835,
+        "skip": 1
+      },
+      "max_terminal_seconds": 0,
+      "packages_pass": 5
+    }
+  },
+  "coverage": {
+    "report": "/var/tmp/able-graal-public-overloads-a6sg4mb2/test-coverage4.json",
+    "all_previous_ids_statuses_preserved": true,
+    "inventory_roots": {
+      "jvm": 1367,
+      "go_per_mode": 1689
+    },
+    "fresh_fixture_batches_per_mode": 16,
+    "selected_terminal_cases_executed_once": true
+  },
+  "cold_rebuild_identical": true,
+  "corpus": {
+    "counts": {
+      "pass": 497,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "available": 516,
+    "runs_per_compiled_fixture": 2,
+    "previous_entries": 515,
+    "prior_sources_oracles_statuses_preserved": true,
+    "normative_audit": "/var/tmp/able-graal-public-overloads-a6sg4mb2/remaining-corpus-audit1.json"
+  },
+  "performance": {
+    "rows": [
+      {
+        "workload": "uncontextualized_results",
+        "measured_name": "uncontextualized_results",
+        "review": "/var/tmp/able-graal-public-overloads-a6sg4mb2/qualification3/uncontextualized_results/review1.json",
+        "mean_ns": {
+          "go": 47232.5988,
+          "trial": 9481.9418
+        },
+        "ratio": 0.20074994899497253,
+        "cohort_ratios": [
+          0.18572558636940953,
+          0.21636898811827718,
+          0.20084497676191962,
+          0.2063159426445951,
+          0.19578978215110812
+        ],
+        "descriptive_paired_95pct_interval": [
+          0.18678478273965038,
+          0.21523332767847342
+        ],
+        "warmups": {
+          "go": 100,
+          "trial": 20000
+        },
+        "checksums": {
+          "warmup": 100500,
+          "sample": 10000
+        },
+        "jit_clean": true,
+        "qualified": true
+      },
+      {
+        "workload": "eager_operator_returns",
+        "measured_name": "eager_operator_returns",
+        "review": "/var/tmp/able-graal-public-overloads-a6sg4mb2/qualification3/eager_operator_returns/review1.json",
+        "mean_ns": {
+          "go": 45837.574,
+          "trial": 3567.0316
+        },
+        "ratio": 0.07781894390833162,
+        "cohort_ratios": [
+          0.07497483609456188,
+          0.07818066523362098,
+          0.07873671488589964,
+          0.0798121622203099,
+          0.07750892059950013
+        ],
+        "descriptive_paired_95pct_interval": [
+          0.07559319804876995,
+          0.08009212156478705
+        ],
+        "warmups": {
+          "go": 100,
+          "trial": 20000
+        },
+        "checksums": {
+          "warmup": 100500,
+          "sample": 10000
+        },
+        "jit_clean": true,
+        "qualified": true
+      },
+      {
+        "workload": "call_operand_returns",
+        "measured_name": "call_operand_returns",
+        "review": "/var/tmp/able-graal-public-overloads-a6sg4mb2/qualification3/call_operand_returns/review1.json",
+        "mean_ns": {
+          "go": 46237.1002,
+          "trial": 3692.8956
+        },
+        "ratio": 0.07986866788847627,
+        "cohort_ratios": [
+          0.07683961595086167,
+          0.07774966991552058,
+          0.07635559492325494,
+          0.08107094612351279,
+          0.08733959874179081
+        ],
+        "descriptive_paired_95pct_interval": [
+          0.07420593815709652,
+          0.0855362321048798
+        ],
+        "warmups": {
+          "go": 100,
+          "trial": 20000
+        },
+        "checksums": {
+          "warmup": 100500,
+          "sample": 10000
+        },
+        "jit_clean": true,
+        "qualified": true
+      },
+      {
+        "workload": "open_callable_spawn",
+        "measured_name": "open_callable_spawn",
+        "review": "/var/tmp/able-graal-public-overloads-a6sg4mb2/qualification3/open_callable_spawn/review1.json",
+        "mean_ns": {
+          "go": 39477.7742,
+          "trial": 2237.7138
+        },
+        "ratio": 0.05668287651333696,
+        "cohort_ratios": [
+          0.05588437882621482,
+          0.05599379728515145,
+          0.05535689991994814,
+          0.055351621929261983,
+          0.06090186162342041
+        ],
+        "descriptive_paired_95pct_interval": [
+          0.053756670366640516,
+          0.0596387534669582
+        ],
+        "warmups": {
+          "go": 100,
+          "trial": 200000
+        },
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 10000
+        },
+        "jit_clean": true,
+        "qualified": true
+      },
+      {
+        "workload": "foreign_provider",
+        "measured_name": "uncontextualized_results",
+        "review": "/var/tmp/able-graal-public-overloads-a6sg4mb2/qualification3/foreign_provider/review1.json",
+        "mean_ns": {
+          "go": 46364.9466,
+          "trial": 9281.147
+        },
+        "ratio": 0.20017594498857894,
+        "cohort_ratios": [
+          0.17907100348226704,
+          0.20441834299853862,
+          0.2009571365829191,
+          0.2057329497462331,
+          0.2138850877662208
+        ],
+        "descriptive_paired_95pct_interval": [
+          0.18461383906557227,
+          0.21701196916489918
+        ],
+        "warmups": {
+          "go": 100,
+          "trial": 20000
+        },
+        "checksums": {
+          "warmup": 100500,
+          "sample": 10000
+        },
+        "jit_clean": true,
+        "qualified": true
+      },
+      {
+        "workload": "foreign_mixed",
+        "measured_name": "uncontextualized_results",
+        "review": "/var/tmp/able-graal-public-overloads-a6sg4mb2/qualification3/foreign_mixed/review1.json",
+        "mean_ns": {
+          "go": 56679.2346,
+          "trial": 9255.291
+        },
+        "ratio": 0.16329244855398944,
+        "cohort_ratios": [
+          0.14896774191060025,
+          0.16731914696092826,
+          0.16652715538964705,
+          0.1679053595602539,
+          0.1675441195556755
+        ],
+        "descriptive_paired_95pct_interval": [
+          0.15344041305101305,
+          0.1738649962998289
+        ],
+        "warmups": {
+          "go": 100,
+          "trial": 20000
+        },
+        "checksums": {
+          "warmup": 100500,
+          "sample": 10000
+        },
+        "jit_clean": true,
+        "qualified": true
+      },
+      {
+        "workload": "dynamic_generic_exports",
+        "measured_name": "dynamic_generic_exports",
+        "review": "/var/tmp/able-graal-public-overloads-a6sg4mb2/qualification3/dynamic_generic_exports/review1.json",
+        "mean_ns": {
+          "go": 46202.5626,
+          "trial": 9248.13
+        },
+        "ratio": 0.2001648713744722,
+        "cohort_ratios": [
+          0.19090093360283314,
+          0.20735205412714808,
+          0.20559477732927806,
+          0.19886286164736,
+          0.19899899705305668
+        ],
+        "descriptive_paired_95pct_interval": [
+          0.1922506527135768,
+          0.20843319679029357
+        ],
+        "warmups": {
+          "go": 100,
+          "trial": 20000
+        },
+        "checksums": {
+          "warmup": 100500,
+          "sample": 10000
+        },
+        "jit_clean": true,
+        "qualified": true
+      },
+      {
+        "workload": "dynamic_generic_open",
+        "measured_name": "dynamic_generic_open",
+        "review": "/var/tmp/able-graal-public-overloads-a6sg4mb2/qualification3/dynamic_generic_open/review1.json",
+        "mean_ns": {
+          "go": 45241.7994,
+          "trial": 10298.7108
+        },
+        "ratio": 0.22763707316203696,
+        "cohort_ratios": [
+          0.2380886863910195,
+          0.21297337887589882,
+          0.21998056232514546,
+          0.2468664719457642,
+          0.22084766868882458
+        ],
+        "descriptive_paired_95pct_interval": [
+          0.21020603505106408,
+          0.24529667223959692
+        ],
+        "warmups": {
+          "go": 100,
+          "trial": 20000
+        },
+        "checksums": {
+          "warmup": 100500,
+          "sample": 10000
+        },
+        "jit_clean": true,
+        "qualified": true
+      },
+      {
+        "workload": "imported_spawn_call",
+        "measured_name": "imported_spawn_call",
+        "review": "/var/tmp/able-graal-public-overloads-a6sg4mb2/qualification3/imported_spawn_call/review1.json",
+        "mean_ns": {
+          "go": 50993.4288,
+          "trial": 41.368
+        },
+        "ratio": 0.00081124178101944,
+        "cohort_ratios": [
+          0.0005963025525496463,
+          0.0008928508198845517,
+          0.0007724309663228268,
+          0.0010732339849904488,
+          0.000702967757173344
+        ],
+        "descriptive_paired_95pct_interval": [
+          0.0005797359918546553,
+          0.0010353784405136718
+        ],
+        "warmups": {
+          "go": 100,
+          "trial": 200000
+        },
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 10000
+        },
+        "jit_clean": true,
+        "qualified": true
+      },
+      {
+        "workload": "imported_spawn_generic",
+        "measured_name": "imported_spawn_generic",
+        "review": "/var/tmp/able-graal-public-overloads-a6sg4mb2/qualification3/imported_spawn_generic/review1.json",
+        "mean_ns": {
+          "go": 52798.9034,
+          "trial": 9803.0132
+        },
+        "ratio": 0.1856669848942355,
+        "cohort_ratios": [
+          0.2226198826143841,
+          0.14600124095907174,
+          0.16632146503758452,
+          0.14972904212865717,
+          0.23801110749964655
+        ],
+        "descriptive_paired_95pct_interval": [
+          0.13135406782376935,
+          0.23771902747196827
+        ],
+        "warmups": {
+          "go": 100,
+          "trial": 200000
+        },
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 10000
+        },
+        "jit_clean": true,
+        "qualified": true
+      },
+      {
+        "workload": "imported_spawn_open",
+        "measured_name": "imported_spawn_open",
+        "review": "/var/tmp/able-graal-public-overloads-a6sg4mb2/qualification3/imported_spawn_open/review1.json",
+        "mean_ns": {
+          "go": 53962.7458,
+          "trial": 8366.4266
+        },
+        "ratio": 0.15504078741671445,
+        "cohort_ratios": [
+          0.11591247301004212,
+          0.1410811653087382,
+          0.22995128620053928,
+          0.15761965669631314,
+          0.14085110651788937
+        ],
+        "descriptive_paired_95pct_interval": [
+          0.1032293324497717,
+          0.21093694264363713
+        ],
+        "warmups": {
+          "go": 100,
+          "trial": 200000
+        },
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 10000
+        },
+        "jit_clean": true,
+        "qualified": true
+      },
+      {
+        "workload": "dynamic_concrete_overloads",
+        "measured_name": "dynamic_concrete_overloads",
+        "review": "/var/tmp/able-graal-public-overloads-a6sg4mb2/qualification3/dynamic_concrete_overloads/review1.json",
+        "mean_ns": {
+          "go": 55917.1244,
+          "trial": 10465.4096
+        },
+        "ratio": 0.1871592953374405,
+        "cohort_ratios": [
+          0.14316138815177115,
+          0.22011439763576163,
+          0.20538374799493908,
+          0.18551422640946352,
+          0.19887557260464173
+        ],
+        "descriptive_paired_95pct_interval": [
+          0.15422661929717807,
+          0.22699311382145276
+        ],
+        "warmups": {
+          "go": 100,
+          "trial": 20000
+        },
+        "checksums": {
+          "warmup": 100500,
+          "sample": 10000
+        },
+        "jit_clean": true,
+        "qualified": true
+      },
+      {
+        "workload": "dynamic_concrete_open",
+        "measured_name": "dynamic_concrete_open",
+        "review": "/var/tmp/able-graal-public-overloads-a6sg4mb2/qualification3/dynamic_concrete_open/review1.json",
+        "mean_ns": {
+          "go": 58545.5288,
+          "trial": 10848.1622
+        },
+        "ratio": 0.1852944609495098,
+        "cohort_ratios": [
+          0.14312069924238024,
+          0.2085928835017395,
+          0.17985431776733693,
+          0.20973851112461195,
+          0.2103335805959274
+        ],
+        "descriptive_paired_95pct_interval": [
+          0.1538685884417552,
+          0.2267874084510432
+        ],
+        "warmups": {
+          "go": 100,
+          "trial": 20000
+        },
+        "checksums": {
+          "warmup": 100500,
+          "sample": 10000
+        },
+        "jit_clean": true,
+        "qualified": true
+      },
+      {
+        "workload": "dynamic_concrete_spawn",
+        "measured_name": "dynamic_concrete_spawn",
+        "review": "/var/tmp/able-graal-public-overloads-a6sg4mb2/qualification3/dynamic_concrete_spawn/review1.json",
+        "mean_ns": {
+          "go": 67093.9506,
+          "trial": 37.9774
+        },
+        "ratio": 0.0005660331469585576,
+        "cohort_ratios": [
+          0.0003898387411883002,
+          0.0005857334727670779,
+          0.0006155745845727151,
+          0.0006097937801672079,
+          0.000691685984888324
+        ],
+        "descriptive_paired_95pct_interval": [
+          0.0004385827247719567,
+          0.0007184679006614933
+        ],
+        "warmups": {
+          "go": 100,
+          "trial": 200000
+        },
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 10000
+        },
+        "jit_clean": true,
+        "qualified": true
+      }
+    ],
+    "all_fourteen_scoped_rows_qualified": true,
+    "previous_qualifications_transferred": false,
+    "host_policy": "Normal host activity; every cohort retained; warmup excluded and all raw checksums/JIT phases reviewed",
+    "unselected": [
+      "qualification1",
+      "qualification2"
+    ]
+  },
+  "memory": {
+    "policy": "Serialized verified cgroups: 3 GiB hard, 2 GiB high, zero swap, 128 tasks; abort at 2.5 GiB or host available below 8 GiB; native/JVM timing uses normal host activity",
+    "jobs": 127,
+    "max_peak_observed_bytes": 1401753600,
+    "oom_events": 0,
+    "no_oom_observed": true,
+    "unsampled_short_reporting_jobs": [
+      "corpus-continuity4-resources.json",
+      "resources-before-cleanup4-resources.json",
+      "summary4-resources.json"
+    ],
+    "all_selected_build_test_timing_jobs_have_counter_snapshots": true,
+    "jobs_report": "/var/tmp/able-graal-public-overloads-a6sg4mb2/resource-jobs4.json",
+    "selected_validation_jobs": 57,
+    "selected_validation_all_pass": true
+  },
+  "separate_evidence": [
+    {
+      "label": "aot4",
+      "exit": 1,
+      "reason": null,
+      "log": "/var/tmp/able-graal-public-overloads-a6sg4mb2/aot4.log",
+      "diagnostic_excerpt": [
+        "{\"Time\":\"2026-11-05T11:10:14.33963701-06:00\",\"Action\":\"output\",\"Package\":\"able/interpreter-go/pkg/compiler\",\"Test\":\"TestCompilerExecFixtures/13_37_dynamic_concrete_overloads\",\"Output\":\"    exec_fixtures_compiler_test.go:46: stdout mismatch: expected [8 false 13 false 4 argument 8 107 5 19], got [8 false 3 false 4 argument]\\n\"}",
+        "{\"Time\":\"2026-11-05T11:10:14.341214149-06:00\",\"Action\":\"output\",\"Package\":\"able/interpreter-go/pkg/compiler\",\"Test\":\"TestCompilerExecFixtures/13_37_dynamic_concrete_overloads\",\"Output\":\"--- FAIL: TestCompilerExecFixtures/13_37_dynamic_concrete_overloads (3.27s)\\n\"}",
+        "{\"Time\":\"2026-11-05T11:10:14.341223752-06:00\",\"Action\":\"output\",\"Package\":\"able/interpreter-go/pkg/compiler\",\"Test\":\"TestCompilerExecFixtures\",\"Output\":\"--- FAIL: TestCompilerExecFixtures (0.00s)\\n\"}",
+        "{\"Time\":\"2026-11-05T11:10:14.341247137-06:00\",\"Action\":\"output\",\"Package\":\"able/interpreter-go/pkg/compiler\",\"Output\":\"FAIL\\n\"}",
+        "{\"Time\":\"2026-11-05T11:10:14.346376274-06:00\",\"Action\":\"output\",\"Package\":\"able/interpreter-go/pkg/compiler\",\"Output\":\"FAIL\\table/interpreter-go/pkg/compiler\\t3.305s\\n\"}"
+      ]
+    },
+    {
+      "label": "wrapper4",
+      "exit": 1,
+      "reason": null,
+      "log": "/var/tmp/able-graal-public-overloads-a6sg4mb2/wrapper4.log",
+      "diagnostic_excerpt": [
+        "FAIL: test_checked_artifacts_are_current (__main__.BytecodeNativeHotTierBudgetTests.test_checked_artifacts_are_current)",
+        "bench_bytecode_native_hot_tier_budget: error: spec source fingerprint drifted: expected 2dbcd78914900066394fb363ecd9a66182504a056aa7e1834b0c510b04c411c1, got 085e97b23d2e430f5f08d0a393e18027b4f29dee942c7807e86269ea0232402f",
+        "FAIL: test_current_design_does_not_admit_a_prototype (__main__.BytecodeNativeHotTierBudgetTests.test_current_design_does_not_admit_a_prototype)",
+        "bench_bytecode_native_hot_tier_budget: error: spec source fingerprint drifted: expected 2dbcd78914900066394fb363ecd9a66182504a056aa7e1834b0c510b04c411c1, got 085e97b23d2e430f5f08d0a393e18027b4f29dee942c7807e86269ea0232402f",
+        "FAIL: test_three_family_reach_without_backend_does_not_admit (__main__.BytecodeNativeHotTierBudgetTests.test_three_family_reach_without_backend_does_not_admit)",
+        "bench_bytecode_native_hot_tier_budget: error: spec source fingerprint drifted: expected 2dbcd78914900066394fb363ecd9a66182504a056aa7e1834b0c510b04c411c1, got 085e97b23d2e430f5f08d0a393e18027b4f29dee942c7807e86269ea0232402f",
+        "FAILED (failures=3)"
+      ]
+    }
+  ],
+  "initial_failed_jvm_batches": [
+    "jvm1-1",
+    "jvm1-3",
+    "jvm1-4"
+  ],
+  "selected_affected_reruns": [
+    "jvm4-1",
+    "jvm4-3",
+    "jvm4-4"
+  ],
+  "nine_previous_exact_seals_verified": true,
+  "previous_seals_report": "/var/tmp/able-graal-public-overloads-a6sg4mb2/previous-verification1.json",
+  "cleanup": {
+    "reclaimed_logical_bytes": 5505083486,
+    "report": "/var/tmp/able-graal-public-overloads-a6sg4mb2/cleanup2.json"
+  },
+  "unchanged": [
+    "Parser and canonical AST",
+    "Checker and native Go AOT production",
+    "spec/full_spec_v12.md",
+    "Canonical external and archived stdlib",
+    "Futures.java general scheduler",
+    "Previous frozen workspaces"
+  ],
+  "remaining": [
+    "Full normative v12 coverage audit, including diagnostic equivalence and legacy fixture applicability",
+    "Runtime-polymorphic overload and generic callable values, live family references, repeated-eval reuse and remaining foreign proof graphs",
+    "Broader dynamic method/protocol dispatch, constructor/result contexts and outstanding Go reference differences",
+    "Remaining representative application/concurrency/IO timings; earlier qualifications and checksum-only rows do not transfer",
+    "Unresolved general union-with-void coercion, inferred/top-level propagation and nil/void implementations of Error"
+  ],
+  "design": "v12/design/graalvm-dynamic-concrete-overloads.md",
+  "measurements": "v12/docs/perf-baselines/2026-11-05-graal-dynamic-concrete-overloads.md",
+  "full_spec_conformance_established": false,
+  "overall_warmed_target_established": false
+}

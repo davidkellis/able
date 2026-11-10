@@ -1,0 +1,618 @@
+{
+  "schema": 1,
+  "date": "2026-11-04",
+  "correction": "Unique canonical Channel constructor evidence through transparent outcomes, aliases and union alternatives",
+  "compiler": "/var/tmp/able-graal-channel-contexts-9p354bpj/compiler2",
+  "compiler_sha256": "78aebddfe52aa53847790768c037149e0b2c40041c2a3d8f521bfb6996f44c11",
+  "cold_binary_identical": true,
+  "compiler_build_flags": [
+    "-trimpath",
+    "-buildvcs=false"
+  ],
+  "raw_evidence_root": "/var/tmp/able-graal-channel-contexts-9p354bpj",
+  "source_manifest": {
+    "path": "/var/tmp/able-graal-channel-contexts-9p354bpj/source3.json",
+    "sha256": "13c55a04b61eeedd038d62e75af281e5b0583899e4723950b75795ebd1cb0ea9",
+    "inputs": 5588,
+    "changed_new_inputs": 11,
+    "guard": "/var/tmp/able-graal-channel-contexts-9p354bpj/source-guard1.json",
+    "production_snapshot": "/var/tmp/able-graal-channel-contexts-9p354bpj/source2.json",
+    "test_only_final_changes": [
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/compile_test.go",
+      "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynamic_eval_values_test.go"
+    ]
+  },
+  "spec_sha256": "085e97b23d2e430f5f08d0a393e18027b4f29dee942c7807e86269ea0232402f",
+  "validation": {
+    "jvm_original": {
+      "root_counts": {
+        "pass": 1306,
+        "fail": 1
+      },
+      "terminal_counts": {
+        "pass": 3021,
+        "skip": 2,
+        "fail": 1
+      },
+      "slowest_terminal": [
+        {
+          "test": "TestDynamicEvalRetainedCallsUseActualValues",
+          "seconds": 34.52
+        },
+        {
+          "test": "TestLexicalUFCSSharedFixtures/06_12_26_stdlib_test_harness_reporters",
+          "seconds": 29.24
+        },
+        {
+          "test": "TestDynamicOutcomeMatchUsesActualVariants",
+          "seconds": 22.86
+        },
+        {
+          "test": "TestDynamicPackageRetainsImportsAcrossAliasesAndFailedDefinitions",
+          "seconds": 19.74
+        },
+        {
+          "test": "TestDynamicParseErrorAcrossLoaders",
+          "seconds": 18.91
+        }
+      ],
+      "failures": [
+        "TestDynamicEvalRetainedCallsUseActualValues"
+      ],
+      "over_one_minute": []
+    },
+    "jvm_selected": {
+      "root_counts": {
+        "pass": 1307
+      },
+      "terminal_counts": {
+        "pass": 3022,
+        "skip": 2
+      },
+      "slowest_terminal": [
+        {
+          "test": "TestDynamicEvalRetainedCallsUseActualValues",
+          "seconds": 42.16
+        },
+        {
+          "test": "TestLexicalUFCSSharedFixtures/06_12_26_stdlib_test_harness_reporters",
+          "seconds": 29.24
+        },
+        {
+          "test": "TestDynamicOutcomeMatchUsesActualVariants",
+          "seconds": 22.86
+        },
+        {
+          "test": "TestDynamicPackageRetainsImportsAcrossAliasesAndFailedDefinitions",
+          "seconds": 19.74
+        },
+        {
+          "test": "TestDynamicParseErrorAcrossLoaders",
+          "seconds": 18.91
+        }
+      ],
+      "failures": [],
+      "over_one_minute": []
+    },
+    "jvm_focus": {
+      "root_counts": {
+        "pass": 5
+      },
+      "terminal_counts": {
+        "pass": 19
+      },
+      "slowest_terminal": [
+        {
+          "test": "TestDynamicEvalRetainedCallsUseActualValues",
+          "seconds": 42.16
+        },
+        {
+          "test": "TestChannelConstructorSharedFixture",
+          "seconds": 8.22
+        },
+        {
+          "test": "TestDynamicChannelConstructorOutcomeContext",
+          "seconds": 7.9
+        },
+        {
+          "test": "TestChannelConstructorOutcomeContexts/future_payload",
+          "seconds": 4.85
+        },
+        {
+          "test": "TestChannelConstructorOutcomeContexts/nested_union",
+          "seconds": 4.82
+        }
+      ],
+      "failures": [],
+      "over_one_minute": []
+    },
+    "go_tree": {
+      "root_counts": {
+        "pass": 1684,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3252,
+        "skip": 3
+      },
+      "slowest_terminal": [
+        {
+          "test": "TestBytecodeHeapI32BenchWarmup",
+          "seconds": 47.45
+        },
+        {
+          "test": "TestBytecodeLinkedListIteratorCollectBenchWarmup",
+          "seconds": 29.19
+        },
+        {
+          "test": "TestExecFixtures/06_05_large_string_literals",
+          "seconds": 24.93
+        },
+        {
+          "test": "TestExecFixtureParity/06_05_large_string_literals",
+          "seconds": 23.64
+        },
+        {
+          "test": "TestBytecodeVM_StdlibFsLinesUsesNamedStructLiteralOpcode",
+          "seconds": 14.54
+        }
+      ],
+      "failures": [],
+      "over_one_minute": []
+    },
+    "go_bytecode": {
+      "root_counts": {
+        "pass": 1684,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3252,
+        "skip": 3
+      },
+      "slowest_terminal": [
+        {
+          "test": "TestBytecodeHeapI32BenchWarmup",
+          "seconds": 49.67
+        },
+        {
+          "test": "TestBytecodeLinkedListIteratorCollectBenchWarmup",
+          "seconds": 30.78
+        },
+        {
+          "test": "TestExecFixtureParity/06_05_large_string_literals",
+          "seconds": 23.68
+        },
+        {
+          "test": "TestBytecodeVM_StdlibFsLinesUsesNamedStructLiteralOpcode",
+          "seconds": 14.12
+        },
+        {
+          "test": "TestBytecodeVMI32RecurrenceKernelAdditionalExactIntegerWidthParity/u32",
+          "seconds": 13.84
+        }
+      ],
+      "failures": [],
+      "over_one_minute": []
+    },
+    "frontends": {
+      "root_counts": {
+        "pass": 482,
+        "skip": 1
+      },
+      "terminal_counts": {
+        "pass": 835,
+        "skip": 1
+      },
+      "slowest_terminal": [
+        {
+          "test": "TestParseConcurrencyFixtures/concurrency/channel_send_receive_progress",
+          "seconds": 0.04
+        },
+        {
+          "test": "TestParseStdlibFixtures/stdlib/channel_iterator",
+          "seconds": 0.04
+        },
+        {
+          "test": "TestParseErrorFixtures/errors/builtin_type_arity",
+          "seconds": 0.03
+        },
+        {
+          "test": "TestParseConcurrencyFixtures/concurrency/await_channel_fairness",
+          "seconds": 0.02
+        },
+        {
+          "test": "TestParseConcurrencyFixtures/concurrency/fairness_future_interleaving",
+          "seconds": 0.02
+        }
+      ],
+      "failures": [],
+      "over_one_minute": []
+    },
+    "compiler_fixture": {
+      "root_counts": {
+        "fail": 1
+      },
+      "terminal_counts": {
+        "fail": 1
+      },
+      "slowest_terminal": [
+        {
+          "test": "TestCompilerExecFixtures/07_01_channel_constructor_contexts",
+          "seconds": 0.88
+        }
+      ],
+      "failures": [
+        "TestCompilerExecFixtures/07_01_channel_constructor_contexts",
+        "TestCompilerExecFixtures"
+      ],
+      "over_one_minute": []
+    }
+  },
+  "validation_status_files": [
+    "/var/tmp/able-graal-channel-contexts-9p354bpj/jvm-status1.json",
+    "/var/tmp/able-graal-channel-contexts-9p354bpj/validation-other-status1.json",
+    "/var/tmp/able-graal-channel-contexts-9p354bpj/extra-status1.json",
+    "/var/tmp/able-graal-channel-contexts-9p354bpj/focus4-status.json"
+  ],
+  "new_jvm_roots": 4,
+  "new_terminal_cases": 18,
+  "new_negative_sources": 5,
+  "shared_fixture": "v12/fixtures/exec/07_01_channel_constructor_contexts",
+  "shared_fixture_expected": [
+    7,
+    9,
+    11,
+    13,
+    17
+  ],
+  "initial_focus_failures_retained": true,
+  "dynamic_package_success": 41,
+  "pending_future_payload_preserved": true,
+  "corpus": {
+    "report": "/var/tmp/able-graal-channel-contexts-9p354bpj/conformance1.json",
+    "fixtures": 506,
+    "counts": {
+      "pass": 487,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "preceding_sources_oracles_statuses_unchanged": 505,
+    "per_invocation_timeout_seconds": 55,
+    "normative_sections": 227,
+    "normative_review_complete": false
+  },
+  "checksums": {
+    "report": "/var/tmp/able-graal-channel-contexts-9p354bpj/checksum-report1.json",
+    "workloads": 130,
+    "counts": {
+      "pass": 130,
+      "failed": 0
+    },
+    "checksums": {
+      "warmup": 260,
+      "sample": 1300
+    },
+    "benchmark_inputs_unchanged": 344,
+    "new_benchmark_inputs": 3,
+    "timings_ranked": false
+  },
+  "preceding_checkpoint": {
+    "root": "/var/tmp/able-graal-kernel-imports-c07yelht",
+    "sealed_evidence_sha256": "eec7b2f9aed15ce7625f534b42ed0af4c8119bc183b3f2492b15c121263a9aa5",
+    "modified": false
+  },
+  "separate_findings": {
+    "wrapper_spec_fingerprint_failures": 3,
+    "wrapper_stopped_before_go_tests": true,
+    "wrapper_review": "/var/tmp/able-graal-channel-contexts-9p354bpj/wrapper-review1.json",
+    "new_native_compiler_fixture_pass": false,
+    "new_native_compiler_fixture_failure": "Result-context Channel.new returns *Channel instead of Channel i32 | Error; strict fallback refused",
+    "native_diagnostic_logs": [
+      "/var/tmp/able-graal-channel-contexts-9p354bpj/native-debug1.jsonl",
+      "/var/tmp/able-graal-channel-contexts-9p354bpj/native-debug2.jsonl",
+      "/var/tmp/able-graal-channel-contexts-9p354bpj/native-debug3.jsonl"
+    ],
+    "native_aot_production_sources_unchanged": true,
+    "full_native_compiler_audit_rerun": false,
+    "last_known_native_compiler_failures": 4,
+    "original_jvm_deadline_failure": "TestDynamicEvalRetainedCallsUseActualValues",
+    "original_jvm_outcomes_retained": true,
+    "isolated_original_deadline_also_failed": true,
+    "current_preceding_jar_entries_identical": true,
+    "current_preceding_complete_correct_output_seconds": [
+      35.09650512499502,
+      35.278635760972975
+    ],
+    "test_specific_deadline_seconds": 50,
+    "shared_default_deadline_seconds": 30,
+    "final_focus_pass": true
+  },
+  "performance": {
+    "policy": "Normal host activity; every paired cohort and payload retained. Warmup excluded and checksummed. Whole-phase JIT review includes library/harness events and spans with 2ms margin.",
+    "selected_windows": [
+      {
+        "workload": "channel_roundtrip",
+        "path": "/var/tmp/able-graal-channel-contexts-9p354bpj/qualification2/timing1-channel_roundtrip/review-normal1.json",
+        "mean_ratio": 0.037348399526325696,
+        "cohort_ratios": [
+          0.023074721879558446,
+          0.03522621940146269,
+          0.035352372092442456,
+          0.034682215755251114,
+          0.06668134402636852
+        ],
+        "interval": [
+          0.018732842845268972,
+          0.059273906416764326
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "trial": 5
+        },
+        "qualified": true
+      },
+      {
+        "workload": "index_assignments",
+        "path": "/var/tmp/able-graal-channel-contexts-9p354bpj/qualification2/timing1-index_assignments/review-normal1.json",
+        "mean_ratio": 1.491977369461102,
+        "cohort_ratios": [
+          1.2635393567187356,
+          1.4181375592182166,
+          1.6220267402352087,
+          1.4376975311842342,
+          1.7250420579917556
+        ],
+        "interval": [
+          1.2678950512566836,
+          1.7186822468825769
+        ],
+        "jit_clean": false,
+        "jit_clean_phases": {
+          "previous": 3,
+          "trial": 4
+        },
+        "qualified": false
+      },
+      {
+        "workload": "dynamic_result_propagation",
+        "path": "/var/tmp/able-graal-channel-contexts-9p354bpj/qualification2/timing1-dynamic_result_propagation/review-normal1.json",
+        "mean_ratio": 0.9058814169534278,
+        "cohort_ratios": [
+          0.7350229834955531,
+          0.7388456551542902,
+          1.06386479458488,
+          0.8732687249950951,
+          1.1288013007304603
+        ],
+        "interval": [
+          0.6817293554707873,
+          1.1341920281133242
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "previous": 5,
+          "trial": 5
+        },
+        "qualified": false
+      },
+      {
+        "workload": "wrapped_await",
+        "path": "/var/tmp/able-graal-channel-contexts-9p354bpj/qualification2/timing1-wrapped_await/review-normal1.json",
+        "mean_ratio": 0.870840186868137,
+        "cohort_ratios": [
+          0.8938986693393122,
+          0.9395564033101685,
+          0.8160025507523592,
+          0.7444241535908184,
+          0.9744958867407087
+        ],
+        "interval": [
+          0.7576179686416695,
+          0.9897330968516773
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "previous": 5,
+          "trial": 5
+        },
+        "qualified": true
+      },
+      {
+        "workload": "generic_apply",
+        "path": "/var/tmp/able-graal-channel-contexts-9p354bpj/qualification2/timing1-generic_apply/review-normal1.json",
+        "mean_ratio": 0.1618578673371394,
+        "cohort_ratios": [
+          0.15810487208534907,
+          0.16192174420327324,
+          0.15956595988101624,
+          0.1641490391784591,
+          0.1658534495754768
+        ],
+        "interval": [
+          0.1579662411585441,
+          0.1658717848108857
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "trial": 5
+        },
+        "qualified": true
+      },
+      {
+        "workload": "checked_assignments",
+        "path": "/var/tmp/able-graal-channel-contexts-9p354bpj/qualification2/timing1-checked_assignments/review-normal1.json",
+        "mean_ratio": 0.5194305428804266,
+        "cohort_ratios": [
+          0.4372690758497348,
+          0.5636617060661202,
+          0.49987245022891036,
+          0.5004663713013233,
+          0.5995004720190665
+        ],
+        "interval": [
+          0.4419744338946469,
+          0.5983335962914151
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "trial": 5
+        },
+        "qualified": true
+      },
+      {
+        "workload": "dynamic_field_writes",
+        "path": "/var/tmp/able-graal-channel-contexts-9p354bpj/qualification2/timing1-dynamic_field_writes/review-normal1.json",
+        "mean_ratio": 0.3259849740804554,
+        "cohort_ratios": [
+          0.358432576422438,
+          0.2643297074454875,
+          0.32421721860183,
+          0.3342083514278025,
+          0.35240973959381616
+        ],
+        "interval": [
+          0.2801755894931253,
+          0.3732634479034243
+        ],
+        "jit_clean": false,
+        "jit_clean_phases": {
+          "trial": 4
+        },
+        "qualified": false
+      },
+      {
+        "workload": "dynamic_assignment_failures",
+        "path": "/var/tmp/able-graal-channel-contexts-9p354bpj/qualification2/timing1-dynamic_assignment_failures/review-normal1.json",
+        "mean_ratio": 0.35902932841808516,
+        "cohort_ratios": [
+          0.3396470580849563,
+          0.37482279888927783,
+          0.38590224613817425,
+          0.386727385457422,
+          0.3074903681564795
+        ],
+        "interval": [
+          0.3160371963722821,
+          0.40179874631824186
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "trial": 5
+        },
+        "qualified": true
+      },
+      {
+        "workload": "dynamic_future_handles",
+        "path": "/var/tmp/able-graal-channel-contexts-9p354bpj/qualification2/timing1-dynamic_future_handles/review-normal1.json",
+        "mean_ratio": 0.29983622016130795,
+        "cohort_ratios": [
+          0.45728110334229216,
+          0.2760471320125666,
+          0.5472053608611703,
+          0.1440844650056183,
+          0.25422141153253064
+        ],
+        "interval": [
+          0.13322988967293614,
+          0.5383058994287351
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "trial": 5
+        },
+        "qualified": true
+      }
+    ],
+    "primary_windows": 9,
+    "qualified_windows": 6,
+    "current_jit_clean_phases": 43,
+    "current_phases": 45,
+    "preceding_jit_clean_phases": 13,
+    "preceding_phases": 15,
+    "primary_payloads": {
+      "warmup": 5704500,
+      "sample": 423000
+    },
+    "all_payloads": {
+      "warmup": 7954500,
+      "sample": 573000
+    },
+    "full_summary": {
+      "path": "/var/tmp/able-graal-channel-contexts-9p354bpj/performance-summary1.json",
+      "sha256": "7801b7c161ba53b3e77c814b9eec3b30bd0c903d36a5856b051e3142f0a78fa6"
+    },
+    "private_channel_scope": "Fresh private capacity-one channel per run, send/receive loop, wrapping sum; not shared-task handoff",
+    "native_count_controls": "/var/tmp/able-graal-channel-contexts-9p354bpj/native-channel-controls1.json",
+    "jvm_varying_count_controls": "/var/tmp/able-graal-channel-contexts-9p354bpj/varying-channel1-status.json",
+    "provisional_window": {
+      "compiler": "compiler1",
+      "source": "/var/tmp/able-graal-channel-contexts-9p354bpj/source1.json",
+      "review": "/var/tmp/able-graal-channel-contexts-9p354bpj/qualification1/timing1-channel_roundtrip/review-normal1.json",
+      "mean_ratio": 0.03523388389884021,
+      "warmups": 20000,
+      "samples": 1000,
+      "jit_clean": false,
+      "qualified": false,
+      "retained": true
+    },
+    "normal_compiler_speed_change_established": false,
+    "prior_scores_transfer": false,
+    "unqualified_reasons": {
+      "index_assignments": "All five cohort ratios exceed1.02; one selected and two preceding phases have JIT activity",
+      "dynamic_result_propagation": "Two cohort ratios and the descriptive interval upper exceed1.02",
+      "dynamic_field_writes": "All ratio gates pass; cohort1 has TimestampedBench OSR uncommon trap and invalidation"
+    }
+  },
+  "cleanup": {
+    "scope": "only this checkpoint private inactive rebuildable files",
+    "directories": [
+      "go-cache",
+      "cold-go-cache2",
+      "extern-cache",
+      "tmp"
+    ],
+    "files": 20726,
+    "logical_bytes_removed": 2583769716,
+    "allocated_bytes_removed": 2656444416,
+    "filesystem_free_delta_bytes": 775847936,
+    "own_env_active_processes": [],
+    "retained": "source snapshots, compilers, testmains, failure drafts, runtime classes, logs, profiles, qualification artifacts and checksums",
+    "inventory": "/var/tmp/able-graal-channel-contexts-9p354bpj/cleanup-inventory1.json.gz"
+  },
+  "raw_stdout_archives": {
+    "path": "/var/tmp/able-graal-channel-contexts-9p354bpj/raw-stdout-compression1.json",
+    "sha256": "6c2b261f635166e5642a6b009f97f90f2fcc1ef96a3531909eb6b54b9f0f0592"
+  },
+  "runtime_scheduler_profiles_unchanged": true,
+  "go_runtime_checker_parser_ast_spec_stdlib_modified": false,
+  "frozen_workspaces_modified": false,
+  "remaining_work": [
+    "fully open spawn/callback/partial contexts, dynamic generic exports and late generic slots",
+    "remaining operator/union/declaration inference and repeated-eval compilation reuse",
+    "legacy Array.get/String/Future member collisions without declaration-backed lookup",
+    "native Go AOT general nominal constructor result-context inference exposed by new fixture",
+    "227-section normative review and nine compile/ten diagnostic corpus cases",
+    "indexed/propagation misses, JIT-clean field writes and representative shared-task, concurrent, IO and host application performance"
+  ],
+  "remaining_design_questions": [
+    "general union-with-void coercion",
+    "inferred/top-level propagation",
+    "nil/void implementing Error",
+    "qualified dynamic package headers"
+  ],
+  "full_spec_conformance_established": false,
+  "universal_warmed_target_established": false,
+  "passed_check_artifacts_cleanup": {
+    "scope": "Only private build artifacts from this compiler run successful short checksum checks; primary measurements, source inputs and diagnostics retained",
+    "files": 1610,
+    "logical_bytes_removed": 514349856,
+    "allocated_bytes_removed": 518746112,
+    "filesystem_free_delta_bytes": 0,
+    "preceding_directories_excluded": true,
+    "source_inputs_excluded": true,
+    "active_processes": [],
+    "inventory": "/var/tmp/able-graal-channel-contexts-9p354bpj/cleanup-check-artifacts-inventory1.json.gz",
+    "report": "/var/tmp/able-graal-channel-contexts-9p354bpj/cleanup-check-artifacts1.json",
+    "directories_removed": 130
+  }
+}

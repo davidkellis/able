@@ -1,5 +1,14 @@
 # Performance Competitiveness: Active Selection Policy
 
+## Scope after the 2026-10-23 direction change
+
+The active implementation mission is now the JVM/GraalVM backend selected in
+`../../PLAN.md` and `graalvm-implementation-plan.md`: complete v12 semantics
+and native-Go-level application performance, including runtime-defined code.
+The selection rules and measurements below apply to the older Go compiler
+and interpreters. They do not prohibit or gate the selected JVM work, and
+their scorecards are not evidence of JVM performance.
+
 ## Goals
 
 Able performance work serves two measurable outcomes while preserving the v12

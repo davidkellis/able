@@ -1,0 +1,535 @@
+{
+  "workspace": "/var/tmp/able-graal-array-metadata-5dqzgo4o",
+  "source_manifest": {
+    "path": "/var/tmp/able-graal-array-metadata-5dqzgo4o/source8.json",
+    "sha256": "e6533dc49f87123224563e82789bbf30b51b9785e456c01527750c8031ef36bb",
+    "pinned_inputs": 6090
+  },
+  "compiler": {
+    "path": "/var/tmp/able-graal-array-metadata-5dqzgo4o/compiler8",
+    "sha256": "5ff16b61ed0a6c75d72ef7a70084fbd97ebc3b3dacfbdcd502b1e8691f14a3e6"
+  },
+  "units": {
+    "jvm": {
+      "passed_roots": 18,
+      "subtests": 18,
+      "skipped_roots": [],
+      "skipped_nodes": [],
+      "max_root_seconds": 13.07,
+      "selected_roots": 18
+    },
+    "parser": {
+      "passed_roots": 113,
+      "subtests": 236,
+      "skipped_roots": [
+        "TestReservedKeywordsCannotNameFunctions"
+      ],
+      "skipped_nodes": [
+        "TestReservedKeywordsCannotNameFunctions"
+      ],
+      "max_root_seconds": 0.04,
+      "selected_roots": 114
+    },
+    "go": {
+      "passed_roots": 334,
+      "subtests": 128,
+      "skipped_roots": [],
+      "skipped_nodes": [],
+      "max_root_seconds": 22.34,
+      "selected_roots": 334
+    }
+  },
+  "exec": {
+    "treewalker": {
+      "explicit_passes": 1100,
+      "fixtures_per_official_harness": 550
+    },
+    "bytecode": {
+      "explicit_passes": 1100,
+      "fixtures_per_official_harness": 550
+    },
+    "ast": {
+      "per_mode_pass_nodes": 237,
+      "fixture_ids_per_mode": 183,
+      "scheduler_children_per_mode": 54,
+      "typecheck": "warn (existing policy explicitly selected)"
+    }
+  },
+  "corpus": {
+    "pass": 531,
+    "diagnostic_unverified": 10,
+    "compile_error": 9
+  },
+  "exact_strict_diagnostics": 10,
+  "remaining_raw_cases": [
+    {
+      "fixture": "exec/07_11_invariant_type_arguments_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/07_12_callable_signature_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/04_01_hkt_static_boundary_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/11_01_return_statement_type_enforcement",
+      "status": "compile_error"
+    },
+    {
+      "fixture": "exec/14_02_hash_eq_float",
+      "status": "compile_error"
+    },
+    {
+      "fixture": "exec/11_01_return_statement_typecheck_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/04_05_02_struct_named_update_mutation_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/10_17_interface_overload_dispatch",
+      "status": "compile_error"
+    },
+    {
+      "fixture": "exec/06_01_literals_explicit_suffix_mismatch_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/07_07_overload_resolution_runtime",
+      "status": "compile_error"
+    },
+    {
+      "fixture": "exec/07_15_local_lambda_conflicting_constraints_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/16_01_host_interop_inline_extern",
+      "status": "compile_error"
+    },
+    {
+      "fixture": "exec/12_05_concurrency_channel_ping_pong",
+      "status": "compile_error"
+    },
+    {
+      "fixture": "exec/06_01_literals_numeric_contextual_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/09_05_method_set_generics_where",
+      "status": "compile_error"
+    },
+    {
+      "fixture": "exec/12_06_await_fairness_cancellation",
+      "status": "compile_error"
+    },
+    {
+      "fixture": "exec/04_03_type_expression_arity_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/04_03_type_expression_associativity_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/12_08_blocking_io_concurrency",
+      "status": "compile_error"
+    }
+  ],
+  "full_v12_complete": false,
+  "application_target_complete": false,
+  "preceding_source6_jvm_scope": {
+    "passed_roots": 270,
+    "subtests": 426,
+    "scope": "Earlier source6; not counted as a fresh final-source8 JVM unit run."
+  },
+  "source6_to_source8": {
+    "changed_relative_paths": [
+      "able/v12/interpreters/go/pkg/interpreter/bytecode_vm_members.go",
+      "able/v12/interpreters/go/pkg/interpreter/eval_expressions_assignment.go",
+      "able/v12/interpreters/go/pkg/interpreter/interpreter_members.go",
+      "able/v12/interpreters/go/pkg/interpreter/array_metadata_write_errors_test.go"
+    ],
+    "jvm_lowerer_frontend_parser_stdlib_fixture_inputs_unchanged": true,
+    "final_linked_compiler_scope": "Fresh final selected roots, full JVM corpus, strict diagnostics and direct performance; preceding broad JVM unit scope remains separate."
+  },
+  "performance": {
+    "workload": "pipe_stream",
+    "source": "/var/tmp/able-graal-array-metadata-5dqzgo4o/source8.json",
+    "source_sha256": "e6533dc49f87123224563e82789bbf30b51b9785e456c01527750c8031ef36bb",
+    "compiler_sha256": {
+      "trial": "5ff16b61ed0a6c75d72ef7a70084fbd97ebc3b3dacfbdcd502b1e8691f14a3e6"
+    },
+    "mean_ns": {
+      "go": 148822.1889,
+      "trial": 230060.26855
+    },
+    "cohort_means": {
+      "go": {
+        "0": 178189.76675,
+        "1": 104370.842,
+        "2": 107738.992,
+        "3": 180616.69725,
+        "4": 173194.6465
+      },
+      "trial": {
+        "0": 403309.17575,
+        "1": 173297.95025,
+        "2": 186050.8685,
+        "3": 171024.5125,
+        "4": 216618.83575
+      }
+    },
+    "reviews": {
+      "trial": {
+        "ratio_of_means": 1.545873436282995,
+        "paired_cohort_ratios": [
+          2.263368896575538,
+          1.6604057889079786,
+          1.7268666157559744,
+          0.9468920376906074,
+          1.250724777743058
+        ],
+        "paired_descriptive_95pct_interval": [
+          0.9476596397161301,
+          2.1916436069531327
+        ],
+        "all_timed_phases_jit_clean": false,
+        "target_qualified": false
+      }
+    },
+    "checksums": {
+      "warmup": 1600500,
+      "sample": 40000
+    },
+    "phase_reviews": [
+      {
+        "label": "trial",
+        "cohort": 0,
+        "start": 86.442641466,
+        "end": 88.23154130500001,
+        "margin": 0.002,
+        "events_and_spans": [
+          {
+            "compile_id": "1604",
+            "compile_kind": "osr",
+            "method": "sun.nio.ch.Poller pollerLoop ()V",
+            "bytes": "22",
+            "count": "1",
+            "backedge_count": "103424",
+            "iicount": "1",
+            "decompiles": "1",
+            "osr_bci": "7",
+            "level": "3",
+            "blocking": "1",
+            "stamp": "86.458",
+            "comment": "tiered",
+            "hot_count": "103424",
+            "event": "task_queued"
+          },
+          {
+            "compile_id": "1604",
+            "compile_kind": "osr",
+            "compiler": "c1",
+            "level": "3",
+            "entry": "0x00007f06d2ebc100",
+            "size": "2616",
+            "address": "0x00007f06d2ebc008",
+            "relocation_offset": "-1050427544",
+            "insts_offset": "248",
+            "stub_offset": "2520",
+            "scopes_data_offset": "-1050427680",
+            "scopes_pcs_offset": "-1050427888",
+            "dependencies_offset": "-1050427976",
+            "handler_table_offset": "-1050427936",
+            "nul_chk_table_offset": "-1050427952",
+            "metadata_offset": "-1050427400",
+            "method": "sun.nio.ch.Poller pollerLoop ()V",
+            "bytes": "22",
+            "count": "1",
+            "backedge_count": "103424",
+            "iicount": "1",
+            "decompiles": "1",
+            "stamp": "86.459",
+            "event": "nmethod"
+          },
+          {
+            "compile_id": "1604",
+            "compile_kind": "osr",
+            "method": "sun.nio.ch.Poller pollerLoop ()V",
+            "bytes": "22",
+            "count": "1",
+            "backedge_count": "103424",
+            "iicount": "1",
+            "decompiles": "1",
+            "osr_bci": "7",
+            "level": "3",
+            "blocking": "1",
+            "stamp": "86.458",
+            "event": "compilation-span"
+          }
+        ],
+        "active_workload_methods": [
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program run (J)J"
+        ],
+        "mean_ns": 403309.17575,
+        "first_half_ns": 454518.4105,
+        "second_half_ns": 352099.941
+      },
+      {
+        "label": "trial",
+        "cohort": 1,
+        "start": 86.75590318399999,
+        "end": 87.494369876,
+        "margin": 0.002,
+        "events_and_spans": [],
+        "active_workload_methods": [
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program run (J)J"
+        ],
+        "mean_ns": 173297.95025,
+        "first_half_ns": 172012.219,
+        "second_half_ns": 174583.6815
+      },
+      {
+        "label": "trial",
+        "cohort": 2,
+        "start": 71.739250521,
+        "end": 72.529267207,
+        "margin": 0.002,
+        "events_and_spans": [],
+        "active_workload_methods": [
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program run (J)J"
+        ],
+        "mean_ns": 186050.8685,
+        "first_half_ns": 186606.646,
+        "second_half_ns": 185495.091
+      },
+      {
+        "label": "trial",
+        "cohort": 3,
+        "start": 67.024875954,
+        "end": 67.752938203,
+        "margin": 0.002,
+        "events_and_spans": [],
+        "active_workload_methods": [
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program run (J)J"
+        ],
+        "mean_ns": 171024.5125,
+        "first_half_ns": 172416.485,
+        "second_half_ns": 169632.54
+      },
+      {
+        "label": "trial",
+        "cohort": 4,
+        "start": 80.433146857,
+        "end": 81.350236536,
+        "margin": 0.002,
+        "events_and_spans": [],
+        "active_workload_methods": [
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program run (J)J"
+        ],
+        "mean_ns": 216618.83575,
+        "first_half_ns": 233150.541,
+        "second_half_ns": 200087.1305
+      }
+    ],
+    "relative_trial_to_base": null,
+    "native_go_baseline": "Handwritten native Go: allocate/fill bytes, open an OS pipe, spawn a goroutine writer, read all bytes through EOF, close/join, then sum the complete payload. Ordinary go build with GOFLAGS unset.",
+    "warmups_by_implementation": {
+      "go": 100,
+      "trial": 320000
+    },
+    "all_cohorts_retained": true,
+    "full_v12_complete": false,
+    "application_target_complete": false,
+    "benchmark_java_execution": {
+      "path": "/home/david/.sdkman/candidates/java/25.0.4-graal/bin/java",
+      "flags": [
+        "-Xbatch",
+        "-XX:ActiveProcessorCount=1",
+        "-Xms128m",
+        "-Xmx512m"
+      ],
+      "limit": "All processes stay in the verified 3 GiB/zero swap cgroup; compile/test Java wrappers do not wrap benchmark Java. Actual execution uses the SDK binary and explicit flags shown in its progress commands."
+    }
+  },
+  "actual_checkout": {
+    "rows": [
+      {
+        "root": "TestKernelArrayMetadataWrites",
+        "passed": true,
+        "seconds": 1.59
+      },
+      {
+        "root": "TestKernelArrayMetadataNegativeWritesAreAtomic",
+        "passed": true,
+        "seconds": 1.4
+      },
+      {
+        "root": "TestKernelArrayMetadataNullableGrowth",
+        "passed": true,
+        "seconds": 1.39
+      },
+      {
+        "root": "TestKernelArrayMetadataWritePreservesNominalFields",
+        "passed": true,
+        "seconds": 1.39
+      },
+      {
+        "root": "TestKernelArrayMetadataWriteRejectsNarrowing",
+        "passed": true,
+        "seconds": 0
+      },
+      {
+        "root": "TestKernelArrayMetadataWriteCleanupAndPrefix",
+        "passed": true,
+        "seconds": 1.45
+      },
+      {
+        "root": "TestKernelArrayMetadataWritesThroughDynamicArray",
+        "passed": true,
+        "seconds": 1.84
+      },
+      {
+        "root": "TestKernelArrayMetadataWriteFixture",
+        "passed": true,
+        "seconds": 1.68
+      },
+      {
+        "root": "TestKernelArrayMetadataDynamicFailuresAndFuture",
+        "passed": true,
+        "seconds": 1.89
+      },
+      {
+        "root": "TestAssignmentCleanupRespectsParentheses",
+        "passed": true,
+        "seconds": 0
+      },
+      {
+        "root": "TestArrayMetadataWriteFailuresAreRaisedInBothModes",
+        "passed": true,
+        "seconds": 0.01
+      },
+      {
+        "root": "TestArrayMetadataMemberAssignRaisesError",
+        "passed": true,
+        "seconds": 0
+      },
+      {
+        "mode": "treewalker",
+        "explicit_fixture_passes": [
+          "TestExecFixtureParity/08_19_array_metadata_writes",
+          "TestExecFixtures/08_19_array_metadata_writes"
+        ]
+      },
+      {
+        "mode": "bytecode",
+        "explicit_fixture_passes": [
+          "TestExecFixtureParity/08_19_array_metadata_writes",
+          "TestExecFixtures/08_19_array_metadata_writes"
+        ]
+      }
+    ],
+    "actual_compiler_sha256": "43009ee21264280691a01a133458f2af00510d7186d7ff8f29afa1b8d42ba77d",
+    "performance_scope": "Selected frozen compiler8 is measured directly; this actual-path rebuild has its own identity and is a functional check."
+  },
+  "original_wrapper": {
+    "exit": 1,
+    "failure_labels": [
+      "test_checked_artifacts_are_current",
+      "test_current_design_does_not_admit_a_prototype",
+      "test_three_family_reach_without_backend_does_not_admit"
+    ],
+    "matches_inherited_three_labels": true,
+    "command": [
+      "/home/david/sync/projects/able/run_all_tests.sh"
+    ],
+    "script_sha256": "50a5a3e45e3e62313d003ba3268f0598961228a2056e28638c087ea93d32beda",
+    "scope": "Original wrapper stops before Go suites on the existing budget/admission labels; targeted runtime and official fixture harness results are separate."
+  },
+  "resource_census": {
+    "reports": 112,
+    "all_limits_verified": true,
+    "limits": {
+      "memory.max": 3221225472,
+      "memory.high": 2147483648,
+      "memory.swap.max": 0,
+      "pids.max": 128
+    },
+    "peak_observed_bytes": 1689280512,
+    "missing_final_event_reports": 12,
+    "oom_observed": false,
+    "details": "/var/tmp/able-graal-array-metadata-5dqzgo4o/resource-census-details8.json",
+    "details_sha256": "3b7ba5610de05223af3b4eb5934121b1ff31c4a8b563555cb3c2f01d4fb06259",
+    "cutoff": "Includes completed owned build/test/qualification/actual-check/wrapper/cleanup scopes. Excludes this census, publication and external seal/audit scopes. Missing final-event samples remain explicit.",
+    "cleanup": {
+      "rows": [
+        {
+          "path": "/var/tmp/able-graal-array-metadata-5dqzgo4o/go-cache",
+          "allocated_before": 1553645568,
+          "allocated_after": 0
+        },
+        {
+          "path": "/var/tmp/able-graal-array-metadata-5dqzgo4o/runtime-cache",
+          "allocated_before": 761856,
+          "allocated_after": 0
+        },
+        {
+          "path": "/var/tmp/able-graal-array-metadata-5dqzgo4o/extern-cache",
+          "allocated_before": 50569216,
+          "allocated_after": 0
+        },
+        {
+          "path": "/var/tmp/able-graal-array-metadata-5dqzgo4o/tool-cache",
+          "allocated_before": 1220608,
+          "allocated_after": 0
+        },
+        {
+          "path": "/var/tmp/able-graal-array-metadata-5dqzgo4o/tmp",
+          "allocated_before": 517091328,
+          "allocated_after": 0
+        }
+      ],
+      "allocated_reduction_bytes": 2123288576,
+      "observed_filesystem_free_delta": 247177216,
+      "scope": "Only owned rebuildable cache/temp roots. All source snapshots, benchmark artifacts, raw records, JIT logs and failed diagnostics remain; configured tmp directory is retained empty."
+    }
+  },
+  "artifact_reach": {
+    "path": "/var/tmp/able-graal-array-metadata-5dqzgo4o/qualification-pipe8/artifact-reach.json",
+    "sha256": "c04f10a75a39f5ea6c6856d2f73738253d8f5abe6d9704c89032128d19d8f1e9",
+    "classes": 628,
+    "resources": 18,
+    "all_entries_pinned_in_raw_proof": true
+  },
+  "regular_jvmci_proof": {
+    "path": "/var/tmp/able-graal-array-metadata-5dqzgo4o/qualification-pipe8/graal-compiler-proof8.json",
+    "sha256": "2b31094f560ea4c829deea509dae9032e19a781571e3f6fe4b51fcb53adaa9e8",
+    "verified": true,
+    "windows": 5
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "date": "2026-11-07",
+  "scope": "Kernel Array append path, canonical IO accumulation/regressions and three unchanged complete native-Go applications; scoped increment, not full acceptance",
+  "workspace": "/var/tmp/able-graal-stream-profile-h3zpcp2h",
+  "verified": true,
+  "source": "/var/tmp/able-graal-stream-profile-h3zpcp2h/source1.json",
+  "source_sha256": "cdf49eeb65208bf3724a414c19c509adaae2e6fa671953533fff04e07edc4b34",
+  "source_inputs": 5993,
+  "actual_source_inputs": 5991,
+  "compiler": "/var/tmp/able-graal-stream-profile-h3zpcp2h/compiler1",
+  "compiler_sha256": "e854982605651487ba1fdfe5892a28a6df224a202e71c4be29705b107c6074c1",
+  "jvm": {
+    "roots": 77,
+    "subtest_passes": 31,
+    "skips": 0,
+    "max_root_seconds": 9.48,
+    "actual_smoke_roots": 2,
+    "fresh_full_corpus_run": false
+  },
+  "go_shared_fixture_cases": 537,
+  "go_fixture_pass_events": 2148,
+  "stdlib_suite_passes": {
+    "treewalker": 10,
+    "bytecode": 10
+  },
+  "stdlib_suite_direct_path_issue": "Direct path is discovered as a competing tests-root stdlib. Byte-identical isolated test view passes; loader ownership issue remains open.",
+  "existing_wrapper_failures": [
+    "test_checked_artifacts_are_current",
+    "test_current_design_does_not_admit_a_prototype",
+    "test_three_family_reach_without_backend_does_not_admit"
+  ],
+  "resources": {
+    "jobs": 128,
+    "limits": {
+      "memory.max": 3221225472,
+      "memory.high": 2147483648,
+      "memory.swap.max": 0,
+      "pids.max": 128
+    },
+    "peak_observed_bytes": 1264943104,
+    "observed_oom_events": 0,
+    "failed_jobs": [
+      "/var/tmp/able-graal-stream-profile-h3zpcp2h/attribution1-resources.json",
+      "/var/tmp/able-graal-stream-profile-h3zpcp2h/jvm-root1-2-resources.json",
+      "/var/tmp/able-graal-stream-profile-h3zpcp2h/jvm-root2-4-resources.json",
+      "/var/tmp/able-graal-stream-profile-h3zpcp2h/jvm-root3-55-resources.json",
+      "/var/tmp/able-graal-stream-profile-h3zpcp2h/profile-baseline1-resources.json",
+      "/var/tmp/able-graal-stream-profile-h3zpcp2h/stdlib-io1-treewalker-resources.json",
+      "/var/tmp/able-graal-stream-profile-h3zpcp2h/wrapper1-resources.json"
+    ]
+  },
+  "performance": [
+    {
+      "name": "pipe_stream",
+      "directory": "/var/tmp/able-graal-stream-profile-h3zpcp2h/qualification-pipe1",
+      "mean_ns": {
+        "go": 102583.2676,
+        "base": 349761.011,
+        "trial": 342953.288
+      },
+      "ratio_of_means": 3.3431698562895065,
+      "paired_cohort_ratios": [
+        3.3797187307452448,
+        3.4454899021267904,
+        3.339765516804835,
+        3.3785572135370643,
+        3.167590904213834
+      ],
+      "paired_descriptive_95pct_interval": [
+        3.2121567180084654,
+        3.4722921889626424
+      ],
+      "all_timed_phases_jit_clean": true,
+      "target_qualified": false
+    },
+    {
+      "name": "channel_rendezvous",
+      "directory": "/var/tmp/able-graal-stream-profile-h3zpcp2h/qualification-channel_rendezvous1",
+      "mean_ns": {
+        "go": 301478.7908,
+        "trial": 394608.619
+      },
+      "ratio_of_means": 1.30891004953573,
+      "paired_cohort_ratios": [
+        1.2776069385317483,
+        1.5190748701184205,
+        1.194556580639799,
+        1.3045551835890474,
+        1.243297564533852
+      ],
+      "paired_descriptive_95pct_interval": [
+        1.1525557839743292,
+        1.4630806709908175
+      ],
+      "all_timed_phases_jit_clean": false,
+      "target_qualified": false
+    },
+    {
+      "name": "channel_buffered",
+      "directory": "/var/tmp/able-graal-stream-profile-h3zpcp2h/qualification-channel_buffered1",
+      "mean_ns": {
+        "go": 2153883.1408,
+        "trial": 2035833.616
+      },
+      "ratio_of_means": 0.9451922332443004,
+      "paired_cohort_ratios": [
+        0.9331100380132868,
+        0.9392229290164112,
+        0.9499755207386469,
+        0.9354967101715247,
+        0.9683455965668568
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.9272950317995631,
+        0.9631652860031276
+      ],
+      "all_timed_phases_jit_clean": true,
+      "target_qualified": true
+    }
+  ],
+  "checksums": {
+    "warmup": 676500,
+    "sample": 35000
+  },
+  "changed_paths": [
+    {
+      "path": "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_array.go",
+      "lines": 989,
+      "sha256": "7c2e4a7fda27f71adb1fc3c38dd1e2693d5b9a8463632ba8cea9f0da9360c1f8"
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/read_all_chunks_test.go",
+      "lines": 44,
+      "sha256": "33c5753e07c845abd303169ba4921d74c5242e36b167e4fc4ade9fa7c4627552"
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/fixtures/exec/coverage-index.json",
+      "lines": 539,
+      "sha256": "305ac141e0d709775c9ab74a336795b2d3bccd459e49e70d33a095422123806d"
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/fixtures/exec/16_04_read_all_chunks/main.able",
+      "lines": 37,
+      "sha256": "33a91a26aeb50b1e8d6de2da428f279606bb7debc9a4e1cd8c825a611b87335f"
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/fixtures/exec/16_04_read_all_chunks/manifest.json",
+      "lines": 7,
+      "sha256": "6893f7b79adf3ed416839ac8162ceb3c5741a0d2960ef34d8502a17ed6a0e7d0"
+    },
+    {
+      "path": "/home/david/sync/projects/able-stdlib/src/io.able",
+      "lines": 687,
+      "sha256": "03dec0f7ea5abb9c7b035a87f18e712f946a1ba419b2b05efee671f4a9ab4523"
+    },
+    {
+      "path": "/home/david/sync/projects/able-stdlib/tests/io.test.able",
+      "lines": 251,
+      "sha256": "860db1c8b1f1843800cf272e91eec35af8066cb353448f6cee1d88ae816dcbe4"
+    }
+  ],
+  "parent_sealed_files_verified": 8269,
+  "cleanup": {
+    "path": "/var/tmp/able-graal-stream-profile-h3zpcp2h/go-cache",
+    "logical_bytes": 562577153,
+    "allocated_bytes": 579342336,
+    "files": 4629,
+    "filesystem_free_before": 186940043264,
+    "filesystem_free_after": 186940043264,
+    "retained": "Selected compiler/test binaries, all source/manifests, JAR/native Go artifacts, raw records, JFR profiles and failed setup logs. Frozen predecessors and global caches untouched."
+  },
+  "full_v12_complete": false,
+  "application_target_complete": false,
+  "audit": {
+    "path": "/var/tmp/able-graal-stream-profile-h3zpcp2h/audit1.json",
+    "sha256": "be2362ce0785abdec872e6ae8b39ddc6cf8d5538015dc0a17abe2b3d6ab81ad8"
+  },
+  "sealed_evidence": "/var/tmp/able-graal-stream-profile-h3zpcp2h/sealed-evidence1.json",
+  "design": "v12/design/graalvm-array-append-io.md",
+  "performance_record": "v12/docs/perf-baselines/2026-11-07-graal-array-append-io.md",
+  "validation_inputs": {
+    "build": "/var/tmp/able-graal-stream-profile-h3zpcp2h/build-complete1.json",
+    "jvm": "/var/tmp/able-graal-stream-profile-h3zpcp2h/jvm-complete5.json",
+    "go_shared_fixtures": "/var/tmp/able-graal-stream-profile-h3zpcp2h/actual-fixtures-complete1.json",
+    "native_artifacts": "/var/tmp/able-graal-stream-profile-h3zpcp2h/native-artifacts1.json",
+    "baseline_stdlib": "/var/tmp/able-graal-stream-profile-h3zpcp2h/baseline-stdlib-source1.json"
+  },
+  "test_environment_profiles": {
+    "/var/tmp/able-graal-stream-profile-h3zpcp2h/env.json": "6bd31c28b42c7760197b463b91eef227b94f6d72d18ae634032962fdc4a051fc",
+    "/var/tmp/able-graal-stream-profile-h3zpcp2h/env-tests.json": "4f31ccad2d5d2fb13420972b81f8fd2f1c509fe635e43dd519500c2727461a38",
+    "/var/tmp/able-graal-stream-profile-h3zpcp2h/env-actual.json": "f9083ffe07207f8e286dd1f3b347da54b61b78b18c5996a2303b4b0acb4dda8f"
+  },
+  "failed_setup_disposition": {
+    "profile-baseline1": "Initial compiler input directory also contained other main functions; isolated the exact unchanged workload source.",
+    "attribution1": "Competing canonical stdlib override and environment roots; used separate frozen stdlib homes.",
+    "jvm-root1-2": "Missing javap alongside the Java wrapper; installed bounded JDK companion and reran.",
+    "jvm-root2-4": "Direct test binary needs the package working directory; corrected it and reran.",
+    "jvm-root3-55": "A test intentionally supplies its own stdlib; removed competing explicit environment roots for that lane.",
+    "stdlib-io1-treewalker": "Direct canonical test path is discovered as a competing tests-root stdlib; byte-identical isolated suite passes, direct discovery issue remains open.",
+    "wrapper1": "Same three inherited fingerprint failures; expected/actual spec hashes match predecessor."
+  },
+  "preceding_full_jvm_corpus": {
+    "workspace": "/var/tmp/able-graal-producer-ufcs-f8tvzzya",
+    "passes": 517,
+    "fixtures": 536,
+    "note": "Preceding compiler only; no fresh full JVM corpus replay in this increment."
+  },
+  "remaining": [
+    "General element-wise accumulation/array/host bridge costs; rendezvous and pipe <=1.02x gates.",
+    "Producer alias/union/nominal/inferred/generic/overloaded signatures and executable owner/dependency graphs, unloaded sources and mixed generations.",
+    "Normative acceptance matrix, remaining corpus/reference and foreign graph gaps.",
+    "Direct canonical stdlib test-path discovery/ownership.",
+    "Previously documented general void-union coercion, inferred/top-level propagation and nil/void Error implementation questions."
+  ]
+}

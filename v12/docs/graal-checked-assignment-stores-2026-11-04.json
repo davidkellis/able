@@ -1,0 +1,1002 @@
+{
+  "schema": 1,
+  "date": "2026-11-04",
+  "correction": "Stage dynamic known-field and explicit binding conversions, return mismatch Error without store, and preserve assignment Future handles through ! and or",
+  "compiler": "/var/tmp/able-graal-checked-stores-9agwbf2j/compiler3",
+  "compiler_sha256": "92d498298c40b1e7547ca42224b2f7cbe7b250bd53ee06d558b61fffebcd5380",
+  "cold_compiler": "/var/tmp/able-graal-checked-stores-9agwbf2j/compiler-cold3",
+  "cold_compiler_sha256": "92d498298c40b1e7547ca42224b2f7cbe7b250bd53ee06d558b61fffebcd5380",
+  "raw_evidence_root": "/var/tmp/able-graal-checked-stores-9agwbf2j",
+  "source_manifest": {
+    "path": "/var/tmp/able-graal-checked-stores-9agwbf2j/source3.json",
+    "sha256": "9576e5476ad4a955d6dc684514776f22d478f4af777120ac0e16bad917de4667",
+    "inputs": 5556,
+    "guard": "/var/tmp/able-graal-checked-stores-9agwbf2j/source-guard1.json"
+  },
+  "spec_sha256": "085e97b23d2e430f5f08d0a393e18027b4f29dee942c7807e86269ea0232402f",
+  "validation": {
+    "jvm_final": {
+      "files": [
+        "/var/tmp/able-graal-checked-stores-9agwbf2j/jvm2-0.jsonl",
+        "/var/tmp/able-graal-checked-stores-9agwbf2j/jvm2-1.jsonl",
+        "/var/tmp/able-graal-checked-stores-9agwbf2j/jvm2-2.jsonl",
+        "/var/tmp/able-graal-checked-stores-9agwbf2j/jvm2-3.jsonl"
+      ],
+      "roots": {
+        "pass": 1286
+      },
+      "terminal": {
+        "pass": 2929,
+        "skip": 2
+      },
+      "max_terminal_seconds": 25.7,
+      "failures": [],
+      "leaves_over_one_minute": []
+    },
+    "go_tree": {
+      "files": [
+        "/var/tmp/able-graal-checked-stores-9agwbf2j/go-tree1.jsonl"
+      ],
+      "roots": {
+        "pass": 1683,
+        "skip": 3
+      },
+      "terminal": {
+        "pass": 3236,
+        "skip": 3
+      },
+      "max_terminal_seconds": 40.94,
+      "failures": [],
+      "leaves_over_one_minute": []
+    },
+    "go_bytecode": {
+      "files": [
+        "/var/tmp/able-graal-checked-stores-9agwbf2j/go-bytecode1.jsonl"
+      ],
+      "roots": {
+        "pass": 1683,
+        "skip": 3
+      },
+      "terminal": {
+        "pass": 3236,
+        "skip": 3
+      },
+      "max_terminal_seconds": 29.71,
+      "failures": [],
+      "leaves_over_one_minute": []
+    },
+    "frontends": {
+      "files": [
+        "/var/tmp/able-graal-checked-stores-9agwbf2j/frontends1.jsonl"
+      ],
+      "roots": {
+        "pass": 475,
+        "skip": 1
+      },
+      "terminal": {
+        "pass": 828,
+        "skip": 1
+      },
+      "max_terminal_seconds": 0.01,
+      "failures": [],
+      "leaves_over_one_minute": []
+    },
+    "compiler_affected": {
+      "files": [
+        "/var/tmp/able-graal-checked-stores-9agwbf2j/go-compiler-affected1.jsonl"
+      ],
+      "roots": {
+        "pass": 44
+      },
+      "terminal": {
+        "pass": 50
+      },
+      "max_terminal_seconds": 6.85,
+      "failures": [],
+      "leaves_over_one_minute": []
+    }
+  },
+  "validation_reuse": {
+    "guard": "/var/tmp/able-graal-checked-stores-9agwbf2j/source-guard1.json",
+    "independent_suites": "Full Go interpreter/frontend/native compiler affected suites completed before final three-file JVM-only Future outcome correction; all their inputs are unchanged",
+    "final_jvm_repeated_completely": true,
+    "final_vet": "/var/tmp/able-graal-checked-stores-9agwbf2j/vet-status2.json",
+    "test_counting": "All ancestor prefixes excluded from terminal counts, not just immediate parents"
+  },
+  "corpus": {
+    "report": "/var/tmp/able-graal-checked-stores-9agwbf2j/conformance2.json",
+    "fixtures": 501,
+    "counts": {
+      "pass": 482,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "preceding_fixtures": 500,
+    "preceding_sources_oracles_statuses_unchanged": true,
+    "guard": "/var/tmp/able-graal-checked-stores-9agwbf2j/corpus-guard1.json",
+    "numbered_headings": 227,
+    "normative_review_complete": false
+  },
+  "checksums": {
+    "report": "/var/tmp/able-graal-checked-stores-9agwbf2j/checksum-report2.json",
+    "workloads": 126,
+    "counts": {
+      "pass": 126,
+      "failed": 0
+    },
+    "checksums": {
+      "warmup": 252,
+      "sample": 1260
+    },
+    "preceding_inputs_unchanged": 330,
+    "total_inputs": 334,
+    "accepted_performance_evidence": false
+  },
+  "root_wrapper": {
+    "log": "/var/tmp/able-graal-checked-stores-9agwbf2j/root-wrapper1.log",
+    "historical_spec_fingerprint_failures": 3,
+    "historical_evidence_rebased": false
+  },
+  "native_go_compiler": {
+    "affected_tests": 50,
+    "full_audit_repeated": false,
+    "known_prior_failures": 4,
+    "prior_record": "v12/docs/graal-completion-void-2026-11-04.json"
+  },
+  "semantic_controls": {
+    "shared_fixture": "v12/fixtures/exec/05_03_checked_assignment_failures",
+    "field_leaves": 9,
+    "binding_leaves": 10,
+    "future_handle_leaves": 9,
+    "go_direct_binding_leaves": 8,
+    "covered": [
+      "converted values; mismatch Error with unchanged destination",
+      "known/generic/implicit fields; typed local/parameter/captured/global storage",
+      "RHS before receiver, conversion before receiver, arguments and array operand prefixes",
+      "contextual empty arrays/lambdas, inferred storage and lexical shadows",
+      "accepted Error/false/nil/void and existing !void completion conversion",
+      "raised RHS/receiver/task/invocation errors retain identity and payload",
+      "known/open/binding assignment Future handles with !, typed ! and or"
+    ],
+    "remaining": [
+      "indexed/compound and bytecode pre-location conversion paths",
+      "remaining dynamic declaration/inference contexts",
+      "contextual spawn/Apply/generic/retained-value inference",
+      "fully dynamic generic exports and repeated-eval ownership/reuse"
+    ]
+  },
+  "before": {
+    "compiler": "/var/tmp/able-graal-checked-stores-9agwbf2j/compiler2",
+    "sha256": "36b127fa6a824aed884d375811c8884099402d0bc20f5f40b8bb2d0a1a1fb68d",
+    "future_programs": [
+      "/var/tmp/able-graal-checked-stores-9agwbf2j/future-assignment-before.able",
+      "/var/tmp/able-graal-checked-stores-9agwbf2j/future-assignment-typed-before.able"
+    ],
+    "exit": 124,
+    "stdout": "assigned\n",
+    "failure": "assignment ! observed pending Future before release; final nine controls pass",
+    "void_union_declaration_control": "/var/tmp/able-graal-checked-stores-9agwbf2j/completion-declaration-before.able",
+    "existing_void_union_policy_preserved": true
+  },
+  "performance": {
+    "policy": "Normal-host activity as requested, every window and cohort retained. Warmup excluded/checksummed. Whole-phase JIT includes harness/library with2ms margin.",
+    "selected_windows": [
+      {
+        "review": "/var/tmp/able-graal-checked-stores-9agwbf2j/qualification2/timing1-checked_assignments/review-normal1.json",
+        "compiler_sha256": "92d498298c40b1e7547ca42224b2f7cbe7b250bd53ee06d558b61fffebcd5380",
+        "workload": "checked_assignments",
+        "mean_ratio": 0.6009790335214646,
+        "cohort_ratios": [
+          0.6151730484684995,
+          0.5152991860522826,
+          2.1542674761756975,
+          0.15856784052311798,
+          0.5579496699653658
+        ],
+        "descriptive_95pct_t_interval": [
+          -0.16539265364444566,
+          1.765895542118431
+        ],
+        "checksums": {
+          "warmup": 100500,
+          "sample": 1000
+        },
+        "jit_clean_phases": 5,
+        "qualified": false,
+        "guest_compilation_proof": [
+          {
+            "cohort": 0,
+            "compiled_guest_methods_before_samples": 41,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 7.974065105999999
+          },
+          {
+            "cohort": 1,
+            "compiled_guest_methods_before_samples": 41,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 7.294868616
+          },
+          {
+            "cohort": 2,
+            "compiled_guest_methods_before_samples": 41,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 7.459331247
+          },
+          {
+            "cohort": 3,
+            "compiled_guest_methods_before_samples": 41,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 7.508191283
+          },
+          {
+            "cohort": 4,
+            "compiled_guest_methods_before_samples": 41,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 8.286247937
+          }
+        ]
+      },
+      {
+        "review": "/var/tmp/able-graal-checked-stores-9agwbf2j/qualification2/timing1-dynamic_assignment_failures/review-normal1.json",
+        "compiler_sha256": "92d498298c40b1e7547ca42224b2f7cbe7b250bd53ee06d558b61fffebcd5380",
+        "workload": "dynamic_assignment_failures",
+        "mean_ratio": 0.21936589151976887,
+        "cohort_ratios": [
+          0.25428947396384943,
+          0.19327361997835263,
+          0.23972603473296952,
+          0.19999490858542743,
+          0.19811613037498832
+        ],
+        "descriptive_95pct_t_interval": [
+          0.18242637100863257,
+          0.25173369604560236
+        ],
+        "checksums": {
+          "warmup": 100500,
+          "sample": 1000
+        },
+        "jit_clean_phases": 5,
+        "qualified": true,
+        "guest_compilation_proof": [
+          {
+            "cohort": 0,
+            "compiled_guest_methods_before_samples": 56,
+            "graal_guest_before_samples": 25,
+            "sample_phase_start_seconds": 6.043534771
+          },
+          {
+            "cohort": 1,
+            "compiled_guest_methods_before_samples": 56,
+            "graal_guest_before_samples": 25,
+            "sample_phase_start_seconds": 5.984168477
+          },
+          {
+            "cohort": 2,
+            "compiled_guest_methods_before_samples": 56,
+            "graal_guest_before_samples": 25,
+            "sample_phase_start_seconds": 5.884816701
+          },
+          {
+            "cohort": 3,
+            "compiled_guest_methods_before_samples": 56,
+            "graal_guest_before_samples": 25,
+            "sample_phase_start_seconds": 5.99638546
+          },
+          {
+            "cohort": 4,
+            "compiled_guest_methods_before_samples": 56,
+            "graal_guest_before_samples": 25,
+            "sample_phase_start_seconds": 5.570312431
+          }
+        ]
+      },
+      {
+        "review": "/var/tmp/able-graal-checked-stores-9agwbf2j/qualification2/timing1-dynamic_field_writes/review-normal1.json",
+        "compiler_sha256": "92d498298c40b1e7547ca42224b2f7cbe7b250bd53ee06d558b61fffebcd5380",
+        "workload": "dynamic_field_writes",
+        "mean_ratio": 0.18704866420457703,
+        "cohort_ratios": [
+          0.21562404755348075,
+          0.2247052684472962,
+          0.13906627115866063,
+          0.1872200731283389,
+          0.21452996308409408
+        ],
+        "descriptive_95pct_t_interval": [
+          0.1529008804301486,
+          0.23955736891859963
+        ],
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 1000
+        },
+        "jit_clean_phases": 5,
+        "qualified": true,
+        "guest_compilation_proof": [
+          {
+            "cohort": 0,
+            "compiled_guest_methods_before_samples": 44,
+            "graal_guest_before_samples": 21,
+            "sample_phase_start_seconds": 53.373560504000004
+          },
+          {
+            "cohort": 1,
+            "compiled_guest_methods_before_samples": 44,
+            "graal_guest_before_samples": 21,
+            "sample_phase_start_seconds": 53.783676208
+          },
+          {
+            "cohort": 2,
+            "compiled_guest_methods_before_samples": 44,
+            "graal_guest_before_samples": 21,
+            "sample_phase_start_seconds": 52.983068709
+          },
+          {
+            "cohort": 3,
+            "compiled_guest_methods_before_samples": 44,
+            "graal_guest_before_samples": 21,
+            "sample_phase_start_seconds": 48.192821075
+          },
+          {
+            "cohort": 4,
+            "compiled_guest_methods_before_samples": 44,
+            "graal_guest_before_samples": 21,
+            "sample_phase_start_seconds": 45.45322032
+          }
+        ]
+      },
+      {
+        "review": "/var/tmp/able-graal-checked-stores-9agwbf2j/qualification2/timing1-dynamic_future_handles/review-normal1.json",
+        "compiler_sha256": "92d498298c40b1e7547ca42224b2f7cbe7b250bd53ee06d558b61fffebcd5380",
+        "workload": "dynamic_future_handles",
+        "mean_ratio": 0.1352679075923386,
+        "cohort_ratios": [
+          0.3062041051684035,
+          0.19330913389061077,
+          0.12347090539108634,
+          0.09349814388990821,
+          0.0884116274884233
+        ],
+        "descriptive_95pct_t_interval": [
+          0.047581961174502446,
+          0.27437560515687043
+        ],
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 1000
+        },
+        "jit_clean_phases": 5,
+        "qualified": true,
+        "guest_compilation_proof": [
+          {
+            "cohort": 0,
+            "compiled_guest_methods_before_samples": 57,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 61.609847083
+          },
+          {
+            "cohort": 1,
+            "compiled_guest_methods_before_samples": 57,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 64.156267613
+          },
+          {
+            "cohort": 2,
+            "compiled_guest_methods_before_samples": 57,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 67.02099264499999
+          },
+          {
+            "cohort": 3,
+            "compiled_guest_methods_before_samples": 57,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 63.475548241
+          },
+          {
+            "cohort": 4,
+            "compiled_guest_methods_before_samples": 57,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 68.488759481
+          }
+        ]
+      },
+      {
+        "review": "/var/tmp/able-graal-checked-stores-9agwbf2j/qualification2/timing1-dynamic_result_propagation/review-normal1.json",
+        "compiler_sha256": "92d498298c40b1e7547ca42224b2f7cbe7b250bd53ee06d558b61fffebcd5380",
+        "workload": "dynamic_result_propagation",
+        "mean_ratio": 0.6193434545741893,
+        "cohort_ratios": [
+          0.9369568719854192,
+          0.41288737717309143,
+          0.8186444139134348,
+          0.3974995685605262,
+          0.589590141549928
+        ],
+        "descriptive_95pct_t_interval": [
+          0.3316774468231949,
+          0.9305539024497649
+        ],
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 100000
+        },
+        "jit_clean_phases": 5,
+        "qualified": true,
+        "guest_compilation_proof": [
+          {
+            "cohort": 0,
+            "compiled_guest_methods_before_samples": 39,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 2.454555892
+          },
+          {
+            "cohort": 1,
+            "compiled_guest_methods_before_samples": 39,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 2.466680523
+          },
+          {
+            "cohort": 2,
+            "compiled_guest_methods_before_samples": 39,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 2.4540890099999997
+          },
+          {
+            "cohort": 3,
+            "compiled_guest_methods_before_samples": 39,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 2.441654454
+          },
+          {
+            "cohort": 4,
+            "compiled_guest_methods_before_samples": 39,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 2.4155450849999998
+          }
+        ]
+      },
+      {
+        "review": "/var/tmp/able-graal-checked-stores-9agwbf2j/qualification2/timing1-wrapped_await/review-normal1.json",
+        "compiler_sha256": "92d498298c40b1e7547ca42224b2f7cbe7b250bd53ee06d558b61fffebcd5380",
+        "workload": "wrapped_await",
+        "mean_ratio": 0.8352987944786502,
+        "cohort_ratios": [
+          0.8881310957081249,
+          0.9107791194460709,
+          0.8033777120450087,
+          0.8047996618063487,
+          0.7713050812519824
+        ],
+        "descriptive_95pct_t_interval": [
+          0.7608376075413962,
+          0.9105194605616181
+        ],
+        "checksums": {
+          "warmup": 250500,
+          "sample": 100000
+        },
+        "jit_clean_phases": 5,
+        "qualified": true,
+        "guest_compilation_proof": [
+          {
+            "cohort": 0,
+            "compiled_guest_methods_before_samples": 70,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 6.25013337
+          },
+          {
+            "cohort": 1,
+            "compiled_guest_methods_before_samples": 70,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 6.448145323
+          },
+          {
+            "cohort": 2,
+            "compiled_guest_methods_before_samples": 70,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 6.584319348999999
+          },
+          {
+            "cohort": 3,
+            "compiled_guest_methods_before_samples": 70,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 6.229848336
+          },
+          {
+            "cohort": 4,
+            "compiled_guest_methods_before_samples": 70,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 5.576388036000001
+          }
+        ]
+      },
+      {
+        "review": "/var/tmp/able-graal-checked-stores-9agwbf2j/qualification3/timing1-checked_assignments/review-normal1.json",
+        "compiler_sha256": "92d498298c40b1e7547ca42224b2f7cbe7b250bd53ee06d558b61fffebcd5380",
+        "workload": "checked_assignments",
+        "mean_ratio": 0.3460037170119129,
+        "cohort_ratios": [
+          0.3227073941650207,
+          0.3221657562393474,
+          0.43474717739721835,
+          0.32412677686364755,
+          0.3249301117084884
+        ],
+        "descriptive_95pct_t_interval": [
+          0.28393628341046157,
+          0.4075346031390274
+        ],
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 100000
+        },
+        "jit_clean_phases": 5,
+        "qualified": true,
+        "guest_compilation_proof": [
+          {
+            "cohort": 0,
+            "compiled_guest_methods_before_samples": 41,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 4.320959393
+          },
+          {
+            "cohort": 1,
+            "compiled_guest_methods_before_samples": 41,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 4.162547293
+          },
+          {
+            "cohort": 2,
+            "compiled_guest_methods_before_samples": 41,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 4.088947567
+          },
+          {
+            "cohort": 3,
+            "compiled_guest_methods_before_samples": 41,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 4.413935633
+          },
+          {
+            "cohort": 4,
+            "compiled_guest_methods_before_samples": 41,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 3.810062732
+          }
+        ]
+      }
+    ],
+    "selected_window_count": 7,
+    "selected_qualified_windows": 6,
+    "base_window_count": 6,
+    "base_qualified_windows": 5,
+    "jit_clean_phases": 35,
+    "total_phases": 35,
+    "guest_compilation_proof": "/var/tmp/able-graal-checked-stores-9agwbf2j/active-graal-proof1.json",
+    "checksums": {
+      "warmup": 4453500,
+      "sample": 304000
+    },
+    "longer_study": "Qualification3 was declared after inspecting retained short-window tails: JVM warmups20000->200000,samples100->10000. Same compiler/guest/oracle/harness; periodic hold cadence changes with samples. No compiler speedup or replacement for earlier miss claimed.",
+    "intermediate_windows": [
+      {
+        "review": "/var/tmp/able-graal-checked-stores-9agwbf2j/qualification1/timing1-checked_assignments/review-normal1.json",
+        "compiler_sha256": "36b127fa6a824aed884d375811c8884099402d0bc20f5f40b8bb2d0a1a1fb68d",
+        "workload": "checked_assignments",
+        "mean_ratio": 0.4827380255479486,
+        "cohort_ratios": [
+          0.4662396571025553,
+          0.569391635831607,
+          0.33395375080919004,
+          0.39644403586787097,
+          0.6498454609760969
+        ],
+        "descriptive_95pct_t_interval": [
+          0.3245424333079907,
+          0.6418073829269374
+        ],
+        "checksums": {
+          "warmup": 100500,
+          "sample": 1000
+        },
+        "jit_clean_phases": 5,
+        "qualified": true,
+        "guest_compilation_proof": [
+          {
+            "cohort": 0,
+            "compiled_guest_methods_before_samples": 39,
+            "graal_guest_before_samples": 16,
+            "sample_phase_start_seconds": 6.3504988959999995
+          },
+          {
+            "cohort": 1,
+            "compiled_guest_methods_before_samples": 39,
+            "graal_guest_before_samples": 16,
+            "sample_phase_start_seconds": 6.228195416
+          },
+          {
+            "cohort": 2,
+            "compiled_guest_methods_before_samples": 39,
+            "graal_guest_before_samples": 16,
+            "sample_phase_start_seconds": 6.284255841999999
+          },
+          {
+            "cohort": 3,
+            "compiled_guest_methods_before_samples": 39,
+            "graal_guest_before_samples": 16,
+            "sample_phase_start_seconds": 6.198195629000001
+          },
+          {
+            "cohort": 4,
+            "compiled_guest_methods_before_samples": 39,
+            "graal_guest_before_samples": 16,
+            "sample_phase_start_seconds": 6.322273461
+          }
+        ]
+      },
+      {
+        "review": "/var/tmp/able-graal-checked-stores-9agwbf2j/qualification1/timing1-dynamic_assignment_failures/review-normal1.json",
+        "compiler_sha256": "36b127fa6a824aed884d375811c8884099402d0bc20f5f40b8bb2d0a1a1fb68d",
+        "workload": "dynamic_assignment_failures",
+        "mean_ratio": 0.22508301191921573,
+        "cohort_ratios": [
+          0.17957856767931898,
+          0.21080738096854498,
+          0.22732106005102007,
+          0.21635869468932017,
+          0.29432247806583667
+        ],
+        "descriptive_95pct_t_interval": [
+          0.17318921350656222,
+          0.27816605907505415
+        ],
+        "checksums": {
+          "warmup": 100500,
+          "sample": 1000
+        },
+        "jit_clean_phases": 5,
+        "qualified": true,
+        "guest_compilation_proof": [
+          {
+            "cohort": 0,
+            "compiled_guest_methods_before_samples": 54,
+            "graal_guest_before_samples": 24,
+            "sample_phase_start_seconds": 5.9847862240000005
+          },
+          {
+            "cohort": 1,
+            "compiled_guest_methods_before_samples": 54,
+            "graal_guest_before_samples": 24,
+            "sample_phase_start_seconds": 6.063669215
+          },
+          {
+            "cohort": 2,
+            "compiled_guest_methods_before_samples": 54,
+            "graal_guest_before_samples": 24,
+            "sample_phase_start_seconds": 5.866031457
+          },
+          {
+            "cohort": 3,
+            "compiled_guest_methods_before_samples": 54,
+            "graal_guest_before_samples": 24,
+            "sample_phase_start_seconds": 6.057929656
+          },
+          {
+            "cohort": 4,
+            "compiled_guest_methods_before_samples": 54,
+            "graal_guest_before_samples": 24,
+            "sample_phase_start_seconds": 5.886329577
+          }
+        ]
+      },
+      {
+        "review": "/var/tmp/able-graal-checked-stores-9agwbf2j/qualification1/timing1-dynamic_field_writes/review-normal1.json",
+        "compiler_sha256": "36b127fa6a824aed884d375811c8884099402d0bc20f5f40b8bb2d0a1a1fb68d",
+        "workload": "dynamic_field_writes",
+        "mean_ratio": 0.2285403315084369,
+        "cohort_ratios": [
+          0.07902746993997552,
+          0.32886604160725635,
+          0.3199215266072624,
+          0.3687934225224303,
+          0.3711880447081374
+        ],
+        "descriptive_95pct_t_interval": [
+          0.14192900088830587,
+          0.44518960126571894
+        ],
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 1000
+        },
+        "jit_clean_phases": 5,
+        "qualified": true,
+        "guest_compilation_proof": [
+          {
+            "cohort": 0,
+            "compiled_guest_methods_before_samples": 44,
+            "graal_guest_before_samples": 21,
+            "sample_phase_start_seconds": 52.895273313
+          },
+          {
+            "cohort": 1,
+            "compiled_guest_methods_before_samples": 44,
+            "graal_guest_before_samples": 21,
+            "sample_phase_start_seconds": 57.282058434
+          },
+          {
+            "cohort": 2,
+            "compiled_guest_methods_before_samples": 44,
+            "graal_guest_before_samples": 21,
+            "sample_phase_start_seconds": 53.732137071000004
+          },
+          {
+            "cohort": 3,
+            "compiled_guest_methods_before_samples": 44,
+            "graal_guest_before_samples": 21,
+            "sample_phase_start_seconds": 56.189684668
+          },
+          {
+            "cohort": 4,
+            "compiled_guest_methods_before_samples": 44,
+            "graal_guest_before_samples": 21,
+            "sample_phase_start_seconds": 53.025706432
+          }
+        ]
+      },
+      {
+        "review": "/var/tmp/able-graal-checked-stores-9agwbf2j/qualification1/timing1-dynamic_future_handles/review-normal1.json",
+        "compiler_sha256": "36b127fa6a824aed884d375811c8884099402d0bc20f5f40b8bb2d0a1a1fb68d",
+        "workload": "dynamic_future_handles",
+        "mean_ratio": 0.27275407281350966,
+        "cohort_ratios": [
+          0.2706157909084427,
+          0.2419314492109433,
+          0.2595887262903368,
+          0.31552872853720126,
+          0.27005626202155886
+        ],
+        "descriptive_95pct_t_interval": [
+          0.23778118611641255,
+          0.3053071966709806
+        ],
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 1000
+        },
+        "jit_clean_phases": 5,
+        "qualified": true,
+        "guest_compilation_proof": [
+          {
+            "cohort": 0,
+            "compiled_guest_methods_before_samples": 57,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 52.140429092
+          },
+          {
+            "cohort": 1,
+            "compiled_guest_methods_before_samples": 57,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 51.965882109
+          },
+          {
+            "cohort": 2,
+            "compiled_guest_methods_before_samples": 57,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 52.387136610999995
+          },
+          {
+            "cohort": 3,
+            "compiled_guest_methods_before_samples": 57,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 56.424790403
+          },
+          {
+            "cohort": 4,
+            "compiled_guest_methods_before_samples": 57,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 65.868066357
+          }
+        ]
+      },
+      {
+        "review": "/var/tmp/able-graal-checked-stores-9agwbf2j/qualification1/timing1-dynamic_result_propagation/review-normal1.json",
+        "compiler_sha256": "36b127fa6a824aed884d375811c8884099402d0bc20f5f40b8bb2d0a1a1fb68d",
+        "workload": "dynamic_result_propagation",
+        "mean_ratio": 0.7589974876256802,
+        "cohort_ratios": [
+          0.8601498367998808,
+          0.6359474473215738,
+          0.7476359698438289,
+          0.7501721788032197,
+          0.858782801223862
+        ],
+        "descriptive_95pct_t_interval": [
+          0.6546043350932557,
+          0.8864709585036904
+        ],
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 100000
+        },
+        "jit_clean_phases": 5,
+        "qualified": true,
+        "guest_compilation_proof": [
+          {
+            "cohort": 0,
+            "compiled_guest_methods_before_samples": 39,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 4.9930595360000005
+          },
+          {
+            "cohort": 1,
+            "compiled_guest_methods_before_samples": 39,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 4.371052706
+          },
+          {
+            "cohort": 2,
+            "compiled_guest_methods_before_samples": 39,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 5.536113112
+          },
+          {
+            "cohort": 3,
+            "compiled_guest_methods_before_samples": 39,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 5.5170026199999995
+          },
+          {
+            "cohort": 4,
+            "compiled_guest_methods_before_samples": 39,
+            "graal_guest_before_samples": 17,
+            "sample_phase_start_seconds": 4.243720643
+          }
+        ]
+      },
+      {
+        "review": "/var/tmp/able-graal-checked-stores-9agwbf2j/qualification1/timing1-wrapped_await/review-normal1.json",
+        "compiler_sha256": "36b127fa6a824aed884d375811c8884099402d0bc20f5f40b8bb2d0a1a1fb68d",
+        "workload": "wrapped_await",
+        "mean_ratio": 0.7214377725249191,
+        "cohort_ratios": [
+          1.1288849422147917,
+          0.5974789135246262,
+          0.7569092143428549,
+          0.7516389482567329,
+          0.5608323393366453
+        ],
+        "descriptive_95pct_t_interval": [
+          0.4799588514286786,
+          1.0383388916415819
+        ],
+        "checksums": {
+          "warmup": 250500,
+          "sample": 100000
+        },
+        "jit_clean_phases": 5,
+        "qualified": false,
+        "guest_compilation_proof": [
+          {
+            "cohort": 0,
+            "compiled_guest_methods_before_samples": 70,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 14.064269114
+          },
+          {
+            "cohort": 1,
+            "compiled_guest_methods_before_samples": 70,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 14.057039823
+          },
+          {
+            "cohort": 2,
+            "compiled_guest_methods_before_samples": 70,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 12.980535639
+          },
+          {
+            "cohort": 3,
+            "compiled_guest_methods_before_samples": 70,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 14.254844789
+          },
+          {
+            "cohort": 4,
+            "compiled_guest_methods_before_samples": 70,
+            "graal_guest_before_samples": 22,
+            "sample_phase_start_seconds": 12.481889317
+          }
+        ]
+      }
+    ],
+    "intermediate_scores_transfer": false,
+    "prior_checkpoint_scores_transfer": false,
+    "unranked_draft": "/var/tmp/able-graal-checked-stores-9agwbf2j/checked-smoke1.json",
+    "allocation_profile": {
+      "diagnostic_only": true,
+      "performance_qualification": false,
+      "selected_compiler": "92d498298c40b1e7547ca42224b2f7cbe7b250bd53ee06d558b61fffebcd5380",
+      "profile": "/var/tmp/able-graal-checked-stores-9agwbf2j/profiles/checked2/profile.jfr",
+      "samples": 10000,
+      "all_sample_checksums_match": true,
+      "sample_phase_epoch_seconds": [
+        1793800020.3772328,
+        1793800025.8625596
+      ],
+      "event_counts": {
+        "jdk.ExecutionSample": 225,
+        "jdk.ObjectAllocationSample": 1598,
+        "jdk.GCPhasePause": 443,
+        "jdk.GarbageCollection": 443
+      },
+      "sample_mean_ns": 543372.033,
+      "sampled_allocation_weight_bytes": 16079343944,
+      "sampled_guest_stack_weight_bytes": 172718080,
+      "top_sampled_allocation_classes": [
+        [
+          "able/prog/FieldValue",
+          15094474464
+        ],
+        [
+          "able/prog/MessageError",
+          812151400
+        ],
+        [
+          "able/prog/Outcome",
+          172718080
+        ]
+      ],
+      "top_sampled_guest_allocation_classes": [
+        [
+          "able/prog/Outcome",
+          172718080
+        ]
+      ],
+      "top_sampled_guest_frames": [
+        [
+          "able/prog/DynamicAdapter_6.adapt",
+          172718080
+        ]
+      ],
+      "gc_pause_total_seconds": 0.026996414,
+      "gc_pause_max_seconds": 0.000128717,
+      "interpretation": "JFR diagnostic instrumentation changes observed execution materially. Sampled allocation weights are estimates, not exact allocated bytes. This separate recording cannot identify the cause of the earlier uninstrumented3.56ms call. Virtual ThreadMXBean allocation records are -1, unsupported. Retain allocation/GC costs; no zero-allocation or causal performance claim.",
+      "first_diagnostic_failure": "checked1 omitted compiler discovery; installation failed before warmup, preserved separately"
+    }
+  },
+  "cleanup": {
+    "scope": "only this checkpoint private inactive rebuildable files",
+    "directories": [
+      "go-cache",
+      "cold-go-cache",
+      "cold-go-cache3",
+      "extern-cache",
+      "tmp"
+    ],
+    "files": 30708,
+    "logical_bytes_removed": 3927266988,
+    "allocated_bytes_removed": 4034433024,
+    "filesystem_free_delta_bytes": 597618688,
+    "own_env_active_processes": [],
+    "retained": "source snapshots, compilers, testmains, failure drafts, runtime classes, logs, profiles, qualification artifacts and checksums",
+    "inventory": "/var/tmp/able-graal-checked-stores-9agwbf2j/cleanup-inventory1.json.gz"
+  },
+  "remaining_design_questions": [
+    "general coercion into unions containing void",
+    "inferred/top-level propagation contracts",
+    "whether user implementations may make nil or void implement Error",
+    "qualified dynamic package header vs single-segment declaration rule"
+  ],
+  "remaining_completion_gates": [
+    "all227 normative reviews and unresolved corpus diagnostics/compilation cases",
+    "remaining dynamic/generic/contextual checked assignment and callable contexts",
+    "remaining benchmark current-compiler qualification; representative concurrent/IO/host applications",
+    "instrumented exception-tracing/allocation behavior and accurate virtual-thread allocation measurement"
+  ],
+  "full_spec_conformance_established": false,
+  "universal_warmed_target_established": false,
+  "changed_spec_ast_parser_stdlib": false,
+  "frozen_workspaces_unchanged": true
+}

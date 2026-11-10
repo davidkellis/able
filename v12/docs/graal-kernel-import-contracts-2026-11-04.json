@@ -1,0 +1,519 @@
+{
+  "schema": 1,
+  "date": "2026-11-04",
+  "correction": "Channel/Mutex imports load actual kernel declarations through the existing package and method pipeline",
+  "compiler": "/var/tmp/able-graal-kernel-imports-c07yelht/compiler1",
+  "compiler_sha256": "8570b57962eeae4231f0cf5836d20220b58061660142d08085a31ffae2289e7d",
+  "cold_binary_identical": true,
+  "compiler_build_flags": [
+    "-trimpath",
+    "-buildvcs=false"
+  ],
+  "raw_evidence_root": "/var/tmp/able-graal-kernel-imports-c07yelht",
+  "source_manifest": {
+    "path": "/var/tmp/able-graal-kernel-imports-c07yelht/source1.json",
+    "sha256": "1697c20c2c5fd42a0e898603eaf2781873ee83633aa09c967533c5d3b6d5a937",
+    "inputs": 5582,
+    "changed_new_inputs": 6,
+    "removed": [
+      "v12/interpreters/go/cmd/ablegraal/package_kernel.go"
+    ],
+    "guard": "/var/tmp/able-graal-kernel-imports-c07yelht/source-guard1.json"
+  },
+  "spec_sha256": "085e97b23d2e430f5f08d0a393e18027b4f29dee942c7807e86269ea0232402f",
+  "validation": {
+    "jvm_selected": {
+      "root_counts": {
+        "pass": 1303
+      },
+      "terminal_counts": {
+        "pass": 3004,
+        "skip": 2
+      },
+      "slowest_terminal": [
+        {
+          "test": "TestDynamicEvalRetainedCallsUseActualValues",
+          "seconds": 29.32
+        },
+        {
+          "test": "TestLexicalUFCSSharedFixtures/06_12_26_stdlib_test_harness_reporters",
+          "seconds": 22.59
+        },
+        {
+          "test": "TestDynamicOutcomeMatchUsesActualVariants",
+          "seconds": 20.91
+        },
+        {
+          "test": "TestDynamicParseErrorAcrossLoaders",
+          "seconds": 20.52
+        },
+        {
+          "test": "TestLargeStringSharedFixture",
+          "seconds": 18.06
+        }
+      ],
+      "failures": [],
+      "over_one_minute": []
+    },
+    "go_tree": {
+      "root_counts": {
+        "pass": 1684,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3250,
+        "skip": 3
+      },
+      "slowest_terminal": [
+        {
+          "test": "TestBytecodeHeapI32BenchWarmup",
+          "seconds": 47.24
+        },
+        {
+          "test": "TestBytecodeLinkedListIteratorCollectBenchWarmup",
+          "seconds": 28.76
+        },
+        {
+          "test": "TestExecFixtureParity/06_05_large_string_literals",
+          "seconds": 22.35
+        },
+        {
+          "test": "TestExecFixtures/06_05_large_string_literals",
+          "seconds": 21.36
+        },
+        {
+          "test": "TestBytecodeVM_StdlibFsLinesUsesNamedStructLiteralOpcode",
+          "seconds": 12.95
+        }
+      ],
+      "failures": [],
+      "over_one_minute": []
+    },
+    "go_bytecode": {
+      "root_counts": {
+        "pass": 1684,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3250,
+        "skip": 3
+      },
+      "slowest_terminal": [
+        {
+          "test": "TestBytecodeHeapI32BenchWarmup",
+          "seconds": 46.86
+        },
+        {
+          "test": "TestBytecodeLinkedListIteratorCollectBenchWarmup",
+          "seconds": 28.22
+        },
+        {
+          "test": "TestExecFixtureParity/06_05_large_string_literals",
+          "seconds": 22.78
+        },
+        {
+          "test": "TestBytecodeVM_StdlibFsLinesUsesNamedStructLiteralOpcode",
+          "seconds": 12.72
+        },
+        {
+          "test": "TestBytecodeVMI32RecurrenceKernelAdditionalExactIntegerWidthParity/u32",
+          "seconds": 12.57
+        }
+      ],
+      "failures": [],
+      "over_one_minute": []
+    },
+    "frontends": {
+      "root_counts": {
+        "pass": 482,
+        "skip": 1
+      },
+      "terminal_counts": {
+        "pass": 835,
+        "skip": 1
+      },
+      "slowest_terminal": [
+        {
+          "test": "TestParseConcurrencyFixtures/concurrency/channel_basic_ops",
+          "seconds": 0.01
+        },
+        {
+          "test": "TestParseConcurrencyFixtures/concurrency/channel_send_receive_progress",
+          "seconds": 0.01
+        },
+        {
+          "test": "TestParseConcurrencyFixtures/concurrency/fairness_future_interleaving",
+          "seconds": 0.01
+        },
+        {
+          "test": "TestParseConcurrencyFixtures/concurrency/fairness_future_round_robin",
+          "seconds": 0.01
+        },
+        {
+          "test": "TestParseInterfaceFixtures/interfaces/impl_specificity",
+          "seconds": 0.01
+        }
+      ],
+      "failures": [],
+      "over_one_minute": []
+    },
+    "compiler_fixture": {
+      "root_counts": {
+        "pass": 1
+      },
+      "terminal_counts": {
+        "pass": 1
+      },
+      "slowest_terminal": [
+        {
+          "test": "TestCompilerExecFixtures/09_04_kernel_import_contracts",
+          "seconds": 8.03
+        }
+      ],
+      "failures": [],
+      "over_one_minute": []
+    }
+  },
+  "validation_status_files": [
+    "/var/tmp/able-graal-kernel-imports-c07yelht/jvm-status1.json",
+    "/var/tmp/able-graal-kernel-imports-c07yelht/validation-other-status1.json",
+    "/var/tmp/able-graal-kernel-imports-c07yelht/extra-status1.json",
+    "/var/tmp/able-graal-kernel-imports-c07yelht/focused-selected-status1.json"
+  ],
+  "shared_fixture": "v12/fixtures/exec/09_04_kernel_import_contracts",
+  "new_jvm_roots": 3,
+  "new_terminal_cases": 11,
+  "new_negative_sources": 5,
+  "focused_initial_failures_retained": true,
+  "dynamic_probe": {
+    "path": "/var/tmp/able-graal-kernel-imports-c07yelht/probes/dynamic-kernel1/status1.json",
+    "stdout": "11",
+    "completion_api_success_continues": true
+  },
+  "corpus": {
+    "report": "/var/tmp/able-graal-kernel-imports-c07yelht/conformance1.json",
+    "fixtures": 505,
+    "counts": {
+      "pass": 486,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "preceding_sources_oracles_statuses_unchanged": 504,
+    "per_invocation_timeout_seconds": 55,
+    "normative_sections": 227,
+    "normative_review_complete": false
+  },
+  "checksums": {
+    "report": "/var/tmp/able-graal-kernel-imports-c07yelht/checksum-report1.json",
+    "workloads": 129,
+    "counts": {
+      "pass": 129,
+      "failed": 0
+    },
+    "checksums": {
+      "warmup": 258,
+      "sample": 1290
+    },
+    "benchmark_inputs_unchanged": 344,
+    "timings_ranked": false
+  },
+  "preceding_checkpoint": {
+    "root": "/var/tmp/able-graal-open-spawn-jsmere6d",
+    "sealed_evidence_sha256": "1fac7d15f23bb8d3da716aa13abbf1ada26c3551cab79249c39cb5c3d6562a2d",
+    "modified": false
+  },
+  "historical_failures": {
+    "repository_wrapper_rerun": true,
+    "current_wrapper_spec_fingerprint_failures": 3,
+    "wrapper_stopped_before_go_tests": true,
+    "wrapper_review": "/var/tmp/able-graal-kernel-imports-c07yelht/wrapper-review1.json",
+    "full_native_compiler_audit_rerun": false,
+    "last_known_native_compiler_failures": 4,
+    "new_fixture_native_compiler_pass": true,
+    "prior_50_scoped_compiler_tests_not_rerun": true,
+    "historical_records_rebased": false
+  },
+  "performance": {
+    "policy": "Normal host activity; all five paired cohorts and every sample retained. Warmup excluded and checksummed. Whole-phase JIT review with 2ms margin includes library/harness.",
+    "selected_windows": [
+      {
+        "workload": "index_assignments",
+        "path": "/var/tmp/able-graal-kernel-imports-c07yelht/qualification1/timing1-index_assignments/review-normal1.json",
+        "mean_ratio": 1.6963685390333163,
+        "cohort_ratios": [
+          0.9969667411852531,
+          0.9911625534785021,
+          1.468512222810125,
+          3.0757909392969704,
+          1.3852518765908954
+        ],
+        "interval": [
+          0.5128326314200253,
+          2.654241101924673
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "previous": 5,
+          "trial": 5
+        },
+        "qualified": false
+      },
+      {
+        "workload": "dynamic_result_propagation",
+        "path": "/var/tmp/able-graal-kernel-imports-c07yelht/qualification1/timing1-dynamic_result_propagation/review-normal1.json",
+        "mean_ratio": 0.8998950365737614,
+        "cohort_ratios": [
+          1.0475705667356554,
+          0.8681872795485448,
+          0.7731266618870869,
+          0.81037769043045,
+          0.9906799283909768
+        ],
+        "interval": [
+          0.7522306885159618,
+          1.043746162281124
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "previous": 5,
+          "trial": 5
+        },
+        "qualified": false
+      },
+      {
+        "workload": "wrapped_await",
+        "path": "/var/tmp/able-graal-kernel-imports-c07yelht/qualification1/timing1-wrapped_await/review-normal1.json",
+        "mean_ratio": 0.7943748826890631,
+        "cohort_ratios": [
+          0.7062157158381442,
+          0.8743068988385536,
+          0.905245269731275,
+          0.6913320781970467,
+          0.834401450945426
+        ],
+        "interval": [
+          0.6807070516369087,
+          0.9238935137832696
+        ],
+        "jit_clean": false,
+        "jit_clean_phases": {
+          "previous": 5,
+          "trial": 4
+        },
+        "qualified": false
+      },
+      {
+        "workload": "generic_apply",
+        "path": "/var/tmp/able-graal-kernel-imports-c07yelht/qualification1/timing1-generic_apply/review-normal1.json",
+        "mean_ratio": 0.17031193159433758,
+        "cohort_ratios": [
+          0.18225671273009142,
+          0.16240448470751848,
+          0.19018885476254477,
+          0.16980250303983346,
+          0.1476153794666373
+        ],
+        "interval": [
+          0.1497175170140794,
+          0.19118965686857078
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "trial": 5
+        },
+        "qualified": true
+      },
+      {
+        "workload": "checked_assignments",
+        "path": "/var/tmp/able-graal-kernel-imports-c07yelht/qualification1/timing1-checked_assignments/review-normal1.json",
+        "mean_ratio": 0.5679346925063595,
+        "cohort_ratios": [
+          0.5310186679664064,
+          0.46262498218280484,
+          0.5356864924540714,
+          0.7402226668575106,
+          0.5654162205908876
+        ],
+        "interval": [
+          0.4379892534820845,
+          0.6959983585385877
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "trial": 5
+        },
+        "qualified": true
+      },
+      {
+        "workload": "dynamic_field_writes",
+        "path": "/var/tmp/able-graal-kernel-imports-c07yelht/qualification1/timing1-dynamic_field_writes/review-normal1.json",
+        "mean_ratio": 0.2747688728812386,
+        "cohort_ratios": [
+          0.3378390862083108,
+          0.27484143840619374,
+          0.296446798804614,
+          0.2952493918890418,
+          0.16754268864806138
+        ],
+        "interval": [
+          0.19496601215030634,
+          0.3538017494321824
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "trial": 5
+        },
+        "qualified": true
+      },
+      {
+        "workload": "dynamic_assignment_failures",
+        "path": "/var/tmp/able-graal-kernel-imports-c07yelht/qualification1/timing1-dynamic_assignment_failures/review-normal1.json",
+        "mean_ratio": 0.34020650589354184,
+        "cohort_ratios": [
+          0.34233395789424437,
+          0.36828498464893406,
+          0.36081802446108535,
+          0.28991706216261554,
+          0.34423445628957167
+        ],
+        "interval": [
+          0.30305475654618663,
+          0.37918063763639376
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "trial": 5
+        },
+        "qualified": true
+      },
+      {
+        "workload": "dynamic_future_handles",
+        "path": "/var/tmp/able-graal-kernel-imports-c07yelht/qualification1/timing1-dynamic_future_handles/review-normal1.json",
+        "mean_ratio": 0.3610935173378125,
+        "cohort_ratios": [
+          0.32413720276783925,
+          0.3044470320587463,
+          0.6022859801987878,
+          0.2999391639699624,
+          0.2761838323555238
+        ],
+        "interval": [
+          0.19285968629280123,
+          0.5299375982475425
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": {
+          "trial": 5
+        },
+        "qualified": true
+      }
+    ],
+    "primary_windows": 8,
+    "qualified_windows": 5,
+    "current_jit_clean_phases": 39,
+    "current_phases": 40,
+    "preceding_jit_clean_phases": 15,
+    "preceding_phases": 15,
+    "primary_payloads": {
+      "warmup": 5454000,
+      "sample": 413000
+    },
+    "all_payloads": {
+      "warmup": 7704000,
+      "sample": 563000
+    },
+    "full_summary": {
+      "path": "/var/tmp/able-graal-kernel-imports-c07yelht/performance-summary1.json",
+      "sha256": "0a48b647f686456580ad640d2aab92193804438ad7be4dcb9c5e8f1769c7cf2c"
+    },
+    "normal_compiler_speed_change_established": false,
+    "prior_scores_transfer": false
+  },
+  "unselected_trial": {
+    "root": "/var/tmp/able-graal-mixed-profiles-5plb12ue",
+    "seal_sha256": "f308b6be337bd70eb8fc0f97488c9a60c9546a810353f4344c7d1e17899dae43",
+    "compiler_sha256": "90f88aa710ea09fbedcecb56d52b93291ec6ea33e04a4a625b9b62de5d000cc5",
+    "source_inputs": 5582,
+    "jvm_roots": 1301,
+    "jvm_terminal_pass": 2994,
+    "jvm_skip": 2,
+    "corpus_pass": 485,
+    "corpus_fixtures": 504,
+    "checksum_rows": 129,
+    "inputs_unchanged": 344,
+    "eight_paired_windows_retained": true,
+    "summary": "/var/tmp/able-graal-mixed-profiles-5plb12ue/trial-performance-summary1.json",
+    "trial_index_to_go": 1.1132950955973526,
+    "previous_index_to_go": 1.090500192254881,
+    "relative_interval": [
+      0.8479201668013048,
+      1.2060528163278394
+    ],
+    "reason": "No demonstrated indexed gain. Runtime/profile sources restored byte-for-byte before selecting the import correction.",
+    "parking_probe": "200 calls/100 fresh channel pairs pass; no monitor spans parked user code",
+    "preparation_failures_retained": true,
+    "broad_fallback_patch_rejected": true
+  },
+  "cleanup": {
+    "scope": "only this checkpoint private inactive rebuildable files",
+    "directories": [
+      "go-cache",
+      "cold-go-cache1",
+      "extern-cache",
+      "tmp"
+    ],
+    "files": 20323,
+    "logical_bytes_removed": 2296084487,
+    "allocated_bytes_removed": 2367119360,
+    "filesystem_free_delta_bytes": 221446144,
+    "own_env_active_processes": [],
+    "retained": "source snapshots, compilers, testmains, failure drafts, runtime classes, logs, profiles, qualification artifacts and checksums",
+    "inventory": "/var/tmp/able-graal-kernel-imports-c07yelht/cleanup-inventory1.json.gz"
+  },
+  "unselected_trial_cleanup": {
+    "scope": "only this inactive unselected trial private rebuildable files",
+    "directories": [
+      "go-cache",
+      "cold-go-cache1",
+      "extern-cache",
+      "tmp",
+      "collision-scratch"
+    ],
+    "files": 25631,
+    "logical_bytes_removed": 2434097258,
+    "allocated_bytes_removed": 2520252416,
+    "filesystem_free_delta_bytes": 1334157312,
+    "own_env_active_processes": [],
+    "changed_scratch_sources_preserved": 3,
+    "retained": "frozen source, trial/cold/debug/reference binaries, testmains/failure drafts, runtime classes, profiles/probes, raw windows and setup failures",
+    "inventory": "/var/tmp/able-graal-mixed-profiles-5plb12ue/cleanup-inventory1.json.gz"
+  },
+  "runtime_profile_sources_match_preceding": true,
+  "go_runtime_checker_parser_ast_spec_stdlib_modified": false,
+  "frozen_workspaces_modified": false,
+  "remaining_work": [
+    "fully open spawned targets, unimported legacy kernel/primitive methods and remaining generic/placeholder contexts",
+    "legacy Array.get/String/Future collisions without declaration-backed lookup and nullable Channel.new result-context inference",
+    "dynamic generic exports, late slots, repeated-eval ownership/reuse and remaining operator/union/declaration contexts",
+    "full normative review and retained9compile/10diagnostic corpus cases",
+    "indexed/propagation misses, JIT-clean await qualification and representative concurrent/IO/host application performance"
+  ],
+  "remaining_design_questions": [
+    "general union-with-void coercion",
+    "inferred/top-level propagation",
+    "nil/void implementing Error",
+    "qualified dynamic package headers"
+  ],
+  "full_spec_conformance_established": false,
+  "universal_warmed_target_established": false,
+  "raw_stdout_archives": {
+    "selected": {
+      "path": "/var/tmp/able-graal-kernel-imports-c07yelht/raw-stdout-compression1.json",
+      "sha256": "e7a6af88eca7a66eb0f51c74b0f52ef3ceed3dd8c39e198be40738ad6908ca1c"
+    },
+    "unselected": {
+      "path": "/var/tmp/able-graal-mixed-profiles-5plb12ue/raw-stdout-compression1.json",
+      "sha256": "c048c693efff31e33450be64a02e3868b1c13a7fadfe8e56b8b1df9477b5af3b"
+    }
+  }
+}

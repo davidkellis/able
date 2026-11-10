@@ -1,0 +1,374 @@
+{
+  "date": "2026-11-08",
+  "scope": "Actual void completion for print/future_yield/future_flush and raw serial yield resumption",
+  "verified": true,
+  "workspace": "/var/tmp/able-graal-global-completions-d3g5jdxd",
+  "source": "/var/tmp/able-graal-global-completions-d3g5jdxd/source2.json",
+  "source_sha256": "a8d48b7fd67bd44988c9a6c182ef9fee6ca17d34fc710a2ac1678fddbde4f5ae",
+  "source_inputs": 6028,
+  "actual_source_inputs": 6026,
+  "changed_paths": [
+    "able/v12/fixtures/exec/12_36_global_completion_contracts/main.able",
+    "able/v12/fixtures/exec/12_36_global_completion_contracts/manifest.json",
+    "able/v12/fixtures/exec/coverage-index.json",
+    "able/v12/interpreters/go/cmd/ablegraal/global_completion_contract_test.go",
+    "able/v12/interpreters/go/pkg/interpreter/bytecode_vm_call_native_fast.go",
+    "able/v12/interpreters/go/pkg/interpreter/eval_statements.go",
+    "able/v12/interpreters/go/pkg/interpreter/fixtures_decode.go",
+    "able/v12/interpreters/go/pkg/interpreter/global_completion_contract_test.go",
+    "able/v12/interpreters/go/pkg/interpreter/interpreter_concurrency.go",
+    "able/v12/interpreters/go/pkg/interpreter/interpreter_concurrency_test.go",
+    "able/v12/interpreters/go/pkg/interpreter/program_pipeline_test.go",
+    "able/v12/interpreters/go/pkg/typechecker/checker_concurrency_test.go",
+    "able/v12/interpreters/go/pkg/typechecker/decls_builtins.go",
+    "able/v12/interpreters/go/pkg/typechecker/global_completion_contract_test.go"
+  ],
+  "compiler": "/var/tmp/able-graal-global-completions-d3g5jdxd/compiler2",
+  "compiler_sha256": "9cf32d71a564ae0400110de62bb2b46b99f8dc1c757568d7b4da17165f82de92",
+  "compiler_byte_identical": true,
+  "checker": {
+    "complete": true,
+    "roots": 334,
+    "subtests": 217,
+    "skips": [],
+    "max_root_seconds": 0.01
+  },
+  "interpreter": {
+    "complete": true,
+    "roots": 269,
+    "subtests": 146,
+    "skips": [],
+    "max_root_seconds": 3.99
+  },
+  "jvm": {
+    "complete": true,
+    "roots": 149,
+    "subtests": 136,
+    "skips": [],
+    "max_root_seconds": 23.86
+  },
+  "go_ast_fixtures": {
+    "fixtures": 183,
+    "modes": 2,
+    "typechecking": "warn, selected by the unchanged AST harness",
+    "before_and_after_pass": true,
+    "full_report": "/var/tmp/able-graal-global-completions-d3g5jdxd/ast-complete2.json"
+  },
+  "go_exec_fixtures": {
+    "fixtures": 542,
+    "modes": 2,
+    "harnesses_per_mode": 2,
+    "typechecking": "strict",
+    "fixture_pass_events": 2168
+  },
+  "actual_smoke": {
+    "verified": true,
+    "roots": [
+      {
+        "package": "pkg/typechecker",
+        "root": "TestGlobalBuiltinCompletionContracts",
+        "seconds": 0
+      },
+      {
+        "package": "pkg/interpreter",
+        "root": "TestGlobalCompletionValuesAcrossExecutors",
+        "seconds": 0.14
+      },
+      {
+        "package": "pkg/interpreter",
+        "root": "TestRawSerialYieldFinalValueIsVoid",
+        "seconds": 0
+      },
+      {
+        "package": "cmd/ablegraal",
+        "root": "TestGlobalCompletionContractsStrictSingleCarrier",
+        "seconds": 0.32
+      }
+    ],
+    "new_shared_fixture_passes": {
+      "treewalker": [
+        "TestExecFixtureParity/12_36_global_completion_contracts",
+        "TestExecFixtures/12_36_global_completion_contracts"
+      ],
+      "bytecode": [
+        "TestExecFixtureParity/12_36_global_completion_contracts",
+        "TestExecFixtures/12_36_global_completion_contracts"
+      ]
+    }
+  },
+  "compatibility": {
+    "verified": true,
+    "prior_fixtures": 541,
+    "all_prior_sources_oracles_and_statuses_preserved": true,
+    "added": {
+      "exec/12_36_global_completion_contracts": "pass"
+    },
+    "current_counts": {
+      "pass": 523,
+      "compile_error": 9,
+      "diagnostic_unverified": 10
+    },
+    "fresh_runs_per_fixture": 1,
+    "full_v12_complete": false,
+    "application_target_complete": false
+  },
+  "strict_diagnostics": 10,
+  "fixture_catalog": {
+    "verified": true,
+    "parent_entries": 541,
+    "current_entries": 542,
+    "all_prior_entries_preserved": true,
+    "added": [
+      {
+        "id": "exec/12_36_global_completion_contracts",
+        "status": "seeded",
+        "spec_sections": [
+          "6.12.0",
+          "11.2",
+          "12.2.4"
+        ],
+        "focus": "Global completion values are actual void in serial/goroutine execution; postfix ! continues and or skips handlers."
+      }
+    ],
+    "sha256": "863337d6d649104227616bc09fa731065cb1000041f17004fcc9078d53ff6a73",
+    "all_ids_unique_and_equal_manifest_paths": true
+  },
+  "baseline": {
+    "strict_compiler_probe": "/var/tmp/able-graal-global-completions-d3g5jdxd/baseline-compiler1.json",
+    "strict_false_diagnostics": 3,
+    "unchecked_jvm_already_returns_void": true,
+    "checker": {
+      "exit": 1,
+      "failed_cases": [
+        "TestGlobalBuiltinCompletionContracts/print_is_not_nil",
+        "TestGlobalBuiltinCompletionContracts/flush_is_not_nil",
+        "TestGlobalBuiltinCompletionContracts/yield_is_not_nil",
+        "TestGlobalBuiltinCompletionContracts/print_continues",
+        "TestGlobalBuiltinCompletionContracts/flush_continues",
+        "TestGlobalBuiltinCompletionContracts/yield_continues",
+        "TestGlobalBuiltinCompletionContracts/void_alias"
+      ],
+      "corrected_mandatory_argument_control": true
+    },
+    "reference_modes": "/var/tmp/able-graal-global-completions-d3g5jdxd/baseline-tests-results0.json",
+    "raw_serial": "/var/tmp/able-graal-global-completions-d3g5jdxd/baseline-raw-results1.json",
+    "raw_serial_before": {
+      "treewalker": "previous block value 17",
+      "bytecode": "nil"
+    },
+    "raw_serial_after": "void"
+  },
+  "preserved_drafts": {
+    "initial_probe": "Seven strict diagnostics: three completion mismatches plus four pre-existing lexical async-context diagnostics. The isolated inline-spawn probe reproduces exactly the three completion mismatches.",
+    "checker_source1": "An initial negative typed-pattern case requested a mandatory diagnostic for an advisory annotation. Source2 changes only that testcase to a mandatory nil function argument, keeping implementation bytes identical. Corrected baseline overlay2 reproduces seven genuine checker mismatches.",
+    "raw_test0": "The first raw serial test used the AST evaluator in both modes. Corrected overlay1 explicitly invokes the resumable bytecode program, proving separate treewalker 17 versus bytecode nil failures."
+  },
+  "app_controls": {
+    "complete": true,
+    "rows": [
+      {
+        "name": "pipe_stream",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-gvql2vmh/pipe_stream/main.able",
+        "entry_sha256": "a2073c5b0ed95f267efc7e1297c5d78b7c0fc78d74c106f571043c3daf79af89",
+        "parent_jar": "/var/tmp/able-graal-future-annotations-0mcyorjc/app-controls5/pipe_stream.jar",
+        "parent_jar_sha256": "a9e7f75c31154281811c769a44d966b3013ac8cb11f9290b6a60b5339f513544",
+        "current_jar": "/var/tmp/able-graal-global-completions-d3g5jdxd/app-controls2/pipe_stream.jar",
+        "current_jar_sha256": "5aaaadd837ffd5b12baaf18f7ae589defa50bb08dc878b24f3d01359a77b4b9f",
+        "class_files": 561,
+        "changed_classes": [],
+        "all_other_classes_equal_after_literal_compiler_path": true,
+        "smoke_samples": 5,
+        "ranked": false
+      },
+      {
+        "name": "channel_rendezvous",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-mlor7yjn/channel_rendezvous/main.able",
+        "entry_sha256": "1d2b5ba35045d7a0580af6187974387289864f7b05100606d3c087afd677d85e",
+        "parent_jar": "/var/tmp/able-graal-future-annotations-0mcyorjc/app-controls5/channel_rendezvous.jar",
+        "parent_jar_sha256": "0ef5ed61b0b33f9dc41772563943e6b6c2a4f53f9a283fa783fbc98afee1a30e",
+        "current_jar": "/var/tmp/able-graal-global-completions-d3g5jdxd/app-controls2/channel_rendezvous.jar",
+        "current_jar_sha256": "da9fc0db09a33ccd4fc9ef42ad1e46434abf40d59f7c9d5915c701b31265d197",
+        "class_files": 391,
+        "changed_classes": [],
+        "all_other_classes_equal_after_literal_compiler_path": true,
+        "smoke_samples": 5,
+        "ranked": false
+      },
+      {
+        "name": "channel_buffered",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-0vzl33n2/channel_buffered/main.able",
+        "entry_sha256": "3fe2370ea601f3a56235bb535efbb15fdba7fbb5e94c49c9e8ed98630301b9aa",
+        "parent_jar": "/var/tmp/able-graal-future-annotations-0mcyorjc/app-controls5/channel_buffered.jar",
+        "parent_jar_sha256": "3af5b1a57d2eb9a2353927e45dd45c71a5e781d572b27f7248a55856efd41167",
+        "current_jar": "/var/tmp/able-graal-global-completions-d3g5jdxd/app-controls2/channel_buffered.jar",
+        "current_jar_sha256": "f7e66793151cae5d3b94bcb27431f701216e55322d1816a43f57cad8eb270255",
+        "class_files": 391,
+        "changed_classes": [],
+        "all_other_classes_equal_after_literal_compiler_path": true,
+        "smoke_samples": 5,
+        "ranked": false
+      }
+    ],
+    "scope": "Unranked checksum and class-fingerprint controls only. Older timings retain their own scope; no timing qualification is inherited."
+  },
+  "performance": "Unranked checksum/class controls only. All 1343 classes match W12 after only literal compiler executable path normalization. Historical timings retain their source/workload scopes; no timing qualification is inherited.",
+  "historical_native_go_ratios": {
+    "future_counter_100000": {
+      "ratio": 1.011849542,
+      "qualified": false
+    },
+    "future_counter_1000000": {
+      "ratio": 0.9369180172,
+      "qualified": true
+    },
+    "pipe_stream": {
+      "ratio": 3.33056241244961,
+      "qualified": false
+    }
+  },
+  "native_reference": "Equivalent standalone handwritten Go compiled with ordinary go build; Able-to-Go is not the reference.",
+  "wrapper": {
+    "log": "/var/tmp/able-graal-global-completions-d3g5jdxd/completions-wrapper2.log",
+    "existing_failures": 3,
+    "cause": "Inherited BytecodeNativeHotTierBudgetTests fingerprint/admission failures block the wrapper preflight; independent scoped suites above pass."
+  },
+  "resources": {
+    "completed_reports": 482,
+    "all_recorded_limits_verified": true,
+    "peak_observed_bytes": 1377419264,
+    "no_oom_observed": true,
+    "short_scopes_without_event_sample": 312,
+    "nonzero_or_cancelled_jobs": [
+      {
+        "report": "annotations2-corpus2-1-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations2-corpus2-10-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations2-corpus2-11-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations2-corpus2-2-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations2-corpus2-3-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations2-corpus2-4-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations2-corpus2-5-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations2-corpus2-6-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations2-corpus2-7-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations2-corpus2-8-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations2-corpus2-9-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "completions-focused1-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "completions-wrapper2-resources.json",
+        "exit": 1,
+        "reason": null
+      }
+    ],
+    "host_reserve_bytes": 8589934592,
+    "scope_limit_bytes": 3221225472,
+    "swap_bytes": 0,
+    "full_report": "/var/tmp/able-graal-global-completions-d3g5jdxd/resources-summary2.json",
+    "full_report_sha256": "09eb8d2adc40d818e67135f0dfb6317f8f81f8da8acf4aba0f4c8e6d999b143b"
+  },
+  "cleanup": {
+    "paths": [
+      {
+        "path": "/var/tmp/able-graal-global-completions-d3g5jdxd/go-cache",
+        "files_removed": 4833,
+        "logical_bytes_removed": 909584467,
+        "allocated_bytes_removed": 927088640
+      },
+      {
+        "path": "/var/tmp/able-graal-global-completions-d3g5jdxd/runtime-cache",
+        "files_removed": 3,
+        "logical_bytes_removed": 386838,
+        "allocated_bytes_removed": 393216
+      },
+      {
+        "path": "/var/tmp/able-graal-global-completions-d3g5jdxd/extern-cache",
+        "files_removed": 58,
+        "logical_bytes_removed": 40961134,
+        "allocated_bytes_removed": 41103360
+      },
+      {
+        "path": "/var/tmp/able-graal-global-completions-d3g5jdxd/tmp",
+        "files_removed": 4410,
+        "logical_bytes_removed": 384684852,
+        "allocated_bytes_removed": 398962688
+      }
+    ],
+    "allocated_bytes_removed": 1367547904,
+    "logical_bytes_removed": 1335617291,
+    "fs_free_before_bytes": 163092357120,
+    "fs_free_after_bytes": 163186135040,
+    "fs_free_change_bytes": 93777920,
+    "scope": "Only this workspace owned rebuildable caches/tmp; snapshots, binaries, oracles and raw evidence are retained."
+  },
+  "parent_sealed_files_verified": 49433,
+  "spec_sha256": "32448544d47765663823b4f6ab2be4fb01ba17d53c3adf58480657460f0d6e9a",
+  "canonical_stdlib": "No declaration or implementation change needed in the external stdlib for these three runtime globals; all pinned canonical input bytes remain unchanged.",
+  "supplemental_test_inputs": {
+    "sha256": {
+      "/home/david/sync/projects/able/v12/examples/benchmarks/option_result_config/option_result_config.able": "9a0cd261ba89aad1fe1cea7da9ce78bdf356a350151ba7f17277ed5a125d7c48",
+      "/var/tmp/able-graal-global-completions-d3g5jdxd/stage2/able/v12/examples/benchmarks/option_result_config/option_result_config.able": "9a0cd261ba89aad1fe1cea7da9ce78bdf356a350151ba7f17277ed5a125d7c48"
+    },
+    "scope": "Unchanged example, staged before source2 jobs."
+  },
+  "remaining": [
+    "Full normative v12 acceptance and general producer signatures/owners/dependencies/mixed generations remain incomplete.",
+    "Audit the nine legacy raw JVM compile-error outcomes and ten default diagnostic cases against normative source/oracle and diagnostic-phase rules; they are not nine established missing lowering features.",
+    "The checker still requires a lexical spawn context for future_yield/future_cancelled inside ordinary helper definitions, even when called from a Future. The baseline probe records this separate context-polymorphism gap; this increment does not choose broader rules.",
+    "Other kernel completion declarations still use nil and need individual contract audits; separate Able-to-Go generated yield/flush/cancel helpers and compiler fixture print callbacks also retain nil completion and need executable native regressions.",
+    "Direct/captured native/free specificity, broader Go alias/qualified-call gaps, unresolved native Array helper typing and canonical test discovery remain open.",
+    "General append/copy, host marshalling and concurrent/rendezvous/IO application costs versus standalone handwritten native Go remain above target in some workloads; small Future/counter stability remains unqualified.",
+    "General coercion into unions containing void, inferred/top-level propagation, and whether user nil/void may implement Error remain explicit undecided questions."
+  ],
+  "followup_source_audit": {
+    "path": "/var/tmp/able-graal-global-completions-d3g5jdxd/followup-source-audit2.json",
+    "sha256": "9a192ed7592ae5c83849858b8aa10d792cdd0814434aca8f55f3ee6222e38f23",
+    "scope": "Read-only source inspection; no native AOT execution or performance cost attribution."
+  },
+  "full_v12_complete": false,
+  "application_target_complete": false
+}

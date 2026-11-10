@@ -1,0 +1,353 @@
+{
+  "date": "2026-11-09",
+  "workspace": "/var/tmp/able-graal-pipe-phases-lwtes7bf",
+  "parent": "/var/tmp/able-graal-imported-state-7lq7cfxu",
+  "source_manifest": "/var/tmp/able-graal-pipe-phases-lwtes7bf/source.json",
+  "source_manifest_sha256": "44d1c1962b738ebf0b6354b91e87f01226cb26a3c9553d60c5876ca5a640e120",
+  "source_inputs": 6154,
+  "changed_paths": 6,
+  "compiler_sha256": "c21583179c9027aa987538ce170022014c938739cb84cacc9aedc854f3daf520",
+  "jvm_roots": 164,
+  "jvm_subtests": 131,
+  "jvm_max_seconds": 22.27,
+  "actual_checks": {
+    "rows": [
+      {
+        "root": "TestLoopRemaindersPreserveValuesAndBudgets",
+        "exit": 0,
+        "passed": true,
+        "seconds": 0.77,
+        "skips": []
+      },
+      {
+        "root": "TestLoopRemaindersReachCanonicalPipe",
+        "exit": 0,
+        "passed": true,
+        "seconds": 2.49,
+        "skips": []
+      },
+      {
+        "root": "TestLoopRemaindersKeepOriginalFallbacks",
+        "exit": 0,
+        "passed": true,
+        "seconds": 0.31,
+        "skips": []
+      },
+      {
+        "root": "TestLoopRemaindersKeepLiteralDiagnostics",
+        "exit": 0,
+        "passed": true,
+        "seconds": 0.01,
+        "skips": []
+      },
+      {
+        "root": "TestPrivateArrayReserveAllowsSingleCarrierPeerProgress",
+        "exit": 0,
+        "passed": true,
+        "seconds": 0.77,
+        "skips": []
+      },
+      {
+        "root": "TestPrivateArrayReservePreservesNativeArgumentFailure",
+        "exit": 0,
+        "passed": true,
+        "seconds": 1.26,
+        "skips": []
+      },
+      {
+        "root": "TestPrimitiveAppendPollFailurePrefix",
+        "exit": 0,
+        "passed": true,
+        "seconds": 0.67,
+        "skips": []
+      },
+      {
+        "root": "TestNativeAppendLoopPreservesPollPrefix",
+        "exit": 0,
+        "passed": true,
+        "seconds": 0.66,
+        "skips": []
+      },
+      {
+        "root": "TestStaticModuleProfiledLoopEffectsFixture",
+        "exit": 0,
+        "passed": true,
+        "seconds": 0.34,
+        "skips": []
+      },
+      {
+        "root": "TestStaticModuleProfiledScopedBodyKeepsOriginalOwner",
+        "exit": 0,
+        "passed": true,
+        "seconds": 1.53,
+        "skips": []
+      }
+    ],
+    "compiler_sha256": "4a1a636d6f6bf8bfb96998e1c920efbcfa6d81caa3e18455cfe8c3bbaa5c1e58",
+    "timing_transfers": false
+  },
+  "actual_input_proof": "/var/tmp/able-graal-pipe-phases-lwtes7bf/actual-after.json",
+  "corpus": {
+    "pass": 540,
+    "compile_error": 9,
+    "diagnostic_unverified": 10
+  },
+  "prior_sources_oracles_statuses_preserved": 559,
+  "strict_diagnostics": 10,
+  "performance": {
+    "mean_ns": {
+      "go": 100379.43055,
+      "base": 172942.32235,
+      "trial": 157047.7981
+    },
+    "reviews": {
+      "base": {
+        "ratio_of_means": 1.7228860674185205,
+        "paired_cohort_ratios": [
+          1.7738769435152777,
+          1.7036639883452493,
+          1.7238002304310882,
+          1.7089723571077085,
+          1.7054379863972926
+        ],
+        "paired_descriptive_95pct_interval": [
+          1.686589298465527,
+          1.7597113038531194
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": false
+      },
+      "trial": {
+        "ratio_of_means": 1.5645416320804184,
+        "paired_cohort_ratios": [
+          1.5606966815016352,
+          1.6054520260057383,
+          1.533370013014435,
+          1.5925608244748628,
+          1.5303558352568536
+        ],
+        "paired_descriptive_95pct_interval": [
+          1.5223168927309745,
+          1.6066572593704356
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": false
+      }
+    },
+    "checksums": {
+      "warmup": 3200500,
+      "sample": 60000
+    },
+    "improvement": {
+      "trial_to_base": 0.9080934959469741,
+      "paired_cohort_ratios": [
+        0.879822406625803,
+        0.9423525043603797,
+        0.8895288363147332,
+        0.9318821441735533,
+        0.8973388932714599
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.874185687969559,
+        0.9421842259288126
+      ],
+      "all_timed_phases_jit_clean": true,
+      "improvement_qualified": true,
+      "native_go_target_complete": false
+    },
+    "review_path": "/var/tmp/able-graal-pipe-phases-lwtes7bf/qualification/review.json",
+    "review_sha256": "7bda91a6ae89855376eb52cf97d8eea5a977604bc1ae662358df45c9c4d9aa5a"
+  },
+  "varied": {
+    "verified": true,
+    "jar": "/var/tmp/able-graal-pipe-phases-lwtes7bf/qualification-bench-tmp/able-graal-link-bench-woz_k9wt/pipe_stream-trial.jar",
+    "jar_sha256": "b9d4efe7853acd085957a7f132a00dab6f29d4b4a3b18c74151f3d312793c28f",
+    "compiler_sha256": "c21583179c9027aa987538ce170022014c938739cb84cacc9aedc854f3daf520",
+    "warm_calls": 80000,
+    "changed_inputs": 18,
+    "rows": [
+      {
+        "count": -9223372036854775808,
+        "checksum": 0
+      },
+      {
+        "count": -1,
+        "checksum": 0
+      },
+      {
+        "count": 0,
+        "checksum": 0
+      },
+      {
+        "count": 1,
+        "checksum": 0
+      },
+      {
+        "count": 2,
+        "checksum": 1
+      },
+      {
+        "count": 250,
+        "checksum": 31125
+      },
+      {
+        "count": 251,
+        "checksum": 31375
+      },
+      {
+        "count": 252,
+        "checksum": 31375
+      },
+      {
+        "count": 1023,
+        "checksum": 125671
+      },
+      {
+        "count": 1024,
+        "checksum": 125690
+      },
+      {
+        "count": 1025,
+        "checksum": 125710
+      },
+      {
+        "count": 65535,
+        "checksum": 8189151
+      },
+      {
+        "count": 65537,
+        "checksum": 8189200
+      },
+      {
+        "count": 131072,
+        "checksum": 16378975
+      },
+      {
+        "count": 131073,
+        "checksum": 16379025
+      },
+      {
+        "count": 1048576,
+        "checksum": 131064401
+      },
+      {
+        "count": 1048577,
+        "checksum": 131064550
+      },
+      {
+        "count": 65536,
+        "checksum": 8189175
+      }
+    ],
+    "scope": "Exact timed trial JAR on a virtual root; all warm and varied values checked. Independent sum of byte residues; includes negative/zero counts, period/quantum boundaries, old hot count, and reservation threshold fallbacks."
+  },
+  "warmup_metadata_correction": {
+    "reason": "Private collector metadata named only go/trial despite measuring a base lane; recovered missing base entry from all five exact raw records.",
+    "before_sha256": "05967da03ffb992f3dd844401722a059b8921904259201477f0b5adcfe1992de",
+    "after_sha256": "45e677adefe693d3f9096a8b42406b53f9df1841dfa5987fbb0e386b4849aa5c",
+    "base_rows": [
+      {
+        "cohort": 0,
+        "warmup": 320000,
+        "sample": 4000,
+        "raw_sha256": "25cc5a65309ffe22abe3bab892e948378f00c8f41e1d80d173d33e0f012603e4"
+      },
+      {
+        "cohort": 1,
+        "warmup": 320000,
+        "sample": 4000,
+        "raw_sha256": "5954be4972a7699b43a7d055325a9c2be30befc631e0a2e4232d8441fa64a635"
+      },
+      {
+        "cohort": 2,
+        "warmup": 320000,
+        "sample": 4000,
+        "raw_sha256": "8d90bc9364e103b7baae6ff046f57369c62b8f9df730f9d0b94ab77486180fca"
+      },
+      {
+        "cohort": 3,
+        "warmup": 320000,
+        "sample": 4000,
+        "raw_sha256": "d969459519db6222b67ac530e57da9600701bf6887bc8bfbadfb3de67295d70c"
+      },
+      {
+        "cohort": 4,
+        "warmup": 320000,
+        "sample": 4000,
+        "raw_sha256": "9afe3bab5a414205caa58e9acdc23ac03d190bb3a472adf4258362defaba46b9"
+      }
+    ],
+    "raw_measurements_unchanged": true,
+    "compilers_unchanged": true
+  },
+  "unapplied_chunk_trial": {
+    "published": false,
+    "reason": "No gain in any of three diagnostic cohorts",
+    "screen": "/var/tmp/able-graal-pipe-phases-lwtes7bf/screen/summary.json",
+    "trial_to_base": 1.0084881958705785
+  },
+  "diagnostic_phase_means": {
+    "diagnostic_only": true,
+    "source_sha256": "e4c694e8117789f72c6815d0792b430529691b4aea8bc3b905cd113107638e8e",
+    "jar_sha256": "ecb73abad7ba7e4baac150e4e572264eb54c39c08e8085cfa884104ddcdaac6e",
+    "warmups": 80000,
+    "samples": 20000,
+    "all_checksums": 8189175,
+    "mean_ns": {
+      "construct": 49715.8641,
+      "open": 1470.02695,
+      "spawn": 255.51985,
+      "drain_close": 57898.0778,
+      "join": 32.2726,
+      "checksum": 45821.1607
+    },
+    "total_mean_ns": 155192.922,
+    "limits": "Inserted boundary clocks can change JIT decisions. This is phase attribution, not performance qualification or an equivalent replacement for the original uninstrumented artifact. The original private-reservation path remains present."
+  },
+  "wrapper": {
+    "exit": 1,
+    "failure_labels": [
+      "test_checked_artifacts_are_current",
+      "test_current_design_does_not_admit_a_prototype",
+      "test_three_family_reach_without_backend_does_not_admit"
+    ],
+    "matches_inherited_three_labels": true,
+    "command": [
+      "/home/david/sync/projects/able/run_all_tests.sh"
+    ],
+    "script_sha256": "50a5a3e45e3e62313d003ba3268f0598961228a2056e28638c087ea93d32beda",
+    "scope": "Original wrapper stops before Go suites on the existing budget/admission labels; targeted runtime and official fixture harness results are separate."
+  },
+  "peak_observed_bytes": 1263439872,
+  "oom_observed": false,
+  "timing_transfers": false,
+  "full_v12_complete": false,
+  "performance_target_complete": false,
+  "cleanup": {
+    "owned_caches_only": true,
+    "rows": [
+      {
+        "path": "/var/tmp/able-graal-pipe-phases-lwtes7bf/tmp",
+        "files": 4576,
+        "allocated_file_bytes": 495321088
+      },
+      {
+        "path": "/var/tmp/able-graal-pipe-phases-lwtes7bf/go-cache",
+        "files": 4115,
+        "allocated_file_bytes": 593424384
+      },
+      {
+        "path": "/var/tmp/able-graal-pipe-phases-lwtes7bf/runtime-cache",
+        "files": 3,
+        "allocated_file_bytes": 409600
+      },
+      {
+        "path": "/var/tmp/able-graal-pipe-phases-lwtes7bf/extern-cache",
+        "files": 0,
+        "allocated_file_bytes": 0
+      }
+    ],
+    "allocated_file_bytes_removed": 1089155072,
+    "physical_space_reclaimed_not_measured": true
+  }
+}

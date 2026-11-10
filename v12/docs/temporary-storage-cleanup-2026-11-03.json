@@ -1,0 +1,289 @@
+{
+  "date": "2026-11-03",
+  "cache_clear_operations": 46,
+  "identified_cache_before_bytes": 288160202752,
+  "cache_paths": [
+    {
+      "path": "/home/david/.cache/go-build",
+      "before_bytes": 225083764736
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/interpreters/go/.gocache",
+      "before_bytes": 12324720640
+    },
+    {
+      "path": "/var/tmp/able-graal-dyn-adapters-clean-cache1",
+      "before_bytes": 38700961792
+    },
+    {
+      "path": "/var/tmp/able-graal-dynamic-comparisons1-clean-cache1",
+      "before_bytes": 188944384
+    },
+    {
+      "path": "/var/tmp/able-graal-dynamic-index-values1-clean-cache1",
+      "before_bytes": 252088320
+    },
+    {
+      "path": "/var/tmp/able-graal-dynamic-index-writes1-clean-cache1",
+      "before_bytes": 188837888
+    },
+    {
+      "path": "/var/tmp/able-graal-dynamic-local-values1-clean-cache1",
+      "before_bytes": 230404096
+    },
+    {
+      "path": "/var/tmp/able-graal-dynamic-member-calls1-clean-cache1",
+      "before_bytes": 188977152
+    },
+    {
+      "path": "/var/tmp/able-graal-dynamic-member-calls1-revision2-clean-cache1",
+      "before_bytes": 189054976
+    },
+    {
+      "path": "/var/tmp/able-graal-dynamic-omissions-cold-cache1",
+      "before_bytes": 189169664
+    },
+    {
+      "path": "/var/tmp/able-graal-dynamic-operator-values1-clean-cache1",
+      "before_bytes": 188923904
+    },
+    {
+      "path": "/var/tmp/able-graal-native-arguments1-cold-cache1",
+      "before_bytes": 189095936
+    },
+    {
+      "path": "/var/tmp/able-graal-native-arguments1-cold-cache3",
+      "before_bytes": 189104128
+    },
+    {
+      "path": "/var/tmp/able-graal-private-lambda-bounds-cache1",
+      "before_bytes": 259997696
+    },
+    {
+      "path": "/var/tmp/able-graal-private-lambda-bounds-cache2",
+      "before_bytes": 260014080
+    },
+    {
+      "path": "/var/tmp/able-graal-private-lambda-bounds-native-cache2",
+      "before_bytes": 38264832
+    },
+    {
+      "path": "/var/tmp/able-graal-private-lambda-independent-cold-cache2",
+      "before_bytes": 270528512
+    },
+    {
+      "path": "/var/tmp/able-graal-private-lambda-mutant-chunk_poll-cache1",
+      "before_bytes": 237015040
+    },
+    {
+      "path": "/var/tmp/able-graal-private-lambda-mutant-deferred_reference-cache1",
+      "before_bytes": 237015040
+    },
+    {
+      "path": "/var/tmp/able-graal-private-lambda-mutant-prefix_guard-cache1",
+      "before_bytes": 237015040
+    },
+    {
+      "path": "/var/tmp/able-graal-private-lambda-qualified-cache2",
+      "before_bytes": 306388992
+    },
+    {
+      "path": "/var/tmp/able-graal-private-lambda-qualified-final-cache2",
+      "before_bytes": 414371840
+    },
+    {
+      "path": "/var/tmp/able-graal-private-lambda-qualified-native-cache1",
+      "before_bytes": 39661568
+    },
+    {
+      "path": "/var/tmp/able-graal-reduction-eager-frozen-cache1",
+      "before_bytes": 260014080
+    },
+    {
+      "path": "/var/tmp/able-graal-reduction-eager-native-cache1",
+      "before_bytes": 38264832
+    },
+    {
+      "path": "/var/tmp/able-graal-reduction-frozen-cache2",
+      "before_bytes": 311083008
+    },
+    {
+      "path": "/var/tmp/able-graal-reduction-independent-cold-cache2",
+      "before_bytes": 270520320
+    },
+    {
+      "path": "/var/tmp/able-graal-reduction-mutant-chunk_poll-cache1",
+      "before_bytes": 236982272
+    },
+    {
+      "path": "/var/tmp/able-graal-reduction-mutant-prefix_guard-cache1",
+      "before_bytes": 236982272
+    },
+    {
+      "path": "/var/tmp/able-graal-reduction-native-cache1",
+      "before_bytes": 38952960
+    },
+    {
+      "path": "/var/tmp/able-graal-spawn-methods-cache1",
+      "before_bytes": 716247040
+    },
+    {
+      "path": "/var/tmp/able-graal-spawn-methods-frozen-cache2",
+      "before_bytes": 535625728
+    },
+    {
+      "path": "/var/tmp/able-graal-spawn-methods-frozen-cold-cache3",
+      "before_bytes": 269451264
+    },
+    {
+      "path": "/var/tmp/able-graal-spawn-partials-cancel-probe-cache1",
+      "before_bytes": 352518144
+    },
+    {
+      "path": "/var/tmp/able-graal-spawn-partials-cold-cache1",
+      "before_bytes": 269631488
+    },
+    {
+      "path": "/var/tmp/able-graal-spawn-partials-dev-cache1",
+      "before_bytes": 1195794432
+    },
+    {
+      "path": "/var/tmp/able-graal-spawn-partials-frozen-cache1",
+      "before_bytes": 438517760
+    },
+    {
+      "path": "/var/tmp/able-graal-spawn-partials-mutant-cache1",
+      "before_bytes": 786083840
+    },
+    {
+      "path": "/var/tmp/able-graal-spawn-partials-native-cache1",
+      "before_bytes": 38563840
+    },
+    {
+      "path": "/var/tmp/able-graal-spawn-partials-qualified-cold-cache1",
+      "before_bytes": 269639680
+    },
+    {
+      "path": "/var/tmp/able-graal-spawn-partials-qualified-final-cache2",
+      "before_bytes": 386756608
+    },
+    {
+      "path": "/var/tmp/able-graal-spawn-partials-qualified-final-cold-cache2",
+      "before_bytes": 269639680
+    },
+    {
+      "path": "/var/tmp/able-graal-spawn-partials-qualified-final-race-cache2",
+      "before_bytes": 178208768
+    },
+    {
+      "path": "/var/tmp/able-graal-spawn-partials-qualified-frozen-cache1",
+      "before_bytes": 438534144
+    },
+    {
+      "path": "/var/tmp/able-graal-spawn-partials-qualified-native-cache1",
+      "before_bytes": 39661568
+    },
+    {
+      "path": "/var/tmp/able-graal-spawn-partials-qualified-race-cache1",
+      "before_bytes": 178208768
+    }
+  ],
+  "scratch_deleted_directories": 153079,
+  "deletion_errors": [],
+  "post_cleanup": [
+    {
+      "path": "/var/tmp",
+      "bytes": 291100844032,
+      "du_exit": 1,
+      "stderr": "du: cannot read directory '/var/tmp/systemd-private-4edcba80f59d4be0b7597245770ec9ae-dbus-broker.service-0b0wga': Permission denied\ndu: cannot read directory '/var/tmp/systemd-private-4edcba80f59d4be0b7597245770ec9ae-abrtd.service-iaU6ML': Permission denied\ndu: cannot read directory '/var/tmp/systemd-private-4edcba80f59d4be0b7597245770ec9ae-bluetooth.service-4HVuLD': Permission denied\ndu: cannot read directory '/var/tmp/systemd-private-4edcba80f59d4be0b7597245770ec9ae-irqbalance.service-iIzI79': Permission denied\ndu: cannot read directory '/var/tmp/systemd-private-4edcba80f59d4be0b7597245770ec9ae-chronyd.service-w8bL5F': Permission denied\ndu: cannot read directory '/var/tmp/systemd-private-4edcba80f59d4be0b7597245770ec9ae-polkit.service-UP5kYt': Permission denied\ndu: cannot read directory '/var/tmp/systemd-private-4edcba80f59d4be0b7597245770ec9ae-rtkit-daemon.service-CVc4d5': Permission denied\ndu: cannot read directory '/var/tmp/systemd-private-4edcba80f59d4be0b7597245770ec9ae-switcheroo-control.service-63X1Lq': Permission denied\ndu: cannot read directory '/var/tmp/systemd-private-4edcba80f59d4be0b7597245770ec9ae-upower.service-jIYyjr': Permission denied\ndu: cannot read directory '/var/tmp/systemd-private-4edcba80f59d4be0b7597245770ec9ae-systemd-logind.service-A5XMJ9': Permission denied\ndu: cannot read directory '/var/tmp/systemd-private-4edcba80f59d4be0b7597245770ec9ae-ModemManager.service-MJoQEf': Permission denied\ndu: cannot read directory '/var/tmp/systemd-private-4edcba80f59d4be0b7597245770ec9ae-bolt.service-pxWXOx': Permission denied\ndu: cannot read directory '/var/tmp/systemd-private-4edcba80f59d4be0b7597245770ec9ae-colord.service-WjHWJC': Permission denied\ndu: cannot read directory '/var/tmp/systemd-private-4edcba80f59d4be0b7597245770ec9ae-pcscd.service-T9gjk8': Permission denied\ndu: cannot read directory '/var/tmp/systemd-private-4edcba80f59d4be0b7597245770ec9ae-fwupd.service-wkYrvB': Permission denied\ndu: cannot read directory '/var/tmp/systemd-private-4edcba80f59d4be0b7597245770ec9ae-passim.service-0rBH5e': Permission denied\n"
+    },
+    {
+      "path": "/home/david/.cache/go-build",
+      "bytes": 119488512,
+      "du_exit": 0,
+      "stderr": ""
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/interpreters/go/.gocache",
+      "bytes": 102195200,
+      "du_exit": 0,
+      "stderr": ""
+    },
+    {
+      "path": "/var/tmp/able-graal-build-tmp1",
+      "bytes": 11862327296,
+      "du_exit": 0,
+      "stderr": ""
+    }
+  ],
+  "filesystem_available_bytes": 252785737728,
+  "initial_filesystem_available_gib_approx": 89,
+  "retained_artifacts_checked": 3127,
+  "retained_artifacts_unchanged": true,
+  "operational_records": "/var/tmp/able-graal-spawn-safe1",
+  "recorded_after_cleanup_before_complete_compiler_validation": true,
+  "post_validation_disposal": {
+    "cache_operations": 7,
+    "caches": [
+      {
+        "path": "/var/tmp/able-graal-spawn-safe1/dev-cache1",
+        "before_bytes": 601063424,
+        "action": "go clean -cache",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "path": "/var/tmp/able-graal-spawn-safe1/closed-cache1",
+        "before_bytes": 260169728,
+        "action": "go clean -cache",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "path": "/var/tmp/able-graal-spawn-safe1/closed-cache2",
+        "before_bytes": 190529536,
+        "action": "go clean -cache",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "path": "/var/tmp/able-graal-spawn-safe1/closed-cache3",
+        "before_bytes": 265457664,
+        "action": "go clean -cache",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "path": "/var/tmp/able-graal-spawn-safe1/closed-cache4",
+        "before_bytes": 172625920,
+        "action": "go clean -cache",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "path": "/var/tmp/able-graal-spawn-safe1/closed-cache5",
+        "before_bytes": 266211328,
+        "action": "go clean -cache",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "path": "/var/tmp/able-graal-spawn-safe1/independent-cold-cache6",
+        "before_bytes": 190734336,
+        "action": "go clean -cache",
+        "exit": 0,
+        "stderr": ""
+      }
+    ],
+    "scratch": {
+      "path": "/var/tmp/able-graal-spawn-safe1/tmp1",
+      "before_bytes": 1807282176,
+      "removed_contents": true,
+      "empty_java_directory_recreated": true
+    },
+    "evidence_and_sources_retained": true
+  },
+  "total_cache_clear_operations": 53,
+  "filesystem_available_after_validation_bytes": 469265477632,
+  "space_reporting": "Logical directory sizes are distinct from physical free capacity; machine-wide availability may also reflect concurrent cleanup."
+}

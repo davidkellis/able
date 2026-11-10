@@ -1,0 +1,37 @@
+{
+  "verified": true,
+  "scope": "Final independent sealing audit; main-checkpoint resource statistics remain in the primary report.",
+  "checkpoint": "/var/tmp/able-graal-generic-tail-cg84cxqc",
+  "seal": "/var/tmp/able-graal-generic-tail-cg84cxqc/sealed-evidence1.json",
+  "seal_sha256": "bca18d9298d13ff4387fec01c167d53acb296725ac47aa689b0ce3e1f6422148",
+  "source": "/var/tmp/able-graal-generic-tail-cg84cxqc/source8.json",
+  "source_sha256": "00e9f216567204d48bf0c981b2831626f56f6fdff7e70a1b63637d99af797579",
+  "compiler_sha256": "109a304c723f6bfd03d9c877f64fadbbd4e5ae21a6d3cbe8aeaf3dbc2e93d438",
+  "verification": "/var/tmp/able-graal-generic-tail-audit-jeskueyd/verification1.json",
+  "verification_sha256": "4da8114814e2647b96ca93fff80ba18dcf818436c9318047a305625195e27f0c",
+  "final_scope_resource_report": "/var/tmp/able-graal-generic-tail-audit-jeskueyd/seal-final1-resources.json",
+  "final_scope_resource_sha256": "88b9a5d23edb547b76af4e10ae6fa14cce8019cd1438f37d5e68ebe51dbbfbcf",
+  "main_checkpoint_peak_bytes": 1423765504,
+  "final_verifier_peak_bytes": 2148003840,
+  "overall_observed_peak_bytes": 2148003840,
+  "verified_limits": {
+    "memory.max": 3221225472,
+    "memory.high": 2147483648,
+    "memory.swap.max": 0,
+    "pids.max": 128
+  },
+  "final_memory_events": {
+    "low": 0,
+    "high": 44,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "sock_throttled": 0
+  },
+  "no_oom_observed": true,
+  "performance_rows_qualified": 31,
+  "full_spec_complete": false,
+  "universal_target_established": false,
+  "next_workspace_policy": "Create a fresh workspace; leave the sealed checkpoint untouched."
+}

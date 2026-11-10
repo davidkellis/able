@@ -1,0 +1,215 @@
+{
+  "workspace": "/var/tmp/able-graal-generic-tail-cg84cxqc",
+  "compiler_sha256": "109a304c723f6bfd03d9c877f64fadbbd4e5ae21a6d3cbe8aeaf3dbc2e93d438",
+  "source": "/var/tmp/able-graal-generic-tail-cg84cxqc/source8.json",
+  "source_sha256": "00e9f216567204d48bf0c981b2831626f56f6fdff7e70a1b63637d99af797579",
+  "live_and_frozen_inputs": 5883,
+  "cold_build_identical": true,
+  "parent_seal_unchanged": true,
+  "jvm": {
+    "roots": 1462,
+    "root_passes": 1462,
+    "pass_events": 3866,
+    "leaf_passes": 3615,
+    "skips": 2,
+    "max_test_seconds": 53.48,
+    "all_pass": true,
+    "event_occurrences": 3892
+  },
+  "older_jvm_ids_and_statuses_preserved": true,
+  "reused_unaffected_root_proof": "/var/tmp/able-graal-generic-tail-cg84cxqc/unaffected-root-proof1.json",
+  "frontends": {
+    "roots": 485,
+    "root_passes": 484,
+    "pass_events": 891,
+    "leaf_passes": 840,
+    "skips": 1,
+    "max_test_seconds": 0.03,
+    "all_pass": true,
+    "event_occurrences": 892
+  },
+  "go_exec_fixtures": {
+    "treewalker": {
+      "roots": 2,
+      "root_passes": 2,
+      "pass_events": 1050,
+      "leaf_passes": 1048,
+      "skips": 0,
+      "max_test_seconds": 22.5,
+      "all_pass": true,
+      "event_occurrences": 1060
+    },
+    "bytecode": {
+      "roots": 2,
+      "root_passes": 2,
+      "pass_events": 1050,
+      "leaf_passes": 1048,
+      "skips": 0,
+      "max_test_seconds": 22.45,
+      "all_pass": true,
+      "event_occurrences": 1060
+    }
+  },
+  "strict_diagnostics": 10,
+  "compatibility_corpus": {
+    "counts": {
+      "pass": 505,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "total": 524,
+    "runs_per_fixture": 2,
+    "prior_sources_and_oracles_unchanged": true,
+    "status_changes": [],
+    "headings": 227,
+    "normative_review_complete": false
+  },
+  "vet_pass": true,
+  "wrapper_preexisting_failures": [
+    "FAIL: test_checked_artifacts_are_current (__main__.BytecodeNativeHotTierBudgetTests.test_checked_artifacts_are_current)",
+    "FAIL: test_current_design_does_not_admit_a_prototype (__main__.BytecodeNativeHotTierBudgetTests.test_current_design_does_not_admit_a_prototype)",
+    "FAIL: test_three_family_reach_without_backend_does_not_admit (__main__.BytecodeNativeHotTierBudgetTests.test_three_family_reach_without_backend_does_not_admit)"
+  ],
+  "performance": [
+    {"name":"uncontextualized_results","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/uncontextualized_results","iterations":100000,"expected_checksum":2500000000,"ratio":0.18212653500513776,"interval":[0.14460927558342276,0.22834348387682393],"max_cohort":0.22467530656353416,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"eager_operator_returns","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/eager_operator_returns","iterations":100000,"expected_checksum":5000050000,"ratio":0.07891612636869821,"interval":[0.07184803260937375,0.08600376295417217],"max_cohort":0.08844470234725152,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"call_operand_returns","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/call_operand_returns","iterations":100000,"expected_checksum":5000050000,"ratio":0.07751955838353225,"interval":[0.07381673103709649,0.08126279828202404],"max_cohort":0.08212297810985449,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"open_callable_spawn","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/open_callable_spawn","iterations":100,"expected_checksum":5050,"ratio":0.06124932665663118,"interval":[0.05462383203412735,0.06801852159058355],"max_cohort":0.06724298709828125,"warmups":{"go":100,"trial":200000},"samples":1000,"qualified":true},
+    {"name":"foreign_provider","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/foreign_provider","iterations":100000,"expected_checksum":2500000000,"ratio":0.20300257682503958,"interval":[0.19728833108783014,0.20882693546833905],"max_cohort":0.2112433685514666,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"foreign_mixed","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/foreign_mixed","iterations":100000,"expected_checksum":2500000000,"ratio":0.16239168896064032,"interval":[0.15494988475142552,0.1699727711788283],"max_cohort":0.1698373765240189,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"dynamic_generic_exports","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/dynamic_generic_exports","iterations":100000,"expected_checksum":2500000000,"ratio":0.20433696836961504,"interval":[0.1930299453449214,0.21570188830069176],"max_cohort":0.21720948894255118,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"dynamic_generic_open","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/dynamic_generic_open","iterations":100000,"expected_checksum":2500000000,"ratio":0.21558663312623305,"interval":[0.20501940895838824,0.2265480268853595],"max_cohort":0.22518683870731043,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"imported_spawn_call","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/imported_spawn_call","iterations":128,"expected_checksum":8256,"ratio":0.0006609270150721139,"interval":[0.000465162519656617,0.0008713444103044203],"max_cohort":0.000937070744990389,"warmups":{"go":100,"trial":200000},"samples":1000,"qualified":true},
+    {"name":"imported_spawn_generic","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/imported_spawn_generic","iterations":100000,"expected_checksum":4999950000,"ratio":0.15885608049695338,"interval":[0.13663395968168823,0.18151201840108266],"max_cohort":0.1897117107603527,"warmups":{"go":100,"trial":200000},"samples":1000,"qualified":true},
+    {"name":"imported_spawn_open","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/imported_spawn_open","iterations":100000,"expected_checksum":4999950000,"ratio":0.14562890401917397,"interval":[0.12869733937381142,0.16337925457467242],"max_cohort":0.16836533676899415,"warmups":{"go":100,"trial":400000},"samples":1000,"qualified":true},
+    {"name":"dynamic_concrete_overloads","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/dynamic_concrete_overloads","iterations":100000,"expected_checksum":2500000000,"ratio":0.20184679757980256,"interval":[0.1921008765625836,0.21212125365516707],"max_cohort":0.21255714995605704,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"dynamic_concrete_open","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/dynamic_concrete_open","iterations":100000,"expected_checksum":2500000000,"ratio":0.22167152698385686,"interval":[0.21394156052408345,0.2295093751701581],"max_cohort":0.2298411635036239,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"dynamic_concrete_spawn","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/dynamic_concrete_spawn","iterations":128,"expected_checksum":8256,"ratio":0.000444164192215077,"interval":[0.0002658558742695337,0.0006957921917247805],"max_cohort":0.0007686324464941409,"warmups":{"go":100,"trial":200000},"samples":1000,"qualified":true},
+    {"name":"retained_generic_call","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/retained_generic_call","iterations":100000,"expected_checksum":2500000000,"ratio":0.1983184226604066,"interval":[0.14457208149255485,0.26980258326767226],"max_cohort":0.2607385112059519,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"retained_overloaded_call","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/retained_overloaded_call","iterations":100000,"expected_checksum":2500000000,"ratio":0.22722020763428627,"interval":[0.20612693327181347,0.2482647381023887],"max_cohort":0.2546841975063385,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"retained_spawn_call","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/retained_spawn_call","iterations":128,"expected_checksum":8256,"ratio":0.0006379583964462406,"interval":[0.0005782527051605489,0.0007033512030333157],"max_cohort":0.0007031972437808808,"warmups":{"go":100,"trial":200000},"samples":1000,"qualified":true},
+    {"name":"generic_member_spawn","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/generic_member_spawn","iterations":128,"expected_checksum":8256,"ratio":0.007146392869144478,"interval":[0.0037345741955002575,0.011089222940535626],"max_cohort":0.010800876175893969,"warmups":{"go":100,"trial":200000},"samples":1000,"qualified":true},
+    {"name":"generic_member_typed","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/generic_member_typed","iterations":128,"expected_checksum":8256,"ratio":0.005789741269977849,"interval":[0.005692744046013843,0.005890181517556003],"max_cohort":0.005853736946684102,"warmups":{"go":100,"trial":200000},"samples":1000,"qualified":true},
+    {"name":"generic_member_worker","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/generic_member_worker","iterations":100000,"expected_checksum":4999950000,"ratio":0.14522118004686177,"interval":[0.14160101137383044,0.14888765488702402],"max_cohort":0.14929553534706066,"warmups":{"go":100,"trial":400000},"samples":1000,"qualified":true},
+    {"name":"dynamic_method_call","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/dynamic_method_call","iterations":100000,"expected_checksum":2500000000,"ratio":0.21672021331360727,"interval":[0.20675396879684527,0.22695703224606445],"max_cohort":0.22748409514473497,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"dynamic_method_bound","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/dynamic_method_bound","iterations":100000,"expected_checksum":2500000000,"ratio":0.1940373062356702,"interval":[0.1718509230997747,0.21887086061207242],"max_cohort":0.2133287389113748,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"dynamic_method_worker","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/dynamic_method_worker","iterations":100000,"expected_checksum":4999950000,"ratio":0.22870324825052396,"interval":[0.22017731334453633,0.23740878109607533],"max_cohort":0.23812192351592754,"warmups":{"go":100,"trial":800000},"samples":1000,"qualified":true},
+    {"name":"dynamic_array_call","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/dynamic_array_call","iterations":100000,"expected_checksum":4999950000,"ratio":0.7723034106894996,"interval":[0.7573399343760626,0.7874992268753144],"max_cohort":0.78678836187707,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"dynamic_array_bound","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/dynamic_array_bound","iterations":100000,"expected_checksum":4999950000,"ratio":0.7913660511609923,"interval":[0.7503471860756811,0.834462699375588],"max_cohort":0.8327509655343792,"warmups":{"go":100,"trial":20000},"samples":10000,"qualified":true},
+    {"name":"definition_factory","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/definition_factory","iterations":100000,"expected_checksum":4999950000,"ratio":0.13760279299738465,"interval":[0.11073781480878718,0.16439353349503616],"max_cohort":0.17251303316018046,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"canonical_array_completion","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/canonical_array_completion","iterations":10000,"expected_checksum":49995000,"ratio":0.07741389542567031,"interval":[0.05680360258488435,0.104605791021875],"max_cohort":0.10643679513887735,"warmups":{"go":100,"trial":400000},"samples":1000,"qualified":true},
+    {"name":"scoped_generic_call","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/scoped_generic_call","iterations":100000,"expected_checksum":4999950000,"ratio":0.6289215435829534,"interval":[0.6129740004946787,0.6453916017657737],"max_cohort":0.6445460409098387,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"scoped_generic_bound","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/scoped_generic_bound","iterations":100000,"expected_checksum":4999950000,"ratio":0.6450624093034163,"interval":[0.5961643620473785,0.6971030187641459],"max_cohort":0.683854705762293,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"nullable_tail_call","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/nullable_tail_call","iterations":100000,"expected_checksum":4999950000,"ratio":0.13938227845195858,"interval":[0.13372145547977396,0.14526989397905468],"max_cohort":0.14484089410148224,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true},
+    {"name":"explicit_nullable_tail_call","directory":"/var/tmp/able-graal-generic-tail-cg84cxqc/qualification1/explicit_nullable_tail_call","iterations":100000,"expected_checksum":4999950000,"ratio":0.14069808357870187,"interval":[0.13205931494091805,0.14927523307902374],"max_cohort":0.14866483837716502,"warmups":{"go":100,"trial":20000},"samples":1000,"qualified":true}
+  ],
+  "raw_cohort_streams_verified": 310,
+  "checksum_values_verified": 19415500,
+  "full_spec_complete": false,
+  "universal_target_established": false,
+  "audit": "/var/tmp/able-graal-generic-tail-cg84cxqc/audit1.json",
+  "audit_sha256": "3b1cc841b38ee1adba48136fb3d0dc8785b768ccf86414fea7f2b1cfd9165569",
+  "selected_compiler": "/var/tmp/able-graal-generic-tail-cg84cxqc/compiler2",
+  "resources": {
+    "verified_limits": {
+      "memory.max": 3221225472,
+      "memory.high": 2147483648,
+      "memory.swap.max": 0,
+      "pids.max": 128
+    },
+    "no_oom_observed": true,
+    "max_observed_bytes": 1423765504,
+    "min_host_available_bytes": 40600182784,
+    "resource_reports": 138,
+    "counters_unobserved": [
+      "able-graal-bounded-grammar-generate2-4176145.scope",
+      "able-graal-bounded-coverage1-45391.scope",
+      "able-graal-bounded-strict-diagnostics1-73904.scope",
+      "able-graal-bounded-grammar-reproduce1-194454.scope"
+    ]
+  },
+  "cleanup": {
+    "report": "/var/tmp/able-graal-generic-tail-cg84cxqc/cleanup1.json",
+    "sha256": "55e835929d7316c7ac0671e11936adf5241e932b4faf0d42d39b6301c5e83633",
+    "logical_reclaimed_bytes": 5844428912,
+    "allocated_reclaimed_bytes": 5882355712,
+    "compressed_files": 506,
+    "verified_archives": 9
+  },
+  "failed_attempts": [
+    {
+      "label": "conformance1-resources.json",
+      "exit": 1
+    },
+    {
+      "label": "explicit-conversion1-resources.json",
+      "exit": 1
+    },
+    {
+      "label": "explicit-focus1-resources.json",
+      "exit": 1
+    },
+    {
+      "label": "frontends1-resources.json",
+      "exit": 1
+    },
+    {
+      "label": "grammar-check4-resources.json",
+      "exit": 1
+    },
+    {
+      "label": "grammar-corpus1-resources.json",
+      "exit": 1
+    },
+    {
+      "label": "grammar-corpus3-resources.json",
+      "exit": 1
+    },
+    {
+      "label": "grammar-generate2-resources.json",
+      "exit": 1
+    },
+    {
+      "label": "grammar-rebuild4-resources.json",
+      "exit": 1
+    },
+    {
+      "label": "grammar-reproduce1-resources.json",
+      "exit": 1
+    },
+    {
+      "label": "jvm-full1-1-resources.json",
+      "exit": 1
+    },
+    {
+      "label": "jvm-full2-3-resources.json",
+      "exit": 1
+    },
+    {
+      "label": "jvm-full3-4-resources.json",
+      "exit": 1
+    },
+    {
+      "label": "wrapper1-resources.json",
+      "exit": 1
+    }
+  ],
+  "remaining_gaps": [
+    "Full 227-section normative acceptance",
+    "Opaque polymorphic schemes and lexical generic callable captures",
+    "Foreign executable and constructor graphs",
+    "Go nullable omission and native slot error/rescue boundaries",
+    "Broader concurrent, IO and longer-lived native-Go comparisons",
+    "Explicit !void generic Error admission without broader coercion changes",
+    "Existing union/void, inferred propagation and nil/void Error design questions"
+  ],
+  "seal": "/var/tmp/able-graal-generic-tail-cg84cxqc/sealed-evidence1.json",
+  "final_verification": "/var/tmp/able-graal-generic-tail-audit-jeskueyd/verification1.json",
+  "next_workspace_policy": "Create a fresh workspace; leave this sealed checkpoint read-only.",
+  "independent_statistics_and_jit_binding": {
+    "report": "/var/tmp/able-graal-generic-tail-cg84cxqc/statistics-and-jit-binding1.json",
+    "sha256": "033bef5649523c2e8e384b2abb4a47108c72356d175b6f5a65f3ee987db77bfb",
+    "statistics_tables": 31,
+    "jit_logs": 155
+  }
+}

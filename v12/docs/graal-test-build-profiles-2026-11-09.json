@@ -1,0 +1,90 @@
+{
+  "date": "2026-11-09",
+  "increment": "Graal v12 section 17.1 test build profiles",
+  "workspace": "/var/tmp/able-graal-test-profile-l9wlm3a9",
+  "compiler_sha256": "2c03417de6e6ecddd4d454132006793297ea1648c0de4719d07dd412d7592058",
+  "source_manifest_sha256": "be3a5b6095d70168196fe00b551914fb3b614cd115eaf9a93f7ada40ec115861",
+  "source_inputs": 6158,
+  "changed_source_paths": 10,
+  "jvm_roots": 216,
+  "jvm_subtests": 108,
+  "max_root_seconds": 18.22,
+  "actual_jvm_roots": 14,
+  "corpus": {
+    "total": 559,
+    "statuses": {
+      "pass": 540,
+      "compile_error": 9,
+      "diagnostic_unverified": 10
+    },
+    "source_oracle_outcomes_preserved": true
+  },
+  "strict_diagnostics": 10,
+  "original_wrapper": {
+    "exit": 1,
+    "failure_labels": [
+      "test_checked_artifacts_are_current",
+      "test_current_design_does_not_admit_a_prototype",
+      "test_three_family_reach_without_backend_does_not_admit"
+    ],
+    "matches_inherited_three_labels": true,
+    "command": [
+      "/home/david/sync/projects/able/run_all_tests.sh"
+    ],
+    "script_sha256": "50a5a3e45e3e62313d003ba3268f0598961228a2056e28638c087ea93d32beda",
+    "scope": "Original wrapper stops before Go suites on the existing budget/admission labels; targeted runtime and official fixture harness results are separate."
+  },
+  "performance": {
+    "workload": "pipe_stream",
+    "native_go": "Standalone handwritten Go; ordinary go build; no Able runtime",
+    "mean_ns": {
+      "go": 100462.6915,
+      "trial": 158023.37875
+    },
+    "review": {
+      "ratio_of_means": 1.572955854462649,
+      "paired_cohort_ratios": [
+        1.5549984114955078,
+        1.5484687186739459,
+        1.5594968968954708,
+        1.601926627357466,
+        1.5998120089001622
+      ],
+      "paired_descriptive_95pct_interval": [
+        1.5408981989724875,
+        1.6049828663565335
+      ],
+      "all_timed_phases_jit_clean": true,
+      "target_qualified": false
+    },
+    "warmups_by_implementation": {
+      "go": 100,
+      "trial": 320000
+    },
+    "raw": "/var/tmp/able-graal-test-profile-l9wlm3a9/qualification/primary.json",
+    "raw_sha256": "642d2ee26a604d96919c03fcceb9dbd95340294e69d768882e729485078ce6f7",
+    "timing_transferred_to_actual_binary": false
+  },
+  "resource_limits": {
+    "memory_max": 3221225472,
+    "memory_high": 2147483648,
+    "memory_swap_max": 0,
+    "pids_max": 128,
+    "host_reserve": 8589934592,
+    "serial": true,
+    "peak_observed_before_seal_audit": 1170739200,
+    "oom_observed": false,
+    "short_scopes_without_final_cgroup_sample": [
+      "able-graal-bounded-strict-diagnostics-1240468.scope"
+    ]
+  },
+  "remaining": [
+    "Section 17.2 Graal test command and canonical harness/reporters integration",
+    "Full normative acceptance including consumer generic and callable/nominal ownership graphs",
+    "Concurrent/IO workloads above 1.02x native Go",
+    "General void-union coercion, inferred/top-level propagation, nil/void implementing Error"
+  ],
+  "full_v12_complete": false,
+  "performance_target_complete": false,
+  "parent_seal_sha256": "68d56d23cac14bb31a6e00fa1c6459065d4acb255acae52da1accaa2fe154581"
+}

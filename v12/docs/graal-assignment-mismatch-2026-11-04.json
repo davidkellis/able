@@ -1,0 +1,370 @@
+{
+  "schema": 1,
+  "date": "2026-11-04",
+  "correction": "Open nominal field assignment mismatch returns Error without changing storage; operand and invocation exceptions remain raised",
+  "compiler": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/compiler1",
+  "compiler_sha256": "dd21dc7fbabfb0d78b4eeda6b14b58c684acc37bd721cd0974d0cbd72eee8562",
+  "cold_compiler": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/compiler-cold3",
+  "cold_compiler_sha256": "dd21dc7fbabfb0d78b4eeda6b14b58c684acc37bd721cd0974d0cbd72eee8562",
+  "raw_evidence_root": "/var/tmp/able-graal-assignment-failures-eu0ymqjo",
+  "source_manifest": {
+    "path": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/source5.json",
+    "sha256": "f48425cc9defc67fd8385b12e7a4a2d82556d9e7146624c7c96d93836ab82b63",
+    "inputs": 5543,
+    "guard": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/source-guard1.json",
+    "additional_inventory": "Module manifests, embedded kernel, interpreter testdata and tree-sitter C/header inputs now accompany the preceding source scope."
+  },
+  "spec_sha256": "085e97b23d2e430f5f08d0a393e18027b4f29dee942c7807e86269ea0232402f",
+  "validation": {
+    "jvm": {
+      "files": [
+        "/var/tmp/able-graal-assignment-failures-eu0ymqjo/jvm1-0.jsonl",
+        "/var/tmp/able-graal-assignment-failures-eu0ymqjo/jvm1-1.jsonl",
+        "/var/tmp/able-graal-assignment-failures-eu0ymqjo/jvm1-2.jsonl",
+        "/var/tmp/able-graal-assignment-failures-eu0ymqjo/jvm1-3.jsonl"
+      ],
+      "counts": {
+        "pass": 2900,
+        "skip": 2
+      },
+      "max_leaf_seconds": 26.68,
+      "failures": [],
+      "roots": 1282,
+      "leaves_over_one_minute": []
+    },
+    "go_tree": {
+      "files": [
+        "/var/tmp/able-graal-assignment-failures-eu0ymqjo/go-tree1.jsonl"
+      ],
+      "counts": {
+        "pass": 3226,
+        "skip": 3
+      },
+      "max_leaf_seconds": 43,
+      "failures": [],
+      "roots": 1685,
+      "leaves_over_one_minute": []
+    },
+    "go_bytecode": {
+      "files": [
+        "/var/tmp/able-graal-assignment-failures-eu0ymqjo/go-bytecode1.jsonl"
+      ],
+      "counts": {
+        "pass": 3226,
+        "skip": 3
+      },
+      "max_leaf_seconds": 28.21,
+      "failures": [],
+      "roots": 1685,
+      "leaves_over_one_minute": []
+    },
+    "frontends": {
+      "files": [
+        "/var/tmp/able-graal-assignment-failures-eu0ymqjo/frontends2.jsonl"
+      ],
+      "counts": {
+        "pass": 828,
+        "skip": 1
+      },
+      "max_leaf_seconds": 0.02,
+      "failures": [],
+      "roots": 476,
+      "leaves_over_one_minute": []
+    },
+    "go_compiler_affected": {
+      "files": [
+        "/var/tmp/able-graal-assignment-failures-eu0ymqjo/go-compiler-affected2.jsonl"
+      ],
+      "counts": {
+        "pass": 50
+      },
+      "max_leaf_seconds": 2.52,
+      "failures": [],
+      "roots": 44,
+      "leaves_over_one_minute": []
+    }
+  },
+  "corpus": {
+    "report": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/conformance1.json",
+    "fixtures": 500,
+    "counts": {
+      "pass": 481,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "numbered_headings": 227,
+    "normative_review_complete": false
+  },
+  "checksums": {
+    "report": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/checksum-report2.json",
+    "workloads": 125,
+    "checksums": {
+      "warmup": 250,
+      "sample": 1250
+    },
+    "preceding_inputs_unchanged": 326,
+    "total_inputs": 330,
+    "accepted_performance_evidence": false
+  },
+  "root_wrapper": {
+    "log": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/root-wrapper1.log",
+    "historical_spec_fingerprint_failures": 3,
+    "historical_evidence_rebased": false
+  },
+  "native_go_compiler": {
+    "affected_tests": 50,
+    "affected_report": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/go-compiler-affected2.jsonl",
+    "full_audit_repeated": false,
+    "known_prior_failures": 4,
+    "prior_record": "v12/docs/graal-completion-void-2026-11-04.json"
+  },
+  "before": {
+    "compiler": "/var/tmp/able-graal-open-futures-z8k83sj9/compiler2",
+    "source": "/home/david/sync/projects/able/v12/fixtures/exec/05_03_dynamic_field_assignment_failures/main.able",
+    "jar": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/before.jar",
+    "exit": 1,
+    "stdout": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/before-stdout.log",
+    "stderr": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/before-stderr.log"
+  },
+  "performance": {
+    "policy": "Normal host activity, as requested; all windows and cohorts retained. Initial warmup excluded and checksummed; whole-phase JIT review including the harness retained.",
+    "windows": [
+      {
+        "name": "dynamic_field_writes",
+        "report": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/qualification1/timing1-dynamic_field_writes/primary.json",
+        "review": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/qualification1/timing1-dynamic_field_writes/review-normal1.json",
+        "iterations": 10000,
+        "warmups_by_implementation": {
+          "go": 100,
+          "trial": 20000
+        },
+        "samples_per_cohort": 100,
+        "cohorts": 5,
+        "mean_ns": {
+          "go": 55444.956,
+          "trial": 8090.698
+        },
+        "ratio_of_means": 0.14592306647335063,
+        "paired_cohort_ratios": [
+          0.08423856384337311,
+          0.09932120690079788,
+          0.34194512559436385,
+          0.13089110515471003,
+          0.311018274452456
+        ],
+        "paired_ratio_mean": 0.19348285518914018,
+        "paired_ratio_descriptive_95pct_t_interval": [
+          0.04068491392877141,
+          0.34628079644950893
+        ],
+        "jit_clean": false,
+        "jit_clean_phases": 3,
+        "qualified": false,
+        "checksums": {
+          "warmup": 100500,
+          "sample": 1000
+        }
+      },
+      {
+        "name": "dynamic_future_handles",
+        "report": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/qualification1/timing1-dynamic_future_handles/primary.json",
+        "review": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/qualification1/timing1-dynamic_future_handles/review-normal1.json",
+        "iterations": 10000,
+        "warmups_by_implementation": {
+          "go": 100,
+          "trial": 200000
+        },
+        "samples_per_cohort": 100,
+        "cohorts": 5,
+        "mean_ns": {
+          "go": 113798.528,
+          "trial": 31954.832
+        },
+        "ratio_of_means": 0.2808018043959233,
+        "paired_cohort_ratios": [
+          0.2152761342873148,
+          0.3848412183545713,
+          0.278688775903802,
+          0.28620023659299565,
+          0.27783741023638103
+        ],
+        "paired_ratio_mean": 0.28856875507501295,
+        "paired_ratio_descriptive_95pct_t_interval": [
+          0.21289195455959942,
+          0.3642455555904265
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": 5,
+        "qualified": true,
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 1000
+        }
+      },
+      {
+        "name": "dynamic_result_propagation",
+        "report": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/qualification1/timing1-dynamic_result_propagation/primary.json",
+        "review": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/qualification1/timing1-dynamic_result_propagation/review-normal1.json",
+        "iterations": 64,
+        "warmups_by_implementation": {
+          "go": 100,
+          "trial": 200000
+        },
+        "samples_per_cohort": 10000,
+        "cohorts": 5,
+        "mean_ns": {
+          "go": 300.18972,
+          "trial": 211.86798
+        },
+        "ratio_of_means": 0.7057802645606918,
+        "paired_cohort_ratios": [
+          6.556995782379829,
+          0.10352231708630721,
+          0.4838540116679375,
+          0.6806251648303815,
+          1.1265464205721798
+        ],
+        "paired_ratio_mean": 1.790308739307327,
+        "paired_ratio_descriptive_95pct_t_interval": [
+          -1.549822563715399,
+          5.1304400423300525
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": 5,
+        "qualified": false,
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 100000
+        }
+      },
+      {
+        "name": "wrapped_await",
+        "report": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/qualification1/timing1-wrapped_await/primary.json",
+        "review": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/qualification1/timing1-wrapped_await/review-normal1.json",
+        "iterations": 1000,
+        "warmups_by_implementation": {
+          "go": 100,
+          "trial": 50000
+        },
+        "samples_per_cohort": 10000,
+        "cohorts": 5,
+        "mean_ns": {
+          "go": 109297.40272,
+          "trial": 66196.50222
+        },
+        "ratio_of_means": 0.6056548515574826,
+        "paired_cohort_ratios": [
+          0.5565985275430646,
+          0.7166618074665873,
+          0.5118740465466509,
+          0.4979982444686416,
+          0.844633222591543
+        ],
+        "paired_ratio_mean": 0.6255531697232974,
+        "paired_ratio_descriptive_95pct_t_interval": [
+          0.4390504444922701,
+          0.8120558949543248
+        ],
+        "jit_clean": false,
+        "jit_clean_phases": 4,
+        "qualified": false,
+        "checksums": {
+          "warmup": 250500,
+          "sample": 100000
+        }
+      },
+      {
+        "name": "dynamic_assignment_failures",
+        "report": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/qualification2/timing1-dynamic_assignment_failures/primary.json",
+        "review": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/qualification2/timing1-dynamic_assignment_failures/review-normal1.json",
+        "iterations": 10000,
+        "warmups_by_implementation": {
+          "go": 100,
+          "trial": 20000
+        },
+        "samples_per_cohort": 100,
+        "cohorts": 5,
+        "mean_ns": {
+          "go": 44333.776,
+          "trial": 9030.402
+        },
+        "ratio_of_means": 0.2036912443460715,
+        "paired_cohort_ratios": [
+          0.3561101145413459,
+          0.1639226427279616,
+          0.29126460769312745,
+          0.11810526530982995,
+          0.33776460739969477
+        ],
+        "paired_ratio_mean": 0.25343344753439195,
+        "paired_ratio_descriptive_95pct_t_interval": [
+          0.1211345414886362,
+          0.3857323535801477
+        ],
+        "jit_clean": true,
+        "jit_clean_phases": 5,
+        "qualified": true,
+        "checksums": {
+          "warmup": 100500,
+          "sample": 1000
+        }
+      }
+    ],
+    "qualified_windows": 2,
+    "valid_windows": 5,
+    "jit_clean_phases": 22,
+    "total_phases": 25,
+    "checksums": {
+      "warmup": 2452500,
+      "sample": 203000
+    },
+    "compiled_guest_before_samples": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/compiled-before1.json",
+    "prior_qualifications_transfer": false
+  },
+  "retained_experiments": {
+    "known_field_reproducer": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/known-field-draft.able",
+    "known_field_jvm_result": "raised; storage remains 7",
+    "known_field_go_control": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/known-field-go-draft1.jsonl",
+    "broad_variant": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/known-fields-overlay.json",
+    "broad_variant_context_regression": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/known-field-focus2.jsonl",
+    "control_context_pass": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/known-field-control2.jsonl",
+    "refined_variant": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/refutable-known-fields-overlay.json",
+    "refined_focused_pass": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/refutable-known-field-focus1.jsonl",
+    "selected": false,
+    "remaining_proof": "Known-field conversion order, operand prefixes, Future observation and general contextual inference require dedicated staged lowering and full validation."
+  },
+  "driver_corrections": [
+    "Incomplete draft source inventories lacked module/embedded/parser C inputs; source5 and the cold byte-identical build include them.",
+    "A nonexistent namespace test path was replaced by the actual internal/dynpackage suite.",
+    "The first added polling checksum command kept an extra script argument; it never ran guest code. The corrected command passes and the original log/report remain.",
+    "Two aggregate parent timings were initially misclassified as leaf timings. Correct ancestry yields a 26.68s JVM maximum; the unnecessary unchanged replays also pass.",
+    "Initial known-field trial sources incorrectly put struct declarations inside the generated function. Corrected sources and original failures remain separately recorded."
+  ],
+  "remaining": [
+    "Checked known-field and local assignment projections still need returned mismatch handling; ordinary argument/return/cast boundary errors remain raised.",
+    "Contextual/open spawn and generic/callable/constructor inference.",
+    "Nine corpus compilation failures, ten diagnostic cases and complete normative review.",
+    "Dynamic generic exports, repeated eval ownership/reuse and broader native concurrent/IO applications.",
+    "Three current timing windows remain unqualified; most checksum and application workloads lack current-compiler qualification.",
+    "Qualified dynamic headers, general union-with-void coercion, inferred/top-level propagation and user nil/void Error implementations remain open."
+  ],
+  "full_spec_conformance_established": false,
+  "universal_warmed_target_established": false,
+  "sealed_evidence": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/sealed-evidence1.json",
+  "cleanup": {
+    "scope": "only this checkpoint private inactive rebuildable files",
+    "directories": [
+      "go-cache",
+      "cold-go-cache",
+      "extern-cache",
+      "tmp"
+    ],
+    "files": 19224,
+    "logical_bytes_removed": 2877170377,
+    "allocated_bytes_removed": 2944663552,
+    "filesystem_free_delta_bytes": 442740736,
+    "own_env_active_processes": [],
+    "retained": "source snapshots, compilers, testmains, failure drafts, runtime classes, logs, profiles, qualification artifacts and checksums",
+    "inventory": "/var/tmp/able-graal-assignment-failures-eu0ymqjo/cleanup-inventory1.json.gz"
+  }
+}

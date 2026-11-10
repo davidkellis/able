@@ -1,0 +1,345 @@
+{
+  "schema": 1,
+  "selected_source": "/var/tmp/able-graal-array-iteration-hqkdbleu/source8.json",
+  "source_sha256": "d67071fa06f3acd6866d71158403f451f76aea54efac0b923f82bb3d6bde5099",
+  "source_inputs": 6081,
+  "actual_source_files": 6079,
+  "changed_actual_paths": [
+    "/home/david/sync/projects/able/v12/fixtures/exec/coverage-index.json",
+    "/home/david/sync/projects/able/v12/fixtures/exec/08_18_array_iteration_protocol/main.able",
+    "/home/david/sync/projects/able/v12/fixtures/exec/08_18_array_iteration_protocol/manifest.json",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/callable_specificity.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/generator_protocol.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_for.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_match.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_result.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/pattern_outcome.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/pattern_residual.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/array_iteration_protocol_test.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/pattern_residual_union.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/pattern_residual_union_test.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/inherited_callable_identity.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/inherited_callable_identity_test.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/pkg/interpreter/bytecode_vm_controlflow.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/pkg/interpreter/eval_statements.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/pkg/interpreter/interpreter_array_members.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/pkg/interpreter/interpreter_patterns.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/pkg/interpreter/array_for_protocol_test.go"
+  ],
+  "selected_compiler": {
+    "path": "/var/tmp/able-graal-array-iteration-hqkdbleu/compiler8",
+    "sha256": "2cdf069bac2a543c5651aaf11b903c81e640479e67417f4ed84a8038a02c925d"
+  },
+  "timed_compiler": {
+    "path": "/var/tmp/able-graal-array-iteration-hqkdbleu/compiler8",
+    "sha256": "2cdf069bac2a543c5651aaf11b903c81e640479e67417f4ed84a8038a02c925d"
+  },
+  "earlier_class_comparison": {
+    "path": "/var/tmp/able-graal-array-iteration-hqkdbleu/qualification-pipe6/source8-artifact-identity.json",
+    "sha256": "5b4322b94d373f86485de8cbbf99d59c06ee8f7d6cffeabf6b1a417d58d3a98e",
+    "classes": 628,
+    "normalization": "Only the exact UTF8 constant for embedded compiler6 path is replaced by compiler8 path, including its length. All emitted class names and other bytes must be identical. This unexecuted dynamic-recompilation reference does not affect the timed static pipe workload. No other workload timing transfers.",
+    "used_for_timing_transfer": false,
+    "resource_comparison": "/var/tmp/able-graal-array-iteration-hqkdbleu/qualification-pipe6/source8-resource-identity.json"
+  },
+  "validation": {
+    "complete": true,
+    "units": {
+      "jvm": {
+        "roots": 499,
+        "subtests": 655,
+        "max_root_seconds": 52.84,
+        "skips": [],
+        "source_checkpoint": "source8",
+        "scope": "Fresh affected JVM roots on source8; Go reference roots on identical source7 reference inputs. Not an entire repository unit suite."
+      },
+      "go": {
+        "roots": 462,
+        "subtests": 91,
+        "max_root_seconds": 7.05,
+        "skips": [],
+        "source_checkpoint": "source7",
+        "scope": "Fresh affected JVM roots on source8; Go reference roots on identical source7 reference inputs. Not an entire repository unit suite."
+      }
+    },
+    "go_compiler_parity": {
+      "applicable_comparisons": 106,
+      "fresh_root_invocations": 18,
+      "explicit_child_passes": 107,
+      "max_root_seconds": 11.32,
+      "excluded_inherited_semantic_controls": [
+        "error",
+        "patternmiss"
+      ]
+    },
+    "exec_fixture_modes": {
+      "treewalker": {
+        "fixtures_per_harness": 549,
+        "explicit_passes": 1098,
+        "max_root_seconds": 12.76,
+        "source_checkpoint": "source7, byte-identical reference/fixture inputs to source8"
+      },
+      "bytecode": {
+        "fixtures_per_harness": 549,
+        "explicit_passes": 1098,
+        "max_root_seconds": 12.66,
+        "source_checkpoint": "source7, byte-identical reference/fixture inputs to source8"
+      }
+    },
+    "ast_modes": {
+      "treewalker": {
+        "mode": "treewalker",
+        "fixture_count": 183,
+        "pass_nodes": 237,
+        "scheduler_child_passes": 54,
+        "typecheck_mode": "warn",
+        "max_root_seconds": 0.8
+      },
+      "bytecode": {
+        "mode": "bytecode",
+        "fixture_count": 183,
+        "pass_nodes": 237,
+        "scheduler_child_passes": 54,
+        "typecheck_mode": "warn",
+        "max_root_seconds": 0.82
+      }
+    },
+    "corpus_counts": {
+      "pass": 530,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "previous_548_source_oracle_status_unchanged": true,
+    "source7_indexing_regression_corrected": true,
+    "reference_input_identity": "reference-input-identity8.json",
+    "exact_strict_diagnostics": 10,
+    "identical_selected_compiler_rebuild": true,
+    "pipe_class_payload_identity_verified": true,
+    "timing_transfer_used": false,
+    "direct_selected_artifact_timed": true,
+    "full_v12_complete": false,
+    "application_target_complete": false
+  },
+  "actual_validation": {
+    "path": "/var/tmp/able-graal-array-iteration-hqkdbleu/actual-checks8.json",
+    "sha256": "88aa216c5b0f84267f56aed819b1a93c20e5506eb6a3b2900236439cce23a1f5",
+    "roots": 12,
+    "wrapper_failures": [
+      [
+        "test_checked_artifacts_are_current",
+        "__main__.BytecodeNativeHotTierBudgetTests.test_checked_artifacts_are_current"
+      ],
+      [
+        "test_current_design_does_not_admit_a_prototype",
+        "__main__.BytecodeNativeHotTierBudgetTests.test_current_design_does_not_admit_a_prototype"
+      ],
+      [
+        "test_three_family_reach_without_backend_does_not_admit",
+        "__main__.BytecodeNativeHotTierBudgetTests.test_three_family_reach_without_backend_does_not_admit"
+      ]
+    ]
+  },
+  "performance": {
+    "workload": "Unchanged complete 65536-byte pipe application",
+    "mean_ns": {
+      "go": 108263.53445,
+      "trial": 185732.80875
+    },
+    "native_go_ratio": 1.7155620282818134,
+    "native_review": {
+      "ratio_of_means": 1.7155620282818134,
+      "paired_cohort_ratios": [
+        1.6648596231764787,
+        1.6072192892155872,
+        1.750316840969348,
+        1.7549387108559555,
+        1.8114298938088278
+      ],
+      "paired_descriptive_95pct_interval": [
+        1.6171973434420912,
+        1.8183083997683878
+      ],
+      "all_timed_phases_jit_clean": true,
+      "target_qualified": false
+    },
+    "earlier_prototype_effect": {
+      "ratio_of_means": 1.0791770909703529,
+      "mean_elapsed_change_percent": 7.917709097035286,
+      "paired_ratios": [
+        1.083074103279345,
+        1.0921830420993144,
+        1.1868472187608599,
+        1.0645424226080094,
+        0.9810328509144938
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.9903014117894284,
+        1.1727704432753803
+      ],
+      "cohorts_improved": 1,
+      "cohorts_regressed": 4,
+      "paired_gain_established": false,
+      "paired_regression_established": false,
+      "all_cohorts_retained": true,
+      "interpretation": "The mean is higher; the paired interval spans no change. No established causal elapsed-cost or gain claim follows. Native-Go target remains missed in every cohort."
+    },
+    "checksums": {
+      "warmup": 1600500,
+      "sample": 40000
+    },
+    "raw_review": "/var/tmp/able-graal-array-iteration-hqkdbleu/qualification-pipe8/review8.json",
+    "raw_review_sha256": "ccdedb9181affe760783bd1734b1a913d721d7b631cc293ff3d40126e12ec78c",
+    "jit_proof": "/var/tmp/able-graal-array-iteration-hqkdbleu/qualification-pipe8/graal-compiler-proof8.json",
+    "jit_proof_sha256": "0f48d3d35644320379a3749930241969405f01ac44cd082a2514ff587577862a",
+    "all_cohorts_retained": true,
+    "normal_host_activity_permitted": true,
+    "other_qualifications_transferred": false
+  },
+  "memory": {
+    "reports": 199,
+    "peak_observed_bytes": 1616949248,
+    "missing_final_event_samples": 11,
+    "no_observed_oom": true,
+    "raw_summary": "/var/tmp/able-graal-array-iteration-hqkdbleu/resource-summary8.json"
+  },
+  "cleanup": {
+    "verified_owned_paths": true,
+    "removed": [
+      {
+        "path": "/var/tmp/able-graal-array-iteration-hqkdbleu/tmp",
+        "files": 12080,
+        "logical_bytes": 1098461076,
+        "allocated_bytes": 1137917952
+      },
+      {
+        "path": "/var/tmp/able-graal-array-iteration-hqkdbleu/go-cache",
+        "files": 7088,
+        "logical_bytes": 3285935601,
+        "allocated_bytes": 3311394816
+      },
+      {
+        "path": "/var/tmp/able-graal-array-iteration-hqkdbleu/runtime-cache",
+        "files": 3,
+        "logical_bytes": 389175,
+        "allocated_bytes": 397312
+      },
+      {
+        "path": "/var/tmp/able-graal-array-iteration-hqkdbleu/extern-cache",
+        "files": 80,
+        "logical_bytes": 57675608,
+        "allocated_bytes": 57888768
+      },
+      {
+        "path": "/var/tmp/able-graal-array-iteration-hqkdbleu/stage6/able/v12/interpreters/go/tmp",
+        "files": 13,
+        "logical_bytes": 7367262,
+        "allocated_bytes": 7405568
+      },
+      {
+        "path": "/var/tmp/able-graal-array-iteration-hqkdbleu/stage7/able/v12/interpreters/go/tmp",
+        "files": 0,
+        "logical_bytes": 0,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "/var/tmp/able-graal-array-iteration-hqkdbleu/stage8/able/v12/interpreters/go/tmp",
+        "files": 31,
+        "logical_bytes": 1897111,
+        "allocated_bytes": 1970176
+      }
+    ],
+    "removed_logical_bytes": 4451725833,
+    "removed_allocated_bytes": 4516974592,
+    "observed_immediate_filesystem_free_delta": 1577078784,
+    "scope": "Only this workspace rebuildable caches/tmp and unpinned generated parity scratch. Source snapshots, compilers, JARs, JFR, failed logs, raw timing and preceding evidence remain. Allocated-byte sums and immediate filesystem free delta are separate quantities."
+  },
+  "previous_sealed_evidence": {
+    "parent": "/var/tmp/able-graal-private-reserve-xzg77e90",
+    "seal_sha256": "6ec02ead1f7d1d7ba6cb38ff65de0fce508f3a4603d1e422279f7bbd6da0f9c0",
+    "sealed_files": 37462
+  },
+  "remaining": [
+    "Complete normative v12 and representative native-Go application performance",
+    "Graal Array metadata writes such as array.length = 3",
+    "Go iterator close exception propagation and driver/snapshot preservation",
+    "Optional Go AOT fixture Error.cause resolution gap",
+    "Legacy Go input borrowing marker proof/removal",
+    "General coercion into unions containing void",
+    "Inferred/top-level propagation",
+    "Whether user implementations may make nil/void implement Error"
+  ],
+  "spec_changed": false,
+  "parser_ast_changed": false,
+  "canonical_stdlib_changed": false,
+  "full_v12_complete": false,
+  "application_target_complete": false,
+  "shared_go_cache_cleanup": {
+    "scope": "Only the shared rebuildable Go build cache explicitly identified in the earlier disk-cleanup request.",
+    "cache": "/home/david/.cache/go-build",
+    "active_cache_users": [],
+    "status": "command_failed",
+    "command": [
+      "go",
+      "clean",
+      "-cache"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "go: unlinkat /home/david/.cache/go-build/d5: directory not empty\n",
+    "before_allocated_bytes": 143542480896,
+    "after_allocated_bytes": 2707456,
+    "allocated_cache_reduction_bytes": 143539773440,
+    "observed_immediate_filesystem_free_delta": 38512046080
+  },
+  "measured_artifact": {
+    "path": "/var/tmp/able-graal-array-iteration-hqkdbleu/bench-tmp8/able-graal-link-bench-avobocd7/pipe_stream-trial.jar",
+    "jar_sha256": "940ff0da5358ca51a6b594ec038f9f933aff65a86baaf714814807ef91852edb",
+    "all_entry_hashes": "/var/tmp/able-graal-array-iteration-hqkdbleu/qualification-pipe8/artifact-reach.json",
+    "all_entry_hashes_sha256": "0aab415ab7b8e6afe34169f231d49dcbc7cb8da8c7cf36d0ecba7370dbaebf48",
+    "classes": 628,
+    "resources": 18,
+    "directly_timed": true
+  },
+  "optional_go_aot_fixture_probe": {
+    "path": "/var/tmp/able-graal-array-iteration-hqkdbleu/aot-fixture-probe8b.json",
+    "sha256": "e281e95d85b33cbdbb23bda75523866d697de9424bcdf7cc357894bcde6d79af",
+    "passed": false,
+    "performance_reference": false,
+    "initial_harness_failure": "/var/tmp/able-graal-array-iteration-hqkdbleu/aot-fixture-probe8.json"
+  },
+  "reference_input_identity": {
+    "verified": true,
+    "comparison": "Relative input names and SHA-256; all Go reference runtime/checker/parser/AST/stdlib/fixture inputs are identical between source7 and source8.",
+    "changed": [
+      "able/v12/interpreters/go/cmd/ablegraal/callable_specificity.go",
+      "able/v12/interpreters/go/cmd/ablegraal/inherited_callable_identity.go",
+      "able/v12/interpreters/go/cmd/ablegraal/inherited_callable_identity_test.go"
+    ],
+    "reference_validation_source": "source7",
+    "reference_tests_reused": [
+      "existing7-go-*",
+      "additional7-go-*",
+      "unit7-go-0",
+      "fixtures7-*",
+      "ast-summary7"
+    ],
+    "jvm_tests_must_be_fresh": true,
+    "full_v12_complete": false
+  },
+  "diagnostic_profile": {
+    "path": "/var/tmp/able-graal-array-iteration-hqkdbleu/profile-pipe7.json",
+    "sha256": "aef1bf50ecef83dcdcbf29f3f1cfb7e57cd85ed78a9dbc275fd182a0eb5d4766",
+    "details": "/var/tmp/able-graal-array-iteration-hqkdbleu/profile-details7.json",
+    "details_sha256": "052faa0e78a83a33cf074a5186861e1105fde5e969063410c4c380ba9af474b8",
+    "callers": "/var/tmp/able-graal-array-iteration-hqkdbleu/profile-callers7.json",
+    "callers_sha256": "4b6244aa35276e3919444fcdef197513e34c6ffe3d316038f2e35305c5f5385a",
+    "scope": "Earlier source6 artifact; not final source8 JAR or timing qualification",
+    "warmups": 80000,
+    "profile_calls": 40000,
+    "checksum": 8189175,
+    "qualification": false,
+    "guest_execution_samples": 2150,
+    "guest_native_samples": 260,
+    "allocation_weights_are_not_exact_bytes": true
+  }
+}

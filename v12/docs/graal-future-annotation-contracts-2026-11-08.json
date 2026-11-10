@@ -1,0 +1,527 @@
+{
+  "date": "2026-11-08",
+  "scope": "Checked Future annotations/aliases and actual void cancellation completion; complete primitive /% result fields",
+  "workspace": "/var/tmp/able-graal-future-annotations-0mcyorjc",
+  "verified": true,
+  "source": "/var/tmp/able-graal-future-annotations-0mcyorjc/source5.json",
+  "source_sha256": "bb749e6b59a2eccf4339f80b0e1fff371fb7c43b4f945ef9f10380173d3cef6d",
+  "source_inputs": 6023,
+  "actual_source_inputs": 6021,
+  "changed_paths": [
+    "able/v12/fixtures/exec/coverage-index.json",
+    "able/v12/interpreters/go/pkg/interpreter/interpreter_concurrency.go",
+    "able/v12/interpreters/go/pkg/typechecker/binary_expression.go",
+    "able/v12/interpreters/go/pkg/typechecker/checker_concurrency_test.go",
+    "able/v12/interpreters/go/pkg/typechecker/decls_builtins.go",
+    "able/v12/interpreters/go/pkg/typechecker/member_access.go",
+    "able/v12/interpreters/go/pkg/typechecker/member_access_proc.go",
+    "able/v12/fixtures/exec/12_35_future_annotation_completion/main.able",
+    "able/v12/fixtures/exec/12_35_future_annotation_completion/manifest.json",
+    "able/v12/interpreters/go/cmd/ablegraal/future_annotation_completion_test.go",
+    "able/v12/interpreters/go/pkg/interpreter/future_completion_test.go",
+    "able/v12/interpreters/go/pkg/typechecker/future_annotation_contract_test.go",
+    "able/v12/interpreters/go/pkg/typechecker/types.go"
+  ],
+  "compiler": "/var/tmp/able-graal-future-annotations-0mcyorjc/compiler5",
+  "compiler_sha256": "bd42f54c4804b488c7fd4090e3133ea5ba22eeded29f7f89dc9dd66a3c5ebbe4",
+  "compiler_byte_identical": true,
+  "checker": {
+    "complete": true,
+    "roots": 333,
+    "subtests": 207,
+    "skips": [],
+    "max_root_seconds": 0.01
+  },
+  "interpreter": {
+    "complete": true,
+    "roots": 263,
+    "subtests": 140,
+    "skips": [],
+    "max_root_seconds": 4.5
+  },
+  "jvm": {
+    "complete": true,
+    "roots": 148,
+    "subtests": 136,
+    "skips": [],
+    "max_root_seconds": 23.22
+  },
+  "retained_unit_and_go_fixture_scope": {
+    "source": "/var/tmp/able-graal-future-annotations-0mcyorjc/source4.json",
+    "source_sha256": "e50c6b18b207856388a2121617022df68ee82a822996651c07f177a171532500",
+    "code_and_fixture_program_manifest_oracle_bytes_identical": true,
+    "metadata_correction": {
+      "verified": true,
+      "parent_source": "/var/tmp/able-graal-future-annotations-0mcyorjc/source4.json",
+      "parent_source_sha256": "e50c6b18b207856388a2121617022df68ee82a822996651c07f177a171532500",
+      "source": "/var/tmp/able-graal-future-annotations-0mcyorjc/source5.json",
+      "source_sha256": "bb749e6b59a2eccf4339f80b0e1fff371fb7c43b4f945ef9f10380173d3cef6d",
+      "changed_relative_paths": [
+        "able/v12/fixtures/exec/coverage-index.json"
+      ],
+      "unchanged_inputs": 6022,
+      "only_two_json_separators_changed": true,
+      "fixtures": 541,
+      "prior_catalog_entries_unchanged": 540,
+      "unit_and_shared_fixture_validation": "Source4 checker, selected interpreter/JVM and complete strict Go fixture scopes are retained. Every implementation, fixture program, manifest, oracle and supplemental example byte is unchanged; only coverage-index separators differ. These unit/harness scopes are not rerun or described as fresh source5 jobs.",
+      "all_catalog_ids_unique_and_equal_manifest_paths": true
+    },
+    "fresh_source5_unit_or_go_fixture_scope": false,
+    "scoped_vet_source": "source4"
+  },
+  "go_fixtures": {
+    "fixtures": 541,
+    "modes": 2,
+    "harnesses_per_mode": 2,
+    "fixture_pass_events": 2164
+  },
+  "actual_smoke": {
+    "verified": true,
+    "roots": [
+      {
+        "package": "pkg/typechecker",
+        "root": "TestCanonicalFutureAnnotationContracts",
+        "seconds": 0.01
+      },
+      {
+        "package": "pkg/interpreter",
+        "root": "TestFutureCancelCompletionAcrossInterpreters",
+        "seconds": 0.08
+      },
+      {
+        "package": "cmd/ablegraal",
+        "root": "TestFutureAnnotationsAndVoidCompletionStrictSingleCarrier",
+        "seconds": 1.14
+      },
+      {
+        "package": "cmd/ablegraal",
+        "root": "TestAnnotatedFutureNativeNameKeepsExistingFreeFunctionSelection",
+        "seconds": 0.3
+      }
+    ],
+    "new_shared_fixture_passes": {
+      "treewalker": [
+        "TestExecFixtureParity/12_35_future_annotation_completion",
+        "TestExecFixtures/12_35_future_annotation_completion"
+      ],
+      "bytecode": [
+        "TestExecFixtureParity/12_35_future_annotation_completion",
+        "TestExecFixtures/12_35_future_annotation_completion"
+      ]
+    }
+  },
+  "compatibility": {
+    "verified": true,
+    "prior_fixtures": 540,
+    "all_prior_sources_oracles_and_statuses_preserved": true,
+    "added": {
+      "exec/12_35_future_annotation_completion": "pass"
+    },
+    "current_counts": {
+      "pass": 522,
+      "compile_error": 9,
+      "diagnostic_unverified": 10
+    },
+    "fresh_runs_per_fixture": 1,
+    "full_v12_complete": false,
+    "application_target_complete": false
+  },
+  "strict_diagnostics": 10,
+  "raw_jvm_compile_errors": [
+    {
+      "fixture": "exec/12_05_concurrency_channel_ping_pong",
+      "diagnostic": "v12/fixtures/exec/12_05_concurrency_channel_ping_pong/main.able:23: this method call is not lowered yet"
+    },
+    {
+      "fixture": "exec/07_07_overload_resolution_runtime",
+      "diagnostic": "v12/fixtures/exec/07_07_overload_resolution_runtime/main.able:33: Ambiguous overload for collide"
+    },
+    {
+      "fixture": "exec/09_05_method_set_generics_where",
+      "diagnostic": "Z does not implement able/prog/I_Show"
+    },
+    {
+      "fixture": "exec/12_06_await_fairness_cancellation",
+      "diagnostic": "v12/fixtures/exec/12_06_await_fairness_cancellation/main.able:15: value does not match J (got i64)"
+    },
+    {
+      "fixture": "exec/12_08_blocking_io_concurrency",
+      "diagnostic": "v12/fixtures/exec/12_08_blocking_io_concurrency/main.able:78: unknown function pipe_reader"
+    },
+    {
+      "fixture": "exec/14_02_hash_eq_float",
+      "diagnostic": "type K is not lowered yet"
+    },
+    {
+      "fixture": "exec/11_01_return_statement_type_enforcement",
+      "diagnostic": "v12/fixtures/exec/11_01_return_statement_type_enforcement/main.able:17: return needs a value"
+    },
+    {
+      "fixture": "exec/10_17_interface_overload_dispatch",
+      "diagnostic": "10_17_interface_overload_dispatch.exec_10_17_interface_overload_dispatch:5: duplicate method format"
+    },
+    {
+      "fixture": "exec/16_01_host_interop_inline_extern",
+      "diagnostic": "v12/fixtures/exec/16_01_host_interop_inline_extern/main.able:8: unknown function now_nanos"
+    }
+  ],
+  "normative_fixture_review": {
+    "channel_probe": [
+      {
+        "name": "original",
+        "source": "/var/tmp/able-graal-future-annotations-0mcyorjc/channel-receiver-probes4/original/main.able",
+        "source_sha256": "bf79d6b7184598d7956e793903250d1023681c20fcbdec673cc237fa1620a5c1",
+        "compile_exit": 1,
+        "compile_stderr": "/var/tmp/able-graal-future-annotations-0mcyorjc/channel-receiver-probes4/original/main.able:23: this method call is not lowered yet\n"
+      },
+      {
+        "name": "self_typed",
+        "source": "/var/tmp/able-graal-future-annotations-0mcyorjc/channel-receiver-probes4/self_typed/main.able",
+        "source_sha256": "2d9fba23648fac7f73dbab8daa61152e1fd8acb1dabd1f1e1a9090b01e243d99",
+        "compile_exit": 0,
+        "compile_stderr": "wrote /var/tmp/able-graal-future-annotations-0mcyorjc/channel-receiver-probes4/self_typed/main.jar\n",
+        "runtime": {
+          "exit": 0,
+          "stdout": "1\n2\n",
+          "stderr": ""
+        }
+      },
+      {
+        "name": "all_typed",
+        "source": "/var/tmp/able-graal-future-annotations-0mcyorjc/channel-receiver-probes4/all_typed/main.able",
+        "source_sha256": "80648ac2574c5b8d7acd9110d33c27321fda62f8d2115364cc75260a8376d499",
+        "compile_exit": 1,
+        "compile_stderr": "/var/tmp/able-graal-future-annotations-0mcyorjc/channel-receiver-probes4/all_typed/main.able:10: function inherent_fce018a0d05b7e9afc21ced1_able_prog_S_Channel_Self_able_prog_S_Channel returns Ljava/lang/Object;\n"
+      }
+    ],
+    "channel": "12_05 uses untyped self parameters; sections 9.2/9.4 require Self for receiver syntax. Changing only those three annotations compiles and prints 1,2 on one carrier. The unchanged old fixture acceptance in Go modes needs migration/alignment; no missing Graal method lowering is established by this fixture.",
+    "interface_overload": "10_17 declares duplicate interface format signatures, forbidden by section 7.7. Its legacy positive execution oracle conflicts with the current spec.",
+    "bare_return": "11_01 contains bare return in an i32 function, forbidden by section 11.1. It expects runtime rejection after prior output; diagnostic phase/oracle alignment needs review.",
+    "overload_ambiguity": "07_07 makes a statically known ambiguous call to two valid union-parameter overloads. It expects a runtime error after prior output; static-versus-runtime diagnostic phase remains to audit.",
+    "scope": "No legacy fixture bytes/oracles are changed. Raw compatibility counts are not normative coverage percentages; the other compile errors remain unclassified here."
+  },
+  "baseline": {
+    "checker_log": "/var/tmp/able-graal-future-annotations-0mcyorjc/future-annotations-baseline-repro1.log",
+    "baseline_source": "/var/tmp/able-graal-future-annotations-0mcyorjc/source0.json",
+    "baseline_source_sha256": "64bf1567ed5760c31a85d40d533ed9a212f35037cd98b6139e9835cf36113210",
+    "baseline_source_preserved": true,
+    "checker_expected_missed_diagnostics": 7,
+    "runtime_log": "/var/tmp/able-graal-future-annotations-0mcyorjc/future-annotations-runtime-baseline-repro0.log",
+    "both_reference_modes_reproduce": true,
+    "actual_stdout": [
+      "true",
+      "false",
+      "1",
+      "17",
+      "false",
+      "false",
+      "true"
+    ],
+    "expected_stdout": [
+      "true",
+      "true",
+      "0",
+      "after",
+      "17",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  "specificity_controls": [
+    {
+      "captured": false,
+      "compiler": "baseline",
+      "source": "/var/tmp/able-graal-future-annotations-0mcyorjc/specificity-isolated5/direct/main.able",
+      "source_sha256": "7eeb90ad5ca780ae97454b25ac1f833e96b965f520e781d64e013e013639444e",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "wrote /var/tmp/able-graal-future-annotations-0mcyorjc/specificity-direct-baseline4.jar\n",
+      "runtime": {
+        "exit": 0,
+        "stdout": "shadow\n",
+        "stderr": ""
+      }
+    },
+    {
+      "captured": false,
+      "compiler": "candidate",
+      "source": "/var/tmp/able-graal-future-annotations-0mcyorjc/specificity-isolated5/direct/main.able",
+      "source_sha256": "7eeb90ad5ca780ae97454b25ac1f833e96b965f520e781d64e013e013639444e",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "wrote /var/tmp/able-graal-future-annotations-0mcyorjc/specificity-direct-candidate4.jar\n",
+      "runtime": {
+        "exit": 0,
+        "stdout": "shadow\n",
+        "stderr": ""
+      }
+    },
+    {
+      "captured": true,
+      "compiler": "baseline",
+      "source": "/var/tmp/able-graal-future-annotations-0mcyorjc/specificity-isolated5/captured/main.able",
+      "source_sha256": "cb328f2c083dcf880bef88dbad80b2b90af654f2052bbeb79c724c0e94194e36",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "wrote /var/tmp/able-graal-future-annotations-0mcyorjc/specificity-captured-baseline4.jar\n",
+      "runtime": {
+        "exit": 0,
+        "stdout": "shadow\n",
+        "stderr": ""
+      }
+    },
+    {
+      "captured": true,
+      "compiler": "candidate",
+      "source": "/var/tmp/able-graal-future-annotations-0mcyorjc/specificity-isolated5/captured/main.able",
+      "source_sha256": "cb328f2c083dcf880bef88dbad80b2b90af654f2052bbeb79c724c0e94194e36",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "wrote /var/tmp/able-graal-future-annotations-0mcyorjc/specificity-captured-candidate4.jar\n",
+      "runtime": {
+        "exit": 0,
+        "stdout": "shadow\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "preserved_failures": {
+    "initial_parser_draft": "Initial baseline alias draft had parser setup errors; corrected read-only overlay reproduced seven real missed-diagnostic cases.",
+    "source1": "Strict missing-member diagnostics exposed four false DivMod quotient/remainder errors during canonical numeric stdlib preload. The prior baseline runtime root passes; source2 supplies complete primitive operator result metadata and two focused checker controls.",
+    "source2": "The strict shared fixture exposed a false missing-push diagnostic for an unresolved native Array callback annotation. Later sources diagnose only known nominal metadata, retaining prior unresolved-placeholder behavior; general native Array helper typing remains open.",
+    "source3": "Using an interface for builtin Future imposed an existing native-first interface path on annotations and rejected a previously valid concrete free status helper. Source4 retains ordinary selection and adds native runtime contracts as a fallback. The superseded source3 fixture controller was stopped after this independent regression was proved; its passed and in-flight bounded batches remain preserved.",
+    "specificity_probe": "The initial direct source3 probe proves baseline acceptance and candidate rejection. Its captured probe shared a package directory and encountered duplicate declarations; separately isolated source4/source5 controls avoid that setup error.",
+    "source4_catalog": "The first JVM corpus partition executes its 46 programs successfully, then the unchanged checker rejects two malformed JSON separators in the new catalog entry. Source5 corrects only those separators. Source4 code/unit/shared-fixture scopes are retained by byte identity; the corpus/strict/artifact checks are fresh on source5.",
+    "diagnostic_overlay": "Initial debug overlay referenced a nonexistent Module field; the corrected separate overlay uses Source.Path. Both failed and corrected logs are retained."
+  },
+  "supplemental_test_inputs": {
+    "sha256": {
+      "/var/tmp/able-graal-future-annotations-0mcyorjc/stage5/able/v12/examples/benchmarks/option_result_config/option_result_config.able": "9a0cd261ba89aad1fe1cea7da9ce78bdf356a350151ba7f17277ed5a125d7c48",
+      "/home/david/sync/projects/able/v12/examples/benchmarks/option_result_config/option_result_config.able": "9a0cd261ba89aad1fe1cea7da9ce78bdf356a350151ba7f17277ed5a125d7c48"
+    },
+    "scope": "Unchanged existing example staged before source5 jobs; identical to source4 test input."
+  },
+  "staging": "Empty .git root marker supports unchanged test discovery; BuildVCS is disabled. The unchanged supplemental example is present before source2, source3, source4 and source5 jobs. Source1 received it before its consuming existing Go root, after earlier roots had run.",
+  "jdk_temporary_directory": "Inherited Java wrapper flags originally named a frozen W8 tmp directory. Before any W12 job, all wrappers were corrected to this workspace owned tmp path; frozen workspaces are untouched.",
+  "canonical_stdlib": "Existing canonical Future interface already declares cancel -> void; all canonical stdlib input bytes are unchanged.",
+  "spec_sha256": "32448544d47765663823b4f6ab2be4fb01ba17d53c3adf58480657460f0d6e9a",
+  "app_controls": {
+    "complete": true,
+    "rows": [
+      {
+        "name": "pipe_stream",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-gvql2vmh/pipe_stream/main.able",
+        "entry_sha256": "a2073c5b0ed95f267efc7e1297c5d78b7c0fc78d74c106f571043c3daf79af89",
+        "parent_jar": "/var/tmp/able-graal-open-bound-profile-3k5ypl8d/app-controls1/pipe_stream.jar",
+        "parent_jar_sha256": "ddfd1a541b50e5660dab6d5ed6024ef8f769b9a7751f364da0e66b6504b11417",
+        "current_jar": "/var/tmp/able-graal-future-annotations-0mcyorjc/app-controls5/pipe_stream.jar",
+        "current_jar_sha256": "a9e7f75c31154281811c769a44d966b3013ac8cb11f9290b6a60b5339f513544",
+        "class_files": 561,
+        "changed_classes": [],
+        "all_other_classes_equal_after_literal_compiler_path": true,
+        "smoke_samples": 5,
+        "ranked": false
+      },
+      {
+        "name": "channel_rendezvous",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-mlor7yjn/channel_rendezvous/main.able",
+        "entry_sha256": "1d2b5ba35045d7a0580af6187974387289864f7b05100606d3c087afd677d85e",
+        "parent_jar": "/var/tmp/able-graal-open-bound-profile-3k5ypl8d/app-controls1/channel_rendezvous.jar",
+        "parent_jar_sha256": "e641902e436512f5db9a4ed591f71bf4c895608dffc9827f40acbf6917ecac83",
+        "current_jar": "/var/tmp/able-graal-future-annotations-0mcyorjc/app-controls5/channel_rendezvous.jar",
+        "current_jar_sha256": "0ef5ed61b0b33f9dc41772563943e6b6c2a4f53f9a283fa783fbc98afee1a30e",
+        "class_files": 391,
+        "changed_classes": [],
+        "all_other_classes_equal_after_literal_compiler_path": true,
+        "smoke_samples": 5,
+        "ranked": false
+      },
+      {
+        "name": "channel_buffered",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-0vzl33n2/channel_buffered/main.able",
+        "entry_sha256": "3fe2370ea601f3a56235bb535efbb15fdba7fbb5e94c49c9e8ed98630301b9aa",
+        "parent_jar": "/var/tmp/able-graal-open-bound-profile-3k5ypl8d/app-controls1/channel_buffered.jar",
+        "parent_jar_sha256": "0fe57e3f281b8be0a338132516d1a9f953a06f039c238b4544fd63189b469861",
+        "current_jar": "/var/tmp/able-graal-future-annotations-0mcyorjc/app-controls5/channel_buffered.jar",
+        "current_jar_sha256": "3af5b1a57d2eb9a2353927e45dd45c71a5e781d572b27f7248a55856efd41167",
+        "class_files": 391,
+        "changed_classes": [],
+        "all_other_classes_equal_after_literal_compiler_path": true,
+        "smoke_samples": 5,
+        "ranked": false
+      }
+    ],
+    "scope": "Unranked checksum and class-fingerprint controls only. Older timings retain their own scope; no timing qualification is inherited."
+  },
+  "performance": "Unranked checksum/class controls only. All 1343 application class instances match W9 after only literal compiler executable path normalization. Historical timings retain their compiler/workload scopes; no new timing qualification is inherited.",
+  "historical_native_go_ratios": {
+    "future_counter_100000": {
+      "ratio": 1.011849542,
+      "qualified": false
+    },
+    "future_counter_1000000": {
+      "ratio": 0.9369180172,
+      "qualified": true
+    },
+    "pipe_stream": {
+      "ratio": 3.33056241244961,
+      "qualified": false
+    }
+  },
+  "native_reference": "Equivalent standalone handwritten Go compiled with ordinary go build. Able-to-Go output is not the performance baseline.",
+  "wrapper": {
+    "log": "/var/tmp/able-graal-future-annotations-0mcyorjc/annotations-wrapper5.log",
+    "existing_failures": 3,
+    "cause": "Inherited BytecodeNativeHotTierBudgetTests fingerprint/admission checks; the authoritative v12 spec and archived census fingerprints are unchanged."
+  },
+  "resources": {
+    "completed_reports": 1419,
+    "all_recorded_limits_verified": true,
+    "peak_observed_bytes": 1313443840,
+    "no_oom_observed": true,
+    "short_scopes_without_event_sample": 1000,
+    "nonzero_or_cancelled_jobs": [
+      {
+        "report": "annotations-go1-90-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations-stdlib-debug-build1-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations-wrapper5-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations2-staged-fixtures2-treewalker-1-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations4-corpus4-0-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations5-corpus5-1-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations5-corpus5-10-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations5-corpus5-11-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations5-corpus5-2-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations5-corpus5-3-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations5-corpus5-4-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations5-corpus5-5-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations5-corpus5-6-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations5-corpus5-8-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "annotations5-corpus5-9-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "future-annotations-baseline-repro0-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "future-annotations-baseline-repro1-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "future-annotations-runtime-baseline-repro0-resources.json",
+        "exit": 1,
+        "reason": null
+      }
+    ],
+    "host_reserve_bytes": 8589934592,
+    "scope_limit_bytes": 3221225472,
+    "swap_bytes": 0,
+    "full_report": "/var/tmp/able-graal-future-annotations-0mcyorjc/resources-summary5.json",
+    "full_report_sha256": "3b00a854a75bb4beaefa782f47aee9d0890d1782053a7b64b6fbaaaf74bc19ea"
+  },
+  "cleanup": {
+    "paths": [
+      {
+        "path": "/var/tmp/able-graal-future-annotations-0mcyorjc/go-cache",
+        "files_removed": 5232,
+        "logical_bytes_removed": 1269044923,
+        "allocated_bytes_removed": 1287942144
+      },
+      {
+        "path": "/var/tmp/able-graal-future-annotations-0mcyorjc/runtime-cache",
+        "files_removed": 3,
+        "logical_bytes_removed": 386838,
+        "allocated_bytes_removed": 393216
+      },
+      {
+        "path": "/var/tmp/able-graal-future-annotations-0mcyorjc/extern-cache",
+        "files_removed": 58,
+        "logical_bytes_removed": 40961158,
+        "allocated_bytes_removed": 41103360
+      },
+      {
+        "path": "/var/tmp/able-graal-future-annotations-0mcyorjc/tmp",
+        "files_removed": 7870,
+        "logical_bytes_removed": 705392002,
+        "allocated_bytes_removed": 731037696
+      }
+    ],
+    "allocated_bytes_removed": 2060476416,
+    "logical_bytes_removed": 2015784921,
+    "fs_free_before_bytes": 162999742464,
+    "fs_free_after_bytes": 163222261760,
+    "fs_free_change_bytes": 222519296,
+    "scope": "Only this workspace owned rebuildable caches and temporary files; retained snapshots, binaries, oracles and raw evidence are preserved."
+  },
+  "parent_sealed_files_verified": 42793,
+  "remaining": [
+    "Complete normative v12 acceptance; nine raw shared JVM compile-error outcomes and ten default diagnostic cases need source/oracle and phase review. They are not nine established missing compiler features.",
+    "General producer signatures/owners/dependencies, generic nominal producer graphs, unloaded sources and retained mixed generations.",
+    "Direct/captured native-versus-free/UFCS specificity, broader Go alias/qualified-call gaps, unresolved native Array helper typing and canonical test discovery.",
+    "The separate Able-to-Go backend still emits nil from its generated Future.cancel helper; align it with an executable native regression separately. It is not the performance reference.",
+    "Small Future/counter stability and general append/copy, host marshalling and concurrent/rendezvous/IO application costs versus handwritten native Go.",
+    "General coercion into unions containing void, inferred/top-level propagation, and user nil/void implementations of Error remain explicit design questions."
+  ],
+  "full_v12_complete": false,
+  "application_target_complete": false
+}

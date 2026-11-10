@@ -1,0 +1,641 @@
+{
+  "date": "2026-11-04",
+  "workspace": "/var/tmp/able-graal-callable-proofs-zs5ogq3s",
+  "compiler": "/var/tmp/able-graal-callable-proofs-zs5ogq3s/compiler2",
+  "compiler_sha256": "e7c3a077eb063476aa13b81d8dbc415e832a7442ecaa89873fe5eb561326bfea",
+  "source_manifest": "/var/tmp/able-graal-callable-proofs-zs5ogq3s/source1.json",
+  "source_manifest_sha256": "0994c145bcdba79935f43e74890ce5e5dde119b01c8a040ee954c100cacf8c91",
+  "source_inputs": 5617,
+  "changed_new_inputs": [
+    "/home/david/sync/projects/able/v12/fixtures/exec/12_30_callable_task_proofs/main.able",
+    "/home/david/sync/projects/able/v12/fixtures/exec/12_30_callable_task_proofs/manifest.json",
+    "/home/david/sync/projects/able/v12/fixtures/exec/coverage-index.json",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/callable_task_proof.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/callable_task_proof_test.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynruntime/Futures.java",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynruntime/OpenSpawn.java",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_func.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_spawn_inline.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_struct_generic.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/runtime_classes_cache.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/semantic_partial_values.go"
+  ],
+  "cold_rebuild_identical": true,
+  "scope": "Producer-owned per-implementation closed pure bounded lambda proofs through open callable task preparation; unknown/blocking bodies retain virtual threads",
+  "validation": {
+    "jvm": {
+      "root_counts": {
+        "pass": 1322
+      },
+      "terminal_counts": {
+        "pass": 3113,
+        "skip": 2
+      },
+      "max_terminal_seconds": 11.35,
+      "failures": [],
+      "over_one_minute": [],
+      "input_files": [
+        "/var/tmp/able-graal-callable-proofs-zs5ogq3s/jvm-0.jsonl",
+        "/var/tmp/able-graal-callable-proofs-zs5ogq3s/jvm-1.jsonl",
+        "/var/tmp/able-graal-callable-proofs-zs5ogq3s/jvm-2.jsonl",
+        "/var/tmp/able-graal-callable-proofs-zs5ogq3s/jvm-3.jsonl"
+      ]
+    },
+    "go_tree": {
+      "root_counts": {
+        "pass": 1684,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3260,
+        "skip": 3
+      },
+      "max_terminal_seconds": 21.39,
+      "failures": [],
+      "over_one_minute": [],
+      "input_files": [
+        "/var/tmp/able-graal-callable-proofs-zs5ogq3s/go-tree.jsonl"
+      ]
+    },
+    "go_bytecode": {
+      "root_counts": {
+        "pass": 1684,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3260,
+        "skip": 3
+      },
+      "max_terminal_seconds": 20.72,
+      "failures": [],
+      "over_one_minute": [],
+      "input_files": [
+        "/var/tmp/able-graal-callable-proofs-zs5ogq3s/go-bytecode.jsonl"
+      ]
+    },
+    "frontends": {
+      "root_counts": {
+        "pass": 482,
+        "skip": 1
+      },
+      "terminal_counts": {
+        "pass": 835,
+        "skip": 1
+      },
+      "max_terminal_seconds": 0.01,
+      "failures": [],
+      "over_one_minute": [],
+      "input_files": [
+        "/var/tmp/able-graal-callable-proofs-zs5ogq3s/frontends.jsonl"
+      ]
+    }
+  },
+  "validation_status": "/var/tmp/able-graal-callable-proofs-zs5ogq3s/validation-status1.json",
+  "passing_terminal_tests_below_one_minute": true,
+  "corpus": {
+    "report": "/var/tmp/able-graal-callable-proofs-zs5ogq3s/conformance1.json",
+    "counts": {
+      "pass": 491,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "available_fixtures": 510,
+    "runs_per_compiled_fixture": 2,
+    "preceding_508_source_oracle_status_entries_unchanged": true,
+    "additional_fixtures": [
+      {
+        "fixture": "exec/12_29_open_member_spawn",
+        "status": "pass"
+      },
+      {
+        "fixture": "exec/12_30_callable_task_proofs",
+        "status": "pass"
+      }
+    ],
+    "nonpassing": [
+      {
+        "fixture": "exec/04_01_hkt_static_boundary_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/04_03_type_expression_arity_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/04_03_type_expression_associativity_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/04_05_02_struct_named_update_mutation_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/06_01_literals_explicit_suffix_mismatch_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/06_01_literals_numeric_contextual_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/07_07_overload_resolution_runtime",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/07_11_invariant_type_arguments_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/07_12_callable_signature_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/07_15_local_lambda_conflicting_constraints_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/09_05_method_set_generics_where",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/10_17_interface_overload_dispatch",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/11_01_return_statement_type_enforcement",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/11_01_return_statement_typecheck_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/12_05_concurrency_channel_ping_pong",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/12_06_await_fairness_cancellation",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/12_08_blocking_io_concurrency",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/14_02_hash_eq_float",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/16_01_host_interop_inline_extern",
+        "status": "compile_error"
+      }
+    ],
+    "full_spec_conformance_established": false
+  },
+  "performance": {
+    "workload": "open_callable_spawn",
+    "selected_window": 2,
+    "retained_windows": [
+      {
+        "workload": "open_callable_spawn",
+        "compiler_sha256": {
+          "previous": "52f0b09b2e3ee93921a812a6ea4f5597516b432c8ea1263b648baf834e37175d",
+          "trial": "e7c3a077eb063476aa13b81d8dbc415e832a7442ecaa89873fe5eb561326bfea"
+        },
+        "active_guest_proof": {
+          "previous": [
+            {
+              "cohort": 0,
+              "active_guest_methods": 34,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J"
+              ],
+              "jit_clean": true
+            },
+            {
+              "cohort": 1,
+              "active_guest_methods": 33,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+                "able.prog.Program run (J)J"
+              ],
+              "jit_clean": true
+            },
+            {
+              "cohort": 2,
+              "active_guest_methods": 32,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J"
+              ],
+              "jit_clean": true
+            },
+            {
+              "cohort": 3,
+              "active_guest_methods": 34,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J"
+              ],
+              "jit_clean": true
+            },
+            {
+              "cohort": 4,
+              "active_guest_methods": 32,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J"
+              ],
+              "jit_clean": false
+            }
+          ],
+          "trial": [
+            {
+              "cohort": 0,
+              "active_guest_methods": 34,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+                "able.prog.Program run (J)J"
+              ],
+              "jit_clean": true
+            },
+            {
+              "cohort": 1,
+              "active_guest_methods": 34,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+                "able.prog.Program run (J)J"
+              ],
+              "jit_clean": true
+            },
+            {
+              "cohort": 2,
+              "active_guest_methods": 34,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+                "able.prog.Program run (J)J"
+              ],
+              "jit_clean": true
+            },
+            {
+              "cohort": 3,
+              "active_guest_methods": 34,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+                "able.prog.Program run (J)J"
+              ],
+              "jit_clean": true
+            },
+            {
+              "cohort": 4,
+              "active_guest_methods": 34,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+                "able.prog.Program run (J)J"
+              ],
+              "jit_clean": true
+            }
+          ]
+        },
+        "mean_ns": {
+          "go": 80605.7662,
+          "previous": 66657.7352,
+          "trial": 3679.5988
+        },
+        "comparisons": {
+          "previous_to_go": {
+            "ratio_of_means": 0.8269598856564184,
+            "paired_cohort_ratios": [
+              0.7004433971391049,
+              0.9947636940667374,
+              0.9226001057227183,
+              0.926237022637604,
+              0.6988807749458315
+            ],
+            "paired_ratio_mean": 0.8485849989023992,
+            "paired_ratio_descriptive_95pct_t_interval": [
+              0.6760500198024375,
+              1.021119978002361
+            ]
+          },
+          "trial_to_go": {
+            "ratio_of_means": 0.045649324774981175,
+            "paired_cohort_ratios": [
+              0.03196583230477272,
+              0.06038927405182247,
+              0.05797448756479245,
+              0.06825143994553418,
+              0.024190132588257387
+            ],
+            "paired_ratio_mean": 0.048554233291035837,
+            "paired_ratio_descriptive_95pct_t_interval": [
+              0.02462541750840195,
+              0.07248304907366973
+            ]
+          },
+          "trial_to_previous": {
+            "ratio_of_means": 0.05520137743893826,
+            "paired_cohort_ratios": [
+              0.04563656740192592,
+              0.06070715528925509,
+              0.06283815404440926,
+              0.07368679752314108,
+              0.03461267422920927
+            ],
+            "paired_ratio_mean": 0.05549626969758813,
+            "paired_ratio_descriptive_95pct_t_interval": [
+              0.03640843488618643,
+              0.07458410450898982
+            ]
+          }
+        },
+        "checksums": {
+          "warmup": 2000500,
+          "sample": 15000
+        },
+        "candidate_to_native_target_qualified": true,
+        "paired_compiler_gain_qualified": false,
+        "explanation": "Target qualification checks native Go and candidate only. An older compiler dirty phase prevents a qualified compiler-to-compiler speedup claim; every cohort is retained.",
+        "host_policy": "Normal host activity retained without admission filtering.",
+        "full_spec_conformance_established": false,
+        "universal_warmed_target_established": false
+      },
+      {
+        "workload": "open_callable_spawn",
+        "compiler_sha256": {
+          "previous": "52f0b09b2e3ee93921a812a6ea4f5597516b432c8ea1263b648baf834e37175d",
+          "trial": "e7c3a077eb063476aa13b81d8dbc415e832a7442ecaa89873fe5eb561326bfea"
+        },
+        "active_guest_proof": {
+          "previous": [
+            {
+              "cohort": 0,
+              "active_guest_methods": 31,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J"
+              ],
+              "jit_clean": true
+            },
+            {
+              "cohort": 1,
+              "active_guest_methods": 36,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J"
+              ],
+              "jit_clean": true
+            },
+            {
+              "cohort": 2,
+              "active_guest_methods": 36,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J"
+              ],
+              "jit_clean": true
+            },
+            {
+              "cohort": 3,
+              "active_guest_methods": 32,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J"
+              ],
+              "jit_clean": true
+            },
+            {
+              "cohort": 4,
+              "active_guest_methods": 37,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J"
+              ],
+              "jit_clean": true
+            }
+          ],
+          "trial": [
+            {
+              "cohort": 0,
+              "active_guest_methods": 34,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+                "able.prog.Program run (J)J"
+              ],
+              "jit_clean": true
+            },
+            {
+              "cohort": 1,
+              "active_guest_methods": 34,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+                "able.prog.Program run (J)J"
+              ],
+              "jit_clean": true
+            },
+            {
+              "cohort": 2,
+              "active_guest_methods": 34,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+                "able.prog.Program run (J)J"
+              ],
+              "jit_clean": true
+            },
+            {
+              "cohort": 3,
+              "active_guest_methods": 34,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+                "able.prog.Program run (J)J"
+              ],
+              "jit_clean": true
+            },
+            {
+              "cohort": 4,
+              "active_guest_methods": 34,
+              "active_workload_methods": [
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+                "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+                "able.prog.Program run (J)J"
+              ],
+              "jit_clean": true
+            }
+          ]
+        },
+        "mean_ns": {
+          "go": 36328.05742,
+          "previous": 45170.8138,
+          "trial": 2359.50116
+        },
+        "comparisons": {
+          "previous_to_go": {
+            "ratio_of_means": 1.2434139617697182,
+            "paired_cohort_ratios": [
+              1.1770315116525258,
+              1.284651203252754,
+              1.2236936403438383,
+              1.2473600357539507,
+              1.2901256856087282
+            ],
+            "paired_ratio_mean": 1.2445724153223594,
+            "paired_ratio_descriptive_95pct_t_interval": [
+              1.1867087500374993,
+              1.3024360806072195
+            ]
+          },
+          "trial_to_go": {
+            "ratio_of_means": 0.06494983017454171,
+            "paired_cohort_ratios": [
+              0.05422995338080869,
+              0.06093848163711149,
+              0.05624413989705113,
+              0.06437429217458447,
+              0.0901102970441676
+            ],
+            "paired_ratio_mean": 0.06517943282674468,
+            "paired_ratio_descriptive_95pct_t_interval": [
+              0.04718694955072977,
+              0.08317191610275959
+            ]
+          },
+          "trial_to_previous": {
+            "ratio_of_means": 0.05223508193691209,
+            "paired_cohort_ratios": [
+              0.04607349322761211,
+              0.04743581875205849,
+              0.04596259884234377,
+              0.05160842926611343,
+              0.06984613828663545
+            ],
+            "paired_ratio_mean": 0.05218529567495265,
+            "paired_ratio_descriptive_95pct_t_interval": [
+              0.03960104862336983,
+              0.06476954272653547
+            ]
+          }
+        },
+        "checksums": {
+          "warmup": 5000500,
+          "sample": 150000
+        },
+        "candidate_to_native_target_qualified": true,
+        "paired_compiler_gain_qualified": true,
+        "explanation": "Target qualification checks native Go and candidate; compiler gain also requires the previous compiler phases to be clean. Every cohort and both windows are retained.",
+        "host_policy": "Normal host activity retained without admission filtering.",
+        "full_spec_conformance_established": false,
+        "universal_warmed_target_established": false
+      }
+    ],
+    "java_version": "Oracle GraalVM 25.0.4",
+    "go_version": "Go 1.26.5 linux/amd64",
+    "host_policy": "Normal activity retained; monitor informational; no cohort rejection",
+    "default_runtime_flags_unchanged": true,
+    "previous_5_of_11_qualifications_transferred": false,
+    "previous_132_checksum_rows_rerun_or_transferred": false,
+    "all_workload_target_established": false
+  },
+  "separate_failures": [
+    {
+      "check": "Native Go AOT new fixture",
+      "result": "20s default-serial Future wait",
+      "test_seconds": 22.07,
+      "evidence": "/var/tmp/able-graal-callable-proofs-zs5ogq3s/aot-diagnostic1.jsonl",
+      "production_changes": false,
+      "skip_or_executor_override": false
+    },
+    {
+      "check": "run_all_tests.sh",
+      "result": "three historical bytecode evidence spec-fingerprint failures",
+      "evidence": "/var/tmp/able-graal-callable-proofs-zs5ogq3s/wrapper.log",
+      "evidence_rebased": false
+    },
+    {
+      "check": "Prototype large nested expression",
+      "result": "Over-budget compiler test terminated; final flat AST budget control passes in 0.08s",
+      "evidence": "/var/tmp/able-graal-callable-proofs-zs5ogq3s/focus2.jsonl",
+      "included_in_passing_census": false
+    },
+    {
+      "check": "Initial shared fixture capacity-zero release in main",
+      "result": "Go serial entrypoint rejects blocking send; retained as separate runtime gap",
+      "evidence": [
+        "/var/tmp/able-graal-callable-proofs-zs5ogq3s/fixture-tree.jsonl",
+        "/var/tmp/able-graal-callable-proofs-zs5ogq3s/fixture-bc.jsonl"
+      ],
+      "final_shared_fixture": "Initially empty capacity-one channel still blocks the receiver; JVM direct regression keeps capacity zero"
+    },
+    {
+      "check": "Prototype explicit failure message expectation",
+      "result": "Expected zero substring corrected to FutureError diagnostic DivisionByZeroError; implicit observation retains original error",
+      "evidence": "/var/tmp/able-graal-callable-proofs-zs5ogq3s/focus3.jsonl"
+    }
+  ],
+  "unchanged": [
+    "Go interpreter/checker/native-AOT production",
+    "parser and AST",
+    "spec/full_spec_v12.md",
+    "canonical external and archived stdlib",
+    "native Go workload sources and benchmark oracles",
+    "previous frozen evidence workspaces"
+  ],
+  "remaining": [
+    "Full v12 normative review, nine compile failures and ten unverified diagnostic cases",
+    "Remaining warmed workload and concurrent/IO application qualification",
+    "Generic/open inference, retained callable/declaration contexts and repeated-eval reuse",
+    "IndexError u64 source contract versus i64 canonical/ambient declarations",
+    "Native Go AOT serial Future wait and existing separate AOT gaps",
+    "General union-with-void coercion, inferred/top-level propagation, nil/void Error implementation and qualified dynamic header decisions"
+  ],
+  "design": "v12/design/graalvm-callable-task-proofs.md",
+  "measurements": "v12/docs/perf-baselines/2026-11-04-graal-callable-task-proofs.md",
+  "full_spec_conformance_established": false,
+  "universal_warmed_target_established": false,
+  "input_and_previous_seal_verification": {
+    "source_inputs": 5617,
+    "live_and_frozen_match": true,
+    "cold_build_identical": true,
+    "compiler_sha256": "e7c3a077eb063476aa13b81d8dbc415e832a7442ecaa89873fe5eb561326bfea",
+    "preceding_workspaces": [
+      {
+        "workspace": "/var/tmp/able-graal-member-results-5qs4055h",
+        "seal_sha256": "8f13999e852d4cdbf6bece5e772d3870c3cb3d474b63e83e120e427436439df7",
+        "regular_files": 160,
+        "symlinks": 32,
+        "exact_sets_and_hashes_verified": true
+      },
+      {
+        "workspace": "/var/tmp/able-graal-member-spawn-v_2m0qof",
+        "seal_sha256": "a51334d99bc6d99fd1d58ce4029d56b56d63a64bfbce7d497dc95e811a9a04fd",
+        "regular_files": 219,
+        "symlinks": 32,
+        "exact_sets_and_hashes_verified": true
+      },
+      {
+        "workspace": "/var/tmp/able-graal-error-contracts-n7l0j778",
+        "seal_sha256": "3091810b60ba60203e7feafcf3533b276e658880f613e781d8bf65989dfb2274",
+        "regular_files": 14112,
+        "symlinks": 32,
+        "exact_sets_and_hashes_verified": true
+      }
+    ],
+    "seconds": 2.522703744994942
+  },
+  "cleanup": {
+    "index": "/var/tmp/able-graal-callable-proofs-zs5ogq3s/cleanup1.json",
+    "reclaimed_logical_bytes": 4387171744,
+    "shared_global_caches_deleted": false,
+    "raw_archive_members_and_decompressed_hashes_verified": true
+  }
+}

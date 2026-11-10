@@ -1,0 +1,586 @@
+{
+  "date": "2026-11-08",
+  "scope": "Runtime-known composite formatting, proof-preserving fields/patterns and checked outcome projection scratch allocation",
+  "verified": true,
+  "workspace": "/var/tmp/able-graal-open-format-03z6hf61",
+  "source": "/var/tmp/able-graal-open-format-03z6hf61/source18.json",
+  "source_sha256": "db0e318ea59a70bfbee3217286455994c8926e28995de1e729c258a87949204e",
+  "source_inputs": 6060,
+  "actual_source_inputs": 6058,
+  "changed_paths": [
+    "able/v12/fixtures/exec/06_16_runtime_composite_formatting/main.able",
+    "able/v12/fixtures/exec/06_16_runtime_composite_formatting/manifest.json",
+    "able/v12/fixtures/exec/coverage-index.json",
+    "able/v12/interpreters/go/cmd/ablegraal/compile.go",
+    "able/v12/interpreters/go/cmd/ablegraal/dynamic_omitted_arguments_test.go",
+    "able/v12/interpreters/go/cmd/ablegraal/dynamic_result_values.go",
+    "able/v12/interpreters/go/cmd/ablegraal/dynruntime/FieldValue.java",
+    "able/v12/interpreters/go/cmd/ablegraal/dynruntime/SemanticTextLinker.java",
+    "able/v12/interpreters/go/cmd/ablegraal/error_payload.go",
+    "able/v12/interpreters/go/cmd/ablegraal/explicit_generic_conversion_test.go",
+    "able/v12/interpreters/go/cmd/ablegraal/foreign_interface_test.go",
+    "able/v12/interpreters/go/cmd/ablegraal/lower_error.go",
+    "able/v12/interpreters/go/cmd/ablegraal/lower_package.go",
+    "able/v12/interpreters/go/cmd/ablegraal/lower_struct_generic.go",
+    "able/v12/interpreters/go/cmd/ablegraal/lower_types.go",
+    "able/v12/interpreters/go/cmd/ablegraal/nominal_field_assignment.go",
+    "able/v12/interpreters/go/cmd/ablegraal/nominal_fields.go",
+    "able/v12/interpreters/go/cmd/ablegraal/open_text_context_test.go",
+    "able/v12/interpreters/go/cmd/ablegraal/open_text_fixture_test.go",
+    "able/v12/interpreters/go/cmd/ablegraal/open_text_prepare.go",
+    "able/v12/interpreters/go/cmd/ablegraal/open_value_text_test.go",
+    "able/v12/interpreters/go/cmd/ablegraal/parse_error_boundary.go",
+    "able/v12/interpreters/go/cmd/ablegraal/pattern_struct_open.go",
+    "able/v12/interpreters/go/cmd/ablegraal/pattern_struct_union.go",
+    "able/v12/interpreters/go/cmd/ablegraal/runtime_classes.go",
+    "able/v12/interpreters/go/cmd/ablegraal/semantic_field_views.go",
+    "able/v12/interpreters/go/cmd/ablegraal/semantic_index_values.go",
+    "able/v12/interpreters/go/cmd/ablegraal/semantic_projection.go",
+    "able/v12/interpreters/go/cmd/ablegraal/semantic_runtime_codecs.go",
+    "able/v12/interpreters/go/cmd/ablegraal/semantic_text.go",
+    "able/v12/interpreters/go/cmd/ablegraal/semantic_text_array.go",
+    "able/v12/interpreters/go/cmd/ablegraal/semantic_text_context.go",
+    "able/v12/interpreters/go/cmd/ablegraal/semantic_text_link.go",
+    "able/v12/interpreters/go/cmd/ablegraal/semantic_values.go",
+    "able/v12/interpreters/go/pkg/interpreter/fixture_array_text.go"
+  ],
+  "compiler": "/var/tmp/able-graal-open-format-03z6hf61/compiler18",
+  "compiler_sha256": "9103d10c928e4339a8d52fa154017f02c5eceff5aa306c66af65c0cfb5acd003",
+  "compiler_byte_identical_rebuild": true,
+  "final_production_delta": {
+    "verified": true,
+    "unchanged_source17_inputs": 6056,
+    "changed_only_test_oracles": [
+      "able/v12/interpreters/go/cmd/ablegraal/dynamic_omitted_arguments_test.go",
+      "able/v12/interpreters/go/cmd/ablegraal/explicit_generic_conversion_test.go"
+    ],
+    "production_identical_to_source17": true,
+    "checked_projection_fix_inherited_from_source17": true,
+    "scope": "Final source18 strengthens two oracles: actual typed Array invariance and specified dynamic underapplication with direct invocation. No general literal-context policy changes. Fresh final selected/corpus/actual/timing evidence belongs to source18; the older broad audit remains separate.",
+    "compiler_sha256": "9103d10c928e4339a8d52fa154017f02c5eceff5aa306c66af65c0cfb5acd003"
+  },
+  "jvm_final_selected": {
+    "complete": true,
+    "roots": 276,
+    "subtests": 207,
+    "skips": [],
+    "max_root_seconds": 23.63,
+    "source_version": 18
+  },
+  "jvm_prior_audit": {
+    "complete": true,
+    "roots": 1626,
+    "passed_roots": 1617,
+    "remaining_roots": 1356,
+    "failed_roots": [
+      "TestRawSyncCheckedContextProjection",
+      "TestRawSyncCheckedWidthsAndOutcomes",
+      "TestOpenReceiverLexicalGenericResultInference",
+      "TestExplicitGenericArgumentConversionsRetainInvariance",
+      "TestDynamicNamedOmittedArgumentsRelinkCompleteDeclarations"
+    ],
+    "native_parity_short_skips": [
+      "TestMatchesGoCompiler",
+      "TestModuleGlobalsMatchesGoCompiler",
+      "TestPackageImportMatchesGoCompiler",
+      "TestNestedEuclideanMatchesGoCompiler"
+    ],
+    "subtests": 2386,
+    "max_root_seconds": 53.87,
+    "scope": "Source14 selected/first40 remaining batches; source16 later remaining batches. Audit has three exact baseline-identical projector failures and two obsolete/weak oracle assertions; final source18 retests them after the local-slot fix. This is not an all-green final-source full suite."
+  },
+  "jvm_prior_raw_reports": "/var/tmp/able-graal-open-format-03z6hf61/prior-audit18.json",
+  "full_final_source_backend_suite_rerun": false,
+  "go": {
+    "complete": true,
+    "roots": 520,
+    "subtests": 197,
+    "skips": [],
+    "max_root_seconds": 4.48,
+    "source_version": 14
+  },
+  "ast": {
+    "fixtures": 183,
+    "modes": [
+      "treewalker",
+      "bytecode"
+    ],
+    "source_version": 14,
+    "typechecking": "warn explicitly selected by unchanged harness"
+  },
+  "exec": {
+    "complete": true,
+    "fixtures": 545,
+    "modes": [
+      "treewalker",
+      "bytecode"
+    ],
+    "typechecking": "strict",
+    "actual_fixture_passes": {
+      "treewalker": {
+        "TestExecFixtures": 545,
+        "TestExecFixtureParity": 545
+      },
+      "bytecode": {
+        "TestExecFixtures": 545,
+        "TestExecFixtureParity": 545
+      }
+    }
+  },
+  "compatibility": {
+    "counts": {
+      "pass": 526,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "parent": {
+      "verified": true,
+      "prior_fixtures": 544,
+      "current_fixtures": 545,
+      "prior_source_oracle_status_differences": [],
+      "added": [
+        "exec/06_16_runtime_composite_formatting"
+      ]
+    },
+    "source_version": 18,
+    "strict_exact_diagnostics": 10,
+    "runs_per_fixture": 1,
+    "normative_coverage_complete": false
+  },
+  "retained_checker": {
+    "roots": 334,
+    "subtests": 217,
+    "fresh": false,
+    "inputs_unchanged": true,
+    "checkpoint": "v12/docs/graal-nominal-formatting-2026-11-08.json"
+  },
+  "actual_checkout": {
+    "verified": true,
+    "focused_roots": 15,
+    "focused_subtests": 5,
+    "max_root_seconds": 8.18,
+    "fixtures": [
+      {
+        "mode": "treewalker",
+        "passes": [
+          "TestExecFixtureParity/06_16_runtime_composite_formatting",
+          "TestExecFixtures/06_16_runtime_composite_formatting"
+        ]
+      },
+      {
+        "mode": "bytecode",
+        "passes": [
+          "TestExecFixtureParity/06_16_runtime_composite_formatting",
+          "TestExecFixtures/06_16_runtime_composite_formatting"
+        ]
+      }
+    ],
+    "wrapper_exit": 1,
+    "wrapper_failures": [
+      [
+        "test_checked_artifacts_are_current",
+        "__main__.BytecodeNativeHotTierBudgetTests.test_checked_artifacts_are_current"
+      ],
+      [
+        "test_current_design_does_not_admit_a_prototype",
+        "__main__.BytecodeNativeHotTierBudgetTests.test_current_design_does_not_admit_a_prototype"
+      ],
+      [
+        "test_three_family_reach_without_backend_does_not_admit",
+        "__main__.BytecodeNativeHotTierBudgetTests.test_three_family_reach_without_backend_does_not_admit"
+      ]
+    ],
+    "wrapper_matches_preceding_three_failures": true,
+    "actual_inputs_verified": 6058,
+    "initial_fixture_selector_rejected_no_passes": "/var/tmp/able-graal-open-format-03z6hf61/actual-checks18.py.controller.log"
+  },
+  "focused_final": [
+    {
+      "root": "TestRuntimeCompositeFormattingValues",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestRuntimeCompositeFormattingSharedStrict",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestRuntimeFormattingKeepsCallableAndIndexCapabilities",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestRuntimeCompositeFormattingFutureAndCompletionLeaves",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestRuntimeCompositeFormattingDefersEffectsAndFailures",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestRuntimeCompositeFormattingCapturedViews",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestRuntimeCompositeFormattingFirstGenericDisplay",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestRuntimeCompositeFormattingMutationAndBufferGrowth",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestRuntimeCompositeFormattingPrivateCapturedFields",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestNominalFormattingPrivateFieldDictionaries",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestArrayFormattingDisplayAndRaisedErrors",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestNominalFallbackSortedRecursiveFields",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestStaticOpenFieldRequiresCheckedProjection",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestErrorPayloadCanonicalRuntimeClassABI",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestParseErrorCanonicalRuntimeClassABI",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestForeignInterfaceProducerMaterializesGenericProof",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestRawSyncCheckedContextProjection",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestRawSyncCheckedWidthsAndOutcomes",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestOpenReceiverLexicalGenericResultInference",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestExplicitGenericArgumentConversionsRetainInvariance",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "root": "TestDynamicNamedOmittedArgumentsRelinkCompleteDeclarations",
+      "exit": 0,
+      "passed": true
+    }
+  ],
+  "performance": {
+    "review": "/var/tmp/able-graal-open-format-03z6hf61/qualification-pipe18b/review18b.json",
+    "effect": {
+      "paired_trial_to_base_ratios": [
+        0.9909862186131903,
+        1.020714100807778,
+        0.6776760662271891,
+        1.0334805789069648,
+        1.2195749408124046
+      ],
+      "paired_ratio_mean": 0.9884863810735054,
+      "paired_descriptive_95pct_interval": [
+        0.7455876349062156,
+        1.2313851272407952
+      ],
+      "ratio_of_means": 0.9610294257813754,
+      "all_windows_jit_clean": false,
+      "all_cohorts_retained": true
+    },
+    "means": {
+      "go": 103329.45044999999,
+      "base": 238647.04425,
+      "trial": 229346.8319
+    },
+    "trial": {
+      "ratio_of_means": 2.219568873164369,
+      "paired_cohort_ratios": [
+        2.074704124018387,
+        2.1516242982729965,
+        2.202701771543321,
+        2.015999741727076,
+        2.66989174202173
+      ],
+      "paired_descriptive_95pct_interval": [
+        1.900355016529394,
+        2.5456136545040104
+      ],
+      "all_timed_phases_jit_clean": true,
+      "target_qualified": false
+    },
+    "baseline": {
+      "ratio_of_means": 2.309574310234803,
+      "paired_cohort_ratios": [
+        2.093575152762243,
+        2.1079598063456095,
+        3.2503756312457277,
+        1.9506895270922735,
+        2.1891985909805713
+      ],
+      "paired_descriptive_95pct_interval": [
+        1.6627088722697594,
+        2.97401061110081
+      ],
+      "all_timed_phases_jit_clean": false,
+      "target_qualified": false
+    },
+    "checksums": {
+      "warmup": 3200500,
+      "sample": 60000
+    },
+    "clean_jit_windows": 9,
+    "total_jit_windows": 10,
+    "regular_level4_jvmci_windows": 10,
+    "final_native_go_comparison_jit_clean": true,
+    "previous_compiler_effect_qualified": false,
+    "reference": "Equivalent handwritten standalone native Go; ordinary go build",
+    "all_cohorts_and_host_work_retained": true,
+    "final_compiler_directly_timed": true
+  },
+  "initial_timing": {
+    "review": "/var/tmp/able-graal-open-format-03z6hf61/qualification-pipe18/review18.json",
+    "trial": {
+      "ratio_of_means": 2.115889588716731,
+      "paired_cohort_ratios": [
+        2.086837993672786,
+        2.2655706556857393,
+        2.0832623192002875,
+        2.091531913370729,
+        2.0543507787844053
+      ],
+      "paired_descriptive_95pct_interval": [
+        2.0111490658765394,
+        2.2214723984090394
+      ],
+      "all_timed_phases_jit_clean": false,
+      "target_qualified": false
+    },
+    "means": {
+      "go": 101653.3498,
+      "base": 217220.77465,
+      "trial": 215087.2645
+    },
+    "all_cohorts_retained": true,
+    "selected_as_qualified": false
+  },
+  "application_control_setup_rejection": "/var/tmp/able-graal-open-format-03z6hf61/open-format-final-check18.log",
+  "actual_fixture_selector_rejection": "/var/tmp/able-graal-open-format-03z6hf61/actual-checks18.py.controller.log",
+  "application_semantic_controls": {
+    "verified": true,
+    "ranked": false,
+    "qualification": false,
+    "scope": "Five-sample semantic controls only; every JVM/native Go process has one excluded warmup. These controls are not performance qualification.",
+    "workloads": [
+      "channel_buffered",
+      "channel_rendezvous",
+      "pipe_stream"
+    ],
+    "compiler_sha256": "9103d10c928e4339a8d52fa154017f02c5eceff5aa306c66af65c0cfb5acd003",
+    "records": [
+      {
+        "workload": "channel_buffered",
+        "label": "go",
+        "cohort": 0,
+        "path": "/var/tmp/able-graal-open-format-03z6hf61/application-smoke18b.json.records/channel_buffered-4cd0e21a9a07-0.jsonl",
+        "sha256": "350d688ec899373065a17bce75662f80536435a6d08a99c53ffc31d061f010b9"
+      },
+      {
+        "workload": "channel_buffered",
+        "label": "trial",
+        "cohort": 0,
+        "path": "/var/tmp/able-graal-open-format-03z6hf61/application-smoke18b.json.records/channel_buffered-79891e980747-0.jsonl",
+        "sha256": "94bee79b42fb5631dbf6b40128f37661e12053b653601713c052d6790ba5447c"
+      },
+      {
+        "workload": "channel_rendezvous",
+        "label": "go",
+        "cohort": 0,
+        "path": "/var/tmp/able-graal-open-format-03z6hf61/application-smoke18b.json.records/channel_rendezvous-4cd0e21a9a07-0.jsonl",
+        "sha256": "2757e1d339276981507aa531439814969b651064e56e93582381b10b5bdb8a96"
+      },
+      {
+        "workload": "channel_rendezvous",
+        "label": "trial",
+        "cohort": 0,
+        "path": "/var/tmp/able-graal-open-format-03z6hf61/application-smoke18b.json.records/channel_rendezvous-79891e980747-0.jsonl",
+        "sha256": "a64eedeab3b282181994b6fcec6f61b69a1fe7944ecb55bf57d80a8b458b9c70"
+      },
+      {
+        "workload": "pipe_stream",
+        "label": "go",
+        "cohort": 0,
+        "path": "/var/tmp/able-graal-open-format-03z6hf61/application-smoke18b.json.records/pipe_stream-4cd0e21a9a07-0.jsonl",
+        "sha256": "9db13bd723542fca00be7577e19e94f3b967b9c813b366b55f3776d3f89712e5"
+      },
+      {
+        "workload": "pipe_stream",
+        "label": "trial",
+        "cohort": 0,
+        "path": "/var/tmp/able-graal-open-format-03z6hf61/application-smoke18b.json.records/pipe_stream-79891e980747-0.jsonl",
+        "sha256": "2b07aa663f934a99a3dd9536e4800372682d1fdcaff29e9ffe6fb00f1448f6c0"
+      }
+    ],
+    "report": "/var/tmp/able-graal-open-format-03z6hf61/application-smoke18b.json"
+  },
+  "projection_fix": {
+    "original_failures": [
+      "TestRawSyncCheckedContextProjection",
+      "TestRawSyncCheckedWidthsAndOutcomes",
+      "TestOpenReceiverLexicalGenericResultInference"
+    ],
+    "baseline_identical_class_controls": [
+      "/var/tmp/able-graal-open-format-03z6hf61/raw-projection-identity16.json",
+      "/var/tmp/able-graal-open-format-03z6hf61/raw-widths-identity16.json",
+      "/var/tmp/able-graal-open-format-03z6hf61/lexical-projection-identity16.json"
+    ],
+    "fixed_in_source18": true,
+    "retested_in_final_selected": true
+  },
+  "oracle_corrections": {
+    "controls": "/var/tmp/able-graal-open-format-03z6hf61/oracle-controls17.json",
+    "cases": [
+      "Constructed Array i32 values must not become Array i64; no broader literal-context rule chosen",
+      "Required final parameters yield partial functions under v12 7.4.1; the old Error handler caught unsupported formatting"
+    ],
+    "retested_in_final_selected": true
+  },
+  "foreign_proof": {
+    "original_unsupported_assertion_retained": "/var/tmp/able-graal-open-format-03z6hf61/remaining14-TestForeignInterfaceUnmaterializedProofIsExplicit.jsonl",
+    "baseline_current_control": "/var/tmp/able-graal-open-format-03z6hf61/foreign-proof-control14.json",
+    "final_test": "TestForeignInterfaceProducerMaterializesGenericProof",
+    "calls": [
+      "read",
+      "copy().read",
+      "default_read"
+    ]
+  },
+  "future_bottom_control": {
+    "path": "/var/tmp/able-graal-open-format-03z6hf61/future-bottom-control18.json",
+    "baseline_current_same": true,
+    "stdout": "issue\nafter\n",
+    "scope": "No-formatting existing bottom-only spawned field inference/conversion case"
+  },
+  "resources": {
+    "reports": 370,
+    "peak_observed_bytes": 1234317312,
+    "scopes_without_final_event_sample": [
+      "/var/tmp/able-graal-open-format-03z6hf61/open-format-private3-resources.json",
+      "/var/tmp/able-graal-open-format-03z6hf61/open-format-private5-resources.json",
+      "/var/tmp/able-graal-open-format-03z6hf61/open-format-private6-resources.json",
+      "/var/tmp/able-graal-open-format-03z6hf61/open-format-strict14-resources.json",
+      "/var/tmp/able-graal-open-format-03z6hf61/open-format-strict18-resources.json"
+    ],
+    "limits_verified": true,
+    "oom_observed": false,
+    "host_reserve_bytes": 8589934592
+  },
+  "cleanup": {
+    "verified": true,
+    "removed": [
+      {
+        "path": "/var/tmp/able-graal-open-format-03z6hf61/extern-cache",
+        "files": 70,
+        "logical_bytes": 50627004,
+        "allocated_bytes": 50810880
+      },
+      {
+        "path": "/var/tmp/able-graal-open-format-03z6hf61/go-cache",
+        "files": 6237,
+        "logical_bytes": 2277745328,
+        "allocated_bytes": 2300116992
+      },
+      {
+        "path": "/var/tmp/able-graal-open-format-03z6hf61/runtime-cache",
+        "files": 11,
+        "logical_bytes": 3271944,
+        "allocated_bytes": 3297280
+      },
+      {
+        "path": "/var/tmp/able-graal-open-format-03z6hf61/tmp",
+        "files": 32467,
+        "logical_bytes": 2790139662,
+        "allocated_bytes": 2897403904
+      },
+      {
+        "path": "/var/tmp/able-graal-open-format-03z6hf61/conformance-tmp1",
+        "files": 0,
+        "logical_bytes": 0,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "/var/tmp/able-graal-open-format-03z6hf61/strict-diagnostics-tmp1",
+        "files": 0,
+        "logical_bytes": 0,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "/var/tmp/able-graal-open-format-03z6hf61/strict-diagnostics-tmp18",
+        "files": 0,
+        "logical_bytes": 0,
+        "allocated_bytes": 0
+      }
+    ],
+    "logical_bytes": 5121783938,
+    "allocated_bytes": 5251629056,
+    "filesystem_free_before": 155803852800,
+    "filesystem_free_after": 158274244608,
+    "filesystem_free_delta": 2470391808,
+    "raw_logs_jars_binaries_source_snapshots_and_profiles_retained": true
+  },
+  "parent": {
+    "verified": true,
+    "parent": "/var/tmp/able-graal-append-copy-v9668r5q",
+    "sealed_files": 37000,
+    "seal_sha256": "e437c9ac4034991e696ec99fe1fb977bb88cbaf347c1170e92d95afd03e7cc30"
+  },
+  "audit": "/var/tmp/able-graal-open-format-audit-n4ss_9qd/verification1.json",
+  "spec_sha256": "32448544d47765663823b4f6ab2be4fb01ba17d53c3adf58480657460f0d6e9a",
+  "canonical_stdlib_changed": false,
+  "archived_or_frozen_workspaces_changed": false,
+  "prototype_seriality": "Early prototype2 launch preceded build-wrapper completion notification; final controllers serial",
+  "remaining": [
+    "Broader open/interface/native-free and consumer selection",
+    "Redefinition/foreign graphs and normative phase/oracle review",
+    "Bottom-only Future inference/conversion",
+    "Construction, host unsigned-array conversion, scheduler and IO partial-write costs",
+    "General coercion into unions containing void",
+    "Inferred/top-level propagation",
+    "User nil/void Error implementations"
+  ],
+  "full_v12_complete": false,
+  "application_target_complete": false,
+  "cohort_numbering": "Public table is one-based; raw review keys are zero-based. Repeated-run baseline index2 is table cohort3; initial trial index3 is table cohort4."
+}

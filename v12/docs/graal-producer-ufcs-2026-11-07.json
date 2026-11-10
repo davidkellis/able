@@ -1,0 +1,310 @@
+{
+  "date": "2026-11-07",
+  "increment": "Producer-private UFCS and captured callee order",
+  "workspace": "/var/tmp/able-graal-producer-ufcs-f8tvzzya",
+  "compiler": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/compiler3",
+  "compiler_sha256": "b616797d0ed6f0ec8efccbeaac7bb2f1f9f9c044d61216c7b77e980dce4d453a",
+  "source": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/source4.json",
+  "source_sha256": "7a144d442e67252902a2fc5ac27b9d825aec37312fd44ee654a52b4007b19ded",
+  "inputs": 5989,
+  "changed_or_new_repository_paths": 15,
+  "audit": {
+    "source_manifest_sha256": "7a144d442e67252902a2fc5ac27b9d825aec37312fd44ee654a52b4007b19ded",
+    "source_inputs": 5989,
+    "root_paths": 15,
+    "summary": {
+      "jvm": {
+        "root_passes": 101,
+        "max_root_seconds": 18.39,
+        "subtest_passes": 101,
+        "skips": 0
+      },
+      "go": {
+        "root_passes": 114,
+        "max_root_seconds": 0.7,
+        "subtest_passes": 94,
+        "skips": 0
+      },
+      "actual_jvm": {
+        "root_passes": 10,
+        "max_root_seconds": 9,
+        "subtest_passes": 6,
+        "skips": 0
+      }
+    },
+    "go_fixtures": 536,
+    "case_census": {
+      "treewalker": {
+        "TestExecFixtures": 536,
+        "TestExecFixtureParity": 536
+      },
+      "bytecode": {
+        "TestExecFixtures": 536,
+        "TestExecFixtureParity": 536
+      }
+    },
+    "corpus": {
+      "pass": 517,
+      "compile_error": 9,
+      "diagnostic_unverified": 10
+    },
+    "strict_diagnostics": 10,
+    "wrapper_existing_failures": [
+      "test_checked_artifacts_are_current (__main__.BytecodeNativeHotTierBudgetTests.test_checked_artifacts_are_current)",
+      "test_current_design_does_not_admit_a_prototype (__main__.BytecodeNativeHotTierBudgetTests.test_current_design_does_not_admit_a_prototype)",
+      "test_three_family_reach_without_backend_does_not_admit (__main__.BytecodeNativeHotTierBudgetTests.test_three_family_reach_without_backend_does_not_admit)"
+    ],
+    "wrapper_same_fingerprint_pairs": true,
+    "compiler_sha256": "b616797d0ed6f0ec8efccbeaac7bb2f1f9f9c044d61216c7b77e980dce4d453a",
+    "native_go_ratio": 0.7139587122267551,
+    "native_go_row_qualified": true,
+    "peak_observed_bytes": 1245794304,
+    "oom_events": 0,
+    "cleanup_allocated_bytes": 905637888,
+    "full_v12_complete": false,
+    "application_target_complete": false
+  },
+  "regression_report": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/validation-complete4.json",
+  "go_fixture_report": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/actual-fixtures-complete4.json",
+  "corpus_report": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/corpus-complete4.json",
+  "corpus_sha256": "2f0b0fc03f18e1098e305bbdf6a6e36cf0811347de6b763eef37ed3fa622a05f",
+  "corpus_runs_per_fixture": 1,
+  "parent_corpus_comparison": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/corpus-parent-comparison4.json",
+  "strict_diagnostics": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/strict-diagnostics4.json",
+  "performance": {
+    "review": {
+      "workload": "producer_ufcs",
+      "compiler_sha256": {
+        "trial": "b616797d0ed6f0ec8efccbeaac7bb2f1f9f9c044d61216c7b77e980dce4d453a"
+      },
+      "iterations": 1000000,
+      "expected_checksum": 500000500000000000,
+      "checksums": {
+        "warmup": 200500,
+        "sample": 10000
+      },
+      "warmups_by_implementation": {
+        "go": 100,
+        "trial": 40000
+      },
+      "mean_ns": {
+        "go": 629147.4584,
+        "trial": 449185.3092
+      },
+      "ratio_of_means": 0.7139587122267551,
+      "paired_cohort_ratios": [
+        0.6840012029813298,
+        0.6653756243794281,
+        0.8352660823492853,
+        0.6979271086509128,
+        0.6908292567078886
+      ],
+      "paired_descriptive_95pct_t_interval": [
+        0.6296403041626154,
+        0.7997194058649225
+      ],
+      "all_timed_phases_jit_clean": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "start": 21.21616052,
+          "end": 21.660166699999998,
+          "margin": 0.002,
+          "events": [],
+          "compilation_spans": [],
+          "active_guest_methods": 22,
+          "active_workload_methods": [
+            "able.prog.Program run (J)J"
+          ],
+          "active_worker_methods": [],
+          "mean_ns": 432968.678,
+          "first_half_ns": 433902.54,
+          "second_half_ns": 432034.816,
+          "p95_ns": 444885,
+          "max_ns": 701122
+        },
+        {
+          "cohort": 1,
+          "start": 20.799294764,
+          "end": 21.243875634000002,
+          "margin": 0.002,
+          "events": [],
+          "compilation_spans": [],
+          "active_guest_methods": 22,
+          "active_workload_methods": [
+            "able.prog.Program run (J)J"
+          ],
+          "active_worker_methods": [],
+          "mean_ns": 433382.246,
+          "first_half_ns": 433909.122,
+          "second_half_ns": 432855.37,
+          "p95_ns": 453531,
+          "max_ns": 760015
+        },
+        {
+          "cohort": 2,
+          "start": 21.628285384999998,
+          "end": 22.15688465,
+          "margin": 0.002,
+          "events": [],
+          "compilation_spans": [],
+          "active_guest_methods": 22,
+          "active_workload_methods": [
+            "able.prog.Program run (J)J"
+          ],
+          "active_worker_methods": [],
+          "mean_ns": 516140.393,
+          "first_half_ns": 535902.24,
+          "second_half_ns": 496378.546,
+          "p95_ns": 825041,
+          "max_ns": 904392
+        },
+        {
+          "cohort": 3,
+          "start": 21.573192694,
+          "end": 22.017698005,
+          "margin": 0.002,
+          "events": [],
+          "compilation_spans": [],
+          "active_guest_methods": 22,
+          "active_workload_methods": [
+            "able.prog.Program run (J)J"
+          ],
+          "active_worker_methods": [],
+          "mean_ns": 433389.527,
+          "first_half_ns": 431574.35,
+          "second_half_ns": 435204.704,
+          "p95_ns": 445077,
+          "max_ns": 739036
+        },
+        {
+          "cohort": 4,
+          "start": 20.665497119999998,
+          "end": 21.106362206,
+          "margin": 0.002,
+          "events": [],
+          "compilation_spans": [],
+          "active_guest_methods": 22,
+          "active_workload_methods": [
+            "able.prog.Program run (J)J"
+          ],
+          "active_worker_methods": [],
+          "mean_ns": 430045.702,
+          "first_half_ns": 427434.588,
+          "second_half_ns": 432656.816,
+          "p95_ns": 447084,
+          "max_ns": 499035
+        }
+      ],
+      "target_qualified": true,
+      "normal_host_cohorts_retained": true,
+      "resource_java_wrapper": {
+        "path": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/jdk-bench/bin/java",
+        "sha256": "58d83bcd090c5e21ef8df8ea264de440803849c0476b9e697d59c4bd7f304d4d",
+        "content": "#!/bin/sh\nunset JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS\nexec /home/david/.sdkman/candidates/java/25.0.4-graal/bin/java -Xmx512m -XX:MaxMetaspaceSize=256m -XX:ReservedCodeCacheSize=128m -XX:ActiveProcessorCount=1 -Djava.io.tmpdir=/var/tmp/able-graal-producer-ufcs-f8tvzzya/tmp \"$@\"\n"
+      },
+      "full_spec_conformance_established": false,
+      "universal_warmed_target_established": false,
+      "worker_mapping_proofs": [],
+      "compact_warmups": true,
+      "raw_records": [
+        {
+          "workload": "producer_ufcs",
+          "label": "go",
+          "cohort": 0,
+          "path": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/qualification-ufcs2/primary.json.records/producer_ufcs-4cd0e21a9a07-0.jsonl",
+          "sha256": "1895d609a46d7a8fb43bc51a8537f7cb3dfb8556879748b64178446fd5ea278b"
+        },
+        {
+          "workload": "producer_ufcs",
+          "label": "trial",
+          "cohort": 0,
+          "path": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/qualification-ufcs2/primary.json.records/producer_ufcs-79891e980747-0.jsonl",
+          "sha256": "c5d628d7bb7156df32e2f38dca8f1349c430216250800b3e6cc185b40db402b8"
+        },
+        {
+          "workload": "producer_ufcs",
+          "label": "trial",
+          "cohort": 1,
+          "path": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/qualification-ufcs2/primary.json.records/producer_ufcs-79891e980747-1.jsonl",
+          "sha256": "efc6b8065d42ccfa504cced2a9a26955a44a6c7b2f91756f57c05bb051e1d559"
+        },
+        {
+          "workload": "producer_ufcs",
+          "label": "go",
+          "cohort": 1,
+          "path": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/qualification-ufcs2/primary.json.records/producer_ufcs-4cd0e21a9a07-1.jsonl",
+          "sha256": "0db232b7b2d24acfdf6c3b905f2e168c5386f3ccfe5a695e77525f1092349bf7"
+        },
+        {
+          "workload": "producer_ufcs",
+          "label": "go",
+          "cohort": 2,
+          "path": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/qualification-ufcs2/primary.json.records/producer_ufcs-4cd0e21a9a07-2.jsonl",
+          "sha256": "dec422d6caf9a58572c743a391a7cdd63638d9455ff5c0a1d39ddffa28fae02e"
+        },
+        {
+          "workload": "producer_ufcs",
+          "label": "trial",
+          "cohort": 2,
+          "path": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/qualification-ufcs2/primary.json.records/producer_ufcs-79891e980747-2.jsonl",
+          "sha256": "dadf827d9855240d30ceb29756ed369184c21255d5b2dbfd5709fa92fba16488"
+        },
+        {
+          "workload": "producer_ufcs",
+          "label": "trial",
+          "cohort": 3,
+          "path": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/qualification-ufcs2/primary.json.records/producer_ufcs-79891e980747-3.jsonl",
+          "sha256": "f516adb3d3fad0a919d4a2ca4226e675bac0b24e2c5bb08c58e15978d480fc7f"
+        },
+        {
+          "workload": "producer_ufcs",
+          "label": "go",
+          "cohort": 3,
+          "path": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/qualification-ufcs2/primary.json.records/producer_ufcs-4cd0e21a9a07-3.jsonl",
+          "sha256": "699ba40afef2c3ef3930a86d27ef40c36173e4f38e7a6b0014e69b319650a068"
+        },
+        {
+          "workload": "producer_ufcs",
+          "label": "go",
+          "cohort": 4,
+          "path": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/qualification-ufcs2/primary.json.records/producer_ufcs-4cd0e21a9a07-4.jsonl",
+          "sha256": "15ffe4df0242fd28113b60ccbf493961f00080223dbfd98e60ccfc2ab68ce655"
+        },
+        {
+          "workload": "producer_ufcs",
+          "label": "trial",
+          "cohort": 4,
+          "path": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/qualification-ufcs2/primary.json.records/producer_ufcs-79891e980747-4.jsonl",
+          "sha256": "7593e30f86df36c7301d27fa4e284cbf1e5eae0fb1f8be5a974b2c7a87555668"
+        }
+      ]
+    },
+    "primary": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/qualification-ufcs2/primary.json",
+    "primary_sha256": "ae10fd22eee82140bc1facdd85c2fd90090bd9ae19233aeb99d852377c9e7784",
+    "native_artifacts": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/native-artifacts4.json",
+    "aggregate_application_rows_not_refreshed": true
+  },
+  "environment_metadata_archive": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/environment-archive4.json",
+  "general_tasks": "JDK virtual threads; opaque helper signatures never establish borrowed-task purity",
+  "preexisting_treewalker_qualification_control": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/qualified-baseline1/result.json",
+  "initial_fixture_attempt": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/fixture-status2.json",
+  "initial_actual_fixture_regression": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/actual-fixture-status3.json",
+  "unselected_source_archive": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/source3.unselected.json",
+  "canonical_stdlib_unchanged": true,
+  "archived_and_frozen_workspaces_unchanged": true,
+  "full_v12_complete": false,
+  "application_target_complete": false,
+  "remaining": [
+    "General helper signature and owner graphs",
+    "Normative spec/fixture review",
+    "Pre-existing Go tree-walker qualified lookup collision",
+    "Concurrent/IO native-Go application costs and fresh final-compiler application qualification",
+    "Existing broader void/union/propagation/Error questions"
+  ],
+  "evidence_seal": {
+    "path": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/sealed-evidence4.json",
+    "sha256": "d78d969068c5744a1d96234ed2ec4568e85c6454ee1f20dadb226ee5abf62d2c",
+    "files": 8269
+  }
+}

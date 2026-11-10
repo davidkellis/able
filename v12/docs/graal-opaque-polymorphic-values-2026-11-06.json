@@ -1,0 +1,736 @@
+{
+  "schema": 1,
+  "date": "2026-11-06",
+  "workspace": "/var/tmp/able-graal-poly-fields-ldd5expx",
+  "compiler": "/var/tmp/able-graal-poly-fields-ldd5expx/compiler5",
+  "compiler_sha256": "544189632acee6d05448df47fe7188fc01c5dee32010b85e443b755ab3326e41",
+  "source": "/var/tmp/able-graal-poly-fields-ldd5expx/source6.json",
+  "source_sha256": "b91a1a47928d66b5a31126a00834dcda2808032429d489301381827fc376436a",
+  "parent": {
+    "workspace": "/var/tmp/able-graal-lexical-generics-wohumn2z",
+    "seal": "/var/tmp/able-graal-lexical-generics-wohumn2z/sealed-evidence1.json",
+    "seal_sha256": "96ed7d4becd9906376ceb99f86ba4e40592a025c474ed3477483700394a684b3",
+    "source": "/var/tmp/able-graal-lexical-generics-wohumn2z/source1.json",
+    "source_sha256": "0379b2b1cc56c094fe28f3a47f3dc2dbced885040946c25c54b2b2786b7a83ad",
+    "compiler": "/var/tmp/able-graal-lexical-generics-wohumn2z/compiler1",
+    "compiler_sha256": "22fa9e367aab905725ba8af98f463dcba62d2220a9a27caae937ea4fcfc87bbd",
+    "audit": "/var/tmp/able-graal-lexical-audit-rad3r7lq/verification1.json",
+    "audit_sha256": "0e62654cdef3dc4dc42c30ec8ff290681ca85701a2ca4313801a572705adcb35",
+    "data_audit": "/var/tmp/able-graal-lexical-generics-wohumn2z/audit1.json",
+    "data_audit_sha256": "989596d9e47b8073025b76e97f1b768b4a8dc4f94db5faf88a63f412519f16b7",
+    "public_validation": "/home/david/sync/projects/able/v12/docs/graal-captured-lexical-generics-2026-11-06.json",
+    "public_validation_sha256": "451be22ff1db6297e01fc8dfd4bbe3383c6268bfb88b9467f20ae6377e065faf",
+    "parent": "/var/tmp/able-graal-error-arguments-2odcjugu",
+    "validation_scope": "Focused increment; preceding full JVM/corpus and32-row timing evidence retain original compiler scope",
+    "full_v12_complete": false,
+    "application_target_complete": false
+  },
+  "audit": "/var/tmp/able-graal-poly-fields-ldd5expx/audit5.json",
+  "audit_sha256": "ec12aa2071f2274086dfa227e6b2995981adb5690d5501908e5bffcd6e5ef9ba",
+  "validation": {
+    "inputs": 5924,
+    "jvm": {
+      "roots": 1498,
+      "pass_events": 3945,
+      "leaf_passes": 3674,
+      "skips": 2,
+      "max_test_seconds": 23.42,
+      "all_pass": true
+    },
+    "new_jvm_roots": 19,
+    "go_fixture_harnesses": [
+      "treewalker exec",
+      "treewalker parity",
+      "bytecode exec",
+      "bytecode parity"
+    ],
+    "go_runtime_checker_parser_stdlib_inputs_unchanged": true,
+    "source_equivalence": {
+      "verified": true,
+      "base_source": "/var/tmp/able-graal-poly-fields-ldd5expx/source5.json",
+      "base_sha256": "fcf32f65281f5502a6efaecabbd975c9694a40c847d3f7f6b2d18c16308ebeb6",
+      "final_source": "/var/tmp/able-graal-poly-fields-ldd5expx/source6.json",
+      "final_sha256": "b91a1a47928d66b5a31126a00834dcda2808032429d489301381827fc376436a",
+      "changed": [
+        "/home/david/sync/projects/able/v12/graal/TimestampedBench.java"
+      ],
+      "identical_other_inputs": 5923,
+      "compiler": "/var/tmp/able-graal-poly-fields-ldd5expx/compiler5",
+      "compiler_sha256": "544189632acee6d05448df47fe7188fc01c5dee32010b85e443b755ab3326e41",
+      "reason": "Only the maintained standalone benchmark reporting helper changed. All compiler, runtime, checker, parser, spec, fixture, native-reference and Go/JVM test inputs are byte-identical. Selected per-row harness hashes remain recorded independently. A byte-identical empty-cache rebuild is still required."
+    },
+    "source_equivalence_sha256": "1aea0d77ba57d7dbb00963d819ef030ab1023c5bc30e3fabfb67c7a16f5f41cf",
+    "corpus_counts": {
+      "pass": 508,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "corpus_unqualified": [
+      {
+        "fixture": "exec/04_01_hkt_static_boundary_diag",
+        "status": "diagnostic_unverified",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "exec_04_01_hkt_static_boundary_diag.exec_04_01_hkt_static_boundary_diag:4: field values: type _ is not lowered yet\n",
+          "seconds": 0.004535133019089699
+        }
+      },
+      {
+        "fixture": "exec/04_03_type_expression_arity_diag",
+        "status": "diagnostic_unverified",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "exec_04_03_type_expression_arity_diag.exec_04_03_type_expression_arity_diag:6: main must be public, non-generic, and take no parameters\n",
+          "seconds": 0.004904437984805554
+        }
+      },
+      {
+        "fixture": "exec/04_03_type_expression_associativity_diag",
+        "status": "diagnostic_unverified",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "exec_04_03_type_expression_associativity_diag.exec_04_03_type_expression_associativity_diag:6: main must be public, non-generic, and take no parameters\n",
+          "seconds": 0.004800525988684967
+        }
+      },
+      {
+        "fixture": "exec/04_05_02_struct_named_update_mutation_diag",
+        "status": "diagnostic_unverified",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "v12/fixtures/exec/04_05_02_struct_named_update_mutation_diag/main.able:10: functional update source must be same struct type\n",
+          "seconds": 0.005242115003056824
+        }
+      },
+      {
+        "fixture": "exec/06_01_literals_explicit_suffix_mismatch_diag",
+        "status": "diagnostic_unverified",
+        "compile": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "wrote /var/tmp/able-graal-poly-fields-ldd5expx/conformance-tmp1/able-graal-conformance-05fc6363/06_01_literals_explicit_suffix_mismatch_diag.jar\n",
+          "seconds": 0.06073702999856323
+        }
+      },
+      {
+        "fixture": "exec/06_01_literals_numeric_contextual_diag",
+        "status": "diagnostic_unverified",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "v12/fixtures/exec/06_01_literals_numeric_contextual_diag/main.able:6: literal 300 does not fit in u8\n",
+          "seconds": 0.004730515996925533
+        }
+      },
+      {
+        "fixture": "exec/07_07_overload_resolution_runtime",
+        "status": "compile_error",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "v12/fixtures/exec/07_07_overload_resolution_runtime/main.able:33: Ambiguous overload for collide\n",
+          "seconds": 0.007205635018181056
+        }
+      },
+      {
+        "fixture": "exec/07_11_invariant_type_arguments_diag",
+        "status": "diagnostic_unverified",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "v12/fixtures/exec/07_11_invariant_type_arguments_diag/main.able:7: value does not match Lable/prog/Array_i32; (got Lable/prog/Array_i8;)\n",
+          "seconds": 0.005078693007817492
+        }
+      },
+      {
+        "fixture": "exec/07_12_callable_signature_diag",
+        "status": "diagnostic_unverified",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "v12/fixtures/exec/07_12_callable_signature_diag/main.able:8: value does not match Lable/prog/Fn1_i32_i32; (got Lable/prog/Fn1_i8_i8;)\n",
+          "seconds": 0.004981659003533423
+        }
+      },
+      {
+        "fixture": "exec/07_15_local_lambda_conflicting_constraints_diag",
+        "status": "diagnostic_unverified",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "07_15_local_lambda_conflicting_constraints_diag.exec_07_15_local_lambda_conflicting_constraints_diag:9: typechecker: local lambda 'callback' has conflicting callable constraints fn(i32) -> i32 and fn(i64) -> i64\n",
+          "seconds": 0.004330248018959537
+        }
+      },
+      {
+        "fixture": "exec/09_05_method_set_generics_where",
+        "status": "compile_error",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Z does not implement able/prog/I_Show\n",
+          "seconds": 0.006465298007242382
+        }
+      },
+      {
+        "fixture": "exec/10_17_interface_overload_dispatch",
+        "status": "compile_error",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "10_17_interface_overload_dispatch.exec_10_17_interface_overload_dispatch:5: duplicate method format\n",
+          "seconds": 0.005884146987227723
+        }
+      },
+      {
+        "fixture": "exec/11_01_return_statement_type_enforcement",
+        "status": "compile_error",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "v12/fixtures/exec/11_01_return_statement_type_enforcement/main.able:17: return needs a value\n",
+          "seconds": 0.005856012023286894
+        }
+      },
+      {
+        "fixture": "exec/11_01_return_statement_typecheck_diag",
+        "status": "diagnostic_unverified",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "v12/fixtures/exec/11_01_return_statement_typecheck_diag/main.able:7: return needs a value\n",
+          "seconds": 0.004970894020516425
+        }
+      },
+      {
+        "fixture": "exec/12_05_concurrency_channel_ping_pong",
+        "status": "compile_error",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "v12/fixtures/exec/12_05_concurrency_channel_ping_pong/main.able:23: this method call is not lowered yet\n",
+          "seconds": 0.007651499006897211
+        }
+      },
+      {
+        "fixture": "exec/12_06_await_fairness_cancellation",
+        "status": "compile_error",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "v12/fixtures/exec/12_06_await_fairness_cancellation/main.able:15: value does not match J (got i64)\n",
+          "seconds": 0.3556088499899488
+        }
+      },
+      {
+        "fixture": "exec/12_08_blocking_io_concurrency",
+        "status": "compile_error",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "v12/fixtures/exec/12_08_blocking_io_concurrency/main.able:78: unknown function pipe_reader\n",
+          "seconds": 1.0555030180257745
+        }
+      },
+      {
+        "fixture": "exec/14_02_hash_eq_float",
+        "status": "compile_error",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "type K is not lowered yet\n",
+          "seconds": 0.41981700400356203
+        }
+      },
+      {
+        "fixture": "exec/16_01_host_interop_inline_extern",
+        "status": "compile_error",
+        "compile": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "v12/fixtures/exec/16_01_host_interop_inline_extern/main.able:8: unknown function now_nanos\n",
+          "seconds": 0.004774541012011468
+        }
+      }
+    ],
+    "strict_diagnostics": 10,
+    "byte_identical_cold_build": true,
+    "wrapper_existing_failures": 3
+  },
+  "performance": {
+    "native_reference": "Equivalent standalone Go compiled directly with native go build; Able-to-Go is only a semantic oracle",
+    "selected_rows": 35,
+    "rows": [
+      {
+        "name": "scoped_generic_bound",
+        "ratio": 0.6604291034378797,
+        "paired_95pct_interval": [
+          0.44333386322524393,
+          0.8783972559561235
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/scoped_generic_bound",
+        "primary_sha256": "30589d9ce578163d6af51bcefd38c928c449c70f65a36bf79d4bd64b817b0bd3",
+        "review_sha256": "09b6c7781230269b7a966c4da9808190abd2634744dda753c65a3072edd3033a"
+      },
+      {
+        "name": "polymorphic_field",
+        "ratio": 0.3393590478662451,
+        "paired_95pct_interval": [
+          0.2910425762755063,
+          0.3975530185053036
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/polymorphic_field",
+        "primary_sha256": "f2ed4cf1b6a5de2ca4658102ba56d178d9ba68df81e871c03fe64a0040f8cb21",
+        "review_sha256": "5e7a834a1304f1d497177c34cf203fac9b0c5f24e5edc9fb05607d21e32f396a"
+      },
+      {
+        "name": "polymorphic_profile",
+        "ratio": 0.02289240164587311,
+        "paired_95pct_interval": [
+          0.02183491049698173,
+          0.024013461428274315
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/polymorphic_profile",
+        "primary_sha256": "c57b3126511ba3a3ed8a94d3996a8c390db23bdf7274476f7b2bf59c728761dd",
+        "review_sha256": "1338f4573b70debd1291d776dee58bf1782b17e9b9896426e638957321977749"
+      },
+      {
+        "name": "uncontextualized_results",
+        "ratio": 0.22461013440855765,
+        "paired_95pct_interval": [
+          0.20291581185656155,
+          0.24615150090382687
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/uncontextualized_results",
+        "primary_sha256": "1f9081775d05da19b7053edfce0b19e66989690a3c8cad4e0a600ce3d11ca79e",
+        "review_sha256": "c7c7efe98b8f947eea2870e5d9e900455c8c063bb99b99d4e2946e5466b3bb03"
+      },
+      {
+        "name": "eager_operator_returns",
+        "ratio": 0.07818431339364111,
+        "paired_95pct_interval": [
+          0.07516360263828455,
+          0.08131269632942555
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/eager_operator_returns",
+        "primary_sha256": "bbededf9084ec75bfc2e774ff6f5ec1b5426753c4bd63846e82022fce2fbdeba",
+        "review_sha256": "af8b5e083d3676015176941dbb79fa747867545711f4a8d895a4ccefccd64254"
+      },
+      {
+        "name": "call_operand_returns",
+        "ratio": 0.07650649619014076,
+        "paired_95pct_interval": [
+          0.07182793362725261,
+          0.08133559648916604
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/call_operand_returns",
+        "primary_sha256": "81c3dd944f85aa2547edbfae9d8b12a5ec98dd8baa024a910afbe4795f174cc3",
+        "review_sha256": "b4c567b36fdf5620f068494da743a386f190187a5bbfdb96417ae9bf19a6e84b"
+      },
+      {
+        "name": "open_callable_spawn",
+        "ratio": 0.06344115850752251,
+        "paired_95pct_interval": [
+          0.047032153772740226,
+          0.07838994683470848
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/open_callable_spawn",
+        "primary_sha256": "03d85309a5cb669a81c5f7c4a7195ac9ef9e3bacd28902035d7abc6a3fa73ede",
+        "review_sha256": "43ac657db64f6039dce3220bf75c98921ad2fb69bd189ea88ca5dd4312cc87e5"
+      },
+      {
+        "name": "foreign_provider",
+        "ratio": 0.17343599322262737,
+        "paired_95pct_interval": [
+          0.14332642056490277,
+          0.2102836934561159
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/foreign_provider",
+        "primary_sha256": "bfba45fe11b47761bc13be76918984b1f8720f8b2b863a8a226bdcc270f75c2f",
+        "review_sha256": "dba0372cad189c012708e8ab534bc4eeb549f743772e247e3606a1e3476f79cb"
+      },
+      {
+        "name": "foreign_mixed",
+        "ratio": 0.15592799265090593,
+        "paired_95pct_interval": [
+          0.13744738753085822,
+          0.17582799724433734
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/foreign_mixed",
+        "primary_sha256": "ceefe9256cd1a5fffa66616ababa91f613168241cc94b105d4ce869039f3ba39",
+        "review_sha256": "6049cc4f8ab245bdb148e990e18156ae16a5b58098981afee05c86853eeff220"
+      },
+      {
+        "name": "dynamic_generic_exports",
+        "ratio": 0.21083715236524703,
+        "paired_95pct_interval": [
+          0.19305374625062954,
+          0.22864020797653756
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/dynamic_generic_exports",
+        "primary_sha256": "bb9b32df6f711003d0bfd10315190f7c28c6f1d7c308c82d7ba61e1aec7c59ec",
+        "review_sha256": "fa04f6f5677578a6b38346c66822e09e6d6e8f7d558431e9d72bed1640b8623d"
+      },
+      {
+        "name": "dynamic_generic_open",
+        "ratio": 0.2274332853797122,
+        "paired_95pct_interval": [
+          0.2072421994584681,
+          0.24904589185812537
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/dynamic_generic_open",
+        "primary_sha256": "796cb16061cf87d92608f5d59e2945caf99da200b36221f61e1f6aabb78ad1d0",
+        "review_sha256": "763c521942e2d214a04e79f15e9e5d25e7de4d39201c49adf400a5a6c9f27d29"
+      },
+      {
+        "name": "imported_spawn_call",
+        "ratio": 0.0005939567777637862,
+        "paired_95pct_interval": [
+          0.0004741586792212599,
+          0.0007284856838516646
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/imported_spawn_call",
+        "primary_sha256": "f1f5cea2721749388bfdaccb1e6af7db5fc4ce733792a00ae61ceaf42b489a0a",
+        "review_sha256": "2159773c3bb6d218eda6f04bc5244d92c14d655f7e4bd6be0d2159d83932c97e"
+      },
+      {
+        "name": "imported_spawn_generic",
+        "ratio": 0.17262441498549766,
+        "paired_95pct_interval": [
+          0.09106631155390939,
+          0.2610540292209533
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/imported_spawn_generic",
+        "primary_sha256": "660a09acaa28f353bc65bc670a034074c162d905d67d9e6e8a8c9cecce98d487",
+        "review_sha256": "46d9ba87a1c8f501a08cdad26243dd55f60158983197635e6ded1f977a738b13"
+      },
+      {
+        "name": "imported_spawn_open",
+        "ratio": 0.19880796855672808,
+        "paired_95pct_interval": [
+          0.10592553072694895,
+          0.294851905728361
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/imported_spawn_open",
+        "primary_sha256": "5766693b8031227cace27138966b1b14ad5f86432a2b485e5348ee32d5b4dbcd",
+        "review_sha256": "bf303960aaca73e121cfe29fa2ad328ba78ec8eda1e0dea9769373a4e9a9a269"
+      },
+      {
+        "name": "dynamic_concrete_overloads",
+        "ratio": 0.20896978179355874,
+        "paired_95pct_interval": [
+          0.18463185394305176,
+          0.23392343997071136
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/dynamic_concrete_overloads",
+        "primary_sha256": "e8ecf665c881b54acff9eead3f8d5a1f7cacc0b6d2aa05d2199e086d4538a982",
+        "review_sha256": "4847db6fb54d4f768f03436649de2e2b54715a13900b514ec86def027896b875"
+      },
+      {
+        "name": "dynamic_concrete_open",
+        "ratio": 0.17410400808182847,
+        "paired_95pct_interval": [
+          0.11823879865419723,
+          0.26089352093944224
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/dynamic_concrete_open",
+        "primary_sha256": "b9bba61c7025bbd042cc7bcc895271a5ea364ecdcd460b07eef151692bdf9ae8",
+        "review_sha256": "ec32c7ac11e1cfa56c59901556964203fce7f7432ff5319c785b5d43e0abaf61"
+      },
+      {
+        "name": "dynamic_concrete_spawn",
+        "ratio": 0.0007834601032717179,
+        "paired_95pct_interval": [
+          0.0005354997635268256,
+          0.001070313877268545
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification13/dynamic_concrete_spawn",
+        "primary_sha256": "a9a9aed997e1a11a52d582591b795b99c7d051d79cc7449f3975c42f4b6a2b21",
+        "review_sha256": "21a4fb3343614550995c15888aa826f79b6bba8653eec081fe094ded9bb326cf"
+      },
+      {
+        "name": "retained_generic_call",
+        "ratio": 0.21546148308039598,
+        "paired_95pct_interval": [
+          0.206202003441617,
+          0.22432748385703993
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/retained_generic_call",
+        "primary_sha256": "515f4e82ac2f190fef75a3a4a72ed9156d6adb0c9ab78d3b31a2f7f58bf48adf",
+        "review_sha256": "b1000c91c33f5031015d7ae61beb557bb830aa5518aa13c92ae15a885d4307ea"
+      },
+      {
+        "name": "retained_overloaded_call",
+        "ratio": 0.17977601362711212,
+        "paired_95pct_interval": [
+          0.13558061220756498,
+          0.2407964260621824
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/retained_overloaded_call",
+        "primary_sha256": "83b9c058cff7825acd61190371c86dd95a29256b55ab38d1d13c2e5591f881b9",
+        "review_sha256": "fa0489ad70e051be35d598bb422cdeff691794f5fbf7da35002a8651fe207c63"
+      },
+      {
+        "name": "retained_spawn_call",
+        "ratio": 0.0007408377054427543,
+        "paired_95pct_interval": [
+          0.0004298353826731831,
+          0.0011326477888699321
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/retained_spawn_call",
+        "primary_sha256": "553bfb380cdcc507bc5e30ff775d1a9dea15d801b0d6c51b84b545c7b21e189f",
+        "review_sha256": "1dd6ceff34334737a9734351d1b58ddfaa82ed891f46ca9a5a2a6e317b3f51e5"
+      },
+      {
+        "name": "generic_member_spawn",
+        "ratio": 0.007595006616342946,
+        "paired_95pct_interval": [
+          0.0066102435087289375,
+          0.00854423501777227
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/generic_member_spawn",
+        "primary_sha256": "8908c2979c02a9c1a674ec2cecac74d574e0ca566694ff913238ae900093997a",
+        "review_sha256": "a559a8c3197da0c4173b8596741383fe9e1c3c4aee5b4c1e07367ca9769679dd"
+      },
+      {
+        "name": "generic_member_typed",
+        "ratio": 0.006039064969874795,
+        "paired_95pct_interval": [
+          0.005334393719123398,
+          0.006808456749903415
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/generic_member_typed",
+        "primary_sha256": "fe3ecfe2de5b7a4dda6885c76b50c162cf3fff9359c71db3b7141a3ed8694e2d",
+        "review_sha256": "9e01c2077777212caf7cb3da47bc4bb79eda5c68ce2c2edd63e959cda3dce4e8"
+      },
+      {
+        "name": "generic_member_worker",
+        "ratio": 0.1778477430440526,
+        "paired_95pct_interval": [
+          0.13643270475639252,
+          0.22179339348045995
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification14/generic_member_worker",
+        "primary_sha256": "e473fe60c94dd8cb86ae9e1f5c324850deb3d19be396c63061098f1a719fe1d9",
+        "review_sha256": "be47ed1ca1f63a240548f9b02399e164f59a6aab2e8b4e25afe957c3520711f0"
+      },
+      {
+        "name": "dynamic_method_call",
+        "ratio": 0.2286614233287472,
+        "paired_95pct_interval": [
+          0.1914964224247273,
+          0.26896672784415127
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/dynamic_method_call",
+        "primary_sha256": "516ec0efcee8129d987ea73465247edcb28ac01b6022e450dec4b5b068918e01",
+        "review_sha256": "3b385a9ff940108c218b604e3ae22fd87ea7b6303bfc16f0a23c3a9506cee05f"
+      },
+      {
+        "name": "dynamic_method_bound",
+        "ratio": 0.1968426401034745,
+        "paired_95pct_interval": [
+          0.14296586942851128,
+          0.2568428251097159
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/dynamic_method_bound",
+        "primary_sha256": "8d32de01a14278ca1014b76d2cc4c831ac2fba518da171612ec8ed430586927b",
+        "review_sha256": "2a08d69f0e86d1d58d4edfb86494bcdcfc5503a13284415f4a95622eb78a44b4"
+      },
+      {
+        "name": "dynamic_method_worker",
+        "ratio": 0.21338311035727298,
+        "paired_95pct_interval": [
+          0.1622384131975603,
+          0.26669391737480075
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/dynamic_method_worker",
+        "primary_sha256": "1831b835221d21ed1bf196eb64fa06b6601d87c12b6443f2a70d3aa3441a3575",
+        "review_sha256": "47ee98d92dec6b64ce4d43f259e685ac36cc4f73cbdacc930d7d61fae5c577b6"
+      },
+      {
+        "name": "dynamic_array_call",
+        "ratio": 0.80502653160798,
+        "paired_95pct_interval": [
+          0.6647723142504494,
+          0.9485028107580653
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification15/dynamic_array_call",
+        "primary_sha256": "f547d587529977a94a051b2e97f3fb59ebccdc2ebca0c6cb9ec5e272da85908c",
+        "review_sha256": "b983cd3ad4313f2c7f72904cc27e5cdd83db467ca792650b0fa8146aa391dfb7"
+      },
+      {
+        "name": "dynamic_array_bound",
+        "ratio": 0.7665311679908994,
+        "paired_95pct_interval": [
+          0.7276282703850298,
+          0.8078389614499532
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification16/dynamic_array_bound",
+        "primary_sha256": "6eebed99e33713f6424a5bf136e7d5519fe5248c1708ecd478d5a8ab745b1f0e",
+        "review_sha256": "e8c8d03b7f6cd5f7dd5a956f4777a15b7f7cd5b633b96ab7138472256993338f"
+      },
+      {
+        "name": "definition_factory",
+        "ratio": 0.1700154735745377,
+        "paired_95pct_interval": [
+          0.15008516066434507,
+          0.19054022963660389
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/definition_factory",
+        "primary_sha256": "f1ed71b91bbe1179b0519a7b3ca4438028b0a5102639c7a67a730b2ad1ac0d98",
+        "review_sha256": "7764b9462449b2b25f8e9bbdb79bcf548042ec586bcafe91a0cb926f378aa532"
+      },
+      {
+        "name": "canonical_array_completion",
+        "ratio": 0.06289932354883765,
+        "paired_95pct_interval": [
+          0.04562441569227298,
+          0.081261018337678
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/canonical_array_completion",
+        "primary_sha256": "45150bca2309e8573d4ed6b60653f90dcbb8cf5015e84a5488952b2ee1e9f07b",
+        "review_sha256": "9944114597e15887e0a60f23f8724bccf5769a47ef6dff0a1e3d91df5c695f88"
+      },
+      {
+        "name": "scoped_generic_call",
+        "ratio": 0.7003584738237457,
+        "paired_95pct_interval": [
+          0.521420819227265,
+          0.8874602725038904
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification17/scoped_generic_call",
+        "primary_sha256": "7df3d2cf453118a1613953ad2acfba7940ba5ed756b7938862e25c322766748a",
+        "review_sha256": "c6e227c53efeaca858584dcdffb78bec8a0fdf5e4f21ccee95211b61d7768dcb"
+      },
+      {
+        "name": "nullable_tail_call",
+        "ratio": 0.1383761118506193,
+        "paired_95pct_interval": [
+          0.13349722445700926,
+          0.14333588719615173
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/nullable_tail_call",
+        "primary_sha256": "d24fbf342715e0cf2873cc72193bb467c44c14f5e00b2e9d798d21e2135fc4cb",
+        "review_sha256": "aa971d97894e84fda7482ff42ce31e60c54f6a3282fa959852194701e8ff496c"
+      },
+      {
+        "name": "explicit_nullable_tail_call",
+        "ratio": 0.14894472394706637,
+        "paired_95pct_interval": [
+          0.11010508847799833,
+          0.18843783864064606
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/explicit_nullable_tail_call",
+        "primary_sha256": "104b75b3d5781251464c59fd17c375fea3df093c7e56c3a925a2aa46b6a7ae8c",
+        "review_sha256": "8e6e2b5931a94ae4e7fbcb9aa9e5e5d00a77517b69601cccdf1f3756bafdf286"
+      },
+      {
+        "name": "generic_completion_error",
+        "ratio": 0.5772737178374228,
+        "paired_95pct_interval": [
+          0.4990222794630003,
+          0.666674329098622
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/generic_completion_error",
+        "primary_sha256": "f4a7636feb25d08d3cb1e4f75784a5459ad0ed8b4388687b271cbe2119f50fa4",
+        "review_sha256": "122132eed939f0c395b47e80525a23422b8d8137d3297786706284610687ed8a"
+      },
+      {
+        "name": "lexical_generic_member",
+        "ratio": 0.12290258950921097,
+        "paired_95pct_interval": [
+          0.11672625959590203,
+          0.12921340501047104
+        ],
+        "qualified": true,
+        "directory": "/var/tmp/able-graal-poly-fields-ldd5expx/qualification12/lexical_generic_member",
+        "primary_sha256": "e4a121a5fe7e1b0591e2bfef07be57dd64f3e0eba2c4dff0c613e5301fc353ba",
+        "review_sha256": "1ce070b9c9727cd1188e41ee6ac40f025ec942538c691e2301209ab043b7753a"
+      }
+    ],
+    "checksummed_values": {
+      "warmup": 33117500,
+      "sample": 800000
+    },
+    "raw_streams": 350
+  },
+  "limits": {
+    "memory_max_bytes": 3221225472,
+    "memory_high_bytes": 2147483648,
+    "swap_bytes": 0,
+    "pids": 128,
+    "host_reserve_bytes": 8589934592
+  },
+  "peak_observed_bytes": 2147729408,
+  "known_gap_control": {
+    "path": "/var/tmp/able-graal-poly-fields-ldd5expx/captured-dictionary-control5.json",
+    "sha256": "c92b11557ce5b3209360e7b92d3ec1596fa788db07c7af9ef4c332d415b5bbfe",
+    "source": "/var/tmp/able-graal-poly-fields-ldd5expx/next-controls/captured-dictionary/main.able",
+    "source_sha256": "570dd1f22ad9d4e794a78d402f08d26b2fa96e7cc4c3b43ddc8c66728369973f",
+    "go_treewalker_and_bytecode_pass": true,
+    "jvm_compile_pass": true,
+    "jvm_execution_supported": false,
+    "artifact_index": "/var/tmp/able-graal-poly-fields-ldd5expx/captured-dictionary-artifact-index5.json",
+    "artifact_index_sha256": "c6e5b57d5f9ca5639eecf7a13b4605baa06cfe7a15fc28a985ab35abbf192b64"
+  },
+  "full_v12_complete": false,
+  "application_target_complete": false,
+  "remaining": [
+    "captured implementation dictionaries",
+    "recursive/polymorphic captures and generic method values",
+    "runtime-only captured receiver specialization",
+    "normative acceptance and portable fixtures",
+    "foreign executable graphs",
+    "Go boundary alignment",
+    "representative concurrent/IO applications"
+  ],
+  "cleanup": {
+    "report": "/var/tmp/able-graal-poly-fields-ldd5expx/cleanup5.json",
+    "sha256": "e521b52819127227c00ac1eeb13c9177c3c9988429cf75d36c2a36fd31553991",
+    "logical_bytes": 7035694101,
+    "allocated_bytes": 14496874496,
+    "owned_caches_only": true,
+    "deduplication": {
+      "paths_preserved": 998,
+      "allocated_bytes_reclaimed": 7257812992
+    }
+  }
+}

@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "date": "2026-11-09",
+  "workspace": "/var/tmp/able-graal-imported-state-7lq7cfxu",
+  "parent": "/var/tmp/able-graal-generation-context-1f0zso6w",
+  "source_manifest": "/var/tmp/able-graal-imported-state-7lq7cfxu/publication-source.json",
+  "source_manifest_sha256": "a9a3f5084304e8521715bafc80e0ad1a1874ae2f334ea752d3f8e62c0bb431a0",
+  "measurement_source_manifest": "/var/tmp/able-graal-imported-state-7lq7cfxu/source.json",
+  "measurement_source_manifest_sha256": "44ac5ae35a4967a7afae5ca75ac5d813bb6436ba88ca3ec0d31f7639cc07464f",
+  "coverage_metadata_correction": {
+    "metadata_only": true,
+    "path": "/var/tmp/able-graal-imported-state-7lq7cfxu/candidate/able/v12/fixtures/exec/coverage-index.json",
+    "actual_path": "/home/david/sync/projects/able/v12/fixtures/exec/coverage-index.json",
+    "before_sha256": "1992bb8ae852a66e63102a196309dadb54a03fc45d419b0c4f62518c06aa6cf7",
+    "after_sha256": "c7d26aa9d12b58c49b608287e7533dfdbd10eb1ab948444a7888670ad11a7d24",
+    "archived_measurement_input": "/var/tmp/able-graal-imported-state-7lq7cfxu/measurement-inputs/coverage-index.json",
+    "measurement_source_manifest": "/var/tmp/able-graal-imported-state-7lq7cfxu/source.json",
+    "measurement_source_manifest_sha256": "44ac5ae35a4967a7afae5ca75ac5d813bb6436ba88ca3ec0d31f7639cc07464f",
+    "publication_source_manifest": "/var/tmp/able-graal-imported-state-7lq7cfxu/publication-source.json",
+    "publication_source_manifest_sha256": "a9a3f5084304e8521715bafc80e0ad1a1874ae2f334ea752d3f8e62c0bb431a0",
+    "compiler_sha256": "9d008c1f0c9d924915e077d2503e284f6f1fe1cb7d9a8af5461beb187340035d",
+    "initial_wrapper_failure": {
+      "report": "/var/tmp/able-graal-imported-state-7lq7cfxu/wrapper.json",
+      "reason": "New fixture coverage entry omitted required status=seeded; wrapper stopped before budget/admission checks."
+    },
+    "changed_fields": [
+      "new fixture status",
+      "new fixture focus"
+    ],
+    "fixture_source_and_oracle_changed": false,
+    "runtime_or_compiler_source_changed": false,
+    "timing_rerun_required": false
+  },
+  "source_inputs": 6152,
+  "changed_paths": 24,
+  "compiler_sha256": "9d008c1f0c9d924915e077d2503e284f6f1fe1cb7d9a8af5461beb187340035d",
+  "actual_input_proof": "/var/tmp/able-graal-imported-state-7lq7cfxu/actual-after.json",
+  "actual_checks": {
+    "rows": [
+      {
+        "root": "TestStaticDependencyStateSharedFixture",
+        "passed": true,
+        "exit": 0,
+        "seconds": 0.97,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestStaticDependencyArrayIdentityAcrossDynamicExtension",
+        "passed": true,
+        "exit": 0,
+        "seconds": 1.92,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestStaticDependencyNominalIdentityAcrossDynamicExtension",
+        "passed": true,
+        "exit": 0,
+        "seconds": 1.9,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestStaticDependencyGenericDefaultKeepsOriginalState",
+        "passed": true,
+        "exit": 0,
+        "seconds": 1.91,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestStaticModuleNativeCapabilityConcurrencyAndRetry",
+        "passed": true,
+        "exit": 0,
+        "seconds": 0.76,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestPackageGlobalInitialization",
+        "passed": true,
+        "exit": 0,
+        "seconds": 0.32,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestDynamicSourcePackageUsesWholeCanonicalPackage",
+        "passed": true,
+        "exit": 0,
+        "seconds": 1.84,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestDynamicSourcePackageRetryAndConcurrentPublication",
+        "passed": true,
+        "exit": 0,
+        "seconds": 2.33,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestLateGenericMergedDefinitionKeepsLivePrivateHelpers",
+        "passed": true,
+        "exit": 0,
+        "seconds": 3.47,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestLateGenericMergedDefaultKeepsOriginalLocalCalls",
+        "passed": true,
+        "exit": 0,
+        "seconds": 2.64,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestScopedGenericCancelledColdLinkDoesNotPoisonLaterCalls",
+        "passed": true,
+        "exit": 0,
+        "seconds": 4.2,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestScopedGenericSpawnPreparesArgumentsInCaller",
+        "passed": true,
+        "exit": 0,
+        "seconds": 1.86,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestScopedGenericSpawnKeepsNestedFutureHandle",
+        "passed": true,
+        "exit": 0,
+        "seconds": 1.84,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestScopedGenericOwnersKeepCoexistingGenerations",
+        "passed": true,
+        "exit": 0,
+        "seconds": 3.91,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestScopedGenericOwnersKeepIdenticalExecutablesIndependent",
+        "passed": true,
+        "exit": 0,
+        "seconds": 3.87,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestStaticModuleStorageDoesNotRetainRetiredExecutables",
+        "passed": true,
+        "exit": 0,
+        "seconds": 2.3,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestStaticDependencyCommentsAndFilesDoNotForkLoadedState",
+        "passed": true,
+        "exit": 0,
+        "seconds": 1.91,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestStaticModuleProfiledLoopEffectsFixture",
+        "passed": true,
+        "exit": 0,
+        "seconds": 0.35,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestStaticModuleProfiledScopedBodyKeepsOriginalOwner",
+        "passed": true,
+        "exit": 0,
+        "seconds": 1.56,
+        "subtests": 0,
+        "skips": []
+      }
+    ],
+    "compiler_sha256": "50f2ef70ba4e27d31975c13ba03ff20065c61c74c0733fd300f1f0601919735f",
+    "timing_transfers": false
+  },
+  "jvm_roots": 111,
+  "jvm_subtests": 69,
+  "jvm_max_seconds": 13.66,
+  "jvm_corpus": {
+    "pass": 540,
+    "compile_error": 9,
+    "diagnostic_unverified": 10
+  },
+  "previous_outcomes_preserved": 558,
+  "strict_diagnostics": 10,
+  "go_fixture_proofs": {
+    "treewalker": {
+      "mode": "treewalker",
+      "index": "new",
+      "exit": 0,
+      "passes": [
+        "TestExecFixtureParity/13_59_static_dependency_state",
+        "TestExecFixtures/13_59_static_dependency_state"
+      ],
+      "failed": [],
+      "skips": [],
+      "max_root_seconds": 0.1
+    },
+    "bytecode": {
+      "mode": "bytecode",
+      "index": "new",
+      "exit": 0,
+      "passes": [
+        "TestExecFixtureParity/13_59_static_dependency_state",
+        "TestExecFixtures/13_59_static_dependency_state"
+      ],
+      "failed": [],
+      "skips": [],
+      "max_root_seconds": 0.09
+    }
+  },
+  "performance": {
+    "captured_override": {
+      "mean_ns": {
+        "go": 1646.48755,
+        "trial": 499.1601
+      },
+      "reviews": {
+        "trial": {
+          "ratio_of_means": 0.30316664101104196,
+          "paired_cohort_ratios": [
+            0.30529971340817885,
+            0.30610832540876065,
+            0.3118799654853394,
+            0.3019896690973361,
+            0.2906019922692752
+          ],
+          "paired_descriptive_95pct_interval": [
+            0.2933915586363336,
+            0.3129603076312225
+          ],
+          "all_timed_phases_jit_clean": true,
+          "target_qualified": true
+        }
+      },
+      "checksums": {
+        "warmup": 1600500,
+        "sample": 40000
+      },
+      "review_path": "/var/tmp/able-graal-imported-state-7lq7cfxu/qualification-published-captured_override/review.json",
+      "review_sha256": "0839c0a96c30594fd7fa00c5bbe5d0ad99a80e41439c60b4aeb21eb576e5e80f"
+    },
+    "merged_override": {
+      "mean_ns": {
+        "go": 1650.0703,
+        "trial": 494.84544999999997
+      },
+      "reviews": {
+        "trial": {
+          "ratio_of_means": 0.2998935560503089,
+          "paired_cohort_ratios": [
+            0.21305598782043297,
+            0.3278250666790925,
+            0.32783521914423197,
+            0.32092330404970926,
+            0.36303731046794896
+          ],
+          "paired_descriptive_95pct_interval": [
+            0.23984550602258042,
+            0.3812252492419858
+          ],
+          "all_timed_phases_jit_clean": true,
+          "target_qualified": true
+        }
+      },
+      "checksums": {
+        "warmup": 1600500,
+        "sample": 40000
+      },
+      "review_path": "/var/tmp/able-graal-imported-state-7lq7cfxu/qualification-published-merged_override/review.json",
+      "review_sha256": "cfc382480b2b9777e273c8b234c29a69b1751651a7f133b5855d5da09b9361ef"
+    },
+    "static_dependency": {
+      "mean_ns": {
+        "go": 1760.7689,
+        "trial": 537.8368
+      },
+      "reviews": {
+        "trial": {
+          "ratio_of_means": 0.3054556449741928,
+          "paired_cohort_ratios": [
+            0.2706355991627017,
+            0.3240690217435961,
+            0.3243194370213357,
+            0.3112084832497901,
+            0.30384318404077987
+          ],
+          "paired_descriptive_95pct_interval": [
+            0.27946194652852563,
+            0.3341683435587558
+          ],
+          "all_timed_phases_jit_clean": true,
+          "target_qualified": true
+        }
+      },
+      "checksums": {
+        "warmup": 1600500,
+        "sample": 40000
+      },
+      "review_path": "/var/tmp/able-graal-imported-state-7lq7cfxu/qualification-published-static_dependency/review.json",
+      "review_sha256": "e0df6ff65dfe743dab2004492eed702fbd163169f57c68df3371d60fc603d4a6"
+    }
+  },
+  "pipe_diagnostic": {
+    "report_path": "/var/tmp/able-graal-imported-state-7lq7cfxu/pipe-profile.json",
+    "report_sha256": "65246f61b49454fbb08ec3ec3e0929b16efa80ad16f5be439b65b74021674a30",
+    "jar_sha256": "4a6c7ad9f653759ffb0f6bba2a87259dc1be06023b72f70aebcfeaf787606080",
+    "warmup_calls": 80000,
+    "profile_calls": 20000,
+    "execution_samples": 267,
+    "native_samples": 173,
+    "qualification": false,
+    "top_leaves": [
+      {
+        "count": 156,
+        "method": "jdk.NativeMethodSample|sun.nio.ch.EPoll.wait|Native"
+      },
+      {
+        "count": 109,
+        "method": "jdk.ExecutionSample|able.prog.Futures.poll|Inlined"
+      },
+      {
+        "count": 81,
+        "method": "jdk.ExecutionSample|able.prog.Program$ArgumentProfile$1.$profileBody$run|JIT compiled"
+      },
+      {
+        "count": 19,
+        "method": "jdk.ExecutionSample|able.prog.Host_9c3e0568e3535b75eba6.$out_b19a738d2f4e7e26ae82|Inlined"
+      },
+      {
+        "count": 10,
+        "method": "jdk.ExecutionSample|able.prog.ProcessIO.check|Inlined"
+      },
+      {
+        "count": 7,
+        "method": "jdk.ExecutionSample|java.nio.channels.spi.AbstractInterruptibleChannel.isOpen|Inlined"
+      },
+      {
+        "count": 6,
+        "method": "jdk.ExecutionSample|java.nio.ByteBuffer.limit|Inlined"
+      },
+      {
+        "count": 4,
+        "method": "jdk.ExecutionSample|able.prog.Host_9c3e0568e3535b75eba6.$body_p61626c652e696f_io_java_write|Inlined"
+      }
+    ]
+  },
+  "pipe_performance": {
+    "mean_ns": {
+      "go": 102114.0771,
+      "trial": 172943.91185
+    },
+    "reviews": {
+      "trial": {
+        "ratio_of_means": 1.693634381875053,
+        "paired_cohort_ratios": [
+          1.7860790984481587,
+          1.7431732000199325,
+          1.685465755206324,
+          1.5241107138941314,
+          1.7266597921162012
+        ],
+        "paired_descriptive_95pct_interval": [
+          1.5675508702326486,
+          1.8186445536412503
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": false
+      }
+    },
+    "checksums": {
+      "warmup": 1600500,
+      "sample": 40000
+    },
+    "review_path": "/var/tmp/able-graal-imported-state-7lq7cfxu/qualification-pipe-published/review.json",
+    "review_sha256": "c5bd1f513b78f103577b9069930affbf03a6dc669c35647d2989e3bd1ee99642"
+  },
+  "wrapper": {
+    "exit": 1,
+    "failure_labels": [
+      "test_checked_artifacts_are_current",
+      "test_current_design_does_not_admit_a_prototype",
+      "test_three_family_reach_without_backend_does_not_admit"
+    ],
+    "matches_inherited_three_labels": true,
+    "command": [
+      "/home/david/sync/projects/able/run_all_tests.sh"
+    ],
+    "script_sha256": "50a5a3e45e3e62313d003ba3268f0598961228a2056e28638c087ea93d32beda",
+    "scope": "Original wrapper stops before Go suites on the existing budget/admission labels; targeted runtime and official fixture harness results are separate."
+  },
+  "reproduction": [
+    {
+      "implementation": "graal",
+      "exit": 0,
+      "stdout": "setup\nsetup\n8\n0\nsetup\n51\n9\n0\n",
+      "stderr": ""
+    },
+    {
+      "implementation": "treewalker",
+      "exit": 0,
+      "stdout": "setup\n8\n1\n52\n10\n3\n",
+      "stderr": ""
+    },
+    {
+      "implementation": "bytecode",
+      "exit": 0,
+      "stdout": "setup\n8\n1\n52\n10\n3\n",
+      "stderr": ""
+    }
+  ],
+  "rejected_source_identity_trial": {
+    "source_manifest": "/var/tmp/able-graal-imported-state-7lq7cfxu/phase3/source.json",
+    "compiler_sha256": "711129ef31dd0ccc5f8bb1c8ab5e575cf36de7a6a866dd656822ea993051ba59",
+    "comment_control": [
+      {
+        "implementation": "graal",
+        "exit": 0,
+        "stdout": "setup\nsetup\n8\n0\n52\n10\n0\n",
+        "stderr": ""
+      },
+      {
+        "implementation": "treewalker",
+        "exit": 0,
+        "stdout": "setup\n8\n1\n52\n10\n3\n",
+        "stderr": ""
+      },
+      {
+        "implementation": "bytecode",
+        "exit": 0,
+        "stdout": "setup\n8\n1\n52\n10\n3\n",
+        "stderr": ""
+      }
+    ],
+    "interruption": {
+      "agent_interrupted": true,
+      "scope": "able-graal-bounded-selected-families-539919.scope",
+      "passed_root_rows": 103,
+      "reason": "Review raw source bytes versus static package identity; comment-only edits must preserve already loaded state. No conformance failure inferred from the interrupted root.",
+      "next": "Run comment-control, correct identity and repeat complete selected roots."
+    },
+    "published": false
+  },
+  "rejected_generation_trial": {
+    "source_manifest": "/var/tmp/able-graal-imported-state-7lq7cfxu/phase2/source.json",
+    "compiler_sha256": "31e16e8c04716f4c3ffe9f4262e06427f51521869219f95d6e62d31d92b5e9f5",
+    "failure": "TestScopedGenericOwnersKeepCoexistingGenerations: source-path registry merged independent root counters",
+    "passed_roots": 99,
+    "failed_roots": 1,
+    "published": false
+  },
+  "rejected_ownership_trial": {
+    "source_manifest": "/var/tmp/able-graal-imported-state-7lq7cfxu/phase1/source.json",
+    "compiler_sha256": "1c6c6f5bd99ec68fbc44597f691db3b0775d130b46d1913233756f7b760fb453",
+    "failure": "TestLateGenericOverrideKeepsNamespaceCellInvalidation: reparsed dynamic entry incorrectly used static storage",
+    "passed_roots": 351,
+    "failed_roots": 1,
+    "published": false
+  },
+  "rejected_profile_trial": {
+    "source_manifest": "/var/tmp/able-graal-imported-state-7lq7cfxu/phase4/source.json",
+    "compiler_sha256": "56fc724123eb8c26802974048db6f301bb7812d708026af785b1d5bc51b2622f",
+    "passed_roots": 466,
+    "failure": "Corpus exec/08_21_profiled_loop_effects: generated ArgumentCode class lacked original package storage capability",
+    "published": false
+  },
+  "phase0": {
+    "source_manifest": "/var/tmp/able-graal-imported-state-7lq7cfxu/phase0/source.json",
+    "compiler_sha256": "98306ea63f4e5f2bd21cb148b89432c9fa2a69385534ef39b1ae74fb75db9374",
+    "disposition": "Earlier three workload qualification is retained in qualification-* directories. The selected compiler also makes initializer waits interruptible, releases completed Thread references and preserves the original dynamic entry storage. Phase1 caught and rejected the ownership regression before publication; qualification-published-* is selected. Phase4 preserved the first ClassValue package design before profiled-class ownership was corrected. Phase0 copies retain every source changed after those measurements."
+  },
+  "peak_observed_bytes": 1591877632,
+  "oom_observed": false,
+  "full_v12_complete": false,
+  "performance_target_complete": false,
+  "timing_transfers_to_actual_binary": false,
+  "canonical_stdlib_unchanged": true,
+  "frozen_workspaces_unchanged": true,
+  "cleanup": {
+    "owned_caches_only": true,
+    "rows": [
+      {
+        "path": "/var/tmp/able-graal-imported-state-7lq7cfxu/tmp",
+        "files": 31556,
+        "allocated_file_bytes": 2873462784
+      },
+      {
+        "path": "/var/tmp/able-graal-imported-state-7lq7cfxu/go-cache",
+        "files": 4266,
+        "allocated_file_bytes": 963612672
+      },
+      {
+        "path": "/var/tmp/able-graal-imported-state-7lq7cfxu/runtime-cache",
+        "files": 7,
+        "allocated_file_bytes": 1908736
+      },
+      {
+        "path": "/var/tmp/able-graal-imported-state-7lq7cfxu/extern-cache",
+        "files": 0,
+        "allocated_file_bytes": 0
+      }
+    ],
+    "allocated_file_bytes_removed": 3838984192,
+    "physical_space_reclaimed_not_measured": true
+  }
+}

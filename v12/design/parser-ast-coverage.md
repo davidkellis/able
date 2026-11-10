@@ -5,15 +5,40 @@
   [`spec/full_spec_v12.md`](../../spec/full_spec_v12.md) and confirm that:
   - the parser produces the correct concrete syntax tree and canonical AST, and
   - the shared AST fixture suite exercises the feature (both interpreters consume these fixtures).
-- Serve as the active maintenance matrix. The present v12 surface is complete;
-  future rows are added only with newly specified syntax.
+- Serve as the active maintenance matrix. Existing rows record representative
+  coverage; reproduced lexical gaps and unresolved language decisions also
+  require new checks.
+
+The 2026-10-24 Unicode/source-encoding tranche adds direct canonical AST
+identity checks and shared execution fixture
+`exec/06_09_unicode_identifiers_encoding`. Grammar cases cover whole keyword
+prefixes, Unicode categories, callable types, and rejected leading BOMs.
+Blanket keyword rejection remains held because §6.9 conflicts with the
+specified `Regex.match` API; see `graalvm-identifiers-encoding.md` and
+`../../spec/TODO_v12.md`. The matrix is not proof of full normative coverage.
+
+The 2026-10-26 explicit-map tranche adds optional `MapLiteral.typeArguments`
+(ordered K/V TypeExpression nodes, omitted for `#{...}`) to the canonical Go AST.
+The grammar corpus passes before mapping changes. Typed map and ordinary generic
+argument lists accept a multiline closing `>`; both Go interpreters decode the
+same exported schema. This adds representative syntax coverage, not a full-map
+conformance claim; iterator-only spreads and broader contexts remain open.
 
 ## Status Legend
+
+The 2026-10-27 Java host-target tranche adds `HostTargetJava = "java"` without
+changing PreludeStatement/ExternFunctionBody fields. The full grammar corpus
+passed before mapping changes; Go parser/AST tests and the shared host fixture
+exercise the same schema in both Go modes. The JVM selects Java bodies while
+the Go runtimes retain Go-target selection. See `graalvm-java-host-externs.md`.
+
 - `TODO` – No targeted coverage yet (parser + fixtures missing).
 - `Partial` – Some coverage exists but is incomplete (e.g., only one interpreter, limited scenarios).
 - `Done` – Parser tests and AST fixtures both cover the feature with representative scenarios.
 
-> **Note:** As of the latest audit, every feature now has AST fixtures (`TODO` appears only in the “Parser Tests” column). Remaining `TODO` entries indicate missing parser assertions, not fixture gaps.
+> **Note:** Rows record representative coverage. Newly discovered gaps require
+> their own grammar, mapping and execution checks; this table does not establish
+> complete normative coverage.
 
 > **Note:** “Parser Tests” refers to focused assertions in `interpreter-go/pkg/parser/*`. “AST Fixtures” refers to entries under `fixtures/ast` exported via the Go fixture exporter (`v12/export_fixtures.sh`).
 
@@ -30,6 +55,8 @@
 | Character literals | §6.1.4 | `basics/char_literal`, `basics/char_escape` | `TestParseLiteralFixtures` | Done | Literal suite covers simple character parsing; escape variants still available via fixtures. |
 | String literals | §6.1.5 | `basics/string_literal` | `TestParseLiteralFixtures` | Done | Dedicated literal fixture verifies parser output. |
 | Nil literal | §6.1.6 | `basics/nil_literal` | `TestParseLiteralFixtures` | Done | Parser asserts `nil` literal shape. |
+| Unit literal and pattern | §4.2 | `basics/unit_literal` | `TestUnitLiteralUsesCanonicalUnitNodes` | Done | `void` maps to an empty BlockExpression; its pattern maps to TypedPattern(WildcardPattern, void), preserving the canonical schema. Shared exec coverage: `04_02_unit_literal`. |
+| Map literal and explicit K/V arguments | §6.1.9 | `expressions/map_literal_spread`, `expressions/map_literal_explicit` | `TestMapLiteralKeepsOrderedCanonicalClauses`, `TestMapLiteralExplicitArgumentsAndMultilineClose` | Partial | Entries, spreads, nested types and explicit K/V export are covered; complete custom-map enumeration and all contexts remain open. |
 | Array literal | §6.8 | `patterns/array_destructuring`, `expressions/array_literal_empty`, `expressions/array_literal_typed` | `TestParseExpressionFixtures` | Done | Empty-array case covered; typed scenario still represented via fixtures. |
 | Struct literal (named fields) | §4.5.2 | `structs/named_literal` | `TestParseStructFixtures` | Done | Parser covers record-style structs with field initialisers. |
 | Struct literal (positional fields) | §4.5.3 | `structs/positional_literal` | `TestParseStructFixtures` | Done | Parser exercises tuple-style literals and numeric member access. |
@@ -78,6 +105,7 @@
 | Private functions (`private fn`) | §13.5 | `privacy/private_static_method` | `TestParsePrivateFunctionDefinition` | Done | Parser test confirms private flag propagation. |
 | Struct definition (named fields) | §4.5.2 | `structs/named_literal` | `TestParseStructDefinitions` | Done | Parser test covers named-field struct declarations. |
 | Struct definition (positional fields) | §4.5.3 | `structs/positional_literal` | `TestParseStructDefinitions` | Done | Same test asserts positional tuple struct declarations. |
+| Struct inline/trailing bounds | 4.1.5 | `types/struct_trailing_where` | `TestStructBoundsRetainDeclarationAndDependentArguments` | Done for tested syntax | The grammar labels the trailing where clause consumed by the canonical mapper; named, positional and dependent bounds retain their arguments and source spans. |
 | Union definition | §4.6 | `unions/simple_match`, `unions/generic_result` | `TestParseUnionAndInterface` | Done | Parser test covers union declarations alongside interface definitions. |
 | Interface definition | §10.1 | `errors/generic_constraint_unsatisfied`, `interfaces/composite_generic`, `declarations/interface_impl_success` | `TestParseInterfaceCompositeGenerics` | Done | Parser covers generic headers and composite base lists. |
 | Implementation definition (`impl`) | §10.3 | `declarations/interface_impl_success` | `TestParseImplicitMethods` | Done | Coverage includes implicit method bodies within `impl` blocks. |

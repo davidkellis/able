@@ -1,0 +1,542 @@
+{
+  "date": "2026-11-07",
+  "scope": "Producer-private explicit Future signatures and simple open typed assignment value contexts; full language/performance acceptance remains open",
+  "workspace": "/var/tmp/able-graal-producer-future-pu645gj4",
+  "verified": true,
+  "source": "/var/tmp/able-graal-producer-future-pu645gj4/source4.json",
+  "source_sha256": "44599bc020a5d71c667913239a2568dce7a0cbf2aa023c0dd2d509a0e2e49f11",
+  "source_inputs": 6006,
+  "actual_source_inputs": 6004,
+  "compiler": "/var/tmp/able-graal-producer-future-pu645gj4/compiler3",
+  "compiler_sha256": "09b75a1bc5a389496136c17e133beca1107ff66682e53787f4b4fc54f8d3a59e",
+  "compiler_byte_identical": true,
+  "validated_source3_inputs_unchanged_in_source4": true,
+  "benchmark_only_added_inputs": [
+    "/var/tmp/able-graal-producer-future-pu645gj4/stage3/able/v12/graal/bench_producer_future.py",
+    "/var/tmp/able-graal-producer-future-pu645gj4/stage3/able/v12/graal/benchmarks/producer_future/producer_future.able",
+    "/var/tmp/able-graal-producer-future-pu645gj4/stage3/able/v12/graal/benchmarks/producer_future/reference.go"
+  ],
+  "jvm": {
+    "roots": 225,
+    "subtest_passes": 243,
+    "skips": 0,
+    "max_root_seconds": 22.13,
+    "actual_smoke_roots": 10
+  },
+  "go_shared_fixture_cases": 539,
+  "go_fixture_pass_events": 2156,
+  "compatibility": {
+    "verified": true,
+    "parent": "/var/tmp/able-graal-producer-alias-rm_v7ble/corpus-complete1.json",
+    "prior_fixtures": 538,
+    "all_prior_sources_oracles_and_statuses_preserved": true,
+    "added": {
+      "exec/13_56_dynamic_producer_future_signatures": "pass"
+    },
+    "current_counts": {
+      "pass": 520,
+      "compile_error": 9,
+      "diagnostic_unverified": 10
+    },
+    "max_fixture_total_seconds": 17.039741259999573,
+    "slowest_fixture": "exec/13_42_dynamic_definition_bindings",
+    "fresh_runs_per_fixture": 1,
+    "full_v12_complete": false
+  },
+  "strict_diagnostic_cases": 10,
+  "existing_wrapper_failures": [
+    "test_checked_artifacts_are_current",
+    "test_current_design_does_not_admit_a_prototype",
+    "test_three_family_reach_without_backend_does_not_admit"
+  ],
+  "reference_controls": {
+    "preceding_graal_rejection": "/var/tmp/able-graal-producer-future-pu645gj4/baseline1/result.json",
+    "preceding_open_typed_future_failure": "/var/tmp/able-graal-producer-future-pu645gj4/typed-interface-control2/result.json",
+    "minimal_go_future_ufcs_rejection_and_graal_positive": "/var/tmp/able-graal-producer-future-pu645gj4/reference-future-ufcs3/result.json",
+    "static_checker_future_ufcs_rejection": "/var/tmp/able-graal-producer-future-pu645gj4/reference-future-ufcs2/treewalker.stderr"
+  },
+  "resources": {
+    "verified": true,
+    "jobs_with_completed_resource_report": 322,
+    "limits": {
+      "memory.max": 3221225472,
+      "memory.high": 2147483648,
+      "memory.swap.max": 0,
+      "pids.max": 128
+    },
+    "host_reserve_bytes": 8589934592,
+    "peak_observed_bytes": 1321725952,
+    "observed_oom_events": 0,
+    "short_or_interrupted_jobs_without_event_sample": [
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-100-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-108-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-146-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-150-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-151-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-152-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-153-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-154-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-159-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-161-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-162-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-163-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-164-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-165-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-166-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-167-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-169-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-170-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-171-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-173-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-174-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-175-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-176-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-177-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-178-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-181-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-182-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-186-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-187-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-189-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-191-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-192-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-194-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-195-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-197-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-198-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-209-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-212-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-213-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-214-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-215-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-216-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-217-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-218-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-219-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-221-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-222-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-223-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-224-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-35-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-37-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-38-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-73-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-74-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-75-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-76-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-78-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-80-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-81-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-84-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-86-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-87-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-96-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-97-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-98-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/future-jvm3-99-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/reference-future-ufcs1-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/reference-future-ufcs2-resources.json",
+      "/var/tmp/able-graal-producer-future-pu645gj4/strict-diagnostics3-resources.json"
+    ],
+    "interrupted_proofs_without_resource_report": [],
+    "observation_note": "All recorded started jobs verify the scope limits. Completed resource samples show no OOM; missing samples/counters from short or deliberately interrupted prototype scopes are retained explicitly.",
+    "failed_jobs": [
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/audit4-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 18161664
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/future-actual-fixtures1-treewalker-0-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 1247068160
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/future-corpus2-1-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 234389504
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/future-corpus2-2-resources.json",
+        "exit": -15,
+        "reason": null,
+        "peak_observed_bytes": 197648384
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/future-corpus3-1-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 232894464
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/future-corpus3-10-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 304611328
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/future-corpus3-11-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 276213760
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/future-corpus3-2-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 237428736
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/future-corpus3-3-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 231993344
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/future-corpus3-4-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 223182848
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/future-corpus3-5-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 230612992
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/future-corpus3-6-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 220200960
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/future-corpus3-8-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 237359104
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/future-corpus3-9-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 228495360
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/future-final-fixture-tw2-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 131289088
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/future-final-fixture-tw3-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 126013440
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/future-focused1-4-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 288301056
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/qualification-future4-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 226799616
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/reference-future-ufcs2-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 0
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/reference-future-ufcs3-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 76668928
+      },
+      {
+        "path": "/var/tmp/able-graal-producer-future-pu645gj4/wrapper2-resources.json",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 137162752
+      }
+    ]
+  },
+  "performance": [
+    {
+      "name": "producer_alias",
+      "directory": "/var/tmp/able-graal-producer-future-pu645gj4/qualification-alias3",
+      "iterations": 1000000,
+      "mean_ns": {
+        "go": 634898.4304,
+        "trial": 452095.286
+      },
+      "ratio_of_means": 0.7120749782215875,
+      "paired_cohort_ratios": [
+        0.7286833067472155,
+        0.6401243164472638,
+        0.6577827863747786,
+        0.7091526999504679,
+        0.8327756009719374
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.6196230238328558,
+        0.8077844603638095
+      ],
+      "all_timed_phases_jit_clean": true,
+      "target_qualified": true,
+      "checksums": {
+        "warmup": 200500,
+        "sample": 10000
+      },
+      "warmups_by_implementation": {
+        "go": 100,
+        "trial": 40000
+      }
+    },
+    {
+      "name": "producer_future",
+      "directory": "/var/tmp/able-graal-producer-future-pu645gj4/qualification-future5",
+      "iterations": 100000,
+      "mean_ns": {
+        "go": 59347.879199999996,
+        "trial": 97720.2536
+      },
+      "ratio_of_means": 1.646566902090749,
+      "paired_cohort_ratios": [
+        1.616993971415556,
+        1.6091638879977772,
+        1.6309567199691717,
+        1.7218608350406062,
+        1.65432522101255
+      ],
+      "paired_descriptive_95pct_interval": [
+        1.590282066371886,
+        1.7030381878023784
+      ],
+      "all_timed_phases_jit_clean": false,
+      "target_qualified": false,
+      "checksums": {
+        "warmup": 200500,
+        "sample": 10000
+      },
+      "warmups_by_implementation": {
+        "go": 100,
+        "trial": 40000
+      }
+    }
+  ],
+  "full_size_future_attempt": {
+    "directory": "/var/tmp/able-graal-producer-future-pu645gj4/qualification-future4",
+    "iterations": 1000000,
+    "status": "unqualified_timeout",
+    "limit_seconds": 60,
+    "completed_jvm_warmup_records": 12134,
+    "measured_jvm_samples": 0,
+    "program_source_unchanged_for_reduced_size_replay": true
+  },
+  "application_controls": {
+    "complete": true,
+    "rows": [
+      {
+        "name": "pipe_stream",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-gvql2vmh/pipe_stream/main.able",
+        "entry_sha256": "a2073c5b0ed95f267efc7e1297c5d78b7c0fc78d74c106f571043c3daf79af89",
+        "parent_jar": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-gvql2vmh/pipe_stream-trial.jar",
+        "parent_jar_sha256": "4308ffc7ca7e28404dec10e914c816a1519707ecaca878f9bbabe8e0a81d8f6b",
+        "current_jar": "/var/tmp/able-graal-producer-future-pu645gj4/app-controls3/pipe_stream.jar",
+        "current_jar_sha256": "197a187befad98a15ffdd4058249eddded9140d9ad95ab72292f312c32f503d3",
+        "class_files": 560,
+        "all_other_classes_identical_except_literal_compiler_path": true,
+        "changed_class_files": [
+          "able/prog/DynLocals.class",
+          "able/prog/DynReferences$ValuePlan.class",
+          "able/prog/DynReferences.class"
+        ],
+        "smoke_samples": 5,
+        "scope": "Unranked semantic/control smoke. Only literal compiler executable path is normalized. The three intentionally changed shared runtime classes are listed separately; every other class must remain byte-identical. No timing qualification is inherited."
+      },
+      {
+        "name": "channel_rendezvous",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-mlor7yjn/channel_rendezvous/main.able",
+        "entry_sha256": "1d2b5ba35045d7a0580af6187974387289864f7b05100606d3c087afd677d85e",
+        "parent_jar": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-mlor7yjn/channel_rendezvous-trial.jar",
+        "parent_jar_sha256": "a08806c64ae341cf4d64317ce2c562b3798e536387f9f1846a2dd4e4d744b74d",
+        "current_jar": "/var/tmp/able-graal-producer-future-pu645gj4/app-controls3/channel_rendezvous.jar",
+        "current_jar_sha256": "00fb8b3a7cd229c86900e18f0d19268ec07524345f1e9b1b04275b1664da8b1b",
+        "class_files": 390,
+        "all_other_classes_identical_except_literal_compiler_path": true,
+        "changed_class_files": [
+          "able/prog/DynLocals.class",
+          "able/prog/DynReferences$ValuePlan.class",
+          "able/prog/DynReferences.class"
+        ],
+        "smoke_samples": 5,
+        "scope": "Unranked semantic/control smoke. Only literal compiler executable path is normalized. The three intentionally changed shared runtime classes are listed separately; every other class must remain byte-identical. No timing qualification is inherited."
+      },
+      {
+        "name": "channel_buffered",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-0vzl33n2/channel_buffered/main.able",
+        "entry_sha256": "3fe2370ea601f3a56235bb535efbb15fdba7fbb5e94c49c9e8ed98630301b9aa",
+        "parent_jar": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-0vzl33n2/channel_buffered-trial.jar",
+        "parent_jar_sha256": "fa6048f4ffcec01957b00f3a49ffffc48fe3443d5754a716b109d59e810ce82e",
+        "current_jar": "/var/tmp/able-graal-producer-future-pu645gj4/app-controls3/channel_buffered.jar",
+        "current_jar_sha256": "51b5ea5caa9342469b46bdcd3fe9e13ad0d9b6e0cdbed8b966d31f3c00ce1384",
+        "class_files": 390,
+        "all_other_classes_identical_except_literal_compiler_path": true,
+        "changed_class_files": [
+          "able/prog/DynLocals.class",
+          "able/prog/DynReferences$ValuePlan.class",
+          "able/prog/DynReferences.class"
+        ],
+        "smoke_samples": 5,
+        "scope": "Unranked semantic/control smoke. Only literal compiler executable path is normalized. The three intentionally changed shared runtime classes are listed separately; every other class must remain byte-identical. No timing qualification is inherited."
+      }
+    ],
+    "full_v12_complete": false,
+    "application_target_complete": false
+  },
+  "application_class_instances": 1340,
+  "unchanged_application_class_instances_except_literal_compiler_path": 1331,
+  "intentionally_changed_runtime_classes": [
+    "able/prog/DynLocals.class",
+    "able/prog/DynReferences.class",
+    "able/prog/DynReferences$ValuePlan.class"
+  ],
+  "earlier_application_timings": {
+    "compiler_sha256": "e854982605651487ba1fdfe5892a28a6df224a202e71c4be29705b107c6074c1",
+    "buffered_ratio": 0.9451922332443004,
+    "rendezvous_ratio": 1.30891004953573,
+    "pipe_ratio": 3.3431698562895065,
+    "scope": "Historical compiler-specific results; current class/checksum controls are unranked and do not refresh timing acceptance."
+  },
+  "changed_paths": [
+    {
+      "path": "/home/david/sync/projects/able/v12/fixtures/exec/coverage-index.json",
+      "sha256": "f3ea293821670410e72b00de8f28baac35a3bfebe05ee269060b79b983d123a7",
+      "lines": 541
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynruntime/DynLocals.java",
+      "sha256": "fe91a75a7388aea8f96f068a586ed68cb146407501da5bc708e563edd9e5638c",
+      "lines": 142
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynruntime/DynReferences.java",
+      "sha256": "84b76fbc4fd23854639a12f181a5ad95b1292259846db9b21ea15144c068acbc",
+      "lines": 181
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_struct_assign.go",
+      "sha256": "c964c8108dae78e52f5cba27a8018e2b8b300cc79fabbbd704a3578b0537ee98",
+      "lines": 761
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/typed_assignment.go",
+      "sha256": "3ae7e322099474ee4ddbcb07d9df59790c68620d21505305fb8b54303a28c247",
+      "lines": 118
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynamic_producer_functions.go",
+      "sha256": "a597a4243cec59750572ad8132198aebebaf3cf853eff894916b58d7b4b869f4",
+      "lines": 131
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynamic_producer_lifetime_test.go",
+      "sha256": "9c51aa0a5e2d93caf117a7079d68a31e4b9fd294369a374f6b6e928a19be5a8f",
+      "lines": 83
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynamic_producer_future_test.go",
+      "sha256": "312033d31ebc711c27910bc5ffa3ca16ecdc45e131c09bdd51d5f0f6df3d0847",
+      "lines": 182
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynamic_producer_future_owner_test.go",
+      "sha256": "0bc71271bc05f7670ba7d1a323b4c12f2eaa44eeab22bb07ad520484c15184e5",
+      "lines": 80
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/fixtures/exec/13_56_dynamic_producer_future_signatures/main.able",
+      "sha256": "2ae9fdd6e1c2e5e7c86a71f9943105173e7005ab347cec9ec255fa69d9392c0e",
+      "lines": 5
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/fixtures/exec/13_56_dynamic_producer_future_signatures/manifest.json",
+      "sha256": "9fb454e9f3ab9bd6380d4449a22272015a79dc3545925b18026294f16b157b0f",
+      "lines": 20
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/graal/bench_producer_future.py",
+      "sha256": "fb3e51734b9c3f3a14440907e4770e402468265ba1a05e004cf4d3bdff397002",
+      "lines": 28
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/graal/benchmarks/producer_future/producer_future.able",
+      "sha256": "352c9956fbeeace46679362793754af95e5a1afaffa1c3205821dae98e93c042",
+      "lines": 9
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/graal/benchmarks/producer_future/reference.go",
+      "sha256": "4324e8041fb029661fbe194b64816e7dba80e60db58f8786973ad5cb632aa157",
+      "lines": 70
+    }
+  ],
+  "parent_sealed_files_verified": 6837,
+  "cleanup": {
+    "path": "/var/tmp/able-graal-producer-future-pu645gj4/go-cache",
+    "logical_bytes": 881324952,
+    "allocated_bytes": 898953216,
+    "files": 4869,
+    "filesystem_free_before": 184625577984,
+    "filesystem_free_after": 184625577984,
+    "retained": "All source versions, selected binaries, raw/JIT/checksum records, failed attempts and reference controls. Only this workspace Go cache is removed; global caches, other active workspaces and frozen predecessors remain untouched."
+  },
+  "audit": {
+    "path": "/var/tmp/able-graal-producer-future-pu645gj4/audit5.json",
+    "sha256": "23f829c49b71deb9a63c323e354524619f4e689a224237d9c63b70e51c8a9547"
+  },
+  "scope_review": "/var/tmp/able-graal-producer-future-pu645gj4/scope-review3.json",
+  "sealed_evidence": "/var/tmp/able-graal-producer-future-pu645gj4/sealed-evidence1.json",
+  "validation_inputs": {
+    "jvm": "/var/tmp/able-graal-producer-future-pu645gj4/validation-complete3.json",
+    "go_shared_fixtures": "/var/tmp/able-graal-producer-future-pu645gj4/actual-fixtures-complete3.json",
+    "corpus": "/var/tmp/able-graal-producer-future-pu645gj4/corpus-complete3.json",
+    "strict": "/var/tmp/able-graal-producer-future-pu645gj4/strict-diagnostics3.json",
+    "native_artifacts": "/var/tmp/able-graal-producer-future-pu645gj4/native-artifacts3.json",
+    "resources": "/var/tmp/able-graal-producer-future-pu645gj4/resources-summary5.json"
+  },
+  "failed_attempt_disposition": {
+    "future-focused1-4": "Draft expected explicit Future error messages without the specified FutureError prefix; its typed declaration also exposed the independently reproduced open-assignment bug, now corrected.",
+    "future-new-fixture-tw1/future-final-fixture-bc1": "Staged checkout fixture discovery found zero cases; invalid evidence, excluded.",
+    "future-actual-fixtures1-treewalker-0": "Original new shared fixture exposed the pre-existing Go Future UFCS runtime gap; full positive JVM case preserved.",
+    "future-final-fixture-tw2": "Fixture needed its goroutine executor for rendezvous.",
+    "future-final-fixture-tw3": "Draft called a String helper without importing its module; final fixture checks exact original exception message directly.",
+    "validate1": "Repeat-build driver expected compiler1 before it had been copied/built. Selected revision explicitly builds compiler3 and both repeat binaries.",
+    "source2": "Rejected prototype also reached nested typed destructuring; selected source3 restricts conversion to simple top-level typed assignments and preserves the preceding matcher exactly. Partial prototype drivers were deliberately stopped and are not accepted validation.",
+    "qualification-alias2": "Rejected source2 timing control; retained separately.",
+    "qualification-future4": "Million-iteration child exceeded 60s during warmup; retained partial output and no measured JVM samples.",
+    "reference-future-ufcs2": "Minimal static form is rejected by the shared checker before reaching the runtime; original assertion expected the runtime diagnostic.",
+    "reference-future-ufcs3": "First JVM replay omitted ABLEGRAAL configuration; corrected run2 uses selected compiler3 and produces 7.",
+    "audit4": "Attempt required the unfinished minimal reference record; accepted audit5 uses the completed isolated reference control.",
+    "wrapper2": "Same three inherited fingerprint/admission failures; canonical spec bytes unchanged."
+  },
+  "design": "v12/design/graalvm-producer-future-signatures.md",
+  "performance_record": "v12/docs/perf-baselines/2026-11-07-graal-producer-future-signatures.md",
+  "remaining_work": [
+    "Normative full-v12 audit and general nominal/union/array/callable/inferred/generic/overloaded producer-private signatures and executable/static ownership graphs.",
+    "Unloaded sources, retained mixed generations and foreign dependencies.",
+    "Go runtime/shared-checker Future UFCS, prior Go alias/qualified-call scope differences and canonical stdlib test-root discovery.",
+    "Unannotated Future-handoff workload performance and clean timed JIT windows; complete rendezvous and pipe applications.",
+    "General void-union coercion, inferred/top-level propagation and user implementations of Error for nil/void remain unresolved."
+  ],
+  "full_v12_complete": false,
+  "application_target_complete": false
+}

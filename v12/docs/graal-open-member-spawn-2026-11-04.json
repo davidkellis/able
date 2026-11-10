@@ -1,0 +1,388 @@
+{
+  "date": "2026-11-04",
+  "workspace": "/var/tmp/able-graal-member-results-5qs4055h",
+  "compiler": "/var/tmp/able-graal-member-results-5qs4055h/compiler1",
+  "compiler_sha256": "52f0b09b2e3ee93921a812a6ea4f5597516b432c8ea1263b648baf834e37175d",
+  "source_manifest": "/var/tmp/able-graal-member-results-5qs4055h/source1.json",
+  "source_manifest_sha256": "c92d3ecf48b095807c8aedbb6c881ccfa063b2fd930e62063766a734850c5f49",
+  "source_inputs": 5613,
+  "changed_new_inputs": [
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_spawn.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/spawn_open_member_test.go"
+  ],
+  "cold_rebuild_identical": true,
+  "scope": "Open member/safe-member spawn caller preparation, field precedence, UFCS fallback, partials, contextual placeholders and native Future result transport; shared semantic Future result marking for generic calls and blocks",
+  "jvm_validation_scope": "319 affected roots; full 1318-root JVM inventory not rerun",
+  "validation": {
+    "jvm": {
+      "roots": {
+        "pass": 319
+      },
+      "terminals": {
+        "pass": 849
+      },
+      "max_terminal_seconds": 5.5,
+      "input_files": [
+        "/var/tmp/able-graal-member-results-5qs4055h/jvm-final-0.jsonl",
+        "/var/tmp/able-graal-member-results-5qs4055h/jvm-final-1.jsonl",
+        "/var/tmp/able-graal-member-results-5qs4055h/jvm-final-2.jsonl",
+        "/var/tmp/able-graal-member-results-5qs4055h/jvm-final-3.jsonl"
+      ]
+    },
+    "go_tree": {
+      "roots": {
+        "pass": 1684,
+        "skip": 3
+      },
+      "terminals": {
+        "pass": 3258,
+        "skip": 3
+      },
+      "max_terminal_seconds": 25.74,
+      "input_files": [
+        "/var/tmp/able-graal-member-spawn-v_2m0qof/go-tree.jsonl"
+      ]
+    },
+    "go_bytecode": {
+      "roots": {
+        "pass": 1684,
+        "skip": 3
+      },
+      "terminals": {
+        "pass": 3258,
+        "skip": 3
+      },
+      "max_terminal_seconds": 21.88,
+      "input_files": [
+        "/var/tmp/able-graal-member-spawn-v_2m0qof/go-bytecode.jsonl"
+      ]
+    },
+    "frontends": {
+      "roots": {
+        "pass": 482,
+        "skip": 1
+      },
+      "terminals": {
+        "pass": 835,
+        "skip": 1
+      },
+      "max_terminal_seconds": 0.01,
+      "input_files": [
+        "/var/tmp/able-graal-member-spawn-v_2m0qof/frontends.log"
+      ]
+    },
+    "aot_new_fixture": {
+      "roots": {
+        "fail": 1
+      },
+      "terminals": {
+        "fail": 1
+      },
+      "max_terminal_seconds": 62.23,
+      "input_files": [
+        "/var/tmp/able-graal-member-spawn-v_2m0qof/fixture-aot.jsonl"
+      ]
+    },
+    "aot_stack_diagnostic": {
+      "roots": {
+        "fail": 1
+      },
+      "terminals": {
+        "fail": 1
+      },
+      "max_terminal_seconds": 21.54,
+      "input_files": [
+        "/var/tmp/able-graal-member-spawn-v_2m0qof/aot-debug1.jsonl"
+      ]
+    }
+  },
+  "passing_test_budgets_below_one_minute": true,
+  "existing_or_separate_failures": [
+    {
+      "check": "repository wrapper",
+      "result": "3 historical bytecode-evidence spec fingerprint failures",
+      "log": "/var/tmp/able-graal-member-spawn-v_2m0qof/wrapper.log"
+    },
+    {
+      "check": "new fixture on unchanged native Go AOT backend",
+      "result": "Default serial mixed-runtime Future wait; original 60s process deadline produced a 62.23s failed test",
+      "log": "/var/tmp/able-graal-member-spawn-v_2m0qof/fixture-aot.jsonl",
+      "diagnostic": "/var/tmp/able-graal-member-spawn-v_2m0qof/aot-debug1.txt",
+      "diagnostic_seconds": 21.54
+    },
+    {
+      "check": "initial new-loop prototype",
+      "result": "Missing comparison whitespace parsed as generic syntax; corrected source passes selected run",
+      "log": "/var/tmp/able-graal-member-spawn-v_2m0qof/jvm-scope-1.jsonl"
+    },
+    {
+      "check": "initial open fallback prototype",
+      "result": "Nested Future was observed prematurely; result marker fixed and gate regression passes",
+      "log": "/var/tmp/able-graal-member-spawn-v_2m0qof/focus3.jsonl"
+    }
+  ],
+  "conformance": {
+    "new_fixture": "exec/12_29_open_member_spawn",
+    "selected_counts": {
+      "pass": 1
+    },
+    "runs": 2,
+    "filter_script_exit": 1,
+    "filter_exit_reason": "Full corpus is deliberately unselected; selected fixture passes",
+    "historical_preceding_corpus": {
+      "pass": 489,
+      "compile_error": 9,
+      "diagnostic_unverified": 10,
+      "total": 508
+    },
+    "current_full_corpus_qualified": false,
+    "normative_sections_still_unreviewed": 227,
+    "current_filtered_report": "/var/tmp/able-graal-member-results-5qs4055h/conformance-final.json"
+  },
+  "performance": {
+    "compiler_sha256": "52f0b09b2e3ee93921a812a6ea4f5597516b432c8ea1263b648baf834e37175d",
+    "profiles": {
+      "previous": {
+        "meaning": "default JVM",
+        "flags": [],
+        "mean_ns": 45461.1138,
+        "ratio_to_go": 1.229210833532699,
+        "cohort_ratios": [
+          1.1694636526100988,
+          1.2835965863136998,
+          1.22641535537855,
+          1.2386112102904094,
+          1.2323591609247362
+        ],
+        "descriptive_95pct_t_interval": [
+          1.1795389339114422,
+          1.2806394522955553
+        ],
+        "all_jit_phases_clean": true,
+        "target_qualified": false
+      },
+      "trial": {
+        "meaning": "optional JDK all-thread tracking disabled",
+        "flags": [
+          "-Djdk.trackAllThreads=false"
+        ],
+        "mean_ns": 43105.9486,
+        "ratio_to_go": 1.1655301548908308,
+        "cohort_ratios": [
+          1.0797692965327952,
+          1.1764417844519717,
+          1.187778432378661,
+          1.1640367937994693,
+          1.2263004553640764
+        ],
+        "descriptive_95pct_t_interval": [
+          1.0998404491471576,
+          1.2338902558636318
+        ],
+        "all_jit_phases_clean": true,
+        "target_qualified": false
+      }
+    },
+    "go_mean_ns": 36983.984,
+    "optional_to_default": {
+      "ratio_of_means": 0.9481938517749208,
+      "paired_cohort_ratios": [
+        0.9233029980221131,
+        0.9165198762568691,
+        0.9684960541056151,
+        0.9397919089772688,
+        0.9950836527590599
+      ],
+      "paired_ratio_mean": 0.9486388980241852,
+      "paired_ratio_descriptive_95pct_t_interval": [
+        0.9079129317065046,
+        0.9893648643418659
+      ]
+    },
+    "checksums": {
+      "warmup": 2000500,
+      "sample": 15000
+    },
+    "guest_compilation_proof": {
+      "previous": [
+        {
+          "cohort": 0,
+          "active_guest_nmethods": 35,
+          "active_workload_methods": [
+            "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+            "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J"
+          ]
+        },
+        {
+          "cohort": 1,
+          "active_guest_nmethods": 32,
+          "active_workload_methods": [
+            "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+            "able.prog.Program run (J)J"
+          ]
+        },
+        {
+          "cohort": 2,
+          "active_guest_nmethods": 34,
+          "active_workload_methods": [
+            "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J"
+          ]
+        },
+        {
+          "cohort": 3,
+          "active_guest_nmethods": 37,
+          "active_workload_methods": [
+            "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J"
+          ]
+        },
+        {
+          "cohort": 4,
+          "active_guest_nmethods": 36,
+          "active_workload_methods": [
+            "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J"
+          ]
+        }
+      ],
+      "trial": [
+        {
+          "cohort": 0,
+          "active_guest_nmethods": 35,
+          "active_workload_methods": [
+            "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J"
+          ]
+        },
+        {
+          "cohort": 1,
+          "active_guest_nmethods": 36,
+          "active_workload_methods": [
+            "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J"
+          ]
+        },
+        {
+          "cohort": 2,
+          "active_guest_nmethods": 33,
+          "active_workload_methods": [
+            "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+            "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J"
+          ]
+        },
+        {
+          "cohort": 3,
+          "active_guest_nmethods": 35,
+          "active_workload_methods": [
+            "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+            "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J"
+          ]
+        },
+        {
+          "cohort": 4,
+          "active_guest_nmethods": 33,
+          "active_workload_methods": [
+            "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+            "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J"
+          ]
+        }
+      ]
+    },
+    "runtime_default_changed": false,
+    "all_cohorts_retained": true,
+    "quiet_host_admission": false,
+    "native_reference_changed": false,
+    "full_spec_conformance_established": false,
+    "universal_warmed_target_established": false
+  },
+  "prior_evidence": {
+    "root": "/var/tmp/able-graal-error-contracts-n7l0j778",
+    "seal_sha256": "3091810b60ba60203e7feafcf3533b276e658880f613e781d8bf65989dfb2274",
+    "historical_timing_windows_qualified": "5/11; not transferred to selected compiler",
+    "historical_checksum_rows": 132,
+    "historical_checksum_rows_requalified_here": false
+  },
+  "unchanged": [
+    "Go interpreter/checker/AOT production source",
+    "parser and canonical AST",
+    "full v12 spec",
+    "canonical and archived stdlib",
+    "scheduler policy",
+    "native Go reference",
+    "preceding frozen workspaces"
+  ],
+  "remaining": [
+    "explicit generic open specialization",
+    "unresolved placeholder/Apply and declaration contexts",
+    "all-raising value argument blocks",
+    "native AOT mixed-runtime serial Future wait",
+    "IndexError u64 declaration alignment",
+    "full normative/corpus validation",
+    "indexed-write and concurrent/application native speed qualification"
+  ],
+  "unchosen_language_decisions": [
+    "general unions containing void coercion",
+    "inferred/top-level propagation",
+    "nil/void implementations of Error",
+    "qualified dynamic package headers"
+  ],
+  "full_spec_conformance_established": false,
+  "universal_warmed_target_established": false,
+  "evidence_storage": {
+    "cleanup_index": "/var/tmp/able-graal-member-results-5qs4055h/cleanup1.json",
+    "raw_tmp_archive": "/var/tmp/able-graal-member-results-5qs4055h/raw-tmp.tar.zst",
+    "raw_tmp_index": "/var/tmp/able-graal-member-results-5qs4055h/raw-tmp-index.json",
+    "large_reports": "JSON/XML/stdout paths may have .gz counterparts; cleanup indexes retain original/compressed hashes and sizes. Reanalysis requires a fresh workspace.",
+    "reclaimed_logical_bytes_this_workspace": 1204978584,
+    "reclaimed_logical_bytes_both_session_workspaces": 3159454017,
+    "preceding_workspace_cleanup": "/var/tmp/able-graal-member-spawn-v_2m0qof/cleanup1.json",
+    "global_or_shared_caches_removed": false
+  },
+  "cumulative_changed_new_inputs_since_error_contracts": [
+    "/home/david/sync/projects/able/v12/fixtures/exec/12_29_open_member_spawn/main.able",
+    "/home/david/sync/projects/able/v12/fixtures/exec/12_29_open_member_spawn/manifest.json",
+    "/home/david/sync/projects/able/v12/fixtures/exec/coverage-index.json",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/compile.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_spawn.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_spawn_type.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/spawn_call_target.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/spawn_open_call.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/spawn_open_member.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/spawn_open_member_test.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/spawn_open_safe.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/spawn_safe_call.go"
+  ],
+  "validation_reuse": {
+    "prior_workspace": "/var/tmp/able-graal-member-spawn-v_2m0qof",
+    "checks": [
+      "go_tree",
+      "go_bytecode",
+      "frontends",
+      "aot_new_fixture",
+      "aot_stack_diagnostic"
+    ],
+    "basis": "Only two cmd/ablegraal inputs changed; all interpreter/checker/native Go AOT, frontend and shared fixture dependencies are unchanged. Their same-session runs remain valid."
+  },
+  "preceding_member_checkpoint": {
+    "root": "/var/tmp/able-graal-member-spawn-v_2m0qof",
+    "seal_sha256": "a51334d99bc6d99fd1d58ce4029d56b56d63a64bfbce7d497dc95e811a9a04fd",
+    "regular_files": 219,
+    "compiler_sha256": "1683b66ef93d0ff400803af9dadcd5f5a218d966106f78f8b37058aa8e8e2f0f",
+    "default_spawn_ratio": 1.2448898105684938,
+    "optional_spawn_ratio": 1.188750720297316,
+    "current_timing_qualification_transferred": false
+  },
+  "amendment": {
+    "baseline_reproduction": "/var/tmp/able-graal-member-results-5qs4055h/baseline-repro.json",
+    "baseline_result": "Sealed preceding compiler timed out after 5s reading a generic identity result before the channel could be released",
+    "fix": "Mark all semantic task payloads at shared publication, including already-semantic generic returns and spawn blocks",
+    "new_regressions": [
+      "ufcs_generic_future_result",
+      "ufcs_generic_safe_future_result",
+      "generic_block_result"
+    ],
+    "result": "All three pass and verify Pending before release"
+  }
+}

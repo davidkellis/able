@@ -1,4 +1,5271 @@
+## 2026-11-09 — Handoff cleanup, canonical test run options, approved spec changes
+
+Picked up from the interrupted Codex session (it stopped 12/28 roots into its
+final test-command validation; the docs' "28 roots pass" claim is corrected).
+Deleted ~450 GiB of `/var/tmp` workspaces and ~12 GB of raw evidence blobs;
+added hygiene rules to AGENTS.md. Work moved to the `graal-compiler` branch.
+
+Canonical `able.spec` now honors `repeat`, `shuffle_seed` and `parallelism`
+(plus fail-fast across passes); `able.random.Random.shuffle` added. Verified on
+the tree-walker, bytecode VM and Graal, and through both `able test` and
+`ablegraal test`. Full `./cmd/ablegraal` suite: 1746/1747 roots pass (legacy Go
+parity root fails). Go suites: parser/ast/driver/runtime/testcli/typechecker
+pass; `pkg/interpreter` 1107 pass/0 fail but exceeds an hour as one process;
+legacy semantic-bytecode (26) and native-Go compiler (34) failures remain.
+
+Approved and applied to the spec: argument-position and interface-expected
+generic inference (§4.1.6, §4.1.7, §7.1.4, §7.7) and type-directed method
+lookup with name-precedence tie-break and `Type.m(receiver)` (§7.4.3, §7.7,
+§9.4, §13.4). Implementation is next. See v12/design/graalvm-test-command.md.
+
+## 2026-11-08 — Graal nominal iteration and iterator cleanup contracts
+
+## 2026-11-09 — Successful cleanup without dummy exceptions
+
+Compiler-owned exception scratch slots now initialize to typed null instead of
+constructing dummy Throwable objects and capturing unused stack traces.
+Actual caught exceptions, cleanup handlers, evaluation and scheduler behavior
+retain their existing paths. The same compiler change serves static and dynamic code.
+
+The 1000-cleanup workload qualifies at 0.120096x
+equivalent standalone handwritten native Go: 193.925 ns
+versus 1614.756 ns. Go's successful helper directly increments
+the cleanup counter and may inline; no defer overhead is required by this baseline.
+All five cohorts, the upper descriptive interval and JIT checks meet 1.02.
+
+The complete pipe remains 1.683318x native Go:
+169261.472 versus 100552.283 ns. Its paired
+trial/baseline mean ratio is 1.040892; the interval
+includes 1.0, so no pipe gain is established. All ten pipe JIT windows are clean.
+Full normative v12 and application-wide <=1.02x remain unmet. Tasks use virtual threads.
+
+Fresh validation: 140 JVM roots/93 subtests pass without skips (maximum 16.72s).
+JVM corpus: 537/556 pass, nine raw compile failures and ten default unverified
+diagnostics; all 556 preceding sources, oracles and outcomes are preserved.
+All ten exact strict diagnostics pass separately. A 320000-call warm check and
+22 input changes verify counter reset and profile fallback; the default adapter
+selects the faster Go reference. Nine actual-checkout roots, scoped vet and an
+identical compiler rebuild pass. The original wrapper retains its three inherited
+admission/budget failures. Unchanged Go/checker/AST/fixture inputs retain the
+preceding 424 Go roots, 345 checker roots and 556 strict exec IDs per mode/harness;
+these are retained results, not fresh Go runs.
+
+An earlier comparison with Go defer is unqualified: two candidate windows compile
+ForkJoinPool.runWorker during measurement. Its data remain separate. The unsigned
+host-array width experiment is withheld: 5.1% observed mean gain, two cohort
+regressions and an inconclusive interval. Its backend change is not selected.
+
+All heavy jobs use the original serial 3 GiB cap, 2 GiB high, zero swap, 128 pids
+and 8 GiB host reserve. Observed peak across both workspaces: 1.208 GiB;
+no OOM observed. Removed 1.029 GiB of owned cache files by allocated size;
+this is not a measurement of immediate filesystem free-space change.
+All 6120 selected actual inputs match. Five code/benchmark paths changed.
+
+Next: remaining foreign nominal conversions, source-backed declaration/default
+dependency graphs and normative acceptance; measured pipe/rendezvous/host costs.
+General void-union coercion, inferred/top-level propagation and nil/void Error
+implementations remain explicit questions. Frozen workspaces and archives remain
+read-only; the canonical external stdlib is unchanged.
+
+See v12/design/graalvm-ensure-scratch-initialization.md.
+
+## 2026-11-09 — Concrete Self in derived iteration; append experiment withdrawn
+
+Strict checking now substitutes implementing Self recursively in derived nominal
+iteration element types. Arrays, nullable/future/callable applications and
+explicit Self constructor applications retain their proper concrete types.
+Existential Self remains abstract. No new runtime or nominal lowering path
+was added; the original native append loop backend is unchanged.
+
+Fresh scope: JVM 272 roots/274 subtests, Go 424/150,
+and all 345 checker roots/221 subtests pass without skips.
+All 556 strict exec IDs pass per Go mode/harness (2224 explicit passes).
+Both AST modes pass 183 IDs plus 54 scheduler children under the existing warn
+policy. Scoped vet, focused controls, nine actual roots and four actual fixture
+passes pass. Every selected root remains below one minute.
+
+Fresh JVM corpus: 537/556 pass, nine compile failures and ten default unverified
+diagnostics. All prior 555 source/oracle/status records are unchanged.
+All ten strict diagnostics pass separately; no raw nonpass is counted as a pass.
+The original wrapper retains its three inherited admission/budget failures.
+
+Complete pipe: 194016.381 ns versus 110916.182 ns for
+handwritten standalone native Go; 1.749216x after excluded warmup.
+All five cohorts remain. Clean JIT windows: True;
+target qualified: False. No speedup is attributed to this checker fix.
+Full v12 and universal warmed <=1.02x remain unmet. Tasks still use virtual threads.
+
+A separate native append loop chunk experiment regressed in all five paired
+cohorts (observed trial/baseline mean ratio 1.262701) and is withdrawn. Its trial
+is 1.950003x native Go; the baseline has a dirty JIT window. No qualification or
+timing transfers to the selected compiler. Original sources, artifacts and all
+rows remain in the isolated experiment snapshot.
+
+The original serial runner enforces 3 GiB max, 2 GiB high, zero swap, 128 pids
+and an 8 GiB host reserve. Observed peak: 1.313 GiB; no OOM observed.
+Removed 1.057 GiB of owned caches. All 6118 selected actual inputs match;
+six code/fixture paths changed. Frozen predecessors, archives and the canonical
+external stdlib remain untouched.
+
+Next: measured general host conversion/IO/iterator-loop costs, remaining
+foreign/polymorphic graphs, kernel storage/metadata and normative acceptance.
+Audit legacy Go AOT cleanup separately. Wider void-union coercion,
+inferred/top-level propagation, nil/void Error implementations, nonnullable
+slots, nullable omission and field collisions remain open.
+
+See v12/design/graalvm-concrete-self-iteration.md.
+
+## 2026-11-09 — Derived nominal iteration and corrected conformance classification
+
+Strict checking now accepts concrete generic Iterator/Iterable implementations
+through derived nominal interfaces, substituting base arguments at every level
+and retaining renamed protocol declarations. Visible unnamed implementation
+evidence, constraints, specificity and ambiguity retain their ordinary rules.
+The shared fixture executes on the JVM and both Go runtimes, including cleanup.
+
+The previous handoff misclassified Formatter interface overloads as valid.
+Sections 7.7 and 10.2.5 require one signature per interface method name: Graal's
+duplicate-method rejection is conforming. The legacy source/oracle is unchanged;
+its raw corpus result remains a compile failure.
+
+Fresh scope: JVM 240 roots/263 subtests, Go 424/150,
+and all 342 checker roots/221 subtests pass without skips.
+All 555 strict exec IDs pass per Go mode/harness (2220 explicit passes).
+Both AST modes pass 183 IDs plus 54 scheduler children under the existing warn
+policy. Scoped vet, focused controls, seven actual roots and four actual fixture
+passes pass. Every selected root remains below one minute.
+
+Fresh JVM corpus: 536/555 pass, nine compile failures and ten default unverified
+diagnostics. All prior 554 source/oracle/status records are unchanged.
+All ten strict diagnostics pass separately; no raw nonpass is counted as a pass.
+The original wrapper retains its three inherited admission/budget failures.
+
+Complete pipe: 208562.243 ns versus 104572.917 ns for
+handwritten standalone native Go; 1.994419x after excluded warmup.
+All five cohorts remain. Clean JIT windows: True;
+target qualified: False. No speedup is attributed to this checker change.
+Full v12 and universal warmed <=1.02x remain unmet. Tasks still use virtual threads.
+
+The original serial runner enforces 3 GiB max, 2 GiB high, zero swap, 128 pids
+and an 8 GiB host reserve. Observed peak: 1.527 GiB; no OOM observed.
+Removed 1.031 GiB of owned caches. All 6114 selected actual inputs match;
+seven code/fixture paths changed. Frozen predecessors, archives and the canonical
+external stdlib remain untouched.
+
+Next: remaining foreign/polymorphic graphs, kernel storage/metadata and the
+normative acceptance matrix. Measure general host conversion/IO/loop costs
+against native Go; audit legacy Go AOT cleanup separately. Wider void-union
+coercion, inferred/top-level propagation, nil/void Error implementations,
+nonnullable slots, nullable omission and field collisions remain open.
+
+See v12/design/graalvm-derived-nominal-iteration.md.
+
+Strict checking uses visible nominal protocol evidence and preserves renamed
+interface identity and required-method validation. Both Go reference runtimes
+return actual void for completion and preserve raised cleanup errors through
+loops, returns, await and snapshots. JVM 235/263, Go 424/150;
+full runtime/binding/checker and 554 strict exec IDs per mode/harness pass.
+JVM corpus 535/554; ten exact strict diagnostics pass separately. Vet and actual
+checks pass; three inherited wrapper failures remain. Complete pipe is 1.670660x
+handwritten native Go after excluded warmup, retaining all cohorts. Full v12 and
+<=1.02x remain unmet. Peak 1.466 GiB; no OOM observed. Removed 1.917 GiB of
+owned cache allocation. See v12/design/graalvm-iterator-cleanup-contracts.md for evidence, failed attempts and next steps.
+
+## 2026-11-08 — Graal constructor callables and static factory values
+
+Fixed the three retained kernel Array constructor gaps: saved values, spawned
+calls and nonlocal capacity operands. Shared static planning also covers nominal
+factories; captured interface statics retain dictionaries. Fresh affected scope:
+JVM 588/852, Go 250/74 roots/subtests; 553 strict exec per
+mode/harness and 183 AST per mode pass. JVM corpus 534/553, nine compile failures,
+ten default diagnostic cases; ten exact strict diagnostics pass separately.
+Vet/actual checks pass; three inherited wrapper labels remain. Complete pipe is
+1.662495x handwritten native Go after excluded warmup; all cohorts retained.
+Full v12 and <=1.02x remain unmet. Heavy work stayed bounded; no OOM observed.
+See v12/design/graalvm-array-constructor-callables.md for failed attempts, evidence and next steps.
+
+## 2026-11-08 — Graal kernel Array capacity contracts
+
+Added producer-owned reserve callables, signed i32 capacity conversion and
+catchable negative-capacity Errors in the JVM and both Go runtimes. Aliases,
+no-shrink behavior, actual void completion and indexed results retain contracts.
+Fresh scope: JVM 107/107 and Go 250/74 roots/subtests; all 552 strict exec per
+mode/harness and 183 AST per mode pass. JVM corpus: 533/552, nine compile errors,
+ten default diagnostic cases; separately all ten strict diagnostics pass. Vet/
+actual checks pass; three constructor gaps and inherited wrapper labels remain.
+Complete pipe: 1.646708x handwritten native Go after excluded warmup; all five
+cohorts retained. Full v12 and <=1.02x remain unmet. Bounded work observed no OOM.
+See v12/design/graalvm-kernel-array-capacity.md for evidence, limits and next steps.
+
+## 2026-11-08 — Graal kernel Array slot capabilities
+
+Added producer-owned read_slot/write_slot callables, signed i32 checks,
+catchable Go negative-slot Errors and actual void write-hook results.
+Fresh scope: JVM 100/98 and Go 248/72 roots/subtests; all 551 strict exec
+per mode/harness and 183 AST per mode pass. Vet/actual checks pass; Go nullable
+omission and the three inherited wrapper labels remain separate. Complete pipe:
+1.663971x standalone native Go after excluded warmup; all five cohorts retained.
+Full v12 and <=1.02x remain unmet. Heavy work stays bounded; no OOM observed.
+See v12/design/graalvm-kernel-array-slots.md for validation, current artifact profiling and next steps.
+
+## 2026-11-08 — Graal Array metadata writes and grouped cleanup
+
+Added typed metadata writes/dynamic projections; fixed AST grouping and catchable
+Go metadata errors. Fresh final checks: JVM 18 roots/18 subtests,
+Go 334/128, parser 113 passes/one existing skip; 550 strict exec
+per mode/harness, 183 AST per mode, JVM 531/550 and ten exact strict diagnostics.
+Earlier JVM 270 passes retain their source6 scope. Actual checks/rebuild and vet
+pass; the wrapper keeps three inherited failure labels. Complete pipe measures
+1.545873x standalone native Go after excluded warmup. Full v12 and <=1.02x
+remain unmet. Heavy jobs remain bounded/serialized; no OOM observed.
+See v12/design/graalvm-array-metadata-writes.md for evidence and next steps.
+
 # Able Project Log
+
+## 2026-11-08 — Array iteration follows the selected protocol
+
+Array for, lazy kernel handles, Error-valued loop bindings, residual union matches
+and void generator identities now follow the v12 contracts. Affected checks pass;
+full pipe is 1.715562x standalone native Go and the universal goal remains unmet.
+The final JAR is timed directly; the earlier paired experiment stays separate. All cohorts
+and JIT evidence remain. General tasks use JVM virtual threads.
+See `v12/design/graalvm-array-iteration-protocol.md` and
+`v12/docs/graal-array-iteration-protocol-2026-11-08.json` for exact validation,
+failed checkpoints, memory limits, remaining questions and next steps.
+
+## 2026-11-08 — Bounded private Array construction
+
+Private primitive Array construction now reserves its ordinary final backing
+capacity for a proven closed, counted fill. The Array must be fresh and unexposed;
+the counter starts at zero, advances by one and compares with an initialized bound.
+Only the actual native kernel push and scalar expressions qualify. Positive fills
+whose backing fits 1 MiB allocate the same final doubling capacity up front and
+publish into the original wrapper before later capture, aliasing, host calls or
+spawn. Other counts, source overrides, earlier escape and effectful/unsupported
+shapes retain their actual calls. Source arithmetic, failures and scheduler
+backedges remain. This is a language Array/kernel rule; no nominal container or
+application name appears in the optimization. General tasks use virtual threads.
+
+The unchanged complete 65536-byte pipe application now averages 166042.044 ns
+versus 199502.502 ns for the paired preceding compiler: 16.77% less elapsed time,
+ratio 0.832281. Every paired cohort improves; the paired descriptive ratio
+interval is [0.747482, 0.918986]. All ten measured JVM windows are JIT-clean and
+have active regular level4 JVMCI guest entries. Independently written standalone
+native Go averages 102482.882 ns. Able is 1.620193x native Go, still above <=1.02.
+Every cohort, normal host activity and full checksums remain included. Launch,
+installation and initial warmup stay excluded and separately recorded. No older
+application or selected-row qualification transfers to this compiler.
+
+Final source4 passes 154 selected JVM roots/176 subtests and
+223 Go roots/66 subtests, without skips. Maximum roots are
+25.57s and 4.39s. Both strict Go exec
+harnesses pass all 548 fixtures in both modes (2192 explicit passes); 183 AST
+fixtures per mode pass with the inherited warn policy explicitly selected.
+JVM compatibility is 529/548; all preceding 547 fixture source/oracle/status
+records remain unchanged. Nine raw compile errors and ten default unverified
+diagnostic cases remain separate; all ten exact strict diagnostics pass. Scoped
+vet, an identical selected-compiler rebuild, unchanged channel control graphs,
+nine actual-checkout roots and the added fixture in both modes/harnesses pass.
+The original wrapper retains precisely the same three inherited evidence/admission
+failure labels. These are scoped checks, not a fresh full final-source unit suite
+or exhaustive normative v12 acceptance.
+
+Source1 exposes an uninitialized temporary on the JVM fallback edge; source2
+initializes it on every path. Source3 adds the new cap/shape/failure controls and
+shared fixture. Source4 changes only the scheduler test from a fallback fill to
+an eligible 1000000-byte fill. Production/fixture inputs match the timed source3;
+selected compiler3 retains its exact measured artifact. The old header-promotion
+experiment remains separately withdrawn. No spec, parser/AST, canonical stdlib,
+frozen workspace or archived stdlib implementation changes here.
+
+Next: complete normative coverage, broader producer/consumer, open/interface and
+foreign/redefinition graphs, and application-wide native-Go qualification. Fresh
+JFR and a captured runtime argument-method replay identify construction, checksum,
+host and polling contexts; sampled weights/BCIs do not establish elapsed costs or
+machine-code hoisting. Quantify those paths before changing checks or budgets.
+Preserve earlier withdrawn trials and host-copy ownership. The legacy Go input
+borrow marker still needs removal/review or a real proof under section 16.2.
+General void-union coercion, inferred/top-level propagation and nil/void Error
+implementations remain unchosen. Full v12 and the universal performance gate are
+not established.
+
+All expensive jobs use the original common serial runner: 3 GiB maximum,
+2 GiB high, zero swap, 128 pids and 8 GiB host reserve. Across
+88 pre-close reports, peak observed memory is 1.324 GiB;
+no OOM is observed. 4 scopes lack final
+event samples, with limits verified. The census excludes cleanup's own scope and
+final publication/seal/audit. Owned cache/tmp cleanup removes
+1340432384 allocated bytes; the separately observed
+immediate filesystem-free delta is 13729792
+bytes. All source snapshots, compilers, diagnostics, raw timing/JIT records and
+initial failures remain. The final external audit verifies all 43600 preceding
+sealed files unchanged.
+
+Workspace: /var/tmp/able-graal-private-reserve-xzg77e90. Source4 pins 6073 inputs; 6071 match the actual repositories.
+Selected compiler3 SHA-256: 42f964b2bd971c474870b783f278d344e1423d2f52ef9f7d6a5411fa3f2d9061.
+Production identity: source4-production-identity.json. Timing:
+qualification-pipe3/{primary.json,review3.json,effect3.json,graal-compiler-proof3.json}.
+Audit pointer: /var/tmp/able-graal-private-reserve-xzg77e90/audit-location4.json.
+
+Design: `v12/design/graalvm-private-array-reservation.md`. Validation: `v12/docs/graal-private-array-reservation-2026-11-08.json`. Performance: `v12/docs/perf-baselines/2026-11-08-graal-private-array-reservation.md`.
+
+## 2026-11-08 — Primitive host-array copying and byte-result ownership
+
+Primitive Java host-array copying now uses the existing kernel storage layout
+without per-element get/set calls where safe. Signed integer, bool and floating
+representations use fresh bulk copies. Unsigned conversion retains full range
+validation before publishing the private result; char keeps Unicode scalar checks.
+Copies exclude spare capacity, preserve nested isolation and never borrow buffers.
+Nominal/optional/wide conversions retain their existing machinery. This is a
+language host/core-Array boundary, with no named-container or application rule.
+General tasks still use virtual threads.
+
+The shared regression exposed an existing Go result-ownership bug: reflected,
+typed and union byte-slice results could retain host backing storage. Both Go
+runtimes now use the copying constructor, also without Interpreter tracking.
+Host and Able mutations remain independent. The legacy explicit input-borrow
+marker is unchanged and needs review/removal or a real proof under section16.2.
+
+The complete warmed pipe application improves from 224445.930 to
+198500.875 ns versus the paired preceding compiler: 11.56% less
+elapsed time, ratio of means 0.884404. Every paired cohort
+improves; paired ratio interval is [0.849840, 0.920321].
+All ten timed JVM windows are JIT-clean, with active regular level4 JVMCI guest
+methods. Handwritten native Go averages 105316.346 ns; Able is
+1.884806x native Go and still misses <=1.02. All cohorts and normal background
+activity remain included. Launch/installation/warmup stay excluded and recorded.
+No older application or selected-row score transfers to this compiler.
+
+Source4 passes 67 JVM roots/37 subtests and 223 Go roots/66 subtests,
+without skips; maximum roots 11.95s and 0.61s. Source5 differs only
+in one closing bracket in the added fixture oracle; production and unit inputs
+are identical. Fresh final source5 Go validation passes all 547 strict exec
+fixtures per mode/harness (2188 explicit passes), plus 183 AST fixtures per mode.
+JVM compatibility is 528/547, with all prior 546 source/oracle/status records
+unchanged. Nine raw compile errors and ten default diagnostic cases remain
+separate; all ten exact strict diagnostics pass. The original wrapper still
+reports the same three inherited evidence/admission failure labels. Actual
+checkout checks pass seven new roots/24 subtests and the new fixture in both Go
+modes/harnesses. Scoped vet and an identical selected-compiler rebuild pass.
+These are scoped checks, not a full final-source backend or Go unit-suite run.
+
+An early shared-fixture failure contains the real Go byte alias leak plus a
+separate missing bracket in the new expected nested-Array text. The byte leak is
+fixed independently; the oracle typo is then corrected to the specified format.
+Initial logs and source4/raw snapshots remain separate from final source5 passes.
+An internal char prototype was also corrected before selection. No spec, parser/
+AST, canonical stdlib, frozen workspace or archived stdlib input is changed.
+
+Next: complete normative phase/oracle coverage, broader open/interface/native-free
+and consumer selection, redefinition/foreign graphs and native-Go applications.
+Use the actual argument-specialized body to separate construction/growth, host
+conversion, checksum-loop and polling costs. Preserve rejected Array/counter
+trials. General void-union coercion, inferred/top-level propagation and nil/void
+Error implementations remain unchosen. Full v12 and the performance gate remain
+incomplete.
+
+Workspace: `/var/tmp/able-graal-host-array-p1qjry3t`. Source5 pins 6068 inputs,
+6066 matching the actual repositories. Selected compiler4:
+`dc4483c6dfad3d08b84916a51a2a8a5893039e37007be8eb4edcf2af9bbb60d5`.
+All expensive work uses the original shared serial 3 GiB/zero-swap runner with
+8 GiB host reserve. Across 116 pre-close reports peak observed memory is
+1.309 GiB; no OOM is observed. 7 scopes lack final event samples, with verified
+limits. This census excludes cleanup's own scope and final publication/seal/audit.
+Owned cache/tmp removal totals 1340669952 allocated bytes; immediate
+filesystem-free delta is 47828992 bytes, separately observed. All source
+snapshots, raw timing/JIT records, binaries and initial failures remain retained.
+The final audit verifies all 31662 preceding sealed files unchanged.
+
+Design: `v12/design/graalvm-host-primitive-array-copies.md`. Validation:
+`v12/docs/graal-host-primitive-array-copies-2026-11-08.json`. Performance:
+`v12/docs/perf-baselines/2026-11-08-graal-host-primitive-array-copies.md`. Final audit pointer:
+`/var/tmp/able-graal-host-array-p1qjry3t/audit-location5.json`.
+
+
+## 2026-11-08 — Required Future contexts for non-returning spawn blocks
+
+Fresh non-returning spawned blocks now retain explicitly required Future handles
+in locals, fields, returns, arguments, typed Array elements, aliases and generic
+nominal fields. Compiler inference retains abrupt completion before normalizing
+the ordinary return type; recursive-inference rollback retains that distinction.
+Known successful payloads and existing handles keep invariance. Uncontextualized
+inference is unchanged. Captured tasks remain asynchronous, execute once and
+preserve raised Error identity on repeated observation. Tasks use virtual threads.
+
+Fresh final JVM validation passes 341 selected roots/533 subtests,
+without skips; maximum root 53.32s. The six new roots cover 19 subtests;
+positive cases explicitly check an independent strict AST before lowering. This
+is a selected regression run, not a full final-source backend suite. The earlier
+1626-root broad audit and its repaired assertions remain separately scoped in
+`v12/design/graalvm-runtime-composite-formatting.md`.
+
+JVM compatibility is 527/546. All preceding 545 source/oracle/status records are
+unchanged; nine raw compile errors and ten default diagnostic cases remain
+separate. All ten exact strict diagnostics pass. Fresh Go validation passes 183
+AST fixtures per mode and all 546 strict exec fixtures per mode/harness (2184
+explicit passes). Prior 520 Go roots/197 subtests and 334 checker roots/217 subtests
+retain unchanged production inputs; those unit runs are not fresh. Scoped vet
+and an identical compiler rebuild pass. Six focused roots/19 subtests and the
+new fixture in both Go modes/harnesses pass in the actual checkout. The original
+wrapper retains the same three BytecodeNativeHotTierBudgetTests evidence/admission
+failures; no old fingerprints or admission rules are changed.
+
+All three application checksum controls pass, unranked. Fresh same-source
+baseline/current compilation finds all 1423 class images and every JAR entry
+content identical; archive bytes differ. This increment supplies no speed gain
+or new timing qualification. The retained preceding full pipe measurement is
+229346.832 ns Able versus 103329.450 ns independently written native Go, or
+2.219569x. It misses <=1.02. Every final/native-Go window in that preceding
+repeat is JIT-clean; the separate previous-compiler effect remains unqualified.
+All cohorts and normal host work remain included.
+
+Instrumented semantic controls observe one full 65536-byte write in Able and Go.
+Able has 16 data reads of 4096 bytes plus EOF; Go has 14 Read calls with growing
+capacities. These single map-instrumented executions are not warmed syscall
+counts or timings. No Able-level partial-write retry occurs in that observation.
+JFR guest execution samples point to Array push, unsigned host conversion,
+the argument-specialized checksum loop and polling. Native samples stay separate;
+JIT/JVMTI activity makes this an unranked diagnostic. Array storage is already byte[].
+Profile construction, host unsigned-array conversion, scheduler and IO costs
+before optimizing; preserve host copies until ownership is proved.
+
+Next: complete normative phase/oracle coverage, broader open/interface/native-free
+and consumer selection, redefinition/foreign graphs and representative native-Go
+applications. The specific required spawn-block defect is closed. Broader bottom
+inference, general void-union coercion, inferred/top-level propagation and user
+nil/void Error implementations remain unchosen. Full v12 and performance gates
+remain incomplete.
+
+Workspace: `/var/tmp/able-graal-spawn-context-56acgjn4`. Source3 pins 6063 inputs,
+6061 matched in the actual repositories. Compiler3:
+`20bf83a5841057328cfe1825cc2b9ae627a0a6c1aab47909f332e75e8f9c8aaa`.
+All expensive work uses the original serial 3 GiB/zero-swap runner and 8 GiB host
+reserve. Across 113 pre-close reports peak observed memory is 1.139 GiB;
+no OOM is observed. 5 scopes lack final event samples; their limits verify.
+This census excludes cleanup's own scope and final publication/seal/audit. Owned
+cache/tmp cleanup removes 1505198080 allocated bytes; immediate free delta
+is 5308416 bytes, recorded separately. Source snapshots, binaries, raw
+controls and failed probes remain retained. All 126415 preceding sealed files
+are verified by the final audit. Spec, canonical stdlib, frozen workspaces and
+archived stdlib remain untouched.
+
+Final seal audit: `/var/tmp/able-graal-spawn-audit-rlhn_nlr/verification3.json`.
+
+Design: `v12/design/graalvm-spawn-abrupt-contexts.md`. Validation:
+`v12/docs/graal-spawn-abrupt-contexts-2026-11-08.json`. Performance:
+`v12/docs/perf-baselines/2026-11-08-graal-spawn-abrupt-contexts.md`.
+
+
+## 2026-11-08 — Runtime-known composite formatting and checked projection
+
+Runtime-known Array, nominal and function values now format using producer-owned
+semantic snapshots. Private generic Display proofs survive shared storage classes,
+direct fields and structural patterns; formatting remains lazy. Future handles,
+Error payload identity, void/nil, callable/index/apply capabilities and canonical
+runtime ABI sharing remain covered. JVM tasks continue to use virtual threads.
+
+The broad source14/source16 audit covers all 1626 listed JVM roots: 1617 pass,
+four existing native-Go parity roots skip in short mode, and five original assertions fail: three pre-existing checked-projection
+VerifyErrors and two obsolete/weak test oracles. The oracles now check actual
+underapplication and constructed-value Array invariance, with baseline controls. Baseline/current controls
+have identical invalid projector class bytes. Final source18 fixes their scratch
+allocation: outcome packing uses local two, preserving the receiver in local zero.
+Fresh final validation passes 276 selected JVM roots/207 subtests,
+without skips, including all repaired cases, both strengthened oracles and the foreign proof case;
+maximum root 23.63s. This is not a full final-source backend
+suite rerun. All raw initial failures and precise input scopes remain recorded.
+The former unsupported foreign-proof assertion is replaced by actual successful
+read/Self/default calls; concrete proof metadata and baseline control support it.
+
+Fresh JVM compatibility on the final compiler is 526/545: all preceding 544
+source/oracle/outcome records remain unchanged. Nine raw compile errors and ten
+default diagnostic cases remain separate; all ten exact strict diagnostics pass.
+Fresh Go validation in this increment passes 520 selected roots, 183 AST fixtures
+per mode and all 545 strict exec fixtures per mode/harness (2180 explicit passes).
+Those source14 runs retain identical Go interpreter/parser/shared-fixture/kernel/stdlib inputs.
+334 checker roots/217 subtests retain unchanged preceding inputs, not a fresh run.
+All 21 focused final cases are covered within the 276-root run. Scoped vet and an
+identical final compiler rebuild pass. Fifteen focused roots and the new fixture
+in both Go modes/harnesses pass in the actual checkout. The original wrapper
+stops at the same three inherited BytecodeNativeHotTierBudgetTests evidence/
+admission failures. A no-formatting bottom-only Future construction control has
+the same result before/after; that existing inference/conversion case stays open.
+
+Final compiler18 is freshly timed on the complete 65536-byte OS pipe application
+against independently written native Go: 229346.832 versus
+103329.450 ns, or 2.219569x native Go. This misses the <=1.02 target.
+The paired previous compiler is 2.309574x; its third cohort (index 2) has JIT activity, so
+the before/after effect is unqualified and descriptive only; final/previous is
+0.961029, with descriptive 95% paired interval 0.745588–1.231385.
+All five cohorts and normal host activity remain included. The repeated run is
+JIT-clean for the final/native-Go comparison; unqualified for the previous-compiler effect. The initial 160000-warmup comparison averaged 2.115890x native Go
+and remains unqualified after JIT activity in the fourth trial cohort (index 3); all its cohorts and
+logs remain separate. This is a complete repeat with longer warmup, without
+filtering or merging cohorts across protocols. 9/10 timed JVM
+windows are JIT-clean after 320000 excluded warmups per process. All checksums
+pass; every window has an active regular-entry level4 JVMCI guest method.
+All three application checksum controls (buffered/rendezvous/pipe) pass; those
+five-sample controls are unranked. No earlier selected-row/application
+qualification is transferred to this compiler.
+Full normative v12 and application performance acceptance remain incomplete.
+
+Next: complete broader open/interface/native-free and consumer selection,
+redefinition/foreign graphs and normative phase/oracle review. Separate remaining
+pipe construction, host unsigned-array conversion, scheduler and actual IO
+write-size/partial-write costs before optimizing. Preserve host copies until
+ownership is proved. Keep bottom-only Future inference explicit. General
+void-union coercion, inferred/top-level propagation and user nil/void Error
+implementations remain unchosen.
+
+Workspace: `/var/tmp/able-graal-open-format-03z6hf61`. Source18 pins 6060 inputs,
+6058 matched in the actual repositories. Compiler18:
+`9103d10c928e4339a8d52fa154017f02c5eceff5aa306c66af65c0cfb5acd003`.
+Final controllers run serially through the original 3 GiB/zero-swap runner with
+an 8 GiB host reserve. An early prototype2 launch preceded build-wrapper completion
+notification; no universal prototype-seriality claim is made. Across 370
+pre-close reports peak observed memory is 1.150 GiB, with no observed OOM;
+5 short scopes lack final event samples but limits verify. Owned cache/tmp
+cleanup removes 5251629056 allocated bytes; the immediate filesystem-free
+delta is 2470391808 bytes, a separate observation. Diagnostic jars, snapshots,
+binaries, failed logs, raw benchmark and JIT records remain retained.
+All 37000 preceding sealed files verify unchanged. Spec, canonical external
+stdlib, frozen workspaces and archived stdlib are untouched.
+
+Design: `v12/design/graalvm-runtime-composite-formatting.md`. Validation:
+`v12/docs/graal-runtime-composite-formatting-2026-11-08.json`. Performance:
+`v12/docs/perf-baselines/2026-11-08-graal-runtime-composite-formatting.md`.
+Final seal verification: `/var/tmp/able-graal-open-format-audit-n4ss_9qd/verification1.json`.
+
+## 2026-11-08 — Proved primitive append loops
+
+General primitive Array append loops now use bounded bulk copies after proving
+both the complete source body and its selected getter/push effects. Native
+per-element growth preserves observable capacity and completed failure prefixes;
+self-append, overlapping buffers, primitive bits and scheduler polls are covered.
+This is a syntax/kernel Array optimization; arbitrary nominal containers retain
+the shared nominal lowering rules. JVM tasks continue to use virtual threads.
+
+Fresh validation: 260 selected JVM roots/202 subtests pass without skips,
+maximum root 22.31s. All 544 JVM compatibility outcomes and their source/oracle
+bytes match the preceding checkpoint: 525 pass, nine raw compile errors and ten
+default diagnostic cases; all ten exact strict diagnostics pass separately.
+Eight focused roots also pass in the actual checkout. Vet and an identical
+compiler rebuild pass. The original test wrapper stops at precisely the same
+three inherited BytecodeNativeHotTierBudgetTests evidence/admission failures.
+Unchanged Go/checker/parser/AST/fixture/kernel/stdlib bytes retain the preceding
+334 checker, 520 selected Go, 183 AST fixtures per mode and 544 strict exec
+fixtures per mode/harness (2176 explicit passes). These are retained results,
+not fresh Go runs. No shared fixture changed in this increment.
+
+The full 65536-byte pipe application improves 36.5%: 341790.540 to 217090.486 ns,
+from 3.241893x to 2.059110x equivalent handwritten native Go. All five paired
+cohorts improve; the trial/base descriptive 95% interval is 0.596227–0.675063.
+All ten timed JVM windows are JIT-clean after 160000 excluded warmups per process.
+All cohorts/background activity and checksums remain included. This is still
+above 1.02; full normative v12 and application performance acceptance are
+incomplete. Source2/compiler2 was timed; final source3 adds only one regression
+file. Final strict application controls verify identical executable class images
+after normalizing only the cold compiler-path constant. No final-source retiming
+or qualification of other applications is implied.
+
+Next: separate remaining construction, host unsigned-array conversions and
+scheduler/reduction costs using fresh IO size/partial-write counts. Preserve
+host copies until ownership is proved. Continue runtime-only/open producer and
+interface formatting, broader Display/Error/native-free selection and normative
+phase/oracle review. Wider void-union coercion, inferred/top-level propagation
+and user nil/void Error implementations remain explicit open questions.
+
+Workspace: `/var/tmp/able-graal-append-copy-v9668r5q`. Final source3 pins 6047 inputs,
+6045 matched in the actual repositories. Compiler3 is
+`009bb77bc3f89b44d47a0db20240cfb9207f2d236dab88eecb5eef5e45f18db4`.
+All heavy jobs ran serially with the original 3 GiB cap, zero swap and 8 GiB host
+reserve. Across 62 pre-seal reports peak observed memory is 1.171 GiB;
+no OOM is observed. Two short scopes lack final event samples; limits verify.
+Owned cache/tmp cleanup removes 1082335232 allocated bytes; the immediate
+filesystem-free delta is 5685248 bytes, a separate observation.
+All 44699 preceding sealed files verify unchanged. Spec, external canonical
+stdlib, frozen workspaces and archived stdlib are untouched.
+
+Design: `v12/design/graalvm-primitive-append-loops.md`. Validation: `v12/docs/graal-primitive-append-2026-11-08.json`.
+Performance: `v12/docs/perf-baselines/2026-11-08-graal-primitive-append.md`. Final seal verification:
+`/var/tmp/able-graal-append-audit-c64xlux5/verification1.json`.
+
+## 2026-11-08 — Nominal fallback and finite formatter graphs
+
+General nominal fallback now prints named fields alphabetically and positional
+fields in declaration order. Private shared JVM formatters support recursive
+struct/Array graphs and finite nesting beyond the old 64-level limit. Display
+effects, raised payloads, Future/function handles, private dictionaries and
+runtime-compiled formatting retain their tested behavior. The Go renderer,
+production CLI and fixture printer align named storage and singleton fallbacks.
+
+Validation: 334 checker roots, 520 selected Go roots and 252 effective selected
+JVM roots pass, with no final scope skips. All 183 AST fixtures pass in both
+modes under the unchanged warn harness. All 544 strict shared exec fixtures pass
+in both Go modes and both harnesses (2176 explicit passes). Fresh JVM
+compatibility is 525/544, preserving all 543 prior sources/oracles/outcomes;
+nine raw legacy errors and ten diagnostic cases remain, with ten exact strict
+diagnostic checks passing. Vet, identical rebuilds and actual-checkout checks
+pass. The required wrapper retains its exact three inherited spec-fingerprint/
+admission failures. Broad JVM/checker evidence is source3; final source5 keeps
+all JVM backend/prior test bytes and adds a separate two-root regression file.
+Final Go, AST/exec fixtures, JVM corpus, strict diagnostics, eight focused JVM
+roots, production CLI and application controls are fresh on source5.
+
+No performance optimization is applied. Canonical append of ten elements leaves
+capacity 16 in all three runtimes; the existing bulk helper's emitter implies
+10, so substitution needs a general effect/growth proof. All 1343 application
+class instances remain equal after compiler-path normalization; fifteen checksum
+smokes are unranked. The latest clean pipe baseline remains 3.241999x handwritten
+native Go in its retained scope, above 1.02. Full normative v12 and application
+performance acceptance remain incomplete. JVM tasks remain virtual threads.
+
+Next: runtime-only/open producer/interface formatting, broader Display/Error and
+native/free selection, remaining phase/oracle work, and proved source-copy loops.
+Preserve growth, aliases, failures and scheduler progress. Wider void-union
+coercion, inferred/top-level propagation and nil/void Error implementations are
+still open; this correction chooses no broader rules.
+
+Workspace: `/var/tmp/able-graal-nominal-format-astq0sh6`. Selected source5 has 6040 pinned inputs and 6038 verified
+actual inputs; compiler5 is `f382a830247ad33cd86cc3ba8186edd628acbadb16ba3693655bc8cc5620e629`.
+All heavy jobs use the original serial 3 GiB/zero-swap scope and 8 GiB reserve.
+Across 138 bounded reports, peak observed memory is 1.305 GiB with no OOM observed;
+6 short scopes lack a final event sample, while their limits are verified.
+Owned cache/tmp cleanup removes 1699090432 allocated bytes; the immediate
+filesystem-free delta is 16211968 bytes, a separate observation.
+All 70619 preceding sealed files verify unchanged. Spec, canonical stdlib,
+parser/AST, frozen workspaces and archived stdlib are untouched.
+
+Design: `v12/design/graalvm-nominal-fallback-formatting.md`. Validation: `v12/docs/graal-nominal-formatting-2026-11-08.json`.
+Performance audit: `v12/docs/perf-baselines/2026-11-08-graal-copy-loop-audit.md`. Final seal verification is recorded at
+`/var/tmp/able-graal-nominal-format-audit-zqu9pytr/verification1.json`.
+
+## 2026-11-08 — Recursive Array formatting and host-copy trials
+
+Concrete Arrays now format recursively for print and interpolation under v12
+section 6.12.0, including nested/nullable/result values, primitive widths,
+characters, void, functions and existing element Display behavior. Formatting
+evaluates its argument once, reads elements in order, retains the initial buffer
+and length, and propagates raised Display failures. New alias/growth probes
+match both unchanged production Go modes. Future elements retain handle views.
+The shared fixture printer now matches the existing CLI for these Array values.
+
+All 334 checker roots, 520 selected Go roots and 243 selected JVM roots pass,
+plus the final alias/Future root with two subtests (244 JVM roots total).
+All 183 AST fixtures pass in both modes under the unchanged warn harness.
+All 543 strict shared exec fixtures pass in both modes and both harnesses
+(2172 explicit passes). Fresh JVM compatibility is 524/543, preserving every
+preceding source/oracle/outcome; nine raw errors and ten default diagnostic
+cases remain. Ten exact strict diagnostics, scoped vet, identical rebuilds and
+actual-checkout focused/new-fixture tests pass. The required wrapper retains
+three inherited fingerprint/admission preflight failures.
+
+The broad unit/Go-fixture scopes use source7. Final source8 adds only one
+regression file; all production, prior test, fixture and oracle bytes match.
+Its alias/Future regression, rebuild, JVM corpus, strict diagnostics, app controls
+and actual-checkout checks are fresh. Final completed scopes have no skips;
+the initial unconfigured ownership observer and corrected rerun are retained.
+
+Two primitive host-copy variants remain unshipped. Five alternating cohorts
+per comparison use 80000 JVM/100 Go excluded warmups and 4000 samples/lane.
+All recorded checksums pass. Direct copying is 3.274798x native Go with paired
+trial/base interval 0.934050–1.053453. Aggregate validation is a descriptive
+3.098717x with interval 0.856813–1.057538 and late IO-poller compilation in
+four trial windows. Neither proves a reliable gain or meets 1.02. The latest
+clean actual baseline is 3.241999x in its own compiler/workload scope.
+All 1343 final application class instances match W13 after only compiler-path
+normalization; five checksum smokes/app are unranked, not new qualification.
+Handwritten native Go remains the denominator. Full normative v12 and the
+application-wide <=1.02x target remain incomplete. JVM tasks remain virtual threads.
+
+Next: shared formatters for recursive/open producer graphs and nominal fallback
+rendering; remaining source/oracle, context and native/free-selection work.
+Audit actual specialized append/copy loops and kernel effects, including scheduler
+polling, before another performance change. Preserve aliases, growth, numeric
+and error prefixes, selected callables and progress. Wider void-union coercion,
+inferred/top-level propagation and nil/void Error implementations remain open.
+
+Design: `v12/design/graalvm-recursive-array-formatting.md`.
+Validation: `v12/docs/graal-array-formatting-2026-11-08.json`.
+Performance: `v12/docs/perf-baselines/2026-11-08-graal-host-array-copy-trials.md`.
+Workspace: `/var/tmp/able-graal-host-array-copy-08ded_1u`; source8 (6034 pinned inputs,
+6032 mapped actual inputs), compiler8 `4a745616a84b12aa3e4c2b24ec7e3c9c8a9155b71a08bc65a6eee94b0187d6d4`.
+All heavy jobs use the original serial 3 GiB/zero-swap scope and 8 GiB reserve.
+Peak observed memory is 1.201 GiB; no OOM is observed. Owned cache/tmp
+cleanup removes 2045497344 allocated bytes; immediate
+filesystem-free change is 371245056 bytes. All 26517 preceding
+sealed files verify unchanged. Spec, canonical stdlib and archives are untouched.
+
+## 2026-11-08 — Global print/yield/flush completion contracts
+
+The shared checker now gives print, future_yield and future_flush the void
+completion types required by v12 section 6.12.0. Valid strict Graal code continues
+after postfix ! and skips or handlers. The JVM and production Go CLI print
+already returned actual void; Go scheduler natives and fixture/pipeline print
+callbacks now agree. Raw serial AST/bytecode yield resumption also produces void
+instead of leaking the preceding expression value or inserting nil.
+
+All 334 checker roots, 269 selected Go roots and 149 selected JVM roots pass;
+no skips and no root exceeds one minute. Both modes pass all 183 shared AST
+fixtures under the unchanged warn harness, before and after the fix. All 542
+strict shared exec fixtures pass in both modes and both harnesses (2168 passes).
+Fresh JVM compatibility is 523/542, preserving every preceding source, oracle
+and outcome. Nine raw compile errors and ten default diagnostic cases remain;
+ten exact strict diagnostic checks pass. Actual-checkout focused roots and the
+new shared fixture pass. Scoped vet and identical compiler rebuilds pass.
+The required wrapper still stops on three inherited fingerprint/admission
+preflight failures; these are recorded separately from passing scoped suites.
+
+All 1343 pipe/channel application classes match W12 after only literal compiler
+path normalization, with five checksum smokes per app. These are unranked
+controls. Historical warmed ratios against handwritten standalone native Go
+remain workload/compiler scoped: Future 1m 0.936918x qualified, Future 100k
+1.011850x unqualified, clean pipe 3.330562x above target. Full normative v12 and
+application-wide <=1.02x acceptance remain incomplete. Ordinary JVM tasks remain
+virtual threads. No new timing qualification or backend lowering is claimed.
+
+Next: general producer graphs and the remaining normative fixture/diagnostic
+audit; helper-function async-context checking; native/free specificity; and
+general append/copy, host marshalling, small-row stability and concurrent/IO
+performance. Other kernel completions, the separate Able-to-Go generated yield/flush/cancel
+helpers and compiler fixture print callbacks need their own audits. Wider void-union coercion,
+inferred/top-level propagation and user nil/void Error implementations remain
+undecided. Frozen workspaces, archived stdlib and canonical external stdlib are
+untouched; authoritative spec bytes remain unchanged.
+
+Design: `v12/design/graalvm-global-completion-contracts.md`.
+Validation: `v12/docs/graal-global-completion-contracts-2026-11-08.json`.
+Controls: `v12/docs/perf-baselines/2026-11-08-graal-global-completion-controls.md`.
+Workspace: `/var/tmp/able-graal-global-completions-d3g5jdxd`; selected source2
+(6028 inputs, 6026 mapped actual inputs), compiler2
+`9cf32d71a564ae0400110de62bb2b46b99f8dc1c757568d7b4da17165f82de92`.
+All heavy jobs use the original serial 3 GiB/zero-swap limits and 8 GiB host
+reserve. Peak observed memory is 1.283 GiB; no OOM is observed.
+Only owned rebuildable caches/tmp were removed: 1367547904
+allocated bytes; immediate filesystem-free change 93777920
+bytes. All 49433 preceding sealed evidence files verify unchanged.
+
+## 2026-11-08 — Checked Future annotations and void cancellation
+
+Explicit Future T annotations and aliases now expose the canonical checked
+status, value and cancel contracts while preserving existing ordinary method/free
+function selection. Known missing
+generic members and wrong argument/result types produce diagnostics. User type
+shadows retain their own fields and methods. Both Go reference modes now return
+actual void from cancel, including repeated/terminal cancellation, matching the
+existing JVM and canonical stdlib contract. Successful cancellation continues
+through postfix ! and skips or handlers. False/nil task payloads remain distinct.
+
+The stricter missing-member checks exposed incomplete quotient/remainder type
+metadata for the primitive /% operator. Its result now uses the same complete
+generic DivMod declaration as the builtin; numeric stdlib preload and width checks
+pass. No nominal/container-specific compiler lowering is added.
+
+333 full checker roots pass (207 subtests), plus 263 selected fresh Go
+interpreter roots (140 subtests) and 148 selected fresh JVM roots (136 subtests).
+There are no skips; longest selected Go/JVM roots are 4.50s/23.22s.
+All 541 strict shared fixtures pass in both Go modes and both execution/parity
+harnesses (2164 explicit fixture passes). Fresh JVM compatibility is 522/541:
+all 540 preceding sources/oracles/statuses are preserved; nine compile-error outcomes and
+ten default diagnostic cases remain. Ten exact strict diagnostics, actual-checkout
+unit/new-fixture smokes, scoped vet and byte-identical compiler rebuilds pass.
+The required wrapper retains three inherited fingerprint/admission failures.
+
+Unit, scoped-vet and complete Go fixture results use source4. Final source5
+changes only two JSON catalog separators; every implementation, fixture program,
+manifest, oracle and supplemental example byte is identical. Those scopes are
+retained without reruns. Compiler5's identical rebuild, JVM corpus, ten strict
+diagnostics, application controls and actual-checkout smokes are fresh.
+
+All 1343 application class instances match the W9 compiler after only literal
+compiler-path normalization, with five checksum smokes per app. These controls
+are unranked and do not refresh timings. W9's million-iteration Future/counter
+row retains its own qualified 0.936918x handwritten native-Go scope; the smaller
+1.011850x mean remains unqualified. The clean current pipe row remains a
+3.330562x miss in its preceding compiler scope. Full normative v12 and
+application-wide <=1.02x native-Go acceptance remain incomplete. Ordinary tasks
+remain virtual threads.
+
+Next: general producer graphs, direct/captured native/free specificity and the
+remaining fixture sources/oracles and compile errors; small-row stability and general append/copy,
+host marshalling and rendezvous/IO costs. Broader Go alias/qualified-call gaps,
+canonical test discovery, unresolved native Array helper typing and wider
+void-union/propagation/Error questions remain
+explicit. No broader language rule is selected by this correction.
+The separate Able-to-Go generated Future.cancel helper still returns nil;
+align that existing AOT gap with a native execution regression separately.
+
+Audit the legacy fixtures against current v12 before counting missing features.
+12_05's methods lack Self annotations; adding only those annotations makes the
+existing compiler print 1,2 on one carrier. 10_17 overloads an interface method,
+which section 7.7 forbids. 11_01 has a bare return in an i32 function, which
+section 11.1 forbids. Runtime-versus-static diagnostic phases and legacy oracles
+need alignment; raw compatibility counts are not normative coverage percentages.
+All existing fixture bytes/oracles remain preserved in this increment.
+
+Design: `v12/design/graalvm-future-annotation-contracts.md`.
+Validation: `v12/docs/graal-future-annotation-contracts-2026-11-08.json`.
+Controls: `v12/docs/perf-baselines/2026-11-08-graal-future-annotation-controls.md`.
+Workspace: `/var/tmp/able-graal-future-annotations-0mcyorjc`; source5 (6023 inputs), compiler5
+`bd42f54c4804b488c7fd4090e3133ea5ba22eeded29f7f89dc9dd66a3c5ebbe4`.
+All heavy jobs retain the original serial 3 GiB/zero-swap limits and 8 GiB host
+reserve. Peak observed memory is 1.223 GiB; no OOM is observed.
+Owned cache/tmp cleanup removes 2060476416 allocated bytes;
+immediate filesystem-free change is 222519296 bytes. All 42793
+preceding sealed files verify unchanged. Authoritative spec, canonical stdlib,
+frozen and archived implementations remain unchanged.
+
+## 2026-11-08 — Private Array phase withdrawn after actual application comparison
+
+A fresh unchanged-current pipe JFR profile confirms kernel push is inlined;
+allocation samples favor byte/short arrays. An isolated private construction
+phase preserves kernel selection, growth and publication in focused controls,
+but its complete application benefit remains uncertain. It is not applied.
+The trial is 3.208835x handwritten native Go with five clean JIT windows.
+Its 4.84% lower mean versus current code has paired interval
+0.880067–1.029553 and one regressing cohort. The baseline has one late-JIT
+window, so the preceding current 3.330562x clean result retains its scope.
+All 800500 warmup and 15000 measured checksums pass; all cohorts remain.
+
+The prototype passes 85 roots/94 subtests, no skips, max 22.42s, scoped vet,
+an identical rebuild, all 540 prior source/oracle/status triples (521 pass)
+and ten exact strict diagnostics. Actual 6016 implementation inputs and 4053
+reference runtime/checker/parser/fixture/stdlib inputs remain unchanged; parent
+Go scopes and three inherited wrapper failures are not silently refreshed.
+An initial no-op application timing run and test setup corrections are retained
+separately. Canonical kernel completion uses an actual Able void carrier;
+artifact reach is now checked before long timings. No language/API or wider
+void/union/propagation/Error decision is changed.
+
+Next: prove source append/copy and host marshalling costs with actual callables,
+aliases, growth/capacity, partial failure and scheduler behavior. Full normative
+v12 and universal <=1.02x native-Go acceptance remain incomplete.
+Evidence: `v12/design/graalvm-private-array-phases.md` and
+`v12/docs/graal-private-array-phases-2026-11-08.json`.
+Workspace: `/var/tmp/able-graal-private-array-phase-yjr_2ofi`. Serial 3 GiB/zero swap and 8 GiB reserve;
+peak 1.219 GiB, no OOM observed. Cleanup removes
+574083072 allocated bytes of owned rebuildable caches;
+immediate filesystem-free change 0 bytes. All 18255 parent
+sealed files verify unchanged; frozen/archived and canonical stdlib are untouched.
+
+## 2026-11-07 — Kernel bounds experiments withdrawn; pipe attribution
+
+Both kernel Array bounds variants remain unshipped: focused native payload and
+host IO controls pass, but the complete pipe application shows no reliable gain.
+The longer paired run has five clean JIT windows for both compilers. Actual
+current code measures 3.330562x handwritten native Go; the checked-entry prototype
+measures 3.206498x, with trial/current interval 0.898165–1.027589. One cohort
+regresses. The shorter first-variant run contains late JIT events and is separate.
+All 1201000 warmup and 30000 sample checksums pass. All 561 baseline class
+instances match the audited current application without normalization.
+
+A separate unranked channel probe observes one complete write per payload in ten
+runs, so repeated partial-write copying is not observed. Next: prove actual
+element-loop/host marshalling costs while preserving callables, ownership,
+aliases, partial writes, failures and scheduler progress. No new API or broader
+void/union/propagation/Error rule is chosen. Actual implementation bytes and the
+preceding full/selected test scopes remain unchanged; the same three inherited
+wrapper failures remain. Full normative v12 and application-wide acceptance are
+incomplete.
+
+Evidence: `v12/design/graalvm-array-bounds-experiments.md` and
+`v12/docs/graal-array-bounds-experiments-2026-11-07.json`.
+Workspace: `/var/tmp/able-graal-array-bounds-cold-go6qx_6j`. Seven bounded jobs retain
+3 GiB/zero swap and an 8 GiB reserve; peak 1.164 GiB, no OOM observed.
+Owned cleanup removes 369352704 allocated bytes; immediate filesystem-free
+change 0 bytes. All 12717 sealed parent files verify unchanged.
+Frozen/archived and canonical stdlib implementations remain untouched.
+
+## 2026-11-07 — Guarded native integer bound profiles
+
+Guarded primitive identity sites now expose private invariant native loop bounds
+to Graal through the existing CallProfiles mechanism. Every incoming bound is
+checked; changed values use the original actual-value fallback. Body values,
+comparisons, overflow, cleanup, transfers and scheduler backedges retain their
+behavior. No source annotations or nominal/container-specific rules are added.
+
+The million-iteration Future/counter row qualifies at 0.936918x equivalent handwritten
+native Go, with all five cohorts and the descriptive upper interval meeting
+1.02x and all timed JIT windows clean. The 100000-iteration mean is
+1.011850x but remains unqualified because two cohorts exceed 1.02x. Paired
+predecessor mean improvements are 4.55% and 21.01%; their intervals include
+1.0, so no universal predecessor speedup is claimed. All cohorts/checksums are
+retained. Both sizes use byte-identical unannotated Able and native Go sources.
+
+58 fresh selected JVM roots pass (62 subtests, no skips; max
+3.94s), with actual-checkout smokes. All 540 fresh JVM compatibility
+sources/oracles/statuses are preserved: 521 pass, nine compile gaps and ten
+default diagnostic cases. Ten exact strict diagnostics pass. Go runtime,
+checker, parser, stdlib and fixture inputs are byte-identical to the parent's
+540 strict passes in both modes/both harnesses, full checker suite and selected
+262 interpreter roots. That broader parent scope is not rerun or silently
+refreshed. Three inherited wrapper fingerprint/admission failures remain.
+
+The three application controls pass checksums: 1340 class instances match after
+only literal compiler-path normalization; the existing bound guard gains its
+identity method once per app. These controls are unranked and do not refresh
+older rendezvous/pipe timing misses. Full normative v12 and application-wide
+<=1.02x native-Go acceptance remain incomplete. Tasks remain virtual threads.
+
+Next: small-row stability, general rendezvous/IO performance and producer graphs.
+Keep native/free method specificity, annotation-path Future diagnostics, Go
+alias/qualified-call differences, canonical test discovery and the wider
+void-union/propagation/Error questions explicit.
+
+Design: `v12/design/graalvm-open-integer-bound-profiles.md`.
+Validation: `v12/docs/graal-open-integer-bound-profiles-2026-11-07.json`.
+Performance: `v12/docs/perf-baselines/2026-11-07-graal-open-integer-bound-profiles.md`.
+Workspace: `/var/tmp/able-graal-open-bound-profile-3k5ypl8d`; source1 (6018 inputs), compiler1
+`07ba062680286e645d1d6dee8e59d0aef7500b79c48be0ea5c9ac5e3026818a9`.
+All recorded scopes retain 3 GiB/zero swap and the 8 GiB host reserve. No OOM is
+observed; peak 1.255 GiB, with
+12 short scopes lacking an event sample. Owned cache cleanup removes
+380518400 allocated bytes; immediate filesystem-free change is 0
+bytes. All 14587 predecessor sealed files verify unchanged. Frozen/archived and
+canonical stdlib implementations remain untouched.
+
+## 2026-11-07 — Pending Future helper captures and strict checking
+
+Inferred pending Future handles now accept ordinary receiver-style helper
+functions in strict checking. Both Go runtime modes can capture those helpers
+without observing the task's result. The fix uses existing scoped method/UFCS
+resolution; aliases and original missing-member errors keep their meaning.
+The new shared fixture uses an unbuffered channel to prove capture is nonblocking.
+No builtin/free-function priority or general type normalization is introduced.
+
+297 fresh selected JVM roots pass (339 subtests, no skips, max
+26.23s). 262 selected fresh Go interpreter roots pass
+(138 subtests, no skips, max 4.37s); the full checker suite passes
+(332 roots/190 subtests). All 540 strict shared fixtures pass in
+both Go modes and both execution/parity harnesses: 2160 explicitly counted
+fixture passes. Fresh JVM compatibility is 521/540, preserving all 539 prior
+sources/oracles/statuses; nine compile gaps and ten default diagnostic cases
+remain separate. All ten exact strict diagnostics pass. Actual-checkout unit
+and new-fixture smokes pass. The required wrapper retains three inherited
+fingerprint/admission failures.
+
+All 1343 application class instances remain unchanged after normalizing only
+the compiler's literal path, and all three checksum controls pass. No new
+timing qualification is inherited. The preceding loop compiler's Future/counter
+rows remain unqualified at 1.176866x and 1.692013x handwritten native Go; older
+rendezvous/pipe misses retain their scopes. Full normative v12 and application-wide
+<=1.02x acceptance remain incomplete. Ordinary tasks remain virtual threads.
+
+Next: guarded native-bound profiling and varying optimized loop costs; general
+producer graphs and rendezvous/IO performance. General direct/captured
+native-versus-UFCS specificity, annotation-path Future missing-member diagnostics,
+Go alias/qualified-call gaps and canonical test-root discovery remain open.
+Wider void-union coercion, inferred/top-level propagation and nil/void Error
+implementations remain explicit design questions.
+
+Design: `v12/design/graalvm-future-ufcs-captures.md`.
+Validation: `v12/docs/graal-future-ufcs-captures-2026-11-07.json`.
+Controls: `v12/docs/perf-baselines/2026-11-07-graal-future-ufcs-controls.md`.
+Workspace: `/var/tmp/able-graal-future-ufcs-h7igh6en`; source1 (6017 inputs), compiler1
+`39d49b2d4f575c4f73f3f76740888a36eda10e536c06179bc93818e4ce4a3c1d`.
+All recorded scopes retain 3 GiB/zero swap and the 8 GiB host reserve. No OOM is
+observed; peak 1.390 GiB, with
+354 short scopes lacking an event sample. Owned cache cleanup removes
+795541504 allocated bytes; immediate filesystem-free change is 0
+bytes. All 28299 predecessor sealed files verify unchanged. Frozen/archived and
+canonical stdlib implementations remain untouched.
+
+## 2026-11-07 — Native loops with private open integer bounds
+
+Native loop versions now preserve a private invariant open integer bound as a
+primitive while the body retains its original open value. Changed/captured
+bounds and other shapes keep the original checked path. Break, continue,+cleanup, bound type identity and scheduler backedges retain their behavior.
+The comparison-only and per-step prototypes are withdrawn.
+
+296 fresh selected JVM roots pass (339 subtests, no skips, max
+28.24s), with actual-checkout smokes. All 539 fresh JVM compatibility
+sources/oracles/statuses are preserved: 520 pass, nine compile errors and ten
+default diagnostic cases. Ten exact strict diagnostics pass. Go runtime,
+checker, parser, stdlib and fixture sources are unchanged; the preceding 539
+strict passes in both Go modes keep that source scope. Three inherited wrapper
+fingerprint/admission failures remain separate.
+
+The 100000-iteration Future/counter row improves 35.5173% against its paired
+predecessor mean but remains unqualified at 1.176866x handwritten native Go.
+The complete million-iteration replay is also unqualified at
+1.692013x. Both trial rows retain all five clean timed JIT windows and
+every checksum/cohort. Only benchmark JVMs receive 120s for initial warmup;
+unit roots keep 59s and fixtures 50s. Timeouts and a rejected fresh-home stdlib
+resolution lane remain separate; accepted env5 explicitly pins frozen canonical
+sources. Three application checksum/class controls are unranked: all 1340 old
+class instances remain identical except the literal compiler path, with one
+guard class added per app. Older rendezvous/pipe misses retain their scopes.
+Full normative v12 and application-wide <=1.02x acceptance remain incomplete.
+
+Next: varying optimized loop costs and guarded native-bound profiles; Go Future
+UFCS/checker alignment; general producer graphs and rendezvous/IO performance.
+The Future UFCS follow-up is isolated in
+`/var/tmp/able-graal-future-ufcs-h7igh6en` pending this checkpoint audit.
+Keep Go alias/qualified-call gaps, canonical test-root collision and the wider
+void-union/propagation/Error questions explicit.
+
+Design: `v12/design/graalvm-open-integer-loop-bounds.md`.
+Validation: `v12/docs/graal-open-integer-loop-bounds-2026-11-07.json`.
+Performance: `v12/docs/perf-baselines/2026-11-07-graal-open-integer-loop-bounds.md`.
+Workspace: `/var/tmp/able-graal-primitive-comparison-id998rp3`; source4 (6012 inputs), compiler4
+`3b81e511b609022da84874d5880b96abd264dbf45cd38e9cea022158699dc284`.
+All recorded jobs retain 3 GiB/zero swap and the 8 GiB host reserve. No OOM is
+observed; peak 1.171 GiB, with
+162 short scopes lacking an event sample. Owned cache cleanup
+removes 1035472896 allocated bytes; immediate filesystem-free change is
+1019904 bytes. All 19734 predecessor sealed files verify unchanged.
+No frozen/archived or canonical stdlib implementation is modified.
+
+## 2026-11-07 — Producer-private Future signatures and value contexts
+
+Producer-private explicit Future helpers now retain pending handles, payload
+class ownership, original bodies, snapshots and compatible replacement. Simple
+open typed assignments observe required values and raise original task failures;
+the nested matcher is byte-identical to its predecessor. Real single-carrier
+channel controls retain independent virtual-thread execution, initialization,
+void/nil/false, cancellation, mutable payloads and returned Error identity.
+
+225 selected fresh JVM roots pass (243 subtests, no skips, max 22.13s), as do
+ten actual-checkout smokes and all 539 strict shared fixtures in both Go modes.
+Fresh JVM compatibility is 520/539 with all preceding 538 sources/oracles/statuses
+unchanged. All ten exact strict diagnostics pass; three inherited wrapper
+failures remain separate. An isolated sealed reference reproduces Go Future
+UFCS rejection in both modes; static shared checker rejection also remains.
+Full positive JVM cases are retained; the shared fixture uses a closure.
+
+The scalar control qualifies at 0.712075x handwritten native Go. The new
+unannotated Future handoff/counter row is unqualified at 1.646567x, with one
+of five timed windows containing scheduler compilation. Its original million-
+iteration warmup timeout is retained; the complete 100000-iteration replay uses
+identical source bytes. All warmup/sample checksums pass. Three-application
+class/checksum controls remain unranked and preserve earlier timing scopes.
+Full normative v12 and application-wide <=1.02x acceptance remain incomplete.
+
+All 322 recorded jobs verify 3 GiB/zero swap and an 8 GiB host reserve; no OOM
+observed, peak 1.231 GiB, with 69 short scopes lacking an event sample. Owned
+cache cleanup removes 898953216 allocated bytes; immediate free space is
+unchanged. All 6837 predecessor sealed files verify unchanged. No Go runtime,
+checker, spec, canonical stdlib or frozen/archived implementation is changed.
+Next: primitive comparison costs, producer graphs, Go reference gaps and
+concurrent/IO performance. Wider void/union/propagation/Error questions remain.
+
+Handoff: `v12/design/graalvm-producer-future-signatures.md`; validation:
+`v12/docs/graal-producer-future-signatures-2026-11-07.json`; native Go timings:
+`v12/docs/perf-baselines/2026-11-07-graal-producer-future-signatures.md`.
+Selected workspace `/var/tmp/able-graal-producer-future-pu645gj4`, source4
+(6006 inputs), compiler3 `09b75a1bc5a389496136c17e133beca1107ff66682e53787f4b4fc54f8d3a59e`.
+
+## 2026-11-07 — Producer-private transparent alias signatures
+
+Imported defaults now call original private helpers whose explicit scalar
+signatures use aliases, including closed generic aliases. Eligibility uses the
+ordinary declaration-owned type resolver and native ABI. Unsupported helpers
+remain reserved. Original bodies/cells, snapshots, replacement checks and
+independent virtual-thread tasks retain their contracts.
+
+108 selected JVM roots (101 subtests, no skips, max 23.02s), seven actual JVM
+smokes and all 538 strict shared execution/parity fixtures in both Go modes pass.
+One existing 30s Java child timeout passes unchanged replay in 19.49s; its first
+failure is retained. Fresh single-run JVM compatibility is 519/538, preserving
+all 536 preceding sources/oracles/statuses and passing both newer cases. All
+ten exact strict diagnostics pass; three inherited wrapper failures remain.
+The preceding sealed Go CLI independently reproduces a producer/consumer type-
+alias scope bug in both modes. The full valid case passes in the JVM; the shared
+fixture separately exercises signatures, value shadows and snapshots. An earlier
+zero-case reference test is invalid evidence and excluded.
+
+The new alias-signature workload qualifies at 0.763997x standalone handwritten
+native Go, upper descriptive interval 0.921892; all five timed JIT windows and
+200500 warmup/10000 measured checksums pass. Only the reference's cold workload
+name changes; measured native Go code is unchanged. Three complete application
+controls retain all 1340 class files except the literal compiler path and pass
+unranked checksum smokes. Prior buffered/rendezvous/pipe timing scopes are not
+refreshed; rendezvous and pipe misses remain. Full v12/application acceptance
+is incomplete. No wider void/union/propagation/Error policy is chosen.
+
+Source1/compiler1 pins 5999 inputs and repeat builds are byte-identical. All 165
+bounded jobs verify 3 GiB/zero swap and the 8 GiB host reserve; peak 1.154 GiB,
+no observed OOM (16 short scopes have no event sample). Cache cleanup removes
+665886720 allocated bytes; immediate filesystem-free growth is only 749568 bytes.
+All 6783 predecessor sealed files remain unchanged. Go runtime, spec, canonical
+stdlib and frozen/archived sources are unchanged. Next: general producer
+signature/owner graphs, Go alias lookup, normative/foreign gaps and complete
+application costs. Design: `v12/design/graalvm-producer-alias-signatures.md`.
+Validation: `v12/docs/graal-producer-alias-signatures-2026-11-07.json`.
+Workspace: `/var/tmp/able-graal-producer-alias-rm_v7ble`.
+
+## 2026-11-07 — Array append paths and complete IO replay
+
+Generated kernel Array push separates backing growth into a private method
+without changing growth, aliases or element semantics. Canonical external
+read_all calls its real push_all method; that implementation still loops over
+elements, so no native bulk-copy win is claimed. New JVM/shared/stdlib coverage
+checks binary chunks, empty reads/EOF and raised read/closed-handle failures.
+
+77 selected fresh JVM roots (31 subtests, no skips, max 9.48s), two actual JVM
+smokes and all 537 strict shared execution/parity cases in both Go modes pass.
+The canonical IO suite passes ten cases per mode through a byte-identical
+isolated test view. Direct test-path discovery retains a tests/src stdlib-root
+collision. Corrected JDK/cwd/environment setup attempts remain separate;
+three inherited wrapper fingerprint failures remain. A fresh full JVM corpus
+run is not claimed.
+
+Three unchanged applications are replayed against standalone handwritten native
+Go. Buffered channels qualify at 0.945192x, upper descriptive interval 0.963165,
+with five clean timed JIT windows. Rendezvous remains unqualified at 1.308910x
+and one timed worker compilation. Pipe streaming remains a clean-JIT miss at
+3.343170x. The 0.980536 current/preceding pipe ratio has descriptive interval
+0.945748–1.014871; a reliable speedup is not established. All cohorts, 676500
+warmup and 35000 measured checksums, native ELFs/JARs and JIT records remain.
+No older scorecard is refreshed. Full v12/universal native-Go acceptance is open.
+
+Source1/compiler1 pins 5993 inputs; repeat build is byte-identical. All 128
+bounded jobs retain the 3 GiB/zero-swap guard and 8 GiB host reserve; peak
+1.178 GiB with no observed OOM. Owned cache cleanup removes 579342336 allocated
+bytes; the immediate filesystem-free counter is unchanged. All 8269 predecessor
+sealed files verify unchanged. Canonical stdlib is updated; archived stdlib and
+frozen workspaces remain untouched. Next: general append/copy/host costs,
+remaining producer signatures/owner graphs, normative/corpus/foreign gaps and
+direct stdlib test discovery. Wider semantic questions remain unchanged.
+Design: `v12/design/graalvm-array-append-io.md`.
+Validation: `v12/docs/graal-array-append-io-2026-11-07.json`.
+Workspace: `/var/tmp/able-graal-stream-profile-h3zpcp2h`.
+
+## 2026-11-07 — Producer-private UFCS and callee snapshots
+
+Imported defaults now call their original primitive helpers through receiver
+syntax, including bound values, partials, nil-safe calls and independent
+virtual-thread tasks. Receiver/callee capture precedes argument effects.
+Returned private function values remain callable; private package names remain
+inaccessible. The Go method pool now respects visible lexical function
+capabilities, and bytecode snapshots applicable free functions before arguments.
+Definitions and namespaces retain qualified dispatch. A full fixture replay
+caught the initial qualified-call regression; the final guard fixes it.
+
+101 selected JVM roots, 114 Go unit-root executions and ten actual-checkout
+JVM smoke roots pass. All 536 strict execution/parity fixtures pass in each Go
+mode with an exact case census. Fresh single-run JVM compatibility is 517/536,
+with nine compile and ten default-diagnostic cases retained. All preceding
+531 source/oracle/status entries are unchanged; all ten exact strict diagnostics
+pass. The wrapper retains the same three fingerprint failures. Initial isolated
+fixture setup failures and failed drafts remain separate from accepted results.
+
+The new UFCS workload qualifies at 0.713958712x handwritten native Go, upper
+paired descriptive interval 0.799719406, with all five timed JIT windows clean.
+This adds one narrow row; full v12/application acceptance remains open. A
+pre-existing Go tree-walker struct-qualified collision is separately reproduced
+on the sealed parent reference and remains work. Broader helper signatures,
+owner graphs and real concurrent/IO costs remain unfinished. No wider
+void/union/propagation/Error policy was chosen.
+
+No OOM occurred under the shared 3 GiB/zero-swap guard and 8 GiB host reserve;
+peak is 1.160 GiB. Owned Go cache cleanup reclaimed 0.843 GiB allocated.
+Canonical stdlib, frozen workspaces and archived stdlib remain unchanged.
+
+Design: `v12/design/graalvm-producer-ufcs.md`.
+Validation: `v12/docs/graal-producer-ufcs-2026-11-07.json`.
+Performance: `v12/docs/perf-baselines/2026-11-07-graal-producer-ufcs.md`.
+Workspace: `/var/tmp/able-graal-producer-ufcs-f8tvzzya`; resume new work elsewhere after sealing.
+
+## 2026-11-07 — Original private helpers and cells in imported defaults
+
+Imported defaults now retain original private primitive helper bindings and live
+cells without replaying initialization. Named calls follow compatible helper
+replacement; function values and partials keep their selected targets, matching
+both Go reference interpreters. Weak importing sites release retired caller
+loaders. A zero-parameter free function no longer hides a dynamic receiver method.
+General spawned helpers retain independent virtual-thread tasks.
+
+All 91 selected JVM roots pass (max 20.03s), plus three actual-checkout smoke
+roots. All 533 strict execution/parity fixtures pass in both Go modes in 24 fresh
+batches, with an explicit full fixture-name census. Earlier staged fixture runs
+were invalid because the checkout marker was missing and zero fixtures ran;
+those reports are withdrawn. Scoped vet/builds pass. The repository wrapper
+retains exactly the predecessor's three bytecode-budget fingerprint failures.
+
+The new narrow helper workload qualifies at 0.730736327x handwritten native Go,
+upper descriptive interval 0.769160302, with all five timed JIT windows clean.
+The preceding shorter-warmup run is retained/unqualified. This is one selected
+row, not a refreshed application-wide score. Full v12/application acceptance
+remains open; the preceding comprehensive checkpoint and its misses are retained.
+
+No OOM occurred under 3 GiB/zero-swap scopes and an 8 GiB host reserve. Owned cache
+cleanup and peak memory are recorded in the validation artifact. Canonical
+stdlib, frozen workspaces and archived stdlib are unchanged. Array capacity,
+direct host stores and packed-u8 ABI experiments remain withdrawn.
+
+Next: general aliases/nominals/static imports, generic/overload/UFCS producer
+helpers, unloaded sources and mixed generations; comprehensive current-compiler
+conformance review and real concurrent/IO application costs. Wider void/union,
+propagation and nil/void Error questions remain unchanged.
+
+Design: `v12/design/graalvm-imported-producer-scope.md`.
+Validation: `v12/docs/graal-imported-producer-scope-2026-11-07.json`.
+Performance: `v12/docs/perf-baselines/2026-11-07-graal-imported-producer-scope.md`.
+Workspace: `/var/tmp/able-graal-array-capacity-gaitha2j`; resume new work in a fresh workspace.
+
+## 2026-11-07 — Portable concurrency and non-seekable host IO
+
+Non-seekable Java readable/writable byte channels now pass the IoHandle bridge.
+A zero-byte read remains an empty array; only a negative count is EOF. Ordinary
+rendezvous operations use reusable virtual-thread wait nodes and direct
+park/unpark; buffered ordinary notifications occur on enabling transitions.
+Close still wakes everyone, and select keeps its reservation protocol. Scheduler
+polls use an active-task count that retires after actual task cleanup.
+
+All 1,552 JVM roots pass (3,748 leaves, 2 unchanged skips;
+max 18.07s). All 531 strict Go exec/parity fixtures pass in
+both modes. The unchanged Go unit/frontend inputs retain their preceding results.
+Ten exact diagnostics, scoped vet and a byte-identical empty-cache build pass.
+Compatibility is 512/531; nine compile cases and ten default
+diagnostic cases remain explicit. The wrapper retains its three existing failures.
+The original ownership control still prints 7/900/11 on all three runtimes.
+
+38/41 selected warmed rows qualify against handwritten standalone
+native Go on this compiler. Descriptive buffered/rendezvous/pipe ratios are
+0.931607/1.389887/3.349749x.
+The new application rows retain timed JIT activity and remain unqualified;
+rendezvous and pipe streaming also exceed the runtime target. Earlier narrow
+kernel successes do not establish full application performance.
+
+General tasks use JDK virtual threads. No OOM occurred under verified 3 GiB,
+zero-swap scopes and an 8 GiB host reserve; observed peak is 2.001 GiB.
+Owned cleanup reclaimed 4.967 GiB allocated.
+Accepted artifacts stay live; historical experiments have verified archives.
+All frozen predecessors and archived stdlib remain unchanged. The array
+prototypes were withdrawn; final array lowering and canonical stdlib match
+the parent exactly. Full normative v12/application acceptance remains open.
+
+Next: reduce real concurrent/IO costs, establish clean application JIT windows,
+complete unloaded declaration initialization and original executable owner/live
+cell graphs, mixed generations, generic open members and foreign proofs. Keep
+Go alias/nominal-await and remaining corpus/diagnostic differences explicit.
+No broader void/union/propagation/Error policy was chosen.
+
+Design: `v12/design/graalvm-portable-concurrency.md`.
+Validation: `v12/docs/graal-portable-concurrency-2026-11-07.json`.
+Performance: `v12/docs/perf-baselines/2026-11-07-graal-portable-concurrency.md`.
+Workspace: `/var/tmp/able-graal-concurrency-vlhl8ed6`. Resume in a fresh workspace after sealing.
+
+## 2026-11-07 — Dynamic imported declaration headers
+
+Dynamic imported interface and nominal headers now retain their producer's
+declaration identity before consumer implementations are collected. Retained
+imports keep their original generation across producer replacement. Visible
+concrete interface methods join ordinary open lookup after stored/captured
+members. The original private-proof control agrees across JVM and both Go modes:
+7/900/11. Producer initializers and implementation bodies are not replayed.
+
+All 1,548 JVM roots pass (3,744 leaves, 2 unchanged skips;
+max 14.69s). All 530 strict Go exec/parity fixtures pass in
+both modes. Unchanged Go unit/frontend code retains its preceding results.
+Ten exact diagnostics, scoped vet and a byte-identical empty-cache rebuild pass.
+Compatibility is 511/530 with prior sources/oracles/statuses
+preserved; nine compile cases and ten default diagnostic cases remain explicit.
+The wrapper retains the same three historical fingerprint failures.
+
+All 38 selected warmed rows qualify against handwritten standalone native Go.
+The imported-header row is 0.783325825x; worst selected mean is 0.783325825x.
+All cohorts and upper descriptive intervals meet 1.02 with clean timed JIT windows.
+General tasks use virtual threads. No OOM occurred under verified 3 GiB/zero-swap
+scopes and an 8 GiB host reserve; peak through validation/cleanup is 2.001 GiB.
+
+Full normative/application acceptance remains open. Complete unloaded source
+acquisition, executable default/static dependency and live-cell graphs, mixed
+retained generations and recursive owners. Keep generic open method values,
+definition-target/caller-private foreign proofs, runtime-only receivers, Go
+alignment and concurrent/IO applications explicit. No broader semantic policy
+was selected.
+
+Design: `v12/design/graalvm-dynamic-type-imports.md`.
+Validation: `v12/docs/graal-dynamic-type-imports-2026-11-07.json`.
+Performance: `v12/docs/perf-baselines/2026-11-07-graal-dynamic-type-imports.md`.
+Workspace: `/var/tmp/able-graal-imported-declarations-tsbi78rc`.
+Owned cleanup reclaimed 11.702 GiB allocated; indexed evidence and frozen
+predecessors are preserved. Resume in a fresh workspace after sealing.
+
+## 2026-11-07 — Producer-owned open interface members
+
+Nongeneric dynamically safe interface slots now cross open value boundaries.
+Calls bind the original interface view and reuse ordinary native partial/call
+lowering. Private dictionaries, defaults, exact Self results, mutation/receiver
+snapshots, completions, tasks and replacement retain their existing semantics.
+Generic method values and dynamic imported declarations remain explicit gaps.
+
+All 1,535 JVM roots pass (3,729 leaves, 2 unchanged skips;
+max 14.45s). Both strict Go modes freshly pass all 529 exec/parity fixtures.
+The preceding complete Go unit/frontend input closures remain unchanged.
+Ten exact diagnostics, scoped vet and a byte-identical cold rebuild pass.
+Compatibility is 510/529 with all earlier source/oracle/status entries retained.
+The wrapper still has the same three historical fingerprint failures.
+
+All 37 selected warmed rows qualify against handwritten standalone native Go.
+The interface row is 0.774617230x; worst mean is 0.786641915x. Every cohort
+and upper descriptive interval passes, with clean timed JIT events/spans.
+370 raw streams, 33,268,500 warmup and 815,000 timed
+checksums independently verify. Full v12 and application targets remain open.
+General tasks still use virtual threads. No OOM; verified 3 GiB/zero-swap limits
+and an 8 GiB host reserve apply. Owned cleanup reclaimed
+4.280 GiB allocated; indexed evidence and frozen workspaces remain intact.
+
+Next: imported interface declaration evidence before implementation headers,
+generic open method values, remaining proof graphs and concurrent/IO applications.
+No wider void/union, propagation, Error or field policy was chosen.
+Design: `v12/design/graalvm-open-interface-members.md`.
+Validation: `v12/docs/graal-open-interface-members-2026-11-07.json`.
+Performance: `v12/docs/perf-baselines/2026-11-07-graal-open-interface-members.md`.
+Workspace: `/var/tmp/able-graal-open-interface-ouwpjhgk`.
+
+## 2026-11-07 — Retained implementation proof graphs and lexical scope
+
+Captured interface implementation proofs now follow opaque generic closures
+through nested type arguments, dependent implementations and composite parts.
+Original method/overload provenance, mutable cells, producer generations,
+transparent Error/void/nil values and caller-prepared tasks are retained.
+Go constraints and method lookup use lexical scope with the existing public
+host fallback; all affected caches distinguish that host context.
+
+All 1,528 JVM roots pass (3,711 leaves, 2 existing
+skips; max 15.44s). Both complete 1,701-root Go runs
+and all 528 strict exec/parity fixtures pass (3 existing Go skips per mode).
+Frontends, ten exact diagnostics,
+scoped vet and a byte-identical cold rebuild pass. Corpus compatibility is
+509/528; nine compile cases and ten default diagnostic cases stay explicit.
+The wrapper retains three existing fingerprint/admission failures.
+
+All 36 selected warmed comparisons qualify against standalone native Go.
+The dictionary row is 0.293650343x; worst mean is 0.816273488x. Every paired
+cohort and upper descriptive interval meets 1.02 with clean timed JIT windows.
+The native references are handwritten Go source compiled directly by Go,
+not Able programs compiled by the Go backend. General tasks use virtual threads.
+No OOM occurred; verified 3 GiB/zero-swap scopes retain an 8 GiB host reserve.
+
+Full normative/application acceptance remains open. Keep inherited/anchored
+recursive and definition-target proofs, foreign caller implementations, generic
+method values and runtime-only receiver specialization explicit. Direct open
+interface methods and dynamic imported interfaces retain valid failing controls
+on both preceding/current JVMs. Go caller-proof/omission/error alignment and
+representative concurrent/IO applications remain work. No broader void/union,
+propagation, nil/void Error or field policy was selected.
+
+Design: `v12/design/graalvm-captured-implementation-dictionaries.md`.
+Validation: `v12/docs/graal-captured-implementation-dictionaries-2026-11-07.json`.
+Performance: `v12/docs/perf-baselines/2026-11-07-graal-captured-implementation-dictionaries.md`.
+Active workspace: `/var/tmp/able-graal-captured-dictionaries-nmf2co4l`.
+Owned cleanup reclaimed 4.789 GiB allocated;
+indexed evidence paths and frozen predecessors are preserved.
+After sealing, resume in a fresh workspace with the verified input closure.
+
+## 2026-11-06 — Opaque polymorphic values and actual loop-layout capabilities
+
+Generic functions retained in dynamic nominal fields or returned by dynamic
+code now specialize using their original source, outer types and lexical cells.
+Direct guarded publication and conservative unread-parameter sharing preserve
+checks, observable effects, generations, caller-prepared spawn and Future/Error
+identity. Specialization failures preserve the ordinary dynamic exception ABI.
+Cancelled cold work can be retried; unreachable helper artifacts are reclaimed.
+Captured dictionaries, recursive callable graphs and generic method values
+remain explicit follow-up work.
+
+All 1,498 JVM roots pass (3,674 leaves, 2 existing skips;
+max 23.42s). Both strict Go modes pass the new exec/parity fixture;
+Go runtime/checker/parser/stdlib inputs are unchanged. Corpus compatibility is
+508/527, with nine compile cases and ten default diagnostic cases kept
+separate. Ten exact strict diagnostics, vet and identical cold builds pass.
+The wrapper retains its three existing fingerprint/admission failures.
+
+All 35 selected warmed comparisons qualify against standalone native Go on
+compiler5. The two new rows are 0.339359048x and 0.022892402x;
+all paired cohorts and upper descriptive intervals meet 1.02 with clean JIT
+windows. An earlier refresh qualified 34/35. A longer layout comparison alone
+still left one source4 cohort at 1.083x. Single-layout methods now avoid profiling
+duplicate executable bodies, preserving guarded calls and actual effects. Rejected prototypes and timing attempts
+remain evidence. Full v12 and representative application targets remain open.
+
+All 5,924 source inputs and the frozen predecessor verify. Serial 3 GiB,
+zero-swap scopes retain an 8 GiB reserve; no OOM occurs. Frozen predecessors,
+archived workspaces, spec semantics and canonical stdlib remain untouched.
+Owned cleanup reclaimed: 6.553 GiB logical/13.501 GiB allocated. Benchmark evidence and all frozen predecessors are preserved; identical owned raw streams/archives share storage.
+Handoff: `v12/design/graalvm-opaque-polymorphic-values.md`.
+Validation: `v12/docs/graal-opaque-polymorphic-values-2026-11-06.json`.
+Performance: `v12/docs/perf-baselines/2026-11-06-graal-opaque-polymorphic-values.md`.
+
+## 2026-11-06 — Captured lexical generics on runtime receivers
+
+Closed receiver shapes for captured local generic callables now enter ordinary
+checked UFCS selection. Explicit arguments, argument/result inference, mutable
+captures, partial snapshots, stored fields, constraints and caller-prepared
+spawns retain their semantics. Ten new JVM roots pass; the broader selected
+suite passes 155 test events across 76 roots (148 leaves), max 13.37s. The new
+shared fixture passes both strict Go exec/parity harnesses in both modes and
+two JVM executions. Vet and a byte-identical empty-cache rebuild pass.
+The current 1,479-root full JVM suite and complete corpus were not repeated.
+Three pre-existing wrapper fingerprint failures remain separate.
+
+The new warmed native-Go comparison qualifies at 0.126298895x across five
+cohorts, with clean JIT windows and all 110,500 results checksummed. Its
+reference is standalone Go built directly by native go build. The preceding
+32 timing rows retain their original compiler scope. Full normative v12,
+opaque polymorphic fields, runtime-only captured receiver specialization,
+foreign graphs, Go boundary alignment and broader applications remain open.
+No broader language design question was resolved.
+
+All 5,904 source inputs and 5,940 parent evidence files/73 symlinks verify.
+No OOM occurs under serial 3 GiB/zero-swap scopes with an 8 GiB host reserve.
+Frozen predecessors, archived workspaces, spec, Go runtime/checker, parser/AST,
+runtime Java and canonical stdlib are unchanged. The rejected opaque-field
+controls, failed prototype and initial fixture-name collision remain evidence.
+Handoff: `v12/design/graalvm-captured-lexical-generics.md`.
+Validation: `v12/docs/graal-captured-lexical-generics-2026-11-06.json`.
+Performance: `v12/docs/perf-baselines/2026-11-06-graal-captured-lexical-generics.md`.
+
+## 2026-11-06 — Generic completion arguments and runtime declarations
+
+Fixed generic completion arguments now admit actual Error/void alternatives
+without discarding unrelated values. Error identity, explicit conversions and
+inferred invariance are preserved in the JVM and Go checker. Source-first type
+declaration setup makes canonical runtime types available to fields/unions;
+source shadows and real Future status identities retain their meaning.
+
+Compiler2/source5 has 5897 frozen inputs. Fresh JVM checks cover
+1469 roots/3641 leaf passes, 2 existing skips,
+max 52.28s. Frontends pass 908 checks/1 skip.
+Both complete Go unit runs and all 525 shared exec/parity fixtures pass in
+both modes; the JVM-only phase change retains byte-identical Go inputs.
+Scoped vet and a byte-identical empty-cache rebuild pass. The wrapper retains
+three existing fingerprint/admission failures.
+
+Compatibility is 506/525, with prior source/oracle bytes preserved;
+9 compile failures and 10 default diagnostic cases remain separate.
+All ten exact strict diagnostics pass. A dynamic runtime-type control passes
+in the JVM; older and current Able Go interpreters retain constructor lookup
+differences (ParseError in tree-walker, Span in bytecode). No broader import/
+prelude rule is chosen.
+
+All 32 refreshed selected warmed rows qualify at <=1.02x equivalent native Go.
+The baseline is direct Go source compiled by native go build, independently
+verified across 18 reference files; Able-to-Go output is only a semantic oracle.
+Means range 0.000517–0.808254x; the new completion row is 0.607699x.
+All cohorts, checksums and JIT windows are retained. Full normative v12,
+opaque generic schemes/captures, foreign graphs, Go boundary alignment and
+broader concurrent/IO applications remain open. General void-union coercion,
+inferred/top-level propagation and nil/void Error questions are unchanged.
+General tasks continue to use virtual threads.
+
+No OOM observed with 3 GiB/zero-swap scopes and an 8 GiB reserve; peak through
+main validation/audit/cleanup is 1.371 GiB. Verified owned cleanup reclaims
+8.101 GiB logical/8.204 GiB allocated.
+Frozen predecessors, archived workspaces and canonical stdlib remain untouched.
+Resume in a fresh workspace after final sealing.
+Handoff: `v12/design/graalvm-generic-completion-arguments.md`.
+Validation: `v12/docs/graal-generic-completion-arguments-2026-11-06.json`.
+Performance: `v12/docs/perf-baselines/2026-11-06-graal-generic-completion-arguments.md`.
+
+## 2026-11-06 — Explicit generic arguments and comparison parsing
+
+Explicit generic nullable tails and fixed-parameter conversions now preserve
+caller/declaration scopes, partials, dynamic definitions, interface slots and
+caller-prepared spawns. Compact comparisons and generic angle calls share the
+frontend correctly; regenerated AST node types are unchanged. Void/Error,
+assignment and Future contracts remain unchanged. General tasks use virtual threads.
+
+Compiler2/source8 has 5883 frozen inputs. Complete JVM checks cover
+1462 roots/3615 leaf passes, 2 skips and 3866 pass events;
+max selected test duration 53.48s. All preceding JVM IDs/statuses remain.
+Passing unaffected roots are combined with fresh checks of corrected functions;
+source-byte proofs and original failed scopes remain explicit.
+Complete frontends pass 891 checks/1 skip. All shared exec fixtures and
+parity harnesses pass strict checks in both Go modes. Grammar corpus and fresh
+parser regeneration, scoped vet and a byte-identical cold compiler pass.
+The wrapper retains three existing fingerprint/admission failures.
+
+Compatibility is 505/524: every preceding source/oracle/status is preserved,
+with two executions of each passing fixture. Nine compile failures and ten
+default diagnostic cases remain separate; all ten exact strict diagnostics pass.
+Four obsolete unit-test expectations are corrected with explicit paired controls:
+permitted generic widening across named/member/spawn calls and rejected negative
+slots. Original inputs and failed runs remain. The 108 native-Go parity cases
+use batches below one minute.
+
+All 31 refreshed representative warmed rows qualify at <=1.02x native Go.
+Means range 0.000444–0.791366x; the new explicit-generic omitted-tail row is
+0.140698x. Five cohorts per row, raw checksums and clean JIT windows are
+verified. This finite selection does not establish broader concurrent/IO,
+long-lived application or universal performance parity. Full normative v12
+acceptance, opaque polymorphic schemes, captured generic callables, foreign
+executable/constructor graphs, explicit !void generic Error admission and Go
+omission/error-boundary alignment remain open.
+
+No OOM observed with 3 GiB/zero-swap scopes and an 8 GiB host reserve;
+peak observed task memory is 1.326 GiB. Verified owned cleanup reclaims
+5.443 GiB logical/5.478 GiB allocated. Frozen predecessors,
+archived workspaces and canonical stdlib remain untouched. Resume in a fresh
+workspace; the selected evidence is sealed after final verification.
+Handoff: `v12/design/graalvm-explicit-generic-arguments-and-comparisons.md`. Validation: `v12/docs/graal-explicit-generic-arguments-comparisons-2026-11-06.json`.
+Performance: `v12/docs/perf-baselines/2026-11-06-graal-explicit-generic-arguments-comparisons.md`.
+
+## 2026-11-06 — Kernel slot bounds and semantic nullable arguments
+
+Corrected negative JVM Array slots and equivalent nil-containing final argument
+completion, including generic receiver evidence. Required Result parameters,
+actual void completion, assigned values, Future views and virtual tasks retain
+their contracts. The spec clarifies the signed kernel boundary and omission.
+
+Compiler2/source5: 5829 inputs. Focused validation passes 228 JVM roots,
+624 leaf cases/682 pass events, max 53.66s; both strict Go fixture/parity
+harnesses pass cases 13_43/13_44 in both modes. Vet and a byte-identical cold
+rebuild pass. Three old wrapper fingerprint failures remain. Prior complete
+suite/corpus results remain historical.
+
+Six fresh warmed rows qualify at 0.090321–0.815673x native Go with five cohorts
+and clean JIT windows. Independent checks verify 60 raw files and 2,653,000
+checksummed values. The compact parser failure and explicit-generic nullable
+partial remain retained failures; Go omission/error-boundary alignment,
+24-row requalification, normative coverage and broader applications remain open.
+
+No OOM observed with the verified 3 GiB/zero-swap runner and 8 GiB host reserve.
+Cleanup reclaims 1.230 GiB logical/1.251 GiB allocated data.
+Prior frozen workspaces and archived/canonical stdlib sources are untouched.
+Handoff: v12/design/graalvm-slot-bounds-and-nullable-arguments.md.
+Validation: v12/docs/graal-slot-bounds-nullable-arguments-2026-11-06.json.
+Performance: v12/docs/perf-baselines/2026-11-06-graal-slot-bounds-nullable-arguments.md.
+
+## 2026-11-06 — Scoped generic owners and direct profile sites
+
+Integrated scoped generic calls, retained methods and caller-prepared virtual
+threads with original native state/source, defined flags, owner identity and
+interruption-safe specialization. Direct guarded mutable profile sites and
+non-observing capability markers expose native factories/aliases to Graal.
+Nullable kernel storage preserves aliases, nested sums and equivalent !nil /
+?Error / Error | nil spellings, without wider void/Error policy changes.
+
+Compiler12/source6: 5822 inputs; full JVM 1442 roots/3583 terminal passes/2 skips;
+combined verified Go coverage 3384 passes/3 skips per mode; frontends 835/1 skip.
+Unchanged complete Go/frontend lanes are retained after input verification;
+new shared cases pass both strict Go fixture/parity harnesses. Earlier IDs and
+statuses remain. Scoped vet, exact strict negatives 10/10 and identical cold
+build pass. Corpus 504/523 preserves every earlier source/oracle/status, with
+two executions per passing case. Nine compile and ten default diagnostic cases,
+and three old wrapper fingerprint failures, remain separate.
+
+All 29 fresh representative warmed rows qualify at <=1.02x native Go. Scoped
+ordinary/retained calls measure 0.646298x/0.665983x; maximum row mean 0.793180x.
+Five cohorts, checksums, raw clocks, excluded settling and clean JIT windows are
+independently verified. Earlier failed timing/optimization attempts remain.
+
+No OOM observed under 3 GiB/zero-swap limits and an 8 GiB host reserve. Verified
+cleanup reclaims 15.919 GiB logical/16.183 GiB allocated. Sixteen prior
+frozen workspaces remain unchanged. Full v12, opaque schemes, remaining foreign
+graphs, low-level bounds/omission alignment and broader applications remain open.
+Design: v12/design/graalvm-scoped-generic-members.md. Validation:
+v12/docs/graal-scoped-generic-members-2026-11-06.json. Timings:
+v12/docs/perf-baselines/2026-11-06-graal-scoped-generic-members.md.
+Evidence: /var/tmp/able-graal-scoped-owners-t4_zry9h.
+
+## 2026-11-06 — Explicit Graal source checking modes
+
+Full JVM: 1412 roots/3553 terminal passes, 2 skips. Each strict Go mode: 1695 roots/3380 terminal passes, 3 skips. Frontends: 835 passes/1 skip.
+All earlier IDs and statuses remain, and every individual case is below one
+minute. Both scoped vet checks and a byte-identical cold compiler pass.
+The default off-mode corpus remains 502/521: nine compile and ten diagnostic
+cases remain separate. Every earlier source/oracle/status is preserved, with
+two executions of each passing fixture. In explicit strict mode, all ten
+existing negative diagnostic fixtures match their exact locations/messages
+without emitting an artifact. This does not establish full normative acceptance.
+
+All 27 fresh default-mode warmed rows qualify at <=1.02x native Go, with five
+cohorts, complete checksums and clean JIT windows. Each implementation/cohort
+has 1000 samples, except bound Array with 10000 for the same 100000 input.
+The imported open worker retains its explicit two-second excluded settling
+interval, independently checked in raw timestamps. Compilation, installation,
+first execution and warmup costs remain separately recorded. Earlier compiler
+timings do not transfer; broader applications remain unqualified.
+The open callable-spawn row uses a private output phase-name helper whose two
+branches each receive 1024 pre-warm calls. Its earlier inline-label harness
+deoptimized during measurement; that complete attempt remains unqualified.
+Canonical harness source and timed guest calls remain unchanged.
+
+Limits remain 3 GiB/zero swap with an 8 GiB host reserve; no OOM was observed.
+Verified cleanup reclaimed 6.561 GiB logical data and
+6.645 GiB allocated file data. Fifteen prior sealed workspaces
+remain unchanged. Three existing wrapper fingerprint failures and native Go
+AOT evidence remain separate. Full v12 and universal warmed parity remain open.
+
+The earlier suffixed-declaration diagnosis omitted the returned-Error path permitted by §5.2. Checked Go rejects first; both unchecked Go modes agree with JVM typed-pattern failure. The new mode separates checking from runtime behavior; default wording remains unresolved. See `v12/design/graalvm-source-checking-modes.md`, `v12/docs/graal-source-checking-modes-2026-11-06.json` and `v12/docs/perf-baselines/2026-11-06-graal-source-checking-modes.md`.
+
+## 2026-11-06 — Retained definitions and original Error capabilities
+
+Full JVM: 1407 roots/3546 terminal passes, 2 skips. Each strict Go mode: 1695 roots/3380 terminal passes, 3 skips. Frontends: 835 passes/1 skip.
+All preceding test IDs and statuses remain; every individual case stays below
+one minute. Both scoped vet checks and a byte-identical cold compiler pass.
+Compatibility is 502/521, with nine compile and ten diagnostic cases remaining.
+All 520 previous corpus sources, oracles and statuses remain. This corpus does
+not establish full normative acceptance.
+
+All 27 fresh warmed workloads qualify at <=1.02x native Go: five cohorts and
+at least 1000 samples per implementation/cohort, complete checksums and clean JIT windows.
+The retained-bound-Array row uses 10000 samples per implementation/cohort for
+the same 100000-iteration input; its earlier 1000-sample ratio/CI miss remains
+unqualified. The instrumented JFR diagnostic remains unranked.
+The factory uses 20000 excluded JVM warmups; completion uses 400000; native Go
+uses 100. The open imported-spawn worker uses 400000 JVM warmups and a recorded
+two-second pre-measurement carrier hold after retaining its unqualified 400000-
+and 800000-warmup attempts. Its private harness changes only that untimed hold;
+the canonical harness stays unchanged. Earlier contaminated windows and the unadopted scheduler experiment
+remain separate. Compilation, installation, first execution and excluded warmup
+costs are retained separately. Other applications remain unqualified.
+
+Memory limits stayed at 3 GiB/zero swap with an 8 GiB host reserve; no OOM was
+observed. Verified cleanup reclaimed 8.089 GiB logical data
+and 8.179 GiB allocated file data. Fourteen prior
+frozen workspaces remain unchanged. Three existing wrapper fingerprint failures
+and native Go AOT evidence remain separate.
+
+Shared exec/13_42 passes Graal and both strict Go fixture/parity harnesses. Private Error state, coexisting generations, nested/interface payloads and wrong-image rejection have focused coverage. Next: ordinary scoped generic owner dispatch, opaque polymorphic schemes and full normative/application acceptance.
+See `v12/design/graalvm-retained-definition-bindings.md`, `v12/docs/graal-retained-definition-bindings-2026-11-06.json` and `v12/docs/perf-baselines/2026-11-06-graal-retained-definition-bindings.md`.
+
+## 2026-11-06 — Open native Array member values
+
+Full JVM: 1396 roots/3530 terminal passes, 2 skips. Each strict Go mode: 1695 roots/3378 terminal passes, 3 skips. Frontends: 835 passes/1 skip.
+All preceding IDs and statuses remain; every terminal case stays below one minute.
+Both scoped vet checks and a byte-identical cold compiler pass. Compatibility is
+501/520: nine compile and ten diagnostic comparisons remain. This is a corpus
+comparison, not complete normative acceptance.
+
+All 25 fresh warmed rows qualify at <=1.02x Go, with five cohorts and 1000 measured
+samples per implementation/cohort, checked results, all cohorts retained and clean
+JIT windows. Initial warmup is separately recorded. Other applications remain
+unqualified. Limits stayed at 3 GiB/zero swap with an 8 GiB host reserve; no OOM was
+observed. Verified session cleanup reclaimed 9.430 GiB logical data;
+thirteen prior frozen workspaces remain unchanged. The three old wrapper
+fingerprint failures and native Go AOT evidence remain separate.
+
+Native bound receiver guards, scoped ambiguity/field precedence and abrupt argument branches have regression coverage. Shared exec/13_41 passes all affected harnesses. Full v12 and broader applications remain open; next work is imported generic-owner members, opaque polymorphic schemes and normative review.
+See `v12/design/graalvm-dynamic-array-members.md`, `v12/docs/graal-dynamic-array-members-2026-11-06.json` and `v12/docs/perf-baselines/2026-11-06-graal-dynamic-array-members.md`.
+
+## 2026-11-05 — Public dynamic method functions
+
+Public receiver functions now export through producer-owned specialization.
+Scoped/renamed receiver calls and retained method values preserve generic owner
+and method arguments, private visibility and mixed-family specificity. Ordinary
+references stay live; spawn snapshots before caller arguments. Required payloads
+constrain new tasks and result checks stay inside them. Returned records,
+functions and arrays retain their open result carriers. General tasks keep
+virtual threads. Both Go modes preserve scoped dynamic families and snapshots.
+Existing non-callable-field policy remains unchanged.
+
+Full JVM: 1387 roots/3488 terminal passes, 2 skips. Each strict Go mode: 3364 passes/3 skips across all 1694 roots and 16 fresh exec batches. Frontends: 835 passes/1 skip. All previous IDs/statuses remain; every terminal case is below one minute. Both scoped vet checks and a byte-identical cold build pass.
+Corpus: 500/519; all 518 previous sources/oracles/statuses remain. Fresh timing:
+23/23 scoped rows, including 20 controls remeasured. Earlier failed prototypes and
+two concrete Value/Array gaps remain explicit. No OOM was observed; cleanup
+reclaimed 13.268 GiB; twelve prior exact seals match. Full v12 and
+overall warmed performance completion remain open.
+
+Handoff: `v12/design/graalvm-dynamic-method-exports.md`. Evidence: `v12/docs/graal-dynamic-method-exports-2026-11-05.json`.
+
+## 2026-11-05 — Explicit generic member spawns
+
+Stored imported generic callable fields now support ordinary/safe spawned calls.
+Callee snapshots and argument effects stay in the caller; body/result checks
+remain task work. Terminal blocks preserve wide literal context and transfers.
+New open tasks accept required payload context. Primitive result wrappers retain
+only an existing closed pure-task proof; general work stays on virtual threads.
+Both Go modes preserve wide-literal preparation and caller exception handling.
+
+Full JVM: 1378 roots/3446 terminal passes, 2 skips. Each strict Go mode: 3344 passes/3 skips across all 1691 roots and 16 fresh exec batches. Frontends: 835 passes/1 skip. All previous IDs/statuses remain; every terminal case is below one minute. Both scoped vet checks and a byte-identical cold build pass.
+Corpus: 499/518, preserving all previous 517 sources/oracles/statuses. Fresh
+scoped timing: 20/20, including seventeen prior controls remeasured. The failed
+typed-wrapper prototype and initial noisy worker remain separate. No OOM was
+observed; cleanup reclaimed 6.318 GiB; eleven prior exact seals match.
+Wrapper/native-AOT failures remain separate. Full v12 and overall warmed
+performance completion remain open.
+
+Handoff: `v12/design/graalvm-generic-member-spawn.md`. Evidence: `v12/docs/graal-generic-member-spawn-2026-11-05.json`.
+
+## 2026-11-05 — Retained imported callable values
+
+Imported native/generic/overloaded functions now retain live dynamic references
+through storage, closures and returns. Spawn snapshots selection before argument
+effects and prepares in the caller; general tasks retain virtual threads. An
+unused generated literal slot preserves the selected declaration's context.
+Direct static-function adaptation was removed after §13.5/Go reference review.
+Existing semantic projection files and test oracles remain unchanged.
+
+Full JVM: 1373 roots/3413 terminal passes, 2 skips. Each strict Go mode: 3306 passes/3 skips across all 1690 roots and 16 fresh exec batches. Frontends: 835 passes/1 skip. All preceding IDs/statuses remain; every terminal case is below one minute. Both scoped vet checks and a byte-identical cold build pass.
+Corpus: 498/517, preserving all previous 516 sources/oracles/statuses. Fresh
+scoped timing: 17/17, including fourteen prior controls remeasured. Other
+applications remain unqualified. No OOM observed; cleanup reclaimed 4.649 GiB;
+ten prior exact seals match. Wrapper/native-AOT failures remain separate.
+Full v12 and the overall warmed target remain unfinished.
+
+Handoff: `v12/design/graalvm-retained-imported-callables.md`. Evidence: `v12/docs/graal-retained-imported-callables-2026-11-05.json`.
+
+## 2026-11-05 — Concrete dynamic overload publication
+
+Concrete families now resolve through public producer-owned overload selection,
+including open arguments, replacement and spawned calls. Wrong result contracts
+run the body before rejection; Future/Error identity and void/nil distinctions
+remain. Exact forwarding entries retain the existing closed pure-task proof.
+Both Go modes merge declarations within a definition and replace old families
+on a new definition; individual private siblings stay hidden.
+
+Full JVM: 1367 roots/3385 terminal passes, 2 skips. Each strict Go mode: 3290 passes/3 skips across all 1689 roots and 16 fresh exec batches. Frontends: 835 passes/1 skip. All preceding IDs/statuses remain; every terminal case is below one minute. Both scoped vet checks and a byte-identical cold build pass.
+Corpus: 497/516; all previous 515 sources/oracles/statuses remain.
+Three result-order test oracles changed; original failures are retained and
+all affected batches rerun. Fresh scoped timing: 14/14 rows qualify, with
+all cohorts/checksums/JIT reviews retained. Other applications remain unqualified.
+No OOM was observed under verified limits; cleanup reclaimed 5.127 GiB;
+nine prior exact seals match. Root-wrapper/native-AOT results remain separate.
+Full v12 and the overall warmed target remain unfinished.
+
+Handoff: `v12/design/graalvm-dynamic-concrete-overloads.md`. Evidence: `v12/docs/graal-dynamic-concrete-overloads-2026-11-05.json`.
+
+## 2026-11-05 — Imported spawn capture and proved primitive chunks
+
+Imported dynamic spawns snapshot callee selection before argument effects,
+prepare checked native fields in the caller, and run only the selected body
+asynchronously. Generic, namespace, partial/nullable, Future, Error and void
+boundaries are covered. Both Go interpreters resolve DynRef before argument
+effects and reject known primitive spawn-argument mismatches in preparation.
+General tasks retain virtual threads; prepared pure tasks reuse the existing
+closed bounded proof. Proved private primitive loop chunking retains each
+operation/store/charge and removes the inner budget branch. The profiled
+registry reorder regressed and was reverted. Existing Future carrier and
+aggregate/callable tests caught two result-contract drafts before selection.
+
+Full JVM: 1359 roots/3342 terminal passes, 2 skips. Each strict Go mode:
+3276 passes/3 skips across all 1688 roots and 16 fresh exec batches.
+Frontends: 835 passes/1 skip. All preceding IDs/statuses remain;
+every terminal case is below one minute. Scoped vet and a byte-identical cold
+build pass. Corpus: 496/515, preserving the previous 514
+source/oracle/status entries. The new 12-line shared spawn fixture passes.
+All 5675 live/frozen inputs match; 31 changed/new inputs; eight old seals match.
+
+Fresh warmed JVM/native: scoped_predicate 0.205104x (qualified); eager_operator_returns 0.080867x (qualified); call_operand_returns 0.079582x (qualified); open_callable_spawn 0.059317x (qualified); foreign_predicate 0.203778x (qualified); foreign_mixed_format 0.169031x (qualified); dynamic_generic_exports 0.210232x (qualified); dynamic_generic_open 0.221896x (qualified); imported_spawn_call 0.000691x (qualified); imported_spawn_generic 0.147294x (qualified); imported_spawn_open 0.148892x (qualified).
+Every cohort/checksum/JIT review remains retained; earlier qualifications do
+not transfer. Full v12 and the overall warmed 1.02x goal remain unfinished.
+The new shared fixture fails native Go AOT compilation with undefined label
+__able_tmp_286. The auxiliary native Go AOT fixture exits 1; the required root wrapper
+exits 1 with three historical spec-fingerprint failures. Their complete diagnostics are retained separately in
+`separate-evidence6.json`. Earlier native AOT array aliasing, completion/label
+and serial-Future gaps remain tracked. Historical wrapper fingerprints remain
+separate from the passing selected JVM/Go inventories.
+
+Peak observed scope 1.519 GiB, no observed OOM, verified 3 GiB hard limit.
+Reclaimed 6.085 GiB of owned caches/scratch with individually verified
+raw archives. Frozen/archived trees, spec/parser/AST/checker/AOT and canonical
+stdlib remain unchanged. Broader semantic questions remain explicit.
+Design: `v12/design/graalvm-imported-spawn-capture.md`. Validation: `v12/docs/graal-imported-spawn-2026-11-05.json`. Measurements: `v12/docs/perf-baselines/2026-11-05-graal-imported-spawn.md`.
+Evidence: `/var/tmp/able-graal-imported-spawn-dc7uvrea`.
+
+## 2026-11-05 — Runtime generic exports and bounded cold compilation
+
+Runtime-defined generic functions specialize through ordinary inference and
+link native targets. Open arguments retain producer-owned Able type metadata;
+guarded shapes, replacement, live state, nominal sharing, void/nil and Error
+payloads are covered. Export selection excludes private overloads without
+blocking private helpers inside original bodies. Equal executable-context
+proofs guard Program-dependent sharing; unavailable logical origins disable
+only the optional proof. One fair permit bounds all cold compiler subprocesses;
+waiting fibers park while warmed calls bypass admission.
+
+Full JVM: 3301 terminal passes/two skips; strict Go modes: 3268/three each;
+frontends: 835/one. Inventories, case continuity, vet and cold build pass;
+every terminal case <60s. Corpus: 495/514, previous 513 sources/oracles/statuses
+preserved. All 5658 frozen/live inputs and seven old seals match.
+Fresh JVM/native rows: scoped_predicate 0.202052x (qualified); eager_operator_returns 0.079375x (qualified); call_operand_returns 0.081728x (qualified); open_callable_spawn 0.057817x (qualified); foreign_predicate 0.214864x (qualified); foreign_mixed_format 0.165001x (qualified); dynamic_generic_exports 0.203060x (qualified); dynamic_generic_open 0.220733x (qualified).
+All cohorts/raw checksums/JIT reviews remain evidence. Old qualifications do not
+transfer. Native Go AOT prints `3` instead of `13` after the shared generic Array mutation;
+JVM and both interpreters preserve its alias. The three historical wrapper
+fingerprint failures and partial drafts are separate.
+Peak sampled scope 1.542 GiB, no observed OOM, verified 3 GiB hard limit.
+Full v12 and overall 1.02x goal remain unfinished. Remaining imported spawn,
+generic callable/proof graphs, repeated eval, normative review and concurrent/IO
+qualification remain in PLAN. Broader semantic questions are unchanged.
+Design: `v12/design/graalvm-dynamic-generic-exports.md`. Validation: `v12/docs/graal-dynamic-generic-exports-2026-11-05.json`. Measurements: `v12/docs/perf-baselines/2026-11-05-graal-dynamic-generic-exports.md`.
+Evidence: `/var/tmp/able-graal-handler-returns-xlgwba20`.
+Reclaimed 3.532 GiB of owned caches/scratch with verified archives.
+
+## 2026-11-05 — Late result joins and contextual open task results
+
+Uncontextualized imported calls retain actual producer results instead of an
+invented i64 contract. Open flow joins and safe callable fields preserve widths,
+void/nil, Error payloads and handles. Required payloads constrain new open-result
+spawn blocks; existing Future handles and known payloads remain invariant.
+A full-suite Future-comparison regression exposed the missing context; its failed
+candidate and timing windows remain unselected. The corrected run preserves
+pending handles, typed declarations/returns/arguments and asynchronous failures.
+
+Full JVM: 3265 terminal passes/two skips; each strict Go mode: 3266/three skips;
+frontends: 835 passes/one skip, scoped vet and identical cold build pass. Every selected
+terminal case <60s. All prior IDs/statuses, 1339 JVM/1687 Go roots and 16 fixture batches
+per mode are covered. Corpus: 494/513 preserves every earlier 512 source/oracle/status
+entry; 9 compile failures, 10 diagnostic cases and 227-section normative review remain.
+All 5642 live/frozen inputs match, 16 changed/new inputs and six prior seals verified.
+Runtime/scheduler, Go production, parser, AST, spec, canonical/archived stdlib and
+preceding native/payload sources are unchanged.
+
+Fresh JVM/native: scoped_predicate 0.205824x (qualified); eager_operator_returns 0.079730x (qualified); call_operand_returns 0.079415x (qualified); open_callable_spawn 0.055978x (qualified); foreign_predicate 0.204747x (qualified); foreign_mixed_format 0.174884x (qualified).
+The mixed-format foreign probe changes old checksum 0 to 25, matching native Go.
+The simpler predicate controls were correct on both compilers. Every cohort and
+checked raw record remains evidence. Old profiles and 132 checksum rows do not
+transfer. Full v12 and the overall 1.02x goal remain unfinished; other contexts,
+repeated eval and concurrent/IO applications need work. Native Go AOT and historical
+wrapper issues remain separate without oracle, skip or executor overrides.
+
+Verified 3 GiB hard/2 GiB high/no swap scopes remain serialized with 8 GiB host reserve.
+Peak sampled scope memory: 1.306 GiB; no observed OOM.
+
+Reclaimed 3.10 GiB of session-owned caches/scratch,
+retaining individually verified raw archives and all prior frozen evidence.
+
+Design: `v12/design/graalvm-late-result-joins.md`.
+Validation: `v12/docs/graal-late-result-joins-2026-11-05.json`.
+Measurements: `v12/docs/perf-baselines/2026-11-05-graal-late-result-joins.md`.
+
+## 2026-11-05 — Eager expression transfers and compact benchmark reporting
+
+Non-returning eager operands now retain lexical transfers, prefix effects, cleanup,
+placeholder deferral and scoped operator availability. Named unions retain their
+protocols; transparent joined domains check alternatives. Known static call/return/
+cast/literal contracts remain checked, including cached nested scans. Dynamic code
+keeps deferred failures. 83 focused cases and the 15-line shared fixture cover these
+contracts. No runtime wrapper, nominal shortcut or interpreter fallback is added.
+
+Full JVM: 1332 roots/3242 terminal passes, two skips; each strict Go mode: 3264 passes,
+three skips, all 1687 roots and 16 batches. Frontends: 835 passes/one skip, vet and identical cold
+build pass; every selected terminal test <60s. Corpus: 493/512 retains all earlier 511
+sources/oracles/statuses; 9 compile failures, 10 diagnostic cases and 227-section review
+remain open. All 5635 inputs match; 18 changed/new inputs. Runtime/scheduler, Go production,
+parser, AST, full spec, canonical/archived stdlib and prior native payloads are unchanged.
+
+Fresh warmed JVM/Go: eager_operator_returns 0.077060x (qualified); call_operand_returns 0.077577x (qualified); open_callable_spawn 0.062041x (qualified). All cohorts/raw records remain evidence; older
+qualifications and 132 checksum rows do not transfer. Full v12/universal 1.02x remain
+unmet. Static optional-member and dynamic-bool mixed-rescue gaps remain.
+Future prefix observation/returned-handle controls pass. Native Go AOT still
+rejects the new fixture with missing block return expression; the repository
+wrapper retains three historical spec-fingerprint failures. Both are recorded
+separately without rebasing old evidence.
+
+Compact warmups retain full raw process JSONL while validating every checksum;
+merging avoids repeated serialization/parsing.Five collector controls pass. Guarded
+jobs remain serialized with 3 GiB hard/2 GiB high/no swap and 8 GiB host reserve.
+Peak sampled usage: 1.292 GiB, no observed OOM. The earlier partial full run was
+stopped for scoped-operator review and is not selected validation.
+
+Reclaimed 3.16 GiB of own temporary/cache data,
+retaining verified raw archives/compressed records and all older frozen evidence.
+
+Design: `v12/design/graalvm-eager-expression-transfers.md`.
+Validation: `v12/docs/graal-eager-expression-transfers-2026-11-05.json`.
+Measurements: `v12/docs/perf-baselines/2026-11-05-graal-eager-expression-transfers.md`.
+
+## 2026-11-04 — Call operand transfers and bounded validation
+
+Eager call operands now preserve lexical return/break/continue/raise, already
+executed prefixes and caller-side spawn failure. Logical/safe/condition/guard joins
+retain reachable values; statement matches preserve earlier operand stack entries.
+Internal no-value paths add no runtime wrapper or fake nil/void. Static argument
+diagnostics remain; dynamic deferred checks keep their timing. The shared fixture
+checks 19 lines in both Go modes and the JVM. General tasks retain virtual threads.
+
+Full JVM: 1327 roots / 3159 terminal passes, two skips. Each strict Go mode: 3262
+passes / three skips; all 1687 roots and 16 exec batches covered. Frontend/driver/
+dynamic-package checks: 835 / one skip. Scoped vet and identical cold rebuild pass;
+every selected terminal test is below one minute. Corpus: 492/511, all preceding
+510 sources/oracles/statuses unchanged. Nine compile failures, ten diagnostic
+cases and the full 227-section review remain open. All 5625 inputs match.
+
+Fresh warmed JVM/Go rows: call_operand_returns 0.080678x (qualified); open_callable_spawn 0.053811x (qualified). All cohorts remain evidence; historical
+qualifications and 132 checksum rows do not transfer. Full v12 and universal
+<=1.02x remain unmet. No runtime/scheduler, Go interpreter/checker/AOT production,
+parser, AST, full spec, canonical/archived stdlib or older frozen workspace changed.
+
+After the earlier global OOM/reboot, jobs use a verified 3 GiB cgroup, zero swap,
+8 GiB host reserve and serial execution. Peak sampled usage: 2.120 GiB; no
+observed OOM. The monolithic Go pressure timeout and invalid frontend package
+command remain recorded separately; fresh-process complete batches and the
+corrected frontend command pass. The reusable runner verifies actual kernel limits,
+exit forwarding, descendant cancellation and evidence preservation. Separate
+native-AOT/wrapper outcomes are in the validation record, with no oracle rebasing.
+
+Removed 2.99 GiB of session-owned cache/scratch,
+retaining verified archives and compressed raw evidence. Shared/global caches and
+older frozen evidence remain untouched.
+
+Design: `v12/design/graalvm-call-operand-transfers.md`.
+Validation: `v12/docs/graal-call-operand-transfers-2026-11-04.json`.
+Measurements: `v12/docs/perf-baselines/2026-11-04-graal-call-operand-transfers.md`.
+
+## 2026-11-04 — Canonical kernel import contracts
+
+Canonical Channel/Mutex imports now retain their declarations and use the shared
+package and callable pipeline. A free function named send can no longer suppress
+a compatible channel.send call merely because its own arity differs. Bound,
+safe and spawned members, import aliases and complete-versus-partial selection
+retain the declared contracts. Both Go modes and the native Go compiler pass
+the new three-line shared fixture.
+
+Full JVM coverage: 1303 roots, 3004 terminal passes and two skips,
+maximum 29.32s. Both strict Go modes pass 3250 terminal tests
+each, three skips; maxima 47.24/46.86s. Frontend/driver/dynamic-package
+suites pass 835, including 473 checker tests, one skip. The new shared fixture
+also passes the native Go compiler. Scoped vet passes. Terminal counts exclude
+every ancestor of nested tests; each selected terminal test is below one minute.
+
+Corpus 486/505 preserves all 504 previous sources/oracles/statuses. Nine compile
+errors and ten diagnostic cases remain; invalid legacy examples and host-target
+requirements must not be accepted merely to improve the count. Full review of
+227 numbered normative sections remains open. All 129 checksum rows pass with
+344 benchmark inputs unchanged. All 5582 live/frozen hashes match, and the cold
+rebuild is byte-identical. No Go runtime/checker, parser, AST, spec, canonical or
+archived stdlib, or frozen v10/v11 source changed.
+
+The repository wrapper passes fixture coverage/target checks, then stops before
+its Go phase on three existing bytecode evidence spec-fingerprint failures.
+Current spec 085e97b2... differs from the historical evidence's 2dbcd789....
+Both full Go modes pass separately; fingerprints were not rebased. The full
+native compiler audit and its four historical failures were not rerun. The prior
+50 scoped native checks remain in their preceding record; this fixture passes.
+
+5/8 current windows qualify. Unqualified rows: index_assignments, dynamic_result_propagation, wrapped_await.
+No speed change is established. The mixed-profile trial is unselected and sealed;
+its indexed comparison shows no demonstrated gain. Runtime/profile sources are
+restored exactly. Removed 4.41GiB apparent (4.55GiB allocated) of
+private cache/scratch files, retaining raw evidence. Full v12 and universal
+warmed 1.02x remain unestablished.
+
+Design: `v12/design/graalvm-kernel-import-contracts.md`.
+Validation: `v12/docs/graal-kernel-import-contracts-2026-11-04.json`.
+Measurements: `v12/docs/perf-baselines/2026-11-04-graal-kernel-import-contracts.md`.
+
+## 2026-11-04 — Generic Apply and caller-prepared spawn
+
+Generic Apply value calls, partials, callback contexts and caller-prepared
+spawn now share ordinary method specialization. Concrete static-only Self remains
+valid; hidden-interface Self stays rejected. Both Go modes pass the shared
+four-line fixture without runtime changes. The existing explicit generic widening
+gap is retained separately.
+
+All 1300 JVM roots pass: 2993 terminal passes and two skips,
+maximum 31.50s, with no setup replay. Both complete strict Go modes pass
+3248 terminal tests each, three skips, maxima 45.20/45.52s.
+Frontend/driver/dynamic-package suites pass 835 terminal tests, including 473
+checker checks, one skip. Fifty affected native compiler tests and scoped vet
+pass. Terminal counts exclude every ancestor of nested tests; each selected
+terminal test is below a minute. Earlier draft failures remain separately.
+
+Corpus 485/504 preserves all 503 prior sources/oracles/statuses. Nine compile
+errors and ten diagnostic cases remain; legacy invalid examples and host-target
+requirements must not be accepted merely to improve this count. No claim of
+complete review of 227 numbered normative sections follows from the corpus.
+All 129 short checksum rows pass. All preceding 341 benchmark inputs match;
+three new inputs add generic Apply. All 5580 live/frozen source hashes match,
+and the cold rebuild matches every byte. No Go runtime/checker, parser, AST,
+spec, canonical/archived stdlib or frozen v10/v11 source changed.
+
+The repository wrapper passes the fixture coverage/target checks, then stops
+before its Go phase on three existing bytecode hot-tier spec-fingerprint failures.
+It expects 2dbcd789... while the unchanged current spec is 085e97b2.... The full
+strict Go harnesses above pass separately; no artifact fingerprints were rebased.
+The full native compiler audit was not rerun; its four historical failures remain
+in their original record, while the 50 affected native compiler tests pass.
+
+5/8 fresh timing windows qualify. New generic Apply 0.149764x native Go
+passes all cohorts/interval; propagation 0.916061x misses cohort/interval gates.
+Wrapped await 0.985575x also misses cohort/interval gates.
+Indexed raw 1.385307x is unqualified, with PrintStream JIT activity in one
+current and one preceding phase. 39/40 current phases are clean; all samples
+remain. Paired intervals cross 1. Indexed JFR/inlining diagnostics are retained;
+no compiler speed improvement is established. Removed private cache files totaling
+2.50GiB apparent (2.57GiB allocated); filesystem free space rose
+0.80GiB during cleanup. Full v12 and universal
+warmed 1.02x remain unestablished.
+
+Design: `v12/design/graalvm-generic-apply.md`.
+Validation: `v12/docs/graal-generic-apply-2026-11-04.json`.
+Measurements: `v12/docs/perf-baselines/2026-11-04-graal-generic-apply.md`.
+
+## 2026-11-04 — Compound assignments preserve storage results
+
+Compound assignments now return the final write result. Dynamic storage
+mismatches reach or without changing storage; converted success values, RHS/address
+order and raised operand/overflow errors retain their contracts. Loop/reduction
+recognizers retain the shorter expansion's existing proofs. Both Go modes pass
+the shared nine-line fixture without runtime changes.
+
+Full JVM coverage: 1295 roots, 2961 terminal passes and two skips, max 28.21s.
+Twelve roots affected by initial private JDK setup pass on replay; raw failures
+remain. Both full strict Go modes pass 3246 terminal tests each, three skips,
+max 46.23/47.86s. Frontend/driver/dynamic-package suites pass 835, including 473 checker
+checks, one skip. Fifty affected native compiler tests and scoped vet pass.
+Corpus 484/503 preserves all 502 prior sources/oracles/final statuses; two initial
+30-second compilation timeouts pass separately within 55 seconds. All 128 checksum
+rows and all 341 unchanged benchmark inputs pass. All 5573 live/frozen inputs match;
+cold rebuild is byte-identical. Historical wrapper/native-compiler failures were
+not rerun or rebased.
+
+5/7 current timing windows qualify; propagation 0.606132x Go retains a 1.030212x
+cohort, while indexed writes 1.552830x miss. All 35 selected phases are JIT-clean.
+Paired prior/compiler intervals cross 1; no compiler speed change is established.
+The larger-input JFR recording locates most guest samples in the specialized
+loop body and is diagnostic only. All windows and matching payloads remain.
+Private inactive caches/scratch reclaimed 2.40 GiB apparent
+(2.47 GiB allocated); sources, binaries and raw evidence remain.
+Full v12 and universal warmed 1.02x remain unestablished.
+
+Design: `v12/design/graalvm-compound-storage-results.md`.
+Validation: `v12/docs/graal-compound-storage-results-2026-11-04.json`.
+Measurements: `v12/docs/perf-baselines/2026-11-04-graal-compound-storage-results.md`.
+
+## 2026-11-04 — Indexed assignments and returned projection outcomes
+
+Open simple indexed writes now compile. Known native/scalar/protocol writes
+stage refutable conversion, return mismatch Errors without storing, and retain
+converted values, setter payload identity, Future handles and operand transfers.
+Array/lambda contexts are preserved. Both Go setter paths return their existing
+mismatch diagnostic; bytecode failure skips address/store effects. Checked
+structural projection returns an Outcome directly; shared success packing reduces
+its i64 bytecode 437->293. Ordinary exception channels and wider void-union policy
+remain. Two old compound-conversion test oracles now use or per §5.3; overflow
+still raises, and an ignored-error control retains storage without rescue.
+
+Full JVM: 1293 passing roots/2951 terminal passes/two skips, max 25.02s. Both strict
+Go modes pass 3244 terminal tests each, three skips, max 46.88/47.34s. Frontend/driver/
+dynamic-package suites pass 835, including 473 checker tests, one skip; 50 affected
+native compiler tests and vet pass. Corpus 483/502 preserves all 501 prior inputs,
+oracles/statuses; nine compile/ten diagnostic cases remain. All 128 checksum rows pass,
+with 341 inputs: 334 preceding unchanged, four indexed inputs and three propagation
+inputs already hashed in timing plans but absent from the common inventory.
+Cold rebuild matches; 5570 live/frozen inputs match. Root historical failures remain
+three; the full prior compiler audit/four known failures were not repeated.
+Intermediate validation stopped when superseded and is not claimed as complete.
+
+Four of seven primary windows qualify: fields 0.233813x Go, open mismatch 0.255121x,
+polling 0.460810x, await 0.768577x. Checked stores retain a cohort/interval miss;
+propagation 1.873948x and indexed 2.003981x miss. An additional same-build indexed
+baseline 1.019409x also misses cohort/interval gates. All 35 primary phases are
+JIT-clean. All timing windows remain. The native indexed oracle now avoids
+unnecessary success boxing; its original control remains unselected. JFR confirms
+repeated mismatch exceptions are avoided but is not native-speed qualification.
+An isolated kind guard passes focused controls without established gain and is
+unselected. Full v12 and universal 1.02x remain unestablished.
+
+Private inactive caches/scratch reclaimed 4.79 GiB apparent
+(4.93 GiB allocated); source and raw evidence remain.
+Design: `v12/design/graalvm-indexed-assignment-stores.md`.
+Validation: `v12/docs/graal-indexed-assignment-stores-2026-11-04.json`.
+Measurements: `v12/docs/perf-baselines/2026-11-04-graal-indexed-assignment-stores.md`.
+
+## 2026-11-04 — Checked stores and assignment Future handles
+
+Known-field and explicitly typed binding assignments in dynamic source stage
+conversion before storing, return mismatch Errors and retain storage on failure.
+Converted success values and raised operand/task exceptions keep their contracts.
+Existing contextual inference and native nominal lowering remain. Open/checked
+assignment results preserve Future handles through ! and or; nine gated controls
+cover the intermediate compiler's reproduced unwanted Future observation. Both
+Go binding paths now return their existing mismatch diagnostic without storing.
+
+Full JVM: 1286 passing roots, 2929 terminal passes, two skips; max 25.70s. Both
+full strict Go modes pass 3236 terminal tests each, three skips. Frontends pass
+828, including all 473 checker tests; 50 affected native compiler tests and scoped
+vet pass. Corpus: 482/501 with all prior sources/oracles/statuses unchanged;
+nine compile failures and ten diagnostic cases remain. All 126 checksum workloads
+pass, preserving 330 prior inputs and adding four. Three historical root fingerprint
+failures remain; the full prior compiler audit/four failures were not repeated.
+The selected compiler matches its cold frozen rebuild across all bytes; all 5556
+live/frozen source inputs match. Individual tests remain under one minute.
+
+Five of six selected base timing windows qualify: polling 0.135268x Go,
+fields 0.187049x, open mismatch 0.219366x, propagation 0.619343x and await 0.835299x.
+Checked stores average 0.600979x but retain a 2.154267x cohort and interval miss.
+A declared longer study qualifies at 0.346004x; its changed sampling protocol does
+not erase the base miss. All seven windows/35 clean phases remain; all 4757500
+warmup/sample payloads match. Intermediate compiler windows and JFR diagnostics
+remain separate, including their misses/setup failure. No zero-allocation claim:
+virtual-thread counters return -1 and instrumented allocations differ materially.
+Full v12 and universal 1.02x remain unestablished. Remaining checked contexts,
+inference, normative review, generic/eval ownership and applications stay open.
+
+Private inactive caches/scratch reclaimed 3.66 GiB apparent (3.76 GiB allocated);
+all sources, compilers, failed drafts and raw evidence remain.
+Design: `v12/design/graalvm-checked-assignment-stores.md`.
+Validation: `v12/docs/graal-checked-assignment-stores-2026-11-04.json`.
+Measurements: `v12/docs/perf-baselines/2026-11-04-graal-checked-assignment-stores.md`.
+
+## 2026-11-03 — Dynamic eval values and namespace state
+
+Eval uses parser-owned module bodies and producer-owned value encoding. Actual
+scalar widths, nominal/callable results, namespace globals, private functions
+and pending Futures retain their contracts. Unknown failure alternatives are
+checked when encountered; known static failures remain rejected. An additional
+retained-function control caught an i64 result guess and now covers String,
+bool, Array, void and Future results. Cache tests use verified compiler-output
+fixtures while preserving all process, cache and executed-program assertions.
+
+All 1249 full JVM roots pass or skip in four two-partition batches:
+2815 leaves, two skips, maximum leaf 36.66s.
+Cold builds, vet and 125 checksum workloads pass; all 327 benchmark inputs are
+closed, preserving the preceding 324. Corpus: 474/493, with all preceding
+sources/oracles/statuses intact. Sixteen Go CLI probes remain unmatched; full
+Go interpreter evidence is reused only after checking unchanged sources. Three
+historical root evidence checks still fail. Every superseded attempt remains.
+
+Current performance: 13/18 windows qualify; all 14809000
+payloads match, 81/90 phases are JIT-clean and
+90/90 contain compiled Able code before timing.
+The new eval-callable mean is 0.290464x Go. Threshold and JIT misses
+remain visible; 107 checksum workloads and applications remain untimed.
+Full v12 and universal 1.02x remain unestablished. Caches/scratch reclaimed
+6.94 GiB apparent; all 4399 preceding indexed artifacts survive.
+Design: `v12/design/graalvm-dynamic-eval-values.md`.
+Validation: `v12/docs/graal-dynamic-eval-values-2026-11-03.json`.
+Measurements: `v12/docs/perf-baselines/2026-11-03-graal-dynamic-eval-values.md`.
+
+## 2026-11-03 — Open dynamic Result consumers
+
+Postfix propagation and direct match subjects use the existing semantic-value
+linker. Valid Result definitions no longer emit an illegal JVM call-site name;
+Error/nil, redefinition and pending Future patterns retain actual alternatives.
+Inference matches emission, required types use checked projections, and four
+known static mismatches remain rejected. Returned failures and raised exceptions
+remain distinct. The first benchmark controls exposed the direct-match path as
+well; both failed candidates and invalid test drafts remain recorded.
+
+All 1237 JVM roots pass or skip without short mode: 2803 leaves,
+two specified skips, maximum leaf 18.16s. Cold builds, vet and
+124 checksum workloads pass; all 324 inputs are closed and the preceding 321
+unchanged. The corpus stays 474/493 with every preceding source, oracle and status
+preserved. Fourteen static/dynamic and eight native controls pass. Both Go modes
+fail six new original CLI probes with an overload ambiguity; parity is unverified.
+Go interpreter/AST/fixture/stdlib sources are unchanged from the preceding full
+passing suites. Three historical root evidence checks still fail.
+
+The new workload's two complete windows remain unqualified. The first mean is
+0.466437x Go with timed harness compilation. With 200000 excluded warmups, all
+five phases are JIT-clean and the mean is 0.835560x, but one cohort and its upper
+interval miss 1.02. All 1701000 payloads match. Only this workload is timed on the
+selected compiler; no preceding qualification transfers. Full v12 and universal
+1.02x remain unmet. Eight caches and scratch reclaimed 3.58 GiB apparent;
+all 3938 preceding indexed artifacts survive.
+Design: `v12/design/graalvm-open-outcome-consumers.md`.
+Validation: `v12/docs/graal-open-outcomes-2026-11-03.json`.
+Measurements: `v12/docs/perf-baselines/2026-11-03-graal-open-outcome-consumers.md`.
+
+## 2026-11-03 — Shared kernel selection and cheaper virtual task entry
+
+Kernel declarations now share ordinary callable selection. Inherent methods
+beat interface methods on the specified tie; equal generic UFCS signatures stay
+ambiguous. Generated export bodies retain an isolated carrier delegation flag.
+Partial probing preserves real ambiguity without treating speculative arity
+failures as final errors. General virtual task entry avoids a redundant registry
+replacement and unnecessary context save/restore; borrowed threads retain both.
+
+All 1232 JVM roots pass or skip without short mode: 2795
+passing leaves, two specified skips, maximum leaf 23.62s. Both
+fresh Go interpreter suites, cold rebuilds, vet and 123 checksum workloads pass.
+The corpus remains 474/493 with every preceding input, oracle and status intact.
+Fourteen Go selection controls and ten current kernel prefix controls pass.
+Normative review stays seventeen partial, 210 unverified, none complete; three
+historical root evidence checks still fail on the stale fingerprint.
+
+The kernel-task window qualifies at 0.626696x Go. Overall 13/16 windows qualify,
+16/16 means meet 1.02; 77/80 phases are JIT-clean and all 80
+contain compiled Able methods. All 12,608,000 payloads match oracles.
+Superseded regressions, interrupted runs and every timing observation are kept.
+Disposable caches/scratch reclaimed 4.01 GiB apparent. All 3916 preceding
+indexed artifacts survive. Full v12 and universal warmed 1.02x remain unmet.
+Design: `v12/design/graalvm-kernel-callable-pool.md`.
+Validation: `v12/docs/graal-kernel-pool-2026-11-03.json`.
+Measurements: `v12/docs/perf-baselines/2026-11-03-graal-kernel-callable-pool.md`.
+
+## 2026-11-03 — Prepared kernel calls and full-mode validation
+
+Kernel/primitive spawn calls reuse typed exports or ordinary carrier emitters.
+Preparation and conversion stay in the caller; channel bodies run in virtual
+threads. Imported partials and bound values compose, while non-callable metadata
+fields permit ordinary method fallback. No nominal-name fast path was added.
+
+All 1229 JVM roots pass or skip without `-short`: 2775 leaves, two specified
+parity skips, maximum leaf 18.76s. Both full strict Go interpreter suites pass
+with 3199 leaves each. Cold builds reproduce the compiler; vet and 123 checksum
+workloads pass. All 493 preceding corpus sources/oracles/statuses are unchanged:
+474 pass, nine compile errors, ten unverified diagnostics. Normative review stays
+seventeen partial, 210 unverified, none complete. Three historical root checks
+still fail against a stale spec fingerprint.
+
+Eleven of sixteen eligible timing windows qualify, with fifteen means <=1.02.
+The corrected kernel-task case averages 1.260834x native Go and still records
+JIT activity. All 80 phases contain compiled Able methods; 74 are JIT-clean.
+All 12,608,000 warmup/sample payloads match independent oracles. A new benchmark’s
+first source violated the propagation return contract; its source and timing
+are retained but ineligible. Static/dynamic/native prefix controls cover the
+corrected source. Failed candidates, stopped campaigns and every miss remain.
+
+Nine disposable caches and private scratch cleared about 4.08 GiB apparent;
+all 3370 preceding indexed artifacts and frozen source remain intact. Full v12
+and universal warmed 1.02x native-Go performance remain unestablished. Open
+kernel/UFCS selection and runtime-defined propagation gaps are recorded.
+Design: `v12/design/graalvm-kernel-spawn-calls.md`.
+Validation: `v12/docs/graal-kernel-spawn-2026-11-03.json`.
+Measurements: `v12/docs/perf-baselines/2026-11-03-graal-kernel-spawn-calls.md`.
+
+## 2026-11-03 — Safe spawned calls and disposable build storage
+
+Safe spawned calls now compose nil skipping with ordinary caller-side preparation.
+Methods, interfaces, UFCS, callable/Apply fields and partial results retain native
+targets. Owned placeholders defer receiver lookup; callback placeholders keep
+parameter scope. Receiver staging is reserved before loop emission. Tasks continue
+through virtual threads. Frozen failing candidates and stopped attempts remain.
+
+All 1224 JVM roots pass or skip in four complete batches: 2625 passing leaves,
+six skips, maximum leaf 22.38s. Cold rebuilds match; scoped vet and 44 goroutine
+reference executions pass. The fresh corpus stays 474/493, preserving all 493
+preceding sources, oracles and statuses. No Go production source or shared fixture
+changes. Normative review remains seventeen partial, 210 unverified, none complete.
+This compiler is unmeasured; the preceding compiler's 12/15 qualified windows
+retain their identity. Full v12 and universal warmed 1.02x Go remain unestablished.
+
+At the maintainer's request, 46 historical Go build caches and 153079 stale scratch
+directories were cleared. All 3127 preceding indexed artifacts still match their
+hashes. Frozen source bytes survive; two obsolete generated live cache paths are
+explicitly retired from required live-input checks. Current validation uses a
+private scratch root and clears disposable caches after recording its results.
+Design: `v12/design/graalvm-safe-spawn-calls.md`.
+Validation: `v12/docs/graal-safe-spawn-2026-11-03.json`.
+Cleanup: `v12/design/graalvm-temporary-storage.md`.
+
+## 2026-11-03 — Private loop proofs and ordered concurrency fixtures
+
+Primitive private-loop proofs retain checked fallback and polls while admitting
+unrelated deferred functions/lambdas and affine reductions before polling starts.
+Independent arithmetic-prefix and captured-write controls cover overflow and
+ordered stores. Three mutants, 120 count controls and 122 checksum workloads pass.
+All 1220 JVM roots pass or skip (2578 passing leaves); both fresh strict Go
+suites pass (3326 events each). Binaries reproduce in independent cold caches.
+Two channel-ordered concurrency fixtures retain their stdout oracles and pass
+120 three-runtime repeats and sixty current JVM fixture executions.
+
+All fifteen fresh mean ratios meet 1.02; twelve windows qualify, with 73/75
+JIT-clean phases. Partial callables measure 0.141331x Go, overload callbacks
+0.126896x, qualified callbacks 0.078611x and HKT namespaces 0.077352x. Wrapped
+await retains a cohort/interval miss; both worker shapes retain timed-phase JIT.
+Every observation and superseded attempt remains retained. 107 rows are untimed.
+Compatibility is 474/493; seventeen normative reviews remain partial and 210
+unverified. Six paired static/target diagnostics leave corpus classifications
+unchanged. Three historical root checks still fail. Full v12 and universal
+warmed <=1.02x native Go remain unestablished.
+Design: `v12/design/graalvm-reduction-chunks.md`.
+Evidence: `v12/docs/perf-baselines/2026-11-03-graal-private-loop-callbacks.md`.
+
+## 2026-11-03 — Caller preparation and spawned callable results
+
+Section 12.2.2 explicitly selects caller-side callable/argument preparation,
+matching the maintainer's Go timing decision. Both Go modes align preparation
+and conversions; Graal transports ordinary partial/placeholder callable results
+without invoking their bodies. Capture stages preserve dynamic frames and
+generic family carriers. The shared checker accepts partial Apply calls.
+Tasks retain virtual threads. The cancellation fixture now uses channel ordering.
+
+All 1217 JVM roots pass or skip (2575 passing leaves, six skips), and both final
+full Go suites pass (3326 pass events each). Seven mutants, 120 count controls,
+race checks and all 122 checksum workloads pass. Compatibility is 472/493;
+normative review remains 17 partial, 210 unverified, none complete.
+Fresh timing qualifies 10/15 names; the new arithmetic row misses at 1.692417x
+Go with clean JIT phases. All windows and prior failures remain retained.
+Full v12 and universal warmed 1.02x performance remain unestablished.
+Design: `v12/design/graalvm-spawn-preparation-and-partials.md`.
+Evidence: `v12/docs/perf-baselines/2026-11-03-graal-spawn-preparation-partials.md`.
+
+## 2026-11-03 — Spawned call targets and channel waiters
+
+Spawned methods/callables retain selected native targets, caller captures and
+Future contracts. Unary spawn grammar captures complete receiver call chains.
+Channel receiver registration/removal preserves select notifications without
+waking unrelated ordinary waiters. JVM tasks continue to use virtual threads.
+All 1211 JVM roots and both full strict Go suites pass or skip; 121 checksum
+workloads pass. Compatibility is 469/491. Fresh timing qualifies 10/14 names;
+the concurrent method worker averages 0.321774x Go and retains scheduler JIT.
+Full v12 and universal warmed 1.02x performance remain unestablished.
+Details: `v12/design/graalvm-spawn-call-targets.md` and `v12/docs/perf-baselines/2026-11-03-graal-spawn-call-targets.md`.
+
+## 2026-11-03 — Open constructor interface namespaces
+
+Open qualified constructor-interface calls now infer owner arguments from
+concrete receivers and captured dictionaries. Explicit trailing constructor holes
+preserve bound nominal prefixes across shared checking, both Go runtimes and JVM
+lowering. Method generics retain their source arity. Namespace identity, shadows,
+private proofs and interface-static restrictions have independent controls.
+Production concurrency continues to use JVM virtual threads.
+
+All 1203 JVM roots pass or skip across four complete batches:
+2476 passing leaves, 6 skips, maximum leaf 37.68s.
+Both full strict Go suites pass (786.638s / 766.188s;
+3283 / 3283 pass events). Parser, typechecker,
+scoped vet and one-process checker/CLI/interpreter integration controls pass.
+Five built regression controls, 96 independent count controls and repeated
+verifier-backed original/fixture executions retain their records. Closed compiler
+and reference CLI rebuilds match.
+
+Fresh warmed windows qualify 12/13 measured workload names.
+The new runtime-defined constructor workload averages 0.914306x native Go;
+its complete qualification result is pass.
+All 120 checksum workloads pass; 107 remain untimed on this compiler. All 309
+preceding benchmark input hashes are unchanged; three new inputs are added.
+Every timing window retains five alternating cohorts and 10000 samples per
+cohort, with excluded/checksummed warmups. 64/65 JVM timed phases
+are JIT-clean. Normal background host activity remains permitted.
+
+Compatibility is 468/490, preserving all 489 preceding fixture sources, oracles
+and reviewed statuses. Normative review is 15 partial, 212 unverified, none
+certified complete. Three historical root spec-fingerprint failures remain.
+The v12 spec and 543 external runtime/stdlib inputs are unchanged. Generic
+constrained constructor receivers, nontrailing holes, phantom owner inference,
+Go runtime alias lookup, general namespace flow, dependent statics, dynamic ABI,
+broader concurrency/host applications and the remaining normative inventory
+remain open. Full v12 and universal warmed <=1.02 native Go remain unestablished.
+
+Windows failing complete qualification: fiber_worker_batches.
+
+Design: `v12/design/graalvm-open-constructor-namespaces.md`. Evidence:
+`v12/docs/perf-baselines/2026-11-03-graal-open-constructor-namespaces.md`.
+
+## 2026-11-03 — Qualified interface Self and generic callback contexts
+
+Qualified interface calls now retain and infer their explicit Self receiver,
+including concrete Self results, nested callback Self, method values and method
+generics. Source generic arity excludes the internal receiver binder. Namespace
+provenance survives imports, renames, reexports and local shadows, so package-held
+interface values keep bound method calls. Imported direct generic callbacks use
+the existing JVM specialization argument matcher. Both Go runtimes execute all
+seven preserved original programs with typechecking enabled. Parser and AST are
+unchanged. Production tasks continue to use JVM virtual threads.
+
+All 1197 JVM roots pass or skip across four complete batches:
+2451 passing leaves, 6 skips, maximum leaf 30.59s. Both full strict Go fixture
+suites pass (507.892s / 487.347s; 3281 / 3281 pass events).
+Parser, typechecker and scoped vet pass. The checker roadmap
+package/CLI/interpreter integration controls pass under the one-process memory guard. Seven built regression controls,
+84 independent count controls and 21 repeated original JVM executions pass.
+The masked same-module mutation and earlier test-authoring failures remain raw.
+Closed compiler and reference CLI rebuilds are identical.
+
+The new runtime-defined qualified-callback workload averages 0.912678x
+native Go after 50000 excluded JVM warmups. 11/12 measured workload names have
+a window meeting every cohort and interval gate; 75/85 selected JVM measured phases are JIT-clean.
+Five complete alternating paired cohorts remain recorded. The worker excludes
+100000 JVM warmups; other rows exclude 50000, Go 100. Primary wrapped-await uses 1000
+samples per cohort; other primary rows use 100. Follow-ups use 10000 samples;
+callback forwarding excludes 1000000 JVM warmups, await and retired unions 50000,
+and the worker 100000 (120000 in the guard correction window). Normal background activity is permitted.
+All 119 checksum workloads pass; 107 lack a current-compiler timing window.
+All 306 preceding benchmark input hashes remain unchanged; three are added.
+
+Compatibility is 467/489, preserving all 488 preceding fixture sources,
+oracles and reviewed statuses. 14 normative reviews are partial, 213 unverified,
+none certified complete. Three historical root spec-fingerprint failures remain.
+The v12 spec and 543 external runtime/stdlib inputs are unchanged. Higher-kinded
+Self, copied type-definition values/general namespace flow, generic Apply and
+dependent statics, dynamic ABI/nominal conversion graphs, broader concurrency
+and host boundaries, and the remaining normative inventory stay open.
+Full v12 and universal warmed <=1.02 native Go runtime remain unestablished.
+
+Primary windows failing qualification: callback_forwarding, wrapped_await, dynamic_retired_unions, fiber_worker_batches. Every miss and its complete cohorts remain retained.
+
+Design: v12/design/graalvm-qualified-interface-checker.md. Evidence:
+v12/docs/perf-baselines/2026-11-03-graal-qualified-interface-checker.md.
+
+## 2026-11-02 — Interface static and qualified callback inputs
+
+Callback inputs now infer through checked concrete/constrained interface statics,
+named implementation functions and explicit closed/generic interface calls.
+Receiver conventions, declared-static priority, private caller proofs, native
+results, namespace privacy and stored callback contracts retain checked behavior.
+Available obligations are captured before body probing enters the declaration
+scope. The shared Go checker retains every real constrained-static argument.
+Parser, AST and scheduler/runtime classes are unchanged; tasks use virtual threads.
+
+The new runtime-defined static-forwarding workload averages 0.077690x native
+Go after 50000 excluded JVM warmups. 11 of eleven measured workloads have a qualifying window
+meeting every cohort and upper interval gate. The worker uses 100000 excluded JVM warmups;
+other rows use 50000, native Go 100. All five paired cohorts remain recorded.
+60 of 60 selected JVM measured phases are JIT-clean. Normal background
+activity remains permitted. All 118 checksum workloads pass; 107 have no
+current-compiler timing window. Earlier results keep their original scope.
+
+All 1194 selected JVM roots pass or skip across four complete batches:
+2433 passing leaves, 6 skips, maximum leaf 30.69s. Both full strict Go fixture
+suites pass (463.881s / 442.132s; 3279 / 3279 pass events).
+Parser/typechecker and scoped vet pass. Seven built regression controls, 72
+independent count controls and fifteen repeated original JVM executions pass.
+All 303 preceding benchmark inputs remain unchanged; three are added. Closed
+compiler and reference CLI rebuilds are identical.
+
+Compatibility is 466/488, preserving all 487 preceding fixture sources, oracles
+and reviewed statuses. Twelve normative reviews are partial, 215 unverified,
+none certified complete. Both Go runtimes execute all five original forms with
+checking disabled. The selected checker fixes constrained statics; it still
+rejects the two explicit-interface probes. The shared fixture uses checking in
+both Go modes. Test-authoring errors, the pre-correction private-proof failure
+and the early count-control reader failure remain retained. Three historical
+root spec-fingerprint failures remain. The spec and 543 external runtime/stdlib
+inputs are unchanged. Full v12 and universal warmed <=1.02 native Go remain unmet.
+
+The initial wrapped-await window averages 0.990787x but misses a cohort and
+interval gate (1.121993x cohort; upper interval 1.089539x). Every initial cohort
+remains retained. A predeclared five-cohort precision follow-up uses 1000
+samples per cohort and averages 0.953523x; qualifying: True.
+This is a precision check, not a claimed code optimization. Its full raw
+records are retained alongside the initial miss.
+
+A separate diagnostic await profile checks 100000 calls after all timing ends.
+Its 171 sample-phase CPU observations concentrate in channel commit and locking;
+inclusive counts overlap and profiling timings are not qualified. Preserve
+linearization and await protocol effects when investigating this cost.
+
+Design: v12/design/graalvm-static-forwarding.md. Evidence:
+v12/docs/perf-baselines/2026-11-02-graal-static-forwarding.md.
+
+## 2026-11-02 — Callable-value callback inputs
+
+Callback inputs now infer through checked callable objects, Apply-valued fields,
+closed and generic function values, safe calls, explicit outcome handlers and
+supported dynamic wrappers. Field priority, protocol identity, native results,
+monomorphic storage and argument effects retain their checked behavior. Generic
+closure field initialization and outcome-probe scan state are corrected. General
+tasks continue to use virtual threads; scheduler/runtime classes are unchanged.
+
+The new runtime-defined callable-field workload averages 0.292617x native
+Go after 50000 excluded JVM warmups. 10 of ten measured workloads meet every
+cohort and upper interval gate. The worker uses 100000 excluded JVM warmups;
+other rows use 50000, native Go 100. All five paired cohorts remain recorded.
+50 of 50 selected JVM measured phases are JIT-clean. Normal background
+activity remains permitted. All 117 checksum workloads pass; 107 have no
+current-compiler timing window. Earlier results keep their original scope.
+
+All 1186 selected JVM roots pass or skip across four complete batches:
+2404 passing leaves, 6 skips, maximum leaf 28.08s. Both full strict Go fixture
+suites pass (465.255s / 444.760s; 3277 pass events each, 3163 leaves each).
+Parser/typechecker and scoped vet pass. Five built regression controls, 60
+independent count controls and eighteen repeated original JVM executions pass.
+All 300 preceding benchmark inputs remain unchanged; three are added. Closed
+rebuilds are identical.
+
+Compatibility is 465/487, preserving all 486 preceding fixture sources, oracles
+and reviewed statuses. Ten normative reviews are partial, 217 unverified,
+none certified complete. Invalid combined-fixture drafts, the interrupted run,
+initial compiler panics and the unpublished benchmark variant remain recorded.
+A separate private-Apply declaration-home difference from both Go runtimes is
+retained for review. Three historical root spec-fingerprint failures remain.
+The spec and 543 external runtime/stdlib inputs are unchanged. Full v12 and
+universal warmed <=1.02 native Go runtime remain unmet.
+
+Design: v12/design/graalvm-callable-inputs.md. Evidence:
+v12/docs/perf-baselines/2026-11-02-graal-callable-inputs.md.
+
+## 2026-11-02 — Member callback inference and complete parameter lists
+
+Callback inputs now infer through checked receiver/UFCS, inherent, concrete
+static, lexical and interface calls. Plain function fields supply their contracts;
+other field kinds preserve priority without contributing shadowed methods.
+Owner/method binders, private proofs, native results, nullable arguments and
+monomorphic captured closures retain checked behavior. The shared Go parser now
+preserves every parameter in fn-prefixed higher-order annotations; grammar and
+canonical AST structures are unchanged. General tasks remain virtual threads.
+
+The new runtime-defined member-forwarding workload averages
+0.079331x native Go runtime after 50000 excluded JVM warmups.
+8 of nine initial windows meet every cohort and upper interval gate.
+The complete worker repeat, with 100000 excluded JVM warmups, qualifies at
+0.903035x. 9 measured workloads have a qualifying window;
+the original worker JIT overlap and the unselected candidate's timeout remain
+retained. 49 of 50 selected JVM measured phases are JIT-clean. Normal background
+activity remains permitted. All 116 checksum workloads pass; 107 have no
+current-compiler timing window. Earlier results keep their original scope.
+
+All 1181 selected JVM roots pass or skip across four complete batches:
+2376 passing leaves, 6 skips, maximum leaf 26.73s.
+Both full strict Go fixture suites pass (468.615s / 448.414s;
+3275 / 3275 pass events). The field correction changes no
+reference-component input: 979 package inputs match their passing runs. Parser,
+typechecker, all 46 grammar cases and scoped vet pass. Eight built regression
+controls, 48 independent count controls and fifteen repeated original JVM
+executions pass. All 297 preceding benchmark inputs remain unchanged; three
+are added. Closed rebuilds are identical.
+
+Compatibility is 464/486, preserving all 485 preceding fixture sources, oracles
+and reviewed statuses. Nine normative reviews are partial, 218 unverified,
+none certified complete. An additional Apply-field probe caught a regression
+after the initial suite passed; the selected correction restores the parent's
+341 result and the full JVM suite is rerun. Both Go modes agree on the new shared
+fixture; the original singleton/constructor difference remains recorded.
+Wrapped/Apply field input inference, nested/unknown receiver contexts, arbitrary
+local flow, retired executable/proof graphs and broad host/concurrency coverage
+remain open. Three historical root spec-fingerprint failures remain. The spec and
+543 external runtime/stdlib inputs are unchanged. Full v12 and universal warmed
+<=1.02 native Go runtime remain unmet.
+
+Design: v12/design/graalvm-member-forwarding.md; evidence: v12/docs/perf-baselines/2026-11-02-graal-member-forwarding.md.
+
+## 2026-11-02 — Callback inputs through overload groups
+
+Callback inputs now infer through overload groups and simple package-qualified
+forwarding. Known other arguments and available generic bounds remove incompatible
+candidates; every remaining viable declaration must agree on the full input
+contract. Stored closures, sibling lambdas, nullable defaults, Future projection,
+native results and private implementation choices retain checked behavior.
+Nested inference shares an active bounded probe, fixing a reproduced compiler
+stack overflow without defining rejection as a language rule. General tasks
+remain Java virtual threads; scheduler, IO and await class images are unchanged.
+
+The new runtime-defined forwarded-overload workload averages
+0.078722x native Go runtime after 50000 excluded JVM warmups.
+6 of eight initial current-compiler windows meet every cohort and upper
+interval gate. The separate forwarding follow-up, with a 200ms excluded settling
+period during warmup, meets those gates. 7 of eight measured
+workloads have a qualifying window; every initial observation remains retained.
+Retained misses or unqualified rows: callback_forwarding, fiber_worker_batches.
+40 of 45 JVM measured phases are JIT-clean. Normal background activity remains
+permitted. All 115 checksum workloads pass; 107 have no current-compiler timing
+window. Older measurements retain their own compiler and workload scope.
+
+All 1170 JVM roots pass or skip across four complete batches:
+2321 passing leaves, 6 skips, maximum leaf 34.91s.
+Both full strict Go fixture suites pass (221.724s / 212.815s;
+3273 / 3273 pass events). Four built regression controls,
+36 independent count controls and twelve repeated original JVM executions pass.
+The initial bytecode run exposed a cancellation-test race; a test-only barrier
+passes 200 repetitions, with the original failure retained and both full suites rerun.
+All 294 preceding benchmark inputs remain unchanged; three are added. Four
+parent-failing sources execute their independently expected outputs. Four
+closed builds are byte-identical; scoped vet passes.
+
+Compatibility is 463/485, preserving all 484 preceding fixture sources, oracles
+and reviewed statuses. Eight normative reviews remain partial, 219 unverified,
+none fully certified. Both Go modes agree on the new shared static fixture;
+the original combined probe retains their runtime-defined String/i64 contract
+failures. Arbitrary receiver/nested qualified forwarding, open callable and
+dynamic contexts, retired executable/proof graphs, broad host/concurrency
+coverage and universal native speed remain open. The root runner retains three
+historical spec-fingerprint failures. The spec, Go runtime implementation and 543 external
+runtime/stdlib inputs are unchanged. Full v12 and universal warmed <=1.02 native
+Go runtime remain unmet.
+
+Design: v12/design/graalvm-forwarding-groups.md; evidence: v12/docs/perf-baselines/2026-11-02-graal-forwarding-groups.md.
+
+## 2026-11-02 — Callback bodies in overload candidates
+
+Overload candidates now check callback bodies against their own input/result
+context before specificity selects a winner. Generic inference keeps derived
+lambda annotations private to each candidate. The initial function list owns
+specializations also discovered by the early type walk, preventing duplicate JVM
+methods without merging distinct declarations. Native results, captures, void
+callbacks, nested generic context, imports and private implementation choices
+retain checked behavior. General tasks still use virtual threads; Java scheduler,
+IO and await classes are unchanged.
+
+The runtime-defined overloaded-callback workload averages
+0.911105x native Go runtime after 50000 excluded JVM warmups.
+6 of seven longer-warmup windows meet every cohort and upper interval gate.
+Retained misses or unqualified rows: callback_forwarding.
+30 of 35 JVM measured phases are JIT-clean. The first seven windows,
+with 20000 excluded warmups, are retained separately: scheduler compilation
+overlapped two workloads. Normal background activity remains permitted.
+All 114 checksum workloads pass; 107 lack current-compiler timing qualification.
+Earlier results retain their own compiler and warmup scope.
+
+All 1162 JVM roots pass or skip across four complete batches:
+2283 passing leaves, 6 skips, maximum leaf 31.62s.
+Both full strict Go fixture suites pass (458.255s / 436.454s;
+3271 / 3271 pass events). Four built mutation controls,
+36 independent count controls and nine repeated original JVM executions pass.
+All 291 preceding benchmark inputs remain unchanged; three are added. Four
+parent-failing programs execute their independent expected results. Closed
+rebuilds are byte-identical and scoped vet passes.
+
+Compatibility remains 462/484, with all 484 preceding fixture sources, oracles
+and reviewed statuses unchanged. Eight normative reviews are partial, 219
+unverified, none fully certified. Both Go runtimes retain strict-checker and
+trusted-execution callback-return differences on the original probes. Typed-pattern mismatch probes preserve §5.2.7’s Error result and absent binding.
+Arbitrary overloaded forwarding, stored/open callable contexts, runtime-dependent
+selection, retired executable/proof and Error/interface graphs, broader host and
+concurrency coverage, and universal native speed remain open. The root runner
+retains three historical spec-fingerprint failures. The spec, Go interpreters and
+543 external runtime/stdlib inputs are unchanged. Full v12 and the universal
+<=1.02 runtime goal remain unmet.
+
+Design: v12/design/graalvm-overload-callbacks.md; evidence: v12/docs/perf-baselines/2026-11-02-graal-overload-callbacks.md.
+
+## 2026-11-02 — Callback inputs from contracts and uses
+
+Callback inputs now infer from partial generic callable contracts, direct uses,
+ordinary forwarding, stable aliases, stored bindings and native method receivers.
+Native result inference and captured mutable storage remain independent. Explicit
+annotations, complete monomorphic signatures and method constraints stay enforced.
+Imported aliases retain declaration scopes; source-defined kernel-shadow functions
+use ordinary calls. The common static/runtime fixture agrees in all three runtimes.
+General tasks remain virtual threads; scheduler, IO and await classes are unchanged.
+
+The new callback-forwarding workload averages 0.094189x equivalent
+native Go runtime. 3 of six fresh windows meet every cohort and upper interval
+gate. Retained misses or unqualified rows: wrapped_await, dynamic_retired_unions, fiber_worker_batches.
+30 of 30 JVM measured phases are JIT-clean. Normal background activity remains
+permitted. All 113 checksum workloads pass; 107 lack current-compiler timing
+qualification. Historical misses retain their original compiler scope.
+
+All 1157 JVM roots pass or skip across four complete batches:
+2258 passing leaves, 6 skips, maximum leaf 31.81s.
+Both full strict Go fixture suites pass (443.480s / 422.282s;
+3271 / 3271 pass events). All 36 count controls, four built
+mutation controls and three independent JVM executions of the 16-line fixture pass.
+All 288 preceding benchmark inputs remain unchanged; three are added. Five original
+parent failures now pass; the generic control remains successful. Original sources,
+oracles and diagnostics are retained. Closed rebuilds are identical; scoped vet passes.
+
+Conservative compatibility is 462/484, retaining all preceding 483 sources,
+expectations and reviewed statuses. Seven normative reviews are partial, 220
+unverified, none fully certified. Two overload probes still fail in both Go modes
+and both JVM compilers. Overloaded/qualified/local-flow inference, retired
+executable/proof and Error/interface graphs, broader host/concurrency coverage
+and complete language/performance qualification remain open. The root runner
+retains three historical spec-fingerprint failures. The spec, Go interpreters and
+543 external runtime/stdlib inputs are unchanged. Full v12 and the universal
+<=1.02 runtime goal remain unmet.
+
+Design: v12/design/graalvm-callback-inputs.md; evidence: v12/docs/perf-baselines/2026-11-02-graal-callback-inputs.md.
+
+## 2026-11-02 — Await wrapper callback context
+
+Ordinary wrappers of kernel await operations now infer missing callback input
+types while retaining independent native result inference. Static and runtime
+definitions preserve strings, integers, struct aliases and closed-channel nil.
+Import aliases and declaration homes survive caller shadowing. Explicit callback
+annotations remain intact. General forwarding and stored/method contracts remain open.
+General tasks still use virtual threads; Java scheduler/synchronization classes are unchanged.
+
+The new wrapped-await workload averages 0.810188x native Go runtime,
+but misses the <=1.02 gate: one cohort is 1.262670x and the upper descriptive
+interval is 1.206415x. The miss is retained despite the favorable average.
+Four other fresh rows meet every cohort and interval gate: retained unions
+0.417417x, structs 0.542180x, helpers
+0.083004x and workers 0.626789x. All 25 JVM
+measured phases are JIT-clean. Normal background activity remains permitted.
+The other 107 checksum workloads have no current-compiler timing qualification.
+Prior windows retain their compiler scope, including worker misses and parking JIT activity.
+
+All 1150 JVM roots pass or skip across four complete batches: 2216 passing
+leaves, 6 skips, maximum leaf 26.40s. Both full strict Go suites pass
+(331.699s / 237.329s, 3269 pass events and
+3155 passing leaves each). All 112 checksum workloads, 24 count controls,
+four built mutation controls and the 14-line shared fixture pass. Both Go modes
+agree on the minimal direct/wrapped programs and the common fixture. The original
+parent compile failure is retained. Frozen rebuilds are byte-identical and scoped vet passes.
+
+Conservative compatibility is 461/483, preserving all preceding 482 sources,
+expectations and reviewed statuses. Six normative reviews are partial, 221
+unverified, none fully certified. Some historical fixtures conflict with static
+receiver, numeric or interface-name rules; they are not made valid by weakening
+the compiler. Retired executable/proof and Error/interface graphs, general dynamic
+typing, broad host/concurrency coverage and universal speed remain open. The root
+runner retains three historical spec-fingerprint failures. The spec, Go runtime
+and all 543 external runtime/stdlib inputs are unchanged. Full v12 and the
+universal <=1.02 runtime goal remain unmet.
+
+Design: `v12/design/graalvm-await-wrapper-context.md`; evidence: `v12/docs/perf-baselines/2026-11-02-graal-await-wrappers.md`.
+
+## 2026-11-02 — Retained named-union storage
+
+Retained dynamic named unions now preserve native tag order, original generic
+identities and recursive struct/union payload graphs after type replacement.
+Fresh functions share Array/Future and optional/result/callable payloads;
+source-backed factories keep their original carriers without globals. Recursive
+restoration publishes alternatives together, avoiding incomplete field snapshots.
+Original initializers, aliases and checked class sharing remain intact.
+General tasks continue to use virtual threads; scheduler and IO classes are unchanged.
+
+The new union workload measures 0.412014x native Go
+runtime under the maintainer's normal-background policy. 3 of four fresh
+windows meet all cohort and upper descriptive interval gates. Retained structs
+measure 0.357976x, workers 0.775547x,
+and dynamic helpers 0.080774x. Retained misses:
+fiber_worker_batches. 19 of 20 measured JVM phases are JIT-clean.
+The other 107 checksum workloads have no current-compiler timing qualification.
+Historical windows keep their original compiler scope, including earlier worker misses.
+
+All 1145 JVM test roots pass or skip across four complete batches:
+2200 passing leaves, 6 skips, maximum leaf 29.69s.
+Both full strict Go suites pass (298.586s / 329.557s;
+3267 / 3267 pass events). All 111 checksum workloads, 24
+count controls, five built mutation controls and the 17-line common fixture pass.
+The six wider JVM programs pass; both Go modes agree on three and retain
+generic-write, callable-return and failed-publication differences on three.
+A source-backed union factory agrees with both Go modes. Unavailable retired
+methods reject safely; existing functions keep original bodies. Frozen compiler
+rebuilds are byte-identical and scoped vet passes.
+
+Conservative compatibility is 460/482, preserving all preceding 481 fixture
+sources, expectations and reviewed statuses. Five normative reviews are partial,
+222 unverified, none fully certified. Retired executable/proof and Error/interface
+graphs, general dynamic typing, broader language coverage and universal speed
+remain open. The root runner retains three historical spec-fingerprint failures.
+The spec, Go runtime and all 543 external runtime/stdlib inputs are unchanged.
+Full v12 conformance and the universal <=1.02 performance goal remain unmet.
+
+Design: `v12/design/graalvm-retired-unions.md`; evidence: `v12/docs/perf-baselines/2026-11-02-graal-retired-unions.md`.
+
+## 2026-11-02 — Retired nominal global storage
+
+Retained dynamic struct globals now preserve native storage after same-name
+type replacement. Fresh functions share old named, positional, nested, generic
+and recursive values, including Array/callable/Future payloads. Source-backed
+declarations retain their original carriers even without globals. Initialization,
+aliases, checked class-image sharing and active functions remain intact.
+General tasks still use virtual threads; scheduler/IO class bytes are unchanged.
+
+The new workload measures 0.436994x native Go runtime under the maintainer's
+normal-background policy. Three fresh windows have JIT-clean measured phases;
+two meet every cohort and upper descriptive interval limit. The worker control
+averages 0.969805x but misses those gates (upper interval 1.170128x). Its miss
+is retained. The helper control measures 0.086346x. The other 107 checksum
+workloads have no timing qualification for this compiler. Prior windows retain
+their original compiler scope.
+
+All 1141 JVM test roots pass or skip across four complete batches:
+2187 passing leaves, 6 skips, maximum leaf
+19.48s. Both full strict Go interpreter suites pass
+(241.328s / 273.927s;
+3265 pass events each). All 110 benchmark checksum workloads, 24 count controls,
+four built mutation controls and the 26-line shared fixture pass. The twelve
+original exact Go comparisons and a source-backed factory agree. Two additional
+source-backed global examples, including their preload variants, retain Go
+undefined-global differences. Frozen rebuilds are byte-identical and vet passes.
+
+Conservative compatibility is 459/481; every preceding 480 source, expectation
+and reviewed status is unchanged. Four normative sections are partially reviewed;
+223 remain unverified and none is fully certified. Retired executable/proof,
+Error/interface/named-union graphs, general dynamic typing, broader language
+coverage and universal performance remain open. The root runner retains three
+historical spec-fingerprint failures. The spec, Go runtime and all 543 external
+runtime/stdlib inputs are unchanged. Full v12 and the universal 1.02 goal remain
+unmet.
+
+Design: `v12/design/graalvm-retired-nominals.md`; evidence: `v12/docs/perf-baselines/2026-11-02-graal-retired-nominals.md`.
+
+## 2026-11-02 — Live native helper results
+
+Saved runtime-defined bodies now observe replacements of checked nongeneric
+helpers with inferred, nominal and Future results. Native result carriers retain
+ordinary field, callable, numeric, safe-member and await consumers. Package
+extension preserves original stateful function targets unless their bindings
+are explicitly replaced. Checked conversions, aliases, private visibility and
+failed-initializer publication remain intact. General tasks use virtual threads.
+No nominal-name or benchmark-specific lowering is introduced.
+
+The new inferred nominal-helper workload measures 0.084427x native
+Go (normal_host). Of thirteen refreshed windows, 13 have JIT-clean measured phases and
+13 meet both every cohort and the upper descriptive interval limit of 1.02.
+Normal background activity is permitted by the maintainer; host interference is
+recorded, and the two original strict unqualified reviews remain unchanged.
+All 270 preceding benchmark inputs remain unchanged; four new inputs are added.
+The other 96 checksum workloads have no fresh speed qualification.
+
+The complete selected JVM short suite passes (1042.665s,
+2286 pass events). Both full strict Go interpreter suites
+pass (284.693s / 271.301s;
+3263 pass events each). All 109 checksum workloads,
+24 count controls, five built semantic mutations and twelve exact Go-reference
+runs pass. The new shared fixture has nine output lines. Frozen rebuilds are
+byte-identical, scoped vet passes and every passing leaf takes less than a minute.
+
+Two earlier complete frozen JVM runs failed. Their native/open consumer,
+callable-literal, numeric-width, safe-member and shared-storage regressions are
+retained alongside all intermediate overlays and failed harness attempts.
+Revision 3 separates native consumer planning from live namespace linking; the
+complete accepted suite uses that closure. The Go suites use identical
+interpreter/parser/AST/fixture inputs across all three revisions.
+
+Conservative compatibility is 458/480, preserving every preceding 479 source,
+oracle and reviewed status. Nine compile failures, three output mismatches and
+ten diagnostic checks remain unresolved. Three normative sections have explicit
+partial reviews; 224 remain unverified and none is certified complete. The root
+runner retains three historical spec-fingerprint failures. The specification,
+Go runtime and 543 external runtime/stdlib inputs are unchanged. Full v12 and
+the universal warmed 1.02-times-native-Go goal remain unmet.
+
+Design: `v12/design/graalvm-live-helper-results.md`; evidence: `v12/docs/perf-baselines/2026-11-02-graal-live-helper-results.md`.
+
+## 2026-11-02 — Guarded scalar reduction chunks
+
+The compiler now emits guarded chunks for private signed-i64 reductions.
+Whole-loop interval proofs remove inner arithmetic checks only when every prefix
+is safe. Original scalar stores and evaluation order remain; failed guards use
+the checked JVM loop. Chunk boundaries retain bounded scheduler polls, and a
+one-millisecond virtual-thread budget avoids remounting short CPU workers.
+General spawn still uses virtual threads. No benchmark or nominal-type rule is
+introduced.
+
+The coordinated 64-worker workload now measures 0.912142x
+native Go (phase_clean). A fresh preceding-compiler control
+using the same teardown guard measures 3.402634x
+(unqualified); its historical unqualified record is unchanged.
+Of twelve selected windows, 12 are phase-clean and 12 meet every cohort
+and the upper descriptive interval limit of 1.02. All 270 benchmark inputs are
+unchanged. The remaining 96 checksum rows have no inherited speed qualification.
+
+Full JVM short passes (778.413s,
+2270 pass events). Both fresh strict Go suites pass
+(221.592s treewalker, 211.460s bytecode;
+3261 pass events each). All 108 checksum workloads,
+twelve boundary-count controls, ninety arithmetic-prefix cases and the six-line
+shared fixture pass. A reversed guard mutation fails numerically; the no-poll
+control fails single-carrier peer progress. Frozen rebuilds are byte-identical,
+scoped vet passes and every passing leaf test takes less than one minute.
+
+Two earlier Go treewalker runs retained a cancel-status failure. The existing
+Future payload fixture assumed an immediate Cancelled state after a request.
+Its two static/dynamic checks now accept initial Pending/Cancelled, then require
+Cancelled after explicit value observation, preserving both alias Error checks
+and every expected output line. Production Go behavior is unchanged. The final
+full suites use this corrected fixture; all failed runs remain retained.
+
+Conservative source compatibility is 457/479. Of the preceding 478 fixtures,
+477 retain their source, expectation and reviewed status; only the documented
+cancellation fixture source changes, with its oracle/status preserved.
+Nine compile failures, three output mismatches and ten unverified diagnostics
+remain. All 227 normative heading reviews are unverified, and the root runner
+retains three historical spec-fingerprint failures. The specification and
+external runtime inputs are unchanged. Full v12 and the universal warmed 1.02
+native Go target remain unmet.
+
+Design: `v12/design/graalvm-reduction-chunks.md`; evidence: `v12/docs/perf-baselines/2026-11-02-graal-reduction-chunks.md`.
+
+## 2026-11-02 — Virtual-task filesystem progress
+
+General Able tasks run on Java virtual threads, multiplexed over carrier
+threads. Native filesystem operations now park their calling virtual task while
+an IO worker performs the syscall. This repairs a reproduced single-carrier FIFO
+deadlock. Extern bodies retain their original caller thread/context, native
+error kinds survive, and cancellation preserves descriptor cleanup. Production
+scheduler classes are unchanged; scheduling experiments showed no reliable gain.
+
+The full JVM short suite passes (905.193s,
+2267 pass events). Both fresh strict Go interpreter
+suites pass (243.841s treewalker,
+231.092s bytecode; 3259 pass events each).
+All 108 checksum workloads and twelve boundary-count controls pass. All 268
+preceding benchmark inputs remain unchanged; the new row adds two. Focused
+checks park 4096 virtual tasks on one carrier, test six blocking filesystem
+operations and verify all 32 open-flag combinations from both caller kinds.
+Scoped vet and a byte-identical frozen rebuild pass. Every passing leaf test
+finishes in less than one minute.
+
+Conservative source compatibility remains 456/478, preserving every preceding
+source, expectation and reviewed status. Nine compile failures, three output
+mismatches and ten unverified diagnostics remain. Five repeats each retain two
+scheduler-dependent mismatches; no serial-order workaround is selected. All
+227 normative heading reviews remain unverified. The root runner retains three
+historical spec-fingerprint failures. The specification and external runtime
+inputs are unchanged.
+
+Of twelve fresh selected timing windows, 11 are phase-clean and 11
+meet both the per-cohort and upper descriptive interval limit of 1.02.
+The coordinated 64-worker arithmetic workload measures
+3.363323x native Go (unqualified); its performance gap remains
+visible. The other 96 checksum workloads receive no speed qualification.
+Full v12 conformance and universal warmed execution within 1.02x native Go
+remain unmet. Continue concurrent CPU/IO performance, arbitrary native-host
+blocking and the existing language/dynamic implementation gaps.
+
+Design: `v12/design/graalvm-virtual-thread-io.md`; evidence: `v12/docs/perf-baselines/2026-11-02-graal-virtual-thread-io.md`.
+
+## 2026-11-02 — Late native generic interface defaults
+
+Late runtime consumers can now specialize closed generic interface defaults
+without rebuilding or reinitializing their producer. Producer-owned evidence
+proves that the captured slot selected that default. The specialized native
+helper uses guarded adaptation and calls the original captured private slots.
+It preserves receiver aliases, argument effects, Self-copy dictionaries and
+saved views across producer replacement. Existing native specializations keep
+precedence.
+Explicit overrides and defaults needing declaration globals/helpers are never
+replaced with a consumer default.
+
+The JVM short suite passes (816.378s,
+2252 pass events). Both strict Go interpreter suites pass
+(263.244s treewalker, 251.302s bytecode;
+3259 pass events each). All 107 checksum smokes pass,
+with 268 benchmark inputs retaining the preceding 262 unchanged. The six-line
+shared fixture, thirty-two boundary-count checks, captured-proof rejection,
+six-class polymorphism and receiver-release checks,
+previous-compiler negative control, scoped vet and byte-identical frozen rebuild
+pass. Every passing leaf test takes less than one minute.
+
+Conservative source compatibility is 456/478. All 477 preceding sources,
+expectations and reviewed statuses are unchanged. Five repeats of each of two
+scheduler-dependent fixtures preserve their existing mismatches. Nine compile
+failures, three output mismatches and ten unverified diagnostics remain; all
+227 normative heading reviews remain unverified. The root runner still fails
+three historical spec-fingerprint checks. The specification and external
+runtime inputs are unchanged.
+
+The two new late-consumer workloads qualify at
+0.083348x (one factory) and
+0.080525x (repeated factory) native Go runtime after warmup.
+All nine preceding controls are freshly qualified on this compiler. Every
+selected cohort and upper descriptive interval meets 1.02. The other 96 checksum
+workloads receive no performance qualification from these results.
+
+Full v12 conformance and the universal warmed <=1.02 native Go target remain
+unmet. Late arbitrary generic overrides and defaults requiring declaration
+state still need their original executable graph and live storage. Constraint
+dictionaries, dependent obligations, consumer-only nominal arguments and
+remaining overload, live-reference, dynamic-typing and return contexts remain
+open. Missing proof or unsupported materialization retains an inspectable
+unavailable-slot failure.
+
+Design: `v12/design/graalvm-late-generic-defaults.md`; evidence: `v12/docs/perf-baselines/2026-11-02-graal-late-generic-defaults.md`.
+
+## 2026-11-02 — Consumer requests for native generic interface slots
+
+Consumer requests now reach source-backed producer compilation and runtime
+redefinition. The ordinary specialization planner emits the producer's native
+generic interface slot, retaining its captured private override or default.
+Parsed declaration snapshots retain known requests across different updater
+artifacts; two consecutive replacements keep the producer's prior requests.
+Tests preserve distinct producer dictionaries, mutable aliases, Self results,
+saved views across replacement, bound interface arguments and primitive results.
+
+The final JVM short suite passes (798.048s,
+2242 pass events). Both strict Go interpreter suites pass
+(273.141s treewalker, 262.295s bytecode;
+3257 pass events each). All 105 checksum smokes pass with
+262 benchmark inputs, retaining the preceding 256 unchanged. The shared six-line
+fixture passes both Go modes. The five-line separate-updater regression, thirty-two count controls, the
+earlier-compiler negative control, scoped vet and a byte-identical frozen rebuild pass.
+
+Conservative source compatibility is 455/477. All 476 preceding source fixtures,
+expectations and reviewed statuses are unchanged. Five repeats of each of two
+scheduler-dependent fixtures preserve their existing mismatches. Nine compile failures, three output
+mismatches and ten unverified diagnostics remain, and all 227 normative heading
+reviews remain unverified. The root runner still fails three historical
+spec-fingerprint checks; the specification and external runtime inputs are unchanged.
+
+The two new generic interface workloads qualify at
+0.575554x (one factory) and
+0.079502x (repeated factory) native Go runtime after warmup.
+All seven preceding controls are freshly qualified on this compiler. Every
+selected cohort and upper descriptive interval meets 1.02. The other 96 checksum
+workloads receive no performance qualification from these results.
+
+Full v12 conformance and the universal warmed <=1.02 native Go target remain unmet.
+New specializations requested only after a producer has loaded still fail in the
+retained late-request probe. Consumer constraint dictionaries, dependent bounds
+and unavailable consumer nominal arguments need transport and materialization.
+General overload/generic dispatch, live references, broader dynamic typing and
+remaining nominal/return contexts also remain open. Requests never replace a
+producer override with a consumer default or silently reselect a private proof.
+
+Design: `v12/design/graalvm-consumer-interface-demands.md`; evidence: `v12/docs/perf-baselines/2026-11-02-graal-consumer-interface-demands.md`.
+
+## 2026-11-01 — Static interface results and Future observation
+
+Static interface annotations now preserve the full result context at dynamic
+calls. Captured private dictionaries take priority over known-payload misses,
+including compatible carriers with different instantiated slots. Required
+interface contexts observe memoized Future layers after a handle miss; explicit
+Future contexts keep their handle. The pattern probe retains the selected view
+through publication, preserving aliases, failed bindings and task failures.
+
+The final JVM short suite passes (788.615s,
+2237 pass events). Both strict Go interpreter suites pass
+(241.058s treewalker, 230.057s bytecode;
+3255 pass events each); their runtime and fixture inputs
+are unchanged by the final Future correction. All 103 checksum smokes pass with
+256 benchmark inputs, retaining all preceding 250. The six-line shared fixture,
+ten-line Future protocol test, five harness tests, 32 new count controls, old
+compiler negative controls, scoped vet and a byte-identical frozen rebuild pass.
+Short diagnostic timings remain unranked.
+
+Conservative compatibility is 454/476. All 475 earlier fixture sources and
+expectations are unchanged. Eleven legacy setup-marked source fixtures now run
+through normal imports, matching Go's source harness; explicit setup evaluation
+belongs to its AST/module.json lane. The initial full corpus observes 455 passes,
+but its cancellation match misses in five immediate repeats and is retained as
+an open mismatch. No cancellation fix is claimed. The reviewed remainder is
+nine compile failures, three output mismatches and ten unverified diagnostics.
+All 227 normative heading reviews remain unverified.
+
+The returned-view and repeated-factory workloads qualify at
+0.579698x and 0.077874x native Go after
+warmup. Indexed updates qualify at 0.478661x. The live-helper,
+omitted-argument, named-partial and named-argument controls qualify at
+0.078381x, 0.630778x, 0.629240x and
+0.619033x. Every selected cohort and upper descriptive interval
+meets 1.02. Other workloads inherit no performance qualification.
+
+Full v12 conformance and universal warmed <=1.02 native Go remain unmet.
+Consumer-only generic interface slots, general runtime overload/generic dispatch,
+live references, broad dynamic typing and remaining nominal/return contexts
+stay open. The retained Go undefined-binding/nil-receiver and source-import
+recovery differences remain visible. The root runner still fails three historical
+spec-fingerprint checks. The specification is unchanged.
+
+Design: `v12/design/graalvm-static-interface-results.md`; evidence: `v12/docs/perf-baselines/2026-11-01-graal-static-interface-results.md`.
+
+## 2026-11-01 — Guarded native indexed loops
+
+Guarded signed-i64 indexed loops now prove overflow and key bounds at entry,
+then use native array stores. Aligned low-bit cycles expose constant offsets;
+every lane preserves its source counter update and scheduler polling opportunity.
+Other types, key shapes, captures, unsafe initial values and rejected guards keep
+ordinary lowering. The primitive indexing boundary uses shared producer-owned
+semantic capabilities and does not recognize nominal type names.
+
+The frozen JVM short suite passes (887.027s,
+2232 pass events). Both strict Go interpreter suites pass
+(255.479s treewalker, 229.609s bytecode;
+3253 pass events each). Compatibility is 442/475,
+preserving all 474 earlier sources, expectations and statuses. All 101 checksum
+smokes pass with all 250 benchmark inputs unchanged; their timings are unranked.
+Eight boundary programs agree across all three runtimes and forced JVM fallback.
+Ten independent eligibility fences, 448 cycle/counter cases in both modes,
+54 benchmark count controls, the 13-line shared fixture, scoped vet and a
+byte-identical frozen rebuild pass.
+
+The indexed-update workload qualifies at 0.488100x native Go after warmup,
+replacing the preceding compiler's 1.079973x miss. The live-helper, omitted-argument,
+named-partial and named-argument controls qualify at
+0.079811x, 0.632531x,
+0.615105x and 0.643942x.
+Every selected cohort and upper descriptive interval meets 1.02. Other workloads
+inherit no performance qualification.
+
+Full v12 conformance and universal warmed <=1.02 native Go remain unmet. The same
+33 corpus cases are failing or unverified, all 227 normative heading reviews
+remain unverified, and the root runner retains three historical spec-fingerprint
+failures. Dynamic overload/generic dispatch, live references, broad typing,
+retired nominal generations and remaining call/method/write contexts stay open.
+The specification is unchanged.
+
+Design: `v12/design/graalvm-guarded-index-loops.md`; evidence: `v12/docs/perf-baselines/2026-11-01-graal-guarded-index-loops.md`.
+
+## 2026-11-01 — Live dynamic helper bindings
+
+Supported unqualified helper calls inside saved dynamic bodies now observe
+current public/private package bindings through typed native call sites.
+Initialization uses staged definitions; native signature carrier owners preserve
+the tested nominal aliases across replacement. Open numeric casts reuse primitive
+conversions, primitive method receivers stay native, and typed primitive
+patterns/placeholder arguments preserve their required context.
+
+The final JVM short suite passes (772.451s, 2204 pass events).
+Both strict Go fixture suites pass (237.289s treewalker,
+224.528s bytecode; 3251 pass events each). Compatibility
+is 441/474, preserving every preceding fixture source, expectation and status.
+All 101 checksum smokes pass with 250 inputs, including all 247 preceding inputs;
+their short timings are unranked. Fourteen exact JVM programs pass; four agree
+across all three runtimes. The shared fixture checks nine lines. Sixteen count
+controls and the parent-compiler stale-helper negative control pass. Scoped vet,
+source closure checks and a byte-identical frozen rebuild pass.
+
+The live-helper workload qualifies at 0.080019x native Go. Omitted arguments,
+named partials and named arguments qualify at 0.647724x, 0.633214x and 0.630017x.
+Every cohort and upper descriptive interval for those four rows meets 1.02.
+The clean indexed-update control measures 1.079973x; every cohort misses 1.02.
+Other workloads inherit no performance qualification.
+
+Full v12 conformance and universal warmed <=1.02 native Go remain unmet.
+Unqualified calls with inferred, nominal or Future returns still need completion,
+as do runtime generic/overload dispatch, live references, broad dynamic typing,
+retired nominal generations, relative namespaces and remaining method/indexed
+write contexts. The same 33 corpus cases remain failing or unverified, all 227
+normative heading reviews remain unverified, and the root runner retains three
+historical spec fingerprint failures. Call-order and Go runtime differences
+remain recorded; the v12 specification is unchanged.
+
+Design: `v12/design/graalvm-dynamic-local-bindings.md`. Evidence:
+`v12/docs/perf-baselines/2026-11-01-graal-dynamic-local-bindings.md`.
+
+## 2026-11-01 — Dynamic call completion and defaults
+
+Named dynamic calls now support final-nullable argument omission and native
+partial application for the tested non-generic declarations. Partials capture
+the converted supplied arguments and selected function body, preserving native
+aliases, callback signatures and required Future handles. Typed scalar inputs
+can cross into semantic optional/result parameters. Direct dynamic `or` handles
+returned Error/nil values while raised exceptions continue to `rescue`.
+Generated callable adapters have independent capture bookkeeping. Decoder and
+completion helpers must belong to the producer's class loader.
+
+The final JVM short suite passes (797.321s,
+2190 pass events). Both strict Go suites pass
+(251.579s treewalker, 236.400s
+bytecode; 3249 pass events each). Compatibility is 440/473, preserving all
+preceding 471 sources, expectations and statuses. All 100 checksum smokes pass
+with 247 inputs, preserving the preceding 241; their short timings remain
+unranked. Eighteen exact JVM programs pass; eleven agree across all three
+runtimes. The two shared fixtures check 19 and 22 lines. Eighteen artifact
+controls, five built mutations and forty benchmark count/boundary checks pass.
+Scoped vet, identical closed rebuilds and 3315 cold root class comparisons pass.
+No cold dynamic-compilation reproducibility claim is made.
+
+The omitted-argument and named-partial workloads measure
+0.634654x and 0.618814x native Go. Both meet the all-cohort and upper-interval
+gates. The existing named-argument control also qualifies at 0.632653x.
+Indexed updates measure 1.101212x and still miss every cohort.
+Each window checks 100500 excluded warmup and 1000 measured calls, with
+whole-host build/test monitoring and recursive JIT event/task-span auditing.
+Other rows inherit no qualification.
+
+Runtime overload/generic selection, live dynamic function references, fully
+dynamic typing, retired nominal generations, relative namespaces, general
+unknown-receiver method calls and simple indexed writes remain open. A selected
+partial keeps its body, but unqualified helper references in that old body still
+freeze an earlier helper generation. Keep the Go conversion/check/recovery
+and Future-view differences visible. All 227 normative heading reviews remain
+unverified; the root runner retains three historical spec fingerprint failures.
+Full v12 and universal warmed <=1.02 native Go remain unmet.
+
+Design: `v12/design/graalvm-dynamic-call-completion.md`. Evidence:
+`v12/docs/perf-baselines/2026-11-01-graal-dynamic-call-completion.md`.
+
+## 2026-11-01 — Native named dynamic arguments
+
+Named late-bound functions now use checked producer-owned native argument
+decoders. Tested nominal/Array aliases, callbacks, literal contexts and optional/
+result inputs preserve their semantic types. Required-type projection tries a
+raw Future handle first, then observes one layer on a miss. Nullable handles,
+required optional values and nested Future handles now pass. Scalar and semantic
+argument filters share left-to-right conversion order after argument evaluation;
+incompatible symbol replacements cannot retain an earlier valid target.
+
+The full JVM short suite passes (745.247s, 2169 pass
+events); the added source-backed regression passes separately. Both strict Go
+suites pass (211.951s treewalker,
+201.286s bytecode; 3245 pass events each).
+Compatibility is 438/471, preserving all preceding 470 sources, expectations and
+statuses. All 98 checksum smokes pass with 241 inputs, retaining all preceding
+238; short timings remain unranked. Fourteen exact programs pass; eight agree
+across all three runtimes. The shared fixture combines six programs and checks
+twelve lines. Nine built mutations and ten argument-metadata artifact checks
+pass their controls. Scoped vet, closed rebuilds and 2577 cold root class
+comparisons pass. No cold dynamic-compilation reproducibility claim is made.
+
+The named nominal-argument workload measures 0.625793x native Go, with
+a paired descriptive 95% interval of 0.621553–0.630058; its
+1.02 all-cohort and upper-interval gate is met.
+The unchanged indexed-update control measures 1.101895x native Go,
+with an interval of 1.074197–1.129787; its gate remains
+unmet. Both windows exclude warmup, monitor whole-host build/test
+work and audit nested JIT events and completed task spans. Each checks 100500
+warmup and 1000 measured calls. Other rows inherit no qualification.
+The isolated indexed-loop unrolling experiment is rejected after forced
+correctness checks and a qualified 1.081230x Go result that still misses every
+cohort. The selected compiler and its original qualified control remain unchanged.
+
+Named-call partial/nullable-omission/overload contexts, generic exports, retired
+nominal generations, relative namespaces, general unknown-receiver method calls
+and simple indexed writes remain open. Keep the Go conversion, callback-signature,
+Future-view and diagnostic differences visible. All 227 normative heading
+reviews remain unverified. The root runner retains three historical spec-source
+fingerprint failures. Full v12 and universal warmed <=1.02 native Go remain unmet.
+
+Design: `v12/design/graalvm-native-dynamic-arguments.md`. Evidence:
+`v12/docs/perf-baselines/2026-11-01-graal-native-dynamic-arguments.md`.
+
+## 2026-11-01 — Dynamic callable members
+
+Unknown dynamic receivers now invoke stored callable fields through native
+producer bridges. Field lookup and the callee snapshot precede argument effects;
+producer signatures govern prefix application, nullable arguments, conversions
+and result encoding. In-scope UFCS names cannot shadow an actual stored field.
+Known native UFCS callables remain available when a stored field is absent.
+Direct dynamic-result member reads retain their actual semantic type. Safe calls
+observe the receiver once, skip lookup/arguments on nil and keep a successful
+Future result available as a handle in an explicit Future context.
+
+Full JVM short passes (763.554s, 2154 pass events).
+Both strict Go interpreter suites pass (289.850s
+treewalker, 278.033s bytecode; 3243 events each).
+Compatibility is 437/470, retaining all preceding 469 sources, expectations and
+statuses. The shared fixture checks 40 lines. All 97 checksum smokes pass with
+238 inputs, preserving all preceding 235; those timings are unranked. Fourteen
+exact programs pass on the selected compiler; seven agree across all three
+runtimes. Nine built mutations fail their probes; an ineffective outcome-marker
+mutation is retained and excluded. Cached closed rebuilds, scoped vet, the
+return ABI oracle and cold root class comparisons pass.
+
+The new callable-field workload measures 0.246979x native Go, with a
+paired descriptive 95% interval of 0.244170–0.249821.
+Its 1.02 all-cohort and upper-interval gate is met.
+The indexed-update control measures 1.100917x native Go, with an
+interval of 1.084106–1.117720; its gate is unmet.
+Both windows use quiet admission, whole-host work monitoring and recursive JIT
+event/task-span audits. Each checks 100500 excluded warmup and 1000 measured
+calls. Other workloads inherit no qualification.
+
+General unknown-receiver method selection, runtime-dependent overloads, first-use
+generic proofs, general simple indexed writes, generic exports, retired nominal
+generations, relative namespaces and broad dynamic typing remain open. A retained
+probe confirms that nullable Future arguments to late-bound functions still
+fail on this and the preceding JVM compiler while both Go runtimes pass; native
+callable-field arguments support that tested shape. Keep Go conversion,
+Future-view, positional-call and diagnostic-recovery differences visible.
+The overloaded-interface fixture is invalid under current §7.7; preserve its
+original oracle and the correct JVM rejection. All 227 normative heading reviews
+remain unverified. The root runner retains three historical spec-fingerprint
+failures. Full v12 and universal warmed <=1.02 native Go remain unmet.
+
+Design: `v12/design/graalvm-dynamic-callable-members.md`. Evidence:
+`v12/docs/perf-baselines/2026-11-01-graal-dynamic-callable-members.md`.
+
+## 2026-11-01 — Dynamic nominal comparison values
+
+Unknown nominal values now use declared Eq/PartialEq and Ord/PartialOrd
+implementations through checked native producer bridges. Ordering uses declared
+union tags; != negates equality. Unsuffixed integer constants retain numeric
+context, while suffixed/stored arguments keep conversion checks. Future
+arguments stay handles until their selected contract requests a value view.
+Typed Future transport through an open semantic boundary also preserves handles,
+including an indexed getter Error that must skip its RHS observation.
+
+Full JVM short passes (750.046s, 2140 pass events).
+Both strict Go interpreter suites pass (288.231s
+treewalker, 277.500s bytecode; 3241 pass events each).
+Compatibility is 436/469, preserving all preceding 468 sources, expectations
+and statuses. The shared fixture checks 36 lines. All 96 checksum smokes pass
+with 235 inputs, preserving all preceding 232; their timings are unranked.
+Nine exact programs pass on the selected compiler; three agree across all
+three runtimes. Nine built mutations fail their intended probes. Cached closed
+rebuilds, scoped vet, the return ABI oracle and cold root class comparisons pass.
+
+The nominal-comparison workload measures 0.170371x native Go, with a
+paired descriptive 95% interval of 0.168909–0.171846.
+Its 1.02 all-cohort and upper-interval gate is met.
+The indexed-update control measures 1.090777x native Go, with an
+interval of 1.039504–1.144492; its gate is unmet.
+Both windows use quiet admission, whole-host work monitoring and recursive JIT
+event/task-span audits. Each checks 100500 excluded warmup calls and 1000
+measured calls. Other workloads inherit no qualification.
+
+Runtime-dependent overloads, unmaterialized generic proofs, unknown member
+invocation, general simple indexed writes, generic dynamic exports, retired
+nominal generations, relative namespaces and broader dynamic typing remain
+open. More complex outcome/Future/comparison contexts remain unverified. Retain
+the Go heterogeneous-comparison, argument/literal checking, nil-contract,
+Future-view and recovery differences. All 227 normative heading reviews remain
+unverified. The root runner retains three historical spec-fingerprint failures.
+Full v12 conformance and universal warmed <=1.02 native Go remain unmet.
+
+Design: `v12/design/graalvm-dynamic-comparison-values.md`. Evidence:
+`v12/docs/perf-baselines/2026-11-01-graal-dynamic-comparison-values.md`.
+
+## 2026-11-01 — Dynamic nominal operator values
+
+Unknown nominal values now invoke native Add/Sub/Mul/Div/Rem, bitwise/shift,
+Neg and Not implementations through producer-owned bridges. Checked argument
+conversion, literal context, declared results, Error behavior, callbacks and
+indexed compound updates retain their ordinary semantics. Future parameters
+remain handles when required. Open Future results use producer-owned decoders,
+including generic nominal payloads that the scalar-only linker rejected.
+
+Full JVM short passes (735.165s, 2131 pass events).
+Both strict Go interpreter suites pass (269.549s
+treewalker, 225.015s bytecode; 3239 pass events each).
+Compatibility is 435/468, retaining all preceding 467 sources, expectations and
+statuses. The shared fixture checks 16 lines. All 95 checksum smokes pass with
+232 inputs, preserving all preceding 229; those timings remain unranked.
+Ten exact programs pass on the selected compiler; four agree across all three
+runtimes. Seven built mutations fail their intended probes; an ineffective
+observation-removal mutation is excluded. Cached closed rebuilds, scoped vet,
+the return ABI oracle and cold root class comparisons pass.
+
+The new nominal-operator workload measures 0.904460x native Go; its
+paired descriptive 95% interval is 0.882234–0.927324.
+Its 1.02 all-cohort and upper-interval gate is met.
+The indexed-update control measures 1.096504x native Go; its
+interval is 1.086940–1.106129, and its gate is
+unmet. Both windows use quiet admission, whole-host work monitoring
+and nested JIT event/task-span audits. Each checks 100500 excluded warmup calls
+and 1000 measured calls. Other workloads inherit no qualification.
+
+Runtime-dependent operator overloads, unmaterialized generic proofs, unknown
+member invocation, general simple indexed writes, generic dynamic exports,
+retired nominal generations, relative namespaces and broader dynamic typing
+remain open. Keep the parser trailing-function-literal failure and Go Future,
+conversion, bytecode remainder, recovery and combined protocol lookup differences
+visible. All 227 normative heading reviews remain unverified. The root runner
+retains three historical spec-fingerprint failures. Full v12 conformance and
+universal warmed <=1.02 native Go remain unmet.
+
+Design: `v12/design/graalvm-dynamic-operator-values.md`. Evidence:
+`v12/docs/perf-baselines/2026-11-01-graal-dynamic-operator-values.md`.
+
+## 2026-11-01 — Dynamic indexed compound updates
+
+Dynamic indexed compound updates now use producer-owned Index/IndexMut bridges.
+The update preserves RHS/receiver/key evaluation order, getter Error identity,
+checked arithmetic and assignment conversion, setter Errors, aliases, Futures
+and operand returns. Primitive/String operators are supported; dynamically
+selected nominal operator implementations remain open.
+
+Full JVM short passes (724.932s, 2122 pass events).
+Both strict Go interpreter suites pass (267.505s
+treewalker, 230.227s bytecode; 3237 pass events each).
+Compatibility is 434/467; all preceding 466 sources, expectations and statuses
+are unchanged. The new shared fixture checks 41 lines. All 94 checksum smokes
+pass with 229 inputs, retaining all preceding 226; their timings are unranked.
+Nine exact programs pass on the selected compiler; five agree across all three
+runtimes. Seven built mutations fail their intended probes. One ineffective
+receiver-observation mutation remains recorded separately. Cached closed
+rebuilds, scoped vet, the return ABI oracle and cold root class comparisons pass.
+
+The new dynamic_index_updates workload measures 1.109322x native Go, with a
+descriptive paired 95% interval of 1.099541–1.119102. Its 1.02 gate
+is unmet.
+All three timing windows are quiet-admitted and audited for nested JIT events
+and task spans. Each checks 100500 excluded warmups and 1000 measured calls.
+Only dynamic_index_values, dynamic_callable_values meet both the all-cohort and upper-interval gates.
+No measurement qualification transfers to other workloads.
+
+General simple indexed writes await reconciliation of target-dependent
+conversion order in dynamic code. Unknown member invocation, dynamic nominal
+operators, runtime-dependent protocol overloads, unmaterialized generic proofs,
+generic exports, retired nominal generations, relative namespaces and broad
+dynamic typing remain open. All 227 normative heading reviews remain unverified.
+The root runner retains three historical spec-fingerprint failures. Full v12
+and the universal warmed <=1.02 native Go requirement remain unmet.
+
+Design: `v12/design/graalvm-dynamic-index-updates.md`. Evidence:
+`v12/docs/perf-baselines/2026-11-01-graal-dynamic-index-updates.md`.
+
+## 2026-11-01 — Dynamic indexed reads and stored callable values
+
+Dynamic indexed reads and stored function/Apply values now use producer-owned
+native bridges. Calls preserve evaluation order, checked parameter conversions,
+nullable defaults, prefix partials and original receiver captures. Complete
+function signatures receive checked facades across JVM class loaders. Returned
+Error/nil handling preserves Futures inside successful indexed outcomes.
+A final dependency drain includes adapters introduced by nominal field codecs.
+
+Full JVM short passes (680.347s, 2113 pass events).
+Both full strict Go interpreter suites pass (209.205s
+treewalker, 217.738s bytecode; 3235 pass events each).
+The shared fixture checks 32 lines. Compatibility is 433/466; all preceding
+465 sources, expectations and statuses are unchanged. Nine compile errors,
+three output mismatches and 21 diagnostic/setup-unverified fixtures remain.
+All 93 checksum smokes pass with 226 inputs, preserving the preceding 220;
+those timings are unranked. All 18 exact programs pass on the selected compiler;
+eight agree across all three runtimes. Nine mutation controls build and fail
+their intended probes. The malformed-return ABI oracle, scoped vet and pinned
+cached byte-identical compiler rebuilds pass.
+
+dynamic_index_values: 1.004177x native Go, descriptive paired 95% interval 0.997772–1.010583; meets 1.02 in every cohort and the upper interval.
+dynamic_callable_values: 0.632939x native Go, descriptive paired 95% interval 0.623708–0.642209; meets 1.02 in every cohort and the upper interval.
+Each timing applies only to this compiler and workload. Quiet admission,
+whole-host work monitoring and a nested JIT event/task-span audit qualify each
+window. Each checks 100500 excluded warmup calls and 1000 measured calls in five
+paired cohorts. No qualification transfers to the preceding 91 workloads.
+
+Unknown-receiver indexed writes/updates and member invocation, runtime-dependent
+Index/Apply overloads and unmaterialized proofs, generic exports, retired nominal
+generations, relative namespaces and full dynamic typing remain open. All 227 normative heading
+reviews remain unverified. The root runner retains three historical
+spec-fingerprint failures. Full v12 and universal warmed <=1.02 native Go remain
+unmet.
+
+Design: `v12/design/graalvm-dynamic-index-values.md`. Evidence: `v12/docs/perf-baselines/2026-11-01-graal-dynamic-index-values.md`.
+
+## 2026-10-31 — Stored dynamic values and checked primitive operators
+
+Unannotated dynamic-call results now preserve their actual values through local
+bindings, rebinding and captures. Primitive operators use checked native lowering;
+scalar arguments and statically selected nominal operator arguments receive
+checked projections. Stored Futures retain their handles and producer-owned
+value decoders until a consumer requests the implicit value view.
+
+Full JVM short passes (523.443s, 2095 pass events).
+Both full strict Go suites pass (220.649s treewalker,
+211.777s bytecode; 3233 pass events each).
+The shared fixture checks 47 output lines. Compatibility is 432/465, preserving
+all preceding 464 sources, expectations and statuses. Nine compile errors, three
+output mismatches and 21 diagnostic/setup-unverified fixtures remain. All 91 checksum smokes
+pass with 220 inputs, preserving the preceding 214. Smoke timings are unranked.
+Four exact programs agree across three runtimes; eight mutation controls build
+and fail their intended probes. Five Future/scalar edges and the malformed-return
+ABI oracle pass. Scoped vet and pinned cached byte-identical rebuilds pass.
+
+dynamic_local_values: 0.685188x native Go, descriptive paired 95% interval 0.660501–0.710981; meets 1.02 in every cohort and the upper interval.
+dynamic_local_arithmetic: 0.636618x native Go, descriptive paired 95% interval 0.629480–0.643764; meets 1.02 in every cohort and the upper interval.
+Each result applies only to this compiler and workload. Qualification requires
+quiet admission, whole-host monitoring and a nested JIT phase audit. Each window
+checks 100500 excluded warmup calls and 1000 measured calls in five paired cohorts.
+No qualification transfers to the preceding 89 workloads.
+
+Dynamic method/index/callable dispatch, runtime-dependent overloads,
+generic exports, retired nominal generations and relative namespaces remain
+open. All 227 normative heading reviews remain unverified. The root runner still
+has three historical spec-fingerprint failures. Full v12 implementation and the
+universal warmed runtime <=1.02x equivalent native Go goal remain unmet.
+
+Design: `v12/design/graalvm-dynamic-local-values.md`. Evidence: `v12/docs/perf-baselines/2026-10-31-graal-dynamic-local-values.md`.
+
+## 2026-10-31 — Actual dynamic call results in comparisons
+
+Direct comparisons can now consume the actual result of a dynamically imported
+call without a local type annotation. Declaration-owned semantic encoders keep
+String, numeric, bool, nil and void results correct across replacement. Arguments
+and ordinary ABI validation remain checked. Unicode String ordering now follows
+scalar order, including supplementary characters versus high BMP characters.
+
+Full JVM short passes (672.427s, 2087 pass events).
+Both full strict Go suites pass (276.952s treewalker,
+264.967s bytecode; 3231 events each). The new common fixture checks
+39 output lines; four exact programs agree across three runtimes. Eight accepted
+mutation controls build and fail. A separate malformed-return ABI oracle passes.
+Scoped vet and identical closed rebuilds pass. Compatibility is 431/464, with all
+preceding 463 sources, expectations and statuses unchanged. All 89 checksum smokes
+pass with 214 pinned inputs, preserving all preceding 211; short timings are unranked.
+
+The dynamic String-result comparison workload measures 0.551605x native Go,
+with a descriptive paired 95% interval of 0.458059–0.663136; it meets 1.02 in every cohort and the upper descriptive interval.
+Quiet admission, whole-window monitoring and the nested JVM phase audit pass. Each of five cohorts excludes 20000 JVM and 100 Go warmups.
+All 100500 warmup and 1000 measured checksums pass. No timing qualification
+transfers to the preceding 88 workloads. The preceding compiler cannot compile
+this workload and receives no speed score.
+
+This closes direct comparison consumers only. Unannotated locals, other operators,
+general dynamic values and nominal comparison protocol dispatch still need work.
+Retired nominal generations, relative namespaces, generic exports and broader
+publication remain open. A separate JVM Future comparison probe follows §12.3's
+implicit value view; both Go runtimes currently disagree, so it is outside the
+common fixture. All 227 normative heading reviews remain unverified. The root
+runner retains three historical spec-fingerprint failures. Full v12 and universal
+warmed runtime <=1.02x equivalent native Go remain unmet.
+
+Design: `v12/design/graalvm-dynamic-result-comparisons.md`. Evidence: `v12/docs/perf-baselines/2026-10-31-graal-dynamic-result-comparisons.md`.
+
+## 2026-10-31 — Shared dynamic global locations
+
+Later dynamic definitions now share initialized global locations with earlier
+functions. Native scalar cells and checked reference cells preserve mutations,
+aliases, closures, captured interface dictionaries, Future visibility and
+resumable generators. Initializers are not replayed. Failed initialization discards
+new staged locations; replacing a global releases namespace ownership while
+active functions retain their original locations. Initialization side effects
+and writes to existing locations are not rolled back.
+
+Full JVM short passes (625.088s, 2082 pass events).
+Both full strict Go suites pass (286.049s treewalker,
+273.776s bytecode; 3229 events each). The shared fixture checks
+63 output lines. Eight exact programs agree across all three runtimes. Eight
+accepted mutation controls build and fail. A separate ownership probe verifies
+failed initialization, bounded owner retention and active old functions.
+Scoped vet and byte-identical closed rebuilds pass. Compatibility is 430/463;
+all preceding 462 sources, oracles and statuses remain unchanged. All 88 checksum
+smokes pass with 211 pinned inputs, preserving all preceding 208. Short timings
+are unranked.
+
+The shared-global workload measures 0.554624x native Go, with a paired
+descriptive 95% interval of 0.512866–0.599370. It meets the 1.02 limit in every cohort and the upper descriptive interval.
+Quiet admission and whole-window monitoring pass; no JIT compilation or invalidation overlaps measured calls.
+JVM warmup is 20000 calls per cohort; Go receives 100. All 100500 excluded warmup
+and 1000 measured checks pass. The previous compiler cannot execute this workload
+to a valid checksum and receives no speed score. No warmed qualification
+transfers to the preceding 87 workloads.
+
+New functions still cannot reconstruct a global's retired nominal declaration
+after that type is redeclared; both Go runtimes succeed in the retained example.
+Fully dynamic typing, value/type/callable interchange, relative namespace routing,
+generic exports and broader nominal/proof publication remain open. Unannotated
+dynamic-import String comparisons
+also fail on this JVM and the preceding compiler; both Go runtimes pass. A local
+String annotation works on all three runtimes. All 227
+normative heading reviews remain unverified. The root runner retains three
+historical spec-fingerprint failures. Full v12 and universal warmed 1.02x native
+Go remain unmet.
+
+Design: `v12/design/graalvm-dynamic-shared-globals.md`. Evidence: `v12/docs/perf-baselines/2026-10-31-graal-dynamic-shared-globals.md`.
+
+## 2026-10-31 — Retained dynamic declaration scope
+
+Dynamic package definitions now retain parsed nominal declarations, aliases,
+private helpers, methods, implementations and imports for later extensions.
+Retained nominals keep their source declaration identity; redeclarations get a
+new identity. Replacement invalidates an old callable when the new declaration
+has no supported public callable target. Failed definitions preserve the prior
+snapshot. Existing initialized program state is kept without replaying its
+initializers. Public/private implementation changes replace the same proof group.
+
+Full JVM short passes (627.953s, 2071 pass events).
+Both full strict Go suites pass (276.565s treewalker,
+263.486s bytecode; 3227 events each). The shared fixture checks
+seven output lines. Scoped vet and byte-identical closed rebuilds pass.
+Compatibility is 429/462; all preceding 461 sources, oracles and statuses remain
+unchanged. All 87 checksum smokes pass with 208 pinned inputs, preserving all
+preceding 205. Short timings are unranked. Five accepted mutation controls build
+and fail. Two exact programs agree across the JVM and both Go runtimes; additional
+replacement and method-redefinition differences are retained.
+
+The retained-declaration workload measures 0.077817x native Go, with a paired
+descriptive 95% interval of 0.075644–0.080049. It meets the 1.02 limit in all five cohorts and the upper descriptive interval.
+Quiet admission and whole-window monitoring pass, with no JIT compilation or invalidation overlapping measured calls.
+JVM warmup is 100000 calls per cohort; Go receives 100. All 500500 excluded warmup
+and 1000 measured checks pass. The previous compiler cannot run this workload
+to a valid checksum and receives no speed score. No warmed qualification
+transfers to the preceding 86 workloads.
+
+A later dynamic function still cannot read an earlier mutable global on the
+JVM; both Go runtimes return 7 in the retained reproducer. Fully dynamic typing,
+value/type/callable interchange, relative namespace routing, generic exports,
+and broader mutable nominal/proof publication remain open. The Go runtimes also
+report ambiguous overloads when replacing a method and differ in private-import
+errors. All 227 normative heading reviews remain unverified. The root runner
+retains three historical spec-fingerprint failures. Full v12 and universal warmed
+1.02x native Go remain unmet.
+
+Design: `v12/design/graalvm-dynamic-declaration-scope.md`. Evidence: `v12/docs/perf-baselines/2026-10-31-graal-dynamic-declaration-scope.md`.
+
+## 2026-10-31 — Future handle and Boolean value contexts
+
+Indexed postfix propagation preserves Future handles through receiver, bound
+method, return and typed outcome contexts. A task producing an outcome is still
+observed before propagation. Boolean contexts now read memoized Future values,
+including nested tasks, short-circuit operands, guards, failures and cancellation.
+Dynamic result consumers use typed owner-loader observers for truth and ordinary
+scalar widening. The Go runtimes mirror Boolean reads; spawned bytecode closures
+capture the interpreter rather than a pooled VM.
+
+Full JVM short passes (640.848s, 2065 pass events). Both full strict Go suites
+pass (262.110s treewalker, 249.958s bytecode; 3225 events each). The common fixture
+has 90 lines and 38 expected output lines. Scoped vet and byte-identical compiler
+and reference rebuilds pass. Compatibility is 428/461, retaining every prior
+460 source, oracle and status. All 86 checksum smokes pass; 205 inputs preserve
+all preceding 203. Three exact programs agree on all three runtimes. Ten extra
+JVM edge checks pass; retained Go and dynamic-publication differences remain.
+Seven accepted mutations fail without build failures.
+
+The dynamic Future Boolean/scalar workload is 0.499009x native Go, with a
+paired descriptive 95% interval of 0.481625–0.516618. Native Future reads use
+an atomic completion fast path. All five cohorts and the upper interval meet
+1.02. JVM receives 10000 warmups per cohort, Go 100; all 50500 warmup and 1000
+measured checks pass. Quiet admission and full monitoring pass, with no JVM
+compilation/invalidation in the timed phase. The first run retains its slower
+closed-channel Go observer and has no selected-reference qualification. The
+preceding compiler fails the new checksum and has no speed score. No warmed
+qualification transfers to the preceding 85 workloads.
+
+All 227 normative heading reviews remain unverified. Dynamic definitions still
+lose preceding nominal declarations in the retained reproducer; Go also rejects
+valid Future !T propagation in its checker and differs in dynamic result-shape
+validation order. Other mutable nominal conversions and proof/publication work
+remain open. The root runner retains three historical spec-fingerprint failures.
+Full v12 and universal warmed 1.02x native Go remain unmet.
+
+Design: `v12/design/graalvm-future-value-contexts.md`. Evidence: `v12/docs/perf-baselines/2026-10-31-graal-future-value-contexts.md`.
+
+## 2026-10-31 — Canonical Future payload storage
+
+Future tasks now store a canonical payload representation. Explicit value
+reads, implicit reads and await selections decode it into the caller's semantic
+type without replacing the handle or copying mutable payloads. Equivalent Future
+arguments also retain generic array aliases. Typed static/dynamic Future bridges
+check logical payload identity and loader identity at link time; scalar argument
+contexts use typed observers with left-to-right evaluation and normal errors.
+
+Full JVM short passes (651.123s, 2061 pass events). Fresh full strict Go suites
+pass (224.845s treewalker, 216.502s bytecode; 3218 events each). The final 78-line
+fixture is separately checked on all runtimes. Scoped vet and byte-identical
+closed rebuilds pass. Compatibility is 427/460 with every prior 459 source,
+oracle and status unchanged. All 85 checksum smokes pass; 203 inputs preserve
+all preceding 201. Short timings remain unranked. All 35 exact JVM probes pass;
+both Go modes pass 29, with checker, scheduler, failed-Future argument and
+payload-invariance differences retained. Four additional invariant Future
+signatures reject. Ten accepted mutations fail without compiler/runtime build
+failures; the rejected Java mutation draft is retained separately.
+
+The dynamic Future producer/observer workload measures 0.128146x native Go,
+with a descriptive paired 95% interval of 0.126726–0.129572. All five cohorts
+and the upper interval meet 1.02 on this compiler. JVM warmup is 10000 calls
+per cohort; native Go receives 100 cache/scheduler warmups. All 50500 warmup
+checks and 1000 measured checks pass. Quiet admission and full monitoring pass;
+no JVM compilation or invalidation overlaps the timed phase. The first,
+unqualified run retains overlapping JDK compilation spans.
+
+The preceding compiler fails the new workload before a valid checksum and has
+no speed score. No qualification transfers to the preceding 84 workloads.
+Indexed propagation used as a Future receiver still rejects on the JVM;
+implicit Boolean Future conditions also need correction (the JVM's static and
+dynamic paths disagree, while both Go modes use handle truthiness). Other
+mutable nominal conversions, private-proof joins and dynamic publication remain
+open. All 227 normative heading reviews remain unverified; the root runner
+retains three historical spec-fingerprint failures. Full v12 and universal
+warmed 1.02x native Go remain unmet.
+
+Current handoff: `v12/design/graalvm-canonical-future-payloads.md`.
+Evidence: `v12/docs/perf-baselines/2026-10-31-graal-canonical-future-payloads.md`.
+
+## 2026-10-31 — Canonical callable ABI
+
+Equivalent immutable callback signature components now use a canonical JVM
+interface, including anonymous sums, nested callbacks and outcome payloads.
+Generic records and arrays of these callbacks retain shared identity through
+alias reads and writes. Semantic calling shapes and captured private proofs remain attached
+to values; numeric widths, arity and named union identity remain invariant.
+
+Fresh full JVM short passes (833.509s, 2023 pass events). Both fresh full
+strict Go suites pass (412.420s treewalker, 393.583s bytecode; 3216 events
+each).
+Scoped vet and byte-identical closed rebuilds pass. The shared fixture checks
+62 lines. Compatibility is 426/459; all preceding 458 sources, oracles and
+statuses are unchanged. All 84 checksum smokes pass with 201 inputs, preserving
+all preceding 199. Short timings are unranked. All 28 JVM exact probes pass;
+both Go modes pass 27, with the static generic callable destructuring checker
+failure retained. Five invariance cases reject; two imported generic modes and
+private implementation isolation pass. Six targeted mutations fail without
+build failures.
+
+The runtime-defined equivalent-callback record workload measures 0.015460x
+native Go, with a descriptive paired 95% interval of 0.015290–0.015630. All
+five cohorts and the upper interval meet 1.02 on this compiler.
+
+The preceding compiler fails the new workload before a valid checksum and has
+no speed score. No qualification transfers to the preceding 83 workloads.
+Physical conversions beneath other mutable nominal arguments, private-proof
+joins, generic/overloaded contexts and dynamic publication still need work.
+All 227 normative heading reviews remain unverified, and the root runner retains
+three historical spec-fingerprint failures. Full v12 and universal warmed 1.02x
+native Go remain unmet.
+
+Current handoff: `v12/design/graalvm-canonical-callable-abi.md`.
+Previous specialization keys: `v12/design/graalvm-complete-callback-keys.md`.
+
+
+## 2026-10-31 — Shared inference for inherent parameters
+
+- Specialize omitted inherent parameter types through the ordinary function
+  pipeline. Keep synthesized argument binders out of explicit source arity,
+  including static factories, partials, receiver contexts and unbound values.
+  Preserve owner requirements, private scope, handles and operand effects.
+- Fresh full JVM short passes (620.846s, 1872 pass events); both full strict Go
+  interpreter suites pass (296.510s/283.852s, 3208 pass events each). Vet and
+  closed rebuilds pass. Compatibility is 422/455, retaining every prior source,
+  oracle and status. The new shared fixture passes with 24 common output lines.
+- All 24 exact JVM probes pass; Go agrees on 11/24 per mode. Preserve static
+  factory/`Self`, checker and debug-format differences and all three failed
+  initial drafts. Three targeted mutations fail without build failures.
+- All 81 checksum smokes pass with 195 unchanged inputs. Same-path entry JAR
+  payloads match the prior compiler for all 81; this does not qualify runtime
+  bodies or steady performance. Earlier timing rows retain their identities.
+- Final revision 2 restores only the preceding coverage order and appends the
+  new entry, with identical logical entries and compiler bytes. No runtime,
+  AST/parser, external stdlib or normative spec change. Full v12, universal
+  warmed 1.02 and the root gate remain unmet; preserve all historical failures.
+- Handoff: `v12/design/graalvm-method-parameter-inference.md`; evidence:
+  `v12/docs/perf-baselines/2026-10-31-graal-method-parameter-inference.md`.
+
+## 2026-10-31 — Eliminate repeated interface checks for aliased snapshots
+
+- Skip a repeated interface test when immutable saved/payload references are
+  identical and the saved reference already failed that exact test. Preserve
+  captured dictionaries, scope, ambiguity, errors and live mutations.
+- Existing interface patterns improve from 1.059946x to 0.920728x Go;
+  explicit adapters improve from 1.063845x to 0.899741x. The foreign control is
+  0.624396x Go with no measured regression. All selected cohorts and upper
+  intervals meet 1.02; all primary JIT phases and interference checks are clean.
+- Full JVM short passes (550.377s, 1844 pass events), vet and byte-identical
+  closed rebuild pass. All 81 checksum smokes pass with 195 unchanged inputs.
+  Compatibility remains 421/454 with all 454 sources/oracles/statuses unchanged.
+  Reuse prior strict Go results only after exact unchanged-input verification.
+- A 20,000-call warmed boundary test covers equal/distinct references and later
+  mutation; an inverted guard fails semantically without a build failure.
+  Profile selection now follows actual sampled methods, correcting an initial
+  last-method selection. Diagnostic profiles remain outside primary timing.
+- Full v12 and universal warmed 1.02 remain unmet. Preserve all 33 compatibility
+  gaps, 227 heading reviews, Go semantic differences, remaining native misses
+  and three historical root fingerprint failures. No benchmark or spec change.
+- Handoff: `v12/design/graalvm-interface-pattern-alias-checks.md`; evidence:
+  `v12/docs/perf-baselines/2026-10-31-graal-interface-pattern-alias-checks.md`.
+
+## 2026-10-31 — Shared Future, interface and callable storage
+
+- Admit Future handles, interface views and monomorphic functions into shared
+  storage. Common-input function alternatives dispatch through their actual typed
+  signatures, preserving return widths, unit/Error values, nullable arguments,
+  aliases, captured mutable state and operand prefixes. Save the selected callee
+  before evaluating arguments once, including dynamic optional callable checks.
+- Preserve the planned Future handle view during staged pattern assignment.
+  Correct direct callee writes in the bytecode reference while retaining existing
+  name caches. The broader reference attempt regressed four cache/unwind checks;
+  preserve it as unselected and retain indirect-write/control-transfer gaps.
+- Full JVM short passes (709.707s, 1843 pass events), both full strict Go
+  interpreter suites pass (386.020s/370.581s), scoped vet and closed rebuild pass.
+  Compatibility is 421/454, retaining all 453 earlier sources/oracles/statuses.
+  All 45 exact JVM programs pass; treewalker/bytecode agree on 41/39,
+  retaining typed-pattern and indirect-callee differences. The 106-line shared
+  fixture passes all runtimes.
+- Seven negative controls fail without Go build failures. A redundant prescan
+  context mutation passes through later inference and receives no causal credit.
+  Initial drafts, failed broad Go runs, ignored mode environment, missing compiler
+  environment, five parallel compile timeouts and coordinator path failure remain.
+- All 81 checksum smokes pass with 195 pinned inputs (193 unchanged). The quiet
+  callable-storage primary averages 0.553878x native Go and meets 1.02 on the mean
+  and upper interval.
+  Excluded warmup, cohorts, variability and primary compilation phases are retained.
+  Prior row qualifications keep their compiler/workload identities.
+- Full v12 and universal warmed 1.02 remain unmet. Keep three historical root
+  fingerprint failures, all earlier speed misses, remaining carrier/cyclic/literal,
+  callable/proof/nominal/namespace/resource gaps and the normative audit open.
+  No AST/parser, Java runtime, canonical stdlib or normative spec change.
+- Handoff: `v12/design/graalvm-shared-handle-storage.md`; evidence: `v12/docs/perf-baselines/2026-10-31-graal-shared-handle-storage.md`.
+
+## 2026-10-31 — Shared storage for destructuring and outcome carriers
+
+- Index first declarations and subsequent writes per lexical pattern leaf. Reuse
+  the ordinary pattern scanner in type-only frames; infer the RHS with current
+  target types before clearing the projected targets. Honor initial annotations
+  and retain exact numeric alternatives across optional/result/anonymous unions.
+- Publish copied rest arrays through ordinary binding conversion after filling
+  them. Preserve shallow aliases, fresh rest arrays, aggregate assignment values,
+  failed-write atomicity and escaping capture lifetimes. Add the category-1
+  JVM dup_x2 form; retain the separate category-2 form and test a wide stack prefix.
+- Full JVM short passes (593.922s, 1793 pass events), full strict Go suites pass
+  (270.384s/256.790s), scoped vet and byte-identical closed rebuild pass. The
+  final test-only guard addition passes four JVM/Go cases. Compatibility is
+  420/453 with all 452 prior inventories/oracles/statuses unchanged. All 52 exact
+  JVM programs pass; Go agrees on 50 and terminates on two undefined-read probes
+  caught by JVM rescue. The 102-line shared fixture passes all runtimes.
+- Seven effective counterfactuals fail. A redundant annotation mutation passes
+  because other canonical checks remain; retain it without causal credit. Keep
+  invalid draft syntax, the missed helper caller, wrong stack form and the
+  pre-measurement coordinator failure with their corrections.
+- All 80 checksum smokes pass with 193 pinned inputs (191 unchanged). The new
+  pattern-storage primary averages 0.809236x native Go; every cohort and upper
+  interval meet 1.02 after excluded warmup, with clean primary compilation phases
+  and no observed build/test interference. No earlier score transfers.
+- Full v12 and universal warmed 1.02 remain unmet. Preserve historical root
+  fingerprint failures, all earlier misses and remaining carrier/cyclic/literal,
+  generic/nominal/namespace/resource and normative-review gaps. No AST/parser,
+  Java runtime, Go interpreter/checker, stdlib or normative spec change.
+- Handoff: `v12/design/graalvm-shared-pattern-storage.md`; dated evidence:
+  `v12/docs/perf-baselines/2026-10-31-graal-shared-pattern-storage.md`.
+
+## 2026-10-31 — Shared mutable storage for computed writes
+
+- Plan computed writes using resolved lexical declarations, explicit closure
+  parameter types and ordered compound temporaries. Infer in separate frames;
+  preserve annotations, numeric widths, aliases and assignment results. Retain
+  native sequential versions and disable incompatible analyses only for actual
+  owner-frame storage widening.
+- Centralize handler/channel/import/capture initialization in scan state. The
+  original broad run exposed a missing-map panic on packed integer arrays;
+  the corrected full suite and focused handler-dependency control pass. Keep the
+  failed candidate, diagnostics and regression controls.
+- Full JVM short passes (536.786s, 1743 pass events),
+  both full strict Go suites pass (282.572s/267.975s), scoped vet and the
+  byte-identical closed rebuild pass. Compatibility is 419/452 with all 451
+  prior inventories/oracles/statuses unchanged. All 54 exact JVM programs pass;
+  both Go modes agree on 52, retaining two static checker differences. The
+  82-line shared fixture passes all runtimes. Five counterfactuals fail.
+- All 79 checksum smokes pass (158 warmup/790 sample checksums), preserving 189
+  and adding two inputs (191). The fresh captured-storage primary averages
+  0.814859x native Go, with every cohort and upper interval below 1.02.
+  Warmup is excluded; primary compilation phases and interference checks pass.
+  Earlier workload scores retain their original compiler scopes.
+- Full v12 and universal warmed 1.02 remain unmet. Preserve the same-name Go
+  dynamic Error identity gap, historical root fingerprint failures, remaining
+  shared/carrier/cyclic/literal contexts and broader callable/ABI/namespace work.
+  No AST/parser, Java runtime, Go interpreter/checker or stdlib production change.
+- Handoff: `v12/design/graalvm-shared-computed-storage.md`; dated evidence:
+  `v12/docs/perf-baselines/2026-10-31-graal-shared-computed-storage.md`.
+
+## 2026-10-31 — Complete source lines and cached large literals
+
+- Replace the shared loader’s fixed token scanner with complete line reads.
+  Preserve comments, private packages, CRLF and final lines without a newline.
+- Compile large strings into scalar-aligned modified-UTF-8 chunks and one
+  immutable holder per distinct literal. Initialize once, then load the cached
+  field. Reset compilation registries and retain imported holder dependencies.
+  Report oversized JVM method code/local/stack counts; other size limits remain.
+- Full JVM short passes (500.361s), both full strict Go suites pass
+  (295.268s/281.628s), driver/frontend checks and scoped vet pass, and the
+  closed rebuild is byte-identical. Compatibility is 418/451 with all 450 prior
+  inventories/oracles/statuses unchanged. Eleven exact programs agree across
+  three runtimes. Independent content digests and three regression controls pass.
+- All 78 checksum smokes pass (156 warmup/780 sample checksums), retaining 187
+  earlier inputs and adding two (189). The fresh large-literal comparison is
+  0.045359x native Go and meets this workload’s target; retain its raw cohort/phase review.
+  Earlier qualifications retain their original compiler scope.
+- Full v12 and universal warmed 1.02 remain unmet. The root wrapper still fails
+  three historical spec-fingerprint checks. Retain failed harness drafts and the
+  existing Go dynamic import preload gap. No AST/parser, Java runtime, Go
+  interpreter/checker semantics, stdlib or spec changes are selected.
+- Handoff: `v12/design/graalvm-large-literals.md`; dated evidence:
+  `v12/docs/perf-baselines/2026-10-31-graal-large-literals.md`.
+
+## 2026-10-31 — Unary unions, callable scopes and checked binary switches
+
+- Compile anonymous unary numeric alternatives through ordinary checked
+  primitives, preserving widths, unsigned/wide errors, NaN, signed zero and
+  one-time evaluation. Plan locals before frames, including zero-iteration exits.
+  Keep named union Neg/Not methods and logical truthiness paths intact.
+- Give declared callable arguments their own placeholders. Materialize inner
+  lambdas before outer arity collection/rewriting and retain original expression
+  cache keys. Direct/nested calls, function values, returned functions, mutable
+  captures and independent inner/outer arities pass v12-based JVM expectations.
+- Lower every two-case switch with a complete invalid-index mask and zero test.
+  Keep every fallback and use wide outward jumps. Verified tests cover signed
+  extremes, invalid values, a category-2 prefix and targets beyond 32KiB.
+  Removing its guard fails; three unary/planning/scope counterfactuals also fail.
+- Full JVM short passes (494.747s, 1,675 pass events), both full strict Go suites
+  pass (244.441s/243.691s test elapsed), scoped vet and closed rebuilds pass.
+  Compatibility is 417/450 with all 449 prior inventories/oracles/statuses
+  unchanged. All 32 unary programs agree across runtimes; 20 callable-scope and
+  seven supplementary error/nominal controls pass independent JVM expectations.
+  Retain actual Go differences, original i128-literal and signed-zero drafts.
+- All 77 checksum smokes pass, preserving 185 and adding two inputs (187).
+  Fresh five-cohort primaries average 0.885893x native Go for unary/callback code
+  and 0.890918x for retained binary unions (previously 1.043765x). Every cohort
+  and both upper intervals meet 1.02. Each excludes 10,000 warmups and records
+  100 samples per implementation/cohort; primary compilation/invalidation phases
+  are clean and no build/test interference is observed. The measured switch
+  alias and final compiler are byte-identical. No other row score transfers.
+- A constant-product trial passes 988 boundary cases and six evaluation controls
+  in static/dynamic code across all runtimes, but its 1.067749x mean overlaps
+  the baseline interval and misses 1.02; it stays outside the project. Preserve
+  its original source-line and modified-UTF-8 literal failures; split literals
+  isolate arithmetic. Inspect actual specialized bodies: cold call sites fall
+  from nine to three with switches. JVM allocation accounting is unavailable.
+- No Java runtime, Go interpreter/checker, parser/AST or stdlib production
+  changes. Full v12, the root gate and universal warmed 1.02 remain unmet. Keep
+  three historical spec-fingerprint failures intact. Continue captures/control-
+  flow writes, remaining callable/generic/nominal contexts, namespaces, resource
+  diagnostics, the normative audit and fresh qualification of remaining rows.
+  Handoff: `v12/design/graalvm-unary-callable-contexts.md`.
+
+## 2026-10-31 — Numeric union operators, compound proofs and wide JVM locals
+
+- Lower anonymous numeric binary alternatives without losing result widths.
+  Cover varying promotions, comparisons/NaN, shifts/wide counts and generic
+  DivMod through ordinary primitive/nominal machinery. Preserve named protocol
+  dispatch, single ordered operand evaluation and checked failures. Reserve
+  storage during scanning so zero-iteration exits have valid frames; defer
+  placeholder-owned planning until its callable context exists.
+- Recognize ordered compound expansions in the general unit-step/reduction
+  proofs. Require a single prefix write before treating a RHS temporary as a
+  literal. Overflow, reassignment and side-effect controls pass. Retain the
+  initial verifier/placeholder failures and obsolete bytecode-count assertion.
+- Remove the inherited 255-slot local instruction limit using JVM wide indexes
+  for every carrier. Verified execution reaches the highest legal starts.
+  The original unsplit arithmetic probe now prints all 420 expected lines;
+  mixed-carrier and arithmetic programs pass in static/runtime-defined forms.
+- Full JVM short passes (489.090s), both full strict Go suites pass
+  (237.339s/260.617s wall), scoped vet and the byte-identical closed rebuild pass.
+  Compatibility is 416/449 with all prior 448 sources/oracles/statuses unchanged.
+  All 48 operator and four large-function programs agree in three runtimes;
+  the shared fixture prints 140 expected lines. Three counterfactuals fail.
+- All 76 checksum smokes pass with 183 unchanged and two added inputs (185).
+  Primary union comparisons improve from 1.143748x Go to 1.043765x with reduction
+  proofs; every cohort still misses 1.02. The factor-3/5 trial passes correctness
+  but regresses to 1.134473x and is rejected. Each primary validates 100,000
+  excluded warmups/1,000 timed checksums with no timed-phase compilation,
+  invalidation or observed build/test interference. Nine benchmark JAR entry
+  sets reproduce on the final compiler; timings retain original compiler scope.
+- Retain the failed harness launch, missing dynamic-test compiler environment,
+  owner-stopped superseded suite and stale copied smoke-plan hashes. Actual
+  hashes are recomputed and checked in every child; a retrospective correction
+  preserves the originals. Derive/verify metadata before launching future runs.
+- No Java runtime, Go interpreter/checker, parser/AST or stdlib production
+  changes. All 543 runtime input hashes are unchanged. Full v12, the root gate
+  and universal warmed 1.02 remain unmet. Continue captured/control-flow writes,
+  unary unions, placeholder callable ABI, generic/nominal proofs, namespaces,
+  JVM resource diagnostics and the 227-heading audit. Preserve all older misses.
+  Handoff: `v12/design/graalvm-numeric-union-dispatch.md`.
+
+## 2026-10-31 — Region-local storage and exact numeric flow joins
+
+- Extend native local versions to declarations confined to branches and loop
+  iterations. Keep outer/captured writes excluded. Replay planned block writes
+  for tail inference; preserve distinct numeric flow alternatives under E1.
+  Project anonymous numeric unions only for uniform primitive promotions, then
+  reuse checked operations with one-time ordered operands. Preserve named
+  union protocol dispatch and stage after reserved scratch locals.
+- Full JVM short passes (510.393s), both full strict Go suites pass
+  (230.185s/196.526s wall), scoped vet and a byte-identical frozen-overlay
+  rebuild pass. Fresh compatibility is 415/448 with every preceding 447
+  source inventory, oracle and status unchanged. Shared output has 140 lines;
+  all 58 exact static/dynamic programs agree in three runtimes. Retain typed
+  Array f64, named-error, compact-parser and previous reference gaps.
+- Preserve the initial block-inference panic, projection scratch-slot failure,
+  revision-3 full JVM operator failure and its correctly stopped timing gate.
+  Four independent counterfactuals fail. The nominal-union Add control remains
+  99 in both compiler versions. No runtime, checker, AST/parser or stdlib
+  production changes.
+- All 75 checksum smokes pass with 183 unchanged inputs. A fresh five-cohort
+  compound-local comparison averages 0.826049x native Go after 10,000 excluded
+  warmups and 100 samples per implementation/cohort. All 100,000 warmup/1,000
+  sample checksums pass. No JVM compilation/invalidation overlaps measured
+  phases; no build/test interference is observed. Retain cohort/sample drift
+  and the descriptive interval. JVM allocation accounting is unavailable.
+- Twelve prior benchmark JAR entry sets reproduce; the interface-pattern
+  1.064227 miss remains open. The root wrapper retains its historical spec
+  fingerprint failure. Full v12 and universal warmed 1.02 remain unmet.
+  Continue shared/captured storage, other expression writes, nonuniform numeric
+  union operators, generic/nominal proofs, namespaces and the 227-heading audit.
+  Handoff: `v12/design/graalvm-region-local-versions.md`.
+
+## 2026-10-31 — Sequential native local versions and compound promotion
+
+- Extend typed local versions through unconditional blocks, assignment RHSs
+  and return/raise arguments. Preserve numeric widths, contextual literals,
+  nominal aliasing, ordered compound lowering and nested RHS commits. Record
+  return environments after scanning their arguments. Explicit target types,
+  captures and control-flow exclusions retain their existing contracts.
+- Full JVM short passes (435.456s), both full strict Go suites pass
+  (178.371s/180.820s wall), scoped vet passes and the closed-overlay rebuild
+  matches. Fresh compatibility is 414/447 with all preceding 446 inventories,
+  oracles and statuses unchanged. The new shared fixture has 103 output lines.
+- Exact probes pass 56/56 JVM and 50/56 per Go mode; retain six Go dynamic
+  literal-context gaps, the combined nominal declaration-identity failure and
+  typed-negative error differences. Correct an obsolete unannotated nominal
+  rejection assertion while retaining an explicitly typed negative check.
+  Retain failed drafts, counterfactuals and stopped own intermediate checks.
+- All 75 checksum smokes pass (150 warmup/750 sample checks), preserving 181
+  earlier inputs and adding two. The new runtime-defined compound-local row
+  averages 0.802930x native Go in five alternating cohorts, with 10,000 excluded
+  warmups and 100 samples each. All 100,000 warmup/1,000 measured checksums pass;
+  primary phases contain no JVM compilation/invalidation and the monitor
+  observes no build/test interference. JVM allocation accounting is unavailable.
+- The preceding interface-pattern workload reproduces all entries in six JARs;
+  its 1.064227 mean miss remains open. Other workload scores keep their own
+  scope. The root wrapper's historical spec fingerprint failure remains. No
+  Java runtime, Go interpreter/checker, AST/parser, spec or stdlib changes.
+  Full v12 and universal warmed 1.02 remain unmet. Continue captured/conditional
+  storage, callable schemes, generic/nominal proofs, namespace review and the
+  227-heading audit. Handoff: `v12/design/graalvm-linear-local-versions.md`.
+
+## 2026-10-31 — Converted assignment values
+
+- Apply the maintainer's rule: required conversions precede storage and the
+  successful expression result. Typed LHS guards preserve the destination's
+  declared type; destructuring returns its original aggregate. Align fields,
+  indexed setters, captures, generic calls and interface views across runtimes.
+- Full strict Go passes (209.952s/208.642s), JVM short passes (483.380s), complete
+  runtime/checker/parser/AST packages and scoped vet pass. Fourteen exact programs
+  pass all three runtimes; all 73 smokes retain 179 inputs and valid checksums.
+- Fresh compatibility is 412/445, preserving all 442 preceding source inventories,
+  oracles and statuses. Compiler/reference and preceding location artifacts
+  reproduce from frozen overlays. Capture all five stdlib/kernel homes by content.
+- Preserve intermediate failures, stopped own candidate-6 checks, the initial
+  launcher-stderr contamination and the corrected plan metadata. Slower floating
+  prototypes remain unselected. The preceding compiler completes a quiet 73-row
+  window: 66 means are within 1.02, with seven misses retained. Warmup review
+  remains unqualified; the final checker correction has no transferred score.
+- The root wrapper retains its historical spec-fingerprint failure. Full v12,
+  the repository gate and universal warmed 1.02 remain unmet. Continue general
+  control-flow storage, first-use generic/nominal proofs and namespace review.
+  The checker now retains declared union contracts across serial, parameter and
+  captured writes separately from flow facts. Handoff:
+  `v12/design/graalvm-assignment-conversions.md`.
+
+## 2026-10-30 — Native shared storage and location assignment values
+
+- Add bounded native union storage for captured/conditional literal writes and
+  generic truthiness placeholders. Preserve closure cell identity, shadowing
+  and assignment values through existing nominal/runtime representations.
+- Preserve concrete RHS values through fields, native/scalar arrays, protocol
+  setters and interface bindings. Stage raw/converted index values separately
+  before resolving the address; preserve setter Error payloads and one-time
+  RHS-first evaluation. Add two shared fixtures and isolated Go/JVM controls.
+- Latest location compiler passes full JVM short (544.354s), full strict Go
+  fixtures (231.456s/230.771s), scoped vet and all 73 checksum smokes. Nine exact
+  programs pass all three runtimes. One regex compilation timeout in the fresh
+  compatibility matrix is under isolated retry; all records remain retained.
+- Numeric guard review found wide-first tests cannot distinguish narrower
+  compatible values. Keep numeric interpretation provisional pending the
+  maintainer's RHS/destination-width decision. Preserve all intermediate and
+  failed candidates, including prematurely started/stopped own candidate-3
+  checks. Do not transfer width claims from the ambiguous guards.
+- The input-magnitude float guard trial passes numeric checks but remains
+  unselected: quiet admission fails and the separate paired concurrent
+  diagnostic is unranked, with substantial losses in four of five rows.
+- The repository wrapper retains its historical spec fingerprint failure.
+  Full v12 and the warmed native-Go target remain unmet. Handoff:
+  `v12/design/graalvm-assignment-location-values.md`.
+
+## 2026-10-30 — Result contexts and Error implementation proofs
+
+- Accept valid `!T` success/Error alternatives in arguments, overloads and
+  explicit/tail returns through one contextual judgment. Remove both legacy
+  Error-name return fallbacks; genuine implementations remain accepted.
+- Add a shared fixture and positive/negative checker/JVM controls. Existing
+  sources/oracles, AST, specification and canonical stdlib are unchanged.
+- Full strict Go passes (131.037s/130.533s), full JVM short passes (361.181s),
+  checker/parser/AST, scoped vet and focused short AOT Result checks pass.
+  Fresh compatibility is 409/442; all prior 441 records are unchanged. Exact
+  controls pass 24/24; all 73 checksum smokes pass with 179 unchanged inputs.
+- Preserve the intermediate candidate and quota-failed runs. Final validation
+  moves Go and Java temporary files to disk; a test-only JDK selector changes
+  no production code. Closed-overlay production rebuilds match.
+- Root wrapper retains its historical spec fingerprint failure. No qualified
+  timing window or full v12/native-speed completion is established. Continue
+  captured/control-flow storage, other nominal/dynamic boundaries and review.
+  Handoff: `v12/design/graalvm-result-value-contexts.md`.
+
+## 2026-10-30 — Channel-ordered Future cancellation coverage
+
+- Add a shared cancellation fixture using channel barriers and ensure cleanup,
+  avoiding task-order and cancellation-as-join assumptions. Preserve old oracles.
+  Check repeated result/status consistency and resolved-task cancellation.
+- Full strict Go suites pass (130.392s/129.619s); focused coverage exercises both
+  modes and executors, targeted race passes (4.253s), and vet/coverage checks pass.
+  Retain initial shared-plugin-cache failures and the isolated-cache correction.
+- The compiler artifact is unchanged. Qualify its full JVM suite and 73 checksum
+  smokes by identical bytes and all 179 inputs. New focused JVM checks pass and
+  20 independent new-fixture executions extend compatibility to 408/441 through
+  440 unchanged prior inputs. No complete matrix rerun.
+- A new selected 73-workload plan fails quiet admission with zero timed rows.
+  Root wrapper retains the later historical spec fingerprint failure. Record
+  strict Go `!T` argument/return mismatches with positive and negative controls.
+  Full v12 and warmed 1.02 remain unmet. Handoff:
+  `v12/design/graalvm-future-cancellation-barriers.md`.
+
+## 2026-10-30 — Binding versions at inferred early returns
+
+- Preserve each return edge's visible local versions while inferring results.
+  Retain native typed slots and the eligibility exclusions for captures, branch
+  writes and typed/compound writes. Cover generic, multi-version, loop, lambda,
+  numeric-width and recursive cases against independent expected outputs.
+- Full JVM short passes (502.597s), focused checks and scoped vet pass; fresh
+  compatibility remains 407/440 with no input/oracle/status changes. All 73
+  checksum smokes pass with 179 unchanged inputs. The old early-return rejection
+  is repaired; three captured/conditional probes remain unsupported.
+- Reference code and 3,693 inputs are unchanged. Qualify preceding full strict
+  Go/checker/parser/AST results and retain fresh exact CLI comparisons.
+- Recover the July census's exact historical frontier from Git, preserving its
+  recorded hash. Classify PrepareFieldCall as semantic call work; inventory
+  checks pass with 145 opcodes. The repository wrapper advances, then stops on
+  the historical native hot tier design's stale spec fingerprint. No current
+  performance result or threshold was changed. No selected timing window run.
+- Full v12, the repository gate and warmed 1.02 remain unmet. Continue captured
+  storage/joins, generic first-use proofs, nominal conversion and publication.
+  Handoff: `v12/design/graalvm-return-binding-versions.md`.
+
+## 2026-10-30 — Unselected primitive float conversion trials
+
+- Test cold ordered bounds, direct converted-result validation, runtime-guarded
+  narrow conversion and declared-small-integer conversion. Focused correctness
+  checks pass. Two five-row pilots stop on unrelated activity; two others fail
+  quiet admission. The concurrent five-row diagnostic is unranked, retaining
+  all 75,000 warmup and 7,500 timed checksums. All 179 inputs are unchanged.
+- Select none of the candidates. Restore production to the identical JVM
+  compiler hash 654c77e797870d84..., retaining the new integer/floating boundary
+  test. Restored boundary checks pass (1.229s). Existing full JVM/checksum and
+  407/440 compatibility evidence keeps its explicit artifact/input qualification.
+- Retain all source variants, logs, interrupted attempts and generated artifacts.
+  Full v12, the repository gate and universal warmed 1.02 remain unmet.
+  Handoff: `v12/design/graalvm-float-conversion-trials.md`.
+
+## 2026-10-30 — Current explicit implicit-parameter storage
+
+- Make Go implicit receiver frames follow the exact owning lexical binding after
+  explicit first-parameter reassignment. Preserve aliases, shadows, lambda and
+  explicit method parameters, captured writes and lazy state. Mutable cases
+  retain environment storage until bytecode slots can expose that same binding.
+- Both full strict Go packages pass (158.144s/156.327s), checker/parser/AST and
+  scoped vet pass, and targeted JVM checks pass (0.492s). The old/new exact CLI
+  boundary preserves preceding 3 versus corrected 9. Add the shared fixture.
+- The Graal compiler artifact is unchanged. Qualify its preceding full JVM suite
+  and 73 smokes by identical artifact/input hashes. Compatibility extends to
+  407/440 using 439 unchanged prior source/oracle rows and one fresh execution;
+  the full matrix was not rerun. No timing window attempted.
+- The selector passes with all 23 closures invalidated; the preceding root
+  wrapper's stale census digest remains open. Full v12 and warmed 1.02 remain
+  unmet. Handoff: `v12/design/graalvm-implicit-parameter-storage.md`.
+
+## 2026-10-30 — Lexical pipe receivers and checked parameter boundaries
+
+- Honor the maintainer-confirmed §7.6.1 rule in both Go modes: pipes never
+  introduce #member's receiver. Pass subjects to bound callables and keep
+  direct placeholder receiver calls in their lambda boundary. Reject missing
+  parameters lexically in both checker and unchecked evaluators.
+- Correct three AST pipe examples and one executable example without changing
+  their expected values/output; add the shared lexical-pipe fixture and exact
+  negative checks. JVM shorthand expansion now preserves a written Self argument.
+- Full JVM short passes (545.929s), full strict Go suites pass
+  (237.685s/237.029s), complete checker/parser/AST suites and scoped vet pass.
+  Compatibility is 406/439 with no preceding expected-result changes or passing
+  regressions. Exact pipe checks pass 24/24; all 73 smokes pass with 179 unchanged
+  inputs. Earlier obsolete-unit, canonical-JSON and shorthand failures are retained.
+- Regenerate the checked performance selection report honestly: all 23 old
+  closures are invalidated; no snapshots or measurements advance. The wrapper
+  now exposes a separate stale static-boundary census input digest.
+- Preserve a newly reproduced Go parameter-rebinding gap: #value reads the old
+  argument after rebinding, while the JVM reads the current binding. Full v12,
+  the repository gate and universal warmed 1.02 remain unmet. No full timing
+  window attempted. Handoff: `v12/design/graalvm-lexical-pipe-receivers.md`.
+
+## 2026-10-30 — Native local slot versions
+
+- Lower proven-safe unannotated root-sequence type changes through successive
+  native JVM slots, preserving RHS order, aliases, assignment values and widths.
+  Restore only actual versioned names after whole-body planning. Captures,
+  conditional joins and inferred early-return environments remain open.
+- Full JVM short passes (453.489s), scoped vet passes, compatibility improves to
+  404/438 with every source/oracle unchanged, and all 73 smokes pass with 179
+  inputs. Unchanged Go sources qualify prior strict checks; fresh exact probes
+  preserve four unsupported JVM cases. Root ledger and normative review remain
+  unresolved. Full v12 and universal warmed 1.02 are not established.
+- Earlier candidate's quiet fail-fast window stops after three rows at float
+  arithmetic, 1.079905x Go. Counter-range trial fails quiet admission; concurrent
+  timing is unranked, with no demonstrated check elimination in either hidden
+  argument-specialized body. Trial source and unfinished checks remain separate.
+- The maintainer confirms lexical §7.6.1: pipes never supply `#member`'s receiver.
+  Correct both Go modes and historical examples next. Keep the spec unchanged.
+  Handoff: `v12/design/graalvm-local-slot-versions.md`.
+
+## 2026-10-30 — Shared nominal ABI and declaration identities
+
+- Encode declaration-owned foreign identities and logical Self slot signatures.
+  Reuse matching nominal representations only after identity, image and dependency
+  checks. Arguments/results and nested outcomes retain shared mutable storage;
+  distinct representations still require conversion. No nominal name is special.
+- Execute visible separately published dictionaries for shared carriers. Invalidate
+  typed/erased positive and negative assumptions while preserving captured views.
+  Keep one factory owner per slot and constructor caches on source classes; a
+  48-publisher collection test leaves one owner. Broader lifetime review stays open.
+- Full JVM short (570.873s), strict Go tree/bytecode
+  (258.070s/256.043s) and scoped vet pass. Compatibility is
+  403/438 with all prior 435 inputs/oracles/statuses unchanged. Original probes
+  pass 18/18; boundary probes improve to 19/21. Add three shared fixtures. Correct
+  invalid new struct-equality and duplicate-definition probes rather than weakening
+  prior oracles. Retain initial cache failures, the stopped non-short JVM attempt,
+  and the root wrapper's current performance-evidence ledger failure.
+- All 72 smokes pass with 174 inputs, retaining all preceding 169. Two focused
+  attempts fail admission without measurement; the separate warmed diagnostic
+  remains unranked (foreign_interface_views: 0.618137x Go; foreign_nominal_arguments: 0.486418x Go). Keep all old misses under their original hashes.
+  Compiler 33d1c0f4 reproduces from 6,432 frozen inputs; reference 9871c2d9 is
+  unchanged. Unicode was not rerun. Source and raw evidence are archived.
+- Full v12 and universal warmed 1.02 remain unmet. Continue conversion, generic
+  materialization, declaration-generation identity, namespace/atomic-publication
+  review, compatibility gaps and the 227-heading audit. Handoff:
+  `v12/design/graalvm-shared-nominal-abi.md`.
+
+## 2026-10-30 — Foreign nominal interface bridges
+
+- Add versioned proof metadata and typed consumer bridges, preserving captured
+  dictionaries, visibility, mutation, defaults, inheritance and `Self`. Original
+  CLI probes pass 18/18; seven additional probes pass 17/21 with four JVM gaps
+  retained. Missing nominal/generic conversion remains explicit.
+- Use four bounded call guards and at most 16 cold consumer plans. The collection
+  check observes 48 retired loaders before the correction and 16 afterward.
+  Fix lexical typed-local matching in Go bytecode; the new nine-line shared
+  fixture passes both strict modes. No whole-runtime collection claim is made.
+- Link import visibility at first executed use to an empty constant call site.
+  Preserve untaken imports, concurrent first use and later function redefinition.
+  Repeated import map updates caused large scalar regressions in the complete
+  compiler6 window (58/71, 13 misses); retain that entire qualified old-source
+  result. Paired import-link timings are unranked diagnostics.
+- Final JVM suite passes (428.852s), both full strict Go suites pass
+  (131.052s/114.122s), as does scoped vet. The final JVM suite includes loader
+  retention and import-link regressions. Compatibility is 400/435 with all
+  preceding 434 sources/oracles/statuses intact. Keep broad audit/root-ledger
+  failures, the default-library boundary, failed cache/environment runs and the
+  Go same-spelling redefinition gap explicit. Unicode was not rerun.
+  Compiler a0700427/reference 9871c2d9 reproduce from 6,406 frozen inputs.
+- All 71 smokes pass with 169 inputs, retaining the preceding 164. The focused
+  quiet foreign-call window passes at 0.634667x matched native Go, with all
+  10,000 warmup/1,000 timed checksums. Two final full-frontier attempts stop on
+  unrelated Go builds at commands 65/3 and remain unqualified. Check all 64
+  completed reports without composing windows or transferring old scores.
+- Full v12 and universal warmed 1.02 remain unmet. Continue nominal identity/
+  conversion, generic materialization, published dictionary execution, remaining
+  compatibility/performance gaps and the 227-heading review. Handoff:
+  `v12/design/graalvm-foreign-interface-bridges.md`.
+
+## 2026-10-30 — Explicit dynamic interface adapters
+
+- Add §6.10 `dyn.as_interface` in the JVM and both Go modes through ordinary
+  captured dictionaries. Preserve identity, defaults, generic witnesses, sums,
+  saved views and ambiguity. Unknown nominal carriers remain an explicit ABI
+  gap. The retained exact-source probes pass 17/18 implementation results.
+- Correct Go coherence/import scope and caller-scope interface argument
+  conversion, including fast calls. Two exec fixtures have 18/11 output lines;
+  one unchanged-source AST fixture now expects the precise scope ambiguity.
+- Final JVM and strict Go suites pass (310.385s and 142.923s/141.167s), as do
+  checker/vet and all 1,093 Unicode cases. Compatibility is 399/434; preserve
+  all preceding 432 sources/oracles/statuses and explicit replay provenance.
+  Preserve stale parser/plugin-cache failures and the corrected invalid test
+  helper. Workspace/closed builds reproduce compiler d255d7b4/reference 0104f4ad.
+- All 70 checksum smokes pass (140 warmup/700 timed checks) with 164 inputs,
+  retaining the preceding 161. Split cold adapter validation after profiling:
+  the paired unranked mean is 0.329450x the previous JVM cost and 1.079587x Go.
+  The subsequent complete quiet window passes 63/70 means at 1.02, with seven
+  misses and all 700,000 warmup/119,000 timed checksums matching. The selected
+  adapter measures 1.070251x native Go; nullable field reads measure 1.497201x.
+- Keep the inherited root ledger failure, the shared dynamic nominal ABI,
+  remaining CPU costs, broader conformance and the 227-heading review open.
+  Full v12 and universal warmed 1.02 remain unmet. Handoff:
+  `v12/design/graalvm-interface-adapters.md`.
+
+## 2026-10-29 — Or handles returned failure values only
+
+- Apply the maintainer's returned-value-only decision in both Go runtimes and
+  Go AOT lowering; explicitly clarify section 11.2.3. Raised exceptions keep
+  propagating to rescue, preserving original payloads, control flow and cleanup.
+- Add a shared exec case and runtime/control regressions. Update one legacy AST
+  oracle to expect its original boom raise, and remove unnecessary Future value
+  propagation before or while preserving its cause oracle. Archive all original
+  data, the first failed full suites and the corrected isolated AOT test setup.
+- Both full strict interpreter suites pass (180.871s/180.700s package time), as
+  do checker/vet and all 1,093 Unicode cases. The no-fallback AOT regression and
+  broader relevant subset pass; the new full fixture's older nominal rescue
+  join build error reproduces on the preceding source and remains explicit.
+- Compiler fe18e096 and reference 57e24e26 reproduce from frozen and ordinary
+  workspace sources. The JVM binary/source are unchanged, retaining its full
+  short suite. The new JVM fixture passes twice; composite compatibility is
+  389/424, preserving all 423 preceding exec sources/oracles and prior recorded
+  timeout retries. The normative 227-heading review remains incomplete.
+- All 143 benchmark inputs are unchanged, so the same binary's 63 checksum
+  smokes remain valid (188 warmup/940 timed). Native Go controls are independent
+  of the changed Able Go runtimes. No timing result is transferred: qualified
+  admission still failed without timing, field diagnostics remain unranked and
+  historical 56/60 belongs to its older compiler. Preserve the root ledger
+  failure. Full v12 and universal warmed 1.02 remain unmet. Handoff:
+  `v12/design/graalvm-or-returned-values.md`.
+
+## 2026-10-29 — Safe callable-field invocation
+
+- Reuse ordinary function/generic/partial/Apply lowering after one safe receiver
+  evaluation. Skip arguments on nil, preserve callee snapshots, void/Result
+  returns and live operands, and exclude branch-only locals at the JVM join.
+  Static wrapped fields still require handling. Preserve failed verifier/or
+  fixture drafts and label the reconstructed verifier source accurately.
+- Full JVM short (624.553s wall), both full strict Go modes (300.489s/300.490s),
+  checker/vet and all 1,093 Unicode cases pass. Twenty checked Go CLI probes
+  agree after isolating their source roots; retain the first failed setup.
+- Composite canonical compatibility is 388/423. The initial full audit retained
+  two compile timeouts at 20 seconds; targeted retries at the same deadline pass
+  two executions each (7.737s/7.459s compilation). All 422 previous sources,
+  oracles and final compatibility statuses remain, plus one new safe-field pass.
+- All 63 checksum smokes pass (188 warmup/940 timed), preserving all 140 prior
+  benchmark input hashes. The warmed safe-field diagnostic averages 0.173480483x
+  native Go with every 10,000 warmup/1,000 timed checksum valid, but is unranked.
+  Full timing failed idle admission without measurement. Historical 56/60 is
+  still bound to its older compiler; exact entry-image comparisons do not
+  transfer those timings.
+- Compiler fe18e096 reproduces from frozen and working sources; reference
+  8b537298 is unchanged. Preserve the root ledger failure and the isolated
+  pre-existing Go/JVM raised-Error handling difference under or. General safe
+  methods, field/method runtime collisions, dynamic nominal interchange, full
+  v12 and universal warmed 1.02 remain open. Handoff:
+  `v12/design/graalvm-safe-callable-fields.md`.
+
+## 2026-10-29 — Checked runtime callable fields
+
+- Admit non-colliding optional/Result/generic callable fields through shared
+  nominal and typed call lowering. Preserve receiver/argument effects, callee
+  snapshots, partial application and static handling requirements.
+- Fix bytecode field target capture before arguments and plain-field arity;
+  retain member-method caches and fast paths. Preserve the failed fast-path
+  draft. Global, unknown and safe receiver regressions pass.
+- Full JVM short, both strict Go interpreter suites, checker/vet and all 1,093
+  Unicode cases pass. Canonical validation is 387/422: all 421 old fixture
+  sources, expected outputs and statuses are unchanged, with one new pass.
+- All 62 workload smokes pass (185 warmup/925 timed checksums); every preceding
+  137 benchmark input hash is unchanged. The new warmed field diagnostic
+  averages 0.166650803x native Go with 10,000 warmup/1,000 timed checksums valid,
+  but remains unranked. Full-window admission failed without starting timing.
+- Compiler 1dbecf57 and reference 8b537298 reproduce from frozen and ordinary
+  workspace sources. Preserve the dated root ledger failure. Callable-field
+  collision selection, general dynamic/nominal interchange, full v12 and the
+  universal warmed 1.02 limit remain open. Handoff:
+  `v12/design/graalvm-dynamic-callable-fields.md`.
+
+## 2026-10-29 — Indexed and optional runtime callable values
+
+- Preserve indexed Result and optional callable values until checked use. Stage
+  the callee and all arguments before adaptation, keeping saved targets,
+  effects and argument exceptions. Direct, generic, partial and nominal Apply
+  calls retain the typed callable ABI. Static unhandled calls remain rejected.
+- Preserve computed function/block call tails and admit stored generic closure
+  families through ordinary union translation. The shared Go non-callable
+  fallback now raises an inspectable Error under section 6.10.
+- Add two shared callable fixtures. Correct two nullable regex sources and two
+  canonical synchronization-error imports with all original expected outputs
+  unchanged. Canonical validation is 386/421, preserving all 419 old oracles and
+  380 preceding passes. The other 415 original sources/statuses are unchanged.
+- Final frozen JVM short passes (517.247s); strict full Go modes pass
+  (276.785s/274.289s), as do checker/vet and all 1,093 Unicode cases. A separate
+  ordinary generic-closure union probe passes both checked Go modes/JVM, and
+  its focused JVM regression passes. Preserve interrupted collectors, rejected
+  drafts and the dated root performance-ledger failure.
+- All 61 workload compilation/checksum smokes pass (182 warmup/910 timed
+  checksums), retaining all 134 preceding benchmark inputs. The qualified
+  final-compiler window never started timing because idle admission failed.
+  The earlier warmed indexed-callable diagnostic remains explicitly unranked;
+  historical 56/60 remains attached to the older frozen compiler.
+- Compiler 2f558309 reproduces from frozen and working-tree sources; the shared
+  reference reproduces 9f10923f. Full v12, general dynamic/nominal interchange
+  and the universal warmed 1.02 limit remain unmet.
+  Handoff: `v12/design/graalvm-dynamic-indexed-callables.md`.
+
+## 2026-10-29 — Native indexed outcome values and dynamic receivers
+
+- Select native read/write Result values, RHS success results and original
+  compound getter Error short-circuiting. Retain typed scalar, affine and packed
+  storage, identity and full-width bounds checks. Go native fallback paths retain
+  inspectable errors and recheck storage after user arithmetic mutates an array.
+- Correct parenthesized assignment/or AST mapping with grammar, parser and shared
+  runtime coverage. Clarify static payload-specific indexed use in §14.1.1;
+  runtime-defined/source-backed bodies keep §6.10 runtime checks and static imports
+  stay static. Handled Future receivers and captured methods preserve identity.
+- Fix false/nil/Error truthiness through Result carriers and dynamic method
+  receiver checks. Result success arguments now pass the reference checker while
+  array/callable signatures stay invariant. Migrate sixteen static fixture sources
+  and twenty-four existing JVM test files with all expected outputs unchanged;
+  retain original sources, failed drafts and closed builds.
+- Both full strict Go interpreter modes, the checker suite, JVM short (isolated
+  326.570s; working tree 280.739s; String-cache candidate 346.447s), vet and
+  all 1,093 Unicode cases pass.
+  Isolated canonical compatibility is 380/419 with no changes in the preceding
+  418 inputs/statuses after the earlier fixture migration. The selected compiler
+  reproduces 03c9c212; corrected reference reproduces e37d5fe3.
+- Restore proven local String byte-size caching through outcomes and terminating
+  handlers, preserving bounds/handler effects and callable lookup. Disassembly
+  confirms storage/encoding elimination. Full JVM and unchanged 419-case matrix
+  pass; a contended paired diagnostic improves every cohort for both text-array
+  rows, with 30,000 warmup and 3,000 timed checksums valid. It remains unranked.
+- All sixty workload compilation/checksum smokes pass with prior/current JVM and
+  native Go: 180 warmup and 900 sample checksums. These short smokes establish no
+  performance ratio. Fresh qualified timing and remaining language gaps stay
+  open; historical 56/60 describes the preceding frozen checkpoint only.
+  The root wrapper retains its dated performance-ledger source-closure failure.
+  Handoff: `v12/design/graalvm-native-index-outcome-values.md`.
+
+## 2026-10-28 — Singleton type qualifiers and guarded BitSet reads
+
+- Preserve type-qualified functions through matching singleton/type re-exports;
+  keep instance values, lexical shadows and dictionary evidence separate.
+  The unchanged RangeFactory fixture and a generic facade regression pass.
+- Replace invalid nil-propagating BitSet word access after its existing guards
+  with checked read_slot. Keep section 11.2.2 intact. Existing BitSet/Heap and
+  new negative/word-boundary coverage agree in both checked Go modes and JVM.
+- JVM short 248.721s, focused 7.302s, full strict Go 124.040s/123.712s, vet and a fresh
+  1,093-case Unicode oracle pass. Validation 356/398 ported, 345/398 compiler-only
+  preserves all 396 preceding inputs/passes. Root ledger failure remains.
+- Reject all float-cast and scratch-initialization experiments; keep all timing
+  cohorts, diagnostics and a matching frozen rejected-prototype rebuild.
+  Fresh unchanged window: 49/56 means pass, 7 miss, 0 failed;
+  all 120,000 warmup/105,000 timed checksums match. Claim no optimization gain.
+  Full v12 and universal 1.02 remain open. Handoff:
+  `v12/design/graalvm-singleton-type-qualifiers.md`.
+
+
+## 2026-10-28 — Canonical Unicode text and inherited iterators
+
+- Implement Unicode 16 segmentation in canonical shared Able source, including
+  count, iteration, size, split and snapshots. All 1,093 official cases pass
+  in both checked Go modes and GraalVM; generated property sources reproduce.
+- Add optional SizedIterator capability and general applied-base iteration,
+  upcasts, scoped sentinels and inherited Go defaults. Preserve invariant
+  function/container types, source callable effects and ordinary generator
+  requirements. Fix abstract Self recursion. Public String return API remains
+  pending; no spec text or indexed-write semantics change.
+- JVM short 293.243s, focused 3.244s, full strict Go 137.590s/137.118s, checker and vet
+  pass. Conformance 352/396 ported and 343/396 compiler-only retains all 395
+  preceding inputs/passes. Preserve initial dictionary/Self/path failures and
+  the root ledger failure. New library snapshot keeps old roots immutable.
+- Full unchanged warmed window: 49/56 pass, 7 miss, 0 failed;
+  all 120,000 warmup/105,000 timed checksums valid. Retain every classification
+  change. Canonical-source Unicode speed is not measured by these old inputs.
+  Full v12 and universal 1.02 remain unmet. Handoff:
+  `v12/design/graalvm-canonical-text-iterators.md`.
+
+
+
+
+## 2026-10-28 — Native graphemes and private text lengths
+
+- Native grapheme counts, direct/held iteration, remaining size and empty split
+  share Unicode boundaries. Preserve non-consuming size, close/exhaustion,
+  fresh byte snapshots and dynamic definitions/redefinition. Pass all 1,093
+  official Unicode 16 cases. Correct the combining-mark JVM expectation while
+  retaining its scalar assertion; no exec oracle is changed.
+- Profile repeated UTF-8 counting, then retain typed byte sizes beside proven
+  private literal/copy String arrays. Preserve RHS-before-index effects,
+  full-width bounds, aliases/captures and source callable effects. The paired
+  trial improves text arrays from 1.085938x to 0.749011x Go and wide text arrays
+  from 1.182972x to 0.340167x; retain every cohort and diagnostic profile.
+- Keep imported canonical String segmentation stubs and erased iterator-size
+  failures visible in checked CLI probes. JVM short 277.925s, focused 4.537s,
+  full strict Go 136.800s / 141.563s, and vet pass. Conformance remains 351/395 and
+  343/395 with all old inputs/passes retained. The root ledger failure persists.
+  Reference/library/parser/spec/native inputs remain unchanged.
+- Full quiet window: 48/56 means pass, 8 miss; all 120,000 warmup /
+  105,000 timed checksums match and all 56 preceding comparison inputs remain.
+  Final text ratios 0.775113x / 0.342155x
+  Go; preserve all 4 classification changes. Full v12 and universal
+  1.02 remain unmet. Handoff:
+  `v12/design/graalvm-native-graphemes-text-lengths.md`.
+
+## 2026-10-28 — Overlapping implementation specificity
+
+- Retain dictionaries and compare declaration patterns under 10.2.5 before
+  receiver substitution. Cover inherited constraints, closed unions, concrete
+  and partial generic targets, correlated variables, operators, generic
+  defaults/overrides, aliases, named/private/captured views and binder scope.
+  List every ambiguous candidate with an explicit-disambiguation suggestion.
+- Select before generic method deduplication. Bind captured interface arguments
+  without forcing fresh evidence in another scope. Retain the rejected 4cbb
+  compiler, its full-suite failure and matching reconstruction.
+- Final JVM short 255.998s, focused 3.566s, full strict Go 141.008s / 131.866s, and vet
+  pass. Conformance is 351/395 and 343/395 with every preceding source/pass
+  retained. Reference probes expose three gaps; the operator/generic-method
+  probe agrees. The root performance-ledger failure persists. Reference,
+  parser/spec/fixture/library/native inputs remain unchanged.
+- Quiet window: 46/56 means pass, 10 miss; all 120,000 warmup /
+  105,000 timed checksums match. All preceding 56 comparison inputs remain;
+  retain all 1 status changes and every cohort. Full v12 and
+  universal warmed 1.02 remain unmet. Handoff:
+  `v12/design/graalvm-implementation-specificity.md`.
+
+## 2026-10-28 — Dynamic nil/void boundaries
+
+- Add semantic nil/Unit lanes, contextual results, cold discard coercions and
+  primitive formatting/truth consumers. Hash runtime ABI after inserting Unit,
+  preserving singleton identity through dynamic loaders. Stable calls retain
+  typed targets without per-call reflection or symbol lookup.
+- Align Go void coercion for calls/bindings while keeping typed patterns exact.
+  Preserve the rejected broad-coercion trial and its matching reconstruction.
+  Make the cancellation fixture cooperative without changing its error oracle;
+  both modes pass 20 serial/goroutine repetitions. Keep raw rendering and
+  uncontextualized-result differences documented.
+- Full JVM short passes in 257.219s, final focused checks in 11.312s, full Go
+  packages in 94.485s / 93.531s, vet passes. The final semantic fixture agrees
+  across all three checked CLIs. Conformance is 350/395 and 342/395 with every
+  old input/pass retained; wrapper ledger failure persists. Native/library and
+  normative spec inputs are unchanged.
+- Quiet warmed window: 47/56 means pass, 9 miss, all 120,000 warmup /
+  105,000 timed checksums valid. All preceding 55 comparison inputs remain;
+  the new nil/void pilot averages 0.141837x Go. This establishes neither
+  full v12 nor universal native parity. Evidence and next work:
+  `v12/design/graalvm-dynamic-absence-values.md`.
+
+## 2026-10-28 — Guarded integer reductions
+
+- Prove prefix-safe i64 accumulation for private, invariant-bound unit-counter
+  while loops. Runtime value guards select primitive addition or the original
+  exact fallback without reevaluating operands or delaying overflow/effects.
+  Captures, extra writes, nested loops and continue are excluded.
+- Cover range/structural boundaries, both overflow directions, first-bad-term
+  fallback, effects, independent loops, operand prefixes and warmed mid-loop
+  redefinition. Identical examples agree across all three checked CLIs using
+  typed OverflowError patterns; the reference struct-pattern checker gap and
+  early test-source/helper failures remain recorded.
+- Full JVM short passes in 188.849s, focused checks in 6.877s, vet passes.
+  Conformance stays 349/394 ported and 341/394 compiler-only with every input/pass
+  preserved. Reference/library and native reproduction inputs are unchanged.
+  The fresh root wrapper retains its ledger failure.
+- The quiet window passes 46/55 means with 9 misses, all 118,000 warmup
+  / 104,000 timed checksums valid and every preceding comparison input preserved.
+  Typed u32 and u128 pilots average 0.130697x and
+  0.145351x Go; 13 classifications change. This does
+  not establish full v12 or universal native parity. Frozen evidence/next work:
+  `v12/design/graalvm-guarded-integer-reductions.md`.
+
+## 2026-10-28 — Dynamic 128-bit primitive boundaries
+
+- Extend typed i128/u128 arguments/results using explicit ABI signedness and
+  the existing two-word primitive carrier. Bind safe long-to-wide conversion
+  filters at linking; preserve narrowing/signedness/character errors, exact
+  calls, formatting/discard and atomic redefinition. No nominal fast path is added.
+- Cover wide limits, argument/result widening, nested calls, argument effects,
+  invalid conversions and cross-thread redefinition, retaining all preceding
+  oracle phases and the exact void-effect count. The same positive sources
+  agree across both checked Go modes and the JVM CLI.
+- JVM short passes in 205.896s; focused checks and vet pass. Conformance remains
+  349/394 ported and 341/394 compiler-only, with all prior inputs/passes preserved.
+  The fresh root wrapper retains its ledger failure; reference/library and
+  reproduced native inputs remain unchanged.
+- The quiet window passes 33/55 means with 22 misses and all 118,000
+  warmup / 104,000 timed checksums valid. Every preceding comparison input
+  remains; the u128 transport pilot is 1.289963x Go. This does not complete
+  full v12 or universal native parity. Frozen evidence and next work:
+  `v12/design/graalvm-wide-dynamic-integers.md`.
+
+## 2026-10-28 — Typed dynamic integer and character boundaries
+
+- Add scalar call-site tags and cold declaration/carrier validation for typed
+  integer/character arguments/results. Preserve safe widening, primitive hot
+  targets, exact character/signedness identity, argument effects and atomic
+  redefinition publication. No nominal/container-specific rule is added.
+- Cover all nine lanes and invalid conversions; strengthen publication checks.
+  Positive checked Go probes agree. Negative probes expose existing reference
+  narrowing/sign and fatal-error/rescue gaps; retain these as differences.
+- Conformance remains 349/394 ported and 341/394 compiler-only with every prior
+  input/pass preserved. JVM short passes in 202.662s; vet/focused checks pass.
+  The fresh root wrapper retains its performance-ledger failure. Reference and
+  library inputs, and the reproduced native kernel, remain unchanged.
+- The quiet window passes 33/54 means with 21 misses and all 116,000
+  warmup / 103,000 timed checksums valid. All previous workloads remain; 52 input
+  sets are unchanged. Correct redundant Go guards around wrapping integer casts
+  in the formatting and new typed controls; preserve original sources/trials.
+  The typed u32 pilot averages 1.250060x Go. This does not establish full v12
+  or universal speed. Next work and frozen evidence:
+  `v12/design/graalvm-typed-dynamic-integers.md`.
+
+## 2026-10-28 — Dynamic primitive result consumers
+
+- Consume long-carried primitive dynamic results for formatting/discard using
+  explicit ABI shapes at cold linking. Preserve unsigned/char formatting, body
+  effects, argument evaluation/width validation and unsafe typed-call rejection.
+  Stable hot calls remain typed MethodHandles without metadata/reflection work.
+- Correct character statement/tail classification and zero-argument free-function
+  eligibility for UFCS. Both checked Go modes match the new character example.
+  Strengthen the publication oracle with i32/u64/char phases, typed integer
+  rejection and the exact existing void-effect count; retain earlier failures.
+- Final conformance is 349/394; compiler-only conformance is 341/394. Every prior
+  fixture input/pass remains. Eighteen compile failures, six output mismatches
+  and 21 diagnostic/setup cases remain. JVM short passes in 197.126s; vet and
+  focused publication checks pass. Reference/stdlib inputs remain unchanged.
+- The quiet window passes 33/53 means with 20 misses, all 114,000 warmup /
+  102,000 timed checksums valid, and all 52 previous inputs/statuses unchanged.
+  The new dynamic i32 formatting pilot averages 0.428361x Go with every cohort
+  below 1.02. No overall/universal speed or full-spec completion is claimed.
+- Preserve matching compiler/reference rebuilds, unchanged native provenance,
+  all earlier artifacts and diagnostic failures. Typed primitive dynamic lanes,
+  general erased values, concurrency and normative review remain open. Handoff:
+  `v12/design/graalvm-dynamic-integer-consumers.md`.
+
+## 2026-10-28 — Warmed filesystem metadata within the native limit
+
+- Profile the metadata miss using JFR; retain raw samples and limited inference.
+  Add one immutable lexical path-cache entry keyed by text/logical directory,
+  with runtime ABI/cache/loader identity checks. Cache no filesystem observations.
+- Add Linux native stat returning four core values; preserve fresh symlinks,
+  errors and signed milliseconds. Ordinary Able still constructs FsMetadata.
+  No named container/program path selects compiler lowering.
+- Test fresh writes/deletion/symlink changes, cwd, lexical paths, concurrent
+  publication and independent metadata/time parity. JVM short passes in 226.540s;
+  vet passes. Both matrices retain all 394 inputs and passes at 348/394 ported /
+  340/394 compiler-only. Audit 1,326 unchanged Go/reference sources and stdlib
+  dependencies, retaining their preceding full strict checks.
+- A five-cohort controlled comparison measures previous/path-only/native stat
+  at 1.155347 / 1.087757 / 0.982910x Go. The complete quiet window passes 32/52
+  means with 20 misses, all 112,000 warmup / 101,000 timed checksums valid and all
+  preceding 52 comparison inputs unchanged. Metadata is the only status change,
+  averaging 0.979959x Go with all five cohorts below 1.02.
+- Preserve matching frozen compiler/reference and native rebuilds, old artifacts,
+  diagnostic profile/smoke and failed audit/path commands. Full v12, general
+  dynamic values and universal 1.02 remain unmet. Next: primitive dynamic-result
+  metadata/formatting. Handoff: `v12/design/graalvm-filesystem-metadata.md`.
+
+## 2026-10-28 — JVM filesystem, exact processes and terminals
+
+- Port canonical Java filesystem/temp/process/terminal operations through core
+  host values and explicit Able records. Split fs host bodies into small files;
+  preserve the archived library. Linux native IO preserves all 32 open flag
+  combinations and exact child exit/signal status, with NIO cooperative pipes.
+- Fix general outcome equality, namespace type qualifiers, method/free-function
+  exports, kernel method function names, nested result-array registration and
+  closure package/generic context. Preserve whole-value protocol priority.
+- Serialize Go concurrent process waits and correct Linux/amd64 TTY detection.
+  Shared fixtures check filesystem flags/cwd/Unicode and exact/concurrent process
+  status. JVM checks cover real PTY restoration, single-worker pipes, child
+  environments/cwd/PWD, supplied-file ownership/offsets and closed standard input.
+- Final conformance is 348/394; compiler-only conformance is 340/394 on the frozen
+  OS library. All 392 prior inputs and 340 passes remain. Eighteen compile
+  failures, seven output mismatches and 21 diagnostic/setup cases remain.
+  JVM short passes in 225.341s, additional ownership checks in 3.892s; vet passes.
+  Full strict Go packages pass in 119.170s / 117.811s; final fixtures and checked
+  CLI modes pass. The wrapper retains its historical ledger failure.
+- The quiet window passes 31/52 means with 21 misses and all 112,000 warmup /
+  101,000 timed checksums valid. All preceding 51 comparison inputs remain;
+  that subset scores 31/51 versus 29/51, without a causal speedup claim. New
+  filesystem metadata averages 1.139728x Go and misses in every cohort.
+- Preserve failed imports, verifier/namespace/index attempts, initial coverage
+  failure and an ELF basename reproduction mismatch. Frozen compiler/reference
+  rebuilds and native reproduction match. Linux/glibc/private JVM API boundaries
+  and unsupported socket stdio remain explicit limitations. Full v12 and
+  universal 1.02 are unmet. Handoff:
+  `v12/design/graalvm-filesystem-process-terminal.md`.
+
+## 2026-10-28 — JVM OS and core stream boundaries
+
+- Add fresh kernel arguments before global initialization and exact-i32 exit.
+  Share process arguments, environment overlays and logical directories across
+  static/dynamic code and compiler children, with runtime ABI/cache validation.
+- Port canonical Java OS and core streams in the external able-stdlib through
+  strict core extern values and explicit Able IOError constructors. Preserve
+  unsigned byte copies, EOF, empty operations and weak closed-handle identity.
+  Canonical buffered UTF-8/CRLF/EOF and nominal rescue checks pass.
+- Coalesce extern/fallback signatures and select Go bodies independently of
+  declaration order in both references. Correct Go EINVAL classification.
+  Fix nested outcome union membership/nil comparison and unambiguous declared
+  argument contexts for otherwise unresolved local factory initializers.
+- Add shared 15_05 OS coverage and a dynamic environment/native Go pilot.
+  Both full strict Go packages pass (110.516s / 111.923s), checked CLI modes
+  and final fixture harnesses pass. JVM short passes in 236.429s; vet passes.
+  Final compiler-only conformance preserves all 391 preceding inputs / 337
+  passes; the separate Java port reaches 340/392. Twenty-four compile failures,
+  seven output mismatches and 21 diagnostic/setup checks remain.
+- The quiet window passes 29/51 means with 22 misses; all 110,000 excluded
+  warmup / 100,000 timed checksums match. OS lookup is 0.781989x Go on the mean,
+  with two cohorts above 1.02. The preceding 50-row subset scores 28/50 versus
+  31/50 previously. Retain the full window and supplementary old/new/native
+  comparisons; no overall performance gain is claimed.
+- Preserve initial root-selection/installed-library failures and diagnostic
+  probes. The wrapper retains its historical performance-ledger failure after
+  392 seeded fixtures. Logical directory/environment changes require explicit
+  use by filesystem/process ports; full v12 and universal 1.02 remain open.
+  Handoff: `v12/design/graalvm-os-io-host-boundaries.md`.
+
+## 2026-10-27 — Compile-time constructor interfaces and iterator identity
+
+- Bind explicit HKT implementation headers and Self/constructor applications
+  through shared nominal/union/kernel translation. Preserve fixed prefixes,
+  changed element types, captured proofs, declaration scope and callable shapes.
+  No stdlib container name selects a lowering rule or runtime constructor value.
+- Demand HKT methods instead of eagerly expanding unused defaults. Keep concrete
+  obligations in their selected receiver context. Reject strengthened override
+  constraints and retain equivalent renamed parameters. Recursive obligation
+  publication keeps one callable; failed specializations retain their diagnostic.
+- Resolve generator sentinels in the Iterator declaration's package and check
+  bridge signatures. The existing persistent-queue and deque fixtures now pass.
+  Add the shared 10_33 constructor fixture; both checked Go CLI modes match.
+- Preserve the Go Self B / partial-target checker discrepancies as unchanged
+  probes. The shared implementation uses the valid explicit concrete result
+  spelling, while JVM tests retain Self applications. No normative spec, parser,
+  canonical AST, Go production or canonical stdlib source changed.
+- JVM short (216.014s), focused checks and vet pass. Both full strict Go packages
+  pass (127.447s / 132.016s). Canonical conformance is 337/391, preserving all
+  390 earlier inputs and 334 passes without panic. Twenty-six compile failures,
+  seven output mismatches, ten diagnostic and eleven setup checks remain. Root
+  wrapper retains the historical ledger failure after 391 seeded fixtures.
+- Retain earlier eager-expansion timeouts, lookup/verifier failures, stale-parser
+  default-cache checks, the cancelled redundant mode invocation and unmatched
+  intermediate source reconstruction. Accepted checks use the repository Go
+  cache; intermediate smoke timing is diagnostic, not an acceptance window.
+- The final independent quiet window passes 31/50 with nineteen misses and no
+  failed workloads. All 108,000 excluded warmup / 99,000 timed checksums match.
+  The new constructor row takes 0.867414x Go; all five cohorts meet 1.02. The
+  preceding 49-row subset remains 30/49, with no unrelated-row gain attributed.
+  Retain every raw-channel cohort, including two above 1.02. Full v12, constructor
+  aliases/static/coherence coverage, the normative review and universal 1.02
+  remain unmet. Handoff: `v12/design/graalvm-constructor-interfaces.md`.
+
+## 2026-10-27 — Raw channel/mutex kernel and semantic transport
+
+- Implement numeric channel/mutex handles, blocking/try operations and raw await
+  constructors using the existing typed runtime. Static and runtime-loaded code
+  share registries, nil-channel cancellation, rendezvous and mutex ownership.
+- Reuse semantic value packing for widths, signedness, char, nominal aliases and
+  captured formatting. Generated static helpers keep temporaries out of caller
+  exception frames. Required contexts project after type guards; explicit
+  narrowing is rejected. General erased interface calls/proofs remain incomplete.
+- Register root bootstrap and pending dependency error declarations in the
+  runtime ABI. Preserve rejected compiler 6a4547d9 and its 4,066-source snapshot,
+  three JVM regressions and 333/390 report. The corrected compiler c203c766
+  restores all earlier passes and has a byte-identical direct rebuild.
+- JVM short (197.646s), focused boundary checks, vet, both full strict Go
+  interpreter packages and both checked CLI modes pass. The shared fixture has
+  seventeen expected lines. No parser/AST, normative spec, Go production or
+  canonical stdlib source changed. Canonical conformance is 334/390, preserving
+  all 389 earlier inputs and 331 passes without panic. The root wrapper retains
+  its historical ledger failure after 390 seeded fixtures / 391 directories.
+- Retain old receiver/i32-handle failures and short-name error-identity reference
+  findings. New fixture trials also expose loop value context, future nil-result,
+  main-await and helper-name lookup limitations; none is hidden as a fix to the
+  raw kernel. Canonical concurrency error payloads, typed/raw handle interchange,
+  host IO/adapters and the 28 compile/seven output gaps remain open.
+- Typed primitive storage uses exact semantic metadata guards and reference
+  fallback for mixed values, aliases and captured formatting. Preserve numeric
+  bit patterns, truth, owner and formatter mode through buffer growth/wrap.
+  Factor cold error dispatch into shared generated helpers without changing
+  caller scratch/frame behavior. Compiler 78ff1e50 passes JVM short (162.424s),
+  vet, focused regressions and unchanged 334/390 conformance; its direct rebuild
+  matches. Earlier Go/CLI checks remain valid on unchanged inputs/source.
+- Preserve registry bbdd2259, formatter cfe03923, buffer-only 67f37907 and
+  factoring-only 66aaed1a trials with exact source reconstruction. Registry and
+  formatter-only changes are not retained. JFR sampling/inlining evidence and
+  every whole A/B comparison remain separate from primary timing.
+- The final independent 49-row window passes 30/49, with nineteen misses and
+  all 106,000 excluded warmup / 98,000 timed checksums matching. Raw channels
+  take 1.005797x Go; all cohorts remain visible, including one above 1.02. The
+  original 48-row subset still passes 29/48. Keep the first c203c766 29/49 window
+  and its 1.034761x raw miss. No unrelated-row gain is claimed. Full v12, the
+  227-heading review and universal 1.02 remain unmet.
+  Handoff: `v12/design/graalvm-raw-kernel-sync.md`.
+
+## 2026-10-27 — Error payload identity and nullable transport
+
+- Preserve original nominal Error payloads through `.value`, rescue/rethrow and
+  aliases using the shared semantic field carrier. Message-only host errors
+  expose nil; concrete declared value fields retain ordinary field semantics.
+  Safe access preserves absent/host nil rather than wrapping a successful nil.
+- Unify canonical IndexError/RangeError with language runtime constructors only
+  after exact provider-body and field-ABI proof. User names and custom provider
+  bodies keep ordinary nominal identity. Shared class bytes and runtime ABI
+  metadata agree across static/dynamic loaders. Fix unsigned error-message
+  formatting after a regression prints u64 max as -1 while retaining its bits.
+- Compiler 23249401 has a byte-identical direct rebuild. Focused payload,
+  unsigned and dynamic ABI tests, JVM short and vet pass. Both full strict Go
+  interpreter packages and both ordinary checked CLI modes pass the new
+  thirteen-line fixture.
+  No Go production source, AST/parser, normative spec or canonical stdlib changed.
+- Canonical conformance is 331/389, retaining all 388 preceding inputs and
+  329 passes without panic. The standard rescue/rethrow fixture and the new
+  identity fixture pass. The root wrapper retains its historical ledger failure
+  after validating 389 seeded fixtures and 390 directories. Full v12 remains
+  incomplete: 32 compile failures, diagnostics/setup verification, five output
+  mismatches and the 227-heading normative review are still open.
+- A fresh quiet 48-workload window passes 29/48, with nineteen misses. Every
+  104,000 excluded warmup and 97,000 timed checksum matches. Closed/open pattern
+  rows take 0.817251x / 0.805339x native Go. It measures compiler 52c9fb3f;
+  all 298 static/runtime JARs regenerate with identical entry contents under
+  23249401. No second timing window or optimization gain is claimed.
+- Retain the pre-safe-access 600b1088 candidate, measured 52c9fb3f sources,
+  failed development probes and exact rebuild overlays. Remove completed
+  checkpoint summaries from PLAN while preserving historical logs/manifests.
+  Raw Channel/Mutex calls, general erased arguments/results and host IO/adapters
+  are next; payload transport is a prerequisite, not their completion.
+  Handoff: `v12/design/graalvm-error-payloads.md`.
+
+## 2026-10-27 — Java host boundary and opaque primitives
+
+- Add the Java host target after grammar coverage, with the same canonical AST
+  fields in both Go modes. Select Java bodies over Able fallbacks, preserve
+  alias/overload identity, and emit direct JVM calls with strict core mappings,
+  checked numeric/Unicode results, recursive array copies and host Errors.
+- Implement opaque IO/process identity, Display/Clone/Eq/Hash, typed storage,
+  semantic field projections and runtime ABI carriers. Shared Go runtime and
+  typechecker corrections retain host-object identity across extern wraps.
+  The shared fixture exercises array isolation and captured host references.
+- Exclude extern placeholders from eager spawn proofs after a blocking probe
+  deadlocks; a one-carrier virtual-thread test now passes. Reject externs in
+  runtime-defined/source-backed dynamic packages. Keep the rejected directory
+  classpath compiler 2f9371c0 and its 297/388 corpus result; valid long JVM names
+  require the accepted JAR classpath, not filesystem materialization.
+- Compiler 3b37e161 has a byte-identical direct rebuild. JVM short/vet, parser/
+  AST/runtime/typechecker checks and both full strict Go interpreter packages
+  pass. Canonical conformance is 329/388, preserving all 387 preceding inputs
+  and 328 passes without panic. The root wrapper retains its historical ledger
+  failure after validating 388 seeded fixtures and 389 directories.
+- A fresh quiet window passes 28/48 workloads, with twenty misses and every
+  104,000 excluded warmup / 97,000 timed checksum matching. Closed/open pattern
+  pilots take 0.799363x / 0.778798x native Go. No optimization gain is attributed
+  to the semantic change. Full v12, universal 1.02 and the 227-heading review
+  remain unmet. Canonical stdlib Java IO/adapters, later kernel exports and
+  propagation blockers, general open values and Error provenance are next.
+  Handoff: `v12/design/graalvm-java-host-externs.md`.
+
+## 2026-10-27 — Expected future values and serial call stacks
+
+- Add expected-value future conversion for unlike union alternatives and
+  Option/Result carriers, preserving accepted handles, actual leaf types,
+  memoized references, exceptions and operand-stack prefixes. Keep future
+  expectations separate from literal hints and inspect explicit Future patterns
+  without blocking. No nominal-name rule, reflection or interpreter fallback.
+- Both Go modes now request typed future values in assignments, arguments and
+  returns, retain original raised values separately from explicit FutureError
+  results, and preserve assignment-expression results. New fixtures cover alias
+  mutation, unselected pending tasks, value/handle contexts, void, resolved Error
+  payloads, repeated original failures and cancellation. Checked CLI/JVM probes
+  fail before and pass after the change.
+- Fix existing reference serial call-state loss using the stack-preserving runner
+  and native-channel/bytecode-await retry bridges. Nested calls survive blocking
+  send/receive and explicit yield without missing receivers, stack underflow or
+  repeated effects. Preserve old serial outputs and both rejected attempts; a
+  native observer wrapper did not fix the issue, and the first stackful prototype
+  still unwound channel calls. Future/serial/channel/await/mutex groups pass.
+- Final compiler bae9592a passes JVM short/vet and matching source rebuilds;
+  both strict full Go interpreter packages pass. Canonical conformance is 328/387,
+  retaining all 384 preceding inputs and 325 passes without compiler panic.
+  The root wrapper retains its historical ledger failure after 387 fixtures.
+- Recompile all 298 static/runtime JARs for the unchanged 48 workloads, including
+  source-backed packages: every archive entry content matches. Keep historical
+  27/48 timing, all twenty-one misses and 104,000 warmup / 97,000 timed checksums.
+  No new timing/speedup claim. Full v12 and universal 1.02 remain open. No normative
+  spec, parser/AST, typechecker, kernel or stdlib source changed. Handoff:
+  `v12/design/graalvm-future-value-views.md`; evidence:
+  `v12/docs/perf-baselines/2026-10-27-graal-future-value-views-*`.
+
+## 2026-10-27 — Conditional nominal tail consumption
+
+- Emit the already resolved tail consumer in each original conditional arm,
+  after its original join/declaration conversions. Preserve conditions, cleanup,
+  early returns, aliases, captured private implementations and source locations.
+  Keep ordinary lowering for future views/results, cells, generic/overloaded or
+  captured/local callees and other unsupported shapes; no nominal-name rule.
+- Add a shared condition/cleanup/return/alias fixture and regressions for union
+  methods, captured dictionaries, conditional chains, future-result fallback and
+  exception call sites. Reference bytecode concrete/generic nominal fast paths
+  now inspect interface payloads. Both strict full Go packages and JVM short/vet
+  pass; canonical conformance is 325/384, preserving all prior inputs/passes.
+  The root wrapper retains its historical ledger failure after 384 fixtures.
+- Separate paired prototype trials improve all five cohorts: closed 0.801529x,
+  open 0.796225x native Go, or 0.443538x / 0.401708x preceding Able time. Every
+  trial's 3,000 excluded warmup / 1,500 timed checksum matches. Retain exact
+  prototype sources/binaries, guarded intermediate and matching reproductions.
+- Final compiler d8d857ad passes 27/48 unchanged warmed workloads, with
+  21 misses and no benchmark failure. All 104,000 excluded warmup / 97,000
+  timed checksums match; closed/open pilots take 0.811909x /
+  0.801309x Go. Keep every raw cohort and historical miss. Separate
+  JFR records no allocation events after the change, versus thousands before;
+  sampled observations do not establish exact zero allocation or primary timing.
+- Three preceding passes become misses: arithmetic, qualified composites and
+  await. Arithmetic/await class bytes and all three native binaries are identical;
+  qualified instructions match after explicit origin-name renaming. Keep these
+  fresh misses; no causal gain/regression is attributed to the lowering change.
+- Retain a future-union declaration failure reproduced with both archived and
+  current compilers. No normative spec, parser/AST, typechecker, kernel or stdlib
+  source changed. Full v12 and universal 1.02 remain unmet. Next complete open
+  values/nominal ABI, Error projections, concurrency/host IO and remaining gaps.
+  Handoff: `v12/design/graalvm-conditional-nominal-tails.md`; source/evidence:
+  `v12/docs/perf-baselines/2026-10-27-graal-conditional-nominal-tails-*`.
+
+## 2026-10-27 — Open-interface structural field patterns
+
+- Generate direct nominal field projections and semantic leaf snapshots;
+  guard actual widths/nominals, retain nested sums, capture ownership and
+  clause rereads after guard mutation. No reflection, interpreter fallback or
+  named-container lowering. Closed unions retain their specialized planner.
+- Preserve captured interface formatting through a generated dictionary entry.
+  Numeric literal matching stays independent of custom text. Reject first
+  formatter candidate 42b679ca after the isolated probe; retain its source,
+  matching rebuild and before/after artifacts. Keep interim 205a62a7 as well.
+- Unchanged rescue/ensure-rethrow fixtures and a new nine-line shared fixture
+  pass. Both Go helpers now unwrap interface views for structural patterns.
+  Final JVM short/vet and both full strict Go packages pass; canonical
+  conformance is 324/383, preserving all 382 preceding inputs and 321 passes.
+  The root wrapper retains its historical ledger failure after 383 fixtures.
+- Fresh warmed validation passes 28/48, with twenty misses and no failed
+  benchmark. All 104,000 excluded warmup / 97,000 timed checksums match. Closed/
+  open pattern pilots take 1.843965x / 1.989011x native Go. Keep every cohort;
+  no optimization gain is attributed to this semantic work or timing variation.
+- Reject isolated guard trial 797d2bf4: focused tests/matching rebuild pass,
+  but its paired mean is 0.5015% slower with only one improved cohort. Retain
+  its 3,000 warmup / 1,500 timed checksums and every raw artifact. Separate JFR
+  records temporary nominal allocations; it supplies no primary timing result.
+- General open operations, interface upcasts, Error payload provenance,
+  assignments and nominal/proof transport remain unfinished. No normative
+  spec, parser/AST, typechecker, kernel or stdlib source changed. Full v12 and
+  universal 1.02 remain unmet. Handoff: `v12/design/graalvm-open-interface-fields.md`;
+  source/evidence: `v12/docs/perf-baselines/2026-10-27-graal-open-interface-fields-*`.
+
+## 2026-10-27 — Closed-union unnamed struct patterns
+
+- Match multiple closed nominal shapes through the shared field pipeline,
+  retaining concrete generic/positional identity, joined bindings, exact nested
+  guards, whole-field aliases and capture cells. No named-container lowering.
+  Open interfaces remain explicitly unsupported by this closed planner.
+- New shared fixture passes both strict Go modes and JVM. JVM short/vet and
+  both full strict Go packages pass; canonical conformance is 321/382, with
+  all 381 prior inputs and all 320 prior passes preserved. The root wrapper
+  retains its historical ledger failure after validating 382 seeded fixtures.
+- The 94 previous static/dynamic benchmark JAR entry sets are identical,
+  including metadata after correcting the trial's dynamic source anchor.
+  Keep the failed comparison script/log/artifacts. Whole archive hashes differ
+  with entry ordering. The prior 26/46 timing remains historical.
+- A new dynamic structural-pattern pilot takes 1.847909x native Go and misses
+  1.02 in every cohort. All 2,000 excluded warmup / 1,000 timed checksums match.
+  Keep the miss: accumulated evidence spans 47 programs with 21 misses, not a
+  fresh combined timing window. No optimization gain is claimed.
+- Compiler 7cc6e514 has a matching frozen-source rebuild. No normative spec,
+  parser/AST, Go production, kernel or stdlib source changed. Full v12 and
+  universal 1.02 remain unmet. Next open-interface structural/payload ABI,
+  profile checked arithmetic/inlining/shape tests, and remaining runtime gaps.
+  Handoff: `v12/design/graalvm-closed-union-struct-patterns.md`; source/evidence:
+  `v12/docs/perf-baselines/2026-10-27-graal-closed-union-struct-patterns-*`.
+
+## 2026-10-27 — Forward factory contexts and isolated guard/argument inference
+
+- Infer stalled locals from later known destinations and invariant nominal
+  fields. Combine contexts, retain declaration scope/alias checks, and reject
+  conflicts or unresolved parameters. No named-container lowering was added.
+- Bound match siblings supply empty-factory contexts; preserve each resolved
+  arm's exact type before its result union. Kernel Array argument scanning and
+  write_slot emission share element contexts/coercions. Channel constructors
+  use declared result contexts without publishing tentative cache entries.
+- Isolate guard/argument types from body/call result types. Reject scope-leaking
+  candidate 58d409a9 after it accepts an underconstrained guard and rejects a
+  valid nested capacity call. Corrected 2e30886c passes both before/after probes;
+  keep the rejected frozen source, matching rebuild and entire 27/46 window.
+- Unchanged List/Vector and channel/mutex/queue fixtures now pass. The new shared
+  fixture checks 26 outputs and passes both strict Go modes. An isolated alias
+  qualifier variant passes JVM but fails both Go modes; retain exact sources,
+  flags and outputs. Shared coverage uses the original type qualifier and
+  imports the stdlib Array helpers for set.
+- Canonical conformance is 320/381: all 380 preceding inputs and 317 preceding
+  passes are preserved, with no panic. Remaining: 35 compile errors, ten
+  diagnostic-unverified, eleven setup-unverified and five output mismatches.
+  JVM short (102.974s), vet, native Go parity table/focused run (97.117s), final
+  focused short run (0.668s), matching source rebuild and full strict Go
+  packages (104.971s/104.648s) pass. Root wrapper retains its ledger failure
+  after 381 fixtures. Go production, parser/AST, normative spec and canonical
+  stdlib remain unchanged; all changed Go files stay below 1,000 lines.
+- Final warmed timing passes 26/46, twenty misses. Every 100,000 excluded warmup
+  / 95,000 timed checksum matches. String is 0.837815x native Go, handoff
+  1.208621x, await 1.029931x, mixed scalars 1.482093x and source-backed 1.423528x.
+  Keep await's miss and all raw controls, source views and parent/dynamic JARs.
+  No speedup is attributed to this semantic fix or timing variation.
+- Full v12 and universal 1.02 remain unmet. Continue remaining nominal/operator,
+  optional/pattern and dynamic/kernel/host ABI gaps, diagnostics/setup checks,
+  performance misses and normative review. Indexed-write results remain pending.
+  Handoff: `v12/design/graalvm-forward-factory-contexts.md`; evidence and source
+  inventory: `v12/docs/perf-baselines/2026-10-27-graal-forward-factory-contexts-*`.
+
+## 2026-10-27 — Mutable optional flow, match residuals and alias inference
+
+- Replace the function-wide ban on mutable optional refinement with write
+  barriers and conservative loop-entry facts. Fresh guards work per iteration;
+  nested operand/condition writes and structured joins invalidate old facts.
+  Nil-eliminating match arms refine stable original locals as well as binders.
+- Infer optional aliases from present values; nil supplies no inner parameter
+  evidence. Completed signatures still reject missing/conflicting types.
+  Recursive-list and Error-cause fixtures now pass unchanged. New shared fixture
+  checks 22 outputs, including writes, loops, matches and read-only captures.
+- Preserve stable read-only captured locals. Reject overbroad capture compiler
+  9430c938 after a probe passes the preceding checkpoint but fails that candidate.
+  Corrected e3008aab passes it; keep the rejected frozen source, matching rebuild,
+  diagnostics and entire 26/46 timing window as separate evidence.
+- Canonical conformance is 317/380: all 379 preceding inputs and 314 preceding
+  passes are preserved, with no compiler panic. Remaining: 37 compile errors,
+  10 diagnostic-unverified, 11 setup-unverified and five output mismatches.
+  JVM short (119.869s), vet, matching frozen-source rebuild and both full strict
+  Go packages (120.159s/119.011s) pass. Root wrapper retains its ledger failure
+  after 380 seeded fixtures. Changed code stays below 1,000 lines; normative
+  spec, Go production, parser/AST and canonical stdlib remain unchanged.
+- The unchanged warmed corpus passes 27/46, nineteen misses. All 100,000
+  excluded warmup / 95,000 timed checksums match. String is 0.830444x native Go,
+  await 0.991517x, handoff 1.244497x, mixed scalars 1.462419x and source-backed
+  1.419825x. Keep raw controls, source views and parent/dynamic artifacts. No
+  speedup is attributed to this semantic change or timing variation.
+- Full v12 and universal 1.02 remain unmet. Continue remaining optional/pattern
+  contexts, dynamic/kernel/host ABI, channels/mutexes, diagnostics/setup and
+  normative review. Indexed-write results remain an unresolved language decision.
+  Handoff: `v12/design/graalvm-mutable-optional-flow.md`; evidence and source
+  inventory: `v12/docs/perf-baselines/2026-10-27-graal-mutable-optional-flow-*`.
+
+## 2026-10-27 — Kernel Array metadata and safe member stack joins
+
+- Read canonical kernel Array.length/capacity as i32 from existing typed
+  storage, preserving aliases, receiver effects and field/method priority.
+  Other nominal types retain shared field lowering, including a user Array
+  declaration. No named-container optimization or runtime map was added.
+- Share member type/loading logic in a smaller module and retain incoming
+  operand-stack prefixes in both optional-member branches. Nil, present and
+  nested optional values now work inside calls with earlier arguments.
+- Two older assignment fixtures and the new shared metadata fixture pass.
+  Canonical conformance is 314/379 with all 378 preceding inputs and all 311
+  preceding passes preserved, and no compiler panic. JVM short (97.909s), vet,
+  matching frozen-source rebuild and both full strict Go packages
+  (99.926s/98.724s) pass. Root wrapper retains its ledger failure after 379
+  seeded fixtures. No Go interpreter production, parser/AST, normative spec or
+  canonical stdlib changes; changed code files remain below 1,000 lines.
+- The unchanged warmed corpus passes 27/46, nineteen misses. Every 100,000
+  excluded warmup and 95,000 timed checksum matches. String is 0.804201x Go.
+  Keep all raw controls, source views and parent/dynamic artifacts. No speedup
+  is attributed to this semantic fix or ordinary measurement variation.
+- Preserve failed reference probes for a user Array declaration and renamed
+  constructor import. Shared coverage uses the explicit kernel API; neither
+  reference finding is claimed fixed. Metadata writes, exposed handles, slot
+  defaults and ordinary optional Span field access remain unfinished.
+- Full v12 and universal 1.02 remain unmet. Continue those general boundaries,
+  remaining dynamic/host ABI, 39 compile failures, performance misses and the
+  227-heading normative review. Handoff:
+  `v12/design/graalvm-array-metadata-fields.md`.
+
+## 2026-10-27 — Refutable assignment mismatch and undefined storage
+
+- Lower known nominal/arity assignment mismatches to the runtime Error result
+  after exactly one RHS evaluation. Preserve existing values, undefined new
+  bindings, atomic commit and fresh captured cells on loop entry. Proven
+  irrefutable patterns retain direct locals. General uninitialized inference
+  and primitive/union subject projections remain unfinished.
+- Reject independent defaulting of unsuffixed numeric literals: it erased a
+  later i64/f32 context. Also reject a proof that treated unsupported subject
+  representations as impossible; runtime literal checks remain. Keep both
+  rejected compilers, regression failures and full timing windows.
+- Compiler d7951dc8 passes JVM short (98.052s), vet and a matching frozen-source
+  rebuild. Both full strict Go packages pass (120.449s/119.914s); their inputs
+  are unchanged by the final JVM proof narrowing. Two original compile errors
+  and two new shared fixtures pass: canonical conformance is 311/378, preserving
+  all 376 preceding inputs and all 307 preceding passes, with no compiler panic.
+  The root wrapper retains its ledger failure after 378 seeded fixtures.
+- Fresh warmed score: 27/46, nineteen misses, with all 100,000 excluded warmup
+  and 95,000 timed checksums matching. String is 0.827802x native Go. No speedup
+  is attributed to the semantic fix or timing variation. Programs, controls,
+  counts and adapters are unchanged; raw parent/dynamic artifacts are retained.
+- Record unresolved reference differences in struct field annotations,
+  undefined-error rescue and numeric literal context. Shared tests exercise
+  the common behavior; these differences are not claimed fixed. Indexed-write
+  results remain a maintainer decision. No Go interpreter production, AST,
+  parser, canonical stdlib or normative spec changes.
+- Full v12 and universal 1.02 remain unmet. Next: failed-binding inference,
+  kernel Array metadata, remaining runtime/ABI gaps and the normative inventory.
+  Handoff: `v12/design/graalvm-refutable-assignment-planning.md`.
+
+## 2026-10-27 — Proven UTF-8 snapshots reach the native String limit
+
+- Use private logical-prefix byte snapshots when a primitive String has one
+  proven body-level encoder use. Keep the ordinary constructor unless a fresh
+  literal's primitive bounds prove valid UTF-8 and defining-scope lookup proves
+  the body has no effects. Preserve initialization, overflow, copy timing,
+  capacity, strict errors, aliases, captures and diagnostic frames. No named
+  factory/container/workload rule or result caching.
+- Retain compact Latin-1 decoding with unchanged general Unicode/error fallback.
+  Strict decoder checks cover 91,141 cases; the independent constant-literal
+  oracle agrees on 1,178,881 cases. The source-scope callback regression is fixed
+  without weakening its one-call expectation. Preserve the slower JDK trial,
+  rejected proof variant, artifact assertion and test-source failures.
+- Compiler fe33bd57 passes JVM short (95.052s), vet, matching rebuild and both
+  full strict Go interpreter packages (109.474s/109.089s). Canonical conformance
+  is 307/376 with all 375 prior inputs and every prior pass preserved, no panic,
+  and 43 compile errors remaining. The new shared byte-snapshot fixture passes.
+  No parser/AST/spec/stdlib or Go interpreter production source changes.
+- String takes 0.816825x native Go in the unchanged full frontier. A fresh paired
+  result is 0.832116x Go and 0.437159x the preceding JVM; every cohort improves.
+  Overall primary score: 27/46, nineteen misses. All 100,000 excluded warmup and
+  95,000 timed checksums match. All five paired experiments, including rejects,
+  retain 17,000 warmup and 8,500 timed matching checksums.
+- Await passes this window at 1.012905x; it is not a String-code speedup. Keep
+  every other miss and the root wrapper's ledger failure after 376 fixtures.
+  Full v12 and universal 1.02 remain unmet. The structural assignment audit
+  confirms runtime mismatch semantics; those compile failures are not fixed.
+  Next: general mismatch/undefined-binding planning, runtime/ABI coverage and
+  measured misses. Handoff: `v12/design/graalvm-utf8-snapshots.md`.
+
+## 2026-10-27 — Runtime source-backed dynamic packages
+
+- Defer dynamic-only source to runtime acquisition through the canonical Go
+  module resolver. Preserve original entry context across generated definitions
+  and eval; publish public typed targets after package initialization. Valid
+  calls retain direct links, with no source scan or boxed hot dispatch.
+- Source repair/retry, runtime environment roots, concurrent first calls,
+  privacy, retained imports, state and explicit namespace priority pass. The
+  oracle checks 8,000 varying calls and exactly one successful concurrent load;
+  two failed attempts and an explicit replacement are recorded separately.
+- Compiler b9110976 passes JVM short (114.923s), both full strict Go interpreter
+  packages (117.864s/116.840s), driver checks, vet and a matching rebuild.
+  Canonical conformance is 306/375, with all 374 preceding inputs and all prior
+  passes preserved. The path-override fixture and new source-backed fixture pass;
+  43 compile errors, 10 diagnostic-unverified, 11 setup-unverified and 5 output
+  mismatches remain. The 227-heading normative review is open.
+- Retain the rejected candidate's missing-namespace diagnostic regression and
+  fix it with typed loader status, preserving the existing expected message.
+  Keep both initial Go forward-initializer fixture failures and the incidental
+  future-ordering match separate from genuine semantic corrections.
+- Primary warmed score: 25/46, twenty-one misses. All 100,000 excluded warmup
+  and 95,000 timed checksums match. Scalar/source-backed ratios are 1.456945x /
+  1.430407x native Go. Await misses at 1.020034x; a separate paired repeat passes
+  at 1.006526x current / 0.995205x previous, without replacing the primary miss.
+  All 15,000 warmup and 75,000 timed repeat checksums match.
+- The root wrapper retains its performance-ledger failure after 375 fixtures.
+  Full v12 and universal 1.02 remain unmet. Next: general dynamic/nominal ABI,
+  namespace/init/lifetime coverage, host/kernel handles, remaining conformance
+  and measured misses. Handoff:
+  `v12/design/graalvm-source-backed-dynamic-packages.md`.
+
+## 2026-10-27 — Primitive dynamic calls and return-type-aware consumers
+
+- Preserve String/bool/f32/f64 dynamic arguments and typed results alongside
+  signed integer widening. Direct print/interpolation and discard consumers
+  link to actual primitive returns and relink on redefinition; ordinary exact
+  typed calls retain their raw targets. No result caching, boxed argument array
+  or reflective warmed invocation. Narrow/unsigned/char metadata guards remain.
+- Compiler 4454477a passes JVM short (84.029s), focused checks, vet and matching
+  rebuild. Both full strict Go suites pass (113.737s/113.208s). The new shared
+  fixture also reproduces all eleven lines through native Go's hybrid dynamic
+  path; that is semantic coverage, not a pure-native speed control.
+- Canonical conformance rises to 304/374 with all 373 preceding inputs and every
+  preceding pass preserved. 43 compile failures, 10 diagnostic-unverified,
+  11 setup-unverified and 6 output mismatches remain. Newly compiling setup and
+  source-autoload failures are retained and do not count as passes.
+- Fresh warmed timing passes 26/44 unchanged workloads. The separately counted
+  mixed-scalar pilot is correct but misses at 1.511008x native Go. Combined:
+  26/45, nineteen misses. All 98,000 excluded warmup and 94,000 timed checksums
+  match. The root wrapper retains its existing performance-ledger failure after
+  374 seeded fixtures. No full-v12 or universal 1.02 claim is established.
+- Retain the first candidate's source-column and ordinary bootstrap-name
+  regressions; both are fixed without weakening existing diagnostic/oracle
+  expectations. Preserve the earlier source quoting/build/run failures and the
+  native fixture harness's no-tests run separately from successful checks.
+- Next: general dynamic/semantic ABI, source-backed loading, host/kernel handles,
+  remaining compile/diagnostic/setup gaps, normative review and measured misses.
+  Handoff: `v12/design/graalvm-dynamic-scalar-boundaries.md`.
+
+## 2026-10-27 — Shared kernel discovery with explicit user module roots
+
+- Stop treating arbitrary ABLE_PATH/ABLE_MODULE_PATHS roots as kernels. Preserve
+  entry priority, canonical kernel manifests, source-directory selection and
+  legacy directory names; allow normal fallback for ordinary packages.
+- Tests reproduce the failure and then load actual kernel imports. Keep failed
+  broader alias/provider candidates and distinguish directory aliases from
+  canonical case-sensitive manifest names; ordinary Kernel/KERNEL packages
+  leave fallback available. The Go tree/bytecode CLIs and JVM pass a standalone
+  user-module/kernel probe without an explicit kernel root.
+- Compiler 67297a49 passes JVM short (95.795s), both full strict Go interpreter
+  packages (114.863s/114.068s), focused checks, vet and matching rebuild.
+  Canonical conformance remains 302/373 with unchanged prior inputs/pass sets,
+  46 compile failures and no compiler panic.
+- All 88 parent/runtime JAR entry sets across the 44 measured workloads match
+  the array compiler, including metadata. Archive packing can differ. No new
+  post-discovery timing is claimed; unchanged artifacts retain the 26/44 score
+  and 18 misses. The native Go generated discovery helper needs a separate audit.
+- Next: dynamic ABI, runtime/host boundaries, full normative review and measured
+  misses. Full v12 and universal 1.02 remain incomplete. Handoff:
+  `v12/design/graalvm-kernel-discovery.md`.
+
+## 2026-10-27 — Proven integer-array reconstruction and full warmed frontier
+
+- Reconstruct checked local integer-array progressions from saved base/stride
+  and ordered stores. Preserve all original initializer checks, bounds, RHS-first
+  order, unsigned carriers, captures, identity and fallback paths. No container
+  or workload-name rules. Focused/full JVM checks, vet and matching rebuild pass.
+- Compiler d3120d32 keeps canonical 302/373 with all 373 preceding inputs/pass
+  sets unchanged and no compiler panic. 46 compile failures and normative review
+  remain. General kernel discovery with explicit module roots is also open.
+- Two complete unchanged-input 44-row windows improve the native limit score
+  from 24/44 to 26/44. Every workload compiles and every checksum matches;
+  192,000 excluded warmups and 186,000 timed checksums are retained. Eighteen
+  rows still miss, including String (1.929616x) and float context (1.189175x).
+- The separate paired comparison takes 0.827176x native Go for small arrays and
+  0.499951x for wider arrays, reducing preceding JVM time by 22.8% and 59.9%.
+  Every cohort improves; 6,000 warmup/3,000 timed checksums match. Preserve
+  earlier runner failures and explicit module/kernel setup corrections.
+- Next: dynamic ABI, runtime/host boundaries, source-root discovery and measured
+  misses. Full v12 and universal 1.02 remain incomplete. Handoff:
+  `v12/design/graalvm-affine-local-arrays.md`.
+
+## 2026-10-27 — Checked f32 conversion and canonical math boundaries
+
+- Keep checked f32-to-i64 conversion in the f32 carrier; retain the f64 bit guard.
+  Fix full signed 32-bit JVM constant emission exposed by its boundary test.
+  Preserve ordered/magnitude guard trials and all failed probes. Accepted float
+  timing is 1.190569x native Go and 0.921770x the preceding JVM; 1.02 still misses.
+- Qualify existing canonical math helpers without changing the callable pool.
+  Preserve negative zero, round fractional remainders and exclude 2^63 from the
+  i64 cast range. Preserve the inherited sqrt change. All 20 edge assertions
+  pass Go tree/bytecode/AOT and JVM; isolated new stdlib tests and both full
+  strict Go interpreter packages pass. External whole-test discovery retains
+  pre-existing checker failures; the root wrapper retains its ledger failure.
+- Add Error.message fallback for nominal union formatting. Compiler f7a5c5f7
+  passes JVM short/vet, matching rebuild and 302/373 with corrected canonical
+  math (46 compile failures). Unchanged roots remain 265/373 selected and
+  301/373 canonical. Every preceding input/pass is preserved; no compiler panic.
+- In progress: fresh 44-workload frontier with unchanged programs/native controls,
+  retained failures/raw dynamic JARs and every warmup/timed checksum. Full v12
+  review, dynamic ABI and all native-speed misses remain open. Handoff:
+  `v12/design/graalvm-float-casts-and-math.md`.
+
+## 2026-10-27 — Guarded JVM loop specialization and native floating boundaries
+
+- After stable primitive arguments, execute a guarded copy of a loop body with
+  its observed argument embedded as a JVM constant. Keep effects, overflow,
+  allocation identity, captures, exceptions, source locations, concurrency and
+  dynamic redefinition. Varying arguments restore the ordinary body. No result
+  caching or nominal/workload-name rules.
+- Compiler e79ace5a passes JVM short (80.179s), behavior probes, vet, matching
+  rebuild and 301/373 in both canonical roots (265 selected). All 373 preceding
+  inputs/pass sets remain; 47 canonical compile failures and full spec review
+  remain open. Retain the mixed loop-only and slower MethodHandle-only trials.
+- Fresh seven-row timing improves every row over the preceding JVM: arithmetic
+  is 0.804976x native Go and array 1.077463x. Float/context/text/wide rows still
+  miss 1.02. Preserve all warmup/timed checksums and native controls. No aggregate
+  44-workload or universal performance result is established.
+- General native Go AOT receiver grouping and floating negation now pass all 17
+  shared float-context assertions and broader focused regressions (33.163s).
+  Earlier build, signed-zero and source-shape failures remain recorded.
+- Next: ordered float-cast guards, broader/varying-input timing and remaining
+  runtime/ABI/spec coverage. Handoff: `v12/design/graalvm-argument-profiles.md`.
+
+## 2026-10-27 — Contextual float literals and checked bytecode admission
+
+- JVM literals use direct IEEE f32/f64 rounding and preserve negative zero;
+  typed floating declarations guide generic results. Shared Go checker facts
+  project numeric outcome contexts before negation, and both Go runtimes avoid
+  double rounding. Raw-i32 and fused-return bytecode honor those checked facts.
+  Unannotated mixed branches preserve the §8.1.1 union; typed conversions stage
+  separately from destinations. No AST/grammar/spec/stdlib changes.
+- Compiler 9b0c8830 passes 265/373 selected and 301/373 canonical. All 372 earlier
+  inputs and pass sets are preserved. Full strict Go packages and JVM short,
+  checker/vet, final 17-case fixture and matching rebuild pass. Native AOT
+  retains a temporary-field addressability failure; the root wrapper retains
+  its historical ledger failure. 47 canonical compile failures remain.
+- New weighted dynamic float pilot: 1.377947x native Go; 200 excluded warmups,
+  100 timed samples, five cohorts, all 3,000 checksums match. Earlier unweighted
+  draft evidence stays separate. No aggregate 44-workload or universal pass.
+- Next: general runtime/ABI coverage and measured costs. Full v12 and 1.02 are
+  incomplete. Handoff: `v12/design/graalvm-float-literal-contexts.md`.
+
+## 2026-10-27 — JVM nested outcome patterns and conservative catchall facts
+
+- Match logical nil/Error/payload alternatives through nested JVM outcome
+  carriers. Typed optional/union conversions use planned slots; whole nominal
+  unions retain their carrier. Array/struct patterns and residual bindings use
+  normalized alternatives without adding container-name rules.
+- The shared checker narrows a catchall only after complete unguarded domains
+  are excluded. Add positive/guarded-negative checks and shared exec fixture
+  05_10_nested_outcome_patterns. Full strict Go packages pass in both modes;
+  JVM short/checker/vet and matching rebuild pass. No AST/spec/grammar change.
+- Compiler bd03b4b2 passes 263/372 selected and 299/372 canonical. Prior 371
+  inputs are unchanged. The corrected root retains a known future scheduling
+  mismatch; its raw comparison assertion is preserved. Go AOT rejects the new
+  nested optional parameter shape; the root wrapper retains its ledger failure.
+- Fresh await windows are 0.995325x and 1.033310x Go (one misses). Outcome
+  conversion/String/handoff miss at 1.710580x/1.910342x/1.850469x; roundtrip/yield
+  pass. Every one of 45,000 warmup and 157,500 timed checksums matches. Paired
+  spawn parent/raw-source JARs are byte-identical, so their timing differences
+  are not a source-change speed claim. No aggregate or universal pass is claimed.
+- Continue remaining runtime/ABI coverage and profile measured misses. Full
+  v12 and the 1.02 goal remain incomplete. Handoff:
+  `v12/design/graalvm-nested-outcome-patterns.md`.
+
+## 2026-10-27 — JVM canonical await readiness and channel storage
+
+- Publish buffered readiness without taking the commit lock, remove nested
+  channel locking and unnecessary cursor increments, and queue primitive
+  integer/char payloads in shared typed rings. Native rendezvous, cancellation,
+  nil/reference payloads, buffer growth and concurrent delivery retain coverage.
+- Canonical Await imports now load normally. Fix immutable iterator-result
+  storage identity across packages and transfer the compiler's private arm
+  snapshot without another copy. Runtime callers retain defensive copying.
+- Compiler `22ebf2fd...` passes JVM short/vet and a matching rebuild. Fresh
+  conformance is 262/371 selected and 298/371 canonical; corrected-root 299
+  includes a scheduling-dependent match. The stable additional match corrects
+  omitted stderr assertions in the checker; it adds no runtime capability.
+- Await passes two long warmed windows at 1.002014x and 0.980299x Go. Fresh
+  roundtrip/yield pass; handoff remains 1.753368x. Retain all samples and rejected
+  experiments. The earlier 4.021938x await figure used a prototype import lane;
+  it is not canonical API evidence. No aggregate 43-workload score is claimed.
+- Full v12 and universal 1.02 remain incomplete. Next: nested outcome patterns,
+  canonical compile failures and dynamic ABI coverage. Handoff:
+  `v12/design/graalvm-await-readiness.md`.
+
+## 2026-10-26 — JVM typed await protocol and native rendezvous
+
+- Added typed captured callbacks, ordinary Awaitable implementation adapters,
+  collected arrays/iterables, native first-class arms and atomic unbuffered
+  selection with cancellation cleanup. Canonical kernel hooks, constructor
+  identity, dynamic helper sharing and runtime cache reuse have coverage.
+- Corrected await operand precedence in grammar/corpus, preserving the AST
+  contract; added general non-nil facts after terminating guards and module
+  channel initializer context. Strict Go interpreter packages, JVM short/vet
+  and parser checks pass. Go AOT retains its Array Awaitable context failure;
+  the root wrapper retains its historical-ledger failure.
+- Current compiler SHA starts `333dea38`; selected conformance is 261/371 and
+  canonical 297/371, with all 370 preceding inputs/passes preserved. The second
+  canonical root's single-run 298 includes a scheduling-dependent output match.
+- Four isolated 200/100/five-cohort workloads pass two: await misses at
+  4.021938x native Go, handoff at 1.628075x; roundtrip and yield pass. All 11,000
+  warmup and 5,500 timed checksums match. No aggregate 43-row score, exact
+  virtual-thread allocation count or handoff gain is established. Profiling
+  points to repeated channel locks, cursor updates and boxed payloads.
+- Continue channel/selection optimization and remaining v12 coverage. Full
+  v12 and universal 1.02 remain unmet. Handoff: `v12/design/graalvm-await-protocol.md`.
 
 # 2026-07-26 — Largest compiled-miss owner intersection closed (v12)
 
@@ -57939,3 +63206,1840 @@
   changing the ABI, or weakening public isolation.
 - Record:
   `v12/docs/perf-baselines/2026-08-18-semantic-bytecode-predecoded-struct-literal-metadata-retained.{md,json}`.
+
+## 2026-09-13 - Semantic newStruct owned cell carrier retained
+
+- Inventoried 1,148,691 `newStruct` constructions in channel (442,447 width
+  two), document (413,632 width two and 1,028 width three), and sensor
+  (1,280 / 282,368 / 7,936 of widths one, two, and six). Width-three and
+  width-six carry append spare capacity. Sensor static-Array literals bypass
+  `newStruct`.
+- The model proves public `SetCells` isolation, owned carrier identity,
+  validation and materialization failure, roots, collection, and cache
+  reload. Setter allocations fall from 1.00 to 0.00.
+- Retained one general rule: `newStruct` publishes its private field carrier
+  through existing `setCellsOwned`. Public `SetCells` is unchanged.
+- A quiet second seven-application A/B verifies all 70 timed processes.
+  Wall-clock is at the 10 ms floor (geometric +0.551%, governing 8/15).
+  Candidate profiles show `cloneCells` gone under `newStruct`. Remaining
+  backing-array allocation is required live state.
+- Focused guards, semanticruntime, semanticabi, programlower, and `cmd/able`
+  pass. The 50,875,960-byte CLI hashes to `fa04fbf8…`; semanticruntime
+  imports neither legacy package; all touched files stay below 1,000 lines.
+- Next do not reopen `NewFields`, heap slots, or the remaining backing array
+  as redundant copies. `Executor.runFrame` is the shared CPU owner.
+- Record:
+  `v12/docs/perf-baselines/2026-09-13-semantic-bytecode-newstruct-owned-carrier-retained.{md,json}`.
+
+## 2026-09-14 - Semantic runFrame dispatch frontier is a no-go
+
+- Census of channel, document, and sensor counted 47.74M / 52.30M / 57.44M
+  instructions. Remaining `runFrame` composite argument literals executed
+  zero times; pooled `OpInvoke` ran 7.59M / 8.14M / 9.14M times.
+- Shared volume is MoveValue, Invoke, LoadConst, Branch, BinaryValue,
+  GetMemberValue, and retained pattern matching. Those are closed
+  frame/register or member routes, required arithmetic/Array work, or
+  already-retained buffers and plans.
+- Retained no production or test code. `NewFields`, heap slots, and the
+  `newStruct` backing array stay required live storage.
+- Next do not implement another copy or frame-buffer reuse without a new
+  three-unlike-program redundant leaf. A runFrame representation change
+  needs a checked invalidation of the closed frame/register route.
+- Record:
+  `v12/docs/perf-baselines/2026-09-14-semantic-bytecode-runframe-dispatch-frontier-no-go.{md,json}`.
+
+## 2026-09-14 - Semantic runFrame instruction pointer fetch retained
+
+- `executableInstruction` is 256 bytes. Copying it on every opcode was
+  dispatch fetch, not a typed-register ABI. The model is 0 allocations either
+  way and about 6.0-10.9 µs to 1.5-3.0 µs per 1024-opcode consume.
+- Retained `instruction := &code.instructions[pc]`. The compiled image stays
+  frozen. `store` / `refreshBindings` / typed registers were not reopened.
+- Five alternating A/B pairs across seven applications all verify. All 35
+  pairs win. Geometric improvement is 9.471% (channel -10.44%, document
+  -13.05%, sensor -9.23%). The 50,876,280-byte CLI hashes to `a3bd68fb…`.
+- Channel `runFrame` flat is 22.40% versus 29.90% on the prior binary.
+  Focused guards, semanticruntime, semanticabi, programlower, and `cmd/able`
+  pass. No compiler, ABI, stdlib, legacy, or WASM change.
+- Next do not reopen register store/bindings. Inventory remaining fetch
+  copies (`callDispatch` by value) and Sensor memmove.
+- Record:
+  `v12/docs/perf-baselines/2026-09-14-semantic-bytecode-runframe-instruction-pointer-fetch-retained.{md,json}`.
+
+## 2026-09-14 - Semantic callDispatch pointer fetch retained
+
+- Governing apps copy 72-byte `callDispatch` on 7.59M / 8.14M / 9.14M
+  `OpInvoke`s. `invoke` only reads the record. The model is 0 allocations
+  either way and about 2.76-2.86 µs to 1.27-1.32 µs per 1024-dispatch consume.
+- Retained `invoke(*callDispatch, ...)`. Frozen image is not mutated.
+  `store` / `refreshBindings` were not reopened.
+- A quiet second seven-application A/B verifies all 70 timed processes.
+  Channel -1.64% (4/5), document -1.64% (5/5), sensor -0.54% (4/5).
+  Geometric +0.589%. The 50,876,392-byte CLI hashes to `0bea9660…`.
+- Sensor `memmove` remains 510 ms via `newArrayFrom` / `Collect`. Focused
+  guards, semanticruntime, semanticabi, programlower, and `cmd/able` pass.
+- Next inventory Array/GC copies as redundant versus required. Do not treat
+  that memmove as dispatch fetch.
+- Record:
+  `v12/docs/perf-baselines/2026-09-14-semantic-bytecode-call-dispatch-pointer-fetch-retained.{md,json}`.
+
+## 2026-09-14 - Semantic Array/GC copy frontier is a no-go
+
+- Constructor builtins `array_new` / `with_capacity` / `array_write` run only
+  in Sensor (8,192 / 49,153 / 216,323). Channel and Document only read/size.
+- Cache-hit `memmove` is 100 ms on Channel (`HostRegistry.Update`), 20 ms on
+  Document, and 490 ms on Sensor (`newArrayFrom` → `Collect` → `insertFree`).
+  No three-app redundant clone. `newArrayFrom` already owned-publishes;
+  `cloneCells` is below the allocation floor.
+- Retained no production or test code. Fetch-class value copies stay closed.
+- Next stop fetch-class and Array/GC copy-removal. Do not reopen
+  store/bindings without a register-ABI invalidation.
+- Record:
+  `v12/docs/perf-baselines/2026-09-14-semantic-bytecode-array-gc-copy-frontier-no-go.{md,json}`.
+
+## 2026-09-14 - Semantic empty binding-refresh skip retained
+
+- Occupancy census: 7.59M / 8.14M / 9.14M `refreshBindings` calls. Channel and
+  Sensor are 100% empty; Document is 99.975% empty (2,052 live closure
+  slots). Combined wasted scans are 560 million zero slots.
+- Retained occupancy skip: `liveBindings == 0` returns immediately. Live
+  captures still reload through `loadBinding`. `store` is unchanged. This is
+  not a typed-register ABI.
+- Five alternating A/B pairs across seven applications all verify. All 15
+  governing pairs win. Geometric +4.521%. The 50,876,896-byte CLI hashes to
+  `b1171d49…`. Candidate profiles put `refreshBindings` at 10 ms or below
+  the floor.
+- Next do not reopen `store` / typed registers. Remaining CPU is `runFrame`
+  opcode work and O(1) `store`.
+- Record:
+  `v12/docs/perf-baselines/2026-09-14-semantic-bytecode-empty-binding-refresh-skip-retained.{md,json}`.
+
+## 2026-09-14 - Semantic post-occupancy owner frontier is a no-go
+
+- Cache-hit CPU profiles of Channel, Document, and Sensor after occupancy
+  skip intersect on `runFrame` opcode bodies, O(1) `store`, pooled
+  `loadArguments`, matching, `integerKind`, and pool `memclr`.
+- None is a new three-unlike-program redundant leaf. Extending occupancy to
+  `store`, skipping `releaseFrame` clear, fusing `MoveValue`, or passing
+  register indexes into invoke would reopen closed store/register-ABI routes.
+- Retained no production or test code.
+- Next do not continue fetch, occupancy-skip, or Array/GC copy-removal. A
+  later tranche needs a genuinely new owner class or a checked invalidation
+  outside the closed experiments.
+- Record:
+  `v12/docs/perf-baselines/2026-09-14-semantic-bytecode-post-occupancy-owner-frontier-no-go.{md,json}`.
+
+## 2026-09-14 - Semantic MoveValue image-shape coalescing is a no-go
+
+- Unique-read same-type last-use `MoveValue` copies exist in Channel,
+  Document, and Sensor (225 / 240 / 257 of 825 / 876 / 917). Shared producers
+  are Invoke and BinaryValue. This is lowering dest retarget, not a typed
+  register ABI.
+- A linear-only coalescer treated loop back-edges as dead and unbounded-
+  allocated on Channel. The unique-read model is 0 allocations and about
+  1.88-1.99 µs to 1.41-1.49 µs per 1024 extra copies.
+- Seven-application A/B verifies all 70 timed processes. Governing pair wins
+  are 7/15. Geometric +0.795%. Document and Sensor means got worse.
+- Retained no production lowering change. Occupancy-skip CLI `b1171d49…`
+  remains current. Census test kept as inventory.
+- Next do not reopen MoveValue fusion or producer-dest coalescing.
+- Record:
+  `v12/docs/perf-baselines/2026-09-14-semantic-bytecode-movevalue-image-shape-no-go.{md,json}`.
+
+## 2026-10-23 - Cursor and Grok handoffs reconstructed
+
+- Recovered Cursor's October 16-19 GraalVM compiler conversation. Its final
+  change adds method placeholders; the conversation ends on a usage limit.
+- Identified Grok's September 14 Able session in surviving process logs and
+  matched it to the semantic-bytecode handoff. Its full saved conversation
+  is unavailable locally.
+- Preserved all existing source changes. Documented the untracked JVM
+  compiler, stale roadmap, remaining numeric/conformance/performance gaps,
+  and recommended resumption in
+  `v12/design/2026-10-23-agent-handoff-reconstruction.md`.
+- Focused placeholder/rejection tests pass in 2.322s; the full
+  `go test -count=1 -timeout 60s ./cmd/ablegraal` package passes in 53.992s.
+  No runtime implementation, fixture, spec, or historical evidence changed.
+
+## 2026-10-23 - GraalVM mission selected; typed dynamic linking retained
+
+- Made the maintainer's GraalVM/JIT direction authoritative: complete v12
+  semantics and native-Go-level performance for static and runtime-defined
+  code. Archived the old bytecode-only roadmap without changing its evidence.
+- Replaced reflective hot dynamic calls with primitive `invokedynamic`
+  targets and synchronized relinking. Shared the dynamic registry across
+  generated loaders; covered missing/redefined symbols, changed shapes,
+  failed compilation, thread publication, and dynamic-to-dynamic calls.
+- Fixed the inherited Euclidean operand-stack crash exposed by `xs[n % 4]`.
+  Split the oversized JVM test source, preserving all existing cases. Every
+  JVM compiler Go/Java file is below 1,000 lines.
+- Three warmed pilot kernels verify and improve 16.29x / 5.85x / 4.89x over
+  the corrected reflection baseline. Arithmetic is approximately native Go;
+  array remains 5.84x Go with 48 bytes allocated per iteration. These are
+  single-process kernel results, not application-wide parity evidence.
+- Bounded short/runtime and full Go-parity groups pass in 9.453s and 53.354s.
+  The full wrapper reproduces the pre-existing static-boundary census/hash
+  mismatch. Historical measurements were preserved.
+- Next complete the v12 coverage inventory and representative application
+  comparisons, then select general primitive/boundary and allocation work.
+  Architecture: `v12/design/graalvm-implementation-plan.md`; evidence:
+  `v12/docs/perf-baselines/2026-10-23-graal-dynamic-link-pilot.{md,json}`.
+
+## 2026-10-23 - Graal local arrays and helper reuse retained
+
+- Added a conservative non-escape/use proof for function-local array literals.
+  Eligible elements use typed JVM locals, constant indexes use direct loads,
+  and runtime indexes use checked balanced selection. Escaping/captured,
+  aliased, resized, reassigned, compound-use, and over-budget arrays retain
+  ordinary storage. Nominal elements keep their reference identity.
+- Cached immutable Java runtime helpers across compiler processes with
+  source/toolchain/options identity, integrity checks, atomic publication,
+  and rebuild/uncached behavior on corrupt/unavailable entries. Installed JDK
+  identity avoids a JVM launch on cache lookup; user definitions stay fresh.
+- Corrected plain indexed and field assignment to evaluate RHS before the
+  receiver/index, as specified in section 5.3. Covered side effects and a RHS
+  that replaces its target binding.
+- Five independent alternating cohorts verify all 450 timed and 450 warmup
+  results. Four array kernels allocate 0 bytes/iteration and improve
+  3.70x / 1.43x / 2.52x / 1.45x, with all 20 process pairs winning. They still
+  take 1.16-1.84x native Go time. Runtime definition after helper-cache priming
+  falls from about 1.03s to 67-73ms; the initial cache miss remains separate.
+- Short JVM tests pass in 9.581s; full Go-output/array parity passes in 50.758s.
+  Vet and whitespace checks pass; source files remain below 1,000 lines.
+  The full wrapper reproduces the inherited census/frontier hash mismatch.
+- Next expand representative application and v12 coverage, and profile the
+  residual wider-array selection/code-generation cost. Architecture:
+  `v12/design/graalvm-local-array-scalar-replacement.md`; final evidence:
+  `v12/docs/perf-baselines/2026-10-23-graal-array-and-cache-quiet-cohorts.{md,json}`.
+
+## 2026-10-23 - JVM numeric conformance and wider local arrays
+
+- Made full v12 semantics and warmed runtime <=1.02 times native Go explicit
+  joint completion gates. The implementation remains incomplete.
+- Added primitive JVM f32/f64 carriers throughout arithmetic, calls, fields,
+  arrays, captures, outcomes, and function interfaces. Integer `/` now yields
+  f64; zero division and NaN comparisons follow the spec. Added width-aware
+  integers through 64 bits, the i32 literal default, exact arithmetic,
+  bit-pattern integer casts, checked float casts, and integer intrinsics.
+- Fixed comparison stack prefixes, arithmetic scratch initialization across
+  branch/loop joins, and rescue conversion of JVM exact-arithmetic overflow.
+- Published explicit Able signature metadata with dynamic artifacts. Narrow
+  and unsigned integer definitions cannot impersonate i64 through identical
+  JVM long descriptors; compatible redefinition restores failed call sites.
+  Generated/private/imported helper methods are excluded from publication.
+  Unsupported non-i64 spawn signatures fail explicitly.
+- Added an executable exec-corpus/spec-heading inventory: 40/286 fixtures pass
+  (initial audit: 13). Remaining: 223 compile failures, 12 observable mismatches,
+  10 unverified diagnostic cases, one unverified setup case. All 227 numbered
+  spec headings still require normative coverage review.
+- Retained cardinality-based local-array dispatch: comparisons for small
+  arrays, tableswitch for wider arrays, and packed bits for 16–64 booleans,
+  under the existing complete escape/use proof. Rejected switches everywhere.
+- Five alternating cohorts verify 1,350 timed and 1,350 warmup results across
+  nine kernels and three implementations. Wider numeric/bool/reference kernels
+  improve 1.115x / 2.541x / 1.093x. Seven of nine rows still exceed 1.02x Go;
+  their ratios span 1.147–1.668. This is kernel evidence, not application parity.
+- Short JVM tests pass in 14.096s; Go-output/array parity passes in 55.158s,
+  with one explicit unavailable Go error-message oracle. The corresponding
+  Graal spec-output test remains active. Vet passes; all changed JVM Go/Java
+  files are below 1,000 lines. Additional tests exercise every switched index,
+  all 64 packed bits, initializer order, large bounds, and ABI collisions.
+- The full repository wrapper still fails the inherited frontier hash census;
+  historical evidence and unrelated dirty changes were preserved.
+- Next close 128-bit/contextual typing, typed DivMod/unsigned arithmetic,
+  truthiness, assignment/control-flow values, complete dynamic interchange,
+  stdlib/kernel/concurrency/host/tooling, and source diagnostics. Profile
+  remaining float conversion checks and array selection before optimizing.
+- Design: `v12/design/graalvm-numeric-conformance.md`; final evidence:
+  `v12/docs/perf-baselines/2026-10-23-graal-numeric-array-final-cohorts.{md,json}`
+  and `2026-10-23-graal-verified-conformance.json` in the same directory.
+
+
+## 2026-10-23 - JVM lexical/value conformance and scalar forwarding
+
+- Retained compile-time lexical identities/scopes, idempotent scanning, and
+  canonical-AST capture discovery. Captured for/match bindings get fresh
+  cells per iteration/evaluation; nested lambdas reserve distinct methods.
+- Added void/nil value carriers, truthiness and operand-returning logic,
+  anonymous result joins, assignment values, independent compound-address
+  temporaries, and atomic RHS-or-Error destructuring. General flow/cleanup
+  and definite assignment after failed new pattern bindings remain open.
+- Added top-level return and local-lambda inference using canonical callable
+  facts, preserving signatures through declaration collection. Package type
+  contexts, union imports/identities, recursive nominal reservation, and
+  dependency-main handling have focused tests. Growing recursive layouts
+  reject explicitly instead of exhausting the Go stack.
+- Added source positions/caller notes through JVM metadata and cold error
+  reporting, including dynamically compiled artifacts. Runtime helper cache
+  validation covers the diagnostic helper; no hot location probe was added.
+- Added conservative scalar-array store/read forwarding. It retains the
+  original write/bounds checks and rejects mutable/captured index parameters,
+  calls, unknown effects, intervening writes, and deferred/control flow.
+- Final corpus: 86/286 passes (was 40), with no prior-pass regressions;
+  188 compile failures, one output mismatch, ten unverified diagnostics,
+  and one unverified setup case remain. All 227 spec headings still need
+  normative review. The ensure-error manifest expects no stderr despite
+  spec 15.3; its mismatch remains recorded. No fixtures/spec were weakened.
+- Final short JVM suite passes in 12.650s; native Go comparisons pass in
+  50.162s with two explicit unavailable oracles: Go omits a Euclidean error
+  message and raises failed statement destructuring. Both have independent
+  active Graal spec-output tests. Vet passes; all JVM Go/Java files are
+  below 1,000 lines. The repository wrapper still fails the inherited
+  frontier hash census; unrelated dirty work/history remain untouched.
+- Five independent alternating cohorts verify 1,350 warmup and 1,350 timed
+  results across nine kernels and three implementations. Boolean kernels
+  improve 1.622x / 1.829x against the forwarding-disabled control and reach
+  0.807x / 0.675x native Go time. Wider integer arrays improve 1.072x.
+  Five rows still miss <=1.02x Go (ratios 1.161-1.587). This is bounded
+  kernel evidence, not full-language or representative application parity.
+- Full v12 and native Go performance gates remain unmet. Next implement
+  module initialization/storage and shared dependency/search-path resolution,
+  declaration graphs, full contextual/flow typing and numeric rules, complete
+  dynamic values/nominal interchange, scheduler/kernel/stdlib/IO/host/tooling,
+  and representative workloads. Profile remaining array/float costs.
+- Design/handoff: v12/design/graalvm-lexical-values-conformance.md. Final raw evidence and source manifest:
+  v12/docs/perf-baselines/2026-10-23-graal-lexical-values-verified-conformance.json,
+  v12/docs/perf-baselines/2026-10-23-graal-lexical-values-final-cohorts.{json,md}, and
+  v12/docs/perf-baselines/2026-10-23-graal-lexical-values-verified-source-manifest.json. Immutable compiler:
+  /var/tmp/ablegraal-v12-lexical-values-verified.
+
+## 2026-10-23 — JVM module/declaration contexts and measured float conversion
+
+- Added typed JVM module fields, once-only dependency-ordered initialization,
+  global closure reads, shared imported values, and read-only imported bindings.
+  Initialization runs outside JVM class initialization, inside entry diagnostics,
+  and before dynamic publication. Undefined reads raise an Able Error.
+- Linked imports before collecting local signatures; reserved forward/recursive
+  nominal layouts; retained defining-package contexts for aliases and generic
+  templates. Package identity encoding avoids dot/underscore collisions.
+  Typed specialization keys preserve integer widths/signedness and floats.
+- Corrected missing-else values to nil and preserved distinct numeric types at
+  branch joins, per spec 8.1.1/8.1.2. Fixed captured-future initialization and
+  checked/saturating i64 interpolation crashes with regression tests.
+- Added a float-to-i64 magnitude check with explicit exceptional boundaries.
+  12,372 deterministic JVM conversion checks pass. Five paired cohorts retain
+  a 1.0498x improvement; the float kernel still takes 1.3998x native Go time.
+- Final corpus: 93/286 passes (was 86), no preceding-pass regressions, no compiler
+  panics; 177 compile failures, one output mismatch, ten unverified diagnostics,
+  and five unverified setup cases remain. All 227 spec headings still require
+  integrated normative coverage review. No fixtures/spec expectations changed.
+- Full short JVM suite passes in 15.531s; native Go comparison groups pass in
+  50.959s and 3.570s, preserving the two previously unavailable error oracles.
+  A further attempted oracle found that the Go compiler drops module Array
+  indexed mutation; the JVM spec-output test remains active and that case is
+  not claimed as passing Go-compiler parity. Vet passes; files stay below 1,000
+  lines. Repository wrapper still fails the inherited frontier hash census.
+- Final benchmarks verify 1,800 warmup and 1,800 timed results over five cohorts,
+  nine kernels, and four implementations. Five rows still miss <=1.02 native
+  Go time (1.161-1.578x). Full v12 and representative application speed remain
+  incomplete. Preserve the raw per-row misses and independent checksums.
+- Next share CLI dependency/search-path resolution (Graal still constructs
+  NewLoader(nil)), finish declaration/flow/contextual typing and numeric rules,
+  dynamic values/nominal interchange, scheduler/kernel/stdlib/IO/host/tooling,
+  and representative application comparisons. Profile residual array/float cost.
+- Design/handoff: v12/design/graalvm-modules-conformance.md. Evidence:
+  v12/docs/perf-baselines/2026-10-23-graal-modules-{conformance.json,
+  conformance-delta.json,cohorts.json,cohorts.md,source-manifest.json,
+  float-control.patch}. Immutable compiler:
+  /var/tmp/ablegraal-v12-modules-final-verified; cast control:
+  /var/tmp/ablegraal-v12-modules-final-control. Source snapshot:
+  /var/tmp/able-graal-modules-final-source.
+
+
+## 2026-10-24 — Shared JVM source resolution and task scheduling
+
+- Extracted CLI manifest/lock/override/cache/environment selection and embedded
+  kernel assets into internal/moduleenv. JVM file compilation now shares that
+  policy, including standalone-file collision checks and pinned atomic stdlib
+  installation. Fixed stdlib candidate/entry-root classification; explicit
+  kernel imports still load source and expose unsupported lowering.
+- Added shared task context and native future yield/cancel/flush/pending helpers,
+  preserving helper shadowing, outside-task FutureError, original memoized task
+  failures, and implicit value inference. Generic Future result/status/value,
+  await, kernel, and stdlib coverage remain incomplete.
+- Retained virtual entry execution with invalidatable loop-backedge polling.
+  Both busy-worker and busy-entry cases pass with one carrier; the prior virtual
+  compiler times out. Eager evaluation requires a closed, pure, bounded call
+  graph: no captures, globals, loops, recursion, context/effects, or nominal
+  dispatch. Added expanded-cost rejection, repeated-failure and cancellation
+  tests. Rejected a direct-counter-only implementation and both queued executor
+  candidates; retained every measured miss and outlier.
+- Exec corpus: 94/286 passes, up from 93, no regressions or compiler panics;
+  176 compile errors, one mismatch, ten unverified diagnostics, five unverified
+  setup cases. Full v12 and all 227 spec-heading audits remain incomplete.
+  Reproduced a shared parser bug for spawn looped(1)/looping(1); xloop(1) works.
+- Final JVM short suite passes in 20.045s; vet passes. Shared path/driver/CLI
+  tests and Go reference exec fixtures pass. Native comparison groups passed
+  before the final polling/eager changes (46.546s, 23.556s, 3.158s); exact final
+  expected-output checks remain in the short suite. The three previously
+  unavailable native error/pattern/module-array oracles remain visible.
+- Broad Go short validation remains incomplete: inherited feature-count
+  assertion 23 vs 21, aggregate compiler six-minute timeout (interrupted test
+  passes alone), and repository wrapper frontier hash mismatch. No evidence
+  was rewritten to hide these failures; pre-existing semanticruntime edits
+  remain untouched.
+- Five final cohorts retain 2,200 warmups and 2,200 timed checksums over eleven
+  rows/four implementations. Six rows miss <=1.02 native Go time (1.152-5.811x).
+  Pure bounded tasks reach 0.247x Go; actual yielding tasks remain 5.811x.
+  Virtual-thread allocation data is unavailable (-1/null), not zero. Full
+  representative application performance remains unestablished.
+- Handoff: v12/design/graalvm-resolution-scheduler.md. Evidence prefix:
+  v12/docs/perf-baselines/2026-10-24-graal-resolution-scheduler-. Immutable
+  compiler: /var/tmp/ablegraal-v12-resolution-scheduler-verified; source snapshot:
+  /var/tmp/able-graal-resolution-scheduler-source. Source manifest records all
+  build inputs, artifact identities, controls, checks, and remaining failures.
+- Next: repair the shared keyword-prefix grammar case, complete Future and
+  kernel/stdlib semantics, declaration/flow/contextual typing, numeric/dynamic
+  value boundaries, IO/host/tooling, then verified application comparisons.
+
+
+## 2026-10-24 — Unicode identifiers and source/JVM encoding
+
+- Fixed shared lexer keyword-prefix splitting and implemented §6.9 Unicode
+  letter/Nl/decimal-digit identifier categories. Added grammar cases before
+  canonical AST assertions. Reject malformed source UTF-8 and leading BOMs;
+  preserve U+FEFF inside string data. Regenerated tree-sitter assets and forced
+  Go parser relinking through the repository cache.
+- JVM metadata now uses the existing modified UTF-8 encoder, fixing rejected
+  supplementary method/field names. Fixed the reference Go compiler's
+  first-byte capitalization of multibyte exported names by using the first
+  rune. Unicode JVM/native output agrees with explicit Future.value() calls.
+- Added exec/06_09_unicode_identifiers_encoding and its coverage-index entry.
+  The shared full interpreter suite passes in 74.088s, parser tests pass,
+  final JVM short suite passes in 19.615s, native Unicode comparison passes
+  in 0.813s, and vet passes. The active grammar corpus has 32 passes; two
+  blanket-keyword negative cases and one corresponding Go test remain held.
+- Corpus is 95/287: the new fixture passes and all preceding 94 passes remain
+  green. Remaining results: 176 compile errors, one mismatch, ten unverified
+  diagnostics, five unverified setup cases. No full-spec claim follows.
+- Five cohorts retain 1,100 warmups and 1,100 samples over eleven rows and two
+  implementations. Six rows miss <=1.02 native Go time (1.156-5.795x). Pure
+  bounded tasks take 0.239x Go; actual yielding tasks take 5.795x. Prior
+  measurements were not relabeled after an artifact-equivalence attempt
+  failed to prove identical JARs; final measurements use the final binary.
+- Asked the maintainer to resolve §6.9's blanket keyword ban versus §14.2's
+  required Regex.match and canonical process.spawn. Existing APIs remain;
+  blanket restriction and fixture rename were reverted. No answer is assumed
+  from elapsed time. This is recorded as an unresolved specification decision.
+- Further Future context gaps remain visible: JVM print(handle) evaluates it,
+  native Go prints <future>, and native Go typed i64 assignment of a Future
+  fails. Generic result/status/value and await semantics remain incomplete.
+- Handoff: v12/design/graalvm-identifiers-encoding.md; evidence prefix:
+  v12/docs/perf-baselines/2026-10-24-graal-identifiers-encoding-. Immutable
+  compiler: /var/tmp/ablegraal-v12-identifiers-encoding-verified; snapshot:
+  /var/tmp/able-graal-identifiers-encoding-source. Prior root-wrapper and
+  broad-suite failures remain documented and unmodified.
+- Next resolve keyword policy, complete the Future and general kernel/interface
+  contracts, remaining declaration/flow/numeric/dynamic/host/tooling surfaces,
+  and verified application comparisons. Full v12 and <=1.02 gates remain open.
+
+
+## 2026-10-25 — JVM generators, iteration and measured limits
+
+- Added lazy typed generators with callback suspension, live captures, stop,
+  return, error/close cleanup, reentrancy, source call chains and Future context.
+  Ordinary Iterator/Iterable defaults and protocol loops use shared nominal
+  machinery. Linear continuations and proven private-loop fusion avoid some
+  suspension overhead. Array element writes now emit shared interface coercion.
+- Suspended Go reference generators now finish ensure before public close
+  returns. Added a shared callback/capture/cleanup fixture and strict/race checks.
+  Corpus: 168/313, preserving all prior 312 inputs and 163 passes; 124 compile
+  failures, four mismatches, ten diagnostic and seven setup cases remain.
+  All 227 numbered spec headings still require normative review.
+- Five alternating cohorts retain 3,700 warmup and 3,700 timed checksums.
+  13/24 rows meet 1.02. Linear generators take 70.71827x native Go; callbacks
+  take 564.68236x. Fusion improves the linear kernel about 67x over stackful
+  execution but does not approach the target. Old rows use frozen Go sources;
+  the earlier 14/24 result with changed Go dispatch layout remains provisional.
+- JVM short tests and vet pass; both full Go reference modes pass. The wrapper's
+  existing evidence-ledger assertion and broad admission-count failure remain.
+  An unchanged feasibility timing assertion failed during the sweep and passed
+  in isolation; both results are retained. A platform allocation diagnostic
+  reports zero fused bytes versus 728 bytes per direct-only generator.
+- Compiler: /var/tmp/ablegraal-v12-generators-final1, SHA-256
+  998767cc51107a57c97ed904389e68736edd8ce016bfa8f8a32cab32708b5755.
+  Snapshot: /var/tmp/able-graal-generators-final-source. Exact overlay controls
+  reproduce independently. Handoff: v12/design/graalvm-generators-and-iteration.md.
+  Evidence prefix: v12/docs/perf-baselines/2026-10-25-graal-generators-.
+- Next: efficient non-linear/callback suspension, checked-code/dispatch costs,
+  inherited iterator protocols and selected stdlib declaration/pin barriers;
+  continue remaining v12 dynamic/kernel/host/tooling coverage and application
+  comparisons. Neither full v12 nor the universal 1.02 requirement is achieved.
+
+
+## 2026-10-25 — JVM control results, unit syntax and static yield callbacks
+
+- Fixed loop/breakpoint function tails, bare nil breaks, while result joins,
+  bottom loops and cleanup-preserving nonlocal exits. Added specified void
+  values/patterns through existing canonical AST nodes; no schema/spec change.
+  Grammar coverage preceded mapping. Unit comparisons preserve nil distinction.
+- Proven small static linear callback helpers expand before generator
+  continuation/fusion planning. Typed arguments evaluate once in order, fresh
+  bindings preserve hygiene and synthetic calls retain logical source chains.
+  Escaping/control-flow/cleanup helpers retain general suspension. A regression
+  test prevents an empty unit sibling from resetting a rejected proof.
+- Corpus: 174/316, preserving all previous 313 inputs and 168 passes; 121 compile
+  failures, four mismatches, ten diagnostic and seven setup cases remain.
+  Three old failures and three new shared fixtures pass. Both full Go reference
+  modes, strict new fixtures, JVM/parser suites and vet pass. The root wrapper's
+  evidence-ledger assertion and broad admission-count failure remain retained.
+- Corrected insufficient warmup: ten calls left compilation in the first timed
+  generator sample, including the frozen predecessor. Raw runs remain intact.
+  All 24 rows were rerun with fifty warmups, ten samples and five alternating
+  cohorts; 18,500 warmup and 3,700 timed checksums match. Separate generator and
+  future JIT traces show no Able compilation during measured samples.
+- 15/24 rows meet 1.02 native Go. Static callbacks take 0.15130x Go, about 1,889x
+  faster than the exact current disabled-expansion control. Nine rows miss,
+  including linear generators at 1.35785x Go and handoff at 1.17321x. Linear is
+  also 1.03006x the preceding JVM; retain the A/B miss. Identical linear Program
+  classes with expansion enabled/disabled do not implicate callback expansion.
+  General continuation and application parity remain open.
+- Compiler: /var/tmp/ablegraal-v12-control-flow-final2; SHA-256
+  169391f8d7f9e525811085288fde638c9285849a96b862d1081262db2113accf.
+  Production/control independently rebuild to matching hashes. Snapshot:
+  /var/tmp/able-graal-control-flow-final-source. Handoff and process lessons:
+  v12/design/graalvm-control-flow-and-unit.md. Evidence prefix:
+  v12/docs/perf-baselines/2026-10-25-graal-control-flow-.
+- Next: remaining value/typing and iterator protocol cases, canonical stdlib/pin
+  barriers, checked-code costs on the nine misses, dynamic/Awaitable/kernel/IO/
+  host/tooling coverage and application comparisons. All 227 numbered spec
+  headings need normative review. Full v12 and the universal 1.02 goal remain open.
+
+
+## 2026-10-25 — JVM interface definition contexts and verified arithmetic experiments
+
+- Imported interface bases/signatures and default bodies now retain declaration
+  scope. Generic alias implementation headers use ordinary alias substitution;
+  private helpers and same-spelled nominal names have cross-package coverage.
+  Two existing IteratorEnd pattern fixtures and one new shared fixture pass.
+- Go references expand unresolved interface aliases and substitute dependent
+  base arguments before conformance/matching. A first registration change broke
+  the persistent-map Clone identity; it was corrected and both full suites pass.
+  Failed intermediate logs remain evidence. The canonical external stdlib's
+  unsigned floor methods now construct their declared nominal result; the new
+  test passes in both Go modes. The installed source pin remains unchanged.
+- Repeated conformance: 177/317 with three executions per compiled fixture;
+  119 compile failures, four mismatches, ten diagnostic and seven setup cases
+  remain. All preceding 316 inputs and 174 passes are preserved. A transient
+  single-run future pass is excluded by repeated checking. Spec/schema unchanged;
+  all 227 numbered spec headings still require normative review.
+- Positive power-of-two remainder uses primitive masking, preserving operand
+  checks/effects. A mathematically proven counter increment experiment improved
+  folds/overloads/pipes but regressed array 4.64%, UFCS 13.93% and partial calls
+  2.65%. It was withdrawn. Exact overlays reconstruct both experimental binaries;
+  production counters keep overflow checks, and all measured rows remain visible.
+- Five alternating cohorts, fifty warmups and ten samples retain 24,000 warmup
+  and 4,800 timed checksums. 14/24 meet 1.02; ten miss. Pipe calls have unchanged
+  Program bytecode and cross the narrow timing threshold from the prior run.
+  Spawn_yield/union_payload A/B misses remain. No application/native parity claim.
+  Generator/future JIT traces show no Able compilation during measured samples.
+- Current JVM suite passes 30.592s; full reference commands pass 151.101s and
+  93.501s; strict new fixture, canonical numeric tests and vet pass. Broad
+  candidate checks retain existing admission and lazy-result timing failures;
+  isolated timing passes 0.717s. The root evidence ledger remains failing.
+- Compiler: /var/tmp/ablegraal-v12-contracts-final2; SHA-256
+  9a7f00f5df41fdeb94fde2b0085986f114d05ce9c23a47c5a42aa36fc9323431.
+  Snapshot: /var/tmp/able-graal-contracts-final-source. Handoff:
+  v12/design/graalvm-interface-definition-contexts.md. Evidence prefix:
+  v12/docs/perf-baselines/2026-10-25-graal-contracts-.
+- Next: remaining declaration/context typing, iterator protocols, canonical
+  source/pin integration, dynamic/Awaitable/kernel/IO/host/tooling coverage,
+  each performance miss and representative applications. Full v12 and the
+  universal 1.02 requirement remain incomplete.
+
+
+## 2026-10-25 — JVM typed assertions and precise inferred unions
+
+- Standalone typed declarations/assignments now check runtime union, optional,
+  result and interface payloads through staged matching. Failed assertions
+  return Error, preserve existing captures and leave new bindings undefined.
+  Re-entered declarations create fresh cells for escaped iteration callbacks.
+- Both Go modes reuse their canonical typed-pattern guard in assignments,
+  including concrete interface payload extraction. The new fixture passes
+  explicitly strict checking in both modes. Undefined lookup diagnostic and
+  rescue behavior still need normative alignment; complete parity is not claimed.
+- Early generic discovery defers pending return inference instead of treating
+  its placeholder as Unit. Branch inference reuses only exact union domains,
+  selected deterministically, preventing unrelated Error variants from leaking
+  into branch types. Static numeric/character, privacy, cycle and constraint
+  controls remain at ordinary typed calls; legal refutable assertions return Error.
+- Repeated conformance: 180/318, three executions per compiled fixture. All
+  preceding 317 inputs and 177 passes are preserved. Remaining: 116 compile
+  failures, five mismatches, ten diagnostic and seven setup cases unverified.
+  Union-target interface dispatch advances to a retained runtime mismatch.
+  The full-spec text and AST schema are unchanged; all 227 headings need review.
+- Bytecode inspection caught redundant initializer entries introduced during
+  this work. Ordinary allocation is restored. The initial measured compiler
+  and its checked control independently reconstruct through exact overlays;
+  their complete warmed run and initial failed checks remain separate evidence.
+- Final five-cohort run: fifty warmups, ten samples, all 24,000 warmup and 4,800
+  timed checksums match. 14/24 meet 1.02 against frozen native Go controls; ten
+  miss. All final current/preceding JVM means are below 1.02. Five diagnostic
+  traces have no Able compilation in timed samples. The preceding native
+  scorecard also passes 14/24, with pipe_calls/union_payload exchanging status;
+  no general speed improvement or application parity is established.
+- Final JVM suite passes 31.205s; full Go reference commands pass 128.719s and
+  105.933s; strict new fixture, checked-control suite and vet pass. Candidate
+  broad checks retain only the existing admission count failure (23 versus 21).
+  The root wrapper validates 318 seeded entries then stops at its existing
+  evidence-ledger assertion. Current JVM verification passes after initializer
+  cleanup; reference sources and fixture inputs are unchanged from full checks.
+- Compiler: /var/tmp/ablegraal-v12-typed-patterns-final3; SHA-256
+  766e9abd7af60b0a11c5655beb096de22f54e3a2648360f6b66caef61406bb90.
+  Snapshot: /var/tmp/able-graal-typed-patterns-final-source. Handoff:
+  v12/design/graalvm-typed-assignments.md. Evidence prefix:
+  v12/docs/perf-baselines/2026-10-25-graal-typed-patterns-.
+- Next: nested/global/generic pattern contexts, union-target interface upcasts,
+  dynamic values/namespaces, Awaitable/kernel/stdlib/IO/host/tooling coverage,
+  every native miss and representative applications. Full v12 and the universal
+  1.02 requirement remain incomplete.
+
+
+## 2026-10-25 — JVM union-target interface dictionaries
+
+- Union members now select visible union-target implementations with exact and
+  subset specificity. Upcasts, direct/bound calls, generic slots and defaults
+  preserve the declared Self carrier; Self-changing results retain the captured
+  dictionary while exposing the concrete payload identity. Generic union targets
+  materialize once per resolved carrier. Private and static-only boundaries have
+  negative controls.
+- Repeated conformance passes 182/319, three executions per compiled fixture.
+  All preceding 318 inputs and 180 passes are preserved. The previous dispatch
+  mismatch and a new shared cross-package fixture pass. Remaining: 116 compile
+  failures, four mismatches, ten diagnostic and seven setup cases unverified.
+  The Go reference still rejects a captured interface alternative inside a union
+  target; its failed probe and separate JVM expected-output test remain explicit.
+  Spec/AST unchanged; all 227 headings still need normative coverage review.
+- Final restored JVM suite passes 31.587s, full Go reference commands pass
+  87.864s and 136.341s, and strict fixture, checked-control suite and vet pass.
+  Broad checks retain only the existing admission count (23 versus 21); the
+  root wrapper validates 319 entries then stops at its existing evidence ledger.
+- Five alternating cohorts retain 24,750 warmup and 4,950 timed checksums across
+  25 kernels, using fifty warmups and ten samples. The preceding 24 native
+  controls stay frozen. The new union kernel's concrete Go control fully inlines;
+  it misses at 1.48433x Go. Overall 14/25 meet 1.02; eleven native misses and
+  prior-JVM spawn_yield/wide-division misses remain. Six diagnostic traces have
+  no Able compilation in timed samples. No application/native parity claim.
+- Guarded integer-argument specialization passed JVM/value checks but regressed
+  floating point 8.71% and improved neither other pilot. It was withdrawn.
+  Exact overlays reproduce its measured binary; all 2,250 warmup and 450 timed
+  pilot checksums and failed intermediate checks remain separate evidence.
+- Compiler: /var/tmp/ablegraal-v12-union-views-final; SHA-256
+  c179facd9aa33cf558794376c3d03dafbfdf28ddd242e8aea9c5d862b377653e.
+  Snapshot: /var/tmp/able-graal-union-views-final-source. Handoff:
+  v12/design/graalvm-union-interface-targets.md. Evidence prefix:
+  v12/docs/perf-baselines/2026-10-25-graal-union-views-.
+- Next: union/interface composition and generic/coherence/named/static-only
+  contexts, global patterns, dynamic values/namespaces, Awaitable/kernel/stdlib/
+  IO/host/tooling, all speed misses and representative applications. Full v12
+  and the universal 1.02 requirement remain incomplete.
+
+
+## 2026-10-25 — JVM explicit named implementations
+
+- Named namespaces now support selective/renamed/wildcard/package imports,
+  privacy and collision checks. Explicit methods, statics, generic targets and
+  methods, concrete/union Self results, defaults, callable values, partial calls
+  and pipes use typed JVM adapters. Defaults keep the exact named dictionary;
+  named implementations remain excluded from implicit lookup.
+- Repeated conformance passes 183/320 with all previous 319 inputs and 182 passes
+  preserved. The old imported-default fixture now compiles and passes its focused
+  output check, while corpus setup classification remains conservative. Remaining:
+  115 compile failures, four mismatches, ten diagnostic/eight setup cases unverified.
+  Spec/AST unchanged; 227 headings still need normative review.
+- JVM and checked suites, both full Go reference suites, strict new fixture in
+  both modes and vet pass. The wrapper validates 320 seeded entries, then retains
+  its existing evidence-ledger failure. No test assertion was relaxed.
+- Five alternating cohorts with 50 warmups and ten samples retain 25,750 warmup
+  and 5,150 timed checksums. Frozen native controls stay unchanged for all old
+  25 rows. The new named control fully inlines; it misses at 1.88563x Go.
+  Overall 14/26 meet 1.02. Seven traces show no timed Able compilation/inlining.
+  An initial overlapping 22-row batch remains diagnostic evidence; the separate
+  isolated batch retains all raw misses. No application or universal speed claim.
+- Concrete-default specialization passed the JVM suite but gave no meaningful
+  speed gain. It is absent from production; exact overlays, experimental source,
+  independent rebuild and all 2,250 warmup/450 timed pilot checksums are retained.
+- Compiler: /var/tmp/ablegraal-v12-named-impls-final; SHA-256
+  65589c086e66d7a1c412a36f56640b7a21a7ae1fc0c89373b54aecddc9895e62.
+  Snapshot: /var/tmp/able-graal-named-impls-final-source. Handoff:
+  v12/design/graalvm-named-implementations.md. Evidence prefix:
+  v12/docs/perf-baselines/2026-10-25-graal-named-impls-.
+- Next: fully qualified dispatch, generic statics/HKT targets and incomplete
+  partial contexts; complete pattern/flow, dynamic namespaces/values, Awaitable,
+  kernel/stdlib/IO/host/tooling, every speed miss and representative applications.
+  Full v12 and the universal 1.02 requirement remain incomplete.
+
+
+## 2026-10-25 — JVM qualified calls and composite dictionaries
+
+- Qualified interface calls now select the concrete implementation or incoming
+  captured slot. Generic methods, typed callable values and concrete Self paths
+  reuse shared adapters. Concrete default bodies retain their carrier and exact
+  dictionary. Eq/PartialEq slots support tested nominal/safe-view equality.
+- Common-carrier composites capture constituent dictionaries, including private
+  generic implementations and inherited Self results. Synthesized slots stay out
+  of ordinary implicit lookup; ambiguous slots and unsafe existential calls fail.
+  Mixed carriers, interface-valued intersections and general inheritance remain open.
+- Both Go modes prioritize interface namespaces before UFCS, use qualified
+  declaration identity, resolve inherited signatures and preserve captured Self
+  results. A competing public-consumer/private-producer scope limitation remains
+  explicit; the JVM retains its stronger test and failed reference probes.
+- Repeated conformance passes 186/321 with all preceding 320 inputs and 183 passes
+  preserved. Two old fixture failures and the new shared fixture pass. Remaining:
+  113 compile failures, four mismatches, ten diagnostics/eight setup cases unverified.
+  Spec/AST unchanged; 227 headings still need normative coverage review.
+- JVM/checked suites, both full Go interpreter suites, strict fixture checks in
+  both modes and vet pass. The wrapper validates 321 seeded entries then stops at
+  its existing evidence-ledger assertion. No checks were relaxed.
+- Five alternating cohorts, fifty warmups and ten samples retain 26,750 warmup
+  and 5,350 timed checksums. All preceding 26 strong native controls stay frozen.
+  The new inlinable qualified-composite row reaches 0.910285x Go. Overall 15/27
+  meet 1.02; twelve native misses remain. Two A/B misses have identical Program
+  bytecode. Eight traces show no timed Able compilation/inlining; all raw misses
+  remain. No application or universal native parity claim.
+- Compiler: /var/tmp/ablegraal-v12-interface-calls-final; SHA-256
+  d0d01744b8da9696b4f4d3f488a84ad46a52c39f84db33ff8a66aec58d4f3409.
+  Snapshot: /var/tmp/able-graal-interface-calls-final-source. Handoff:
+  v12/design/graalvm-interface-calls.md. Evidence prefix:
+  v12/docs/perf-baselines/2026-10-25-graal-interface-calls-.
+- Next: remaining interface/proof/inheritance/operator paths, patterns/context
+  typing, full dynamic namespaces/values, Awaitable/kernel/stdlib/IO/host/tooling,
+  every native miss and representative applications. Full v12 and universal 1.02
+  remain incomplete. Preserve pinned-source provenance and prior checkpoints.
+
+
+### 2026-10-25 — Graal operator protocols, Display and unit returns
+
+- Arithmetic/bitwise/unary operators select scoped interface slots, including
+  inherited protocols, through typed callable dispatch. Inference retains actual
+  generic/result types; safe captured comparison views preserve their dictionaries.
+  Ordering tags follow the ordinary union layout, including reordered variants.
+- Nominal compound updates reuse RHS-first single-address lowering. Shared coverage
+  exercises replacement, aliases, nested index/field updates, typed results,
+  Display/interpolation, comparison views, ensure and !void/?void bare returns.
+  Contextual lambda/placeholder operands use their selected function shape.
+- Corrected premature String rejection before Add dispatch in the tree-walker,
+  shared arithmetic dispatcher and bytecode fast path. Full Go modes pass, as do
+  explicit strict new-fixture checks, JVM short checks and vet. The repository
+  wrapper validates 322 seeded entries then hits the existing evidence-ledger
+  failure; the older broad-package admission-count failure remains recorded.
+- Repeated JVM conformance passes 189/322. All preceding 321 inputs and 186 passes
+  are preserved. Remaining: 111 compile failures, four mismatches, ten diagnostic
+  and eight setup cases unverified. Full spec/AST unchanged; 227 numbered spec
+  headings still require normative review.
+- Five alternating cohorts, 50 warmups and 10 samples retain 27,750 warmup and
+  5,550 timed matching checksums. All 27 earlier native controls remain frozen.
+  The new operator row uses an inlinable concrete Go call sequence and reaches
+  1.213319x Go: a retained miss. Overall 15/28 meet 1.02; thirteen miss. No earlier
+  row regresses above 1.02 against the preceding JVM. Nine traces have no timed
+  Able compilation/inlining events; all four new operator calls inline.
+- Performance remains incomplete. Profile checked arithmetic and general nominal
+  allocation, finish Index/IndexMut, inherited required-method delegation,
+  composition, dynamic ABI and kernel/stdlib/concurrency/spec coverage.
+- Compiler: /var/tmp/ablegraal-v12-protocols-final.
+  SHA-256: a37d0167cad2cef2ca112c5ab25ae93c0584e6f28ea19401ec1a53e5c49a4902.
+  Snapshot: /var/tmp/able-graal-protocols-final-source. Handoff:
+  v12/design/graalvm-operator-protocols.md. Evidence prefix:
+  v12/docs/perf-baselines/2026-10-25-graal-protocols-.
+
+
+### 2026-10-25 — Graal inherited implementation dictionaries
+
+- Register concrete and generic implementations before forcing evidence. Reuse
+  selected parent functions for tested inherited required/default/generic slots,
+  preserving lexical source, private dictionaries, Self copies and shared aliases.
+  Separate carrier construction from proof demand and guard closed union targets
+  against duplicate collection. Exact optional-parent demand avoids false cycles.
+- Both Go references recognize captured base obligations without repeating private
+  implementation selection in a consumer. Base arguments bind Self and interface
+  parameters; wrong generic arguments and namespace identities remain rejected.
+- Shared forward/private/generic fixture and existing inheritance/default fixture
+  pass. Repeated JVM conformance: 191/323, with all preceding 322 inputs and 189
+  passes preserved. Remaining: 110 compile failures, four mismatches, ten diagnostic
+  and eight setup cases unverified. Full spec/AST/parser unchanged; normative
+  review of all 227 numbered spec headings remains open.
+- JVM short, disabled-remainder control, both full Go reference suites, strict new
+  fixture checks, captured-base unit test and vet pass. Root wrapper validates 323
+  seeded entries then stops at the existing evidence-ledger failure. The previous
+  broad-package admission-count failure remains recorded, not weakened.
+- All 28 preceding native controls stay frozen. The preliminary generic row
+  compiled but failed at runtime on the predecessor; the interrupted primary
+  attempt and diagnostic remain separate. The final concrete row is rejected by
+  that compiler. Both preflights complete before the restarted primary gate.
+- Five alternating cohorts, 50 warmups and 10 samples retain 28,750 warmup and
+  5,750 timed matching checksums. Overall 15/29 meet 1.02; fourteen miss. New
+  inherited row: 1.815144x Go despite inlining. No existing row exceeds 1.02
+  against the preceding JVM in this run. Ten traces have no timed Able compilation
+  events; no samples are filtered.
+- A general typed-field staging overlay passes the JVM suite and removes one
+  temporary Long.valueOf in the diagnostic step. All four preselected warmed
+  pilots are slower (1.002484-1.016000x production). It is not retained; exact
+  source/overlay/rebuild artifacts and all 3,000 warmup/600 timed checks remain.
+- Next: mixed carriers, inherited overrides/coherence, Index/IndexMut, dynamic ABI,
+  kernel/stdlib/concurrency and full normative coverage. Profile remaining loop,
+  checked arithmetic and allocation costs; no universal native parity is claimed.
+- Compiler: /var/tmp/ablegraal-v12-inheritance-final.
+  SHA-256: b4254ebd83734aefd72fe658e348b932e766ade45c77b6793b4f79c1442b70b2.
+  Snapshot: /var/tmp/able-graal-inheritance-final-source. Handoff:
+  v12/design/graalvm-inherited-implementations.md. Evidence prefix:
+  v12/docs/perf-baselines/2026-10-25-graal-inheritance-.
+
+
+### 2026-10-25 — Graal signature contexts and Index protocols
+
+- Generic interface signature and default-result names retain declaration scope;
+  caller type arguments and constraint dictionaries retain caller scope. Typed
+  callable selection materializes deferred generic nominal specializations.
+- Add typed Index reads, captured views, callable key contexts and statement-only
+  IndexMut writes through shared nominal/protocol machinery. Preserve evaluation
+  order and aliases. Both Go modes use captured Index dictionaries and avoid
+  underlying-array-only cache keys for real dictionary views; transparent native
+  wrappers retain their fast path.
+- Repeated JVM corpus: 194/324, preserving all previous 323 inputs and 191 passes.
+  Remaining: 106 compile failures, four mismatches, ten diagnostic and ten setup
+  cases unverified. Two generic setup fixtures now match focused JVM checks but
+  are not corpus passes. A stronger JVM caller-private default constraint remains
+  rejected by the Go reference. Full spec/AST/parser unchanged; 227 numbered
+  headings still require normative review.
+- JVM short (37.443s), disabled-remainder control (34.664s), both full Go reference
+  commands (83.517s/78.727s), strict new-fixture checks, captured-index/cache units
+  and vet pass. Wrapper validates 324 seeded entries then stops at the existing
+  evidence-ledger failure; no prior failing check was weakened.
+- All four Go-backed execution probes return RHS after indexed setter success,
+  even if the setter stores a different value; setter failure returns Error.
+  Spec 5.3 and 14.1.1 conflict. The maintainer is considering !void; the design
+  note recommends it and records the coordinated change, but no decision or
+  indexed-assignment result change has landed. The larger native probe exposes
+  a separate direct-!void-argument codegen failure; failed source/log retained.
+- All 29 preceding native controls stay frozen. The new index row includes
+  captured reads, successful/failed mutation and read-error handling; concrete
+  Go getter/setter calls inline. Seven-count correctness preflights complete
+  before primary timing; the preceding compiler rejects the new row.
+- Five alternating cohorts, 50 warmups and 10 samples retain 29,750 warmup and
+  5,950 timed matching checksums. 15/30 meet 1.02; fifteen native misses remain.
+  The new index row is 1.322134x Go. Three old rows exceed 1.02 against the prior
+  JVM run (wide_text_array 1.022428, interface_values 1.031288, array_method_fold
+  1.023229). All raw regressions remain. Eleven traces have no timed Able
+  compilation/inlining events; no samples are filtered.
+- Finish the indexed result decision and coordinated runtimes/checker/spec work,
+  then compound/indexed value contexts, native-array outcome interoperability,
+  generic proof contexts, dynamic ABI, kernel/stdlib/concurrency and complete
+  normative coverage. Profile shared checked arithmetic, loop and allocation
+  costs. Full v12 and the universal native speed goal remain unmet.
+- Compiler: /var/tmp/ablegraal-v12-protocol-contexts-final.
+  SHA-256: 78558ed7c287914d5a7a099edd7cae661ea39c8a01ec08fe42e6e4d736ddc38b.
+  Snapshot: /var/tmp/able-graal-protocol-contexts-final-source. Handoff:
+  v12/design/graalvm-index-protocols-and-signature-contexts.md. Evidence prefix:
+  v12/docs/perf-baselines/2026-10-25-graal-protocol-contexts-.
+
+
+### 2026-10-25 — Graal module re-exports and declaration identity
+
+- Preserve original nominal, alias/template, callable, dictionary and module
+  storage identities across repeated/selective/wildcard/diamond imports. Distinct
+  declarations still collide. Renamed function groups remain re-exportable.
+- Compile source wildcard exports through a separate public package view without
+  importing dependency names into the exporter's lexical bodies. Share template
+  homes and global fields; module initializers run once. Ambient runtime error
+  placeholders and fallback IteratorEnd no longer leak as package declarations.
+- Both Go modes now accept repeated imports of the same named implementation;
+  distinct/private implementation checks remain. The common runtime deduplicates
+  identical functions while retaining distinct closures sharing the same AST.
+- Shared fixture 13_12 and strict checks pass in both reference modes and on JVM.
+  A stronger JVM qualified generic annotation passes but leaves its binding
+  undefined in the Go reference; its failed probe remains explicit. No full spec,
+  canonical AST/parser, canonical stdlib or selected-cache changes.
+- Repeated corpus: 195/325, preserving all preceding 324 inputs and 194 passes.
+  Remaining: 106 compile failures, four mismatches, ten diagnostic and ten setup
+  cases unverified; 227 numbered headings still need normative review. Old import
+  blockers now reaching later unsupported operations remain compile failures.
+- JVM short (39.071s), disabled-remainder control (34.541s), full Go reference
+  commands (90.088s/79.402s), full runtime tests, strict fixture checks and vet pass.
+  Root wrapper validates 325 seeded entries then fails the existing evidence
+  ledger; historical failures are not weakened.
+- A new dynamic module row imports a nominal carrier, factory, generic identity
+  helper, reader and mutator through source-export diamonds. Every native helper
+  inlines and its carrier allocation does not escape. Seven-count preflights pass;
+  the preceding compiler rejects the exact row using the same module roots.
+- Preserve the initial wrong-root preflight and failed combined-directory class
+  comparison. The importing comparison/profile entry now has its own source root.
+  Original preflights/required checks finish before primary timing. All thirty previous
+  native controls remain frozen; the harness records and forwards new module roots.
+- Five alternating cohorts, 50 warmups and 10 samples retain 30,750 warmup and
+  6,150 timed matching checksums. Overall 15/31 meet 1.02; sixteen miss, including
+  the new module row at 1.036515x. Two preceding-JVM ratios exceed 1.02:
+  wide_text_array 1.023817 and union_interfaces 1.020168. All raw results remain.
+  Twelve traces have no timed Able compilation/inlining events; no sample is
+  filtered. Full v12 and universal native speed remain unmet.
+- A later qualified-type reference probe exposed a bytecode nil-slot panic after
+  a failed declaration. The VM now diagnoses the undefined binding. The regression
+  uses distinct nominal types, preserving refutable declaration semantics. Final
+  full Go commands pass in 90.044s/91.342s, with a separate negative regression
+  check. These reference-only checks follow primary timing; the independently
+  rebuilt JVM compiler remains identical. Exact failed input, old bytecode binary,
+  panic and corrected diagnostic probes remain archived.
+- Next: remaining namespace/local import/coherence and contextual generic paths,
+  canonical kernel/stdlib, dynamic ABI, and indexed result/spec/runtime alignment.
+  Profile shared loop, checked arithmetic and allocation costs against frozen data.
+- Compiler: /var/tmp/ablegraal-v12-reexports-final.
+  SHA-256: e076ecb55c06cf2a814ed74b3e193868f2706126e3430f671573b433c6e8cde0.
+  Snapshot: /var/tmp/able-graal-reexports-final-source. Handoff:
+  v12/design/graalvm-module-reexports.md. Evidence prefix:
+  v12/docs/perf-baselines/2026-10-25-graal-reexports-.
+
+
+### 2026-10-25 — Graal generic result contexts
+
+- Carry declared result contexts through tested generic calls, explicit/implicit
+  returns, nested calls, integer/array literals, callbacks, branches, closures,
+  no-argument factories and callable values. Resolve patterns in the declaration
+  and explicit arguments/dictionaries at the caller. Preserve concrete/explicit
+  conflicts, literal-fit errors and ordinary overload selection.
+- Defer unstable early inference to the typed pass. Fully supplied partial/value
+  probes use their callable result component; conditions/discarded expressions
+  and native array arguments do not inherit the parent's result context. No
+  named-container fast path, full spec, AST/parser or selected stdlib change.
+- Existing return-context fixture and new shared 07_14 pass. The JVM additionally
+  adopts an unsuffixed nonempty byte-array result context; both Go references
+  instead return Parcel<i32> and reject Parcel<u8>. Exact unsuccessful probes
+  remain; the shared case uses explicit byte literals.
+- Repeated JVM corpus: 197/326, preserving all prior 325 inputs and 195 passes.
+  Remaining: 105 compile failures, four mismatches, ten diagnostic and ten setup
+  cases unverified; 227 numbered headings still require normative review.
+- JVM short (38.778s), disabled-remainder control (35.499s), both full Go commands
+  (87.745s/78.202s), strict shared checks and vet pass. Wrapper validates 326 seeded
+  entries then stops at the existing evidence-ledger failure; no checks weakened.
+- Add a dynamic generic factory/callback/nominal alias-mutation row against an
+  inlined native Go sequence whose carrier does not escape. Both JVM compilers
+  pass all seven-count preflights. The initial unsupported-baseline assertion was
+  wrong and is retained; every primary row includes both compilers.
+- Preserve all 31 preceding frozen native controls. Five alternating cohorts,
+  50 warmups and 10 samples retain 32,000 warmup and 6,400 timed matching checksums.
+  15/32 meet 1.02; seventeen miss. New generic row: 1.612088x Go. Three A/B ratios
+  exceed 1.02: spawn_roundtrip 1.023021, spawn_yield 1.021046 and the generic row
+  1.027249. Their static class images are identical; all raw measurements remain.
+  Thirteen traces show no timed Able compilation/inlining events; no samples
+  filtered. Full v12 and the universal native speed goal remain unmet.
+- Next: generic method result contexts and remaining flow/callable/coherence,
+  canonical kernel/stdlib selection/coverage, dynamic ABI and indexed result
+  alignment. Profile shared loop, checked arithmetic and allocation costs.
+- Compiler: /var/tmp/ablegraal-v12-result-context-final.
+  SHA-256: 36ac7fd616464e20d643788bb5016e5f289266f27240c2fa392299aa29fde202.
+  Snapshot: /var/tmp/able-graal-result-context-final-source. Handoff:
+  v12/design/graalvm-generic-result-contexts.md. Evidence prefix:
+  v12/docs/perf-baselines/2026-10-25-graal-result-context-.
+
+
+### 2026-10-25 — Graal outcome/union conversion and canonical bootstrap
+
+- Added general shorthand-to-explicit-union conversion with checked alternatives,
+  stack merges and payload identity; removed unchecked outcome/String/struct
+  return fallbacks and corrected overlapping concrete Error result patterns.
+  The inherited invalid String-error unit test is archived and now uses IndexError;
+  negative tests preserve rejection of the old invalid program.
+- Added shared 11_02_outcome_union_conversion: nested nil/Error, false, generic
+  representations, primitive widths and Error mutation. Both strict Go modes pass.
+  Full Go commands pass in 93.107s/87.454s, JVM short in 36.540s, checked control in
+  46.280s, and vet passes. The root wrapper still fails its old evidence ledger
+  after validating 327 seeded entries.
+- Default dependencies: 198/327 (all 326 old inputs/197 passes preserved).
+  Separately frozen canonical sources: 199/327; the preceding compiler on those
+  same corrected sources passes 197/327. The extra existing pass is stdlib
+  Option/Result helpers. Preserve both matrices rather than changing the cache.
+- Corrected canonical ../able-stdlib/src/text/string.able: moved three private
+  iterator size helpers into private inherent methods and converted UTF-8 bytes
+  explicitly to i32 before mixed bitwise work. Four frozen input snapshots retain
+  every stage. Canonical string compilation still fails on Array.get candidate
+  specificity (!u8 selected where ?u8 is required). Frozen in-tree stdlib untouched.
+- All 32 preceding native controls remain frozen. New dynamic outcome_unions
+  has an equivalent fully inlined generic Go control; its preceding JVM is
+  unsupported. All 32,750 warmup/6,550 timed checks match across five cohorts.
+  15/33 meet 1.02; the new row is 1.603881x and eighteen miss. Three A/B regressions
+  remain explicit; static generator/index differences reorder initialization and
+  repeated same-compiler builds also vary. No causal performance claim is made.
+- Fourteen diagnostic traces contain no timed Able compilation/inlining events;
+  no >3x first-sample jump. Required checks precede timing. Inherited incorrect
+  scope prose is retained with a separate correction; actual commands/matrix
+  determine the evidence. No samples or historical failures were discarded.
+- Compiler /var/tmp/ablegraal-v12-outcome-bootstrap-final, SHA-256 f07a74de506a430938b96abe95d25beb64afc3af870fb761b43424ada17a548f.
+  Snapshot /var/tmp/able-graal-outcome-bootstrap-final-source; handoff
+  v12/design/graalvm-outcome-union-bootstrap.md. Next complete canonical candidate
+  specificity, general outcome/truthiness/context and remaining v12 rules; make
+  emission deterministic and profile the measured native misses. Full v12 and
+  universal native parity remain unestablished.
+
+
+### 2026-10-25 — Graal method contexts and approved inherent/interface ties
+
+- Implemented the maintainer's choice in spec 9.4: equally specific inherent
+  methods win equal interface parameter signatures; ordinary specificity and
+  free-function ambiguity remain. Generic impl declarations retain source shapes,
+  owner constraints and method scopes. No named-container lowering branch added.
+- Generic inherent/static/interface methods share two-pass argument/result
+  inference, nullable completion, caller constraint evidence and declaration type
+  scope. Tentative lambdas are cloned; method parameters shadow interface names.
+  Removed an obsolete rejection of inferred method-set parameters.
+- Returned locals/aliases supply missing initializer context only when ordinary
+  inference stalls; resolved types and nested return scopes remain authoritative.
+  Array-capacity construction preserves stack prefixes. Local/update initialization
+  emits in stable slot order; six programs each reproduce one Program image over
+  five independent compilations, alongside a twelve-repeat unit check.
+- Three new shared fixtures pass both strict Go modes. Stronger JVM tests retain
+  unsuffixed interface array/callback cases; exact failed reference sources/logs
+  remain. Go still misses a constrained generic interface winner over an
+  unconstrained inherent method; both modes' failed probe remains explicit.
+- Corpus 205/330 with selected dependencies, 208/330 with unchanged canonical
+  snapshots; all 327 old inputs/passes remain. New old-fixture gains include array
+  and pattern/syntax helpers, plus canonical primitive conversions and slicing.
+  Newly compiled indexed-write/cached-slice mismatches remain failures. Canonical
+  text now stops at nominal String/primitive String representation.
+- JVM short/control pass in 38.191s/37.488s. Full Go commands pass in
+  91.863s/87.122s, strict fixtures and vet pass. Root wrapper validates 330 seeded
+  entries then fails the existing evidence ledger. Partial/failed intermediate
+  checks remain diagnostic evidence, not acceptance results.
+- Frozen controls preserve all 33 preceding native rows. New dynamic generic
+  method/callback/alias row has a fully inlined Go control with nonescaping carrier;
+  the preceding JVM is unsupported. All 33,750 warmup/6,750 timed checksums match
+  across five cohorts, 50 warmups and 10 samples. 15/34 meet 1.02; new row
+  1.539177x, 19 misses. Every A/B regression remains. Fifteen diagnostic traces
+  have no timed Able compilation/inlining events; no sample is filtered.
+- Compiler /var/tmp/ablegraal-v12-method-context-final; SHA-256 62e1c87e54259e40c34dc41a1518a1272c828f366f300984aba79c4e56065245.
+  Snapshot /var/tmp/able-graal-method-context-final-source. Handoff:
+  v12/design/graalvm-method-contexts-and-ties.md. Spec diff/approval retained;
+  indexed assignment and other pending decisions unchanged. Next complete
+  representation/context/specificity gaps and profile native misses. Full v12
+  and universal native parity remain unestablished.
+
+## 2026-10-26 — Primitive String boundary and non-nil guards (v12)
+
+- Canonical text construction/aliases now preserve primitive String identity.
+  Byte fields and functional updates preserve immutable snapshots; invalid UTF-8
+  or lengths raise catchable Errors. Unrelated nominal String structs stay nominal.
+- Stable explicit non-nil guards refine reads; writes, captures and globals remain
+  conservative. Both new shared fixtures pass strict checks in both Go modes.
+- Repeated corpus: 206/332 selected cache, 214/332 frozen canonical; all 330 previous
+  inputs/passes remain. JVM short/control and full Go suites pass; the root wrapper
+  still fails its existing evidence ledger after validating 332 entries.
+- Warmed gate 15/35; source-backed String 3.580245x Go. All 34 prior native
+  controls are frozen and all checksums match. Full v12 and native parity remain open.
+- Retain stale-parser/cache, mixed-module comparison and wrong-control-root
+  diagnostic attempts. Corrected builds reproduce; exact failures and remaining
+  Go String immutability differences are documented in
+  `v12/design/graalvm-primitive-string-boundary.md`. Next: general flow/protocol
+  contexts, UTF-8 performance and remaining kernel/host boundaries.
+
+## 2026-10-26 — Declaration scope and nominal field/static contexts (v12)
+
+- Generic defaults and generated iteration retain declaration-owned constraints
+  and sentinel identity. Stable truthy option reads and conditional integer
+  literals receive context without retargeting explicit types.
+- Concrete static function declarations avoid interface self-recursion; constrained
+  variables keep captured dictionaries. Field scans, updates and unresolved
+  returned-field locals share expected types. Source and embedded kernels provide
+  ordinary Ordering Eq; no nominal compiler shortcut was added.
+- Repeated corpus: 213/339 selected stdlib, 226/339 canonical stdlib/current kernel;
+  all 332 preceding inputs/passes remain. Canonical BigUint, Int128, UInt128,
+  Rational and iterator-close fixtures now pass. Seven new shared fixtures, both
+  full Go suites, JVM short/control checks and vet pass. The root wrapper validates
+  339 entries before its existing evidence-ledger failure.
+- Warmed gate 15/36; new generic-default row 1.561340x Go. All checksums match.
+  Every prior native control and the old String kernel inputs remain frozen.
+  Full v12/native parity remain open. Exact failed reference probes, intermediate
+  attempts, source hashes and next work are recorded in
+  `v12/design/graalvm-protocol-scope-and-defaults.md`.
+
+## 2026-10-26 — GraalVM generic factories and imported singleton patterns
+
+- Shared static factory/alias inference, chained receiver contexts, unique integer
+  outcome context and isolated lambda-probe metadata now pass focused JVM tests.
+  Imported singleton identity fixes canonical BigInt's enum comparisons.
+- Repeated corpus: 218/343 selected, 232/343 canonical, preserving all preceding
+  339 inputs/passes. Four strict shared fixtures, both full Go suites, JVM short
+  and disabled-remainder control, and vet pass. Root wrapper validates 343 seeded
+  entries then retains its existing evidence-ledger failure.
+- Warmed gate: 15/37; new dynamic factory row 1.527380x Go. All 36 previous
+  Program.class images and native controls are unchanged. Full v12/native parity
+  remain open. Exact probes, limitations and source evidence:
+  `v12/design/graalvm-nominal-factory-contexts.md`.
+
+## 2026-10-26 — GraalVM hash kernel and shared generic contexts
+
+- Implemented hash externs with canonical primitive encoding, actual Hash/Eq
+  dispatch, cloning and dynamic handle sharing. Shared nominal layouts support
+  validated canonical handle caches; numeric payloads and small tables reduce
+  costs. Copied generic definitions, interface header scope and field contexts
+  unblock canonical HashMap and much of regex. Storage lifetime remains open.
+- Repeated corpus: 226/350 selected, 262/350 canonical; all previous 343 inputs
+  and passes remain. Seven strict shared fixtures, JVM short/two controls and vet
+  pass. Full Go suites pass after one loaded await timeout and isolated/full tree
+  retries; exact initial failure retained. Root wrapper validates 350 entries,
+  then retains its old evidence-ledger failure. No spec or dependency changed.
+- Warmed gate: 16/38; hash row 0.276022x Go and 0.061174x hash-naive control.
+  All 37 previous Program.class images/native controls remain frozen. Full v12
+  and universal native parity remain unmet. Evidence and next steps:
+  `v12/design/graalvm-hash-kernel.md`.
+
+## 2026-10-26 — GraalVM map literals and primitive Clone
+
+- Added canonical map literal construction/ordered spreads, interface and callback
+  contexts, mixed-array joins, optional-union patterns and local field contexts.
+  All primitive Clone widths use ordinary JVM interface lowering; Go checker and
+  interpreter declarations now agree. Canonical identity providers normalize
+  without changing frozen sources; external nil cleanup has a separate snapshot.
+- Repeated corpus: 237/353 selected, 273/353 frozen/corrected canonical. All 350
+  prior inputs/passes remain. Three strict fixtures, both full Go suites, JVM
+  short/control, typechecker/parser/grammar and vet pass. Root wrapper validates
+  353 entries, then retains its existing evidence-ledger failure.
+- Warmed gate: 15/39; new allocation/spread row 1.346284x Go. All 38 earlier
+  native controls remain frozen. Explicit typed-map syntax, broader inference/
+  proofs, host/dynamic services, handle lifetime and other misses remain open.
+  Full v12/native parity are unmet. Evidence/next work:
+  `v12/design/graalvm-map-literals-and-clone.md`.
+
+## 2026-10-26 — GraalVM owned hash storage and handle exposure
+
+- Fresh canonical kernel hash allocations can remain owned by nominal wrappers
+  until handle exposure. Identity, raw lookup, invalidation, copies, patterns,
+  callback snapshots, dynamic handles and concurrent readers have coverage.
+  Registry oracles avoid GC timing assumptions.
+- Fixed match subject planning and Go map literal field metadata. Repeated:
+  240/355 selected, 276/355 frozen/corrected canonical.
+  All 353 prior inputs/passes remain. Both full Go modes, strict new fixtures,
+  JVM short/two controls, typechecker and vet pass. Root wrapper validates 355
+  entries then retains its existing ledger failure. No spec/dependency changed.
+- Warmed gate: 17/39; map 1.000824x Go, hash 0.257114x Go.
+  All 39 native controls/Able inputs remain frozen. Exposed roots, syntax,
+  inference/host gaps and measured misses remain open. Full v12/native parity
+  are unmet. Evidence/next steps: `v12/design/graalvm-owned-hash-storage.md`.
+
+## 2026-10-26 — GraalVM explicit map types and constant dictionaries
+
+- Implement existing #<K,V>{...} grammar/AST semantics across parser/checker,
+  both Go modes, native nominal compiler and JVM. Cover generic/Self bindings,
+  aliases, numeric contexts, spreads and optional JSON typeArguments.
+- Capture JVM caller key dictionaries and retain AST-rendered static imports
+  across dynamic definitions with failed-definition state preserved. Go private
+  key insertion and unconstrained JVM raw lookup still lose Hash evidence.
+- Expose primitive hash dictionaries as static final singletons. A factory-only
+  control exactly reproduces final2; encoding/identity/invalid-code and owned
+  storage oracles pass.
+- Repeated: 242/357 selected, 278/357 frozen/corrected canonical. All 355 prior
+  inputs/passes remain. Strict two exec/one AST fixtures, both full Go modes,
+  JVM short/controls, frontend/native compiler and vet pass. Root wrapper checks
+  357 seeded entries then retains its old evidence-ledger failure.
+- Warmed: 18/39; 21 miss. All 40,750 warmup and 8,150 timed checksums
+  match. All 39 native controls and Able/module inputs remain frozen. Explicit
+  spelling is a separate same-algorithm comparison (0.624066x Go), not an added
+  application. Preserve all final2 diagnostics and prior checkpoints.
+- Full v12/native parity remain unmet. Capability capture, inference, host/dynamic
+  ABI, handle roots and misses remain. Evidence/next steps:
+  `v12/design/graalvm-explicit-map-types.md`.
+
+## 2026-10-26 — GraalVM nominal bounds and caller scope
+
+- Label trailing struct where clauses in the shared grammar so the canonical mapper
+  retains them. Both Go modes now enforce them, including unchecked runtime rejection.
+- Resolve nominal/alias constraints in declaration scope and validate in caller scope
+  through factories, receiver matching and cached contextual construction. Cover
+  dependent arguments, shadowed names and private proof leakage; preserve copy semantics.
+- Repeated: 243/358 selected, 279/358 frozen/corrected canonical. All 357
+  prior inputs/passes remain. Strict one exec/one AST fixtures, both full Go modes,
+  JVM short/control, grammar/frontend/native no-fallback execution and vet pass.
+  Root wrapper checks 358 seeded entries then retains its old ledger failure.
+- Warmed: 17/39; 22 miss. All 40,000 warmup and 8,000 timed checksums
+  match. All 39 native controls/Able inputs and static/dynamic benchmark class images
+  remain unchanged; timing variation does not establish a runtime optimization.
+- Generic field dictionaries still lose evidence; PersistentMap and Go alias factory
+  probes remain failures. Full v12/native parity are unmet. Evidence/next steps:
+  `v12/design/graalvm-nominal-bound-scopes.md`.
+
+## 2026-10-26 — GraalVM generic field and callable evidence
+
+- Preserve captured type arguments through generic nominal fields, arrays, patterns,
+  callable fields, inferred factories, copies and contextual lambdas. Keep physical
+  layouts/function-interface caches free of caller-private proof choices.
+- Include recursive evidence in specialization/annotation identities. Clone contextual
+  lambda annotations per compilation context; the retained old-mutation control fails
+  the repeated primitive-private specialization test. Use the general matcher for
+  renamed receiver headers; reject mixed proofs rather than silently misdispatch.
+- Repeated: 245/360 selected, 281/360 frozen/corrected canonical. All 358
+  prior inputs/passes remain. Both full Go modes, two strict shared fixtures, JVM
+  short/control, frontend, native no-fallback execution and vet pass. Root wrapper
+  validates 360 seeded entries then retains its existing ledger failure.
+- Warmed: 17/39; 22 miss. All 40,000 warmup/8,000 timed checksums match.
+  All native controls, Able/module inputs and static/dynamic benchmark class images
+  remain unchanged; timing variation establishes no runtime optimization.
+- Both Go references fail the stronger private Score probe; retain exact sources/
+  errors. PersistentMap Hash, broader capability/runtime proof selection, full v12
+  and universal native parity remain open. Handoff/evidence:
+  `v12/design/graalvm-field-evidence.md`.
+
+## 2026-10-26 — GraalVM generic unions and persistent collection execution
+
+- Preserve per-value generic union arguments/alternatives with evidence-erased
+  canonical layouts; use declaration identities and validate bounds before reuse.
+  Restore semantic implementation Self; infer concrete union members and tested
+  empty-array contexts through returned alternatives and later lexical writes.
+- The unchanged PersistentMap/PersistentSet fixture now passes selected/frozen/
+  corrected canonical inputs, including collisions, builders and persistent updates.
+  No nominal-name special cases or stdlib/kernel/frontend/spec changes.
+- Repeated: 247/361 selected; 283/361 frozen/corrected canonical.
+  All 360 earlier inputs/passes remain. Both Go suites, strict shared fixture,
+  native no-fallback execution, JVM short/focused checks and vet pass. Root wrapper
+  validates 361 seeded entries then retains its old evidence-ledger failure.
+- All complete class images match the earlier compiler on 39 static/dynamic
+  benchmarks. No fresh timing or speed gain claimed; last measured gate remains
+  17/39. PersistentMap application/native speed remains unmeasured.
+- Retain the stronger private constrained-implementation failure and earlier raw
+  probes. Full v12 and universal 1.02 remain unmet. Next specialize implementation
+  eligibility/materialization/selection by captured proof identity; profile the
+  measured primitive String conversion miss. Handoff:
+  `v12/design/graalvm-union-evidence.md`.
+
+## 2026-10-26 — GraalVM implementation proof selection and UTF-8 decoding
+
+- Specialize constrained implementations by captured evidence and caller visibility;
+  retain semantic Self through default/generic, named, view, result and bound calls.
+  Select the exact materialization within a declaration so additional unrelated
+  proofs cannot cause ambiguity. Copy only declared Self obligations from input
+  proofs; preserve private choices against a public third choice and reject fresh
+  literals without their own proof. Preserve shared erased JVM storage.
+- Fuse strict UTF-8 validation/decoding, preserve exact error offsets and immutable
+  snapshots, and use the UTF-8 charset encoding overload. All 89,141 JDK oracle
+  cases agree. Retain exploratory decoder regressions and final mixed-input probes.
+- Repeated: 248/362 selected; 284/362 frozen/corrected canonical. All 361 earlier
+  inputs/passes remain. Both full Go suites and strict new fixture pass; final JVM
+  short suite and vet pass. Root wrapper retains its historical ledger failure.
+  The native Go compiler omits the fixture's two final qualified-call outputs;
+  preserve its failed check and the earlier private Score reference failures.
+- Warmed: 17/39; 22 miss. String improves 38.6% versus the semantic/original-codec
+  control, to 2.266767x Go. All 50,000 warmup/10,000 timed checksums match.
+  The post-measurement extra-proof/Self-bound corrections emit identical complete static/dynamic
+  benchmark classes; the measured candidate and source overlays remain immutable.
+- Next fix the reproduced parameterized-interface default evidence failure, then
+  remaining v12 surfaces and every speed miss. Full v12 and universal 1.02 remain
+  unmet. Handoff: `v12/design/graalvm-implementation-evidence.md`.
+
+## 2026-10-26 — GraalVM parameterized interface argument evidence
+
+- Separate per-use interface argument/signature proofs from shared JVM class/slot
+  identities. Validate/capture argument bounds before cache reuse; preserve choices
+  in defaults, generic methods, aliases, inferred functions, fields and Self returns.
+  Heterogeneous Arrays retain each view's default/generic behavior. Guard duplicate
+  target construction while inherited lookup changes caller scopes.
+- Repeated: 249/363 selected; 285/363 frozen/corrected canonical. All 362 earlier
+  inputs/passes remain. Both full Go suites, strict shared fixture, native no-fallback
+  execution, JVM short/focused checks and vet pass. Root wrapper retains its
+  historical ledger failure. Strong private Read<Key> still fails both Go modes;
+  preserve that discrepancy and the preceding native qualified-call omission.
+- All complete benchmark class images match on 39 static/dynamic inputs, also at
+  exact archived paths. No fresh timing or runtime optimization claim; retain last
+  measured 17/39, with 22 misses and String at 2.266767x Go. New application/native
+  speed remains unmeasured. No normative spec/frontend/kernel/stdlib source changes.
+- Next project interface metadata after joins: the common-Score/different-Extra
+  Read<Key> probe loses a known common proof at lookup. Full v12 and universal 1.02
+  remain unmet. Handoff: `v12/design/graalvm-interface-argument-evidence.md`.
+
+
+## 2026-10-26 — GraalVM explicit generic closure values
+
+- Add typed generic anonymous closures, lexical cell ownership, ordinary generic
+  specialization, invariant monomorphic projections, partials and spawn. Preserve
+  aliases, escaping factories, module globals, cleanup and caller-private proofs.
+  Reject self-dependent closure constraints explicitly instead of resolving a
+  shadowed outer binder. Equivalent polymorphic reassignment/joins remain open.
+- Supply kernel primitive Display through shared interface lowering. Both Go
+  references now provide every supported primitive width, reuse the bootstrap
+  capability for the kernel export, and accept explicit signed-minimum literals
+  while retaining ordinary negation overflow. Shared fixtures cover both changes.
+- Repeated selected conformance is 257/369; both canonical roots pass 293/369.
+  All 367 preceding inputs/passes remain. JVM short/vet and full strict Go modes
+  pass; final JVM-only corrections reuse verified unchanged reference inputs/logs.
+  Native AOT still fails the closure callback and signed minima. Root wrapper
+  validates 369 seeded entries, then retains its historical-ledger failure.
+- Fresh warmed means: generic closures 1.153136x native Go, String 1.969090x,
+  hash kernel 0.217640x, map literal 0.395357x. All 11,000 warmup and 5,500
+  measured checksums match. Platform diagnostics show zero bytes/closure step;
+  virtual-thread allocation counters remain unavailable. All earlier forty
+  sources are frozen; 37 Program images are unchanged and their timings remain
+  historical. No fresh aggregate score or earlier-code speedup is claimed.
+- Full v12 and universal 1.02 remain unmet. Complete polymorphic value/definition
+  contexts, dependent constraints and the broader dynamic ABI; profile checked
+  arithmetic, loop bounds, scheduling and String costs. No normative spec,
+  parser/AST, kernel or stdlib source changed. Handoff and retained evidence:
+  `v12/design/graalvm-generic-closures.md`.
+
+
+## 2026-10-26 — GraalVM equivalent polymorphic closure values
+
+- Add canonical rank-1 callable schemes, separate capture storage and typed
+  interface entries for reassignment, joins, arrays and generic callbacks.
+  Preserve defining-package helpers, caller proofs, mutable cells and snapshot
+  projections. Close transitive specialization/implementation/generator demands
+  before freezing classes; retain invariant signature and inferred-result checks.
+- Correct bytecode capture analysis: plain and compound updates to enclosing
+  bindings preserve their environment. New shared fixture passes tree, bytecode
+  and JVM. Fresh full strict interpreter-package suites, JVM short and vet pass.
+- Repeated conformance is 258/370 selected, 294/370 on both canonical roots.
+  All 369 preceding fixture inputs/passes remain. Native AOT rejects the new
+  callback result context; prior failures remain recorded. Root wrapper validates
+  370 seeded entries, then fails its historical performance-ledger check.
+- Fresh warmed means: runtime-selected closures 0.269916x native Go, simple
+  generic closures 1.147952x. The latter still misses 1.02 and takes 1.010308x
+  the paired preceding JVM mean. All 5,000 warmup and 2,500 timed checksums match;
+  both platform diagnostics show zero bytes/step, virtual counters unavailable.
+  Forty preceding complete static/dynamic JAR entry maps are identical. All 41
+  previous sources are frozen; their unchanged timings remain historical and
+  no fresh aggregate 42-workload score is claimed.
+- Full v12 and universal 1.02 remain unmet. Complete dependent constraints,
+  general inferred schemes/definition contexts and the broader dynamic ABI;
+  profile checked arithmetic, loop bounds, scheduling and String. Spec, parser,
+  AST, kernel and stdlib source remain unchanged. Handoff and retained evidence:
+  `v12/design/graalvm-polymorphic-closure-values.md`.
+
+## 2026-10-31 — Graal unit storage and inferred primitive payloads
+
+- Fixed inferred mutable storage initialized with unit: later values survive
+  captured, linear and optional/result writes. Explicit discard annotations and
+  converted assignment results retain their contracts. No spec/AST/parser,
+  Go interpreter, Java runtime or canonical stdlib source change.
+- Inferred mixed unions now retain numeric primitives in native JVM fields;
+  declared union layouts keep their existing ABI. The all-union trial is rejected
+  because nested old/new transport fails, while the selected inferred-only trial
+  passes all four pairings and thirteen current transport observations.
+- New runtime-defined captured unit/i64 benchmark qualifies at 0.997473x Go,
+  descriptive 95% interval 0.988643–1.006387, versus 2.39x on the correct boxed
+  baseline. Five cohorts, 10000 excluded warmups, 100 samples; 150000 warmup and
+  1500 sample checksums match. No observed build/test or timed JVM compilation/
+  invalidation interference. The separate existing union-payload control is
+  unqualified after background builds begin; raw cohorts remain retained.
+- Full JVM short passes (511.290s/1923 pass events). Fresh strict Go suites pass
+  on the unit correctness baseline (364.412s/347.578s, 3210 events each), with
+  4179 exact reference/parser/fixture inputs unchanged for final payload changes.
+  Scoped vet and byte-identical closed rebuilds pass. All 82 checksum smokes pass
+  with 197 pinned inputs, preserving all preceding 195. Compatibility is 423/456,
+  with all prior 455 sources/oracles/statuses unchanged; shared fixture: 106 lines.
+- All 48 JVM probes pass. Go differences include 29 debug-unit spellings and
+  three checker/optional-unit cases per mode; common fixtures use explicit unit
+  observations. Four targeted mutations fail semantically. Rejected/regressing,
+  assembler-failed and interrupted trials retain their raw evidence.
+- Selected compiler SHA-256:
+  746a871575f4ac51681faf098a632d4b9f195c643d152bfb4785f8a3a644df39.
+  Handoff: v12/design/graalvm-unit-storage-and-inferred-payloads.md. Evidence:
+  v12/docs/perf-baselines/2026-10-31-graal-unit-storage-and-inferred-payloads.md.
+  The source manifest extends the immutable method-parameter checkpoint.
+- Full v12 and universal warmed 1.02 remain unmet. Next complete callable inferred/
+  declared union-result ABI, remaining storage families, normative review and
+  clean final-compiler speed misses. All 227 heading reviews and three historical
+  root fingerprint failures remain open; historical evidence is unchanged.
+
+## 2026-10-31 — Graal equivalent callable carriers
+
+- Bridge equivalent complete function signatures across inferred/declared
+  anonymous union representations; preserve evaluated closures, captures, nested
+  callables, arguments, outcome/error tags and effects. Complete parameter
+  equality fixes erased optional/result callback signature collisions. No
+  variance, numeric widening or named nominal conversion is added.
+- Fresh full JVM short passes (656.130s/1952 pass events). Both fresh
+  strict Go interpreter suites pass (282.211s/271.016s;
+  3212 events each). Scoped vet and identical closed rebuilds pass.
+  Compatibility is 424/457 with all prior 456 sources/oracles/statuses unchanged;
+  shared fixture checks 70 lines. One raw 20-second regex compilation timeout
+  passes an exact focused replay in 6.24s under the same limit; both are retained.
+  All 82 checksum smokes and 197 unchanged inputs
+  pass; short timings remain unranked.
+- All 26 JVM probes pass; both Go modes pass 25, retaining one static mixed-float
+  checker failure. Thirteen invariance cases reject and four mutations fail
+  semantically without build failures. Initial verifier/parameter-layout failures
+  and the incomplete Error test draft retain their raw evidence.
+- The unchanged dynamic unit-storage workload requalifies on this compiler at
+1.006429x native Go, with a descriptive paired 95% interval of
+0.996328–1.016907. The other workloads do not inherit that qualification.
+- Compiler SHA-256: 94656467434b4ef7edb65bdc869c855e8aa07dceff50e70894e40aa95b62503c.
+  Handoff: v12/design/graalvm-equivalent-callable-carriers.md. Evidence:
+  v12/docs/perf-baselines/2026-10-31-graal-equivalent-callable-carriers.md.
+  The manifest extends the immutable unit-storage/inferred-payload checkpoint.
+- Full v12 and universal warmed 1.02 remain unmet. Next complete equivalent
+  callable types inside nominal/container arguments, generic contexts and runtime
+  publication, private-proof joins and remaining normative/speed coverage. All
+  227 heading reviews and the three historical root fingerprint failures remain
+  open. No historical evidence is rewritten.
+
+## 2026-10-31 — Graal complete callback specialization keys
+
+- Complete callback signatures now enter generic specialization and inferred/
+  semantic carrier identities. JVM interface names can erase optional/result
+  parameter details; distinct callbacks must not share those cache entries.
+  The shared rule covers records, factories, methods, aliases, captured state,
+  nested inputs and semantic channel transport without named-container branches.
+- Fresh full JVM short passes (600.382s, 1986 pass events). Both fresh full
+  strict Go suites pass (274.649s treewalker, 262.276s bytecode; 3214 events
+  each).
+  Scoped vet and identical closed rebuilds pass. Shared fixture: 76 lines;
+  compatibility 425/458, with all prior 457 sources/oracles/statuses unchanged.
+  All 83 checksum smokes pass with 199 inputs; preceding 197 unchanged and short
+  timings unranked. All 28 JVM probes pass; both Go modes pass 24, retaining two
+  static checker errors and two typed callback-pattern mismatches. Six negative
+  signatures reject, two imported-generic modes pass, two mutations fail.
+- The new runtime-defined callback-record workload measures 0.171212x native
+  Go, with a descriptive paired 95% interval of 0.169677–0.172759. All five
+  cohorts and the upper interval meet 1.02 on this compiler.
+  The preceding compiler fails the new program contract and has no speed score.
+- Compiler SHA-256: 9aafcd398f67fe879391aa998d66b1a2887ae3109e9065ec6cdc13c99c8c2997.
+  Handoff: v12/design/graalvm-complete-callback-keys.md. Evidence:
+  v12/docs/perf-baselines/2026-10-31-graal-complete-callback-keys.md. The manifest
+  extends the immutable equivalent-callable checkpoint. Rejected baseline and
+  the initial package-header test draft retain their raw evidence.
+- Full v12 and universal warmed 1.02 remain unmet. Next complete equivalent
+  callable types under nominal/container arguments, generic contexts and runtime
+  publication; retain Go reference gaps, all 227 normative reviews and the three
+  historical root fingerprint failures. No historical evidence is rewritten.
+
+
+### 2026-11-04 — Graal dynamic ParseError values
+
+Canonical ParseError/Span metadata crosses eval/definition compiler calls.
+JVM: 2821 passing leaves, two skips; host-oracle repair/replay retained.
+Parser, both fresh Go modes, vet and matching cold builds pass. Corpus 474/493
+after two timeout replays; three historical root fingerprint failures remain.
+All 125 distinct checksum workloads pass; timing qualifies 13/18,
+with 17/18 means within 1.02. Shared-directory reference
+probes were confounded; isolated serial/goroutine runs correct their ambiguity
+attribution. Full v12 and universal performance remain open. Cleanup: 2.05
+GiB private rebuildable storage. See v12/design/graalvm-dynamic-parse-errors.md
+and v12/docs/perf-baselines/2026-11-04-graal-dynamic-parse-errors.md.
+
+
+### 2026-11-04 — Void completion APIs and immediate native joins
+
+Implemented the approved def/set !void correction across Graal, Go checking,
+native Go lowering and the canonical external stdlib. Successful completion
+returns actual void; errors retain payload/identity; indexed assignment retains
+its assigned value. Explicit return contracts, false/nil/void, aliases, host and
+Future distinctions have focused regression coverage. Void examples and heap
+helpers now handle failures explicitly. Three wider semantic questions remain
+open; archived workspaces/stdlib are untouched.
+
+Full JVM: 2857 passing leaves, two skips; final Future cases also pass. Full
+strict Go tree/bytecode: 3206 each, three skips; bytecode uses its explicit flag.
+Checker: 473 passing leaves. Native Go audit: 385 passing leaves and four failures
+reproduced with preceding sources/stdlib. Root wrapper: three historical
+spec-fingerprint failures. Corpus: 475/494 after corrections/timeout replays.
+All 122 checksum smokes pass after one documented invalid bare-return correction.
+The unchanged immediate-join kernel workload qualifies at 0.034444x native Go
+with clean timed JIT phases; previous compiler qualifications do not transfer.
+Full v12/universal 1.02 remain unestablished. Cold/final rebuilds match; vet and
+source guard pass. Removed 7.36 GiB apparent private rebuildable storage.
+Handoff: v12/design/completion-api-void.md. Validation:
+v12/docs/graal-completion-void-2026-11-04.json. Raw evidence:
+/var/tmp/able-graal-immediate-join-r1jf3bs3. Continue the open semantic decisions,
+corpus/diagnostic/normative gaps and representative performance qualification.
+
+
+### 2026-11-04 — Dynamic namespace routing and primitive global specialization
+
+Canonical parsing now routes relative single-segment def/eval headers before
+loading destination-owned imports, definitions and live globals. Later units can
+call retained stateful functions and initialize private nominal values. Fixed a
+semicolon header pre-scan bug and initializer reflection wrapping that discarded
+Error payload/identity. Primitive globals retain a typed JIT constant until first
+rebinding, then invalidate to a native field getter; mutation and float-bit
+controls pass. The approved void completion APIs remain intact. No archived or
+canonical stdlib source changed this checkpoint.
+
+Full JVM: 1269 roots, 2874 passing leaves, two skips; max leaf 24.67s. Full strict
+Go tree/explicit bytecode: 3208 passing leaves each, three skips, plus both final
+initializer fixture harnesses replayed in each mode. Parser/driver/checker/shared
+resolver pass, including 473 checker leaves. Vet and byte-identical cold rebuild
+pass; all 5501 frozen inputs match. Corpus: 477/496 after two unchanged timeout
+replays; nine compilation and ten diagnostic cases remain. Four preceding native
+Go compiler failures and three historical root fingerprint failures remain.
+All 122 checksum workloads pass; all 318 preceding inputs are unchanged.
+
+Final compiler namespace/kernel timing: 0.701824x/0.041997x native Go. All five
+cohorts and upper paired intervals meet 1.02, all payloads match, and whole timed
+JIT phases are clean. The initial namespace baseline missed at 1.070216x; all
+trials and failed drafts remain. Earlier qualifications do not transfer.
+Full v12 and universal performance remain unestablished. Qualified dynamic headers
+still need a maintainer decision (§6.10 versus §13.2); unannotated retained-result
+receiver flow, generic exports, diagnostics, normative review and broader
+application/concurrency timing remain open. The three wider void/propagation
+questions remain explicit. Removed 3.95 GiB apparent private rebuildable files;
+raw measurements, source closures, compilers, testmains and failure drafts remain.
+
+Handoff: v12/design/graalvm-dynamic-package-routing.md. Validation:
+v12/docs/graal-dynamic-package-routing-2026-11-04.json. Measurements:
+v12/docs/perf-baselines/2026-11-04-graal-dynamic-package-routing.md.
+Raw evidence: /var/tmp/able-graal-package-routing-ibpy6kpk.
+Use fresh scratch/caches and address the remaining correctness/spec gates before
+extending representative performance qualification.
+
+
+### 2026-11-04 — Open field mutation and Error completion conversion
+
+Open retained results now support checked native field stores, preserving
+producer/private nominal context, converted values, aliases, RHS/address order,
+Future handles and replacement objects. Projection helpers participate in the
+existing complete representation proof; no class-loader prefix is trusted.
+A non-returning RHS terminates before address evaluation. A new !void field test
+exposed open Errors being discarded to void; conversion now preserves the
+original Error across fields, returns, aliases and explicit unions. Other
+non-Error acceptance remains unchanged. The wider union/propagation decisions
+remain open. No parser, AST, frozen workspace or canonical stdlib source changed.
+
+Final JVM: 1276 roots, 2885 passing leaves, two skips, max leaf 23.21s. Full strict
+Go tree/explicit bytecode: 3212 each, three skips; late fixture replays bring
+unique covered passing leaves to 3214 each. Parser/driver/checker/resolver pass,
+including all 473 checker leaves. Scoped vet, identical cold rebuild and all
+5513 live/frozen inputs pass. Corpus: 479/498 after three unchanged timeout
+replays; nine compilation and ten diagnostic cases remain unresolved. Root
+wrapper retains three historical spec-fingerprint failures. Four native Go
+compiler failures remain known from the preceding audit, which was not repeated.
+All 122 checksum workloads pass; all 318 preceding inputs are unchanged.
+
+Final timing qualifies one of three windows: field mutation 0.283828x Go;
+result propagation 1.196659x misses; wrapped await 0.650398x averages below the
+limit but misses cohorts/interval. All 15 timed JIT phases are clean; all
+1351500 warmup and 201000 sample payloads match. Earlier windows remain with
+their original compiler identities. A separate allocation/GC diagnostic does
+not attribute earlier tails or qualify a miss. Full v12 and universal 1.02x
+remain unestablished. Direct open Future .status(), assignment mismatch failure
+channels, generic/dynamic coverage, normative review and broader performance
+remain next work. Removed 3.28 GiB apparent private rebuildable files;
+sources, compilers, testmains, failed drafts and measurement evidence remain.
+
+Handoff: v12/design/graalvm-open-field-writes.md. Validation:
+v12/docs/graal-open-field-writes-2026-11-04.json. Measurements:
+v12/docs/perf-baselines/2026-11-04-graal-open-field-writes.md.
+Raw evidence: /var/tmp/able-graal-retained-values-vp6s1cio.
+Use fresh scratch and caches for subsequent work.
+
+
+### 2026-11-04 — Native open Future handle methods
+
+Open Future fields now expose status/value/cancel before implicit observation.
+Producer-owned native bound functions retain the actual task and payload ABI;
+ordinary fields, scoped UFCS, safe nil checks, returned Error/raised failure,
+cancellation, nested handles, void/nil and producer replacement have controls.
+No nominal-name fast path, interpreter callback or hot reflective lookup was
+added. The preceding compiler's identical buffered-gate fixture prints created
+and reaches its deadline; the new implementation completes. Contextual spawn
+inference and the serial Go unbuffered-gate differences remain explicit.
+
+Full JVM: 1280 roots, 2895 passing leaves, two skips; max 26.86s. Full strict Go
+in both modes: 3216 passing leaves each, three skips; bytecode uses its explicit
+flag. Frontends pass, including 473 checker leaves. Vet, byte-identical cold
+rebuild and all 5521 live/frozen inputs pass. Corpus: 480/499 after two unchanged
+timeout replays; nine compilation and ten diagnostic cases remain unresolved.
+Root wrapper retains three historical fingerprint failures; four native Go
+compiler failures remain known from the preceding audit, not repeated here.
+All 123 checksum workloads pass; all 322 preceding inputs remain unchanged.
+
+Polling qualifies at 0.281702x Go after predeclared 200000 JVM warmups; field
+writes qualify at 0.299068x and propagation at 0.830165x. Await averages
+0.610836x but retains a 1.031127x cohort miss. All 20 selected warmed phases
+are JIT-clean. The preceding 20000-warmup polling window remains unqualified
+because runWorker compilation crossed timing. All five valid windows remain:
+three qualify, 24/25 phases are clean; all 2452500 warmup and 203000 sample
+payloads match. The invalid duplicate-name setup attempt is unscored and retained.
+Earlier compiler qualifications do not transfer. Full v12/universal 1.02x remain
+unestablished. Next: contextual/open/generic inference, assignment failure
+channels, diagnostics/normative review and broader application performance.
+No spec/parser/AST, canonical stdlib or frozen workspace source changed.
+Removed 1.87 GiB apparent private rebuildable files; retained sources,
+compilers, testmains, failed drafts and measurement evidence.
+
+Handoff: v12/design/graalvm-open-future-handles.md. Validation:
+v12/docs/graal-open-future-handles-2026-11-04.json. Measurements:
+v12/docs/perf-baselines/2026-11-04-graal-open-future-handles.md.
+Raw evidence: /var/tmp/able-graal-open-futures-z8k83sj9.
+Use fresh scratch and caches for subsequent work.
+
+
+### 2026-11-04 — Returned open-field assignment mismatches
+
+Open nominal field writes now return falsy diagnostic Errors on type/shape or
+contextual integer range mismatch without committing storage. Narrow internal
+assignment projectors preserve RHS/receiver/Future/invocation raised exceptions,
+including original Error identity/payload; successful converted values and !void
+completion fields retain their contracts. Both Go field-write paths, including
+cached positional bytecode stores, convert only their existing pattern mismatch
+into a returned Error. Shared, JVM and direct Go controls cover the change.
+
+Full JVM: 1282 roots, 2900 passing terminal tests, two skips, max 26.68s. Both full
+strict Go modes: 3226 passing terminal tests each, three skips; max 43.00s/28.21s.
+Frontends, 473 checker tests, 50 affected native Go compiler tests and vet pass.
+The full native Go compiler audit and its four known failures were not repeated.
+Corpus: 481/500, with the same nine compilation and ten diagnostic gaps. All
+125 short checksum workloads pass, retaining 326 preceding input hashes and
+adding four new mismatch-benchmark inputs. Root wrapper retains three historical
+fingerprint failures. No historical evidence, spec/parser/AST, canonical stdlib
+or frozen workspace source was changed. Cold frozen compiler matches all bytes;
+5543 live/frozen source inputs and formatting/size checks pass.
+
+Current polling and returned-mismatch windows qualify at 0.280802x/0.203691x Go.
+Field writes average 0.145923x but have two runWorker compilation spans;
+propagation averages 0.705780x but retains 6.556996x/1.126546x cohort misses and
+an interval miss; await averages 0.605655x but retains harness compilation and
+invalidation. Two of five windows qualify; 22/25 phases are clean. Every one of
+2452500 warmup and 203000 sample payloads matches. Normal-host policy and all
+windows/cohorts remain. Earlier compiler qualifications do not transfer.
+
+Known-layout field assignment remains a reproduced semantic gap: JVM raises,
+both Go modes return Error. An isolated broad variant fixes it but loses an
+empty-array field context; a refined focused variant passes but remains
+unselected pending conversion-order, operand-prefix, Future and full-validation
+proof. Original invalid local-struct drafts and driver mistakes remain separate.
+Complete checked assignment contexts, inference, diagnostics/normative review,
+dynamic eval ownership and concurrent/IO/application performance next. Full v12
+and universal 1.02x remain unestablished.
+
+Design: v12/design/graalvm-assignment-mismatch.md. Validation:
+v12/docs/graal-assignment-mismatch-2026-11-04.json. Measurements:
+v12/docs/perf-baselines/2026-11-04-graal-assignment-mismatch.md.
+Raw evidence: /var/tmp/able-graal-assignment-failures-eu0ymqjo.
+Removed 2.68 GiB apparent private rebuildable files after all checkpoint jobs
+stopped; retained sources, compilers, drafts and measurement evidence.
+Use fresh scratch/caches for subsequent work and preserve this sealed checkpoint.
+
+### 2026-11-04 — Contextual channel constructors
+
+Canonical Channel.new now infers its invariant element contract through unique
+nullable/result/alias/union contexts, including arguments, returns, returned
+locals, fields, globals and dynamic packages. Ambiguous alternatives and Future
+lifting stay rejected; pending Future payloads retain handles. No runtime,
+scheduler, native Go lowering or spec rule changes.
+
+Full JVM coverage is 1307 roots / 3022 terminal passes and two skips after
+the focused test-budget correction; the original full run retains its one
+deadline failure. Final focus passes five roots, with a 42.16s maximum
+terminal case. Both strict Go modes pass 3252 terminal cases each, three skips;
+maxima 47.45/49.67s. Frontend/driver/dynamic-package
+coverage passes 835, including 473 checker cases, one skip. Scoped vet passes.
+All recorded terminal cases remain below one minute; ancestor prefixes are
+excluded from terminal counts.
+
+Corpus 487/506 preserves all 505 preceding sources/oracles/statuses. Nine compile
+errors and ten diagnostic cases remain. The 227-section normative review stays
+open. All 130 checksum rows pass, preserving 344 prior inputs and adding three.
+All 5588 live/frozen inputs match; 11 changed/new inputs include two test-only
+budget changes. Cold and final-source rebuilt binaries match the measured compiler.
+Java runtime/scheduler/profile, Go runtime/checker/AOT, parser, AST, spec, canonical
+and archived stdlib, and frozen v10/v11 sources remain unchanged.
+
+The wrapper stops before Go tests on three historical bytecode-evidence spec
+fingerprint failures; fingerprints were not rebased. Both strict Go suites run
+separately. The new native Go AOT fixture still fails its strict fallback gate
+on result-context generic constructor inference. No fixture skip or nominal
+special case hides that failure. The full native audit and its four historical
+failures were not rerun.
+
+6/9 fresh windows qualify. Unqualified: index_assignments, dynamic_result_propagation, dynamic_field_writes. Private channel
+round-trip averages 0.037348x native Go, with no
+shared-task throughput claim. All 7954500 warmup /
+573000 sample payloads match. Retain original
+deadline failures, the provisional JIT-dirty window and native AOT failure.
+Only inactive private rebuildable caches/scratch were removed; evidence is sealed.
+Full v12 and universal warmed 1.02x remain unmet. Next: normative review, remaining
+spawn/generic/legacy contexts, shared nominal AOT inference and representative
+application qualification. Details: v12/design/graalvm-channel-constructor-contexts.md; v12/docs/graal-channel-constructor-contexts-2026-11-04.json.
+
+
+## 2026-11-04 — GraalVM open callable spawn
+
+Open callable spawn now prepares direct/indexed runtime targets in the caller
+through producer-owned native captures before submitting to the ordinary JVM
+virtual-thread executor. Nullable defaults, partials and Apply values retain
+ordinary call behavior. Pending Future arguments and results keep handles;
+void/false/nil and returned Error aliases retain their distinct behavior.
+Open member/safe-member and explicit generic targets remain future work.
+
+JVM coverage is 1310 roots / 3045 terminal passes and two skips, including
+23 focused new cases. Both strict Go modes pass 3254 terminal cases each,
+three skips. Frontend/driver/dynamic-package coverage passes 835, including
+473 checker cases, one skip. Scoped vet and the new native Go AOT fixture pass.
+Every recorded terminal case is below one minute. The original full run retains
+its untyped Error control failure; final focused typed-handler and Future-handle
+controls pass. Records retain the original nested-Future deadlock and its fix.
+
+Corpus 488/507 preserves all 506 preceding sources/oracles/statuses. Nine compile
+errors and ten diagnostic cases remain; the 227-section normative review stays
+open. All 131 checksum rows pass, preserving 347 prior inputs and adding four.
+All 5597 live/frozen inputs match; 20 changed/new inputs include the final
+Future-argument test. A cold-cache compiler rebuild matches byte for byte.
+Go runtime/checker/AOT, parser, AST, spec, canonical/archived stdlib and frozen
+workspaces remain unchanged. JVM scheduler policy and profiles are unchanged.
+
+The wrapper still stops before Go tests on three historical bytecode-evidence
+spec fingerprint failures. Both strict Go suites run separately. The prior
+Channel result-context AOT failure and four historical audit failures were not
+rerun or hidden. Returned built-in IndexError values and untyped retained or
+Error method contexts expose separate pre-existing dynamic gaps.
+
+7/10 fresh timing windows qualify. Unqualified: index_assignments, dynamic_result_propagation, open_callable_spawn.
+Open callable spawn/join averages 1.239832x native Go;
+its actual open bytecode path and every cohort are retained. The first typed
+probe is unselected. The bounds-minimum and constant-invoker trials were reverted for lack of a
+demonstrated gain. The latter retains a clean ten-phase 500000-warmup paired
+comparison and warmed JFR samples for follow-up. Full v12 and universal warmed 1.02x remain unmet.
+
+Design: `v12/design/graalvm-open-callable-spawn.md`.
+Validation: `v12/docs/graal-open-callable-spawn-2026-11-04.json`.
+Measurements: `v12/docs/perf-baselines/2026-11-04-graal-open-callable-spawn.md`.
+Raw evidence: `/var/tmp/able-graal-index-transport-il5mmxix`.
+
+Inactive private caches and passed short-check build artifacts were reclaimed;
+raw stdout is retained losslessly compressed. Sealed preceding evidence and
+unrelated work were preserved. Next: complete remaining call/inference forms,
+profile task transport and required checks, and qualify representative applications.
+
+## 2026-11-04 — Graal open Error members
+
+Error-interface methods and payloads now survive open transport through inferred
+bindings, bound/safe access and Future results. Stored nominal fields retain
+precedence. Canonical runtime ABI ownership preserves nominal graph sharing;
+shape-only type identities avoid unused callable interfaces. Scheduler policy
+and existing JVM virtual-thread task execution remain unchanged.
+
+JVM coverage is 1315 roots / 3061 terminal passes and two skips. Both strict
+Go modes pass 3256 terminal cases each, three skips. Frontend/driver/dynamic-package
+coverage passes 835, including 473 checker cases, one skip. Scoped vet, a matching
+cold rebuild and the new native Go AOT fixture pass. Every recorded terminal test
+is below one minute. Original prototype failures and process-deadline records are
+retained separately; see the validation record for final retry scope.
+
+Corpus 489/508 preserves all 507 preceding sources/oracles/statuses. Nine compile
+failures and ten diagnostic cases remain; the 227-section normative review stays
+open. All 132 checksum rows pass with 351 prior inputs unchanged and four new
+inputs. All 5608 live/frozen inputs match; 23 changed/new inputs.
+Go runtimes/checkers/AOT, parser, AST, full spec, canonical/archived stdlib and
+frozen workspaces remain unchanged. The wrapper still stops on three historical
+bytecode-evidence spec fingerprints; both Go suites were run separately.
+
+5/11 selected timing windows qualify. Missing qualification:
+index_assignments, dynamic_result_propagation, wrapped_await, checked_assignments, dynamic_field_writes, open_callable_spawn. The constant-result Error-method row is narrow and does not
+qualify mutable/polymorphic Error workloads. The direct-Callable capture trial remains unselected: its paired speed interval spans 1 and the preceding compiler retained JIT activity in one phase. It reduces measured process heap allocation by about 13.4%, but does not establish a speed gain or meet native Go.
+Full v12 and universal warmed 1.02x remain unmet.
+
+The earlier IndexError return diagnosis was a field-conversion mismatch: §11.3
+declares u64 fields, while canonical stdlib and ambient JVM fields are i64.
+Signed-field returns work; cross-runtime declaration alignment remains open.
+General union-with-void coercion, inferred/top-level propagation, nil/void Error
+implementations and qualified dynamic headers remain unresolved.
+
+Design: `v12/design/graalvm-open-error-members.md`.
+Validation: `v12/docs/graal-open-error-members-2026-11-04.json`.
+Measurements: `v12/docs/perf-baselines/2026-11-04-graal-open-error-members.md`.
+Raw evidence: `/var/tmp/able-graal-error-contracts-n7l0j778`.
+
+
+## 2026-11-04 — Open member spawn preparation and task-cost profile
+
+Open member and safe-member spawned calls now prepare their selected callable
+and arguments in the caller. Stored fields retain precedence over scoped UFCS;
+partials and contextually typed placeholders preserve construction/invocation
+scope. Native Future results remain handles, and preparation/body failures keep
+their distinct channels. General tasks still use JVM virtual threads.
+
+The selected revision passes 319 affected JVM roots / 846 terminal cases. Both
+full strict Go interpreter modes pass 3258 terminal cases, three skips each.
+Frontend/driver/dynamic-package checks pass 835, one skip. Scoped vet and a
+byte-identical cold rebuild pass; all passing terminal cases are below a minute.
+The full 1318-root JVM inventory was not rerun. The new fixture passes both Go
+interpreters and two selected JVM conformance executions. Its native Go AOT
+comparison exposes a separate default-serial Future wait; a 20s stack diagnostic
+is retained. The wrapper still stops on three historical spec fingerprints.
+
+Fresh warmed task-spawn measurement: default JVM 1.244890x native Go, optional
+JDK all-thread tracking disabled 1.188751x. All five cohorts miss 1.02 in both
+profiles; all ten JVM timing phases are JIT-clean. The optional profile reduces
+this row's time by about 4.5%, with a paired interval below 1, and remains opt-in.
+No scheduler/launcher default changes. Prior 5/11 qualifications and 132 checksum
+rows belong to the preceding compiler and are not transferred.
+
+All 5613 live/frozen inputs match; 12 changed/new inputs. Production Go runtimes,
+checkers/AOT, parser, AST, full spec, canonical/archived stdlib, native reference
+and prior frozen workspaces remain unchanged. The historical 489/508 corpus and
+227-section normative review remain incomplete; a passing filtered fixture does
+not requalify the full corpus. Full v12 and universal warmed 1.02x remain unmet.
+
+Design: `v12/design/graalvm-open-member-spawn.md`.
+Validation: `v12/docs/graal-open-member-spawn-2026-11-04.json`.
+Measurements: `v12/docs/perf-baselines/2026-11-04-graal-open-member-spawn.md`.
+Raw evidence: `/var/tmp/able-graal-member-spawn-v_2m0qof`.
+
+Session-only cache cleanup and verified compression reclaimed 1,954,475,433
+logical bytes (about 1.82 GiB). Global/shared caches and frozen workspaces
+were preserved. See the raw workspace cleanup/archive indexes.
+
+
+## 2026-11-04 — Semantic Future result boundary amendment
+
+Mark every semantic task result at shared publication, including already-open
+values returned by generic identity functions and generic spawn blocks. The
+preceding sealed compiler hangs on the 5s gate reproduction; three focused
+regressions now preserve Pending before release. The final 319 affected JVM
+roots / 849 terminal cases pass (maximum 5.5s), with vet and an identical cold
+rebuild. Earlier full Go mode runs (3258 each, three skips) and frontend checks
+(835, one skip) retain unchanged source/fixture dependencies.
+
+Fresh final compiler warmed spawn ratios: default 1.229211x native Go; optional
+JDK tracking profile 1.165530x. Both miss all five cohorts; all ten JVM phases
+are JIT-clean and have active Graal guest workload methods. The optional profile
+uses about 5.2% less time; defaults remain unchanged. Full v12 and universal
+warmed 1.02x remain unmet. Historical/native AOT failures remain separately
+recorded. Two amended inputs; 5613 live/frozen inputs and the 219-file sealed
+preceding checkpoint verify. Raw selected evidence:
+`/var/tmp/able-graal-member-results-5qs4055h`.
+Design: `v12/design/graalvm-open-member-spawn.md`.
+Validation: `v12/docs/graal-open-member-spawn-2026-11-04.json`.
+
+Amendment-only cleanup/compression reclaimed 1,204,978,584 logical bytes.
+Both session workspaces reclaimed 3,159,454,017 logical bytes (about 2.94 GiB),
+with verified raw archives and no shared/global cache deletion.
+
+
+## 2026-11-04 — Per-body callable task proofs
+
+Closed bounded pure lambda implementations now retain their compiler-owned proof
+through open callable spawn preparation. The producer inspects the captured
+callable object, never just its shared signature. The existing pure child-first
+lane avoids unnecessary virtual threads; blocking, mutable and unknown bodies
+retain virtual-thread execution. Pure -> blocking -> pure replacement through
+one call site preserves Pending/release behavior and does not cache the proof.
+
+The full JVM suite passes 1322 roots / 3113 terminal cases, two skips; both strict
+Go modes pass 3260 each, three skips; frontends pass 835, one skip. Scoped vet and
+a byte-identical cold rebuild pass. Passing leaves remain below one minute.
+Full corpus: 491/510, with the preceding 508 sources/oracles/statuses unchanged,
+nine compile failures and ten unverified diagnostic cases. Both added fixtures
+pass twice on the JVM. The 227-section normative review remains open.
+
+The unchanged pure callable spawn workload qualifies at 0.064950x warmed native
+Go time, paired descriptive interval 0.047187–0.083172, all five cohorts passing.
+All ten JVM timing phases are clean and have active guest workload methods. The
+previous compiler measures 1.243414x native in the same window. Both windows and
+normal host activity are retained; no launcher defaults change. Historical 5/11
+qualifications and 132 checksum rows are not transferred. Full v12 and universal
+warmed 1.02x remain unmet.
+
+The auxiliary native AOT fixture comparison still stalls in its default serial
+Future bridge; a 20s stack diagnostic is retained separately. The wrapper still
+fails three historical spec fingerprints. Prototype nested-expression cost and
+unbuffered main-send Go failures are retained outside the passing test census;
+flat AST-budget and initially empty buffered-gate controls now run quickly.
+All 5617 live/frozen inputs match, 12 changed/new from the previous checkpoint.
+Production Go runtimes/checkers/AOT, spec, parser/AST, stdlib, native references
+and frozen workspaces remain unchanged. Session-only cleanup/compression is
+recorded in the evidence workspace without deleting shared/global caches.
+
+Design: `v12/design/graalvm-callable-task-proofs.md`.
+Validation: `v12/docs/graal-callable-task-proofs-2026-11-04.json`.
+Measurements: `v12/docs/perf-baselines/2026-11-04-graal-callable-task-proofs.md`.
+Raw evidence: `/var/tmp/able-graal-callable-proofs-zs5ogq3s`.
+Next: remaining performance rows, generic/open inference, IndexError u64 field
+alignment, concurrent/IO applications and the separate native AOT Future wait.
+
+Session-only verified archiving/compression and cache removal reclaimed
+4,387,171,744 logical bytes (about 4.09 GiB). The preceding 160-, 219- and
+14112-file sealed checkpoints verify exactly; no shared/global caches were removed.

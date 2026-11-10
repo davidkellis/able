@@ -1,0 +1,316 @@
+{
+  "workspace": "/var/tmp/able-graal-iterator-costs-blcenmd7",
+  "compiler": {
+    "path": "/var/tmp/able-graal-iterator-costs-blcenmd7/compiler",
+    "sha256": "235e987b55e0eb847c5edbf79864873086c245de2354a4bd27a492729cfd0dd9"
+  },
+  "source": {
+    "path": "/var/tmp/able-graal-iterator-costs-blcenmd7/source.json",
+    "sha256": "2810e16020f6ca7a181f5fea828cfdb4deb32adf47e85fd18787b6591854702b",
+    "files": 6110
+  },
+  "units": {
+    "runtime": {
+      "roots": 141,
+      "subtests": 21,
+      "max_root_seconds": 0.02,
+      "skips": [],
+      "scope": "all package roots"
+    },
+    "binding": {
+      "roots": 7,
+      "subtests": 0,
+      "max_root_seconds": 0.01,
+      "skips": [],
+      "scope": "all package roots"
+    },
+    "checker": {
+      "roots": 339,
+      "subtests": 219,
+      "max_root_seconds": 0.02,
+      "skips": [],
+      "scope": "all package roots"
+    },
+    "go": {
+      "roots": 424,
+      "subtests": 150,
+      "max_root_seconds": 11.02,
+      "skips": [],
+      "scope": "affected roots"
+    },
+    "jvm": {
+      "roots": 235,
+      "subtests": 263,
+      "max_root_seconds": 42.45,
+      "skips": [],
+      "scope": "affected roots"
+    }
+  },
+  "exec": {
+    "treewalker": {
+      "fixtures_per_harness": 554,
+      "explicit_passes": 1108,
+      "max_root_seconds": 22.85,
+      "typecheck": "strict"
+    },
+    "bytecode": {
+      "fixtures_per_harness": 554,
+      "explicit_passes": 1108,
+      "max_root_seconds": 27.89,
+      "typecheck": "strict"
+    }
+  },
+  "ast": {
+    "fixture_ids_per_mode": 183,
+    "scheduler_children_per_mode": 54,
+    "explicit_passes_per_mode": 237,
+    "typecheck": "warn (existing policy)"
+  },
+  "raw_jvm_corpus": {
+    "fixtures": 554,
+    "counts": {
+      "pass": 535,
+      "compile_error": 9,
+      "diagnostic_unverified": 10
+    },
+    "preceding_sources_oracles_statuses_preserved": 553,
+    "nonpasses": [
+      {
+        "fixture": "exec/09_05_method_set_generics_where",
+        "status": "compile_error",
+        "diagnostic": "Z does not implement able/prog/I_Show\n"
+      },
+      {
+        "fixture": "exec/12_06_await_fairness_cancellation",
+        "status": "compile_error",
+        "diagnostic": "v12/fixtures/exec/12_06_await_fairness_cancellation/main.able:15: value does not match J (got i64)\n"
+      },
+      {
+        "fixture": "exec/04_01_hkt_static_boundary_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "exec_04_01_hkt_static_boundary_diag.exec_04_01_hkt_static_boundary_diag:4: field values: type _ is not lowered yet\n"
+      },
+      {
+        "fixture": "exec/12_08_blocking_io_concurrency",
+        "status": "compile_error",
+        "diagnostic": "v12/fixtures/exec/12_08_blocking_io_concurrency/main.able:78: unknown function pipe_reader\n"
+      },
+      {
+        "fixture": "exec/04_05_02_struct_named_update_mutation_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "v12/fixtures/exec/04_05_02_struct_named_update_mutation_diag/main.able:10: functional update source must be same struct type\n"
+      },
+      {
+        "fixture": "exec/07_11_invariant_type_arguments_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "v12/fixtures/exec/07_11_invariant_type_arguments_diag/main.able:7: value does not match Lable/prog/Array_i32; (got Lable/prog/Array_i8;)\n"
+      },
+      {
+        "fixture": "exec/07_12_callable_signature_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "v12/fixtures/exec/07_12_callable_signature_diag/main.able:8: value does not match Lable/prog/Fn1_i32_i32; (got Lable/prog/Fn1_i8_i8;)\n"
+      },
+      {
+        "fixture": "exec/06_01_literals_explicit_suffix_mismatch_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "wrote /var/tmp/able-graal-iterator-costs-blcenmd7/conformance-tmp/able-graal-conformance-edkfv4_8/06_01_literals_explicit_suffix_mismatch_diag.jar\n"
+      },
+      {
+        "fixture": "exec/11_01_return_statement_type_enforcement",
+        "status": "compile_error",
+        "diagnostic": "v12/fixtures/exec/11_01_return_statement_type_enforcement/main.able:17: return needs a value\n"
+      },
+      {
+        "fixture": "exec/14_02_hash_eq_float",
+        "status": "compile_error",
+        "diagnostic": "type K is not lowered yet\n"
+      },
+      {
+        "fixture": "exec/11_01_return_statement_typecheck_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "v12/fixtures/exec/11_01_return_statement_typecheck_diag/main.able:7: return needs a value\n"
+      },
+      {
+        "fixture": "exec/06_01_literals_numeric_contextual_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "v12/fixtures/exec/06_01_literals_numeric_contextual_diag/main.able:6: literal 300 does not fit in u8\n"
+      },
+      {
+        "fixture": "exec/10_17_interface_overload_dispatch",
+        "status": "compile_error",
+        "diagnostic": "10_17_interface_overload_dispatch.exec_10_17_interface_overload_dispatch:5: duplicate method format\n"
+      },
+      {
+        "fixture": "exec/04_03_type_expression_arity_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "exec_04_03_type_expression_arity_diag.exec_04_03_type_expression_arity_diag:6: main must be public, non-generic, and take no parameters\n"
+      },
+      {
+        "fixture": "exec/07_07_overload_resolution_runtime",
+        "status": "compile_error",
+        "diagnostic": "v12/fixtures/exec/07_07_overload_resolution_runtime/main.able:33: Ambiguous overload for collide\n"
+      },
+      {
+        "fixture": "exec/07_15_local_lambda_conflicting_constraints_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "07_15_local_lambda_conflicting_constraints_diag.exec_07_15_local_lambda_conflicting_constraints_diag:9: typechecker: local lambda 'callback' has conflicting callable constraints fn(i32) -> i32 and fn(i64) -> i64\n"
+      },
+      {
+        "fixture": "exec/16_01_host_interop_inline_extern",
+        "status": "compile_error",
+        "diagnostic": "v12/fixtures/exec/16_01_host_interop_inline_extern/main.able:8: unknown function now_nanos\n"
+      },
+      {
+        "fixture": "exec/04_03_type_expression_associativity_diag",
+        "status": "diagnostic_unverified",
+        "diagnostic": "exec_04_03_type_expression_associativity_diag.exec_04_03_type_expression_associativity_diag:6: main must be public, non-generic, and take no parameters\n"
+      },
+      {
+        "fixture": "exec/12_05_concurrency_channel_ping_pong",
+        "status": "compile_error",
+        "diagnostic": "v12/fixtures/exec/12_05_concurrency_channel_ping_pong/main.able:23: this method call is not lowered yet\n"
+      }
+    ],
+    "full_spec_conformance_established": false
+  },
+  "strict_diagnostics": {
+    "verified": 10,
+    "path": "/var/tmp/able-graal-iterator-costs-blcenmd7/strict-diagnostics.json",
+    "sha256": "e682326611c788b73295e304c862c8d9471be79c1af6dab0ca532fc46885bfde"
+  },
+  "vet": "scoped packages pass",
+  "changed_paths": [
+    "able/v12/interpreters/go/pkg/interpreter/bytecode_vm_controlflow.go",
+    "able/v12/interpreters/go/pkg/interpreter/bytecode_vm_iterator_frame.go",
+    "able/v12/interpreters/go/pkg/interpreter/bytecode_vm_return.go",
+    "able/v12/interpreters/go/pkg/interpreter/bytecode_vm_run.go",
+    "able/v12/interpreters/go/pkg/interpreter/bytecode_vm_run_finalize.go",
+    "able/v12/interpreters/go/pkg/interpreter/eval_expressions_calls.go",
+    "able/v12/interpreters/go/pkg/interpreter/eval_statements.go",
+    "able/v12/interpreters/go/pkg/interpreter/interpreter_await.go",
+    "able/v12/interpreters/go/pkg/interpreter/interpreter_iterators.go",
+    "able/v12/interpreters/go/pkg/interpreter/interpreter_members.go",
+    "able/v12/interpreters/go/pkg/interpreter/iterator_cleanup_contract_test.go",
+    "able/v12/interpreters/go/pkg/runtime/iterator_value.go",
+    "able/v12/interpreters/go/pkg/runtime/iterator_close_error_test.go",
+    "able/v12/interpreters/go/pkg/typechecker/control_flow.go",
+    "able/v12/interpreters/go/pkg/typechecker/decls_impls.go",
+    "able/v12/interpreters/go/pkg/typechecker/implementation_validation.go",
+    "able/v12/interpreters/go/pkg/typechecker/literals.go",
+    "able/v12/interpreters/go/pkg/typechecker/iterable_implementations.go",
+    "able/v12/interpreters/go/pkg/typechecker/iterable_implementations_test.go",
+    "able/v12/interpreters/go/internal/semanticabi/gobinding/decode_composites.go",
+    "able/v12/interpreters/go/internal/semanticabi/gobinding/encode_composites.go",
+    "able/v12/interpreters/go/internal/semanticabi/gobinding/iterator_close_error_test.go",
+    "able/v12/interpreters/go/cmd/ablegraal/iterator_cleanup_contract_test.go",
+    "able/v12/fixtures/exec/06_07_iterator_cleanup_errors/main.able",
+    "able/v12/fixtures/exec/06_07_iterator_cleanup_errors/manifest.json",
+    "able/v12/fixtures/exec/coverage-index.json"
+  ],
+  "full_v12_complete": false,
+  "performance_target_complete": false,
+  "coverage_catalog_amendment": {
+    "path": "/var/tmp/able-graal-iterator-costs-blcenmd7/coverage-amendment.json",
+    "sha256": "229f57a70c90b6e9a5632ca0e9e43995bc340e367554c0d02314c707a9ac27cf",
+    "only_changed_input": "v12/fixtures/exec/coverage-index.json",
+    "executable_inputs_unchanged": true
+  },
+  "actual": {
+    "verified": 6110,
+    "changed_paths": 26,
+    "smoke_roots": 13,
+    "fixture_passes": 4,
+    "compiler_sha256": "df54ce263ec1a47e928e43d4024acab9e3022188956ae7397a399a9f5eea1db9",
+    "timing_transfers": false
+  },
+  "strict_controls": {
+    "path": "/var/tmp/able-graal-iterator-costs-blcenmd7/strict-controls.json",
+    "sha256": "e435d9d0783606ab93e07494f4c24074d0636615003d4b5bb588730be5f9f204",
+    "cases": 6
+  },
+  "wrapper": {
+    "exit": 1,
+    "failure_labels": [
+      "test_checked_artifacts_are_current",
+      "test_current_design_does_not_admit_a_prototype",
+      "test_three_family_reach_without_backend_does_not_admit"
+    ],
+    "matches_inherited_three_labels": true,
+    "command": [
+      "/home/david/sync/projects/able/run_all_tests.sh"
+    ],
+    "script_sha256": "50a5a3e45e3e62313d003ba3268f0598961228a2056e28638c087ea93d32beda",
+    "scope": "Original wrapper stops before Go suites on the existing budget/admission labels; targeted runtime and official fixture harness results are separate."
+  },
+  "performance": {
+    "path": "/var/tmp/able-graal-iterator-costs-blcenmd7/qualification-pipe/review.json",
+    "sha256": "19348902a01364044e9f2c46f615cf37e2a2d9ae78a0d55fb08406ffa4991281",
+    "mean_ns": {
+      "go": 101605.9078,
+      "trial": 169748.96235
+    },
+    "review": {
+      "ratio_of_means": 1.6706603584914772,
+      "paired_cohort_ratios": [
+        1.761032101415811,
+        1.725768712153894,
+        1.7472459113777787,
+        1.5541225667257395,
+        1.5619692668253506
+      ],
+      "paired_descriptive_95pct_interval": [
+        1.5420969384058272,
+        1.7979584849936026
+      ],
+      "all_timed_phases_jit_clean": true,
+      "target_qualified": false
+    },
+    "all_cohorts_retained": true,
+    "regular_level4_jvmci_windows": 5
+  },
+  "resources": {
+    "path": "/var/tmp/able-graal-iterator-costs-blcenmd7/resource-census.json",
+    "sha256": "3e971397b14d675de47735fffec41b3ef835b5c3e5f9d59bd39ccf385cdc8c9f",
+    "peak_observed_bytes": 1573838848,
+    "scopes": 83,
+    "oom_observed": false
+  },
+  "cleanup": {
+    "scope": "Only rebuildable caches owned by this workspace; sources, qualified artifacts and raw evidence retained",
+    "allocated_bytes_removed": 2058100736,
+    "rows": [
+      {
+        "path": "/var/tmp/able-graal-iterator-costs-blcenmd7/tmp",
+        "files_removed": 4802,
+        "allocated_bytes_removed": 489246720,
+        "recreated_empty": true
+      },
+      {
+        "path": "/var/tmp/able-graal-iterator-costs-blcenmd7/go-cache",
+        "files_removed": 5047,
+        "allocated_bytes_removed": 1520242688,
+        "recreated_empty": true
+      },
+      {
+        "path": "/var/tmp/able-graal-iterator-costs-blcenmd7/runtime-cache",
+        "files_removed": 3,
+        "allocated_bytes_removed": 397312,
+        "recreated_empty": true
+      },
+      {
+        "path": "/var/tmp/able-graal-iterator-costs-blcenmd7/extern-cache",
+        "files_removed": 68,
+        "allocated_bytes_removed": 48214016,
+        "recreated_empty": true
+      }
+    ]
+  },
+  "diagnostics": {
+    "scope": "previous sealed pipe JAR only; unqualified diagnostic timing",
+    "allocation_approx_bytes_per_call": 666000,
+    "writes_per_call": 1,
+    "reads_per_call_including_eof": 17,
+    "path": "/var/tmp/able-graal-iterator-costs-blcenmd7/baseline-diagnostics.json"
+  },
+  "evidence_seal_path": "/var/tmp/able-graal-iterator-costs-blcenmd7/sealed-evidence.json"
+}

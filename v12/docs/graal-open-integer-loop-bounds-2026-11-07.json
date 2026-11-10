@@ -1,0 +1,622 @@
+{
+  "date": "2026-11-07",
+  "scope": "Native versions of small loops with private invariant open integer bounds; full v12/native-Go acceptance remains open",
+  "workspace": "/var/tmp/able-graal-primitive-comparison-id998rp3",
+  "verified": true,
+  "source": "/var/tmp/able-graal-primitive-comparison-id998rp3/source4.json",
+  "source_sha256": "1f24b1e946c598ce6a346527541edea2cfcba6aaf4440659cabb5af73d5d5709",
+  "source_inputs": 6012,
+  "actual_source_inputs": 6010,
+  "compiler": "/var/tmp/able-graal-primitive-comparison-id998rp3/compiler4",
+  "compiler_sha256": "3b81e511b609022da84874d5880b96abd264dbf45cd38e9cea022158699dc284",
+  "compiler_byte_identical": true,
+  "environment_pin": {
+    "verified": true,
+    "home": "/var/tmp/able-graal-primitive-comparison-id998rp3/home-stage4-pinned",
+    "override": "/var/tmp/able-graal-primitive-comparison-id998rp3/home-stage4-pinned/overrides.yml",
+    "override_sha256": "8a0f0442a1a654d64c7e6cd2dab7f56b365e1e29b26ac482b013a9139b753168",
+    "canonical_stdlib": "/var/tmp/able-graal-primitive-comparison-id998rp3/stage4/able-stdlib",
+    "source_manifest": "/var/tmp/able-graal-primitive-comparison-id998rp3/source4.json",
+    "source_unchanged": true,
+    "compiler_unchanged": true,
+    "earlier_environment_rejection": "/var/tmp/able-graal-primitive-comparison-id998rp3/environment-rejection4.json"
+  },
+  "jvm": {
+    "roots": 296,
+    "subtests": 339,
+    "skips": [],
+    "max_root_seconds": 28.24
+  },
+  "actual_smoke": {
+    "verified": true,
+    "roots": 7,
+    "names": [
+      "TestDynamicIntegerComparisonBoundaryMatrix",
+      "TestDynamicIntegerComparisonObservationOrder",
+      "TestOpenComparisonEffectsAndFailures",
+      "TestOpenWhileStepProofBoundaries",
+      "TestOpenWhileStepsPreserveBoundsAndOverflow",
+      "TestOpenNativeLoopVersionsPreserveTransfersAndTypes",
+      "TestImportedProducerFuturePendingHandle"
+    ],
+    "max_root_seconds": 9.06,
+    "source": "Actual checkout; all selected frozen inputs matched before applying the twelve changed/new paths."
+  },
+  "compatibility": {
+    "verified": true,
+    "prior_fixtures": 539,
+    "all_prior_sources_oracles_and_statuses_preserved": true,
+    "current_counts": {
+      "pass": 520,
+      "compile_error": 9,
+      "diagnostic_unverified": 10
+    },
+    "fresh_runs_per_fixture": 1,
+    "full_v12_complete": false,
+    "application_target_complete": false
+  },
+  "strict_diagnostics": 10,
+  "go_reference_scope": "539 strict fixtures in both modes on the unchanged parent reference-runtime/checker/parser/stdlib and fixture source bytes; not rerun for this JVM-only change.",
+  "reference_inputs_unchanged": 4049,
+  "wrapper": {
+    "log": "/var/tmp/able-graal-primitive-comparison-id998rp3/comparison-wrapper6.log",
+    "existing_failures": 3,
+    "cause": "Inherited BytecodeNativeHotTierBudgetTests spec fingerprint/admission checks; spec SHA 32448544d47765663823b4f6ab2be4fb01ba17d53c3adf58480657460f0d6e9a remains unchanged."
+  },
+  "performance": [
+    {
+      "directory": "/var/tmp/able-graal-primitive-comparison-id998rp3/qualification-future8",
+      "iterations": 100000,
+      "mean_ns": {
+        "go": 59377.9706,
+        "base": 108369.893,
+        "trial": 69879.8854
+      },
+      "reviews": {
+        "base": {
+          "ratio_of_means": 1.8250858341056202,
+          "paired_cohort_ratios": [
+            1.6022611475679103,
+            2.712901557157991,
+            1.620488275117452,
+            1.621207656944761,
+            1.566828732408795
+          ],
+          "paired_descriptive_95pct_interval": [
+            1.2076447712986025,
+            2.441830176380161
+          ],
+          "all_timed_phases_jit_clean": true,
+          "target_qualified": false
+        },
+        "trial": {
+          "ratio_of_means": 1.176865505740272,
+          "paired_cohort_ratios": [
+            1.424373475548213,
+            0.9720864449593775,
+            1.513042963479122,
+            0.9753345982030786,
+            1.006177313958849
+          ],
+          "paired_descriptive_95pct_interval": [
+            0.8462173427448569,
+            1.5101885757145992
+          ],
+          "all_timed_phases_jit_clean": true,
+          "target_qualified": false
+        }
+      },
+      "checksums": {
+        "warmup": 800500,
+        "sample": 15000
+      }
+    },
+    {
+      "directory": "/var/tmp/able-graal-primitive-comparison-id998rp3/qualification-future9",
+      "iterations": 1000000,
+      "mean_ns": {
+        "go": 588363.1788,
+        "trial": 995518.1446
+      },
+      "reviews": {
+        "trial": {
+          "ratio_of_means": 1.692012995494408,
+          "paired_cohort_ratios": [
+            2.030645285191666,
+            2.0495259543146203,
+            0.9681333750308282,
+            0.985566851744061,
+            2.414835156234242
+          ],
+          "paired_descriptive_95pct_interval": [
+            0.8595885847514971,
+            2.51989406425467
+          ],
+          "all_timed_phases_jit_clean": true,
+          "target_qualified": false
+        }
+      },
+      "checksums": {
+        "warmup": 200500,
+        "sample": 10000
+      }
+    }
+  ],
+  "paired_compiler_effect": {
+    "source": "/var/tmp/able-graal-primitive-comparison-id998rp3/source4.json",
+    "trial_to_base_ratio_of_means": 0.6448274835890075,
+    "lower_mean_elapsed_percent": 35.51725164109924,
+    "paired_cohort_ratios": [
+      0.8889771044565894,
+      0.3583198374428764,
+      0.9336957179585008,
+      0.6016099134648429,
+      0.6421744081830708
+    ],
+    "paired_descriptive_95pct_interval": [
+      0.394445770099281,
+      0.9754650225030712
+    ],
+    "every_trial_cohort_faster_than_base": true,
+    "base_all_timed_windows_jit_clean": true,
+    "trial_all_timed_windows_jit_clean": true,
+    "all_cohorts_retained": true,
+    "scope": "Descriptive paired elapsed-time comparison; each version retains its own JIT phase disposition. Native-Go qualification is separate."
+  },
+  "native_reference": "Standalone handwritten native Go, built by ordinary go build with GOFLAGS unset; never Able-to-Go output.",
+  "app_controls": {
+    "complete": true,
+    "rows": [
+      {
+        "name": "pipe_stream",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-gvql2vmh/pipe_stream/main.able",
+        "entry_sha256": "a2073c5b0ed95f267efc7e1297c5d78b7c0fc78d74c106f571043c3daf79af89",
+        "parent_jar": "/var/tmp/able-graal-producer-future-pu645gj4/app-controls3/pipe_stream.jar",
+        "parent_jar_sha256": "197a187befad98a15ffdd4058249eddded9140d9ad95ab72292f312c32f503d3",
+        "current_jar": "/var/tmp/able-graal-primitive-comparison-id998rp3/app-controls4/pipe_stream.jar",
+        "current_jar_sha256": "49d36ef29a085c61284b6050b6896376c703c8fa9acc91826823f12ddc43ae04",
+        "class_files": 561,
+        "parent_class_files": 560,
+        "added_class_files": [
+          "able/prog/DynamicIntegerBounds.class"
+        ],
+        "all_other_classes_identical_except_literal_compiler_path": true,
+        "changed_class_files": [],
+        "smoke_samples": 5,
+        "scope": "Unranked semantic/control smoke. Only literal compiler executable path is normalized. The added bound-guard class and any changed program classes are listed separately. Every retained class is compared to the preceding Future compiler. No timing qualification is inherited."
+      },
+      {
+        "name": "channel_rendezvous",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-mlor7yjn/channel_rendezvous/main.able",
+        "entry_sha256": "1d2b5ba35045d7a0580af6187974387289864f7b05100606d3c087afd677d85e",
+        "parent_jar": "/var/tmp/able-graal-producer-future-pu645gj4/app-controls3/channel_rendezvous.jar",
+        "parent_jar_sha256": "00fb8b3a7cd229c86900e18f0d19268ec07524345f1e9b1b04275b1664da8b1b",
+        "current_jar": "/var/tmp/able-graal-primitive-comparison-id998rp3/app-controls4/channel_rendezvous.jar",
+        "current_jar_sha256": "d9dae3f8e86d44fed6663b872d627a3ae7e7490b4925c6fe5ea132f35a0ef6dc",
+        "class_files": 391,
+        "parent_class_files": 390,
+        "added_class_files": [
+          "able/prog/DynamicIntegerBounds.class"
+        ],
+        "all_other_classes_identical_except_literal_compiler_path": true,
+        "changed_class_files": [],
+        "smoke_samples": 5,
+        "scope": "Unranked semantic/control smoke. Only literal compiler executable path is normalized. The added bound-guard class and any changed program classes are listed separately. Every retained class is compared to the preceding Future compiler. No timing qualification is inherited."
+      },
+      {
+        "name": "channel_buffered",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-0vzl33n2/channel_buffered/main.able",
+        "entry_sha256": "3fe2370ea601f3a56235bb535efbb15fdba7fbb5e94c49c9e8ed98630301b9aa",
+        "parent_jar": "/var/tmp/able-graal-producer-future-pu645gj4/app-controls3/channel_buffered.jar",
+        "parent_jar_sha256": "51b5ea5caa9342469b46bdcd3fe9e13ad0d9b6e0cdbed8b966d31f3c00ce1384",
+        "current_jar": "/var/tmp/able-graal-primitive-comparison-id998rp3/app-controls4/channel_buffered.jar",
+        "current_jar_sha256": "e260e2bc3f64c5d5e4d395b2103091a403395aa6fde06322f73ad6db73873858",
+        "class_files": 391,
+        "parent_class_files": 390,
+        "added_class_files": [
+          "able/prog/DynamicIntegerBounds.class"
+        ],
+        "all_other_classes_identical_except_literal_compiler_path": true,
+        "changed_class_files": [],
+        "smoke_samples": 5,
+        "scope": "Unranked semantic/control smoke. Only literal compiler executable path is normalized. The added bound-guard class and any changed program classes are listed separately. Every retained class is compared to the preceding Future compiler. No timing qualification is inherited."
+      }
+    ],
+    "full_v12_complete": false,
+    "application_target_complete": false
+  },
+  "resources": {
+    "completed_reports": 706,
+    "all_recorded_limits_verified": true,
+    "peak_observed_bytes": 1257267200,
+    "no_oom_observed": true,
+    "short_scopes_without_event_sample": 162,
+    "unsampled_reports": [
+      "comparison-jvm1-35-resources.json",
+      "comparison-jvm1-37-resources.json",
+      "comparison-jvm1-38-resources.json",
+      "comparison-jvm1-73-resources.json",
+      "comparison-jvm1-74-resources.json",
+      "comparison-jvm1-75-resources.json",
+      "comparison-jvm1-76-resources.json",
+      "comparison-jvm1-78-resources.json",
+      "comparison-jvm1-80-resources.json",
+      "comparison-jvm1-81-resources.json",
+      "comparison-jvm1-84-resources.json",
+      "comparison-jvm1-86-resources.json",
+      "comparison-jvm1-87-resources.json",
+      "comparison-jvm1-96-resources.json",
+      "comparison-jvm1-97-resources.json",
+      "comparison-jvm1-98-resources.json",
+      "comparison-jvm1-99-resources.json",
+      "comparison-jvm1-100-resources.json",
+      "comparison-jvm1-108-resources.json",
+      "comparison-jvm1-146-resources.json",
+      "comparison-jvm1-150-resources.json",
+      "comparison-jvm1-151-resources.json",
+      "comparison-jvm1-152-resources.json",
+      "comparison-jvm1-153-resources.json",
+      "comparison-jvm1-154-resources.json",
+      "comparison-jvm1-159-resources.json",
+      "comparison-jvm1-161-resources.json",
+      "comparison-jvm1-162-resources.json",
+      "comparison-jvm1-163-resources.json",
+      "comparison-jvm1-164-resources.json",
+      "comparison-jvm1-165-resources.json",
+      "comparison-jvm1-166-resources.json",
+      "comparison-jvm1-167-resources.json",
+      "comparison-jvm1-169-resources.json",
+      "comparison-jvm1-170-resources.json",
+      "comparison-jvm1-171-resources.json",
+      "comparison-jvm1-173-resources.json",
+      "comparison-jvm1-174-resources.json",
+      "comparison-jvm1-175-resources.json",
+      "comparison-jvm1-176-resources.json",
+      "comparison-jvm1-177-resources.json",
+      "comparison-jvm1-178-resources.json",
+      "comparison-jvm1-181-resources.json",
+      "comparison-jvm1-182-resources.json",
+      "comparison-jvm1-186-resources.json",
+      "comparison-jvm1-187-resources.json",
+      "comparison-jvm1-189-resources.json",
+      "comparison-jvm1-191-resources.json",
+      "comparison-jvm1-192-resources.json",
+      "comparison-jvm1-194-resources.json",
+      "comparison-jvm1-195-resources.json",
+      "comparison-jvm1-197-resources.json",
+      "comparison-jvm1-198-resources.json",
+      "comparison-jvm1-209-resources.json",
+      "comparison-jvm1-212-resources.json",
+      "comparison-jvm1-213-resources.json",
+      "comparison-jvm1-214-resources.json",
+      "comparison-jvm1-215-resources.json",
+      "comparison-jvm1-216-resources.json",
+      "comparison-jvm1-217-resources.json",
+      "comparison-jvm1-218-resources.json",
+      "comparison-jvm1-219-resources.json",
+      "comparison-jvm1-221-resources.json",
+      "comparison-jvm1-222-resources.json",
+      "comparison-jvm1-223-resources.json",
+      "comparison-jvm1-224-resources.json",
+      "value-probe1-resources.json",
+      "static-future-control1-resources.json",
+      "comparison-build-selected3-resources.json",
+      "comparison-loop-parse1-resources.json",
+      "comparison-loop-parse2-resources.json",
+      "comparison-jvm3-35-resources.json",
+      "comparison-jvm3-37-resources.json",
+      "comparison-jvm3-38-resources.json",
+      "comparison-strict4-resources.json",
+      "comparison-build-selected4-resources.json",
+      "comparison-vet5-resources.json",
+      "comparison-build-selected5-resources.json",
+      "comparison-strict5-resources.json",
+      "comparison-jvm5-35-resources.json",
+      "comparison-jvm5-37-resources.json",
+      "comparison-jvm5-38-resources.json",
+      "comparison-jvm5-75-resources.json",
+      "comparison-jvm5-76-resources.json",
+      "comparison-jvm5-78-resources.json",
+      "comparison-jvm5-81-resources.json",
+      "comparison-jvm5-86-resources.json",
+      "comparison-jvm5-87-resources.json",
+      "comparison-jvm5-97-resources.json",
+      "comparison-jvm5-98-resources.json",
+      "comparison-jvm5-99-resources.json",
+      "comparison-jvm5-100-resources.json",
+      "comparison-jvm5-108-resources.json",
+      "comparison-jvm5-146-resources.json",
+      "comparison-jvm5-150-resources.json",
+      "comparison-jvm5-151-resources.json",
+      "comparison-jvm5-152-resources.json",
+      "comparison-jvm5-153-resources.json",
+      "comparison-jvm5-154-resources.json",
+      "comparison-jvm5-159-resources.json",
+      "comparison-jvm5-162-resources.json",
+      "comparison-jvm5-163-resources.json",
+      "comparison-jvm5-167-resources.json",
+      "comparison-jvm5-169-resources.json",
+      "comparison-jvm5-170-resources.json",
+      "comparison-jvm5-171-resources.json",
+      "comparison-jvm5-173-resources.json",
+      "comparison-jvm5-174-resources.json",
+      "comparison-jvm5-175-resources.json",
+      "comparison-jvm5-176-resources.json",
+      "comparison-jvm5-177-resources.json",
+      "comparison-jvm5-178-resources.json",
+      "comparison-jvm5-181-resources.json",
+      "comparison-jvm5-182-resources.json",
+      "comparison-jvm5-186-resources.json",
+      "comparison-jvm5-187-resources.json",
+      "comparison-jvm5-191-resources.json",
+      "comparison-jvm5-192-resources.json",
+      "comparison-jvm5-194-resources.json",
+      "comparison-jvm5-195-resources.json",
+      "comparison-jvm5-197-resources.json",
+      "comparison-jvm5-198-resources.json",
+      "comparison-jvm5-212-resources.json",
+      "comparison-jvm5-214-resources.json",
+      "comparison-jvm5-215-resources.json",
+      "comparison-jvm5-216-resources.json",
+      "comparison-jvm5-217-resources.json",
+      "comparison-jvm5-218-resources.json",
+      "comparison-jvm5-219-resources.json",
+      "comparison-jvm5-221-resources.json",
+      "comparison-jvm5-222-resources.json",
+      "comparison-jvm5-223-resources.json",
+      "comparison-jvm5-224-resources.json",
+      "comparison-jvm5-243-resources.json",
+      "comparison-jvm5-247-resources.json",
+      "comparison-jvm5-248-resources.json",
+      "comparison-jvm5-249-resources.json",
+      "comparison-jvm5-250-resources.json",
+      "comparison-jvm5-251-resources.json",
+      "comparison-jvm5-252-resources.json",
+      "comparison-jvm5-256-resources.json",
+      "comparison-jvm5-257-resources.json",
+      "comparison-jvm5-258-resources.json",
+      "comparison-jvm5-262-resources.json",
+      "comparison-jvm5-263-resources.json",
+      "comparison-jvm5-265-resources.json",
+      "comparison-jvm5-267-resources.json",
+      "comparison-jvm5-268-resources.json",
+      "comparison-jvm5-269-resources.json",
+      "comparison-jvm5-271-resources.json",
+      "comparison-jvm5-273-resources.json",
+      "comparison-jvm5-280-resources.json",
+      "comparison-jvm5-281-resources.json",
+      "comparison-jvm5-283-resources.json",
+      "comparison-jvm5-284-resources.json",
+      "comparison-jvm5-286-resources.json",
+      "comparison-jvm5-288-resources.json",
+      "comparison-jvm5-289-resources.json",
+      "comparison-jvm5-290-resources.json",
+      "comparison-jvm5-291-resources.json",
+      "comparison-jvm5-292-resources.json",
+      "comparison-jvm5-294-resources.json"
+    ],
+    "nonzero_or_cancelled_jobs": [
+      {
+        "report": "comparison-focused1-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-focused2-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "value-probe1-resources.json",
+        "exit": 2,
+        "reason": null
+      },
+      {
+        "report": "comparison-boundary3-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-boundary4-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-loop5-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-loop6-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-loop-parse1-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus4-0-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus4-1-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus4-2-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "qualification-future5-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus4-3-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus4-4-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus4-5-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus4-6-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus4-7-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus4-8-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "qualification-future6-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus4-9-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus4-10-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus4-11-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "qualification-future7-resources.json",
+        "exit": -15,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus5-1-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-wrapper5-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus5-2-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus5-3-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus5-4-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus5-5-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus5-6-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus5-8-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus5-9-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus5-10-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-corpus5-11-resources.json",
+        "exit": 1,
+        "reason": null
+      },
+      {
+        "report": "comparison-wrapper6-resources.json",
+        "exit": 1,
+        "reason": null
+      }
+    ],
+    "host_reserve_bytes": 8589934592,
+    "scope_limit_bytes": 3221225472,
+    "swap_bytes": 0
+  },
+  "cleanup": {
+    "path": "/var/tmp/able-graal-primitive-comparison-id998rp3/go-cache",
+    "files_removed": 4593,
+    "logical_bytes_removed": 1018856296,
+    "allocated_bytes_removed": 1035472896,
+    "fs_free_before_bytes": 177978949632,
+    "fs_free_after_bytes": 177979969536,
+    "fs_free_change_bytes": 1019904
+  },
+  "parent_sealed_files_verified": 19734,
+  "rejected_environment": {
+    "reason": "Fresh home-stage4 lacked an overrides.yml and some ordinary imports used a cached older able/0.1.0 instead of frozen canonical sources. Correct the owned home and rerun selected validation/compatibility/performance. No compiler source change.",
+    "corpus_counts": {
+      "pass": 455,
+      "compile_error": 69,
+      "diagnostic_unverified": 10,
+      "output_mismatch": 5
+    },
+    "superseded_root_jobs": 23,
+    "performance7_status": "deliberately stopped; invalid environment; no qualification",
+    "full_validation_complete": false
+  },
+  "rejected_attempts": {
+    "prototype_sources_1_2_3": "Comparison-only and per-step guards did not demonstrate improvement and are withdrawn. All frozen source snapshots remain unchanged.",
+    "prototype_matrix_drafts": "Initial Java oracle used a wrong literal carrier and unsigned flag; corrected before selected source1. Drafts are retained.",
+    "validation3": "Driver label collision was corrected by a resume. The superseded source3 candidate was deliberately stopped after 72 completed roots; it is not accepted complete validation.",
+    "comparison_boundary3": "Prototype omitted new Java runtime-class registration and raw-parser unit cases incorrectly assumed compound normalization. Both corrected in staged inputs; failure retained.",
+    "comparison_boundary4": "Draft Future failure was raised by assignment before its rescue. Test scope corrected without changing runtime semantics.",
+    "comparison_loop5_6": "Draft valued-while fixture required a do block; syntax drafts remain separate from the accepted version/transfer control.",
+    "environment4": "Missing fresh-home canonical stdlib override caused cached old release resolution. Its 455/539 corpus, partial selected-root validation and provisional timings are rejected. Env5 repeats the entire selected validation/compatibility/timing set with unchanged source4/compiler4.",
+    "qualification_future5": "Original million-iteration attempt hit a 60s initial-warmup deadline; 30839 completed warmup checksums and no measured JVM samples. Retained and unqualified.",
+    "qualification_future6": "Collector passed an unsupported timeout keyword to the adapter; no measured JVM samples. Corrected at the benchmark subprocess boundary.",
+    "qualification_future7": "Unpinned replay deliberately stopped after identifying the environment error; retained without qualification.",
+    "existing_wrapper": "The required wrapper retains three inherited BytecodeNativeHotTierBudgetTests spec fingerprint/admission failures. No frozen evidence/spec is changed to green them."
+  },
+  "remaining": [
+    "Full normative v12 acceptance and general producer signature/owner/dependency graphs.",
+    "Go Future UFCS/shared-checker rejection, alias namespace/qualified-call differences and canonical stdlib test discovery.",
+    "Both input sizes of the new Future/counter workload miss 1.02x native Go; rendezvous and pipe application targets remain open.",
+    "General void-union coercion, inferred/top-level propagation and user nil/void Error implementations remain explicit design questions."
+  ],
+  "full_v12_complete": false,
+  "application_target_complete": false
+}

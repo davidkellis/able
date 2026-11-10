@@ -1,0 +1,540 @@
+{
+  "schema": 1,
+  "date": "2026-11-04",
+  "change": "Native Error methods and payload access after open transport; stored-field precedence and checked shared runtime ownership",
+  "compiler": "/var/tmp/able-graal-error-contracts-n7l0j778/compiler6",
+  "compiler_sha256": "e022a47d8063d9c8f63c719ca22b9ca02f65f6957f00a2781d68079edcd659e1",
+  "cold_binary_identical": true,
+  "raw_evidence_root": "/var/tmp/able-graal-error-contracts-n7l0j778",
+  "source_manifest": {
+    "path": "/var/tmp/able-graal-error-contracts-n7l0j778/source3.json",
+    "sha256": "c84c24dfaa1154831f8ccc798b71ecdb642c2b2791bf57226140041bad43e4e1",
+    "inputs": 5608,
+    "changed_new_inputs": 23
+  },
+  "spec_sha256": "085e97b23d2e430f5f08d0a393e18027b4f29dee942c7807e86269ea0232402f",
+  "validation": {
+    "jvm_selected": {
+      "files": [
+        "jvm3-0.jsonl",
+        "jvm3-1.jsonl",
+        "jvm3-2.jsonl",
+        "jvm3-3.jsonl",
+        "deadline-base1.jsonl"
+      ],
+      "root_counts": {
+        "pass": 1315
+      },
+      "terminal_counts": {
+        "pass": 3061,
+        "skip": 2
+      },
+      "failures": [],
+      "over_one_minute": []
+    },
+    "jvm_focus": {
+      "files": [
+        "focus8.jsonl"
+      ],
+      "root_counts": {
+        "pass": 13
+      },
+      "terminal_counts": {
+        "pass": 50
+      },
+      "failures": [],
+      "over_one_minute": []
+    },
+    "go_tree": {
+      "files": [
+        "go-tree1.jsonl"
+      ],
+      "root_counts": {
+        "pass": 1684,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3256,
+        "skip": 3
+      },
+      "failures": [],
+      "over_one_minute": []
+    },
+    "go_bytecode": {
+      "files": [
+        "go-bytecode1.jsonl"
+      ],
+      "root_counts": {
+        "pass": 1684,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3256,
+        "skip": 3
+      },
+      "failures": [],
+      "over_one_minute": []
+    },
+    "frontends": {
+      "files": [
+        "frontends1.jsonl"
+      ],
+      "root_counts": {
+        "pass": 482,
+        "skip": 1
+      },
+      "terminal_counts": {
+        "pass": 835,
+        "skip": 1
+      },
+      "failures": [],
+      "over_one_minute": []
+    },
+    "compiler_fixture": {
+      "files": [
+        "go-compiler-fixture1.jsonl"
+      ],
+      "root_counts": {
+        "pass": 1
+      },
+      "terminal_counts": {
+        "pass": 1
+      },
+      "failures": [],
+      "over_one_minute": []
+    }
+  },
+  "new_jvm_roots": 5,
+  "new_terminal_cases": 16,
+  "shared_fixture": "v12/fixtures/exec/12_28_open_error_members",
+  "shared_fixture_expected": [
+    "original",
+    "41",
+    "changed",
+    "43",
+    "true",
+    "changed"
+  ],
+  "corpus": {
+    "report": "/var/tmp/able-graal-error-contracts-n7l0j778/conformance3.json",
+    "fixtures": 508,
+    "counts": {
+      "pass": 489,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "preceding_sources_oracles_statuses_unchanged": 507,
+    "executions_per_fixture": 2,
+    "per_invocation_timeout_seconds": 55,
+    "normative_sections": 227,
+    "normative_review_complete": false
+  },
+  "checksums": {
+    "report": "/var/tmp/able-graal-error-contracts-n7l0j778/checksum-report2.json",
+    "workloads": 132,
+    "counts": {
+      "pass": 132,
+      "failed": 0
+    },
+    "checksums": {
+      "warmup": 264,
+      "sample": 1320
+    },
+    "preceding_inputs_unchanged": 351,
+    "new_inputs": 4,
+    "short_timings_ranked": false
+  },
+  "behavior": [
+    "Error message/cause retained through inferred or results, aliases, bound/safe access and Futures",
+    "stored nominal fields keep precedence, including same-name fields",
+    "returned causes retain Error operations; nil remains absence",
+    "successful !void is void; returned Error identity/payloads remain intact",
+    "Error method task bodies use the existing virtual-thread executor",
+    "shape-only identities avoid unused callable interface emission",
+    "compile-only Java Error/Outcome declarations never replace Go-emitted ABIs"
+  ],
+  "runtime_ownership": {
+    "view": "able.prog.ErrorValueView",
+    "nominal_dependency_proof_modified": false,
+    "canonical_runtime_abi_checked": true,
+    "ownership_regression_guard": true,
+    "helper_equivalence_report": "/var/tmp/able-graal-error-contracts-n7l0j778/runtime-helper-equivalence1.json",
+    "bytecode_proof": "/var/tmp/able-graal-error-contracts-n7l0j778/error-bytecode-proof-final.json"
+  },
+  "performance": {
+    "policy": "Normal host activity; installation and warmup excluded. Every checksum and all five cohorts retained; whole timed-phase JIT events and spans reviewed with 2ms margin.",
+    "windows": [
+      {
+        "workload": "open_error_members",
+        "mean_ratio": 0.0026127489000158915,
+        "cohort_ratios": [
+          0.002999047371600971,
+          0.0030316228765445937,
+          0.0022829468178647803,
+          0.0021979106142654614,
+          0.0025652686000115425
+        ],
+        "interval": [
+          0.002131364091264525,
+          0.0030993544208504143
+        ],
+        "jit_clean": true,
+        "qualified": true,
+        "path": "/var/tmp/able-graal-error-contracts-n7l0j778/qualification3/timing1-open_error_members/review-normal1.json",
+        "sha256": "08f00d1bac63759d0364b5f33dff0ebc03468c262e2d1b94bf62ebc32db650d3"
+      },
+      {
+        "workload": "channel_roundtrip",
+        "mean_ratio": 0.040117953649338366,
+        "cohort_ratios": [
+          0.02806824925563825,
+          0.03385917739501448,
+          0.04755000454214821,
+          0.06052291169323217,
+          0.039682101406233385
+        ],
+        "interval": [
+          0.026235207390225373,
+          0.057637770326681215
+        ],
+        "jit_clean": true,
+        "qualified": true,
+        "path": "/var/tmp/able-graal-error-contracts-n7l0j778/qualification3/timing1-channel_roundtrip/review-normal1.json",
+        "sha256": "a5964ec35889fddf56eec5aab29f45bfdea46fc836a73afeaea99db89909f743"
+      },
+      {
+        "workload": "index_assignments",
+        "mean_ratio": 1.4765323230855645,
+        "cohort_ratios": [
+          1.1523710422073328,
+          1.2209208972542243,
+          1.777566017576476,
+          1.1884644125566202,
+          2.154488230675029
+        ],
+        "interval": [
+          0.9430652721715681,
+          2.054458967936305
+        ],
+        "jit_clean": true,
+        "qualified": false,
+        "path": "/var/tmp/able-graal-error-contracts-n7l0j778/qualification3/timing1-index_assignments/review-normal1.json",
+        "sha256": "de87f296542d03dadf0c6a2fad52192e489ad155105307efb0dfb17e20c7d59d"
+      },
+      {
+        "workload": "dynamic_result_propagation",
+        "mean_ratio": 0.40906448118787764,
+        "cohort_ratios": [
+          3.402729216998341,
+          1.1263246376706348,
+          0.14821161021966386,
+          0.7821572456087411,
+          0.11397409676610061
+        ],
+        "interval": [
+          -0.560572220069778,
+          2.7899309429751704
+        ],
+        "jit_clean": true,
+        "qualified": false,
+        "path": "/var/tmp/able-graal-error-contracts-n7l0j778/qualification3/timing1-dynamic_result_propagation/review-normal1.json",
+        "sha256": "e3f08bc9a50344d088426520220d8d8dc337906e2c523b84d676ce3c921a9fb2"
+      },
+      {
+        "workload": "wrapped_await",
+        "mean_ratio": 0.8046643856616722,
+        "cohort_ratios": [
+          0.40321659601108906,
+          1.2577663939160177,
+          0.8235033369893705,
+          0.7494152122952396,
+          1.4389202581532141
+        ],
+        "interval": [
+          0.4196929834171468,
+          1.4494357355288257
+        ],
+        "jit_clean": true,
+        "qualified": false,
+        "path": "/var/tmp/able-graal-error-contracts-n7l0j778/qualification3/timing1-wrapped_await/review-normal1.json",
+        "sha256": "62c2b1220dd920a8b044344ec77aee80bcd2f181e899754decbd6cf175855d43"
+      },
+      {
+        "workload": "generic_apply",
+        "mean_ratio": 0.13842696945347452,
+        "cohort_ratios": [
+          0.09894426813037603,
+          0.1412131327487795,
+          0.1397829220437897,
+          0.15410272777932346,
+          0.1733164908759105
+        ],
+        "interval": [
+          0.10755189053315467,
+          0.175391926098117
+        ],
+        "jit_clean": true,
+        "qualified": true,
+        "path": "/var/tmp/able-graal-error-contracts-n7l0j778/qualification3/timing1-generic_apply/review-normal1.json",
+        "sha256": "5c86e437cc78bc6ef41e3ab137f350000586b2fde568b73965a903a665f6c0a9"
+      },
+      {
+        "workload": "checked_assignments",
+        "mean_ratio": 0.4966015236249207,
+        "cohort_ratios": [
+          0.1812065230224762,
+          0.3115840990266887,
+          1.7494627160150766,
+          0.5455374718042866,
+          0.5267782301583105
+        ],
+        "interval": [
+          -0.11458330681404094,
+          1.4404109228247763
+        ],
+        "jit_clean": true,
+        "qualified": false,
+        "path": "/var/tmp/able-graal-error-contracts-n7l0j778/qualification3/timing1-checked_assignments/review-normal1.json",
+        "sha256": "e557e2312be93cafd1363bbef1800f4a9fc53903d6de9e38a6488989d1a763e1"
+      },
+      {
+        "workload": "dynamic_field_writes",
+        "mean_ratio": 0.2994696023314755,
+        "cohort_ratios": [
+          0.3523366124075696,
+          0.29957976522705493,
+          0.2893675511826825,
+          0.2446877355380522,
+          0.3283850795731036
+        ],
+        "interval": [
+          0.2521440832765797,
+          0.3535986142948054
+        ],
+        "jit_clean": false,
+        "qualified": false,
+        "path": "/var/tmp/able-graal-error-contracts-n7l0j778/qualification3/timing1-dynamic_field_writes/review-normal1.json",
+        "sha256": "5e65beda16927b138c03f10be94e197fc31ac2cf98ef3220b2800872019c0424"
+      },
+      {
+        "workload": "dynamic_assignment_failures",
+        "mean_ratio": 0.28661487041269085,
+        "cohort_ratios": [
+          0.3591531996313322,
+          0.1591177819289734,
+          0.34407791486743405,
+          0.3675216186889925,
+          0.3362377167129655
+        ],
+        "interval": [
+          0.20517539342404661,
+          0.4212678993078324
+        ],
+        "jit_clean": true,
+        "qualified": true,
+        "path": "/var/tmp/able-graal-error-contracts-n7l0j778/qualification3/timing1-dynamic_assignment_failures/review-normal1.json",
+        "sha256": "a3297318e4873418a6e4d46cf781d8b7283e7df9681eed8a32b3f3b7d20abe1c"
+      },
+      {
+        "workload": "dynamic_future_handles",
+        "mean_ratio": 0.34176793659223187,
+        "cohort_ratios": [
+          0.21976020274306363,
+          0.30469638925210507,
+          0.4665750038814984,
+          0.44427000690070273,
+          0.42494473370770064
+        ],
+        "interval": [
+          0.2408240473925025,
+          0.5032744872015257
+        ],
+        "jit_clean": true,
+        "qualified": true,
+        "path": "/var/tmp/able-graal-error-contracts-n7l0j778/qualification3/timing1-dynamic_future_handles/review-normal1.json",
+        "sha256": "84afe16d8ccffe404848afd78f25479b085a5edda9b466bbe50a9f92f1970ac3"
+      },
+      {
+        "workload": "open_callable_spawn",
+        "mean_ratio": 1.1988247495451176,
+        "cohort_ratios": [
+          1.2438457601711603,
+          1.1402574299117716,
+          1.0733004878088237,
+          1.2587399628213194,
+          1.3210933739435933
+        ],
+        "interval": [
+          1.0842453908730467,
+          1.3306494149896204
+        ],
+        "jit_clean": true,
+        "qualified": false,
+        "path": "/var/tmp/able-graal-error-contracts-n7l0j778/qualification3/timing1-open_callable_spawn/review-normal1.json",
+        "sha256": "30f29483c84c1e7a85f829f675cc75cb57146788528936a7bbfc9779db2ed4d3"
+      }
+    ],
+    "qualified_windows": 5,
+    "primary_windows": 11,
+    "current_jit_clean_phases": 54,
+    "current_phases": 55,
+    "primary_payloads": {
+      "warmup": 6805500,
+      "sample": 443000
+    },
+    "all_payloads": {
+      "warmup": 9055500,
+      "sample": 593000
+    },
+    "new_workload_scope": "Constant message/cause results from a dynamically returned Error; Graal can remove invariant work. This does not qualify mutable or polymorphic Error workloads.",
+    "summary": {
+      "path": "/var/tmp/able-graal-error-contracts-n7l0j778/performance-summary1.json",
+      "sha256": "2109500b36a79f92478c7fd6a5235f9aad77769801b090dbc7bb924a9c2071d0"
+    },
+    "actual_selected_open_spawn_proof": "/var/tmp/able-graal-error-contracts-n7l0j778/selected-open-spawn-bytecode-proof.json",
+    "prior_scores_transfer": false
+  },
+  "native_callable_experiment": {
+    "selected": false,
+    "production_files_modified_by_trial": false,
+    "summary": "The direct-Callable capture trial remains unselected: its paired speed interval spans 1 and the preceding compiler retained JIT activity in one phase. It reduces measured process heap allocation by about 13.4%, but does not establish a speed gain or meet native Go.",
+    "reason": "No demonstrated warmed speed gain; preserve the preceding-phase deoptimization and every cohort",
+    "review": "/var/tmp/able-graal-error-contracts-n7l0j778/qualification2/timing1-open_callable_spawn/review-normal1.json",
+    "compiler_sha256": "8fea2c7419074c913f7361fbaabb92f46411a95276443bcdfd5ba9f2dc0ff190",
+    "production_compiler_sha256": "e022a47d8063d9c8f63c719ca22b9ca02f65f6957f00a2781d68079edcd659e1",
+    "warmups_per_jvm": 500000,
+    "samples_per_cohort": 10000,
+    "cohorts": 5,
+    "comparisons": {
+      "previous_to_go": {
+        "ratio_of_means": 1.3742335188848327,
+        "paired_cohort_ratios": [
+          2.1496601940883466,
+          1.230747318800086,
+          1.1286841163758263,
+          1.2358662857061669,
+          1.17542349436017
+        ],
+        "paired_ratio_mean": 1.3840762818661192,
+        "paired_ratio_descriptive_95pct_t_interval": [
+          0.8498880111284354,
+          1.918264552603803
+        ]
+      },
+      "trial_to_go": {
+        "ratio_of_means": 1.2557095476612958,
+        "paired_cohort_ratios": [
+          1.2633410672294028,
+          1.2429428117364232,
+          1.228315766458101,
+          1.462923874100418,
+          1.0849191999921772
+        ],
+        "paired_ratio_mean": 1.2564885439033044,
+        "paired_ratio_descriptive_95pct_t_interval": [
+          1.0886619855875685,
+          1.4243151022190403
+        ]
+      },
+      "trial_to_previous": {
+        "ratio_of_means": 0.9137526704197135,
+        "paired_cohort_ratios": [
+          0.5876933808904508,
+          1.009909014425664,
+          1.088272394939152,
+          1.1837234262479388,
+          0.923002820002966
+        ],
+        "paired_ratio_mean": 0.9585202073012343,
+        "paired_ratio_descriptive_95pct_t_interval": [
+          0.6747198781417475,
+          1.242320536460721
+        ]
+      }
+    },
+    "current_clean_phases": 5,
+    "previous_clean_phases": 4,
+    "current_native_target_met": false,
+    "allocation_diagnostic": {
+      "report": "/var/tmp/able-graal-error-contracts-n7l0j778/global-allocation1.json",
+      "calls": 10000,
+      "tasks": 1000000,
+      "before_bytes": 777202216,
+      "after_bytes": 673056392,
+      "ratio": 0.8659990645214527,
+      "reduction_fraction": 0.1340009354785473,
+      "delta_per_task": 104.145824,
+      "scope": "Whole-process heap counters include library bookkeeping; not a causal per-task counter or timing qualification",
+      "native_primary_mean_bytes_per_100_tasks": 16000.0608
+    },
+    "full_jvm_trial_complete": true,
+    "full_jvm_trial_effective_passes": 3061,
+    "full_jvm_trial_skips": 2,
+    "corpus": "conformance4-final.json",
+    "checksums": "checksum-report3.json",
+    "early_focus1_and_2_provisional": true,
+    "stable_focus3_cancelled_duplicate_extra_roots": true,
+    "stable_focus4_open_spawn_pass": true,
+    "proof": "/var/tmp/able-graal-error-contracts-n7l0j778/native-task-trial1/bytecode-proof.json"
+  },
+  "retained_failures": {
+    "generated_view_nominal_loader_failures": true,
+    "first_full_missing_temporary_javap": true,
+    "unused_interface_regression_interrupted": true,
+    "timeout_review": "/var/tmp/able-graal-error-contracts-n7l0j778/deadline-review.json",
+    "wrapper_review": "/var/tmp/able-graal-error-contracts-n7l0j778/wrapper-review1.json",
+    "wrapper_fingerprint_failures": 3,
+    "previous_native_aot_audit_failures_not_rerun": 4,
+    "previous_channel_result_context_native_aot_failure_not_rerun": true
+  },
+  "index_error_correction": {
+    "previous_diagnosis": "The retained explicit-u64 IndexError failure is a field conversion mismatch, not a blanket inability to return IndexError",
+    "spec_fields": "u64/u64",
+    "canonical_stdlib_and_ambient_jvm_fields": "i64/i64",
+    "signed_return_control_passes": true,
+    "reconciled": false,
+    "evidence": "/var/tmp/able-graal-error-contracts-n7l0j778/index-error-gap.json"
+  },
+  "unchanged": {
+    "go_runtime_checker_aot_parser_ast": true,
+    "full_spec": true,
+    "canonical_and_archived_stdlib": true,
+    "frozen_workspaces": true,
+    "scheduler_policy": true
+  },
+  "cleanup": {
+    "scope": "Only this checkpoint inactive generated files; frozen workspaces, canonical/archived stdlib and previous seals untouched",
+    "rebuildable_cache_logical_bytes_removed": 2389542359,
+    "passed_checksum_artifact_logical_bytes_removed": 1584775947,
+    "dynamic_artifact_source_bytes": 3492581985,
+    "dynamic_artifact_archive_bytes": 143601278,
+    "dynamic_artifact_every_file_verified": true,
+    "raw_stdout_original_bytes": 1959521616,
+    "raw_stdout_compressed_bytes": 176519216,
+    "large_reports_original_bytes": 5318842164,
+    "large_reports_compressed_bytes": 243678289,
+    "inventory_reports": [
+      "cleanup1.json",
+      "cleanup-check-artifacts1.json",
+      "bulk-java-archive1.json",
+      "raw-stdout-compression1.json",
+      "large-report-compression1.json"
+    ]
+  },
+  "remaining_work": [
+    "IndexError field contract across spec, canonical stdlib, Go runtimes/checkers and JVM",
+    "remaining open member/safe-member and explicit-generic spawn targets",
+    "operator/union/declaration and callback inference; repeated-eval compilation reuse",
+    "227-section normative review and nine compile/ten diagnostic corpus cases",
+    "shared nominal native-AOT result-context constructor inference",
+    "warmed misses and representative concurrent, IO, host and application performance"
+  ],
+  "remaining_design_questions": [
+    "general union-with-void coercion",
+    "inferred/top-level propagation",
+    "nil/void implementing Error",
+    "qualified dynamic package headers"
+  ],
+  "full_spec_conformance_established": false,
+  "universal_warmed_target_established": false
+}

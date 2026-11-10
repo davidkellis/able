@@ -1,0 +1,762 @@
+{
+  "date": "2026-11-04",
+  "scope": "Control transfers in eager call operands and reachable expression/guard joins; persistent bounded validation tooling",
+  "workspace": "/var/tmp/able-graal-operand-transfers-9ba88070",
+  "compiler": "/var/tmp/able-graal-operand-transfers-9ba88070/compiler3",
+  "compiler_sha256": "2c125992c73517301a430641ef73d45c3593280a3979768b0f427b0ade047182",
+  "source_manifest": "/var/tmp/able-graal-operand-transfers-9ba88070/source5.json",
+  "source_manifest_sha256": "1b719cbedb893c43de9e544b449e44b6e9e416d207dff7180766a09a63e74851",
+  "source_inputs": 5625,
+  "changed_new_inputs": [
+    "/home/david/sync/projects/able/v12/fixtures/exec/12_31_call_operand_transfers/main.able",
+    "/home/david/sync/projects/able/v12/fixtures/exec/12_31_call_operand_transfers/manifest.json",
+    "/home/david/sync/projects/able/v12/fixtures/exec/coverage-index.json",
+    "/home/david/sync/projects/able/v12/graal/bench_call_operand_returns.py",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/call_operand_returns/call_operand_returns.able",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/call_operand_returns/reference.go",
+    "/home/david/sync/projects/able/v12/graal/run_bounded.py",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/callable_pool.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/compile.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynamic_safe_member_calls.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/flow_match.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/flow_syntax.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/if_literal_context.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_control.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_error.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_generic.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_iface_generic.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_logic.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_match.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_result.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_union.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_unit.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/operand_transfer.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/operand_transfer_test.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/safe_member_calls.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/scan_call_arguments.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/spawn_open_safe.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/spawn_safe_call.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/while_result.go"
+  ],
+  "cold_rebuild_identical": true,
+  "validation": {
+    "jvm": {
+      "root_counts": {
+        "pass": 1327
+      },
+      "terminal_counts": {
+        "pass": 3159,
+        "skip": 2
+      },
+      "max_terminal_seconds": 9.4,
+      "failures": [],
+      "over_one_minute": [],
+      "input_files": [
+        "/var/tmp/able-graal-operand-transfers-9ba88070/jvm-full3.jsonl"
+      ],
+      "packages_pass": 1
+    },
+    "go_tree": {
+      "root_counts": {
+        "pass": 1684,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3262,
+        "skip": 3
+      },
+      "max_terminal_seconds": 16.03,
+      "failures": [],
+      "over_one_minute": [],
+      "input_files": [
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-unit-0.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-unit-1.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-unit-2.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-unit-3.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-unit-4.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-unit-5.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-fixture-0.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-fixture-1.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-fixture-2.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-fixture-3.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-fixture-4.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-fixture-5.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-fixture-6.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-fixture-7.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-fixture-8.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-fixture-9.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-fixture-10.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-fixture-11.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-fixture-12.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-fixture-13.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-fixture-14.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree4-fixture-15.jsonl"
+      ],
+      "packages_pass": 22
+    },
+    "go_bytecode": {
+      "root_counts": {
+        "pass": 1684,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3262,
+        "skip": 3
+      },
+      "max_terminal_seconds": 15.21,
+      "failures": [],
+      "over_one_minute": [],
+      "input_files": [
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-unit-0.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-unit-1.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-unit-2.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-unit-3.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-unit-4.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-unit-5.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-fixture-0.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-fixture-1.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-fixture-2.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-fixture-3.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-fixture-4.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-fixture-5.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-fixture-6.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-fixture-7.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-fixture-8.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-fixture-9.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-fixture-10.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-fixture-11.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-fixture-12.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-fixture-13.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-fixture-14.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-bc4-fixture-15.jsonl"
+      ],
+      "packages_pass": 22
+    },
+    "frontends": {
+      "root_counts": {
+        "pass": 482,
+        "skip": 1
+      },
+      "terminal_counts": {
+        "pass": 835,
+        "skip": 1
+      },
+      "max_terminal_seconds": 0,
+      "failures": [],
+      "over_one_minute": [],
+      "input_files": [
+        "/var/tmp/able-graal-operand-transfers-9ba88070/frontends5.jsonl"
+      ],
+      "packages_pass": 5
+    }
+  },
+  "validation_status": "/var/tmp/able-graal-operand-transfers-9ba88070/validation-status5.json",
+  "go_batch_coverage": {
+    "go_tree": {
+      "previous_all_test_ids": 3394,
+      "previous_terminal_cases": 3263,
+      "previous_statuses_preserved": true,
+      "all_inventory_roots_covered": 1687,
+      "fixture_batches_per_mode": 16,
+      "unit_groups_per_mode": 6,
+      "added_test_ids": [
+        "TestExecFixtureParity/12_31_call_operand_transfers",
+        "TestExecFixtures/12_31_call_operand_transfers"
+      ],
+      "each_terminal_case_executed_once": true
+    },
+    "go_bytecode": {
+      "previous_all_test_ids": 3394,
+      "previous_terminal_cases": 3263,
+      "previous_statuses_preserved": true,
+      "all_inventory_roots_covered": 1687,
+      "fixture_batches_per_mode": 16,
+      "unit_groups_per_mode": 6,
+      "added_test_ids": [
+        "TestExecFixtureParity/12_31_call_operand_transfers",
+        "TestExecFixtures/12_31_call_operand_transfers"
+      ],
+      "each_terminal_case_executed_once": true
+    }
+  },
+  "passing_terminal_tests_below_one_minute": true,
+  "memory": {
+    "hard_memory_max_bytes": 3221225472,
+    "high_memory_bytes": 2147483648,
+    "swap_max_bytes": 0,
+    "task_abort_above_bytes": 2684354560,
+    "host_memory_reserve_bytes": 8589934592,
+    "serial_jobs": true,
+    "jobs_with_final_reports": 85,
+    "maximum_observed_bytes": 2276474880,
+    "job_summary": "/var/tmp/able-graal-operand-transfers-9ba88070/resource-jobs5.json",
+    "observed_cgroup_oom_events": 0,
+    "observed_cgroup_oom_kill_events": 0,
+    "unobserved_fast_job_counters": [
+      "baseline-safe-ordinary",
+      "operator-gap5",
+      "prefix-compile2",
+      "publications5",
+      "resource-summary5",
+      "static-optional-gap5"
+    ],
+    "sampled_peaks_are_not_full_process_rss": true,
+    "kernel_oom_audit": [
+      {
+        "boot": "-1",
+        "exit": 0,
+        "log": "/var/tmp/able-graal-operand-transfers-9ba88070/kernel-previous-oom5.log",
+        "has_oom_entries": true
+      },
+      {
+        "boot": "0",
+        "exit": 1,
+        "log": "/var/tmp/able-graal-operand-transfers-9ba88070/kernel-current-oom5.log",
+        "has_oom_entries": false
+      }
+    ],
+    "policy": "/var/tmp/able-graal-operand-transfers-9ba88070/resource-policy1.json",
+    "streaming_reconstruction_peak_bytes": 97357824,
+    "streaming_review_peak_bytes": 70537216
+  },
+  "memory_runner": {
+    "script": "/home/david/sync/projects/able/v12/graal/run_bounded.py",
+    "sha256": "b4834d9edf04fe19fb7d23065a56977df7f4f2c605e99a2543e00e00c4f80195",
+    "cases": [
+      {
+        "name": "success",
+        "exit": 0,
+        "seconds": 0.5008622959994682,
+        "limits_verified": true,
+        "report": "/var/tmp/able-graal-operand-transfers-9ba88070/bounded-tool-probes6/success-resources.json"
+      },
+      {
+        "name": "nonzero",
+        "exit": 7,
+        "seconds": 0.5006726799992975,
+        "limits_verified": true,
+        "report": "/var/tmp/able-graal-operand-transfers-9ba88070/bounded-tool-probes6/nonzero-resources.json"
+      },
+      {
+        "name": "deadline",
+        "exit": 1,
+        "seconds": 1.514581031000489,
+        "limits_verified": true,
+        "report": "/var/tmp/able-graal-operand-transfers-9ba88070/bounded-tool-probes6/deadline-resources.json"
+      }
+    ],
+    "duplicate_label_rejected": true
+  },
+  "corpus": {
+    "report": "/var/tmp/able-graal-operand-transfers-9ba88070/conformance3.json",
+    "counts": {
+      "pass": 492,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "available_fixtures": 511,
+    "runs_per_compiled_fixture": 2,
+    "preceding_510_source_oracle_status_entries_unchanged": true,
+    "nonpassing": [
+      {
+        "fixture": "exec/04_01_hkt_static_boundary_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/04_03_type_expression_arity_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/04_03_type_expression_associativity_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/04_05_02_struct_named_update_mutation_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/06_01_literals_explicit_suffix_mismatch_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/06_01_literals_numeric_contextual_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/07_07_overload_resolution_runtime",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/07_11_invariant_type_arguments_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/07_12_callable_signature_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/07_15_local_lambda_conflicting_constraints_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/09_05_method_set_generics_where",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/10_17_interface_overload_dispatch",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/11_01_return_statement_type_enforcement",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/11_01_return_statement_typecheck_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/12_05_concurrency_channel_ping_pong",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/12_06_await_fairness_cancellation",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/12_08_blocking_io_concurrency",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/14_02_hash_eq_float",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/16_01_host_interop_inline_extern",
+        "status": "compile_error"
+      }
+    ],
+    "full_spec_conformance_established": false
+  },
+  "performance": {
+    "rows": [
+      {
+        "workload": "call_operand_returns",
+        "compiler_sha256": {
+          "trial": "2c125992c73517301a430641ef73d45c3593280a3979768b0f427b0ade047182"
+        },
+        "iterations": 100000,
+        "expected_checksum": 5000050000,
+        "checksums": {
+          "warmup": 100500,
+          "sample": 10000
+        },
+        "warmups_by_implementation": {
+          "go": 100,
+          "trial": 20000
+        },
+        "mean_ns": {
+          "go": 47319.4082,
+          "trial": 3817.6204
+        },
+        "ratio_of_means": 0.0806776869200152,
+        "paired_cohort_ratios": [
+          0.08297405190122392,
+          0.07597925059617684,
+          0.07651626371406613,
+          0.0889995556099668,
+          0.07902218313387871
+        ],
+        "paired_descriptive_95pct_t_interval": [
+          0.07399275478632131,
+          0.08740376719580364
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true,
+        "resource_java_wrapper": {
+          "path": "/var/tmp/able-graal-operand-transfers-9ba88070/jdk/bin/java",
+          "sha256": "d1bff67778b61cfe919ef99c01bc8b9dcf8cdeae51454346e0e4bef42e8faed7",
+          "content": "#!/bin/sh\nexec /home/david/.sdkman/candidates/java/25.0.4-graal/bin/java -Xmx384m -XX:MaxMetaspaceSize=256m -XX:ReservedCodeCacheSize=128m -XX:ActiveProcessorCount=2 -Djava.io.tmpdir=/var/tmp/able-graal-operand-transfers-9ba88070/tmp \"$@\"\n"
+        },
+        "review": "/var/tmp/able-graal-operand-transfers-9ba88070/qualification/call_operand_returns/review1.json",
+        "primary": "/var/tmp/able-graal-operand-transfers-9ba88070/qualification/call_operand_returns/primary.json",
+        "phase_summary": [
+          {
+            "cohort": 0,
+            "active_guest_methods": 8,
+            "active_workload_methods": [
+              "able.prog.Program $profileBody$step (J)J",
+              "able.prog.Program $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+              "able.prog.Program run (J)J"
+            ],
+            "mean_ns": 3961.852,
+            "first_half_ns": 4228.606,
+            "second_half_ns": 3695.098,
+            "p95_ns": 5837,
+            "max_ns": 31942,
+            "timed_events": 0,
+            "intersecting_compilation_spans": 0
+          },
+          {
+            "cohort": 1,
+            "active_guest_methods": 8,
+            "active_workload_methods": [
+              "able.prog.Program $profileBody$step (J)J",
+              "able.prog.Program $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+              "able.prog.Program run (J)J"
+            ],
+            "mean_ns": 3619.382,
+            "first_half_ns": 3617.272,
+            "second_half_ns": 3621.492,
+            "p95_ns": 3632,
+            "max_ns": 14738,
+            "timed_events": 0,
+            "intersecting_compilation_spans": 0
+          },
+          {
+            "cohort": 2,
+            "active_guest_methods": 8,
+            "active_workload_methods": [
+              "able.prog.Program $profileBody$step (J)J",
+              "able.prog.Program $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+              "able.prog.Program run (J)J"
+            ],
+            "mean_ns": 3629.63,
+            "first_half_ns": 3649.67,
+            "second_half_ns": 3609.59,
+            "p95_ns": 3634,
+            "max_ns": 15926,
+            "timed_events": 0,
+            "intersecting_compilation_spans": 0
+          },
+          {
+            "cohort": 3,
+            "active_guest_methods": 8,
+            "active_workload_methods": [
+              "able.prog.Program $profileBody$step (J)J",
+              "able.prog.Program $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+              "able.prog.Program run (J)J"
+            ],
+            "mean_ns": 4164.087,
+            "first_half_ns": 3842.928,
+            "second_half_ns": 4485.246,
+            "p95_ns": 5644,
+            "max_ns": 17137,
+            "timed_events": 0,
+            "intersecting_compilation_spans": 0
+          },
+          {
+            "cohort": 4,
+            "active_guest_methods": 8,
+            "active_workload_methods": [
+              "able.prog.Program $profileBody$step (J)J",
+              "able.prog.Program $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+              "able.prog.Program run (J)J"
+            ],
+            "mean_ns": 3713.151,
+            "first_half_ns": 3715.31,
+            "second_half_ns": 3710.992,
+            "p95_ns": 3715,
+            "max_ns": 15432,
+            "timed_events": 0,
+            "intersecting_compilation_spans": 0
+          }
+        ]
+      },
+      {
+        "workload": "open_callable_spawn",
+        "compiler_sha256": {
+          "trial": "2c125992c73517301a430641ef73d45c3593280a3979768b0f427b0ade047182"
+        },
+        "iterations": 100,
+        "expected_checksum": 5050,
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 10000
+        },
+        "warmups_by_implementation": {
+          "go": 100,
+          "trial": 200000
+        },
+        "mean_ns": {
+          "go": 40683.9946,
+          "trial": 2189.2436
+        },
+        "ratio_of_means": 0.05381093035539829,
+        "paired_cohort_ratios": [
+          0.04148351396848435,
+          0.056843258263879926,
+          0.059356725547284585,
+          0.05340334440274511,
+          0.061358991814911876
+        ],
+        "paired_descriptive_95pct_t_interval": [
+          0.04473685868029924,
+          0.0642414749186231
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true,
+        "resource_java_wrapper": {
+          "path": "/var/tmp/able-graal-operand-transfers-9ba88070/jdk/bin/java",
+          "sha256": "d1bff67778b61cfe919ef99c01bc8b9dcf8cdeae51454346e0e4bef42e8faed7",
+          "content": "#!/bin/sh\nexec /home/david/.sdkman/candidates/java/25.0.4-graal/bin/java -Xmx384m -XX:MaxMetaspaceSize=256m -XX:ReservedCodeCacheSize=128m -XX:ActiveProcessorCount=2 -Djava.io.tmpdir=/var/tmp/able-graal-operand-transfers-9ba88070/tmp \"$@\"\n"
+        },
+        "streaming_reconstruction": {
+          "script": "/var/tmp/able-graal-operand-transfers-9ba88070/rebuild-open-primary5.py",
+          "all_ten_processes_retained": true,
+          "compile_wall_ns_not_recovered": true,
+          "interrupted_report": "/var/tmp/able-graal-operand-transfers-9ba88070/qualification/open_callable_spawn/primary-assembly-attempt5.json"
+        },
+        "review": "/var/tmp/able-graal-operand-transfers-9ba88070/qualification/open_callable_spawn/review1.json",
+        "primary": "/var/tmp/able-graal-operand-transfers-9ba88070/qualification/open_callable_spawn/primary.json",
+        "phase_summary": [
+          {
+            "cohort": 0,
+            "active_guest_methods": 34,
+            "active_workload_methods": [
+              "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+              "able.prog.Program run (J)J"
+            ],
+            "mean_ns": 2043.653,
+            "first_half_ns": 1987.716,
+            "second_half_ns": 2099.59,
+            "p95_ns": 2327,
+            "max_ns": 19254,
+            "timed_events": 0,
+            "intersecting_compilation_spans": 0
+          },
+          {
+            "cohort": 1,
+            "active_guest_methods": 34,
+            "active_workload_methods": [
+              "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$2 $profileBody$step (J)J",
+              "able.prog.Program run (J)J"
+            ],
+            "mean_ns": 2113.996,
+            "first_half_ns": 2122.528,
+            "second_half_ns": 2105.464,
+            "p95_ns": 2504,
+            "max_ns": 19751,
+            "timed_events": 0,
+            "intersecting_compilation_spans": 0
+          },
+          {
+            "cohort": 2,
+            "active_guest_methods": 34,
+            "active_workload_methods": [
+              "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+              "able.prog.Program run (J)J"
+            ],
+            "mean_ns": 2250.142,
+            "first_half_ns": 2424.014,
+            "second_half_ns": 2076.27,
+            "p95_ns": 2333,
+            "max_ns": 20438,
+            "timed_events": 0,
+            "intersecting_compilation_spans": 0
+          },
+          {
+            "cohort": 3,
+            "active_guest_methods": 34,
+            "active_workload_methods": [
+              "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+              "able.prog.Program run (J)J"
+            ],
+            "mean_ns": 2097.25,
+            "first_half_ns": 2187.624,
+            "second_half_ns": 2006.876,
+            "p95_ns": 2271,
+            "max_ns": 16477,
+            "timed_events": 0,
+            "intersecting_compilation_spans": 0
+          },
+          {
+            "cohort": 4,
+            "active_guest_methods": 34,
+            "active_workload_methods": [
+              "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+              "able.prog.Program$ArgumentProfile$1 $profileBody$step (J)J",
+              "able.prog.Program run (J)J"
+            ],
+            "mean_ns": 2441.177,
+            "first_half_ns": 2120.55,
+            "second_half_ns": 2761.804,
+            "p95_ns": 3329,
+            "max_ns": 22049,
+            "timed_events": 0,
+            "intersecting_compilation_spans": 0
+          }
+        ]
+      }
+    ],
+    "java_version": "Oracle GraalVM 25.0.4",
+    "go_version": "Go 1.26.5 linux/amd64",
+    "host_policy": "Normal host activity retained; no cohort rejection or quiet-host admission",
+    "default_launcher_flags_unchanged": true,
+    "previous_qualifications_transferred": false,
+    "previous_132_checksum_rows_rerun_or_transferred": false,
+    "all_workload_target_established": false
+  },
+  "separate_evidence": [
+    {
+      "check": "Earlier global OOM/reboot",
+      "result": "Previous-boot kernel OOM recorded; empty focus8.jsonl supplies no test result. No cause attributed to this test.",
+      "evidence": "/var/tmp/able-graal-operand-transfers-9ba88070/kernel-previous-oom5.log",
+      "included_in_passing_census": false
+    },
+    {
+      "check": "Monolithic Go tree run",
+      "result": "Nine-minute package deadline under memory.high pressure; retained approximately2GiB anonymous memory, no OOM. Active regex parity fixture passes isolated in1.005s; all fresh-process runtime batches pass.",
+      "evidence": [
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-tree3.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/regex-isolated4.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/go-batch-coverage5.json"
+      ],
+      "included_in_passing_census": false
+    },
+    {
+      "check": "Initial frontend validation command",
+      "result": "Nonexistent pkg/dynpackage command corrected to internal/dynpackage; unchanged real package suites pass.",
+      "evidence": [
+        "/var/tmp/able-graal-operand-transfers-9ba88070/frontends4.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/frontends5.jsonl"
+      ],
+      "source_change": false
+    },
+    {
+      "check": "Native Go AOT new shared fixture",
+      "result": "Generated Go references an undefined label __able_tmp_40 at compiled.go lines13542,13547,13551,13558; fails before program execution.",
+      "fixture": "exec/12_31_call_operand_transfers",
+      "terminal_seconds": 0.75,
+      "evidence": "/var/tmp/able-graal-operand-transfers-9ba88070/aot-diagnostic3.jsonl",
+      "production_changes": false,
+      "skip_or_executor_override": false,
+      "included_in_passing_census": false
+    },
+    {
+      "check": "run_all_tests.sh",
+      "result": "Three existing bytecode evidence spec-fingerprint failures before Go phase.",
+      "evidence": "/var/tmp/able-graal-operand-transfers-9ba88070/wrapper3.jsonl",
+      "evidence_rebased": false
+    },
+    {
+      "check": "Open callable timing report assembly",
+      "result": "All ten measured processes completed; report serialization stopped at memory.high pressure. Every raw record independently streamed twice; same cohorts/samples reassembled and JIT-reviewed without new measurements or filtering. Source-compile wall time not recovered; no replacement invented.",
+      "evidence": [
+        "/var/tmp/able-graal-operand-transfers-9ba88070/timing-report-interruption5.json",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/qualification/open_callable_spawn/primary-assembly-attempt5.json",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/qualification/open_callable_spawn/primary.json",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/qualification/open_callable_spawn/review1.json"
+      ],
+      "timed_processes_discarded": 0
+    },
+    {
+      "check": "Selected compiler remaining operator gap",
+      "result": "/var/tmp/able-graal-operand-transfers-9ba88070/binary.able:1: operator + requires an applicable Add implementation",
+      "source": "/var/tmp/able-graal-operand-transfers-9ba88070/binary.able",
+      "included_in_passing_census": false
+    },
+    {
+      "check": "Selected compiler static optional runtime-import consumer",
+      "result": "/var/tmp/able-graal-operand-transfers-9ba88070/static-safe-ordinary.able:7: this method call is not lowered yet",
+      "source": "/var/tmp/able-graal-operand-transfers-9ba88070/static-safe-ordinary.able",
+      "included_in_passing_census": false
+    },
+    {
+      "check": "Earlier provisional JVM runs and focused drafts",
+      "result": "Two full JVM attempts interrupted for review corrections; draft syntax/placeholder/Future expectations corrected. Only full JVM3 enters selected census.",
+      "evidence": [
+        "/var/tmp/able-graal-operand-transfers-9ba88070/jvm-full1.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/jvm-full2.jsonl",
+        "/var/tmp/able-graal-operand-transfers-9ba88070/focus6-test.go"
+      ],
+      "included_in_passing_census": false
+    }
+  ],
+  "unchanged": [
+    "Java runtime and scheduler production",
+    "Go interpreters/checker/native-AOT production",
+    "Parser and AST",
+    "spec/full_spec_v12.md",
+    "Canonical external and archived stdlib",
+    "All previous native references, benchmark sources and oracles",
+    "Prior frozen evidence workspaces"
+  ],
+  "remaining": [
+    "Full 227-section v12 normative review; nine compile failures and ten unverified diagnostic cases",
+    "Remaining operator/placeholder/generic/value planning and static consumer of runtime-imported optional nominal values",
+    "Remaining warmed workload and concurrent/IO application qualification",
+    "IndexError u64 source contract versus i64 canonical/ambient declarations",
+    "Separate native Go AOT gaps and historical wrapper fingerprints",
+    "General union-with-void coercion, inferred/top-level propagation, nil/void Error implementations, qualified dynamic headers"
+  ],
+  "input_and_previous_seal_verification": {
+    "source_inputs": 5625,
+    "live_and_frozen_match": true,
+    "cold_build_identical": true,
+    "compiler_sha256": "2c125992c73517301a430641ef73d45c3593280a3979768b0f427b0ade047182",
+    "preceding_workspaces": [
+      {
+        "workspace": "/var/tmp/able-graal-callable-proofs-zs5ogq3s",
+        "seal_sha256": "97a7c6c7910512f6916490d1c7d1992709047f0a3b107320b0c45ec8ba92350f",
+        "regular_files": 174,
+        "symlinks": 32,
+        "exact_sets_and_hashes_verified": true
+      },
+      {
+        "workspace": "/var/tmp/able-graal-member-results-5qs4055h",
+        "seal_sha256": "8f13999e852d4cdbf6bece5e772d3870c3cb3d474b63e83e120e427436439df7",
+        "regular_files": 160,
+        "symlinks": 32,
+        "exact_sets_and_hashes_verified": true
+      },
+      {
+        "workspace": "/var/tmp/able-graal-member-spawn-v_2m0qof",
+        "seal_sha256": "a51334d99bc6d99fd1d58ce4029d56b56d63a64bfbce7d497dc95e811a9a04fd",
+        "regular_files": 219,
+        "symlinks": 32,
+        "exact_sets_and_hashes_verified": true
+      },
+      {
+        "workspace": "/var/tmp/able-graal-error-contracts-n7l0j778",
+        "seal_sha256": "3091810b60ba60203e7feafcf3533b276e658880f613e781d8bf65989dfb2274",
+        "regular_files": 14112,
+        "symlinks": 32,
+        "exact_sets_and_hashes_verified": true
+      }
+    ],
+    "seconds": 3.7504320749994804
+  },
+  "cleanup": {
+    "reclaimed_logical_bytes": 3210219727,
+    "policy": "Session-owned rebuildable caches removed; raw files individually verified before archive/compression removal; no shared/global caches or frozen evidence modified.",
+    "index": "/var/tmp/able-graal-operand-transfers-9ba88070/cleanup5.json"
+  },
+  "design": "v12/design/graalvm-call-operand-transfers.md",
+  "measurements": "v12/docs/perf-baselines/2026-11-04-graal-call-operand-transfers.md",
+  "full_spec_conformance_established": false,
+  "universal_warmed_target_established": false
+}

@@ -1,0 +1,144 @@
+{
+  "compiler_sha256": "33bb91d9270ec9ba02a7fa18a95dc1318b2f1c04ea29fb8a7056892538648d6f",
+  "reference_sha256": "1b601404c9d2f89e70f041d82f824e936bffce2e1136713afe2de188601cf19e",
+  "spec_sha256": "2b9988fb3941248a5ee005ce57e1249e09dd6c874c264cbdca588b33e4fae05f",
+  "independent_cold_rebuild_matches": true,
+  "jvm": {
+    "roots": 1224,
+    "passing_leaves": 2625,
+    "pass_events": 2778,
+    "skips": 6,
+    "max_leaf_seconds": 22.38,
+    "batches": [
+      {
+        "batch": 0,
+        "exit": 0,
+        "seconds": 597.2714004516602,
+        "log": "/var/tmp/able-graal-spawn-safe1/jvm5-0.jsonl"
+      },
+      {
+        "batch": 1,
+        "exit": 0,
+        "seconds": 579.3532733917236,
+        "log": "/var/tmp/able-graal-spawn-safe1/jvm5-1.jsonl"
+      },
+      {
+        "batch": 2,
+        "exit": 0,
+        "seconds": 562.9526469707489,
+        "log": "/var/tmp/able-graal-spawn-safe1/jvm5-2.jsonl"
+      },
+      {
+        "batch": 3,
+        "exit": 0,
+        "seconds": 569.972451210022,
+        "log": "/var/tmp/able-graal-spawn-safe1/jvm5-3.jsonl"
+      }
+    ]
+  },
+  "compatibility": {
+    "available": 493,
+    "counts": {
+      "pass": 474,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "preceding_fixture_sources_oracles_statuses_unchanged": 493
+  },
+  "reference_program_executions": 44,
+  "normative_review": {
+    "spec_sha256": "2b9988fb3941248a5ee005ce57e1249e09dd6c874c264cbdca588b33e4fae05f",
+    "counts": {
+      "unverified": 210,
+      "partial": 17
+    },
+    "scope": "Scoped spawn integration reviews certify no complete section; compatibility is not a language completion percentage."
+  },
+  "performance": {
+    "current_compiler": "unmeasured",
+    "preceding_compiler_sha256": "defeae12f33432c1e21005f9ddc4b9e73f19400f4e874eb94be59f5d623a3644",
+    "preceding_qualified_windows": 12,
+    "preceding_windows": 15,
+    "remaining_checksum_rows_untimed": 107
+  },
+  "full_spec_conformance_established": false,
+  "universal_native_performance_established": false,
+  "code_source_closure": {
+    "path": "/var/tmp/able-graal-spawn-safe1/source-closure5.json",
+    "sha256": "122483c90e4c82c3f778b3128d7a6941ad02e83503e4c3208fcd696fda5bda3b"
+  },
+  "vet": {
+    "passed": true,
+    "log": "/var/tmp/able-graal-spawn-safe1/vet5.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "retained_failures": {
+    "initial_frame_failure": "/var/tmp/able-graal-spawn-safe1/focused4.jsonl",
+    "placeholder_failure": "/var/tmp/able-graal-spawn-safe1/jvm2-1.jsonl",
+    "incomplete_run": "/var/tmp/able-graal-spawn-safe1/stopped-incomplete-run4.json",
+    "smaller_placeholder_failure": "/var/tmp/able-graal-spawn-safe1/placeholder-fix5.jsonl",
+    "kernel_target_probes": "/var/tmp/able-graal-spawn-safe1/extra-probes5/results5.json"
+  },
+  "raw_records": "/var/tmp/able-graal-spawn-safe1",
+  "post_validation_disposal": {
+    "cache_operations": 7,
+    "caches": [
+      {
+        "path": "/var/tmp/able-graal-spawn-safe1/dev-cache1",
+        "before_bytes": 601063424,
+        "action": "go clean -cache",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "path": "/var/tmp/able-graal-spawn-safe1/closed-cache1",
+        "before_bytes": 260169728,
+        "action": "go clean -cache",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "path": "/var/tmp/able-graal-spawn-safe1/closed-cache2",
+        "before_bytes": 190529536,
+        "action": "go clean -cache",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "path": "/var/tmp/able-graal-spawn-safe1/closed-cache3",
+        "before_bytes": 265457664,
+        "action": "go clean -cache",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "path": "/var/tmp/able-graal-spawn-safe1/closed-cache4",
+        "before_bytes": 172625920,
+        "action": "go clean -cache",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "path": "/var/tmp/able-graal-spawn-safe1/closed-cache5",
+        "before_bytes": 266211328,
+        "action": "go clean -cache",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "path": "/var/tmp/able-graal-spawn-safe1/independent-cold-cache6",
+        "before_bytes": 190734336,
+        "action": "go clean -cache",
+        "exit": 0,
+        "stderr": ""
+      }
+    ],
+    "scratch": {
+      "path": "/var/tmp/able-graal-spawn-safe1/tmp1",
+      "before_bytes": 1807282176,
+      "removed_contents": true,
+      "empty_java_directory_recreated": true
+    },
+    "evidence_and_sources_retained": true
+  }
+}

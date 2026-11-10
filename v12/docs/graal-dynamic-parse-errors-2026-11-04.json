@@ -1,0 +1,574 @@
+{
+  "compiler_sha256": "ac9d1dfbb92e8cc0e93a8df33f7a6a323c1c4f3ee3e379fb589ad43e64b00372",
+  "independent_cold_rebuild_matches": true,
+  "spec_sha256": "2b9988fb3941248a5ee005ce57e1249e09dd6c874c264cbdca588b33e4fae05f",
+  "jvm": {
+    "passing_leaves": 2821,
+    "pass_events": 2983,
+    "skips": [
+      "TestMatchesGoCompiler/patternmiss",
+      "TestMatchesGoCompiler/error"
+    ],
+    "max_leaf_seconds": 57.54,
+    "roots": 1255,
+    "short_mode": false,
+    "partitions": [
+      {
+        "partition": 0,
+        "exit": 0,
+        "seconds": 949.1012315520056
+      },
+      {
+        "partition": 1,
+        "exit": 1,
+        "seconds": 920.1846337040042
+      },
+      {
+        "partition": 2,
+        "exit": 0,
+        "seconds": 878.8435220679967
+      },
+      {
+        "partition": 3,
+        "exit": 0,
+        "seconds": 923.7772136919957
+      },
+      {
+        "partition": 4,
+        "exit": 0,
+        "seconds": 913.9435566610045
+      },
+      {
+        "partition": 5,
+        "exit": 0,
+        "seconds": 881.8857194740121
+      },
+      {
+        "partition": 6,
+        "exit": 0,
+        "seconds": 912.0915776559996
+      },
+      {
+        "partition": 7,
+        "exit": 0,
+        "seconds": 898.2660395559942
+      }
+    ],
+    "original_failures": [
+      "TestDynamicGlobalLinkageFailureIsReturnedAndRepairable",
+      "package"
+    ],
+    "oracle_replay": "/var/tmp/able-graal-parse-errors-wzpc3znq/oracle-replay1.jsonl",
+    "oracle_repair": "Adapted Java host-oracle type check to the richer Object API; original representation-sharing assertion retained."
+  },
+  "parser": {
+    "passing_leaves": 308,
+    "pass_events": 331,
+    "skips": [
+      "TestReservedKeywordsCannotNameFunctions"
+    ],
+    "max_leaf_seconds": 0.01
+  },
+  "go_interpreters": {
+    "treewalker": {
+      "passing_leaves": 3199,
+      "pass_events": 3325,
+      "skips": [
+        "TestBytecodeBenchmarkOpcodeAudit",
+        "TestBytecodeProgramRuntimeRetention",
+        "TestBytecodeProgramRuntimeArrayOwnership"
+      ],
+      "max_leaf_seconds": 47
+    },
+    "bytecode": {
+      "passing_leaves": 3199,
+      "pass_events": 3325,
+      "skips": [
+        "TestBytecodeBenchmarkOpcodeAudit",
+        "TestBytecodeProgramRuntimeRetention",
+        "TestBytecodeProgramRuntimeArrayOwnership"
+      ],
+      "max_leaf_seconds": 20.81
+    }
+  },
+  "broader_checks": [
+    {
+      "name": "root-runner",
+      "command": [
+        "bash",
+        "/home/david/sync/projects/able/run_all_tests.sh",
+        "--treewalker",
+        "--bytecode"
+      ],
+      "exit": 1,
+      "seconds": 19.13488451000012
+    },
+    {
+      "name": "treewalker",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./pkg/interpreter",
+        "-count=1",
+        "-timeout=30m"
+      ],
+      "exit": 0,
+      "seconds": 759.4766906700097
+    },
+    {
+      "name": "bytecode",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./pkg/interpreter",
+        "-count=1",
+        "-timeout=30m",
+        "-exec-mode=bytecode"
+      ],
+      "exit": 0,
+      "seconds": 315.9899956149893
+    },
+    {
+      "name": "vet",
+      "command": [
+        "go",
+        "vet",
+        "./cmd/ablegraal",
+        "./pkg/parser"
+      ],
+      "exit": 0,
+      "seconds": 4.2089186609955505
+    }
+  ],
+  "compatibility": {
+    "total": 493,
+    "counts": {
+      "pass": 474,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "report": "/var/tmp/able-graal-parse-errors-wzpc3znq/conformance2.json",
+    "timeout_replays": {
+      "primary_report": "/var/tmp/able-graal-parse-errors-wzpc3znq/conformance1.json",
+      "replayed": 2
+    }
+  },
+  "checksum_workloads": 125,
+  "performance": {
+    "eligible_windows": 18,
+    "qualified": 13,
+    "mean_ratios_meet_limit": 17,
+    "checked_payloads": 14809000,
+    "jit_clean_phases": 86,
+    "graal_compiled_phases": 90,
+    "compiled_hot_entry_phases": 85,
+    "total_phases": 90,
+    "rows": [
+      {
+        "name": "dynamic_eval_callable",
+        "ratio": 0.10711224306366537,
+        "cohort_ratios": [
+          0.3679054918406621,
+          0.09135035039396881,
+          0.06482072806724481,
+          0.08097601747030687,
+          0.21261241029864614
+        ],
+        "upper_interval": 0.3229635839196424,
+        "jit_clean": true,
+        "qualified": true,
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-dynamic_eval_callable/review-normal1.json"
+      },
+      {
+        "name": "dynamic_result_propagation",
+        "ratio": 0.3706967627713118,
+        "cohort_ratios": [
+          0.13425100247305266,
+          1.754036739306497,
+          0.8268272605173087,
+          1.0041324697474288,
+          0.17784463024262723
+        ],
+        "upper_interval": 1.6078877024321505,
+        "jit_clean": true,
+        "qualified": false,
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-dynamic_result_propagation/review-normal1.json"
+      },
+      {
+        "name": "spawn_kernel_calls",
+        "ratio": 1.4783556054599902,
+        "cohort_ratios": [
+          1.8876609876460075,
+          2.7364966901907612,
+          1.6998645557328094,
+          0.5336639778842207,
+          1.6199802756227855
+        ],
+        "upper_interval": 2.6724682599384106,
+        "jit_clean": false,
+        "qualified": false,
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-spawn_kernel_calls/review-normal1.json"
+      },
+      {
+        "name": "spawn_partial_callbacks",
+        "ratio": 0.12884307930415156,
+        "cohort_ratios": [
+          0.15216602204947005,
+          0.14536866056256717,
+          0.08421694767689418,
+          0.10083749711968093,
+          0.16974162446156965
+        ],
+        "upper_interval": 0.17545988868210186,
+        "jit_clean": true,
+        "qualified": true,
+        "checksums": {
+          "warmup": 250500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-spawn_partial_callbacks/review-normal1.json"
+      },
+      {
+        "name": "member_forwarding",
+        "ratio": 0.0853914263704118,
+        "cohort_ratios": [
+          0.08561270541465134,
+          0.09917038009602408,
+          0.09170498988899535,
+          0.06729596051385803,
+          0.08403322641925828
+        ],
+        "upper_interval": 0.1002407434426381,
+        "jit_clean": true,
+        "qualified": true,
+        "checksums": {
+          "warmup": 250500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-member_forwarding/review-normal1.json"
+      },
+      {
+        "name": "forwarded_overloads",
+        "ratio": 0.08748298370363726,
+        "cohort_ratios": [
+          0.10153899328101679,
+          0.09392866487873164,
+          0.06490695362279864,
+          0.1058403464724872,
+          0.08733759245512458
+        ],
+        "upper_interval": 0.11067124485451298,
+        "jit_clean": true,
+        "qualified": true,
+        "checksums": {
+          "warmup": 250500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-forwarded_overloads/review-normal1.json"
+      },
+      {
+        "name": "overload_callbacks",
+        "ratio": 0.09569193644899147,
+        "cohort_ratios": [
+          0.10056677779366477,
+          0.09811204319135478,
+          0.09409195699567816,
+          0.08857577426275914,
+          0.09666299270135495
+        ],
+        "upper_interval": 0.10128254277430655,
+        "jit_clean": true,
+        "qualified": true,
+        "checksums": {
+          "warmup": 250500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-overload_callbacks/review-normal1.json"
+      },
+      {
+        "name": "callback_forwarding",
+        "ratio": 0.11578004993342712,
+        "cohort_ratios": [
+          0.1168566161833442,
+          0.18058676012145025,
+          0.06709916222674453,
+          0.08106738006755784,
+          0.1444165084759566
+        ],
+        "upper_interval": 0.17548224366695878,
+        "jit_clean": true,
+        "qualified": true,
+        "checksums": {
+          "warmup": 5000500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-callback_forwarding/review-normal1.json"
+      },
+      {
+        "name": "wrapped_await",
+        "ratio": 0.8410387225130996,
+        "cohort_ratios": [
+          0.9342316069039013,
+          0.9528525345375314,
+          0.5910694617419853,
+          0.938998384848478,
+          0.9052120635468843
+        ],
+        "upper_interval": 1.0554635835554913,
+        "jit_clean": true,
+        "qualified": false,
+        "checksums": {
+          "warmup": 250500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-wrapped_await/review-normal1.json"
+      },
+      {
+        "name": "dynamic_retired_unions",
+        "ratio": 0.5192812845987578,
+        "cohort_ratios": [
+          0.5455324246762616,
+          0.6164180433390143,
+          0.496798358975477,
+          0.48147516787100525,
+          0.4516834753300562
+        ],
+        "upper_interval": 0.5984300041702459,
+        "jit_clean": true,
+        "qualified": true,
+        "checksums": {
+          "warmup": 250500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-dynamic_retired_unions/review-normal1.json"
+      },
+      {
+        "name": "dynamic_retired_nominals",
+        "ratio": 0.5096430026972925,
+        "cohort_ratios": [
+          0.45220626425323407,
+          0.5549234170772318,
+          0.6758316701497877,
+          0.555098381191947,
+          0.37846328815990643
+        ],
+        "upper_interval": 0.6639324123806982,
+        "jit_clean": true,
+        "qualified": true,
+        "checksums": {
+          "warmup": 250500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-dynamic_retired_nominals/review-normal1.json"
+      },
+      {
+        "name": "dynamic_helper_results",
+        "ratio": 0.07753707144809265,
+        "cohort_ratios": [
+          0.0793929975106911,
+          0.06897680063795734,
+          0.07884347656524056,
+          0.08236486343215584,
+          0.07973891957070661
+        ],
+        "upper_interval": 0.08425685430099679,
+        "jit_clean": true,
+        "qualified": true,
+        "checksums": {
+          "warmup": 250500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-dynamic_helper_results/review-normal1.json"
+      },
+      {
+        "name": "fiber_worker_batches",
+        "ratio": 0.2673170602915804,
+        "cohort_ratios": [
+          0.22381201572902892,
+          0.2749500053561673,
+          0.32726938717378745,
+          0.2680323554553796,
+          0.251379948196327
+        ],
+        "upper_interval": 0.31630480634671065,
+        "jit_clean": false,
+        "qualified": false,
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-fiber_worker_batches/review-normal1.json"
+      },
+      {
+        "name": "callable_forwarding",
+        "ratio": 0.32198920432087336,
+        "cohort_ratios": [
+          0.2958223855099394,
+          0.3301373010920558,
+          0.28554955238404855,
+          0.32734846301225284,
+          0.37343701310364225
+        ],
+        "upper_interval": 0.3652623155334131,
+        "jit_clean": true,
+        "qualified": true,
+        "checksums": {
+          "warmup": 250500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-callable_forwarding/review-normal1.json"
+      },
+      {
+        "name": "static_forwarding",
+        "ratio": 0.07709416280026765,
+        "cohort_ratios": [
+          0.07557538958029747,
+          0.07908264823602391,
+          0.0777749028030192,
+          0.07768600793718984,
+          0.07549972596952914
+        ],
+        "upper_interval": 0.07904854342607023,
+        "jit_clean": true,
+        "qualified": true,
+        "checksums": {
+          "warmup": 250500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-static_forwarding/review-normal1.json"
+      },
+      {
+        "name": "qualified_callbacks",
+        "ratio": 0.07842880547651197,
+        "cohort_ratios": [
+          0.07864809113088597,
+          0.08152372560131206,
+          0.08031334678914155,
+          0.07982054392426127,
+          0.07284877834040422
+        ],
+        "upper_interval": 0.08284376019001362,
+        "jit_clean": true,
+        "qualified": true,
+        "checksums": {
+          "warmup": 250500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-qualified_callbacks/review-normal1.json"
+      },
+      {
+        "name": "hkt_namespaces",
+        "ratio": 0.07869414384615199,
+        "cohort_ratios": [
+          0.07656486881150779,
+          0.07923117862382174,
+          0.07853899640646972,
+          0.07871062249528157,
+          0.08048744419724899
+        ],
+        "upper_interval": 0.08046935957714259,
+        "jit_clean": true,
+        "qualified": true,
+        "checksums": {
+          "warmup": 250500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-hkt_namespaces/review-normal1.json"
+      },
+      {
+        "name": "spawn_method_workers",
+        "ratio": 0.27813791690193973,
+        "cohort_ratios": [
+          0.3220554306502945,
+          0.23470969960396001,
+          0.2902175504483902,
+          0.27130081525482413,
+          0.29079844637316643
+        ],
+        "upper_interval": 0.3215692984262773,
+        "jit_clean": false,
+        "qualified": false,
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 100000
+        },
+        "review": "/var/tmp/able-graal-parse-errors-wzpc3znq/qualification1/timing1-spawn_method_workers/review-normal1.json"
+      }
+    ]
+  },
+  "full_spec_conformance_established": false,
+  "universal_native_performance_established": false,
+  "reference_controls": {
+    "reference-controls2": {
+      "executions": 10,
+      "matches": 4,
+      "report": "/var/tmp/able-graal-parse-errors-wzpc3znq/reference-controls2.json"
+    },
+    "reference-controls-goroutine1": {
+      "executions": 10,
+      "matches": 4,
+      "report": "/var/tmp/able-graal-parse-errors-wzpc3znq/reference-controls-goroutine1.json"
+    },
+    "preceding-eval-controls1": {
+      "executions": 16,
+      "matches": 6,
+      "report": "/var/tmp/able-graal-parse-errors-wzpc3znq/preceding-eval-controls1.json"
+    },
+    "preceding-eval-controls-goroutine1": {
+      "executions": 16,
+      "matches": 8,
+      "report": "/var/tmp/able-graal-parse-errors-wzpc3znq/preceding-eval-controls-goroutine1.json"
+    },
+    "unisolated_attempt": {
+      "report": "/var/tmp/able-graal-parse-errors-wzpc3znq/reference-controls1.json",
+      "usable_for_semantic_attribution": false,
+      "reason": "Standalone source programs shared one directory; loader assembly combined their main functions."
+    }
+  },
+  "normative_review": {
+    "partial": 17,
+    "unverified": 210,
+    "complete": 0
+  },
+  "raw_evidence": "/var/tmp/able-graal-parse-errors-wzpc3znq",
+  "cleanup": {
+    "apparent_bytes_reclaimed": 2197076977,
+    "paths": [
+      {
+        "path": "/var/tmp/able-graal-parse-errors-wzpc3znq/cold-cache",
+        "apparent_bytes_reclaimed": 182661792,
+        "reason": "Independent cold build completed and matched compiler2; no closed source input belongs to this cache.",
+        "compiler_retained": "/var/tmp/able-graal-parse-errors-wzpc3znq/compiler-cold2"
+      },
+      {
+        "path": "/var/tmp/able-graal-parse-errors-wzpc3znq/go-cache",
+        "apparent_bytes_reclaimed": 1260563881
+      },
+      {
+        "path": "/var/tmp/able-graal-parse-errors-wzpc3znq/tmp",
+        "apparent_bytes_reclaimed": 753851304
+      }
+    ],
+    "intentionally_retired_generated_live_inputs": [
+      "/var/tmp/able-graal-parse-errors-wzpc3znq/go-cache/90/90ccb52c64c7d05c585c983741b1adf1de77484343364a537ae46a2de9cf4953-d",
+      "/var/tmp/able-graal-parse-errors-wzpc3znq/go-cache/c3/c38faccad4e1b32ce4a1b01b6be3c7788f7bf5da4d872ac523c4c75fd5297bc9-d"
+    ],
+    "all_frozen_copies_verified": true,
+    "retained_benchmark_roots": 241
+  },
+  "publication_date": "2026-11-04"
+}

@@ -1,0 +1,475 @@
+{
+  "schema": 1,
+  "date": "2026-11-06",
+  "workspace": "/var/tmp/able-graal-lexical-generics-wohumn2z",
+  "source": "/var/tmp/able-graal-lexical-generics-wohumn2z/source1.json",
+  "source_sha256": "0379b2b1cc56c094fe28f3a47f3dc2dbced885040946c25c54b2b2786b7a83ad",
+  "compiler": "/var/tmp/able-graal-lexical-generics-wohumn2z/compiler1",
+  "compiler_sha256": "22fa9e367aab905725ba8af98f463dcba62d2220a9a27caae937ea4fcfc87bbd",
+  "parent": {
+    "workspace": "/var/tmp/able-graal-error-arguments-2odcjugu",
+    "seal": "/var/tmp/able-graal-error-arguments-2odcjugu/sealed-evidence1.json",
+    "seal_sha256": "3ccf843311695dc95c06dba37d9e3530061030e28605026386a06f8ab42706e7",
+    "source": "/var/tmp/able-graal-error-arguments-2odcjugu/source5.json",
+    "source_sha256": "fe9b87531b0fa9e0f3b42e29d078f60abe408ec00201c45b2b2f9e407f44eaa4",
+    "compiler": "/var/tmp/able-graal-error-arguments-2odcjugu/compiler2",
+    "compiler_sha256": "9971c0c9ec67c70f54871cf9b734b4519d34ec09dbb4b8257d441a88f2fbdf90",
+    "audit": "/var/tmp/able-graal-completion-audit-9uflk7if/verification1.json",
+    "audit_sha256": "e950d493cded23526f82b7d497edecdb8460165e8d2dae2da93368b7504215e7",
+    "resources": "/var/tmp/able-graal-completion-audit-9uflk7if/verification1-resources.json",
+    "final_audit_publication": "/home/david/sync/projects/able/v12/docs/graal-generic-completion-arguments-final-audit-2026-11-06.json",
+    "final_audit_publication_sha256": "8e84b6cdfd2d9ac7cb59ae633da88472a0208926df13494e3391302f4081a3d1"
+  },
+  "audit": "/var/tmp/able-graal-lexical-generics-wohumn2z/audit1.json",
+  "audit_sha256": "989596d9e47b8073025b76e97f1b768b4a8dc4f94db5faf88a63f412519f16b7",
+  "validation": {
+    "verified": true,
+    "source": "/var/tmp/able-graal-lexical-generics-wohumn2z/source1.json",
+    "source_sha256": "0379b2b1cc56c094fe28f3a47f3dc2dbced885040946c25c54b2b2786b7a83ad",
+    "compiler": "/var/tmp/able-graal-lexical-generics-wohumn2z/compiler1",
+    "compiler_sha256": "22fa9e367aab905725ba8af98f463dcba62d2220a9a27caae937ea4fcfc87bbd",
+    "inputs": 5904,
+    "parent_files_unchanged": 5940,
+    "parent_symlinks_unchanged": 73,
+    "preceding_fixture_inputs_unchanged": 1457,
+    "coverage_records": 526,
+    "jvm": {
+      "roots": 76,
+      "passes": 155,
+      "leaves": 148,
+      "new_roots": 10,
+      "max_seconds": 13.37,
+      "full_current_suite_rerun": false
+    },
+    "go_fixture_harnesses": [
+      "treewalker exec",
+      "treewalker parity",
+      "bytecode exec",
+      "bytecode parity"
+    ],
+    "new_jvm_fixture_executions": 2,
+    "byte_identical_cold_build": true,
+    "wrapper_existing_failures": 3,
+    "performance": {
+      "ratio": 0.1262988953812054,
+      "paired_cohort_ratios": [
+        0.1262552198976552,
+        0.12387266696462006,
+        0.12853849065923986,
+        0.1269708656278922,
+        0.12590496823881925
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.1242021334324405,
+        0.12841475112285014
+      ],
+      "checked": {
+        "warmup": 100500,
+        "sample": 10000
+      },
+      "jit": [
+        {
+          "cohort": 0,
+          "low": 2.976120777,
+          "high": 3.0471467479999994,
+          "clean": true
+        },
+        {
+          "cohort": 1,
+          "low": 2.9267013660000005,
+          "high": 2.9956579129999996,
+          "clean": true
+        },
+        {
+          "cohort": 2,
+          "low": 2.9319789340000004,
+          "high": 3.002926189,
+          "clean": true
+        },
+        {
+          "cohort": 3,
+          "low": 2.911454725,
+          "high": 2.981531124,
+          "clean": true
+        },
+        {
+          "cohort": 4,
+          "low": 2.9573934370000003,
+          "high": 3.029058111,
+          "clean": true
+        }
+      ],
+      "qualified": true,
+      "native_reference": "Standalone Go source built directly by native go build",
+      "parent_32_rows_requalified": false
+    },
+    "resources": [
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/baseline-fields1-resources.json",
+        "exit": 1,
+        "peak_observed_bytes": 1276297216
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/baseline-lexical1-resources.json",
+        "exit": 1,
+        "peak_observed_bytes": 824578048
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/benchmark-diagnostic1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 193011712
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/benchmark-qualified1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 187482112
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/benchmark-review1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 68706304
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/build1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 230313984
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/cold-build1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 1052147712
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/conformance-new1-resources.json",
+        "exit": 1,
+        "peak_observed_bytes": 84430848
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/fixture1-treewalker-resources.json",
+        "exit": 1,
+        "peak_observed_bytes": 1231622144
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/fixture2-bytecode-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 187834368
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/fixture2-treewalker-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 128602112
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/inventory1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 126517248
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/lexical-expanded1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 820805632
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/lexical-final1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 819253248
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/lexical-fix1-resources.json",
+        "exit": 1,
+        "peak_observed_bytes": 807989248
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/lexical-fix2-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 821526528
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/predecessor-control1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 0
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/related2-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 828383232
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/vet1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 205156352
+      },
+      {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/wrapper1-resources.json",
+        "exit": 1,
+        "peak_observed_bytes": 131997696
+      }
+    ],
+    "peak_observed_bytes": 1276297216,
+    "full_v12_complete": false,
+    "application_target_complete": false,
+    "remaining": [
+      "opaque polymorphic fields",
+      "captured callable specialization depending only on runtime receiver types",
+      "normative acceptance",
+      "foreign graphs",
+      "Go boundary alignment",
+      "representative concurrent/IO applications"
+    ]
+  },
+  "performance": {
+    "primary": "/var/tmp/able-graal-lexical-generics-wohumn2z/qualification2/lexical_generic_member/primary.json",
+    "primary_sha256": "7348a0aa149ac23c0c146946aa990768bfb458a08e1d259ff906860797597110",
+    "review": "/var/tmp/able-graal-lexical-generics-wohumn2z/qualification2/lexical_generic_member/review1.json",
+    "review_sha256": "0f11846f1e8c7a462f82a247df6ae12f08d0dc3c2ede95820f4b2f27b35a51e5",
+    "review_data": {
+      "workload": "lexical_generic_member",
+      "compiler_sha256": {
+        "trial": "22fa9e367aab905725ba8af98f463dcba62d2220a9a27caae937ea4fcfc87bbd"
+      },
+      "iterations": 1000000,
+      "expected_checksum": 500001500000,
+      "checksums": {
+        "warmup": 100500,
+        "sample": 10000
+      },
+      "warmups_by_implementation": {
+        "go": 100,
+        "trial": 20000
+      },
+      "mean_ns": {
+        "go": 451368.4924,
+        "trial": 57007.342
+      },
+      "ratio_of_means": 0.1262988953812054,
+      "paired_cohort_ratios": [
+        0.1262552198976552,
+        0.12387266696462006,
+        0.12853849065923986,
+        0.1269708656278922,
+        0.12590496823881925
+      ],
+      "paired_descriptive_95pct_t_interval": [
+        0.1242021334324405,
+        0.12841475112285014
+      ],
+      "all_timed_phases_jit_clean": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "start": 2.978120777,
+          "end": 3.0451467479999996,
+          "margin": 0.002,
+          "events": [],
+          "compilation_spans": [],
+          "active_guest_methods": 14,
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$2 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$2 $profileBody$run (J)J"
+          ],
+          "active_worker_methods": [],
+          "mean_ns": 57287.071,
+          "first_half_ns": 57200.758,
+          "second_half_ns": 57373.384,
+          "p95_ns": 60846,
+          "max_ns": 91612
+        },
+        {
+          "cohort": 1,
+          "start": 2.9287013660000003,
+          "end": 2.993657913,
+          "margin": 0.002,
+          "events": [],
+          "compilation_spans": [],
+          "active_guest_methods": 14,
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$2 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$2 $profileBody$run (J)J"
+          ],
+          "active_worker_methods": [],
+          "mean_ns": 56024.148,
+          "first_half_ns": 56084.734,
+          "second_half_ns": 55963.562,
+          "p95_ns": 57295,
+          "max_ns": 83012
+        },
+        {
+          "cohort": 2,
+          "start": 2.933978934,
+          "end": 3.0009261890000003,
+          "margin": 0.002,
+          "events": [],
+          "compilation_spans": [],
+          "active_guest_methods": 14,
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$2 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$2 $profileBody$run (J)J"
+          ],
+          "active_worker_methods": [],
+          "mean_ns": 57298.195,
+          "first_half_ns": 57476.758,
+          "second_half_ns": 57119.632,
+          "p95_ns": 60813,
+          "max_ns": 91323
+        },
+        {
+          "cohort": 3,
+          "start": 2.913454725,
+          "end": 2.979531124,
+          "margin": 0.002,
+          "events": [],
+          "compilation_spans": [],
+          "active_guest_methods": 14,
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$2 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$2 $profileBody$run (J)J"
+          ],
+          "active_worker_methods": [],
+          "mean_ns": 56621.166,
+          "first_half_ns": 56744.642,
+          "second_half_ns": 56497.69,
+          "p95_ns": 59217,
+          "max_ns": 81092
+        },
+        {
+          "cohort": 4,
+          "start": 2.959393437,
+          "end": 3.027058111,
+          "margin": 0.002,
+          "events": [],
+          "compilation_spans": [],
+          "active_guest_methods": 14,
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$2 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$2 $profileBody$run (J)J"
+          ],
+          "active_worker_methods": [],
+          "mean_ns": 57806.13,
+          "first_half_ns": 57868.134,
+          "second_half_ns": 57744.126,
+          "p95_ns": 60298,
+          "max_ns": 89490
+        }
+      ],
+      "target_qualified": true,
+      "normal_host_cohorts_retained": true,
+      "resource_java_wrapper": {
+        "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/jdk-bench/bin/java",
+        "sha256": "dd504e1bdf6294b040fee5a2ffd24e11c24e5dcd821a3c24e970ca0ee6f37cbc",
+        "content": "#!/bin/sh\nunset JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS\nexec /home/david/.sdkman/candidates/java/25.0.4-graal/bin/java -Xmx512m -XX:MaxMetaspaceSize=256m -XX:ReservedCodeCacheSize=128m -XX:ActiveProcessorCount=1 -Djava.io.tmpdir=/var/tmp/able-graal-lexical-generics-wohumn2z/tmp \"$@\"\n"
+      },
+      "full_spec_conformance_established": false,
+      "universal_warmed_target_established": false,
+      "worker_mapping_proofs": [],
+      "compact_warmups": true,
+      "raw_records": [
+        {
+          "workload": "lexical_generic_member",
+          "label": "go",
+          "cohort": 0,
+          "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/qualification2/lexical_generic_member/primary.json.records/lexical_generic_member-4cd0e21a9a07-0.jsonl",
+          "sha256": "3e299e7442d0ead8f1cfb6a54a9da13f7daeff9d94281131bd96a1e69ce23dcf"
+        },
+        {
+          "workload": "lexical_generic_member",
+          "label": "trial",
+          "cohort": 0,
+          "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/qualification2/lexical_generic_member/primary.json.records/lexical_generic_member-79891e980747-0.jsonl",
+          "sha256": "0f9e46f24d55482a67ca00b427af1e9e3cd38e8ed69983df8e684f63f2e21019"
+        },
+        {
+          "workload": "lexical_generic_member",
+          "label": "trial",
+          "cohort": 1,
+          "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/qualification2/lexical_generic_member/primary.json.records/lexical_generic_member-79891e980747-1.jsonl",
+          "sha256": "479d6726d6db465baeb41d75e6e774ce81ea9fcf687e5dd7398f088cca250dbb"
+        },
+        {
+          "workload": "lexical_generic_member",
+          "label": "go",
+          "cohort": 1,
+          "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/qualification2/lexical_generic_member/primary.json.records/lexical_generic_member-4cd0e21a9a07-1.jsonl",
+          "sha256": "2e52f279f5cc12d9c400849d4e70620fe0ead965389c48a9c9e87daf5e3911a1"
+        },
+        {
+          "workload": "lexical_generic_member",
+          "label": "go",
+          "cohort": 2,
+          "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/qualification2/lexical_generic_member/primary.json.records/lexical_generic_member-4cd0e21a9a07-2.jsonl",
+          "sha256": "11e17f1e104cb6db1368687c114894210799ae1f055c432cd92665fea301c58f"
+        },
+        {
+          "workload": "lexical_generic_member",
+          "label": "trial",
+          "cohort": 2,
+          "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/qualification2/lexical_generic_member/primary.json.records/lexical_generic_member-79891e980747-2.jsonl",
+          "sha256": "8e68245ad45219c6cd6b76df6591fc77259e6fd381e626289b39bfed4a6f12f4"
+        },
+        {
+          "workload": "lexical_generic_member",
+          "label": "trial",
+          "cohort": 3,
+          "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/qualification2/lexical_generic_member/primary.json.records/lexical_generic_member-79891e980747-3.jsonl",
+          "sha256": "91e6643be87d43e25ec5869c66bcf6ff877897a221e2d8180b0d91fbdee188c4"
+        },
+        {
+          "workload": "lexical_generic_member",
+          "label": "go",
+          "cohort": 3,
+          "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/qualification2/lexical_generic_member/primary.json.records/lexical_generic_member-4cd0e21a9a07-3.jsonl",
+          "sha256": "5787de0fe4db953b81b396061043bd131ef6d46009a583aa95cdf3d3861cdfd3"
+        },
+        {
+          "workload": "lexical_generic_member",
+          "label": "go",
+          "cohort": 4,
+          "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/qualification2/lexical_generic_member/primary.json.records/lexical_generic_member-4cd0e21a9a07-4.jsonl",
+          "sha256": "0d360308ab18e09ccaba1c9addbee4ac8d166666999995f48f3e56c812b53491"
+        },
+        {
+          "workload": "lexical_generic_member",
+          "label": "trial",
+          "cohort": 4,
+          "path": "/var/tmp/able-graal-lexical-generics-wohumn2z/qualification2/lexical_generic_member/primary.json.records/lexical_generic_member-79891e980747-4.jsonl",
+          "sha256": "6026c3ff65c10ce07d2b8203b2c51b8a778b24645dcad0e1ae7aab91beda23a0"
+        }
+      ]
+    }
+  },
+  "limits": {
+    "memory_max_bytes": 3221225472,
+    "memory_high_bytes": 2147483648,
+    "swap_bytes": 0,
+    "pids": 128,
+    "host_reserve_bytes": 8589934592
+  },
+  "status": "Focused validated increment; full v12 and representative application qualification incomplete",
+  "next_steps": [
+    "opaque polymorphic fields",
+    "captured callable specialization depending only on runtime receiver types",
+    "normative acceptance",
+    "foreign graphs",
+    "Go boundary alignment",
+    "representative concurrent/IO applications"
+  ]
+}

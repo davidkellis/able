@@ -1,0 +1,218 @@
+{
+  "date": "2026-11-06",
+  "scope": "Retained definition bindings and original Error capabilities across generic specialization; canonical dynamic Array completion APIs",
+  "workspace": "/var/tmp/able-graal-open-methods-uvh1vwti",
+  "compiler": "/var/tmp/able-graal-open-methods-uvh1vwti/compiler2",
+  "compiler_sha256": "64006e896f7e9f095a44ef561a663f47e8b5ba6dd3690ead656d1702dad94ade",
+  "source_manifest": "/var/tmp/able-graal-open-methods-uvh1vwti/source1.json",
+  "source_manifest_sha256": "0a034223c876a5c682bde94358b014840a92c27d28518d99b08e7b2b12ddcc30",
+  "source_inputs": 5793,
+  "changed_or_new_inputs": 22,
+  "validation": {
+    "jvm": {
+      "root_counts": {
+        "pass": 1407
+      },
+      "terminal_counts": {
+        "pass": 3546,
+        "skip": 2
+      },
+      "max_terminal_seconds": 15.36,
+      "packages_pass": 6
+    },
+    "go_tree": {
+      "root_counts": {
+        "pass": 1692,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3380,
+        "skip": 3
+      },
+      "max_terminal_seconds": 15.81,
+      "packages_pass": 22
+    },
+    "go_bytecode": {
+      "root_counts": {
+        "pass": 1692,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3380,
+        "skip": 3
+      },
+      "max_terminal_seconds": 14.67,
+      "packages_pass": 22
+    },
+    "frontends": {
+      "root_counts": {
+        "pass": 482,
+        "skip": 1
+      },
+      "terminal_counts": {
+        "pass": 835,
+        "skip": 1
+      },
+      "max_terminal_seconds": 0,
+      "packages_pass": 5
+    }
+  },
+  "test_continuity": "/var/tmp/able-graal-open-methods-uvh1vwti/test-continuity1.json",
+  "cold_rebuild_identical": true,
+  "corpus": {
+    "pass_count": 502,
+    "total": 521,
+    "compile_error": 9,
+    "diagnostic_unverified": 10,
+    "runs_per_passing_fixture": 2,
+    "all_previous_520_sources_oracles_statuses_preserved": true,
+    "report": "/var/tmp/able-graal-open-methods-uvh1vwti/conformance1.json"
+  },
+  "performance": {
+    "qualified": 27,
+    "total": 27,
+    "cohorts": 5,
+    "go_excluded_warmups": 100,
+    "all_cohorts_retained": true,
+    "normal_host_activity_allowed": true,
+    "rows": [
+      {"name":"uncontextualized_results","ratio":0.16097272529701592,"paired_95pct_interval":[0.11376672647063951,0.22367793732221686],"paired_cohort_ratios":[0.12548552643358885,0.16854507495083226,0.12413497984175677,0.22000503164468238,0.2054410466112807],"warmups_by_implementation":{"go":100,"trial":20000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/uncontextualized_results/review1.json","review_sha256":"b74fbb8df0f6b313030091974a83e2df5a9d273cb6ba69e21ad5cd07c5df7379"},
+      {"name":"eager_operator_returns","ratio":0.07622929689389432,"paired_95pct_interval":[0.07175413634786165,0.08097217876639334],"paired_cohort_ratios":[0.07003206741089293,0.07961053348369476,0.07713497527068505,0.07829969455305524,0.07673851706730948],"warmups_by_implementation":{"go":100,"trial":20000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/eager_operator_returns/review1.json","review_sha256":"65644af47487074f921d96714b511088af2ca8bcad372e543ef840450c059a0d"},
+      {"name":"call_operand_returns","ratio":0.08347926503677255,"paired_95pct_interval":[0.055849622100220694,0.11254609403372408],"paired_cohort_ratios":[0.12483102112914897,0.07157941630756814,0.07317322339995329,0.073600852775625,0.0778047767225665],"warmups_by_implementation":{"go":100,"trial":20000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/call_operand_returns/review1.json","review_sha256":"a26fe3c957ab24c2a59e67e4739ebb8d93e926d92d816f273d162d7fbca05659"},
+      {"name":"open_callable_spawn","ratio":0.07002265167616499,"paired_95pct_interval":[0.04710191972025585,0.09262796393403191],"paired_cohort_ratios":[0.07567653383285981,0.052486837591683974,0.08797495490586382,0.08474799043511445,0.04843839237019737],"warmups_by_implementation":{"go":100,"trial":200000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/open_callable_spawn/review1.json","review_sha256":"98f2a4224aee82711c44c03a928db4634e9f35a6d4930f950439c4db31fc336a"},
+      {"name":"foreign_provider","ratio":0.15345167956371597,"paired_95pct_interval":[0.11116540583431812,0.21028171782082172],"paired_cohort_ratios":[0.13701676777512808,0.20988679875095995,0.19793567532216835,0.1341137652165498,0.12466480207304344],"warmups_by_implementation":{"go":100,"trial":20000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/foreign_provider/review1.json","review_sha256":"9748910b9cf05983aacdc32cb377bb752f964b865939e85a74127c298809b763"},
+      {"name":"foreign_mixed","ratio":0.15653006733008293,"paired_95pct_interval":[0.14938833980622057,0.16393161214117868],"paired_cohort_ratios":[0.1481602934637617,0.16366368710362605,0.15499453188675313,0.15622568488855312,0.16025568252580416],"warmups_by_implementation":{"go":100,"trial":20000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/foreign_mixed/review1.json","review_sha256":"14be5bc22d752bc3ac348d7d1a425dbffc5b064281ba1b802358e3cd491209c9"},
+      {"name":"dynamic_generic_exports","ratio":0.172786814524729,"paired_95pct_interval":[0.12909536439216562,0.23243377006213894],"paired_cohort_ratios":[0.1301902489179104,0.20914235247959373,0.21245261547298894,0.14056259242615718,0.21147502683911115],"warmups_by_implementation":{"go":100,"trial":20000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/dynamic_generic_exports/review1.json","review_sha256":"c3e10f30d60035306d7c05160376ceb4a3be30d9e6af0a3c3dbcabb1b7b4a20f"},
+      {"name":"dynamic_generic_open","ratio":0.19791424428729856,"paired_95pct_interval":[0.1623724374479621,0.2443340309790883],"paired_cohort_ratios":[0.14452013213556117,0.21999163463147808,0.21421867663525665,0.2212830304020606,0.21675269726326943],"warmups_by_implementation":{"go":100,"trial":20000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/dynamic_generic_open/review1.json","review_sha256":"b3031354c693dd6a825304d7191f63f96e6fc16eb07c4b4c55187da229747db6"},
+      {"name":"imported_spawn_call","ratio":0.0006019821571972621,"paired_95pct_interval":[0.0003568945401680105,0.0009359578503388589],"paired_cohort_ratios":[0.0003535839190779751,0.0005604522083019049,0.0006221709992773349,0.0007021494144053951,0.0009937744352045634],"warmups_by_implementation":{"go":100,"trial":200000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/imported_spawn_call/review1.json","review_sha256":"9728039eac8e95dfcde4ff956478fa79a57e769f722bdf6cf728a709e14d91b8"},
+      {"name":"imported_spawn_generic","ratio":0.14336813870936782,"paired_95pct_interval":[0.13984057888314022,0.14691037243007116],"paired_cohort_ratios":[0.14501282665540194,0.14302367313117867,0.13854641429907813,0.14505595057812748,0.14523851361924228],"warmups_by_implementation":{"go":100,"trial":200000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/imported_spawn_generic/review1.json","review_sha256":"3fa8cf29e29923cfc69da9d6f6ac847c1ecb7f81f644d95339de3891598ad530"},
+      {"name":"imported_spawn_open","ratio":0.150555333954765,"paired_95pct_interval":[0.14103761146412233,0.16015448285296816],"paired_cohort_ratios":[0.1444170347766481,0.14329016611423973,0.15157982411637203,0.15108556296533426,0.16260764782013212],"warmups_by_implementation":{"go":100,"trial":400000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification7/imported_spawn_open/review1.json","review_sha256":"b50e043c92b2f272f2fc3fde29951768edbdf540897b2647d1c6d8cc46337ea6"},
+      {"name":"dynamic_concrete_overloads","ratio":0.2025123901307161,"paired_95pct_interval":[0.1923255974869788,0.2127274369383947],"paired_cohort_ratios":[0.20729163237783765,0.2129317808851999,0.2038809748307261,0.1937011585440236,0.19482703942564655],"warmups_by_implementation":{"go":100,"trial":20000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/dynamic_concrete_overloads/review1.json","review_sha256":"52fcc88ad815f19be97d1d8013609f8438733a6796a62017e5832e184b62fcb0"},
+      {"name":"dynamic_concrete_open","ratio":0.21351363586268954,"paired_95pct_interval":[0.20027078227364903,0.22717854337223725],"paired_cohort_ratios":[0.20429752113396935,0.21224103397862804,0.20412972429943152,0.23015179226500632,0.21780324243768046],"warmups_by_implementation":{"go":100,"trial":20000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/dynamic_concrete_open/review1.json","review_sha256":"a08ec97037655f187cfd64c66e9abd2994c34bb0667b41c130631540780ecd05"},
+      {"name":"dynamic_concrete_spawn","ratio":0.0006508190871845476,"paired_95pct_interval":[0.0006175372131161811,0.0006843006647401583],"paired_cohort_ratios":[0.0006790043773869607,0.0006239818615510772,0.0006725850727491218,0.0006215245876118926,0.0006574987953417964],"warmups_by_implementation":{"go":100,"trial":200000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/dynamic_concrete_spawn/review1.json","review_sha256":"dfb565a8ed44dfadc2884d389f584d85f8b57ac65333b3ce14fdbfcba4d10888"},
+      {"name":"retained_generic_call","ratio":0.2095201795240069,"paired_95pct_interval":[0.19986166631383645,0.2195136042872503],"paired_cohort_ratios":[0.20330854388547254,0.21863919195115228,0.21795329855595033,0.2031239841057293,0.2054131580044124],"warmups_by_implementation":{"go":100,"trial":20000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/retained_generic_call/review1.json","review_sha256":"1156557c0da38ebd29d8e60f97de6dda6fd1ed46390143ef71d885f284787adb"},
+      {"name":"retained_overloaded_call","ratio":0.2119727194183415,"paired_95pct_interval":[0.19866607919475773,0.22607036609641964],"paired_cohort_ratios":[0.19305910622954553,0.21886164727050467,0.21697155715005384,0.2135423908542978,0.21940641172354164],"warmups_by_implementation":{"go":100,"trial":20000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/retained_overloaded_call/review1.json","review_sha256":"a46dfa4becfe3350ee5862645a88ae7bc9b78f73129ac27e546aafdc0f348d53"},
+      {"name":"retained_spawn_call","ratio":0.0007913629231380374,"paired_95pct_interval":[0.00040681937722109057,0.0011812141363805914],"paired_cohort_ratios":[0.0006266347775358088,0.0006375333230223809,0.001349691850316507,0.0006984097610454974,0.0006578140720840108],"warmups_by_implementation":{"go":100,"trial":200000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/retained_spawn_call/review1.json","review_sha256":"90b1c76bc5e2f51cb107c36aa031cc13b014f3defb18097c7d637258d7fac5c6"},
+      {"name":"generic_member_spawn","ratio":0.005778064642322868,"paired_95pct_interval":[0.005513365543049506,0.006056677558333038],"paired_cohort_ratios":[0.005398644747180837,0.0058631023741130385,0.00583484122308681,0.005924129122112018,0.005904390286963654],"warmups_by_implementation":{"go":100,"trial":200000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/generic_member_spawn/review1.json","review_sha256":"27f5f553f111e0665e5f971126dd2acfef5e6d8cbaf8c27bde6f6ea36b5fa6e5"},
+      {"name":"generic_member_typed","ratio":0.0006619809772328131,"paired_95pct_interval":[0.0006043666420944312,0.0007211890319380525],"paired_cohort_ratios":[0.0006168753714137753,0.0006639143222489295,0.0006366211837564083,0.0006561407907824623,0.0007403375168796337],"warmups_by_implementation":{"go":100,"trial":200000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/generic_member_typed/review1.json","review_sha256":"c93ede71e69ea171f9153db17961959969915595d3f84db57d5aba7ceab6a5df"},
+      {"name":"generic_member_worker","ratio":0.14708523976551344,"paired_95pct_interval":[0.13030727623209007,0.16336852501871843],"paired_cohort_ratios":[0.14201669645431494,0.17036529440269488,0.1381454928772861,0.14363321667656748,0.14002880271615778],"warmups_by_implementation":{"go":100,"trial":400000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/generic_member_worker/review1.json","review_sha256":"21569479235900d87b784e4e11c100ba5c35f0b8b38dac0ea4849049b5607344"},
+      {"name":"dynamic_method_call","ratio":0.22566566519403686,"paired_95pct_interval":[0.2137205722375438,0.23773102638879964],"paired_cohort_ratios":[0.2349146266061793,0.22755202868868243,0.20925961236062843,0.22816019161106116,0.22874253729930724],"warmups_by_implementation":{"go":100,"trial":20000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/dynamic_method_call/review1.json","review_sha256":"bec872f3811a27f9b410f69bbd1da0abee6ee12dec2613c1ddecdd6ecbf9522e"},
+      {"name":"dynamic_method_bound","ratio":0.1935099860944933,"paired_95pct_interval":[0.1801918904050069,0.20783235340590447],"paired_cohort_ratios":[0.18442925374137034,0.19939437488446662,0.20605002723617705,0.20007149082414036,0.18011546284112412],"warmups_by_implementation":{"go":100,"trial":20000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/dynamic_method_bound/review1.json","review_sha256":"04a0e06ba7b6ac060dc483e84509b65920f378ca490d49ac064062e43b6bd1c7"},
+      {"name":"dynamic_method_worker","ratio":0.2581284912284988,"paired_95pct_interval":[0.16091978088179076,0.37212109011381606],"paired_cohort_ratios":[0.253632881889053,0.19857200293544006,0.21719360164467452,0.2502229684205339,0.41298072259931573],"warmups_by_implementation":{"go":100,"trial":800000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/dynamic_method_worker/review1.json","review_sha256":"19c63ea245c916f35077a0a62ebe776ccab2caa6c0266bd0c1dfa913a96cec8c"},
+      {"name":"dynamic_array_call","ratio":0.8326827183982155,"paired_95pct_interval":[0.761776761849434,0.8964774963091044],"paired_cohort_ratios":[0.772456621850424,0.8218597621217016,0.8017455716528381,0.9171251152248425,0.8324485745465399],"warmups_by_implementation":{"go":100,"trial":20000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/dynamic_array_call/review1.json","review_sha256":"bd1baf660f5cff8564077583f8cf77d724d1de0c5711273d1c34349879828619"},
+      {"name":"dynamic_array_bound","ratio":0.7969212963410536,"paired_95pct_interval":[0.6962880165549057,0.8969661666406519],"paired_cohort_ratios":[0.7603354279408958,0.7700031608718066,0.7889831456345308,0.7281102829687428,0.9357034405729179],"warmups_by_implementation":{"go":100,"trial":20000},"samples_per_implementation_per_cohort":10000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification8/dynamic_array_bound/review1.json","review_sha256":"f0eb3aac0426fde1b0bf16b1d61115e82ecf694d935e3712c298cb044ac79717"},
+      {"name":"definition_factory","ratio":0.11500986721653089,"paired_95pct_interval":[0.1020297725093979,0.1297665372797815],"paired_cohort_ratios":[0.09665481042515377,0.11659152303551551,0.11908060543179891,0.12364449173281128,0.12351934384766901],"warmups_by_implementation":{"go":100,"trial":20000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification1/definition_factory/review1.json","review_sha256":"5f25017353c644546b6d4b9e1cf6b39de127a6c2aad3e3ebdc4631bb98894c92"},
+      {"name":"canonical_array_completion","ratio":0.05550996625932135,"paired_95pct_interval":[0.03736248329992724,0.08060682502660962],"paired_cohort_ratios":[0.04692265507413016,0.08511019596835327,0.06876029451904123,0.04868041604281084,0.04544970921200665],"warmups_by_implementation":{"go":100,"trial":400000},"samples_per_implementation_per_cohort":1000,"all_timed_phases_jit_clean":true,"target_qualified":true,"review":"/var/tmp/able-graal-open-methods-uvh1vwti/qualification4/canonical_array_completion/review1.json","review_sha256":"c1dc76cabd99e3e86c19f586fab91926bedb22c148265f757ea4795566991301"}
+    ],
+    "separate_phase_costs": "/var/tmp/able-graal-open-methods-uvh1vwti/phase-costs1.json",
+    "virtual_thread_allocation_counters": "Unavailable values remain null; cgroup process-memory sampling is separate",
+    "imported_spawn_open_settling": {
+      "report": "/var/tmp/able-graal-open-methods-uvh1vwti/settling-proof1.json",
+      "requested_ns": 2000000000,
+      "harness": "/var/tmp/able-graal-open-methods-uvh1vwti/qualification7/imported_spawn_open/TimestampedBench.java",
+      "canonical_harness_unchanged": true
+    },
+    "default_samples_per_implementation_per_cohort": 1000,
+    "sample_overrides": {
+      "dynamic_array_bound": 10000
+    },
+    "array_bound_window_continuity": {
+      "report": "/var/tmp/able-graal-open-methods-uvh1vwti/array-window-continuity1.json",
+      "verified": true,
+      "same_input": true,
+      "no_compiler_optimization_claimed": true
+    }
+  },
+  "original_error_images": {
+    "report": "/var/tmp/able-graal-open-methods-uvh1vwti/original-images1.json",
+    "references": 15,
+    "all_references_bound_to_verified_images": true
+  },
+  "memory": {
+    "hard_limit_bytes": 3221225472,
+    "high_bytes": 2147483648,
+    "swap_bytes": 0,
+    "pids": 128,
+    "host_reserve_bytes": 8589934592,
+    "max_peak_observed_bytes": 2148257792,
+    "no_oom_observed": true,
+    "unsampled_short_scopes": [
+      "coverage1-resources.json",
+      "freeze1-resources.json",
+      "original-images1-resources.json",
+      "relocate-smoke1-resources.json",
+      "settling1-resources.json"
+    ],
+    "report": "/var/tmp/able-graal-open-methods-uvh1vwti/resource-summary1.json"
+  },
+  "cleanup": {
+    "report": "/var/tmp/able-graal-open-methods-uvh1vwti/cleanup1.json",
+    "reclaimed_logical_bytes": 8685076833,
+    "reclaimed_allocated_file_bytes": 8782172160,
+    "previous_frozen_workspaces_unchanged": 14,
+    "owned_external_smoke_relocation": "/var/tmp/able-graal-open-methods-uvh1vwti/external-smoke-relocation1.json"
+  },
+  "retained_unqualified_completion_runs": [
+    {
+      "directory": "/var/tmp/able-graal-open-methods-uvh1vwti/qualification1/canonical_array_completion",
+      "review": 0.09186623978947027,
+      "qualified": false
+    },
+    {
+      "directory": "/var/tmp/able-graal-open-methods-uvh1vwti/qualification2/canonical_array_completion",
+      "review": 0.08362776927016383,
+      "qualified": false
+    },
+    {
+      "directory": "/var/tmp/able-graal-open-methods-uvh1vwti/qualification3/canonical_array_completion",
+      "review": 0.0884852339642221,
+      "qualified": false
+    }
+  ],
+  "first_run_warmup_description_correction": "/var/tmp/able-graal-open-methods-uvh1vwti/qualification1/canonical_array_completion/report-annotation1.json",
+  "unadopted_scheduler_warmup": "/var/tmp/able-graal-open-methods-uvh1vwti/qualification3/canonical_array_completion/TimestampedBench.java",
+  "separate_evidence": {
+    "repository_wrapper_log": "/var/tmp/able-graal-open-methods-uvh1vwti/wrapper1.log",
+    "existing_wrapper_fingerprint_failures": 3,
+    "native_go_aot": "No comprehensive new AOT pass; preceding native Go AOT failures remain separate"
+  },
+  "remaining": [
+    "Static declaration checking still accepts value: i32 := 1_u64 in the retained suffix-mismatch diagnostic fixture; preserve the original negative oracle and enforce no implicit narrowing",
+    "Ordinary static-import generic owner methods on open receivers and the generic/UFCS scope audit",
+    "Polymorphic function schemes in opaque fields and additional foreign capability/constructor graphs",
+    "Full normative acceptance, portable variants of the remaining legacy corpus cases and broader application/concurrency performance",
+    "General unions containing void, inferred/top-level propagation, nil/void Error, non-callable-field policy, qualified dynamic headers and IndexError widths remain explicit questions"
+  ],
+  "full_spec_conformance_established": false,
+  "universal_warmed_target_established": false,
+  "retained_unqualified_worker_runs": [
+    {
+      "directory": "/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/imported_spawn_open",
+      "ratio": 0.1660091286948829,
+      "warmups": 400000,
+      "qualified": false,
+      "reason": "Scheduler/library JIT overlaps measured phases; entire attempt retained"
+    },
+    {
+      "directory": "/var/tmp/able-graal-open-methods-uvh1vwti/qualification6/imported_spawn_open",
+      "ratio": 0.204507453997068,
+      "warmups": 800000,
+      "qualified": false,
+      "reason": "Scheduler/library JIT overlaps measured phases; entire attempt retained"
+    }
+  ],
+  "retained_unqualified_array_runs": [
+    {
+      "directory": "/var/tmp/able-graal-open-methods-uvh1vwti/qualification5/dynamic_array_bound",
+      "ratio": 0.8100840062898227,
+      "qualified": false,
+      "reason": "One cohort1.202156x and paired95pct upper1.209423 exceed1.02 despite cleanJIT; original1000sample run retained"
+    }
+  ],
+  "array_bound_profile": {
+    "directory": "/var/tmp/able-graal-open-methods-uvh1vwti/array-bound-diagnostic1",
+    "unranked": true,
+    "reason": "JFR-instrumented same-input10000sample diagnostic, not qualification",
+    "retained_directory": true
+  }
+}

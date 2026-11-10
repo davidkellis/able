@@ -1,0 +1,654 @@
+--- a/v12/interpreters/go/cmd/ablegraal/classfile.go
++++ b/v12/interpreters/go/cmd/ablegraal/classfile.go
+@@ -234,21 +234,25 @@
+ }
+ 
+ type assembler struct {
+-	pool            *constPool
+-	code            []byte
+-	stack           []vinfo
+-	locals          []vinfo
+-	maxStack        int
+-	maxLocal        int
+-	labels          map[string]int
+-	patches         []patch
+-	widePatches     []widePatch
+-	frames          []frameSnap
+-	targets         map[string]bool
+-	handlers        []exRange
+-	sourceSite      int
+-	sourcePositions []sourcePosition
+-	backedge        func()
++	pool                *constPool
++	code                []byte
++	stack               []vinfo
++	locals              []vinfo
++	maxStack            int
++	maxLocal            int
++	labels              map[string]int
++	patches             []patch
++	widePatches         []widePatch
++	frames              []frameSnap
++	targets             map[string]bool
++	handlers            []exRange
++	sourceSite          int
++	sourcePositions     []sourcePosition
++	backedge            func()
++	scratchInitializers []scratchInitializer
++	scratchPrologueEnd  int
++	localAccesses       []scratchAccess
++	terminalPCs         map[int]bool
+ }
+ 
+ type exRange struct {
+@@ -392,6 +396,7 @@
+ }
+ 
+ func (a *assembler) iload(slot int) {
++	a.readLocal(slot, 1)
+ 	if slot > 255 {
+ 		panic("local slot out of range")
+ 	}
+@@ -404,6 +409,7 @@
+ }
+ 
+ func (a *assembler) istore(slot int) {
++	a.writeLocal(slot, 1)
+ 	a.pop(vtInt)
+ 	if slot > 255 {
+ 		panic("local slot out of range")
+@@ -434,6 +440,7 @@
+ }
+ 
+ func (a *assembler) lload(slot int) {
++	a.readLocal(slot, 2)
+ 	if slot > 255 {
+ 		panic("local slot out of range")
+ 	}
+@@ -446,6 +453,7 @@
+ }
+ 
+ func (a *assembler) lstore(slot int) {
++	a.writeLocal(slot, 2)
+ 	a.pop(vtLong)
+ 	if slot > 255 {
+ 		panic("local slot out of range")
+@@ -456,6 +464,7 @@
+ }
+ 
+ func (a *assembler) aload(slot int) {
++	a.readLocal(slot, 1)
+ 	if slot > 255 {
+ 		panic("local slot out of range")
+ 	}
+@@ -471,6 +480,7 @@
+ }
+ 
+ func (a *assembler) astore(slot int, class string) {
++	a.writeLocal(slot, 1)
+ 	a.pop(vtObject)
+ 	if slot > 255 {
+ 		panic("local slot out of range")
+@@ -517,23 +527,27 @@
+ }
+ 
+ func (a *assembler) retV() {
++	a.terminal()
+ 	a.u8(0xb1)
+ 	a.stack = nil
+ }
+ 
+ func (a *assembler) lreturn() {
++	a.terminal()
+ 	a.pop(vtLong)
+ 	a.u8(0xad)
+ 	a.stack = nil
+ }
+ 
+ func (a *assembler) ireturn() {
++	a.terminal()
+ 	a.pop(vtInt)
+ 	a.u8(0xac)
+ 	a.stack = nil
+ }
+ 
+ func (a *assembler) areturn() {
++	a.terminal()
+ 	a.pop(vtObject)
+ 	a.u8(0xb0)
+ 	a.stack = nil
+@@ -667,6 +681,7 @@
+ }
+ 
+ func (a *assembler) athrow() {
++	a.terminal()
+ 	a.pop(vtObject)
+ 	a.u8(0xbf)
+ 	a.stack = nil
+@@ -855,6 +870,7 @@
+ }
+ 
+ func (a *assembler) finish(access uint16, name, desc string) (methodInfo, error) {
++	a.trimUnusedScratch()
+ 	loops := false
+ 	if err := a.patchWideBranches(); err != nil {
+ 		return methodInfo{}, err
+--- a/v12/interpreters/go/cmd/ablegraal/classfile_float.go
++++ b/v12/interpreters/go/cmd/ablegraal/classfile_float.go
+@@ -29,6 +29,7 @@
+ }
+ 
+ func (a *assembler) floatLoad(slot int, typ vinfo) {
++	a.readLocal(slot, a.slotWidth(typ))
+ 	if slot > 255 {
+ 		panic("local slot out of range")
+ 	}
+@@ -45,6 +46,7 @@
+ }
+ 
+ func (a *assembler) floatStore(slot int, typ vinfo) {
++	a.writeLocal(slot, a.slotWidth(typ))
+ 	if slot > 255 {
+ 		panic("local slot out of range")
+ 	}
+@@ -68,6 +70,7 @@
+ }
+ 
+ func (a *assembler) floatReturn(typ vinfo) {
++	a.terminal()
+ 	a.pop(typ.kind)
+ 	if typ.kind == vtDouble {
+ 		a.u8(0xaf)
+--- a/v12/interpreters/go/cmd/ablegraal/compile_function.go
++++ b/v12/interpreters/go/cmd/ablegraal/compile_function.go
+@@ -45,17 +45,27 @@
+ 	g.zeroScalarArraySlots()
+ 	g.zeroUpdateSlots()
+ 	for i := 0; i < tempCount; i++ {
+-		g.a.lconst(0)
+-		g.a.lstore(g.tempBase + i*2)
++		slot := g.tempBase + i*2
++		g.a.initializeScratch(slot, 2, func() {
++			g.a.lconst(0)
++			g.a.lstore(slot)
++		})
+ 	}
+-	g.a.iconst(0)
+-	g.a.istore(g.scratchInt)
+-	g.a.ldcString("")
+-	g.a.astore(g.scratchRef, "java/lang/String")
+-	g.a.newObject("java/lang/Object")
+-	g.a.dup()
+-	g.a.invoke(0xb7, "java/lang/Object", "<init>", "()V", true)
+-	g.a.astore(g.scratchObj, "java/lang/Object")
++	g.a.initializeScratch(g.scratchInt, 1, func() {
++		g.a.iconst(0)
++		g.a.istore(g.scratchInt)
++	})
++	g.a.initializeScratch(g.scratchRef, 1, func() {
++		g.a.ldcString("")
++		g.a.astore(g.scratchRef, "java/lang/String")
++	})
++	g.a.initializeScratch(g.scratchObj, 1, func() {
++		g.a.newObject("java/lang/Object")
++		g.a.dup()
++		g.a.invoke(0xb7, "java/lang/Object", "<init>", "()V", true)
++		g.a.astore(g.scratchObj, "java/lang/Object")
++	})
++	g.a.scratchPrologueEnd = len(g.a.code)
+ 	terminated, err := g.emitFunctionBody(fn.fn.Body)
+ 	if err != nil {
+ 		return methodInfo{}, err
+--- a/v12/interpreters/go/cmd/ablegraal/lower_string.go
++++ b/v12/interpreters/go/cmd/ablegraal/lower_string.go
+@@ -828,6 +828,8 @@
+ }
+ 
+ func (a *assembler) iinc(slot, delta int) {
++	a.readLocal(slot, 1)
++	a.writeLocal(slot, 1)
+ 	if slot > 255 || delta < -128 || delta > 127 {
+ 		panic("iinc out of range")
+ 	}
+--- /dev/null
++++ b/v12/interpreters/go/cmd/ablegraal/classfile_scratch.go
+@@ -0,0 +1,114 @@
++package main
++
++type scratchInitializer struct {
++	slot, width int
++	start, end  int
++}
++
++// Only compiler-owned scratch initializers enter this list. Named bindings,
++// captured cells and source expressions retain their original initialization.
++func (a *assembler) initializeScratch(slot, width int, emit func()) {
++	start := len(a.code)
++	emit()
++	a.scratchInitializers = append(a.scratchInitializers, scratchInitializer{slot, width, start, len(a.code)})
++}
++
++func (a *assembler) readLocal(slot, width int) {
++	if a.scratchPrologueEnd == 0 {
++		return
++	}
++	a.localAccesses = append(a.localAccesses, scratchAccess{len(a.code), slot, width, false})
++}
++
++func (a *assembler) trimUnusedScratch() {
++	end := a.scratchPrologueEnd
++	if end == 0 || len(a.scratchInitializers) == 0 {
++		return
++	}
++	// Initializers are straight-line bytecode. Retain the original image if a
++	// future emitter introduces control flow into this prologue.
++	for _, pc := range a.labels {
++		if pc < end {
++			return
++		}
++	}
++	for _, patch := range a.patches {
++		if patch.opPos < end {
++			return
++		}
++	}
++	for _, patch := range a.widePatches {
++		if patch.base < end {
++			return
++		}
++	}
++	var removed []scratchInitializer
++	bytes := 0
++	needed, initialized := a.scratchFlow()
++	for _, initializer := range a.scratchInitializers {
++		used := false
++		for offset := 0; offset < initializer.width; offset++ {
++			used = used || needed.has(initializer.slot+offset)
++		}
++		if !used {
++			removed = append(removed, initializer)
++			bytes += initializer.end - initializer.start
++		}
++	}
++	// Keep the body's alignment so existing tableswitch padding remains valid.
++	padding := bytes % 4
++	delta := bytes - padding
++	if delta == 0 {
++		return
++	}
++	code := make([]byte, 0, len(a.code)-delta)
++	previous := 0
++	for _, initializer := range removed {
++		code = append(code, a.code[previous:initializer.start]...)
++		previous = initializer.end
++	}
++	code = append(code, a.code[previous:end]...)
++	code = append(code, make([]byte, padding)...) // nop
++	code = append(code, a.code[end:]...)
++	a.code = code
++	for name, pc := range a.labels {
++		a.labels[name] = pc - delta
++	}
++	for index := range a.patches {
++		a.patches[index].opPos -= delta
++	}
++	for index := range a.widePatches {
++		a.widePatches[index].base -= delta
++		a.widePatches[index].operand -= delta
++	}
++	for index := range a.frames {
++		frame := &a.frames[index]
++		state, reachable := initialized[frame.pc]
++		frame.pc -= delta
++		for _, initializer := range removed {
++			for offset := 0; offset < initializer.width; offset++ {
++				slot := initializer.slot + offset
++				if reachable && !state.has(slot) && slot < len(frame.locals) {
++					frame.locals[slot] = vinfo{kind: vtTop}
++				}
++			}
++		}
++	}
++	for index := range a.sourcePositions {
++		position := &a.sourcePositions[index]
++		if position.pc >= end {
++			position.pc -= delta
++			continue
++		}
++		shift := 0
++		for _, initializer := range removed {
++			if position.pc >= initializer.end {
++				shift += initializer.end - initializer.start
++			} else if position.pc > initializer.start {
++				shift += position.pc - initializer.start
++			}
++		}
++		position.pc -= shift
++	}
++	a.scratchInitializers = nil
++}
+--- /dev/null
++++ b/v12/interpreters/go/cmd/ablegraal/classfile_scratch_flow.go
+@@ -0,0 +1,181 @@
++package main
++
++import "sort"
++
++type scratchAccess struct {
++	pc, slot, width int
++	write           bool
++}
++
++type scratchBits [4]uint64 // The assembler admits at most 256 local slots.
++
++func (bits *scratchBits) set(slot, width int) {
++	for offset := 0; offset < width; offset++ {
++		at := slot + offset
++		bits[at/64] |= uint64(1) << uint(at%64)
++	}
++}
++
++func (bits scratchBits) has(slot int) bool { return bits[slot/64]&(uint64(1)<<uint(slot%64)) != 0 }
++
++func (bits scratchBits) union(other scratchBits) scratchBits {
++	for index := range bits {
++		bits[index] |= other[index]
++	}
++	return bits
++}
++
++func (bits scratchBits) intersect(other scratchBits) scratchBits {
++	for index := range bits {
++		bits[index] &= other[index]
++	}
++	return bits
++}
++
++type scratchEdge struct {
++	block int
++	entry bool // Exception edges conservatively use the block's entry state.
++}
++
++type scratchBlock struct {
++	start, end int
++	accesses   []scratchAccess
++	edges      []scratchEdge
++	input      scratchBits
++	reachable  bool
++}
++
++// Prove initialization independently for each local word. A scratch default is
++// needed exactly when a reachable read lacks a dominating body write. This is
++// a must-analysis: joins intersect predecessor facts, including exception paths.
++func (a *assembler) scratchFlow() (scratchBits, map[int]scratchBits) {
++	start, end := a.scratchPrologueEnd, len(a.code)
++	boundaries := map[int]bool{start: true, end: true}
++	for _, pc := range a.labels {
++		boundaries[pc] = true
++	}
++	for _, branch := range a.patches {
++		boundaries[branch.opPos] = true
++		boundaries[branch.opPos+3] = true
++	}
++	switchEnds := map[int]int{}
++	for _, branch := range a.widePatches {
++		boundaries[branch.base] = true
++		if at := branch.operand + 4; at > switchEnds[branch.base] {
++			switchEnds[branch.base] = at
++		}
++	}
++	for _, pc := range switchEnds {
++		boundaries[pc] = true
++	}
++	for pc := range a.terminalPCs {
++		boundaries[pc] = true
++		boundaries[pc+1] = true
++	}
++	positions := make([]int, 0, len(boundaries))
++	for pc := range boundaries {
++		positions = append(positions, pc)
++	}
++	sort.Ints(positions)
++	blocks := make([]scratchBlock, len(positions))
++	indices := map[int]int{}
++	for index, pc := range positions {
++		blocks[index] = scratchBlock{start: pc, end: end}
++		if index+1 < len(positions) {
++			blocks[index].end = positions[index+1]
++		}
++		indices[pc] = index
++	}
++	for _, access := range a.localAccesses {
++		index := sort.Search(len(positions), func(index int) bool { return positions[index] > access.pc }) - 1
++		blocks[index].accesses = append(blocks[index].accesses, access)
++	}
++	for index := range blocks {
++		block := &blocks[index]
++		hasNext := !a.terminalPCs[block.start] && switchEnds[block.start] == 0
++		for _, branch := range a.patches {
++			if branch.opPos == block.start {
++				block.edges = append(block.edges, scratchEdge{block: indices[a.labels[branch.label]]})
++				hasNext = a.code[branch.opPos] != 0xa7 // goto has no fallthrough.
++			}
++		}
++		for _, branch := range a.widePatches {
++			if branch.base == block.start {
++				block.edges = append(block.edges, scratchEdge{block: indices[a.labels[branch.label]]})
++			}
++		}
++		if hasNext && index+1 < len(blocks) {
++			block.edges = append(block.edges, scratchEdge{block: index + 1})
++		}
++		for _, handler := range a.handlers {
++			if block.start >= a.labels[handler.start] && block.start < a.labels[handler.end] {
++				block.edges = append(block.edges, scratchEdge{block: indices[a.labels[handler.handler]], entry: true})
++			}
++		}
++	}
++	entry := indices[start]
++	blocks[entry].reachable = true
++	queue := []int{entry}
++	for len(queue) != 0 {
++		index := queue[0]
++		queue = queue[1:]
++		block := &blocks[index]
++		output := block.input
++		for _, access := range block.accesses {
++			if access.write {
++				output.set(access.slot, access.width)
++			}
++		}
++		for _, edge := range block.edges {
++			state := output
++			if edge.entry {
++				state = block.input
++			}
++			next := &blocks[edge.block]
++			merged := state
++			if next.reachable {
++				merged = next.input.intersect(state)
++			}
++			if !next.reachable || merged != next.input {
++				next.input, next.reachable = merged, true
++				queue = append(queue, edge.block)
++			}
++		}
++	}
++	var needed scratchBits
++	initialized := map[int]scratchBits{}
++	for _, block := range blocks {
++		if !block.reachable {
++			continue
++		}
++		state := block.input
++		initialized[block.start] = state
++		for _, access := range block.accesses {
++			if access.write {
++				state.set(access.slot, access.width)
++			} else {
++				for offset := 0; offset < access.width; offset++ {
++					if slot := access.slot + offset; !state.has(slot) {
++						needed.set(slot, 1)
++					}
++				}
++			}
++		}
++	}
++	return needed, initialized
++}
++
++func (a *assembler) writeLocal(slot, width int) {
++	if a.scratchPrologueEnd != 0 {
++		a.localAccesses = append(a.localAccesses, scratchAccess{len(a.code), slot, width, true})
++	}
++}
++
++func (a *assembler) terminal() {
++	if a.scratchPrologueEnd != 0 {
++		if a.terminalPCs == nil {
++			a.terminalPCs = map[int]bool{}
++		}
++		a.terminalPCs[len(a.code)] = true
++	}
++}
+--- /dev/null
++++ b/v12/interpreters/go/cmd/ablegraal/classfile_scratch_test.go
+@@ -0,0 +1,138 @@
++package main
++
++import (
++	"bytes"
++	"context"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"testing"
++	"time"
++)
++
++func TestUnusedScratchPruningPreservesSwitchAlignmentAndIncrementReads(t *testing.T) {
++	pool := newConstPool()
++	a := newAssembler(pool)
++	a.noteLocal(0, vinfo{kind: vtObject, class: "[Ljava/lang/String;"})
++	a.initializeScratch(1, 2, func() { a.lconst(99); a.lstore(1) })
++	a.initializeScratch(3, 1, func() { a.iconst(4); a.istore(3) })
++	a.initializeScratch(4, 1, func() {
++		a.newObject("java/lang/Object")
++		a.dup()
++		a.invoke(0xb7, "java/lang/Object", "<init>", "()V", true)
++		a.astore(4, "java/lang/Object")
++	})
++	a.initializeScratch(5, 1, func() { a.iconst(9); a.istore(5) })
++	a.scratchPrologueEnd = len(a.code)
++	a.iinc(5, 1) // Its only read is implicit in iinc; dropping it fails verification.
++	a.iinc(3, 1)
++	a.iload(3)
++	a.tableSwitch([]string{"zero", "one", "two", "three", "four", "five"}, "other")
++	for _, name := range []string{"zero", "one", "two", "three", "four", "five", "other"} {
++		a.label(name)
++		a.getstatic("java/lang/System", "out", "Ljava/io/PrintStream;")
++		a.ldcString(name)
++		a.invoke(0xb6, "java/io/PrintStream", "println", "(Ljava/lang/String;)V", true)
++		a.retV()
++	}
++	oldPC := a.labels["five"]
++	main, err := a.finish(0x0009, "main", "([Ljava/lang/String;)V")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if delta := oldPC - a.labels["five"]; delta <= 0 || delta%4 != 0 {
++		t.Fatalf("scratch pruning changed switch alignment or removed nothing: %d", delta)
++	}
++	dir := t.TempDir()
++	image := &classImage{name: "ScratchProbe", super: "java/lang/Object", methods: []methodInfo{main}, pool: pool}
++	if err := os.WriteFile(filepath.Join(dir, "ScratchProbe.class"), image.bytes(), 0600); err != nil {
++		t.Fatal(err)
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++	defer cancel()
++	output, err := exec.CommandContext(ctx, graalJava(t), "-Xverify:all", "-cp", dir, "ScratchProbe").CombinedOutput()
++	if err != nil || string(output) != "five\n" {
++		t.Fatalf("pruned switch/frames/locals: %v\n%s", err, output)
++	}
++}
++
++func TestScratchPruningRetainsPrologueControlFlow(t *testing.T) {
++	a := newAssembler(newConstPool())
++	a.initializeScratch(0, 2, func() { a.lconst(0); a.lstore(0) })
++	a.label("entry")
++	a.scratchPrologueEnd = len(a.code) + 1
++	a.u8(0)
++	a.retV()
++	before := append([]byte(nil), a.code...)
++	a.trimUnusedScratch()
++	if !bytes.Equal(a.code, before) {
++		t.Fatal("scratch pruning changed a prologue with an interior control-flow label")
++	}
++}
++
++func TestScratchInitializationRequiresWritesOnEveryIncomingPath(t *testing.T) {
++	for _, both := range []bool{false, true} {
++		a := newAssembler(newConstPool())
++		a.initializeScratch(0, 1, func() { a.iconst(7); a.istore(0) })
++		a.scratchPrologueEnd = len(a.code)
++		a.iconst(0)
++		a.ifBranch(0x99, "else")
++		a.iconst(1)
++		a.istore(0)
++		a.gotoLabel("join")
++		a.label("else")
++		if both {
++			a.iconst(2)
++			a.istore(0)
++		}
++		a.label("join")
++		a.iload(0)
++		a.ireturn()
++		needed, initialized := a.scratchFlow()
++		if needed.has(0) == both || initialized[a.labels["join"]].has(0) != both {
++			t.Fatalf("both arms write=%v: required=%v, join=%v", both, needed.has(0), initialized[a.labels["join"]].has(0))
++		}
++	}
++}
++
++func TestScratchInitializationIncludesExceptionAndLoopPaths(t *testing.T) {
++	a := newAssembler(newConstPool())
++	a.initializeScratch(0, 2, func() { a.lconst(7); a.lstore(0) })
++	a.scratchPrologueEnd = len(a.code)
++	a.label("try")
++	a.lconst(9)
++	a.lstore(0)
++	a.newObject("java/lang/RuntimeException")
++	a.dup()
++	a.invoke(0xb7, "java/lang/RuntimeException", "<init>", "()V", true)
++	a.athrow()
++	a.label("end")
++	a.lconst(0)
++	a.lreturn()
++	a.setStack([]vinfo{{kind: vtObject, class: "java/lang/RuntimeException"}})
++	a.label("handler")
++	a.popCat1()
++	a.lload(0)
++	a.lreturn()
++	a.handlers = append(a.handlers, exRange{"try", "end", "handler", "java/lang/RuntimeException"})
++	needed, _ := a.scratchFlow()
++	if !needed.has(0) || !needed.has(1) {
++		t.Fatal("exception entry lost the conservative pre-write state")
++	}
++
++	b := newAssembler(newConstPool())
++	b.initializeScratch(0, 1, func() { b.iconst(7); b.istore(0) })
++	b.scratchPrologueEnd = len(b.code)
++	b.label("head")
++	b.iload(0)
++	b.ifBranch(0x99, "done")
++	b.iconst(0)
++	b.istore(0)
++	b.gotoLabel("head")
++	b.label("done")
++	b.retV()
++	needed, _ = b.scratchFlow()
++	if !needed.has(0) {
++		t.Fatal("a loop backedge supplied initialization to its first iteration")
++	}
++}

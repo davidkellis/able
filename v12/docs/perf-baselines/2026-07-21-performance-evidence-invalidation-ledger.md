@@ -2,39 +2,39 @@
 
 ## Decision
 
-**no-invalidated-closure**.
+**invalidated-closures-selected**.
 
-Do not rerun a closed performance tranche; no checked evidence identity is invalidated.
+Refresh only the selected closures before considering a candidate.
 
-The ledger contains 23 closures: 23 current and 0 invalidated.
+The ledger contains 23 closures: 0 current and 23 invalidated.
 
 ## Closure selector
 
 | Closure | Modes | Origin | Disposition | Status | Reasons |
 | --- | --- | --- | --- | --- | --- |
-| `bytecode-byte-output` | bytecode | frontier | `closed-no-shared-leaf` | **current** | — |
-| `bytecode-concurrency` | bytecode | frontier | `closed-no-shared-leaf` | **current** | — |
-| `bytecode-float-numeric` | bytecode | frontier | `closed-rejected-candidate` | **current** | — |
-| `bytecode-iterator-control` | bytecode | frontier | `closed-no-shared-leaf` | **current** | — |
-| `bytecode-portable-workload-admission` | bytecode | frontier | `closed-no-shared-leaf` | **current** | — |
-| `bytecode-regex` | bytecode | frontier | `closed-rejected-candidate` | **current** | — |
-| `bytecode-register-architecture` | bytecode | extra | `closed-rejected-candidate` | **current** | — |
-| `bytecode-semantic-boundary-reach` | bytecode | extra | `closed-rejected-candidate` | **current** | — |
-| `bytecode-target-guards` | bytecode | frontier | `target-guard` | **current** | — |
-| `bytecode-text-map` | bytecode | frontier | `closed-rejected-candidate` | **current** | — |
-| `bytecode-wide-numeric` | bytecode | frontier | `closed-rejected-candidate` | **current** | — |
-| `compiled-architecture-target-budget` | compiled | extra | `closed-rejected-candidate` | **current** | — |
-| `compiled-byte-output` | compiled | frontier | `closed-no-shared-leaf` | **current** | — |
-| `compiled-concurrency` | compiled | frontier | `closed-rejected-candidate` | **current** | — |
-| `compiled-current-control` | compiled | frontier | `closed-no-shared-leaf` | **current** | — |
-| `compiled-float-numeric` | compiled | frontier | `closed-rejected-candidate` | **current** | — |
-| `compiled-iterator-control` | compiled | frontier | `closed-no-shared-leaf` | **current** | — |
-| `compiled-regex` | compiled | frontier | `closed-rejected-candidate` | **current** | — |
-| `compiled-sudoku-quotient` | compiled | frontier | `closed-insufficient-breadth` | **current** | — |
-| `compiled-target-guards` | compiled | frontier | `target-guard` | **current** | — |
-| `compiled-text-map` | compiled | frontier | `closed-no-shared-leaf` | **current** | — |
-| `compiled-wide-numeric` | compiled | frontier | `closed-rejected-candidate` | **current** | — |
-| `cross-family-architecture-ownership` | bytecode, compiled | extra | `closed-no-shared-leaf` | **current** | — |
+| `bytecode-byte-output` | bytecode | frontier | `closed-no-shared-leaf` | **invalidated** | scope-content-drift:bytecode-production, scope-content-drift:canonical-stdlib, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `bytecode-concurrency` | bytecode | frontier | `closed-no-shared-leaf` | **invalidated** | scope-content-drift:bytecode-production, scope-content-drift:canonical-stdlib, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `bytecode-float-numeric` | bytecode | frontier | `closed-rejected-candidate` | **invalidated** | scope-content-drift:bytecode-production, scope-content-drift:canonical-stdlib, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `bytecode-iterator-control` | bytecode | frontier | `closed-no-shared-leaf` | **invalidated** | scope-content-drift:bytecode-production, scope-content-drift:canonical-stdlib, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `bytecode-portable-workload-admission` | bytecode | frontier | `closed-no-shared-leaf` | **invalidated** | scope-content-drift:bytecode-production, scope-content-drift:canonical-stdlib, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `bytecode-regex` | bytecode | frontier | `closed-rejected-candidate` | **invalidated** | scope-content-drift:bytecode-production, scope-content-drift:canonical-stdlib, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `bytecode-register-architecture` | bytecode | extra | `closed-rejected-candidate` | **invalidated** | scope-content-drift:bytecode-production, scope-content-drift:canonical-stdlib, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `bytecode-semantic-boundary-reach` | bytecode | extra | `closed-rejected-candidate` | **invalidated** | scope-content-drift:bytecode-production, scope-content-drift:canonical-stdlib, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `bytecode-target-guards` | bytecode | frontier | `target-guard` | **invalidated** | scope-content-drift:bytecode-production, scope-content-drift:canonical-stdlib, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `bytecode-text-map` | bytecode | frontier | `closed-rejected-candidate` | **invalidated** | scope-content-drift:bytecode-production, scope-content-drift:canonical-stdlib, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `bytecode-wide-numeric` | bytecode | frontier | `closed-rejected-candidate` | **invalidated** | scope-content-drift:bytecode-production, scope-content-drift:canonical-stdlib, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `compiled-architecture-target-budget` | compiled | extra | `closed-rejected-candidate` | **invalidated** | scope-content-drift:canonical-stdlib, scope-content-drift:compiler-production, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `compiled-byte-output` | compiled | frontier | `closed-no-shared-leaf` | **invalidated** | scope-content-drift:canonical-stdlib, scope-content-drift:compiler-production, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `compiled-concurrency` | compiled | frontier | `closed-rejected-candidate` | **invalidated** | scope-content-drift:canonical-stdlib, scope-content-drift:compiler-production, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `compiled-current-control` | compiled | frontier | `closed-no-shared-leaf` | **invalidated** | scope-content-drift:canonical-stdlib, scope-content-drift:compiler-production, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `compiled-float-numeric` | compiled | frontier | `closed-rejected-candidate` | **invalidated** | scope-content-drift:canonical-stdlib, scope-content-drift:compiler-production, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `compiled-iterator-control` | compiled | frontier | `closed-no-shared-leaf` | **invalidated** | scope-content-drift:canonical-stdlib, scope-content-drift:compiler-production, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `compiled-regex` | compiled | frontier | `closed-rejected-candidate` | **invalidated** | scope-content-drift:canonical-stdlib, scope-content-drift:compiler-production, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `compiled-sudoku-quotient` | compiled | frontier | `closed-insufficient-breadth` | **invalidated** | scope-content-drift:canonical-stdlib, scope-content-drift:compiler-production, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `compiled-target-guards` | compiled | frontier | `target-guard` | **invalidated** | scope-content-drift:canonical-stdlib, scope-content-drift:compiler-production, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `compiled-text-map` | compiled | frontier | `closed-no-shared-leaf` | **invalidated** | scope-content-drift:canonical-stdlib, scope-content-drift:compiler-production, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `compiled-wide-numeric` | compiled | frontier | `closed-rejected-candidate` | **invalidated** | scope-content-drift:canonical-stdlib, scope-content-drift:compiler-production, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
+| `cross-family-architecture-ownership` | bytecode, compiled | extra | `closed-no-shared-leaf` | **invalidated** | scope-content-drift:bytecode-production, scope-content-drift:canonical-stdlib, scope-content-drift:compiler-production, scope-content-drift:runtime-production, scope-content-drift:shared-interpreter-semantics, scope-content-drift:v12-spec |
 
 ## Contract
 
@@ -48,11 +48,11 @@ The selector does not run benchmarks. An invalidated closure authorizes a bounde
 
 ## Next recommendation
 
-Use this selector as the gate for future performance work. Because it currently selects nothing, do not start another optimization or profiling tranche until a checked source, semantic, stdlib, benchmark, or scorecard trigger invalidates at least one closure.
+Use this selector as the gate for the next performance tranche. It currently selects 23 closures: `bytecode-byte-output`, `bytecode-concurrency`, `bytecode-float-numeric`, `bytecode-iterator-control`, `bytecode-portable-workload-admission`, `bytecode-regex`, `bytecode-register-architecture`, `bytecode-semantic-boundary-reach`, `bytecode-target-guards`, `bytecode-text-map`, `bytecode-wide-numeric`, `compiled-architecture-target-budget`, `compiled-byte-output`, `compiled-concurrency`, `compiled-current-control`, `compiled-float-numeric`, `compiled-iterator-control`, `compiled-regex`, `compiled-sudoku-quotient`, `compiled-target-guards`, `compiled-text-map`, `compiled-wide-numeric`, `cross-family-architecture-ownership`.
 
-Why: all 23 closures are current. Repeating a closed profile or candidate would measure unchanged evidence, while broad aggregate labels have already failed to identify one general mechanism.
+Why: relevant production or evidence identities changed after those closures were measured, so their prior performance dispositions are no longer sufficient evidence for the current runtime.
 
-What it entails: keep `just bench-evidence-ledger-check` green during ordinary work. After an intentional production/spec/stdlib/benchmark change, run the selector, refresh only the closures it names with repeated verifier-backed arithmetic means, update their evidence hashes, and then reconsider candidate admission. If no trigger occurs, work on correctness or specified language/stdlib completeness rather than manufacturing a benchmark optimization.
+What it entails: refresh only the named closures with verifier-backed repeated processes and arithmetic means, update their evidence records and closure baseline, then reapply the three-unlike-family candidate gate. Do not infer that an invalidated closure already contains an eligible optimization.
 
 ## Reproduction
 

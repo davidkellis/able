@@ -1,8 +1,32 @@
 # Able v12 Workspace
 
+Current Graal increment: [test-command adapter](design/graalvm-test-command.md).
+Canonical harness, discovery/reporting and exit-code integration; stdlib options remain incomplete.
+230 JVM roots/108 subtests; pipe 1.564199x native Go; full acceptance remains open.
+
+Earlier compiler evidence: typed-null initialization of internal exception scratch slots.
+Fresh JVM 140/93; JVM corpus 537/556 with all 556 earlier outcomes preserved.
+Ten strict diagnostics pass separately; preceding Go/checker/fixture scopes are retained.
+Cleanup 0.120096x direct native Go; pipe 1.683318x remains a miss.
+See [design](design/graalvm-ensure-scratch-initialization.md).
+
+Those five cleanup JIT windows are clean. Full v12 and universal <=1.02x remain unmet.
+The unsigned host-array width trial remains withheld.
+An earlier Array header-promotion phase remains unshipped: 3.208835x native Go with uncertain
+paired gain. Fresh profiling confirms push is already inlined; 85 prototype
+roots and all 540 prior corpus outcomes preserve compatibility. Actual code and
+its older qualifications retain their scopes. See [phase experiment](design/graalvm-private-array-phases.md).
+
 Able is an experimental programming language. This workspace hosts the actively developed Able v12 toolchain; frozen legacy artifacts live at the repository root for historical reference only.
 
 ## Project Highlights
+- **GraalVM implementation**: the active compiler effort emits JVM methods,
+  including runtime-defined code, for Graal's JIT. The goal is full v12
+  semantics and equivalent native Go performance. Start with
+  [`design/graalvm-implementation-plan.md`](design/graalvm-implementation-plan.md)
+  and [`graal/README.md`](graal/README.md); the backend is still partial.
+  Current scope and handoff:
+  [`design/graalvm-derived-nominal-iteration.md`](design/graalvm-derived-nominal-iteration.md).
 - **Spec-first**: `spec/full_spec_v12.md` is the authoritative document for all new behaviour; consult archived specs only for historical context.
 - **Go interpreters**: `interpreters/go/` houses both the tree-walking interpreter and the bytecode VM runtime. They must stay in strict semantic parity.
 - **Canonical AST & semantics**: all runtimes consume the same AST contract. Any divergence between interpreters is treated as a bug or a spec gap that must be resolved immediately.

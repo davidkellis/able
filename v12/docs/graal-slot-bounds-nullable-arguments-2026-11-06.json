@@ -1,0 +1,390 @@
+{
+  "compiler_sha256": "f63c51565e4d6d57787175938ae338a1be535c40be3b6f041c90f401f33d2f6c",
+  "source": "/var/tmp/able-graal-slot-bounds-__ehwykq/source5.json",
+  "source_sha256": "af43222232c3a078c658fbd4549573885de2e6a60a7891efeddeb7784091c3e7",
+  "live_and_frozen_inputs": 5829,
+  "cold_build_identical": true,
+  "parent_seal_unchanged": true,
+  "jvm": {
+    "roots": 228,
+    "pass_events": 682,
+    "leaf_cases": 624,
+    "max_test_seconds": 53.66,
+    "all_pass": true
+  },
+  "go_shared_fixtures": {
+    "treewalker": [
+      "TestExecFixtureParity/13_43_scoped_generic_members",
+      "TestExecFixtureParity/13_44_kernel_nullable_array_gaps",
+      "TestExecFixtures/13_43_scoped_generic_members",
+      "TestExecFixtures/13_44_kernel_nullable_array_gaps"
+    ],
+    "bytecode": [
+      "TestExecFixtureParity/13_43_scoped_generic_members",
+      "TestExecFixtureParity/13_44_kernel_nullable_array_gaps",
+      "TestExecFixtures/13_43_scoped_generic_members",
+      "TestExecFixtures/13_44_kernel_nullable_array_gaps"
+    ]
+  },
+  "vet_pass": true,
+  "wrapper_preexisting_failures": 3,
+  "performance": [
+    {
+      "name": "scoped_generic_bound",
+      "directory": "/var/tmp/able-graal-slot-bounds-__ehwykq/qualification1/scoped_generic_bound",
+      "ratio": 0.6783828700756954,
+      "interval": [
+        0.6205161576831743,
+        0.7375798931555165
+      ],
+      "max_cohort": 0.7234979737129779,
+      "warmups": {
+        "go": 100,
+        "trial": 20000
+      },
+      "samples": 1000,
+      "qualified": true
+    },
+    {
+      "name": "scoped_generic_call",
+      "directory": "/var/tmp/able-graal-slot-bounds-__ehwykq/qualification1/scoped_generic_call",
+      "ratio": 0.6432345894016274,
+      "interval": [
+        0.6032122668823277,
+        0.6836094100874417
+      ],
+      "max_cohort": 0.6887130974387525,
+      "warmups": {
+        "go": 100,
+        "trial": 20000
+      },
+      "samples": 1000,
+      "qualified": true
+    },
+    {
+      "name": "dynamic_array_bound",
+      "directory": "/var/tmp/able-graal-slot-bounds-__ehwykq/qualification1/dynamic_array_bound",
+      "ratio": 0.7859975381444114,
+      "interval": [
+        0.7636589152633816,
+        0.8087937932510746
+      ],
+      "max_cohort": 0.81767905041668,
+      "warmups": {
+        "go": 100,
+        "trial": 20000
+      },
+      "samples": 10000,
+      "qualified": true
+    },
+    {
+      "name": "dynamic_array_call",
+      "directory": "/var/tmp/able-graal-slot-bounds-__ehwykq/qualification1/dynamic_array_call",
+      "ratio": 0.8156728827358608,
+      "interval": [
+        0.7719547250393394,
+        0.8594487669186676
+      ],
+      "max_cohort": 0.8580718285454366,
+      "warmups": {
+        "go": 100,
+        "trial": 20000
+      },
+      "samples": 1000,
+      "qualified": true
+    },
+    {
+      "name": "canonical_array_completion",
+      "directory": "/var/tmp/able-graal-slot-bounds-__ehwykq/qualification1/canonical_array_completion",
+      "ratio": 0.09032103479361477,
+      "interval": [
+        0.04967457825132941,
+        0.1373157125116798
+      ],
+      "max_cohort": 0.15417460995413748,
+      "warmups": {
+        "go": 100,
+        "trial": 400000
+      },
+      "samples": 1000,
+      "qualified": true
+    },
+    {
+      "name": "nullable_tail_call",
+      "directory": "/var/tmp/able-graal-slot-bounds-__ehwykq/qualification2/nullable_tail_call",
+      "ratio": 0.14029815124606665,
+      "interval": [
+        0.11900703001318186,
+        0.16267272772208818
+      ],
+      "max_cohort": 0.16715304562017402,
+      "warmups": {
+        "go": 100,
+        "trial": 20000
+      },
+      "samples": 1000,
+      "qualified": true
+    }
+  ],
+  "raw_cohort_streams_verified": 60,
+  "checksum_values_verified": 2653000,
+  "resources": {
+    "reports": [
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/actual-default-values1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 823107584
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/baseline-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 197226496
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/build1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 1026838528
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/build2-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 231038976
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/cold-build1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 1025839104
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/explicit-generic-run1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 0
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/final-controls1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 143650816
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/focus1-resources.json",
+        "exit": 1,
+        "peak_observed_bytes": 921542656
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/focus2-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 830656512
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/go-fixtures1-bytecode-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 187080704
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/go-fixtures1-treewalker-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 1221103616
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/inventory1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 117841920
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/omission-baseline-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 0
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/omission-isolated-baseline-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 102227968
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/owner-focus1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 834879488
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/regression1-0-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 446910464
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/regression1-1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 491577344
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/regression1-2-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 472821760
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-canonical_array_completion-measure-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 749563904
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-canonical_array_completion-review-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 124317696
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-dynamic_array_bound-measure-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 266932224
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-dynamic_array_bound-review-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 114319360
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-dynamic_array_call-measure-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 193630208
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-dynamic_array_call-review-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 73879552
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-scoped_generic_bound-measure-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 375894016
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-scoped_generic_bound-review-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 233127936
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-scoped_generic_call-measure-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 355786752
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-scoped_generic_call-review-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 157777920
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/timing2-nullable_tail_call-measure-resources.json",
+        "exit": 1,
+        "peak_observed_bytes": 108924928
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/timing3-nullable_tail_call-measure-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 176537600
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/timing3-nullable_tail_call-review-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 80236544
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/vet1-resources.json",
+        "exit": 0,
+        "peak_observed_bytes": 285368320
+      },
+      {
+        "report": "/var/tmp/able-graal-slot-bounds-__ehwykq/wrapper1-resources.json",
+        "exit": 1,
+        "peak_observed_bytes": 145551360
+      }
+    ],
+    "verified_limits": {
+      "memory.max": 3221225472,
+      "memory.high": 2147483648,
+      "memory.swap.max": 0,
+      "pids.max": 128
+    },
+    "max_observed_bytes": 1221103616,
+    "min_host_available_bytes": 41561542656,
+    "no_oom_observed": true,
+    "counters_unobserved": [
+      "explicit-generic-run1-resources.json",
+      "omission-baseline-resources.json"
+    ]
+  },
+  "full_spec_complete": false,
+  "universal_target_established": false,
+  "prior_full_suite_and_29_row_results_are_historical": true,
+  "workspace": "/var/tmp/able-graal-slot-bounds-__ehwykq",
+  "audit": "/var/tmp/able-graal-slot-bounds-__ehwykq/audit1.json",
+  "audit_sha256": "c11001649b1e4e3b1b19ffc4cf193ffabf1c00c5c91521e2b98869e2237d7234",
+  "cleanup": "/var/tmp/able-graal-slot-bounds-__ehwykq/cleanup1.json",
+  "cleanup_sha256": "cfcb2b550a0f6e71fea26ac2e7b24dbc5f93fd03d035686f1a21a5d6182bacf6",
+  "cleanup_reclaimed_logical_bytes": 1320834556,
+  "cleanup_reclaimed_allocated_bytes": 1343479808,
+  "gzip_reports_verified": 106,
+  "selected_compiler": "/var/tmp/able-graal-slot-bounds-__ehwykq/compiler2",
+  "resource_reports": [
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/actual-default-values1-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/audit1-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/baseline-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/build1-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/build2-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/cleanup1-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/cold-build1-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/explicit-generic-run1-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/final-controls1-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/focus1-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/focus2-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/go-fixtures1-bytecode-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/go-fixtures1-treewalker-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/inventory1-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/omission-baseline-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/omission-isolated-baseline-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/owner-focus1-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/regression1-0-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/regression1-1-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/regression1-2-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-canonical_array_completion-measure-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-canonical_array_completion-review-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-dynamic_array_bound-measure-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-dynamic_array_bound-review-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-dynamic_array_call-measure-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-dynamic_array_call-review-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-scoped_generic_bound-measure-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-scoped_generic_bound-review-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-scoped_generic_call-measure-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/timing1-scoped_generic_call-review-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/timing2-nullable_tail_call-measure-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/timing3-nullable_tail_call-measure-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/timing3-nullable_tail_call-review-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/vet1-resources.json",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/wrapper1-resources.json"
+  ],
+  "latest_max_observed_bytes": 1221103616,
+  "latest_min_host_available_bytes": 41561542656,
+  "resource_counters_unobserved": [
+    "explicit-generic-run1-resources.json",
+    "omission-baseline-resources.json"
+  ],
+  "remaining_gaps": [
+    "Go runtime/checker nullable omission alignment",
+    "Go native slot diagnostics bypass rescue",
+    "Explicit generic nullable-tail call still returns a partial function",
+    "Compact comparison parser failure preserved alongside spaced benchmark control",
+    "Nonnullable kernel slot defaults/reads and remaining signed parameter checks",
+    "Opaque polymorphic schemes, lexical generic captures, additional foreign graphs",
+    "Full normative v12 acceptance and broader concurrent/IO application performance",
+    "24 rows from the preceding 29-row selection not requalified for this compiler"
+  ],
+  "prior_compatibility_corpus": {
+    "passed": 504,
+    "total": 523,
+    "scope": "Previous scoped compiler; no fresh complete corpus run"
+  },
+  "failed_attempts": [
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/focus1.log",
+    "/var/tmp/able-graal-slot-bounds-__ehwykq/timing2-nullable_tail_call-measure.log"
+  ],
+  "seal": "/var/tmp/able-graal-slot-bounds-__ehwykq/sealed-evidence1.json",
+  "next_workspace_policy": "Create a fresh workspace; leave this sealed checkpoint read-only.",
+  "final_verification": "/var/tmp/able-graal-slot-audit-0as9p_g_/verification1.json"
+}

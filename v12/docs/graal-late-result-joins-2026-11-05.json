@@ -1,0 +1,791 @@
+{
+  "date": "2026-11-05",
+  "scope": "Uncontextualized imported results, open flow joins/safe fields, and contextual return contracts for new open-result spawn blocks",
+  "workspace": "/var/tmp/able-graal-late-results-nkmjtanr",
+  "compiler": "/var/tmp/able-graal-late-results-nkmjtanr/compiler4",
+  "compiler_sha256": "a019bafce53ff5b1ad1989cd39ac3420ce01ae7a0074f30d5244bbadb83821d4",
+  "source_manifest": "/var/tmp/able-graal-late-results-nkmjtanr/source3.json",
+  "source_manifest_sha256": "9b58fd9c202d6c595db44d23ce3445368767daeb601856e311fa505534032b25",
+  "source_inputs": 5642,
+  "changed_new_inputs": [
+    "/home/david/sync/projects/able/v12/fixtures/exec/13_35_late_result_values/main.able",
+    "/home/david/sync/projects/able/v12/fixtures/exec/13_35_late_result_values/manifest.json",
+    "/home/david/sync/projects/able/v12/fixtures/exec/coverage-index.json",
+    "/home/david/sync/projects/able/v12/graal/bench_uncontextualized_results.py",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/uncontextualized_results/reference.go",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/uncontextualized_results/uncontextualized_results.able",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynamic_local_calls.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynamic_local_values.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynamic_safe_member_calls.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynamic_uncontextualized_test.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/flow_join.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_dyn.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_integer.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/lower_spawn_type.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/safe_member_calls.go",
+    "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/spawn_result_context.go"
+  ],
+  "cold_rebuild_identical": true,
+  "validation": {
+    "jvm": {
+      "root_counts": {
+        "pass": 1339
+      },
+      "terminal_counts": {
+        "pass": 3265,
+        "skip": 2
+      },
+      "max_terminal_seconds": 10.08,
+      "input_files": [
+        "/var/tmp/able-graal-late-results-nkmjtanr/jvm4-0.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/jvm4-1.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/jvm4-2.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/jvm4-3.log"
+      ],
+      "packages_pass": 4,
+      "failures": [],
+      "over_one_minute": []
+    },
+    "go_tree": {
+      "root_counts": {
+        "pass": 1684,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3266,
+        "skip": 3
+      },
+      "max_terminal_seconds": 14.39,
+      "input_files": [
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-unit-0.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-unit-1.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-unit-2.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-unit-3.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-unit-4.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-unit-5.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-fixture-0.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-fixture-1.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-fixture-2.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-fixture-3.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-fixture-4.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-fixture-5.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-fixture-6.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-fixture-7.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-fixture-8.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-fixture-9.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-fixture-10.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-fixture-11.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-fixture-12.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-fixture-13.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-fixture-14.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-tree4-fixture-15.log"
+      ],
+      "packages_pass": 22,
+      "failures": [],
+      "over_one_minute": []
+    },
+    "go_bytecode": {
+      "root_counts": {
+        "pass": 1684,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3266,
+        "skip": 3
+      },
+      "max_terminal_seconds": 14.71,
+      "input_files": [
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-unit-0.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-unit-1.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-unit-2.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-unit-3.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-unit-4.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-unit-5.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-fixture-0.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-fixture-1.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-fixture-2.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-fixture-3.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-fixture-4.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-fixture-5.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-fixture-6.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-fixture-7.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-fixture-8.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-fixture-9.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-fixture-10.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-fixture-11.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-fixture-12.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-fixture-13.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-fixture-14.log",
+        "/var/tmp/able-graal-late-results-nkmjtanr/go-bc4-fixture-15.log"
+      ],
+      "packages_pass": 22,
+      "failures": [],
+      "over_one_minute": []
+    },
+    "frontends": {
+      "root_counts": {
+        "pass": 482,
+        "skip": 1
+      },
+      "terminal_counts": {
+        "pass": 835,
+        "skip": 1
+      },
+      "max_terminal_seconds": 0,
+      "input_files": [
+        "/var/tmp/able-graal-late-results-nkmjtanr/frontends4.log"
+      ],
+      "packages_pass": 5,
+      "failures": [],
+      "over_one_minute": []
+    }
+  },
+  "coverage": {
+    "report": "/var/tmp/able-graal-late-results-nkmjtanr/test-coverage4.json",
+    "all_previous_test_ids_and_statuses_preserved": true,
+    "jvm_inventory_roots": 1339,
+    "go_inventory_roots_per_mode": 1687,
+    "fixture_batches_per_mode": 16,
+    "each_terminal_case_executed_once": true
+  },
+  "passing_terminal_cases_below_one_minute": true,
+  "memory": {
+    "hard_memory_max_bytes": 3221225472,
+    "high_memory_bytes": 2147483648,
+    "swap_max_bytes": 0,
+    "task_abort_above_bytes": 2684354560,
+    "host_memory_reserve_bytes": 8589934592,
+    "serial_jobs": true,
+    "jobs_with_final_reports": 111,
+    "maximum_observed_bytes": 1402126336,
+    "job_summary": "/var/tmp/able-graal-late-results-nkmjtanr/resource-jobs4.json",
+    "observed_cgroup_oom_events": 0,
+    "observed_cgroup_oom_kill_events": 0,
+    "unobserved_fast_job_counters": [
+      "contracts-probe1",
+      "publications4",
+      "resources4",
+      "separate4",
+      "source1",
+      "source2",
+      "source3",
+      "summary4",
+      "trial1"
+    ],
+    "sampled_peaks_are_not_full_process_rss": true,
+    "kernel_oom_audit": [
+      {
+        "boot": "-1",
+        "exit": 0,
+        "log": "/var/tmp/able-graal-late-results-nkmjtanr/kernel-previous-oom4.log",
+        "has_oom_entries": true
+      },
+      {
+        "boot": "0",
+        "exit": 1,
+        "log": "/var/tmp/able-graal-late-results-nkmjtanr/kernel-current-oom4.log",
+        "has_oom_entries": false
+      }
+    ],
+    "policy": "/var/tmp/able-graal-late-results-nkmjtanr/resource-policy4.json",
+    "compact_reporting_measurement_peaks": {
+      "timing4-uncontextualized_results-measure": 390770688,
+      "timing4-eager_operator_returns-measure": 395218944,
+      "timing4-call_operand_returns-measure": 398147584,
+      "timing4-open_callable_spawn-measure": 399966208,
+      "timing4-foreign_provider-measure": 390840320
+    },
+    "compact_reporting_review_peaks": {
+      "timing4-uncontextualized_results-review": 57364480,
+      "timing4-eager_operator_returns-review": 56770560,
+      "timing4-call_operand_returns-review": 57012224,
+      "timing4-open_callable_spawn-review": 70807552,
+      "timing4-foreign_provider-review": 59121664
+    }
+  },
+  "corpus": {
+    "report": "/var/tmp/able-graal-late-results-nkmjtanr/conformance4.json",
+    "counts": {
+      "pass": 494,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "available_fixtures": 513,
+    "runs_per_compiled_fixture": 2,
+    "preceding_512_source_oracle_status_entries_unchanged": true,
+    "nonpassing": [
+      {
+        "fixture": "exec/04_01_hkt_static_boundary_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/04_03_type_expression_arity_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/04_03_type_expression_associativity_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/04_05_02_struct_named_update_mutation_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/06_01_literals_explicit_suffix_mismatch_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/06_01_literals_numeric_contextual_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/07_07_overload_resolution_runtime",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/07_11_invariant_type_arguments_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/07_12_callable_signature_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/07_15_local_lambda_conflicting_constraints_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/09_05_method_set_generics_where",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/10_17_interface_overload_dispatch",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/11_01_return_statement_type_enforcement",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/11_01_return_statement_typecheck_diag",
+        "status": "diagnostic_unverified"
+      },
+      {
+        "fixture": "exec/12_05_concurrency_channel_ping_pong",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/12_06_await_fairness_cancellation",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/12_08_blocking_io_concurrency",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/14_02_hash_eq_float",
+        "status": "compile_error"
+      },
+      {
+        "fixture": "exec/16_01_host_interop_inline_extern",
+        "status": "compile_error"
+      }
+    ],
+    "full_spec_conformance_established": false
+  },
+  "performance": {
+    "rows": [
+      {
+        "workload": "uncontextualized_results",
+        "iterations": 100000,
+        "expected_checksum": 2500000000,
+        "checksums": {
+          "warmup": 100500,
+          "sample": 10000
+        },
+        "warmups_by_implementation": {
+          "go": 100,
+          "trial": 20000
+        },
+        "mean_ns": {
+          "go": 44844.1584,
+          "trial": 9230.006
+        },
+        "ratio_of_means": 0.20582404329389756,
+        "paired_cohort_ratios": [
+          0.2030118352949281,
+          0.2026216546354354,
+          0.20725698673704154,
+          0.20762220212246602,
+          0.20876498066618018
+        ],
+        "paired_descriptive_95pct_t_interval": [
+          0.20233838497271048,
+          0.20937267880971003
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true,
+        "measurement_id": "scoped_predicate",
+        "primary": "/var/tmp/able-graal-late-results-nkmjtanr/qualification4/uncontextualized_results/primary.json",
+        "review": "/var/tmp/able-graal-late-results-nkmjtanr/qualification4/uncontextualized_results/review1.json",
+        "raw_process_records": 10,
+        "compact_warmups": true,
+        "phase_summary": {
+          "phases": 5,
+          "minimum_active_guest_methods": 12,
+          "minimum_active_workload_methods": 7,
+          "timed_events": 0,
+          "intersecting_spans": 0
+        }
+      },
+      {
+        "workload": "eager_operator_returns",
+        "iterations": 100000,
+        "expected_checksum": 5000050000,
+        "checksums": {
+          "warmup": 100500,
+          "sample": 10000
+        },
+        "warmups_by_implementation": {
+          "go": 100,
+          "trial": 20000
+        },
+        "mean_ns": {
+          "go": 44628.3236,
+          "trial": 3558.2006
+        },
+        "ratio_of_means": 0.0797296495358387,
+        "paired_cohort_ratios": [
+          0.07925815745774527,
+          0.07974355848346243,
+          0.07925645599397985,
+          0.08072681201940712,
+          0.07967163514393602
+        ],
+        "paired_descriptive_95pct_t_interval": [
+          0.07898526686819717,
+          0.08047738077121512
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true,
+        "measurement_id": "eager_operator_returns",
+        "primary": "/var/tmp/able-graal-late-results-nkmjtanr/qualification4/eager_operator_returns/primary.json",
+        "review": "/var/tmp/able-graal-late-results-nkmjtanr/qualification4/eager_operator_returns/review1.json",
+        "raw_process_records": 10,
+        "compact_warmups": true,
+        "phase_summary": {
+          "phases": 5,
+          "minimum_active_guest_methods": 8,
+          "minimum_active_workload_methods": 7,
+          "timed_events": 0,
+          "intersecting_spans": 0
+        }
+      },
+      {
+        "workload": "call_operand_returns",
+        "iterations": 100000,
+        "expected_checksum": 5000050000,
+        "checksums": {
+          "warmup": 100500,
+          "sample": 10000
+        },
+        "warmups_by_implementation": {
+          "go": 100,
+          "trial": 20000
+        },
+        "mean_ns": {
+          "go": 44780.364,
+          "trial": 3556.2466
+        },
+        "ratio_of_means": 0.07941531247937153,
+        "paired_cohort_ratios": [
+          0.07966636932411875,
+          0.07946516239622563,
+          0.08007112608087434,
+          0.07911336549973648,
+          0.07877036097671461
+        ],
+        "paired_descriptive_95pct_t_interval": [
+          0.0787956007390443,
+          0.08003895297202361
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true,
+        "measurement_id": "call_operand_returns",
+        "primary": "/var/tmp/able-graal-late-results-nkmjtanr/qualification4/call_operand_returns/primary.json",
+        "review": "/var/tmp/able-graal-late-results-nkmjtanr/qualification4/call_operand_returns/review1.json",
+        "raw_process_records": 10,
+        "compact_warmups": true,
+        "phase_summary": {
+          "phases": 5,
+          "minimum_active_guest_methods": 8,
+          "minimum_active_workload_methods": 7,
+          "timed_events": 0,
+          "intersecting_spans": 0
+        }
+      },
+      {
+        "workload": "open_callable_spawn",
+        "iterations": 100,
+        "expected_checksum": 5050,
+        "checksums": {
+          "warmup": 1000500,
+          "sample": 10000
+        },
+        "warmups_by_implementation": {
+          "go": 100,
+          "trial": 200000
+        },
+        "mean_ns": {
+          "go": 36331.6642,
+          "trial": 2033.7754
+        },
+        "ratio_of_means": 0.05597804132517552,
+        "paired_cohort_ratios": [
+          0.05755978780070049,
+          0.055764383930828686,
+          0.05452046717921349,
+          0.05688246799658257,
+          0.055139805547482525
+        ],
+        "paired_descriptive_95pct_t_interval": [
+          0.05442844457655391,
+          0.057518320405369194
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true,
+        "measurement_id": "open_callable_spawn",
+        "primary": "/var/tmp/able-graal-late-results-nkmjtanr/qualification4/open_callable_spawn/primary.json",
+        "review": "/var/tmp/able-graal-late-results-nkmjtanr/qualification4/open_callable_spawn/review1.json",
+        "raw_process_records": 10,
+        "compact_warmups": true,
+        "phase_summary": {
+          "phases": 5,
+          "minimum_active_guest_methods": 34,
+          "minimum_active_workload_methods": 3,
+          "timed_events": 0,
+          "intersecting_spans": 0
+        }
+      },
+      {
+        "workload": "uncontextualized_results",
+        "iterations": 100000,
+        "expected_checksum": 2500000000,
+        "checksums": {
+          "warmup": 100500,
+          "sample": 10000
+        },
+        "warmups_by_implementation": {
+          "go": 100,
+          "trial": 20000
+        },
+        "mean_ns": {
+          "go": 45053.2064,
+          "trial": 9224.4886
+        },
+        "ratio_of_means": 0.20474655051410504,
+        "paired_cohort_ratios": [
+          0.2012500015512783,
+          0.2076749924864297,
+          0.2048661599368335,
+          0.20590614358318993,
+          0.2041551182973919
+        ],
+        "paired_descriptive_95pct_t_interval": [
+          0.2018251264980946,
+          0.20771583984395475
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true,
+        "measurement_id": "foreign_predicate",
+        "primary": "/var/tmp/able-graal-late-results-nkmjtanr/qualification4/foreign_provider/primary.json",
+        "review": "/var/tmp/able-graal-late-results-nkmjtanr/qualification4/foreign_provider/review1.json",
+        "raw_process_records": 10,
+        "compact_warmups": true,
+        "phase_summary": {
+          "phases": 5,
+          "minimum_active_guest_methods": 12,
+          "minimum_active_workload_methods": 7,
+          "timed_events": 0,
+          "intersecting_spans": 0
+        }
+      },
+      {
+        "workload": "uncontextualized_results",
+        "iterations": 100000,
+        "expected_checksum": 2500000000,
+        "checksums": {
+          "warmup": 100500,
+          "sample": 10000
+        },
+        "warmups_by_implementation": {
+          "go": 100,
+          "trial": 20000
+        },
+        "mean_ns": {
+          "go": 58064.039,
+          "trial": 10154.4932
+        },
+        "ratio_of_means": 0.17488437550822122,
+        "paired_cohort_ratios": [
+          0.16390706435015873,
+          0.16399547264537637,
+          0.22022870984257542,
+          0.16415272667677305,
+          0.16395052982048106
+        ],
+        "paired_descriptive_95pct_t_interval": [
+          0.14402430722605897,
+          0.2064694941080869
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true,
+        "measurement_id": "foreign_mixed_format",
+        "primary": "/var/tmp/able-graal-late-results-nkmjtanr/qualification/mixed-foreign-probe1/primary.json",
+        "review": "/var/tmp/able-graal-late-results-nkmjtanr/qualification/mixed-foreign-probe1/review1.json",
+        "raw_process_records": 10,
+        "compact_warmups": true,
+        "phase_summary": {
+          "phases": 5,
+          "minimum_active_guest_methods": 12,
+          "minimum_active_workload_methods": 7,
+          "timed_events": 0,
+          "intersecting_spans": 0
+        }
+      }
+    ],
+    "host_policy": "Normal background activity allowed; all cohorts retained; no quiet-host admission",
+    "runtime_flags_unchanged": true,
+    "previous_qualifications_transferred": false,
+    "previous_132_checksum_rows_rerun_or_transferred": false,
+    "compiler3_profiles_unselected_after_future_regression": true,
+    "foreign_mixed_window_precedes_full_validation_but_binds_identical_compiler4": true,
+    "private_foreign_inputs_retained": [
+      "/var/tmp/able-graal-late-results-nkmjtanr/bench_foreign_results.py",
+      "/var/tmp/able-graal-late-results-nkmjtanr/foreign-input",
+      "/var/tmp/able-graal-late-results-nkmjtanr/bench_mixed_foreign_results.py",
+      "/var/tmp/able-graal-late-results-nkmjtanr/mixed-foreign-input"
+    ],
+    "all_workload_target_established": false
+  },
+  "additional_future_context_probe": {
+    "source_sha256": "d386ccd55f52489f7e0747ef8c7ff1d2e3d363e8c473551d76a7de63de6b0ecd",
+    "compile_exit": 0,
+    "compile_stderr": "wrote /var/tmp/able-graal-late-results-nkmjtanr/contracts-probe1.jar\n",
+    "exit": 0,
+    "stdout": "void\nfalse\n13\ntext\npayload\ntrue\ntrue\n",
+    "stderr": ""
+  },
+  "before_after": {
+    "report": "/var/tmp/able-graal-late-results-nkmjtanr/reproduction3.json",
+    "report_sha256": "8b6fdfe67382bc085038cc53914407f6f9248082fc053937eeaf42e927299576",
+    "cases": {
+      "mixed_rescue": {
+        "previous_compile_exit": 0,
+        "previous_stdout": "dynimport uncontextualized.boolean.run has incompatible shape: expected ()long, got ()boolean\n",
+        "selected_compile_exit": 0,
+        "selected_stdout": "true\n"
+      },
+      "static_safe": {
+        "previous_compile_exit": 1,
+        "previous_stdout": null,
+        "selected_compile_exit": 0,
+        "selected_stdout": "nil\n7\n"
+      },
+      "predicate_loop": {
+        "previous_compile_exit": 0,
+        "previous_stdout": "25\n",
+        "selected_compile_exit": 0,
+        "selected_stdout": "25\n"
+      },
+      "foreign_predicate_loop": {
+        "previous_compile_exit": 0,
+        "previous_stdout": "25\n",
+        "selected_compile_exit": 0,
+        "selected_stdout": "25\n"
+      }
+    },
+    "native_checksum": 25
+  },
+  "mixed_foreign_before_after": {
+    "report": "/var/tmp/able-graal-late-results-nkmjtanr/mixed-foreign-reproduction1.json",
+    "report_sha256": "28568ede8a32ff3eb0e19935796b21494c184ac005bcfa221dff5eb3972a6ff4",
+    "cases": {
+      "foreign_predicate_loop": {
+        "previous_compile_exit": 0,
+        "previous_stdout": "0\n",
+        "selected_compile_exit": 0,
+        "selected_stdout": "25\n"
+      }
+    },
+    "native_checksum": 25
+  },
+  "separate_evidence": {
+    "auxiliary_native_aot": {
+      "exit": 1,
+      "reason": null,
+      "log": "/var/tmp/able-graal-late-results-nkmjtanr/aot4.log",
+      "failed_test_or_package_events": [
+        "TestCompilerExecFixtures/13_35_late_result_values",
+        "TestCompilerExecFixtures",
+        "able/interpreter-go/pkg/compiler"
+      ],
+      "diagnostic_excerpt": [
+        "{\"Time\":\"2026-11-05T03:09:29.511952844-06:00\",\"Action\":\"output\",\"Package\":\"able/interpreter-go/pkg/compiler\",\"Test\":\"TestCompilerExecFixtures/13_35_late_result_values\",\"Output\":\"--- FAIL: TestCompilerExecFixtures/13_35_late_result_values (0.22s)\\n\"}",
+        "{\"Time\":\"2026-11-05T03:09:29.511962869-06:00\",\"Action\":\"output\",\"Package\":\"able/interpreter-go/pkg/compiler\",\"Test\":\"TestCompilerExecFixtures\",\"Output\":\"--- FAIL: TestCompilerExecFixtures (0.00s)\\n\"}",
+        "{\"Time\":\"2026-11-05T03:09:29.511990001-06:00\",\"Action\":\"output\",\"Package\":\"able/interpreter-go/pkg/compiler\",\"Output\":\"FAIL\\n\"}",
+        "{\"Time\":\"2026-11-05T03:09:29.51696088-06:00\",\"Action\":\"output\",\"Package\":\"able/interpreter-go/pkg/compiler\",\"Output\":\"FAIL\\table/interpreter-go/pkg/compiler\\t0.269s\\n\"}"
+      ]
+    },
+    "root_required_wrapper": {
+      "exit": 1,
+      "reason": null,
+      "log": "/var/tmp/able-graal-late-results-nkmjtanr/wrapper4.log",
+      "failed_test_or_package_events": [],
+      "diagnostic_excerpt": [
+        "FAIL: test_checked_artifacts_are_current (__main__.BytecodeNativeHotTierBudgetTests.test_checked_artifacts_are_current)",
+        "bench_bytecode_native_hot_tier_budget: error: spec source fingerprint drifted: expected 2dbcd78914900066394fb363ecd9a66182504a056aa7e1834b0c510b04c411c1, got 085e97b23d2e430f5f08d0a393e18027b4f29dee942c7807e86269ea0232402f",
+        "FAIL: test_current_design_does_not_admit_a_prototype (__main__.BytecodeNativeHotTierBudgetTests.test_current_design_does_not_admit_a_prototype)",
+        "bench_bytecode_native_hot_tier_budget: error: spec source fingerprint drifted: expected 2dbcd78914900066394fb363ecd9a66182504a056aa7e1834b0c510b04c411c1, got 085e97b23d2e430f5f08d0a393e18027b4f29dee942c7807e86269ea0232402f",
+        "FAIL: test_three_family_reach_without_backend_does_not_admit (__main__.BytecodeNativeHotTierBudgetTests.test_three_family_reach_without_backend_does_not_admit)",
+        "bench_bytecode_native_hot_tier_budget: error: spec source fingerprint drifted: expected 2dbcd78914900066394fb363ecd9a66182504a056aa7e1834b0c510b04c411c1, got 085e97b23d2e430f5f08d0a393e18027b4f29dee942c7807e86269ea0232402f",
+        "FAILED (failures=3)"
+      ]
+    },
+    "selected_full_validation": "validation-complete4.json",
+    "provisional_failures": [
+      {
+        "label": "aot4",
+        "exit": 1,
+        "reason": null,
+        "report": "/var/tmp/able-graal-late-results-nkmjtanr/aot4-resources.json"
+      },
+      {
+        "label": "conformance4",
+        "exit": 1,
+        "reason": null,
+        "report": "/var/tmp/able-graal-late-results-nkmjtanr/conformance4-resources.json"
+      },
+      {
+        "label": "focus1",
+        "exit": 1,
+        "reason": null,
+        "report": "/var/tmp/able-graal-late-results-nkmjtanr/focus1-resources.json"
+      },
+      {
+        "label": "focus5",
+        "exit": 1,
+        "reason": null,
+        "report": "/var/tmp/able-graal-late-results-nkmjtanr/focus5-resources.json"
+      },
+      {
+        "label": "jvm3-1",
+        "exit": 1,
+        "reason": null,
+        "report": "/var/tmp/able-graal-late-results-nkmjtanr/jvm3-1-resources.json"
+      },
+      {
+        "label": "reproduce1",
+        "exit": 1,
+        "reason": null,
+        "report": "/var/tmp/able-graal-late-results-nkmjtanr/reproduce1-resources.json"
+      },
+      {
+        "label": "wrapper4",
+        "exit": 1,
+        "reason": null,
+        "report": "/var/tmp/able-graal-late-results-nkmjtanr/wrapper4-resources.json"
+      }
+    ],
+    "partial_source2_run": {
+      "validation_status": "/var/tmp/able-graal-late-results-nkmjtanr/validation-status3.json",
+      "selected": false,
+      "reason": "Missing spawn-block result context in TestDynamicComparisonsPreserveFutureArguments; corrected by Source3/Compiler4"
+    },
+    "prototype_notes": [
+      "focus1 handler syntax draft corrected in focus2",
+      "focus5 compact index<count parsed as generics; whitespace corrected in Source2",
+      "reproduce1 assumed the scoped baseline loop failed; reproduction2 records both compilers return25",
+      "Compiler3 timing windows remain unselected after its Future-context regression; Compiler4 receives fresh windows"
+    ],
+    "no_frozen_evidence_rebased": true
+  },
+  "input_and_previous_seals": {
+    "source_inputs": 5642,
+    "live_and_frozen_match": true,
+    "cold_build_identical": true,
+    "compiler_sha256": "a019bafce53ff5b1ad1989cd39ac3420ce01ae7a0074f30d5244bbadb83821d4",
+    "preceding_workspaces": [
+      {
+        "workspace": "/var/tmp/able-graal-expression-transfers-qutaul9f",
+        "seal_sha256": "079aefeece3c7248a446d94e57e7f918cd04663aeacbaff1b88734d56be3ddb0",
+        "regular_files": 690,
+        "symlinks": 31,
+        "exact_sets_and_hashes_verified": true
+      },
+      {
+        "workspace": "/var/tmp/able-graal-operand-transfers-9ba88070",
+        "seal_sha256": "4f30a4efbc3697e61825a79c954f791e946e16c28f08ee1ab1c2d8ba390bfa33",
+        "regular_files": 553,
+        "symlinks": 31,
+        "exact_sets_and_hashes_verified": true
+      },
+      {
+        "workspace": "/var/tmp/able-graal-callable-proofs-zs5ogq3s",
+        "seal_sha256": "97a7c6c7910512f6916490d1c7d1992709047f0a3b107320b0c45ec8ba92350f",
+        "regular_files": 174,
+        "symlinks": 32,
+        "exact_sets_and_hashes_verified": true
+      },
+      {
+        "workspace": "/var/tmp/able-graal-member-results-5qs4055h",
+        "seal_sha256": "8f13999e852d4cdbf6bece5e772d3870c3cb3d474b63e83e120e427436439df7",
+        "regular_files": 160,
+        "symlinks": 32,
+        "exact_sets_and_hashes_verified": true
+      },
+      {
+        "workspace": "/var/tmp/able-graal-member-spawn-v_2m0qof",
+        "seal_sha256": "a51334d99bc6d99fd1d58ce4029d56b56d63a64bfbce7d497dc95e811a9a04fd",
+        "regular_files": 219,
+        "symlinks": 32,
+        "exact_sets_and_hashes_verified": true
+      },
+      {
+        "workspace": "/var/tmp/able-graal-error-contracts-n7l0j778",
+        "seal_sha256": "3091810b60ba60203e7feafcf3533b276e658880f613e781d8bf65989dfb2274",
+        "regular_files": 14112,
+        "symlinks": 32,
+        "exact_sets_and_hashes_verified": true
+      }
+    ],
+    "seconds": 2.7420473429992853
+  },
+  "unchanged": [
+    "Java runtime/scheduler production",
+    "Go interpreter/checker/native-AOT production",
+    "Parser and AST",
+    "spec/full_spec_v12.md",
+    "Canonical external and archived stdlib",
+    "All preceding payload/native reference sources and oracles",
+    "Prior frozen evidence workspaces"
+  ],
+  "remaining": [
+    "Full 227-section normative review and 9 compile/10 diagnostic corpus qualifications",
+    "Remaining open/generic/member/index/placeholder/callback contexts and repeated-eval reuse",
+    "Known payload and other contextual spawn inference beyond the corrected open-result blocks",
+    "IndexError u64 spec versus i64 declarations",
+    "Separate native AOT empty-block fallback and three historical wrapper fingerprint failures",
+    "Remaining warmed workloads and concurrent/IO applications",
+    "General union-with-void coercion, inferred/top-level propagation, nil/void Error implementations, qualified dynamic headers"
+  ],
+  "cleanup": {
+    "reclaimed_logical_bytes": 3333725184,
+    "policy": "Session-owned rebuildable caches removed; raw files individually verified before archive/compression removal; no shared/global caches or frozen evidence modified.",
+    "index": "/var/tmp/able-graal-late-results-nkmjtanr/cleanup4.json"
+  },
+  "design": "v12/design/graalvm-late-result-joins.md",
+  "measurements": "v12/docs/perf-baselines/2026-11-05-graal-late-result-joins.md",
+  "full_spec_conformance_established": false,
+  "universal_warmed_target_established": false
+}

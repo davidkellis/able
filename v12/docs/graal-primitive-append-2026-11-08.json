@@ -1,0 +1,293 @@
+{
+  "date": "2026-11-08",
+  "scope": "Proved primitive Array append loops; whole-application native Go comparison",
+  "verified": true,
+  "workspace": "/var/tmp/able-graal-append-copy-v9668r5q",
+  "source": "/var/tmp/able-graal-append-copy-v9668r5q/source3.json",
+  "source_sha256": "9bcfbfe2177fc585e9516054418817f09977af507874a12a1b70f9b5d4d96041",
+  "source_inputs": 6047,
+  "actual_source_inputs": 6045,
+  "changed_paths": [
+    "able/v12/interpreters/go/cmd/ablegraal/compile_function.go",
+    "able/v12/interpreters/go/cmd/ablegraal/primitive_append_effects.go",
+    "able/v12/interpreters/go/cmd/ablegraal/primitive_append_emit.go",
+    "able/v12/interpreters/go/cmd/ablegraal/primitive_append_harness_test.go",
+    "able/v12/interpreters/go/cmd/ablegraal/primitive_append_shape.go",
+    "able/v12/interpreters/go/cmd/ablegraal/primitive_append_test.go",
+    "able/v12/interpreters/go/cmd/ablegraal/primitive_append_values_test.go",
+    "able/v12/interpreters/go/cmd/ablegraal/primitive_append_nominal_test.go"
+  ],
+  "compiler": "/var/tmp/able-graal-append-copy-v9668r5q/compiler3",
+  "compiler_sha256": "009bb77bc3f89b44d47a0db20240cfb9207f2d236dab88eecb5eef5e45f18db4",
+  "compiler_byte_identical_rebuild": true,
+  "jvm": {
+    "complete": true,
+    "roots": 260,
+    "subtests": 202,
+    "skips": [],
+    "max_root_seconds": 22.31
+  },
+  "actual_checkout": {
+    "verified": true,
+    "focused_roots": 8,
+    "focused_subtests": 3,
+    "max_root_seconds": 1.49,
+    "wrapper_exit": 1,
+    "wrapper_failures": [
+      [
+        "test_checked_artifacts_are_current",
+        "__main__.BytecodeNativeHotTierBudgetTests.test_checked_artifacts_are_current"
+      ],
+      [
+        "test_current_design_does_not_admit_a_prototype",
+        "__main__.BytecodeNativeHotTierBudgetTests.test_current_design_does_not_admit_a_prototype"
+      ],
+      [
+        "test_three_family_reach_without_backend_does_not_admit",
+        "__main__.BytecodeNativeHotTierBudgetTests.test_three_family_reach_without_backend_does_not_admit"
+      ]
+    ],
+    "wrapper_matches_preceding_three_failures": true,
+    "actual_inputs_verified": 6045
+  },
+  "focused": [
+    {
+      "root": "TestPrimitiveAppendGrowthAndSelfAlias",
+      "exit": 0,
+      "passed": true,
+      "max_root_seconds": 0.48
+    },
+    {
+      "root": "TestPrimitiveAppendCanonicalSource",
+      "exit": 0,
+      "passed": true,
+      "max_root_seconds": 1.58
+    },
+    {
+      "root": "TestPrimitiveAppendPreservesSelectedCallables",
+      "exit": 0,
+      "passed": true,
+      "max_root_seconds": 1.02
+    },
+    {
+      "root": "TestPrimitiveAppendCarrierValues",
+      "exit": 0,
+      "passed": true,
+      "max_root_seconds": 0.31
+    },
+    {
+      "root": "TestPrimitiveAppendFloatingBitPatterns",
+      "exit": 0,
+      "passed": true,
+      "max_root_seconds": 0.74
+    },
+    {
+      "root": "TestPrimitiveAppendOverlappingBacking",
+      "exit": 0,
+      "passed": true,
+      "max_root_seconds": 0.64
+    },
+    {
+      "root": "TestPrimitiveAppendPollFailurePrefix",
+      "exit": 0,
+      "passed": true,
+      "max_root_seconds": 0.66
+    },
+    {
+      "root": "TestPrimitiveAppendKeepsNonprimitiveSourceSemantics",
+      "exit": 0,
+      "passed": true,
+      "max_root_seconds": 0.51
+    }
+  ],
+  "retained_inputs": {
+    "verified": true,
+    "preceding_files": 6038,
+    "changed_preceding_files": [
+      "able/v12/interpreters/go/cmd/ablegraal/compile_function.go"
+    ],
+    "new_files_are_jvm_compiler_tests_and_lowering_only": true,
+    "parent_source": "/var/tmp/able-graal-nominal-format-astq0sh6/source5.json",
+    "scope": "Go runtime/CLI/checker, parser/AST, kernel, stdlib and all 544 fixture/oracle bytes are identical. Parent Go/checker/AST/exec validation is retained by exact input identity; JVM compilation/execution and strict diagnostics are fresh."
+  },
+  "retained_validation": {
+    "checker_roots": 334,
+    "checker_subtests": 217,
+    "go_roots": 520,
+    "go_subtests": 197,
+    "ast_fixtures_per_mode": 183,
+    "ast_mode": "warn",
+    "strict_exec_fixtures": 544,
+    "go_modes": 2,
+    "harnesses": 2,
+    "explicit_exec_passes": 2176,
+    "scope": "Prior checkpoint results retained by exact input identity, not fresh Go runs"
+  },
+  "jvm_corpus": {
+    "total": 544,
+    "passed": 525,
+    "raw_compile_errors": [
+      "exec/10_17_interface_overload_dispatch",
+      "exec/16_01_host_interop_inline_extern",
+      "exec/12_05_concurrency_channel_ping_pong",
+      "exec/07_07_overload_resolution_runtime",
+      "exec/09_05_method_set_generics_where",
+      "exec/12_06_await_fairness_cancellation",
+      "exec/12_08_blocking_io_concurrency",
+      "exec/14_02_hash_eq_float",
+      "exec/11_01_return_statement_type_enforcement"
+    ],
+    "default_diagnostic_unverified": 10,
+    "exact_strict_diagnostics": 10,
+    "all_previous_sources_oracles_and_statuses_match": true
+  },
+  "performance": {
+    "workload": "pipe_stream",
+    "reference": "Handwritten standalone native Go, ordinary go build; not Able-to-Go",
+    "warmups_per_jvm_process": 160000,
+    "go_warmups": 100,
+    "samples_per_cohort_per_lane": 4000,
+    "cohorts": 5,
+    "mean_ns": {
+      "go": 105429.29405,
+      "base": 341790.53985,
+      "trial": 217090.4863
+    },
+    "base_to_native_ratio": 3.2418934692658126,
+    "trial_to_native_ratio": 2.0591097403824454,
+    "relative_effect": {
+      "paired_trial_to_base_ratios": [
+        0.6871502961456538,
+        0.6414704426811967,
+        0.6047078654963399,
+        0.6268725627056042,
+        0.6180241667347128
+      ],
+      "paired_ratio_mean": 0.6356450667527015,
+      "paired_descriptive_95pct_interval": [
+        0.5962269425332939,
+        0.6750631909721091
+      ],
+      "ratio_of_means": 0.6351565095841256,
+      "all_cohorts_faster": true,
+      "all_windows_jit_clean": true,
+      "all_cohorts_retained": true
+    },
+    "trial_native_paired_ratios": [
+      2.102819754922547,
+      2.107328507341163,
+      1.9299917496809063,
+      2.0599489753184663,
+      2.099600923048304
+    ],
+    "trial_native_descriptive_95pct_interval": [
+      1.9667224180596055,
+      2.1531535460649494
+    ],
+    "all_ten_jvm_windows_jit_clean": true,
+    "checksums": {
+      "warmup": 1600500,
+      "sample": 60000
+    },
+    "timed_source": "/var/tmp/able-graal-append-copy-v9668r5q/source2.json",
+    "timed_compiler_sha256": {
+      "base": "f382a830247ad33cd86cc3ba8186edd628acbadb16ba3693655bc8cc5620e629",
+      "trial": "17e13af0af49673d0cef22a166666e64c39f39cf97eb673f595cff116a32e65e"
+    },
+    "source3_delta": "One additional regression file only; identical production inputs",
+    "final_class_image_control": "/var/tmp/able-graal-append-copy-v9668r5q/app-controls3/complete.json",
+    "normal_host_policy": "All cohorts/background work retained",
+    "target_limit": 1.02,
+    "target_qualified": false,
+    "other_application_controls_ranked": false
+  },
+  "profile": {
+    "scope": "Diagnostic only, not qualification or exact latency/copy attribution",
+    "path": "/var/tmp/able-graal-append-copy-v9668r5q/profile2/review.json",
+    "warmups": 160000,
+    "samples": 10000,
+    "checksums_verified": 170000,
+    "execution_samples": 811,
+    "allocation_samples": 3408
+  },
+  "resources": {
+    "reports": 62,
+    "peak_observed_bytes": 1257238528,
+    "scopes_without_final_event_sample": [
+      "/var/tmp/able-graal-append-copy-v9668r5q/append-literal-probe2-resources.json",
+      "/var/tmp/able-graal-append-copy-v9668r5q/append-strict3-resources.json"
+    ],
+    "limits_verified": true,
+    "oom_observed": false,
+    "host_reserve_bytes": 8589934592
+  },
+  "cleanup": {
+    "verified": true,
+    "removed": [
+      {
+        "path": "/var/tmp/able-graal-append-copy-v9668r5q/extern-cache",
+        "files": 0,
+        "logical_bytes": 0,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "/var/tmp/able-graal-append-copy-v9668r5q/go-cache",
+        "files": 4367,
+        "logical_bytes": 606179057,
+        "allocated_bytes": 622006272
+      },
+      {
+        "path": "/var/tmp/able-graal-append-copy-v9668r5q/runtime-cache",
+        "files": 3,
+        "logical_bytes": 386838,
+        "allocated_bytes": 393216
+      },
+      {
+        "path": "/var/tmp/able-graal-append-copy-v9668r5q/tmp",
+        "files": 5028,
+        "logical_bytes": 443425105,
+        "allocated_bytes": 459935744
+      },
+      {
+        "path": "/var/tmp/able-graal-append-copy-v9668r5q/conformance-tmp1",
+        "files": 0,
+        "logical_bytes": 0,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "/var/tmp/able-graal-append-copy-v9668r5q/strict-diagnostics-tmp1",
+        "files": 0,
+        "logical_bytes": 0,
+        "allocated_bytes": 0
+      }
+    ],
+    "logical_bytes": 1049991000,
+    "allocated_bytes": 1082335232,
+    "filesystem_free_before": 160709894144,
+    "filesystem_free_after": 160715579392,
+    "filesystem_free_delta": 5685248,
+    "raw_logs_jars_binaries_source_snapshots_and_profiles_retained": true
+  },
+  "preceding_evidence": {
+    "verified": true,
+    "parent": "/var/tmp/able-graal-nominal-format-astq0sh6",
+    "sealed_files": 44699,
+    "seal_sha256": "2b075d0cb2671c31a2b5c1a095e456c2f0aef0cc45c3da76428fc0fe8e2afe47"
+  },
+  "audit": "/var/tmp/able-graal-append-audit-c64xlux5/verification1.json",
+  "spec_changed": false,
+  "shared_fixtures_changed": false,
+  "canonical_stdlib_changed": false,
+  "concurrency": "Existing JVM virtual threads; poll/store boundaries retained",
+  "remaining": [
+    "Runtime-only/open producer/interface formatting",
+    "Broader Display/Error/native-free method selection",
+    "Normative phase/oracle review including nine raw legacy compile errors",
+    "Construction/host-copy/IO/scheduler/reduction performance",
+    "General void-containing union coercion",
+    "Inferred/top-level propagation",
+    "User nil/void implementations of Error"
+  ],
+  "full_v12_complete": false,
+  "application_target_complete": false
+}

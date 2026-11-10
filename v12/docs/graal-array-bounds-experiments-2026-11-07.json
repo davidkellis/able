@@ -1,0 +1,330 @@
+{
+  "date": "2026-11-07",
+  "workspace": "/var/tmp/able-graal-array-bounds-cold-go6qx_6j",
+  "verified": true,
+  "disposition": "Both prototypes withdrawn; no implementation changes applied.",
+  "production_source": "/var/tmp/able-graal-open-bound-profile-3k5ypl8d/source1.json",
+  "production_source_sha256": "7adaa04bee7bcec9f7d01d6fe99ee20a292c686a4506dac7e442724fce471b9b",
+  "actual_source_files_verified": 6016,
+  "production_compiler": "/var/tmp/able-graal-open-bound-profile-3k5ypl8d/compiler1",
+  "production_compiler_sha256": "07ba062680286e645d1d6dee8e59d0aef7500b79c48be0ea5c9ac5e3026818a9",
+  "prototype_sources": {
+    "source0.json": "eaad73d1fa259064672336913cd2ced58eaba28ead7c0f4602e855643588c0bb",
+    "source1.json": "a8675e24d86a976b831b2443156ad9d81c850239ceb33932e87016c2ba72fccf",
+    "source2.json": "28cdbed444b07af65b861bcfb5c50ad117ce3c369782394d72c9972cc63ef971"
+  },
+  "prototype_compilers": {
+    "compiler1": "9f186c3d39d9a6cc61df49b5230f8c5a867477ce84ad77ae12e47c3ca078a9aa",
+    "compiler2": "c7f02863de6702441b089b5bd81d254e3cd8c78538abe8379e5a0fefe7c7acdb"
+  },
+  "focused": [
+    {
+      "label": "array-bounds-focused1",
+      "roots": [
+        "TestKernelArrayBoundsPreserveRaisedPayloads",
+        "TestProcessIONonseekableChannelsAndZeroRead",
+        "TestProcessIOBytesEOFAndClosedIdentity"
+      ],
+      "max_root_seconds": 2.29
+    },
+    {
+      "label": "array-bounds-focused2",
+      "roots": [
+        "TestKernelArrayBoundsPreserveRaisedPayloads",
+        "TestProcessIONonseekableChannelsAndZeroRead",
+        "TestProcessIOBytesEOFAndClosedIdentity"
+      ],
+      "max_root_seconds": 2.39
+    }
+  ],
+  "performance": [
+    {
+      "directory": "/var/tmp/able-graal-array-bounds-cold-go6qx_6j/qualification-pipe1",
+      "review_sha256": "5b2f24ac3818a360a666d5750d398fcd013a7c5b8a68a779f9a8eef860823667",
+      "mean_ns": {
+        "go": 103929.3784,
+        "base": 370560.7008,
+        "trial": 347510.3998
+      },
+      "reviews": {
+        "base": {
+          "ratio_of_means": 3.565504831307641,
+          "paired_cohort_ratios": [
+            3.053079345273786,
+            3.316683838640845,
+            3.185653637062528,
+            4.905393082254251,
+            3.3770594202234774
+          ],
+          "paired_descriptive_95pct_interval": [
+            2.6261236427258856,
+            4.509024086656069
+          ],
+          "all_timed_phases_jit_clean": false,
+          "target_qualified": false
+        },
+        "trial": {
+          "ratio_of_means": 3.343716715619267,
+          "paired_cohort_ratios": [
+            3.3111860935868402,
+            3.407733926308606,
+            3.330820718062059,
+            3.3148411036923906,
+            3.3519580435285983
+          ],
+          "paired_descriptive_95pct_interval": [
+            3.294330523309648,
+            3.3922854307617496
+          ],
+          "all_timed_phases_jit_clean": false,
+          "target_qualified": false
+        }
+      },
+      "clean_jit_windows": {
+        "base": 4,
+        "trial": 3
+      },
+      "checksums": {
+        "warmup": 400500,
+        "sample": 15000
+      },
+      "paired_effect": {
+        "trial_to_base": 0.9377961533691055,
+        "lower_mean_elapsed_percent": 6.220384663089451,
+        "paired_cohort_ratios": [
+          1.084539810179715,
+          1.027452145606098,
+          1.0455690095466212,
+          0.6757544294837776,
+          0.9925670906041628
+        ],
+        "paired_descriptive_95pct_interval": [
+          0.7601099543284427,
+          1.1702430398397072
+        ],
+        "every_trial_cohort_faster_than_base": false,
+        "interval_excludes_no_improvement": false
+      }
+    },
+    {
+      "directory": "/var/tmp/able-graal-array-bounds-cold-go6qx_6j/qualification-pipe2",
+      "review_sha256": "bd5deb7cbec44c2147245c2747c1e7a84e9fe043bca90303b99e7dec1e30ca49",
+      "mean_ns": {
+        "go": 105787.9356,
+        "base": 352333.322,
+        "trial": 339208.7592
+      },
+      "reviews": {
+        "base": {
+          "ratio_of_means": 3.33056241244961,
+          "paired_cohort_ratios": [
+            3.296526327199239,
+            3.2878138344913252,
+            3.2148298100632444,
+            3.4094559101260797,
+            3.4602348046795424
+          ],
+          "paired_descriptive_95pct_interval": [
+            3.210591288375119,
+            3.456952986248653
+          ],
+          "all_timed_phases_jit_clean": true,
+          "target_qualified": false
+        },
+        "trial": {
+          "ratio_of_means": 3.2064975772152224,
+          "paired_cohort_ratios": [
+            3.2255333433402926,
+            3.2436773036994944,
+            2.8184563621358443,
+            3.457279951285972,
+            3.317028399883586
+          ],
+          "paired_descriptive_95pct_interval": [
+            2.916436157838045,
+            3.5083539863000306
+          ],
+          "all_timed_phases_jit_clean": true,
+          "target_qualified": false
+        }
+      },
+      "clean_jit_windows": {
+        "base": 5,
+        "trial": 5
+      },
+      "checksums": {
+        "warmup": 800500,
+        "sample": 15000
+      },
+      "paired_effect": {
+        "trial_to_base": 0.9627495840430329,
+        "lower_mean_elapsed_percent": 3.72504159569671,
+        "paired_cohort_ratios": [
+          0.9784643055105636,
+          0.9865757208243333,
+          0.8767046869210154,
+          1.0140268835909727,
+          0.9586136742505776
+        ],
+        "paired_descriptive_95pct_interval": [
+          0.8981651897260619,
+          1.0275889187129232
+        ],
+        "every_trial_cohort_faster_than_base": false,
+        "interval_excludes_no_improvement": false
+      }
+    }
+  ],
+  "baseline_artifact_control": {
+    "baseline_jar": "/var/tmp/able-graal-array-bounds-cold-go6qx_6j/bench-tmp1/able-graal-link-bench-5o482p_0/pipe_stream-base.jar",
+    "baseline_jar_sha256": "2f09abfed8adbf9e8216a4cbc391ebb081a6fb8058b23d1ee031ddb294cd2c98",
+    "parent_control_jar": "/var/tmp/able-graal-open-bound-profile-3k5ypl8d/app-controls1/pipe_stream.jar",
+    "parent_control_jar_sha256": "ddfd1a541b50e5660dab6d5ed6024ef8f769b9a7751f364da0e66b6504b11417",
+    "class_instances": 561,
+    "changed_classes": [],
+    "normalization": "none",
+    "byte_identical_classes": true
+  },
+  "write_count_diagnostic": {
+    "verified": true,
+    "scope": "Counts only; wrapped channel can affect scheduling. No timing qualification.",
+    "compiler": "/var/tmp/able-graal-open-bound-profile-3k5ypl8d/compiler1",
+    "compiler_sha256": "07ba062680286e645d1d6dee8e59d0aef7500b79c48be0ea5c9ac5e3026818a9",
+    "source_sha256": "c3b423f20dd4262e07b842b99da0223795f6b6ad146eff07ea567ae7d1d49062",
+    "rows": [
+      {
+        "calls": 1,
+        "requested_bytes": 65536,
+        "written_bytes": 65536,
+        "requested_amplification": 1.0
+      },
+      {
+        "calls": 1,
+        "requested_bytes": 65536,
+        "written_bytes": 65536,
+        "requested_amplification": 1.0
+      },
+      {
+        "calls": 1,
+        "requested_bytes": 65536,
+        "written_bytes": 65536,
+        "requested_amplification": 1.0
+      },
+      {
+        "calls": 1,
+        "requested_bytes": 65536,
+        "written_bytes": 65536,
+        "requested_amplification": 1.0
+      },
+      {
+        "calls": 1,
+        "requested_bytes": 65536,
+        "written_bytes": 65536,
+        "requested_amplification": 1.0
+      },
+      {
+        "calls": 1,
+        "requested_bytes": 65536,
+        "written_bytes": 65536,
+        "requested_amplification": 1.0
+      },
+      {
+        "calls": 1,
+        "requested_bytes": 65536,
+        "written_bytes": 65536,
+        "requested_amplification": 1.0
+      },
+      {
+        "calls": 1,
+        "requested_bytes": 65536,
+        "written_bytes": 65536,
+        "requested_amplification": 1.0
+      },
+      {
+        "calls": 1,
+        "requested_bytes": 65536,
+        "written_bytes": 65536,
+        "requested_amplification": 1.0
+      },
+      {
+        "calls": 1,
+        "requested_bytes": 65536,
+        "written_bytes": 65536,
+        "requested_amplification": 1.0
+      }
+    ]
+  },
+  "validation_scope": "Focused bounds/payload and host IO controls only for the unshipped variants. No broad regression/corpus run is claimed. The actual compiler retains its preceding audited source/test scopes and three inherited wrapper failures.",
+  "native_reference": "Equivalent standalone handwritten native Go built with ordinary go build and GOFLAGS unset; never Able-to-Go output.",
+  "resources": {
+    "completed_reports": 7,
+    "all_recorded_limits_verified": true,
+    "peak_observed_bytes": 1250021376,
+    "no_oom_observed": true,
+    "short_scopes_without_event_sample": [],
+    "scope_limit_bytes": 3221225472,
+    "host_reserve_bytes": 8589934592,
+    "swap_bytes": 0
+  },
+  "cleanup": {
+    "owned_rebuildable_paths": [
+      {
+        "path": "/var/tmp/able-graal-array-bounds-cold-go6qx_6j/go-cache",
+        "files": 3267,
+        "logical_bytes": 356887429,
+        "allocated_bytes": 368566272
+      },
+      {
+        "path": "/var/tmp/able-graal-array-bounds-cold-go6qx_6j/runtime-cache",
+        "files": 3,
+        "logical_bytes": 386837,
+        "allocated_bytes": 393216
+      },
+      {
+        "path": "/var/tmp/able-graal-array-bounds-cold-go6qx_6j/runtime-cache2",
+        "files": 3,
+        "logical_bytes": 386837,
+        "allocated_bytes": 393216
+      },
+      {
+        "path": "/var/tmp/able-graal-array-bounds-cold-go6qx_6j/extern-cache",
+        "files": 0,
+        "logical_bytes": 0,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "/var/tmp/able-graal-array-bounds-cold-go6qx_6j/extern-cache2",
+        "files": 0,
+        "logical_bytes": 0,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "/var/tmp/able-graal-array-bounds-cold-go6qx_6j/tmp",
+        "files": 0,
+        "logical_bytes": 0,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "/var/tmp/able-graal-array-bounds-cold-go6qx_6j/tmp2",
+        "files": 0,
+        "logical_bytes": 0,
+        "allocated_bytes": 0
+      }
+    ],
+    "allocated_bytes_removed": 369352704,
+    "logical_bytes_removed": 357661103,
+    "fs_free_before_bytes": 169145397248,
+    "fs_free_after_bytes": 169145397248,
+    "fs_free_change_bytes": 0
+  },
+  "parent_sealed_files_verified": 12717,
+  "remaining": [
+    "Full normative v12 and general producer signature/owner/dependency graphs.",
+    "Current pipe baseline is 3.330562x native Go with clean timed JIT windows; rendezvous and the small Future/counter row remain open.",
+    "Prove actual element-loop and host marshalling costs before choosing another shared optimization; preserve aliases, partial writes, failure order and scheduler progress.",
+    "Native/free method specificity, annotation-path Future diagnostics, Go alias/qualified-call differences and canonical test-root discovery.",
+    "General void-union coercion, inferred/top-level propagation and nil/void Error implementations remain explicit questions."
+  ],
+  "full_v12_complete": false,
+  "application_target_complete": false
+}

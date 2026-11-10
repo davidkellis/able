@@ -1,0 +1,429 @@
+{
+  "schema": 1,
+  "sources": {
+    "build_sha256": "331a6571ab0527e8b14c2ed6785caf2ce04f5f70db90e373478f6d5ef15a086d",
+    "source1_sha256": "4182a1fde5e4b239f30efc44ab7f44981f59c91edf4d2b4c2dab42109e023f46",
+    "source2_sha256": "075ab24700a03bc4e344de98bda957c062e1801cf956a50059e0d15119097870",
+    "source1_adapter": "/var/tmp/able-graal-ensure-scratch-h0f5k3ts/phase1/bench_concurrency.py",
+    "source1_adapter_sha256": "530d9454d52de8544e67e4371850764a613cefa6fa69e9e61296de4fde957abf",
+    "build_adapter_sha256": "67f03ff924e77f7a2f97e673badbe52741e9611b78819a006335a54ccb5fe816"
+  },
+  "workspace": "/var/tmp/able-graal-ensure-scratch-h0f5k3ts",
+  "selected_compiler": "93053bd02a7467ddf7b36335b0f78e78a3f5bb2cbf6f00aa5d96395483d86b8b",
+  "validation": {
+    "compiler_sha256": "93053bd02a7467ddf7b36335b0f78e78a3f5bb2cbf6f00aa5d96395483d86b8b",
+    "source2_sha256": "075ab24700a03bc4e344de98bda957c062e1801cf956a50059e0d15119097870",
+    "source_files": 6120,
+    "jvm": {
+      "roots": 140,
+      "subtests": 93,
+      "skips": [],
+      "max_root_seconds": 16.72
+    },
+    "raw_jvm_corpus": {
+      "fixtures": 556,
+      "counts": {
+        "pass": 537,
+        "compile_error": 9,
+        "diagnostic_unverified": 10
+      },
+      "preceding_sources_oracles_statuses_preserved": 556
+    },
+    "strict_diagnostics": 10,
+    "retained_go_checker_ast_exec": {
+      "scope": "Unchanged interpreter/checker/parser/AST/fixture/kernel/canonical stdlib inputs. These are preceding results, not fresh runs.",
+      "parent": "/var/tmp/able-graal-self-iteration-profile-r_ke_2by/validation-complete.json",
+      "parent_sha256": "99ce8008121242d492d0084028741001e850da114f05631cdbbe5bb728f27494",
+      "units": {
+        "checker": {
+          "roots": 345,
+          "subtests": 221,
+          "max_root_seconds": 0.01,
+          "skips": [],
+          "scope": "all package roots"
+        },
+        "go": {
+          "roots": 424,
+          "subtests": 150,
+          "max_root_seconds": 7.84,
+          "skips": [],
+          "scope": "affected roots"
+        },
+        "jvm": {
+          "roots": 272,
+          "subtests": 274,
+          "max_root_seconds": 30.02,
+          "skips": [],
+          "scope": "affected roots"
+        }
+      },
+      "exec": {
+        "treewalker": {
+          "fixtures_per_harness": 556,
+          "explicit_passes": 1112,
+          "max_root_seconds": 14.09,
+          "typecheck": "strict"
+        },
+        "bytecode": {
+          "fixtures_per_harness": 556,
+          "explicit_passes": 1112,
+          "max_root_seconds": 13.22,
+          "typecheck": "strict"
+        }
+      },
+      "ast": {
+        "fixture_ids_per_mode": 183,
+        "scheduler_children_per_mode": 54,
+        "explicit_passes_per_mode": 237,
+        "typecheck": "warn (existing policy)"
+      }
+    },
+    "full_v12_complete": false,
+    "performance_target_complete": false
+  },
+  "actual_checks": {
+    "rows": [
+      {
+        "root": "TestEnsureRunsOnReturnAndPropagation",
+        "passed": true,
+        "exit": 0,
+        "seconds": 0.29,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestEnsureRunsOnlyForExitedJumpScopes",
+        "passed": true,
+        "exit": 0,
+        "seconds": 0.3,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestEnsureAwaitTemporariesPreserveCleanupAndReturn",
+        "passed": true,
+        "exit": 0,
+        "seconds": 0.29,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestRescuePreservesArgumentsArraysLoopsAndNestedHandlers",
+        "passed": true,
+        "exit": 0,
+        "seconds": 0.3,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestGeneratorStopReturnEnsureAndEscapedDriver",
+        "passed": true,
+        "exit": 0,
+        "seconds": 0.3,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestIteratorCleanupFailureAndCompletionContract",
+        "passed": true,
+        "exit": 0,
+        "seconds": 1.34,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestBareReturnPacksUnitOutcomesAndRunsCleanup",
+        "passed": true,
+        "exit": 0,
+        "seconds": 0.28,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestCanonicalReadAllCopiesChunksAndRaisesFailures",
+        "passed": true,
+        "exit": 0,
+        "seconds": 2.09,
+        "subtests": 0,
+        "skips": []
+      },
+      {
+        "root": "TestVoidCallableTransfersAndCleanup",
+        "passed": true,
+        "exit": 0,
+        "seconds": 0.3,
+        "subtests": 0,
+        "skips": []
+      }
+    ],
+    "compiler_sha256": "9b9c43059d1d6374cfaf8da4a65d2f5aadb17fa28890d88fcb60fba9ee306a8e",
+    "timing_transfers": false
+  },
+  "actual_sources_verified": 6120,
+  "changed_paths": [
+    "able/v12/graal/bench_concurrency.py",
+    "able/v12/graal/benchmarks/cleanup_direct/reference.go",
+    "able/v12/graal/benchmarks/concurrency/ensure_cleanup.able",
+    "able/v12/graal/benchmarks/concurrency/reference.go",
+    "able/v12/interpreters/go/cmd/ablegraal/lower_types.go"
+  ],
+  "selection": {
+    "selected": true,
+    "reason": "Replace construction of unreachable dummy Throwable instances with typed null; preserve actual caught exceptions and cleanup. 140 semantic roots and the stricter native-Go cleanup workload pass. No pipe gain or universal performance qualification is claimed.",
+    "pipe_paired_trial_over_base": [
+      1.0784747258685068,
+      1.0810706656705764,
+      0.8695341294054958,
+      0.984703712849936,
+      1.2077366963272733
+    ],
+    "pipe_paired_descriptive_95pct_interval": [
+      0.8880732764505467,
+      1.2005346955981688
+    ],
+    "cleanup_target_qualified": true,
+    "host_array_width_trial_selected": false,
+    "full_v12_complete": false,
+    "performance_target_complete": false
+  },
+  "performance": {
+    "direct_cleanup": {
+      "ratio_of_means": 0.12009580271841096,
+      "paired_cohort_ratios": [
+        0.11651139309541181,
+        0.12355829293439022,
+        0.11839935474101604,
+        0.11961467459933944,
+        0.12237920676291386
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.11651753355651683,
+        0.12366763529671172
+      ],
+      "all_timed_phases_jit_clean": true,
+      "target_qualified": true
+    },
+    "direct_mean_ns": {
+      "go": 1614.75585,
+      "trial": 193.9254
+    },
+    "direct_review_sha256": "75f37055e812668c632f57574067e3172b7b6cf5b349f71935b2af545ced5507",
+    "pipe": {
+      "base": {
+        "ratio_of_means": 1.6171884279570778,
+        "paired_cohort_ratios": [
+          1.5941755590146958,
+          1.614440946450264,
+          1.7509607485577872,
+          1.5555045577049407,
+          1.5708896452151238
+        ],
+        "paired_descriptive_95pct_interval": [
+          1.520255690608673,
+          1.7141328921684513
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": false
+      },
+      "trial": {
+        "ratio_of_means": 1.6833180325951116,
+        "paired_cohort_ratios": [
+          1.7192780489946478,
+          1.7453247486648225,
+          1.5225201301203908,
+          1.5317111133270525,
+          1.897221070406836
+        ],
+        "paired_descriptive_95pct_interval": [
+          1.4871489434766623,
+          1.8792731011288375
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": false
+      }
+    },
+    "pipe_mean_ns": {
+      "go": 100552.28345,
+      "base": 162611.9892,
+      "trial": 169261.47195
+    },
+    "pipe_review_sha256": "b26b288900ec2b322a78825b8d7f5a6284e32ae59de999ded90d1164164f2fc8",
+    "deferred_cleanup_unqualified": {
+      "base": {
+        "ratio_of_means": 379.63695409621295,
+        "paired_cohort_ratios": [
+          381.595175102565,
+          392.90865104173304,
+          394.48650200904643,
+          371.3938006925167,
+          360.9091695641766
+        ],
+        "paired_descriptive_95pct_interval": [
+          362.51080528239504,
+          398.00651408162
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": false
+      },
+      "trial": {
+        "ratio_of_means": 0.13231439557840893,
+        "paired_cohort_ratios": [
+          0.12841337043567644,
+          0.1419803929010644,
+          0.14710211288799235,
+          0.12767357470447296,
+          0.11886715538436483
+        ],
+        "paired_descriptive_95pct_interval": [
+          0.11853524976145717,
+          0.1470793927639712
+        ],
+        "all_timed_phases_jit_clean": false,
+        "target_qualified": false
+      }
+    },
+    "withheld_host_width": {
+      "candidate_compiler_sha256": "e81493c6104ba7ca92d38009251e5b2f32c191de8db6180ee99aa23cc36213d0",
+      "baseline_compiler_sha256": "8d4a93000f87105d3c8316ab165c49e422b26f6190a956856a7023d057189051",
+      "paired_trial_over_base": [
+        1.1915334452174775,
+        1.0147760935814778,
+        0.9535566399332307,
+        0.7832621710864113,
+        0.8110875536993392
+      ],
+      "ratio_of_means": 0.9490110688125959,
+      "paired_mean": 0.9508431807035873,
+      "paired_descriptive_95pct_interval": [
+        0.7452722023464768,
+        1.1564141590606978
+      ],
+      "all_windows_jit_clean": true,
+      "selected": false,
+      "trial_native_go_review": {
+        "ratio_of_means": 1.6942535335941045,
+        "paired_cohort_ratios": [
+          2.2001454592046836,
+          1.5680704463334856,
+          1.6803356198482815,
+          1.5235686220670426,
+          1.5289869264091294
+        ],
+        "paired_descriptive_95pct_interval": [
+          1.3444945213568968,
+          2.055948308188152
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": false
+      },
+      "baseline_native_go_review": {
+        "ratio_of_means": 1.7852832166793977,
+        "paired_cohort_ratios": [
+          1.8464823358803117,
+          1.545237867004977,
+          1.7621770427459251,
+          1.9451579283521392,
+          1.8851071249157738
+        ],
+        "paired_descriptive_95pct_interval": [
+          1.6037159743712541,
+          1.9899489451883965
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": false
+      },
+      "policy": "Select only when all five trial/baseline cohorts improve, the descriptive paired upper interval is below 1, and all ten JIT windows are clean. Native-Go <=1.02 qualification is independent. Every cohort remains.",
+      "changed_paths": [
+        "able/v12/interpreters/go/cmd/ablegraal/host_java_array_copy.go"
+      ],
+      "semantic_roots": 79,
+      "semantic_subtests": 55,
+      "max_root_seconds": 19.06
+    }
+  },
+  "resources": {
+    "peak_observed_bytes": 1296715776,
+    "oom_observed": false,
+    "selected_census_sha256": "8d40ca4b3dd4fc038d04daa71a9733cde77a566b304e05937e9400cc1a99834c",
+    "withheld_census_sha256": "8a92f506514c66c428d1a8e020d1f87193b5f71d4ef52f51afc85b90356ba33b"
+  },
+  "cleanup": {
+    "selected": {
+      "scope": "Only rebuildable caches owned by this workspace; sources, qualified artifacts and raw evidence retained",
+      "allocated_bytes_removed": 810315776,
+      "rows": [
+        {
+          "path": "/var/tmp/able-graal-ensure-scratch-h0f5k3ts/tmp",
+          "files_removed": 3664,
+          "allocated_bytes_removed": 327794688,
+          "recreated_empty": true
+        },
+        {
+          "path": "/var/tmp/able-graal-ensure-scratch-h0f5k3ts/go-cache",
+          "files_removed": 4155,
+          "allocated_bytes_removed": 482123776,
+          "recreated_empty": true
+        },
+        {
+          "path": "/var/tmp/able-graal-ensure-scratch-h0f5k3ts/runtime-cache",
+          "files_removed": 3,
+          "allocated_bytes_removed": 397312,
+          "recreated_empty": true
+        },
+        {
+          "path": "/var/tmp/able-graal-ensure-scratch-h0f5k3ts/extern-cache",
+          "files_removed": 0,
+          "allocated_bytes_removed": 0,
+          "recreated_empty": true
+        }
+      ]
+    },
+    "withheld": {
+      "scope": "Only rebuildable caches owned by this workspace; sources, qualified artifacts and raw evidence retained",
+      "allocated_bytes_removed": 294739968,
+      "rows": [
+        {
+          "path": "/var/tmp/able-graal-host-array-checks-zmex431o/tmp",
+          "files_removed": 171,
+          "allocated_bytes_removed": 19181568,
+          "recreated_empty": true
+        },
+        {
+          "path": "/var/tmp/able-graal-host-array-checks-zmex431o/go-cache",
+          "files_removed": 3239,
+          "allocated_bytes_removed": 275161088,
+          "recreated_empty": true
+        },
+        {
+          "path": "/var/tmp/able-graal-host-array-checks-zmex431o/runtime-cache",
+          "files_removed": 3,
+          "allocated_bytes_removed": 397312,
+          "recreated_empty": true
+        },
+        {
+          "path": "/var/tmp/able-graal-host-array-checks-zmex431o/extern-cache",
+          "files_removed": 0,
+          "allocated_bytes_removed": 0,
+          "recreated_empty": true
+        }
+      ]
+    },
+    "measurement": "Allocated cache-file sizes; no immediate physical free-space claim"
+  },
+  "wrapper": {
+    "exit": 1,
+    "failure_labels": [
+      "test_checked_artifacts_are_current",
+      "test_current_design_does_not_admit_a_prototype",
+      "test_three_family_reach_without_backend_does_not_admit"
+    ],
+    "matches_inherited_three_labels": true,
+    "command": [
+      "/home/david/sync/projects/able/run_all_tests.sh"
+    ],
+    "script_sha256": "50a5a3e45e3e62313d003ba3268f0598961228a2056e28638c087ea93d32beda",
+    "scope": "Original wrapper stops before Go suites on the existing budget/admission labels; targeted runtime and official fixture harness results are separate."
+  },
+  "full_v12_complete": false,
+  "performance_target_complete": false
+}

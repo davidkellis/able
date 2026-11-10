@@ -1,0 +1,504 @@
+{
+  "schema": 1,
+  "selected": true,
+  "source_manifest": "/var/tmp/able-graal-private-reserve-xzg77e90/source4.json",
+  "source_manifest_sha256": "1ac91a1507e35c503b77c41a70dbba8abb8dcc4472442e173f395580ff3c2c5b",
+  "source_inputs": 6073,
+  "actual_source_files": 6071,
+  "timed_source_manifest": "/var/tmp/able-graal-private-reserve-xzg77e90/source3.json",
+  "production_identity": "/var/tmp/able-graal-private-reserve-xzg77e90/source4-production-identity.json",
+  "compiler": "/var/tmp/able-graal-private-reserve-xzg77e90/compiler3",
+  "compiler_sha256": "42f964b2bd971c474870b783f278d344e1423d2f52ef9f7d6a5411fa3f2d9061",
+  "validation": {
+    "complete": true,
+    "units": {
+      "jvm": {
+        "roots": 154,
+        "subtests": 176,
+        "max_root_seconds": 25.57,
+        "skips": []
+      },
+      "go": {
+        "roots": 223,
+        "subtests": 66,
+        "max_root_seconds": 4.39,
+        "skips": []
+      }
+    },
+    "exec_fixture_modes": {
+      "treewalker": {
+        "fixtures_per_harness": 548,
+        "explicit_passes": 1096,
+        "max_root_seconds": 13.82
+      },
+      "bytecode": {
+        "fixtures_per_harness": 548,
+        "explicit_passes": 1096,
+        "max_root_seconds": 14.05
+      }
+    },
+    "ast_modes": {
+      "treewalker": {
+        "mode": "treewalker",
+        "fixture_count": 183,
+        "pass_nodes": 237,
+        "scheduler_child_passes": 54,
+        "typecheck_mode": "warn",
+        "max_root_seconds": 0.83
+      },
+      "bytecode": {
+        "mode": "bytecode",
+        "fixture_count": 183,
+        "pass_nodes": 237,
+        "scheduler_child_passes": 54,
+        "typecheck_mode": "warn",
+        "max_root_seconds": 0.84
+      }
+    },
+    "corpus_counts": {
+      "pass": 529,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "previous_547_source_oracle_status_unchanged": true,
+    "exact_strict_diagnostics": 10,
+    "identical_selected_compiler_rebuild": true,
+    "control_graphs_unchanged": true,
+    "full_v12_complete": false,
+    "application_target_complete": false
+  },
+  "actual_checks": {
+    "verified": true,
+    "roots": [
+      {
+        "root": "TestPrivateArrayReserveAllowsSingleCarrierPeerProgress",
+        "subtests": 0,
+        "seconds": 0.78
+      },
+      {
+        "root": "TestPrivateArrayReserveCanonicalKernelAndPipeReach",
+        "subtests": 0,
+        "seconds": 2.44
+      },
+      {
+        "root": "TestPrivateArrayReserveGrowthAndLaterCapture",
+        "subtests": 0,
+        "seconds": 0.52
+      },
+      {
+        "root": "TestPrivateArrayReserveGuardBoundsAndFallbackShapes",
+        "subtests": 0,
+        "seconds": 0.37
+      },
+      {
+        "root": "TestPrivateArrayReservePreservesNativeArgumentFailure",
+        "subtests": 0,
+        "seconds": 6.94
+      },
+      {
+        "root": "TestPrivateArrayReservePreservesSourcePush",
+        "subtests": 0,
+        "seconds": 0.31
+      },
+      {
+        "root": "TestPrivateArrayReservePrimitiveCarriers",
+        "subtests": 0,
+        "seconds": 0.32
+      },
+      {
+        "root": "TestPrivateArrayReservePriorAliasAndCaptureRemainObservable",
+        "subtests": 0,
+        "seconds": 0.31
+      },
+      {
+        "root": "TestPrivateArrayReserveRescueObservesWrittenPrefix",
+        "subtests": 0,
+        "seconds": 0.29
+      }
+    ],
+    "fixtures": [
+      {
+        "mode": "treewalker",
+        "passes": [
+          "TestExecFixtureParity/06_19_private_array_construction",
+          "TestExecFixtures/06_19_private_array_construction"
+        ]
+      },
+      {
+        "mode": "bytecode",
+        "passes": [
+          "TestExecFixtureParity/06_19_private_array_construction",
+          "TestExecFixtures/06_19_private_array_construction"
+        ]
+      }
+    ],
+    "wrapper_exit": 1,
+    "wrapper_failures": [
+      [
+        "test_checked_artifacts_are_current",
+        "__main__.BytecodeNativeHotTierBudgetTests.test_checked_artifacts_are_current"
+      ],
+      [
+        "test_current_design_does_not_admit_a_prototype",
+        "__main__.BytecodeNativeHotTierBudgetTests.test_current_design_does_not_admit_a_prototype"
+      ],
+      [
+        "test_three_family_reach_without_backend_does_not_admit",
+        "__main__.BytecodeNativeHotTierBudgetTests.test_three_family_reach_without_backend_does_not_admit"
+      ]
+    ],
+    "wrapper_matches_preceding_three_labels": true,
+    "actual_inputs_verified": 6071
+  },
+  "performance": {
+    "workload": "pipe_stream",
+    "source": "/var/tmp/able-graal-private-reserve-xzg77e90/source3.json",
+    "source_sha256": "29ce51f6fd43328b3b08b0147051cbb6613e2259f2ee3e3e94b6a599cfd116a5",
+    "compiler_sha256": {
+      "base": "dc4483c6dfad3d08b84916a51a2a8a5893039e37007be8eb4edcf2af9bbb60d5",
+      "trial": "42f964b2bd971c474870b783f278d344e1423d2f52ef9f7d6a5411fa3f2d9061"
+    },
+    "mean_ns": {
+      "go": 102482.88220000001,
+      "base": 199502.50165,
+      "trial": 166042.0437
+    },
+    "cohort_means": {
+      "go": {
+        "0": 101481.017,
+        "1": 104076.43375,
+        "2": 104245.33075,
+        "3": 101600.01875,
+        "4": 101011.61075
+      },
+      "base": {
+        "0": 195330.4435,
+        "1": 201430.861,
+        "2": 196728.22725,
+        "3": 207476.52975,
+        "4": 196546.44675
+      },
+      "trial": {
+        "0": 172327.9555,
+        "1": 172008.02425,
+        "2": 178189.0745,
+        "3": 153786.00575,
+        "4": 153899.1585
+      }
+    },
+    "reviews": {
+      "base": {
+        "ratio_of_means": 1.9466909728461947,
+        "paired_cohort_ratios": [
+          1.9247978516021373,
+          1.9354127898334141,
+          1.887165840758772,
+          2.042091451385682,
+          1.9457807403590976
+        ],
+        "paired_descriptive_95pct_interval": [
+          1.875583412710502,
+          2.0185160568651392
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": false
+      },
+      "trial": {
+        "ratio_of_means": 1.6201929545264095,
+        "paired_cohort_ratios": [
+          1.698129961586806,
+          1.6527086685462067,
+          1.7093242758980838,
+          1.5136415095395837,
+          1.5235788970922828
+        ],
+        "paired_descriptive_95pct_interval": [
+          1.5020741267122837,
+          1.7368791983529013
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": false
+      }
+    },
+    "checksums": {
+      "warmup": 3200500,
+      "sample": 60000
+    },
+    "phase_reviews": [
+      {
+        "label": "base",
+        "cohort": 0,
+        "start": 70.530048456,
+        "end": 71.356577032,
+        "margin": 0.002,
+        "events_and_spans": [],
+        "active_workload_methods": [
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program run (J)J"
+        ],
+        "mean_ns": 195330.4435,
+        "first_half_ns": 194236.608,
+        "second_half_ns": 196424.279
+      },
+      {
+        "label": "trial",
+        "cohort": 0,
+        "start": 62.713990222999996,
+        "end": 63.445251223,
+        "margin": 0.002,
+        "events_and_spans": [],
+        "active_workload_methods": [
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program run (J)J"
+        ],
+        "mean_ns": 172327.9555,
+        "first_half_ns": 172561.2665,
+        "second_half_ns": 172094.6445
+      },
+      {
+        "label": "trial",
+        "cohort": 1,
+        "start": 64.717159218,
+        "end": 65.448015,
+        "margin": 0.002,
+        "events_and_spans": [],
+        "active_workload_methods": [
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program run (J)J"
+        ],
+        "mean_ns": 172008.02425,
+        "first_half_ns": 172108.7805,
+        "second_half_ns": 171907.268
+      },
+      {
+        "label": "base",
+        "cohort": 1,
+        "start": 72.061899432,
+        "end": 72.91074386800001,
+        "margin": 0.002,
+        "events_and_spans": [],
+        "active_workload_methods": [
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program run (J)J"
+        ],
+        "mean_ns": 201430.861,
+        "first_half_ns": 201853.0625,
+        "second_half_ns": 201008.6595
+      },
+      {
+        "label": "base",
+        "cohort": 2,
+        "start": 72.969934437,
+        "end": 73.800440822,
+        "margin": 0.002,
+        "events_and_spans": [],
+        "active_workload_methods": [
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program run (J)J"
+        ],
+        "mean_ns": 196728.22725,
+        "first_half_ns": 200639.893,
+        "second_half_ns": 192816.5615
+      },
+      {
+        "label": "trial",
+        "cohort": 2,
+        "start": 64.169934123,
+        "end": 64.926797508,
+        "margin": 0.002,
+        "events_and_spans": [],
+        "active_workload_methods": [
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program run (J)J"
+        ],
+        "mean_ns": 178189.0745,
+        "first_half_ns": 177701.874,
+        "second_half_ns": 178676.275
+      },
+      {
+        "label": "trial",
+        "cohort": 3,
+        "start": 57.705183334999994,
+        "end": 58.361390652,
+        "margin": 0.002,
+        "events_and_spans": [],
+        "active_workload_methods": [
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program run (J)J"
+        ],
+        "mean_ns": 153786.00575,
+        "first_half_ns": 154722.173,
+        "second_half_ns": 152849.8385
+      },
+      {
+        "label": "base",
+        "cohort": 3,
+        "start": 76.018835025,
+        "end": 76.893163834,
+        "margin": 0.002,
+        "events_and_spans": [],
+        "active_workload_methods": [
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program run (J)J"
+        ],
+        "mean_ns": 207476.52975,
+        "first_half_ns": 207642.1195,
+        "second_half_ns": 207310.94
+      },
+      {
+        "label": "base",
+        "cohort": 4,
+        "start": 73.20768494699999,
+        "end": 74.037406982,
+        "margin": 0.002,
+        "events_and_spans": [],
+        "active_workload_methods": [
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program run (J)J"
+        ],
+        "mean_ns": 196546.44675,
+        "first_half_ns": 198892.6695,
+        "second_half_ns": 194200.224
+      },
+      {
+        "label": "trial",
+        "cohort": 4,
+        "start": 55.977887662,
+        "end": 56.635204152,
+        "margin": 0.002,
+        "events_and_spans": [],
+        "active_workload_methods": [
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+          "able.prog.Program run (J)J"
+        ],
+        "mean_ns": 153899.1585,
+        "first_half_ns": 153871.6385,
+        "second_half_ns": 153926.6785
+      }
+    ],
+    "relative_trial_to_base": 0.8322805094008204,
+    "native_go_baseline": "Handwritten native Go: allocate/fill bytes, open an OS pipe, spawn a goroutine writer, read all bytes through EOF, close/join, then sum the complete payload. Ordinary go build with GOFLAGS unset.",
+    "warmups_by_implementation": {
+      "go": 100,
+      "trial": 320000,
+      "base": 320000
+    },
+    "all_cohorts_retained": true,
+    "full_v12_complete": false,
+    "application_target_complete": false,
+    "benchmark_java_execution": {
+      "path": "/home/david/.sdkman/candidates/java/25.0.4-graal/bin/java",
+      "flags": [
+        "-Xbatch",
+        "-XX:ActiveProcessorCount=1",
+        "-Xms128m",
+        "-Xmx512m"
+      ],
+      "limit": "All processes stay in the verified 3 GiB/zero swap cgroup; compile/test Java wrappers do not wrap benchmark Java. Actual execution uses the SDK binary and explicit flags shown in its progress commands."
+    }
+  },
+  "effect": {
+    "trial_over_base_ratio_of_means": 0.8322805094008204,
+    "elapsed_reduction": 0.16771949059917957,
+    "paired_cohort_ratios": [
+      0.8822380803123504,
+      0.8539308395747759,
+      0.9057626197869375,
+      0.7412212163723064,
+      0.7830167425807203
+    ],
+    "paired_ratio_mean": 0.8332338997254181,
+    "paired_descriptive_95pct_interval": [
+      0.7474819980633329,
+      0.9189858013875032
+    ],
+    "all_timed_phases_clean": true,
+    "all_cohorts_retained": true
+  },
+  "resources": {
+    "reports": 88,
+    "peak_observed_bytes": 1421389824,
+    "no_observed_oom": true,
+    "missing_final_event_samples": 4,
+    "scope": "Verified 3 GiB maximum /2 GiB high /zero swap /128 pids, original shared serialization lock and 8 GiB host reserve. No claim about unrelated host processes or absent final samples."
+  },
+  "cleanup": {
+    "verified_owned_paths": true,
+    "removed": [
+      {
+        "path": "/var/tmp/able-graal-private-reserve-xzg77e90/tmp",
+        "files": 3745,
+        "logical_bytes": 324952199,
+        "allocated_bytes": 337121280
+      },
+      {
+        "path": "/var/tmp/able-graal-private-reserve-xzg77e90/go-cache",
+        "files": 4952,
+        "logical_bytes": 927126536,
+        "allocated_bytes": 945025024
+      },
+      {
+        "path": "/var/tmp/able-graal-private-reserve-xzg77e90/runtime-cache",
+        "files": 3,
+        "logical_bytes": 389175,
+        "allocated_bytes": 397312
+      },
+      {
+        "path": "/var/tmp/able-graal-private-reserve-xzg77e90/extern-cache",
+        "files": 80,
+        "logical_bytes": 57675672,
+        "allocated_bytes": 57888768
+      }
+    ],
+    "removed_logical_bytes": 1310143582,
+    "removed_allocated_bytes": 1340432384,
+    "observed_immediate_filesystem_free_delta": 13729792,
+    "scope": "Only this session workspace rebuildable caches/tmp. Source snapshots, binaries, diagnostic JARs, failed logs, raw application controls and all preceding evidence remain retained. Filesystem free delta is separate from removed allocated bytes."
+  },
+  "diagnostics": {
+    "profile": "/var/tmp/able-graal-private-reserve-xzg77e90/profile-pipe3.json",
+    "details": "/var/tmp/able-graal-private-reserve-xzg77e90/profile-details4.json",
+    "callers": "/var/tmp/able-graal-private-reserve-xzg77e90/profile-callers4.json",
+    "actual_argument_replay": "/var/tmp/able-graal-private-reserve-xzg77e90/argument-capture4.json",
+    "scope": "Unranked diagnostic; sampled frame/allocation weights do not establish elapsed cost or native code behavior."
+  },
+  "full_v12_complete": false,
+  "application_target_complete": false,
+  "remaining_questions": [
+    "General coercion into unions containing void",
+    "Inferred/top-level propagation",
+    "User nil/void Error implementations"
+  ],
+  "audit_pointer": "/var/tmp/able-graal-private-reserve-xzg77e90/audit-location4.json"
+}

@@ -1,0 +1,410 @@
+{
+  "compiler": "/var/tmp/able-graal-scoped-owners-t4_zry9h/compiler12",
+  "compiler_sha256": "275c03517b69e1102247e83ff50a7ca60fbf165f7bd30fc49fea4e780fa08a5a",
+  "source_manifest": "/var/tmp/able-graal-scoped-owners-t4_zry9h/source6.json",
+  "source_manifest_sha256": "77e09ce205a8bb78fe19158f97a22f9eb2e14ec0c04d65666db0a7cdd6a635c0",
+  "frozen_inputs": 5822,
+  "spec_sha256": "085e97b23d2e430f5f08d0a393e18027b4f29dee942c7807e86269ea0232402f",
+  "jvm": {
+    "root_counts": {
+      "pass": 1442
+    },
+    "terminal_counts": {
+      "pass": 3583,
+      "skip": 2
+    },
+    "max_terminal_seconds": 14.68
+  },
+  "go_modes": {
+    "go_tree": {
+      "root_counts": {
+        "pass": 1692,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3384,
+        "skip": 3
+      },
+      "max_terminal_seconds": 14.46,
+      "validation_policy": "Complete unchanged Go production and previous fixture lanes reused; new fixture run in both checked fixture/parity harnesses"
+    },
+    "go_bytecode": {
+      "root_counts": {
+        "pass": 1692,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3384,
+        "skip": 3
+      },
+      "max_terminal_seconds": 15.68,
+      "validation_policy": "Complete unchanged Go production and previous fixture lanes reused; new fixture run in both checked fixture/parity harnesses"
+    }
+  },
+  "frontends": {
+    "terminal_counts": {
+      "pass": 835,
+      "skip": 1
+    },
+    "validation_policy": "Complete preceding frontend lane reused; production and previous fixture inputs unchanged; new source checked by both strict Go fixture harnesses"
+  },
+  "corpus": {
+    "previous_entries": 522,
+    "all_previous_sources_oracles_statuses_preserved": true,
+    "counts": {
+      "pass": 504,
+      "diagnostic_unverified": 10,
+      "compile_error": 9
+    },
+    "added": [
+      "exec/13_44_kernel_nullable_array_gaps"
+    ],
+    "max_fixture_compile_and_two_runs_seconds": 26.694222715013893,
+    "full_spec_conformance_established": false
+  },
+  "strict_negative_diagnostics": 10,
+  "cold_build_identical": true,
+  "scoped_vet_pass": true,
+  "existing_wrapper_fingerprint_failures": 3,
+  "performance": {
+    "qualified": 29,
+    "total": 29,
+    "rows": [
+      {
+        "scope": "uncontextualized_results",
+        "ratio_of_means": 0.2058342172982821,
+        "paired_descriptive_95pct_t_interval": [
+          0.1999422771049839,
+          0.21174520480904896
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "eager_operator_returns",
+        "ratio_of_means": 0.07674151904290098,
+        "paired_descriptive_95pct_t_interval": [
+          0.07430061472935176,
+          0.07923818526466603
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "call_operand_returns",
+        "ratio_of_means": 0.07930149906112419,
+        "paired_descriptive_95pct_t_interval": [
+          0.07858818388713355,
+          0.08002041094573271
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "open_callable_spawn",
+        "ratio_of_means": 0.055509336527907335,
+        "paired_descriptive_95pct_t_interval": [
+          0.052057072057534425,
+          0.05902838239520101
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "foreign_provider",
+        "ratio_of_means": 0.20256969745603912,
+        "paired_descriptive_95pct_t_interval": [
+          0.1962342102381678,
+          0.20924714114387136
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "foreign_mixed",
+        "ratio_of_means": 0.16639812543018462,
+        "paired_descriptive_95pct_t_interval": [
+          0.16494965701234487,
+          0.16785967814855052
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "dynamic_generic_exports",
+        "ratio_of_means": 0.20580167006672803,
+        "paired_descriptive_95pct_t_interval": [
+          0.20249236926241404,
+          0.20917105248899864
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "dynamic_generic_open",
+        "ratio_of_means": 0.22613979226467906,
+        "paired_descriptive_95pct_t_interval": [
+          0.21282115610525518,
+          0.2394529439096407
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "imported_spawn_call",
+        "ratio_of_means": 0.0006423397032693963,
+        "paired_descriptive_95pct_t_interval": [
+          0.0006208066149870078,
+          0.0006648500124643448
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "imported_spawn_generic",
+        "ratio_of_means": 0.1433805728048943,
+        "paired_descriptive_95pct_t_interval": [
+          0.1404806128352682,
+          0.14629282367195173
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "imported_spawn_open",
+        "ratio_of_means": 0.15426463516984648,
+        "paired_descriptive_95pct_t_interval": [
+          0.13091131129800337,
+          0.17770834189826623
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "dynamic_concrete_overloads",
+        "ratio_of_means": 0.2101464658922311,
+        "paired_descriptive_95pct_t_interval": [
+          0.20218578883651175,
+          0.21811671646968164
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "dynamic_concrete_open",
+        "ratio_of_means": 0.21540696008260463,
+        "paired_descriptive_95pct_t_interval": [
+          0.21079188104444968,
+          0.22013867021003347
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "dynamic_concrete_spawn",
+        "ratio_of_means": 0.0006441543594241296,
+        "paired_descriptive_95pct_t_interval": [
+          0.0006123196522164907,
+          0.0006763596903882239
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "retained_generic_call",
+        "ratio_of_means": 0.2186249754846953,
+        "paired_descriptive_95pct_t_interval": [
+          0.21412162310085622,
+          0.22320934425276004
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "retained_overloaded_call",
+        "ratio_of_means": 0.22075884453767383,
+        "paired_descriptive_95pct_t_interval": [
+          0.2181111653147148,
+          0.223442918164573
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "retained_spawn_call",
+        "ratio_of_means": 0.0006664984705477307,
+        "paired_descriptive_95pct_t_interval": [
+          0.0006478767954841821,
+          0.0006854027699112364
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "generic_member_spawn",
+        "ratio_of_means": 0.006151551452665337,
+        "paired_descriptive_95pct_t_interval": [
+          0.006008166536818055,
+          0.006296429956727735
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "generic_member_typed",
+        "ratio_of_means": 0.005269611061758454,
+        "paired_descriptive_95pct_t_interval": [
+          0.0039214764219110635,
+          0.00738158292628676
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "generic_member_worker",
+        "ratio_of_means": 0.1518697115156591,
+        "paired_descriptive_95pct_t_interval": [
+          0.12526084874952706,
+          0.17889364695050244
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "dynamic_method_call",
+        "ratio_of_means": 0.21836347189639388,
+        "paired_descriptive_95pct_t_interval": [
+          0.21351029744967542,
+          0.2232806946757348
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "dynamic_method_bound",
+        "ratio_of_means": 0.20518488242333408,
+        "paired_descriptive_95pct_t_interval": [
+          0.20291259294493924,
+          0.20748352449552937
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "dynamic_method_worker",
+        "ratio_of_means": 0.22874958119561598,
+        "paired_descriptive_95pct_t_interval": [
+          0.2065377520263783,
+          0.25215535816656937
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "dynamic_array_call",
+        "ratio_of_means": 0.7931796771009099,
+        "paired_descriptive_95pct_t_interval": [
+          0.7769333115032616,
+          0.8096057986229624
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "dynamic_array_bound",
+        "ratio_of_means": 0.785440961864526,
+        "paired_descriptive_95pct_t_interval": [
+          0.7421788883014391,
+          0.8290056514196327
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "definition_factory",
+        "ratio_of_means": 0.1209845139527773,
+        "paired_descriptive_95pct_t_interval": [
+          0.11903086619449658,
+          0.12296148337616376
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "canonical_array_completion",
+        "ratio_of_means": 0.09534428275720412,
+        "paired_descriptive_95pct_t_interval": [
+          0.08433543758787693,
+          0.10628081196943248
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "scoped_generic_call",
+        "ratio_of_means": 0.6462978359862837,
+        "paired_descriptive_95pct_t_interval": [
+          0.6374409910046054,
+          0.6552713194393841
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      },
+      {
+        "scope": "scoped_generic_bound",
+        "ratio_of_means": 0.6659827725779769,
+        "paired_descriptive_95pct_t_interval": [
+          0.6549519075257626,
+          0.6772170963750157
+        ],
+        "all_timed_phases_jit_clean": true,
+        "target_qualified": true
+      }
+    ]
+  },
+  "memory": {
+    "max_bytes": 3221225472,
+    "high_bytes": 2147483648,
+    "swap_bytes": 0,
+    "host_reserve_bytes": 8589934592,
+    "max_peak_observed_bytes": 2148417536,
+    "no_oom_observed": true,
+    "unsampled_short_scopes": [
+      "format11-resources.json",
+      "freeze1-resources.json",
+      "freeze2-resources.json",
+      "freeze3-resources.json",
+      "freeze4-resources.json",
+      "freeze5-resources.json",
+      "freeze6-resources.json",
+      "graal-options1-resources.json",
+      "open-settling5-resources.json",
+      "original-images5-resources.json",
+      "strict-diagnostics2-resources.json",
+      "strict-diagnostics5-resources.json",
+      "summarize-tests2-resources.json",
+      "summarize-tests5-resources.json"
+    ]
+  },
+  "previous_frozen_workspaces_verified": 16,
+  "cleanup": {
+    "manifest": "/var/tmp/able-graal-scoped-owners-t4_zry9h/cleanup5.json",
+    "manifest_sha256": "bf8493a5650d57a68ad429aee072939ff03739d09a8732e95b89a946a88d5304",
+    "reclaimed_logical_bytes": 17093170168,
+    "reclaimed_allocated_file_bytes": 17376751616,
+    "raw_archives": 90,
+    "compressed_reports": 1138,
+    "policy": "Session-owned rebuildable caches removed; raw files individually verified before archive/compression removal; no shared/global caches or frozen evidence modified."
+  },
+  "full_spec_conformance_established": false,
+  "universal_warmed_target_established": false,
+  "remaining": [
+    "Opaque polymorphic schemes and lexical generic callable captures",
+    "Additional foreign executable/constructor graphs and normative acceptance",
+    "Bounds and nullable-parameter omission alignment",
+    "Broader concurrent/IO/application performance",
+    "Existing void-union, inferred propagation and nil/void/Error questions"
+  ],
+  "evidence_workspace": "/var/tmp/able-graal-scoped-owners-t4_zry9h",
+  "design": "v12/design/graalvm-scoped-generic-members.md"
+}

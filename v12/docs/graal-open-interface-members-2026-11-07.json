@@ -1,0 +1,1940 @@
+{
+  "date": "2026-11-07",
+  "increment": "Producer-owned nongeneric open interface members",
+  "workspace": "/var/tmp/able-graal-open-interface-ouwpjhgk",
+  "compiler": "/var/tmp/able-graal-open-interface-ouwpjhgk/compiler1",
+  "compiler_sha256": "a43a210d5c857f538a81e291812dfe5062f5b085bbd384e7810b9dcfc009c73e",
+  "source": "/var/tmp/able-graal-open-interface-ouwpjhgk/source1.json",
+  "source_sha256": "a9614b4fddf01cac9f70bb84fc5c30720bd406f76b84bc3f9544ab13a2bf55a4",
+  "source_inputs": 5947,
+  "metadata_version": 6,
+  "proof_request_version": 5,
+  "jvm": {
+    "roots": 1535,
+    "pass_events": 4006,
+    "leaf_passes": 3729,
+    "skips": [
+      "TestMatchesGoCompiler/error",
+      "TestMatchesGoCompiler/patternmiss"
+    ],
+    "max_test_seconds": 14.45,
+    "all_pass": true
+  },
+  "go": {
+    "fresh_strict_fixture_runs": {
+      "treewalker": {
+        "roots": 2,
+        "pass_events": 1060,
+        "leaf_passes": 1058,
+        "skips": [],
+        "max_test_seconds": 13.17,
+        "all_pass": true
+      },
+      "bytecode": {
+        "roots": 2,
+        "pass_events": 1060,
+        "leaf_passes": 1058,
+        "skips": [],
+        "max_test_seconds": 13.22,
+        "all_pass": true
+      }
+    },
+    "unchanged_unit_baseline": {
+      "path": "/home/david/sync/projects/able/v12/docs/graal-captured-implementation-dictionaries-2026-11-07.json",
+      "sha256": "5b7768b788d2e195869b79edf1b72c180d9181cbfc96c20bfdbc70b63b7be127",
+      "roots_each_mode": 1701,
+      "note": "The Go runtime/checker/parser/stdlib semantic inputs are unchanged; all shared exec and parity fixtures are freshly replayed in both strict modes."
+    }
+  },
+  "frontends_unchanged_from": "/home/david/sync/projects/able/v12/docs/graal-captured-implementation-dictionaries-2026-11-07.json",
+  "exec_fixtures": 529,
+  "all_go_exec_and_parity_modes_pass": true,
+  "corpus_counts": {
+    "pass": 510,
+    "diagnostic_unverified": 10,
+    "compile_error": 9
+  },
+  "corpus_unqualified": [
+    {
+      "fixture": "exec/04_01_hkt_static_boundary_diag",
+      "status": "diagnostic_unverified",
+      "stderr": "exec_04_01_hkt_static_boundary_diag.exec_04_01_hkt_static_boundary_diag:4: field values: type _ is not lowered yet\n"
+    },
+    {
+      "fixture": "exec/04_03_type_expression_arity_diag",
+      "status": "diagnostic_unverified",
+      "stderr": "exec_04_03_type_expression_arity_diag.exec_04_03_type_expression_arity_diag:6: main must be public, non-generic, and take no parameters\n"
+    },
+    {
+      "fixture": "exec/04_03_type_expression_associativity_diag",
+      "status": "diagnostic_unverified",
+      "stderr": "exec_04_03_type_expression_associativity_diag.exec_04_03_type_expression_associativity_diag:6: main must be public, non-generic, and take no parameters\n"
+    },
+    {
+      "fixture": "exec/04_05_02_struct_named_update_mutation_diag",
+      "status": "diagnostic_unverified",
+      "stderr": "v12/fixtures/exec/04_05_02_struct_named_update_mutation_diag/main.able:10: functional update source must be same struct type\n"
+    },
+    {
+      "fixture": "exec/06_01_literals_explicit_suffix_mismatch_diag",
+      "status": "diagnostic_unverified",
+      "stderr": "wrote /var/tmp/able-graal-open-interface-ouwpjhgk/conformance-tmp1/able-graal-conformance-6qjph3bs/06_01_literals_explicit_suffix_mismatch_diag.jar\n"
+    },
+    {
+      "fixture": "exec/06_01_literals_numeric_contextual_diag",
+      "status": "diagnostic_unverified",
+      "stderr": "v12/fixtures/exec/06_01_literals_numeric_contextual_diag/main.able:6: literal 300 does not fit in u8\n"
+    },
+    {
+      "fixture": "exec/07_07_overload_resolution_runtime",
+      "status": "compile_error",
+      "stderr": "v12/fixtures/exec/07_07_overload_resolution_runtime/main.able:33: Ambiguous overload for collide\n"
+    },
+    {
+      "fixture": "exec/07_11_invariant_type_arguments_diag",
+      "status": "diagnostic_unverified",
+      "stderr": "v12/fixtures/exec/07_11_invariant_type_arguments_diag/main.able:7: value does not match Lable/prog/Array_i32; (got Lable/prog/Array_i8;)\n"
+    },
+    {
+      "fixture": "exec/07_12_callable_signature_diag",
+      "status": "diagnostic_unverified",
+      "stderr": "v12/fixtures/exec/07_12_callable_signature_diag/main.able:8: value does not match Lable/prog/Fn1_i32_i32; (got Lable/prog/Fn1_i8_i8;)\n"
+    },
+    {
+      "fixture": "exec/07_15_local_lambda_conflicting_constraints_diag",
+      "status": "diagnostic_unverified",
+      "stderr": "07_15_local_lambda_conflicting_constraints_diag.exec_07_15_local_lambda_conflicting_constraints_diag:9: typechecker: local lambda 'callback' has conflicting callable constraints fn(i32) -> i32 and fn(i64) -> i64\n"
+    },
+    {
+      "fixture": "exec/09_05_method_set_generics_where",
+      "status": "compile_error",
+      "stderr": "Z does not implement able/prog/I_Show\n"
+    },
+    {
+      "fixture": "exec/10_17_interface_overload_dispatch",
+      "status": "compile_error",
+      "stderr": "10_17_interface_overload_dispatch.exec_10_17_interface_overload_dispatch:5: duplicate method format\n"
+    },
+    {
+      "fixture": "exec/11_01_return_statement_type_enforcement",
+      "status": "compile_error",
+      "stderr": "v12/fixtures/exec/11_01_return_statement_type_enforcement/main.able:17: return needs a value\n"
+    },
+    {
+      "fixture": "exec/11_01_return_statement_typecheck_diag",
+      "status": "diagnostic_unverified",
+      "stderr": "v12/fixtures/exec/11_01_return_statement_typecheck_diag/main.able:7: return needs a value\n"
+    },
+    {
+      "fixture": "exec/12_05_concurrency_channel_ping_pong",
+      "status": "compile_error",
+      "stderr": "v12/fixtures/exec/12_05_concurrency_channel_ping_pong/main.able:23: this method call is not lowered yet\n"
+    },
+    {
+      "fixture": "exec/12_06_await_fairness_cancellation",
+      "status": "compile_error",
+      "stderr": "v12/fixtures/exec/12_06_await_fairness_cancellation/main.able:15: value does not match J (got i64)\n"
+    },
+    {
+      "fixture": "exec/12_08_blocking_io_concurrency",
+      "status": "compile_error",
+      "stderr": "v12/fixtures/exec/12_08_blocking_io_concurrency/main.able:78: unknown function pipe_reader\n"
+    },
+    {
+      "fixture": "exec/14_02_hash_eq_float",
+      "status": "compile_error",
+      "stderr": "type K is not lowered yet\n"
+    },
+    {
+      "fixture": "exec/16_01_host_interop_inline_extern",
+      "status": "compile_error",
+      "stderr": "v12/fixtures/exec/16_01_host_interop_inline_extern/main.able:8: unknown function now_nanos\n"
+    }
+  ],
+  "strict_diagnostics": 10,
+  "wrapper_existing_failures": [
+    "test_checked_artifacts_are_current (__main__.BytecodeNativeHotTierBudgetTests.test_checked_artifacts_are_current)",
+    "test_current_design_does_not_admit_a_prototype (__main__.BytecodeNativeHotTierBudgetTests.test_current_design_does_not_admit_a_prototype)",
+    "test_three_family_reach_without_backend_does_not_admit (__main__.BytecodeNativeHotTierBudgetTests.test_three_family_reach_without_backend_does_not_admit)"
+  ],
+  "byte_identical_cold_build": true,
+  "performance": [
+    {
+      "name": "scoped_generic_bound",
+      "workload": "scoped_generic_bound",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/scoped_generic_bound",
+      "mean_ns": {
+        "go": 37537.13878,
+        "trial": 19278.60396
+      },
+      "ratio": 0.5135874652830958,
+      "paired_cohort_ratios": [
+        0.49416645976372287,
+        0.49619446248756616,
+        0.5005659907281046,
+        0.539392013388176,
+        0.5395662976170709
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.4849285658527733,
+        0.5430255237410829
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "polymorphic_field",
+      "workload": "polymorphic_field",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/polymorphic_field",
+      "mean_ns": {
+        "go": 1174575.2222,
+        "trial": 443511.8422
+      },
+      "ratio": 0.3775933919066457,
+      "paired_cohort_ratios": [
+        0.37275993247266215,
+        0.3788991959264399,
+        0.3804682493150548,
+        0.3795388138303636,
+        0.37639780500033576
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.37375841392230763,
+        0.38146718469563484
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "polymorphic_profile",
+      "workload": "polymorphic_profile",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/polymorphic_profile",
+      "mean_ns": {
+        "go": 1442016.4436,
+        "trial": 35722.4632
+      },
+      "ratio": 0.024772576872160158,
+      "paired_cohort_ratios": [
+        0.024249595458485693,
+        0.024165951598636583,
+        0.025475172844323612,
+        0.024382950987203764,
+        0.02558424091055846
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.02390558363342873,
+        0.025637581086254514
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "uncontextualized_results",
+      "workload": "uncontextualized_results",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/uncontextualized_results",
+      "mean_ns": {
+        "go": 46281.762,
+        "trial": 9238.3104
+      },
+      "ratio": 0.1996101704165887,
+      "paired_cohort_ratios": [
+        0.19936580754540928,
+        0.201652154769141,
+        0.1900710223725836,
+        0.2045885343116912,
+        0.20304125767923095
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.19261926516596878,
+        0.20686824550525362
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "eager_operator_returns",
+      "workload": "eager_operator_returns",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/eager_operator_returns",
+      "mean_ns": {
+        "go": 46952.5576,
+        "trial": 3939.9234
+      },
+      "ratio": 0.08391286015908109,
+      "paired_cohort_ratios": [
+        0.07405420387403111,
+        0.10887926030609214,
+        0.07361223754515556,
+        0.07979782824841462,
+        0.08241787758558612
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.06569837810540752,
+        0.10180618491830432
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "call_operand_returns",
+      "workload": "call_operand_returns",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/call_operand_returns",
+      "mean_ns": {
+        "go": 44810.1834,
+        "trial": 3544.204
+      },
+      "ratio": 0.07909371779094301,
+      "paired_cohort_ratios": [
+        0.07808469007207872,
+        0.07972278092593008,
+        0.07965409030265798,
+        0.07949688235221382,
+        0.07853263395107453
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.07817629979620067,
+        0.08002013124538138
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "open_callable_spawn",
+      "workload": "open_callable_spawn",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/open_callable_spawn",
+      "mean_ns": {
+        "go": 37141.5226,
+        "trial": 2020.4388
+      },
+      "ratio": 0.0543983837646979,
+      "paired_cohort_ratios": [
+        0.05041151265357958,
+        0.053418739077320664,
+        0.055688488716603604,
+        0.059160026357128824,
+        0.05365360732744264
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.05045626696222677,
+        0.058476682690603354
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "foreign_provider",
+      "workload": "uncontextualized_results",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/foreign_provider",
+      "mean_ns": {
+        "go": 44961.1592,
+        "trial": 9306.8962
+      },
+      "ratio": 0.2069985820116488,
+      "paired_cohort_ratios": [
+        0.20483932807109073,
+        0.2057902598434507,
+        0.20628622566117255,
+        0.21369919013230268,
+        0.20437333958973553
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.20225246833420135,
+        0.21174286898489952
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "foreign_mixed",
+      "workload": "uncontextualized_results",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/foreign_mixed",
+      "mean_ns": {
+        "go": 57376.6062,
+        "trial": 9574.027
+      },
+      "ratio": 0.16686290169598772,
+      "paired_cohort_ratios": [
+        0.17222901607791444,
+        0.17231455343431232,
+        0.15658230952247915,
+        0.16672438768937675,
+        0.16674405635932438
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.15896291001427398,
+        0.17487481921908882
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_generic_exports",
+      "workload": "dynamic_generic_exports",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/dynamic_generic_exports",
+      "mean_ns": {
+        "go": 45008.8268,
+        "trial": 9238.4964
+      },
+      "ratio": 0.20525965808999935,
+      "paired_cohort_ratios": [
+        0.20443281142639375,
+        0.2066759359911467,
+        0.20505349714124435,
+        0.20467933741398406,
+        0.2054718506285598
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.20416717348530958,
+        0.20635819955522186
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_generic_open",
+      "workload": "dynamic_generic_open",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/dynamic_generic_open",
+      "mean_ns": {
+        "go": 45230.164,
+        "trial": 9869.5008
+      },
+      "ratio": 0.2182061687859456,
+      "paired_cohort_ratios": [
+        0.21806467566877516,
+        0.218252328155131,
+        0.21890924614882545,
+        0.21662755229549108,
+        0.2191973853361242
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.21696998263803016,
+        0.2194504924037086
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "imported_spawn_call",
+      "workload": "imported_spawn_call",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/imported_spawn_call",
+      "mean_ns": {
+        "go": 44404.4842,
+        "trial": 30.6906
+      },
+      "ratio": 0.000691159925690568,
+      "paired_cohort_ratios": [
+        0.000644577691690781,
+        0.0006352102844125292,
+        0.0006472964811435055,
+        0.0009051358320015354,
+        0.0006163935404489116
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.0005394485340334608,
+        0.0008399969978454443
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "imported_spawn_generic",
+      "workload": "imported_spawn_generic",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/imported_spawn_generic",
+      "mean_ns": {
+        "go": 45931.8972,
+        "trial": 6637.015
+      },
+      "ratio": 0.14449686175819448,
+      "paired_cohort_ratios": [
+        0.13948497092776546,
+        0.14822049120565614,
+        0.1475348253032051,
+        0.14291774662899973,
+        0.14445211723423365
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.14010119514780295,
+        0.14894286537214108
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "imported_spawn_open",
+      "workload": "imported_spawn_open",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/imported_spawn_open",
+      "mean_ns": {
+        "go": 45389.703,
+        "trial": 6698.221
+      },
+      "ratio": 0.14757137758755548,
+      "paired_cohort_ratios": [
+        0.14640512421855,
+        0.14986987205368396,
+        0.1485694452038779,
+        0.14448856050325457,
+        0.14854890682716587
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.14493521313817853,
+        0.1502175503844344
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_concrete_overloads",
+      "workload": "dynamic_concrete_overloads",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/dynamic_concrete_overloads",
+      "mean_ns": {
+        "go": 45428.9154,
+        "trial": 9275.8958
+      },
+      "ratio": 0.20418483950862715,
+      "paired_cohort_ratios": [
+        0.1909890896707076,
+        0.20770955319058598,
+        0.20479443751912554,
+        0.2110597521704325,
+        0.20743253026447078
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.19468924237576832,
+        0.21410490275036062
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_concrete_open",
+      "workload": "dynamic_concrete_open",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/dynamic_concrete_open",
+      "mean_ns": {
+        "go": 44903.0268,
+        "trial": 9872.87
+      },
+      "ratio": 0.2198709241578343,
+      "paired_cohort_ratios": [
+        0.21733327705783226,
+        0.22054345070021275,
+        0.22158824620222786,
+        0.22036708027185317,
+        0.21956905823040013
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.21789958340138302,
+        0.22186086158362747
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_concrete_spawn",
+      "workload": "dynamic_concrete_spawn",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/dynamic_concrete_spawn",
+      "mean_ns": {
+        "go": 44064.3044,
+        "trial": 30.5314
+      },
+      "ratio": 0.0006928828314829815,
+      "paired_cohort_ratios": [
+        0.0005865279452258817,
+        0.0006216749688750218,
+        0.0010059445603258076,
+        0.0006118410374559034,
+        0.0006356942558472508
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.00047351957841462353,
+        0.0009111535286773226
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "retained_generic_call",
+      "workload": "retained_generic_call",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/retained_generic_call",
+      "mean_ns": {
+        "go": 45694.1842,
+        "trial": 9965.899
+      },
+      "ratio": 0.21809994366854238,
+      "paired_cohort_ratios": [
+        0.2083387553940759,
+        0.22101513888854055,
+        0.21971520092814084,
+        0.22171826054412191,
+        0.2207742508083787
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.2113322579716313,
+        0.22529238465367185
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "retained_overloaded_call",
+      "workload": "retained_overloaded_call",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/retained_overloaded_call",
+      "mean_ns": {
+        "go": 45247.8916,
+        "trial": 10039.1086
+      },
+      "ratio": 0.2218690914650264,
+      "paired_cohort_ratios": [
+        0.21662109344850797,
+        0.24095847172963034,
+        0.21498692290346372,
+        0.21855946218923072,
+        0.21876080474568443
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.20866391807582121,
+        0.23529078393078565
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "retained_spawn_call",
+      "workload": "retained_spawn_call",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/retained_spawn_call",
+      "mean_ns": {
+        "go": 43379.7568,
+        "trial": 28.4162
+      },
+      "ratio": 0.0006550566922495978,
+      "paired_cohort_ratios": [
+        0.0006458815465727259,
+        0.000634297799560267,
+        0.000671642461545996,
+        0.0006615583758200516,
+        0.0006618817322815371
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.0006366454144298991,
+        0.0006734593518823319
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "generic_member_spawn",
+      "workload": "generic_member_spawn",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/generic_member_spawn",
+      "mean_ns": {
+        "go": 43718.7924,
+        "trial": 267.1506
+      },
+      "ratio": 0.006110658262372315,
+      "paired_cohort_ratios": [
+        0.0058226767867976875,
+        0.0060855499538595885,
+        0.006538951684869723,
+        0.00614598864584817,
+        0.005974926636218999
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.005781240745808312,
+        0.0064459967372293555
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "generic_member_typed",
+      "workload": "generic_member_typed",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/generic_member_typed",
+      "mean_ns": {
+        "go": 43280.8648,
+        "trial": 264.9978
+      },
+      "ratio": 0.006122747343994844,
+      "paired_cohort_ratios": [
+        0.006037581990586862,
+        0.006151458037702824,
+        0.005979848576016361,
+        0.005977840157442277,
+        0.0064718276642992765
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.005866722818312005,
+        0.006380699752107034
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "generic_member_worker",
+      "workload": "generic_member_worker",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/generic_member_worker",
+      "mean_ns": {
+        "go": 46423.2234,
+        "trial": 6675.4214
+      },
+      "ratio": 0.14379487056471826,
+      "paired_cohort_ratios": [
+        0.14686936507486004,
+        0.13657217394177237,
+        0.1436118683581803,
+        0.14318052876070334,
+        0.14924229051101265
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.13795161696572167,
+        0.14983887369288978
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_method_call",
+      "workload": "dynamic_method_call",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/dynamic_method_call",
+      "mean_ns": {
+        "go": 45452.6288,
+        "trial": 9998.05
+      },
+      "ratio": 0.21996637519016282,
+      "paired_cohort_ratios": [
+        0.22128716783344277,
+        0.22081837243414956,
+        0.22120929836468828,
+        0.21982435228677458,
+        0.21669186632273968
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.21758122819696474,
+        0.22235119469975323
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_method_bound",
+      "workload": "dynamic_method_bound",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/dynamic_method_bound",
+      "mean_ns": {
+        "go": 45895.9006,
+        "trial": 9307.096
+      },
+      "ratio": 0.20278708726330122,
+      "paired_cohort_ratios": [
+        0.1981095768727337,
+        0.20450013079950574,
+        0.20567971722007486,
+        0.20486199219748027,
+        0.20089952348134119
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.1988326754470385,
+        0.2067877007814158
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_method_worker",
+      "workload": "dynamic_method_worker",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/dynamic_method_worker",
+      "mean_ns": {
+        "go": 29621.3702,
+        "trial": 7043.4336
+      },
+      "ratio": 0.2377821671463395,
+      "paired_cohort_ratios": [
+        0.2318966344228635,
+        0.23640574567959538,
+        0.22835993380504632,
+        0.256731416962543,
+        0.2365649552412221
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.2243101917399084,
+        0.2516732827045997
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_array_call",
+      "workload": "dynamic_array_call",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/dynamic_array_call",
+      "mean_ns": {
+        "go": 65144.7637,
+        "trial": 51245.60164
+      },
+      "ratio": 0.7866419145519136,
+      "paired_cohort_ratios": [
+        0.7885133267083183,
+        0.7802255773801829,
+        0.7727324694666321,
+        0.789867776524195,
+        0.8023641218813061
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.7729183981489155,
+        0.8005629106353384
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_array_bound",
+      "workload": "dynamic_array_bound",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/dynamic_array_bound",
+      "mean_ns": {
+        "go": 64843.53442,
+        "trial": 50970.18138
+      },
+      "ratio": 0.7860487839829876,
+      "paired_cohort_ratios": [
+        0.7979865285191854,
+        0.7734550935410821,
+        0.8195179348356638,
+        0.775508062631995,
+        0.7661211354680524
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.7592547199475209,
+        0.8137807820508706
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "definition_factory",
+      "workload": "definition_factory",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/definition_factory",
+      "mean_ns": {
+        "go": 29193.4612,
+        "trial": 3534.3134
+      },
+      "ratio": 0.12106524045870928,
+      "paired_cohort_ratios": [
+        0.11997891997788099,
+        0.12146691854733808,
+        0.120972216925924,
+        0.12110913382681829,
+        0.12180380132272464
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.12021100682018392,
+        0.1219213894200905
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "canonical_array_completion",
+      "workload": "canonical_array_completion",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/canonical_array_completion",
+      "mean_ns": {
+        "go": 22264.2648,
+        "trial": 1941.2212
+      },
+      "ratio": 0.08718999784803134,
+      "paired_cohort_ratios": [
+        0.08596225711614723,
+        0.08811895190079196,
+        0.08492354259704278,
+        0.08917064533815743,
+        0.08790185788009473
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.08507078485128763,
+        0.08936011708160602
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "scoped_generic_call",
+      "workload": "scoped_generic_call",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/scoped_generic_call",
+      "mean_ns": {
+        "go": 29249.21338,
+        "trial": 18916.83978
+      },
+      "ratio": 0.6467469580886211,
+      "paired_cohort_ratios": [
+        0.6454331456063149,
+        0.6436654499899163,
+        0.6473601818701409,
+        0.6460942054460087,
+        0.6512310898397299
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.6432376839808063,
+        0.650275945120038
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "nullable_tail_call",
+      "workload": "nullable_tail_call",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/nullable_tail_call",
+      "mean_ns": {
+        "go": 26073.254,
+        "trial": 3588.6622
+      },
+      "ratio": 0.13763768036011156,
+      "paired_cohort_ratios": [
+        0.13640882732826434,
+        0.14085102111096964,
+        0.13851745259837664,
+        0.1364772887086029,
+        0.13599573428495026
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.13511669240956967,
+        0.14018343720289586
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "explicit_nullable_tail_call",
+      "workload": "explicit_nullable_tail_call",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/explicit_nullable_tail_call",
+      "mean_ns": {
+        "go": 27316.072,
+        "trial": 4377.422
+      },
+      "ratio": 0.1602507856912956,
+      "paired_cohort_ratios": [
+        0.13453117983210963,
+        0.13443847936327466,
+        0.2001389547610327,
+        0.20458565371593737,
+        0.1278755528186491
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.1124955684174011,
+        0.2081323597790003
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "generic_completion_error",
+      "workload": "generic_completion_error",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/generic_completion_error",
+      "mean_ns": {
+        "go": 344617.61846,
+        "trial": 193758.06712
+      },
+      "ratio": 0.5622407466740985,
+      "paired_cohort_ratios": [
+        0.708752078580682,
+        0.5741130912437323,
+        0.5276412441726639,
+        0.5265244787939645,
+        0.5111974365223808
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.46875224141341587,
+        0.6705390903119536
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "lexical_generic_member",
+      "workload": "lexical_generic_member",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/lexical_generic_member",
+      "mean_ns": {
+        "go": 443652.4166,
+        "trial": 55976.5818
+      },
+      "ratio": 0.1261721557362075,
+      "paired_cohort_ratios": [
+        0.12654749634877105,
+        0.12611325261426554,
+        0.12576938883814945,
+        0.1260750620149464,
+        0.12635806780109257
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.12580507034423158,
+        0.12654023670265843
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "captured_dictionary",
+      "workload": "captured_dictionary",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/captured_dictionary",
+      "mean_ns": {
+        "go": 1185652,
+        "trial": 444461.5636
+      },
+      "ratio": 0.3748667936291593,
+      "paired_cohort_ratios": [
+        0.36711303992739003,
+        0.36486429752200317,
+        0.3858315874491567,
+        0.3784019979202752,
+        0.3787801568294569
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.36410048232033576,
+        0.385895949538977
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "open_interface_member",
+      "workload": "open_interface_member",
+      "directory": "/var/tmp/able-graal-open-interface-ouwpjhgk/qualification1/open_interface_member",
+      "mean_ns": {
+        "go": 580818.71,
+        "trial": 449912.18
+      },
+      "ratio": 0.7746172295310528,
+      "paired_cohort_ratios": [
+        0.7714952491166405,
+        0.7678407039044952,
+        0.7577991362431729,
+        0.8170912323501939,
+        0.7592933037637024
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.7444333997689917,
+        0.8049744503822903
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    }
+  ],
+  "selected_rows": 37,
+  "qualified_rows": 37,
+  "checksummed_values": {
+    "warmup": 33268500,
+    "sample": 815000
+  },
+  "raw_streams_verified": 370,
+  "native_reference_files": {
+    "/home/david/sync/projects/able/v12/graal/benchmarks/scoped_generic_members/reference.go": "ab1fb693659492da5950833ec6250d6343ea3b4b37823749c05d2f0b86c837fb",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/polymorphic_values/reference.go": "febfc7d5e9b701fb47f467a9a4afb7c428728de073e94cc11daa214dc214914b",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/uncontextualized_results/reference.go": "a924b348fc690a329c9355138da3052a5e9055ffcfec47551fe78777bdfecf01",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/eager_operator_returns/reference.go": "dcfcb9d359287161e965d4d48dbd9383b05127f0bacef0f9fcfa71b0c59ff41e",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/call_operand_returns/reference.go": "758b132f05c90313740f1b41475bce7b6e64b570bd6aca7935327b669ddaf08d",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/open_callable_spawn/reference.go": "906a8159f9af1932d9bf7e0daf2fab8257735b6c693f6711204a63e1ce327d43",
+    "/var/tmp/able-graal-imported-spawn-dc7uvrea/foreign-input/reference.go": "a924b348fc690a329c9355138da3052a5e9055ffcfec47551fe78777bdfecf01",
+    "/var/tmp/able-graal-imported-spawn-dc7uvrea/mixed-foreign-input/reference.go": "8061e899a250a7b024666f313ace86b6c74cb3ff2d80a679cf0f27cf483d2c6a",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_generic_exports/reference.go": "28c22325830d39163086c8caa094b69d20a571d4bcfd2f2e4a6615cabd868822",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/imported_spawn/reference.go": "356102eaffcad6a001ae34938ecb9e0c5ab3ad44ae6b544eee41363bb4884c87",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_concrete_overloads/reference.go": "c65bc194ab0f8b239296729afeb7eebc4f463455127de5b73fccdf94d3a36cf7",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/retained_imported_calls/reference.go": "c1d065a50676dcdc35e823c9312ad3040b526c23a1f341d9262d870d24006201",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/generic_member_spawn/reference.go": "40a1545525a7c68bb2e54e6f88295d5115bcda5df87fffa45fea698224a99dbe",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_method_exports/reference.go": "80244f2a21b7b67ed39b884992e91131ddbdd96f6a6533f1d11827d28683dd1b",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_array_members/reference.go": "1050e6edd6f6b40f9a1b9184c3aef8ea8d17d1c57f790903f74647c6724777e4",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_definition_bindings/reference.go": "6ebc247bbf32c1179b9cb8fce43000ff94599e2f29332c4783be695857ce0818",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/nullable_tail_calls/reference.go": "ee31131f4aedd3b9e2637580ef117933770d8a0c39fa9a55bddabd5effab56d4",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/explicit_nullable_calls/reference.go": "01fdebb12f115f92eb2dc985406fee794aea9b5b99478c4ecb6f53df494fe7a9",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/generic_completion/reference.go": "777c78e6cff57a3e4284d23aaf357ae374e1965edd2eae442b9a3af2b4cb33ed",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/lexical_generic_members/reference.go": "b428887495b24c807f5546464d7b45012c21d4426ac8241891aaae6db72f329a",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/captured_dictionaries/reference.go": "913595cd3734c811a18c5d26f09b878e13cc8b86b0a3be6061ef77adc4125b25",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/open_interface_members/reference.go": "1239b188317a48d379af8e7f1010fb2a36d2655763cf3ea0926c859e68843089"
+  },
+  "peak_observed_bytes": 2148081664,
+  "oom_events": 0,
+  "general_tasks": "JDK virtual threads",
+  "parent": {
+    "workspace": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l",
+    "seal": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/sealed-evidence1.json",
+    "seal_sha256": "363b7f5ff8ab86086f4161e1cdcdd4cb536d641bb6b063a0facfdbc03129fe48",
+    "source": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/source5.json",
+    "source_sha256": "aef99f4bf902459bbf6c8716b2c7b6f796038de9cb87890e49d39dea0c4c8287",
+    "compiler": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/compiler4",
+    "compiler_sha256": "2cbe4522975fc2623d56bd113207ed37e155ad45142394288c370854052fbf06",
+    "audit": "/var/tmp/able-graal-captured-audit-z_ay0ubh/verification1.json",
+    "audit_sha256": "13041189820d7f7edfc42d0ae8122f47f5dae9455b02bf4e84eac8cc2b565a61",
+    "data_audit": "/var/tmp/able-graal-captured-audit-z_ay0ubh/data-audit1.json",
+    "data_audit_sha256": "3e36f735519a7a0658e8a386e1fb7879c5f943e56a5785ad324610b4922cbbb5",
+    "public_validation": "/home/david/sync/projects/able/v12/docs/graal-captured-implementation-dictionaries-2026-11-07.json",
+    "public_validation_sha256": "5b7768b788d2e195869b79edf1b72c180d9181cbfc96c20bfdbc70b63b7be127",
+    "jvm_roots": 1528,
+    "go_roots_each_mode": 1701,
+    "selected_warmed_native_go_rows": 36,
+    "metadata_version": 6,
+    "proof_request_version": 5,
+    "full_v12_complete": false,
+    "application_target_complete": false
+  },
+  "validation_audit": {
+    "path": "/var/tmp/able-graal-open-interface-ouwpjhgk/audit-validation1.json",
+    "sha256": "9ca1e4c50da0bdab66dea2de148a74b4ef84588f3eb5482efd9ab62b92a46052"
+  },
+  "performance_audit": {
+    "path": "/var/tmp/able-graal-open-interface-ouwpjhgk/audit-performance1.json",
+    "sha256": "0147f5535c4639e9c2d3454c0c8f53ba8f6e8ec7d2fe8a8537ce5db58edea6ff"
+  },
+  "known_gap_reports": [
+    "/var/tmp/able-graal-open-interface-ouwpjhgk/imported-interface-result1.json"
+  ],
+  "resolved_controls": [
+    "/var/tmp/able-graal-open-interface-ouwpjhgk/baseline2-result.json",
+    "/var/tmp/able-graal-open-interface-ouwpjhgk/candidate1-result.json",
+    "/var/tmp/able-graal-open-interface-ouwpjhgk/collision1.json"
+  ],
+  "owned_cleanup": {
+    "complete": true,
+    "workspace": "/var/tmp/able-graal-open-interface-ouwpjhgk",
+    "before": {
+      "logical_bytes": 11199265740,
+      "allocated_bytes": 11308843008,
+      "regular_inodes": 33340
+    },
+    "after": {
+      "logical_bytes": 6631683559,
+      "allocated_bytes": 6713245696,
+      "regular_inodes": 25365
+    },
+    "removed_owned_rebuildable_caches": [
+      "/var/tmp/able-graal-open-interface-ouwpjhgk/go-cache",
+      "/var/tmp/able-graal-open-interface-ouwpjhgk/go-cold-cache",
+      "/var/tmp/able-graal-open-interface-ouwpjhgk/extern-cache"
+    ],
+    "identical_evidence_paths_hardlinked": 401,
+    "reclaimed_logical_bytes": 4567582181,
+    "reclaimed_allocated_bytes": 4595597312,
+    "indexed_test_and_benchmark_artifact_paths_retained": true,
+    "frozen_predecessors_untouched": true
+  },
+  "frozen_workspaces_and_archived_stdlib_unchanged": true,
+  "full_v12_complete": false,
+  "application_target_complete": false,
+  "remaining": [
+    "Dynamic imported interface declarations and the competing-implementation control",
+    "Generic open interface method values",
+    "Inherited/anchored recursive, definition-target and foreign caller proof graphs",
+    "Runtime-only receiver specialization and the wider callable-pool/visibility audit",
+    "Go boundary alignment and representative concurrent/IO application performance"
+  ],
+  "semantic_questions_unchanged": [
+    "general coercion into unions containing void",
+    "inferred/top-level propagation",
+    "nil/void implementations of Error",
+    "noncallable-field and package-header policies"
+  ]
+}

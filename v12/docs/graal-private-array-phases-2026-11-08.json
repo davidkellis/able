@@ -1,0 +1,1882 @@
+{
+  "date": "2026-11-08",
+  "workspace": "/var/tmp/able-graal-private-array-phase-yjr_2ofi",
+  "disposition": "Withdrawn, no compiler/runtime/stdlib implementation change applied",
+  "actual_compiler": "/var/tmp/able-graal-open-bound-profile-3k5ypl8d/compiler1",
+  "actual_compiler_sha256": "07ba062680286e645d1d6dee8e59d0aef7500b79c48be0ea5c9ac5e3026818a9",
+  "actual_inputs_unchanged": 6016,
+  "prototype_source": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/source3.json",
+  "prototype_source_sha256": "a46da897915dbbf29e490a26b37d7db5239cfe59e3743c20c00642f4e80ed132",
+  "prototype_inputs": 6021,
+  "prototype_compiler": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/compiler3",
+  "prototype_compiler_sha256": "a0b34148c19f8d5d3e54d7abce583cc054ba77e2c34e4639014f97bf3436ab50",
+  "prototype_rebuild_identical": true,
+  "prototype_jvm": {
+    "roots": 85,
+    "existing_roots": 78,
+    "new_roots": 7,
+    "subtests": 94,
+    "skips": [],
+    "max_root_seconds": 22.42
+  },
+  "prototype_compatibility": {
+    "verified": true,
+    "prior_fixtures": 540,
+    "all_prior_sources_oracles_and_statuses_preserved": true,
+    "added": {},
+    "current_counts": {
+      "pass": 521,
+      "compile_error": 9,
+      "diagnostic_unverified": 10
+    },
+    "fresh_runs_per_fixture": 1,
+    "full_v12_complete": false,
+    "application_target_complete": false
+  },
+  "prototype_strict_diagnostics": {
+    "compiler_sha256": "a0b34148c19f8d5d3e54d7abce583cc054ba77e2c34e4639014f97bf3436ab50",
+    "mode": "strict",
+    "normalization": "Only absolute repository prefix and redundant checker package label before the existing diagnostic payload; file/line/column/message remain exact",
+    "fixtures": [
+      {
+        "fixture": "exec/04_01_hkt_static_boundary_diag",
+        "expected": [
+          "typechecker: v12/fixtures/exec/04_01_hkt_static_boundary_diag/main.able:4:11 typechecker: runtime value types must bind every type argument; type constructors are limited to interface self patterns, implementation targets, and type aliases"
+        ],
+        "actual": [
+          "typechecker: v12/fixtures/exec/04_01_hkt_static_boundary_diag/main.able:4:11 typechecker: runtime value types must bind every type argument; type constructors are limited to interface self patterns, implementation targets, and type aliases"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": "typechecker: /var/tmp/able-graal-private-array-phase-yjr_2ofi/stage3/able/v12/fixtures/exec/04_01_hkt_static_boundary_diag/main.able:4:11 exec_04_01_hkt_static_boundary_diag.exec_04_01_hkt_static_boundary_diag: typechecker: runtime value types must bind every type argument; type constructors are limited to interface self patterns, implementation targets, and type aliases\nsource checking failed with 1 diagnostic(s)\n",
+        "seconds": 0.004620808991603553,
+        "artifact_emitted": false,
+        "status": "exact_diagnostics_verified",
+        "source_sha256": {
+          "v12/fixtures/exec/04_01_hkt_static_boundary_diag/main.able": "13ab2ff28becdaec07f1336f4bba5c94c443195559e1dc0fc90e4bcbee193954",
+          "v12/fixtures/exec/04_01_hkt_static_boundary_diag/manifest.json": "e416da1101692006a475aaff67d1293377382eab0230716af8589aa40a2488cb"
+        }
+      },
+      {
+        "fixture": "exec/04_03_type_expression_arity_diag",
+        "expected": [
+          "typechecker: v12/fixtures/exec/04_03_type_expression_arity_diag/main.able:6:14 typechecker: type 'Array' expects 1 type argument(s), got 2"
+        ],
+        "actual": [
+          "typechecker: v12/fixtures/exec/04_03_type_expression_arity_diag/main.able:6:14 typechecker: type 'Array' expects 1 type argument(s), got 2"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": "typechecker: /var/tmp/able-graal-private-array-phase-yjr_2ofi/stage3/able/v12/fixtures/exec/04_03_type_expression_arity_diag/main.able:6:14 exec_04_03_type_expression_arity_diag.exec_04_03_type_expression_arity_diag: typechecker: type 'Array' expects 1 type argument(s), got 2\nsource checking failed with 1 diagnostic(s)\n",
+        "seconds": 0.004118585959076881,
+        "artifact_emitted": false,
+        "status": "exact_diagnostics_verified",
+        "source_sha256": {
+          "v12/fixtures/exec/04_03_type_expression_arity_diag/main.able": "be24eb23ba92a8893d283a477036110f155a5a0a90b6fea2ce7fa24fd19f33f2",
+          "v12/fixtures/exec/04_03_type_expression_arity_diag/manifest.json": "2a388da06e9ec96fd28405dca55b33146bea5b732eede0313cf2bc08f1928504"
+        }
+      },
+      {
+        "fixture": "exec/04_03_type_expression_associativity_diag",
+        "expected": [
+          "typechecker: v12/fixtures/exec/04_03_type_expression_associativity_diag/main.able:6:14 typechecker: type 'Map' expects 2 type argument(s), got 3"
+        ],
+        "actual": [
+          "typechecker: v12/fixtures/exec/04_03_type_expression_associativity_diag/main.able:6:14 typechecker: type 'Map' expects 2 type argument(s), got 3"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": "typechecker: /var/tmp/able-graal-private-array-phase-yjr_2ofi/stage3/able/v12/fixtures/exec/04_03_type_expression_associativity_diag/main.able:6:14 exec_04_03_type_expression_associativity_diag.exec_04_03_type_expression_associativity_diag: typechecker: type 'Map' expects 2 type argument(s), got 3\nsource checking failed with 1 diagnostic(s)\n",
+        "seconds": 0.003804537991527468,
+        "artifact_emitted": false,
+        "status": "exact_diagnostics_verified",
+        "source_sha256": {
+          "v12/fixtures/exec/04_03_type_expression_associativity_diag/main.able": "66e5c010cc61a7160d5e51595ca62deb9b4cf7c02e01edcd11f111f85cd416bb",
+          "v12/fixtures/exec/04_03_type_expression_associativity_diag/manifest.json": "4247e52a8e3c2b46086e9118f28e90f5fccece4fb9687ec16d687dab6777b79a"
+        }
+      },
+      {
+        "fixture": "exec/04_05_02_struct_named_update_mutation_diag",
+        "expected": [
+          "typechecker: v12/fixtures/exec/04_05_02_struct_named_update_mutation_diag/main.able:10:14 typechecker: functional update expects struct Point, got Other"
+        ],
+        "actual": [
+          "typechecker: v12/fixtures/exec/04_05_02_struct_named_update_mutation_diag/main.able:10:14 typechecker: functional update expects struct Point, got Other"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": "typechecker: /var/tmp/able-graal-private-array-phase-yjr_2ofi/stage3/able/v12/fixtures/exec/04_05_02_struct_named_update_mutation_diag/main.able:10:14 exec_04_05_02_struct_named_update_mutation_diag.exec_04_05_02_struct_named_update_mutation_diag: typechecker: functional update expects struct Point, got Other\nsource checking failed with 1 diagnostic(s)\n",
+        "seconds": 0.00359754596138373,
+        "artifact_emitted": false,
+        "status": "exact_diagnostics_verified",
+        "source_sha256": {
+          "v12/fixtures/exec/04_05_02_struct_named_update_mutation_diag/main.able": "3395e364729a97605057a21b145a736c90040af20425c977bf3a1ca2bd82503e",
+          "v12/fixtures/exec/04_05_02_struct_named_update_mutation_diag/manifest.json": "2c99ea30076db1d0cbf9fe442c9aad23304bd339c99f50063aab4cdd79a4f50b"
+        }
+      },
+      {
+        "fixture": "exec/06_01_literals_explicit_suffix_mismatch_diag",
+        "expected": [
+          "typechecker: v12/fixtures/exec/06_01_literals_explicit_suffix_mismatch_diag/main.able:7:3 typechecker: literal 1_u64 has type u64, expected i32"
+        ],
+        "actual": [
+          "typechecker: v12/fixtures/exec/06_01_literals_explicit_suffix_mismatch_diag/main.able:7:3 typechecker: literal 1_u64 has type u64, expected i32"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": "typechecker: /var/tmp/able-graal-private-array-phase-yjr_2ofi/stage3/able/v12/fixtures/exec/06_01_literals_explicit_suffix_mismatch_diag/main.able:7:3 exec_06_01_literals_explicit_suffix_mismatch_diag.exec_06_01_literals_explicit_suffix_mismatch_diag: typechecker: literal 1_u64 has type u64, expected i32\nsource checking failed with 1 diagnostic(s)\n",
+        "seconds": 0.0035152510390616953,
+        "artifact_emitted": false,
+        "status": "exact_diagnostics_verified",
+        "source_sha256": {
+          "v12/fixtures/exec/06_01_literals_explicit_suffix_mismatch_diag/main.able": "d156b641030bf58e95d3e3380b237d95deef88be32e3407803bf2daab01bb3c6",
+          "v12/fixtures/exec/06_01_literals_explicit_suffix_mismatch_diag/manifest.json": "b532b9555cc0448a085d19891fe413b146b0a5ad9e9d6f6e1eea1ad44b31eb68"
+        }
+      },
+      {
+        "fixture": "exec/06_01_literals_numeric_contextual_diag",
+        "expected": [
+          "typechecker: v12/fixtures/exec/06_01_literals_numeric_contextual_diag/main.able:6:3 typechecker: literal 300 does not fit in u8"
+        ],
+        "actual": [
+          "typechecker: v12/fixtures/exec/06_01_literals_numeric_contextual_diag/main.able:6:3 typechecker: literal 300 does not fit in u8"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": "typechecker: /var/tmp/able-graal-private-array-phase-yjr_2ofi/stage3/able/v12/fixtures/exec/06_01_literals_numeric_contextual_diag/main.able:6:3 exec_06_01_literals_numeric_contextual_diag.exec_06_01_literals_numeric_contextual_diag: typechecker: literal 300 does not fit in u8\nsource checking failed with 1 diagnostic(s)\n",
+        "seconds": 0.0034869969822466373,
+        "artifact_emitted": false,
+        "status": "exact_diagnostics_verified",
+        "source_sha256": {
+          "v12/fixtures/exec/06_01_literals_numeric_contextual_diag/main.able": "001dd7af88622eb8a5f9d42e7e17e51c0b4f7a0650864bc6dd31a949a9d46f67",
+          "v12/fixtures/exec/06_01_literals_numeric_contextual_diag/manifest.json": "536c0988d793d6c2ea9a9ef6d9b48190ab2c472d771f2d43b4da9650a977a75f"
+        }
+      },
+      {
+        "fixture": "exec/07_11_invariant_type_arguments_diag",
+        "expected": [
+          "typechecker: v12/fixtures/exec/07_11_invariant_type_arguments_diag/main.able:7:9 typechecker: argument 1 has type Array i8, expected Array i32"
+        ],
+        "actual": [
+          "typechecker: v12/fixtures/exec/07_11_invariant_type_arguments_diag/main.able:7:9 typechecker: argument 1 has type Array i8, expected Array i32"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": "typechecker: /var/tmp/able-graal-private-array-phase-yjr_2ofi/stage3/able/v12/fixtures/exec/07_11_invariant_type_arguments_diag/main.able:7:9 07_11_invariant_type_arguments_diag.exec_07_11_invariant_type_arguments_diag: typechecker: argument 1 has type Array i8, expected Array i32\nsource checking failed with 1 diagnostic(s)\n",
+        "seconds": 0.0035474500036798418,
+        "artifact_emitted": false,
+        "status": "exact_diagnostics_verified",
+        "source_sha256": {
+          "v12/fixtures/exec/07_11_invariant_type_arguments_diag/main.able": "02ee19f2400788e09f2e4461218c473e51f53662cf2bacf32f4f3f5d389219df",
+          "v12/fixtures/exec/07_11_invariant_type_arguments_diag/manifest.json": "ea8626df0bb6dc1c07fec817d49ffd2d510b8a19a4a593cb2f315b42ceaf6299"
+        }
+      },
+      {
+        "fixture": "exec/07_12_callable_signature_diag",
+        "expected": [
+          "typechecker: v12/fixtures/exec/07_12_callable_signature_diag/main.able:8:9 typechecker: argument 1 has type fn(i8) -> i8, expected fn(i32) -> i32"
+        ],
+        "actual": [
+          "typechecker: v12/fixtures/exec/07_12_callable_signature_diag/main.able:8:9 typechecker: argument 1 has type fn(i8) -> i8, expected fn(i32) -> i32"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": "typechecker: /var/tmp/able-graal-private-array-phase-yjr_2ofi/stage3/able/v12/fixtures/exec/07_12_callable_signature_diag/main.able:8:9 07_12_callable_signature_diag.exec_07_12_callable_signature_diag: typechecker: argument 1 has type fn(i8) -> i8, expected fn(i32) -> i32\nsource checking failed with 1 diagnostic(s)\n",
+        "seconds": 0.003491973038762808,
+        "artifact_emitted": false,
+        "status": "exact_diagnostics_verified",
+        "source_sha256": {
+          "v12/fixtures/exec/07_12_callable_signature_diag/main.able": "5434c71b58d819ba9b977a4b62c3015044ced9b7ea824e5b3cf6bc05bc041082",
+          "v12/fixtures/exec/07_12_callable_signature_diag/manifest.json": "ab02f803f6132bbd200ae1081a44c6ff2f3f652da9971e1f2795c1043edc102d"
+        }
+      },
+      {
+        "fixture": "exec/07_15_local_lambda_conflicting_constraints_diag",
+        "expected": [
+          "typechecker: v12/fixtures/exec/07_15_local_lambda_conflicting_constraints_diag/main.able:9:13 typechecker: local lambda 'callback' has conflicting callable constraints fn(i32) -> i32 and fn(i64) -> i64"
+        ],
+        "actual": [
+          "typechecker: v12/fixtures/exec/07_15_local_lambda_conflicting_constraints_diag/main.able:9:13 typechecker: local lambda 'callback' has conflicting callable constraints fn(i32) -> i32 and fn(i64) -> i64"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": "typechecker: /var/tmp/able-graal-private-array-phase-yjr_2ofi/stage3/able/v12/fixtures/exec/07_15_local_lambda_conflicting_constraints_diag/main.able:9:13 07_15_local_lambda_conflicting_constraints_diag.exec_07_15_local_lambda_conflicting_constraints_diag: typechecker: local lambda 'callback' has conflicting callable constraints fn(i32) -> i32 and fn(i64) -> i64\nsource checking failed with 1 diagnostic(s)\n",
+        "seconds": 0.003720842010807246,
+        "artifact_emitted": false,
+        "status": "exact_diagnostics_verified",
+        "source_sha256": {
+          "v12/fixtures/exec/07_15_local_lambda_conflicting_constraints_diag/main.able": "7cce57ee4529b0486b7fdc3c470ae51dc5849bf1392beafaab5f7b210feb4dcc",
+          "v12/fixtures/exec/07_15_local_lambda_conflicting_constraints_diag/manifest.json": "91d6ebb27f7cb87c4e4cc99e446299e075945976ad74a337efdfe1ddae7c40d5"
+        }
+      },
+      {
+        "fixture": "exec/11_01_return_statement_typecheck_diag",
+        "expected": [
+          "typechecker: v12/fixtures/exec/11_01_return_statement_typecheck_diag/main.able:7:5 typechecker: return expects i32, got void"
+        ],
+        "actual": [
+          "typechecker: v12/fixtures/exec/11_01_return_statement_typecheck_diag/main.able:7:5 typechecker: return expects i32, got void"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": "typechecker: /var/tmp/able-graal-private-array-phase-yjr_2ofi/stage3/able/v12/fixtures/exec/11_01_return_statement_typecheck_diag/main.able:7:5 exec_11_01_return_statement_typecheck_diag.exec_11_01_return_statement_typecheck_diag: typechecker: return expects i32, got void\nsource checking failed with 1 diagnostic(s)\n",
+        "seconds": 0.0034662190009839833,
+        "artifact_emitted": false,
+        "status": "exact_diagnostics_verified",
+        "source_sha256": {
+          "v12/fixtures/exec/11_01_return_statement_typecheck_diag/main.able": "1d145177d8a6512492fc3143e8800cc2c138cb91d7e4b5b0451e0a31353cd202",
+          "v12/fixtures/exec/11_01_return_statement_typecheck_diag/manifest.json": "831c69bea9fc1b9e45be518c0f8dc0b58d10abd8744c41e861449743141b61a7"
+        }
+      }
+    ],
+    "verified": 10,
+    "total": 10,
+    "full_spec_conformance_established": false
+  },
+  "reference_control": {
+    "source": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/source3.json",
+    "source_sha256": "a46da897915dbbf29e490a26b37d7db5239cfe59e3743c20c00642f4e80ed132",
+    "reference_inputs_unchanged": 4053,
+    "all_existing_unchanged_count": 6011,
+    "spec_sha256": "32448544d47765663823b4f6ab2be4fb01ba17d53c3adf58480657460f0d6e9a",
+    "go_scope": "The parent full checker, 262 selected interpreter roots and 540 strict shared fixtures in both modes and both harnesses remain on byte-identical runtime/checker/parser/fixture/stdlib inputs. No Go suite rerun is claimed for this isolated JVM-only change."
+  },
+  "profile": {
+    "scope": "Unranked JFR attribution on unchanged current compiler JAR. JFR runs during warmup; only the later sample envelope is selected. Inline frames and sampled allocation weights are diagnostic, not exact operation accounting or timing qualification.",
+    "jar": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/profile1/baseline.jar",
+    "jar_sha256": "2f09abfed8adbf9e8216a4cbc391ebb081a6fb8058b23d1ee031ddb294cd2c98",
+    "origin_jar": "/var/tmp/able-graal-array-bounds-cold-go6qx_6j/bench-tmp1/able-graal-link-bench-5o482p_0/pipe_stream-base.jar",
+    "origin_jar_sha256": "2f09abfed8adbf9e8216a4cbc391ebb081a6fb8058b23d1ee031ddb294cd2c98",
+    "source_control": "/var/tmp/able-graal-array-bounds-cold-go6qx_6j/baseline-artifact-control1.json",
+    "command": [
+      "/home/david/.sdkman/candidates/java/25.0.4-graal/bin/java",
+      "-Xbatch",
+      "-Xms128m",
+      "-Xmx512m",
+      "-XX:ActiveProcessorCount=1",
+      "-cp",
+      "/var/tmp/able-graal-private-array-phase-yjr_2ofi/profile1/baseline.jar:/var/tmp/able-graal-private-array-phase-yjr_2ofi/profile1",
+      "PrivateArrayProfile",
+      "/var/tmp/able-graal-private-array-phase-yjr_2ofi/profile1/baseline.jfr"
+    ],
+    "checksums": {
+      "warmups": 80000,
+      "samples": 20000
+    },
+    "sample_margin_seconds": 0.002,
+    "selected_events": 3115,
+    "execution_samples": 576,
+    "leaf": [
+      [
+        "able/prog/Array_u8.push",
+        277
+      ],
+      [
+        "able/prog/Program$ArgumentProfile$1.$profileBody$run",
+        114
+      ],
+      [
+        "able/prog/Futures.poll",
+        89
+      ],
+      [
+        "able/prog/Host_9c3e0568e3535b75eba6.$out_b19a738d2f4e7e26ae82",
+        53
+      ],
+      [
+        "java/nio/channels/spi/AbstractInterruptibleChannel.isOpen",
+        10
+      ],
+      [
+        "sun/nio/ch/SinkChannelImpl.configureSocketNonBlockingIfVirtualThread",
+        7
+      ],
+      [
+        "java/util/concurrent/ForkJoinPool.deactivate",
+        6
+      ],
+      [
+        "able/prog/ProcessIO.write",
+        5
+      ],
+      [
+        "able/prog/ProcessIO.check",
+        4
+      ],
+      [
+        "able/prog/Host_9c3e0568e3535b75eba6.$in_b19a738d2f4e7e26ae82",
+        3
+      ],
+      [
+        "java/lang/VirtualThread.yieldContinuation",
+        2
+      ],
+      [
+        "able/prog/ProcessIO.read",
+        1
+      ],
+      [
+        "sun/nio/ch/UnixDispatcher.close0",
+        1
+      ],
+      [
+        "java/util/concurrent/ForkJoinPool.runWorker",
+        1
+      ],
+      [
+        "java/lang/Throwable.printStackTrace",
+        1
+      ],
+      [
+        "java/lang/Throwable.fillInStackTrace",
+        1
+      ],
+      [
+        "able/prog/ProcessIO$Identity.<init>",
+        1
+      ]
+    ],
+    "inclusive": [
+      [
+        "able/prog/Program$ArgumentProfile$1.$profileBody$run",
+        481
+      ],
+      [
+        "java.lang.invoke.LambdaForm$DMH/0x000000002f050000.invokeStatic",
+        380
+      ],
+      [
+        "java.lang.invoke.LambdaForm$MH/0x000000002f0d4800.delegate",
+        323
+      ],
+      [
+        "able/prog/Program.inherent_eb03f1147e0d80b3ab208e45_able_prog_Array_u8_u8_Self_able_prog_Array_u8_u8_T_u8",
+        277
+      ],
+      [
+        "able/prog/Array_u8.push",
+        277
+      ],
+      [
+        "able/prog/Program.inherent_a4e9bfda6e49cd66d429dbb2_able_prog_Array_u8_u8_Self_able_prog_Array_u8_u8_T_u8",
+        158
+      ],
+      [
+        "able/prog/Program.p61626c652e696f_read_all",
+        158
+      ],
+      [
+        "java.lang.invoke.LambdaForm$MH/0x000000002f0d4400.guard",
+        146
+      ],
+      [
+        "java.lang.invoke.LambdaForm$MH/0x000000002f0c7800.linkToCallSite",
+        114
+      ],
+      [
+        "able/prog/Futures.poll",
+        89
+      ],
+      [
+        "able/prog/Host_9c3e0568e3535b75eba6.$invoke_p61626c652e696f_io_java_read",
+        59
+      ],
+      [
+        "able/prog/Program.p61626c652e696f_io_java_read",
+        58
+      ],
+      [
+        "able/prog/Program.p61626c652e696f_io_read",
+        54
+      ],
+      [
+        "able/prog/Host_9c3e0568e3535b75eba6.$out_39b29559560674237c16",
+        53
+      ],
+      [
+        "able/prog/Host_9c3e0568e3535b75eba6.$out_b19a738d2f4e7e26ae82",
+        53
+      ],
+      [
+        "able/prog/ProcessIO.read",
+        16
+      ],
+      [
+        "able/prog/Host_9c3e0568e3535b75eba6.$body_p61626c652e696f_io_java_read",
+        16
+      ],
+      [
+        "able/prog/Host_9c3e0568e3535b75eba6.$invoke_p61626c652e696f_io_java_write",
+        15
+      ],
+      [
+        "able/prog/Host_9c3e0568e3535b75eba6.$body_p61626c652e696f_io_java_write",
+        12
+      ],
+      [
+        "able/prog/ProcessIO.write",
+        12
+      ],
+      [
+        "sun/nio/ch/SourceChannelImpl.ensureOpen",
+        10
+      ],
+      [
+        "sun/nio/ch/SourceChannelImpl.read",
+        10
+      ],
+      [
+        "java/nio/channels/spi/AbstractInterruptibleChannel.isOpen",
+        10
+      ],
+      [
+        "able/prog/Program.p61626c652e696f_io_java_write",
+        8
+      ],
+      [
+        "able/prog/Program.p61626c652e696f_io_write",
+        8
+      ],
+      [
+        "sun/nio/ch/SinkChannelImpl.write",
+        7
+      ],
+      [
+        "sun/nio/ch/SinkChannelImpl.configureSocketNonBlockingIfVirtualThread",
+        7
+      ],
+      [
+        "java/util/concurrent/ForkJoinWorkerThread.run",
+        7
+      ],
+      [
+        "java/util/concurrent/ForkJoinPool.runWorker",
+        7
+      ],
+      [
+        "java/util/concurrent/ForkJoinPool.deactivate",
+        6
+      ],
+      [
+        "able/prog/ProcessIO.check",
+        5
+      ],
+      [
+        "able/prog/Program.p61626c652e696f_write",
+        3
+      ],
+      [
+        "able/prog/Host_9c3e0568e3535b75eba6.$in_b19a738d2f4e7e26ae82",
+        3
+      ],
+      [
+        "java/lang/VirtualThread.yieldContinuation",
+        2
+      ],
+      [
+        "sun/nio/ch/SinkChannelImpl.implCloseSelectableChannel",
+        1
+      ]
+    ],
+    "native_samples_separate": [
+      [
+        "sun/nio/ch/EPoll.wait",
+        344
+      ],
+      [
+        "sun/nio/ch/SocketDispatcher.write0",
+        9
+      ],
+      [
+        "sun/nio/ch/SocketDispatcher.read0",
+        6
+      ],
+      [
+        "sun/nio/ch/IOUtil.makePipe",
+        5
+      ],
+      [
+        "sun/nio/ch/IOUtil.configureBlocking",
+        2
+      ],
+      [
+        "sun/nio/ch/EPoll.ctl",
+        2
+      ],
+      [
+        "sun/nio/ch/UnixDispatcher.close0",
+        1
+      ]
+    ],
+    "allocation_weight_by_class": [
+      [
+        "[B",
+        9031858136
+      ],
+      [
+        "[S",
+        5328195296
+      ],
+      [
+        "able/prog/ProcessIO$Identity",
+        154512624
+      ],
+      [
+        "java/io/FileDescriptor",
+        39586648
+      ],
+      [
+        "java/util/concurrent/ForkJoinTask$RunnableExecuteAction",
+        635680
+      ]
+    ],
+    "push_frame_types_by_caller": {
+      "read_all:Inlined": 101,
+      "other_caller:Inlined": 176
+    },
+    "push_bytecode_indices": {
+      "33": 277
+    },
+    "full_v12_complete": false,
+    "application_target_complete": false
+  },
+  "performance": {
+    "primary": {
+      "workload": "pipe_stream",
+      "source": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/source3.json",
+      "source_sha256": "a46da897915dbbf29e490a26b37d7db5239cfe59e3743c20c00642f4e80ed132",
+      "compiler_sha256": {
+        "base": "07ba062680286e645d1d6dee8e59d0aef7500b79c48be0ea5c9ac5e3026818a9",
+        "trial": "a0b34148c19f8d5d3e54d7abce583cc054ba77e2c34e4639014f97bf3436ab50"
+      },
+      "mean_ns": {
+        "go": 107568.4642,
+        "base": 362709.87059999997,
+        "trial": 345169.4734
+      },
+      "cohort_means": {
+        "go": {
+          "0": 111419.353,
+          "1": 113904.974,
+          "2": 107422.015,
+          "3": 102584.579,
+          "4": 102511.4
+        },
+        "base": {
+          "0": 391515.937,
+          "1": 388849.066,
+          "2": 347099.857,
+          "3": 330357.573,
+          "4": 355726.92
+        },
+        "trial": {
+          "0": 364250.866,
+          "1": 335183.948,
+          "2": 341971.456,
+          "3": 335420.19,
+          "4": 349020.907
+        }
+      },
+      "reviews": {
+        "base": {
+          "ratio_of_means": 3.371897826166044,
+          "paired_cohort_ratios": [
+            3.513895265573836,
+            3.4138023331623777,
+            3.231179912236798,
+            3.2203434104847277,
+            3.4701205914659248
+          ],
+          "paired_descriptive_95pct_interval": [
+            3.2006227932379754,
+            3.53911381193149
+          ],
+          "all_timed_phases_jit_clean": false,
+          "target_qualified": false
+        },
+        "trial": {
+          "ratio_of_means": 3.2088351913087925,
+          "paired_cohort_ratios": [
+            3.2691884864921086,
+            2.9426629604427985,
+            3.183439223328663,
+            3.269694073609251,
+            3.404703350066432
+          ],
+          "paired_descriptive_95pct_interval": [
+            3.001514076149463,
+            3.4263611614262386
+          ],
+          "all_timed_phases_jit_clean": true,
+          "target_qualified": false
+        }
+      },
+      "checksums": {
+        "warmup": 800500,
+        "sample": 15000
+      },
+      "phase_reviews": [
+        {
+          "label": "base",
+          "cohort": 0,
+          "start": 37.754492350999996,
+          "end": 38.155177306,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 391515.937,
+          "first_half_ns": 392397.894,
+          "second_half_ns": 390633.98
+        },
+        {
+          "label": "trial",
+          "cohort": 0,
+          "start": 35.146390876,
+          "end": 35.519457943,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 364250.866,
+          "first_half_ns": 370184.498,
+          "second_half_ns": 358317.234
+        },
+        {
+          "label": "trial",
+          "cohort": 1,
+          "start": 34.153234399,
+          "end": 34.495279825000004,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 335183.948,
+          "first_half_ns": 333415.408,
+          "second_half_ns": 336952.488
+        },
+        {
+          "label": "base",
+          "cohort": 1,
+          "start": 34.989388588,
+          "end": 35.388341591,
+          "margin": 0.002,
+          "events_and_spans": [
+            {
+              "compile_id": "1596",
+              "method": "java.lang.VirtualThread runContinuation ()V",
+              "bytes": "160",
+              "count": "10495",
+              "iicount": "10495",
+              "decompiles": "1",
+              "null_assert_or_unreached0_traps": "1",
+              "blocking": "1",
+              "stamp": "35.360",
+              "comment": "tiered",
+              "hot_count": "10495",
+              "event": "task_queued"
+            },
+            {
+              "compile_id": "1596",
+              "compiler": "jvmci",
+              "level": "4",
+              "entry": "0x00007f063a7d7d00",
+              "size": "5296",
+              "address": "0x00007f063a7d7c08",
+              "relocation_offset": "-980262408",
+              "insts_offset": "248",
+              "stub_offset": "5216",
+              "scopes_data_offset": "-980264792",
+              "scopes_pcs_offset": "-980265880",
+              "dependencies_offset": "-980266136",
+              "nul_chk_table_offset": "-980266000",
+              "oops_offset": "5280",
+              "metadata_offset": "-980262192",
+              "method": "java.lang.VirtualThread runContinuation ()V",
+              "bytes": "160",
+              "count": "10495",
+              "iicount": "10495",
+              "decompiles": "1",
+              "null_assert_or_unreached0_traps": "1",
+              "stamp": "35.376",
+              "event": "nmethod"
+            },
+            {
+              "thread": "3282666",
+              "reason": "JVMCI register method",
+              "compile_id": "1594",
+              "compiler": "c1",
+              "level": "3",
+              "stamp": "35.376",
+              "event": "make_not_entrant"
+            },
+            {
+              "compile_id": "1596",
+              "method": "java.lang.VirtualThread runContinuation ()V",
+              "bytes": "160",
+              "count": "10495",
+              "iicount": "10495",
+              "decompiles": "1",
+              "null_assert_or_unreached0_traps": "1",
+              "blocking": "1",
+              "stamp": "35.360",
+              "event": "compilation-span"
+            }
+          ],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 388849.066,
+          "first_half_ns": 378429.856,
+          "second_half_ns": 399268.276
+        },
+        {
+          "label": "base",
+          "cohort": 2,
+          "start": 34.809323664,
+          "end": 35.165967586,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 347099.857,
+          "first_half_ns": 345026.2,
+          "second_half_ns": 349173.514
+        },
+        {
+          "label": "trial",
+          "cohort": 2,
+          "start": 33.554962493,
+          "end": 33.904116973,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 341971.456,
+          "first_half_ns": 345172.518,
+          "second_half_ns": 338770.394
+        },
+        {
+          "label": "trial",
+          "cohort": 3,
+          "start": 33.523950527000004,
+          "end": 33.866088473000005,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 335420.19,
+          "first_half_ns": 334584.676,
+          "second_half_ns": 336255.704
+        },
+        {
+          "label": "base",
+          "cohort": 3,
+          "start": 32.626929701,
+          "end": 32.964701173,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 330357.573,
+          "first_half_ns": 328934.65,
+          "second_half_ns": 331780.496
+        },
+        {
+          "label": "base",
+          "cohort": 4,
+          "start": 34.070378134,
+          "end": 34.433577238000005,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 355726.92,
+          "first_half_ns": 351335.526,
+          "second_half_ns": 360118.314
+        },
+        {
+          "label": "trial",
+          "cohort": 4,
+          "start": 33.408091209,
+          "end": 33.763863375,
+          "margin": 0.002,
+          "events_and_spans": [],
+          "active_workload_methods": [
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program$ArgumentProfile$1 $profileBody$run (J)J",
+            "able.prog.Program run (J)J"
+          ],
+          "mean_ns": 349020.907,
+          "first_half_ns": 352893.974,
+          "second_half_ns": 345147.84
+        }
+      ],
+      "relative_trial_to_base": 0.9516406951622673,
+      "native_go_baseline": "Handwritten native Go: allocate/fill bytes, open an OS pipe, spawn a goroutine writer, read all bytes through EOF, close/join, then sum the complete payload. Ordinary go build with GOFLAGS unset.",
+      "warmups_by_implementation": {
+        "go": 100,
+        "trial": 80000,
+        "base": 80000
+      },
+      "all_cohorts_retained": true,
+      "full_v12_complete": false,
+      "application_target_complete": false,
+      "benchmark_java_execution": {
+        "path": "/home/david/.sdkman/candidates/java/25.0.4-graal/bin/java",
+        "flags": [
+          "-Xbatch",
+          "-XX:ActiveProcessorCount=1",
+          "-Xms128m",
+          "-Xmx512m"
+        ],
+        "limit": "All processes stay in the verified 3 GiB/zero swap cgroup; compile/test Java wrappers do not wrap benchmark Java. Actual execution uses the SDK binary and explicit flags shown in its progress commands."
+      }
+    },
+    "effect": {
+      "ratio_of_means": 0.9516406951622673,
+      "lower_mean_elapsed_percent": 4.835930483773265,
+      "paired_cohort_ratios": [
+        0.9303602524869888,
+        0.8619898498097459,
+        0.9852249982344418,
+        1.0153246585329527,
+        0.9811484241901064
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.8800665714617758,
+        1.0295527018399184
+      ],
+      "faster_cohorts": 4,
+      "all_cohorts_retained": true
+    },
+    "all_cohorts_retained": true,
+    "native_reference": "Equivalent standalone handwritten native Go, ordinary go build; never Able-to-Go output.",
+    "actual_ranked_pipe_scope": "W10 same-code baseline remains 3.330562x native Go with five JIT-clean windows. This run has one late-JIT baseline window and does not replace that ranked scope."
+  },
+  "withdrawn_initial_run": {
+    "record": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/qualification-pipe1/withdrawal.json",
+    "reason": "All 561 classes were unchanged after compiler path normalization; canonical kernel returns Able void in an object carrier. The initial predicate accepted JVM void only. Partial timing evidence is retained and unqualified.",
+    "completed_records": {
+      "records": [
+        {
+          "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/qualification-pipe1/process-1.stdout.jsonl",
+          "phases": {
+            "warmup": 100,
+            "sample": 1000
+          }
+        },
+        {
+          "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/qualification-pipe1/process-3.stdout.jsonl",
+          "phases": {
+            "install": 1,
+            "clock": 1,
+            "warmup": 80000,
+            "settle": 1,
+            "sample": 1000
+          }
+        },
+        {
+          "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/qualification-pipe1/process-5.stdout.jsonl",
+          "phases": {
+            "install": 1,
+            "clock": 1,
+            "warmup": 80000,
+            "settle": 1,
+            "sample": 1000
+          }
+        },
+        {
+          "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/qualification-pipe1/process-7.stdout.jsonl",
+          "phases": {
+            "install": 1,
+            "clock": 1,
+            "warmup": 80000,
+            "settle": 1,
+            "sample": 1000
+          }
+        }
+      ],
+      "unqualified": true,
+      "source1_actual_application_unchanged": true
+    }
+  },
+  "setup_corrections": {
+    "first_snapshot_attempt": "Expected 9 changed paths instead of the actual 8; corrected before source1 manifest creation. No job executed under that failed manifest attempt.",
+    "first_build_attempt": "Rejected before child start because env-tests1 did not yet exist; later label successfully executed.",
+    "first_focused_environment": "home1 overrides.yml had the wrong mapping shape. All six roots passed, but are provisional only. Rerun with home2 explicit canonical URL mapping before retention.",
+    "source_manifest": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/source1.json",
+    "source_unchanged": true,
+    "first_focused_raw_disposition": "The second runner reused the first provisional focused output filenames; only the second pinned run per-root JSONL survives, renamed focused2. First scope log/resources retain six pass names; first per-root events are not claimed as preserved."
+  },
+  "source2_test_setup_failure": "Canonical bytecode test compiled a directory containing three separate main functions. Source3 copies unchanged pipe source into an isolated module before compiling; source2 fail log is retained.",
+  "resources": {
+    "jobs": 109,
+    "peak_observed_bytes": 1308590080,
+    "no_oom_observed": true,
+    "short_scopes_without_event_sample": 29,
+    "limits": {
+      "memory.max": 3221225472,
+      "memory.high": 2147483648,
+      "memory.swap.max": 0,
+      "pids.max": 128
+    },
+    "host_reserve_bytes": 8589934592,
+    "reports": [
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-build2-resources.json",
+        "sha256": "644e8279459411305970507d79b02a6d10c4e2f8af003f8a9c00545997cc33a7",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 956588032,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-build3-resources.json",
+        "sha256": "b501d5e91de7127956d28125fca752baa34e3b5ad7d898b5e78345ae4335da92",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 959926272,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-compiler1-resources.json",
+        "sha256": "bda08be46245cfec9a8b95f4d1cc48a49ee1cc28226f0467440204dc32b94910",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 714129408,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-corpus3-0-resources.json",
+        "sha256": "d32bbc74be7ef23e1e1c7f5374dba3ae9ca456c88d6a8f43685b404f3a3d4c35",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 268316672,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-corpus3-1-resources.json",
+        "sha256": "90fbc523a79fdbd3f55fc074e66de5ad244e3af5c4b942a62ed468e7409c849c",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 232468480,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-corpus3-10-resources.json",
+        "sha256": "a5b6a94bff672082f1eec18f10e30ca8f4c75d3bf1f817b59ecd55dc820e224d",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 248115200,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-corpus3-11-resources.json",
+        "sha256": "37b8b8d0680fd68c36d12d069796e27b13daf6c9f5d0900c65355ab6055db999",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 282431488,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-corpus3-2-resources.json",
+        "sha256": "b189ee2e59866e51ab885ceb5e14a24b2a0c2cd2eb9d3fe1451771779b5961a9",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 238039040,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-corpus3-3-resources.json",
+        "sha256": "6a28936167c34d764b993247af685332c3b6c70e2e9c42914841652a7b40992b",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 229404672,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-corpus3-4-resources.json",
+        "sha256": "b6b2de2122705e3825e645262daf95de18fcd3f513dcc7716991d747f6e9a82e",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 230432768,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-corpus3-5-resources.json",
+        "sha256": "08d531e5f999ed7fbcfb131afb159f7f375c41d6f9bcc01fc9b08124046c797d",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 233648128,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-corpus3-6-resources.json",
+        "sha256": "5d90feca9b9030138e9d87efd033aa919374de83c22779fa58752fca03d0182b",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 218845184,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-corpus3-7-resources.json",
+        "sha256": "21b7d99701232d046fd842e407bfe6bab8445cda69a670976936ae3fa391040f",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 228671488,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-corpus3-8-resources.json",
+        "sha256": "6c6c80d7a9e79eb3334dedba9d14a44889b8b89054ab5191b3aa21cc3a1188ff",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 226054144,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-corpus3-9-resources.json",
+        "sha256": "22cffe83c1dd4cf27d992a426cf642f756759768fb0e36fdb9fa3d94dae6795e",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 231301120,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-debug-build1-resources.json",
+        "sha256": "a1f97b2d33760551b3063aae84201de1a80a80a060963c2f7f436c155d017f2d",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 727613440,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-debug-build2-resources.json",
+        "sha256": "3149a18b0b997648b155cb5d642d9fa720fca7da352964d06ed3e773217ec1f7",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 754606080,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-debug-compile1-resources.json",
+        "sha256": "d1a8114933c695f9a2c9ab1d564ad2a22bc3dded7703184a71f4ab13411ba708",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 154775552,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-debug-compile2-resources.json",
+        "sha256": "78645483f2501b05022ed2eb351e5adb2aee8122c9eac9cd596b19e9a2f49321",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 152338432,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-focused-final2-resources.json",
+        "sha256": "be2aff33b767494032f9168871dd3c5158cd5db742ef4267d914a005c7271c46",
+        "exit": 1,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-focused-final3-resources.json",
+        "sha256": "14c6ed2595e1f83bd8f2330087a5f3c979e9b3415f51a65c00c6a67bb3510f0e",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 177209344,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-focused1-resources.json",
+        "sha256": "70268c28e6dc21047b99130ee6b5a5fafcba80566d254adca2e1bd09337af149",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 225714176,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-focused2-resources.json",
+        "sha256": "c8b9fc614a200864ee4503e1fc83ff2cd7444c9ccbf937273455661c5c94dbc4",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 142954496,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-profile1-resources.json",
+        "sha256": "69b6c5318fe4c3079c14772c2b02ae32b555695eccc7a543742699cd9ad6828e",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 803500032,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-qualification-pipe1-resources.json",
+        "sha256": "5ccca51ecacd83492cd49818785db078d1ec354c9294b7e6b9bd70026f78bf03",
+        "exit": -15,
+        "reason": "Received signal 2",
+        "peak_observed_bytes": 265056256,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-qualification-pipe2-resources.json",
+        "sha256": "294e8e87bd106d8a328e6e4b9745ac119d7732622eef89c2a0fbe9b36a72ae20",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 439988224,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-review2-resources.json",
+        "sha256": "00310af6591ba950929dea0a9a0e7a8ccae3f694229189937f30459fcd9e45ef",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 182267904,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-compiler-final3-resources.json",
+        "sha256": "c3406d6d8340624c6cd035138acc11599396616dec05185d09954b843d66b678",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 230772736,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-0-resources.json",
+        "sha256": "6f40858f9f0054a4ce1bb4907db2af390f315142ecbd8e624ee307a9750901ed",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-1-resources.json",
+        "sha256": "e1a19bb1300488c474ad44aecc1442c0cd7f5300ccc5f2e6dc25a46d94ba5018",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-10-resources.json",
+        "sha256": "71d0edf16a5ba4934cf7d002584bf71358c87c25a08b0a3a4446eaf08eed4209",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 239230976,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-11-resources.json",
+        "sha256": "b9788eb62539d4f17e52e8df9a79e6fb00ce235e3280118d4cfedc7be01dce25",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 86384640,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-12-resources.json",
+        "sha256": "8771e34e4c4211b364f81b8fdec15679cfbf198107c12e587809a1d03b46bef7",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 175624192,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-13-resources.json",
+        "sha256": "c81ab3b82c8060c00ea329e64555dd2b020de72da9acb093cc5f47d0850993b9",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 89137152,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-14-resources.json",
+        "sha256": "57d3739f62036cfa76c7e0ac94f602965a12b16f65737c6327034b01f9cc04b4",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-15-resources.json",
+        "sha256": "dbfc6f1ce199948619c5be3951ebcb8ba04fbcd63fa9a5974a452509e7ec89c9",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 96112640,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-16-resources.json",
+        "sha256": "7e484e3501d76943f176daea32cb509db77b4d5c12216642dee6d9c879c8c653",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-17-resources.json",
+        "sha256": "41258a550e63861c4485deefc4e23b4d0fded046be4a27c50275d971b0ccbf18",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-18-resources.json",
+        "sha256": "7bfd6fbe3b617465d4233f3bdaac398a25ba1918a9dd4bb01ae4778d4378e478",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-19-resources.json",
+        "sha256": "2c24103c3dffe4b2ad41ebf8521e258843dcb9556cca6b90448e020db6d5ba7f",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 131997696,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-2-resources.json",
+        "sha256": "642b4cfbe6c815bbd9dc95015e32f264341c3b7f63b2d704bba40b929b241fa5",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 92418048,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-20-resources.json",
+        "sha256": "53b8dd18279482b07749e4de85222b216d37193ed29fe4c7ef4e3df214310667",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-21-resources.json",
+        "sha256": "92da0c368f763641a8609819587cd97a23f7c4fec3b301ba9f7e473df4aface5",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-22-resources.json",
+        "sha256": "42aba0404752c9aad0ea3704390909e8d1ccd8245722ec89035e839095341eb0",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 240881664,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-23-resources.json",
+        "sha256": "7856f95aa055da6a8609a7a363e130c58def030c2efb011d0a9602a8787266d3",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 245153792,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-24-resources.json",
+        "sha256": "4e855c207066f5ac43c42590c3983f222e71cec6f8410efdc8c529805144d8e4",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 246497280,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-25-resources.json",
+        "sha256": "896e9d25d5c29cb87d32bc3071fdf1cff45383a38fb0a9f298821c2eb6f99d79",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 243609600,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-26-resources.json",
+        "sha256": "ab9e3cfd399f5ce27ace818840cfb1164e3a1263b0ecaf9ccc35b81d21dcf7a3",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 246214656,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-27-resources.json",
+        "sha256": "27920c5487d8eb5e9e9cc20b9cc5f11d7b9a4451230fd8141a3d0118793ef7f8",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 241614848,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-28-resources.json",
+        "sha256": "5c42a7506cc23754f92978779c0a993674237cf9d61ab6979a414faa3fe5c23c",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 242978816,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-29-resources.json",
+        "sha256": "34206efd9156056c9f1a49f07ec839dd1ad53604ca402aa7feee148a8e3cbaa2",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 246095872,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-3-resources.json",
+        "sha256": "7d87b757c6ae5e77e754ed9afbf979a9d6a58fd18880137c95339a6ca2f17367",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-30-resources.json",
+        "sha256": "d69e16b771f4ccee194b3363f9d16f91bdab00cbfcb2a37d1400583c2564a489",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 242540544,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-31-resources.json",
+        "sha256": "6b50581fe700d26b58001f6de9799aa634000eae52b22be246df11e7aac0cfe7",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 243269632,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-32-resources.json",
+        "sha256": "13208359ef0f4b70287d821c7633d5553ea9a6cab8622e5fe7b26db04fa0f601",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 243740672,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-33-resources.json",
+        "sha256": "7164da16e8a8b7c5bd7cda7af9807798d187afe424c5e3cb7a282c538e8369dd",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 317526016,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-34-resources.json",
+        "sha256": "e7ca31c7c75c98b0f2828d2051cc667c072d49c7cbaebd1bee769543d539c28d",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 336437248,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-35-resources.json",
+        "sha256": "09a72109252993dbdeb6ade55a8d727e4eaa3064218749d2e1eb4c3ba37afc15",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 283930624,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-36-resources.json",
+        "sha256": "8acd5e6786c5e5c2c0985c705cc7bfc59139dc2f6bd2a67bea390ef08ef7d7cd",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 244346880,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-37-resources.json",
+        "sha256": "f5b19c70006bd8981afef919cecb7c56236ea3fa68c2c1fcc0d44ca9a434e3e9",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 132898816,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-38-resources.json",
+        "sha256": "1b8b389d735fe52a0c8b8f2338b3d545a395494112f60d165b9fbc5d93e948dc",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-39-resources.json",
+        "sha256": "b1b815b3c899e060f7025dafbf99f72ad9bf991e2f1aa48474325bf789406e67",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 107216896,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-4-resources.json",
+        "sha256": "85bbfeae7e408fd8a7d4783f318cb2fa01801d4b9888ca3bada37d9c90d17c6d",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 270573568,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-40-resources.json",
+        "sha256": "0bacef3860103014a31fdaad2d298aaabb433bb8d54625cdd3e794f7ca2e1ea6",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-41-resources.json",
+        "sha256": "933c493107b5c59065021a970c7ea841794b50049c6b6a7018aa0da90fab9adf",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-42-resources.json",
+        "sha256": "98b97ec83f3d3d93d92df69b2dc7ac82d613e6860a38b51e4c32b671e9fc8369",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-43-resources.json",
+        "sha256": "7aa1214ae7538481bf7f3fef241e4a4ddd415f2f86e615cacd3a0fd41e8f713e",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-44-resources.json",
+        "sha256": "07a9a5e5cb3d70d0fd9a385d80bd0630dc48eb0a081268a4d43cd8e785002067",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-45-resources.json",
+        "sha256": "0791e80c9db2495a9ec47271abd1c7e9ee9410aa1d6edee15f2ac2646d279cca",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-46-resources.json",
+        "sha256": "1d34d4a123cfe8ff0cd3fb282ead222e0daaef14e0803c5c007acfc2549a4ed2",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 79572992,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-47-resources.json",
+        "sha256": "ee03b8c79eaeeafb3f1a12c4b5b786bd3a5f3e527dd46743d9f677065b369e7f",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-48-resources.json",
+        "sha256": "67d5f92d8e55b4c9d42323b0ee72479e100fe0a4d1c427532a5670dc2ccd4402",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-49-resources.json",
+        "sha256": "ab4fa6abeb70203bae067f8db2763a50c7dd326876fbdc1d31e6347df4a1a277",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 143978496,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-5-resources.json",
+        "sha256": "39a3bcbd4c360d683efd32148ddfb70d0a5ba59d8ad3cf096491c48e3666fbe4",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 246759424,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-50-resources.json",
+        "sha256": "487decb51c81627fef014ee5be0fb5cac0f5774c8afe4b7db1234f45eb7f67e3",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-51-resources.json",
+        "sha256": "d5d4a95999d1db92dcb409b1e1b83a3932c11eefb6557e17c2d3ccbf2ee92296",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-52-resources.json",
+        "sha256": "92c33a0515ef9637cc83848cc1ea6c3f87c9a0ac43796186aa7cd9e204aebd63",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 241561600,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-53-resources.json",
+        "sha256": "b084d924c1b65870acb46b4fe247339098e5f7874898fa83f63e2bdb0a1a7985",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 107401216,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-54-resources.json",
+        "sha256": "4ae1c6f14019dbf56112aed0161720a3749f4d5da4bce4bbebf04d0be361d2dd",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 170496000,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-55-resources.json",
+        "sha256": "38bf1a0a2fccc9550d0d9c705f1bc0da9a040d060da5d28f6869a83fa2ab9d2b",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 110895104,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-56-resources.json",
+        "sha256": "127226812ddf6d62882c21ff1e153ed1e99f67c4965e6612a5308e6abcc5f671",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-57-resources.json",
+        "sha256": "01ff412bd6e905bfe1cabdfd4c0c0f5875725e8cfb27dddfa5ae9de93fd470cb",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-58-resources.json",
+        "sha256": "fe53cb656f2f741dde6157c93088427f2f4f11a2bea8471222c5e0694979124c",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-59-resources.json",
+        "sha256": "a7e9ff51f4fb43848e946551dc525729d86a5d6858e50eecca347fd111725d99",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 296308736,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-6-resources.json",
+        "sha256": "3867a6f024eeda36434a647fc2c6745490ddd599eb30d51a76fbfbca3e2e0765",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 283545600,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-60-resources.json",
+        "sha256": "baef893cf617c8e667c31e5d431aa1e7bd445862119bf9e3d5371c4f66546d27",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 308539392,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-61-resources.json",
+        "sha256": "afd7dfd143fca3c592cb2f451391f68cf36f8a948b5d0fcf4ea1db0af4b59141",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 266928128,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-62-resources.json",
+        "sha256": "40d0d7085c46212422f40029b0671f5e9d134a826be5c08577612b8f054dcd44",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-63-resources.json",
+        "sha256": "ac799c23476eb45644f7e47013d4802fab6c4189b44cac0da1f1292824c52856",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-64-resources.json",
+        "sha256": "59941a44bf8cbfba10e9960b274f91363539c3a3b8741cdaea3943fc23aee00b",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 146305024,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-65-resources.json",
+        "sha256": "d090a22156be6fb475a336c7943e3346a0aea233ecce7603d6e0d8195544e685",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 144494592,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-66-resources.json",
+        "sha256": "a45b965e71fa058c1724f19ddd442ec8bdbd96eec87898502ff2d6bb211dd81d",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 139943936,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-67-resources.json",
+        "sha256": "7aad0ff07759805ad4aa2597702cc0ceec7cddf736684ccd23bdbe69c47da301",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 143372288,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-68-resources.json",
+        "sha256": "20a5ddde355b64c3cea44916658f2a8ef930eed29d3ea09577546480c145d2da",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 83103744,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-69-resources.json",
+        "sha256": "8c1f0e5754287916dd0a68f66d556dad4e3556ffa8487d108a16e8829e41c4d0",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-7-resources.json",
+        "sha256": "28099b61a9f30cee30aaa61430b61135a55e42fc9e0d643e266d957dcf993b69",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-70-resources.json",
+        "sha256": "1ad7bee66a3ed9542aa3fa74fe692b8d8f803eda5d9268f8d5195cb383abb4f8",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 93114368,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-71-resources.json",
+        "sha256": "5b6c1505a51afc7a05928b1320e8573c7c89757ba3be045ce4c218ea22ab460c",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 141332480,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-72-resources.json",
+        "sha256": "f7b1a5612dac57f7b226284b542d015fa1d7eab4a56af3eea6058b57870d4c52",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 137592832,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-73-resources.json",
+        "sha256": "64a8b3c27a9925dd535e101520599e8fabf574357626293482cbecf818e9ae53",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 139784192,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-74-resources.json",
+        "sha256": "a78f56659c2f7ca0fdad903b8ccc07e2f76a260e94ebca0c12011ceb7443a682",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 112599040,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-75-resources.json",
+        "sha256": "27aa8c2881af6e4ee3e542b8daf388bd85098762eebf69436d9ebc02d8b6003c",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 111181824,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-76-resources.json",
+        "sha256": "771d9e041927a29a7971eaf42b87440153d121eb5159cd1e9b483bd91ca45923",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 275726336,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-77-resources.json",
+        "sha256": "7e728efff1bfc4d700140bed77298d35dd0bd4abaf754810669beb09206f20ec",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 268783616,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-8-resources.json",
+        "sha256": "1893e3942e2c05ddf2f5cccbcca8c5f15dfb4c88d728631dc829a73b41bdb26f",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 239820800,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-jvm1-9-resources.json",
+        "sha256": "4f0ff591fea6fe8ec1fcc8f2ae6e35d07c692919783787238d3c30061be1c141",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 254644224,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-selected3-vet1-resources.json",
+        "sha256": "dcd203fd4c3b1d826f860b8b43c6d475908604f64dff83e0526166abb6e3867e",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 294596608,
+        "event_sample_present": true
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-strict3-resources.json",
+        "sha256": "202b243aff1f9d3fbeae995cf726b25d4bb2646a5ca3c9b3395361f95dbacc86",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 0,
+        "event_sample_present": false
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/private-array-tests-build1-resources.json",
+        "sha256": "e71f21d50829d662f414b04ed5cea9375caaa5aed3daa870786b2ef90351d379",
+        "exit": 0,
+        "reason": null,
+        "peak_observed_bytes": 1308590080,
+        "event_sample_present": true
+      }
+    ]
+  },
+  "cleanup": {
+    "allocated_bytes_removed": 574083072,
+    "filesystem_free_before_bytes": 164827226112,
+    "filesystem_free_after_bytes": 164827226112,
+    "filesystem_free_delta_bytes": 0,
+    "removed": [
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/go-cache",
+        "allocated_bytes": 571138048
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/runtime-cache",
+        "allocated_bytes": 393216
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/extern-cache",
+        "allocated_bytes": 0
+      },
+      {
+        "path": "/var/tmp/able-graal-private-array-phase-yjr_2ofi/tmp",
+        "allocated_bytes": 2551808
+      }
+    ],
+    "scope": "Only this workspace owned rebuildable caches/tmp. All source snapshots, manifests, binaries, benchmark sources/native references, partial and complete timing/JFR/test records are retained."
+  },
+  "parent_sealed_files_verified": 18255,
+  "wrapper": "Three inherited BytecodeNativeHotTierBudgetTests spec fingerprint/admission failures remain; not rerun for this unapplied prototype.",
+  "remaining": [
+    "Full normative v12 acceptance; 540 corpus entries do not establish exhaustive conformance.",
+    "Small-row stability, general producer graphs, native/free method specificity and annotation-path Future diagnostics.",
+    "Prove source append/copy and host marshalling costs while retaining actual callables, aliases, growth/capacity, failures and scheduler behavior.",
+    "General void-union coercion, inferred/top-level propagation and user nil/void Error implementation questions remain explicit."
+  ],
+  "full_v12_complete": false,
+  "application_target_complete": false
+}

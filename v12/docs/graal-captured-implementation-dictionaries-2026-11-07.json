@@ -1,0 +1,1868 @@
+{
+  "date": "2026-11-07",
+  "increment": "Captured declaration-owned implementation dictionaries",
+  "workspace": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l",
+  "compiler": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/compiler4",
+  "compiler_sha256": "2cbe4522975fc2623d56bd113207ed37e155ad45142394288c370854052fbf06",
+  "source": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/source5.json",
+  "source_sha256": "aef99f4bf902459bbf6c8716b2c7b6f796038de9cb87890e49d39dea0c4c8287",
+  "source_inputs": 5940,
+  "metadata_version": 6,
+  "proof_request_version": 5,
+  "jvm": {
+    "roots": 1528,
+    "pass_events": 3984,
+    "leaf_passes": 3711,
+    "skips": 2,
+    "max_test_seconds": 15.44,
+    "all_pass": true
+  },
+  "go": {
+    "treewalker": {
+      "roots": 1701,
+      "pass_events": 3573,
+      "leaf_passes": 3400,
+      "skips": 3,
+      "max_test_seconds": 34.16,
+      "all_pass": true
+    },
+    "bytecode": {
+      "roots": 1701,
+      "pass_events": 3573,
+      "leaf_passes": 3400,
+      "skips": 3,
+      "max_test_seconds": 14.77,
+      "all_pass": true
+    }
+  },
+  "frontends": {
+    "roots": 486,
+    "pass_events": 908,
+    "leaf_passes": 856,
+    "skips": 1,
+    "max_test_seconds": 0.06,
+    "all_pass": true
+  },
+  "exec_fixtures": 528,
+  "all_go_exec_and_parity_modes_pass": true,
+  "corpus_counts": {
+    "pass": 509,
+    "diagnostic_unverified": 10,
+    "compile_error": 9
+  },
+  "corpus_unqualified": [
+    {
+      "fixture": "exec/04_01_hkt_static_boundary_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/04_03_type_expression_arity_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/04_03_type_expression_associativity_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/04_05_02_struct_named_update_mutation_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/06_01_literals_explicit_suffix_mismatch_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/06_01_literals_numeric_contextual_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/07_07_overload_resolution_runtime",
+      "status": "compile_error"
+    },
+    {
+      "fixture": "exec/07_11_invariant_type_arguments_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/07_12_callable_signature_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/07_15_local_lambda_conflicting_constraints_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/09_05_method_set_generics_where",
+      "status": "compile_error"
+    },
+    {
+      "fixture": "exec/10_17_interface_overload_dispatch",
+      "status": "compile_error"
+    },
+    {
+      "fixture": "exec/11_01_return_statement_type_enforcement",
+      "status": "compile_error"
+    },
+    {
+      "fixture": "exec/11_01_return_statement_typecheck_diag",
+      "status": "diagnostic_unverified"
+    },
+    {
+      "fixture": "exec/12_05_concurrency_channel_ping_pong",
+      "status": "compile_error"
+    },
+    {
+      "fixture": "exec/12_06_await_fairness_cancellation",
+      "status": "compile_error"
+    },
+    {
+      "fixture": "exec/12_08_blocking_io_concurrency",
+      "status": "compile_error"
+    },
+    {
+      "fixture": "exec/14_02_hash_eq_float",
+      "status": "compile_error"
+    },
+    {
+      "fixture": "exec/16_01_host_interop_inline_extern",
+      "status": "compile_error"
+    }
+  ],
+  "strict_diagnostics": 10,
+  "wrapper_existing_failures": 3,
+  "byte_identical_cold_build": true,
+  "performance": [
+    {
+      "name": "scoped_generic_bound",
+      "workload": "scoped_generic_bound",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/scoped_generic_bound",
+      "mean_ns": {
+        "go": 37004.20336,
+        "trial": 19550.83614
+      },
+      "ratio": 0.528340954939558,
+      "paired_cohort_ratios": [
+        0.5476931280912133,
+        0.5707376927971355,
+        0.5100323487508298,
+        0.5031226409972649,
+        0.5119168835792036
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.4924349043917813,
+        0.5649661732944775
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "polymorphic_field",
+      "workload": "polymorphic_field",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/polymorphic_field",
+      "mean_ns": {
+        "go": 1180066.49,
+        "trial": 443826.1464
+      },
+      "ratio": 0.37610266045263263,
+      "paired_cohort_ratios": [
+        0.37551759175559807,
+        0.3753013532137551,
+        0.37507429907385387,
+        0.37820103589151965,
+        0.3764399541861479
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.3745168883518684,
+        0.37769680529648136
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "polymorphic_profile",
+      "workload": "polymorphic_profile",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/polymorphic_profile",
+      "mean_ns": {
+        "go": 1447418.1066,
+        "trial": 34970.1258
+      },
+      "ratio": 0.024160348444268936,
+      "paired_cohort_ratios": [
+        0.024091646201231796,
+        0.024275559730100184,
+        0.023956445594579087,
+        0.024264972974696944,
+        0.024215613103233134
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.02399245522078859,
+        0.024329239820747868
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "uncontextualized_results",
+      "workload": "uncontextualized_results",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/uncontextualized_results",
+      "mean_ns": {
+        "go": 54374.5296,
+        "trial": 10299.97
+      },
+      "ratio": 0.1894263743662805,
+      "paired_cohort_ratios": [
+        0.12066898916623472,
+        0.1957199916787755,
+        0.22847821320836445,
+        0.25571716273361333,
+        0.19580613261944793
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.13644780947656618,
+        0.2621083862860082
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "eager_operator_returns",
+      "workload": "eager_operator_returns",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/eager_operator_returns",
+      "mean_ns": {
+        "go": 49877.3918,
+        "trial": 5349.8512
+      },
+      "ratio": 0.10726004321661423,
+      "paired_cohort_ratios": [
+        0.11628078779154973,
+        0.08082819216011744,
+        0.12336971066455123,
+        0.08951032645616942,
+        0.12625674734094772
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.08153542923806562,
+        0.1329628765272686
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "call_operand_returns",
+      "workload": "call_operand_returns",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/call_operand_returns",
+      "mean_ns": {
+        "go": 71100.3858,
+        "trial": 7251.0966
+      },
+      "ratio": 0.10198392763151504,
+      "paired_cohort_ratios": [
+        0.10588723801695622,
+        0.06739220242296573,
+        0.11382620377742378,
+        0.11126315334798324,
+        0.1120065998464738
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.07772311359986543,
+        0.12642704536485566
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "open_callable_spawn",
+      "workload": "open_callable_spawn",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/open_callable_spawn",
+      "mean_ns": {
+        "go": 36873.838,
+        "trial": 1969.9236
+      },
+      "ratio": 0.05342334041821196,
+      "paired_cohort_ratios": [
+        0.05225750648708761,
+        0.05287490191002484,
+        0.05457964409786755,
+        0.05667106575703343,
+        0.05074485534874262
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.05059968581316723,
+        0.056251503627135185
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "foreign_provider",
+      "workload": "uncontextualized_results",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/foreign_provider",
+      "mean_ns": {
+        "go": 62519.3742,
+        "trial": 11378.2426
+      },
+      "ratio": 0.18199546533528801,
+      "paired_cohort_ratios": [
+        0.2103240455560162,
+        0.13339570449620736,
+        0.15682539120828362,
+        0.2165963430702283,
+        0.22399615768208034
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.13792456562276476,
+        0.23853049118236155
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "foreign_mixed",
+      "workload": "uncontextualized_results",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/foreign_mixed",
+      "mean_ns": {
+        "go": 87183.8332,
+        "trial": 11354.8852
+      },
+      "ratio": 0.1302407199044788,
+      "paired_cohort_ratios": [
+        0.12587468989600686,
+        0.10635376424880429,
+        0.17742273093511338,
+        0.1290179315101674,
+        0.1307011724850731
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.10130851937903228,
+        0.16643959625103372
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_generic_exports",
+      "workload": "dynamic_generic_exports",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/dynamic_generic_exports",
+      "mean_ns": {
+        "go": 46745.7708,
+        "trial": 9844.511
+      },
+      "ratio": 0.21059682686845332,
+      "paired_cohort_ratios": [
+        0.20089293631823865,
+        0.21863079424816764,
+        0.21813654530834453,
+        0.2154976380855271,
+        0.20018082721976424
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.199085556512678,
+        0.22224993995933884
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_generic_open",
+      "workload": "dynamic_generic_open",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/dynamic_generic_open",
+      "mean_ns": {
+        "go": 45520.103,
+        "trial": 9936.9664
+      },
+      "ratio": 0.2182984164161491,
+      "paired_cohort_ratios": [
+        0.21796111689865694,
+        0.21805950933841106,
+        0.2225839673919744,
+        0.21801568075446312,
+        0.21498854191609465
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.21494582532588546,
+        0.2216977011939546
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "imported_spawn_call",
+      "workload": "imported_spawn_call",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/imported_spawn_call",
+      "mean_ns": {
+        "go": 43539.9452,
+        "trial": 33.1186
+      },
+      "ratio": 0.0007606486376560712,
+      "paired_cohort_ratios": [
+        0.0006040073030411043,
+        0.0006408342364813441,
+        0.0006706067573143812,
+        0.0007056902186238058,
+        0.0011788482006713588
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.00046557060996989735,
+        0.0010544240764829003
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "imported_spawn_generic",
+      "workload": "imported_spawn_generic",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/imported_spawn_generic",
+      "mean_ns": {
+        "go": 45520.3906,
+        "trial": 6720.4356
+      },
+      "ratio": 0.14763571910123285,
+      "paired_cohort_ratios": [
+        0.14655315394097282,
+        0.14638886630240971,
+        0.14835233179113372,
+        0.1476355194257962,
+        0.14923610170627147
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.146137863619782,
+        0.14912852564685156
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "imported_spawn_open",
+      "workload": "imported_spawn_open",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/imported_spawn_open",
+      "mean_ns": {
+        "go": 46067.7482,
+        "trial": 6636.8426
+      },
+      "ratio": 0.14406700694782384,
+      "paired_cohort_ratios": [
+        0.1307483952882564,
+        0.14292453158512805,
+        0.148930517214799,
+        0.1471288981916261,
+        0.15194624842316487
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.13406960832278678,
+        0.15460182795840302
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_concrete_overloads",
+      "workload": "dynamic_concrete_overloads",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/dynamic_concrete_overloads",
+      "mean_ns": {
+        "go": 45822.8186,
+        "trial": 9285.489
+      },
+      "ratio": 0.20263897515898335,
+      "paired_cohort_ratios": [
+        0.19671173920965562,
+        0.20588901855046612,
+        0.20304325043976085,
+        0.20740321659245375,
+        0.20035230133408427
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.1973473651322033,
+        0.20801244531836494
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_concrete_open",
+      "workload": "dynamic_concrete_open",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/dynamic_concrete_open",
+      "mean_ns": {
+        "go": 49258.2528,
+        "trial": 10028.8892
+      },
+      "ratio": 0.2035981511711272,
+      "paired_cohort_ratios": [
+        0.20491187054190513,
+        0.21108670175318758,
+        0.16846993092715243,
+        0.22245445950832185,
+        0.22121464202227198
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.17830311482060263,
+        0.23295192708053297
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_concrete_spawn",
+      "workload": "dynamic_concrete_spawn",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/dynamic_concrete_spawn",
+      "mean_ns": {
+        "go": 55245.063,
+        "trial": 42.947
+      },
+      "ratio": 0.000777390732634335,
+      "paired_cohort_ratios": [
+        0.001480022965582343,
+        0.0006684962489401006,
+        0.0006908511951055912,
+        0.0008085054924258318,
+        0.0003900470425895759
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.0003034154607412545,
+        0.0013117537171161223
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "retained_generic_call",
+      "workload": "retained_generic_call",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/retained_generic_call",
+      "mean_ns": {
+        "go": 45024.1448,
+        "trial": 9875.2694
+      },
+      "ratio": 0.21933274788153223,
+      "paired_cohort_ratios": [
+        0.2148525057339661,
+        0.22054614498455957,
+        0.2214466195412703,
+        0.22125357304533982,
+        0.21868606455604206
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.2159498530781278,
+        0.22276411006634333
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "retained_overloaded_call",
+      "workload": "retained_overloaded_call",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/retained_overloaded_call",
+      "mean_ns": {
+        "go": 45140.1892,
+        "trial": 9879.7846
+      },
+      "ratio": 0.21886892312804038,
+      "paired_cohort_ratios": [
+        0.2160213426746702,
+        0.21923317063747375,
+        0.21815332642998192,
+        0.2199569838388265,
+        0.22103904313753908
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.2165048383209625,
+        0.22125670836643407
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "retained_spawn_call",
+      "workload": "retained_spawn_call",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/retained_spawn_call",
+      "mean_ns": {
+        "go": 44511.2956,
+        "trial": 27.485
+      },
+      "ratio": 0.0006174837112582273,
+      "paired_cohort_ratios": [
+        0.0006361439346671429,
+        0.00058616204175231,
+        0.0006176249251483766,
+        0.0006282249693749563,
+        0.0006212719902610171
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.0005941783312485825,
+        0.0006415928132329387
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "generic_member_spawn",
+      "workload": "generic_member_spawn",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/generic_member_spawn",
+      "mean_ns": {
+        "go": 63023.9836,
+        "trial": 374.1758
+      },
+      "ratio": 0.005937038229363844,
+      "paired_cohort_ratios": [
+        0.0028020880415467607,
+        0.009824875437354125,
+        0.0075913202439904905,
+        0.00593514910389029,
+        0.00698643849556441
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.0034384368763916663,
+        0.009817511652546764
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "generic_member_typed",
+      "workload": "generic_member_typed",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/generic_member_typed",
+      "mean_ns": {
+        "go": 49529.1278,
+        "trial": 328.2804
+      },
+      "ratio": 0.006628027073797975,
+      "paired_cohort_ratios": [
+        0.005730063051008672,
+        0.004817413073272105,
+        0.011519322510589387,
+        0.005761167506141703,
+        0.0059507981591603405
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.0034045279156272954,
+        0.010106977804441588
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "generic_member_worker",
+      "workload": "generic_member_worker",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/generic_member_worker",
+      "mean_ns": {
+        "go": 47057.4952,
+        "trial": 6887.181
+      },
+      "ratio": 0.14635672746134604,
+      "paired_cohort_ratios": [
+        0.15835321518382017,
+        0.14274950447717447,
+        0.14678367324323477,
+        0.14029739335505537,
+        0.14353107527351947
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.1375234653519212,
+        0.1551624792612005
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_method_call",
+      "workload": "dynamic_method_call",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/dynamic_method_call",
+      "mean_ns": {
+        "go": 54025.8826,
+        "trial": 10855.0264
+      },
+      "ratio": 0.2009227036672234,
+      "paired_cohort_ratios": [
+        0.20170811318125967,
+        0.21239171288565803,
+        0.17253225232175515,
+        0.21231661450254563,
+        0.20720193563895944
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.18057451062297333,
+        0.2218857407890978
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_method_bound",
+      "workload": "dynamic_method_bound",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/dynamic_method_bound",
+      "mean_ns": {
+        "go": 45494.4,
+        "trial": 9372.2132
+      },
+      "ratio": 0.20600806253077303,
+      "paired_cohort_ratios": [
+        0.20206912507501365,
+        0.20909516904940603,
+        0.20456106893730197,
+        0.2077143484921871,
+        0.2066344382254177
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.20258939117582872,
+        0.20944026873590185
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_method_worker",
+      "workload": "dynamic_method_worker",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/dynamic_method_worker",
+      "mean_ns": {
+        "go": 33509.139,
+        "trial": 8312.0804
+      },
+      "ratio": 0.24805413233685294,
+      "paired_cohort_ratios": [
+        0.2531845654739209,
+        0.18074006878468593,
+        0.1825285877056792,
+        0.23747588736416853,
+        0.4108709526582429
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.13623042205643468,
+        0.36968960273824436
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_array_call",
+      "workload": "dynamic_array_call",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/dynamic_array_call",
+      "mean_ns": {
+        "go": 66369.57526,
+        "trial": 52440.94632
+      },
+      "ratio": 0.7901353310543998,
+      "paired_cohort_ratios": [
+        0.7858064191709946,
+        0.7883017221570314,
+        0.80732359674907,
+        0.7800634068631284,
+        0.7899496224500622
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.7775823829257404,
+        0.8029955240303741
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "dynamic_array_bound",
+      "workload": "dynamic_array_bound",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/dynamic_array_bound",
+      "mean_ns": {
+        "go": 66632.85694,
+        "trial": 54390.63458
+      },
+      "ratio": 0.8162734884529476,
+      "paired_cohort_ratios": [
+        0.8227867730091176,
+        0.78697796128216,
+        0.908123724191605,
+        0.785167745393129,
+        0.7830787955084706
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.7509343928338308,
+        0.883519606919962
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "definition_factory",
+      "workload": "definition_factory",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/definition_factory",
+      "mean_ns": {
+        "go": 30228.883,
+        "trial": 3679.8492
+      },
+      "ratio": 0.12173288705374924,
+      "paired_cohort_ratios": [
+        0.11816792047639849,
+        0.11879389100017117,
+        0.12616280969465732,
+        0.1360825837284055,
+        0.10988043347081079
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.10959912602067048,
+        0.13403592932750683
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "canonical_array_completion",
+      "workload": "canonical_array_completion",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/canonical_array_completion",
+      "mean_ns": {
+        "go": 56004.3686,
+        "trial": 4543.3344
+      },
+      "ratio": 0.08112464283723751,
+      "paired_cohort_ratios": [
+        0.08051533368165328,
+        0.08381229039833993,
+        0.10258104626740652,
+        0.06053162633085598,
+        0.07740495430523149
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.06228459240604908,
+        0.09965350798734579
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "scoped_generic_call",
+      "workload": "scoped_generic_call",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/scoped_generic_call",
+      "mean_ns": {
+        "go": 29935.29828,
+        "trial": 19302.78716
+      },
+      "ratio": 0.644816930816966,
+      "paired_cohort_ratios": [
+        0.6204243096181777,
+        0.6402102771592295,
+        0.6724479137463616,
+        0.649443463909837,
+        0.6421219215831449
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.621631439802696,
+        0.6682277146040042
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "nullable_tail_call",
+      "workload": "nullable_tail_call",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/nullable_tail_call",
+      "mean_ns": {
+        "go": 26288.0468,
+        "trial": 3581.8036
+      },
+      "ratio": 0.13625217678781673,
+      "paired_cohort_ratios": [
+        0.13891958698143514,
+        0.13695196696323578,
+        0.13666249916877846,
+        0.13435370207241876,
+        0.1344147546016309
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.1338758986235976,
+        0.138645105291402
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "explicit_nullable_tail_call",
+      "workload": "explicit_nullable_tail_call",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/explicit_nullable_tail_call",
+      "mean_ns": {
+        "go": 32091.6452,
+        "trial": 4466.2998
+      },
+      "ratio": 0.13917328862902922,
+      "paired_cohort_ratios": [
+        0.10993416182525549,
+        0.12444348082768579,
+        0.19010001728935733,
+        0.1437789274329936,
+        0.13219531447966165
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.10216814346599101,
+        0.17801261727599055
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "generic_completion_error",
+      "workload": "generic_completion_error",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/generic_completion_error",
+      "mean_ns": {
+        "go": 359104.9223,
+        "trial": 244529.82018
+      },
+      "ratio": 0.6809425463004855,
+      "paired_cohort_ratios": [
+        0.7583964250543823,
+        0.5905028081543119,
+        0.6536442153850643,
+        0.6352233677502632,
+        0.8015415708914507
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.5779925760543265,
+        0.7977307788398624
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "lexical_generic_member",
+      "workload": "lexical_generic_member",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/lexical_generic_member",
+      "mean_ns": {
+        "go": 445991.3556,
+        "trial": 56472.834
+      },
+      "ratio": 0.12662315825387715,
+      "paired_cohort_ratios": [
+        0.12710625025623964,
+        0.127531870474762,
+        0.1257204825543344,
+        0.12649038319013087,
+        0.12626527681211272
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.12574055731525685,
+        0.12750514799977503
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    },
+    {
+      "name": "captured_dictionary",
+      "workload": "captured_dictionary",
+      "directory": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/qualification1/captured_dictionary",
+      "mean_ns": {
+        "go": 2503578.9526,
+        "trial": 735176.818
+      },
+      "ratio": 0.29365034293666237,
+      "paired_cohort_ratios": [
+        0.2727089432492484,
+        0.297304582464945,
+        0.32273905443122114,
+        0.291104407531713,
+        0.2862538272300662
+      ],
+      "paired_descriptive_95pct_interval": [
+        0.2711392369959753,
+        0.31690508896690217
+      ],
+      "jit_clean": true,
+      "qualified": true,
+      "phase_reviews": [
+        {
+          "cohort": 0,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 1,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 2,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 3,
+          "events_and_spans": []
+        },
+        {
+          "cohort": 4,
+          "events_and_spans": []
+        }
+      ]
+    }
+  ],
+  "selected_rows": 36,
+  "qualified_rows": 36,
+  "checksummed_values": {
+    "warmup": 33218000,
+    "sample": 810000
+  },
+  "raw_streams_verified": 360,
+  "native_reference_files": {
+    "/home/david/sync/projects/able/v12/graal/benchmarks/scoped_generic_members/reference.go": "ab1fb693659492da5950833ec6250d6343ea3b4b37823749c05d2f0b86c837fb",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/polymorphic_values/reference.go": "febfc7d5e9b701fb47f467a9a4afb7c428728de073e94cc11daa214dc214914b",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/uncontextualized_results/reference.go": "a924b348fc690a329c9355138da3052a5e9055ffcfec47551fe78777bdfecf01",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/eager_operator_returns/reference.go": "dcfcb9d359287161e965d4d48dbd9383b05127f0bacef0f9fcfa71b0c59ff41e",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/call_operand_returns/reference.go": "758b132f05c90313740f1b41475bce7b6e64b570bd6aca7935327b669ddaf08d",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/open_callable_spawn/reference.go": "906a8159f9af1932d9bf7e0daf2fab8257735b6c693f6711204a63e1ce327d43",
+    "/var/tmp/able-graal-imported-spawn-dc7uvrea/foreign-input/reference.go": "a924b348fc690a329c9355138da3052a5e9055ffcfec47551fe78777bdfecf01",
+    "/var/tmp/able-graal-imported-spawn-dc7uvrea/mixed-foreign-input/reference.go": "8061e899a250a7b024666f313ace86b6c74cb3ff2d80a679cf0f27cf483d2c6a",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_generic_exports/reference.go": "28c22325830d39163086c8caa094b69d20a571d4bcfd2f2e4a6615cabd868822",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/imported_spawn/reference.go": "356102eaffcad6a001ae34938ecb9e0c5ab3ad44ae6b544eee41363bb4884c87",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_concrete_overloads/reference.go": "c65bc194ab0f8b239296729afeb7eebc4f463455127de5b73fccdf94d3a36cf7",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/retained_imported_calls/reference.go": "c1d065a50676dcdc35e823c9312ad3040b526c23a1f341d9262d870d24006201",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/generic_member_spawn/reference.go": "40a1545525a7c68bb2e54e6f88295d5115bcda5df87fffa45fea698224a99dbe",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_method_exports/reference.go": "80244f2a21b7b67ed39b884992e91131ddbdd96f6a6533f1d11827d28683dd1b",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_array_members/reference.go": "1050e6edd6f6b40f9a1b9184c3aef8ea8d17d1c57f790903f74647c6724777e4",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/dynamic_definition_bindings/reference.go": "6ebc247bbf32c1179b9cb8fce43000ff94599e2f29332c4783be695857ce0818",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/nullable_tail_calls/reference.go": "ee31131f4aedd3b9e2637580ef117933770d8a0c39fa9a55bddabd5effab56d4",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/explicit_nullable_calls/reference.go": "01fdebb12f115f92eb2dc985406fee794aea9b5b99478c4ecb6f53df494fe7a9",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/generic_completion/reference.go": "777c78e6cff57a3e4284d23aaf357ae374e1965edd2eae442b9a3af2b4cb33ed",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/lexical_generic_members/reference.go": "b428887495b24c807f5546464d7b45012c21d4426ac8241891aaae6db72f329a",
+    "/home/david/sync/projects/able/v12/graal/benchmarks/captured_dictionaries/reference.go": "913595cd3734c811a18c5d26f09b878e13cc8b86b0a3be6061ef77adc4125b25"
+  },
+  "peak_observed_bytes": 2148257792,
+  "oom_events": 0,
+  "general_tasks": "JDK virtual threads",
+  "parent": {
+    "workspace": "/var/tmp/able-graal-poly-fields-ldd5expx",
+    "seal": "/var/tmp/able-graal-poly-fields-ldd5expx/sealed-evidence1.json",
+    "seal_sha256": "85aef877344026f023b92c5cc38b78baf129f9b0f9d41021004b337d1521ad8c",
+    "source": "/var/tmp/able-graal-poly-fields-ldd5expx/source6.json",
+    "source_sha256": "b91a1a47928d66b5a31126a00834dcda2808032429d489301381827fc376436a",
+    "compiler": "/var/tmp/able-graal-poly-fields-ldd5expx/compiler5",
+    "compiler_sha256": "544189632acee6d05448df47fe7188fc01c5dee32010b85e443b755ab3326e41",
+    "audit": "/var/tmp/able-graal-poly-fields-audit-ete6u_4_/verification1.json",
+    "audit_sha256": "e555752c50903d16e41cf43051ad150abe572c83e6ab46d598da69c00a42c4b9",
+    "data_audit": "/var/tmp/able-graal-poly-fields-audit-ete6u_4_/data-audit1.json",
+    "data_audit_sha256": "aeedb32b825c4462ae0a7b2ccc1d0586a6aa95a21fb2e45c544fcaf1ebd80736",
+    "public_validation": "/home/david/sync/projects/able/v12/docs/graal-opaque-polymorphic-values-2026-11-06.json",
+    "public_validation_sha256": "89bc865029bafbf68aefb40ee59568e1fae7841e84fa4ef4c0bc901aed6cc1c9",
+    "jvm_roots": 1498,
+    "selected_warmed_native_go_rows": 35,
+    "full_v12_complete": false,
+    "application_target_complete": false
+  },
+  "validation_audit": {
+    "path": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/audit-validation2.json",
+    "sha256": "abc63cbaf641409cdbafc58d7a1c553a18cef080914b1c460d9d717ea92279f2"
+  },
+  "performance_audit": {
+    "path": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/audit-performance1.json",
+    "sha256": "f5de5a4e91410b82655ddec55903e39f4e2b26fe62772ff4d3e116c730a43afb"
+  },
+  "known_gap_reports": [
+    "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/known-gap2.json",
+    "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/competing-proof2.json",
+    "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/competing-parent1.json"
+  ],
+  "resolved_attempts": [
+    "iterator default-method public host lookup",
+    "persistent collection public Hash conformance",
+    "host-scope cache key placement/build correction"
+  ],
+  "owned_cleanup": {
+    "complete": true,
+    "workspace": "/var/tmp/able-graal-captured-dictionaries-nmf2co4l",
+    "before": {
+      "logical_bytes": 12457209886,
+      "allocated_bytes": 12580651008,
+      "regular_inodes": 38687
+    },
+    "after": {
+      "logical_bytes": 7344291826,
+      "allocated_bytes": 7438442496,
+      "regular_inodes": 30344
+    },
+    "removed_owned_rebuildable_caches": [
+      "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/go-cache",
+      "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/go-cold-cache",
+      "/var/tmp/able-graal-captured-dictionaries-nmf2co4l/extern-cache"
+    ],
+    "identical_evidence_paths_hardlinked": 407,
+    "reclaimed_logical_bytes": 5112918060,
+    "reclaimed_allocated_bytes": 5142208512,
+    "indexed_test_and_benchmark_artifact_paths_retained": true,
+    "frozen_predecessors_untouched": true
+  },
+  "frozen_workspaces_and_archived_stdlib_unchanged": true,
+  "full_v12_complete": false,
+  "application_target_complete": false,
+  "remaining": [
+    "full normative v12 acceptance",
+    "inherited and anchored recursive proof graphs",
+    "proof-bearing definition targets and caller-private foreign implementations",
+    "generic method-value descriptors and runtime-only receiver specialization",
+    "direct open interface-member capability and dynamic imported-interface declarations",
+    "Go caller-proof/omission/error-boundary alignment",
+    "representative concurrent and IO applications against standalone native Go"
+  ],
+  "semantic_questions_unchanged": [
+    "general coercion into unions containing void",
+    "inferred/top-level propagation",
+    "nil/void implementations of Error",
+    "noncallable-field and package-header policies"
+  ]
+}

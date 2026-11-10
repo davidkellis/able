@@ -1,0 +1,200 @@
+{
+  "date": "2026-11-06",
+  "scope": "Explicit compiler source checking using the shared checker on a separate AST; runtime typed-pattern behavior preserved",
+  "workspace": "/var/tmp/able-graal-declaration-contracts-p3nravmk",
+  "compiler": "/var/tmp/able-graal-declaration-contracts-p3nravmk/compiler1",
+  "compiler_sha256": "ac75b98394773430010ec3aab8f11637f3513253e286512a6abf669f5325120e",
+  "source_manifest": "/var/tmp/able-graal-declaration-contracts-p3nravmk/source1.json",
+  "source_manifest_sha256": "15f20ccafae2b3026e3bce9d700df60dcbb2f747be4aaeaa1e8059d1248008fa",
+  "source_inputs": 5795,
+  "changed_inputs": 3,
+  "parent": {
+    "workspace": "/var/tmp/able-graal-open-methods-uvh1vwti",
+    "seal": "/var/tmp/able-graal-open-methods-uvh1vwti/sealed-evidence1.json",
+    "seal_sha256": "e0f6d28e9394d3143d8cefc21ed40d94074adc7c9a72e8ff55fa7df1c0adbf55",
+    "source": "/var/tmp/able-graal-open-methods-uvh1vwti/source1.json",
+    "compiler": "/var/tmp/able-graal-open-methods-uvh1vwti/compiler2",
+    "compiler_sha256": "64006e896f7e9f095a44ef561a663f47e8b5ba6dd3690ead656d1702dad94ade",
+    "audit": "/var/tmp/able-graal-open-methods-audit-il9oc4lm/independent-verification1.json",
+    "audit_sha256": "cd8f51d82d3c105b66c7cb90647e14f447aba1d0ecca1aacbe413f48bdc02be0",
+    "full_spec_conformance_established": false,
+    "universal_warmed_target_established": false
+  },
+  "checking": {
+    "modes": [
+      "off",
+      "warn",
+      "strict"
+    ],
+    "default": "off",
+    "runtime_source_checking_forbidden": true,
+    "separate_checker_ast": true,
+    "typed_patterns_keep_returned_errors": true,
+    "default_rule_reconciliation_pending": true
+  },
+  "validation": {
+    "jvm": {
+      "root_counts": {
+        "pass": 1412
+      },
+      "terminal_counts": {
+        "pass": 3553,
+        "skip": 2
+      },
+      "max_terminal_seconds": 19.14,
+      "packages_pass": 6
+    },
+    "go_tree": {
+      "root_counts": {
+        "pass": 1692,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3380,
+        "skip": 3
+      },
+      "max_terminal_seconds": 18.04,
+      "packages_pass": 22
+    },
+    "go_bytecode": {
+      "root_counts": {
+        "pass": 1692,
+        "skip": 3
+      },
+      "terminal_counts": {
+        "pass": 3380,
+        "skip": 3
+      },
+      "max_terminal_seconds": 20.62,
+      "packages_pass": 22
+    },
+    "frontends": {
+      "root_counts": {
+        "pass": 482,
+        "skip": 1
+      },
+      "terminal_counts": {
+        "pass": 835,
+        "skip": 1
+      },
+      "max_terminal_seconds": 0,
+      "packages_pass": 5
+    }
+  },
+  "test_continuity": "/var/tmp/able-graal-declaration-contracts-p3nravmk/test-continuity1.json",
+  "strict_diagnostic_fixtures": {
+    "verified": 10,
+    "total": 10,
+    "report": "/var/tmp/able-graal-declaration-contracts-p3nravmk/strict-diagnostics1.json",
+    "source_locations_and_messages_match_existing_oracles": true
+  },
+  "default_mode_corpus": {
+    "pass_count": 502,
+    "total": 521,
+    "compile_error": 9,
+    "diagnostic_unverified": 10,
+    "runs": 2,
+    "all_previous_521_sources_oracles_statuses_preserved": true,
+    "report": "/var/tmp/able-graal-declaration-contracts-p3nravmk/conformance1.json"
+  },
+  "cold_build_identical": true,
+  "performance": {
+    "qualified": 27,
+    "total": 27,
+    "cohorts": 5,
+    "samples_default": 1000,
+    "samples_overrides": {
+      "dynamic_array_bound": 10000
+    },
+    "all_cohorts_retained": true,
+    "all_windows_jit_clean": true,
+    "normal_host_activity_allowed": true,
+    "rows": [
+      {"name":"uncontextualized_results","ratio":0.21523470736853992,"paired_95pct_interval":[0.1868746047457846,0.2442739502065967],"paired_cohort_ratios":[0.253748470693296,0.1987611821064669,0.21886377148695746,0.2096680933183431,0.19682986977588982],"warmups":{"go":100,"trial":20000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/uncontextualized_results/review1.json","review_sha256":"879b79af40246f9533e43edee7681ca661c644c31eaec0d6ea29e79e5b3ca5a5","qualified":true},
+      {"name":"eager_operator_returns","ratio":0.08594827991076963,"paired_95pct_interval":[0.057992258647624015,0.11400837900434517],"paired_cohort_ratios":[0.0720308953616163,0.0763287860375966,0.07873484082423994,0.07679409379580525,0.12611297811066488],"warmups":{"go":100,"trial":20000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/eager_operator_returns/review1.json","review_sha256":"781194b10949c892ddbd7fe251ef88147e3b7cf7bebce29f33cd72f307212b20","qualified":true},
+      {"name":"call_operand_returns","ratio":0.08139334935842985,"paired_95pct_interval":[0.06956226714683152,0.09341704299084382],"paired_cohort_ratios":[0.08067135862180459,0.09803155460079746,0.07391580327142708,0.07596181949393997,0.07886773935621924],"warmups":{"go":100,"trial":20000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/call_operand_returns/review1.json","review_sha256":"0f18d59604d8d0a4076b33f83575057bb48058db72016c763c6822cfeefd66b8","qualified":true},
+      {"name":"open_callable_spawn","ratio":0.053880152945524666,"paired_95pct_interval":[0.04520322933901825,0.06348800364820871],"paired_cohort_ratios":[0.054608813303619705,0.0656871052479566,0.05584806825454155,0.04776686265765961,0.04781723300428996],"warmups":{"go":100,"trial":200000},"samples":1000,"harness_sha256":"e08d04ec8909242a7fe16cc2d6919b1444b45d1c472f1a70898d3f926ecd5df3","phase_label_warmup":true,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification2/open_callable_spawn/review1.json","review_sha256":"eed7f137ad46766bc039fcc11981eb0445fd7f7f858e5c3625b9ea46a2ba9a0e","qualified":true},
+      {"name":"foreign_provider","ratio":0.20430466165862937,"paired_95pct_interval":[0.18968302132210302,0.21952213118309694],"paired_cohort_ratios":[0.1872696977826236,0.20835671159265565,0.19955091093162333,0.20826411873878123,0.2195714422173161],"warmups":{"go":100,"trial":20000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/foreign_provider/review1.json","review_sha256":"a308e7946f84f3846b419ba9209f9ac8c638a598bd6d36947c71cef91cbe9f31","qualified":true},
+      {"name":"foreign_mixed","ratio":0.16442915142039574,"paired_95pct_interval":[0.15302602046798963,0.17620650655302317],"paired_cohort_ratios":[0.16336617683622415,0.16052854385668078,0.15364702410163206,0.16656611303098448,0.17897345972701056],"warmups":{"go":100,"trial":20000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/foreign_mixed/review1.json","review_sha256":"3ac98668d1eca64d119f43747efc3d98438bab374e24c19484a3eb3c101fa915","qualified":true},
+      {"name":"dynamic_generic_exports","ratio":0.19432260804283064,"paired_95pct_interval":[0.18217779448046478,0.207352027292583],"paired_cohort_ratios":[0.1989323603279602,0.20278852983533774,0.20324546675116983,0.1797528185720605,0.18910537894609125],"warmups":{"go":100,"trial":20000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/dynamic_generic_exports/review1.json","review_sha256":"a52b5262ce3e40fc056e293932eee140737bffca38ccb3ec44666389d503b24b","qualified":true},
+      {"name":"dynamic_generic_open","ratio":0.21168335270457195,"paired_95pct_interval":[0.19876212303614701,0.22556503045556006],"paired_cohort_ratios":[0.19316233317681103,0.21783268088660204,0.21362910414940942,0.21843266408383263,0.21776110143261257],"warmups":{"go":100,"trial":20000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/dynamic_generic_open/review1.json","review_sha256":"12fab45e92c262532bc2ed32a2a3c22ba08d7d8a74655789ef868bfe3b3c22c1","qualified":true},
+      {"name":"imported_spawn_call","ratio":0.0006591103280582297,"paired_95pct_interval":[0.0005830178873637998,0.0007272291928849788],"paired_cohort_ratios":[0.0006648737346168702,0.0006204978307938534,0.0006475828990988524,0.0007475322117685067,0.0005951310243438639],"warmups":{"go":100,"trial":200000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/imported_spawn_call/review1.json","review_sha256":"31c2f92714fdb3eef6ea462457395bc72d857b6a70c6edaae44802f3c30d9300","qualified":true},
+      {"name":"imported_spawn_generic","ratio":0.1453224102034474,"paired_95pct_interval":[0.1356106919824652,0.15527954228527777],"paired_cohort_ratios":[0.1417060680847806,0.15673442285014613,0.13558042020529845,0.14878280739866792,0.14442186713046426],"warmups":{"go":100,"trial":200000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/imported_spawn_generic/review1.json","review_sha256":"754cd6f651249626e9c1819ac5c3f01a21f1c5f278139c3392a0cffab1634e58","qualified":true},
+      {"name":"imported_spawn_open","ratio":0.14374062745839233,"paired_95pct_interval":[0.1319863226746513,0.1557284076747423],"paired_cohort_ratios":[0.13606519630559283,0.14409561069318133,0.1601342759254021,0.14046073386911387,0.13853100908019392],"warmups":{"go":100,"trial":400000},"samples":1000,"harness_sha256":"f67dbc0b70ba734d1993c9577b3fa6c23f6c69181160f304a9c2c4ffa009e9eb","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/imported_spawn_open/review1.json","review_sha256":"dacc7b95b551cdad1e2860465ff3c69285007525fe6d258efee188ce0022f391","qualified":true},
+      {"name":"dynamic_concrete_overloads","ratio":0.20560891903353637,"paired_95pct_interval":[0.2014069025535539,0.2099476050889302],"paired_cohort_ratios":[0.2109559855683614,0.20658742771381491,0.205588125915735,0.20268991987656657,0.20256481003173238],"warmups":{"go":100,"trial":20000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/dynamic_concrete_overloads/review1.json","review_sha256":"8a83b082a35a2f761d23e1c0d91aff81fd876ecb7944731c2686ef90357e7d90","qualified":true},
+      {"name":"dynamic_concrete_open","ratio":0.21709847556609518,"paired_95pct_interval":[0.2105975690785149,0.22375738067066658],"paired_cohort_ratios":[0.2111048209422246,0.21168882343122705,0.22165170031109963,0.2210327415562441,0.22040928813215838],"warmups":{"go":100,"trial":20000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/dynamic_concrete_open/review1.json","review_sha256":"6a83d5719e162685f644552a2ba86cfdef8679a672053777701c97c0e96a53ee","qualified":true},
+      {"name":"dynamic_concrete_spawn","ratio":0.0007221841185701127,"paired_95pct_interval":[0.000449127130666538,0.0009997047114493275],"paired_cohort_ratios":[0.0005722958509281896,0.0006516691294520821,0.0006206385243968043,0.0006613456043647359,0.0011161304961478519],"warmups":{"go":100,"trial":200000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/dynamic_concrete_spawn/review1.json","review_sha256":"5056c0f7e57a7a42b4bdd37bd5c631e75b1a5fb7b7c3ac79d531f629bc160f55","qualified":true},
+      {"name":"retained_generic_call","ratio":0.21651686657817662,"paired_95pct_interval":[0.1992819459217363,0.23471698156856627],"paired_cohort_ratios":[0.1953840834118029,0.219003604777492,0.21354564345843915,0.22281935273679243,0.2342446343412299],"warmups":{"go":100,"trial":20000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/retained_generic_call/review1.json","review_sha256":"3a984c596fa354c3ad6d60eed2ebb6c5092f4910ca3b30e62d8febefba8f4f68","qualified":true},
+      {"name":"retained_overloaded_call","ratio":0.21832109941039168,"paired_95pct_interval":[0.20946560264678235,0.22745255618679852],"paired_cohort_ratios":[0.21226760426971367,0.21360811363579085,0.23049787895100435,0.2190908949107462,0.21683090531669705],"warmups":{"go":100,"trial":20000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/retained_overloaded_call/review1.json","review_sha256":"7b3bc096ec04d03b59026abac36ff5aaa87917fd5d1a44c5fe22c1501bb93698","qualified":true},
+      {"name":"retained_spawn_call","ratio":0.000760187189238614,"paired_95pct_interval":[0.00046585617279075827,0.0010852308378971358],"paired_cohort_ratios":[0.000513456645480203,0.0010364070101993813,0.0010469655827587308,0.0006095024728410196,0.0006713858154404004],"warmups":{"go":100,"trial":200000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/retained_spawn_call/review1.json","review_sha256":"73c4887aec29daf03492341c17df84347779bb979b0faaef962c344be69b30b5","qualified":true},
+      {"name":"generic_member_spawn","ratio":0.005880422800572391,"paired_95pct_interval":[0.005824383827184097,0.005937298115902888],"paired_cohort_ratios":[0.00594246475288138,0.005902157095641408,0.005852497142798382,0.005882903549599043,0.005824182316797248],"warmups":{"go":100,"trial":200000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/generic_member_spawn/review1.json","review_sha256":"f3b18966cae53e3d88b2ba0ffd0266c503d629c005045dc004c92fd6c2e1688d","qualified":true},
+      {"name":"generic_member_typed","ratio":0.0006500746422648588,"paired_95pct_interval":[0.000584693071714162,0.0007170176426629159],"paired_cohort_ratios":[0.0006234912976788712,0.0007382717752172054,0.0006650891802552788,0.0006152931204214993,0.00061213141236984],"warmups":{"go":100,"trial":200000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/generic_member_typed/review1.json","review_sha256":"3778b73dfcf5c5a886607fa84a8b80d39417ce882192f15cf286e042ecef4c1e","qualified":true},
+      {"name":"generic_member_worker","ratio":0.14552805514065256,"paired_95pct_interval":[0.13840814400005802,0.15268839213527602],"paired_cohort_ratios":[0.13635157102664672,0.14454683726924747,0.15110209996025092,0.14628002133626708,0.14946081074592288],"warmups":{"go":100,"trial":400000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/generic_member_worker/review1.json","review_sha256":"fc273d27e05241b40876ec1668bff6a9a30efaa200b7ce0b877eaf920ea9b68f","qualified":true},
+      {"name":"dynamic_method_call","ratio":0.21897869160015876,"paired_95pct_interval":[0.2157106527491567,0.22232583476130233],"paired_cohort_ratios":[0.22005558490665167,0.22062714878561615,0.22139591571493863,0.21471097605073372,0.2183015933182074],"warmups":{"go":100,"trial":20000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/dynamic_method_call/review1.json","review_sha256":"32c4deef726856a5c4009c9c9b29ad1d722f071046a175f24ec61d652a28d3ea","qualified":true},
+      {"name":"dynamic_method_bound","ratio":0.1958710429870413,"paired_95pct_interval":[0.18650674370421708,0.2053862580165355],"paired_cohort_ratios":[0.1921089857975533,0.19933801223524333,0.20282728168955697,0.20100302171201803,0.18445520286750988],"warmups":{"go":100,"trial":20000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/dynamic_method_bound/review1.json","review_sha256":"d8f9ac9f86a516f08e205db913008b7299a22c00a0de27bc572fd3958554a0e4","qualified":true},
+      {"name":"dynamic_method_worker","ratio":0.24912265997401428,"paired_95pct_interval":[0.18876442125060527,0.3112939279530142],"paired_cohort_ratios":[0.3369445291588377,0.21855917759148358,0.24111684045079163,0.23072159741154719,0.2228037283963885],"warmups":{"go":100,"trial":800000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/dynamic_method_worker/review1.json","review_sha256":"54d49ea1c41526afe215bc8974e9bce03a75f2f681e22b431c670315267cc2ad","qualified":true},
+      {"name":"dynamic_array_call","ratio":0.8196927345174383,"paired_95pct_interval":[0.7945912782687579,0.8453007583567524],"paired_cohort_ratios":[0.7892510976389795,0.8101032616466693,0.8363808948841036,0.837839713239402,0.8261551241546213],"warmups":{"go":100,"trial":20000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/dynamic_array_call/review1.json","review_sha256":"612813b6f542592b21b414f104863469ff5f75f1a10cb5b6ce31390a00a14cab","qualified":true},
+      {"name":"dynamic_array_bound","ratio":0.7577439668237668,"paired_95pct_interval":[0.6830013652028983,0.8404554970281126],"paired_cohort_ratios":[0.8063759282040412,0.7641740837803577,0.7583164490234693,0.6589080020918024,0.820867692477857],"warmups":{"go":100,"trial":20000},"samples":10000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/dynamic_array_bound/review1.json","review_sha256":"2ddd93201b73b726165d36d8dadabc4b91f9f83f9b4ab6c2ff9b9113157e97c1","qualified":true},
+      {"name":"definition_factory","ratio":0.12234985690799186,"paired_95pct_interval":[0.11899861516295344,0.12576475648309954],"paired_cohort_ratios":[0.12462413339091136,0.1258095140063896,0.12079627086146864,0.11932456406194623,0.12135394679441669],"warmups":{"go":100,"trial":20000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/definition_factory/review1.json","review_sha256":"095376b5d84e6a5a708e3675731dfdf1135985bac6a18285fca08f74bb452f3f","qualified":true},
+      {"name":"canonical_array_completion","ratio":0.07423052444209427,"paired_95pct_interval":[0.057252142670240605,0.10052673161802968],"paired_cohort_ratios":[0.047770644077782136,0.08811691210529954,0.08668457059401757,0.08522077177324697,0.08665428717032947],"warmups":{"go":100,"trial":400000},"samples":1000,"harness_sha256":"b688da8567ea1f68e9b6a8f91b1e87d1c4f2c0fc1b39f36643b0acb4535df9c3","phase_label_warmup":false,"review":"/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/canonical_array_completion/review1.json","review_sha256":"b71769052f3e9f06d0fe8337997aa80a7b3047b7b2e6edf4fa5a767f90e8f878","qualified":true}
+    ],
+    "separate_phase_costs": "/var/tmp/able-graal-declaration-contracts-p3nravmk/phase-costs1.json",
+    "worker_settling_proof": "/var/tmp/able-graal-declaration-contracts-p3nravmk/settling-proof1.json",
+    "virtual_thread_allocation_counters": "Unavailable values stay null; process-memory sampling is separate",
+    "open_callable_phase_label_warmup": {
+      "directory": "/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification2/open_callable_spawn",
+      "both_branches_precalled": 1024,
+      "canonical_harness_unchanged": true,
+      "timed_calls_unchanged": true,
+      "earlier_unqualified_attempt": "/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/open_callable_spawn/review1.json"
+    }
+  },
+  "retained_unqualified_current_attempts": [
+    {
+      "review": "/var/tmp/able-graal-declaration-contracts-p3nravmk/qualification1/open_callable_spawn/review1.json",
+      "ratio": 0.058138873742420494,
+      "qualified": false
+    }
+  ],
+  "original_error_image_proof": {
+    "report": "/var/tmp/able-graal-declaration-contracts-p3nravmk/original-images1.json",
+    "references": 15
+  },
+  "memory": {
+    "hard_limit_bytes": 3221225472,
+    "high_bytes": 2147483648,
+    "swap_bytes": 0,
+    "pids": 128,
+    "host_reserve_bytes": 8589934592,
+    "max_peak_observed_bytes": 2148229120,
+    "no_oom_observed": true,
+    "unsampled_short_scopes": [
+      "freeze1-resources.json",
+      "original-images1-resources.json",
+      "publish1-resources.json",
+      "resume2-foreign_provider-measure-resources.json",
+      "settling1-resources.json",
+      "strict-fixtures1-resources.json"
+    ],
+    "report": "/var/tmp/able-graal-declaration-contracts-p3nravmk/resource-summary1.json"
+  },
+  "cleanup": {
+    "report": "/var/tmp/able-graal-declaration-contracts-p3nravmk/cleanup1.json",
+    "logical_bytes_reclaimed": 7044990292,
+    "allocated_file_bytes_reclaimed": 7135543296,
+    "prior_frozen_workspaces_preserved": 15
+  },
+  "separate_evidence": {
+    "existing_wrapper_fingerprint_failures": 3,
+    "wrapper": "/var/tmp/able-graal-declaration-contracts-p3nravmk/wrapper1.log",
+    "native_go_aot": "No comprehensive new pass; previous AOT gaps remain separate"
+  },
+  "remaining": [
+    "Reconcile section5.2 typed-pattern advisory diagnostics versus section6.1.1 suffixed-literal compile rejection; no runtime or default change chosen",
+    "Ordinary static-import generic owner dispatch on open receivers and opaque polymorphic function schemes",
+    "Full normative acceptance, remaining portable corpus cases and broader application/concurrency performance",
+    "General void-union coercion, inferred propagation, nil/void Error, field policy, qualified dynamic package headers and IndexError widths remain explicit"
+  ],
+  "full_spec_conformance_established": false,
+  "universal_warmed_target_established": false
+}

@@ -1,0 +1,303 @@
+{
+  "date": "2026-11-07",
+  "scope": "Producer-private scalar signatures through ordinary transparent alias resolution; scoped increment, not full acceptance",
+  "workspace": "/var/tmp/able-graal-producer-alias-rm_v7ble",
+  "verified": true,
+  "source": "/var/tmp/able-graal-producer-alias-rm_v7ble/source1.json",
+  "source_sha256": "d855b9b994af991097a03aeb25ffb19a36a615315c0a39650d1eb055fa0cdd19",
+  "source_inputs": 5999,
+  "actual_source_inputs": 5997,
+  "compiler": "/var/tmp/able-graal-producer-alias-rm_v7ble/compiler1",
+  "compiler_sha256": "a286bd62042d56f2615b5549ffd50743c3df32858a97d5e22813d29705e7568a",
+  "jvm": {
+    "roots": 108,
+    "subtest_passes": 101,
+    "skips": 0,
+    "max_root_seconds": 23.02,
+    "actual_smoke_roots": 7,
+    "timeout_replay": "Original root 90 hit its existing 30s Java child timeout; retained separately, same source/binary/environment replay.",
+    "fresh_full_corpus_run": true
+  },
+  "go_shared_fixture_cases": 538,
+  "go_fixture_pass_events": 2152,
+  "compatibility": {
+    "verified": true,
+    "parent": "/var/tmp/able-graal-producer-ufcs-f8tvzzya/corpus-complete4.json",
+    "prior_fixtures": 536,
+    "all_prior_sources_oracles_and_statuses_preserved": true,
+    "added": {
+      "exec/16_04_read_all_chunks": "pass",
+      "exec/13_55_dynamic_producer_alias_signatures": "pass"
+    },
+    "current_counts": {
+      "pass": 519,
+      "compile_error": 9,
+      "diagnostic_unverified": 10
+    },
+    "max_fixture_total_seconds": 18.149192154989578,
+    "slowest_fixture": "exec/13_42_dynamic_definition_bindings",
+    "fresh_runs_per_fixture": 1,
+    "full_v12_complete": false
+  },
+  "strict_diagnostic_cases": 10,
+  "existing_wrapper_failures": [
+    "test_checked_artifacts_are_current",
+    "test_current_design_does_not_admit_a_prototype",
+    "test_three_family_reach_without_backend_does_not_admit"
+  ],
+  "preexisting_go_reference_difference": {
+    "description": "Consumer type aliases replace producer-owned aliases in the Go reference runtimes. Valid positive case remains in the JVM integration test; shared fixture covers alias signatures and value shadows separately.",
+    "reproduction": "/var/tmp/able-graal-producer-alias-rm_v7ble/reference-alias-shadow3/result.json",
+    "verified_on_preceding_sealed_cli": true,
+    "treewalker_diagnostic": "Parameter type mismatch for 'b': expected Identity<Amount>, got i64",
+    "bytecode_diagnostic": "Return type mismatch: expected String, got i64",
+    "fixed": false
+  },
+  "resources": {
+    "verified": true,
+    "jobs": 165,
+    "limits": {
+      "memory.max": 3221225472,
+      "memory.high": 2147483648,
+      "memory.swap.max": 0,
+      "pids.max": 128
+    },
+    "host_reserve_bytes": 8589934592,
+    "peak_observed_bytes": 1238925312,
+    "observed_oom_events": 0,
+    "short_jobs_without_event_sample": [
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-jvm1-35-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-jvm1-37-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-jvm1-38-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-jvm1-76-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-jvm1-78-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-jvm1-81-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-jvm1-86-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-jvm2-100-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-jvm2-96-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-jvm2-97-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-jvm2-98-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-jvm2-99-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/reference-alias-shadow1-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/reference-alias-shadow2-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/reference-alias-shadow3-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/strict-diagnostics1-resources.json"
+    ],
+    "observation_note": "All job limits verified before execution. Short-lived scopes may disappear before the 500ms sampler; these are not assigned invented OOM counters or memory peaks.",
+    "failed_jobs": [
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-corpus1-1-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-corpus1-10-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-corpus1-11-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-corpus1-2-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-corpus1-3-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-corpus1-4-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-corpus1-5-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-corpus1-6-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-corpus1-7-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-corpus1-8-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-corpus1-9-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-fixture-tw1-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/alias-jvm1-90-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/focused-alias1-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/reference-alias-shadow1-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/reference-alias-shadow2-resources.json",
+      "/var/tmp/able-graal-producer-alias-rm_v7ble/wrapper1-resources.json"
+    ]
+  },
+  "performance": {
+    "workload": "producer_alias",
+    "directory": "/var/tmp/able-graal-producer-alias-rm_v7ble/qualification-alias1",
+    "native_go_baseline": "Handwritten native Go counter/helper loop; ordinary go build, GOFLAGS unset. Arithmetic is byte-identical to producer_ufcs after normalizing the cold workload-name argument check.",
+    "mean_ns": {
+      "go": 719457.9904,
+      "trial": 549664.0878
+    },
+    "ratio_of_means": 0.763997474674513,
+    "paired_cohort_ratios": [
+      0.9016636697193108,
+      0.8046042648442946,
+      0.7409836281885355,
+      0.8236574116315533,
+      0.5740077631307243
+    ],
+    "paired_descriptive_95pct_interval": [
+      0.6160750177012327,
+      0.9218916773045346
+    ],
+    "all_timed_phases_jit_clean": true,
+    "target_qualified": true,
+    "checksums": {
+      "warmup": 200500,
+      "sample": 10000
+    },
+    "warmups_by_implementation": {
+      "go": 100,
+      "trial": 40000
+    },
+    "samples_per_implementation_per_cohort": 1000,
+    "cohorts": 5
+  },
+  "application_controls": {
+    "complete": true,
+    "rows": [
+      {
+        "name": "pipe_stream",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-gvql2vmh/pipe_stream/main.able",
+        "entry_sha256": "a2073c5b0ed95f267efc7e1297c5d78b7c0fc78d74c106f571043c3daf79af89",
+        "parent_jar": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-gvql2vmh/pipe_stream-trial.jar",
+        "parent_jar_sha256": "4308ffc7ca7e28404dec10e914c816a1519707ecaca878f9bbabe8e0a81d8f6b",
+        "current_jar": "/var/tmp/able-graal-producer-alias-rm_v7ble/app-controls1/pipe_stream.jar",
+        "current_jar_sha256": "d53b662d21fba200844edee317ae45a453986a4c2ecd87ac85fe5e4ce03224bf",
+        "class_files": 560,
+        "all_classes_identical_except_literal_compiler_path": true,
+        "changed_class_files": [],
+        "smoke_samples": 5,
+        "scope": "Unranked semantic/control smoke. Only literal compiler executable path is normalized for class-byte comparison; no timing qualification is inherited."
+      },
+      {
+        "name": "channel_rendezvous",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-mlor7yjn/channel_rendezvous/main.able",
+        "entry_sha256": "1d2b5ba35045d7a0580af6187974387289864f7b05100606d3c087afd677d85e",
+        "parent_jar": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-mlor7yjn/channel_rendezvous-trial.jar",
+        "parent_jar_sha256": "a08806c64ae341cf4d64317ce2c562b3798e536387f9f1846a2dd4e4d744b74d",
+        "current_jar": "/var/tmp/able-graal-producer-alias-rm_v7ble/app-controls1/channel_rendezvous.jar",
+        "current_jar_sha256": "837eac8c224f95268203e31f650c7dacfaa20b7bf6fa5c50c0cd8a5ea8a6ef8a",
+        "class_files": 390,
+        "all_classes_identical_except_literal_compiler_path": true,
+        "changed_class_files": [],
+        "smoke_samples": 5,
+        "scope": "Unranked semantic/control smoke. Only literal compiler executable path is normalized for class-byte comparison; no timing qualification is inherited."
+      },
+      {
+        "name": "channel_buffered",
+        "entry": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-0vzl33n2/channel_buffered/main.able",
+        "entry_sha256": "3fe2370ea601f3a56235bb535efbb15fdba7fbb5e94c49c9e8ed98630301b9aa",
+        "parent_jar": "/var/tmp/able-graal-stream-profile-h3zpcp2h/bench-tmp2/able-graal-link-bench-0vzl33n2/channel_buffered-trial.jar",
+        "parent_jar_sha256": "fa6048f4ffcec01957b00f3a49ffffc48fe3443d5754a716b109d59e810ce82e",
+        "current_jar": "/var/tmp/able-graal-producer-alias-rm_v7ble/app-controls1/channel_buffered.jar",
+        "current_jar_sha256": "d8bfb2fa9af879cbb548d8b3e501205b8205b320665ea4d7dd6dad0069611b0e",
+        "class_files": 390,
+        "all_classes_identical_except_literal_compiler_path": true,
+        "changed_class_files": [],
+        "smoke_samples": 5,
+        "scope": "Unranked semantic/control smoke. Only literal compiler executable path is normalized for class-byte comparison; no timing qualification is inherited."
+      }
+    ],
+    "full_v12_complete": false,
+    "application_target_complete": false
+  },
+  "earlier_application_timings": {
+    "compiler_sha256": "e854982605651487ba1fdfe5892a28a6df224a202e71c4be29705b107c6074c1",
+    "buffered_ratio": 0.9451922332443004,
+    "rendezvous_ratio": 1.30891004953573,
+    "pipe_ratio": 3.3431698562895065,
+    "scope": "Historical compiler-specific results only. Current class-byte comparison and checksum smokes do not refresh or inherit timing qualification."
+  },
+  "changed_paths": [
+    {
+      "path": "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynamic_producer_functions.go",
+      "sha256": "f6fffae53d1e1e6370a60fd7399ed257b13dfcaba570b3ca2632997a70fb3c01",
+      "lines": 131
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/function_declarations.go",
+      "sha256": "e4b3ca66ed5c821c461a0aa3abf7dfaa928dbda561ddd41e0a20a65ea41f106e",
+      "lines": 134
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynamic_type_imports.go",
+      "sha256": "86610879fbe14e6b5fca79df7d21154847708907dbc026dccce17c36a442d6e6",
+      "lines": 396
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/interpreters/go/cmd/ablegraal/dynamic_producer_alias_test.go",
+      "sha256": "6d82f6011ce8a0a6d63d4583f4208e64f1964336f9c4488acb2f8ba0f834632d",
+      "lines": 143
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/fixtures/exec/13_55_dynamic_producer_alias_signatures/main.able",
+      "sha256": "2ae2b9fb723e8f9645666914563b397ae030069be523b3c93c8f91f0f7966e59",
+      "lines": 7
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/fixtures/exec/13_55_dynamic_producer_alias_signatures/manifest.json",
+      "sha256": "5e4aaf7d0eabe4c5a2c435900a665ee6ed3b44b7d9d0e99a1a47eee9b457cd51",
+      "lines": 16
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/fixtures/exec/coverage-index.json",
+      "sha256": "23db551c3568bd08ce1837058330799455adc67591e9e1540c4baef313c25405",
+      "lines": 540
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/graal/bench_producer_ufcs.py",
+      "sha256": "a620f91b97413c9b98eb3479c2812e4b5e023ab05cd1e02c92f51f90b0ee7a2d",
+      "lines": 77
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/graal/bench_producer_alias.py",
+      "sha256": "ed13ca5985eb2097ea22125866446a4a4dfa39713ca0941673894286b16a57cf",
+      "lines": 28
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/graal/benchmarks/producer_alias/producer_alias.able",
+      "sha256": "d9fe976b4843cc89cd8efa8f0d475a747e241ebaccf325a5d070ef11ac2b12be",
+      "lines": 9
+    },
+    {
+      "path": "/home/david/sync/projects/able/v12/graal/benchmarks/producer_alias/reference.go",
+      "sha256": "3562b42bb9e694ce1f1ef56d7795be592956ebaeb7ff7ba62bf63c9b7579f3e0",
+      "lines": 60
+    }
+  ],
+  "parent_sealed_files_verified": 6783,
+  "cleanup": {
+    "path": "/var/tmp/able-graal-producer-alias-rm_v7ble/go-cache",
+    "logical_bytes": 649215295,
+    "allocated_bytes": 665886720,
+    "files": 4600,
+    "filesystem_free_before": 176186273792,
+    "filesystem_free_after": 176187023360,
+    "retained": "Source, selected compilers/test binary, raw timing/JIT/checksum records, native Go ELF and Graal JARs, failed attempts and reference reproductions. Only this workspace Go cache is removed; global caches/frozen workspaces untouched."
+  },
+  "full_v12_complete": false,
+  "application_target_complete": false,
+  "audit": {
+    "path": "/var/tmp/able-graal-producer-alias-rm_v7ble/audit1.json",
+    "sha256": "d84b53e74f6a0fbd3f22b67a936a300c8ce087fe8a7a05ef7e17dec83ffd08a3"
+  },
+  "sealed_evidence": "/var/tmp/able-graal-producer-alias-rm_v7ble/sealed-evidence1.json",
+  "design": "v12/design/graalvm-producer-alias-signatures.md",
+  "performance_record": "v12/docs/perf-baselines/2026-11-07-graal-producer-alias-signatures.md",
+  "validation_inputs": {
+    "jvm": "/var/tmp/able-graal-producer-alias-rm_v7ble/validation-complete1.json",
+    "go_shared_fixtures": "/var/tmp/able-graal-producer-alias-rm_v7ble/actual-fixtures-complete1.json",
+    "corpus": "/var/tmp/able-graal-producer-alias-rm_v7ble/corpus-complete1.json",
+    "strict": "/var/tmp/able-graal-producer-alias-rm_v7ble/strict-diagnostics1.json",
+    "native_artifacts": "/var/tmp/able-graal-producer-alias-rm_v7ble/native-artifacts1.json",
+    "resources": "/var/tmp/able-graal-producer-alias-rm_v7ble/resources-summary1.json"
+  },
+  "failed_attempt_disposition": {
+    "focused-alias1": "Initial generic-alias test-source spacing failed parsing; corrected before source snapshot, draft retained.",
+    "alias-fixture-tw1": "Full positive alias-shadow draft exposes the pre-existing Go namespace bug; preserve full case in JVM and separate supported shared fixture.",
+    "reference-alias-shadow1": "Zero discovered fixtures in predecessor test binary: invalid evidence, excluded.",
+    "reference-alias-shadow2": "Both modes fail on original CLI, but draft assertion assumed identical diagnostics. Accepted shadow3 records both distinct diagnostics.",
+    "alias-jvm1-90": "Existing 30s Java child timeout, no observed OOM. Identical source/binary/environment replay passes in 19.49s; original retained.",
+    "alias-corpus1-*": "Existing nine compile and ten default-diagnostic statuses make checker batches exit 1. Exact census and predecessor comparison verify unchanged cases.",
+    "wrapper1": "Same three inherited spec fingerprint/admission failures; full spec unchanged."
+  },
+  "unchanged_contracts": [
+    "Postfix ! propagates nil/Error; actual void and false are successes.",
+    "Array.set and dyn.Package.def use actual !void completion; indexed assignment returns the assigned value.",
+    "Returned failures are handled by or; raised failures by rescue.",
+    "Future handles/values, host nil/void, caller-side spawn preparation and virtual-thread independence remain unchanged."
+  ],
+  "remaining_work": [
+    "Non-scalar/inferred/generic/overloaded producer-private helper signatures and full executable/static dependency ownership graphs.",
+    "Unloaded sources, retained mixed generations, foreign graphs and full normative acceptance.",
+    "General append/copy/host and rendezvous costs; clean application timing qualification.",
+    "Go declaration-owned alias lookup and prior qualified free-function collision.",
+    "Direct canonical stdlib test-root collision.",
+    "General void-union coercion, inferred/top-level propagation and user nil/void Error implementation questions."
+  ]
+}
