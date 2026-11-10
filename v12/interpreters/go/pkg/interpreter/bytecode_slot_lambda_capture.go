@@ -87,6 +87,8 @@ func exprHasFreeIdentifier(expr ast.Expression, bound map[string]int) bool {
 		return exprHasFreeIdentifier(n.Start, bound) || exprHasFreeIdentifier(n.End, bound)
 	case *ast.PropagationExpression:
 		return exprHasFreeIdentifier(n.Expression, bound)
+	case *ast.UnwrapExpression:
+		return exprHasFreeIdentifier(n.Expression, bound)
 	case *ast.AwaitExpression:
 		return exprHasFreeIdentifier(n.Expression, bound)
 	case *ast.LoopExpression:

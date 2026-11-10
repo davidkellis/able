@@ -219,6 +219,8 @@ func slotEligibleExprWithEnv(expr ast.Expression, env *runtime.Environment) bool
 		return slotEligibleExprWithEnv(n.Start, env) && slotEligibleExprWithEnv(n.End, env)
 	case *ast.PropagationExpression:
 		return slotEligibleExprWithEnv(n.Expression, env)
+	case *ast.UnwrapExpression:
+		return slotEligibleExprWithEnv(n.Expression, env)
 	case *ast.AwaitExpression:
 		return slotEligibleExprWithEnv(n.Expression, env)
 	case *ast.LoopExpression:
@@ -421,6 +423,8 @@ func exprHasSlotUnsafePlaceholder(expr ast.Expression) bool {
 	case *ast.RangeExpression:
 		return exprHasSlotUnsafePlaceholder(n.Start) || exprHasSlotUnsafePlaceholder(n.End)
 	case *ast.PropagationExpression:
+		return exprHasSlotUnsafePlaceholder(n.Expression)
+	case *ast.UnwrapExpression:
 		return exprHasSlotUnsafePlaceholder(n.Expression)
 	case *ast.AwaitExpression:
 		return exprHasSlotUnsafePlaceholder(n.Expression)

@@ -59,7 +59,7 @@ func fusibleGeneratorConsumer(loop *ast.ForLoop) bool {
 	ast.Walk(loop.Body, func(node ast.Node) bool {
 		switch node.(type) {
 		case *ast.ReturnStatement, *ast.BreakStatement, *ast.ContinueStatement, *ast.BreakpointExpression,
-			*ast.PropagationExpression, *ast.LambdaExpression, *ast.FunctionDefinition, *ast.SpawnExpression,
+			*ast.PropagationExpression, *ast.UnwrapExpression, *ast.LambdaExpression, *ast.FunctionDefinition, *ast.SpawnExpression,
 			*ast.IteratorLiteral:
 			valid = false
 		}

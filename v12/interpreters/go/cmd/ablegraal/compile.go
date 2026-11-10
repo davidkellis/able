@@ -443,8 +443,8 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		}
 	}
 	switch n := stmt.(type) {
-	case *ast.PropagationExpression:
-		typ, err := g.emitTransferExpr(n)
+	case *ast.PropagationExpression, *ast.UnwrapExpression:
+		typ, err := g.emitTransferExpr(n.(ast.Expression))
 		if err != nil || typ.kind == kindNever {
 			return typ.kind == kindNever, err
 		}
@@ -858,6 +858,8 @@ func (g *gen) emitRawExpr(expr ast.Expression) (valType, error) {
 		return g.emitGenerator(n)
 	case *ast.PropagationExpression:
 		return g.emitPropagate(n)
+	case *ast.UnwrapExpression:
+		return g.emitUnwrap(n)
 	case *ast.OrElseExpression:
 		return g.emitOrElse(n)
 	case *ast.MemberAccessExpression:

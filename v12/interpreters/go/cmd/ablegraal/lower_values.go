@@ -376,20 +376,9 @@ func (g *gen) inferRawType(expr ast.Expression) (valType, error) {
 		}
 		return plan.family.typ, nil
 	case *ast.PropagationExpression:
-		if g.directDynamicResult(n.Expression) {
-			return fieldValueType(), nil
-		}
-		if typ, ok := g.nativeIndexPayload(n.Expression); ok {
-			return g.outcomeSuccessType(typ)
-		}
-		inner, err := g.inferHandleType(n.Expression)
-		if err != nil {
-			return valType{}, err
-		}
-		for inner.kind == kindFuture {
-			inner = inner.futureResult()
-		}
-		return g.outcomeSuccessType(inner)
+		return g.outcomeOperandSuccessType(n.Expression)
+	case *ast.UnwrapExpression:
+		return g.outcomeOperandSuccessType(n.Expression)
 	case *ast.OrElseExpression:
 		return g.orValueType(n)
 	case *ast.RescueExpression:

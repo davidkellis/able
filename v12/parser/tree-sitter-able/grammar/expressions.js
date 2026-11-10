@@ -366,6 +366,7 @@ module.exports = {
         $.type_arguments,
         $.call_suffix,
         $.index_suffix,
+        $.unwrap_suffix,
         $.propagate_suffix,
         $.member_access,
       )),
@@ -383,6 +384,7 @@ module.exports = {
         $.type_arguments,
         $.call_suffix,
         $.index_suffix,
+        $.unwrap_suffix,
         $.propagate_suffix,
         $.member_access,
       )),
@@ -397,6 +399,7 @@ module.exports = {
         $.type_arguments,
         $.call_suffix,
         $.index_suffix,
+        $.unwrap_suffix,
         $.propagate_suffix,
         $.member_access,
       )),
@@ -414,6 +417,7 @@ module.exports = {
         $.type_arguments,
         $.member_access,
         $.index_suffix,
+        $.unwrap_suffix,
         $.propagate_suffix,
       )),
       $.call_suffix,
@@ -421,6 +425,7 @@ module.exports = {
         $.type_arguments,
         $.call_suffix,
         $.index_suffix,
+        $.unwrap_suffix,
         $.propagate_suffix,
         $.member_access,
       )),
@@ -469,6 +474,10 @@ module.exports = {
   ),
 
   propagate_suffix: $ => token.immediate("!"),
+
+  // `x!!` yields the value or raises (spec §11.2.3); one token, so `x!!` is
+  // never two propagations.
+  unwrap_suffix: $ => token.immediate("!!"),
 
   member_access: $ => prec.left(
     PREC.member,

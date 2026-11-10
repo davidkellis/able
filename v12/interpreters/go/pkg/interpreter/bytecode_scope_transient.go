@@ -259,6 +259,8 @@ func expressionAllowsTransientRuntimeScope(expr ast.Expression) bool {
 		return blockAllowsTransientRuntimeScope(n.Body)
 	case *ast.PropagationExpression:
 		return expressionAllowsTransientRuntimeScope(n.Expression)
+	case *ast.UnwrapExpression:
+		return expressionAllowsTransientRuntimeScope(n.Expression)
 	case *ast.AwaitExpression:
 		return expressionAllowsTransientRuntimeScope(n.Expression)
 	case *ast.LoopExpression:

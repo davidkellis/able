@@ -247,6 +247,8 @@ func emitBuiltinMessage(pool *constPool, layout *structLayout) (methodInfo, erro
 		text = "integer overflow"
 	case "NegativeExponentError":
 		text = "Negative integer exponent is not supported"
+	case "UnwrapError":
+		text = "unwrapped nil"
 	}
 	a := newAssembler(pool)
 	a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})

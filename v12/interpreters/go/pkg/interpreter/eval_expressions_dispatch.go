@@ -153,6 +153,8 @@ func (i *Interpreter) evaluateExpression(node ast.Expression, env *runtime.Envir
 		return i.evaluateMatchExpression(n, env)
 	case *ast.PropagationExpression:
 		return i.evaluatePropagationExpression(n, env)
+	case *ast.UnwrapExpression:
+		return i.evaluateUnwrapExpression(n, env)
 	case *ast.OrElseExpression:
 		return i.evaluateOrElseExpression(n, env)
 	case *ast.EnsureExpression:
@@ -374,6 +376,36 @@ func (i *Interpreter) evaluatePropagationExpression(expr *ast.PropagationExpress
 		if len(state.returnTypes) > 0 && i.acceptsPropagationError(state.returnTypes[len(state.returnTypes)-1], val, env) {
 			return nil, returnSignal{value: val, node: expr}
 		}
+		return nil, raiseSignal{value: errVal}
+	}
+	return val, nil
+}
+
+// evaluateUnwrapExpression implements postfix `!!` (spec §11.2.3): the value,
+// or a raised exception — the original Error unchanged, or UnwrapError for nil.
+func (i *Interpreter) evaluateUnwrapExpression(expr *ast.UnwrapExpression, env *runtime.Environment) (runtime.Value, error) {
+	val, err := i.evaluateExpression(expr.Expression, env)
+	if err != nil {
+		return nil, err
+	}
+	return i.unwrapOrRaise(val, env)
+}
+
+// UnwrapFailure returns the exception `val!!` raises, or nil on success. It
+// serves compiled code, which has no evaluation environment.
+func (i *Interpreter) UnwrapFailure(val runtime.Value) runtime.Value {
+	_, err := i.unwrapOrRaise(val, i.global)
+	if signal, ok := err.(raiseSignal); ok {
+		return signal.value
+	}
+	return nil
+}
+
+func (i *Interpreter) unwrapOrRaise(val runtime.Value, env *runtime.Environment) (runtime.Value, error) {
+	if isNilRuntimeValue(val) {
+		return nil, raiseSignal{value: i.StandardUnwrapErrorValue()}
+	}
+	if errVal, ok := i.propagationErrorValue(val, env); ok {
 		return nil, raiseSignal{value: errVal}
 	}
 	return val, nil

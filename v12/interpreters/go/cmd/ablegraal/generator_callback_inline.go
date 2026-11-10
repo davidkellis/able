@@ -169,7 +169,7 @@ func linearCallbackHelper(body *ast.BlockExpression, callbacks map[string]bool) 
 				return false
 			case *ast.EnsureExpression, *ast.RescueExpression, *ast.OrElseExpression, *ast.IfExpression, *ast.MatchExpression,
 				*ast.ForLoop, *ast.WhileLoop, *ast.LoopExpression, *ast.BreakpointExpression, *ast.ReturnStatement, *ast.BreakStatement, *ast.ContinueStatement,
-				*ast.LambdaExpression, *ast.FunctionDefinition, *ast.SpawnExpression, *ast.IteratorLiteral, *ast.PropagationExpression:
+				*ast.LambdaExpression, *ast.FunctionDefinition, *ast.SpawnExpression, *ast.IteratorLiteral, *ast.PropagationExpression, *ast.UnwrapExpression:
 				valid = false
 			case *ast.Identifier:
 				valid = valid && !callbacks[n.Name]

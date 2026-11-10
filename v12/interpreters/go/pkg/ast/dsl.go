@@ -233,6 +233,10 @@ func Prop(expr Expression) *PropagationExpression {
 	return NewPropagationExpression(expr)
 }
 
+func Unwrap(expr Expression) *UnwrapExpression {
+	return NewUnwrapExpression(expr)
+}
+
 func OrElse(expr Expression, errorBinding interface{}, handlerStatements ...Statement) *OrElseExpression {
 	return OrElseBlock(expr, Block(handlerStatements...), errorBinding)
 }

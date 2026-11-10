@@ -338,6 +338,8 @@ func bytecodeExpressionReferencesIdentifierSet(expr ast.Expression, names map[st
 		return bytecodeBlockReferencesIdentifierSet(e.ElseBody, names)
 	case *ast.PropagationExpression:
 		return bytecodeExpressionReferencesIdentifierSet(e.Expression, names)
+	case *ast.UnwrapExpression:
+		return bytecodeExpressionReferencesIdentifierSet(e.Expression, names)
 	case *ast.AwaitExpression:
 		return bytecodeExpressionReferencesIdentifierSet(e.Expression, names)
 	case *ast.SpawnExpression:

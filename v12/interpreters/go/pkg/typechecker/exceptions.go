@@ -12,6 +12,16 @@ func (c *Checker) checkPropagationExpression(env *Environment, expr *ast.Propaga
 	return diags, success
 }
 
+// checkUnwrapExpression types postfix `!!` (spec §11.2.3): the operand's
+// success type. Unlike `!`, it places no requirement on the enclosing return
+// type, because failures are raised rather than returned.
+func (c *Checker) checkUnwrapExpression(env *Environment, expr *ast.UnwrapExpression) ([]Diagnostic, Type) {
+	diags, operand := c.checkExpression(env, expr.Expression)
+	success := stripOptionOrResultType(c, operand)
+	c.infer.set(expr, success)
+	return diags, success
+}
+
 func unionContainsFutureError(union UnionLiteralType) bool {
 	for _, member := range union.Members {
 		if member != nil && member.Name() == "Struct:FutureError" {

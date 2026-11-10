@@ -45,6 +45,7 @@ const (
 	NodeLambdaExpression         NodeType = "LambdaExpression"
 	NodeSpawnExpression          NodeType = "SpawnExpression"
 	NodePropagationExpression    NodeType = "PropagationExpression"
+	NodeUnwrapExpression         NodeType = "UnwrapExpression"
 	NodeAwaitExpression          NodeType = "AwaitExpression"
 	NodeOrElseExpression         NodeType = "OrElseExpression"
 	NodeBreakpointExpression     NodeType = "BreakpointExpression"
@@ -596,6 +597,20 @@ type PropagationExpression struct {
 
 func NewPropagationExpression(expression Expression) *PropagationExpression {
 	return &PropagationExpression{nodeImpl: newNodeImpl(NodePropagationExpression), Expression: expression}
+}
+
+// UnwrapExpression is postfix `!!` (spec §11.2.3): the operand's successful
+// value, or a raised exception (the original Error, or UnwrapError for nil).
+type UnwrapExpression struct {
+	nodeImpl
+	expressionMarker
+	statementMarker
+
+	Expression Expression `json:"expression"`
+}
+
+func NewUnwrapExpression(expression Expression) *UnwrapExpression {
+	return &UnwrapExpression{nodeImpl: newNodeImpl(NodeUnwrapExpression), Expression: expression}
 }
 
 type OrElseExpression struct {

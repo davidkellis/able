@@ -30,6 +30,7 @@ func addBuiltinErrors(structs map[string]*structLayout, order []*structLayout) [
 		{name: "ShiftOutOfRangeError", className: "able/prog/ShiftOutOfRangeError", implementsError: true},
 		{name: "OverflowError", className: "able/prog/OverflowError", implementsError: true},
 		{name: "NegativeExponentError", className: "able/prog/NegativeExponentError", implementsError: true},
+		{name: "UnwrapError", className: "able/prog/UnwrapError", implementsError: true},
 		{name: "DivMod", className: divModClass, fields: []structField{
 			{name: "quotient", typ: longType()},
 			{name: "remainder", typ: longType()},

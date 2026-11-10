@@ -171,6 +171,8 @@ func (r *bindingResolver) expression(expression *ast.Expression) error {
 		return r.expression(&n.Expression)
 	case *ast.PropagationExpression:
 		return r.expression(&n.Expression)
+	case *ast.UnwrapExpression:
+		return r.expression(&n.Expression)
 	case *ast.BreakpointExpression:
 		return r.block(n.Body)
 	case *ast.LoopExpression:

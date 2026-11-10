@@ -16,6 +16,7 @@ const (
 	standardOverflow         standardRuntimeErrorKind = "OverflowError"
 	standardShiftOutOfRange  standardRuntimeErrorKind = "ShiftOutOfRangeError"
 	standardNegativeExponent standardRuntimeErrorKind = "NegativeExponentError"
+	standardUnwrap           standardRuntimeErrorKind = "UnwrapError"
 )
 
 type standardRuntimeError struct {
@@ -40,6 +41,11 @@ func newDivisionByZeroError() error {
 
 func newNegativeExponentError() error {
 	return standardRuntimeError{kind: standardNegativeExponent, message: "Negative integer exponent is not supported"}
+}
+
+// StandardUnwrapErrorValue is raised by `nil!!` (spec §11.2.3).
+func (i *Interpreter) StandardUnwrapErrorValue() runtime.ErrorValue {
+	return i.makeStandardErrorValue(standardRuntimeError{kind: standardUnwrap, message: "unwrapped nil"})
 }
 
 func (i *Interpreter) StandardDivisionByZeroErrorValue() runtime.ErrorValue {

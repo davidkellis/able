@@ -400,6 +400,8 @@ func exprUsesDynamic(expr ast.Expression, bindings map[string]struct{}) bool {
 		return exprUsesDynamic(e.Expression, bindings)
 	case *ast.PropagationExpression:
 		return exprUsesDynamic(e.Expression, bindings)
+	case *ast.UnwrapExpression:
+		return exprUsesDynamic(e.Expression, bindings)
 	case *ast.OrElseExpression:
 		return exprUsesDynamic(e.Expression, bindings) || blockUsesDynamic(e.Handler, bindings)
 	case *ast.BreakpointExpression:

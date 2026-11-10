@@ -1,0 +1,41 @@
+package exec_11_02_03_unwrap_or_raise
+
+## Semantics (§11.2.3): `x!!` yields the successful value; on an Error it
+## raises that same error, and on nil it raises UnwrapError. It is allowed in
+## any function, including void ones and lambdas.
+
+import able.core.interfaces.{Error}
+import able.core.errors.{UnwrapError}
+
+struct ParseFailure { text: String }
+impl Error for ParseFailure {
+  fn message(self: Self) -> String { `cannot parse ${self.text}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn parse(text: String) -> !i32 {
+  if text == "42" { 42 } else { ParseFailure { text } }
+}
+
+fn find(key: String) -> ?String {
+  if key == "a" { "alpha" } else { nil }
+}
+
+fn main() -> void {
+  print(parse("42")!! + 1)
+  print(find("a")!!)
+  do {
+    parse("x")!!
+    print("unreachable")
+  } rescue {
+    case e: ParseFailure => print(`rescued ${e.message()}`)
+  }
+  do {
+    find("b")!!
+    print("unreachable")
+  } rescue {
+    case e: UnwrapError => print(`rescued ${e.message()}`)
+  }
+  show := fn(key: String) -> void { print(find(key)!!) }
+  show("a")
+}

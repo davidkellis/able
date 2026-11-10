@@ -194,6 +194,16 @@ func decodeExpressionNodes(node map[string]any, typ string) (ast.Node, bool, err
 			return nil, true, fmt.Errorf("invalid propagation expression %T", exprNode)
 		}
 		return ast.NewPropagationExpression(expr), true, nil
+	case "UnwrapExpression":
+		exprNode, err := decodeNode(node["expression"].(map[string]any))
+		if err != nil {
+			return nil, true, err
+		}
+		expr, ok := exprNode.(ast.Expression)
+		if !ok {
+			return nil, true, fmt.Errorf("invalid unwrap expression %T", exprNode)
+		}
+		return ast.NewUnwrapExpression(expr), true, nil
 	case "OrElseExpression":
 		exprNode, err := decodeNode(node["expression"].(map[string]any))
 		if err != nil {

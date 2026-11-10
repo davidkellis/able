@@ -481,6 +481,14 @@ func (ctx *parseContext) parsePostfixExpression(node *sitter.Node) (ast.Expressi
 			annotateCompositeExpression(callExpr, prev, suffix)
 			result = callExpr
 			lastCall = callExpr
+		case "unwrap_suffix":
+			if len(pendingTypeArgs) > 0 {
+				return nil, fmt.Errorf("parser: dangling type arguments before unwrap")
+			}
+			unwrap := ast.NewUnwrapExpression(prev)
+			annotateCompositeExpression(unwrap, prev, suffix)
+			result = unwrap
+			lastCall = nil
 		case "propagate_suffix":
 			if len(pendingTypeArgs) > 0 {
 				return nil, fmt.Errorf("parser: dangling type arguments before propagation")

@@ -415,6 +415,8 @@ func runtimeExprUsesBindingNames(expr ast.Expression, identifierNames map[string
 			runtimeExprUsesBindingNames(n.End, identifierNames, typeNames)
 	case *ast.PropagationExpression:
 		return runtimeExprUsesBindingNames(n.Expression, identifierNames, typeNames)
+	case *ast.UnwrapExpression:
+		return runtimeExprUsesBindingNames(n.Expression, identifierNames, typeNames)
 	case *ast.AwaitExpression:
 		return runtimeExprUsesBindingNames(n.Expression, identifierNames, typeNames)
 	case *ast.LoopExpression:

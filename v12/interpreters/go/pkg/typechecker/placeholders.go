@@ -234,6 +234,8 @@ func (p *placeholderAnalyzer) visitExpression(expr ast.Expression) error {
 		return nil
 	case *ast.PropagationExpression:
 		return p.visitExpression(e.Expression)
+	case *ast.UnwrapExpression:
+		return p.visitExpression(e.Expression)
 	case *ast.AwaitExpression:
 		return p.visitExpression(e.Expression)
 	case *ast.LoopExpression:

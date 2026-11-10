@@ -407,6 +407,9 @@ func (g *generator) collectHandledFailureTypeExprsFromExpr(ctx *compileContext, 
 	case *ast.PropagationExpression:
 		g.appendHandledFailureTypeExpr(ctx, g.failureTypeExprFromPropagatedSourceSeen(ctx, e.Expression, functionSeen), seen, out)
 		g.collectHandledFailureTypeExprsFromExpr(ctx, e.Expression, seen, functionSeen, out)
+	case *ast.UnwrapExpression:
+		// `!!` raises rather than returns its failure; only the operand matters.
+		g.collectHandledFailureTypeExprsFromExpr(ctx, e.Expression, seen, functionSeen, out)
 	case *ast.BreakpointExpression:
 		g.collectHandledFailureTypeExprsFromExpr(ctx, e.Body, seen, functionSeen, out)
 	case *ast.LoopExpression:

@@ -531,6 +531,8 @@ func (w *specState) walkExpr(expr ast.Expression, env map[string]valType) error 
 		}
 	case *ast.PropagationExpression:
 		return w.walkExpr(n.Expression, env)
+	case *ast.UnwrapExpression:
+		return w.walkExpr(n.Expression, env)
 	case *ast.OrElseExpression:
 		if err := w.walkExpr(n.Expression, env); err != nil {
 			return err

@@ -810,6 +810,12 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 		}
 		ctx.emit(bytecodeInstruction{op: bytecodeOpPropagation, node: n})
 		return nil
+	case *ast.UnwrapExpression:
+		if err := emitExpression(ctx, i, n.Expression); err != nil {
+			return err
+		}
+		ctx.emit(bytecodeInstruction{op: bytecodeOpUnwrap, node: n})
+		return nil
 	case *ast.AwaitExpression:
 		if err := emitExpression(ctx, i, n.Expression); err != nil {
 			return err

@@ -117,6 +117,8 @@ func expressionCurrentScopeBindingCapacity(expr ast.Expression) int {
 		return expressionCurrentScopeBindingCapacity(n.Start) + expressionCurrentScopeBindingCapacity(n.End)
 	case *ast.PropagationExpression:
 		return expressionCurrentScopeBindingCapacity(n.Expression)
+	case *ast.UnwrapExpression:
+		return expressionCurrentScopeBindingCapacity(n.Expression)
 	case *ast.AwaitExpression:
 		return expressionCurrentScopeBindingCapacity(n.Expression)
 	case *ast.OrElseExpression:

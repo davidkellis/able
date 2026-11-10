@@ -304,6 +304,17 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 					return nil, err
 				}
 			}
+		case bytecodeOpUnwrap:
+			val, err := vm.pop()
+			if err != nil {
+				return nil, err
+			}
+			val, err = vm.interp.unwrapOrRaise(val, vm.env)
+			if err != nil {
+				return nil, vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+			}
+			vm.appendStackValue(val)
+			vm.ip++
 		case bytecodeOpPropagation:
 			handled, err := vm.execPropagation(&program, &instructions, &validatedIntConsts, &slotConstIntImmTable, instr)
 			if err != nil {

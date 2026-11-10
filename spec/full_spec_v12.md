@@ -4040,8 +4040,9 @@ propagation operators.
     for `!`.
 -   On the successful variant, the expression evaluates to the unwrapped value
     (type `T`).
--   On `nil`, it raises `UnwrapError` (from `able.core.interfaces`, implementing
-    `Error`, message `"unwrapped nil"`).
+-   On `nil`, it raises `UnwrapError`, a standard runtime error defined in
+    `able.core.errors` alongside `DivisionByZeroError` (a struct with no fields
+    implementing `Error`; message `"unwrapped nil"`).
 -   On an `Error` value, it raises that same error value unchanged, so
     `rescue` patterns match its actual type and `message()` is the original.
 -   `!!` places no requirement on the enclosing function's return type and is

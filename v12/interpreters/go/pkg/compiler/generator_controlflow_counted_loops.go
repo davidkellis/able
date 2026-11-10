@@ -265,6 +265,8 @@ func countedLoopExpressionContainsValueBreak(expr ast.Expression) bool {
 		return countedLoopExpressionContainsValueBreak(e.Expression)
 	case *ast.PropagationExpression:
 		return countedLoopExpressionContainsValueBreak(e.Expression)
+	case *ast.UnwrapExpression:
+		return countedLoopExpressionContainsValueBreak(e.Expression)
 	case *ast.OrElseExpression:
 		if countedLoopExpressionContainsValueBreak(e.Expression) {
 			return true
@@ -481,6 +483,8 @@ func countedLoopExpressionAssignsName(expr ast.Expression, name string) bool {
 	case *ast.AwaitExpression:
 		return countedLoopExpressionAssignsName(e.Expression, name)
 	case *ast.PropagationExpression:
+		return countedLoopExpressionAssignsName(e.Expression, name)
+	case *ast.UnwrapExpression:
 		return countedLoopExpressionAssignsName(e.Expression, name)
 	case *ast.OrElseExpression:
 		if countedLoopExpressionAssignsName(e.Expression, name) {

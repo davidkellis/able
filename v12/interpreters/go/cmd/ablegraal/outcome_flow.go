@@ -94,20 +94,22 @@ func (g *gen) dispatchOutcome(typ valType, success, failure func(valType) error)
 	}
 }
 
-func (g *gen) emitPropagate(expr *ast.PropagationExpression) (valType, error) {
+// emitOutcomeOperand emits the operand of `!` or `!!` as an outcome whose
+// success and failure variants can be dispatched.
+func (g *gen) emitOutcomeOperand(operand ast.Expression) (valType, error) {
 	var inner valType
 	var err error
-	if g.directDynamicResult(expr.Expression) {
+	if g.directDynamicResult(operand) {
 		// Propagation inspects the producer's actual success/failure variants.
 		// An open dynamic result cannot use a guessed scalar return carrier.
-		inner, _, err = g.emitDynScalarCall(expr.Expression.(*ast.FunctionCall), "value")
-	} else if _, ok := g.nativeIndexPayload(expr.Expression); ok {
+		inner, _, err = g.emitDynScalarCall(operand.(*ast.FunctionCall), "value")
+	} else if _, ok := g.nativeIndexPayload(operand); ok {
 		previous := g.propagatingIndex
-		g.propagatingIndex = expr.Expression.(*ast.IndexExpression)
-		inner, err = g.emitHandle(expr.Expression)
+		g.propagatingIndex = operand.(*ast.IndexExpression)
+		inner, err = g.emitHandle(operand)
 		g.propagatingIndex = previous
 	} else {
-		inner, err = g.emitHandle(expr.Expression)
+		inner, err = g.emitHandle(operand)
 		// Observe a task that produces the outcome, but keep tasks inside an
 		// outcome intact. The surrounding context decides whether to read them.
 		for err == nil && inner.kind == kindFuture {
@@ -115,6 +117,11 @@ func (g *gen) emitPropagate(expr *ast.PropagationExpression) (valType, error) {
 			err = g.joinFuture(inner)
 		}
 	}
+	return inner, err
+}
+
+func (g *gen) emitPropagate(expr *ast.PropagationExpression) (valType, error) {
+	inner, err := g.emitOutcomeOperand(expr.Expression)
 	if err != nil {
 		return valType{}, err
 	}

@@ -265,6 +265,8 @@ func (g *generator) collectIntegerFactsFromExpr(ctx *compileContext, expr ast.Ex
 		g.collectIntegerFactsFromStatements(ctx.child(), e.Body, observations)
 	case *ast.PropagationExpression:
 		g.collectIntegerFactsFromExpr(ctx, e.Expression, observations)
+	case *ast.UnwrapExpression:
+		g.collectIntegerFactsFromExpr(ctx, e.Expression, observations)
 	case *ast.OrElseExpression:
 		g.collectIntegerFactsFromExpr(ctx, e.Expression, observations)
 		if e.Handler != nil {

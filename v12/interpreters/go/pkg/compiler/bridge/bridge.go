@@ -883,6 +883,18 @@ func DivisionByZeroError(rt *Runtime) runtime.Value {
 	return rt.interp.StandardDivisionByZeroErrorValue()
 }
 
+// UnwrapFailure returns the exception `value!!` raises (spec §11.2.3): the
+// value itself when it is an Error, UnwrapError when it is nil, else nil.
+func UnwrapFailure(rt *Runtime, value runtime.Value) runtime.Value {
+	if rt == nil || rt.interp == nil {
+		if value == nil || value.Kind() == runtime.KindNil {
+			return runtime.ErrorValue{Message: "unwrapped nil"}
+		}
+		return nil
+	}
+	return rt.interp.UnwrapFailure(value)
+}
+
 func OverflowError(rt *Runtime, operation string) runtime.Value {
 	message := operation
 	if message == "" {

@@ -209,6 +209,8 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		return diags, resultType
 	case *ast.PropagationExpression:
 		return c.checkPropagationExpression(env, e)
+	case *ast.UnwrapExpression:
+		return c.checkUnwrapExpression(env, e)
 	case *ast.Identifier:
 		if typ, ok := env.Lookup(e.Name); ok {
 			c.infer.set(e, typ)

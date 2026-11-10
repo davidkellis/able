@@ -497,6 +497,10 @@
         {
           "type": "type_arguments",
           "named": true
+        },
+        {
+          "type": "unwrap_suffix",
+          "named": true
         }
       ]
     }
@@ -2468,6 +2472,10 @@
         {
           "type": "type_arguments",
           "named": true
+        },
+        {
+          "type": "unwrap_suffix",
+          "named": true
         }
       ]
     }
@@ -2692,6 +2700,10 @@
         },
         {
           "type": "type_arguments",
+          "named": true
+        },
+        {
+          "type": "unwrap_suffix",
           "named": true
         }
       ]
@@ -4013,6 +4025,10 @@
   {
     "type": "union",
     "named": false
+  },
+  {
+    "type": "unwrap_suffix",
+    "named": true
   },
   {
     "type": "void",

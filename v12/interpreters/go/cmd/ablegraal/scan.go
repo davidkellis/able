@@ -304,6 +304,8 @@ func (g *gen) scanExpr(expr ast.Expression) error {
 		return g.scanEnsure(n)
 	case *ast.PropagationExpression:
 		return g.scanExpr(n.Expression)
+	case *ast.UnwrapExpression:
+		return g.scanExpr(n.Expression)
 	case *ast.AwaitExpression:
 		collection, err := g.awaitCollection(n)
 		if err != nil {

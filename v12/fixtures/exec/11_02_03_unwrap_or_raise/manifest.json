@@ -1,0 +1,13 @@
+{
+  "description": "x!! yields the value, raises the original error, or raises UnwrapError for nil",
+  "expect": {
+    "stdout": [
+      "43",
+      "alpha",
+      "rescued cannot parse x",
+      "rescued unwrapped nil",
+      "alpha"
+    ],
+    "exit": 0
+  }
+}

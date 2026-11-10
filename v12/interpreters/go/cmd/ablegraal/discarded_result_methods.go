@@ -87,7 +87,7 @@ func (g *gen) canDiscardUnitResult(sig *fnSig) bool {
 	safe := true
 	ast.Walk(fn.Body, func(node ast.Node) bool {
 		switch value := node.(type) {
-		case *ast.FunctionDefinition, *ast.LambdaExpression, *ast.IteratorLiteral, *ast.SpawnExpression, *ast.PropagationExpression, *ast.AwaitExpression:
+		case *ast.FunctionDefinition, *ast.LambdaExpression, *ast.IteratorLiteral, *ast.SpawnExpression, *ast.PropagationExpression, *ast.UnwrapExpression, *ast.AwaitExpression:
 			safe = false
 			return false
 		case *ast.ReturnStatement:

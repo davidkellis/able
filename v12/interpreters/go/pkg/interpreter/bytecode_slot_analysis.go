@@ -448,6 +448,8 @@ func exprUsesImplicitMember(expr ast.Expression) bool {
 		return exprUsesImplicitMember(n.Start) || exprUsesImplicitMember(n.End)
 	case *ast.PropagationExpression:
 		return exprUsesImplicitMember(n.Expression)
+	case *ast.UnwrapExpression:
+		return exprUsesImplicitMember(n.Expression)
 	case *ast.AwaitExpression:
 		return exprUsesImplicitMember(n.Expression)
 	case *ast.LoopExpression:
@@ -911,6 +913,8 @@ func exprPreservesControlFlow(expr ast.Expression) bool {
 	case *ast.RangeExpression:
 		return exprPreservesControlFlow(n.Start) && exprPreservesControlFlow(n.End)
 	case *ast.PropagationExpression:
+		return exprPreservesControlFlow(n.Expression)
+	case *ast.UnwrapExpression:
 		return exprPreservesControlFlow(n.Expression)
 	case *ast.AwaitExpression:
 		return exprPreservesControlFlow(n.Expression)

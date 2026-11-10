@@ -59,6 +59,8 @@ func (g *generator) compileExprLines(ctx *compileContext, expr ast.Expression, e
 		lines, value, goType, ok = g.compileLoopExpression(ctx, e, expected)
 	case *ast.PropagationExpression:
 		lines, value, goType, ok = g.compilePropagationExpression(ctx, e, expected)
+	case *ast.UnwrapExpression:
+		lines, value, goType, ok = g.compileUnwrapExpression(ctx, e, expected)
 	case *ast.BreakpointExpression:
 		lines, value, goType, ok = g.compileBreakpointExpression(ctx, e, expected)
 	case *ast.BinaryExpression:

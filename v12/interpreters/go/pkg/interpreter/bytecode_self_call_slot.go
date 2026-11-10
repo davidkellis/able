@@ -108,6 +108,8 @@ func expressionMutatesIdentifier(expr ast.Expression, name string) bool {
 		return expressionMutatesIdentifier(n.Start, name) || expressionMutatesIdentifier(n.End, name)
 	case *ast.PropagationExpression:
 		return expressionMutatesIdentifier(n.Expression, name)
+	case *ast.UnwrapExpression:
+		return expressionMutatesIdentifier(n.Expression, name)
 	case *ast.AwaitExpression:
 		return expressionMutatesIdentifier(n.Expression, name)
 	case *ast.StructLiteral:
