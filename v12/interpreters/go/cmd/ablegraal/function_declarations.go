@@ -85,8 +85,8 @@ func collectFunctions(filename string, module *ast.Module, structs map[string]*s
 		}
 		if name == "main" && prefix == "" {
 			hasMain = true
-			if ret.kind != kindVoid {
-				return nil, nil, fmt.Errorf("%s:%d: main must not return a value; print the result instead", filename, lineOf(fn))
+			if len(fn.Params) != 0 || !mainReturnTypeAllowed(fn.ReturnType) {
+				return nil, nil, fmt.Errorf("%s:%d: main must take no parameters and return void, i32, !void or !i32", filename, lineOf(fn))
 			}
 		}
 		jvm := name

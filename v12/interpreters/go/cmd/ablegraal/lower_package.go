@@ -703,7 +703,13 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	classes[dynamicGenericExportsPath] = dynamicGenericExportMetadata(fns, filename)
 	classes[dynamicResultsPath] = resultMetadata
 	classes[dynamicArgumentsPath] = argumentMetadata
-	entryTask, err := emitEntryTaskClass()
+	var mainSig *fnSig
+	for _, sig := range fns {
+		if sig.jvm == "able_main" {
+			mainSig = sig
+		}
+	}
+	entryTask, err := emitEntryTaskClass(mainSig)
 	if err != nil {
 		return nil, err
 	}
@@ -835,6 +841,11 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		}
 		classes[name+".class"] = body
 	}
+	exitStatusTable, err := emitExitStatusTable(interfaceViews)
+	if err != nil {
+		return nil, err
+	}
+	classes[exitStatusTableClass+".class"] = exitStatusTable
 	viewMarker, err := emitInterfaceViewMarker()
 	if err != nil {
 		return nil, err

@@ -62,6 +62,86 @@ public final class Diagnostics {
         if (first) System.err.println("runtime: " + message);
     }
 
+    // Exit status chosen by main's result (spec §15.3); 0 means "return normally".
+    private static volatile int mainExitCode = 0;
+
+    /** main returned an i32: that value is the exit code. */
+    public static void mainReturned(long code) {
+        mainExitCode = (int) code;
+    }
+
+    /** main returned a !void or !i32 value: an i32 or an Error. */
+    public static void mainReturned(Object value) {
+        Object payload = value;
+        if (payload != null && payload.getClass().getName().equals("able.prog.Outcome")) {
+            try {
+                Class<?> outcome = payload.getClass();
+                boolean ok = outcome.getField("ok").getBoolean(payload);
+                payload = outcome.getField(ok ? "value" : "error").get(payload);
+            } catch (ReflectiveOperationException unavailable) {
+                return;
+            }
+        }
+        if (payload instanceof Number code) {
+            mainExitCode = code.intValue();
+            return;
+        }
+        String message = errorMessage(payload);
+        if (message != null) {
+            System.err.println(message);
+            mainExitCode = exitStatus(payload);
+        }
+    }
+
+    public static int mainExitCode() {
+        return mainExitCode;
+    }
+
+    /** Exit status of an exception no rescue handled: its ExitStatus or 1. */
+    public static int exitCode(Throwable error) {
+        if (!error.getClass().getName().equals("able.prog.Raised")) return 1;
+        try {
+            return exitStatus(error.getClass().getField("value").get(error));
+        } catch (ReflectiveOperationException unavailable) {
+            return 1;
+        }
+    }
+
+    // The compiler emits ExitStatusTable.exitStatus for the ExitStatus
+    // implementations it lowered. Reflection is confined to program exit.
+    private static int exitStatus(Object value) {
+        if (value == null) return 1;
+        try {
+            Class<?> table = Class.forName("able.prog.ExitStatusTable", true, value.getClass().getClassLoader());
+            return (int) table.getMethod("exitStatus", Object.class).invoke(null, value);
+        } catch (ReflectiveOperationException unavailable) {
+            return 1;
+        }
+    }
+
+    private static String errorMessage(Object value) {
+        if (value == null || !implementsInterface(value.getClass(), "Error")) return null;
+        try {
+            return (String) value.getClass().getMethod("message").invoke(value);
+        } catch (ReflectiveOperationException unavailable) {
+            return null;
+        }
+    }
+
+    // Able interfaces compile to JVM interfaces named able.prog.<Name> or
+    // able.prog.I_<package>_<Name>.
+    private static boolean implementsInterface(Class<?> type, String name) {
+        for (Class<?> current = type; current != null; current = current.getSuperclass()) {
+            for (Class<?> iface : current.getInterfaces()) {
+                String full = iface.getName();
+                if (full.equals("able.prog." + name) || full.endsWith("_" + name) || implementsInterface(iface, name)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static String message(Throwable error) {
         if (error instanceof ArithmeticException) {
             return "/ by zero".equals(error.getMessage()) ? "division by zero" : "integer overflow";

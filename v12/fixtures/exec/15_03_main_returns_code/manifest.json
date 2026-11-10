@@ -1,0 +1,9 @@
+{
+  "description": "an i32 returned from main is the process exit code",
+  "expect": {
+    "stdout": [
+      "partial match"
+    ],
+    "exit": 3
+  }
+}

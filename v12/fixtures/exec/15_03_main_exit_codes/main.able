@@ -1,0 +1,27 @@
+package exec_15_03_main_exit_codes
+
+## Semantics (§15.2, §15.3): main may return !i32. A returned i32 is the exit
+## code; a returned Error prints its message and exits with its
+## ExitStatus.exit_code(), or 1 without it.
+
+import able.core.interfaces.{Error, ExitStatus}
+
+struct UsageError { message: String }
+impl Error for UsageError {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
+}
+impl ExitStatus for UsageError {
+  fn exit_code(self: Self) -> i32 { 64 }
+}
+
+fn check(argument: ?String) -> !i32 {
+  name := argument or { return UsageError { message: "usage: greet NAME" } }
+  print(`hello ${name}`)
+  0
+}
+
+fn main() -> !i32 {
+  check("ada")!
+  check(nil)!
+}

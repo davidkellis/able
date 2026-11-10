@@ -304,14 +304,12 @@ func executeEntry(entry string, manifest *driver.Manifest, lock *driver.Lockfile
 	if bytecodeStatsMainOnlyEnabled() {
 		interp.ResetBytecodeStats()
 	}
-	if _, err := interp.CallFunction(mainValue, nil); err != nil {
-		if code, ok := interpreter.ExitCodeFromError(err); ok {
-			return code
-		}
-		fmt.Fprintln(os.Stderr, interpreter.DescribeRuntimeDiagnostic(interp.BuildRuntimeDiagnostic(err)))
-		return 1
+	result, err := interp.CallFunction(mainValue, nil)
+	code, message := interp.MainOutcome(result, err)
+	if message != "" {
+		fmt.Fprintln(os.Stderr, message)
 	}
-	return 0
+	return code
 }
 
 func printPackageSummaries(w io.Writer, summaries map[string]interpreter.PackageSummary) {

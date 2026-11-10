@@ -1,0 +1,12 @@
+{
+  "description": "main returning an Error exits with the error's ExitStatus code and prints its message",
+  "expect": {
+    "stdout": [
+      "hello ada"
+    ],
+    "stderr": [
+      "usage: greet NAME"
+    ],
+    "exit": 64
+  }
+}

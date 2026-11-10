@@ -1,0 +1,23 @@
+package exec_15_03_raised_exit_status
+
+## Semantics (§15.3): an exception no rescue handles exits with the error's
+## ExitStatus.exit_code(); the rule is the same as for a returned error.
+
+import able.core.interfaces.{Error, ExitStatus}
+
+struct ConfigError { path: String }
+impl Error for ConfigError {
+  fn message(self: Self) -> String { `missing config ${self.path}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+impl ExitStatus for ConfigError {
+  fn exit_code(self: Self) -> i32 { 78 }
+}
+
+fn load(path: String) -> !String { ConfigError { path } }
+
+fn main() -> void {
+  print("starting")
+  text := load("app.toml")!!
+  print(text)
+}

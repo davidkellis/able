@@ -1,0 +1,9 @@
+{
+  "description": "an unrescued error implementing ExitStatus exits with its exit code",
+  "expect": {
+    "stdout": [
+      "starting"
+    ],
+    "exit": 78
+  }
+}

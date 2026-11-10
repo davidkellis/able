@@ -1,0 +1,9 @@
+package exec_15_03_main_returns_code
+
+## Semantics (§15.2, §15.3): an i32 returned from main is the process exit
+## code, for example a "no match" status that is not an error.
+
+fn main() -> i32 {
+  print("partial match")
+  3
+}

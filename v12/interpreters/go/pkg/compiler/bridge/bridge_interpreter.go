@@ -65,6 +65,7 @@ type Interpreter interface {
 	SetInterfaceMethodResolver(resolver func(receiver runtime.Value, interfaceName string, methodName string) (runtime.Value, bool))
 	StandardDivisionByZeroErrorValue() runtime.ErrorValue
 	UnwrapFailure(value runtime.Value) runtime.Value
+	MainOutcome(result runtime.Value, err error) (int, string)
 	StandardOverflowErrorValue(operation string) runtime.ErrorValue
 	StandardShiftOutOfRangeErrorValue(shift int64) runtime.ErrorValue
 	Stringify(val runtime.Value, env *runtime.Environment) (string, error)

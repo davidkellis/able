@@ -248,6 +248,8 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 		c.recordModuleBindings(env, stmt)
 	}
 
+	diagnostics = append(diagnostics, checkMainSignatures(module)...)
+
 	constraintDiags := c.resolveObligations()
 	diagnostics = append(diagnostics, constraintDiags...)
 

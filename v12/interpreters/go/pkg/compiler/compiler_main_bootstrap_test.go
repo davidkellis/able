@@ -28,7 +28,7 @@ func TestCompilerMainSkipsProgramEvaluationWhenStaticAndFallbackFree(t *testing.
 	if !strings.Contains(mainSrc, "RegisterIn(nil, entryEnv)") {
 		t.Fatalf("expected static launcher to register compiled runtime in static entry environment")
 	}
-	if !strings.Contains(mainSrc, "RunRegisteredMain(rt, nil, entryEnv)") {
+	if !strings.Contains(mainSrc, "RunRegisteredMainResult(rt, nil, entryEnv)") {
 		t.Fatalf("expected static launcher to execute compiled main without interpreter fallback")
 	}
 }
@@ -248,7 +248,7 @@ func TestCompilerMainStaticHostExternsUseNoBootstrapBridge(t *testing.T) {
 	if !strings.Contains(mainSrc, "rt, err := RegisterIn(nil, entryEnv)") {
 		t.Fatalf("expected static host-extern launcher to register against a nil interpreter")
 	}
-	if !strings.Contains(mainSrc, "if err := RunRegisteredMain(rt, nil, entryEnv); err != nil {") {
+	if !strings.Contains(mainSrc, "result, err := RunRegisteredMainResult(rt, nil, entryEnv)") {
 		t.Fatalf("expected static host-extern launcher to execute without interpreter fallback")
 	}
 }

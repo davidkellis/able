@@ -267,15 +267,18 @@ func runExecFixture(t *testing.T, dir string, execMode testExecMode) {
 		}
 	}
 
+	mainMessage := ""
 	if runtimeErr == nil {
-		if _, err := interp.CallFunction(mainValue, nil); err != nil {
-			if code, ok := ExitCodeFromError(err); ok {
-				exitCode = code
-				exitSignaled = true
-			} else {
-				runtimeErr = err
-				exitCode = 1
-			}
+		result, err := interp.CallFunction(mainValue, nil)
+		if code, ok := ExitCodeFromError(err); ok {
+			exitCode = code
+			exitSignaled = true
+		} else if err != nil {
+			runtimeErr = err
+			exitCode, _ = interp.MainOutcome(nil, err)
+		} else if code, message := interp.MainOutcome(result, nil); code != 0 || message != "" {
+			// main returned an exit code or an Error (spec §15.3).
+			exitCode, mainMessage, exitSignaled = code, message, true
 		}
 	}
 
@@ -297,6 +300,8 @@ func runExecFixture(t *testing.T, dir string, execMode testExecMode) {
 		actualErrs := []string{}
 		if runtimeErr != nil {
 			actualErrs = expandFixtureLines([]string{DescribeRuntimeDiagnostic(interp.BuildRuntimeDiagnostic(runtimeErr))})
+		} else if mainMessage != "" {
+			actualErrs = expandFixtureLines([]string{mainMessage})
 		}
 		expectedErrs := expandFixtureLines(expected.Stderr)
 		if !reflect.DeepEqual(actualErrs, expectedErrs) {

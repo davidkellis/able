@@ -890,9 +890,34 @@ func UnwrapFailure(rt *Runtime, value runtime.Value) runtime.Value {
 		if value == nil || value.Kind() == runtime.KindNil {
 			return runtime.ErrorValue{Message: "unwrapped nil"}
 		}
+		switch value.(type) {
+		case runtime.ErrorValue, *runtime.ErrorValue:
+			return value
+		}
 		return nil
 	}
 	return rt.interp.UnwrapFailure(value)
+}
+
+// MainOutcome applies spec §15.3 to main's result: the exit code and the
+// message for standard error. Without an interpreter, ExitStatus is not
+// consulted and a returned Error exits 1.
+func MainOutcome(rt *Runtime, result runtime.Value, err error) (int, string) {
+	if rt != nil && rt.interp != nil {
+		return rt.interp.MainOutcome(result, err)
+	}
+	if err != nil {
+		return 1, err.Error()
+	}
+	switch v := result.(type) {
+	case runtime.ErrorValue:
+		return 1, v.Message
+	case runtime.IntegerValue:
+		if n, ok := v.ToInt64(); ok {
+			return int(n), ""
+		}
+	}
+	return 0, ""
 }
 
 func OverflowError(rt *Runtime, operation string) runtime.Value {
