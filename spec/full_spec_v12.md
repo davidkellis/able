@@ -1177,7 +1177,7 @@ Patterns can be nested arbitrarily within struct and array patterns for both `:=
 4.  **Scope**: `:=` introduces bindings into the current lexical scope. `=` operates on existing bindings/locations found according to lexical scoping rules.
 5.  **Type Checking**: The compiler checks for compatibility between the type of the `Expression` and the structure expected by the `Pattern`/`LHS`. Type inference applies where possible.
 6.  **Result Value and Truthiness**:
-    *   Success: Both assignment (`=`) and declaration (`:=`) expressions evaluate to the **value of the RHS** after successful binding/assignment. In boolean contexts, this is truthy unless the RHS itself is falsy by §6.11 (e.g., `nil`, `false`, or an `Error`).
+    *   Success: A simple assignment or declaration of a single value evaluates to the **RHS value assigned to the LHS location**, including a variable, field, or indexed location. Required language-level conversions are applied before both storage and the successful assignment result. For example, `x: i64 := 0; r := (x = 13_i32)` stores an `i64` in `x` and yields an `i64` for `r`: the explicit suffix fixes the literal's source type, and assignment then widens that value. Indexed assignment returns that value after `IndexMut.set` succeeds; it does not return the setter's `void` success value (§14.1.1). Destructuring continues to return the original RHS after the entire pattern succeeds; it does not return the individual bindings created by the pattern. In boolean contexts, the result is truthy unless the value itself is falsy by §6.11 (e.g., `nil`, `false`, or an `Error`).
     *   Failure: If the match fails, the expression evaluates to an `Error` value (which is falsy in boolean contexts). Implementations should provide a specific error describing the mismatch; programs may branch on success/failure using `if/elsif/else`.
 
 #### 5.3.1. Mutable Reassignment (`=`)
@@ -1238,7 +1238,7 @@ Literals are the source code representation of fixed values.
 ##### Literal Typing & Context
 
 1.  **Default types:** Unsuffixed integer literals start life as `i32`. Float literals default to `f64` (see §6.1.2). These defaults apply only when no other information constrains the literal.
-2.  **Explicit suffix wins:** Supplying a suffix (`42_u8`, `0xff_i64`) locks the literal's source type. It never contextually adopts another type. Subsequent contexts must accept that source type through ordinary assignability (including a permitted widening); otherwise compilation fails.
+2.  **Explicit suffix wins:** Supplying a suffix (`42_u8`, `0xff_i64`) locks the literal's source type. It never contextually adopts another type. Subsequent contexts must accept that source type through ordinary assignability (including a permitted widening); otherwise compilation fails. A required assignment widening converts both the stored value and the assignment result (§5.3); it does not change the literal's source type.
 3.  **Contextual adoption:** When a literal appears in a context that requires a specific integer type (variable declaration with annotation, parameter type, struct field, return expression, typed pattern, etc.), the compiler attempts to adopt that type. Adoption succeeds if—and only if—the literal’s value fits within the target type’s representable range. Otherwise it is a compile-time error (`"literal 300 does not fit in u8"`).
     *   **Examples:**
         ```able
@@ -1764,16 +1764,16 @@ arr: Array i32 = []   ## Explicit type annotation
 
 #### Core Operations
 
-Indexing (raises on out-of-bounds):
+Indexing (returns an `IndexError` value on out-of-bounds):
 ```able
-x = arr[i]                 ## Read element (may raise IndexError if i out of bounds)
-arr[i] = v                 ## Write element (may raise IndexError)
+x = arr[i]                 ## Read element, or return IndexError
+arr[i] = v                 ## Return the assigned value, or the setter's IndexError
 ```
 
 Safe access:
 ```able
 arr.get(i)    -> ?T        ## nil if out of bounds
-arr.set(i, v) -> !nil      ## Error if out of bounds
+arr.set(i, v) -> !void     ## void on success; IndexError if out of bounds
 ```
 
 Length/capacity:
@@ -1810,6 +1810,10 @@ host slice or Array view.
 #### Semantics
 
 -   Bounds: `arr[i]` and `arr[i] = v` surface `IndexError` via the `Index`/`IndexMut` result (`!`) on out-of-bounds. `get`/`pop` return `?T`.
+-   Direct `set(i, value)` returns `void` after a successful write, even when
+    the stored element is `nil`, `false`, or an `Error`. Indexed assignment
+    retains its assigned-value result (§5.3 and §14.1.1); assigning `nil`
+    successfully still yields `nil`, which postfix `!` propagates.
 -   Slicing: `slice(start, end)` uses the end-exclusive bounds and independent
     shallow-copy result specified above.
 -   Growth: Amortized doubling
@@ -1895,7 +1899,7 @@ dyn.def_package(fully_qualified_name: String) -> !dyn.Package
 methods dyn.Package {
   ## Define declarations inside this package's namespace using Able source text (interpreted).
   ## Valid constructs: interfaces, impls, package-level functions, structs, unions, methods.
-  fn def(self: Self, code: String) -> !nil
+  fn def(self: Self, code: String) -> !void
 
   ## Evaluate Able source text in this package and return the last value (or `void`).
   fn eval(self: Self, code: String) -> !Value
@@ -1906,6 +1910,26 @@ dyn.eval(code: String) -> !Value
 
 Note: `Value` here denotes the runtime value produced by evaluation; `eval` is dynamically typed and does not participate in static inference.
 ```
+
+A successful `def` returns the actual `void` value; a failure returns its
+`Error`, preserving diagnostic payload and identity. Unlike definition,
+evaluation preserves the source's result: evaluating explicit `nil` returns
+`nil`. Completion APIs do not alter the propagation rules for transparent
+unions. For example:
+
+```able
+fn install() -> !void {
+  p := dyn.def_package("example")!
+  p.def("fn answer() -> i32 { 42 }")!
+  void
+}
+fn main() -> void {
+  install() or { err => raise err }
+}
+```
+
+`install` accepts a propagated `Error`. A statically checked `main() -> void`
+must handle that failure explicitly; it cannot use `install()!` to discard it.
 
 Relative vs absolute package paths inside `def`:
 -   If the code inside `def` begins with `package Foo;` and `p` is bound to package `Qux`, the definitions land under `Qux.Foo` (relative subpackage).
@@ -2081,8 +2105,8 @@ Able adopts Ruby-like truthiness with explicit integration into the type system 
    - Truthy values: all other values, including the singleton `void` value.
 3. Interface participation: Explicit interface conversion ("Booleanish") is not required; the above rules apply uniformly. Libraries may provide an opt-in `ToBool` interface and adapter functions, but the core language defines truthiness by value kind, not by an interface.
 4. Unions in boolean contexts:
-   - `?T` (`nil | T`): considered falsy iff the value is `nil`; otherwise truthy.
-   - `!T` (`Error | T`): considered falsy iff the value is an `Error`; otherwise truthy.
+   - `?T` (`nil | T`): falsy when its actual value is `false`, `nil`, or an `Error`; otherwise truthy.
+   - `!T` (`Error | T`): falsy when its actual value is `false`, `nil`, or an `Error`; otherwise truthy.
    - General unions: falsy iff the runtime value is `nil`, `false`, or an `Error`.
 5. Short-circuiting operators:
    - `&&` and `||` operate on truthiness and return one of their operands (see §6.3.2).
@@ -2171,6 +2195,11 @@ type MutexHandle = i64
 - `__able_array_write(handle: ArrayHandle, idx: i32, value: _) -> void`
 - `__able_array_reserve(handle: ArrayHandle, capacity: i32) -> ArrayHandle`
 - `__able_array_clone(handle: ArrayHandle) -> ArrayHandle`
+
+Kernel `read_slot` and `write_slot` use signed `i32` indices. A negative index
+violates the buffer contract and raises an `Error`; a rejected write leaves
+storage unchanged. This low-level contract is distinct from the user-facing
+`get`/`set` and `Index`/`IndexMut` results in §§6.8 and 14.1.1.
 
 **HashMap hooks (host-provided):**
 - `__able_hash_map_new() -> HashMapHandle`
@@ -2278,11 +2307,15 @@ Implementation note: these helpers live in the Able stdlib built atop the kernel
 | `push(value)` | `fn push(self: Self, value: T) -> void` | Appends `value`, growing the buffer as needed. |
 | `pop()` | `fn pop(self: Self) -> ?T` | Removes and returns the last element, or `nil` if empty. |
 | `get(index)` | `fn get(self: Self, index: u64) -> ?T` | Returns the element at `index` or `nil` if out of bounds. |
-| `set(index, value)` | `fn set(self: Self, index: u64, value: T) -> !nil` | Writes to `index`; returns `IndexError` (implements `Error`) when out of bounds. |
+| `set(index, value)` | `fn set(self: Self, index: u64, value: T) -> !void` | Writes to `index` and returns actual `void`, regardless of the stored value; returns `IndexError` (implements `Error`) when out of bounds. |
 | `slice(start, end)` | `fn slice(self: Self, start: u64, end: u64) -> !Array T` | Returns an independently-backed shallow copy of `[start, end)`. Bounds require `start <= end <= size()`; invalid bounds return `IndexError`; result capacity exactly equals its length. |
 | `clear()` | `fn clear(self: Self) -> void` | Removes all elements (capacity may be retained). |
 
-Implementations must raise `IndexError` when out-of-range `set`/`push`/`pop` operations cannot be satisfied. Arrays must continue to implement `Iterable T` so `for` loops work uniformly.
+Out-of-range `set` returns an `IndexError` value; `get` returns `nil`, and
+`pop` on an empty array returns `nil`. `push` appends rather than selecting an
+existing index. Returned errors are handled by `or` or propagated by postfix
+`!`; raised exceptions are handled by `rescue`. Arrays must continue to
+implement `Iterable T` so `for` loops work uniformly.
 
 Implementation note: these helpers live in the Able stdlib and are backed by kernel array buffer hooks for allocation and slot access. Any existing native implementations in a runtime are transitional and not part of the kernel contract.
 
@@ -2532,7 +2565,9 @@ return ## Equivalent to 'return void' if function returns void
 #### Semantics
 -   Immediately terminates the execution of the current function.
 -   If the surrounding function's return type is `void`, `return` with no expression is equivalent to `return void`; any expression used with `return` is coerced to `void` before the function completes.
--   The value of `Expression` (or `nil`) is returned to the caller.
+-   The value of `Expression` is returned to the caller. Omitting it is valid
+    only for a function returning `void`, where the returned value is `void`.
+    A `!void` function uses explicit `void` or `return void` for success.
 -   If used within nested blocks (like loops or `do` blocks) inside a function, it still returns from the *function*, not just the inner block.
 
 ### 7.4. Function Invocation
@@ -2555,6 +2590,12 @@ identity<String>("hello") ## Explicit generic argument
   log("hi")         ## equivalent to log("hi", nil)
   log("hi", "info") ## explicit tag
   ```
+  Nullability follows the canonical type, not its spelling. Aliases and unions
+  whose alternatives include `nil` have the same omission behavior; this includes
+  `!nil` (`Error | nil`) and the singleton `nil` type (`?nil`). A receiver or
+  already-bound type argument may establish the final parameter's nullability.
+  An unresolved type parameter alone does not establish it, and omission does
+  not invent a type argument or default any earlier parameter.
 
 #### 7.4.2. Trailing Lambda Syntax
 
@@ -3250,9 +3291,11 @@ Let `ReceiverType` be the static type of `ReceiverExpression`. The compiler reso
     *   Interface methods for interfaces that `ReceiverType` implements and whose impls are in scope.
     *   Free/UFCS functions that are in scope and whose first parameter matches.
     *   **Excluded:** type-qualified functions (`Type.Identifier`) because their first parameter is not `Self`; call them via type qualification instead.
-3.  **Select Most Specific:** Apply the existing overload/specificity rules (arity, type specificity, constraints) to choose a single best candidate from the pool. There is no category priority within the pool beyond specificity. The receiver is treated as the first argument for scoring.
+3.  **Select Most Specific:** Apply the existing overload/specificity rules (arity, type specificity, constraints) to choose a single best candidate from the pool. The receiver is treated as the first argument for scoring. If an inherent method and an interface method remain equally specific and have the same parameter signature after alias canonicalization, prefer the inherent method. Return types do not distinguish these signatures. This tie-break applies only after the ordinary specificity rules; it does not make a less-specific inherent method win, and it supplies no priority over free/UFCS functions. Generic implementation parameters participate in specificity before their call-site substitution, just as method-set parameters do.
 4.  **Ambiguity:** If no single most specific candidate exists, emit a compile-time ambiguity error. The caller must disambiguate with explicit qualification (`pkg.name(receiver, ...)`, `Type.name(receiver, ...)`, `Interface.name(receiver, ...)`, or by narrowing imports).
 5.  **Dispatch:** Invoke the chosen callable directly with `ReceiverExpression` prepended as the first argument, followed by `ArgumentList`. No pipe transformation is involved.
+
+For example, a concrete Array's inherent `get(index) -> ?T` wins an equally specific `Index.get(index) -> !T`. A call through an `Index` interface view still invokes the interface method. The different return types do not make a concrete receiver call ambiguous.
 
 **Precedence and Error Handling:**
 
@@ -3867,13 +3910,20 @@ ExpressionReturningOptionOrResult!
 -   If the expression evaluates to the "successful" variant (`T`), the `!` operator unwraps it, and the overall expression evaluates to the unwrapped value (of type `T`).
 -   If the expression evaluates to the "failure" variant (`nil` or an `Error`), the `!` operator causes the **current function** to immediately **`return`** that `nil` or `Error` value.
 -   **Requirement:** The function containing the `!` operator must itself return a compatible `Option` or `Result` type, or a supertype union that contains `nil` and/or `Error` respectively. For example, a function returning `nil | Error | T` may use `!` on both `?U` and `!V` values.
+-   Failure depends on the actual value, not its union spelling: `nil` and
+    `Error` propagate; all other values, including `void` and ordinary
+    `false`, are yielded successfully. Aliases, explicit unions, `?`, and `!`
+    obey the same rule. `!nil` has no special success interpretation for nil.
+-   Static checking must verify that the enclosing return type accepts every
+    possible propagated failure. The discard-to-void coercion cannot turn a
+    propagated `Error` into success, including in a `!void` return.
 
 Nested and composite cases:
 
 - If the operand’s type is a union that may include both `nil` and `Error` (e.g., `nil | Error | T`, possibly arising from `?(!T)`), `expr!` unwraps the `T` on success and returns early on either `nil` or `Error`.
 
 - For `?(!T)` and `!(?T)`, a single postfix `!` is sufficient and unambiguous: if the value is `nil`, return `nil`; if it is an `Error`, return that error; otherwise yield the `T` value. There is no need to chain `!`.
-    - Symmetry: the same behavior applies to `!(?T)` since both forms normalize to `nil | Error | T`. A single postfix `!` on a `nil | Error | T` union is unambiguous: `nil` and `Error` are mutually exclusive failure variants.
+    - Symmetry: the same behavior applies to `!(?T)` since both forms normalize to `nil | Error | T`. A single postfix `!` handles either failure; the order of members in the written union does not change its behavior.
 
 ``` able
 ## Single-step propagation/unwrap across both nil and Error
@@ -3914,6 +3964,9 @@ ExpressionReturningOptionOrResult or { err => BlockExpression } ## Capture error
 
 ##### Semantics
 -   Applies to an expression whose type is `?T` (`nil | T`) or `!T` (`Error | T`). Implementations must also treat *any* value whose runtime type implements the `Error` interface as a failure value for `or` (even if the static type is a plain union).
+-   `or` handles returned failure values only. An exception raised while evaluating the left expression or the handler continues to propagate normally; it is not converted into a returned failure value or caught by `or`. Use `rescue` to catch a raised exception.
+-   Ordinary `false` and `void` are successful values and skip the handler.
+    Boolean-context falsiness does not determine `or` failure.
 -   If the expression evaluates to the "successful" variant (`T`), the overall expression evaluates to that unwrapped value (`T`). The `or` block is *not* executed.
 -   If the expression evaluates to the "failure" variant (`nil` or an `Error`/`Error`-implementer):
     *   The `BlockExpression` inside the `or { ... }` is executed.
@@ -3946,7 +3999,7 @@ data = load_data() or { ## Assuming load_data returns !Array T
 For handling truly *exceptional* situations that disrupt normal control flow, often originating from deeper library levels or representing programming errors discovered at runtime. Division/Modulo by zero raises an exception. Exceptions are orthogonal to `Option`/`Result`: the `!` propagation operator does not interact with exceptions; use `rescue` to handle them.
 
 Policy:
--   Exceptions (via `raise`) are reserved for unrecoverable errors: programmer bugs (e.g., out-of-bounds, integer overflow), invariant/contract violations, resource corruption, or OS-level fatal errors.
+-   Exceptions (via `raise`) are reserved for unrecoverable errors: programmer bugs (e.g., integer overflow), invariant/contract violations, resource corruption, or OS-level fatal errors. Array bounds failures use the returned values specified in §6.8 and §14.1.1.
 -   Do not use exceptions for expected error cases in library or application APIs. Prefer returning `!T` and handling with `!`/`or {}`.
 -   Interop: Exceptions from host languages should be converted to `!T` at the boundary where feasible (see Section 16). Use `rescue` sparingly for top-level fault containment.
 -   Tooling note: Projects may enable lints/warnings to discourage `raise`/`rescue` in API implementations, except for approved exceptional cases.
@@ -4060,7 +4113,10 @@ Language-defined raises map to these errors:
 
 -   Division or remainder by zero raises `DivisionByZeroError`.
 -   Integer overflow raises `OverflowError { message: "integer overflow" }`; shift-out-of-range raises `ShiftOutOfRangeError { message: "shift out of range" }`.
--   Array out-of-bounds indexing raises `IndexError { index, length }`.
+
+Array bounds failures produce an inspectable `IndexError { index, length }`
+in the indexing operation's result (§14.1.1). An explicit `raise` of that Error
+uses the exception rules below.
 
 ##### Raising Rules
 
@@ -4184,8 +4240,24 @@ spawn BlockExpression
 
 #### 12.2.2. Semantics
 
-1.  **Asynchronous Start**: The target `FunctionCall` or `BlockExpression` is submitted to the runtime *executor*—a scheduling abstraction that may be backed by goroutines/threads (Go) or a cooperative queue (TypeScript). Execution starts independently of the caller, and the current task does *not* block.
-2.  **Return Value**: The `spawn` expression immediately returns a value of the special built-in type `Future T`.
+1.  **Call Preparation and Asynchronous Start**:
+    -   For `spawn FunctionCall`, prepare the call in the **calling task**, using ordinary call evaluation rules. Evaluate the callable expression (including a method receiver) once, then evaluate its argument expressions once in left-to-right order. Preserve the resulting callable and argument values for the asynchronous invocation. Argument preparation and required parameter conversions happen before submitting the invocation to the runtime executor and before returning the `Future`.
+    -   Argument preparation may block the caller. If evaluating the callable, receiver, or an argument raises an exception, or preparing the call fails, that failure occurs in the caller: no asynchronous invocation is submitted and no `Future` is returned. An `Error` merely returned by an argument expression remains an ordinary argument value, subject to the usual parameter rules.
+    -   Only execution of the prepared callable's **body** is asynchronous. The caller does not wait for that body to finish. A reassignment of an argument variable after preparation does not replace its captured argument value; mutable objects and closures retain their ordinary aliasing and capture semantics.
+    -   For `spawn BlockExpression`, execute the **whole block** in the asynchronous task. Expressions inside the block are not evaluated in the caller. Lexical captures follow the normal closure rules.
+    -   Partial application and placeholder scoping retain their ordinary rules (§7.4.1, §7.5, §7.6). If the call expression constructs a callable instead of invoking a body, the `Future` resolves to that callable; `spawn` does not implicitly invoke it.
+    -   The runtime *executor* is a scheduling abstraction that may be backed by goroutines, threads, fibers, or a cooperative queue. A submitted task may start before or after the caller's next statement; observing the `Future` is not required to start it.
+
+    ```able
+    task := spawn work(read_file())
+    ## read_file() runs in the caller; work's body runs asynchronously.
+    ## A raised read failure reaches the caller's rescue.
+
+    task := spawn do { work(read_file()) }
+    ## Both read_file() and work() run in the asynchronous task.
+    ## A raised read failure is recorded by the Future.
+    ```
+2.  **Return Value**: After any caller-side call preparation succeeds, the `spawn` expression returns a value of the special built-in type `Future T` without waiting for the asynchronous body to complete.
     -   `T` is the return type of the `FunctionCall` or the type of the value the `BlockExpression` evaluates to.
     -   If the function/block returns `void`, the return type is `Future void`.
 3.  **Independent Execution**: The asynchronous task runs independently until it completes, fails, or is cancelled.
@@ -4922,21 +4994,31 @@ The following interfaces enable core syntax/semantics. A type participates in a 
 
 ```able
 interface Index Key Value for Self {
-  ## Return the element at `key`, raising IndexError (or subtype) if out of range.
+  ## Return the element at `key`, or IndexError (or subtype) if out of range.
   ## Calls return an Error on failure so callers can propagate via `!` or inspect directly.
   fn get(self: Self, key: Key) -> !Value
 }
 
 interface IndexMut Key Value for Self {
-  ## Write `value` at `key`, raising IndexError if out of range.
+  ## Write `value` at `key`, or return IndexError if out of range.
   ## Calls return an Error on failure so callers can propagate via `!` or inspect directly.
   fn set(self: Self, key: Key, value: Value) -> !void
 }
 ```
 
 -   `receiver[key]` desugars to `receiver.Index.get(key)` and returns `!Value`.
--   `receiver[key] = value` desugars to `receiver.IndexMut.set(key, value)` (returning `!void`) and therefore requires both `Index` + `IndexMut`.
+-   `receiver[key] = value` requires both `Index` + `IndexMut` and uses `receiver.IndexMut.set(key, value)` to perform the write. The method still returns `!void`; the assignment expression returns the RHS value passed to the setter on success, or the setter's `Error` on failure. Its result is therefore `!Value`. A direct call to `set` continues to return `!void`. Any conversion required for `Value` is completed before evaluating the receiver or key. The RHS, receiver, and key are each evaluated once, in that order (§5.3.1); the assignment does not call `get` to read the value back.
+-   For `receiver[key] OP= value`, evaluate the RHS, receiver, and key once, in that order, then call `Index.get`. If the getter returns an `Error`, return that same Error without applying the operator or calling `set`. Otherwise compute the new value with the corresponding operator and call `IndexMut.set` once. Return the computed value on setter success, or the setter's Error on failure. Operator exceptions retain their ordinary raising behavior.
 -   Implementations should surface `IndexError` (or a subtype implementing `Error`) when `key` is invalid so callers can propagate or inspect it.
+
+In statically checked code, indexing retains its `!Value` type; it does not
+implicitly select the successful `Value` alternative. Before accessing a field,
+calling a method, invoking a callable, or applying an operator that requires
+`Value`, the caller must handle, propagate, or narrow the possible `Error`
+(§11.2). For example, use `(people[0] or { err => raise err }).name` when `name`
+belongs to the element type. Storing, returning, inspecting, or discarding the
+entire indexed result does not require unwrapping it. Code executing in the
+dynamic realm retains the runtime checks specified in §6.10.
 
 Example:
 
@@ -4949,13 +5031,15 @@ impl Index u64 i64 for Foo {
 
 impl IndexMut u64 i64 for Foo {
   fn set(self: Self, idx: u64, value: i64) -> !void {
-    self.items[idx] = value
+    self.items.set(idx, value)!
+    void
   }
 }
 
 foo := Foo { items: [10, 20, 30] }
 value = foo[1]        ## -> 20
 foo[2] = 40           ## Mutates foo.items[2]
+assigned := (foo[2] = 41)  ## -> 41 on success, or Error on failure
 ```
 
 #### 14.1.2. Iteration (`Iterator` / `Iterable`)
@@ -5480,7 +5564,7 @@ fn main() -> void {
 
 ## 16. Host Interop (Target-Language Inline Code)
 
-Able allows embedding function bodies and package-scope preludes written in the target host language (e.g., Go, Crystal, TypeScript, Python, Ruby). This is distinct from FFI: host interop is for writing target-language code that is compiled/linked as part of the same binary the Able code compiles into. Structs/unions are not implicitly mapped across the boundary; only the core primitive and container mappings listed below are supported. Passing complex data structures requires explicit serialization or manually mirrored struct definitions on the host side with adapter code.
+Able allows embedding function bodies and package-scope preludes written in the target host language (e.g., Go, Crystal, TypeScript, Python, Ruby, Java). This is distinct from FFI: host interop is for writing target-language code that is compiled/linked as part of the same binary the Able code compiles into. Structs/unions are not implicitly mapped across the boundary; only the core primitive and container mappings listed below are supported. Passing complex data structures requires explicit serialization or manually mirrored struct definitions on the host side with adapter code.
 
 ### 16.1. Syntax
 
@@ -5492,6 +5576,7 @@ prelude crystal { require "time" }
 prelude typescript { import { readFileSync } from "node:fs"; }
 prelude python { import time }
 prelude ruby { require "securerandom" }
+prelude java { import java.time.Instant; }
 ```
 
 Rules:
@@ -5512,6 +5597,8 @@ extern typescript fn read_text(path: String) -> !String {
 extern python fn now_secs() -> f64 { return time.time() }
 
 extern ruby fn new_uuid() -> String { SecureRandom.uuid }
+
+extern java fn now_nanos() -> i64 { return System.nanoTime(); }
 ```
 
 Rules:
@@ -5532,6 +5619,7 @@ The following table summarizes mappings. Implementations MUST enforce copy-in/co
     -   TypeScript: number (use with care; IEEE-754; prefer i32/u32/f64)
     -   Python: int (arbitrary precision)
     -   Ruby: Integer (arbitrary precision)
+    -   Java: i8/i16/i32/i64 → byte/short/int/long; u8/u16/u32 → short/int/long; u64/i128/u128 → java.math.BigInteger. Returned values must fit the declared Able range.
 -   Floats: f32/f64 → float32/float64 (Go); Float32/Float64 (Crystal); number (TS); float (Python); Float (Ruby)
 -   Bool → bool (Go); Bool (Crystal); boolean (TS); bool (Python); TrueClass/FalseClass (Ruby)
 -   String → string (Go/TS); string (Crystal/Ruby/Python)
@@ -5541,12 +5629,21 @@ The following table summarizes mappings. Implementations MUST enforce copy-in/co
 -   !T (Result) →
     -   Go: (T, error)
     -   Crystal/TS/Python/Ruby: return T or raise/throw; uncaught becomes Able Error
+    -   Java: return T or throw; caught host exceptions become an Able Error result. `!void` has a Java `void` body.
+
+For Java, f32/f64 map to float/double, bool to boolean, char to an int Unicode
+scalar, String to java.lang.String, and arrays to Java arrays of the mapped
+element type. Copying includes nested arrays. Nullable values use null or the
+boxed element mapping. A void value uses the singleton `HostSupport.Unit.VALUE`
+when a value is required (including inside nullable values), keeping it distinct
+from nil. Opaque handles map to host Object references and preserve the wrapped
+object's identity. Returned Strings must contain valid Unicode scalar sequences.
 
 ### 16.3. Error Mapping
 
 -   Provide `host_error(message: String)` helper inside extern bodies to produce an Able `Error`. The helper's name and signature are standardized across targets; implementations MUST expose it wherever extern bodies are permitted.
 -   Go: return (zero, err) → Able `Error` at boundary when `err != nil`.
--   Crystal/TypeScript/Python/Ruby: raise/throw → Able `Error` at boundary.
+-   Crystal/TypeScript/Python/Ruby/Java: raise/throw → Able `Error` at boundary.
 
 ### 16.4. Concurrency and Execution
 
