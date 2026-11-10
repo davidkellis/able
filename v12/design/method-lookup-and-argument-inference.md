@@ -173,12 +173,15 @@ Consequences found while testing:
   `Ordering`). This is the approved rule (argument bindings first); the stdlib
   tests have ~70 such calls. Maintainer decision pending (PLAN.md).
 
+Full `./cmd/ablegraal` suite at `54631911`: only the known baseline failure
+(`TestMatchesGoCompiler` arrayreserve/arrayslot) remains.
+
 Tests: `pkg/typechecker` `TestMethodSetVisibility`,
 `TestArgumentPositionInference`; `pkg/interpreter`
 `TestMethodSetVisibilityRuntimeWithoutTypecheck`,
 `TestMethodCallWithPackageAliasImport`,
 `TestDynamicMethodScopeDefiningPackage`; `cmd/ablegraal`
-`TestMethodSetVisibility*`; exec fixtures `09_04_method_set_visibility`,
+`TestMethodSetVisibility*`, `TestDefaultBodySelfCallsUseInterfaceMethod`; exec fixtures `09_04_method_set_visibility`,
 `09_04_method_set_visibility_diag`, `09_04_method_set_block_imports`; AST
 fixture `functions/method_scope_package_alias_import` (was
 `errors/method_scope_missing_import`).
