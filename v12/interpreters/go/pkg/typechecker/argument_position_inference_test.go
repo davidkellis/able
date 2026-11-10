@@ -31,6 +31,8 @@ fn over(x: Box String) -> void {}
 `
 
 func TestArgumentPositionInference(t *testing.T) {
+	// Cases from "argument_widens_to_expected" on follow §7.1.4 "Widening to
+	// the expected type".
 	for _, tc := range []struct {
 		name, body, want string
 	}{
@@ -38,7 +40,23 @@ func TestArgumentPositionInference(t *testing.T) {
 		{name: "literal_adopts_expected_width", body: `fn f(n: i64) -> void { expect(n).to(eq(5)) }`},
 		{name: "return_position_interface", body: `fn f() -> Matcher i64 { eq(5) }`},
 		{name: "explicit_type_argument", body: `fn f(x: ?i32, y: i32) -> void { expect(x).to(eq<?i32>(y)) }`},
-		{name: "argument_binds_first", body: `fn f(x: ?i32, y: i32) -> void { expect(x).to(eq(y)) }`, want: "EqMatcher i32"},
+		{name: "argument_widens_to_expected", body: `fn f(x: ?i32, y: i32) -> void { expect(x).to(eq(y)) }`},
+		{name: "nil_widens_to_expected", body: `fn f(x: ?String) -> void { expect(x).to(eq(nil)) }`},
+		{name: "string_widens_to_expected", body: `fn f(x: ?String) -> void { expect(x).to(eq("a")) }`},
+		{name: "union_member_widens", body: `struct Less {}
+struct More {}
+union Order = Less | More
+fn f(o: Order) -> void { expect(o).to(eq(Less {})) }`},
+		{name: "container_result_widens", body: `fn wrap<T>(x: T) -> Array T { [x] }
+fn f() -> Array ?String { wrap("a") }`},
+		{name: "fitting_result_keeps_argument_binding", body: `fn identity<T>(x: T) -> T { x }
+fn f() -> ?String { identity("a") }`},
+		{name: "argument_that_does_not_fit_stays_an_error", body: `fn f(x: ?String) -> void { expect(x).to(eq(5_i32)) }`, want: "expected Matcher String?"},
+		{name: "unannotated_binding_has_no_expected_type", body: `fn f(x: ?String) -> void {
+  m := eq("a")
+  expect(x).to(m)
+}`, want: "expected Matcher String?"},
+		{name: "explicit_type_argument_is_not_widened", body: `fn f(x: ?String) -> void { expect(x).to(eq<String>("a")) }`, want: "expected Matcher String?"},
 		{name: "plain_parameter", body: `fn f() -> void { take_box(boxed(5)) }`},
 		{name: "earlier_argument_binds", body: `fn f(n: i64) -> void { take_pair(n, boxed(5)) }`},
 		{name: "overloads_disagree", body: `fn f() -> void { over(boxed(5)) }`, want: "no overloads of over match"},

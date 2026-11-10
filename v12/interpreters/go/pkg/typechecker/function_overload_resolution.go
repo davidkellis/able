@@ -72,7 +72,9 @@ func overloadLabel(call *ast.FunctionCall) string {
 
 func (c *Checker) instantiateOverloadCandidate(fn FunctionType, call *ast.FunctionCall, argTypes []Type, expectedReturn Type) (FunctionType, []ast.TypeExpression, []Diagnostic) {
 	clone := cloneFunctionCall(call)
+	c.expectedWideningSuppressed++
 	inst, diags := c.instantiateFunctionCall(fn, clone, argTypes, expectedReturn)
+	c.expectedWideningSuppressed--
 	var inferred []ast.TypeExpression
 	if call != nil && len(call.TypeArguments) == 0 && clone != nil && len(clone.TypeArguments) > 0 {
 		inferred = clone.TypeArguments
@@ -474,6 +476,7 @@ func (c *Checker) checkOverloadedFunctionCall(
 				Node:    call,
 			}}, UnknownType{}
 		}
+		best = c.instantiateSelectedOverload(best, call, argTypes, expectedReturn)
 		diags := append([]Diagnostic{}, best.diags...)
 		if call != nil && len(call.TypeArguments) == 0 && len(best.inferredTypeArgs) > 0 {
 			call.TypeArguments = best.inferredTypeArgs
@@ -485,6 +488,7 @@ func (c *Checker) checkOverloadedFunctionCall(
 		return c.applyFunctionCallSignature(call, best.inst, args, argTypes, diags)
 	}
 	if partial, ok := c.selectPartialOverload(overloads, call, argTypes, expectedReturn, explicitTypeArgs); ok {
+		partial = c.instantiateSelectedOverload(partial, call, argTypes, expectedReturn)
 		diags := append([]Diagnostic{}, partial.diags...)
 		if call != nil && len(call.TypeArguments) == 0 && len(partial.inferredTypeArgs) > 0 {
 			call.TypeArguments = partial.inferredTypeArgs

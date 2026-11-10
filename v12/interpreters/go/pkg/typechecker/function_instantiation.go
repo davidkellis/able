@@ -107,6 +107,9 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 			_ = c.inferTypeArguments(fnType.Return, expectedReturn, subst, call, -1)
 		}
 	}
+	if widened, ok := c.widenToExpectedReturn(fnType, argTypes, fixed, subst, expectedReturn); ok {
+		subst = widened
+	}
 
 	inst := substituteFunctionType(fnType, subst)
 	if fnType.receiverConcrete {

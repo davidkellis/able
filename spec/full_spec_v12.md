@@ -334,7 +334,10 @@ Type constraints restrict the types that can be used for a generic type paramete
   - Existential/interface types for dynamic dispatch views.
 - Type argument inference is rank-1 and local to one function, method, or
   struct-literal call. It unifies the complete invariant argument shapes and
-  then the expected result shape. When the expected result is an interface type
+  then the expected result shape. If the result would not fit the expected
+  type, inference is repeated with the expected shape first and the arguments
+  are converted into the resulting parameter types (§7.1.4, "Widening to the
+  expected type"); parameters stay invariant either way. When the expected result is an interface type
   and the call produces a different nominal type, the expected shape is reached
   through the single implementation that the resulting upcast selects
   (§7.1.4, §10.3.4); this does not make implementations a subtyping relation.
@@ -2440,6 +2443,18 @@ fn process(x: i32) -> String {
 - **Argument positions:** When a generic call is an argument of an enclosing call, its expected type is the enclosing callee's parameter type at that position, after substituting the enclosing call's explicit type arguments, its receiver's type arguments, and the type arguments bound by earlier arguments. The argument is inferred without an expected type if that parameter type still mentions an unbound type parameter of the enclosing call, or if the enclosing call is overloaded and the candidates remaining after arity filtering (§7.7) do not all have the same parameter type at that position. Inference therefore stays local to each call; type parameters of two calls are never solved together.
 - **Expected interface types:** If the expected type is an interface application `I A1 … An` and the call's result type is a nominal type `N T1 … Tm` other than `I`, inference considers the visible unnamed implementations of `I` for `N` (§10.2.5). If exactly one most-specific implementation `impl I B1 … Bn for N P1 … Pm` applies, unifying its `Bi` with the `Ai` binds the call's remaining type parameters, and the result is upcast through that same implementation (§10.3.4). If no implementation or no single most-specific one applies, the expected type binds nothing and ordinary assignability reports any mismatch.
 - **Precedence:** Types of the arguments bind first. The expected type binds only parameters that are still unbound and must agree with existing bindings, because inference is invariant. An unsuffixed literal argument does not bind a parameter by itself; it stays pending (§6.1.1, rule 4) and adopts the type the expected type resolves, falling back to its default only when nothing else constrains it.
+- **Widening to the expected type:** If the call's result type under those bindings is not assignable to the expected type, inference is repeated with the expected type first: explicit type arguments and receiver bindings stay fixed, the expected type (including the interface rule above) binds the parameters it determines, and the arguments bind only the parameters left unbound. The repeated inference is used when every argument is assignable to its substituted parameter type, using the conversions of §4.1.7 (upcasts into a union, a nullable type, or an interface), and the new result is assignable to the expected type. Otherwise the original bindings stand and ordinary assignability reports the mismatch. A call whose result already fits keeps its argument bindings. For an overloaded callee, this step applies only to the candidate that overload resolution selected (§7.7); it never changes which candidate is selected.
+
+  ```able
+  fn identity<T>(x: T) -> T { x }
+  fn wrap<T>(x: T) -> Array T { [x] }
+
+  y: ?String := identity("a")      ## T = String; the String result is stored as ?String
+  xs: Array ?String := wrap("a")   ## Array String does not fit Array ?String, so T = ?String
+  s: ?String := nil
+  expect(s).to(eq("a"))            ## EqMatcher String does not fit Matcher ?String, so T = ?String
+  m := eq("a")                     ## no expected type: EqMatcher String
+  ```
 - Inference is invariant and rank-1. It binds ordinary parameters to concrete
   types only; it does not infer that an ordinary parameter is a type
   constructor from syntax such as `F T`, and it does not pass polymorphic
@@ -2838,7 +2853,7 @@ Able allows multiple functions (or inherent methods) with the same name in the *
 **Resolution order**
 1. Collect visible definitions with the target name in the applicable scope (top-level or inherent method set).
 2. Filter by arity match.
-3. Type-check each remaining candidate against the call-site arguments, performing generic inference per the existing rules. An argument receives an expected type from the candidates' parameter only when every remaining candidate has the same parameter type at that position (§7.1.4). Discard candidates whose inference fails or whose parameter types are incompatible.
+3. Type-check each remaining candidate against the call-site arguments, performing generic inference per the existing rules. An argument receives an expected type from the candidates' parameter only when every remaining candidate has the same parameter type at that position (§7.1.4). Discard candidates whose inference fails or whose parameter types are incompatible. Widening a call's type arguments to its expected type (§7.1.4) is not part of this step; it applies to the selected candidate afterwards.
 4. If exactly one candidate remains, select it.
 5. If multiple remain, choose the **most specific**:
    - A non-generic signature beats a generic one when both match.

@@ -40,6 +40,10 @@ type Checker struct {
 	lastMethodSelection  MethodSelection
 	// typeQualifiedSelfLookup selects Self methods unbound for Type.m(receiver).
 	typeQualifiedSelfLookup bool
+	// expectedWideningSuppressed is non-zero while overload candidates are
+	// instantiated; widening to the expected type applies only to the selected
+	// candidate (§7.1.4, §7.7).
+	expectedWideningSuppressed int
 	// blockImports records method sets and impls added by imports inside the
 	// block currently being checked, so they can be removed when it ends.
 	blockImports []blockImportFrame
