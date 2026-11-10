@@ -1,6 +1,10 @@
 package main
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"strings"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 func (g *gen) scanStmts(stmts []ast.Statement) error {
 	defer g.enterSequenceFacts()()
@@ -117,6 +121,14 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 			}
 		}
 		if err != nil {
+			if context, found := g.methodCallContext(id.Name, n.Right, g.followingStmts); found {
+				previous, hinted := g.hint, g.hinted
+				g.hint, g.hinted = context, true
+				defer func() { g.hint, g.hinted = previous, hinted }()
+				typ, err = g.inferHandleType(n.Right)
+			}
+		}
+		if err != nil {
 			if context, found := g.factoryFieldContext(id.Name, n.Right, g.followingStmts); found {
 				previous, hinted := g.hint, g.hinted
 				g.hint, g.hinted = context, true
@@ -125,6 +137,9 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 			}
 		}
 		if err != nil {
+			if structure, union := g.receiverFactoryOwner(n.Right); (structure != nil || union != nil) && strings.HasPrefix(err.Error(), "type ") && strings.HasSuffix(err.Error(), " is not lowered yet") {
+				return g.fail(n, "cannot infer the type arguments of %s; annotate the declaration (%s: Type Args := ...)", id.Name, id.Name)
+			}
 			return err
 		}
 		typ, err = g.sharedLocalType(id.Name, typ)

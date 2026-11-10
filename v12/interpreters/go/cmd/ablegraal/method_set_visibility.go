@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"sync"
 
 	"able/interpreter-go/pkg/ast"
@@ -30,9 +31,11 @@ func (g *gen) methodSetVisible(m *methodTarget) bool {
 	if decl == caller.full || decl == kernelPackage {
 		return true
 	}
-	base := targetBaseName(m.target)
-	if packageDeclaresNominal(m.site.home, base) {
-		return true
+	bases := methodTargetBaseNames(m)
+	for _, base := range bases {
+		if packageDeclaresNominal(m.site.home, base) {
+			return true
+		}
 	}
 	for _, dep := range caller.imports {
 		if dep == nil {
@@ -41,11 +44,39 @@ func (g *gen) methodSetVisible(m *methodTarget) bool {
 		if dep.full == decl {
 			return true
 		}
-		if packageExposesNominal(dep, base) && !packageDeclaresNominal(dep, base) && packageDependsOn(dep, decl) {
-			return true
+		for _, base := range bases {
+			if packageExposesNominal(dep, base) && !packageDeclaresNominal(dep, base) && packageDependsOn(dep, decl) {
+				return true
+			}
 		}
 	}
 	return false
+}
+
+// methodTargetBaseNames is the methods block's target name and, when that
+// name is an alias (`private type LocalRange = KernelRange`), the canonical
+// nominal's own name: a method set declared through an alias extends the
+// underlying type (§4.7), so re-exports of that type expose it.
+func methodTargetBaseNames(m *methodTarget) []string {
+	base := targetBaseName(m.target)
+	names := []string{base}
+	if base == "" {
+		return names
+	}
+	structs, ifaces, leave := m.enter()
+	defer leave()
+	resolved, err := resolveTypeEnv(ast.Ty(base), structs, ifaces, nil)
+	if err != nil || resolved.kind != kindStruct {
+		return names
+	}
+	if layout := layoutByClassName(structs, resolved.class); layout != nil && layout.name != "" && layout.name != base {
+		canonical := layout.name
+		if dot := strings.LastIndex(canonical, "."); dot >= 0 {
+			canonical = canonical[dot+1:]
+		}
+		names = append(names, canonical)
+	}
+	return names
 }
 
 const kernelPackage = "able.kernel"
@@ -102,13 +133,15 @@ func packageExposesNominal(scope *pkgScope, name string) bool {
 }
 
 func packageDependsOn(scope *pkgScope, full string) bool {
-	seen := map[string]bool{}
+	// A public export view shares its package's name and imports the package
+	// itself, so visited scopes are tracked by identity, not by name.
+	seen := map[*pkgScope]bool{}
 	var walk func(*pkgScope) bool
 	walk = func(current *pkgScope) bool {
-		if current == nil || seen[current.full] {
+		if current == nil || seen[current] {
 			return false
 		}
-		seen[current.full] = true
+		seen[current] = true
 		for _, dep := range current.imports {
 			if dep != nil && (dep.full == full || walk(dep)) {
 				return true
