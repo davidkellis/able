@@ -18,6 +18,12 @@ func isVoidType(t Type) bool {
 }
 
 func (c *Checker) checkFunctionDefinition(env *Environment, def *ast.FunctionDefinition) []Diagnostic {
+	mark := len(c.pendingLocals)
+	diags := c.checkFunctionDefinitionBody(env, def)
+	return append(diags, c.undeterminedLocalDiagnostics(mark)...)
+}
+
+func (c *Checker) checkFunctionDefinitionBody(env *Environment, def *ast.FunctionDefinition) []Diagnostic {
 	if def == nil {
 		return nil
 	}
@@ -310,6 +316,16 @@ func (c *Checker) checkLambdaExpression(env *Environment, expr *ast.LambdaExpres
 }
 
 func (c *Checker) checkLambdaExpressionWithExpectedType(
+	env *Environment,
+	expr *ast.LambdaExpression,
+	expected *FunctionType,
+) ([]Diagnostic, Type) {
+	mark := len(c.pendingLocals)
+	diags, typ := c.checkLambdaBodyWithExpectedType(env, expr, expected)
+	return append(diags, c.undeterminedLocalDiagnostics(mark)...), typ
+}
+
+func (c *Checker) checkLambdaBodyWithExpectedType(
 	env *Environment,
 	expr *ast.LambdaExpression,
 	expected *FunctionType,

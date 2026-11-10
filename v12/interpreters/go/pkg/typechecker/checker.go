@@ -46,6 +46,7 @@ type Checker struct {
 	expectedWideningSuppressed int
 	structBoundsChecked        map[ast.TypeExpression]bool
 	structBoundFailures        map[string]bool
+	pendingLocals              []pendingLocal
 	// blockImports records method sets and impls added by imports inside the
 	// block currently being checked, so they can be removed when it ends.
 	blockImports []blockImportFrame

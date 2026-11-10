@@ -311,6 +311,7 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	if expr == nil || expected == nil || isUnknownType(expected) {
 		return c.checkExpression(env, expr)
 	}
+	c.narrowLocalFromExpected(env, expr, expected)
 	if expectedCallable, ok := expected.(FunctionType); ok {
 		if lambda, ok := expr.(*ast.LambdaExpression); ok && lambda != nil {
 			return c.checkLambdaExpressionWithExpectedType(env, lambda, &expectedCallable)
@@ -460,6 +461,9 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 	for i, arg := range e.Arguments {
 		var argDiags []Diagnostic
 		var argType Type
+		if fn, ok := calleeType.(FunctionType); ok && i < len(fn.Params) && fn.Params[i] != nil && !c.typeUndetermined(fn.Params[i]) {
+			c.narrowLocalFromExpected(env, arg, fn.Params[i])
+		}
 		if expected := c.callArgumentExpectedType(calleeType, e, i, argTypes, arg); expected != nil {
 			argDiags, argType = c.checkExpressionWithExpectedType(env, arg, expected)
 		} else {
@@ -512,6 +516,9 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		instantiated, instDiags := c.instantiateFunctionCall(fnType, e, argTypesForCheck, expectedReturn)
 		diags = append(diags, instDiags...)
 		c.recordCallableSelection(e, instantiated.Definition)
+		if member, ok := e.Callee.(*ast.MemberAccessExpression); ok {
+			c.narrowLocalFromMethodCall(env, member, argsForCheck, argTypesForCheck, expectedReturn)
+		}
 		if len(instantiated.Obligations) > 0 {
 			c.obligations = append(c.obligations, instantiated.Obligations...)
 		}

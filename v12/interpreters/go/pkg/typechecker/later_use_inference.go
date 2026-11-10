@@ -1,0 +1,301 @@
+package typechecker
+
+import (
+	"fmt"
+	"regexp"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+// Types from later use (spec §5.1.2). An unannotated `name := Expr` whose
+// type leaves type arguments undetermined (`Array.new()`, `HashMap.new()`,
+// `[]`, `#{}`) takes them from later uses of name: a method call on it,
+// passing it where a concrete type is expected, assigning it to a typed
+// binding or returning it. The first determining use narrows the binding, so
+// a later disagreeing use is an ordinary type mismatch. A binding that no use
+// determines is reported when its function (or lambda) has been checked.
+
+type pendingLocal struct {
+	name     string
+	env      *Environment
+	node     ast.Node
+	declared Type
+	resolved bool
+	// weak holds a type determined only by untyped numeric literals
+	// (`bytes.push(0xC0)`); a later use may still choose the numeric types.
+	weak Type
+}
+
+// notePendingLocal records a declaration whose type is still undetermined.
+func (c *Checker) notePendingLocal(env *Environment, decl *ast.AssignmentExpression, typ Type) {
+	ident, ok := decl.Left.(*ast.Identifier)
+	if !ok || ident == nil || ident.Name == "" || ident.Name == "_" || !c.undeterminedConstructor(decl.Right) || !c.typeUndetermined(typ) {
+		return
+	}
+	c.pendingLocals = append(c.pendingLocals, pendingLocal{name: ident.Name, env: env, node: ident, declared: typ})
+}
+
+// undeterminedConstructor reports initializers that can leave type arguments
+// for later uses: empty array/map literals and constructor calls on a type
+// (`Array.new()`, `HashMap.with_capacity(n)`, `List.empty()`).
+func (c *Checker) undeterminedConstructor(expr ast.Expression) bool {
+	switch e := expr.(type) {
+	case *ast.ArrayLiteral:
+		return len(e.Elements) == 0
+	case *ast.MapLiteral:
+		return len(e.Elements) == 0
+	case *ast.FunctionCall:
+		member, ok := e.Callee.(*ast.MemberAccessExpression)
+		if !ok || member.Safe || len(e.TypeArguments) != 0 {
+			return false
+		}
+		owner, ok := member.Object.(*ast.Identifier)
+		if !ok || owner.Name == "" || owner.Name[0] < 'A' || owner.Name[0] > 'Z' {
+			return false
+		}
+		// Only empty constructors (`new()`, `with_capacity(n)`, `empty()`):
+		// arguments that could determine the type rule the call out.
+		for _, arg := range e.Arguments {
+			typ, _ := c.infer.get(arg)
+			if _, isInt := typ.(IntegerType); !isInt {
+				return false
+			}
+		}
+		return true
+	}
+	return false
+}
+
+// typeUndetermined reports a type that still leaves arguments open: an
+// unknown, or a type parameter that is not in scope here (a constructor's own
+// parameter, as in `Array.new()`).
+func (c *Checker) typeUndetermined(t Type) bool {
+	if typeMentionsUnknown(t) {
+		return true
+	}
+	free := false
+	var walk func(Type)
+	walk = func(t Type) {
+		if free {
+			return
+		}
+		switch v := t.(type) {
+		case UnknownType:
+			free = true
+		case TypeParameterType:
+			free = !c.typeParamInScope(v.ParameterName)
+		case AppliedType:
+			for _, arg := range v.Arguments {
+				walk(arg)
+			}
+		case NullableType:
+			walk(v.Inner)
+		case ArrayType:
+			walk(v.Element)
+		case MapType:
+			walk(v.Key)
+			walk(v.Value)
+		case StructInstanceType:
+			for _, arg := range v.TypeArgs {
+				walk(arg)
+			}
+		}
+	}
+	walk(t)
+	return free
+}
+
+// pendingLocal returns the unresolved pending record for name when env still
+// binds it to the declared, undetermined type.
+func (c *Checker) pendingLocalRecord(env *Environment, name string) (*pendingLocal, Type) {
+	if name == "" || len(c.pendingLocals) == 0 {
+		return nil, nil
+	}
+	typ, ok := env.Lookup(name)
+	if !ok {
+		return nil, nil
+	}
+	for i := len(c.pendingLocals) - 1; i >= 0; i-- {
+		pending := &c.pendingLocals[i]
+		if pending.name != name {
+			continue
+		}
+		if pending.resolved || !sameBindingType(pending.declared, typ) && (pending.weak == nil || !sameBindingType(pending.weak, typ)) {
+			return nil, nil
+		}
+		if _, found := pending.env.symbols[name]; found {
+			return pending, typ
+		}
+		return nil, nil
+	}
+	return nil, nil
+}
+
+func sameBindingType(a, b Type) bool {
+	return typeName(a) == typeName(b)
+}
+
+// narrowLocal replaces the pending binding's type with a determined one. A
+// weak narrowing (from untyped literals only) keeps the binding open to a
+// later use that differs only in numeric types.
+func (c *Checker) narrowLocal(pending *pendingLocal, ident *ast.Identifier, narrowed Type, weak bool) bool {
+	if narrowed == nil || c.typeUndetermined(narrowed) {
+		return false
+	}
+	if pending.weak != nil && !sameBindingType(pending.weak, narrowed) && !sameNumericShape(pending.weak, narrowed) {
+		return false
+	}
+	if !pending.env.Assign(ident.Name, narrowed) {
+		return false
+	}
+	if weak {
+		if pending.weak == nil {
+			pending.weak = narrowed
+		}
+	} else {
+		pending.resolved = true
+	}
+	c.infer.set(ident, narrowed)
+	return true
+}
+
+var numericTypeName = regexp.MustCompile(`\b(?:[iu](?:8|16|32|64|128)|isize|usize|f32|f64)\b`)
+
+// sameNumericShape reports types that differ only in numeric primitives
+// (`Array i32` and `Array u8`), the freedom an untyped literal leaves.
+func sameNumericShape(a, b Type) bool {
+	return numericTypeName.ReplaceAllString(typeName(a), "N") == numericTypeName.ReplaceAllString(typeName(b), "N")
+}
+
+// narrowLocalFromExpected handles a pending local used where a complete type
+// is expected: an argument, a typed binding's initializer or a returned value.
+func (c *Checker) narrowLocalFromExpected(env *Environment, expr ast.Expression, expected Type) {
+	ident, ok := expr.(*ast.Identifier)
+	if !ok || ident == nil {
+		return
+	}
+	pending, _ := c.pendingLocalRecord(env, ident.Name)
+	if pending == nil {
+		return
+	}
+	c.narrowLocal(pending, ident, expected, false)
+}
+
+// narrowLocalFromMethodCall solves a methods block's type parameters from a
+// call's arguments (`xs.push(3)` binds T of `methods Array T`) and narrows a
+// pending receiver to the block's target under that solution.
+func (c *Checker) narrowLocalFromMethodCall(env *Environment, member *ast.MemberAccessExpression, args []ast.Expression, argTypes []Type, expectedReturn Type) {
+	if member == nil {
+		return
+	}
+	ident, ok := member.Object.(*ast.Identifier)
+	if !ok || ident == nil {
+		return
+	}
+	pending, _ := c.pendingLocalRecord(env, ident.Name)
+	if pending == nil {
+		return
+	}
+	selection, ok := c.methodSelections[member]
+	if !ok || selection.MethodSet == nil || selection.Function == nil {
+		return
+	}
+	block := selection.MethodSet
+	target, ok := block.TargetType.(*ast.GenericTypeExpression)
+	if !ok {
+		return
+	}
+	var params []GenericParamSpec
+	for _, param := range block.GenericParams {
+		if param != nil && param.Name != nil {
+			params = append(params, GenericParamSpec{Name: param.Name.Name})
+		}
+	}
+	if len(params) == 0 {
+		for _, arg := range target.Arguments {
+			if simple, ok := arg.(*ast.SimpleTypeExpression); ok && simple.Name != nil {
+				params = append(params, GenericParamSpec{Name: simple.Name.Name})
+			}
+		}
+	}
+	if len(params) == 0 {
+		return
+	}
+	c.pushConstraintScope(params, nil)
+	defer c.popConstraintScope()
+	fnParams := selection.Function.Params
+	offset := 1
+	if selection.Function.IsMethodShorthand {
+		offset = 0
+	}
+	subst := map[string]Type{}
+	weak := false
+	for _, strongPass := range []bool{true, false} {
+		for i, argType := range argTypes {
+			index := i + offset
+			if index >= len(fnParams) || fnParams[index] == nil || fnParams[index].ParamType == nil || argType == nil || c.typeUndetermined(argType) {
+				continue
+			}
+			literal := untypedNumericLiteral(argType)
+			if literal == strongPass {
+				continue
+			}
+			expected := c.resolveTypeReference(fnParams[index].ParamType)
+			before := len(subst)
+			_ = c.inferTypeArguments(expected, defaultedLiteralType(argType), subst, nil, i)
+			if literal && len(subst) > before {
+				weak = true
+			}
+		}
+	}
+	if expectedReturn != nil && !c.typeUndetermined(expectedReturn) && selection.Function.ReturnType != nil {
+		_ = c.inferTypeArguments(c.resolveTypeReference(selection.Function.ReturnType), expectedReturn, subst, nil, len(argTypes))
+	}
+	for _, param := range params {
+		if bound, ok := subst[param.Name]; !ok || bound == nil || typeMentionsUnknown(bound) {
+			return
+		}
+	}
+	narrowed := substituteType(c.resolveTypeReference(block.TargetType), subst)
+	c.narrowLocal(pending, ident, narrowed, weak)
+}
+
+func untypedNumericLiteral(t Type) bool {
+	if v, ok := t.(IntegerType); ok {
+		return !v.Explicit
+	}
+	return false
+}
+
+// defaultedLiteralType gives an untyped integer or float literal its default
+// type (i32, f64) so it can determine a type argument.
+func defaultedLiteralType(t Type) Type {
+	switch v := t.(type) {
+	case IntegerType:
+		if !v.Explicit {
+			return IntegerType{Suffix: "i32"}
+		}
+	}
+	return t
+}
+
+// undeterminedLocalDiagnostics reports pending locals recorded since mark
+// whose type no use determined, and forgets them.
+func (c *Checker) undeterminedLocalDiagnostics(mark int) []Diagnostic {
+	if mark >= len(c.pendingLocals) {
+		return nil
+	}
+	var diags []Diagnostic
+	for _, pending := range c.pendingLocals[mark:] {
+		typ, ok := pending.env.symbols[pending.name]
+		if pending.resolved || pending.weak != nil || !ok || !sameBindingType(pending.declared, typ) {
+			continue
+		}
+		diags = append(diags, Diagnostic{
+			Message: fmt.Sprintf("typechecker: cannot infer the type of %s from its later uses; annotate it (%s: Type := ...)", pending.name, pending.name),
+			Node:    pending.node,
+		})
+	}
+	c.pendingLocals = c.pendingLocals[:mark]
+	return diags
+}

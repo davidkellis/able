@@ -128,6 +128,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		}
 		if s.Operator == ast.AssignmentDeclare {
 			diags = append(diags, c.bindPattern(env, s.Left, typ, true, intent)...)
+			c.notePendingLocal(env, s, typ)
 			ident, identifierBinding := s.Left.(*ast.Identifier)
 			lambda, lambdaBinding := s.Right.(*ast.LambdaExpression)
 			if identifierBinding && lambdaBinding && ident != nil && ident.Name != "" &&
