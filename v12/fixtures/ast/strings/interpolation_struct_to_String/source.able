@@ -3,7 +3,7 @@ struct Point {
   y: i32
 }
 methods Point {
-  fn to_string(self) {
+  fn to_string(self: Self) {
     return `Point(${self.x},${self.y})`
   }
 }

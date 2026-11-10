@@ -35,7 +35,7 @@ impl Show for Counter
 }
 impl Show for Fancy | Basic | Counter
 {
-  fn describe(self) -> String {
+  fn describe(self: Self) -> String {
     return "union"
   }
 }

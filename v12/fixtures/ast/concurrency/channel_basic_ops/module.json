@@ -158,6 +158,13 @@
               "name": {
                 "type": "Identifier",
                 "name": "self"
+              },
+              "paramType": {
+                "type": "SimpleTypeExpression",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Self"
+                }
               }
             },
             {
@@ -213,6 +220,13 @@
               "name": {
                 "type": "Identifier",
                 "name": "self"
+              },
+              "paramType": {
+                "type": "SimpleTypeExpression",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Self"
+                }
               }
             }
           ],
@@ -260,6 +274,13 @@
               "name": {
                 "type": "Identifier",
                 "name": "self"
+              },
+              "paramType": {
+                "type": "SimpleTypeExpression",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Self"
+                }
               }
             },
             {
@@ -325,6 +346,13 @@
               "name": {
                 "type": "Identifier",
                 "name": "self"
+              },
+              "paramType": {
+                "type": "SimpleTypeExpression",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Self"
+                }
               }
             }
           ],
@@ -372,6 +400,13 @@
               "name": {
                 "type": "Identifier",
                 "name": "self"
+              },
+              "paramType": {
+                "type": "SimpleTypeExpression",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Self"
+                }
               }
             }
           ],
@@ -416,6 +451,13 @@
               "name": {
                 "type": "Identifier",
                 "name": "self"
+              },
+              "paramType": {
+                "type": "SimpleTypeExpression",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Self"
+                }
               }
             }
           ],

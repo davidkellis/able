@@ -237,6 +237,7 @@ func (c *declarationCollector) collectImplementationDefinition(def *ast.Implemen
 
 	methods := make(map[string]FunctionType, len(def.Definitions))
 	methodWhereCounts := make(map[string]int, len(def.Definitions))
+	diags = append(diags, untypedSelfDiagnostics(def.Definitions)...)
 	for _, fn := range def.Definitions {
 		if fn == nil || fn.ID == nil {
 			diags = append(diags, Diagnostic{
@@ -506,6 +507,7 @@ func (c *declarationCollector) collectMethodsDefinition(def *ast.MethodsDefiniti
 	overloads := make(map[string][]MethodOverloadSpec, len(def.Definitions))
 	typeQualified := make(map[string]bool)
 	baseName := typeName(targetType)
+	diags = append(diags, untypedSelfDiagnostics(def.Definitions)...)
 	for _, fn := range def.Definitions {
 		if fn == nil || fn.ID == nil {
 			diags = append(diags, Diagnostic{
@@ -767,4 +769,25 @@ func functionParameterName(param *ast.FunctionParameter) string {
 	default:
 		return ""
 	}
+}
+
+// untypedSelfDiagnostics reports a first parameter named self without a type
+// in a methods or impl block (spec §9.2): `fn close(self)` would otherwise be
+// a type-qualified function with an untyped parameter.
+func untypedSelfDiagnostics(definitions []*ast.FunctionDefinition) []Diagnostic {
+	var diags []Diagnostic
+	for _, fn := range definitions {
+		if fn == nil || fn.ID == nil || fn.IsMethodShorthand || len(fn.Params) == 0 || fn.Params[0] == nil {
+			continue
+		}
+		param := fn.Params[0]
+		if param.ParamType != nil || functionParameterName(param) != "self" {
+			continue
+		}
+		diags = append(diags, Diagnostic{
+			Message: fmt.Sprintf("typechecker: `self` needs a type: write `fn %s(self: Self, ...)` or `fn #%s(...)`", fn.ID.Name, fn.ID.Name),
+			Node:    param,
+		})
+	}
+	return diags
 }

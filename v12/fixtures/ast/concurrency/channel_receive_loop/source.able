@@ -7,13 +7,13 @@ methods Channel {
     handle := __able_channel_new(capacity);
     return Channel { capacity: capacity, handle: handle }
   }
-  fn send(self, value) {
+  fn send(self: Self, value) {
     __able_channel_send(self.handle, value);
   }
-  fn receive(self) {
+  fn receive(self: Self) {
     return __able_channel_receive(self.handle)
   }
-  fn close(self) {
+  fn close(self: Self) {
     __able_channel_close(self.handle);
   }
 }

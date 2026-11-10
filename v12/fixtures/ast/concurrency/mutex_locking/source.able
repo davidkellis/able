@@ -6,10 +6,10 @@ methods Mutex {
     handle := __able_mutex_new();
     return Mutex { handle: handle }
   }
-  fn lock(self) {
+  fn lock(self: Self) {
     __able_mutex_lock(self.handle);
   }
-  fn unlock(self) {
+  fn unlock(self: Self) {
     __able_mutex_unlock(self.handle);
   }
 }

@@ -4,7 +4,7 @@ struct IntRange {
   inclusive: bool
 }
 methods IntRange {
-  fn iterator(self) {
+  fn iterator(self: Self) {
     current := self.start;
     return Iterator i32 {
       if self.end >= self.start {
