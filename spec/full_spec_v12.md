@@ -495,7 +495,7 @@ struct Identifier [GenericParamList] [where <ConstraintList>] {
 ```
 -   **`Identifier`**: Struct type name.
 -   **`[GenericParamList]`**: Optional space-delimited generics (e.g., `T`, `K V: Display`). Constraints can be inline or in the `where` clause. When omitted, Able infers generic parameters from free type names appearing in the field types (see §7.1.5). For example, `struct Box { value: T }` implicitly declares `struct Box T { value: T }`.
--   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on `GenericParamList`.
+-   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on `GenericParamList`. The constraints must hold wherever the struct is named with concrete type arguments (`Sorted f64` is an error when `Sorted` requires `T: Ord`). Naming the struct with a type parameter in a function, method or struct signature implies the constraints inside that declaration (implied bounds); its callers must still satisfy them.
 -   **`FieldName: Type`**: Defines a field with a unique name within the struct.
 
 ##### Instantiation
@@ -980,6 +980,19 @@ fn demo() {
 
 Typed destructuring remains governed by §5.2.7; the addition here simply clarifies that annotations work uniformly with both `:=` and `=` while respecting their respective binding rules.
 
+#### 5.1.2. Types from Later Use
+
+When an unannotated `name := Expr` declares a single identifier and the type of `Expr` leaves type arguments undetermined (`Array.new()`, `HashMap.new()`, `[]`, `#{}`, or a generic call whose type parameters neither its arguments nor its context fix), the missing arguments come from later uses of `name` in the same block, including nested blocks that do not redeclare it. A use is a method call on `name`, passing `name` as an argument, assigning it to a typed binding, or returning it. All such uses must agree. If no use determines an argument, or two uses disagree, it is a compile-time error that asks for an annotation. Uses inside lambdas or `spawn` bodies do not count. Evaluation order is unchanged.
+
+```able
+counts := HashMap.new()            ## HashMap String i32
+for w in words { counts.set(w, 1) }
+
+xs := Array.new()
+xs.push(3)                         ## xs: Array i32
+xs.push("a")                       ## error: xs is Array i32 from the line above; annotate xs
+```
+
 #### 5.2.2. Wildcard Pattern (`_`)
 
 The wildcard `_` matches any value but does not bind it to any identifier. It's used to ignore parts of a value during destructuring.
@@ -1445,7 +1458,14 @@ Operators are evaluated in a specific order determined by precedence (higher bin
             precise = 1_000_000 + 0.5_f64  ## float wins ⇒ f64
             ```
     *   **Division family:**
-        -   `/` (float division): follows promotion rules above; integer / integer yields `f64`. Division by zero **raises** `DivisionByZeroError`.
+        -   `/` (float division): follows promotion rules above; integer / integer yields `f64`. The result follows IEEE-754: a non-zero value divided by zero is `+Inf` or `-Inf`, and `0.0 / 0.0` (or any `NaN` operand) is `NaN`. No error is raised. `//`, `%` and `/%` are integer operations and still raise `DivisionByZeroError` for a zero divisor.
+            ```able
+            1.0 / 0.0     ## inf
+            -1.0 / 0.0    ## -inf
+            0.0 / 0.0     ## NaN (NaN != NaN, §14)
+            1 / 0         ## inf: i32 / i32 yields f64
+            1 // 0        ## raises DivisionByZeroError
+            ```
         -   `//` (Euclidean integer division): integers only. Defines `q` and `r` such that `a = b * q + r` and `0 <= r < |b|` when `b != 0`. If `b > 0`, this matches `q = floor(a / b)`; if `b < 0`, it matches `q = ceil(a / b)`. Zero divisor **raises** `DivisionByZeroError`. Examples: `5 // 3 = 1`; `-5 // 3 = -2`; `5 // -3 = -1`; `-5 // -3 = 2`.
         -   `%` (Euclidean remainder): integers only. `r` is the non-negative remainder from the Euclidean pair above. Zero divisor **raises** `DivisionByZeroError`. Examples: `5 % 3 = 2`; `-5 % 3 = 1`; `5 % -3 = 2`; `-5 % -3 = 1`.
         -   `/%` (Euclidean div-with-remainder): integers only. Returns `DivMod<T> { quotient: T, remainder: T }` where `T` matches the operand integer type. Uses the same `q`/`r` as `//`/`%`; zero divisor **raises** `DivisionByZeroError`.
@@ -1456,7 +1476,7 @@ Operators are evaluated in a specific order determined by precedence (higher bin
     *   **Ratio-aware operations:** The standard library provides a `Ratio` type (`num: i64`, `den: i64`, `den > 0`, gcd-reduced) plus `to_r()` conversions on integers/floats. Arithmetic on `Ratio` mirrors `+`, `-`, `*`, `/` with exact rational results; mixed Ratio/primitive operations follow the Ratio implementation rules (see §6.12.3).
     *   Integer overflow (O1):
         -   Checked by default. On overflow in `+`, `-`, `*`, raises a runtime exception `OverflowError { message: "integer overflow" }`.
-        -   Division and remainder by zero already raise `DivisionByZeroError`.
+        -   Integer division and remainder (`//`, `%`, `/%`) by zero already raise `DivisionByZeroError`.
         -   Every fixed-width integer type `T` (`i8`, `i16`, `i32`, `i64`,
             `i128`, `u8`, `u16`, `u32`, `u64`, and `u128`) provides these
             intrinsic instance methods:
@@ -2153,6 +2173,15 @@ contract between an Able implementation and the kernel library.
   `AwaitWaker`, `AwaitRegistration`
 - Ordering markers: `Less`, `Equal`, `Greater`, `Ordering`
 
+`HashMap K V` is declared `where K: Hash + Eq`, and the stdlib `HashSet T` is declared `where T: Hash + Eq`. A struct's `where` constraints must hold wherever the type is named with concrete arguments: `HashMap f64 i32` is a compile-time error ("f64 does not implement Hash"). Naming a constrained type in a declaration's signature with a type parameter implies the constraint inside that declaration (implied bounds); callers must still satisfy it.
+
+```able
+m: HashMap f64 i32 := HashMap.new()            ## error: f64 does not implement Hash
+fn count_keys<K, V>(m: HashMap K V) -> i32 {   ## K: Hash + Eq is implied
+  m.size()
+}
+```
+
 **Kernel-resident interfaces (always in scope, re-exported by `able.core.interfaces`):**
 - `Display`, `Clone`, `Default`
 - `PartialEq`, `Eq`, `PartialOrd`, `Ord`
@@ -2161,7 +2190,8 @@ contract between an Able implementation and the kernel library.
 
 **Kernel-provided methods (defined in Able, not host bridges):**
 - `Array T`: `new`, `with_capacity`, `size`, `len`, `capacity`, `is_empty`, `push`,
-  `pop`, `clear`, `read_slot`, `write_slot`, `reserve`, `clone_shallow`, `refresh_metadata`
+  `pop`, `get`, `first`, `last`, `clear`, `read_slot`, `write_slot`, `reserve`,
+  `clone_shallow`, `refresh_metadata`
 - `HashMap K V`: `new`, `with_capacity`, `raw_get`, `raw_set`, `raw_remove`,
   `raw_contains`, `raw_size`, `raw_clear`, `raw_for_each`, `raw_clone`
 - `Channel T`: `new`, `send`, `receive`, `try_send`, `try_receive`, `await_receive`,
@@ -3271,6 +3301,7 @@ Within a `methods TypeName { ... }` block:
 1.  **Method-style functions (first param `Self`):** Operate on an instance of `TypeName`. Defined using:
     *   Explicit `self`: `fn method_name(self: Self, ...) { ... }`
     *   Shorthand `fn #`: `fn #method_name(...) { ... }` (implicitly adds `self: Self` as the first parameter). See Section [7.6.2](#762-implicit-self-parameter-definition-fn-method).
+    *   A first parameter named `self` without a type (`fn close(self)`) is a compile-time error in `methods` and `impl` blocks: write `self: Self` or use `fn #close()`.
     *   `Self` refers to `TypeName` (with its generic arguments, if any).
     *   **Export/name:** Unless marked `private`, these export under the unqualified name (`method_name`) and are eligible for method-call sugar/UFCS when the name is in scope.
 2.  **Type-qualified functions (first param not `Self`):** Associated with the nominal type but **not** usable via receiver syntax.
