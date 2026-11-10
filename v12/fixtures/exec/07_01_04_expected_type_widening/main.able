@@ -1,0 +1,47 @@
+package exec_07_01_04_expected_type_widening
+
+## Semantics (§7.1.4): arguments bind a generic call's type parameters first.
+## A generic call in argument position takes the parameter type as its
+## expected type; an expected interface is reached through the single
+## implementation. When the result does not fit the expected type, the call
+## is widened: the expected type binds first and the arguments convert into
+## it. A result that already fits keeps its argument bindings.
+
+interface Matcher T for M {
+  fn matches(self: Self, actual: T) -> bool
+}
+
+struct Expectation T { actual: T }
+fn expect<T>(value: T) -> Expectation T { Expectation T { actual: value } }
+methods Expectation T {
+  fn to(self: Self, matcher: Matcher T) -> void { print(matcher.matches(self.actual)) }
+}
+
+struct EqMatcher T { expected: T }
+fn eq<T>(expected: T) -> EqMatcher T { EqMatcher T { expected } }
+impl Matcher T for EqMatcher T {
+  fn matches(self: Self, actual: T) -> bool { actual == self.expected }
+}
+
+union Key = i32 | String
+
+fn identity<T>(x: T) -> T { x }
+fn wrap<T>(x: T) -> Array T { [x] }
+fn optional(m: Matcher ?i32) -> void { print(m.matches(nil)) }
+fn keyed(m: Matcher Key) -> void { print(m.matches(7)) }
+
+fn main() -> void {
+  name: ?String := "a"
+  expect(name).to(eq("a"))
+  expect(name).to(eq(nil))
+  count: ?i32 := 5
+  expect(count).to(eq(5))
+  optional(eq(5))
+  optional(eq(nil))
+  keyed(eq(7))
+  names: Array ?String := wrap("a")
+  names.push(nil)
+  print(names.len())
+  same: ?String := identity("b")
+  print(same)
+}

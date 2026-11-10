@@ -1,0 +1,16 @@
+{
+  "description": "generic calls widen to their expected type when the argument-bound result does not fit",
+  "expect": {
+    "stdout": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "true",
+      "2",
+      "b"
+    ],
+    "exit": 0
+  }
+}

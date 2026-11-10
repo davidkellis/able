@@ -2,6 +2,8 @@
 
 Date: 2026-11-09. Status: spec approved (`6c35ec1e`); implemented
 2026-11-10 except Graal block-scoped imports (see "Implementation").
+Widening to the expected type approved and added 2026-11-10 (`6706837b`; see
+"Widening to the expected type").
 
 ## What the spec now says
 
@@ -28,7 +30,10 @@ Date: 2026-11-09. Status: spec approved (`6c35ec1e`); implemented
    type is an interface `I A…` and the call returns nominal `N T…`, solve
    through the single most-specific visible `impl I B… for N P…`. Argument
    types bind first; the expected type fills the rest and must agree;
-   unsuffixed literals stay pending until then.
+   unsuffixed literals stay pending until then. If the result under those
+   bindings does not fit the expected type, inference is repeated with the
+   expected type first and the arguments converted into it (added
+   2026-11-10, below).
 
 ## Current behavior (all implementations)
 
@@ -168,13 +173,66 @@ Consequences found while testing:
   whole stdlib with those impls removed: `src/term.able`,
   `tests/list.test.able` and `tests/text/string_methods.test.able` now import
   `able.collections.array`.
-- `expect(x).to(eq(v))` is still an error when `v` binds `T` to a narrower
-  type than `x` (`eq(nil)` or `eq("s")` for `x: ?String`, `eq(Less)` for an
-  `Ordering`). This is the approved rule (argument bindings first); the stdlib
-  tests have ~70 such calls. Maintainer decision pending (PLAN.md).
+- `expect(x).to(eq(v))` was an error when `v` binds `T` to a narrower type
+  than `x` (`eq(nil)` or `eq("s")` for `x: ?String`, `eq(Less)` for an
+  `Ordering`); the stdlib tests had ~70 such calls. Resolved by widening,
+  below.
 
 Full `./cmd/ablegraal` suite at `54631911`: only the known baseline failure
 (`TestMatchesGoCompiler` arrayreserve/arrayslot) remains.
+
+## Widening to the expected type (2026-11-10)
+
+Rule (§7.1.4, §4.1.6, §7.7): arguments bind first. If the call's result under
+those bindings is not assignable to the expected type, inference is repeated
+with the expected type first (explicit type arguments and receiver bindings
+stay fixed; an expected interface goes through the single most-specific
+implementation) and the arguments bind only what is left. The repeat is used
+when every argument converts into its substituted parameter (union, nullable
+or interface upcast) and the new result fits. Results that already fit keep
+their argument bindings, so no program that checked before changes meaning.
+It runs after overload selection, on the selected candidate only.
+
+```able
+xs: Array ?String := wrap("a")   ## T = ?String (Array String does not fit)
+y: ?String := identity("a")      ## T = String (the String result fits)
+expect(s).to(eq(nil))            ## s: ?String; EqMatcher ?String
+m := eq("a")                     ## no expected type: EqMatcher String
+```
+
+Implementation:
+
+- Checker: `pkg/typechecker/expected_widening.go`, called at the end of
+  `instantiateFunctionCall`. Overload candidates are instantiated with
+  widening suppressed; `instantiateSelectedOverload` repeats instantiation for
+  the winner. When the expected type is an interface and the result a
+  different nominal, only the implementation rule may bind (plain structural
+  unification would pair `Pair A B` with `Matcher ?i32` by position).
+- Graal: `cmd/ablegraal/expected_call_types.go`. Graal had not received the
+  2026-11-09 argument-position rule either: method-call arguments were emitted
+  without an expected type, an expected interface never bound a call's type
+  parameters, and an unsuffixed literal did not adopt a resolved nullable
+  parameter (`expect(x).to(eq(5))` with `x: ?i32` failed to compile). All
+  three now follow the spec, and `specializationArgumentTypes` applies the
+  widening retry.
+- Go runtimes: a generic struct's runtime type arguments were rebuilt from its
+  field values, so `EqMatcher T { expected }` inside `eq<?i32>(5)` became
+  `EqMatcher i32` and was rejected by a `Matcher ?i32` parameter, even with an
+  explicit type argument. Struct literals now resolve their type arguments
+  against the enclosing generic call's runtime type bindings, and nullable,
+  union, result and function bindings are representable
+  (`runtime.TypeRefValue.Type`).
+
+Effect: stdlib test diagnostics 112 → 60 (`able test --list tests`). All
+narrower-`eq` cases cleared except `expect(values.find(...)).to(eq(nil))`,
+where the checker does not know `find`'s element type (`Unknown?`), so there
+is no fully known expected type to widen to.
+
+Tests: `pkg/typechecker` `TestArgumentPositionInference` (widening cases,
+including ones that must stay errors); `cmd/ablegraal`
+`TestExpectedTypesReachGenericCalls`,
+`TestExpectedTypeWideningSharedFixture`; exec fixture
+`07_01_04_expected_type_widening` (both Go runtimes and Graal).
 
 Tests: `pkg/typechecker` `TestMethodSetVisibility`,
 `TestArgumentPositionInference`; `pkg/interpreter`

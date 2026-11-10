@@ -77,6 +77,9 @@ func runtimeTypeRefExpression(value runtime.Value) (ast.TypeExpression, bool) {
 	default:
 		return nil, false
 	}
+	if ref.Type != nil {
+		return ref.Type, true
+	}
 	if ref.TypeName == "" {
 		return nil, false
 	}
@@ -84,4 +87,14 @@ func runtimeTypeRefExpression(value runtime.Value) (ast.TypeExpression, bool) {
 		return ast.Ty(ref.TypeName), true
 	}
 	return ast.Gen(ast.Ty(ref.TypeName), ref.TypeArgs...), true
+}
+
+// structuralRuntimeTypeBinding reports whether a bound type argument needs a
+// complete-type binding because it is not a nominal application.
+func structuralRuntimeTypeBinding(expr ast.TypeExpression) bool {
+	switch expr.(type) {
+	case *ast.NullableTypeExpression, *ast.UnionTypeExpression, *ast.ResultTypeExpression, *ast.FunctionTypeExpression:
+		return true
+	}
+	return false
 }

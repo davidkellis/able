@@ -151,14 +151,13 @@ and `v12/docs/*.json` records remain.
   1. Graal: function/block-scoped `import` (Go checker and runtimes support
      it; Graal still reports "unsupported statement"). Fixture:
      `exec/09_04_method_set_block_imports`.
-  2. Stdlib test suite (`../able-stdlib`, `able test --list tests`): 112
-     strict diagnostics remain (195 before this work, same command). About 70
-     are `expect(x).to(eq(v))` where `v` already binds `T` to a narrower type
-     than `x` (`eq(nil)`/`eq("s")` against `?String`, `eq(Less)` against
-     `Ordering`); the approved rule makes these errors, so either the tests
-     use `eq<?String>(...)`/`be_nil()` or the rule needs revisiting
-     (maintainer decision pending). Then ~30 `raise_error` cases need a generic
-     `RaiseErrorMatcher`, and 27 are `!`/`?` propagation in void callbacks.
+  2. Stdlib test suite (`../able-stdlib`, `able test --list tests`): 60
+     strict diagnostics remain (195 before this work; 112 before widening to
+     the expected type, approved and implemented 2026-11-10). Remaining: 27
+     `!`/`?` propagation in void callbacks, ~30 `raise_error` cases that need a
+     generic `RaiseErrorMatcher`, two `be_within` calls on `!f64` values, and
+     one `expect(values.find(...)).to(eq(nil))` where the checker loses
+     `find`'s element type.
   3. Follow-ups: define `export` semantics and stop the implementation's
      implicit re-export of imported bindings.
   4. Go runtimes: inside an interface default body, a call on `self` that
@@ -168,6 +167,16 @@ and `v12/docs/*.json` records remain.
      it gives "impl"). Graal
      and the static reading (`self: Self`) give "impl" both ways. This
      predates the method-lookup work.
+  5. Go runtimes: `==` on union-typed values compares through the left
+     operand's own type, so members of different types raise instead of
+     comparing unequal. With `union Key = i32 | String`, `actual ==
+     self.expected` inside `impl Matcher T for EqMatcher T` at `T = Key`
+     raises "eq expects string argument" for `"k"` against `7`; Graal
+     returns false. Predates this work.
+- `pkg/interpreter` `TestSpawnCallPreparationInBothModes/yielding_arguments/bytecode`
+  hung once for the full 1 h test timeout while the machine was loaded
+  (2026-11-10); it passed 10 repeated runs and its chunk on rerun. Look for a
+  missed wakeup in the bytecode spawn/yield path.
 - Fix the Go CLI TAP reporter's missing `1..N` plan line and the legacy
   `able test --compiled` runner build failure (`RawStringBytesIter` wrappers).
 

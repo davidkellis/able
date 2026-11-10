@@ -126,6 +126,10 @@ type Value interface {
 type TypeRefValue struct {
 	TypeName string
 	TypeArgs []ast.TypeExpression
+	// Type holds the complete bound type when it is not a nominal
+	// application (a nullable, union or function type bound to a generic
+	// parameter). TypeName is empty in that case.
+	Type ast.TypeExpression
 }
 
 func (v TypeRefValue) Kind() Kind { return KindTypeRef }

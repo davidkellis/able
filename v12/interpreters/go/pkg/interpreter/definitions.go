@@ -760,7 +760,7 @@ func (i *Interpreter) evaluateStructLiteral(lit *ast.StructLiteral, env *runtime
 	}
 	var explicitTypeArgs []ast.TypeExpression
 	if len(lit.TypeArguments) > 0 {
-		explicitTypeArgs = append([]ast.TypeExpression(nil), lit.TypeArguments...)
+		explicitTypeArgs = append([]ast.TypeExpression(nil), i.structLiteralTypeArguments(lit.TypeArguments, env)...)
 	}
 	if lit.IsPositional {
 		if structDef.Kind != ast.StructKindPositional && structDef.Kind != ast.StructKindSingleton {

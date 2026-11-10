@@ -40,3 +40,8 @@ func TestExpectedTypesReachGenericCalls(t *testing.T) {
 		})
 	}
 }
+
+func TestExpectedTypeWideningSharedFixture(t *testing.T) {
+	t.Setenv("ABLE_SOURCE_ROOT_ONLY", "1")
+	runImplementationEntry(t, "../../../../fixtures/exec/07_01_04_expected_type_widening/main.able", "true\nfalse\ntrue\nfalse\ntrue\ntrue\n2\nb\n")
+}

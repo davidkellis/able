@@ -280,6 +280,11 @@ func appendCallLocalTypeBindingRuntimeValues(values []runtime.EnvironmentBinding
 			Name:  name,
 			Value: runtime.TypeRefValue{TypeName: info.name, TypeArgs: info.typeArgs},
 		})
+	} else if structuralRuntimeTypeBinding(expr) {
+		values = append(values, runtime.EnvironmentBinding{
+			Name:  name,
+			Value: runtime.TypeRefValue{Type: expr},
+		})
 	}
 	return values
 }
