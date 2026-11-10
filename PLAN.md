@@ -208,6 +208,32 @@ found: `?T`/`!T` methods (`unwrap`) need `import able.core.options`, the Go
 runtime cannot call them on primitive success values, and Graal does not
 lower them yet.
 
+Fixture sweep follow-up (2026-11-10): of the 14 failures, fixed in Graal:
+04_07_06 (method sets declared through an alias now match re-exports of the
+canonical type), and `m := HashMap.new()` now takes its type arguments from
+later calls on `m`. Fixed in the kernel: `Array.get/first/last -> ?T` moved
+from `able.collections.array` into the kernel (spec lists `get` as a core
+operation; before, loading any stdlib module silently switched `xs.get(i)` to
+`Index.get -> !T`), which fixed 06_12_13, 06_12_22 and 14_13. Fixtures
+corrected to the spec: 10_17 (interfaces are not overloaded; now a
+diagnostic fixture), 12_05 (`self: Self`), 12_06 (i64 handle field), 12_08
+(`!!` in void main) plus Java extern bodies for 12_08 and 16_01. The sweep
+skips fixtures the strict checker rejects (07_07, 09_05, 11_01: they test
+interpreter runtime checks). Remaining: 09_04 (Graal block-scoped imports)
+and 14_02_hash_eq_float (open question below).
+
+Open questions for the maintainer (found 2026-11-10):
+1. Float division by zero: spec §6 says `/` raises `DivisionByZeroError`
+   (Graal does this); the Go runtimes and fixture 14_02_hash_eq_float return
+   IEEE NaN/Inf. IEEE is what Go does and costs nothing per division.
+2. `HashMap K V` has no `K: Hash + Eq` bound, so `HashMap f64 i32` passes the
+   checker and fails at run time (Graal rejects it at compile time instead).
+3. A bare `self` parameter in a methods block (`fn close(self)`) is not
+   specified; the Go runtimes treat it as `self: Self`, Graal does not.
+4. Locals declared from an unspecialized factory (`xs := Array.new()`, 81
+   sites in examples/stdlib/fixtures) take their type from later use; the spec
+   only says `[]` "requires context or annotation". Specify the rule.
+
 Legacy Go compiler (`pkg/compiler`): kept for semantics only and not run as a
 full suite any more (one process needs more than 3 GiB and was OOM-killed;
 sampled failures such as the `RawStringBytesIter` adapter build error,
