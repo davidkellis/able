@@ -7,7 +7,6 @@ func defaultCompilerHeavyAuditFixtures() []string {
 		"14_02_regex_core_match_streaming",
 		"14_01_language_interfaces_index_apply_iterable",
 		"06_01_compiler_struct_positional",
-		"10_17_interface_overload_dispatch",
 		"06_12_04_stdlib_numbers_bigint",
 		"06_12_10_stdlib_collections_list_vector",
 		"06_12_18_stdlib_collections_array_range",

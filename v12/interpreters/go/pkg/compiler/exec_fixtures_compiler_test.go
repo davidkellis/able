@@ -507,7 +507,6 @@ func defaultCompilerExecFixtures() []string {
 		"07_07_overload_resolution_runtime",
 		"07_10_iterator_reentrancy",
 		"08_03_breakpoint_nonlocal_jump",
-		"10_17_interface_overload_dispatch",
 		"11_02_option_result_or_handlers",
 		"12_02_future_fairness_cancellation",
 		"12_08_blocking_io_concurrency",

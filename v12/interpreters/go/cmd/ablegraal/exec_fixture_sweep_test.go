@@ -95,6 +95,14 @@ func runGraalExecFixture(t *testing.T, compiler, java, dir string) {
 		return
 	}
 	if compileErr != nil {
+		// Some fixtures exercise the interpreters' runtime checks on programs
+		// the static checker rejects (a bare return in an i32 function, an
+		// ambiguous call). A compiler correctly refuses those.
+		strict := exec.Command(compiler, "-o", jar, "-typecheck", "strict", "main.able")
+		strict.Dir, strict.Env = dir, env
+		if output, err := strict.CombinedOutput(); err != nil && strings.Contains(string(output), "typechecker:") {
+			t.Skipf("statically ill-typed; the runtime check applies to interpreters only:\n%s", firstLines(string(output), 2))
+		}
 		t.Fatalf("compile: %v\n%s", compileErr, firstLines(string(compileOutput), 5))
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)

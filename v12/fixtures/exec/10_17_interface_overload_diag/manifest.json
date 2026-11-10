@@ -1,0 +1,9 @@
+{
+  "description": "interfaces declare one signature per method (spec 7.7); a second format overload is rejected",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_17_interface_overload_diag/main.able:8:3 typechecker: duplicate interface method 'format'",
+      "typechecker: v12/fixtures/exec/10_17_interface_overload_diag/main.able:20:18 typechecker: argument 1 has type String, expected i32"
+    ]
+  }
+}

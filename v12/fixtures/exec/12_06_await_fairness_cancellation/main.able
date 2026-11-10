@@ -4,7 +4,7 @@ import able.concurrency.{Await}
 
 ## Semantics: await selects ready arms fairly and cancellation aborts blocked awaits.
 
-struct Channel { handle: i32 }
+struct Channel { handle: i64 }
 
 methods Channel {
   fn send(self: Self, value) -> void { __able_channel_send(self.handle, value) }

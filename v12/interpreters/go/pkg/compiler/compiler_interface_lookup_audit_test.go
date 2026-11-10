@@ -159,7 +159,6 @@ func defaultCompilerInterfaceLookupAuditFixtures() []string {
 		"10_14_interface_return_generic_args",
 		"10_15_interface_default_generic_method",
 		"10_16_interface_value_storage",
-		"10_17_interface_overload_dispatch",
 		"13_04_import_alias_selective_dynimport",
 		"14_01_language_interfaces_index_apply_iterable",
 		"14_01_operator_interfaces_arithmetic_comparison",

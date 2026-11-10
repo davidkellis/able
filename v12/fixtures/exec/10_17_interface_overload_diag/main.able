@@ -1,4 +1,7 @@
-package exec_10_17_interface_overload_dispatch
+package exec_10_17_interface_overload_diag
+
+## Semantics (§7.7): interface methods are not overloaded; the second `format`
+## declaration is a compile-time error.
 
 interface Formatter {
   fn format(self: Self, value: i32) -> String

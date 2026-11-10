@@ -5,9 +5,9 @@ package exec_12_05_concurrency_channel_ping_pong
 struct Channel { handle: i64 }
 
 methods Channel {
-  fn send(self, value) { __able_channel_send(self.handle, value) }
-  fn receive(self) { return __able_channel_receive(self.handle) }
-  fn close(self) { __able_channel_close(self.handle) }
+  fn send(self: Self, value) { __able_channel_send(self.handle, value) }
+  fn receive(self: Self) { return __able_channel_receive(self.handle) }
+  fn close(self: Self) { __able_channel_close(self.handle) }
 }
 
 fn make_channel(capacity: i32) -> Channel {
