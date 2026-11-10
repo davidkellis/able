@@ -144,8 +144,9 @@ and `v12/docs/*.json` records remain.
 
 ## Next work
 
-- **In progress (approved 2026-11-09): implement two spec changes** in the Go
-  typechecker, both Go runtimes and the Graal compiler.
+- **Next (approved 2026-11-09): implement two spec changes** in the Go
+  typechecker, both Go runtimes and the Graal compiler. Handoff with code
+  locations, probes and test setup: `v12/design/method-lookup-and-argument-inference.md`.
   1. Generic inference from argument positions and through an expected
      interface's unique implementation (§4.1.6, §4.1.7, §7.1.4, §7.7), so
      `expect(x).to(eq(5))` infers `eq`'s `T` from `.to`'s `Matcher ?i32`.
