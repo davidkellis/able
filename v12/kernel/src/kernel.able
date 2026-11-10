@@ -544,6 +544,23 @@ methods Array T {
 
   fn is_empty(self: Self) -> bool { self.len() == 0 }
 
+  ## Element at idx, or nil when idx is out of bounds.
+  fn get(self: Self, idx: i32) -> ?T {
+    if idx < 0 || idx >= self.len() { return nil }
+    self.read_slot(idx)
+  }
+
+  fn first(self: Self) -> ?T {
+    if self.len() == 0 { return nil }
+    self.read_slot(0)
+  }
+
+  fn last(self: Self) -> ?T {
+    count := self.len()
+    if count == 0 { return nil }
+    self.read_slot(count - 1)
+  }
+
   fn push(self: Self, value: T) -> void {
     count := self.len()
     __able_array_write(self.storage_handle, count, value)

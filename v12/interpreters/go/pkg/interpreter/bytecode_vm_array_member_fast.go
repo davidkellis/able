@@ -69,7 +69,7 @@ func (vm *bytecodeVM) memberMethodFastPathFor(key bytecodeMemberMethodCacheKey, 
 				return bytecodeMemberMethodFastPathArrayLen
 			}
 		case "get":
-			if isCanonicalAbleStdlibOrigin(origin, "collections/array.able") {
+			if isCanonicalArrayMethodOrigin(origin) {
 				if _, ok := def.ReturnType.(*ast.NullableTypeExpression); ok {
 					return bytecodeMemberMethodFastPathArrayGet
 				}

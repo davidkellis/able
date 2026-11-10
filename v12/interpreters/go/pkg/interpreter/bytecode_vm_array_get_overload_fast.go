@@ -355,8 +355,7 @@ func (vm *bytecodeVM) isCanonicalNullableArrayGetFunction(fn *runtime.FunctionVa
 	if _, ok := def.ReturnType.(*ast.NullableTypeExpression); !ok {
 		return false
 	}
-	origin := vm.interp.nodeOrigins[def]
-	return isCanonicalAbleStdlibOrigin(origin, "collections/array.able")
+	return isCanonicalArrayMethodOrigin(vm.interp.nodeOrigins[def])
 }
 
 func (vm *bytecodeVM) isCanonicalArrayGetOverloadFunction(fn *runtime.FunctionValue) bool {
@@ -367,8 +366,7 @@ func (vm *bytecodeVM) isCanonicalArrayGetOverloadFunction(fn *runtime.FunctionVa
 	if !ok {
 		return false
 	}
-	origin := vm.interp.nodeOrigins[def]
-	return isCanonicalAbleStdlibOrigin(origin, "collections/array.able")
+	return isCanonicalArrayMethodOrigin(vm.interp.nodeOrigins[def])
 }
 
 func bytecodeArrayGetParamIsI32(param *ast.FunctionParameter) bool {
@@ -377,4 +375,10 @@ func bytecodeArrayGetParamIsI32(param *ast.FunctionParameter) bool {
 	}
 	simple, ok := param.ParamType.(*ast.SimpleTypeExpression)
 	return ok && simple != nil && simple.Name != nil && simple.Name.Name == "i32"
+}
+
+// isCanonicalArrayMethodOrigin accepts Array methods declared by the kernel
+// (get, first, last) or by the stdlib array module (the Index impls).
+func isCanonicalArrayMethodOrigin(origin string) bool {
+	return isCanonicalAbleKernelOrigin(origin) || isCanonicalAbleStdlibOrigin(origin, "collections/array.able")
 }
