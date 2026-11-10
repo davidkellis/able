@@ -25,6 +25,7 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 		bound[names[i]] = typ
 	}
 	fixed := fixedGenericBindings(tmpl, bound, len(call.TypeArguments))
+	seed := copyEnv(bound)
 	params := map[string]bool{}
 	for _, name := range tmpl.typeParams {
 		params[name] = true
@@ -57,6 +58,12 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 			structs, ifaces = tmpl.home.structs, tmpl.home.ifaces
 		}
 		err := bindTypeExpr(tmpl.fn.ReturnType, g.hint, candidate, params, structs, ifaces, nil)
+		if err != nil {
+			candidate = copyEnv(bound)
+			if g.bindThroughExpectedInterface(tmpl, g.hint, candidate, params, structs, ifaces) {
+				err = nil
+			}
+		}
 		previous.activate()
 		if err == nil {
 			bound = candidate
@@ -76,6 +83,9 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 			}
 		}
 		types[i] = typ
+	}
+	if widened, converted, ok := g.widenToExpected(tmpl, types, seed, bound, params); ok {
+		return converted, widened, nil
 	}
 	return types, bound, nil
 }
@@ -152,6 +162,11 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 	// Nil supplies no new generic evidence when the parameter is already
 	// resolved. Its ordinary union injection must retain that complete type.
 	if err == nil && typ.kind == kindNil && wantErr == nil && nullableParameter(want) {
+		typ = want
+	}
+	// An unsuffixed literal adopts the type its resolved parameter supplies
+	// (§7.1.4), including a nullable or union that holds it.
+	if err == nil && untypedInteger(arg) && wantErr == nil && !typ.same(want) && want.kind != kindInterface && g.assignable(typ, want) {
 		typ = want
 	}
 	// Explicit/ambient bindings fix a parameter before local inference begins.

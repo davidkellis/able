@@ -325,11 +325,13 @@ func (g *gen) emitStructMethod(obj valType, name string, args []ast.Expression, 
 		return valType{}, true, err
 	}
 	for i, arg := range args {
-		typ, err := g.emitExpr(arg)
+		// Method arguments take their parameter type as the expected type
+		// (§7.1.4), as free-function arguments do.
+		want := spec.params[i+1]
+		typ, err := g.emitExpected(arg, want)
 		if err != nil {
 			return valType{}, true, err
 		}
-		want := spec.params[i+1]
 		typ, err = g.fitUnion(typ, want)
 		if err != nil {
 			return valType{}, true, err
@@ -462,7 +464,7 @@ func (g *gen) emitStaticStructCall(mem *ast.MemberAccessExpression, name string,
 		return valType{}, true, err
 	}
 	for i, arg := range args {
-		typ, err := g.emitExpr(arg)
+		typ, err := g.emitExpected(arg, spec.params[i])
 		if err != nil {
 			return valType{}, true, err
 		}
@@ -522,7 +524,7 @@ func (g *gen) emitGenericStaticCall(mem *ast.MemberAccessExpression, structName,
 		return valType{}, true, err
 	}
 	for i, arg := range args {
-		typ, err := g.emitExpr(arg)
+		typ, err := g.emitExpected(arg, spec.params[i])
 		if err != nil {
 			return valType{}, true, err
 		}

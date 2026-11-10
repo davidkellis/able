@@ -706,11 +706,11 @@ func (g *gen) emitUnionMethod(obj valType, name string, args []ast.Expression, t
 		return valType{}, err
 	}
 	for i, arg := range args {
-		typ, err := g.emitExpr(arg)
+		want := spec.params[i+1]
+		typ, err := g.emitExpected(arg, want)
 		if err != nil {
 			return valType{}, err
 		}
-		want := spec.params[i+1]
 		typ, err = g.fitUnion(typ, want)
 		if err != nil {
 			return valType{}, err
@@ -826,7 +826,7 @@ func (g *gen) emitPreparedUnionCall(layout *unionLayout, method unionMethodTempl
 		return valType{}, true, err
 	}
 	for i, arg := range args {
-		typ, err := g.emitExpr(arg)
+		typ, err := g.emitExpected(arg, spec.params[i])
 		if err != nil {
 			return valType{}, true, err
 		}
