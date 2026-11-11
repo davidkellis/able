@@ -467,6 +467,7 @@ func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) 
 	if err != nil {
 		return nil, err
 	}
+	defer os.RemoveAll(directory)
 	unitPath := filepath.Join(directory, "dyn.able")
 	if err := os.WriteFile(unitPath, []byte(unit.String()), 0600); err != nil {
 		return nil, err

@@ -120,7 +120,7 @@ public final class ScopedCalls {
         }
         String compiler = ProcessState.environment("ABLEGRAAL");
         if (compiler == null || compiler.isEmpty()) throw new IOException("ABLEGRAAL is not set");
-        Path directory = Files.createTempDirectory("able-scoped-");
+        Path directory = DynArtifacts.directory("scoped-");
         boolean retained = false;
         try {
             Path snapshot = directory.resolve("program.json"), request = directory.resolve("request.json");

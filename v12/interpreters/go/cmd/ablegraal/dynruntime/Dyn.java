@@ -473,7 +473,7 @@ public final class Dyn {
 		if (compiler == null || compiler.isEmpty()) {
 			throw new IllegalStateException("ABLEGRAAL is not set");
 		}
-		Path dir = Files.createTempDirectory("able-dyn");
+		Path dir = DynArtifacts.directory("source-");
 		boolean retained = false;
 		try {
 			Path src = dir.resolve("dyn.able");
