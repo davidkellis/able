@@ -197,16 +197,48 @@ func resolveAppliedStruct(generic *ast.GenericTypeExpression, structs map[string
 	if typ, ok := templateKernelType(tmpl, args); ok {
 		return typ, true, nil
 	}
-	layout, err := instantiateStruct(tmpl, args, structs, ifaces)
+	// Bounds are checked where the type is named with concrete arguments
+	// (§4.5.1). Arguments that mention substituted type parameters (a generic
+	// signature's `HashMap K V` with K bound) were checked where K was bound.
+	layout, err := specializeStruct(tmpl, args, structs, ifaces, !typeArgumentsMention(generic.Arguments, subst))
 	if err != nil {
 		return valType{}, true, err
 	}
 	return valType{kind: kindStruct, class: layout.className, arguments: args}, true, nil
 }
 
+// typeArgumentsMention reports whether any argument names a type parameter
+// bound in subst.
+func typeArgumentsMention(arguments []ast.TypeExpression, subst map[string]valType) bool {
+	if len(subst) == 0 {
+		return false
+	}
+	found := false
+	for _, argument := range arguments {
+		if argument == nil {
+			continue
+		}
+		ast.Walk(argument, func(node ast.Node) bool {
+			if simple, ok := node.(*ast.SimpleTypeExpression); ok && simple.Name != nil {
+				if _, bound := subst[simple.Name.Name]; bound {
+					found = true
+				}
+			}
+			return !found
+		})
+	}
+	return found
+}
+
 func instantiateStruct(tmpl *structTemplate, args []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) (*structLayout, error) {
-	if err := checkStructBounds(tmpl, args, structs, ifaces); err != nil {
-		return nil, err
+	return specializeStruct(tmpl, args, structs, ifaces, true)
+}
+
+func specializeStruct(tmpl *structTemplate, args []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, checkBounds bool) (*structLayout, error) {
+	if checkBounds {
+		if err := checkStructBounds(tmpl, args, structs, ifaces); err != nil {
+			return nil, err
+		}
 	}
 	if tmpl.home != nil {
 		previous := currentTypes()
