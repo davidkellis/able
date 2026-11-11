@@ -1,0 +1,178 @@
+# Able v12 Standard Library Style Guide
+
+Status: Draft for maintainer approval (2026-11-10). Once approved it governs
+every new module and the cleanup of existing ones. Where it contradicts the
+historical `stdlib-v12.md`, this guide wins.
+
+Goal: a user who has learned one collection, one fallible operation and one
+resource can predict the rest. One name per idea, one error convention, one
+way to release resources, and no aliases.
+
+## 1. One error convention
+
+The kind of outcome decides the type:
+
+| Outcome | Type | Examples |
+|---|---|---|
+| Absence is a normal answer | `?T` | `get`, `first`, `pop`, `find`, map lookup |
+| Failure has a reason the caller may handle | `!T` | parse, decode, IO, validation, network |
+| A bug in the caller (broken invariant) | `raise` | `Rational.new(1, 0)`, misuse of a closed handle |
+
+- Spell results `!T`, never `Result T` or `T | Error` unions.
+- One function per operation. The `try_x` / `x` pairs go away: `x` returns
+  `!T`, and the caller picks the behaviour with the operators added this
+  session:
+
+  ```able
+  text := fs.read_text(path)!        ## propagate to my caller
+  text := fs.read_text(path)!!       ## raise if it failed (scripts, tests)
+  text := fs.read_text(path) or { "" }   ## handle locally
+  ```
+
+- Each module family has one error struct implementing `Error`, with a
+  `kind` union of singletons when callers need to branch:
+  `IOError { kind: IOErrorKind, message, path }`, `ParseError { input,
+  position, message }`, `JsonError`, `HttpError`. Errors carry enough to
+  print a useful message without the call site adding context.
+
+## 2. Names
+
+**Counts and emptiness.** `len() -> i32` on every collection, `is_empty() ->
+bool` on every collection. No `size`/`count`/`length` synonyms (`Map` and
+`Set` interfaces change from `size` to `len`). `count(pred)` counts
+matching elements. Kernel `Array.size() -> u64` stays because the spec lists it.
+
+**Integers.** Indexes, counts and capacities are `i32`. Byte offsets and
+sizes that can exceed 2 GiB (files, streams) are `i64`. `u64` only for
+hashes, bit patterns and unsigned protocol fields.
+
+**Constructors.** Every collection has `new()` and implements `Default`;
+`with_capacity(n)` where storage is preallocated; `from(items: Iterable T)`
+builds from anything iterable. Persistent collections use the same `new()`
+(not `empty()`).
+
+```able
+names := Array.from(rows.lazy().map { r => r.name })
+seen: HashSet String := HashSet.new()
+index := TreeMap.from(pairs)
+```
+
+**Parsing and conversion.**
+- Text to value: `Type.parse(text) -> !Type` (`i32.parse("42")`,
+  `Url.parse(s)`, `Uuid.parse(s)`, `json.parse(s)`).
+- Value to value: `to_x()` makes a new value (`to_string`, `to_array`,
+  `to_set`, `to_i64 -> !i64` when it can fail); `as_x()` is a cheap view of
+  the same data (`as_bytes`). No `into_`, no camelCase, no aliases
+  (`subString`, `normalize`/`clean`, `head`/`first` each keep one name).
+
+**Predicates.** `is_x` / `has_x` return `bool`; membership is always
+`contains`. (`ProcessStatus.success()` becomes `is_success()`.)
+
+## 3. Collections
+
+**Shared verbs** for mutable and persistent types. The mutable type changes
+itself; the persistent type returns the new collection:
+
+| Operation | Mutable | Persistent |
+|---|---|---|
+| append | `xs.push(x) -> void` | `xs.push(x) -> Vector T` |
+| remove last | `xs.pop() -> ?T` | `xs.pop() -> ?Popped T (Vector T)` (`value`, `rest`) |
+| map entry | `m.set(k, v) -> void` | `m.set(k, v) -> PersistentMap K V` |
+| map remove | `m.remove(k) -> ?V` | `m.remove(k) -> PersistentMap K V` |
+| set add | `s.add(x) -> bool` (true if new) | `s.add(x) -> PersistentSet T` |
+| ends | `first() / last() -> ?T` | same |
+| deque ends | `push_front/push_back/pop_front/pop_back` | same |
+
+`peek` exists only on queues, stacks and heaps. Sets use `add` (not
+`insert`); sets offer `union/intersection/difference/symmetric_difference`
+and `is_subset/is_superset` in both flavours.
+
+**Iteration.** `each(f)` and `iterator()` come from `Iterable`; no
+`for_each`. Maps iterate entries:
+
+```able
+for entry in counts { print(`${entry.key}: ${entry.value}`) }
+counts.each { e => total = total + e.value }
+words := counts.keys()      ## Iterator K
+```
+
+**Eager vs lazy** (as in `collections-eager-lazy-split.md`): methods on a
+collection are eager and type-preserving (`HashSet.map -> HashSet`);
+`lazy()` / `iterator()` switch to lazy adapters on `Iterator`. Both sides
+get the same complete set: `map filter filter_map flat_map take drop
+take_while drop_while zip enumerate chunks windows`, and the terminal
+operations `fold(init, f)`, `reduce(f) -> ?T`, `find`, `any`, `all`,
+`count`, `sum`, `min`, `max`, `min_by`, `max_by`, `group_by`, `partition`,
+`join(sep)`, `collect` / `to_array` / `to_set`.
+
+**Documentation.** Every public function has a `##` comment; collection
+operations state their complexity (`## O(log n)`).
+
+## 4. Resources
+
+Anything that must be released implements one interface:
+
+```able
+interface Close for T { fn close(self: Self) -> !void }
+```
+
+and every resource kind has a scoped form that closes on every exit
+(normal, `!` propagation, raise) using `ensure`:
+
+```able
+fs.with_file(path, fs.read_only()) { f => f.read_all()! }!
+temp.with_dir { dir => build_into(dir)! }!
+using(db.connect(url)!) { conn => conn.query("select 1")! }!
+```
+
+`using<R: Close, T>(resource: R, body: R -> !T) -> !T` is the generic form;
+modules add named helpers for the common cases. Iterators that own handles
+(`fs.lines`) close on exhaustion, on error and on `close()`.
+
+**Paths.** Every path parameter accepts `Path | String`; every path result is
+`Path`.
+
+**Options.** No boolean flag parameters (`write_text(path, text, true)`).
+Optional behaviour goes in an options struct with `Default`, or a builder:
+
+```able
+fs.write_text(path, text, WriteOptions { ...WriteOptions.default(), create_dirs: true })!
+proc := Command.new("git").arg("status").cwd(repo).spawn()!
+```
+
+## 5. Concurrency-facing APIs
+
+Blocking operations (IO, network, channels) are ordinary calls that suspend
+the current task; there are no separate `async_` variants. Long operations
+accept a `Deadline`/timeout where it makes sense and return `!T` with a
+timeout error kind. (Structured concurrency is a separate design note.)
+
+## 6. Cleanup of the existing stdlib
+
+Applied module by module in the agreed order (collections, formatting, time,
+CLI, files/processes, data formats, networking, …), each in one pass with all
+callers updated (v12 is pre-release, so no deprecation aliases):
+
+1. Collections: `size`→`len` in `Map`/`Set`; `empty`→`new`; `for_each`
+   removed; `TreeSet.insert`→`add`; `List.head`/`Deque.front/back` removed in
+   favour of `first/last`; `Default` and `from` everywhere; complete
+   eager/lazy operation set; persistent `pop`/`dequeue` return a struct
+   holding the element and the rest.
+2. Errors: `try_*` twins collapse into `!T` functions (io, os, process, term,
+   temp; `fs` already has one name, which becomes `!T`); `Regex.compile`,
+   `json.parse`, `String.substring` and the numeric conversions spell `!T`.
+3. Text/numbers: `Type.parse` for every parseable type; remove
+   `subString`; `to_*` conversions return `!T` only when they can fail.
+4. Resources: `Close` interface, `using`, `fs.with_file`, `temp.with_file` /
+   `with_dir`; options structs for flag parameters.
+
+## Decisions needed
+
+1. Persistent constructors: `new()` everywhere (recommended, one name) or
+   keep `empty()` for persistent types (Scala/Clojure habit)?
+2. Parsing: `i32.parse("42")` on the target type (recommended; scales to
+   `Url.parse`, `Date.parse`) or `"42".to_i32()` on strings?
+3. Map iteration: entries with `.key`/`.value` (recommended; works with
+   `for` and every `Iterator` adapter) or two-argument callbacks `(k, v)`?
+4. Counts as `i32` (recommended; matches indexing and the JVM's int-indexed
+   arrays) or `i64`?
