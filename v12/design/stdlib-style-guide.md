@@ -1,7 +1,7 @@
 # Able v12 Standard Library Style Guide
 
-Status: Draft for maintainer approval (2026-11-10). Once approved it governs
-every new module and the cleanup of existing ones. Where it contradicts the
+Status: Approved (2026-11-10). It governs every new module and the cleanup
+of existing ones. Where it contradicts the
 historical `stdlib-v12.md`, this guide wins.
 
 Goal: a user who has learned one collection, one fallible operation and one
@@ -166,13 +166,9 @@ callers updated (v12 is pre-release, so no deprecation aliases):
 4. Resources: `Close` interface, `using`, `fs.with_file`, `temp.with_file` /
    `with_dir`; options structs for flag parameters.
 
-## Decisions needed
+## Decisions (approved 2026-11-10)
 
-1. Persistent constructors: `new()` everywhere (recommended, one name) or
-   keep `empty()` for persistent types (Scala/Clojure habit)?
-2. Parsing: `i32.parse("42")` on the target type (recommended; scales to
-   `Url.parse`, `Date.parse`) or `"42".to_i32()` on strings?
-3. Map iteration: entries with `.key`/`.value` (recommended; works with
-   `for` and every `Iterator` adapter) or two-argument callbacks `(k, v)`?
-4. Counts as `i32` (recommended; matches indexing and the JVM's int-indexed
-   arrays) or `i64`?
+1. Persistent collections use `new()`, like every other collection.
+2. Parsing is `Type.parse(text) -> !Type` on the target type.
+3. Maps iterate entries with `.key` and `.value`.
+4. Counts, indexes and capacities are `i32`.
