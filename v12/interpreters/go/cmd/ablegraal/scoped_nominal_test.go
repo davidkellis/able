@@ -51,7 +51,7 @@ fn main(){
 }
 
 func TestScopedGenericMembersRespectRenamedImports(t *testing.T) {
-	source := "import able.collections.array.{get::read,set::write}\n" + scopedArrayProducer + `
+	source := "import able.kernel.{get::read}\nimport able.collections.array.{set::write}\n" + scopedArrayProducer + `
  print(a.read(0)or{0_i64});print(a.write(0,13_i64)==void)
  saved:=a.read;print(saved(0)or{0_i64})
 }`

@@ -23,24 +23,24 @@ fn main() -> void {
   pkg.def("fn unrelated() -> void {}") or { err => raise err }
   print(identity(false))
 
-  dynimport able.collections.array.{get, set}
+  dynimport able.collections.array.{set}
   values := make()
   read := values.get
   print(read(0) or { 0_i64 })
   install(values) or { err => raise err }
-  print(get(values, 0) or { 0_i64 })
+  print(values.get(0) or { 0_i64 })
 
   flags: Array ?bool := [true]
   set(flags, 0, nil) or { raise "unexpected write failure" }
-  print(get(flags, 0) == nil)
+  print(flags.get(0) == nil)
   set(flags, 0, false) or { raise "unexpected write failure" }
-  print(get(flags, 0) or { true })
+  print(flags.get(0) or { true })
 
   issue := Problem { code: 19_i64 }
   errors: Array Error := [issue]
   print(set(errors, 0, issue) == void)
   issue.code = 23_i64
-  print(get(errors, 0) or { err => err match {
+  print(errors.get(0) or { err => err match {
     case problem: Problem => problem.code,
     case _ => 0_i64
   } })
@@ -56,6 +56,6 @@ fn main() -> void {
   print(set(handles, 0, pending) == void)
   print("stored")
   gate.send(1)
-  saved: Future i64 := get(handles, 0) or { err => raise err }
+  saved: Future i64 := handles.get(0) or { err => raise err }
   print(saved.value() or { err => raise err })
 }

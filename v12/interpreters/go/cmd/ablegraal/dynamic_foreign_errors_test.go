@@ -16,10 +16,10 @@ func TestForeignErrorRetainsOriginalPrivateState(t *testing.T) {
 struct Problem{code:i64}
 impl Error for Problem{fn message(self:Self)->String{count+=1_i64;"original"};fn cause(self:Self)->?Error{nil}}
 fn main()->void{
- dynimport able.collections.array.{get,set}
+ dynimport able.collections.array.{set}
  issue:=Problem{code:17_i64};items:Array Error:=[issue]
  print(set(items,0,issue)==void)
- saved:Error:=get(items,0)or{e=>e}
+ saved:Error:=items.get(0)or{e=>e}
  print(saved.message());print(count);issue.code=23_i64
  print(saved match{case p:Problem=>p.code,case _=>0_i64})
  print(saved.message());print(count)
@@ -35,11 +35,11 @@ func TestForeignErrorRetainsDynamicGenerations(t *testing.T) {
  old:=make()
  p.def("impl Error for Problem{fn message(self:Self)->String{\"new\"};fn cause(self:Self)->?Error{nil}}")or{e=>raise e}
  newer:=make()
- dynimport able.collections.array.{get,set}
+ dynimport able.collections.array.{set}
  items:Array Error:=[];items.push(old)
- set(items,0,old)or{e=>raise e};a:Error:=get(items,0)or{e=>e};print(a.message())
- set(items,0,newer)or{e=>raise e};b:Error:=get(items,0)or{e=>e};print(b.message())
- set(items,0,old)or{e=>raise e};c:Error:=get(items,0)or{e=>e};print(c.message())
+ set(items,0,old)or{e=>raise e};a:Error:=items.get(0)or{e=>e};print(a.message())
+ set(items,0,newer)or{e=>raise e};b:Error:=items.get(0)or{e=>e};print(b.message())
+ set(items,0,old)or{e=>raise e};c:Error:=items.get(0)or{e=>e};print(c.message())
 }`
 	runImplementationEntry(t, sourcePackageEntry(t, source, map[string]string{}), "old\nnew\nold\n")
 }
@@ -49,10 +49,10 @@ func TestForeignErrorRetainsNestedPayload(t *testing.T) {
 struct Problem{detail:Detail}
 impl Error for Problem{fn message(self:Self)->String{"nested"};fn cause(self:Self)->?Error{nil}}
 fn main()->void{
- dynimport able.collections.array.{get,set}
+ dynimport able.collections.array.{set}
  detail:=Detail{code:17_i64};issue:=Problem{detail};items:Array Error:=[issue]
  set(items,0,issue)or{e=>raise e};detail.code=23_i64
- saved:Error:=get(items,0)or{e=>e};print(saved.message())
+ saved:Error:=items.get(0)or{e=>e};print(saved.message())
  print(saved match{case p:Problem=>p.detail.code,case _=>0_i64})
 }`
 	runImplementationEntry(t, sourcePackageEntry(t, source, map[string]string{}), "nested\n23\n")
@@ -66,10 +66,10 @@ impl View for Detail{fn score(self:Self)->i64{hits+=1_i64;self.code}}
 struct Problem{detail:Detail}
 impl Error for Problem{fn message(self:Self)->String{self.detail.score();"scored"};fn cause(self:Self)->?Error{nil}}
 fn main()->void{
- dynimport able.collections.array.{get,set}
+ dynimport able.collections.array.{set}
  detail:=Detail{code:17_i64};issue:=Problem{detail};items:Array Error:=[issue]
  set(items,0,issue)or{e=>raise e};detail.code=23_i64
- saved:Error:=get(items,0)or{e=>e};print(saved.message());print(hits)
+ saved:Error:=items.get(0)or{e=>e};print(saved.message());print(hits)
  print(saved match{case p:Problem=>p.detail.code,case _=>0_i64})
 }`
 	runImplementationEntry(t, sourcePackageEntry(t, source, map[string]string{}), "scored\n1\n23\n")

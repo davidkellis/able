@@ -13,7 +13,7 @@ func TestScopedGenericCancelledColdLinkDoesNotPoisonLaterCalls(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	dir, java := t.TempDir(), graalJava(t)
 	path := filepath.Join(dir, "main.able")
-	source := `import able.collections.array.{get}
+	source := `import able.kernel.{get}
 fn install()->!void{
  p:=dyn.def_package("scoped.cancel.provider")!
  p.def("fn make()->Array i64{[7_i64]}")!

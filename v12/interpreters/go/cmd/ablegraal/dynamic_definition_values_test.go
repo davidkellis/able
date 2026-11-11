@@ -16,13 +16,15 @@ fn identity<T>(value:T)->T{copy:=Factory;copy.some(value)or{raise "missing"}}`, 
 	})
 }
 
+// get, first and last are kernel Array methods, available on a dynamic
+// receiver as calls and as method values.
 func TestDynamicCanonicalArrayMethodsRetainDefinition(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	source := `fn main()->void{
  p:=dyn.def_package("array.definition")or{e=>raise e}
  p.def("fn make()->Array i64{[7_i64,8_i64]}")or{e=>raise e}
  dynimport array.definition.{make}
- dynimport able.collections.array.{get,set,first,last,slice,push_all}
+ dynimport able.collections.array.{set,slice,push_all}
  a:=make();read:=a.get;print(read(0)or{0_i64});print(a.first()or{0_i64});print(a.last()or{0_i64})
  print(a.set(0,9_i64)==void);print(a.get(0)or{0_i64});print(a.get(9)==nil)
  print(a.set(9,3_i64)match{case _:Error=>true,case _=>false})
@@ -38,13 +40,13 @@ func TestDynamicCanonicalArrayCompletionValues(t *testing.T) {
 struct Problem{code:i64}
 impl Error for Problem{fn message(self:Self)->String{"payload"};fn cause(self:Self)->?Error{nil}}
 fn main()->void{
- dynimport able.collections.array.{get,set}
+ dynimport able.collections.array.{set}
  a:Array ?bool:=[true]
- set(a,0,nil)or{raise "wrong"};print("after nil");print(get(a,0)==nil)
- set(a,0,false)or{raise "wrong"};print(get(a,0)or{true})
+ set(a,0,nil)or{raise "wrong"};print("after nil");print(a.get(0)==nil)
+ set(a,0,false)or{raise "wrong"};print(a.get(0)or{true})
  errors:Array Error:=[Problem{code:7_i64}];issue:=Problem{code:19_i64}
  print(set(errors,0,issue)==void);issue.code=23_i64
- print(get(errors,0)or{e=>e match{case p:Problem=>p.code,case _=>0_i64}})
+ print(errors.get(0)or{e=>e match{case p:Problem=>p.code,case _=>0_i64}})
  print(set(a,9,nil)or{e=>e.message()})
  failure: !void := set(a, 9, nil)
  failure or { e => e match {
@@ -73,12 +75,12 @@ fn main()->void{
 func TestDynamicCanonicalArrayRetainsFutureHandle(t *testing.T) {
 	source := `import able.kernel.{Channel}
 fn main()->void{
- dynimport able.collections.array.{get,set}
+ dynimport able.collections.array.{set}
  gate:Channel i32:=Channel.new(1)
  pending:Future i64:=spawn do{gate.receive();7_i64}
  items:Array(Future i64):=[pending]
  print(set(items,0,pending)==void);print("stored");gate.send(1)
- copy:Future i64:=get(items,0)or{e=>raise e}
+ copy:Future i64:=items.get(0)or{e=>raise e}
  print(copy.value()or{e=>raise e})
 }`
 	runImplementationEntry(t, sourcePackageEntry(t, source, map[string]string{}), "true\nstored\n7\n")

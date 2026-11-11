@@ -25,13 +25,15 @@ func TestCompileAndRun(t *testing.T) {
 	}
 }
 
+// main may return void, i32, !void or !i32 (spec §15.2); other types are
+// rejected.
 func TestRejectsMainReturn(t *testing.T) {
 	_, err := compileSource("bad.able", []byte(`
-fn main() -> i32 {
-  1
+fn main() -> String {
+  "x"
 }
 `))
-	if err == nil || !strings.Contains(err.Error(), "main must not return a value") {
+	if err == nil || !strings.Contains(err.Error(), "main must take no parameters and return void, i32, !void or !i32") {
 		t.Fatalf("expected a rejection, got %v", err)
 	}
 }

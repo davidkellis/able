@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -83,14 +84,26 @@ fn main() {print(store(Secret {value:7_i64}))}`
 }
 
 func TestHashKernelRuntimeFailures(t *testing.T) {
-	source := `import able.kernel.{HashMap,__able_hash_map_size}
+	source := `import able.kernel.{__able_hash_map_size}
 fn main() {
- map:HashMap f64 i64:=HashMap.new()
- do {map.raw_set(1.0,7_i64)} rescue {case err=>print(err.message())}
  do {__able_hash_map_size(0_i64)} rescue {case err=>print(err.message())}
 }`
-	if got := runJar(t, graalJava(t), hashKernelJar(t, source)); got != "HashMap key type f64 does not implement Hash.hash\nhash map handle 0 is not defined\n" {
+	if got := runJar(t, graalJava(t), hashKernelJar(t, source)); got != "hash map handle 0 is not defined\n" {
 		t.Fatalf("hash failures: %q", got)
+	}
+}
+
+// HashMap K V requires K: Hash + Eq (spec, kernel types); f64 has neither.
+func TestHashKernelRejectsUnhashableKeyType(t *testing.T) {
+	root := t.TempDir()
+	entry := filepath.Join(root, "main.able")
+	source := "import able.kernel.{HashMap}\nfn main() {\n map:HashMap f64 i64:=HashMap.new()\n}\n"
+	if err := os.WriteFile(entry, []byte(source), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("ABLE_SOURCE_ROOT_ONLY", "1")
+	if _, err := compileFile(entry); err == nil || !strings.Contains(err.Error(), "f64 does not implement") {
+		t.Fatalf("expected an unhashable key rejection, got %v", err)
 	}
 }
 

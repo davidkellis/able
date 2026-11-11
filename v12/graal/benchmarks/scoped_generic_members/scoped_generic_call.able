@@ -1,4 +1,4 @@
-import able.collections.array.{get,set}
+import able.collections.array.{set}
 
 fn install()->!i64{
  provider:=dyn.def_package("bench.scoped_provider")!

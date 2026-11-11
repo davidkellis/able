@@ -155,7 +155,7 @@ func TestJoinedInterfacesProjectOnlyRequestedMetadata(t *testing.T) {
 	body = strings.ReplaceAll(body, "Value:Score", "Value:Score+Extra")
 	body = strings.ReplaceAll(body, "where Item:Score", "where Item:Score+Extra")
 	body = strings.ReplaceAll(body, "fn lens<T:Score>", "fn lens<T:Score+Extra>")
-	body += "\nstruct Packet T where T:Extra\n {value:T}"
+	body += "\nstruct Packet T where T:Extra {value:T}\n"
 	writeImplementationVariant(t, entry, "contracts.able", body)
 	runImplementationEntry(t, entry, "7\n7\n")
 }
