@@ -241,17 +241,15 @@ Known gaps from this work:
 - Graal infers the word-count shape (`counts.set(w, (counts.get(w) or { 0 })
   + 1)`) by probing the argument's type-fixing literal; deeper self-dependent
   arguments still need annotations.
-- Graal (pre-existing, exposed by `get` becoming a generic free function):
-  a dynamic generic call returning `?T` with `T = Future` is unwrapped by
+- Graal (pre-existing): a dynamic generic call returning `?T` with
+  `T = Future` (`fn opt<T>(x: T) -> ?T`, dynimported) is unwrapped by
   `FieldValue.outcomeValue()`, whose layer loop observes (awaits) the future,
-  so `saved: Future i64 := get(handles, 0)!!` fails its conversion and leaves
-  `saved` undefined. `fn at<T>(xs: Array T) -> T` works; `fn opt<T>(x: T) ->
-  ?T` fails. The returned FieldValue arrives with `outcome=false`;
-  generic specializations are skipped by `dynamicResultMetadata`, so the
-  fix belongs where runtime generic specializations pack their result
-  (mark `?T`/`!T` results `asOutcome`). Fix: type dynamic generic calls from
-  their declared signatures, or mark outcome results there. Affects fixture 13_42 and
-  TestDynamicCanonicalArray*/TestForeignError* style tests.
+  so a typed local bound from it is left undefined. `fn at<T>(xs: Array T) ->
+  T` works. The returned FieldValue arrives with `outcome=false`; generic
+  specializations are skipped by `dynamicResultMetadata`, so the fix belongs
+  where runtime generic specializations pack their result (mark `?T`/`!T`
+  results `asOutcome`). Array `get` is a kernel method again (no stdlib
+  wrapper), so fixture 13_42 no longer hits this.
 
 Legacy Go compiler (`pkg/compiler`): kept for semantics only and not run as a
 full suite any more (one process needs more than 3 GiB and was OOM-killed;
