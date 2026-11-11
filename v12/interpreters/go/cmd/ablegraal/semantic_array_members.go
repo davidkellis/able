@@ -10,6 +10,7 @@ import (
 var semanticArrayMethodNames = []string{
 	"size", "len", "push", "pop", "is_empty", "clear",
 	"clone_shallow", "refresh_metadata", "read_slot", "write_slot", "reserve",
+	"get", "first", "last",
 }
 
 // Array is the existing language/kernel buffer boundary. Reuse its typed
@@ -27,8 +28,10 @@ func semanticArrayMethodShape(receiver valType, name string) funcShape {
 		return funcShape{params: []valType{integerType(32, false), *receiver.elem}, ret: valType{kind: kindVoid}}
 	case "reserve":
 		return funcShape{params: []valType{integerType(32, false)}, ret: valType{kind: kindVoid}}
-	case "pop":
+	case "pop", "first", "last":
 		return funcShape{ret: outcomeType(kindOption, *receiver.elem)}
+	case "get":
+		return funcShape{params: []valType{integerType(32, false)}, ret: outcomeType(kindOption, *receiver.elem)}
 	case "is_empty":
 		return funcShape{ret: boolType()}
 	case "clone_shallow":

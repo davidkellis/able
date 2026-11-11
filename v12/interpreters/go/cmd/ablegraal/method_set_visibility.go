@@ -45,7 +45,7 @@ func (g *gen) methodSetVisible(m *methodTarget) bool {
 			return true
 		}
 		for _, base := range bases {
-			if packageExposesNominal(dep, base) && !packageDeclaresNominal(dep, base) && packageDependsOn(dep, decl) {
+			if packageReexportsNominal(dep, base) && packageDependsOn(dep, decl) {
 				return true
 			}
 		}
@@ -116,6 +116,30 @@ func packageDeclaresNominal(scope *pkgScope, name string) bool {
 		declaredNominals.byModule[scope.ast] = names
 	}
 	return names[name]
+}
+
+// packageReexportsNominal reports a package that re-exports a nominal it does
+// not declare: a public alias (`type Range = KernelRange`) or an export
+// statement. Merely importing the type does not re-export it, so method sets
+// of the importer's own dependencies stay hidden (§9.4).
+func packageReexportsNominal(scope *pkgScope, name string) bool {
+	if scope != nil && scope.ast == nil && len(scope.imports) == 1 && scope.imports[0] != nil && scope.imports[0].full == scope.full {
+		scope = scope.imports[0] // the public view of a package
+	}
+	if scope == nil || scope.ast == nil || name == "" || packageDeclaresNominal(scope, name) {
+		return false
+	}
+	for _, stmt := range scope.ast.Body {
+		if alias, ok := stmt.(*ast.TypeAliasDefinition); ok && alias.ID != nil && alias.ID.Name == name && !alias.IsPrivate {
+			return true
+		}
+	}
+	for _, export := range scope.ast.Exports {
+		if export != nil && (export.IsWildcard || export.Name != nil && export.Name.Name == name) {
+			return true
+		}
+	}
+	return false
 }
 
 func packageExposesNominal(scope *pkgScope, name string) bool {

@@ -53,6 +53,9 @@ func implementationVisible(iface *ifaceLayout) bool {
 	if impl.name != "" {
 		return false
 	}
+	if structBoundCheck > 0 {
+		return true
+	}
 	if activeGlobals == impl.site {
 		return true
 	}

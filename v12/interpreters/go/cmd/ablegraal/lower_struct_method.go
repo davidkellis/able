@@ -121,7 +121,7 @@ func ownerBoundError(subst map[string]valType, self valType, constraints map[str
 		}
 		for _, class := range classes {
 			if !typeImplementsClass(got, class, structs) {
-				return fmt.Errorf("%s does not implement %s", name, class)
+				return fmt.Errorf("%s does not implement %s (%s = %s)", got.String(), class, name, got.String())
 			}
 		}
 	}
@@ -199,7 +199,7 @@ func (g *gen) methodTypeArgs(typeParams []string, constraints map[string][]strin
 			}
 			for _, class := range constraints[name] {
 				if !typeImplementsClass(typ, class, g.structs) {
-					return nil, g.fail(at, "%s does not implement %s", name, class)
+					return nil, g.fail(at, "%s does not implement %s (%s = %s)", typ.String(), class, name, typ.String())
 				}
 			}
 			extra[name] = typ
@@ -236,7 +236,7 @@ func (g *gen) methodTypeArgs(typeParams []string, constraints map[string][]strin
 		}
 		for _, class := range constraints[name] {
 			if !typeImplementsClass(got, class, g.structs) {
-				return nil, g.fail(at, "%s does not implement %s", name, class)
+				return nil, g.fail(at, "%s does not implement %s (%s = %s)", got.String(), class, name, got.String())
 			}
 		}
 		extra[name] = got

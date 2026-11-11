@@ -365,6 +365,14 @@ func (g *gen) emitFunctionBody(block *ast.BlockExpression) (bool, error) {
 		return handled, err
 	}
 	stmts := block.Body
+	if len(stmts) == 0 && g.fn.ret.kind == kindResult && g.fn.ret.elem != nil && (g.fn.ret.elem.kind == kindUnit || g.fn.ret.elem.kind == kindVoid) {
+		// An empty body of a `!void` function succeeds with void.
+		g.emitUnit()
+		if err := g.adaptReturn(unitType(), block); err != nil {
+			return false, err
+		}
+		return true, nil
+	}
 	for i, stmt := range stmts {
 		last := i == len(stmts)-1
 		if last && g.fn.ret.kind != kindVoid && g.fn.ret.kind != kindUnit && !g.statementTerminates(stmt) {

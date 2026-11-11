@@ -288,9 +288,18 @@ func instantiateStruct(tmpl *structTemplate, args []valType, structs map[string]
 	return layout, nil
 }
 
+// checkStructBounds checks a struct's where-constraints for concrete
+// arguments. The check runs wherever the type is resolved, often inside the
+// declaring package (the kernel for HashMap), so an unnamed impl satisfies a
+// bound whatever package declares it; the source checker enforces the static
+// visibility rules at the use site (§4.5.1).
 func checkStructBounds(tmpl *structTemplate, args []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) error {
+	structBoundCheck++
+	defer func() { structBoundCheck-- }()
 	return declarationArgumentConstraints(tmpl.home, tmpl.typeParams, tmpl.paramNodes, tmpl.where, args, structs, ifaces)
 }
+
+var structBoundCheck int
 
 func structClassName(tmpl *structTemplate, args []valType) string {
 	var b strings.Builder

@@ -41,6 +41,10 @@ func (g *gen) appendGetter(call *ast.FunctionCall, array valType) bool {
 	if !found {
 		return true // Native optional get has no effect for the proved valid index.
 	}
+	if candidate.closure == nil && candidate.field == nil && candidate.sig != nil && candidate.sig.kernelDelegate &&
+		candidate.ret.kind == kindOption && candidate.ret.elem != nil && candidate.ret.elem.same(*array.elem) {
+		return true // The kernel's Array.get lowers to the same native optional read.
+	}
 	if candidate.closure != nil || candidate.field != nil || candidate.sig == nil || candidate.sig.kernelDelegate || candidate.sig.importedProducer != nil ||
 		candidate.sig.home != nil && candidate.sig.home.dynamicSource || candidate.ret.kind != kindOption || candidate.ret.elem == nil || !candidate.ret.elem.same(*array.elem) ||
 		len(candidate.params) != 2 || !candidate.params[0].same(array) || !candidate.params[1].same(integerType(32, false)) || len(candidate.arguments) != 1 {
