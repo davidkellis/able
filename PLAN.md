@@ -246,8 +246,11 @@ Known gaps from this work:
   `FieldValue.outcomeValue()`, whose layer loop observes (awaits) the future,
   so `saved: Future i64 := get(handles, 0)!!` fails its conversion and leaves
   `saved` undefined. `fn at<T>(xs: Array T) -> T` works; `fn opt<T>(x: T) ->
-  ?T` fails. Fix: type dynamic generic calls from their declared signatures,
-  or stop outcome unwrapping from observing futures. Affects fixture 13_42 and
+  ?T` fails. The returned FieldValue arrives with `outcome=false`;
+  generic specializations are skipped by `dynamicResultMetadata`, so the
+  fix belongs where runtime generic specializations pack their result
+  (mark `?T`/`!T` results `asOutcome`). Fix: type dynamic generic calls from
+  their declared signatures, or mark outcome results there. Affects fixture 13_42 and
   TestDynamicCanonicalArray*/TestForeignError* style tests.
 
 Legacy Go compiler (`pkg/compiler`): kept for semantics only and not run as a
