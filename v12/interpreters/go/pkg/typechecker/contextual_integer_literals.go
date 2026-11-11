@@ -7,6 +7,9 @@ import "able/interpreter-go/pkg/ast"
 // explicitly suffixed source, but its inference fact carries the runtime and
 // compiler carrier selected by the valid context.
 func (c *Checker) adoptNumericLiteralContext(expr ast.Expression, actual Type, expected Type) (Type, bool) {
+	if array, isArray := expr.(*ast.ArrayLiteral); isArray && array != nil {
+		return c.adoptArrayLiteralContext(array, actual, expected)
+	}
 	literal, ok := expr.(*ast.IntegerLiteral)
 	negative := false
 	if unary, negated := expr.(*ast.UnaryExpression); negated && unary.Operator == ast.UnaryOperatorNegate {
@@ -95,4 +98,62 @@ func (c *Checker) numericLiteralContext(expected Type) Type {
 		return floating
 	}
 	return expected
+}
+
+// adoptArrayLiteralContext lets the untyped numeric elements of an array
+// literal adopt the expected element type (`take([1, 2])` with
+// `take(xs: Array i64)`). It applies only when every element either adopts it
+// or already has a type assignable to it.
+func (c *Checker) adoptArrayLiteralContext(array *ast.ArrayLiteral, actual Type, expected Type) (Type, bool) {
+	want, ok := arrayElementType(expected)
+	if !ok || want == nil || c.typeUndetermined(want) || len(array.Elements) == 0 || !c.literalCanAdopt(array, expected, true) {
+		return actual, false
+	}
+	for _, element := range array.Elements {
+		current, _ := c.infer.get(element)
+		c.adoptNumericLiteralContext(element, current, want)
+	}
+	result := ArrayType{Element: want}
+	c.infer.set(array, result)
+	return result, true
+}
+
+// literalCanAdopt reports whether expr, already checked, can take the type
+// want: an unsuffixed integer literal that fits, an array literal whose
+// elements can, or (when elementLevel) any expression already assignable.
+func (c *Checker) literalCanAdopt(expr ast.Expression, want Type, elementLevel bool) bool {
+	if array, ok := expr.(*ast.ArrayLiteral); ok && array != nil {
+		inner, ok := arrayElementType(want)
+		if !ok || inner == nil || c.typeUndetermined(inner) {
+			return false
+		}
+		for _, element := range array.Elements {
+			if element == nil || !c.literalCanAdopt(element, inner, true) {
+				return false
+			}
+		}
+		return true
+	}
+	current, known := c.infer.get(expr)
+	if !known || current == nil {
+		return false
+	}
+	literal, ok := expr.(*ast.IntegerLiteral)
+	negative := false
+	if unary, negated := expr.(*ast.UnaryExpression); negated && unary.Operator == ast.UnaryOperatorNegate {
+		literal, ok = unary.Operand.(*ast.IntegerLiteral)
+		negative = true
+	}
+	if ok && literal != nil && literal.IntegerType == nil {
+		target := normalizeSpecialType(c.numericLiteralContext(want))
+		_, floating := target.(FloatType)
+		source, isInt := current.(IntegerType)
+		if isInt && source.Literal != nil && (!negative || floating) && literalAssignableTo(source, target) {
+			switch target.(type) {
+			case IntegerType, FloatType:
+				return true
+			}
+		}
+	}
+	return elementLevel && typeAssignable(current, want)
 }

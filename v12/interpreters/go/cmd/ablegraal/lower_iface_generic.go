@@ -375,7 +375,7 @@ func genericIfaceMethod(filename string, sig *ast.FunctionSignature, structs map
 			method.ifaceSubst[key] = typ
 		}
 	}
-	definition := &ast.FunctionDefinition{ID: sig.Name, GenericParams: sig.GenericParams, WhereClause: ordinaryInterfaceWhere(sig.WhereClause, iface)}
+	definition := &ast.FunctionDefinition{ID: sig.Name, GenericParams: sig.GenericParams, WhereClause: ordinaryInterfaceWhere(sig.WhereClause, sig.GenericParams, iface)}
 	template, err := genericTemplate(filename, definition, structs, ifaces, subst)
 	if err != nil {
 		return ifaceMethod{}, err

@@ -53,7 +53,7 @@ func genericImplWhereMatches(fn *ast.FunctionDefinition, method ifaceMethod, amb
 	if method.sig != nil && fn.Body == method.sig.DefaultImpl {
 		return nil
 	}
-	where := ordinaryInterfaceWhere(fn.WhereClause, method.owner)
+	where := ordinaryInterfaceWhere(fn.WhereClause, fn.GenericParams, method.owner)
 	definition := &ast.FunctionDefinition{ID: fn.ID, GenericParams: fn.GenericParams, WhereClause: where}
 	if _, err := genericTemplate("implementation", definition, structs, ifaces, ambient); err != nil {
 		return err
@@ -64,7 +64,7 @@ func genericImplWhereMatches(fn *ast.FunctionDefinition, method ifaceMethod, amb
 	}
 	structs, ifaces, leave := enterInterfaceTypes(method.owner, structs, ifaces)
 	defer leave()
-	expected, err := methodConstraintKeys(method.sig.GenericParams, ordinaryInterfaceWhere(method.sig.WhereClause, method.owner), method.ifaceSubst, structs, ifaces, true)
+	expected, err := methodConstraintKeys(method.sig.GenericParams, ordinaryInterfaceWhere(method.sig.WhereClause, method.sig.GenericParams, method.owner), method.ifaceSubst, structs, ifaces, true)
 	if err != nil {
 		return err
 	}

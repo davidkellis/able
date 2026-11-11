@@ -201,12 +201,45 @@ func constructorWhereTarget(expr ast.TypeExpression, iface *ifaceLayout) bool {
 	return (base == name || base == "Self") && len(applied.Arguments) == arity
 }
 
-// Applied constructor obligations depend on the selected receiver and (possibly)
-// the method arguments. Defer them until that concrete method is requested.
-func ordinaryInterfaceWhere(where []*ast.WhereClauseConstraint, iface *ifaceLayout) []*ast.WhereClauseConstraint {
+// receiverWhereTarget reports whether a method where-clause constrains the
+// receiver's interface bindings: an applied constructor (`C B`) or one of the
+// interface's own type parameters (`T: Ord`) not shadowed by a method type
+// parameter. Both are known only once the receiver is.
+func receiverWhereTarget(expr ast.TypeExpression, iface *ifaceLayout, generics []*ast.GenericParameter) bool {
+	if constructorWhereTarget(expr, iface) {
+		return true
+	}
+	name, ok := typeNameOf(expr)
+	if !ok || iface == nil {
+		return false
+	}
+	if _, simple := expr.(*ast.SimpleTypeExpression); !simple {
+		return false
+	}
+	for _, parameter := range generics {
+		if parameter != nil && parameter.Name != nil && parameter.Name.Name == name {
+			return false
+		}
+	}
+	parameters := iface.typeParams
+	if iface.template != nil {
+		parameters = append(append([]string(nil), parameters...), iface.template.typeParams...)
+	}
+	for _, parameter := range parameters {
+		if parameter == name {
+			return true
+		}
+	}
+	return false
+}
+
+// Applied constructor obligations and constraints on the interface's own type
+// parameters depend on the selected receiver and (possibly) the method
+// arguments. Defer them until that concrete method is requested.
+func ordinaryInterfaceWhere(where []*ast.WhereClauseConstraint, generics []*ast.GenericParameter, iface *ifaceLayout) []*ast.WhereClauseConstraint {
 	var ordinary []*ast.WhereClauseConstraint
 	for _, clause := range where {
-		if clause == nil || !constructorWhereTarget(clause.TypeParam, iface) {
+		if clause == nil || !receiverWhereTarget(clause.TypeParam, iface, generics) {
 			ordinary = append(ordinary, clause)
 		}
 	}
@@ -218,7 +251,7 @@ func checkConstructorWhere(method ifaceMethod, bound map[string]valType, structs
 		return nil
 	}
 	for _, clause := range method.sig.WhereClause {
-		if clause == nil || !constructorWhereTarget(clause.TypeParam, method.owner) {
+		if clause == nil || !receiverWhereTarget(clause.TypeParam, method.owner, method.sig.GenericParams) {
 			continue
 		}
 		value, err := resolveTypeEnv(clause.TypeParam, structs, ifaces, bound)

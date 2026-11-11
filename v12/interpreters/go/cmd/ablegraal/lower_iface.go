@@ -215,11 +215,11 @@ func ifaceMethodFrom(filename string, sig *ast.FunctionSignature, structs map[st
 		return ifaceMethod{}, fmt.Errorf("%s:%d: this interface method is not lowered yet", filename, lineOf(sig))
 	}
 	_, constructorArity := interfaceConstructor(iface)
-	if len(sig.GenericParams) > 0 || constructorArity > 0 {
+	// A where-clause, even one that only constrains the interface's own type
+	// parameters (`fn max(self: Self) -> ?T where T: Ord`), makes the method a
+	// template checked and instantiated per call, like a generic method.
+	if len(sig.GenericParams) > 0 || constructorArity > 0 || len(sig.WhereClause) > 0 {
 		return genericIfaceMethod(filename, sig, structs, ifaces, iface, subst)
-	}
-	if len(sig.WhereClause) > 0 {
-		return ifaceMethod{}, fmt.Errorf("%s:%d: this interface method is not lowered yet", filename, lineOf(sig))
 	}
 	return resolveIfaceMethod(filename, sig, structs, ifaces, iface, subst)
 }

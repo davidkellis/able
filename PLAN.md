@@ -256,6 +256,15 @@ Known gaps from this work:
   does not implement Hash.hash"). Public impls, and private ones reached
   through a `T: Hash + Eq` generic, work.
 
+Checker gaps found during the collections pass (2026-11-10):
+- A method where-clause on the receiver's parameters is not checked when the
+  receiver is a struct literal (`Box { value: Blob {} }.show()`); a typed local
+  receiver is checked.
+- Untyped literal as an operand of arithmetic (`xs[0]!! + 5_000_000_000` with
+  `xs: Array i64`): the spec's contextual-adoption list (6.1.1) does not name
+  binary operands, the checker leaves the literal i32, and the Go runtimes
+  overflow where Graal widens. Needs a spec decision.
+
 Legacy Go compiler (`pkg/compiler`): kept for semantics only and not run as a
 full suite any more (one process needs more than 3 GiB and was OOM-killed;
 sampled failures such as the `RawStringBytesIter` adapter build error,

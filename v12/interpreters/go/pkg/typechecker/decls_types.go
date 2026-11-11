@@ -526,11 +526,19 @@ func (c *declarationCollector) convertFunctionSignature(sig *ast.FunctionSignatu
 		returnType = c.resolveTypeExpression(sig.ReturnType, scope)
 	}
 	where := c.convertWhereClause(sig.WhereClause, scope)
+	owner := "fn <signature>"
+	if sig.Name != nil {
+		owner = "fn " + sig.Name.Name
+	}
 	return FunctionType{
 		Params:     paramTypes,
 		Return:     returnType,
 		TypeParams: typeParams,
 		Where:      where,
+		// A where-clause may constrain the interface's own parameters
+		// (`fn max(self: Self) -> ?T where T: Ord`); each call checks it
+		// once the receiver's bindings are known.
+		Obligations: obligationsFromSpecs(owner, typeParams, where, sig),
 	}, nil
 }
 
