@@ -282,6 +282,15 @@ operation set; see the style guide's "Where the operations live"). Open:
   `Iterable` defaults reached only through a higher-kinded impl (fixed in the
   stdlib by giving every collection a direct `Iterable` impl).
 
+Graal after the collections cleanup (2026-11-11): compiles and runs the new
+iteration/collection API (probe program matches the Go runtime). Open:
+- Scoped generic tests (TestScopedGenericArrayHelpers and two others) exceed
+  the 30 s run timeout: each runtime scoped specialization recompiles the
+  program (~4 s now, ~2.7 s before the larger stdlib), and these tests need
+  six. Compile time grew ~50% for a trivial program; profile before the next
+  full suite.
+- The full Graal suite has not been rerun since the cleanup.
+
 Legacy Go compiler (`pkg/compiler`): kept for semantics only and not run as a
 full suite any more (one process needs more than 3 GiB and was OOM-killed;
 sampled failures such as the `RawStringBytesIter` adapter build error,

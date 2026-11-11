@@ -80,8 +80,19 @@ func implementationVisible(iface *ifaceLayout) bool {
 		}
 		return false
 	}
-	return imported(activeGlobals.home)
+	if imported(activeGlobals.home) {
+		return true
+	}
+	// Stdlib generic code (an Enumerable default in able.core.iteration) is
+	// compiled for types the program chose and needs the stdlib's own impls
+	// for them (`impl Default for Array T` in able.collections.array), which
+	// its package does not import. Those public stdlib impls count when the
+	// program's entry package reaches them. User packages keep strict scoping.
+	return programEntry != nil && programEntry != activeGlobals.home && strings.HasPrefix(want.full, "able.") && imported(programEntry)
 }
+
+// programEntry is the package whose main the program runs.
+var programEntry *pkgScope
 
 func implementationIdentity(iface *ifaceLayout) string {
 	if iface.isOpaqueProof {

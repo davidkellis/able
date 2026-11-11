@@ -7,6 +7,7 @@ func concreteInterfaceMethod(method ifaceMethod, self valType, structs map[strin
 	if method.sig == nil {
 		return method, nil
 	}
+	caller := currentTypes()
 	structs, ifaces, leave := enterInterfaceTypes(method.owner, structs, ifaces)
 	defer leave()
 	bound := interfaceSelfBindings(method.owner, self, method.ifaceSubst)
@@ -21,7 +22,7 @@ func concreteInterfaceMethod(method ifaceMethod, self valType, structs map[strin
 			}
 		}
 	}
-	if err := checkConstructorWhere(method, bound, structs, ifaces); err != nil {
+	if err := checkConstructorWhere(method, bound, structs, ifaces, caller); err != nil {
 		return ifaceMethod{}, err
 	}
 	concrete := method

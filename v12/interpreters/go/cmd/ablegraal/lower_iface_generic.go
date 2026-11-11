@@ -227,6 +227,7 @@ func methodsNamed(obj valType, name string, structs map[string]*structLayout, if
 }
 
 func matchingMethod(found []boundMethod, argTypes []valType, structs map[string]*structLayout) (boundMethod, error) {
+	found = distinctBoundMethods(found)
 	if len(found) == 1 {
 		return found[0], nil
 	}
@@ -537,6 +538,7 @@ func (w *specState) demandGenericMethod(templates []ifaceMethod, explicit []ast.
 }
 
 func bindGenericMethod(templates []ifaceMethod, explicit []ast.TypeExpression, argTypes []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType) (ifaceMethod, map[string]valType, error) {
+	templates = distinctMethodTemplates(templates)
 	if len(templates) == 1 {
 		bound, err := bindOneMethod(templates[0], explicit, argTypes, structs, ifaces, subst)
 		return templates[0], bound, err

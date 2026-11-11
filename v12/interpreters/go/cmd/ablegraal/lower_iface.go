@@ -218,7 +218,7 @@ func ifaceMethodFrom(filename string, sig *ast.FunctionSignature, structs map[st
 	// A where-clause, even one that only constrains the interface's own type
 	// parameters (`fn max(self: Self) -> ?T where T: Ord`), makes the method a
 	// template checked and instantiated per call, like a generic method.
-	if len(sig.GenericParams) > 0 || constructorArity > 0 || len(sig.WhereClause) > 0 {
+	if len(sig.GenericParams) > 0 || constructorArity > 0 || len(sig.WhereClause) > 0 || appliesOwnerToOtherArguments(sig, iface) {
 		return genericIfaceMethod(filename, sig, structs, ifaces, iface, subst)
 	}
 	return resolveIfaceMethod(filename, sig, structs, ifaces, iface, subst)

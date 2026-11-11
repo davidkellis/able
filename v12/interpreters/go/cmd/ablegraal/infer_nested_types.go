@@ -92,6 +92,9 @@ func bindNestedType(expr ast.TypeExpression, got valType, bound map[string]valTy
 			}
 		}
 		if args == nil {
+			args = implementedInterfaceArguments(name, got, structs, ifaces)
+		}
+		if args == nil {
 			return false, nil
 		}
 		if len(t.Arguments) != len(args) {

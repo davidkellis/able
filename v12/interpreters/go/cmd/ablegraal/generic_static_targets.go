@@ -1,6 +1,10 @@
 package main
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // Imported qualifiers retain their original template identity. A spelling
 // shared by an unrelated package never supplies its static functions.
@@ -140,6 +144,9 @@ func (g *gen) genericStaticTarget(owner, name string, args []ast.Expression, exp
 		candidates = append(candidates, &callableCandidate{sig: sig, params: sig.params, ret: sig.ret, arguments: actuals, patterns: shapes, generic: generic})
 	}
 	if len(candidates) == 0 {
+		if found && failure == nil {
+			failure = fmt.Errorf("%s.%s: the arguments match no candidate's parameters", owner, name)
+		}
 		return nil, found, failure
 	}
 	selected, err := g.selectCallable(candidates, name)

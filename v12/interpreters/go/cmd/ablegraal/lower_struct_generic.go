@@ -71,6 +71,7 @@ func resetCompileState() {
 	interfaceImplErrors = map[string]error{}
 	allFunctionSpecs = map[string]*fnSig{}
 	activeGlobals = nil
+	programEntry = nil
 	globalFields = nil
 	globalInitializers = nil
 	funcIfaces = map[string]valType{}

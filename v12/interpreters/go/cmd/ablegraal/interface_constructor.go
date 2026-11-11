@@ -246,7 +246,11 @@ func ordinaryInterfaceWhere(where []*ast.WhereClauseConstraint, generics []*ast.
 	return ordinary
 }
 
-func checkConstructorWhere(method ifaceMethod, bound map[string]valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) error {
+// checkConstructorWhere checks the deferred receiver clauses (`C B: Default +
+// Extend B`). Names resolve in the interface's scope; the evidence is the
+// caller's, where C was chosen (Enumerable lives in able.core.iteration, which
+// cannot see `impl Default for Vector T`), falling back to the interface's.
+func checkConstructorWhere(method ifaceMethod, bound map[string]valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, caller ...typeScope) error {
 	if method.sig == nil {
 		return nil
 	}
@@ -264,7 +268,16 @@ func checkConstructorWhere(method ifaceMethod, bound map[string]valType, structs
 				return err
 			}
 			if _, err := bindConstraintDictionaries(value, []string{class}, structs, ifaces); err != nil {
-				return err
+				if len(caller) == 0 {
+					return err
+				}
+				inner := currentTypes()
+				caller[0].activate()
+				_, callerErr := bindConstraintDictionaries(value, []string{class}, structs, ifaces)
+				inner.activate()
+				if callerErr != nil {
+					return err
+				}
 			}
 		}
 	}

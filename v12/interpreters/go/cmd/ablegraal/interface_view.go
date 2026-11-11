@@ -237,6 +237,11 @@ func emitInterfaceViewClass(name string, view interfaceView) ([]byte, error) {
 			bound := &view.layout.methodImpls[i]
 			if interfaceMethodJVM(bound.method) == interfaceMethodJVM(method) && methodDesc(bound.method.params, bound.method.ret) == methodDesc(method.params, method.ret) && bound.iface == view.iface {
 				if selected != nil {
+					// The same declaration adopted twice (a default reached
+					// through a template and its specialization) fills one slot.
+					if selected.method.sig != nil && selected.method.sig == bound.method.sig {
+						continue
+					}
 					return nil, fmt.Errorf("ambiguous interface slot %s", method.name)
 				}
 				selected = bound

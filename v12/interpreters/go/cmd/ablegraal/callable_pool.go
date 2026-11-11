@@ -131,6 +131,7 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 	if err != nil {
 		return nil, true, err
 	}
+	found = distinctBoundMethods(found)
 	if prepared != nil {
 		selected := make([]boundMethod, 0, len(found))
 		for _, method := range found {

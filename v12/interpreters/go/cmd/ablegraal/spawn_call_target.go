@@ -195,7 +195,7 @@ func (g *gen) spawnedStaticTarget(mem *ast.MemberAccessExpression, call *ast.Fun
 	}
 	for _, selectTarget := range resolve {
 		sig, found, err := selectTarget()
-		if !found || err != nil {
+		if !found || err != nil || sig == nil {
 			if err != nil {
 				return nil, found, err
 			}
