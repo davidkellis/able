@@ -96,7 +96,7 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 				continue
 			}
 			template.resolving[key] = true
-			applied, err := template.apply(value, requested...)
+			applied, err := template.apply(value, key, requested...)
 			delete(template.resolving, key)
 			if err != nil {
 				interfaceImplErrors[key] = err
@@ -111,7 +111,8 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 	return nil
 }
 
-func (template *interfaceImplTemplate) apply(value valType, requested ...*ifaceLayout) (bool, error) {
+// requestKey is implementationEligibilityKey(value) in the caller's scope.
+func (template *interfaceImplTemplate) apply(value valType, requestKey string, requested ...*ifaceLayout) (bool, error) {
 	// A closed union can admit several member views. Resolving its declared
 	// target may itself demand a member, so guard that recursive resolution.
 	if len(template.definition.GenericParams) == 0 {
@@ -121,7 +122,6 @@ func (template *interfaceImplTemplate) apply(value valType, requested ...*ifaceL
 		template.closedResolving = true
 		defer func() { template.closedResolving = false }()
 	}
-	requestKey := implementationEligibilityKey(value)
 	previous := currentTypes()
 	defer previous.activate()
 	template.types.activate()
@@ -139,6 +139,9 @@ func (template *interfaceImplTemplate) apply(value valType, requested ...*ifaceL
 	parameters := map[string]bool{}
 	for _, name := range implParameterNames(impl) {
 		parameters[name] = true
+	}
+	if structTargetCannotMatch(impl.TargetType, value, parameters, structs) {
+		return false, nil
 	}
 	bound := map[string]valType{}
 	if err := bindImplementationTarget(impl.TargetType, value, bound, parameters, structs, ifaces); err != nil {

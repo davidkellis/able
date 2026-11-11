@@ -867,9 +867,17 @@ func bindTypeExpr(t ast.TypeExpression, got valType, bound map[string]valType, i
 		return err
 	}
 	if !(got.kind == kindUnit && expected.kind == kindVoid) && !assignableType(got, expected, structs) {
-		return fmt.Errorf("argument does not match %s", expected.descriptor())
+		return argumentMismatch{expected}
 	}
 	return nil
+}
+
+// Most mismatches are discarded probes (implementation templates, overloads),
+// so the message is formatted only when someone reads it.
+type argumentMismatch struct{ expected valType }
+
+func (err argumentMismatch) Error() string {
+	return "argument does not match " + err.expected.descriptor()
 }
 
 func specBase(tmpl *fnSig) string {
