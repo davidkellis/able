@@ -4908,21 +4908,13 @@
                 {
                   "type": "SYMBOL",
                   "name": "member_access"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "lambda_expression"
                 }
               ]
             }
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "lambda_expression"
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
           }
         ]
       }
@@ -4978,21 +4970,13 @@
                 {
                   "type": "SYMBOL",
                   "name": "member_access"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "lambda_expression"
                 }
               ]
             }
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "lambda_expression"
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
           }
         ]
       }
@@ -5035,21 +5019,13 @@
                 {
                   "type": "SYMBOL",
                   "name": "member_access"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "lambda_expression"
                 }
               ]
             }
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "lambda_expression"
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
           }
         ]
       }
@@ -5137,21 +5113,13 @@
                 {
                   "type": "SYMBOL",
                   "name": "member_access"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "lambda_expression"
                 }
               ]
             }
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "lambda_expression"
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
           }
         ]
       }
@@ -5979,7 +5947,7 @@
         "members": [
           {
             "type": "SYMBOL",
-            "name": "expression_statement"
+            "name": "statement"
           },
           {
             "type": "REPEAT",
@@ -5995,7 +5963,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "expression_statement"
+                  "name": "statement"
                 }
               ]
             }

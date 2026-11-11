@@ -780,7 +780,7 @@
       "required": true,
       "types": [
         {
-          "type": "expression_statement",
+          "type": "statement",
           "named": true
         }
       ]

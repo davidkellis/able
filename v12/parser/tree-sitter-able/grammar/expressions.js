@@ -369,8 +369,10 @@ module.exports = {
         $.unwrap_suffix,
         $.propagate_suffix,
         $.member_access,
+        // A trailing lambda completes its call, which may be chained further:
+        // `xs.map { x => x * 2 }.filter { x => x > 2 }`.
+        $.lambda_expression,
       )),
-      optional($.lambda_expression),
     ),
   ),
 
@@ -387,8 +389,10 @@ module.exports = {
         $.unwrap_suffix,
         $.propagate_suffix,
         $.member_access,
+        // A trailing lambda completes its call, which may be chained further:
+        // `xs.map { x => x * 2 }.filter { x => x > 2 }`.
+        $.lambda_expression,
       )),
-      optional($.lambda_expression),
     ),
   ),
 
@@ -402,8 +406,10 @@ module.exports = {
         $.unwrap_suffix,
         $.propagate_suffix,
         $.member_access,
+        // A trailing lambda completes its call, which may be chained further:
+        // `xs.map { x => x * 2 }.filter { x => x > 2 }`.
+        $.lambda_expression,
       )),
-      optional($.lambda_expression),
     ),
   ),
 
@@ -428,8 +434,10 @@ module.exports = {
         $.unwrap_suffix,
         $.propagate_suffix,
         $.member_access,
+        // A trailing lambda completes its call, which may be chained further:
+        // `xs.map { x => x * 2 }.filter { x => x > 2 }`.
+        $.lambda_expression,
       )),
-      optional($.lambda_expression),
     ),
   ),
 
@@ -554,11 +562,13 @@ module.exports = {
     ),
   ),
 
+  // A lambda body holds the same statements as a block, so loops, `raise` and
+  // `return` work inline: `{ x => for y in x { total += y } }`.
   expression_list: $ => prec.right(seq(
-    $.expression_statement,
+    $.statement,
     repeat(seq(
       repeat1($._statement_sep),
-      $.expression_statement,
+      $.statement,
     )),
     optional(repeat1($._statement_sep)),
   )),
