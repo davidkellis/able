@@ -18,7 +18,7 @@ fn score(values: LinkedList i32) -> i64 {
     .lazy()
     .filter_map<i64>({ value => if value % 2 == 0 { (value as i64) * 3_i64 } else { nil } })
     .collect<Array i64>()
-    .reduce<i64>(0_i64, { acc, value => acc + value })
+    .fold<i64>(0_i64, { acc, value => acc + value })
 }
 
 fn main() -> void {

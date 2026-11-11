@@ -105,6 +105,30 @@ operations `fold(init, f)`, `reduce(f) -> ?T`, `find`, `any`, `all`,
 `count`, `sum`, `min`, `max`, `min_by`, `max_by`, `group_by`, `partition`,
 `join(sep)`, `collect` / `to_array` / `to_set`.
 
+**Where the operations live** (implemented 2026-11-11, all in
+`able.core.iteration`):
+
+- `Iterable` — `each`, `iterator`, `lazy()` and every operation that
+  consumes the elements: `fold`, `reduce(f) -> ?T`, `find`, `any`, `all`,
+  `count(pred)`, `min`/`max`, `min_by`/`max_by`, `group_by -> HashMap K
+  (Array T)`, `partition -> Partition T` (`matching`, `rest`), `join(sep)`,
+  `to_array`, `collect`. They are the same on collections, maps, ranges and
+  iterators (`impl Iterable T for Iterator T`).
+- `Iterator` — the lazy adapters: `map filter filter_map flat_map take drop
+  take_while drop_while zip enumerate chunks windows`.
+- `Enumerable` — the eager adapters. `map filter filter_map flat_map take
+  drop take_while drop_while` keep the collection type (`set.map(f)` is a
+  set). `enumerate`, `zip`, `chunks`, `windows` return arrays, since their
+  elements (`Indexed T`, `Pair A B`, `Array T`) need not fit the collection's
+  element bounds.
+- Each collection implements `Iterable T` directly and `Enumerable` (empty
+  impl) for the eager adapters.
+
+Refinements of the draft: there is no `to_set` (it would make the core
+depend on collections); use `seen: HashSet T := xs.collect()`. There is no
+`none(pred)`; use `!xs.any(pred)`. `sum` waits for a spec decision on
+arithmetic interfaces for primitives.
+
 **Documentation.** Every public function has a `##` comment; collection
 operations state their complexity (`## O(log n)`).
 

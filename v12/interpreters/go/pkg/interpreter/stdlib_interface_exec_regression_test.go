@@ -154,7 +154,7 @@ fn main() -> void {
   values := build(8)
   mapped := values.map<i64>({ value => (value as i64) * 3_i64 })
   filtered := mapped.filter({ value => value >= 6_i64 })
-  print(filtered.reduce<i64>(0_i64, { acc, value => acc + value }))
+  print(filtered.fold<i64>(0_i64, { acc, value => acc + value }))
 }
 `
 

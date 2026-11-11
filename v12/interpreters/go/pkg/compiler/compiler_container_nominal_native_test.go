@@ -118,7 +118,7 @@ func TestCompilerPersistentMapStaticCarrierStaysNative(t *testing.T) {
 		"import able.collections.persistent_map.*",
 		"",
 		"fn build() -> PersistentMap i32 String {",
-		"  values := PersistentMap.empty()",
+		"  values := PersistentMap.new()",
 		"  values = values.set(1, \"a\")",
 		"  values = values.set(2, \"b\")",
 		"  values",

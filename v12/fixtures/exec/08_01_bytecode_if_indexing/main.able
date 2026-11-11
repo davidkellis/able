@@ -18,12 +18,12 @@ fn main() -> void {
   m["c"] = 3
   m["b"] = 4
 
-  print(m.size())
+  print(m.len())
 
   map_sum := 0
-  m.for_each(fn(key: String, value: i32) -> void {
-    map_sum = map_sum + value
-  })
+  for entry in m {
+    map_sum = map_sum + entry.value
+  }
 
   print(map_sum)
 

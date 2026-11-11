@@ -3,11 +3,11 @@ package bench_persistent_sorted_set_i32_small
 import able.collections.persistent_sorted_set.{PersistentSortedSet}
 
 fn build(size: i32) -> PersistentSortedSet i32 {
-  values: PersistentSortedSet i32 = PersistentSortedSet.empty()
+  values: PersistentSortedSet i32 = PersistentSortedSet.new()
   i := 0
   loop {
     if i >= size { break }
-    values = values.insert(((i * 37) + 1) % (size * 3))
+    values = values.add(((i * 37) + 1) % (size * 3))
     i = i + 1
   }
   values
@@ -26,7 +26,7 @@ fn score(initial: PersistentSortedSet i32, size: i32) -> i64 {
       if values.contains(key) {
         total = total + (key as i64)
       } else {
-        values = values.insert(key)
+        values = values.add(key)
       }
       if i % 9 == 0 {
         values = values.remove((i * 17) % (size * 4))
@@ -42,7 +42,7 @@ fn score(initial: PersistentSortedSet i32, size: i32) -> i64 {
       total = total + (window.read_slot(j) as i64)
       j = j + 1
     }
-    values.for_each(fn(value: i32) -> void {
+    values.each(fn(value: i32) -> void {
       if value % 257 == 0 {
         total = total + (value as i64)
       }

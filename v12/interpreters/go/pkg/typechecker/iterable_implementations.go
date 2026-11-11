@@ -21,7 +21,9 @@ func (c *Checker) checkedIterableElement(t Type) (Type, bool, string) {
 			continue
 		}
 		if ok, detail := c.selectMostSpecificImplementationMatch(matches, iface, t); !ok {
-			return UnknownType{}, false, detail
+			if !iterationElementsAgree(matches) {
+				return UnknownType{}, false, detail
+			}
 		}
 		best := matches[0]
 		for _, candidate := range matches[1:] {
@@ -63,4 +65,16 @@ func (c *Checker) iterationImplementationMatches(subject Type, protocol string) 
 		}
 	}
 	return result
+}
+
+// iterationElementsAgree reports whether every match yields the same element
+// type, in which case the choice between them cannot change the program.
+func iterationElementsAgree(matches []implementationMatch) bool {
+	first := argumentOrUnknown(matches[0].actualArgs, 0)
+	for _, match := range matches[1:] {
+		if !typesEquivalentForSignature(first, argumentOrUnknown(match.actualArgs, 0)) {
+			return false
+		}
+	}
+	return true
 }

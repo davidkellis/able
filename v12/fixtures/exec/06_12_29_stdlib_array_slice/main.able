@@ -9,7 +9,7 @@ import able.core.errors.{IndexError}
 fn main() -> void {
   values := [10, 20, 30, 40]
 
-  values.slice(1_u64, 3_u64) match {
+  values.slice(1, 3) match {
     case part: Array i32 => {
       print(`range ${part.len()} ${part.capacity()} ${part.read_slot(0)} ${part.read_slot(1)}`)
       part.write_slot(0, 99)
@@ -19,16 +19,16 @@ fn main() -> void {
     case _: IndexError => print("range error")
   }
 
-  values.slice(2_u64, 2_u64) match {
+  values.slice(2, 2) match {
     case empty: Array i32 => print(`empty ${empty.len()} ${empty.capacity()}`),
     case _: IndexError => print("empty error")
   }
 
-  values.slice(3_u64, 2_u64) match {
+  values.slice(3, 2) match {
     case _: IndexError => print("reversed error"),
     case _: Array i32 => print("reversed value")
   }
-  values.slice(0_u64, 99_u64) match {
+  values.slice(0, 99) match {
     case _: IndexError => print("end error"),
     case _: Array i32 => print("end value")
   }

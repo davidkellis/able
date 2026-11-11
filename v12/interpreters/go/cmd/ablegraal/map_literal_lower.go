@@ -84,17 +84,20 @@ func (g *gen) scanMapLiteral(literal *ast.MapLiteral) error {
 			if err != nil {
 				return err
 			}
-			method := "for_each"
 			if template := canonicalMapTemplate(); template.specs[spreadType.class] != nil {
-				method = "raw_for_each"
+				spreadArgs, _ := g.mapValueArgs(spreadType)
+				keyExpr, _ := typeExprOf(spreadArgs[0])
+				valueExpr, _ := typeExprOf(spreadArgs[1])
+				callback := ast.NewLambdaExpression([]*ast.FunctionParameter{
+					ast.NewFunctionParameter(ast.ID("$key"), keyExpr), ast.NewFunctionParameter(ast.ID("$value"), valueExpr)},
+					ast.Block(ast.Call(helpers[1].name, ast.ID(name), ast.ID("$key"), ast.ID("$value"))), ast.Ty("void"), nil, nil, false)
+				statements = append(statements, ast.CallExpr(ast.Member(entry.Expression, "raw_for_each"), callback))
+				break
 			}
-			spreadArgs, _ := g.mapValueArgs(spreadType)
-			keyExpr, _ := typeExprOf(spreadArgs[0])
-			valueExpr, _ := typeExprOf(spreadArgs[1])
-			callback := ast.NewLambdaExpression([]*ast.FunctionParameter{
-				ast.NewFunctionParameter(ast.ID("$key"), keyExpr), ast.NewFunctionParameter(ast.ID("$value"), valueExpr)},
-				ast.Block(ast.Call(helpers[1].name, ast.ID(name), ast.ID("$key"), ast.ID("$value"))), ast.Ty("void"), nil, nil, false)
-			statements = append(statements, ast.CallExpr(ast.Member(entry.Expression, method), callback))
+			// Other maps enumerate their entries (spec 6.1.9): `for e in m`.
+			loop := ast.NewForLoop(ast.ID("$entry"), entry.Expression,
+				ast.Block(ast.Call(helpers[1].name, ast.ID(name), ast.Member(ast.ID("$entry"), "key"), ast.Member(ast.ID("$entry"), "value"))))
+			statements = append(statements, loop)
 		}
 	}
 	statements = append(statements, ast.ID(name))

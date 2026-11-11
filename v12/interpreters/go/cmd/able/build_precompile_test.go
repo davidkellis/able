@@ -80,8 +80,8 @@ func TestDiscoverPrecompilePackagesIncludesStdlibAndKernel(t *testing.T) {
 	if !containsPath(packages, "able.spec") {
 		t.Fatalf("expected able.spec in precompile package list")
 	}
-	if !containsPath(packages, "able.collections.enumerable") {
-		t.Fatalf("expected able.collections.enumerable in precompile package list")
+	if !containsPath(packages, "able.core.iteration") {
+		t.Fatalf("expected able.core.iteration in precompile package list")
 	}
 	if !containsPath(packages, "able.collections.list") {
 		t.Fatalf("expected able.collections.list in precompile package list")

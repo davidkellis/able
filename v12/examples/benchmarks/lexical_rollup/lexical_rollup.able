@@ -1,7 +1,6 @@
 package lexical_rollup
 
 import able.collections.array
-import able.collections.enumerable
 import able.fs
 import able.kernel.{Array}
 import able.os
@@ -26,6 +25,6 @@ fn main() -> void {
     .filter({ word => selected(word) })
     .map<i64>({ word => score(word) })
     .collect<Array i64>()
-  total := scores.reduce<i64>(0_i64, { acc, value => acc + value })
+  total := scores.fold<i64>(0_i64, { acc, value => acc + value })
   print(`${words.len()}:${scores.len()}:${total}`)
 }

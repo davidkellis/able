@@ -181,7 +181,14 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 		switch act := actual.(type) {
 		case NullableType:
 			return c.inferTypeArguments(exp.Inner, act.Inner, subst, node, index)
+		case UnionLiteralType:
+			// `?U` against `i32 | nil` (an `if` with a nil branch): nil is the
+			// optional's own case, so U comes from the other members.
+			return c.inferTypeArguments(exp.Inner, stripNilFromUnion(act), subst, node, index)
 		default:
+			if isNilType(actual) {
+				return nil
+			}
 			return c.inferTypeArguments(exp.Inner, actual, subst, node, index)
 		}
 	case AppliedType:

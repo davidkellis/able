@@ -458,6 +458,7 @@ func (i *Interpreter) findMethodForPackage(info typeInfo, methodName string, int
 		return nil, err
 	}
 	methodMatches = dedupeMethodMatches(methodMatches)
+	methodMatches = i.dropInheritedMethodCopies(methodMatches, methodName)
 	if len(methodMatches) > 1 {
 		explicit := make([]methodMatch, 0, len(methodMatches))
 		for _, match := range methodMatches {

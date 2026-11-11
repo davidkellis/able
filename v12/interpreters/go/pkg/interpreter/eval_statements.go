@@ -445,12 +445,21 @@ func (i *Interpreter) adaptIteratorValue(candidate runtime.Value, env *runtime.E
 	if !ok || inst == nil {
 		return nil, nil
 	}
-	nextVal, err := i.memberAccessOnValueWithOptions(inst, ast.NewIdentifier("next"), env, true)
+	// The `for` protocol uses the value's own Iterator impl. Generic code (an
+	// Iterable default in able.core.iteration) iterates values whose types it
+	// cannot name, so when its package cannot see the impl, look it up from
+	// the program's package, whose import closure produced the value.
+	lookupEnv := env
+	nextVal, err := i.memberAccessOnValueWithOptions(inst, ast.NewIdentifier("next"), lookupEnv, true)
+	if (err != nil || nextVal == nil) && env != nil {
+		lookupEnv = nil
+		nextVal, err = i.memberAccessOnValueWithOptions(inst, ast.NewIdentifier("next"), lookupEnv, true)
+	}
 	if err != nil || nextVal == nil {
 		return nil, nil
 	}
 	var closeVal runtime.Value
-	if closeCandidate, err := i.memberAccessOnValueWithOptions(inst, ast.NewIdentifier("close"), env, true); err == nil {
+	if closeCandidate, err := i.memberAccessOnValueWithOptions(inst, ast.NewIdentifier("close"), lookupEnv, true); err == nil {
 		closeVal = closeCandidate
 	}
 	step := func() (runtime.Value, bool, error) {

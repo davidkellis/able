@@ -305,7 +305,7 @@ func TestCompilerHashSetStaticCarrierStaysNative(t *testing.T) {
 		"}",
 		"",
 		"fn size_of(values: HashSet i32) -> i32 {",
-		"  values.size()",
+		"  values.len()",
 		"}",
 		"",
 	}, "\n"))

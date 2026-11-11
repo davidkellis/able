@@ -265,6 +265,23 @@ Checker gaps found during the collections pass (2026-11-10):
   binary operands, the checker leaves the literal i32, and the Go runtimes
   overflow where Graal widens. Needs a spec decision.
 
+Collections cleanup (stdlib style guide, 2026-11-11): done for collections and
+iteration (names, entries, `Popped`, `from`/`Default`, the full eager/lazy
+operation set; see the style guide's "Where the operations live"). Open:
+- No structural equality for collections: `[1, 2] == [1, 2]` is false and
+  `expect(xs).to(eq([...]))` fails. Arrays, lists, vectors, maps and sets
+  should implement `Eq`/`PartialEq` when their elements do (spec text needed).
+- `sum`: primitives implement no arithmetic interfaces and nothing implements
+  `Numeric`, so a generic `sum` cannot be written. Needs a spec decision.
+- Go runtimes: an impl method whose declared return type nests the impl's
+  type parameters (`-> (Iterator (MapEntry K V))`) fails the return upcast
+  ("does not implement interface Iterator"); TreeMap derives its iterator from
+  `each` instead.
+- Checker: an option-returning callback whose `if` has a `nil` branch used to
+  bind the inner type to `nil` (fixed); the checker does not yet type
+  `Iterable` defaults reached only through a higher-kinded impl (fixed in the
+  stdlib by giving every collection a direct `Iterable` impl).
+
 Legacy Go compiler (`pkg/compiler`): kept for semantics only and not run as a
 full suite any more (one process needs more than 3 GiB and was OOM-killed;
 sampled failures such as the `RawStringBytesIter` adapter build error,

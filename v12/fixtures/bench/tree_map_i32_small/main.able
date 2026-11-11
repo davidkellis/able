@@ -1,6 +1,7 @@
 package bench_tree_map_i32_small
 
-import able.collections.tree_map.{TreeMap, TreeEntry}
+import able.collections.tree_map.{TreeMap}
+import able.collections.map.{MapEntry}
 
 fn build(size: i32) -> TreeMap i32 i32 {
   values: TreeMap i32 i32 = TreeMap.new()
@@ -34,7 +35,7 @@ fn score(values: TreeMap i32 i32, size: i32) -> i64 {
     }
     i = i + 1
   }
-  values.each(fn(entry: TreeEntry i32 i32) -> void {
+  values.each(fn(entry: MapEntry i32 i32) -> void {
     total = total + (entry.key as i64) + (entry.value as i64)
   })
   total + (values.len() as i64)

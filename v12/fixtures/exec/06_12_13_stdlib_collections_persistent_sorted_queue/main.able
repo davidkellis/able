@@ -13,8 +13,8 @@ fn print_optional_i32(label: String, value: ?i32) -> void {
 }
 
 fn main() -> void {
-  set: PersistentSortedSet i32 = PersistentSortedSet.empty()
-  set = set.insert(2).insert(1).insert(3).insert(2)
+  set: PersistentSortedSet i32 = PersistentSortedSet.new()
+  set = set.add(2).add(1).add(3).add(2)
   print(`set_len ${set.len()}`)
   print_optional_i32("set_first", set.first())
   print_optional_i32("set_last", set.last())
@@ -29,12 +29,12 @@ fn main() -> void {
   print_optional_i32("range_first", slice.get(0))
   print_optional_i32("range_last", slice.get(1))
 
-  queue: PersistentQueue i32 = PersistentQueue.empty()
+  queue: PersistentQueue i32 = PersistentQueue.new()
   queue = queue.enqueue(10).enqueue(20).enqueue(30)
   print(`queue_len ${queue.len()}`)
   print_optional_i32("queue_peek", queue.peek())
 
-  next_queue := queue.dequeue()
+  next_queue := queue.dequeue()!!.rest
   print(`next_queue_len ${next_queue.len()}`)
   print_optional_i32("next_queue_peek", next_queue.peek())
   print_optional_i32("queue_still_peek", queue.peek())

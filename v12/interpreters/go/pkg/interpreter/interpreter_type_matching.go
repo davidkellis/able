@@ -191,13 +191,13 @@ func (i *Interpreter) matchesType(typeExpr ast.TypeExpression, value runtime.Val
 					}
 					info, ok := i.getTypeInfoForValue(value)
 					if !ok {
-						if i.compiledImplChecker != nil {
-							return false
-						}
-						return false
+						return i.implementsViaBlanketImpl(value, name)
 					}
 					okImpl, err := i.typeImplementsInterface(info, name, nil, make(map[interfaceImplCacheKey]struct{}))
 					if err == nil && okImpl {
+						return true
+					}
+					if i.implementsViaBlanketImpl(value, name) {
 						return true
 					}
 					if i.compiledImplChecker != nil {
@@ -322,10 +322,13 @@ func (i *Interpreter) matchesType(typeExpr ast.TypeExpression, value runtime.Val
 					}
 					info, ok := i.getTypeInfoForValue(value)
 					if !ok {
-						return false
+						return i.implementsViaBlanketImpl(value, baseName)
 					}
 					okImpl, err := i.typeImplementsInterface(info, baseName, t.Arguments, make(map[interfaceImplCacheKey]struct{}))
 					if err == nil && okImpl {
+						return true
+					}
+					if i.implementsViaBlanketImpl(value, baseName) {
 						return true
 					}
 					if i.compiledImplChecker != nil {

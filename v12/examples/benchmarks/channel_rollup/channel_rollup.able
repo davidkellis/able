@@ -1,7 +1,6 @@
 package channel_rollup
 
 import able.collections.array
-import able.collections.enumerable
 import able.fs
 import able.kernel.{Array, Channel}
 import able.os

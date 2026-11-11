@@ -13,12 +13,12 @@ fn main() -> void {
     "d": 4
   }
 
-  print(merged.size())
+  print(merged.len())
 
   sum := 0
-  merged.for_each(fn(_key: String, value: i32) -> void {
-    sum = sum + value
-  })
+  for entry in merged {
+    sum = sum + entry.value
+  }
 
   print(sum)
   print(merged.contains("a"))

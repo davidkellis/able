@@ -7,7 +7,7 @@ fn build(size: i32) -> TreeSet i32 {
   i := 0
   loop {
     if i >= size { break }
-    values.insert(((i * 29) + 5) % (size * 3))
+    values.add(((i * 29) + 5) % (size * 3))
     i = i + 1
   }
   values
@@ -22,7 +22,7 @@ fn score(values: TreeSet i32, size: i32) -> i64 {
     if values.contains(key) {
       total = total + (key as i64)
     } else {
-      values.insert(key)
+      values.add(key)
     }
     if i % 5 == 0 {
       values.remove((i * 11) % (size * 3))

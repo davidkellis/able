@@ -3,12 +3,12 @@ package bench_persistent_set_i32_small
 import able.collections.persistent_map.{PersistentSet}
 
 fn build(seed: i32, size: i32) -> PersistentSet i32 {
-  values: PersistentSet i32 = PersistentSet.empty()
+  values: PersistentSet i32 = PersistentSet.new()
   i := 0
   loop {
     if i >= size { break }
     key := ((i * 31) + (seed * 17) + 9) % (size * 4)
-    values = values.insert(key)
+    values = values.add(key)
     i = i + 1
   }
   values
@@ -16,7 +16,7 @@ fn build(seed: i32, size: i32) -> PersistentSet i32 {
 
 fn score(left: PersistentSet i32, right: PersistentSet i32, size: i32) -> i64 {
   merged := left.union(right)
-  values := merged.intersect(left)
+  values := merged.intersection(left)
   total: i64 = (merged.len() as i64) + (values.len() as i64)
   i := 0
   loop {
@@ -25,14 +25,14 @@ fn score(left: PersistentSet i32, right: PersistentSet i32, size: i32) -> i64 {
     if values.contains(key) {
       total = total + (key as i64)
     } else {
-      values = values.insert(key)
+      values = values.add(key)
     }
     if i % 7 == 0 {
       values = values.remove((i * 11) % (size * 4))
     }
     i = i + 1
   }
-  values.for_each(fn(value: i32) -> void { total = total + (value as i64) })
+  values.each(fn(value: i32) -> void { total = total + (value as i64) })
   total + (values.len() as i64)
 }
 

@@ -179,7 +179,7 @@ func TestCompilerConcreteEnumerableGenericMethodsStayNative(t *testing.T) {
 		"  values.push_back(3)",
 		"  mapped := values.map<i64>({ value => (value as i64) * 3_i64 })",
 		"  filtered := mapped.filter({ value => value >= 6_i64 })",
-		"  filtered.reduce<i64>(0_i64, { acc, value => acc + value })",
+		"  filtered.fold<i64>(0_i64, { acc, value => acc + value })",
 		"}",
 		"",
 	}, "\n"))
@@ -297,7 +297,7 @@ func TestCompilerConcreteEnumerableGenericMethodsExecute(t *testing.T) {
 		"  values.push_back(3)",
 		"  mapped := values.map<i64>({ value => (value as i64) * 3_i64 })",
 		"  filtered := mapped.filter({ value => value >= 6_i64 })",
-		"  filtered.reduce<i64>(0_i64, { acc, value => acc + value })",
+		"  filtered.fold<i64>(0_i64, { acc, value => acc + value })",
 		"}",
 		"",
 		"fn main() -> void {",
@@ -326,7 +326,7 @@ func TestCompilerConcreteIteratorGenericMethodsStayNative(t *testing.T) {
 		"  values.push_back(2)",
 		"  values.push_back(3)",
 		"  iter := values.lazy().map<i64>({ value => (value as i64) * 3_i64 }).filter({ value => value >= 6_i64 })",
-		"  iter.collect<Array i64>().reduce<i64>(0_i64, { acc, value => acc + value })",
+		"  iter.collect<Array i64>().fold<i64>(0_i64, { acc, value => acc + value })",
 		"}",
 		"",
 	}, "\n"))
@@ -412,7 +412,7 @@ func TestCompilerConcreteIteratorGenericMethodMatchCarriersStayNative(t *testing
 		"  values.push_back(2)",
 		"  values.push_back(3)",
 		"  iter := values.lazy().map<i64>({ value => (value as i64) * 3_i64 }).filter({ value => value >= 6_i64 })",
-		"  iter.collect<Array i64>().reduce<i64>(0_i64, { acc, value => acc + value })",
+		"  iter.collect<Array i64>().fold<i64>(0_i64, { acc, value => acc + value })",
 		"}",
 		"",
 	}, "\n"))
@@ -482,7 +482,7 @@ func TestCompilerConcreteIteratorGenericMethodsExecute(t *testing.T) {
 		"  values.push_back(1)",
 		"  values.push_back(2)",
 		"  values.push_back(3)",
-		"  print(values.lazy().map<i64>({ value => (value as i64) * 3_i64 }).filter({ value => value >= 6_i64 }).collect<Array i64>().reduce<i64>(0_i64, { acc, value => acc + value }))",
+		"  print(values.lazy().map<i64>({ value => (value as i64) * 3_i64 }).filter({ value => value >= 6_i64 }).collect<Array i64>().fold<i64>(0_i64, { acc, value => acc + value }))",
 		"}",
 		"",
 	}, "\n")
@@ -508,7 +508,7 @@ func TestCompilerConcreteIteratorGenericMethodsStayNativeWithExperimentalMonoArr
 		"  values.push_back(2)",
 		"  values.push_back(3)",
 		"  iter := values.lazy().map<i64>({ value => (value as i64) * 3_i64 }).filter({ value => value >= 6_i64 })",
-		"  iter.collect<Array i64>().reduce<i64>(0_i64, { acc, value => acc + value })",
+		"  iter.collect<Array i64>().fold<i64>(0_i64, { acc, value => acc + value })",
 		"}",
 		"",
 	}, "\n"), Options{
@@ -590,7 +590,7 @@ func TestCompilerConcreteIteratorGenericMethodsExecuteWithExperimentalMonoArrays
 		"  values.push_back(1)",
 		"  values.push_back(2)",
 		"  values.push_back(3)",
-		"  print(values.lazy().map<i64>({ value => (value as i64) * 3_i64 }).filter({ value => value >= 6_i64 }).collect<Array i64>().reduce<i64>(0_i64, { acc, value => acc + value }))",
+		"  print(values.lazy().map<i64>({ value => (value as i64) * 3_i64 }).filter({ value => value >= 6_i64 }).collect<Array i64>().fold<i64>(0_i64, { acc, value => acc + value }))",
 		"}",
 		"",
 	}, "\n")

@@ -22,7 +22,7 @@ fn seed_values() -> Array i32 {
 }
 
 fn copy_probe(values: Array i32) -> i64 {
-  values.slice(0_u64, 2_u64) match {
+  values.slice(0, 2) match {
     case batch: Array i32 => {
       batch.write_slot(0, 999)
       ((values.read_slot(0) as i64) * 1000_i64) + (batch.read_slot(0) as i64)
@@ -37,8 +37,8 @@ fn rolling_checksum(values: Array i32) -> i64 {
   round := 0
   loop {
     if round >= WINDOW_ROUNDS { break }
-    start := ((round * 29 + 7) % starts) as u64
-    end := start + (WINDOW_WIDTH as u64)
+    start := (round * 29 + 7) % starts
+    end := start + WINDOW_WIDTH
     values.slice(start, end) match {
       case batch: Array i32 => {
         weighted: i64 = 0_i64

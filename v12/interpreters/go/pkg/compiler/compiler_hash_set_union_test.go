@@ -36,7 +36,7 @@ fn main() {
   right.add("b")
   right.add("c")
   merged := left.union(right)
-  if merged.size() == 3 && merged.contains("c") {
+  if merged.len() == 3 && merged.contains("c") {
     __able_os_exit(0)
   } else {
     __able_os_exit(1)

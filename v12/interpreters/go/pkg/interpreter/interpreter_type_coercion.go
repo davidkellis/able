@@ -603,13 +603,27 @@ func (i *Interpreter) coerceToInterfaceValueForPackage(interfaceName string, val
 	}
 	info, ok := i.getTypeInfoForValue(value)
 	if !ok {
+		if blanket, ok, err := i.blanketInterfaceValue(value, ifaceDef, interfaceName, ifaceArgs); ok || err != nil {
+			return blanket, err
+		}
 		return nil, fmt.Errorf("Value does not implement interface %s", interfaceName)
 	}
 	okImpl, err := i.typeImplementsInterfaceForPackage(info, interfaceName, ifaceArgs, make(map[interfaceImplCacheKey]struct{}), packageName)
 	if err != nil {
 		return nil, err
 	}
+	if !okImpl && packageName != i.currentPackage {
+		// Generic library code upcasts values whose impls its own package
+		// cannot see; the impl visible where the program bound the type
+		// applies (see resolveMethodCallableFromPool).
+		if okProgram, errProgram := i.typeImplementsInterfaceForPackage(info, interfaceName, ifaceArgs, make(map[interfaceImplCacheKey]struct{}), i.currentPackage); errProgram == nil && okProgram {
+			okImpl, packageName = true, i.currentPackage
+		}
+	}
 	if !okImpl {
+		if blanket, ok, err := i.blanketInterfaceValue(value, ifaceDef, interfaceName, ifaceArgs); ok || err != nil {
+			return blanket, err
+		}
 		typeDesc := typeInfoToString(info)
 		if typeDesc == "<unknown>" {
 			typeDesc = info.name

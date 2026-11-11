@@ -6,7 +6,7 @@ import able.collections.hash_map.{HashMap}
 fn show_match(label: String, value: ?Match) -> void {
   value match {
     case nil => print(`${label} nil`),
-    case found: Match => print(`${label} ${found.matched} ${found.span.start}-${found.span.end} groups=${found.groups.len()} named=${found.named_groups.size()}`)
+    case found: Match => print(`${label} ${found.matched} ${found.span.start}-${found.span.end} groups=${found.groups.len()} named=${found.named_groups.len()}`)
   }
 }
 

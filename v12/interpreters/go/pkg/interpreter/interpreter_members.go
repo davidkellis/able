@@ -543,6 +543,11 @@ func (i *Interpreter) structInstanceMember(inst *runtime.StructInstanceValue, me
 			if val, ok := structNamedFieldValue(inst, ident.Name); ok {
 				return val, nil
 			}
+			if method, ok, err := i.blanketInterfaceMethod(inst, ident.Name); err != nil {
+				return nil, err
+			} else if ok {
+				return bindResolvedMethodValue(inst, method, ident.Name)
+			}
 		} else {
 			if val, ok := structNamedFieldValue(inst, ident.Name); ok {
 				return val, nil
@@ -551,6 +556,11 @@ func (i *Interpreter) structInstanceMember(inst *runtime.StructInstanceValue, me
 				return nil, err
 			} else if bound != nil {
 				return bound, nil
+			}
+			if method, ok, err := i.blanketInterfaceMethod(inst, ident.Name); err != nil {
+				return nil, err
+			} else if ok {
+				return bindResolvedMethodValue(inst, method, ident.Name)
 			}
 		}
 		return nil, fmt.Errorf("No field or method named '%s'", ident.Name)
@@ -636,6 +646,11 @@ func (i *Interpreter) iteratorMember(iter *runtime.IteratorValue, member ast.Exp
 	default:
 		ifaceDef := i.interfaces["Iterator"]
 		if method, ok, err := i.iteratorInterfaceMethodValue(ifaceDef, ident.Name); err != nil {
+			return nil, err
+		} else if ok {
+			return bindResolvedMethodValue(iter, method, ident.Name)
+		}
+		if method, ok, err := i.blanketInterfaceMethod(iter, ident.Name); err != nil {
 			return nil, err
 		} else if ok {
 			return bindResolvedMethodValue(iter, method, ident.Name)

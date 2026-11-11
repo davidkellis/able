@@ -33,7 +33,7 @@ fn main() -> void {
   print(`list2_removed ${removed}`)
   print(`list2_len ${list2.len()}`)
   list2_sum := 0
-  list2.for_each(fn(value: i32) -> void { list2_sum = list2_sum + value })
+  list2.each(fn(value: i32) -> void { list2_sum = list2_sum + value })
   print(`list2_sum ${list2_sum}`)
 
   values: Array i32 = Array.new()

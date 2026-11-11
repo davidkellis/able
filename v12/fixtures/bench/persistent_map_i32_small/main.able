@@ -9,7 +9,7 @@ fn build(size: i32) -> PersistentMap i32 i32 {
   loop {
     if i >= size { break }
     key := ((i * 23) + 7) % (size * 3)
-    builder.insert(key, (i * 7) - 13)
+    builder.set(key, (i * 7) - 13)
     i = i + 1
   }
   builder.finish()
@@ -39,7 +39,7 @@ fn score(initial: PersistentMap i32 i32, size: i32) -> i64 {
       }
       i = i + 1
     }
-    values.for_each(fn(entry: MapEntry i32 i32) -> void {
+    values.each(fn(entry: MapEntry i32 i32) -> void {
       total = total + (entry.value as i64)
     })
     round = round + 1

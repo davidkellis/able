@@ -3,7 +3,7 @@ package bench_list_i32_small
 import able.collections.list.{List}
 
 fn build(size: i32) -> List i32 {
-  values: List i32 = List.empty()
+  values: List i32 = List.new()
   i := 0
   loop {
     if i >= size { break }

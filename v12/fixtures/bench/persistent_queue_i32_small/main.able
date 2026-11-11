@@ -3,7 +3,7 @@ package bench_persistent_queue_i32_small
 import able.collections.persistent_queue.{PersistentQueue}
 
 fn build(size: i32) -> PersistentQueue i32 {
-  values: PersistentQueue i32 = PersistentQueue.empty()
+  values: PersistentQueue i32 = PersistentQueue.new()
   i := 0
   loop {
     if i >= size { break }

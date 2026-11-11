@@ -476,6 +476,19 @@ func (i *Interpreter) resolveMethodFromPool(env *runtime.Environment, funcName s
 }
 
 func (i *Interpreter) resolveMethodCallableFromPool(env *runtime.Environment, funcName string, receiver runtime.Value, ifaceFilter string) (runtime.Value, bool, error) {
+	callable, found, err := i.resolveMethodCallableFromPoolIn(env, funcName, receiver, ifaceFilter)
+	if err == nil && !found && env != nil && i.currentPackage != "" && i.packageNameForEnvironment(env) != i.currentPackage {
+		// Generic library code (an Iterable default in able.core.iteration)
+		// calls methods on values whose types its own package cannot see. The
+		// method is the one visible where the program bound those types: look
+		// it up from the program's package, as host-scope calls already do
+		// after initialization.
+		return i.resolveMethodCallableFromPoolIn(nil, funcName, receiver, ifaceFilter)
+	}
+	return callable, found, err
+}
+
+func (i *Interpreter) resolveMethodCallableFromPoolIn(env *runtime.Environment, funcName string, receiver runtime.Value, ifaceFilter string) (runtime.Value, bool, error) {
 	packageName := i.packageNameForEnvironment(env)
 	acc := methodResolutionAccumulator{}
 	cacheReceiver, cacheableReceiver := boundMethodReceiverKey(receiver)

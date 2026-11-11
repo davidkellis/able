@@ -14,12 +14,12 @@ fn print_optional_i32(label: String, value: ?i32) -> void {
 
 fn main() -> void {
   bits := BitSet.new()
-  bits.set(1)
-  bits.set(3)
-  bits.set(65)
+  bits.add(1)
+  bits.add(3)
+  bits.add(65)
   bits.flip(3)
   bits.flip(4)
-  bits.reset(65)
+  bits.remove(65)
 
   print(`bits_contains_1 ${bits.contains(1)}`)
   print(`bits_contains_3 ${bits.contains(3)}`)

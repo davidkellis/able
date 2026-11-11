@@ -43,7 +43,7 @@ fn score(values: Array i32) -> i64 {
     }
     round = round + 1
   }
-  seq.tail().head() match {
+  seq.tail().first() match {
     case nil => total,
     case value: i32 => total + (value as i64)
   }

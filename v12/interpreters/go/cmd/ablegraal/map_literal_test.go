@@ -60,7 +60,8 @@ func TestMixedArrayLiteralRetainsVariantTypes(t *testing.T) {
 
 func TestMapLiteralInterfaceContextAndCustomEnumeration(t *testing.T) {
 	source := `import able.collections.hash_map.{HashMap::CanonicalMap}
-import able.collections.map.{Map}
+import able.collections.map.{Map,MapEntry}
+import able.core.iteration.{Iterable}
 struct HashMap {marker:i32}
 struct Source {data:CanonicalMap String i64}
 impl Map String i64 for Source {
@@ -68,10 +69,12 @@ impl Map String i64 for Source {
  fn set(self:Self,key:String,value:i64)->void {self.data.raw_set(key,value)}
  fn remove(self:Self,key:String)->?i64 {self.data.raw_remove(key)}
  fn contains(self:Self,key:String)->bool {self.data.raw_contains(key)}
- fn size(self:Self)->i32 {self.data.raw_size()}
+ fn len(self:Self)->i32 {self.data.raw_size()}
 }
 
-methods Source {fn for_each(self:Self,visit:(String,i64)->void)->void {self.data.raw_for_each(visit)}}
+impl Iterable (MapEntry String i64) for Source {
+ fn each(self:Self,visit:MapEntry String i64->void)->void {self.data.raw_for_each(fn(key:String,value:i64)->void {visit(MapEntry {key:key,value:value})})}
+}
 fn main() {
  view:Map String u8:=#{"byte":255};print(view.get("byte"))
  empty:Map String u8:=#{};empty.set("byte",254);print(empty.get("byte"))

@@ -91,13 +91,20 @@ func (vm *bytecodeVM) tryAdaptForLoopIteratorFrame(candidate runtime.Value) (for
 		if it == nil {
 			return forLoopIterator{}, false, nil
 		}
-		nextVal, err := vm.interp.memberAccessOnValueWithOptions(it, ast.NewIdentifier("next"), vm.env, true)
+		// As in adaptIteratorValue: the value's own Iterator impl, looked up
+		// from the program's package when generic code cannot see it.
+		lookupEnv := vm.env
+		nextVal, err := vm.interp.memberAccessOnValueWithOptions(it, ast.NewIdentifier("next"), lookupEnv, true)
+		if (err != nil || nextVal == nil) && lookupEnv != nil {
+			lookupEnv = nil
+			nextVal, err = vm.interp.memberAccessOnValueWithOptions(it, ast.NewIdentifier("next"), lookupEnv, true)
+		}
 		if err != nil || nextVal == nil {
 			return forLoopIterator{}, false, nil
 		}
 		frame := forLoopIterator{}
 		vm.configureForLoopIteratorNext(&frame, nextVal)
-		if closeVal, err := vm.interp.memberAccessOnValueWithOptions(it, ast.NewIdentifier("close"), vm.env, true); err == nil {
+		if closeVal, err := vm.interp.memberAccessOnValueWithOptions(it, ast.NewIdentifier("close"), lookupEnv, true); err == nil {
 			frame.closeCallable = closeVal
 		}
 		return frame, true, nil

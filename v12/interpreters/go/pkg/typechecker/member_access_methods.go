@@ -333,6 +333,7 @@ func (c *Checker) lookupMethodInImplementations(object Type, name string, allow 
 	if len(candidates) == 0 {
 		return FunctionType{}, -1, false, bestDetail
 	}
+	candidates = c.dropInheritedImplementationCopies(candidates, name)
 	if len(candidates) == 1 {
 		cand := candidates[0]
 		c.lastMethodSelection = methodSelectionForImplementation(cand.match.spec)

@@ -320,7 +320,7 @@ func TestCompilerGenericIteratorRuntimeAdapterDispatchBuilds(t *testing.T) {
 		"package demo",
 		"",
 		"import able.collections.array",
-		"import able.collections.enumerable",
+		"import able.core.iteration",
 		"import able.kernel.{Array}",
 		"",
 		"fn main() -> void {",
@@ -602,7 +602,7 @@ func testCompilerTypedArrayDefaultMethodsKeepConcreteReceiver(
 	result := compileAndBuildCanonicalStdlibSource(t, "ablec-canonical-array-default-", strings.Join([]string{
 		"package demo",
 		"",
-		"import able.collections.enumerable.{Enumerable}",
+		"import able.core.iteration.{Enumerable}",
 		"",
 		"fn main() -> void {",
 		"  values: Array " + ableType + " := Array.new()",

@@ -19,7 +19,7 @@ fn score(values: LinkedList i32) -> i64 {
     .map<i64>({ value => (value as i64) * 3_i64 })
     .filter({ value => value >= 1500_i64 })
     .collect<Array i64>()
-    .reduce<i64>(0_i64, { acc, value => acc + value })
+    .fold<i64>(0_i64, { acc, value => acc + value })
 }
 
 fn main() -> void {

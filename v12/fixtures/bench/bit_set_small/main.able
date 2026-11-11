@@ -7,7 +7,7 @@ fn build(limit: i32) -> BitSet {
   i := 0
   loop {
     if i >= limit { break }
-    values.set(((i * 17) + 9) % (limit * 4))
+    values.add(((i * 17) + 9) % (limit * 4))
     i = i + 1
   }
   values
@@ -23,10 +23,10 @@ fn score(values: BitSet, ops: i32) -> i64 {
       total = total + (bit as i64)
       values.flip(bit)
     } else {
-      values.set(bit)
+      values.add(bit)
     }
     if i % 11 == 0 {
-      values.reset(bit // 2)
+      values.remove(bit // 2)
     }
     i = i + 1
   }

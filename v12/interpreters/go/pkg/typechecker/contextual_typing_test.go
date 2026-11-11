@@ -111,3 +111,41 @@ impl Walk Blob for Blobs { fn first_item(self: Self) -> Blob { self.x } }
 		})
 	}
 }
+
+// A callback returning an optional through an `if` with a nil branch binds the
+// optional's inner type parameter from the non-nil branch (`filter_map`).
+func TestOptionalCallbackInfersFromNonNilBranch(t *testing.T) {
+	for _, tc := range []struct{ name, body, want string }{
+		{"value_first", "fn g() -> i32 { fm { x => if x > 2 { x } else { nil } } }", ""},
+		{"nil_first", "fn g() -> i32 { fm { x => if x > 2 { nil } else { x } } }", ""},
+		{"mismatch", "fn g() -> String { fm { x => if x > 2 { nil } else { x } } }", "expected String?"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p, err := parser.NewModuleParser()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer p.Close()
+			module, err := p.ParseModule([]byte("fn fm<U>(f: i32 -> ?U) -> U { f(1)!! }\n" + tc.body + "\n"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			diags, err := New().CheckModule(module)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tc.want == "" {
+				if len(diags) != 0 {
+					t.Fatalf("unexpected diagnostics: %v", diags)
+				}
+				return
+			}
+			for _, diag := range diags {
+				if strings.Contains(diag.Message, tc.want) {
+					return
+				}
+			}
+			t.Fatalf("expected %q, got %v", tc.want, diags)
+		})
+	}
+}

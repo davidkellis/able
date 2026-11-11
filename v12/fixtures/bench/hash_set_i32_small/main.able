@@ -31,7 +31,7 @@ fn score(values: HashSet i32, size: i32) -> i64 {
     i = i + 1
   }
   values.each({ value => total = total + (value as i64) })
-  total + (values.size() as i64)
+  total + (values.len() as i64)
 }
 
 fn main() -> void {

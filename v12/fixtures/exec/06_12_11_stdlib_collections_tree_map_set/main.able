@@ -1,6 +1,7 @@
 package exec_06_12_11_stdlib_collections_tree_map_set
 
-import able.collections.tree_map.{TreeMap, TreeEntry}
+import able.collections.tree_map.{TreeMap}
+import able.collections.map.{MapEntry}
 import able.collections.tree_set.{TreeSet}
 
 ## Semantics: ordered map/set helpers compile through stdlib tree collection impls.
@@ -12,10 +13,10 @@ fn print_optional_i32(label: String, value: ?i32) -> void {
   }
 }
 
-fn print_optional_entry(label: String, value: ?TreeEntry String i32) -> void {
+fn print_optional_entry(label: String, value: ?MapEntry String i32) -> void {
   value match {
     case nil => print(`${label} nil`),
-    case entry: TreeEntry String i32 => print(`${label} ${entry.key}:${entry.value}`)
+    case entry: MapEntry String i32 => print(`${label} ${entry.key}:${entry.value}`)
   }
 }
 
@@ -42,10 +43,10 @@ fn main() -> void {
   print(`map_contains_beta ${map.contains("beta")}`)
 
   set: TreeSet i32 = TreeSet.new()
-  print(`set_insert_2_first ${set.insert(2)}`)
-  print(`set_insert_1 ${set.insert(1)}`)
-  print(`set_insert_2_second ${set.insert(2)}`)
-  print(`set_insert_3 ${set.insert(3)}`)
+  print(`set_insert_2_first ${set.add(2)}`)
+  print(`set_insert_1 ${set.add(1)}`)
+  print(`set_insert_2_second ${set.add(2)}`)
+  print(`set_insert_3 ${set.add(3)}`)
   print(`set_len ${set.len()}`)
   print(`set_contains_1 ${set.contains(1)}`)
   print_optional_set_i32("set_first", set.first())

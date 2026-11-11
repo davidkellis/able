@@ -4,7 +4,7 @@ import able.collections.hash_map.*
 import able.collections.map.*
 
 fn build(size: i32) -> HashMap i32 i32 {
-  values: HashMap i32 i32 = HashMap.with_capacity(size)
+  values: HashMap i32 i32 := HashMap.with_capacity(size)
   i := 0
   loop {
     if i >= size { break }

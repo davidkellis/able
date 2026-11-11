@@ -2348,7 +2348,7 @@ Implementation note: these helpers live in the Able stdlib built atop the kernel
 | `pop()` | `fn pop(self: Self) -> ?T` | Removes and returns the last element, or `nil` if empty. |
 | `get(index)` | `fn get(self: Self, index: u64) -> ?T` | Returns the element at `index` or `nil` if out of bounds. |
 | `set(index, value)` | `fn set(self: Self, index: u64, value: T) -> !void` | Writes to `index` and returns actual `void`, regardless of the stored value; returns `IndexError` (implements `Error`) when out of bounds. |
-| `slice(start, end)` | `fn slice(self: Self, start: u64, end: u64) -> !Array T` | Returns an independently-backed shallow copy of `[start, end)`. Bounds require `start <= end <= size()`; invalid bounds return `IndexError`; result capacity exactly equals its length. |
+| `slice(start, end)` | `fn slice(self: Self, start: i32, end: i32) -> !Array T` | Returns an independently-backed shallow copy of `[start, end)`. Bounds require `0 <= start <= end <= len()`; invalid bounds return `IndexError`; result capacity exactly equals its length. |
 | `clear()` | `fn clear(self: Self) -> void` | Removes all elements (capacity may be retained). |
 
 Out-of-range `set` returns an `IndexError` value; `get` returns `nil`, and
@@ -2592,7 +2592,7 @@ Concise syntax for inline function bodies.
 -   **`[LambdaParameterList]`**: Comma-separated identifiers, optional types (`ident: Type`). No parentheses used. Zero parameters represented by empty list before `=>`.
 -   **`[-> ReturnType]`**: Optional return type.
 -   **`=>`**: Separator.
--   **`ExpressionList`**: One or more expressions separated by `;` or newlines. The value of the last expression is returned.
+-   **`ExpressionList`**: One or more statements separated by `;` or newlines, as in a block: expressions, declarations, loops, `return`, `raise`. The value of the last expression is returned.
 
 ##### Examples
 ```able
@@ -2600,6 +2600,11 @@ increment = { x => x + 1 }
 adder = { x: i32, y: i32 => x + y }
 get_zero = { => 0 }
 complex_lambda = { x, y => temp = x + y; temp * temp }
+sum_all = { xs: Array i32 =>
+  total := 0
+  for x in xs { total = total + x }
+  total
+}
 ```
 
 An unannotated lambda stored in a local binding is monomorphic, whether the
@@ -2677,10 +2682,11 @@ Function ( [OtherArgs] ) LambdaExpr
 Function LambdaExpr ## If lambda is only argument
 ```
 
-If the last argument is a lambda, it can follow the closing parenthesis. If it's the *only* argument, parentheses can be omitted.
+If the last argument is a lambda, it can follow the closing parenthesis. If it's the *only* argument, parentheses can be omitted. The call is complete after the lambda and can be chained like any other call.
 ```able
-items.reduce(0) { acc, x => acc + x }
+items.fold(0) { acc, x => acc + x }
 items.map { item => item.process() }
+items.lazy().filter { x => x > 0 }.map { x => x * 2 }.to_array()
 ```
 
 #### 7.4.3. Method Call Syntax
@@ -5205,12 +5211,19 @@ struct IteratorEnd;
 interface Iterator T for Self {
   fn next(self: Self) -> T | IteratorEnd;
   fn close(self: Self) -> void {}
-  fn collect<C>(self: Self) -> C where C: Default + Extend T { ... }
 }
 
 interface Iterable T for Self {
   fn each(self: Self, visit: T -> void) -> void { ... }
   fn iterator(self: Self) -> (Iterator T) { ... }
+  fn lazy(self: Self) -> (Iterator T) { self.iterator() }
+  fn fold<B>(self: Self, initial: B, f: (B, T) -> B) -> B { ... }
+  fn collect<C>(self: Self) -> C where C: Default + Extend T { ... }
+}
+
+## Every iterator is iterable over its remaining elements.
+impl Iterable T for Iterator T {
+  fn iterator(self: Self) -> (Iterator T) { self }
 }
 
 interface Extend T for Self {
@@ -5218,8 +5231,7 @@ interface Extend T for Self {
 }
 ```
 
-Lazy adapters live on `Iterator` (not `Iterable`) and return new iterators; `collect`
-is an eager helper on `Iterator` for materializing results:
+Lazy adapters live on `Iterator` (not `Iterable`) and return new iterators:
 
 ```able
 interface Iterator T for Self {
@@ -5234,8 +5246,6 @@ Eager, type-preserving transforms live on `Enumerable` (HKT), using `Default` + 
 
 ```able
 interface Enumerable A for C _ : Iterable A {
-  fn lazy(self: C A) -> (Iterator A) { self.iterator() }
-
   fn map<B>(self: C A, f: A -> B) -> C B
     where C B: Default + Extend B { ... }
 }
@@ -5243,7 +5253,7 @@ interface Enumerable A for C _ : Iterable A {
 
 -   `for element in collection { ... }`, `collection.each(...)`, and generator-based helpers rely on `Iterable` (see “Core Iteration Protocol” below for default bodies).
 -   Implementers may override `each` or `iterator` (or both) for efficiency. At least one must be supplied; the companion default derives the other.
--   `collect` relies on `Default` + `Extend` to build an accumulator and is provided as a default method on `Iterator`.
+-   Operations that consume the elements (`fold`, `collect`, and the stdlib's other terminal operations) are default methods on `Iterable`, so they are the same on collections, ranges and iterators. `collect` relies on `Default` + `Extend` to build an accumulator.
 -   Collections implement `Enumerable` for eager, type-preserving transforms; call `collection.lazy()` (or `collection.iterator()`) to opt into lazy adapters.
 -   `close()` is the public iterator lifecycle operation. Its default is an
     idempotent no-op. Resource-owning implementations override it; after a
@@ -5445,9 +5455,6 @@ interface Iterator T for SelfType {
 
   ## Lazy adapter example (returns a new iterator).
   fn map<U>(self: Self, f: T -> U) -> Iterator U { ... }
-
-  ## Collects values into an accumulator defined by Default + Extend.
-  fn collect<C>(self: Self) -> C where C: Default + Extend T { ... }
 }
 
 ## Interface for types that can produce an iterator over elements of type T.
@@ -5480,6 +5487,9 @@ interface Iterable T for SelfType {
   fn iterator(self: Self) -> (Iterator T) {
     Iterator { gen => self.each(gen.yield) }
   }
+
+  ## Collects values into an accumulator defined by Default + Extend.
+  fn collect<C>(self: Self) -> C where C: Default + Extend T { ... }
 }
 ```
 
@@ -5487,8 +5497,6 @@ Eager, type-preserving transforms live on `Enumerable` (HKT):
 
 ```able
 interface Enumerable A for C _ : Iterable A {
-  fn lazy(self: C A) -> (Iterator A) { self.iterator() }
-
   fn map<B>(self: C A, f: A -> B) -> C B
     where C B: Default + Extend B {
     acc: C B = C.default()

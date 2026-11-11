@@ -38,7 +38,7 @@ fn print_optional_string(label: String, value: ?String) -> void {
 }
 
 fn main() -> void {
-  map: PersistentMap String i32 = PersistentMap.empty()
+  map: PersistentMap String i32 = PersistentMap.new()
   map = map.set("a", 1)
   map = map.set("b", 2)
   print(`map_len ${map.len()}`)
@@ -55,7 +55,7 @@ fn main() -> void {
 
   key1 := BadKey { label: "x" }
   key2 := BadKey { label: "y" }
-  coll: PersistentMap BadKey String = PersistentMap.empty()
+  coll: PersistentMap BadKey String = PersistentMap.new()
   coll = coll.set(key1, "first")
   coll = coll.set(key2, "second")
   print_optional_string("coll_x", coll.get(key1))
@@ -66,15 +66,15 @@ fn main() -> void {
   print_optional_string("coll2_y", coll2.get(key2))
 
   map_builder := PersistentMapBuilder.new<String, i32>()
-  map_builder.insert("x", 10)
-  map_builder.insert("y", 20)
+  map_builder.set("x", 10)
+  map_builder.set("y", 20)
   built_map := map_builder.finish()
   print(`built_map_len ${built_map.len()}`)
   print_optional_i32("built_map_y", built_map.get("y"))
 
-  set: PersistentSet i32 = PersistentSet.empty()
-  set = set.insert(1)
-  set = set.insert(2)
+  set: PersistentSet i32 = PersistentSet.new()
+  set = set.add(1)
+  set = set.add(2)
   print(`set_len ${set.len()}`)
   print(`set_contains_1 ${set.contains(1)}`)
 
@@ -82,10 +82,10 @@ fn main() -> void {
   print(`trimmed_contains_1 ${trimmed.contains(1)}`)
   print(`set_still_contains_1 ${set.contains(1)}`)
 
-  left: PersistentSet i32 = PersistentSet.empty().insert(1).insert(2)
-  right: PersistentSet i32 = PersistentSet.empty().insert(2).insert(3)
+  left: PersistentSet i32 = PersistentSet.new().add(1).add(2)
+  right: PersistentSet i32 = PersistentSet.new().add(2).add(3)
   union_set := left.union(right)
-  intersection := left.intersect(right)
+  intersection := left.intersection(right)
   print(`union_len ${union_set.len()}`)
   print(`union_contains_3 ${union_set.contains(3)}`)
   print(`intersection_len ${intersection.len()}`)
