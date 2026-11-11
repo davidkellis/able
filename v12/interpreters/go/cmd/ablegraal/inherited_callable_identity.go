@@ -17,7 +17,9 @@ func sameBoundCallableTarget(left, right *callableCandidate) bool {
 	}
 	// One default reached through two impls carries each impl's dictionary on
 	// the receiver; both supply the same base methods, so only the types count.
-	same := func(a, b valType) bool { return a.same(b) && (sameDefault || dictionarySpecKey(a) == dictionarySpecKey(b)) }
+	same := func(a, b valType) bool {
+		return a.same(b) && (sameDefault || dictionarySpecKey(a) == dictionarySpecKey(b))
+	}
 	if !same(left.ret, right.ret) {
 		return false
 	}
