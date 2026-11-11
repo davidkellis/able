@@ -5,6 +5,7 @@ import (
 
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/runtime"
+	"able/interpreter-go/pkg/typechecker"
 )
 
 // MainOutcome applies spec §15.3 to the result of calling main: it returns the
@@ -81,4 +82,24 @@ func mainExitCode(value runtime.Value) (int, bool) {
 		return int(n), ok
 	}
 	return 0, false
+}
+
+// MainResult is main's result as MainOutcome should see it: nil when main's
+// declaration discards it.
+func MainResult(main runtime.Value, result runtime.Value) runtime.Value {
+	var def *ast.FunctionDefinition
+	switch fn := main.(type) {
+	case *runtime.FunctionValue:
+		def, _ = fn.Declaration.(*ast.FunctionDefinition)
+	case *runtime.FunctionOverloadValue:
+		if len(fn.Overloads) == 1 && fn.Overloads[0] != nil {
+			def, _ = fn.Overloads[0].Declaration.(*ast.FunctionDefinition)
+		}
+	default:
+		return result
+	}
+	if !typechecker.MainDeclaresResult(def) {
+		return nil
+	}
+	return result
 }

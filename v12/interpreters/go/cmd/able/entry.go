@@ -305,7 +305,7 @@ func executeEntry(entry string, manifest *driver.Manifest, lock *driver.Lockfile
 		interp.ResetBytecodeStats()
 	}
 	result, err := interp.CallFunction(mainValue, nil)
-	code, message := interp.MainOutcome(result, err)
+	code, message := interp.MainOutcome(interpreter.MainResult(mainValue, result), err)
 	if message != "" {
 		fmt.Fprintln(os.Stderr, message)
 	}

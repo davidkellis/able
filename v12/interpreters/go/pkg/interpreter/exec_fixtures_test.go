@@ -276,7 +276,7 @@ func runExecFixture(t *testing.T, dir string, execMode testExecMode) {
 		} else if err != nil {
 			runtimeErr = err
 			exitCode, _ = interp.MainOutcome(nil, err)
-		} else if code, message := interp.MainOutcome(result, nil); code != 0 || message != "" {
+		} else if code, message := interp.MainOutcome(MainResult(mainValue, result), nil); code != 0 || message != "" {
 			// main returned an exit code or an Error (spec §15.3).
 			exitCode, mainMessage, exitSignaled = code, message, true
 		}

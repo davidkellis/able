@@ -5692,7 +5692,9 @@ Able programs may define one or more executables via `main` functions located in
 -   `main` takes no parameters. Its return type is `T` or `!T`, where `T` is
     `void` or `i32`: `fn main() -> void`, `fn main() -> i32`,
     `fn main() -> !void`, or `fn main() -> !i32`. Any other return type is a
-    compile-time error.
+    compile-time error. An omitted return type means `void`: the value of the
+    body's last expression is discarded, so `fn main() { count_items() }`
+    exits 0 whatever `count_items` returns.
 -   Command-line arguments are accessed at runtime via `os.args()`.
 
 ### 15.3. Exit Behavior

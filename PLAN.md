@@ -250,13 +250,21 @@ Known gaps from this work:
   where runtime generic specializations pack their result (mark `?T`/`!T`
   results `asOutcome`). Array `get` is a kernel method again (no stdlib
   wrapper), so fixture 13_42 no longer hits this.
+- Graal (pre-existing): a `private impl Hash`/`Eq` for a key type satisfies
+  `HashMap K V`'s bound in its own package at compile time, but the kernel's
+  hash dispatch cannot see the private impl at run time ("HashMap key type Key
+  does not implement Hash.hash"). Public impls, and private ones reached
+  through a `T: Hash + Eq` generic, work.
 
 Legacy Go compiler (`pkg/compiler`): kept for semantics only and not run as a
 full suite any more (one process needs more than 3 GiB and was OOM-killed;
 sampled failures such as the `RawStringBytesIter` adapter build error,
 `IndexMut` bare return and the mono-array matrix test also fail before this
 session's work). Known gaps: `ExitStatus` is not consulted without an
-interpreter, and rescuing a standard error by type pattern does not work.
+interpreter, and rescuing a standard error by type pattern does not work;
+the compiler exec fixtures `15_03_main_returns_code`, `15_03_main_exit_codes`,
+`15_03_raised_exit_status` and `15_03_exit_status_return_value` fail for these
+reasons.
 Run only the compiler tests that touch a change.
 
 Phases:

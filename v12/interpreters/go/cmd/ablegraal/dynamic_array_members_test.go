@@ -67,7 +67,7 @@ func TestDynamicArrayTaskPreparation(t *testing.T) {
 
 func TestDynamicArrayNativeScope(t *testing.T) {
 	runDynamicArrayTests(t, []dynamicArrayTest{
-		{"unimported", "", "", `do{a.first()}rescue{case _:Error=>print("first needs import")};do{a.push_all([9_i64])}rescue{case _:Error=>print("push_all needs import")};print(a.size())`, "first needs import\npush_all needs import\n1\n"},
+		{"unimported", "", "", `print(a.first()or{0_i64});do{a.push_all([9_i64])}rescue{case _:Error=>print("push_all needs import")};print(a.size())`, "7\npush_all needs import\n1\n"},
 		{"nominal", "", `struct Array F{size:F};fn make(){Array{size:fn()->String{"field"}}}`, `print(a.size())`, "field\n"},
 		{"narrow", "", `fn make()->Array u8{[]}`, `a.push(2);print((a.pop()or{e=>raise e})match{case _:u8=>true,case _=>false});do{a.push(300);print("wrong")}rescue{case _:Error=>print("overflow")};print(a.size())`, "true\noverflow\n0\n"},
 	})

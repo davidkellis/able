@@ -3,6 +3,9 @@ package compiler
 import (
 	"bytes"
 	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
 )
 
 func (g *generator) renderMain() ([]byte, error) {
@@ -490,6 +493,7 @@ func (g *generator) renderMain() ([]byte, error) {
 		fmt.Fprintf(&buf, "\t\treturn 1\n")
 		fmt.Fprintf(&buf, "\t}\n")
 		fmt.Fprintf(&buf, "\tresult, err := RunRegisteredMainResult(rt, interp, entryEnv)\n")
+		g.renderMainResultDiscard(&buf)
 		fmt.Fprintf(&buf, "\tif err != nil && err.Error() == \"entry module does not define a main function\" {\n")
 		fmt.Fprintf(&buf, "\t\tfmt.Fprintln(os.Stderr, err.Error())\n")
 		fmt.Fprintf(&buf, "\t\treturn 1\n")
@@ -522,6 +526,7 @@ func (g *generator) renderMain() ([]byte, error) {
 		fmt.Fprintf(&buf, "\t\treturn 1\n")
 		fmt.Fprintf(&buf, "\t}\n")
 		fmt.Fprintf(&buf, "\tresult, err := RunRegisteredMainResult(rt, nil, entryEnv)\n")
+		g.renderMainResultDiscard(&buf)
 		fmt.Fprintf(&buf, "\tif err != nil && err.Error() == \"entry module does not define a main function\" {\n")
 		fmt.Fprintf(&buf, "\t\tfmt.Fprintln(os.Stderr, err.Error())\n")
 		fmt.Fprintf(&buf, "\t\treturn 1\n")
@@ -534,4 +539,16 @@ func (g *generator) renderMain() ([]byte, error) {
 	}
 	fmt.Fprintf(&buf, "}\n")
 	return formatSource(buf.Bytes())
+}
+
+// renderMainResultDiscard drops main's result when its declaration gives the
+// result no meaning for the exit code (spec §15.2: omitted or void).
+func (g *generator) renderMainResultDiscard(buf *bytes.Buffer) {
+	var def *ast.FunctionDefinition
+	if info := g.functions[g.entryPackage]["main"]; info != nil {
+		def = info.Definition
+	}
+	if def != nil && !typechecker.MainDeclaresResult(def) {
+		fmt.Fprintf(buf, "\tresult = nil\n")
+	}
 }

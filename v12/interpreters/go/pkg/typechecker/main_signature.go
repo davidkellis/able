@@ -35,3 +35,19 @@ func mainReturnTypeAllowed(expr ast.TypeExpression) bool {
 	}
 	return simple.Name.Name == "void" || simple.Name.Name == "i32"
 }
+
+// MainDeclaresResult reports whether main's declared return type gives its
+// result a meaning for the exit code (spec §15.2): `i32`, `!i32` or `!void`.
+// An omitted or `void` return type discards the value of the body's last
+// expression, as in any void function.
+func MainDeclaresResult(def *ast.FunctionDefinition) bool {
+	if def == nil || def.ReturnType == nil {
+		return false
+	}
+	expr := def.ReturnType
+	if result, ok := expr.(*ast.ResultTypeExpression); ok && result != nil {
+		return true
+	}
+	simple, ok := expr.(*ast.SimpleTypeExpression)
+	return ok && simple != nil && simple.Name != nil && simple.Name.Name == "i32"
+}

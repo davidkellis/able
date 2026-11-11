@@ -1,0 +1,13 @@
+package exec_15_03_main_without_result_type
+
+## Semantics (§15.2, §15.3): a main without a return type is a void main.
+## The value of its last expression is discarded, so it exits 0.
+
+fn last_count() -> i64 {
+  print("counted")
+  9
+}
+
+fn main() {
+  last_count()
+}
