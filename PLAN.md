@@ -260,13 +260,27 @@ Checker gaps found during the collections pass (2026-11-10):
 - A method where-clause on the receiver's parameters is not checked when the
   receiver is a struct literal (`Box { value: Blob {} }.show()`); a typed local
   receiver is checked.
-- Untyped literal as an operand of arithmetic (`xs[0]!! + 5_000_000_000` with
-  `xs: Array i64`): the spec's contextual-adoption list (6.1.1) does not name
-  binary operands, the checker leaves the literal i32, and the Go runtimes
-  overflow where Graal widens. Needs a spec decision (proposal 2026-11-11:
-  the literal adopts the other operand's type, compile error if it does not
-  fit). Related tree-walker bug: with `b: u8 := 200`, `b = b + 1` passes the
-  checker but leaves `b` at 200 (bytecode gives 201; `b + 1_u8` works).
+- Untyped literal operands, literal-only expressions, siblings, negative
+  literals, f32 float literals and compound assignment: specified (15ae044d,
+  spec 6.1.1/6.3.2) and implemented in the checker, both Go runtimes and Graal
+  (2026-11-12). Open: the per-instantiation fit check for a literal next to a
+  `T: Numeric` value (6.1.1 rule 4; runtimes adopt dynamically, the checker
+  does not yet report a misfit at the call site).
+
+Numeric protocols (spec 14.1.4, 2026-11-12): the operator interfaces and
+`Numeric` live in a second kernel file (v12/kernel/src/numeric.able) with the
+primitive implementations; the stdlib re-exports them, adds `Number` (abs,
+sign, min, max, clamp with defaults, every width) and `Iterable.sum/product`.
+Operator impls between primitive numbers are reserved for the kernel. Open:
+- Kernel interfaces are not implicitly in scope (spec 6.12.0 says they are);
+  code imports `able.kernel.{Numeric}` or `able.core.interfaces`.
+- Static calls on primitive type names (`i32.default()`, `i64.one()`) are
+  rejected by the checker (spec 14.1.7 shows them).
+- Graal: no `Iterable` default (fold, sum, count, ...) works on a native
+  `Range` value (`(1..n).sum()`): ranges are a native class, not the kernel
+  `Range` struct the stdlib implements Iterable for.
+- Graal: a typed declaration from a union value (`z: u8 := y` with
+  `y: u8 | i32`) fails at run time with "Undefined variable 'z$N'".
 
 Collections cleanup (stdlib style guide, 2026-11-11): done for collections and
 iteration (names, entries, `Popped`, `from`/`Default`, the full eager/lazy
@@ -274,8 +288,6 @@ operation set; see the style guide's "Where the operations live"). Open:
 - No structural equality for collections: `[1, 2] == [1, 2]` is false and
   `expect(xs).to(eq([...]))` fails. Arrays, lists, vectors, maps and sets
   should implement `Eq`/`PartialEq` when their elements do (spec text needed).
-- `sum`: primitives implement no arithmetic interfaces and nothing implements
-  `Numeric`, so a generic `sum` cannot be written. Needs a spec decision.
 - Go runtimes: an impl method whose declared return type nests the impl's
   type parameters (`-> (Iterator (MapEntry K V))`) fails the return upcast
   ("does not implement interface Iterator"); TreeMap derives its iterator from
@@ -311,6 +323,9 @@ iteration/collection API (probe program matches the Go runtime).
   passing `!Array` to `push_all`, and `push_all` losing its bulk copy (stdlib
   0644eb6). A 464-test Future/spawn/generic/iteration/append sweep passes on
   the fixed tree.
+- TestUnicodeBridgeMatchesReferenceAcrossAllCodepoints fails since GraalVM
+  25.0.4 was installed (2026-11-11): Java's case folding differs from the Go
+  tables at U+019B (JDK Unicode version), not from Able code.
 
 Legacy Go compiler (`pkg/compiler`): kept for semantics only and not run as a
 full suite any more (one process needs more than 3 GiB and was OOM-killed;

@@ -102,7 +102,7 @@ collection are eager and type-preserving (`HashSet.map -> HashSet`);
 get the same complete set: `map filter filter_map flat_map take drop
 take_while drop_while zip enumerate chunks windows`, and the terminal
 operations `fold(init, f)`, `reduce(f) -> ?T`, `find`, `any`, `all`,
-`count`, `sum`, `min`, `max`, `min_by`, `max_by`, `group_by`, `partition`,
+`count`, `sum`, `product`, `min`, `max`, `min_by`, `max_by`, `group_by`, `partition`,
 `join(sep)`, `collect` / `to_array` / `to_set`.
 
 **Where the operations live** (implemented 2026-11-11, all in
@@ -126,8 +126,9 @@ operations `fold(init, f)`, `reduce(f) -> ?T`, `find`, `any`, `all`,
 
 Refinements of the draft: there is no `to_set` (it would make the core
 depend on collections); use `seen: HashSet T := xs.collect()`. There is no
-`none(pred)`; use `!xs.any(pred)`. `sum` waits for a spec decision on
-arithmetic interfaces for primitives.
+`none(pred)`; use `!xs.any(pred)`. `sum` and `product` require
+`T: Numeric` (spec 14.1.4, added 2026-11-12); `abs`, `sign`, `min`, `max`
+and `clamp` on numbers come from the stdlib `Number` interface.
 
 **Documentation.** Every public function has a `##` comment; collection
 operations state their complexity (`## O(log n)`).
