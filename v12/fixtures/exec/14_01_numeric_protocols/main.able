@@ -1,0 +1,37 @@
+package exec_14_01_numeric_protocols
+
+import able.collections.array.*
+import able.kernel.{Numeric, Mul}
+import able.numbers.primitives
+
+## Semantics (spec 14.1.4, 6.3.3): primitive numbers implement the operator
+## interfaces and Numeric, so generic code can use them; Iterable has sum and
+## product; an operator with a non-primitive operand uses its implementation.
+
+struct Vec2 { x: f64, y: f64 }
+
+impl Mul Vec2 Vec2 for f64 {
+  fn mul(self: Self, v: Vec2) -> Vec2 { Vec2 { x: self * v.x, y: self * v.y } }
+}
+
+fn sum_of_squares<T>(xs: Array T) -> T where T: Numeric {
+  total := T.zero()
+  for x in xs { total = total + x * x }
+  total
+}
+
+fn main() -> void {
+  print(sum_of_squares([1, 2, 3]))
+  print(sum_of_squares([0.5, 1.5]))
+  print([1, 2, 3, 4].sum())
+  print([2, 3, 4].product())
+  empty: Array i64 := []
+  print(empty.sum())
+  print(empty.product())
+  print(5.add(1))
+  print(7.div(2))
+  print((-5).abs())
+  print(3_u8.max(9))
+  v := 2.0 * Vec2 { x: 1.0, y: 2.5 }
+  print(v.y)
+}

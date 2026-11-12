@@ -1,0 +1,443 @@
+## Operator protocols (spec 14.1.4) and the primitive implementations the
+## kernel supplies for them. An operator whose operands are both primitive
+## numbers follows the language rules directly (spec 6.3.2); these
+## implementations make the same same-type operations available to generic
+## code (`T: Add T T`, `T: Numeric`) and as methods (`5.add(1)`).
+
+interface Add Rhs Output for T {
+  fn add(self: Self, rhs: Rhs) -> Output;
+}
+
+interface Sub Rhs Output for T {
+  fn sub(self: Self, rhs: Rhs) -> Output;
+}
+
+interface Mul Rhs Output for T {
+  fn mul(self: Self, rhs: Rhs) -> Output;
+}
+
+interface Div Rhs Output for T {
+  fn div(self: Self, rhs: Rhs) -> Output;
+}
+
+interface Rem Rhs Output for T {
+  fn rem(self: Self, rhs: Rhs) -> Output;
+}
+
+interface BitAnd Rhs Output for T {
+  fn bit_and(self: Self, rhs: Rhs) -> Output;
+}
+
+interface BitOr Rhs Output for T {
+  fn bit_or(self: Self, rhs: Rhs) -> Output;
+}
+
+interface BitXor Rhs Output for T {
+  fn bit_xor(self: Self, rhs: Rhs) -> Output;
+}
+
+interface Shl Shift Output for T {
+  fn shl(self: Self, amount: Shift) -> Output;
+}
+
+interface Shr Shift Output for T {
+  fn shr(self: Self, amount: Shift) -> Output;
+}
+
+interface Neg Output for T {
+  fn neg(self: Self) -> Output;
+}
+
+interface Not Output for T {
+  fn not(self: Self) -> Output;
+}
+
+## Types with same-type arithmetic and its identities, so generic numeric
+## code needs one bound: `fn sum<T: Numeric>(xs: Array T) -> T`.
+interface Numeric for T : Add T T + Sub T T + Mul T T {
+  fn zero() -> Self;
+  fn one() -> Self;
+}
+
+## Same-type arithmetic for every primitive number.
+impl Add i8 i8 for i8 { fn add(self: Self, rhs: i8) -> i8 { self + rhs } }
+impl Add i16 i16 for i16 { fn add(self: Self, rhs: i16) -> i16 { self + rhs } }
+impl Add i32 i32 for i32 { fn add(self: Self, rhs: i32) -> i32 { self + rhs } }
+impl Add i64 i64 for i64 { fn add(self: Self, rhs: i64) -> i64 { self + rhs } }
+impl Add i128 i128 for i128 { fn add(self: Self, rhs: i128) -> i128 { self + rhs } }
+impl Add u8 u8 for u8 { fn add(self: Self, rhs: u8) -> u8 { self + rhs } }
+impl Add u16 u16 for u16 { fn add(self: Self, rhs: u16) -> u16 { self + rhs } }
+impl Add u32 u32 for u32 { fn add(self: Self, rhs: u32) -> u32 { self + rhs } }
+impl Add u64 u64 for u64 { fn add(self: Self, rhs: u64) -> u64 { self + rhs } }
+impl Add u128 u128 for u128 { fn add(self: Self, rhs: u128) -> u128 { self + rhs } }
+impl Add f32 f32 for f32 { fn add(self: Self, rhs: f32) -> f32 { self + rhs } }
+impl Add f64 f64 for f64 { fn add(self: Self, rhs: f64) -> f64 { self + rhs } }
+
+impl Sub i8 i8 for i8 { fn sub(self: Self, rhs: i8) -> i8 { self - rhs } }
+impl Sub i16 i16 for i16 { fn sub(self: Self, rhs: i16) -> i16 { self - rhs } }
+impl Sub i32 i32 for i32 { fn sub(self: Self, rhs: i32) -> i32 { self - rhs } }
+impl Sub i64 i64 for i64 { fn sub(self: Self, rhs: i64) -> i64 { self - rhs } }
+impl Sub i128 i128 for i128 { fn sub(self: Self, rhs: i128) -> i128 { self - rhs } }
+impl Sub u8 u8 for u8 { fn sub(self: Self, rhs: u8) -> u8 { self - rhs } }
+impl Sub u16 u16 for u16 { fn sub(self: Self, rhs: u16) -> u16 { self - rhs } }
+impl Sub u32 u32 for u32 { fn sub(self: Self, rhs: u32) -> u32 { self - rhs } }
+impl Sub u64 u64 for u64 { fn sub(self: Self, rhs: u64) -> u64 { self - rhs } }
+impl Sub u128 u128 for u128 { fn sub(self: Self, rhs: u128) -> u128 { self - rhs } }
+impl Sub f32 f32 for f32 { fn sub(self: Self, rhs: f32) -> f32 { self - rhs } }
+impl Sub f64 f64 for f64 { fn sub(self: Self, rhs: f64) -> f64 { self - rhs } }
+
+impl Mul i8 i8 for i8 { fn mul(self: Self, rhs: i8) -> i8 { self * rhs } }
+impl Mul i16 i16 for i16 { fn mul(self: Self, rhs: i16) -> i16 { self * rhs } }
+impl Mul i32 i32 for i32 { fn mul(self: Self, rhs: i32) -> i32 { self * rhs } }
+impl Mul i64 i64 for i64 { fn mul(self: Self, rhs: i64) -> i64 { self * rhs } }
+impl Mul i128 i128 for i128 { fn mul(self: Self, rhs: i128) -> i128 { self * rhs } }
+impl Mul u8 u8 for u8 { fn mul(self: Self, rhs: u8) -> u8 { self * rhs } }
+impl Mul u16 u16 for u16 { fn mul(self: Self, rhs: u16) -> u16 { self * rhs } }
+impl Mul u32 u32 for u32 { fn mul(self: Self, rhs: u32) -> u32 { self * rhs } }
+impl Mul u64 u64 for u64 { fn mul(self: Self, rhs: u64) -> u64 { self * rhs } }
+impl Mul u128 u128 for u128 { fn mul(self: Self, rhs: u128) -> u128 { self * rhs } }
+impl Mul f32 f32 for f32 { fn mul(self: Self, rhs: f32) -> f32 { self * rhs } }
+impl Mul f64 f64 for f64 { fn mul(self: Self, rhs: f64) -> f64 { self * rhs } }
+
+## Integer `/` yields f64 (spec 6.3.2); float `/` keeps the float type.
+impl Div i8 f64 for i8 { fn div(self: Self, rhs: i8) -> f64 { self / rhs } }
+impl Div i16 f64 for i16 { fn div(self: Self, rhs: i16) -> f64 { self / rhs } }
+impl Div i32 f64 for i32 { fn div(self: Self, rhs: i32) -> f64 { self / rhs } }
+impl Div i64 f64 for i64 { fn div(self: Self, rhs: i64) -> f64 { self / rhs } }
+impl Div i128 f64 for i128 { fn div(self: Self, rhs: i128) -> f64 { self / rhs } }
+impl Div u8 f64 for u8 { fn div(self: Self, rhs: u8) -> f64 { self / rhs } }
+impl Div u16 f64 for u16 { fn div(self: Self, rhs: u16) -> f64 { self / rhs } }
+impl Div u32 f64 for u32 { fn div(self: Self, rhs: u32) -> f64 { self / rhs } }
+impl Div u64 f64 for u64 { fn div(self: Self, rhs: u64) -> f64 { self / rhs } }
+impl Div u128 f64 for u128 { fn div(self: Self, rhs: u128) -> f64 { self / rhs } }
+impl Div f32 f32 for f32 { fn div(self: Self, rhs: f32) -> f32 { self / rhs } }
+impl Div f64 f64 for f64 { fn div(self: Self, rhs: f64) -> f64 { self / rhs } }
+
+## Euclidean remainder and bitwise operations on integers.
+impl Rem i8 i8 for i8 { fn rem(self: Self, rhs: i8) -> i8 { self % rhs } }
+impl Rem i16 i16 for i16 { fn rem(self: Self, rhs: i16) -> i16 { self % rhs } }
+impl Rem i32 i32 for i32 { fn rem(self: Self, rhs: i32) -> i32 { self % rhs } }
+impl Rem i64 i64 for i64 { fn rem(self: Self, rhs: i64) -> i64 { self % rhs } }
+impl Rem i128 i128 for i128 { fn rem(self: Self, rhs: i128) -> i128 { self % rhs } }
+impl Rem u8 u8 for u8 { fn rem(self: Self, rhs: u8) -> u8 { self % rhs } }
+impl Rem u16 u16 for u16 { fn rem(self: Self, rhs: u16) -> u16 { self % rhs } }
+impl Rem u32 u32 for u32 { fn rem(self: Self, rhs: u32) -> u32 { self % rhs } }
+impl Rem u64 u64 for u64 { fn rem(self: Self, rhs: u64) -> u64 { self % rhs } }
+impl Rem u128 u128 for u128 { fn rem(self: Self, rhs: u128) -> u128 { self % rhs } }
+
+impl BitAnd i8 i8 for i8 { fn bit_and(self: Self, rhs: i8) -> i8 { self .& rhs } }
+impl BitAnd i16 i16 for i16 { fn bit_and(self: Self, rhs: i16) -> i16 { self .& rhs } }
+impl BitAnd i32 i32 for i32 { fn bit_and(self: Self, rhs: i32) -> i32 { self .& rhs } }
+impl BitAnd i64 i64 for i64 { fn bit_and(self: Self, rhs: i64) -> i64 { self .& rhs } }
+impl BitAnd i128 i128 for i128 { fn bit_and(self: Self, rhs: i128) -> i128 { self .& rhs } }
+impl BitAnd u8 u8 for u8 { fn bit_and(self: Self, rhs: u8) -> u8 { self .& rhs } }
+impl BitAnd u16 u16 for u16 { fn bit_and(self: Self, rhs: u16) -> u16 { self .& rhs } }
+impl BitAnd u32 u32 for u32 { fn bit_and(self: Self, rhs: u32) -> u32 { self .& rhs } }
+impl BitAnd u64 u64 for u64 { fn bit_and(self: Self, rhs: u64) -> u64 { self .& rhs } }
+impl BitAnd u128 u128 for u128 { fn bit_and(self: Self, rhs: u128) -> u128 { self .& rhs } }
+
+impl BitOr i8 i8 for i8 { fn bit_or(self: Self, rhs: i8) -> i8 { self .| rhs } }
+impl BitOr i16 i16 for i16 { fn bit_or(self: Self, rhs: i16) -> i16 { self .| rhs } }
+impl BitOr i32 i32 for i32 { fn bit_or(self: Self, rhs: i32) -> i32 { self .| rhs } }
+impl BitOr i64 i64 for i64 { fn bit_or(self: Self, rhs: i64) -> i64 { self .| rhs } }
+impl BitOr i128 i128 for i128 { fn bit_or(self: Self, rhs: i128) -> i128 { self .| rhs } }
+impl BitOr u8 u8 for u8 { fn bit_or(self: Self, rhs: u8) -> u8 { self .| rhs } }
+impl BitOr u16 u16 for u16 { fn bit_or(self: Self, rhs: u16) -> u16 { self .| rhs } }
+impl BitOr u32 u32 for u32 { fn bit_or(self: Self, rhs: u32) -> u32 { self .| rhs } }
+impl BitOr u64 u64 for u64 { fn bit_or(self: Self, rhs: u64) -> u64 { self .| rhs } }
+impl BitOr u128 u128 for u128 { fn bit_or(self: Self, rhs: u128) -> u128 { self .| rhs } }
+
+impl BitXor i8 i8 for i8 { fn bit_xor(self: Self, rhs: i8) -> i8 { self .^ rhs } }
+impl BitXor i16 i16 for i16 { fn bit_xor(self: Self, rhs: i16) -> i16 { self .^ rhs } }
+impl BitXor i32 i32 for i32 { fn bit_xor(self: Self, rhs: i32) -> i32 { self .^ rhs } }
+impl BitXor i64 i64 for i64 { fn bit_xor(self: Self, rhs: i64) -> i64 { self .^ rhs } }
+impl BitXor i128 i128 for i128 { fn bit_xor(self: Self, rhs: i128) -> i128 { self .^ rhs } }
+impl BitXor u8 u8 for u8 { fn bit_xor(self: Self, rhs: u8) -> u8 { self .^ rhs } }
+impl BitXor u16 u16 for u16 { fn bit_xor(self: Self, rhs: u16) -> u16 { self .^ rhs } }
+impl BitXor u32 u32 for u32 { fn bit_xor(self: Self, rhs: u32) -> u32 { self .^ rhs } }
+impl BitXor u64 u64 for u64 { fn bit_xor(self: Self, rhs: u64) -> u64 { self .^ rhs } }
+impl BitXor u128 u128 for u128 { fn bit_xor(self: Self, rhs: u128) -> u128 { self .^ rhs } }
+
+impl Not i8 for i8 { fn not(self: Self) -> i8 { .~self } }
+impl Not i16 for i16 { fn not(self: Self) -> i16 { .~self } }
+impl Not i32 for i32 { fn not(self: Self) -> i32 { .~self } }
+impl Not i64 for i64 { fn not(self: Self) -> i64 { .~self } }
+impl Not i128 for i128 { fn not(self: Self) -> i128 { .~self } }
+impl Not u8 for u8 { fn not(self: Self) -> u8 { .~self } }
+impl Not u16 for u16 { fn not(self: Self) -> u16 { .~self } }
+impl Not u32 for u32 { fn not(self: Self) -> u32 { .~self } }
+impl Not u64 for u64 { fn not(self: Self) -> u64 { .~self } }
+impl Not u128 for u128 { fn not(self: Self) -> u128 { .~self } }
+
+## Negation for signed integers and floats (unsigned values have none).
+impl Neg i8 for i8 { fn neg(self: Self) -> i8 { -self } }
+impl Neg i16 for i16 { fn neg(self: Self) -> i16 { -self } }
+impl Neg i32 for i32 { fn neg(self: Self) -> i32 { -self } }
+impl Neg i64 for i64 { fn neg(self: Self) -> i64 { -self } }
+impl Neg i128 for i128 { fn neg(self: Self) -> i128 { -self } }
+impl Neg f32 for f32 { fn neg(self: Self) -> f32 { -self } }
+impl Neg f64 for f64 { fn neg(self: Self) -> f64 { -self } }
+
+## Shifts accept any integer count type; the result keeps the shifted type.
+impl Shl i8 i8 for i8 { fn shl(self: Self, amount: i8) -> i8 { self .<< amount } }
+impl Shl i16 i8 for i8 { fn shl(self: Self, amount: i16) -> i8 { self .<< amount } }
+impl Shl i32 i8 for i8 { fn shl(self: Self, amount: i32) -> i8 { self .<< amount } }
+impl Shl i64 i8 for i8 { fn shl(self: Self, amount: i64) -> i8 { self .<< amount } }
+impl Shl i128 i8 for i8 { fn shl(self: Self, amount: i128) -> i8 { self .<< amount } }
+impl Shl u8 i8 for i8 { fn shl(self: Self, amount: u8) -> i8 { self .<< amount } }
+impl Shl u16 i8 for i8 { fn shl(self: Self, amount: u16) -> i8 { self .<< amount } }
+impl Shl u32 i8 for i8 { fn shl(self: Self, amount: u32) -> i8 { self .<< amount } }
+impl Shl u64 i8 for i8 { fn shl(self: Self, amount: u64) -> i8 { self .<< amount } }
+impl Shl u128 i8 for i8 { fn shl(self: Self, amount: u128) -> i8 { self .<< amount } }
+impl Shl i8 i16 for i16 { fn shl(self: Self, amount: i8) -> i16 { self .<< amount } }
+impl Shl i16 i16 for i16 { fn shl(self: Self, amount: i16) -> i16 { self .<< amount } }
+impl Shl i32 i16 for i16 { fn shl(self: Self, amount: i32) -> i16 { self .<< amount } }
+impl Shl i64 i16 for i16 { fn shl(self: Self, amount: i64) -> i16 { self .<< amount } }
+impl Shl i128 i16 for i16 { fn shl(self: Self, amount: i128) -> i16 { self .<< amount } }
+impl Shl u8 i16 for i16 { fn shl(self: Self, amount: u8) -> i16 { self .<< amount } }
+impl Shl u16 i16 for i16 { fn shl(self: Self, amount: u16) -> i16 { self .<< amount } }
+impl Shl u32 i16 for i16 { fn shl(self: Self, amount: u32) -> i16 { self .<< amount } }
+impl Shl u64 i16 for i16 { fn shl(self: Self, amount: u64) -> i16 { self .<< amount } }
+impl Shl u128 i16 for i16 { fn shl(self: Self, amount: u128) -> i16 { self .<< amount } }
+impl Shl i8 i32 for i32 { fn shl(self: Self, amount: i8) -> i32 { self .<< amount } }
+impl Shl i16 i32 for i32 { fn shl(self: Self, amount: i16) -> i32 { self .<< amount } }
+impl Shl i32 i32 for i32 { fn shl(self: Self, amount: i32) -> i32 { self .<< amount } }
+impl Shl i64 i32 for i32 { fn shl(self: Self, amount: i64) -> i32 { self .<< amount } }
+impl Shl i128 i32 for i32 { fn shl(self: Self, amount: i128) -> i32 { self .<< amount } }
+impl Shl u8 i32 for i32 { fn shl(self: Self, amount: u8) -> i32 { self .<< amount } }
+impl Shl u16 i32 for i32 { fn shl(self: Self, amount: u16) -> i32 { self .<< amount } }
+impl Shl u32 i32 for i32 { fn shl(self: Self, amount: u32) -> i32 { self .<< amount } }
+impl Shl u64 i32 for i32 { fn shl(self: Self, amount: u64) -> i32 { self .<< amount } }
+impl Shl u128 i32 for i32 { fn shl(self: Self, amount: u128) -> i32 { self .<< amount } }
+impl Shl i8 i64 for i64 { fn shl(self: Self, amount: i8) -> i64 { self .<< amount } }
+impl Shl i16 i64 for i64 { fn shl(self: Self, amount: i16) -> i64 { self .<< amount } }
+impl Shl i32 i64 for i64 { fn shl(self: Self, amount: i32) -> i64 { self .<< amount } }
+impl Shl i64 i64 for i64 { fn shl(self: Self, amount: i64) -> i64 { self .<< amount } }
+impl Shl i128 i64 for i64 { fn shl(self: Self, amount: i128) -> i64 { self .<< amount } }
+impl Shl u8 i64 for i64 { fn shl(self: Self, amount: u8) -> i64 { self .<< amount } }
+impl Shl u16 i64 for i64 { fn shl(self: Self, amount: u16) -> i64 { self .<< amount } }
+impl Shl u32 i64 for i64 { fn shl(self: Self, amount: u32) -> i64 { self .<< amount } }
+impl Shl u64 i64 for i64 { fn shl(self: Self, amount: u64) -> i64 { self .<< amount } }
+impl Shl u128 i64 for i64 { fn shl(self: Self, amount: u128) -> i64 { self .<< amount } }
+impl Shl i8 i128 for i128 { fn shl(self: Self, amount: i8) -> i128 { self .<< amount } }
+impl Shl i16 i128 for i128 { fn shl(self: Self, amount: i16) -> i128 { self .<< amount } }
+impl Shl i32 i128 for i128 { fn shl(self: Self, amount: i32) -> i128 { self .<< amount } }
+impl Shl i64 i128 for i128 { fn shl(self: Self, amount: i64) -> i128 { self .<< amount } }
+impl Shl i128 i128 for i128 { fn shl(self: Self, amount: i128) -> i128 { self .<< amount } }
+impl Shl u8 i128 for i128 { fn shl(self: Self, amount: u8) -> i128 { self .<< amount } }
+impl Shl u16 i128 for i128 { fn shl(self: Self, amount: u16) -> i128 { self .<< amount } }
+impl Shl u32 i128 for i128 { fn shl(self: Self, amount: u32) -> i128 { self .<< amount } }
+impl Shl u64 i128 for i128 { fn shl(self: Self, amount: u64) -> i128 { self .<< amount } }
+impl Shl u128 i128 for i128 { fn shl(self: Self, amount: u128) -> i128 { self .<< amount } }
+impl Shl i8 u8 for u8 { fn shl(self: Self, amount: i8) -> u8 { self .<< amount } }
+impl Shl i16 u8 for u8 { fn shl(self: Self, amount: i16) -> u8 { self .<< amount } }
+impl Shl i32 u8 for u8 { fn shl(self: Self, amount: i32) -> u8 { self .<< amount } }
+impl Shl i64 u8 for u8 { fn shl(self: Self, amount: i64) -> u8 { self .<< amount } }
+impl Shl i128 u8 for u8 { fn shl(self: Self, amount: i128) -> u8 { self .<< amount } }
+impl Shl u8 u8 for u8 { fn shl(self: Self, amount: u8) -> u8 { self .<< amount } }
+impl Shl u16 u8 for u8 { fn shl(self: Self, amount: u16) -> u8 { self .<< amount } }
+impl Shl u32 u8 for u8 { fn shl(self: Self, amount: u32) -> u8 { self .<< amount } }
+impl Shl u64 u8 for u8 { fn shl(self: Self, amount: u64) -> u8 { self .<< amount } }
+impl Shl u128 u8 for u8 { fn shl(self: Self, amount: u128) -> u8 { self .<< amount } }
+impl Shl i8 u16 for u16 { fn shl(self: Self, amount: i8) -> u16 { self .<< amount } }
+impl Shl i16 u16 for u16 { fn shl(self: Self, amount: i16) -> u16 { self .<< amount } }
+impl Shl i32 u16 for u16 { fn shl(self: Self, amount: i32) -> u16 { self .<< amount } }
+impl Shl i64 u16 for u16 { fn shl(self: Self, amount: i64) -> u16 { self .<< amount } }
+impl Shl i128 u16 for u16 { fn shl(self: Self, amount: i128) -> u16 { self .<< amount } }
+impl Shl u8 u16 for u16 { fn shl(self: Self, amount: u8) -> u16 { self .<< amount } }
+impl Shl u16 u16 for u16 { fn shl(self: Self, amount: u16) -> u16 { self .<< amount } }
+impl Shl u32 u16 for u16 { fn shl(self: Self, amount: u32) -> u16 { self .<< amount } }
+impl Shl u64 u16 for u16 { fn shl(self: Self, amount: u64) -> u16 { self .<< amount } }
+impl Shl u128 u16 for u16 { fn shl(self: Self, amount: u128) -> u16 { self .<< amount } }
+impl Shl i8 u32 for u32 { fn shl(self: Self, amount: i8) -> u32 { self .<< amount } }
+impl Shl i16 u32 for u32 { fn shl(self: Self, amount: i16) -> u32 { self .<< amount } }
+impl Shl i32 u32 for u32 { fn shl(self: Self, amount: i32) -> u32 { self .<< amount } }
+impl Shl i64 u32 for u32 { fn shl(self: Self, amount: i64) -> u32 { self .<< amount } }
+impl Shl i128 u32 for u32 { fn shl(self: Self, amount: i128) -> u32 { self .<< amount } }
+impl Shl u8 u32 for u32 { fn shl(self: Self, amount: u8) -> u32 { self .<< amount } }
+impl Shl u16 u32 for u32 { fn shl(self: Self, amount: u16) -> u32 { self .<< amount } }
+impl Shl u32 u32 for u32 { fn shl(self: Self, amount: u32) -> u32 { self .<< amount } }
+impl Shl u64 u32 for u32 { fn shl(self: Self, amount: u64) -> u32 { self .<< amount } }
+impl Shl u128 u32 for u32 { fn shl(self: Self, amount: u128) -> u32 { self .<< amount } }
+impl Shl i8 u64 for u64 { fn shl(self: Self, amount: i8) -> u64 { self .<< amount } }
+impl Shl i16 u64 for u64 { fn shl(self: Self, amount: i16) -> u64 { self .<< amount } }
+impl Shl i32 u64 for u64 { fn shl(self: Self, amount: i32) -> u64 { self .<< amount } }
+impl Shl i64 u64 for u64 { fn shl(self: Self, amount: i64) -> u64 { self .<< amount } }
+impl Shl i128 u64 for u64 { fn shl(self: Self, amount: i128) -> u64 { self .<< amount } }
+impl Shl u8 u64 for u64 { fn shl(self: Self, amount: u8) -> u64 { self .<< amount } }
+impl Shl u16 u64 for u64 { fn shl(self: Self, amount: u16) -> u64 { self .<< amount } }
+impl Shl u32 u64 for u64 { fn shl(self: Self, amount: u32) -> u64 { self .<< amount } }
+impl Shl u64 u64 for u64 { fn shl(self: Self, amount: u64) -> u64 { self .<< amount } }
+impl Shl u128 u64 for u64 { fn shl(self: Self, amount: u128) -> u64 { self .<< amount } }
+impl Shl i8 u128 for u128 { fn shl(self: Self, amount: i8) -> u128 { self .<< amount } }
+impl Shl i16 u128 for u128 { fn shl(self: Self, amount: i16) -> u128 { self .<< amount } }
+impl Shl i32 u128 for u128 { fn shl(self: Self, amount: i32) -> u128 { self .<< amount } }
+impl Shl i64 u128 for u128 { fn shl(self: Self, amount: i64) -> u128 { self .<< amount } }
+impl Shl i128 u128 for u128 { fn shl(self: Self, amount: i128) -> u128 { self .<< amount } }
+impl Shl u8 u128 for u128 { fn shl(self: Self, amount: u8) -> u128 { self .<< amount } }
+impl Shl u16 u128 for u128 { fn shl(self: Self, amount: u16) -> u128 { self .<< amount } }
+impl Shl u32 u128 for u128 { fn shl(self: Self, amount: u32) -> u128 { self .<< amount } }
+impl Shl u64 u128 for u128 { fn shl(self: Self, amount: u64) -> u128 { self .<< amount } }
+impl Shl u128 u128 for u128 { fn shl(self: Self, amount: u128) -> u128 { self .<< amount } }
+
+impl Shr i8 i8 for i8 { fn shr(self: Self, amount: i8) -> i8 { self .>> amount } }
+impl Shr i16 i8 for i8 { fn shr(self: Self, amount: i16) -> i8 { self .>> amount } }
+impl Shr i32 i8 for i8 { fn shr(self: Self, amount: i32) -> i8 { self .>> amount } }
+impl Shr i64 i8 for i8 { fn shr(self: Self, amount: i64) -> i8 { self .>> amount } }
+impl Shr i128 i8 for i8 { fn shr(self: Self, amount: i128) -> i8 { self .>> amount } }
+impl Shr u8 i8 for i8 { fn shr(self: Self, amount: u8) -> i8 { self .>> amount } }
+impl Shr u16 i8 for i8 { fn shr(self: Self, amount: u16) -> i8 { self .>> amount } }
+impl Shr u32 i8 for i8 { fn shr(self: Self, amount: u32) -> i8 { self .>> amount } }
+impl Shr u64 i8 for i8 { fn shr(self: Self, amount: u64) -> i8 { self .>> amount } }
+impl Shr u128 i8 for i8 { fn shr(self: Self, amount: u128) -> i8 { self .>> amount } }
+impl Shr i8 i16 for i16 { fn shr(self: Self, amount: i8) -> i16 { self .>> amount } }
+impl Shr i16 i16 for i16 { fn shr(self: Self, amount: i16) -> i16 { self .>> amount } }
+impl Shr i32 i16 for i16 { fn shr(self: Self, amount: i32) -> i16 { self .>> amount } }
+impl Shr i64 i16 for i16 { fn shr(self: Self, amount: i64) -> i16 { self .>> amount } }
+impl Shr i128 i16 for i16 { fn shr(self: Self, amount: i128) -> i16 { self .>> amount } }
+impl Shr u8 i16 for i16 { fn shr(self: Self, amount: u8) -> i16 { self .>> amount } }
+impl Shr u16 i16 for i16 { fn shr(self: Self, amount: u16) -> i16 { self .>> amount } }
+impl Shr u32 i16 for i16 { fn shr(self: Self, amount: u32) -> i16 { self .>> amount } }
+impl Shr u64 i16 for i16 { fn shr(self: Self, amount: u64) -> i16 { self .>> amount } }
+impl Shr u128 i16 for i16 { fn shr(self: Self, amount: u128) -> i16 { self .>> amount } }
+impl Shr i8 i32 for i32 { fn shr(self: Self, amount: i8) -> i32 { self .>> amount } }
+impl Shr i16 i32 for i32 { fn shr(self: Self, amount: i16) -> i32 { self .>> amount } }
+impl Shr i32 i32 for i32 { fn shr(self: Self, amount: i32) -> i32 { self .>> amount } }
+impl Shr i64 i32 for i32 { fn shr(self: Self, amount: i64) -> i32 { self .>> amount } }
+impl Shr i128 i32 for i32 { fn shr(self: Self, amount: i128) -> i32 { self .>> amount } }
+impl Shr u8 i32 for i32 { fn shr(self: Self, amount: u8) -> i32 { self .>> amount } }
+impl Shr u16 i32 for i32 { fn shr(self: Self, amount: u16) -> i32 { self .>> amount } }
+impl Shr u32 i32 for i32 { fn shr(self: Self, amount: u32) -> i32 { self .>> amount } }
+impl Shr u64 i32 for i32 { fn shr(self: Self, amount: u64) -> i32 { self .>> amount } }
+impl Shr u128 i32 for i32 { fn shr(self: Self, amount: u128) -> i32 { self .>> amount } }
+impl Shr i8 i64 for i64 { fn shr(self: Self, amount: i8) -> i64 { self .>> amount } }
+impl Shr i16 i64 for i64 { fn shr(self: Self, amount: i16) -> i64 { self .>> amount } }
+impl Shr i32 i64 for i64 { fn shr(self: Self, amount: i32) -> i64 { self .>> amount } }
+impl Shr i64 i64 for i64 { fn shr(self: Self, amount: i64) -> i64 { self .>> amount } }
+impl Shr i128 i64 for i64 { fn shr(self: Self, amount: i128) -> i64 { self .>> amount } }
+impl Shr u8 i64 for i64 { fn shr(self: Self, amount: u8) -> i64 { self .>> amount } }
+impl Shr u16 i64 for i64 { fn shr(self: Self, amount: u16) -> i64 { self .>> amount } }
+impl Shr u32 i64 for i64 { fn shr(self: Self, amount: u32) -> i64 { self .>> amount } }
+impl Shr u64 i64 for i64 { fn shr(self: Self, amount: u64) -> i64 { self .>> amount } }
+impl Shr u128 i64 for i64 { fn shr(self: Self, amount: u128) -> i64 { self .>> amount } }
+impl Shr i8 i128 for i128 { fn shr(self: Self, amount: i8) -> i128 { self .>> amount } }
+impl Shr i16 i128 for i128 { fn shr(self: Self, amount: i16) -> i128 { self .>> amount } }
+impl Shr i32 i128 for i128 { fn shr(self: Self, amount: i32) -> i128 { self .>> amount } }
+impl Shr i64 i128 for i128 { fn shr(self: Self, amount: i64) -> i128 { self .>> amount } }
+impl Shr i128 i128 for i128 { fn shr(self: Self, amount: i128) -> i128 { self .>> amount } }
+impl Shr u8 i128 for i128 { fn shr(self: Self, amount: u8) -> i128 { self .>> amount } }
+impl Shr u16 i128 for i128 { fn shr(self: Self, amount: u16) -> i128 { self .>> amount } }
+impl Shr u32 i128 for i128 { fn shr(self: Self, amount: u32) -> i128 { self .>> amount } }
+impl Shr u64 i128 for i128 { fn shr(self: Self, amount: u64) -> i128 { self .>> amount } }
+impl Shr u128 i128 for i128 { fn shr(self: Self, amount: u128) -> i128 { self .>> amount } }
+impl Shr i8 u8 for u8 { fn shr(self: Self, amount: i8) -> u8 { self .>> amount } }
+impl Shr i16 u8 for u8 { fn shr(self: Self, amount: i16) -> u8 { self .>> amount } }
+impl Shr i32 u8 for u8 { fn shr(self: Self, amount: i32) -> u8 { self .>> amount } }
+impl Shr i64 u8 for u8 { fn shr(self: Self, amount: i64) -> u8 { self .>> amount } }
+impl Shr i128 u8 for u8 { fn shr(self: Self, amount: i128) -> u8 { self .>> amount } }
+impl Shr u8 u8 for u8 { fn shr(self: Self, amount: u8) -> u8 { self .>> amount } }
+impl Shr u16 u8 for u8 { fn shr(self: Self, amount: u16) -> u8 { self .>> amount } }
+impl Shr u32 u8 for u8 { fn shr(self: Self, amount: u32) -> u8 { self .>> amount } }
+impl Shr u64 u8 for u8 { fn shr(self: Self, amount: u64) -> u8 { self .>> amount } }
+impl Shr u128 u8 for u8 { fn shr(self: Self, amount: u128) -> u8 { self .>> amount } }
+impl Shr i8 u16 for u16 { fn shr(self: Self, amount: i8) -> u16 { self .>> amount } }
+impl Shr i16 u16 for u16 { fn shr(self: Self, amount: i16) -> u16 { self .>> amount } }
+impl Shr i32 u16 for u16 { fn shr(self: Self, amount: i32) -> u16 { self .>> amount } }
+impl Shr i64 u16 for u16 { fn shr(self: Self, amount: i64) -> u16 { self .>> amount } }
+impl Shr i128 u16 for u16 { fn shr(self: Self, amount: i128) -> u16 { self .>> amount } }
+impl Shr u8 u16 for u16 { fn shr(self: Self, amount: u8) -> u16 { self .>> amount } }
+impl Shr u16 u16 for u16 { fn shr(self: Self, amount: u16) -> u16 { self .>> amount } }
+impl Shr u32 u16 for u16 { fn shr(self: Self, amount: u32) -> u16 { self .>> amount } }
+impl Shr u64 u16 for u16 { fn shr(self: Self, amount: u64) -> u16 { self .>> amount } }
+impl Shr u128 u16 for u16 { fn shr(self: Self, amount: u128) -> u16 { self .>> amount } }
+impl Shr i8 u32 for u32 { fn shr(self: Self, amount: i8) -> u32 { self .>> amount } }
+impl Shr i16 u32 for u32 { fn shr(self: Self, amount: i16) -> u32 { self .>> amount } }
+impl Shr i32 u32 for u32 { fn shr(self: Self, amount: i32) -> u32 { self .>> amount } }
+impl Shr i64 u32 for u32 { fn shr(self: Self, amount: i64) -> u32 { self .>> amount } }
+impl Shr i128 u32 for u32 { fn shr(self: Self, amount: i128) -> u32 { self .>> amount } }
+impl Shr u8 u32 for u32 { fn shr(self: Self, amount: u8) -> u32 { self .>> amount } }
+impl Shr u16 u32 for u32 { fn shr(self: Self, amount: u16) -> u32 { self .>> amount } }
+impl Shr u32 u32 for u32 { fn shr(self: Self, amount: u32) -> u32 { self .>> amount } }
+impl Shr u64 u32 for u32 { fn shr(self: Self, amount: u64) -> u32 { self .>> amount } }
+impl Shr u128 u32 for u32 { fn shr(self: Self, amount: u128) -> u32 { self .>> amount } }
+impl Shr i8 u64 for u64 { fn shr(self: Self, amount: i8) -> u64 { self .>> amount } }
+impl Shr i16 u64 for u64 { fn shr(self: Self, amount: i16) -> u64 { self .>> amount } }
+impl Shr i32 u64 for u64 { fn shr(self: Self, amount: i32) -> u64 { self .>> amount } }
+impl Shr i64 u64 for u64 { fn shr(self: Self, amount: i64) -> u64 { self .>> amount } }
+impl Shr i128 u64 for u64 { fn shr(self: Self, amount: i128) -> u64 { self .>> amount } }
+impl Shr u8 u64 for u64 { fn shr(self: Self, amount: u8) -> u64 { self .>> amount } }
+impl Shr u16 u64 for u64 { fn shr(self: Self, amount: u16) -> u64 { self .>> amount } }
+impl Shr u32 u64 for u64 { fn shr(self: Self, amount: u32) -> u64 { self .>> amount } }
+impl Shr u64 u64 for u64 { fn shr(self: Self, amount: u64) -> u64 { self .>> amount } }
+impl Shr u128 u64 for u64 { fn shr(self: Self, amount: u128) -> u64 { self .>> amount } }
+impl Shr i8 u128 for u128 { fn shr(self: Self, amount: i8) -> u128 { self .>> amount } }
+impl Shr i16 u128 for u128 { fn shr(self: Self, amount: i16) -> u128 { self .>> amount } }
+impl Shr i32 u128 for u128 { fn shr(self: Self, amount: i32) -> u128 { self .>> amount } }
+impl Shr i64 u128 for u128 { fn shr(self: Self, amount: i64) -> u128 { self .>> amount } }
+impl Shr i128 u128 for u128 { fn shr(self: Self, amount: i128) -> u128 { self .>> amount } }
+impl Shr u8 u128 for u128 { fn shr(self: Self, amount: u8) -> u128 { self .>> amount } }
+impl Shr u16 u128 for u128 { fn shr(self: Self, amount: u16) -> u128 { self .>> amount } }
+impl Shr u32 u128 for u128 { fn shr(self: Self, amount: u32) -> u128 { self .>> amount } }
+impl Shr u64 u128 for u128 { fn shr(self: Self, amount: u64) -> u128 { self .>> amount } }
+impl Shr u128 u128 for u128 { fn shr(self: Self, amount: u128) -> u128 { self .>> amount } }
+
+## Identities.
+impl Numeric for i8 {
+  fn zero() -> i8 { 0 }
+  fn one() -> i8 { 1 }
+}
+
+impl Numeric for i16 {
+  fn zero() -> i16 { 0 }
+  fn one() -> i16 { 1 }
+}
+
+impl Numeric for i32 {
+  fn zero() -> i32 { 0 }
+  fn one() -> i32 { 1 }
+}
+
+impl Numeric for i64 {
+  fn zero() -> i64 { 0 }
+  fn one() -> i64 { 1 }
+}
+
+impl Numeric for i128 {
+  fn zero() -> i128 { 0 }
+  fn one() -> i128 { 1 }
+}
+
+impl Numeric for u8 {
+  fn zero() -> u8 { 0 }
+  fn one() -> u8 { 1 }
+}
+
+impl Numeric for u16 {
+  fn zero() -> u16 { 0 }
+  fn one() -> u16 { 1 }
+}
+
+impl Numeric for u32 {
+  fn zero() -> u32 { 0 }
+  fn one() -> u32 { 1 }
+}
+
+impl Numeric for u64 {
+  fn zero() -> u64 { 0 }
+  fn one() -> u64 { 1 }
+}
+
+impl Numeric for u128 {
+  fn zero() -> u128 { 0 }
+  fn one() -> u128 { 1 }
+}
+
+impl Numeric for f32 {
+  fn zero() -> f32 { 0.0_f32 }
+  fn one() -> f32 { 1.0_f32 }
+}
+
+impl Numeric for f64 {
+  fn zero() -> f64 { 0.0_f64 }
+  fn one() -> f64 { 1.0_f64 }
+}

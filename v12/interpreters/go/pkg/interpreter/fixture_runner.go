@@ -58,7 +58,7 @@ func buildFixtureProgram(setupModules []*driver.Module, entryModule *driver.Modu
 
 	if hasImportWithPrefix(imports, "able.kernel") {
 		kernelModuleOnce.Do(func() {
-			mod, err := parseSourceModule(kernelEntry)
+			mod, err := parseKernelSourceModule(kernelRoot, kernelEntry)
 			if err != nil {
 				kernelModuleErr = err
 				return

@@ -155,7 +155,34 @@ func (i *Interpreter) functionCallTypeBindingSetWithPlanAndEnv(fn *runtime.Funct
 		receiverTypeHint = i.staticReceiverTypeForCall(call, env)
 	}
 	bindings.callLocal, bindings.receiverType = i.callLocalTypeBindingValuesAndStaticReceiverTypeIfAny(fn, receiver, receiverTypeHint)
+	// An empty collection reveals no element type (`Array _`); the checked
+	// receiver type supplies it, so `T.zero()` in `xs.sum()` still resolves.
+	if receiverTypeHint == nil && typeNameHasWildcard(bindings.receiverType) {
+		if hint := i.staticReceiverTypeForCall(call, env); hint != nil && !typeNameHasWildcard(typeExpressionToString(hint)) {
+			bindings.callLocal, bindings.receiverType = i.callLocalTypeBindingValuesAndStaticReceiverTypeIfAny(fn, receiver, hint)
+		}
+	}
 	return bindings
+}
+
+// typeNameHasWildcard reports whether a rendered type has a wildcard argument
+// (`Array<<?>>` from a value, `Array _` from source). It runs on the hot call
+// path, so it does not allocate.
+func typeNameHasWildcard(name string) bool {
+	if strings.Contains(name, "<?>") {
+		return true
+	}
+	for idx := 0; idx < len(name); idx++ {
+		if name[idx] != '_' {
+			continue
+		}
+		before := idx == 0 || strings.IndexByte(" (,?!<", name[idx-1]) >= 0
+		after := idx+1 == len(name) || strings.IndexByte(" ),>", name[idx+1]) >= 0
+		if before && after {
+			return true
+		}
+	}
+	return false
 }
 
 func bytecodeCallEnvMutatesBindingSet(decl *ast.FunctionDefinition, bindings functionCallTypeBindingSet) bool {

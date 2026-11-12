@@ -261,6 +261,9 @@ func (i *Interpreter) matchInterfaceArgs(entry *implEntry, ifaceArgs []ast.TypeE
 		if template == nil {
 			template = tmpl
 		}
+		if _, wildcard := ifaceArgs[idx].(*ast.WildcardTypeExpression); wildcard {
+			continue // the caller leaves this argument open
+		}
 		actual := i.expandTypeAliasesCached(ifaceArgs[idx])
 		if actual == nil {
 			actual = ifaceArgs[idx]

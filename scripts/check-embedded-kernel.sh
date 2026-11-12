@@ -4,9 +4,9 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "$script_dir/.." && pwd)"
 canonical_root="$repo_root/v12/kernel"
-embedded_root="$repo_root/v12/interpreters/go/cmd/able/embedded/kernel"
+embedded_root="$repo_root/v12/interpreters/go/internal/moduleenv/embedded/kernel"
 
-for relative_path in package.yml src/kernel.able; do
+for relative_path in package.yml $(cd "$canonical_root" && ls src/*.able) $(cd "$embedded_root" && ls src/*.able); do
   canonical_path="$canonical_root/$relative_path"
   embedded_path="$embedded_root/$relative_path"
   if [[ ! -f "$canonical_path" ]]; then

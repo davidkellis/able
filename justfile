@@ -2,12 +2,13 @@
 
 go_dir := "v12/interpreters/go"
 cmd_able_dir := go_dir / "cmd/able"
+kernel_embed_dir := go_dir / "internal/moduleenv/embedded/kernel"
 
 # Copy kernel source into the embedded/ directory for go:embed
 embed:
-    mkdir -p {{cmd_able_dir}}/embedded/kernel/src
-    cp v12/kernel/package.yml {{cmd_able_dir}}/embedded/kernel/
-    cp v12/kernel/src/kernel.able {{cmd_able_dir}}/embedded/kernel/src/
+    mkdir -p {{kernel_embed_dir}}/src
+    cp v12/kernel/package.yml {{kernel_embed_dir}}/
+    cp v12/kernel/src/*.able {{kernel_embed_dir}}/src/
 
 # Build the able binary
 build: embed

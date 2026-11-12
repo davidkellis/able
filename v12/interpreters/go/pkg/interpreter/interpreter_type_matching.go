@@ -809,6 +809,40 @@ func primitiveImplementsInterfaceMethod(typeName, ifaceName, methodName string) 
 		return methodName == "cmp" && isComparable
 	case "PartialOrd":
 		return methodName == "partial_cmp" && (isComparable || isFloat)
+	// Kernel operator implementations (spec 14.1.4).
+	case "Add":
+		return methodName == "add" && (isInteger || isFloat)
+	case "Sub":
+		return methodName == "sub" && (isInteger || isFloat)
+	case "Mul":
+		return methodName == "mul" && (isInteger || isFloat)
+	case "Div":
+		return methodName == "div" && (isInteger || isFloat)
+	case "Numeric":
+		return (methodName == "zero" || methodName == "one") && (isInteger || isFloat)
+	case "Rem":
+		return methodName == "rem" && isInteger
+	case "BitAnd":
+		return methodName == "bit_and" && isInteger
+	case "BitOr":
+		return methodName == "bit_or" && isInteger
+	case "BitXor":
+		return methodName == "bit_xor" && isInteger
+	case "Not":
+		return methodName == "not" && isInteger
+	case "Shl":
+		return methodName == "shl" && isInteger
+	case "Shr":
+		return methodName == "shr" && isInteger
+	case "Neg":
+		if methodName != "neg" {
+			return false
+		}
+		if isFloat {
+			return true
+		}
+		info, err := getIntegerInfo(runtime.IntegerType(typeName))
+		return err == nil && info.signed
 	default:
 		return false
 	}

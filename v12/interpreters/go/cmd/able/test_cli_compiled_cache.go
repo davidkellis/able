@@ -290,8 +290,9 @@ func compiledTestModuleBuildFiles(moduleRoot string) ([]string, error) {
 			if extension == ".go" && strings.HasSuffix(name, "_test.go") {
 				include = false
 			}
-			if path == filepath.Join(root, "cmd", "able", "embedded", "kernel", "src", "kernel.able") ||
-				path == filepath.Join(root, "cmd", "able", "embedded", "kernel", "package.yml") {
+			embeddedKernel := filepath.Join(root, "internal", "moduleenv", "embedded", "kernel")
+			if (filepath.Dir(path) == filepath.Join(embeddedKernel, "src") && extension == ".able") ||
+				path == filepath.Join(embeddedKernel, "package.yml") {
 				include = true
 			}
 			if include {

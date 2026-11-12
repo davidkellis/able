@@ -25,6 +25,12 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 			continue
 		}
 		if selected != nil {
+			// A derived interface's impl carries its base's methods too
+			// (`impl Number for i32` beside `impl Numeric for i32`); the same
+			// function reached twice is not ambiguous.
+			if selected == bound.sig {
+				continue
+			}
 			return nil, true, g.fail(at, "static method %s is ambiguous", name)
 		}
 		selected = bound.sig

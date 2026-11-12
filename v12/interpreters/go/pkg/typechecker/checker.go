@@ -20,6 +20,7 @@ type Checker struct {
 	breakpointStack      []string
 	asyncDepth           int
 	implementations      []ImplementationSpec
+	packageName          string
 	methodSets           []MethodSetSpec
 	obligations          []ConstraintObligation
 	constraintStack      []map[string][]Type
@@ -258,6 +259,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 
 	implDiags := c.validateImplementations()
 	diagnostics = append(diagnostics, implDiags...)
+	diagnostics = append(diagnostics, c.reservedPrimitiveOperatorImpls()...)
 
 	if len(c.pendingDiagnostics) > 0 {
 		diagnostics = append(diagnostics, c.pendingDiagnostics...)

@@ -36,6 +36,12 @@ func (vm *bytecodeVM) execBinaryFloatMulSlotConst(instr *bytecodeInstruction) (r
 	}
 	right := runtime.FloatValue{Val: rightVal, TypeSuffix: rightKind}
 	left := vm.slotRuntimeValue(instr.target)
+	if instr.immediateOnLeft {
+		// A non-float slot may select an operator implementation, which
+		// depends on operand order (`2.0 * v` with `impl Mul Vec2 Vec2 for f64`).
+		result, err := applyBinaryOperator(vm.interp, "*", right, left)
+		return result, true, err
+	}
 	result, err := applyBinaryOperator(vm.interp, "*", left, right)
 	return result, true, err
 }

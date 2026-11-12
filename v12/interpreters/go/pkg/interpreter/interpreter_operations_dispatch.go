@@ -2,6 +2,7 @@ package interpreter
 
 import (
 	"fmt"
+	"sort"
 
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/runtime"
@@ -97,7 +98,7 @@ func isIntegerValue(val runtime.Value) bool {
 	return ok
 }
 
-func (i *Interpreter) resolveOperatorMethod(receiver runtime.Value, op string) (runtime.Value, error) {
+func (i *Interpreter) resolveOperatorMethod(receiver runtime.Value, op string, operand runtime.Value) (runtime.Value, error) {
 	dispatch, ok := operatorInterfaces[op]
 	if !ok {
 		return nil, nil
@@ -106,8 +107,19 @@ func (i *Interpreter) resolveOperatorMethod(receiver runtime.Value, op string) (
 	if !ok {
 		return nil, nil
 	}
+	// A primitive number has the kernel's same-type implementation as well as
+	// any for other operand types (`impl Mul Vec2 Vec2 for f64`); the right
+	// operand's type selects among them (spec 6.3.3).
+	if isNumericValue(unwrapInterfaceValue(receiver)) {
+		if operandType := i.typeExpressionFromValue(unwrapInterfaceValue(operand)); operandType != nil {
+			return i.findMethod(info, dispatch.methodName, dispatch.interfaceName, []ast.TypeExpression{operandType, ast.NewWildcardTypeExpression()})
+		}
+	}
 	method, err := i.findMethodCached(info, dispatch.methodName, dispatch.interfaceName)
 	if method != nil || err != nil {
+		return method, err
+	}
+	if method, err := i.findSameNamedOperatorMethod(info, dispatch); method != nil || err != nil {
 		return method, err
 	}
 	if i.interfaceMethodResolver != nil {
@@ -118,8 +130,38 @@ func (i *Interpreter) resolveOperatorMethod(receiver runtime.Value, op string) (
 	return nil, nil
 }
 
+// findSameNamedOperatorMethod searches the other interfaces that share an
+// operator interface's name. Operators dispatch by interface name, and the
+// bare name resolves to the first definition (the kernel's), so a package's
+// own `interface Add` is reached here.
+func (i *Interpreter) findSameNamedOperatorMethod(info typeInfo, dispatch operatorDispatch) (runtime.Value, error) {
+	primary := i.canonicalInterfaceName(dispatch.interfaceName)
+	seen := map[string]struct{}{primary: {}}
+	var identities []string
+	for identity, def := range i.interfaces {
+		if def == nil || def.Node == nil || def.Node.ID == nil || def.Node.ID.Name != dispatch.interfaceName {
+			continue
+		}
+		if canonical := interfaceDefinitionIdentity(def); canonical != "" {
+			identity = canonical
+		}
+		if _, done := seen[identity]; done {
+			continue
+		}
+		seen[identity] = struct{}{}
+		identities = append(identities, identity)
+	}
+	sort.Strings(identities)
+	for _, identity := range identities {
+		if method, err := i.findMethodCached(info, dispatch.methodName, identity); method != nil || err != nil {
+			return method, err
+		}
+	}
+	return nil, nil
+}
+
 func (i *Interpreter) applyOperatorInterface(op string, left runtime.Value, right runtime.Value) (runtime.Value, bool, error) {
-	method, err := i.resolveOperatorMethod(left, op)
+	method, err := i.resolveOperatorMethod(left, op, right)
 	if err != nil {
 		return nil, true, err
 	}
@@ -313,6 +355,14 @@ func (i *Interpreter) applyUnaryInterface(op string, operand runtime.Value) (run
 	method, err := i.resolveComparisonMethod(operand, dispatch)
 	if err != nil {
 		return nil, true, err
+	}
+	if method == nil {
+		if info, ok := i.getTypeInfoForValue(operand); ok {
+			method, err = i.findSameNamedOperatorMethod(info, dispatch)
+			if err != nil {
+				return nil, true, err
+			}
+		}
 	}
 	if method == nil {
 		return nil, false, nil

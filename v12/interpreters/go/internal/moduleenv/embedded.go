@@ -53,8 +53,19 @@ func EnsureEmbeddedKernel() (string, error) {
 // match this CLI build. The kernel version intentionally changes less often
 // than its declarations, so versioned cache paths alone cannot detect updates.
 func EmbeddedKernelCacheCurrent(srcDir, packageDir string) bool {
-	return embeddedFileMatches(filepath.Join(srcDir, "kernel.able"), "embedded/kernel/src/kernel.able") &&
-		embeddedFileMatches(filepath.Join(packageDir, "package.yml"), "embedded/kernel/package.yml")
+	entries, err := fs.ReadDir(embeddedKernelFS, "embedded/kernel/src")
+	if err != nil || len(entries) == 0 {
+		return false
+	}
+	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
+		if !embeddedFileMatches(filepath.Join(srcDir, entry.Name()), "embedded/kernel/src/"+entry.Name()) {
+			return false
+		}
+	}
+	return embeddedFileMatches(filepath.Join(packageDir, "package.yml"), "embedded/kernel/package.yml")
 }
 
 func embeddedFileMatches(path, embeddedPath string) bool {

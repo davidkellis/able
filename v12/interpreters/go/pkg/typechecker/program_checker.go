@@ -57,6 +57,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		checker.SetPrelude(env, impls, methods)
 		checker.importBinder = pc.blockImportBinder(mod.Package, localTypes)
 		checker.SetNodeOrigins(mod.NodeOrigins)
+		checker.packageName = mod.Package
 
 		moduleDiags, err := checker.CheckModule(mod.AST)
 		if err != nil {

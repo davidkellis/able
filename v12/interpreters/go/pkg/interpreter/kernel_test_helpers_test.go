@@ -10,7 +10,7 @@ import (
 
 func loadKernelModule(t *testing.T, interp *Interpreter) {
 	t.Helper()
-	mod, err := parseSourceModule(kernelEntry)
+	mod, err := parseKernelSourceModule(kernelRoot, kernelEntry)
 	if err != nil {
 		t.Fatalf("load kernel: %v", err)
 	}

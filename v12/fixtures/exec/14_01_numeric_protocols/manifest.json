@@ -1,0 +1,19 @@
+{
+  "description": "Numeric, operator interfaces on primitives, sum/product and mixed-operand implementations",
+  "expect": {
+    "stdout": [
+      "14",
+      "2.5",
+      "10",
+      "24",
+      "0",
+      "1",
+      "6",
+      "3.5",
+      "5",
+      "9",
+      "5"
+    ],
+    "exit": 0
+  }
+}
