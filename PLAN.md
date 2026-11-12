@@ -263,7 +263,10 @@ Checker gaps found during the collections pass (2026-11-10):
 - Untyped literal as an operand of arithmetic (`xs[0]!! + 5_000_000_000` with
   `xs: Array i64`): the spec's contextual-adoption list (6.1.1) does not name
   binary operands, the checker leaves the literal i32, and the Go runtimes
-  overflow where Graal widens. Needs a spec decision.
+  overflow where Graal widens. Needs a spec decision (proposal 2026-11-11:
+  the literal adopts the other operand's type, compile error if it does not
+  fit). Related tree-walker bug: with `b: u8 := 200`, `b = b + 1` passes the
+  checker but leaves `b` at 200 (bytecode gives 201; `b + 1_u8` works).
 
 Collections cleanup (stdlib style guide, 2026-11-11): done for collections and
 iteration (names, entries, `Popped`, `from`/`Default`, the full eager/lazy
@@ -283,13 +286,31 @@ operation set; see the style guide's "Where the operations live"). Open:
   stdlib by giving every collection a direct `Iterable` impl).
 
 Graal after the collections cleanup (2026-11-11): compiles and runs the new
-iteration/collection API (probe program matches the Go runtime). Open:
-- Scoped generic tests (TestScopedGenericArrayHelpers and two others) exceed
-  the 30 s run timeout: each runtime scoped specialization recompiles the
-  program (~4 s now, ~2.7 s before the larger stdlib), and these tests need
-  six. Compile time grew ~50% for a trivial program; profile before the next
-  full suite.
-- The full Graal suite has not been rerun since the cleanup.
+iteration/collection API (probe program matches the Go runtime).
+- Scoped generic test timeouts were machine load, not the compiler: unloaded,
+  a runtime scoped specialization took ~1.85 s. Profiling showed implementation
+  lookup probing every impl template per request (~820k probes per compile);
+  lazy mismatch errors and a struct/primitive target prefilter bring it to
+  ~1.2 s. Further win available: negative caching of template probes per
+  eligibility key (needs an invalidation story for layout method impls).
+  `ablegraal` honours `ABLE_GO_CPU_PROFILE`.
+- Futures as type arguments: Graal evaluated a `Future` wherever a value was
+  read, so generic code instantiated with `T = Future i64` (the `Iterable`
+  defaults behind `reduce`, `count`, ...) forced the handle. Specializations
+  whose type arguments are futures now perform no implicit evaluation, and
+  protocol `for` loops keep future elements as handles (spec 12.3.2).
+  Approximation: nested `Future (Future T)` in such a specialization is not
+  evaluated either. The Go runtime keeps handles even for `x := future`, unlike
+  the spec 12.3.3 example; reconcile later.
+- The full Graal suite does not fit in one 3 GiB process any more (OOM after
+  48 min); run it in chunks (`go test -c`, `-test.list`, split, one process
+  per chunk, each ~410 MB). The runaway was the legacy compiler run in-process
+  by TestMatchesGoCompiler (fixed in 33fc84dd; it now peaks at ~1.1 GB).
+- Chunked run on 2026-11-11 plus reruns: all failures traced to the future
+  evaluation bug (fixed in e028dd89), a stale `u64` slice test, a fixture
+  passing `!Array` to `push_all`, and `push_all` losing its bulk copy (stdlib
+  0644eb6). A 464-test Future/spawn/generic/iteration/append sweep passes on
+  the fixed tree.
 
 Legacy Go compiler (`pkg/compiler`): kept for semantics only and not run as a
 full suite any more (one process needs more than 3 GiB and was OOM-killed;
