@@ -46,7 +46,8 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 	callableSelections := make(map[string]CallableSelectionMap)
 	patternCoverage := make(map[string]PatternCoverageMap)
 	seenAliases := make(map[string]aliasDeclInfo)
-	for _, mod := range program.Modules {
+	genericLiterals := newGenericLiteralRegistry()
+	for _, mod := range driver.KernelFirst(program.Modules) {
 		if mod == nil || mod.AST == nil {
 			continue
 		}
@@ -58,6 +59,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		checker.importBinder = pc.blockImportBinder(mod.Package, localTypes)
 		checker.SetNodeOrigins(mod.NodeOrigins)
 		checker.packageName = mod.Package
+		checker.genericLiterals = genericLiterals
 
 		moduleDiags, err := checker.CheckModule(mod.AST)
 		if err != nil {
@@ -427,6 +429,13 @@ func (pc *ProgramChecker) addReexportsToSymbols(pkgName string, symbols map[stri
 	}
 }
 
+// kernelResidentInterfaces are always in scope (spec 6.12.0).
+var kernelResidentInterfaces = []string{
+	"Display", "Clone", "Default", "PartialEq", "Eq", "PartialOrd", "Ord",
+	"Hasher", "Hash", "Awaitable", "Add", "Sub", "Mul", "Div", "Rem", "Neg",
+	"Not", "BitAnd", "BitOr", "BitXor", "Shl", "Shr", "Numeric",
+}
+
 func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPackage string) (*Environment, []ImplementationSpec, []MethodSetSpec, []Diagnostic) {
 	env := NewEnvironment(nil)
 	var (
@@ -474,6 +483,19 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 		}
 	}
 
+	// Spec 6.12.0: the kernel-resident interfaces are always in scope; an
+	// import or a module's own declaration of the same name takes precedence.
+	if currentPackage != kernelPackageName {
+		if kernel, ok := pc.exports[kernelPackageName]; ok && kernel != nil {
+			for _, name := range kernelResidentInterfaces {
+				if typ, ok := kernel.symbols[name]; ok && typ != nil {
+					env.Define(name, typ)
+					hasScope = true
+				}
+			}
+			collectImpls(kernelPackageName)
+		}
+	}
 	for _, imp := range imports {
 		if imp == nil {
 			continue

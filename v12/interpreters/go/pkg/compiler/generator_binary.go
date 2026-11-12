@@ -18,8 +18,19 @@ func (g *generator) compileBinaryExpression(ctx *compileContext, expr *ast.Binar
 	if expr.Operator == "&&" || expr.Operator == "||" {
 		return g.compileLogicalBinaryExpression(ctx, expr, expected)
 	}
-	// Compile operands once for all non-logical operators.
-	operandLines, left, leftType, right, rightType, ok := g.compileBinaryOperands(ctx, expr.Left, expr.Right)
+	// Compile operands once for all non-logical operators. A shift count
+	// keeps its own type (spec 6.3.2): it is not converted to the operand's.
+	var (
+		operandLines     []string
+		left, leftType   string
+		right, rightType string
+		ok               bool
+	)
+	if isShiftOperator(expr.Operator) {
+		operandLines, left, leftType, right, rightType, ok = g.compileShiftOperands(ctx, expr.Left, expr.Right)
+	} else {
+		operandLines, left, leftType, right, rightType, ok = g.compileBinaryOperands(ctx, expr.Left, expr.Right)
+	}
 	if !ok {
 		return nil, "", "", false
 	}
@@ -140,11 +151,7 @@ func (g *generator) compileBinaryExpression(ctx *compileContext, expr *ast.Binar
 		}
 		return operandLines, fmt.Sprintf("(%s %s %s)", left, op, right), leftType, true
 	case ".<<", ".>>", "<<", ">>":
-		if leftType != rightType {
-			ctx.setReason("binary operand type mismatch")
-			return nil, "", "", false
-		}
-		if !g.isIntegerType(leftType) {
+		if !g.isIntegerType(leftType) || !g.isIntegerType(rightType) {
 			ctx.setReason("unsupported shift operator type")
 			return nil, "", "", false
 		}
@@ -159,7 +166,7 @@ func (g *generator) compileBinaryExpression(ctx *compileContext, expr *ast.Binar
 			op = ">>"
 		}
 		nodeName := g.diagNodeName(expr, "*ast.BinaryExpression", "binary")
-		opLines, opExpr := g.compileShiftExpression(ctx, left, right, leftType, op, nodeName)
+		opLines, opExpr := g.compileShiftExpression(ctx, left, right, leftType, rightType, op, nodeName)
 		return append(operandLines, opLines...), opExpr, leftType, true
 	case "+":
 		if leftType != rightType {
@@ -781,13 +788,13 @@ func (g *generator) compileDivModResultExpression(ctx *compileContext, left stri
 	return lines, fmt.Sprintf("__able_divmod_result(%s, %s, %s)", quotVal, remVal, typeExpr), "runtime.Value", true
 }
 
-func (g *generator) compileShiftExpression(ctx *compileContext, left string, right string, operandType string, op string, nodeName string) ([]string, string) {
+func (g *generator) compileShiftExpression(ctx *compileContext, left string, right string, operandType string, countType string, op string, nodeName string) ([]string, string) {
 	leftTemp := ctx.newTemp()
 	rightTemp := ctx.newTemp()
 	bitsExpr := g.bitSizeExpr(operandType)
 	lines := []string{
 		fmt.Sprintf("%s := %s", leftTemp, left),
-		fmt.Sprintf("%s := %s", rightTemp, right),
+		fmt.Sprintf("%s := %s", rightTemp, shiftCountExpr(right, countType, operandType)),
 	}
 	if g.isWideIntegerType(operandType) {
 		method := "ShiftLeft"
@@ -920,4 +927,62 @@ func (g *generator) compilePowExpression(ctx *compileContext, left string, right
 	}
 	lines = append(lines, controlLines...)
 	return lines, fmt.Sprintf("%s(%s)", operandType, resultTemp)
+}
+
+// shiftCountExpr converts a shift count of any integer type to the form the
+// shift of operandType takes: the same 128-bit type for a wide operand, an
+// int64 otherwise. A count that cannot be represented becomes out of range,
+// so the shift raises ShiftOutOfRangeError as for any other bad count.
+func shiftCountExpr(count, countType, operandType string) string {
+	switch operandType {
+	case "runtime.Int128":
+		switch countType {
+		case "runtime.Int128", "":
+			return count
+		case "runtime.Uint128":
+			return fmt.Sprintf("runtime.Int128FromBits(%s)", count)
+		case "uint", "uint8", "uint16", "uint32", "uint64":
+			return fmt.Sprintf("runtime.Int128FromUint64(uint64(%s))", count)
+		default:
+			return fmt.Sprintf("runtime.Int128FromInt64(int64(%s))", count)
+		}
+	case "runtime.Uint128":
+		switch countType {
+		case "runtime.Uint128", "":
+			return count
+		case "runtime.Int128":
+			return fmt.Sprintf("runtime.Uint128FromBits(%s)", count)
+		case "uint", "uint8", "uint16", "uint32", "uint64":
+			return fmt.Sprintf("runtime.Uint128FromUint64(uint64(%s))", count)
+		default:
+			return fmt.Sprintf("runtime.Uint128FromInt64(int64(%s))", count)
+		}
+	}
+	switch countType {
+	case "runtime.Int128":
+		return fmt.Sprintf("func(c runtime.Int128) int64 { if c.IsNegative() || c.High != 0 || c.Low > 1<<62 { return -1 }; return int64(c.Low) }(%s)", count)
+	case "runtime.Uint128":
+		return fmt.Sprintf("func(c runtime.Uint128) int64 { if c.High != 0 || c.Low > 1<<62 { return -1 }; return int64(c.Low) }(%s)", count)
+	}
+	return count
+}
+
+func isShiftOperator(op string) bool {
+	return op == ".<<" || op == ".>>" || op == "<<" || op == ">>"
+}
+
+// compileShiftOperands compiles a shift's operand and count, each in its own
+// type; an untyped literal operand defaults as it would on its own.
+func (g *generator) compileShiftOperands(ctx *compileContext, leftExpr ast.Expression, rightExpr ast.Expression) ([]string, string, string, string, string, bool) {
+	leftLines, left, leftType, ok := g.compileExprLines(ctx, leftExpr, "")
+	if !ok {
+		return nil, "", "", "", "", false
+	}
+	rightLines, right, rightType, ok := g.compileExprLines(ctx, rightExpr, "")
+	if !ok {
+		return nil, "", "", "", "", false
+	}
+	lines := append([]string{}, leftLines...)
+	lines = append(lines, rightLines...)
+	return lines, left, leftType, right, rightType, true
 }

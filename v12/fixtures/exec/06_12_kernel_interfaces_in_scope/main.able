@@ -1,0 +1,29 @@
+package exec_06_12_kernel_interfaces_in_scope
+
+## Semantics (spec 6.12.0): the kernel-resident interfaces are in scope
+## without an import; a module's own declaration of the same name shadows
+## them. Static methods are callable on primitive type names (spec 10.3.2,
+## 14.1.7).
+
+fn same<T>(a: T, b: T) -> bool where T: Eq { a == b }
+fn twice<T>(x: T) -> T where T: Numeric { x + x }
+fn show<T>(x: T) -> String where T: Display { `<${x}>` }
+
+interface Add Rhs Result for Self { fn add(self: Self, rhs: Rhs) -> Result }
+struct Meters { value: i64 }
+impl Add Meters Meters for Meters {
+  fn add(self: Self, rhs: Meters) -> Meters { Meters { value: self.value + rhs.value } }
+}
+
+fn main() -> void {
+  print(same(1, 1))
+  print(twice(21))
+  print(twice(1.25))
+  print(show(7))
+  total := Meters { value: 2 } + Meters { value: 3 }
+  print(total.value)
+  print(i32.default())
+  print(i64.one() + 1)
+  print(f64.zero())
+  print(bool.default())
+}

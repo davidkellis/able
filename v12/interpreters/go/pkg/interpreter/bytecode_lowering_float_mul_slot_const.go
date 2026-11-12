@@ -54,7 +54,7 @@ func bytecodeExpressionIdentifierSlot(ctx *bytecodeLoweringContext, expr ast.Exp
 }
 
 func bytecodeFloatLiteralImmediate(ctx *bytecodeLoweringContext, lit *ast.FloatLiteral) (runtime.FloatValue, bool) {
-	if lit == nil {
+	if lit == nil || ctx.literalAdoptsTypeParameter(lit) {
 		return runtime.FloatValue{}, false
 	}
 	kind := ctx.floatLiteralKind(lit)

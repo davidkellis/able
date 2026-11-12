@@ -674,6 +674,7 @@ func newInterpreter(exec Executor, mode execMode) *Interpreter {
 	i.initRatioBuiltins()
 	i.initInterfaceBuiltins()
 	i.initDynamicBuiltins()
+	i.initPrimitiveTypeNames()
 	i.global.SetSingleThread()
 	i.envSingleThread = true
 	return i

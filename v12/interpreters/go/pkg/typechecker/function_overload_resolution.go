@@ -483,6 +483,7 @@ func (c *Checker) checkOverloadedFunctionCall(
 		}
 		if len(best.inst.Obligations) > 0 {
 			c.obligations = append(c.obligations, best.inst.Obligations...)
+			c.noteGenericLiteralCall(best.fn.Definition, best.inst.Obligations)
 		}
 		c.recordCallableSelection(call, best.fn.Definition)
 		return c.applyFunctionCallSignature(call, best.inst, args, argTypes, diags)
@@ -495,6 +496,7 @@ func (c *Checker) checkOverloadedFunctionCall(
 		}
 		if len(partial.inst.Obligations) > 0 {
 			c.obligations = append(c.obligations, partial.inst.Obligations...)
+			c.noteGenericLiteralCall(partial.fn.Definition, partial.inst.Obligations)
 		}
 		c.recordCallableSelection(call, partial.fn.Definition)
 		return c.applyFunctionCallSignature(call, partial.inst, args, argTypes, diags)

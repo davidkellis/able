@@ -114,7 +114,7 @@ func (g *generator) compileBinaryOperation(ctx *compileContext, op string, leftE
 		} else if op == ".>>" {
 			op = ">>"
 		}
-		opLines, opExpr := g.compileShiftExpression(ctx, leftExpr, rightExpr, leftType, op, nodeName)
+		opLines, opExpr := g.compileShiftExpression(ctx, leftExpr, rightExpr, leftType, rightType, op, nodeName)
 		return opLines, opExpr, leftType, true
 	default:
 		ctx.setReason("unsupported operator")

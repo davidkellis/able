@@ -202,6 +202,10 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 		ctx.emit(bytecodeInstruction{op: bytecodeOpConst, value: runtime.NilValue{}})
 		return nil
 	case *ast.IntegerLiteral:
+		if _, generic := i.genericLiteralParam(n); generic {
+			ctx.emit(bytecodeInstruction{op: bytecodeOpGenericLiteral, node: n})
+			return nil
+		}
 		if value, ok, err := i.contextualNumericLiteralValue(n); ok {
 			if err != nil {
 				return err
@@ -221,6 +225,10 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 		ctx.emit(bytecodeInstruction{op: bytecodeOpConst, value: runtime.NewBigIntValue(val, suffix), node: n})
 		return nil
 	case *ast.FloatLiteral:
+		if _, generic := i.genericLiteralParam(n); generic {
+			ctx.emit(bytecodeInstruction{op: bytecodeOpGenericLiteral, node: n})
+			return nil
+		}
 		suffix := i.floatLiteralSuffix(n)
 		val := n.Value
 		if suffix == runtime.FloatF32 {

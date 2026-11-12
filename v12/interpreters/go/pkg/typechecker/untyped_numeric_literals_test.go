@@ -86,3 +86,38 @@ func TestPrimitiveOperatorImplementationsAreReserved(t *testing.T) {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}
 }
+
+// Spec 6.1.1 rule 4: a literal next to a `T: Numeric` value adopts T; each
+// instantiation must make it fit, checked at the call.
+func TestGenericNumericLiteralsFitEachInstantiation(t *testing.T) {
+	const prelude = "interface Add Rhs Output for T { fn add(self: Self, rhs: Rhs) -> Output }\n" +
+		"interface Sub Rhs Output for T { fn sub(self: Self, rhs: Rhs) -> Output }\n" +
+		"interface Mul Rhs Output for T { fn mul(self: Self, rhs: Rhs) -> Output }\n" +
+		"interface Numeric for T : Add T T + Sub T T + Mul T T { fn zero() -> Self; fn one() -> Self }\n" +
+		"fn bump<T>(x: T) -> T where T: Numeric { x + 1000 }\n" +
+		"fn half<T>(x: T) -> T where T: Numeric { x * 0.5 }\n"
+	for _, tc := range []struct{ name, call, want string }{
+		{"fits", "fn f() -> void { bump(5_i64) }", ""},
+		{"misfit", "fn f() -> void { bump(5_u8) }", "literal 1000 does not fit in u8 (T = u8 in bump)"},
+		{"float_fits_float", "fn f() -> void { half(1.0) }", ""},
+		{"float_misfit_integer", "fn f() -> void { half(4_i64) }", "literal 0.5 does not fit in i64 (T = i64 in half)"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			diags := checkLiteralSource(t, prelude+tc.call)
+			if tc.want == "" {
+				for _, diag := range diags {
+					if strings.Contains(diag.Message, "does not fit") {
+						t.Fatalf("unexpected misfit: %v", diags)
+					}
+				}
+				return
+			}
+			for _, diag := range diags {
+				if strings.Contains(diag.Message, tc.want) {
+					return
+				}
+			}
+			t.Fatalf("expected %q, got %v", tc.want, diags)
+		})
+	}
+}

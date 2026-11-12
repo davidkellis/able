@@ -403,6 +403,11 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			})
 			break
 		}
+		// Methods from implementations on bool and char (`bool.default()`).
+		if fnType, ok, _ := c.lookupMethod(objectType, memberName, true, false); ok {
+			final := c.finalizeMemberAccessType(expr, wrapType, fnType)
+			return diags, final
+		}
 		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok {
 			final := c.finalizeMemberAccessType(expr, wrapType, ufcsType)
 			return diags, final

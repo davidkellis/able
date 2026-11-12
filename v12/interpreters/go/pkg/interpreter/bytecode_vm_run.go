@@ -304,6 +304,16 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 					return nil, err
 				}
 			}
+		case bytecodeOpGenericLiteral:
+			value, err := vm.interp.genericLiteralInstructionValue(instr.node, vm.env)
+			if err != nil {
+				if instr.node != nil {
+					err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+				}
+				return nil, err
+			}
+			vm.appendStackValue(value)
+			vm.ip++
 		case bytecodeOpUnwrap:
 			val, err := vm.pop()
 			if err != nil {

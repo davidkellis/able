@@ -115,6 +115,15 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 	var diags []Diagnostic
 	leftType, rightType, adoptDiags := c.adoptBinaryOperands(expr, leftType, rightType)
 	diags = append(diags, adoptDiags...)
+	// Numeric's same-type arithmetic: `T op T` is T (spec 14.1.4).
+	switch expr.Operator {
+	case "+", "-", "*":
+		if param, ok := c.numericTypeParameter(leftType); ok {
+			if other, same := normalizeSpecialType(rightType).(TypeParameterType); same && other.ParameterName == param.ParameterName {
+				return diags, param
+			}
+		}
+	}
 
 	resultType := Type(UnknownType{})
 	boolType := PrimitiveType{Kind: PrimitiveBool}
@@ -316,7 +325,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 		}
 		resultType = intType
 	case ".<<", "<<":
-		intType, err := resolveIntegerBinaryType(leftType, rightType)
+		intType, err := shiftResultType(leftType, rightType)
 		if err != "" {
 			if opType, ok := c.resolveBinaryOperatorInterface(leftType, rightType, "Shl", "shl"); ok {
 				resultType = opType
@@ -331,7 +340,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 		}
 		resultType = intType
 	case ".>>", ">>":
-		intType, err := resolveIntegerBinaryType(leftType, rightType)
+		intType, err := shiftResultType(leftType, rightType)
 		if err != "" {
 			if opType, ok := c.resolveBinaryOperatorInterface(leftType, rightType, "Shr", "shr"); ok {
 				resultType = opType
@@ -680,4 +689,21 @@ func max(a, b int) int {
 		return a
 	}
 	return b
+}
+
+// shiftResultType types a shift: the count may be any integer type and the
+// result has the shifted operand's type; neither operand is promoted (spec
+// 6.3.2).
+func shiftResultType(left, right Type) (Type, string) {
+	if isUnknownType(left) || isUnknownType(right) || isTypeParameter(left) || isTypeParameter(right) {
+		return UnknownType{}, ""
+	}
+	leftSuffix, ok := integerSuffixForType(left)
+	if !ok {
+		return UnknownType{}, fmt.Sprintf("requires integer operands (got %s and %s)", typeName(left), typeName(right))
+	}
+	if _, ok := integerSuffixForType(right); !ok {
+		return UnknownType{}, fmt.Sprintf("requires integer operands (got %s and %s)", typeName(left), typeName(right))
+	}
+	return IntegerType{Suffix: leftSuffix}, ""
 }

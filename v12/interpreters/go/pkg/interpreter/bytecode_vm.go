@@ -158,9 +158,10 @@ const (
 	bytecodeOpSpawnPreparedCall
 	bytecodeOpSpawnValue
 	bytecodeOpUnwrap
+	bytecodeOpGenericLiteral
 )
 
-const bytecodeOpCount = int(bytecodeOpUnwrap) + 1
+const bytecodeOpCount = int(bytecodeOpGenericLiteral) + 1
 
 func (vm *bytecodeVM) run(program *bytecodeProgram) (runtime.Value, error) {
 	if vm != nil && vm.interp != nil && vm.interp.bytecodeArrayOwnershipProfile != nil {

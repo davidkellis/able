@@ -524,6 +524,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		}
 		if len(instantiated.Obligations) > 0 {
 			c.obligations = append(c.obligations, instantiated.Obligations...)
+			c.noteGenericLiteralCall(instantiated.Definition, instantiated.Obligations)
 		}
 		expectedParams := instantiated.Params
 		for i, argument := range argsForCheck {

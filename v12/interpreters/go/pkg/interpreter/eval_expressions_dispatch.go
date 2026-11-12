@@ -69,6 +69,9 @@ func (i *Interpreter) evaluateExpression(node ast.Expression, env *runtime.Envir
 	case *ast.NilLiteral:
 		return runtime.NilValue{}, nil
 	case *ast.IntegerLiteral:
+		if value, ok, err := i.genericNumericLiteralValue(n, env); ok {
+			return value, err
+		}
 		if value, ok, err := i.contextualNumericLiteralValue(n); ok {
 			return value, err
 		}
@@ -86,6 +89,9 @@ func (i *Interpreter) evaluateExpression(node ast.Expression, env *runtime.Envir
 		}
 		return runtime.NewBigIntValue(val, suffix), nil
 	case *ast.FloatLiteral:
+		if value, ok, err := i.genericNumericLiteralValue(n, env); ok {
+			return value, err
+		}
 		suffix := i.floatLiteralSuffix(n)
 		val := n.Value
 		if suffix == runtime.FloatF32 {
@@ -220,6 +226,9 @@ func (i *Interpreter) evaluateExpressionLeafFastPath(node ast.Expression, env *r
 	case *ast.NilLiteral:
 		return runtime.NilValue{}, true, nil
 	case *ast.IntegerLiteral:
+		if value, ok, err := i.genericNumericLiteralValue(n, env); ok {
+			return value, true, err
+		}
 		if value, ok, err := i.contextualNumericLiteralValue(n); ok {
 			return value, true, err
 		}
@@ -237,6 +246,9 @@ func (i *Interpreter) evaluateExpressionLeafFastPath(node ast.Expression, env *r
 		}
 		return runtime.NewBigIntValue(val, suffix), true, nil
 	case *ast.FloatLiteral:
+		if value, ok, err := i.genericNumericLiteralValue(n, env); ok {
+			return value, true, err
+		}
 		suffix := i.floatLiteralSuffix(n)
 		val := n.Value
 		if suffix == runtime.FloatF32 {

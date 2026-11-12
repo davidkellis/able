@@ -36,3 +36,9 @@ func (ctx *bytecodeLoweringContext) floatLiteralKind(literal *ast.FloatLiteral) 
 func (ctx *bytecodeLoweringContext) contextualIntegerCarrier(_ *ast.IntegerLiteral) (string, bool) {
 	return "", false
 }
+
+func (i *Interpreter) genericLiteralParam(_ ast.Node) (string, bool) { return "", false }
+
+func (i *Interpreter) callableUsesGenericLiterals(_ ast.Node) bool { return false }
+
+func (ctx *bytecodeLoweringContext) literalAdoptsTypeParameter(_ ast.Node) bool { return false }

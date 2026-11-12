@@ -17,7 +17,7 @@ func contextualLiteralUsesI32(facts bytecodeInferenceFacts, literal *ast.Integer
 	switch typ := facts[literal].(type) {
 	case typechecker.IntegerType:
 		return typ.Suffix == "" || typ.Suffix == string(runtime.IntegerI32)
-	case typechecker.FloatType:
+	case typechecker.FloatType, typechecker.TypeParameterType:
 		return false
 	default:
 		return true
@@ -118,8 +118,51 @@ func (ctx *bytecodeLoweringContext) contextualIntegerCarrier(literal *ast.Intege
 			return "", false
 		}
 		return target.Suffix, true
-	case typechecker.FloatType:
+	case typechecker.FloatType, typechecker.TypeParameterType:
 		return "", true
 	}
 	return "", false
+}
+
+// genericLiteralParam reports the type parameter an unsuffixed literal adopts
+// (spec 6.1.1 rule 4: a literal next to a `T: Numeric` value).
+func (i *Interpreter) genericLiteralParam(node ast.Node) (string, bool) {
+	if i == nil || node == nil {
+		return "", false
+	}
+	param, ok := i.runtimeInferenceFactsSnapshot()[node].(typechecker.TypeParameterType)
+	return param.ParameterName, ok && param.ParameterName != ""
+}
+
+// callableUsesGenericLiterals reports whether a callable's body has literals
+// that adopt one of its type parameters, which then must be bound at run time.
+func (i *Interpreter) callableUsesGenericLiterals(node ast.Node) bool {
+	facts := i.runtimeInferenceFactsSnapshot()
+	if len(facts) == 0 || node == nil {
+		return false
+	}
+	found := false
+	ast.Walk(node, func(n ast.Node) bool {
+		if found {
+			return false
+		}
+		switch n.(type) {
+		case *ast.IntegerLiteral, *ast.FloatLiteral:
+			if _, ok := facts[n].(typechecker.TypeParameterType); ok {
+				found = true
+			}
+		}
+		return !found
+	})
+	return found
+}
+
+// literalAdoptsTypeParameter reports a literal whose type is a type parameter
+// of the enclosing generic code; constant fast paths must not fold it.
+func (ctx *bytecodeLoweringContext) literalAdoptsTypeParameter(literal ast.Node) bool {
+	if ctx == nil || literal == nil {
+		return false
+	}
+	_, ok := ctx.inferenceFacts[literal].(typechecker.TypeParameterType)
+	return ok
 }

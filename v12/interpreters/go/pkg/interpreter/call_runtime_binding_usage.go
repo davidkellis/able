@@ -65,7 +65,7 @@ func (i *Interpreter) callableNeedsExplicitRuntimeTypeBindings(node ast.Node) bo
 		if used, ok := i.callableExplicitRuntimeBindingUsageCache[node]; ok {
 			return used
 		}
-		used := callableNeedsExplicitRuntimeTypeBindings(node)
+		used := callableNeedsExplicitRuntimeTypeBindings(node) || i.callableUsesGenericLiterals(node)
 		i.callableExplicitRuntimeBindingUsageCache[node] = used
 		return used
 	}
@@ -75,7 +75,7 @@ func (i *Interpreter) callableNeedsExplicitRuntimeTypeBindings(node ast.Node) bo
 	if ok {
 		return used
 	}
-	used = callableNeedsExplicitRuntimeTypeBindings(node)
+	used = callableNeedsExplicitRuntimeTypeBindings(node) || i.callableUsesGenericLiterals(node)
 	i.callableExplicitRuntimeBindingUsageCacheMu.Lock()
 	if existing, ok := i.callableExplicitRuntimeBindingUsageCache[node]; ok {
 		i.callableExplicitRuntimeBindingUsageCacheMu.Unlock()

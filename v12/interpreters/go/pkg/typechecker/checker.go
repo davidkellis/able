@@ -8,37 +8,39 @@ import (
 
 // Checker traverses Able AST nodes and records diagnostics.
 type Checker struct {
-	infer                InferenceMap
-	global               *Environment
-	moduleEnv            *Environment
-	nodeOrigins          map[ast.Node]string
-	returnTypeStack      []Type
-	functionGenericStack []functionGenericContext
-	rescueDepth          int
-	loopDepth            int
-	loopResultStack      []Type
-	breakpointStack      []string
-	asyncDepth           int
-	implementations      []ImplementationSpec
-	packageName          string
-	methodSets           []MethodSetSpec
-	obligations          []ConstraintObligation
-	constraintStack      []map[string][]Type
-	allowDynamicLookups  bool
-	preludeEnv           *Environment
-	preludeImpls         []ImplementationSpec
-	preludeMethodSets    []MethodSetSpec
-	preludeImplCount     int
-	preludeMethodCount   int
-	publicDeclarations   []exportRecord
-	localTypeNames       map[string]struct{}
-	functionDecls        map[*ast.FunctionDefinition]FunctionType
-	methodSelections     MethodSelectionMap
-	callableSelections   CallableSelectionMap
-	patternCoverage      PatternCoverageMap
-	activeMemberAccess   *ast.MemberAccessExpression
-	activeMemberCall     *ast.MemberAccessExpression
-	lastMethodSelection  MethodSelection
+	infer                  InferenceMap
+	global                 *Environment
+	moduleEnv              *Environment
+	nodeOrigins            map[ast.Node]string
+	returnTypeStack        []Type
+	functionGenericStack   []functionGenericContext
+	rescueDepth            int
+	loopDepth              int
+	loopResultStack        []Type
+	breakpointStack        []string
+	asyncDepth             int
+	implementations        []ImplementationSpec
+	packageName            string
+	genericLiterals        *genericLiteralRegistry
+	pendingGenericLiterals []pendingGenericLiteralCall
+	methodSets             []MethodSetSpec
+	obligations            []ConstraintObligation
+	constraintStack        []map[string][]Type
+	allowDynamicLookups    bool
+	preludeEnv             *Environment
+	preludeImpls           []ImplementationSpec
+	preludeMethodSets      []MethodSetSpec
+	preludeImplCount       int
+	preludeMethodCount     int
+	publicDeclarations     []exportRecord
+	localTypeNames         map[string]struct{}
+	functionDecls          map[*ast.FunctionDefinition]FunctionType
+	methodSelections       MethodSelectionMap
+	callableSelections     CallableSelectionMap
+	patternCoverage        PatternCoverageMap
+	activeMemberAccess     *ast.MemberAccessExpression
+	activeMemberCall       *ast.MemberAccessExpression
+	lastMethodSelection    MethodSelection
 	// typeQualifiedSelfLookup selects Self methods unbound for Type.m(receiver).
 	typeQualifiedSelfLookup bool
 	// expectedWideningSuppressed is non-zero while overload candidates are
@@ -125,6 +127,7 @@ func New() *Checker {
 		nodeOrigins:        nil,
 		returnTypeStack:    nil,
 		rescueDepth:        0,
+		genericLiterals:    newGenericLiteralRegistry(),
 	}
 	c.initBuiltinInterfaces()
 	return c
@@ -199,6 +202,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.implementations = nil
 	c.methodSets = nil
 	c.obligations = nil
+	c.pendingGenericLiterals = nil
 	c.constraintStack = nil
 	c.allowDynamicLookups = false
 	c.publicDeclarations = nil
@@ -256,6 +260,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 
 	constraintDiags := c.resolveObligations()
 	diagnostics = append(diagnostics, constraintDiags...)
+	diagnostics = append(diagnostics, c.resolveGenericLiteralCalls()...)
 
 	implDiags := c.validateImplementations()
 	diagnostics = append(diagnostics, implDiags...)

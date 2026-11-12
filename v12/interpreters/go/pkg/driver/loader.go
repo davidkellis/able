@@ -943,3 +943,21 @@ func combinePackageWithObserver(packageName string, files []*fileModule, observe
 		NodeOrigins: origins,
 	}, nil
 }
+
+// KernelFirst orders the kernel package before every other module. The
+// kernel imports nothing, and its interfaces are in scope in every package
+// (spec 6.12.0), so consumers that process modules in order need it first.
+func KernelFirst(modules []*Module) []*Module {
+	for idx, mod := range modules {
+		if mod != nil && mod.Package == "able.kernel" {
+			if idx == 0 {
+				return modules
+			}
+			ordered := make([]*Module, 0, len(modules))
+			ordered = append(ordered, mod)
+			ordered = append(ordered, modules[:idx]...)
+			return append(ordered, modules[idx+1:]...)
+		}
+	}
+	return modules
+}

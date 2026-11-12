@@ -141,7 +141,7 @@ func bytecodeFloatCastIdentifierOperand(expr ast.Expression) (string, runtime.Fl
 
 func bytecodeFloatLiteralOperand(ctx *bytecodeLoweringContext, expr ast.Expression) (float64, runtime.FloatType, bool) {
 	lit, ok := expr.(*ast.FloatLiteral)
-	if !ok || lit == nil {
+	if !ok || lit == nil || ctx.literalAdoptsTypeParameter(lit) {
 		return 0, runtime.FloatF64, false
 	}
 	kind := ctx.floatLiteralKind(lit)

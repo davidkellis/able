@@ -158,6 +158,11 @@ interface Hash for T {
   fn hash(self: Self, hasher: Hasher) -> void;
 }
 
+## Default values for non-numeric primitives (spec 14.1.7).
+impl Default for bool { fn default() -> bool { false } }
+impl Default for char { fn default() -> char { '\u{0}' } }
+impl Default for String { fn default() -> String { "" } }
+
 ## Primitive Eq/Ord/Hash implementations (floats only PartialEq/PartialOrd by default).
 ## Non-float primitives implement PartialEq/PartialOrd explicitly to satisfy base interfaces.
 impl PartialEq bool for bool {

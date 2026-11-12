@@ -29,7 +29,7 @@ func (g *generator) collectImplDefinition(def *ast.ImplementationDefinition, map
 		Definition: def,
 		Package:    pkgName,
 	})
-	if len(def.Definitions) == 0 {
+	if len(def.Definitions) == 0 || kernelPrimitiveProtocolImpl(def, pkgName) {
 		return
 	}
 	if g.implMethodList == nil {
@@ -793,4 +793,30 @@ func (g *generator) interfaceFamilyNames(pkgName string, interfaceName string) m
 	}
 	visit(pkgName, interfaceName)
 	return seen
+}
+
+// kernelPrimitiveProtocolImpls are the kernel's implementations of the
+// operator interfaces, Numeric and Default for primitive types. Operators on
+// primitives never dispatch through them; only generic code and method calls
+// do, which the interpreter serves. Compiling all of them (hundreds, one per
+// shift count type) would only enlarge every compiled program.
+var kernelPrimitiveProtocolImpls = map[string]bool{
+	"Add": true, "Sub": true, "Mul": true, "Div": true, "Rem": true,
+	"Neg": true, "Not": true, "BitAnd": true, "BitOr": true, "BitXor": true,
+	"Shl": true, "Shr": true, "Numeric": true, "Default": true,
+}
+
+func kernelPrimitiveProtocolImpl(def *ast.ImplementationDefinition, pkgName string) bool {
+	if pkgName != "able.kernel" || def == nil || def.InterfaceName == nil || !kernelPrimitiveProtocolImpls[def.InterfaceName.Name] {
+		return false
+	}
+	target, ok := def.TargetType.(*ast.SimpleTypeExpression)
+	if !ok || target == nil || target.Name == nil {
+		return false
+	}
+	switch target.Name.Name {
+	case "i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128", "f32", "f64", "bool", "char", "String":
+		return true
+	}
+	return false
 }

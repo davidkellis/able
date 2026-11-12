@@ -20,6 +20,14 @@ fn sum_of_squares<T>(xs: Array T) -> T where T: Numeric {
   total
 }
 
+## A literal next to a `T: Numeric` value adopts T (spec 6.1.1 rule 4).
+fn twice_plus<T>(x: T) -> T where T: Numeric { x * 2 + 1 }
+fn half<T>(x: T) -> T where T: Numeric { x * 0.5 }
+
+fn width(value: u8 | i64 | f32 | f64) -> String {
+  value match { case _: u8 => "u8", case _: i64 => "i64", case _: f32 => "f32", case _ => "f64" }
+}
+
 fn main() -> void {
   print(sum_of_squares([1, 2, 3]))
   print(sum_of_squares([0.5, 1.5]))
@@ -34,4 +42,10 @@ fn main() -> void {
   print(3_u8.max(9))
   v := 2.0 * Vec2 { x: 1.0, y: 2.5 }
   print(v.y)
+  small := twice_plus(100_u8)
+  print(`${small} ${width(small)}`)
+  wide := twice_plus(3_000_000_000_i64)
+  print(`${wide} ${width(wide)}`)
+  single := half(3.0_f32)
+  print(`${single} ${width(single)}`)
 }

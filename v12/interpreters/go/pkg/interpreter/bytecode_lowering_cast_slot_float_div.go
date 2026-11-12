@@ -47,7 +47,7 @@ func bytecodeBinaryCastSlotFloatConstInstructionForOperator(ctx *bytecodeLowerin
 			return bytecodeInstruction{}, false
 		}
 		lit, ok := literalExpr.(*ast.FloatLiteral)
-		if !ok || lit == nil {
+		if !ok || lit == nil || ctx.literalAdoptsTypeParameter(lit) {
 			return bytecodeInstruction{}, false
 		}
 		rightKind := ctx.floatLiteralKind(lit)

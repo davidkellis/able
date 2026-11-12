@@ -213,6 +213,9 @@ func (c *Checker) adoptUntypedOperand(operand ast.Expression, operandType Type, 
 	if !untypedNumericExpression(operand) || untypedNumericExpression(other) {
 		return operandType, nil
 	}
+	if param, generic := c.numericTypeParameter(otherType); generic {
+		return c.adoptGenericLiteral(operand, param), nil
+	}
 	target, ok := primitiveNumericTarget(otherType)
 	if !ok {
 		return operandType, nil
@@ -245,6 +248,9 @@ func (c *Checker) adoptBinaryOperands(expr *ast.BinaryExpression, leftType, righ
 func (c *Checker) adoptUntypedExpected(expr ast.Expression, expected Type) (Type, bool) {
 	if !untypedNumericExpression(expr) {
 		return nil, false
+	}
+	if param, generic := c.numericTypeParameter(expected); generic {
+		return c.adoptGenericLiteral(expr, param), true
 	}
 	switch expr.(type) {
 	case *ast.IntegerLiteral:

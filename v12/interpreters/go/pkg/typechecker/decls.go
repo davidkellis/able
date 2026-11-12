@@ -24,11 +24,31 @@ type declarationCollector struct {
 	refreshingTypes  bool
 }
 
+var primitiveNumericTypeNames = []string{"i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128", "f32", "f64"}
+
 func (c *Checker) collectDeclarations(module *ast.Module) []Diagnostic {
 	builtinEnv := NewEnvironment(nil)
 	registerBuiltins(builtinEnv)
 	for name, typ := range builtinEnv.symbols {
 		if _, _, ok := resolveInterfaceDecl(typ, nil); ok {
+			builtinEnv.typeNamespaces[name] = true
+		}
+	}
+	// Primitive type names are type namespaces for static calls
+	// (`i32.default()`, `f64.zero()`, spec 10.3.2).
+	for _, name := range primitiveNumericTypeNames {
+		if _, exists := builtinEnv.symbols[name]; !exists {
+			if name == "f32" || name == "f64" {
+				builtinEnv.Define(name, FloatType{Suffix: name})
+			} else {
+				builtinEnv.Define(name, IntegerType{Suffix: name})
+			}
+			builtinEnv.typeNamespaces[name] = true
+		}
+	}
+	for name, kind := range map[string]PrimitiveKind{"bool": PrimitiveBool, "char": PrimitiveChar, "String": PrimitiveString} {
+		if _, exists := builtinEnv.symbols[name]; !exists {
+			builtinEnv.Define(name, PrimitiveType{Kind: kind})
 			builtinEnv.typeNamespaces[name] = true
 		}
 	}

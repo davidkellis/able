@@ -37,6 +37,7 @@ var bytecodeOpNames = [...]string{
 	bytecodeOpSpawnPreparedCall:                     "SpawnPreparedCall",
 	bytecodeOpSpawnValue:                            "SpawnValue",
 	bytecodeOpUnwrap:                                "Unwrap",
+	bytecodeOpGenericLiteral:                        "GenericLiteral",
 	bytecodeOpSpawn:                                 "Spawn",
 	bytecodeOpAwait:                                 "Await",
 	bytecodeOpImplicitMember:                        "ImplicitMember",

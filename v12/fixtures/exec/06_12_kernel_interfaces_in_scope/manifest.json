@@ -1,0 +1,17 @@
+{
+  "description": "kernel-resident interfaces are in scope without an import; local declarations shadow them; static methods on primitive type names",
+  "expect": {
+    "stdout": [
+      "true",
+      "42",
+      "2.5",
+      "<7>",
+      "5",
+      "0",
+      "2",
+      "0",
+      "false"
+    ],
+    "exit": 0
+  }
+}
