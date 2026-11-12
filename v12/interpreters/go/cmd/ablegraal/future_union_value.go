@@ -11,6 +11,9 @@ func (g *gen) expectFutureValue(want valType) func() {
 // Explicit future patterns inspect the handle, just like status/value/cancel.
 // A match must not block before it can select such a clause.
 func (g *gen) matchUsesFutureHandle(expr *ast.MatchExpression) bool {
+	if g.handleMatches[expr] {
+		return true
+	}
 	for _, clause := range expr.Clauses {
 		if clause == nil {
 			continue
@@ -178,4 +181,17 @@ func (g *gen) emitFutureOutcomeView(got, want valType, at ast.Node) error {
 	g.a.setStack(append(prefix, want.vinfo()))
 	g.a.label(done)
 	return nil
+}
+
+// Spec 12.3.2 evaluates a future only where its payload type is required.
+// Generic source that receives a future as a type argument only ever requires
+// that type argument, i.e. the handle, so a specialization whose arguments are
+// futures performs no implicit evaluation.
+func (g *gen) opaqueFutureArguments() bool {
+	for _, argument := range g.subst {
+		if carriesFuture(argument) {
+			return true
+		}
+	}
+	return false
 }

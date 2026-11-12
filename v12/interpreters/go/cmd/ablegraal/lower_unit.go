@@ -60,7 +60,7 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 	if err == transferredOperand {
 		return valType{kind: kindNever}, nil
 	}
-	if err == nil && !raw {
+	if err == nil && !raw && !g.opaqueFutureArguments() {
 		typ, err = g.emitFutureValueView(typ, expr)
 	}
 	if err == nil && typ.kind == kindVoid {
@@ -108,7 +108,7 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 	if err == nil && g.flowNever(expr) {
 		return valType{kind: kindNever}, nil
 	}
-	if err == nil && !raw {
+	if err == nil && !raw && !g.opaqueFutureArguments() {
 		typ, err = g.futureValueViewType(typ)
 	}
 	if err == nil && typ.kind == kindPolyFunc && g.hinted && g.hint.kind == kindFunc {

@@ -28,7 +28,7 @@ func TestDynamicCanonicalArrayMethodsRetainDefinition(t *testing.T) {
  a:=make();read:=a.get;print(read(0)or{0_i64});print(a.first()or{0_i64});print(a.last()or{0_i64})
  print(a.set(0,9_i64)==void);print(a.get(0)or{0_i64});print(a.get(9)==nil)
  print(a.set(9,3_i64)match{case _:Error=>true,case _=>false})
- b:=a.slice(0_u64,1_u64)or{e=>raise e};b[0]=11_i64
+ b:=a.slice(0,1)or{e=>raise e};b[0]=11_i64
  print(a.get(0)or{0_i64});print(b.get(0)or{0_i64});a.push_all([12_i64]);print(a.size())
 }`
 	runImplementationEntry(t, sourcePackageEntry(t, source, map[string]string{}), "7\n7\n8\ntrue\n9\ntrue\ntrue\n9\n11\n3\n")

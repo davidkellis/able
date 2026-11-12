@@ -12,7 +12,7 @@ fn check_i8() {
  correct=correct && copy.read_slot(4_i32)==127_i8 && values.len()==2_i32
  copy.push((-127_i8-1_i8));popped:=copy.pop() or {0_i8}
  correct=correct && popped==(-127_i8-1_i8)
- values.push_all(copy.slice(0_i32,2_i32))
+ values.push_all(copy.slice(0_i32,2_i32) or {e => raise e})
  correct=correct && values.len()==4_i32
  for value in values {correct=correct && value==(-127_i8-1_i8)}
  values.clear();correct=correct && values.len()==0_i32
@@ -35,7 +35,7 @@ fn check_u8() {
  correct=correct && copy.read_slot(4_i32)==255_u8 && values.len()==2_i32
  copy.push(0_u8);popped:=copy.pop() or {0_u8}
  correct=correct && popped==0_u8
- values.push_all(copy.slice(0_i32,2_i32))
+ values.push_all(copy.slice(0_i32,2_i32) or {e => raise e})
  correct=correct && values.len()==4_i32
  for value in values {correct=correct && value==0_u8}
  values.clear();correct=correct && values.len()==0_i32
@@ -58,7 +58,7 @@ fn check_i16() {
  correct=correct && copy.read_slot(4_i32)==32767_i16 && values.len()==2_i32
  copy.push((-32767_i16-1_i16));popped:=copy.pop() or {0_i16}
  correct=correct && popped==(-32767_i16-1_i16)
- values.push_all(copy.slice(0_i32,2_i32))
+ values.push_all(copy.slice(0_i32,2_i32) or {e => raise e})
  correct=correct && values.len()==4_i32
  for value in values {correct=correct && value==(-32767_i16-1_i16)}
  values.clear();correct=correct && values.len()==0_i32
@@ -81,7 +81,7 @@ fn check_u16() {
  correct=correct && copy.read_slot(4_i32)==65535_u16 && values.len()==2_i32
  copy.push(0_u16);popped:=copy.pop() or {0_u16}
  correct=correct && popped==0_u16
- values.push_all(copy.slice(0_i32,2_i32))
+ values.push_all(copy.slice(0_i32,2_i32) or {e => raise e})
  correct=correct && values.len()==4_i32
  for value in values {correct=correct && value==0_u16}
  values.clear();correct=correct && values.len()==0_i32
@@ -104,7 +104,7 @@ fn check_i32() {
  correct=correct && copy.read_slot(4_i32)==2147483647_i32 && values.len()==2_i32
  copy.push((-2147483647_i32-1_i32));popped:=copy.pop() or {0_i32}
  correct=correct && popped==(-2147483647_i32-1_i32)
- values.push_all(copy.slice(0_i32,2_i32))
+ values.push_all(copy.slice(0_i32,2_i32) or {e => raise e})
  correct=correct && values.len()==4_i32
  for value in values {correct=correct && value==(-2147483647_i32-1_i32)}
  values.clear();correct=correct && values.len()==0_i32
@@ -127,7 +127,7 @@ fn check_u32() {
  correct=correct && copy.read_slot(4_i32)==4294967295_u32 && values.len()==2_i32
  copy.push(0_u32);popped:=copy.pop() or {0_u32}
  correct=correct && popped==0_u32
- values.push_all(copy.slice(0_i32,2_i32))
+ values.push_all(copy.slice(0_i32,2_i32) or {e => raise e})
  correct=correct && values.len()==4_i32
  for value in values {correct=correct && value==0_u32}
  values.clear();correct=correct && values.len()==0_i32
@@ -150,7 +150,7 @@ fn check_i64() {
  correct=correct && copy.read_slot(4_i32)==9223372036854775807_i64 && values.len()==2_i32
  copy.push((-9223372036854775807_i64-1_i64));popped:=copy.pop() or {0_i64}
  correct=correct && popped==(-9223372036854775807_i64-1_i64)
- values.push_all(copy.slice(0_i32,2_i32))
+ values.push_all(copy.slice(0_i32,2_i32) or {e => raise e})
  correct=correct && values.len()==4_i32
  for value in values {correct=correct && value==(-9223372036854775807_i64-1_i64)}
  values.clear();correct=correct && values.len()==0_i32
@@ -173,7 +173,7 @@ fn check_u64() {
  correct=correct && copy.read_slot(4_i32)==18446744073709551615_u64 && values.len()==2_i32
  copy.push(0_u64);popped:=copy.pop() or {0_u64}
  correct=correct && popped==0_u64
- values.push_all(copy.slice(0_i32,2_i32))
+ values.push_all(copy.slice(0_i32,2_i32) or {e => raise e})
  correct=correct && values.len()==4_i32
  for value in values {correct=correct && value==0_u64}
  values.clear();correct=correct && values.len()==0_i32

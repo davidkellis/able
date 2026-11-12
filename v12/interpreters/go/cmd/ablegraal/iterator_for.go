@@ -83,14 +83,16 @@ func (g *gen) scanProtocolFor(loop *ast.ForLoop, typ valType) error {
 		clauses = append(clauses, ast.NewMatchClause(ast.NewWildcardPattern(), ast.NewBlockExpression([]ast.Statement{ast.NewBreakStatement(nil, failure)}), nil))
 		types = append(types, g.patternErrorType())
 	}
-	body := ast.NewLoopExpression(ast.NewBlockExpression([]ast.Statement{
-		ast.NewAssignmentExpression(ast.AssignmentDeclare, step, ast.NewFunctionCall(ast.Member(iterator, "next"), nil, nil, false)),
-		ast.NewMatchExpression(step, clauses),
-	}))
+	stepDecl := ast.NewAssignmentExpression(ast.AssignmentDeclare, step, ast.NewFunctionCall(ast.Member(iterator, "next"), nil, nil, false))
+	stepMatch := ast.NewMatchExpression(step, clauses)
+	body := ast.NewLoopExpression(ast.NewBlockExpression([]ast.Statement{stepDecl, stepMatch}))
 	protected := ast.NewEnsureExpression(body, ast.NewBlockExpression([]ast.Statement{ast.NewFunctionCall(ast.Member(iterator, "close"), nil, nil, false)}))
 	block := ast.NewBlockExpression([]ast.Statement{ast.NewAssignmentExpression(ast.AssignmentDeclare, iterator, source), protected})
 	ast.SetSpan(block, loop.Span())
 	if err := g.scanStmt(block.Body[0]); err != nil {
+		return err
+	}
+	if err := g.keepFutureElements(typ, iterator, stepDecl, stepMatch); err != nil {
 		return err
 	}
 	if err := g.scanStmts(body.Body.Body); err != nil {
@@ -113,4 +115,34 @@ func (g *gen) scanProtocolFor(loop *ast.ForLoop, typ valType) error {
 	}
 	g.forLoops[loop] = forState{protocol: block, result: g.allocSlot(result)}
 	return nil
+}
+
+// Spec 12.3.2: an element of type `Future T` is a handle wherever the loop
+// binds it; only a later use that requires `T` evaluates it. The internal
+// step variable and its match must therefore not force the future.
+func (g *gen) keepFutureElements(iteratorType valType, iterator *ast.Identifier, stepDecl *ast.AssignmentExpression, stepMatch *ast.MatchExpression) error {
+	elem, ok := g.iteratorValueElement(iteratorType)
+	if !ok || !carriesFuture(elem) {
+		return nil
+	}
+	stepType, err := g.inferHandleType(ast.NewFunctionCall(ast.Member(iterator, "next"), nil, nil, false))
+	if err != nil {
+		return err
+	}
+	annotation, ok := resolvedTypeExpression(stepType)
+	if !ok {
+		return nil
+	}
+	stepDecl.Left = ast.NewTypedPattern(stepDecl.Left.(*ast.Identifier), annotation)
+	g.handleMatches[stepMatch] = true
+	return nil
+}
+
+func carriesFuture(typ valType) bool {
+	for _, alternative := range patternAlternatives(typ) {
+		if alternative.kind == kindFuture {
+			return true
+		}
+	}
+	return false
 }

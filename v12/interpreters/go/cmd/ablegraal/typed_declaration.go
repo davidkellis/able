@@ -1,0 +1,61 @@
+package main
+
+import "able/interpreter-go/pkg/ast"
+
+func (g *gen) scanTypedDecl(expr *ast.AssignmentExpression, typed *ast.TypedPattern) error {
+	id, ok := typed.Pattern.(*ast.Identifier)
+	if !ok {
+		return g.fail(expr, "declaration target must be a name")
+	}
+	declared, err := g.typeOf(typed.TypeAnnotation)
+	declared = valueType(declared)
+	if err != nil {
+		return g.fail(expr, "%v", err)
+	}
+	if err := g.resolvePendingPatternBinding(id.Name, declared, expr.Operator); err != nil {
+		return err
+	}
+	g.noteExpectedChannel(expr.Right, declared)
+	if _, exists := g.bindings[id.Name]; exists {
+		if expr.Operator == ast.AssignmentDeclare {
+			return g.fail(expr, "%s is already declared", id.Name)
+		}
+	}
+	if err := g.noteExpectedLambda(expr.Right, declared); err != nil {
+		return err
+	}
+	prev, had := g.hint, g.hinted
+	_, iteratorContext := iteratorElement(declared)
+	_, mapContext := expr.Right.(*ast.MapLiteral)
+	if mapContext || declared.kind == kindNil || declared.kind == kindUnit || declared.kind == kindString || declared.kind == kindBool || declared.kind == kindLong || declared.kind == kindWide || declared.floating() || declared.kind == kindUnion || declared.kind == kindOption || declared.kind == kindResult || declared.kind == kindStruct || declared.kind == kindInterface || declared.kind == kindFunc || declared.kind == kindFuture || iteratorContext || (declared.kind == kindArray && declared.elem != nil) {
+		g.hint = declared
+		g.hinted = true
+	}
+	raw := g.rawFuture
+	g.rawFuture = declared.kind == kindFuture
+	leaveFutureContext := g.expectFutureValue(declared)
+	typ, err := g.inferType(expr.Right)
+	leaveFutureContext()
+	g.rawFuture = raw
+	g.hint, g.hinted = prev, had
+	if err != nil {
+		return err
+	}
+	if g.inDynamicRealm() && g.directDynamicResult(expr.Right) && !assignmentContainsVoid(declared) {
+		return g.scanTypedAssertion(expr, typed, dynamicValueType(), declared)
+	}
+	if existing, exists := g.lookupBinding(id.Name); exists && !existing.typ.same(declared) {
+		return g.scanTypedAssertion(expr, typed, typ, declared)
+	}
+	if !g.assignable(typ, declared) {
+		return g.scanTypedAssertion(expr, typed, typ, declared)
+	}
+	if _, exists := g.lookupBinding(id.Name); !exists {
+		g.bindings[id.Name] = binding{slot: g.nextSlot, typ: declared}
+		g.nextSlot += declared.slots()
+	}
+	g.hint, g.hinted = declared, true
+	err = g.scanExpr(expr.Right)
+	g.hint, g.hinted = prev, had
+	return err
+}
