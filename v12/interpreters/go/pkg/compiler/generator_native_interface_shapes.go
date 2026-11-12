@@ -108,7 +108,7 @@ func (g *generator) collectNativeInterfaceMethods(pkgName string, expr ast.TypeE
 		if sig == nil || sig.Name == nil || sig.Name.Name == "" {
 			return false
 		}
-		if len(sig.GenericParams) > 0 || len(sig.WhereClause) > 0 {
+		if len(sig.GenericParams) > 0 || len(sig.WhereClause) > 0 || signatureAppliesOwnerToOtherArguments(ifaceDef, sig) {
 			continue
 		}
 		expectsSelf := functionSignatureExpectsSelf(sig)
