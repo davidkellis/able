@@ -1,0 +1,49 @@
+package graal
+
+import "able/interpreter-go/pkg/ast"
+
+// Type spelling is package-local; emitted layouts are retained by JVM identity.
+type typeScope struct {
+	globals         *globalScope
+	aliases         map[string]ast.TypeExpression
+	aliasHomes      map[string]*pkgScope
+	aliasTemplates  map[string]*aliasTemplate
+	structTemplates map[string]*structTemplate
+	unions          map[string]*unionLayout
+	unionTemplates  map[string]*unionTemplate
+	unionMethods    []unionMethodTemplate
+	structMethods   []structMethodTemplate
+}
+
+var allUnions map[string]*unionLayout
+var allStructs map[string]*structLayout
+
+func currentTypes() typeScope {
+	return typeScope{activeGlobals, typeAliases, aliasHomes, aliasTemplates, structTemplates, compileUnions, unionTemplates, unionMethodTemplates, structMethodTemplates}
+}
+
+func (scope typeScope) activate() {
+	activeGlobals = scope.globals
+	typeAliases, aliasTemplates, structTemplates = scope.aliases, scope.aliasTemplates, scope.structTemplates
+	aliasHomes = scope.aliasHomes
+	compileUnions, unionTemplates = scope.unions, scope.unionTemplates
+	unionMethodTemplates, structMethodTemplates = scope.unionMethods, scope.structMethods
+}
+
+func emptyTypes() typeScope {
+	return typeScope{aliases: map[string]ast.TypeExpression{}, aliasHomes: map[string]*pkgScope{}, aliasTemplates: map[string]*aliasTemplate{},
+		structTemplates: map[string]*structTemplate{}, unions: map[string]*unionLayout{}, unionTemplates: map[string]*unionTemplate{}}
+}
+
+func enterFunctionTypes(fn *fnSig) func() {
+	previous := currentTypes()
+	if fn.home != nil {
+		fn.home.types.activate()
+	}
+	return previous.activate
+}
+
+func registerUnion(name string, layout *unionLayout) {
+	compileUnions[name] = layout
+	allUnions[layout.className] = layout
+}

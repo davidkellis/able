@@ -1,0 +1,203 @@
+package graal
+
+import (
+	"able/interpreter-go/pkg/ast"
+)
+
+type pendingTypeArgument struct{ name string }
+
+func (p *pendingTypeArgument) Error() string { return "cannot infer " + p.name }
+
+func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, initial ...map[string]valType) ([]valType, map[string]valType, error) {
+	bound := map[string]valType{}
+	if len(initial) > 0 {
+		bound = copyEnv(initial[0])
+	}
+	names := sourceTypeParameters(tmpl)
+	for i, arg := range call.TypeArguments {
+		if i >= len(names) {
+			break
+		}
+		typ, err := g.typeOf(arg)
+		if err != nil {
+			return nil, nil, err
+		}
+		bound[names[i]] = typ
+	}
+	fixed := fixedGenericBindings(tmpl, bound, len(call.TypeArguments))
+	seed := copyEnv(bound)
+	params := map[string]bool{}
+	for _, name := range tmpl.typeParams {
+		params[name] = true
+	}
+	types := make([]valType, len(call.Arguments))
+	done := make([]bool, len(types))
+	// Concrete arguments constrain the call before its result context. Untyped
+	// literals, empty aggregates and lambdas receive the remaining context later.
+	for i, arg := range call.Arguments {
+		if untypedInteger(arg) || contextualCallArgument(arg) {
+			continue
+		}
+		typ, err := g.inferGenericArgument(tmpl, arg, i, bound, fixed)
+		if err != nil {
+			continue
+		}
+		if i < len(tmpl.fn.Params) {
+			if err := g.bindCallArgumentPattern(tmpl, i, typ, bound, params); err != nil {
+				return nil, nil, err
+			}
+		}
+		types[i], done[i] = typ, true
+	}
+	if g.hinted && tmpl.fn.ReturnType != nil {
+		candidate := copyEnv(bound)
+		previous := currentTypes()
+		structs, ifaces := g.structs, g.ifaces
+		if tmpl.home != nil {
+			tmpl.home.types.activate()
+			structs, ifaces = tmpl.home.structs, tmpl.home.ifaces
+		}
+		err := bindTypeExpr(tmpl.fn.ReturnType, g.hint, candidate, params, structs, ifaces, nil)
+		if err != nil {
+			candidate = copyEnv(bound)
+			if g.bindThroughExpectedInterface(tmpl, g.hint, candidate, params, structs, ifaces) {
+				err = nil
+			}
+		}
+		previous.activate()
+		if err == nil {
+			bound = candidate
+		}
+	}
+	for i, arg := range call.Arguments {
+		if done[i] {
+			continue
+		}
+		typ, err := g.inferGenericArgument(tmpl, arg, i, bound, fixed)
+		if err != nil {
+			return nil, nil, err
+		}
+		if i < len(tmpl.fn.Params) {
+			if err := g.bindCallArgumentPattern(tmpl, i, typ, bound, params); err != nil {
+				return nil, nil, err
+			}
+		}
+		types[i] = typ
+	}
+	if widened, converted, ok := g.widenToExpected(tmpl, types, seed, bound, params); ok {
+		return converted, widened, nil
+	}
+	return types, bound, nil
+}
+
+func contextualCallArgument(expr ast.Expression) bool {
+	switch value := expr.(type) {
+	case *ast.LambdaExpression:
+		return needsExpectedLambda(value)
+	case *ast.NilLiteral:
+		return true
+	case *ast.ArrayLiteral:
+		return true
+	}
+	return false
+}
+
+func (g *gen) withoutValueContext() func() {
+	hint, hinted := g.hint, g.hinted
+	expected := g.dynamicGenericExpected
+	g.dynamicGenericExpected = nil
+	g.hinted = false
+	return func() { g.hint, g.hinted, g.dynamicGenericExpected = hint, hinted, expected }
+}
+
+func (g *gen) bindCallArgumentPattern(tmpl *fnSig, index int, typ valType, bound map[string]valType, params map[string]bool) error {
+	previous := currentTypes()
+	defer previous.activate()
+	structs, ifaces := g.structs, g.ifaces
+	if tmpl.home != nil {
+		tmpl.home.types.activate()
+		structs, ifaces = tmpl.home.structs, tmpl.home.ifaces
+	}
+	return bindTypeExpr(paramTypeExpr(tmpl.fn.Params[index]), typ, bound, params, structs, ifaces, nil)
+}
+
+func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, bound map[string]valType, fixed ...map[string]valType) (valType, error) {
+	saved, hinted := g.hint, g.hinted
+	defer func() { g.hint, g.hinted = saved, hinted }()
+	g.hinted = false
+	var want valType
+	var wantErr error
+	if index < len(tmpl.fn.Params) {
+		previous := currentTypes()
+		structs, ifaces := g.structs, g.ifaces
+		if tmpl.home != nil {
+			tmpl.home.types.activate()
+			structs, ifaces = tmpl.home.structs, tmpl.home.ifaces
+		}
+		want, wantErr = resolveTypeEnv(paramTypeExpr(tmpl.fn.Params[index]), structs, ifaces, bound)
+		previous.activate()
+		if wantErr == nil {
+			g.hint, g.hinted = want, true
+			if err := g.noteExpectedLambda(arg, want); err != nil {
+				return valType{}, err
+			}
+		}
+	}
+	if lambda, ok := arg.(*ast.LambdaExpression); ok && needsExpectedLambda(lambda) && hasUntypedParameters(lambda.Params) && wantErr != nil {
+		if parameters, found := g.formalCallbackInputs(tmpl, index, bound); found {
+			return g.callbackWithInputTypes(arg, parameters, "callback")
+		}
+		if parameters, found := g.callbackUsageInputs(tmpl, index, bound); found {
+			description := "callback"
+			if kernel, found := g.kernelCallbackParameterContext(tmpl, index); found && sameParameterTypes(kernel, parameters) {
+				description = "await callback"
+			}
+			return g.callbackWithInputTypes(arg, parameters, description)
+		}
+		if parameters, found := g.kernelCallbackParameterContext(tmpl, index); found {
+			return g.awaitCallbackWithParams(arg, parameters)
+		}
+	}
+	typ, err := g.inferHandleType(arg)
+	// Nil supplies no new generic evidence when the parameter is already
+	// resolved. Its ordinary union injection must retain that complete type.
+	if err == nil && typ.kind == kindNil && wantErr == nil && nullableParameter(want) {
+		typ = want
+	}
+	// An unsuffixed literal adopts the type its resolved parameter supplies
+	// (§7.1.4), including a nullable or union that holds it.
+	if err == nil && untypedInteger(arg) && wantErr == nil && !typ.same(want) && want.kind != kindInterface && g.assignable(typ, want) {
+		typ = want
+	}
+	// Explicit/ambient bindings fix a parameter before local inference begins.
+	// Apply ordinary argument conversions there, while inferred parameters still
+	// unify the original invariant argument shapes.
+	if err == nil && len(fixed) > 0 && len(fixed[0]) > 0 && index < len(tmpl.fn.Params) {
+		if expected, resolveErr := g.fixedGenericParameter(tmpl, index, fixed[0]); resolveErr == nil && fixedArgumentConversionAllowed(typ, expected, g.structs) && g.assignable(typ, expected) {
+			typ = expected
+		}
+	}
+	if err == nil && typ.kind == kindPolyFunc && index < len(tmpl.fn.Params) {
+		if _, callable := paramTypeExpr(tmpl.fn.Params[index]).(*ast.FunctionTypeExpression); callable {
+			return valType{}, &pendingTypeArgument{name: "generic callable context"}
+		}
+	}
+	if err == nil && typ.kind == kindFuture && wantErr == nil && g.hinted && want.kind != kindFuture && g.assignable(typ.futureResult(), want) {
+		typ = typ.futureResult()
+	}
+	return typ, err
+}
+
+func (g *gen) fixedGenericParameter(tmpl *fnSig, index int, fixed map[string]valType) (valType, error) {
+	defer enterFunctionTypes(tmpl)()
+	structs, ifaces := g.structs, g.ifaces
+	if tmpl.home != nil {
+		structs, ifaces = tmpl.home.structs, tmpl.home.ifaces
+	}
+	return resolveTypeEnv(paramTypeExpr(tmpl.fn.Params[index]), structs, ifaces, fixed)
+}
+
+func (g *gen) scanCondition(expr ast.Expression) error {
+	defer g.withoutValueContext()()
+	return g.scanExpr(expr)
+}

@@ -1,0 +1,91 @@
+package graal
+
+import "able/interpreter-go/pkg/ast"
+
+// Syntax protocols use interface slots only. An inherent or free function with
+// the same method spelling cannot enable an operator.
+func interfaceHasProtocol(iface *ifaceLayout, name string, seen map[*ifaceLayout]bool) bool {
+	if iface == nil || seen[iface] {
+		return false
+	}
+	seen[iface] = true
+	if iface.name == name {
+		return true
+	}
+	for _, base := range append(append([]*ifaceLayout(nil), iface.bases...), iface.concreteBaseLayouts...) {
+		if interfaceHasProtocol(base, name, seen) {
+			return true
+		}
+	}
+	return false
+}
+
+func (g *gen) protocolMethod(value valType, protocol, name string, args []ast.Expression, at ast.Node) (*callableCandidate, error) {
+	var candidates []*callableCandidate
+	unsafe := false
+	projected := false
+	methods, err := methodsNamed(value, name, g.structs, g.ifaces, g.defaultInterfaceContext(value))
+	if err != nil {
+		return nil, err
+	}
+	for _, method := range methods {
+		if !interfaceHasProtocol(method.iface, protocol, map[*ifaceLayout]bool{}) {
+			continue
+		}
+		if value.kind == kindInterface && method.method.staticOnly {
+			unsafe = true
+			continue
+		}
+		if !g.callableArgumentsMatch(method.method.params, args) {
+			if !g.callableArgumentsMatch(method.method.params, args, true) {
+				continue
+			}
+			projected = true
+		}
+		bound := method
+		params := append([]valType{methodReceiverType(value, method)}, method.method.params...)
+		ret := method.method.ret
+		if method.method.selfRet {
+			ret = methodSelfResult(value, method)
+		}
+		candidates = append(candidates, &callableCandidate{bound: &bound, params: params, ret: ret,
+			patterns: concreteCallableShapes(params), arguments: args})
+	}
+	if len(candidates) == 0 {
+		if unsafe {
+			return nil, g.fail(at, "%s.%s requires a concrete receiver", protocol, name)
+		}
+		return nil, nil
+	}
+	if projected {
+		for _, candidate := range candidates[1:] {
+			if !sameParameterTypes(candidate.params[1:], candidates[0].params[1:]) {
+				return nil, g.fail(at, "runtime-dependent %s overload dispatch is not lowered yet", protocol)
+			}
+		}
+	}
+	return g.selectCallable(candidates, name)
+}
+
+// The receiver is on the stack; coercions and arguments preserve that prefix
+// and evaluate each source argument exactly once in left-to-right order.
+func (g *gen) emitProtocolMethod(candidate *callableCandidate, value valType, at ast.Node) (valType, error) {
+	if err := g.coerce(value, candidate.params[0], at); err != nil {
+		return valType{}, err
+	}
+	for i, arg := range candidate.arguments {
+		want := candidate.params[i+1]
+		if err := g.noteExpectedLambda(arg, want); err != nil {
+			return valType{}, err
+		}
+		got, err := g.emitExpected(arg, want)
+		if err != nil {
+			return valType{}, err
+		}
+		if err := g.coerce(got, want, arg); err != nil {
+			return valType{}, err
+		}
+	}
+	ret, _, err := g.invokeMemberCandidate(candidate, value, at)
+	return ret, err
+}

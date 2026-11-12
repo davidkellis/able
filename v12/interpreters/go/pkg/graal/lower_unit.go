@@ -1,0 +1,150 @@
+package graal
+
+import "able/interpreter-go/pkg/ast"
+
+const unitClass = "able/prog/Unit"
+
+func unitType() valType { return valType{kind: kindUnit, class: unitClass} }
+func valueType(typ valType) valType {
+	if typ.kind == kindVoid {
+		return unitType()
+	}
+	return typ
+}
+func (g *gen) emitUnit() { g.a.getstatic(unitClass, "INSTANCE", "L"+unitClass+";") }
+
+func (g *gen) emitExpr(expr ast.Expression) (valType, error) {
+	typ, err := g.emitTransferExpr(expr)
+	if err == nil && typ.kind == kindNever {
+		return typ, transferredOperand
+	}
+	return typ, err
+}
+
+func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
+	defer g.enterOperandFacts(expr)()
+	defer g.source(expr)()
+	raw := g.rawFuture
+	g.rawFuture = false
+	expected := g.futureExpected
+	g.futureExpected = nil
+	var typ valType
+	var err error
+	if plan, planErr := g.safeMemberCall(expr); plan != nil || planErr != nil {
+		err = planErr
+		if err == nil {
+			typ, err = g.emitSafeMemberCall(plan)
+		}
+	} else if plan, planErr := g.wrappedFieldCall(expr); plan != nil || planErr != nil {
+		err = planErr
+		if err == nil {
+			typ, err = g.emitWrappedFieldCall(plan)
+		}
+	} else if plan, planErr := g.openMemberCall(expr); plan != nil || planErr != nil {
+		err = planErr
+		if err == nil {
+			typ, err = g.emitOpenMemberCall(plan)
+		}
+	} else if pipe, ok := pipeExpression(expr); ok {
+		typ, err = g.emitPipe(pipe)
+	} else if plan, planErr := g.partialValue(expr); plan != nil || planErr != nil {
+		err = planErr
+		if err == nil {
+			typ, err = g.emitPartial(plan)
+		}
+	} else {
+		typ, err = g.emitRawExpr(expr)
+	}
+	g.rawFuture = raw
+	g.futureExpected = expected
+	if err == transferredOperand {
+		return valType{kind: kindNever}, nil
+	}
+	if err == nil && !raw && !g.opaqueFutureArguments() {
+		typ, err = g.emitFutureValueView(typ, expr)
+	}
+	if err == nil && typ.kind == kindVoid {
+		g.emitUnit()
+		typ = unitType()
+	}
+	return typ, err
+}
+
+func (g *gen) inferType(expr ast.Expression) (valType, error) {
+	defer g.enterOperandFacts(expr)()
+	raw := g.rawFuture
+	g.rawFuture = false
+	expected := g.futureExpected
+	g.futureExpected = nil
+	var typ valType
+	var err error
+	if plan, planErr := g.safeMemberCall(expr); plan != nil || planErr != nil {
+		err = planErr
+		if err == nil {
+			typ, err = g.safeMemberCallType(plan)
+		}
+	} else if plan, planErr := g.wrappedFieldCall(expr); plan != nil || planErr != nil {
+		err = planErr
+		if err == nil {
+			typ, err = g.wrappedFieldCallType(plan)
+		}
+	} else if plan, planErr := g.openMemberCall(expr); plan != nil || planErr != nil {
+		err = planErr
+		if err == nil {
+			typ = dynamicValueType()
+		}
+	} else if pipe, ok := pipeExpression(expr); ok {
+		typ, err = g.pipeType(pipe)
+	} else if plan, planErr := g.partialValue(expr); plan != nil || planErr != nil {
+		err = planErr
+		if plan != nil {
+			typ = plan.typ
+		}
+	} else {
+		typ, err = g.inferRawType(expr)
+	}
+	g.rawFuture = raw
+	g.futureExpected = expected
+	if err == nil && g.flowNever(expr) {
+		return valType{kind: kindNever}, nil
+	}
+	if err == nil && !raw && !g.opaqueFutureArguments() {
+		typ, err = g.futureValueViewType(typ)
+	}
+	if err == nil && typ.kind == kindPolyFunc && g.hinted && g.hint.kind == kindFunc {
+		_, err = g.genericLambdaForShape(typ, g.hint, expr)
+		return g.hint, err
+	}
+	return valueType(typ), err
+}
+
+func (a *assembler) ifNonNull(label string) {
+	a.pop(vtObject)
+	a.branch(0xc7, label)
+}
+
+func emitUnitClass() ([]byte, error) {
+	pool := newConstPool()
+	a := newAssembler(pool)
+	a.noteLocal(0, unitType().vinfo())
+	a.aload(0)
+	a.invoke(0xb7, "java/lang/Object", "<init>", "()V", true)
+	a.retV()
+	init, err := a.finish(0x0002, "<init>", "()V")
+	if err != nil {
+		return nil, err
+	}
+	a = newAssembler(pool)
+	a.newObject(unitClass)
+	a.dup()
+	a.invoke(0xb7, unitClass, "<init>", "()V", true)
+	a.pop(vtObject)
+	a.insnIndex(0xb3, pool.fieldRef(unitClass, "INSTANCE", "L"+unitClass+";"))
+	a.retV()
+	clinit, err := a.finish(0x0008, "<clinit>", "()V")
+	if err != nil {
+		return nil, err
+	}
+	return (&classImage{name: unitClass, super: "java/lang/Object", pool: pool,
+		fields: []fieldInfo{{access: 0x0019, name: "INSTANCE", desc: "L" + unitClass + ";"}}, methods: []methodInfo{init, clinit}}).bytes(), nil
+}

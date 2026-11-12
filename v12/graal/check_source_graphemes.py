@@ -12,7 +12,7 @@ import time
 
 
 ROOT = Path(__file__).resolve().parents[2]
-CORPUS = ROOT / "v12/interpreters/go/cmd/ablegraal/testdata/GraphemeBreakTest-16.0.0.txt"
+CORPUS = ROOT / "v12/interpreters/go/pkg/graal/testdata/GraphemeBreakTest-16.0.0.txt"
 HELPER = '''import able.text.string.*
 import able.collections.array.*
 import able.core.iteration.{IteratorEnd, SizedIterator}

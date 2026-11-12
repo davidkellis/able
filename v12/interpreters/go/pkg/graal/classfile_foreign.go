@@ -1,0 +1,127 @@
+package graal
+
+import (
+	"encoding/binary"
+	"strconv"
+)
+
+func (p *constPool) foreignInterfaceAdaptIndex(identity, scope, slots, target, caller, desc string) int {
+	if p.dynamic == nil {
+		p.dynamic = map[string]int{}
+	}
+	key := "$adapt$" + identity + "\x00" + scope + "\x00" + slots + "\x00" + target + "\x00" + caller + desc
+	if index, known := p.dynamic[key]; known {
+		return index
+	}
+	bootstrap := "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Class;Ljava/lang/Class;)Ljava/lang/invoke/CallSite;"
+	ref := p.methodRef("able/prog/ForeignInterfaceAdapters", "bootstrap", bootstrap)
+	var handle [3]byte
+	handle[0] = 6
+	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
+	index := len(p.bootstraps)
+	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.add(15, handle[:], 1), args: []int{
+		p.stringIndex(identity), p.stringIndex(scope), p.stringIndex(slots), p.classIndex(target), p.classIndex(caller),
+	}})
+	var body [4]byte
+	binary.BigEndian.PutUint16(body[:2], uint16(index))
+	binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType("$adapt", desc)))
+	constant := p.add(18, body[:], 1)
+	p.dynamic[key] = constant
+	return constant
+}
+
+// Import visibility is monotonic. Link its effect at the first executed use,
+// then expose an empty stable target instead of repeating runtime map writes.
+func (p *constPool) dynamicImportIndex(scope, pkg string) int {
+	if p.dynamic == nil {
+		p.dynamic = map[string]int{}
+	}
+	key := "$import$" + scope + "\x00" + pkg
+	if index, known := p.dynamic[key]; known {
+		return index
+	}
+	ref := p.methodRef(foreignInterfacesClass, "bootstrapImport", dynBootstrapDesc)
+	var handle [3]byte
+	handle[0] = 6 // REF_invokeStatic
+	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
+	method := bootstrapMethod{handle: p.add(15, handle[:], 1), args: []int{p.stringIndex(scope), p.stringIndex(pkg)}}
+	index := len(p.bootstraps)
+	p.bootstraps = append(p.bootstraps, method)
+	var body [4]byte
+	binary.BigEndian.PutUint16(body[:2], uint16(index))
+	binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType("$import", "()V")))
+	constant := p.add(18, body[:], 1)
+	p.dynamic[key] = constant
+	return constant
+}
+
+func (p *constPool) supplementalProofIndex(actual, identity, scope string) int {
+	if p.dynamic == nil {
+		p.dynamic = map[string]int{}
+	}
+	key := "$supplemental$" + actual + "\x00" + identity + "\x00" + scope
+	if index, known := p.dynamic[key]; known {
+		return index
+	}
+	descriptor := "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/Class;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/invoke/CallSite;"
+	ref := p.methodRef("able/prog/InterfaceProofSites", "bootstrap", descriptor)
+	var handle [3]byte
+	handle[0] = 6
+	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
+	index := len(p.bootstraps)
+	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.add(15, handle[:], 1), args: []int{p.classIndex(actual), p.stringIndex(identity), p.stringIndex(scope)}})
+	var body [4]byte
+	binary.BigEndian.PutUint16(body[:2], uint16(index))
+	binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType("$supplemental", "()Z")))
+	constant := p.add(18, body[:], 1)
+	p.dynamic[key] = constant
+	return constant
+}
+
+func (p *constPool) foreignInterfaceCallIndex(slot int, descriptor string) int {
+	if p.dynamic == nil {
+		p.dynamic = map[string]int{}
+	}
+	name := "$foreign$" + strconv.Itoa(slot)
+	key := name + descriptor
+	if index, known := p.dynamic[key]; known {
+		return index
+	}
+	bootstrap := "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;"
+	ref := p.methodRef("able/prog/ForeignInterfaceCalls", "bootstrap", bootstrap)
+	var handle [3]byte
+	handle[0] = 6 // REF_invokeStatic
+	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
+	method := bootstrapMethod{handle: p.add(15, handle[:], 1)}
+	index := len(p.bootstraps)
+	p.bootstraps = append(p.bootstraps, method)
+	var body [4]byte
+	binary.BigEndian.PutUint16(body[:2], uint16(index))
+	binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType(name, descriptor)))
+	constant := p.add(18, body[:], 1)
+	p.dynamic[key] = constant
+	return constant
+}
+
+func (p *constPool) foreignInterfaceCaptureIndex(identity, desc string) int {
+	if p.dynamic == nil {
+		p.dynamic = map[string]int{}
+	}
+	key := "$captures$" + identity + desc
+	if index, known := p.dynamic[key]; known {
+		return index
+	}
+	bootstrap := "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;)Ljava/lang/invoke/CallSite;"
+	ref := p.methodRef("able/prog/ForeignInterfaceAdapters", "bootstrapCaptured", bootstrap)
+	var handle [3]byte
+	handle[0] = 6
+	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
+	index := len(p.bootstraps)
+	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.add(15, handle[:], 1), args: []int{p.stringIndex(identity)}})
+	var body [4]byte
+	binary.BigEndian.PutUint16(body[:2], uint16(index))
+	binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType("$captures", desc)))
+	constant := p.add(18, body[:], 1)
+	p.dynamic[key] = constant
+	return constant
+}

@@ -1,0 +1,511 @@
+package graal
+
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+func (g *gen) emitIf(expr *ast.IfExpression, asValue bool) (bool, error) {
+	return g.emitIfContinuation(expr, asValue, nil)
+}
+
+func (g *gen) emitIfContinuation(expr *ast.IfExpression, asValue bool, finish func(valType) (bool, error)) (bool, error) {
+	if expr.IfBody == nil {
+		return false, g.fail(expr, "if is missing a body")
+	}
+	type arm struct {
+		cond ast.Expression
+		body *ast.BlockExpression
+	}
+	arms := []arm{{cond: expr.IfCondition, body: expr.IfBody}}
+	for _, clause := range expr.ElseIfClauses {
+		if clause.Body == nil {
+			return false, g.fail(clause, "else-if is missing a body")
+		}
+		arms = append(arms, arm{cond: clause.Condition, body: clause.Body})
+	}
+	if expr.ElseBody != nil {
+		arms = append(arms, arm{body: expr.ElseBody})
+	} else if asValue {
+		arms = append(arms, arm{body: ast.NewBlockExpression([]ast.Statement{ast.NewNilLiteral()})})
+	}
+	prefix := append([]vinfo(nil), g.a.stack...)
+	endLabel := g.fresh("end")
+	var unified valType
+	unify := false
+	if asValue {
+		var err error
+		unified, err = g.ifValueType(expr)
+		if err != nil {
+			return false, err
+		}
+		unify = true
+	}
+	allTerminated := true
+	for i, arm := range arms {
+		last := i == len(arms)-1
+		nextLabel := ""
+		if arm.cond != nil && !(last && expr.ElseBody == nil && i == 0) {
+			if !(last && arm.cond == nil) {
+				nextLabel = g.fresh("else")
+			}
+		}
+		if arm.cond != nil {
+			if last && expr.ElseBody == nil {
+				nextLabel = endLabel
+			}
+			leave := g.enterIfFacts(expr, i, false)
+			err := g.emitCondition(arm.cond)
+			leave()
+			if err == transferredOperand {
+				if !allTerminated {
+					result := append([]vinfo(nil), prefix...)
+					if asValue {
+						result = append(result, unified.vinfo())
+					}
+					g.a.setStack(result)
+					g.a.label(endLabel)
+				}
+				return allTerminated, nil
+			}
+			if err != nil {
+				return false, err
+			}
+			g.a.ifBranch(0x99, nextLabel)
+		}
+		var terminated bool
+		var err error
+		leave := g.enterIfFacts(expr, i, true)
+		if asValue {
+			var produced valType
+			previous, hinted := g.hint, g.hinted
+			if tail, ok := ifTailExpression(arm.body); ok && unified.numeric() && untypedIfTail(arm.body) && literalAdopts(unified, tail) {
+				g.hint, g.hinted = unified, true
+			}
+			produced, err = g.emitValueBlock(arm.body)
+			g.hint, g.hinted = previous, hinted
+			terminated = produced.kind == kindNever
+			if err == nil && unify && !terminated {
+				err = g.coerce(produced, unified, arm.body)
+			}
+			_ = produced
+		} else {
+			terminated, err = g.emitStmtList(arm.body.Body)
+		}
+		leave()
+		if err == nil && !terminated && finish != nil {
+			terminated, err = finish(unified)
+		}
+		if err != nil {
+			return false, err
+		}
+		allTerminated = allTerminated && terminated
+		if nextLabel == endLabel {
+			g.a.setStack(prefix)
+			g.a.label(endLabel)
+			return false, nil
+		}
+		if !terminated {
+			g.a.gotoLabel(endLabel)
+		}
+		if nextLabel != "" {
+			g.a.setStack(prefix)
+			g.a.label(nextLabel)
+		}
+	}
+	if !allTerminated {
+		result := append([]vinfo(nil), prefix...)
+		if asValue {
+			result = append(result, unified.vinfo())
+		}
+		g.a.setStack(result)
+		g.a.label(endLabel)
+	}
+	return allTerminated, nil
+}
+
+type loopTarget struct {
+	cont   string
+	brk    string
+	valued bool
+	result binding
+	depth  int
+	prefix []vinfo
+}
+
+type loopInfo struct {
+	valued bool
+	result binding
+	euclid *wideEuclidPlan
+}
+
+type bpInfo struct {
+	name   string
+	valued bool
+	result binding
+}
+
+type bpTarget struct {
+	name   string
+	end    string
+	valued bool
+	result binding
+	depth  int
+	prefix []vinfo
+}
+
+func (g *gen) beginLoop(cont, brk string) {
+	g.loopStack = append(g.loopStack, loopTarget{cont: cont, brk: brk, depth: len(g.ensureStack), prefix: append([]vinfo(nil), g.a.stack...)})
+}
+
+func (g *gen) endLoop() {
+	g.loopStack = g.loopStack[:len(g.loopStack)-1]
+}
+
+func (g *gen) findBreakpoint(name string) (bpTarget, bool) {
+	for i := len(g.bpStack) - 1; i >= 0; i-- {
+		if g.bpStack[i].name == name {
+			return g.bpStack[i], true
+		}
+	}
+	return bpTarget{}, false
+}
+
+func (g *gen) scanBreak(stmt *ast.BreakStatement) error {
+	if stmt.Label != nil {
+		if _, ok := g.findBreakpoint(stmt.Label.Name); !ok {
+			return g.fail(stmt, "unknown break label")
+		}
+	}
+	if err := g.scanExpr(stmt.Value); err != nil {
+		return err
+	}
+	if stmt.Value == nil {
+		return nil
+	}
+	typ, err := g.inferType(stmt.Value)
+	if err != nil {
+		return err
+	}
+	g.breakTypes[stmt] = typ
+	return nil
+}
+
+func (g *gen) scanContinue(stmt *ast.ContinueStatement) error {
+	if stmt.Label != nil {
+		return g.fail(stmt, "Labeled continue not supported")
+	}
+	return nil
+}
+
+func (g *gen) emitBreak(stmt *ast.BreakStatement) error {
+	if stmt.Label != nil {
+		target, ok := g.findBreakpoint(stmt.Label.Name)
+		if !ok {
+			return g.fail(stmt, "unknown break label")
+		}
+		return g.finishBreak(stmt, target.valued, target.result, target.end, target.depth, target.prefix)
+	}
+	if len(g.loopStack) == 0 {
+		return g.fail(stmt, "break used outside a loop")
+	}
+	target := g.loopStack[len(g.loopStack)-1]
+	return g.finishBreak(stmt, target.valued, target.result, target.brk, target.depth, target.prefix)
+}
+
+func (g *gen) finishBreak(stmt *ast.BreakStatement, valued bool, result binding, end string, depth int, prefix []vinfo) error {
+	if valued {
+		typ := nilType()
+		if stmt.Value == nil {
+			g.a.aconstNull()
+			g.a.checkcast("java/lang/Object")
+		} else {
+			var err error
+			typ, err = g.emitExpr(stmt.Value)
+			if err != nil {
+				return err
+			}
+		}
+		if err := g.coerce(typ, result.typ, stmt); err != nil {
+			return err
+		}
+		g.store(result.slot, result.typ)
+	} else if stmt.Value != nil {
+		typ, err := g.emitExpr(stmt.Value)
+		if err != nil {
+			return err
+		}
+		g.discard(typ)
+	}
+	g.trimOperandStack(prefix)
+	g.routeEnsureTransfer(ensureTransfer{label: end, depth: depth, prefix: prefix})
+	return nil
+}
+
+func (g *gen) emitContinue(stmt *ast.ContinueStatement) error {
+	if stmt.Label != nil {
+		return g.fail(stmt, "Labeled continue not supported")
+	}
+	if len(g.loopStack) == 0 {
+		return g.fail(stmt, "continue used outside a loop")
+	}
+	target := g.loopStack[len(g.loopStack)-1]
+	g.trimOperandStack(target.prefix)
+	g.routeEnsureTransfer(ensureTransfer{label: target.cont, depth: target.depth, prefix: target.prefix})
+	return nil
+}
+
+func (g *gen) emitWhile(loop *ast.WhileLoop) error {
+	_, err := g.emitWhileValue(loop, false)
+	return err
+}
+
+func (g *gen) scanLoop(loop *ast.LoopExpression, asValue bool) error {
+	defer g.enterLoopFacts(loop)()
+	if loop == nil || loop.Body == nil {
+		return g.fail(loop, "loop is missing a body")
+	}
+	if info, ok := g.loops[loop]; ok {
+		if !asValue || info.valued {
+			return nil
+		}
+		typ, err := g.loopBreakType(loop)
+		if err != nil {
+			return err
+		}
+		info.valued = true
+		info.result = g.allocSlot(typ)
+		g.loops[loop] = info
+		return nil
+	}
+	g.loops[loop] = loopInfo{}
+	if err := g.scanStmts(loop.Body.Body); err != nil {
+		return err
+	}
+	typ, err := g.loopBreakType(loop)
+	if err != nil {
+		return err
+	}
+	info := g.loops[loop]
+	info.result.typ = typ
+	info.valued = true
+	info.result = g.allocSlot(typ)
+	info.euclid = g.planWideEuclid(loop)
+	g.loops[loop] = info
+	return nil
+}
+
+func (g *gen) loopBreakType(loop *ast.LoopExpression) (valType, error) {
+	types, err := g.transferValueTypes(loop.Body, "")
+	if err != nil {
+		return valType{}, err
+	}
+	if len(types) == 0 {
+		return valType{kind: kindNever}, nil
+	}
+	return g.joinFlowTypes(types)
+}
+
+func (g *gen) emitLoop(loop *ast.LoopExpression, asValue bool) (valType, error) {
+	defer g.enterLoopFacts(loop)()
+	info, ok := g.loops[loop]
+	if !ok || loop == nil || loop.Body == nil {
+		return valType{}, g.fail(loop, "loop is missing a body")
+	}
+	if asValue && !info.valued {
+		return valType{}, g.fail(loop, "a loop used as a value needs a break value")
+	}
+	if g.canEmitWideEuclid(info.euclid) {
+		return g.emitWideEuclid(loop, asValue, info)
+	}
+	return g.emitPlainLoop(loop, asValue, info)
+}
+
+func (g *gen) emitPlainLoop(loop *ast.LoopExpression, asValue bool, info loopInfo) (valType, error) {
+	head := g.fresh("loop")
+	end := g.fresh("lend")
+	base := append([]vinfo(nil), g.a.stack...)
+	g.a.label(head)
+	g.loopStack = append(g.loopStack, loopTarget{
+		cont:   head,
+		brk:    end,
+		valued: asValue && info.valued,
+		result: info.result,
+		depth:  len(g.ensureStack), prefix: base,
+	})
+	terminated, err := g.emitStmtList(loop.Body.Body)
+	g.endLoop()
+	if err != nil {
+		return valType{}, err
+	}
+	if !terminated {
+		g.a.gotoLabel(head)
+	}
+	if info.result.typ.kind == kindNever {
+		return valType{kind: kindNever}, nil
+	}
+	g.a.setStack(base)
+	g.a.label(end)
+	if !asValue {
+		return valType{kind: kindVoid}, nil
+	}
+	g.load(info.result.slot, info.result.typ)
+	return info.result.typ, nil
+}
+
+func (g *gen) scanBreakpoint(expr *ast.BreakpointExpression, asValue bool) error {
+	if expr == nil || expr.Body == nil || expr.Label == nil || expr.Label.Name == "" {
+		return g.fail(expr, "breakpoint requires a label")
+	}
+	if info, ok := g.bps[expr]; ok {
+		if !asValue || info.valued {
+			return nil
+		}
+		typ, err := g.breakpointType(expr)
+		if err != nil {
+			return err
+		}
+		info.valued = true
+		info.result = g.allocSlot(typ)
+		g.bps[expr] = info
+		return nil
+	}
+	g.bps[expr] = bpInfo{name: expr.Label.Name}
+	g.bpStack = append(g.bpStack, bpTarget{name: expr.Label.Name})
+	err := g.scanStmts(expr.Body.Body)
+	g.bpStack = g.bpStack[:len(g.bpStack)-1]
+	if err != nil {
+		return err
+	}
+	typ, err := g.breakpointType(expr)
+	if err != nil {
+		return err
+	}
+	info := g.bps[expr]
+	info.result.typ = typ
+	info.valued = true
+	info.result = g.allocSlot(typ)
+	g.bps[expr] = info
+	return nil
+}
+
+func (g *gen) breakpointType(expr *ast.BreakpointExpression) (valType, error) {
+	types, err := g.transferValueTypes(expr.Body, expr.Label.Name)
+	if err != nil {
+		return valType{}, err
+	}
+	if !g.statementTerminates(expr.Body) {
+		typ, err := g.blockValueType(expr.Body)
+		if err != nil {
+			return valType{}, err
+		}
+		types = append(types, typ)
+	}
+	if len(types) == 0 {
+		return valType{kind: kindNever}, nil
+	}
+	return g.joinFlowTypes(types)
+}
+
+func (g *gen) emitBreakpoint(expr *ast.BreakpointExpression, asValue bool) (valType, error) {
+	info, ok := g.bps[expr]
+	if !ok || expr == nil || expr.Body == nil {
+		return valType{}, g.fail(expr, "breakpoint requires a label")
+	}
+	if asValue && !info.valued {
+		return valType{}, g.fail(expr, "breakpoint used as a value needs a result")
+	}
+	end := g.fresh("bp")
+	base := append([]vinfo(nil), g.a.stack...)
+	g.bpStack = append(g.bpStack, bpTarget{
+		name:   info.name,
+		end:    end,
+		valued: asValue && info.valued,
+		result: info.result,
+		depth:  len(g.ensureStack), prefix: base,
+	})
+	if asValue {
+		typ, err := g.emitValueBlock(expr.Body)
+		if err != nil {
+			g.bpStack = g.bpStack[:len(g.bpStack)-1]
+			return valType{}, err
+		}
+		if typ.kind != kindNever {
+			if err := g.coerce(typ, info.result.typ, expr); err != nil {
+				g.bpStack = g.bpStack[:len(g.bpStack)-1]
+				return valType{}, err
+			}
+			g.store(info.result.slot, info.result.typ)
+		}
+	} else if _, err := g.emitStmtList(expr.Body.Body); err != nil {
+		g.bpStack = g.bpStack[:len(g.bpStack)-1]
+		return valType{}, err
+	}
+	g.bpStack = g.bpStack[:len(g.bpStack)-1]
+	if info.result.typ.kind == kindNever {
+		return valType{kind: kindNever}, nil
+	}
+	g.a.setStack(base)
+	g.a.label(end)
+	if !asValue {
+		return valType{kind: kindVoid}, nil
+	}
+	g.load(info.result.slot, info.result.typ)
+	return info.result.typ, nil
+}
+
+func (g *gen) fail(node ast.Node, format string, args ...any) error {
+	return fmt.Errorf("%s:%d: "+format, append([]any{g.file, lineOf(node)}, args...)...)
+}
+
+func lineOf(node ast.Node) int {
+	if node == nil {
+		return 0
+	}
+	return node.Span().Start.Line
+}
+
+func isPrint(call *ast.FunctionCall) bool {
+	id, ok := call.Callee.(*ast.Identifier)
+	return ok && id.Name == "print"
+}
+
+func isValueStmt(stmt ast.Statement) bool {
+	if declaration, ok := stmt.(*ast.AssignmentExpression); ok {
+		if _, named := localFunctionDeclaration(declaration); named {
+			return false
+		}
+	}
+	if _, ok := stmt.(*ast.MapLiteral); ok {
+		return true
+	}
+	switch n := stmt.(type) {
+	case *ast.CharLiteral:
+		return true
+	case *ast.IteratorLiteral, *ast.LoopExpression, *ast.BreakpointExpression:
+		return true
+	case *ast.AssignmentExpression, *ast.Identifier, *ast.IntegerLiteral, *ast.FloatLiteral, *ast.BooleanLiteral, *ast.StringLiteral, *ast.StringInterpolation, *ast.NilLiteral, *ast.UnaryExpression, *ast.LambdaExpression, *ast.SpawnExpression, *ast.AwaitExpression, *ast.IfExpression, *ast.BlockExpression, *ast.StructLiteral, *ast.MemberAccessExpression, *ast.ImplicitMemberExpression, *ast.ArrayLiteral, *ast.IndexExpression, *ast.MatchExpression, *ast.RescueExpression, *ast.EnsureExpression, *ast.PropagationExpression, *ast.OrElseExpression, *ast.TypeCastExpression:
+		return true
+	case *ast.BinaryExpression:
+		return arithmetic(n.Operator) || isComparison(n.Operator) || n.Operator == "&&" || n.Operator == "||" || isPipe(n.Operator)
+	case *ast.FunctionCall:
+		return !isPrint(n)
+	default:
+		return false
+	}
+}
+
+func arithmetic(op string) bool {
+	switch op {
+	case "+", "-", "*", "/", "//", "%", "/%", "^", ".&", ".|", ".^", ".<<", ".>>":
+		return true
+	default:
+		return false
+	}
+}
+
+func (g *gen) fresh(kind string) string {
+	g.labelN++
+	return fmt.Sprintf("%s_%d", kind, g.labelN)
+}

@@ -1,0 +1,99 @@
+package graal
+
+import (
+	"encoding/json"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+func (g *gen) scopedMemberAvailable(plan *openMemberCallPlan, name string) bool {
+	home := g.scopedMemberHome()
+	if home == nil || lexicalUFCSName([]ast.Node{plan.member}) != "" || home.dynamicSource {
+		return false
+	}
+	for method := range methodTargetsNamed(name) {
+		if !method.static && g.methodSetVisible(method) && len(method.ownerParams) != 0 {
+			return true
+		}
+	}
+	for _, declaration := range functionGroup(g.fns[name], g.generics[name]) {
+		if !declaration.generic || declaration.fn == nil || len(declaration.fn.Params) == 0 {
+			continue
+		}
+		if len(declaration.constraints) != 0 || len(declaration.dependentBounds) != 0 || len(declaration.fn.WhereClause) != 0 {
+			return true
+		}
+		first, simple := typeNameOf(paramTypeExpr(declaration.fn.Params[0]))
+		unrestricted := false
+		for _, parameter := range declaration.typeParams {
+			unrestricted = unrestricted || simple && first == parameter
+		}
+		if !unrestricted {
+			return true
+		}
+	}
+	return false
+}
+
+func (g *gen) scopedMemberHome() *pkgScope {
+	if g.fn != nil && g.fn.home != nil {
+		return g.fn.home
+	}
+	if activeGlobals != nil {
+		return activeGlobals.home
+	}
+	return nil
+}
+
+func (g *gen) emitScopedMemberCall(plan *openMemberCallPlan, spawnResult ...valType) (valType, error) {
+	call := ast.FunctionCall{}
+	if plan.call != nil {
+		call = *plan.call
+	}
+	call.Arguments = append([]ast.Expression{ast.ID(plan.name)}, call.Arguments...)
+	var types []valType
+	g.load(plan.receiver.slot, fieldValueType())
+	types = append(types, fieldValueType())
+	for _, argument := range call.Arguments[1:] {
+		if err := g.emitBoundaryValue(argument); err != nil {
+			return valType{}, err
+		}
+		types = append(types, fieldValueType())
+	}
+	name := plan.member.Member.(*ast.Identifier).Name
+	leave := func() {}
+	if len(spawnResult) != 0 {
+		leave = g.withoutValueContext()
+		g.hint, g.hinted = spawnResult[0], spawnResult[0].kind != kindFieldValue
+	}
+	key, err := g.dynamicGenericCallRequest(&call, name, types)
+	leave()
+	if err != nil {
+		return valType{}, err
+	}
+	record := dynamicGenericRequests[key]
+	var request dynamicGenericRequest
+	if err := json.Unmarshal([]byte(record.body), &request); err != nil {
+		return valType{}, err
+	}
+	request.Scope = g.scopedMemberHome().full
+	request.MemberValue = plan.call == nil
+	body, err := json.Marshal(request)
+	if err != nil {
+		return valType{}, err
+	}
+	key = recordDynamicGenericRequest(body, record.open)
+	scopedCallsNeeded = true
+	result := fieldValueType()
+	if len(spawnResult) != 0 {
+		result = valType{kind: kindInterface, class: "java/util/concurrent/Callable"}
+	}
+	desc := methodDesc(types, result)
+	if _, err := g.emitKernelOperation(func() (valType, error) {
+		g.a.invokeDynamicIndex(g.a.pool.scopedCallIndex(desc, key, len(spawnResult) != 0), desc)
+		return result, nil
+	}); err != nil {
+		return valType{}, err
+	}
+	return result, nil
+}

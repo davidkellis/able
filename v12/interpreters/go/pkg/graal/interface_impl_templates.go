@@ -1,0 +1,261 @@
+package graal
+
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+// An interface target keeps its incoming dictionary as the implementation's
+// receiver. This is composition of existential views, not nominal inheritance.
+type interfaceImplTemplate struct {
+	filename         string
+	index            int
+	definition       *ast.ImplementationDefinition
+	target, iface    *ifaceLayout
+	home             *pkgScope
+	structs          map[string]*structLayout
+	ifaces           map[string]*ifaceLayout
+	types            typeScope
+	applied          map[string]bool
+	materializations map[string]*ifaceLayout
+	selections       map[string]*ifaceLayout
+	resolving        map[string]bool
+	closedResolving  bool
+}
+
+var interfaceImplTemplates []*interfaceImplTemplate
+var interfaceImplErrors map[string]error
+
+func implParameterNames(impl *ast.ImplementationDefinition) []string {
+	var names []string
+	for _, parameter := range impl.GenericParams {
+		if parameter != nil && parameter.Name != nil {
+			names = append(names, parameter.Name.Name)
+		}
+	}
+	return names
+}
+
+func inferImplGenerics(impl *ast.ImplementationDefinition, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) {
+	// Reuse the free-type traversal, limiting inference to the impl header.
+	probe := &ast.FunctionDefinition{GenericParams: impl.GenericParams, WhereClause: impl.WhereClause}
+	for _, expr := range append(append([]ast.TypeExpression(nil), impl.InterfaceArgs...), impl.TargetType) {
+		probe.Params = append(probe.Params, &ast.FunctionParameter{ParamType: expr})
+	}
+	inferFreeGenerics(probe, nil, structs, ifaces)
+	impl.GenericParams = probe.GenericParams
+}
+
+func interfaceImplTarget(expr ast.TypeExpression, ifaces map[string]*ifaceLayout) *ifaceLayout {
+	if applied, ok := expr.(*ast.GenericTypeExpression); ok {
+		expr = applied.Base
+	}
+	name, ok := typeNameOf(expr)
+	if !ok {
+		return nil
+	}
+	return ifaces[name]
+}
+
+func noteInterfaceImpl(filename string, impl *ast.ImplementationDefinition, iface *ifaceLayout, index int, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) error {
+	target := interfaceImplTarget(impl.TargetType, ifaces)
+	if target != nil && target.template != nil {
+		target = target.template
+	}
+	var home *pkgScope
+	if activeGlobals != nil {
+		home = activeGlobals.home
+	}
+	interfaceImplTemplates = append(interfaceImplTemplates, &interfaceImplTemplate{
+		filename: filename, index: index, definition: impl, target: target, iface: iface,
+		home: home, structs: structs, ifaces: ifaces, types: currentTypes(),
+		applied: map[string]bool{}, resolving: map[string]bool{},
+		materializations: map[string]*ifaceLayout{}, selections: map[string]*ifaceLayout{},
+	})
+	return nil
+}
+
+func ensureInterfaceImpls(value valType, structs map[string]*structLayout, requested ...*ifaceLayout) error {
+	if value.kind == kindVoid || value.kind == kindNever {
+		return nil
+	}
+	key := implementationEligibilityKey(value)
+	if err := interfaceImplErrors[key]; err != nil {
+		return err
+	}
+	source := allIfaces[value.class]
+	base := source
+	if base != nil && base.template != nil {
+		base = base.template
+	}
+	for progress := true; progress; {
+		progress = false
+		for _, template := range interfaceImplTemplates {
+			if (template.target != nil && base != template.target) || template.applied[key] || template.resolving[key] {
+				continue
+			}
+			template.resolving[key] = true
+			applied, err := template.apply(value, key, requested...)
+			delete(template.resolving, key)
+			if err != nil {
+				interfaceImplErrors[key] = err
+				return err
+			}
+			if applied {
+				template.applied[key] = true
+				progress = true
+			}
+		}
+	}
+	return nil
+}
+
+// requestKey is implementationEligibilityKey(value) in the caller's scope.
+func (template *interfaceImplTemplate) apply(value valType, requestKey string, requested ...*ifaceLayout) (bool, error) {
+	// A closed union can admit several member views. Resolving its declared
+	// target may itself demand a member, so guard that recursive resolution.
+	if len(template.definition.GenericParams) == 0 {
+		if template.closedResolving {
+			return false, nil
+		}
+		template.closedResolving = true
+		defer func() { template.closedResolving = false }()
+	}
+	previous := currentTypes()
+	defer previous.activate()
+	template.types.activate()
+	structs, ifaces := template.structs, template.ifaces
+	if template.home == nil && template.types.globals != nil {
+		template.home = template.types.globals.home
+	}
+	if template.home != nil {
+		template.home.types.activate()
+		structs, ifaces = template.home.structs, template.home.ifaces
+	}
+	definitionGlobals := activeGlobals
+	activeGlobals = previous.globals
+	impl := template.definition
+	parameters := map[string]bool{}
+	for _, name := range implParameterNames(impl) {
+		parameters[name] = true
+	}
+	if structTargetCannotMatch(impl.TargetType, value, parameters, structs) {
+		return false, nil
+	}
+	bound := map[string]valType{}
+	if err := bindImplementationTarget(impl.TargetType, value, bound, parameters, structs, ifaces); err != nil {
+		// A nonmatching instantiation supplies no evidence.
+		return false, nil
+	}
+	for name := range parameters {
+		if _, ok := bound[name]; !ok {
+			return false, fmt.Errorf("%s:%d: cannot infer implementation parameter %s", template.filename, lineOf(impl), name)
+		}
+	}
+	// A constrained value already owns its chosen dictionary. Re-applying that
+	// interface's templates would capture the dictionary inside another copy of
+	// itself and allow a default method to change the caller's selection.
+	if impl.ImplName == nil && len(value.dictionaries) != 0 {
+		for _, dictionary := range value.dictionaries {
+			if template.capturedImplementationMatches(dictionary, bound, parameters) {
+				return false, nil
+			}
+		}
+	}
+	target, err := resolveTypeEnv(impl.TargetType, structs, ifaces, bound)
+	if err != nil {
+		return false, err
+	}
+	bound["Self"] = bindSelfConstructor(template.iface, target)
+	constraints := map[string][]string{}
+	for _, parameter := range impl.GenericParams {
+		for _, constraint := range parameter.Constraints {
+			class, err := constraintClass(constraint, structs, ifaces, bound)
+			if err != nil {
+				return false, err
+			}
+			constraints[parameter.Name.Name] = append(constraints[parameter.Name.Name], class)
+		}
+	}
+	if err := addWhereConstraints(impl.WhereClause, append(implParameterNames(impl), "Self"), constraints, structs, ifaces, bound); err != nil {
+		return false, err
+	}
+	for name, classes := range constraints {
+		typ := bound[name]
+		if name == "Self" {
+			typ = implementationSelfEvidence(typ, value, classes)
+		}
+		typ, err := bindConstraintDictionaries(typ, classes, structs, ifaces)
+		if err != nil {
+			return false, nil
+		}
+		bound[name] = typ
+	}
+	target, err = resolveTypeEnv(impl.TargetType, structs, ifaces, bound)
+	if err != nil {
+		return false, err
+	}
+	target = mergeTypeEvidence(target, bound["Self"])
+	bound["Self"] = bindSelfConstructor(template.iface, target)
+	if len(requested) > 0 && requested[0] != nil {
+		iface, err := implementationAliasInterface(impl, structs, ifaces, bound)
+		if err != nil {
+			return false, err
+		}
+		if iface.className != requested[0].className {
+			return false, nil
+		}
+	}
+	key := typeKey(target) + dictionarySpecKey(target)
+	if dictionary := template.materializations[key]; dictionary != nil {
+		template.selections[requestKey] = dictionary
+		return true, nil
+	}
+	// Resolving inherited slots can revisit this target in a different caller
+	// scope. Do not construct the same dictionary twice while it is unpublished.
+	materializationKey := "target:" + key
+	if template.resolving[materializationKey] {
+		return false, nil
+	}
+	template.resolving[materializationKey] = true
+	defer delete(template.resolving, materializationKey)
+	if target.kind == kindUnion && !target.same(value) {
+		template.resolving[implementationEligibilityKey(target)] = true
+		defer delete(template.resolving, implementationEligibilityKey(target))
+	}
+	activeGlobals = definitionGlobals
+	fns, dictionary, err := collectConcreteImpl(template.filename, impl, template.iface, template.index, structs, ifaces, bound)
+	if err != nil {
+		return false, err
+	}
+	dictionary.implementation.family = template
+	template.materializations[key] = dictionary
+	template.selections[requestKey] = dictionary
+	for _, fn := range fns {
+		if fn.home == nil {
+			fn.home = template.home
+		}
+	}
+	blanketPending = append(blanketPending, fns...)
+	// The receiver specialization may be discovered after a generic slot was
+	// already demanded elsewhere. Materialize those slots for this dictionary.
+	fresh, err := missingGenericImpls(template.filename, allFunctionSpecs, structs, ifaces)
+	if err != nil {
+		return false, err
+	}
+	blanketPending = append(blanketPending, fresh...)
+	return true, nil
+}
+
+// Match captured physical arguments without re-instantiating the interface.
+// Its argument proofs belong to the captured dictionary, not this caller.
+func (template *interfaceImplTemplate) capturedImplementationMatches(dictionary *ifaceLayout, bound map[string]valType, parameters map[string]bool) bool {
+	definition := template.definition
+	var expression ast.TypeExpression = ast.Ty(definition.InterfaceName.Name)
+	if len(definition.InterfaceArgs) != 0 {
+		expression = ast.NewGenericTypeExpression(expression, definition.InterfaceArgs)
+	}
+	value := valType{kind: kindInterface, class: dictionary.className, arguments: dictionary.args}
+	return bindTypeExpr(expression, value, mergeSubst(nil, bound), parameters, template.structs, template.ifaces, nil) == nil
+}

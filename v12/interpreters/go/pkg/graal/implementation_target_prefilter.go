@@ -1,0 +1,77 @@
+package graal
+
+import "able/interpreter-go/pkg/ast"
+
+// Every implementation is a template, so each evidence request probes all of
+// them. When an implementation targets a struct, only values of that struct
+// can match; rejecting the others here avoids a full (and discarded) type
+// binding. Anything that might be an alias, union or type parameter is left
+// to the full binding, as are primitive values (String, for example, is both
+// a JVM primitive carrier and a declared struct).
+//
+// Primitive targets (`impl Display for i32`) likewise never match arrays,
+// interface views or structs.
+//
+// Call with the template's type scope active.
+func structTargetCannotMatch(target ast.TypeExpression, value valType, parameters map[string]bool, structs map[string]*structLayout) bool {
+	if value.kind != kindStruct && value.kind != kindArray && value.kind != kindInterface {
+		return false
+	}
+	if applied, ok := target.(*ast.GenericTypeExpression); ok {
+		target = applied.Base
+	}
+	name, ok := typeNameOf(target)
+	if !ok || parameters[name] || typeAliases[name] != nil || aliasTemplates[name] != nil ||
+		unionTemplates[name] != nil || compileUnions[name] != nil {
+		return false
+	}
+	declaration, declared := "", ""
+	if template := structTemplates[name]; template != nil {
+		if template.kernelKind != kindVoid {
+			return false
+		}
+		declaration, declared = template.declaration, template.name
+	} else if layout := structs[name]; layout != nil {
+		if layout.primitiveType != nil {
+			return false
+		}
+		declaration, declared = layout.declaration, layout.name
+	}
+	if declaration == "" {
+		return primitiveTargetName(name, value)
+	}
+	if declared == "Array" {
+		return false
+	}
+	if value.kind != kindStruct {
+		return true // Arrays and interface views never bind to a struct target.
+	}
+	actual := allStructs[value.class]
+	if actual == nil || actual.declaration == "" {
+		return false
+	}
+	actualName := actual.name
+	if actual.template != nil {
+		actualName = actual.template.name
+	}
+	// Declarations can fall back to a file name shared by several structs,
+	// so require both the provenance and the declared name to differ.
+	return declaration != actual.declaration && declared != actualName
+}
+
+func primitiveTargetName(name string, value valType) bool {
+	if value.kind == kindStruct {
+		// Native views of primitives are struct layouts too.
+		if actual := allStructs[value.class]; actual == nil || actual.primitiveType != nil {
+			return false
+		}
+	}
+	switch name {
+	case "String":
+		return value.kind != kindStruct // `struct String` also spells String.
+	case "bool", "char", "f32", "f64":
+		return true
+	}
+	_, ok := primitiveInteger(name)
+	return ok
+}

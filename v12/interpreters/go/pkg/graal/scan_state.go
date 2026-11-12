@@ -1,0 +1,63 @@
+package graal
+
+import "able/interpreter-go/pkg/ast"
+
+func (g *gen) initScanState(fn *ast.FunctionDefinition) {
+	g.arrayReserves = nil
+	g.boxed = map[int]int{}
+	g.orBound = map[*ast.OrElseExpression]binding{}
+	g.orScanned = map[*ast.OrElseExpression]bool{}
+	g.orPlans = map[*ast.OrElseExpression]orPlan{}
+	g.planHandleOutcomeReceivers(fn.Body)
+	g.channelNews = map[*ast.MemberAccessExpression]valType{}
+	g.dynNames = map[string]dynBinding{}
+	g.initNonNilFacts(fn.Body)
+	g.initLocalVersions(fn)
+	g.initSharedLocals(fn)
+	g.generators = map[*ast.IteratorLiteral]*generatorPlan{}
+	g.generatorFusions = generatorFusionCandidates(fn.Body)
+	g.partials = map[ast.Expression]*partialPlan{}
+	g.pipes = map[*ast.BinaryExpression]*pipePlan{}
+	g.undefinedSlots = map[int]string{}
+	g.patternAssignments = nil
+	g.contextualLambdas = map[*ast.LambdaExpression]*ast.LambdaExpression{}
+	g.awaitCollections = map[*ast.AwaitExpression]*ast.BlockExpression{}
+	g.structLiteralTypes = map[*ast.StructLiteral]valType{}
+	g.structLiteralSlots = map[*ast.StructLiteral][]binding{}
+	g.spawnFns = map[*ast.SpawnExpression]*fnSig{}
+	g.spawnArgs = map[*ast.SpawnExpression][]binding{}
+	if activeGlobals != nil {
+		for id, field := range activeGlobals.byID {
+			if field.ready && (g.inferringGlobal == nil || field.decl != g.inferringGlobal) {
+				g.bindings[id] = field.binding()
+			}
+		}
+	}
+	g.scannedStmts = map[ast.Statement]bool{}
+	g.patBind = map[ast.Pattern]binding{}
+	g.structPatterns = nil
+	g.typedConversions = map[*ast.TypedPattern]binding{}
+	g.typedStorePatterns = map[*ast.TypedPattern]*ast.TypedPattern{}
+	g.patternSubjects = map[*ast.AssignmentExpression]binding{}
+	g.nestedSlots = map[ast.Pattern]binding{}
+	g.matchSubject = map[*ast.MatchExpression]binding{}
+	g.matchSeen = map[*ast.MatchExpression]bool{}
+	g.rescues = map[*ast.RescueExpression]rescueState{}
+	g.ensures = map[*ast.EnsureExpression]ensureState{}
+	g.forLoops = map[*ast.ForLoop]forState{}
+	g.handleMatches = map[*ast.MatchExpression]bool{}
+	g.whileResults = map[*ast.WhileLoop]binding{}
+	g.whileAdditions = map[*ast.WhileLoop][]boundedAddition{}
+	g.whileIndexRanges = map[*ast.WhileLoop]*indexRangeLoop{}
+	g.whilePrimitiveChunks = map[*ast.WhileLoop]binding{}
+	g.boundedAdditions = nil
+	g.openIntegerSteps = nil
+	g.openLoopBounds = map[*ast.WhileLoop]binding{}
+	g.rangeParts = map[*ast.RangeExpression]rangeParts{}
+	g.loops = map[*ast.LoopExpression]loopInfo{}
+	g.bps = map[*ast.BreakpointExpression]bpInfo{}
+	g.breakTypes = map[*ast.BreakStatement]valType{}
+	g.numericUnions = map[*ast.BinaryExpression]*numericUnionPlan{}
+	g.numericUnaryUnions = map[*ast.UnaryExpression]*numericUnaryUnionPlan{}
+	g.initIndexState()
+}

@@ -1,0 +1,121 @@
+package graal
+
+import (
+	"errors"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+func waitingForReturn(err error) bool {
+	var pending *pendingFunctionReturn
+	return errors.As(err, &pending)
+}
+
+func (g *gen) functionReturnSeed(fn *fnSig) (valType, bool, error) {
+	defer enterFunctionTypes(fn)()
+	probe := g.inferenceContext(fn)
+	if err := probe.prescan(fn.fn); err != nil && !waitingForReturn(err) {
+		return valType{}, false, err
+	}
+	var types []valType
+	var failure error
+	probe.walkFlowSyntax(fn.fn.Body, func(node ast.Node) bool {
+		switch node.(type) {
+		case *ast.LambdaExpression, *ast.FunctionDefinition, *ast.SpawnExpression, *ast.IteratorLiteral:
+			return false
+		}
+		ret, ok := node.(*ast.ReturnStatement)
+		if !ok || failure != nil {
+			return failure == nil
+		}
+		if ret.Argument == nil {
+			types = append(types, unitType())
+		} else {
+			values, err := probe.returnSeedExpression(ret.Argument)
+			types = append(types, values...)
+			failure = err
+		}
+		return false
+	})
+	if failure != nil {
+		return valType{}, false, failure
+	}
+	tail, err := probe.returnSeedBlock(fn.fn.Body)
+	if err != nil {
+		return valType{}, false, err
+	}
+	types = append(types, tail...)
+	if len(types) == 0 {
+		return valType{}, false, nil
+	}
+	typ, err := probe.unifyTypes(types, fn.fn.Body)
+	if typ.kind == kindUnit {
+		typ = valType{kind: kindVoid}
+	}
+	return typ, err == nil && typ.kind != kindNever, err
+}
+
+func (g *gen) returnSeedBlock(block *ast.BlockExpression) ([]valType, error) {
+	if block == nil || len(block.Body) == 0 {
+		return []valType{unitType()}, nil
+	}
+	for _, stmt := range block.Body {
+		if g.statementTerminates(stmt) {
+			return nil, nil // Explicit returns are collected independently.
+		}
+	}
+	if err := g.declareLocalFunctions(block.Body); err != nil {
+		return nil, err
+	}
+	for _, stmt := range block.Body[:len(block.Body)-1] {
+		if err := g.scanStmt(stmt); err != nil {
+			if waitingForReturn(err) {
+				return nil, nil // This tail depends on an unresolved prefix binding.
+			}
+			return nil, err
+		}
+	}
+	last := block.Body[len(block.Body)-1]
+	if expr, ok := last.(ast.Expression); ok {
+		return g.returnSeedExpression(expr)
+	}
+	return []valType{unitType()}, nil
+}
+
+func (g *gen) returnSeedExpression(expr ast.Expression) ([]valType, error) {
+	typ, err := g.inferHandleType(expr)
+	if err == nil {
+		if typ.kind == kindNever {
+			return nil, nil
+		}
+		return []valType{typ}, nil
+	}
+	if !waitingForReturn(err) {
+		return nil, err
+	}
+	switch node := expr.(type) {
+	case *ast.BlockExpression:
+		return g.returnSeedBlock(node)
+	case *ast.IfExpression:
+		blocks := []*ast.BlockExpression{node.IfBody}
+		for _, clause := range node.ElseIfClauses {
+			blocks = append(blocks, clause.Body)
+		}
+		if node.ElseBody != nil {
+			blocks = append(blocks, node.ElseBody)
+		}
+		var types []valType
+		for _, block := range blocks {
+			values, err := g.returnSeedBlock(block)
+			if err != nil {
+				return nil, err
+			}
+			types = append(types, values...)
+		}
+		if node.ElseBody == nil {
+			types = append(types, nilType())
+		}
+		return types, nil
+	}
+	return nil, nil
+}
