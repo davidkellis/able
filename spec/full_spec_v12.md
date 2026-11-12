@@ -1269,7 +1269,36 @@ Literals are the source code representation of fixed values.
         duration: i64 = 1_000_000_000_000  ## Literal adopts i64 from the annotation
         offset := 0         ## No annotation ⇒ defaults to i32 until constrained later
         ```
-4.  **Flow into generics:** Inside generic functions/structs, unsuffixed literals remain “untyped integers” until constraints resolve them. At the point where a type parameter is bound (e.g., `T: Numeric` inferred as `i64`), pending literals adopt the resolved type and must fit.
+    *   **Operands:** An unsuffixed literal that is an operand of a binary arithmetic (`+`, `-`, `*`, `/`, `//`, `%`, `/%`), comparison (`==`, `!=`, `<`, `<=`, `>`, `>=`), bitwise (`.&`, `.|`, `.^`) or range (`..`, `...`) operator adopts the other operand's type when that type is a primitive numeric type. An integer literal adopts integer and float types. A float literal adopts only float types; next to an integer operand it keeps `f64`, and §6.3.2 makes the expression `f64`. The typed operand decides; an expected type for the whole expression does not override it.
+    *   **Literal-only expressions:** An expression built only from unsuffixed literals, parentheses, unary `-` and the operators above is adopted as a unit: every literal in it adopts the same type as an operand would (so a float literal adopts only a float type), whether that type comes from a typed operand next to the expression or from an expected numeric type of the expression (annotation, parameter, field, return). Arithmetic on the adopted literals is ordinary typed arithmetic of that type.
+    *   **Siblings:** In the result branches of `if`/`match` and the elements of an array literal (and the keys or values of a map literal), an unsuffixed literal or literal-only expression adopts the type of its typed siblings when they all have the same primitive numeric type, under the same rules as operands. `if c { b } else { 0 }` and `[b, 0]` with `b: u8` are `u8` and `Array u8`. When the siblings are themselves all untyped, the defaults apply (`[1, 2.0]` stays `Array (i32 | f64)`, §6.1.7).
+    *   **Counts:** The right operand of `.<<`, `.>>` and `^` is a count, not a value. Types never flow between a count and the value it applies to; each takes its type from its own context or its default.
+    *   **Negative literals:** A unary `-` applied directly to an integer literal forms a negative literal for fitting, so `-128` fits `i8`, and `-1` fits no unsigned type.
+    *   **Examples:**
+        ```able
+        b: u8 := 200
+        b = b + 1                 ## 1 adopts u8: b is 201 (b += 1 is the same)
+        b + 300                   ## Error: literal 300 does not fit in u8
+        b + 100                   ## u8 arithmetic: raises OverflowError
+        b + 100_i32               ## suffix: no adoption; promotes to i32 (§6.3.2), 300
+        n: i64 := 3
+        big := n + 5_000_000_000  ## the literal adopts i64
+        for i in 0...n { }        ## 0 adopts i64: an i64 range
+        x: i64 := 1 + 2           ## literal-only: both literals adopt i64
+        a: i32 := 5
+        y: i64 := a + 1           ## 1 adopts i32; the i32 sum widens to i64 on assignment
+        g: f32 := 2.0_f32
+        h := g * 0.5              ## 0.5 adopts f32: f32
+        m := a + 0.5              ## 0.5 keeps f64: f64
+        k: i64 := 1 .<< 40        ## 1 adopts i64 from the annotation; 40 is a count
+        small: i8 := -128         ## negative literal fits i8
+        ```
+4.  **Flow into generics:** An unsuffixed literal argument of a generic call stays pending until inference binds the parameter (§7.1.4), then adopts the bound type and must fit. Inside generic code, an unsuffixed literal adopts a type parameter `T` (as an operand next to a `T` value, or from an expected type `T`) only when `T` is bounded by `Numeric` (§14.1.4); otherwise `T` is not a numeric context and the other rules apply. There is no promotion between `T` and other types, so a float literal also adopts `T`. Whether the literal fits is an obligation of each instantiation, checked where `T` is bound, like a where-clause obligation (§9.5); a binding made at run time (§6.10) checks it when the binding is made.
+    ```able
+    fn bump<T>(x: T) -> T where T: Numeric { x + 1000 }
+    bump(5_i64)    ## 1005
+    # bump(5_u8)   ## Error at this call: literal 1000 does not fit in u8
+    ```
 5.  **Implicit widening contexts:** Assigning or passing an integer literal to a wider integer type (e.g., literal `5` to `i64`, literal `200` to `u32`) is always allowed as long as the literal fits. Able does **not** automatically narrow; when a narrower type is required, ensure the literal fits exactly or add an explicit conversion helper.
 6.  **No hidden rounding:** Integer literals never auto-convert to floats unless the context explicitly requires a floating-point type (e.g., `f64`, `f32`). In such contexts, the literal adopts the requested float type with an exact conversion if representable; otherwise the value is rounded according to IEEE-754 rules.
 7.  **Diagnostics:**
@@ -1280,7 +1309,7 @@ Literals are the source code representation of fixed values.
 #### 6.1.2. Floating-Point Literals
 
 -   **Syntax:** Include a decimal point (`.`) or use scientific notation (`e` or `E`). Underscores `_` are allowed for readability.
--   **Type:** By default, float literals are inferred as `f64`. The suffixes `_f32` and `_f64` explicitly denote the type.
+-   **Type:** By default, float literals are inferred as `f64`. The suffixes `_f32` and `_f64` explicitly denote the type. An unsuffixed float literal adopts `f32` in a context that requires `f32`, under the same rules as integer literals (§6.1.1); the value is rounded to the nearest `f32`, and a finite literal outside the `f32` range is a compile-time error. Float literals never adopt integer types.
 -   **Examples:** `3.14`, `0.0`, `-123.456`, `1e10`, `6.022e23`, `2.718_f32`, `_1.618_`, `1_000.0`, `1.0_f64`.
 
 #### 6.1.3. Boolean Literals
@@ -1323,7 +1352,7 @@ Literals are the source code representation of fixed values.
 
 -   **Syntax:** `[Expression, ...]` with optional trailing commas/newlines. Empty arrays use `[]`.
 -   **Evaluation order:** Elements evaluate left-to-right and each value is stored into a fresh `Array` allocation. The literal expression's value is the fully populated array.
--   **Typing:** Every element must be assignable to a single element type `T`. Mixed literals form the least upper bound (e.g., `[1, 2.0]` infers `T = i32 | f64`). An empty literal requires contextual typing or an explicit annotation (e.g., `values: Array String = []`).
+-   **Typing:** Every element must be assignable to a single element type `T`. Mixed literals form the least upper bound (e.g., `[1, 2.0]` infers `T = i32 | f64`); an unsuffixed literal element first adopts the type of its typed siblings (§6.1.1), so `[b, 0]` with `b: u8` is `Array u8`. An empty literal requires contextual typing or an explicit annotation (e.g., `values: Array String = []`).
 -   **Examples:**
     ```able
     evens := [0, 2, 4, 6]
@@ -1439,10 +1468,10 @@ Operators are evaluated in a specific order determined by precedence (higher bin
 #### 6.3.2. Operator Semantics
 
 *   **Arithmetic (`+`, `-`, `*`, `/`, `//`, `%`, `/%`, `^`):**
-    *   Numeric promotion (P1) for `+`, `-`, `*`, `/`:
+    *   Numeric promotion (P1) applies whenever both operands of a binary arithmetic (`+`, `-`, `*`, `/`, `//`, `%`, `/%`) or bitwise (`.&`, `.|`, `.^`) operator are primitive numbers. Comparisons use the rule under Comparison below. Shift counts and `^` exponents are not promoted (see below).
         1.  **Classify operands.** Each operand is either an integer (signed/unsigned, width 8–128) or a float (`f32`, `f64`). Literals adopt operand types per §6.1.1 before this step.
-        2.  **Floating precedence (`/` only):** If either operand is floating-point, both convert to the wider float (if any side is `f64`, promote both to `f64`; otherwise promote to `f32`). The expression type is that float.
-        3.  **Integer-only rules (`+`, `-`, `*`, `/` when both operands are ints and `Ratio` is not involved):**
+        2.  **Floating precedence:** If either operand is floating-point, both convert to the wider float (if any side is `f64`, promote both to `f64`; otherwise promote to `f32`). The expression type is that float. For `/`, two integer operands also convert to `f64` (see the division family). The integer-only operators (`//`, `%`, `/%`, bitwise) reject float operands.
+        3.  **Integer-only rules (both operands are integers):**
             -   Identical signedness ⇒ promote both to the wider width while keeping signedness (e.g., `i16 + i64` → `i64`).
             -   Mixed signed/unsigned ⇒ promote both to a signed type whose width can represent both ranges. Compute `needed_bits = max(width(lhs)+1, width(rhs)+1)` and choose the smallest signed type ≥ `needed_bits` (preferring `i16`, `i32`, `i64`, `i128`). If no built-in width suffices, emit a compile-time error requesting an explicit big-int implementation or narrowing cast.
             -   When the unsigned operand already subsumes the signed range (e.g., `u128` with `i32`), the compiler may keep the unsigned width to avoid unnecessary sign changes. Otherwise the signed rule above applies.
@@ -1456,6 +1485,9 @@ Operators are evaluated in a specific order determined by precedence (higher bin
             wide = 1_u64 + (-1_i32) ## promotes to i65 ⇒ implemented as i128
 
             precise = 1_000_000 + 0.5_f64  ## float wins ⇒ f64
+            count: i32 = 3
+            mean = count * 0.5     ## float wins ⇒ f64
+            q = 7_i32 // 2_i64     ## promotes to i64
             ```
     *   **Division family:**
         -   `/` (float division): follows promotion rules above; integer / integer yields `f64`. The result follows IEEE-754: a non-zero value divided by zero is `+Inf` or `-Inf`, and `0.0 / 0.0` (or any `NaN` operand) is `NaN`. No error is raised. `//`, `%` and `/%` are integer operations and still raise `DivisionByZeroError` for a zero divisor.
@@ -1473,6 +1505,7 @@ Operators are evaluated in a specific order determined by precedence (higher bin
     *   **Exponentiation (`^`):**
         -   Floats: follows IEEE-754; negative exponents allowed; `NaN`/`Inf` propagate per host rules.
         -   Integers: defined for non-negative exponents; negative exponents on integers are a runtime error. Overflow raises `OverflowError`.
+        -   The exponent may be any integer type (or a float when the base is a float); the result has the base's type, and neither operand is promoted.
     *   **Ratio-aware operations:** The standard library provides a `Ratio` type (`num: i64`, `den: i64`, `den > 0`, gcd-reduced) plus `to_r()` conversions on integers/floats. Arithmetic on `Ratio` mirrors `+`, `-`, `*`, `/` with exact rational results; mixed Ratio/primitive operations follow the Ratio implementation rules (see §6.12.3).
     *   Integer overflow (O1):
         -   Checked by default. On overflow in `+`, `-`, `*`, raises a runtime exception `OverflowError { message: "integer overflow" }`.
@@ -1506,7 +1539,7 @@ Operators are evaluated in a specific order determined by precedence (higher bin
             integer types. User method sets and implementations cannot replace
             their behavior. They do not change the raising semantics of the
             corresponding operators.
-*   **Comparison (`>`, `<`, `>=`, `<=`, `==`, `!=`):** Compare values, result `bool`. Equality/ordering behavior relies on standard library interfaces (`PartialEq`, `Eq`, `PartialOrd`, `Ord`). See §14.
+*   **Comparison (`>`, `<`, `>=`, `<=`, `==`, `!=`):** Compare values, result `bool`. Two integers compare by mathematical value whatever their widths and signedness (`-1_i32 < 1_u32` is `true`; `i128` against `u128` needs no wider type). An integer compared with a float, or two floats, convert per P1 step 2 first. Other equality/ordering behavior relies on standard library interfaces (`PartialEq`, `Eq`, `PartialOrd`, `Ord`). See §14.
 *   **Logical (`&&`, `||`, `!`):**
     *   Truthiness-based semantics (see §6.11). All operands are accepted; values are interpreted for truthiness.
     *   `a && b` (AND):
@@ -1522,11 +1555,12 @@ Operators are evaluated in a specific order determined by precedence (higher bin
 *   **Bitwise (`.&`, `.|`, `.^`, `.<<`, `.>>`, `.~`):**
     *   `.&`, `.|`, `.^`: Standard bitwise AND, OR, XOR on integer types (`i*`, `u*`).
     *   `.<<`, `.>>` (Shift semantics, S1):
-        -   Shift count must be in range `0..bits` for the left operand's type. Out-of-range shift counts raise `ShiftOutOfRangeError { message: "shift out of range" }`.
+        -   The shift count may be any integer type; the result has the left operand's type, and neither operand is promoted. Shift count must be in range `0..bits` for the left operand's type. Out-of-range shift counts raise `ShiftOutOfRangeError { message: "shift out of range" }`.
         -   Right shift of signed integers is arithmetic (sign-extending), matching Go semantics; right shift of unsigned integers is logical (zero-filling).
     *   `.~` (Bitwise NOT): Unary operator, performs bitwise complement on integer types.
-*   **Unary (`-`):** Arithmetic negation for numeric types.
+*   **Unary (`-`):** Arithmetic negation for signed integers and floats.
     *   Negating the minimum value of a fixed-width integer raises `OverflowError { message: "integer overflow" }`.
+    *   Unary `-` on an unsigned value is a compile-time error (dynamic code raises a runtime error). A `-` written directly before an integer literal forms a negative literal instead (§6.1.1), which fits no unsigned type.
 *   **Member Access (`.`):** Access fields/methods, UFCS, static methods. See Section [9.4](#94-method-call-syntax-resolution).
 *   **Function Call (`()`):** Invokes functions/methods. See Section [7.4](#74-function-invocation).
 *   **Indexing (`[]`):** Access elements within indexable collections (e.g., `Array`). Relies on standard library interfaces (`Index`, `IndexMut`). See §14.
@@ -1560,11 +1594,13 @@ a = 5 |>> print    ## parses as (a = 5) first, then pipes the resulting value to
 
 #### 6.3.3. Overloading (Via Interfaces)
 
-Behavior for non-primitive types relies on implementing standard library interfaces (e.g., `Add`, `Sub`, `Mul`, `Div`, `Rem`, `Neg` (for unary `-`), `Not` (for bitwise `.~`), `BitAnd`, `BitOr`, `BitXor`, `Shl`, `Shr`, `PartialEq`, `Eq`, `PartialOrd`, `Ord`, `Index`, `IndexMut`). Their language contracts are defined in §14. Note that logical `!` is not overloaded.
+Operators are tied to standard interfaces (`Add`, `Sub`, `Mul`, `Div`, `Rem`, `Neg` (for unary `-`), `Not` (for bitwise `.~`), `BitAnd`, `BitOr`, `BitXor`, `Shl`, `Shr`, `PartialEq`, `Eq`, `PartialOrd`, `Ord`, `Index`, `IndexMut`). Their language contracts are defined in §14. Note that logical `!` is not overloaded.
+
+Primitive numbers implement the operator interfaces through kernel built-ins (§14.1.4), so generic code can use operators on them (`fn twice<T>(x: T) -> T where T: Add T T { x + x }`) and methods such as `5.add(1)` exist. When both operands of an operator are primitive numbers, the operator follows §6.3.2 directly: P1 promotion, then the same-type operation, which is what the built-in implementation computes. Otherwise the operator uses the left operand's implementation for the right operand's type.
 
 > **Operator participation rule:** User code cannot define new operators or overload existing ones directly. The only way for a custom type (e.g., a struct) to participate in an operator is to implement the corresponding standard interface (`Add`, `Eq`, `Index`, etc.). If the interface is not implemented (or not in scope), the operator is unavailable for that type. This keeps the grammar fixed and makes operator behavior explicitly tied to the shared interface contracts.
 
-Operator-to-interface mapping (when operands are not primitives):
+Operator-to-interface mapping:
 
 - `+` → `Add`
 - `-` (binary) → `Sub`; `-` (unary) → `Neg`
@@ -1576,6 +1612,13 @@ Operator-to-interface mapping (when operands are not primitives):
 - `[]` (indexing) → `Index`; `[]=` (mutation) → `IndexMut`
 
 These operations are available only when a single applicable implementation is visible in scope per the import-scoped model.
+
+Implementations of these operator and comparison interfaces whose implementing type and operand types are all primitive numbers are reserved for the kernel; declaring one (e.g., `impl Add i64 i64 for i32`) is a compile-time error. Implementations that involve a non-primitive type are ordinary:
+
+```able
+impl Mul Vec2 Vec2 for f64 { fn mul(self: Self, v: Vec2) -> Vec2 { Vec2 { x: self * v.x, y: self * v.y } } }
+2.0 * v    ## uses the implementation above
+```
 
 #### 6.3.4. Safe Navigation Operator (`?.`)
 
@@ -2185,6 +2228,8 @@ fn count_keys<K, V>(m: HashMap K V) -> i32 {   ## K: Hash + Eq is implied
 **Kernel-resident interfaces (always in scope, re-exported by `able.core.interfaces`):**
 - `Display`, `Clone`, `Default`
 - `PartialEq`, `Eq`, `PartialOrd`, `Ord`
+- `Add`, `Sub`, `Mul`, `Div`, `Rem`, `Neg`, `Not`, `BitAnd`, `BitOr`, `BitXor`,
+  `Shl`, `Shr`, `Numeric`
 - `Hasher`, `Hash`
 - `Awaitable`
 
@@ -2948,7 +2993,7 @@ if Condition1 { ExpressionList1 }
         -   Common supertype via union (C1). If branches yield unrelated types `A` and `B`, the chain type is `A | B`.
         -   Nil special-case (N1). If one branch is `nil` and the other is `T`, the chain type is `?T`.
         -   Result special-cases (R1/R2). If branches are `T` and `!U`, upcast to `!T`/`!U` and unify (overall `!(T | U)` if needed). If branches are `!A` and `!B`, result is `!(A | B)`.
-        -   Numeric exactness (E1). No implicit numeric coercions here beyond global operator rules; if numeric types differ and are not otherwise coerced, the unified type is a union (e.g., `i32 | f64`).
+        -   Numeric exactness (E1). No implicit numeric coercions here beyond global operator rules; if numeric types differ and are not otherwise coerced, the unified type is a union (e.g., `i32 | f64`). Unsuffixed literal branches adopt their siblings' type first (§6.1.1), so `if c { b } else { 0 }` with `b: u8` is `u8`.
 
     Examples:
     ```able
@@ -3020,7 +3065,7 @@ SubjectExpression match {
     *   Unification rules as for `if/elsif/else`:
         -   Union common supertype (C1); `nil` with `T` yields `?T` (N1).
         -   Result cases: `!A` with `!B` → `!(A | B)`; `T` with `!U` → `!(T | U)` (R1/R2).
-        -   Numeric exactness (E1) — otherwise, union numeric types.
+        -   Numeric exactness (E1) — otherwise, union numeric types; unsuffixed literal branches adopt their siblings' type first (§6.1.1).
 
     Examples:
     ```able
@@ -5137,8 +5182,9 @@ Each search root is normalised to an absolute directory, verified to exist, and 
 
 This section defines the language-visible protocols used by core syntax and
 runtime behavior. The canonical implementation is the external `able-stdlib`
-package: `able.core.interfaces` supplies the operator, callable, indexing, and
-error protocols, while `able.core.iteration` supplies iteration and range.
+package: `able.core.interfaces` supplies the callable, indexing, and error
+protocols and re-exports the kernel's operator, `Numeric`, comparison and
+hashing protocols, while `able.core.iteration` supplies iteration and range.
 The kernel supplies the primitive implementations named below. A conforming
 stdlib must expose these signatures and semantics; it may add APIs without
 changing the protocol contracts here.
@@ -5219,6 +5265,8 @@ interface Iterable T for Self {
   fn lazy(self: Self) -> (Iterator T) { self.iterator() }
   fn fold<B>(self: Self, initial: B, f: (B, T) -> B) -> B { ... }
   fn collect<C>(self: Self) -> C where C: Default + Extend T { ... }
+  fn sum(self: Self) -> T where T: Numeric { self.fold(T.zero()) { total, x => total + x } }
+  fn product(self: Self) -> T where T: Numeric { self.fold(T.one()) { total, x => total * x } }
 }
 
 ## Every iterator is iterable over its remaining elements.
@@ -5253,7 +5301,8 @@ interface Enumerable A for C _ : Iterable A {
 
 -   `for element in collection { ... }`, `collection.each(...)`, and generator-based helpers rely on `Iterable` (see “Core Iteration Protocol” below for default bodies).
 -   Implementers may override `each` or `iterator` (or both) for efficiency. At least one must be supplied; the companion default derives the other.
--   Operations that consume the elements (`fold`, `collect`, and the stdlib's other terminal operations) are default methods on `Iterable`, so they are the same on collections, ranges and iterators. `collect` relies on `Default` + `Extend` to build an accumulator.
+-   Operations that consume the elements (`fold`, `collect`, `sum`, `product`, and the stdlib's other terminal operations) are default methods on `Iterable`, so they are the same on collections, ranges and iterators. `collect` relies on `Default` + `Extend` to build an accumulator.
+-   `sum` and `product` combine the elements in iteration order starting from `T.zero()` or `T.one()`, so an empty iterable yields that identity: `[1, 2, 3].sum()` is `6`, and an empty `Array i64` sums to `0_i64`. Overflow raises `OverflowError`, as the operators do.
 -   Collections implement `Enumerable` for eager, type-preserving transforms; call `collection.lazy()` (or `collection.iterator()`) to opt into lazy adapters.
 -   `close()` is the public iterator lifecycle operation. Its default is an
     idempotent no-op. Resource-owning implementations override it; after a
@@ -5339,6 +5388,33 @@ interface Shr Shift Result for Self { fn shr(self: Self, amount: Shift) -> Resul
 
 Implementers pick whatever `Result`/`Shift` types make sense (often `Self`/`u32`), but all operands must be concrete types.
 
+`Numeric` names the types with same-type arithmetic and identities, so generic numeric code needs one bound:
+
+```able
+interface Numeric for Self : Add Self Self + Sub Self Self + Mul Self Self {
+  fn zero() -> Self;
+  fn one() -> Self;
+}
+
+fn sum_of_squares<T>(xs: Array T) -> T where T: Numeric {
+  xs.fold(T.zero()) { total, x => total + x * x }
+}
+```
+
+Built-in implementations (kernel; always in scope; they cannot be redefined, see §6.3.3). For every integer type `I` (`i8` … `u128`), every float type `F` (`f32`, `f64`) and every integer type `C`:
+
+| Interface | Integers `I` | Floats `F` |
+| :-- | :-- | :-- |
+| `Add`, `Sub`, `Mul` | `Add I I for I`, … | `Add F F for F`, … |
+| `Div` | `Div I f64 for I` (integer `/` yields `f64`) | `Div F F for F` |
+| `Rem` | `Rem I I for I` | — |
+| `Neg` | `Neg I for I`, signed `I` only | `Neg F for F` |
+| `BitAnd`, `BitOr`, `BitXor`, `Not` | `BitAnd I I for I`, …, `Not I for I` | — |
+| `Shl`, `Shr` | `Shl C I for I`, `Shr C I for I` | — |
+| `Numeric` | `zero()` is `0`, `one()` is `1` | `0.0`, `1.0` |
+
+Each built-in method computes exactly what the operator computes on same-type operands (§6.3.2), including `OverflowError`, `DivisionByZeroError` and `ShiftOutOfRangeError`. The standard library implements `Numeric` for `Ratio`, `BigInt` and `BigUint`. `//`, `/%` and `^` have no interfaces and are available only on primitive operands.
+
 #### 14.1.5. Comparison & Hashing
 
 - `==`/`!=` require `PartialEq` (or the stronger `Eq`).
@@ -5421,8 +5497,9 @@ fn make_default<T: Default>() -> T { T.default() }
 
 Built-in implementations:
 - Primitives (`bool`, all integer widths, `char`, `String`) ship with implicit implementations of `Display`, `Clone`, `Default`, `Eq`/`Ord`, and `Hash` provided by the kernel library (`able.kernel`). These are always in scope and cannot be redefined by user code.
+- Every integer and float type also ships with the operator and `Numeric` implementations listed in §14.1.4, under the same rules.
 - `nil` ships with an implicit `Clone` implementation only; cloning `nil` returns `nil`. It does not implement `Display`, `Default`, equality/ordering, or `Hash`.
-- Floats (`f32`, `f64`) ship with implicit `Display`, `Clone`, `Default`, `PartialEq`, and `PartialOrd` implementations only. They do **not** implement `Eq`, `Ord`, or `Hash`. Use wrapper types (e.g., `NotNaN`, `FloatKey`) when hash-based containers or total ordering are required.
+- Floats (`f32`, `f64`) ship with implicit `Display`, `Clone`, `Default`, `PartialEq`, and `PartialOrd` implementations, plus the operator and `Numeric` implementations of §14.1.4. They do **not** implement `Eq`, `Ord`, or `Hash`. Use wrapper types (e.g., `NotNaN`, `FloatKey`) when hash-based containers or total ordering are required.
 - Opaque handle primitives (`IoHandle`, `ProcHandle`) ship with implicit implementations of `Display`, `Clone`, `Eq`, and `Hash` using identity semantics. They do **not** implement `Ord` or `Default`.
 - Primitive `Hash` implementations must feed raw bytes into the hasher using a
   canonical encoding: integers are hashed as fixed-width two's-complement big-endian
