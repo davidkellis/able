@@ -14,5 +14,7 @@ func compilerTestModule(path string) bool {
 }
 
 func compilerLoadOptions() driver.LoadOptions {
-	return driver.LoadOptions{IncludeTests: compilerIncludeTests, KernelProvided: true, ResolveDynamicAtUse: true}
+	// The kernel package is always loaded: its interfaces are in scope in
+	// every package (spec 6.12.0); its capabilities stay compiler-provided.
+	return driver.LoadOptions{IncludeTests: compilerIncludeTests, KernelProvided: true, ResolveDynamicAtUse: true, IncludePackages: []string{"able.kernel"}}
 }

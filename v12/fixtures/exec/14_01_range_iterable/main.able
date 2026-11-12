@@ -1,0 +1,18 @@
+package exec_14_01_range_iterable
+
+import able.collections.array.*
+
+## Semantics (spec 14.1.2, 8.2.5): ranges are Iterable, so every Iterable
+## operation works on them, ascending or descending.
+
+fn main() -> void {
+  print((1...5).fold(0) { a, b => a + b })
+  print((1...5).sum())
+  print((1..4).count { x => x > 2 })
+  print((5..1).sum())
+  print((5...1).to_array().len())
+  r := 1..10
+  print(r.lazy().filter { x => x % 2 == 0 }.to_array().len())
+  print((1..4).product())
+  for x in (3...0).iterator() { print(x) }
+}

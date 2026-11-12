@@ -755,6 +755,11 @@ func (g *gen) emitArrayCall(mem *ast.MemberAccessExpression, call *ast.FunctionC
 	if err != nil {
 		return valType{}, err
 	}
+	if _, ok := rangeStructType(obj); ok {
+		if obj, err = g.emitRangeStruct(obj, mem); err != nil {
+			return valType{}, err
+		}
+	}
 	if typ, found, err := g.emitMemberCallable(obj, name.Name, args, call.TypeArguments, mem); found || err != nil {
 		return typ, err
 	}

@@ -1,17 +1,26 @@
 package main
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
+)
 
 func untypedIfTail(block *ast.BlockExpression) bool {
-	if block == nil || len(block.Body) == 0 {
-		return false
-	}
-	expression, ok := block.Body[len(block.Body)-1].(ast.Expression)
-	return ok && untypedInteger(expression)
+	tail, ok := ifTailExpression(block)
+	return ok && typechecker.UntypedNumericExpression(tail)
 }
 
-// A concrete arm supplies numeric context to unsuffixed integer tails. Explicit
-// suffixes and differently typed concrete arms retain ordinary union joining.
+func ifTailExpression(block *ast.BlockExpression) (ast.Expression, bool) {
+	if block == nil || len(block.Body) == 0 {
+		return nil, false
+	}
+	expression, ok := block.Body[len(block.Body)-1].(ast.Expression)
+	return expression, ok
+}
+
+// A concrete arm supplies numeric context, integer or float, to unsuffixed
+// integer tails (spec 6.1.1 siblings). Explicit suffixes and differently
+// typed concrete arms retain ordinary union joining.
 func (g *gen) ifValueArmTypes(expr *ast.IfExpression, blocks []*ast.BlockExpression) ([]valType, error) {
 	types := make([]valType, len(blocks))
 	var anchor valType
@@ -47,7 +56,7 @@ func (g *gen) ifValueArmTypes(expr *ast.IfExpression, blocks []*ast.BlockExpress
 			continue
 		}
 		previous, hinted := g.hint, g.hinted
-		if !hinted && consistent && anchor.integer() {
+		if tail, ok := ifTailExpression(block); ok && !hinted && consistent && anchor.numeric() && literalAdopts(anchor, tail) {
 			g.hint, g.hinted = anchor, true
 		}
 		typ, err := g.ifArmType(expr, i, block)

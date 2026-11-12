@@ -103,7 +103,7 @@ func (g *gen) initializeLocalFunctions(stmts []ast.Statement) {
 		g.freshHandlerCell(bound)
 		cell, _ := g.cellSlot(bound.slot)
 		g.a.aload(cell)
-		g.a.ldcString("Undefined variable '" + g.undefinedSlots[bound.slot] + "'")
+		g.a.ldcString("Undefined variable '" + sourceVariableName(g.undefinedSlots[bound.slot]) + "'")
 		g.a.putfield(cellClass(bound.typ), "undefined", "Ljava/lang/String;")
 	}
 }

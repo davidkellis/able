@@ -80,7 +80,7 @@ func (g *gen) emitIfContinuation(expr *ast.IfExpression, asValue bool, finish fu
 		if asValue {
 			var produced valType
 			previous, hinted := g.hint, g.hinted
-			if unified.numeric() && untypedIfTail(arm.body) {
+			if tail, ok := ifTailExpression(arm.body); ok && unified.numeric() && untypedIfTail(arm.body) && literalAdopts(unified, tail) {
 				g.hint, g.hinted = unified, true
 			}
 			produced, err = g.emitValueBlock(arm.body)

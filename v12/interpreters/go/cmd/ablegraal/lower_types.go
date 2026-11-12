@@ -627,7 +627,7 @@ func (g *gen) zeroLocal(b binding) {
 		g.a.astore(b.slot, cellClass(b.typ))
 		if name := g.undefinedSlots[b.slot]; name != "" {
 			g.a.aload(b.slot)
-			g.a.ldcString("Undefined variable '" + name + "'")
+			g.a.ldcString("Undefined variable '" + sourceVariableName(name) + "'")
 			g.a.putfield(cellClass(b.typ), "undefined", "Ljava/lang/String;")
 		}
 		return

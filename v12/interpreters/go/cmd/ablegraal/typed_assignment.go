@@ -50,7 +50,7 @@ func (g *gen) initializeTypedAssertion(expr *ast.AssignmentExpression) {
 	g.freshHandlerCell(bound)
 	cell, _ := g.cellSlot(bound.slot)
 	g.a.aload(cell)
-	g.a.ldcString("Undefined variable '" + g.undefinedSlots[bound.slot] + "'")
+	g.a.ldcString("Undefined variable '" + sourceVariableName(g.undefinedSlots[bound.slot]) + "'")
 	g.a.putfield(cellClass(bound.typ), "undefined", "Ljava/lang/String;")
 }
 
@@ -115,4 +115,15 @@ func (g *gen) storePatternBinding(source valType, destination binding, at ast.No
 	}
 	g.store(destination.slot, destination.typ)
 	return nil
+}
+
+// sourceVariableName drops the `$N` suffix of a renamed local version, so
+// runtime messages name the variable as written.
+func sourceVariableName(name string) string {
+	for idx := 1; idx < len(name); idx++ {
+		if name[idx] == '$' {
+			return name[:idx]
+		}
+	}
+	return name
 }

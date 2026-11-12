@@ -46,7 +46,7 @@ func compileFileUnit(path, contextEntry string, dynamicSource ...bool) ([]byte, 
 		return nil, err
 	}
 	var body []byte
-	if module.Package == nil && len(module.Imports) == 0 && (!compilerIncludeTests || runtimeSourceFlag(dynamicSource)) {
+	if module.Package == nil && len(module.Imports) == 0 && !referencesKernelResidentInterface(module) && (!compilerIncludeTests || runtimeSourceFlag(dynamicSource)) {
 		body, err = compileSource(path, source, dynamicSource...)
 	} else {
 		body, err = compileLoaded(path, searchPaths, dynamicSource...)

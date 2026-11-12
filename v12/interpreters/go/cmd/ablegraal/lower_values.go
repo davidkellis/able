@@ -524,6 +524,9 @@ func (g *gen) inferRawType(expr ast.Expression) (valType, error) {
 			if err != nil {
 				return valType{}, err
 			}
+			if structForm, ok := rangeStructType(obj); ok {
+				obj = structForm
+			}
 			id, ok := mem.Member.(*ast.Identifier)
 			if ok {
 				if candidate, found, err := g.memberCallable(obj, id.Name, n.Arguments, n.TypeArguments, mem); found || err != nil {

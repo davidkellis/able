@@ -318,7 +318,7 @@ func (g *gen) initializeNilBinding(expr *ast.OrElseExpression, plan orPlan) erro
 	if plan.nilMissing != "" {
 		cell, _ := g.cellSlot(bound.slot)
 		g.a.aload(cell)
-		g.a.ldcString("Undefined variable '" + plan.nilMissing + "'")
+		g.a.ldcString("Undefined variable '" + sourceVariableName(plan.nilMissing) + "'")
 		g.a.putfield(cellRefClass, "undefined", "Ljava/lang/String;")
 		return nil
 	}
