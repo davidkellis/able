@@ -1,6 +1,9 @@
 package main
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
+)
 
 var mapLiteralInterface *ifaceLayout
 
@@ -89,6 +92,7 @@ func (g *gen) mapLiteralType(literal *ast.MapLiteral) (valType, error) {
 	}
 	contextual := key.kind != kindVoid
 	var keys, values []valType
+	var keyExprs, valueExprs []ast.Expression
 	for _, element := range literal.Elements {
 		switch entry := element.(type) {
 		case *ast.MapLiteralEntry:
@@ -113,6 +117,7 @@ func (g *gen) mapLiteralType(literal *ast.MapLiteral) (valType, error) {
 				return valType{}, err
 			}
 			keys, values = append(keys, kt), append(values, vt)
+			keyExprs, valueExprs = append(keyExprs, entry.Key), append(valueExprs, entry.Value)
 		case *ast.MapLiteralSpread:
 			g.hinted = false
 			typ, err := g.inferType(entry.Expression)
@@ -124,6 +129,7 @@ func (g *gen) mapLiteralType(literal *ast.MapLiteral) (valType, error) {
 				return valType{}, g.fail(entry, "map literal spread requires a map with known key/value types")
 			}
 			keys, values = append(keys, args[0]), append(values, args[1])
+			keyExprs, valueExprs = append(keyExprs, nil), append(valueExprs, nil)
 		default:
 			return valType{}, g.fail(element, "unsupported map literal clause")
 		}
@@ -133,11 +139,11 @@ func (g *gen) mapLiteralType(literal *ast.MapLiteral) (valType, error) {
 			return valType{}, g.fail(literal, "an empty map literal needs a type annotation")
 		}
 		var err error
-		key, err = g.joinFlowTypes(keys)
+		key, err = g.joinMapComponent(keyExprs, keys)
 		if err != nil {
 			return valType{}, err
 		}
-		value, err = g.joinFlowTypes(values)
+		value, err = g.joinMapComponent(valueExprs, values)
 		if err != nil {
 			return valType{}, err
 		}
@@ -157,4 +163,18 @@ func (g *gen) mapLiteralType(literal *ast.MapLiteral) (valType, error) {
 		return valType{}, err
 	}
 	return valType{kind: kindStruct, class: layout.className}, nil
+}
+
+// joinMapComponent joins map keys or values; untyped literal entries first
+// adopt their typed siblings' type (spec 6.1.1).
+func (g *gen) joinMapComponent(exprs []ast.Expression, types []valType) (valType, error) {
+	if shared, ok := siblingLiteralType(exprs, types); ok {
+		for idx, expr := range exprs {
+			if expr != nil && typechecker.UntypedNumericExpression(expr) {
+				types[idx] = shared
+			}
+		}
+		return shared, nil
+	}
+	return g.joinFlowTypes(types)
 }

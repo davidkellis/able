@@ -32,7 +32,7 @@ func bytecodeStoreSlotIntMulConstAddPlan(ctx *bytecodeLoweringContext, targetNam
 	if !ok || lit == nil {
 		return bytecodeStoreSlotIntMulConstAddLoweringPlan{}, false
 	}
-	imm, litVal, ok := bytecodeSlotConstIntegerLiteralImmediate(lit)
+	imm, litVal, ok := bytecodeSlotConstIntegerLiteralImmediate(ctx, lit)
 	if !ok {
 		return bytecodeStoreSlotIntMulConstAddLoweringPlan{}, false
 	}

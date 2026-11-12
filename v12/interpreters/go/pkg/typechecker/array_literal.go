@@ -28,6 +28,9 @@ func (c *Checker) checkArrayLiteralWithElement(env *Environment, expr *ast.Array
 		elementType Type = UnknownType{}
 	)
 	allFit := expectedElement != nil
+	if expectedElement == nil {
+		return c.checkArrayLiteralSiblings(env, expr)
+	}
 
 	for _, element := range expr.Elements {
 		if element == nil {
@@ -58,6 +61,40 @@ func (c *Checker) checkArrayLiteralWithElement(env *Environment, expr *ast.Array
 		elementType = expectedElement
 	}
 
+	arrayType := ArrayType{Element: elementType}
+	c.infer.set(expr, arrayType)
+	return diags, arrayType
+}
+
+// checkArrayLiteralSiblings checks an array literal without an expected
+// element type. Untyped literal elements adopt the type shared by the typed
+// elements (spec 6.1.1, siblings): `[b, 0]` with `b: u8` is `Array u8`.
+func (c *Checker) checkArrayLiteralSiblings(env *Environment, expr *ast.ArrayLiteral) ([]Diagnostic, Type) {
+	var diags []Diagnostic
+	elements := make([]ast.Expression, 0, len(expr.Elements))
+	types := make([]Type, 0, len(expr.Elements))
+	for _, element := range expr.Elements {
+		if element == nil {
+			continue
+		}
+		elemDiags, elemType := c.checkExpression(env, element)
+		diags = append(diags, elemDiags...)
+		elements = append(elements, element)
+		types = append(types, elemType)
+	}
+	types, adoptDiags := c.adoptUntypedSiblings(elements, types)
+	diags = append(diags, adoptDiags...)
+	var elementType Type = UnknownType{}
+	for _, elemType := range types {
+		if elemType == nil || isUnknownType(elemType) {
+			continue
+		}
+		if isUnknownType(elementType) {
+			elementType = elemType
+			continue
+		}
+		elementType = mergeTypesAllowUnion(elementType, elemType)
+	}
 	arrayType := ArrayType{Element: elementType}
 	c.infer.set(expr, arrayType)
 	return diags, arrayType

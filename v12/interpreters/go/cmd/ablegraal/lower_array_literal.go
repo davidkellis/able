@@ -15,6 +15,7 @@ func (g *gen) arrayLiteralType(literal *ast.ArrayLiteral) (valType, error) {
 		var pending error
 		previous, hinted := g.hint, g.hinted
 		g.hinted = false
+		inferred := make([]ast.Expression, 0, len(literal.Elements))
 		for _, expression := range literal.Elements {
 			typ, err := g.inferHandleType(expression)
 			if err != nil {
@@ -24,15 +25,20 @@ func (g *gen) arrayLiteralType(literal *ast.ArrayLiteral) (valType, error) {
 				continue
 			}
 			elements = append(elements, typ)
+			inferred = append(inferred, expression)
 		}
 		g.hint, g.hinted = previous, hinted
 		if len(elements) == 0 {
 			return valType{}, pending
 		}
-		var err error
-		elem, err = g.joinFlowTypes(elements)
-		if err != nil {
-			return valType{}, err
+		if shared, ok := siblingLiteralType(inferred, elements); ok && pending == nil {
+			elem = shared
+		} else {
+			var err error
+			elem, err = g.joinFlowTypes(elements)
+			if err != nil {
+				return valType{}, err
+			}
 		}
 	}
 	for _, expression := range literal.Elements {

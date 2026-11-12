@@ -18,3 +18,21 @@ func contextualLiteralUsesI32(_ bytecodeInferenceFacts, _ *ast.IntegerLiteral) b
 func (i *Interpreter) contextualNumericLiteralCarrier(_ *ast.IntegerLiteral) string {
 	return ""
 }
+
+func (i *Interpreter) floatLiteralSuffix(literal *ast.FloatLiteral) runtime.FloatType {
+	if literal != nil && literal.FloatType != nil {
+		return runtime.FloatType(*literal.FloatType)
+	}
+	return runtime.FloatF64
+}
+
+func (ctx *bytecodeLoweringContext) floatLiteralKind(literal *ast.FloatLiteral) runtime.FloatType {
+	if literal != nil && literal.FloatType != nil {
+		return runtime.FloatType(*literal.FloatType)
+	}
+	return runtime.FloatF64
+}
+
+func (ctx *bytecodeLoweringContext) contextualIntegerCarrier(_ *ast.IntegerLiteral) (string, bool) {
+	return "", false
+}

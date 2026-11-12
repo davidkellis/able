@@ -37,7 +37,7 @@ func bytecodeBinarySlotConstOperands(ctx *bytecodeLoweringContext, expr *ast.Bin
 		if !ok {
 			return 0, runtime.IntegerValue{}, 0, "", false
 		}
-		imm, litVal, ok := bytecodeSlotConstIntegerLiteralImmediate(lit)
+		imm, litVal, ok := bytecodeSlotConstIntegerLiteralImmediate(ctx, lit)
 		if !ok {
 			return 0, runtime.IntegerValue{}, 0, "", false
 		}
@@ -59,7 +59,7 @@ func bytecodeBinarySlotConstOperands(ctx *bytecodeLoweringContext, expr *ast.Bin
 	if !ok {
 		return 0, runtime.IntegerValue{}, 0, "", false
 	}
-	imm, litVal, ok := bytecodeSlotConstIntegerLiteralImmediate(lit)
+	imm, litVal, ok := bytecodeSlotConstIntegerLiteralImmediate(ctx, lit)
 	if !ok {
 		return 0, runtime.IntegerValue{}, 0, "", false
 	}
@@ -149,13 +149,25 @@ func bytecodeBinarySlotConstInstruction(ctx *bytecodeLoweringContext, expr *ast.
 	}
 }
 
-func bytecodeSlotConstIntegerLiteralImmediate(lit *ast.IntegerLiteral) (runtime.IntegerValue, int64, bool) {
+func bytecodeSlotConstIntegerLiteralImmediate(ctx *bytecodeLoweringContext, lit *ast.IntegerLiteral) (runtime.IntegerValue, int64, bool) {
 	if lit == nil || lit.Value == nil || !lit.Value.IsInt64() {
 		return runtime.IntegerValue{}, 0, false
 	}
 	litVal := lit.Value.Int64()
 	kind := runtime.IntegerI32
 	if lit.IntegerType == nil {
+		// A literal that adopted another type from its context (spec 6.1.1)
+		// is lowered as if it carried that suffix.
+		if carrier, ok := ctx.contextualIntegerCarrier(lit); ok {
+			if carrier == "" {
+				return runtime.IntegerValue{}, 0, false
+			}
+			kind = runtime.IntegerType(carrier)
+			if err := ensureFitsInt64Type(kind, litVal); err != nil {
+				return runtime.IntegerValue{}, 0, false
+			}
+			return runtime.NewSmallInt(litVal, kind), litVal, true
+		}
 		if litVal < math.MinInt32 || litVal > math.MaxInt32 {
 			return runtime.IntegerValue{}, 0, false
 		}
@@ -264,7 +276,7 @@ func bytecodeReturnIfBinarySlotConstInstruction(ctx *bytecodeLoweringContext, co
 		if !contextualLiteralUsesI32(ctx.inferenceFacts, lit) {
 			return bytecodeInstruction{}, false
 		}
-		if imm, _, ok := bytecodeSlotConstIntegerLiteralImmediate(lit); ok {
+		if imm, _, ok := bytecodeSlotConstIntegerLiteralImmediate(ctx, lit); ok {
 			return bytecodeInstruction{
 				op:              bytecodeOpReturnConstIfIntLessEqualSlotConst,
 				target:          -1,

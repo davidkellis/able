@@ -31,6 +31,7 @@ type bytecodeInstruction struct {
 	hasIntRaw           bool
 	hasIntRaw2          bool
 	hasFloatImmediate   bool
+	immediateOnLeft     bool // the immediate was the left operand (`2.0 * x`)
 	typeSimpleCheck     bytecodeSimpleTypeCheck
 	memberFastPath      bytecodeMemberMethodFastPathKind
 	storeRawI32Sidecar  bool

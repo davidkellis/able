@@ -10,6 +10,9 @@ func (c *Checker) adoptNumericLiteralContext(expr ast.Expression, actual Type, e
 	if array, isArray := expr.(*ast.ArrayLiteral); isArray && array != nil {
 		return c.adoptArrayLiteralContext(array, actual, expected)
 	}
+	if adopted, ok := c.adoptUntypedExpected(expr, expected); ok {
+		return adopted, true
+	}
 	literal, ok := expr.(*ast.IntegerLiteral)
 	negative := false
 	if unary, negated := expr.(*ast.UnaryExpression); negated && unary.Operator == ast.UnaryOperatorNegate {
@@ -133,6 +136,13 @@ func (c *Checker) literalCanAdopt(expr ast.Expression, want Type, elementLevel b
 			}
 		}
 		return true
+	}
+	if _, single := expr.(*ast.IntegerLiteral); !single && untypedNumericExpression(expr) {
+		if target, ok := primitiveNumericTarget(c.numericLiteralContext(want)); ok {
+			if _, msg := untypedLiteralFit(expr, target); msg == "" {
+				return true
+			}
+		}
 	}
 	current, known := c.infer.get(expr)
 	if !known || current == nil {

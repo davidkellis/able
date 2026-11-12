@@ -1,0 +1,43 @@
+package exec_06_01_literals_operand_adoption
+
+## Semantics (spec 6.1.1): an unsuffixed literal adopts the type of the operand
+## next to it, a literal-only expression adopts its context as a unit, and
+## literal siblings adopt the type of typed if/match/array siblings.
+
+fn width(value: u8 | i8 | i32 | i64 | f32 | f64) -> String {
+  value match {
+    case _: u8 => "u8",
+    case _: i8 => "i8",
+    case _: i32 => "i32",
+    case _: i64 => "i64",
+    case _: f32 => "f32",
+    case _ => "f64"
+  }
+}
+
+fn main() -> void {
+  b: u8 := 200
+  b = b + 1
+  b += 1
+  print(`${b} ${width(b + 1)}`)
+  n: i64 := 3
+  print(`${n + 5_000_000_000} ${width(n + 1)}`)
+  x: i64 := 3_000_000_000 + 1
+  print(x)
+  small: i8 := -128
+  print(`${small} ${width(small)}`)
+  g: f32 := 2.0_f32
+  print(width(g * 0.25))
+  count: i32 := 3
+  print(`${count * 0.5} ${width(count * 0.5)}`)
+  print(`${(1 + 2) + b} ${width((1 + 2) + b)}`)
+  k: i64 := 1 .<< 40
+  print(k)
+  xs := [b, 0]
+  print(width(xs[1]!!))
+  w := if b > 3 { b } else { 0 }
+  print(width(w))
+  y := b match { case 7 => 1, case _ => b }
+  print(width(y))
+  print(b < 255)
+}

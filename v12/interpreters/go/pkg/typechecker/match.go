@@ -12,6 +12,7 @@ func (c *Checker) checkMatchExpression(env *Environment, expr *ast.MatchExpressi
 	diags = append(diags, subjectDiags...)
 
 	branchTypes := make([]Type, 0, len(expr.Clauses))
+	branches := make([]ast.Expression, 0, len(expr.Clauses))
 	remaining, knownAlternatives := c.patternCoverageComponents(subjectType)
 	for _, clause := range expr.Clauses {
 		if clause == nil {
@@ -44,6 +45,7 @@ func (c *Checker) checkMatchExpression(env *Environment, expr *ast.MatchExpressi
 			bodyType = UnknownType{}
 		}
 		branchTypes = append(branchTypes, bodyType)
+		branches = append(branches, clause.Body)
 		if knownAlternatives && clause.Guard == nil {
 			uncovered := make([]Type, 0, len(remaining))
 			for _, alternative := range remaining {
@@ -55,6 +57,8 @@ func (c *Checker) checkMatchExpression(env *Environment, expr *ast.MatchExpressi
 		}
 	}
 
+	branchTypes, adoptDiags := c.adoptBranchSiblings(branches, branchTypes)
+	diags = append(diags, adoptDiags...)
 	resultType := mergeBranchTypes(branchTypes)
 	c.recordPatternCoverage(env, expr, subjectType, expr.Clauses)
 	c.infer.set(expr, resultType)

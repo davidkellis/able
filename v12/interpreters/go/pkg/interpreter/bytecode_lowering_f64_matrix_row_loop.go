@@ -124,7 +124,7 @@ func bytecodeF64MatrixRowLoopZeroIntegerDeclaration(stmt ast.Statement) (string,
 	if !ok || lit == nil {
 		return "", false
 	}
-	_, raw, ok := bytecodeSlotConstIntegerLiteralImmediate(lit)
+	_, raw, ok := bytecodeSlotConstIntegerLiteralImmediate(nil, lit)
 	return name, ok && raw == 0
 }
 

@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"math/big"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -21,6 +22,14 @@ func (c *Checker) checkUnaryExpression(env *Environment, expr *ast.UnaryExpressi
 			resultType = UnknownType{}
 			break
 		}
+		if suffix, ok := integerSuffixForType(operandType); ok && !isSignedInteger(suffix) && !untypedNumericExpression(expr.Operand) {
+			diags = append(diags, Diagnostic{
+				Message: fmt.Sprintf("typechecker: unary '-' is not defined for unsigned %s", suffix),
+				Node:    expr,
+			})
+			resultType = UnknownType{}
+			break
+		}
 		if !isNumericType(operandType) {
 			if opType, ok := c.resolveUnaryOperatorInterface(operandType, "Neg", "neg"); ok {
 				resultType = opType
@@ -34,6 +43,10 @@ func (c *Checker) checkUnaryExpression(env *Environment, expr *ast.UnaryExpressi
 			break
 		}
 		resultType = operandType
+		if literal, ok := operandType.(IntegerType); ok && literal.Literal != nil {
+			literal.Literal = new(big.Int).Neg(literal.Literal)
+			resultType = literal
+		}
 	case ast.UnaryOperatorNot:
 		boolType := PrimitiveType{Kind: PrimitiveBool}
 		resultType = boolType
@@ -90,6 +103,19 @@ func (c *Checker) checkBinaryExpression(env *Environment, expr *ast.BinaryExpres
 	rightDiags, rightType := c.checkExpression(env, expr.Right)
 	diags = append(diags, rightDiags...)
 
+	operatorDiags, resultType := c.checkBinaryOperator(expr, leftType, rightType)
+	diags = append(diags, operatorDiags...)
+	c.infer.set(expr, resultType)
+	return diags, resultType
+}
+
+// checkBinaryOperator types a binary operator whose operands are already
+// checked. Compound assignments reuse it with the target's type on the left.
+func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, rightType Type) ([]Diagnostic, Type) {
+	var diags []Diagnostic
+	leftType, rightType, adoptDiags := c.adoptBinaryOperands(expr, leftType, rightType)
+	diags = append(diags, adoptDiags...)
+
 	resultType := Type(UnknownType{})
 	boolType := PrimitiveType{Kind: PrimitiveBool}
 
@@ -98,7 +124,6 @@ func (c *Checker) checkBinaryExpression(env *Environment, expr *ast.BinaryExpres
 			Message: "typechecker: '^' does not support Ratio operands",
 			Node:    expr,
 		})
-		c.infer.set(expr, UnknownType{})
 		return diags, UnknownType{}
 	}
 
@@ -331,8 +356,6 @@ func (c *Checker) checkBinaryExpression(env *Environment, expr *ast.BinaryExpres
 		})
 		resultType = UnknownType{}
 	}
-
-	c.infer.set(expr, resultType)
 	return diags, resultType
 }
 

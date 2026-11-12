@@ -12,7 +12,9 @@ func (c *Checker) checkIfExpressionWithExpectedType(
 	diagnostics = append(diagnostics, conditionDiagnostics...)
 
 	branchTypes := make([]Type, 0, 2+len(expr.ElseIfClauses))
+	branches := make([]ast.Expression, 0, 2+len(expr.ElseIfClauses))
 	checkBranch := func(branch ast.Expression) {
+		branches = append(branches, branch)
 		if branch == nil {
 			branchTypes = append(branchTypes, UnknownType{})
 			return
@@ -41,6 +43,12 @@ func (c *Checker) checkIfExpressionWithExpectedType(
 		checkBranch(expr.ElseBody)
 	} else {
 		branchTypes = append(branchTypes, PrimitiveType{Kind: PrimitiveNil})
+		branches = append(branches, nil)
+	}
+	if expected == nil || isUnknownType(expected) {
+		var adoptDiagnostics []Diagnostic
+		branchTypes, adoptDiagnostics = c.adoptBranchSiblings(branches, branchTypes)
+		diagnostics = append(diagnostics, adoptDiagnostics...)
 	}
 
 	resultType := buildUnionType(branchTypes...)

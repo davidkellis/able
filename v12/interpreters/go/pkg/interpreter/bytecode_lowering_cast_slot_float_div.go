@@ -50,10 +50,7 @@ func bytecodeBinaryCastSlotFloatConstInstructionForOperator(ctx *bytecodeLowerin
 		if !ok || lit == nil {
 			return bytecodeInstruction{}, false
 		}
-		rightKind := runtime.FloatF64
-		if lit.FloatType != nil {
-			rightKind = runtime.FloatType(*lit.FloatType)
-		}
+		rightKind := ctx.floatLiteralKind(lit)
 		if rightKind != runtime.FloatF32 && rightKind != runtime.FloatF64 {
 			return bytecodeInstruction{}, false
 		}

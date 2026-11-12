@@ -115,6 +115,6 @@ func bytecodeF64DotLoopIncrement(stmt ast.Statement, indexName string) bool {
 	if !ok || lit == nil {
 		return false
 	}
-	_, raw, ok := bytecodeSlotConstIntegerLiteralImmediate(lit)
+	_, raw, ok := bytecodeSlotConstIntegerLiteralImmediate(nil, lit)
 	return ok && raw == 1
 }

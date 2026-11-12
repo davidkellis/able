@@ -12,7 +12,7 @@ func bytecodeBinaryFloatMulSlotConstInstruction(ctx *bytecodeLoweringContext, ex
 	leftSlot, leftIdent := bytecodeExpressionIdentifierSlot(ctx, expr.Left)
 	rightSlot, rightIdent := bytecodeExpressionIdentifierSlot(ctx, expr.Right)
 	if lit, ok := expr.Right.(*ast.FloatLiteral); ok && lit != nil && leftIdent {
-		if immediate, ok := bytecodeFloatLiteralImmediate(lit); ok {
+		if immediate, ok := bytecodeFloatLiteralImmediate(ctx, lit); ok {
 			return bytecodeInstruction{
 				op:                 bytecodeOpBinaryFloatMulSlotConst,
 				target:             leftSlot,
@@ -25,7 +25,7 @@ func bytecodeBinaryFloatMulSlotConstInstruction(ctx *bytecodeLoweringContext, ex
 		}
 	}
 	if lit, ok := expr.Left.(*ast.FloatLiteral); ok && lit != nil && rightIdent {
-		if immediate, ok := bytecodeFloatLiteralImmediate(lit); ok {
+		if immediate, ok := bytecodeFloatLiteralImmediate(ctx, lit); ok {
 			return bytecodeInstruction{
 				op:                 bytecodeOpBinaryFloatMulSlotConst,
 				target:             rightSlot,
@@ -33,6 +33,7 @@ func bytecodeBinaryFloatMulSlotConstInstruction(ctx *bytecodeLoweringContext, ex
 				floatImmediateRaw:  immediate.Val,
 				floatImmediateKind: immediate.TypeSuffix,
 				hasFloatImmediate:  true,
+				immediateOnLeft:    true,
 				node:               expr,
 			}, true
 		}
@@ -52,14 +53,11 @@ func bytecodeExpressionIdentifierSlot(ctx *bytecodeLoweringContext, expr ast.Exp
 	return slot, found
 }
 
-func bytecodeFloatLiteralImmediate(lit *ast.FloatLiteral) (runtime.FloatValue, bool) {
+func bytecodeFloatLiteralImmediate(ctx *bytecodeLoweringContext, lit *ast.FloatLiteral) (runtime.FloatValue, bool) {
 	if lit == nil {
 		return runtime.FloatValue{}, false
 	}
-	kind := runtime.FloatF64
-	if lit.FloatType != nil {
-		kind = runtime.FloatType(*lit.FloatType)
-	}
+	kind := ctx.floatLiteralKind(lit)
 	if kind != runtime.FloatF32 && kind != runtime.FloatF64 {
 		return runtime.FloatValue{}, false
 	}

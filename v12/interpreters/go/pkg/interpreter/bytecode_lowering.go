@@ -221,10 +221,7 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 		ctx.emit(bytecodeInstruction{op: bytecodeOpConst, value: runtime.NewBigIntValue(val, suffix), node: n})
 		return nil
 	case *ast.FloatLiteral:
-		suffix := runtime.FloatF64
-		if n.FloatType != nil {
-			suffix = runtime.FloatType(*n.FloatType)
-		}
+		suffix := i.floatLiteralSuffix(n)
 		val := n.Value
 		if suffix == runtime.FloatF32 {
 			val = float64(float32(val))
@@ -390,7 +387,7 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 			return nil
 		}
 	case *ast.UnaryExpression:
-		if value, ok := signedMinimumLiteral(n); ok {
+		if value, ok := i.signedMinimumLiteral(n); ok {
 			ctx.emit(bytecodeInstruction{op: bytecodeOpConst, value: value, node: n})
 			return nil
 		}

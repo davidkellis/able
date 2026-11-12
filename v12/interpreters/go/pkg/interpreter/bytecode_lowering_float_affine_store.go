@@ -49,7 +49,7 @@ func bytecodeStoreSlotFloatAffineInstruction(ctx *bytecodeLoweringContext, expr 
 	if !ok || sub == nil || sub.Operator != "-" {
 		return bytecodeStoreSlotFloatAffineLoweringPlan{}, false
 	}
-	offsetVal, offsetKind, ok := bytecodeFloatLiteralOperand(sub.Right)
+	offsetVal, offsetKind, ok := bytecodeFloatLiteralOperand(ctx, sub.Right)
 	if !ok {
 		return bytecodeStoreSlotFloatAffineLoweringPlan{}, false
 	}
@@ -111,7 +111,7 @@ func bytecodeFloatCastSlotMulOperand(ctx *bytecodeLoweringContext, expr *ast.Bin
 		if _, found := ctx.lookupSlot(name); !found {
 			return "", 0, runtime.FloatF64, false
 		}
-		scaleVal, scaleKind, ok := bytecodeFloatLiteralOperand(literalExpr)
+		scaleVal, scaleKind, ok := bytecodeFloatLiteralOperand(ctx, literalExpr)
 		if !ok {
 			return "", 0, runtime.FloatF64, false
 		}
@@ -139,15 +139,12 @@ func bytecodeFloatCastIdentifierOperand(expr ast.Expression) (string, runtime.Fl
 	return ident.Name, targetKind, true
 }
 
-func bytecodeFloatLiteralOperand(expr ast.Expression) (float64, runtime.FloatType, bool) {
+func bytecodeFloatLiteralOperand(ctx *bytecodeLoweringContext, expr ast.Expression) (float64, runtime.FloatType, bool) {
 	lit, ok := expr.(*ast.FloatLiteral)
 	if !ok || lit == nil {
 		return 0, runtime.FloatF64, false
 	}
-	kind := runtime.FloatF64
-	if lit.FloatType != nil {
-		kind = runtime.FloatType(*lit.FloatType)
-	}
+	kind := ctx.floatLiteralKind(lit)
 	switch kind {
 	case runtime.FloatF32, runtime.FloatF64:
 		return normalizeFloat(kind, lit.Value), kind, true

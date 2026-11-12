@@ -60,7 +60,7 @@ func bytecodeFloatRegionPlanForExpression(ctx *bytecodeLoweringContext, expr ast
 			steps = append(steps, bytecodeFloatRegionStep{kind: bytecodeFloatRegionLoadSlot, slot: slot})
 			return true
 		case *ast.FloatLiteral:
-			value, kind, ok := bytecodeFloatLiteralOperand(node)
+			value, kind, ok := bytecodeFloatLiteralOperand(ctx, node)
 			if !ok {
 				return false
 			}

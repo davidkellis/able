@@ -50,12 +50,17 @@ func (c *Checker) checkMapLiteral(env *Environment, literal *ast.MapLiteral, exp
 		}
 		return actual
 	}
+	var keyExprs, valueExprs []ast.Expression
+	var keyTypes, valueTypes []Type
+	var elementNodes []ast.Node
 	for _, element := range literal.Elements {
 		var k, v Type
+		var keyExpr, valueExpr ast.Expression
 		switch entry := element.(type) {
 		case *ast.MapLiteralEntry:
 			k = checkComponent(entry.Key, key, "key")
 			v = checkComponent(entry.Value, value, "value")
+			keyExpr, valueExpr = entry.Key, entry.Value
 		case *ast.MapLiteralSpread:
 			issues, typ := c.checkExpression(env, entry.Expression)
 			diags = append(diags, issues...)
@@ -74,11 +79,22 @@ func (c *Checker) checkMapLiteral(env *Environment, literal *ast.MapLiteral, exp
 			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: unsupported map literal element %T", element), Node: literal})
 			continue
 		}
-		if !contextual {
-			var issues []Diagnostic
-			key, issues = mergeMapComponentType(key, k, "map key", element)
+		keyExprs, keyTypes = append(keyExprs, keyExpr), append(keyTypes, k)
+		valueExprs, valueTypes = append(valueExprs, valueExpr), append(valueTypes, v)
+		elementNodes = append(elementNodes, element)
+	}
+	if !contextual {
+		// Untyped literal keys/values adopt their typed siblings' type first
+		// (spec 6.1.1), then the components merge.
+		var issues []Diagnostic
+		keyTypes, issues = c.adoptUntypedSiblings(keyExprs, keyTypes)
+		diags = append(diags, issues...)
+		valueTypes, issues = c.adoptUntypedSiblings(valueExprs, valueTypes)
+		diags = append(diags, issues...)
+		for idx, element := range elementNodes {
+			key, issues = mergeMapComponentType(key, keyTypes[idx], "map key", element)
 			diags = append(diags, issues...)
-			value, issues = mergeMapComponentType(value, v, "map value", element)
+			value, issues = mergeMapComponentType(value, valueTypes[idx], "map value", element)
 			diags = append(diags, issues...)
 		}
 	}

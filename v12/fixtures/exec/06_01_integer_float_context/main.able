@@ -10,6 +10,7 @@ fn exact(flag:bool)->String {
  value:=if flag {1} else {2.0}
  value match {case _:i32=>"integer",case _:f64=>"double"}
 }
+## An unsuffixed integer branch adopts its typed f32 sibling (spec 6.1.1).
 fn exact_single(flag:bool)->String {
  value:=if flag {1} else {2.0_f32}
  value match {case _:i32=>"integer",case _:f32=>"single"}
@@ -31,5 +32,5 @@ fn main() {
  print(values[1]==19.0_f32)
  print(early(0_i32) match {case value:f32=>value==20.0_f32,case _=>false})
  print(exact(true)=="integer");print(exact(false)=="double")
- print(exact_single(true)=="integer");print(exact_single(false)=="single")
+ print(exact_single(true)=="single");print(exact_single(false)=="single")
 }

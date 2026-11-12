@@ -47,6 +47,12 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			if rhsType == nil {
 				rhsType = UnknownType{}
 			}
+			if _, compound := compoundBinaryOperator(s.Operator); compound {
+				compoundDiags, _ := c.checkCompoundAssignment(s, memberType, rhsType, true)
+				diags = append(diags, compoundDiags...)
+				c.infer.set(s, memberType)
+				return diags
+			}
 			if detail := c.staticInterfaceUpcastAmbiguity(rhsType, memberType); detail != "" {
 				diags = append(diags, Diagnostic{Message: "typechecker: " + detail, Node: s.Right})
 			}
@@ -120,6 +126,24 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			}
 		}
 		c.infer.set(s, resultType)
+		if _, compound := compoundBinaryOperator(s.Operator); compound {
+			if ident, ok := s.Left.(*ast.Identifier); ok && ident != nil && ident.Name != "" {
+				target, declared := env.declaredBindingType(ident.Name)
+				found := declared
+				if !found {
+					target, found = env.Lookup(ident.Name)
+				}
+				if found {
+					compoundDiags, result := c.checkCompoundAssignment(s, target, typ, declared)
+					diags = append(diags, compoundDiags...)
+					c.infer.set(s, result)
+					if !declared && result != nil && !isUnknownType(result) && !sameType(result, target) {
+						diags = append(diags, c.bindPattern(env, s.Left, result, false, &patternIntent{allowFallback: true})...)
+					}
+				}
+			}
+			return diags
+		}
 		if detail := c.staticInterfaceUpcastAmbiguity(typ, expectedType); detail != "" {
 			diags = append(diags, Diagnostic{
 				Message: "typechecker: " + detail,

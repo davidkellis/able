@@ -86,10 +86,7 @@ func (i *Interpreter) evaluateExpression(node ast.Expression, env *runtime.Envir
 		}
 		return runtime.NewBigIntValue(val, suffix), nil
 	case *ast.FloatLiteral:
-		suffix := runtime.FloatF64
-		if n.FloatType != nil {
-			suffix = runtime.FloatType(*n.FloatType)
-		}
+		suffix := i.floatLiteralSuffix(n)
 		val := n.Value
 		if suffix == runtime.FloatF32 {
 			val = float64(float32(val))
@@ -240,10 +237,7 @@ func (i *Interpreter) evaluateExpressionLeafFastPath(node ast.Expression, env *r
 		}
 		return runtime.NewBigIntValue(val, suffix), true, nil
 	case *ast.FloatLiteral:
-		suffix := runtime.FloatF64
-		if n.FloatType != nil {
-			suffix = runtime.FloatType(*n.FloatType)
-		}
+		suffix := i.floatLiteralSuffix(n)
 		val := n.Value
 		if suffix == runtime.FloatF32 {
 			val = float64(float32(val))
@@ -511,7 +505,7 @@ func (i *Interpreter) evaluateBreakpointExpression(expr *ast.BreakpointExpressio
 }
 
 func (i *Interpreter) evaluateUnaryExpression(expr *ast.UnaryExpression, env *runtime.Environment) (runtime.Value, error) {
-	if value, ok := signedMinimumLiteral(expr); ok {
+	if value, ok := i.signedMinimumLiteral(expr); ok {
 		return value, nil
 	}
 	operand, err := i.evaluateExpression(expr.Operand, env)

@@ -61,13 +61,13 @@ func TestBinaryExpressionAcceptsNumericUnionOperands(t *testing.T) {
 		ast.Bool(true),
 		ast.Block(ast.IntTyped(1, &i64)),
 		nil,
-		ast.Block(ast.Int(0)),
+		ast.Block(explicitI32Zero()),
 	)
 	right := ast.NewIfExpression(
 		ast.Bool(false),
 		ast.Block(ast.IntTyped(2, &i64)),
 		nil,
-		ast.Block(ast.Int(0)),
+		ast.Block(explicitI32Zero()),
 	)
 	expr := ast.Bin("+", left, right)
 	assign := ast.Assign(ast.ID("sum"), expr)
@@ -96,13 +96,13 @@ func TestBinaryExpressionPromotesChainedNumericUnionAddition(t *testing.T) {
 		ast.Bool(true),
 		ast.Block(ast.IntTyped(1, &i64)),
 		nil,
-		ast.Block(ast.Int(0)),
+		ast.Block(explicitI32Zero()),
 	)
 	right := ast.NewIfExpression(
 		ast.Bool(false),
 		ast.Block(ast.IntTyped(2, &i64)),
 		nil,
-		ast.Block(ast.Int(0)),
+		ast.Block(explicitI32Zero()),
 	)
 	expr := ast.Bin("+", ast.Bin("+", left, right), ast.IntTyped(1, &i64))
 	assign := ast.Assign(ast.ID("sum"), expr)
@@ -131,7 +131,7 @@ func TestBinaryExpressionPromotesChainedNumericUnionSubtraction(t *testing.T) {
 		ast.Bool(true),
 		ast.Block(ast.IntTyped(2, &i64)),
 		nil,
-		ast.Block(ast.Int(0)),
+		ast.Block(explicitI32Zero()),
 	)
 	expr := ast.Bin("-", ast.Bin("-", ast.IntTyped(5, &i64), right), ast.IntTyped(1, &i64))
 	assign := ast.Assign(ast.ID("diff"), expr)
@@ -381,4 +381,11 @@ func TestRatioExponentRejected(t *testing.T) {
 	if want := "does not support Ratio operands"; !strings.Contains(diags[0].Message, want) {
 		t.Fatalf("expected diagnostic mentioning %q, got %q", want, diags[0].Message)
 	}
+}
+
+// explicitI32Zero keeps an else branch i32 so the if expression stays a
+// numeric union: an unsuffixed 0 would adopt its sibling's type (spec 6.1.1).
+func explicitI32Zero() ast.Expression {
+	i32 := ast.IntegerTypeI32
+	return ast.IntTyped(0, &i32)
 }

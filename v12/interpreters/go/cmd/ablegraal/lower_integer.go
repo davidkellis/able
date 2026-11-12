@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
 )
 
 // Integer width is a language property, independent of the JVM carrier.
@@ -145,7 +146,26 @@ func (g *gen) inferNumericOperands(expr *ast.BinaryExpression) (valType, valType
 			right = left
 		}
 	}
+	// Spec 6.1.1: a literal-only operand adopts the other operand's primitive
+	// number type; a float literal adopts only float types.
+	leftUntyped := typechecker.UntypedNumericExpression(expr.Left)
+	rightUntyped := typechecker.UntypedNumericExpression(expr.Right)
+	if left.numeric() && right.numeric() && leftUntyped != rightUntyped {
+		if leftUntyped && literalAdopts(right, expr.Left) {
+			left = right
+		}
+		if rightUntyped && literalAdopts(left, expr.Right) {
+			right = left
+		}
+	}
 	return left, right, nil
+}
+
+func literalAdopts(target valType, literal ast.Expression) bool {
+	if target.floating() {
+		return true
+	}
+	return target.integer() && !containsFloatLiteral(literal)
 }
 
 func untypedInteger(expr ast.Expression) bool {

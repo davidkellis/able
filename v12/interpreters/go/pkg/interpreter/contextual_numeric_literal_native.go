@@ -70,3 +70,56 @@ func (i *Interpreter) contextualNumericLiteralValue(literal *ast.IntegerLiteral)
 		return nil, false, nil
 	}
 }
+
+// floatLiteralSuffix is the literal's suffix, else the float type the checker
+// selected from context (spec 6.1.2: `g * 0.5` with `g: f32`), else f64.
+func (i *Interpreter) floatLiteralSuffix(literal *ast.FloatLiteral) runtime.FloatType {
+	if literal == nil {
+		return runtime.FloatF64
+	}
+	if literal.FloatType != nil {
+		return runtime.FloatType(*literal.FloatType)
+	}
+	if i != nil {
+		if target, ok := i.runtimeInferenceFactsSnapshot()[literal].(typechecker.FloatType); ok && target.Suffix == string(runtime.FloatF32) {
+			return runtime.FloatF32
+		}
+	}
+	return runtime.FloatF64
+}
+
+// floatLiteralKind is the literal's float type for bytecode lowering: its
+// suffix, else the f32 the checker selected from context, else f64.
+func (ctx *bytecodeLoweringContext) floatLiteralKind(literal *ast.FloatLiteral) runtime.FloatType {
+	if literal == nil {
+		return runtime.FloatF64
+	}
+	if literal.FloatType != nil {
+		return runtime.FloatType(*literal.FloatType)
+	}
+	if ctx != nil {
+		if target, ok := ctx.inferenceFacts[literal].(typechecker.FloatType); ok && target.Suffix == string(runtime.FloatF32) {
+			return runtime.FloatF32
+		}
+	}
+	return runtime.FloatF64
+}
+
+// contextualIntegerCarrier reports a non-i32 type the checker selected for an
+// unsuffixed integer literal: an integer suffix, or "" when it adopted a float
+// type. It reports false when the literal stays i32.
+func (ctx *bytecodeLoweringContext) contextualIntegerCarrier(literal *ast.IntegerLiteral) (string, bool) {
+	if ctx == nil || literal == nil || literal.IntegerType != nil {
+		return "", false
+	}
+	switch target := ctx.inferenceFacts[literal].(type) {
+	case typechecker.IntegerType:
+		if target.Suffix == "" || target.Suffix == string(runtime.IntegerI32) {
+			return "", false
+		}
+		return target.Suffix, true
+	case typechecker.FloatType:
+		return "", true
+	}
+	return "", false
+}

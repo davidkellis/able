@@ -28,11 +28,11 @@ func bytecodeStoreSlotIntMulConstModConstInstruction(ctx *bytecodeLoweringContex
 	if !ok || modLit == nil {
 		return bytecodeInstruction{}, false
 	}
-	mulImm, mulRaw, ok := bytecodeSlotConstIntegerLiteralImmediate(mulLit)
+	mulImm, mulRaw, ok := bytecodeSlotConstIntegerLiteralImmediate(ctx, mulLit)
 	if !ok {
 		return bytecodeInstruction{}, false
 	}
-	modImm, _, ok := bytecodeSlotConstIntegerLiteralImmediate(modLit)
+	modImm, _, ok := bytecodeSlotConstIntegerLiteralImmediate(ctx, modLit)
 	modRaw, okRaw := modImm.ToInt64()
 	if !ok || modImm.TypeSuffix != mulImm.TypeSuffix {
 		return bytecodeInstruction{}, false

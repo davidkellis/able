@@ -855,6 +855,7 @@ func emitThrowMessage(a *assembler, className, message string) {
 
 func (g *gen) matchValueType(expr *ast.MatchExpression) (valType, error) {
 	armTypes := make([]valType, 0, len(expr.Clauses))
+	armResults := make([]ast.Expression, 0, len(expr.Clauses))
 	for _, clause := range expr.Clauses {
 		if clause == nil || clause.Body == nil {
 			return valType{}, g.fail(expr, "match clause is missing")
@@ -874,9 +875,13 @@ func (g *gen) matchValueType(expr *ast.MatchExpression) (valType, error) {
 			return valType{}, err
 		}
 		armTypes = append(armTypes, typ)
+		armResults = append(armResults, resultExpression(clause.Body))
 	}
 	if len(armTypes) == 0 {
 		return valType{}, g.fail(expr, "match must produce a value")
+	}
+	if shared, ok := siblingLiteralType(armResults, armTypes); ok {
+		return shared, nil
 	}
 	return g.unifyTypes(armTypes, expr)
 }
