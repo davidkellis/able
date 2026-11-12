@@ -263,24 +263,33 @@ Checker gaps found during the collections pass (2026-11-10):
 - Untyped literal operands, literal-only expressions, siblings, negative
   literals, f32 float literals and compound assignment: specified (15ae044d,
   spec 6.1.1/6.3.2) and implemented in the checker, both Go runtimes and Graal
-  (2026-11-12). Open: the per-instantiation fit check for a literal next to a
-  `T: Numeric` value (6.1.1 rule 4; runtimes adopt dynamically, the checker
-  does not yet report a misfit at the call site).
+  (2026-11-12), including rule 4: a literal next to a `T: Numeric` value
+  adopts T (the Go runtimes read T's call binding; Graal specializes), and
+  each call is checked for fit (`bump(5_u8)` with `x + 1000` is an error
+  naming T). Cross-package calls are checked when the callee's package is
+  checked first (dependency order); dynamic code checks at run time.
 
 Numeric protocols (spec 14.1.4, 2026-11-12): the operator interfaces and
 `Numeric` live in a second kernel file (v12/kernel/src/numeric.able) with the
 primitive implementations; the stdlib re-exports them, adds `Number` (abs,
 sign, min, max, clamp with defaults, every width) and `Iterable.sum/product`.
 Operator impls between primitive numbers are reserved for the kernel. Open:
-- Kernel interfaces are not implicitly in scope (spec 6.12.0 says they are);
-  code imports `able.kernel.{Numeric}` or `able.core.interfaces`.
-- Static calls on primitive type names (`i32.default()`, `i64.one()`) are
-  rejected by the checker (spec 14.1.7 shows them).
-- Graal: no `Iterable` default (fold, sum, count, ...) works on a native
-  `Range` value (`(1..n).sum()`): ranges are a native class, not the kernel
-  `Range` struct the stdlib implements Iterable for.
-- Graal: a typed declaration from a union value (`z: u8 := y` with
-  `y: u8 | i32`) fails at run time with "Undefined variable 'z$N'".
+- Kernel-resident interfaces are in scope without an import in the checker,
+  both Go runtimes and Graal (which now always loads the kernel package and
+  binds those names where a package neither declares nor imports them).
+  Static methods are callable on primitive type names (`i32.default()`,
+  `f64.zero()`); the kernel gained the primitive `Default` impls spec 14.1.7
+  promised.
+- Graal: a method call on a native range converts it to the kernel `Range`
+  struct, so the stdlib's `Iterable i32 for Range` and all its defaults
+  apply (`(1..n).sum()`); `for` loops stay native. Ranges of wider elements
+  have no struct form yet (the stdlib implements Iterable for i32 only).
+- A typed declaration whose value fails the annotation (`v: u8 := w` with
+  `w` holding an i32) evaluates to an Error and leaves `v` unbound (spec
+  5.3). Reading `v` afterwards raises "Undefined variable 'v'" in the
+  tree-walker and Graal (Graal no longer leaks its `v$N` local name); the
+  bytecode VM yields nil because its slots carry no definedness. The spec
+  does not yet say what a read of such a binding must do.
 
 Collections cleanup (stdlib style guide, 2026-11-11): done for collections and
 iteration (names, entries, `Popped`, `from`/`Default`, the full eager/lazy
@@ -327,7 +336,12 @@ iteration/collection API (probe program matches the Go runtime).
   25.0.4 was installed (2026-11-11): Java's case folding differs from the Go
   tables at U+019B (JDK Unicode version), not from Able code.
 
-Legacy Go compiler (`pkg/compiler`): kept for semantics only and not run as a
+Legacy Go compiler (`pkg/compiler`): it leaves the kernel's primitive
+operator/Numeric/Default implementations to the interpreter (compiling all
+of them, one per shift count type, pushed TestMatchesGoCompiler past 3 GiB),
+and a shift count keeps its own type (it was converted to the shifted type).
+The checker likewise types a shift as its left operand (spec 6.3.2). Kept
+for semantics only and not run as a
 full suite any more (one process needs more than 3 GiB and was OOM-killed;
 sampled failures such as the `RawStringBytesIter` adapter build error,
 `IndexMut` bare return and the mono-array matrix test also fail before this
