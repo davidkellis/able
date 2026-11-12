@@ -102,7 +102,7 @@ func TestLocalNamedFunctionDeclarationOrder(t *testing.T) {
  fn later(value:i32)->i32 {value}
  print(text);print(later(2))
  }`
-	if got := runJar(t, graalJava(t), compileJar(t, "local_named_order.able", source)); !strings.Contains(got, "Undefined variable 'later$") || !strings.HasSuffix(got, "\n2\n") {
+	if got := runJar(t, graalJava(t), compileJar(t, "local_named_order.able", source)); !strings.Contains(got, "Undefined variable 'later'") || !strings.HasSuffix(got, "\n2\n") {
 		t.Fatalf("local named initialization order: %q", got)
 	}
 }

@@ -96,9 +96,24 @@ func CollectSearchPaths(base string, opts SearchPathOptions, extra ...driver.Sea
 		for _, path := range CollectKernelPaths(base) {
 			add(path, driver.RootStdlib, driver.StdlibSourceUnknown)
 		}
+	} else if !hasKernelRoot(paths) {
+		// The kernel is always present (spec 6.12.0). A lockfile that does not
+		// list it still gets the bundled kernel, which has no override.
+		for _, path := range CollectKernelPaths(base) {
+			add(path, driver.RootStdlib, driver.StdlibSourceUnknown)
+		}
 	}
 
 	return paths
+}
+
+func hasKernelRoot(paths []driver.SearchPath) bool {
+	for _, path := range paths {
+		if path.Kind == driver.RootStdlib && LooksLikeKernelPath(path.Path) {
+			return true
+		}
+	}
+	return false
 }
 
 func hasEnvironmentStdlib(paths []driver.SearchPath) bool {
