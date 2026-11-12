@@ -359,6 +359,13 @@ Phases:
    all 67 programs; fix every divergence in the compiler.
 2. The `able` binary: `able build` targets Graal (launcher + jar or trimmed
    runtime, AOT cache); runs on a clean machine.
+   Done 2026-11-12: the Graal compiler is a library (`pkg/graal`, with
+   `cmd/ablegraal` a thin wrapper); `able build` defaults to `--target jvm`
+   (jar + launcher + an `ablegraal` link to `able` for runtime dynamic
+   compilation; the launcher auto-creates a class-data archive), and
+   `--target go` keeps the legacy compiler. Open: bundling a trimmed runtime
+   (jlink) for machines without a JDK, a training-run AOT cache, `able run`
+   on the JVM.
 3. Design notes (style guide, dynamism, structured concurrency) and the
    resulting spec changes.
 4. Performance and stdlib modules, interleaved: one benchmark runner replacing

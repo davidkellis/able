@@ -25,6 +25,7 @@ type buildConfig struct {
 	EmitTypedBoundaryTelemetry   bool
 	SkipTypecheck                bool
 	ShowHelp                     bool
+	Target                       string // "jvm" (default, the Graal compiler) or "go" (legacy Go compiler)
 }
 
 func runBuild(args []string) int {
@@ -51,6 +52,14 @@ func runBuild(args []string) int {
 	entryAbs, err := filepath.Abs(entryPath)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "able build: resolve entry path: %v\n", err)
+		return 1
+	}
+	switch config.Target {
+	case "", "jvm":
+		return runJVMBuild(config, manifest, entryAbs, targetName)
+	case "go":
+	default:
+		fmt.Fprintf(os.Stderr, "able build: unknown target %q (expected jvm or go)\n", config.Target)
 		return 1
 	}
 
@@ -216,6 +225,14 @@ func parseBuildArguments(args []string) (buildConfig, []string, error) {
 			config.OutputDir = val
 		case strings.HasPrefix(arg, "--out="):
 			config.OutputDir = strings.TrimPrefix(arg, "--out=")
+		case arg == "--target":
+			val, err := expectFlagValue(arg, nextArg(args, &i))
+			if err != nil {
+				return buildConfig{}, nil, err
+			}
+			config.Target = val
+		case strings.HasPrefix(arg, "--target="):
+			config.Target = strings.TrimPrefix(arg, "--target=")
 		case arg == "--with-tests":
 			config.WithTests = true
 		case arg == "--precompile-stdlib":
@@ -371,6 +388,10 @@ func printBuildUsage() {
 	fmt.Fprintln(os.Stderr, "Usage:")
 	fmt.Fprintln(os.Stderr, "  able build [target]")
 	fmt.Fprintln(os.Stderr, "  able build <file.able>")
+	fmt.Fprintln(os.Stderr, "Targets:")
+	fmt.Fprintln(os.Stderr, "      --target jvm  (default) compile with the Graal compiler to <out>/<name>.jar plus a")
+	fmt.Fprintln(os.Stderr, "                    launcher <out>/<name>; default <out> is ./target/jvm")
+	fmt.Fprintln(os.Stderr, "      --target go   generate Go code and build a native binary (legacy compiler)")
 	fmt.Fprintln(os.Stderr, "Options:")
 	fmt.Fprintln(os.Stderr, "  -o, --out <dir>   output directory for generated Go code (default: ./target/compiled)")
 	fmt.Fprintln(os.Stderr, "      --bin <path>  output path for the compiled binary (default: <out>/<name>)")

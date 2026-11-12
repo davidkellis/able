@@ -31,7 +31,7 @@ fn main() -> void {
 
 	enterWorkingDir(t, projectDir)
 
-	_ = runCLIExpectSuccess(t, "build", "app")
+	_ = runCLIExpectSuccess(t, "build", "--target", "go", "app")
 
 	outDir := filepath.Join(projectDir, "target", "compiled", "app")
 	binPath := filepath.Join(outDir, "app")
@@ -75,7 +75,7 @@ fn main() -> void {
 `)
 
 	enterTempWorkingDir(t)
-	_ = runCLIExpectSuccess(t, "build", "--out", outDir, "--bin", binPath, entryPath)
+	_ = runCLIExpectSuccess(t, "build", "--target", "go", "--out", outDir, "--bin", binPath, entryPath)
 	if _, err := os.Stat(binPath); err != nil {
 		t.Fatalf("expected binary at %s: %v", binPath, err)
 	}
@@ -163,7 +163,7 @@ func configureBuildTestStdlib(t *testing.T) {
 func TestBuildNoFallbacksFlagFailsWhenFallbackRequired(t *testing.T) {
 	enterTempWorkingDir(t)
 	entryPath := writeFallbackBuildEntry(t)
-	_, _, stderr := runCLIExpectFailure(t, "build", "--no-fallbacks", entryPath)
+	_, _, stderr := runCLIExpectFailure(t, "build", "--target", "go", "--no-fallbacks", entryPath)
 	assertTextContainsAll(t, stderr, "fallback not allowed")
 }
 
@@ -293,7 +293,7 @@ func TestBuildNoFallbacksEnvFailsWhenFallbackRequired(t *testing.T) {
 	enterTempWorkingDir(t)
 	t.Setenv("ABLE_COMPILER_REQUIRE_NO_FALLBACKS", "true")
 	entryPath := writeFallbackBuildEntry(t)
-	_, _, stderr := runCLIExpectFailure(t, "build", entryPath)
+	_, _, stderr := runCLIExpectFailure(t, "build", "--target", "go", entryPath)
 	assertTextContainsAll(t, stderr, "fallback not allowed")
 }
 
@@ -301,7 +301,7 @@ func TestBuildNoFallbacksInvalidEnvFailsArgumentParsing(t *testing.T) {
 	enterTempWorkingDir(t)
 	t.Setenv("ABLE_COMPILER_REQUIRE_NO_FALLBACKS", "sometimes")
 	entryPath := writeFallbackBuildEntry(t)
-	_, _, stderr := runCLIExpectFailure(t, "build", entryPath)
+	_, _, stderr := runCLIExpectFailure(t, "build", "--target", "go", entryPath)
 	assertTextContainsAll(t, stderr, "invalid ABLE_COMPILER_REQUIRE_NO_FALLBACKS value")
 }
 
@@ -322,6 +322,7 @@ func TestBuildAllowFallbacksOverridesEnv(t *testing.T) {
 	enterTempWorkingDir(t)
 	_, stderr := runCLIExpectSuccessAllowingStderr(t,
 		"build",
+		"--target", "go",
 		"--allow-fallbacks",
 		"--out", outDir,
 		"--bin", binPath,
@@ -350,6 +351,7 @@ func TestBuildEnvFalseAllowsFallbacks(t *testing.T) {
 	enterTempWorkingDir(t)
 	_, stderr := runCLIExpectSuccessAllowingStderr(t,
 		"build",
+		"--target", "go",
 		"--out", outDir,
 		"--bin", binPath,
 		entryPath,

@@ -3,8 +3,11 @@ package main
 import (
 	"fmt"
 	"os"
+	"path/filepath"
+	"strings"
 
 	"able/interpreter-go/internal/moduleenv"
+	"able/interpreter-go/pkg/graal"
 	"able/interpreter-go/pkg/profilehook"
 )
 
@@ -26,7 +29,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	exitCode := run(os.Args[1:])
+	exitCode := runAs(os.Args)
 	if stopProfile != nil {
 		if err := stopProfile(); err != nil {
 			fmt.Fprintln(os.Stderr, err)
@@ -36,6 +39,16 @@ func main() {
 		}
 	}
 	os.Exit(exitCode)
+}
+
+// runAs dispatches on the program name: installed or linked as `ablegraal`,
+// this binary is the Graal compiler that built JVM programs call for dynamic
+// compilation; otherwise it is the `able` command.
+func runAs(argv []string) int {
+	if len(argv) > 0 && strings.TrimSuffix(filepath.Base(argv[0]), ".exe") == "ablegraal" {
+		return graal.Run(argv[1:])
+	}
+	return run(argv[1:])
 }
 
 func run(args []string) int {
