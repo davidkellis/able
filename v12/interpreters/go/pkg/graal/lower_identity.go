@@ -259,9 +259,11 @@ const mapEqualityHelperSource = `private fn __able_hash_map_entries_equal<K, V>(
 `
 
 // supplyArrayEqualityHelper adds the equality helpers to a package that
-// compares values; the map helper only where HashMap is in scope.
-func supplyArrayEqualityHelper(full string, module *ast.Module) error {
-	if full == "able.kernel" || module == nil || !moduleComparesEquality(module) {
+// compares values; the map helper only where HashMap is in scope. Units
+// compiled without the kernel (dynamic definitions) have no PartialEq to
+// bound the helper with, and get none.
+func supplyArrayEqualityHelper(full string, module *ast.Module, kernelLoaded bool) error {
+	if full == "able.kernel" || !kernelLoaded || module == nil || !moduleComparesEquality(module) {
 		return nil
 	}
 	source := arrayEqualityHelperSource

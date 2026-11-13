@@ -52,6 +52,8 @@ func (g *gen) arrayWriteContext(name string, initializer ast.Expression, followi
 				}
 				if typ, err := g.inferHandleType(value.Arguments[0]); err == nil {
 					elements = append(elements, typ)
+				} else if typ, ok := g.spawnTailStructType(value.Arguments[0]); ok {
+					elements = append(elements, typ)
 				}
 			}
 			return true
@@ -76,4 +78,28 @@ func patternNames(node ast.Node, name string) bool {
 		return !found
 	})
 	return found
+}
+
+// spawnTailStructType types `spawn { ...; S { ... } }` by its final struct
+// literal when the whole body cannot be typed yet: locals declared between
+// the array and the push are not in scope while its element type is chosen.
+// Lowering the push still checks the spawned value against it.
+func (g *gen) spawnTailStructType(expr ast.Expression) (valType, bool) {
+	spawn, ok := expr.(*ast.SpawnExpression)
+	if !ok {
+		return valType{}, false
+	}
+	block, ok := spawn.Expression.(*ast.BlockExpression)
+	if !ok || len(block.Body) == 0 {
+		return valType{}, false
+	}
+	literal, ok := block.Body[len(block.Body)-1].(*ast.StructLiteral)
+	if !ok {
+		return valType{}, false
+	}
+	layout, err := g.structLayoutOf(literal)
+	if err != nil || layout.template != nil || len(layout.subst) != 0 || primitiveStringLayout(layout) {
+		return valType{}, false
+	}
+	return futureType(g.structLiteralType(literal, layout)), true
 }

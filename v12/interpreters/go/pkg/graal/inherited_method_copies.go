@@ -35,7 +35,10 @@ func distinctBoundMethods(found []boundMethod) []boundMethod {
 	for _, candidate := range found {
 		duplicate := false
 		for _, existing := range kept {
-			if sameInheritedDefault(existing.method, candidate.method) && sameMethodTypes(existing.method, candidate.method) {
+			// An inherited copy of a parent's method bound under the child
+			// interface is the parent's implementation, not a second one.
+			sameImplementation := existing.sig != nil && existing.sig == candidate.sig && existing.jvm == candidate.jvm
+			if (sameImplementation || sameInheritedDefault(existing.method, candidate.method)) && sameMethodTypes(existing.method, candidate.method) {
 				duplicate = true
 				break
 			}

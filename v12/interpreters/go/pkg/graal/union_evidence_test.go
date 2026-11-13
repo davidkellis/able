@@ -157,6 +157,28 @@ func TestArrayWriteInferenceKeepsScopeAndRuntimeOrder(t *testing.T) {
 	}
 }
 
+// The spawned body uses a local declared after the array, so only its final
+// struct literal can type the elements when the array is declared.
+func TestArrayWriteInferenceFromLaterSpawnedStruct(t *testing.T) {
+	source := `struct R {n:i32}
+fn main() {
+ handles:=Array.new()
+ depth:=1
+ loop {
+  if depth>3 {break}
+  worker:=depth
+  handles.push(spawn {doubled:=worker .<< 1;R {n:doubled}})
+  depth=depth+1
+ }
+ total:=0
+ for handle in handles {total=total+(handle.value()!! as R).n}
+ print(total)
+}`
+	if got := runJar(t, graalJava(t), compileJar(t, "array_spawn_tail.able", source)); got != "12\n" {
+		t.Fatalf("array inferred from spawned struct: %q", got)
+	}
+}
+
 func TestGenericUnionMembersInferThroughOtherArgumentsAndResults(t *testing.T) {
 	source := `struct Empty {}
 struct Leaf T {value:T}

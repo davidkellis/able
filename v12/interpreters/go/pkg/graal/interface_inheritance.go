@@ -25,12 +25,10 @@ func inheritedImplementationMethods(value valType, child *ifaceLayout, definitio
 		if dictionary, found := selected[owner.className]; found {
 			return dictionary, nil
 		}
-		var requested []*ifaceLayout
-		if method.sig != nil && method.sig.DefaultImpl != nil {
-			// A supplied required slot anchors this child. Looking up an optional
-			// parent override must not demand another incomplete derived impl.
-			requested = append(requested, owner)
-		}
+		// The parent's implementation is lowered lazily: request it, so a
+		// method the child neither defines nor defaults (a parent's required
+		// static `zero`, say) is found even when the parent impl comes later.
+		requested := []*ifaceLayout{owner}
 		if err := ensureInterfaceImpls(value, structs, requested...); err != nil {
 			return nil, err
 		}

@@ -106,7 +106,7 @@ func compilePackage(full string, module *ast.Module, prefix string, units map[st
 	supplyKernelPrimitiveClone(full, module)
 	supplyKernelPrimitiveDisplay(full, module)
 	withholdKernelArrayEquality(full, module)
-	if err := supplyArrayEqualityHelper(full, module); err != nil {
+	if err := supplyArrayEqualityHelper(full, module, units[kernelPackage] != nil); err != nil {
 		return nil, err
 	}
 	supplyKernelHostHandles(full, module)
