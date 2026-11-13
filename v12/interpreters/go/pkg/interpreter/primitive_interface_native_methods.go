@@ -451,6 +451,8 @@ func primitiveEqualValues(left runtime.Value, right runtime.Value) (bool, error)
 	return primitiveEqualCanonicalValues(left, right)
 }
 
+// Values of different primitive types are unequal: they meet only as
+// different members of a union (spec 14.1.5).
 func primitiveEqualCanonicalValues(left runtime.Value, right runtime.Value) (bool, error) {
 	switch lv := left.(type) {
 	case *runtime.HostHandleValue:
@@ -462,31 +464,31 @@ func primitiveEqualCanonicalValues(left runtime.Value, right runtime.Value) (boo
 	case runtime.StringValue:
 		rv, ok := right.(runtime.StringValue)
 		if !ok {
-			return false, fmt.Errorf("eq expects string argument")
+			return false, nil
 		}
 		return lv.Val == rv.Val, nil
 	case runtime.BoolValue:
 		rv, ok := right.(runtime.BoolValue)
 		if !ok {
-			return false, fmt.Errorf("eq expects bool argument")
+			return false, nil
 		}
 		return lv.Val == rv.Val, nil
 	case runtime.CharValue:
 		rv, ok := right.(runtime.CharValue)
 		if !ok {
-			return false, fmt.Errorf("eq expects char argument")
+			return false, nil
 		}
 		return lv.Val == rv.Val, nil
 	case runtime.IntegerValue:
 		rv, ok := right.(runtime.IntegerValue)
 		if !ok {
-			return false, fmt.Errorf("eq expects integer argument")
+			return false, nil
 		}
 		return lv.CmpInt(rv) == 0, nil
 	case runtime.FloatValue:
 		rv, ok := right.(runtime.FloatValue)
 		if !ok {
-			return false, fmt.Errorf("eq expects float argument")
+			return false, nil
 		}
 		return lv.Val == rv.Val, nil
 	default:

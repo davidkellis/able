@@ -52,3 +52,25 @@ func TestDerivedInterfaceImplementationSatisfiesBases(t *testing.T) {
 		t.Fatalf("a base with other arguments must not be satisfied")
 	}
 }
+
+// `!T` is `Error | T`: members are reached after handling the error.
+func TestMemberAccessOnResultNeedsHandling(t *testing.T) {
+	base := "struct P { n: i32 }\nmethods P { fn get(self: Self) -> i32 { self.n } }\nfn make() -> !P { P { n: 1 } }\n"
+	for _, source := range []string{
+		base + "fn f() -> i32 { make().get() }",
+		base + "fn f() -> i32 { make().n }",
+	} {
+		diags := checkLiteralSource(t, source)
+		if len(diags) == 0 || !strings.Contains(diags[0].Message, "handle the error first") {
+			t.Fatalf("%s: want an unhandled-error diagnostic, got %v", source, diags)
+		}
+	}
+	for _, source := range []string{
+		base + "fn f() -> i32 { make()!!.get() }",
+		base + "fn f() -> !i32 { make()!.n }",
+	} {
+		if diags := checkLiteralSource(t, source); len(diags) != 0 {
+			t.Fatalf("%s: unexpected %v", source, diags)
+		}
+	}
+}

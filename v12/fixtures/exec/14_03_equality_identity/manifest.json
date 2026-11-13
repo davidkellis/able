@@ -1,5 +1,5 @@
 {
-  "description": "Spec 14.1.5: == through Eq/PartialEq (arrays, maps, member comparisons, singletons, identity shortcut) and same() identity",
+  "description": "Spec 14.1.5: == through Eq/PartialEq (arrays, maps, member comparisons, singletons, unions, PartialEq-bounded generics, identity shortcut) and same() identity",
   "expect": {
     "stdout": [
       "arrays same-ref == true same true",
@@ -17,7 +17,9 @@
       "nullable true false true",
       "member true false",
       "strings same true",
-      "nested true"
+      "nested true",
+      "union false false true",
+      "bound true false false true"
     ],
     "exit": 0
   }

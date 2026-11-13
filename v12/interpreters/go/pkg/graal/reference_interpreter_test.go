@@ -78,10 +78,7 @@ var knownInterpreterDivergences = map[string]string{
 	"arraynew":           "checker: Array not in scope without import",
 	"arraylen":           "checker: Array not in scope without import",
 	"strlen":             "checker requires import able.text.string for len_bytes",
-	"ifacebase":          "checker: struct argument to an interface-typed base parameter",
-	"ifacegenbase":       "checker: struct argument to a generic interface parameter",
 	"genericiface":       "checker: ambiguous generic interface implementation",
-	"genericifacebase":   "checker: struct argument to a generic interface parameter",
 	"await":              "checker: await on Future | Awaitable union",
 	"error":              "checker: no message member on DivisionByZeroError",
 }

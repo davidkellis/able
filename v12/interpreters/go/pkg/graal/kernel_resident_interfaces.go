@@ -18,7 +18,12 @@ func referencesKernelResidentInterface(module *ast.Module) bool {
 		}
 	}
 	found := false
+	// Walk visits every node; once a reference is found, later nodes must
+	// not clear it.
 	ast.Walk(module, func(node ast.Node) bool {
+		if found {
+			return false
+		}
 		switch n := node.(type) {
 		case *ast.SimpleTypeExpression:
 			found = n.Name != nil && resident[n.Name.Name]

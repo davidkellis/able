@@ -379,11 +379,12 @@ spec which side is wrong:
 - checker strictness Graal does not apply: `Array.set`/`push_all`/`new`,
   `String.len_bytes` without their stdlib import (arraybulk, arrayset,
   arraysetvalue, discard, arraynew, arraylen, strlen);
-- checker gaps: interface-typed base parameters (ifacebase, ifacegenbase,
-  genericifacebase), ambiguous generic impl (genericiface), impl method where
+- checker gaps: ambiguous generic impl (genericiface), impl method where
   count (implinferred), static member on a union (unionstatic), `await` on
   `Future | Awaitable` (await), `DivisionByZeroError.message` (error).
-Graal itself still fails arrayreserve/arrayslot ("value does not match J").
+arrayreserve/arrayslot passed `i64` where the kernel takes `i32` (fixed in
+the test sources). A slot `write_slot` skips over is unspecified: Graal reads
+the zero value, the interpreter `nil`.
 The `run_all_tests.sh` benchmark-evidence checks (`bench_*` architecture
 budgets, scoreboard, exec coverage index) were already failing before the
 archive; the Graal benchmark runner replaces them.
@@ -411,9 +412,17 @@ wrong and are fixed):
   a `loop` is typed by its breaks only, struct literal fields give their
   values an expected type; real bugs fixed in the kernel, stdlib, examples
   and one fixture). Interface default-method bodies are still not checked.
-- A method call on a union some of whose members lack the method
-  (`handles[i].value()` where indexing gives `Error | Future T`) is accepted.
-- A `case nil` pattern against `u8 | IteratorEnd` is accepted.
+- Member access on an unhandled `!T` (`handles[i].value()` where indexing
+  gives `!Future T`) was accepted; the interpreter unwrapped it silently and
+  Graal rejected it. The checker now requires `!`, `!!` or a match.
+- The checker binds generic parameters loosely: `same_as(x, "a")` with
+  `x: ?String` is accepted although inference is invariant (7.1.4); Graal
+  rejects it ("conflicting types").
+- Graal: `eq([1, 2])` against `Matcher ?(Array i32)` fails with
+  "conflicting types" (widening with an array literal argument).
+- A `case nil` pattern against `u8 | IteratorEnd` is accepted by the checker
+  and the interpreter (it never matches) but rejected by Graal; the spec does
+  not say whether a pattern that can never match is an error.
 - Kernel types that are loaded but not in scope (`Ordering`, `Less`) are
   accepted without an import (spec 6.12.0 puts only the interfaces in scope).
 - Spec question for the user: 5.1.1 says checkers should enforce typed

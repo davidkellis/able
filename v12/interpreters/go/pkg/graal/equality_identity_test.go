@@ -8,11 +8,12 @@ import (
 )
 
 // Spec 14.1.5: == through Eq/PartialEq (native arrays, kernel Array and
-// HashMap impls, member comparisons, singletons, the Eq identity shortcut)
+// HashMap impls, member comparisons, singletons, unions, PartialEq-bounded
+// generics over nullable and union types, the Eq identity shortcut)
 // and same() identity.
 func TestEqualityIdentitySharedFixture(t *testing.T) {
 	runImplementationEntry(t, "../../../../fixtures/exec/14_03_equality_identity/main.able",
-		"arrays same-ref == true same true\narrays equal-contents == true same false\narrays differ false true\nalias sees push 3 2\nq self (no eq call) true\nQ.eq called\nq other true same false\nmaps true\nmaps after change false\nfloat array self false\nsame nan true same zeros false\nsingleton true false true\nnullable true false true\nmember true false\nstrings same true\nnested true\n")
+		"arrays same-ref == true same true\narrays equal-contents == true same false\narrays differ false true\nalias sees push 3 2\nq self (no eq call) true\nQ.eq called\nq other true same false\nmaps true\nmaps after change false\nfloat array self false\nsame nan true same zeros false\nsingleton true false true\nnullable true false true\nmember true false\nstrings same true\nnested true\nunion false false true\nbound true false false true\n")
 }
 
 // A single-file program that needs the kernel's equality implementations

@@ -950,7 +950,7 @@ func typeImplementsClass(got valType, class string, structs map[string]*structLa
 		_, err := selectTypeInterfaceImplementation(got, iface, structs)
 		return err == nil
 	}
-	return false
+	return outcomeHasStructuralEquality(got, class, structs)
 }
 
 func layoutByClassName(structs map[string]*structLayout, class string) *structLayout {

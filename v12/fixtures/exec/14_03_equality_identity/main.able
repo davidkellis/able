@@ -11,6 +11,9 @@ impl Eq for Q {
 struct Red
 struct Green
 union Color = Red | Green
+union Key = i32 | String
+
+fn same_as<T>(a: T, b: T) -> bool where T: PartialEq T { a == b }
 
 fn main() -> void {
   a := [1, 2]
@@ -50,4 +53,9 @@ fn main() -> void {
   print(`member ${xs[0] == 7} ${xs[0] == 8}`)
   print(`strings same ${same("hi", "hi")}`)
   print(`nested ${[[1], [2]] == [[1], [2]]}`)
+  k1: Key := 7
+  k2: Key := "7"
+  k3: Key := 7
+  print(`union ${k1 == k2} ${k2 == k1} ${k1 == k3}`)
+  print(`bound ${same_as(o, p)} ${same_as(o, n)} ${same_as(k1, k2)} ${same_as(k1, k3)}`)
 }

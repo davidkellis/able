@@ -11,7 +11,7 @@ func bindConstraintDictionaries(value valType, classes []string, structs map[str
 		// An existential already carries its dictionary at runtime. Concrete
 		// specialization records the caller's choice in its compile-time metadata.
 		iface := interfaceLayoutForClass(ifaces, class)
-		if value.kind == kindInterface || iface == nil || class == errorClass {
+		if value.kind == kindInterface || iface == nil || class == errorClass || outcomeHasStructuralEquality(value, class, structs) {
 			continue
 		}
 		selected, err := selectTypeInterfaceImplementation(value, iface, structs)

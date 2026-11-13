@@ -321,10 +321,12 @@ fn main() {
 }
 `
 
+// Slot 1 is never written: what a gap slot reads is unspecified (Graal's
+// typed storage gives the zero value, the interpreter nil), so it is not read.
 const arraySlotParitySource = `
-fn zero() -> i64 { 0 }
-fn one() -> i64 { 1 }
-fn two() -> i64 { 2 }
+fn zero() -> i32 { 0 }
+fn one() -> i32 { 1 }
+fn two() -> i32 { 2 }
 fn ten() -> i64 { 10 }
 fn twenty() -> i64 { 20 }
 fn thirty() -> i64 { 30 }
@@ -334,14 +336,11 @@ fn main() {
   data.write_slot(zero(), thirty())
   data.write_slot(two(), twenty())
   print(data[zero()])
-  print(data[one()])
   print(data[two()])
-  print(data.read_slot(one()))
   print(data.read_slot(two()))
   words := ["ada"]
   words.write_slot(two(), "lin")
   print(words[zero()])
-  print(words[one()])
   print(words[two()])
   print(words.read_slot(zero()))
 }
@@ -368,11 +367,11 @@ fn main() {
 `
 
 const arrayReserveParitySource = `
-fn zero() -> i64 { 0 }
-fn one() -> i64 { 1 }
-fn two() -> i64 { 2 }
-fn three() -> i64 { 3 }
-fn eight() -> i64 { 8 }
+fn zero() -> i32 { 0 }
+fn one() -> i32 { 1 }
+fn two() -> i32 { 2 }
+fn three() -> i32 { 3 }
+fn eight() -> i32 { 8 }
 fn ten() -> i64 { 10 }
 fn twenty() -> i64 { 20 }
 fn thirty() -> i64 { 30 }
@@ -380,7 +379,7 @@ fn forty() -> i64 { 40 }
 fn show(value: ?i64) -> i64 {
   value match {
     case n: i64 => n,
-    case nil => zero()
+    case nil => 0
   }
 }
 fn showText(value: ?String) -> String {
