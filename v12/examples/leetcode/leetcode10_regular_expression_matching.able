@@ -14,7 +14,7 @@ fn match_from(text: Array char, ti: i32, pattern: Array char, pi: i32) -> bool {
 
   first := false
   if ti < text.size() {
-    if pattern[pi] == '.' || pattern[pi] == text[ti] {
+    if pattern[pi] == '.' || pattern[pi]!! == text[ti]!! {
       first = true
     }
   }

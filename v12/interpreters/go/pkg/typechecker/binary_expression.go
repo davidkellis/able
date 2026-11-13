@@ -277,7 +277,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 		}
 		resultType = boolType
 	case "==", "!=":
-		// Equality comparisons are defined for all types; we only assign bool.
+		diags = append(diags, c.equalityDiagnostics(expr, leftType, rightType)...)
 		resultType = boolType
 	case ".&", "&":
 		intType, err := resolveIntegerBinaryType(leftType, rightType)

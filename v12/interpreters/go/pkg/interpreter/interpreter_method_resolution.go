@@ -670,6 +670,11 @@ func (i *Interpreter) resolveMethodCallableFromPoolIn(env *runtime.Environment, 
 		}
 	}
 
+	// A host builtin in scope (such as `same`) never competes with the
+	// receiver's own method of that name.
+	if _, native := scopeCallable.(*runtime.NativeFunctionValue); native && hasMethodCandidate {
+		scopeCallable = nil
+	}
 	if env != nil && nameInScope {
 		if scopeCallable != nil {
 			if callable, ok := i.selectUfcsCallable(scopeCallable, receiver, false, scopeFilter); ok {

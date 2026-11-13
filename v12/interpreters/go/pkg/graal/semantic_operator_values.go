@@ -14,6 +14,7 @@ type semanticOperator struct {
 	op     string
 	kind   semanticOperatorKind
 	method *callableCandidate
+	total  bool // Eq (not only PartialEq): identical operands are equal (spec 14.1.5).
 }
 
 // Inventory only existing protocol evidence. In particular, an operator-shaped
@@ -46,7 +47,7 @@ func (g *gen) semanticOperators(typ valType) ([]semanticOperator, error) {
 			if unary {
 				kind = semanticUnary
 			}
-			result = append(result, semanticOperator{op, kind, method})
+			result = append(result, semanticOperator{op: op, kind: kind, method: method})
 		}
 	}
 	comparisons, err := g.semanticComparisons(typ)
@@ -92,6 +93,18 @@ func (g *gen) semanticOperatorViews(pool *constPool, class string, typ valType, 
 				a.getfield(fieldValueClass, "kind", "I")
 				a.iconst(fieldValueKind(nilType()))
 				a.ifIcmp(0x9f, next) // Keep the intrinsic nil test when no nil contract applies.
+			}
+			if comparison && operator.total && (operator.op == "==" || operator.op == "!=") {
+				distinct := context.fresh("operator_distinct")
+				a.aload(2)
+				a.getfield(fieldValueClass, "value", "Ljava/lang/Object;")
+				a.aload(3)
+				a.getfield(fieldValueClass, "value", "Ljava/lang/Object;")
+				a.ifAcmpne(distinct)
+				a.iconst(boolInt(operator.op == "=="))
+				a.ireturn()
+				a.setStack(nil)
+				a.label(distinct)
 			}
 			arity := len(operator.method.params) - 1
 			var resultOp []string

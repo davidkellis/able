@@ -152,6 +152,15 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 	if leftType.numeric() && rightType.numeric() && (leftType.floating() || rightType.floating()) {
 		return g.emitFloatComparison(expr, numericPromotion(leftType, rightType, "compare"))
 	}
+	if found, err := g.emitSingletonEquality(expr, leftType, rightType); found || err != nil {
+		return err
+	}
+	if found, err := g.emitNativeArrayEquality(expr, leftType, rightType); found || err != nil {
+		return err
+	}
+	if found, err := g.emitArrayElementEquality(expr, leftType, rightType); found || err != nil {
+		return err
+	}
 	if found, err := g.emitInterfaceEquality(expr, leftType); found || err != nil {
 		return err
 	}

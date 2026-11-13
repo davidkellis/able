@@ -8,6 +8,7 @@ func (g *gen) emitInterfaceEquality(expr *ast.BinaryExpression, value valType) (
 	}
 	args := []ast.Expression{expr.Right}
 	candidate, err := g.protocolMethod(value, "Eq", "eq", args, expr)
+	total := err == nil && candidate != nil
 	if err == nil && candidate == nil {
 		candidate, err = g.protocolMethod(value, "PartialEq", "eq", args, expr)
 	}
@@ -20,7 +21,11 @@ func (g *gen) emitInterfaceEquality(expr *ast.BinaryExpression, value valType) (
 	if _, err := g.emitExpr(expr.Left); err != nil {
 		return true, err
 	}
-	if _, err := g.emitProtocolMethod(candidate, value, expr); err != nil {
+	if total && identityShortcutOperand(value) && len(candidate.arguments) == 1 {
+		if _, err := g.emitEqWithIdentityShortcut(candidate, value, expr); err != nil {
+			return true, err
+		}
+	} else if _, err := g.emitProtocolMethod(candidate, value, expr); err != nil {
 		return true, err
 	}
 	if expr.Operator == "!=" {

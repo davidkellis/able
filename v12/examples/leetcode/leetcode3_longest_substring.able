@@ -33,7 +33,7 @@ fn has_duplicate(chars: Array char, start: i32, end: i32) -> bool {
   while i < end {
     j := i + 1
     while j <= end {
-      if chars[i] == chars[j] {
+      if chars[i]!! == chars[j]!! {
         return true
       }
       j = j + 1

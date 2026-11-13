@@ -173,7 +173,8 @@ func TestDynamicNominalComparisonsFollowInheritedGenericFields(t *testing.T) {
  pair:=make();left:=pair.left;right:=pair.right
  print(left==right);mutate();print(left==right);print(left!=right)
  print(left==left)`)
-	want := "eq\ntrue\neq\nfalse\neq\ntrue\neq\ntrue\n"
+	// Spec 14.1.5: for an Eq type, identical operands are equal without eq.
+	want := "eq\ntrue\neq\nfalse\neq\ntrue\ntrue\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "dynamic_comparison_generic_fields.able", source)); got != want {
 		t.Fatalf("dynamic comparison inherited fields: %q, want %q", got, want)
 	}

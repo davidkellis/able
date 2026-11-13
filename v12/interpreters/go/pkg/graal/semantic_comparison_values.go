@@ -10,6 +10,7 @@ func (g *gen) semanticComparisons(typ valType) ([]semanticOperator, error) {
 		{"Ord", "cmp", "PartialOrd", "partial_cmp", []string{"<", "<=", ">", ">="}},
 	} {
 		method, err := g.semanticProtocolValue(typ, group.strong, group.method)
+		total := err == nil && method != nil && group.strong == "Eq"
 		if err == nil && method == nil {
 			method, err = g.semanticProtocolValue(typ, group.weak, group.fallback)
 		}
@@ -27,7 +28,7 @@ func (g *gen) semanticComparisons(typ valType) ([]semanticOperator, error) {
 			continue // Packing a value does not invoke an invalid comparison.
 		}
 		for _, op := range group.ops {
-			operators = append(operators, semanticOperator{op, semanticCompare, method})
+			operators = append(operators, semanticOperator{op: op, kind: semanticCompare, method: method, total: total})
 		}
 	}
 	return operators, nil

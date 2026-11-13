@@ -15,6 +15,11 @@ func (g *gen) futureHelperType(call *ast.FunctionCall) (valType, bool, error) {
 	}
 	var typ valType
 	switch id.Name {
+	case "same":
+		if len(call.Arguments) != 2 || len(call.TypeArguments) > 1 {
+			return valType{}, true, g.fail(call, "same expects two arguments")
+		}
+		return boolType(), true, nil
 	case "future_yield", "future_flush":
 		typ = valType{kind: kindVoid}
 	case "future_cancelled":
@@ -37,6 +42,8 @@ func (g *gen) emitFutureHelper(call *ast.FunctionCall) (valType, bool, error) {
 	}
 	id := call.Callee.(*ast.Identifier)
 	switch id.Name {
+	case "same":
+		return typ, true, g.emitIdentity(call)
 	case "future_pending_tasks":
 		// A preemptive runtime may expose zero when no runnable-queue metric is
 		// available (spec 12.2.4). This does not promise task completion.

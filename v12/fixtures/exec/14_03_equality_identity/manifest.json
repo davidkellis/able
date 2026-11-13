@@ -1,0 +1,24 @@
+{
+  "description": "Spec 14.1.5: == through Eq/PartialEq (arrays, maps, member comparisons, singletons, identity shortcut) and same() identity",
+  "expect": {
+    "stdout": [
+      "arrays same-ref == true same true",
+      "arrays equal-contents == true same false",
+      "arrays differ false true",
+      "alias sees push 3 2",
+      "q self (no eq call) true",
+      "Q.eq called",
+      "q other true same false",
+      "maps true",
+      "maps after change false",
+      "float array self false",
+      "same nan true same zeros false",
+      "singleton true false true",
+      "nullable true false true",
+      "member true false",
+      "strings same true",
+      "nested true"
+    ],
+    "exit": 0
+  }
+}

@@ -97,7 +97,7 @@ func applyBinaryOperator(i *Interpreter, op string, left runtime.Value, right ru
 		if result, ok, err := i.applyEqualityInterface(op, left, right); ok {
 			return result, err
 		}
-		return runtime.BoolValue{Val: valuesEqual(rawLeft, rawRight)}, nil
+		return equalityWithoutInterface(op, rawLeft, rawRight)
 	case "!=":
 		if isNumericValue(rawLeft) && isNumericValue(rawRight) {
 			return evaluateComparison(op, rawLeft, rawRight)
@@ -122,7 +122,7 @@ func applyBinaryOperator(i *Interpreter, op string, left runtime.Value, right ru
 		if result, ok, err := i.applyEqualityInterface(op, left, right); ok {
 			return result, err
 		}
-		return runtime.BoolValue{Val: !valuesEqual(rawLeft, rawRight)}, nil
+		return equalityWithoutInterface(op, rawLeft, rawRight)
 	case "&", "|", "<<", ">>":
 		if isIntegerValue(rawLeft) && isIntegerValue(rawRight) {
 			return evaluateBitwise(op, rawLeft, rawRight)

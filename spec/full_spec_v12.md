@@ -2265,6 +2265,7 @@ type MutexHandle = i64
   - Structs: if the struct implements `Display` (has `to_string() -> string`), call it; otherwise `Name { field1: val1, field2: val2 }` with fields sorted alphabetically
   - Errors: the error message string
   - Functions/interfaces: `<function>`, `<interface Name>`, etc.
+- `same(a: T, b: T) -> bool` — identity: whether both operands are the same object (§14.1.5).
 - `future_yield() -> void`
 - `future_cancelled() -> bool`
 - `future_flush() -> void`
@@ -5417,9 +5418,53 @@ Each built-in method computes exactly what the operator computes on same-type op
 
 #### 14.1.5. Comparison & Hashing
 
-- `==`/`!=` require `PartialEq` (or the stronger `Eq`).
+- `==`/`!=` require `PartialEq` (or the stronger `Eq`) for the operands' types. A type with neither is a compile-time error: equality never falls back to comparing identity or fields. Three cases need no written implementation:
+  - **Member comparisons.** A value of a union type (including `?T` and `!T`) compares with a value of one of its member types `M`, in either operand order, when `M` implements `PartialEq`: the result is `true` exactly when the union holds an `M` equal to the other operand. The other members need no equality. The commonest case is the absence check `x == nil`; another is `values[0] == 7`, where indexing yields `!T`.
+  - **Unions.** A union whose members all implement `PartialEq` implements it too, and likewise for `Eq`: values of different members are unequal, and values of the same member compare with that member's `eq`. So two `?i64` values compare, and two `nil`s are equal.
+  - **Singleton structs** (§4.5.1) have exactly one value, so each implements `Eq` and `Hash`: `c == Red` is `true` exactly when `c` is `Red`.
+- The kernel implements `Eq` and `Hash` for `Array T` when `T` does, and `PartialEq` when `T` implements only `PartialEq`: two arrays are equal when they have the same length and pairwise-equal elements in order. `HashMap K V` implements `Eq` when `V: Eq` (`PartialEq` when `V: PartialEq`): the same number of entries and, for every key, an equal value. Its `Hash` (when `V: Hash`) does not depend on iteration order.
+- Other structs (including positional structs) and other user-defined types have `==` only through an `impl` of `PartialEq` or `Eq`.
 - `<`, `<=`, `>`, `>=` require `PartialOrd` (or `Ord`).
 - Hash-based containers use `Hash` together with `Eq`; kernel `HashMap` and stdlib `HashSet` always dispatch to user-defined `Hash`/`Eq` implementations for keys.
+
+```able
+a := [1, 2]
+c := [1, 2]
+a == c                       ## true: Array i64 implements Eq
+struct Point { x: i64, y: i64 }
+Point { x: 1, y: 2 } == Point { x: 1, y: 2 }   ## error: Point does not implement PartialEq
+opt: ?Point := nil
+opt == nil                   ## true: a member comparison with nil needs no Eq on Point
+xs := [7]
+xs[0] == 7                   ## true: !i64 holds the i64 7
+```
+
+**Identity.** The global builtin `same(a: T, b: T) -> bool` reports whether two values are the same object. It never calls `eq` or any other user code, and no implementation can override it. `!same(a, b)` is its negation.
+
+- Struct instances, arrays, maps, closures, futures, channels, mutexes and host handles are objects: `same` is `true` exactly when both operands refer to the one object, so a mutation through one is visible through the other. Each struct literal, array literal, lambda, bound method and constructor call creates a new object.
+- For union and interface values, `same` compares the values they hold; values of different types are never the same.
+- Numbers, `bool`, `char`, `nil`, `void` and `String` have no identity, so `same` compares their values. Floats compare their bit patterns, so `same(NaN, NaN)` is `true` and `same(0.0, -0.0)` is `false`. This gives every runtime the same answer and keeps `same` usable in generic code.
+
+```able
+a := [1, 2]
+b := a
+c := [1, 2]
+same(a, b)                   ## true: one array
+same(a, c)                   ## false: equal contents, two arrays
+a == c                       ## true: Eq compares contents
+b.push(3)                    ## a sees the 3 as well; c does not
+```
+
+**The `Eq` contract.** An `Eq` implementation must be reflexive (`a == a`), symmetric (`a == b` implies `b == a`) and transitive (`a == b` and `b == c` imply `a == c`). `PartialEq` must be symmetric and transitive but need not be reflexive (`NaN != NaN`). Implementations cannot check these laws; breaking one is a bug in that implementation, and hash-based containers then behave unpredictably.
+
+**Identity implies equality for `Eq`.** For a type implementing `Eq`, `a == b` is `true` when `same(a, b)`, without calling `eq`, and `a != b` is then `false`. A type implementing only `PartialEq` gets no such shortcut:
+
+```able
+xs := [1.0, NaN]
+xs == xs                     ## false: f64 is only PartialEq, so the elements are compared
+ys := [1, 2]
+ys == ys                     ## true at once; no element is compared
+```
 
 ```able
 interface PartialEq Rhs for Self { fn eq(self: Self, other: Rhs) -> bool }
@@ -5458,7 +5503,7 @@ methods listed above in terms of `write_u8`. Multi-byte helpers (`write_u16`,
 consume `__able_f32_bits`/`__able_f64_bits`, and `write_string` hashes the UTF-8
 bytes obtained from `__able_String_from_builtin`.
 
-Implementations must satisfy the usual algebraic laws (reflexivity, antisymmetry, etc.); violations result in undefined behavior for language-provided containers.
+`PartialOrd` and `Ord` implementations must satisfy the usual ordering laws (antisymmetry, transitivity; totality for `Ord`); as with the `Eq` contract above, violations make language-provided containers behave unpredictably.
 
 **Numeric comparisons (intrinsic):**
 - Integer and `Ratio` equality are exact and agree across widths after promotion.
@@ -5498,7 +5543,7 @@ fn make_default<T: Default>() -> T { T.default() }
 Built-in implementations:
 - Primitives (`bool`, all integer widths, `char`, `String`) ship with implicit implementations of `Display`, `Clone`, `Default`, `Eq`/`Ord`, and `Hash` provided by the kernel library (`able.kernel`). These are always in scope and cannot be redefined by user code.
 - Every integer and float type also ships with the operator and `Numeric` implementations listed in §14.1.4, under the same rules.
-- `nil` ships with an implicit `Clone` implementation only; cloning `nil` returns `nil`. It does not implement `Display`, `Default`, equality/ordering, or `Hash`.
+- `nil` ships with an implicit `Clone` implementation only; cloning `nil` returns `nil`. It does not implement `Display`, `Default`, ordering, or `Hash`; `x == nil` is a member comparison (§14.1.5), and a union containing `nil` compares by the union rule there.
 - Floats (`f32`, `f64`) ship with implicit `Display`, `Clone`, `Default`, `PartialEq`, and `PartialOrd` implementations, plus the operator and `Numeric` implementations of §14.1.4. They do **not** implement `Eq`, `Ord`, or `Hash`. Use wrapper types (e.g., `NotNaN`, `FloatKey`) when hash-based containers or total ordering are required.
 - Opaque handle primitives (`IoHandle`, `ProcHandle`) ship with implicit implementations of `Display`, `Clone`, `Eq`, and `Hash` using identity semantics. They do **not** implement `Ord` or `Default`.
 - Primitive `Hash` implementations must feed raw bytes into the hasher using a

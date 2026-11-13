@@ -1,0 +1,150 @@
+package typechecker
+
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+// Spec 14.1.5: `==` and `!=` require PartialEq (or Eq) for the operands'
+// types; nothing falls back to comparing identity or fields. Member
+// comparisons (a union value against a value of one of its members, such as
+// `x == nil` or `values[0] == 7`), unions whose members all compare, and
+// singleton structs need no written implementation.
+
+func (c *Checker) equalityDiagnostics(expr *ast.BinaryExpression, leftType, rightType Type) []Diagnostic {
+	if isNilType(leftType) || isNilType(rightType) || isUnknownType(leftType) || isUnknownType(rightType) {
+		return nil
+	}
+	if c.memberComparison(leftType, rightType) || c.memberComparison(rightType, leftType) {
+		return nil
+	}
+	if missing, ok := c.typeWithoutEquality(leftType, rightType, 0); ok {
+		return []Diagnostic{{
+			Message: fmt.Sprintf("typechecker: '%s' requires PartialEq: %s does not implement PartialEq (use same(a, b) to compare identity)", expr.Operator, typeName(missing)),
+			Node:    binaryDiagnosticNode(expr),
+		}}
+	}
+	return nil
+}
+
+// typeWithoutEquality reports the type that lacks equality, if any.
+func (c *Checker) typeWithoutEquality(t, other Type, depth int) (Type, bool) {
+	if t == nil || isUnknownType(t) || depth > 8 {
+		return nil, false
+	}
+	t = expandAliasForUnion(normalizeSpecialType(t))
+	switch v := t.(type) {
+	case IntegerType, FloatType:
+		return nil, false
+	case PrimitiveType:
+		return nil, false
+	case NullableType:
+		return c.typeWithoutEquality(v.Inner, v.Inner, depth+1)
+	case UnionLiteralType:
+		return c.firstMemberWithoutEquality(v.Members, depth)
+	case UnionType:
+		return c.firstMemberWithoutEquality(v.Variants, depth)
+	case ArrayType:
+		// Kernel: Array T has PartialEq/Eq when T does.
+		return c.typeWithoutEquality(v.Element, v.Element, depth+1)
+	case MapType:
+		// Kernel: HashMap K V has PartialEq/Eq when V does.
+		return c.typeWithoutEquality(v.Value, v.Value, depth+1)
+	case TypeParameterType:
+		// A parameter not in scope is an inference gap (for example a lambda
+		// parameter typed from an unsubstituted signature), not a type to
+		// reject.
+		if !c.typeParamInScope(v.ParameterName) || c.typeParameterHasEquality(v) {
+			return nil, false
+		}
+		return t, true
+	case StructType:
+		if len(v.Fields) == 0 && len(v.Positional) == 0 && len(v.TypeParams) == 0 {
+			return nil, false
+		}
+	case StructInstanceType:
+		if len(v.Fields) == 0 && len(v.Positional) == 0 && len(v.TypeArgs) == 0 {
+			return nil, false
+		}
+	case InterfaceType:
+		if interfaceProvidesEquality(v) {
+			return nil, false
+		}
+	}
+	if other == nil || isUnknownType(other) {
+		other = t
+	}
+	if ok, _ := c.typeImplementsInterface(t, InterfaceType{InterfaceName: "PartialEq"}, []Type{other}); ok {
+		return nil, false
+	}
+	if ok, _ := c.typeImplementsInterface(t, InterfaceType{InterfaceName: "Eq"}, nil); ok {
+		return nil, false
+	}
+	return t, true
+}
+
+// memberComparison reports a union value compared with a value of one of its
+// member types that has equality.
+func (c *Checker) memberComparison(unionSide, memberSide Type) bool {
+	members := equalityUnionMembers(unionSide)
+	if len(members) < 2 || memberSide == nil || isUnknownType(memberSide) {
+		return false
+	}
+	for _, member := range members {
+		if member == nil || !typeAssignable(memberSide, member) {
+			continue
+		}
+		if _, missing := c.typeWithoutEquality(member, memberSide, 1); !missing {
+			return true
+		}
+	}
+	return false
+}
+
+func equalityUnionMembers(t Type) []Type {
+	switch v := expandAliasForUnion(normalizeSpecialType(t)).(type) {
+	case AppliedType:
+		// `!T` is `Error | T`.
+		if name, ok := structName(v.Base); ok && name == "Result" && len(v.Arguments) == 1 {
+			return []Type{InterfaceType{InterfaceName: "Error"}, v.Arguments[0]}
+		}
+	case NullableType:
+		return []Type{PrimitiveType{Kind: PrimitiveNil}, v.Inner}
+	case UnionLiteralType:
+		return v.Members
+	case UnionType:
+		return v.Variants
+	}
+	return nil
+}
+
+func (c *Checker) firstMemberWithoutEquality(members []Type, depth int) (Type, bool) {
+	for _, member := range members {
+		if isNilType(member) {
+			continue
+		}
+		if missing, ok := c.typeWithoutEquality(member, member, depth+1); ok {
+			return missing, true
+		}
+	}
+	return nil, false
+}
+
+func (c *Checker) typeParameterHasEquality(param TypeParameterType) bool {
+	for _, bound := range c.typeParamConstraints(param.ParameterName) {
+		iface, _, ok := resolveInterfaceDecl(bound, nil)
+		if ok && interfaceProvidesEquality(iface) {
+			return true
+		}
+	}
+	return false
+}
+
+func interfaceProvidesEquality(iface InterfaceType) bool {
+	switch iface.InterfaceName {
+	case "PartialEq", "Eq":
+		return true
+	}
+	return interfaceDeclInheritsFrom(iface, "PartialEq", map[string]bool{}) || interfaceDeclInheritsFrom(iface, "Eq", map[string]bool{})
+}

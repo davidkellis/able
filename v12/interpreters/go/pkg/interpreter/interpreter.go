@@ -665,6 +665,7 @@ func newInterpreter(exec Executor, mode execMode) *Interpreter {
 		return &transientClauseBindingBuffer{}
 	}
 	i.initConcurrencyBuiltins()
+	i.initIdentityBuiltin()
 	i.initChannelMutexBuiltins()
 	i.initArrayBuiltins()
 	i.initHashMapBuiltins()

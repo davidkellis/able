@@ -1,0 +1,53 @@
+import able.kernel.{HashMap}
+
+## Spec 14.1.5: `==` is Eq/PartialEq; `same` is identity.
+struct Q { x: i64 }
+impl Eq for Q {
+  fn eq(self: Self, other: Self) -> bool {
+    print("Q.eq called")
+    self.x == other.x
+  }
+}
+struct Red
+struct Green
+union Color = Red | Green
+
+fn main() -> void {
+  a := [1, 2]
+  b := a
+  c := [1, 2]
+  print(`arrays same-ref == ${a == b} same ${same(a, b)}`)
+  print(`arrays equal-contents == ${a == c} same ${same(a, c)}`)
+  print(`arrays differ ${[1, 2] == [1, 3]} ${[1, 2] != [1, 2, 3]}`)
+  b.push(3)
+  print(`alias sees push ${a.len()} ${c.len()}`)
+
+  q1 := Q { x: 1 }
+  q2 := Q { x: 1 }
+  print(`q self (no eq call) ${q1 == q1}`)
+  print(`q other ${q1 == q2} same ${same(q1, q2)}`)
+
+  m1: HashMap String i64 := HashMap.new()
+  m1.raw_set("a", 1)
+  m2: HashMap String i64 := HashMap.new()
+  m2.raw_set("a", 1)
+  print(`maps ${m1 == m2}`)
+  m2.raw_set("a", 2)
+  print(`maps after change ${m1 == m2}`)
+
+  f := [1.0, 0.0 / 0.0]
+  print(`float array self ${f == f}`)
+  print(`same nan ${same(0.0 / 0.0, 0.0 / 0.0)} same zeros ${same(0.0, -0.0)}`)
+
+  col: Color = Red
+  print(`singleton ${col == Red} ${col == Green} ${same(Red, Red)}`)
+
+  o: ?i64 := 3
+  p: ?i64 := 3
+  n: ?i64 := nil
+  print(`nullable ${o == p} ${o == n} ${n == nil}`)
+  xs := [7]
+  print(`member ${xs[0] == 7} ${xs[0] == 8}`)
+  print(`strings same ${same("hi", "hi")}`)
+  print(`nested ${[[1], [2]] == [[1], [2]]}`)
+}

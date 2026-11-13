@@ -113,9 +113,11 @@ fn main() {
 	if got := runJar(t, graalJava(t), compileJar(t, "partial_equality.able", source)); got != "true\ntrue\ntrue\nfalse\n" {
 		t.Fatalf("partial equality: %q", got)
 	}
-	source = `struct Item {}
+	// A singleton compares without an implementation (spec 14.1.5), so the
+	// struct needs a field for a free function to be the only candidate.
+	source = `struct Item {v:i64}
 fn eq(left:Item,right:Item)->bool {true}
-fn main() {print(Item {}==Item {})}`
+fn main() {print(Item {v:1}==Item {v:1})}`
 	if _, err := compileSource("equality_free_function.able", []byte(source)); err == nil {
 		t.Fatal("free function supplied an operator implementation")
 	}

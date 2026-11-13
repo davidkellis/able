@@ -1,0 +1,8 @@
+{
+  "description": "Spec 14.1.5: == on a struct without PartialEq/Eq is a compile-time error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/14_03_equality_requires_eq_diag/main.able:6:9 typechecker: '==' requires PartialEq: Point does not implement PartialEq (use same(a, b) to compare identity)"
+    ]
+  }
+}

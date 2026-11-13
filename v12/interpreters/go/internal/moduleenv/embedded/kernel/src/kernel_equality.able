@@ -1,0 +1,78 @@
+## Collection equality and hashing (spec 14.1.5). `==` on an Eq type is
+## already true for identical operands, so these bodies compare contents.
+
+impl PartialEq (Array T) for Array T where T: PartialEq T {
+  fn eq(self: Self, other: Array T) -> bool { self.__able_elements_equal(other) }
+}
+
+impl Eq for Array T where T: Eq {
+  fn eq(self: Self, other: Self) -> bool { self.__able_elements_equal(other) }
+}
+
+methods Array T {
+  ## Same length and pairwise-equal elements in order. (Graal stores arrays
+  ## natively and lowers their equality itself.)
+  fn __able_elements_equal(self: Self, other: Array T) -> bool where T: PartialEq T {
+    count := self.len()
+    if count != other.len() { return false }
+    idx := 0
+    while idx < count {
+      if self.read_slot(idx) != other.read_slot(idx) { return false }
+      idx += 1
+    }
+    true
+  }
+}
+
+impl Hash for Array T where T: Hash {
+  fn hash(self: Self, hasher: Hasher) -> void {
+    count := self.len()
+    hasher.write_i32(count)
+    idx := 0
+    while idx < count {
+      self.read_slot(idx).hash(hasher)
+      idx += 1
+    }
+  }
+}
+
+impl PartialEq (HashMap K V) for HashMap K V where V: PartialEq V {
+  fn eq(self: Self, other: HashMap K V) -> bool { hash_map_entries_equal(self, other) }
+}
+
+impl Eq for HashMap K V where V: Eq {
+  fn eq(self: Self, other: Self) -> bool { hash_map_entries_equal(self, other) }
+}
+
+private fn hash_map_entries_equal<K, V>(left: HashMap K V, right: HashMap K V) -> bool where V: PartialEq V {
+  if left.raw_size() != right.raw_size() { return false }
+  equal := true
+  left.raw_for_each(fn(key: K, value: V) -> void {
+    if equal {
+      if right.raw_contains(key) {
+        mine: ?V := value
+        theirs: ?V := right.raw_get(key)
+        if mine != theirs { equal = false }
+      } else {
+        equal = false
+      }
+    }
+  })
+  equal
+}
+
+## Entry hashes are combined with XOR so the result does not depend on
+## iteration order.
+impl Hash for HashMap K V where V: Hash {
+  fn hash(self: Self, hasher: Hasher) -> void {
+    combined: u64 := 0
+    self.raw_for_each(fn(key: K, value: V) -> void {
+      entry := KernelHasher.new()
+      key.hash(entry)
+      value.hash(entry)
+      combined = combined .^ entry.finish()
+    })
+    hasher.write_i32(self.raw_size())
+    hasher.write_u64(combined)
+  }
+}

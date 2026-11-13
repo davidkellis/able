@@ -254,6 +254,17 @@ func (i *Interpreter) applyCachedEqualityDispatch(op string, left runtime.Value,
 		if entry.method == nil {
 			return nil, false, nil
 		}
+		// Spec 14.1.5: for an Eq type, identical operands are equal without
+		// calling eq, and (Eq's argument being Self) different nominal types
+		// are unequal.
+		if entry.dispatch.interfaceName == "Eq" {
+			if sameValues(left, right) && i.totalEqualityValue(left) {
+				return runtime.BoolValue{Val: op == "=="}, true, nil
+			}
+			if differentNominalTypes(left, right) {
+				return runtime.BoolValue{Val: op == "!="}, true, nil
+			}
+		}
 		result, err := i.callCallableValue2Mutable(entry.method, unwrapInterfaceValue(left), unwrapInterfaceValue(right), nil, nil)
 		if err != nil {
 			return nil, true, err

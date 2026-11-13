@@ -294,9 +294,34 @@ Operator impls between primitive numbers are reserved for the kernel. Open:
 Collections cleanup (stdlib style guide, 2026-11-11): done for collections and
 iteration (names, entries, `Popped`, `from`/`Default`, the full eager/lazy
 operation set; see the style guide's "Where the operations live"). Open:
-- No structural equality for collections: `[1, 2] == [1, 2]` is false and
-  `expect(xs).to(eq([...]))` fails. Arrays, lists, vectors, maps and sets
-  should implement `Eq`/`PartialEq` when their elements do (spec text needed).
+- Equality (spec 14.1.5, approved and implemented 2026-11-13): `==` needs
+  PartialEq/Eq (checker error otherwise; no identity or field fallback),
+  member comparisons (`x == nil`, `values[0] == 7`), unions whose members
+  compare, singleton structs; kernel `Eq`/`Hash` for `Array T` and
+  `HashMap K V` (v12/kernel/src/kernel_equality.able); identity builtin
+  `same(a, b)`; for Eq types identical operands are equal without calling
+  `eq`. Graal compares arrays of primitives/strings natively
+  (ArrayEquality.java), falls back from the kernel-free single-file path when
+  a program needs kernel impls, and lowers singleton comparisons (they failed
+  before). Fixtures 14_03_equality_identity, 14_03_equality_requires_eq_diag.
+  Graal withholds the kernel's Array PartialEq/Eq/Hash impls (generic
+  dictionaries over native arrays did not combine with them) and lowers array
+  `==` itself: natively for primitive, string and nested-array elements, and
+  through a private generic helper it adds to each package for other
+  elements. Gaps: nested arrays of structs, and `T: Eq` with `T = Array X` in
+  Graal generic code.
+  Open: stdlib List, Vector, Deque, HashSet, TreeMap/TreeSet and the
+  persistent collections need `Eq`/`Hash` when their elements do. Blocked on
+  Graal: adding a constrained impl (`impl Eq for List T where T: Eq`) to a
+  collection that also has `Enumerable` makes Graal build a second,
+  dictionary-specialized Iterable layout: selection reports an ambiguity
+  between two layouts of the same `Enumerable` impl, and merging them (tried,
+  reverted: it broke generic method specialization) exposes a failed
+  ListIterator -> Iterator upcast in that layout's `iterator()`. The Go
+  runtimes handle such impls. Also: the Go runtime checks impl constraints
+  by method name (so `Array f64` matches the `Eq` impl; the identity shortcut
+  guards against it); `derive` design note awaiting approval
+  (v12/design/derive.md).
 - Go runtimes: an impl method whose declared return type nests the impl's
   type parameters (`-> (Iterator (MapEntry K V))`) fails the return upcast
   ("does not implement interface Iterator"); TreeMap derives its iterator from

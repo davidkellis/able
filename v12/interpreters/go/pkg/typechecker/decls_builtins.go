@@ -84,6 +84,12 @@ func registerBuiltins(env *Environment) {
 	env.Define("future_flush", procFlush)
 	env.Define("future_pending_tasks", procPendingTasks)
 	env.Define("print", printFn)
+	// Spec 14.1.5: identity, never overridable.
+	env.Define("same", FunctionType{
+		TypeParams: []GenericParamSpec{{Name: "T"}},
+		Params:     []Type{TypeParameterType{ParameterName: "T"}, TypeParameterType{ParameterName: "T"}},
+		Return:     boolType,
+	})
 	registerDynamicBuiltins(env)
 	env.Define("AwaitWaker", StructType{StructName: "AwaitWaker"})
 	env.Define("AwaitRegistration", StructType{StructName: "AwaitRegistration"})

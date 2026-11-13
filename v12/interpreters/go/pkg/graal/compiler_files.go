@@ -48,6 +48,15 @@ func compileFileUnit(path, contextEntry string, dynamicSource ...bool) ([]byte, 
 	var body []byte
 	if module.Package == nil && len(module.Imports) == 0 && !referencesKernelResidentInterface(module) && (!compilerIncludeTests || runtimeSourceFlag(dynamicSource)) {
 		body, err = compileSource(path, source, dynamicSource...)
+		// The single-file path compiles without the kernel; a program that
+		// needs it (for example `==` through the kernel's Array or Eq
+		// implementations) compiles through the loader instead. Its error
+		// is reported only when that also fails.
+		if err != nil {
+			if loaded, loadedErr := compileLoaded(path, searchPaths, dynamicSource...); loadedErr == nil {
+				body, err = loaded, nil
+			}
+		}
 	} else {
 		body, err = compileLoaded(path, searchPaths, dynamicSource...)
 	}
