@@ -46,3 +46,16 @@ func TestFloatArrayEqualityIsPartial(t *testing.T) {
 		t.Fatalf("float array equality: %q", got)
 	}
 }
+
+// `x!!` is a value when it ends a block: a function body, an if branch.
+func TestUnwrapAsBlockValue(t *testing.T) {
+	source := `fn pick(xs: Array String) -> String { xs.get(0)!! }
+fn choose(xs: Array String, flag: bool) -> String {
+  if flag { xs.get(0)!! } else { "default" }
+}
+fn main() -> void { print(pick(["a"])); print(choose(["b"], true)); print(choose([], false)) }
+`
+	if got := runJar(t, graalJava(t), compileJar(t, "unwrap_block_value.able", source)); got != "a\nb\ndefault\n" {
+		t.Fatalf("unwrap as block value: %q", got)
+	}
+}

@@ -485,7 +485,7 @@ func isValueStmt(stmt ast.Statement) bool {
 		return true
 	case *ast.IteratorLiteral, *ast.LoopExpression, *ast.BreakpointExpression:
 		return true
-	case *ast.AssignmentExpression, *ast.Identifier, *ast.IntegerLiteral, *ast.FloatLiteral, *ast.BooleanLiteral, *ast.StringLiteral, *ast.StringInterpolation, *ast.NilLiteral, *ast.UnaryExpression, *ast.LambdaExpression, *ast.SpawnExpression, *ast.AwaitExpression, *ast.IfExpression, *ast.BlockExpression, *ast.StructLiteral, *ast.MemberAccessExpression, *ast.ImplicitMemberExpression, *ast.ArrayLiteral, *ast.IndexExpression, *ast.MatchExpression, *ast.RescueExpression, *ast.EnsureExpression, *ast.PropagationExpression, *ast.OrElseExpression, *ast.TypeCastExpression:
+	case *ast.AssignmentExpression, *ast.Identifier, *ast.IntegerLiteral, *ast.FloatLiteral, *ast.BooleanLiteral, *ast.StringLiteral, *ast.StringInterpolation, *ast.NilLiteral, *ast.UnaryExpression, *ast.LambdaExpression, *ast.SpawnExpression, *ast.AwaitExpression, *ast.IfExpression, *ast.BlockExpression, *ast.StructLiteral, *ast.MemberAccessExpression, *ast.ImplicitMemberExpression, *ast.ArrayLiteral, *ast.IndexExpression, *ast.MatchExpression, *ast.RescueExpression, *ast.EnsureExpression, *ast.PropagationExpression, *ast.UnwrapExpression, *ast.OrElseExpression, *ast.TypeCastExpression:
 		return true
 	case *ast.BinaryExpression:
 		return arithmetic(n.Operator) || isComparison(n.Operator) || n.Operator == "&&" || n.Operator == "||" || isPipe(n.Operator)
