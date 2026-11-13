@@ -703,7 +703,40 @@ func (i *Interpreter) enforceConstraintSpecSubjectForPackage(spec constraintSpec
 		return nil
 	}
 	context := typeInfoToString(tInfo)
-	return i.ensureTypeSatisfiesInterfaceForPackage(tInfo, spec.ifaceType, context, nil, packageName)
+	return i.ensureTypeSatisfiesInterfaceForPackage(tInfo, i.shadowedKernelConstraint(spec.ifaceType, packageName), context, nil, packageName)
+}
+
+// shadowedKernelConstraint names a package's own interface when its short name
+// is also a kernel interface's (spec 6.12.0: the module's declaration shadows
+// the kernel's). The short-name registry binds such names to the kernel once
+// it has loaded; base interfaces of kernel interfaces keep the kernel's.
+func (i *Interpreter) shadowedKernelConstraint(expr ast.TypeExpression, packageName string) ast.TypeExpression {
+	var simple *ast.SimpleTypeExpression
+	generic, isGeneric := expr.(*ast.GenericTypeExpression)
+	if isGeneric {
+		simple, _ = generic.Base.(*ast.SimpleTypeExpression)
+	} else {
+		simple, _ = expr.(*ast.SimpleTypeExpression)
+	}
+	env := i.packageEnvs[packageName]
+	if simple == nil || simple.Name == nil || env == nil {
+		return expr
+	}
+	short := simple.Name.Name
+	registered := i.interfaces[short]
+	if registered == nil || !strings.HasPrefix(registered.QualifiedName, "able.kernel.") {
+		return expr
+	}
+	canonical := canonicalTypeName(env, short)
+	own := i.interfaces[canonical]
+	if canonical == short || own == nil || own == registered || strings.HasPrefix(own.QualifiedName, "able.kernel.") {
+		return expr
+	}
+	renamed := ast.Ty(canonical)
+	if isGeneric {
+		return ast.Gen(renamed, generic.Arguments...)
+	}
+	return renamed
 }
 
 func (i *Interpreter) ensureTypeSatisfiesInterface(tInfo typeInfo, ifaceExpr ast.TypeExpression, context string, visited map[string]struct{}) error {

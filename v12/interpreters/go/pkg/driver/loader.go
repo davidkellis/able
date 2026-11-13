@@ -284,6 +284,11 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 		includeNames = append(includeNames, name)
 	}
 	sort.Strings(includeNames)
+	// Every package depends on the kernel without importing it, so kernel
+	// packages load (and so evaluate) first, whatever the other names are.
+	sort.SliceStable(includeNames, func(i, j int) bool {
+		return isKernelOrigin(origins[includeNames[i]]) && !isKernelOrigin(origins[includeNames[j]])
+	})
 	for _, name := range includeNames {
 		if _, err := loadPackage(name); err != nil {
 			return nil, err
