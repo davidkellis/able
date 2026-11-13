@@ -30,7 +30,9 @@ func (c *Checker) checkWhileLoop(env *Environment, loop *ast.WhileLoop) ([]Diagn
 	if breakType == nil {
 		breakType = UnknownType{}
 	}
-	resultType := mergeTypesAllowUnion(bodyType, breakType)
+	// A loop's value is its exiting break's (spec 8.2.3); the body's own value
+	// is discarded. Without a break the loop never completes normally.
+	resultType := breakType
 	if resultType == nil {
 		resultType = UnknownType{}
 	}
@@ -94,7 +96,9 @@ func (c *Checker) checkForLoop(env *Environment, loop *ast.ForLoop) ([]Diagnosti
 	if breakType == nil {
 		breakType = UnknownType{}
 	}
-	resultType := mergeTypesAllowUnion(bodyType, breakType)
+	// A loop's value is its exiting break's (spec 8.2.3); the body's own value
+	// is discarded. Without a break the loop never completes normally.
+	resultType := breakType
 	if resultType == nil {
 		resultType = UnknownType{}
 	}
@@ -109,20 +113,17 @@ func (c *Checker) checkLoopExpression(env *Environment, loop *ast.LoopExpression
 	var diags []Diagnostic
 	bodyEnv := env.Extend()
 	c.pushLoopContext()
-	bodyType := Type(UnknownType{})
 	if loop.Body != nil {
-		bodyDiags, inferred := c.checkExpression(bodyEnv, loop.Body)
+		bodyDiags, _ := c.checkExpression(bodyEnv, loop.Body)
 		diags = append(diags, bodyDiags...)
-		bodyType = inferred
 	}
 	breakType := c.popLoopContext()
-	if bodyType == nil {
-		bodyType = UnknownType{}
-	}
 	if breakType == nil {
 		breakType = UnknownType{}
 	}
-	resultType := mergeTypesAllowUnion(bodyType, breakType)
+	// A loop's value is its exiting break's (spec 8.2.3); the body's own value
+	// is discarded. Without a break the loop never completes normally.
+	resultType := breakType
 	if resultType == nil {
 		resultType = UnknownType{}
 	}

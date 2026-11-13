@@ -341,21 +341,24 @@
               {
                 "type": "ReturnStatement",
                 "argument": {
-                  "type": "IndexExpression",
-                  "object": {
-                    "type": "MemberAccessExpression",
+                  "type": "UnwrapExpression",
+                  "expression": {
+                    "type": "IndexExpression",
                     "object": {
-                      "type": "Identifier",
-                      "name": "self"
+                      "type": "MemberAccessExpression",
+                      "object": {
+                        "type": "Identifier",
+                        "name": "self"
+                      },
+                      "member": {
+                        "type": "Identifier",
+                        "name": "values"
+                      }
                     },
-                    "member": {
+                    "index": {
                       "type": "Identifier",
-                      "name": "values"
+                      "name": "idx"
                     }
-                  },
-                  "index": {
-                    "type": "Identifier",
-                    "name": "idx"
                   }
                 }
               }

@@ -90,7 +90,7 @@ impl Iterable T for TelemetryWindow T {
     index := 0
     loop {
       if index >= self.len() { break }
-      visit(self.get(index)!)
+      visit(self.get(index)!!)
       index = index + 1
     }
   }
@@ -107,7 +107,7 @@ impl Iterable T for TelemetryWindow T {
 impl Iterator T for TelemetryWindowIterator T {
   fn next(self: Self) -> T | IteratorEnd {
     if self.index >= self.length { return IteratorEnd {} }
-    value := self.window.get(self.index)!
+    value := self.window.get(self.index)!!
     self.index = self.index + 1
     value
   }

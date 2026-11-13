@@ -18,8 +18,8 @@ methods Expectation T {
 }
 
 struct EqMatcher T { expected: T }
-fn eq<T>(expected: T) -> EqMatcher T { EqMatcher T { expected } }
-impl Matcher T for EqMatcher T {
+fn eq<T>(expected: T) -> EqMatcher T where T: PartialEq T { EqMatcher T { expected } }
+impl Matcher T for EqMatcher T where T: PartialEq T {
   fn matches(self: Self, actual: T) -> bool { actual == self.expected }
 }
 

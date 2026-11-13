@@ -46,7 +46,6 @@ func (c *Checker) checkFunctionDefinitionBody(env *Environment, def *ast.Functio
 	defer c.popFunctionGenericContext()
 
 	bodyEnv := env.Extend()
-	var diags []Diagnostic
 
 	var fnType FunctionType
 	if def.ID != nil {
@@ -71,6 +70,14 @@ func (c *Checker) checkFunctionDefinitionBody(env *Environment, def *ast.Functio
 		}
 	}
 
+	return c.checkFunctionBodyWithSignature(env, bodyEnv, def, fnType)
+}
+
+// checkFunctionBodyWithSignature checks a definition's body against its
+// collected signature. bodyEnv is the scope its parameters are bound in; env,
+// when not nil, is where a local declaration publishes its inferred result.
+func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def *ast.FunctionDefinition, fnType FunctionType) []Diagnostic {
+	var diags []Diagnostic
 	c.pushConstraintScope(fnType.TypeParams, fnType.Where)
 	defer c.popConstraintScope()
 
@@ -120,7 +127,7 @@ func (c *Checker) checkFunctionDefinitionBody(env *Environment, def *ast.Functio
 			// refer to itself and its peers. Publish all anchored return paths for
 			// subsequent calls and escaped values in the declaration's scope.
 			result := c.localFunctionBodyResult(def.Body, bodyType)
-			if _, collected := c.functionDecls[def]; !collected && def.ID != nil && fnType.Definition == def && exactTypeEquivalent(result, result) {
+			if _, collected := c.functionDecls[def]; !collected && env != nil && def.ID != nil && fnType.Definition == def && exactTypeEquivalent(result, result) {
 				fnType.Return = result
 				env.Assign(def.ID.Name, fnType)
 			}
@@ -559,6 +566,7 @@ func (c *Checker) checkImplementationDefinition(env *Environment, def *ast.Imple
 				return diags
 			}
 		}
+		diags = append(diags, c.checkMethodBodies(env, def.Definitions, implementationMethodSignature(spec))...)
 	}
 	return diags
 }
@@ -578,6 +586,7 @@ func (c *Checker) checkMethodsDefinition(env *Environment, def *ast.MethodsDefin
 	if spec != nil {
 		c.pushConstraintScope(spec.TypeParams, spec.Where)
 		defer c.popConstraintScope()
+		diags = append(diags, c.checkMethodBodies(env, def.Definitions, methodSetMethodSignature(spec))...)
 	}
 	return diags
 }

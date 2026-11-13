@@ -389,23 +389,36 @@ budgets, scoreboard, exec coverage index) were already failing before the
 archive; the Graal benchmark runner replaces them.
 
 Benchmarks (2026-11-13): v12/benchmarks (run.py, suite.json, matched Go
-programs). 11 benchmarks compile on Graal and match Go output; 3 more
-(k_nucleotide, reverse_complement, channel_rollup) compile since a4ef73c3
-and need Go versions and inputs. Not timed yet (busy host; ellisrog's ssh
-host key changed and is unverified). Graal gaps blocking the rest:
-- binarytrees: `Array.new needs an array type` (line 76).
+programs). 16 benchmarks compile on Graal and match Go output (binarytrees,
+sudoku, k_nucleotide, reverse_complement, channel_rollup added; large inputs
+are generated under the work directory). One-off timings on the busy host:
+sudoku (1 pass) Able 9.1 s / Go 11.0 s, binarytrees 18 Able 0.59 s / Go
+0.39 s. Not timed properly yet (ellisrog's ssh host key changed and is
+unverified). Also compile now but are not in the suite (no Go version yet):
+rational_series, wide_integer_records, discrete_event_simulation.
+Remaining Graal gaps:
 - pidigits: stdlib bigint_native `unknown function bigint_native_lsh`.
-- sudoku: `pattern type does not match the subject` (line 19).
 - json, base64: stdlib functions with Go/TS-only externs
   (`json.f64_field_means`, `base64.decode_bytes`).
-- rational_series, wide_integer_records: `impl Number for Rational/Int128 is
-  missing zero`. Graal lowers impls lazily; lowering `impl Numeric` (which
-  supplies the static `zero`) reaches `impl Number` before Numeric's methods
-  are registered, so the inherited static method is not found.
-- discrete_event_simulation: `the enclosing function must accept propagated
-  Object` (line 45).
 - Graal cannot infer `List.new()`'s type argument from the other operand of
   a comparison (`e == List.new()`).
+
+Checker gaps found while fixing those examples (the examples themselves were
+wrong and are fixed):
+- Method-set and impl bodies were never type-checked (fixed 2026-11-13,
+  with the false positives that exposed: an impl of a derived interface now
+  implements its bases, a union whose members compare implements PartialEq,
+  a `loop` is typed by its breaks only, struct literal fields give their
+  values an expected type; real bugs fixed in the kernel, stdlib, examples
+  and one fixture). Interface default-method bodies are still not checked.
+- A method call on a union some of whose members lack the method
+  (`handles[i].value()` where indexing gives `Error | Future T`) is accepted.
+- A `case nil` pattern against `u8 | IteratorEnd` is accepted.
+- Kernel types that are loaded but not in scope (`Ordering`, `Less`) are
+  accepted without an import (spec 6.12.0 puts only the interfaces in scope).
+- Spec question for the user: 5.1.1 says checkers should enforce typed
+  declarations (`y: String := 4`), 5.2.7 says such diagnostics are advisory
+  and the runtime yields an Error; the checker follows 5.2.7.
 
 Phases:
 1. Correctness on real code: implement the `!!`/`main`/test-body spec, fix

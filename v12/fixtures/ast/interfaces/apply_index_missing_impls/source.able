@@ -16,7 +16,7 @@ struct ReadOnlyPair {
 impl Index i32 i32 for ReadOnlyPair
 {
   fn get(self: Self, idx: i32) -> i32 {
-    return self.values[idx]
+    return self.values[idx]!!
   }
 }
 fn call_missing_apply(pair: ReadOnlyPair) -> void {

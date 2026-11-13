@@ -200,7 +200,29 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral) 
 		if field.IsShorthand && valueExpr == nil && field.Name != nil {
 			valueExpr = field.Name
 		}
-		valueDiags, valueType := c.checkExpression(env, valueExpr)
+		// A concrete field type is the value's expected type, so a generic
+		// constructor such as `Array.new()` takes the field's element type.
+		var hint Type
+		if hasInfo {
+			if name != "" {
+				hint = structInfo.Fields[name]
+			} else if idx < len(structInfo.Positional) {
+				hint = structInfo.Positional[idx]
+			}
+			if hint != nil && len(structSubst) > 0 {
+				hint = substituteType(hint, structSubst)
+			}
+			if hint != nil && (containsUnknownType(hint) || typeHasTypeParameter(hint)) {
+				hint = nil
+			}
+		}
+		var valueDiags []Diagnostic
+		var valueType Type
+		if hint != nil {
+			valueDiags, valueType = c.checkExpressionWithExpectedType(env, valueExpr, hint)
+		} else {
+			valueDiags, valueType = c.checkExpression(env, valueExpr)
+		}
 		diags = append(diags, valueDiags...)
 
 		expected := Type(UnknownType{})

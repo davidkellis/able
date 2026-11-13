@@ -534,7 +534,7 @@ methods Array T {
 
   fn size(self: Self) -> u64 {
     len := self.len()
-    if len <= 0 { 0 } else { len }
+    if len <= 0 { 0 } else { len as u64 }
   }
 
   fn len(self: Self) -> i32 {

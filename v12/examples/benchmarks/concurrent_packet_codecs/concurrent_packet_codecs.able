@@ -190,8 +190,8 @@ impl PacketCodec for DeltaCodec {
     lane: i64,
     validate: (i64, i64, i64) -> i64
   ) -> DecodeStep {
-    high := bytes.get(cursor.offset)! as i64
-    low := bytes.get(cursor.offset + 1)! as i64
+    high := bytes.get(cursor.offset)!! as i64
+    low := bytes.get(cursor.offset + 1)!! as i64
     encoded := high * 256_i64 + low
     value := positive_mod(
       cursor.previous + encoded - 32_768_i64,
@@ -236,9 +236,9 @@ impl PacketCodec for RunCodec {
         format_tag: self.tag
       }
     } else {
-      count := bytes.get(cursor.offset)! as i32
-      high := bytes.get(cursor.offset + 1)! as i64
-      low := bytes.get(cursor.offset + 2)! as i64
+      count := bytes.get(cursor.offset)!! as i32
+      high := bytes.get(cursor.offset + 1)!! as i64
+      low := bytes.get(cursor.offset + 2)!! as i64
       value := high * 256_i64 + low
       next_cursor := cursor.run_advance(
         cursor.offset + 3,

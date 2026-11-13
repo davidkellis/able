@@ -1,0 +1,71 @@
+package typechecker
+
+import "able/interpreter-go/pkg/ast"
+
+// An impl of an interface with base interfaces also implements those bases:
+// the impl supplies or inherits their methods. `impl SizedIterator u8 for R`
+// makes R an `Iterator u8`, and `impl Eq for R` makes it a `PartialEq R`.
+func (c *Checker) implementsThroughDerivedInterface(subject Type, iface InterfaceType, args []Type) bool {
+	for i := range c.implementations {
+		spec := &c.implementations[i]
+		if len(spec.Interface.Bases) == 0 {
+			continue
+		}
+		bindings, _, ok := c.matchImplementationTarget(subject, spec.Target, spec.TypeParams)
+		if !ok {
+			continue
+		}
+		childArgs := substituteTypes(spec.InterfaceArgs, bindings)
+		if baseInterfacesInclude(spec.Interface, childArgs, subject, iface, args, 0) {
+			return true
+		}
+	}
+	return false
+}
+
+func baseInterfacesInclude(child InterfaceType, childArgs []Type, subject Type, target InterfaceType, targetArgs []Type, depth int) bool {
+	if depth > 8 {
+		return false
+	}
+	subst := map[string]Type{"Self": subject}
+	if pattern, ok := child.SelfTypePattern.(*ast.SimpleTypeExpression); ok && pattern.Name != nil {
+		subst[pattern.Name.Name] = subject
+	}
+	for i, param := range child.TypeParams {
+		if param.Name != "" && i < len(childArgs) && childArgs[i] != nil {
+			subst[param.Name] = childArgs[i]
+		}
+	}
+	for _, base := range child.Bases {
+		baseIface, baseArgs, ok := interfaceFromType(base)
+		if !ok {
+			continue
+		}
+		baseArgs = substituteTypes(baseArgs, subst)
+		if baseIface.InterfaceName == target.InterfaceName && interfaceArgsEquivalent(baseArgs, targetArgs) {
+			return true
+		}
+		if baseInterfacesInclude(baseIface, baseArgs, subject, target, targetArgs, depth+1) {
+			return true
+		}
+	}
+	return false
+}
+
+func interfaceArgsEquivalent(have, want []Type) bool {
+	if len(want) == 0 {
+		return true
+	}
+	if len(have) != len(want) {
+		return false
+	}
+	for i := range want {
+		if have[i] == nil || want[i] == nil || isUnknownType(have[i]) || isUnknownType(want[i]) {
+			continue
+		}
+		if !typeAssignable(have[i], want[i]) || !typeAssignable(want[i], have[i]) {
+			return false
+		}
+	}
+	return true
+}

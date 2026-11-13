@@ -148,3 +148,19 @@ func interfaceProvidesEquality(iface InterfaceType) bool {
 	}
 	return interfaceDeclInheritsFrom(iface, "PartialEq", map[string]bool{}) || interfaceDeclInheritsFrom(iface, "Eq", map[string]bool{})
 }
+
+// unionHasStructuralEquality: a union whose members all implement PartialEq
+// (Eq) implements it too (spec 14.1.5), compared with itself.
+func (c *Checker) unionHasStructuralEquality(subject Type, iface InterfaceType, args []Type) bool {
+	if iface.InterfaceName != "PartialEq" && iface.InterfaceName != "Eq" {
+		return false
+	}
+	if len(equalityUnionMembers(subject)) < 2 {
+		return false
+	}
+	if len(args) > 1 || len(args) == 1 && args[0] != nil && !isUnknownType(args[0]) && !typeAssignable(args[0], subject) {
+		return false
+	}
+	_, missing := c.typeWithoutEquality(subject, subject, 0)
+	return !missing
+}

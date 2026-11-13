@@ -2,6 +2,7 @@ package sudoku
 
 import able.kernel.{Array}
 import able.fs
+import able.os
 
 fn parse_board(line: String) -> Array (Array i32) {
   board: Array (Array i32) := Array.new()
@@ -16,7 +17,7 @@ fn parse_board(line: String) -> Array (Array i32) {
       b := bytes.next()
       digit := b match {
         case byte: u8 => if byte == 46_u8 { 0 } else { (byte as i32) - 48 },
-        case nil => 0
+        case _: IteratorEnd => 0
       }
       r.push(digit)
       col = col + 1
@@ -113,11 +114,23 @@ fn board_to_string(board: Array (Array i32)) -> String {
   result
 }
 
+## Passes over the puzzles: the first argument, or 10.
+fn iterations() -> i32 {
+  args := os.args()
+  if args.len() == 0 { return 10 }
+  count := 0
+  for byte in args.get(0)!!.bytes() {
+    count = count * 10 + ((byte - 48_u8) as i32)
+  }
+  count
+}
+
 fn main() {
   lines := fs.read_lines("sudoku.txt")
+  passes := iterations()
   iter := 0
   loop {
-    if iter >= 10 { break }
+    if iter >= passes { break }
     i := 0
     loop {
       if i >= lines.len() { break }

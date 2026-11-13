@@ -195,6 +195,9 @@ func (c *Checker) typeImplementsInterfaceUncached(subject Type, iface InterfaceT
 	if implementsIntrinsicInterface(subject, iface.InterfaceName, args) {
 		return true, ""
 	}
+	if c.unionHasStructuralEquality(subject, iface, args) || c.implementsThroughDerivedInterface(subject, iface, args) {
+		return true, ""
+	}
 	var implDetail string
 	switch val := subject.(type) {
 	case NullableType:

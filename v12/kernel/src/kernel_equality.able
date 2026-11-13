@@ -63,7 +63,7 @@ private fn hash_map_entries_equal<K, V>(left: HashMap K V, right: HashMap K V) -
 
 ## Entry hashes are combined with XOR so the result does not depend on
 ## iteration order.
-impl Hash for HashMap K V where V: Hash {
+impl Hash for HashMap K V where K: Hash, V: Hash {
   fn hash(self: Self, hasher: Hasher) -> void {
     combined: u64 := 0
     self.raw_for_each(fn(key: K, value: V) -> void {

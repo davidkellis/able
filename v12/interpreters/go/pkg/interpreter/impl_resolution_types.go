@@ -698,6 +698,9 @@ func (i *Interpreter) enforceConstraintSpecSubjectForPackage(spec constraintSpec
 	if i.constraintSubjectHasUnknownNames(subject) {
 		return nil
 	}
+	if handled, err := i.enforceUnionEqualityConstraint(spec, subject, packageName, 0); handled {
+		return err
+	}
 	tInfo, ok := parseTypeExpression(subject)
 	if !ok {
 		return nil

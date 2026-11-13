@@ -42,8 +42,8 @@ methods EventQueue T {
     loop {
       if position == 0 { break }
       parent := (position - 1) // 2
-      current := self.items.get(position)!
-      parent_value := self.items.get(parent)!
+      current := self.items.get(position)!!
+      parent_value := self.items.get(parent)!!
       if !EventQueue.comes_before(current, parent_value) { break }
       self.items.write_slot(position, parent_value)
       self.items.write_slot(parent, current)
