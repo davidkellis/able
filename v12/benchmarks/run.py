@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Run Able benchmarks against matched native Go programs.
+
+Builds each benchmark's Able program (`able build`, the Graal/JVM target) and
+its Go program, checks that their outputs are byte-identical, then times them
+in alternating random order so both see the same machine load. A result whose
+run-to-run spread exceeds --max-noise is reported as NOISY instead of PASS or
+MISS, because a 2% target cannot be judged on a noisy host.
+
+Times are whole-process wall clock: they include JVM startup and JIT warm-up.
+Startup alone is reported separately (an empty program).
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import random
+import shutil
+import statistics
+import subprocess
+import sys
+import time
+
+V12 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def log(message):
+    print(message, file=sys.stderr, flush=True)
+
+
+def run(cmd, cwd, timeout):
+    started = time.perf_counter()
+    proc = subprocess.run(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
+    return time.perf_counter() - started, proc
+
+
+def wait_idle(threshold, limit):
+    """Waits until the 1-minute load average is below threshold."""
+    deadline = time.time() + limit
+    while os.getloadavg()[0] >= threshold and time.time() < deadline:
+        time.sleep(5)
+    return os.getloadavg()[0]
+
+
+def build(bench, able, work):
+    name = bench["name"]
+    go_bin = os.path.join(work, "go", name)
+    os.makedirs(os.path.dirname(go_bin), exist_ok=True)
+    proc = subprocess.run(["go", "build", "-o", go_bin, "."], cwd=os.path.join(V12, bench["go"]),
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if proc.returncode != 0:
+        return None, None, "go build failed: " + proc.stdout.decode(errors="replace")[-400:]
+    source = os.path.join(V12, bench["able"])
+    able_bin = os.path.join(work, "able", name, name)
+    proc = subprocess.run([able, "build", "--bin", able_bin, os.path.basename(source)], cwd=os.path.dirname(source),
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if proc.returncode != 0:
+        return None, None, "able build failed: " + proc.stdout.decode(errors="replace")[-400:]
+    return go_bin, able_bin, None
+
+
+def spread(samples):
+    """Relative interquartile range: robust run-to-run noise."""
+    if len(samples) < 4:
+        return 0.0
+    q = statistics.quantiles(samples, n=4)
+    return (q[2] - q[0]) / statistics.median(samples)
+
+
+def measure(bench, go_bin, able_bin, args):
+    cwd = os.path.join(V12, bench.get("cwd", os.path.dirname(bench["able"])))
+    argv = bench.get("args", [])
+    _, go_proc = run([go_bin] + argv, cwd, args.timeout)
+    _, able_proc = run([able_bin] + argv, cwd, args.timeout)
+    if go_proc.returncode != 0 or able_proc.returncode != 0:
+        return {"status": "ERROR", "detail": f"exit go={go_proc.returncode} able={able_proc.returncode}: "
+                + able_proc.stderr.decode(errors="replace")[-300:]}
+    if go_proc.stdout != able_proc.stdout:
+        return {"status": "MISMATCH", "detail": f"go {hashlib.sha256(go_proc.stdout).hexdigest()[:12]} "
+                f"able {hashlib.sha256(able_proc.stdout).hexdigest()[:12]}: "
+                f"go={go_proc.stdout[:120]!r} able={able_proc.stdout[:120]!r}"}
+    if args.runs == 0:
+        return {"status": "OK"}
+    for _ in range(args.warmup):
+        run([go_bin] + argv, cwd, args.timeout)
+        run([able_bin] + argv, cwd, args.timeout)
+    times = {"go": [], "able": []}
+    loads = []
+    for _ in range(args.runs):
+        order = ["go", "able"]
+        random.shuffle(order)
+        for side in order:
+            if args.wait_idle is not None:
+                loads.append(wait_idle(args.wait_idle, args.idle_limit))
+            else:
+                loads.append(os.getloadavg()[0])
+            binary = go_bin if side == "go" else able_bin
+            elapsed, _ = run([binary] + argv, cwd, args.timeout)
+            times[side].append(elapsed)
+    go_med, able_med = statistics.median(times["go"]), statistics.median(times["able"])
+    noise = max(spread(times["go"]), spread(times["able"]))
+    ratio = able_med / go_med
+    if noise > args.max_noise:
+        status = "NOISY"
+    elif ratio <= args.target:
+        status = "PASS"
+    else:
+        status = "MISS"
+    return {"status": status, "ratio": ratio, "go_s": go_med, "able_s": able_med, "noise": noise,
+            "load_max": max(loads), "go_runs": times["go"], "able_runs": times["able"]}
+
+
+def startup(able, work, args):
+    """Wall time of an empty Able program (JVM launch), median of runs."""
+    src_dir = os.path.join(work, "startup")
+    os.makedirs(src_dir, exist_ok=True)
+    with open(os.path.join(src_dir, "empty.able"), "w") as f:
+        f.write("fn main() -> void {}\n")
+    binary = os.path.join(src_dir, "bin", "empty")
+    subprocess.run([able, "build", "--bin", binary, "empty.able"], cwd=src_dir, check=True,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    run([binary], src_dir, args.timeout)  # creates the class-data archive
+    return statistics.median(run([binary], src_dir, args.timeout)[0] for _ in range(args.runs))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("names", nargs="*", help="benchmarks to run (default: all)")
+    parser.add_argument("--able", default=shutil.which("able") or "able", help="able binary")
+    parser.add_argument("--work", default="/var/tmp/able-bench", help="build and result directory")
+    parser.add_argument("--runs", type=int, default=7)
+    parser.add_argument("--warmup", type=int, default=1)
+    parser.add_argument("--target", type=float, default=1.02, help="Able/Go ratio that passes")
+    parser.add_argument("--max-noise", type=float, default=0.02, help="largest relative IQR judged")
+    parser.add_argument("--wait-idle", type=float, help="before each run, wait for 1-min load below this")
+    parser.add_argument("--idle-limit", type=float, default=600, help="longest wait for idle, seconds")
+    parser.add_argument("--timeout", type=float, default=600)
+    parser.add_argument("--check-only", action="store_true", help="build and compare outputs, no timing")
+    args = parser.parse_args()
+
+    with open(os.path.join(V12, "benchmarks", "suite.json")) as f:
+        suite = json.load(f)["benchmarks"]
+    if args.names:
+        suite = [b for b in suite if b["name"] in args.names]
+    os.makedirs(args.work, exist_ok=True)
+    results = {"host": os.uname().nodename, "cpus": os.cpu_count(), "started": time.strftime("%Y-%m-%d %H:%M:%S"),
+               "able": args.able, "benchmarks": {}}
+    if args.check_only:
+        args.runs, args.warmup = 0, 0
+    else:
+        results["startup_s"] = startup(args.able, args.work, args)
+        log(f"startup (empty program): {results['startup_s'] * 1000:.0f} ms")
+    for bench in suite:
+        name = bench["name"]
+        log(f"== {name}")
+        go_bin, able_bin, err = build(bench, args.able, args.work)
+        if err:
+            results["benchmarks"][name] = {"status": "BUILD", "detail": err}
+        else:
+            results["benchmarks"][name] = measure(bench, go_bin, able_bin, args)
+    out = os.path.join(args.work, "results-" + time.strftime("%Y%m%d-%H%M%S") + ".json")
+    with open(out, "w") as f:
+        json.dump(results, f, indent=2)
+    print(f"{'benchmark':26} {'status':9} {'able/go':>8} {'go s':>8} {'able s':>8} {'noise':>6} {'load':>5}")
+    for name, r in results["benchmarks"].items():
+        if "ratio" in r:
+            print(f"{name:26} {r['status']:9} {r['ratio']:8.3f} {r['go_s']:8.3f} {r['able_s']:8.3f} "
+                  f"{r['noise'] * 100:5.1f}% {r['load_max']:5.1f}")
+        else:
+            print(f"{name:26} {r['status']:9} {r.get('detail', '')[:160]}")
+    print(f"results: {out}")
+
+
+if __name__ == "__main__":
+    main()

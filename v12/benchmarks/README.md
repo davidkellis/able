@@ -1,0 +1,31 @@
+# Able vs Go benchmarks
+
+Each benchmark pairs an Able program (in `v12/examples/benchmarks`, built
+with `able build`, the Graal/JVM target) with a matched native Go program
+(`go/<name>`). Matched means the same algorithm, data layout and output, so
+the outputs are byte-identical; the runner checks that before timing. The
+goal is Able within 1.02x of Go.
+
+```sh
+python3 v12/benchmarks/run.py --check-only            # build both, compare outputs
+python3 v12/benchmarks/run.py                         # time everything
+python3 v12/benchmarks/run.py nbody fib --runs 11     # selected benchmarks
+python3 v12/benchmarks/run.py --wait-idle 1.0         # on a busy host
+```
+
+Options worth knowing: `--able <binary>` (default: `able` on PATH), `--work`
+(builds and JSON results; default `/var/tmp/able-bench`, outside the repo).
+
+How results are judged:
+- Go and Able runs alternate in random order, so both see the same load.
+- `noise` is the larger relative interquartile range of the two sides. When
+  it exceeds `--max-noise` (default 2%), the result is `NOISY` rather than
+  `PASS` or `MISS`: a 2% target cannot be judged on a noisy machine.
+  `--wait-idle L` waits before each run until the 1-minute load average is
+  below `L`; the load seen is recorded with each result.
+- Times are whole-process wall clock, including JVM startup and JIT warm-up.
+  The startup of an empty program is reported separately. Measuring warmed
+  steady state needs an in-process harness (open).
+
+`suite.json` lists the benchmarks. Programs that do not compile on Graal yet
+are left out until they do (see PLAN.md).
