@@ -398,9 +398,13 @@ Phases:
    `cmd/ablegraal` a thin wrapper); `able build` defaults to `--target jvm`
    (jar + launcher + an `ablegraal` link to `able` for runtime dynamic
    compilation; the launcher auto-creates a class-data archive). The legacy
-   Go target is archived (2026-11-13). Open: bundling a trimmed runtime
-   (jlink) for machines without a JDK, a training-run AOT cache, `able run`
-   on the JVM.
+   Go target is archived (2026-11-13). Done 2026-11-13: launchers run on a
+   trimmed runtime (jlink: java.base plus the JDK's Graal JIT modules, with a
+   base CDS archive; ~157 MB) shared per JDK under `$ABLE_HOME/runtime`, or
+   bundled in `<out>/runtime` with `--bundle-runtime`; startup ~40 ms.
+   Open: whether bundling Oracle GraalVM's enterprise JIT module may be
+   redistributed (GFTC terms) — a Community build avoids the question; a
+   training-run AOT cache; `able run` on the JVM.
 3. Design notes (style guide, dynamism, structured concurrency) and the
    resulting spec changes.
 4. Performance and stdlib modules, interleaved: one benchmark runner replacing

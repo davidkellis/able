@@ -14,6 +14,7 @@ type buildConfig struct {
 	OutputDir     string
 	BinPath       string
 	WithTests     bool
+	BundleRuntime bool
 	SkipTypecheck bool
 	ShowHelp      bool
 	Target        string // "jvm" (default): the Graal compiler
@@ -82,6 +83,8 @@ func parseBuildArguments(args []string) (buildConfig, []string, error) {
 			config.Target = strings.TrimPrefix(arg, "--target=")
 		case arg == "--with-tests":
 			config.WithTests = true
+		case arg == "--bundle-runtime":
+			config.BundleRuntime = true
 		case arg == "--no-typecheck":
 			config.SkipTypecheck = true
 		case arg == "--bin":
@@ -224,5 +227,7 @@ func printBuildUsage() {
 	fmt.Fprintln(os.Stderr, "      --bin <path>  launcher path (default: <out>/<name>); the jar is <path>.jar")
 	fmt.Fprintln(os.Stderr, "      --target jvm  the only target (default)")
 	fmt.Fprintln(os.Stderr, "      --with-tests  include test modules in the build")
+	fmt.Fprintln(os.Stderr, "      --bundle-runtime  put a private Java runtime in <out>/runtime (otherwise the")
+	fmt.Fprintln(os.Stderr, "                    launcher uses the shared one in $ABLE_HOME/runtime)")
 	fmt.Fprintln(os.Stderr, "      --no-typecheck  skip strict type checking")
 }

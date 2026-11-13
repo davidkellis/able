@@ -5,16 +5,50 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 )
+
+// jvmTestHome is one ABLE_HOME per test process, so the JVM build tests
+// share one runtime instead of each making its own (about 150 MB).
+var jvmTestHome struct {
+	once sync.Once
+	dir  string
+	err  error
+}
+
+func TestMain(m *testing.M) {
+	code := m.Run()
+	if jvmTestHome.dir != "" {
+		_ = os.RemoveAll(jvmTestHome.dir)
+	}
+	os.Exit(code)
+}
+
+func useJVMTestHome(t *testing.T) string {
+	t.Helper()
+	jvmTestHome.once.Do(func() {
+		jvmTestHome.dir, jvmTestHome.err = os.MkdirTemp("", "able-jvm-home-")
+	})
+	if jvmTestHome.err != nil {
+		t.Fatal(jvmTestHome.err)
+	}
+	t.Setenv("ABLE_HOME", jvmTestHome.dir)
+	return jvmTestHome.dir
+}
+
+func requireJava(t *testing.T) {
+	t.Helper()
+	if _, err := exec.LookPath(buildTimeJava()); err != nil {
+		t.Skip("java not available")
+	}
+}
 
 // `able build` defaults to the JVM target: a jar, a launcher and the
 // compiler link the program uses for dynamic compilation.
 func TestBuildJVMTargetProducesRunnableLauncher(t *testing.T) {
-	java := buildTimeJava()
-	if _, err := exec.LookPath(java); err != nil {
-		t.Skip("java not available")
-	}
+	requireJava(t)
+	useJVMTestHome(t)
 	dir := t.TempDir()
 	entry := filepath.Join(dir, "hello.able")
 	source := "fn main() -> void {\n  total := 0\n  for x in [1, 2, 3] { total += x }\n  print(`total ${total}`)\n}\n"
@@ -49,10 +83,8 @@ func TestBuildRejectsUnknownTarget(t *testing.T) {
 
 // A manifest target builds to ./target/jvm/<target>/<target>.
 func TestBuildJVMTargetFromManifest(t *testing.T) {
-	java := buildTimeJava()
-	if _, err := exec.LookPath(java); err != nil {
-		t.Skip("java not available")
-	}
+	requireJava(t)
+	useJVMTestHome(t)
 	projectDir := t.TempDir()
 	writeFile(t, filepath.Join(projectDir, "package.yml"), "name: demo\ntargets:\n  app: main.able\n")
 	writeFile(t, filepath.Join(projectDir, "main.able"), "fn main() -> void { print(\"from target\") }\n")
@@ -76,4 +108,40 @@ func TestBuildGoTargetIsArchived(t *testing.T) {
 	}
 	_, _, stderr := runCLIExpectFailure(t, "build", "--target", "go", entry)
 	assertTextContainsAll(t, stderr, "archived")
+}
+
+// The launcher runs on the shared trimmed runtime under ABLE_HOME/runtime;
+// with --bundle-runtime it carries its own and still runs after a move.
+func TestBuildJVMRuntimes(t *testing.T) {
+	requireJava(t)
+	if _, err := buildJDKHome(); err != nil {
+		t.Skip(err)
+	}
+	home := useJVMTestHome(t)
+	dir := t.TempDir()
+	entry := filepath.Join(dir, "rt.able")
+	writeFile(t, entry, "fn main() -> void { print([1, 2] == [1, 2]) }\n")
+	shared := filepath.Join(dir, "shared", "rt")
+	_ = runCLIExpectSuccess(t, "build", "--bin", shared, entry)
+	script, err := os.ReadFile(shared)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(script), filepath.Join(home, "runtime")) {
+		t.Fatalf("launcher does not name the shared runtime:\n%s", script)
+	}
+	bundled := filepath.Join(dir, "bundled", "rt")
+	_ = runCLIExpectSuccess(t, "build", "--bundle-runtime", "--bin", bundled, entry)
+	moved := filepath.Join(dir, "moved")
+	if err := os.Rename(filepath.Dir(bundled), moved); err != nil {
+		t.Fatal(err)
+	}
+	for _, launcher := range []string{shared, filepath.Join(moved, "rt")} {
+		cmd := exec.Command(launcher)
+		cmd.Env = append(os.Environ(), "JAVA_HOME=/nonexistent", "ABLE_JAVA=")
+		output, err := cmd.CombinedOutput()
+		if err != nil || strings.TrimSpace(string(output)) != "true" {
+			t.Fatalf("%s: %v %q", launcher, err, output)
+		}
+	}
 }
