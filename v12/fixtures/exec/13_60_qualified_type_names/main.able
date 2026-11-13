@@ -1,0 +1,28 @@
+package exec_13_60_qualified_type_names
+
+## Semantics (§13.4): a package alias qualifies type names in every type
+## position: parameters, unions, generic applications, typed patterns and
+## struct literals. A qualified type in a pattern matches only its own values.
+import exec_13_60_qualified_type_names.shapes
+
+fn show(result: shapes.Oops | String) -> void {
+  result match {
+    case e: shapes.Oops => print(`oops ${e.message}`),
+    case s: String => print(`ok ${s}`)
+  }
+}
+
+fn unbox(b: shapes.Box i32) -> i32 { b.value }
+
+fn main() -> void {
+  show(shapes.attempt(true))
+  show(shapes.attempt(false))
+  direct: shapes.Oops := shapes.Oops { message: "direct" }
+  print(direct.message)
+  print(unbox(shapes.Box { value: 7 }))
+  outcome: shapes.Outcome := "named union"
+  outcome match {
+    case _: shapes.Oops => print("wrong member"),
+    case s: String => print(s)
+  }
+}

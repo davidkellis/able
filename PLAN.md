@@ -400,8 +400,9 @@ sudoku (1 pass) Able 9.1 s / Go 11.0 s, binarytrees 18 Able 0.59 s / Go
 unverified). Also compile now but are not in the suite (no Go version yet):
 rational_series, wide_integer_records, discrete_event_simulation.
 Remaining Graal gaps:
-- json, base64: stdlib functions with Go/TS-only externs
-  (`json.f64_field_means`, `base64.decode_bytes`).
+- json: `parse` and `f64_field_means` have Go/TS-only externs built on Go's
+  encoding/json (its error messages included); the JVM needs an Able
+  parser. base64 and md5 have Java bodies (stdlib 8d02056).
 - Graal cannot infer `List.new()`'s type argument from the other operand of
   a comparison (`e == List.new()`).
 

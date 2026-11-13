@@ -1,0 +1,14 @@
+{
+  "description": "Package-qualified type names in parameters, unions, generic applications, typed patterns and struct literals",
+  "setup": ["shapes.able"],
+  "expect": {
+    "stdout": [
+      "ok fine",
+      "oops bad",
+      "direct",
+      "7",
+      "named union"
+    ],
+    "exit": 0
+  }
+}

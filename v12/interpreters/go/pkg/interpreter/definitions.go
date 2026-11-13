@@ -744,7 +744,7 @@ func (i *Interpreter) evaluateStructLiteral(lit *ast.StructLiteral, env *runtime
 	structName := lit.StructType.Name
 	structDefVal, ok := env.StructDefinition(structName)
 	if !ok {
-		defValue, found := env.Lookup(structName)
+		defValue, found := lookupQualifiedValue(env, structName)
 		if !found {
 			return nil, fmt.Errorf("Undefined variable '%s'", structName)
 		}

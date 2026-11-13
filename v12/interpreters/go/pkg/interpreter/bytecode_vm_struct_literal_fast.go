@@ -151,7 +151,7 @@ func (vm *bytecodeVM) resolveNamedStructLiteralDefinition(name string, plan byte
 	}
 	structDefVal, ok := vm.env.StructDefinition(name)
 	if !ok {
-		defValue, found := vm.env.Lookup(name)
+		defValue, found := lookupQualifiedValue(vm.env, name)
 		if !found {
 			return nil, fmt.Errorf("Undefined variable '%s'", name)
 		}

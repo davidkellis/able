@@ -347,7 +347,7 @@ func (c *Checker) lookupStructType(name string) (StructType, bool) {
 	if c.global == nil || name == "" {
 		return StructType{}, false
 	}
-	if decl, ok := c.global.Lookup(name); ok {
+	if decl, ok := c.lookupTypeName(name); ok {
 		if st, ok := decl.(StructType); ok {
 			return st, true
 		}

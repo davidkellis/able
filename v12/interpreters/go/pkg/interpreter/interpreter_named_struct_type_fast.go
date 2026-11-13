@@ -10,7 +10,7 @@ func fastExactNamedStructTypeMatch(i *Interpreter, typeExpr ast.TypeExpression, 
 	if !ok || simple == nil || simple.Name == nil || simple.Name.Name == "" {
 		return false, false
 	}
-	name := normalizeKernelAliasName(simple.Name.Name)
+	name := normalizeKernelAliasName(unqualifiedTypeName(simple.Name.Name))
 	if name == "" || fastNamedStructTypeNameIsNonNominal(i, name) {
 		return false, false
 	}
@@ -169,7 +169,7 @@ func exactNamedStructDefinitionForTypeExpr(i *Interpreter, env *runtime.Environm
 	if !ok || simple == nil || simple.Name == nil || simple.Name.Name == "" {
 		return nil
 	}
-	name := normalizeKernelAliasName(simple.Name.Name)
+	name := normalizeKernelAliasName(unqualifiedTypeName(simple.Name.Name))
 	if name == "" || fastNamedStructTypeNameIsNonNominal(i, name) || env == nil {
 		return nil
 	}

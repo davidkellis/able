@@ -187,7 +187,7 @@ func (c *Checker) resolveTypeReferenceWithOptions(expr ast.TypeExpression, skipA
 			return FloatType{Suffix: name}
 		default:
 			if !skipArityCheck {
-				if decl, ok := c.global.Lookup(name); ok {
+				if decl, ok := c.lookupTypeName(name); ok {
 					if expected, ok := expectedTypeArgumentCount(name, decl); ok && expected > 0 {
 						c.addDiagnostic(typeArgumentArityDiagnostic(name, expected, 0, t))
 					}
@@ -195,7 +195,7 @@ func (c *Checker) resolveTypeReferenceWithOptions(expr ast.TypeExpression, skipA
 					c.addDiagnostic(typeArgumentArityDiagnostic(name, expected, 0, t))
 				}
 			}
-			if typ, ok := c.global.Lookup(name); ok {
+			if typ, ok := c.lookupTypeName(name); ok {
 				if alias, ok := typ.(AliasType); ok {
 					if typeExpressionContainsUnboundParameter(alias.Definition.TargetType) {
 						c.addDiagnostic(unboundValueTypeDiagnostic(t))
@@ -212,7 +212,7 @@ func (c *Checker) resolveTypeReferenceWithOptions(expr ast.TypeExpression, skipA
 		var baseName string
 		if simple, ok := t.Base.(*ast.SimpleTypeExpression); ok && simple.Name != nil && !c.typeParamInScope(simple.Name.Name) {
 			baseName = simple.Name.Name
-			if typ, ok := c.global.Lookup(baseName); ok {
+			if typ, ok := c.lookupTypeName(baseName); ok {
 				if alias, ok := typ.(AliasType); ok {
 					args := make([]Type, len(t.Arguments))
 					for i, arg := range t.Arguments {
@@ -235,7 +235,7 @@ func (c *Checker) resolveTypeReferenceWithOptions(expr ast.TypeExpression, skipA
 			args[i] = c.resolveTypeReference(arg)
 		}
 		if baseName != "" {
-			if _, known := c.global.Lookup(baseName); known {
+			if _, known := c.lookupTypeName(baseName); known {
 				if expected, ok := expectedTypeArgumentCount(baseName, base); ok {
 					if len(args) != expected {
 						c.addDiagnostic(typeArgumentArityDiagnostic(baseName, expected, len(args), t))

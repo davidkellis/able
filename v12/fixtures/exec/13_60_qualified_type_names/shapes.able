@@ -1,0 +1,10 @@
+package shapes
+
+## Exported types used by the importer only through the package alias.
+struct Oops { message: String }
+struct Box T { value: T }
+union Outcome = Oops | String
+
+fn attempt(ok: bool) -> Oops | String {
+  if ok { "fine" } else { Oops { message: "bad" } }
+}

@@ -1,6 +1,8 @@
 package interpreter
 
 import (
+	"strings"
+
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/runtime"
 )
@@ -25,7 +27,7 @@ func (i *Interpreter) matchesType(typeExpr ast.TypeExpression, value runtime.Val
 	case *ast.WildcardTypeExpression:
 		return true
 	case *ast.SimpleTypeExpression:
-		name := normalizeKernelAliasName(t.Name.Name)
+		name := normalizeKernelAliasName(unqualifiedTypeName(t.Name.Name))
 		if name == "Error" {
 			return i.matchesErrorValue(value)
 		}
@@ -214,7 +216,7 @@ func (i *Interpreter) matchesType(typeExpr ast.TypeExpression, value runtime.Val
 	case *ast.GenericTypeExpression:
 		var baseName string
 		if base, ok := t.Base.(*ast.SimpleTypeExpression); ok && base.Name != nil {
-			baseName = normalizeKernelAliasName(base.Name.Name)
+			baseName = normalizeKernelAliasName(unqualifiedTypeName(base.Name.Name))
 		}
 		if baseName == "Self" || (len(baseName) == 1 && baseName[0] >= 'A' && baseName[0] <= 'Z') {
 			return true
@@ -417,7 +419,7 @@ func (i *Interpreter) matchesTypeWithoutRuntimeValue(typeExpr ast.TypeExpression
 		if t == nil || t.Name == nil {
 			return false, false
 		}
-		name := normalizeKernelAliasName(t.Name.Name)
+		name := normalizeKernelAliasName(unqualifiedTypeName(t.Name.Name))
 		if name == "Self" {
 			return true, true
 		}
@@ -444,7 +446,7 @@ func (i *Interpreter) matchesTypeWithoutRuntimeValue(typeExpr ast.TypeExpression
 			return false, false
 		}
 		if base, ok := t.Base.(*ast.SimpleTypeExpression); ok && base != nil && base.Name != nil {
-			baseName := normalizeKernelAliasName(base.Name.Name)
+			baseName := normalizeKernelAliasName(unqualifiedTypeName(base.Name.Name))
 			if baseName == "Self" || (len(baseName) == 1 && baseName[0] >= 'A' && baseName[0] <= 'Z') {
 				return true, true
 			}
@@ -846,4 +848,14 @@ func primitiveImplementsInterfaceMethod(typeName, ifaceName, methodName string) 
 	default:
 		return false
 	}
+}
+
+// unqualifiedTypeName drops a package qualifier (`lib.Oops` -> `Oops`): the
+// matching here is nominal by declared name, and a qualified name must not
+// fall through to the type-parameter case, which matches every value.
+func unqualifiedTypeName(name string) string {
+	if dot := strings.LastIndexByte(name, '.'); dot >= 0 && dot < len(name)-1 {
+		return name[dot+1:]
+	}
+	return name
 }

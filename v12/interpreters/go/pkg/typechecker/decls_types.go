@@ -79,7 +79,7 @@ func (c *declarationCollector) resolveTypeExpressionWithOptions(expr ast.TypeExp
 				return FloatType{Suffix: name}
 			default:
 				if !opts.skipArityCheck && !opts.allowTypeConstructors && !shouldSkipTypeArgumentCheck(name, c.localTypeNames, c.declNodes) {
-					if decl, ok := c.env.Lookup(name); ok {
+					if decl, ok := lookupTypeNameIn(c.env, name); ok {
 						if expected, ok := expectedTypeArgumentCount(name, decl); ok && expected > 0 {
 							c.diags = append(c.diags, typeArgumentArityDiagnostic(name, expected, 0, t))
 						}
@@ -87,7 +87,7 @@ func (c *declarationCollector) resolveTypeExpressionWithOptions(expr ast.TypeExp
 						c.diags = append(c.diags, typeArgumentArityDiagnostic(name, expected, 0, t))
 					}
 				}
-				if decl, ok := c.env.Lookup(name); ok {
+				if decl, ok := lookupTypeNameIn(c.env, name); ok {
 					if alias, ok := decl.(AliasType); ok {
 						if !opts.allowTypeConstructors && typeExpressionContainsUnboundParameter(alias.Definition.TargetType) {
 							c.diags = append(c.diags, unboundValueTypeDiagnostic(t))
@@ -108,7 +108,7 @@ func (c *declarationCollector) resolveTypeExpressionWithOptions(expr ast.TypeExp
 		if simple, ok := t.Base.(*ast.SimpleTypeExpression); ok && simple.Name != nil {
 			baseName = simple.Name.Name
 			if _, exists := typeParams[baseName]; !exists {
-				if decl, ok := c.env.Lookup(baseName); ok {
+				if decl, ok := lookupTypeNameIn(c.env, baseName); ok {
 					if alias, ok := decl.(AliasType); ok {
 						args := make([]Type, len(t.Arguments))
 						for i, arg := range t.Arguments {
@@ -144,7 +144,7 @@ func (c *declarationCollector) resolveTypeExpressionWithOptions(expr ast.TypeExp
 			}
 		}
 		if baseName != "" && !opts.skipArityCheck && !shouldSkipTypeArgumentCheck(baseName, c.localTypeNames, c.declNodes) {
-			if _, known := c.env.Lookup(baseName); known {
+			if _, known := lookupTypeNameIn(c.env, baseName); known {
 				if expected, ok := expectedTypeArgumentCount(baseName, base); ok {
 					if len(args) > expected || (!opts.allowTypeConstructors && len(args) < expected) {
 						c.diags = append(c.diags, typeArgumentArityDiagnostic(baseName, expected, len(args), t))
@@ -205,7 +205,7 @@ func (c *declarationCollector) genericApplicationHasExpectedArity(baseName strin
 	if baseName == "" {
 		return true
 	}
-	if _, known := c.env.Lookup(baseName); known {
+	if _, known := lookupTypeNameIn(c.env, baseName); known {
 		expected, ok := expectedTypeArgumentCount(baseName, base)
 		return !ok || expected == actual
 	}
@@ -219,7 +219,7 @@ func (c *declarationCollector) typeArgumentIsBareConstructor(expr ast.TypeExpres
 		return false
 	}
 	name := simple.Name.Name
-	if decl, ok := c.env.Lookup(name); ok {
+	if decl, ok := lookupTypeNameIn(c.env, name); ok {
 		if alias, ok := decl.(AliasType); ok {
 			return typeExpressionContainsUnboundParameter(alias.Definition.TargetType)
 		}
@@ -236,7 +236,7 @@ func (c *declarationCollector) bareConstructorTypeArgumentDiagnostic(expr ast.Ty
 		return unboundValueTypeDiagnostic(expr)
 	}
 	name := simple.Name.Name
-	if decl, ok := c.env.Lookup(name); ok {
+	if decl, ok := lookupTypeNameIn(c.env, name); ok {
 		if _, alias := decl.(AliasType); alias {
 			return unboundValueTypeDiagnostic(expr)
 		}
@@ -500,7 +500,7 @@ func (c *declarationCollector) shouldSkipUnknownInterfaceBase(name string, scope
 	if c == nil || c.env == nil {
 		return false
 	}
-	if _, ok := c.env.Lookup(name); ok {
+	if _, ok := lookupTypeNameIn(c.env, name); ok {
 		return false
 	}
 	return true
