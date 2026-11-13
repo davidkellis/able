@@ -390,15 +390,16 @@ budgets, scoreboard, exec coverage index) were already failing before the
 archive; the Graal benchmark runner replaces them.
 
 Benchmarks (2026-11-13): v12/benchmarks (run.py, suite.json, matched Go
-programs). 16 benchmarks compile on Graal and match Go output (binarytrees,
-sudoku, k_nucleotide, reverse_complement, channel_rollup added; large inputs
+programs). 17 benchmarks compile on Graal and match Go output (binarytrees,
+sudoku, k_nucleotide, reverse_complement, channel_rollup, pidigits added (pidigits: stdlib
+bigint_native has Java externs on BigInteger; ~2.7x Go on a busy host, as
+BigInteger allocates per operation where Go mutates in place); large inputs
 are generated under the work directory). One-off timings on the busy host:
 sudoku (1 pass) Able 9.1 s / Go 11.0 s, binarytrees 18 Able 0.59 s / Go
 0.39 s. Not timed properly yet (ellisrog's ssh host key changed and is
 unverified). Also compile now but are not in the suite (no Go version yet):
 rational_series, wide_integer_records, discrete_event_simulation.
 Remaining Graal gaps:
-- pidigits: stdlib bigint_native `unknown function bigint_native_lsh`.
 - json, base64: stdlib functions with Go/TS-only externs
   (`json.f64_field_means`, `base64.decode_bytes`).
 - Graal cannot infer `List.new()`'s type argument from the other operand of

@@ -16,6 +16,7 @@
     {"name": "k_nucleotide", "category": "bytes+maps", "able": "examples/benchmarks/k_nucleotide/k_nucleotide.able", "go": "benchmarks/go/k_nucleotide", "args": ["{input}"], "input": {"name": "fasta-1000000.fasta", "generator": "fasta_generation", "args": ["1000000"]}},
     {"name": "reverse_complement", "category": "bytes", "able": "examples/benchmarks/reverse_complement/reverse_complement.able", "go": "benchmarks/go/reverse_complement", "args": ["{input}"], "input": {"name": "fasta-2500000.fasta", "generator": "fasta_generation", "args": ["2500000"]}},
     {"name": "channel_rollup", "category": "concurrency", "able": "examples/benchmarks/channel_rollup/channel_rollup.able", "go": "benchmarks/go/channel_rollup", "args": ["{input}"], "input": {"name": "words-16384.txt", "words": 16384}},
+    {"name": "pidigits", "category": "bigint", "able": "examples/benchmarks/pidigits/pidigits.able", "go": "benchmarks/go/pidigits", "args": ["10000"]},
     {"name": "future_pipeline", "category": "concurrency", "able": "examples/benchmarks/future_pipeline/future_pipeline.able", "go": "benchmarks/go/future_pipeline", "args": []}
   ]
 }
