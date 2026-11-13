@@ -1,6 +1,7 @@
 # Deriving Eq, Hash and friends (proposal, needs approval)
 
-Status: proposal, 2026-11-13. Nothing here is implemented.
+Status: option A chosen 2026-11-13; spec text below awaits approval. Nothing
+here is implemented.
 
 ## Why
 
@@ -26,10 +27,10 @@ stays something you choose (content equality is never automatic).
 | Interface | Struct | Union |
 | :-- | :-- | :-- |
 | `PartialEq`, `Eq` | every field equal | same member, and that member's values equal |
-| `Hash` | each field hashed in declaration order | member index, then the member's hash |
+| `Hash` | each field hashed in declaration order | the member's hash (members with equal values are the same member) |
 | `Clone` | each field cloned | the held value cloned |
 | `Default` | each field's `Default` | not derivable (no obvious member) |
-| `PartialOrd`, `Ord` | fields compared in declaration order | member order first, then the values |
+| `PartialOrd`, `Ord` | fields compared in declaration order | not derivable (§4.6.1: member order has no meaning) |
 
 Each field (or union member) must implement the interface; otherwise it is a
 compile error naming the field: `cannot derive Eq for Point: field 'pos' of
@@ -91,3 +92,58 @@ Shared rules for any option:
 - Deriving is only allowed in the package that defines the type.
 - Derived implementations are ordinary implementations: visible to generic
   code, to `HashMap` keys, and to dynamic code.
+
+## Proposed spec text (option A)
+
+New section §10.2.6 "Derived Implementations", and a `[derive ...]` slot in the
+struct (§4.5.1–4.5.3) and union (§4.6.1) declaration syntax:
+
+```able
+struct Identifier [GenericParamList] [derive InterfaceList] [where <ConstraintList>] { ... }
+union Identifier [GenericParamList] [derive InterfaceList] = Variant1 | ... | VariantN
+```
+
+> #### 10.2.6. Derived Implementations
+>
+> A struct or union declaration may name kernel interfaces after `derive`;
+> each one gets the implementation defined below, as if written as an
+> ordinary `impl` in the declaring package. `derive` is recognized only in
+> this position; elsewhere it is an ordinary identifier.
+>
+> ```able
+> struct Point derive Eq, Hash { x: i64, y: i64 }
+> struct Pair A B derive Eq { first: A, second: B }
+> union Shape derive Eq = Circle | Square
+> ```
+>
+> Derivable interfaces and their implementations:
+>
+> - `PartialEq`, `Eq`: structs compare field by field in declaration order
+>   (`&&`, stopping at the first unequal field); positional fields by
+>   position; singleton structs are always equal to themselves. Union values
+>   are equal when they hold the same member and those values are equal.
+> - `Hash`: each field's `hash` in declaration order; for a union, the held
+>   member's `hash`.
+> - `Clone`: a new value whose fields are the fields' `clone()`; for a union,
+>   the held value's `clone()`.
+> - `Default`: structs only; each field's `Default.default()`.
+> - `PartialOrd`, `Ord`: structs only; fields compared in declaration order,
+>   the first non-`Equal` result deciding.
+>
+> Rules:
+>
+> 1. Every field (or union member) must implement the derived interface for
+>    the type's parameters, or it is a compile-time error naming the field:
+>    `cannot derive Eq for Line: field 'start' of type Vec2 does not
+>    implement Eq`.
+> 2. For a generic type, each derived implementation is constrained by the
+>    same interface on every type parameter used in a field (`Pair A B derive
+>    Eq` gives `impl Eq for Pair A B where A: Eq, B: Eq`).
+> 3. Deriving `Eq` also derives `PartialEq`, and `Ord` also `PartialOrd`,
+>    unless the declaration names them itself.
+> 4. A derived implementation and an explicit `impl` of the same interface for
+>    the same type is a compile-time error.
+> 5. Only the interfaces listed above are derivable; naming another one is a
+>    compile-time error.
+> 6. Derived implementations are ordinary implementations: generic code,
+>    `HashMap` keys, `==`, ordering operators and dynamic code use them.

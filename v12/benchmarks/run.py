@@ -43,17 +43,23 @@ def wait_idle(threshold, limit):
     return os.getloadavg()[0]
 
 
-def build(bench, able, work):
+def build(bench, able, work, args):
     name = bench["name"]
     go_bin = os.path.join(work, "go", name)
+    able_bin = os.path.join(work, "able", name, name)
+    if args.no_build:
+        missing = [p for p in (go_bin, able_bin) if not os.path.exists(p)]
+        if missing:
+            return None, None, "not built (--no-build): " + ", ".join(missing)
+        return go_bin, able_bin, None
     os.makedirs(os.path.dirname(go_bin), exist_ok=True)
     proc = subprocess.run(["go", "build", "-o", go_bin, "."], cwd=os.path.join(V12, bench["go"]),
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if proc.returncode != 0:
         return None, None, "go build failed: " + proc.stdout.decode(errors="replace")[-400:]
     source = os.path.join(V12, bench["able"])
-    able_bin = os.path.join(work, "able", name, name)
-    proc = subprocess.run([able, "build", "--bin", able_bin, os.path.basename(source)], cwd=os.path.dirname(source),
+    proc = subprocess.run([able, "build", *bundle_flag(args), "--bin", able_bin, os.path.basename(source)],
+                          cwd=os.path.dirname(source),
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if proc.returncode != 0:
         return None, None, "able build failed: " + proc.stdout.decode(errors="replace")[-400:]
@@ -83,6 +89,8 @@ def prepare_input(bench, args):
     path = os.path.join(args.work, "inputs", spec["name"])
     if os.path.exists(path):
         return path
+    if args.no_build:
+        raise SystemExit(f"input {path} is missing (--no-build)")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     partial = path + ".partial"
     if "words" in spec:
@@ -149,6 +157,10 @@ def measure(bench, go_bin, able_bin, args):
             "load_max": max(loads), "go_runs": times["go"], "able_runs": times["able"]}
 
 
+def bundle_flag(args):
+    return ["--bundle-runtime"] if args.bundle else []
+
+
 def startup(able, work, args):
     """Wall time of an empty Able program (JVM launch), median of runs."""
     src_dir = os.path.join(work, "startup")
@@ -156,8 +168,11 @@ def startup(able, work, args):
     with open(os.path.join(src_dir, "empty.able"), "w") as f:
         f.write("fn main() -> void {}\n")
     binary = os.path.join(src_dir, "bin", "empty")
-    subprocess.run([able, "build", "--bin", binary, "empty.able"], cwd=src_dir, check=True,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if not args.no_build:
+        subprocess.run([able, "build", *bundle_flag(args), "--bin", binary, "empty.able"], cwd=src_dir, check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if args.runs == 0:
+        return None
     run([binary], src_dir, args.timeout)  # creates the class-data archive
     return statistics.median(run([binary], src_dir, args.timeout)[0] for _ in range(args.runs))
 
@@ -175,6 +190,10 @@ def main():
     parser.add_argument("--idle-limit", type=float, default=600, help="longest wait for idle, seconds")
     parser.add_argument("--timeout", type=float, default=600)
     parser.add_argument("--check-only", action="store_true", help="build and compare outputs, no timing")
+    parser.add_argument("--bundle", action="store_true",
+                        help="build Able programs with --bundle-runtime, so --work runs on a host without Java")
+    parser.add_argument("--no-build", action="store_true",
+                        help="use the programs and inputs already in --work (made elsewhere with --bundle)")
     args = parser.parse_args()
 
     with open(os.path.join(V12, "benchmarks", "suite.json")) as f:
@@ -186,13 +205,15 @@ def main():
                "able": args.able, "benchmarks": {}}
     if args.check_only:
         args.runs, args.warmup = 0, 0
+        if args.bundle:  # also build the startup probe, for a later --no-build run
+            startup(args.able, args.work, args)
     else:
         results["startup_s"] = startup(args.able, args.work, args)
         log(f"startup (empty program): {results['startup_s'] * 1000:.0f} ms")
     for bench in suite:
         name = bench["name"]
         log(f"== {name}")
-        go_bin, able_bin, err = build(bench, args.able, args.work)
+        go_bin, able_bin, err = build(bench, args.able, args.work, args)
         if err:
             results["benchmarks"][name] = {"status": "BUILD", "detail": err}
         else:

@@ -16,6 +16,11 @@ python3 v12/benchmarks/run.py --wait-idle 1.0         # on a busy host
 Options worth knowing: `--able <binary>` (default: `able` on PATH), `--work`
 (builds and JSON results; default `/var/tmp/able-bench`, outside the repo).
 
+Timing on another host that has neither Go nor Java: build there-ready
+programs here with `--bundle --check-only` (each Able program gets a private
+GraalVM CE runtime), copy the `--work` directory and the repo's `v12` to the
+same paths on that host, and run `run.py --no-build` there.
+
 How results are judged:
 - Go and Able runs alternate in random order, so both see the same load.
 - `noise` is the larger relative interquartile range of the two sides. When
