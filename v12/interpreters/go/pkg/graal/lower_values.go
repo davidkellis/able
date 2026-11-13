@@ -158,6 +158,9 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 	if found, err := g.emitNativeArrayEquality(expr, leftType, rightType); found || err != nil {
 		return err
 	}
+	if found, err := g.emitMapEquality(expr, leftType, rightType); found || err != nil {
+		return err
+	}
 	if found, err := g.emitArrayElementEquality(expr, leftType, rightType); found || err != nil {
 		return err
 	}

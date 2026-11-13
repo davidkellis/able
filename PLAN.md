@@ -304,12 +304,13 @@ operation set; see the style guide's "Where the operations live"). Open:
   (ArrayEquality.java), falls back from the kernel-free single-file path when
   a program needs kernel impls, and lowers singleton comparisons (they failed
   before). Fixtures 14_03_equality_identity, 14_03_equality_requires_eq_diag.
-  Graal withholds the kernel's Array PartialEq/Eq/Hash impls (generic
-  dictionaries over native arrays did not combine with them) and lowers array
-  `==` itself: natively for primitive, string and nested-array elements, and
-  through a private generic helper it adds to each package for other
-  elements. Gaps: nested arrays of structs, and `T: Eq` with `T = Array X` in
-  Graal generic code.
+  Graal withholds the kernel's Array and HashMap PartialEq/Eq/Hash impls
+  (with them, programs using HashMap, such as word_frequency, failed to
+  compile: the composite-dictionary bug below) and lowers their `==` itself:
+  arrays natively for primitive, string and nested-array elements, other
+  arrays and maps through private generic helpers it adds to each package.
+  Gaps: nested arrays of structs, map `==` in a package that does not name
+  HashMap, and `T: Eq` with `T = Array X` or a HashMap in Graal generic code.
   Open: stdlib List, Vector, Deque, HashSet, TreeMap/TreeSet and the
   persistent collections need `Eq`/`Hash` when their elements do. Blocked on
   Graal: adding a constrained impl (`impl Eq for List T where T: Eq`) to a

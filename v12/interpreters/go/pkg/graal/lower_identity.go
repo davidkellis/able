@@ -187,10 +187,11 @@ func (g *gen) singletonValue(typ valType) bool {
 }
 
 // withholdKernelArrayEquality drops the kernel's PartialEq/Eq/Hash
-// implementations for Array: Graal stores arrays natively and lowers their
-// equality itself (emitNativeArrayEquality, emitArrayElementEquality), and
-// generic dictionaries over native arrays do not combine with these
-// implementations yet. The Go runtimes keep using them.
+// implementations for Array and HashMap: Graal lowers their equality itself
+// (emitNativeArrayEquality, emitArrayElementEquality, emitMapEquality), and
+// its generic dictionaries do not combine with these constrained
+// implementations yet (a second, specialized Iterable layout fails; see
+// PLAN.md). The Go runtimes keep using them.
 func withholdKernelArrayEquality(full string, module *ast.Module) {
 	if full != "able.kernel" || module == nil {
 		return
@@ -200,7 +201,7 @@ func withholdKernelArrayEquality(full string, module *ast.Module) {
 		if impl, ok := statement.(*ast.ImplementationDefinition); ok && impl.InterfaceName != nil {
 			switch impl.InterfaceName.Name {
 			case "PartialEq", "Eq", "Hash":
-				if arrayTargetType(impl.TargetType) {
+				if namedTargetType(impl.TargetType, "Array") || namedTargetType(impl.TargetType, "HashMap") {
 					continue
 				}
 			}
@@ -210,12 +211,12 @@ func withholdKernelArrayEquality(full string, module *ast.Module) {
 	module.Body = kept
 }
 
-func arrayTargetType(expr ast.TypeExpression) bool {
+func namedTargetType(expr ast.TypeExpression, name string) bool {
 	switch t := expr.(type) {
 	case *ast.SimpleTypeExpression:
-		return t.Name != nil && t.Name.Name == "Array"
+		return t.Name != nil && t.Name.Name == name
 	case *ast.GenericTypeExpression:
-		return arrayTargetType(t.Base)
+		return namedTargetType(t.Base, name)
 	}
 	return false
 }
@@ -237,21 +238,89 @@ const arrayEqualityHelperSource = `private fn __able_array_elements_equal<T>(lef
 }
 `
 
+const mapEqualityHelperName = "__able_hash_map_entries_equal"
+
+const mapEqualityHelperSource = `private fn __able_hash_map_entries_equal<K, V>(left: HashMap K V, right: HashMap K V) -> bool where V: PartialEq V {
+  if left.raw_size() != right.raw_size() { return false }
+  equal := true
+  left.raw_for_each(fn(key: K, value: V) -> void {
+    if equal {
+      if right.raw_contains(key) {
+        mine: ?V := value
+        theirs: ?V := right.raw_get(key)
+        if mine != theirs { equal = false }
+      } else {
+        equal = false
+      }
+    }
+  })
+  equal
+}
+`
+
+// supplyArrayEqualityHelper adds the equality helpers to a package that
+// compares values; the map helper only where HashMap is in scope.
 func supplyArrayEqualityHelper(full string, module *ast.Module) error {
 	if full == "able.kernel" || module == nil || !moduleComparesEquality(module) {
 		return nil
+	}
+	source := arrayEqualityHelperSource
+	if moduleNamesHashMap(module) {
+		source += mapEqualityHelperSource
 	}
 	p, err := parser.NewModuleParser()
 	if err != nil {
 		return err
 	}
 	defer p.Close()
-	helper, err := p.ParseModule([]byte(arrayEqualityHelperSource))
+	helper, err := p.ParseModule([]byte(source))
 	if err != nil {
 		return err
 	}
 	module.Body = append(module.Body, helper.Body...)
 	return nil
+}
+
+func moduleNamesHashMap(module *ast.Module) bool {
+	found := false
+	ast.Walk(module, func(node ast.Node) bool {
+		switch n := node.(type) {
+		case *ast.SimpleTypeExpression:
+			found = n.Name != nil && n.Name.Name == "HashMap"
+		case *ast.Identifier:
+			found = n.Name == "HashMap"
+		}
+		return !found
+	})
+	return found
+}
+
+// emitMapEquality lowers `==`/`!=` between kernel HashMaps to the package's
+// map equality helper: the same entries, each value equal.
+func (g *gen) emitMapEquality(expr *ast.BinaryExpression, left, right valType) (bool, error) {
+	if expr.Operator != "==" && expr.Operator != "!=" {
+		return false, nil
+	}
+	args, ok := g.mapValueArgs(left)
+	if !ok || len(args) != 2 {
+		return false, nil
+	}
+	if _, ok := g.mapValueArgs(right); !ok {
+		return false, nil
+	}
+	call := ast.NewFunctionCall(ast.ID(mapEqualityHelperName), []ast.Expression{expr.Left, expr.Right}, nil, false)
+	if g.elementHasTotalEquality(args[1]) && pureOperand(expr.Left) && pureOperand(expr.Right) {
+		if err := g.emitIdentityGuardedCall(expr, call); err != nil {
+			return true, err
+		}
+	} else if _, err := g.emitExpr(call); err != nil {
+		return true, err
+	}
+	if expr.Operator == "!=" {
+		g.a.iconst(1)
+		return true, g.emitBoolCompare("!=")
+	}
+	return true, nil
 }
 
 func moduleComparesEquality(module *ast.Module) bool {
