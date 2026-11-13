@@ -41,7 +41,7 @@ SCOPE_DEFINITIONS = [
     },
     {
         "id": "compiler-production",
-        "root": "v12/interpreters/go/pkg/compiler",
+        "root": "v12/archive/go-compiler/pkg/compiler",
         "include": ["*.go", "**/*.go"],
         "exclude": ["*_test.go", "**/*_test.go"],
     },

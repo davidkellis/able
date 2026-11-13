@@ -39,8 +39,8 @@ Shared coordination docs (`README.md`, `PLAN.md`, `AGENTS.md`) live at the repo 
   `able build main.able` compiles with the Graal compiler into
   `target/jvm/<name>.jar` plus an executable launcher `target/jvm/<name>`
   (needs a JDK 25/GraalVM; the launcher uses `ABLE_JAVA`, then `JAVA_HOME`,
-  then the java found at build time). `--target go` uses the legacy Go
-  compiler instead. Installed or linked under the name `ablegraal`, the same
+  then the java found at build time). The legacy Go compiler is archived in
+  `v12/archive/go-compiler`. Installed or linked under the name `ablegraal`, the same
   binary is the Graal compiler that built programs use for dynamic code.
 - **Go interpreter tests (v12)**: `cd v12/interpreters/go && go test ./...`
 - **Parser regen gotcha (Go)**: after running `tree-sitter generate/build` in `v12/parser/tree-sitter-able`, Go's cgo cache can reuse stale `parser.c` when `GOCACHE` points at `v12/interpreters/go/.gocache`. Fix by deleting `v12/interpreters/go/.gocache` or running `cd v12/interpreters/go && GOCACHE=$(pwd)/.gocache go test -a ./pkg/parser`.

@@ -26,13 +26,13 @@ func TestNestedEuclideanOperands(t *testing.T) {
 	}
 }
 
-func TestNestedEuclideanMatchesGoCompiler(t *testing.T) {
+func TestNestedEuclideanMatchesInterpreter(t *testing.T) {
 	if testing.Short() {
-		t.Skip("skipping Go compiler parity in short mode")
+		t.Skip("skipping interpreter parity in short mode")
 	}
 	jar := compileJar(t, "nested_euclid.able", euclidNestedSource)
 	got := runJar(t, graalJava(t), jar)
-	if want := runGoCompiler(t, euclidNestedSource); got != want {
-		t.Fatalf("Graal %q, Go compiler %q", got, want)
+	if want := runReferenceInterpreter(t, euclidNestedSource); got != want {
+		t.Fatalf("Graal %q, interpreter %q", got, want)
 	}
 }

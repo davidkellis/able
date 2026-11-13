@@ -130,9 +130,9 @@ fn main() { print(pick(six())) }
 
 `
 
-func TestScalarArrayMatchesGoCompiler(t *testing.T) {
+func TestScalarArrayMatchesInterpreter(t *testing.T) {
 	if testing.Short() {
-		t.Skip("skipping Go compiler parity in short mode")
+		t.Skip("skipping interpreter parity in short mode")
 	}
 	for _, test := range []struct{ name, source string }{
 		{"numeric", scalarArrayParitySource}, {"escape", scalarArrayEscapeSource},
@@ -140,8 +140,8 @@ func TestScalarArrayMatchesGoCompiler(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			jar := compileJar(t, test.name+".able", test.source)
 			got := runJar(t, graalJava(t), jar)
-			if want := runGoCompiler(t, test.source); got != want {
-				t.Fatalf("Graal %q, Go compiler %q", got, want)
+			if want := runReferenceInterpreter(t, test.source); got != want {
+				t.Fatalf("Graal %q, interpreter %q", got, want)
 			}
 		})
 	}

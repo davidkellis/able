@@ -1,14 +1,9 @@
 package graal
 
 import (
-	"bytes"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"testing"
-
-	"able/interpreter-go/pkg/compiler"
-	"able/interpreter-go/pkg/driver"
 )
 
 const packageMainSource = `package main
@@ -54,9 +49,9 @@ func TestPackageImport(t *testing.T) {
 	}
 }
 
-func TestPackageImportMatchesGoCompiler(t *testing.T) {
+func TestPackageImportMatchesInterpreter(t *testing.T) {
 	if testing.Short() {
-		t.Skip("skipping Go compiler parity in short mode")
+		t.Skip("skipping interpreter parity in short mode")
 	}
 	java := graalJava(t)
 	root := writePackage(t)
@@ -70,9 +65,9 @@ func TestPackageImportMatchesGoCompiler(t *testing.T) {
 		t.Fatal(err)
 	}
 	graalOut := runJar(t, java, path)
-	goOut := runGoEntry(t, entry)
-	if graalOut != goOut {
-		t.Fatalf("Graal output %q, Go compiler output %q", graalOut, goOut)
+	refOut := runReferenceEntry(t, entry)
+	if graalOut != refOut {
+		t.Fatalf("Graal output %q, interpreter output %q", graalOut, refOut)
 	}
 }
 
@@ -89,61 +84,4 @@ func writePackage(t *testing.T) string {
 		t.Fatal(err)
 	}
 	return root
-}
-
-func runGoEntry(t *testing.T, entry string) string {
-	t.Helper()
-	moduleRoot, err := filepath.Abs(filepath.Join(".", "..", ".."))
-	if err != nil {
-		t.Fatal(err)
-	}
-	workDir := filepath.Join(moduleRoot, "tmp", "ablegraal-parity-"+t.Name())
-	if err := os.RemoveAll(workDir); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.MkdirAll(workDir, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = os.RemoveAll(workDir) })
-	loader, err := driver.NewLoader(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { loader.Close() })
-	program, err := loader.Load(entry)
-	if err != nil {
-		t.Fatal(err)
-	}
-	comp := compiler.New(compiler.Options{
-		PackageName: "main",
-		EmitMain:    true,
-		EntryPath:   entry,
-	})
-	result, err := comp.Compile(program)
-	if err != nil {
-		t.Fatal(err)
-	}
-	outputDir := filepath.Join(workDir, "out")
-	if err := result.Write(outputDir); err != nil {
-		t.Fatal(err)
-	}
-	binPath := filepath.Join(workDir, "compiled-bin")
-	build := exec.Command("go", "build", "-o", binPath, ".")
-	build.Dir = outputDir
-	cache := os.Getenv("GOCACHE")
-	if cache == "" {
-		cache = filepath.Join(moduleRoot, ".gocache")
-	}
-	build.Env = append(os.Environ(), "GOCACHE="+cache)
-	if output, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("go build failed: %v\n%s", err, output)
-	}
-	run := exec.Command(binPath)
-	var stdout, stderr bytes.Buffer
-	run.Stdout = &stdout
-	run.Stderr = &stderr
-	if err := run.Run(); err != nil {
-		t.Fatalf("compiled program failed: %v\nstdout:\n%s\nstderr:\n%s", err, stdout.String(), stderr.String())
-	}
-	return stdout.String()
 }

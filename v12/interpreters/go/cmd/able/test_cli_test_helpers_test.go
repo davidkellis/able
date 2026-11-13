@@ -625,15 +625,6 @@ func configureMinimalTestCliEnv(t *testing.T, stdlibSrc string, kernelInModulePa
 	t.Setenv("ABLE_TYPECHECK_FIXTURES", "off")
 }
 
-func configureRepoCompiledEnv(t *testing.T) {
-	t.Helper()
-	t.Setenv("ABLE_HOME", filepath.Join(t.TempDir(), "home"))
-
-	requireGoToolchain(t)
-	t.Setenv("ABLE_MODULE_PATHS", repoStdlibPath(t))
-	t.Setenv("ABLE_PATH", repoKernelPath(t))
-}
-
 func runCLIExpectSuccess(t *testing.T, args ...string) string {
 	t.Helper()
 
@@ -675,70 +666,6 @@ func runCLIExpectFailureCode(t *testing.T, expectedCode int, args ...string) (st
 		t.Fatalf("expected exit code %d for %q, got %d (stderr=%q)", expectedCode, strings.Join(args, " "), code, stderr)
 	}
 	return stdout, stderr
-}
-
-func runCompiledStdlibTests(t *testing.T, label string, relPaths ...string) string {
-	t.Helper()
-
-	enterTempWorkingDir(t)
-
-	stdlibSrc := repoStdlibPath(t)
-	stdlibTests := filepath.Join(filepath.Dir(stdlibSrc), "tests")
-	targets := make([]string, 0, len(relPaths)+2)
-	targets = append(targets, "test", "--compiled")
-	for _, relPath := range relPaths {
-		targets = append(targets, filepath.Join(stdlibTests, filepath.FromSlash(relPath)))
-	}
-
-	configureRepoCompiledEnv(t)
-	t.Setenv("ABLE_COMPILER_REQUIRE_NO_FALLBACKS", "true")
-
-	stdout := runCLIExpectSuccess(t, targets...)
-	return stdout
-}
-
-type compiledStdlibCase struct {
-	label    string
-	relPaths []string
-	expected []string
-}
-
-func runCompiledStdlibCase(t *testing.T, tc compiledStdlibCase) {
-	t.Helper()
-
-	stdout := runCompiledStdlibTests(t, tc.label, tc.relPaths...)
-	assertOutputContainsAll(t, stdout, tc.expected...)
-}
-
-func writeCompiledSampleTestModule(t *testing.T, root string) string {
-	t.Helper()
-
-	path := filepath.Join(root, "example.test.able")
-	writeFile(t, path, `
-package sample_tests
-
-import able.spec.*
-
-describe("math") { suite =>
-  suite.it("adds") { _ctx =>
-    expect(1 + 1).to(eq(2))
-  }
-}
-`)
-	return path
-}
-
-func runCompiledSampleTests(t *testing.T, target string) string {
-	t.Helper()
-
-	configureRepoCompiledEnv(t)
-	return runCLIExpectSuccess(t, "test", "--compiled", target)
-}
-
-func assertCompiledSampleSuccess(t *testing.T, stdout string) {
-	t.Helper()
-
-	assertOutputContainsAll(t, stdout, "adds", "ok")
 }
 
 func assertTextContainsAll(t *testing.T, text string, substrings ...string) {

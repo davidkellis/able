@@ -4,28 +4,19 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 
-	"able/interpreter-go/pkg/compiler"
 	"able/interpreter-go/pkg/driver"
-	"able/interpreter-go/pkg/interpreter"
 )
 
 type buildConfig struct {
-	OutputDir                    string
-	BinPath                      string
-	WithTests                    bool
-	PrecompileStdlib             bool
-	RequireNoFallbacks           bool
-	RequireNoStaticFallbacks     bool
-	ExperimentalMonoArrays       bool
-	ExperimentalExecutionContext bool
-	EmitTypedBoundaryTelemetry   bool
-	SkipTypecheck                bool
-	ShowHelp                     bool
-	Target                       string // "jvm" (default, the Graal compiler) or "go" (legacy Go compiler)
+	OutputDir     string
+	BinPath       string
+	WithTests     bool
+	SkipTypecheck bool
+	ShowHelp      bool
+	Target        string // "jvm" (default): the Graal compiler
 }
 
 func runBuild(args []string) int {
@@ -42,175 +33,31 @@ func runBuild(args []string) int {
 		fmt.Fprintf(os.Stderr, "able build expects at most one target or entry file (received %s)\n", strings.Join(remaining, " "))
 		return 1
 	}
+	switch config.Target {
+	case "", "jvm":
+	case "go":
+		fmt.Fprintln(os.Stderr, "able build: the Go target is archived (v12/archive/go-compiler); use --target jvm")
+		return 1
+	default:
+		fmt.Fprintf(os.Stderr, "able build: unknown target %q (expected jvm)\n", config.Target)
+		return 1
+	}
 
-	manifest, lock, entryPath, targetName, err := resolveBuildEntry(remaining)
+	manifest, _, entryPath, targetName, err := resolveBuildEntry(remaining)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "able build: %v\n", err)
 		return 1
 	}
-
 	entryAbs, err := filepath.Abs(entryPath)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "able build: resolve entry path: %v\n", err)
 		return 1
 	}
-	switch config.Target {
-	case "", "jvm":
-		return runJVMBuild(config, manifest, entryAbs, targetName)
-	case "go":
-	default:
-		fmt.Fprintf(os.Stderr, "able build: unknown target %q (expected jvm or go)\n", config.Target)
-		return 1
-	}
-
-	extras, err := buildExecutionSearchPaths(manifest, lock)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "able build: failed to prepare build environment: %v\n", err)
-		return 1
-	}
-	opts := searchPathOptions{skipStdlibDiscovery: lock != nil}
-	searchPaths := collectSearchPaths(filepath.Dir(entryAbs), opts, extras...)
-	searchPaths, err = finalizeSearchPaths(searchPaths, manifest != nil)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "able build: failed to resolve canonical stdlib root: %v\n", err)
-		return 1
-	}
-
-	loader, err := driver.NewLoader(searchPaths)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "able build: failed to initialize loader: %v\n", err)
-		return 1
-	}
-	defer loader.Close()
-
-	loadProgram := func(options driver.LoadOptions) (*driver.Program, bool) {
-		prog, loadErr := loader.LoadWithOptions(entryAbs, options)
-		if loadErr != nil {
-			var parseErr *driver.ParserDiagnosticError
-			if errors.As(loadErr, &parseErr) {
-				fmt.Fprintln(os.Stderr, driver.DescribeParserDiagnostic(parseErr.Diagnostic))
-				return nil, false
-			}
-			fmt.Fprintf(os.Stderr, "able build: failed to load program: %v\n", loadErr)
-			return nil, false
-		}
-		return prog, true
-	}
-
-	loadOptions := driver.LoadOptions{IncludeTests: config.WithTests}
-	program, ok := loadProgram(loadOptions)
-	if !ok || program == nil {
-		return 1
-	}
-	if !config.SkipTypecheck {
-		check, err := interpreter.TypecheckProgram(program)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "able build: typecheck error: %v\n", err)
-			return 1
-		}
-		if reportTypecheckDiagnostics(check) {
-			return 1
-		}
-	}
-	if config.PrecompileStdlib {
-		includePackages, err := discoverPrecompilePackages(searchPaths, config.WithTests)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "able build: resolve precompiled stdlib/kernel package set: %v\n", err)
-			return 1
-		}
-		loadOptions.IncludePackages = includePackages
-		program, ok = loadProgram(loadOptions)
-		if !ok {
-			return 1
-		}
-		if program == nil {
-			return 1
-		}
-	}
-
-	outputDir := config.OutputDir
-	if outputDir == "" {
-		outputDir = defaultBuildOutputDir(manifest, entryAbs, targetName, config.WithTests)
-	}
-	if outputDir, err = filepath.Abs(outputDir); err != nil {
-		fmt.Fprintf(os.Stderr, "able build: resolve output dir: %v\n", err)
-		return 1
-	}
-
-	comp := compiler.New(compiler.Options{
-		PackageName:                  "main",
-		EmitMain:                     true,
-		EntryPath:                    entryAbs,
-		RequireNoFallbacks:           config.RequireNoFallbacks,
-		RequireStaticNoFallbacks:     config.RequireNoStaticFallbacks,
-		ExperimentalMonoArrays:       config.ExperimentalMonoArrays,
-		ExperimentalMonoArraysSet:    true,
-		ExperimentalExecutionContext: config.ExperimentalExecutionContext,
-		EmitTypedBoundaryTelemetry:   config.EmitTypedBoundaryTelemetry,
-	})
-	result, err := comp.Compile(program)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "able build: compile failed: %v\n", err)
-		return 1
-	}
-	for _, warning := range result.Warnings {
-		fmt.Fprintln(os.Stderr, warning)
-	}
-	if err := result.Write(outputDir); err != nil {
-		fmt.Fprintf(os.Stderr, "able build: write output: %v\n", err)
-		return 1
-	}
-	if err := prepareBuildModule(outputDir); err != nil {
-		fmt.Fprintf(os.Stderr, "able build: %v\n", err)
-		return 1
-	}
-
-	binPath := config.BinPath
-	if binPath == "" {
-		binPath = filepath.Join(outputDir, defaultBuildBinaryName(manifest, targetName, entryAbs))
-	}
-	if binPath, err = filepath.Abs(binPath); err != nil {
-		fmt.Fprintf(os.Stderr, "able build: resolve binary path: %v\n", err)
-		return 1
-	}
-
-	cmd := exec.Command("go", "build", "-mod=mod", "-o", binPath, ".")
-	cmd.Dir = outputDir
-	if output, err := cmd.CombinedOutput(); err != nil {
-		fmt.Fprintf(os.Stderr, "able build: go build failed: %v\n%s\n", err, string(output))
-		return 1
-	}
-
-	fmt.Fprintf(os.Stdout, "built %s\n", binPath)
-	return 0
+	return runJVMBuild(config, manifest, entryAbs, targetName)
 }
 
 func parseBuildArguments(args []string) (buildConfig, []string, error) {
-	config := buildConfig{RequireNoStaticFallbacks: true}
-	precompileStdlib, err := resolveBuildPrecompileStdlibFromEnv()
-	if err != nil {
-		return buildConfig{}, nil, err
-	}
-	config.PrecompileStdlib = precompileStdlib
-	requireNoFallbacks, err := resolveCompilerRequireNoFallbacksFromEnv()
-	if err != nil {
-		return buildConfig{}, nil, err
-	}
-	config.RequireNoFallbacks = requireNoFallbacks
-	experimentalMonoArrays, err := resolveCompilerExperimentalMonoArraysFromEnv()
-	if err != nil {
-		return buildConfig{}, nil, err
-	}
-	config.ExperimentalMonoArrays = experimentalMonoArrays
-	typedBoundaryTelemetry, err := resolveCompilerTypedBoundaryTelemetryFromEnv()
-	if err != nil {
-		return buildConfig{}, nil, err
-	}
-	config.EmitTypedBoundaryTelemetry = typedBoundaryTelemetry
-	if _, ok := os.LookupEnv("ABLE_COMPILER_REQUIRE_NO_FALLBACKS"); ok {
-		config.SkipTypecheck = true
-		config.RequireNoStaticFallbacks = requireNoFallbacks
-	}
+	var config buildConfig
 	remaining := make([]string, 0, len(args))
 	for i := 0; i < len(args); i++ {
 		arg := args[i]
@@ -235,26 +82,8 @@ func parseBuildArguments(args []string) (buildConfig, []string, error) {
 			config.Target = strings.TrimPrefix(arg, "--target=")
 		case arg == "--with-tests":
 			config.WithTests = true
-		case arg == "--precompile-stdlib":
-			config.PrecompileStdlib = true
-		case arg == "--no-precompile-stdlib":
-			config.PrecompileStdlib = false
-		case arg == "--no-fallbacks":
-			config.RequireNoFallbacks = true
-			config.RequireNoStaticFallbacks = true
+		case arg == "--no-typecheck":
 			config.SkipTypecheck = true
-		case arg == "--allow-fallbacks":
-			config.RequireNoFallbacks = false
-			config.RequireNoStaticFallbacks = false
-			config.SkipTypecheck = true
-		case arg == "--experimental-mono-arrays":
-			config.ExperimentalMonoArrays = true
-		case arg == "--no-experimental-mono-arrays":
-			config.ExperimentalMonoArrays = true
-		case arg == "--experimental-execution-context":
-			config.ExperimentalExecutionContext = true
-		case arg == "--typed-boundary-telemetry":
-			config.EmitTypedBoundaryTelemetry = true
 		case arg == "--bin":
 			val, err := expectFlagValue(arg, nextArg(args, &i))
 			if err != nil {
@@ -360,9 +189,9 @@ func defaultBuildOutputDir(manifest *driver.Manifest, entryPath string, targetNa
 	} else {
 		base = filepath.Dir(entryPath)
 	}
-	subdir := filepath.Join("target", "compiled")
+	subdir := filepath.Join("target", "jvm")
 	if withTests {
-		subdir = filepath.Join("target", "test", "compiled")
+		subdir = filepath.Join("target", "test", "jvm")
 	}
 	if targetName != "" {
 		subdir = filepath.Join(subdir, sanitizePathSegment(targetName))
@@ -379,7 +208,7 @@ func defaultBuildBinaryName(manifest *driver.Manifest, targetName string, entryP
 	}
 	base := strings.TrimSuffix(filepath.Base(entryPath), filepath.Ext(entryPath))
 	if base == "" {
-		return "compiled"
+		return "program"
 	}
 	return sanitizePathSegment(base)
 }
@@ -388,26 +217,12 @@ func printBuildUsage() {
 	fmt.Fprintln(os.Stderr, "Usage:")
 	fmt.Fprintln(os.Stderr, "  able build [target]")
 	fmt.Fprintln(os.Stderr, "  able build <file.able>")
-	fmt.Fprintln(os.Stderr, "Targets:")
-	fmt.Fprintln(os.Stderr, "      --target jvm  (default) compile with the Graal compiler to <out>/<name>.jar plus a")
-	fmt.Fprintln(os.Stderr, "                    launcher <out>/<name>; default <out> is ./target/jvm")
-	fmt.Fprintln(os.Stderr, "      --target go   generate Go code and build a native binary (legacy compiler)")
+	fmt.Fprintln(os.Stderr, "Compiles with the Graal compiler to <out>/<name>.jar plus an executable")
+	fmt.Fprintln(os.Stderr, "launcher <out>/<name>. (The legacy Go target is archived.)")
 	fmt.Fprintln(os.Stderr, "Options:")
-	fmt.Fprintln(os.Stderr, "  -o, --out <dir>   output directory for generated Go code (default: ./target/compiled)")
-	fmt.Fprintln(os.Stderr, "      --bin <path>  output path for the compiled binary (default: <out>/<name>)")
+	fmt.Fprintln(os.Stderr, "  -o, --out <dir>   output directory (default: ./target/jvm[/<target>])")
+	fmt.Fprintln(os.Stderr, "      --bin <path>  launcher path (default: <out>/<name>); the jar is <path>.jar")
+	fmt.Fprintln(os.Stderr, "      --target jvm  the only target (default)")
 	fmt.Fprintln(os.Stderr, "      --with-tests  include test modules in the build")
-	fmt.Fprintln(os.Stderr, "      --precompile-stdlib  precompile stdlib/kernel package graph into generated output")
-	fmt.Fprintln(os.Stderr, "      --no-precompile-stdlib  disable stdlib/kernel package precompile discovery")
-	fmt.Fprintln(os.Stderr, "      --no-fallbacks  fail compile when any fallback wrappers are required")
-	fmt.Fprintln(os.Stderr, "      --allow-fallbacks  allow fallback wrappers (disables static default)")
-	fmt.Fprintln(os.Stderr, "      --experimental-mono-arrays  legacy compatibility flag; native static Array lowering is always enabled")
-	fmt.Fprintln(os.Stderr, "      --no-experimental-mono-arrays  legacy compatibility flag; native static Array lowering remains enabled")
-	fmt.Fprintln(os.Stderr, "      --experimental-execution-context  enable generated-call execution-context propagation prototype")
-	fmt.Fprintln(os.Stderr, "      --typed-boundary-telemetry  emit report-only typed/runtime boundary counters")
-	fmt.Fprintln(os.Stderr, "Environment:")
-	fmt.Fprintln(os.Stderr, "  ABLE_BUILD_PRECOMPILE_STDLIB=1|true|yes|on")
-	fmt.Fprintln(os.Stderr, "  ABLE_COMPILER_REQUIRE_NO_FALLBACKS=1|true|yes|on  (strict: disallow all fallbacks)")
-	fmt.Fprintln(os.Stderr, "  ABLE_COMPILER_REQUIRE_NO_FALLBACKS=0|false|no|off (allow all fallbacks, incl. static)")
-	fmt.Fprintln(os.Stderr, "  ABLE_COMPILER_TYPED_BOUNDARY_TELEMETRY=<boolean>   emit report-only typed-boundary counters")
-	fmt.Fprintln(os.Stderr, "  ABLE_EXPERIMENTAL_MONO_ARRAYS=<boolean>            legacy compatibility setting; native static Array lowering remains enabled")
+	fmt.Fprintln(os.Stderr, "      --no-typecheck  skip strict type checking")
 }

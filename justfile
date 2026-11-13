@@ -22,7 +22,7 @@ build-small: embed
 
 # Run all tests
 test: embed
-    cd {{go_dir}} && go test ./pkg/runtime/... ./pkg/interpreter/... ./pkg/compiler/...
+    cd {{go_dir}} && go test ./pkg/runtime/... ./pkg/interpreter/... ./pkg/graal/...
 
 # Run CLI tests
 test-cli: embed

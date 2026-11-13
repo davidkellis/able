@@ -19,7 +19,7 @@ func runJVMBuild(config buildConfig, manifest *driver.Manifest, entryAbs string,
 	if launcher == "" {
 		outputDir := config.OutputDir
 		if outputDir == "" {
-			outputDir = defaultJVMOutputDir(manifest, entryAbs, targetName, config.WithTests)
+			outputDir = defaultBuildOutputDir(manifest, entryAbs, targetName, config.WithTests)
 		}
 		launcher = filepath.Join(outputDir, defaultBuildBinaryName(manifest, targetName, entryAbs))
 	}
@@ -55,12 +55,6 @@ func runJVMBuild(config buildConfig, manifest *driver.Manifest, entryAbs string,
 	}
 	fmt.Fprintf(os.Stdout, "built %s\n", launcher)
 	return 0
-}
-
-func defaultJVMOutputDir(manifest *driver.Manifest, entryPath string, targetName string, withTests bool) string {
-	goDir := defaultBuildOutputDir(manifest, entryPath, targetName, withTests)
-	// target/compiled[/<name>] -> target/jvm[/<name>]
-	return strings.Replace(goDir, string(filepath.Separator)+"compiled", string(filepath.Separator)+"jvm", 1)
 }
 
 // linkGraalCompiler makes <dir>/ablegraal run this binary as the compiler.

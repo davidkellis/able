@@ -22,12 +22,12 @@ func TestUnicodeTextAndIdentifiers(t *testing.T) {
 	}
 }
 
-func TestUnicodeTextAndIdentifiersMatchesGoCompiler(t *testing.T) {
+func TestUnicodeTextAndIdentifiersMatchesInterpreter(t *testing.T) {
 	if testing.Short() {
-		t.Skip("native compiler comparison")
+		t.Skip("interpreter comparison")
 	}
 	want := "42\n5\n5\né\x00😀\n"
-	if got := runGoCompiler(t, unicodeSource); got != want {
-		t.Fatalf("native Unicode output %q, want %q", got, want)
+	if got := runReferenceInterpreter(t, unicodeSource); got != want {
+		t.Fatalf("interpreter Unicode output %q, want %q", got, want)
 	}
 }

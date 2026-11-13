@@ -12,11 +12,11 @@ import (
 
 func runCache(args []string) int {
 	if len(args) > 0 && args[0] == "compiled-tests" {
-		return runCompiledTestCacheCommand(args[1:])
+		fmt.Fprintln(os.Stderr, "able cache compiled-tests: the Go compiler is archived (v12/archive/go-compiler)")
+		return 1
 	}
 	if len(args) != 1 || args[0] != "prewarm" {
 		fmt.Fprintln(os.Stderr, "usage: able cache prewarm")
-		printCompiledTestCacheUsage()
 		return 1
 	}
 	searchPaths, err := cachePrewarmSearchPaths()

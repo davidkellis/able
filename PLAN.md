@@ -336,21 +336,31 @@ iteration/collection API (probe program matches the Go runtime).
   25.0.4 was installed (2026-11-11): Java's case folding differs from the Go
   tables at U+019B (JDK Unicode version), not from Able code.
 
-Legacy Go compiler (`pkg/compiler`): it leaves the kernel's primitive
-operator/Numeric/Default implementations to the interpreter (compiling all
-of them, one per shift count type, pushed TestMatchesGoCompiler past 3 GiB),
-and a shift count keeps its own type (it was converted to the shifted type).
-The checker likewise types a shift as its left operand (spec 6.3.2). Kept
-for semantics only and not run as a
-full suite any more (one process needs more than 3 GiB and was OOM-killed;
-sampled failures such as the `RawStringBytesIter` adapter build error,
-`IndexMut` bare return and the mono-array matrix test also fail before this
-session's work). Known gaps: `ExitStatus` is not consulted without an
-interpreter, and rescuing a standard error by type pattern does not work;
-the compiler exec fixtures `15_03_main_returns_code`, `15_03_main_exit_codes`,
-`15_03_raised_exit_status` and `15_03_exit_status_return_value` fail for these
-reasons.
-Run only the compiler tests that touch a change.
+Legacy Go compiler: archived 2026-11-13 in `v12/archive/go-compiler`
+(maintainer decision; README there names the last working commit). `able
+build --target go`, `able test --compiled` and its cache, `cmd/ablec` and the
+`bench_compiler_*`/`bench_compiled_*` scripts went with it. Graal tests that
+compared with it now compare with the Go interpreter
+(`pkg/graal/reference_interpreter_test.go`), which found 27 programs where
+Graal and the interpreter disagree. They are listed, with causes, in
+`knownInterpreterDivergences`; each must be resolved by deciding from the
+spec which side is wrong:
+- interpreter runtime: struct/generic aliases undefined at run time
+  (structalias, genericalias, aliaswhere), interface alias in constraints
+  (ifacealias), `?T`/`!T` payload printing and `or` keeping the failure
+  (choiceunwrap, resultunwrap, resultunwrapor, resultunwraporelse,
+  resultok, resultmap), Display through a where-bounded wrapper (selfwhere);
+- checker strictness Graal does not apply: `Array.set`/`push_all`/`new`,
+  `String.len_bytes` without their stdlib import (arraybulk, arrayset,
+  arraysetvalue, discard, arraynew, arraylen, strlen);
+- checker gaps: interface-typed base parameters (ifacebase, ifacegenbase,
+  genericifacebase), ambiguous generic impl (genericiface), impl method where
+  count (implinferred), static member on a union (unionstatic), `await` on
+  `Future | Awaitable` (await), `DivisionByZeroError.message` (error).
+Graal itself still fails arrayreserve/arrayslot ("value does not match J").
+The `run_all_tests.sh` benchmark-evidence checks (`bench_*` architecture
+budgets, scoreboard, exec coverage index) were already failing before the
+archive; the Graal benchmark runner replaces them.
 
 Phases:
 1. Correctness on real code: implement the `!!`/`main`/test-body spec, fix
@@ -362,8 +372,8 @@ Phases:
    Done 2026-11-12: the Graal compiler is a library (`pkg/graal`, with
    `cmd/ablegraal` a thin wrapper); `able build` defaults to `--target jvm`
    (jar + launcher + an `ablegraal` link to `able` for runtime dynamic
-   compilation; the launcher auto-creates a class-data archive), and
-   `--target go` keeps the legacy compiler. Open: bundling a trimmed runtime
+   compilation; the launcher auto-creates a class-data archive). The legacy
+   Go target is archived (2026-11-13). Open: bundling a trimmed runtime
    (jlink) for machines without a JDK, a training-run AOT cache, `able run`
    on the JVM.
 3. Design notes (style guide, dynamism, structured concurrency) and the
@@ -644,7 +654,7 @@ Phases:
   preceding compilers/evidence immutable and capture the selected pinned
   stdlib cache as well as canonical reference sources.
 - Inventory every v12 semantic surface against JVM tests. Audit Graal-only
-  examples against the spec; use the Go compiler as an output oracle where
+  examples against the spec; use the Go interpreter as an output oracle where
   it implements the specified behavior.
 - Complete primitive numeric types and boundary shape validation. Current
   lowering has native `f32`/`f64`, narrow integer carriers, and native long pairs

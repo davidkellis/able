@@ -46,3 +46,34 @@ func TestBuildRejectsUnknownTarget(t *testing.T) {
 	_, _, stderr := runCLIExpectFailure(t, "build", "--target", "wasm", entry)
 	assertTextContainsAll(t, stderr, "unknown target")
 }
+
+// A manifest target builds to ./target/jvm/<target>/<target>.
+func TestBuildJVMTargetFromManifest(t *testing.T) {
+	java := buildTimeJava()
+	if _, err := exec.LookPath(java); err != nil {
+		t.Skip("java not available")
+	}
+	projectDir := t.TempDir()
+	writeFile(t, filepath.Join(projectDir, "package.yml"), "name: demo\ntargets:\n  app: main.able\n")
+	writeFile(t, filepath.Join(projectDir, "main.able"), "fn main() -> void { print(\"from target\") }\n")
+	enterWorkingDir(t, projectDir)
+	_ = runCLIExpectSuccess(t, "build", "app")
+	launcher := filepath.Join(projectDir, "target", "jvm", "app", "app")
+	output, err := exec.Command(launcher).CombinedOutput()
+	if err != nil {
+		t.Fatalf("run launcher: %v\n%s", err, output)
+	}
+	if strings.TrimSpace(string(output)) != "from target" {
+		t.Fatalf("launcher output %q", output)
+	}
+}
+
+func TestBuildGoTargetIsArchived(t *testing.T) {
+	enterTempWorkingDir(t)
+	entry := filepath.Join(t.TempDir(), "main.able")
+	if err := os.WriteFile(entry, []byte("fn main() -> void {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, _, stderr := runCLIExpectFailure(t, "build", "--target", "go", entry)
+	assertTextContainsAll(t, stderr, "archived")
+}

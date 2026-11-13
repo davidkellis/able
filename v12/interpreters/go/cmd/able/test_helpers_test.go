@@ -162,39 +162,8 @@ func repoKernelPath(t *testing.T) string {
 	return path
 }
 
-const compiledCLIIntegrationEnv = "ABLE_RUN_COMPILED_CLI_INTEGRATION"
-
-func compiledCLIExecutionRequiresIntegrationLane(args []string) bool {
-	if len(args) == 0 || args[0] != "test" {
-		return false
-	}
-	compiled := false
-	for _, arg := range args[1:] {
-		switch arg {
-		case "--compiled":
-			compiled = true
-		case "--dry-run":
-			return false
-		}
-	}
-	return compiled
-}
-
-func compiledCLIIntegrationEnabled() bool {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv(compiledCLIIntegrationEnv))) {
-	case "1", "true", "yes", "on":
-		return true
-	default:
-		return false
-	}
-}
-
 func captureCLI(t *testing.T, args []string) (int, string, string) {
 	t.Helper()
-	if compiledCLIExecutionRequiresIntegrationLane(args) && !compiledCLIIntegrationEnabled() {
-		t.Skipf("generated-Go CLI integration test; rerun with %s=1", compiledCLIIntegrationEnv)
-	}
-
 	stdout := os.Stdout
 	stderr := os.Stderr
 

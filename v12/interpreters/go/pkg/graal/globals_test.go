@@ -106,15 +106,15 @@ fn read(n:i64)->i64 {value+n}")!
 	}
 }
 
-func TestModuleGlobalsMatchesGoCompiler(t *testing.T) {
+func TestModuleGlobalsMatchesInterpreter(t *testing.T) {
 	if testing.Short() {
-		t.Skip("skipping Go compiler parity in short mode")
+		t.Skip("skipping interpreter parity in short mode")
 	}
 	source := `value:i64 := 3
 fn bump()->i64 {value += 2; value}
 fn main() { print(value); print(bump()); print(value) }`
 	got := runJar(t, graalJava(t), compileJar(t, "global_parity.able", source))
-	if want := runGoCompiler(t, source); got != want {
+	if want := runReferenceInterpreter(t, source); got != want {
 		t.Fatalf("JVM %q, Go %q", got, want)
 	}
 }

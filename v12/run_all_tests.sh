@@ -9,8 +9,6 @@ TYPECHECK_FIXTURES_MODE="strict"
 EXPORT_FIXTURES=false
 RUN_TREEWALKER=false
 RUN_BYTECODE=false
-RUN_COMPILER=false
-RUN_COMPILED_CLI=false
 RUN_ALL=true
 FILTER=""
 GO_TEST_TIMEOUT="${GO_TEST_TIMEOUT:-30m}"
@@ -47,15 +45,9 @@ while [[ $# -gt 0 ]]; do
       RUN_ALL=false
       shift
       ;;
-    --compiler)
-      RUN_COMPILER=true
-      RUN_ALL=false
-      shift
-      ;;
-    --compiled-cli)
-      RUN_COMPILED_CLI=true
-      RUN_ALL=false
-      shift
+    --compiler|--compiled-cli)
+      echo "$1: the legacy Go compiler is archived (v12/archive/go-compiler)" >&2
+      exit 1
       ;;
     --filter)
       FILTER="$2"
@@ -72,8 +64,6 @@ Usage: run_all_tests.sh [options]
 Options:
   --treewalker              Run only treewalker interpreter tests.
   --bytecode                Run only bytecode interpreter tests.
-  --compiler                Run only compiler tests (full matrix).
-  --compiled-cli            Run generated-Go CLI integration tests (release lane).
   --filter PATTERN          Pass -run PATTERN to narrow tests within selected subsets.
   --export-fixtures         Run fixture export step (Go-based exporter).
   --typecheck-fixtures[=MODE]  Set fixture typechecking (MODE: off|warn|strict, default strict).
@@ -81,12 +71,10 @@ Options:
   --typecheck-fixtures-strict  Shorthand for --typecheck-fixtures=strict.
   -h, --help                   Show this help text.
 
-When no subset flags (--treewalker, --bytecode, --compiler, --compiled-cli) are
-given, the fast suite runs: all packages in Go short mode plus a complete
-bytecode fixture pass. Use `--compiler` for the separately batched release
-compiler audits.
-`--compiled-cli` is an explicit release lane for CLI tests that compile and run
-generated Go. Subset flags are combinable (e.g. --treewalker --compiler).
+When no subset flags (--treewalker, --bytecode) are given, the fast suite
+runs: all packages in Go short mode plus a complete bytecode fixture pass.
+Subset flags are combinable (e.g. --treewalker --bytecode). The legacy Go
+compiler lanes are archived (v12/archive/go-compiler).
 EOF
       exit 0
       ;;
@@ -124,9 +112,7 @@ python3 "$ROOT_DIR/bench_performance_frontier_test.py"
 python3 "$ROOT_DIR/bench_performance_frontier.py" --check
 python3 "$ROOT_DIR/bench_performance_evidence_ledger_test.py"
 "$ROOT_DIR/bench_performance_evidence_ledger" --check
-python3 "$ROOT_DIR/bench_compiled_static_boundary_census_test.py"
 python3 "$ROOT_DIR/bench_residual_cost_model_test.py"
-python3 "$ROOT_DIR/bench_compiled_architecture_budget_test.py"
 python3 "$ROOT_DIR/bench_bytecode_architecture_budget_test.py"
 python3 "$ROOT_DIR/bench_bytecode_semantic_region_feasibility_test.py"
 python3 "$ROOT_DIR/bench_bytecode_native_hot_tier_budget_test.py"
@@ -165,9 +151,6 @@ if [[ -n "$FILTER" ]]; then
   RUN_FLAG=(-run "$FILTER")
 fi
 
-COMPILER_HEAVY_RELEASE_TESTS_EGREP='^(TestCompilerExecFixtures|TestCompilerExecFixtureFallbacks|TestCompilerStrictDispatchForStdlibHeavyFixtures|TestCompilerInterfaceLookupBypassForStaticFixtures(Batch[1-4])?|TestCompilerBoundaryFallbackMarkerForStaticFixtures(Batch[0-9]+)?)$'
-COMPILER_CORE_OUTLIER_TESTS_EGREP='^TestCompiler.*ParityFixtures(Batch[0-9]+)?$'
-COMPILER_SHORT_OUTLIER_TESTS_EGREP='^TestCompilerCanonicalStdlibExpectationResultArgumentStaysConcrete$'
 
 echo ">>> Running Go tests"
 (
@@ -191,72 +174,6 @@ echo ">>> Running Go tests"
     echo "No Go packages found to test." >&2
     exit 1
   fi
-
-  run_compiler_short_batches() {
-    local batch_size="$1"
-    local -a listed_tests=()
-    local -a compiler_tests=()
-    local -a outlier_tests=()
-    local -a batch_tests=()
-    local total=0
-    local batch_count=0
-    local batch_index=0
-    local start=0
-    local regex=""
-    local name=""
-    local list_pattern="${FILTER:-^Test}"
-
-    mapfile -t listed_tests < <(
-      env \
-        ABLE_TYPECHECK_FIXTURES="$TYPECHECK_FIXTURES_MODE" \
-        GOCACHE="$gocache" \
-        ABLE_COMPILER_EXEC_GOCACHE="$gocache" \
-        go test -short ./pkg/compiler -list "$list_pattern" |
-        grep '^Test'
-    )
-    for name in "${listed_tests[@]}"; do
-      if [[ "$name" =~ $COMPILER_SHORT_OUTLIER_TESTS_EGREP ]]; then
-        outlier_tests+=("$name")
-      else
-        compiler_tests+=("$name")
-      fi
-    done
-    total=${#compiler_tests[@]}
-    if [[ "$total" -eq 0 && ${#outlier_tests[@]} -eq 0 ]]; then
-      echo "No compiler tests found." >&2
-      exit 1
-    fi
-    batch_count=$(((total + batch_size - 1) / batch_size))
-
-    for ((start=0; start<total; start+=batch_size)); do
-      batch_tests=("${compiler_tests[@]:start:batch_size}")
-      regex='^('
-      for name in "${batch_tests[@]}"; do
-        if [[ "$regex" != '^(' ]]; then
-          regex+='|'
-        fi
-        regex+="${name}"
-      done
-      regex+=')$'
-      batch_index=$((start / batch_size))
-      echo ">>> Running compiler short-mode batch $((batch_index + 1))/${batch_count}"
-      env \
-        ABLE_TYPECHECK_FIXTURES="$TYPECHECK_FIXTURES_MODE" \
-        GOCACHE="$gocache" \
-        ABLE_COMPILER_EXEC_GOCACHE="$gocache" \
-        go test -short -timeout "$GO_TEST_TIMEOUT" ./pkg/compiler -run "$regex" -count=1
-    done
-
-    for name in "${outlier_tests[@]}"; do
-      echo ">>> Running compiler short-mode outlier ${name}"
-      env \
-        ABLE_TYPECHECK_FIXTURES="$TYPECHECK_FIXTURES_MODE" \
-        GOCACHE="$gocache" \
-        ABLE_COMPILER_EXEC_GOCACHE="$gocache" \
-        go test -short -timeout "$GO_TEST_TIMEOUT" ./pkg/compiler \
-          -run "^${name}$" -count=1
-    done
-  }
 
   run_exec_fixture_batches() {
     local label="$1"
@@ -323,8 +240,6 @@ echo ">>> Running Go tests"
           ./pkg/interpreter -count=1
     fi
 
-    echo ">>> Running compiler package in bounded short-mode batches"
-    run_compiler_short_batches "10"
 
     echo ">>> Running bytecode fixture pass"
     if [[ -z "$FILTER" ]]; then
@@ -348,90 +263,6 @@ echo ">>> Running Go tests"
         "$@"
     }
 
-    run_compiler_batched_release_test() {
-      local label="$1"
-      local fixture_env="$2"
-      local batch_index_env="$3"
-      local batch_count_env="$4"
-      local batch_count="$5"
-      local pattern="$6"
-      local i
-      for ((i=0; i<batch_count; i++)); do
-        echo ">>> Running ${label} batch $((i + 1))/${batch_count}"
-        env \
-          ABLE_TYPECHECK_FIXTURES="$TYPECHECK_FIXTURES_MODE" \
-          GOCACHE="$gocache" \
-          ABLE_COMPILER_EXEC_GOCACHE="$gocache" \
-          "${fixture_env}=all" \
-          "${batch_index_env}=${i}" \
-          "${batch_count_env}=${batch_count}" \
-          go test -timeout "$GO_TEST_TIMEOUT" ./pkg/compiler -run "$pattern" -count=1
-      done
-    }
-
-    run_compiler_core_batches() {
-      local batch_size="$1"
-      local -a compiler_tests=()
-      local -a batch_tests=()
-      local total=0
-      local batch_count=0
-      local batch_index=0
-      local start=0
-      local regex=""
-      local name=""
-
-      mapfile -t compiler_tests < <(
-        env \
-          ABLE_TYPECHECK_FIXTURES="$TYPECHECK_FIXTURES_MODE" \
-          GOCACHE="$gocache" \
-          ABLE_COMPILER_EXEC_GOCACHE="$gocache" \
-          go test ./pkg/compiler -list '^Test' |
-          grep '^Test' |
-          grep -Ev "$COMPILER_HEAVY_RELEASE_TESTS_EGREP" |
-          grep -Ev "$COMPILER_CORE_OUTLIER_TESTS_EGREP"
-      )
-      total=${#compiler_tests[@]}
-      if [[ "$total" -eq 0 ]]; then
-        echo "No compiler core tests found." >&2
-        exit 1
-      fi
-      batch_count=$(((total + batch_size - 1) / batch_size))
-
-      for ((start=0; start<total; start+=batch_size)); do
-        batch_tests=("${compiler_tests[@]:start:batch_size}")
-        regex='^('
-        for name in "${batch_tests[@]}"; do
-          if [[ "$regex" != '^(' ]]; then
-            regex+='|'
-          fi
-          regex+="${name}"
-        done
-        regex+=')$'
-        batch_index=$((start / batch_size))
-        echo ">>> Running compiler core batch $((batch_index + 1))/${batch_count}"
-        run_go_test_base go test -timeout "$GO_TEST_TIMEOUT" ./pkg/compiler -run "$regex" -count=1
-      done
-    }
-
-    run_compiler_outlier_tests() {
-      local -a outlier_tests=()
-      local name=""
-
-      mapfile -t outlier_tests < <(
-        env \
-          ABLE_TYPECHECK_FIXTURES="$TYPECHECK_FIXTURES_MODE" \
-          GOCACHE="$gocache" \
-          ABLE_COMPILER_EXEC_GOCACHE="$gocache" \
-          go test ./pkg/compiler -list '^Test' |
-          grep '^Test' |
-          grep -E "$COMPILER_CORE_OUTLIER_TESTS_EGREP"
-      )
-      for name in "${outlier_tests[@]}"; do
-        echo ">>> Running compiler outlier test ${name}"
-        run_go_test_base go test -timeout "$GO_TEST_TIMEOUT" ./pkg/compiler -run "^(${name})$" -count=1
-      done
-    }
-
     if [[ "$RUN_TREEWALKER" == true ]]; then
       echo ">>> Running treewalker interpreter tests"
       run_go_test_base go test -timeout "$GO_TEST_TIMEOUT" "${RUN_FLAG[@]}" ./pkg/interpreter -count=1
@@ -439,75 +270,6 @@ echo ">>> Running Go tests"
     if [[ "$RUN_BYTECODE" == true ]]; then
       echo ">>> Running bytecode interpreter tests"
       run_go_test_base go test -timeout "$GO_TEST_TIMEOUT" "${RUN_FLAG[@]}" ./pkg/interpreter -count=1 -exec-mode=bytecode
-    fi
-    if [[ "$RUN_COMPILER" == true ]]; then
-      if [[ -n "$FILTER" ]]; then
-        echo ">>> Running compiler tests (filtered)"
-        run_go_test_base go test -timeout "$GO_TEST_TIMEOUT" "${RUN_FLAG[@]}" ./pkg/compiler ./pkg/compiler/bridge -count=1
-      else
-        echo ">>> Running compiler bridge tests"
-        run_go_test_base go test -timeout "$GO_TEST_TIMEOUT" ./pkg/compiler/bridge -count=1
-
-        echo ">>> Running compiler core test batches"
-        run_compiler_core_batches "25"
-
-        echo ">>> Running compiler core outlier tests"
-        run_compiler_outlier_tests
-
-        echo ">>> Running compiler fallback audit"
-        run_compiler_batched_release_test \
-          "compiler fallback audit" \
-          "ABLE_COMPILER_EXEC_FIXTURES" \
-          "ABLE_COMPILER_EXEC_FIXTURE_BATCH_INDEX" \
-          "ABLE_COMPILER_EXEC_FIXTURE_BATCH_COUNT" \
-          "128" \
-          '^TestCompilerExecFixtureFallbacks$'
-
-        echo ">>> Running compiler full compiled fixture matrix"
-        run_compiler_batched_release_test \
-          "compiler exec fixtures" \
-          "ABLE_COMPILER_EXEC_FIXTURES" \
-          "ABLE_COMPILER_EXEC_FIXTURE_BATCH_INDEX" \
-          "ABLE_COMPILER_EXEC_FIXTURE_BATCH_COUNT" \
-          "128" \
-          '^TestCompilerExecFixtures$'
-
-        echo ">>> Running compiler strict-dispatch audit"
-        run_compiler_batched_release_test \
-          "compiler strict-dispatch audit" \
-          "ABLE_COMPILER_STRICT_DISPATCH_FIXTURES" \
-          "ABLE_COMPILER_STRICT_DISPATCH_BATCH_INDEX" \
-          "ABLE_COMPILER_STRICT_DISPATCH_BATCH_COUNT" \
-          "128" \
-          '^TestCompilerStrictDispatchForStdlibHeavyFixtures$'
-
-        echo ">>> Running compiler interface-lookup audit"
-        run_compiler_batched_release_test \
-          "compiler interface-lookup audit" \
-          "ABLE_COMPILER_INTERFACE_LOOKUP_FIXTURES" \
-          "ABLE_COMPILER_INTERFACE_LOOKUP_BATCH_INDEX" \
-          "ABLE_COMPILER_INTERFACE_LOOKUP_BATCH_COUNT" \
-          "128" \
-          '^TestCompilerInterfaceLookupBypassForStaticFixtures$'
-
-        echo ">>> Running compiler boundary audit"
-        run_compiler_batched_release_test \
-          "compiler boundary audit" \
-          "ABLE_COMPILER_BOUNDARY_AUDIT_FIXTURES" \
-          "ABLE_COMPILER_BOUNDARY_AUDIT_BATCH_INDEX" \
-          "ABLE_COMPILER_BOUNDARY_AUDIT_BATCH_COUNT" \
-          "128" \
-          '^TestCompilerBoundaryFallbackMarkerForStaticFixtures$'
-      fi
-    fi
-    if [[ "$RUN_COMPILED_CLI" == true ]]; then
-      echo ">>> Running generated-Go CLI integration tests"
-      env \
-        ABLE_TYPECHECK_FIXTURES="$TYPECHECK_FIXTURES_MODE" \
-        GOCACHE="$gocache" \
-        ABLE_COMPILER_EXEC_GOCACHE="$gocache" \
-        ABLE_RUN_COMPILED_CLI_INTEGRATION=1 \
-        go test -timeout "$GO_TEST_TIMEOUT" "${RUN_FLAG[@]}" ./cmd/able -count=1
     fi
   fi
 )
