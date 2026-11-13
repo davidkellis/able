@@ -388,6 +388,25 @@ The `run_all_tests.sh` benchmark-evidence checks (`bench_*` architecture
 budgets, scoreboard, exec coverage index) were already failing before the
 archive; the Graal benchmark runner replaces them.
 
+Benchmarks (2026-11-13): v12/benchmarks (run.py, suite.json, matched Go
+programs). 11 benchmarks compile on Graal and match Go output; 3 more
+(k_nucleotide, reverse_complement, channel_rollup) compile since a4ef73c3
+and need Go versions and inputs. Not timed yet (busy host; ellisrog's ssh
+host key changed and is unverified). Graal gaps blocking the rest:
+- binarytrees: `Array.new needs an array type` (line 76).
+- pidigits: stdlib bigint_native `unknown function bigint_native_lsh`.
+- sudoku: `pattern type does not match the subject` (line 19).
+- json, base64: stdlib functions with Go/TS-only externs
+  (`json.f64_field_means`, `base64.decode_bytes`).
+- rational_series, wide_integer_records: `impl Number for Rational/Int128 is
+  missing zero`. Graal lowers impls lazily; lowering `impl Numeric` (which
+  supplies the static `zero`) reaches `impl Number` before Numeric's methods
+  are registered, so the inherited static method is not found.
+- discrete_event_simulation: `the enclosing function must accept propagated
+  Object` (line 45).
+- Graal cannot infer `List.new()`'s type argument from the other operand of
+  a comparison (`e == List.new()`).
+
 Phases:
 1. Correctness on real code: implement the `!!`/`main`/test-body spec, fix
    the example programs and stdlib tests, generic `RaiseErrorMatcher`, then
