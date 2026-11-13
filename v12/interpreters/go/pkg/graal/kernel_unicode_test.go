@@ -42,7 +42,9 @@ func TestUnicodeBridgeMatchesReferenceAcrossAllCodepoints(t *testing.T) {
 	cmd = exec.CommandContext(ctx, java, "-cp", jar+string(os.PathListSeparator)+classes, "able.prog.UnicodeBridgeOracle", pairs)
 	output, err := cmd.CombinedOutput()
 	if err != nil || !strings.HasPrefix(string(output), "unicode bridge oracle passed all ") {
-		t.Fatalf("Unicode oracle: %v\n%s", err, output)
+		// The JVM table is generated from Go's unicode package; a Go upgrade
+		// with newer Unicode tables makes it stale.
+		t.Fatalf("Unicode oracle: %v\n%s\n(after a Go upgrade, regenerate: go run ./tools/unicode-fold -output dynruntime/UnicodeFoldData.java)", err, output)
 	}
 	t.Log(strings.TrimSpace(string(output)))
 }
