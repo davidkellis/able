@@ -114,10 +114,44 @@ func sharedRuntime() (string, error) {
 	return dir, nil
 }
 
-// bundleRuntime makes a private runtime at <outputDir>/runtime.
+// communityImplementor is the release-file IMPLEMENTOR of GraalVM Community
+// Edition (GPLv2 with the Classpath Exception). Able targets only it
+// (decision 2026-11-13): Oracle GraalVM may not be redistributed.
+const communityImplementor = "GraalVM Community"
+
+// jdkImplementor reads IMPLEMENTOR from the JDK's release file.
+func jdkImplementor(home string) string {
+	release, err := os.ReadFile(filepath.Join(home, "release"))
+	if err != nil {
+		return ""
+	}
+	for _, line := range strings.Split(string(release), "\n") {
+		if value, ok := strings.CutPrefix(line, "IMPLEMENTOR="); ok {
+			return strings.Trim(strings.TrimSpace(value), `"`)
+		}
+	}
+	return ""
+}
+
+// requireCommunityJDK rejects a JDK other than GraalVM Community Edition.
+func requireCommunityJDK(home string) error {
+	if implementor := jdkImplementor(home); implementor != communityImplementor {
+		if implementor == "" {
+			implementor = "an unknown JDK"
+		}
+		return fmt.Errorf("%s is %s, not GraalVM Community Edition; set ABLE_JAVA or JAVA_HOME to a GraalVM CE JDK", home, implementor)
+	}
+	return nil
+}
+
+// bundleRuntime makes a private runtime at <outputDir>/runtime. It copies
+// the JDK into the program, so only GraalVM Community Edition is accepted.
 func bundleRuntime(outputDir string) (string, error) {
 	home, err := buildJDKHome()
 	if err != nil {
+		return "", err
+	}
+	if err := requireCommunityJDK(home); err != nil {
 		return "", err
 	}
 	modules, err := jdkModules(home)

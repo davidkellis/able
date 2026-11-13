@@ -49,6 +49,11 @@ func runJVMBuild(config buildConfig, manifest *driver.Manifest, entryAbs string,
 		fmt.Fprintf(os.Stderr, "able build: %v\n", err)
 		return 1
 	}
+	if home, err := buildJDKHome(); err == nil && !config.BundleRuntime {
+		if err := requireCommunityJDK(home); err != nil {
+			fmt.Fprintf(os.Stderr, "able build: warning: %v (Able targets GraalVM CE)\n", err)
+		}
+	}
 	shared := ""
 	if config.BundleRuntime {
 		if _, err := bundleRuntime(outputDir); err != nil {

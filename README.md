@@ -38,10 +38,12 @@ Shared coordination docs (`README.md`, `PLAN.md`, `AGENTS.md`) live at the repo 
 - **Run a program**: `able run main.able` (Go interpreter). **Build one**:
   `able build main.able` compiles with the Graal compiler into
   `target/jvm/<name>.jar` plus an executable launcher `target/jvm/<name>`
-  (needs a JDK 25/GraalVM to build). The launcher runs on a trimmed Java
+  (needs GraalVM Community Edition 25 to build; set `JAVA_HOME` or
+  `ABLE_JAVA` to it — Able targets only the Community Edition). The launcher runs on a trimmed Java
   runtime (with the JDK's Graal JIT) that `able build` makes once per JDK
   under `$ABLE_HOME/runtime`; `--bundle-runtime` puts a private copy in
-  `<out>/runtime` so the output directory runs on a machine without Java.
+  `<out>/runtime` so the output directory runs on a machine without Java
+  (refused unless the JDK is GraalVM CE).
   `ABLE_JAVA` overrides the runtime. The legacy Go compiler is archived in
   `v12/archive/go-compiler`. Installed or linked under the name `ablegraal`,
   the same binary is the Graal compiler that built programs use for dynamic

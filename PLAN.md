@@ -444,9 +444,9 @@ Phases:
    trimmed runtime (jlink: java.base plus the JDK's Graal JIT modules, with a
    base CDS archive; ~157 MB) shared per JDK under `$ABLE_HOME/runtime`, or
    bundled in `<out>/runtime` with `--bundle-runtime`; startup ~40 ms.
-   Open: whether bundling Oracle GraalVM's enterprise JIT module may be
-   redistributed (GFTC terms) — a Community build avoids the question; a
-   training-run AOT cache; `able run` on the JVM.
+   Decided 2026-11-13: GraalVM Community Edition only. `--bundle-runtime`
+   refuses another JDK; `able build` warns on one. Benchmarks are measured
+   on CE. Open: a training-run AOT cache; `able run` on the JVM.
 3. Design notes (style guide, dynamism, structured concurrency) and the
    resulting spec changes.
 4. Performance and stdlib modules, interleaved: one benchmark runner replacing
