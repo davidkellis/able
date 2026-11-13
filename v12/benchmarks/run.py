@@ -60,6 +60,43 @@ def build(bench, able, work):
     return go_bin, able_bin, None
 
 
+def make_words(path, count):
+    """A deterministic list of lowercase words, one per line."""
+    state, lines = 12345, []
+    for _ in range(count):
+        state = (state * 1103515245 + 12345) % 2147483648
+        size = 2 + state % 13
+        word = []
+        for _ in range(size):
+            state = (state * 1103515245 + 12345) % 2147483648
+            word.append(chr(97 + (state >> 16) % 26))
+        lines.append("".join(word))
+    with open(path, "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def prepare_input(bench, args):
+    """Makes the benchmark's generated input under <work>/inputs; returns its path."""
+    spec = bench.get("input")
+    if not spec:
+        return None
+    path = os.path.join(args.work, "inputs", spec["name"])
+    if os.path.exists(path):
+        return path
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    partial = path + ".partial"
+    if "words" in spec:
+        make_words(partial, spec["words"])
+    else:
+        generator = os.path.join(args.work, "go", "input-" + spec["generator"])
+        subprocess.run(["go", "build", "-o", generator, "."], cwd=os.path.join(V12, "benchmarks", "go", spec["generator"]),
+                       check=True)
+        with open(partial, "wb") as f:
+            subprocess.run([generator] + spec.get("args", []), stdout=f, check=True)
+    os.replace(partial, path)
+    return path
+
+
 def spread(samples):
     """Relative interquartile range: robust run-to-run noise."""
     if len(samples) < 4:
@@ -70,7 +107,8 @@ def spread(samples):
 
 def measure(bench, go_bin, able_bin, args):
     cwd = os.path.join(V12, bench.get("cwd", os.path.dirname(bench["able"])))
-    argv = bench.get("args", [])
+    generated = prepare_input(bench, args)
+    argv = [generated if a == "{input}" else a for a in bench.get("args", [])]
     _, go_proc = run([go_bin] + argv, cwd, args.timeout)
     _, able_proc = run([able_bin] + argv, cwd, args.timeout)
     if go_proc.returncode != 0 or able_proc.returncode != 0:

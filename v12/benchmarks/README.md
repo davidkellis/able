@@ -27,5 +27,10 @@ How results are judged:
   The startup of an empty program is reported separately. Measuring warmed
   steady state needs an in-process harness (open).
 
+Large inputs are generated, not checked in: a benchmark's `input` names a
+file under `<work>/inputs`, made once by a Go program here (`generator`, with
+its `args`) or as a deterministic word list (`words`), and `{input}` in its
+`args` is replaced by that file's path.
+
 `suite.json` lists the benchmarks. Programs that do not compile on Graal yet
 are left out until they do (see PLAN.md).

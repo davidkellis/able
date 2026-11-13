@@ -4,6 +4,7 @@ package main
 import (
 	"bufio"
 	"os"
+	"strconv"
 )
 
 const (
@@ -99,7 +100,18 @@ func appendRandom(out []byte, count, seed int32, iub bool) ([]byte, int32) {
 	return out, current
 }
 
+// main writes the benchmark's fixed output. An optional count replaces n; the
+// runner uses it to make large inputs for k_nucleotide and
+// reverse_complement (the Able program takes no argument).
 func main() {
+	n := int32(n)
+	if len(os.Args) > 1 {
+		parsed, err := strconv.Atoi(os.Args[1])
+		if err != nil {
+			os.Exit(2)
+		}
+		n = int32(parsed)
+	}
 	out := make([]byte, 0, 10*n+20000)
 	alu := []byte("GGCCGGGCGCGGTGGCTCACGCCTGTAATCCCAGCACTTTGGGAGGCCGAGGCGGGCGGATCACCTGAGGTCAGGAGTTCGAGACCAGCCTGGCCAACATGGTGAAACCCCGTCTCTACTAAAAATACAAAAATTAGCCGGGCGTGGTGGCGCGCGCCTGTAATCCCAGCTACTCGGGAGGCTGAGGCAGGAGAATCGCTTGAACCCGGGAGGCGGAGGTTGCAGTGAGCCGAGATCGCGCCACTGCACTCCAGCCTGGGCGACAGAGCGAGACTCCGTCTCAAAAA")
 	out = append(out, ">ONE Homo sapiens alu\n"...)
