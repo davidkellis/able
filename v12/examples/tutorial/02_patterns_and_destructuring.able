@@ -18,7 +18,9 @@ fn main() -> void {
   print(`Favorite point for ${name} is (${fx}, ${fy})`)
 
   rgb := [0, 128, 255]
-  [r, _, b] := rgb
+  ## An Array type does not fix its length, so the pattern may not match:
+  ## `else` says what happens then, and must leave the scope.
+  [r, _, b] := rgb else { return }
   print(`Gradient endpoints ${r} and ${b}`)
 
   new_x := 0

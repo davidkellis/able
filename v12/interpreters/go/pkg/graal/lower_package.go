@@ -52,6 +52,7 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 		for node, path := range mod.NodeOrigins {
 			sourceOrigins[node] = path
 		}
+		desugarOptionalMatches(mod.AST)
 		prefix := ""
 		if mod.Package != program.Entry.Package {
 			prefix = "p" + hex.EncodeToString([]byte(mod.Package))

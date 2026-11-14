@@ -17,7 +17,8 @@ fn describe_option(value: Option i32) -> String {
 fn describe_result(value: Result i32) -> String {
   value match {
     case _: DivisionByZeroError => "err",
-    case n: i32 => `ok ${n}`
+    case n: i32 => `ok ${n}`,
+    case e: Error => `other ${e.message()}`
   }
 }
 

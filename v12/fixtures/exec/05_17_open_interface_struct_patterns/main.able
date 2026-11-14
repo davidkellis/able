@@ -24,13 +24,14 @@ fn guarded(error:Error,problem:Text)->String {
   error match {
     case {message} if change(problem)=>"bad",
     case {message}=>`${message}`,
+    case _=>"no field"
   }
 }
 
 interface Marker {fn mark(self:Self)->i32}
 struct Payload T {value:T}
 impl<T> Marker for Payload T {fn mark(self:Self)->i32 {1}}
-fn show(item:Marker)->String {item match {case {value}=>`${value}`}}
+fn show(item:Marker)->String {item match {case {value}=>`${value}`,case _=>"no value"}}
 
 fn main()->void {
   print(read(Text {message:"field"}))
@@ -44,6 +45,7 @@ fn main()->void {
   callback:()->String:=fn()->String {"missing"}
   (problem as Error) match {
     case {message}=>callback=fn()->String {`${message}`},
+    case _=>{}
   }
   problem.message="after"
   print(callback())

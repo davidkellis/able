@@ -494,6 +494,9 @@ type AssignmentExpression struct {
 	Operator AssignmentOperator `json:"operator"`
 	Left     AssignmentTarget   `json:"left"`
 	Right    Expression         `json:"right"`
+	// PatternChecked marks the assignment a declaration `else` (spec 5.4)
+	// desugars to: Right already matched Left, so a refutable Left is allowed.
+	PatternChecked bool `json:"patternChecked,omitempty"`
 }
 
 func NewAssignmentExpression(operator AssignmentOperator, left AssignmentTarget, right Expression) *AssignmentExpression {
@@ -702,6 +705,11 @@ type MatchExpression struct {
 
 	Subject Expression     `json:"subject"`
 	Clauses []*MatchClause `json:"clauses"`
+	// Optional marks `match?` (spec 8.1.2): not exhaustive, nil on no match.
+	Optional bool `json:"optional,omitempty"`
+	// DeclarationElse marks the match a declaration `else` desugars to: its
+	// last clause is the `else` block, which must not complete normally.
+	DeclarationElse bool `json:"declarationElse,omitempty"`
 }
 
 func NewMatchExpression(subject Expression, clauses []*MatchClause) *MatchExpression {

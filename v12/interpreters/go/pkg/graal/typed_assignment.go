@@ -105,6 +105,9 @@ func (g *gen) patternAssignmentType(expr *ast.AssignmentExpression) (valType, er
 			subject, _ = g.lookupBinding(id.Name)
 		}
 	}
+	if g.checkedPatternAssignment(expr) {
+		return subject.typ, nil
+	}
 	failure := valType{kind: kindStruct, class: g.structs["PatternMismatchError"].className}
 	return g.unionOf([]valType{subject.typ, failure})
 }
@@ -126,4 +129,11 @@ func sourceVariableName(name string) string {
 		}
 	}
 	return name
+}
+
+// checkedPatternAssignment reports a declaration `else` assignment, whose
+// pattern matched before it runs (spec 5.4), so it cannot fail.
+func (g *gen) checkedPatternAssignment(expr *ast.AssignmentExpression) bool {
+	pattern, _ := expr.Left.(ast.Pattern)
+	return expr.PatternChecked && (g.patternAssignments == nil || !g.patternAssignments.impossible[pattern])
 }

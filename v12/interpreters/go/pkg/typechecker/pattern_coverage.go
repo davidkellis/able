@@ -98,7 +98,7 @@ func (c *Checker) patternIrrefutableForType(env *Environment, pattern ast.Patter
 			return false
 		}
 		annotation := c.resolveTypeReference(pat.TypeAnnotation)
-		if annotation == nil || isUnknownType(annotation) || !typeAssignable(subject, annotation) {
+		if annotation == nil || isUnknownType(annotation) || !c.patternAnnotationAccepts(subject, annotation) {
 			return false
 		}
 		if !annotationCoversComponent(annotation, subject) {
@@ -156,8 +156,14 @@ func (c *Checker) structPatternIrrefutableForType(env *Environment, pattern *ast
 	if !ok {
 		return false
 	}
-	if pattern.StructType != nil && pattern.StructType.Name != "" && pattern.StructType.Name != info.StructName {
-		return false
+	if pattern.StructType != nil && pattern.StructType.Name != "" {
+		name := pattern.StructType.Name
+		if named, ok := c.lookupStructType(name); ok && named.StructName != "" {
+			name = named.StructName // through an alias such as `type Present T = Some T`
+		}
+		if unqualifiedName(name) != unqualifiedName(info.StructName) {
+			return false
+		}
 	}
 
 	positional := pattern.IsPositional || len(info.Positional) > 0
@@ -189,9 +195,9 @@ func (c *Checker) structFieldPatternIrrefutable(env *Environment, field *ast.Str
 	if field == nil || fieldType == nil || isUnknownType(fieldType) {
 		return false
 	}
-	if field.TypeAnnotation != nil {
+	if field.TypeAnnotation != nil && !inferredTypeAnnotation(field.TypeAnnotation) {
 		annotation := c.resolveTypeReference(field.TypeAnnotation)
-		if annotation == nil || isUnknownType(annotation) || !typeAssignable(fieldType, annotation) {
+		if annotation == nil || isUnknownType(annotation) || !c.patternAnnotationAccepts(fieldType, annotation) {
 			return false
 		}
 	}
@@ -315,4 +321,23 @@ func (c *Checker) singletonPatternStructName(name string) string {
 		}
 	}
 	return name
+}
+
+// patternAnnotationAccepts reports a component every value of which has the
+// annotation's type, including a struct that implements an interface
+// annotation (`case err: Error` covers DecodeError).
+func (c *Checker) patternAnnotationAccepts(component, annotation Type) bool {
+	return typeAssignable(component, annotation) || c.typeAssignableToExpectedInterfaceMember(component, annotation)
+}
+
+// inferredTypeAnnotation reports `_` written as a type (`{ bucket: _ }`),
+// which constrains nothing.
+func inferredTypeAnnotation(annotation ast.TypeExpression) bool {
+	switch value := annotation.(type) {
+	case *ast.WildcardTypeExpression:
+		return true
+	case *ast.SimpleTypeExpression:
+		return value != nil && value.Name != nil && value.Name.Name == "_"
+	}
+	return false
 }

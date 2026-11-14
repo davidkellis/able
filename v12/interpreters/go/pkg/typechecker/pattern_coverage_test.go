@@ -1,6 +1,7 @@
 package typechecker
 
 import (
+	"strings"
 	"testing"
 
 	"able/interpreter-go/pkg/ast"
@@ -218,8 +219,12 @@ func checkPatternCoverageModule(t *testing.T, statements ...ast.Statement) *Chec
 	if err != nil {
 		t.Fatalf("CheckModule: %v", err)
 	}
-	if len(diags) != 0 {
-		t.Fatalf("unexpected diagnostics: %v", diags)
+	for _, diag := range diags {
+		// These tests read the coverage fact; a non-exhaustive match is
+		// also reported (8.1.2), which is what a false fact means.
+		if !strings.Contains(diag.Message, "non-exhaustive match") {
+			t.Fatalf("unexpected diagnostics: %v", diags)
+		}
 	}
 	return checker
 }

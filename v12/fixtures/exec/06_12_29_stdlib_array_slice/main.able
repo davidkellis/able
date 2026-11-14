@@ -16,20 +16,24 @@ fn main() -> void {
       values.push(50)
       print(`independent ${values.read_slot(1)} ${part.read_slot(0)} ${values.len()} ${part.len()} ${part.capacity()}`)
     },
-    case _: IndexError => print("range error")
+    case _: IndexError => print("range error"),
+    case e: Error => print(`other ${e.message()}`)
   }
 
   values.slice(2, 2) match {
     case empty: Array i32 => print(`empty ${empty.len()} ${empty.capacity()}`),
-    case _: IndexError => print("empty error")
+    case _: IndexError => print("empty error"),
+    case e: Error => print(`other ${e.message()}`)
   }
 
   values.slice(3, 2) match {
     case _: IndexError => print("reversed error"),
-    case _: Array i32 => print("reversed value")
+    case _: Array i32 => print("reversed value"),
+    case e: Error => print(`other ${e.message()}`)
   }
   values.slice(0, 99) match {
     case _: IndexError => print("end error"),
-    case _: Array i32 => print("end value")
+    case _: Array i32 => print("end value"),
+    case e: Error => print(`other ${e.message()}`)
   }
 }

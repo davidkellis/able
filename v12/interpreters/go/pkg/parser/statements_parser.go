@@ -243,7 +243,11 @@ func (ctx *parseContext) parseStatement(node *sitter.Node) (ast.Statement, error
 		if err != nil {
 			return nil, wrapParseError(bodyNode, err)
 		}
-		return annotateStatement(ast.NewWhileLoop(condition, body), node), nil
+		loop := annotateStatement(ast.NewWhileLoop(condition, body), node)
+		if conditionBinds(condition) {
+			return annotateStatement(ast.NewBlockExpression([]ast.Statement{loop}), node), nil
+		}
+		return loop, nil
 	case "loop_statement":
 		bodyNode := firstNamedChild(node)
 		if bodyNode == nil {

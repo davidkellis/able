@@ -94,7 +94,7 @@ Node definitions:
 | `BinaryExpression` | `operator: string`, `left: Expression`, `right: Expression`
 | `FunctionCall` | `callee: Expression`, `arguments: Expression[]`, `type_arguments?: TypeExpression[]`, `is_trailing_lambda: bool`
 | `BlockExpression` | `body: Statement[]`
-| `AssignmentExpression` | `operator: enum {:=, =, +=, -=, *=, /=, %=, &=, |=, ^=, <<=, >>=}`, `left: AssignmentTarget`, `right: Expression`
+| `AssignmentExpression` | `operator: enum {:=, =, +=, -=, *=, /=, %=, &=, |=, ^=, <<=, >>=}`, `left: AssignmentTarget`, `right: Expression`, `patternChecked: bool` (a desugared declaration `else`, spec 5.4; omitted when false)
 | `RangeExpression` | `start: Expression`, `end: Expression`, `inclusive: bool`
 | `StringInterpolation` | `parts: (StringLiteral or Expression)[]`
 | `MemberAccessExpression` | `object: Expression`, `member: Identifier | IntegerLiteral`
@@ -118,8 +118,8 @@ Assignment targets are any `Pattern`, `MemberAccessExpression`, `ImplicitMemberE
 | `OrClause` | `condition?: Expression`, `body: BlockExpression`
 | `IfExpression` | `if_condition: Expression`, `if_body: BlockExpression`, `or_clauses: OrClause[]`
 | `MatchClause` | `pattern: Pattern`, `guard?: Expression`, `body: Expression`
-| `MatchExpression` | `subject: Expression`, `clauses: MatchClause[]`
-| `WhileLoop` | `condition: Expression`, `body: BlockExpression`
+| `MatchExpression` | `subject: Expression`, `clauses: MatchClause[]`, `optional: bool` (`match?`), `declarationElse: bool` (the check a declaration `else` desugars to; its last clause is the else block); both omitted when false
+| `WhileLoop` | `condition: Expression`, `body: BlockExpression` (the parser wraps a while whose condition declares or assigns in a BlockExpression, and starts a BlockExpression holding the rest of an if chain at each such condition, so condition names are scoped; spec 8.1.1, 8.2.1)
 | `ForLoop` | `pattern: Pattern`, `iterable: Expression`, `body: BlockExpression`
 | `BreakStatement` | `label: Identifier`, `value: Expression`
 

@@ -2,10 +2,13 @@ package exec_06_01_compiler_for_loop_pattern
 
 ## Semantics: compiler lowers for loops with pattern destructuring.
 
+struct Pair { x: i32, y: i32 }
+
+## A for-loop pattern must match every element (spec 8.2.2).
 fn main() -> void {
-  pairs := [[1, 2], [3, 4], [5, 6]]
+  pairs := [Pair { x: 1, y: 2 }, Pair { x: 3, y: 4 }, Pair { x: 5, y: 6 }]
   sum := 0
-  for [x, y] in pairs {
+  for Pair { x, y } in pairs {
     sum = sum + x + y
   }
   print(`sum ${sum}`)

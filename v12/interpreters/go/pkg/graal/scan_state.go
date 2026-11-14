@@ -3,6 +3,7 @@ package graal
 import "able/interpreter-go/pkg/ast"
 
 func (g *gen) initScanState(fn *ast.FunctionDefinition) {
+	desugarOptionalMatches(fn.Body)
 	g.arrayReserves = nil
 	g.boxed = map[int]int{}
 	g.orBound = map[*ast.OrElseExpression]binding{}

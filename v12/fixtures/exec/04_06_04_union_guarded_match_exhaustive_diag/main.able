@@ -1,6 +1,7 @@
 package exec_04_06_04_union_guarded_match_exhaustive_diag
 
-## Semantics: match without a clause for every union variant is a runtime error.
+## Semantics: a match without a clause for every union member is a
+## compile-time error (spec 8.1.2).
 
 struct Alpha {}
 struct Beta {}

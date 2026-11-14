@@ -579,7 +579,49 @@ func (ctx *parseContext) parseAssignmentExpression(node *sitter.Node) (ast.Expre
 	if err != nil {
 		return nil, err
 	}
+	if elseNode := childByFieldName(node, "else"); elseNode != nil {
+		return ctx.declarationElse(node, leftNode, operator, left, right, elseNode)
+	}
 	return annotateExpression(ast.NewAssignmentExpression(operator, left, right), node), nil
+}
+
+// declarationElse desugars `P := E else { B }` (spec 5.4) to
+// `P := do { $else_N := E; $else_N match { case P => void, case _ => B }; $else_N }`.
+// The bindings stay in the enclosing scope; B must not complete normally.
+func (ctx *parseContext) declarationElse(node, leftNode *sitter.Node, operator ast.AssignmentOperator, left ast.AssignmentTarget, right ast.Expression, elseNode *sitter.Node) (ast.Expression, error) {
+	if operator != ast.AssignmentDeclare && operator != ast.AssignmentAssign {
+		return nil, fmt.Errorf("parser: else is allowed only after := or = (spec 5.4)")
+	}
+	if _, ok := left.(ast.Pattern); !ok {
+		return nil, fmt.Errorf("parser: else requires a pattern on the left (spec 5.4)")
+	}
+	// The check gets its own copy of the pattern: analyses key facts by node.
+	again, err := ctx.parseAssignmentTarget(leftNode)
+	if err != nil {
+		return nil, err
+	}
+	pattern, _ := again.(ast.Pattern)
+	body, err := ctx.parseBlock(elseNode)
+	if err != nil {
+		return nil, err
+	}
+	ctx.elseBindings++
+	name := fmt.Sprintf("$else_%d", ctx.elseBindings)
+	check := ast.NewMatchExpression(ast.ID(name), []*ast.MatchClause{
+		ast.NewMatchClause(pattern, ast.NewBlockExpression(nil), nil),
+		ast.NewMatchClause(ast.NewWildcardPattern(), body, nil),
+	})
+	check.DeclarationElse = true
+	annotateExpression(check, elseNode)
+	checked := ast.NewBlockExpression([]ast.Statement{
+		ast.NewAssignmentExpression(ast.AssignmentDeclare, ast.ID(name), right),
+		check,
+		ast.ID(name),
+	})
+	annotateExpression(checked, node)
+	assignment := ast.NewAssignmentExpression(operator, left, checked)
+	assignment.PatternChecked = true
+	return annotateExpression(assignment, node), nil
 }
 
 func (ctx *parseContext) parseAssignmentTarget(node *sitter.Node) (ast.AssignmentTarget, error) {

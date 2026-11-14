@@ -77,8 +77,7 @@ fn parse_i64(text: String) -> Result i64 {
 
 fn parse_transaction(line: String) -> Result Transaction {
   fields := line.split("|")
-  if fields.len() != 5 { return ledger_error(4) }
-  [account: String, region: String, kind: String, amount_text: String, status: String] := fields
+  [account: String, region: String, kind: String, amount_text: String, status: String] := fields else { return ledger_error(4) }
   amount := parse_i64(amount_text) match {
     case value: i64 => value,
     case _: Error => { return ledger_error(5) }

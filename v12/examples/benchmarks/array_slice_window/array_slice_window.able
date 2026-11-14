@@ -1,7 +1,6 @@
 package array_slice_window
 
 import able.collections.array.*
-import able.core.errors.{IndexError}
 
 ## A portable rolling-batch checksum. Each batch must be an independent Array
 ## copy, so later work cannot mutate the source event sequence through a view.
@@ -27,7 +26,7 @@ fn copy_probe(values: Array i32) -> i64 {
       batch.write_slot(0, 999)
       ((values.read_slot(0) as i64) * 1000_i64) + (batch.read_slot(0) as i64)
     },
-    case err: IndexError => { raise err }
+    case err: Error => { raise err }
   }
 }
 
@@ -50,7 +49,7 @@ fn rolling_checksum(values: Array i32) -> i64 {
         }
         checksum = checksum + weighted * ((round % 13) as i64 + 1_i64)
       },
-      case err: IndexError => { raise err }
+      case err: Error => { raise err }
     }
     round = round + 1
   }

@@ -11,7 +11,7 @@ fn main() -> void {
   print(right)
 
   data := [1, 2, 3, 4]
-  [first, second, ...tail] := data
+  [first, second, ...tail] := data else { return }
   print(first + second)
   print(tail.length)
 

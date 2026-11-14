@@ -8,6 +8,8 @@ import (
 
 // Checker traverses Able AST nodes and records diagnostics.
 type Checker struct {
+	reportedUnknownTypes   map[*ast.SimpleTypeExpression]bool // unknown_type_names.go
+	conditionAssignments   map[*ast.AssignmentExpression]bool // refutable_patterns.go
 	infer                  InferenceMap
 	global                 *Environment
 	moduleEnv              *Environment

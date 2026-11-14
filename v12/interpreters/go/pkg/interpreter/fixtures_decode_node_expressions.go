@@ -36,7 +36,9 @@ func decodeExpressionNodes(node map[string]any, typ string) (ast.Node, bool, err
 		if !ok {
 			return nil, true, fmt.Errorf("invalid assignment expression right %T", rightNode)
 		}
-		return ast.NewAssignmentExpression(ast.AssignmentOperator(op), left, right), true, nil
+		assignment := ast.NewAssignmentExpression(ast.AssignmentOperator(op), left, right)
+		assignment.PatternChecked, _ = node["patternChecked"].(bool)
+		return assignment, true, nil
 	case "UnaryExpression":
 		op, _ := node["operator"].(string)
 		operandNode, ok := node["operand"].(map[string]any)
@@ -183,7 +185,10 @@ func decodeExpressionNodes(node map[string]any, typ string) (ast.Node, bool, err
 			}
 			clauses = append(clauses, clause)
 		}
-		return ast.NewMatchExpression(scrutinee, clauses), true, nil
+		match := ast.NewMatchExpression(scrutinee, clauses)
+		match.Optional, _ = node["optional"].(bool)
+		match.DeclarationElse, _ = node["declarationElse"].(bool)
+		return match, true, nil
 	case "PropagationExpression":
 		exprNode, err := decodeNode(node["expression"].(map[string]any))
 		if err != nil {

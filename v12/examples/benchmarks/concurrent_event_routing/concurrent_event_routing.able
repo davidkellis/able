@@ -86,8 +86,7 @@ fn routing_error(code: i32) -> Error {
 
 fn parse_record(line: String) -> Result EventRecord {
   fields := line.split("|")
-  if fields.len() != 5 { return routing_error(1) }
-  [source: String, severity: String, region: String, owner: String, payload: String] := fields
+  [source: String, severity: String, region: String, owner: String, payload: String] := fields else { return routing_error(1) }
   if source.len_bytes() == 0 { return routing_error(2) }
   if severity != "INFO" && severity != "WARN" && severity != "ERROR" && severity != "DEBUG" {
     return routing_error(3)

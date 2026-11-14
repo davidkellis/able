@@ -207,12 +207,40 @@ func annotationCoversComponent(annotation, component Type) bool {
 	case nil, UnknownType:
 		return false
 	case TypeParameterType:
-		return sameType(normalizeSpecialType(unwrapPatternCoverageAlias(annotation)), component)
+		return annotationMemberCovers(annotation, component)
 	}
 	if openPatternComponent(component) {
-		return openPatternComponent(annotation)
+		return annotationMemberCovers(annotation, component)
 	}
 	return true
+}
+
+// annotationMemberCovers looks through nullable and union annotations for a
+// member that covers an open component (`mine: ?V := value` with value: V).
+func annotationMemberCovers(annotation, component Type) bool {
+	annotation = normalizeSpecialType(unwrapPatternCoverageAlias(annotation))
+	switch value := annotation.(type) {
+	case NullableType:
+		return annotationMemberCovers(value.Inner, component)
+	case UnionLiteralType:
+		for _, member := range value.Members {
+			if annotationMemberCovers(member, component) {
+				return true
+			}
+		}
+		return false
+	case UnionType:
+		for _, member := range value.Variants {
+			if annotationMemberCovers(member, component) {
+				return true
+			}
+		}
+		return false
+	}
+	if _, isParameter := component.(TypeParameterType); isParameter {
+		return sameType(annotation, component)
+	}
+	return openPatternComponent(annotation)
 }
 
 func arrayLikeComponent(typ Type) bool {

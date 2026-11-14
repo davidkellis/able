@@ -179,7 +179,7 @@ func (i *Interpreter) evaluateDynamicDefinition(pkgName, source string) runtime.
 	i.ensureDynamicPackage(pkgName)
 	mod, err := parseDynamicModule(source)
 	if err != nil {
-		return runtime.ErrorValue{Message: fmt.Sprintf("dyn.def parse error: %s", err.Error())}
+		return i.dynamicDefinitionParseError(source, err)
 	}
 	baseParts := strings.Split(pkgName, ".")
 	var targetParts []string
@@ -408,6 +408,19 @@ func lastNonWhitespaceByte(source []byte) uint {
 		idx = 0
 	}
 	return uint(idx)
+}
+
+// dynamicDefinitionParseError reports a dyn.def syntax error as a ParseError,
+// as dyn.eval does, so callers can match it and read its span.
+func (i *Interpreter) dynamicDefinitionParseError(source string, err error) runtime.Value {
+	tree, root, treeErr := parseDynamicTree([]byte(source))
+	if tree != nil {
+		defer tree.Close()
+	}
+	if treeErr == nil && root != nil && root.HasError() {
+		return i.makeParseErrorValue(parseErrorInfoFromTree(root, []byte(source)))
+	}
+	return i.makeParseErrorValue(parseErrorInfo{message: fmt.Sprintf("parse error: %s", err.Error())})
 }
 
 func (i *Interpreter) makeParseErrorValue(info parseErrorInfo) runtime.Value {

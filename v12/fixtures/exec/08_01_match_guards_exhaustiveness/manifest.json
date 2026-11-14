@@ -1,9 +1,11 @@
 {
-  "description": "match guards fall through and require exhaustive coverage",
+  "description": "match guards fall through; in dynamic code a match no clause accepts raises at run time",
   "expect": {
-    "stdout": ["guard zero"],
+    "stdout": [
+      "guard zero"
+    ],
     "stderr": [
-      "runtime: v12/fixtures/exec/08_01_match_guards_exhaustiveness/main.able:15:3 Non-exhaustive match"
+      "dyn.eval error: Non-exhaustive match"
     ],
     "exit": 1
   }

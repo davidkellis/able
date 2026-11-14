@@ -177,15 +177,22 @@ func (i *Interpreter) evaluateBlockWithTail(block *ast.BlockExpression, env *run
 }
 
 func (i *Interpreter) evaluateWhileLoop(loop *ast.WhileLoop, env *runtime.Environment) (runtime.Value, error) {
+	// A condition that declares names binds them afresh on each iteration,
+	// visible to the body only (spec 8.2.1).
+	conditionBinds := expressionNeedsCurrentScopeBinding(loop.Condition)
 	for {
-		cond, err := i.evaluateTruthOperand(loop.Condition, env)
+		iterationEnv := env
+		if conditionBinds {
+			iterationEnv = runtime.NewEnvironment(env)
+		}
+		cond, err := i.evaluateTruthOperand(loop.Condition, iterationEnv)
 		if err != nil {
 			return nil, err
 		}
 		if !i.isTruthy(cond) {
 			return runtime.VoidValue{}, nil
 		}
-		if _, err := i.evaluateBlock(loop.Body, env); err != nil {
+		if _, err := i.evaluateBlock(loop.Body, iterationEnv); err != nil {
 			switch sig := err.(type) {
 			case breakSignal:
 				if sig.label != "" {

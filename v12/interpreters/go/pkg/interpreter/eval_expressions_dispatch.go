@@ -327,6 +327,9 @@ func (i *Interpreter) evaluateMatchExpression(expr *ast.MatchExpression, env *ru
 		i.releaseTransientClauseMatch(transientEnv, transientBindings)
 		return result, err
 	}
+	if expr.Optional {
+		return runtime.NilValue{}, nil // `match?`
+	}
 	return nil, fmt.Errorf("Non-exhaustive match")
 }
 

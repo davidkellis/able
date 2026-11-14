@@ -64,6 +64,7 @@ func TestRefutableAssignmentRetainsDeclaredDestination(t *testing.T) {
 	env.Define("value", UnionLiteralType{Members: []Type{IntegerType{Suffix: "i32"}, PrimitiveType{Kind: PrimitiveString}}})
 	for _, annotation := range []string{"i64", "i32"} {
 		expression := ast.AssignOp(ast.AssignmentAssign, ast.TypedP(ast.ID("x"), ast.Ty(annotation)), ast.ID("value"))
+		checker.markConditionAssignment(expression) // refutable only as a condition (spec 5.2)
 		diagnostics, got := checker.checkExpression(env, expression)
 		want := AppliedType{Base: StructType{StructName: "Result"}, Arguments: []Type{IntegerType{Suffix: "i64"}}}
 		if len(diagnostics) != 0 || !exactTypeEquivalent(got, want) {
@@ -102,6 +103,7 @@ func TestRefutableAssignmentCoversAllSourceAlternatives(t *testing.T) {
 		env.Define("x", IntegerType{Suffix: "i64"})
 		env.Define("value", source)
 		expression := ast.AssignOp(ast.AssignmentAssign, ast.TypedP(ast.ID("x"), ast.Ty("i64")), ast.ID("value"))
+		checker.markConditionAssignment(expression) // refutable only as a condition (spec 5.2)
 		diagnostics, got := checker.checkExpression(env, expression)
 		want := AppliedType{Base: StructType{StructName: "Result"}, Arguments: []Type{IntegerType{Suffix: "i64"}}}
 		if len(diagnostics) != 0 || !exactTypeEquivalent(got, want) {

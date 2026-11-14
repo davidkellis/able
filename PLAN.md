@@ -407,10 +407,24 @@ Remaining Graal gaps:
   a comparison (`e == List.new()`).
 
 Explicit narrowing (spec 7e10ae6c, design v12/design/explicit-narrowing*.md):
-stage 1 (impossible and unreachable clauses, fixed binding types) is in the
-checker; next: `as` narrowing, then `as?`/`match?`/declaration `else`
-(grammar, AST, all implementations), then refutable-pattern positions,
-condition scoping and exhaustive `match`. Gaps found on the way:
+implemented in the checker, both Go runtimes and Graal (2026-11-14):
+impossible and unreachable clauses, fixed binding types, `as` narrowing,
+`as?`, `match?`, declaration `else`, refutable patterns only in
+match/rescue/conditions/`else`, irrefutable `for` patterns, exhaustive
+`match` and condition scoping. Fixtures that tested the old run-time
+failures now run their programs as dynamic code or expect diagnostics.
+Notes and gaps:
+- Condition scoping is done by the parser: an if/elsif/while whose condition
+  declares or assigns is wrapped in a block, and each binding condition of an
+  if chain starts a nested block holding the rest of the chain. The checker
+  limits a condition's names to its own branch; at run time an earlier
+  condition's names stay visible in later branches, which only unchecked
+  dynamic code can observe.
+- Coverage proofs follow 8.1.2 exactly, so literal patterns never cover:
+  `b match { case true => ..., case false => ... }` needs `case _`. Proposal
+  for the user: let `true` and `false` together cover `bool`.
+- A generic struct applied to a union (`DivMod (i8 | i64)`) is one
+  component; `case v: DivMod i8, case v: DivMod i64` does not cover it.
 - `void` is parsed as an empty block, which the checker types as unknown, so
   void-typed bindings are not checked.
 - A union of two function types does not work at run time in the Go
@@ -426,10 +440,9 @@ condition scoping and exhaustive `match`. Gaps found on the way:
   read before the write that fixes a literal binding's type is typed i32 by
   the checker at that read (`n := 0; before := n; n = 7_i64`); runtimes give
   the value at that point, so this only matters if code observes the width.
-- Checker: an unknown type name in a body annotation is accepted silently
-  (`y: nosuch := 1`, `P { x: nosuch } = ...`): resolveTypeReference turns
-  it into StructType{nosuch}. Free names in signatures and struct fields are
-  inferred generic parameters (7.1.5), so only body positions should report.
+- Checker (done 2026-11-14): an unknown type name in a body annotation (a
+  binding, pattern, struct pattern field or cast type) is reported; free names
+  in signatures and struct fields remain inferred generic parameters (7.1.5).
 - Checker: typeAssignable lets ?T stand for T (`NullableType` source checks
   its inner type), so a nullable value passes where a non-nullable one is
   required. Casts no longer rely on it (`?i32 as i64` is rejected; `?i32 as

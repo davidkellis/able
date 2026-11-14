@@ -1,11 +1,9 @@
 {
-  "description": "for-loop pattern mismatches yield error values",
+  "description": "a for-loop pattern that does not match every element is a compile-time error (spec 8.2.2)",
   "expect": {
-    "stdout": [
-      "sum 0",
-      "error",
-      "done"
-    ],
-    "exit": 0
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_01_compiler_for_loop_pattern_mismatch/main.able:9:7 typechecker: a for-loop pattern must match every element of type Array i32; test elements in the body (spec 8.2.2)",
+      "typechecker: v12/fixtures/exec/06_01_compiler_for_loop_pattern_mismatch/main.able:14:9 typechecker: a for-loop pattern must match every element of type Array i32; test elements in the body (spec 8.2.2)"
+    ]
   }
 }

@@ -1,0 +1,15 @@
+{
+  "description": "match? yields nil when no clause matches (spec 8.1.2); a declaration else binds on a match and otherwise runs a block that exits (spec 5.4)",
+  "expect": {
+    "stdout": [
+      "red",
+      "none",
+      "7",
+      "-1",
+      "hi",
+      "not text",
+      "12"
+    ],
+    "exit": 0
+  }
+}

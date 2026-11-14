@@ -30,6 +30,11 @@ func statementLocalBindingCapacity(stmt ast.Statement) int {
 		return namedBindingCapacity(n.ID)
 	case *ast.InterfaceDefinition:
 		return namedBindingCapacity(n.ID)
+	case *ast.WhileLoop:
+		return expressionCurrentScopeBindingCapacity(n.Condition)
+	case ast.Expression:
+		// A declaration in an if/elsif condition binds in this block.
+		return expressionCurrentScopeBindingCapacity(n)
 	default:
 		return 0
 	}

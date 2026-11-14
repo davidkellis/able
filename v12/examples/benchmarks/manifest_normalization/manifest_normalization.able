@@ -36,8 +36,7 @@ fn manifest_error(code: i32) -> Error {
 
 fn parse_manifest(line: String) -> Result ManifestRecord {
   fields := line.split("|")
-  if fields.len() != 5 { return manifest_error(1) }
-  [service: String, environment: String, region: String, owner: String, label: String] := fields
+  [service: String, environment: String, region: String, owner: String, label: String] := fields else { return manifest_error(1) }
   if service.len_bytes() == 0 { return manifest_error(2) }
   if environment != "prod" && environment != "stage" && environment != "dev" {
     return manifest_error(3)

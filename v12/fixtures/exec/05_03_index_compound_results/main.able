@@ -39,7 +39,8 @@ fn report(prefix: i32, result: !Value) -> void {
   print(prefix)
   result match {
     case value: Value => print(value.number)
-    case failure: Failure => { print(failure.code); failure.code += 1 }
+    case failure: Failure => { print(failure.code); failure.code += 1 },
+    case e: Error => print(e.message())
   }
 }
 fn main() {

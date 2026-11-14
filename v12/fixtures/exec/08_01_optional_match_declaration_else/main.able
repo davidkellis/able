@@ -1,0 +1,46 @@
+## Spec 8.1.2: `match?` need not be exhaustive and yields nil when no clause
+## matches. Spec 5.4: `pattern := value else { block }` binds when the value
+## matches and otherwise runs the block, which must not complete normally.
+struct Red
+struct Green
+struct Blue
+union Color = Red | Green | Blue
+
+fn warm(c: Color) -> ?String {
+  c match? {
+    case Red => "red",
+    case Green => "green"
+  }
+}
+
+fn show(v: ?String) -> String {
+  v match {
+    case s: String => s,
+    case nil => "none"
+  }
+}
+
+fn sum_pair(parts: Array i32) -> i32 {
+  [a, b] := parts else { return -1 }
+  a + b
+}
+
+fn first_text(v: i32 | String) -> String {
+  s: String := v else { return "not text" }
+  s
+}
+
+fn main() -> void {
+  print(show(warm(Red)))
+  print(show(warm(Blue)))
+  print(sum_pair([3, 4]))
+  print(sum_pair([1, 2, 3]))
+  print(first_text("hi"))
+  print(first_text(5))
+  total := 0
+  for pair in [[1, 2], [3], [4, 5]] {
+    [x, y] := pair else { continue }
+    total = total + x + y
+  }
+  print(total)
+}

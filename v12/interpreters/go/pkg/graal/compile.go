@@ -224,6 +224,7 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	if err := checkSourceImports(module); err != nil {
 		return nil, fmt.Errorf("%s: %w", filename, err)
 	}
+	desugarOptionalMatches(module)
 	resetCompileState()
 	scopedProgram = &scopedProgramSource{Version: 1, Entry: filename, Single: true, Dynamic: runtimeSourceFlag(dynamicSource), Context: captureScopedCompilerContext(),
 		Modules: []scopedModuleSource{{Name: filename, Files: []scopedSourceFile{{Path: filename, Source: string(source)}}}}}

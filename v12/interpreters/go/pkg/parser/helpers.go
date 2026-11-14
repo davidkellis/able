@@ -12,8 +12,9 @@ import (
 // parseContext carries immutable parser state (the module source bytes) so
 // helpers can share the same view of the file without threading arguments everywhere.
 type parseContext struct {
-	source      []byte
-	structKinds map[string]ast.StructKind
+	source       []byte
+	structKinds  map[string]ast.StructKind
+	elseBindings int // temporaries of desugared declaration `else`
 }
 
 func newParseContext(source []byte) *parseContext {
@@ -267,4 +268,18 @@ func isIgnorableNode(node *sitter.Node) bool {
 	default:
 		return false
 	}
+}
+
+// conditionBinds reports an if/elsif/while condition that declares or
+// assigns (`if s: String := v { ... }`). The parser wraps such a statement in
+// a block so the names it introduces do not outlive it (spec 8.1.1, 8.2.1);
+// the checker further limits them to the branch they guard.
+func conditionBinds(conditions ...ast.Expression) bool {
+	for _, condition := range conditions {
+		if assignment, ok := condition.(*ast.AssignmentExpression); ok && assignment != nil &&
+			(assignment.Operator == ast.AssignmentDeclare || assignment.Operator == ast.AssignmentAssign) {
+			return true
+		}
+	}
+	return false
 }

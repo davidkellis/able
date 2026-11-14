@@ -283,6 +283,7 @@ func TestStructPatternMatchesUnionVariants(t *testing.T) {
 			}, false, "Rectangle"),
 			ast.ID("w"),
 		),
+		ast.Mc(ast.Wc(), ast.Flt(0.0)), // MoveTo: match must be exhaustive (8.1.2)
 	)
 
 	module := ast.NewModule([]ast.Statement{
@@ -521,6 +522,7 @@ func TestLiteralPatternMatchesSubjectType(t *testing.T) {
 	match := ast.Match(
 		ast.ID("value"),
 		ast.Mc(ast.LitP(ast.Int(42)), ast.Int(1)),
+		ast.Mc(ast.Wc(), ast.Int(0)),
 	)
 	module := ast.NewModule([]ast.Statement{assign, match}, nil, nil)
 	diags, err := checker.CheckModule(module)
@@ -654,7 +656,7 @@ func TestMatchArrayPatternInfersRestType(t *testing.T) {
 		ast.ArrP([]ast.Pattern{ast.ID("head")}, tailID),
 		ast.ID("tail"),
 	)
-	matchExpr := ast.Match(ast.ID("items"), matchClause)
+	matchExpr := ast.Match(ast.ID("items"), matchClause, ast.Mc(ast.Wc(), ast.Int(0)))
 	module := ast.NewModule([]ast.Statement{assign, matchExpr}, nil, nil)
 	diags, err := checker.CheckModule(module)
 	if err != nil {

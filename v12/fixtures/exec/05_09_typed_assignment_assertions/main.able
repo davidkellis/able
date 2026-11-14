@@ -1,52 +1,11 @@
 package exec_05_09_typed_assignment_assertions
 
-union Value = i32 | String
-struct Record { value:i32 }
-interface Readable { fn read(self:Self)->i32 }
-impl Readable for Record {fn read(self:Self)->i32 {self.value}}
-fn event(value:Value)->Value {print("rhs");value}
-fn main() {
-  value:Value:=7
-  number:i32:=value
-  read:=fn()->i32 {number}
-  print(read())
-  value="wrong"
-  result:=(number:i32 = event(value))
-  print(!result)
-  print(read())
-  value=9
-  if number:i32 = event(value) {print(read())} else {print("bad")}
-  result match {case _:Error=>print("mismatch"),case _=>print("bad")}
-  optional:?i32:=11
-  from_optional:i32:=optional
-  print(from_optional)
-  optional=nil
-  print(!(from_optional:i32=optional))
-  print(from_optional)
-  outcome:!i32:=13
-  from_outcome:i32:=outcome
-  print(from_outcome)
-  view:Readable:=Record {value:17}
-  record:Record:=view
-  print(record.value)
-  value=19
-  returned:=(fresh:i32:=value)
-  print(fresh)
-  returned match {case n:i32=>print(n)}
-  loop_assertions()
-}
-
-fn loop_assertions() {
-  first:i32->i32:=fn(unused:i32)->i32 {-100}
-  last:i32->i32:=first
-  index:=0
-  while index < 3 {
-    value:Value:=if index==1 {"wrong"} else {index}
-    number:i32:=value
-    if index==0 {first=fn(unused:i32)->i32 {number}}
-    if index==2 {last=fn(unused:i32)->i32 {number}}
-    index=index+1
-  }
-  print(first(0))
-  print(last(0))
+## Spec 5.2: a typed declaration that narrows (`number: i32 := value` with
+## value: i32 | String) is a compile-time error in checked code. Dynamic code is
+## not checked, so there the declaration asserts the type at run time.
+fn main() -> !void {
+  p := dyn.def_package("typed.assignment.assertions")!
+  p.def("union Value = i32 | String\nstruct Record { value:i32 }\ninterface Readable { fn read(self:Self)->i32 }\nimpl Readable for Record {fn read(self:Self)->i32 {self.value}}\nfn event(value:Value)->Value {print(\"rhs\");value}\nfn fixture_main() {\n  value:Value:=7\n  number:i32:=value\n  read:=fn()->i32 {number}\n  print(read())\n  value=\"wrong\"\n  result:=(number:i32 = event(value))\n  print(!result)\n  print(read())\n  value=9\n  if number:i32 = event(value) {print(read())} else {print(\"bad\")}\n  result match {case _:Error=>print(\"mismatch\"),case _=>print(\"bad\")}\n  optional:?i32:=11\n  from_optional:i32:=optional\n  print(from_optional)\n  optional=nil\n  print(!(from_optional:i32=optional))\n  print(from_optional)\n  outcome:!i32:=13\n  from_outcome:i32:=outcome\n  print(from_outcome)\n  view:Readable:=Record {value:17}\n  record:Record:=view\n  print(record.value)\n  value=19\n  returned:=(fresh:i32:=value)\n  print(fresh)\n  returned match {case n:i32=>print(n)}\n  loop_assertions()\n}\n\nfn loop_assertions() {\n  first:i32->i32:=fn(unused:i32)->i32 {-100}\n  last:i32->i32:=first\n  index:=0\n  while index < 3 {\n    value:Value:=if index==1 {\"wrong\"} else {index}\n    number:i32:=value\n    if index==0 {first=fn(unused:i32)->i32 {number}}\n    if index==2 {last=fn(unused:i32)->i32 {number}}\n    index=index+1\n  }\n  print(first(0))\n  print(last(0))\n}")!
+  p.eval("fixture_main()")!
+  void
 }

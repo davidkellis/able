@@ -1,9 +1,8 @@
 {
-  "description": "non-exhaustive match over union raises an error",
+  "description": "a match that misses a union member is a compile-time error",
   "expect": {
-    "stderr": [
-      "runtime: v12/fixtures/exec/04_06_04_union_guarded_match_exhaustive_diag/main.able:11:3 Non-exhaustive match"
-    ],
-    "exit": 1
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/04_06_04_union_guarded_match_exhaustive_diag/main.able:12:3 typechecker: non-exhaustive match: no clause covers every value of Beta; add those cases or `case _ =>`, or use `match?` (spec 8.1.2)"
+    ]
   }
 }

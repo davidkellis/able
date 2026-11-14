@@ -186,6 +186,9 @@ func (vm *bytecodeVM) runMatchExpression(expr *ast.MatchExpression, subject runt
 		vm.interp.releaseTransientClauseMatch(transientEnv, transientBindings)
 		return result, err
 	}
+	if expr.Optional {
+		return runtime.NilValue{}, nil // `match?`
+	}
 	return nil, fmt.Errorf("Non-exhaustive match")
 }
 
@@ -347,4 +350,30 @@ func (vm *bytecodeVM) runAwaitExpression(expr *ast.AwaitExpression, iterable run
 		payload.setAwaitBlocked(false)
 		state.markWakePending()
 	}
+}
+
+// execMatchNoClause ends a match no clause selected: `match?` yields nil,
+// `match` raises.
+func (vm *bytecodeVM) execMatchNoClause(instr *bytecodeInstruction) error {
+	if match, ok := instr.node.(*ast.MatchExpression); ok && match.Optional {
+		vm.appendStackValue(runtime.NilValue{})
+		vm.ip++
+		return nil
+	}
+	err := fmt.Errorf("Non-exhaustive match")
+	if instr.node != nil {
+		err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+	}
+	return err
+}
+
+// execStringInterpolationOpcode reports a loop signal raised while
+// interpolating, and other errors with their source context.
+func (vm *bytecodeVM) execStringInterpolationOpcode(instr *bytecodeInstruction) (bool, error) {
+	err := vm.execStringInterpolation(instr)
+	if err == nil || instr.node == nil {
+		return false, err
+	}
+	err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+	return vm.handleLoopSignal(err), err
 }

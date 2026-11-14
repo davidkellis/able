@@ -293,16 +293,10 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 				return nil, err
 			}
 		case bytecodeOpStringInterpolation:
-			{
-				if err := vm.execStringInterpolation(instr); err != nil {
-					if instr.node != nil {
-						err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
-						if vm.handleLoopSignal(err) {
-							continue
-						}
-					}
-					return nil, err
-				}
+			if signal, err := vm.execStringInterpolationOpcode(instr); signal {
+				continue
+			} else if err != nil {
+				return nil, err
 			}
 		case bytecodeOpGenericLiteral:
 			value, err := vm.interp.genericLiteralInstructionValue(instr.node, vm.env)
@@ -872,14 +866,12 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 				return nil, err
 			}
 		case bytecodeOpMatchNoClause:
-			err := fmt.Errorf("Non-exhaustive match")
-			if instr.node != nil {
-				err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+			if err := vm.execMatchNoClause(instr); err != nil {
 				if vm.handleLoopSignal(err) {
 					continue
 				}
+				return nil, err
 			}
-			return nil, err
 		case bytecodeOpLoopEnter:
 			if handled, err := vm.execLoopEnterOpcode(&program, &instructions, &validatedIntConsts, &slotConstIntImmTable, instr); err != nil {
 				return nil, err

@@ -6,7 +6,7 @@ struct Point { x: i32, y: i32 }
 
 fn main() -> void {
   data := [10, 20, 30, 40]
-  [first, second, ...tail] := data
+  [first, second, ...tail] := data else { return }
 
   print(`first ${first}`)
   print(`second ${second}`)
@@ -22,7 +22,7 @@ fn main() -> void {
     Point { x::x1, y::y1 },
     Point { x::x2, y::y2 },
     ...rest
-  ] := points
+  ] := points else { return }
 
   print(`p1 ${x1},${y1}`)
   print(`p2 ${x2},${y2}`)

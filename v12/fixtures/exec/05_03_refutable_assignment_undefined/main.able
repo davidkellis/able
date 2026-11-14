@@ -1,8 +1,11 @@
 package refutable_assignment_undefined
 
-fn main() {
-  existing := 83
-  print(!([existing, fresh] := [89]))
-  print(existing)
-  print(fresh)
+## Spec 5.2: a refutable declaration outside a condition or `else` is a
+## compile-time error in checked code. Dynamic code is not checked, so there a
+## failed match evaluates to an Error and changes no binding.
+fn main() -> !void {
+  p := dyn.def_package("refutable_assignment_undefined.dynamic")!
+  p.def("fn fixture_main() {\n  existing := 83\n  print(!([existing, fresh] := [89]))\n  print(existing)\n  print(fresh)\n}")!
+  p.eval("fixture_main()")!
+  void
 }

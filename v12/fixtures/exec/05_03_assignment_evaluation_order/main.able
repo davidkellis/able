@@ -11,13 +11,13 @@ fn next_pair(counter: Counter) -> Array i32 {
 
 fn main() -> void {
   counter := Counter { value: 0 }
-  [a, b] := next_pair(counter)
+  [a, b] := next_pair(counter) else { return }
   print(`counter ${counter.value}`)
   print(`pair ${a}+${b}`)
 
   a = 0
   b = 0
-  [a, b] = next_pair(counter)
+  [a, b] = next_pair(counter) else { return }
   print(`counter2 ${counter.value}`)
   print(`pair2 ${a}+${b}`)
 

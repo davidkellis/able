@@ -322,7 +322,20 @@ func (g *gen) emitDestructure(expr *ast.AssignmentExpression, asValue bool) erro
 		if err := g.coerce(assigned.typ, result, expr); err != nil {
 			return err
 		}
+		matched := append([]vinfo(nil), g.a.stack...)
 		g.a.gotoLabel(done)
+		if g.checkedPatternAssignment(expr) {
+			// The declaration `else` already matched (spec 5.4).
+			g.a.setStack(prefix)
+			g.a.label(miss)
+			emitStateThrow(g.a, "declaration else: pattern failed after its check")
+			g.a.setStack(matched)
+			g.a.label(done)
+			if !asValue {
+				g.discard(result)
+			}
+			return nil
+		}
 	}
 	g.a.setStack(prefix)
 	g.a.label(miss)

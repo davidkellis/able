@@ -1,19 +1,11 @@
 package exec_08_01_match_guards_exhaustiveness
 
-## Semantics: guards are evaluated in order, default arms catch guard fallthrough,
-## and missing coverage raises a non-exhaustive match error.
-
-fn main() -> void {
-  value := 0
-  label := value match {
-    case v if v > 0 => "positive",
-    case v if v < 0 => "negative",
-    case _ => "zero"
-  }
-  print(`guard ${label}`)
-
-  (-1) match {
-    case v if v > 0 => print("pos"),
-    case v if v == 0 => print("zero")
-  }
+## Spec 8.1.2: a match that does not cover every value is a compile-time error
+## in checked code. Dynamic code is not checked, so there a match that no clause
+## accepts raises a non-exhaustive match error at run time.
+fn main() -> !void {
+  p := dyn.def_package("match.guards.exhaustiveness")!
+  p.def("## Semantics: guards are evaluated in order, default arms catch guard fallthrough,\n## and missing coverage raises a non-exhaustive match error.\n\nfn fixture_main() -> void {\n  value := 0\n  label := value match {\n    case v if v > 0 => \"positive\",\n    case v if v < 0 => \"negative\",\n    case _ => \"zero\"\n  }\n  print(`guard ${label}`)\n\n  (-1) match {\n    case v if v > 0 => print(\"pos\"),\n    case v if v == 0 => print(\"zero\")\n  }\n}")!
+  p.eval("fixture_main()")!
+  void
 }

@@ -15,11 +15,17 @@ func (c *Checker) checkMatchExpression(env *Environment, expr *ast.MatchExpressi
 	branches := make([]ast.Expression, 0, len(expr.Clauses))
 	remaining, knownAlternatives := c.patternCoverageComponents(subjectType)
 	reach := c.newClauseReachability(subjectType)
+	clauseProblems := false
 	for _, clause := range expr.Clauses {
 		if clause == nil {
 			continue
 		}
-		diags = append(diags, c.checkClauseReachability(env, reach, clause)...)
+		reachDiags := c.checkClauseReachability(env, reach, clause)
+		if expr.DeclarationElse && len(reachDiags) != 0 && clause == expr.Clauses[len(expr.Clauses)-1] {
+			reachDiags = []Diagnostic{{Message: "typechecker: the else block can never run: the pattern matches every value (spec 5.4)", Node: expr}}
+		}
+		diags = append(diags, reachDiags...)
+		clauseProblems = clauseProblems || len(reachDiags) != 0
 		clauseEnv := env.Extend()
 		patternSubject := subjectType
 		if knownAlternatives && len(remaining) == 1 && c.patternUniversallyIrrefutable(env, clause.Pattern) {
@@ -59,6 +65,21 @@ func (c *Checker) checkMatchExpression(env *Environment, expr *ast.MatchExpressi
 		}
 	}
 
+	if !clauseProblems { // an impossible or unreachable clause is reported already
+		diags = append(diags, c.nonExhaustiveMatchDiagnostic(env, expr, subjectType, reach)...)
+	}
+	if expr.Optional { // `match?` evaluates to nil when no clause matches
+		branchTypes = append(branchTypes, PrimitiveType{Kind: PrimitiveNil})
+		branches = append(branches, nil)
+	}
+	if expr.DeclarationElse && len(expr.Clauses) != 0 {
+		if block := expr.Clauses[len(expr.Clauses)-1]; block != nil && !blockExits(block.Body) {
+			diags = append(diags, Diagnostic{
+				Message: "typechecker: an else block must not complete normally: end every path with return, raise, rethrow, break or continue (spec 5.4)",
+				Node:    expr,
+			})
+		}
+	}
 	branchTypes, adoptDiags := c.adoptBranchSiblings(branches, branchTypes)
 	diags = append(diags, adoptDiags...)
 	resultType := mergeBranchTypes(branchTypes)

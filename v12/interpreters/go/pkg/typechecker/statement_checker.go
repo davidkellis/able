@@ -115,6 +115,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		if typ == nil {
 			typ = UnknownType{}
 		}
+		diags = append(diags, c.refutableDeclarationDiagnostics(env, s, typ)...)
 		adoptedLiteral := false
 		if ident, ok := s.Left.(*ast.Identifier); ok && reassignsExistingIdentifier && s.Operator == ast.AssignmentAssign {
 			// The value may have fixed a pending literal binding (`n = do { n = 7_i64; 2 }`).

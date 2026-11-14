@@ -11,7 +11,8 @@ fn check_array_helpers() -> !void {
 
   arr.set(0, 5) match {
     case void => print(`set ${arr[0]!}`),
-    case _: IndexError => print("set error")
+    case _: IndexError => print("set error"),
+    case e: Error => print(`other ${e.message()}`)
   }
 
   arr.push(3)
@@ -30,7 +31,8 @@ fn check_array_helpers() -> !void {
 
   arr.set(99, 10) match {
     case _: IndexError => print("set error"),
-    case void => print("set ok")
+    case void => print("set ok"),
+    case e: Error => print(`other ${e.message()}`)
   }
 
   arr.clear()

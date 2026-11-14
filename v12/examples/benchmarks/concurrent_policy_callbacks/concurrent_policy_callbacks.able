@@ -161,9 +161,19 @@ fn parse_i64(text: String) -> i64 {
   if negative { -value } else { value }
 }
 
+## Raised for an input line without exactly five fields.
+struct MalformedRecord { line: String }
+
+impl Error for MalformedRecord {
+  fn message(self: Self) -> String { `malformed record: ${self.line}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
 fn parse_record(line: String) -> PolicyRecord {
   fields := line.split("|")
-  [zone: String, category: String, amount: String, risk: String, active: String] := fields
+  [zone: String, category: String, amount: String, risk: String, active: String] := fields else {
+    raise MalformedRecord { line }
+  }
   PolicyRecord {
     zone,
     category,

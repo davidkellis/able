@@ -85,6 +85,8 @@ module.exports = {
   match_expression: $ => seq(
     field("subject", alias($._postfix_expression_without_match, $.postfix_expression)),
     "match",
+    // `match?` (spec 8.1.2) need not be exhaustive and yields nil on no match.
+    optional(alias(token.immediate(prec(1, "?")), $.optional_match)),
     "{",
     repeat($._statement_sep),
     repeat1(seq($.match_clause, repeat($._statement_sep))),
@@ -139,6 +141,8 @@ module.exports = {
         field("operator", $.assignment_operator),
         optional($._line_breaks),
         field("right", $.assignment_expression),
+        // Declaration `else` (spec 5.4): runs when the pattern does not match.
+        optional(seq("else", field("else", $.block))),
       ),
     ),
     $.pipe_expression,

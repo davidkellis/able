@@ -53,8 +53,8 @@ fn main() {
   print(width(captured)); print(width(captured_result))
   print(width(generic<i32>(0_i32, 13_i32))); print(width(generic<i64>(0_i64, 13_i64)))
   original := [13_i32]
-  destructured := ([x] = original)
-  print(width(x)); print(width((destructured!)[0]!))
+  destructured := ([x] = original else { return })
+  print(width(x)); print(width(destructured[0]!))
   floating: f64 := 0.0_f64
   float_result := (floating = 1.25_f32)
   print(float_width(floating)); print(float_width(float_result))

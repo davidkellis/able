@@ -1,7 +1,16 @@
-# Explicit narrowing and impossible patterns (proposal, needs approval)
+# Explicit narrowing and impossible patterns (decided)
 
 Status: decided and written into spec/full_spec_v12.md 2026-11-13 (text in
-explicit-narrowing-spec.md, approved). Not implemented yet.
+explicit-narrowing-spec.md, approved). Implemented 2026-11-14 in the
+checker, both Go runtimes and Graal: impossible patterns and unreachable
+clauses, fixed binding types with run-time conversion (5.1.3), narrowing `as`
+and `as?`, `match?`, declaration `else`, refutable patterns only where
+failure is handled, irrefutable `for` patterns, exhaustive `match`, and
+condition scoping. A declaration `else` is desugared by the parser (`P := do
+{ $else_N := E; $else_N match { case P => void, case _ => B }; $else_N }`,
+flagged PatternChecked/DeclarationElse); condition scoping is also done by
+the parser (a binding condition wraps the rest of its if chain, or its while
+loop, in a block). See PLAN.md for the remaining notes.
 
 Decisions (user, 2026-11-13):
 - Rules A, B, C, D approved; `as?` approved (target may not contain nil).

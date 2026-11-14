@@ -398,10 +398,12 @@ func (i *Interpreter) matchPatternIntoClauseEnv(pattern ast.Pattern, value runti
 				return nil, err
 			}
 		}
-		if p.RestPattern != nil && captureBindings {
+		if p.RestPattern != nil {
+			// A rest accepts any remaining length, whether or not the clause
+			// body reads its bindings.
 			switch rest := p.RestPattern.(type) {
 			case *ast.Identifier:
-				if rest.Name != "" && rest.Name != "_" {
+				if captureBindings && rest.Name != "" && rest.Name != "_" {
 					restElems := append([]runtime.Value(nil), elements[len(p.Elements):]...)
 					restVal := i.newArrayValue(restElems, len(restElems))
 					matchEnv = matchPatternClauseBindingEnv(base, matchEnv, rest.Name, restVal, scopeCapacity)

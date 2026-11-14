@@ -87,6 +87,7 @@ func (c *Checker) bindPattern(env *Environment, target ast.AssignmentTarget, val
 			}
 			expected = c.resolveTypeReference(pat.TypeAnnotation)
 			diags = append(diags, c.concreteStructBoundDiagnostics(pat.TypeAnnotation)...)
+			diags = append(diags, c.unknownTypeNameDiagnostics(env, pat.TypeAnnotation)...)
 		}
 		innerType := valueType
 		if expected != nil && !isUnknownType(expected) {
@@ -288,6 +289,16 @@ func (c *Checker) resolveTypeReferenceWithOptions(expr ast.TypeExpression, skipA
 }
 
 func (c *Checker) bindStructPattern(env *Environment, pat *ast.StructPattern, valueType Type, allowDefine bool, intent *patternIntent) []Diagnostic {
+	var annotationDiags []Diagnostic
+	for _, field := range pat.Fields {
+		if field != nil && field.TypeAnnotation != nil {
+			annotationDiags = append(annotationDiags, c.unknownTypeNameDiagnostics(env, field.TypeAnnotation)...)
+		}
+	}
+	return append(annotationDiags, c.bindStructPatternFields(env, pat, valueType, allowDefine, intent)...)
+}
+
+func (c *Checker) bindStructPatternFields(env *Environment, pat *ast.StructPattern, valueType Type, allowDefine bool, intent *patternIntent) []Diagnostic {
 	var diags []Diagnostic
 	var structInfo StructType
 	hasInfo := false

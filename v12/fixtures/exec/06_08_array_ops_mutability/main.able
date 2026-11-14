@@ -29,7 +29,8 @@ fn check_array_mutability() -> !void {
 
   arr.set(99, 10) match {
     case _: IndexError => print("set error"),
-    case void => print("set ok")
+    case void => print("set ok"),
+    case e: Error => print(`other ${e.message()}`)
   }
 
   assign_result := (arr[99] = 10)
@@ -40,7 +41,8 @@ fn check_array_mutability() -> !void {
 
   arr.set(0, 8) match {
     case void => print(`set ${arr[0]!}`),
-    case _: IndexError => print("set error")
+    case _: IndexError => print("set error"),
+    case e: Error => print(`other ${e.message()}`)
   }
 
   sum := 0

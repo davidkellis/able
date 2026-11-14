@@ -241,6 +241,7 @@ func (c *Checker) checkTypeCastExpression(env *Environment, expr *ast.TypeCastEx
 	valueDiags, valueType := c.checkExpression(env, expr.Expression)
 	diags = append(diags, valueDiags...)
 	targetType := c.resolveTypeReference(expr.TargetType)
+	diags = append(diags, c.unknownTypeNameDiagnostics(env, expr.TargetType)...)
 	c.infer.set(expr, targetType)
 	if isUnknownType(valueType) || isUnknownType(targetType) {
 		return diags, targetType

@@ -15,7 +15,7 @@ fn main() -> void {
   typed_middle: i32 := middle
 
   other: Val := 9
-  other_num: i32 := other
+  other_num: i32 := other else { return }
 
   label := other match {
     case _: String => "string",

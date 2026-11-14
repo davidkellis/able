@@ -245,6 +245,16 @@
     "type": "assignment_expression",
     "named": true,
     "fields": {
+      "else": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          }
+        ]
+      },
       "left": {
         "multiple": false,
         "required": false,
@@ -2047,6 +2057,10 @@
       "types": [
         {
           "type": "match_clause",
+          "named": true
+        },
+        {
+          "type": "optional_match",
           "named": true
         }
       ]
@@ -3956,6 +3970,10 @@
   },
   {
     "type": "optional_cast",
+    "named": true
+  },
+  {
+    "type": "optional_match",
     "named": true
   },
   {

@@ -96,8 +96,7 @@ fn parse_i64(text: String) -> Result i64 {
 
 fn parse_reading(line: String) -> Result SensorReading {
   fields := line.split("|")
-  if fields.len() != 6 { return calibration_error(4) }
-  [sensor: String, kind: String, raw_text: String, offset_text: String, scale_text: String, quality: String] := fields
+  [sensor: String, kind: String, raw_text: String, offset_text: String, scale_text: String, quality: String] := fields else { return calibration_error(4) }
   raw := parse_i64(raw_text) match {
     case value: i64 => value,
     case _: Error => { return calibration_error(5) }

@@ -6,7 +6,7 @@ fn case_if_value(){v:=if true {n:=0;n+=7_i64;n} else {9_i64};print(v);print(widt
 fn case_block_value(){n:=0;v:=do {n+=7_i64;n};print(width(v));print(width(n));return}
 fn case_return(){fn choose(flag:bool){if flag {n:=0;n+=7_i64;return n};1};print(width(choose(true)));print(width(choose(false)));return}
 fn case_rhs_rebind(){v:=if true {n:=0;r:=(n+=do {n=7_i64;2_i64});print(r);n} else {0_i64};print(v);return}
-fn case_match(){v:=true match {case true=>do {n:=0;n+=7_i64;n},case false=>9_i64};print(v);print(width(v));return}
+fn case_match(){v:=true match {case true=>do {n:=0;n+=7_i64;n},case _=>9_i64};print(v);print(width(v));return}
 fn case_nested_if(){for item in 0...2 {if item==1 {n:=0;n+=7_i64;print(n);print(width(n))}};return}
 fn case_empty_loop(){n:=0;for item in 0...0 {n:=0;n+=7_i64;print(n)};print(width(n));return}
 fn case_break_value(){v:=loop {n:=0;n+=7_i64;break n};print(v);print(width(v));return}

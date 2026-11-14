@@ -1,10 +1,8 @@
 {
-  "description": "for-loop typed pattern mismatches yield error values",
+  "description": "a for-loop typed pattern that narrows the element type is a compile-time error (spec 8.2.2)",
   "expect": {
-    "stdout": [
-      "sum 1",
-      "done"
-    ],
-    "exit": 0
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_01_compiler_for_loop_typed_pattern_mismatch/main.able:11:7 typechecker: a for-loop pattern must match every element of type Val; test elements in the body (spec 8.2.2)"
+    ]
   }
 }

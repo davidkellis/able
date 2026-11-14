@@ -30,7 +30,8 @@ fn check_lexical_arrays() -> !void {
 
   arr.set(99, 1) match {
     case _: IndexError => print("set error"),
-    case void => print("set ok")
+    case void => print("set ok"),
+    case e: Error => print(`other ${e.message()}`)
   }
 
   print(`joined ${joined}`)

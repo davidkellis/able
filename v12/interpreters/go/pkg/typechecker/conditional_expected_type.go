@@ -8,12 +8,15 @@ func (c *Checker) checkIfExpressionWithExpectedType(
 	expected Type,
 ) ([]Diagnostic, Type) {
 	var diagnostics []Diagnostic
-	conditionDiagnostics, _ := c.checkExpression(env, expr.IfCondition)
+	// Names a condition introduces are scoped to its branch (spec 8.1.1).
+	ifEnv := env.Extend()
+	c.markConditionAssignment(expr.IfCondition)
+	conditionDiagnostics, _ := c.checkExpression(ifEnv, expr.IfCondition)
 	diagnostics = append(diagnostics, conditionDiagnostics...)
 
 	branchTypes := make([]Type, 0, 2+len(expr.ElseIfClauses))
 	branches := make([]ast.Expression, 0, 2+len(expr.ElseIfClauses))
-	checkBranch := func(branch ast.Expression) {
+	checkBranch := func(env *Environment, branch ast.Expression) {
 		branches = append(branches, branch)
 		if branch == nil {
 			branchTypes = append(branchTypes, UnknownType{})
@@ -30,17 +33,19 @@ func (c *Checker) checkIfExpressionWithExpectedType(
 		branchTypes = append(branchTypes, branchType)
 	}
 
-	checkBranch(expr.IfBody)
+	checkBranch(ifEnv, expr.IfBody)
 	for _, clause := range expr.ElseIfClauses {
 		if clause == nil {
 			continue
 		}
-		clauseDiagnostics, _ := c.checkExpression(env, clause.Condition)
+		clauseEnv := env.Extend()
+		c.markConditionAssignment(clause.Condition)
+		clauseDiagnostics, _ := c.checkExpression(clauseEnv, clause.Condition)
 		diagnostics = append(diagnostics, clauseDiagnostics...)
-		checkBranch(clause.Body)
+		checkBranch(clauseEnv, clause.Body)
 	}
 	if expr.ElseBody != nil {
-		checkBranch(expr.ElseBody)
+		checkBranch(env, expr.ElseBody)
 	} else {
 		branchTypes = append(branchTypes, PrimitiveType{Kind: PrimitiveNil})
 		branches = append(branches, nil)

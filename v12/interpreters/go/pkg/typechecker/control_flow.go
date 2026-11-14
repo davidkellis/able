@@ -12,13 +12,16 @@ func (c *Checker) checkWhileLoop(env *Environment, loop *ast.WhileLoop) ([]Diagn
 	}
 	var diags []Diagnostic
 
-	condDiags, _ := c.checkExpression(env, loop.Condition)
+	// Names a condition introduces are scoped to the loop body (spec 8.2.1).
+	condEnv := env.Extend()
+	c.markConditionAssignment(loop.Condition)
+	condDiags, _ := c.checkExpression(condEnv, loop.Condition)
 	diags = append(diags, condDiags...)
 
 	bodyType := Type(UnknownType{})
 	c.pushLoopContext()
 	if loop.Body != nil {
-		bodyEnv := env.Extend()
+		bodyEnv := condEnv.Extend()
 		bodyDiags, inferred := c.checkExpression(bodyEnv, loop.Body)
 		diags = append(diags, bodyDiags...)
 		bodyType = inferred
@@ -70,7 +73,11 @@ func (c *Checker) checkForLoop(env *Environment, loop *ast.ForLoop) ([]Diagnosti
 	}
 
 	loopEnv := env.Extend()
-	diags = append(diags, c.validateForLoopPattern(loop.Pattern, elementType)...)
+	if patternDiags := c.validateForLoopPattern(loop.Pattern, elementType); len(patternDiags) != 0 {
+		diags = append(diags, patternDiags...)
+	} else {
+		diags = append(diags, c.refutableForPatternDiagnostics(env, loop.Pattern, elementType)...)
+	}
 	if target, ok := loop.Pattern.(ast.AssignmentTarget); ok {
 		diags = append(diags, c.bindPattern(loopEnv, target, elementType, true, nil)...)
 	} else if loop.Pattern != nil {
