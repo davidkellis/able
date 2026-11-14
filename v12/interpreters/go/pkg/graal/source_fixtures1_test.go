@@ -592,7 +592,7 @@ fn main() {
     Point { x::x1, y::y1 },
     Point { x::x2, y::y2 },
     ...rest
-  ] := points
+  ] := points else { return }
   print(x1)
   print(y1)
   print(x2)
@@ -669,7 +669,7 @@ fn main() {
   }
   true match {
     case false => print("no"),
-    case true => print("yes")
+    case _ => print("yes")
   }
 }
 `

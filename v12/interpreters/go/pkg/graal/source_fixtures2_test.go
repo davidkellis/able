@@ -127,7 +127,7 @@ fn person() -> Named { Person { name: "ada" } }
 fn main() {
   Num { value::n: i64 } := Num { value: present() }
   print(n)
-  Hold { item::who: Person } := Hold { item: person() }
+  Hold { item::who: Person } := Hold { item: person() } else { return }
   print(who.name())
 }
 `
@@ -140,7 +140,7 @@ fn green() -> Red | Green { Green }
 fn show(color: Green) -> String { "green" }
 fn main() {
   item := Wrap { color: green() }
-  Wrap { color::spot: Green } := item
+  Wrap { color::spot: Green } := item else { return }
   print(show(spot))
 }
 `
@@ -152,7 +152,7 @@ union Color = Red | Green
 fn green() -> Color { Green }
 fn show(color: Green) -> String { "green" }
 fn main() {
-  [color: Green] := [green()]
+  [color: Green] := [green()] else { return }
   print(show(color))
   if [spot: Red] := [green()] {
     print("bad")
@@ -168,11 +168,11 @@ fn ten() -> i64 { 10 }
 fn twenty() -> i64 { 20 }
 fn main() {
   data := [ten(), twenty()]
-  [first: i64, second: i64] := data
+  [first: i64, second: i64] := data else { return }
   print(first)
   print(second)
   words := ["ada", "grace"]
-  [who: String, other: String] := words
+  [who: String, other: String] := words else { return }
   print(who)
   print(other)
   pair := Pair { "ada", "grace" }
@@ -186,9 +186,9 @@ const structLiteralAssignParitySource = `
 struct Pair { String, String }
 fn main() {
   pair := Pair { "ada", "grace" }
-  Pair { "ada", second } := pair
+  Pair { "ada", second } := pair else { return }
   print(second)
-  Pair { "lin", second } = Pair { "lin", "hope" }
+  Pair { "lin", second } = Pair { "lin", "hope" } else { return }
   print(second)
   if Pair { "nope", other } := pair {
     print(other)
@@ -201,18 +201,18 @@ fn main() {
 const patternMissParitySource = `
 fn hit() -> String {
   words := ["ada", "grace"]
-  ["ada", second] := words
+  ["ada", second] := words else { return "" }
   second
 }
 fn miss() -> String {
   kept := "ada"
-  ["grace", kept] = ["ada", "lin"]
+  ["grace", kept] = ["ada", "lin"] else { return kept }
   kept
 }
 fn missLen() -> String {
   kept := "ada"
   extra := "kept"
-  [kept, extra] = ["only"]
+  [kept, extra] = ["only"] else { return extra }
   extra
 }
 fn main() {
@@ -229,9 +229,9 @@ fn main() {
 const literalAssignParitySource = `
 fn main() {
   words := ["ada", "grace", "lin"]
-  ["ada", second, "lin"] := words
+  ["ada", second, "lin"] := words else { return }
   print(second)
-  ["lin", second] = ["lin", "hope"]
+  ["lin", second] = ["lin", "hope"] else { return }
   print(second)
   if ["nope", other, "lin"] := words {
     print(other)
@@ -239,7 +239,7 @@ fn main() {
     print("error")
   }
   flags := [true, false]
-  [true, flag] := flags
+  [true, flag] := flags else { return }
   print(flag)
 }
 `
@@ -511,15 +511,15 @@ fn nums() -> Array i64 { [ten(), twenty(), thirty(), forty()] }
 fn short() -> Array i64 { [ten(), twenty()] }
 fn main() {
   data := nums()
-  [first, second, ...tail] := data
+  [first, second, ...tail] := data else { return }
   print(first)
   print(second)
   print(tail[0])
   print(tail[1])
-  [a, _, c, d] := data
+  [a, _, c, d] := data else { return }
   print(a + c)
   print(d)
-  [first, second] = short()
+  [first, second] = short() else { return }
   print(first)
   print(second)
   print(tail[0])
@@ -554,8 +554,7 @@ fn read(xs: Array i64) -> i64 {
 }
 fn whole(xs: Array i64) -> i64 {
   xs match {
-    case [...rest] => (rest[0] or { raise "missing rest[0]" }) + (rest[3] or { raise "missing rest[3]" }),
-    case _ => 0
+    case [...rest] => (rest[0] or { raise "missing rest[0]" }) + (rest[3] or { raise "missing rest[3]" })
   }
 }
 fn main() {

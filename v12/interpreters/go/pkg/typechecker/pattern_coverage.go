@@ -107,6 +107,10 @@ func (c *Checker) patternIrrefutableForType(env *Environment, pattern ast.Patter
 		return c.patternIrrefutableForType(env, pat.Pattern, subject)
 	case *ast.StructPattern:
 		return c.structPatternIrrefutableForType(env, pat, subject)
+	case *ast.ArrayPattern:
+		// `[...]` and `[...rest]` match every array (spec 5.2.5).
+		_, isArray := arrayElementType(normalizeSpecialType(unwrapPatternCoverageAlias(subject)))
+		return pat != nil && isArray && len(pat.Elements) == 0 && pat.RestPattern != nil
 	case *ast.LiteralPattern:
 		if pat == nil {
 			return false
