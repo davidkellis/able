@@ -218,8 +218,8 @@ func (c *Checker) arrayPatternIrrefutable(env *Environment, pattern *ast.ArrayPa
 // hold anything; an out-of-range literal is reported by the literal check.
 func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Pattern, value Type, rhs ast.Expression) (Type, bool) {
 	typed, ok := pattern.(*ast.TypedPattern)
-	if !ok || typed == nil || typed.TypeAnnotation == nil || inferredTypeAnnotation(typed.TypeAnnotation) || value == nil || isUnknownType(value) {
-		return nil, false
+	if !ok || typed == nil || typed.TypeAnnotation == nil || inferredTypeAnnotation(typed.TypeAnnotation) || value == nil || isUnknownType(value) || containsUnknownType(value) {
+		return nil, false // a partly inferred value type makes no claim
 	}
 	annotation := c.resolveTypeReference(typed.TypeAnnotation)
 	if annotation == nil || isUnknownType(annotation) {
