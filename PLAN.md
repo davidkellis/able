@@ -483,6 +483,10 @@ wrong and are fixed):
 - A `case nil` pattern against `u8 | IteratorEnd` is accepted by the checker
   and the interpreter (it never matches) but rejected by Graal; the spec does
   not say whether a pattern that can never match is an error.
+- Checker: `buckets: Array (Array char) = Array.with_capacity(rows)` infers
+  the value as `Array Array Unknown char` (a malformed application) instead
+  of `Array (Array char)`; harmless today because partly unknown types are
+  not judged, but generic inference under nested applications is wrong.
 - Kernel types that are loaded but not in scope (`Ordering`, `Less`): the
   checker no longer defines Less/Equal/Greater/Ordering ambiently
   (2026-11-14; spec 6.12.0). A free `Ordering` in a signature is still an
