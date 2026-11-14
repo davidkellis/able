@@ -430,9 +430,10 @@ Notes and gaps:
   component; `case v: DivMod i8, case v: DivMod i64` does not cover it.
 - `void` is parsed as an empty block, which the checker types as unknown, so
   void-typed bindings are not checked.
-- A union of two function types does not work at run time in the Go
-  runtimes (the tree-walker fails the declaration; the bytecode VM matches no
-  clause).
+- A union of two function types (fixed 2026-11-14): the Go runtimes now
+  compare a function's declared primitive parameter and return types with a
+  function type's (fixture 04_06_05_union_function_members); unannotated,
+  generic and nominal positions are still not compared at run time.
 - Spec 5.1.3 in the runtimes (done): the checker records an unannotated
   binding's type where an assigned value's static type differs
   (typechecker.BindingTarget facts), and both Go runtimes convert the value

@@ -1,0 +1,23 @@
+package exec_04_06_05_union_function_members
+
+## Semantics (§4.6, §5.2.7): a union of function types tells its members
+## apart by their parameter and return types, in typed patterns and in a
+## declaration with the union type.
+
+fn pick(flag: bool) -> (i32 -> i32) | (String -> String) {
+  if flag { fn(n: i32) -> i32 { n + 1 } } else { fn(s: String) -> String { `${s}!` } }
+}
+
+fn run(f: (i32 -> i32) | (String -> String)) -> String {
+  f match {
+    case g: (i32 -> i32) => `int ${g(1)}`,
+    case h: (String -> String) => `str ${h("a")}`
+  }
+}
+
+fn main() -> void {
+  print(run(pick(true)))
+  print(run(pick(false)))
+  f: (i32 -> i32) | (String -> String) := fn(n: i32) -> i32 { n * 2 }
+  print(run(f))
+}

@@ -388,7 +388,7 @@ func (i *Interpreter) matchesType(typeExpr ast.TypeExpression, value runtime.Val
 		}
 		return true
 	case *ast.FunctionTypeExpression:
-		return isCallableValue(value)
+		return isCallableValue(value) && i.callableMatchesFunctionType(t, value)
 	case *ast.NullableTypeExpression:
 		if _, ok := value.(runtime.NilValue); ok {
 			return true

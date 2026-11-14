@@ -1,0 +1,11 @@
+{
+  "description": "a union of function types matches each function against its member types",
+  "expect": {
+    "stdout": [
+      "int 2",
+      "str a!",
+      "int 2"
+    ],
+    "exit": 0
+  }
+}
