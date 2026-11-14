@@ -53,6 +53,9 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 			sourceOrigins[node] = path
 		}
 		desugarOptionalMatches(mod.AST)
+		if err := hoistBlockImports(mod.AST); err != nil {
+			return nil, fmt.Errorf("%s: %w", mod.Package, err)
+		}
 		prefix := ""
 		if mod.Package != program.Entry.Package {
 			prefix = "p" + hex.EncodeToString([]byte(mod.Package))

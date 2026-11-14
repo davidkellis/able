@@ -182,9 +182,8 @@ decisions above), 5 are compiler gaps. `ablegraal test` rejects the stdlib
 suite (60 strict diagnostics). No application program has a matched Go
 version yet; the pipe stream is 1.56x.
 
-Sweep 2026-11-14 (5865a3e6 + d0a9bbc3): 575 of 580 run fixtures pass, 4 are
-skipped as statically ill-typed (the run-time check is the interpreters'),
-and only 09_04_method_set_block_imports fails (block imports).
+Sweep 2026-11-14: all 576 run fixtures pass; 4 more are skipped as
+statically ill-typed (the run-time check is the interpreters').
 
 Phase 1 progress (2026-11-10): `TestGraalExecFixtureSweep` (opt-in,
 `ABLE_GRAAL_FIXTURE_SWEEP=1`, runs the built `ablegraal` per fixture) passes
@@ -510,9 +509,12 @@ Phases:
   2026-11-10** in the Go typechecker, both Go runtimes and Graal; see
   `v12/design/method-lookup-and-argument-inference.md` ("Implementation").
   Remaining:
-  1. Graal: function/block-scoped `import` (Go checker and runtimes support
-     it; Graal still reports "unsupported statement"). Fixture:
-     `exec/09_04_method_set_block_imports`.
+  1. Graal: function/block-scoped `import` (done 2026-11-14): each block
+     import moves to the module under fresh names and its names are renamed
+     in the rest of its block. The package's method sets are visible to the
+     whole package on Graal, not just the rest of the block (the checker has
+     already rejected uses outside it; this matters only when two inherent
+     methods compete). A wildcard block import is not supported yet.
   2. Stdlib test suite (`../able-stdlib`, `able test --list tests`): 0
      strict diagnostics (195 before this work).
   3. Follow-ups: define `export` semantics and stop the implementation's
