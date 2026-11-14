@@ -182,8 +182,8 @@ decisions above), 5 are compiler gaps. `ablegraal test` rejects the stdlib
 suite (60 strict diagnostics). No application program has a matched Go
 version yet; the pipe stream is 1.56x.
 
-Sweep 2026-11-14: all 576 run fixtures pass; 4 more are skipped as
-statically ill-typed (the run-time check is the interpreters').
+Sweep 2026-11-14 (776ab4b2): all 579 run fixtures pass; 4 more are skipped
+as statically ill-typed (the run-time check is the interpreters').
 
 Phase 1 progress (2026-11-10): `TestGraalExecFixtureSweep` (opt-in,
 `ABLE_GRAAL_FIXTURE_SWEEP=1`, runs the built `ablegraal` per fixture) passes
