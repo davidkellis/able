@@ -234,6 +234,9 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 }
 
 func (c *Checker) checkTypeCastExpression(env *Environment, expr *ast.TypeCastExpression) ([]Diagnostic, Type) {
+	if expr.Optional {
+		return c.checkOptionalCast(env, expr)
+	}
 	var diags []Diagnostic
 	valueDiags, valueType := c.checkExpression(env, expr.Expression)
 	diags = append(diags, valueDiags...)
@@ -242,7 +245,9 @@ func (c *Checker) checkTypeCastExpression(env *Environment, expr *ast.TypeCastEx
 	if isUnknownType(valueType) || isUnknownType(targetType) {
 		return diags, targetType
 	}
-	if typeAssignable(valueType, targetType) {
+	// typeAssignable lets ?T stand for T; a cast from a nullable source to a
+	// non-nullable target is a narrowing (rule 5), whose member must match.
+	if typeAssignable(valueType, targetType) && !c.nullableToNonNullable(valueType, targetType) {
 		return diags, targetType
 	}
 	if isNumericType(valueType) && isNumericType(targetType) {
@@ -276,6 +281,9 @@ func (c *Checker) checkTypeCastExpression(env *Environment, expr *ast.TypeCastEx
 		if name, ok := structName(targetType); ok && name != "" {
 			return diags, targetType
 		}
+	}
+	if c.castNarrows(valueType, targetType) {
+		return diags, targetType
 	}
 	diags = append(diags, Diagnostic{
 		Message: fmt.Sprintf("typechecker: cannot cast %s to %s", typeName(valueType), typeName(targetType)),

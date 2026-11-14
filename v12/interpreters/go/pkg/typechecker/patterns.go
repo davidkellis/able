@@ -31,13 +31,24 @@ func (c *Checker) bindPattern(env *Environment, target ast.AssignmentTarget, val
 			} else {
 				if _, ok := intent.declarationNames[pat.Name]; ok {
 					env.Define(pat.Name, valueType)
-				} else if _, mismatch := reassignBinding(env, pat.Name, valueType); mismatch != nil && intent.reportMismatch {
-					c.infer.set(pat, valueType)
-					return []Diagnostic{bindingMismatchDiagnostic(pat.Name, valueType, mismatch, pat)}
+				} else {
+					binding, had := env.bindingTypeOf(pat.Name)
+					_, mismatch := reassignBinding(env, pat.Name, valueType)
+					if mismatch != nil && intent.reportMismatch {
+						c.infer.set(pat, valueType)
+						return []Diagnostic{bindingMismatchDiagnostic(pat.Name, valueType, mismatch, pat)}
+					}
+					if had && mismatch == nil {
+						c.recordBindingConversion(pat, valueType, binding)
+					}
 				}
 			}
 		} else {
+			binding, had := env.bindingTypeOf(pat.Name)
 			assigned, mismatch := reassignBinding(env, pat.Name, valueType)
+			if had && assigned && mismatch == nil {
+				c.recordBindingConversion(pat, valueType, binding)
+			}
 			if !assigned && intent != nil && intent.allowFallback {
 				env.Define(pat.Name, valueType)
 			}

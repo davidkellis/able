@@ -1,0 +1,78 @@
+## Spec 5.1.3: an unannotated binding keeps the type it was declared with, so
+## a narrower value assigned to it is converted, as for an annotated binding.
+struct Small { x: i32, y: i32 }
+
+fn width(value: i32 | i64 | nil) -> i32 {
+  value match {
+    case _: i32 => 32,
+    case _: i64 => 64,
+    case nil => 0
+  }
+}
+
+fn read() -> i32 { 7 }
+
+fn direct() -> void {
+  n := 0_i64
+  n = 7_i32
+  print(width(n))
+}
+
+fn from_call() -> void {
+  n := 0_i64
+  n = read()
+  print(width(n))
+}
+
+fn beside_nested_function() -> void {
+  fn local() -> i32 { 7 }
+  n := 0_i64
+  n = local()
+  print(width(n))
+}
+
+fn destructured() -> void {
+  a := 0_i64
+  b := 0_i64
+  [a, b] = [7_i32, 8_i32]
+  print(width(a))
+  print(width(b))
+}
+
+fn struct_destructured() -> void {
+  a := 0_i64
+  b := 0_i64
+  Small { x::a, y::b } = Small { x: 1, y: 2 }
+  print(width(a))
+}
+
+fn nullable() -> void {
+  m := if true { 1_i64 } else { nil }
+  m = 7_i32
+  print(width(m))
+}
+
+fn in_lambda() -> void {
+  n := 0_i64
+  set := fn() -> void { n = 7_i32 }
+  set()
+  print(width(n))
+}
+
+fn literal_binding_fixed_later() -> void {
+  n := 0
+  n = 7_i64
+  n = 3_i32
+  print(width(n))
+}
+
+fn main() -> void {
+  direct()
+  from_call()
+  beside_nested_function()
+  destructured()
+  struct_destructured()
+  nullable()
+  in_lambda()
+  literal_binding_fixed_later()
+}

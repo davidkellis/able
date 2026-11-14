@@ -416,16 +416,25 @@ condition scoping and exhaustive `match`. Gaps found on the way:
 - A union of two function types does not work at run time in the Go
   runtimes (the tree-walker fails the declaration; the bytecode VM matches no
   clause).
-- Spec 5.1.3 in the runtimes: assigning to an unannotated binding must
-  convert the value to the binding's declared type, as for annotated ones
-  (`n := 0_i64; n = 7_i32` stores an i64). Both Go runtimes keep the value's
-  own type (they would need the checker's static type: the initializer's
-  run-time type is not it), and Graal's local versions retype the binding.
-  The cases of 05_03_linear_local_versions that observe this were removed
-  from its static half (explicit_width_rebind, literal_expression,
-  returned_width_rebind, direct_literal, wide_literal_context, block_literal,
-  unsigned_literal, float_integer_literal, rhs_rebind, rhs_rebind_context);
-  restore them with the converted results.
+- Spec 5.1.3 in the runtimes (done): the checker records an unannotated
+  binding's type where an assigned value's static type differs
+  (typechecker.BindingTarget facts), and both Go runtimes convert the value
+  on plain, destructuring and lambda assignment. Graal keeps a binding's
+  numeric type in static code (local versions and shared storage); only a
+  binding declared from an untyped literal takes its first write's width.
+  Dynamic code (runtime-defined source) still retypes. Remaining: a binding
+  read before the write that fixes a literal binding's type is typed i32 by
+  the checker at that read (`n := 0; before := n; n = 7_i64`); runtimes give
+  the value at that point, so this only matters if code observes the width.
+- Checker: an unknown type name in a body annotation is accepted silently
+  (`y: nosuch := 1`, `P { x: nosuch } = ...`): resolveTypeReference turns
+  it into StructType{nosuch}. Free names in signatures and struct fields are
+  inferred generic parameters (7.1.5), so only body positions should report.
+- Checker: typeAssignable lets ?T stand for T (`NullableType` source checks
+  its inner type), so a nullable value passes where a non-nullable one is
+  required. Casts no longer rely on it (`?i32 as i64` is rejected; `?i32 as
+  i32` narrows). Closing it everywhere would need flow narrowing or the
+  condition patterns of 8.1.x in user code: question for the user.
 - Question for the user: any expression coerces to void (spec 4), so a
   statement `write_file(p)` or `arr[i] = v` silently drops its Error.
 

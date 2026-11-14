@@ -1,0 +1,32 @@
+## Spec 6.3.5 C1 rule 5: `as` narrows a union, nullable or interface value to
+## a member, and raises when the value has another type.
+struct Point { x: i32 }
+impl Display for Point { fn to_string(self: Self) -> String { `P${self.x}` } }
+struct Red
+struct Green
+struct Blue
+union Color = Red | Green | Blue
+
+fn text(v: i32 | String) -> String { v as String }
+fn present(v: ?i32) -> i32 { v as i32 }
+fn point(d: Display) -> Point { d as Point }
+fn warm(c: Color) -> Red | Green { c as Red | Green }
+
+fn name(c: Red | Green) -> String {
+  c match {
+    case Red => "red",
+    case Green => "green"
+  }
+}
+
+fn main() -> void {
+  print(text("a"))
+  print(present(5))
+  print(point(Point { x: 4 }).x)
+  print(name(warm(Green)))
+  print(text(3) rescue { case _: Error => "raised" })
+  print(present(nil) rescue { case _: Error => -1 })
+  missing := point("str") rescue { case _: Error => Point { x: -2 } }
+  print(missing.x)
+  print(name(warm(Blue) rescue { case _: Error => Red }))
+}

@@ -6,13 +6,24 @@ func (g *gen) castType(expr *ast.TypeCastExpression) (valType, error) {
 	if expr == nil || expr.TargetType == nil {
 		return valType{}, g.fail(expr, "cast is missing a type")
 	}
-	return g.typeOf(expr.TargetType)
+	target, err := g.typeOf(expr.TargetType)
+	if err != nil || !expr.Optional {
+		return target, err
+	}
+	return outcomeType(kindOption, valueType(target)), nil // `as?`
 }
 
 func (g *gen) emitCast(expr *ast.TypeCastExpression) (valType, error) {
 	target, err := g.castType(expr)
 	if err != nil {
 		return valType{}, err
+	}
+	if planned := g.castMatches[expr]; planned != nil {
+		got, err := g.emitExpr(planned)
+		if err != nil {
+			return valType{}, err
+		}
+		return target, g.coerce(got, target, expr)
 	}
 	var got valType
 	if target.numeric() && !target.character && g.directDynamicResult(expr.Expression) {

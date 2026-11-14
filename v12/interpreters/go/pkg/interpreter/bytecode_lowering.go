@@ -309,7 +309,9 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 		ctx.emit(bytecodeInstruction{op: bytecodeOpStringInterpolation, argCount: len(n.Parts), node: n})
 		return nil
 	case *ast.TypeCastExpression:
-		if lowered, err := bytecodeEmitIntegerDivCast(ctx, i, n); err != nil {
+		if n.Optional {
+			// `as?` takes the general cast, which yields nil on failure.
+		} else if lowered, err := bytecodeEmitIntegerDivCast(ctx, i, n); err != nil {
 			return err
 		} else if lowered {
 			return nil
@@ -496,10 +498,16 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 			return bytecodeUnsupported("assignment expression operator %q target %T", n.Operator, n.Left)
 		}
 		typedPattern, hasTypedStore := typedIdentifierPatternFromTarget(n.Left)
+		convertByName := false // a by-name store must convert to the binding's type itself
 		if !hasTypedStore && n.Operator == ast.AssignmentAssign {
-			if annotation := ctx.assignmentBindingType(name); annotation != nil && !bytecodeAssignmentConversionIsIdentity(ctx, n.Right, annotation) {
+			annotation := ctx.assignmentBindingType(name)
+			if annotation == nil {
+				annotation = i.staticAssignmentDestinationType(n.Left) // an unannotated binding's type (spec 5.1.3)
+			}
+			if annotation != nil && !bytecodeAssignmentConversionIsIdentity(ctx, n.Right, annotation) {
 				typedPattern = ast.TypedP(ast.ID(name), annotation)
 				hasTypedStore = true
+				convertByName = true
 			}
 		}
 		if handled, err := emitGuardedImplicitSlotAssignment(ctx, i, n, name, typedPattern, hasTypedStore); handled || err != nil {
@@ -742,7 +750,11 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 				ctx.emit(instr)
 			} else if emitGuardedImplicitSlotDeclaration(ctx, n, name, typedPattern, hasTypedStore) {
 			} else {
-				if hasTypedStore {
+				if convertByName {
+					guard := ctx.emit(bytecodeInstruction{op: bytecodeOpConvertAssignment, typeExpr: typedPattern.TypeAnnotation, node: n})
+					ctx.emit(bytecodeInstruction{op: bytecodeOpAssignName, name: name, node: n})
+					ctx.patchJump(guard, len(ctx.instructions))
+				} else if hasTypedStore {
 					ctx.emit(bytecodeInstruction{op: bytecodeOpAssignPattern, operator: string(n.Operator), node: n})
 				} else {
 					ctx.emit(bytecodeInstruction{op: bytecodeOpAssignName, name: name, node: n})
@@ -753,7 +765,12 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 			if n.Operator == ast.AssignmentDeclare {
 				op = bytecodeOpDeclareName
 			}
+			guard := -1
+			if convertByName {
+				guard = ctx.emit(bytecodeInstruction{op: bytecodeOpConvertAssignment, typeExpr: typedPattern.TypeAnnotation, node: n})
+			}
 			ctx.emit(bytecodeInstruction{op: op, name: name, node: n})
+			ctx.patchJump(guard, len(ctx.instructions))
 		}
 		return nil
 	case *ast.BlockExpression:

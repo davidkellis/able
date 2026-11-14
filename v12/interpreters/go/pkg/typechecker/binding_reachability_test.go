@@ -3,6 +3,8 @@ package typechecker
 import (
 	"strings"
 	"testing"
+
+	"able/interpreter-go/pkg/parser"
 )
 
 func diagnosticsContain(diags []Diagnostic, text string) bool {
@@ -78,6 +80,46 @@ func TestBindingTypesAreFixed(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			if diags := checkLiteralSource(t, prelude+source); len(diags) != 0 {
 				t.Fatalf("unexpected: %v", diags)
+			}
+		})
+	}
+}
+
+// Spec 5.1.3: the runtimes convert a value assigned to an unannotated binding
+// to the binding's type, from the type the checker records for the target.
+func TestBindingConversionFacts(t *testing.T) {
+	for name, tc := range map[string]struct {
+		source string
+		want   string // the recorded binding type, "" for none
+	}{
+		"narrower_value":   {"fn f() -> void { n := 0_i64; n = 7_i32 }", "i64"},
+		"same_type":        {"fn f() -> void { n := 0_i64; n = 7_i64 }", ""},
+		"literal_adoption": {"fn f() -> void { n := 0; n = 7_i64 }", ""},
+		"nullable_binding": {"fn f(v: ?i64, w: i32) -> void { m := v; m = w }", "i64?"},
+		"destructured":     {"fn f() -> void { a := 0_i64; [a] = [7_i32] }", "i64"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			p, err := parser.NewModuleParser()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer p.Close()
+			module, err := p.ParseModule([]byte(tc.source + "\n"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			checker := New()
+			if diags, err := checker.CheckModule(module); err != nil || len(diags) != 0 {
+				t.Fatalf("check: %v %v", err, diags)
+			}
+			got := ""
+			for node, typ := range checker.Inference() {
+				if _, ok := node.(BindingTarget); ok {
+					got = typeName(typ)
+				}
+			}
+			if got != tc.want {
+				t.Fatalf("binding fact = %q, want %q", got, tc.want)
 			}
 		})
 	}

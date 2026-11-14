@@ -17,6 +17,8 @@ func (i *Interpreter) staticAssignmentDestinationType(target ast.AssignmentTarge
 		node = left
 	case *ast.IndexExpression:
 		node = left
+	case *ast.Identifier:
+		node = typechecker.BindingTarget{Identifier: left}
 	default:
 		return nil
 	}

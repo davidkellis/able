@@ -554,7 +554,9 @@ func decodeExpressionNodes(node map[string]any, typ string) (ast.Node, bool, err
 		if err != nil {
 			return nil, true, err
 		}
-		return ast.NewTypeCastExpression(expr, targetType), true, nil
+		cast := ast.NewTypeCastExpression(expr, targetType)
+		cast.Optional, _ = node["optional"].(bool)
+		return cast, true, nil
 	default:
 		return nil, false, nil
 	}

@@ -39,6 +39,9 @@ func (p *sharedStorageInference) storage(name string, initial valType) (valType,
 			noteNumeric(leaf)
 		}
 	}
+	// Static code keeps a binding's declared numeric type (spec 5.1.3); only a
+	// binding declared from an untyped literal takes a write's width.
+	numericRetype := dynamicCode || p.owner.sharedLiteralDeclaration(name)
 	for _, write := range p.owner.sharedLocals.writes[name] {
 		typ, err := p.writeType(write)
 		if err != nil {
@@ -58,7 +61,7 @@ func (p *sharedStorageInference) storage(name string, initial valType) (valType,
 			for _, before := range initialNumbers {
 				exact = exact || before.same(leaf)
 			}
-			changed = changed || len(initialNumbers) != 0 && !exact
+			changed = changed || numericRetype && len(initialNumbers) != 0 && !exact
 			noteNumeric(leaf)
 		}
 		untyped = untyped || localIntegerLiteralTail(write.assignment.Right)

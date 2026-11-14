@@ -90,7 +90,7 @@ Node definitions:
 | Node | Fields |
 |------|--------|
 | `UnaryExpression` | `operator: enum {- , ! , ~}`, `operand: Expression`
-| `TypeCastExpression` | `expression: Expression`, `target_type: TypeExpression`
+| `TypeCastExpression` | `expression: Expression`, `target_type: TypeExpression`, `optional: bool` (`as?`, omitted when false)
 | `BinaryExpression` | `operator: string`, `left: Expression`, `right: Expression`
 | `FunctionCall` | `callee: Expression`, `arguments: Expression[]`, `type_arguments?: TypeExpression[]`, `is_trailing_lambda: bool`
 | `BlockExpression` | `body: Statement[]`

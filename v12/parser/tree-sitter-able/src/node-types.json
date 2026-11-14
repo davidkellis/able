@@ -514,6 +514,10 @@
       "required": true,
       "types": [
         {
+          "type": "optional_cast",
+          "named": true
+        },
+        {
           "type": "type_expression",
           "named": true
         },
@@ -3948,6 +3952,10 @@
   },
   {
     "type": "numeric_member",
+    "named": true
+  },
+  {
+    "type": "optional_cast",
     "named": true
   },
   {

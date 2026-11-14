@@ -148,7 +148,8 @@ type gen struct {
 	orHandles              map[*ast.OrElseExpression]bool
 	undefinedSlots         map[int]string
 	forLoops               map[*ast.ForLoop]forState
-	handleMatches          map[*ast.MatchExpression]bool // Desugared matches whose subject stays a future handle.
+	castMatches            map[*ast.TypeCastExpression]ast.Expression // narrowing casts (lower_cast_narrowing.go)
+	handleMatches          map[*ast.MatchExpression]bool              // Desugared matches whose subject stays a future handle.
 	whileResults           map[*ast.WhileLoop]binding
 	provenIntegerSteps     map[ast.Node]string
 	openIntegerSteps       map[ast.Node]binding

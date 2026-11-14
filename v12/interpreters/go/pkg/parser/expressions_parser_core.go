@@ -663,16 +663,26 @@ func (ctx *parseContext) parseCastExpression(node *sitter.Node) (ast.Expression,
 		return nil, err
 	}
 	result := baseExpr
+	optional := false
 	for i := uint(1); i < node.NamedChildCount(); i++ {
 		typeNode := node.NamedChild(i)
 		if typeNode == nil {
+			continue
+		}
+		if typeNode.Kind() == "optional_cast" { // `as?` before the next type
+			optional = true
 			continue
 		}
 		targetType := ctx.parseTypeExpression(typeNode)
 		if targetType == nil {
 			return nil, fmt.Errorf("parser: cast expression missing target type")
 		}
-		result = ast.NewTypeCastExpression(result, targetType)
+		if optional {
+			result = ast.NewOptionalTypeCastExpression(result, targetType)
+		} else {
+			result = ast.NewTypeCastExpression(result, targetType)
+		}
+		optional = false
 	}
 	return annotateExpression(result, node), nil
 }

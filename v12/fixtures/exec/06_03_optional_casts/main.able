@@ -1,0 +1,31 @@
+## Spec 6.3.5.1: `v as? T` yields ?T: the value when it has type T, nil
+## otherwise. It composes with `or`, `!` and `!!`.
+struct Point { x: i32 }
+impl Display for Point { fn to_string(self: Self) -> String { `P${self.x}` } }
+
+fn text(v: i32 | String) -> ?String { v as? String }
+fn point(d: Display) -> ?Point { d as? Point }
+fn label(v: i32 | String) -> String { v as? String or { "number" } }
+fn first_text(v: i32 | String) -> ?i32 {
+  s := (v as? String)!
+  if s == "hello" { 5 } else { 0 }
+}
+fn show(v: ?String) -> String {
+  v match {
+    case s: String => s,
+    case nil => "nil"
+  }
+}
+
+fn main() -> void {
+  print(show(text("a")))
+  print(show(text(3)))
+  print(point(Point { x: 4 }) match { case p: Point => p.x, case nil => -1 })
+  print(point("str") match { case p: Point => p.x, case nil => -1 })
+  print(label("b"))
+  print(label(7))
+  print(first_text("hello") match { case n: i32 => n, case nil => -1 })
+  print(first_text(9) match { case n: i32 => n, case nil => -1 })
+  widened := 7_i32 as? i64
+  print(widened match { case n: i64 => n, case nil => -1 })
+}

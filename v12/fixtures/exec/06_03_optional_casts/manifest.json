@@ -1,0 +1,17 @@
+{
+  "description": "as? yields the value when it has the target type and nil otherwise, composing with or and ! (spec 6.3.5.1)",
+  "expect": {
+    "stdout": [
+      "a",
+      "nil",
+      "4",
+      "-1",
+      "b",
+      "number",
+      "5",
+      "-1",
+      "7"
+    ],
+    "exit": 0
+  }
+}

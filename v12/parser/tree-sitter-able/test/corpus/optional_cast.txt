@@ -1,0 +1,90 @@
+==================
+Optional cast and cast to a nullable type
+==================
+
+fn casty() {
+  text := v as? String
+  maybe := v as ?String
+}
+
+---
+
+(source_file
+  (function_definition
+    (identifier)
+    (parameter_list)
+    (block
+      (expression_statement
+        (low_precedence_pipe_expression
+          (assignment_expression
+            (assignment_target
+              (pattern_base
+                (identifier)))
+            (assignment_operator)
+            (assignment_expression
+              (pipe_expression
+                (matchable_expression
+                  (pipe_operand_base
+                    (range_expression
+                      (logical_or_expression
+                        (logical_and_expression
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
+                                (equality_expression
+                                  (comparison_expression
+                                    (shift_expression
+                                      (additive_expression
+                                        (multiplicative_expression
+                                          (cast_expression
+                                            (unary_expression
+                                              (exponent_expression
+                                                (postfix_expression
+                                                  (primary_expression
+                                                    (identifier)))))
+                                            (optional_cast)
+                                            (type_union
+                                              (type_arrow
+                                                (type_suffix
+                                                  (type_prefix
+                                                    (type_atom
+                                                      (type_identifier
+                                                        (qualified_identifier
+                                                          (identifier)))))))))))))))))))))))))))
+      (expression_statement
+        (low_precedence_pipe_expression
+          (assignment_expression
+            (assignment_target
+              (pattern_base
+                (identifier)))
+            (assignment_operator)
+            (assignment_expression
+              (pipe_expression
+                (matchable_expression
+                  (pipe_operand_base
+                    (range_expression
+                      (logical_or_expression
+                        (logical_and_expression
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
+                                (equality_expression
+                                  (comparison_expression
+                                    (shift_expression
+                                      (additive_expression
+                                        (multiplicative_expression
+                                          (cast_expression
+                                            (unary_expression
+                                              (exponent_expression
+                                                (postfix_expression
+                                                  (primary_expression
+                                                    (identifier)))))
+                                            (type_union
+                                              (type_arrow
+                                                (type_suffix
+                                                  (type_prefix
+                                                    (type_prefix
+                                                      (type_atom
+                                                        (type_identifier
+                                                          (qualified_identifier
+                                                            (identifier)))))))))))))))))))))))))))))))

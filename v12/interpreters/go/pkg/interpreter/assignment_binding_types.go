@@ -40,3 +40,45 @@ func (i *Interpreter) rememberPatternBindingTypes(pattern ast.Pattern, env *runt
 		}
 	}
 }
+
+// staticPatternBindingTypes maps each identifier of a destructuring
+// assignment that the checker recorded a binding type for (spec 5.1.3: an
+// unannotated binding keeps its declared type) to that type.
+func (i *Interpreter) staticPatternBindingTypes(pattern ast.Pattern, into map[string]ast.TypeExpression) map[string]ast.TypeExpression {
+	switch p := pattern.(type) {
+	case *ast.Identifier:
+		if p != nil {
+			if expected := i.staticAssignmentDestinationType(p); expected != nil {
+				if into == nil {
+					into = make(map[string]ast.TypeExpression)
+				}
+				into[p.Name] = expected
+			}
+		}
+	case *ast.TypedPattern:
+		if p != nil {
+			into = i.staticPatternBindingTypes(p.Pattern, into)
+		}
+	case *ast.StructPattern:
+		if p != nil {
+			for _, field := range p.Fields {
+				if field != nil {
+					into = i.staticPatternBindingTypes(field.Pattern, into)
+					if field.Binding != nil {
+						into = i.staticPatternBindingTypes(field.Binding, into)
+					}
+				}
+			}
+		}
+	case *ast.ArrayPattern:
+		if p != nil {
+			for _, element := range p.Elements {
+				into = i.staticPatternBindingTypes(element, into)
+			}
+			if p.RestPattern != nil {
+				into = i.staticPatternBindingTypes(p.RestPattern, into)
+			}
+		}
+	}
+	return into
+}

@@ -337,7 +337,10 @@ module.exports = {
     PREC.cast,
     seq(
       $.unary_expression,
-      repeat1(seq("as", optional($._line_breaks), $.type_expression)),
+      // `as?` (spec 6.3.5.1) yields nil instead of raising: a `?` directly
+      // after `as` (`as ?T` casts to a nullable type). The named leaf tells
+      // the parser which operator precedes each target type.
+      repeat1(seq("as", optional(alias(token.immediate(prec(1, "?")), $.optional_cast)), optional($._line_breaks), $.type_expression)),
     ),
   ),
 

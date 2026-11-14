@@ -55,6 +55,30 @@ func (c *Checker) bindingTypeDiagnostics(s *ast.AssignmentExpression, value, bin
 	return nil
 }
 
+// bindingTypeOf returns the type of the binding name resolves to: its
+// declared type, else its current one.
+func (e *Environment) bindingTypeOf(name string) (Type, bool) {
+	existing, ok := e.Lookup(name)
+	if !ok {
+		return nil, false
+	}
+	if declared, ok := e.declaredBindingType(name); ok {
+		return declared, true
+	}
+	return existing, true
+}
+
+// recordBindingConversion records the binding's type for an assignment whose
+// value has another static type (`n := 0_i64; n = 7_i32` stores an i64).
+func (c *Checker) recordBindingConversion(ident *ast.Identifier, value, binding Type) {
+	if ident == nil || value == nil || binding == nil || isUnknownType(value) || isUnknownType(binding) ||
+		containsUnknownType(binding) || typeHasTypeParameter(binding) || isVoidType(binding) ||
+		genericFunctionType(binding) || sameType(value, binding) {
+		return
+	}
+	c.infer.set(BindingTarget{ident}, binding)
+}
+
 func genericFunctionType(typ Type) bool {
 	fn, ok := normalizeSpecialType(typ).(FunctionType)
 	return ok && len(fn.TypeParams) > 0

@@ -100,11 +100,8 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			}
 		} else if s.Operator == ast.AssignmentAssign {
 			if ident, ok := s.Left.(*ast.Identifier); ok && ident.Name != "" {
-				if existing, ok := env.Lookup(ident.Name); ok {
+				if existing, ok := env.bindingTypeOf(ident.Name); ok {
 					expectedType = existing
-					if declared, ok := env.declaredBindingType(ident.Name); ok {
-						expectedType = declared
-					}
 					reassignsExistingIdentifier = true
 				}
 			}
@@ -120,10 +117,17 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		}
 		adoptedLiteral := false
 		if ident, ok := s.Left.(*ast.Identifier); ok && reassignsExistingIdentifier && s.Operator == ast.AssignmentAssign {
+			// The value may have fixed a pending literal binding (`n = do { n = 7_i64; 2 }`).
+			if current, ok := env.bindingTypeOf(ident.Name); ok {
+				expectedType = current
+			}
 			adoptedLiteral = c.adoptLiteralInit(env, ident.Name, typ)
 		}
 		if !adoptedLiteral {
 			diags = append(diags, c.bindingTypeDiagnostics(s, typ, expectedType, reassignsExistingIdentifier)...)
+			if ident, ok := s.Left.(*ast.Identifier); ok && reassignsExistingIdentifier && s.Operator == ast.AssignmentAssign {
+				c.recordBindingConversion(ident, typ, expectedType)
+			}
 		} else {
 			expectedType = typ
 		}

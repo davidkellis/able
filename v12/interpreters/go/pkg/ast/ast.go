@@ -358,10 +358,19 @@ type TypeCastExpression struct {
 
 	Expression Expression     `json:"expression"`
 	TargetType TypeExpression `json:"targetType"`
+	// Optional marks `as?` (spec 6.3.5.1): nil instead of raising.
+	Optional bool `json:"optional,omitempty"`
 }
 
 func NewTypeCastExpression(expression Expression, targetType TypeExpression) *TypeCastExpression {
 	return &TypeCastExpression{nodeImpl: newNodeImpl(NodeTypeCastExpression), Expression: expression, TargetType: targetType}
+}
+
+// NewOptionalTypeCastExpression builds `expression as? targetType`.
+func NewOptionalTypeCastExpression(expression Expression, targetType TypeExpression) *TypeCastExpression {
+	cast := NewTypeCastExpression(expression, targetType)
+	cast.Optional = true
+	return cast
 }
 
 type BinaryExpression struct {

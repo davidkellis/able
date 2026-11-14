@@ -43,15 +43,26 @@ func TestSharedPatternStorage(t *testing.T) {
 					quoted, _ := json.Marshal(body)
 					source = `fn main(){p:=dyn.def_package("shared.patterns")!;p.def(` + string(quoted) + `)!;dynimport shared.patterns.{run};run()}`
 				}
-				if got := runJar(t, graalJava(t), compileJar(t, "shared_pattern.able", source)); got != test.want {
-					t.Fatalf("got %q, want %q", got, test.want)
+				want := test.want
+				if static, ok := staticSharedPatternWants[test.name]; ok && !dynamic {
+					want = static
+				}
+				if got := runJar(t, graalJava(t), compileJar(t, "shared_pattern.able", source)); got != want {
+					t.Fatalf("got %q, want %q", got, want)
 				}
 			})
 		}
 	}
 }
 
+// Static code converts a narrower value to the binding's declared type (spec
+// 5.1.3); dynamic code may retype the binding.
+var staticSharedPatternWants = map[string]string{
+	"option_width": "i64\ni64\n",
+	"union_width":  "i64\ni64\n",
+}
+
 func TestSharedPatternStorageFixture(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
-	runImplementationEntry(t, "../../../../fixtures/exec/05_03_shared_pattern_storage/main.able", "102\ni64\ni32\ni64\ni32\ntrue\nfalse\ntrue\nfalse\ntrue\nfalse\ni32\ni64\nfalse\nfalse\ntrue\ntrue\nfalse\nfalse\ntrue\n11\ni64\n11\ni64\n7\n9\nmiss\n0\ntrue\nfalse\n12\ncaught\ntrue\n2\n7\n-1\n102\nnil\nnow\nn7\nnow\nn7\nnow\nerror\nnow\ni64\ni32\ni64\ni32\nfalse\n11\n12\n11\nfirst\nchanged\nother\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/05_03_shared_pattern_storage/main.able", "102\ni64\ni64\ni64\ni64\ntrue\nfalse\ntrue\nfalse\ntrue\nfalse\ni32\ni64\nfalse\nfalse\ntrue\ntrue\nfalse\nfalse\ntrue\n11\ni64\n11\ni64\n7\n9\nmiss\n0\ntrue\nfalse\n12\ncaught\ntrue\n2\n7\n-1\n102\nnil\nnow\nn7\nnow\nn7\nnow\nerror\nnow\ni64\ni32\ni64\ni32\nfalse\n11\n12\n11\nfirst\nchanged\nother\n")
 }

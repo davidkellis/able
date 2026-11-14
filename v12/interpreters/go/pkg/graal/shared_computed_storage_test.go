@@ -7,6 +7,12 @@ import (
 	"testing"
 )
 
+// Static code converts a narrower value to the binding's declared type (spec
+// 5.1.3); dynamic code may retype the binding.
+var staticSharedComputedWants = map[string]string{
+	"downward_width": "i64\ni64\n",
+}
+
 func TestSharedComputedStorage(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	for _, test := range []struct{ name, source, want string }{
@@ -45,8 +51,12 @@ func TestSharedComputedStorage(t *testing.T) {
 					quoted, _ := json.Marshal(body)
 					source = `fn main(){p:=dyn.def_package("shared.computed")!;p.def(` + string(quoted) + `)!;dynimport shared.computed.{run};run()}`
 				}
-				if got := runJar(t, graalJava(t), compileJar(t, "shared_computed.able", source)); got != test.want {
-					t.Fatalf("got %q, want %q", got, test.want)
+				want := test.want
+				if static, ok := staticSharedComputedWants[test.name]; ok && !dynamic {
+					want = static
+				}
+				if got := runJar(t, graalJava(t), compileJar(t, "shared_computed.able", source)); got != want {
+					t.Fatalf("got %q, want %q", got, want)
 				}
 			})
 		}

@@ -214,12 +214,13 @@ func (i *Interpreter) castValueToTypeRaw(typeExpr ast.TypeExpression, value runt
 func (i *Interpreter) castValueToTypeRawForPackage(typeExpr ast.TypeExpression, value runtime.Value, packageName string) (runtime.Value, error) {
 	value = bytecodeMaterializeRawValue(bytecodeSlotReadValue(value))
 	rawValue := value
+	interfaceWrapped := false
 	switch v := value.(type) {
 	case runtime.InterfaceValue:
-		rawValue = v.Underlying
+		rawValue, interfaceWrapped = v.Underlying, true
 	case *runtime.InterfaceValue:
 		if v != nil {
-			rawValue = v.Underlying
+			rawValue, interfaceWrapped = v.Underlying, true
 		}
 	}
 	rawValue = bytecodeMaterializeRawValue(bytecodeSlotReadValue(rawValue))
@@ -361,6 +362,10 @@ func (i *Interpreter) castValueToTypeRawForPackage(typeExpr ast.TypeExpression, 
 	}
 	if i.matchesType(typeExpr, value) {
 		return value, nil
+	}
+	// Narrowing an interface value to a concrete type (spec 6.3.5 rule 5).
+	if interfaceWrapped && i.matchesType(typeExpr, rawValue) {
+		return rawValue, nil
 	}
 	typeDesc := "<unknown>"
 	if info, ok := i.getTypeInfoForValue(rawValue); ok {

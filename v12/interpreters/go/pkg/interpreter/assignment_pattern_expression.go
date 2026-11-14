@@ -48,6 +48,7 @@ func (i *Interpreter) assignPatternExpression(pattern ast.Pattern, value runtime
 	}
 	// Validate every existing destination before publishing any destructured
 	// binding. The aggregate result remains the original RHS.
+	static := i.staticPatternBindingTypes(pattern, nil)
 	for index := range bindings {
 		binding := &bindings[index]
 		if isDeclaration {
@@ -55,7 +56,12 @@ func (i *Interpreter) assignPatternExpression(pattern ast.Pattern, value runtime
 				continue
 			}
 		}
-		binding.Value, err = i.convertBindingAssignment(binding.Name, binding.Value, env)
+		if expected, ok := static[binding.Name]; ok {
+			binding.Value, err = i.assignmentTypedPatternValue(expected, binding.Value, env)
+		}
+		if err == nil {
+			binding.Value, err = i.convertBindingAssignment(binding.Name, binding.Value, env)
+		}
 		if err != nil {
 			if msg, ok := asPatternMismatch(err); ok {
 				return runtime.ErrorValue{Message: msg}, nil

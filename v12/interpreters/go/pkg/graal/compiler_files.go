@@ -40,6 +40,7 @@ func compileFileUnit(path, contextEntry string, dynamicSource ...bool) ([]byte, 
 		if err := rejectDynamicModuleExterns(path, module); err != nil {
 			return nil, err
 		}
+		defer compilingDynamicCode()()
 	}
 	searchPaths, err := moduleenv.EntrySearchPaths(contextEntry)
 	if err != nil {

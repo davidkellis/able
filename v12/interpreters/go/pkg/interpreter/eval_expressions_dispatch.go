@@ -114,7 +114,11 @@ func (i *Interpreter) evaluateExpression(node ast.Expression, env *runtime.Envir
 			return nil, err
 		}
 		targetType := i.canonicalizeTypeExpressionCached(n.TargetType, env, i.typeExpressionReferencesAliasCached(n.TargetType))
-		return i.castValueToTypeInEnv(targetType, value, env)
+		result, err := i.castValueToTypeInEnv(targetType, value, env)
+		if err != nil && n.Optional {
+			return runtime.NilValue{}, nil // `as?` (spec 6.3.5.1)
+		}
+		return result, err
 	case *ast.StringInterpolation:
 		var builder strings.Builder
 		for _, part := range n.Parts {

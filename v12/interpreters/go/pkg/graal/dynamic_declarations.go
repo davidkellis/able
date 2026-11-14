@@ -363,6 +363,7 @@ func decodeDynamicDeclarations(body []byte) (dynamicDeclarationState, error) {
 }
 
 func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) ([]byte, error) {
+	defer compilingDynamicCode()()
 	source, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err

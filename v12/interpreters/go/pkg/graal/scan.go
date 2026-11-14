@@ -148,7 +148,7 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 		}
 		g.bindings[id.Name] = binding{slot: g.nextSlot, typ: typ}
 		g.nextSlot += typ.slots()
-		g.noteVersionDeclaration(id.Name, g.bindings[id.Name])
+		g.noteVersionDeclaration(id.Name, g.bindings[id.Name], n.Right)
 		g.noteNativeMemberOrigin(g.bindings[id.Name], n.Right)
 		return g.scanExpr(n.Right)
 	case *ast.IfExpression:
@@ -277,6 +277,9 @@ func (g *gen) scanExpr(expr ast.Expression) error {
 	case *ast.MemberAccessExpression:
 		return g.scanExpr(n.Object)
 	case *ast.TypeCastExpression:
+		if planned := g.planNarrowingCast(n); planned != nil {
+			return g.scanExpr(planned)
+		}
 		return g.scanExpr(n.Expression)
 	case *ast.FunctionCall:
 		callee := n.Callee

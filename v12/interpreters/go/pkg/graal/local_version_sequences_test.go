@@ -5,6 +5,15 @@ import (
 	"testing"
 )
 
+// Static code converts a narrower value to the binding's declared type (spec
+// 5.1.3); dynamic code may retype the binding.
+var staticLinearLocalWants = map[string]string{
+	"explicit_width_rebind": "64\n",
+	"literal_expression":    "64\n",
+	"returned_width_rebind": "64\n",
+	"rhs_rebind":            "7\n2\n0\n64\n",
+}
+
 func TestLinearLocalCompoundPromotion(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	const prefix = `fn width(value:i32|i64|i128|f32|f64)->i32 {value match {case _:i32=>32,case _:i64=>64,case _:i128=>128,case _:f32=>132,case _=>164}};struct Parcel {value:i32};interface Add Rhs Result {fn add(self:Self,rhs:Rhs)->Result};impl Add i32 i32 for Parcel {fn add(self:Self,rhs:i32)->i32 {self.value+rhs}};`
@@ -45,8 +54,12 @@ func TestLinearLocalCompoundPromotion(t *testing.T) {
 				if dynamic {
 					source = fmt.Sprintf(`fn main(){p:=dyn.def_package("linear.locals")!;p.def(%q)!;dynimport linear.locals.{run};run()}`, body)
 				}
-				if got := runJar(t, graalJava(t), compileJar(t, "linear_locals.able", source)); got != test.want {
-					t.Fatalf("got %q, want %q", got, test.want)
+				want := test.want
+				if static, ok := staticLinearLocalWants[test.name]; ok && !dynamic {
+					want = static
+				}
+				if got := runJar(t, graalJava(t), compileJar(t, "linear_locals.able", source)); got != want {
+					t.Fatalf("got %q, want %q", got, want)
 				}
 			})
 		}
@@ -55,5 +68,5 @@ func TestLinearLocalCompoundPromotion(t *testing.T) {
 
 func TestLinearLocalVersionsSharedFixture(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
-	runImplementationEntry(t, "../../../../fixtures/exec/05_03_linear_local_versions/main.able", "7\n64\n7\n7\n64\n64\n3.5\n164\n7\n64\n7\n64\n64\n32\n3\nrhs\n7\n64\n7\n64\n2147483648\n64\n32\n64\noverflow\n9\n64\n7\n64\n7\n7\n64\n64\n32\n9\n64\n13\n128\n3.5\n164\n3.75\n164\n7\n64\n7\n64\n64\n32\n3\nrhs\n7\n64\nafter\n7\n64\n32\n32\n32\n2147483648\n64\n-1\n128\n32\n64\n3\nafter\noverflow\n7\n2\n0\n32\n9\n64\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/05_03_linear_local_versions/main.able", "7\n64\n7\n7\n64\n64\n3.5\n164\n7\n64\n7\n64\n64\n32\n3\nrhs\n7\n64\n7\n64\n64\n64\n64\n64\n2147483648\n64\n2147483648\n64\n32\n64\noverflow\n64\n64\n164\n7\n2\n0\n64\n7\n64\n9\n64\n7\n64\n7\n7\n64\n64\n32\n9\n64\n13\n128\n3.5\n164\n3.75\n164\n7\n64\n7\n64\n64\n32\n3\nrhs\n7\n64\nafter\n7\n64\n32\n32\n32\n2147483648\n64\n-1\n128\n32\n64\n3\nafter\noverflow\n7\n2\n0\n32\n9\n64\n")
 }

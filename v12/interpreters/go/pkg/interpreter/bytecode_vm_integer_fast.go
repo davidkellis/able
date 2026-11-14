@@ -73,6 +73,9 @@ func (vm *bytecodeVM) execCastOpcode(instr *bytecodeInstruction) error {
 		}
 	}
 	result, handled, err := vm.tryExecCastFast(val, targetType)
+	if err != nil && castExpr.Optional {
+		result, handled, err = runtime.NilValue{}, true, nil // `as?` (spec 6.3.5.1)
+	}
 	if err != nil {
 		err = vm.interp.attachRuntimeContext(err, castExpr, vm.interp.stateFromEnv(vm.env))
 		if vm.handleLoopSignal(err) {
@@ -82,6 +85,9 @@ func (vm *bytecodeVM) execCastOpcode(instr *bytecodeInstruction) error {
 	}
 	if !handled {
 		result, err = vm.interp.castValueToType(targetType, vm.materializePrimitiveValue(bytecodeMaterializationCandidateStatic, bytecodeMaterializationReasonCast, val))
+		if err != nil && castExpr.Optional {
+			result, err = runtime.NilValue{}, nil
+		}
 		if err != nil {
 			err = vm.interp.attachRuntimeContext(err, castExpr, vm.interp.stateFromEnv(vm.env))
 			if vm.handleLoopSignal(err) {

@@ -60,6 +60,21 @@ func (g *gen) initSharedLocals(fn *ast.FunctionDefinition) {
 	g.sharedLocals = state
 }
 
+// sharedLiteralDeclaration reports a binding declared `name := <untyped numeric literal>`.
+func (g *gen) sharedLiteralDeclaration(name string) bool {
+	if g.sharedLocals == nil {
+		return false
+	}
+	declaration := g.sharedLocals.declarations[name]
+	if declaration == nil {
+		return false
+	}
+	if _, plain := declaration.Left.(*ast.Identifier); !plain {
+		return false
+	}
+	return untypedNumericLiteral(declaration.Right)
+}
+
 func storageNumeric(typ valType) bool {
 	return typ.kind == kindLong || typ.kind == kindWide || typ.kind == kindFloat || typ.kind == kindDouble
 }

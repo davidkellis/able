@@ -1,0 +1,16 @@
+{
+  "description": "as narrows union, nullable, interface and named-union values to a member and raises on another type (spec 6.3.5 C1 rule 5)",
+  "expect": {
+    "stdout": [
+      "a",
+      "5",
+      "4",
+      "green",
+      "raised",
+      "-1",
+      "-2",
+      "red"
+    ],
+    "exit": 0
+  }
+}

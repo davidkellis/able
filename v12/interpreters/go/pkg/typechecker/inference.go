@@ -29,3 +29,9 @@ func (m InferenceMap) Clone() InferenceMap {
 	}
 	return out
 }
+
+// BindingTarget keys the declared type of the binding an assignment's
+// identifier names (spec 5.1.3). It is recorded only where the assigned
+// value's static type differs, so the runtimes convert the value to the
+// binding's type as they do for annotated bindings.
+type BindingTarget struct{ *ast.Identifier }
