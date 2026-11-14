@@ -31,7 +31,7 @@ fn main() -> void {
   opt = 5
   if opt { print("opt2 truthy") } else { print("opt2 falsy") }
 
-  res := err
+  res: DivisionByZeroError | i32 := err
   if res { print("res truthy") } else { print("res falsy") }
   res = 11
   if res { print("res2 truthy") } else { print("res2 falsy") }

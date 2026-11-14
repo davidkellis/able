@@ -9,6 +9,9 @@ type Environment struct {
 	localLambdas   map[string]*localLambdaBinding
 	declaredTypes  map[string]Type
 	typeNamespaces map[string]bool
+	// literalInits holds unannotated bindings declared from an unsuffixed
+	// numeric literal whose type is not yet constrained (spec 6.1.1).
+	literalInits map[string]ast.Expression
 }
 
 type localLambdaBinding struct {

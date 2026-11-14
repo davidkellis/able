@@ -52,5 +52,5 @@ func TestSharedUnitStorage(t *testing.T) {
 
 func TestSharedUnitStorageFixture(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
-	runImplementationEntry(t, "../../../../fixtures/exec/05_03_shared_unit_storage/main.able", "unit\ni32 7\ntext\nunit\ni64 11\nunit\neffect\nunit\ni64 13\neffect\nunit\ni64 17\nbox\ntrue\nbox\nunit\nunit\nunit\ni64 23\nnil\nunit\nunit\nissue\ni64 29\nunit\ntrue\nfalse\nfalse\ntrue\ntrue\n31\n37\n0\n37\n141\ni64 41\nunit\n243\ni128 43\n0\n50\n0\ni64 59\ni64 61\ni64 59\nunit\ni64 67\nunit\ni64 71\n73\ni64 79\n83\nunit\nunit\ni32 7\ntext\nunit\ni64 11\nunit\neffect\nunit\ni64 13\neffect\nunit\ni64 17\nbox\ntrue\nbox\nunit\nunit\nunit\ni64 23\nnil\nunit\nunit\nissue\ni64 29\nunit\ntrue\nfalse\nfalse\ntrue\ntrue\n31\n37\n0\n37\n141\ni64 41\nunit\n243\ni128 43\n0\n50\n0\ni64 59\ni64 61\ni64 59\nunit\ni64 67\nunit\ni64 71\n73\ni64 79\n83\nunit\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/05_03_shared_unit_storage/main.able", "unit\ni32 7\ntext\nunit\ni64 11\nunit\neffect\nunit\ni64 13\neffect\nunit\ni64 17\nbox\ntrue\nbox\nunit\nunit\nunit\ni64 23\nnil\nunit\nunit\nissue\ni64 29\nunit\ntrue\nfalse\nfalse\ntrue\ntrue\n31\n37\n0\n37\n141\ni64 41\nunit\n243\ni128 43\n0\n50\n0\ni64 59\ni64 61\ni64 59\nunit\ni64 67\nunit\ni64 71\n73\ni64 79\n83\nunit\n")
 }

@@ -82,7 +82,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 					Node:    s.Left,
 				})
 			}
-			intent = &patternIntent{declarationNames: newNames}
+			intent = &patternIntent{declarationNames: newNames, reportMismatch: true}
 			diags = append(diags, c.bindPattern(env, s.Left, UnknownType{}, true, intent)...)
 		}
 		expectedType := Type(UnknownType{})
@@ -109,10 +109,23 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 				}
 			}
 		}
-		rhsDiags, typ := c.checkExpressionWithExpectedType(env, s.Right, expectedType)
+		rhsExpected := expectedType
+		if reassignsExistingIdentifier && isVoidType(expectedType) {
+			rhsExpected = UnknownType{} // a void binding does not make the value void (5.1.3)
+		}
+		rhsDiags, typ := c.checkExpressionWithExpectedType(env, s.Right, rhsExpected)
 		diags = append(diags, rhsDiags...)
 		if typ == nil {
 			typ = UnknownType{}
+		}
+		adoptedLiteral := false
+		if ident, ok := s.Left.(*ast.Identifier); ok && reassignsExistingIdentifier && s.Operator == ast.AssignmentAssign {
+			adoptedLiteral = c.adoptLiteralInit(env, ident.Name, typ)
+		}
+		if !adoptedLiteral {
+			diags = append(diags, c.bindingTypeDiagnostics(s, typ, expectedType, reassignsExistingIdentifier)...)
+		} else {
+			expectedType = typ
 		}
 		resultType := typ
 		if simpleAssignmentTarget(s.Left) {
@@ -134,11 +147,15 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 					target, found = env.Lookup(ident.Name)
 				}
 				if found {
-					compoundDiags, result := c.checkCompoundAssignment(s, target, typ, declared)
+					pending := !declared && c.compoundLiteralPending(env, s, ident.Name, target, typ)
+					compoundDiags, result := c.checkCompoundAssignment(s, target, typ, declared || !pending)
 					diags = append(diags, compoundDiags...)
 					c.infer.set(s, result)
-					if !declared && result != nil && !isUnknownType(result) && !sameType(result, target) {
-						diags = append(diags, c.bindPattern(env, s.Left, result, false, &patternIntent{allowFallback: true})...)
+					if pending && result != nil && !isUnknownType(result) {
+						env.takeLiteralInit(ident.Name)
+						if !sameType(result, target) {
+							diags = append(diags, c.bindPattern(env, s.Left, result, false, &patternIntent{allowFallback: true})...)
+						}
 					}
 				}
 			}
@@ -153,6 +170,9 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		if s.Operator == ast.AssignmentDeclare {
 			diags = append(diags, c.bindPattern(env, s.Left, typ, true, intent)...)
 			c.notePendingLocal(env, s, typ)
+			if ident, ok := s.Left.(*ast.Identifier); ok && ident != nil && untypedNumericExpression(s.Right) {
+				env.markLiteralInit(ident.Name, s.Right)
+			}
 			ident, identifierBinding := s.Left.(*ast.Identifier)
 			lambda, lambdaBinding := s.Right.(*ast.LambdaExpression)
 			if identifierBinding && lambdaBinding && ident != nil && ident.Name != "" &&
@@ -164,13 +184,17 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			return diags
 		}
 		if s.Operator == ast.AssignmentAssign {
-			assignIntent := &patternIntent{allowFallback: true}
+			_, plainIdentifier := s.Left.(*ast.Identifier)
+			assignIntent := &patternIntent{allowFallback: true, reportMismatch: !plainIdentifier}
 			boundType := typ
 			if reassignsExistingIdentifier {
 				boundType = resultType
 			}
 			diags = append(diags, c.bindPattern(env, s.Left, boundType, false, assignIntent)...)
 			if ident, ok := s.Left.(*ast.Identifier); ok && ident != nil {
+				if !reassignsExistingIdentifier && untypedNumericExpression(s.Right) {
+					env.markLiteralInit(ident.Name, s.Right)
+				}
 				if reassignsExistingIdentifier {
 					env.clearLocalLambda(ident.Name)
 				} else if lambda, ok := s.Right.(*ast.LambdaExpression); ok &&

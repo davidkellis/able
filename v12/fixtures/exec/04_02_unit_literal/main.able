@@ -12,7 +12,7 @@ fn main()->void {
   print(void==void)
   print(void==nil)
   print(void match {case void=>"unit",case _=>"wrong"})
-  print(nil match {case void=>"wrong",case nil=>"nil",case _=>"wrong"})
+  print(nil match {case nil=>"nil"})
   print(choose(true))
   print(choose(false))
   print(Holder {value:void}.value)

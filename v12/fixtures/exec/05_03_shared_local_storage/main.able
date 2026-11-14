@@ -5,13 +5,13 @@ impl Error for Stop {
 }
 
 fn choose(flag: bool) -> bool {
-  value := Stop {}
+  value: Stop | i32 := Stop {}
   if flag { value = 11 }
   !value
 }
 
 fn main() {
-  value := Stop {}
+  value: Stop | i32 := Stop {}
   read := fn() -> bool { !value }
   alias := read
   print(read())
@@ -21,14 +21,14 @@ fn main() {
   print(choose(false))
   print(choose(true))
 
-  deferred := Stop {}
+  deferred: Stop | i32 := Stop {}
   write := fn() -> void { deferred = 13 }
   see := fn() -> bool { !deferred }
   print(see())
   write()
   print(see())
 
-  topic := Stop {}
+  topic: Stop | i32 := Stop {}
   short := @ || !topic
   print(short(false))
   topic = 17
@@ -37,12 +37,12 @@ fn main() {
 
   number := 7_i64
   width := fn() -> String {
-    number match { case _: i64 => "i64", case _ => "wrong" }
+    number match { case _: i64 => "i64" }
   }
   if true { number = 11 }
   print(width())
 
-  text := 7_i64
+  text: i64 | String := 7_i64
   current := fn() { text }
   text = "now"
   print(current())

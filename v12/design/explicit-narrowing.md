@@ -18,6 +18,13 @@ Decisions (user, 2026-11-13):
   §5.2.7's "no variant selection" sentence; §6.11 examples use `else` and
   `e => ...`.
 - `for` patterns must be irrefutable; filter in the body (approved).
+- Binding types (approved 2026-11-13, spec 5.1.3): a binding keeps the type it
+  was declared with; an unannotated declaration from a literal `nil` is an
+  error. Reading of 6.1.1 ("`offset := 0` defaults to i32 until constrained
+  later"): a binding declared from an unsuffixed literal takes its type from
+  its first numeric assignment that the literal fits (`n := 0; n += 7_i64`
+  makes n i64). Dynamic code may still retype unannotated bindings, so the
+  retyping fixtures keep only their dynamic copies.
 - Applying the text: an array literal on the right has a known length, so
   `[a, b] = [b, a]` stays irrefutable; the spec's array examples use `else`. Reconciles the
 user's two rules with the rest of the v12 spec:

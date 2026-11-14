@@ -40,15 +40,15 @@ fn main() -> void {
   print(state_label(Waiting))
 
   ## Pattern matching uses the identifier for singleton values.
-  status := Ready
+  status: State := Ready
   status match {
     case Ready => print("status ready"),
     case Waiting => print("status waiting")
   }
 
   ## Singleton structs have no fields to mutate; immutability is by design.
-  tag1 := Waiting
-  tag2 := Waiting
+  tag1: State := Waiting
+  tag2: State := Waiting
   tag1 match {
     case Ready => print("tag1 ready"),
     case Waiting => print("tag1 waiting")

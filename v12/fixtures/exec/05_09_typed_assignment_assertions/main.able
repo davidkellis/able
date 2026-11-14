@@ -32,7 +32,7 @@ fn main() {
   value=19
   returned:=(fresh:i32:=value)
   print(fresh)
-  returned match {case n:i32=>print(n),case _=>print("bad")}
+  returned match {case n:i32=>print(n)}
   loop_assertions()
 }
 

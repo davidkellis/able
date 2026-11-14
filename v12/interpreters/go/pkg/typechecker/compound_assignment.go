@@ -54,6 +54,9 @@ func (c *Checker) checkCompoundAssignment(s *ast.AssignmentExpression, targetTyp
 	if len(diags) > 0 || result == nil || isUnknownType(result) {
 		return diags, targetType
 	}
+	// A binding keeps its type (spec 5.1.3): the result must fit the target
+	// (6.3.2). `declared` is false only for a binding still pending from an
+	// unsuffixed literal (6.1.1), which takes the result's type.
 	if !declared {
 		return diags, result
 	}

@@ -53,5 +53,5 @@ func TestSharedPatternStorage(t *testing.T) {
 
 func TestSharedPatternStorageFixture(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
-	runImplementationEntry(t, "../../../../fixtures/exec/05_03_shared_pattern_storage/main.able", "true\nfalse\ntrue\nfalse\ntrue\nfalse\ni32\ni64\nfalse\nfalse\ntrue\ntrue\nfalse\nfalse\ntrue\n11\ni64\n11\ni64\n7\n9\nmiss\n0\ntrue\nfalse\n12\ncaught\ntrue\n2\n7\n-1\n102\nnil\nnow\nn7\nnow\nn7\nnow\nerror\nnow\ni64\ni32\ni64\ni32\nfalse\n11\n12\n11\nfirst\nchanged\nother\ntrue\nfalse\ntrue\nfalse\ntrue\nfalse\ni32\ni64\nfalse\nfalse\ntrue\ntrue\nfalse\nfalse\ntrue\n11\ni64\n11\ni64\n7\n9\nmiss\n0\ntrue\nfalse\n12\ncaught\ntrue\n2\n7\n-1\n102\nnil\nnow\nn7\nnow\nn7\nnow\nerror\nnow\ni64\ni32\ni64\ni32\nfalse\n11\n12\n11\nfirst\nchanged\nother\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/05_03_shared_pattern_storage/main.able", "102\ni64\ni32\ni64\ni32\ntrue\nfalse\ntrue\nfalse\ntrue\nfalse\ni32\ni64\nfalse\nfalse\ntrue\ntrue\nfalse\nfalse\ntrue\n11\ni64\n11\ni64\n7\n9\nmiss\n0\ntrue\nfalse\n12\ncaught\ntrue\n2\n7\n-1\n102\nnil\nnow\nn7\nnow\nn7\nnow\nerror\nnow\ni64\ni32\ni64\ni32\nfalse\n11\n12\n11\nfirst\nchanged\nother\n")
 }

@@ -55,5 +55,5 @@ func TestSharedComputedStorage(t *testing.T) {
 
 func TestSharedComputedStorageFixture(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
-	runImplementationEntry(t, "../../../../fixtures/exec/05_03_shared_computed_storage/main.able", "true\nfalse\ntrue\nfalse\ntrue\nfalse\ntrue\nfalse\n12\nfalse\ntrue\nfalse\ni32\ni64\ni32\ni64\ntrue\nfalse\nfalse\nfalse\nfalse\n12\n0\n13\n1\nfalse\n0\ntrue\n1\nfalse\nfalse\n8\nfalse\n11\n11\ni64\n6\nfalse\n12\ntrue\nfalse\ntrue\nfalse\ntrue\nfalse\ntrue\nfalse\n12\nfalse\ntrue\nfalse\ni32\ni64\ni32\ni64\ntrue\nfalse\nfalse\nfalse\nfalse\n12\n0\n13\n12\nfalse\n1\nfalse\n0\ntrue\n1\nfalse\nfalse\n8\nfalse\n11\n11\ni64\ni64\ni32\n6\nfalse\n12\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/05_03_shared_computed_storage/main.able", "true\nfalse\ntrue\nfalse\ntrue\nfalse\ntrue\nfalse\n12\nfalse\ntrue\nfalse\ni32\ni64\ni32\ni64\ntrue\nfalse\nfalse\nfalse\nfalse\n12\n0\n13\n12\nfalse\n1\nfalse\n0\ntrue\n1\nfalse\nfalse\n8\nfalse\n11\n11\ni64\ni64\ni32\n6\nfalse\n12\n")
 }

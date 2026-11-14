@@ -46,7 +46,7 @@ fn parse_board(line: String) -> Array (Array i32) {
       b := bytes.next()
       digit := b match {
         case byte: u8 => if byte == 46_u8 { 0 } else { (byte as i32) - 48 },
-        case nil => 0
+        case _: IteratorEnd => 0
       }
       r.push(digit)
       col = col + 1

@@ -57,7 +57,7 @@ func TestCompleteCallableKeysPreserveInvariantArguments(t *testing.T) {
 
 func TestCompleteCallableSpecializationKeysFixture(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
-	runImplementationEntry(t, "../../../../fixtures/exec/07_01_complete_callback_keys/main.able", "3\n5\n7\n0\n17\n19\n23\n29\n37\n41\n43\n47\n53\n59\n73\n79\n0\n89\n97\n89\n101\n103\n101\nspecialize\nspecialize\n108\n118\n119\n119\n127\n131\n137\n163\n167\n163\n173\n179\n173\n3\n5\n7\n0\n17\n19\n23\n29\n37\n41\n43\n47\n53\n59\n73\n79\n0\n89\n97\n89\n101\n103\n101\nspecialize\nspecialize\n108\n118\n119\n119\n127\n131\n137\n163\n167\n163\n173\n179\n173\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/07_01_complete_callback_keys/main.able", "3\n5\n7\n0\n17\n19\n23\n29\n37\n41\n43\n47\n53\n59\n73\n79\n0\n89\n97\n89\n101\n103\n101\nspecialize\nspecialize\n108\n118\n119\n119\n163\n167\n163\n173\n179\n173\n3\n5\n7\n0\n17\n19\n23\n29\n37\n41\n43\n47\n53\n59\n73\n79\n0\n89\n97\n89\n101\n103\n101\nspecialize\nspecialize\n108\n118\n119\n119\n127\n131\n137\n163\n167\n163\n173\n179\n173\n")
 }
 
 func TestCompleteCallableKeysInImportedGenerics(t *testing.T) {

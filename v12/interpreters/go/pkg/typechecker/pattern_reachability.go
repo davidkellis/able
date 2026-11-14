@@ -1,0 +1,262 @@
+package typechecker
+
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+// Impossible patterns (spec 5.2.8) and unreachable clauses (8.1.2 item 6).
+//
+// patternMayMatch is conservative: it reports false only when no value of
+// the component type can match. Interface components, type parameters and
+// unknown types may hold anything, since dynamic code can add
+// implementations at run time.
+
+// clauseReachability tracks the coverage of a match or rescue subject.
+type clauseReachability struct {
+	components []Type // the subject's components, nil when not known
+	remaining  []Type // components no earlier unguarded clause covers
+	universal  bool   // an earlier unguarded clause matches every value
+	subject    Type
+}
+
+func (c *Checker) newClauseReachability(subject Type) *clauseReachability {
+	components, known := c.patternCoverageComponents(subject)
+	r := &clauseReachability{subject: subject}
+	if known {
+		r.components = components
+		r.remaining = append([]Type(nil), components...)
+	}
+	return r
+}
+
+// check reports an impossible or unreachable clause, then records what the
+// clause covers.
+func (c *Checker) checkClauseReachability(env *Environment, r *clauseReachability, clause *ast.MatchClause) []Diagnostic {
+	if r == nil || clause == nil || clause.Pattern == nil {
+		return nil
+	}
+	var diags []Diagnostic
+	switch {
+	case r.universal:
+		diags = append(diags, Diagnostic{Message: "typechecker: unreachable clause: an earlier clause matches every value", Node: clause.Pattern})
+	case r.components != nil:
+		possible, stillReachable := false, false
+		for _, component := range r.components {
+			if c.patternMayMatch(env, clause.Pattern, component) {
+				possible = true
+				if containsSameType(r.remaining, component) {
+					stillReachable = true
+				}
+			}
+		}
+		switch {
+		case !possible:
+			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: pattern can never match a value of type %s", typeName(r.subject)), Node: clause.Pattern})
+		case !stillReachable:
+			diags = append(diags, Diagnostic{Message: "typechecker: unreachable clause: earlier clauses already match these values", Node: clause.Pattern})
+		}
+	}
+	if clause.Guard != nil {
+		return diags
+	}
+	if c.patternUniversallyIrrefutable(env, clause.Pattern) {
+		r.universal = true
+		return diags
+	}
+	if r.components != nil {
+		uncovered := r.remaining[:0:0]
+		for _, component := range r.remaining {
+			if !c.patternIrrefutableForType(env, clause.Pattern, component) {
+				uncovered = append(uncovered, component)
+			}
+		}
+		r.remaining = uncovered
+	}
+	return diags
+}
+
+func containsSameType(types []Type, target Type) bool {
+	for _, typ := range types {
+		if sameType(typ, target) {
+			return true
+		}
+	}
+	return false
+}
+
+// openPatternComponent reports a component whose values cannot be ruled out
+// statically.
+func openPatternComponent(typ Type) bool {
+	switch normalizeSpecialType(unwrapPatternCoverageAlias(typ)).(type) {
+	case nil, UnknownType, InterfaceType, TypeParameterType:
+		return true
+	case AppliedType:
+		applied := normalizeSpecialType(unwrapPatternCoverageAlias(typ)).(AppliedType)
+		_, iface := unwrapPatternCoverageAlias(applied.Base).(InterfaceType)
+		return iface
+	}
+	return false
+}
+
+func (c *Checker) patternMayMatch(env *Environment, pattern ast.Pattern, component Type) bool {
+	if pattern == nil || openPatternComponent(component) {
+		return true
+	}
+	component = normalizeSpecialType(unwrapPatternCoverageAlias(component))
+	switch pat := pattern.(type) {
+	case *ast.WildcardPattern:
+		return true
+	case *ast.Identifier:
+		if pat != nil && pat.Name == "void" {
+			return isVoidType(component)
+		}
+		if pat == nil || !c.identifierPatternIsSingleton(env, pat.Name) {
+			return true
+		}
+		name, ok := structName(component)
+		return ok && name == c.singletonPatternStructName(pat.Name)
+	case *ast.TypedPattern:
+		if pat == nil || pat.TypeAnnotation == nil {
+			return true
+		}
+		annotation := c.resolveTypeReference(pat.TypeAnnotation)
+		if annotation == nil || isUnknownType(annotation) {
+			return true
+		}
+		if !c.typesMayOverlap(annotation, component) {
+			return false
+		}
+		return pat.Pattern == nil || c.patternMayMatch(env, pat.Pattern, component)
+	case *ast.LiteralPattern:
+		return pat == nil || literalMayMatch(pat.Literal, component)
+	case *ast.StructPattern:
+		if pat == nil {
+			return true
+		}
+		info, ok := patternCoverageStruct(component)
+		if !ok {
+			return false
+		}
+		if pat.StructType == nil || pat.StructType.Name == "" {
+			return true
+		}
+		name := pat.StructType.Name
+		if named, ok := c.lookupStructType(name); ok && named.StructName != "" {
+			name = named.StructName // through an alias such as `type Present T = Some T`
+		}
+		return unqualifiedName(name) == unqualifiedName(info.StructName)
+	case *ast.ArrayPattern:
+		return arrayLikeComponent(component)
+	}
+	return true
+}
+
+// typesMayOverlap reports whether some value can have both types.
+func (c *Checker) typesMayOverlap(annotation, component Type) bool {
+	members, known := c.patternCoverageComponents(annotation)
+	if !known {
+		return true
+	}
+	for _, member := range members {
+		if c.componentsMayOverlap(member, component) {
+			return true
+		}
+	}
+	return false
+}
+
+func (c *Checker) componentsMayOverlap(member, component Type) bool {
+	if openPatternComponent(member) {
+		return true
+	}
+	member = normalizeSpecialType(unwrapPatternCoverageAlias(member))
+	// Any value coerces to void in expressions; a void pattern matches only void.
+	if isVoidType(member) || isVoidType(component) {
+		return isVoidType(member) && isVoidType(component)
+	}
+	// Applications of one generic type overlap when their arguments may.
+	if left, ok := member.(AppliedType); ok {
+		if right, ok := component.(AppliedType); ok && len(left.Arguments) == len(right.Arguments) {
+			leftName, leftOK := structName(left.Base)
+			rightName, rightOK := structName(right.Base)
+			if leftOK && rightOK && leftName == rightName {
+				for i := range left.Arguments {
+					if !c.typesMayOverlap(left.Arguments[i], right.Arguments[i]) {
+						return false
+					}
+				}
+				return true
+			}
+		}
+	}
+	return typeAssignable(member, component) || typeAssignable(component, member)
+}
+
+// annotationCoversComponent reports whether a typed pattern's annotation
+// contains every value of the component. A concrete type never covers an
+// open interface, a type parameter or an unknown type, whatever the visible
+// implementations (spec 8.1.2); a void pattern covers only void.
+func annotationCoversComponent(annotation, component Type) bool {
+	component = normalizeSpecialType(unwrapPatternCoverageAlias(component))
+	if isVoidType(annotation) || isVoidType(component) {
+		return isVoidType(annotation) && isVoidType(component)
+	}
+	switch component.(type) {
+	case nil, UnknownType:
+		return false
+	case TypeParameterType:
+		return sameType(normalizeSpecialType(unwrapPatternCoverageAlias(annotation)), component)
+	}
+	if openPatternComponent(component) {
+		return openPatternComponent(annotation)
+	}
+	return true
+}
+
+func arrayLikeComponent(typ Type) bool {
+	switch value := typ.(type) {
+	case ArrayType:
+		return true
+	case AppliedType:
+		name, ok := structName(value.Base)
+		return ok && name == "Array"
+	case StructType:
+		return value.StructName == "Array"
+	}
+	return false
+}
+
+func literalMayMatch(literal ast.Literal, component Type) bool {
+	primitive, isPrimitive := component.(PrimitiveType)
+	switch literal.(type) {
+	case *ast.NilLiteral:
+		return isPrimitive && primitive.Kind == PrimitiveNil
+	case *ast.StringLiteral:
+		return isPrimitive && primitive.Kind == PrimitiveString
+	case *ast.BooleanLiteral:
+		return isPrimitive && primitive.Kind == PrimitiveBool
+	case *ast.CharLiteral:
+		return isPrimitive && primitive.Kind == PrimitiveChar
+	case *ast.IntegerLiteral:
+		switch component.(type) {
+		case IntegerType, FloatType:
+			return true
+		}
+		return false
+	case *ast.FloatLiteral:
+		_, ok := component.(FloatType)
+		return ok
+	}
+	return true
+}
+
+func unqualifiedName(name string) string {
+	for i := len(name) - 1; i >= 0; i-- {
+		if name[i] == '.' {
+			return name[i+1:]
+		}
+	}
+	return name
+}

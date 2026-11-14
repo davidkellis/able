@@ -14,10 +14,12 @@ func (c *Checker) checkMatchExpression(env *Environment, expr *ast.MatchExpressi
 	branchTypes := make([]Type, 0, len(expr.Clauses))
 	branches := make([]ast.Expression, 0, len(expr.Clauses))
 	remaining, knownAlternatives := c.patternCoverageComponents(subjectType)
+	reach := c.newClauseReachability(subjectType)
 	for _, clause := range expr.Clauses {
 		if clause == nil {
 			continue
 		}
+		diags = append(diags, c.checkClauseReachability(env, reach, clause)...)
 		clauseEnv := env.Extend()
 		patternSubject := subjectType
 		if knownAlternatives && len(remaining) == 1 && c.patternUniversallyIrrefutable(env, clause.Pattern) {

@@ -1000,6 +1000,36 @@ xs.push(3)                         ## xs: Array i32
 xs.push("a")                       ## error: xs is Array i32 from the line above; annotate xs
 ```
 
+#### 5.1.3. Binding Types
+
+A binding's type is fixed where it is declared: its annotation, or without one the static type of the value that declares it (the right side of `:=`, or of the `=` that implicitly declares it, §5.3.1), completed by §5.1.2 when type arguments are missing. Every later assignment to the binding must be assignable to that type, with the usual conversions (widening into a nullable type, a union, or a wider numeric type); otherwise it is a compile-time error. Assignments inside lambdas follow the same rule, so a binding has one type everywhere it is visible. To hold values of several types, annotate a union.
+
+```able
+count := 0                 ## i32: an unsuffixed literal's default type (§6.1.1)
+count = 5
+count = "3"                ## error: String is not assignable to i32
+
+shape := Circle { r: 1 }   ## Circle
+shape = Square { side: 2 } ## error
+s: Shape := Circle { r: 1 }
+s = Square { side: 2 }     ## OK
+
+label := if c { 1 } else { "one" }   ## i32 | String
+label = 2                            ## OK
+```
+
+A binding declared from an unsuffixed numeric literal, or a literal-only expression (§6.1.1), takes its type from its first later assignment or compound assignment with a numeric value the literal fits; without one it has the literal's default type. After that the type is fixed as above:
+
+```able
+n := 0          ## pending: the literal decides nothing yet
+n += 7_i64      ## n is i64 (0 fits i64)
+n = "x"         ## error: n is i64
+```
+
+An unannotated declaration from `nil` is a compile-time error, since it would declare a binding that can only hold `nil`: write `found: ?Item := nil`.
+
+Dynamic code (§6.10) is not statically checked: an unannotated binding there accepts any value, and assigning a value that does not fit an annotated binding raises an error.
+
 #### 5.2.2. Wildcard Pattern (`_`)
 
 The wildcard `_` matches any value but does not bind it to any identifier. It's used to ignore parts of a value during destructuring.
@@ -1210,7 +1240,7 @@ No pattern is impossible against an interface component, a type parameter, or a 
     *   **Match Failure**: Only the forms in §5.2 can fail to match. In a condition, failure selects the other branch (§8.1.1, §8.2.1); with an `else` block, the block runs (§5.4). No binding changes on failure.
 3.  **Mutability**: Bindings introduced via `:=` are mutable by default. The `=` operator requires the target location(s) (variable, field, index) to be mutable.
 4.  **Scope**: `:=` introduces bindings into the current lexical scope. `=` operates on existing bindings/locations found according to lexical scoping rules.
-5.  **Type Checking**: The compiler checks for compatibility between the type of the `Expression` and the structure expected by the `Pattern`/`LHS`. Type inference applies where possible.
+5.  **Type Checking**: The compiler checks for compatibility between the type of the `Expression` and the structure expected by the `Pattern`/`LHS`. Type inference applies where possible. A binding keeps the type it was declared with (§5.1.3).
 6.  **Result Value and Truthiness**:
     *   Success: A simple assignment or declaration of a single value evaluates to the **RHS value assigned to the LHS location**, including a variable, field, or indexed location. Required language-level conversions are applied before both storage and the successful assignment result. For example, `x: i64 := 0; r := (x = 13_i32)` stores an `i64` in `x` and yields an `i64` for `r`: the explicit suffix fixes the literal's source type, and assignment then widens that value. Indexed assignment returns that value after `IndexMut.set` succeeds; it does not return the setter's `void` success value (§14.1.1). Destructuring continues to return the original RHS after the entire pattern succeeds; it does not return the individual bindings created by the pattern. In boolean contexts, the result is truthy unless the value itself is falsy by §6.11 (e.g., `nil`, `false`, or an `Error`).
     *   Failure: see item 2.

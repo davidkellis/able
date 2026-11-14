@@ -82,8 +82,7 @@ fn main() -> void {
     case Pending { } => "Pending",
     case Resolved { } => "Resolved",
     case Cancelled { } => "Cancelled",
-    case Failed { } => "Failed",
-    case _ => "Unknown"
+    case Failed { } => "Failed"
   }
 
   print(`cancel seen ${cancelled_seen}`)

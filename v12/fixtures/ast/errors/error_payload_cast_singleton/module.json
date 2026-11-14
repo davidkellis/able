@@ -189,16 +189,6 @@
             "type": "StringLiteral",
             "value": "ok"
           }
-        },
-        {
-          "type": "MatchClause",
-          "pattern": {
-            "type": "WildcardPattern"
-          },
-          "body": {
-            "type": "StringLiteral",
-            "value": "bad"
-          }
         }
       ]
     }

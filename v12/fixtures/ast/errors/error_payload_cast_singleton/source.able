@@ -13,6 +13,5 @@ recovered := do {
 }
 
 recovered match {
-  case Payload => "ok",
-  case _ => "bad"
+  case Payload => "ok"
 }

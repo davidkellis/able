@@ -123,10 +123,12 @@ func (c *Checker) checkRescueExpression(env *Environment, expr *ast.RescueExpres
 
 	resultType := monitoredType
 	errorType := c.lookupErrorType()
+	reach := c.newClauseReachability(errorType)
 	for _, clause := range expr.Clauses {
 		if clause == nil {
 			continue
 		}
+		diags = append(diags, c.checkClauseReachability(env, reach, clause)...)
 		clauseEnv := env.Extend()
 		if clause.Pattern != nil {
 			if target, ok := clause.Pattern.(ast.AssignmentTarget); ok {
@@ -182,7 +184,9 @@ func (c *Checker) checkOrElseExpression(env *Environment, expr *ast.OrElseExpres
 	}
 
 	resultType := successType
-	if !handlerReturns {
+	if !handlerReturns && !isUnknownType(exprType) {
+		// An unknown left side stays unknown: merging would drop it and claim
+		// the handler's type alone.
 		resultType = mergeTypesAllowUnion(successType, handlerType)
 	}
 	c.infer.set(expr, resultType)

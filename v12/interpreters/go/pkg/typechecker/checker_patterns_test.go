@@ -483,7 +483,9 @@ func TestTypedPatternProvidesAnnotationTypeWhenSubjectUnknown(t *testing.T) {
 		t.Fatalf("expected match expression to infer String, got %q", typeName(matchType))
 	}
 }
-func TestTypedPatternMismatchDoesNotProduceDiagnosticInMatch(t *testing.T) {
+
+// Spec 5.2.8: a typed pattern that no i32 can match is an error.
+func TestImpossibleTypedPatternInMatch(t *testing.T) {
 	checker := New()
 	clause := ast.Mc(
 		ast.TypedP(ast.ID("value"), ast.Ty("String")),
@@ -509,8 +511,8 @@ func TestTypedPatternMismatchDoesNotProduceDiagnosticInMatch(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 0 {
-		t.Fatalf("expected no diagnostics for typed pattern mismatch, got %v", diags)
+	if len(diags) != 1 || !strings.Contains(diags[0].Message, "pattern can never match a value of type i32") {
+		t.Fatalf("expected an impossible-pattern diagnostic, got %v", diags)
 	}
 }
 func TestLiteralPatternMatchesSubjectType(t *testing.T) {
@@ -541,7 +543,9 @@ func TestLiteralPatternMatchesSubjectType(t *testing.T) {
 		t.Fatalf("expected literal pattern to infer i32, got %q", typeName(inferred))
 	}
 }
-func TestLiteralPatternMismatchAllowed(t *testing.T) {
+
+// Spec 5.2.8: an integer literal can never match a String.
+func TestImpossibleLiteralPattern(t *testing.T) {
 	checker := New()
 	assign := ast.Assign(ast.ID("value"), ast.Str("hello"))
 	match := ast.Match(
@@ -553,8 +557,8 @@ func TestLiteralPatternMismatchAllowed(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 0 {
-		t.Fatalf("expected no diagnostics for literal pattern mismatch, got %v", diags)
+	if len(diags) != 1 || !strings.Contains(diags[0].Message, "pattern can never match a value of type String") {
+		t.Fatalf("expected an impossible-pattern diagnostic, got %v", diags)
 	}
 }
 func TestMatchStructPatternBindsNestedFields(t *testing.T) {

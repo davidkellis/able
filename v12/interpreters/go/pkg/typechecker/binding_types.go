@@ -1,0 +1,152 @@
+package typechecker
+
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+// Binding types (spec 5.1.3): fixed where a binding is declared.
+
+func bindingMismatchDiagnostic(name string, value, binding Type, node ast.Node) Diagnostic {
+	return Diagnostic{
+		Message: fmt.Sprintf("typechecker: cannot assign %s to '%s' of type %s (a binding keeps the type it was declared with; annotate a union to hold both)", typeName(value), name, typeName(binding)),
+		Node:    node,
+	}
+}
+
+// bindingTypeDiagnostics checks a plain `x = v` against x's type and an
+// unannotated declaration from `nil`.
+func (c *Checker) bindingTypeDiagnostics(s *ast.AssignmentExpression, value, binding Type, reassigns bool) []Diagnostic {
+	ident, ok := s.Left.(*ast.Identifier)
+	if !ok || ident == nil || ident.Name == "" || value == nil || isUnknownType(value) {
+		return nil
+	}
+	if reassigns {
+		if binding == nil || isUnknownType(binding) || containsUnknownType(binding) {
+			return nil
+		}
+		if _, compound := compoundBinaryOperator(s.Operator); compound {
+			return nil
+		}
+		if genericFunctionType(value) || genericFunctionType(binding) {
+			return nil // generic function values are compared up to renaming elsewhere
+		}
+		// Coercion to void discards a value in expression position; a void
+		// binding still holds only void.
+		if isVoidType(binding) && !isVoidType(value) {
+			return []Diagnostic{bindingMismatchDiagnostic(ident.Name, value, binding, s)}
+		}
+		// Member by member, so widening inside a nullable or union counts
+		// (`?i32` into `?i64`).
+		if !c.typeAssignableInExpectedContext(value, binding) && c.assignmentGuardCanFail(value, binding) {
+			return []Diagnostic{bindingMismatchDiagnostic(ident.Name, value, binding, s)}
+		}
+		return nil
+	}
+	// Only a literal `nil`: a computed value typed nil may be one whose other
+	// cases the checker could not type.
+	if _, literal := s.Right.(*ast.NilLiteral); literal {
+		return []Diagnostic{{
+			Message: fmt.Sprintf("typechecker: cannot infer the type of '%s' from nil; annotate it (%s: ?Type := nil)", ident.Name, ident.Name),
+			Node:    s,
+		}}
+	}
+	return nil
+}
+
+func genericFunctionType(typ Type) bool {
+	fn, ok := normalizeSpecialType(typ).(FunctionType)
+	return ok && len(fn.TypeParams) > 0
+}
+
+// Literal initializers (spec 6.1.1: `offset := 0` defaults to i32 "until
+// constrained later"): the first numeric assignment the literal fits fixes
+// the binding's type; until then it is pending.
+
+func (e *Environment) markLiteralInit(name string, init ast.Expression) {
+	if e.literalInits == nil {
+		e.literalInits = map[string]ast.Expression{}
+	}
+	e.literalInits[name] = init
+}
+
+// takeLiteralInit returns and clears the pending literal initializer of the
+// binding that name resolves to.
+func (e *Environment) takeLiteralInit(name string) (ast.Expression, bool) {
+	for owner := e; owner != nil; owner = owner.parent {
+		if _, exists := owner.symbols[name]; exists {
+			init, ok := owner.literalInits[name]
+			if ok {
+				delete(owner.literalInits, name)
+			}
+			return init, ok
+		}
+	}
+	return nil, false
+}
+
+// adoptLiteralInit reports whether a pending literal binding takes value's
+// type; the pending state ends either way.
+func (c *Checker) adoptLiteralInit(env *Environment, name string, value Type) bool {
+	init, ok := env.takeLiteralInit(name)
+	if !ok || value == nil || isUnknownType(value) {
+		return false
+	}
+	target, numeric := primitiveNumericTarget(value)
+	if !numeric {
+		return false
+	}
+	if node, _ := untypedLiteralFit(init, target); node != nil {
+		return false
+	}
+	return env.Assign(name, target)
+}
+
+// literalInitAccepts reports whether name is a pending literal binding whose
+// literal fits value's numeric type, without ending the pending state.
+func (e *Environment) literalInitAccepts(name string, value Type) bool {
+	for owner := e; owner != nil; owner = owner.parent {
+		if _, exists := owner.symbols[name]; exists {
+			init, ok := owner.literalInits[name]
+			if !ok {
+				return false
+			}
+			target, numeric := primitiveNumericTarget(value)
+			if !numeric {
+				return false
+			}
+			node, _ := untypedLiteralFit(init, target)
+			return node == nil
+		}
+	}
+	return false
+}
+
+// compoundLiteralPending reports whether `n OP= v` may set a pending literal
+// binding's type: the operation's result must be a numeric type the literal
+// fits.
+func (c *Checker) compoundLiteralPending(env *Environment, s *ast.AssignmentExpression, name string, target, value Type) bool {
+	if _, pending := lookupLiteralInit(env, name); !pending {
+		return false
+	}
+	op, ok := compoundBinaryOperator(s.Operator)
+	if !ok {
+		return false
+	}
+	result := untypedBinaryResult(op, target, value)
+	if result == nil || isUnknownType(result) {
+		result = value
+	}
+	return env.literalInitAccepts(name, result)
+}
+
+func lookupLiteralInit(env *Environment, name string) (ast.Expression, bool) {
+	for owner := env; owner != nil; owner = owner.parent {
+		if _, exists := owner.symbols[name]; exists {
+			init, ok := owner.literalInits[name]
+			return init, ok
+		}
+	}
+	return nil, false
+}

@@ -9,6 +9,10 @@ import (
 type patternIntent struct {
 	declarationNames map[string]struct{}
 	allowFallback    bool
+	// reportMismatch reports a destructured reassignment whose value does
+	// not fit the binding's type (spec 5.1.3); a plain `x = v` is reported by
+	// the assignment itself.
+	reportMismatch bool
 }
 
 func (c *Checker) bindPattern(env *Environment, target ast.AssignmentTarget, valueType Type, allowDefine bool, intent *patternIntent) []Diagnostic {
@@ -27,14 +31,19 @@ func (c *Checker) bindPattern(env *Environment, target ast.AssignmentTarget, val
 			} else {
 				if _, ok := intent.declarationNames[pat.Name]; ok {
 					env.Define(pat.Name, valueType)
-				} else {
-					env.Assign(pat.Name, valueType)
+				} else if _, mismatch := reassignBinding(env, pat.Name, valueType); mismatch != nil && intent.reportMismatch {
+					c.infer.set(pat, valueType)
+					return []Diagnostic{bindingMismatchDiagnostic(pat.Name, valueType, mismatch, pat)}
 				}
 			}
 		} else {
-			assigned := env.Assign(pat.Name, valueType)
+			assigned, mismatch := reassignBinding(env, pat.Name, valueType)
 			if !assigned && intent != nil && intent.allowFallback {
 				env.Define(pat.Name, valueType)
+			}
+			if mismatch != nil && intent != nil && intent.reportMismatch {
+				c.infer.set(pat, valueType)
+				return []Diagnostic{bindingMismatchDiagnostic(pat.Name, valueType, mismatch, pat)}
 			}
 		}
 		c.infer.set(pat, valueType)
@@ -545,4 +554,25 @@ func (c *Checker) literalPatternType(lit ast.Literal) Type {
 	default:
 		return UnknownType{}
 	}
+}
+
+// reassignBinding records a reassignment. A value that fits the binding's
+// type leaves that type alone: `failure: ?Failure := nil; failure = err`
+// keeps ?Failure, also when the assignment is inside a lambda that may never
+// run.
+//
+// A binding's type is fixed where it is declared (spec 5.1.3): a value that
+// does not fit is reported as a mismatch (the returned type) and the type is
+// kept. Types still being completed from later uses (5.1.2) are updated.
+func reassignBinding(env *Environment, name string, valueType Type) (bool, Type) {
+	if existing, ok := env.Lookup(name); ok && existing != nil && !isUnknownType(existing) && !containsUnknownType(existing) {
+		if isVoidType(existing) && valueType != nil && !isUnknownType(valueType) && !isVoidType(valueType) {
+			return true, existing // a void binding holds only void
+		}
+		if valueType == nil || isUnknownType(valueType) || typeAssignable(valueType, existing) || genericFunctionType(valueType) || genericFunctionType(existing) {
+			return true, nil
+		}
+		return true, existing
+	}
+	return env.Assign(name, valueType), nil
 }

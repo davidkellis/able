@@ -61,5 +61,5 @@ func TestDynamicWrappedUnionCallable(t *testing.T) {
 
 func TestSharedHandleStorageFixture(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
-	runImplementationEntry(t, "../../../../fixtures/exec/05_03_shared_handle_storage/main.able", "future 7\nplain\nfirst\nmutated\nn9\nbox\nthing\nf4\nplain\n4\ns3\n4\ns3\ncallee\narg\nint\n4\ncallee\narg\nstr\ns3\n4\nnil\nunit\ndone\ns3\ni32 3\ni64 3\n4\n5\ns5\n5\ncaught\n0\ncaught\n0\n103\n104\nnew\n7\nf9\n7\nfirst\nnext\n4\ns3\nf7\nnext\nbad\nn3\ns0\n4\ns4\nfuture 7\nplain\nfirst\nmutated\nn9\nbox\nthing\nf4\nplain\n4\ns3\n4\ns3\ncallee\narg\nint\n4\ncallee\narg\nstr\ns3\n4\nnil\nunit\ndone\ns3\ni32 3\ni64 3\n4\n5\ns5\n5\ncaught\n0\ncaught\n0\n103\n104\nnew\n7\nf9\n7\nfirst\nnext\n4\ns3\nf7\nnext\nbad\nn3\ns0\n4\ns4\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/05_03_shared_handle_storage/main.able", "future 7\nplain\nfirst\nmutated\nn9\nbox\nthing\nf4\nplain\n4\ns3\n4\ns3\ncallee\narg\nint\n4\ncallee\narg\nstr\ns3\n4\nnil\nunit\ndone\ns3\ni32 3\ni64 3\n4\n5\ns5\n5\ncaught\n0\ncaught\n0\n103\n104\nnew\n7\nf9\n7\nfirst\nnext\n4\ns3\nf7\nnext\nbad\nn3\ns0\n4\ns4\n")
 }

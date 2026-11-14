@@ -406,6 +406,29 @@ Remaining Graal gaps:
 - Graal cannot infer `List.new()`'s type argument from the other operand of
   a comparison (`e == List.new()`).
 
+Explicit narrowing (spec 7e10ae6c, design v12/design/explicit-narrowing*.md):
+stage 1 (impossible and unreachable clauses, fixed binding types) is in the
+checker; next: `as` narrowing, then `as?`/`match?`/declaration `else`
+(grammar, AST, all implementations), then refutable-pattern positions,
+condition scoping and exhaustive `match`. Gaps found on the way:
+- `void` is parsed as an empty block, which the checker types as unknown, so
+  void-typed bindings are not checked.
+- A union of two function types does not work at run time in the Go
+  runtimes (the tree-walker fails the declaration; the bytecode VM matches no
+  clause).
+- Spec 5.1.3 in the runtimes: assigning to an unannotated binding must
+  convert the value to the binding's declared type, as for annotated ones
+  (`n := 0_i64; n = 7_i32` stores an i64). Both Go runtimes keep the value's
+  own type (they would need the checker's static type: the initializer's
+  run-time type is not it), and Graal's local versions retype the binding.
+  The cases of 05_03_linear_local_versions that observe this were removed
+  from its static half (explicit_width_rebind, literal_expression,
+  returned_width_rebind, direct_literal, wide_literal_context, block_literal,
+  unsigned_literal, float_integer_literal, rhs_rebind, rhs_rebind_context);
+  restore them with the converted results.
+- Question for the user: any expression coerces to void (spec 4), so a
+  statement `write_file(p)` or `arr[i] = v` silently drops its Error.
+
 Checker gaps found while fixing those examples (the examples themselves were
 wrong and are fixed):
 - Method-set and impl bodies were never type-checked (fixed 2026-11-13,

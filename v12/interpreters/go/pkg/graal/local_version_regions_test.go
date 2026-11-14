@@ -56,5 +56,5 @@ func TestRegionLocalVersions(t *testing.T) {
 
 func TestRegionLocalVersionsSharedFixture(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
-	runImplementationEntry(t, "../../../../fixtures/exec/05_03_region_local_versions/main.able", "7\n64\n7\n64\n7\n64\n7\n64\n64\n64\n7\n64\n8\n64\n9\n64\n7\n9\n7\n64\n8\n64\n9\n64\n7\n8\n9\n7\n64\n8\n64\n64\n32\n64\n64\n32\n9\n9\n3\nafter\n7\n64\n7\n64\n32\n7\n64\n32\n64\n32\n64\n64\n32\n32\n64\n7\n32\n7\n64\n7\n32\n10\n12\n21\n27\n9\n9\nleft\nright\n10\n7\n64\n7\n64\n7\n64\n7\n64\n64\n64\n7\n64\n8\n64\n9\n64\n7\n9\n7\n64\n8\n64\n9\n64\n7\n8\n9\n7\n64\n8\n64\n64\n32\n64\n64\n32\n9\n9\n3\nafter\n7\n64\n7\n64\n32\n7\n64\n32\n64\n32\n64\n64\n32\n32\n64\n7\n32\n7\n64\n7\n32\n10\n12\n21\n27\n9\n9\nleft\nright\n10\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/05_03_region_local_versions/main.able", "7\n64\n7\n64\n7\n64\n7\n64\n64\n64\n64\n32\n9\n9\n7\n64\n7\n64\n32\n7\n64\n32\n64\n32\n64\n64\n32\n32\n64\n7\n32\n7\n64\n7\n32\n10\n12\n21\n27\n9\n9\nleft\nright\n10\n7\n64\n7\n64\n7\n64\n7\n64\n64\n64\n7\n64\n8\n64\n9\n64\n7\n9\n7\n64\n8\n64\n9\n64\n7\n8\n9\n7\n64\n8\n64\n64\n32\n64\n64\n32\n9\n9\n3\nafter\n7\n64\n7\n64\n32\n7\n64\n32\n64\n32\n64\n64\n32\n32\n64\n7\n32\n7\n64\n7\n32\n10\n12\n21\n27\n9\n9\nleft\nright\n10\n")
 }

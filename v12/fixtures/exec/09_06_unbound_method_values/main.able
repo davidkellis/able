@@ -14,6 +14,6 @@ fn main() {
  narrow:(Box i32)->i32:=read;print(narrow(Box {value:9}))
  print(extract(Box {value:10}))
  value:=Pair {left:1,right:2}
- print(value match {case Pair {left::_,right::_}=>true,case _=>false})
- print(value match {case Pair {left::_:i32,right::_:i32}=>true,case _=>false})
+ print(value match {case Pair {left::_,right::_}=>true})
+ print(value match {case Pair {left::_:i32,right::_:i32}=>true})
 }
