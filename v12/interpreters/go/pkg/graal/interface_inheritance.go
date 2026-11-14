@@ -1,6 +1,7 @@
 package graal
 
 import (
+	"errors"
 	"fmt"
 
 	"able/interpreter-go/pkg/ast"
@@ -49,6 +50,9 @@ func inheritedImplementationMethods(value valType, child *ifaceLayout, definitio
 			}
 		}
 		if !found {
+			if baseImplementationUnpublished(value, owner) {
+				return nil, errImplementationDeferred
+			}
 			return nil, nil
 		}
 		dictionary, err := selectInterfaceImplementation(layouts, owner, value)
@@ -105,4 +109,25 @@ func inheritedImplementationMethods(value valType, child *ifaceLayout, definitio
 		}
 	}
 	return result, nil
+}
+
+// errImplementationDeferred: a derived impl needs a base method whose impl
+// for the same target is still being collected (`impl Numeric for M` asks
+// for M's other impls, reaching `impl Number for M` before Numeric's
+// dictionary exists). The template is retried once the base is published.
+var errImplementationDeferred = errors.New("base implementation is not published yet")
+
+func baseImplementationUnpublished(value valType, owner *ifaceLayout) bool {
+	key := "target:" + typeKey(value) + dictionarySpecKey(value)
+	for _, template := range interfaceImplTemplates {
+		if !template.resolving[key] {
+			continue
+		}
+		// An alias impl (`impl Numeric for M`, Numeric = CoreNumeric) resolves
+		// its interface late; treat it as a candidate.
+		if template.iface == nil || owner != nil && template.iface.className == owner.className {
+			return true
+		}
+	}
+	return false
 }

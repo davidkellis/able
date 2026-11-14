@@ -1,6 +1,7 @@
 package graal
 
 import (
+	"errors"
 	"fmt"
 
 	"able/interpreter-go/pkg/ast"
@@ -226,6 +227,9 @@ func (template *interfaceImplTemplate) apply(value valType, requestKey string, r
 	}
 	activeGlobals = definitionGlobals
 	fns, dictionary, err := collectConcreteImpl(template.filename, impl, template.iface, template.index, structs, ifaces, bound)
+	if errors.Is(err, errImplementationDeferred) {
+		return false, nil // retried once the base implementation is published
+	}
 	if err != nil {
 		return false, err
 	}
