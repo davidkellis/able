@@ -35,7 +35,16 @@ func (c *Checker) refutableDeclarationDiagnostics(env *Environment, s *ast.Assig
 		return nil
 	}
 	pattern, ok := s.Left.(ast.Pattern)
-	if !ok || !c.patternRefutable(env, pattern, value, s.Right) {
+	if !ok {
+		return nil
+	}
+	if annotation, impossible := c.typedDeclarationImpossible(env, pattern, value, s.Right); impossible {
+		return []Diagnostic{{
+			Message: fmt.Sprintf("typechecker: a value of type %s can never have type %s (spec 5.2.8)", typeName(value), typeName(annotation)),
+			Node:    s.Left,
+		}}
+	}
+	if !c.patternRefutable(env, pattern, value, s.Right) {
 		return nil
 	}
 	return []Diagnostic{{
@@ -201,4 +210,142 @@ func (c *Checker) arrayPatternIrrefutable(env *Environment, pattern *ast.ArrayPa
 		}
 	}
 	return true
+}
+
+// typedDeclarationImpossible reports a typed declaration or assignment
+// (`y: String := 4`) whose annotation no value of the static type can have
+// (spec 5.2.8). Interface components, type parameters and unknown types may
+// hold anything; an out-of-range literal is reported by the literal check.
+func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Pattern, value Type, rhs ast.Expression) (Type, bool) {
+	typed, ok := pattern.(*ast.TypedPattern)
+	if !ok || typed == nil || typed.TypeAnnotation == nil || inferredTypeAnnotation(typed.TypeAnnotation) || value == nil || isUnknownType(value) {
+		return nil, false
+	}
+	annotation := c.resolveTypeReference(typed.TypeAnnotation)
+	if annotation == nil || isUnknownType(annotation) {
+		return nil, false
+	}
+	if _, literal := literalMismatchMessage(value, annotation); literal {
+		return nil, false
+	}
+	if containsUntypedNumericLiteral(rhs) && typeMentionsNumber(annotation, 0) {
+		return nil, false // the literal's numbers adopt the annotation's (spec 6.1.1)
+	}
+	switch rhs.(type) {
+	case *ast.ArrayLiteral, *ast.MapLiteral:
+		if c.elementTypesOpen(annotation) {
+			return nil, false // elements upcast to the annotation's interface element type
+		}
+	}
+	if _, function := normalizeSpecialType(value).(FunctionType); function {
+		return nil, false // function values follow their own conversion rules
+	}
+	if _, function := normalizeSpecialType(annotation).(FunctionType); function {
+		return nil, false
+	}
+	if typeName(value) == typeName(annotation) {
+		return nil, false // two encodings of one type (`Array String` from `Array.new()`)
+	}
+	components, known := c.patternCoverageComponents(value)
+	if !known {
+		return nil, false
+	}
+	for _, component := range components {
+		if openPatternComponent(component) || c.patternMayMatch(env, pattern, component) || c.typedPatternWidens(env, pattern, component, rhs) {
+			return nil, false
+		}
+		if typeName(component) == typeName(annotation) {
+			return nil, false
+		}
+	}
+	return annotation, true
+}
+
+func containsUntypedNumericLiteral(expr ast.Expression) bool {
+	found := false
+	if expr == nil {
+		return false
+	}
+	ast.Walk(expr, func(node ast.Node) bool {
+		if numeric, ok := node.(ast.Expression); ok && untypedNumericExpression(numeric) {
+			found = true
+		}
+		return !found
+	})
+	return found
+}
+
+func typeMentionsNumber(typ Type, depth int) bool {
+	if typ == nil || depth > 16 {
+		return false
+	}
+	switch t := normalizeSpecialType(unwrapPatternCoverageAlias(typ)).(type) {
+	case IntegerType, FloatType:
+		return true
+	case NullableType:
+		return typeMentionsNumber(t.Inner, depth+1)
+	case ArrayType:
+		return typeMentionsNumber(t.Element, depth+1)
+	case RangeType:
+		return typeMentionsNumber(t.Element, depth+1)
+	case IteratorType:
+		return typeMentionsNumber(t.Element, depth+1)
+	case FutureType:
+		return typeMentionsNumber(t.Result, depth+1)
+	case MapType:
+		return typeMentionsNumber(t.Key, depth+1) || typeMentionsNumber(t.Value, depth+1)
+	case UnionLiteralType:
+		for _, member := range t.Members {
+			if typeMentionsNumber(member, depth+1) {
+				return true
+			}
+		}
+	case UnionType:
+		for _, member := range t.Variants {
+			if typeMentionsNumber(member, depth+1) {
+				return true
+			}
+		}
+	case AppliedType:
+		for _, argument := range t.Arguments {
+			if typeMentionsNumber(argument, depth+1) {
+				return true
+			}
+		}
+	case StructInstanceType:
+		for _, argument := range t.TypeArgs {
+			if typeMentionsNumber(argument, depth+1) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// elementTypesOpen reports an Array or Map annotation whose element, key or
+// value type has an interface or type-parameter component.
+func (c *Checker) elementTypesOpen(annotation Type) bool {
+	var elements []Type
+	switch t := normalizeSpecialType(unwrapPatternCoverageAlias(annotation)).(type) {
+	case ArrayType:
+		elements = []Type{t.Element}
+	case MapType:
+		elements = []Type{t.Key, t.Value}
+	default:
+		if element, ok := arrayElementType(t); ok {
+			elements = []Type{element}
+		}
+	}
+	for _, element := range elements {
+		components, known := c.patternCoverageComponents(element)
+		if !known {
+			return true
+		}
+		for _, component := range components {
+			if openPatternComponent(component) {
+				return true
+			}
+		}
+	}
+	return false
 }

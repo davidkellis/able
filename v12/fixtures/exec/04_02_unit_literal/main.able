@@ -11,7 +11,7 @@ fn main()->void {
   print(pass(void))
   print(void==void)
   print(void==nil)
-  print(void match {case void=>"unit",case _=>"wrong"})
+  print(void match {case void=>"unit"})
   print(nil match {case nil=>"nil"})
   print(choose(true))
   print(choose(false))

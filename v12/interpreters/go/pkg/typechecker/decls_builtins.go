@@ -235,10 +235,9 @@ func registerBuiltins(env *Environment) {
 		Return: IntegerType{Suffix: "u64"},
 	})
 
-	env.Define("Less", lessType)
-	env.Define("Equal", equalType)
-	env.Define("Greater", greaterType)
-	env.Define("Ordering", ordering)
+	// Less, Equal, Greater and Ordering are kernel structs, not ambient names:
+	// code imports them (spec 6.12.0 puts only the kernel interfaces in scope).
+	_ = ordering
 
 	displayIface := InterfaceType{
 		InterfaceName: "Display",

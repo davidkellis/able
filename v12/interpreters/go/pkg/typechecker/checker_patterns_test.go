@@ -18,7 +18,8 @@ func TestWildcardPatternIgnoresValue(t *testing.T) {
 		t.Fatalf("expected no diagnostics, got %v", diags)
 	}
 }
-func TestTypedPatternMismatchDoesNotProduceDiagnosticInAssignment(t *testing.T) {
+// Spec 5.2.8: a typed declaration that no value can match is an error.
+func TestTypedPatternMismatchIsReportedInAssignment(t *testing.T) {
 	checker := New()
 	assign := ast.Assign(
 		ast.TypedP(ast.ID("value"), ast.Ty("String")),
@@ -29,8 +30,8 @@ func TestTypedPatternMismatchDoesNotProduceDiagnosticInAssignment(t *testing.T) 
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 0 {
-		t.Fatalf("expected no diagnostics for typed pattern mismatch, got %v", diags)
+	if len(diags) != 1 || !strings.Contains(diags[0].Message, "can never have type String") {
+		t.Fatalf("expected an impossible-annotation diagnostic, got %v", diags)
 	}
 }
 
@@ -92,7 +93,7 @@ func TestTypedPatternRejectsExplicitIntegerLiteralNarrowing(t *testing.T) {
 	}
 }
 
-func TestTypedArrayPatternMismatchDoesNotProduceDiagnostic(t *testing.T) {
+func TestTypedArrayPatternMismatchIsReported(t *testing.T) {
 	checker := New()
 	assign := ast.Assign(
 		ast.TypedP(ast.ID("values"), ast.Gen(ast.Ty("Array"), ast.Ty("String"))),
@@ -103,8 +104,8 @@ func TestTypedArrayPatternMismatchDoesNotProduceDiagnostic(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 0 {
-		t.Fatalf("expected no diagnostics for typed array pattern mismatch, got %v", diags)
+	if len(diags) != 1 || !strings.Contains(diags[0].Message, "can never have type Array String") {
+		t.Fatalf("expected an impossible-annotation diagnostic, got %v", diags)
 	}
 }
 func TestTypedStructPatternMatchesInstance(t *testing.T) {

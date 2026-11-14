@@ -50,3 +50,32 @@ func TestRefutablePatternsExhaustiveMatchAndConditionScope(t *testing.T) {
 		})
 	}
 }
+
+// Spec 5.2.8: a typed declaration no value of the static type can match.
+func TestImpossibleTypedDeclarations(t *testing.T) {
+	for name, tc := range map[string]struct{ source, want string }{
+		"literal":      {`fn f() -> void { y: String := 4 }`, "can never have type String"},
+		"variable":     {`fn f(n: i32) -> void { s: String := n }`, "can never have type String"},
+		"void":         {`fn f() -> void { x: i32 := void }`, "can never have type i32"},
+		"array":        {`fn f() -> void { xs: Array String := [1] }`, "can never have type Array String"},
+		"void_binding": {`fn f() -> void { v := void; s: String := v }`, "can never have type String"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if diags := checkLiteralSource(t, tc.source); !diagnosticsContain(diags, tc.want) {
+				t.Fatalf("want %q, got %v", tc.want, diags)
+			}
+		})
+	}
+	for name, source := range map[string]string{
+		"interface":   "fn f() -> void { v: Display := 5 }",
+		"adopted":     "fn f() -> void { xs: Array u8 := [1, 2] }",
+		"widening":    "fn f(n: i32) -> void { m: ?i32 := n }",
+		"empty_block": "fn f() -> void { u: void := void }",
+	} {
+		t.Run(name, func(t *testing.T) {
+			if diags := checkLiteralSource(t, source); len(diags) != 0 {
+				t.Fatalf("unexpected: %v", diags)
+			}
+		})
+	}
+}

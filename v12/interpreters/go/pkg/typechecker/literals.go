@@ -93,6 +93,10 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 			diags      []Diagnostic
 			resultType Type = UnknownType{}
 		)
+		if len(e.Body) == 0 {
+			// An empty block, including `void` itself, evaluates to void (spec 4).
+			resultType = StructType{StructName: "void"}
+		}
 	loop:
 		for idx, stmt := range e.Body {
 			switch s := stmt.(type) {
@@ -382,6 +386,9 @@ func (c *Checker) checkBlockExpressionWithExpectedType(env *Environment, e *ast.
 		diags      []Diagnostic
 		resultType Type = UnknownType{}
 	)
+	if len(e.Body) == 0 {
+		resultType = StructType{StructName: "void"} // `void` and `{}` (spec 4)
+	}
 loop:
 	for idx, stmt := range e.Body {
 		switch s := stmt.(type) {

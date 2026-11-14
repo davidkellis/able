@@ -403,9 +403,10 @@ sudoku (1 pass) Able 9.1 s / Go 11.0 s, binarytrees 18 Able 0.59 s / Go
 unverified). Also compile now but are not in the suite (no Go version yet):
 rational_series, wide_integer_records, discrete_event_simulation.
 Remaining Graal gaps:
-- json: `parse` and `f64_field_means` have Go/TS-only externs built on Go's
-  encoding/json (its error messages included); the JVM needs an Able
-  parser. base64 and md5 have Java bodies (stdlib 8d02056).
+- json (done 2026-11-14): `parse` and `f64_field_means` run on the JVM
+  through a strict Java parser (stdlib src/json_java.able); syntax error
+  messages differ from Go's encoding/json. base64 and md5 have Java bodies
+  (stdlib 8d02056).
 - Graal cannot infer `List.new()`'s type argument from the other operand of
   a comparison (`e == List.new()`).
 
@@ -428,8 +429,12 @@ Notes and gaps:
   for the user: let `true` and `false` together cover `bool`.
 - A generic struct applied to a union (`DivMod (i8 | i64)`) is one
   component; `case v: DivMod i8, case v: DivMod i64` does not cover it.
-- `void` is parsed as an empty block, which the checker types as unknown, so
-  void-typed bindings are not checked.
+- `void` (an empty block in the AST) is typed void by the checker since
+  2026-11-14, except as a function body, where `{}` stays a placeholder (a
+  host function's fallback). A typed declaration no value can match
+  (`y: String := 4`, `x: i32 := void`) is now an error (5.2.8); a composite
+  literal with interface elements, a literal whose numbers can adopt the
+  annotation, and function values are not judged by it.
 - A union of two function types (fixed 2026-11-14): the Go runtimes now
   compare a function's declared primitive parameter and return types with a
   function type's (fixture 04_06_05_union_function_members); unannotated,
@@ -478,8 +483,10 @@ wrong and are fixed):
 - A `case nil` pattern against `u8 | IteratorEnd` is accepted by the checker
   and the interpreter (it never matches) but rejected by Graal; the spec does
   not say whether a pattern that can never match is an error.
-- Kernel types that are loaded but not in scope (`Ordering`, `Less`) are
-  accepted without an import (spec 6.12.0 puts only the interfaces in scope).
+- Kernel types that are loaded but not in scope (`Ordering`, `Less`): the
+  checker no longer defines Less/Equal/Greater/Ordering ambiently
+  (2026-11-14; spec 6.12.0). A free `Ordering` in a signature is still an
+  inferred type parameter (7.1.5).
 - Spec question for the user: 5.1.1 says checkers should enforce typed
   declarations (`y: String := 4`), 5.2.7 says such diagnostics are advisory
   and the runtime yields an Error; the checker follows 5.2.7.

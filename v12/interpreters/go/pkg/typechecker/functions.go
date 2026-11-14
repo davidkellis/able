@@ -122,6 +122,11 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 		if isVoidType(expectedReturn) {
 			bodyType = expectedReturn
 		}
+		if def.Body != nil && len(def.Body.Body) == 0 && !isVoidType(expectedReturn) {
+			// An empty body is a placeholder (a host function's fallback), not
+			// a function that returns void.
+			bodyType = UnknownType{}
+		}
 		if def.ReturnType == nil && isUnknownType(expectedReturn) {
 			// A local declaration starts with an unknown result so its body can
 			// refer to itself and its peers. Publish all anchored return paths for
