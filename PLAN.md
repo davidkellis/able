@@ -469,8 +469,12 @@ wrong and are fixed):
 - The checker binds generic parameters loosely: `same_as(x, "a")` with
   `x: ?String` is accepted although inference is invariant (7.1.4); Graal
   rejects it ("conflicting types").
-- Graal: `eq([1, 2])` against `Matcher ?(Array i32)` fails with
-  "conflicting types" (widening with an array literal argument).
+- Graal (fixed 2026-11-14): `eq([1, 2])` against `Matcher ?(Array i32)`
+  failed twice over: an array literal argument did not adopt the parameter
+  type the widened result had bound, and arrays did not satisfy a
+  `PartialEq` bound (the kernel's Array impls are not lowered; arrays now
+  compare structurally like nullable and union types). Fixture
+  14_02_generic_array_equality.
 - A `case nil` pattern against `u8 | IteratorEnd` is accepted by the checker
   and the interpreter (it never matches) but rejected by Graal; the spec does
   not say whether a pattern that can never match is an error.

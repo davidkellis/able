@@ -169,6 +169,11 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 	if err == nil && untypedInteger(arg) && wantErr == nil && !typ.same(want) && want.kind != kindInterface && g.assignable(typ, want) {
 		typ = want
 	}
+	// So does an array literal, which is inferred after the result context
+	// (`wrap([1, 2])` where `Holder ?(Array i32)` is expected binds T first).
+	if _, literal := arg.(*ast.ArrayLiteral); literal && err == nil && wantErr == nil && !typ.same(want) && want.kind != kindInterface && g.assignable(typ, want) {
+		typ = want
+	}
 	// Explicit/ambient bindings fix a parameter before local inference begins.
 	// Apply ordinary argument conversions there, while inferred parameters still
 	// unify the original invariant argument shapes.

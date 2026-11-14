@@ -1,0 +1,29 @@
+package exec_14_02_generic_array_equality
+
+## Semantics (§14.2): arrays and nullable arrays satisfy a `PartialEq` bound
+## when their element type does, and compare element by element. A generic
+## call whose result widens to the expected type (§7.1.4) binds its type
+## parameter from that type, and an array literal argument adopts it.
+
+struct Holder T { value: T }
+
+fn wrap<T>(value: T) -> Holder T { Holder T { value } }
+
+fn same<T>(a: T, b: T) -> bool where T: PartialEq T { a == b }
+
+fn describe(h: Holder ?(Array i32)) -> String {
+  h.value match { case nil => "none", case xs: Array i32 => `len ${xs.len()}` }
+}
+
+fn main() -> void {
+  xs: Array i32 := [1, 2]
+  print(same(xs, [1, 2]))
+  print(same(xs, [2, 1]))
+  maybe: ?(Array i32) := [3]
+  also: ?(Array i32) := [3]
+  none: ?(Array i32) := nil
+  print(same(maybe, also))
+  print(same(maybe, none))
+  print(describe(wrap([1, 2])))
+  print(describe(wrap(nil)))
+}

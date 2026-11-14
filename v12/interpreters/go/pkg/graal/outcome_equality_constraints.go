@@ -1,12 +1,16 @@
 package graal
 
 // Nullable, result and union types compare member by member (`==` lowers
-// through emitOutcomeEquality), so they satisfy the kernel's PartialEq/Eq
-// bound against themselves when every non-nil member does, as in the checker
-// and the Go interpreter. They carry no dictionary: code specialized for
-// such a type lowers `==` structurally.
+// through emitOutcomeEquality), and arrays element by element, so they
+// satisfy the kernel's PartialEq/Eq bound against themselves when every
+// non-nil member (or the element type) does, as in the checker and the Go
+// interpreter. They carry no dictionary: code specialized for such a type
+// lowers `==` structurally (the kernel's Array impls are not lowered).
 func outcomeHasStructuralEquality(got valType, class string, structs map[string]*structLayout) bool {
-	if !comparisonOutcome(got) {
+	members := patternAlternatives(got)
+	if got.kind == kindArray && got.elem != nil {
+		members = []valType{*got.elem}
+	} else if !comparisonOutcome(got) {
 		return false
 	}
 	iface := allIfaces[class]
@@ -25,7 +29,7 @@ func outcomeHasStructuralEquality(got valType, class string, structs map[string]
 	if template.template != nil {
 		template = template.template
 	}
-	for _, member := range patternAlternatives(got) {
+	for _, member := range members {
 		if member.kind == kindNil {
 			continue
 		}

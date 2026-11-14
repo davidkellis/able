@@ -1,0 +1,14 @@
+{
+  "description": "arrays satisfy PartialEq bounds structurally; a widened generic result binds an array literal argument",
+  "expect": {
+    "stdout": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "len 2",
+      "none"
+    ],
+    "exit": 0
+  }
+}
