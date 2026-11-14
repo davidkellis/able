@@ -898,7 +898,7 @@ Additional note: There is no `const` keyword and no per-field immutability modif
         *   The pattern is matched atomically. For each identifier inside the pattern:
             - If a mutable binding exists (current or enclosing scope), it is reassigned.
             - If no binding exists, the identifier is declared in the current scope and then assigned.
-        *   Match failure leaves all bindings untouched and returns an `Error` (see §5.3).
+        *   The pattern must be irrefutable unless the assignment has an `else` block (§5.4) or is a condition (§8.1.1). A match that fails in those forms leaves all bindings untouched.
     *   **If `LHS` is a Field/Index Access (`instance.field`, `array[index]`):**
         *   Performs **mutation** on the specified field or element, provided it's accessible and mutable. These forms never declare new bindings.
     *   It is a compile-time error if `LHS` attempts to reassign an immutable binding, mutate a non-existent field/index, or otherwise violates access checks. Implementations without a static checker must surface a runtime error instead of silently ignoring the assignment.
@@ -927,6 +927,13 @@ Pattern binding forms (named-field contexts) follow these rules (the same gramma
 - `field: Type` binds the field to a same-named local with a type annotation. `:` never renames.
 - `field::binding: Type` combines a rename with a type annotation.
 - Any of the above may be followed by a nested pattern to destructure the field value, e.g., `field::b: Address { street, city }` destructures the field value after binding/annotating `b`.
+
+**Where patterns appear and what failure means.** Patterns appear in `match`/`rescue` clauses, on the left of `:=`/`=`, in `for` loops, and in the conditions of `if`, `elsif` and `while`. Relative to the static type of the value being matched, a pattern is *irrefutable* (it matches every value), *impossible* (it matches no value), or *refutable* (otherwise); §5.2.7 defines these.
+
+- An impossible pattern is a compile-time error everywhere (§5.2.8).
+- A refutable pattern is allowed only in a `match`/`rescue` clause, in an `if`/`elsif`/`while` condition (§8.1.1, §8.2.1), or in a declaration or assignment with an `else` block (§5.4). Elsewhere it is a compile-time error; narrow first with `as` (§6.3.5), a condition, or `match`.
+
+Consequently a declaration, assignment or loop outside those forms never fails to match at run time.
 
 #### 5.2.1. Identifier Pattern
 
@@ -957,7 +964,7 @@ In both cases the type annotation narrows what values may be bound, while the op
 Key rules:
 
 1.  **Evaluation order:** The RHS always evaluates first. Errors raised before binding mean no mutation/declaration occurs.
-2.  **Type checking:** The evaluated value must be assignable to `Type`. Static checkers should enforce this, but runtimes must evaluate to an `Error` value (e.g., `"Typed pattern mismatch"` or a specific diagnostic) if the value fails the annotation at execution time.
+2.  **Type checking:** The annotation is a typed pattern (§5.2.7). When the value's static type is assignable to `Type` (widening, such as `i32` into `?i32`), the declaration is irrefutable. When no value of the static type can have `Type` (`y: String := 4`), it is a compile-time error. Otherwise it is refutable and follows §5.2: write `s := v as String`, `if s: String := v { ... }`, or `s: String := v else { ... }`.
 3.  **Operator behavior:**
     -   `:=` enforces the “at least one new binding in the current scope” rule (§5.1). Typed names behave exactly like untyped names with the additional type assertion.
     -   `=` follows the rules described earlier: reuse an existing binding if present; otherwise implicitly declare one in the current scope. The annotation applies in either case, effectively declaring the static type when a new binding is created.
@@ -1002,7 +1009,7 @@ The wildcard `_` matches any value but does not bind it to any identifier. It's 
 *   **Example**:
     ```able
     { x: _, y } := get_point() ## Declare y, ignore x
-    [_, second, _] := get_three_items() ## Declare second, ignore first and third
+    [_, second, _] := get_three_items() else { return } ## Declare second, ignore first and third
     _ = function_with_side_effects() ## Evaluate function, ignore result
     ```
 
@@ -1056,7 +1063,7 @@ Destructures instances of structs defined with named fields.
     ## Match/rescue patterns use the same grammar
     p match { case Point { x, y } => `Point: ${x}, ${y}` }
     ```
-*   **Semantics**: Matches fields by name. If `StructTypeName` is present, the value must be an instance of that struct type; otherwise evaluation fails (`"struct type mismatch in destructuring"`). Each referenced field must exist (`"Missing field 'name' during destructuring"`); extra pattern fields are an error and unmentioned fields are ignored. Type annotations assert compatibility on the bound identifier (widening allowed, narrowing diagnosed). The same rules apply in assignment (`=`), declaration (`:=`), and pattern positions in `match`/`rescue`.
+*   **Semantics**: Matches fields by name. If `StructTypeName` is present, the pattern matches only instances of that struct type; whether that can fail is decided statically (§5.2). Each referenced field must exist (`"Missing field 'name' during destructuring"`); extra pattern fields are an error and unmentioned fields are ignored. Type annotations on fields are typed patterns (§5.2.7): widening is irrefutable, narrowing makes the pattern refutable. The same rules apply in assignment (`=`), declaration (`:=`), and pattern positions in `match`/`rescue`.
 
 #### 5.2.4. Struct Pattern (Positional Fields / Named Tuples)
 
@@ -1086,7 +1093,7 @@ Destructures instances of structs defined with positional fields.
     { existing_a, existing_b } = IntPair { 100, 200 } ## Assigns 100 to existing_a, 200 to existing_b
     { new_x, new_y, new_z } := coord ## Declare new_x, new_y, new_z in current scope
     ```
-*   **Semantics**: Matches fields by position. If `StructTypeName` is present, the value must be an instance of that struct type; otherwise the match fails. The number of patterns must equal the field arity (`"struct field count mismatch in destructuring"`). Patterns expect positional instances (`"expected positional struct value"`).
+*   **Semantics**: Matches fields by position. If `StructTypeName` is present, the pattern matches only instances of that struct type; whether that can fail is decided statically (§5.2). The number of patterns must equal the field arity (`"struct field count mismatch in destructuring"`), and the value must be a positional instance (`"expected positional struct value"`); in statically checked code both are compile-time errors (impossible patterns, §5.2.8).
 
 #### 5.2.5. Array Pattern
 
@@ -1101,22 +1108,45 @@ Destructures instances of the built-in `Array` type.
     data := [10, 20, 30, 40]
 
     ## Declaration (:=)
-    [a, b, c, d] := data ## Declares a=10, b=20, c=30, d=40
-    [first, second, ...rest] := data ## Declares first=10, second=20, rest=[30, 40]
-    [x, _, y, ...] := data ## Declares x=10, y=30, ignores second element and rest
-    [single] := [99] ## Declares single=99
+    ## data's length is not part of its type, so these patterns are refutable (§5.2)
+    [a, b, c, d] := data else { return } ## Declares a=10, b=20, c=30, d=40
+    [first, second, ...rest] := data else { return } ## Declares first=10, second=20, rest=[30, 40]
+    [x, _, y, ...] := data else { return } ## Declares x=10, y=30, ignores second element and rest
+    if [head, ...] := data { print(head) } ## Or branch on the match
+    [single] := [99] ## An array literal has a known length: irrefutable
     [] := [] ## Matches an empty array (declares nothing)
 
     ## Reassignment / Initial Binding Example (=)
     existing_head = 0 ## existing binding
     ## Note: Assigning to a rest pattern with '=' is likely invalid or needs careful definition.
     ##       Typically, '=' would assign to existing elements by index/pattern.
-    [existing_head, element_1] = [1, 2] ## Assigns 1 to existing_head; element_1 must already exist
+    [existing_head, element_1] = [1, 2] ## Assigns 1 to existing_head; declares element_1 if missing (§5.3.1)
+    [existing_head, element_1] = [element_1, existing_head] ## Swap
     ```
-*   **Semantics**: Matches elements by position. Fails if the array has fewer elements than required by the non-rest patterns. Rest patterns must be identifiers or `_`; other forms raise `"unsupported rest pattern type"`.
+*   **Semantics**: Matches elements by position. A pattern without a rest matches only arrays of exactly that length; one with a rest matches arrays at least that long. Because an `Array` type does not fix its length, an array pattern is refutable unless it is `[...]` or `[...rest]`, or the value is an array literal whose element count the pattern accepts. Rest patterns must be identifiers or `_`; other forms raise `"unsupported rest pattern type"`.
 *   **Mutability:** Array elements themselves are mutable (via index assignment `arr[idx] = val`). This uses the `IndexMut` protocol defined in §14.
 
 #### 5.2.6. Nested Patterns
+
+Patterns can be nested arbitrarily within struct and array patterns for both `:=` and `=`.
+
+*   **Example (`:=`)**:
+    ```able
+    struct Point { x: f64, y: f64 } ## Assuming Point is defined elsewhere
+    struct Data { id: u32, point: Point }
+    struct Container { items: Array Data }
+
+    val := Container { items: [ Data { id: 1, point: Point { x: 1.0, y: 2.0 } },
+                               Data { id: 2, point: Point { x: 3.0, y: 4.0 } } ] }
+
+    Container { items: [ Data { id: first_id, point: { x: first_x, y: _ }}, ...rest_data ] } := val else { return }
+    ## (refutable: items might be empty)
+    ## Declares first_id = 1
+    ## Declares first_x = 1.0
+    ## Ignores y of the first point
+    ## Declares rest_data = [ Data { id: 2, point: Point { x: 3.0, y: 4.0 } } ]
+    ```
+
 #### 5.2.7. Typed Patterns (Type Guards)
 
 Typed patterns refine a match by requiring the value to conform to a given type.
@@ -1145,44 +1175,28 @@ Ordinary Array patterns are refutable because an Array type does not prove its
 runtime length. A guard makes its complete clause refutable for static
 coverage, regardless of the pattern.
 
-Refutable patterns remain legal in assignment and declaration. Static
-irrefutability is a positive optimization fact, not an acceptance requirement.
-When no proof is available, implementations retain the runtime mismatch path.
+A pattern is impossible when no value of the subject's static type can match it (§5.2.8). A pattern that is neither irrefutable nor impossible is refutable; §5.2 says where refutable patterns are allowed.
 
-Typed patterns in `:=`/`=`:
+Typed patterns may appear on the left of `:=` and `=` (standalone or inside struct and array patterns). Narrowing a union to one member is refutable:
 
-- Typed patterns are also permitted on the left-hand side of `:=` and `=` within struct, array, or standalone identifier patterns. The assignment/declaration succeeds only if the runtime value conforms to the annotated type; otherwise evaluation yields an `Error` value (for example `"Typed pattern mismatch in assignment"`).
-- Compile-time checkers **may** surface diagnostics when they can statically prove the mismatch (e.g., in warn-mode runs), but these diagnostics are advisory. A program that proceeds will still evaluate according to the runtime rule above, producing an `Error` value if the value fails the annotation at execution time.
-
-``` able
-## Union destructuring with typed pattern in assignment
-val: ?i32 = get_opt()
-x: i32 = 0
-_ = { x: i32 } = val   ## succeeds only if val is a non-nil i32; else yields Error
-
-## Direct typed identifier in declaration (:=) from a dynamic value
-{ n: i32 } := next_value()  ## declares n if next_value() is an i32; else Error
+```able
+v: i32 | String := read()
+n: ?i32 := 5                       ## widening: irrefutable
+s := v as String                   ## assert (raises if v is an i32)
+if s: String = v { use(s) }        ## branch
+s: String := v else { return nil } ## or leave
+s: String := v                     ## error: refutable
+y: String := 4                     ## error: impossible
 ```
 
-Union values are destructured with `match` (§8.1.2). Assignment/declaration does not perform variant selection; use `match` to branch on variants, then use typed patterns inside the selected branch as needed.
+#### 5.2.8. Impossible Patterns
 
-Patterns can be nested arbitrarily within struct and array patterns for both `:=` and `=`.
+A pattern is impossible, and a compile-time error, when it cannot match any value of the subject's static type:
 
-*   **Example (`:=`)**:
-    ```able
-    struct Point { x: f64, y: f64 } ## Assuming Point is defined elsewhere
-    struct Data { id: u32, point: Point }
-    struct Container { items: Array Data }
+-   a literal pattern whose type cannot hold any value of the subject type (`case "a"` against `i32`), or `nil` against a type without `nil`;
+-   a typed pattern or discard, struct pattern or array pattern whose type is disjoint from every member of the subject type (`case nil` or `case _: Square` against `u8 | IteratorEnd`).
 
-    val := Container { items: [ Data { id: 1, point: Point { x: 1.0, y: 2.0 } },
-                               Data { id: 2, point: Point { x: 3.0, y: 4.0 } } ] }
-
-    Container { items: [ Data { id: first_id, point: { x: first_x, y: _ }}, ...rest_data ] } := val
-    ## Declares first_id = 1
-    ## Declares first_x = 1.0
-    ## Ignores y of the first point
-    ## Declares rest_data = [ Data { id: 2, point: Point { x: 3.0, y: 4.0 } } ]
-    ```
+No pattern is impossible against an interface component, a type parameter, or a value of unknown type: dynamic code may add implementations at run time (§6.10), so disjointness cannot be proven, just as enumerating implementations never exhausts an interface (§8.1.2).
 
 ### 5.3. Semantics of Assignment/Declaration
 
@@ -1190,16 +1204,16 @@ Patterns can be nested arbitrarily within struct and array patterns for both `:=
 2.  **Matching & Binding/Assignment**: The resulting value is then matched against the `Pattern` or `LHS` (left-hand side).
     *   **`:=`**: Resulting value matched against `Pattern` (LHS). Declares new bindings in the current scope for names not already bound in the current scope and reassigns names that already exist in the current scope. At least one new name must be introduced; otherwise, it is a compile-time error.
     *   **`=`**: Resulting value matched against `LHS` pattern/location specifier.
-        *   If `LHS` is a destructuring pattern, all identifiers within it must already exist as accessible, mutable bindings. Otherwise, it is a compile-time error. Use `:=` to declare new bindings.
+        *   If `LHS` is a destructuring pattern, identifiers that exist are reassigned and the others are declared in the current scope (§5.1, §5.3.1).
         *   If `LHS` is an identifier or field/index access, it performs **reassignment** or **mutation** on the existing target.
         *   It is a compile-time error if any target location for reassignment/mutation does not exist, is not accessible, or is not mutable.
-    *   **Match Failure**: If the value's structure or type does not match the pattern/LHS, the assignment/declaration expression evaluates to an `Error` value (a value whose type implements `Error`).
+    *   **Match Failure**: Only the forms in §5.2 can fail to match. In a condition, failure selects the other branch (§8.1.1, §8.2.1); with an `else` block, the block runs (§5.4). No binding changes on failure.
 3.  **Mutability**: Bindings introduced via `:=` are mutable by default. The `=` operator requires the target location(s) (variable, field, index) to be mutable.
 4.  **Scope**: `:=` introduces bindings into the current lexical scope. `=` operates on existing bindings/locations found according to lexical scoping rules.
 5.  **Type Checking**: The compiler checks for compatibility between the type of the `Expression` and the structure expected by the `Pattern`/`LHS`. Type inference applies where possible.
 6.  **Result Value and Truthiness**:
     *   Success: A simple assignment or declaration of a single value evaluates to the **RHS value assigned to the LHS location**, including a variable, field, or indexed location. Required language-level conversions are applied before both storage and the successful assignment result. For example, `x: i64 := 0; r := (x = 13_i32)` stores an `i64` in `x` and yields an `i64` for `r`: the explicit suffix fixes the literal's source type, and assignment then widens that value. Indexed assignment returns that value after `IndexMut.set` succeeds; it does not return the setter's `void` success value (§14.1.1). Destructuring continues to return the original RHS after the entire pattern succeeds; it does not return the individual bindings created by the pattern. In boolean contexts, the result is truthy unless the value itself is falsy by §6.11 (e.g., `nil`, `false`, or an `Error`).
-    *   Failure: If the match fails, the expression evaluates to an `Error` value (which is falsy in boolean contexts). Implementations should provide a specific error describing the mismatch; programs may branch on success/failure using `if/elsif/else`.
+    *   Failure: see item 2.
 
 #### 5.3.1. Mutable Reassignment (`=`)
 
@@ -1217,7 +1231,7 @@ Plain `=` is the mechanism for mutating existing bindings, fields, and indexed l
     print(total)  ## OK, binding created moments earlier
     ```
     Shadowing rules follow the normal lexical model: if an outer scope defines `name` but the current scope does not, `name = value` mutates the outer binding. To deliberately shadow, use `name := value`.
-*   **Snapshot matching:** When the left-hand side is a destructuring pattern, the runtime evaluates the RHS once, attempts to match the resulting value against the pattern using the *current* bindings, and only commits the reassignment if the entire pattern succeeds. Match failure leaves every target binding untouched and surfaces the usual `Error` value for failed assignment.
+*   **Snapshot matching:** When the left-hand side is a destructuring pattern, the runtime evaluates the RHS once, attempts to match the resulting value against the pattern using the *current* bindings, and only commits the reassignment if the entire pattern succeeds; otherwise nothing changes and the failure is handled as in §5.3.
 *   **Evaluation order:** RHS side effects happen first. Once the RHS produces a value, destructuring proceeds left-to-right. Individual identifiers update in textual order. Field/index targets (`point.x`, `arr[i]`) evaluate their receiver/index expressions exactly once and then mutate the resolved storage location. Implementations must not re-evaluate the receiver or index when lowering compound assignments (e.g., `arr[i] += 1`).
 *   **Mutability checks:** Attempting `=` against an immutable binding, a missing identifier, or a non-assignable location is a compile-time error. Interpreters running without the static checker should surface a runtime error instead of silently ignoring the assignment.
 *   **Destructuring updates:**
@@ -1241,6 +1255,27 @@ Plain `=` is the mechanism for mutating existing bindings, fields, and indexed l
 *   **Fields and indexed locations:** Assignments such as `point.x = point.x + 1` or `arr[i] = arr[i] * scale` mutate the designated storage in place. Indexing relies on the `IndexMut` interface; map and array entries update without replacing the containing aggregate value.
 
 `=` introduces new bindings when no such binding had existed in the lexical scope or the enclosing lexical scope. When a binding had alrady existed, then the `=` functions as a reassignment, in which the original binding is mutated. Use `:=` when you need to declare a new binding or shadow names; use `=` when existing bindings need to point at a different value or when introducing a new binding without having to think about whether a binding already existed.
+
+### 5.4. Declarations with `else`
+
+```able
+Pattern := Expression else { Block }
+Pattern = Expression else { Block }
+```
+
+The pattern may be refutable. If the value matches, the bindings are made as usual and remain in scope after the statement. If it does not, no binding changes and `Block` runs. `Block` must not complete normally: every path ends in `return`, `raise`, `rethrow`, `break` or `continue`.
+
+The `else` responds only to match failure, not to truthiness: `s: ?String := v else { ... }` binds `nil` without running the block.
+
+When `Expression` is an `if` chain it must be parenthesized, since a trailing `else` would otherwise belong to the `if`.
+
+```able
+[a, b] := parts else { return nil }
+for pair in pairs {
+  [a, b] := pair else { continue }
+  print(a + b)
+}
+```
 
 ## 6. Expressions
 
@@ -1445,7 +1480,7 @@ Operators are evaluated in a specific order determined by precedence (higher bin
 | 12         | `-` (unary)           | Arithmetic Negation                     | Non-assoc     | (Effectively Right-to-left in practice)                 |
 | 12         | `!` (unary)           | **Logical NOT**                         | Non-assoc     | (Effectively Right-to-left in practice)                 |
 | 12         | `.~` (unary)          | **Bitwise NOT (Complement)**            | Non-assoc     | (Effectively Right-to-left in practice)                 |
-| 11.5       | `as`                  | Type Cast                               | Left-to-right | Binds tighter than `*`/`+`; looser than unary.          |
+| 11.5       | `as`, `as?`           | Type Cast, Optional Type Cast           | Left-to-right | Binds tighter than `*`/`+`; looser than unary.          |
 | 11         | `*`, `/`, `//`, `%`, `/%` | Multiplication; float div; Euclidean int div; modulo; div-with-remainder | Left-to-right | `//`, `%`, and `/%` use Euclidean integer division. |
 | 10         | `+`, `-` (binary)     | Addition, Subtraction                   | Left-to-right |                                                           |
 | 9          | `.<<`, `.>>`          | Left Shift, Right Shift                 | Left-to-right |                                                           |
@@ -1675,8 +1710,9 @@ The `as` operator performs an **explicit, runtime cast** to a target type. It is
 2.  Both the source and target are primitive numeric types (`i*`, `u*`, `f32`, `f64`).
 3.  The target is an interface type (explicit interface upcast). If the compiler cannot prove the value implements the interface, it permits the cast but the runtime check may fail.
 4.  The value is an `Error` whose payload contains a `value` field that is a struct or singleton of the target type (see runtime rule E2 below).
+5.  The target overlaps the source's static type: it is (or contains) a member of a union or nullable source, or the source has an interface component. The cast narrows: it yields the value when it has the target type and raises otherwise.
 
-All other casts are rejected by the typechecker.
+All other casts are rejected by the typechecker. Numeric conversion (N2) applies only when the source's static type is a primitive numeric type. A cast from a union whose members do not overlap the target is rejected, not converted: with `v: i32 | String`, `v as i64` is an error; write `(v as i32) as i64`.
 
 **Runtime semantics:** If any step below fails, the cast raises a runtime exception (a value implementing `Error`).
 
@@ -1705,6 +1741,18 @@ trunc   := 3.9 as i32                ## float -> int (truncates to 3)
 
 point := Point { x: 1, y: 2 }
 show  := point as Display            ## interface upcast
+
+v: i32 | String := read()
+s     := v as String                 ## narrowing: raises if v is an i32
+```
+
+#### 6.3.5.1. Optional Cast (`as?`)
+
+`Expression as? Type` follows the same typing rules as `as`, but evaluates to `?Type`: the value when it has the target type, `nil` otherwise. `Type` may not contain `nil` (`v as? ?String` is an error: `nil` would be ambiguous). It composes with `or`, `!` and `!!`:
+
+```able
+name := v as? String or { "" }
+name := (v as? String)!
 ```
 
 ### 6.4. Function Calls
@@ -1715,7 +1763,7 @@ See Section [7.4](#74-function-invocation).
 
 `if/elsif/else`, `match`, `breakpoint`, `rescue`, `do`, `:=`, `=` evaluate to values. See Section [8](#8-control-flow) and Section [11](#11-error-handling). Loops (`while`, `for`) evaluate to `void` on normal completion; `break` can supply the loop's value.
 
-Assignment/Declaration results: Both `=` and `:=` evaluate to the RHS value on successful matching/binding. If the pattern fails to match, the expression evaluates to an `Error` value (see §5.3).
+Assignment/Declaration results: Both `=` and `:=` evaluate to the RHS value; an indexed assignment evaluates to `!Value`, carrying the setter's error (§14.1.1). A pattern that may fail appears only in the forms of §5.2, which say what failure does.
 
 ### 6.6. String Interpolation
 
@@ -1949,6 +1997,8 @@ Able supports a dynamic, interpreted metaprogramming mode that lets you define p
 -   executed by the interpreter (not compiled ahead-of-time),
 -   dynamically typed (no static typechecking on newly created items), and
 -   usable from compiled code via explicit dynamic bridges and late-bound imports, keeping a clean separation from statically compiled code.
+
+Because dynamic items are not statically checked, the static pattern rules (§5.2, §8.1.2) become run-time checks that fail loudly: a declaration, assignment or `for` pattern that fails to match, and a `match` with no matching clause, raise `MatchError` (a standard error in `able.core.errors`, alongside `UnwrapError`; its message says which). `match?`, `as?`, conditions and `else` blocks behave as in static code.
 
 #### Static vs Dynamic Realms
 
@@ -2187,17 +2237,19 @@ Able adopts Ruby-like truthiness with explicit integration into the type system 
 6. Examples:
 ```able
 ## Option
-if maybe_user { login(maybe_user!) } or { show_login() }
+if maybe_user { login(maybe_user!) } else { show_login() }
 
 ## Result
-if data = load() { render(data) } or { |e| log(e.message()) }
+if data = load() { render(data) } else { show_empty() }
 
-## Assignment success/failure (see §5.3)
-if { x, y } = try_pair() { use(x, y) } or { handle_fail() }
+## A declaration in a condition (§8.1.1)
+if { x, y } = try_pair() { use(x, y) } else { handle_fail() }
 
 ## void is truthy
-if do { log("side-effect"); void } { ok() } or { unreachable() }
+if do { log("side-effect"); void } { ok() } else { unreachable() }
 ```
+
+A declaration in a condition is truthy when its pattern matched and the bound value is truthy; a matched `false` or `nil` takes the `else` branch (use `match` to tell them apart). `or { }` handles a `nil`/`Error` value (§11.2.4) and is not a substitute for `else`: it would also run when the `if` body evaluates to `nil`.
 
 Note: Empty collections (e.g., `Array T` with size 0) are truthy. Only `false`, `nil`, and any value implementing `Error` are falsy.
 
@@ -3004,6 +3056,7 @@ if Condition1 { ExpressionList1 }
     if c1 { ok: T } else { read() }         ## if read() -> !U, then !(T | U)
     if c1 { 1 } else { 2.0 }                ## i32 | f64 (E1)
     ```
+6.  **Declarations in conditions:** A condition may be a declaration or assignment (`if s: String = v { ... }`); its pattern may be refutable. The condition is true when the pattern matched and the value is truthy (§6.11). New names it introduces are in scope only in that branch's block; `=` to a name that already exists updates that binding.
 
 ##### Example
 
@@ -3027,6 +3080,8 @@ SubjectExpression match {
   [ , case PatternN [if GuardN] => ResultExpressionListN ]
   [ , case _ => DefaultResultExpressionList ] ## Optional wildcard clause
 }
+
+SubjectExpression match? { ... }  ## same clauses; need not be exhaustive
 ```
 
 -   **`SubjectExpression`**: The value to be matched.
@@ -3058,10 +3113,13 @@ SubjectExpression match {
         `case _: Error` cover the open `Error` component. Enumerating concrete
         implementations never exhausts an interface, regardless of which
         implementations are visible during compilation.
-    *   Compatibility: Failure to prove exhaustiveness does not make an
-        ordinary v12 match invalid. A checker MAY warn, but the runtime
-        no-match path remains and raises `Non-exhaustive match`. A compiler
-        MAY omit that path only when the positive proof succeeds.
+    *   `match` must be exhaustive: it is a compile-time error when these
+        coverage rules cannot prove that some clause matches every value of
+        the subject's static type. Its type is the common type of its
+        clauses.
+    *   `match?` need not be exhaustive. When no clause matches it evaluates
+        to `nil`, and its type is `?T` for the clauses' common type `T`, as
+        for an `if` without `else` (§8.1.1).
 5.  **Type Compatibility**: All `ResultExpressionListX` must yield compatible types. The `match` expression's type is this common type.
     *   Unification rules as for `if/elsif/else`:
         -   Union common supertype (C1); `nil` with `T` yields `?T` (N1).
@@ -3075,6 +3133,7 @@ SubjectExpression match {
     r match { case a: A => a, case e: Error => default() } ## A | ReturnType(default)
     r match { case a: A => a, case e: Error => recover(e) } ## A | ReturnType(recover)
     ```
+6.  **Unreachable clauses:** A clause is a compile-time error when the unguarded clauses before it already cover its domain under the coverage rules of item 4, for example any clause after `case _`. Patterns follow §5.2.8 (impossible patterns are errors).
 
 ##### Example
 
@@ -3105,7 +3164,7 @@ while Condition {
 ```
 
 -   **`while`**: Keyword.
--   **`Condition`**: `bool` expression evaluated before each iteration.
+-   **`Condition`**: condition as in §8.1.1, evaluated before each iteration. It may be a declaration: `while [a, b] := next_pair() { ... }` repeats while the pattern matches and the value is truthy; new names are scoped to the body and bound afresh each iteration.
 -   **`{ BodyExpressionList }`**: Loop body executed if `Condition` is true.
 
 ##### Semantics
@@ -3148,7 +3207,7 @@ for Pattern in IterableExpression {
 -   The body executes once per element yielded by the iterator, matching the element against `Pattern`.
 -   Evaluates to `void` when the iterator is exhausted. If a `break` supplies a value, the loop expression evaluates to that value (or `nil` if the break omits a value).
 -   Loop terminates when the iterator is exhausted or via a non-local jump (`break`).
--   If an element yielded by the iterator does not match the `Pattern`, the loop expression evaluates to an `Error` value (a value implementing `Error`).
+-   `Pattern` must be irrefutable for the element type (§5.2). To handle only some elements, test them in the body: `for s in shapes { if Point { x, y } = s { ... } }` or `[a, b] := pair else { continue }`.
 
 ##### Example
 
@@ -4293,7 +4352,7 @@ interface Error {
   fn cause(self: Self) -> ?Error
 }
 
-Runtime-generated errors (raised by the interpreter or stdlib helpers) automatically implement these members. They also expose a `value` field that returns the underlying payload used to construct the error (or `nil` when no payload exists). This enables Able programs to write handlers such as `err.value match { case ChannelClosed {} => ... }` without needing to reify the channel helper structs manually.
+Runtime-generated errors (raised by the interpreter or stdlib helpers) automatically implement these members. They also expose a `value` field that returns the underlying payload used to construct the error (or `nil` when no payload exists). This enables Able programs to write handlers such as `err.value match? { case ChannelClosed {} => ... }` (`match?`, since the payload may be anything) without needing to reify the channel helper structs manually.
 
 ##### Standard Error Types
 
@@ -4330,7 +4389,9 @@ uses the exception rules below.
 -   Only values implementing `Error` may be raised with `raise`. Attempting to `raise` a non-`Error` value is a compile-time error.
 -   `rescue` matches on the concrete error value (existential `Error`), including specific types like `DivisionByZeroError` and a catch-all `case _: Error`.
 -   A rescue clause list may intentionally be partial. If no clause matches,
-    the original raised value continues propagating.
+    the original raised value continues propagating. Impossible patterns
+    (§5.2.8) and unreachable clauses (§8.1.2 item 6) are errors in rescue
+    clauses too; the subject is the open `Error` interface.
 -   An unguarded wildcard/binding or whole-`Error` typed handler proves
     handler-selection exhaustiveness. `case error: Error` and
     `case _: Error` have identical coverage. Concrete error handlers never

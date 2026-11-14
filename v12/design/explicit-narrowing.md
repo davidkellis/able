@@ -1,7 +1,7 @@
 # Explicit narrowing and impossible patterns (proposal, needs approval)
 
-Status: decided 2026-11-13 (spec text to be drafted for approval). Nothing
-here is implemented.
+Status: decided and written into spec/full_spec_v12.md 2026-11-13 (text in
+explicit-narrowing-spec.md, approved). Not implemented yet.
 
 Decisions (user, 2026-11-13):
 - Rules A, B, C, D approved; `as?` approved (target may not contain nil).
@@ -17,7 +17,9 @@ Decisions (user, 2026-11-13):
 - Editorial fixes approved: destructuring `=` declares missing names; drop
   §5.2.7's "no variant selection" sentence; §6.11 examples use `else` and
   `e => ...`.
-- Open: `for` patterns (explained to the user; awaiting confirmation). Reconciles the
+- `for` patterns must be irrefutable; filter in the body (approved).
+- Applying the text: an array literal on the right has a known length, so
+  `[a, b] = [b, a]` stays irrefutable; the spec's array examples use `else`. Reconciles the
 user's two rules with the rest of the v12 spec:
 
 1. A pattern, annotation or cast that can never match is a compile-time error.
