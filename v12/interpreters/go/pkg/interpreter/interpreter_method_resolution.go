@@ -13,6 +13,10 @@ type implMethodContext struct {
 	interfaceName string
 	target        ast.TypeExpression
 	methods       map[string]runtime.Value
+	// defaultBody marks an interface default method's body, where the
+	// receiver is the interface's Self: a call naming one of the interface's
+	// methods means the implementation's, not a same-named inherent method.
+	defaultBody bool
 }
 
 func (i *Interpreter) invalidateMethodCache() {
@@ -553,7 +557,33 @@ func (i *Interpreter) resolveMethodCallableFromPoolIn(env *runtime.Environment, 
 
 	inherentFilter := i.dynamicInherentMethodScopeFilter(env, funcName, scopeFilter)
 	if implCtx != nil {
-		// Inside an impl/default method body, plain member syntax on the concrete
+		fromImpl := func() (runtime.Value, bool, error) {
+			if ifaceFilter == "" || ifaceFilter == implCtx.interfaceName {
+				if method := implCtx.methods[funcName]; method != nil {
+					matchesTarget, decided := i.implContextTargetMatchesReceiverNominal(implCtx.target, receiverTypeName, hasReceiverTypeName)
+					if !decided {
+						i.ensureMethodReceiverTypeInfo(receiver, &info, &hasInfo, &infoLoaded)
+						matchesTarget = i.implContextTargetMatchesReceiver(implCtx.target, receiver, info, hasInfo)
+					}
+					if matchesTarget {
+						if callable, ok := i.selectUfcsCallable(method, receiver, true, functionScopeFilter{}); ok {
+							if err := checkPrivateMethod(funcName, implCtx.implName, callable); err != nil {
+								return nil, false, err
+							}
+							return callable, true, nil
+						}
+					}
+				}
+			}
+			return nil, false, nil
+		}
+		if implCtx.defaultBody {
+			// A default body calls through the interface view of self (spec 10.3.4).
+			if callable, found, err := fromImpl(); err != nil || found {
+				return callable, found, err
+			}
+		}
+		// Inside an impl method body, plain member syntax on the concrete
 		// receiver should still prefer an inherent method with the same name.
 		// This avoids impl methods that forward to inherent methods (for example,
 		// operator trait impls delegating to an inherent method) recursively
@@ -585,21 +615,9 @@ func (i *Interpreter) resolveMethodCallableFromPoolIn(env *runtime.Environment, 
 				}
 			}
 		}
-		if ifaceFilter == "" || ifaceFilter == implCtx.interfaceName {
-			if method := implCtx.methods[funcName]; method != nil {
-				matchesTarget, decided := i.implContextTargetMatchesReceiverNominal(implCtx.target, receiverTypeName, hasReceiverTypeName)
-				if !decided {
-					i.ensureMethodReceiverTypeInfo(receiver, &info, &hasInfo, &infoLoaded)
-					matchesTarget = i.implContextTargetMatchesReceiver(implCtx.target, receiver, info, hasInfo)
-				}
-				if matchesTarget {
-					if callable, ok := i.selectUfcsCallable(method, receiver, true, functionScopeFilter{}); ok {
-						if err := checkPrivateMethod(funcName, implCtx.implName, callable); err != nil {
-							return nil, false, err
-						}
-						return callable, true, nil
-					}
-				}
+		if !implCtx.defaultBody {
+			if callable, found, err := fromImpl(); err != nil || found {
+				return callable, found, err
 			}
 		}
 	}

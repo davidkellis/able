@@ -519,19 +519,14 @@ Phases:
      strict diagnostics (195 before this work).
   3. Follow-ups: define `export` semantics and stop the implementation's
      implicit re-export of imported bindings.
-  4. Go runtimes: inside an interface default body, a call on `self` that
-     names an interface method still prefers the concrete type's inherent
-     method when the default is reached through a concrete receiver
-     (`w.show()` gives "inherent"; through a view, `v: Src := w; v.show()`,
-     it gives "impl"). Graal
-     and the static reading (`self: Self`) give "impl" both ways. This
-     predates the method-lookup work.
-  5. Go runtimes: `==` on union-typed values compares through the left
-     operand's own type, so members of different types raise instead of
-     comparing unequal. With `union Key = i32 | String`, `actual ==
-     self.expected` inside `impl Matcher T for EqMatcher T` at `T = Key`
-     raises "eq expects string argument" for `"k"` against `7`; Graal
-     returns false. Predates this work.
+  4. Go runtimes (fixed 2026-11-14): a default body's call on `self` naming
+     an interface method now reaches the implementation's method, not a
+     same-named inherent one (§10.3.4); fixture
+     `exec/10_03_default_body_self_dispatch`.
+  5. Go runtimes: `==` on members of different types of a union inside
+     generic code (`impl Matcher T for EqMatcher T` at `T = Key`) gives
+     false, as in Graal (checked 2026-11-14; fixed by the Eq-based equality
+     work).
 - `pkg/interpreter` `TestSpawnCallPreparationInBothModes/yielding_arguments/bytecode`
   hung once for the full 1 h test timeout while the machine was loaded
   (2026-11-10); it passed 10 repeated runs and its chunk on rerun. Look for a

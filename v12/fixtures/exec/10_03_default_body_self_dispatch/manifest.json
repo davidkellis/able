@@ -1,0 +1,12 @@
+{
+  "description": "a default body's calls through self use the interface view, not a same-named inherent method",
+  "expect": {
+    "stdout": [
+      "described impl",
+      "described impl",
+      "inherent",
+      "impl"
+    ],
+    "exit": 0
+  }
+}

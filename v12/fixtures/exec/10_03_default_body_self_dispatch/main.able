@@ -1,0 +1,30 @@
+package exec_10_03_default_body_self_dispatch
+
+## Semantics (§10.3.4): calls a default body makes through `self` use the
+## interface view, so they reach the implementation's method even when the
+## concrete type has an inherent method of the same name. Outside the
+## default body, the inherent method still wins for the concrete receiver.
+
+interface Src for Self {
+  fn show(self: Self) -> String
+  fn describe(self: Self) -> String { `described ${self.show()}` }
+}
+
+struct W {}
+
+methods W {
+  fn show(self: Self) -> String { "inherent" }
+}
+
+impl Src for W {
+  fn show(self: Self) -> String { "impl" }
+}
+
+fn main() -> void {
+  w := W {}
+  print(w.describe())
+  view: Src := w
+  print(view.describe())
+  print(w.show())
+  print(view.show())
+}
