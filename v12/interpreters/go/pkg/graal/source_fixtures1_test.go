@@ -546,7 +546,7 @@ fn main() {
   current := Ready
   print(state_label(current))
   print(state_label(Waiting))
-  status := Ready
+  status: State := Ready
   label := status match {
     case Ready => "status ready",
     case Waiting => "status waiting"
@@ -665,8 +665,7 @@ fn main() {
     case n: i64 => {
       print(n)
       print(n + one())
-    },
-    case _ => print("no")
+    }
   }
   true match {
     case false => print("no"),

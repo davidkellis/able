@@ -17,14 +17,12 @@ fn main() {
   print(zero() ^ ten())
   negative := ""
   two() ^ (0 - one()) rescue {
-    case e: Error => { negative = e.message(); zero() },
-    case _ => zero()
+    case e: Error => { negative = e.message(); zero() }
   }
   print(negative)
   overflow := ""
   two() ^ sixtythree() rescue {
-    case e: Error => { overflow = e.message(); zero() },
-    case _ => zero()
+    case e: Error => { overflow = e.message(); zero() }
   }
   print(overflow)
 }
@@ -83,8 +81,7 @@ fn main() {
   print(other.remainder)
   text := ""
   seven() // zero() rescue {
-    case e: Error => { text = e.message(); zero() },
-    case _ => zero()
+    case e: Error => { text = e.message(); zero() }
   }
   print(text)
 }
@@ -108,8 +105,7 @@ fn main() {
   print((0 - eight()) .>> one())
   text := ""
   one() .<< sixtyfour() rescue {
-    case e: Error => { text = e.message(); zero() },
-    case _ => zero()
+    case e: Error => { text = e.message(); zero() }
   }
   print(text)
 }
@@ -222,12 +218,10 @@ fn missLen() -> String {
 fn main() {
   print(hit())
   print(miss() rescue {
-    case e: Error => e.message(),
-    case _ => "other"
+    case e: Error => e.message()
   })
   print(missLen() rescue {
-    case e: Error => e.message(),
-    case _ => "other"
+    case e: Error => e.message()
   })
 }
 `
