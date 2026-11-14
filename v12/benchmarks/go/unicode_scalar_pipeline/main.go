@@ -3,8 +3,22 @@ package main
 
 import (
 	"fmt"
+	"os"
+	"strconv"
 	"strings"
 )
+
+// arg returns command-line argument i as an int, or fallback when it is absent.
+func arg(i, fallback int) int {
+	if len(os.Args) <= i {
+		return fallback
+	}
+	n, err := strconv.Atoi(os.Args[i])
+	if err != nil {
+		os.Exit(2)
+	}
+	return n
+}
 
 func buildText(repetitions int) string {
 	var builder strings.Builder
@@ -31,7 +45,7 @@ func scalarChecksum(text string) string {
 func main() {
 	text := buildText(4096)
 	result := ""
-	for round := 0; round < 16; round++ {
+	for round, rounds := 0, arg(1, 16); round < rounds; round++ {
 		result = scalarChecksum(text)
 	}
 	fmt.Println(result)

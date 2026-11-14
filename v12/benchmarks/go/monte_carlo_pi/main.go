@@ -3,8 +3,21 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"strconv"
 )
+
+// arg returns command-line argument i as an int, or fallback when it is absent.
+func arg(i, fallback int) int {
+	if len(os.Args) <= i {
+		return fallback
+	}
+	n, err := strconv.Atoi(os.Args[i])
+	if err != nil {
+		os.Exit(2)
+	}
+	return n
+}
 
 func approxPi(throws int32) float64 {
 	state := int64(42)
@@ -22,7 +35,9 @@ func approxPi(throws int32) float64 {
 }
 
 func main() {
-	for _, n := range []int32{1000, 10000, 100000, 1000000, 10000000} {
+	top := int32(arg(1, 10000000))
+	for n := int32(1000); n < top; n *= 10 {
 		fmt.Printf("%d samples: PI = %s\n", n, strconv.FormatFloat(approxPi(n), 'f', -1, 64))
 	}
+	fmt.Printf("%d samples: PI = %s\n", top, strconv.FormatFloat(approxPi(top), 'f', -1, 64))
 }

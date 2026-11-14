@@ -5,8 +5,22 @@ package main
 import (
 	"context"
 	"fmt"
+	"os"
 	"runtime"
+	"strconv"
 )
+
+// arg returns command-line argument i as an int, or fallback when it is absent.
+func arg(i, fallback int) int {
+	if len(os.Args) <= i {
+		return fallback
+	}
+	n, err := strconv.Atoi(os.Args[i])
+	if err != nil {
+		os.Exit(2)
+	}
+	return n
+}
 
 func blockScore(job int64) int64 {
 	offset, total := job*64, int64(0)
@@ -18,7 +32,7 @@ func blockScore(job int64) int64 {
 }
 
 func main() {
-	jobCount, workerCount := int64(8192), int64(4)
+	jobCount, workerCount := int64(arg(1, 8192)), int64(4)
 	jobs := make(chan int64, 8192)
 	results := make(chan int64, 8196)
 	cancellationReady := make(chan int64, 1)

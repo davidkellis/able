@@ -4,6 +4,13 @@ import able.collections.array
 import able.fs
 import able.kernel.{Array, Channel}
 import able.os
+import able.numbers.parse.{parse_i32}
+
+## Command-line argument `index` as an i32, or `fallback` when it is absent.
+fn arg_or(index: i32, fallback: i32) -> i32 {
+  args := os.args()
+  if args.len() > index { parse_i32(args.get(index)!!)!! } else { fallback }
+}
 
 fn selected(word: String) -> bool {
   size := word.len_bytes()
@@ -19,7 +26,7 @@ fn score(word: String) -> i64 {
 fn main() -> void {
   args := os.args()
   path := if args.len() > 0 { args.get(0)!! } else { "wordlist.txt" }
-  words: Array String = fs.read_lines_prefix(path, 16384)
+  words: Array String = fs.read_lines_prefix(path, arg_or(1, 16384))
   source: Channel String = Channel.new(16384)
   scores: Channel i64 = Channel.new(16384)
 

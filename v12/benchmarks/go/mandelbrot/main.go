@@ -3,16 +3,14 @@ package main
 
 import (
 	"bufio"
+	"fmt"
 	"os"
+	"strconv"
 )
 
-const (
-	size     = 800
-	rowBytes = 100
-	maxIter  = 50
-)
+const maxIter = 50
 
-func pixelByte(xByte, y int32) uint8 {
+func pixelByte(xByte, y, size int32) uint8 {
 	ci := (2.0*float64(y))/float64(size) - 1.0
 	var b uint8
 	for bit := int32(0); bit < 8; bit++ {
@@ -37,12 +35,20 @@ func pixelByte(xByte, y int32) uint8 {
 }
 
 func main() {
-	header := []byte("P4\n800 800\n")
-	out := make([]byte, 0, len(header)+size*rowBytes)
+	size := int32(800)
+	if len(os.Args) > 1 {
+		parsed, err := strconv.Atoi(os.Args[1])
+		if err != nil {
+			os.Exit(2)
+		}
+		size = int32(parsed)
+	}
+	header := []byte(fmt.Sprintf("P4\n%d %d\n", size, size))
+	out := make([]byte, 0, len(header)+int(size*(size/8)))
 	out = append(out, header...)
 	for y := int32(0); y < size; y++ {
 		for xByte := int32(0); xByte < size; xByte += 8 {
-			out = append(out, pixelByte(xByte, y))
+			out = append(out, pixelByte(xByte, y, size))
 		}
 	}
 	w := bufio.NewWriter(os.Stdout)

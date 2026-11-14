@@ -1,22 +1,22 @@
 {
   "description": "Able (Graal, able build) against matched native Go programs. Paths are relative to v12/.",
   "benchmarks": [
-    {"name": "fib", "category": "calls", "able": "examples/benchmarks/fib.able", "go": "benchmarks/go/fib", "args": ["38"]},
+    {"name": "fib", "category": "calls", "able": "examples/benchmarks/fib.able", "go": "benchmarks/go/fib", "args": ["43"]},
     {"name": "binarytrees", "category": "allocation+tasks", "able": "examples/benchmarks/binarytrees.able", "go": "benchmarks/go/binarytrees", "args": ["21"]},
     {"name": "sudoku", "category": "arrays+recursion", "able": "examples/benchmarks/sudoku/sudoku.able", "go": "benchmarks/go/sudoku", "args": ["1"]},
-    {"name": "nbody", "category": "float", "able": "examples/benchmarks/nbody.able", "go": "benchmarks/go/nbody", "args": ["2000000"]},
-    {"name": "mandelbrot", "category": "float", "able": "examples/benchmarks/mandelbrot/mandelbrot.able", "go": "benchmarks/go/mandelbrot", "args": []},
-    {"name": "matrixmultiply", "category": "arrays", "able": "examples/benchmarks/matrixmultiply.able", "go": "benchmarks/go/matrixmultiply", "args": ["400"]},
-    {"name": "monte_carlo_pi", "category": "integer", "able": "examples/benchmarks/monte_carlo_pi/monte_carlo_pi.able", "go": "benchmarks/go/monte_carlo_pi", "args": []},
-    {"name": "distance_field", "category": "float", "able": "examples/benchmarks/distance_field/distance_field.able", "go": "benchmarks/go/distance_field", "args": []},
-    {"name": "fasta_generation", "category": "bytes", "able": "examples/benchmarks/fasta_generation/fasta_generation.able", "go": "benchmarks/go/fasta_generation", "args": []},
-    {"name": "quicksort", "category": "arrays", "able": "examples/benchmarks/quicksort/quicksort.able", "go": "benchmarks/go/quicksort", "args": ["numbers.txt"], "cwd": "examples/benchmarks/quicksort"},
-    {"name": "word_frequency", "category": "strings+maps", "able": "examples/benchmarks/word_frequency/word_frequency.able", "go": "benchmarks/go/word_frequency", "args": ["../../../../spec/full_spec_v12.md"], "cwd": "examples/benchmarks/word_frequency"},
-    {"name": "unicode_scalar_pipeline", "category": "strings", "able": "examples/benchmarks/unicode_scalar_pipeline/unicode_scalar_pipeline.able", "go": "benchmarks/go/unicode_scalar_pipeline", "args": []},
-    {"name": "k_nucleotide", "category": "bytes+maps", "able": "examples/benchmarks/k_nucleotide/k_nucleotide.able", "go": "benchmarks/go/k_nucleotide", "args": ["{input}"], "input": {"name": "fasta-1000000.fasta", "generator": "fasta_generation", "args": ["1000000"]}},
-    {"name": "reverse_complement", "category": "bytes", "able": "examples/benchmarks/reverse_complement/reverse_complement.able", "go": "benchmarks/go/reverse_complement", "args": ["{input}"], "input": {"name": "fasta-2500000.fasta", "generator": "fasta_generation", "args": ["2500000"]}},
-    {"name": "channel_rollup", "category": "concurrency", "able": "examples/benchmarks/channel_rollup/channel_rollup.able", "go": "benchmarks/go/channel_rollup", "args": ["{input}"], "input": {"name": "words-16384.txt", "words": 16384}},
+    {"name": "nbody", "category": "float", "able": "examples/benchmarks/nbody.able", "go": "benchmarks/go/nbody", "args": ["25000000"]},
+    {"name": "mandelbrot", "category": "float", "able": "examples/benchmarks/mandelbrot/mandelbrot.able", "go": "benchmarks/go/mandelbrot", "args": ["5120"]},
+    {"name": "matrixmultiply", "category": "arrays", "able": "examples/benchmarks/matrixmultiply.able", "go": "benchmarks/go/matrixmultiply", "args": ["1200"]},
+    {"name": "monte_carlo_pi", "category": "integer", "able": "examples/benchmarks/monte_carlo_pi/monte_carlo_pi.able", "go": "benchmarks/go/monte_carlo_pi", "args": ["200000000"]},
+    {"name": "distance_field", "category": "float", "able": "examples/benchmarks/distance_field/distance_field.able", "go": "benchmarks/go/distance_field", "args": ["500000000"]},
+    {"name": "fasta_generation", "category": "bytes", "able": "examples/benchmarks/fasta_generation/fasta_generation.able", "go": "benchmarks/go/fasta_generation", "args": ["10000000"]},
+    {"name": "quicksort", "category": "arrays", "able": "examples/benchmarks/quicksort/quicksort.able", "go": "benchmarks/go/quicksort", "args": ["{input}"], "cwd": "examples/benchmarks/quicksort", "input": {"name": "numbers-15000000.txt", "numbers": 15000000}},
+    {"name": "word_frequency", "category": "strings+maps", "able": "examples/benchmarks/word_frequency/word_frequency.able", "go": "benchmarks/go/word_frequency", "args": ["{input}"], "cwd": "examples/benchmarks/word_frequency", "input": {"name": "corpus-16000000.txt", "words": 16000000, "per_line": 10, "vocabulary": 50000}},
+    {"name": "unicode_scalar_pipeline", "category": "strings", "able": "examples/benchmarks/unicode_scalar_pipeline/unicode_scalar_pipeline.able", "go": "benchmarks/go/unicode_scalar_pipeline", "args": ["2400"]},
+    {"name": "k_nucleotide", "category": "bytes+maps", "able": "examples/benchmarks/k_nucleotide/k_nucleotide.able", "go": "benchmarks/go/k_nucleotide", "args": ["{input}"], "input": {"name": "fasta-5000000.fasta", "generator": "fasta_generation", "args": ["5000000"]}},
+    {"name": "reverse_complement", "category": "bytes", "able": "examples/benchmarks/reverse_complement/reverse_complement.able", "go": "benchmarks/go/reverse_complement", "args": ["{input}"], "input": {"name": "fasta-25000000.fasta", "generator": "fasta_generation", "args": ["25000000"]}},
+    {"name": "channel_rollup", "category": "concurrency", "able": "examples/benchmarks/channel_rollup/channel_rollup.able", "go": "benchmarks/go/channel_rollup", "args": ["{input}", "12000000"], "input": {"name": "words-12000000.txt", "words": 12000000}},
     {"name": "pidigits", "category": "bigint", "able": "examples/benchmarks/pidigits/pidigits.able", "go": "benchmarks/go/pidigits", "args": ["10000"]},
-    {"name": "future_pipeline", "category": "concurrency", "able": "examples/benchmarks/future_pipeline/future_pipeline.able", "go": "benchmarks/go/future_pipeline", "args": []}
+    {"name": "future_pipeline", "category": "concurrency", "able": "examples/benchmarks/future_pipeline/future_pipeline.able", "go": "benchmarks/go/future_pipeline", "args": ["4000000"]}
   ]
 }

@@ -66,19 +66,40 @@ def build(bench, able, work, args):
     return go_bin, able_bin, None
 
 
-def make_words(path, count):
-    """A deterministic list of lowercase words, one per line."""
-    state, lines = 12345, []
-    for _ in range(count):
+def make_words(path, count, per_line=1, vocabulary=0):
+    """Deterministic lowercase words, per_line to a line, space separated.
+    With a vocabulary, words are drawn from that many distinct ones, skewed
+    toward the first (the smaller of two uniform picks), as in real text."""
+    state, words = 12345, []
+    for _ in range(vocabulary or count):
         state = (state * 1103515245 + 12345) % 2147483648
         size = 2 + state % 13
         word = []
         for _ in range(size):
             state = (state * 1103515245 + 12345) % 2147483648
             word.append(chr(97 + (state >> 16) % 26))
-        lines.append("".join(word))
+        words.append("".join(word))
+    if vocabulary:
+        picks = []
+        for _ in range(count):
+            state = (state * 1103515245 + 12345) % 2147483648
+            first = (state >> 8) % vocabulary
+            state = (state * 1103515245 + 12345) % 2147483648
+            picks.append(words[min(first, (state >> 8) % vocabulary)])
+        words = picks
     with open(path, "w") as f:
-        f.write("\n".join(lines) + "\n")
+        for start in range(0, count, per_line):
+            f.write(" ".join(words[start:start + per_line]) + "\n")
+
+
+def make_numbers(path, count):
+    """Deterministic comma-separated integers in [-9999, 9999]."""
+    state, numbers = 54321, []
+    for _ in range(count):
+        state = (state * 1103515245 + 12345) % 2147483648
+        numbers.append(str((state >> 8) % 19999 - 9999))
+    with open(path, "w") as f:
+        f.write(",".join(numbers) + "\n")
 
 
 def prepare_input(bench, args):
@@ -94,7 +115,9 @@ def prepare_input(bench, args):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     partial = path + ".partial"
     if "words" in spec:
-        make_words(partial, spec["words"])
+        make_words(partial, spec["words"], spec.get("per_line", 1), spec.get("vocabulary", 0))
+    elif "numbers" in spec:
+        make_numbers(partial, spec["numbers"])
     else:
         generator = os.path.join(args.work, "go", "input-" + spec["generator"])
         subprocess.run(["go", "build", "-o", generator, "."], cwd=os.path.join(V12, "benchmarks", "go", spec["generator"]),

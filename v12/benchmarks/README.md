@@ -34,8 +34,15 @@ How results are judged:
 
 Large inputs are generated, not checked in: a benchmark's `input` names a
 file under `<work>/inputs`, made once by a Go program here (`generator`, with
-its `args`) or as a deterministic word list (`words`), and `{input}` in its
-`args` is replaced by that file's path.
+its `args`), as deterministic words (`words`, with `per_line` to a line and,
+given a `vocabulary`, drawn from that many distinct words skewed as in real
+text) or as comma-separated integers (`numbers`). `{input}` in its `args` is
+replaced by that file's path.
+
+Sizes are chosen so the Go program runs for one to two seconds, long enough
+that JVM startup (about 60 ms) does not dominate the ratio. Each program's
+size argument is optional and defaults to the small size its example and
+tests use.
 
 `suite.json` lists the benchmarks. Programs that do not compile on Graal yet
 are left out until they do (see PLAN.md).

@@ -5,8 +5,21 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 )
+
+// arg returns command-line argument i as an int, or fallback when it is absent.
+func arg(i, fallback int) int {
+	if len(os.Args) <= i {
+		return fallback
+	}
+	n, err := strconv.Atoi(os.Args[i])
+	if err != nil {
+		os.Exit(2)
+	}
+	return n
+}
 
 func selected(word string) bool {
 	size := len(word)
@@ -45,7 +58,7 @@ func main() {
 	if len(os.Args) > 1 {
 		path = os.Args[1]
 	}
-	words := readLinesPrefix(path, 16384)
+	words := readLinesPrefix(path, arg(2, 16384))
 	source := make(chan string, 16384)
 	scores := make(chan int64, 16384)
 	go func() {

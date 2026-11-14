@@ -4,6 +4,14 @@ import able.core.interfaces.{Error}
 import able.core.iteration.{IteratorEnd}
 import able.kernel.{__able_char_from_codepoint, __able_char_to_codepoint}
 import able.text.string.{String, StringBuilder}
+import able.os
+import able.numbers.parse.{parse_i32}
+
+## Command-line argument `index` as an i32, or `fallback` when it is absent.
+fn arg_or(index: i32, fallback: i32) -> i32 {
+  args := os.args()
+  if args.len() > index { parse_i32(args.get(index)!!)!! } else { fallback }
+}
 
 fn finish_builder(builder: StringBuilder) -> String {
   builder.finish() match {
@@ -45,11 +53,12 @@ fn scalar_checksum(text: String) -> String {
 }
 
 fn main() -> void {
+  rounds := arg_or(0, 16)
   text := build_text(4_096)
   round := 0
   result := ""
   loop {
-    if round >= 16 { break }
+    if round >= rounds { break }
     result = scalar_checksum(text)
     round = round + 1
   }

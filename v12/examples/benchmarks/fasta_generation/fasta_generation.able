@@ -3,12 +3,19 @@ package fasta_generation
 import able.io.{stdout, string_to_bytes, write_all}
 import able.kernel.{Array}
 import able.collections.array
+import able.os
+import able.numbers.parse.{parse_i32}
 
-N: i32 := 100000
 IM: i32 := 139968
 IA: i32 := 3877
 IC: i32 := 29573
 LINE_WIDTH: i32 := 60
+
+## Command-line argument `index` as an i32, or `fallback` when it is absent.
+fn arg_or(index: i32, fallback: i32) -> i32 {
+  args := os.args()
+  if args.len() > index { parse_i32(args.get(index)!!)!! } else { fallback }
+}
 
 fn append_ascii(out: Array u8, value: String) -> void {
   out.push_all(string_to_bytes(value))
@@ -79,22 +86,22 @@ fn append_random(out: Array u8, count: i32, seed: i32, iub: bool) -> i32 {
   current
 }
 
-fn generate_fasta() -> Array u8 {
-  out: Array u8 := Array.with_capacity(10 * N + 20000)
+fn generate_fasta(n: i32) -> Array u8 {
+  out: Array u8 := Array.with_capacity(10 * n + 20000)
   alu := string_to_bytes("GGCCGGGCGCGGTGGCTCACGCCTGTAATCCCAGCACTTTGGGAGGCCGAGGCGGGCGGATCACCTGAGGTCAGGAGTTCGAGACCAGCCTGGCCAACATGGTGAAACCCCGTCTCTACTAAAAATACAAAAATTAGCCGGGCGTGGTGGCGCGCGCCTGTAATCCCAGCTACTCGGGAGGCTGAGGCAGGAGAATCGCTTGAACCCGGGAGGCGGAGGTTGCAGTGAGCCGAGATCGCGCCACTGCACTCCAGCCTGGGCGACAGAGCGAGACTCCGTCTCAAAAA")
 
   append_ascii(out, ">ONE Homo sapiens alu\n")
-  append_repeated(out, alu, 2 * N)
+  append_repeated(out, alu, 2 * n)
 
   append_ascii(out, ">TWO IUB ambiguity codes\n")
-  seed := append_random(out, 3 * N, 42, true)
+  seed := append_random(out, 3 * n, 42, true)
 
   append_ascii(out, ">THREE Homo sapiens frequency\n")
-  append_random(out, 5 * N, seed, false)
+  append_random(out, 5 * n, seed, false)
 
   out
 }
 
 fn main() -> void {
-  write_all(stdout(), generate_fasta())
+  write_all(stdout(), generate_fasta(arg_or(0, 100000)))
 }

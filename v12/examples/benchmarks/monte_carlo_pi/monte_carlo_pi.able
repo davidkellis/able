@@ -1,5 +1,14 @@
 package monte_carlo_pi
 
+import able.os
+import able.numbers.parse.{parse_i32}
+
+## Command-line argument `index` as an i32, or `fallback` when it is absent.
+fn arg_or(index: i32, fallback: i32) -> i32 {
+  args := os.args()
+  if args.len() > index { parse_i32(args.get(index)!!)!! } else { fallback }
+}
+
 fn approx_pi(throws: i32) -> f64 {
   state := 42_i64
   inside := 0
@@ -23,10 +32,15 @@ fn print_pi(samples: i32, value: f64) {
   print(`${samples} samples: PI = ${value}`)
 }
 
+## Prints estimates for 1000, 10000, ... samples below the argument, then for
+## the argument itself (default 10000000).
 fn main() {
-  print_pi(1000, approx_pi(1000))
-  print_pi(10000, approx_pi(10000))
-  print_pi(100000, approx_pi(100000))
-  print_pi(1000000, approx_pi(1000000))
-  print_pi(10000000, approx_pi(10000000))
+  top := arg_or(0, 10000000)
+  samples := 1000
+  loop {
+    if samples >= top { break }
+    print_pi(samples, approx_pi(samples))
+    samples = samples * 10
+  }
+  print_pi(top, approx_pi(top))
 }

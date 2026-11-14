@@ -1,6 +1,14 @@
 package future_pipeline
 
 import able.kernel.{Channel}
+import able.os
+import able.numbers.parse.{parse_i32}
+
+## Command-line argument `index` as an i32, or `fallback` when it is absent.
+fn arg_or(index: i32, fallback: i32) -> i32 {
+  args := os.args()
+  if args.len() > index { parse_i32(args.get(index)!!)!! } else { fallback }
+}
 
 fn block_score(job: i64) -> i64 {
   offset := job * 64_i64
@@ -44,7 +52,7 @@ fn work(jobs: Channel i64, results: Channel i64) -> i64 {
 }
 
 fn main() -> void {
-  job_count := 8192_i64
+  job_count := arg_or(0, 8192) as i64
   worker_count := 4_i64
   jobs: Channel i64 = Channel.new(8192)
   results: Channel i64 = Channel.new(8196)

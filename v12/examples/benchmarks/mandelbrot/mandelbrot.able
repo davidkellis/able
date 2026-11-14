@@ -3,19 +3,19 @@ package mandelbrot
 import able.io.{stdout, string_to_bytes, write_all}
 import able.kernel.{Array}
 import able.collections.array
+import able.numbers.parse.{parse_i32}
+import able.os
 
-SIZE: i32 := 800_i32
-ROW_BYTES: i32 := 100_i32
 MAX_ITER: i32 := 50_i32
 
-fn pixel_byte(x_byte: i32, y: i32) -> u8 {
-  ci := ((2.0 * (y as f64)) / (SIZE as f64)) - 1.0
+fn pixel_byte(x_byte: i32, y: i32, size: i32) -> u8 {
+  ci := ((2.0 * (y as f64)) / (size as f64)) - 1.0
   byte := 0_u8
   bit := 0
   loop {
     if bit >= 8 { break }
     x := x_byte + bit
-    cr := ((2.0 * (x as f64)) / (SIZE as f64)) - 1.5
+    cr := ((2.0 * (x as f64)) / (size as f64)) - 1.5
     zr := 0.0
     zi := 0.0
     iter := 0
@@ -40,18 +40,19 @@ fn pixel_byte(x_byte: i32, y: i32) -> u8 {
   byte
 }
 
-fn render() -> Array u8 {
-  header := string_to_bytes("P4\n800 800\n")
-  out: Array u8 := Array.with_capacity(header.len() + (SIZE * ROW_BYTES))
+## size: the image's width and height in pixels, a multiple of 8.
+fn render(size: i32) -> Array u8 {
+  header := string_to_bytes(`P4\n${size} ${size}\n`)
+  out: Array u8 := Array.with_capacity(header.len() + (size * (size // 8)))
   out.push_all(header)
 
   y := 0
   loop {
-    if y >= SIZE { break }
+    if y >= size { break }
     x_byte := 0
     loop {
-      if x_byte >= SIZE { break }
-      out.push(pixel_byte(x_byte, y))
+      if x_byte >= size { break }
+      out.push(pixel_byte(x_byte, y, size))
       x_byte = x_byte + 8
     }
     y = y + 1
@@ -61,5 +62,7 @@ fn render() -> Array u8 {
 }
 
 fn main() -> void {
-  write_all(stdout(), render())
+  args := os.args()
+  size := if args.len() > 0 { parse_i32(args.get(0)!!)!! } else { 800 }
+  write_all(stdout(), render(size))
 }

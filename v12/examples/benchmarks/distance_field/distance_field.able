@@ -1,15 +1,24 @@
 package distance_field
 
 import able.math
+import able.os
+import able.numbers.parse.{parse_i32}
+
+## Command-line argument `index` as an i32, or `fallback` when it is absent.
+fn arg_or(index: i32, fallback: i32) -> i32 {
+  args := os.args()
+  if args.len() > index { parse_i32(args.get(index)!!)!! } else { fallback }
+}
 
 fn main() {
+  iterations := arg_or(0, 2000000)
   x := 0.25
   y := -0.75
   total := 0.0
   i := 0
 
   loop {
-    if i >= 2000000 { break }
+    if i >= iterations { break }
 
     x = x * 1.000000119 + 0.000031
     if x > 2.0 { x = x - 4.0 }

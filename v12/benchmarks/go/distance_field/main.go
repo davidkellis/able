@@ -4,12 +4,26 @@ package main
 import (
 	"fmt"
 	"math"
+	"os"
 	"strconv"
 )
 
+// arg returns command-line argument i as an int, or fallback when it is absent.
+func arg(i, fallback int) int {
+	if len(os.Args) <= i {
+		return fallback
+	}
+	n, err := strconv.Atoi(os.Args[i])
+	if err != nil {
+		os.Exit(2)
+	}
+	return n
+}
+
 func main() {
+	iterations := arg(1, 2000000)
 	x, y, total := 0.25, -0.75, 0.0
-	for i := 0; i < 2000000; i++ {
+	for i := 0; i < iterations; i++ {
 		x = x*1.000000119 + 0.000031
 		if x > 2.0 {
 			x -= 4.0
