@@ -180,3 +180,14 @@ type aliasDeclInfo struct {
 	origins map[ast.Node]string
 	path    string
 }
+
+// HasErrors reports whether any diagnostic is an error. Warnings are reported
+// but do not stop a program from running.
+func HasErrors(diagnostics []ModuleDiagnostic) bool {
+	for _, diagnostic := range diagnostics {
+		if diagnostic.Diagnostic.Severity != SeverityWarning {
+			return true
+		}
+	}
+	return false
+}

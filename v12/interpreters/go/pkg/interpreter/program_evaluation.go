@@ -8,6 +8,7 @@ import (
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/runtime"
+	"able/interpreter-go/pkg/typechecker"
 )
 
 // ProgramEvaluationOptions configures EvaluateProgram behaviour.
@@ -41,7 +42,7 @@ func (i *Interpreter) EvaluateProgram(program *driver.Program, opts ProgramEvalu
 		if err != nil {
 			return nil, nil, ProgramCheckResult{}, err
 		}
-		if len(check.Diagnostics) > 0 && !opts.AllowDiagnostics {
+		if typechecker.HasErrors(check.Diagnostics) && !opts.AllowDiagnostics {
 			return nil, nil, check, nil
 		}
 		facts := bytecodeInferenceFactsForCheckedProgram(program, check)

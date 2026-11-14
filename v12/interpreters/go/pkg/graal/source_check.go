@@ -35,7 +35,7 @@ func checkCompilerSource(path, contextEntry, mode string, output io.Writer) erro
 	for _, diagnostic := range result.Diagnostics {
 		fmt.Fprintln(output, typechecker.DescribeModuleDiagnostic(diagnostic))
 	}
-	if mode == "strict" && len(result.Diagnostics) != 0 {
+	if mode == "strict" && typechecker.HasErrors(result.Diagnostics) {
 		return fmt.Errorf("source checking failed with %d diagnostic(s)", len(result.Diagnostics))
 	}
 	return nil

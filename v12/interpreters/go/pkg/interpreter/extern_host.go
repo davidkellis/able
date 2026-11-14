@@ -7,6 +7,7 @@ import (
 	"plugin"
 	"reflect"
 	"strings"
+	"sync"
 
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/driver"
@@ -30,6 +31,7 @@ type externHostPackage struct {
 type externHostModule struct {
 	hash            string
 	plugin          *plugin.Plugin
+	mu              sync.Mutex // guards symbols and invokers: tasks call externs concurrently
 	symbols         map[string]reflect.Value
 	invokers        map[string]externHostInvoker
 	imagePackageKey string

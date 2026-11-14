@@ -108,7 +108,7 @@ func trySemanticBytecode(
 	if err != nil {
 		return semanticSelection{rejection: err, check: check}
 	}
-	if len(check.Diagnostics) > 0 {
+	if typechecker.HasErrors(check.Diagnostics) {
 		return semanticSelection{check: check}
 	}
 	instance, err := semanticruntime.NewInstanceForProgram(

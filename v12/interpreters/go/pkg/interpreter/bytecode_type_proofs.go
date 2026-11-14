@@ -5,6 +5,7 @@ package interpreter
 import (
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/driver"
+	"able/interpreter-go/pkg/typechecker"
 )
 
 // bytecodeInferenceFactsForCheckedProgram keeps only facts produced for
@@ -16,7 +17,9 @@ func bytecodeInferenceFactsForCheckedProgram(program *driver.Program, check Prog
 	}
 	invalidPackages := make(map[string]struct{}, len(check.Diagnostics))
 	for _, diagnostic := range check.Diagnostics {
-		invalidPackages[diagnostic.Package] = struct{}{}
+		if diagnostic.Diagnostic.Severity != typechecker.SeverityWarning {
+			invalidPackages[diagnostic.Package] = struct{}{}
+		}
 	}
 	facts := make(bytecodeInferenceFacts)
 	for _, module := range program.Modules {
@@ -44,7 +47,9 @@ func bytecodeMethodSelectionsForCheckedProgram(program *driver.Program, check Pr
 	}
 	invalidPackages := make(map[string]struct{}, len(check.Diagnostics))
 	for _, diagnostic := range check.Diagnostics {
-		invalidPackages[diagnostic.Package] = struct{}{}
+		if diagnostic.Diagnostic.Severity != typechecker.SeverityWarning {
+			invalidPackages[diagnostic.Package] = struct{}{}
+		}
 	}
 	selections := make(bytecodeMethodSelections)
 	for _, module := range program.Modules {

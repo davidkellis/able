@@ -11,6 +11,7 @@ import (
 
 	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/interpreter"
+	"able/interpreter-go/pkg/typechecker"
 )
 
 func runEntry(args []string, execMode interpreterMode) int {
@@ -362,6 +363,9 @@ func reportTypecheckDiagnostics(result interpreter.ProgramCheckResult) bool {
 	}
 	for _, diag := range result.Diagnostics {
 		fmt.Fprintln(os.Stderr, interpreter.DescribeModuleDiagnostic(diag))
+	}
+	if !typechecker.HasErrors(result.Diagnostics) {
+		return false // warnings only
 	}
 	printPackageSummaries(os.Stderr, result.Packages)
 	return true

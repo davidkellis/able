@@ -13,6 +13,12 @@ func (m *externHostModule) lookup(name string) (reflect.Value, error) {
 	if m == nil || m.plugin == nil {
 		return reflect.Value{}, fmt.Errorf("extern host module not initialized")
 	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.lookupLocked(name)
+}
+
+func (m *externHostModule) lookupLocked(name string) (reflect.Value, error) {
 	if name == "" {
 		return reflect.Value{}, fmt.Errorf("extern function name is empty")
 	}
@@ -46,13 +52,18 @@ func (m *externHostModule) lookupInvoker(def *ast.ExternFunctionBody) (externHos
 	if name == "" {
 		return nil, fmt.Errorf("extern function name is empty")
 	}
+	if m.plugin == nil {
+		return nil, fmt.Errorf("extern host module not initialized")
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	if m.invokers == nil {
 		m.invokers = make(map[string]externHostInvoker)
 	}
 	if invoker, ok := m.invokers[name]; ok {
 		return invoker, nil
 	}
-	fn, err := m.lookup(name)
+	fn, err := m.lookupLocked(name)
 	if err != nil {
 		return nil, err
 	}

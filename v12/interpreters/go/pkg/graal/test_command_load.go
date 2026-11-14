@@ -96,7 +96,7 @@ func compileTestCommand(config testcli.Config, files []string, dir string) ([]by
 	for _, diagnostic := range result.Diagnostics {
 		fmt.Fprintln(os.Stderr, typechecker.DescribeModuleDiagnostic(diagnostic))
 	}
-	if len(result.Diagnostics) > 0 {
+	if typechecker.HasErrors(result.Diagnostics) {
 		return nil, nil, fmt.Errorf("test source checking failed with %d diagnostic(s)", len(result.Diagnostics))
 	}
 	// Lower a separate AST: checker inference must not mutate emitted source.
