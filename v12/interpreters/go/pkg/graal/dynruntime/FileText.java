@@ -1,10 +1,10 @@
 package able.prog;
 
-import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.PushbackInputStream;
 import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -24,27 +24,22 @@ public final class FileText {
         String[] lines = value.split("\n", -1);
         return lines[lines.length-1].isEmpty() ? Arrays.copyOf(lines, lines.length-1) : lines;
     }
-    public static String readPrefix(Path path, int count) throws IOException {
-        // Open even for an empty prefix, matching the missing-path behavior.
-        try (var input = new PushbackInputStream(new BufferedInputStream(Files.newInputStream(path), 65536), 1)) {
-            StringBuilder result = new StringBuilder();
-            ByteArrayOutputStream line = new ByteArrayOutputStream();
+    public static String[] readLines(Path path, int count) throws IOException {
+        // Open even for an empty prefix, matching missing-path behavior.
+        try (var input = Files.newInputStream(path)) {
+            Reader reader = new Reader(input, 65536);
+            var lines = new java.util.ArrayList<String>();
             for (int number = 0; number < count; number++) {
-                line.reset();
-                int value = input.read();
-                if (value < 0) break;
-                while (value >= 0 && value != 10 && value != 13) {
-                    line.write(value); value = input.read();
-                }
-                if (value == 13) {
-                    int next = input.read();
-                    if (next >= 0 && next != 10) input.unread(next);
-                }
-                result.append(decode(line.toByteArray())).append('\n');
-                if (value < 0) break;
+                String line = reader.next(false);
+                if (line == null) break;
+                lines.add(line);
             }
-            return result.toString();
+            return lines.toArray(String[]::new);
         }
+    }
+    public static String readPrefix(Path path, int count) throws IOException {
+        String[] lines = readLines(path, count);
+        return lines.length == 0 ? "" : String.join("\n", lines) + "\n";
     }
     // UTF-16 ordering differs from scalar/UTF-8 order for supplementary names.
     public static int compareNames(String left, String right) {
@@ -56,4 +51,73 @@ public final class FileText {
         }
         return Integer.compare(left.length()-a, right.length()-b);
     }
+    /** Chunk-scanned UTF-8 lines; read-ahead belongs to one buffered reader. */
+    public static final class Reader {
+        private final Object handle;
+        private final byte[] buffer;
+        private final CharsetDecoder decoder = StandardCharsets.UTF_8.newDecoder()
+            .onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT);
+        private int offset, end;
+        private boolean eof;
+        private byte[] invalid;
+
+        public Reader(Object handle, int chunkSize) {
+            this.handle = handle;
+            this.buffer = new byte[Math.max(1, chunkSize)];
+        }
+        private void fill() throws IOException {
+            if (eof) return;
+            offset = end = 0;
+            int count;
+            do { count = ProcessIO.readBytes(handle, buffer); } while (count == 0);
+            if (count < 0) eof = true;
+            else end = count;
+        }
+        public String next(boolean streaming) throws IOException {
+            invalid = null;
+            ByteArrayOutputStream fragments = null;
+            int highBits = 0;
+            while (true) {
+                if (offset == end) fill();
+                int start = offset;
+                while (offset < end && buffer[offset] != 10 && buffer[offset] != 13) highBits |= buffer[offset++];
+                int length = offset - start;
+                byte[] data = buffer;
+                int base = start, size = length;
+                if (offset < end || eof) {
+                    int terminator = offset < end ? buffer[offset++] : -1;
+                    if (fragments != null) {
+                        fragments.write(buffer, start, length);
+                        data = fragments.toByteArray(); base = 0; size = data.length;
+                    }
+                    if (terminator == 13) {
+                        if (offset == end) {
+                            if (data == buffer) { data = Arrays.copyOfRange(data, base, base + size); base = 0; }
+                            fill();
+                        }
+                        if (offset < end && buffer[offset] == 10) offset++;
+                    }
+                    // CR lookahead at EOF suppresses empty streaming lines; eager
+                    // fs reads retain them.
+                    if (size == 0 && eof && (streaming || terminator < 0)) return null;
+                    // ASCII needs only a byte copy; non-ASCII keeps strict UTF-8 decoding.
+                    if (highBits >= 0) return new String(data, base, size, StandardCharsets.ISO_8859_1);
+                    try { return decoder.reset().decode(ByteBuffer.wrap(data, base, size)).toString(); }
+                    catch (CharacterCodingException error) {
+                        invalid = Arrays.copyOfRange(data, base, base + size);
+                        throw error;
+                    }
+                }
+                if (fragments == null) fragments = new ByteArrayOutputStream(Math.max(32, length));
+                fragments.write(buffer, start, length);
+            }
+        }
+        public short[] invalidBytes() {
+            if (invalid == null) return null;
+            short[] result = new short[invalid.length];
+            for (int i = 0; i < result.length; i++) result[i] = (short)(invalid[i] & 255);
+            return result;
+        }
+    }
+
 }

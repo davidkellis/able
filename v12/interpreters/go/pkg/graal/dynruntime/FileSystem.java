@@ -107,7 +107,11 @@ public final class FileSystem {
     }
     public static String[] readLines(String text) throws IOException {
         if (Thread.currentThread().isVirtual()) return BlockingIO.call(() -> readLines(text));
-        return FileText.split(FileText.normalize(readText(text)));
+        return FileText.readLines(path(text), Integer.MAX_VALUE);
+    }
+    public static String[] readPrefixLines(String text, int count) throws IOException {
+        if (Thread.currentThread().isVirtual()) return BlockingIO.call(() -> readPrefixLines(text, count));
+        return FileText.readLines(path(text), count);
     }
     public static String readPrefix(String text, int count) throws IOException {
         if (Thread.currentThread().isVirtual()) return BlockingIO.call(() -> readPrefix(text, count));

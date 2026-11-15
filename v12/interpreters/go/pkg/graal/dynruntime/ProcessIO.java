@@ -56,14 +56,17 @@ public final class ProcessIO {
         if (maximum <= 0) return new short[0];
         check(handle);
         byte[] data = new byte[maximum];
-        int count;
-        if (handle instanceof InputStream input) count = input.read(data);
-        else if (handle instanceof ReadableByteChannel channel) count = channel.read(ByteBuffer.wrap(data));
-        else throw new IOException("handle is not readable");
+        int count = readBytes(handle, data);
         if (count < 0) return null;
         short[] result = new short[count];
         for (int i = 0; i < count; i++) result[i] = (short)(data[i] & 255);
         return result;
+    }
+    static int readBytes(Object handle, byte[] data) throws IOException {
+        check(handle);
+        if (handle instanceof InputStream input) return input.read(data);
+        if (handle instanceof ReadableByteChannel channel) return channel.read(ByteBuffer.wrap(data));
+        throw new IOException("handle is not readable");
     }
     public static int write(Object handle, short[] bytes) throws IOException {
         validate(handle);

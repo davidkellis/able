@@ -155,3 +155,13 @@ audit summary was not yet complete. Its compiler/reference rebuilds matched;
 its partial source snapshot and failure log are retained. The accepted capture
 uses a fresh source directory after independently auditing the supplemental
 records, including the await adapter's larger sampling budget.
+
+## Buffered line scanning (2026-11-14)
+
+On the JVM, `FileText.Reader` scans LF/CR spans inside buffered chunks and
+decodes each line once; `fs.read_lines`/`read_lines_prefix` return arrays
+directly and `BufferedReader.read_line` uses the scanner (other targets keep
+the Able buffering path). Behaviour is unchanged, including two existing
+differences from the Go runtime that still need a decision: an eager fs read
+of malformed UTF-8 raises `IOError` on the JVM but substitutes U+FFFD on Go,
+and missing-file messages differ in wording (both are `NotFound`).
