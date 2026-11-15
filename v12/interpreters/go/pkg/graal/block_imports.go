@@ -13,7 +13,7 @@ import (
 // to the whole package rather than the rest of the block; the checker has
 // already rejected uses outside it, so this only matters when two inherent
 // methods compete for one call.
-func hoistBlockImports(module *ast.Module) error {
+func hoistBlockImports(module *ast.Module, modules map[string]*ast.Module) error {
 	if module == nil {
 		return nil
 	}
@@ -34,11 +34,19 @@ func hoistBlockImports(module *ast.Module) error {
 			if !ok || imp == nil {
 				continue
 			}
-			if imp.IsWildcard {
-				return fmt.Errorf("a wildcard import inside a function or block is not supported yet")
+			wildcard := imp.IsWildcard
+			if wildcard {
+				var err error
+				imp, err = blockWildcardSelectors(imp, block.Body[index+1:], modules)
+				if err != nil {
+					return err
+				}
 			}
 			count++
 			hoisted, renames := blockImportHoist(imp, count)
+			if wildcard && len(imp.Selectors) == 0 {
+				renames = nil // retain method-set visibility without binding the package name
+			}
 			module.Imports = append(module.Imports, hoisted)
 			renameBlockNames(block.Body[index+1:], renames)
 			if index == len(block.Body)-1 {
@@ -50,6 +58,68 @@ func hoistBlockImports(module *ast.Module) error {
 		}
 	}
 	return nil
+}
+
+// Expand only referenced public names; unused exports need no fresh bindings.
+func blockWildcardSelectors(imp *ast.ImportStatement, rest []ast.Statement, modules map[string]*ast.Module) (*ast.ImportStatement, error) {
+	name := joinPath(imp.PackagePath)
+	module := modules[name]
+	if module == nil {
+		return nil, fmt.Errorf("wildcard import inside a function or block: package %s is not loaded", name)
+	}
+	used := map[string]bool{}
+	rewriteBlockNames(rest, func(name string) string {
+		used[name] = true
+		return name
+	})
+	selectors := []*ast.ImportSelector{}
+	for _, name := range blockImportPublicNames(module) {
+		if used[name] {
+			selectors = append(selectors, ast.NewImportSelector(ast.ID(name), nil))
+		}
+	}
+	return ast.NewImportStatement(imp.PackagePath, false, selectors, nil), nil
+}
+
+// Match the declaration names exportAll/exportOne expose, including public
+// instance methods as unqualified functions. Static methods stay on their type.
+func blockImportPublicNames(module *ast.Module) []string {
+	private := privateNames(module)
+	seen := map[string]bool{}
+	var names []string
+	add := func(id *ast.Identifier, hidden bool) {
+		if id != nil && !hidden && !private[id.Name] && !seen[id.Name] {
+			seen[id.Name] = true
+			names = append(names, id.Name)
+		}
+	}
+	for _, statement := range module.Body {
+		switch n := statement.(type) {
+		case *ast.FunctionDefinition:
+			add(n.ID, n.IsPrivate)
+		case *ast.ExternFunctionBody:
+			if n.Target == ast.HostTargetJava && n.Signature != nil {
+				add(n.Signature.ID, n.Signature.IsPrivate)
+			}
+		case *ast.StructDefinition:
+			add(n.ID, n.IsPrivate)
+		case *ast.UnionDefinition:
+			add(n.ID, n.IsPrivate)
+		case *ast.InterfaceDefinition:
+			add(n.ID, n.IsPrivate)
+		case *ast.TypeAliasDefinition:
+			add(n.ID, n.IsPrivate)
+		case *ast.ImplementationDefinition:
+			add(n.ImplName, n.IsPrivate)
+		case *ast.MethodsDefinition:
+			for _, fn := range n.Definitions {
+				if fn != nil && !methodIsStatic(fn) {
+					add(fn.ID, fn.IsPrivate)
+				}
+			}
+		}
+	}
+	return names
 }
 
 // blockImportHoist gives every name the import binds a fresh module-level name.
@@ -88,6 +158,16 @@ func renameBlockNames(statements []ast.Statement, renames map[string]string) {
 	if len(renames) == 0 {
 		return
 	}
+	rewriteBlockNames(statements, func(name string) string {
+		if renamed, ok := renames[name]; ok {
+			return renamed
+		}
+		return name
+	})
+}
+
+// Share reference selection between wildcard discovery and import renaming.
+func rewriteBlockNames(statements []ast.Statement, rename func(string) string) {
 	skip := map[*ast.Identifier]bool{}
 	callees := map[ast.Node]bool{}
 	for _, statement := range statements {
@@ -99,7 +179,7 @@ func renameBlockNames(statements []ast.Statement, renames map[string]string) {
 				}
 			case *ast.StructFieldInitializer:
 				if n.Name != nil && n.IsShorthand {
-					if renamed, ok := renames[n.Name.Name]; ok {
+					if renamed := rename(n.Name.Name); renamed != n.Name.Name {
 						// `Widget { value }` reads the variable `value`.
 						n.Value, n.IsShorthand = ast.ID(renamed), false
 					}
@@ -132,8 +212,8 @@ func renameBlockNames(statements []ast.Statement, renames map[string]string) {
 					skip[member] = true // a field, not a function found through the receiver
 				}
 			case *ast.Identifier:
-				if renamed, ok := renames[n.Name]; ok && !skip[n] {
-					n.Name = renamed
+				if !skip[n] {
+					n.Name = rename(n.Name)
 				}
 			}
 			return true

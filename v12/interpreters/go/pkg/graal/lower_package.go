@@ -44,6 +44,12 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 		return nil, err
 	}
 	units := map[string]*pkgScope{}
+	modules := map[string]*ast.Module{}
+	for _, mod := range program.Modules {
+		if mod != nil {
+			modules[mod.Package] = mod.AST
+		}
+	}
 	var order []*pkgScope
 	for _, mod := range driver.KernelFirst(program.Modules) {
 		if mod == nil || mod.AST == nil {
@@ -53,7 +59,7 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 			sourceOrigins[node] = path
 		}
 		desugarOptionalMatches(mod.AST)
-		if err := hoistBlockImports(mod.AST); err != nil {
+		if err := hoistBlockImports(mod.AST, modules); err != nil {
 			return nil, fmt.Errorf("%s: %w", mod.Package, err)
 		}
 		prefix := ""

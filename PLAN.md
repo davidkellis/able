@@ -530,7 +530,8 @@ Phases:
      in the rest of its block. The package's method sets are visible to the
      whole package on Graal, not just the rest of the block (the checker has
      already rejected uses outside it; this matters only when two inherent
-     methods compete). A wildcard block import is not supported yet.
+     methods compete). A wildcard block import binds the package's public
+     names that the rest of the block mentions.
   2. Stdlib test suite (`../able-stdlib`, `able test --list tests`): 0
      strict diagnostics (195 before this work).
   3. Follow-ups: define `export` semantics and stop the implementation's
