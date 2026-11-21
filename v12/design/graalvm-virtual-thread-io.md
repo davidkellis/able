@@ -199,3 +199,87 @@ through the shared lowering where the wrapper would otherwise be allocated.
 Keep the native Go oracle and the buffered wakeup controls.
 
 Evidence: [dated record](../docs/perf-baselines/2026-11-02-graal-virtual-thread-io.md).
+
+## Immediate optional results (2026-11-21)
+
+The producer's `Array.get` and the two `Channel.receive` matches can consume
+the kernel result before it becomes an `Outcome`. Both compiler trials make
+that choice after method resolution and argument coercion. `!` and `!!` use
+the shared outcome dispatcher. A match can use the same presence and payload
+operations when its arms only inspect nil, bind the payload type, or discard
+the subject. A match that can bind the whole optional still uses the ordinary
+carrier. A separate JVM local for the projected match subject keeps loop
+backedge verifier types consistent.
+
+The first trial gave each kernel delegate an entry returning a boxed payload
+or an absence sentinel. A six-million-line Flight Recorder comparison against
+Able `db708469` and stdlib `c59a0ba` matched the native Go output. The baseline
+attributed about 212 MB of sampled `Outcome` allocation weight to the three
+sites, including 143 MB to `source.receive()` and 66 MB to `Array.get`.
+The trial recorded zero `Outcome` samples. State-lock frames appeared in
+76 of 203 baseline samples and 77 of 186 trial samples. The allocation and
+CPU counts come from sampled profiles.
+
+Seven shuffled whole-process rounds used the full suite inputs for
+`channel_rollup` (12 million lines), `future_pipeline` (4 million jobs), and
+`word_frequency` (16 million lines). They ran on four pinned local cores
+with GraalVM CE 25.0.5.0.3 and Go 1.27.4. The trial matched native Go output
+in every run.
+
+| Workload | Go | Baseline JVM | Payload delegate | JVM relative IQR |
+| --- | ---: | ---: | ---: | ---: |
+| `channel_rollup` | 1.067 s | 3.831 s | 4.018 s | 15.1% / 10.8% |
+| `future_pipeline` | 0.744 s | 1.875 s | 1.874 s | 20.1% / 16.0% |
+| `word_frequency` | 0.958 s | 3.080 s | 3.138 s | 10.6% / 8.8% |
+
+The six-million-line in-process `channel_rollup` pilot used four warmups
+and five measured repetitions in each of three shuffled cohorts. The
+median of cohort medians was 0.481 s for Go, 1.955 s for the baseline JVM,
+and 1.997 s for the payload delegate. The delegate was faster in one of
+three cohorts. This trial did not establish an execution-time gain.
+
+The second trial called the array getter directly after resolving the
+kernel method and read channel results from the existing `Chan.Received`
+carrier. The channel entry still used the usual kernel error conversion.
+The same full-size comparison gave these medians, with all outputs
+matching native Go.
+
+| Workload | Go | Baseline JVM | Direct carriers | JVM relative IQR |
+| --- | ---: | ---: | ---: | ---: |
+| `channel_rollup` | 1.053 s | 4.127 s | 4.019 s | 14.3% / 17.9% |
+| `future_pipeline` | 0.741 s | 1.916 s | 1.972 s | 6.2% / 9.4% |
+| `word_frequency` | 0.937 s | 3.233 s | 3.031 s | 20.9% / 6.7% |
+
+The direct carrier trial also recorded zero `Outcome` allocation samples,
+against 177 MB of sampled `Outcome` allocation weight in its paired baseline
+profile. State-lock frames accounted for 73 of 176 baseline CPU samples and
+81 of 188 direct-carrier samples. In the warmed pilot the median of cohort
+medians was 0.484 s for Go, 1.907 s for the baseline JVM and 2.068 s for the
+direct carriers. The direct carrier was slower in all three cohorts.
+
+The retained regression test covers array index evaluation order, selected
+user methods, missing-value propagation and rescue, guarded channel matches,
+matches that bind the full optional, closed-channel loop backedges and nested
+optionals. Both trials preserved those behaviors and matched the Go workloads.
+The baseline compiler remains in use because neither trial established a
+warmed execution-time gain.
+
+### Warmed state-lock profile
+
+Two Flight Recorder runs started after four in-process warmups and recorded
+five more invocations of the baseline JARs. Each invocation matched native
+Go output. The inputs were six million lines for `channel_rollup` and four
+million jobs for `future_pipeline`. Both recordings used the same four-core
+affinity and JVM heap settings as the timing runs.
+
+| Workload | Execution samples | Channel state-lock stack | `Chan.acquire` stack | JVM scheduler leaf | Line ingestion stack |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `channel_rollup` | 2,023 | 971 | 429 | 492 | 157 |
+| `future_pipeline` | 2,971 | 1,436 | 647 | 937 | 0 |
+
+These counts can overlap. `AbstractQueuedSynchronizer.release` was the most
+common sampled leaf in both recordings, with 337 and 537 samples respectively.
+Most recorded parks over the 1 ms threshold were idle scheduler carriers.
+Those events do not measure the duration of unmounted virtual-thread waits.
+The repeated state-lock cost makes acquisition and release the next focus
+for the warmed comparison, with FIFO and await behavior checked separately.

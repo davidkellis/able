@@ -69,6 +69,13 @@ a gain from direct handoff, split conditions, or bounded spinning.
 The follow-up profile identified `Outcome` allocation at the channel
 receives and producer array reads. See `v12/design/graalvm-virtual-thread-io.md`.
 
+On 2026-11-21, two trials bypassed `Outcome` construction at those sites and
+matched native Go output. Neither established a warmed `channel_rollup`
+speedup. The retained regression test covers immediate unwrap and propagation,
+method selection, guarded matches, and closed-channel matches inside loops.
+In warmed recordings, channel lock frames appeared in about 48% of execution
+samples in both `channel_rollup` and `future_pipeline`.
+
 2026-11-09 follow-up: canonical `able.spec` now honors `--repeat`,
 `--shuffle` and `--parallel` on all runtimes; the full `./cmd/ablegraal` suite
 passes 1746/1747 roots (only the legacy Go-compiler parity root fails). See
@@ -538,11 +545,10 @@ Phases:
 
 ## Next work
 
-- Reduce transport allocation for optional values consumed immediately
-  in `channel_rollup`. Start with the measured receive and array-read
-  sites and use the shared lowering. Keep measuring buffered state-lock
-  contention, FIFO behavior, close, cancellation, and await selection
-  with the warmed application and handoff controls.
+- Compare buffered channel state-lock acquisition and release under warmed
+  `channel_rollup` and `future_pipeline`. Use native Go and the capacity-one
+  handoff control. Keep the FIFO, close, cancellation, and await checks for
+  runtime changes.
 
 - **Method lookup and argument inference (approved 2026-11-09): implemented
   2026-11-10** in the Go typechecker, both Go runtimes and Graal; see
