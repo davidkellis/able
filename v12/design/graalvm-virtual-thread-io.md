@@ -283,3 +283,37 @@ Most recorded parks over the 1 ms threshold were idle scheduler carriers.
 Those events do not measure the duration of unmounted virtual-thread waits.
 The repeated state-lock cost makes acquisition and release the next focus
 for the warmed comparison, with FIFO and await behavior checked separately.
+
+### Buffered lock admission on asusrog
+
+This comparison used Able `c59c3203`, stdlib `c59a0ba`, Go 1.27.4, and
+GraalVM CE 25.0.5.0.3. Both runtimes ran on the same four physical cores
+(logical CPUs 2, 4, 6, and 8). The trial used fair `ReentrantLock` admission
+for buffered channels. The two builds differed only in `Chan.class` and
+the runtime fingerprint in each application JAR. Both passed the full-size
+output check against native Go before timing. The fair build also passed six
+focused Graal cases covering waiter transitions, concurrent handle publication,
+kernel errors, optional results, nil payloads, and rendezvous behavior.
+
+The warmed comparison discarded four invocations and checked five measured
+invocations per process. Three shuffled cohorts of the six-million-line
+`channel_rollup` workload had baseline JVM medians of 1.330–1.446 s and Go
+medians of 0.492–0.496 s. Fair admission took at least twice as long in all
+three one-million-line whole-process screening pairs. A separate warmed
+one-million-line control measured 0.885 s with fair admission and 0.210 s
+with the baseline lock. Every output matched the Go program.
+
+The four-million-job `future_pipeline` cohorts measured 1.323–1.365 s on the
+baseline JVM and 0.596–0.602 s in Go. In three one-million-job screening
+pairs fair admission took 2.6–3.1 times as long. Its warmed control measured
+0.914 s against the baseline's 0.228 s. The screening results limited the
+fair build's warmed check to the smaller inputs. All outputs matched Go.
+
+| Warmed baseline recording | Execution samples | Channel state-lock stack | `Chan.acquire` stack | AQS `release` leaf |
+| --- | ---: | ---: | ---: | ---: |
+| `channel_rollup` | 935 | 423 | 237 | 123 |
+| `future_pipeline` | 1,322 | 729 | 402 | 243 |
+
+Keep the current lock. The recordings place 45% and 55% of execution samples
+in channel state-lock stacks. The next comparison should separate queue
+mutation and waiter notification with the capacity-one handoff control.

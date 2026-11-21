@@ -75,6 +75,8 @@ speedup. The retained regression test covers immediate unwrap and propagation,
 method selection, guarded matches, and closed-channel matches inside loops.
 In warmed recordings, channel lock frames appeared in about 48% of execution
 samples in both `channel_rollup` and `future_pipeline`.
+The asusrog rerun confirmed the state-lock cost. Fair lock admission slowed
+both screening workloads. The current lock remains the baseline.
 
 2026-11-09 follow-up: canonical `able.spec` now honors `--repeat`,
 `--shuffle` and `--parallel` on all runtimes; the full `./cmd/ablegraal` suite
@@ -545,10 +547,10 @@ Phases:
 
 ## Next work
 
-- Compare buffered channel state-lock acquisition and release under warmed
-  `channel_rollup` and `future_pipeline`. Use native Go and the capacity-one
-  handoff control. Keep the FIFO, close, cancellation, and await checks for
-  runtime changes.
+- Isolate buffered channel queue work and wakeup cost with the capacity-one
+  handoff control. Test changes that reduce time under the state lock on
+  asusrog with warmed `channel_rollup` and `future_pipeline` and a native Go
+  comparison. Keep the FIFO, close, cancellation, and await checks.
 
 - **Method lookup and argument inference (approved 2026-11-09): implemented
   2026-11-10** in the Go typechecker, both Go runtimes and Graal; see
