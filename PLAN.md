@@ -63,6 +63,12 @@ The separate in-process word-frequency pilot measured 2.22–2.32× native
 Go after four warmups. See
 `v12/design/graalvm-hash-kernel.md` for the benchmark and validation scope.
 
+The buffered-channel trials added regression coverage for bursts, close,
+cancellation, and await. Full-size application pairs did not establish
+a gain from direct handoff, split conditions, or bounded spinning.
+The follow-up profile identified `Outcome` allocation at the channel
+receives and producer array reads. See `v12/design/graalvm-virtual-thread-io.md`.
+
 2026-11-09 follow-up: canonical `able.spec` now honors `--repeat`,
 `--shuffle` and `--parallel` on all runtimes; the full `./cmd/ablegraal` suite
 passes 1746/1747 roots (only the legacy Go-compiler parity root fails). See
@@ -532,10 +538,11 @@ Phases:
 
 ## Next work
 
-- Profile buffered channel acquisition and wakeups under contention.
-  Use `channel_rollup` and the channel handoff controls to measure changes
-  while preserving FIFO behavior, close, cancellation, and await selection.
-  Use in-process comparisons to establish warmed application ratios.
+- Reduce transport allocation for optional values consumed immediately
+  in `channel_rollup`. Start with the measured receive and array-read
+  sites and use the shared lowering. Keep measuring buffered state-lock
+  contention, FIFO behavior, close, cancellation, and await selection
+  with the warmed application and handoff controls.
 
 - **Method lookup and argument inference (approved 2026-11-09): implemented
   2026-11-10** in the Go typechecker, both Go runtimes and Graal; see

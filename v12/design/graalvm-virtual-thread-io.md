@@ -129,4 +129,73 @@ Full v12 conformance and universal warmed execution within 1.02x native Go
 remain unmet. Continue concurrent CPU/IO performance, arbitrary native-host
 blocking and the existing language/dynamic implementation gaps.
 
+## Buffered channel wakeups (2026-11-20)
+
+One trial gave buffered senders and receivers separate conditions under
+the state lock. Each enqueue signaled one receiver and each dequeue
+signaled one sender. Close signaled both queues to allow buffered values
+to drain. An interrupted waiter signaled a peer when its direction could
+still make progress. Await probes used the published count and commits
+took the state lock.
+
+The expanded waiter oracle holds the lock across two enqueues or dequeues
+so a burst has to wake both eligible waiters. It also exercises cancellation
+with a surviving sender, close with a full buffer and a blocked sender,
+nil payloads, and an await commit that frees a slot.
+
+Direct buffered handoff was tested first. In five local whole-process pairs
+it moved the six-million-line `channel_rollup` median from 3.77 s to 3.50 s,
+while the four-million-job `future_pipeline` median rose from 2.68 s to
+2.93 s and every pair favored the baseline. Receiver-only handoff, bounded
+lock spinning, and a monitor trial also gave mixed application results.
+
+The separate-condition trial used GraalVM CE 25.0.5.0.3, Go 1.27.4, and four
+pinned physical cores. The comparison base was Able `01153a86` with stdlib
+`c59a0ba`. Both workloads matched native Go output. On the busy local host,
+five screening pairs moved the 3.75-million-line `channel_rollup` median
+from 2.72 s to 2.00 s and the two-million-job `future_pipeline` median
+from 1.49 s to 1.40 s. Relative IQRs were 17–32% for the JVM builds.
+
+A separate in-process `channel_rollup` screening pilot discarded four
+warmups per process and verified five timed outputs per side in each of
+three cohorts. Baseline cohort medians were 1.48–1.58 s, and the
+separate-condition trial measured 1.31–1.61 s. A 64-worker control submitted
+one request at a time through capacity-one channels and waited for its
+reply. Across five in-process cohorts of 20,000 requests, the median of
+cohort medians moved from 113 ms to 79 ms, with four cohorts favoring the
+change. The checksum matched native Go in every invocation.
+
+The full-size comparison tested the split-condition runtime in ordinary
+compiler-built JARs. Only `Chan.class` and the runtime fingerprint differed
+from the corresponding baseline JARs. Seven shuffled pairs used 12 million
+lines for `channel_rollup` and four million jobs for `future_pipeline`.
+All outputs matched Go. The whole-process medians include JVM startup and
+warmup.
+
+| Workload | Go | Baseline JVM | Split conditions | JVM relative IQR |
+| --- | ---: | ---: | ---: | ---: |
+| `channel_rollup` | 1.08 s | 3.86 s | 3.99 s | 14.4% / 8.5% |
+| `future_pipeline` | 0.73 s | 1.91 s | 1.98 s | 4.4% / 6.0% |
+
+Three in-process cohorts on those builds and the 3.75-million-line input
+measured baseline medians of 1.22–1.29 s and split-condition medians of
+1.18–1.23 s, against 0.30–0.31 s for Go. All invocations matched. The gains
+on the smaller controls did not establish a broad application gain.
+`asusrog` was unreachable, so these are local comparisons.
+
+A variant counted waiters under the lock and skipped signaling when the
+corresponding count was zero. Over five full-size pairs, its medians moved
+`channel_rollup` from 4.06 s to 4.01 s and `future_pipeline` from 1.94 s to
+1.96 s. Both runtime trials remain experimental. The retained change adds
+regression coverage for burst delivery and blocked-waiter cancellation.
+
+A six-million-line Flight Recorder run of the split-condition trial
+matched the Go output. State-lock frames appeared in 88 of 235 execution
+samples. JVM `Outcome` objects accounted for about 263 MB of 804 MB of
+sampled allocation weight. The source map attributes about 145 MB to the
+producer's `words.get(index)!!`, 113 MB to `source.receive()`, and 5 MB
+to `scores.receive()`. Test direct consumption of those optional results
+through the shared lowering where the wrapper would otherwise be allocated.
+Keep the native Go oracle and the buffered wakeup controls.
+
 Evidence: [dated record](../docs/perf-baselines/2026-11-02-graal-virtual-thread-io.md).

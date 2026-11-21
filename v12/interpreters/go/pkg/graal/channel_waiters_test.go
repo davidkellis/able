@@ -50,8 +50,6 @@ public final class ChannelWaiterCheck {
     while (System.nanoTime()<end) {
       channel.lock.lock();
       try {
-        // Ordinary rendezvous waiters may park directly; buffered operations
-        // still wait on the condition. Observe registration before delivery.
         int queued=channel.capacity==0
           ? ((Collection<?>)senders.get(channel)).size()+((Collection<?>)receivers.get(channel)).size()
           : channel.lock.getWaitQueueLength(channel.changed);
@@ -67,12 +65,15 @@ public final class ChannelWaiterCheck {
     Thread.startVirtualThread(task);
     return task;
   }
-  static void receivers() throws Exception {
-    Chan channel=Chan.create(0);
+  static void receivers(int capacity) throws Exception {
+    Chan channel=Chan.create(capacity);
     List<FutureTask<Object>> tasks=new ArrayList<>();
     for (int i=0;i<64;i++) tasks.add(receive(channel));
     waiting(channel,64);
-    for (int i=0;i<32;i++) check(channel.trySend(i),"receiver disappeared");
+    for (int i=0;i<32;i++) {
+      if (capacity==0) check(channel.trySend(i),"receiver disappeared");
+      else channel.send(i);
+    }
     channel.close();
     int received=0, sum=0;
     for (FutureTask<Object> task:tasks) {
@@ -84,46 +85,128 @@ public final class ChannelWaiterCheck {
   }
   static void senders(int capacity) throws Exception {
     Chan channel=Chan.create(capacity);
-    if (capacity>0) channel.send(-1);
+    for (int i=-capacity;i<0;i++) channel.send(i);
     List<FutureTask<Integer>> tasks=new ArrayList<>();
     for (int i=0;i<32;i++) {
       final int value=i;
       FutureTask<Integer> task=new FutureTask<>(()->{channel.send(value);return value;});
       tasks.add(task);Thread.startVirtualThread(task);
+      waiting(channel,i+1);
     }
-    waiting(channel,32);
-    int sum=0;
-    for (int i=0;i<32+capacity;i++) sum+=(int)((Chan.Received)channel.receive()).value;
+    for (int i=-capacity;i<0;i++)
+      check(((Chan.Received)channel.receive()).value.equals(i),"buffered FIFO order");
+    Set<Integer> received=new HashSet<>();
+    for (int i=0;i<32;i++) received.add((int)((Chan.Received)channel.receive()).value);
     for (FutureTask<Integer> task:tasks) task.get(3,TimeUnit.SECONDS);
-    check(sum==496-capacity,"blocked senders lost or duplicated a value");
+    for (int i=0;i<32;i++) check(received.contains(i),"blocked send lost "+i);
     channel.close();waiting(channel,0);
   }
-  static void selectSender() throws Exception {
-    Chan channel=Chan.create(0);
+  static void selectSender(int capacity) throws Exception {
+    Chan channel=Chan.create(capacity);
     Object owner=new Object();CountDownLatch notified=new CountDownLatch(1);
     Runnable retire=channel.registerAwait(owner,true,17,notified::countDown);
     FutureTask<Object> receiver=receive(channel);
+    waiting(channel,1);
     check(notified.await(3,TimeUnit.SECONDS),"new receiver did not notify select sender");
     check(channel.awaitSendReady(owner),"select sender was not ready");
     check(channel.commitAwaitSend(owner,17),"select send failed");retire.run();
     check(((Chan.Received)receiver.get(3,TimeUnit.SECONDS)).value.equals(17),"select payload");
     waiting(channel,0);
   }
-  static void cancellation() throws Exception {
-    Chan channel=Chan.create(0);
+  static void cancellation(int capacity) throws Exception {
+    Chan channel=Chan.create(capacity);
     FutureTask<Object> receiver=new FutureTask<>(channel::receive);
     Thread thread=Thread.startVirtualThread(receiver);waiting(channel,1);thread.interrupt();
     try {receiver.get(3,TimeUnit.SECONDS);throw new AssertionError("interruption disappeared");}
     catch (ExecutionException expected) {check(expected.getCause() instanceof KernelFailure,"wrong interruption");}
-    waiting(channel,0);check(!channel.trySend(7),"cancelled receiver remained live");
+    waiting(channel,0);
     FutureTask<Object> next=receive(channel);waiting(channel,1);
-    check(channel.trySend(null),"nil rendezvous failed");
+    check(channel.trySend(null),"nil handoff failed");
     Object result=next.get(3,TimeUnit.SECONDS);
     check(result instanceof Chan.Received && ((Chan.Received)result).value==null,"nil became closed");
     channel.close();
   }
+  static void checkFailedSend(FutureTask<Void> task, String errorKind) throws Exception {
+    try {
+      task.get(3,TimeUnit.SECONDS);
+      throw new AssertionError("blocked send succeeded");
+    } catch (ExecutionException expected) {
+      check(expected.getCause() instanceof KernelFailure failure && failure.type.equals(errorKind),
+            "wrong send failure: "+expected.getCause());
+    }
+  }
+  static void bufferedCloseAndCancel() throws Exception {
+    Chan channel=Chan.createLong(1);
+    channel.send(11L);
+    FutureTask<Void> interrupted=new FutureTask<>(()->channel.send(22L),null);
+    Thread thread=Thread.startVirtualThread(interrupted);
+    waiting(channel,1);
+    FutureTask<Void> survivor=new FutureTask<>(()->channel.send(44L),null);
+    Thread.startVirtualThread(survivor);
+    waiting(channel,2);
+    thread.interrupt();
+    checkFailedSend(interrupted,"FutureError");
+    check(((Chan.Received)channel.receive()).value.equals(11L),"cancel changed buffered value");
+    survivor.get(3,TimeUnit.SECONDS);
+
+    FutureTask<Void> closed=new FutureTask<>(()->channel.send(33L),null);
+    Thread.startVirtualThread(closed);
+    waiting(channel,1);
+    channel.close();
+    checkFailedSend(closed,"ChannelSendOnClosed");
+    check(((Chan.Received)channel.receive()).value.equals(44L),"close lost buffered value");
+    check(channel.receive()==null,"uncommitted send survived close");
+    waiting(channel,0);
+  }
+  static void bufferedSelectReceive() throws Exception {
+    Chan channel=Chan.createLong(1);
+    Object owner=new Object();
+    channel.send(11L);
+    FutureTask<Void> sender=new FutureTask<>(()->channel.send(22L),null);
+    Thread.startVirtualThread(sender);
+    waiting(channel,1);
+    check(channel.awaitRecvReady(owner),"buffered receive probe");
+    check(!channel.awaitSendReady(owner),"full buffer reported writable");
+    check(((Chan.Received)channel.commitAwaitReceive(owner)).value.equals(11L),"select receive order");
+    sender.get(3,TimeUnit.SECONDS);
+    check(!channel.trySend(33L),"trySend overtook queued sender");
+    check(((Chan.Received)channel.tryReceive()).value.equals(22L),"queued sender was lost");
+    check(channel.awaitSendReady(owner),"drained buffer reported full");
+    channel.close();
+  }
+  static void bufferedBurstWakesTwoWaiters() throws Exception {
+    Chan channel=Chan.create(2);
+    channel.send(11);channel.send(22);
+    FutureTask<Void> first=new FutureTask<>(()->channel.send(33),null);
+    FutureTask<Void> second=new FutureTask<>(()->channel.send(44),null);
+    Thread.startVirtualThread(first);Thread.startVirtualThread(second);
+    waiting(channel,2);
+    channel.lock.lock();
+    try {
+      check(((Chan.Received)channel.tryReceive()).value.equals(11),"first buffered value");
+      check(((Chan.Received)channel.tryReceive()).value.equals(22),"second buffered value");
+    } finally {channel.lock.unlock();}
+    first.get(3,TimeUnit.SECONDS);second.get(3,TimeUnit.SECONDS);
+    check(Set.of(((Chan.Received)channel.receive()).value,((Chan.Received)channel.receive()).value)
+      .equals(Set.of(33,44)),"both freed slots must be filled");
+
+    FutureTask<Object> left=receive(channel), right=receive(channel);
+    waiting(channel,2);
+    channel.lock.lock();
+    try {
+      check(channel.trySend(55),"first burst send");
+      check(channel.trySend(66),"second burst send");
+    } finally {channel.lock.unlock();}
+    check(Set.of(((Chan.Received)left.get(3,TimeUnit.SECONDS)).value,
+                 ((Chan.Received)right.get(3,TimeUnit.SECONDS)).value)
+      .equals(Set.of(55,66)),"both values must reach a waiting receiver");
+    channel.close();
+  }
   public static void main(String[] args) throws Exception {
-    receivers();senders(0);senders(1);selectSender();cancellation();
+    for (int capacity : new int[]{0,1}) {
+      receivers(capacity);senders(capacity);selectSender(capacity);cancellation(capacity);
+    }
+    bufferedCloseAndCancel();bufferedSelectReceive();bufferedBurstWakesTwoWaiters();
     System.out.println("channel waiter checks passed");
   }
 }
