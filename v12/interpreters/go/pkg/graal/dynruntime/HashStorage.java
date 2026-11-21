@@ -1,7 +1,6 @@
 package able.prog;
 
-import java.util.HashMap;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -105,6 +104,7 @@ public final class HashStorage {
         final Ops ops;
         final Object key;
         final long hash;
+        Entry nextInBucket;
         Object value;
         long word,high;
         int valueKind;
@@ -127,43 +127,78 @@ public final class HashStorage {
     public static final class Data {
         final long handle;
         private volatile long exposedHandle;
-        HashMap<Long,ArrayList<Entry>> buckets;
+        Entry[] bucketHeads;
+        Entry[] bucketTails;
         Entry[] entries;
         int size;
         Data(long handle,int capacity) {this.handle=handle;entries=capacity==0?EMPTY_ENTRIES:new Entry[capacity];}
         Entry find(Ops ops,Object key,long hash) {
-            if (buckets==null) {
+            Entry[] heads = bucketHeads;
+            if (heads == null) {
                 for (int i=0;i<size;i++) {
                     Entry entry=entries[i];
                     if (entry.hash==hash && entry.ops==ops && ops.equal(entry.key,key)) return entry;
                 }
                 return null;
             }
-            ArrayList<Entry> bucket=buckets.get(hash);
-            if (bucket!=null) for (Entry entry:bucket)
-                if (entry.ops==ops && ops.equal(entry.key,key)) return entry;
+            int slot = hashSlot(hash, heads.length - 1);
+            for (Entry entry = heads[slot]; entry != null; entry = entry.nextInBucket) {
+                if (entry.hash == hash && entry.ops == ops && ops.equal(entry.key, key)) return entry;
+            }
             return null;
         }
         Entry append(Ops ops,Object key,Object value,long hash) {
             if (size==entries.length) {
                 int capacity=Math.max(8,size+Math.max(1,size/2));
-                entries=java.util.Arrays.copyOf(entries,capacity);
+                entries=Arrays.copyOf(entries,capacity);
+            }
+            if (bucketHeads == null) {
+                if (size == 8) rebuildIndex(16);
+            } else if (size == bucketHeads.length - bucketHeads.length / 4) {
+                rebuildIndex(Math.multiplyExact(bucketHeads.length, 2));
             }
             Entry entry=new Entry(ops,key,value,hash,size);entries[size++]=entry;
-            if (buckets!=null) buckets.computeIfAbsent(hash,ignored->new ArrayList<>()).add(entry);
-            else if (size>8) {
-                buckets=new HashMap<>();
-                for (int i=0;i<size;i++) {
-                    Entry stored=entries[i];
-                    buckets.computeIfAbsent(stored.hash,ignored->new ArrayList<>()).add(stored);
-                }
-            }
+            if (bucketHeads != null) indexEntry(entry);
             return entry;
+        }
+        // Keep iteration and comparisons of equal-hash keys in insertion order.
+        private void rebuildIndex(int capacity) {
+            Entry[] heads = new Entry[capacity];
+            Entry[] tails = new Entry[capacity];
+            bucketHeads = heads;
+            bucketTails = tails;
+            for (int i = 0; i < size; i++) indexEntry(entries[i]);
+        }
+        private void indexEntry(Entry entry) {
+            int slot = hashSlot(entry.hash, bucketHeads.length - 1);
+            Entry tail = bucketTails[slot];
+            if (tail == null) bucketHeads[slot] = entry;
+            else tail.nextInBucket = entry;
+            bucketTails[slot] = entry;
+            entry.nextInBucket = null;
+        }
+        private void removeFromIndex(Entry entry) {
+            if (bucketHeads == null) return;
+            int slot = hashSlot(entry.hash, bucketHeads.length - 1);
+            Entry previous = null;
+            for (Entry current = bucketHeads[slot]; current != entry; current = current.nextInBucket) {
+                previous = current;
+            }
+            if (previous == null) bucketHeads[slot] = entry.nextInBucket;
+            else previous.nextInBucket = entry.nextInBucket;
+            if (bucketTails[slot] == entry) bucketTails[slot] = previous;
+            entry.nextInBucket = null;
         }
         Entry write(Ops ops,Object key) {
             long hash=ops.hash(key);Entry existing=find(ops,key,hash);
             return existing==null?append(ops,key,null,hash):existing;
         }
+    }
+    private static int hashSlot(long hash, int mask) {
+        // Mix the full hash for indexing. Entries retain the original kernel Hash value.
+        hash = (hash ^ (hash >>> 33)) * 0xff51afd7ed558ccdL;
+        hash = (hash ^ (hash >>> 33)) * 0xc4ceb9fe1a85ec53L;
+        return (int) (hash ^ (hash >>> 33)) & mask;
     }
     private static final AtomicLong NEXT=new AtomicLong();
     private static final ConcurrentHashMap<Long,Data> STORE=new ConcurrentHashMap<>();
@@ -235,11 +270,9 @@ public final class HashStorage {
     }
     public static Lookup remove(long handle,Data cached,Ops ops,Object key) {
         Data value=data(handle,cached);long hash=ops.hash(key);Entry entry=value.find(ops,key,hash);
-        if (entry==null) return MISSING;
-        if (value.buckets!=null) {
-            ArrayList<Entry> bucket=value.buckets.get(hash);bucket.remove(entry);
-            if (bucket.isEmpty()) value.buckets.remove(hash);
-        }
+        // A user equality callback may have removed this entry while looking it up.
+        if (entry == null || entry.index >= value.size || value.entries[entry.index] != entry) return MISSING;
+        value.removeFromIndex(entry);
         int index=entry.index;
         System.arraycopy(value.entries,index+1,value.entries,index,value.size-index-1);
         value.entries[--value.size]=null;
@@ -249,7 +282,12 @@ public final class HashStorage {
     public static long size(long handle) {return size(handle,null);}
     public static long size(long handle,Data cached) {return data(handle,cached).size;}
     public static void clear(long handle) {clear(handle,null);}
-    public static void clear(long handle,Data cached) {Data value=data(handle,cached);value.buckets=null;value.size=0;}
+    public static void clear(long handle,Data cached) {
+        Data value = data(handle, cached);
+        value.bucketHeads = null;
+        value.bucketTails = null;
+        value.size = 0;
+    }
     public static long cloneMap(long handle) {
         return cloneMap(handle,null);
     }

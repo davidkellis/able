@@ -55,6 +55,14 @@ Architecture and acceptance criteria:
 
 ## Current handoff
 
+On 2026-11-20 the JVM kernel hash index switched to chained entries.
+On asusrog, `word_frequency` fell from 3.93 s to 3.06 s with that change.
+The line scanner and String helpers brought `channel_rollup` from 6.02 s
+to 3.60 s. These process timings include startup and JIT warmup.
+The separate in-process word-frequency pilot measured 2.22–2.32× native
+Go after four warmups. See
+`v12/design/graalvm-hash-kernel.md` for the benchmark and validation scope.
+
 2026-11-09 follow-up: canonical `able.spec` now honors `--repeat`,
 `--shuffle` and `--parallel` on all runtimes; the full `./cmd/ablegraal` suite
 passes 1746/1747 roots (only the legacy Go-compiler parity root fails). See
@@ -397,11 +405,14 @@ programs). 17 benchmarks compile on Graal and match Go output (binarytrees,
 sudoku, k_nucleotide, reverse_complement, channel_rollup, pidigits added (pidigits: stdlib
 bigint_native has Java externs on BigInteger; ~2.7x Go on a busy host, as
 BigInteger allocates per operation where Go mutates in place); large inputs
-are generated under the work directory). One-off timings on the busy host:
-sudoku (1 pass) Able 9.1 s / Go 11.0 s, binarytrees 18 Able 0.59 s / Go
-0.39 s. Not timed properly yet (ellisrog's ssh host key changed and is
-unverified). Also compile now but are not in the suite (no Go version yet):
-rational_series, wide_integer_records, discrete_event_simulation.
+are generated under the work directory). The first remote timing run and the
+2026-11-20 local comparison include JVM startup and JIT warmup. The local
+pairs show gains from buffered line reading and the String helpers on
+`channel_rollup`. See `v12/design/graalvm-hash-kernel.md` for the pinned
+builds and the noisy timing results. The suite still needs in-process warmed
+measurements. The compiler also builds `rational_series`,
+`wide_integer_records` and `discrete_event_simulation`. Those programs
+still need matched Go implementations.
 Remaining Graal gaps:
 - json (done 2026-11-14): `parse` and `f64_field_means` run on the JVM
   through a strict Java parser (stdlib src/json_java.able); syntax error
@@ -520,6 +531,11 @@ Phases:
    the compiler/runtime.
 
 ## Next work
+
+- Profile buffered channel acquisition and wakeups under contention.
+  Use `channel_rollup` and the channel handoff controls to measure changes
+  while preserving FIFO behavior, close, cancellation, and await selection.
+  Use in-process comparisons to establish warmed application ratios.
 
 - **Method lookup and argument inference (approved 2026-11-09): implemented
   2026-11-10** in the Go typechecker, both Go runtimes and Graal; see

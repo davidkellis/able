@@ -195,6 +195,81 @@ Current/preceding-JVM ratios above 1.02:
 }
 ```
 
+## Paired application comparison (2026-11-20)
+
+Three pinned builds isolate the line reader and String changes. The baseline
+uses Able `4d1ea0bc` and stdlib `53c0aad`. The chunk scanner uses Able
+`18ec6215` and stdlib `601e609`. The String helpers keep the same compiler
+and move the stdlib to `c59a0ba`.
+
+| Workload | Native Go | Baseline | Chunk scanner | Plus String helpers |
+| --- | ---: | ---: | ---: | ---: |
+| `word_frequency` | 0.97 s | 4.73 s | 4.05 s | 4.30 s |
+| `channel_rollup` | 1.26 s | 10.45 s | 5.97 s | 5.17 s |
+| `unicode_scalar_pipeline` | 1.16 s | 3.41 s | 3.52 s | 3.59 s |
+
+The medians include process startup and JIT warmup. Each round shuffled the
+launch order and checked stdout against the same Go binary. Inputs were the
+matched suite's 16 million corpus words, 12 million channel input lines,
+and 2,400 Unicode rounds. The host ran GraalVM CE 25.0.5.0.3 and Go 1.27.4
+on four pinned physical cores. There were seven rounds for each workload
+except `channel_rollup`, which completed six before the scope deadline.
+Background jobs raised the sampled load from 1.78 to 9.96. Relative IQRs
+were 10–35%, above the runner's 2% qualification limit.
+
+All seven word-frequency pairs and all six channel pairs favored chunk
+scanning. All six channel pairs also favored the String helpers.
+Word-frequency and Unicode timing did not establish a separate String
+speedup. The remote timing host was unreachable during the local run.
+
+The first hash-index trial used open addressing. It beat the String-helper
+build in all seven local word-frequency pairs. A second index stores bucket
+head and tail references and links existing entries within each bucket. This
+keeps cloning and resizing linear even when many keys produce the same hash.
+Both indexes preserve the original hash and use the same hash and equality
+callbacks. The ordered entry array still drives traversal.
+
+A separate Flight Recorder capture of the open-addressed trial found channel
+frames in 249 of 459 `channel_rollup` execution samples, with lock acquisition
+and release among the largest leaves. Another 82 samples had scheduler frames
+with no Able runtime frame. Primitive hashing appeared in 29 of 384
+`word_frequency` samples. Both profiled runs matched the native Go output.
+
+### Rerun on asusrog
+
+The remote rerun used the same inputs, seven shuffled rounds per workload,
+and the matching GraalVM CE bundled runtime. Go and JVM processes used four
+physical cores. Each launch matched the native Go output.
+
+| Workload | Native Go | Baseline | Chunk scanner | Plus String helpers | Plus chained index |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `word_frequency` | 1.01 s | 5.11 s | 4.46 s | 3.93 s | 3.06 s |
+| `channel_rollup` | 1.16 s | 6.02 s | 4.12 s | 3.60 s | |
+| `unicode_scalar_pipeline` | 0.72 s | 2.59 s | 2.59 s | 2.60 s | |
+
+Keep the chained index. It beat the String-helper build in all seven
+word-frequency pairs, with a 22% lower median and 4.9% relative IQR.
+Open addressing measured 3.09 s. Adding an ASCII hashing loop to the
+chained index moved its median by 0.5%, with 8.6% relative IQR.
+The shipped index retains the existing FNV encoding. Byte comparison of
+the word-frequency JARs isolated all three index and hashing trials to the
+`HashStorage` class family and the runtime fingerprint.
+
+An in-process word-frequency pilot called the ordinary entry point nine
+times per process, discarding four warmups. All 54 invocations matched the
+standalone Go output. Across three paired cohorts, the JVM medians were
+2.27–2.37 s and the Go medians were 1.02 s. The JVM/Go ratios were
+2.22–2.32×, above the 1.02× target. This pilot covers one application.
+Acceptance still requires JIT convergence checks and the full workload set.
+
+Validation for the chained index covered 24 focused Graal roots and 11
+subtests, `go vet ./pkg/graal`, and 22 Graal exec fixtures. The fixture
+sweep skipped one intentionally ill-typed runtime test. The hash oracle
+checked 18,002 encodings plus comparison and iteration order after
+collision-heavy resize, removal, and reinsertion. The full repository
+wrapper stopped at eight missing entries in the exec coverage index,
+before it reached the Go suites.
+
 ## Next work and process
 
 Complete backward inference through arbitrary calls and later local assignments:

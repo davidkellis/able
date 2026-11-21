@@ -2,6 +2,8 @@ package able.prog;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public final class HashStorageOracle {
@@ -16,6 +18,54 @@ public final class HashStorageOracle {
         if (HashStorage.primitive(code).hash(value)!=fnv(bytes)) throw new AssertionError("hash code "+code);
         if (!HashStorage.primitive(code).equal(value,value)) throw new AssertionError("equality code "+code);
     }
+
+    private static void checkCollisionIndex() {
+        List<Long> compared = new ArrayList<>();
+        HashStorage.Ops keys = new HashStorage.Ops() {
+            public long hash(Object key) {
+                return (Long) key % 4;
+            }
+            public boolean equal(Object stored, Object query) {
+                compared.add((Long) stored);
+                return stored.equals(query);
+            }
+        };
+        HashStorage.Data map = HashStorage.createOwned(0);
+        List<Long> insertionOrder = new ArrayList<>();
+        for (long key = 0; key < 160; key++) {
+            HashStorage.setLong(0, map, keys, key, key + 1);
+            insertionOrder.add(key);
+        }
+        for (long key = 0; key < 160; key += 3) {
+            if (!Long.valueOf(key + 1).equals(HashStorage.remove(0, map, keys, key).value)) {
+                throw new AssertionError("remove a colliding key " + key);
+            }
+            insertionOrder.remove(Long.valueOf(key));
+        }
+        for (long key = 0; key < 160; key += 6) {
+            HashStorage.setLong(0, map, keys, key, key + 2);
+            insertionOrder.add(key);
+        }
+        for (long key = 0; key < 160; key++) {
+            boolean present = HashStorage.contains(0, map, keys, key);
+            if (present != insertionOrder.contains(key)) throw new AssertionError("colliding key lookup " + key);
+        }
+        for (long hash = 0; hash < 4; hash++) {
+            compared.clear();
+            if (HashStorage.contains(0, map, keys, 160 + hash)) throw new AssertionError("absent colliding key");
+            List<Long> expected = new ArrayList<>();
+            for (long key : insertionOrder) {
+                if (key % 4 == hash) expected.add(key);
+            }
+            if (!compared.equals(expected)) throw new AssertionError("collision comparison order " + hash);
+        }
+        HashStorage.Cursor cursor = HashStorage.cursor(0, map);
+        for (long key : insertionOrder) {
+            if (!cursor.next() || !Long.valueOf(key).equals(cursor.key)) throw new AssertionError("entry order " + key);
+        }
+        if (cursor.next()) throw new AssertionError("extra entry");
+    }
+
     public static void main(String[] args) {
         for (int code=0;code<13;code++) {
             if (HashStorage.primitive(code)!=HashStorage.primitive(code)) throw new AssertionError("unstable primitive dictionary");
@@ -79,6 +129,7 @@ public final class HashStorageOracle {
         HashStorage.clear(large);
         for (long i=0;i<4;i++) HashStorage.setLong(large,null,words,i,i+1);
         if (HashStorage.size(large)!=4 || HashStorage.size(duplicated)!=128) throw new AssertionError("large clear/reuse");
+        checkCollisionIndex();
         System.out.println("hash oracle passed "+checks+" encodings");
     }
 }
