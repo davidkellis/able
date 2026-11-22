@@ -82,6 +82,10 @@ after unlock. Together they moved warmed medians from 1.497 to 1.398 s for
 `channel_rollup` and from 1.369 to 1.112 s for `future_pipeline` on asusrog.
 The capacity-one four-worker control still measured 3.21× native Go on the
 comparison baseline.
+Moving buffered wakeups after unlock cut the capacity-one control to 0.467 s
+against the newer 1.080 s JVM baseline. Both waiter queue trials slowed
+`channel_rollup` in the warmed comparisons, so the current channel runtime
+remains in use. See `v12/design/graalvm-virtual-thread-io.md`.
 
 2026-11-09 follow-up: canonical `able.spec` now honors `--repeat`,
 `--shuffle` and `--parallel` on all runtimes; the full `./cmd/ablegraal` suite
@@ -552,11 +556,11 @@ Phases:
 
 ## Next work
 
-- Measure notifications and resumes when several tasks wait on a buffered
-  channel. Use the four-worker control at capacities one and 8,192 to test
-  moving waiter notification outside the state lock. Check warmed
-  `channel_rollup` and `future_pipeline` against native Go on asusrog and
-  keep the FIFO, close, cancellation, and await checks.
+- Profile large-buffer channel lock acquisition and queue mutation apart
+  from blocked waiter notification. Use warmed `channel_rollup` and
+  `future_pipeline` on asusrog and the four-worker controls at capacities
+  one and 8,192. Keep the native Go, FIFO, close, cancellation, and await
+  checks for any runtime change.
 
 - **Method lookup and argument inference (approved 2026-11-09): implemented
   2026-11-10** in the Go typechecker, both Go runtimes and Graal; see
