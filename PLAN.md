@@ -86,6 +86,10 @@ Moving buffered wakeups after unlock cut the capacity-one control to 0.467 s
 against the newer 1.080 s JVM baseline. Both waiter queue trials slowed
 `channel_rollup` in the warmed comparisons, so the current channel runtime
 remains in use. See `v12/design/graalvm-virtual-thread-io.md`.
+The follow-up profiles put 35–43% of application CPU samples in channel
+lock acquisition and release. Reusing the locked buffer size in blocking
+receives moved the warmed `channel_rollup` median from 1.353 to 1.234 s
+and `future_pipeline` from 1.174 to 1.115 s on asusrog.
 
 2026-11-09 follow-up: canonical `able.spec` now honors `--repeat`,
 `--shuffle` and `--parallel` on all runtimes; the full `./cmd/ablegraal` suite
@@ -556,11 +560,11 @@ Phases:
 
 ## Next work
 
-- Profile large-buffer channel lock acquisition and queue mutation apart
-  from blocked waiter notification. Use warmed `channel_rollup` and
+- Attribute AQS exclusive-node allocations to contended channel operations
+  after the blocking receive change. Use warmed `channel_rollup` and
   `future_pipeline` on asusrog and the four-worker controls at capacities
-  one and 8,192. Keep the native Go, FIFO, close, cancellation, and await
-  checks for any runtime change.
+  one and 8,192 to test a lower-allocation lock path. Keep the native Go,
+  FIFO, close, interruption, and await checks.
 
 - **Method lookup and argument inference (approved 2026-11-09): implemented
   2026-11-10** in the Go typechecker, both Go runtimes and Graal; see

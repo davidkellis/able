@@ -219,6 +219,33 @@ public final class ChannelWaiterCheck {
       .equals(Set.of(55,66)),"both values must reach a waiting receiver");
     channel.close();
   }
+  static void preInterruptedBufferedOperation(boolean sending, boolean held) throws Exception {
+    Chan channel = Chan.createLong(2);
+    channel.send(11L);
+    FutureTask<Void> task = new FutureTask<>(() -> {
+      Thread.currentThread().interrupt();
+      try {
+        if (sending) channel.send(22L);
+        else channel.receive();
+        throw new AssertionError("interrupted operation changed the queue");
+      } catch (KernelFailure failure) {
+        check(failure.type.equals("FutureError"), "wrong buffered interruption error");
+        check(Thread.currentThread().isInterrupted(), "interruption flag was cleared");
+      }
+      return null;
+    });
+    if (held) channel.lock.lock();
+    try {
+      Thread.startVirtualThread(task);
+      task.get(3, TimeUnit.SECONDS);
+    } finally {
+      if (held) channel.lock.unlock();
+    }
+    check(((Chan.Received) channel.receive()).value.equals(11L), "interruption changed an existing value");
+    check(channel.tryReceive() == null, "interrupted send left a value");
+    channel.close();
+  }
+
   public static void main(String[] args) throws Exception {
     for (int capacity : new int[]{0,1}) {
       receivers(capacity);senders(capacity);selectSender(capacity);cancellation(capacity);
@@ -227,6 +254,11 @@ public final class ChannelWaiterCheck {
     bufferedSelectReceive();
     bufferedReadinessAfterFirstSendProbe();
     bufferedBurstWakesTwoWaiters();
+    for (boolean sending : new boolean[]{false, true}) {
+      for (boolean held : new boolean[]{false, true}) {
+        preInterruptedBufferedOperation(sending, held);
+      }
+    }
     System.out.println("channel waiter checks passed");
   }
 }

@@ -492,3 +492,92 @@ The after-unlock array-queue and linked-queue trials each passed 68 focused
 Graal tests, 19 shared exec fixtures, and `go vet`. Both also matched Go on
 the full application inputs. The repository-wide runner stopped at the
 existing coverage-index check for eight fixtures.
+
+### Large-buffer lock and queue profiles (2026-11-21)
+
+The profiles used Able `933e9cd7`, stdlib `c59a0ba`, Go 1.27.4, and
+GraalVM CE 25.0.5.0.3 on asusrog, pinned to logical CPUs 2, 4, 6, and 8.
+Flight Recorder and Go CPU profiles started after four warmups and
+covered five matched invocations. Channel stack categories are exclusive
+and count visible frames. The other channel category can contain inlined
+operations.
+
+| Workload | JVM CPU samples | State-lock acquisition | State-lock release | Condition wait | Notification | Queue frames |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `channel_rollup`, 6 million lines | 901 | 176 | 139 | 27 | 10 | 1 |
+| `future_pipeline`, 4 million jobs | 1,330 | 196 | 374 | 46 | 14 | 0 |
+| Four workers, capacity 1, 500,000 jobs | 1,022 | 1 | 46 | 214 | 22 | 0 |
+| Four workers, capacity 8,192, 500,000 jobs | 126 | 31 | 19 | 3 | 0 | 0 |
+
+Acquisition and release accounted for 35% and 43% of the application
+samples. The capacity-one control had 635 samples at scheduler leaves
+outside the channel stacks. On the Go side, cumulative `runtime.lock2`
+profiles accounted for 37% of sampled CPU time in `channel_rollup` and 53%
+in `future_pipeline`, including time in spin and futex paths. The JVM
+application profiles attributed approximately 867 MB and 658 MB of sampled
+allocation weight to AQS exclusive nodes on channel stacks. The
+`future_pipeline` receive path also had 1.24 GB of sampled `Long` allocation
+weight.
+
+Separate instrumented JARs counted calls and timed every 256th entry per
+thread and phase. At capacity one, 18 million initial state-lock acquisitions
+across the nine invocations led to 26.2 million condition wait calls. At
+capacity 8,192, the same number of acquisitions led to about 86,500 wait
+calls. The host used HPET, with a median 1.4 microseconds between consecutive
+`nanoTime` calls in the clock check. The short-stage diagnostic medians all
+fell in the same 2,048 ns bucket for the two applications. Use the CPU
+stacks and call counts to interpret these stages.
+
+The lock trial tries to acquire the buffered state lock once and checks
+the interrupt flag on success. A busy lock uses the existing interruptible
+path. A second trial reads the primitive long under the lock and boxes it
+after unlock in blocking buffered receives. Both matched native Go on the
+full application inputs before timing.
+
+The warmed comparison used the same affinity, four excluded warmups, and
+five measured repetitions in each of three shuffled cohorts. Every output
+matched the standalone Go reference. The seconds shown are medians of
+cohort medians.
+
+| Workload | Native Go | Baseline JVM | One `tryLock` attempt | Receive size check and boxing after unlock |
+| --- | ---: | ---: | ---: | ---: |
+| `channel_rollup` | 0.517 | 1.426 | 1.450 | 1.266 |
+| `future_pipeline` | 0.608 | 1.169 | 1.115 | 1.135 |
+| Four workers, capacity 1 | 0.350 | 1.098 | 1.097 | 1.111 |
+| Four workers, capacity 8,192 | 0.042 | 0.082 | 0.087 | 0.083 |
+| `queue` | 0.305 | 0.135 | 0.137 | 0.134 |
+| `ping` | 0.298 | 0.229 | 0.228 | 0.229 |
+
+The `tryLock` trial was slower in all three `channel_rollup` cohorts.
+The receive trial improved that workload in all three and
+`future_pipeline` in two. That trial also uses one buffer-size read on a
+successful receive to decide both emptiness and whether to wake senders.
+A separate build exercised that receive structure with the usual payload
+boxing through `ChannelBuffer.remove()`.
+
+The follow-up used three fresh shuffled cohorts and the same warmup and
+timing protocol. The four-worker JARs in both comparisons shared the
+baseline `Program.class` to isolate runtime changes. Every invocation
+matched the Go reference.
+
+| Workload | Baseline JVM | Receive size check and boxing after unlock | Receive size check alone |
+| --- | ---: | ---: | ---: |
+| `channel_rollup` | 1.353 s | 1.302 s | 1.234 s |
+| `future_pipeline` | 1.174 s | 1.184 s | 1.115 s |
+| Four workers, capacity 1 | 1.110 s | 1.078 s | 1.132 s |
+| Four workers, capacity 8,192 | 0.090 s | 0.082 s | 0.078 s |
+| `queue` | 0.136 s | 0.134 s | 0.134 s |
+| `ping` | 0.232 s | 0.225 s | 0.228 s |
+
+Keep the single size check in blocking receives. It improved both
+application medians and won two of three cohorts in each. The
+capacity-one median was 2% higher. A successful receive uses the locked
+size to recognize a full-to-nonfull transition, keeps a queued nil in
+its receive wrapper, and allocates that wrapper after unlock.
+
+All three trials passed 68 focused Graal tests, 19 shared exec fixtures,
+and `go vet`. The final checkout passed the focused channel checks again.
+The added waiter test checks an already-interrupted send or receive with
+the lock free and held, including the interrupt flag and the buffered
+value. The repository-wide runner stopped at the existing exec coverage
+index check for eight fixtures.

@@ -103,11 +103,11 @@ public final class Chan {
         acquire("channel receive interrupted");
         Object value;
         try {
-            for (;;) {
-                value = pollBuffered();
-                if (value != emptyBuffer || closed) break;
-                changed.await();
-            }
+            int size;
+            while ((size = buffer.size()) == 0 && !closed) changed.await();
+            if (size == 0) return null;
+            value = buffer.remove();
+            signalChanged(size == capacity);
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
             throw new KernelFailure("FutureError", "channel receive interrupted");
@@ -115,7 +115,7 @@ public final class Chan {
             if (awaiting != null) awaiting.signal();
             lock.unlock();
         }
-        return bufferedResult(value);
+        return new Received(value);
     }
 
     public Object tryReceive() {
