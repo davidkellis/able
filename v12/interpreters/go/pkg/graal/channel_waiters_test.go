@@ -174,6 +174,23 @@ public final class ChannelWaiterCheck {
     check(channel.awaitSendReady(owner),"drained buffer reported full");
     channel.close();
   }
+  static void bufferedReadinessAfterFirstSendProbe() {
+    Chan channel = Chan.createLong(2);
+    Object owner = new Object();
+    channel.send(11L);
+    channel.send(22L);
+    check(!channel.awaitSendReady(owner), "first probe saw a full channel as writable");
+    check(channel.awaitRecvReady(owner), "first receive probe missed buffered values");
+    check(((Chan.Received) channel.receive()).value.equals(11L), "readiness probe changed FIFO order");
+    check(channel.awaitSendReady(owner), "draining a slot did not publish writability");
+    check(((Chan.Received) channel.tryReceive()).value.equals(22L), "readiness probe lost the second value");
+    check(!channel.awaitRecvReady(owner), "drained channel reported a value");
+    check(channel.trySend(33L), "drained channel was not writable");
+    check(channel.awaitRecvReady(owner), "refilling the channel did not publish readability");
+    channel.close();
+    check(((Chan.Received) channel.receive()).value.equals(33L), "close lost the buffered value");
+    check(channel.awaitRecvReady(owner) && channel.receive() == null, "closed channel did not report EOF");
+  }
   static void bufferedBurstWakesTwoWaiters() throws Exception {
     Chan channel=Chan.create(2);
     channel.send(11);channel.send(22);
@@ -206,7 +223,10 @@ public final class ChannelWaiterCheck {
     for (int capacity : new int[]{0,1}) {
       receivers(capacity);senders(capacity);selectSender(capacity);cancellation(capacity);
     }
-    bufferedCloseAndCancel();bufferedSelectReceive();bufferedBurstWakesTwoWaiters();
+    bufferedCloseAndCancel();
+    bufferedSelectReceive();
+    bufferedReadinessAfterFirstSendProbe();
+    bufferedBurstWakesTwoWaiters();
     System.out.println("channel waiter checks passed");
   }
 }

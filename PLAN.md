@@ -76,7 +76,12 @@ method selection, guarded matches, and closed-channel matches inside loops.
 In warmed recordings, channel lock frames appeared in about 48% of execution
 samples in both `channel_rollup` and `future_pipeline`.
 The asusrog rerun confirmed the state-lock cost. Fair lock admission slowed
-both screening workloads. The current lock remains the baseline.
+both screening workloads. Two subsequent changes defer readiness count
+publication until `await` needs it and allocate the blocking receive carrier
+after unlock. Together they moved warmed medians from 1.497 to 1.398 s for
+`channel_rollup` and from 1.369 to 1.112 s for `future_pipeline` on asusrog.
+The capacity-one four-worker control still measured 3.21× native Go on the
+comparison baseline.
 
 2026-11-09 follow-up: canonical `able.spec` now honors `--repeat`,
 `--shuffle` and `--parallel` on all runtimes; the full `./cmd/ablegraal` suite
@@ -547,10 +552,11 @@ Phases:
 
 ## Next work
 
-- Isolate buffered channel queue work and wakeup cost with the capacity-one
-  handoff control. Test changes that reduce time under the state lock on
-  asusrog with warmed `channel_rollup` and `future_pipeline` and a native Go
-  comparison. Keep the FIFO, close, cancellation, and await checks.
+- Measure notifications and resumes when several tasks wait on a buffered
+  channel. Use the four-worker control at capacities one and 8,192 to test
+  moving waiter notification outside the state lock. Check warmed
+  `channel_rollup` and `future_pipeline` against native Go on asusrog and
+  keep the FIFO, close, cancellation, and await checks.
 
 - **Method lookup and argument inference (approved 2026-11-09): implemented
   2026-11-10** in the Go typechecker, both Go runtimes and Graal; see

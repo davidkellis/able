@@ -1,0 +1,46 @@
+import able.kernel.{Channel, Array}
+import able.os
+import able.numbers.parse.{parse_i32}
+
+fn feed(requests: Channel i64, count: i64) -> i64 {
+  index: i64 := 0_i64
+  loop {
+    if index >= count { break }
+    requests.send(index)
+    index = index + 1_i64
+  }
+  index
+}
+
+fn work(requests: Channel i64, replies: Channel i64, count: i64) -> i64 {
+  index: i64 := 0_i64
+  loop {
+    if index >= count { break }
+    replies.send(requests.receive()!! + 1_i64)
+    index = index + 1_i64
+  }
+  index
+}
+
+fn main() -> void {
+  args := os.args()
+  count := parse_i32(args.get(0)!!)!! as i64
+  capacity := parse_i32(args.get(1)!!)!!
+  requests: Channel i64 := Channel.new(capacity)
+  replies: Channel i64 := Channel.new(capacity)
+  quarter := count // 4_i64
+  first := spawn work(requests, replies, quarter)
+  second := spawn work(requests, replies, quarter)
+  third := spawn work(requests, replies, quarter)
+  fourth := spawn work(requests, replies, count - 3_i64 * quarter)
+  producer := spawn feed(requests, count)
+  index: i64 := 0_i64
+  sum: i64 := 0_i64
+  loop {
+    if index >= count { break }
+    sum = sum + replies.receive()!!
+    index = index + 1_i64
+  }
+  observed := first.value()!! + second.value()!! + third.value()!! + fourth.value()!! + producer.value()!!
+  print(sum + (observed - 2_i64 * count))
+}

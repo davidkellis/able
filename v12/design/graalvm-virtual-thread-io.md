@@ -317,3 +317,85 @@ fair build's warmed check to the smaller inputs. All outputs matched Go.
 Keep the current lock. The recordings place 45% and 55% of execution samples
 in channel state-lock stacks. The next comparison should separate queue
 mutation and waiter notification with the capacity-one handoff control.
+
+### Queue and handoff costs on asusrog
+
+The capacity-one control performs two sends and two receives per round.
+`queue` runs them in one task with no need to park. `ping` sends a request to
+one worker and waits for its reply before the next request. Both sum the
+replies and verify the triangular checksum against native Go. The sources are
+in [channel_handoff](../graal/benchmarks/channel_handoff/). Build `handoff.able`
+with `able build` and `reference.go` with `go build`, placing the outputs under
+`/var/tmp/able-work`. Both executables accept a mode and a nonnegative i32
+round count.
+
+Two independent trials reduced work under the channel lock. One activated
+readiness count publication on the first buffered `await` probe. The other
+moved the receive carrier allocation past the unlock in blocking buffered
+receives, using a private sentinel to preserve queued nil values. The JARs
+differed from the baseline only in `Chan.class` and the runtime fingerprint.
+
+The comparison used Able `4b0da5e4`, stdlib `c59a0ba`, Go 1.27.4, and
+GraalVM CE 25.0.5.0.3 on asusrog. It used logical CPUs 2, 4, 6, and 8 as in
+the fair lock trial. Each of three shuffled cohorts discarded four warmups
+and checked five timed outputs per process. Medians below are seconds and
+are computed across the three cohort medians.
+
+| Workload | Native Go | Baseline JVM | Deferred readiness publication | Receive allocation after unlock |
+| --- | ---: | ---: | ---: | ---: |
+| `queue`, 6 million rounds | 0.290 | 0.125 | 0.130 | 0.130 |
+| `ping`, 300,000 rounds | 0.295 | 0.222 | 0.224 | 0.221 |
+| `channel_rollup`, 6 million lines | 0.503 | 1.392 | 1.427 | 1.308 |
+| `future_pipeline`, 4 million jobs | 0.609 | 1.388 | 1.187 | 1.387 |
+
+Deferred publication improved `future_pipeline` in all three initial
+cohorts. Moving receive allocation after unlock improved `channel_rollup`
+in two of three; it was close to baseline in `future_pipeline`. The trials
+passed the full-size output checks and 14 focused Graal tests each,
+including buffered waiter transitions and competing await commits.
+
+Flight Recorder sampled five more invocations per side after four warmups.
+JVM scheduler methods were at the leaf of 211 of 282 baseline `ping`
+stacks and zero of 127 baseline `queue` stacks. The respective channel
+state-lock counts were 66 and 88. `AbstractQueuedSynchronizer.release` was
+at the leaf once in `ping`, compared with 123 and 243 samples in the earlier
+`channel_rollup` and `future_pipeline` profiles. A single pair of tasks
+exercises scheduler handoff. The application profiles motivate a control
+with multiple senders and receivers waiting on one channel.
+
+The [four-worker control](../graal/benchmarks/channel_handoff/contended/)
+runs one producer and one collector through two shared channels. Both
+executables take a job count and a channel capacity. These runs used
+500,000 jobs and the same warmup and timing protocol.
+
+| Channel capacity | Native Go | Baseline JVM | JVM samples | Scheduler leaf | Channel state-lock stack | AQS `release` leaf |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.349 s | 1.120 s | 1,053 | 835 | 305 | 2 |
+| 8,192 | 0.042 s | 0.094 s | 88 | 23 | 33 | 9 |
+
+The capacity-one worker pool reproduced a 3.21× gap to Go even though
+the JVM was faster in the single-worker handoff. The sample mix shifts
+toward scheduler work when the buffer fits one item. The larger buffer
+also leaves a performance gap, with lock release appearing more often
+as a share of its execution samples.
+
+The confirmation pass paired the baseline with deferred readiness publication
+alone and with both changes enabled. It used the same warmed protocol and
+three newly shuffled cohorts per workload. Every invocation matched the
+corresponding standalone Go output.
+
+| Workload | Baseline JVM | Deferred readiness publication | Both changes |
+| --- | ---: | ---: | ---: |
+| `queue` | 0.128 s | 0.136 s | 0.136 s |
+| `ping` | 0.232 s | 0.235 s | 0.236 s |
+| `channel_rollup` | 1.497 s | 1.369 s | 1.398 s |
+| `future_pipeline` | 1.369 s | 1.174 s | 1.112 s |
+
+Both changes landed. Together they improved `future_pipeline` in every
+confirmation cohort and `channel_rollup` in two of three. Their median
+improvements were 19% and 7%, respectively. The uncontended `queue` median
+rose 6% during confirmation. The first buffered await probe now snapshots
+the current count under the state lock. Subsequent operations publish the
+count after queue changes, and probes read it before acquiring the lock at
+commit. The new waiter check covers first observation of an already-full
+buffer, publication as it drains and refills, and closed-channel behavior.

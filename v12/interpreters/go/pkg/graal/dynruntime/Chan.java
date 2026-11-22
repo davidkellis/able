@@ -28,6 +28,7 @@ public final class Chan {
         Object value;
         volatile boolean received;
     }
+    private static final Object emptyBuffer = new Object();
     private static final ThreadLocal<Sender> senderWaiter = ThreadLocal.withInitial(Sender::new);
     private static final ThreadLocal<Receiver> receiverWaiter = ThreadLocal.withInitial(Receiver::new);
 
@@ -38,7 +39,8 @@ public final class Chan {
     private final ArrayDeque<Sender> senders = new ArrayDeque<>();
     private final ArrayDeque<Receiver> receivers = new ArrayDeque<>();
     volatile boolean closed;
-    private volatile int readable;
+    private volatile int readable = -1; // A buffered await probe enables publication.
+    private boolean publishReadable; // Protected by the channel state lock.
     private ChannelAwait awaiting;
 
     private Chan(int capacity, boolean integers, boolean semantic) {
@@ -99,10 +101,11 @@ public final class Chan {
     public Object receive() {
         if (capacity == 0) return receiveRendezvous();
         acquire("channel receive interrupted");
+        Object value;
         try {
             for (;;) {
-                Received ready = poll();
-                if (ready != null || closed) return ready;
+                value = pollBuffered();
+                if (value != emptyBuffer || closed) break;
                 changed.await();
             }
         } catch (InterruptedException interrupted) {
@@ -112,6 +115,7 @@ public final class Chan {
             if (awaiting != null) awaiting.signal();
             lock.unlock();
         }
+        return bufferedResult(value);
     }
 
     public Object tryReceive() {
@@ -165,7 +169,7 @@ public final class Chan {
     public boolean awaitRecvReady(Object owner) {
         // Buffered probes only need a published count. Consumption still takes
         // the state lock and rechecks availability, so a stale positive retries.
-        if (capacity > 0) return readable > 0 || closed;
+        if (capacity > 0) return bufferedReadable() > 0 || closed;
         lock.lock();
         try { return awaitRecvReadyLocked() || (awaiting != null && awaiting.ready(owner, false)); }
         finally { lock.unlock(); }
@@ -173,7 +177,7 @@ public final class Chan {
     public boolean awaitSendReady(Object owner) {
         if (capacity > 0) {
             checkOpen();
-            return readable < capacity;
+            return bufferedReadable() < capacity;
         }
         lock.lock();
         try {
@@ -181,6 +185,18 @@ public final class Chan {
             return awaitSendReadyLocked() || (awaiting != null && awaiting.ready(owner, true));
         }
         finally { lock.unlock(); }
+    }
+    private int bufferedReadable() {
+        int count = readable;
+        if (count >= 0) return count;
+        lock.lock();
+        try {
+            if (!publishReadable) {
+                publishReadable = true;
+                readableCount.setRelease(this, buffer.size());
+            }
+            return readable;
+        } finally { lock.unlock(); }
     }
     public Object commitAwaitReceive(Object owner) {
         lock.lock();
@@ -208,7 +224,7 @@ public final class Chan {
         // Publish after the queue update. Release/acquire is enough: probes
         // never read a payload, and commits acquire the ordinary channel lock.
         if (capacity > 0) {
-            readableCount.setRelease(this, buffer.size());
+            if (publishReadable) readableCount.setRelease(this, buffer.size());
             // Only an empty->nonempty or full->nonfull transition enables
             // ordinary blocked operations. Close always wakes every waiter.
             if (wakeWaiters) changed.signalAll();
@@ -216,16 +232,19 @@ public final class Chan {
         if (awaiting != null) awaiting.signal();
     }
 
+    private Object pollBuffered() {
+        if (buffer.isEmpty()) return emptyBuffer;
+        boolean wasFull = buffer.size() == capacity;
+        Object value = buffer.remove();
+        signalChanged(wasFull);
+        return value;
+    }
+    private static Received bufferedResult(Object value) {
+        // The private sentinel keeps a queued nil distinct from an empty buffer.
+        return value == emptyBuffer ? null : new Received(value);
+    }
     private Received poll() {
-        if (capacity > 0 && !buffer.isEmpty()) {
-            boolean wasFull = buffer.size() == capacity;
-            Object result = buffer.remove();
-            signalChanged(wasFull);
-            // The transport wrapper stays local to the receiving operation;
-            // queued payload identity is unchanged and nil remains distinct
-            // from an empty/closed channel at the host boundary.
-            return new Received(result);
-        }
+        if (capacity > 0) return bufferedResult(pollBuffered());
         if (capacity == 0 && !senders.isEmpty() && !closed) {
             Sender sender = senders.removeFirst();
             Object value = sender.value;

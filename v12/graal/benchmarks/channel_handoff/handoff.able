@@ -1,0 +1,49 @@
+import able.kernel.{Channel, Array}
+import able.os
+import able.numbers.parse.{parse_i32}
+
+fn worker(requests: Channel i64, replies: Channel i64, count: i64) -> i64 {
+  index: i64 := 0_i64
+  loop {
+    if index >= count { break }
+    replies.send(requests.receive()!! + 1_i64)
+    index = index + 1_i64
+  }
+  index
+}
+
+fn ping(requests: Channel i64, replies: Channel i64, count: i64) -> i64 {
+  task := spawn worker(requests, replies, count)
+  index: i64 := 0_i64
+  sum: i64 := 0_i64
+  loop {
+    if index >= count { break }
+    requests.send(index)
+    sum = sum + replies.receive()!!
+    index = index + 1_i64
+  }
+  completed := task.value()!!
+  sum + (completed - count)
+}
+
+fn queue(requests: Channel i64, replies: Channel i64, count: i64) -> i64 {
+  index: i64 := 0_i64
+  sum: i64 := 0_i64
+  loop {
+    if index >= count { break }
+    requests.send(index)
+    replies.send(requests.receive()!! + 1_i64)
+    sum = sum + replies.receive()!!
+    index = index + 1_i64
+  }
+  sum
+}
+
+fn main() -> void {
+  args := os.args()
+  mode := args.get(0)!!
+  count := parse_i32(args.get(1)!!)!! as i64
+  requests: Channel i64 := Channel.new(1)
+  replies: Channel i64 := Channel.new(1)
+  print(if mode == "ping" { ping(requests, replies, count) } else { queue(requests, replies, count) })
+}
