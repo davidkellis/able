@@ -79,7 +79,10 @@ func implementationCarrierLayout(typ valType, structs map[string]*structLayout) 
 }
 
 func (g *gen) emitInterfaceView(got, want valType, at ast.Node) error {
-	iface := interfaceLayoutForClass(g.ifaces, want.class)
+	iface, err := interfaceValueLayout(want, g.structs, g.ifaces)
+	if err != nil {
+		return g.fail(at, "%v", err)
+	}
 	if iface == nil {
 		return g.fail(at, "interface %s is not available", want.class)
 	}

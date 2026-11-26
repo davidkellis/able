@@ -11,6 +11,11 @@ func selectTypeInterfaceImplementation(value valType, want *ifaceLayout, structs
 			return dictionary, nil
 		}
 	}
+	if want.template != nil {
+		if err := ensureInterfaceImpls(value, structs, want); err != nil {
+			return nil, err
+		}
+	}
 	layouts := implementationLayoutsFor(value, structs)
 	selected, err := selectInterfaceImplementation(layouts, want, value)
 	if err == nil || !want.composite {
@@ -18,12 +23,12 @@ func selectTypeInterfaceImplementation(value valType, want *ifaceLayout, structs
 	}
 	for _, layout := range layouts {
 		for _, method := range layout.methodImpls {
-			if dictionaryAllows(value, method.iface) && interfaceProvides(method.iface, want.className) {
+			if dictionaryAllows(value, method.iface, want) && interfaceProvides(method.iface, want.className) {
 				return nil, err // An ambiguous explicit implementation stays ambiguous.
 			}
 		}
 		for _, method := range layout.genericImpls {
-			if method.via != nil && dictionaryAllows(value, method.via) && interfaceProvides(method.via, want.className) {
+			if method.via != nil && dictionaryAllows(value, method.via, want) && interfaceProvides(method.via, want.className) {
 				return nil, err
 			}
 		}
@@ -31,7 +36,7 @@ func selectTypeInterfaceImplementation(value valType, want *ifaceLayout, structs
 	return compositeImplementation(value, want, structs)
 }
 
-func dictionaryAllows(value valType, iface *ifaceLayout) bool {
+func dictionaryAllows(value valType, iface *ifaceLayout, requested ...*ifaceLayout) bool {
 	if iface == nil {
 		return true
 	}
@@ -45,7 +50,7 @@ func dictionaryAllows(value valType, iface *ifaceLayout) bool {
 			return false
 		}
 	}
-	return implementationVisible(iface) && implementationEvidenceAllows(value, iface)
+	return implementationVisible(iface) && implementationEvidenceAllows(value, iface, requested...)
 }
 
 func interfaceProvides(iface *ifaceLayout, class string) bool {
@@ -67,7 +72,7 @@ func selectInterfaceImplementation(layouts []*structLayout, want *ifaceLayout, v
 	var candidates []*ifaceLayout
 	seen := map[*ifaceLayout]bool{}
 	add := func(iface *ifaceLayout) {
-		if iface != nil && !seen[iface] && dictionaryAllows(value, iface) && interfaceProvides(iface, want.className) {
+		if iface != nil && !seen[iface] && interfaceProvides(iface, want.className) && dictionaryAllows(value, iface, want) {
 			seen[iface] = true
 			candidates = append(candidates, iface)
 		}

@@ -2,7 +2,6 @@ package graal
 
 import (
 	"errors"
-	"fmt"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -81,7 +80,13 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 	if value.kind == kindVoid || value.kind == kindNever {
 		return nil
 	}
-	key := implementationEligibilityKey(value)
+	receiverKey := implementationEligibilityKey(value)
+	key := receiverKey
+	var want *ifaceLayout
+	if len(requested) > 0 && requested[0] != nil {
+		want = requested[0]
+		key += implementationContractKey(want)
+	}
 	if err := interfaceImplErrors[key]; err != nil {
 		return err
 	}
@@ -93,11 +98,11 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 	for progress := true; progress; {
 		progress = false
 		for _, template := range interfaceImplTemplates {
-			if (template.target != nil && base != template.target) || template.applied[key] || template.resolving[key] {
+			if (template.target != nil && base != template.target) || template.applied[receiverKey] || template.applied[key] || template.resolving[key] {
 				continue
 			}
 			template.resolving[key] = true
-			applied, err := template.apply(value, key, requested...)
+			applied, err := template.apply(value, receiverKey, want)
 			delete(template.resolving, key)
 			if err != nil {
 				interfaceImplErrors[key] = err
@@ -112,8 +117,7 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 	return nil
 }
 
-// requestKey is implementationEligibilityKey(value) in the caller's scope.
-func (template *interfaceImplTemplate) apply(value valType, requestKey string, requested ...*ifaceLayout) (bool, error) {
+func (template *interfaceImplTemplate) apply(value valType, receiverKey string, want *ifaceLayout) (bool, error) {
 	// A closed union can admit several member views. Resolving its declared
 	// target may itself demand a member, so guard that recursive resolution.
 	if len(template.definition.GenericParams) == 0 {
@@ -149,10 +153,18 @@ func (template *interfaceImplTemplate) apply(value valType, requestKey string, r
 		// A nonmatching instantiation supplies no evidence.
 		return false, nil
 	}
-	for name := range parameters {
-		if _, ok := bound[name]; !ok {
-			return false, fmt.Errorf("%s:%d: cannot infer implementation parameter %s", template.filename, lineOf(impl), name)
+	var contractKey string
+	if len(bound) < len(parameters) {
+		// A parameter can occur only in the interface application. In that
+		// case an upcast or constraint must supply the missing evidence.
+		if want == nil || impl.ImplName != nil {
+			return false, nil
 		}
+		expected := valType{kind: kindInterface, class: want.className, arguments: want.args}
+		if err := bindTypeExpr(implementationInterfaceType(impl), expected, bound, parameters, structs, ifaces, nil); err != nil || len(bound) < len(parameters) {
+			return false, nil
+		}
+		contractKey = implementationContractKey(want)
 	}
 	// A constrained value already owns its chosen dictionary. Re-applying that
 	// interface's templates would capture the dictionary inside another copy of
@@ -199,23 +211,33 @@ func (template *interfaceImplTemplate) apply(value valType, requestKey string, r
 	}
 	target = mergeTypeEvidence(target, bound["Self"])
 	bound["Self"] = bindSelfConstructor(template.iface, target)
-	if len(requested) > 0 && requested[0] != nil {
+	if want != nil {
 		iface, err := implementationAliasInterface(impl, structs, ifaces, bound)
 		if err != nil {
 			return false, err
 		}
-		if iface.className != requested[0].className {
+		if iface.className != want.className {
 			return false, nil
 		}
 	}
-	key := typeKey(target) + dictionarySpecKey(target)
+	requestKey := receiverKey + contractKey
+	receiverEvidence := typeKey(target) + dictionarySpecKey(target)
+	materializationContract := contractKey
+	if contractKey != "" {
+		arguments := make([]valType, 0, len(impl.GenericParams))
+		for _, parameter := range impl.GenericParams {
+			arguments = append(arguments, bound[parameter.Name.Name])
+		}
+		materializationContract += dictionarySpecKey(valType{arguments: arguments})
+	}
+	key := receiverEvidence + materializationContract
 	if dictionary := template.materializations[key]; dictionary != nil {
 		template.selections[requestKey] = dictionary
 		return true, nil
 	}
 	// Resolving inherited slots can revisit this target in a different caller
 	// scope. Do not construct the same dictionary twice while it is unpublished.
-	materializationKey := "target:" + key
+	materializationKey := "target:" + receiverEvidence + contractKey
 	if template.resolving[materializationKey] {
 		return false, nil
 	}
@@ -226,7 +248,7 @@ func (template *interfaceImplTemplate) apply(value valType, requestKey string, r
 		defer delete(template.resolving, implementationEligibilityKey(target))
 	}
 	activeGlobals = definitionGlobals
-	fns, dictionary, err := collectConcreteImpl(template.filename, impl, template.iface, template.index, structs, ifaces, bound)
+	fns, dictionary, err := collectConcreteImpl(template.filename, impl, template.iface, template.index, structs, ifaces, bound, materializationContract)
 	if errors.Is(err, errImplementationDeferred) {
 		return false, nil // retried once the base implementation is published
 	}
@@ -255,11 +277,7 @@ func (template *interfaceImplTemplate) apply(value valType, requestKey string, r
 // Match captured physical arguments without re-instantiating the interface.
 // Its argument proofs belong to the captured dictionary, not this caller.
 func (template *interfaceImplTemplate) capturedImplementationMatches(dictionary *ifaceLayout, bound map[string]valType, parameters map[string]bool) bool {
-	definition := template.definition
-	var expression ast.TypeExpression = ast.Ty(definition.InterfaceName.Name)
-	if len(definition.InterfaceArgs) != 0 {
-		expression = ast.NewGenericTypeExpression(expression, definition.InterfaceArgs)
-	}
+	expression := implementationInterfaceType(template.definition)
 	value := valType{kind: kindInterface, class: dictionary.className, arguments: dictionary.args}
 	return bindTypeExpr(expression, value, mergeSubst(nil, bound), parameters, template.structs, template.ifaces, nil) == nil
 }

@@ -314,7 +314,7 @@ func collectUserImpls(filename string, module *ast.Module, structs map[string]*s
 	return fns, nil
 }
 
-func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, iface *ifaceLayout, index int, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType) ([]*fnSig, *ifaceLayout, error) {
+func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, iface *ifaceLayout, index int, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType, contractKey string) ([]*fnSig, *ifaceLayout, error) {
 	var fns []*fnSig
 	if iface == nil {
 		resolved, err := implementationAliasInterface(impl, structs, ifaces, subst)
@@ -367,7 +367,7 @@ func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, if
 	if err != nil {
 		return nil, nil, err
 	}
-	iface = implementationInterface(iface, impl, filename, index, target)
+	iface = implementationInterface(iface, impl, filename, index, target, contractKey)
 	if err := setImplementationPattern(iface, structs, ifaces, subst); err != nil {
 		return nil, nil, err
 	}
@@ -946,9 +946,14 @@ func typeImplementsClass(got valType, class string, structs map[string]*structLa
 			}
 		}
 	}
-	if iface := allIfaces[class]; iface != nil && iface.composite {
+	if iface := allIfaces[class]; iface != nil && (iface.composite || iface.template != nil) {
 		_, err := selectTypeInterfaceImplementation(got, iface, structs)
-		return err == nil
+		if err == nil {
+			return true
+		}
+		if iface.composite {
+			return false
+		}
 	}
 	return outcomeHasStructuralEquality(got, class, structs)
 }

@@ -43,10 +43,10 @@ func inheritedImplementationMethods(value valType, child *ifaceLayout, definitio
 		found := false
 		for _, layout := range layouts {
 			for _, bound := range layout.methodImpls {
-				found = found || dictionaryAllows(value, bound.iface) && interfaceProvides(bound.iface, owner.className)
+				found = found || dictionaryAllows(value, bound.iface, owner) && interfaceProvides(bound.iface, owner.className)
 			}
 			for _, generic := range layout.genericImpls {
-				found = found || generic.via != nil && dictionaryAllows(value, generic.via) && interfaceProvides(generic.via, owner.className)
+				found = found || generic.via != nil && dictionaryAllows(value, generic.via, owner) && interfaceProvides(generic.via, owner.className)
 			}
 		}
 		if !found {
@@ -120,12 +120,12 @@ var errImplementationDeferred = errors.New("base implementation is not published
 func baseImplementationUnpublished(value valType, owner *ifaceLayout) bool {
 	key := "target:" + typeKey(value) + dictionarySpecKey(value)
 	for _, template := range interfaceImplTemplates {
-		if !template.resolving[key] {
+		if !template.resolving[key] && (owner == nil || !template.resolving[key+implementationContractKey(owner)]) {
 			continue
 		}
 		// An alias impl (`impl Numeric for M`, Numeric = CoreNumeric) resolves
 		// its interface late; treat it as a candidate.
-		if template.iface == nil || owner != nil && template.iface.className == owner.className {
+		if template.iface == nil || owner != nil && (template.iface.className == owner.className || template.iface == owner.template) {
 			return true
 		}
 	}

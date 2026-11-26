@@ -24,9 +24,10 @@ type interfaceImplementation struct {
 	definition    *ast.ImplementationDefinition
 	pattern       *callableShape
 	generic       bool
+	contextual    bool
 }
 
-func implementationInterface(iface *ifaceLayout, definition *ast.ImplementationDefinition, filename string, index int, target valType) *ifaceLayout {
+func implementationInterface(iface *ifaceLayout, definition *ast.ImplementationDefinition, filename string, index int, target valType, contractKey string) *ifaceLayout {
 	copyIface := *iface
 	if copyIface.origin == nil {
 		copyIface.origin = iface
@@ -38,6 +39,11 @@ func implementationInterface(iface *ifaceLayout, definition *ast.ImplementationD
 		site:          activeGlobals, private: definition.IsPrivate,
 		target:     target,
 		definition: definition,
+		contextual: contractKey != "",
+	}
+	if contractKey != "" {
+		digest := sha256.Sum256([]byte(contractKey))
+		copyIface.implementation.id += fmt.Sprintf("_%x", digest[:12])
 	}
 	if definition.ImplName != nil {
 		copyIface.implementation.name = definition.ImplName.Name

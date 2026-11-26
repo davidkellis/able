@@ -6,14 +6,18 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
-// Keep generic alias applications intact until the implementation's parameters
-// are concrete. The ordinary alias resolver owns substitution, scope and bounds.
-func implementationAliasInterface(impl *ast.ImplementationDefinition, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType) (*ifaceLayout, error) {
+func implementationInterfaceType(impl *ast.ImplementationDefinition) ast.TypeExpression {
 	var expression ast.TypeExpression = ast.Ty(impl.InterfaceName.Name)
 	if len(impl.InterfaceArgs) > 0 {
 		expression = ast.NewGenericTypeExpression(expression, impl.InterfaceArgs)
 	}
-	typ, err := resolveTypeEnv(expression, structs, ifaces, subst)
+	return expression
+}
+
+// Keep generic alias applications intact until the implementation's parameters
+// are concrete. The ordinary alias resolver owns substitution, scope and bounds.
+func implementationAliasInterface(impl *ast.ImplementationDefinition, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType) (*ifaceLayout, error) {
+	typ, err := resolveTypeEnv(implementationInterfaceType(impl), structs, ifaces, subst)
 	if err != nil {
 		return nil, err
 	}

@@ -8,6 +8,10 @@ func implementationEligibilityKey(value valType) string {
 	return fmt.Sprintf("%s%s:scope:%p", typeKey(value), dictionarySpecKey(value), activeGlobals)
 }
 
+func implementationContractKey(iface *ifaceLayout) string {
+	return ":interface:" + iface.className + dictionarySpecKey(valType{arguments: iface.args})
+}
+
 func sameImplementationDeclaration(left, right *ifaceLayout) bool {
 	return left != nil && right != nil && left.implementation != nil && right.implementation != nil &&
 		left.implementation.declarationID != "" && left.implementation.declarationID == right.implementation.declarationID
@@ -24,7 +28,7 @@ func implementationReceiverType(layout *structLayout, iface *ifaceLayout) valTyp
 // A shared carrier can host several specializations of one declaration. Only
 // the specialization compatible with this value's captured/visible proofs
 // participates in lookup. Looking at cached fields must not invent evidence.
-func implementationEvidenceAllows(value valType, iface *ifaceLayout) bool {
+func implementationEvidenceAllows(value valType, iface *ifaceLayout, requested ...*ifaceLayout) bool {
 	if iface == nil || iface.implementation == nil {
 		return true
 	}
@@ -32,7 +36,13 @@ func implementationEvidenceAllows(value valType, iface *ifaceLayout) bool {
 	// caller selects its exact materialization, rather than every compatible
 	// subset; unrelated constraints must not create overload ambiguity.
 	if family := iface.implementation.family; family != nil {
-		if selected := family.selections[implementationEligibilityKey(value)]; selected != nil && selected != iface {
+		key := implementationEligibilityKey(value)
+		if iface.implementation.contextual {
+			// An earlier upcast must not make its inferred contract available
+			// to later calls with no expected interface.
+			return len(requested) > 0 && family.selections[key+implementationContractKey(requested[0])] == iface
+		}
+		if selected := family.selections[key]; selected != nil && selected != iface {
 			return false
 		}
 	}
