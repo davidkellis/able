@@ -1237,7 +1237,7 @@ No pattern is impossible against an interface component, a type parameter, or a 
         *   If `LHS` is a destructuring pattern, identifiers that exist are reassigned and the others are declared in the current scope (§5.1, §5.3.1).
         *   If `LHS` is an identifier or field/index access, it performs **reassignment** or **mutation** on the existing target.
         *   It is a compile-time error if any target location for reassignment/mutation does not exist, is not accessible, or is not mutable.
-    *   **Match Failure**: Only the forms in §5.2 can fail to match. In a condition, failure selects the other branch (§8.1.1, §8.2.1); with an `else` block, the block runs (§5.4). No binding changes on failure.
+    *   **Match Failure**: Only the forms in §5.2 can fail to match. In a condition, failure selects the other branch (§8.1.1, §8.2.1); with an `else` block, the block runs (§5.4). No binding changes on failure. Dynamic code (§6.10) is not checked, so an unconditional refutable declaration or assignment can occur there; when its match fails, it raises an error at that statement.
 3.  **Mutability**: Bindings introduced via `:=` are mutable by default. The `=` operator requires the target location(s) (variable, field, index) to be mutable.
 4.  **Scope**: `:=` introduces bindings into the current lexical scope. `=` operates on existing bindings/locations found according to lexical scoping rules.
 5.  **Type Checking**: The compiler checks for compatibility between the type of the `Expression` and the structure expected by the `Pattern`/`LHS`. Type inference applies where possible. A binding keeps the type it was declared with (§5.1.3).
@@ -6031,7 +6031,7 @@ The following table summarizes mappings. Implementations MUST enforce copy-in/co
     -   TypeScript: number (use with care; IEEE-754; prefer i32/u32/f64)
     -   Python: int (arbitrary precision)
     -   Ruby: Integer (arbitrary precision)
-    -   Java: i8/i16/i32/i64 → byte/short/int/long; u8/u16/u32 → short/int/long; u64/i128/u128 → java.math.BigInteger. Returned values must fit the declared Able range.
+    -   Java: i8/i16/i32/i64 → byte/short/int/long; u8 → byte, reinterpreted in two's complement (Able `200` is Java `(byte) -56`; host code reads it with `Byte.toUnsignedInt`); u16/u32 → int/long; u64/i128/u128 → java.math.BigInteger. Returned values must fit the declared Able range (every `byte` fits `u8`).
 -   Floats: f32/f64 → float32/float64 (Go); Float32/Float64 (Crystal); number (TS); float (Python); Float (Ruby)
 -   Bool → bool (Go); Bool (Crystal); boolean (TS); bool (Python); TrueClass/FalseClass (Ruby)
 -   String → string (Go/TS); string (Crystal/Ruby/Python)
