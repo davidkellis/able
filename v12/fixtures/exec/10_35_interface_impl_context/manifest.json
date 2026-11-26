@@ -1,0 +1,8 @@
+{
+  "description": "Interface upcasts infer implementation generics from expected callable type arguments",
+  "expect": {
+    "typecheckDiagnostics": [],
+    "stdout": ["7", "ok", "8"],
+    "exit": 0
+  }
+}

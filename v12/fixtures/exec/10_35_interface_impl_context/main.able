@@ -1,0 +1,11 @@
+interface Reader T { fn read(self: Self, input: T) -> void }
+struct Source {}
+impl<T> Reader (() -> T) for Source { fn read(self: Self, input: () -> T) -> void { print(input()) } }
+fn main() {
+  source := Source {}
+  numbers: Reader (() -> i32) := source
+  words: Reader (() -> String) := source
+  numbers.read(fn() { 7 })
+  words.read(fn() { "ok" })
+  numbers.read(fn() { 8 })
+}
