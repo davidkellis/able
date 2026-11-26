@@ -1028,7 +1028,7 @@ n = "x"         ## error: n is i64
 
 An unannotated declaration from `nil` is a compile-time error, since it would declare a binding that can only hold `nil`: write `found: ?Item := nil`.
 
-Dynamic code (§6.10) is not statically checked: an unannotated binding there accepts any value, and assigning a value that does not fit an annotated binding raises an error.
+Dynamic code (§6.10) is not statically checked: an unannotated binding there accepts any value, and assigning a value that does not fit an annotated binding or a struct field raises an error.
 
 #### 5.2.2. Wildcard Pattern (`_`)
 
