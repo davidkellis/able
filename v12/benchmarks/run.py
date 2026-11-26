@@ -8,6 +8,9 @@ run-to-run spread exceeds --max-noise is reported as NOISY instead of PASS or
 MISS, because a 2% target cannot be judged on a noisy host.
 
 Times are whole-process wall clock: they include JVM startup and JIT warm-up.
+CPU time (user + system of the process tree) is reported beside it: on a
+shared host it moves far less with other load, but it also counts JVM JIT and
+GC threads and every thread of a concurrent program.
 Startup alone is reported separately (an empty program).
 """
 
@@ -15,6 +18,7 @@ import argparse
 import hashlib
 import json
 import os
+import resource
 import random
 import shutil
 import statistics
@@ -30,9 +34,16 @@ def log(message):
 
 
 def run(cmd, cwd, timeout):
+    """Wall seconds, the process result, and its CPU seconds (user + system,
+    including waited-for descendants such as the JVM behind a launcher). CPU
+    time moves far less than wall time with other load on a shared host."""
+    before = resource.getrusage(resource.RUSAGE_CHILDREN)
     started = time.perf_counter()
     proc = subprocess.run(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
-    return time.perf_counter() - started, proc
+    elapsed = time.perf_counter() - started
+    after = resource.getrusage(resource.RUSAGE_CHILDREN)
+    proc.cpu_seconds = (after.ru_utime - before.ru_utime) + (after.ru_stime - before.ru_stime)
+    return elapsed, proc
 
 
 def wait_idle(threshold, limit):
@@ -155,6 +166,7 @@ def measure(bench, go_bin, able_bin, args):
         run([go_bin] + argv, cwd, args.timeout)
         run([able_bin] + argv, cwd, args.timeout)
     times = {"go": [], "able": []}
+    cpu = {"go": [], "able": []}
     loads = []
     for _ in range(args.runs):
         order = ["go", "able"]
@@ -165,8 +177,9 @@ def measure(bench, go_bin, able_bin, args):
             else:
                 loads.append(os.getloadavg()[0])
             binary = go_bin if side == "go" else able_bin
-            elapsed, _ = run([binary] + argv, cwd, args.timeout)
+            elapsed, proc = run([binary] + argv, cwd, args.timeout)
             times[side].append(elapsed)
+            cpu[side].append(proc.cpu_seconds)
     go_med, able_med = statistics.median(times["go"]), statistics.median(times["able"])
     noise = max(spread(times["go"]), spread(times["able"]))
     ratio = able_med / go_med
@@ -176,8 +189,12 @@ def measure(bench, go_bin, able_bin, args):
         status = "PASS"
     else:
         status = "MISS"
+    go_cpu, able_cpu = statistics.median(cpu["go"]), statistics.median(cpu["able"])
     return {"status": status, "ratio": ratio, "go_s": go_med, "able_s": able_med, "noise": noise,
-            "load_max": max(loads), "go_runs": times["go"], "able_runs": times["able"]}
+            "load_max": max(loads), "go_runs": times["go"], "able_runs": times["able"],
+            "cpu_ratio": able_cpu / go_cpu if go_cpu > 0 else None, "go_cpu_s": go_cpu, "able_cpu_s": able_cpu,
+            "cpu_noise": max(spread(cpu["go"]), spread(cpu["able"])),
+            "go_cpu_runs": cpu["go"], "able_cpu_runs": cpu["able"]}
 
 
 def bundle_flag(args):
@@ -228,11 +245,11 @@ def main():
                "able": args.able, "benchmarks": {}}
     if args.check_only:
         args.runs, args.warmup = 0, 0
-        if args.bundle:  # also build the startup probe, for a later --no-build run
-            startup(args.able, args.work, args)
+        startup(args.able, args.work, args)  # build the startup probe too, for a later --no-build run
     else:
         results["startup_s"] = startup(args.able, args.work, args)
         log(f"startup (empty program): {results['startup_s'] * 1000:.0f} ms")
+    out = os.path.join(args.work, "results-" + time.strftime("%Y%m%d-%H%M%S") + ".json")
     for bench in suite:
         name = bench["name"]
         log(f"== {name}")
@@ -241,14 +258,15 @@ def main():
             results["benchmarks"][name] = {"status": "BUILD", "detail": err}
         else:
             results["benchmarks"][name] = measure(bench, go_bin, able_bin, args)
-    out = os.path.join(args.work, "results-" + time.strftime("%Y%m%d-%H%M%S") + ".json")
-    with open(out, "w") as f:
-        json.dump(results, f, indent=2)
-    print(f"{'benchmark':26} {'status':9} {'able/go':>8} {'go s':>8} {'able s':>8} {'noise':>6} {'load':>5}")
+        with open(out, "w") as f:  # after each benchmark, so a killed run keeps what it measured
+            json.dump(results, f, indent=2)
+    print(f"{'benchmark':26} {'status':9} {'able/go':>8} {'go s':>8} {'able s':>8} {'noise':>6} {'load':>5}"
+          f" {'cpu a/g':>8} {'cpu noise':>9}")
     for name, r in results["benchmarks"].items():
         if "ratio" in r:
+            cpu_ratio = f"{r['cpu_ratio']:8.3f}" if r.get("cpu_ratio") else f"{'-':>8}"
             print(f"{name:26} {r['status']:9} {r['ratio']:8.3f} {r['go_s']:8.3f} {r['able_s']:8.3f} "
-                  f"{r['noise'] * 100:5.1f}% {r['load_max']:5.1f}")
+                  f"{r['noise'] * 100:5.1f}% {r['load_max']:5.1f} {cpu_ratio} {r.get('cpu_noise', 0) * 100:8.1f}%")
         else:
             print(f"{name:26} {r['status']:9} {r.get('detail', '')[:160]}")
     print(f"results: {out}")

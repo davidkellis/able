@@ -29,6 +29,9 @@ How results are judged:
   `--wait-idle L` waits before each run until the 1-minute load average is
   below `L`; the load seen is recorded with each result.
 - Times are whole-process wall clock, including JVM startup and JIT warm-up.
+  The `cpu a/g` column compares user + system CPU time of the process tree;
+  it is steadier on a shared host but also counts JIT/GC threads and all
+  threads of concurrent programs.
   The startup of an empty program is reported separately. Measuring warmed
   steady state needs an in-process harness (open).
 
