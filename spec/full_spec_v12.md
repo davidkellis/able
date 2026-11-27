@@ -2835,7 +2835,7 @@ When `receiver.name(args...)` is encountered:
 4.  Ambiguity or no match results in an error.
 
 Notes:
-- Functions defined inside `methods Type { ... }` whose first parameter is `Self` (typed `Self`, an untyped `self`, or a `fn #` method; §9.3) are exported under their unqualified name (e.g., `foo`). Method-call syntax finds them through the receiver's type (§9.4) without importing that name; calling one as an ordinary function (`foo(value)`) requires the name to be in scope like any other function.
+- Functions defined inside `methods Type { ... }` whose first parameter is `Self` (written `Self` or a type that resolves to it, or a `fn #` method; §9.3) are exported under their unqualified name (e.g., `foo`). Method-call syntax finds them through the receiver's type (§9.4) without importing that name; calling one as an ordinary function (`foo(value)`) requires the name to be in scope like any other function.
 - Functions in `methods` blocks whose first parameter is **not** `Self` are *type-qualified functions*; they export as `Type.foo` (Type = the base nominal name) and are called only with type qualification (`Type.foo<T>(...)`), never via receiver syntax.
 - A function with a `Self` first parameter may also be called in type-qualified form, `Type.foo(receiver, ...)`. This considers only the visible method sets of `Type` (never free functions), so it bypasses a same-named function in scope; if several visible method sets define a matching `foo`, qualify by package instead (`pkg.foo(receiver, ...)`).
 - Method-call syntax is sugar for calling a function with the receiver as the first argument; there are no special “method objects” beyond the callable values themselves.
@@ -2948,7 +2948,7 @@ fn #method_name ([param2: Type2, ...]) [-> ReturnType] { ... }
 
 ##### Semantics
 -   Syntactic sugar for defining an **instance method**. Automatically adds `self: Self` as the first parameter.
--   `fn #method(p2) { ... }` is equivalent to `fn method(self: Self, p2) { ... }` and to `fn method(self, p2) { ... }` (an untyped first parameter named `self` has type `Self`).
+-   `fn #method(p2) { ... }` is equivalent to `fn method(self: Self, p2) { ... }`.
 -   `Self` refers to the type the `methods` or `impl` block is for.
 
 ##### Example
@@ -3441,10 +3441,10 @@ methods [GenericParams] TypeName [GenericArgs] {
 Within a `methods TypeName { ... }` block:
 
 1.  **Method-style functions (first param `Self`):** Operate on an instance of `TypeName`. Defined using:
-    *   Explicit `Self`: `fn method_name(self: Self, ...) { ... }`. The parameter may have any name when its type is written `Self` (`fn add(box: Self, ...)`).
-    *   Untyped `self`: `fn method_name(self, ...) { ... }` means `self: Self`.
+    *   Explicit `self`: `fn method_name(self: Self, ...) { ... }`
     *   Shorthand `fn #`: `fn #method_name(...) { ... }` (implicitly adds `self: Self` as the first parameter). See Section [7.6.2](#762-implicit-self-parameter-definition-fn-method).
-    *   These three forms are equivalent. A first parameter named `self` whose type is written as anything other than `Self` (`fn focus(self: Options)`, even when `Options` is the block's own type) is a compile-time error in `methods` and `impl` blocks: write `self: Self`, `self`, or `fn #focus()`.
+    *   A first parameter named `self` without a type (`fn close(self)`) is a compile-time error in `methods` and `impl` blocks: write `self: Self` or use `fn #close()`.
+    *   The first parameter's name does not matter; its type does. It counts as `Self` when written `Self` or as a type that resolves to the same type as `Self` (`fn focus(opts: Options)` in `methods Options`, `fn get(b: Box T)` in `methods Box T`). A first parameter of any other type (`fn tag(self: String)` in `methods Options`) makes a type-qualified function, whatever its name.
     *   `Self` refers to `TypeName` (with its generic arguments, if any).
     *   **Export/name:** Unless marked `private`, these export under the unqualified name (`method_name`) and are eligible for method-call sugar/UFCS when the name is in scope.
 2.  **Type-qualified functions (first param not `Self`):** Associated with the nominal type but **not** usable via receiver syntax.
