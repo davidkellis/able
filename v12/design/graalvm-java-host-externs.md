@@ -21,8 +21,9 @@ explicit fallback results must agree. Ordinary overload selection, visibility,
 package exports and JVM naming remain shared with Able functions.
 
 `host_java_types.go` generates conversions for the strict core set. Signed
-integers use Java byte/short/int/long; unsigned 8/16/32-bit values use wider
-positive carriers, and u64/i128/u128 use BigInteger. Returned ranges, chars and
+integers use Java byte/short/int/long; u8 uses byte in two's complement (so
+Array u8 is a bulk-copied byte[]), u16/u32 use wider positive carriers, and
+u64/i128/u128 use BigInteger. Returned ranges, chars and
 String Unicode sequences are checked. Option uses nullable boxed values; a
 unit singleton preserves `void` versus `nil` in value contexts. Result captures
 host exceptions, with Java void bodies for `!void`. Plain host failures raise

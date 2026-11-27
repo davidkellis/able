@@ -53,8 +53,8 @@ their compiler/workload scope; matching application classes is not a timing run.
 
 ## Next performance proof
 
-A source-only audit pins ProcessIO.read/write's byte[]/short[] conversions and
-the separate Able-to-Go generated yield/flush/cancel helpers and compiler
+A source-only audit pinned ProcessIO.read/write's byte[]/short[] conversions
+(gone since u8 crosses as byte, commit 663585b7) and the separate Able-to-Go generated yield/flush/cancel helpers and compiler
 fixture print callbacks. These observations establish source boundaries, not
 measured costs or a native-AOT execution result. Measure the real pipe path's
 append/copy and host marshalling costs before proposing an optimization. Section
