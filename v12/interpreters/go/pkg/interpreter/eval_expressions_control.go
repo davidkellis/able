@@ -110,7 +110,7 @@ func assignStructMember(interp *Interpreter, inst *runtime.StructInstanceValue, 
 		var err error
 		value, err = interp.convertStructFieldAssignment(inst, member, value, env)
 		if err != nil {
-			return assignmentMismatchResult(err)
+			return interp.assignmentMatchFailure(err, false)
 		}
 	}
 	switch mem := member.(type) {
@@ -146,7 +146,7 @@ func assignStructMember(interp *Interpreter, inst *runtime.StructInstanceValue, 
 		}
 		computed, err = interp.convertStructFieldAssignment(inst, member, computed, env)
 		if err != nil {
-			return assignmentMismatchResult(err)
+			return interp.assignmentMatchFailure(err, false)
 		}
 		if !structSetNamedFieldValue(inst, mem.Name, computed) {
 			return nil, fmt.Errorf("No field named '%s'", mem.Name)
@@ -201,7 +201,7 @@ func assignStructMember(interp *Interpreter, inst *runtime.StructInstanceValue, 
 		}
 		computed, err = interp.convertStructFieldAssignment(inst, member, computed, env)
 		if err != nil {
-			return assignmentMismatchResult(err)
+			return interp.assignmentMatchFailure(err, false)
 		}
 		if err := storeNative(computed); err != nil {
 			return nil, err

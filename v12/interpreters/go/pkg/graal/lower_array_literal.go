@@ -56,5 +56,8 @@ func (g *gen) arrayLiteralType(literal *ast.ArrayLiteral) (valType, error) {
 			return valType{}, g.fail(expression, "array elements must share one type")
 		}
 	}
+	if elem.kind == kindNever {
+		return elem, nil
+	}
 	return g.trackArray(arrayType(elem)), nil
 }

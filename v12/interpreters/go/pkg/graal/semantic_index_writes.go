@@ -20,12 +20,12 @@ func (g *gen) semanticIndexSetter(typ valType, getter *callableCandidate) (*call
 
 func (g *gen) semanticIndexWrite(pool *constPool, typ valType, setter *callableCandidate) (methodInfo, error) {
 	a := newAssembler(pool)
-	params := []valType{fieldValueType(), fieldValueType(), fieldValueType()}
+	params := []valType{fieldValueType(), fieldValueType(), fieldValueType(), boolType()}
 	a.noteLocal(0, nilType().vinfo())
 	for i, param := range params {
 		a.noteLocal(i+1, param.vinfo())
 	}
-	context := g.callableConversionContext(a, 4)
+	context := g.callableConversionContext(a, 5)
 	context.bindings, context.overlay, context.boxed, context.localVersions = map[string]binding{}, nil, nil, nil
 	a.ldcString("")
 	a.astore(context.scratchRef, "java/lang/String")
@@ -52,6 +52,17 @@ func (g *gen) semanticIndexWrite(pool *constPool, typ valType, setter *callableC
 			a.dup()
 			a.getfield(outcomeClass, "ok", "Z")
 			a.ifBranch(0x9a, converted)
+			// Dynamic callers raise for a value that does not fit the element
+			// or setter parameter; other callers receive the Error.
+			soft := context.fresh("indexed_value_soft_failure")
+			a.iload(4)
+			a.ifBranch(0x99, soft)
+			a.popCat1()
+			if err := context.emitPatternMatchError(patternTypeLabel(want), binding{slot: 3, typ: fieldValueType()}); err != nil {
+				return methodInfo{}, err
+			}
+			a.setStack([]vinfo{outcomeType(kindResult, want).vinfo()})
+			a.label(soft)
 			a.getfield(outcomeClass, "error", "Ljava/lang/Object;")
 			context.unbox(errorType())
 			if err := context.emitSemanticValue(errorType()); err != nil {

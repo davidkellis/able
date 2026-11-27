@@ -140,12 +140,10 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 				}
 				val, err = vm.interp.convertBindingAssignment(instr.name, val, vm.env)
 				if err != nil {
-					if message, mismatch := asPatternMismatch(err); mismatch {
-						vm.appendStackValue(runtime.ErrorValue{Message: message})
-						vm.ip++
-						continue
+					if err := vm.finishNameAssignmentFailure(*instr, err); err != nil {
+						return nil, err
 					}
-					return nil, vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+					continue
 				}
 				stored := vm.environmentValue(val)
 				vm.markBytecodeArrayOwnershipValueEscaped(stored, bytecodeArrayOwnershipEscapeEnvironment)

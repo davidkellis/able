@@ -1,12 +1,13 @@
 package interpreter
 
 import (
+	"fmt"
+
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/runtime"
-	"fmt"
 )
 
-func (i *Interpreter) assignPatternExpression(pattern ast.Pattern, value runtime.Value, env *runtime.Environment, op ast.AssignmentOperator) (runtime.Value, error) {
+func (i *Interpreter) assignPatternExpression(pattern ast.Pattern, value runtime.Value, env *runtime.Environment, op ast.AssignmentOperator, soft bool) (runtime.Value, error) {
 	if typed, ok := pattern.(*ast.TypedPattern); ok {
 		var err error
 		value, err = i.futureValueForExpectedType(typed.TypeAnnotation, value, env)
@@ -41,8 +42,13 @@ func (i *Interpreter) assignPatternExpression(pattern ast.Pattern, value runtime
 	var err error
 	bindings, err = i.collectPatternBindings(pattern, value, env, bindings)
 	if err != nil {
-		if msg, ok := asPatternMismatch(err); ok {
-			return runtime.ErrorValue{Message: msg}, nil
+		if message, mismatch := asPatternMismatch(err); mismatch {
+			switch p := pattern.(type) {
+			case *ast.StructPattern, *ast.ArrayPattern, *ast.LiteralPattern:
+				actual := i.typeDescForValue(bytecodeMaterializeRawValue(bytecodeSlotReadValue(value)))
+				message = fmt.Sprintf("%s: expected %s, got %s", message, ast.PatternShape(p), actual)
+			}
+			return i.assignmentMatchFailure(patternMismatchError{message: message}, soft)
 		}
 		return nil, err
 	}
@@ -63,10 +69,7 @@ func (i *Interpreter) assignPatternExpression(pattern ast.Pattern, value runtime
 			binding.Value, err = i.convertBindingAssignment(binding.Name, binding.Value, env)
 		}
 		if err != nil {
-			if msg, ok := asPatternMismatch(err); ok {
-				return runtime.ErrorValue{Message: msg}, nil
-			}
-			return nil, err
+			return i.assignmentMatchFailure(err, soft)
 		}
 	}
 	for _, binding := range bindings {
@@ -83,4 +86,23 @@ func (i *Interpreter) assignPatternExpression(pattern ast.Pattern, value runtime
 		value = runtime.NilValue{}
 	}
 	return value, nil
+}
+
+// Conditions use a falsy result for a failed match. A statement raises the
+// same mismatch before publishing any of its bindings.
+func (i *Interpreter) assignmentMatchFailure(err error, soft bool) (runtime.Value, error) {
+	message, mismatch := asPatternMismatch(err)
+	if !mismatch {
+		return nil, err
+	}
+	if soft {
+		return runtime.ErrorValue{Message: message}, nil
+	}
+	return nil, raiseSignal{value: i.makeStandardErrorValue(standardRuntimeError{
+		kind: standardMatch, message: message,
+	})}
+}
+
+func undefinedVariable(name string) error {
+	return raiseSignal{value: runtime.ErrorValue{Message: fmt.Sprintf("Undefined variable '%s'", name)}}
 }

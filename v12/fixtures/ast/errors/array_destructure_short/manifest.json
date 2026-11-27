@@ -1,9 +1,9 @@
 {
-  "description": "Array destructuring fails when source shorter than pattern",
+  "description": "Array destructuring raises when the source is shorter than the pattern",
   "expect": {
-    "result": {
-      "kind": "error"
-    }
+    "errors": [
+      "expected Array with 2 elements, got Array"
+    ]
   },
   "entry": "module.json"
 }

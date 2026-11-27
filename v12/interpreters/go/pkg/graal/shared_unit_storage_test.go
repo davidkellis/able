@@ -21,7 +21,7 @@ func TestSharedUnitStorage(t *testing.T) {
 		{"loop", `fn main(){x:=void;read:=fn(){x};i:=0_i32;while i < 3 {print(read());if i==0{x=37_i64}else{if i==1{x="loop"}else{x=void}};i+=1};print(read())}`, "void\n37\nloop\nvoid\n"},
 		{"nil", `fn main(){x:=void;read:=fn()->String{x match{case void=>"unit",case nil=>"nil",case n:i64=>"integer"}};print(read());x=nil;print(read());x=41_i64;print(read());x=void;print(read())}`, "unit\nnil\ninteger\nunit\n"},
 		{"alias", `struct Box{value:i64};fn main(){x:=void;read:=fn(){x match{case b:Box=>b.value,case _=>0_i64}};b:=Box{value:43_i64};x=b;print(read());b.value=47_i64;print(read());x=void;print(read());print(b.value)}`, "43\n47\n0\n47\n"},
-		{"failed_pattern", `fn main(){[x]:=[void];read:=fn(){x};[x]=[53_i64];empty:Array i64:=[];bad:=([x]=empty);print(bad match{case _:Error=>true,case _=>false});print(read());[x]=[void];print(read())}`, "true\n53\nvoid\n"},
+		{"failed_pattern", `fn main(){[x]:=[void];read:=fn(){x};[x]=[53_i64];empty:Array i64:=[];if [x]=empty {print(false)} else {print(true)};print(read());[x]=[void];print(read())}`, "true\n53\nvoid\n"},
 		{"raised_rhs", `fn fail()->i64{raise "stop"};fn main(){x:=void;read:=fn(){x};do{x=fail()}rescue{case _=>print("caught")};print(read());x=59_i64;print(read());do{x=fail()}rescue{case _=>print("caught")};print(read())}`, "caught\nvoid\n59\ncaught\n59\n"},
 		{"operand_prefix", `fn main(){x:=void;read:=fn(){x};print(100_i64+(x=61_i64));print(read());x=void;print(read());print(200_i128+(x=67_i128));print(read())}`, "161\n61\nvoid\n267\n67\n"},
 		{"returned_closures", `fn make(seed:i64)->(()->(i64|void)){x:=void;read:=fn()->(i64|void){x};x=seed;read};fn main(){a:=make(71_i64);b:=make(73_i64);print(a());print(b());print(a())}`, "71\n73\n71\n"},

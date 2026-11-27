@@ -17,6 +17,7 @@ const (
 	standardShiftOutOfRange  standardRuntimeErrorKind = "ShiftOutOfRangeError"
 	standardNegativeExponent standardRuntimeErrorKind = "NegativeExponentError"
 	standardUnwrap           standardRuntimeErrorKind = "UnwrapError"
+	standardMatch            standardRuntimeErrorKind = "MatchError"
 )
 
 type standardRuntimeError struct {

@@ -1,9 +1,9 @@
 {
-  "description": "Positional struct destructuring count mismatch",
+  "description": "Positional struct destructuring raises when the field count differs",
   "expect": {
-    "result": {
-      "kind": "error"
-    }
+    "errors": [
+      "expected Pair with 1 positional fields, got Pair"
+    ]
   },
   "entry": "module.json"
 }

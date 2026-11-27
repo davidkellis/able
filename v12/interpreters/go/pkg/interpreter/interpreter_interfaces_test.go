@@ -134,16 +134,9 @@ func TestInterfaceAssignmentMissingImplementation(t *testing.T) {
 		),
 	}, nil, nil)
 
-	result, _, err := interp.EvaluateModule(module)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	errVal, ok := asErrorValue(result)
-	if !ok {
-		t.Fatalf("expected error value, got %#v", result)
-	}
-	if got := errVal.Message; !strings.Contains(got, "Typed pattern mismatch in assignment") || !strings.Contains(got, "expected Display") {
-		t.Fatalf("unexpected error message: %v", got)
+	_, _, err := interp.EvaluateModule(module)
+	if _, ok := err.(raiseSignal); !ok || !strings.Contains(err.Error(), "expected Display, got Point") {
+		t.Fatalf("expected raised interface mismatch, got %v", err)
 	}
 }
 

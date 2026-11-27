@@ -1,0 +1,7 @@
+## In dynamic code, unconditional mismatches raise before any binding is written.
+fn main() -> !void {
+  p := dyn.def_package("dynamic.refutable.raises")!
+  p.def("struct Point { x: i32, y: i32 }\nstruct Other { x: i32 }\n\nfn run() {\n  input := \"hello\"\n  (n: i32 := input) rescue { case _: Error => print(\"typed declaration raised\") }\n  do { print(n) } rescue { case e: Error => print(e.message()) }\n\n  x := 11\n  y := 13\n  do {\n    Point { x, y } = Other { x: 7 }\n    print(\"unreachable\")\n  } rescue { case _: Error => print(\"struct assignment raised\") }\n  print(x)\n  print(y)\n\n  do {\n    [x, y] = [29]\n    print(\"unreachable\")\n  } rescue { case _: Error => print(\"array assignment raised\") }\n  print(x)\n  print(y)\n\n  number: i32 := 17\n  do {\n    number: i32 = input\n    print(\"unreachable\")\n  } rescue { case _: Error => print(\"typed assignment raised\") }\n  print(number)\n\n  while ignored: i32 := input { print(\"unreachable\") }\n  print(\"while condition missed\")\n}\n")!
+  p.eval("run()")!
+  void
+}

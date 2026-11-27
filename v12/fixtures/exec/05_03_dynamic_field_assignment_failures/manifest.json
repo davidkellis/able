@@ -1,7 +1,7 @@
 {
-  "description": "Runtime field type mismatches return Error without changing storage; RHS effects precede receiver effects and successful writes yield converted values.",
+  "description": "Runtime field type mismatches raise after RHS and receiver effects, retain storage, and successful writes yield converted values.",
   "expect": {
-    "stdout": ["true", "handled", "7", "rhs", "receiver", "returned", "7", "13", "13"],
+    "stdout": ["handled", "7", "rhs", "receiver", "raised", "7", "13", "13"],
     "stderr": [],
     "exit": 0
   }

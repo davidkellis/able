@@ -5,13 +5,6 @@ import (
 	"able/interpreter-go/pkg/runtime"
 )
 
-func assignmentMismatchResult(err error) (runtime.Value, error) {
-	if message, mismatch := asPatternMismatch(err); mismatch {
-		return runtime.ErrorValue{Message: message}, nil
-	}
-	return nil, err
-}
-
 func (i *Interpreter) convertStructFieldAssignment(inst *runtime.StructInstanceValue, member ast.Expression, value runtime.Value, env *runtime.Environment) (runtime.Value, error) {
 	if inst.Definition == nil || inst.Definition.Node == nil {
 		return value, nil

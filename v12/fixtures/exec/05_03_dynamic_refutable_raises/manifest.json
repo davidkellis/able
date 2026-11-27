@@ -1,0 +1,19 @@
+{
+  "description": "Dynamic unconditional typed, struct and array patterns raise before publishing bindings.",
+  "expect": {
+    "stdout": [
+      "typed declaration raised",
+      "Undefined variable 'n'",
+      "struct assignment raised",
+      "11",
+      "13",
+      "array assignment raised",
+      "11",
+      "13",
+      "typed assignment raised",
+      "17",
+      "while condition missed"
+    ],
+    "exit": 0
+  }
+}

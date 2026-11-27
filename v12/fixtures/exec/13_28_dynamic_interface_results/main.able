@@ -1,7 +1,8 @@
 package main
 import dynamic_interface_results.defs.{Lens,Item}
 dynimport dynamic_interface_results.api.{make,cell}
-fn read()->String {result:=(value:Lens:=make());result match {case _:Error=>"mismatch",case _=>value.copy().render()}}
+## A conditional binding handles an incompatible late-bound result.
+fn read()->String {if value:Lens:=make() {value.copy().render()} else {"mismatch"}}
 fn main(){
  saved:Lens=make();original:Item:=cell();original.text="changed"
  print(saved.render());print(read())

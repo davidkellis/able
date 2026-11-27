@@ -56,3 +56,14 @@ func (i *Interpreter) evaluateTruthOperand(expr ast.Expression, env *runtime.Env
 	}
 	return i.valueForTruth(value, env)
 }
+
+func (i *Interpreter) evaluateCondition(expr ast.Expression, env *runtime.Environment) (runtime.Value, error) {
+	if assignment, ok := expr.(*ast.AssignmentExpression); ok {
+		value, err := i.evaluateAssignment(assignment, env, true)
+		if err != nil {
+			return nil, i.attachRuntimeContext(err, assignment, i.stateFromEnv(env))
+		}
+		return i.valueForTruth(value, env)
+	}
+	return i.evaluateTruthOperand(expr, env)
+}

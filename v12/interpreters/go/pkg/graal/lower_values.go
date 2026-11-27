@@ -365,7 +365,7 @@ func (g *gen) inferRawType(expr ast.Expression) (valType, error) {
 			if typ, found, err := g.localReturnValue(n.Name); found || err != nil {
 				return typ, err
 			}
-			if g.pendingPatternBinding(n.Name) != nil {
+			if g.pendingPatternBinding(n.Name) != nil && !g.inDynamicRealm() {
 				return valType{}, g.fail(n, "untyped binding %s from a failed pattern needs a type annotation or a typed write", n.Name)
 			}
 			if typ, ok := g.singletonByName(n.Name); ok {
@@ -815,7 +815,11 @@ func emitStructInit(pool *constPool, layout *structLayout) (methodInfo, error) {
 		case kindBool:
 			a.iconst(0)
 		case kindString:
-			a.ldcString("")
+			message := ""
+			if layout.className == matchErrorClass {
+				message = "Non-exhaustive match"
+			}
+			a.ldcString(message)
 		case kindStruct:
 			a.newObject(field.typ.class)
 			a.dup()

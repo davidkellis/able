@@ -158,7 +158,8 @@ func (g *gen) openIndexCompoundClass(class string, plan *openIndexCompound, lite
 	}
 	a.aload(1)
 	a.aload(2)
-	a.invoke(0xb8, fieldValueClass, "assign", methodDesc(params, fieldValueType()), false)
+	a.iconst(1)
+	a.invoke(0xb8, fieldValueClass, "assign", methodDesc(append(params, boolType()), fieldValueType()), false)
 	a.areturn()
 	method, err := a.finish(0x0009, "apply", methodDesc(params, fieldValueType()))
 	if err != nil {

@@ -28,8 +28,8 @@ func (g *gen) patternAssignmentState() *patternAssignmentState {
 	return g.patternAssignments
 }
 
-// A static mismatch is a runtime result, not a rejection. Irrefutability is
-// used only to keep proven assignments in direct local storage.
+// Dynamic source can reach a statically known mismatch at runtime.
+// Irrefutability keeps proven assignments in direct local storage.
 func (g *gen) assignmentPatternFacts(pat ast.Pattern, typ valType) (impossible, refutable bool, err error) {
 	switch p := pat.(type) {
 	case *ast.Identifier, *ast.WildcardPattern:
@@ -48,6 +48,9 @@ func (g *gen) assignmentPatternFacts(pat ast.Pattern, typ valType) (impossible, 
 		return impossible, refutable || view.kind == typedNarrow, err
 	case *ast.ArrayPattern:
 		if typ.kind != kindArray || typ.elem == nil {
+			if g.inDynamicRealm() && typ.kind != kindFieldValue && typ.kind != kindUnion && typ.kind != kindOption && typ.kind != kindResult && typ.kind != kindInterface {
+				return true, true, nil
+			}
 			return false, false, g.fail(p, "array pattern subject representation is not lowered yet")
 		}
 		for _, child := range p.Elements {
@@ -59,6 +62,9 @@ func (g *gen) assignmentPatternFacts(pat ast.Pattern, typ valType) (impossible, 
 		return false, true, nil
 	case *ast.StructPattern:
 		if typ.kind != kindStruct {
+			if g.inDynamicRealm() && typ.kind != kindFieldValue && typ.kind != kindUnion && typ.kind != kindOption && typ.kind != kindResult && typ.kind != kindInterface {
+				return true, true, nil
+			}
 			return false, false, g.fail(p, "struct pattern subject representation is not lowered yet")
 		}
 		layout := g.layoutByClass(typ.class)

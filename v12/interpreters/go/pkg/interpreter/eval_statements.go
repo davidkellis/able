@@ -185,7 +185,7 @@ func (i *Interpreter) evaluateWhileLoop(loop *ast.WhileLoop, env *runtime.Enviro
 		if conditionBinds {
 			iterationEnv = runtime.NewEnvironment(env)
 		}
-		cond, err := i.evaluateTruthOperand(loop.Condition, iterationEnv)
+		cond, err := i.evaluateCondition(loop.Condition, iterationEnv)
 		if err != nil {
 			return nil, err
 		}

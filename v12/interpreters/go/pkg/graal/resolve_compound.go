@@ -48,8 +48,8 @@ func (r *bindingResolver) compound(expr *ast.AssignmentExpression, op string) as
 	value := temporary(ast.NewBinaryExpression(op, old, rhs))
 	write := ast.NewAssignmentExpression(ast.AssignmentAssign, target, value)
 	ast.SetSpan(write, expr.Span())
-	// The final store may convert the computed value or return an Error.
-	// Expose that result rather than the unconverted temporary (§5.3).
+	// The final store converts the computed value and fails as a plain `=`
+	// would. Expose its result rather than the unconverted temporary (§5.3).
 	statements = append(statements, write)
 	body := ast.NewBlockExpression(statements)
 	ast.SetSpan(body, expr.Span())

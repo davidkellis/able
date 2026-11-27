@@ -31,7 +31,7 @@ func emitJumpIfFalseCondition(ctx *bytecodeLoweringContext, i *Interpreter, expr
 	if instr, ok := bytecodeJumpIfFalseBoolSlotInstruction(ctx, expr); ok {
 		return []int{ctx.emit(instr)}, nil
 	}
-	if err := emitExpression(ctx, i, expr); err != nil {
+	if err := emitConditionExpression(ctx, i, expr); err != nil {
 		return nil, err
 	}
 	return []int{ctx.emit(bytecodeInstruction{op: bytecodeOpJumpIfFalse, target: -1})}, nil
@@ -73,4 +73,21 @@ func patchConditionalFalseJumps(ctx *bytecodeLoweringContext, jumps []int, targe
 	for _, jump := range jumps {
 		ctx.patchJump(jump, target)
 	}
+}
+
+func emitConditionExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expression) error {
+	assignment, direct := expr.(*ast.AssignmentExpression)
+	start := len(ctx.instructions)
+	if err := emitExpression(ctx, i, expr); err != nil {
+		return err
+	}
+	if direct {
+		for index := start; index < len(ctx.instructions); index++ {
+			instr := &ctx.instructions[index]
+			if instr.node == assignment {
+				instr.softAssignment = true
+			}
+		}
+	}
+	return nil
 }

@@ -17,7 +17,12 @@ type dynamicSemanticType struct {
 	Nominals map[string]dynamicNominalLayout `json:"nominals,omitempty"`
 }
 
-var dynamicSemanticTypes map[string]string
+type semanticTypeRecord struct {
+	body  string
+	label string
+}
+
+var dynamicSemanticTypes map[string]semanticTypeRecord
 
 // Reification describes the value's actual language type, never FieldValue's
 // transport class. The same nominal graph machinery handles every nominal.
@@ -30,9 +35,9 @@ func recordDynamicSemanticType(typ valType) {
 		Nominals: saveDynamicNominals(map[string]dynamicGlobal{"value": {Type: value}})}
 	body, _ := json.Marshal(record)
 	if dynamicSemanticTypes == nil {
-		dynamicSemanticTypes = map[string]string{}
+		dynamicSemanticTypes = map[string]semanticTypeRecord{}
 	}
-	dynamicSemanticTypes[typeIdentity(typ)] = string(body)
+	dynamicSemanticTypes[typeIdentity(typ)] = semanticTypeRecord{body: string(body), label: patternTypeLabel(typ)}
 }
 
 func dynamicSemanticTypeMetadata(images ...map[string][]byte) []byte {
@@ -44,11 +49,12 @@ func dynamicSemanticTypeMetadata(images ...map[string][]byte) []byte {
 	var out strings.Builder
 	out.WriteString("ABLE-JVM-SEMANTIC-TYPES-1\n")
 	for _, key := range keys {
-		body := dynamicSemanticTypes[key]
+		record := dynamicSemanticTypes[key]
+		body := record.body
 		if len(images) != 0 {
 			body = dynamicSemanticImages(body, images[0])
 		}
-		fmt.Fprintf(&out, "%s\t%s\n", key, base64.RawStdEncoding.EncodeToString([]byte(body)))
+		fmt.Fprintf(&out, "%s\t%s\t%s\n", key, base64.RawStdEncoding.EncodeToString([]byte(body)), record.label)
 	}
 	return []byte(out.String())
 }

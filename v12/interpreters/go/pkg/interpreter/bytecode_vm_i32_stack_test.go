@@ -339,7 +339,7 @@ func TestBytecodeVM_ArrayReadSlotI32OpcodePreservesTypedMismatch(t *testing.T) {
 	}, program); err != nil {
 		t.Fatalf("array read_slot i32 mismatch setup failed: %v", err)
 	}
-	if err := vm.execStoreSlotI32(&bytecodeInstruction{op: bytecodeOpStoreSlotI32, target: 2}); err != nil {
+	if err := vm.execStoreSlotI32(&bytecodeInstruction{op: bytecodeOpStoreSlotI32, target: 2, softAssignment: true}); err != nil {
 		t.Fatalf("array read_slot i32 mismatch store failed: %v", err)
 	}
 	if vm.slots[2] != nil {
@@ -393,7 +393,7 @@ func TestBytecodeVM_TypedI32UnboxStoreCoercesRangeCompatibleInteger(t *testing.T
 	assertIntValue(t, got, runtime.IntegerI32, 255)
 }
 
-func TestBytecodeVM_UnboxI32MismatchPreservesAssignmentErrorValue(t *testing.T) {
+func TestBytecodeVM_UnboxI32AssignmentMismatchRaises(t *testing.T) {
 	interp := NewBytecode()
 	vm := newBytecodeVM(interp, interp.GlobalEnvironment())
 	vm.slots = make([]runtime.Value, 1)
@@ -402,21 +402,12 @@ func TestBytecodeVM_UnboxI32MismatchPreservesAssignmentErrorValue(t *testing.T) 
 	if err := vm.execUnboxI32(&bytecodeInstruction{op: bytecodeOpUnboxI32, node: ast.Str("oops")}); err != nil {
 		t.Fatalf("unbox i32 mismatch failed: %v", err)
 	}
-	if err := vm.execStoreSlotI32(&bytecodeInstruction{op: bytecodeOpStoreSlotI32, target: 0}); err != nil {
-		t.Fatalf("store slot i32 fallback failed: %v", err)
+	err := vm.execStoreSlotI32(&bytecodeInstruction{op: bytecodeOpStoreSlotI32, target: 0})
+	if _, ok := err.(raiseSignal); !ok || !strings.Contains(err.Error(), "expected i32, got String") {
+		t.Fatalf("expected raised typed assignment mismatch, got %v", err)
 	}
-	if vm.slots[0] != nil {
-		t.Fatalf("typed i32 mismatch should not store slot value, got %#v", vm.slots[0])
-	}
-	if len(vm.stack) != 1 {
-		t.Fatalf("typed i32 mismatch stack len = %d, want 1", len(vm.stack))
-	}
-	errVal, ok := vm.stack[0].(runtime.ErrorValue)
-	if !ok {
-		t.Fatalf("typed i32 mismatch result = %T, want runtime.ErrorValue", vm.stack[0])
-	}
-	if !strings.Contains(errVal.Message, "Typed pattern mismatch in assignment") {
-		t.Fatalf("unexpected typed i32 mismatch message: %q", errVal.Message)
+	if vm.slots[0] != nil || len(vm.stack) != 0 {
+		t.Fatalf("failed store left slot %#v and stack %#v", vm.slots[0], vm.stack)
 	}
 }
 

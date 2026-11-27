@@ -328,7 +328,7 @@ func TestBytecodeVM_ExecStoreSlotUntypedFastPath(t *testing.T) {
 	}
 }
 
-func TestBytecodeVM_TypedIdentifierMismatchReturnsErrorValue(t *testing.T) {
+func TestBytecodeVM_TypedIdentifierAssignmentMismatchRaises(t *testing.T) {
 	module := ast.Mod([]ast.Statement{
 		ast.Fn("f", nil, []ast.Statement{
 			ast.Assign(ast.TypedP(ast.ID("x"), ast.Ty("i32")), ast.Str("oops")),
@@ -336,20 +336,10 @@ func TestBytecodeVM_TypedIdentifierMismatchReturnsErrorValue(t *testing.T) {
 		ast.Call("f"),
 	}, nil, nil)
 
-	want := mustEvalModule(t, New(), module)
-	got := runBytecodeModule(t, module)
-	wantErr, ok := want.(runtime.ErrorValue)
-	if !ok {
-		t.Fatalf("expected tree-walk result to be error value, got %T (%v)", want, want)
-	}
-	errVal, ok := got.(runtime.ErrorValue)
-	if !ok {
-		t.Fatalf("expected error value result, got %T (%v)", got, got)
-	}
-	if errVal.Message != wantErr.Message {
-		t.Fatalf("typed mismatch message mismatch: got=%q want=%q", errVal.Message, wantErr.Message)
-	}
-	if !strings.Contains(errVal.Message, "Typed pattern mismatch in assignment") {
-		t.Fatalf("unexpected typed mismatch message content: %q", errVal.Message)
+	for _, interp := range []*Interpreter{New(), NewBytecode()} {
+		_, _, err := interp.EvaluateModule(module)
+		if _, ok := err.(raiseSignal); !ok || !strings.Contains(err.Error(), "expected i32, got String") {
+			t.Fatalf("expected raised typed assignment mismatch, got %v", err)
+		}
 	}
 }

@@ -15,6 +15,10 @@ func (vm *bytecodeVM) execLoadSlotOpcode(instr *bytecodeInstruction) error {
 	switch instr.op {
 	case bytecodeOpLoadSlot:
 		if uint(instr.target) < uint(len(vm.slots)) {
+			if vm.slots[instr.target] == nil && instr.name != "" && vm.slotStoredValue(instr.target) == nil {
+				err := undefinedVariable(instr.name)
+				return vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+			}
 			vm.appendSlotStackValueChecked(instr.target)
 		} else {
 			vm.appendStackValue(nil)
@@ -480,10 +484,8 @@ func (vm *bytecodeVM) typedSlotAssignmentValues(instr bytecodeInstruction, value
 		}
 	}
 	if err != nil {
-		if message, mismatch := asPatternMismatch(err); mismatch {
-			return nil, runtime.ErrorValue{Message: message}, false, nil
-		}
-		return nil, nil, false, err
+		result, err := vm.interp.assignmentMatchFailure(err, instr.softAssignment)
+		return nil, result, false, err
 	}
 	return coerced, coerced, true, nil
 }

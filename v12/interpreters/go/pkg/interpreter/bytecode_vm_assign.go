@@ -26,7 +26,7 @@ func (vm *bytecodeVM) execAssignPattern(instr bytecodeInstruction) error {
 		err := fmt.Errorf("compound assignment not supported with patterns")
 		return vm.interp.attachRuntimeContext(err, assignExpr, vm.interp.stateFromEnv(vm.env))
 	}
-	result, err := vm.interp.assignPatternExpression(pattern, val, vm.env, op)
+	result, err := vm.interp.assignPatternExpression(pattern, val, vm.env, op, instr.softAssignment)
 	if err != nil {
 		return vm.interp.attachRuntimeContext(err, assignExpr, vm.interp.stateFromEnv(vm.env))
 	}
@@ -176,12 +176,7 @@ func (vm *bytecodeVM) execAssignNameCompound(instr bytecodeInstruction) error {
 	}
 	computed, err = vm.interp.convertBindingAssignment(instr.name, computed, vm.env)
 	if err != nil {
-		if message, mismatch := asPatternMismatch(err); mismatch {
-			vm.appendStackValue(runtime.ErrorValue{Message: message})
-			vm.ip++
-			return nil
-		}
-		return vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+		return vm.finishNameAssignmentFailure(instr, err)
 	}
 	if err := vm.env.Assign(instr.name, vm.environmentValue(computed)); err != nil {
 		if instr.node != nil {
@@ -193,6 +188,16 @@ func (vm *bytecodeVM) execAssignNameCompound(instr bytecodeInstruction) error {
 		computed = runtime.NilValue{}
 	}
 	vm.appendStackValue(computed)
+	vm.ip++
+	return nil
+}
+
+func (vm *bytecodeVM) finishNameAssignmentFailure(instr bytecodeInstruction, err error) error {
+	result, err := vm.interp.assignmentMatchFailure(err, instr.softAssignment)
+	if err != nil {
+		return vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+	}
+	vm.appendStackValue(result)
 	vm.ip++
 	return nil
 }

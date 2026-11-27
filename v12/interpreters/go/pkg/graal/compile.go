@@ -98,6 +98,7 @@ type gen struct {
 	fns                    map[string]*fnSig
 	bindings               map[string]binding
 	patternAssignments     *patternAssignmentState
+	conditionAssignment    *ast.AssignmentExpression
 	finiteCallables        *finiteCallableState
 	nativeMemberOrigins    *nativeMemberOriginState
 	paramSlots             int

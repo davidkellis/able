@@ -10,6 +10,18 @@ type indexAssignmentContext struct {
 	env      *runtime.Environment
 }
 
+func (vm *bytecodeVM) indexAssignmentContext() indexAssignmentContext {
+	context := indexAssignmentContext{env: vm.env}
+	if vm.currentProgram != nil && vm.ip >= 0 && vm.ip < len(vm.currentProgram.instructions) {
+		instruction := vm.currentProgram.instructions[vm.ip]
+		context.expected = instruction.typeExpr
+		if assignment, ok := instruction.node.(*ast.AssignmentExpression); ok && context.expected == nil {
+			context.expected = vm.interp.assignmentDestinationType(assignment.Left, vm.env)
+		}
+	}
+	return context
+}
+
 func (i *Interpreter) convertIndexSetterValue(method runtime.Value, receiver, value runtime.Value, declared ...indexAssignmentContext) (runtime.Value, error) {
 	if len(declared) != 0 && declared[0].expected != nil && assignmentTypeIsConcrete(declared[0].expected) {
 		return i.assignmentTypedPatternValue(declared[0].expected, bytecodeMaterializeRawValue(bytecodeSlotReadValue(value)), declared[0].env)

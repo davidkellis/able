@@ -19,11 +19,17 @@ func (g *gen) checkedFieldAssignmentType(member *ast.MemberAccessExpression, rhs
 }
 
 func (g *gen) emitCheckedFieldAssignment(member *ast.MemberAccessExpression, rhs ast.Expression, layout *structLayout, field structField, keep bool) error {
-	return g.emitCheckedAssignment(rhs, field.typ, keep, func(converted binding) error {
-		// Conversion precedes receiver evaluation, including Future observation.
-		if _, err := g.emitExpr(member.Object); err != nil {
+	var receiver binding
+	return g.emitCheckedAssignment(rhs, field.typ, keep, true, func() error {
+		typ, err := g.emitExpr(member.Object)
+		if err != nil {
 			return err
 		}
+		receiver = g.allocDynamicCallStage(typ)
+		g.store(receiver.slot, receiver.typ)
+		return nil
+	}, func(converted binding) error {
+		g.load(receiver.slot, receiver.typ)
 		g.load(converted.slot, converted.typ)
 		g.putStructField(layout.className, field.name, field.typ)
 		return nil

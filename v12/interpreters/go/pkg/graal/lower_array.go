@@ -667,6 +667,9 @@ func (g *gen) emitArrayLiteral(expr *ast.ArrayLiteral) (valType, error) {
 	if err != nil {
 		return valType{}, err
 	}
+	if array.kind == kindNever {
+		return g.emitExpr(expr.Elements[0])
+	}
 	elem := *array.elem
 	g.a.newObject(array.class)
 	g.a.dup()

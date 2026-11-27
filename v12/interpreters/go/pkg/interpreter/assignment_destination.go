@@ -27,3 +27,12 @@ func (i *Interpreter) assignmentDestinationType(target ast.AssignmentTarget, env
 	}
 	return arrayAssignmentElementType(env.BindingType(name.Name))
 }
+
+// An unchecked index conversion inferred from a binding annotation is an
+// Array element check. Checked destinations retain the existing conversion.
+func (i *Interpreter) assignmentConversionIsSoft(target ast.AssignmentTarget) bool {
+	if _, pattern := target.(ast.Pattern); pattern {
+		return false
+	}
+	return i.staticAssignmentDestinationType(target) != nil
+}

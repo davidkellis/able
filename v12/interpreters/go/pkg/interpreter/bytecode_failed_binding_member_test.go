@@ -18,15 +18,15 @@ func TestMemberReadAfterFailedTypedDeclarationReportsUndefinedBinding(t *testing
 	module, err := moduleParser.ParseModule([]byte(`import foreign::scope
 struct Box T {value:T}
 struct Other T {value:T}
-fn read() {value:scope.Box i32:=Other i32 {value:1};value.value}
+fn read() {(value:scope.Box i32:=Other i32 {value:1}) rescue {case _=>void};value.value}
 read()`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	for mode, interp := range map[string]*Interpreter{"treewalker": New(), "bytecode": NewBytecode()} {
 		// The qualified target and the supplied value have distinct nominal types.
-		// Reading the failed binding must diagnose an undefined name, rather than
-		// dereference the empty slot left by the refutable declaration.
+		// After handling the mismatch, reading the failed binding must diagnose
+		// an undefined name.
 		definition := module.Body[0].(*ast.StructDefinition)
 		interp.RegisterPackageSymbol("foreign", "Box", &runtime.StructDefinitionValue{Node: definition})
 		_, _, err := interp.EvaluateModule(module)

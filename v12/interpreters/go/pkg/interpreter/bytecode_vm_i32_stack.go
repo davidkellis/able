@@ -76,8 +76,9 @@ func (vm *bytecodeVM) execBoxI32() error {
 
 func (vm *bytecodeVM) unboxAssignableI32Value(value runtime.Value) (int32, runtime.Value, bool, error) {
 	storeVal, fallback, shouldStore, err := vm.typedSlotAssignmentValues(bytecodeInstruction{
-		storeTyped: true,
-		typeExpr:   cachedSimpleTypeExpression("i32"),
+		storeTyped:     true,
+		softAssignment: true,
+		typeExpr:       cachedSimpleTypeExpression("i32"),
 	}, value)
 	if err != nil {
 		return 0, nil, false, err
@@ -159,6 +160,10 @@ func (vm *bytecodeVM) execStoreSlotI32(instr *bytecodeInstruction) error {
 		fallback := vm.i32UnboxFallbackValue
 		vm.i32UnboxFallbackValue = nil
 		vm.i32UnboxFallbackSet = false
+		if failure, ok := asErrorValue(fallback); ok && !instr.softAssignment {
+			_, err := vm.interp.assignmentMatchFailure(patternMismatchError{message: failure.Message}, false)
+			return vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+		}
 		if !instr.discardResult {
 			if fallback == nil {
 				fallback = runtime.NilValue{}

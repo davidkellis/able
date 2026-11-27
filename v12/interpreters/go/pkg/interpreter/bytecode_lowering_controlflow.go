@@ -303,7 +303,7 @@ func emitWhileLoop(ctx *bytecodeLoweringContext, i *Interpreter, loop *ast.While
 	if instr, ok := bytecodeJumpIfFalseBoolSlotInstruction(ctx, loop.Condition); ok {
 		jumpToNoBreak = ctx.emit(instr)
 	} else {
-		if err := emitExpression(ctx, i, loop.Condition); err != nil {
+		if err := emitConditionExpression(ctx, i, loop.Condition); err != nil {
 			return err
 		}
 		jumpToNoBreak = ctx.emit(bytecodeInstruction{op: bytecodeOpJumpIfFalse, target: -1})

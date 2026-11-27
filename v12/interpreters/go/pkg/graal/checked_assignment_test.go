@@ -20,11 +20,9 @@ func TestCheckedFieldAssignmentResults(t *testing.T) {
 	for _, test := range []struct{ name, source, want string }{
 		{"mismatch", `struct Box{value:i64};fn run()->void{
  box:=Box{value:7_i64};alias:=box
- failed:=(box.value="wrong")
- print(failed match{case _:Error=>true,case _=>false})
- failed or{err=>print(err.message())}
+ do{box.value="wrong"} rescue{case err:Error=>print(err.message())}
  print(alias.value);print(box.value=13_i32);print(alias.value)
-}`, "true\nopen value does not match i64\n7\n13\n13\n"},
+}`, "Pattern mismatch in assignment: expected i64, got String\n7\n13\n13\n"},
 		{"context", `struct Box{items:Array i64,callback:i64->i64};fn run()->void{
  box:=Box{items:[7_i64],callback:fn(n:i64)->i64{n}}
  box.items=[];box.callback=fn(n){n+1_i64}
@@ -33,8 +31,8 @@ func TestCheckedFieldAssignmentResults(t *testing.T) {
 		{"numeric", `struct Box{value:u8};fn run()->void{
  box:=Box{value:7_u8}
  print(box.value=255)
- (box.value=256) or{err=>print("range")}
- (box.value=7_i32) or{err=>print("narrow")}
+ do{box.value=256} rescue{case _:MatchError=>print("range")}
+ do{box.value=7_i32} rescue{case _:MatchError=>print("narrow")}
  print(box.value)
 }`, "255\nrange\nnarrow\n255\n"},
 		{"prefix", `struct Box{value:i64}
@@ -42,37 +40,36 @@ func TestCheckedFieldAssignmentResults(t *testing.T) {
  fn add(a:i64,b:i64,c:i64)->i64{a+b+c}
  fn run()->void{
  box:=Box{value:7_i64}
- print(add(event(1_i64),(box.value="wrong") or{err=>event(2_i64)},event(3_i64)))
- values:=[event(4_i64),(box.value=false) or{err=>event(5_i64)},event(6_i64)]
+ print(add(event(1_i64),(box.value="wrong") rescue{case _:MatchError=>event(2_i64)},event(3_i64)))
+ values:=[event(4_i64),(box.value=false) rescue{case _:MatchError=>event(5_i64)},event(6_i64)]
  print(values[1] or{err=>raise err});print(box.value)
 }`, "1\n2\n3\n6\n4\n5\n6\n5\n7\n"},
 		{"generic_implicit", `struct Box T{value:T}
  methods Box T{fn reject(self:Self)->!T{#value="wrong"}}
  fn update(box:Box i64,value:i32|String)->void{
- result:=(box.value=value)
- result or{err=>print("mismatch")}
+ do{box.value=value} rescue{case _:MatchError=>print("mismatch")}
  print(box.value)
  }
- fn run()->void{box:=Box{value:7_i64};update(box,"wrong");update(box,13_i32);box.reject() or{err=>print("implicit")};print(box.value)}`, "mismatch\n7\n13\nimplicit\n13\n"},
+ fn run()->void{box:=Box{value:7_i64};update(box,"wrong");update(box,13_i32);box.reject() rescue{case _:MatchError=>print("implicit")};print(box.value)}`, "mismatch\n7\n13\nimplicit\n13\n"},
 		{"order", `struct Box{value:i64};box:=Box{value:7_i64}
  fn address()->Box{print("address");box}
  fn rhs()->i32|String{print("rhs");"wrong"}
  fn success()->i32|String{print("success");13_i32}
  fn run()->void{
- (address().value=rhs()) or{err=>print("failed")}
+ (address().value=rhs()) rescue{case _:MatchError=>print("failed")}
  print(address().value=success());print(box.value)
- }`, "rhs\nfailed\nsuccess\naddress\n13\n13\n"},
+ }`, "rhs\naddress\nfailed\nsuccess\naddress\n13\n13\n"},
 		{"future", `struct Fault{code:i64}
  impl Error for Fault{fn message(self:Self)->String{"fault"};fn cause(self:Self)->?Error{nil}}
  struct Box{value:i64};box:=Box{value:7_i64};failure:=Fault{code:17_i64}
  fn address()->Box{print("address");box}
- fn worker()->i32{print("worker");13_i32}
+ fn worker()->i32{13_i32}
  fn bad()->i64{raise failure}
  fn run()->void{
  print(address().value=spawn worker())
  do{(address().value=spawn bad()) or{err=>print("bad or")}}rescue{case fault:Fault=>{fault.code=19_i64;print(fault.message())}}
  print(failure.code);print(box.value)
- }`, "worker\naddress\n13\nfault\n19\n13\n"},
+ }`, "address\n13\naddress\nfault\n19\n13\n"},
 		{"values", `struct Fault{code:i64}
  impl Error for Fault{fn message(self:Self)->String{"fault"};fn cause(self:Self)->?Error{nil}}
  struct Box{value:!void,flag:bool,optional:?i64}
@@ -106,59 +103,58 @@ func TestCheckedBindingAssignmentResults(t *testing.T) {
 	for _, test := range []struct{ name, source, want string }{
 		{"local", `fn run()->void{
  x:i64:=7_i64;read:=fn()->i64{x}
- (x="wrong") or{err=>print("mismatch")}
+ do{x="wrong"} rescue{case _:Error=>print("mismatch")}
  print(read());print(x=13_i32);print(read())
  }`, "mismatch\n7\n13\n13\n"},
 		{"captured", `type Number=i64
  fn run()->void{
  x:Number:=7_i64;read:=fn()->i64{x}
  update:=fn(){x="wrong"}
- update() or{err=>print("mismatch")};print(read())
+ update() rescue{case _:Error=>print("mismatch")};print(read())
  x=13_i32;print(read())
  }`, "mismatch\n7\n13\n"},
 		{"parameter", `fn update(x:i64)->void{
  read:=fn()->i64{x}
- (x="wrong") or{err=>print("mismatch")}
+ do{x="wrong"} rescue{case _:Error=>print("mismatch")}
  print(read());print(x=13_i32);print(read())
  }
  fn run()->void{update(7_i64)}`, "mismatch\n7\n13\n13\n"},
 		{"global", `x:i64:=7_i64
  fn read()->i64{x}
  fn run()->void{
- (x="wrong") or{err=>print("mismatch")}
+ do{x="wrong"} rescue{case _:Error=>print("mismatch")}
  print(read());print(x=13_i32);print(read())
  }`, "mismatch\n7\n13\n13\n"},
 		{"prefix", `fn event(x:i64)->i64{print(x);x}
  fn add(a:i64,b:i64,c:i64)->i64{a+b+c}
  fn run()->void{
  x:i64:=7_i64
- print(add(event(1_i64),(x="wrong") or{err=>event(2_i64)},event(3_i64)))
+ print(add(event(1_i64),(x="wrong") rescue{case _:Error=>event(2_i64)},event(3_i64)))
  print(x)
  }`, "1\n2\n3\n6\n7\n"},
 		{"inferred", `fn run()->void{
  x:=7_i64;read:=fn(){x}
  x="changed";print(read())
- do{x:i64:=3_i64;(x="wrong") or{err=>print("inner")};print(x)}
+ do{x:i64:=3_i64;do{x="wrong"} rescue{case _:Error=>print("inner")};print(x)}
  print(read())
  }`, "changed\ninner\n3\nchanged\n"},
 		{"dynamic_declaration", `fn run()->void{
  p:=dyn.def_package("checked.binding.provider") or{err=>raise err}
  p.def("fn next()->String{\"wrong\"}") or{err=>raise err}
  dynimport checked.binding.provider.{next}
- failed:=(x:i64:=next())
- print(failed match{case _:Error=>true,case _=>false})
+ (x:i64:=next()) rescue{case _:Error=>print(true)}
  print(x rescue{case _:Error=>-1_i64})
  x:i64=13_i32;print(x)
  }`, "true\n-1\n13\n"},
 		{"callable", `fn run()->void{
  callback:i64->i64:=fn(n:i64)->i64{n}
- (callback="wrong") or{err=>print("callable")}
+ do{callback="wrong"} rescue{case _:Error=>print("callable")}
  print(callback(7_i64))
  callback=fn(n){n+1_i64};print(callback(7_i64))
  }`, "callable\n7\n8\n"},
 		{"array", `fn run()->void{
  items:Array i64:=[7_i64]
- (items="wrong") or{err=>print("array")}
+ do{items="wrong"} rescue{case _:Error=>print("array")}
  print(items[0] or{err=>raise err})
  items=[];print(items.length)
  }`, "array\n7\n0\n"},

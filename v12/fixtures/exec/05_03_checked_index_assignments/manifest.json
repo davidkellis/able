@@ -1,14 +1,16 @@
 {
-  "description": "Indexed mismatch returns Error before resolving the address; success returns the converted value and bounds errors remain returned.",
+  "description": "Typed Array element and IndexMut setter conversion failures raise without calling the setter. Successful writes yield the converted value and bounds errors remain returned.",
   "expect": {
     "stdout": [
-      "returned",
+      "raised",
       "7",
       "key",
       "13",
       "true",
       "index 99 out of bounds for length 1",
-      "13"
+      "13",
+      "setter raised",
+      "7"
     ],
     "stderr": [],
     "exit": 0

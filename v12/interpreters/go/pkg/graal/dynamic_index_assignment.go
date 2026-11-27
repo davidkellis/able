@@ -24,7 +24,8 @@ func (g *gen) emitOpenIndexAssignment(target *ast.IndexExpression, rhs ast.Expre
 		}
 	}
 	_, err := g.emitKernelOperation(func() (valType, error) {
-		g.a.invoke(0xb8, fieldValueClass, "assign", methodDesc([]valType{fieldValueType(), fieldValueType(), fieldValueType()}, fieldValueType()), false)
+		g.a.iconst(boolInt(g.inDynamicRealm()))
+		g.a.invoke(0xb8, fieldValueClass, "assign", methodDesc([]valType{fieldValueType(), fieldValueType(), fieldValueType(), boolType()}, fieldValueType()), false)
 		return dynamicValueType(), nil
 	})
 	if err == nil {

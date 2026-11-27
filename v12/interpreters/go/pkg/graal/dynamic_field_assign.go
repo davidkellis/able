@@ -33,7 +33,8 @@ func (g *gen) emitOpenFieldAssignment(member *ast.MemberAccessExpression, rhs as
 	}
 	_, err = g.emitKernelOperation(func() (valType, error) {
 		g.a.ldcString(name)
-		g.a.invoke(0xb8, fieldValueClass, "assignField", methodDesc([]valType{fieldValueType(), fieldValueType(), stringType()}, fieldValueType()), false)
+		g.a.iconst(boolInt(g.inDynamicRealm()))
+		g.a.invoke(0xb8, fieldValueClass, "assignField", methodDesc([]valType{fieldValueType(), fieldValueType(), stringType(), boolType()}, fieldValueType()), false)
 		return dynamicValueType(), nil
 	})
 	if err == nil {

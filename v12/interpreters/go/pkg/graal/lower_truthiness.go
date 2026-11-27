@@ -62,6 +62,9 @@ func (g *gen) emitCondition(expr ast.Expression) error {
 			return err
 		}
 	}
+	previous := g.conditionAssignment
+	g.conditionAssignment, _ = expr.(*ast.AssignmentExpression)
+	defer func() { g.conditionAssignment = previous }()
 	typ, err := g.emitExpr(expr)
 	if err == nil {
 		err = g.emitTruthValue(typ, expr)

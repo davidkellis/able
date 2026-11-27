@@ -1,9 +1,9 @@
 {
-  "description": "Typed pattern mismatch yields Error value",
+  "description": "A typed declaration raises when the value does not fit the annotation",
   "expect": {
-    "result": {
-      "kind": "error"
-    }
+    "errors": [
+      "expected i32, got String"
+    ]
   },
   "entry": "module.json"
 }

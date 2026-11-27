@@ -58,13 +58,6 @@ func (g *gen) scanStructAssign(expr *ast.AssignmentExpression, pattern *ast.Stru
 	if err != nil {
 		return err
 	}
-	if typ.kind != kindStruct {
-		return g.fail(expr, "struct pattern requires a struct")
-	}
-	layout := g.layoutByClass(typ.class)
-	if layout == nil {
-		return g.fail(expr, "struct pattern does not match the subject")
-	}
 	return g.scanDestructure(expr, pattern, typ)
 }
 
@@ -339,6 +332,21 @@ func (g *gen) emitDestructure(expr *ast.AssignmentExpression, asValue bool) erro
 	}
 	g.a.setStack(prefix)
 	g.a.label(miss)
+	if g.patternAssignmentRaises(expr) {
+		expected := ast.PatternShape(pattern)
+		if typed, ok := pattern.(*ast.TypedPattern); ok {
+			expected = patternTypeLabel(g.typedConversions[typed].typ)
+		}
+		if err := g.emitPatternMatchError(expected, subject); err != nil {
+			return err
+		}
+		g.a.setStack(append(prefix, result.vinfo()))
+		g.a.label(done)
+		if !asValue {
+			g.discard(result)
+		}
+		return nil
+	}
 	failure := g.structs["PatternMismatchError"]
 	g.a.newObject(failure.className)
 	g.a.dup()

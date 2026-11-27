@@ -1,9 +1,9 @@
 {
-  "description": "Array destructuring without rest requires exact length",
+  "description": "Array destructuring without rest raises when the source is longer than the pattern",
   "expect": {
-    "result": {
-      "kind": "error"
-    }
+    "errors": [
+      "expected Array with 2 elements, got Array"
+    ]
   },
   "entry": "module.json"
 }

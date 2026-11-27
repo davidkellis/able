@@ -1,6 +1,9 @@
 {
-  "description": "Named struct pattern requires matching field",
+  "description": "Named struct destructuring raises when a field is missing",
   "expect": {
+    "errors": [
+      "expected Point {x, z}, got Point"
+    ],
     "typecheckDiagnostics": [
       "typechecker: v12/fixtures/ast/errors/struct_named_missing_field/source.able:7:15 typechecker: struct pattern field 'z' not found"
     ]

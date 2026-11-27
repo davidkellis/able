@@ -1,8 +1,9 @@
+## A rejected field write raises after evaluating the RHS and receiver.
 fn install() -> !void {
   p := dyn.def_package("assignment.failures.producer")!
   p.def("struct Box{value:i64};item:=Box{value:7_i64};fn make()->Box{item};fn rhs()->String{print(\"rhs\");\"wrong\"};fn address()->Box{print(\"receiver\");item}")!
   q := dyn.def_package("assignment.failures.consumer")!
-  q.def("dynimport assignment.failures.producer.{make,rhs,address};fn run()->void{item:=make();alias:=item;failed:=(item.value=\"wrong\");print(!failed);failed or{err=>print(\"handled\")};print(alias.value);do{(address().value=rhs()) or{err=>print(\"returned\")}}rescue{case _:Error=>print(\"bad rescue\")};print(item.value);print(item.value=13_i32);print(alias.value)}")!
+  q.def("dynimport assignment.failures.producer.{make,rhs,address};fn run()->void{item:=make();alias:=item;do{item.value=\"wrong\"} rescue{case _:MatchError=>print(\"handled\")};print(alias.value);do{address().value=rhs()} rescue{case _:MatchError=>print(\"raised\")};print(item.value);print(item.value=13_i32);print(alias.value)}")!
   void
 }
 

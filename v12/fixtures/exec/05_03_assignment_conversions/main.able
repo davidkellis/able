@@ -75,9 +75,10 @@ fn main() {
   __able_channel_send(raw_channel, 13_i32)
   raw_guarded := (x: i32 = __able_channel_receive(raw_channel))
   print(width(x)); print(width(raw_guarded!))
+  ## A conditional typed pattern fails softly and preserves x.
   __able_channel_send(raw_channel, 17_i64)
-  rejected := (x: i32 = __able_channel_receive(raw_channel))
-  print(!rejected); print(x)
+  if x: i32 = __able_channel_receive(raw_channel) { print(false) } else { print(true) }
+  print(x)
 
   serial: i64 | String := 0_i64
   serial = 13_i32

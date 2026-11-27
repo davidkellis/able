@@ -18,9 +18,6 @@ func (g *gen) scanArrayAssign(expr *ast.AssignmentExpression, pattern *ast.Array
 	if err != nil {
 		return err
 	}
-	if typ.kind != kindArray || typ.elem == nil {
-		return g.fail(expr, "array pattern requires an array")
-	}
 	return g.scanDestructure(expr, pattern, typ)
 }
 

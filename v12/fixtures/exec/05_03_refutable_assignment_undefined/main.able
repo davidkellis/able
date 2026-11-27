@@ -1,11 +1,10 @@
 package refutable_assignment_undefined
 
-## Spec 5.2: a refutable declaration outside a condition or `else` is a
-## compile-time error in checked code. Dynamic code is not checked, so there a
-## failed match evaluates to an Error and changes no binding.
+## Spec 5.3: dynamic unconditional pattern failures raise without changing
+## bindings. Checked code rejects refutable patterns outside conditional forms.
 fn main() -> !void {
   p := dyn.def_package("refutable_assignment_undefined.dynamic")!
-  p.def("fn fixture_main() {\n  existing := 83\n  print(!([existing, fresh] := [89]))\n  print(existing)\n  print(fresh)\n}")!
+  p.def("fn fixture_main() {\n  existing := 83\n  ([existing, fresh] := [89]) rescue { case _: Error => print(\"raised\") }\n  print(existing)\n  print(fresh)\n}")!
   p.eval("fixture_main()")!
   void
 }

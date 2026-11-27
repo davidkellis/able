@@ -97,8 +97,13 @@ func (vm *bytecodeVM) execStoreImplicitSlot(instr *bytecodeInstruction) error {
 	if vm.env != nil && vm.env.Has(instr.name) {
 		return vm.execAssignExistingImplicitSlotName(instr)
 	}
-	vm.activateImplicitSlot(instr.target)
-	return vm.execStoreSlot(instr)
+	if err := vm.execStoreSlot(instr); err != nil {
+		return err
+	}
+	if vm.slotStoredValue(instr.target) != nil {
+		vm.activateImplicitSlot(instr.target)
+	}
+	return nil
 }
 
 func (vm *bytecodeVM) execAssignExistingImplicitSlotName(instr *bytecodeInstruction) error {
@@ -120,12 +125,11 @@ func (vm *bytecodeVM) execAssignExistingImplicitSlotName(instr *bytecodeInstruct
 		var err error
 		storeVal, err = vm.interp.convertBindingAssignment(instr.name, storeVal, vm.env)
 		if err != nil {
-			if message, mismatch := asPatternMismatch(err); mismatch {
-				stackVal = runtime.ErrorValue{Message: message}
-				shouldAssign = false
-			} else {
+			stackVal, err = vm.interp.assignmentMatchFailure(err, instr.softAssignment)
+			if err != nil {
 				return vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
 			}
+			shouldAssign = false
 		} else {
 			stackVal = storeVal
 		}

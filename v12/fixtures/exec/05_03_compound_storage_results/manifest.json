@@ -1,5 +1,5 @@
 {
-  "description": "Compound writes return the final converted assignment value or returned conversion Error; preserve storage and RHS/address order.",
+  "description": "Compound binding and field conversion failures raise, field failures after RHS and receiver effects. Successful writes yield the converted value and rejected writes retain storage.",
   "expect": {
     "stdout": [
       "mismatch",

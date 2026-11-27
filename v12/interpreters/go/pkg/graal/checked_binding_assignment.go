@@ -34,7 +34,7 @@ func (g *gen) checkedBindingAssignmentNeeded(expr *ast.AssignmentExpression, sto
 }
 
 func (g *gen) emitCheckedBindingAssignment(expr *ast.AssignmentExpression, target binding, keep bool) (valType, error) {
-	err := g.emitCheckedAssignment(expr.Right, target.typ, keep, func(converted binding) error {
+	err := g.emitCheckedAssignment(expr.Right, target.typ, keep, g.patternAssignmentRaises(expr), nil, func(converted binding) error {
 		g.load(converted.slot, converted.typ)
 		g.store(target.slot, target.typ)
 		return nil

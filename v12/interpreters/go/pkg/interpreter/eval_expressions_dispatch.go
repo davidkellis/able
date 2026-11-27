@@ -187,7 +187,7 @@ func (i *Interpreter) evaluateExpression(node ast.Expression, env *runtime.Envir
 	case *ast.BinaryExpression:
 		return i.evaluateBinaryExpression(n, env)
 	case *ast.AssignmentExpression:
-		return i.evaluateAssignment(n, env)
+		return i.evaluateAssignment(n, env, false)
 	case *ast.BlockExpression:
 		return i.evaluateBlock(n, env)
 	case *ast.LoopExpression:
@@ -262,7 +262,7 @@ func (i *Interpreter) evaluateExpressionLeafFastPath(node ast.Expression, env *r
 	case *ast.Identifier:
 		val, err := env.Get(n.Name)
 		if err != nil {
-			return nil, true, err
+			return nil, true, undefinedVariable(n.Name)
 		}
 		return val, true, nil
 	case *ast.LambdaExpression:
@@ -274,7 +274,7 @@ func (i *Interpreter) evaluateExpressionLeafFastPath(node ast.Expression, env *r
 }
 
 func (i *Interpreter) evaluateIfExpression(expr *ast.IfExpression, env *runtime.Environment) (runtime.Value, error) {
-	cond, err := i.evaluateTruthOperand(expr.IfCondition, env)
+	cond, err := i.evaluateCondition(expr.IfCondition, env)
 	if err != nil {
 		return nil, err
 	}
@@ -282,7 +282,7 @@ func (i *Interpreter) evaluateIfExpression(expr *ast.IfExpression, env *runtime.
 		return i.evaluateBlock(expr.IfBody, env)
 	}
 	for _, clause := range expr.ElseIfClauses {
-		clauseCond, err := i.evaluateTruthOperand(clause.Condition, env)
+		clauseCond, err := i.evaluateCondition(clause.Condition, env)
 		if err != nil {
 			return nil, err
 		}

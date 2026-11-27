@@ -433,6 +433,9 @@ func (g *gen) namedFuncType(id *ast.Identifier) (valType, error) {
 	if err != nil {
 		return valType{}, err
 	}
+	if sig == nil {
+		return valType{kind: kindNever}, nil
+	}
 	return funcType(sig.params, sig.ret), nil
 }
 
@@ -454,6 +457,11 @@ func (g *gen) emitNamedFunc(id *ast.Identifier) (valType, error) {
 	sig, err := g.namedFunctionValue(id)
 	if err != nil {
 		return valType{}, err
+	}
+	if sig == nil {
+		g.a.ldcString("Undefined variable '" + sourceVariableName(id.Name) + "'")
+		g.emitStringRaise()
+		return valType{kind: kindNever}, nil
 	}
 	return g.emitFunctionValue(sig)
 }

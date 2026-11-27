@@ -26,7 +26,8 @@ func emitNominalFieldAssignment(pool *constPool, layout *structLayout) (methodIn
 	a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})
 	a.noteLocal(1, stringType().vinfo())
 	a.noteLocal(2, fieldValueType().vinfo())
-	context := base.callableConversionContext(a, 3)
+	a.noteLocal(3, boolType().vinfo())
+	context := base.callableConversionContext(a, 4)
 	a.ldcString("")
 	a.astore(context.scratchRef, "java/lang/String")
 	locals := append([]vinfo(nil), a.locals...)
@@ -41,7 +42,7 @@ func emitNominalFieldAssignment(pool *constPool, layout *structLayout) (methodIn
 		a.ldcString(name)
 		a.invoke(0xb6, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", true)
 		a.ifBranch(0x99, next)
-		start, end := context.fresh("field_write_conversion"), context.fresh("field_write_converted")
+		start, end, mismatch := context.fresh("field_write_conversion"), context.fresh("field_write_converted"), context.fresh("field_write_check")
 		a.label(start)
 		a.aload(2)
 		context.adoptBoundaryIntegerWith(field.typ, "assign")
@@ -49,7 +50,7 @@ func emitNominalFieldAssignment(pool *constPool, layout *structLayout) (methodIn
 			return methodInfo{}, err
 		}
 		a.label(end)
-		a.handlers = append(a.handlers, exRange{start: start, end: end, handler: failed, catch: assignmentMismatchClass})
+		a.catchRange(start, end, mismatch, assignmentMismatchClass)
 		value := context.allocDynamicCallStage(field.typ)
 		context.store(value.slot, field.typ)
 		a.aload(0)
@@ -60,6 +61,15 @@ func emitNominalFieldAssignment(pool *constPool, layout *structLayout) (methodIn
 			return methodInfo{}, err
 		}
 		a.areturn()
+		a.setStack([]vinfo{{kind: vtObject, class: assignmentMismatchClass}})
+		a.locals = append([]vinfo(nil), locals...)
+		a.label(mismatch)
+		a.iload(3)
+		a.ifBranch(0x99, failed)
+		a.popCat1()
+		if err := context.emitPatternMatchError(patternTypeLabel(field.typ), binding{slot: 2, typ: fieldValueType()}); err != nil {
+			return methodInfo{}, err
+		}
 		a.setStack(nil)
 		a.locals = append([]vinfo(nil), locals...)
 		a.label(next)
@@ -82,7 +92,7 @@ func emitNominalFieldAssignment(pool *constPool, layout *structLayout) (methodIn
 		return methodInfo{}, err
 	}
 	a.areturn()
-	return a.finish(0x0001, "$assignField", methodDesc([]valType{stringType(), fieldValueType()}, fieldValueType()))
+	return a.finish(0x0001, "$assignField", methodDesc([]valType{stringType(), fieldValueType(), boolType()}, fieldValueType()))
 }
 
 func (g *gen) coerceFieldAssignment(want valType) error {

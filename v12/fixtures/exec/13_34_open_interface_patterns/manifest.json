@@ -1,5 +1,5 @@
 {
-  "description": "Checked interface patterns and required projections over erased values preserve methods, defaults, captured views, identity, nonconformance, nil, and single evaluation in both static and dynamic source",
+  "description": "Checked interface patterns and required projections over erased values preserve methods, defaults, captured views, identity, nonconformance, nil, and single evaluation in both static and dynamic source. A conditional assertion fails softly and an unconditional dynamic assertion raises.",
   "expect": {
     "stdout": [
       "9",

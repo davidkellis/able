@@ -1,7 +1,6 @@
 package interpreter
 
 import (
-	"fmt"
 	"strings"
 
 	"able/interpreter-go/pkg/runtime"
@@ -702,12 +701,12 @@ func (vm *bytecodeVM) resolveCachedIdentifierName(program *bytecodeProgram, ip i
 	if val, ok := vm.lookupCachedIdentifierName(program, ip, name); ok {
 		return val, nil
 	}
-	return nil, fmt.Errorf("Undefined variable '%s'", name)
+	return nil, undefinedVariable(name)
 }
 
 func (vm *bytecodeVM) resolveCachedName(program *bytecodeProgram, ip int, name string) (runtime.Value, error) {
 	if val, ok := vm.lookupCachedName(program, ip, name); ok {
 		return val, nil
 	}
-	return nil, fmt.Errorf("Undefined variable '%s'", name)
+	return nil, undefinedVariable(name)
 }

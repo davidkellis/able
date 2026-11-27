@@ -7,7 +7,7 @@ import (
 	"able/interpreter-go/pkg/runtime"
 )
 
-func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *runtime.Environment) (runtime.Value, error) {
+func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *runtime.Environment, soft bool) (runtime.Value, error) {
 	value, err := i.evaluateExpression(assign.Right, env)
 	if err != nil {
 		return nil, err
@@ -16,7 +16,7 @@ func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *
 		if expected := i.assignmentDestinationType(assign.Left, env); expected != nil {
 			value, err = i.assignmentTypedPatternValue(expected, value, env)
 			if err != nil {
-				return assignmentMismatchResult(err)
+				return i.assignmentMatchFailure(err, soft || i.assignmentConversionIsSoft(assign.Left))
 			}
 		}
 	}
@@ -36,7 +36,7 @@ func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *
 		case ast.AssignmentAssign:
 			value, err = i.convertBindingAssignment(lhs.Name, value, env)
 			if err != nil {
-				return assignmentMismatchResult(err)
+				return i.assignmentMatchFailure(err, soft)
 			}
 			if !env.AssignExisting(lhs.Name, value) {
 				env.Define(lhs.Name, value)
@@ -59,7 +59,7 @@ func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *
 			}
 			computed, err = i.convertBindingAssignment(lhs.Name, computed, env)
 			if err != nil {
-				return assignmentMismatchResult(err)
+				return i.assignmentMatchFailure(err, soft)
 			}
 			if err := env.Assign(lhs.Name, computed); err != nil {
 				return nil, err
@@ -222,7 +222,7 @@ func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *
 		if isCompound {
 			return nil, fmt.Errorf("compound assignment not supported with patterns")
 		}
-		result, err := i.assignPatternExpression(lhs, value, env, assign.Operator)
+		result, err := i.assignPatternExpression(lhs, value, env, assign.Operator, soft)
 		if err != nil {
 			return nil, err
 		}
@@ -276,7 +276,7 @@ func (i *Interpreter) assignIndex(obj runtime.Value, idxVal runtime.Value, value
 		if op == ast.AssignmentAssign {
 			value, err = i.convertIndexSetterValue(setMethod, obj, value, declared...)
 			if err != nil {
-				return assignmentMismatchResult(err)
+				return i.assignmentMatchFailure(err, false)
 			}
 			setResult, err := i.callIndexMethod(setMethod, obj, idxVal, value)
 			if err != nil {
@@ -310,7 +310,7 @@ func (i *Interpreter) assignIndex(obj runtime.Value, idxVal runtime.Value, value
 		}
 		computed, err = i.convertIndexSetterValue(setMethod, obj, computed, declared...)
 		if err != nil {
-			return assignmentMismatchResult(err)
+			return i.assignmentMatchFailure(err, false)
 		}
 		setResult, err := i.callIndexMethod(setMethod, obj, idxVal, computed)
 		if err != nil {
@@ -321,10 +321,10 @@ func (i *Interpreter) assignIndex(obj runtime.Value, idxVal runtime.Value, value
 		}
 		return computed, nil
 	}
-	return i.assignIndexWithoutMethods(obj, idxVal, value, op, binaryOp, isCompound)
+	return i.assignIndexWithoutMethods(obj, idxVal, value, op, binaryOp, isCompound, declared...)
 }
 
-func (i *Interpreter) assignIndexWithoutMethods(obj runtime.Value, idxVal runtime.Value, value runtime.Value, op ast.AssignmentOperator, binaryOp string, isCompound bool) (runtime.Value, error) {
+func (i *Interpreter) assignIndexWithoutMethods(obj runtime.Value, idxVal runtime.Value, value runtime.Value, op ast.AssignmentOperator, binaryOp string, isCompound bool, declared ...indexAssignmentContext) (runtime.Value, error) {
 	if op == ast.AssignmentDeclare {
 		return nil, fmt.Errorf("Cannot use := on index assignment")
 	}
@@ -361,6 +361,10 @@ func (i *Interpreter) assignIndexWithoutMethods(obj runtime.Value, idxVal runtim
 	computed, err := applyBinaryOperator(i, binaryOp, current, value)
 	if err != nil {
 		return nil, err
+	}
+	computed, err = i.convertIndexSetterValue(nil, obj, computed, declared...)
+	if err != nil {
+		return i.assignmentMatchFailure(err, false)
 	}
 	// The operator may mutate the array's storage or length. The setter uses
 	// the same receiver/key values against the current storage, as IndexMut does.

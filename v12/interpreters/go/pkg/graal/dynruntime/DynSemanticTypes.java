@@ -10,8 +10,10 @@ import java.util.zip.ZipFile;
 /** Compiler-owned type descriptions for semantic values crossing open calls. */
 public final class DynSemanticTypes {
     private DynSemanticTypes() {}
-    private static final ClassValue<Map<String,String>> types = new ClassValue<>() {
-        protected Map<String,String> computeValue(Class<?> owner) {
+    private record TypeRecord(String description, String label) {}
+
+    private static final ClassValue<Map<String,TypeRecord>> types = new ClassValue<>() {
+        protected Map<String,TypeRecord> computeValue(Class<?> owner) {
             try (var jar = new ZipFile(Path.of(owner.getProtectionDomain().getCodeSource().getLocation().toURI()).toFile())) {
                 var entry = jar.getEntry("META-INF/able-jvm-semantic-types");
                 if (entry == null) return Map.of();
@@ -21,13 +23,14 @@ public final class DynSemanticTypes {
                 }
                 String header = "ABLE-JVM-SEMANTIC-TYPES-1\n";
                 if (!text.startsWith(header)) throw new IllegalStateException("invalid semantic type metadata");
-                var result = new HashMap<String,String>();
+                var result = new HashMap<String,TypeRecord>();
                 for (String line : text.substring(header.length()).split("\n")) {
                     if (line.isEmpty()) continue;
                     String[] row = line.split("\t", -1);
-                    if (row.length != 2) throw new IllegalStateException("invalid semantic type record");
+                    if (row.length != 2 && row.length != 3) throw new IllegalStateException("invalid semantic type record");
                     Base64.getDecoder().decode(row[1]);
-                    if (result.putIfAbsent(row[0], row[1]) != null)
+                    String label = row.length == 3 ? row[2] : row[0];
+                    if (result.putIfAbsent(row[0], new TypeRecord(row[1], label)) != null)
                         throw new IllegalStateException("duplicate semantic type record");
                 }
                 return Map.copyOf(result);
@@ -46,8 +49,13 @@ public final class DynSemanticTypes {
     }
 
     static String describe(FieldValue value) {
-        String description = types.get(owner(value)).get(value.identity);
-        if (description == null) throw new IllegalStateException("runtime generic argument type is unavailable");
-        return description;
+        TypeRecord type = types.get(owner(value)).get(value.identity);
+        if (type == null) throw new IllegalStateException("runtime generic argument type is unavailable");
+        return type.description();
+    }
+
+    public static String label(FieldValue value) {
+        TypeRecord type = types.get(owner(value)).get(value.identity);
+        return type == null ? value.identity : type.label();
     }
 }

@@ -215,6 +215,12 @@ func (g *gen) namedFunctionValue(id *ast.Identifier) (*fnSig, error) {
 		if sig, found, err := g.methodValueSignature(activeGlobals, id); found || err != nil {
 			return sig, err
 		}
+		// A resolved local may be missing from an early type probe's frame.
+		// Only an unresolved source name or a failed pattern can raise here.
+		if g.inDynamicRealm() && id.Span() != ast.ZeroSpan() &&
+			(sourceVariableName(id.Name) == id.Name || g.pendingPatternBinding(id.Name) != nil) {
+			return nil, nil
+		}
 	}
 	return g.functionValueBinding(id, g.fns[id.Name], g.generics[id.Name])
 }

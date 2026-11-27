@@ -24,8 +24,8 @@ __able_channel_send(h,Cell {value:13_i64})
 __able_channel_receive(h) match {case view:?Reader=>print(view!.default_read()),case _=>print("missing")}`, "true\n13\n"},
 		{"guard", `__able_channel_send(h,Cell {value:17_i64});result:=(view:Reader:=__able_channel_receive(h))
 print(view.default_read());result match {case kept:Reader=>print(kept.read()),case _=>print("missing")}
-__able_channel_send(h,false);failed:=(absent:Reader:=__able_channel_receive(h))
-failed match {case _:Error=>print("mismatch"),case _=>print("wrong")}`, "17\n17\nmismatch\n"},
+__able_channel_send(h,false)
+if absent:Reader:=__able_channel_receive(h) {print("wrong")} else {print("mismatch")}`, "17\n17\nmismatch\n"},
 		{"projection", `fn project(input:i64)->Reader {__able_channel_receive(input)}
 __able_channel_send(h,Cell {value:19_i64});print(project(h).default_read())
 __able_channel_send(h,false);__able_channel_send(h,Cell {value:23_i64})

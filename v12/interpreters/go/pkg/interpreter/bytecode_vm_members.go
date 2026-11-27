@@ -174,7 +174,7 @@ func bytecodeDirectPlannedStructMemberSet(interp *Interpreter, receiver runtime.
 		var err error
 		value, err = interp.convertStructFieldAssignment(inst, ast.Int(int64(plan.fieldIndex)), value, env)
 		if err != nil {
-			failed, err := assignmentMismatchResult(err)
+			failed, err := interp.assignmentMatchFailure(err, false)
 			return failed, true, err
 		}
 		if err := storeNative(value); err != nil {
@@ -197,7 +197,7 @@ func bytecodeDirectPlannedStructMemberSet(interp *Interpreter, receiver runtime.
 	}
 	computed, err = interp.convertStructFieldAssignment(inst, ast.Int(int64(plan.fieldIndex)), computed, env)
 	if err != nil {
-		failed, err := assignmentMismatchResult(err)
+		failed, err := interp.assignmentMatchFailure(err, false)
 		return failed, true, err
 	}
 	if err := storeNative(computed); err != nil {

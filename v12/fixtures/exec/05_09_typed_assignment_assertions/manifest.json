@@ -1,16 +1,15 @@
 {
-  "description": "Typed assignments assert runtime union, optional, result and interface values atomically and return the RHS or an Error",
+  "description": "Typed assignments assert union, optional, result and interface values atomically, return the converted RHS on success, and raise on an unconditional mismatch.",
   "expect": {
     "stdout": [
       "7",
       "rhs",
-      "true",
+      "raised",
       "7",
       "rhs",
       "9",
-      "mismatch",
       "11",
-      "true",
+      "raised",
       "11",
       "13",
       "17",

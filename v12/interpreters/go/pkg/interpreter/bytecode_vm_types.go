@@ -10,6 +10,7 @@ type bytecodeInstruction struct {
 	name                string
 	nameSimple          bool
 	storeTyped          bool
+	softAssignment      bool
 	operator            string
 	value               runtime.Value
 	genericStructMatch  *bytecodeGenericStructPatternPlan

@@ -49,7 +49,7 @@ func TestDynamicIndexCompoundPreservesPrimitiveContracts(t *testing.T) {
  fn real()->Array f32 {[1.5_f32]}`, `
  values:=make()
  do {print(values[0]+=1)} rescue {case _:Error=>print("overflow")};print(values[0])
- (values[0]+=1_i32) or {err=>print("no narrowing")};print(values[0])
+ do {values[0]+=1_i32} rescue {case _:MatchError=>print("no narrowing")};print(values[0])
  print(values[0]-=1_u8);print((values[0].&=15_u8) match {case _:u8=>true,case _=>false})
  print(values[0].<<=1_u8);print(values[0])
  dynimport index.write_numbers.producer.{big,real}
@@ -57,7 +57,7 @@ func TestDynamicIndexCompoundPreservesPrimitiveContracts(t *testing.T) {
  do {print(wide[0]+=1_u128)} rescue {case _:Error=>print("wide overflow")}
  print(wide[0].>>=127_u32)
  floats:=real();print(floats[0]+=7);print(floats[0] match {case _:f32=>true,case _=>false})
- (floats[0]+=2_f64) or {err=>print("float narrowing")};print(floats[0])`)
+ do {floats[0]+=2_f64} rescue {case _:MatchError=>print("float narrowing")};print(floats[0])`)
 	want := "overflow\n255\nno narrowing\n255\n254\ntrue\n28\n28\n340282366920938463463374607431768211455\nwide overflow\n1\n8.5\ntrue\nfloat narrowing\n8.5\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "open_index_write_numbers.able", source)); got != want {
 		t.Fatalf("dynamic update primitive contracts: %q, want %q", got, want)

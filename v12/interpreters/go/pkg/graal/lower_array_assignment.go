@@ -62,7 +62,11 @@ func (g *gen) emitIndexAssignValue(target *ast.IndexExpression, value ast.Expres
 		return g.emitOpenIndexAssignment(target, value, wantValue)
 	}
 	if stored, ok := g.indexStoredRHS[target]; ok && g.checkedAssignmentNeeded(value, stored.typ) {
-		return g.emitCheckedAssignmentResult(value, stored.typ, wantValue, func(converted binding) error {
+		receiver, err := g.inferType(target.Object)
+		if err != nil {
+			return err
+		}
+		return g.emitCheckedAssignmentResult(value, stored.typ, wantValue, receiver.kind == kindArray || g.inDynamicRealm(), nil, func(converted binding) error {
 			raw := g.indexRHS[target]
 			g.load(converted.slot, converted.typ)
 			g.store(raw.slot, raw.typ)

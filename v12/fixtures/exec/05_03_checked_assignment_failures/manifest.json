@@ -1,5 +1,5 @@
 {
-  "description": "Known-field and typed local/captured/global/parameter mismatches return Error without storing; successful writes convert values and RHS exceptions preserve their payload.",
+  "description": "Typed binding and known-field mismatches raise without storing. Successful writes convert values and RHS exceptions preserve their payload.",
   "expect": {
     "stdout": [
       "field",
