@@ -19,13 +19,13 @@ extern java fn echo_bool(x:Array bool)->Array bool {return x;}
 extern go fn echo_char(x:Array char)->Array char {return x}
 extern java fn echo_char(x:Array char)->Array char {return x;}
 prelude go {var primitiveSaved []uint8}
-prelude java {final class PrimitiveSaved{static short[] value;}}
+prelude java {final class PrimitiveSaved{static byte[] value;}}
 extern go fn keep(x:Array u8)->Array u8{primitiveSaved=x;x[0]=255;return x}
-extern java fn keep(x:Array u8)->Array u8{PrimitiveSaved.value=x;x[0]=255;return x;}
+extern java fn keep(x:Array u8)->Array u8{PrimitiveSaved.value=x;x[0]=(byte)255;return x;}
 extern go fn mutate()->void{primitiveSaved[0]=0}
 extern java fn mutate()->void{PrimitiveSaved.value[0]=0;}
 extern go fn nested(x:Array(Array u8))->Array(Array u8){x[0][0]=255;return x}
-extern java fn nested(x:Array(Array u8))->Array(Array u8){x[0][0]=255;return x;}
+extern java fn nested(x:Array(Array u8))->Array(Array u8){x[0][0]=(byte)255;return x;}
 fn main()->void{
  a_i8:Array i8:=[-128_i8,127_i8];print(echo_i8(a_i8))
  a_i16:Array i16:=[-32768_i16,32767_i16];print(echo_i16(a_i16))

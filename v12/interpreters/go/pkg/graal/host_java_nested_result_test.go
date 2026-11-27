@@ -3,8 +3,8 @@ package graal
 import "testing"
 
 func TestJavaHostRegistersNestedArraysInsideResult(t *testing.T) {
-	source := `prelude java {final class NestedResultHost {static short[][] saved;}}
-extern java fn read()->!Array (Array u8) {NestedResultHost.saved=new short[][]{{255,0}};return NestedResultHost.saved;}
+	source := `prelude java {final class NestedResultHost {static byte[][] saved;}}
+extern java fn read()->!Array (Array u8) {NestedResultHost.saved=new byte[][]{{(byte)255,0}};return NestedResultHost.saved;}
 extern java fn mutate()->void {NestedResultHost.saved[0][0]=7;}
 fn main() {
  read() match {case rows:Array (Array u8)=>{mutate();print(((rows[0] or {err=>raise err})[0] or {err=>raise err}));print(((rows[0] or {err=>raise err})[1] or {err=>raise err}))},case error:Error=>print(error.message())}

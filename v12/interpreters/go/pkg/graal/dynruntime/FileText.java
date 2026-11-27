@@ -112,11 +112,8 @@ public final class FileText {
                 fragments.write(buffer, start, length);
             }
         }
-        public short[] invalidBytes() {
-            if (invalid == null) return null;
-            short[] result = new short[invalid.length];
-            for (int i = 0; i < result.length; i++) result[i] = (short)(invalid[i] & 255);
-            return result;
+        public byte[] invalidBytes() {
+            return invalid;
         }
     }
 

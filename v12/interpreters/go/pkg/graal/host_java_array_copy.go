@@ -18,7 +18,8 @@ func javaPrimitiveArrayCopies(typ valType) (string, string, bool) {
 	layout := layoutArray(typ.class, elem)
 	storage := map[byte]string{'B': "byte", 'S': "short", 'I': "int", 'J': "long", 'F': "float", 'D': "double", 'Z': "boolean"}[layout.dataDesc[1]]
 	array := javaAbleType(typ)
-	if elem.kind != kindLong || !elem.unsigned && !elem.character {
+	// Array u8 stores byte[] like the host, so its bits copy unchanged.
+	if elem.kind != kindLong || !elem.unsigned && !elem.character || elem.unsigned && elem.bits() == 8 {
 		return "return java.util.Arrays.copyOf(x.data,x.size);",
 			"java.util.Objects.requireNonNull(x,\"null host array\"); return new " + array + "(java.util.Arrays.copyOf(x,x.length));", true
 	}

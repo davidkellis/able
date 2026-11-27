@@ -33,10 +33,10 @@ final class LineChecks {
   var reader=new FileText.Reader(lazy,4096);
   check("a".equals(reader.next(true)));
   try { reader.next(true); throw new AssertionError("invalid UTF-8 accepted"); }
-  catch (java.nio.charset.CharacterCodingException expected) { check(reader.invalidBytes()[0]==255); }
+  catch (java.nio.charset.CharacterCodingException expected) { check(reader.invalidBytes()[0]==(byte)255); }
   var bad=new FileText.Reader(new ByteArrayInputStream(new byte[]{(byte)0xc3}),4);
   try { bad.next(true); throw new AssertionError("truncated UTF-8 accepted"); }
-  catch (java.nio.charset.CharacterCodingException expected) { check(bad.invalidBytes()[0]==195); }
+  catch (java.nio.charset.CharacterCodingException expected) { check(bad.invalidBytes()[0]==(byte)0xc3); }
  }
 }}
 extern java fn checks()->void {LineChecks.run();}

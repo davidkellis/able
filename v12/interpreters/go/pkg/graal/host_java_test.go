@@ -11,7 +11,7 @@ final class HostValues {static Object handle=new Object(); static int[] saved;}}
 extern go fn pick(value:i32)->i32 {return int32(99)}
 fn pick(value:i32)->i32 {0}
 extern java fn pick(value:i32)->i32 {return value+1;}
-extern java fn bytes(value:Array u8)->Array u8 {value[0]=255;return value;}
+extern java fn bytes(value:Array u8)->Array u8 {value[0]=(byte)255;return value;}
 extern java fn save(value:Array i32)->Array i32 {HostValues.saved=value;return value;}
 extern java fn mutate()->void {HostValues.saved[0]=99;}
 extern java fn nested(value:Array (Array i32))->Array (Array i32) {value[0][0]=44;return value;}
@@ -22,7 +22,7 @@ extern java fn io()->IoHandle {return HostValues.handle;}
 extern java fn proc()->ProcHandle {return HostValues.handle;}
 extern java fn roundtrip(value:IoHandle)->IoHandle {return value;}
 extern java fn fail()->!i32 {throw host_error("host failed");}
-extern java fn invalid()->u8 {return (short)256;}
+extern java fn invalid()->u16 {return 65536;}
 fn main() {
  print(pick(6));a:Array u8:=[1_u8,2_u8];b:=bytes(a);print((a[0] or {err=>raise err}));print((b[0] or {err=>raise err}))
  c:Array i32:=[3];d:=save(c);mutate();print((c[0] or {err=>raise err}));print((d[0] or {err=>raise err}))
@@ -32,7 +32,7 @@ fn main() {
  r:=fail();r match {case e:Error=>print(e.message()),case n:i32=>print(n)}
  do {invalid()} rescue {case err=>print(err.message())}
 }`
-	want := "7\n1\n255\n3\n3\n8\n44\n18446744073709551616\n170141183460469231731687303715884105727\n7\nnil\n<IoHandle>\n<ProcHandle>\ntrue\ntrue\nhost failed\nhost integer outside u8\n"
+	want := "7\n1\n255\n3\n3\n8\n44\n18446744073709551616\n170141183460469231731687303715884105727\n7\nnil\n<IoHandle>\n<ProcHandle>\ntrue\ntrue\nhost failed\nhost integer outside u16\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "java_host_core.able", source)); got != want {
 		t.Fatalf("host boundary: %q, want %q", got, want)
 	}

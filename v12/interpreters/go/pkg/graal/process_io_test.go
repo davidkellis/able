@@ -24,7 +24,7 @@ extern java fn close(h:IoHandle)->!void {
  try{ProcessIO.close(h);}catch(Exception e){throw host_error(ProcessState.encodeFailure(e));}
 }
 extern java fn flush(h:IoHandle)->!void {ProcessIO.flush(h);}
-extern java fn bytes()->Array u8 {byte[] b=IOTest.output.toByteArray();short[] r=new short[b.length];for(int i=0;i<b.length;i++)r[i]=(short)(b[i]&255);return r;}
+extern java fn bytes()->Array u8 {return IOTest.output.toByteArray();}
 fn take(h:IoHandle,n:i32)->Array u8 {
  read(h,n) match {case data:Array u8=>data,case _=>{raise "read failed"}}
 }

@@ -94,12 +94,9 @@ public final class FileSystem {
         entries.sort((left, right) -> FileText.compareNames(left[0], right[0]));
         return entries.toArray(String[][]::new);
     }
-    public static short[] readBytes(String text) throws IOException {
+    public static byte[] readBytes(String text) throws IOException {
         if (Thread.currentThread().isVirtual()) return BlockingIO.call(() -> readBytes(text));
-        byte[] data = Files.readAllBytes(path(text));
-        short[] bytes = new short[data.length];
-        for (int i = 0; i < data.length; i++) bytes[i] = (short)(data[i] & 255);
-        return bytes;
+        return Files.readAllBytes(path(text));
     }
     public static String readText(String text) throws IOException {
         if (Thread.currentThread().isVirtual()) return BlockingIO.call(() -> readText(text));

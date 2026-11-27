@@ -36,7 +36,6 @@ func TestJavaHostPrimitiveArrayCopyOwnershipAndLength(t *testing.T) {
 
 func TestJavaHostUnsignedArrayRejectsLateAndNegativeValues(t *testing.T) {
 	for _, tt := range []struct{ typ, host, invalid string }{
-		{"u8", "short", "-1"}, {"u8", "short", "256"},
 		{"u16", "int", "-1"}, {"u16", "int", "65536"},
 		{"u32", "long", "-1L"}, {"u32", "long", "4294967296L"},
 	} {
@@ -60,7 +59,7 @@ func TestJavaHostFloatArrayCopiesAndNestedPrimitiveArrays(t *testing.T) {
  extern java fn doubles()->Array f64{return new double[]{Double.NaN,-0.0,Double.NEGATIVE_INFINITY};}
  extern java fn check_singles(values:Array f32)->bool{return Float.isNaN(values[0])&&Float.floatToRawIntBits(values[1])==0x80000000&&values[2]==Float.POSITIVE_INFINITY;}
  extern java fn check_doubles(values:Array f64)->bool{return Double.isNaN(values[0])&&Double.doubleToRawLongBits(values[1])==Long.MIN_VALUE&&values[2]==Double.NEGATIVE_INFINITY;}
- extern java fn nested(values:Array(Array u8))->Array(Array u8){values[0][0]=255;return values;}
+ extern java fn nested(values:Array(Array u8))->Array(Array u8){values[0][0]=(byte)255;return values;}
  fn main()->void{print(check_singles(singles()));print(check_doubles(doubles()));rows:Array(Array u8):=[[128_u8]];copy:=nested(rows);print(rows);print(copy);copy[0]or{e=>raise e};print(rows)}`
 	runScopedSource(t, source, "true\ntrue\n[[128]]\n[[255]]\n[[128]]\n", false)
 }

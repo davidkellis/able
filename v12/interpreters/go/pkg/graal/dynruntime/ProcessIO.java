@@ -11,6 +11,7 @@ import java.nio.channels.ClosedChannelException;
 import java.nio.channels.FileChannel;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.WritableByteChannel;
+import java.util.Arrays;
 import java.util.HashSet;
 
 /** Core Java stream operations. Language records are constructed by Able. */
@@ -51,16 +52,14 @@ public final class ProcessIO {
             if (closed.contains(new Identity(handle))) throw new ClosedChannelException();
         }
     }
-    public static short[] read(Object handle, int maximum) throws IOException {
+    public static byte[] read(Object handle, int maximum) throws IOException {
         validate(handle);
-        if (maximum <= 0) return new short[0];
+        if (maximum <= 0) return new byte[0];
         check(handle);
         byte[] data = new byte[maximum];
         int count = readBytes(handle, data);
         if (count < 0) return null;
-        short[] result = new short[count];
-        for (int i = 0; i < count; i++) result[i] = (short)(data[i] & 255);
-        return result;
+        return count == data.length ? data : Arrays.copyOf(data, count);
     }
     static int readBytes(Object handle, byte[] data) throws IOException {
         check(handle);
@@ -68,14 +67,12 @@ public final class ProcessIO {
         if (handle instanceof ReadableByteChannel channel) return channel.read(ByteBuffer.wrap(data));
         throw new IOException("handle is not readable");
     }
-    public static int write(Object handle, short[] bytes) throws IOException {
+    public static int write(Object handle, byte[] bytes) throws IOException {
         validate(handle);
         if (bytes.length == 0) return 0;
         check(handle);
-        byte[] data = new byte[bytes.length];
-        for (int i = 0; i < data.length; i++) data[i] = (byte)bytes[i];
-        if (handle instanceof OutputStream output) { output.write(data); return data.length; }
-        if (handle instanceof WritableByteChannel channel) return channel.write(ByteBuffer.wrap(data));
+        if (handle instanceof OutputStream output) { output.write(bytes); return bytes.length; }
+        if (handle instanceof WritableByteChannel channel) return channel.write(ByteBuffer.wrap(bytes));
         throw new IOException("handle is not writable");
     }
     public static void flush(Object handle) throws IOException {

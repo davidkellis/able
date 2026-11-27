@@ -44,7 +44,7 @@ func javaHostType(typ valType) string {
 		if typ.unsigned {
 			switch typ.bits() {
 			case 8:
-				return "short"
+				return "byte" // two's complement; host code reads Byte.toUnsignedInt
 			case 16:
 				return "int"
 			case 32:
@@ -137,7 +137,9 @@ func javaConversionMethods(typ valType) string {
 		} else {
 			inside = "return (" + javaHostType(typ) + ")x;"
 			outside = "return (long)x;"
-			if typ.unsigned {
+			if typ.unsigned && typ.bits() == 8 {
+				outside = "return (long)(x & 0xFF);" // every byte fits u8
+			} else if typ.unsigned {
 				outside = fmt.Sprintf("if(x<0 || x>%dL) throw host_error(\"host integer outside %s\"); return (long)x;", uint64(1)<<typ.bits()-1, typ.integerName())
 			}
 			if typ.character {
