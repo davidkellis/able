@@ -1,6 +1,10 @@
 package typechecker
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 func (c *Checker) finalizeMemberAccessType(expr *ast.MemberAccessExpression, objectType Type, memberType Type) Type {
 	final := memberType
@@ -206,6 +210,17 @@ func (c *Checker) isTypeNamespaceReceiver(env *Environment, expr *ast.MemberAcce
 	if env == nil || expr == nil {
 		return false
 	}
+	if qualified, ok := expr.Object.(*ast.MemberAccessExpression); ok && qualified != nil {
+		// pkg.Type.m: the package's export records which names are types.
+		pkgIdent, pkgOK := qualified.Object.(*ast.Identifier)
+		member, memberOK := qualified.Member.(*ast.Identifier)
+		if !pkgOK || !memberOK || pkgIdent == nil || member == nil {
+			return false
+		}
+		typ, found := env.Lookup(pkgIdent.Name)
+		pkg, isPackage := typ.(PackageType)
+		return found && isPackage && pkg.TypeNamespaces[member.Name]
+	}
 	ident, ok := expr.Object.(*ast.Identifier)
 	return ok && ident != nil && env.isTypeNamespace(ident.Name)
 }
@@ -226,4 +241,16 @@ func (c *Checker) lookupTypeQualifiedSelfMethod(object Type, name string) (Funct
 	c.recordActiveMethodSelection(c.lastMethodSelection)
 	c.lastMethodSelection = MethodSelection{}
 	return fn, true
+}
+
+// missingMemberMessage names a type-qualified function (spec 9.3) that
+// receiver syntax cannot reach.
+func (c *Checker) missingMemberMessage(object Type, owner, name string) string {
+	saved := c.lastMethodSelection
+	_, _, found, _ := c.lookupMethodInMethodSets(object, name, true, true)
+	c.lastMethodSelection = saved
+	if found {
+		return fmt.Sprintf("typechecker: %s is a type-qualified function; call %s.%s(...)", name, owner, name)
+	}
+	return fmt.Sprintf("typechecker: struct '%s' has no member '%s'", owner, name)
 }

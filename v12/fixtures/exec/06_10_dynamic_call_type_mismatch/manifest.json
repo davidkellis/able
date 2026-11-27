@@ -1,0 +1,25 @@
+{
+  "description": "Dynamic calls check arguments and returns by the typed binding write rule (widening only; untyped literals adopt the annotation; unions, nullables and aggregates checked), raising MatchError before the body or at the return (spec 5.1)",
+  "expect": {
+    "stdout": [
+      "argument raised",
+      "Parameter type mismatch for 'n': expected i64, got String",
+      "Return type mismatch: expected i64, got String",
+      "narrowing raised",
+      "union raised",
+      "nullable raised",
+      "local: Parameter type mismatch for 'n': expected i64, got String",
+      "2",
+      "local aggregate raised",
+      "body ran",
+      "42",
+      "body ran",
+      "3",
+      "0",
+      "either ran",
+      "maybe ran",
+      "41"
+    ],
+    "exit": 0
+  }
+}

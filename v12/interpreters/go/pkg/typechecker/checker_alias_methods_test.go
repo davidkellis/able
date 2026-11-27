@@ -194,6 +194,10 @@ func TestAliasTypeQualifiedMethodsUseCanonicalExport(t *testing.T) {
 	prelude.Define("corealias", PackageType{Package: "corealias", Symbols: coreSymbols})
 	prelude.Define("extalias", PackageType{Package: "extalias", Symbols: extSymbols})
 	for name, typ := range coreSymbols {
+		if _, isType := typ.(StructType); isType {
+			prelude.DefineType(name, typ) // as importing a type does
+			continue
+		}
 		prelude.Define(name, typ)
 	}
 	for name, typ := range extSymbols {

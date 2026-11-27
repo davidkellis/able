@@ -20,7 +20,7 @@ public final class DynamicAbsenceLinkCheck {
             Object value = call.invokeWithArguments(args);
             throw new AssertionError("unexpected value " + value);
         } catch (IllegalStateException expected) {
-            if (!expected.getMessage().contains("incompatible shape")) throw expected;
+            if (!mismatch(expected, "incompatible shape")) throw expected;
         }
     }
 
@@ -90,5 +90,11 @@ public final class DynamicAbsenceLinkCheck {
         reader.join();
         if (failure.get() != null) throw new AssertionError("absence publication", failure.get());
         System.out.println("dynamic absence link checks passed");
+    }
+
+    // An unfitting argument is a MatchError naming the parameter (spec 5.1).
+    static boolean mismatch(Throwable failure, String expected) {
+        String message = failure.getMessage();
+        return message.contains(expected) || failure instanceof able.prog.Dyn.ArgumentMismatch && message.startsWith("Parameter type mismatch");
     }
 }

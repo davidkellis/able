@@ -120,7 +120,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				return diags, final
 			}
 		}
-		if fnType, ok, detail := c.lookupMethod(objectType, memberName, true, true); ok {
+		if fnType, ok, detail := c.lookupMethod(objectType, memberName, true, c.isTypeNamespaceReceiver(env, expr)); ok {
 			candidates = append(candidates, fnType)
 			methodFound = true
 		} else if detail != "" {
@@ -166,7 +166,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			return diags, final
 		}
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: struct '%s' has no member '%s'", ty.StructName, memberName),
+			Message: c.missingMemberMessage(objectType, ty.StructName, memberName),
 			Node:    expr,
 		})
 	case StructInstanceType:
@@ -245,7 +245,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			return diags, final
 		}
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: struct '%s' has no member '%s'", ty.StructName, memberName),
+			Message: c.missingMemberMessage(objectType, ty.StructName, memberName),
 			Node:    expr,
 		})
 	case ArrayType:

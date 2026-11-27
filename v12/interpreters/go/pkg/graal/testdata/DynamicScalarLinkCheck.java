@@ -19,7 +19,7 @@ public final class DynamicScalarLinkCheck {
             String result = (String)call.invokeExact("x");
             throw new AssertionError("unexpected value " + result);
         } catch (IllegalStateException expected) {
-            if (!expected.getMessage().contains(message)) throw expected;
+            if (!mismatch(expected, message)) throw expected;
         }
     }
     static void rejectedLong(MethodHandle call, String message) throws Throwable {
@@ -27,7 +27,7 @@ public final class DynamicScalarLinkCheck {
             long result = (long)call.invokeExact("x");
             throw new AssertionError("unexpected integer " + result);
         } catch (IllegalStateException expected) {
-            if (!expected.getMessage().contains(message)) throw expected;
+            if (!mismatch(expected, message)) throw expected;
         }
     }
     static void rejectedWide(MethodHandle call) throws Throwable {
@@ -35,7 +35,7 @@ public final class DynamicScalarLinkCheck {
             WideInteger result = (WideInteger)call.invokeExact("x");
             throw new AssertionError("unexpected wide value " + result);
         } catch (IllegalStateException expected) {
-            if (!expected.getMessage().contains("incompatible shape")) throw expected;
+            if (!mismatch(expected, "incompatible shape")) throw expected;
         }
     }
     public static void main(String[] args) throws Throwable {
@@ -127,5 +127,11 @@ public final class DynamicScalarLinkCheck {
         Dyn.define(pkg, "fn value(name:String)->String {\"recovered\"}");
         if (!((String)formatted.invokeExact("x")).equals("recovered")) throw new AssertionError("recovery");
         System.out.println("dynamic scalar link checks passed");
+    }
+
+    // An unfitting argument is a MatchError naming the parameter (spec 5.1).
+    static boolean mismatch(Throwable failure, String expected) {
+        String message = failure.getMessage();
+        return message.contains(expected) || failure instanceof able.prog.Dyn.ArgumentMismatch && message.startsWith("Parameter type mismatch");
     }
 }

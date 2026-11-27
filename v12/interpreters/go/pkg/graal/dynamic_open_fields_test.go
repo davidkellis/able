@@ -39,7 +39,7 @@ fn run()->i64 {h:=__able_channel_new(1);__able_channel_send(h,Cell {value:7_i64}
 		{"invalid_receiver", `fn run()->i64 {h:=__able_channel_new(1);__able_channel_send(h,7_i64);do {print(__able_channel_receive(h).value)} rescue {case _=>print("scalar")};__able_channel_close(h);do {print(__able_channel_receive(h).value)} rescue {case _=>print("nil")};0_i64}`,
 			`print(run())`, "scalar\nnil\n0\n"},
 		{"widths", `struct Cell {value:i64,code:char}
-fn run()->i64 {h:=__able_channel_new(1);__able_channel_send(h,Cell {value:7_i64,code:'A'});v:=__able_channel_receive(h);result:=(n:i8:=v.value);result match {case _:Error=>print("width"),case _=>print("wrong")};v.code match {case _:i64=>print("wrong"),case c:char=>print(c),case _=>print("missing")};0_i64}`,
+fn run()->i64 {h:=__able_channel_new(1);__able_channel_send(h,Cell {value:7_i64,code:'A'});v:=__able_channel_receive(h);do {n:i8:=v.value;print("wrong")} rescue {case _:MatchError=>print("width")};v.code match {case _:i64=>print("wrong"),case c:char=>print(c),case _=>print("missing")};0_i64}`,
 			`print(run())`, "width\nA\n0\n"},
 		{"receiver_once", `struct Cell {value:i64}
 fn run()->i64 {h:=__able_channel_new(2);__able_channel_send(h,Cell {value:3_i64});__able_channel_send(h,Cell {value:4_i64});value:i64:=__able_channel_receive(h).value;next:i64:=__able_channel_receive(h).value;value*10_i64+next}`,

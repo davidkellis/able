@@ -1,0 +1,46 @@
+## Spec 5.1: dynamic code is not checked statically. An argument must fit its
+## parameter, and a returned value its return type, by the rule of a typed
+## binding write (widening conversions only; untyped literals take the
+## annotated type). Otherwise a MatchError is raised at the call, before the
+## body runs, or at the return.
+fn main() -> !void {
+  p := dyn.def_package("dynamic.call.mismatch.producer")!
+  p.def("fn take(n: i64) -> i64 {
+  print(\"body ran\")
+  n + 1
+}
+fn small(n: i32) -> i32 { n }
+fn unsigned(n: u64) -> u64 { n }
+fn either(v: i64 | String) -> String { \"either ran\" }
+fn maybe(v: ?i64) -> String { \"maybe ran\" }
+fn total(values: Array i64) -> i64 { values.len() }
+fn pick(flag: bool) { if flag { \"wrong\" } else { 41_i64 } }
+fn answer(flag: bool) -> i64 { pick(flag) }
+fn local() -> void {
+  do { take(\"wrong\") } rescue { case e: MatchError => print(\"local: \" + e.message()) }
+  print(total([1_i64, 2_i64]))
+  words := [\"x\"]
+  do { total(words) } rescue { case _: MatchError => print(\"local aggregate raised\") }
+}")!
+  q := dyn.def_package("dynamic.call.mismatch.consumer")!
+  q.def("dynimport dynamic.call.mismatch.producer.{take, small, unsigned, either, maybe, pick, answer, local}
+fn run() -> void {
+  do { take(\"wrong\") } rescue { case _: MatchError => print(\"argument raised\") }
+  do { take(pick(true)) } rescue { case e: MatchError => print(e.message()) }
+  do { answer(true) } rescue { case e: MatchError => print(e.message()) }
+  wide := 5_i64
+  do { small(wide) } rescue { case _: MatchError => print(\"narrowing raised\") }
+  do { either(true) } rescue { case _: MatchError => print(\"union raised\") }
+  do { maybe(\"s\") } rescue { case _: MatchError => print(\"nullable raised\") }
+  local()
+  print(take(pick(false)))
+  print(take(2_i32))
+  print(unsigned(0))
+  print(either(\"s\"))
+  print(maybe(nil))
+  print(answer(false))
+}")!
+  dynimport dynamic.call.mismatch.consumer.{run}
+  run()
+  void
+}

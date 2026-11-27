@@ -97,6 +97,13 @@ func (vm *bytecodeVM) coerceProgramReturnValue(program *bytecodeProgram, instr *
 	if noCoercion {
 		return val, nil
 	}
+	if layout.dynamicFn != nil {
+		coerced, err := vm.interp.dynamicReturnValue(layout.dynamicFn, layout.returnType, val, vm.env)
+		if err != nil && instr != nil && instr.node != nil {
+			err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
+		}
+		return coerced, err
+	}
 	if layout.returnNullableSimple != "" {
 		if _, isGenericSimple := genericNames[layout.returnNullableSimple]; !isGenericSimple {
 			if coerced, ok, err := vm.coerceNullableSimpleProgramReturn(layout.returnNullableSimple, val); ok {
@@ -153,7 +160,7 @@ func (vm *bytecodeVM) coerceCachedCanonicalProgramReturnValue(canonical ast.Type
 			return runtime.VoidValue{}, nil
 		}
 		expected := typeExpressionToString(canonical)
-		err := fmt.Errorf("Return type mismatch: expected %s, got void", expected)
+		err := vm.interp.returnTypeMismatch(expected, "void")
 		if instr != nil && instr.node != nil {
 			err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
 		}
@@ -178,7 +185,7 @@ func (vm *bytecodeVM) coerceCachedCanonicalProgramReturnValue(canonical ast.Type
 		if actualExpr := vm.interp.typeExpressionFromValue(val); actualExpr != nil {
 			actual = typeExpressionToString(actualExpr)
 		}
-		err := fmt.Errorf("Return type mismatch: expected %s, got %s", expected, actual)
+		err := vm.interp.returnTypeMismatch(expected, actual)
 		if instr != nil && instr.node != nil {
 			err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
 		}

@@ -258,6 +258,11 @@ type Interpreter struct {
 	nextMutexHandle         int64
 	concurrencyErrorStructs map[string]*runtime.StructDefinitionValue
 	standardErrorStructs    map[string]*runtime.StructDefinitionValue
+	// standardErrorAmbient maps a stand-in definition (no able.core.errors
+	// declaration loaded) to its error kind.
+	standardErrorAmbient map[*runtime.StructDefinitionValue]string
+	// dynamicDecls holds runtime-defined function declarations (spec 5.1).
+	dynamicDecls sync.Map
 
 	stringHostReady bool
 	osReady         bool
@@ -597,6 +602,7 @@ func newInterpreter(exec Executor, mode execMode) *Interpreter {
 		mutexes:                                  make(map[int64]*mutexState),
 		concurrencyErrorStructs:                  make(map[string]*runtime.StructDefinitionValue),
 		standardErrorStructs:                     make(map[string]*runtime.StructDefinitionValue),
+		standardErrorAmbient:                     make(map[*runtime.StructDefinitionValue]string),
 		orderingStructs:                          make(map[string]*runtime.StructDefinitionValue),
 		orderingValues:                           make(map[string]*runtime.StructInstanceValue),
 		arraysByHandle:                           make(map[int64]arrayHandleTracking),

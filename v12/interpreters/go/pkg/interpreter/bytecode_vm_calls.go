@@ -198,21 +198,13 @@ func (vm *bytecodeVM) tryInlineCall(callee runtime.Value, args []runtime.Value, 
 			arg := args[idx]
 			paramType := inlineParamType(layout, idx)
 			if inlineParamNeedsRuntimeCoercion(layout, idx, fn) && !inlineParamCoercionUnnecessary(vm.interp, layout, idx, paramType, arg) {
-				if coerced, ok, err := inlineCoerceValueBySimpleType(inlineParamSimpleType(layout, idx), arg); err != nil {
+				coerced, err := vm.interp.coerceSlotParam(fn, idx, inlineParamSimpleType(layout, idx), paramType, arg, callNode, vm.env)
+				if err != nil {
 					vm.releaseSlotFrame(slots)
 					vm.releaseI32RegisterFrame(calleeI32Values, calleeI32Valid)
 					return nil, err
-				} else if ok {
-					arg = coerced
-				} else {
-					coerced, err := vm.interp.coerceValueToTypeInEnv(paramType, arg, vm.env)
-					if err != nil {
-						vm.releaseSlotFrame(slots)
-						vm.releaseI32RegisterFrame(calleeI32Values, calleeI32Valid)
-						return nil, err
-					}
-					arg = coerced
 				}
+				arg = coerced
 			}
 			vm.copyInlineCallArgToSlot(slots, idx, arg)
 			seedInlineCalleeI32RegisterSlot(layout, calleeI32Values, calleeI32Valid, idx, arg)
@@ -348,21 +340,13 @@ func (vm *bytecodeVM) tryInlineResolvedCallFromStack(fn *runtime.FunctionValue, 
 				arg := vm.stackValue(sourceArgBase + idx - 1)
 				paramType := inlineParamType(layout, idx)
 				if inlineParamNeedsRuntimeCoercion(layout, idx, fn) && !inlineParamCoercionUnnecessary(vm.interp, layout, idx, paramType, arg) {
-					if coerced, ok, err := inlineCoerceValueBySimpleType(inlineParamSimpleType(layout, idx), arg); err != nil {
+					coerced, err := vm.interp.coerceSlotParam(fn, idx, inlineParamSimpleType(layout, idx), paramType, arg, callNode, vm.env)
+					if err != nil {
 						vm.releaseSlotFrame(slots)
 						vm.releaseI32RegisterFrame(calleeI32Values, calleeI32Valid)
 						return nil, err
-					} else if ok {
-						arg = coerced
-					} else {
-						coerced, err := vm.interp.coerceValueToTypeInEnv(paramType, arg, vm.env)
-						if err != nil {
-							vm.releaseSlotFrame(slots)
-							vm.releaseI32RegisterFrame(calleeI32Values, calleeI32Valid)
-							return nil, err
-						}
-						arg = coerced
 					}
+					arg = coerced
 				}
 				vm.copyInlineCallArgToSlot(slots, idx, arg)
 				seedInlineCalleeI32RegisterSlot(layout, calleeI32Values, calleeI32Valid, idx, arg)
@@ -378,21 +362,13 @@ func (vm *bytecodeVM) tryInlineResolvedCallFromStack(fn *runtime.FunctionValue, 
 			arg := vm.stackValue(sourceArgBase + idx)
 			paramType := inlineParamType(layout, idx)
 			if inlineParamNeedsRuntimeCoercion(layout, idx, fn) && !inlineParamCoercionUnnecessary(vm.interp, layout, idx, paramType, arg) {
-				if coerced, ok, err := inlineCoerceValueBySimpleType(inlineParamSimpleType(layout, idx), arg); err != nil {
+				coerced, err := vm.interp.coerceSlotParam(fn, idx, inlineParamSimpleType(layout, idx), paramType, arg, callNode, vm.env)
+				if err != nil {
 					vm.releaseSlotFrame(slots)
 					vm.releaseI32RegisterFrame(calleeI32Values, calleeI32Valid)
 					return nil, err
-				} else if ok {
-					arg = coerced
-				} else {
-					coerced, err := vm.interp.coerceValueToTypeInEnv(paramType, arg, vm.env)
-					if err != nil {
-						vm.releaseSlotFrame(slots)
-						vm.releaseI32RegisterFrame(calleeI32Values, calleeI32Valid)
-						return nil, err
-					}
-					arg = coerced
 				}
+				arg = coerced
 			}
 			vm.copyInlineCallArgToSlot(slots, idx, arg)
 			seedInlineCalleeI32RegisterSlot(layout, calleeI32Values, calleeI32Valid, idx, arg)
@@ -483,21 +459,13 @@ func (vm *bytecodeVM) tryInlineSelfCallFromStack(fn *runtime.FunctionValue, argB
 			arg := vm.stackValue(argBase + idx)
 			paramType := inlineParamType(layout, idx)
 			if inlineParamNeedsRuntimeCoercion(layout, idx, fn) && !inlineParamCoercionUnnecessary(vm.interp, layout, idx, paramType, arg) {
-				if coerced, ok, err := inlineCoerceValueBySimpleType(inlineParamSimpleType(layout, idx), arg); err != nil {
+				coerced, err := vm.interp.coerceSlotParam(fn, idx, inlineParamSimpleType(layout, idx), paramType, arg, callNode, vm.env)
+				if err != nil {
 					vm.releaseSlotFrame(slots)
 					vm.releaseI32RegisterFrame(calleeI32Values, calleeI32Valid)
 					return nil, err
-				} else if ok {
-					arg = coerced
-				} else {
-					coerced, err := vm.interp.coerceValueToTypeInEnv(paramType, arg, vm.env)
-					if err != nil {
-						vm.releaseSlotFrame(slots)
-						vm.releaseI32RegisterFrame(calleeI32Values, calleeI32Valid)
-						return nil, err
-					}
-					arg = coerced
 				}
+				arg = coerced
 			}
 			vm.copyInlineCallArgToSlot(slots, idx, arg)
 			seedInlineCalleeI32RegisterSlot(layout, calleeI32Values, calleeI32Valid, idx, arg)
@@ -557,17 +525,11 @@ func (vm *bytecodeVM) tryInlineSelfCallWithArg(fn *runtime.FunctionValue, arg ru
 			noCoercion = inlineCoercionUnnecessaryWithInterpreter(vm.interp, paramType, arg)
 		}
 		if !noCoercion {
-			if coerced, ok, err := inlineCoerceValueBySimpleType(layout.firstParamSimple, arg); err != nil {
+			coerced, err := vm.interp.coerceSlotParam(fn, 0, layout.firstParamSimple, paramType, arg, callNode, vm.env)
+			if err != nil {
 				return nil, err
-			} else if ok {
-				arg = coerced
-			} else {
-				coerced, err := vm.interp.coerceValueToTypeInEnv(paramType, arg, vm.env)
-				if err != nil {
-					return nil, err
-				}
-				arg = coerced
 			}
+			arg = coerced
 		}
 	}
 

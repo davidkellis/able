@@ -43,7 +43,9 @@ public final class DynamicLinkCheck {
 			if (!exc.getClass().getName().equals("able.prog.Raised")) throw exc;
 			Object error = exc.getClass().getField("value").get(exc);
 			String detail = (String) error.getClass().getField("message").get(error);
-			if (!detail.contains(message)) {
+			// An unfitting argument is a MatchError naming the parameter (spec 5.1).
+			boolean argument = error.getClass().getName().equals("able.prog.MatchError") && detail.startsWith("Parameter type mismatch");
+			if (!detail.contains(message) && !argument) {
 				throw exc;
 			}
 		}

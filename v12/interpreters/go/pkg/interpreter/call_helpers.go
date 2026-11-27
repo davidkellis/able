@@ -264,6 +264,9 @@ func (i *Interpreter) callResolvedFunctionValue(fn *runtime.FunctionValue, parti
 	}
 	result, err := i.invokeFunction(fn, evalArgs, env, call, argsMutable)
 	if err != nil {
+		if _, raised := err.(raiseSignal); raised {
+			return nil, err
+		}
 		if mismatchErr := i.reportOverloadMismatch(fn, evalArgs, call); mismatchErr != nil {
 			return nil, mismatchErr
 		}

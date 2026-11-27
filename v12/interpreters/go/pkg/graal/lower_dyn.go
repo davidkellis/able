@@ -74,6 +74,15 @@ func (g *gen) emitDynFunc(call *ast.FunctionCall) (valType, bool, error) {
 	if g.hinted && (g.hint.kind == kindFieldValue || !dynamicScalarArgument(g.hint) && g.hint.kind != kindVoid) {
 		return g.emitDynScalarCall(call, "value")
 	}
+	// An unhinted open Option/Result result has no scalar call tag: link the
+	// encoded value and convert it to the declared result here.
+	if want := g.dynamicCallResult(call); !g.hinted && !dynamicScalarArgument(want) && want.kind != kindVoid {
+		got, found, err := g.emitDynScalarCall(call, "value")
+		if err == nil && found {
+			err = g.coerce(got, want, call)
+		}
+		return want, found, err
+	}
 	return g.emitDynScalarCall(call, "call")
 }
 

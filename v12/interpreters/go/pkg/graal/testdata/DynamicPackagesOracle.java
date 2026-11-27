@@ -38,8 +38,14 @@ public final class DynamicPackagesOracle {
             marker.invokeWithArguments(local.getDeclaredConstructor().newInstance());
             throw new AssertionError("user nominal identity shared across artifacts");
         } catch (IllegalStateException expected) {
-            if (!expected.getMessage().contains("incompatible shape")) throw expected;
+            if (!mismatch(expected, "incompatible shape")) throw expected;
         }
         System.out.println("dynamic package registry passed");
+    }
+
+    // An unfitting argument is a MatchError naming the parameter (spec 5.1).
+    static boolean mismatch(Throwable failure, String expected) {
+        String message = failure.getMessage();
+        return message.contains(expected) || failure instanceof able.prog.Dyn.ArgumentMismatch && message.startsWith("Parameter type mismatch");
     }
 }

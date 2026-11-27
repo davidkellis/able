@@ -64,6 +64,19 @@ public final class DynArguments {
             && decoder.declaration().equals(declaration == null ? "" : declaration) ? decoder : null;
     }
 
+    /** The declared name of parameter index, for mismatch messages, or null. */
+    static String parameterName(MethodType original, String declaration, Class<?> owner, String name, int index) {
+        if (owner == null) return null;
+        Decoder decoder = checkedDecoder(original, declaration, owner, name);
+        if (decoder == null) return null;
+        try {
+            MethodHandle names = MethodHandles.publicLookup().findStatic(ownedHelper(decoder, owner), "names$",
+                MethodType.methodType(String.class));
+            String[] all = ((String) names.invoke()).split(",", -1);
+            return index < all.length && !all[index].isEmpty() ? all[index] : null;
+        } catch (Throwable failure) { return null; }
+    }
+
     private static Class<?> ownedHelper(Decoder decoder, Class<?> owner) throws ClassNotFoundException {
         Class<?> helper = Class.forName(decoder.helper(), false, owner.getClassLoader());
         if (helper.getClassLoader() != owner.getClassLoader()) throw new ClassNotFoundException(decoder.helper());

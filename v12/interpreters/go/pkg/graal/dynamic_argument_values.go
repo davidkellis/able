@@ -69,6 +69,9 @@ func (g *gen) dynamicArgumentMetadata(functions []*fnSig, entry string) ([]byte,
 				if !dynamicEntryLiteralArgument(fn, i) {
 					context.adoptBoundaryInteger(parameter)
 				}
+				if name := dynamicParameterName(fn, i); name != "" && parameter.kind != kindUnit && !context.assignable(fieldValueType(), parameter) {
+					return parameter, context.emitBoundaryConversion(parameter, "Parameter type mismatch for '"+name+"': expected ")
+				}
 				return parameter, context.coerce(fieldValueType(), parameter, fn.fn)
 			})
 			if err != nil {
@@ -81,6 +84,18 @@ func (g *gen) dynamicArgumentMetadata(functions []*fnSig, entry string) ([]byte,
 			}
 			methods = append(methods, method)
 		}
+		names := make([]string, len(fn.params))
+		for i := range fn.params {
+			names[i] = dynamicParameterName(fn, i)
+		}
+		named := newAssembler(pool)
+		named.ldcString(strings.Join(names, ","))
+		named.areturn()
+		namesMethod, err := named.finish(0x0009, "names$", "()Ljava/lang/String;")
+		if err != nil {
+			return nil, err
+		}
+		methods = append(methods, namesMethod)
 		last := len(fn.params) - 1
 		if last >= 0 && nullableParameter(fn.params[last]) {
 			method, err := g.dynamicOmittedArgument(pool, fn, last)
@@ -158,4 +173,15 @@ func (g *gen) dynamicOmittedArgument(pool *constPool, fn *fnSig, last int) (meth
 	}
 	returnPartialValue(a, parameter)
 	return a.finish(0x0009, fmt.Sprintf("omitted$%d", last), methodDesc(nil, parameter))
+}
+
+// dynamicParameterName names a plainly bound parameter for mismatch messages.
+func dynamicParameterName(fn *fnSig, index int) string {
+	if fn.fn == nil || index >= len(fn.fn.Params) || fn.fn.Params[index] == nil {
+		return ""
+	}
+	if id, ok := fn.fn.Params[index].Name.(*ast.Identifier); ok && id != nil {
+		return lexicalSourceName(id.Name)
+	}
+	return ""
 }

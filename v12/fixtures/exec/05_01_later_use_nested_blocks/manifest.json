@@ -1,0 +1,7 @@
+{
+  "description": "Unannotated empty constructors take their type arguments from uses inside for, while and if bodies (spec 5.1.2)",
+  "expect": {
+    "stdout": ["2", "i32", "i64", "3", "20", "String", "3"],
+    "exit": 0
+  }
+}

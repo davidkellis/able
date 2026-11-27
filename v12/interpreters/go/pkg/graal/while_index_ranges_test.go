@@ -108,8 +108,9 @@ func TestIndexRangeLoopsPreserveCheckedBehavior(t *testing.T) {
 		{"negative-counter", `fn make()->Array i64{[0_i64]}`, `values:=make();index:=-1_i64;while index < 3_i64 {values[0]+=index;index+=1_i64};print(values[0])`, "2\n"},
 		{"negative-term", `fn make()->Array i64{[-4611686018427387904_i64]}`, `values:=make();index:=0_i64;while index < 3_i64 {values[0]+=-4294967296_i64;index+=1_i64};print(values[0])`, "-4611686031312289792\n"},
 		{"key-error", `fn make()->Array i64{[0_i64]}`, `values:=make();alias:=values;index:=0_i64;do {while index < 4_i64 {values[index // (2_i64-index)]+=1_i64;index+=1_i64}} rescue {case _:Error=>print("key error")};print(alias[0])`, "key error\n1\n"},
-		{"unsigned-term", `fn make()->Array i64{[0_i64]}`, `values:=make();index:=0_i64;while index < 1_i64 {(values[0]+=1_u64) or {err=>print("conversion")};index+=1_i64};print(values[0])`, "conversion\n0\n"},
-		{"ignored-unsigned-term", `fn make()->Array i64{[0_i64]}`, `values:=make();index:=0_i64;do {while index < 1_i64 {values[0]+=1_u64;index+=1_i64}} rescue {case _:Error=>print("unexpected raise")};print(values[0])`, "0\n"},
+		{"unsigned-term", `fn make()->Array i64{[0_i64]}`, `values:=make();index:=0_i64;while index < 1_i64 {do {values[0]+=1_u64} rescue {case _:MatchError=>print("conversion")};index+=1_i64};print(values[0])`, "conversion\n0\n"},
+		// A compound write that does not fit raises in dynamic code (spec 5.3).
+		{"unhandled-unsigned-term", `fn make()->Array i64{[0_i64]}`, `values:=make();index:=0_i64;do {while index < 1_i64 {values[0]+=1_u64;index+=1_i64}} rescue {case _:MatchError=>print("raised")};print(values[0])`, "raised\n0\n"},
 		{"future", `fn make()->Future (Array i64){spawn {[0_i64]}}`, `values:=make();index:=0_i64;while index < 3_i64 {values[0]+=index;index+=1_i64};print(values[0])`, "3\n"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

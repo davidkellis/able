@@ -110,13 +110,57 @@ func (i *Interpreter) resolveStandardErrorStruct(name string) *runtime.StructDef
 	placeholder := ast.NewStructDefinition(ast.NewIdentifier(name), nil, ast.StructKindNamed, nil, nil, false)
 	def := &runtime.StructDefinitionValue{Node: placeholder}
 	i.standardErrorStructs[name] = def
+	i.standardErrorAmbient[def] = name
 	return def
+}
+
+// ambientErrorText is a MatchError's message, kept off its fields.
+type ambientErrorText string
+
+// ambientErrorMethod gives a stand-in standard error the Error methods its
+// declaration would supply, as the Graal runtime's built-in errors have them,
+// so code that never loads able.core.errors (dynamic packages) can call them.
+func (i *Interpreter) ambientErrorMethod(inst *runtime.StructInstanceValue, name string) (runtime.Value, bool) {
+	kind, ok := i.standardErrorAmbient[inst.Definition]
+	method, known := i.errorNativeMethods[name]
+	if !ok || !known {
+		return nil, false
+	}
+	text := func(field string) string {
+		if value, ok := structNamedFieldValue(inst, field); ok {
+			if str, ok := value.(runtime.StringValue); ok {
+				return str.Val
+			}
+		}
+		return ""
+	}
+	message := ""
+	switch standardRuntimeErrorKind(kind) {
+	case standardMatch:
+		text, _ := inst.Native.(ambientErrorText)
+		message = string(text)
+	case standardOverflow:
+		message = text("operation")
+	case standardDivisionByZero:
+		message = "division by zero"
+	case standardShiftOutOfRange:
+		message = "shift out of range"
+	case standardNegativeExponent:
+		message = "Negative integer exponent is not supported"
+	case standardUnwrap:
+		message = "unwrapped nil"
+	default:
+		return nil, false
+	}
+	receiver := runtime.ErrorValue{Message: message, Payload: map[string]runtime.Value{"value": inst}}
+	return &runtime.NativeBoundMethodValue{Receiver: receiver, Method: method}, true
 }
 
 func (i *Interpreter) makeStandardErrorValue(err standardRuntimeError) runtime.ErrorValue {
 	def := i.resolveStandardErrorStruct(string(err.kind))
 	fields := map[string]runtime.Value{}
 	switch err.kind {
+	case standardMatch:
 	case standardOverflow:
 		operation := err.operation
 		if operation == "" {
@@ -133,6 +177,9 @@ func (i *Interpreter) makeStandardErrorValue(err standardRuntimeError) runtime.E
 	instance := &runtime.StructInstanceValue{
 		Definition: def,
 		Fields:     fields,
+	}
+	if err.kind == standardMatch {
+		instance.Native = ambientErrorText(err.message)
 	}
 	payload := map[string]runtime.Value{
 		"value": instance,

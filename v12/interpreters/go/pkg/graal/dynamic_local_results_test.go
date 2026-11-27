@@ -108,3 +108,23 @@ func TestDynamicLocalResultSharedFixture(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	runImplementationEntry(t, "../../../../fixtures/exec/13_31_dynamic_helper_results/main.able", "11\n101\n102\n11\n101\n102\n11\n101\n102\n")
 }
+
+// An unused rescue around an open Option/Result local call links an encoded
+// value; the call-site name must not carry the result's JVM descriptor.
+func TestDynamicLocalOutcomeResultsInsideRescue(t *testing.T) {
+	t.Setenv("ABLEGRAAL", buildAblegraal(t))
+	for _, tc := range []struct{ name, ret, value string }{
+		{"u8", "!u8", "7_u8"}, {"i32", "!i32", "7"}, {"string", "!String", `"s"`},
+		{"bytes", "!Array u8", "[7_u8]"}, {"option", "?u8", "7_u8"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			body, _ := json.Marshal(`struct Fault{};impl Error for Fault{fn message(self:Self)->String{"fault"};fn cause(self:Self)->?Error{nil}}
+ fn f()->` + tc.ret + `{` + tc.value + `};fn bad()->` + tc.ret + `{raise Fault{}}
+ fn run()->void{do{f()} rescue{case _=>print("bad")};do{bad()} rescue{case err:Error=>print(err.message())};print("ok")}`)
+			source := fmt.Sprintf(`fn main(){p:=dyn.def_package("local.rescue.%s")!;p.def(%s)!;dynimport local.rescue.%s.{run};run()}`, tc.name, body, tc.name)
+			if got := runJar(t, graalJava(t), compileJar(t, "local_rescue.able", source)); got != "fault\nok\n" {
+				t.Fatalf("rescued local outcome: %q", got)
+			}
+		})
+	}
+}

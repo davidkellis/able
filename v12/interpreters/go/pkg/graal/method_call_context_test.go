@@ -64,7 +64,9 @@ fn main() {
 		t.Fatal(err)
 	}
 	t.Setenv("ABLE_SOURCE_ROOT_ONLY", "1")
-	if _, err := compileFile(entry); err == nil || !strings.Contains(err.Error(), "main.able:3") {
+	// Spec 5.1.2: the first determining use (line 4) fixes HashMap String i64,
+	// so the disagreeing later call (line 5) is the error.
+	if _, err := compileFile(entry); err == nil || !strings.Contains(err.Error(), "main.able:5") {
 		t.Fatalf("conflicting uses: %v", err)
 	}
 }

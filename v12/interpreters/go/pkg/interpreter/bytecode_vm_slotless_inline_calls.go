@@ -126,8 +126,15 @@ func (vm *bytecodeVM) tryInlineSlotlessResolvedCallFromStack(fn *runtime.Functio
 		arg := vm.slotlessInlineCallParamValue(idx, sourceArgBase, paramCount, missingOptional, injectReceiverIntoParam0, injectedReceiver)
 		arg = vm.materializePrimitiveValue(bytecodeMaterializationCandidateStatic, bytecodeMaterializationReasonStaticCall, arg)
 		paramType := vm.interp.canonicalizeTypeExpressionCached(param.ParamType, fn.Closure, vm.interp.typeExpressionReferencesAliasCached(param.ParamType))
-		if paramType != nil && !callPlan.paramUsesGeneric(idx) && !vm.interp.coerceValueToTypeWouldBeNoOp(paramType) && !inlineCoercionUnnecessaryWithInterpreter(vm.interp, paramType, arg) {
-			coerced, err := vm.interp.coerceValueToTypeInEnv(paramType, arg, vm.env)
+		dynamic := vm.interp.isDynamicFunction(fn)
+		if paramType != nil && !callPlan.paramUsesGeneric(idx) && (dynamic || !vm.interp.coerceValueToTypeWouldBeNoOp(paramType)) && !inlineCoercionUnnecessaryWithInterpreter(vm.interp, paramType, arg) {
+			var coerced runtime.Value
+			var err error
+			if dynamic {
+				coerced, err = vm.interp.dynamicArgument(fn, idx, paramType, arg, callNode, vm.env)
+			} else {
+				coerced, err = vm.interp.coerceValueToTypeInEnv(paramType, arg, vm.env)
+			}
 			if err != nil {
 				return nil, err
 			}

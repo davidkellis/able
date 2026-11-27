@@ -540,6 +540,9 @@ func (i *Interpreter) structInstanceMember(inst *runtime.StructInstanceValue, me
 			} else if bound != nil {
 				return bound, nil
 			}
+			if method, ok := i.ambientErrorMethod(inst, ident.Name); ok {
+				return method, nil
+			}
 			if val, ok := structNamedFieldValue(inst, ident.Name); ok {
 				return val, nil
 			}
@@ -562,6 +565,9 @@ func (i *Interpreter) structInstanceMember(inst *runtime.StructInstanceValue, me
 			} else if ok {
 				return bindResolvedMethodValue(inst, method, ident.Name)
 			}
+		}
+		if method, ok := i.ambientErrorMethod(inst, ident.Name); ok {
+			return method, nil
 		}
 		return nil, fmt.Errorf("No field or method named '%s'", ident.Name)
 	case *ast.IntegerLiteral:

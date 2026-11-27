@@ -99,6 +99,11 @@ func (i *Interpreter) resolveDirectCallMemberCallable(env *runtime.Environment, 
 		callable = i.narrowGenericUnionMethodCallable(callable, receiverTypeHint)
 		return callable, receiver, true, found, err
 	}
+	if inst, ok := receiver.(*runtime.StructInstanceValue); ok && inst != nil {
+		if method, ok := i.ambientErrorMethod(inst, memberName); ok {
+			return method, nil, false, true, nil
+		}
+	}
 	callable, found, err := i.resolveStaticMemberCallable(receiver, memberName)
 	return callable, nil, false, found, err
 }

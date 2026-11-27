@@ -1,6 +1,9 @@
 package interpreter
 
-import "able/interpreter-go/pkg/runtime"
+import (
+	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/runtime"
+)
 
 func ensureMutableCallArgs(args []runtime.Value, argsMutable bool) ([]runtime.Value, bool) {
 	if argsMutable {
@@ -9,7 +12,7 @@ func ensureMutableCallArgs(args []runtime.Value, argsMutable bool) ([]runtime.Va
 	return append([]runtime.Value(nil), args...), true
 }
 
-func invokeFunctionBindArgsForSlotLayout(i *Interpreter, fn *runtime.FunctionValue, callerEnv *runtime.Environment, layout *bytecodeFrameLayout, bindArgs []runtime.Value, argsMutable bool) ([]runtime.Value, bool, error) {
+func invokeFunctionBindArgsForSlotLayout(i *Interpreter, fn *runtime.FunctionValue, callerEnv *runtime.Environment, layout *bytecodeFrameLayout, bindArgs []runtime.Value, argsMutable bool, call *ast.FunctionCall) ([]runtime.Value, bool, error) {
 	if layout == nil || len(bindArgs) == 0 || !layout.anyParamCoercion {
 		return bindArgs, argsMutable, nil
 	}
@@ -26,15 +29,9 @@ func invokeFunctionBindArgsForSlotLayout(i *Interpreter, fn *runtime.FunctionVal
 		if inlineParamCoercionUnnecessary(i, layout, idx, paramType, arg) {
 			continue
 		}
-		coerced, ok, err := inlineCoerceValueBySimpleType(inlineParamSimpleType(layout, idx), arg)
+		coerced, err := i.coerceSlotParam(fn, idx, inlineParamSimpleType(layout, idx), paramType, arg, call, callerEnv)
 		if err != nil {
 			return nil, argsMutable, err
-		}
-		if !ok {
-			coerced, err = i.coerceValueToTypeInEnv(paramType, arg, callerEnv)
-			if err != nil {
-				return nil, argsMutable, err
-			}
 		}
 		bindArgs, argsMutable = ensureMutableCallArgs(bindArgs, argsMutable)
 		bindArgs[idx] = coerced

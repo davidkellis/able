@@ -163,6 +163,29 @@ public final class DynScalars {
         return !result || carrier(shape[type.parameterCount()]) == type.returnType();
     }
 
+    // The first scalar argument whose supplied type cannot widen to its
+    // declared parameter, as a message, or null.
+    static String argumentMismatch(String mode, MethodType site, String declaration, MethodType actual,
+            java.util.function.IntFunction<String> names) {
+        String[] expected = suppliedShape(mode, site), declared = declaredShape(declaration, actual);
+        if (expected == null || declared == null || declared.length != expected.length) return null;
+        for (int i = 0; i < site.parameterCount(); i++) {
+            String from = expected[i], to = declared[i];
+            if (carrier(from) == null || carrier(to) == null || from.equals("encoded") || to.equals("encoded")
+                    || to.equals("unit") || from.startsWith("future:") || to.startsWith("future:")) continue;
+            if (!assignable(from, to)) {
+                String named = names.apply(i);
+                return "Parameter type mismatch for " + (named == null ? "argument " + (i + 1) : "'" + named + "'")
+                    + ": expected " + label(to) + ", got " + label(from);
+            }
+        }
+        return null;
+    }
+
+    private static String label(String tag) {
+        return tag.equals("str") ? "String" : tag.equals("unit") ? "void" : tag;
+    }
+
     static String[] suppliedShape(String mode, MethodType type) {
         if (!mode.startsWith("$able$")) return physicalShape(type);
         String[] fields = mode.split("\\$", -1);

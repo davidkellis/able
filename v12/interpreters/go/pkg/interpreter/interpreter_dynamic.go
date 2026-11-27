@@ -190,6 +190,7 @@ func (i *Interpreter) evaluateDynamicDefinition(pkgName, source string) runtime.
 		targetParts = baseParts
 	}
 	mod.Package = ast.NewPackageStatement(stringsToIdentifiers(targetParts), false)
+	i.registerDynamicModule(mod)
 	defer i.beginDynamicFunctionBatch()()
 
 	prevDynamic := i.dynamicDefinitionMode
@@ -261,6 +262,7 @@ func (i *Interpreter) evaluateDynamicEval(pkgName, source string) runtime.Value 
 		targetParts = baseParts
 	}
 	mod.Package = ast.NewPackageStatement(stringsToIdentifiers(targetParts), false)
+	i.registerDynamicModule(mod)
 	defer i.beginDynamicFunctionBatch()()
 
 	prevDynamic := i.dynamicDefinitionMode

@@ -33,11 +33,13 @@ public final class Dyn {
 	private static final ConcurrentHashMap<String, ImportContext> imports = new ConcurrentHashMap<>();
 	private static final ConcurrentHashMap<String, DynPackage> packages = new ConcurrentHashMap<>();
 	private static final ConcurrentHashMap<String, DynDeclarationImports.Owner> declarationOwners = new ConcurrentHashMap<>();
-	private static final MethodHandle failure;
+	private static final MethodHandle failure, mismatch;
 
 	static {
 		try {
 			failure = MethodHandles.lookup().findStatic(Dyn.class, "unavailable",
+				MethodType.methodType(Object.class, String.class));
+			mismatch = MethodHandles.lookup().findStatic(Dyn.class, "mismatched",
 				MethodType.methodType(Object.class, String.class));
 		} catch (ReflectiveOperationException exc) {
 			throw new ExceptionInInitializerError(exc);
@@ -243,6 +245,15 @@ public final class Dyn {
 		throw new IllegalStateException(message);
 	}
 
+	/** An argument that does not fit its parameter; the call site raises MatchError (spec 5.1). */
+	public static final class ArgumentMismatch extends IllegalStateException {
+		ArgumentMismatch(String message) { super(message); }
+	}
+
+	private static Object mismatched(String message) {
+		throw new ArgumentMismatch(message);
+	}
+
 	static final class Symbol {
 		private final String name;
 		private record Site(MethodType type, String mode, Class<?> caller, DynGenerics.Request request) {}
@@ -394,6 +405,14 @@ public final class Dyn {
 			} else {
 				message += " has incompatible shape: expected " + type + ", got " + target.type();
 				if (ambiguousShape != null) message += "; unsupported Able shape " + ambiguousShape;
+			}
+			String argument = candidate.type().parameterCount() != type.parameterCount() ? null
+				: DynScalars.argumentMismatch(mode, type, declaration, candidate.type(),
+					index -> DynArguments.parameterName(target.type(), ambiguousShape, targetOwner, exportName, index));
+			if (argument != null) {
+				MethodHandle throwing = MethodHandles.insertArguments(mismatch, 0, argument)
+					.asType(MethodType.methodType(type.returnType()));
+				return MethodHandles.dropArguments(throwing, 0, type.parameterList());
 			}
 			MethodHandle throwing = MethodHandles.insertArguments(failure, 0, message)
 				.asType(MethodType.methodType(type.returnType()));

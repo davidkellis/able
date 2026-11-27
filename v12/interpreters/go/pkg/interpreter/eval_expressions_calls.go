@@ -74,7 +74,7 @@ func (i *Interpreter) coerceReturnValue(returnType ast.TypeExpression, value run
 			return runtime.VoidValue{}, nil
 		}
 		expected := typeExpressionToString(canonical)
-		return nil, fmt.Errorf("Return type mismatch: expected %s, got void", expected)
+		return nil, i.returnTypeMismatch(expected, "void")
 	}
 	if simple, ok := canonical.(*ast.SimpleTypeExpression); ok && simple != nil && simple.Name != nil {
 		name := normalizeKernelAliasName(simple.Name.Name)
@@ -95,7 +95,7 @@ func (i *Interpreter) coerceReturnValue(returnType ast.TypeExpression, value run
 		if actualExpr := i.typeExpressionFromValue(value); actualExpr != nil {
 			actual = typeExpressionToString(actualExpr)
 		}
-		return nil, fmt.Errorf("Return type mismatch: expected %s, got %s", expected, actual)
+		return nil, i.returnTypeMismatch(expected, actual)
 	}
 	coerced, err := i.coerceValueToTypeInEnv(canonical, value, env)
 	if err != nil {
@@ -110,6 +110,9 @@ func (i *Interpreter) coerceCallableReturnValue(fn *runtime.FunctionValue, retur
 	}
 	if i.functionReturnTypeUsesGenerics(fn, returnType) {
 		return value, nil
+	}
+	if i.isDynamicFunction(fn) {
+		return i.dynamicReturnValue(fn, returnType, value, env)
 	}
 	return i.coerceReturnValue(returnType, value, nil, env)
 }
@@ -339,7 +342,7 @@ func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.V
 			return nil, fmt.Errorf("Function '%s' expects %d arguments, got %d", name, paramCount, len(bindArgs))
 		}
 		if slotLayout != nil {
-			coercedArgs, mutated, err := invokeFunctionBindArgsForSlotLayout(i, fn, env, slotLayout, bindArgs, argsMutable)
+			coercedArgs, mutated, err := invokeFunctionBindArgsForSlotLayout(i, fn, env, slotLayout, bindArgs, argsMutable, call)
 			if err != nil {
 				return nil, err
 			}
@@ -352,8 +355,15 @@ func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.V
 				}
 				arg := bindArgs[idx]
 				paramType := i.canonicalizeTypeExpressionCached(param.ParamType, fn.Closure, i.typeExpressionReferencesAliasCached(param.ParamType))
-				if paramType != nil && !callPlan.paramUsesGeneric(idx) && !i.coerceValueToTypeWouldBeNoOp(paramType) && !inlineCoercionUnnecessaryWithInterpreter(i, paramType, arg) {
-					coerced, err := i.coerceValueToTypeInEnv(paramType, arg, env)
+				dynamic := i.isDynamicFunction(fn)
+				if paramType != nil && !callPlan.paramUsesGeneric(idx) && (dynamic || !i.coerceValueToTypeWouldBeNoOp(paramType)) && !inlineCoercionUnnecessaryWithInterpreter(i, paramType, arg) {
+					var coerced runtime.Value
+					var err error
+					if dynamic {
+						coerced, err = i.dynamicArgument(fn, idx, paramType, arg, call, env)
+					} else {
+						coerced, err = i.coerceValueToTypeInEnv(paramType, arg, env)
+					}
 					if err != nil {
 						return nil, err
 					}
@@ -556,7 +566,7 @@ func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.V
 			hasImplicit = true
 		}
 		if slotLayout != nil {
-			coercedArgs, _, err := invokeFunctionBindArgsForSlotLayout(i, fn, env, slotLayout, bindArgs, argsMutable)
+			coercedArgs, _, err := invokeFunctionBindArgsForSlotLayout(i, fn, env, slotLayout, bindArgs, argsMutable, call)
 			if err != nil {
 				return nil, err
 			}

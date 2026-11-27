@@ -51,14 +51,54 @@ func (g *gen) emitPatternMatchError(expected string, subject binding) error {
 		g.a.ldcString(patternTypeLabel(subject.typ))
 	}
 	g.a.invoke(0xb6, "java/lang/String", "concat", "(Ljava/lang/String;)Ljava/lang/String;", true)
+	g.emitMatchRaise()
+	return nil
+}
+
+// emitMatchRaise raises a MatchError whose message is on the stack.
+func (g *gen) emitMatchRaise() {
 	g.a.astore(g.scratchRef, "java/lang/String")
-	class := matchErrorClass
-	g.a.newObject(class)
+	g.a.newObject(matchErrorClass)
 	g.a.dup()
-	g.a.invoke(0xb7, class, "<init>", "()V", true)
+	g.a.invoke(0xb7, matchErrorClass, "<init>", "()V", true)
 	g.a.dup()
 	g.a.aload(g.scratchRef)
-	g.a.putfield(class, "message", "Ljava/lang/String;")
+	g.a.putfield(matchErrorClass, "message", "Ljava/lang/String;")
 	g.wrapRaised()
+}
+
+// emitBoundaryConversion converts the open value on the stack to want by the
+// typed binding write rule (emitAssignmentConversion), raising MatchError with
+// prefix + "<want>, got <actual>" when it does not fit. Dynamic calls use it
+// for arguments and returns (spec 5.1).
+func (g *gen) emitBoundaryConversion(want valType, prefix string) error {
+	prefix0 := append([]vinfo(nil), g.a.stack[:len(g.a.stack)-1]...)
+	base := append([]vinfo(nil), g.a.locals...)
+	subject := g.allocDynamicCallStage(fieldValueType())
+	g.a.dup()
+	g.store(subject.slot, subject.typ)
+	if err := g.emitAssignmentConversion(want); err != nil {
+		return err
+	}
+	entry := append([]vinfo(nil), g.a.locals...)
+	failed, done := g.fresh("boundary_failed"), g.fresh("boundary_done")
+	g.a.dup()
+	g.a.getfield(outcomeClass, "ok", "Z")
+	g.a.ifBranch(0x99, failed)
+	g.a.getfield(outcomeClass, "value", "Ljava/lang/Object;")
+	g.unbox(want)
+	g.a.gotoLabel(done)
+	g.a.setStack(append(append([]vinfo(nil), prefix0...), outcomeType(kindResult, want).vinfo()))
+	g.a.locals = append([]vinfo(nil), entry...)
+	g.a.label(failed)
+	g.a.popCat1()
+	g.a.ldcString(prefix + patternTypeLabel(want) + ", got ")
+	g.load(subject.slot, subject.typ)
+	g.a.invoke(0xb8, "able/prog/DynSemanticTypes", "label", "(Lable/prog/FieldValue;)Ljava/lang/String;", false)
+	g.a.invoke(0xb6, "java/lang/String", "concat", "(Ljava/lang/String;)Ljava/lang/String;", true)
+	g.emitMatchRaise()
+	g.a.setStack(append(append([]vinfo(nil), prefix0...), want.vinfo()))
+	g.a.locals = base
+	g.a.label(done)
 	return nil
 }

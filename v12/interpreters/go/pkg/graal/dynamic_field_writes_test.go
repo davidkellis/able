@@ -22,9 +22,9 @@ func TestDynamicOpenFieldWrites(t *testing.T) {
  print(result match{case _:i64=>true,case _=>false});print(item.wide)
  print(item.small=255);print(item.single=16777217);print(item.flag=false)
  print((item.optional=nil)==nil)
- (item.small=7_i32) or{err=>print("no narrowing")}
- (item.small=256) or{err=>print("range")}
- (item.flag=7_i32) or{err=>print("type")}
+ do{item.small=7_i32} rescue{case _:MatchError=>print("no narrowing")}
+ do{item.small=256} rescue{case _:MatchError=>print("range")}
+ do{item.flag=7_i32} rescue{case _:MatchError=>print("type")}
  print(item.small);print(item.flag)`, "true\n13\n255\n16777216\nfalse\ntrue\nno narrowing\nrange\ntype\n255\nfalse\n"},
 		{"order", `struct Box {value:i64}
  item:=Box{value:7_i64}

@@ -32,6 +32,13 @@ func (c *Checker) notePendingLocal(env *Environment, decl *ast.AssignmentExpress
 	if !ok || ident == nil || ident.Name == "" || ident.Name == "_" || !c.undeterminedConstructor(decl.Right) || !c.typeUndetermined(typ) {
 		return
 	}
+	// An undefined owner (`Array` without its import) is already reported.
+	if call, isCall := decl.Right.(*ast.FunctionCall); isCall && env != nil {
+		owner := call.Callee.(*ast.MemberAccessExpression).Object.(*ast.Identifier)
+		if _, defined := env.Lookup(owner.Name); !defined {
+			return
+		}
+	}
 	c.pendingLocals = append(c.pendingLocals, pendingLocal{name: ident.Name, env: env, node: ident, declared: typ})
 }
 

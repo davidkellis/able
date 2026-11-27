@@ -58,12 +58,19 @@ methods Box T {
 fn f(o: Options, bx: Box String) -> String {
   o.a() + o.b() + o.c() + o.d() + Options.tag("x") + Options.b(o) + bx.get()
 }
+Named := Options
+fn g() -> String { Named.tag("y") }
 `
 	if diags := checkLiteralSource(t, ok); len(diags) != 0 {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}
 	for _, tc := range []struct{ name, body, want string }{
-		{"named_self_other_type", `fn f() -> void { o := Options { name: "a" }; x := o.tag() }`, "has no member 'tag'"},
+		{"literal_receiver", `fn f() -> String { Options { name: "a" }.tag() }`, "tag is a type-qualified function; call Options.tag(...)"},
+		{"parameter_receiver", `fn f(o: Options) -> String { o.tag() }`, "tag is a type-qualified function; call Options.tag(...)"},
+		{"local_receiver", `fn f() -> void { o := Options { name: "a" }; x := o.tag() }`, "tag is a type-qualified function; call Options.tag(...)"},
+		{"alias_receiver", `fn f(o: Opts) -> String { o.tag() }`, "tag is a type-qualified function; call Options.tag(...)"},
+		{"capitalized_value", `fn f() -> String { Big := Options { name: "a" }; Big.tag() }`, "tag is a type-qualified function; call Options.tag(...)"},
+		{"value_shadows_type", `fn f() -> String { Options := Options { name: "a" }; Options.tag() }`, "tag is a type-qualified function; call Options.tag(...)"},
 		{"other_type_arguments", `fn f(bx: Box String) -> i32 { bx.wrap() }`, "wrap"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

@@ -30,7 +30,7 @@ func TestCheckedIndexProtocolResults(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Setenv("ABLEGRAAL", buildAblegraal(t))
 			body := `value:=make()
- (value[0]="wrong") or{err=>print("returned")};print(value.value)
+ do{value[0]="wrong"}rescue{case _:MatchError=>print("returned")};print(value.value)
  print(value[0]=13_i32);print(value.value)
  failed:=(value[1]=19_i64);print(code(failed));bump();print(code(failed));print(value.value)
  do{value[2]=23_i64}rescue{case err:Error=>print(err.message())};print(value.value)`

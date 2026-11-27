@@ -16,13 +16,14 @@ type bytecodeFrameLayout struct {
 	paramSimpleChecks      []bytecodeSimpleTypeCheck
 	paramKinds             []bytecodeCellKind // cached typed-cell kind for params
 	paramExactStructDef    []*runtime.StructDefinitionValue
-	paramNeedsCoercion     []bool             // cached "may need runtime coercion" flags for inline arg setup
-	anyParamCoercion       bool               // true when any parameter may need runtime coercion
-	anyExplicitCoercion    bool               // true when any non-receiver param may need runtime coercion
-	methodShorthand        bool               // true when the declaration used implicit self shorthand
-	selfCallSlot           int                // reserved slot for recursive self-call fast path; -1 when disabled
-	returnType             ast.TypeExpression // declared return type (for coercion on inline return)
-	returnSimpleType       string             // cached simple type name for inline return coercion checks
+	paramNeedsCoercion     []bool                 // cached "may need runtime coercion" flags for inline arg setup
+	anyParamCoercion       bool                   // true when any parameter may need runtime coercion
+	dynamicFn              *runtime.FunctionValue // runtime-defined source: boundary checks (spec 5.1)
+	anyExplicitCoercion    bool                   // true when any non-receiver param may need runtime coercion
+	methodShorthand        bool                   // true when the declaration used implicit self shorthand
+	selfCallSlot           int                    // reserved slot for recursive self-call fast path; -1 when disabled
+	returnType             ast.TypeExpression     // declared return type (for coercion on inline return)
+	returnSimpleType       string                 // cached simple type name for inline return coercion checks
 	returnSimpleCheck      bytecodeSimpleTypeCheck
 	returnNullableSimple   string
 	returnExactStructDef   *runtime.StructDefinitionValue
@@ -88,6 +89,13 @@ func analyzeFrameLayoutWithEnvAndMethodSet(i *Interpreter, def *ast.FunctionDefi
 	if !slotEligibleWithoutEnv && blockHasSlotUnsafePlaceholder(def.Body) {
 		return nil
 	}
+	// Runtime-defined functions check every annotated parameter (spec 5.1).
+	var dynamicFn *runtime.FunctionValue
+	if i != nil {
+		if _, dynamic := i.dynamicDecls.Load(def); dynamic {
+			dynamicFn = &runtime.FunctionValue{Declaration: def, MethodSet: methodSet}
+		}
+	}
 	var firstParamType ast.TypeExpression
 	firstParamSimple := ""
 	generics := buildFunctionGenericNameSet(def, methodSet)
@@ -123,7 +131,7 @@ func analyzeFrameLayoutWithEnvAndMethodSet(i *Interpreter, def *ast.FunctionDefi
 		if i != nil {
 			noOpCoercion = i.coerceValueToTypeWouldBeNoOp(paramType)
 		}
-		paramNeedsCoercion[idx] = paramType != nil && !paramUsesGeneric(paramType, generics) && !noOpCoercion
+		paramNeedsCoercion[idx] = paramType != nil && !paramUsesGeneric(paramType, generics) && (!noOpCoercion || dynamicFn != nil)
 		if paramNeedsCoercion[idx] {
 			anyParamCoercion = true
 			if idx > 0 {
@@ -169,6 +177,7 @@ func analyzeFrameLayoutWithEnvAndMethodSet(i *Interpreter, def *ast.FunctionDefi
 		returnTypeUsesGenerics: returnTypeUsesGenerics,
 		returnTypeHasAlias:     returnTypeHasAlias,
 		returnCanonicalType:    returnCanonicalType,
+		dynamicFn:              dynamicFn,
 		usesImplicitMember:     blockUsesImplicitMember(def.Body),
 		needsEnvScopes:         blockNeedsEnvScopes(def.Body),
 		preservesControlFlow:   blockPreservesControlFlow(def.Body),

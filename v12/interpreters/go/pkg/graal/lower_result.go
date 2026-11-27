@@ -227,6 +227,12 @@ func (g *gen) failureReturn(outcomeOnStack bool) {
 
 func (g *gen) adaptReturn(got valType, node ast.Node) error {
 	ret := g.fn.ret
+	if got.kind == kindFieldValue && ret.kind != kindFieldValue && ret.kind != kindUnit && g.inDynamicRealm() && !g.assignable(got, ret) && !voidCompletionType(ret) {
+		if err := g.emitBoundaryConversion(ret, "Return type mismatch: expected "); err != nil {
+			return err
+		}
+		return g.returnValue(ret)
+	}
 	if got.kind == kindFieldValue || ret.kind == kindFieldValue {
 		if err := g.coerce(got, ret, node); err != nil {
 			return err
@@ -262,7 +268,10 @@ func (g *gen) adaptReturn(got valType, node ast.Node) error {
 		return g.returnValue(got)
 	}
 	if g.inDynamicRealm() {
-		if err := g.coerce(got, ret, node); err != nil {
+		if err := g.emitSemanticValue(got); err != nil {
+			return err
+		}
+		if err := g.emitBoundaryConversion(ret, "Return type mismatch: expected "); err != nil {
 			return err
 		}
 		return g.returnValue(ret)
@@ -280,6 +289,11 @@ func (g *gen) emitValueMethod(obj valType, name string, args []ast.Expression, t
 	if obj.kind == kindStruct {
 		if typ, ok, err := g.emitStructMethod(obj, name, args, typeArgs, at); ok || err != nil {
 			return typ, err
+		}
+		if layout := g.layoutByClass(obj.class); layout != nil {
+			if _, static := findStructMethod(layout.name, name, true); static {
+				return valType{}, g.fail(at, "%s is a type-qualified function; call %s.%s(...)", name, layout.name, name)
+			}
 		}
 	}
 	return valType{}, g.fail(at, "method %s on %s (kind %d) is not lowered yet", name, obj.descriptor(), obj.kind)

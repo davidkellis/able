@@ -9,6 +9,7 @@ import (
 func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnostic {
 	switch s := stmt.(type) {
 	case *ast.AssignmentExpression:
+		defer markTypeNamespaceAlias(env, s)
 		if idx, ok := s.Left.(*ast.IndexExpression); ok {
 			c.infer.set(s, UnknownType{})
 			var diags []Diagnostic
@@ -347,6 +348,22 @@ func collectAssignmentTargetIdentifiers(target ast.AssignmentTarget, into map[st
 	case *ast.TypedPattern:
 		if inner, ok := t.Pattern.(ast.AssignmentTarget); ok {
 			collectAssignmentTargetIdentifiers(inner, into)
+		}
+	}
+}
+
+// markTypeNamespaceAlias keeps `HashMap := KernelHashMap` a type namespace:
+// the binding names the type, so `HashMap.new()` stays type-qualified.
+func markTypeNamespaceAlias(env *Environment, s *ast.AssignmentExpression) {
+	left, ok := s.Left.(*ast.Identifier)
+	right, rightOK := s.Right.(*ast.Identifier)
+	if !ok || !rightOK || left == nil || right == nil || s.Operator != ast.AssignmentDeclare || !env.isTypeNamespace(right.Name) {
+		return
+	}
+	for scope := env; scope != nil; scope = scope.parent {
+		if _, found := scope.symbols[left.Name]; found {
+			scope.typeNamespaces[left.Name] = true
+			return
 		}
 	}
 }

@@ -671,21 +671,13 @@ func (vm *bytecodeVM) tryInlineCachedCallNameDirectFromSlots(entry *bytecodeCall
 			if coercionMask&(1<<uint(idx)) != 0 {
 				paramType := inlineParamType(layout, idx)
 				if !inlineParamCoercionUnnecessary(vm.interp, layout, idx, paramType, arg) {
-					if coerced, ok, err := inlineCoerceValueBySimpleType(inlineParamSimpleType(layout, idx), arg); err != nil {
+					coerced, err := vm.interp.coerceSlotParam(fn, idx, inlineParamSimpleType(layout, idx), paramType, arg, callNode, vm.env)
+					if err != nil {
 						vm.releaseSlotFrame(slots)
 						vm.releaseI32RegisterFrame(calleeI32Values, calleeI32Valid)
 						return nil, true, err
-					} else if ok {
-						arg = coerced
-					} else {
-						coerced, err := vm.interp.coerceValueToTypeInEnv(paramType, arg, vm.env)
-						if err != nil {
-							vm.releaseSlotFrame(slots)
-							vm.releaseI32RegisterFrame(calleeI32Values, calleeI32Valid)
-							return nil, true, err
-						}
-						arg = coerced
 					}
+					arg = coerced
 				}
 			}
 			vm.copyInlineCallArgToSlot(slots, idx, arg)
@@ -743,21 +735,13 @@ func (vm *bytecodeVM) tryInlineCachedCallNameDirectFromStack(entry *bytecodeCall
 			arg := vm.stackValue(argBase + idx)
 			paramType := inlineParamType(layout, idx)
 			if inlineParamNeedsRuntimeCoercion(layout, idx, fn) && !inlineParamCoercionUnnecessary(vm.interp, layout, idx, paramType, arg) {
-				if coerced, ok, err := inlineCoerceValueBySimpleType(inlineParamSimpleType(layout, idx), arg); err != nil {
+				coerced, err := vm.interp.coerceSlotParam(fn, idx, inlineParamSimpleType(layout, idx), paramType, arg, callNode, vm.env)
+				if err != nil {
 					vm.releaseSlotFrame(slots)
 					vm.releaseI32RegisterFrame(calleeI32Values, calleeI32Valid)
 					return nil, true, err
-				} else if ok {
-					arg = coerced
-				} else {
-					coerced, err := vm.interp.coerceValueToTypeInEnv(paramType, arg, vm.env)
-					if err != nil {
-						vm.releaseSlotFrame(slots)
-						vm.releaseI32RegisterFrame(calleeI32Values, calleeI32Valid)
-						return nil, true, err
-					}
-					arg = coerced
 				}
+				arg = coerced
 			}
 			vm.copyInlineCallArgToSlot(slots, idx, arg)
 			seedInlineCalleeI32RegisterSlot(layout, calleeI32Values, calleeI32Valid, idx, arg)
