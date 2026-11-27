@@ -38,11 +38,12 @@ func methodScopePackageModule() *ast.Module {
 	augmentFn := ast.Fn(
 		"augment",
 		[]*ast.FunctionParameter{
-			ast.Param("item", ast.Ty("Widget")),
+			// The first parameter is not Self, so augment is type-qualified (spec 9.3).
+			ast.Param("base", ast.Ty("i32")),
 			ast.Param("delta", ast.Ty("i32")),
 		},
 		[]ast.Statement{
-			ast.Ret(ast.Bin("+", ast.Member(ast.ID("item"), "value"), ast.ID("delta"))),
+			ast.Ret(ast.Bin("+", ast.ID("base"), ast.ID("delta"))),
 		},
 		ast.Ty("i32"),
 		nil,
@@ -150,7 +151,7 @@ func TestTypeQualifiedFunctionsExcludedFromUFCS(t *testing.T) {
 						ast.Member(ast.ID("pkgmethods"), "Widget"),
 						"augment",
 					),
-					ast.ID("inst"),
+					ast.Int(4),
 					ast.Int(5),
 				),
 			),

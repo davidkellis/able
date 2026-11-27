@@ -415,6 +415,7 @@ func (i *Interpreter) evaluateImplementationDefinition(def *ast.ImplementationDe
 		if fn == nil || fn.ID == nil {
 			return nil, fmt.Errorf("Implementation method requires identifier")
 		}
+		i.markSelfByType(fn, env, canonicalTarget, receiverTarget)
 		fnEnv := runtime.NewEnvironment(env)
 		fnEnv.SetRuntimeData(implCtx)
 		fnVal := &runtime.FunctionValue{Declaration: fn, Closure: fnEnv, MethodPriority: -1, MethodSet: methodSet}
@@ -441,6 +442,7 @@ func (i *Interpreter) evaluateImplementationDefinition(def *ast.ImplementationDe
 				continue
 			}
 			defaultDef := ast.NewFunctionDefinition(sig.Name, sig.Params, sig.DefaultImpl, sig.ReturnType, sig.GenericParams, sig.WhereClause, false, false)
+			defaultDef.SelfByType = interfaceSignatureTakesSelfPattern(ifaceDef.Node, sig)
 			defaultEnv := runtime.NewEnvironment(ifaceDef.Env)
 			defaultEnv.SetRuntimeData(implCtx)
 			selfBindings := make(map[string]ast.TypeExpression)
@@ -552,6 +554,7 @@ func (i *Interpreter) evaluateMethodsDefinition(def *ast.MethodsDefinition, env 
 		if fn == nil || fn.ID == nil {
 			return nil, fmt.Errorf("Method definition requires identifier")
 		}
+		i.markSelfByType(fn, env, target)
 		expectsSelf := functionDefinitionExpectsSelf(fn)
 		exportedName := fn.ID.Name
 		if !expectsSelf {
@@ -569,29 +572,6 @@ func (i *Interpreter) evaluateMethodsDefinition(def *ast.MethodsDefinition, env 
 		i.bindFunctionDeclaration(env, exportedName, fnVal)
 	}
 	return runtime.NilValue{}, nil
-}
-
-func functionDefinitionExpectsSelf(def *ast.FunctionDefinition) bool {
-	if def == nil {
-		return false
-	}
-	if def.IsMethodShorthand {
-		return true
-	}
-	if len(def.Params) == 0 {
-		return false
-	}
-	first := def.Params[0]
-	if first == nil {
-		return false
-	}
-	if ident, ok := first.Name.(*ast.Identifier); ok && strings.EqualFold(ident.Name, "self") {
-		return true
-	}
-	if simple, ok := first.ParamType.(*ast.SimpleTypeExpression); ok && simple.Name != nil && simple.Name.Name == "Self" {
-		return true
-	}
-	return false
 }
 
 func (i *Interpreter) mergeImplementationGenerics(def *ast.ImplementationDefinition, env *runtime.Environment) []*ast.GenericParameter {

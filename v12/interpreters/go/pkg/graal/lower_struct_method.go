@@ -48,20 +48,105 @@ func findStructMethod(structName, name string, static bool) (structMethodTemplat
 	return structMethodTemplate{}, false
 }
 
-func methodIsStatic(fn *ast.FunctionDefinition) bool {
+// methodIsStatic reports a type-qualified function in a block for target:
+// an instance method uses `fn #`, or its first parameter's type is written
+// Self or resolves to the target (spec §9.3). An untyped self is a checker
+// error and stays an instance method.
+func methodIsStatic(fn *ast.FunctionDefinition, target ast.TypeExpression) bool {
 	if fn == nil || fn.IsMethodShorthand {
 		return fn == nil
 	}
-	if len(fn.Params) == 0 {
+	if len(fn.Params) == 0 || fn.Params[0] == nil {
 		return true
 	}
-	// A first parameter named self also makes an instance method
-	// (`fn tag(self: Options, ...)`), as in the interpreters.
-	if id, ok := fn.Params[0].Name.(*ast.Identifier); ok && strings.EqualFold(lexicalSourceName(id.Name), "self") {
+	written := paramTypeExpr(fn.Params[0])
+	if written == nil {
+		id, ok := fn.Params[0].Name.(*ast.Identifier)
+		return !ok || lexicalSourceName(id.Name) != "self"
+	}
+	base := written
+	if generic, ok := base.(*ast.GenericTypeExpression); ok && generic != nil {
+		base = generic.Base
+	}
+	if name, ok := typeNameOf(base); ok && name == "Self" {
 		return false
 	}
-	name, ok := typeNameOf(paramTypeExpr(fn.Params[0]))
-	return !ok || name != "Self"
+	return !appliesNominalTarget(expandPlainAliases(written, 0), expandPlainAliases(target, 0))
+}
+
+// appliesNominalTarget reports param equal to target, or a constructor target
+// applied to further arguments (`Array T` in `methods Array`).
+func appliesNominalTarget(param, target ast.TypeExpression) bool {
+	if sameNominalType(param, target) {
+		return true
+	}
+	if generic, ok := target.(*ast.GenericTypeExpression); ok && generic != nil {
+		if _, bare := param.(*ast.SimpleTypeExpression); bare && sameNominalType(param, generic.Base) {
+			// Omitted type arguments are inferred: `Wrap` for `Wrap T`.
+			return true
+		}
+	}
+	applied, ok := param.(*ast.GenericTypeExpression)
+	if !ok || applied == nil {
+		return false
+	}
+	base, prefix := target, []ast.TypeExpression(nil)
+	if generic, ok := target.(*ast.GenericTypeExpression); ok && generic != nil {
+		base, prefix = generic.Base, generic.Arguments
+	}
+	if !sameNominalType(applied.Base, base) || len(applied.Arguments) <= len(prefix) {
+		return false
+	}
+	for i, arg := range prefix {
+		if !sameNominalType(applied.Arguments[i], arg) {
+			return false
+		}
+	}
+	return true
+}
+
+func expandPlainAliases(expr ast.TypeExpression, depth int) ast.TypeExpression {
+	if depth > 16 {
+		return expr
+	}
+	switch t := expr.(type) {
+	case *ast.SimpleTypeExpression:
+		if t != nil && t.Name != nil {
+			if target, ok := typeAliases[t.Name.Name]; ok && target != nil {
+				return expandPlainAliases(target, depth+1)
+			}
+		}
+	case *ast.GenericTypeExpression:
+		if t == nil {
+			return expr
+		}
+		args := make([]ast.TypeExpression, len(t.Arguments))
+		for i, arg := range t.Arguments {
+			args[i] = expandPlainAliases(arg, depth+1)
+		}
+		return &ast.GenericTypeExpression{Base: expandPlainAliases(t.Base, depth+1), Arguments: args}
+	}
+	return expr
+}
+
+func sameNominalType(a, b ast.TypeExpression) bool {
+	switch x := a.(type) {
+	case *ast.SimpleTypeExpression:
+		y, ok := b.(*ast.SimpleTypeExpression)
+		return ok && x != nil && y != nil && x.Name != nil && y.Name != nil && x.Name.Name == y.Name.Name
+	case *ast.GenericTypeExpression:
+		y, ok := b.(*ast.GenericTypeExpression)
+		if !ok || x == nil || y == nil || len(x.Arguments) != len(y.Arguments) || !sameNominalType(x.Base, y.Base) {
+			return false
+		}
+		for i := range x.Arguments {
+			if !sameNominalType(x.Arguments[i], y.Arguments[i]) {
+				return false
+			}
+		}
+		return true
+	}
+	return false
 }
 
 func expandMethodShorthand(fn *ast.FunctionDefinition) {

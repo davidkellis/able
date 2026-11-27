@@ -80,6 +80,7 @@ func (i *Interpreter) buildInterfaceDefaultMethodValue(ifaceDef *runtime.Interfa
 	ifaceDef, sig := i.interfaceDefaultDeclaration(ifaceDef, name, map[string]bool{})
 	if sig != nil {
 		defaultDef := ast.NewFunctionDefinition(sig.Name, sig.Params, sig.DefaultImpl, sig.ReturnType, sig.GenericParams, sig.WhereClause, false, false)
+		defaultDef.SelfByType = interfaceSignatureTakesSelfPattern(ifaceDef.Node, sig)
 		// A dynamic interface default has both its method-level generic
 		// parameters and the enclosing interface parameters. Preserve the latter
 		// in its method set so bytecode return and parameter coercion keep T (or

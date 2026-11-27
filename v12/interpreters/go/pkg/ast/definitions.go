@@ -119,6 +119,10 @@ type FunctionDefinition struct {
 	WhereClause           []*WhereClauseConstraint `json:"whereClause,omitempty"`
 	IsMethodShorthand     bool                     `json:"isMethodShorthand"`
 	IsPrivate             bool                     `json:"isPrivate"`
+	// SelfByType marks a methods/impl function whose first parameter is
+	// written as a type that resolves to the block's Self (`fn f(o: Options)`
+	// in `methods Options`). Set by the runtime that resolved it.
+	SelfByType bool `json:"-"`
 }
 
 func NewFunctionDefinition(id *Identifier, params []*FunctionParameter, body *BlockExpression, returnType TypeExpression, generics []*GenericParameter, whereClause []*WhereClauseConstraint, isMethodShorthand, isPrivate bool) *FunctionDefinition {

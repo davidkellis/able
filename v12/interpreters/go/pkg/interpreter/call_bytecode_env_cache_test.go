@@ -382,7 +382,7 @@ func TestInvokeFunctionReusesCachedBytecodeCallEnvForMethodSetSlotFunction(t *te
 	}
 	decl := ast.Fn(
 		"box_value",
-		[]*ast.FunctionParameter{ast.Param("self", ast.Gen(ast.Ty("Box"), ast.Ty("T")))},
+		[]*ast.FunctionParameter{ast.Param("self", ast.Ty("Self"))},
 		[]ast.Statement{ast.ID("Self_type")},
 		ast.Ty("String"),
 		nil,
@@ -565,7 +565,8 @@ func TestInvokeFunctionColdPathSeedsExplicitAndCallLocalBindings(t *testing.T) {
 	decl := ast.Fn(
 		"apply",
 		[]*ast.FunctionParameter{
-			ast.Param("self", ast.Gen(ast.Ty("Box"), ast.Ty("T"))),
+			// Built without evaluating a methods block, so it is written Self.
+			ast.Param("self", ast.Ty("Self")),
 			ast.Param("value", ast.Ty("U")),
 		},
 		[]ast.Statement{ast.ID("T_type"), ast.ID("U_type"), ast.ID("Self_type")},

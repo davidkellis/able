@@ -1,0 +1,15 @@
+{
+  "description": "A first parameter typed Self, written as the block's own type (any name, through an alias or with the block's type arguments), or fn # makes a method; self typed as another type is type-qualified.",
+  "expect": {
+    "stdout": [
+      "explicit a",
+      "own_type a",
+      "via_alias a",
+      "shorthand a",
+      "own_type a",
+      "tag x",
+      "boxed"
+    ],
+    "exit": 0
+  }
+}

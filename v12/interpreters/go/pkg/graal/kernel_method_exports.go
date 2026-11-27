@@ -10,7 +10,7 @@ func kernelMethodExport(fn *ast.FunctionDefinition, target ast.TypeExpression) *
 	if fn == nil || fn.ID == nil {
 		return nil
 	}
-	if methodIsStatic(fn) {
+	if methodIsStatic(fn, target) {
 		base := target
 		if applied, ok := base.(*ast.GenericTypeExpression); ok {
 			base = applied.Base

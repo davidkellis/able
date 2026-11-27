@@ -194,7 +194,7 @@ func collectDynamicDeclarations(file string, source []byte, module *ast.Module, 
 			// Private receiver replacements retire earlier public symbols.
 			// Static names are type-qualified and do not replace free functions.
 			for _, function := range declaration.Definitions {
-				if !methodIsStatic(function) {
+				if !methodIsStatic(function, declaration.TargetType) {
 					state.functions = append(state.functions, function.ID.Name)
 				}
 			}

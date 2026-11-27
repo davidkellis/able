@@ -31,7 +31,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		}
 		typ := IntegerType{Suffix: suffix, Literal: literal, Explicit: explicit}
 		c.infer.set(e, typ)
-		return nil, typ
+		return c.suffixedLiteralFitDiagnostics(e), typ
 	case *ast.FloatLiteral:
 		suffix := "f64"
 		if e.FloatType != nil {

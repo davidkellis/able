@@ -1,0 +1,31 @@
+package exec_09_03_method_receiver_by_type
+
+## Semantics: the first parameter's type, not its name, makes a method (9.3).
+
+struct Options { name: String }
+struct Box T { value: T }
+type Opts = Options
+
+methods Options {
+  fn explicit(self: Self) -> String { `explicit ${self.name}` }
+  fn own_type(opts: Options) -> String { `own_type ${opts.name}` }
+  fn via_alias(o: Opts) -> String { `via_alias ${o.name}` }
+  fn #shorthand() -> String { `shorthand ${#name}` }
+  fn tag(self: String) -> String { `tag ${self}` }
+}
+
+methods Box T {
+  fn get(b: Box T) -> T { b.value }
+}
+
+fn main() -> void {
+  opts := Options { name: "a" }
+  print(opts.explicit())
+  print(opts.own_type())
+  print(opts.via_alias())
+  print(opts.shorthand())
+  print(Options.own_type(opts))
+  print(Options.tag("x"))
+  boxed := Box String { value: "boxed" }
+  print(boxed.get())
+}

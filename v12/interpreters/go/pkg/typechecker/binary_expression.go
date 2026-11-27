@@ -11,9 +11,11 @@ func (c *Checker) checkUnaryExpression(env *Environment, expr *ast.UnaryExpressi
 	if expr == nil {
 		return nil, UnknownType{}
 	}
+	c.markNegatedLiteral(expr)
 	operandDiags, operandType := c.checkExpression(env, expr.Operand)
 	var diags []Diagnostic
 	diags = append(diags, operandDiags...)
+	diags = append(diags, c.negatedSuffixedLiteralDiagnostics(expr)...)
 
 	resultType := Type(UnknownType{})
 	switch expr.Operator {

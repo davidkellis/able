@@ -316,6 +316,7 @@
   {"id": "exec/09_00_bytecode_member_calls","status": "seeded","spec_sections": ["9.1","9.4","6.3"],"focus": "bytecode-friendly member access, method calls, and safe navigation"},
   {"id": "exec/09_00_methods_generics_imports_combo","status": "seeded","spec_sections": ["7.1","7.4","9","13.4"],"focus": "composition of generic helpers, inherent methods, and cross-package imports"},
   {"id": "exec/09_02_methods_instance_vs_static","status": "seeded","spec_sections": ["7.4.3","9.1-9.3","13.4"],"focus": "instance vs static methods across imports with UFCS to free functions"},
+  {"id": "exec/09_03_method_receiver_by_type","status": "seeded","spec_sections": ["7.6.2","9.3"],"focus": "first parameter typed Self, the block's own type (any name, alias, block type arguments) or fn # is a method; self of another type is type-qualified"},
   {"id": "exec/09_04_alias_method_targets","status": "seeded","spec_sections": ["4.7.4","9","10.2","6.12.2"],"focus": "Generic alias method targets, nested aliases, higher-order methods, and native array dictionaries"},
   {"id": "exec/09_04_kernel_import_contracts","status": "seeded","spec_sections": ["9.4","12.5","13.4"],"focus": "Canonical Channel/Mutex declarations keep complete method contracts when source UFCS names have different arities."},
   {"id": "exec/09_04_method_set_block_imports","status": "seeded","spec_sections": ["9.4"],"focus": "function- and block-scoped imports bind names and method sets for the rest of their block"},

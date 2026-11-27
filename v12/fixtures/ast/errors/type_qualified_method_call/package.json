@@ -62,7 +62,7 @@
                 "type": "SimpleTypeExpression",
                 "name": {
                   "type": "Identifier",
-                  "name": "Widget"
+                  "name": "i32"
                 }
               }
             },
@@ -88,15 +88,8 @@
                 "type": "BinaryExpression",
                 "operator": "+",
                 "left": {
-                  "type": "MemberAccessExpression",
-                  "object": {
-                    "type": "Identifier",
-                    "name": "item"
-                  },
-                  "member": {
-                    "type": "Identifier",
-                    "name": "value"
-                  }
+                  "type": "Identifier",
+                  "name": "item"
                 },
                 "right": {
                   "type": "Identifier",

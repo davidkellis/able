@@ -566,9 +566,9 @@ func noteUnionMethods(filename string, module *ast.Module, structs map[string]*s
 				constraints[name] = append(constraints[name], classes...)
 			}
 			if onUnion {
-				unionMethodTemplates = append(unionMethodTemplates, unionMethodTemplate{unionName: unionName, static: methodIsStatic(fn), typeParams: typeParams, constraints: constraints, ownerConstraints: ownerConstraints, fn: fn})
+				unionMethodTemplates = append(unionMethodTemplates, unionMethodTemplate{unionName: unionName, static: methodIsStatic(fn, block.TargetType), typeParams: typeParams, constraints: constraints, ownerConstraints: ownerConstraints, fn: fn})
 			} else {
-				structMethodTemplates = append(structMethodTemplates, structMethodTemplate{structName: unionName, static: methodIsStatic(fn), typeParams: typeParams, constraints: constraints, ownerConstraints: ownerConstraints, fn: fn})
+				structMethodTemplates = append(structMethodTemplates, structMethodTemplate{structName: unionName, static: methodIsStatic(fn, block.TargetType), typeParams: typeParams, constraints: constraints, ownerConstraints: ownerConstraints, fn: fn})
 			}
 		}
 	}

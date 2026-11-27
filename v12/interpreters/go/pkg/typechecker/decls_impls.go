@@ -3,7 +3,6 @@ package typechecker
 import (
 	"fmt"
 	"sort"
-	"strings"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -47,7 +46,7 @@ func (c *declarationCollector) functionTypeFromDefinitionWithOptions(
 		}
 		paramTypes[idx] = c.resolveTypeExpressionWithOptions(param.ParamType, scope, typeOpts)
 	}
-	hasSelfParam := len(def.Params) > 0 && strings.EqualFold(functionParameterName(def.Params[0]), "self")
+	hasSelfParam := len(def.Params) > 0 && functionParameterName(def.Params[0]) == "self"
 	if def.IsMethodShorthand && !hasSelfParam {
 		paramTypes = append([]Type{UnknownType{}}, paramTypes...)
 	}
@@ -523,20 +522,7 @@ func (c *declarationCollector) collectMethodsDefinition(def *ast.MethodsDefiniti
 		if len(functionObligations) > 0 {
 			fnType.Obligations = append(fnType.Obligations, functionObligations...)
 		}
-		isSelfMethod := fn.IsMethodShorthand
-		if len(fn.Params) > 0 {
-			first := fn.Params[0]
-			if first != nil {
-				if first.Name != nil {
-					if ident, ok := first.Name.(*ast.Identifier); ok && ident != nil && strings.EqualFold(ident.Name, "self") {
-						isSelfMethod = true
-					}
-				}
-				if simple, ok := first.ParamType.(*ast.SimpleTypeExpression); ok && simple != nil && simple.Name != nil && simple.Name.Name == "Self" {
-					isSelfMethod = true
-				}
-			}
-		}
+		isSelfMethod := firstParamIsSelf(fn, fnType, targetType, def.TargetType)
 		if !isSelfMethod {
 			if len(params) > 0 {
 				merged := make([]GenericParamSpec, 0, len(params)+len(fnType.TypeParams))
@@ -744,8 +730,7 @@ func applyImplicitSelfParam(def *ast.FunctionDefinition, fnType FunctionType, ta
 		}
 		return fnType
 	}
-	name := functionParameterName(firstParam)
-	if name == "" || !strings.EqualFold(name, "self") {
+	if functionParameterName(firstParam) != "self" {
 		return fnType
 	}
 	if !isUnknownType(fnType.Params[0]) {
@@ -757,6 +742,62 @@ func applyImplicitSelfParam(def *ast.FunctionDefinition, fnType FunctionType, ta
 		fnType.Params[0] = target
 	}
 	return fnType
+}
+
+// firstParamIsSelf reports whether a methods-block function takes a receiver:
+// `fn #name`, or a first parameter whose type is Self, written Self or as a
+// type that resolves to the block's target (spec §9.3). An untyped self is
+// reported separately and kept as a receiver.
+func firstParamIsSelf(def *ast.FunctionDefinition, fnType FunctionType, target Type, targetExpr ast.TypeExpression) bool {
+	if def == nil {
+		return false
+	}
+	if def.IsMethodShorthand {
+		return true
+	}
+	if len(def.Params) == 0 || def.Params[0] == nil {
+		return false
+	}
+	first := def.Params[0]
+	if first.ParamType == nil {
+		return functionParameterName(first) == "self"
+	}
+	if typeExpressionBaseName(first.ParamType) == "Self" {
+		return true
+	}
+	if len(fnType.Params) == 0 || target == nil || isUnknownType(target) || isUnknownType(fnType.Params[0]) {
+		return false
+	}
+	return sameType(fnType.Params[0], target) || appliesConstructorTarget(first.ParamType, targetExpr)
+}
+
+// appliesConstructorTarget reports a parameter type written as the target
+// with omitted arguments, or as a constructor target applied to further
+// arguments (`Array T` in `methods Array`).
+func appliesConstructorTarget(param, target ast.TypeExpression) bool {
+	if generic, ok := target.(*ast.GenericTypeExpression); ok && generic != nil {
+		if simple, bare := param.(*ast.SimpleTypeExpression); bare && simple.Name != nil && simple.Name.Name == typeExpressionBaseName(generic.Base) {
+			// Omitted type arguments are inferred: `Wrap` for `Wrap T`.
+			return true
+		}
+	}
+	applied, ok := param.(*ast.GenericTypeExpression)
+	if !ok || applied == nil || target == nil {
+		return false
+	}
+	base, prefix := target, []ast.TypeExpression(nil)
+	if generic, ok := target.(*ast.GenericTypeExpression); ok && generic != nil {
+		base, prefix = generic.Base, generic.Arguments
+	}
+	if typeExpressionBaseName(applied.Base) == "" || typeExpressionBaseName(applied.Base) != typeExpressionBaseName(base) || len(applied.Arguments) <= len(prefix) {
+		return false
+	}
+	for idx, arg := range prefix {
+		if formatTypeExpressionNode(applied.Arguments[idx]) != formatTypeExpressionNode(arg) {
+			return false
+		}
+	}
+	return true
 }
 
 func functionParameterName(param *ast.FunctionParameter) string {

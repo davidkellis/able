@@ -113,7 +113,7 @@ func blockImportPublicNames(module *ast.Module) []string {
 			add(n.ImplName, n.IsPrivate)
 		case *ast.MethodsDefinition:
 			for _, fn := range n.Definitions {
-				if fn != nil && !methodIsStatic(fn) {
+				if fn != nil && !methodIsStatic(fn, n.TargetType) {
 					add(fn.ID, fn.IsPrivate)
 				}
 			}

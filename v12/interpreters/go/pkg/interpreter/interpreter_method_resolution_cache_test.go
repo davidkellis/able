@@ -11,7 +11,7 @@ func cacheProbeFunction(name string, closure *runtime.Environment) *runtime.Func
 	def := ast.Fn(
 		name,
 		[]*ast.FunctionParameter{
-			ast.Param("self", ast.Ty("Array")),
+			ast.Param("self", ast.Ty("Self")),
 		},
 		[]ast.Statement{
 			ast.ID("self"),
@@ -106,7 +106,7 @@ func TestResolveMethodFromPool_BoundMethodCacheUsesPrimitiveTypeKeyForStrings(t 
 	method := ast.Fn(
 		"string_cache_probe",
 		[]*ast.FunctionParameter{
-			ast.Param("self", ast.Ty("String")),
+			ast.Param("self", ast.Ty("Self")),
 		},
 		[]ast.Statement{
 			ast.ID("self"),

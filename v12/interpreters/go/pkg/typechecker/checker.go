@@ -10,6 +10,7 @@ import (
 type Checker struct {
 	reportedUnknownTypes   map[*ast.SimpleTypeExpression]bool // unknown_type_names.go
 	conditionAssignments   map[*ast.AssignmentExpression]bool // refutable_patterns.go
+	negatedLiterals        map[*ast.IntegerLiteral]bool       // suffixed_integer_literals.go
 	infer                  InferenceMap
 	global                 *Environment
 	moduleEnv              *Environment

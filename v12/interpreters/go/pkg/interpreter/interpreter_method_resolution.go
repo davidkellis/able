@@ -2,7 +2,6 @@ package interpreter
 
 import (
 	"fmt"
-	"strings"
 
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/runtime"
@@ -927,26 +926,7 @@ func functionExpectsSelf(fn *runtime.FunctionValue) bool {
 		return false
 	}
 	decl, ok := fn.Declaration.(*ast.FunctionDefinition)
-	if !ok || decl == nil {
-		return false
-	}
-	if decl.IsMethodShorthand {
-		return true
-	}
-	if len(decl.Params) == 0 {
-		return false
-	}
-	first := decl.Params[0]
-	if first == nil {
-		return false
-	}
-	if ident, ok := first.Name.(*ast.Identifier); ok && strings.EqualFold(ident.Name, "self") {
-		return true
-	}
-	if simple, ok := first.ParamType.(*ast.SimpleTypeExpression); ok && simple.Name != nil && simple.Name.Name == "Self" {
-		return true
-	}
-	return false
+	return ok && functionDefinitionExpectsSelf(decl)
 }
 
 func (i *Interpreter) functionFirstParamMatches(fn *runtime.FunctionValue, receiver runtime.Value) bool {

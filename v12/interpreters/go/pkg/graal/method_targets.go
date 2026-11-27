@@ -55,7 +55,7 @@ func noteMethodTargets(file string, module *ast.Module, structs map[string]*stru
 				return err
 			}
 			digest := sha256.Sum256([]byte(fmt.Sprintf("%s:%d:%d", file, index, methodIndex)))
-			methodTargets = append(methodTargets, &methodTarget{id: fmt.Sprintf("inherent_%x", digest[:12]), file: file, target: block.TargetType, ownerParams: probe.GenericParams, where: block.WhereClause, fn: fn, static: methodIsStatic(fn), kernelNative: native, site: activeGlobals, types: currentTypes(), structs: structs, ifaces: ifaces, cache: map[string]*fnSig{}})
+			methodTargets = append(methodTargets, &methodTarget{id: fmt.Sprintf("inherent_%x", digest[:12]), file: file, target: block.TargetType, ownerParams: probe.GenericParams, where: block.WhereClause, fn: fn, static: methodIsStatic(fn, block.TargetType), kernelNative: native, site: activeGlobals, types: currentTypes(), structs: structs, ifaces: ifaces, cache: map[string]*fnSig{}})
 			addMethodBinding(activeGlobals, fn.ID.Name, methodTargets[len(methodTargets)-1])
 		}
 	}
