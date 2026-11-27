@@ -661,7 +661,11 @@ func (g *gen) assignable(got, want valType) bool {
 		return true
 	}
 	view := g.dynamicOperandType(got)
-	return !view.same(got) && assignableType(view, want, g.structs)
+	if !view.same(got) && assignableType(view, want, g.structs) {
+		return true
+	}
+	_, bridged := g.interfaceBridge(got, want)
+	return bridged
 }
 
 func (g *gen) methodTypeFor(obj valType, name string, args []ast.Expression, typeArgs []ast.TypeExpression) (valType, bool, error) {

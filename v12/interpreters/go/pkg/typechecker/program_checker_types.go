@@ -154,9 +154,11 @@ type CheckResult struct {
 	Diagnostics []ModuleDiagnostic
 	Packages    map[string]PackageSummary
 	Inferred    map[string]InferenceMap
-	Methods     map[string]MethodSelectionMap
-	Calls       map[string]CallableSelectionMap
-	Coverage    map[string]PatternCoverageMap
+	// LaterUse holds, per package, declarations typed by later uses (§5.1.2).
+	LaterUse map[string]InferenceMap
+	Methods  map[string]MethodSelectionMap
+	Calls    map[string]CallableSelectionMap
+	Coverage map[string]PatternCoverageMap
 }
 
 type packageExports struct {

@@ -87,5 +87,8 @@ func compileLoaded(path string, searchPaths []driver.SearchPath, dynamicSource .
 			return nil, err
 		}
 	}
+	if !runtimeSourceFlag(dynamicSource) {
+		defer checkLaterUseOnDemand(path, searchPaths)()
+	}
 	return compileLoadedProgram(path, program, dynamicSource...)
 }

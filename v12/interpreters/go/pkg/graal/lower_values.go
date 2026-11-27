@@ -9,7 +9,13 @@ func (g *gen) emitBinary(expr *ast.BinaryExpression) (valType, error) {
 		return valType{}, g.fail(expr, "operator %s is not a binary operator", expr.Operator)
 	}
 	if isComparison(expr.Operator) {
-		if err := g.emitComparison(expr); err != nil {
+		// A comparison's expected type is its bool result's; it says nothing
+		// about the operands (`check(xs.fold(0) {...} == 7)`).
+		previous, hinted := g.hint, g.hinted
+		g.hinted = false
+		err := g.emitComparison(expr)
+		g.hint, g.hinted = previous, hinted
+		if err != nil {
 			return valType{}, err
 		}
 		return boolType(), nil
@@ -547,6 +553,9 @@ func (g *gen) inferRawType(expr ast.Expression) (valType, error) {
 					}
 					return candidate.ret, nil
 				}
+			}
+			if ok && g.bridgeMemberReceiver(mem, obj, id.Name, n) {
+				return g.inferType(n)
 			}
 			if ok && (obj.kind == kindChannel || obj.kind == kindMutex) {
 				return g.syncMethodType(obj, id.Name, n)

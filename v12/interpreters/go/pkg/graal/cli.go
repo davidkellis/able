@@ -97,9 +97,13 @@ func Run(args []string) int {
 	if *contextEntry != "" {
 		anchor = *contextEntry
 	}
-	if err := checkCompilerSource(path, anchor, *checkMode, os.Stderr); err != nil {
-		fmt.Fprintln(os.Stderr, err)
+	checked, checkErr := checkCompilerProgram(path, anchor, *checkMode, os.Stderr)
+	if checkErr != nil {
+		fmt.Fprintln(os.Stderr, checkErr)
 		return 1
+	}
+	if *checkMode != "off" {
+		defer useCheckedLaterUse(checked)()
 	}
 	var jar []byte
 	var err error

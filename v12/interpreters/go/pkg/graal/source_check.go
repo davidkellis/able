@@ -12,31 +12,38 @@ import (
 // Checking uses its own AST. Checker inference must not rewrite the source
 // subsequently lowered by either the static or dynamic compiler.
 func checkCompilerSource(path, contextEntry, mode string, output io.Writer) error {
+	_, err := checkCompilerProgram(path, contextEntry, mode, output)
+	return err
+}
+
+// checkCompilerProgram checks the program and returns the checker's facts
+// (empty when checking is off).
+func checkCompilerProgram(path, contextEntry, mode string, output io.Writer) (typechecker.CheckResult, error) {
 	if mode == "off" {
-		return nil
+		return typechecker.CheckResult{}, nil
 	}
 	paths, err := moduleenv.EntrySearchPaths(contextEntry)
 	if err != nil {
-		return err
+		return typechecker.CheckResult{}, err
 	}
 	loader, err := driver.NewLoader(paths)
 	if err != nil {
-		return err
+		return typechecker.CheckResult{}, err
 	}
 	defer loader.Close()
 	program, err := loader.LoadWithOptions(path, compilerLoadOptions())
 	if err != nil {
-		return err
+		return typechecker.CheckResult{}, err
 	}
 	result, err := typechecker.NewProgramChecker().Check(program)
 	if err != nil {
-		return err
+		return typechecker.CheckResult{}, err
 	}
 	for _, diagnostic := range result.Diagnostics {
 		fmt.Fprintln(output, typechecker.DescribeModuleDiagnostic(diagnostic))
 	}
 	if mode == "strict" && typechecker.HasErrors(result.Diagnostics) {
-		return fmt.Errorf("source checking failed with %d diagnostic(s)", len(result.Diagnostics))
+		return result, fmt.Errorf("source checking failed with %d diagnostic(s)", len(result.Diagnostics))
 	}
-	return nil
+	return result, nil
 }

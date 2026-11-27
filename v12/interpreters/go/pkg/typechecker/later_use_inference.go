@@ -156,7 +156,19 @@ func (c *Checker) narrowLocal(pending *pendingLocal, ident *ast.Identifier, narr
 		pending.resolved = true
 	}
 	c.infer.set(ident, narrowed)
+	if c.laterUseTypes != nil {
+		c.laterUseTypes[pending.node] = narrowed
+	}
 	return true
+}
+
+// LaterUseTypes exposes, for the last checked module, the type each
+// declaration took from its later uses, keyed by the declared identifier.
+func (c *Checker) LaterUseTypes() InferenceMap {
+	if c == nil {
+		return nil
+	}
+	return c.laterUseTypes.Clone()
 }
 
 var numericTypeName = regexp.MustCompile(`\b(?:[iu](?:8|16|32|64|128)|isize|usize|f32|f64)\b`)

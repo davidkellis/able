@@ -72,6 +72,7 @@ func resetCompileState() {
 	allFunctionSpecs = map[string]*fnSig{}
 	activeGlobals = nil
 	programEntry = nil
+	programRoots = nil
 	globalFields = nil
 	globalInitializers = nil
 	funcIfaces = map[string]valType{}

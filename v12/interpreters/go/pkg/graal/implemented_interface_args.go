@@ -27,7 +27,79 @@ func implementedInterfaceArguments(name string, got valType, structs map[string]
 			}
 		}
 	}
-	return nil
+	return bridgedInterfaceArguments(name, got, structs)
+}
+
+// bridgedInterfaceArguments reads name's arguments through an
+// interface-target implementation (`impl Iterable T for Iterator T`): a value
+// implementing `Iterator i32` is an `Iterable i32`. ok only when every bridge
+// agrees.
+func bridgedInterfaceArguments(name string, got valType, structs map[string]*structLayout) []valType {
+	var found []valType
+	for _, template := range interfaceImplTemplates {
+		if template.target == nil || template.iface == nil || template.definition == nil {
+			continue
+		}
+		family := template.iface
+		if family.template != nil {
+			family = family.template
+		}
+		if family.name != name || len(template.definition.InterfaceArgs) == 0 {
+			continue
+		}
+		for _, layout := range implementationLayoutsFor(got, structs) {
+			for _, impl := range layout.methodImpls {
+				owner := impl.iface
+				if owner.origin != nil {
+					owner = owner.origin
+				}
+				if owner.template != nil {
+					owner = owner.template
+				}
+				if owner != template.target {
+					continue
+				}
+				bridge := valType{kind: kindInterface, class: impl.iface.className, arguments: append([]valType(nil), impl.iface.args...)}
+				params := map[string]bool{}
+				for _, parameter := range implParameterNames(template.definition) {
+					params[parameter] = true
+				}
+				bound := map[string]valType{}
+				if bindTypeExpr(template.definition.TargetType, bridge, bound, params, template.structs, template.ifaces, nil) != nil {
+					continue
+				}
+				var args []valType
+				for _, expr := range template.definition.InterfaceArgs {
+					arg, err := resolveTypeEnv(expr, template.structs, template.ifaces, bound)
+					if err != nil {
+						args = nil
+						break
+					}
+					args = append(args, arg)
+				}
+				if args == nil {
+					continue
+				}
+				if found != nil && !sameTypeList(found, args) {
+					return nil
+				}
+				found = args
+			}
+		}
+	}
+	return found
+}
+
+func sameTypeList(a, b []valType) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !a[i].same(b[i]) {
+			return false
+		}
+	}
+	return true
 }
 
 func interfaceArgsNamed(iface *ifaceLayout, name string) []valType {

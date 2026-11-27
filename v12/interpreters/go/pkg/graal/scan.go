@@ -137,6 +137,14 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 			}
 		}
 		if err != nil {
+			if context, found := g.laterUseContext(id); found {
+				previous, hinted := g.hint, g.hinted
+				g.hint, g.hinted = context, true
+				defer func() { g.hint, g.hinted = previous, hinted }()
+				typ, err = g.inferHandleType(n.Right)
+			}
+		}
+		if err != nil {
 			if structure, union := g.receiverFactoryOwner(n.Right); (structure != nil || union != nil) && strings.HasPrefix(err.Error(), "type ") && strings.HasSuffix(err.Error(), " is not lowered yet") {
 				return g.fail(n, "cannot infer the type arguments of %s; annotate the declaration (%s: Type Args := ...)", lexicalSourceName(id.Name), lexicalSourceName(id.Name))
 			}
@@ -247,6 +255,13 @@ func (g *gen) scanExpr(expr ast.Expression) error {
 	}
 	switch n := expr.(type) {
 	case *ast.BinaryExpression:
+		if isComparison(n.Operator) && g.hinted {
+			// A comparison's expected type is its bool result's; it says
+			// nothing about the operands (`check(xs.fold(0) {...} == 7)`).
+			previous, hinted := g.hint, g.hinted
+			g.hinted = false
+			defer func() { g.hint, g.hinted = previous, hinted }()
+		}
 		if len(g.abruptOperationOperands(n)) != 0 {
 			return g.scanAbruptOperation(n)
 		}

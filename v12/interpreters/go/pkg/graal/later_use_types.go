@@ -1,0 +1,112 @@
+package graal
+
+import (
+	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/driver"
+	"able/interpreter-go/pkg/typechecker"
+)
+
+// Types from later use (spec §5.1.2). The checker determines the type of an
+// unannotated `name := Type.new()` from later uses of name, including uses
+// whose arguments are locals declared after it or loop variables of any
+// iterable. The compiler lowers a separately loaded AST (checking rewrites
+// its own), so the checker's facts are matched to it by the declared
+// identifier's name and source span. A span that names different types in
+// two modules is dropped rather than guessed.
+type laterUseKey struct {
+	name                                 string
+	startLine, startCol, endLine, endCol int
+}
+
+// checkedLaterUse holds the facts for the current compilation. When table is
+// nil and load is set, the program is checked the first time a declaration
+// needs a fact, so programs that never do pay nothing.
+var checkedLaterUse struct {
+	table map[laterUseKey]ast.TypeExpression
+	load  func() (typechecker.CheckResult, error)
+}
+
+func laterUseKeyOf(id *ast.Identifier) laterUseKey {
+	span := id.Span()
+	return laterUseKey{name: lexicalSourceName(id.Name), startLine: span.Start.Line, startCol: span.Start.Column, endLine: span.End.Line, endCol: span.End.Column}
+}
+
+// useCheckedLaterUse records the later-use types of a checked program for the
+// next compilation and returns the function that restores the previous state.
+func useCheckedLaterUse(result typechecker.CheckResult) func() {
+	previous := checkedLaterUse
+	checkedLaterUse.table, checkedLaterUse.load = laterUseTable(result), nil
+	return func() { checkedLaterUse = previous }
+}
+
+// checkLaterUseOnDemand arranges for the program at path to be checked when a
+// declaration first needs a later-use fact, unless facts are already present.
+func checkLaterUseOnDemand(path string, searchPaths []driver.SearchPath) func() {
+	previous := checkedLaterUse
+	if previous.table != nil || previous.load != nil {
+		return func() {}
+	}
+	checkedLaterUse.load = func() (typechecker.CheckResult, error) {
+		loader, err := driver.NewLoader(searchPaths)
+		if err != nil {
+			return typechecker.CheckResult{}, err
+		}
+		defer loader.Close()
+		program, err := loader.LoadWithOptions(path, compilerLoadOptions())
+		if err != nil {
+			return typechecker.CheckResult{}, err
+		}
+		return typechecker.NewProgramChecker().Check(program)
+	}
+	return func() { checkedLaterUse = previous }
+}
+
+func laterUseTable(result typechecker.CheckResult) map[laterUseKey]ast.TypeExpression {
+	table := map[laterUseKey]ast.TypeExpression{}
+	names := map[laterUseKey]string{}
+	conflicts := map[laterUseKey]bool{}
+	for _, facts := range result.LaterUse {
+		for node, typ := range facts {
+			id, ok := node.(*ast.Identifier)
+			if !ok || id == nil {
+				continue
+			}
+			key := laterUseKeyOf(id)
+			expr, ok := factTypeExpression(typ)
+			if !ok {
+				conflicts[key] = true
+				continue
+			}
+			if prior, seen := names[key]; seen && prior != typ.Name() {
+				conflicts[key] = true
+			}
+			table[key], names[key] = expr, typ.Name()
+		}
+	}
+	for key := range conflicts {
+		delete(table, key)
+	}
+	return table
+}
+
+// laterUseContext is the checker's later-use type for the declaration of id,
+// resolved in this function's scope.
+func (g *gen) laterUseContext(id *ast.Identifier) (valType, bool) {
+	if checkedLaterUse.table == nil && checkedLaterUse.load != nil {
+		load := checkedLaterUse.load
+		checkedLaterUse.load = nil
+		checkedLaterUse.table = map[laterUseKey]ast.TypeExpression{}
+		if result, err := load(); err == nil {
+			checkedLaterUse.table = laterUseTable(result)
+		}
+	}
+	expr, ok := checkedLaterUse.table[laterUseKeyOf(id)]
+	if !ok {
+		return valType{}, false
+	}
+	typ, err := resolveTypeEnv(expr, g.structs, g.ifaces, g.subst)
+	if err != nil {
+		return valType{}, false
+	}
+	return typ, true
+}

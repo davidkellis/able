@@ -55,6 +55,11 @@ func methodIsStatic(fn *ast.FunctionDefinition) bool {
 	if len(fn.Params) == 0 {
 		return true
 	}
+	// A first parameter named self also makes an instance method
+	// (`fn tag(self: Options, ...)`), as in the interpreters.
+	if id, ok := fn.Params[0].Name.(*ast.Identifier); ok && strings.EqualFold(lexicalSourceName(id.Name), "self") {
+		return false
+	}
 	name, ok := typeNameOf(paramTypeExpr(fn.Params[0]))
 	return !ok || name != "Self"
 }

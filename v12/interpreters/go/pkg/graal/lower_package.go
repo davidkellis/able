@@ -79,6 +79,7 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 		return nil, fmt.Errorf("%s: entry package %s was not loaded", path, program.Entry.Package)
 	}
 	programEntry = entry
+	programRoots = unimportedPackages(order, entry)
 	var fns []*fnSig
 	structs := map[string]*structLayout{}
 	var structOrder []*structLayout

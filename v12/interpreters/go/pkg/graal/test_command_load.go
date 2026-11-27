@@ -105,6 +105,7 @@ func compileTestCommand(config testcli.Config, files []string, dir string) ([]by
 		return nil, nil, err
 	}
 	resetCompileState()
+	defer useCheckedLaterUse(result)()
 	jar, err := compileLoadedProgram(entry, program)
 	if err != nil {
 		return nil, nil, err

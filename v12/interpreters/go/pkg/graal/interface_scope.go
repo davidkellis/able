@@ -93,12 +93,42 @@ func implementationVisible(iface *ifaceLayout) bool {
 	// compiled for types the program chose and needs the stdlib's own impls
 	// for them (`impl Default for Array T` in able.collections.array), which
 	// its package does not import. Those public stdlib impls count when the
-	// program's entry package reaches them. User packages keep strict scoping.
-	return programEntry != nil && programEntry != activeGlobals.home && strings.HasPrefix(want.full, "able.") && imported(programEntry)
+	// program reaches them from one of its roots (the entry package, or a test
+	// package the test runner loads without importing it). User packages keep
+	// strict scoping.
+	if !strings.HasPrefix(want.full, "able.") {
+		return false
+	}
+	for _, root := range programRoots {
+		if root != activeGlobals.home && imported(root) {
+			return true
+		}
+	}
+	return false
 }
 
 // programEntry is the package whose main the program runs.
 var programEntry *pkgScope
+
+// programRoots are the entry package and the loaded packages no other
+// package imports.
+var programRoots []*pkgScope
+
+func unimportedPackages(order []*pkgScope, entry *pkgScope) []*pkgScope {
+	importedBy := map[*pkgScope]bool{}
+	for _, scope := range order {
+		for _, dependency := range scope.imports {
+			importedBy[dependency] = true
+		}
+	}
+	roots := []*pkgScope{entry}
+	for _, scope := range order {
+		if scope != entry && !importedBy[scope] {
+			roots = append(roots, scope)
+		}
+	}
+	return roots
+}
 
 func implementationIdentity(iface *ifaceLayout) string {
 	if iface.isOpaqueProof {

@@ -203,6 +203,12 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 			return nil
 		}
 	}
+	if assignableType(got, want, g.structs) {
+		return nil
+	}
+	if bridge, ok := g.interfaceBridge(got, want); ok {
+		return g.emitInterfaceBridge(got, bridge, want, at)
+	}
 	if g.assignable(got, want) {
 		return nil
 	}
