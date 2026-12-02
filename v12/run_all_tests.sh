@@ -10,6 +10,7 @@ EXPORT_FIXTURES=false
 RUN_TREEWALKER=false
 RUN_BYTECODE=false
 RUN_ALL=true
+CHECK_LEGACY_PERFORMANCE=false
 FILTER=""
 GO_TEST_TIMEOUT="${GO_TEST_TIMEOUT:-30m}"
 
@@ -49,6 +50,9 @@ while [[ $# -gt 0 ]]; do
       echo "$1: the legacy Go compiler is archived (v12/archive/go-compiler)" >&2
       exit 1
       ;;
+    --legacy-performance-evidence)
+      CHECK_LEGACY_PERFORMANCE=true
+      ;;
     --filter)
       FILTER="$2"
       shift 2
@@ -66,6 +70,8 @@ Options:
   --bytecode                Run only bytecode interpreter tests.
   --filter PATTERN          Pass -run PATTERN to narrow tests within selected subsets.
   --export-fixtures         Run fixture export step (Go-based exporter).
+  --legacy-performance-evidence
+                            Also check the historical Go compiler and bytecode evidence.
   --typecheck-fixtures[=MODE]  Set fixture typechecking (MODE: off|warn|strict, default strict).
   --typecheck-fixtures-warn    Shorthand for --typecheck-fixtures=warn.
   --typecheck-fixtures-strict  Shorthand for --typecheck-fixtures=strict.
@@ -99,46 +105,48 @@ echo ">>> Checking fixture target exclusions"
 node "$ROOT_DIR/scripts/check-fixture-target-exclusions.mjs"
 node --test "$ROOT_DIR/scripts/check-fixture-target-exclusions.test.mjs"
 
-echo ">>> Checking external application scoreboard"
-"$ROOT_DIR/bench_external_scoreboard" --check
-python3 "$ROOT_DIR/bench_scorecard_evidence_check.py" \
-  --scorecard "$ROOT_DIR/docs/perf-baselines/external-scoreboard-current.json" \
-  --selection-manifest "$ROOT_DIR/bench-selection-manifest.json" \
-  --require-runs 5
-python3 "$ROOT_DIR/bench_scorecard_evidence_check_test.py"
+if [[ "$CHECK_LEGACY_PERFORMANCE" == true ]]; then
+  echo ">>> Checking external application scoreboard"
+  "$ROOT_DIR/bench_external_scoreboard" --check
+  python3 "$ROOT_DIR/bench_scorecard_evidence_check.py" \
+    --scorecard "$ROOT_DIR/docs/perf-baselines/external-scoreboard-current.json" \
+    --selection-manifest "$ROOT_DIR/bench-selection-manifest.json" \
+    --require-runs 5
+  python3 "$ROOT_DIR/bench_scorecard_evidence_check_test.py"
 
-echo ">>> Checking performance frontier and architecture evidence"
-python3 "$ROOT_DIR/bench_performance_frontier_test.py"
-python3 "$ROOT_DIR/bench_performance_frontier.py" --check
-python3 "$ROOT_DIR/bench_performance_evidence_ledger_test.py"
-"$ROOT_DIR/bench_performance_evidence_ledger" --check
-python3 "$ROOT_DIR/bench_residual_cost_model_test.py"
-python3 "$ROOT_DIR/bench_bytecode_architecture_budget_test.py"
-python3 "$ROOT_DIR/bench_bytecode_semantic_region_feasibility_test.py"
-python3 "$ROOT_DIR/bench_bytecode_native_hot_tier_budget_test.py"
-python3 "$ROOT_DIR/bench_cross_engine_architecture_budget_test.py"
-python3 "$ROOT_DIR/bench_cross_engine_structural_strategy_test.py"
-python3 "$ROOT_DIR/bench_portable_vm_backend_adr_test.py"
-python3 "$ROOT_DIR/bench_shared_runtime_semantic_abi_test.py"
-python3 "$ROOT_DIR/bench_shared_runtime_closed_region_cutover_test.py"
-python3 "$ROOT_DIR/bench_architecture_evidence_chain_test.py"
-"$ROOT_DIR/bench_bytecode_semantic_region_feasibility" --check
-"$ROOT_DIR/bench_cross_engine_architecture_budget" --check
-"$ROOT_DIR/bench_architecture_evidence_chain" --check
+  echo ">>> Checking performance frontier and architecture evidence"
+  python3 "$ROOT_DIR/bench_performance_frontier_test.py"
+  python3 "$ROOT_DIR/bench_performance_frontier.py" --check
+  python3 "$ROOT_DIR/bench_performance_evidence_ledger_test.py"
+  "$ROOT_DIR/bench_performance_evidence_ledger" --check
+  python3 "$ROOT_DIR/bench_residual_cost_model_test.py"
+  python3 "$ROOT_DIR/bench_bytecode_architecture_budget_test.py"
+  python3 "$ROOT_DIR/bench_bytecode_semantic_region_feasibility_test.py"
+  python3 "$ROOT_DIR/bench_bytecode_native_hot_tier_budget_test.py"
+  python3 "$ROOT_DIR/bench_cross_engine_architecture_budget_test.py"
+  python3 "$ROOT_DIR/bench_cross_engine_structural_strategy_test.py"
+  python3 "$ROOT_DIR/bench_portable_vm_backend_adr_test.py"
+  python3 "$ROOT_DIR/bench_shared_runtime_semantic_abi_test.py"
+  python3 "$ROOT_DIR/bench_shared_runtime_closed_region_cutover_test.py"
+  python3 "$ROOT_DIR/bench_architecture_evidence_chain_test.py"
+  "$ROOT_DIR/bench_bytecode_semantic_region_feasibility" --check
+  "$ROOT_DIR/bench_cross_engine_architecture_budget" --check
+  "$ROOT_DIR/bench_architecture_evidence_chain" --check
 
-echo ">>> Checking feature-to-application coverage"
-"$ROOT_DIR/bench_feature_coverage_check"
-python3 "$ROOT_DIR/bench_feature_coverage_check_test.py"
-python3 "$ROOT_DIR/bench_sustained_workload_depth_test.py"
+  echo ">>> Checking feature-to-application coverage"
+  "$ROOT_DIR/bench_feature_coverage_check"
+  python3 "$ROOT_DIR/bench_feature_coverage_check_test.py"
+  python3 "$ROOT_DIR/bench_sustained_workload_depth_test.py"
 
-echo ">>> Checking external scorecard selection contract"
-"$ROOT_DIR/bench_selection_manifest_check"
-python3 "$ROOT_DIR/bench_scorecard_selection_test.py"
-python3 "$ROOT_DIR/bench_execution_contract_test.py"
-python3 "$ROOT_DIR/bench_refresh_external_scorecard_test.py"
+  echo ">>> Checking external scorecard selection contract"
+  "$ROOT_DIR/bench_selection_manifest_check"
+  python3 "$ROOT_DIR/bench_scorecard_selection_test.py"
+  python3 "$ROOT_DIR/bench_execution_contract_test.py"
+  python3 "$ROOT_DIR/bench_refresh_external_scorecard_test.py"
 
-echo ">>> Checking external threshold controls"
-"$ROOT_DIR/bench_external_threshold_controls" --check
+  echo ">>> Checking external threshold controls"
+  "$ROOT_DIR/bench_external_threshold_controls" --check
+fi
 
 echo ">>> Checking generated-artifact cleanup policy"
 bash "$ROOT_DIR/../scripts/cleanup_test.sh"

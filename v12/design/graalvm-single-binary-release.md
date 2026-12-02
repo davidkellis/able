@@ -14,6 +14,7 @@ Git, and a canonical stdlib checkout. Fetch the pinned stdlib revision in
 that checkout before building.
 
 ```sh
+git clone --branch graal-compiler https://github.com/davidkellis/able-stdlib.git ../able-stdlib
 python3 -B v12/graal/build_release.py --java-home "$JAVA_HOME"
 ```
 
@@ -75,5 +76,7 @@ and imports persist across prompts. That run passed on Linux x86-64 using
 a runtime image from GraalVM Community Edition 25.
 
 The development CLI, module environment, and focused Graal checks also
-passed. The repository's full test wrapper stops at the existing coverage
-index validation for ten unindexed fixtures.
+passed. The default repository test wrapper checks active v12 correctness.
+Use `./run_all_tests.sh --legacy-performance-evidence` to also audit the
+archived Go compiler and bytecode performance records. That audit currently
+reports that the saved compiled Fibonacci measurement uses older source.

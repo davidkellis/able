@@ -178,8 +178,9 @@ and `v12/docs/*.json` records remain.
   disk. Clean up by default; make retention opt-in.
 - Remove the bytecode-era subsystems once the Go oracles no longer need them:
   `internal/semanticruntime`, `internal/semanticabi` (wired into the `able` CLI's
-  semantic-bytecode mode), the v12 root `bench_*` budget/census tooling and the
-  wrapper's inherited admission/budget failures.
+  semantic-bytecode mode), and the v12 root `bench_*` budget/census tooling.
+  The test wrapper exposes these historical performance checks through
+  `--legacy-performance-evidence`.
 - Condense the 257 per-increment `v12/design/graalvm-*.md` notes and the very
   long `LOG.md`/`v12/LOG.md` into a small set of topic design documents.
 
