@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
+	"able/interpreter-go/internal/releaseassets"
+
 	"gopkg.in/yaml.v3"
 )
 
@@ -29,6 +31,13 @@ func EmbeddedKernelVersion() string {
 // EnsureEmbeddedKernel extracts the embedded kernel to the ABLE_HOME cache
 // and returns the path to the kernel src directory.
 func EnsureEmbeddedKernel() (string, error) {
+	if releaseassets.Available() {
+		root, err := ReleaseRoot()
+		if err != nil {
+			return "", err
+		}
+		return filepath.Join(root, "kernel", "src"), nil
+	}
 	version := EmbeddedKernelVersion()
 	cacheDir, err := ResolveAbleHome()
 	if err != nil {

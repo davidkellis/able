@@ -1,0 +1,1 @@
+The release builder supplies runtime.jar and bundle.zip here through a Go build overlay.

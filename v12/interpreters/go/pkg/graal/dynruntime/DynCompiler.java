@@ -1,6 +1,7 @@
 package able.prog;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Semaphore;
 
@@ -18,6 +19,10 @@ public final class DynCompiler {
         }
         Process process = null;
         try {
+            if ("able".equals(ProcessState.environment("ABLEGRAAL_MODE"))) {
+                command = new ArrayList<>(command);
+                command.add(1, "__jvm-compile");
+            }
             process = ProcessState.configure(new ProcessBuilder(command)).redirectErrorStream(true).start();
             byte[] output = process.getInputStream().readAllBytes();
             return new Result(process.waitFor(), output);

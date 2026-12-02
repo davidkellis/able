@@ -1,6 +1,8 @@
 package graal
 
 import (
+	"able/interpreter-go/internal/releaseassets"
+
 	"fmt"
 	"io/fs"
 	"os"
@@ -19,6 +21,10 @@ var (
 
 func ensureDynClasses() (map[string][]byte, error) {
 	dynClassesOnce.Do(func() {
+		if releaseassets.Available() {
+			dynClasses, dynClassesErr = embeddedRuntimeClasses()
+			return
+		}
 		dynClasses, dynClassesErr = compileDynClasses()
 		if dynClassesErr == nil {
 			native, err := nativeOSLibrary(findJavac())

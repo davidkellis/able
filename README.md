@@ -7,9 +7,36 @@ JVM bytecode for GraalVM.
 
 ## Build and run on the JVM
 
-Use Go with cgo and a C compiler to build the CLI, and a GraalVM Community
-Edition 25 JDK to compile and run Able programs. The Go toolchain is selected
-by [the Go module](v12/interpreters/go/go.mod).
+The Linux release is one `able` executable. It runs with an installed
+GraalVM Community Edition 25 runtime that includes the `java.compiler`
+module. The release includes the standard library and compiler support.
+
+```sh
+able build main.able
+./target/jvm/main
+able repl
+```
+
+The REPL keeps definitions between prompts. Try `n := 40`, then `n + 2`.
+Use `:help` for commands and `:quit` to exit.
+
+To build the release from this checkout, use a GraalVM Community Edition 25
+JDK, Go with cgo, a C compiler, Python, and the matching `../able-stdlib`
+Git checkout.
+
+```sh
+python3 -B v12/graal/build_release.py --java-home "$JAVA_HOME"
+ABLE_SOURCE_ROOT_ONLY=1 ./target/release/able repl
+```
+
+The [release notes for contributors](v12/design/graalvm-single-binary-release.md)
+describe the pinned dependencies and the runtime-only smoke test.
+
+### Build the development CLI
+
+The development CLI builds from Go source and uses the Java and C toolchain
+to prepare its JVM runtime helpers. Its default REPL uses the Go tree-walker.
+The Go toolchain is selected by [the Go module](v12/interpreters/go/go.mod).
 
 From the repository root, set `JAVA_HOME` to your JDK and build the CLI.
 

@@ -17,9 +17,9 @@ func foreignNominalDeclaration(filename string, declaration ast.Node) string {
 		return origin
 	}
 	if origin := sourceOrigins[declaration]; origin != "" {
-		return origin
+		return releaseDeclarationPath(origin)
 	}
-	return filename
+	return releaseDeclarationPath(filename)
 }
 
 func interfaceBridgeSlots(iface *ifaceLayout) []ifaceMethod {

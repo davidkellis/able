@@ -9,6 +9,8 @@ import (
 	"sort"
 	"strings"
 
+	"able/interpreter-go/internal/moduleenv"
+	"able/interpreter-go/internal/releaseassets"
 	"able/interpreter-go/pkg/ast"
 )
 
@@ -115,9 +117,9 @@ func addJavaExternClasses(classes map[string][]byte, fns []*fnSig) error {
 	if len(groups) == 0 {
 		return nil
 	}
-	javac := findJavac()
-	if javac == "" {
-		return fmt.Errorf("Java extern compilation requires javac")
+	compiler, options, err := javaExternCompiler()
+	if err != nil {
+		return err
 	}
 	dir, err := os.MkdirTemp("", "able-java-extern")
 	if err != nil {
@@ -162,8 +164,9 @@ func addJavaExternClasses(classes map[string][]byte, fns []*fnSig) error {
 		}
 		sources = append(sources, path)
 	}
-	args := append([]string{"--release", "21", "-proc:none", "-classpath", input, "-d", output}, sources...)
-	if result, err := exec.Command(javac, args...).CombinedOutput(); err != nil {
+	args := append(options, "-proc:none", "-classpath", input, "-d", output)
+	args = append(args, sources...)
+	if result, err := exec.Command(compiler, args...).CombinedOutput(); err != nil {
 		return fmt.Errorf("Java extern compilation: %w\n%s", err, result)
 	}
 	return filepath.WalkDir(output, func(path string, entry fs.DirEntry, walkErr error) error {
@@ -187,4 +190,26 @@ func addJavaExternClasses(classes map[string][]byte, fns []*fnSig) error {
 		}
 		return err
 	})
+}
+
+func javaExternCompiler() (string, []string, error) {
+	if releaseassets.Available() {
+		home, err := moduleenv.ResolveAbleHome()
+		if err != nil {
+			return "", nil, err
+		}
+		root, err := releaseassets.Install(home)
+		if err != nil {
+			return "", nil, err
+		}
+		return moduleenv.JavaExecutable(), []string{
+			"--add-modules", "java.compiler", "-jar", filepath.Join(root, "ecj.jar"),
+			"-nowarn", "-source", "21", "-target", "21",
+		}, nil
+	}
+	javac := findJavac()
+	if javac == "" {
+		return "", nil, fmt.Errorf("Java extern compilation requires javac")
+	}
+	return javac, []string{"--release", "21"}, nil
 }

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"able/interpreter-go/internal/moduleenv"
+	"able/interpreter-go/internal/releaseassets"
 	"able/interpreter-go/pkg/graal"
 	"able/interpreter-go/pkg/profilehook"
 )
@@ -48,6 +49,25 @@ func runAs(argv []string) int {
 	if len(argv) > 0 && strings.TrimSuffix(filepath.Base(argv[0]), ".exe") == "ablegraal" {
 		return graal.Run(argv[1:])
 	}
+	if len(argv) >= 2 && argv[1] == "__jvm-compile" {
+		return graal.Run(argv[2:])
+	}
+	if len(argv) == 2 && argv[1] == "__release-root" {
+		root, err := moduleenv.ReleaseRoot()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		fmt.Println(root)
+		return 0
+	}
+	if len(argv) == 3 && argv[1] == "__release-runtime" {
+		if err := graal.ExportReleaseRuntime(argv[2]); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		return 0
+	}
 	return run(argv[1:])
 }
 
@@ -67,6 +87,12 @@ func run(args []string) int {
 		return 1
 	}
 
+	if execMode == "" {
+		if remaining[0] == "repl" && releaseassets.Available() {
+			return runJVMRepl(remaining[1:])
+		}
+		execMode = interpreterTreewalker
+	}
 	switch remaining[0] {
 	case "--help", "-h":
 		printUsage()

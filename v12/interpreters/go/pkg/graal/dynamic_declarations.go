@@ -450,8 +450,12 @@ func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) 
 	for _, fragment := range immediate {
 		unit.WriteString(fragment + "\n")
 	}
-	if runtimeSourceFlag(evaluate) && len(module.Body) != 0 {
-		if _, value := module.Body[len(module.Body)-1].(ast.Expression); !value {
+	if runtimeSourceFlag(evaluate) {
+		var last ast.Statement
+		if len(module.Body) != 0 {
+			last = module.Body[len(module.Body)-1]
+		}
+		if _, value := last.(ast.Expression); !value {
 			unit.WriteString("void\n")
 		}
 	}

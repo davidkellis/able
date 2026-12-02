@@ -14,7 +14,7 @@ const (
 )
 
 func parseExecMode(args []string) (interpreterMode, []string, error) {
-	mode := interpreterTreewalker
+	var mode interpreterMode
 	remaining := make([]string, 0, len(args))
 	for i := 0; i < len(args); i++ {
 		arg := args[i]

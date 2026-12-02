@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"able/interpreter-go/internal/releaseassets"
 	"able/interpreter-go/pkg/driver"
 )
 
@@ -13,7 +14,28 @@ import (
 // Installation is cold; successful builds only read the canonical source tree.
 func EnsureCachedStdlib() (string, error) { return ensureCachedStdlib(EnsureGitCheckout) }
 
+// BundledStdlib returns the release's pinned source tree.
+func BundledStdlib() (string, error) {
+	root, err := ReleaseRoot()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(root, "stdlib", "src"), nil
+}
+
+// ReleaseRoot installs and returns the source and JVM assets of this release.
+func ReleaseRoot() (string, error) {
+	home, err := ResolveAbleHome()
+	if err != nil {
+		return "", err
+	}
+	return releaseassets.Install(home)
+}
+
 func InstalledStdlib() (string, error) {
+	if releaseassets.Available() {
+		return BundledStdlib()
+	}
 	home, err := ResolveAbleHome()
 	if err != nil {
 		return "", err
@@ -30,6 +52,12 @@ func InstalledStdlib() (string, error) {
 }
 
 func ensureCachedStdlib(fetch func(string, string, *driver.DependencySpec) (string, string, error)) (string, error) {
+	if releaseassets.Available() {
+		if override := LoadGlobalOverrides()[NormalizeGitURL(DefaultStdlibGitURL)]; override != "" {
+			return ResolvePackageSrcPath(override), nil
+		}
+		return BundledStdlib()
+	}
 	home, err := ResolveAbleHome()
 	if err != nil {
 		return "", err

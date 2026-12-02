@@ -21,7 +21,7 @@ import (
 
 // runtimeModules are the modules every Graal-built program needs; the JIT
 // modules are added when the build JDK has them.
-var runtimeModules = []string{"java.base"}
+var runtimeModules = []string{"java.base", "java.compiler"}
 
 var jitModulePattern = regexp.MustCompile(`^(jdk\.internal\.vm\.ci|jdk\.graal\.compiler|com\.oracle\.graal\.[a-z_.]+)@?`)
 

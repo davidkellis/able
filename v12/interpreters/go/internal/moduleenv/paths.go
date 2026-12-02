@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"able/interpreter-go/internal/releaseassets"
 	"able/interpreter-go/pkg/driver"
 )
 
@@ -189,6 +190,12 @@ func LooksLikeKernelPath(path string) bool {
 }
 
 func CollectKernelPaths(base string) []string {
+	if releaseassets.Available() {
+		if path, err := EnsureEmbeddedKernel(); err == nil {
+			return []string{path}
+		}
+		return nil
+	}
 	var paths []string
 
 	add := func(candidate string) {

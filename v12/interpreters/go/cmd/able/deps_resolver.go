@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"able/interpreter-go/internal/moduleenv"
+	"able/interpreter-go/internal/releaseassets"
 	"able/interpreter-go/pkg/driver"
 )
 
@@ -331,6 +332,15 @@ func (d *dependencyInstaller) resolveStdlibDependency(spec *driver.DependencySpe
 	if overridePath, ok := d.globalOverrides[normalizeGitURL(defaultStdlibGitURL)]; ok {
 		d.logs = append(d.logs, fmt.Sprintf("using override for stdlib (%s)", overridePath))
 		return d.resolvePathDependency("able", &driver.DependencySpec{Path: overridePath})
+	}
+
+	if releaseassets.Available() && constraintContainsVersion(requestedVersion, defaultStdlibVersion) {
+		source, err := moduleenv.BundledStdlib()
+		if err != nil {
+			return nil, err
+		}
+		d.logs = append(d.logs, fmt.Sprintf("using bundled stdlib %s", defaultStdlibVersion))
+		return d.resolvePathDependency("able", &driver.DependencySpec{Path: filepath.Dir(source)})
 	}
 
 	paths := collectStdlibPaths(d.manifestRoot)

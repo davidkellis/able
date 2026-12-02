@@ -49,6 +49,7 @@ public final class DynSource {
                 try (var reader = new BufferedReader(new InputStreamReader(archive.getInputStream(entry), StandardCharsets.UTF_8))) {
                     if (!"ABLE-JVM-SOURCE-CONTEXT-1".equals(reader.readLine())) throw new IllegalStateException("invalid dynamic source context");
                     String path = reader.readLine();
+                    if ("@able-release-repl".equals(path)) path = System.getProperty("able.repl.entry");
                     if (path == null || path.isEmpty()) throw new IllegalStateException("missing dynamic source context");
                     String profile = reader.readLine();
                     if (profile != null && !profile.equals("with-tests"))

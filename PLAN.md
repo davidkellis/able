@@ -55,6 +55,12 @@ Architecture and acceptance criteria:
 
 ## Current handoff
 
+On 2026-12-02, the Linux release builder produced one `able` executable
+with the kernel, stdlib, runtime helpers, Eclipse Java compiler, and JVM
+REPL. The runtime-only smoke test passed ordinary builds, Java externs,
+dynamic evaluation, and interactive imports and redefinitions. See
+`v12/design/graalvm-single-binary-release.md`.
+
 On 2026-11-27, Claude finished the dynamic-call type and receiver-resolution
 fixes in `bb17b4c3`. Its verification recorded 585 passing JVM fixtures with
 four known skips, 72 of 72 JVM stdlib test files, and passing typechecker and
@@ -563,7 +569,10 @@ Phases:
    bundled in `<out>/runtime` with `--bundle-runtime`; startup ~40 ms.
    Decided 2026-11-13: GraalVM Community Edition only. `--bundle-runtime`
    refuses another JDK; `able build` warns on one. Benchmarks are measured
-   on CE. Open: a training-run AOT cache; `able run` on the JVM.
+   on CE. The single-executable Linux release embeds its JVM runtime helpers,
+   stdlib, Java compiler, and REPL. See
+   `v12/design/graalvm-single-binary-release.md`.
+   Open: a training-run AOT cache; `able run` on the JVM.
 3. Design notes (style guide, dynamism, structured concurrency) and the
    resulting spec changes.
 4. Performance and stdlib modules, interleaved: one benchmark runner replacing
