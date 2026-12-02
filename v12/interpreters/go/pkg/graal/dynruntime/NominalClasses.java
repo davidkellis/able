@@ -90,14 +90,17 @@ public final class NominalClasses {
     private final Artifact inherited;
     private final ClassLoader parent;
     private final Set<String> runtime;
+    private final Map<String, Class<?>> sharedArrays;
     private final Set<String> approved = new HashSet<>();
     private final Set<String> rejected = new HashSet<>();
 
-    public NominalClasses(URL source, Class<?> anchor, ClassLoader parent, Set<String> runtime) {
+    public NominalClasses(URL source, Class<?> anchor, ClassLoader parent, Set<String> runtime,
+            Map<String, Class<?>> sharedArrays) {
         local = new Artifact(source);
         inherited = parents.get(anchor);
         this.parent = parent;
         this.runtime = runtime;
+        this.sharedArrays = sharedArrays;
     }
 
     public synchronized Class<?> sharedClass(String name) {
@@ -125,10 +128,7 @@ public final class NominalClasses {
             Map<String, Class<?>> graph = new HashMap<>();
             for (String dependency : verified) {
                 Class<?> value = Class.forName(dependency, false, result.getClassLoader());
-                Artifact owner = parents.get(value);
-                Candidate expected = local.candidates.get(dependency);
-                if (expected == null || !expected.equals(owner.candidates.get(dependency))
-                        || !digest(owner.image(dependency)).equals(expected.digest())) return null;
+                if (!verifiedOwner(dependency, value)) return null;
                 graph.put(dependency, value);
             }
             approved.addAll(pending);
@@ -148,6 +148,7 @@ public final class NominalClasses {
     private boolean originalGraph(Class<?> value, Map<String,Class<?>> graph) throws Exception {
         String name = value.getName();
         if (runtime.contains(name) || !name.startsWith("able.prog.")) return true;
+        if (sharedArrays.containsKey(name)) return sharedArrays.get(name) == value;
         Class<?> previous = graph.get(name);
         if (previous != null) return previous == value;
         Candidate expected = local.candidates.get(name);
@@ -160,10 +161,7 @@ public final class NominalClasses {
             if (!verify(name, verified, actual)) return false;
             for (String dependency : verified) {
                 Class<?> type = Class.forName(dependency, false, value.getClassLoader());
-                Candidate wanted = local.candidates.get(dependency);
-                Artifact owner = parents.get(type);
-                if (wanted == null || !wanted.equals(owner.candidates.get(dependency))
-                        || !digest(owner.image(dependency)).equals(wanted.digest())) return false;
+                if (!verifiedOwner(dependency, type)) return false;
                 Class<?> conflict = graph.putIfAbsent(dependency, type);
                 if (conflict != null && conflict != type) return false;
             }
@@ -185,6 +183,15 @@ public final class NominalClasses {
         return true;
     }
 
+    private boolean verifiedOwner(String name, Class<?> value) throws Exception {
+        Class<?> array = sharedArrays.get(name);
+        if (array != null) return array == value;
+        Candidate expected = local.candidates.get(name);
+        Artifact owner = parents.get(value);
+        return expected != null && expected.equals(owner.candidates.get(name))
+            && digest(owner.image(name)).equals(expected.digest());
+    }
+
     private boolean verify(String name, Set<String> pending, Artifact ancestor) throws Exception {
         if (runtime.contains(name) || !name.startsWith("able.prog.")) return true;
         if (name.equals("able.prog.Program") || name.startsWith("able.prog.Program$"))
@@ -199,13 +206,15 @@ public final class NominalClasses {
         return true;
     }
 
-    private static String digest(byte[] bytes) throws Exception {
-        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+    static String digest(byte[] bytes) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        } catch (java.security.NoSuchAlgorithmException impossible) { throw new AssertionError(impossible); }
     }
 
     // Descriptors contain dependencies even when there is no CONSTANT_Class
     // entry (notably abstract methods). Check both forms before sharing a graph.
-    private static Set<String> dependencies(byte[] bytes) throws IOException {
+    static Set<String> dependencies(byte[] bytes) throws IOException {
         var input = new DataInputStream(new ByteArrayInputStream(bytes));
         if (input.readInt() != 0xcafebabe) throw new IOException("invalid nominal class");
         input.readInt();

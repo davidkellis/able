@@ -45,6 +45,33 @@ private Error role remains rejected. Distinct representations, including values
 whose classes are unavailable in the parent or whose generated names differ,
 still need general conversion. No named container receives a special rule.
 
+## Kernel arrays across dynamic packages
+
+On 2026-12-01, a call from one dynamic package to another reproduced
+`ClassCastException` for `Array i64`. Both artifacts emitted the same kernel
+class, but neither could reuse it from an application that had no such array.
+The typed argument decoder could verify the Able type before finding that the
+JVM classes belonged to separate loaders.
+
+The compiler records the images of Array classes whose element types have
+kernel-owned identities. The loader checks the class digest and reuses it
+only when every generated dependency resolves to a shared runtime class or
+a verified kernel array. If the application already supplies the same array
+class, the dynamic artifact uses that class. Otherwise, a weakly cached
+loader owns the generated class and its verified dependencies, independent of
+either package's loader. A nominal dependency proof checks the actual Class
+identity when it encounters a shared array. Compatible calls pass the same
+mutable array object in both directions, including after redefinition.
+
+The shared fixture `13_60_dynamic_kernel_arrays` checks both directions,
+nested arrays, a wrong-element-type call, and a consumer defined before its
+producer. Arrays of declaration-dependent element types continue through the
+existing nominal proof rules, and general cross-package conversion remains open.
+
+The fixture passed on GraalVM Community Edition 25 and in both Go modes, with
+the Go parity check also passing. The complete test wrapper stopped during
+coverage validation because ten existing fixtures lack index entries.
+
 ## Published dictionaries and adaptation
 
 Namespace proof entries retain the current factory owner for each declaration

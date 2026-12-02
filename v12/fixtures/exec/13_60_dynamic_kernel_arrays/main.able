@@ -1,0 +1,34 @@
+fn main() -> !void {
+  producer := dyn.def_package("array_boundary.producer")!
+  consumer := dyn.def_package("array_boundary.consumer")!
+  consumer.def("dynimport array_boundary.producer.{append, change}
+fn run() -> void {
+  values := [1_i64]
+  alias: Array i64 := append(values)
+  alias.push(3_i64)
+  print(values.len())
+  print(values.get(1) or { 0_i64 })
+  words := [\"wrong\"]
+  do { append(words) } rescue { case _: MatchError => print(\"wrong element type\") }
+  nested := [[10_u8]]
+  change(nested)
+  first := nested.get(0)!!
+  print(first.get(1)!!)
+}")!
+  producer.def("fn append(values: Array i64) -> Array i64 {
+  values.push(2_i64)
+  values
+}
+fn change(values: Array (Array u8)) -> void {
+  row := values.get(0)!!
+  row.push(40_u8)
+}")!
+  dynimport array_boundary.consumer.{run}
+  run()
+  producer.def("fn append(values: Array i64) -> Array i64 {
+  values.push(4_i64)
+  values
+}")!
+  run()
+  void
+}

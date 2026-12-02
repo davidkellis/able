@@ -1,0 +1,7 @@
+{
+  "description": "Late-bound calls between dynamic packages preserve Array aliases, nested elements and checked argument types after redefinition.",
+  "expect": {
+    "stdout": ["3", "2", "wrong element type", "40", "3", "4", "wrong element type", "40"],
+    "exit": 0
+  }
+}

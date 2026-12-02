@@ -576,5 +576,6 @@
   {"id": "exec/06_07_iterator_cleanup_errors","status": "seeded","spec_sections": ["6.7","11.2","11.3.2","14.1.2"],"focus": "Actual void completion, raised close errors through loop exits and returns, nested cleanup precedence, Error identity and nil elements"},
   {"id": "exec/14_01_derived_nominal_iteration","status": "seeded","spec_sections": ["10.1.5","13.4","14.1.2"],"focus": "concrete generic nominal iteration through renamed derived interfaces preserves base argument substitution and cleanup"},
   {"id": "exec/14_01_derived_self_iteration","status": "seeded","spec_sections": ["10.1.3","10.1.5","14.1.2"],"focus": "Concrete implementing Self is recursively substituted into derived iteration element types; existential Self stays abstract"},
+  {"id": "exec/13_60_dynamic_kernel_arrays","spec_sections": ["6.8","6.10","13.4"],"status": "seeded","focus": "Late-bound calls between dynamic packages preserve Array aliases, nested storage and checked argument types after redefinition"},
   {"id": "exec/13_59_static_dependency_state","spec_sections": ["6.10","13.4"],"status": "seeded","focus": "Static dependency initialization and native mutable state remain shared across dynamic source loading and producer extensions"}
 ]

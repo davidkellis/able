@@ -944,6 +944,7 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	classes[runtimeABIPath] = runtimeABIMetadata(classes, structs)
+	appendKernelArrayABI(classes, arrays)
 	classes[dynamicGenericRequestsPath] = dynamicGenericRequestMetadata(classes)
 	classes[dynamicSemanticTypesPath] = dynamicSemanticTypeMetadata(classes)
 	classes[polymorphicMetadataPath] = polymorphicMetadata(classes)

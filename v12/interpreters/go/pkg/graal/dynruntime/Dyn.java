@@ -3,7 +3,6 @@ package able.prog;
 import java.io.IOException;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
-import java.io.InputStream;
 import java.lang.invoke.CallSite;
 import java.lang.invoke.ConstantCallSite;
 import java.lang.invoke.MethodHandle;
@@ -659,48 +658,9 @@ public final class Dyn {
 	}
 	private static final java.util.concurrent.atomic.AtomicLong loaderIDs = new java.util.concurrent.atomic.AtomicLong();
 
-	private static final class RuntimeABI {
-		private static final String path = "META-INF/able-jvm-runtime";
-		private static final Map<String, String> parent = parent();
-
-		private static Map<String, String> parent() {
-			try {
-				return read(Dyn.class.getResourceAsStream("/" + path));
-			} catch (IOException exc) {
-				throw new ExceptionInInitializerError(exc);
-			}
-		}
-
-		private static Map<String, String> read(InputStream input) throws IOException {
-			if (input == null) return Map.of();
-			try (var reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
-				if (!"ABLE-JVM-RUNTIME-1".equals(reader.readLine())) throw new IOException("invalid Able runtime ABI metadata");
-				Map<String, String> classes = new HashMap<>();
-				String line;
-				while ((line = reader.readLine()) != null) {
-					String[] fields = line.split("\t", -1);
-					if (fields.length != 2) throw new IOException("invalid Able runtime ABI class");
-					classes.put(fields[0], fields[1]);
-				}
-				return classes;
-			}
-		}
-
-		static Set<String> shared(URL url) throws IOException {
-			Set<String> shared = new HashSet<>();
-			try (ZipFile archive = new ZipFile(Path.of(java.net.URI.create(url.toExternalForm())).toFile())) {
-				var entry = archive.getEntry(path);
-				if (entry == null) return shared;
-				for (var item : read(archive.getInputStream(entry)).entrySet()) {
-					if (item.getValue().equals(parent.get(item.getKey()))) shared.add(item.getKey());
-				}
-			}
-			return shared;
-		}
-	}
-
 	private static final class ChildFirst extends URLClassLoader implements DynLocals.Context {
 		private final Set<String> shared;
+		private final Map<String, Class<?>> sharedArrays;
 		private final NominalClasses nominals;
 		private final String pkg;
         private final List<Class<?>> declarationOwners;
@@ -710,11 +670,13 @@ public final class Dyn {
 
 		ChildFirst(URL url, ClassLoader parent, String pkg, List<Class<?>> owners) throws IOException {
 			super("able-dynamic-" + loaderIDs.incrementAndGet(), new URL[] {url}, parent);
-			shared = RuntimeABI.shared(url);
-			nominals = new NominalClasses(url, Dyn.class, parent, shared);
+			var runtime = RuntimeABI.shared(url);
+			shared = runtime.classes();
+			sharedArrays = runtime.arrays();
+			nominals = new NominalClasses(url, Dyn.class, parent, shared, sharedArrays);
 			this.pkg = pkg;
             this.declarationOwners = List.copyOf(owners);
-			for (Class<?> owner : owners) globalNominals.add(new NominalClasses(url, owner, owner.getClassLoader(), shared));
+			for (Class<?> owner : owners) globalNominals.add(new NominalClasses(url, owner, owner.getClassLoader(), shared, sharedArrays));
 		}
 		public String ablePackage() { return pkg; }
         public boolean published() { return published; }
@@ -723,6 +685,8 @@ public final class Dyn {
 
 		@Override
 		protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+			Class<?> array = sharedArrays.get(name);
+			if (array != null) return array;
 			if (shared.contains(name) || name.equals("able.prog.ArgumentCode") || name.startsWith("able.prog.ArgumentCode$")
 					|| name.equals("able.prog.CallProfiles") || name.startsWith("able.prog.CallProfiles$")
 					|| name.equals("able.prog.Dyn") || name.startsWith("able.prog.Dyn$")

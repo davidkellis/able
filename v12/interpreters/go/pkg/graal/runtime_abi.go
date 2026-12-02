@@ -8,6 +8,7 @@ import (
 )
 
 const runtimeABIPath = "META-INF/able-jvm-runtime"
+const kernelArrayABIPath = "META-INF/able-jvm-kernel-arrays"
 
 // Compiler-owned runtime capabilities share identity. Ordinary nominal classes
 // use the separate declaration, class image and dependency-closure proof.
@@ -51,4 +52,36 @@ func runtimeABIMetadata(classes map[string][]byte, structs map[string]*structLay
 		fmt.Fprintf(&out, "%s\t%x\n", strings.ReplaceAll(name, "/", "."), sha256.Sum256(classes[name+".class"]))
 	}
 	return []byte(out.String())
+}
+
+func appendKernelArrayABI(classes map[string][]byte, arrays map[string]valType) {
+	var ordered []string
+	for name, elem := range arrays {
+		if kernelArrayElement(elem) {
+			ordered = append(ordered, name)
+		}
+	}
+	if len(ordered) == 0 {
+		return
+	}
+	sort.Strings(ordered)
+	var out strings.Builder
+	out.WriteString("ABLE-JVM-KERNEL-ARRAYS-1\n")
+	for _, name := range ordered {
+		fmt.Fprintf(&out, "%s\t%x\n", strings.ReplaceAll(name, "/", "."), sha256.Sum256(classes[name+".class"]))
+	}
+	classes[kernelArrayABIPath] = []byte(out.String())
+}
+
+// These element identities belong to the kernel in every package. The JVM
+// additionally verifies every generated class dependency before sharing it.
+func kernelArrayElement(elem valType) bool {
+	switch elem.kind {
+	case kindLong, kindWide, kindBool, kindFloat, kindDouble, kindString, kindUnit, kindNil, kindHostHandle:
+		return true
+	case kindArray, kindOption, kindResult:
+		return elem.elem != nil && kernelArrayElement(*elem.elem)
+	default:
+		return false
+	}
 }

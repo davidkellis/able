@@ -1,18 +1,95 @@
-# Able Language Workspace
+# Able
 
-Able is an experimental programming language. The repository now carries multiple versioned workspaces, but only the v12 tree accepts day-to-day changes:
+Able is an experimental programming language for writing typed programs with
+pattern matching, explicit error handling, and lightweight concurrent tasks.
+Programs can also define and call Able code at runtime. The v12 compiler emits
+JVM bytecode for GraalVM.
 
-- `v10/` — frozen Able v10 toolchain (spec, interpreters, fixtures, docs). Read-only unless a maintainer asks for a critical hotfix.
-- `v11/` — frozen Able v11 workspace kept for historical reference.
-- `v12/` — active Able v12 workspace where new language, spec, and runtime work lands.
+## Build and run on the JVM
 
-Shared coordination docs (`README.md`, `PLAN.md`, `AGENTS.md`) live at the repo root so contributors can quickly see the roadmap and the “v12-only” expectation.
+Use Go with cgo and a C compiler to build the CLI, and a GraalVM Community
+Edition 25 JDK to compile and run Able programs. The Go toolchain is selected
+by [the Go module](v12/interpreters/go/go.mod).
+
+From the repository root, set `JAVA_HOME` to your JDK and build the CLI.
+
+```sh
+export JAVA_HOME=/path/to/graalvm-community-25
+export PATH="$JAVA_HOME/bin:$PATH"
+export ABLEGRAAL_JAVAC="$JAVA_HOME/bin/javac"
+
+(cd v12/interpreters/go && go build -o ../../../able ./cmd/able)
+./able setup
+```
+
+`able setup` prepares the kernel and standard library. Its default cache
+location is `~/.able`, which you can change with `ABLE_HOME`. For the
+examples below, restrict module discovery
+to each entry's source root so it skips the archived workspaces in this
+checkout.
+
+```sh
+export ABLE_SOURCE_ROOT_ONLY=1
+./able build --target jvm v12/examples/hello_world.able
+./target/jvm/hello_world
+# Hello, World!
+
+./able build --bin target/jvm/shapes v12/examples/tutorial/03_structs_unions_and_match.able
+./target/jvm/shapes
+# Area result: 19.6349375
+# Area result: 12
+# ...
+```
+
+The [shapes example](v12/examples/tutorial/03_structs_unions_and_match.able)
+uses a union to represent circles, rectangles, and move commands. A
+`match` extracts fields to compute areas and report move commands.
+
+`able build` targets the JVM by default. It writes a launcher and a JAR
+alongside it, for example `target/jvm/hello_world` and
+`target/jvm/hello_world.jar`. Build with `--bundle-runtime` to include a
+trimmed Java runtime next to the launcher. Programs that compile Able
+source at runtime also need the JDK and the `ablegraal` link to the CLI
+that the build creates next to the launcher.
+
+## Write a small program
+
+This receipt calculator loops over an array of prices in cents.
+The optional discount has type `?i32`. When the caller supplies `nil`,
+`or { 0 }` uses a zero discount.
+
+```sh
+mkdir -p target/jvm-demo
+cat > target/jvm-demo/receipt.able <<'ABLE'
+fn total_cents(prices: Array i32, discount: ?i32) -> i32 {
+  total := 0
+  for price in prices {
+    total = total + price
+  }
+  total - (discount or { 0 })
+}
+
+fn main() -> void {
+  prices := [1250, 375, 599]
+  print(`With coupon: ${total_cents(prices, 200)} cents`)
+  print(`Without coupon: ${total_cents(prices, nil)} cents`)
+}
+ABLE
+
+./able build target/jvm-demo/receipt.able
+./target/jvm/receipt
+# With coupon: 2024 cents
+# Without coupon: 2224 cents
+```
+
+Explore more [tutorial programs](v12/examples/tutorial/) or read the
+[v12 language specification](spec/full_spec_v12.md).
 
 ## Project Highlights
-- **GraalVM implementation**: v12 emits JVM methods for static and dynamic
-  Able code. Full v12 semantics and warmed execution within 2% of native Go
-  remain the goal; the implementation is partial. Current scope and evidence:
-  [`v12/design/graalvm-slot-bounds-and-nullable-arguments.md`](v12/design/graalvm-slot-bounds-and-nullable-arguments.md).
+- **GraalVM implementation**: v12 emits JVM methods for ahead-of-time and
+  runtime-defined Able code. The implementation is in progress. Full v12
+  conformance and warmed execution within 2% of native Go are project goals.
+  See the [roadmap](PLAN.md) and [compiler design](v12/design/graalvm-implementation-plan.md).
 - **Spec-first**: `spec/full_spec_v12.md` is the active specification and must reflect behaviour before/alongside code. Older specs are reference-only.
 - **Go-first runtimes**: the v12 workspace ships Go interpreters (tree-walker + bytecode VM). These must stay in semantic lockstep.
 - **Canonical AST & semantics**: every runtime consumes the same AST contract captured in the spec. Divergences are bugs.
@@ -23,7 +100,7 @@ Shared coordination docs (`README.md`, `PLAN.md`, `AGENTS.md`) live at the repo 
 - `spec/` — language specs (v1–v12) and supplemental notes.
 - `v10/` — frozen Able v10 workspace.
 - `v11/` — frozen Able v11 workspace.
-- `v12/` — active Able v12 workspace (`interpreters/go/`, `parser/`, `fixtures/`, `stdlib/`, `design/`, `docs/`).
+- `v12/` — active Able v12 workspace (`interpreters/go/`, `kernel/`, `parser/`, `fixtures/`, `examples/`, `design/`, `docs/`). The canonical standard library lives in [able-stdlib](https://github.com/davidkellis/able-stdlib).
 - Root docs (`README.md`, `PLAN.md`, `AGENTS.md`) describe the multi-version roadmap and onboarding steps.
 
 ## How We Work
@@ -33,21 +110,12 @@ Shared coordination docs (`README.md`, `PLAN.md`, `AGENTS.md`) live at the repo 
 4. For compiler/AOT work, do not add bespoke lowering rules for specific non-primitive structs or containers; improve the general struct/union/interface lowering machinery instead.
 5. Use the root `PLAN.md` for roadmap updates and `AGENTS.md` for onboarding guidance. Version-specific notes live under `v12/`.
 
-## Getting Started
-- **Build the CLI**: `just build` (or `cd v12/interpreters/go && go build -o able ./cmd/able`).
-- **Run a program**: `able run main.able` (Go interpreter). **Build one**:
-  `able build main.able` compiles with the Graal compiler into
-  `target/jvm/<name>.jar` plus an executable launcher `target/jvm/<name>`
-  (needs GraalVM Community Edition 25 to build; set `JAVA_HOME` or
-  `ABLE_JAVA` to it — Able targets only the Community Edition). The launcher runs on a trimmed Java
-  runtime (with the JDK's Graal JIT) that `able build` makes once per JDK
-  under `$ABLE_HOME/runtime`; `--bundle-runtime` puts a private copy in
-  `<out>/runtime` so the output directory runs on a machine without Java
-  (refused unless the JDK is GraalVM CE).
-  `ABLE_JAVA` overrides the runtime. The legacy Go compiler is archived in
-  `v12/archive/go-compiler`. Installed or linked under the name `ablegraal`,
-  the same binary is the Graal compiler that built programs use for dynamic
-  code.
+## Interpreter and contributor tooling
+
+- **Run through the interpreter** with `./able run main.able`.
+- **Use a local stdlib checkout** for examples that depend on unreleased
+  APIs. Point Able to the matching checkout with
+  `./able override add https://github.com/davidkellis/able-stdlib.git ../able-stdlib`.
 - **Go interpreter tests (v12)**: `cd v12/interpreters/go && go test ./...`
 - **Parser regen gotcha (Go)**: after running `tree-sitter generate/build` in `v12/parser/tree-sitter-able`, Go's cgo cache can reuse stale `parser.c` when `GOCACHE` points at `v12/interpreters/go/.gocache`. Fix by deleting `v12/interpreters/go/.gocache` or running `cd v12/interpreters/go && GOCACHE=$(pwd)/.gocache go test -a ./pkg/parser`.
 - **Frozen toolchains (v10/v11)**: run tests only if a maintainer explicitly requests verification of an archival regression.
@@ -61,9 +129,6 @@ Combined test suites:
 # Target legacy toolchains only when directed
 ./run_all_tests.sh --version=v10
 ./run_all_tests.sh --version=v11
-
-# Run full compiler fixture matrix (manual/nightly)
-./run_all_tests.sh --version=v12 --compiler-full-matrix
 ```
 
 ## Disk Cleanup

@@ -55,6 +55,18 @@ Architecture and acceptance criteria:
 
 ## Current handoff
 
+On 2026-11-27, Claude finished the dynamic-call type and receiver-resolution
+fixes in `bb17b4c3`. Its verification recorded 585 passing JVM fixtures with
+four known skips, 72 of 72 JVM stdlib test files, and passing typechecker and
+Go interpreter suites. The complete 1,797-test JVM list was also reported
+green in that session.
+
+On 2026-12-01, JVM dynamic packages gained shared kernel Array carriers.
+The shared exec fixture `13_60_dynamic_kernel_arrays` checks argument and
+return aliasing, nested storage, checked element types, and redefinition.
+The root README now walks through building and running JVM samples.
+See [the compiler design record](v12/design/graalvm-shared-nominal-abi.md#kernel-arrays-across-dynamic-packages).
+
 On 2026-11-20 the JVM kernel hash index switched to chained entries.
 On asusrog, `word_frequency` fell from 3.93 s to 3.06 s with that change.
 The line scanner and String helpers brought `channel_rollup` from 6.02 s
@@ -559,6 +571,12 @@ Phases:
    the compiler/runtime.
 
 ## Next work
+
+- Continue the 2026-11-27 correctness follow-ups. Add the specified
+  `able.core.errors.MatchError` declaration in the canonical stdlib and align
+  its direct printing across runtimes. Reproduce and align the evaluation
+  order of custom index writes. Extend cross-package carrier handling to Array
+  types with declaration-dependent elements through the nominal ABI.
 
 - Attribute AQS exclusive-node allocations to contended channel operations
   after the blocking receive change. Use warmed `channel_rollup` and
