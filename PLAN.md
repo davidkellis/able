@@ -58,8 +58,9 @@ Architecture and acceptance criteria:
 On 2026-12-02, the Linux release builder produced one `able` executable
 with the kernel, stdlib, runtime helpers, Eclipse Java compiler, and JVM
 REPL. The runtime-only smoke test passed ordinary builds, Java externs,
-dynamic evaluation, and interactive imports and redefinitions. See
-`v12/design/graalvm-single-binary-release.md`.
+dynamic evaluation, and interactive imports and redefinitions. The release
+was rebuilt from the published stdlib pin for the master integration.
+See `v12/design/graalvm-single-binary-release.md` for validation details.
 
 On 2026-11-27, Claude finished the dynamic-call type and receiver-resolution
 fixes in `bb17b4c3`. Its verification recorded 585 passing JVM fixtures with

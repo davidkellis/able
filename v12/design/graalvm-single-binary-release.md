@@ -75,8 +75,17 @@ drives `able repl` through a terminal to check that bindings, redefinitions,
 and imports persist across prompts. That run passed on Linux x86-64 using
 a runtime image from GraalVM Community Edition 25.
 
-The development CLI, module environment, and focused Graal checks also
-passed. The default repository test wrapper checks active v12 correctness.
+The merge verification rebuilt the release from a fresh clone of the
+published stdlib branch. The packaged compiler passed 585 of 589 shared
+exec fixtures with zero failures. Four fixtures exercise interpreter
+runtime checks for programs rejected by the static checker:
+`07_07_overload_resolution_runtime`, `09_05_method_set_generics_where`,
+`11_01_return_statement_type_enforcement`, and
+`14_06_hash_kernel_invalid_key`. Both Go interpreters passed their strict
+exec fixtures and cross-interpreter parity checks. The Go typechecker
+and the focused repository wrapper also passed.
+
+The default repository test wrapper checks active v12 correctness.
 Use `./run_all_tests.sh --legacy-performance-evidence` to also audit the
 archived Go compiler and bytecode performance records. That audit currently
 reports that the saved compiled Fibonacci measurement uses older source.
