@@ -36,13 +36,13 @@ func TestBuildExecSearchPathsRejectsDistinctStdlibRoots(t *testing.T) {
 	root := t.TempDir()
 	fixtureDir := filepath.Join(root, "fixture")
 	cacheDir := filepath.Join(root, "cache")
-	cacheRoot := filepath.Join(cacheDir, "pkg", "src", "able", "0.1.0")
+	cacheRoot := filepath.Join(root, "stdlib")
 	cacheSrc := filepath.Join(cacheRoot, "src")
 	envRoot := filepath.Join(root, "env-stdlib")
 	envSrc := filepath.Join(envRoot, "src")
 	entryPath := filepath.Join(fixtureDir, "main.able")
 
-	for _, dir := range []string{fixtureDir, cacheSrc, envSrc} {
+	for _, dir := range []string{fixtureDir, cacheDir, cacheSrc, envSrc} {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatalf("mkdir %s: %v", dir, err)
 		}
@@ -53,8 +53,17 @@ func TestBuildExecSearchPathsRejectsDistinctStdlibRoots(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(envRoot, "package.yml"), []byte("name: able\nversion: 9.9.9\n"), 0o600); err != nil {
 		t.Fatalf("write env package.yml: %v", err)
 	}
+	// Keep fixture discovery inside the temporary workspace, even when an
+	// unrelated checkout exists above TMPDIR. Setup records this root as cached.
+	lock := driver.NewLockfile("_global", "test")
+	lock.Packages = []*driver.LockedPackage{{Name: "able", Version: "0.1.0", Source: "path:" + cacheSrc}}
+	if err := driver.WriteLockfile(lock, filepath.Join(cacheDir, "setup.lock")); err != nil {
+		t.Fatalf("write setup lock: %v", err)
+	}
 
 	t.Setenv("ABLE_HOME", cacheDir)
+	t.Setenv("ABLE_STDLIB_ROOT", "")
+	t.Setenv("ABLE_PATH", "")
 	t.Setenv("ABLE_MODULE_PATHS", envSrc)
 
 	_, err := buildExecSearchPaths(entryPath, fixtureDir, fixtureManifest{})
