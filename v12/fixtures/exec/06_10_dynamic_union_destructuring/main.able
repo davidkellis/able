@@ -1,0 +1,97 @@
+package exec_06_10_dynamic_union_destructuring
+
+## Spec 6.10: in dynamic code a struct or array pattern may destructure a
+## union subject. It binds from the member it names (or the only member of
+## its shape); a subject holding another member raises MatchError with the
+## message any failed destructuring reports. Match clauses do the same tests
+## without raising. (An Array of union members is named by its contents on
+## the Go runtimes and by its element type on the JVM, so that message is not
+## pinned.)
+
+fn main() -> !void {
+  p := dyn.def_package("dynamic.union.destructuring")!
+  p.def("struct Point { x: i32, y: i32 }
+struct Pair { i32, i32 }
+fn attempt(label: String, value: Point | String) -> void {
+  do {
+    Point { x, y } := value
+    print(`${label}: ${x + y}`)
+  } rescue { case e: Error => print(`${label}: ${e.message()}`) }
+}
+fn reassign(value: Point | String) -> void {
+  x := 0
+  y := 0
+  do {
+    Point { x, y } = value
+    print(`assigned: ${x * y}`)
+  } rescue { case e: Error => print(`assigned: ${e.message()}`) }
+}
+fn shape(value: Point | i32) -> void {
+  do {
+    { x, y } := value
+    print(`shape: ${x - y}`)
+  } rescue { case e: Error => print(`shape: ${e.message()}`) }
+}
+fn positional(value: Point | Pair) -> void {
+  do {
+    Pair { a, b } := value
+    print(`pair: ${a * b}`)
+  } rescue { case e: Error => print(`pair: ${e.message()}`) }
+}
+fn elements(value: Array i32 | String) -> void {
+  do {
+    [first, ...rest] := value
+    print(`array: ${first} and ${rest.len()} more`)
+  } rescue { case e: Error => print(`array: ${e.message()}`) }
+}
+fn optional(value: ?Point) -> void {
+  do {
+    Point { x, y } := value
+    print(`optional: ${x + y}`)
+  } rescue { case e: Error => print(`optional: ${e.message()}`) }
+}
+fn nested(items: Array (Point | String)) -> void {
+  do {
+    [Point { x, y }, label] := items
+    print(`nested: ${x + y} ${label}`)
+  } rescue { case _: Error => print(\"nested: MatchError\") }
+}
+fn loops() -> void {
+  items: Array (Array i32 | String) := []
+  items.push([1, 2])
+  items.push(\"no\")
+  do { for [a, b] in items { print(`loop: ${a + b}`) } } rescue { case e: Error => print(`loop: ${e.message()}`) }
+  points: Array (Point | String) := [Point { x: 3, y: 4 }, \"no\"]
+  do { for { x, y } in points { print(`loop: ${x * y}`) } } rescue { case e: Error => print(`loop: ${e.message()}`) }
+}
+fn clauses(value: Point | Array i32 | String) -> String {
+  value match {
+    case Point { x, y } => `clause point ${x + y}`,
+    case [a, b] => `clause pair ${a + b}`,
+    case _ => \"clause other\"
+  }
+}
+fn run() -> void {
+  attempt(\"declared\", Point { x: 3, y: 4 })
+  attempt(\"declared\", \"text\")
+  reassign(Point { x: 5, y: 6 })
+  reassign(\"text\")
+  shape(Point { x: 9, y: 2 })
+  shape(7)
+  positional(Pair { 6, 7 })
+  positional(Point { x: 1, y: 2 })
+  elements([4, 5, 6])
+  elements(\"text\")
+  optional(Point { x: 1, y: 1 })
+  optional(nil)
+  nested([Point { x: 2, y: 2 }, \"tail\"])
+  nested([\"head\", \"tail\"])
+  loops()
+  print(clauses(Point { x: 1, y: 2 }))
+  print(clauses([3, 4]))
+  print(clauses([5]))
+  print(clauses(\"text\"))
+}")!
+  p.eval("run()")!
+  void
+}

@@ -47,6 +47,9 @@ func (g *gen) assignmentPatternFacts(pat ast.Pattern, typ valType) (impossible, 
 		impossible, refutable, err = g.assignmentPatternFacts(view.inner, typ)
 		return impossible, refutable || view.kind == typedNarrow, err
 	case *ast.ArrayPattern:
+		if member, applicable, found, err := g.patternUnionMember(p, typ); applicable || err != nil {
+			return g.narrowedPatternFacts(p, member, found, err)
+		}
 		if typ.kind != kindArray || typ.elem == nil {
 			if g.inDynamicRealm() && typ.kind != kindFieldValue && typ.kind != kindUnion && typ.kind != kindOption && typ.kind != kindResult && typ.kind != kindInterface {
 				return true, true, nil
@@ -61,6 +64,9 @@ func (g *gen) assignmentPatternFacts(pat ast.Pattern, typ valType) (impossible, 
 		}
 		return false, true, nil
 	case *ast.StructPattern:
+		if member, applicable, found, err := g.patternUnionMember(p, typ); applicable || err != nil {
+			return g.narrowedPatternFacts(p, member, found, err)
+		}
 		if typ.kind != kindStruct {
 			if g.inDynamicRealm() && typ.kind != kindFieldValue && typ.kind != kindUnion && typ.kind != kindOption && typ.kind != kindResult && typ.kind != kindInterface {
 				return true, true, nil

@@ -139,6 +139,7 @@ type gen struct {
 	typedStorePatterns     map[*ast.TypedPattern]*ast.TypedPattern
 	patternSubjects        map[*ast.AssignmentExpression]binding
 	nestedSlots            map[ast.Pattern]binding
+	narrowedSlots          map[ast.Pattern]binding
 	matchSubject           map[*ast.MatchExpression]binding
 	matchSeen              map[*ast.MatchExpression]bool
 	patternSlots           []binding

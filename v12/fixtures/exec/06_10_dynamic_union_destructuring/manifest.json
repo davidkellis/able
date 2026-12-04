@@ -1,0 +1,30 @@
+{
+  "description": "Dynamic struct and array patterns narrow a union, optional or nested union subject to the member they match and raise MatchError for another member",
+  "expect": {
+    "stdout": [
+      "declared: 7",
+      "declared: Pattern mismatch in assignment: expected Point {x, y}, got String",
+      "assigned: 30",
+      "assigned: Pattern mismatch in assignment: expected Point {x, y}, got String",
+      "shape: 7",
+      "shape: Pattern mismatch in assignment: expected struct {x, y}, got i32",
+      "pair: 42",
+      "pair: Pattern mismatch in assignment: expected Pair with 2 positional fields, got Point",
+      "array: 4 and 2 more",
+      "array: Pattern mismatch in assignment: expected Array with at least 1 element, got String",
+      "optional: 2",
+      "optional: Pattern mismatch in assignment: expected Point {x, y}, got nil",
+      "nested: 4 tail",
+      "nested: MatchError",
+      "loop: 3",
+      "loop: Pattern mismatch in assignment: expected Array with 2 elements, got String",
+      "loop: 12",
+      "loop: Pattern mismatch in assignment: expected struct {x, y}, got String",
+      "clause point 3",
+      "clause pair 7",
+      "clause other",
+      "clause other"
+    ],
+    "exit": 0
+  }
+}

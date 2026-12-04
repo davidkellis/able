@@ -147,6 +147,9 @@ func (g *gen) declarePattern(pat ast.Pattern, typ valType, seen map[string]bool)
 	case *ast.Identifier:
 		return g.declareName(p.Name, typ, p, seen)
 	case *ast.StructPattern:
+		if added, narrowed, err := g.declareNarrowedPattern(p, typ, seen); narrowed || err != nil {
+			return added, err
+		}
 		if typ.kind != kindStruct {
 			return 0, g.fail(p, "struct pattern requires a struct")
 		}
@@ -160,6 +163,9 @@ func (g *gen) declarePattern(pat ast.Pattern, typ valType, seen map[string]bool)
 		}
 		return g.declareFields(fields, seen)
 	case *ast.ArrayPattern:
+		if added, narrowed, err := g.declareNarrowedPattern(p, typ, seen); narrowed || err != nil {
+			return added, err
+		}
 		if typ.kind != kindArray || typ.elem == nil {
 			return 0, g.fail(p, "array pattern requires an array")
 		}
@@ -378,8 +384,16 @@ func (g *gen) stagePattern(pat ast.Pattern, src binding, miss string) error {
 		}
 		return nil
 	case *ast.StructPattern:
+		src, err := g.stageNarrowedSubject(p, src, miss)
+		if err != nil {
+			return err
+		}
 		return g.stageStruct(p, src, miss)
 	case *ast.ArrayPattern:
+		src, err := g.stageNarrowedSubject(p, src, miss)
+		if err != nil {
+			return err
+		}
 		return g.stageArray(p, src, miss)
 	default:
 		return nil
@@ -441,9 +455,9 @@ func (g *gen) commitPattern(pat ast.Pattern, src binding) error {
 	case *ast.TypedPattern:
 		return g.commitTypedAssertion(p)
 	case *ast.StructPattern:
-		return g.commitStruct(p, src)
+		return g.commitStruct(p, g.narrowedSubject(p, src))
 	case *ast.ArrayPattern:
-		return g.commitArray(p, src)
+		return g.commitArray(p, g.narrowedSubject(p, src))
 	case *ast.Identifier:
 		if p == nil || p.Name == "" || p.Name == "_" {
 			return nil
