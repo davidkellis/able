@@ -103,12 +103,24 @@ func (g *gen) emitBoundaryConversion(want valType, prefix string) error {
 	g.a.label(failed)
 	g.a.popCat1()
 	g.a.ldcString(prefix + patternTypeLabel(want) + ", got ")
-	g.load(subject.slot, subject.typ)
-	g.a.invoke(0xb8, "able/prog/DynSemanticTypes", "label", "(Lable/prog/FieldValue;)Ljava/lang/String;", false)
+	if userElementArray(want) {
+		// Arrays whose elements are user declarations have no shared JVM
+		// representation yet; name that cause rather than the erased leaf.
+		g.a.ldcString(patternTypeLabel(want))
+		g.load(subject.slot, subject.typ)
+		g.a.invoke(0xb8, "able/prog/DynSemanticTypes", "userArrayLabel", "(Ljava/lang/String;Lable/prog/FieldValue;)Ljava/lang/String;", false)
+	} else {
+		g.load(subject.slot, subject.typ)
+		g.a.invoke(0xb8, "able/prog/DynSemanticTypes", "label", "(Lable/prog/FieldValue;)Ljava/lang/String;", false)
+	}
 	g.a.invoke(0xb6, "java/lang/String", "concat", "(Ljava/lang/String;)Ljava/lang/String;", true)
 	g.emitMatchRaise()
 	g.a.setStack(append(append([]vinfo(nil), prefix0...), want.vinfo()))
 	g.a.locals = base
 	g.a.label(done)
 	return nil
+}
+
+func userElementArray(typ valType) bool {
+	return typ.kind == kindArray && typ.elem != nil && !kernelArrayElement(*typ.elem)
 }

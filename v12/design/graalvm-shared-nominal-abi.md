@@ -63,14 +63,47 @@ either package's loader. A nominal dependency proof checks the actual Class
 identity when it encounters a shared array. Compatible calls pass the same
 mutable array object in both directions, including after redefinition.
 
-The shared fixture `13_60_dynamic_kernel_arrays` checks both directions,
-nested arrays, a wrong-element-type call, and a consumer defined before its
-producer. Arrays of declaration-dependent element types continue through the
-existing nominal proof rules, and general cross-package conversion remains open.
+### Anonymous unions
 
-The fixture passed on GraalVM Community Edition 25 and in both Go modes, with
-the Go parity check also passing. The complete test wrapper stopped during
-coverage validation because ten existing fixtures lack index entries.
+On 2026-12-04 a review reproduced the same `ClassCastException` for
+`Array (i64 | String)` passed from a consumer to a producer defined after it.
+The inventory excluded union elements, so each loader defined its own
+`Array_Ui_i64_or_String`. The exception escaped `rescue case e: Error`.
+
+An anonymous union (an inline union or an inferred carrier) has no declaration
+identity: its class name and tag order follow from its members. When every
+member is kernel-owned (primitives, `String`, `nil`, `void`, host handles,
+and Arrays, options, results and anonymous unions of those), the carrier is
+kernel-owned too. The inventory, still named `META-INF/able-jvm-kernel-arrays`,
+now lists such carriers beside the Array classes. The JVM applies the same
+image and dependency checks to both, so an Array of a union shares only after
+the union carrier is verified. Every member Array named in a carrier's factory
+descriptors is also emitted, because sharing needs its image. Union values,
+which the typed boundary already re-wrapped, now use the same shared carrier.
+Named unions keep their declaration provenance and the nominal proof rules,
+even when their members are kernel-owned.
+
+### Coverage and open work
+
+The shared fixture `13_60_dynamic_kernel_arrays` checks both directions,
+nested arrays, `Array ?i64`, `Array !i64`, union-element arrays, a union value
+argument, a fresh array returned from the producer, a wrong-element-type call,
+and a consumer defined before its producer. Its main program also passes an
+`Array i64` to the producer and sees the mutation. That array class therefore
+comes from the application loader, and the dynamic artifacts reuse it.
+`TestKernelInventoryIncludesAnonymousKernelUnions` checks the inventory
+excludes named unions and members that are user declarations.
+
+Arrays whose elements are user declarations (for example `Array Point`, with
+`Point` imported from the producer) are still not shared. A consumer that
+cannot name the element type statically builds an `Array FieldValue`, and the
+producer rejects it. The Go interpreters accept such a call. The
+`MatchError` message now states that these arrays cannot yet cross dynamic
+packages on the JVM. Element-wise conversion or nominal array sharing is
+planned separately. Arrays of named unions still depend on the nominal
+proof rules; this change does not test them.
+
+The fixture passed on GraalVM Community Edition 25 and in both Go modes.
 
 ## Published dictionaries and adaptation
 

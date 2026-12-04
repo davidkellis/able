@@ -58,4 +58,11 @@ public final class DynSemanticTypes {
         TypeRecord type = types.get(owner(value)).get(value.identity);
         return type == null ? value.identity : type.label();
     }
+
+    /** Labels a value rejected by a boundary expecting an Array of user-defined elements. */
+    public static String userArrayLabel(String expected, FieldValue value) {
+        String got = label(value);
+        if (!got.startsWith("Array ") || !(got.equals(expected) || got.contains("FieldValue"))) return got;
+        return got + " (arrays of user-defined element types cannot yet cross dynamic packages on the JVM)";
+    }
 }

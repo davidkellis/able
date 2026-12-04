@@ -54,10 +54,18 @@ func runtimeABIMetadata(classes map[string][]byte, structs map[string]*structLay
 	return []byte(out.String())
 }
 
+// The inventory keeps its historical name. It lists every generated class whose
+// identity is owned by the kernel: Array classes and anonymous union carriers
+// built only from kernel-owned members.
 func appendKernelArrayABI(classes map[string][]byte, arrays map[string]valType) {
 	var ordered []string
 	for name, elem := range arrays {
 		if kernelArrayElement(elem) {
+			ordered = append(ordered, name)
+		}
+	}
+	for name, layout := range allUnions {
+		if _, emitted := classes[name+".class"]; emitted && kernelUnion(layout) {
 			ordered = append(ordered, name)
 		}
 	}
@@ -81,7 +89,25 @@ func kernelArrayElement(elem valType) bool {
 		return true
 	case kindArray, kindOption, kindResult:
 		return elem.elem != nil && kernelArrayElement(*elem.elem)
+	case kindUnion:
+		return kernelUnion(unionValueLayout(elem))
 	default:
 		return false
 	}
+}
+
+// An anonymous union has no declaration identity: its carrier is named by its
+// members alone. A named union keeps its declaration provenance and stays
+// under the nominal proof rules.
+func kernelUnion(layout *unionLayout) bool {
+	if layout == nil || layout.source != "" || layout.declaration != nil || layout.template != "" || len(layout.variants) == 0 ||
+		!(strings.HasPrefix(layout.name, "inline:") || strings.HasPrefix(layout.name, "inferred:")) {
+		return false
+	}
+	for _, variant := range layout.variants {
+		if !kernelArrayElement(variant) {
+			return false
+		}
+	}
+	return true
 }

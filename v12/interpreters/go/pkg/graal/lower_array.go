@@ -43,6 +43,17 @@ func layoutArray(className string, elem valType) arrayLayout {
 }
 
 func noteArrayType(arrays map[string]valType, typ valType) {
+	if typ.kind == kindUnion {
+		// A shared union carrier names its member Array classes in its
+		// factory descriptors; each artifact must supply their images too.
+		// Anonymous kernel unions cannot be recursive.
+		if layout := unionValueLayout(typ); kernelUnion(layout) {
+			for _, variant := range layout.variants {
+				noteArrayType(arrays, variant)
+			}
+		}
+		return
+	}
 	if typ.elem == nil {
 		return
 	}

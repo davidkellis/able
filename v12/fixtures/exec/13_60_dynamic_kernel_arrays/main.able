@@ -1,7 +1,7 @@
 fn main() -> !void {
   producer := dyn.def_package("array_boundary.producer")!
   consumer := dyn.def_package("array_boundary.consumer")!
-  consumer.def("dynimport array_boundary.producer.{append, change}
+  consumer.def("dynimport array_boundary.producer.{append, change, mixed, show, maybe, checked, fresh}
 fn run() -> void {
   values := [1_i64]
   alias: Array i64 := append(values)
@@ -14,6 +14,24 @@ fn run() -> void {
   change(nested)
   first := nested.get(0)!!
   print(first.get(1)!!)
+}
+fn shapes() -> void {
+  parts: Array (i64 | String) := [1_i64]
+  same := mixed(parts)
+  same.push(2_i64)
+  print(parts.len())
+  one: i64 | String := \"word\"
+  print(show(one))
+  options: Array ?i64 := [1_i64]
+  maybe(options)
+  print(options.len())
+  print(options.get(1) or { 7_i64 })
+  results: Array !i64 := [1_i64]
+  checked(results)
+  print(results.len())
+  made := fresh()
+  made.push(\"later\")
+  print(made.len())
 }")!
   producer.def("fn append(values: Array i64) -> Array i64 {
   values.push(2_i64)
@@ -22,13 +40,30 @@ fn run() -> void {
 fn change(values: Array (Array u8)) -> void {
   row := values.get(0)!!
   row.push(40_u8)
-}")!
-  dynimport array_boundary.consumer.{run}
+}
+fn mixed(values: Array (i64 | String)) -> Array (i64 | String) {
+  values.push(\"two\")
+  values
+}
+fn show(value: i64 | String) -> String {
+  value match { case n: i64 => `int ${n}`, case s: String => `text ${s}` }
+}
+fn maybe(values: Array ?i64) -> void { values.push(nil) }
+fn checked(values: Array !i64) -> void { values.push(5_i64) }
+fn fresh() -> Array (i64 | String) { [\"made\"] }")!
+  dynimport array_boundary.consumer.{run, shapes}
   run()
+  shapes()
   producer.def("fn append(values: Array i64) -> Array i64 {
   values.push(4_i64)
   values
 }")!
   run()
+  dynimport array_boundary.producer.{append}
+  mine := [9_i64]
+  back: Array i64 := append(mine)
+  back.push(10_i64)
+  print(mine.len())
+  print(mine.get(1) or { 0_i64 })
   void
 }

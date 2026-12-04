@@ -1,7 +1,7 @@
 {
-  "description": "Late-bound calls between dynamic packages preserve Array aliases, nested elements and checked argument types after redefinition.",
+  "description": "Late-bound calls between dynamic packages and the main program preserve Array aliases, nested, optional, result and anonymous-union elements, fresh results and checked argument types after redefinition.",
   "expect": {
-    "stdout": ["3", "2", "wrong element type", "40", "3", "4", "wrong element type", "40"],
+    "stdout": ["3", "2", "wrong element type", "40", "3", "text word", "2", "7", "2", "2", "3", "4", "wrong element type", "40", "3", "4"],
     "exit": 0
   }
 }
