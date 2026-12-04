@@ -1,6 +1,6 @@
 # Choosing an implementation for generic code (`using`): proposal
 
-Status: draft 2026-12-04. The owner approved the direction in principle:
+Status: approved 2026-12-04 and written into the spec (§10.3.5, §10.3.6); not implemented. The owner approved the direction in principle:
 per-call selection (B) as the primary feature, a scope-wide convenience (A)
 only if it needs no new way to rename imports, and no first-class impl
 values yet. This note checks it against the whole v12 spec and proposes the
@@ -150,7 +150,7 @@ Per scope (A):
 16. **Effect.** In that region each designated impl is an implicit impl: it
     takes part in §10.2.5 selection (method calls, operators, generic bounds,
     upcasts), and it hides every unnamed impl of the same interface whose
-    target overlaps its own, including kernel impls for primitives. An
+    target overlaps its own, except kernel impls for primitives: a designation whose target is or can be a primitive type is a compile-time error (approved resolution of the §6.3.3 conflict, 2026-12-04); use a per-call `using` instead. An
     inner designation hides an outer one it overlaps. Two overlapping
     designations in one region are resolved by specificity (§10.2.5); a tie
     is a compile-time error.

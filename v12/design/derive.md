@@ -1,9 +1,6 @@
 # Derived implementations (`derive`): proposal
 
-Status: draft 2026-12-04. The owner approved the approach in principle
-(a derive is an `impl` whose body the compiler writes, as a standalone
-declaration). This note checks it against the whole v12 spec and proposes the
-spec text. Nothing here is in the spec or implemented yet. It replaces the
+Status: approved 2026-12-04 and written into the spec (§10.2.6); not implemented. It replaces the
 2026-11-13 note, which compared three syntaxes and recommended a clause on the
 struct definition; that clause is dropped.
 

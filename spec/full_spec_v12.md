@@ -97,16 +97,22 @@
         *   [10.1.1. Interface Usage Models](#1011-interface-usage-models)
         *   [10.1.2. Interface Definition](#1012-interface-definition)
         *   [10.1.3. `Self` Keyword Interpretation](#1013-self-keyword-interpretation)
-        *   [10.1.4. Composite Interfaces (Interface Aliases)](#1014-composite-interfaces-interface-aliases)
+        *   [10.1.4. Examples of Interface Definitions](#1014-examples-of-interface-definitions)
+        *   [10.1.5. Composite Interfaces (Interface Aliases)](#1015-composite-interfaces-interface-aliases)
     *   [10.2. Implementations (`impl`)](#102-implementations-impl)
         *   [10.2.1. Implementation Declaration](#1021-implementation-declaration)
-        *   [10.2.2. HKT Implementation Syntax](#1022-hkt-implementation-syntax)
-        *   [10.2.3. Overlapping Implementations and Specificity](#1023-overlapping-implementations-and-specificity)
+        *   [10.2.2. Semantic Effect of `impl`](#1022-semantic-effect-of-impl)
+        *   [10.2.3. HKT Implementation Syntax (Refined)](#1023-hkt-implementation-syntax-refined)
+        *   [10.2.4. Examples of Implementations](#1024-examples-of-implementations)
+        *   [10.2.5. Overlapping Implementations and Specificity](#1025-overlapping-implementations-and-specificity)
+        *   [10.2.6. Derived Implementations](#1026-derived-implementations)
     *   [10.3. Usage](#103-usage)
-        *   [10.3.1. Instance Method Calls](#1031-instance-method-calls)
+        *   [10.3.1. Instance Method Calls and Dispatch](#1031-instance-method-calls-and-dispatch)
         *   [10.3.2. Static Method Calls](#1032-static-method-calls)
-        *   [10.3.3. Disambiguation (Named Impls)](#1033-disambiguation-named-impls)
+        *   [10.3.3. Disambiguation (Named Impls and Explicit Paths)](#1033-disambiguation-named-impls-and-explicit-paths)
         *   [10.3.4. Interface Types (Dynamic Dispatch)](#1034-interface-types-dynamic-dispatch)
+        *   [10.3.5. Selecting Implementations (`using`)](#1035-selecting-implementations-using)
+        *   [10.3.6. Implementations Captured by Values](#1036-implementations-captured-by-values)
 11. [Error Handling](#11-error-handling)
     *   [11.1. Explicit `return` Statement](#111-explicit-return-statement)
     *   [11.2. Option/Result Types and Operators (`?Type`, `!Type`, `!`, `else`)](#112-optionresult-types-and-operators-type-type--else)
@@ -164,7 +170,7 @@ Defines how raw text is converted into tokens.
 
 *   **Character Set:** UTF-8 source files are recommended.
 *   **Identifiers:** Start with a letter (`a-z`, `A-Z`) or underscore (`_`), followed by letters, digits (`0-9`), or underscores. Typically `[a-zA-Z_][a-zA-Z0-9_]*`. Identifiers are case-sensitive. Package/directory names mapping to identifiers treat hyphens (`-`) as underscores. The identifier `_` is reserved as the wildcard pattern (see Section [5.2.2](#522-wildcard-pattern-_)) and for unbound type parameters (see Section [4.4](#44-reserved-identifier-_-in-types)). The tokens `@` and `@n` (e.g., `@1`, `@2`, ...) are reserved for expression placeholders and cannot be used as identifiers.
-*   **Keywords:** Reserved words that cannot be used as identifiers: `fn`, `struct`, `union`, `interface`, `impl`, `methods`, `type`, `package`, `import`, `dynimport`, `extern`, `prelude`, `private`, `Self`, `do`, `return`, `if`, `elsif`, `else`, `or`, `while`, `for`, `in`, `match`, `case`, `as`, `breakpoint`, `break`, `raise`, `rescue`, `ensure`, `rethrow`, `spawn`, `nil`, `void`, `true`, `false`.
+*   **Keywords:** Reserved words that cannot be used as identifiers: `fn`, `struct`, `union`, `interface`, `impl`, `derive`, `methods`, `type`, `package`, `import`, `dynimport`, `using`, `extern`, `prelude`, `private`, `Self`, `do`, `return`, `if`, `elsif`, `else`, `or`, `while`, `for`, `in`, `match`, `case`, `as`, `breakpoint`, `break`, `raise`, `rescue`, `ensure`, `rethrow`, `spawn`, `nil`, `void`, `true`, `false`.
 *   **Reserved Tokens (non-identifiers):** `@` and numbered placeholders `@n` (e.g., `@1`, `@2`, ...), used for expression placeholder lambdas.
 *   **Operators:** Symbols with specific meanings (See Section [6.3](#63-operators)). Includes assignment/declaration operators `:=` and `=`.
 *   **Literals:** Source code representations of fixed values (See Section [4.2](#42-primitive-types) and Section [6.1](#61-literals)).
@@ -495,7 +501,7 @@ struct Identifier [GenericParamList] [where <ConstraintList>] {
 ```
 -   **`Identifier`**: Struct type name.
 -   **`[GenericParamList]`**: Optional space-delimited generics (e.g., `T`, `K V: Display`). Constraints can be inline or in the `where` clause. When omitted, Able infers generic parameters from free type names appearing in the field types (see §7.1.5). For example, `struct Box { value: T }` implicitly declares `struct Box T { value: T }`.
--   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on `GenericParamList`. The constraints must hold wherever the struct is named with concrete type arguments (`Sorted f64` is an error when `Sorted` requires `T: Ord`). Naming the struct with a type parameter in a function, method or struct signature implies the constraints inside that declaration (implied bounds); its callers must still satisfy them.
+-   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on `GenericParamList`. The constraints must hold wherever the struct is named with concrete type arguments (`Sorted f64` is an error when `Sorted` requires `T: Ord`). Naming the struct with a type parameter in a function, method or struct signature implies the constraints inside that declaration (implied bounds); its callers must still satisfy them. A value of the struct keeps the implementations that satisfied these constraints where it was constructed (§10.3.6).
 -   **`FieldName: Type`**: Defines a field with a unique name within the struct.
 
 ##### Instantiation
@@ -1457,7 +1463,7 @@ Able v12 introduces a dedicated literal form for hash-map values. Map literals c
     view: Map String u64 = counts
     data := #<String, String>{ "name": user.name, "id": user.id }
     ```
--   **Key constraints:** The key type must satisfy the same requirements imposed by the standard library `Map` implementation (typically `Hash + Eq`). Using a key expression whose type cannot act as a map key is a compile-time error.
+-   **Key constraints:** The key type must satisfy the same requirements imposed by the standard library `Map` implementation (typically `Hash + Eq`). Using a key expression whose type cannot act as a map key is a compile-time error. A map literal uses the implicit `Hash` and `Eq` implementations of its scope (§10.2.5, §10.3.5); it takes no `using` clause.
 -   **Evaluation order:** Entries evaluate left-to-right. Each `KeyExpr` evaluates exactly once; `ValueExpr` may observe side effects from prior insertions. The literal produces a fresh mutable map and inserts entries sequentially.
 -   **Duplicate keys:** Later entries with the same key overwrite earlier ones, including entries introduced by spreads.
 -   **Spread/updates:** Literal bodies may include `...Expression` clauses that merge the entries from an existing map value before processing subsequent key/value pairs:
@@ -1679,7 +1685,7 @@ Operator-to-interface mapping:
 
 These operations are available only when a single applicable implementation is visible in scope per the import-scoped model.
 
-Implementations of these operator and comparison interfaces whose implementing type and operand types are all primitive numbers are reserved for the kernel; declaring one (e.g., `impl Add i64 i64 for i32`) is a compile-time error. Implementations that involve a non-primitive type are ordinary:
+Unnamed implementations of these operator and comparison interfaces whose implementing type and operand types are all primitive numbers are reserved for the kernel; declaring one (e.g., `impl Add i64 i64 for i32`) is a compile-time error. A named one (`Desc = impl Ord for i64`) is allowed, but operators on primitive operands never use it; it is used only when called explicitly (§10.3.3) or selected for generic code with a `using` clause (§10.3.5). Implementations that involve a non-primitive type are ordinary:
 
 ```able
 impl Mul Vec2 Vec2 for f64 { fn mul(self: Self, v: Vec2) -> Vec2 { Vec2 { x: self * v.x, y: self * v.y } } }
@@ -2036,6 +2042,7 @@ Because dynamic items are not statically checked, the static pattern rules (§5.
 -   Static realm: compile-time symbol table (types/functions/packages) resolved by `import`; used for static typing and dispatch; immutable at runtime.
 -   Dynamic realm: runtime symbol table (packages and items created/extended at runtime); resolved by `dynimport`; does not affect static typing or static dispatch.
 -   Cross-realm interactions are explicit via `dynimport`, `dyn.package/def_package`, and interface adapters like `dyn.as_interface`.
+-   `using` clauses and declarations (§10.3.5) in dynamic code are resolved when the code runs; an unknown or unmatched implementation raises an `Error`.
 
 #### Package Objects and Definition
 
@@ -2050,7 +2057,7 @@ dyn.def_package(fully_qualified_name: String) -> !dyn.Package
 
 methods dyn.Package {
   ## Define declarations inside this package's namespace using Able source text (interpreted).
-  ## Valid constructs: interfaces, impls, package-level functions, structs, unions, methods.
+  ## Valid constructs: interfaces, impls (including `derive`), package-level functions, structs, unions, methods.
   fn def(self: Self, code: String) -> !void
 
   ## Evaluate Able source text in this package and return the last value (or `void`).
@@ -2084,6 +2091,10 @@ fn main() -> void {
 must handle that failure explicitly; it cannot use `install()!` to discard it.
 A `main() -> !void` may propagate it with `install()!` (§15.3), and any
 function may raise it with `install()!!` (§11.2.3).
+
+A `derive` declaration (§10.2.6) in dynamic code is checked when `def`
+evaluates it; a field that does not implement the derived interface makes
+`def` return an `Error`.
 
 Relative vs absolute package paths inside `def`:
 -   If the code inside `def` begins with `package Foo;` and `p` is bound to package `Qux`, the definitions land under `Qux.Foo` (relative subpackage).
@@ -2603,7 +2614,7 @@ fn process(x: i32) -> String {
 - Generic parameters in `fn` definitions may be omitted at call sites; the compiler infers them from argument types and, when needed, the expected return type at the call site.
 - The expected type may come from assignment targets, explicit type annotations, return positions (explicit `return` or implicit final-expression returns), or argument positions. This expected type participates in generic inference for the call expression so chained calls (e.g., `iter.collect()`) can infer their output type from the enclosing context.
 - **Argument positions:** When a generic call is an argument of an enclosing call, its expected type is the enclosing callee's parameter type at that position, after substituting the enclosing call's explicit type arguments, its receiver's type arguments, and the type arguments bound by earlier arguments. The argument is inferred without an expected type if that parameter type still mentions an unbound type parameter of the enclosing call, or if the enclosing call is overloaded and the candidates remaining after arity filtering (§7.7) do not all have the same parameter type at that position. Inference therefore stays local to each call; type parameters of two calls are never solved together.
-- **Expected interface types:** If the expected type is an interface application `I A1 … An` and the call's result type is a nominal type `N T1 … Tm` other than `I`, inference considers the visible unnamed implementations of `I` for `N` (§10.2.5). If exactly one most-specific implementation `impl I B1 … Bn for N P1 … Pm` applies, unifying its `Bi` with the `Ai` binds the call's remaining type parameters, and the result is upcast through that same implementation (§10.3.4). If no implementation or no single most-specific one applies, the expected type binds nothing and ordinary assignability reports any mismatch.
+- **Expected interface types:** If the expected type is an interface application `I A1 … An` and the call's result type is a nominal type `N T1 … Tm` other than `I`, inference considers the implicit implementations of `I` for `N` (§10.2.5). If exactly one most-specific implementation `impl I B1 … Bn for N P1 … Pm` applies, unifying its `Bi` with the `Ai` binds the call's remaining type parameters, and the result is upcast through that same implementation (§10.3.4). If no implementation or no single most-specific one applies, the expected type binds nothing and ordinary assignability reports any mismatch.
 - **Precedence:** Types of the arguments bind first. The expected type binds only parameters that are still unbound and must agree with existing bindings, because inference is invariant. An unsuffixed literal argument does not bind a parameter by itself; it stays pending (§6.1.1, rule 4) and adopts the type the expected type resolves, falling back to its default only when nothing else constrains it.
 - **Widening to the expected type:** If the call's result type under those bindings is not assignable to the expected type, inference is repeated with the expected type first: explicit type arguments and receiver bindings stay fixed, the expected type (including the interface rule above) binds the parameters it determines, and the arguments bind only the parameters left unbound. The repeated inference is used when every argument is assignable to its substituted parameter type, using the conversions of §4.1.7 (upcasts into a union, a nullable type, or an interface), and the new result is assignable to the expected type. Otherwise the original bindings stand and ordinary assignability reports the mismatch. A call whose result already fits keeps its argument bindings. For an overloaded callee, this step applies only to the candidate that overload resolution selected (§7.7); it never changes which candidate is selected.
 
@@ -2789,6 +2800,8 @@ Identifier ( ArgumentList )
 add(5, 3)
 identity<String>("hello") ## Explicit generic argument
 ```
+
+A call may end with a `using` clause naming named implementations for its generic bounds: `sort(points) using ByX` (§10.3.5).
 
 - If a call supplies **fewer arguments than the callable’s arity**, it produces a *partially applied* callable that captures the provided arguments and expects the remaining ones. Supplying more arguments than the callable accepts is an error.
 - If the **final parameter is declared nullable** (`?T`), the call may omit that argument; `nil` is supplied implicitly. This applies to free functions and methods (including shorthand forms) but only to the last parameter.
@@ -3034,8 +3047,8 @@ Able allows multiple functions (or inherent methods) with the same name in the *
 
 **Non-participating surfaces**
 - Interface methods are not overloaded; each interface method name has one signature, and multiple interface impls with the same method name remain subject to the impl-specific specificity/ambiguity rules in §10.2.5.
-- Named implementations are never chosen implicitly via instance syntax; use the impl name in function position (`ImplName.method(value, ...)`) to disambiguate when needed.
-**UFCS Callable Pool**: The receiver type's visible inherent methods, interface methods (with impls in scope), and free functions whose names are in scope can all be candidates via method syntax per §9.4; named impls still require explicit selection.
+- Instance syntax chooses a named implementation only when a `using` declaration designates it (§10.3.5); otherwise use the impl name in function position (`ImplName.method(value, ...)`) to disambiguate when needed.
+**UFCS Callable Pool**: The receiver type's visible inherent methods, interface methods (with implicit impls in scope, §10.2.5), and free functions whose names are in scope can all be candidates via method syntax per §9.4; named impls still require explicit selection or a `using` designation (§10.3.5).
 
 ## 8. Control Flow
 
@@ -3506,7 +3519,7 @@ Let `ReceiverType` be the static type of `ReceiverExpression`. The compiler reso
 1.  **Callable Field:** If `ReceiverType` has a field named `Identifier` whose value is callable (a function/closure or implements `Apply`), call it directly with `ReceiverExpression` removed and `ArgumentList` as arguments. If the field exists but is not callable, invoking it is a compile-time error.
 2.  **Callable Pool:** Gather callables named `Identifier` whose first parameter is compatible with `ReceiverType`. Compatibility covers direct type equality (after alias canonicalization), interface satisfaction, and generic constraints (e.g., `fn foo<T: Display>(x: T, ...)` when `ReceiverType` satisfies `Display`). Sources:
     *   Inherent methods: functions whose first parameter is `Self` in `methods` blocks for the receiver's canonical type, taken from every **visible method set**. A method set is visible at the call site when it is declared (a) in the package that defines the receiver's nominal type, (b) in the current package, or (c) in a package imported at the call site by any import form (including a package-alias-only import), directly or through a re-exporting package (§13.4). The method's own name need not be in scope. A definition reachable both by a name in scope and through a visible method set is a single candidate. Private methods remain usable only inside their declaring package (§13.5). Primitive and kernel-resident types are defined by `able.kernel`; method sets that other packages declare for them are visible through (b) or (c).
-    *   Interface methods for interfaces that `ReceiverType` implements and whose impls are in scope.
+    *   Interface methods for interfaces that `ReceiverType` implements and whose implicit impls are in scope (§10.2.5).
     *   Free/UFCS functions that are **actually in scope by name** (locally defined or imported via wildcard/selective/rename; package-alias-only imports do not contribute names) and whose first parameter matches.
     *   **Excluded:** type-qualified functions (`Type.Identifier`) because their first parameter is not `Self`; call them via type qualification instead.
 3.  **Select Most Specific:** Apply the existing overload/specificity rules (arity, type specificity, constraints) to choose a single best candidate from the pool. The receiver is treated as the first argument for scoring. If an inherent method and an interface method remain equally specific and have the same parameter signature after alias canonicalization, prefer the inherent method. Return types do not distinguish these signatures. This tie-break applies only after the ordinary specificity rules; it does not make a less-specific inherent method win, and it supplies no priority over free/UFCS functions. Generic implementation parameters participate in specificity before their call-site substitution, just as method-set parameters do. If candidates still remain equally specific and exactly one of them is a function whose name is in scope at the call site (locally defined or imported by name), it is preferred over inherent methods that are visible only through their method set. A name the call site explicitly binds therefore takes precedence over a same-signature method it never named, and `receiver.name(...)` agrees with `name(receiver, ...)`.
@@ -3541,7 +3554,7 @@ do {
 **Precedence and Error Handling:**
 
 *   If a callable field is usable, it wins. Otherwise, resolution uses the unified pool. No match yields "method not found".
-*   Named implementations still require explicit selection where applicable; visibility rules apply (visible method sets for inherent methods, per step 2; names in scope for free functions; interface impls must be in scope). Type-qualified functions require type qualification; they are never candidates for receiver syntax.
+*   Named implementations still require explicit selection or a `using` designation (§10.3.5) where applicable; visibility rules apply (visible method sets for inherent methods, per step 2; names in scope for free functions; interface impls must be in scope). Type-qualified functions require type qualification; they are never candidates for receiver syntax.
 
 ### 9.5. Method-Set Generics and Where-Clause Obligations
 
@@ -3585,6 +3598,7 @@ Interfaces serve two primary purposes:
     ```able
     fn print_item<T: Display>(item: T) { ... } ## T must implement Display
     ```
+    Which implementation satisfies a constraint is chosen at the call site: the implicit one in scope, or one named in a `using` clause (§10.3.5).
 2.  **As Types (Lens/Existential Type):** An interface name can be used as a type itself, representing *any* value whose concrete type implements the interface. This allows treating different concrete types uniformly through the common interface. This typically involves dynamic dispatch.
     ```able
     ## Assuming Circle and Square implement Display
@@ -3766,7 +3780,7 @@ Implementations provide the concrete function bodies for an interface for a spec
 
 #### 10.2.1. Implementation Declaration
 
-Provides bodies for interface methods. Can use `fn #method` shorthand if desired. `impl` may be declared `private` to restrict visibility to the defining package.
+Provides bodies for interface methods. Can use `fn #method` shorthand if desired. `impl` may be declared `private` to restrict visibility to the defining package. An implementation may also be declared with `derive` (§10.2.6); the compiler then writes its body.
 
 **Syntax:**
 ```able
@@ -3775,7 +3789,7 @@ Provides bodies for interface methods. Can use `fn #method` shorthand if desired
 }
 ```
 
--   **`[ImplName =]`**: Optional name for the implementation, used for disambiguation. Followed by `=`.
+-   **`[ImplName =]`**: Optional name for the implementation, used for explicit selection (§10.3.3, §10.3.5). Followed by `=`.
 -   **`impl`**: Keyword.
 -   **`[<ImplGenericParams>]`**: Optional comma-separated generics for the implementation itself (e.g., `<T: Numeric>`). Use `<>` delimiters. Constraints can be specified inline here or in the `where` clause.
 -   **`InterfaceName`**: The name of the interface being implemented.
@@ -3800,6 +3814,7 @@ Provides bodies for interface methods. Can use `fn #method` shorthand if desired
 *   **Method Lookup Table:** Conceptually, the compiler maintains a mapping: for each pair `(InterfaceName, TargetType)`, it knows the location of the function implementations provided by the corresponding `impl` block. This mapping is crucial for method resolution (Section [9.4](#94-method-call-syntax-resolution)).
 *   **Visibility:** The `impl` block itself follows the visibility rules of where it's defined. However, the *association* it creates between the type and interface becomes known wherever both the `TargetType` and `InterfaceName` are visible. Public types implementing public interfaces can be used polymorphically across package boundaries. Private types or implementations for private interfaces are restricted.
 *   **Dispatch:** When an interface method is called (e.g., `receiver.interface_method()`), the compiler uses the type of `receiver` and the method name to look up the correct implementation via the `(InterfaceName, TargetType)` mapping established by the `impl` block (details in Section [9.4](#94-method-call-syntax-resolution) and Section [10.3](#103-usage)).
+*   **Base interfaces:** An implementation of an interface declared with base interfaces (`interface Eq for Self : PartialEq Self`) also implements those bases for the same target. Its methods supply the bases' methods (an `Eq` impl's `eq` serves `PartialEq`); a base method it does not define comes from a default or is a compile-time error. When a separate implementation of the base for the same target is in scope, that implementation is used for the base instead.
 
 #### 10.2.3. HKT Implementation Syntax (Refined)
 
@@ -3883,8 +3898,8 @@ impl Greeter for MyGreeter {
 When multiple `impl` blocks could apply to a given type and interface, Able uses specificity rules to choose the *most specific* implementation. If no single implementation is more specific, it results in a compile-time ambiguity error. Rules (derived from Rust RFC 1210, simplified):
 
 **Applicability set**
-- Consider only visible, unnamed impls for `(Interface, TargetType)` that unify with the receiver type (including generic substitutions).
-- Named impls are never chosen implicitly; they require explicit qualification.
+- Consider only the *implicit* impls for `(Interface, TargetType)` that unify with the receiver type (including generic substitutions): the visible unnamed impls, and named impls designated by a `using` declaration in scope (which hide the unnamed impls they overlap, §10.3.5).
+- Named impls are otherwise chosen only by explicit qualification (§10.3.3) or a `using` clause (§10.3.5).
 
 **Specificity ordering (strongest → weakest)**
 1. **Concrete target beats generic target**
@@ -3899,7 +3914,7 @@ When multiple `impl` blocks could apply to a given type and interface, Able uses
 
 **Ambiguity handling**
 - If multiple impls remain with no single most-specific winner, emit an ambiguity diagnostic listing candidates and suggest explicit disambiguation (e.g., hiding an import or calling a named impl).
-- Interface methods are not overloaded; overloading rules do not resolve interface-impl ambiguity. Named impls remain opt-in via explicit qualification and are not considered in implicit selection.
+- Interface methods are not overloaded; overloading rules do not resolve interface-impl ambiguity. Named impls remain opt-in: they take part in implicit selection only when designated by a `using` declaration (§10.3.5).
 
 **Dynamic/interface types**
 - For interface-typed (existential) values, the impl dictionary is fixed at upcast time using the same rules. Ambiguity at upcast is an error.
@@ -3936,9 +3951,77 @@ y.show() ## ambiguity diagnostic (no single most specific)
 
 ## Named impl disambiguation
 Fmt = impl Show for Array i32 { fn show(self: Self) -> String { "fmt" } }
-## Instance syntax does not pick named impls; call explicitly:
+## Instance syntax does not pick named impls unless designated (§10.3.5); call explicitly:
 Fmt.show(nums_i32)
 ```
+
+#### 10.2.6. Derived Implementations
+
+A `derive` declaration declares implementations whose method bodies the compiler writes.
+
+```able
+[ImplName =] [private] derive Interface1, Interface2, ... for Target [where <ConstraintList>]
+```
+
+```able
+struct Point { x: i64, y: i64 }
+derive Eq, Hash for Point             ## two unnamed impls: Eq (and PartialEq), Hash
+
+struct Pair A B { first: A, second: B }
+derive Eq for Pair A B                ## impl Eq for Pair A B where A: Eq, B: Eq
+
+private derive Clone for Point        ## visible only in this package
+
+ByX = derive Ord for Point            ## named: used only when selected
+ByX.cmp(p, q)                         ## explicit call (§10.3.3)
+
+union Shape = Circle | Square
+derive Hash for Shape                 ## Shape already has Eq when Circle and Square do
+```
+
+For each listed interface it declares `[ImplName =] [private] impl Interface for Target [where ...]` with the body defined below. That implementation is an ordinary implementation: every rule of §10.2, §10.3 and §13.5 applies to it unchanged (naming, visibility and export, import-scoped resolution, unnamed coherence, specificity, no orphan restriction, dictionary capture by interface values), and it may appear wherever the equivalent `impl` may. Like `impl`, `derive` is a top-level declaration; it cannot appear inside a function body. A package other than the type's own may derive for it, as long as it can name the type:
+
+```able
+package reports
+import geo.{Point}
+derive Ord for Point                  ## reports' own ordering of geo's Point
+```
+
+-   `Target` must be a struct or union type after alias expansion (§4.7), visible at the declaration. Free type names in `Target` become generic parameters as in an `impl` (§7.1.5). Deriving for a primitive, `Array`, an interface type, a type parameter or an inline union (`i32 | String`) is a compile-time error.
+-   A named derive lists exactly one interface: `ByX = derive Ord, Hash for Point` is a compile-time error.
+-   Without a `where` clause, each type parameter that occurs in a field (or union member) type is constrained by the derived interface; a parameter that occurs in no field gets no constraint. A `where` clause replaces these inferred constraints entirely.
+-   Every field (or member) type must implement the interface with the implementations in scope at the declaration (the ones a hand-written body there would use), or it is a compile-time error naming the field: `cannot derive Eq for Line: field 'start' of type Vec2 does not implement Eq`.
+-   Derivable interfaces and bodies (fields in declaration order; positional fields by position):
+    -   `PartialEq`, `Eq` (structs): `true` when every field is equal, checked with `&&` in order. Deriving `Eq` also implements `PartialEq Self` (§10.2.2); listing both is the same as listing `Eq`.
+    -   `Hash`: each field's `hash` in order; for a union, the held member's `hash`. A `nil` member of a union hashes as one fixed value, so `derive Hash for Maybe T` with `union Maybe T = nil | T` needs only `T: Hash`.
+    -   `Clone`: a new struct of the fields' `clone()`; for a union, the held value's `clone()`.
+    -   `Default` (structs only): each field's `Default.default()`.
+    -   `PartialOrd`, `Ord` (structs only): the first field comparison that is not `Equal`, or `Equal`. Deriving `Ord` also implements `PartialOrd Self` (§10.2.2).
+    -   A struct with no fields: `eq` is `true`, `cmp` is `Equal`, `hash` writes nothing, and `clone` and `default` return a new empty struct.
+-   Unions and singleton structs already implement equality (§14.1.5): an unnamed derive of `PartialEq` or `Eq` for a union, or of `PartialEq`, `Eq` or `Hash` for a singleton struct, is a compile-time error (`Shape already implements Eq (§14.1.5); remove 'Eq' from this derive`). A named derive of these is allowed; for a union it compares as in §14.1.5 using the member implementations in scope at the declaration.
+-   Any other interface is not derivable; naming one is a compile-time error (`Display is not derivable (derivable: PartialEq, Eq, Hash, Clone, Default, PartialOrd, Ord)`).
+
+`derive Eq, Hash, Ord for Point` therefore declares the same implementations as:
+
+```able
+impl Eq for Point {
+  fn eq(self: Self, other: Self) -> bool { self.x == other.x && self.y == other.y }
+}
+impl Hash for Point {
+  fn hash(self: Self, hasher: Hasher) -> void { self.x.hash(hasher); self.y.hash(hasher) }
+}
+impl Ord for Point {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
+  fn cmp(self: Self, other: Self) -> Ordering {
+    self.x.cmp(other.x) match {
+      case Equal => self.y.cmp(other.y),
+      case result => result
+    }
+  }
+}
+```
+
+The derived bodies call the field implementations through their interfaces (`Hash.hash(self.x, hasher)`), so local functions with the same names do not affect them. A derived implementation and a hand-written implementation of the same interface for the same target are two implementations: two unnamed ones in one scope violate unnamed coherence (§13.5).
 
 ### 10.3. Usage
 
@@ -3951,7 +4034,7 @@ When calling a method using dot notation `receiver.method_name(args...)`:
 *   **Resolution:** The compiler follows the steps outlined in Section [9.4](#94-method-call-syntax-resolution). If resolution points to an interface method implementation (Step 3), the specific `impl` block is identified.
 *   **Static Dispatch (Monomorphization):**
     *   If the `receiver` has a **concrete type** (`Point`, `Array i32`, etc.) at the call site, the compiler knows the exact `impl` block to use. It typically generates code that directly calls the specific function defined within that `impl` block.
-    *   This also applies when the `receiver` has a **generic type `T` constrained by the interface** (e.g., `fn process<T: Display>(item: T) { item.to_string() }`). During compilation (often through monomorphization), the compiler generates specialized versions of `process` for each concrete type `T` used, and the `item.to_string()` call within each specialized version directly calls the correct implementation for that concrete type.
+    *   This also applies when the `receiver` has a **generic type `T` constrained by the interface** (e.g., `fn process<T: Display>(item: T) { item.to_string() }`). During compilation (often through monomorphization), the compiler generates specialized versions of `process` for each concrete type `T` used together with the implementations selected for its bounds, and the `item.to_string()` call within each specialized version directly calls the correct implementation for that concrete type.
     *   This is the most common form of dispatch – efficient and resolved at compile time.
 *   **Dynamic Dispatch:**
     *   This occurs when the `receiver` has an **interface type** (e.g., `Display` used in a type position — see Section [10.3.4](#1034-interface-types-dynamic-dispatch)). The actual concrete type of the value is not known at compile time.
@@ -4000,7 +4083,7 @@ When method call resolution (Section [9.4](#94-method-call-syntax-resolution)) r
 
 1.  **Named Implementation Calls:** If an implementation was named (`ImplName = impl ...`), you can select its methods explicitly, but not via instance method syntax.
     *   **Static Methods:** `ImplName.static_method(args...)` (as shown above).
-    *   **Instance Methods — disallowed as instance syntax:** You may not write `receiver.(ImplName.method)(...)` or otherwise select a named impl via `receiver.method(...)` syntax. Instead, call the method in function position by qualifying with the implementation name and passing the receiver explicitly, or use the pipeline operator:
+    *   **Instance Methods — disallowed as instance syntax:** You may not write `receiver.(ImplName.method)(...)` or otherwise select a named impl via `receiver.method(...)` syntax (only a `using` declaration, §10.3.5, makes a named impl the one `receiver.method(...)` uses). Instead, call the method in function position by qualifying with the implementation name and passing the receiver explicitly, or use the pipeline operator:
         ```able
         ## Assuming Sum/Product impl Monoid for i32
         res_sum = Sum.op(5, 6)         ## 11
@@ -4019,6 +4102,8 @@ When method call resolution (Section [9.4](#94-method-call-syntax-resolution)) r
     result_b = InterfaceB.conflicting_method(val, args...)
     ```
     *   **Note:** This relies on the compiler being able to determine the correct `impl` for `InterfaceA for Type` and `InterfaceB for Type` respectively. If ambiguity still exists (e.g., multiple `impl InterfaceA for Type`), named implementations are likely necessary.
+
+3.  **Generic Code:** To make generic code use a named implementation, use a `using` clause or declaration (§10.3.5).
 
 #### 10.3.4. Interface Types (Dynamic Dispatch)
 
@@ -4041,14 +4126,14 @@ Using an interface name as a type denotes a dynamic/existential interface value:
     -   In constraint positions (`T: Display` or `where T: Display`), `Display` is a static bound; calls are resolved at compile time.
     -   In type positions (`x: Display`, `Array Display`, `Error | T`), `Display` is a dynamic/existential; calls are resolved at runtime.
 *   **Dictionary-based dispatch:** Interface-typed values carry an implementation dictionary captured at upcast time. The dictionary includes methods from the interface itself plus any interfaces the interface type implements (including base interfaces and explicit `impl` relationships).
-    -   Every implicit or explicit upcast whose concrete source type is known selects one visible unnamed implementation using §10.2.5. If multiple applicable implementations have no single most-specific winner, the upcast is a compile-time error even when no interface method is called. A runtime-checked cast whose source type is not statically known applies the same selection rule when evaluated and raises an ambiguity error rather than choosing by declaration or import order.
+    -   Every implicit or explicit upcast whose concrete source type is known selects one implicit implementation (§10.2.5, including `using` designations). If multiple applicable implementations have no single most-specific winner, the upcast is a compile-time error even when no interface method is called. A runtime-checked cast whose source type is not statically known applies the same selection rule when evaluated and raises an ambiguity error rather than choosing by declaration or import order.
     -   Each method slot is fixed when the dictionary is captured. An explicit implementation method occupies its slot; otherwise the interface default occupies it. Calls made by a default body through `self` use that same captured interface view, so an override in another slot remains observable.
     -   Generic interface methods are callable on interface-typed values. Call-site type arguments instantiate the already-captured method slot and its constraint dictionaries; they do not rerun implementation selection.
     -   Dynamic call safety is classified per interface method from its raw signature, before substituting the hidden concrete receiver. The dispatch receiver may be exactly `self: Self`. All other parameters and results must contain no `Self`, except for the exact-result rule below. A method that is static-only does not invalidate its interface declaration or implementation; attempting to select or call that method through an interface-typed value is a compile-time error.
     -   An exact top-level `Self` return type is dynamically safe and is treated as the same fully bound interface type. The returned concrete value is wrapped with the originating interface definition, interface arguments, and captured dictionary (e.g., `Clone.clone` on a `Clone` interface value returns a `Clone` value carrying the same dictionary). Consumer scope never re-resolves that result.
     -   Every other non-receiver occurrence of `Self` makes the method static-only. This includes an additional `Self` parameter; `Self` nested in a parameter or result under nullable, nominal, union, result, Array, future, range, or callable construction; a higher-kinded application such as `Self T`; and a method-level constraint or obligation that exposes or equates the hidden concrete self type. Such methods remain valid for concrete receivers, fully qualified interface calls with a known concrete receiver, and calls through one statically constrained type parameter.
     -   A compiler or runtime must not make a static-only method dynamically callable by recursively boxing fields, reinterpreting a nominal carrier, assuming undeclared variance, or erasing generic arguments. In particular, `Pair Box` is not implicitly transformed into `Pair Interface`. This is the general existential boundary rule and does not authorize special handling for any named nominal or container type.
-*   **Import-Scoped Model:** The concrete implementation used for a dynamic/interface-typed value is fixed at the upcast site (where a concrete value is converted to an interface type) based on impls in scope there. Copies, parameter passing, returns, storage, and `Self`-returning interface calls retain that captured choice. Consumers do not need the implementation in scope, and newly visible implementations cannot replace it.
+*   **Import-Scoped Model:** The concrete implementation used for a dynamic/interface-typed value is fixed at the upcast site (where a concrete value is converted to an interface type) based on the implicit impls in scope there (§10.2.5). Copies, parameter passing, returns, storage, and `Self`-returning interface calls retain that captured choice. Consumers do not need the implementation in scope, and newly visible implementations cannot replace it.
 
 *   **Exhaustiveness reminder:** Because interface types represent open sets
     of implementors, visible concrete implementations never exhaust an
@@ -4056,6 +4141,83 @@ Using an interface name as a type denotes a dynamic/existential interface value:
     covering the whole interface does: `case value: Interface` and
     `case _: Interface` have identical coverage. Guarded clauses do not
     contribute to a static exhaustiveness proof.
+
+#### 10.3.5. Selecting Implementations (`using`)
+
+Generic code receives, for each bound of its type parameters, the implicit implementation in scope at the call (§10.2.5). A `using` clause on one call, or a `using` declaration for a whole scope, selects named implementations instead. Both take names of implementations that the compiler resolves; `using` does not accept expressions.
+
+```able
+struct Point { x: i64, y: i64 }
+derive Eq, Hash, Ord for Point                  ## the usual meaning
+ByX = impl Ord for Point {                      ## a second ordering
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
+  fn cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
+}
+
+fn sort<T: Ord>(xs: Array T) -> void { ... }
+
+sort(points)                               ## the unnamed Ord
+sort(points) using ByX                     ## sorts by x
+points.max() using ByX                     ## method calls too
+s: HashSet User := HashSet.new() using ByEmailEq, ByEmailHash   ## static calls
+
+Desc = impl<T> Ord for T where T: Ord {    ## reverse any ordering
+  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+}
+sort(numbers) using Desc                   ## largest first
+```
+
+**Per call.**
+
+-   **Form:** `Call using ImplRef, ...`, where `Call` is a function call, method call, static call (`Type.f()`) or a call with a trailing lambda, and each `ImplRef` is the name of a named implementation in scope or a package-qualified one (`geo.ByX`). The clause starts on the line where the call ends. It is part of the call, so `(parse(s) using Strict)!` needs the parentheses. Only calls take a `using` clause: type arguments (`<...>`), casts, upcasts and map literals do not.
+-   **Inference first:** Overloads and type arguments are resolved without looking at `using` (§7.1.4, §7.7). The listed implementations are matched afterwards.
+-   **Obligations covered:** The clause applies to the call's obligations: the bounds of the callee's type parameters (inline or `where`), the `where` clauses of the `methods` block or `impl` that supplies the callee, and every obligation needed to prove those (proving `Pair Point Point: Ord` through `impl Ord for Pair A B where A: Ord` needs `Point: Ord`, which `using ByX` also supplies). A listed implementation of interface `I` for target `P` supplies every obligation `T: I` whose `T` unifies with `P`.
+-   **One implementation per interface and type:** All obligations `Point: Ord` in one call use the same implementation. Two listed implementations that both fit one obligation are a compile-time error.
+-   **Every listed implementation must be used:** `sort(names) using ByX` (no `Point` obligation) is a compile-time error: `ByX (Ord for Point) matches no bound of this call`.
+-   **No self-use:** A named implementation never satisfies an obligation from its own `where` clause; that obligation is resolved as if the implementation were not listed. So `Desc` above compares with the implicit `Ord`.
+-   **Base interfaces:** An implementation of `Eq` also satisfies `PartialEq Self`, and one of `Ord` also `PartialOrd Self` (§10.2.2).
+-   **Only the call's bounds:** Concrete code inside the callee is unaffected. If `sort` itself compares two `Point`s, it uses the implementations of its own scope; generic code sees the selection only through its type parameters.
+-   **Partial application** (§7.5) fixes the selection in the resulting callable. A call of a callable value has no bounds, so `using` on it is an error (no listed implementation is used).
+-   **`Hash` and `Eq` go together:** If a call's obligations include both `T: Hash` and `T: Eq` and `using` replaces only one of them, it is a compile-time error, because equal values must hash equally (§14.1.5).
+
+**Per scope.**
+
+```able
+import geo.{Point, ByX}
+
+fn report(points: Array Point) -> void {
+  using ByX
+  sort(points)                             ## by x
+  print(points.max())                      ## by x
+  p < q                                    ## by x: operators use the implicit impl
+}
+```
+
+-   **Form:** `using ImplRef, ...` as a declaration at a package's top level or as a statement in a block, wherever `import` may appear (§13.4). It covers the same region as an `import` in that position.
+-   **Effect:** In that region each designated implementation is an implicit implementation: it takes part in §10.2.5 selection (method calls, operators, generic bounds, upcasts), and it hides every unnamed implementation of the same interface whose target overlaps its own. A designation whose target is or can be a primitive type (`i64`, `String`, or a type parameter such as `T` in `impl<T> Ord for T`) is a compile-time error, so operators and methods on primitives always use the kernel implementations; select such an implementation per call instead (`sort(numbers) using Desc`). An inner designation hides an outer one it overlaps. Two overlapping designations in one region are resolved by specificity (§10.2.5); a tie is a compile-time error.
+-   **Local only:** A designation is not exported, re-exported or imported. It adds no name and renames nothing: the implementation must already be in scope under its own name (or be package-qualified), and selective import with renaming (`import pkg.{ImplName::Alias}`, §13.4) remains the only way to rename it.
+-   Values built in the region carry its implementations out of it (§10.3.4, §10.3.6), and implementation bodies written in the region (including derived ones, §10.2.6) use it for their fields.
+-   A per-call `using` clause overrides a designation for that call's bounds.
+-   Literal patterns (`case "a"`) compare intrinsically; a designation does not change them.
+
+#### 10.3.6. Implementations Captured by Values
+
+A value whose struct declares bounds keeps the implementations selected for those bounds where it was constructed, wherever it is used afterwards:
+
+```able
+emails: HashSet User := HashSet.new() using ByEmailEq, ByEmailHash
+emails.add(alice)                          ## compares by email
+store.remember(emails)                     ## another package, other impls in scope
+emails.contains(alice2)                    ## still by email, wherever it is called
+```
+
+-   **Capture:** When a struct literal is evaluated for a struct whose declaration has bounds (`struct HashSet T where T: Hash + Eq`), the implementations selected for those bounds at the literal are stored with the new value. Inside `HashSet.new() using ByEmailEq, ByEmailHash`, the literal's `T: Eq` is `new`'s own bound, so it is `ByEmailEq`.
+-   **Use:** In a method called on such a value (`self`), obligations on the struct's type parameters from the struct's own bounds are satisfied by the value's stored implementations, not by the caller's scope. Copies, arguments, returns and storage keep the stored choice.
+-   **Not part of the type:** A `HashSet User` built by email and one built with the implicit implementations have the same type. A method that combines two values (`a.union(b)`) uses the receiver's implementations.
+-   Map literals (§6.1.9) and other constructions that are not calls use the implicit implementations of their scope, including any `using` designation.
+
+This is the struct counterpart of the dictionary an interface value captures at upcast (§10.3.4).
 
 
 ## 11. Error Handling
@@ -5082,14 +5244,14 @@ The `dynimport` statement binds identifiers from dynamically defined packages (c
 *   **Default**: All identifiers defined at the top level (package scope) are public and exported by default.
 *   **`private` Keyword**: Prefixing a top-level definition with `private` restricts its visibility to the current package only. Private identifiers cannot be imported or accessed directly from other packages.
 *   **Implementations Visibility:**
-    -   `impl` is a top-level definition and follows the same visibility rules as other top-level items.
+    -   `impl` and `derive` (§10.2.6) are top-level definitions and follow the same visibility rules as other top-level items.
         *   Default: public (exported).
         *   `private impl ...`: Visible only within the defining package.
     -   Import-scoped resolution: An implementation `(Interface, TargetType)` participates in implicit method resolution at a call site only if the `impl` is in scope at that site (defined locally or exported by a package that has been imported) and both `Interface` and `TargetType` are visible.
     -   Interface-typed values (dynamic dispatch) carry their implementation dictionary. If a package constructs a value of type `Interface` using a visible `impl` and returns it, consumers can call interface methods on that value even if the `impl` is not in scope in the consumer package.
-    -   Unnamed coherence (per package scope): For any visible pair `(Interface, TargetType)`, at most one unnamed (default) `impl` may be in scope. If multiple unnamed implementations are in scope, it is a compile-time error in that package until imports are adjusted.
-    -   Named implementations are never chosen implicitly. They require explicit selection using the function-position form defined in §10.3.3 and follow the same visibility/import rules as other top-level items. Named impl identifiers must be unique within the importing scope; if collisions occur, use selective import with renaming (`import pkg.{ImplName::Alias}`).
-    -   No orphan restriction: Packages may define `impl Interface for TargetType` even if they do not own the interface or the type. Which implementation is used is determined solely by what impls are in scope in the using package (via its imports).
+    -   Unnamed coherence (per package scope): For any visible pair `(Interface, TargetType)`, at most one unnamed (default) `impl` may be in scope, not counting unnamed impls hidden by a `using` designation (§10.3.5). If multiple unnamed implementations are in scope, it is a compile-time error in that package until imports are adjusted.
+    -   Named implementations are chosen only explicitly: in function position (§10.3.3), by a `using` clause, or by a `using` designation (§10.3.5). A designation is local to its scope; it is not exported and binds no name. Named implementations follow the same visibility/import rules as other top-level items. Named impl identifiers must be unique within the importing scope; if collisions occur, use selective import with renaming (`import pkg.{ImplName::Alias}`).
+    -   No orphan restriction: Packages may define `impl Interface for TargetType` even if they do not own the interface or the type. Which implementation is used is determined by what impls are in scope in the using package (via its imports) and by its `using` clauses and designations (§10.3.5), except that values keep the implementations captured where they were built (§10.3.4, §10.3.6).
 
     -   Specificity with multiple visible impls: If more than one unnamed `impl` is visible for the same `(Interface, TargetType)`, and one is strictly more specific (§10.2.5), the more specific one is chosen; otherwise, ambiguity is a compile-time error. Use imports to hide the undesired impl or call explicitly via a named implementation.
 
@@ -5495,7 +5657,7 @@ fn sum_of_squares<T>(xs: Array T) -> T where T: Numeric {
 }
 ```
 
-Built-in implementations (kernel; always in scope; they cannot be redefined, see §6.3.3). For every integer type `I` (`i8` … `u128`), every float type `F` (`f32`, `f64`) and every integer type `C`:
+Built-in implementations (kernel; always in scope; user code cannot declare another unnamed implementation for these pairs, see §6.3.3 and §14.1.7). For every integer type `I` (`i8` … `u128`), every float type `F` (`f32`, `f64`) and every integer type `C`:
 
 | Interface | Integers `I` | Floats `F` |
 | :-- | :-- | :-- |
@@ -5516,9 +5678,9 @@ Each built-in method computes exactly what the operator computes on same-type op
   - **Unions.** A union whose members all implement `PartialEq` implements it too, and likewise for `Eq`: values of different members are unequal, and values of the same member compare with that member's `eq`. So two `?i64` values compare, and two `nil`s are equal.
   - **Singleton structs** (§4.5.1) have exactly one value, so each implements `Eq` and `Hash`: `c == Red` is `true` exactly when `c` is `Red`.
 - The kernel implements `Eq` and `Hash` for `Array T` when `T` does, and `PartialEq` when `T` implements only `PartialEq`: two arrays are equal when they have the same length and pairwise-equal elements in order. `HashMap K V` implements `Eq` when `V: Eq` (`PartialEq` when `V: PartialEq`): the same number of entries and, for every key, an equal value. Its `Hash` (when `V: Hash`) does not depend on iteration order.
-- Other structs (including positional structs) and other user-defined types have `==` only through an `impl` of `PartialEq` or `Eq`.
+- Other structs (including positional structs) and other user-defined types have `==` only through an implementation of `PartialEq` or `Eq`, written by hand or derived (§10.2.6): `derive Eq, Hash for Point`.
 - `<`, `<=`, `>`, `>=` require `PartialOrd` (or `Ord`).
-- Hash-based containers use `Hash` together with `Eq`; kernel `HashMap` and stdlib `HashSet` always dispatch to user-defined `Hash`/`Eq` implementations for keys.
+- Hash-based containers use `Hash` together with `Eq`; kernel `HashMap` and stdlib `HashSet` use the `Hash`/`Eq` implementations captured when the map or set was created (§10.3.6); select others with `HashMap.new() using KeyEq, KeyHash`.
 
 ```able
 a := [1, 2]
@@ -5615,6 +5777,7 @@ Primitive interface impls mirror these intrinsic semantics; users should not exp
 
 -   `Clone` produces deep-ish copies where needed (e.g., copying values out of borrowed containers).
 -   `Default` provides fallback initialization (`fn default() -> Self`).
+-   Structs may derive `Clone` and `Default`, and unions `Clone` (§10.2.6).
 -   `Range` constructs iterables from `..`/`...` syntax (definitions below).
 -   `Future` / `FutureError` describe asynchronous handles (§12.2).
 
@@ -5634,9 +5797,9 @@ fn make_default<T: Default>() -> T { T.default() }
 ```
 
 Built-in implementations:
-- Primitives (`bool`, all integer widths, `char`, `String`) ship with implicit implementations of `Display`, `Clone`, `Default`, `Eq`/`Ord`, and `Hash` provided by the kernel library (`able.kernel`). These are always in scope and cannot be redefined by user code.
+- Primitives (`bool`, all integer widths, `char`, `String`) ship with implicit implementations of `Display`, `Clone`, `Default`, `Eq`/`Ord`, and `Hash` provided by the kernel library (`able.kernel`). These are always in scope and user code cannot declare another unnamed implementation for the same pair. Named implementations for primitives are allowed (`CaseInsensitive = impl Eq for String`); they are used by explicit calls and per-call `using` clauses, never by operators or `using` declarations (§6.3.3, §10.3.5).
 - Every integer and float type also ships with the operator and `Numeric` implementations listed in §14.1.4, under the same rules.
-- `nil` ships with an implicit `Clone` implementation only; cloning `nil` returns `nil`. It does not implement `Display`, `Default`, ordering, or `Hash`; `x == nil` is a member comparison (§14.1.5), and a union containing `nil` compares by the union rule there.
+- `nil` ships with an implicit `Clone` implementation only; cloning `nil` returns `nil`. It does not implement `Display`, `Default`, ordering, or `Hash` (a derived union `Hash` hashes a `nil` member as one fixed value, §10.2.6); `x == nil` is a member comparison (§14.1.5), and a union containing `nil` compares by the union rule there.
 - Floats (`f32`, `f64`) ship with implicit `Display`, `Clone`, `Default`, `PartialEq`, and `PartialOrd` implementations, plus the operator and `Numeric` implementations of §14.1.4. They do **not** implement `Eq`, `Ord`, or `Hash`. Use wrapper types (e.g., `NotNaN`, `FloatKey`) when hash-based containers or total ordering are required.
 - Opaque handle primitives (`IoHandle`, `ProcHandle`) ship with implicit implementations of `Display`, `Clone`, `Eq`, and `Hash` using identity semantics. They do **not** implement `Ord` or `Default`.
 - Primitive `Hash` implementations must feed raw bytes into the hasher using a
