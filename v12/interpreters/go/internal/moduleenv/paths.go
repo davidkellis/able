@@ -1,6 +1,7 @@
 package moduleenv
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -148,6 +149,9 @@ func SourceRootOnlySearchPaths() bool {
 }
 
 func FinalizeSearchPaths(searchPaths []driver.SearchPath, manifestBased bool) ([]driver.SearchPath, error) {
+	if err := releasePayloadError(); err != nil {
+		return nil, err
+	}
 	return driver.ResolveCanonicalStdlibSearchPaths(searchPaths, manifestBased)
 }
 
@@ -189,8 +193,22 @@ func LooksLikeKernelPath(path string) bool {
 	return false
 }
 
+// releasePayloadError reports why a release build cannot install its bundled
+// kernel and stdlib. Search path collection cannot return errors, so callers
+// that finalize search paths report it instead of a missing package.
+var releasePayloadError = func() error {
+	if !releaseassets.Available() {
+		return nil
+	}
+	if _, err := ReleaseRoot(); err != nil {
+		return fmt.Errorf("install bundled kernel and stdlib: %w", err)
+	}
+	return nil
+}
+
 func CollectKernelPaths(base string) []string {
 	if releaseassets.Available() {
+		// An install failure is reported by FinalizeSearchPaths.
 		if path, err := EnsureEmbeddedKernel(); err == nil {
 			return []string{path}
 		}
