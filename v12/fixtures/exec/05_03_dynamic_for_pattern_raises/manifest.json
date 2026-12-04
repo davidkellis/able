@@ -1,0 +1,18 @@
+{
+  "description": "Dynamic for loops raise MatchError for the first element that fails the loop pattern",
+  "expect": {
+    "stdout": [
+      "3",
+      "array: MatchError",
+      "2",
+      "struct: MatchError",
+      "4",
+      "typed: Typed pattern mismatch in assignment: expected i32, got String",
+      "8",
+      "iterator: MatchError",
+      "30",
+      "56"
+    ],
+    "exit": 0
+  }
+}

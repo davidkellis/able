@@ -151,6 +151,7 @@ type gen struct {
 	forLoops               map[*ast.ForLoop]forState
 	castMatches            map[*ast.TypeCastExpression]ast.Expression // narrowing casts (lower_cast_narrowing.go)
 	handleMatches          map[*ast.MatchExpression]bool              // Desugared matches whose subject stays a future handle.
+	forPatternMismatches   map[ast.Expression]ast.Pattern             // Protocol for-loop elements raised as a failed loop pattern.
 	whileResults           map[*ast.WhileLoop]binding
 	provenIntegerSteps     map[ast.Node]string
 	openIntegerSteps       map[ast.Node]binding

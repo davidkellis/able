@@ -42,15 +42,7 @@ func (i *Interpreter) assignPatternExpression(pattern ast.Pattern, value runtime
 	var err error
 	bindings, err = i.collectPatternBindings(pattern, value, env, bindings)
 	if err != nil {
-		if message, mismatch := asPatternMismatch(err); mismatch {
-			switch p := pattern.(type) {
-			case *ast.StructPattern, *ast.ArrayPattern, *ast.LiteralPattern:
-				actual := i.typeDescForValue(bytecodeMaterializeRawValue(bytecodeSlotReadValue(value)))
-				message = fmt.Sprintf("%s: expected %s, got %s", message, ast.PatternShape(p), actual)
-			}
-			return i.assignmentMatchFailure(patternMismatchError{message: message}, soft)
-		}
-		return nil, err
+		return i.assignmentMatchFailure(i.describePatternMismatch(err, pattern, value), soft)
 	}
 	// Validate every existing destination before publishing any destructured
 	// binding. The aggregate result remains the original RHS.
@@ -86,6 +78,22 @@ func (i *Interpreter) assignPatternExpression(pattern ast.Pattern, value runtime
 		value = runtime.NilValue{}
 	}
 	return value, nil
+}
+
+// describePatternMismatch adds the pattern's shape and the value's type to a
+// destructuring mismatch, as reported by a failed declaration or loop pattern.
+// Other errors are returned unchanged.
+func (i *Interpreter) describePatternMismatch(err error, pattern ast.Pattern, value runtime.Value) error {
+	message, mismatch := asPatternMismatch(err)
+	if !mismatch {
+		return err
+	}
+	switch p := pattern.(type) {
+	case *ast.StructPattern, *ast.ArrayPattern, *ast.LiteralPattern:
+		actual := i.typeDescForValue(bytecodeMaterializeRawValue(bytecodeSlotReadValue(value)))
+		message = fmt.Sprintf("%s: expected %s, got %s", message, ast.PatternShape(p), actual)
+	}
+	return patternMismatchError{message: message}
 }
 
 // Conditions use a falsy result for a failed match. A statement raises the

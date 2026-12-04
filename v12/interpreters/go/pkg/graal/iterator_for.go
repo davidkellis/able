@@ -79,9 +79,10 @@ func (g *gen) scanProtocolFor(loop *ast.ForLoop, typ valType) error {
 	}
 	types := []valType{unitType()}
 	if _, _, err := forPatternName(loop.Pattern); err != nil {
-		failure := ast.NewStructLiteral(nil, false, ast.ID("PatternMismatchError"), nil, nil)
-		clauses = append(clauses, ast.NewMatchClause(ast.NewWildcardPattern(), ast.NewBlockExpression([]ast.Statement{ast.NewBreakStatement(nil, failure)}), nil))
-		types = append(types, g.patternErrorType())
+		// An element the loop pattern rejects raises MatchError (spec 6.10).
+		element := ast.ID(name + "_mismatch")
+		g.forPatternMismatches[element] = loop.Pattern
+		clauses = append(clauses, ast.NewMatchClause(element, ast.NewBlockExpression([]ast.Statement{ast.NewRaiseStatement(element)}), nil))
 	}
 	stepDecl := ast.NewAssignmentExpression(ast.AssignmentDeclare, step, ast.NewFunctionCall(ast.Member(iterator, "next"), nil, nil, false))
 	stepMatch := ast.NewMatchExpression(step, clauses)

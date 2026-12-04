@@ -45,7 +45,7 @@ func TestGeneratorCloseExceptionAndPatternCleanup(t *testing.T) {
 	source := `fn main(){iter:=Iterator i32 {gen=>do {gen.yield(1)} ensure {print("cleanup");raise "cleanup failed"}}
  print(iter.next());iter.close() rescue {case err:Error=>print(err.message())};iter.close();print(iter.next())
  mixed:=Iterator (i32|String) {gen=>do {gen.yield(2);gen.yield("wrong");gen.yield(3)} ensure {print("pattern closed")}}
- result:=do {for n:i32 in mixed {print(n)}}
+ result:=do {for n:i32 in mixed {print(n)}} rescue {case err:Error=>err}
  print(result match {case _:Error=>"mismatch",case _=>"incorrect"})
 }`
 	if got := runJar(t, graalJava(t), compileJar(t, "generator_cleanup_failures.able", source)); got != "1\ncleanup\ncleanup failed\n[iterator_end]\n2\npattern closed\nmismatch\n" {

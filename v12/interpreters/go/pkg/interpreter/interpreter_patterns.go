@@ -427,30 +427,29 @@ func (i *Interpreter) matchPatternIntoClauseEnv(pattern ast.Pattern, value runti
 	}
 }
 
-func (i *Interpreter) assignPatternForLoop(pattern ast.Pattern, value runtime.Value, env *runtime.Environment) (runtime.Value, error) {
+// assignPatternForLoop binds one loop element. An element the pattern rejects
+// raises MatchError (spec 6.10); checked loop patterns are irrefutable, so only
+// dynamic code reaches that failure.
+func (i *Interpreter) assignPatternForLoop(pattern ast.Pattern, value runtime.Value, env *runtime.Environment) error {
 	if pattern == nil {
-		return nil, fmt.Errorf("missing assignment pattern")
+		return fmt.Errorf("missing assignment pattern")
 	}
 	if env == nil {
-		return nil, fmt.Errorf("missing assignment environment")
+		return fmt.Errorf("missing assignment environment")
 	}
 	var inline [inlinePatternBindingStorage]patternBinding
 	bindings := inline[:0]
 	var err error
 	bindings, err = i.collectPatternBindings(pattern, value, env, bindings)
 	if err != nil {
-		if msg, ok := asPatternMismatch(err); ok {
-			return runtime.ErrorValue{Message: msg}, nil
-		}
-		return nil, err
+		_, err = i.assignmentMatchFailure(i.describePatternMismatch(err, pattern, value), false)
+		return err
 	}
 	if len(bindings) > 0 {
 		env.DefineWithoutMergeBindings(bindings)
 	}
 	i.rememberPatternBindingTypes(pattern, env)
-	// This helper returns binding status, not the bound element: an Error is
-	// a valid element and must not be mistaken for a pattern mismatch.
-	return runtime.VoidValue{}, nil
+	return nil
 }
 
 func (i *Interpreter) assignPattern(

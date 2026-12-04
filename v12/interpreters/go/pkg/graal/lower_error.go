@@ -169,6 +169,9 @@ func (g *gen) emitCheckedDiv(rem bool) {
 }
 
 func (g *gen) emitRaise(expr ast.Expression) error {
+	if pattern, ok := g.forPatternMismatches[expr]; ok {
+		return g.emitForPatternMismatch(pattern, expr)
+	}
 	typ, err := g.emitExpr(expr)
 	if err != nil {
 		return err

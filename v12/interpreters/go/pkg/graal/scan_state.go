@@ -48,6 +48,7 @@ func (g *gen) initScanState(fn *ast.FunctionDefinition) {
 	g.forLoops = map[*ast.ForLoop]forState{}
 	g.castMatches = map[*ast.TypeCastExpression]ast.Expression{}
 	g.handleMatches = map[*ast.MatchExpression]bool{}
+	g.forPatternMismatches = map[ast.Expression]ast.Pattern{}
 	g.whileResults = map[*ast.WhileLoop]binding{}
 	g.whileAdditions = map[*ast.WhileLoop][]boundedAddition{}
 	g.whileIndexRanges = map[*ast.WhileLoop]*indexRangeLoop{}

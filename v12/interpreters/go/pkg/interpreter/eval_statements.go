@@ -313,12 +313,8 @@ func (i *Interpreter) iterateDynamicIterator(loop *ast.ForLoop, baseEnv *runtime
 func (i *Interpreter) runForLoopBody(loop *ast.ForLoop, baseEnv *runtime.Environment, element runtime.Value) (runtime.Value, bool, error) {
 	iterCapacity := patternBindingCapacity(loop.Pattern) + blockLocalBindingCapacity(loop.Body)
 	iterEnv := runtime.NewEnvironmentWithValueCapacity(baseEnv, iterCapacity)
-	assigned, err := i.assignPatternForLoop(loop.Pattern, element, iterEnv)
-	if err != nil {
+	if err := i.assignPatternForLoop(loop.Pattern, element, iterEnv); err != nil {
 		return nil, false, err
-	}
-	if errVal, ok := asErrorValue(assigned); ok {
-		return errVal, false, nil
 	}
 	val, err := i.evaluateBlock(loop.Body, iterEnv)
 	if err != nil {

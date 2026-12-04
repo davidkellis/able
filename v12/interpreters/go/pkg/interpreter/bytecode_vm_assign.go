@@ -60,23 +60,12 @@ func (vm *bytecodeVM) execBindPattern(instr bytecodeInstruction) (bool, error) {
 		return false, err
 	}
 	if isForLoop {
-		assigned, err := vm.interp.assignPatternForLoop(pattern, val, vm.env)
-		if err != nil {
+		if err := vm.interp.assignPatternForLoop(pattern, val, vm.env); err != nil {
 			err = vm.interp.attachRuntimeContext(err, contextNode, vm.interp.stateFromEnv(vm.env))
 			if vm.handleLoopSignal(err) {
 				return true, nil
 			}
 			return false, err
-		}
-		if errVal, ok := asErrorValue(assigned); ok {
-			if len(vm.loopStack) == 0 {
-				return false, fmt.Errorf("bytecode loop frame missing for pattern mismatch")
-			}
-			frame := vm.loopStack[len(vm.loopStack)-1]
-			vm.env = frame.env
-			vm.appendStackValue(errVal)
-			vm.ip = frame.breakTarget
-			return true, nil
 		}
 		vm.ip++
 		return true, nil

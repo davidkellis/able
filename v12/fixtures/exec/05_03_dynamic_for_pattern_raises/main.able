@@ -1,0 +1,53 @@
+package exec_05_03_dynamic_for_pattern_raises
+
+## Spec 6.10: in dynamic code an element that fails an unconditional `for`
+## pattern raises MatchError; earlier elements have already run the body.
+## Only the typed message is pinned: destructuring details differ by runtime.
+
+import able.core.errors.{MatchError}
+
+fn main() -> !void {
+  p := dyn.def_package("dynamic.for.pattern.raises")!
+  p.def("import able.core.errors.{MatchError}
+struct Point { x: i32, y: i32 }
+struct Other { x: i32 }
+fn arrays() -> void {
+  do {
+    for [a, b] in [[1, 2], [3]] { print(a + b) }
+    print(\"unreachable\")
+  } rescue { case _: MatchError => print(\"array: MatchError\") }
+}
+fn structs() -> void {
+  items: Array (Point | Other) := [Point { x: 1, y: 2 }, Other { x: 3 }]
+  do {
+    for Point { x, y } in items { print(x * y) }
+    print(\"unreachable\")
+  } rescue { case _: MatchError => print(\"struct: MatchError\") }
+}
+fn typed() -> void {
+  values: Array (i32 | String) := [4, \"five\"]
+  do {
+    for n: i32 in values { print(n) }
+    print(\"unreachable\")
+  } rescue { case e: MatchError => print(`typed: ${e}`) }
+}
+fn iterated() -> void {
+  pairs := Iterator {
+    gen.yield([9, 1])
+    gen.yield([2])
+  }
+  do {
+    for [a, b] in pairs { print(a - b) }
+    print(\"unreachable\")
+  } rescue { case _: MatchError => print(\"iterator: MatchError\") }
+}
+fn passing() -> void {
+  for [a, b] in [[5, 6], [7, 8]] { print(a * b) }
+}")!
+  p.eval("arrays()")!
+  p.eval("structs()")!
+  p.eval("typed()")!
+  p.eval("iterated()")!
+  p.eval("passing()")!
+  void
+}

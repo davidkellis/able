@@ -28,7 +28,7 @@ func TestArrayForSourceIteratorClosesOnPatternMismatch(t *testing.T) {
  }
  fn main()->void {
   values:Array(Array i64):=[[99_i64]];sum:=0_i64
-  result:=do {for [only] in values {sum+=only}}
+  result:=do {for [only] in values {sum+=only}} rescue {case err:Error=>err}
   print(sum);print(result match {case _:Error=>true,case _=>false});print(closed)
  }`
 	runScopedSource(t, source, "1\ntrue\n1\n", false)
