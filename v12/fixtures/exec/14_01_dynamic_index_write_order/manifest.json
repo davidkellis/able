@@ -1,0 +1,16 @@
+{
+  "description": "Dynamic IndexMut writes convert the value after the receiver and before the key; a mismatch raises MatchError without evaluating the key",
+  "expect": {
+    "stdout": [
+      "raised: Typed pattern mismatch in assignment: expected i32, got String",
+      "next_index",
+      "set 0 = 7",
+      "7",
+      "next_index",
+      "set 0 = 12",
+      "12",
+      "array raised: Typed pattern mismatch in assignment: expected i32, got String"
+    ],
+    "exit": 0
+  }
+}

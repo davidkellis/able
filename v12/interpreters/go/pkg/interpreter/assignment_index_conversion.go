@@ -8,6 +8,9 @@ import (
 type indexAssignmentContext struct {
 	expected ast.TypeExpression
 	env      *runtime.Environment
+	// converted: a plain `=` value was already converted against the
+	// receiver's IndexMut value type before the key was evaluated.
+	converted bool
 }
 
 func (vm *bytecodeVM) indexAssignmentContext() indexAssignmentContext {
@@ -15,6 +18,7 @@ func (vm *bytecodeVM) indexAssignmentContext() indexAssignmentContext {
 	if vm.currentProgram != nil && vm.ip >= 0 && vm.ip < len(vm.currentProgram.instructions) {
 		instruction := vm.currentProgram.instructions[vm.ip]
 		context.expected = instruction.typeExpr
+		context.converted = instruction.receiverConverted
 		if assignment, ok := instruction.node.(*ast.AssignmentExpression); ok && context.expected == nil {
 			context.expected = vm.interp.assignmentDestinationType(assignment.Left, vm.env)
 		}
@@ -23,6 +27,9 @@ func (vm *bytecodeVM) indexAssignmentContext() indexAssignmentContext {
 }
 
 func (i *Interpreter) convertIndexSetterValue(method runtime.Value, receiver, value runtime.Value, declared ...indexAssignmentContext) (runtime.Value, error) {
+	if len(declared) != 0 && declared[0].converted {
+		return value, nil
+	}
 	if len(declared) != 0 && declared[0].expected != nil && assignmentTypeIsConcrete(declared[0].expected) {
 		return i.assignmentTypedPatternValue(declared[0].expected, bytecodeMaterializeRawValue(bytecodeSlotReadValue(value)), declared[0].env)
 	}

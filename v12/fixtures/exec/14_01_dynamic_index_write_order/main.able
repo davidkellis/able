@@ -1,0 +1,46 @@
+package exec_14_01_dynamic_index_write_order
+
+## Spec 14.1.1: in dynamic code, where the written Value type is known only
+## from the receiver, the conversion happens after the receiver and before
+## the key. A mismatch raises MatchError without evaluating the key.
+
+import able.core.errors.{MatchError}
+
+fn main() -> !void {
+  p := dyn.def_package("dynamic.index.write.order")!
+  p.def("import able.core.errors.{MatchError}
+import able.core.interfaces.{Index, IndexMut}
+struct Cell { items: Array i32 }
+impl Index i32 i32 for Cell {
+  fn get(self: Self, key: i32) -> !i32 { self.items[key] }
+}
+impl IndexMut i32 i32 for Cell {
+  fn set(self: Self, key: i32, value: i32) -> !void {
+    print(`set ${key} = ${value}`)
+    self.items[key] = value
+    void
+  }
+}
+fn next_index() -> i32 {
+  print(\"next_index\")
+  0
+}
+fn run() -> void {
+  cell := Cell { items: [1, 2] }
+  do {
+    cell[next_index()] = \"oops\"
+    print(\"unreachable\")
+  } rescue { case e: MatchError => print(`raised: ${e}`) }
+  cell[next_index()] = 7
+  print(cell[0]!)
+  cell[next_index()] += 5
+  print(cell[0]!)
+  values: Array i32 := [1, 2]
+  do {
+    values[next_index()] = \"oops\"
+    print(\"unreachable\")
+  } rescue { case e: MatchError => print(`array raised: ${e}`) }
+}")!
+  p.eval("run()")!
+  void
+}

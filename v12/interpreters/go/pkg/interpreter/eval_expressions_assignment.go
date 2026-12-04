@@ -213,11 +213,18 @@ func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *
 		if err != nil {
 			return nil, err
 		}
+		context := indexAssignmentContext{expected: i.assignmentDestinationType(lhs, env), env: env}
+		if assign.Operator == ast.AssignmentAssign && context.expected == nil {
+			value, context.converted, err = i.convertIndexValueForReceiver(arrObj, value, context)
+			if err != nil {
+				return nil, err
+			}
+		}
 		idxVal, err := i.evaluateExpression(lhs.Index, env)
 		if err != nil {
 			return nil, err
 		}
-		return i.assignIndex(arrObj, idxVal, value, assign.Operator, binaryOp, isCompound, indexAssignmentContext{expected: i.assignmentDestinationType(lhs, env), env: env})
+		return i.assignIndex(arrObj, idxVal, value, assign.Operator, binaryOp, isCompound, context)
 	case ast.Pattern:
 		if isCompound {
 			return nil, fmt.Errorf("compound assignment not supported with patterns")

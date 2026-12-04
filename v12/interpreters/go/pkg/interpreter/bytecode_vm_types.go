@@ -42,6 +42,9 @@ type bytecodeInstruction struct {
 	safe                bool
 	preferMethods       bool
 	transientScope      bool
+	// ConvertAssignment: convert the value below the receiver against the
+	// receiver's IndexMut value type. IndexSet: that conversion was emitted.
+	receiverConverted bool
 }
 
 type bytecodeProgram struct {

@@ -10,6 +10,9 @@ func (vm *bytecodeVM) execConvertAssignment(instr *bytecodeInstruction) error {
 	if vm.stackDepth() == 0 {
 		return fmt.Errorf("bytecode stack underflow")
 	}
+	if instr.receiverConverted {
+		return vm.execIndexReceiverConversion(instr)
+	}
 	expected := instr.typeExpr
 	if expected == nil {
 		if assignment, ok := instr.node.(*ast.AssignmentExpression); ok {

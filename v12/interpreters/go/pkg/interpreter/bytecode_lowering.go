@@ -421,10 +421,16 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 			if err := emitExpression(ctx, i, idxExpr.Object); err != nil {
 				return err
 			}
+			// §14.1.1: without a known destination type the receiver's
+			// IndexMut value type converts the RHS before the key runs.
+			receiverConverted := n.Operator == ast.AssignmentAssign && expected == nil
+			if receiverConverted {
+				ctx.emit(bytecodeInstruction{op: bytecodeOpConvertAssignment, receiverConverted: true, node: n})
+			}
 			if err := emitExpression(ctx, i, idxExpr.Index); err != nil {
 				return err
 			}
-			ctx.emit(bytecodeInstruction{op: bytecodeOpIndexSet, operator: string(n.Operator), typeExpr: expected, node: n})
+			ctx.emit(bytecodeInstruction{op: bytecodeOpIndexSet, operator: string(n.Operator), typeExpr: expected, receiverConverted: receiverConverted, node: n})
 			ctx.patchJump(guard, len(ctx.instructions))
 			return nil
 		}
