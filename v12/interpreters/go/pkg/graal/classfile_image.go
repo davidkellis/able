@@ -4,6 +4,8 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/binary"
+	"maps"
+	"slices"
 	"time"
 )
 
@@ -100,7 +102,9 @@ func jarBytes(classes map[string][]byte) ([]byte, error) {
 	if _, err := mw.Write([]byte("Manifest-Version: 1.0\nMain-Class: able.prog.Program\nEnable-Native-Access: ALL-UNNAMED\n\n")); err != nil {
 		return nil, err
 	}
-	for name, body := range classes {
+	// Sorted entries make the JAR reproducible.
+	for _, name := range slices.Sorted(maps.Keys(classes)) {
+		body := classes[name]
 		hdr := &zip.FileHeader{Name: name, Method: zip.Deflate}
 		hdr.SetModTime(time.Unix(0, 0))
 		w, err := zw.CreateHeader(hdr)

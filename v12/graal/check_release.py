@@ -86,9 +86,7 @@ def main():
     if not java.is_file() or any((java.parent / tool).exists() for tool in ("javac", "jlink", "go", "cc")):
         parser.error("provide a runtime-only java directory with no development tools")
 
-    base = Path("/var/tmp/able-work")
-    base.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="able-release-check-", dir=base) as directory:
+    with tempfile.TemporaryDirectory(prefix="able-release-check-") as directory:
         root = Path(directory)
         env = {"PATH": str(java.parent), "ABLE_HOME": str(root / "home"), "LANG": "C.UTF-8"}
         build_and_run(able, root, env, "plain", '''
