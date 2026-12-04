@@ -4192,12 +4192,29 @@ fn report(points: Array Point) -> void {
   print(points.max())                      ## by x
   p < q                                    ## by x: operators use the implicit impl
 }
+
+fn steps(xs: Array Point, a: Point, b: Point) -> void {
+  sort(xs)                                 ## the unnamed Ord
+  using ByX
+  sort(xs)                                 ## by x
+  using ByY
+  sort(xs)                                 ## by y: ByY hides ByX from here on
+  do {
+    using ByX
+    print(a < b)                           ## by x, inside this block only
+  }
+  print(a < b)                             ## by y again
+}
 ```
 
--   **Form:** `using ImplRef, ...` as a declaration at a package's top level or as a statement in a block, wherever `import` may appear (§13.4). It covers the same region as an `import` in that position.
--   **Effect:** In that region each designated implementation is an implicit implementation: it takes part in §10.2.5 selection (method calls, operators, generic bounds, upcasts), and it hides every unnamed implementation of the same interface whose target overlaps its own. This includes the kernel implementations for primitives: under `using Desc`, `3 < 5` is `false` and `3.cmp(5)` is `Greater`, because operators and methods use the same selected implementation. An inner designation hides an outer one it overlaps. Two overlapping designations in one region are resolved by specificity (§10.2.5); a tie is a compile-time error.
+-   **Form:** `using ImplRef, ...` is a statement, not an expression. It may appear at the top level of a file or as a statement in any block (function and lambda bodies, `do`, `if`/`elsif`/`else`, loop bodies, `match` arms). It is resolved entirely at compile time: it creates no value, binds no name and does nothing when executed.
+-   **Region in a block:** from the `using` statement to the end of the enclosing block, like a binding declared with `:=`. Statements before it are unaffected; nested blocks within the region inherit it, and when a nested block ends, the selections outside it apply again.
+-   **Region at top level:** the whole file, wherever the statement appears in it (top-level declarations do not depend on their order). It does not extend to the package's other files.
+-   **Effect:** In that region each designated implementation is an implicit implementation: it takes part in §10.2.5 selection (method calls, operators, generic bounds, upcasts), and it hides every unnamed implementation of the same interface whose target overlaps its own. This includes the kernel implementations for primitives: under `using Desc`, `3 < 5` is `false` and `3.cmp(5)` is `Greater`, because operators and methods use the same selected implementation.
 -   **Local only:** A designation is not exported, re-exported or imported. It adds no name and renames nothing: the implementation must already be in scope under its own name (or be package-qualified), and selective import with renaming (`import pkg.{ImplName::Alias}`, §13.4) remains the only way to rename it.
--   Values built in the region carry its implementations out of it (§10.3.4, §10.3.6), and implementation bodies written in the region (including derived ones, §10.2.6) use it for their fields.
+-   **Sequence and nesting:** a `using` statement hides, from its line on, every designation already in effect (earlier in the same block or in an enclosing one) of the same interface whose target overlaps its own; designations of other interfaces or non-overlapping targets remain. Two overlapping designations that take effect at the same point (in one `using` statement, or both at a file's top level) are a compile-time error.
+-   **Lexical, not dynamic:** a designation affects only code written in its region. A function called from the region keeps the selections of its own body; the region's selections reach generic code only through the bounds of calls written in the region (§10.3.5, per call). Lambdas and `spawn` blocks written in the region keep its selections wherever they later run.
+-   Values built in the region carry its implementations out of it (§10.3.4, §10.3.6); a value built before the `using` statement keeps the implementations it was built with. Implementation bodies written in the region (including derived ones, §10.2.6) use it for their fields.
 -   A per-call `using` clause overrides a designation for that call's bounds.
 -   A literal pattern (`case "a"`, `case 3`) matches when the subject equals the literal under the `PartialEq` implementation in scope, exactly as `subject == literal` there would; with the kernel implementations this is exact equality.
 
