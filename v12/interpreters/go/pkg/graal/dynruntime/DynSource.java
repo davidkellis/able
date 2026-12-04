@@ -90,7 +90,7 @@ public final class DynSource {
         try {
             if (Dyn.findPackage(name) == null) {
                 String compiler = ProcessState.environment("ABLEGRAAL");
-                if (compiler == null || compiler.isEmpty()) throw new IllegalStateException("ABLEGRAAL is not set");
+                if (compiler == null || compiler.isEmpty()) throw new IllegalStateException(DynCompiler.missing());
                 Path dir = DynArtifacts.directory("package-");
                 Path jar = dir.resolve("package.jar");
                 List<String> command = new ArrayList<>(List.of(compiler, "-dynamic-package", name,

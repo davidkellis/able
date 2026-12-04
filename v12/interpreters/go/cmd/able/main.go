@@ -61,6 +61,15 @@ func runAs(argv []string) int {
 		fmt.Println(root)
 		return 0
 	}
+	if len(argv) == 2 && argv[1] == "__release-id" {
+		identity := releaseassets.Identity()
+		if identity == "" {
+			fmt.Fprintln(os.Stderr, "not a release build")
+			return 1
+		}
+		fmt.Println(identity)
+		return 0
+	}
 	if len(argv) == 3 && argv[1] == "__release-runtime" {
 		if err := graal.ExportReleaseRuntime(argv[2]); err != nil {
 			fmt.Fprintln(os.Stderr, err)

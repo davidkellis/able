@@ -119,7 +119,7 @@ public final class ScopedCalls {
             try (var input = archive.getInputStream(entry)) { source = input.readAllBytes(); }
         }
         String compiler = ProcessState.environment("ABLEGRAAL");
-        if (compiler == null || compiler.isEmpty()) throw new IOException("ABLEGRAAL is not set");
+        if (compiler == null || compiler.isEmpty()) throw new IOException(DynCompiler.missing());
         Path directory = DynArtifacts.directory("scoped-");
         boolean retained = false;
         try {

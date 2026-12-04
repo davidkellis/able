@@ -13,7 +13,7 @@ public final class DynRouting {
 
     public static String resolve(String base, String source) throws IOException, InterruptedException {
         String compiler = ProcessState.environment("ABLEGRAAL");
-        if (compiler == null || compiler.isEmpty()) throw new IllegalStateException("ABLEGRAAL is not set");
+        if (compiler == null || compiler.isEmpty()) throw new IllegalStateException(DynCompiler.missing());
         Path directory = DynArtifacts.directory("route-");
         Path input = directory.resolve("source.able");
         Path output = directory.resolve("namespace.txt");

@@ -489,7 +489,7 @@ public final class Dyn {
 
 		String compiler = ProcessState.environment("ABLEGRAAL");
 		if (compiler == null || compiler.isEmpty()) {
-			throw new IllegalStateException("ABLEGRAAL is not set");
+			throw new IllegalStateException(DynCompiler.missing());
 		}
 		Path dir = DynArtifacts.directory("source-");
 		boolean retained = false;

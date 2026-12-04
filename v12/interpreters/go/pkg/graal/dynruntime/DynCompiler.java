@@ -11,6 +11,13 @@ public final class DynCompiler {
     private static final Semaphore slots = new Semaphore(1, true);
     record Result(int exit, byte[] output) {}
 
+    /** Explains a missing ABLEGRAAL, using the launcher's reason when it gave one. */
+    static String missing() {
+        String reason = ProcessState.environment("ABLEGRAAL_UNAVAILABLE");
+        if (reason != null && !reason.isEmpty()) return reason;
+        return "no Able compiler for dynamic compilation: ABLEGRAAL is not set";
+    }
+
     static Result run(List<String> command) throws IOException, InterruptedException {
         try { slots.acquire(); }
         catch (InterruptedException interrupted) {

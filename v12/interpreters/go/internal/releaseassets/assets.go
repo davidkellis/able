@@ -35,6 +35,20 @@ var digest = sync.OnceValue(func() string {
 	return fmt.Sprintf("%x", sha256.Sum256(data))
 })
 
+// Identity names the compiler support a built program depends on: the bundled
+// sources and REPL plus the embedded runtime classes. It is empty outside a
+// release build.
+func Identity() string {
+	if !Available() {
+		return ""
+	}
+	runtime, err := Runtime()
+	if err != nil || digest() == "" {
+		return ""
+	}
+	return fmt.Sprintf("%x", sha256.Sum256(append([]byte(digest()+"\n"), runtime...)))
+}
+
 // Install publishes the entire release payload atomically. A version of able
 // always uses its own payload, including when different releases share ABLE_HOME.
 func Install(home string) (string, error) {
