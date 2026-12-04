@@ -44,6 +44,7 @@ func launchJVMRepl() error {
 	if err != nil {
 		return fmt.Errorf("find JVM: %w", err)
 	}
+	warnUnlessCommunityJava("able repl")
 	entry := filepath.Join(root, "stdlib", "src", "repl.able")
 	cmd := exec.Command(java, "-Dable.repl.entry="+entry, "-jar", filepath.Join(root, "repl.jar"))
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr

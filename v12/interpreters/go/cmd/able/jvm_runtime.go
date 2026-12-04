@@ -25,17 +25,25 @@ var runtimeModules = []string{"java.base", "java.compiler"}
 
 var jitModulePattern = regexp.MustCompile(`^(jdk\.internal\.vm\.ci|jdk\.graal\.compiler|com\.oracle\.graal\.[a-z_.]+)@?`)
 
-// buildJDKHome is the home of the JDK whose java the launcher would use.
-func buildJDKHome() (string, error) {
-	java := buildTimeJava()
-	resolved, err := exec.LookPath(java)
+// javaHome is the installation directory of the java the launcher would use.
+// It may be a runtime image without jlink or javac.
+func javaHome() (string, error) {
+	resolved, err := exec.LookPath(buildTimeJava())
 	if err != nil {
 		return "", fmt.Errorf("find java: %w", err)
 	}
 	if real, err := filepath.EvalSymlinks(resolved); err == nil {
 		resolved = real
 	}
-	home := filepath.Dir(filepath.Dir(resolved))
+	return filepath.Dir(filepath.Dir(resolved)), nil
+}
+
+// buildJDKHome is the home of the JDK whose java the launcher would use.
+func buildJDKHome() (string, error) {
+	home, err := javaHome()
+	if err != nil {
+		return "", err
+	}
 	if _, err := os.Stat(filepath.Join(home, "bin", "jlink")); err != nil {
 		return "", fmt.Errorf("%s has no jlink; a JDK (not a JRE) is needed to make a runtime", home)
 	}
@@ -119,18 +127,44 @@ func sharedRuntime() (string, error) {
 // (decision 2026-11-13): Oracle GraalVM may not be redistributed.
 const communityImplementor = "GraalVM Community"
 
-// jdkImplementor reads IMPLEMENTOR from the JDK's release file.
+// jdkImplementor reads IMPLEMENTOR from the JDK's release file. A jlink
+// runtime image omits it, so fall back to the vendor the JVM reports.
 func jdkImplementor(home string) string {
-	release, err := os.ReadFile(filepath.Join(home, "release"))
+	if release, err := os.ReadFile(filepath.Join(home, "release")); err == nil {
+		for _, line := range strings.Split(string(release), "\n") {
+			if value, ok := strings.CutPrefix(line, "IMPLEMENTOR="); ok {
+				return strings.Trim(strings.TrimSpace(value), `"`)
+			}
+		}
+	}
+	output, err := exec.Command(filepath.Join(home, "bin", "java"), "-XshowSettings:properties", "-version").CombinedOutput()
 	if err != nil {
 		return ""
 	}
-	for _, line := range strings.Split(string(release), "\n") {
-		if value, ok := strings.CutPrefix(line, "IMPLEMENTOR="); ok {
-			return strings.Trim(strings.TrimSpace(value), `"`)
+	return javaVendor(string(output))
+}
+
+// javaVendor extracts java.vendor from -XshowSettings:properties output.
+func javaVendor(settings string) string {
+	for _, line := range strings.Split(settings, "\n") {
+		if value, ok := strings.CutPrefix(strings.TrimSpace(line), "java.vendor = "); ok {
+			return strings.TrimSpace(value)
 		}
 	}
 	return ""
+}
+
+// warnUnlessCommunityJava warns when the launch JVM is not GraalVM CE, which
+// is the only JVM Able targets. Like the build's JDK check, this does not stop
+// the command.
+func warnUnlessCommunityJava(command string) {
+	home, err := javaHome()
+	if err == nil {
+		err = requireCommunityJDK(home)
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%s: warning: %v (Able targets GraalVM CE)\n", command, err)
+	}
 }
 
 // requireCommunityJDK rejects a JDK other than GraalVM Community Edition.

@@ -56,10 +56,9 @@ func runJVMBuild(config buildConfig, manifest *driver.Manifest, entryAbs string,
 		fmt.Fprintf(os.Stderr, "able build: %v\n", err)
 		return 1
 	}
-	if home, err := buildJDKHome(); err == nil && !config.BundleRuntime {
-		if err := requireCommunityJDK(home); err != nil {
-			fmt.Fprintf(os.Stderr, "able build: warning: %v (Able targets GraalVM CE)\n", err)
-		}
+	if !config.BundleRuntime {
+		// bundleRuntime refuses a non-CE JDK itself.
+		warnUnlessCommunityJava("able build")
 	}
 	shared := ""
 	if config.BundleRuntime {
