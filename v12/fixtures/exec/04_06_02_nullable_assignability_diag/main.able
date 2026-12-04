@@ -1,0 +1,27 @@
+package exec_04_06_02_nullable_assignability_diag
+
+## Semantics: ?T (nil | T) is assignable only where both nil and T are, and an
+## operator other than == / != needs a non-nullable operand. Able has no flow
+## narrowing, so an `x != nil` test does not make x an i32.
+
+fn take(n: i32) -> i32 { n }
+
+fn widened(x: ?i64) -> i32 | i64 | nil { x }
+
+fn increment(x: ?i32) -> i32 {
+  if x != nil {
+    x + 1
+  } else {
+    0
+  }
+}
+
+fn pass_along(x: ?i32) -> i32 {
+  take(x)
+}
+
+fn main() -> void {
+  print(increment(1))
+  print(pass_along(2))
+  print(widened(3))
+}

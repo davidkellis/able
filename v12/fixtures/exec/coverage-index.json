@@ -21,6 +21,7 @@
   {"id": "exec/04_05_generic_empty_tags","status": "seeded","spec_sections": ["4.1.5","4.5.1","7.1.4","10.3.4"],"focus": "empty generic nominal identity and method/interface contexts"},
   {"id": "exec/04_06_01_union_payload_patterns","status": "seeded","spec_sections": ["4.6.1","4.6.3","4.6.4","8.1.2","4.7.2"],"focus": "payload-bearing union variants matched via struct patterns with generic alias expansion"},
   {"id": "exec/04_06_02_nullable_truthiness","status": "seeded","spec_sections": ["4.6.2","6.11"],"focus": "nullable sugar maps to nil | T and truthiness treats nil as falsy"},
+  {"id": "exec/04_06_02_nullable_assignability_diag","status": "seeded","spec_sections": ["4.6.2","14.1.5"],"focus": "?T is not assignable to T or an operator operand; x != nil does not narrow"},
   {"id": "exec/04_06_03_union_construction_result_option","status": "seeded","spec_sections": ["4.6.3"],"focus": "construct Option/Result unions directly and consume via match without propagation"},
   {"id": "exec/04_06_04_union_guarded_match_exhaustive","status": "seeded","spec_sections": ["4.6.4","8.1.2"],"focus": "union match ordering with guards and exhaustive coverage"},
   {"id": "exec/04_06_04_union_guarded_match_exhaustive_diag","status": "seeded","spec_sections": ["4.6.4","8.1.2"],"focus": "non-exhaustive match over union raises a runtime error"},

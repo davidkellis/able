@@ -18,6 +18,11 @@ func (c *Checker) checkUnaryExpression(env *Environment, expr *ast.UnaryExpressi
 	diags = append(diags, c.negatedSuffixedLiteralDiagnostics(expr)...)
 
 	resultType := Type(UnknownType{})
+	if expr.Operator != ast.UnaryOperatorNot && isNullableOperandType(operandType) {
+		diags = append(diags, nullableOperandDiagnostic(string(expr.Operator), operandType, expr))
+		c.infer.set(expr, resultType)
+		return diags, resultType
+	}
 	switch expr.Operator {
 	case ast.UnaryOperatorNegate:
 		if isUnknownType(operandType) {
@@ -117,6 +122,9 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 	var diags []Diagnostic
 	leftType, rightType, adoptDiags := c.adoptBinaryOperands(expr, leftType, rightType)
 	diags = append(diags, adoptDiags...)
+	if nullableDiags := nullableBinaryOperandDiagnostics(expr, leftType, rightType); len(nullableDiags) > 0 {
+		return append(diags, nullableDiags...), UnknownType{}
+	}
 	// Numeric's same-type arithmetic: `T op T` is T (spec 14.1.4).
 	switch expr.Operator {
 	case "+", "-", "*":

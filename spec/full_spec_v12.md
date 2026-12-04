@@ -708,7 +708,7 @@ Provides concise syntax for types that can be either a specific type or `nil`.
 -   **`Type`**: Any valid type expression.
 
 ##### Equivalence
-`?Type` is syntactic sugar for the union `nil | Type`. This follows the `FailureVariant | SuccessVariant` convention. The `?` operator applies only to type positions (it does not prefix expressions or constructors).
+`?Type` is syntactic sugar for the union `nil | Type`. This follows the `FailureVariant | SuccessVariant` convention. The `?` operator applies only to type positions (it does not prefix expressions or constructors). Able has no flow narrowing, so a `?Type` value is assignable only where both `nil` and `Type` are (`?i64` fits `i32 | i64 | nil`, but `?i32` does not fit `i32`, even after an `x != nil` test), and it cannot be an operand of any operator except the member comparisons `==` and `!=` (§14.1.5) and the truthiness operators `&&`, `||`, `!` (§6.3.2); unwrap it first with `!` or `!!` (§11.2.2, §11.2.3), `as` (§6.3.5), `match`, `or` (§11.2.4), or a condition binding such as `if v: Type = x` (§8.1.1).
 
 ##### Examples
 ```able

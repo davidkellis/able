@@ -41,7 +41,7 @@ func TestRefutablePatternsExhaustiveMatchAndConditionScope(t *testing.T) {
 		"optional_match":     "fn f(c: Color) -> ?i32 { c match? { case Red => 1 } }",
 		"interface_covered":  "fn f(d: Display) -> i32 { d match { case p: Point => 1, case _: Display => 0 } }",
 		"dynamic_subject":    "fn f() -> i32 { v := dyn.eval(\"1\"); v match { case n: i32 => n, case _ => 0 } }",
-		"existing_name_cond": "fn f(v: ?i32) -> i32 { n := 0; if n = v { n } else { 0 } }",
+		"existing_name_cond": "fn f(v: ?i32) -> i32 { n := 0; if n: i32 = v { n } else { 0 } }",
 	} {
 		t.Run(name, func(t *testing.T) {
 			if diags := checkLiteralSource(t, prelude+source); len(diags) != 0 {

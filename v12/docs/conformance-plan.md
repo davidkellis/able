@@ -51,6 +51,7 @@ its conventions.
 | 8.1.2 | Match guards, default arm behavior, and exhaustiveness errors | `exec/08_01_match_guards_exhaustiveness` | Seeded; guard fallthrough uses default and missing coverage errors |
 | 4.6.1, 4.6.3-4.6.4, 8.1.2 | Payload-bearing union variants matched via struct patterns; generic union alias expansion | `exec/04_06_01_union_payload_patterns` | Seeded; union payload patterns + generic alias expansion |
 | 4.6.2, 6.11 | Nullable shorthand and truthiness of nil vs non-nil values | `exec/04_06_02_nullable_truthiness` | Seeded; ?T behaves as nil | T in boolean contexts |
+| 4.6.2, 14.1.5 | `?T` is not assignable to `T` or an operator operand; `x != nil` does not narrow | `exec/04_06_02_nullable_assignability_diag` | Seeded; checker diagnostics for an operand and an argument |
 | 4.6.3 | Constructing Option/Result unions without propagation | `exec/04_06_03_union_construction_result_option` | Seeded; match handles nil/error variants directly |
 | 4.6.4, 8.1.2 | Union matches with guards and ordered clauses | `exec/04_06_04_union_guarded_match_exhaustive` | Seeded; guard/ordering behavior across union variants |
 | 4.6.4, 8.1.2 | Non-exhaustive union match raises error | `exec/04_06_04_union_guarded_match_exhaustive_diag` | Seeded; runtime error on missing variant coverage |

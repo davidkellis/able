@@ -30,7 +30,7 @@ func TestNestedNullableMatchNarrowsOnlyAfterUnguardedCoverage(t *testing.T) {
 			if guarded {
 				found := false
 				for _, diagnostic := range diags {
-					found = found || strings.Contains(diagnostic.Message, "requires numeric operands")
+					found = found || strings.Contains(diagnostic.Message, "requires a non-nullable operand")
 				}
 				if !found {
 					t.Fatalf("guarded nil was incorrectly excluded: %v", diags)

@@ -120,7 +120,7 @@ func typeAssignable(from, to Type) bool {
 		if literal, ok := from.(UnionLiteralType); ok {
 			return unionLiteralAssignableToNamed(literal, target)
 		}
-		return typeAssignableToAny(from, target.Variants)
+		return memberAssignableToAny(from, target.Variants)
 	case AppliedType:
 		if applied, ok := from.(AppliedType); ok {
 			return appliedTypesAssignable(applied, target)
@@ -174,7 +174,11 @@ func typeAssignable(from, to Type) bool {
 			return invariantTypeEquivalent(source.Element, iter.Element)
 		}
 	case NullableType:
-		return typeAssignable(source.Inner, to)
+		// `?T` is `nil | T`: it fits only where both members fit. Able has no
+		// flow narrowing, so `?T` never passes as `T`.
+		return nullableMembersAssignable(source, func(member Type) bool {
+			return typeAssignable(member, to)
+		})
 	case UnionLiteralType:
 		if targetUnion, ok := to.(UnionLiteralType); ok {
 			return unionAssignable(source, targetUnion)
@@ -567,16 +571,34 @@ func appliedTypesAssignable(from, to AppliedType) bool {
 	return invariantTypeEquivalent(from, to)
 }
 
+// nullableMembersAssignable reports whether both members of `?T` (`nil` and
+// `T`) satisfy fits.
+func nullableMembersAssignable(source NullableType, fits func(Type) bool) bool {
+	return fits(PrimitiveType{Kind: PrimitiveNil}) && fits(source.Inner)
+}
+
+// memberAssignableToAny checks one source union member against a target
+// union's members; a `?T` member must have both `nil` and `T` covered, possibly
+// by different target members (`?i64` fits `i32 | i64 | nil`).
+func memberAssignableToAny(from Type, targets []Type) bool {
+	if nullable, ok := from.(NullableType); ok {
+		return nullableMembersAssignable(nullable, func(member Type) bool {
+			return memberAssignableToAny(member, targets)
+		})
+	}
+	return typeAssignableToAny(from, targets)
+}
+
 func unionAssignable(from Type, to UnionLiteralType) bool {
 	if union, ok := from.(UnionLiteralType); ok {
 		for _, member := range union.Members {
-			if !typeAssignableToAny(member, to.Members) {
+			if !memberAssignableToAny(member, to.Members) {
 				return false
 			}
 		}
 		return true
 	}
-	return typeAssignableToAny(from, to.Members)
+	return memberAssignableToAny(from, to.Members)
 }
 
 func unionLiteralAssignableToNamed(source UnionLiteralType, target UnionType) bool {
@@ -584,7 +606,7 @@ func unionLiteralAssignableToNamed(source UnionLiteralType, target UnionType) bo
 		return true
 	}
 	for _, member := range source.Members {
-		if !typeAssignableToAny(member, target.Variants) {
+		if !memberAssignableToAny(member, target.Variants) {
 			return false
 		}
 	}
