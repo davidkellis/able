@@ -153,8 +153,8 @@ Combined test suites:
 # Run the v12 Go test suite + fixtures (default = v12)
 ./run_all_tests.sh
 
-# Also audit historical Go compiler and bytecode performance evidence
-./run_all_tests.sh --legacy-performance-evidence
+# Historical Go compiler/bytecode performance evidence (unmaintained, many fail)
+./v12/archive/run_archived_evidence_checks.sh
 
 # Target legacy toolchains only when directed
 ./run_all_tests.sh --version=v10

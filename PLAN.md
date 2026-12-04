@@ -180,8 +180,9 @@ and `v12/docs/*.json` records remain.
 - Remove the bytecode-era subsystems once the Go oracles no longer need them:
   `internal/semanticruntime`, `internal/semanticabi` (wired into the `able` CLI's
   semantic-bytecode mode), and the v12 root `bench_*` budget/census tooling.
-  The test wrapper exposes these historical performance checks through
-  `--legacy-performance-evidence`.
+  Their historical performance checks run only from
+  `v12/archive/run_archived_evidence_checks.sh` (unmaintained);
+  `run_all_tests.sh` keeps the opcode-categorization and feature-coverage checks.
 - Condense the 257 per-increment `v12/design/graalvm-*.md` notes and the very
   long `LOG.md`/`v12/LOG.md` into a small set of topic design documents.
 
@@ -444,9 +445,9 @@ spec which side is wrong:
 arrayreserve/arrayslot passed `i64` where the kernel takes `i32` (fixed in
 the test sources). A slot `write_slot` skips over is unspecified: Graal reads
 the zero value, the interpreter `nil`.
-The `run_all_tests.sh` benchmark-evidence checks (`bench_*` architecture
-budgets, scoreboard, exec coverage index) were already failing before the
-archive; the Graal benchmark runner replaces them.
+The historical `bench_*` benchmark-evidence checks (architecture budgets,
+scoreboard) moved to `v12/archive/run_archived_evidence_checks.sh`; the Graal
+benchmark runner replaces them.
 
 Benchmarks (2026-11-13): v12/benchmarks (run.py, suite.json, matched Go
 programs). 17 benchmarks compile on Graal and match Go output (binarytrees,

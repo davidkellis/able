@@ -25,7 +25,7 @@
         "BinaryFloatMulSlotConst", "BinaryIntAddSlotConst",
         "BinaryIntSubSlotConst", "BinaryIntMulSlotConst",
         "BinaryIntModSlotConst", "BinaryIntLessEqualSlotConst",
-        "BinaryIntCompareSlotConst", "Unary", "Range", "Cast",
+        "BinaryIntCompareSlotConst", "Unary", "Range", "Cast", "GenericLiteral",
         "TryFloatUpdatePair", "BinaryI32Add", "BinaryI32Sub", "UnboxI32",
         "BoxI32", "StoreSlotCastSlotFloatConstDiv", "StoreSlotFloatAffine",
         "StoreSlotFloatRegion", "StoreSlotBinaryIntSlotConst",
@@ -73,7 +73,7 @@
       "id": "control-return-scope-error",
       "role": "required-semantic-work",
       "opcodes": [
-        "Breakpoint", "Propagation", "OrElse", "Match", "Rescue", "Raise",
+        "Breakpoint", "Propagation", "Unwrap", "OrElse", "Match", "Rescue", "Raise",
         "Ensure", "EnsureEnd", "Rethrow", "Pipe", "BreakLabel",
         "BreakSignal", "ContinueSignal", "Jump", "JumpIfFalse",
         "JumpIfBoolSlotFalse", "JumpIfIntLessEqualSlotConstFalse",
