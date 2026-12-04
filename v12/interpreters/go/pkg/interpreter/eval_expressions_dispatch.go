@@ -330,7 +330,7 @@ func (i *Interpreter) evaluateMatchExpression(expr *ast.MatchExpression, env *ru
 	if expr.Optional {
 		return runtime.NilValue{}, nil // `match?`
 	}
-	return nil, fmt.Errorf("Non-exhaustive match")
+	return nil, i.matchErrorSignal("Non-exhaustive match")
 }
 
 func (i *Interpreter) evaluateRescueExpression(expr *ast.RescueExpression, env *runtime.Environment) (runtime.Value, error) {

@@ -58,7 +58,7 @@ func (g *gen) semanticIndexWrite(pool *constPool, typ valType, setter *callableC
 			a.iload(4)
 			a.ifBranch(0x99, soft)
 			a.popCat1()
-			if err := context.emitPatternMatchError(patternTypeLabel(want), binding{slot: 3, typ: fieldValueType()}); err != nil {
+			if err := context.emitTypedMatchError(patternTypeLabel(want), binding{slot: 3, typ: fieldValueType()}); err != nil {
 				return methodInfo{}, err
 			}
 			a.setStack([]vinfo{outcomeType(kindResult, want).vinfo()})

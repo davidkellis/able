@@ -14,7 +14,7 @@ func TestDynamicFieldAssignmentFailureChannels(t *testing.T) {
  do{item.value="wrong"} rescue{case err:Error=>print(err.message())}
  print(alias.value)
  do{item.value=false} rescue{case _:MatchError=>print("caught")}
- print(item.value=13_i32);print(alias.value)`, "Pattern mismatch in assignment: expected i64, got String\n7\ncaught\n13\n13\n"},
+ print(item.value=13_i32);print(alias.value)`, "Typed pattern mismatch in assignment: expected i64, got String\n7\ncaught\n13\n13\n"},
 		{"raised", `import able.kernel.{Channel}
  gate:Channel i32:=Channel.new(1)
  struct Fault{code:i64}

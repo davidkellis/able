@@ -39,7 +39,17 @@ func patternTypeLabel(typ valType) string {
 }
 
 func (g *gen) emitPatternMatchError(expected string, subject binding) error {
-	g.a.ldcString("Pattern mismatch in assignment: expected " + expected + ", got ")
+	return g.emitMismatchRaise("Pattern mismatch in assignment: expected "+expected+", got ", subject)
+}
+
+// emitTypedMatchError raises the MatchError of a value that does not fit a
+// typed binding, field or element.
+func (g *gen) emitTypedMatchError(expected string, subject binding) error {
+	return g.emitMismatchRaise("Typed pattern mismatch in assignment: expected "+expected+", got ", subject)
+}
+
+func (g *gen) emitMismatchRaise(prefix string, subject binding) error {
+	g.a.ldcString(prefix)
 	switch subject.typ.kind {
 	case kindFieldValue, kindInterface, kindUnion, kindOption, kindResult:
 		g.load(subject.slot, subject.typ)

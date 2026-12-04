@@ -141,6 +141,11 @@ func formatRuntimeValue(interp *interpreter.Interpreter, val runtime.Value) stri
 	case runtime.ErrorValue:
 		return v.Message
 	case *runtime.InterfaceValue:
+		if _, ok := v.Underlying.(*runtime.StructInstanceValue); ok && interp != nil {
+			if rendered, err := interp.Stringify(v, nil); err == nil && rendered != "" {
+				return rendered
+			}
+		}
 		if v.Interface != nil && v.Interface.Node != nil && v.Interface.Node.ID != nil {
 			return "<interface " + v.Interface.Node.ID.Name + ">"
 		}

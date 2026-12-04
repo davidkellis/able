@@ -22,7 +22,7 @@ func TestCheckedFieldAssignmentResults(t *testing.T) {
  box:=Box{value:7_i64};alias:=box
  do{box.value="wrong"} rescue{case err:Error=>print(err.message())}
  print(alias.value);print(box.value=13_i32);print(alias.value)
-}`, "Pattern mismatch in assignment: expected i64, got String\n7\n13\n13\n"},
+}`, "Typed pattern mismatch in assignment: expected i64, got String\n7\n13\n13\n"},
 		{"context", `struct Box{items:Array i64,callback:i64->i64};fn run()->void{
  box:=Box{items:[7_i64],callback:fn(n:i64)->i64{n}}
  box.items=[];box.callback=fn(n){n+1_i64}

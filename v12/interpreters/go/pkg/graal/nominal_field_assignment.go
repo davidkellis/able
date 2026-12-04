@@ -67,7 +67,7 @@ func emitNominalFieldAssignment(pool *constPool, layout *structLayout) (methodIn
 		a.iload(3)
 		a.ifBranch(0x99, failed)
 		a.popCat1()
-		if err := context.emitPatternMatchError(patternTypeLabel(field.typ), binding{slot: 2, typ: fieldValueType()}); err != nil {
+		if err := context.emitTypedMatchError(patternTypeLabel(field.typ), binding{slot: 2, typ: fieldValueType()}); err != nil {
 			return methodInfo{}, err
 		}
 		a.setStack(nil)

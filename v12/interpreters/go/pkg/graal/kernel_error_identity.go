@@ -31,12 +31,14 @@ func canonicalRuntimeErrorClass(full, name string, module *ast.Module) string {
 		return rangeErrorClass
 	case "ParseError":
 		return parseErrorClass
+	case "MatchError":
+		return matchErrorClass
 	}
 	return ""
 }
 
 func canonicalRuntimeErrorProvider(name string, module *ast.Module) bool {
-	if name != "IndexError" && name != "RangeError" && name != "ParseError" {
+	if name != "IndexError" && name != "RangeError" && name != "ParseError" && name != "MatchError" {
 		return false
 	}
 	for _, statement := range module.Body {
@@ -82,7 +84,7 @@ func canonicalRuntimeErrorProvider(name string, module *ast.Module) bool {
 				id, named := access.Member.(*ast.Identifier)
 				return ok && named && owner.Name == self && id.Name == field
 			}
-			if name == "RangeError" || name == "ParseError" {
+			if name == "RangeError" || name == "ParseError" || name == "MatchError" {
 				message = member(value, "message")
 				continue
 			}
@@ -142,7 +144,7 @@ func validateRuntimeErrorBoundary(layout *structLayout) error {
 				return nil
 			}
 		}
-	} else if layout.className == rangeErrorClass && len(layout.fields) == 1 && layout.fields[0].name == "message" && layout.fields[0].typ.kind == kindString {
+	} else if (layout.className == rangeErrorClass || layout.className == matchErrorClass) && len(layout.fields) == 1 && layout.fields[0].name == "message" && layout.fields[0].typ.kind == kindString {
 		return nil
 	}
 	return fmt.Errorf("canonical %s does not match its language runtime boundary", layout.name)

@@ -1,11 +1,11 @@
 {
-  "description": "match guards fall through; in dynamic code a match no clause accepts raises at run time",
+  "description": "match guards fall through; in dynamic code a match no clause accepts raises MatchError at run time",
   "expect": {
     "stdout": [
       "guard zero"
     ],
     "stderr": [
-      "dyn.eval error: Non-exhaustive match"
+      "Non-exhaustive match"
     ],
     "exit": 1
   }

@@ -22,8 +22,57 @@ func (i *Interpreter) stringifyValue(val runtime.Value, env *runtime.Environment
 		if str, ok := i.invokeStructToString(inst); ok {
 			return str, nil
 		}
+		if str, ok := i.errorMessageText(inst); ok {
+			return str, nil
+		}
+	}
+	if iface, ok := val.(*runtime.InterfaceValue); ok && iface != nil {
+		if inst, ok := iface.Underlying.(*runtime.StructInstanceValue); ok {
+			if str, ok := i.errorDisplayText(inst); ok {
+				return str, nil
+			}
+		}
 	}
 	return valueToString(val), nil
+}
+
+// errorDisplayText prints an Error struct as print does: through Display when
+// it has one, otherwise as its message.
+func (i *Interpreter) errorDisplayText(inst *runtime.StructInstanceValue) (string, bool) {
+	message, ok := i.errorMessageText(inst)
+	if !ok {
+		return "", false
+	}
+	if str, ok := i.invokeStructToString(inst); ok {
+		return str, true
+	}
+	return message, true
+}
+
+// errorMessageText is how an Error without Display prints (spec print rules):
+// its message().
+func (i *Interpreter) errorMessageText(inst *runtime.StructInstanceValue) (string, bool) {
+	if method, ok := i.ambientErrorMethod(inst, "message"); ok {
+		if bound, ok := method.(*runtime.NativeBoundMethodValue); ok {
+			if receiver, ok := bound.Receiver.(runtime.ErrorValue); ok {
+				return receiver.Message, true
+			}
+		}
+		return "", false
+	}
+	view, err := i.coerceToErrorInterfaceValue(inst)
+	if err != nil {
+		return "", false
+	}
+	member, err := i.memberAccessOnValue(view, ast.NewIdentifier("message"), i.global)
+	if err != nil {
+		return "", false
+	}
+	message, err := i.callCallableValue(member, nil, i.global, nil)
+	if text, ok := message.(runtime.StringValue); ok && err == nil {
+		return text.Val, true
+	}
+	return "", false
 }
 
 // Stringify is an exported wrapper for compiled interop.

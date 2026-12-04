@@ -333,11 +333,12 @@ func (g *gen) emitDestructure(expr *ast.AssignmentExpression, asValue bool) erro
 	g.a.setStack(prefix)
 	g.a.label(miss)
 	if g.patternAssignmentRaises(expr) {
+		raise := g.emitPatternMatchError
 		expected := ast.PatternShape(pattern)
 		if typed, ok := pattern.(*ast.TypedPattern); ok {
-			expected = patternTypeLabel(g.typedConversions[typed].typ)
+			raise, expected = g.emitTypedMatchError, patternTypeLabel(g.typedConversions[typed].typ)
 		}
-		if err := g.emitPatternMatchError(expected, subject); err != nil {
+		if err := raise(expected, subject); err != nil {
 			return err
 		}
 		g.a.setStack(append(prefix, result.vinfo()))

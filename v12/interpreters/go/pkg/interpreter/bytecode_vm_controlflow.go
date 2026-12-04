@@ -189,7 +189,7 @@ func (vm *bytecodeVM) runMatchExpression(expr *ast.MatchExpression, subject runt
 	if expr.Optional {
 		return runtime.NilValue{}, nil // `match?`
 	}
-	return nil, fmt.Errorf("Non-exhaustive match")
+	return nil, vm.interp.matchErrorSignal("Non-exhaustive match")
 }
 
 func (vm *bytecodeVM) runBreakpointExpression(expr *ast.BreakpointExpression) (runtime.Value, error) {
@@ -360,7 +360,7 @@ func (vm *bytecodeVM) execMatchNoClause(instr *bytecodeInstruction) error {
 		vm.ip++
 		return nil
 	}
-	err := fmt.Errorf("Non-exhaustive match")
+	err := vm.interp.matchErrorSignal("Non-exhaustive match")
 	if instr.node != nil {
 		err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
 	}

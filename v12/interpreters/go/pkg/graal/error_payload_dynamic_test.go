@@ -41,9 +41,9 @@ func errorClassBytes(t *testing.T, jar string, class string) []byte {
 
 func TestErrorPayloadCanonicalRuntimeClassABI(t *testing.T) {
 	bootstrap := compileJar(t, "bootstrap_errors.able", `fn main() {}`)
-	canonical := hashKernelJar(t, `import able.core.errors.{IndexError,RangeError}
+	canonical := hashKernelJar(t, `import able.core.errors.{IndexError,RangeError,MatchError}
 fn main() {}`)
-	for _, class := range []string{indexErrorClass, rangeErrorClass} {
+	for _, class := range []string{indexErrorClass, rangeErrorClass, matchErrorClass} {
 		if !bytes.Equal(errorClassBytes(t, bootstrap, class), errorClassBytes(t, canonical, class)) {
 			t.Fatalf("canonical provider changed shared runtime class %s", class)
 		}

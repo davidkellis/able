@@ -37,7 +37,16 @@ func (i *Interpreter) fixturePrintText(value runtime.Value) string {
 			}
 		}
 		if instance, ok := value.(*runtime.StructInstanceValue); ok {
+			if text, ok := i.errorDisplayText(instance); ok {
+				return text
+			}
 			return structInstanceToString(instance)
+		}
+	case *runtime.InterfaceValue:
+		if instance, ok := v.Underlying.(*runtime.StructInstanceValue); ok {
+			if text, ok := i.errorDisplayText(instance); ok {
+				return text
+			}
 		}
 	}
 	return formatRuntimeValue(value)

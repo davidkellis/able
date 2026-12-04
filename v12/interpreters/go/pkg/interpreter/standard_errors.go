@@ -49,6 +49,11 @@ func (i *Interpreter) StandardUnwrapErrorValue() runtime.ErrorValue {
 	return i.makeStandardErrorValue(standardRuntimeError{kind: standardUnwrap, message: "unwrapped nil"})
 }
 
+// matchErrorSignal raises a MatchError carrying message (spec §6.10).
+func (i *Interpreter) matchErrorSignal(message string) error {
+	return raiseSignal{value: i.makeStandardErrorValue(standardRuntimeError{kind: standardMatch, message: message})}
+}
+
 func (i *Interpreter) StandardDivisionByZeroErrorValue() runtime.ErrorValue {
 	return i.makeStandardErrorValue(standardRuntimeError{kind: standardDivisionByZero, message: "division by zero"})
 }
@@ -159,8 +164,12 @@ func (i *Interpreter) ambientErrorMethod(inst *runtime.StructInstanceValue, name
 func (i *Interpreter) makeStandardErrorValue(err standardRuntimeError) runtime.ErrorValue {
 	def := i.resolveStandardErrorStruct(string(err.kind))
 	fields := map[string]runtime.Value{}
+	_, ambient := i.standardErrorAmbient[def]
 	switch err.kind {
 	case standardMatch:
+		if !ambient {
+			fields["message"] = runtime.StringValue{Val: err.message}
+		}
 	case standardOverflow:
 		operation := err.operation
 		if operation == "" {
@@ -178,7 +187,7 @@ func (i *Interpreter) makeStandardErrorValue(err standardRuntimeError) runtime.E
 		Definition: def,
 		Fields:     fields,
 	}
-	if err.kind == standardMatch {
+	if err.kind == standardMatch && ambient {
 		instance.Native = ambientErrorText(err.message)
 	}
 	payload := map[string]runtime.Value{

@@ -98,9 +98,7 @@ func (i *Interpreter) assignmentMatchFailure(err error, soft bool) (runtime.Valu
 	if soft {
 		return runtime.ErrorValue{Message: message}, nil
 	}
-	return nil, raiseSignal{value: i.makeStandardErrorValue(standardRuntimeError{
-		kind: standardMatch, message: message,
-	})}
+	return nil, i.matchErrorSignal(message)
 }
 
 func undefinedVariable(name string) error {

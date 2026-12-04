@@ -1,0 +1,37 @@
+package exec_06_10_dynamic_match_error_printing
+
+## Spec 6.10: in dynamic code a failed declaration pattern and a match no
+## clause accepts raise MatchError, the standard error in able.core.errors.
+## Static code catches it through the imported type. Like any Error without
+## Display it prints, and interpolates, as its message (print rules, §6.12).
+
+import able.core.errors.{MatchError}
+
+fn show(e: MatchError) -> void {
+  print(e)
+  print(`interpolated: ${e}`)
+  print(e.message())
+}
+
+fn main() -> !void {
+  p := dyn.def_package("dynamic.match.error.printing")!
+  p.def("fn declare() -> void {
+  count: i64 := \"three\"
+  print(\"unreachable\")
+}
+fn classify(n: i64) -> String {
+  n match { case 1 => \"one\", case 2 => \"two\" }
+}
+fn caught() -> void {
+  do { classify(3) } rescue {
+    case e: MatchError => print(`dynamic caught: ${e}`)
+  }
+}")!
+  dynimport dynamic.match.error.printing.{declare, classify, caught}
+  do { declare() } rescue { case e: MatchError => show(e) }
+  print(classify(2))
+  do { classify(3) } rescue { case e: MatchError => show(e) }
+  caught()
+  show(MatchError { message: "constructed" })
+  void
+}

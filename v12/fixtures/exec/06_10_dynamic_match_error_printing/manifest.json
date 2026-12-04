@@ -1,0 +1,19 @@
+{
+  "description": "MatchError from able.core.errors: dynamic declaration and match failures are caught by the imported type and print as their message",
+  "expect": {
+    "stdout": [
+      "Typed pattern mismatch in assignment: expected i64, got String",
+      "interpolated: Typed pattern mismatch in assignment: expected i64, got String",
+      "Typed pattern mismatch in assignment: expected i64, got String",
+      "two",
+      "Non-exhaustive match",
+      "interpolated: Non-exhaustive match",
+      "Non-exhaustive match",
+      "dynamic caught: Non-exhaustive match",
+      "constructed",
+      "interpolated: constructed",
+      "constructed"
+    ],
+    "exit": 0
+  }
+}

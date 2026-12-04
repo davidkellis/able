@@ -58,7 +58,7 @@ func (g *gen) emitCheckedAssignmentResult(rhs ast.Expression, storage valType, k
 	g.a.label(failed)
 	if raiseMismatch {
 		g.a.popCat1()
-		if err := g.emitPatternMatchError(patternTypeLabel(storage), subject); err != nil {
+		if err := g.emitTypedMatchError(patternTypeLabel(storage), subject); err != nil {
 			return err
 		}
 	} else if keep {

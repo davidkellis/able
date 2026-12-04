@@ -16,7 +16,7 @@ import (
 // them in static code.
 
 func (i *Interpreter) callTypeMismatch(message string) error {
-	return raiseSignal{value: i.makeStandardErrorValue(standardRuntimeError{kind: standardMatch, message: message})}
+	return i.matchErrorSignal(message)
 }
 
 func (i *Interpreter) returnTypeMismatch(expected, actual string) error {
