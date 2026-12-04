@@ -150,7 +150,7 @@ Per scope (A):
 16. **Effect.** In that region each designated impl is an implicit impl: it
     takes part in §10.2.5 selection (method calls, operators, generic bounds,
     upcasts), and it hides every unnamed impl of the same interface whose
-    target overlaps its own, except kernel impls for primitives: a designation whose target is or can be a primitive type is a compile-time error (approved resolution of the §6.3.3 conflict, 2026-12-04); use a per-call `using` instead. An
+    target overlaps its own, including kernel impls for primitives. Operators use the implementation in scope for the expression (approved 2026-12-04; spec §6.3.3), and literal patterns compare like `==` in scope. An
     inner designation hides an outer one it overlaps. Two overlapping
     designations in one region are resolved by specificity (§10.2.5); a tie
     is a compile-time error.

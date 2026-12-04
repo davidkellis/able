@@ -1668,7 +1668,7 @@ a = 5 |>> print    ## parses as (a = 5) first, then pipes the resulting value to
 
 Operators are tied to standard interfaces (`Add`, `Sub`, `Mul`, `Div`, `Rem`, `Neg` (for unary `-`), `Not` (for bitwise `.~`), `BitAnd`, `BitOr`, `BitXor`, `Shl`, `Shr`, `PartialEq`, `Eq`, `PartialOrd`, `Ord`, `Index`, `IndexMut`). Their language contracts are defined in §14. Note that logical `!` is not overloaded.
 
-Primitive numbers implement the operator interfaces through kernel built-ins (§14.1.4), so generic code can use operators on them (`fn twice<T>(x: T) -> T where T: Add T T { x + x }`) and methods such as `5.add(1)` exist. When both operands of an operator are primitive numbers, the operator follows §6.3.2 directly: P1 promotion, then the same-type operation, which is what the built-in implementation computes. Otherwise the operator uses the left operand's implementation for the right operand's type.
+Primitive numbers implement the operator interfaces through kernel built-ins (§14.1.4), so generic code can use operators on them (`fn twice<T>(x: T) -> T where T: Add T T { x + x }`) and methods such as `5.add(1)` exist. Every operator uses the implementation in scope for the expression (§10.2.5, including `using` declarations, §10.3.5). When both operands are primitive numbers, P1 promotion (§6.3.2) first gives them one type; the implementation for that type then computes the result, which with the kernel's implementations is the same-type operation of §6.3.2. Otherwise the operator uses the left operand's implementation for the right operand's type. Implementations are selected at compile time, so an operator whose selected implementation is the kernel's compiles to the plain operation.
 
 > **Operator participation rule:** User code cannot define new operators or overload existing ones directly. The only way for a custom type (e.g., a struct) to participate in an operator is to implement the corresponding standard interface (`Add`, `Eq`, `Index`, etc.). If the interface is not implemented (or not in scope), the operator is unavailable for that type. This keeps the grammar fixed and makes operator behavior explicitly tied to the shared interface contracts.
 
@@ -1685,7 +1685,7 @@ Operator-to-interface mapping:
 
 These operations are available only when a single applicable implementation is visible in scope per the import-scoped model.
 
-Unnamed implementations of these operator and comparison interfaces whose implementing type and operand types are all primitive numbers are reserved for the kernel; declaring one (e.g., `impl Add i64 i64 for i32`) is a compile-time error. A named one (`Desc = impl Ord for i64`) is allowed, but operators on primitive operands never use it; it is used only when called explicitly (§10.3.3) or selected for generic code with a `using` clause (§10.3.5). Implementations that involve a non-primitive type are ordinary:
+Unnamed implementations of these operator and comparison interfaces whose implementing type and operand types are all primitive numbers are reserved for the kernel; declaring one (e.g., `impl Add i64 i64 for i32`) is a compile-time error. A named one (`Desc = impl Ord for i64`) is allowed and is used wherever it is selected: by an explicit call (§10.3.3), a `using` clause, or a `using` declaration, which then also governs operators in its region (§10.3.5). Implementations that involve a non-primitive type are ordinary:
 
 ```able
 impl Mul Vec2 Vec2 for f64 { fn mul(self: Self, v: Vec2) -> Vec2 { Vec2 { x: self * v.x, y: self * v.y } } }
@@ -4195,11 +4195,11 @@ fn report(points: Array Point) -> void {
 ```
 
 -   **Form:** `using ImplRef, ...` as a declaration at a package's top level or as a statement in a block, wherever `import` may appear (§13.4). It covers the same region as an `import` in that position.
--   **Effect:** In that region each designated implementation is an implicit implementation: it takes part in §10.2.5 selection (method calls, operators, generic bounds, upcasts), and it hides every unnamed implementation of the same interface whose target overlaps its own. A designation whose target is or can be a primitive type (`i64`, `String`, or a type parameter such as `T` in `impl<T> Ord for T`) is a compile-time error, so operators and methods on primitives always use the kernel implementations; select such an implementation per call instead (`sort(numbers) using Desc`). An inner designation hides an outer one it overlaps. Two overlapping designations in one region are resolved by specificity (§10.2.5); a tie is a compile-time error.
+-   **Effect:** In that region each designated implementation is an implicit implementation: it takes part in §10.2.5 selection (method calls, operators, generic bounds, upcasts), and it hides every unnamed implementation of the same interface whose target overlaps its own. This includes the kernel implementations for primitives: under `using Desc`, `3 < 5` is `false` and `3.cmp(5)` is `Greater`, because operators and methods use the same selected implementation. An inner designation hides an outer one it overlaps. Two overlapping designations in one region are resolved by specificity (§10.2.5); a tie is a compile-time error.
 -   **Local only:** A designation is not exported, re-exported or imported. It adds no name and renames nothing: the implementation must already be in scope under its own name (or be package-qualified), and selective import with renaming (`import pkg.{ImplName::Alias}`, §13.4) remains the only way to rename it.
 -   Values built in the region carry its implementations out of it (§10.3.4, §10.3.6), and implementation bodies written in the region (including derived ones, §10.2.6) use it for their fields.
 -   A per-call `using` clause overrides a designation for that call's bounds.
--   Literal patterns (`case "a"`) compare intrinsically; a designation does not change them.
+-   A literal pattern (`case "a"`, `case 3`) matches when the subject equals the literal under the `PartialEq` implementation in scope, exactly as `subject == literal` there would; with the kernel implementations this is exact equality.
 
 #### 10.3.6. Implementations Captured by Values
 
@@ -5797,7 +5797,7 @@ fn make_default<T: Default>() -> T { T.default() }
 ```
 
 Built-in implementations:
-- Primitives (`bool`, all integer widths, `char`, `String`) ship with implicit implementations of `Display`, `Clone`, `Default`, `Eq`/`Ord`, and `Hash` provided by the kernel library (`able.kernel`). These are always in scope and user code cannot declare another unnamed implementation for the same pair. Named implementations for primitives are allowed (`CaseInsensitive = impl Eq for String`); they are used by explicit calls and per-call `using` clauses, never by operators or `using` declarations (§6.3.3, §10.3.5).
+- Primitives (`bool`, all integer widths, `char`, `String`) ship with implicit implementations of `Display`, `Clone`, `Default`, `Eq`/`Ord`, and `Hash` provided by the kernel library (`able.kernel`). These are always in scope and user code cannot declare another unnamed implementation for the same pair. Named implementations for primitives are allowed (`CaseInsensitive = impl Eq for String`); they are used by explicit calls, `using` clauses and `using` declarations, operators included (§6.3.3, §10.3.5).
 - Every integer and float type also ships with the operator and `Numeric` implementations listed in §14.1.4, under the same rules.
 - `nil` ships with an implicit `Clone` implementation only; cloning `nil` returns `nil`. It does not implement `Display`, `Default`, ordering, or `Hash` (a derived union `Hash` hashes a `nil` member as one fixed value, §10.2.6); `x == nil` is a member comparison (§14.1.5), and a union containing `nil` compares by the union rule there.
 - Floats (`f32`, `f64`) ship with implicit `Display`, `Clone`, `Default`, `PartialEq`, and `PartialOrd` implementations, plus the operator and `Numeric` implementations of §14.1.4. They do **not** implement `Eq`, `Ord`, or `Hash`. Use wrapper types (e.g., `NotNaN`, `FloatKey`) when hash-based containers or total ordering are required.
