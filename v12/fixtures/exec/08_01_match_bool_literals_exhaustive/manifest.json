@@ -1,0 +1,7 @@
+{
+  "description": "true and false literal patterns together cover bool, alone and inside ?bool and bool | String",
+  "expect": {
+    "stdout": ["yes", "no", "unknown", "yes", "no", "text x", "off"],
+    "exit": 0
+  }
+}

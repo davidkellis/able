@@ -14,6 +14,7 @@ func (c *Checker) checkMatchExpression(env *Environment, expr *ast.MatchExpressi
 	branchTypes := make([]Type, 0, len(expr.Clauses))
 	branches := make([]ast.Expression, 0, len(expr.Clauses))
 	remaining, knownAlternatives := c.patternCoverageComponents(subjectType)
+	var bools boolLiteralCoverage
 	reach := c.newClauseReachability(subjectType)
 	clauseProblems := false
 	for _, clause := range expr.Clauses {
@@ -55,9 +56,10 @@ func (c *Checker) checkMatchExpression(env *Environment, expr *ast.MatchExpressi
 		branchTypes = append(branchTypes, bodyType)
 		branches = append(branches, clause.Body)
 		if knownAlternatives && clause.Guard == nil {
+			bools.note(clause.Pattern)
 			uncovered := make([]Type, 0, len(remaining))
 			for _, alternative := range remaining {
-				if !c.patternIrrefutableForType(env, clause.Pattern, alternative) {
+				if !c.clauseCovers(env, &bools, clause.Pattern, alternative) {
 					uncovered = append(uncovered, alternative)
 				}
 			}

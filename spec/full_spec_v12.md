@@ -3149,7 +3149,8 @@ SubjectExpression match? { ... }  ## same clauses; need not be exhaustive
     binding identifier covers the complete remaining domain. A typed binding
     (`case value: T`) and typed discard (`case _: T`) cover the same semantic
     subset. Closed unions are covered component by component after semantic
-    normalization.
+    normalization. The literal patterns `true` and `false` together cover
+    `bool` (also as a member of a union, e.g. `?bool` with `nil`).
     *   Open sets: An existential/interface type (for example `Error`) is an
         open component. It is covered only by an unguarded universal pattern
         or an unguarded typed pattern whose annotation contains that whole

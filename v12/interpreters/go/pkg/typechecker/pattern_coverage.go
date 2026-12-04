@@ -42,15 +42,17 @@ func (c *Checker) recordPatternCoverage(env *Environment, node ast.Node, subject
 		return
 	}
 	covered := make([]bool, len(components))
+	var bools boolLiteralCoverage
 	for _, clause := range clauses {
 		if clause == nil || clause.Guard != nil || clause.Pattern == nil {
 			continue
 		}
+		bools.note(clause.Pattern)
 		for idx, component := range components {
 			if covered[idx] {
 				continue
 			}
-			if c.patternIrrefutableForType(env, clause.Pattern, component) {
+			if c.clauseCovers(env, &bools, clause.Pattern, component) {
 				covered[idx] = true
 			}
 		}

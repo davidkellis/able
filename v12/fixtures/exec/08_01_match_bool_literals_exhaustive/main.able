@@ -1,0 +1,26 @@
+package exec_08_01_match_bool_literals_exhaustive
+
+## Spec 8.1.2: the literal patterns `true` and `false` together cover `bool`,
+## also as a member of a union such as `?bool` with `nil`.
+
+fn word(b: bool) -> String {
+  b match { case true => "yes", case false => "no" }
+}
+
+fn tri(b: ?bool) -> String {
+  b match { case nil => "unknown", case false => "no", case true => "yes" }
+}
+
+fn describe(v: bool | String) -> String {
+  v match { case s: String => `text ${s}`, case true => "on", case false => "off" }
+}
+
+fn main() -> void {
+  print(word(true))
+  print(word(false))
+  print(tri(nil))
+  print(tri(true))
+  print(tri(false))
+  print(describe("x"))
+  print(describe(false))
+}

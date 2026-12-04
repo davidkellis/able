@@ -18,6 +18,7 @@ type clauseReachability struct {
 	components []Type // the subject's components, nil when not known
 	remaining  []Type // components no earlier unguarded clause covers
 	universal  bool   // an earlier unguarded clause matches every value
+	bools      boolLiteralCoverage
 	subject    Type
 }
 
@@ -66,9 +67,10 @@ func (c *Checker) checkClauseReachability(env *Environment, r *clauseReachabilit
 		return diags
 	}
 	if r.components != nil {
+		r.bools.note(clause.Pattern)
 		uncovered := r.remaining[:0:0]
 		for _, component := range r.remaining {
-			if !c.patternIrrefutableForType(env, clause.Pattern, component) {
+			if !c.clauseCovers(env, &r.bools, clause.Pattern, component) {
 				uncovered = append(uncovered, component)
 			}
 		}
