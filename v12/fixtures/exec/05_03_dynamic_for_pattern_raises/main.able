@@ -2,7 +2,7 @@ package exec_05_03_dynamic_for_pattern_raises
 
 ## Spec 6.10: in dynamic code an element that fails an unconditional `for`
 ## pattern raises MatchError; earlier elements have already run the body.
-## Only the typed message is pinned: destructuring details differ by runtime.
+## The message is the one a failed declaration of the same pattern reports.
 
 import able.core.errors.{MatchError}
 
@@ -15,14 +15,14 @@ fn arrays() -> void {
   do {
     for [a, b] in [[1, 2], [3]] { print(a + b) }
     print(\"unreachable\")
-  } rescue { case _: MatchError => print(\"array: MatchError\") }
+  } rescue { case e: MatchError => print(`array: ${e}`) }
 }
 fn structs() -> void {
   items: Array (Point | Other) := [Point { x: 1, y: 2 }, Other { x: 3 }]
   do {
     for Point { x, y } in items { print(x * y) }
     print(\"unreachable\")
-  } rescue { case _: MatchError => print(\"struct: MatchError\") }
+  } rescue { case e: MatchError => print(`struct: ${e}`) }
 }
 fn typed() -> void {
   values: Array (i32 | String) := [4, \"five\"]
@@ -39,7 +39,7 @@ fn iterated() -> void {
   do {
     for [a, b] in pairs { print(a - b) }
     print(\"unreachable\")
-  } rescue { case _: MatchError => print(\"iterator: MatchError\") }
+  } rescue { case e: MatchError => print(`iterator: ${e}`) }
 }
 fn passing() -> void {
   for [a, b] in [[5, 6], [7, 8]] { print(a * b) }

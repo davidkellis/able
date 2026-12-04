@@ -49,13 +49,13 @@ func (i *Interpreter) assignmentUnionValue(target ast.TypeExpression, value runt
 	for _, member := range members {
 		if _, matched := i.matchTypedPatternValueInEnv(member, value, env); matched {
 			if selected != nil {
-				return nil, true, patternMismatchError{message: fmt.Sprintf("Ambiguous assignment conversion to %s", typeExpressionToString(target))}
+				return nil, true, patternMismatchError{message: fmt.Sprintf("Ambiguous assignment conversion to %s", ast.TypeLabel(target))}
 			}
 			selected = member
 		}
 	}
 	if selected == nil {
-		return nil, true, patternMismatchError{message: fmt.Sprintf("Typed pattern mismatch in assignment: expected %s, got %s", typeExpressionToString(target), typeExpressionToString(actual))}
+		return nil, true, patternMismatchError{message: fmt.Sprintf("Typed pattern mismatch in assignment: expected %s, got %s", ast.TypeLabel(target), ast.TypeLabel(actual))}
 	}
 	converted, err := i.assignmentTypedPatternValue(selected, value, env)
 	return converted, true, err

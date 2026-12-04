@@ -1,0 +1,30 @@
+{
+  "description": "Failed dynamic destructuring, typed writes and call boundaries raise MatchError with the same message on every runtime, naming types in Able syntax",
+  "expect": {
+    "stdout": [
+      "arr len decl: Pattern mismatch in assignment: expected Array with 2 elements, got Array i32",
+      "arr len assign: Pattern mismatch in assignment: expected Array with 2 elements, got Array i32",
+      "arr rest: Pattern mismatch in assignment: expected Array with at least 2 elements, got Array i32",
+      "arr nested: Pattern mismatch in assignment: expected Array with 2 elements, got Array (Array i32)",
+      "arr literal: Pattern mismatch in assignment: expected Array with 2 elements, got Array i32",
+      "arr of string: Pattern mismatch in assignment: expected Array with 2 elements, got Array String",
+      "non array: Pattern mismatch in assignment: expected Array with 2 elements, got i32",
+      "struct type: Pattern mismatch in assignment: expected Point {x, y}, got Other",
+      "struct non struct: Pattern mismatch in assignment: expected Point {x, y}, got String",
+      "struct assign: Pattern mismatch in assignment: expected Point {x, y}, got Other",
+      "struct missing field: Pattern mismatch in assignment: expected struct {x, y}, got Other",
+      "positional: Pattern mismatch in assignment: expected Pos with 2 positional fields, got Point",
+      "3",
+      "for arr: Pattern mismatch in assignment: expected Array with 2 elements, got Array i32",
+      "for struct: Pattern mismatch in assignment: expected Point {x, y}, got Other",
+      "typed decl: Typed pattern mismatch in assignment: expected i32, got String",
+      "typed array decl: Typed pattern mismatch in assignment: expected Array i32, got String",
+      "typed opt decl: Typed pattern mismatch in assignment: expected ?i32, got String",
+      "typed struct decl: Typed pattern mismatch in assignment: expected Point, got Other",
+      "typed arr from arr: Typed pattern mismatch in assignment: expected Array i32, got Array String",
+      "param: Parameter type mismatch for 'xs': expected Array i32, got String",
+      "return: Return type mismatch: expected ?i32, got String"
+    ],
+    "exit": 0
+  }
+}

@@ -27,9 +27,9 @@ func (i *Interpreter) assignmentTypedPatternValue(annotation ast.TypeExpression,
 	}
 	actual := value.Kind().String()
 	if actualExpr := i.typeExpressionFromValue(value); actualExpr != nil {
-		actual = typeExpressionToString(actualExpr)
+		actual = ast.TypeLabel(actualExpr)
 	}
-	return nil, patternMismatchError{message: fmt.Sprintf("Typed pattern mismatch in assignment: expected %s, got %s", typeExpressionToString(typeExpr), actual)}
+	return nil, patternMismatchError{message: fmt.Sprintf("Typed pattern mismatch in assignment: expected %s, got %s", ast.TypeLabel(typeExpr), actual)}
 }
 
 // Wildcards in runtime inference describe missing evidence. They cannot supply

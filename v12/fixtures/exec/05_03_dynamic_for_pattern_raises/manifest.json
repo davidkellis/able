@@ -3,13 +3,13 @@
   "expect": {
     "stdout": [
       "3",
-      "array: MatchError",
+      "array: Pattern mismatch in assignment: expected Array with 2 elements, got Array i32",
       "2",
-      "struct: MatchError",
+      "struct: Pattern mismatch in assignment: expected Point {x, y}, got Other",
       "4",
       "typed: Typed pattern mismatch in assignment: expected i32, got String",
       "8",
-      "iterator: MatchError",
+      "iterator: Pattern mismatch in assignment: expected Array with 2 elements, got Array i32",
       "30",
       "56"
     ],

@@ -159,7 +159,7 @@ func (vm *bytecodeVM) coerceCachedCanonicalProgramReturnValue(canonical ast.Type
 		if vm.interp.matchesType(canonical, val) || isResultVoidType(canonical) {
 			return runtime.VoidValue{}, nil
 		}
-		expected := typeExpressionToString(canonical)
+		expected := ast.TypeLabel(canonical)
 		err := vm.interp.returnTypeMismatch(expected, "void")
 		if instr != nil && instr.node != nil {
 			err = vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
@@ -180,10 +180,10 @@ func (vm *bytecodeVM) coerceCachedCanonicalProgramReturnValue(canonical ast.Type
 		}
 	}
 	if !vm.interp.matchesType(canonical, val) {
-		expected := typeExpressionToString(canonical)
+		expected := ast.TypeLabel(canonical)
 		actual := val.Kind().String()
 		if actualExpr := vm.interp.typeExpressionFromValue(val); actualExpr != nil {
-			actual = typeExpressionToString(actualExpr)
+			actual = ast.TypeLabel(actualExpr)
 		}
 		err := vm.interp.returnTypeMismatch(expected, actual)
 		if instr != nil && instr.node != nil {

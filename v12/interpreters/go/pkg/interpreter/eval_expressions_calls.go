@@ -73,7 +73,7 @@ func (i *Interpreter) coerceReturnValue(returnType ast.TypeExpression, value run
 		if i.matchesType(canonical, value) || isResultVoidType(canonical) {
 			return runtime.VoidValue{}, nil
 		}
-		expected := typeExpressionToString(canonical)
+		expected := ast.TypeLabel(canonical)
 		return nil, i.returnTypeMismatch(expected, "void")
 	}
 	if simple, ok := canonical.(*ast.SimpleTypeExpression); ok && simple != nil && simple.Name != nil {
@@ -90,10 +90,10 @@ func (i *Interpreter) coerceReturnValue(returnType ast.TypeExpression, value run
 		}
 	}
 	if !i.matchesType(canonical, value) {
-		expected := typeExpressionToString(canonical)
+		expected := ast.TypeLabel(canonical)
 		actual := value.Kind().String()
 		if actualExpr := i.typeExpressionFromValue(value); actualExpr != nil {
-			actual = typeExpressionToString(actualExpr)
+			actual = ast.TypeLabel(actualExpr)
 		}
 		return nil, i.returnTypeMismatch(expected, actual)
 	}

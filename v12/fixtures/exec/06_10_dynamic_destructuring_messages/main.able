@@ -1,0 +1,62 @@
+package exec_06_10_dynamic_destructuring_messages
+
+## Spec 6.10: failed destructuring and typed writes in dynamic code raise
+## MatchError. Every runtime reports the same message: the whole pattern's
+## shape and the value's type for destructuring (declaration, assignment and
+## `for`), the annotation and the value's type for typed writes and dynamic
+## call boundaries, naming types in Able syntax.
+
+fn main() -> !void {
+  p := dyn.def_package("dynamic.destructuring.messages")!
+  p.def("struct Point { x: i32, y: i32 }
+struct Other { x: i32 }
+struct Pos { i32, i32 }
+fn takes(xs: Array i32) -> i64 { xs.len() }
+fn gives() -> ?i32 { v: i32 | String := \"s\"; v }
+fn c0() -> void { [a, b] := [1, 2, 3]; print(a + b) }
+fn c1() -> void { a := 0; b := 0; [a, b] = [1]; print(a + b) }
+fn c2() -> void { [a, b, ...rest] := [1]; print(a) }
+fn c3() -> void { [a, [b, c]] := [[1], [2]]; print(b) }
+fn c4() -> void { [1, b] := [2, 3]; print(b) }
+fn c5() -> void { s: Array String := [\"a\"]; [a, b] := s; print(a) }
+fn c6() -> void { v := 3; [a, b] := v; print(a) }
+fn c7() -> void { v := Other { x: 1 }; Point { x, y } := v; print(x) }
+fn c8() -> void { v := \"s\"; Point { x, y } := v; print(x) }
+fn c9() -> void { x := 0; y := 0; v := Other { x: 1 }; Point { x, y } = v; print(x) }
+fn c10() -> void { v := Other { x: 1 }; { x, y } := v; print(x) }
+fn c11() -> void { v := Point { x: 1, y: 2 }; Pos { a, b } := v; print(a) }
+fn c12() -> void { for [a, b] in [[1, 2], [3]] { print(a + b) } }
+fn c13() -> void { items: Array (Point | Other) := [Other { x: 3 }]; for Point { x, y } in items { print(x) } }
+fn c14() -> void { v: i32 | String := \"s\"; n: i32 := v; print(n) }
+fn c15() -> void { v: Array i32 | String := \"s\"; n: Array i32 := v; print(n) }
+fn c16() -> void { v: ?i32 | String := \"s\"; n: ?i32 := v; print(n) }
+fn c17() -> void { v: Point | Other := Other { x: 1 }; n: Point := v; print(n.x) }
+fn c18() -> void { v: Array i32 | Array String := [\"s\"]; n: Array i32 := v; print(n) }
+fn c19() -> void { takes(\"s\") }
+fn c20() -> void { gives() }
+fn run() -> void {
+  do { c0() } rescue { case e: Error => print(`arr len decl: ${e.message()}`) }
+  do { c1() } rescue { case e: Error => print(`arr len assign: ${e.message()}`) }
+  do { c2() } rescue { case e: Error => print(`arr rest: ${e.message()}`) }
+  do { c3() } rescue { case e: Error => print(`arr nested: ${e.message()}`) }
+  do { c4() } rescue { case e: Error => print(`arr literal: ${e.message()}`) }
+  do { c5() } rescue { case e: Error => print(`arr of string: ${e.message()}`) }
+  do { c6() } rescue { case e: Error => print(`non array: ${e.message()}`) }
+  do { c7() } rescue { case e: Error => print(`struct type: ${e.message()}`) }
+  do { c8() } rescue { case e: Error => print(`struct non struct: ${e.message()}`) }
+  do { c9() } rescue { case e: Error => print(`struct assign: ${e.message()}`) }
+  do { c10() } rescue { case e: Error => print(`struct missing field: ${e.message()}`) }
+  do { c11() } rescue { case e: Error => print(`positional: ${e.message()}`) }
+  do { c12() } rescue { case e: Error => print(`for arr: ${e.message()}`) }
+  do { c13() } rescue { case e: Error => print(`for struct: ${e.message()}`) }
+  do { c14() } rescue { case e: Error => print(`typed decl: ${e.message()}`) }
+  do { c15() } rescue { case e: Error => print(`typed array decl: ${e.message()}`) }
+  do { c16() } rescue { case e: Error => print(`typed opt decl: ${e.message()}`) }
+  do { c17() } rescue { case e: Error => print(`typed struct decl: ${e.message()}`) }
+  do { c18() } rescue { case e: Error => print(`typed arr from arr: ${e.message()}`) }
+  do { c19() } rescue { case e: Error => print(`param: ${e.message()}`) }
+  do { c20() } rescue { case e: Error => print(`return: ${e.message()}`) }
+}")!
+  p.eval("run()")!
+  void
+}

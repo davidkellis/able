@@ -178,7 +178,7 @@ func (i *Interpreter) dynamicArgument(fn *runtime.FunctionValue, idx int, paramT
 	}
 	converted, err := i.assignmentTypedPatternValue(resolved, value, env)
 	if _, mismatch := asPatternMismatch(err); mismatch {
-		return nil, i.callTypeMismatch(fmt.Sprintf("Parameter type mismatch for '%s': expected %s, got %s", name, typeExpressionToString(resolved), i.runtimeTypeLabel(value)))
+		return nil, i.callTypeMismatch(fmt.Sprintf("Parameter type mismatch for '%s': expected %s, got %s", name, ast.TypeLabel(resolved), i.runtimeTypeLabel(value)))
 	}
 	return i.boundaryValue(resolved, value, converted), err
 }
@@ -221,7 +221,7 @@ func (i *Interpreter) dynamicReturnValue(fn *runtime.FunctionValue, returnType a
 	value = bytecodeMaterializeRawValue(bytecodeSlotReadValue(value))
 	converted, err := i.assignmentTypedPatternValue(resolved, value, env)
 	if _, mismatch := asPatternMismatch(err); mismatch {
-		return nil, i.returnTypeMismatch(typeExpressionToString(resolved), i.runtimeTypeLabel(value))
+		return nil, i.returnTypeMismatch(ast.TypeLabel(resolved), i.runtimeTypeLabel(value))
 	}
 	return i.boundaryValue(resolved, value, converted), err
 }
@@ -231,7 +231,7 @@ func (i *Interpreter) runtimeTypeLabel(value runtime.Value) string {
 		return "void"
 	}
 	if expr := i.typeExpressionFromValue(value); expr != nil {
-		return typeExpressionToString(expr)
+		return ast.TypeLabel(expr)
 	}
 	return describeRuntimeValue(value)
 }

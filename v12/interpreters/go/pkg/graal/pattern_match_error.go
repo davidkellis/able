@@ -13,7 +13,7 @@ func patternTypeLabel(typ valType) string {
 		return typ.integerName()
 	case kindArray:
 		if typ.elem != nil {
-			return "Array " + patternTypeLabel(*typ.elem)
+			return "Array " + patternLabelOperand(patternTypeLabel(*typ.elem), " ")
 		}
 		return "Array"
 	case kindStruct:
@@ -25,9 +25,9 @@ func patternTypeLabel(typ valType) string {
 			return iface.name
 		}
 	case kindOption:
-		return "?" + patternTypeLabel(*typ.elem)
+		return "?" + patternLabelOperand(patternTypeLabel(*typ.elem), " | ")
 	case kindResult:
-		return "!" + patternTypeLabel(*typ.elem)
+		return "!" + patternLabelOperand(patternTypeLabel(*typ.elem), " | ")
 	case kindUnion:
 		var names []string
 		for _, member := range patternAlternatives(typ) {
@@ -36,6 +36,15 @@ func patternTypeLabel(typ valType) string {
 		return strings.Join(names, " | ")
 	}
 	return variantKey(typ)
+}
+
+// patternLabelOperand parenthesizes a nested label as ast.TypeLabel does
+// (`Array (i32 | String)`), so Go and JVM messages name types alike.
+func patternLabelOperand(label, separator string) string {
+	if strings.Contains(label, separator) {
+		return "(" + label + ")"
+	}
+	return label
 }
 
 func (g *gen) emitPatternMatchError(expected string, subject binding) error {

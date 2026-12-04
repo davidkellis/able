@@ -80,9 +80,9 @@ func (i *Interpreter) assignPatternExpression(pattern ast.Pattern, value runtime
 	return value, nil
 }
 
-// describePatternMismatch adds the pattern's shape and the value's type to a
-// destructuring mismatch, as reported by a failed declaration or loop pattern.
-// Other errors are returned unchanged.
+// describePatternMismatch reports a failed destructuring declaration,
+// assignment or loop pattern by the whole pattern's shape and the value's
+// type, as every runtime does. Other errors are returned unchanged.
 func (i *Interpreter) describePatternMismatch(err error, pattern ast.Pattern, value runtime.Value) error {
 	message, mismatch := asPatternMismatch(err)
 	if !mismatch {
@@ -90,8 +90,8 @@ func (i *Interpreter) describePatternMismatch(err error, pattern ast.Pattern, va
 	}
 	switch p := pattern.(type) {
 	case *ast.StructPattern, *ast.ArrayPattern, *ast.LiteralPattern:
-		actual := i.typeDescForValue(bytecodeMaterializeRawValue(bytecodeSlotReadValue(value)))
-		message = fmt.Sprintf("%s: expected %s, got %s", message, ast.PatternShape(p), actual)
+		actual := i.runtimeTypeLabel(bytecodeMaterializeRawValue(bytecodeSlotReadValue(value)))
+		message = fmt.Sprintf("Pattern mismatch in assignment: expected %s, got %s", ast.PatternShape(p), actual)
 	}
 	return patternMismatchError{message: message}
 }
