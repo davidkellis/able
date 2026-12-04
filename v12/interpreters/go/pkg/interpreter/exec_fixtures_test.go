@@ -15,10 +15,7 @@ import (
 
 func TestExecFixtures(t *testing.T) {
 	execMode := resolveTestExecMode(t)
-	root := filepath.Join(repositoryRoot(), "v12", "fixtures", "exec")
-	if _, err := os.Stat(root); os.IsNotExist(err) {
-		root = filepath.Join("..", "..", "fixtures", "exec")
-	}
+	root := requireFixturesDir(t, "exec")
 	dirs := collectExecFixtures(t, root)
 	for _, dir := range dirs {
 		dir := dir
@@ -114,38 +111,6 @@ func TestBuildExecSearchPathsSourceRootOnlyExcludesWorkingDirectoryPackage(t *te
 	if _, err := loader.Load(entryPath); err != nil {
 		t.Fatalf("load explicit entry with duplicate data package: %v", err)
 	}
-}
-
-func collectExecFixtures(t *testing.T, root string) []string {
-	t.Helper()
-	if root == "" {
-		return nil
-	}
-	var dirs []string
-	var walk func(string)
-	walk = func(current string) {
-		entries, err := os.ReadDir(current)
-		if err != nil {
-			return
-		}
-		hasManifest := false
-		for _, entry := range entries {
-			if entry.Type().IsRegular() && entry.Name() == "manifest.json" {
-				hasManifest = true
-				break
-			}
-		}
-		if hasManifest {
-			dirs = append(dirs, current)
-		}
-		for _, entry := range entries {
-			if entry.IsDir() {
-				walk(filepath.Join(current, entry.Name()))
-			}
-		}
-	}
-	walk(root)
-	return selectExecFixtureBatch(t, dirs)
 }
 
 func selectExecFixtureBatch(t *testing.T, dirs []string) []string {

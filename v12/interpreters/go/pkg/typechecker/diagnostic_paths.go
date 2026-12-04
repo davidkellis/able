@@ -1,16 +1,10 @@
 package typechecker
 
 import (
-	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
-	"sync"
-)
 
-var (
-	diagRootOnce sync.Once
-	diagRootPath string
+	"able/interpreter-go/internal/reporoot"
 )
 
 func normalizeDiagnosticPath(raw string) string {
@@ -51,25 +45,5 @@ func normalizeDiagnosticPath(raw string) string {
 }
 
 func diagnosticRoot() string {
-	diagRootOnce.Do(func() {
-		start := ""
-		if _, file, _, ok := runtime.Caller(0); ok {
-			start = filepath.Dir(file)
-		} else if wd, err := os.Getwd(); err == nil {
-			start = wd
-		}
-		dir := start
-		for i := 0; i < 12 && dir != "" && dir != string(filepath.Separator); i++ {
-			if info, err := os.Stat(filepath.Join(dir, ".git")); err == nil && info.IsDir() {
-				diagRootPath = dir
-				return
-			}
-			parent := filepath.Dir(dir)
-			if parent == dir {
-				break
-			}
-			dir = parent
-		}
-	})
-	return diagRootPath
+	return reporoot.Path()
 }

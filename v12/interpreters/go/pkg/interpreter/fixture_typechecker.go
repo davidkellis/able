@@ -6,11 +6,10 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
-	"sync"
 	"testing"
 
+	"able/interpreter-go/internal/reporoot"
 	"able/interpreter-go/pkg/typechecker"
 )
 
@@ -92,12 +91,6 @@ func formatSourceHint(hint typechecker.SourceHint) string {
 	}
 }
 
-var (
-	repoRootOnce sync.Once
-	repoRootPath string
-	repoRootErr  error
-)
-
 func normalizeSourcePath(raw string) string {
 	if raw == "" {
 		return ""
@@ -138,33 +131,7 @@ func normalizeSourcePath(raw string) string {
 }
 
 func repositoryRoot() string {
-	repoRootOnce.Do(func() {
-		start := ""
-		if _, file, _, ok := runtime.Caller(0); ok {
-			start = filepath.Dir(file)
-		} else if wd, err := os.Getwd(); err == nil {
-			start = wd
-		}
-		dir := start
-		for i := 0; i < 10 && dir != "" && dir != string(filepath.Separator); i++ {
-			if info, err := os.Stat(filepath.Join(dir, ".git")); err == nil && info.IsDir() {
-				repoRootPath = dir
-				return
-			}
-			parent := filepath.Dir(dir)
-			if parent == dir {
-				break
-			}
-			dir = parent
-		}
-		if repoRootPath == "" {
-			repoRootErr = fmt.Errorf("repository root not found from %s", start)
-		}
-	})
-	if repoRootErr != nil {
-		return ""
-	}
-	return repoRootPath
+	return reporoot.Path()
 }
 
 func checkFixtureTypecheckDiagnostics(t *testing.T, mode fixtureTypecheckMode, expected []string, diags []ModuleDiagnostic, skipTS bool) []string {

@@ -12,6 +12,7 @@ import (
 	"sort"
 	"strings"
 
+	"able/interpreter-go/internal/reporoot"
 	"able/interpreter-go/pkg/interpreter"
 	"able/interpreter-go/pkg/runtime"
 	"able/interpreter-go/pkg/stdlibpath"
@@ -411,16 +412,8 @@ func repositoryRoot() string {
 }
 
 func repositoryRootFrom(start string) string {
-	dir := start
-	for i := 0; i < 12 && dir != "" && dir != string(filepath.Separator); i++ {
-		if info, err := os.Stat(filepath.Join(dir, ".git")); err == nil && info.IsDir() {
-			return dir
-		}
-		parent := filepath.Dir(dir)
-		if parent == dir {
-			break
-		}
-		dir = parent
+	if root := reporoot.From(start); root != "" {
+		return root
 	}
 	if start == "" {
 		return ""

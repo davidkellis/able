@@ -14,10 +14,7 @@ var serialOnlyConcurrencyFixtures = map[string]struct{}{
 }
 
 func TestFixtureParityStringLiteral(t *testing.T) {
-	root := filepath.Join(repositoryRoot(), "v12", "fixtures", "ast")
-	if _, err := os.Stat(root); os.IsNotExist(err) {
-		root = filepath.Join("..", "..", "fixtures", "ast")
-	}
+	root := requireFixturesDir(t, "ast")
 	entries, err := os.ReadDir(root)
 	if err != nil {
 		t.Fatalf("reading fixtures: %v", err)
@@ -25,12 +22,14 @@ func TestFixtureParityStringLiteral(t *testing.T) {
 
 	t.Setenv(fixtureTypecheckEnv, "warn")
 
+	found := 0
 	for _, entry := range entries {
 		if !entry.IsDir() {
 			continue
 		}
 		fixtureDir := filepath.Join(root, entry.Name())
 		walkFixtures(t, fixtureDir, func(dir string) {
+			found++
 			rel, err := filepath.Rel(root, dir)
 			if err != nil {
 				t.Fatalf("computing relative path for %s: %v", dir, err)
@@ -60,6 +59,9 @@ func TestFixtureParityStringLiteral(t *testing.T) {
 				runFixtureWithExecutor(t, dir, rel, nil)
 			})
 		})
+	}
+	if found == 0 {
+		t.Fatalf("no AST fixtures (module.json) found under %s", root)
 	}
 }
 

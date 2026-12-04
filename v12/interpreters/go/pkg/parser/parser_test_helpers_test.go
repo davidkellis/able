@@ -88,6 +88,9 @@ func collectFixtureCases(t *testing.T, category string) []fixtureCase {
 		name := filepath.Join(category, entry.Name())
 		cases = append(cases, fixtureCase{name: name})
 	}
+	if len(cases) == 0 {
+		t.Fatalf("no %s fixtures found under %s", category, root)
+	}
 	sort.Slice(cases, func(i, j int) bool {
 		return cases[i].name < cases[j].name
 	})

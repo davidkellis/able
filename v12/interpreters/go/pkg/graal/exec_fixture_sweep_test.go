@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -12,6 +13,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"able/interpreter-go/internal/reporoot"
 )
 
 // TestGraalExecFixtureSweep compiles and runs every shared exec fixture with the
@@ -33,15 +36,31 @@ func TestGraalExecFixtureSweep(t *testing.T) {
 		t.Skip("set ABLEGRAAL to a built ablegraal binary")
 	}
 	java := graalJava(t)
-	root, err := filepath.Abs(filepath.Join("..", "..", "..", "..", "fixtures", "exec"))
+	if reporoot.Path() == "" {
+		t.Fatal("repository root not found")
+	}
+	root := filepath.Join(reporoot.Path(), "v12", "fixtures", "exec")
+	dirs, err := graalSweepFixtures(root, os.Getenv("ABLE_GRAAL_FIXTURE_FILTER"))
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Logf("running %d exec fixtures from %s", len(dirs), root)
+	for _, dir := range dirs {
+		t.Run(filepath.Base(dir), func(t *testing.T) {
+			runGraalExecFixture(t, compiler, java, dir)
+		})
+	}
+}
+
+// graalSweepFixtures lists the exec fixture directories under root whose
+// names contain filter. Finding none is an error, so a misplaced root or a
+// mistyped filter cannot make the sweep pass vacuously.
+func graalSweepFixtures(root, filter string) ([]string, error) {
 	entries, err := os.ReadDir(root)
 	if err != nil {
-		t.Fatal(err)
+		return nil, err
 	}
-	filter := os.Getenv("ABLE_GRAAL_FIXTURE_FILTER")
+	var dirs []string
 	for _, entry := range entries {
 		if !entry.IsDir() || filter != "" && !strings.Contains(entry.Name(), filter) {
 			continue
@@ -50,9 +69,36 @@ func TestGraalExecFixtureSweep(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(dir, "manifest.json")); err != nil {
 			continue
 		}
-		t.Run(entry.Name(), func(t *testing.T) {
-			runGraalExecFixture(t, compiler, java, dir)
-		})
+		dirs = append(dirs, dir)
+	}
+	if len(dirs) == 0 {
+		if filter != "" {
+			return nil, fmt.Errorf("no exec fixtures under %s match ABLE_GRAAL_FIXTURE_FILTER=%q", root, filter)
+		}
+		return nil, fmt.Errorf("no exec fixtures (manifest.json) found under %s", root)
+	}
+	return dirs, nil
+}
+
+func TestGraalSweepFixturesFailsWhenEmpty(t *testing.T) {
+	empty := t.TempDir()
+	if err := os.Mkdir(filepath.Join(empty, "no_manifest"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := graalSweepFixtures(empty, ""); err == nil {
+		t.Fatal("empty fixture root: expected an error")
+	}
+	if _, err := graalSweepFixtures(filepath.Join(empty, "missing"), ""); err == nil {
+		t.Fatal("missing fixture root: expected an error")
+	}
+	root := filepath.Join(reporoot.Path(), "v12", "fixtures", "exec")
+	dirs, err := graalSweepFixtures(root, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("discovered %d exec fixtures", len(dirs))
+	if _, err := graalSweepFixtures(root, "no-fixture-has-this-name"); err == nil {
+		t.Fatal("unmatched filter: expected an error")
 	}
 }
 

@@ -5,12 +5,10 @@ package interpreter
 import (
 	"errors"
 	"fmt"
-	"os"
 	"path/filepath"
-	goruntime "runtime"
 	"strings"
-	"sync"
 
+	"able/interpreter-go/internal/reporoot"
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/runtime"
@@ -346,11 +344,6 @@ func runtimeLocationsEqual(left, right driver.DiagnosticLocation) bool {
 	return left.Path == right.Path && left.Line == right.Line && left.Column == right.Column
 }
 
-var (
-	runtimeDiagRootOnce sync.Once
-	runtimeDiagRootPath string
-)
-
 func normalizeRuntimePath(raw string) string {
 	if raw == "" {
 		return ""
@@ -371,25 +364,5 @@ func normalizeRuntimePath(raw string) string {
 }
 
 func runtimeDiagnosticRoot() string {
-	runtimeDiagRootOnce.Do(func() {
-		start := ""
-		if _, file, _, ok := goruntime.Caller(0); ok {
-			start = filepath.Dir(file)
-		} else if wd, err := os.Getwd(); err == nil {
-			start = wd
-		}
-		dir := start
-		for i := 0; i < 12 && dir != "" && dir != string(filepath.Separator); i++ {
-			if info, err := os.Stat(filepath.Join(dir, ".git")); err == nil && info.IsDir() {
-				runtimeDiagRootPath = dir
-				return
-			}
-			parent := filepath.Dir(dir)
-			if parent == dir {
-				break
-			}
-			dir = parent
-		}
-	})
-	return runtimeDiagRootPath
+	return reporoot.Path()
 }

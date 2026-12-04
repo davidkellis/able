@@ -1,7 +1,6 @@
 package interpreter
 
 import (
-	"os"
 	"path/filepath"
 	"reflect"
 	"testing"
@@ -21,10 +20,7 @@ type execFixtureParityRun struct {
 }
 
 func TestExecFixtureParity(t *testing.T) {
-	root := filepath.Join(repositoryRoot(), "v12", "fixtures", "exec")
-	if _, err := os.Stat(root); os.IsNotExist(err) {
-		root = filepath.Join("..", "..", "fixtures", "exec")
-	}
+	root := requireFixturesDir(t, "exec")
 	dirs := collectExecFixtures(t, root)
 	for _, dir := range dirs {
 		dir := dir
