@@ -37,6 +37,11 @@ func (vm *bytecodeVM) execPrepareFieldCall(instr bytecodeInstruction) error {
 					vm.ip++
 					return nil
 				}
+				if method, ok := vm.interp.ambientErrorMethod(instance, instr.name); ok {
+					vm.replaceTop1Unchecked(&bytecodePreparedFieldCall{callee: method})
+					vm.ip++
+					return nil
+				}
 			}
 			vm.replaceTop1Unchecked(&bytecodePreparedFieldCall{callee: selected})
 			vm.ip++

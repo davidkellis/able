@@ -628,6 +628,10 @@ func (i *Interpreter) assignPattern(
 }
 
 func (i *Interpreter) errorValueToStructInstance(err runtime.ErrorValue) *runtime.StructInstanceValue {
+	// A raised struct (user errors, standard errors) is the value patterns see.
+	if inst, ok := err.Payload["value"].(*runtime.StructInstanceValue); ok && inst != nil && inst.Definition != nil {
+		return inst
+	}
 	fields := make(map[string]runtime.Value)
 	if err.Payload != nil {
 		for k, v := range err.Payload {

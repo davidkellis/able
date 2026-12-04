@@ -18,6 +18,8 @@ func (i *Interpreter) fixturePrintText(value runtime.Value) string {
 		return "<function>"
 	case runtime.CharValue:
 		return string(v.Val)
+	case runtime.ErrorValue:
+		return v.Message
 	case runtime.StructDefinitionValue:
 		if v.Node != nil && v.Node.Kind == ast.StructKindSingleton {
 			return valueToString(v)

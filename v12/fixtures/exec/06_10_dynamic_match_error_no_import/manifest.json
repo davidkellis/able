@@ -1,0 +1,23 @@
+{
+  "description": "MatchError raised in dynamic code is a full Error with or without an able.core.errors import, like the other standard errors",
+  "expect": {
+    "stdout": [
+      "typed: Typed pattern mismatch in assignment: expected i64, got String | Typed pattern mismatch in assignment: expected i64, got String",
+      "Typed pattern mismatch in assignment: expected i64, got String",
+      "match: Non-exhaustive match | Non-exhaustive match",
+      "Non-exhaustive match",
+      "unwrap: unwrapped nil | unwrapped nil",
+      "unwrapped nil",
+      "div: division by zero | division by zero",
+      "division by zero",
+      "index: index 5 out of bounds for length 1 | index 5 out of bounds for length 1",
+      "index 5 out of bounds for length 1",
+      "named: Typed pattern mismatch in assignment: expected i32, got String",
+      "Typed pattern mismatch in assignment: expected i32, got String",
+      "fields: Non-exhaustive match",
+      "built: built | built",
+      "host: Non-exhaustive match | Non-exhaustive match"
+    ],
+    "exit": 0
+  }
+}

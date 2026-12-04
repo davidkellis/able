@@ -505,6 +505,9 @@ func (i *Interpreter) lookupImportSymbol(pkgName, symbol string) (runtime.Value,
 			return val, nil
 		}
 	}
+	if val, ok := i.standardErrorStandIn(pkgName, symbol); ok {
+		return val, nil
+	}
 	if pkgName != "" {
 		return nil, fmt.Errorf("Import error: symbol '%s' from '%s' not found in globals", symbol, pkgName)
 	}

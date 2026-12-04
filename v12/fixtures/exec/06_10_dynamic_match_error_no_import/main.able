@@ -1,0 +1,49 @@
+package exec_06_10_dynamic_match_error_no_import
+
+## Spec 6.10: a MatchError raised in dynamic code is a full Error whether or
+## not anything imports able.core.errors: message() returns its message, print
+## and interpolation show it, and `case e: Error` catches it, as for the other
+## standard errors. Dynamic code that imports MatchError catches it by name.
+
+fn main() -> !void {
+  p := dyn.def_package("dynamic.match.error.no.import")!
+  p.def("fn report(label: String, e: Error) -> void {
+  print(`${label}: ${e.message()} | ${e}`)
+  print(e)
+}
+fn classify(n: i64) -> String {
+  n match { case 1 => \"one\" }
+}
+fn run() -> void {
+  do { count: i64 := \"three\"; print(count) } rescue { case e: Error => report(\"typed\", e) }
+  do { classify(2) } rescue { case e: Error => report(\"match\", e) }
+  do { x: ?i32 := nil; y := x!!; print(y) } rescue { case e: Error => report(\"unwrap\", e) }
+  zero := 0
+  do { z := 7 // zero; print(z) } rescue { case e: Error => report(\"div\", e) }
+  arr := [1]
+  do { w := arr[5]!; print(w) } rescue { case e: Error => report(\"index\", e) }
+}")!
+  p.eval("run()")!
+  q := dyn.def_package("dynamic.match.error.named")!
+  q.def("import able.core.errors.{MatchError}
+fn run() -> void {
+  do { total: i32 := \"four\"; print(total) } rescue {
+    case e: MatchError => {
+      print(`named: ${e.message()}`)
+      print(e)
+    }
+  }
+  do { 3 match { case 1 => 1 } } rescue {
+    case MatchError { message } => print(`fields: ${message}`)
+  }
+  built := MatchError { message: \"built\" }
+  print(`built: ${built} | ${built.message()}`)
+}")!
+  q.eval("run()")!
+  r := p.eval("classify(5)")
+  r match {
+    case e: Error => print(`host: ${e.message()} | ${e}`),
+    case _ => print("unexpected")
+  }
+  void
+}

@@ -112,15 +112,50 @@ func (i *Interpreter) resolveStandardErrorStruct(name string) *runtime.StructDef
 			}
 		}
 	}
-	placeholder := ast.NewStructDefinition(ast.NewIdentifier(name), nil, ast.StructKindNamed, nil, nil, false)
+	placeholder := ast.NewStructDefinition(ast.NewIdentifier(name), standardErrorStandInFields(name), ast.StructKindNamed, nil, nil, false)
 	def := &runtime.StructDefinitionValue{Node: placeholder}
 	i.standardErrorStructs[name] = def
 	i.standardErrorAmbient[def] = name
 	return def
 }
 
-// ambientErrorText is a MatchError's message, kept off its fields.
-type ambientErrorText string
+// standardErrorStandInFields mirrors the fields able.core.errors declares for
+// the errors the runtime raises, so a stand-in can be constructed and
+// destructured like the declaration it replaces.
+func standardErrorStandInFields(name string) []*ast.StructFieldDefinition {
+	field := func(typ, fieldName string) *ast.StructFieldDefinition {
+		return ast.NewStructFieldDefinition(ast.Ty(typ), ast.NewIdentifier(fieldName))
+	}
+	switch name {
+	case string(standardMatch):
+		return []*ast.StructFieldDefinition{field("String", "message")}
+	case string(standardOverflow):
+		return []*ast.StructFieldDefinition{field("String", "operation")}
+	case string(standardShiftOutOfRange):
+		return []*ast.StructFieldDefinition{field("i32", "shift")}
+	case "IndexError":
+		return []*ast.StructFieldDefinition{field("i64", "index"), field("i64", "length")}
+	}
+	return nil
+}
+
+// standardErrorStandIn resolves a name imported from able.core.errors when
+// that package is not loaded (dynamic code in a program that never imports
+// it): the runtime's stand-in for a standard error it raises, so the name
+// matches the errors raised there.
+func (i *Interpreter) standardErrorStandIn(pkgName, symbol string) (runtime.Value, bool) {
+	if pkgName != "able.core.errors" {
+		return nil, false
+	}
+	switch standardRuntimeErrorKind(symbol) {
+	case standardDivisionByZero, standardOverflow, standardShiftOutOfRange, standardUnwrap, standardMatch:
+	default:
+		if symbol != "IndexError" {
+			return nil, false
+		}
+	}
+	return i.resolveStandardErrorStruct(symbol), true
+}
 
 // ambientErrorMethod gives a stand-in standard error the Error methods its
 // declaration would supply, as the Graal runtime's built-in errors have them,
@@ -142,8 +177,7 @@ func (i *Interpreter) ambientErrorMethod(inst *runtime.StructInstanceValue, name
 	message := ""
 	switch standardRuntimeErrorKind(kind) {
 	case standardMatch:
-		text, _ := inst.Native.(ambientErrorText)
-		message = string(text)
+		message = text("message")
 	case standardOverflow:
 		message = text("operation")
 	case standardDivisionByZero:
@@ -154,6 +188,10 @@ func (i *Interpreter) ambientErrorMethod(inst *runtime.StructInstanceValue, name
 		message = "Negative integer exponent is not supported"
 	case standardUnwrap:
 		message = "unwrapped nil"
+	case "IndexError":
+		index, _ := structNamedFieldValue(inst, "index")
+		length, _ := structNamedFieldValue(inst, "length")
+		message = fmt.Sprintf("index %s out of bounds for length %s", valueToString(index), valueToString(length))
 	default:
 		return nil, false
 	}
@@ -164,12 +202,9 @@ func (i *Interpreter) ambientErrorMethod(inst *runtime.StructInstanceValue, name
 func (i *Interpreter) makeStandardErrorValue(err standardRuntimeError) runtime.ErrorValue {
 	def := i.resolveStandardErrorStruct(string(err.kind))
 	fields := map[string]runtime.Value{}
-	_, ambient := i.standardErrorAmbient[def]
 	switch err.kind {
 	case standardMatch:
-		if !ambient {
-			fields["message"] = runtime.StringValue{Val: err.message}
-		}
+		fields["message"] = runtime.StringValue{Val: err.message}
 	case standardOverflow:
 		operation := err.operation
 		if operation == "" {
@@ -186,9 +221,6 @@ func (i *Interpreter) makeStandardErrorValue(err standardRuntimeError) runtime.E
 	instance := &runtime.StructInstanceValue{
 		Definition: def,
 		Fields:     fields,
-	}
-	if err.kind == standardMatch && ambient {
-		instance.Native = ambientErrorText(err.message)
 	}
 	payload := map[string]runtime.Value{
 		"value": instance,
