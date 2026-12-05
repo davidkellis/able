@@ -16,16 +16,26 @@ type constraintProof struct {
 	status   constraintProofStatus
 	anchored bool
 	detail   string
+	using    []callUsingProof
 }
 
 func (c *Checker) typeImplementsInterface(subject Type, iface InterfaceType, args []Type) (ok bool, detail string) {
-	key := canonicalConstraintProofKey(subject, iface, args)
+	label := canonicalConstraintProofKey(subject, iface, args)
+	key := label
+	var usingMark int
+	if c.callUsing != nil {
+		key += ":" + string(c.callUsing.excluded)
+		usingMark = len(c.callUsing.proofs)
+	}
 	if c.constraintProofs == nil {
 		c.constraintProofs = make(map[string]*constraintProof)
 	}
 	if proof, exists := c.constraintProofs[key]; exists {
 		switch proof.status {
 		case constraintProofSucceeded:
+			if c.callUsing != nil {
+				c.callUsing.proofs = append(c.callUsing.proofs, proof.using...)
+			}
 			return true, ""
 		case constraintProofFailed:
 			return false, proof.detail
@@ -33,7 +43,7 @@ func (c *Checker) typeImplementsInterface(subject Type, iface InterfaceType, arg
 			if proof.anchored {
 				return true, ""
 			}
-			return false, fmt.Sprintf("recursive constraint proof for %s is not anchored", key)
+			return false, fmt.Sprintf("recursive constraint proof for %s is not anchored", label)
 		}
 	}
 	if len(c.constraintProofStack) >= maxConstraintProofDepth {
@@ -51,7 +61,14 @@ func (c *Checker) typeImplementsInterface(subject Type, iface InterfaceType, arg
 		if ok {
 			proof.status = constraintProofSucceeded
 			proof.detail = ""
+			if c.callUsing != nil {
+				c.callUsing.proofs = append(c.callUsing.proofs, callUsingProof{subject: subject, iface: iface.InterfaceName, chosen: -1})
+				proof.using = append([]callUsingProof(nil), c.callUsing.proofs[usingMark:]...)
+			}
 			return
+		}
+		if c.callUsing != nil {
+			c.callUsing.proofs = c.callUsing.proofs[:usingMark]
 		}
 		proof.status = constraintProofFailed
 		proof.detail = detail

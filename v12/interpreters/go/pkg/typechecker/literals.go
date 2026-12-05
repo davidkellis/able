@@ -424,9 +424,6 @@ loop:
 }
 
 func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment, e *ast.FunctionCall, expectedReturn Type) (diags []Diagnostic, resultType Type) {
-	if len(e.Using) != 0 {
-		return []Diagnostic{{Message: "typechecker: using call selection is not implemented", Node: e.Using[0]}}, UnknownType{}
-	}
 	safeCall := false
 	defer func() {
 		if safeCall {
@@ -499,7 +496,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 
 	resultType = UnknownType{}
 	if overloads, ok := calleeType.(FunctionOverloadType); ok {
-		overloadDiags, overloadType := c.checkOverloadedFunctionCall(e, overloads.Overloads, argsForCheck, argTypesForCheck, expectedReturn)
+		overloadDiags, overloadType := c.checkOverloadedFunctionCall(env, e, overloads.Overloads, argsForCheck, argTypesForCheck, expectedReturn)
 		diags = append(diags, overloadDiags...)
 		resultType = overloadType
 		diags = append(diags, c.checkBuiltinCallContext(builtinName, e)...)
@@ -525,6 +522,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			}
 		}
 		if isUnknownFunctionSignature(fnType) {
+			diags = append(diags, c.checkCallObligations(env, e, fnType)...)
 			resultType = UnknownType{}
 			c.infer.set(e, resultType)
 			return diags, resultType
@@ -541,10 +539,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		if member, ok := e.Callee.(*ast.MemberAccessExpression); ok {
 			c.narrowLocalFromMethodCall(env, member, argsForCheck, argTypesForCheck, expectedReturn)
 		}
-		if len(instantiated.Obligations) > 0 {
-			c.obligations = append(c.obligations, instantiated.Obligations...)
-			c.noteGenericLiteralCall(instantiated.Definition, instantiated.Obligations)
-		}
+		diags = append(diags, c.checkCallObligations(env, e, instantiated)...)
 		expectedParams := instantiated.Params
 		for i, argument := range argsForCheck {
 			if i >= len(expectedParams) {
@@ -659,6 +654,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		resultType = instantiated.Return
 	} else if applyReturn, applyDiags, matched := c.resolveApplyCall(calleeType, argTypesForCheck, e); matched {
 		diags = append(diags, applyDiags...)
+		diags = append(diags, c.checkCallObligations(env, e, FunctionType{})...)
 		resultType = applyReturn
 	} else if !isUnknownType(calleeType) {
 		diags = append(diags, Diagnostic{

@@ -64,6 +64,7 @@ type Checker struct {
 	importBinder         func(env *Environment, imp *ast.ImportStatement) ([]ImplementationSpec, []MethodSetSpec, []Diagnostic)
 	constraintProofs     map[string]*constraintProof
 	constraintProofStack []string
+	callUsing            *callUsingContext
 	inferredTypeLabels   map[ast.TypeExpression]Type
 
 	builtinImplementations []ImplementationSpec

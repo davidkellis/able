@@ -375,8 +375,13 @@ use a named impl without a call.
 
 The grammar and Go AST represent file and block declarations and selections
 on calls, including calls with a trailing lambda. The parser rejects a call
-clause attached to a non-call. The checker and runners currently reject these
-nodes pending implementation of dictionary selection and capture.
+clause attached to a non-call. The checker validates call selections against
+direct and transitive obligations after inference. It diagnoses unknown,
+unused and overlapping selections, self-dependent proofs without an implicit
+implementation, and a selection of only one of a required `Eq`/`Hash` pair.
+Lexical `using` and dictionary transport and capture in the runners remain
+open. The runners diagnose `using` syntax before execution until those paths
+can consume the selections.
 
 - **Parser**: `using` in `KEYWORDS`; an optional `using_clause` on call
   expressions (including trailing-lambda calls), same-line only; a

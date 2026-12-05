@@ -417,6 +417,7 @@ func (c *Checker) applyFunctionCallSignature(
 }
 
 func (c *Checker) checkOverloadedFunctionCall(
+	env *Environment,
 	call *ast.FunctionCall,
 	overloads []FunctionType,
 	args []ast.Expression,
@@ -481,10 +482,7 @@ func (c *Checker) checkOverloadedFunctionCall(
 		if call != nil && len(call.TypeArguments) == 0 && len(best.inferredTypeArgs) > 0 {
 			call.TypeArguments = best.inferredTypeArgs
 		}
-		if len(best.inst.Obligations) > 0 {
-			c.obligations = append(c.obligations, best.inst.Obligations...)
-			c.noteGenericLiteralCall(best.fn.Definition, best.inst.Obligations)
-		}
+		diags = append(diags, c.checkCallObligations(env, call, best.inst)...)
 		c.recordCallableSelection(call, best.fn.Definition)
 		return c.applyFunctionCallSignature(call, best.inst, args, argTypes, diags)
 	}
@@ -494,10 +492,7 @@ func (c *Checker) checkOverloadedFunctionCall(
 		if call != nil && len(call.TypeArguments) == 0 && len(partial.inferredTypeArgs) > 0 {
 			call.TypeArguments = partial.inferredTypeArgs
 		}
-		if len(partial.inst.Obligations) > 0 {
-			c.obligations = append(c.obligations, partial.inst.Obligations...)
-			c.noteGenericLiteralCall(partial.fn.Definition, partial.inst.Obligations)
-		}
+		diags = append(diags, c.checkCallObligations(env, call, partial.inst)...)
 		c.recordCallableSelection(call, partial.fn.Definition)
 		return c.applyFunctionCallSignature(call, partial.inst, args, argTypes, diags)
 	}

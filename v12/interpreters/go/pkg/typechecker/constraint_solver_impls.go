@@ -13,6 +13,7 @@ type implementationMatch struct {
 	specificity    int
 	constraintKeys map[string]struct{}
 	isConcrete     bool
+	usingProofs    []callUsingProof
 }
 
 func (c *Checker) implementationProvidesInterface(subject Type, iface InterfaceType, args []Type) (bool, string) {
@@ -24,6 +25,9 @@ func (c *Checker) implementationProvidesInterface(subject Type, iface InterfaceT
 		return false, bestDetail
 	}
 	if len(matches) == 1 {
+		if c.callUsing != nil {
+			c.callUsing.proofs = append(c.callUsing.proofs, matches[0].usingProofs...)
+		}
 		return true, ""
 	}
 	ok, detail := c.selectMostSpecificImplementationMatch(matches, iface, subject)
@@ -189,10 +193,22 @@ func (c *Checker) collectImplementationMatches(subject Type, iface InterfaceType
 			continue
 		}
 		c.anchorCurrentConstraintProof()
+		var proofs []callUsingProof
 		if len(spec.Obligations) > 0 {
+			var mark int
+			if c.callUsing != nil {
+				mark = len(c.callUsing.proofs)
+			}
 			populated := populateObligationSubjects(spec.Obligations, subject)
 			substituted := substituteObligations(populated, substitution)
-			if ok, detail, ob := c.obligationSetSatisfied(substituted); !ok {
+			ok, detail, ob := c.obligationSetSatisfied(substituted)
+			if c.callUsing != nil {
+				if ok {
+					proofs = append(proofs, c.callUsing.proofs[mark:]...)
+				}
+				c.callUsing.proofs = c.callUsing.proofs[:mark]
+			}
+			if !ok {
 				annotated := annotateImplementationFailure(detail, spec, subject, substitution, actualArgs, ob)
 				if len(annotated) > len(bestDetail) {
 					bestDetail = annotated
@@ -207,6 +223,7 @@ func (c *Checker) collectImplementationMatches(subject Type, iface InterfaceType
 			specificity:    computeImplementationSpecificity(spec),
 			constraintKeys: buildImplementationConstraintKeySet(spec),
 			isConcrete:     !implementationTargetUsesTypeParams(spec.Target),
+			usingProofs:    proofs,
 		})
 	}
 	return matches, bestDetail
@@ -349,13 +366,16 @@ func (c *Checker) selectMostSpecificImplementationMatch(matches []implementation
 			}
 		}
 	}
+	var chosen *implementationMatch
 	if len(contenders) == 1 {
-		return true, ""
+		chosen = &best
+	} else if chosen = pickInterfaceSpecificityPair(contenders, "Eq", "PartialEq"); chosen == nil {
+		chosen = pickInterfaceSpecificityPair(contenders, "Ord", "PartialOrd")
 	}
-	if chosen := pickInterfaceSpecificityPair(contenders, "Eq", "PartialEq"); chosen != nil {
-		return true, ""
-	}
-	if chosen := pickInterfaceSpecificityPair(contenders, "Ord", "PartialOrd"); chosen != nil {
+	if chosen != nil {
+		if c.callUsing != nil {
+			c.callUsing.proofs = append(c.callUsing.proofs, chosen.usingProofs...)
+		}
 		return true, ""
 	}
 	return false, formatAmbiguousImplementationDetail(iface, subject, contenders)

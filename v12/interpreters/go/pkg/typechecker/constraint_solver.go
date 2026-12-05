@@ -181,7 +181,16 @@ func (c *Checker) interfaceFromName(name string) interfaceResolution {
 
 func (c *Checker) obligationSatisfied(ob ConstraintObligation, res interfaceResolution) (bool, string) {
 	subject := ob.Subject
-	if subject == nil || isUnknownType(subject) || isTypeParameter(subject) || implementationTargetUsesTypeParams(subject) {
+	if subject == nil || isUnknownType(subject) {
+		return true, ""
+	}
+	if isTypeParameter(subject) || implementationTargetUsesTypeParams(subject) {
+		if c.callUsing != nil {
+			if handled, ok, detail := c.selectedCallImplementation(subject, res.iface, res.args); handled {
+				return ok, detail
+			}
+			c.callUsing.proofs = append(c.callUsing.proofs, callUsingProof{subject: subject, iface: res.iface.InterfaceName, chosen: -1})
+		}
 		return true, ""
 	}
 	ok, detail := c.typeImplementsInterface(subject, res.iface, res.args)
@@ -192,6 +201,11 @@ func (c *Checker) obligationSatisfied(ob ConstraintObligation, res interfaceReso
 }
 
 func (c *Checker) typeImplementsInterfaceUncached(subject Type, iface InterfaceType, args []Type) (bool, string) {
+	if c.callUsing != nil {
+		if handled, ok, detail := c.selectedCallImplementation(subject, iface, args); handled {
+			return ok, detail
+		}
+	}
 	if implementsIntrinsicInterface(subject, iface.InterfaceName, args) {
 		return true, ""
 	}
