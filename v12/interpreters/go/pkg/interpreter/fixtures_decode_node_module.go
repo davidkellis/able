@@ -84,6 +84,13 @@ func decodeModuleNodes(node map[string]any, typ string) (ast.Node, bool, error) 
 			return nil, true, err
 		}
 		return stmt, true, nil
+	case "UsingDeclaration":
+		raw, _ := node["implementations"].([]any)
+		names, err := decodeIdentifierList(raw)
+		if err != nil {
+			return nil, true, err
+		}
+		return ast.NewUsingDeclaration(names), true, nil
 	case "ExportStatement":
 		stmt, err := decodeExportStatement(node)
 		if err != nil {

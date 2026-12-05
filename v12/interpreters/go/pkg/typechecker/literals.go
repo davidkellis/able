@@ -424,6 +424,9 @@ loop:
 }
 
 func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment, e *ast.FunctionCall, expectedReturn Type) (diags []Diagnostic, resultType Type) {
+	if len(e.Using) != 0 {
+		return []Diagnostic{{Message: "typechecker: using call selection is not implemented", Node: e.Using[0]}}, UnknownType{}
+	}
 	safeCall := false
 	defer func() {
 		if safeCall {

@@ -77,6 +77,7 @@ const (
 	NodePackageStatement         NodeType = "PackageStatement"
 	NodeImportSelector           NodeType = "ImportSelector"
 	NodeImportStatement          NodeType = "ImportStatement"
+	NodeUsingDeclaration         NodeType = "UsingDeclaration"
 	NodeExportStatement          NodeType = "ExportStatement"
 	NodeModule                   NodeType = "Module"
 	NodeReturnStatement          NodeType = "ReturnStatement"
@@ -395,6 +396,7 @@ type FunctionCall struct {
 	Callee           Expression       `json:"callee"`
 	Arguments        []Expression     `json:"arguments"`
 	TypeArguments    []TypeExpression `json:"typeArguments,omitempty"`
+	Using            []*Identifier    `json:"using,omitempty"`
 	IsTrailingLambda bool             `json:"isTrailingLambda"`
 }
 

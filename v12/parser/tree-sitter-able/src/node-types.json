@@ -162,6 +162,10 @@
         "named": true
       },
       {
+        "type": "using_declaration",
+        "named": true
+      },
+      {
         "type": "while_statement",
         "named": true
       }
@@ -510,6 +514,10 @@
         },
         {
           "type": "unwrap_suffix",
+          "named": true
+        },
+        {
+          "type": "using_clause",
           "named": true
         }
       ]
@@ -2556,6 +2564,10 @@
         {
           "type": "unwrap_suffix",
           "named": true
+        },
+        {
+          "type": "using_clause",
+          "named": true
         }
       ]
     }
@@ -2784,6 +2796,10 @@
         },
         {
           "type": "unwrap_suffix",
+          "named": true
+        },
+        {
+          "type": "using_clause",
           "named": true
         }
       ]
@@ -3532,6 +3548,36 @@
     }
   },
   {
+    "type": "using_clause",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "qualified_identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "using_declaration",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "qualified_identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "verbose_lambda_expression",
     "named": true,
     "fields": {
@@ -3711,10 +3757,6 @@
   },
   {
     "type": "+=",
-    "named": false
-  },
-  {
-    "type": ",",
     "named": false
   },
   {
@@ -4129,6 +4171,10 @@
   {
     "type": "unwrap_suffix",
     "named": true
+  },
+  {
+    "type": "using",
+    "named": false
   },
   {
     "type": "void",

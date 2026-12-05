@@ -460,6 +460,60 @@
         }
       ]
     },
+    "using_declaration": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "using"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_implementation_references"
+        }
+      ]
+    },
+    "_implementation_references": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "qualified_identifier"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "PREC_DYNAMIC",
+            "value": 1,
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_comma_sep"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_line_breaks"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "qualified_identifier"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
     "statement": {
       "type": "SEQ",
       "members": [
@@ -469,6 +523,10 @@
             {
               "type": "SYMBOL",
               "name": "import_statement"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "using_declaration"
             },
             {
               "type": "SYMBOL",
@@ -3440,8 +3498,8 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "STRING",
-              "value": ","
+              "type": "SYMBOL",
+              "name": "_comma_sep"
             },
             {
               "type": "BLANK"
@@ -5128,6 +5186,18 @@
                 }
               ]
             }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "using_clause"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }
@@ -5190,6 +5260,18 @@
                 }
               ]
             }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "using_clause"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }
@@ -5239,6 +5321,18 @@
                 }
               ]
             }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "using_clause"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }
@@ -5333,9 +5427,34 @@
                 }
               ]
             }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "using_clause"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }
+    },
+    "using_clause": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "using"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_implementation_references"
+        }
+      ]
     },
     "call_suffix": {
       "type": "PREC_DYNAMIC",
@@ -8683,6 +8802,9 @@
       "call_target"
     ],
     [
+      "_implementation_references"
+    ],
+    [
       "pipe_operand_base",
       "postfix_expression",
       "_postfix_expression_without_match"
@@ -8908,6 +9030,10 @@
       {
         "type": "STRING",
         "value": "derive"
+      },
+      {
+        "type": "STRING",
+        "value": "using"
       }
     ],
     "type_words": [
@@ -8930,6 +9056,10 @@
       {
         "type": "STRING",
         "value": "derive"
+      },
+      {
+        "type": "STRING",
+        "value": "using"
       },
       {
         "type": "STRING",

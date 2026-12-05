@@ -44,6 +44,7 @@ const KEYWORDS = [
   "interface",
   "impl",
   "derive",
+  "using",
   "methods",
   "type",
   "package",

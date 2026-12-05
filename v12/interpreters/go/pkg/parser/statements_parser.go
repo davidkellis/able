@@ -374,6 +374,8 @@ func (ctx *parseContext) parseStatement(node *sitter.Node) (ast.Statement, error
 		return stmt, nil
 	case "import_statement":
 		return ctx.parseImportStatement(node)
+	case "using_declaration":
+		return ctx.parseUsingDeclaration(node)
 	case "extern_function":
 		stmt, err := ctx.parseExternFunction(node)
 		if err != nil {

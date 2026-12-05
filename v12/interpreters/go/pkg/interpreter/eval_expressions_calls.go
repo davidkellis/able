@@ -118,6 +118,9 @@ func (i *Interpreter) coerceCallableReturnValue(fn *runtime.FunctionValue, retur
 }
 
 func (i *Interpreter) evaluateFunctionCall(call *ast.FunctionCall, env *runtime.Environment) (runtime.Value, error) {
+	if len(call.Using) != 0 {
+		return nil, fmt.Errorf("using call selection is not implemented")
+	}
 	if member, ok := call.Callee.(*ast.MemberAccessExpression); ok {
 		target, err := i.evaluateExpression(member.Object, env)
 		if err != nil {

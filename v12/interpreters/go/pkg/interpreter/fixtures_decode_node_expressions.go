@@ -472,7 +472,14 @@ func decodeExpressionNodes(node map[string]any, typ string) (ast.Node, bool, err
 			}
 		}
 		isTrailing, _ := node["isTrailingLambda"].(bool)
-		return ast.NewFunctionCall(callee, args, typeArgs, isTrailing), true, nil
+		call := ast.NewFunctionCall(callee, args, typeArgs, isTrailing)
+		if raw, ok := node["using"].([]any); ok {
+			call.Using, err = decodeIdentifierList(raw)
+			if err != nil {
+				return nil, true, err
+			}
+		}
+		return call, true, nil
 	case "MemberAccessExpression":
 		objectNode, err := decodeNode(node["object"].(map[string]any))
 		if err != nil {

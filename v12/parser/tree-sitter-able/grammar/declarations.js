@@ -64,9 +64,17 @@ module.exports = {
     optional(seq(renameOperator, $.identifier)),
   ),
 
+  using_declaration: $ => seq("using", $._implementation_references),
+
+  _implementation_references: $ => seq(
+    $.qualified_identifier,
+    repeat(prec.dynamic(1, seq($._comma_sep, optional($._line_breaks), $.qualified_identifier))),
+  ),
+
   statement: $ => seq(
     choice(
       $.import_statement,
+      $.using_declaration,
       $.export_statement,
       $.prelude_statement,
       $.extern_function,

@@ -6,6 +6,9 @@ import (
 )
 
 func emitBytecodeFunctionCall(ctx *bytecodeLoweringContext, i *Interpreter, n *ast.FunctionCall) error {
+	if len(n.Using) != 0 {
+		return bytecodeUnsupported("using call selection is not implemented")
+	}
 	if member, ok := n.Callee.(*ast.MemberAccessExpression); ok && member != nil {
 		memberName := bytecodeIdentifierMemberName(member.Member)
 		if ctx.lexicalMemberNames[memberName] {

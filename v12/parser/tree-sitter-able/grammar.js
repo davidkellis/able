@@ -27,7 +27,7 @@ module.exports = grammar({
   word: $ => $.identifier,
 
   reserved: {
-    global: _ => ["derive"],
+    global: _ => ["derive", "using"],
     type_words: _ => KEYWORDS.filter(word => word !== "fn" && word !== "Iterator"),
   },
 
@@ -41,6 +41,7 @@ module.exports = grammar({
 
   conflicts: $ => [
     [$.call_target],
+    [$._implementation_references],
     [$.pipe_operand_base, $.postfix_expression, $._postfix_expression_without_match],
     [$.matchable_expression, $.rescue_postfix_expression],
     [$.postfix_expression, $._postfix_expression_without_match],

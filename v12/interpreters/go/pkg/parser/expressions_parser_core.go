@@ -436,6 +436,10 @@ func (ctx *parseContext) parsePostfixExpression(node *sitter.Node) (ast.Expressi
 			annotateCompositeExpression(callExpr, prev, suffix)
 			result = callExpr
 			lastCall = callExpr
+		case "using_clause":
+			if err := ctx.attachUsingClause(lastCall, suffix); err != nil {
+				return nil, err
+			}
 		case "lambda_expression":
 			lambdaExpr, err := ctx.parseLambdaExpression(suffix)
 			if err != nil {

@@ -21,6 +21,8 @@ func (i *Interpreter) evaluateStatement(node ast.Statement, env *runtime.Environ
 		err = i.attachRuntimeContext(err, node, state)
 	}()
 	switch n := node.(type) {
+	case *ast.UsingDeclaration:
+		return nil, errors.New("using declarations are not implemented")
 	case ast.Expression:
 		return i.evaluateExpression(n, env)
 	case *ast.StructDefinition:

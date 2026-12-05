@@ -373,6 +373,11 @@ use a named impl without a call.
 
 ## Implementation impact
 
+The grammar and Go AST represent file and block declarations and selections
+on calls, including calls with a trailing lambda. The parser rejects a call
+clause attached to a non-call. The checker and runners currently reject these
+nodes pending implementation of dictionary selection and capture.
+
 - **Parser**: `using` in `KEYWORDS`; an optional `using_clause` on call
   expressions (including trailing-lambda calls), same-line only; a
   `using_declaration` statement allowed where `import_statement` is. AST:

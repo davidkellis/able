@@ -83,6 +83,8 @@ static bool is_disallowed_type_keyword(const char *ident) {
     strcmp(ident, "union") == 0 ||
     strcmp(ident, "interface") == 0 ||
     strcmp(ident, "impl") == 0 ||
+    strcmp(ident, "derive") == 0 ||
+    strcmp(ident, "using") == 0 ||
     strcmp(ident, "methods") == 0 ||
     strcmp(ident, "type") == 0 ||
     strcmp(ident, "package") == 0 ||

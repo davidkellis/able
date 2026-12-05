@@ -99,7 +99,7 @@ module.exports = {
     optional(field("guard", $.match_guard)),
     "=>",
     field("body", choice($.block, $.expression)),
-    optional(","),
+    optional($._comma_sep),
   ),
 
   match_guard: $ => seq("if", $.expression),
@@ -380,6 +380,7 @@ module.exports = {
         // `xs.map { x => x * 2 }.filter { x => x > 2 }`.
         $.lambda_expression,
       )),
+      optional($.using_clause),
     ),
   ),
 
@@ -400,6 +401,7 @@ module.exports = {
         // `xs.map { x => x * 2 }.filter { x => x > 2 }`.
         $.lambda_expression,
       )),
+      optional($.using_clause),
     ),
   ),
 
@@ -417,6 +419,7 @@ module.exports = {
         // `xs.map { x => x * 2 }.filter { x => x > 2 }`.
         $.lambda_expression,
       )),
+      optional($.using_clause),
     ),
   ),
 
@@ -445,8 +448,11 @@ module.exports = {
         // `xs.map { x => x * 2 }.filter { x => x > 2 }`.
         $.lambda_expression,
       )),
+      optional($.using_clause),
     ),
   ),
+
+  using_clause: $ => seq("using", $._implementation_references),
 
   call_suffix: $ => prec.dynamic(-1, seq(
     token.immediate("("),

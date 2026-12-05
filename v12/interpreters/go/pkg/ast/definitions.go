@@ -248,6 +248,17 @@ func NewImportStatement(packagePath []*Identifier, isWildcard bool, selectors []
 	return &ImportStatement{nodeImpl: newNodeImpl(NodeImportStatement), PackagePath: packagePath, IsWildcard: isWildcard, Selectors: selectors, Alias: alias}
 }
 
+type UsingDeclaration struct {
+	nodeImpl
+	statementMarker
+
+	Implementations []*Identifier `json:"implementations"`
+}
+
+func NewUsingDeclaration(implementations []*Identifier) *UsingDeclaration {
+	return &UsingDeclaration{nodeImpl: newNodeImpl(NodeUsingDeclaration), Implementations: implementations}
+}
+
 // ExportStatement exposes an existing public binding under this package's
 // public surface. A named export re-exports a binding already in scope; a
 // wildcard export exposes the public surface of PackagePath unchanged.
