@@ -1,10 +1,6 @@
 package graal
 
-import (
-	"fmt"
-
-	"able/interpreter-go/pkg/ast"
-)
+import "able/interpreter-go/pkg/ast"
 
 func (r *bindingResolver) expression(expression *ast.Expression) error {
 	if expression == nil || *expression == nil {
@@ -38,14 +34,9 @@ func (r *bindingResolver) expression(expression *ast.Expression) error {
 	case *ast.TypeCastExpression:
 		return r.expression(&n.Expression)
 	case *ast.FunctionCall:
-		if len(n.Using) != 0 {
-			if _, named := n.Callee.(*ast.Identifier); !named {
-				return fmt.Errorf("%s:%d: using requires a direct generic function call", r.file, lineOf(n.Using[0]))
-			}
-			for i, reference := range n.Using {
-				if local := r.lookup(reference.Name); local != "" {
-					n.Using[i] = resolvedID(reference, local)
-				}
+		for i, reference := range n.Using {
+			if local := r.lookup(reference.Name); local != "" {
+				n.Using[i] = resolvedID(reference, local)
 			}
 		}
 		if err := r.expression(&n.Callee); err != nil {

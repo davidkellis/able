@@ -290,10 +290,8 @@ func (g *gen) scanExpr(expr ast.Expression) error {
 		}
 		return g.scanExpr(n.Expression)
 	case *ast.FunctionCall:
-		if len(n.Using) != 0 {
-			if name, named := n.Callee.(*ast.Identifier); !named || len(functionGroup(g.fns[name.Name], g.generics[name.Name])) == 0 {
-				return g.fail(n.Using[0], "using requires a generic function call")
-			}
+		if len(n.Using) != 0 && !g.isUsingFunction(n.Callee) {
+			return g.fail(n.Using[0], "using requires a generic function call")
 		}
 		callee := n.Callee
 		if member, ok := callee.(*ast.MemberAccessExpression); ok {

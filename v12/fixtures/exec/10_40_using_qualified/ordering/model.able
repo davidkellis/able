@@ -1,0 +1,9 @@
+interface Rank { fn rank(self: Self) -> i32; }
+
+struct Item { value: i32 }
+
+ByValue = impl Rank for Item {
+  fn rank(self: Self) -> i32 { self.value }
+}
+
+fn score<T: Rank>(value: T) -> i32 { value.rank() }

@@ -1,0 +1,8 @@
+package main
+
+import using_qualified.ordering
+import using_qualified.ordering.{Item}
+
+fn main() -> void {
+  print(ordering.score(Item { value: 7 }) using ordering.ByValue)
+}

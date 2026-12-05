@@ -1,0 +1,4 @@
+{
+  "description": "A package namespace can qualify both the generic function and the selected implementation",
+  "expect": { "stdout": ["7"], "exit": 0 }
+}

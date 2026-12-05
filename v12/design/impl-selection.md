@@ -389,7 +389,8 @@ primitive comparisons and member calls through the selected bound, concrete
 comparison in the same body, and a later call with ordinary dispatch.
 `10_38_using_after_overload` covers a generic overload with only a named
 proof. `10_39_using_partial` checks a returned callable and generic bytecode
-branches and returns. Lexical `using`, additional call forms, transitive
+branches and returns. `10_40_using_qualified` selects a named implementation
+and calls a generic function through a package namespace. Lexical `using`, additional call forms, transitive
 runtime forwarding and storage in bounded structs remain open.
 
 - **Parser**: `using` in `KEYWORDS`; an optional `using_clause` on call

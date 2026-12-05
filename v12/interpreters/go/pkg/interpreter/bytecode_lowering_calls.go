@@ -7,9 +7,6 @@ import (
 
 func emitBytecodeFunctionCall(ctx *bytecodeLoweringContext, i *Interpreter, n *ast.FunctionCall) error {
 	if len(n.Using) != 0 {
-		if _, ok := n.Callee.(*ast.MemberAccessExpression); ok {
-			return bytecodeUnsupported("using on a member call is not implemented")
-		}
 		return emitBytecodeCallWithCalleeOnStack(ctx, i, n)
 	}
 	if member, ok := n.Callee.(*ast.MemberAccessExpression); ok && member != nil {

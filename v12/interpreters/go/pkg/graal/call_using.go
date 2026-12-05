@@ -13,6 +13,29 @@ type callUsingSelection struct {
 	used bool
 }
 
+func (g *gen) isUsingFunction(callee ast.Expression) bool {
+	switch target := callee.(type) {
+	case *ast.Identifier:
+		return len(functionGroup(g.fns[target.Name], g.generics[target.Name])) != 0
+	case *ast.MemberAccessExpression:
+		if target.Safe {
+			return false
+		}
+		owner, named := target.Object.(*ast.Identifier)
+		if !named || g.aliases[owner.Name] == nil {
+			return false
+		}
+		name, named := target.Member.(*ast.Identifier)
+		if !named {
+			return false
+		}
+		pkg := g.aliases[owner.Name]
+		return len(functionGroup(pkg.fnByName[name.Name], pkg.generics[name.Name])) != 0
+	default:
+		return false
+	}
+}
+
 func bindCallDictionaries(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType, selections []callUsingSelection, initial ...map[string]valType) (map[string]valType, error) {
 	bound, err := inferCallTypeBindings(tmpl, explicit, argTypes, structs, ifaces, subst, initial...)
 	if err != nil {

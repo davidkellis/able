@@ -119,15 +119,19 @@ func (i *Interpreter) coerceCallableReturnValue(fn *runtime.FunctionValue, retur
 
 func (i *Interpreter) evaluateFunctionCall(call *ast.FunctionCall, env *runtime.Environment) (runtime.Value, error) {
 	if member, ok := call.Callee.(*ast.MemberAccessExpression); ok {
-		if len(call.Using) != 0 {
-			return nil, fmt.Errorf("using on a member call is not implemented")
-		}
 		target, err := i.evaluateExpression(member.Object, env)
 		if err != nil {
 			return nil, err
 		}
 		if member.Safe && isNilRuntimeValue(target) {
 			return runtime.NilValue{}, nil
+		}
+		if len(call.Using) != 0 {
+			switch target.(type) {
+			case runtime.PackageValue, *runtime.PackageValue:
+			default:
+				return nil, fmt.Errorf("using on a member call is not implemented")
+			}
 		}
 		if ident, ok := member.Member.(*ast.Identifier); ok && ident != nil {
 			receiverTypeHint := i.staticReceiverTypeForCall(call, env)
