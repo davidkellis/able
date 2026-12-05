@@ -219,8 +219,11 @@ func (g *gen) scanExpr(expr ast.Expression) error {
 	if expr == nil {
 		return nil
 	}
-	if call, ok := expr.(*ast.FunctionCall); ok && len(call.Using) != 0 && !g.isUsingFunction(call.Callee) {
-		return g.fail(call.Using[0], "using requires a generic function call")
+	if plan, err := g.prepareUsingMethodCall(expr); plan != nil || err != nil {
+		if err != nil {
+			return err
+		}
+		return g.scanCallArgs(plan.call.Arguments, plan.sig.params)
 	}
 	if plan, err := g.safeMemberCall(expr); plan != nil || err != nil {
 		if err != nil {

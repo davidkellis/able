@@ -237,7 +237,7 @@ func (i *Interpreter) invokeFunctionWithImplementations(fn *runtime.FunctionValu
 		if using {
 			if selections == nil {
 				var err error
-				call, selections, err = i.prepareUsingCall(decl, call, args, env, fn.Closure)
+				call, selections, err = i.prepareUsingCall(fn, decl, call, args, env)
 				if err != nil {
 					return nil, err
 				}
@@ -275,7 +275,7 @@ func (i *Interpreter) invokeFunctionWithImplementations(fn *runtime.FunctionValu
 		}
 		missingOptional := optionalLast && len(args) == expectedArgs-1
 		receiver, hasReceiver := resolveMethodSetReceiver(decl, args)
-		if hasReceiver {
+		if hasReceiver && !using {
 			if err := i.enforceMethodSetConstraints(fn, receiver, env); err != nil {
 				return nil, err
 			}

@@ -8,7 +8,7 @@ import (
 
 // Owner and method binders inhabit separate lexical scopes. Resolve names in
 // the declaration, then select each requirement's dictionary at the caller.
-func bindMethodScopeRequirements(parameters []*ast.GenericParameter, where []*ast.WhereClauseConstraint, bound map[string]valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, caller *globalScope) (map[string]valType, error) {
+func bindMethodScopeRequirements(parameters []*ast.GenericParameter, where []*ast.WhereClauseConstraint, bound map[string]valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, caller *globalScope, using ...[]callUsingSelection) (map[string]valType, error) {
 	names := make([]string, 0, len(bound))
 	for name := range bound {
 		names = append(names, name)
@@ -34,8 +34,12 @@ func bindMethodScopeRequirements(parameters []*ast.GenericParameter, where []*as
 	activeGlobals = caller
 	defer func() { activeGlobals = previous }()
 	bound = copyEnv(bound)
+	var selections []callUsingSelection
+	if len(using) != 0 {
+		selections = using[0]
+	}
 	for name, classes := range constraints {
-		typ, err := bindConstraintDictionaries(bound[name], classes, structs, ifaces)
+		typ, err := bindCallUsing(bound[name], classes, structs, ifaces, selections)
 		if err != nil {
 			return nil, err
 		}

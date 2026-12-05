@@ -1,0 +1,39 @@
+package main
+
+interface Rank { fn rank(self: Self) -> i32; }
+struct Item { value: i32 }
+
+ByValue = impl Rank for Item {
+  fn rank(self: Self) -> i32 { self.value }
+}
+
+struct Picker { bias: i32 }
+methods Picker {
+  fn judge(self: Self, value: String) -> i32 { self.bias }
+  fn judge<T: Rank>(self: Self, value: T) -> i32 { value.rank() + self.bias }
+  fn plain<T: Rank>(value: T) -> i32 { value.rank() }
+}
+
+struct Holder T { value: T }
+methods Holder T where T: Rank {
+  fn held_rank(self: Self) -> i32 { self.value.rank() }
+}
+
+fn mark() -> Item {
+  print("argument evaluated")
+  Item { value: 7 }
+}
+
+fn main() -> void {
+  item := Item { value: 7 }
+  picker := Picker { bias: 2 }
+  print(picker.judge("ordinary"))
+  print(picker.judge(item) using ByValue)
+  print(Picker.plain(item) using ByValue)
+  absent: ?Picker := nil
+  print((absent?.judge(mark()) using ByValue) == nil)
+  task := spawn picker.judge(item) using ByValue
+  print(task.value() or { 0 })
+  holder := Holder Item { value: item }
+  print(holder.held_rank() using ByValue)
+}

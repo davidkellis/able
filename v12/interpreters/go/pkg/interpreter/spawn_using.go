@@ -11,13 +11,17 @@ func (i *Interpreter) prepareSpawnInvocation(target *preparedSpawnTarget, args [
 	if target.using == nil {
 		return i.normalizeSpawnInvocation(target.callee, args, env, target.call)
 	}
-	fn := usingFunctionDeclaration(target.callee, target.using)
+	callee, receiver, hasReceiver := usingCallReceiver(target.callee, nil, false)
+	if hasReceiver {
+		args = prependReceiverCallArgs(receiver, args, false)
+	}
+	fn := usingFunctionDeclaration(callee, target.using)
 	return i.prepareUsingSpawn(fn, args, env, target.call, nil)
 }
 
 func (i *Interpreter) prepareUsingSpawn(callee runtime.Value, args []runtime.Value, env *runtime.Environment, call *ast.FunctionCall, selections typeParameterImplementations) (*preparedSpawnInvocation, error) {
 	fn, ok := callee.(*runtime.FunctionValue)
-	if !ok || fn == nil || fn.MethodSet != nil {
+	if !ok || fn == nil {
 		return nil, fmt.Errorf("using requires a checked generic function call")
 	}
 	if selections == nil {
@@ -26,7 +30,7 @@ func (i *Interpreter) prepareUsingSpawn(callee runtime.Value, args []runtime.Val
 			return nil, fmt.Errorf("using requires a checked generic function call")
 		}
 		var err error
-		call, selections, err = i.prepareUsingCall(decl, call, spawnInferenceArguments(args), env, fn.Closure)
+		call, selections, err = i.prepareUsingCall(fn, decl, call, spawnInferenceArguments(args), env)
 		if err != nil {
 			return nil, err
 		}

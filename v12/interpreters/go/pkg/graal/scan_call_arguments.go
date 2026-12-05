@@ -4,7 +4,24 @@ import "able/interpreter-go/pkg/ast"
 
 func (g *gen) scanCallArguments(call *ast.FunctionCall) error {
 	params := g.callArgumentParameters(call)
-	for i, arg := range call.Arguments {
+	if err := g.scanCallArgs(call.Arguments, params); err != nil {
+		return err
+	}
+	if !g.inDynamicRealm() && len(params) == len(call.Arguments) && !containsPlaceholder(call) {
+		if g.checkingUnreachableOperands && !g.callableArgumentsMatch(params, call.Arguments) {
+			return g.fail(call, "function arguments do not match the selected signature")
+		}
+		for _, arg := range call.Arguments {
+			if g.statementTerminates(arg) && !g.callableArgumentsMatch(params, call.Arguments, g.inDynamicRealm()) {
+				return g.fail(call, "function arguments do not match the selected signature")
+			}
+		}
+	}
+	return nil
+}
+
+func (g *gen) scanCallArgs(args []ast.Expression, params []valType) error {
+	for i, arg := range args {
 		saved, hinted := g.hint, g.hinted
 		if i < len(params) {
 			g.hint, g.hinted = params[i], true
@@ -19,16 +36,6 @@ func (g *gen) scanCallArguments(call *ast.FunctionCall) error {
 		g.hint, g.hinted = saved, hinted
 		if err != nil {
 			return err
-		}
-	}
-	if !g.inDynamicRealm() && len(params) == len(call.Arguments) && !containsPlaceholder(call) {
-		if g.checkingUnreachableOperands && !g.callableArgumentsMatch(params, call.Arguments) {
-			return g.fail(call, "function arguments do not match the selected signature")
-		}
-		for _, arg := range call.Arguments {
-			if g.statementTerminates(arg) && !g.callableArgumentsMatch(params, call.Arguments, g.inDynamicRealm()) {
-				return g.fail(call, "function arguments do not match the selected signature")
-			}
 		}
 	}
 	return nil

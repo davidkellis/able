@@ -1,0 +1,128 @@
+package graal
+
+import "able/interpreter-go/pkg/ast"
+
+type usingMethodPlan struct {
+	sig  *fnSig
+	call *ast.FunctionCall
+}
+
+func usingMethodSite(nodes []ast.Node) *ast.FunctionCall {
+	for _, node := range nodes {
+		if call, ok := node.(*ast.FunctionCall); ok && len(call.Using) != 0 {
+			return call
+		}
+	}
+	return nil
+}
+
+func (g *gen) inferUsingMethodCandidate(method *methodTarget, receiver valType, bound map[string]valType, call *ast.FunctionCall) (*fnSig, *methodCallBinding, error) {
+	binding, err := g.inferMethodTarget(method, receiver, bound, call.Arguments, call.TypeArguments)
+	if err != nil {
+		return nil, nil, err
+	}
+	structs, ifaces, leave := method.enter()
+	defer leave()
+	sig, err := methodTargetSignature(method, receiver, binding.bound, structs, ifaces, method.id)
+	return sig, binding, err
+}
+
+func (g *gen) prepareUsingMethodCall(expr ast.Expression) (*usingMethodPlan, error) {
+	call, ok := expr.(*ast.FunctionCall)
+	if !ok || len(call.Using) == 0 || g.isUsingFunction(call.Callee) {
+		return nil, nil
+	}
+	member, ok := call.Callee.(*ast.MemberAccessExpression)
+	if !ok {
+		return nil, g.fail(call.Using[0], "using requires a generic function or method call")
+	}
+	if member.Safe {
+		return nil, nil // The safe-call lowering makes a call on the unwrapped receiver.
+	}
+	name, ok := member.Member.(*ast.Identifier)
+	if !ok {
+		return nil, g.fail(call.Using[0], "using requires a named method")
+	}
+	var candidate *callableCandidate
+	var err error
+	static := false
+	if owner, named := member.Object.(*ast.Identifier); named {
+		value, definition := g.definitionReceiver(owner.Name)
+		if _, local := g.lookupBinding(owner.Name); !definition && !local {
+			value, err = g.typeOf(ast.Ty(owner.Name))
+			definition = err == nil && value.kind == kindStruct
+		}
+		if definition {
+			candidate, err = g.usingStaticMethod(value, name.Name, call)
+			static = candidate != nil || err != nil
+		}
+	}
+	if !static {
+		var receiver valType
+		receiver, err = g.inferMemberReceiver(member, call)
+		if err == nil {
+			candidate, _, err = g.memberCallable(receiver, name.Name, call.Arguments, call.TypeArguments, member, call)
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
+	if candidate == nil || candidate.methodBinding == nil {
+		return nil, g.fail(call.Using[0], "using requires a method declaration with generic bounds")
+	}
+	selections, err := g.resolveCallUsing(call)
+	if err != nil {
+		return nil, err
+	}
+	sig, err := g.specializeMethodTarget(candidate.declaration, candidate.methodBinding, selections)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkUnusedCallUsing(selections); err != nil {
+		return nil, g.fail(call, "%v", err)
+	}
+	normalized := *call
+	normalized.Arguments = candidate.methodBinding.arguments
+	if !static {
+		normalized.Arguments = append([]ast.Expression{member.Object}, normalized.Arguments...)
+	}
+	return &usingMethodPlan{sig: sig, call: &normalized}, nil
+}
+
+func (g *gen) usingStaticMethod(receiver valType, name string, call *ast.FunctionCall) (*callableCandidate, error) {
+	var candidates []*callableCandidate
+	var failure error
+	for method := range methodTargetsNamed(name) {
+		if !method.static || !g.methodSetVisible(method) {
+			continue
+		}
+		bound, matches := method.receiverBindings(receiver)
+		if !matches {
+			continue
+		}
+		sig, binding, err := g.inferUsingMethodCandidate(method, receiver, bound, call)
+		if err != nil {
+			failure = err
+			continue
+		}
+		if !g.callableArgumentsMatch(sig.params, binding.arguments) {
+			continue
+		}
+		structs, ifaces, leave := method.enter()
+		shapes, generic := methodCallableShapes(method, sig.subst, structs, ifaces)
+		leave()
+		candidates = append(candidates, &callableCandidate{declaration: method, methodBinding: binding, sig: sig, params: sig.params, ret: sig.ret, generic: generic, patterns: shapes, inherent: true})
+	}
+	if len(candidates) == 0 {
+		return nil, failure
+	}
+	return g.selectCallable(candidates, name)
+}
+
+func (g *gen) emitUsingMethodCall(plan *usingMethodPlan) (valType, error) {
+	if err := g.emitCallArguments(plan.sig, plan.call); err != nil {
+		return valType{}, err
+	}
+	g.a.invoke(0xb8, programClass, plan.sig.jvm, plan.sig.desc, false)
+	return plan.sig.ret, nil
+}

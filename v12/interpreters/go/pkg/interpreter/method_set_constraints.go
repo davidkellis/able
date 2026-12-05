@@ -81,27 +81,36 @@ func (i *Interpreter) enforceMethodSetConstraints(fn *runtime.FunctionValue, rec
 	if cached, ok := i.lookupMethodSetConstraintResultCache(cacheKey); ok {
 		return cached.err
 	}
+	bindings := i.methodSetConstraintBindings(fn.MethodSet, receiver)
+	if bindings == nil {
+		return nil
+	}
+	err := i.enforceConstraintSpecsForPackage(plan.constraints, bindings, packageName)
+	i.storeMethodSetConstraintResultCache(cacheKey, err)
+	return err
+}
+
+func (i *Interpreter) methodSetConstraintBindings(methodSet *runtime.MethodSet, receiver runtime.Value) map[string]ast.TypeExpression {
 	actual := i.typeExpressionFromValue(receiver)
 	if actual == nil {
 		return nil
 	}
+	plan := i.methodSetConstraintPlan(methodSet)
 	bindings := make(map[string]ast.TypeExpression)
 	actualExpanded := i.expandTypeAliasesCached(actual)
 	if actualExpanded == nil {
 		actualExpanded = actual
 	}
-	if fn.MethodSet.TargetType != nil && len(plan.genericNames) > 0 {
-		target := i.expandTypeAliasesCached(fn.MethodSet.TargetType)
+	if methodSet.TargetType != nil && len(plan.genericNames) > 0 {
+		target := i.expandTypeAliasesCached(methodSet.TargetType)
 		if target == nil {
-			target = fn.MethodSet.TargetType
+			target = methodSet.TargetType
 		}
 		matchTypeExpressionTemplate(target, actualExpanded, plan.genericNames, bindings)
 	}
 	bindings["Self"] = actualExpanded
 	i.addStructTypeArgBindings(bindings, receiver)
-	err := i.enforceConstraintSpecsForPackage(plan.constraints, bindings, packageName)
-	i.storeMethodSetConstraintResultCache(cacheKey, err)
-	return err
+	return bindings
 }
 
 func (i *Interpreter) addStructTypeArgBindings(bindings map[string]ast.TypeExpression, receiver runtime.Value) {

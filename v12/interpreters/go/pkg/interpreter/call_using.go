@@ -22,14 +22,7 @@ func usingFunctionDeclaration(callee runtime.Value, target *ast.FunctionDefiniti
 }
 
 func (i *Interpreter) invokeUsingCall(callee runtime.Value, args []runtime.Value, env *runtime.Environment, call *ast.FunctionCall, argsMutable bool, receiver runtime.Value, hasReceiver bool) (runtime.Value, error) {
-	switch bound := callee.(type) {
-	case runtime.BoundMethodValue:
-		callee, receiver, hasReceiver = bound.Method, bound.Receiver, true
-	case *runtime.BoundMethodValue:
-		if bound != nil {
-			callee, receiver, hasReceiver = bound.Method, bound.Receiver, true
-		}
-	}
+	callee, receiver, hasReceiver = usingCallReceiver(callee, receiver, hasReceiver)
 	definition := i.runtimeUsingCallTarget(call)
 	fn := usingFunctionDeclaration(callee, definition)
 	if fn == nil {
@@ -40,7 +33,7 @@ func (i *Interpreter) invokeUsingCall(callee runtime.Value, args []runtime.Value
 		argsMutable = true
 	}
 	if len(args) < minArgsForFunctionValue(fn) {
-		invocation, selected, err := i.prepareUsingCall(definition, call, args, env, fn.Closure)
+		invocation, selected, err := i.prepareUsingCall(fn, definition, call, args, env)
 		if err != nil {
 			return nil, err
 		}
@@ -50,6 +43,18 @@ func (i *Interpreter) invokeUsingCall(callee runtime.Value, args []runtime.Value
 	state.pushCallFrame(call)
 	defer state.popCallFrame()
 	return i.invokeFunction(fn, args, env, call, argsMutable)
+}
+
+func usingCallReceiver(callee, receiver runtime.Value, hasReceiver bool) (runtime.Value, runtime.Value, bool) {
+	switch bound := callee.(type) {
+	case runtime.BoundMethodValue:
+		callee, receiver, hasReceiver = bound.Method, bound.Receiver, true
+	case *runtime.BoundMethodValue:
+		if bound != nil {
+			callee, receiver, hasReceiver = bound.Method, bound.Receiver, true
+		}
+	}
+	return callee, receiver, hasReceiver
 }
 
 func (i *Interpreter) callUsingPartial(partial runtime.PartialFunctionValue, args []runtime.Value, env *runtime.Environment, call *ast.FunctionCall) (runtime.Value, error) {
@@ -74,14 +79,14 @@ func makeUsingPartial(fn *runtime.FunctionValue, args []runtime.Value, call *ast
 	return partial
 }
 
-func (i *Interpreter) prepareUsingCall(decl *ast.FunctionDefinition, call *ast.FunctionCall, args []runtime.Value, env, closure *runtime.Environment) (*ast.FunctionCall, typeParameterImplementations, error) {
+func (i *Interpreter) prepareUsingCall(fn *runtime.FunctionValue, decl *ast.FunctionDefinition, call *ast.FunctionCall, args []runtime.Value, env *runtime.Environment) (*ast.FunctionCall, typeParameterImplementations, error) {
 	plan := i.functionCallGenericPlan(decl)
 	invocation := *call
 	if len(invocation.TypeArguments) == 0 {
 		invocation.TypeArguments = i.inferCallTypeArgumentsForArguments(plan, decl, args)
 	}
 	invocation.TypeArguments = i.resolveSelectedCallTypeArguments(invocation.TypeArguments, env)
-	indexed, err := indexedTypeArgumentsByNames(plan.namesByIndex, plan.expectedCount, invocation.TypeArguments, plan.callingCtx)
+	methodArgs, err := mapTypeArgumentsByNames(plan.namesByIndex, plan.expectedCount, invocation.TypeArguments, plan.callingCtx)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -107,37 +112,43 @@ func (i *Interpreter) prepareUsingCall(decl *ast.FunctionDefinition, call *ast.F
 	for _, name := range plan.namesByIndex {
 		bindings[name] = nil
 	}
+	var bounds []usingCallBound
+	if receiver, hasReceiver := resolveMethodSetReceiver(decl, args); hasReceiver && fn.MethodSet != nil {
+		ownerArgs := i.methodSetConstraintBindings(fn.MethodSet, receiver)
+		owner := i.methodSetConstraintPlan(fn.MethodSet)
+		bounds = i.addUsingCallBounds(bounds, owner.constraints, ownerArgs, fn.Closure)
+		for index, bound := range bounds {
+			// A method's own type parameter shadows the method-set parameter.
+			if _, shadowed := plan.genericNames[bound.parameter]; shadowed {
+				bounds[index].parameter = ""
+			} else if _, generic := owner.genericNames[bound.parameter]; generic {
+				bindings[bound.parameter] = nil
+			}
+		}
+	}
+	bounds = i.addUsingCallBounds(bounds, plan.constraints, methodArgs, fn.Closure)
 	packageName := i.packageNameForEnvironment(env)
-	for _, bound := range plan.constraints {
-		subject := substituteTypeParamsWithIndexedArgs(bound.subject, indexed)
-		subject = canonicalizeTypeExpression(subject, closure, i.typeAliases)
-		iface := substituteTypeParamsWithIndexedArgs(bound.ifaceType, indexed)
-		iface = canonicalizeTypeExpression(iface, closure, i.typeAliases)
-
+	for _, bound := range bounds {
 		chosen := -1
 		var implementationArgs map[string]ast.TypeExpression
 		for index, impl := range selected {
-			args, matches := i.matchUsingImplementation(impl, subject, iface)
+			args, matches := i.matchUsingImplementation(impl, bound.subject, bound.ifaceType)
 			if !matches {
 				continue
 			}
 			if chosen >= 0 {
-				return nil, nil, fmt.Errorf("using implementations %s and %s both match %s: %s", call.Using[chosen].Name, call.Using[index].Name, ast.TypeLabel(subject), ast.TypeLabel(iface))
+				return nil, nil, fmt.Errorf("using implementations %s and %s both match %s: %s", call.Using[chosen].Name, call.Using[index].Name, ast.TypeLabel(bound.subject), ast.TypeLabel(bound.ifaceType))
 			}
 			chosen, implementationArgs = index, args
 		}
 		if chosen < 0 {
-			if err := i.enforceConstraintSpecSubjectForPackage(constraintSpec{ifaceType: iface}, subject, packageName); err != nil {
+			if err := i.enforceConstraintSpecSubjectForPackage(bound.constraintSpec, bound.subject, packageName); err != nil {
 				return nil, nil, err
 			}
 			continue
 		}
-		param, ok := bound.subject.(*ast.SimpleTypeExpression)
-		if !ok || param.Name == nil {
-			return nil, nil, fmt.Errorf("using on a composite bound is not implemented")
-		}
-		if _, declared := bindings[param.Name.Name]; !declared {
-			return nil, nil, fmt.Errorf("using on a concrete bound is not implemented")
+		if _, declared := bindings[bound.parameter]; bound.parameter == "" || !declared {
+			return nil, nil, fmt.Errorf("using on this bound is not implemented")
 		}
 		impl := selected[chosen]
 		// A named implementation cannot satisfy its own prerequisites.
@@ -149,7 +160,7 @@ func (i *Interpreter) prepareUsingCall(decl *ast.FunctionDefinition, call *ast.F
 			}
 		}
 		used[chosen] = true
-		bindings[param.Name.Name] = append(bindings[param.Name.Name], impl)
+		bindings[bound.parameter] = append(bindings[bound.parameter], impl)
 	}
 	for index, matched := range used {
 		if !matched {
@@ -157,6 +168,24 @@ func (i *Interpreter) prepareUsingCall(decl *ast.FunctionDefinition, call *ast.F
 		}
 	}
 	return &invocation, bindings, nil
+}
+
+type usingCallBound struct {
+	constraintSpec
+	parameter string
+}
+
+func (i *Interpreter) addUsingCallBounds(bounds []usingCallBound, specs []constraintSpec, args map[string]ast.TypeExpression, closure *runtime.Environment) []usingCallBound {
+	for _, spec := range specs {
+		var parameter string
+		if name, ok := spec.subject.(*ast.SimpleTypeExpression); ok && name.Name != nil && args[name.Name.Name] != nil {
+			parameter = name.Name.Name
+		}
+		spec.subject = canonicalizeTypeExpression(substituteTypeParamsWithMap(spec.subject, args), closure, i.typeAliases)
+		spec.ifaceType = canonicalizeTypeExpression(substituteTypeParamsWithMap(spec.ifaceType, args), closure, i.typeAliases)
+		bounds = append(bounds, usingCallBound{constraintSpec: spec, parameter: parameter})
+	}
+	return bounds
 }
 
 func (i *Interpreter) matchUsingImplementation(impl runtime.ImplementationNamespaceValue, subject, iface ast.TypeExpression) (map[string]ast.TypeExpression, bool) {

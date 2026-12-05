@@ -65,6 +65,9 @@ func (g *gen) safeMemberCall(expr ast.Expression) (*safeMemberCallPlan, error) {
 	plan := &safeMemberCallPlan{member: member, expr: &access, name: name, source: source,
 		receiver: binding{typ: receiver}, optional: optional, open: open}
 	if call, ok := expr.(*ast.FunctionCall); ok {
+		if open && len(call.Using) != 0 {
+			return nil, g.fail(call.Using[0], "using requires a statically selected method")
+		}
 		derived := *call
 		derived.Callee = &access
 		plan.expr = &derived

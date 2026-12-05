@@ -261,7 +261,7 @@ func (i *Interpreter) prepareSpawnParameterTypes(prepared *preparedSpawnInvocati
 			}
 		}
 		receiver, found := resolveMethodSetReceiver(declaration, prepared.arguments)
-		if found {
+		if found && prepared.implementations == nil {
 			if err := i.enforceMethodSetConstraints(fn, receiver, env); err != nil {
 				return err
 			}
@@ -350,14 +350,17 @@ func (i *Interpreter) runPreparedSpawn(target *preparedSpawnTarget, env *runtime
 		if prepared.value != nil {
 			return prepared.value, nil
 		}
+		var result runtime.Value
+		var err error
 		if prepared.implementations != nil {
 			fn := prepared.callee.(*runtime.FunctionValue)
 			state := i.stateFromEnv(child)
 			state.pushCallFrame(prepared.call)
 			defer state.popCallFrame()
-			return i.invokeFunctionWithImplementations(fn, prepared.arguments, child, prepared.call, false, prepared.implementations)
+			result, err = i.invokeFunctionWithImplementations(fn, prepared.arguments, child, prepared.call, false, prepared.implementations)
+		} else {
+			result, err = i.callCallableValue(prepared.callee, prepared.arguments, child, prepared.call)
 		}
-		result, err := i.callCallableValue(prepared.callee, prepared.arguments, child, prepared.call)
 		if target.receiver != nil && target.method != "" {
 			return i.preserveInterfaceMethodSelfReturn(target.receiver, target.method, result, err)
 		}

@@ -51,9 +51,6 @@ func (g *gen) spawnFunction(expr *ast.SpawnExpression) (*fnSig, error) {
 	if !ok {
 		return nil, g.fail(expr, "spawn needs a function call or block")
 	}
-	if len(call.Using) != 0 && !g.isUsingFunction(call.Callee) {
-		return nil, g.fail(call.Using[0], "using requires a generic function call")
-	}
 	previous, hinted := g.hint, g.hinted
 	var expected *valType
 	if hinted && previous.kind == kindFuture && previous.elem != nil {
@@ -66,6 +63,16 @@ func (g *gen) spawnFunction(expr *ast.SpawnExpression) (*fnSig, error) {
 			g.spawnFns[expr] = sig
 		}
 		return sig, err
+	}
+	if plan, err := g.prepareUsingMethodCall(call); plan != nil || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		target := &partialPlan{sig: plan.sig, ret: plan.sig.ret}
+		target.captureArguments(plan.sig.params, plan.call.Arguments)
+		sig := capturedSpawnSignature(target)
+		g.spawnFns[expr] = sig
+		return sig, nil
 	}
 	if typ, owned, err := g.placeholderType(call); owned || err != nil {
 		if err != nil {

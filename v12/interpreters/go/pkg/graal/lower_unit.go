@@ -29,7 +29,12 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 	g.futureExpected = nil
 	var typ valType
 	var err error
-	if plan, planErr := g.safeMemberCall(expr); plan != nil || planErr != nil {
+	if plan, planErr := g.prepareUsingMethodCall(expr); plan != nil || planErr != nil {
+		err = planErr
+		if err == nil {
+			typ, err = g.emitUsingMethodCall(plan)
+		}
+	} else if plan, planErr := g.safeMemberCall(expr); plan != nil || planErr != nil {
 		err = planErr
 		if err == nil {
 			typ, err = g.emitSafeMemberCall(plan)
@@ -76,7 +81,12 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 	g.futureExpected = nil
 	var typ valType
 	var err error
-	if plan, planErr := g.safeMemberCall(expr); plan != nil || planErr != nil {
+	if plan, planErr := g.prepareUsingMethodCall(expr); plan != nil || planErr != nil {
+		err = planErr
+		if err == nil {
+			typ = plan.sig.ret
+		}
+	} else if plan, planErr := g.safeMemberCall(expr); plan != nil || planErr != nil {
 		err = planErr
 		if err == nil {
 			typ, err = g.safeMemberCallType(plan)

@@ -12,8 +12,11 @@ inside an already specialized caller. Selected generic operators stay on
 the dictionary-aware bytecode path in branches and
 implicit returns. At `9f740952` the asusrog Go regression chain passed
 typechecking, interpreter suites, both fixture modes, parity, both Go
-stdlib modes and 72 JVM stdlib files. Complete the remaining call forms,
-composite proofs, lexical designation and value capture before publishing.
+stdlib modes and 72 JVM stdlib files. All three runtimes now also pass
+selection fixtures for ordinary and overloaded methods, static methods on
+concrete owners, nil-safe and spawned calls, and an instance's methods-block
+bound. Complete generic factory and partial-method cases, composite proofs,
+lexical designation and value capture before publishing.
 
 ## 2026-12-04 — Derived implementations
 

@@ -3,17 +3,18 @@ package graal
 import "able/interpreter-go/pkg/ast"
 
 type callableCandidate struct {
-	declaration *methodTarget
-	closure     *lexicalCallable
-	sig         *fnSig
-	bound       *boundMethod
-	field       *structField
-	params      []valType // Includes the receiver except for a callable field.
-	ret         valType
-	generic     bool
-	patterns    []callableShape
-	arguments   []ast.Expression
-	inherent    bool
+	declaration   *methodTarget
+	methodBinding *methodCallBinding
+	closure       *lexicalCallable
+	sig           *fnSig
+	bound         *boundMethod
+	field         *structField
+	params        []valType // Includes the receiver except for a callable field.
+	ret           valType
+	generic       bool
+	patterns      []callableShape
+	arguments     []ast.Expression
+	inherent      bool
 }
 
 // Selection and emission share one pool. A candidate's category supplies its
@@ -58,6 +59,7 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 	}
 	var candidates []*callableCandidate
 	var failure error
+	using := usingMethodSite(site)
 	owner := typeQualifiedOwner(site)
 	methods := methodTargetsNamed(name)
 	if owner == "" && g.defaultBodyUsesInterface(value, name) {
@@ -71,7 +73,14 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 		if !matches {
 			continue
 		}
-		sig, err := g.bindMethodTarget(method, value, bound, args, explicit)
+		var sig *fnSig
+		var binding *methodCallBinding
+		var err error
+		if using != nil {
+			sig, binding, err = g.inferUsingMethodCandidate(method, value, bound, using)
+		} else {
+			sig, err = g.bindMethodTarget(method, value, bound, args, explicit)
+		}
 		if err != nil {
 			failure = err
 			continue
@@ -83,7 +92,7 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 		structs, ifaces, leave := method.enter()
 		shapes, generic := methodCallableShapes(method, sig.subst, structs, ifaces)
 		leave()
-		candidates = append(candidates, &callableCandidate{declaration: method, sig: sig, params: sig.params, ret: sig.ret, generic: generic, patterns: shapes, arguments: actuals, inherent: true})
+		candidates = append(candidates, &callableCandidate{declaration: method, methodBinding: binding, sig: sig, params: sig.params, ret: sig.ret, generic: generic, patterns: shapes, arguments: actuals, inherent: true})
 	}
 	if owner != "" {
 		if len(candidates) == 0 {

@@ -8,7 +8,22 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
+type methodCallBinding struct {
+	receiver  valType
+	owner     map[string]valType
+	bound     map[string]valType
+	arguments []ast.Expression
+}
+
 func (g *gen) bindMethodTarget(m *methodTarget, value valType, bound map[string]valType, args []ast.Expression, explicit []ast.TypeExpression, methodSeeds ...map[string]valType) (*fnSig, error) {
+	binding, err := g.inferMethodTarget(m, value, bound, args, explicit, methodSeeds...)
+	if err != nil {
+		return nil, err
+	}
+	return g.specializeMethodTarget(m, binding, nil)
+}
+
+func (g *gen) inferMethodTarget(m *methodTarget, value valType, bound map[string]valType, args []ast.Expression, explicit []ast.TypeExpression, methodSeeds ...map[string]valType) (*methodCallBinding, error) {
 	ownerBound := map[string]valType{"Self": value}
 	for _, parameter := range m.ownerParams {
 		if typ, ok := bound[parameter.Name.Name]; ok {
@@ -51,15 +66,20 @@ func (g *gen) bindMethodTarget(m *methodTarget, value valType, bound map[string]
 		}
 		bound = inferred
 	}
-	caller := activeGlobals
-	structs, ifaces, leave := m.enter()
-	defer leave()
 	for _, parameter := range m.ownerParams {
 		if _, ok := ownerBound[parameter.Name.Name]; !ok {
 			ownerBound[parameter.Name.Name] = bound[parameter.Name.Name]
 		}
 	}
-	ownerBound, err := bindMethodScopeRequirements(m.ownerParams, m.where, ownerBound, structs, ifaces, caller)
+	return &methodCallBinding{receiver: value, owner: ownerBound, bound: bound, arguments: args}, nil
+}
+
+func (g *gen) specializeMethodTarget(m *methodTarget, binding *methodCallBinding, selections []callUsingSelection) (*fnSig, error) {
+	caller := activeGlobals
+	structs, ifaces, leave := m.enter()
+	defer leave()
+	bound := copyEnv(binding.bound)
+	ownerBound, err := bindMethodScopeRequirements(m.ownerParams, m.where, binding.owner, structs, ifaces, caller, selections)
 	if err != nil {
 		return nil, err
 	}
@@ -72,7 +92,7 @@ func (g *gen) bindMethodTarget(m *methodTarget, value valType, bound map[string]
 			bound[name] = typ
 		}
 	}
-	bound, err = bindMethodScopeRequirements(m.fn.GenericParams, m.fn.WhereClause, bound, structs, ifaces, caller)
+	bound, err = bindMethodScopeRequirements(m.fn.GenericParams, m.fn.WhereClause, bound, structs, ifaces, caller, selections)
 	if err != nil {
 		return nil, err
 	}
@@ -81,16 +101,15 @@ func (g *gen) bindMethodTarget(m *methodTarget, value valType, bound map[string]
 	if err != nil {
 		return nil, err
 	}
-	if !resolved.same(value) {
+	if !resolved.same(binding.receiver) {
 		return nil, fmt.Errorf("method receiver changed during specialization")
 	}
 	resolved.dictionaries = bound["Self"].dictionaries
-	value = resolved
-	bound["Self"] = value
+	bound["Self"] = resolved
 	var key strings.Builder
 	key.WriteString(m.id)
 	key.WriteByte('_')
-	key.WriteString(typeKey(value))
+	key.WriteString(typeKey(resolved))
 	keys := make([]string, 0, len(bound))
 	for name := range bound {
 		keys = append(keys, name)
@@ -107,6 +126,24 @@ func (g *gen) bindMethodTarget(m *methodTarget, value valType, bound map[string]
 	if sig := m.cache[id]; sig != nil {
 		return sig, nil
 	}
+	sig, err := methodTargetSignature(m, resolved, bound, structs, ifaces, id)
+	if err != nil {
+		return nil, err
+	}
+	m.cache[id] = sig
+	if sig.inferReturn {
+		context := *g
+		context.structs, context.ifaces = structs, ifaces
+		if _, err := context.functionReturn(sig); err != nil {
+			delete(m.cache, id)
+			return nil, err
+		}
+	}
+	blanketPending = append(blanketPending, sig)
+	return sig, nil
+}
+
+func methodTargetSignature(m *methodTarget, value valType, bound map[string]valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, id string) (*fnSig, error) {
 	parameters := make([]valType, len(m.fn.Params))
 	for i, p := range m.fn.Params {
 		_, typ, err := paramType(p, structs, value, ifaces, bound)
@@ -127,15 +164,5 @@ func (g *gen) bindMethodTarget(m *methodTarget, value valType, bound map[string]
 	if m.site != nil {
 		sig.home = m.site.home
 	}
-	m.cache[id] = sig
-	if sig.inferReturn {
-		context := *g
-		context.structs, context.ifaces = structs, ifaces
-		if _, err := context.functionReturn(sig); err != nil {
-			delete(m.cache, id)
-			return nil, err
-		}
-	}
-	blanketPending = append(blanketPending, sig)
 	return sig, nil
 }

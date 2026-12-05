@@ -1,0 +1,4 @@
+{
+  "description": "Select implementations for the type parameters of instance, static and safe method calls",
+  "expect": { "stdout": ["2", "9", "7", "true", "9", "7"], "exit": 0 }
+}
