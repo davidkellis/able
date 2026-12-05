@@ -386,13 +386,17 @@ environment. All three apply selections after resolving an overload and
 preserve selections made while forming a partial application. The shared
 `10_37_using_direct` fixture exercises
 primitive comparisons and member calls through the selected bound, concrete
-comparison in the same body, and a later call with ordinary dispatch.
+comparison in the same body, a later call with ordinary dispatch, and
+forwarding the selected bound to another generic function.
 `10_38_using_after_overload` covers a generic overload with only a named
 proof. `10_39_using_partial` checks a returned callable, generic bytecode
 branches and returns, and spawned calls. `10_40_using_qualified` selects a
 named implementation and calls a generic function through a package
-namespace. Lexical `using`, additional call forms, transitive
-runtime forwarding and storage in bounded structs remain open.
+namespace. Lexical `using`, instance and static method call selections,
+proofs involving a composite subject, and storage in bounded structs remain
+open. The spec's blanket `Desc` example also needs a check of how the
+implementation body dispatches through its own `T: Ord` prerequisite. Graal
+currently reports that `cmp` requires a concrete receiver in that body.
 
 - **Parser**: `using` in `KEYWORDS`; an optional `using_clause` on call
   expressions (including trailing-lambda calls), same-line only; a

@@ -22,11 +22,12 @@ func (e *Environment) TypeParameterImplementations(name string) []Implementation
 		if state == nil {
 			continue
 		}
-		if !scope.isSingleThread() {
+		threaded := !scope.isSingleThread()
+		if threaded {
 			state.mu.RLock()
 		}
 		bindings, found := state.meta.parameterImpls[name]
-		if !scope.isSingleThread() {
+		if threaded {
 			state.mu.RUnlock()
 		}
 		if found {

@@ -4,11 +4,13 @@ The parser and checker accept `using` clauses and validate direct and
 transitive call obligations. A direct generic function call can select
 an implementation for its direct bounds in both Go modes and Graal. The
 shared fixtures for primitive ordering, overload resolution, partial
-application, namespace qualification and spawned calls passed in all
-three runtimes locally. Selected generic
+application, namespace qualification, spawned calls and forwarding through a
+type parameter passed in all three runtimes locally. Selected generic
 operators stay on the dictionary-aware bytecode path in branches and
-implicit returns. Complete the remaining call forms, transitive proof forwarding, lexical
-designation and value capture before publishing this work.
+implicit returns. At `9f740952` the asusrog Go regression chain passed
+typechecking, interpreter suites, both fixture modes, parity, both Go
+stdlib modes and 72 JVM stdlib files. Complete the remaining call forms,
+composite proofs, lexical designation and value capture before publishing.
 
 ## 2026-12-04 — Derived implementations
 

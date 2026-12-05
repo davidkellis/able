@@ -312,6 +312,9 @@ func (c *Checker) inferredTypeLabel(typ Type) ast.TypeExpression {
 			c.inferredTypeLabels = make(map[ast.TypeExpression]Type)
 		}
 		c.inferredTypeLabels[label] = typ
+		if _, parameter := typ.(TypeParameterType); parameter {
+			c.infer.set(label, typ)
+		}
 	}
 	return label
 }

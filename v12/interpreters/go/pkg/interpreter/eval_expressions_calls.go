@@ -251,11 +251,19 @@ func (i *Interpreter) invokeFunctionWithImplementations(fn *runtime.FunctionValu
 			}
 			i.hasCallImplementationSelections.Store(true)
 		} else if call != nil && len(decl.GenericParams) > 0 {
-			if err := i.populateCallTypeArguments(decl, call, args); err != nil {
+			var err error
+			call, selections, err = i.forwardCallImplementations(decl, call, env, fn.Closure)
+			if err != nil {
 				return nil, err
 			}
+			if selections == nil {
+				if err := i.populateCallTypeArguments(decl, call, args); err != nil {
+					return nil, err
+				}
+			}
 		}
-		if !using {
+		hasSelectedBounds := selections != nil
+		if !hasSelectedBounds {
 			selections = i.shadowedTypeParameterImplementations(decl, fn.Closure)
 		}
 		callPlan := i.functionRuntimeGenericBindingPlan(fn)
@@ -280,7 +288,7 @@ func (i *Interpreter) invokeFunctionWithImplementations(fn *runtime.FunctionValu
 			}
 		}
 		needsCallLocalTypeBindings := hasReceiver && callPlan.callLocalUsed
-		if !using && call != nil && len(decl.GenericParams) > 0 && callPlan.hasGenericConstraints {
+		if !hasSelectedBounds && call != nil && len(decl.GenericParams) > 0 && callPlan.hasGenericConstraints {
 			if err := i.enforceGenericConstraintsIfAny(decl, call, env); err != nil {
 				return nil, err
 			}
@@ -305,6 +313,9 @@ func (i *Interpreter) invokeFunctionWithImplementations(fn *runtime.FunctionValu
 		callTypeBindings := functionCallTypeBindingSet{}
 		if !reuseClosureEnv {
 			callTypeBindings = i.functionCallTypeBindingSetWithPlanAndEnv(fn, decl, call, receiver, needsCallLocalTypeBindings, callPlan, env)
+			if hasSelectedBounds {
+				callTypeBindings.explicit = buildExplicitCallTypeBindingRuntimeValues(decl.GenericParams, call.TypeArguments)
+			}
 			var reusableEnv *runtime.Environment
 			if len(selections) == 0 {
 				reusableEnv, _ = i.reusableBytecodeCallEnvForResolvedBindings(fn, decl, call, slotProgram, callTypeBindings)

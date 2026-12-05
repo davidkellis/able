@@ -267,6 +267,9 @@ func (vm *bytecodeVM) tryInlineResolvedCallFromStack(fn *runtime.FunctionValue, 
 		}
 		return nil, nil
 	}
+	if vm.interp.callMayForwardImplementations(callNode, vm.env) {
+		return nil, nil
+	}
 	prog, ok := fn.Bytecode.(*bytecodeProgram)
 	if !ok || prog == nil {
 		if vm.interp != nil {

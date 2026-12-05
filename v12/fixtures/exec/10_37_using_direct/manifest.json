@@ -1,7 +1,7 @@
 {
   "description": "A per-call Ord selection changes generic operators and methods only for that call",
   "expect": {
-    "stdout": ["true", "true", "true", "true", "false", "false", "false", "true", "true", "true", "true", "true"],
+    "stdout": ["true", "true", "true", "true", "false", "false", "false", "true", "true", "true", "true", "true", "false", "false", "false", "true"],
     "exit": 0
   }
 }

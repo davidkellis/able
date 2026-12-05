@@ -53,6 +53,7 @@ func (i *Interpreter) prepareUsingCall(decl *ast.FunctionDefinition, call *ast.F
 	if len(invocation.TypeArguments) == 0 {
 		invocation.TypeArguments = i.inferCallTypeArgumentsForArguments(plan, decl, args)
 	}
+	invocation.TypeArguments = i.resolveSelectedCallTypeArguments(invocation.TypeArguments, env)
 	indexed, err := indexedTypeArgumentsByNames(plan.namesByIndex, plan.expectedCount, invocation.TypeArguments, plan.callingCtx)
 	if err != nil {
 		return nil, nil, err
@@ -82,8 +83,7 @@ func (i *Interpreter) prepareUsingCall(decl *ast.FunctionDefinition, call *ast.F
 	packageName := i.packageNameForEnvironment(env)
 	for _, bound := range plan.constraints {
 		subject := substituteTypeParamsWithIndexedArgs(bound.subject, indexed)
-		subject = resolveRuntimeTypeBindings(subject, env, make(map[string]struct{}))
-		subject = canonicalizeTypeExpression(subject, env, i.typeAliases)
+		subject = canonicalizeTypeExpression(subject, closure, i.typeAliases)
 		iface := substituteTypeParamsWithIndexedArgs(bound.ifaceType, indexed)
 		iface = canonicalizeTypeExpression(iface, closure, i.typeAliases)
 

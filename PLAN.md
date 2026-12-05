@@ -392,9 +392,11 @@ operation set; see the style guide's "Where the operations live"). Open:
   guards against it); `derive` now expands into ordinary implementations in
   both Go interpreters and Graal (§10.2.6, `v12/design/derive.md`). The
   `using` clause now dispatches through direct generic function bounds in
-  both Go interpreters and Graal. Complete the remaining call forms, proof
-  forwarding, lexical designations and value-captured dictionaries
-  (§10.3.5–10.3.6, `v12/design/impl-selection.md`). Graal's HashMap key bridge still lacks structural union
+  both Go interpreters and Graal, including overloads, partial applications
+  and forwarding to another generic function. Complete method and static call
+  selections, composite proofs, lexical designations and value capture
+  (§10.3.5–10.3.6, `v12/design/impl-selection.md`). Graal's HashMap key bridge
+  still lacks structural union
   equality when a union key supplies its own `Hash`.
 - Go runtimes: an impl method whose declared return type nests the impl's
   type parameters (`-> (Iterator (MapEntry K V))`) fails the return upcast

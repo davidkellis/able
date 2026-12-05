@@ -16,8 +16,13 @@ fn report<T: Ord>(first: T, second: T) -> void {
   print(3 < 5)
 }
 
+fn forward<T: Ord>(first: T, second: T) -> void {
+  report(first, second)
+}
+
 fn main() -> void {
   report(3, 5)
   report(3, 5) using Descending
   report(3, 5)
+  forward(3, 5) using Descending
 }
