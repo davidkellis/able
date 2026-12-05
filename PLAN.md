@@ -55,6 +55,13 @@ Architecture and acceptance criteria:
 
 ## Current handoff
 
+The December 4 correctness work aligns Graal with §4.6.2 and fixes typed
+dynamic declarations, nested union array literals, and bytecode overflow
+rescue. The first verification run exposed a nullable channel visitor in
+the stdlib and a refutable pattern in the Graal parity tests. Both now
+bind the payload explicitly. See `v12/LOG.md` for the measured dynamic
+compilation improvement and verification status.
+
 On 2026-12-02, the Linux release builder produced one `able` executable
 with the kernel, stdlib, runtime helpers, Eclipse Java compiler, and JVM
 REPL. The runtime-only smoke test passed ordinary builds, Java externs,
@@ -380,7 +387,7 @@ operation set; see the style guide's "Where the operations live"). Open:
   ListIterator -> Iterator upcast in that layout's `iterator()`. The Go
   runtimes handle such impls. Also: the Go runtime checks impl constraints
   by method name (so `Array f64` matches the `Eq` impl; the identity shortcut
-  guards against it); `derive` design note awaiting approval
+  guards against it); `derive` is specified in §10.2.6
   (v12/design/derive.md).
 - Go runtimes: an impl method whose declared return type nests the impl's
   type parameters (`-> (Iterator (MapEntry K V))`) fails the return upcast

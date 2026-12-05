@@ -882,6 +882,10 @@ infer a new Go/bytecode performance task from historical status notes.
 
 ## Unresolved specification decisions
 
+- §6.3.2 and §11.3.2 show `OverflowError { message }` and
+  `ShiftOutOfRangeError { message }`. The canonical stdlib exposes `operation`
+  and `shift` respectively. Decide the field contract and align the
+  declarations, raised values, and `Error.message()` across runtimes.
 - §9.4 says a non-callable field blocks a same-named method, while existing
   Error/Named programs use method fallback over String fields. Maintainer
   clarification was requested on 2026-10-25. Callable fields have the specified

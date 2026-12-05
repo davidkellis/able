@@ -125,7 +125,7 @@ fn ten() -> i64 { 10 }
 fn present() -> ?i64 { ten() }
 fn person() -> Named { Person { name: "ada" } }
 fn main() {
-  Num { value::n: i64 } := Num { value: present() }
+  Num { value::n: i64 } := Num { value: present() } else { return }
   print(n)
   Hold { item::who: Person } := Hold { item: person() } else { return }
   print(who.name())

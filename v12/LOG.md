@@ -1,3 +1,31 @@
+## 2026-12-04 — Graal handoff and bytecode rescue
+
+Graal retains nullable declaration types after nil tests. Dynamic typed
+module bindings raise `MatchError`, and contextual nested array literals
+fit the array member of an element union. The Go interpreters retain
+union element types on array literals for runtime type labels. The
+bytecode VM now raises `OverflowError` from raw integer addition and
+subtraction, including when monitored by `rescue`.
+
+The canonical stdlib channel visitor binds a receive payload with a
+pattern and keeps the nil end sentinel. The experimental semantic-bytecode
+executor and ABI moved out of the Go module into `archive/semantic-bytecode`.
+The wrapper batches JVM tests, and the JVM tests share a compiler binary
+per test process.
+
+On asusrog, the canonical dynamic Array-method probe ran in 25.04 s
+median before the handoff, 12.66 s with the inherited implementation
+prefilter and Java extern cache, and 6.88 s with the exact primitive
+target prefilter. Each measurement used three processes and verified
+identical stdout. The last change also left the entry JAR byte-identical.
+Focused compiler, cache and shared fixture tests passed. Full verification
+is required before publishing either repository.
+
+Pending runtime issue: a failed top-level declaration in Graal `dyn.eval`
+reports the right `MatchError` but currently prevents a retry of the same
+binding with `:=`. Investigate binding publication separately from prior
+successful side effects in the evaluation.
+
 ## 2026-11-09 — Handoff cleanup, canonical test run options, approved spec changes
 
 Picked up from the interrupted Codex session (it stopped 12/28 roots into its
