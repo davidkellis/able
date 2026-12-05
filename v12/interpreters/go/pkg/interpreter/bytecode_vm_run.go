@@ -236,7 +236,7 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 				}
 				var result runtime.Value
 				if err == nil {
-					result, err = vm.interp.applyUnaryOperator(instr.operator, operand)
+					result, err = vm.applyUnaryInstruction(instr, operand)
 				}
 				if err != nil {
 					err = vm.interp.wrapStandardRuntimeError(err)

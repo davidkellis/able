@@ -98,6 +98,14 @@ func (c *Checker) checkBinaryExpression(env *Environment, expr *ast.BinaryExpres
 			return []Diagnostic{{Message: "typechecker: invalid pipe expression", Node: expr}}, UnknownType{}
 		}
 		pipeDiags, pipeType := c.checkFunctionCallExpression(env, pipeCall)
+		if len(pipeCall.Using) != 0 {
+			source := expr.Right.(*ast.FunctionCall)
+			c.recordCallableSelection(source, c.callableSelections[pipeCall])
+			c.infer.set(source, pipeType)
+			if len(source.TypeArguments) == 0 {
+				source.TypeArguments = pipeCall.TypeArguments
+			}
+		}
 		c.infer.set(expr, pipeType)
 		return pipeDiags, pipeType
 	}
@@ -407,6 +415,18 @@ func (c *Checker) resolveUnaryOperatorInterface(operandType Type, ifaceName, met
 	if operandType == nil || isUnknownType(operandType) {
 		return UnknownType{}, false
 	}
+	if parameter, ok := operandType.(TypeParameterType); ok {
+		for _, constraint := range c.typeParamConstraints(parameter.ParameterName) {
+			decl := c.resolveConstraintInterfaceType(constraint)
+			if decl.err != "" || decl.iface.InterfaceName != ifaceName {
+				continue
+			}
+			if method, found := c.methodFromConstraint(parameter.ParameterName, constraint, methodName); found {
+				return method.Return, true
+			}
+		}
+		return UnknownType{}, false
+	}
 	iface := InterfaceType{InterfaceName: ifaceName}
 	if ok, _ := c.typeImplementsInterface(operandType, iface, []Type{UnknownType{}}); !ok {
 		return UnknownType{}, false
@@ -449,7 +469,9 @@ func buildPipeCall(expr *ast.BinaryExpression) *ast.FunctionCall {
 			copy(copied, typeArgs)
 			typeArgs = copied
 		}
-		return ast.NewFunctionCall(call.Callee, args, typeArgs, call.IsTrailingLambda)
+		resolved := ast.NewFunctionCall(call.Callee, args, typeArgs, call.IsTrailingLambda)
+		resolved.Using = call.Using
+		return resolved
 	}
 	return ast.NewFunctionCall(expr.Right, []ast.Expression{expr.Left}, nil, false)
 }

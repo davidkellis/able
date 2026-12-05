@@ -39,6 +39,7 @@ func (g *gen) planPipe(pipe *ast.BinaryExpression) (*pipePlan, error) {
 	callee := pipe.Right
 	var args []ast.Expression
 	var explicit []ast.TypeExpression
+	var using []*ast.Identifier
 	trailing := false
 	if g.ownsPlaceholder(pipe.Right) {
 		callee, err = g.pipePlaceholder(pipe.Right, typ, plan.name+"_ph")
@@ -47,8 +48,10 @@ func (g *gen) planPipe(pipe *ast.BinaryExpression) (*pipePlan, error) {
 		}
 	} else if call, ok := pipe.Right.(*ast.FunctionCall); ok {
 		callee, args, explicit, trailing = call.Callee, call.Arguments, call.TypeArguments, call.IsTrailingLambda
+		using = call.Using
 	}
 	plan.call = ast.NewFunctionCall(callee, append([]ast.Expression{ast.ID(plan.name)}, args...), explicit, trailing)
+	plan.call.Using = using
 	ast.SetSpan(plan.call, pipe.Span())
 	g.pipes[pipe] = plan
 	return plan, nil

@@ -7,6 +7,14 @@ import (
 	"able/interpreter-go/pkg/runtime"
 )
 
+func (vm *bytecodeVM) applyUnaryInstruction(instr *bytecodeInstruction, operand runtime.Value) (runtime.Value, error) {
+	var expression ast.Expression
+	if unary, ok := instr.node.(*ast.UnaryExpression); ok {
+		expression = unary.Operand
+	}
+	return vm.interp.applyUnaryOperatorInScope(instr.operator, expression, operand, vm.env)
+}
+
 func (vm *bytecodeVM) execBinarySpecializedOpcode(instr *bytecodeInstruction, left runtime.Value, right runtime.Value) (runtime.Value, bool, error) {
 	switch instr.op {
 	case bytecodeOpBinaryIntAdd, bytecodeOpReturnBinaryIntAdd, bytecodeOpReturnBinaryIntAddI32:

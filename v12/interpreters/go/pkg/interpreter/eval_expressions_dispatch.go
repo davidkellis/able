@@ -380,7 +380,7 @@ func (i *Interpreter) evaluateUnaryExpression(expr *ast.UnaryExpression, env *ru
 			return nil, err
 		}
 	}
-	return i.applyUnaryOperator(string(expr.Operator), operand)
+	return i.applyUnaryOperatorInScope(string(expr.Operator), expr.Operand, operand, env)
 }
 
 func (i *Interpreter) applyUnaryOperator(operator string, operand runtime.Value) (runtime.Value, error) {

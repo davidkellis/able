@@ -385,9 +385,10 @@ direct bounds. Both Go runtimes install selections on the invocation
 environment. All three apply selections after resolving an overload and
 preserve selections made while forming a partial application. The shared
 `10_37_using_direct` fixture exercises
-primitive comparisons and member calls through the selected bound, concrete
-comparison in the same body, a later call with ordinary dispatch, and
-forwarding the selected bound to another generic function.
+primitive comparisons, unary negation, member calls through the selected
+bound, concrete comparisons in the same body, a later call with ordinary
+dispatch, and forwarding the selected bound to another generic function.
+It also checks explicit selection on a pipe's call.
 `10_38_using_after_overload` covers a generic overload with only a named
 proof. `10_39_using_partial` checks a returned callable, generic bytecode
 branches and returns, and spawned calls. `10_40_using_qualified` selects a

@@ -251,6 +251,18 @@ func (i *Interpreter) applySelectedBinaryOperator(op string, implementations []r
 	return nil, false, nil
 }
 
+func (i *Interpreter) applyUnaryOperatorInScope(op string, expr ast.Expression, operand runtime.Value, env *runtime.Environment) (runtime.Value, error) {
+	if implementations := i.selectedImplementations(expr, env); len(implementations) != 0 {
+		if dispatch, ok := unaryInterfaces[op]; ok {
+			if method := i.selectedOperatorMethod(implementations, dispatch); method != nil {
+				actual := bytecodeMaterializeRawValue(unwrapInterfaceValue(operand))
+				return i.callCallableValue(method, []runtime.Value{actual}, env, nil)
+			}
+		}
+	}
+	return i.applyUnaryOperator(op, operand)
+}
+
 func (i *Interpreter) selectedOperatorMethod(implementations []runtime.ImplementationNamespaceValue, dispatch operatorDispatch) runtime.Value {
 	// Operators refer to the kernel protocols even when a package defines its
 	// own interface with the same short name.

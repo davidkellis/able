@@ -9,6 +9,10 @@ Descending = impl Ord for i32 {
   fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
 }
 
+Scale = impl Neg i32 for i32 {
+  fn neg(self: Self) -> i32 { self * 10 }
+}
+
 fn report<T: Ord>(first: T, second: T) -> void {
   print(first < second)
   print(first <= second)
@@ -20,9 +24,14 @@ fn forward<T: Ord>(first: T, second: T) -> void {
   report(first, second)
 }
 
+fn negate<T: Neg T>(value: T) -> T { -value }
+
 fn main() -> void {
   report(3, 5)
   report(3, 5) using Descending
   report(3, 5)
   forward(3, 5) using Descending
+  print(negate(3))
+  print(negate(3) using Scale)
+  print(4 |> negate() using Scale)
 }
