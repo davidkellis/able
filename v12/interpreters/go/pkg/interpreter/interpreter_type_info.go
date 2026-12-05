@@ -205,6 +205,9 @@ func (i *Interpreter) arrayElementTypeExpressionWithoutMaterializing(arr *runtim
 	if arr == nil {
 		return nil, false
 	}
+	if arr.State != nil && arr.State.DeclaredElementType != nil {
+		return arr.State.DeclaredElementType, true
+	}
 	if arr.State != nil && arr.State.ElementTypeTokenKnown {
 		if expr, ok := arrayElementTypeExpressionFromIndexToken(arr.State.ElementTypeToken); ok {
 			return expr, true

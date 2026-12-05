@@ -1,0 +1,19 @@
+package exec_06_08_union_array_type_labels
+
+struct Point { x: i32 }
+
+fn main() -> !void {
+  p := dyn.def_package("union_array.type_labels")!
+  p.def("fn reject(value: bool) -> bool { value }")!
+  dynimport union_array.type_labels.{reject}
+
+  items: Array (Point | String) := ["hello"]
+  alias := items
+  do { print(reject(alias)) } rescue { case err: Error => print(err.message()) }
+  items.pop()
+  do { print(reject(alias)) } rescue { case err: Error => print(err.message()) }
+
+  p.eval("struct Mark { x: i32 }; values: Array (Mark | String) := [\"hello\"];
+  do { wrong: i32 := values; print(wrong) } rescue { case err: Error => print(err.message()) }")!
+  void
+}

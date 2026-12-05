@@ -1,0 +1,11 @@
+{
+  "description": "Array type labels retain the declared element union after mutation and in runtime-defined code",
+  "expect": {
+    "stdout": [
+      "Parameter type mismatch for 'value': expected bool, got Array (Point | String)",
+      "Parameter type mismatch for 'value': expected bool, got Array (Point | String)",
+      "Typed pattern mismatch in assignment: expected i32, got Array (Mark | String)"
+    ],
+    "exit": 0
+  }
+}

@@ -7,6 +7,10 @@ import (
 	"able/interpreter-go/pkg/runtime"
 )
 
+func (i *Interpreter) checkedArrayUnionElementType(_ *ast.ArrayLiteral) ast.TypeExpression {
+	return nil
+}
+
 func (i *Interpreter) staticReceiverTypeForCall(_ *ast.FunctionCall, _ *runtime.Environment) ast.TypeExpression {
 	return nil
 }

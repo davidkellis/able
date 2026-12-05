@@ -183,6 +183,7 @@
   {"id": "exec/06_07_iterator_pipeline","status": "seeded","spec_sections": ["6.1.8","6.3","6.4"],"focus": "generator literal yield/next protocol and pipeline operator"},
   {"id": "exec/06_08_array_ops_mutability","status": "seeded","spec_sections": ["6.8"],"focus": "array mutation, bounds checks, and iteration semantics"},
   {"id": "exec/06_08_array_union_member_literals","status": "seeded","spec_sections": ["4.6","6.8"],"focus": "Nested array literals in an array of union members use the selected member's element type"},
+  {"id": "exec/06_08_union_array_type_labels","status": "seeded","spec_sections": ["6.8","6.10"],"focus": "Typed arrays report the declared element union across aliases, mutation and dynamic evaluation"},
   {"id": "exec/06_09_lexical_trailing_commas_line_join","status": "seeded","spec_sections": ["6.9"],"focus": "line joining within delimiters and trailing commas in literals/imports"},
   {"id": "exec/06_09_unicode_identifiers_encoding","status": "seeded","spec_sections": ["6.9","4.5","12.2"],"focus": "Unicode names, complete keyword prefixes in spawn calls, and text encoding"},
   {"id": "exec/06_10_char_values_boundaries","status": "seeded","spec_sections": ["4.2","6.1.4","6.8","10.3.4","12.2"],"focus": "Character identity across arrays, interface views, generic values, captures, and Future payloads"},

@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/runtime"
 )
 
@@ -156,7 +157,8 @@ func (vm *bytecodeVM) execArrayLiteral(instr *bytecodeInstruction) error {
 	}
 	vm.clearStackFrom(start)
 	vm.truncateStack(start)
-	arr := vm.interp.newArrayValue(values, len(values))
+	literal, _ := instr.node.(*ast.ArrayLiteral)
+	arr := vm.interp.newArrayLiteralValue(literal, values, vm.env)
 	vm.trackBytecodeArrayOwnershipCreation(arr)
 	vm.appendStackValue(arr)
 	vm.ip++

@@ -1,10 +1,13 @@
 package runtime
 
+import "able/interpreter-go/pkg/ast"
+
 type ArrayState struct {
 	Values                []Value
 	Capacity              int
 	Revision              uint64
 	ValuesMaterialized    bool
+	DeclaredElementType   ast.TypeExpression // Set before a typed literal is shared.
 	ElementTypeToken      uint16
 	ElementTypeTokenKnown bool
 	CachedI32Values       []int32

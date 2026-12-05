@@ -107,7 +107,7 @@ func (i *Interpreter) evaluateExpression(node ast.Expression, env *runtime.Envir
 			}
 			values = append(values, val)
 		}
-		return i.newArrayValue(values, len(values)), nil
+		return i.newArrayLiteralValue(n, values, env), nil
 	case *ast.TypeCastExpression:
 		value, err := i.evaluateExpression(n.Expression, env)
 		if err != nil {

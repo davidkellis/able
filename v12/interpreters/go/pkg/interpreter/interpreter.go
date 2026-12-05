@@ -262,7 +262,8 @@ type Interpreter struct {
 	// declaration loaded) to its error kind.
 	standardErrorAmbient map[*runtime.StructDefinitionValue]string
 	// dynamicDecls holds runtime-defined function declarations (spec 5.1).
-	dynamicDecls sync.Map
+	dynamicDecls             sync.Map
+	dynamicArrayLiteralTypes sync.Map
 
 	stringHostReady bool
 	osReady         bool

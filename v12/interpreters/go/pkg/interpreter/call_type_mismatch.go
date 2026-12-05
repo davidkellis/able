@@ -30,9 +30,10 @@ func (i *Interpreter) registerDynamicModule(module *ast.Module) {
 		switch n := node.(type) {
 		case *ast.FunctionDefinition:
 			i.dynamicDecls.Store(n, struct{}{})
-			adoptReturnLiterals(n)
+			i.adoptReturnLiterals(n)
 		case *ast.AssignmentExpression:
 			if typed, ok := n.Left.(*ast.TypedPattern); ok && typed != nil {
+				i.noteDynamicArrayLiteralType(n.Right, typed.TypeAnnotation)
 				if literal, ok := adoptableLiteral(n.Right, typed.TypeAnnotation); ok {
 					kind := ast.IntegerType(cachedSimpleTypeName(typed.TypeAnnotation))
 					literal.IntegerType = &kind
@@ -55,11 +56,12 @@ func (i *Interpreter) isDynamicFunction(fn *runtime.FunctionValue) bool {
 	return found
 }
 
-func adoptReturnLiterals(fn *ast.FunctionDefinition) {
+func (i *Interpreter) adoptReturnLiterals(fn *ast.FunctionDefinition) {
 	if fn == nil || fn.ReturnType == nil || fn.Body == nil {
 		return
 	}
 	adopt := func(expr ast.Expression) {
+		i.noteDynamicArrayLiteralType(expr, fn.ReturnType)
 		if literal, ok := adoptableLiteral(expr, fn.ReturnType); ok {
 			kind := ast.IntegerType(cachedSimpleTypeName(fn.ReturnType))
 			literal.IntegerType = &kind

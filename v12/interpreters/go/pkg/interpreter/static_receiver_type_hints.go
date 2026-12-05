@@ -8,6 +8,19 @@ import (
 	"able/interpreter-go/pkg/typechecker"
 )
 
+func (i *Interpreter) checkedArrayUnionElementType(node *ast.ArrayLiteral) ast.TypeExpression {
+	array, ok := i.runtimeInferenceFactsSnapshot()[node].(typechecker.ArrayType)
+	if !ok {
+		return nil
+	}
+	switch array.Element.(type) {
+	case typechecker.UnionType, typechecker.UnionLiteralType, typechecker.NullableType:
+		return inferredTypeExpression(array.Element)
+	default:
+		return nil
+	}
+}
+
 func (i *Interpreter) staticAssignmentDestinationType(target ast.AssignmentTarget) ast.TypeExpression {
 	var node ast.Node
 	switch left := target.(type) {
