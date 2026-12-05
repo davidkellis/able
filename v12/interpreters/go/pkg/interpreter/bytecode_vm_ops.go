@@ -497,7 +497,7 @@ func (vm *bytecodeVM) execBinary(instr *bytecodeInstruction, slotConstIntImmTabl
 				}
 				if !overflow {
 					if err := ensureFitsInt64Type(kind, result); err != nil {
-						return false, err
+						return vm.handleBytecodeRuntimeError(err, instr.node)
 					}
 					vm.replaceTop2RawIntegerUnchecked(kind, result)
 					vm.ip++

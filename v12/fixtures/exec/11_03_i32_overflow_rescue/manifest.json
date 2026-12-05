@@ -1,0 +1,7 @@
+{
+  "description": "Checked i32 arithmetic raises a rescuable OverflowError and preserves a failed assignment's destination",
+  "expect": {
+    "stdout": ["add", "subtract", "call", "multiply", "compound", "fused", "2147483647"],
+    "exit": 0
+  }
+}

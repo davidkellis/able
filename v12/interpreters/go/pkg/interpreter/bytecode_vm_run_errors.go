@@ -2,7 +2,7 @@ package interpreter
 
 import "able/interpreter-go/pkg/ast"
 
-func (vm *bytecodeVM) handleBytecodeJumpRuntimeError(err error, node ast.Node) (bool, error) {
+func (vm *bytecodeVM) handleBytecodeRuntimeError(err error, node ast.Node) (bool, error) {
 	if err == nil {
 		return false, nil
 	}

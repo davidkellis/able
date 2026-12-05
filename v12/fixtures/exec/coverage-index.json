@@ -413,6 +413,7 @@
   {"id": "exec/11_03_bytecode_ensure_basic","status": "seeded","spec_sections": ["11.3"],"focus": "bytecode-friendly ensure runs after success"},
   {"id": "exec/11_03_bytecode_rescue_basic","status": "seeded","spec_sections": ["11.3"],"focus": "bytecode-friendly rescue handles raise with wildcard"},
   {"id": "exec/11_03_ensure_control_transfers","status": "seeded","spec_sections": ["11.3.2","11.2.2","8.2","8.3"],"focus": "Ensure cleanup on returns, nil/Error propagation, nested cleanup, break, continue, and breakpoint exits"},
+  {"id": "exec/11_03_i32_overflow_rescue","status": "seeded","spec_sections": ["6.3.2","11.3.2"],"focus": "Checked i32 arithmetic and optimized assignments raise a rescuable OverflowError"},
   {"id": "exec/11_03_raise_exit_unhandled","status": "seeded","spec_sections": ["11.3"],"focus": "uncaught raise terminates with non-zero exit"},
   {"id": "exec/11_03_rescue_ensure","status": "seeded","spec_sections": ["11.3"],"focus": "rescue before ensure with side effects preserved"},
   {"id": "exec/11_03_rescue_rethrow_standard_errors","status": "seeded","spec_sections": ["11.3"],"focus": "standard arithmetic/index errors rescued, rethrown, and ensured"},

@@ -1,0 +1,19 @@
+package exec_11_03_i32_overflow_rescue
+
+import able.core.errors.{OverflowError}
+
+fn increment(value: i32) -> i32 { value + 1 }
+fn double(value: i32) -> i32 { value * 2 }
+
+fn main() -> void {
+  maximum := 2147483647_i32
+  minimum := -2147483648_i32
+  one := 1_i32
+  do { print(maximum + one) } rescue { case _: OverflowError => print("add") }
+  do { print(minimum - one) } rescue { case _: OverflowError => print("subtract") }
+  do { print(increment(maximum)) } rescue { case _: OverflowError => print("call") }
+  do { print(double(maximum)) } rescue { case _: OverflowError => print("multiply") }
+  do { maximum += one } rescue { case _: OverflowError => print("compound") }
+  do { maximum = maximum * 2 + 1 } rescue { case _: OverflowError => print("fused") }
+  print(maximum)
+}

@@ -790,7 +790,7 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 			}
 		case bytecodeOpJumpIfIntLessEqualSlotConstFalse, bytecodeOpJumpIfIntCompareSlotConstFalse, bytecodeOpJumpIfArrayReadSlotCompareSlotFalse, bytecodeOpJumpIfArrayIndexSlotCompareSlotFalse, bytecodeOpJumpIfFloatMulAddMulCompareConstFalse, bytecodeOpJumpIfFloatAddCompareConstFalse, bytecodeOpJumpIfIntCompareSlotFalse:
 			if err := vm.execJumpOpcode(instr, slotConstIntImmTable, program); err != nil {
-				if handled, err := vm.handleBytecodeJumpRuntimeError(err, instr.node); handled {
+				if handled, err := vm.handleBytecodeRuntimeError(err, instr.node); handled {
 					continue
 				} else if err != nil {
 					return nil, err
