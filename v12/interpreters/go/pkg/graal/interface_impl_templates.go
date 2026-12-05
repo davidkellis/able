@@ -17,6 +17,7 @@ type interfaceImplTemplate struct {
 	structs          map[string]*structLayout
 	ifaces           map[string]*ifaceLayout
 	types            typeScope
+	primitiveTarget  valType
 	applied          map[string]bool
 	materializations map[string]*ifaceLayout
 	selections       map[string]*ifaceLayout
@@ -70,7 +71,8 @@ func noteInterfaceImpl(filename string, impl *ast.ImplementationDefinition, ifac
 	interfaceImplTemplates = append(interfaceImplTemplates, &interfaceImplTemplate{
 		filename: filename, index: index, definition: impl, target: target, iface: iface,
 		home: home, structs: structs, ifaces: ifaces, types: currentTypes(),
-		applied: map[string]bool{}, resolving: map[string]bool{},
+		primitiveTarget: closedPrimitiveImplTarget(impl),
+		applied:         map[string]bool{}, resolving: map[string]bool{},
 		materializations: map[string]*ifaceLayout{}, selections: map[string]*ifaceLayout{},
 	})
 	return nil

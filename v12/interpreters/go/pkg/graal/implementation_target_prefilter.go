@@ -81,10 +81,44 @@ func primitiveTargetName(name string, value valType) bool {
 	return ok
 }
 
+// A simple primitive target resolves to that exact type before looking up
+// nominal declarations. A generic parameter may shadow the spelling.
+func closedPrimitiveImplTarget(impl *ast.ImplementationDefinition) valType {
+	name, ok := typeNameOf(impl.TargetType)
+	if !ok {
+		return valType{}
+	}
+	for _, parameter := range impl.GenericParams {
+		if parameter != nil && parameter.Name != nil && parameter.Name.Name == name {
+			return valType{}
+		}
+	}
+	if target, ok := primitiveInteger(name); ok {
+		return target
+	}
+	switch name {
+	case "char":
+		return charType()
+	case "bool":
+		return boolType()
+	case "f32":
+		return floatType()
+	case "f64":
+		return doubleType()
+	case "string", "String":
+		return stringType()
+	default:
+		return valType{}
+	}
+}
+
 // staticallyRejects is apply's first, side-effect-free rejection, evaluated in
 // the scope apply would activate. Skipping apply for such a template leaves
 // every piece of compiler state as apply's own early return would.
 func (template *interfaceImplTemplate) staticallyRejects(value valType) bool {
+	if template.primitiveTarget.kind != kindVoid {
+		return !template.primitiveTarget.same(value)
+	}
 	if value.kind != kindStruct && value.kind != kindArray && value.kind != kindInterface {
 		return false
 	}
