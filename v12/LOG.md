@@ -18,8 +18,12 @@ median before the handoff, 12.66 s with the inherited implementation
 prefilter and Java extern cache, and 6.88 s with the exact primitive
 target prefilter. Each measurement used three processes and verified
 identical stdout. The last change also left the entry JAR byte-identical.
-Focused compiler, cache and shared fixture tests passed. Full verification
-is required before publishing either repository.
+At Able `0058093b` and stdlib `207e095`, all Graal unit tests passed on
+asusrog, the Graal fixture sweep passed 593 with nine skips, and all 72
+JVM stdlib test files passed. The Go typechecker, exec fixtures, parity,
+and both stdlib modes passed. The wrapper and Go unit chain exposed an
+outdated expected output in the AST rescue fixture. Its oracle now expects
+the caught error's message. Reverify before publishing either repository.
 
 Pending runtime issue: a failed top-level declaration in Graal `dyn.eval`
 reports the right `MatchError` but currently prevents a retry of the same
