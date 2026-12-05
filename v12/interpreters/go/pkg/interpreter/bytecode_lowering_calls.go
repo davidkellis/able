@@ -161,11 +161,19 @@ func emitBytecodeCallWithCalleeOnStack(ctx *bytecodeLoweringContext, i *Interpre
 	if err := emitExpression(ctx, i, n.Callee); err != nil {
 		return err
 	}
+	jumpToNil := -1
+	if member, ok := n.Callee.(*ast.MemberAccessExpression); ok && member.Safe {
+		ctx.emit(bytecodeInstruction{op: bytecodeOpDup})
+		jumpToNil = ctx.emit(bytecodeInstruction{op: bytecodeOpJumpIfNil, target: -1})
+	}
 	for _, arg := range n.Arguments {
 		if err := emitExpression(ctx, i, arg); err != nil {
 			return err
 		}
 	}
 	ctx.emit(bytecodeInstruction{op: bytecodeOpCall, argCount: len(n.Arguments), node: n})
+	if jumpToNil >= 0 {
+		ctx.patchJump(jumpToNil, len(ctx.instructions))
+	}
 	return nil
 }

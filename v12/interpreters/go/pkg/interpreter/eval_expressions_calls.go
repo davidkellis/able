@@ -126,13 +126,6 @@ func (i *Interpreter) evaluateFunctionCall(call *ast.FunctionCall, env *runtime.
 		if member.Safe && isNilRuntimeValue(target) {
 			return runtime.NilValue{}, nil
 		}
-		if len(call.Using) != 0 {
-			switch target.(type) {
-			case runtime.PackageValue, *runtime.PackageValue:
-			default:
-				return nil, fmt.Errorf("using on a member call is not implemented")
-			}
-		}
 		if ident, ok := member.Member.(*ast.Identifier); ok && ident != nil {
 			receiverTypeHint := i.staticReceiverTypeForCall(call, env)
 			if callable, injectedReceiver, hasInjectedReceiver, found, err := i.resolveSelectedCallMemberCallable(member, env, target, ident.Name, receiverTypeHint); err != nil {

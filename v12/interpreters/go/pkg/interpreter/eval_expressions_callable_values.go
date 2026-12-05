@@ -52,24 +52,7 @@ func (i *Interpreter) callCallableValueWithOptionalInjectedReceiver(callee runti
 		return nil, fmt.Errorf("call target missing function value")
 	}
 	if call != nil && len(call.Using) != 0 {
-		if hasInjectedReceiver {
-			return nil, fmt.Errorf("using on a member call is not implemented")
-		}
-		fn := i.selectUsingFunction(callee, call)
-		if fn == nil || fn.MethodSet != nil {
-			return nil, fmt.Errorf("using requires a checked generic function call")
-		}
-		if def, ok := fn.Declaration.(*ast.FunctionDefinition); ok && len(args) < minArgsForFunctionValue(fn) {
-			invocation, selected, err := i.prepareUsingCall(def, call, args, env, fn.Closure)
-			if err != nil {
-				return nil, err
-			}
-			return makeUsingPartial(fn, args, invocation, selected), nil
-		}
-		state := i.stateFromEnv(env)
-		state.pushCallFrame(call)
-		defer state.popCallFrame()
-		return i.invokeFunction(fn, args, env, call, argsMutable)
+		return i.invokeUsingCall(callee, args, env, call, argsMutable, injectedReceiver, hasInjectedReceiver)
 	}
 	switch fn := callee.(type) {
 	case runtime.BoundMethodValue:

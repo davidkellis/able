@@ -9,10 +9,6 @@ import (
 
 type typeParameterImplementations map[string][]runtime.ImplementationNamespaceValue
 
-func (i *Interpreter) selectUsingFunction(callee runtime.Value, call *ast.FunctionCall) *runtime.FunctionValue {
-	return usingFunctionDeclaration(callee, i.runtimeUsingCallTarget(call))
-}
-
 func usingFunctionDeclaration(callee runtime.Value, target *ast.FunctionDefinition) *runtime.FunctionValue {
 	if target == nil {
 		return nil
@@ -23,6 +19,37 @@ func usingFunctionDeclaration(callee runtime.Value, target *ast.FunctionDefiniti
 		}
 	}
 	return nil
+}
+
+func (i *Interpreter) invokeUsingCall(callee runtime.Value, args []runtime.Value, env *runtime.Environment, call *ast.FunctionCall, argsMutable bool, receiver runtime.Value, hasReceiver bool) (runtime.Value, error) {
+	switch bound := callee.(type) {
+	case runtime.BoundMethodValue:
+		callee, receiver, hasReceiver = bound.Method, bound.Receiver, true
+	case *runtime.BoundMethodValue:
+		if bound != nil {
+			callee, receiver, hasReceiver = bound.Method, bound.Receiver, true
+		}
+	}
+	definition := i.runtimeUsingCallTarget(call)
+	fn := usingFunctionDeclaration(callee, definition)
+	if fn == nil {
+		return nil, fmt.Errorf("using requires a checked generic function or method call")
+	}
+	if hasReceiver {
+		args = prependReceiverCallArgs(receiver, args, argsMutable)
+		argsMutable = true
+	}
+	if len(args) < minArgsForFunctionValue(fn) {
+		invocation, selected, err := i.prepareUsingCall(definition, call, args, env, fn.Closure)
+		if err != nil {
+			return nil, err
+		}
+		return makeUsingPartial(fn, args, invocation, selected), nil
+	}
+	state := i.stateFromEnv(env)
+	state.pushCallFrame(call)
+	defer state.popCallFrame()
+	return i.invokeFunction(fn, args, env, call, argsMutable)
 }
 
 func (i *Interpreter) callUsingPartial(partial runtime.PartialFunctionValue, args []runtime.Value, env *runtime.Environment, call *ast.FunctionCall) (runtime.Value, error) {

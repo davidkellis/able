@@ -396,10 +396,10 @@ named implementation and calls a generic function through a package
 namespace. `10_41_using_implementation_prerequisite` checks that the generic
 `Descending` implementation obtains its own ordinary `Ord` prerequisite.
 Graal materializes generic named implementations when an explicit reference
-requests them, using the prerequisites of that instantiation. Lexical
-`using`, instance and static method call selections,
-proofs involving a composite subject, and storage in bounded structs remain
-open.
+requests them, using the prerequisites of that instantiation. Both Go modes
+also select implementations for a method's own generic bounds on instance
+and static calls. Graal method selections, method-set bounds, lexical
+`using`, composite proofs and bounded struct capture remain open.
 
 - **Parser**: `using` in `KEYWORDS`; an optional `using_clause` on call
   expressions (including trailing-lambda calls), same-line only; a
