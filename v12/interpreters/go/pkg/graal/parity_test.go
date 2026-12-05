@@ -3,7 +3,6 @@ package graal
 import (
 	"bytes"
 	"os/exec"
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -173,10 +172,5 @@ fn main() { print("hello " + "graal") }
 
 func buildAblegraal(t *testing.T) string {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "ablegraal")
-	cmd := exec.Command("go", "build", "-o", path, "../../cmd/ablegraal")
-	if output, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("build ablegraal: %v\n%s", err, output)
-	}
-	return path
+	return testAblegraal.build(t, "ablegraal")
 }

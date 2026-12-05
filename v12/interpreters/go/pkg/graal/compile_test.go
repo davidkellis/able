@@ -70,9 +70,11 @@ func runJar(t *testing.T, java, jar string) string {
 
 func runJarWithTimeout(t *testing.T, java, jar string, timeout time.Duration) string {
 	t.Helper()
+	env := testCompilerEnvironment(t)
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, java, "-jar", jar)
+	cmd.Env = env
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr

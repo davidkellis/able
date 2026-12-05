@@ -14,14 +14,16 @@ import (
 // Graal output is compared with. (The legacy Go compiler that used to serve
 // this purpose is archived in v12/archive/go-compiler.)
 
-var referenceAble struct {
+type testBinary struct {
 	once sync.Once
 	path string
 	err  error
 	out  []byte
 }
 
-// TestMain removes the reference binary built for this test process. Java
+var referenceAble, testAblegraal testBinary
+
+// TestMain removes the binaries built for this test process. Java
 // extern adapters compiled by tests are cached for this process only, so test
 // programs in temporary directories do not accumulate in the user's cache.
 func TestMain(m *testing.M) {
@@ -33,8 +35,10 @@ func TestMain(m *testing.M) {
 		}
 	}
 	code := m.Run()
-	if referenceAble.path != "" {
-		_ = os.RemoveAll(filepath.Dir(referenceAble.path))
+	for _, binary := range []*testBinary{&referenceAble, &testAblegraal} {
+		if binary.path != "" {
+			_ = os.RemoveAll(filepath.Dir(binary.path))
+		}
 	}
 	if hostJavaCache != "" {
 		_ = os.RemoveAll(hostJavaCache)
@@ -49,20 +53,34 @@ func referenceAbleBinary(t *testing.T) string {
 	if configured := os.Getenv("ABLE_REFERENCE"); configured != "" {
 		return configured
 	}
-	referenceAble.once.Do(func() {
-		dir, err := os.MkdirTemp("", "able-reference-")
+	return referenceAble.build(t, "able")
+}
+
+func (binary *testBinary) build(t *testing.T, name string) string {
+	t.Helper()
+	binary.once.Do(func() {
+		dir, err := os.MkdirTemp("", name+"-test-binary-")
 		if err != nil {
-			referenceAble.err = err
+			binary.err = err
 			return
 		}
-		referenceAble.path = filepath.Join(dir, "able")
-		cmd := exec.Command("go", "build", "-o", referenceAble.path, "../../cmd/able")
-		referenceAble.out, referenceAble.err = cmd.CombinedOutput()
+		binary.path = filepath.Join(dir, name)
+		cmd := exec.Command("go", "build", "-o", binary.path, "../../cmd/"+name)
+		binary.out, binary.err = cmd.CombinedOutput()
 	})
-	if referenceAble.err != nil {
-		t.Fatalf("build reference able: %v\n%s", referenceAble.err, referenceAble.out)
+	if binary.err != nil {
+		t.Fatalf("build %s: %v\n%s", name, binary.err, binary.out)
 	}
-	return referenceAble.path
+	return binary.path
+}
+
+func testCompilerEnvironment(t *testing.T) []string {
+	t.Helper()
+	env := os.Environ()
+	if os.Getenv("ABLEGRAAL") == "" {
+		env = append(env, "ABLEGRAAL="+buildAblegraal(t))
+	}
+	return env
 }
 
 // knownInterpreterDivergences lists the programs whose Graal and interpreter

@@ -30,10 +30,12 @@ func runSingleCarrier(t *testing.T, name, source, expected string) {
 
 func runSingleCarrierJar(t *testing.T, name, jar, expected string) {
 	t.Helper()
+	env := testCompilerEnvironment(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	command := exec.CommandContext(ctx, graalJava(t), "-Djdk.virtualThreadScheduler.parallelism=1",
 		"-Djdk.virtualThreadScheduler.maxPoolSize=1", "-XX:ActiveProcessorCount=1", "-Xms64m", "-Xmx256m", "-jar", jar)
+	command.Env = env
 	if output, err := command.CombinedOutput(); err != nil || string(output) != expected {
 		t.Fatalf("single-carrier %s: %v (context %v)\n%s", name, err, ctx.Err(), output)
 	}

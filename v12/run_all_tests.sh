@@ -162,10 +162,32 @@ echo ">>> Running Go tests"
     done
   }
 
+  run_graal_tests() {
+    if [[ -n "$FILTER" ]]; then
+      GOCACHE="$gocache" go test -short -timeout "$GO_TEST_TIMEOUT" "${RUN_FLAG[@]}" ./pkg/graal
+      return
+    fi
+
+    local listing test_pattern first
+    local -a tests batch
+    listing="$(GOCACHE="$gocache" go test -list '^Test' ./pkg/graal)"
+    mapfile -t tests < <(sed -n '/^Test[A-Za-z0-9_]*$/p' <<<"$listing")
+    if [[ ${#tests[@]} -eq 0 ]]; then
+      echo "No Graal tests found." >&2
+      return 1
+    fi
+    for ((first=0; first<${#tests[@]}; first+=40)); do
+      batch=("${tests[@]:first:40}")
+      test_pattern="$(IFS='|'; printf '%s' "${batch[*]}")"
+      echo ">>> Running Graal tests starting at ${batch[0]}"
+      GOCACHE="$gocache" go test -short -timeout "$GO_TEST_TIMEOUT" -run "^($test_pattern)$" ./pkg/graal
+    done
+  }
+
   if [[ "$RUN_ALL" == true ]]; then
     mapfile -t fast_pkgs < <(
       printf '%s\n' "${all_pkgs[@]}" |
-        grep -Ev '^able/interpreter-go/pkg/(compiler|interpreter|parser)$'
+        grep -Ev '^able/interpreter-go/pkg/(compiler|graal|interpreter|parser)$'
     )
 
     echo ">>> Running parser package with fixture corpus (full mode)"
@@ -179,6 +201,8 @@ echo ">>> Running Go tests"
       GOCACHE="$gocache" \
       ABLE_COMPILER_EXEC_GOCACHE="$gocache" \
       go test -short -timeout "$GO_TEST_TIMEOUT" "${RUN_FLAG[@]}" "${fast_pkgs[@]}"
+
+    run_graal_tests
 
     if [[ -z "$FILTER" ]]; then
       echo ">>> Running interpreter package without aggregate fixture tables"
