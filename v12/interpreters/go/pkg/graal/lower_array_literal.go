@@ -4,9 +4,14 @@ import "able/interpreter-go/pkg/ast"
 
 func (g *gen) arrayLiteralType(literal *ast.ArrayLiteral) (valType, error) {
 	var elem valType
-	context := g.hinted && g.hint.kind == kindArray && g.hint.elem != nil
-	if context {
-		elem = *g.hint.elem
+	var expectedElement *valType
+	if g.hinted {
+		if context, found := arrayLiteralContext(g.hint); found {
+			expectedElement = context.elem
+		}
+	}
+	if expectedElement != nil {
+		elem = *expectedElement
 	} else {
 		if len(literal.Elements) == 0 {
 			return valType{}, g.fail(literal, "an empty array literal needs a type annotation")
@@ -60,4 +65,28 @@ func (g *gen) arrayLiteralType(literal *ast.ArrayLiteral) (valType, error) {
 		return elem, nil
 	}
 	return g.trackArray(arrayType(elem)), nil
+}
+
+// An unambiguous array alternative supplies a context for a nested
+// literal. Multiple array alternatives leave ordinary inference in charge.
+func arrayLiteralContext(want valType) (valType, bool) {
+	if want.kind == kindArray {
+		return want, want.elem != nil
+	}
+	switch want.kind {
+	case kindOption, kindResult, kindUnion:
+	default:
+		return valType{}, false
+	}
+	var found valType
+	for _, variant := range patternAlternatives(want) {
+		if variant.kind != kindArray || variant.elem == nil {
+			continue
+		}
+		if found.kind == kindArray {
+			return valType{}, false
+		}
+		found = variant
+	}
+	return found, found.kind == kindArray
 }

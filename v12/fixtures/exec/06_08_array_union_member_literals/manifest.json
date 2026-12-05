@@ -1,0 +1,7 @@
+{
+  "description": "An array of unions accepts nested array literals and other member values",
+  "expect": {
+    "stdout": ["2", "no"],
+    "exit": 0
+  }
+}

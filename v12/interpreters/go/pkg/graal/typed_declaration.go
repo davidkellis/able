@@ -17,7 +17,7 @@ func (g *gen) scanTypedDecl(expr *ast.AssignmentExpression, typed *ast.TypedPatt
 	}
 	g.noteExpectedChannel(expr.Right, declared)
 	if _, exists := g.bindings[id.Name]; exists {
-		if expr.Operator == ast.AssignmentDeclare {
+		if expr.Operator == ast.AssignmentDeclare && !g.globalDeclaration(expr) {
 			return g.fail(expr, "%s is already declared", id.Name)
 		}
 	}

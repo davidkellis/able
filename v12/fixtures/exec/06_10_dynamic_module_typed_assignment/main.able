@@ -1,0 +1,15 @@
+package exec_06_10_dynamic_module_typed_assignment
+
+import able.core.errors.{MatchError}
+
+fn main() -> !void {
+  result := dyn.eval("count: i64 := \"three\"\ncount")
+  result match {
+    case err: MatchError => print(err.message()),
+    case err: Error => { raise err },
+    case _ => { raise "typed declaration unexpectedly succeeded" }
+  }
+  value := dyn.eval("valid_count: i64 := 7\nvalid_count")!
+  print(value)
+  void
+}

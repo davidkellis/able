@@ -340,6 +340,10 @@ func (g *gen) scanGlobalDeclaration(expr *ast.AssignmentExpression) error {
 		return g.scanArrayAssign(expr, p)
 	case *ast.StructPattern:
 		return g.scanStructAssign(expr, p)
+	case *ast.TypedPattern:
+		if g.inDynamicRealm() {
+			return g.scanTypedDecl(expr, p)
+		}
 	}
 	bound := fields[0].typ
 	g.noteExpectedChannel(expr.Right, bound)

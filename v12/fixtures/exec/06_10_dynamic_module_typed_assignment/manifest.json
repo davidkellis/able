@@ -1,0 +1,10 @@
+{
+  "description": "A typed declaration in dyn.eval raises MatchError when its value has the wrong type",
+  "expect": {
+    "stdout": [
+      "Typed pattern mismatch in assignment: expected i64, got String",
+      "7"
+    ],
+    "exit": 0
+  }
+}

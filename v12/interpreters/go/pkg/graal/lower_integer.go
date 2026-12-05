@@ -234,8 +234,10 @@ func (g *gen) emitExpectedRaw(expr ast.Expression, want valType) (valType, error
 	if _, numericContext := contextualNumericLiteralType(want); numericContext && untypedInteger(expr) {
 		g.hint, g.hinted = want, true
 	}
-	if _, literal := expr.(*ast.ArrayLiteral); literal && want.kind == kindArray {
-		g.hint, g.hinted = want, true
+	if _, literal := expr.(*ast.ArrayLiteral); literal {
+		if array, found := arrayLiteralContext(want); found {
+			g.hint, g.hinted = array, true
+		}
 	}
 	if _, literal := expr.(*ast.StructLiteral); literal && want.kind == kindStruct {
 		g.hint, g.hinted = want, true

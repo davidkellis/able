@@ -1,0 +1,15 @@
+package exec_06_08_array_union_member_literals
+
+fn print_member(member: Array i32 | String) -> void {
+  member match {
+    case numbers: Array i32 => print(numbers[1] or { e => raise e }),
+    case message: String => print(message)
+  }
+}
+
+fn main() -> void {
+  items: Array (Array i32 | String) := [[1, 2], "no"]
+  for member in items {
+    print_member(member)
+  }
+}
