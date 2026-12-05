@@ -2,9 +2,6 @@ package graal
 
 import (
 	"fmt"
-	"io/fs"
-	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -105,8 +102,9 @@ func javaHostClass(owner string, externs []*javaExtern) (string, error) {
 	return out.String(), nil
 }
 
-// javac sees the actual emitted carrier classes. Generated adapters use direct
-// typed access; neither discovery nor conversion requires reflective hot calls.
+// javac sees the actual emitted carrier classes (those the adapters can
+// observe; see compileHostJava). Generated adapters use direct typed access;
+// neither discovery nor conversion requires reflective hot calls.
 func addJavaExternClasses(classes map[string][]byte, fns []*fnSig) error {
 	groups := map[string][]*javaExtern{}
 	for _, sig := range fns {
@@ -117,79 +115,29 @@ func addJavaExternClasses(classes map[string][]byte, fns []*fnSig) error {
 	if len(groups) == 0 {
 		return nil
 	}
-	compiler, options, err := javaExternCompiler()
-	if err != nil {
-		return err
-	}
-	dir, err := os.MkdirTemp("", "able-java-extern")
-	if err != nil {
-		return err
-	}
-	defer os.RemoveAll(dir)
-	input, output := filepath.Join(dir, "input.jar"), filepath.Join(dir, "output")
-	// JVM names may exceed the filesystem's per-component limit. The existing
-	// class-file backend supports those names inside archives; keep that ABI.
-	classpath, err := jarBytes(classes)
-	if err != nil {
-		return err
-	}
-	if err := os.WriteFile(input, classpath, 0o644); err != nil {
-		return err
-	}
-	if err := os.MkdirAll(output, 0o755); err != nil {
-		return err
-	}
 	support, err := dynSources.ReadFile("dynruntime/HostSupport.java")
 	if err != nil {
 		return err
 	}
-	path := filepath.Join(dir, "HostSupport.java")
-	if err := os.WriteFile(path, support, 0o644); err != nil {
-		return err
-	}
-	sources := []string{path}
-	var owners []string
-	for owner := range groups {
-		owners = append(owners, owner)
-	}
-	sort.Strings(owners)
-	for _, owner := range owners {
+	sources := map[string][]byte{"HostSupport.java": support}
+	for _, owner := range sortedKeys(groups) {
 		body, err := javaHostClass(owner, groups[owner])
 		if err != nil {
 			return err
 		}
-		path := filepath.Join(dir, strings.TrimPrefix(owner, "able/prog/")+".java")
-		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
-			return err
-		}
-		sources = append(sources, path)
+		sources[strings.TrimPrefix(owner, "able/prog/")+".java"] = []byte(body)
 	}
-	args := append(options, "-proc:none", "-classpath", input, "-d", output)
-	args = append(args, sources...)
-	if result, err := exec.Command(compiler, args...).CombinedOutput(); err != nil {
-		return fmt.Errorf("Java extern compilation: %w\n%s", err, result)
+	compiled, err := compileHostJava(classes, sources)
+	if err != nil {
+		return err
 	}
-	return filepath.WalkDir(output, func(path string, entry fs.DirEntry, walkErr error) error {
-		if walkErr != nil {
-			return walkErr
-		}
-		if entry.IsDir() || !strings.HasSuffix(path, ".class") {
-			return nil
-		}
-		name, err := filepath.Rel(output, path)
-		if err != nil {
-			return err
-		}
-		name = filepath.ToSlash(name)
+	for _, name := range sortedKeys(compiled) {
 		if _, exists := classes[name]; exists {
 			return fmt.Errorf("Java host prelude conflicts with emitted class %s", name)
 		}
-		data, err := os.ReadFile(path)
-		if err == nil {
-			classes[name] = data
-		}
-		return err
-	})
+		classes[name] = compiled[name]
+	}
+	return nil
 }
 
 func javaExternCompiler() (string, []string, error) {

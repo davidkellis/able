@@ -21,11 +21,23 @@ var referenceAble struct {
 	out  []byte
 }
 
-// TestMain removes the reference binary built for this test process.
+// TestMain removes the reference binary built for this test process. Java
+// extern adapters compiled by tests are cached for this process only, so test
+// programs in temporary directories do not accumulate in the user's cache.
 func TestMain(m *testing.M) {
+	var hostJavaCache string
+	if os.Getenv("ABLEGRAAL_HOST_JAVA_CACHE") == "" {
+		if dir, err := os.MkdirTemp("", "able-host-java-cache-"); err == nil {
+			hostJavaCache = dir
+			_ = os.Setenv("ABLEGRAAL_HOST_JAVA_CACHE", dir)
+		}
+	}
 	code := m.Run()
 	if referenceAble.path != "" {
 		_ = os.RemoveAll(filepath.Dir(referenceAble.path))
+	}
+	if hostJavaCache != "" {
+		_ = os.RemoveAll(hostJavaCache)
 	}
 	os.Exit(code)
 }
