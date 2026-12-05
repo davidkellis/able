@@ -70,7 +70,7 @@ func (g *gen) protocolMethod(value valType, protocol, name string, args []ast.Ex
 // The receiver is on the stack; coercions and arguments preserve that prefix
 // and evaluate each source argument exactly once in left-to-right order.
 func (g *gen) emitProtocolMethod(candidate *callableCandidate, value valType, at ast.Node) (valType, error) {
-	if err := g.coerce(value, candidate.params[0], at); err != nil {
+	if err := g.coerce(methodPrerequisiteType(value, candidate), candidate.params[0], at); err != nil {
 		return valType{}, err
 	}
 	for i, arg := range candidate.arguments {
@@ -82,10 +82,31 @@ func (g *gen) emitProtocolMethod(candidate *callableCandidate, value valType, at
 		if err != nil {
 			return valType{}, err
 		}
-		if err := g.coerce(got, want, arg); err != nil {
+		if err := g.coerce(methodPrerequisiteType(got, candidate), want, arg); err != nil {
 			return valType{}, err
 		}
 	}
 	ret, _, err := g.invokeMemberCandidate(candidate, value, at)
 	return ret, err
+}
+
+// The selected slot carries the prerequisites that were used to build it.
+// Its caller's selected instance is evidence for finding the slot, while
+// the body uses the distinct prerequisite evidence in its signature.
+func methodPrerequisiteType(value valType, candidate *callableCandidate) valType {
+	if candidate.bound == nil {
+		return value
+	}
+	selected := candidate.bound.iface
+	if selected.implementation == nil || selected.implementation.definition == nil || selected.implementation.definition.ImplName == nil {
+		return value
+	}
+	for index, dictionary := range value.dictionaries {
+		if dictionary == selected {
+			remaining := append([]*ifaceLayout(nil), value.dictionaries[:index]...)
+			value.dictionaries = append(remaining, value.dictionaries[index+1:]...)
+			break
+		}
+	}
+	return value
 }

@@ -1,0 +1,4 @@
+{
+  "description": "A generic named implementation delegates to its own prerequisite using the ordinary ordering for each receiver type",
+  "expect": { "stdout": ["true", "false", "false", "true", "false", "false"], "exit": 0 }
+}

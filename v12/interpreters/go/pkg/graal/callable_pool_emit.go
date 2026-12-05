@@ -17,7 +17,7 @@ func (g *gen) emitMemberCallable(value valType, name string, args []ast.Expressi
 	} else if candidate.field != nil {
 		g.a.getfield(value.class, candidate.field.name, candidate.field.typ.descriptor())
 		offset = 0
-	} else if err := g.coerce(value, candidate.params[0], at); err != nil {
+	} else if err := g.coerce(methodPrerequisiteType(value, candidate), candidate.params[0], at); err != nil {
 		return valType{}, true, err
 	}
 	for i, arg := range candidate.arguments {
@@ -29,7 +29,7 @@ func (g *gen) emitMemberCallable(value valType, name string, args []ast.Expressi
 		if err != nil {
 			return valType{}, true, err
 		}
-		if err := g.coerce(got, want, arg); err != nil {
+		if err := g.coerce(methodPrerequisiteType(got, candidate), want, arg); err != nil {
 			return valType{}, true, err
 		}
 	}

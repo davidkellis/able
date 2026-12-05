@@ -392,11 +392,13 @@ forwarding the selected bound to another generic function.
 proof. `10_39_using_partial` checks a returned callable, generic bytecode
 branches and returns, and spawned calls. `10_40_using_qualified` selects a
 named implementation and calls a generic function through a package
-namespace. Lexical `using`, instance and static method call selections,
+namespace. `10_41_using_implementation_prerequisite` checks that the generic
+`Descending` implementation obtains its own ordinary `Ord` prerequisite.
+Graal materializes generic named implementations when an explicit reference
+requests them, using the prerequisites of that instantiation. Lexical
+`using`, instance and static method call selections,
 proofs involving a composite subject, and storage in bounded structs remain
-open. The spec's blanket `Desc` example also needs a check of how the
-implementation body dispatches through its own `T: Ord` prerequisite. Graal
-currently reports that `cmp` requires a concrete receiver in that body.
+open.
 
 - **Parser**: `using` in `KEYWORDS`; an optional `using_clause` on call
   expressions (including trailing-lambda calls), same-line only; a

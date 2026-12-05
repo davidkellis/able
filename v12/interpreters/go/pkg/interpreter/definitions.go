@@ -416,6 +416,7 @@ func (i *Interpreter) evaluateImplementationDefinition(def *ast.ImplementationDe
 	}
 	if canonicalDef.ImplName != nil {
 		implCtx.implName = canonicalDef.ImplName.Name
+		implCtx.requiresImplicitSelf = i.namedImplRequiresImplicitSelf(&canonicalDef, methodSet)
 	}
 	implTarget := expandTypeAliases(canonicalDef.TargetType, i.typeAliases, nil)
 	if implTarget == nil {

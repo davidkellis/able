@@ -101,6 +101,7 @@ func bindCallUsing(value valType, classes []string, structs map[string]*structLa
 	if err := ensureInterfaceImpls(value, structs); err != nil {
 		return valType{}, err
 	}
+	incoming := value
 	var seenEq, seenHash, choseEq, choseHash bool
 	for _, class := range classes {
 		iface := interfaceLayoutForClass(ifaces, class)
@@ -111,9 +112,13 @@ func bindCallUsing(value valType, classes []string, structs map[string]*structLa
 		var name string
 		for index := range selections {
 			selection := &selections[index]
+			evidence := namedPrerequisiteEvidence(selection.impl, incoming)
+			if err := ensureNamedImplementation(selection.impl, evidence, structs); err != nil {
+				return valType{}, err
+			}
 			for _, dictionary := range selection.impl.dictionaries {
-				if !interfaceProvides(dictionary, class) || !unionTargetContains(implementationTarget(dictionary), value) ||
-					!implementationEvidenceAllows(value, dictionary, iface) {
+				if !interfaceProvides(dictionary, class) || !unionTargetContains(implementationTarget(dictionary), evidence) ||
+					!implementationEvidenceAllows(evidence, dictionary, iface) {
 					continue
 				}
 				if chosen != nil {

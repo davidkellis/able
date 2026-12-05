@@ -68,13 +68,17 @@ func noteInterfaceImpl(filename string, impl *ast.ImplementationDefinition, ifac
 	if activeGlobals != nil {
 		home = activeGlobals.home
 	}
-	interfaceImplTemplates = append(interfaceImplTemplates, &interfaceImplTemplate{
+	template := &interfaceImplTemplate{
 		filename: filename, index: index, definition: impl, target: target, iface: iface,
 		home: home, structs: structs, ifaces: ifaces, types: currentTypes(),
 		primitiveTarget: closedPrimitiveImplTarget(impl),
 		applied:         map[string]bool{}, resolving: map[string]bool{},
 		materializations: map[string]*ifaceLayout{}, selections: map[string]*ifaceLayout{},
-	})
+	}
+	interfaceImplTemplates = append(interfaceImplTemplates, template)
+	if impl.ImplName != nil {
+		activeGlobals.namedImpls[impl.ImplName.Name].template = template
+	}
 	return nil
 }
 
@@ -100,6 +104,11 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 	for progress := true; progress; {
 		progress = false
 		for _, template := range interfaceImplTemplates {
+			// Generic named implementations are materialized by their own name,
+			// only for the receiver for which the caller requests them.
+			if template.definition.ImplName != nil && len(template.definition.GenericParams) != 0 {
+				continue
+			}
 			if (template.target != nil && base != template.target) || template.staticallyRejects(value) ||
 				template.applied[receiverKey] || template.applied[key] || template.resolving[key] {
 				continue
@@ -118,6 +127,27 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 		}
 	}
 	return nil
+}
+
+func ensureNamedImplementation(impl *namedImplementation, value valType, structs map[string]*structLayout) error {
+	template := impl.template
+	if template == nil || len(template.definition.GenericParams) == 0 || value.kind == kindVoid || value.kind == kindNever {
+		return nil
+	}
+	if err := ensureInterfaceImpls(value, structs); err != nil {
+		return err
+	}
+	key := implementationEligibilityKey(value)
+	if template.applied[key] || template.resolving[key] || template.staticallyRejects(value) {
+		return nil
+	}
+	template.resolving[key] = true
+	defer delete(template.resolving, key)
+	applied, err := template.apply(value, key, nil)
+	if applied {
+		template.applied[key] = true
+	}
+	return err
 }
 
 func (template *interfaceImplTemplate) apply(value valType, receiverKey string, want *ifaceLayout) (bool, error) {

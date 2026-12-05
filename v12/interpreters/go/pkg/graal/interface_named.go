@@ -12,6 +12,7 @@ import (
 type namedImplementation struct {
 	definition   *ast.ImplementationDefinition
 	dictionaries map[string]*ifaceLayout
+	template     *interfaceImplTemplate
 }
 
 func noteNamedImplementation(filename string, module *ast.Module, impl *ast.ImplementationDefinition) error {
@@ -150,7 +151,8 @@ func (g *gen) namedImplementationDictionary(impl *namedImplementation, args []as
 		} else {
 			return nil, g.fail(at, "generic named implementation needs receiver type evidence")
 		}
-		if err := ensureInterfaceImpls(evidence, g.structs); err != nil {
+		evidence = namedPrerequisiteEvidence(impl, evidence)
+		if err := ensureNamedImplementation(impl, evidence, g.structs); err != nil {
 			return nil, err
 		}
 	}
@@ -168,4 +170,20 @@ func (g *gen) namedImplementationDictionary(impl *namedImplementation, args []as
 		return nil, g.fail(at, "named implementation has no matching target")
 	}
 	return selected, nil
+}
+
+// A named implementation cannot satisfy its own prerequisites, including
+// when the caller already holds that implementation as captured evidence.
+func namedPrerequisiteEvidence(impl *namedImplementation, value valType) valType {
+	if impl.template == nil {
+		return value
+	}
+	for index, dictionary := range value.dictionaries {
+		if dictionary.implementation != nil && dictionary.implementation.family == impl.template {
+			remaining := append([]*ifaceLayout(nil), value.dictionaries[:index]...)
+			value.dictionaries = append(remaining, value.dictionaries[index+1:]...)
+			break
+		}
+	}
+	return value
 }

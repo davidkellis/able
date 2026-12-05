@@ -12,6 +12,9 @@ type implMethodContext struct {
 	interfaceName string
 	target        ast.TypeExpression
 	methods       map[string]runtime.Value
+	// A blanket named implementation can require an ordinary implementation
+	// of its own interface for the target type.
+	requiresImplicitSelf bool
 	// defaultBody marks an interface default method's body, where the
 	// receiver is the interface's Self: a call naming one of the interface's
 	// methods means the implementation's, not a same-named inherent method.
@@ -614,7 +617,7 @@ func (i *Interpreter) resolveMethodCallableFromPoolIn(env *runtime.Environment, 
 				}
 			}
 		}
-		if !implCtx.defaultBody {
+		if !implCtx.defaultBody && !implCtx.requiresImplicitSelf {
 			if callable, found, err := fromImpl(); err != nil || found {
 				return callable, found, err
 			}
