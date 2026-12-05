@@ -1,10 +1,11 @@
 # Choosing an implementation for generic code (`using`): proposal
 
-Status: approved 2026-12-04 and written into the spec (§10.3.5, §10.3.6); not implemented. The owner approved the direction in principle:
+Status: approved 2026-12-04 and written into the spec (§10.3.5, §10.3.6).
+The checker and three runtimes support direct call selection for direct
+bounds. The owner approved the direction in principle:
 per-call selection (B) as the primary feature, a scope-wide convenience (A)
 only if it needs no new way to rename imports, and no first-class impl
-values yet. This note checks it against the whole v12 spec and proposes the
-spec text. Nothing here is in the spec or implemented yet.
+values yet. The implementation status below tracks the remaining work.
 
 Companion note: [derive.md](derive.md). `ByX = derive Ord for Point` makes a
 named impl that this note lets generic code use.
@@ -380,10 +381,12 @@ direct and transitive obligations after inference. It diagnoses unknown,
 unused and overlapping selections, self-dependent proofs without an implicit
 implementation, and a selection of only one of a required `Eq`/`Hash` pair.
 Graal specializes a direct generic function call with the selected
-dictionaries for direct bounds. Its generic primitive operators use those
-dictionaries, while concrete operands in the same body keep their own
-implementations. Lexical `using`, remaining call forms, nested proofs in
-Graal, execution in the Go interpreters, and storage in values remain open.
+dictionaries for direct bounds. Both Go runtimes install selections on the
+invocation environment. The shared `10_37_using_direct` fixture exercises
+primitive comparisons and member calls through the selected bound, concrete
+comparison in the same body, and a later call with ordinary dispatch. Lexical
+`using`, additional call forms, transitive runtime forwarding and storage in
+values remain open.
 
 - **Parser**: `using` in `KEYWORDS`; an optional `using_clause` on call
   expressions (including trailing-lambda calls), same-line only; a

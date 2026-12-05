@@ -124,9 +124,8 @@ func (ctx *bytecodeLoweringContext) contextualIntegerCarrier(literal *ast.Intege
 	return "", false
 }
 
-// genericLiteralParam reports the type parameter an unsuffixed literal adopts
-// (spec 6.1.1 rule 4: a literal next to a `T: Numeric` value).
-func (i *Interpreter) genericLiteralParam(node ast.Node) (string, bool) {
+// checkedTypeParameter reports the type parameter inferred for an expression.
+func (i *Interpreter) checkedTypeParameter(node ast.Node) (string, bool) {
 	if i == nil || node == nil {
 		return "", false
 	}

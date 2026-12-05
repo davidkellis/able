@@ -5,6 +5,7 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"weak"
 
 	"able/interpreter-go/pkg/ast"
@@ -378,6 +379,7 @@ type Interpreter struct {
 	runtimeStaticCallReceiverTypes map[*ast.FunctionCall]ast.TypeExpression
 
 	bytecodeStatsEnabled                         bool
+	hasCallImplementationSelections              atomic.Bool
 	bytecodePrimitiveMaterializationStatsEnabled bool
 	bytecodePrimitiveMaterializationsMu          sync.Mutex
 	bytecodePrimitiveMaterializations            map[bytecodePrimitiveMaterializationKey]*uint64

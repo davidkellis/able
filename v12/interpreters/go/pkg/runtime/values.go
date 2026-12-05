@@ -653,8 +653,10 @@ func (v InterfaceValue) Kind() Kind { return KindInterfaceValue }
 type ImplementationNamespaceValue struct {
 	Name          *ast.Identifier
 	InterfaceName *ast.Identifier
+	InterfaceArgs []ast.TypeExpression
 	TargetType    ast.TypeExpression
 	Methods       map[string]Value
+	MethodSet     *MethodSet
 	IsPrivate     bool
 }
 

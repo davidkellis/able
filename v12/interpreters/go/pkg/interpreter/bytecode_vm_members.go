@@ -227,6 +227,15 @@ func (vm *bytecodeVM) execMemberAccess(instr bytecodeInstruction) error {
 	}
 	obj = vm.materializePrimitiveValue(bytecodeMaterializationRequiredDynamic, bytecodeMaterializationReasonInterfaceUnion, obj)
 	memberName := instr.name
+	if member, ok := instr.node.(*ast.MemberAccessExpression); ok {
+		if method, err := vm.interp.selectedMemberMethod(member, memberName, vm.env); err != nil {
+			return err
+		} else if method != nil {
+			vm.replaceTop1Unchecked(runtime.BoundMethodValue{Receiver: obj, Method: method})
+			vm.ip++
+			return nil
+		}
+	}
 	if plan, ok := bytecodeNamedStructMemberPlanForInstruction(vm.currentProgram, vm.ip, &instr); ok {
 		if val, ok := bytecodeDirectPlannedStructMemberValue(obj, plan, instr.preferMethods); ok {
 			vm.replaceTop1Unchecked(val)

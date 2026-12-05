@@ -37,7 +37,7 @@ func (ctx *bytecodeLoweringContext) contextualIntegerCarrier(_ *ast.IntegerLiter
 	return "", false
 }
 
-func (i *Interpreter) genericLiteralParam(_ ast.Node) (string, bool) { return "", false }
+func (i *Interpreter) checkedTypeParameter(_ ast.Node) (string, bool) { return "", false }
 
 func (i *Interpreter) callableUsesGenericLiterals(_ ast.Node) bool { return false }
 

@@ -13,7 +13,7 @@ import (
 // this call. It reports false when the literal does not adopt a parameter or
 // the binding is unavailable, leaving the ordinary literal typing.
 func (i *Interpreter) genericNumericLiteralValue(node ast.Node, env *runtime.Environment) (runtime.Value, bool, error) {
-	param, ok := i.genericLiteralParam(node)
+	param, ok := i.checkedTypeParameter(node)
 	if !ok || env == nil {
 		return nil, false, nil
 	}

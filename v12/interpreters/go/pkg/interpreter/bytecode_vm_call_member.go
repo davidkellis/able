@@ -571,6 +571,17 @@ func (vm *bytecodeVM) execCallMember(instr bytecodeInstruction, currentProgram *
 	traceNode := instr.node
 	if callNode != nil {
 		traceNode = callNode
+		if member, ok := callNode.Callee.(*ast.MemberAccessExpression); ok {
+			if method, err := vm.interp.selectedMemberMethod(member, instr.name, vm.env); err != nil {
+				return vm.finishCompletedCall(nil, err, callNode, nil)
+			} else if method != nil {
+				args := vm.prepareMaterializedCallArgs(vm.stackValuesFrom(argBase), true, bytecodeMaterializationRequiredDynamic, bytecodeMaterializationReasonInterfaceUnion)
+				vm.markBytecodeArrayOwnershipValuesEscaped(args, bytecodeArrayOwnershipEscapeUnknownCall)
+				vm.truncateStack(receiverIndex)
+				result, err := vm.interp.callCallableValueWithInjectedReceiver(method, receiver, args, vm.env, callNode, true)
+				return vm.finishCompletedCall(result, err, callNode, nil)
+			}
+		}
 	}
 	if interfaceValue, ok := receiver.(*runtime.InterfaceValue); ok && vm.interp.interfaceMethodReturnsSelf(interfaceValue, instr.name) {
 		return vm.execInterfaceSelfReturnMember(instr, interfaceValue, receiverIndex, argBase, callNode)

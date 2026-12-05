@@ -7,7 +7,10 @@ import (
 
 func emitBytecodeFunctionCall(ctx *bytecodeLoweringContext, i *Interpreter, n *ast.FunctionCall) error {
 	if len(n.Using) != 0 {
-		return bytecodeUnsupported("using call selection is not implemented")
+		if _, ok := n.Callee.(*ast.MemberAccessExpression); ok {
+			return bytecodeUnsupported("using on a member call is not implemented")
+		}
+		return emitBytecodeCallWithCalleeOnStack(ctx, i, n)
 	}
 	if member, ok := n.Callee.(*ast.MemberAccessExpression); ok && member != nil {
 		memberName := bytecodeIdentifierMemberName(member.Member)
@@ -154,6 +157,10 @@ func emitBytecodeFunctionCall(ctx *bytecodeLoweringContext, i *Interpreter, n *a
 		})
 		return nil
 	}
+	return emitBytecodeCallWithCalleeOnStack(ctx, i, n)
+}
+
+func emitBytecodeCallWithCalleeOnStack(ctx *bytecodeLoweringContext, i *Interpreter, n *ast.FunctionCall) error {
 	if err := emitExpression(ctx, i, n.Callee); err != nil {
 		return err
 	}

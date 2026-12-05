@@ -118,10 +118,10 @@ func (i *Interpreter) coerceCallableReturnValue(fn *runtime.FunctionValue, retur
 }
 
 func (i *Interpreter) evaluateFunctionCall(call *ast.FunctionCall, env *runtime.Environment) (runtime.Value, error) {
-	if len(call.Using) != 0 {
-		return nil, fmt.Errorf("using call selection is not implemented")
-	}
 	if member, ok := call.Callee.(*ast.MemberAccessExpression); ok {
+		if len(call.Using) != 0 {
+			return nil, fmt.Errorf("using on a member call is not implemented")
+		}
 		target, err := i.evaluateExpression(member.Object, env)
 		if err != nil {
 			return nil, err
@@ -131,7 +131,7 @@ func (i *Interpreter) evaluateFunctionCall(call *ast.FunctionCall, env *runtime.
 		}
 		if ident, ok := member.Member.(*ast.Identifier); ok && ident != nil {
 			receiverTypeHint := i.staticReceiverTypeForCall(call, env)
-			if callable, injectedReceiver, hasInjectedReceiver, found, err := i.resolveDirectCallMemberCallable(env, target, ident.Name, receiverTypeHint); err != nil {
+			if callable, injectedReceiver, hasInjectedReceiver, found, err := i.resolveSelectedCallMemberCallable(member, env, target, ident.Name, receiverTypeHint); err != nil {
 				return nil, err
 			} else if found {
 				argValues := make([]runtime.Value, 0, len(call.Arguments))
@@ -232,10 +232,22 @@ func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.V
 		if decl.Body == nil {
 			return runtime.NilValue{}, nil
 		}
-		if call != nil && len(decl.GenericParams) > 0 {
+		using := call != nil && len(call.Using) != 0
+		var selections typeParameterImplementations
+		if using {
+			var err error
+			call, selections, err = i.prepareUsingCall(decl, call, args, env, fn.Closure)
+			if err != nil {
+				return nil, err
+			}
+			i.hasCallImplementationSelections.Store(true)
+		} else if call != nil && len(decl.GenericParams) > 0 {
 			if err := i.populateCallTypeArguments(decl, call, args); err != nil {
 				return nil, err
 			}
+		}
+		if !using {
+			selections = i.shadowedTypeParameterImplementations(decl, fn.Closure)
 		}
 		callPlan := i.functionRuntimeGenericBindingPlan(fn)
 		paramCount := len(decl.Params)
@@ -259,7 +271,7 @@ func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.V
 			}
 		}
 		needsCallLocalTypeBindings := hasReceiver && callPlan.callLocalUsed
-		if call != nil && len(decl.GenericParams) > 0 && callPlan.hasGenericConstraints {
+		if !using && call != nil && len(decl.GenericParams) > 0 && callPlan.hasGenericConstraints {
 			if err := i.enforceGenericConstraintsIfAny(decl, call, env); err != nil {
 				return nil, err
 			}
@@ -276,7 +288,7 @@ func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.V
 		// When slot execution never writes call-local env bindings, reusing the
 		// closure env avoids per-call Environment allocation churn.
 		reuseClosureEnv := canReuseCallableClosureEnvForBytecode(slotProgram, callPlan.explicitUsed, fn.Closure)
-		if reuseClosureEnv && needsCallLocalTypeBindings {
+		if needsCallLocalTypeBindings || len(selections) != 0 {
 			reuseClosureEnv = false
 		}
 		localEnv := fn.Closure
@@ -284,9 +296,13 @@ func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.V
 		callTypeBindings := functionCallTypeBindingSet{}
 		if !reuseClosureEnv {
 			callTypeBindings = i.functionCallTypeBindingSetWithPlanAndEnv(fn, decl, call, receiver, needsCallLocalTypeBindings, callPlan, env)
-			if reusableEnv, ok := i.reusableBytecodeCallEnvForResolvedBindings(fn, decl, call, slotProgram, callTypeBindings); ok {
+			var reusableEnv *runtime.Environment
+			if len(selections) == 0 {
+				reusableEnv, _ = i.reusableBytecodeCallEnvForResolvedBindings(fn, decl, call, slotProgram, callTypeBindings)
+			}
+			if reusableEnv != nil {
 				localEnv = reusableEnv
-			} else if i.callableAllowsTransientCallEnvReuse(decl) {
+			} else if len(selections) == 0 && i.callableAllowsTransientCallEnvReuse(decl) {
 				localEnv = i.acquireTransientCallEnvForBindingSets(
 					fn.Closure,
 					callTypeBindings.envValueCapacity(functionLocalBindingCapacityForLayout(decl, call, slotLayout)),
@@ -303,6 +319,7 @@ func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.V
 				)
 			}
 		}
+		localEnv.SetTypeParameterImplementations(selections)
 		if transientCallEnv != nil {
 			defer i.releaseTransientCallEnv(transientCallEnv)
 		}

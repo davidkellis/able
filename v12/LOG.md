@@ -1,11 +1,21 @@
+## 2026-12-05 — Direct call implementation selection
+
+The parser and checker accept `using` clauses and validate direct and
+transitive call obligations. A direct generic function call can select
+an implementation for its direct bounds in both Go modes and Graal. The
+shared ordering fixture passed in all three runtimes locally.
+Complete the remaining call forms, transitive proof forwarding, lexical
+designation and value capture before publishing this work.
+
 ## 2026-12-04 — Derived implementations
 
 `derive` compiles its recipes to ordinary implementation methods. The parser,
 shared checker, Go interpreters and Graal accept the new declarations. New
 fixtures exercise the recipes, imported aliases, recursive fields, and
-dynamic definition and rejection. The parser and Go checker suites and the
-four fixtures passed locally across their supported runtimes. Full asusrog
-verification is pending. Implement `using` next. Graal's HashMap bridge needs
+dynamic definition and rejection. The full asusrog gate passed at Able
+`124da6f4` and stdlib `207e095`, including 597 Graal fixture passes with nine
+skips, all 72 Graal stdlib test files, both Go interpreter modes and
+`run_all_tests.sh`. Able `124da6f4` is published. Graal's HashMap bridge needs
 structural union equality for a union key with a derived `Hash`.
 
 ## 2026-12-04 — Graal handoff and bytecode rescue

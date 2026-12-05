@@ -7,9 +7,10 @@ import (
 )
 
 type environmentMeta struct {
-	structs      map[string]*StructDefinitionValue
-	data         any
-	bindingTypes map[string]ast.TypeExpression
+	structs        map[string]*StructDefinitionValue
+	data           any
+	bindingTypes   map[string]ast.TypeExpression
+	parameterImpls map[string][]ImplementationNamespaceValue
 }
 
 type environmentState struct {

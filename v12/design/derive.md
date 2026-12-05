@@ -6,7 +6,8 @@ Graal. This note replaces the 2026-11-13 comparison of syntaxes.
 
 The parser corpus and four shared fixtures cover the recipes, a cross-package
 alias, dynamic definition and a missing field implementation. All four passed
-in Graal and both Go modes. The full asusrog gate is pending. Graal still needs
+in Graal and both Go modes. The full asusrog gate passed at Able `124da6f4`
+and stdlib `207e095`. Graal still needs
 structural union equality dispatch in the HashMap key bridge. The named union
 fixtures exercise the derived dictionaries directly.
 

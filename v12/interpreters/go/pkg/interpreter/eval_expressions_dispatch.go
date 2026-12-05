@@ -558,6 +558,11 @@ func (i *Interpreter) evaluateBinaryExpression(expr *ast.BinaryExpression, env *
 		if err != nil {
 			return nil, err
 		}
+		if selected := i.selectedImplementations(expr.Left, env); len(selected) != 0 {
+			if result, handled, err := i.applySelectedBinaryOperator(expr.Operator, selected, leftVal, rightVal, env); handled {
+				return result, err
+			}
+		}
 		if expr.Operator == "+" {
 			rawLeft := unwrapInterfaceValue(leftVal)
 			rawRight := unwrapInterfaceValue(rightVal)

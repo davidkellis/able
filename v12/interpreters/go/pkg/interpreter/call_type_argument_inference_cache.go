@@ -571,26 +571,27 @@ func (i *Interpreter) inferCallTypeArgumentsFromResolvedActualTypes(plan *functi
 }
 
 func (i *Interpreter) inferAndSetCallTypeArgumentsFromValues(plan *functionCallGenericPlan, funcNode ast.Node, call *ast.FunctionCall, max int, valueAt func(idx int) runtime.Value) {
+	i.setInferredCallTypeArguments(call, i.inferCallTypeArgumentsFromValues(plan, funcNode, max, valueAt))
+}
+
+func (i *Interpreter) inferCallTypeArgumentsFromValues(plan *functionCallGenericPlan, funcNode ast.Node, max int, valueAt func(idx int) runtime.Value) []ast.TypeExpression {
 	if runtimeSig, ok := i.inferredCallTypeArgumentRuntimeSignature(max, valueAt); ok {
 		if cached, ok := i.lookupInferredCallTypeArgumentRuntimeCache(funcNode, runtimeSig); ok {
-			i.setInferredCallTypeArguments(call, cached)
-			return
+			return cached
 		}
 		typeArgs := i.inferCallTypeArgumentsFromResolvedActualTypes(
 			plan,
 			i.inferredCallTypeArgumentActualTypesFromRuntimeSignature(runtimeSig),
 		)
 		i.storeInferredCallTypeArgumentRuntimeCache(funcNode, runtimeSig, typeArgs)
-		i.setInferredCallTypeArguments(call, typeArgs)
-		return
+		return typeArgs
 	}
 	var inline [overloadArgSignatureInlineLimit]ast.TypeExpression
 	actualTypes := inlineBindingsSlice(inline[:], max)
 	for idx := 0; idx < max; idx++ {
 		actualTypes[idx] = i.typeExpressionFromValue(valueAt(idx))
 	}
-	typeArgs := i.inferCallTypeArgumentsFromActualTypes(plan, funcNode, actualTypes)
-	i.setInferredCallTypeArguments(call, typeArgs)
+	return i.inferCallTypeArgumentsFromActualTypes(plan, funcNode, actualTypes)
 }
 
 func (i *Interpreter) inferCallTypeArgumentsFromActualTypes(plan *functionCallGenericPlan, funcNode ast.Node, actualTypes []ast.TypeExpression) []ast.TypeExpression {

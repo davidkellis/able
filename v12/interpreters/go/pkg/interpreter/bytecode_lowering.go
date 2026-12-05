@@ -202,7 +202,7 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 		ctx.emit(bytecodeInstruction{op: bytecodeOpConst, value: runtime.NilValue{}})
 		return nil
 	case *ast.IntegerLiteral:
-		if _, generic := i.genericLiteralParam(n); generic {
+		if _, generic := i.checkedTypeParameter(n); generic {
 			ctx.emit(bytecodeInstruction{op: bytecodeOpGenericLiteral, node: n})
 			return nil
 		}
@@ -225,7 +225,7 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 		ctx.emit(bytecodeInstruction{op: bytecodeOpConst, value: runtime.NewBigIntValue(val, suffix), node: n})
 		return nil
 	case *ast.FloatLiteral:
-		if _, generic := i.genericLiteralParam(n); generic {
+		if _, generic := i.checkedTypeParameter(n); generic {
 			ctx.emit(bytecodeInstruction{op: bytecodeOpGenericLiteral, node: n})
 			return nil
 		}
@@ -388,6 +388,11 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 				return err
 			}
 			op := bytecodeBinaryOpcodeForOperator(n.Operator)
+			if op != bytecodeOpBinary {
+				if _, generic := i.checkedTypeParameter(n.Left); generic {
+					op = bytecodeOpBinary
+				}
+			}
 			ctx.emit(bytecodeInstruction{
 				op:                  op,
 				operator:            n.Operator,

@@ -522,8 +522,10 @@ func (i *Interpreter) evaluateImplementationDefinition(def *ast.ImplementationDe
 		implVal := runtime.ImplementationNamespaceValue{
 			Name:          canonicalDef.ImplName,
 			InterfaceName: canonicalDef.InterfaceName,
+			InterfaceArgs: canonicalDef.InterfaceArgs,
 			TargetType:    canonicalDef.TargetType,
 			Methods:       methods,
+			MethodSet:     methodSet,
 			IsPrivate:     canonicalDef.IsPrivate,
 		}
 		i.defineInEnv(env, name, implVal)

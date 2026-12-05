@@ -25,6 +25,11 @@ func (i *Interpreter) populateCallTypeArguments(funcNode ast.Node, call *ast.Fun
 		return nil
 	}
 infer:
+	i.setInferredCallTypeArguments(call, i.inferCallTypeArgumentsForArguments(plan, funcNode, args))
+	return nil
+}
+
+func (i *Interpreter) inferCallTypeArgumentsForArguments(plan *functionCallGenericPlan, funcNode ast.Node, args []runtime.Value) []ast.TypeExpression {
 	bindArgs := args
 	if plan.skipLeadingRuntimeArgs > 0 {
 		if len(bindArgs) > plan.skipLeadingRuntimeArgs {
@@ -40,10 +45,9 @@ infer:
 		}
 		max++
 	}
-	i.inferAndSetCallTypeArgumentsFromValues(plan, funcNode, call, max, func(idx int) runtime.Value {
+	return i.inferCallTypeArgumentsFromValues(plan, funcNode, max, func(idx int) runtime.Value {
 		return bindArgs[plan.inferenceRelevantParams[idx].argIndex]
 	})
-	return nil
 }
 
 func (i *Interpreter) enforceGenericConstraintsIfAny(funcNode ast.Node, call *ast.FunctionCall, callEnvs ...*runtime.Environment) error {

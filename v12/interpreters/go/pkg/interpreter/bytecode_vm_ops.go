@@ -527,6 +527,20 @@ func (vm *bytecodeVM) execBinary(instr *bytecodeInstruction, slotConstIntImmTabl
 	leftIdx := rightIdx - 1
 	right := vm.stackValue(rightIdx)
 	left := vm.stackValue(leftIdx)
+	if expr, ok := instr.node.(*ast.BinaryExpression); ok {
+		// The normal primitive paths use stack carriers. Selected Able methods
+		// accept values using the ordinary argument representation.
+		if selected := vm.interp.selectedImplementations(expr.Left, vm.env); len(selected) != 0 {
+			if result, handled, err := vm.interp.applySelectedBinaryOperator(expr.Operator, selected, bytecodeMaterializeRawValue(left), bytecodeMaterializeRawValue(right), vm.env); handled {
+				if err != nil {
+					return vm.handleBytecodeRuntimeError(err, instr.node)
+				}
+				vm.replaceTop2Unchecked(result)
+				vm.ip++
+				return false, nil
+			}
+		}
+	}
 	if instr.operator == "+" {
 		rawLeft := unwrapInterfaceValue(left)
 		rawRight := unwrapInterfaceValue(right)

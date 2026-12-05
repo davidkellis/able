@@ -1,0 +1,230 @@
+package interpreter
+
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/runtime"
+)
+
+type typeParameterImplementations map[string][]runtime.ImplementationNamespaceValue
+
+func (i *Interpreter) prepareUsingCall(decl *ast.FunctionDefinition, call *ast.FunctionCall, args []runtime.Value, env, closure *runtime.Environment) (*ast.FunctionCall, typeParameterImplementations, error) {
+	if len(i.runtimeInferenceFactsSnapshot()) == 0 {
+		return nil, nil, fmt.Errorf("using call selection requires a checked program")
+	}
+	plan := i.functionCallGenericPlan(decl)
+	invocation := *call
+	if len(invocation.TypeArguments) == 0 {
+		invocation.TypeArguments = i.inferCallTypeArgumentsForArguments(plan, decl, args)
+	}
+	indexed, err := indexedTypeArgumentsByNames(plan.namesByIndex, plan.expectedCount, invocation.TypeArguments, plan.callingCtx)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	selected := make([]runtime.ImplementationNamespaceValue, len(call.Using))
+	used := make([]bool, len(selected))
+	for index, name := range call.Using {
+		value, _ := lookupQualifiedValue(env, name.Name)
+		switch impl := value.(type) {
+		case runtime.ImplementationNamespaceValue:
+			selected[index] = impl
+		case *runtime.ImplementationNamespaceValue:
+			if impl != nil {
+				selected[index] = *impl
+			}
+		}
+		if selected[index].MethodSet == nil || selected[index].InterfaceName == nil {
+			return nil, nil, fmt.Errorf("using requires a visible named implementation: %s", name.Name)
+		}
+	}
+
+	bindings := make(typeParameterImplementations, plan.expectedCount)
+	for _, name := range plan.namesByIndex {
+		bindings[name] = nil
+	}
+	packageName := i.packageNameForEnvironment(env)
+	for _, bound := range plan.constraints {
+		subject := substituteTypeParamsWithIndexedArgs(bound.subject, indexed)
+		subject = resolveRuntimeTypeBindings(subject, env, make(map[string]struct{}))
+		subject = canonicalizeTypeExpression(subject, env, i.typeAliases)
+		iface := substituteTypeParamsWithIndexedArgs(bound.ifaceType, indexed)
+		iface = canonicalizeTypeExpression(iface, closure, i.typeAliases)
+
+		chosen := -1
+		var implementationArgs map[string]ast.TypeExpression
+		for index, impl := range selected {
+			args, matches := i.matchUsingImplementation(impl, subject, iface)
+			if !matches {
+				continue
+			}
+			if chosen >= 0 {
+				return nil, nil, fmt.Errorf("using implementations %s and %s both match %s: %s", call.Using[chosen].Name, call.Using[index].Name, ast.TypeLabel(subject), ast.TypeLabel(iface))
+			}
+			chosen, implementationArgs = index, args
+		}
+		if chosen < 0 {
+			if err := i.enforceConstraintSpecSubjectForPackage(constraintSpec{ifaceType: iface}, subject, packageName); err != nil {
+				return nil, nil, err
+			}
+			continue
+		}
+		param, ok := bound.subject.(*ast.SimpleTypeExpression)
+		if !ok || param.Name == nil {
+			return nil, nil, fmt.Errorf("using on a composite bound is not implemented")
+		}
+		if _, declared := bindings[param.Name.Name]; !declared {
+			return nil, nil, fmt.Errorf("using on a concrete bound is not implemented")
+		}
+		impl := selected[chosen]
+		// A named implementation cannot satisfy its own prerequisites.
+		for _, requirement := range i.methodSetConstraintPlan(impl.MethodSet).constraints {
+			subject := substituteTypeParamsWithMap(requirement.subject, implementationArgs)
+			requirement.ifaceType = substituteTypeParamsWithMap(requirement.ifaceType, implementationArgs)
+			if err := i.enforceConstraintSpecSubjectForPackage(requirement, subject, packageName); err != nil {
+				return nil, nil, err
+			}
+		}
+		used[chosen] = true
+		bindings[param.Name.Name] = append(bindings[param.Name.Name], impl)
+	}
+	for index, matched := range used {
+		if !matched {
+			return nil, nil, fmt.Errorf("using implementation %s matches no direct bound of this call", call.Using[index].Name)
+		}
+	}
+	return &invocation, bindings, nil
+}
+
+func (i *Interpreter) matchUsingImplementation(impl runtime.ImplementationNamespaceValue, subject, iface ast.TypeExpression) (map[string]ast.TypeExpression, bool) {
+	bound, ok := parseTypeExpression(iface)
+	if !ok {
+		return nil, false
+	}
+	name := i.canonicalInterfaceName(impl.InterfaceName.Name)
+	base := i.canonicalInterfaceName(bound.name)
+	if name != base {
+		// The kernel base interfaces use Self as their sole argument.
+		if !i.interfaceExtendsInterface(name, base, make(map[string]struct{})) ||
+			(len(bound.typeArgs) != 0 && !(len(bound.typeArgs) == 1 && typeExpressionsEqual(bound.typeArgs[0], subject))) {
+			return nil, false
+		}
+	} else if len(impl.InterfaceArgs) != len(bound.typeArgs) {
+		return nil, false
+	}
+	generics := i.methodSetConstraintPlan(impl.MethodSet).genericNames
+	args := make(map[string]ast.TypeExpression, len(generics))
+	if !matchTypeExpressionTemplate(impl.MethodSet.TargetType, subject, generics, args) {
+		return nil, false
+	}
+	if name == base {
+		for index, arg := range impl.InterfaceArgs {
+			if !matchTypeExpressionTemplate(arg, bound.typeArgs[index], generics, args) {
+				return nil, false
+			}
+		}
+	}
+	return args, true
+}
+
+func (i *Interpreter) shadowedTypeParameterImplementations(decl *ast.FunctionDefinition, closure *runtime.Environment) typeParameterImplementations {
+	if !i.hasCallImplementationSelections.Load() || len(decl.GenericParams) == 0 {
+		return nil
+	}
+	var bindings typeParameterImplementations
+	for _, name := range i.functionCallGenericPlan(decl).namesByIndex {
+		if len(closure.TypeParameterImplementations(name)) != 0 {
+			if bindings == nil {
+				bindings = make(typeParameterImplementations)
+			}
+			bindings[name] = nil
+		}
+	}
+	return bindings
+}
+
+func (i *Interpreter) selectedImplementations(expr ast.Expression, env *runtime.Environment) []runtime.ImplementationNamespaceValue {
+	if !i.hasCallImplementationSelections.Load() {
+		return nil
+	}
+	name, ok := i.checkedTypeParameter(expr)
+	if !ok {
+		return nil
+	}
+	return env.TypeParameterImplementations(name)
+}
+
+func (i *Interpreter) selectedMemberMethod(member *ast.MemberAccessExpression, name string, env *runtime.Environment) (runtime.Value, error) {
+	if member == nil || name == "" {
+		return nil, nil
+	}
+	var method runtime.Value
+	var previous *ast.Identifier
+	for _, impl := range i.selectedImplementations(member.Object, env) {
+		candidate := impl.Methods[name]
+		if candidate == nil || previous == impl.Name {
+			continue
+		}
+		if method != nil {
+			return nil, fmt.Errorf("using implementations %s and %s both supply %s", previous.Name, impl.Name.Name, name)
+		}
+		method, previous = candidate, impl.Name
+	}
+	return method, nil
+}
+
+func (i *Interpreter) resolveSelectedCallMemberCallable(member *ast.MemberAccessExpression, env *runtime.Environment, receiver runtime.Value, name string, hint ast.TypeExpression) (runtime.Value, runtime.Value, bool, bool, error) {
+	if method, err := i.selectedMemberMethod(member, name, env); method != nil || err != nil {
+		return method, receiver, true, method != nil, err
+	}
+	return i.resolveDirectCallMemberCallable(env, receiver, name, hint)
+}
+
+func (i *Interpreter) applySelectedBinaryOperator(op string, implementations []runtime.ImplementationNamespaceValue, left, right runtime.Value, env *runtime.Environment) (runtime.Value, bool, error) {
+	switch op {
+	case "==", "!=":
+		for _, dispatch := range equalityInterfaces {
+			if method := i.selectedOperatorMethod(implementations, dispatch); method != nil {
+				return i.applyCachedEqualityDispatch(op, left, right, equalityDispatchCacheEntry{
+					kind: equalityDispatchCacheMethod, dispatch: dispatch, method: method,
+				})
+			}
+		}
+	case "<", "<=", ">", ">=":
+		for _, dispatch := range orderingInterfaces {
+			if method := i.selectedOperatorMethod(implementations, dispatch); method != nil {
+				result, err := i.callCallableValue2Mutable(method, unwrapInterfaceValue(left), unwrapInterfaceValue(right), env, nil)
+				if err != nil {
+					return nil, true, err
+				}
+				cmp, ok := orderingToCmp(result)
+				if !ok {
+					return nil, true, fmt.Errorf("comparison '%s' requires Ordering result from %s.%s", op, dispatch.interfaceName, dispatch.methodName)
+				}
+				return runtime.BoolValue{Val: comparisonOp(op, cmp)}, true, nil
+			}
+		}
+	default:
+		if dispatch, ok := operatorInterfaces[op]; ok {
+			if method := i.selectedOperatorMethod(implementations, dispatch); method != nil {
+				result, err := i.callCallableValue2Mutable(method, unwrapInterfaceValue(left), unwrapInterfaceValue(right), env, nil)
+				return result, true, err
+			}
+		}
+	}
+	return nil, false, nil
+}
+
+func (i *Interpreter) selectedOperatorMethod(implementations []runtime.ImplementationNamespaceValue, dispatch operatorDispatch) runtime.Value {
+	// Operators refer to the kernel protocols even when a package defines its
+	// own interface with the same short name.
+	iface := i.canonicalInterfaceName("able.kernel." + dispatch.interfaceName)
+	for _, impl := range implementations {
+		if method := impl.Methods[dispatch.methodName]; method != nil &&
+			i.interfaceExtendsInterface(impl.InterfaceName.Name, iface, make(map[string]struct{})) {
+			return method
+		}
+	}
+	return nil
+}
