@@ -22,6 +22,24 @@ func (i *Interpreter) selectUsingFunction(callee runtime.Value, call *ast.Functi
 	return nil
 }
 
+func (i *Interpreter) callUsingPartial(partial runtime.PartialFunctionValue, args []runtime.Value, env *runtime.Environment, call *ast.FunctionCall) (runtime.Value, error) {
+	fn, ok := partial.Target.(*runtime.FunctionValue)
+	if !ok || fn == nil {
+		return nil, fmt.Errorf("using partial requires a generic function target")
+	}
+	if len(args) < minArgsForFunctionValue(fn) {
+		next := makePartialFunctionValue(fn, args, partial.Call)
+		next.Using = partial.Using
+		return next, nil
+	}
+	if call != nil {
+		state := i.stateFromEnv(env)
+		state.pushCallFrame(call)
+		defer state.popCallFrame()
+	}
+	return i.invokeFunctionWithImplementations(fn, args, env, partial.Call, false, partial.Using)
+}
+
 func (i *Interpreter) prepareUsingCall(decl *ast.FunctionDefinition, call *ast.FunctionCall, args []runtime.Value, env, closure *runtime.Environment) (*ast.FunctionCall, typeParameterImplementations, error) {
 	plan := i.functionCallGenericPlan(decl)
 	invocation := *call

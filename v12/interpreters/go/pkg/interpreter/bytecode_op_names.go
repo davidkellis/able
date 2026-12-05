@@ -15,6 +15,7 @@ var bytecodeOpNames = [...]string{
 	bytecodeOpDup:                                   "Dup",
 	bytecodeOpPop:                                   "Pop",
 	bytecodeOpBinary:                                "Binary",
+	bytecodeOpGenericBinary:                         "GenericBinary",
 	bytecodeOpBinaryIntAdd:                          "BinaryIntAdd",
 	bytecodeOpBinaryIntSub:                          "BinaryIntSub",
 	bytecodeOpBinaryIntLessEqual:                    "BinaryIntLessEqual",

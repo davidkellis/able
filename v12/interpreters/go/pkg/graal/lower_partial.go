@@ -195,6 +195,10 @@ func (g *gen) partialNamedCall(call *ast.FunctionCall, concrete, template *fnSig
 		return nil, nil
 	}
 	var candidates []*callableCandidate
+	var usingDeclarations map[*fnSig]*fnSig
+	if len(call.Using) != 0 {
+		usingDeclarations = make(map[*fnSig]*fnSig)
+	}
 	for _, declaration := range group {
 		if declaration.fn.IsPrivate && declaration.home != nil && declaration.home.types.globals != activeGlobals {
 			continue
@@ -213,7 +217,11 @@ func (g *gen) partialNamedCall(call *ast.FunctionCall, concrete, template *fnSig
 				full := *call
 				full.Arguments = args
 				var err error
-				sig, err = g.specFor(declaration, &full)
+				if usingDeclarations != nil {
+					sig, err = g.inferOverloadSignature(declaration, &full)
+				} else {
+					sig, err = g.specFor(declaration, &full)
+				}
 				return err
 			}
 			if len(call.TypeArguments) != 0 {
@@ -224,8 +232,12 @@ func (g *gen) partialNamedCall(call *ast.FunctionCall, concrete, template *fnSig
 		if err != nil {
 			continue
 		}
-		if _, err := g.functionReturn(sig); err != nil {
-			return nil, err
+		if usingDeclarations != nil {
+			usingDeclarations[sig] = declaration
+		} else {
+			if _, err := g.functionReturn(sig); err != nil {
+				return nil, err
+			}
 		}
 		patterns := concreteCallableShapes(sig.params)
 		if declaration.generic {
@@ -240,8 +252,28 @@ func (g *gen) partialNamedCall(call *ast.FunctionCall, concrete, template *fnSig
 	if err != nil {
 		return nil, err
 	}
-	plan := &partialPlan{params: selected.params[len(call.Arguments):], ret: selected.ret, sig: selected.sig}
-	plan.captureArguments(selected.params, call.Arguments)
+	sig := selected.sig
+	if usingDeclarations != nil {
+		declaration := usingDeclarations[sig]
+		if !declaration.generic {
+			return nil, g.fail(call.Using[0], "%s matches no bound of this call", call.Using[0].Name)
+		}
+		err := g.withPartialArguments(selected.params, call.Arguments, func(args []ast.Expression) error {
+			full := *call
+			full.Arguments = args
+			var err error
+			sig, err = g.specFor(declaration, &full)
+			return err
+		})
+		if err != nil {
+			return nil, err
+		}
+		if _, err := g.functionReturn(sig); err != nil {
+			return nil, err
+		}
+	}
+	plan := &partialPlan{params: sig.params[len(call.Arguments):], ret: sig.ret, sig: sig}
+	plan.captureArguments(sig.params, call.Arguments)
 	return plan.finish(), nil
 }
 

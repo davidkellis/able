@@ -139,10 +139,16 @@ func (vm *bytecodeVM) callCallableValueMutable(callee runtime.Value, args []runt
 	vm.markBytecodeArrayOwnershipValuesEscaped(args, bytecodeArrayOwnershipEscapeUnknownCall)
 	switch fn := callee.(type) {
 	case runtime.PartialFunctionValue:
+		if fn.Using != nil {
+			return vm.interp.callCallableValueMutable(fn, args, vm.env, callNode)
+		}
 		return vm.callCallableValueMutable(fn.Target, mergePartialCallArgs(fn.BoundArgs, args), callNode)
 	case *runtime.PartialFunctionValue:
 		if fn == nil {
 			return nil, fmt.Errorf("partial function is nil")
+		}
+		if fn.Using != nil {
+			return vm.interp.callCallableValueMutable(fn, args, vm.env, callNode)
 		}
 		return vm.callCallableValueMutable(fn.Target, mergePartialCallArgs(fn.BoundArgs, args), callNode)
 	case runtime.DynRefValue:
@@ -278,10 +284,16 @@ func (vm *bytecodeVM) callCallableValueWithInjectedReceiver(callee runtime.Value
 	}
 	switch fn := callee.(type) {
 	case runtime.PartialFunctionValue:
+		if fn.Using != nil {
+			return vm.interp.callCallableValueWithInjectedReceiver(fn, receiver, args, vm.env, callNode, true)
+		}
 		return vm.callCallableValueWithInjectedReceiver(fn.Target, receiver, mergePartialCallArgs(fn.BoundArgs, args), callNode)
 	case *runtime.PartialFunctionValue:
 		if fn == nil {
 			return nil, fmt.Errorf("partial function is nil")
+		}
+		if fn.Using != nil {
+			return vm.interp.callCallableValueWithInjectedReceiver(fn, receiver, args, vm.env, callNode, true)
 		}
 		return vm.callCallableValueWithInjectedReceiver(fn.Target, receiver, mergePartialCallArgs(fn.BoundArgs, args), callNode)
 	case runtime.DynRefValue:

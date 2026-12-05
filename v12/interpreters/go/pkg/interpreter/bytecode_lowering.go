@@ -369,29 +369,28 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 			ctx.emit(bytecodeInstruction{op: bytecodeOpPipe, node: n.Right})
 			return nil
 		default:
-			if instr, ok := bytecodeBinaryCastSlotFloatConstInstruction(ctx, n); ok {
-				ctx.emit(instr)
-				return nil
-			}
-			if instr, ok := bytecodeBinaryFloatMulSlotConstInstruction(ctx, n); ok {
-				ctx.emit(instr)
-				return nil
-			}
-			if instr, ok := bytecodeBinarySlotConstInstruction(ctx, n); ok {
-				ctx.emit(instr)
-				return nil
+			op := bytecodeBinaryOpcodeForOperator(n.Operator)
+			if ctx.binaryUsesTypeParameter(n) {
+				op = bytecodeOpGenericBinary
+			} else {
+				if instr, ok := bytecodeBinaryCastSlotFloatConstInstruction(ctx, n); ok {
+					ctx.emit(instr)
+					return nil
+				}
+				if instr, ok := bytecodeBinaryFloatMulSlotConstInstruction(ctx, n); ok {
+					ctx.emit(instr)
+					return nil
+				}
+				if instr, ok := bytecodeBinarySlotConstInstruction(ctx, n); ok {
+					ctx.emit(instr)
+					return nil
+				}
 			}
 			if err := emitExpression(ctx, i, n.Left); err != nil {
 				return err
 			}
 			if err := emitExpression(ctx, i, n.Right); err != nil {
 				return err
-			}
-			op := bytecodeBinaryOpcodeForOperator(n.Operator)
-			if op != bytecodeOpBinary {
-				if _, generic := i.checkedTypeParameter(n.Left); generic {
-					op = bytecodeOpBinary
-				}
 			}
 			ctx.emit(bytecodeInstruction{
 				op:                  op,

@@ -382,12 +382,15 @@ unused and overlapping selections, self-dependent proofs without an implicit
 implementation, and a selection of only one of a required `Eq`/`Hash` pair.
 Graal specializes a generic function call with the selected dictionaries for
 direct bounds. Both Go runtimes install selections on the invocation
-environment. All three apply selections after resolving an overload. The
-shared `10_37_using_direct` fixture exercises
+environment. All three apply selections after resolving an overload and
+preserve selections made while forming a partial application. The shared
+`10_37_using_direct` fixture exercises
 primitive comparisons and member calls through the selected bound, concrete
-comparison in the same body, and a later call with ordinary dispatch. Lexical
-`using`, additional call forms, transitive runtime forwarding and storage in
-values remain open.
+comparison in the same body, and a later call with ordinary dispatch.
+`10_38_using_after_overload` covers a generic overload with only a named
+proof. `10_39_using_partial` checks a returned callable and generic bytecode
+branches and returns. Lexical `using`, additional call forms, transitive
+runtime forwarding and storage in bounded structs remain open.
 
 - **Parser**: `using` in `KEYWORDS`; an optional `using_clause` on call
   expressions (including trailing-lambda calls), same-line only; a

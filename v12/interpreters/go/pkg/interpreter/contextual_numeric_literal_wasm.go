@@ -39,6 +39,10 @@ func (ctx *bytecodeLoweringContext) contextualIntegerCarrier(_ *ast.IntegerLiter
 
 func (i *Interpreter) checkedTypeParameter(_ ast.Node) (string, bool) { return "", false }
 
+func (ctx *bytecodeLoweringContext) binaryUsesTypeParameter(_ *ast.BinaryExpression) bool {
+	return false
+}
+
 func (i *Interpreter) callableUsesGenericLiterals(_ ast.Node) bool { return false }
 
 func (ctx *bytecodeLoweringContext) literalAdoptsTypeParameter(_ ast.Node) bool { return false }

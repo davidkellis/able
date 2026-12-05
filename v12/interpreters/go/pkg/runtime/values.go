@@ -527,6 +527,8 @@ type PartialFunctionValue struct {
 	Target    Value
 	BoundArgs []Value
 	Call      *ast.FunctionCall
+	// Using retains the implementations selected when a partial was formed.
+	Using map[string][]ImplementationNamespaceValue
 }
 
 func (v PartialFunctionValue) Kind() Kind { return KindPartialFunction }

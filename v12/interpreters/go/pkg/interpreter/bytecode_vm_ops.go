@@ -527,7 +527,8 @@ func (vm *bytecodeVM) execBinary(instr *bytecodeInstruction, slotConstIntImmTabl
 	leftIdx := rightIdx - 1
 	right := vm.stackValue(rightIdx)
 	left := vm.stackValue(leftIdx)
-	if expr, ok := instr.node.(*ast.BinaryExpression); ok {
+	if instr.op == bytecodeOpGenericBinary {
+		expr := instr.node.(*ast.BinaryExpression)
 		// The normal primitive paths use stack carriers. Selected Able methods
 		// accept values using the ordinary argument representation.
 		if selected := vm.interp.selectedImplementations(expr.Left, vm.env); len(selected) != 0 {

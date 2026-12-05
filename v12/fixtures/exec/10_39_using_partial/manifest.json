@@ -1,0 +1,7 @@
+{
+  "description": "A partial application retains its selected implementation after leaving the function that formed it",
+  "expect": {
+    "stdout": ["true", "false", "false", "true", "before"],
+    "exit": 0
+  }
+}

@@ -1,0 +1,28 @@
+package main
+
+import able.kernel.{Ordering, Less, Equal, Greater}
+
+Descending = impl Ord for i32 {
+  fn cmp(self: Self, other: Self) -> Ordering {
+    if self < other { Greater } elsif self > other { Less } else { Equal }
+  }
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
+}
+
+fn before<T: Ord>(first: T, second: T) -> bool { first < second }
+
+fn save(value: i32) -> i32 -> bool { before(value) using Descending }
+
+fn describe<T: Ord>(first: T, second: T) -> String {
+  if first < second { "before" } else { "after" }
+}
+
+fn main() -> void {
+  saved := save(4)
+  ordinary := before(4)
+  print(saved(3))
+  print(ordinary(3))
+  print(saved(5))
+  print(ordinary(5))
+  print(describe(4, 3) using Descending)
+}

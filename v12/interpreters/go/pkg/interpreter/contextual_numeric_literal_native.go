@@ -133,6 +133,11 @@ func (i *Interpreter) checkedTypeParameter(node ast.Node) (string, bool) {
 	return param.ParameterName, ok && param.ParameterName != ""
 }
 
+func (ctx *bytecodeLoweringContext) binaryUsesTypeParameter(expr *ast.BinaryExpression) bool {
+	_, ok := ctx.inferenceFacts[expr.Left].(typechecker.TypeParameterType)
+	return ok
+}
+
 // callableUsesGenericLiterals reports whether a callable's body has literals
 // that adopt one of its type parameters, which then must be bound at run time.
 func (i *Interpreter) callableUsesGenericLiterals(node ast.Node) bool {

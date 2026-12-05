@@ -19,6 +19,9 @@ func bytecodeJumpIfFalseBinarySlotSlotInstruction(ctx *bytecodeLoweringContext, 
 	if !ok || binary == nil || !bytecodeComparisonOperator(binary.Operator) {
 		return bytecodeInstruction{}, false
 	}
+	if ctx.binaryUsesTypeParameter(binary) {
+		return bytecodeInstruction{}, false
+	}
 	leftIdent, ok := binary.Left.(*ast.Identifier)
 	if !ok || leftIdent == nil {
 		return bytecodeInstruction{}, false

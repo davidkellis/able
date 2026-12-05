@@ -227,18 +227,23 @@ func (i *Interpreter) evaluateFunctionCall(call *ast.FunctionCall, env *runtime.
 }
 
 func (i *Interpreter) invokeFunction(fn *runtime.FunctionValue, args []runtime.Value, env *runtime.Environment, call *ast.FunctionCall, argsMutable bool) (runtime.Value, error) {
+	return i.invokeFunctionWithImplementations(fn, args, env, call, argsMutable, nil)
+}
+
+func (i *Interpreter) invokeFunctionWithImplementations(fn *runtime.FunctionValue, args []runtime.Value, env *runtime.Environment, call *ast.FunctionCall, argsMutable bool, selections typeParameterImplementations) (runtime.Value, error) {
 	switch decl := fn.Declaration.(type) {
 	case *ast.FunctionDefinition:
 		if decl.Body == nil {
 			return runtime.NilValue{}, nil
 		}
 		using := call != nil && len(call.Using) != 0
-		var selections typeParameterImplementations
 		if using {
-			var err error
-			call, selections, err = i.prepareUsingCall(decl, call, args, env, fn.Closure)
-			if err != nil {
-				return nil, err
+			if selections == nil {
+				var err error
+				call, selections, err = i.prepareUsingCall(decl, call, args, env, fn.Closure)
+				if err != nil {
+					return nil, err
+				}
 			}
 			i.hasCallImplementationSelections.Store(true)
 		} else if call != nil && len(decl.GenericParams) > 0 {

@@ -178,6 +178,7 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 				return nil, err
 			}
 		case bytecodeOpBinary,
+			bytecodeOpGenericBinary,
 			bytecodeOpBinaryIntAdd,
 			bytecodeOpBinaryIntSub,
 			bytecodeOpBinaryIntLessEqual,

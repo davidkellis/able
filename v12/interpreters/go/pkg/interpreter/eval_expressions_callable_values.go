@@ -7,7 +7,7 @@ import (
 	"able/interpreter-go/pkg/runtime"
 )
 
-func makePartialFunctionValue(target runtime.Value, bound []runtime.Value, call *ast.FunctionCall) runtime.Value {
+func makePartialFunctionValue(target runtime.Value, bound []runtime.Value, call *ast.FunctionCall) *runtime.PartialFunctionValue {
 	argsCopy := make([]runtime.Value, len(bound))
 	copy(argsCopy, bound)
 	return &runtime.PartialFunctionValue{
@@ -59,8 +59,14 @@ func (i *Interpreter) callCallableValueWithOptionalInjectedReceiver(callee runti
 		if fn == nil || fn.MethodSet != nil {
 			return nil, fmt.Errorf("using requires a checked generic function call")
 		}
-		if _, ok := fn.Declaration.(*ast.FunctionDefinition); !ok || len(args) < minArgsForFunctionValue(fn) {
-			return nil, fmt.Errorf("using on a partial application or callable value is not implemented")
+		if def, ok := fn.Declaration.(*ast.FunctionDefinition); ok && len(args) < minArgsForFunctionValue(fn) {
+			invocation, selected, err := i.prepareUsingCall(def, call, args, env, fn.Closure)
+			if err != nil {
+				return nil, err
+			}
+			partial := makePartialFunctionValue(fn, args, invocation)
+			partial.Using = selected
+			return partial, nil
 		}
 		state := i.stateFromEnv(env)
 		state.pushCallFrame(call)
@@ -78,12 +84,18 @@ func (i *Interpreter) callCallableValueWithOptionalInjectedReceiver(callee runti
 		}
 	case runtime.PartialFunctionValue:
 		merged := mergePartialCallArgs(fn.BoundArgs, args)
+		if fn.Using != nil {
+			return i.callUsingPartial(fn, merged, env, call)
+		}
 		return i.callCallableValueWithOptionalInjectedReceiver(fn.Target, merged, env, call, false, injectedReceiver, hasInjectedReceiver)
 	case *runtime.PartialFunctionValue:
 		if fn == nil {
 			return nil, fmt.Errorf("partial function is nil")
 		}
 		merged := mergePartialCallArgs(fn.BoundArgs, args)
+		if fn.Using != nil {
+			return i.callUsingPartial(*fn, merged, env, call)
+		}
 		return i.callCallableValueWithOptionalInjectedReceiver(fn.Target, merged, env, call, false, injectedReceiver, hasInjectedReceiver)
 	}
 	if call != nil {
