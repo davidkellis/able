@@ -112,9 +112,6 @@ func completeFunctionCall(fn *fnSig, call *ast.FunctionCall, structs map[string]
 // rules, while a single ordinary function keeps its existing direct ABI.
 func (g *gen) functionCandidates(concrete, template *fnSig, call *ast.FunctionCall) ([]*callableCandidate, map[*fnSig]*ast.FunctionCall, error) {
 	group := functionGroup(concrete, template)
-	if len(call.Using) != 0 && (len(group) != 1 || !group[0].generic) {
-		return nil, nil, g.fail(call.Using[0], "using requires a direct generic call")
-	}
 	if len(group) == 0 {
 		return nil, nil, nil
 	}
@@ -133,7 +130,11 @@ func (g *gen) functionCandidates(concrete, template *fnSig, call *ast.FunctionCa
 		sig := declaration
 		if declaration.generic {
 			var err error
-			sig, err = g.specFor(declaration, &inference)
+			if len(group) > 1 && len(call.Using) != 0 {
+				sig, err = g.inferOverloadSignature(declaration, &inference)
+			} else {
+				sig, err = g.specFor(declaration, &inference)
+			}
 			if err != nil {
 				failure = err
 				continue
@@ -163,6 +164,22 @@ func (g *gen) functionCandidates(concrete, template *fnSig, call *ast.FunctionCa
 		return nil, nil, g.fail(call, "no overloads match call to %s", group[0].name)
 	}
 	return candidates, actuals, nil
+}
+
+func (g *gen) inferOverloadSignature(tmpl *fnSig, call *ast.FunctionCall) (*fnSig, error) {
+	args, initial, err := g.specializationArgumentTypes(tmpl, call, tmpl.polyAmbient)
+	if err != nil {
+		return nil, err
+	}
+	var subst map[string]valType
+	if g.fn != nil {
+		subst = g.fn.subst
+	}
+	bound, err := inferCallTypeBindings(tmpl, call.TypeArguments, args, g.structs, g.ifaces, subst, initial)
+	if err != nil {
+		return nil, err
+	}
+	return buildSpec(tmpl, bound, g.structs, g.ifaces, tmpl.jvm)
 }
 
 func (g *gen) namedFunction(concrete, template *fnSig, call *ast.FunctionCall) (*fnSig, *ast.FunctionCall, error) {
@@ -209,6 +226,23 @@ func (g *gen) selectFunction(concrete, template *fnSig, call *ast.FunctionCall) 
 	selected, ambiguous := g.mostSpecificCallable(candidates)
 	if ambiguous {
 		return nil, call, g.fail(call, "Ambiguous overload for %s", candidates[0].sig.fn.ID.Name)
+	}
+	if len(call.Using) != 0 {
+		if !selected.generic {
+			return nil, call, g.fail(call.Using[0], "%s matches no bound of this call", call.Using[0].Name)
+		}
+		if group := functionGroup(concrete, template); len(group) > 1 {
+			for _, declaration := range group {
+				if declaration.fn == selected.sig.fn {
+					normalized := actuals[selected.sig]
+					inference := *normalized
+					inference.Arguments = inferenceArguments(normalized.Arguments)
+					sig, err := g.specFor(declaration, &inference)
+					return sig, normalized, err
+				}
+			}
+			return nil, call, g.fail(call.Using[0], "using on a member call is not implemented")
+		}
 	}
 	return selected.sig, actuals[selected.sig], nil
 }

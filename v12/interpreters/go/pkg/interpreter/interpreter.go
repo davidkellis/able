@@ -376,6 +376,7 @@ type Interpreter struct {
 	bytecodeInferenceFacts         bytecodeInferenceFacts
 	bytecodeMethodSelections       bytecodeMethodSelections
 	runtimeInferenceFacts          bytecodeInferenceFacts
+	runtimeUsingCallTargets        map[*ast.FunctionCall]*ast.FunctionDefinition
 	runtimeStaticCallReceiverTypes map[*ast.FunctionCall]ast.TypeExpression
 
 	bytecodeStatsEnabled                         bool

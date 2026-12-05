@@ -18,6 +18,8 @@ struct Box T { value: T }
 impl Rank for Box T where T: Rank { fn rank(self: Self) -> i32 { self.value.rank() } }
 fn score<T: Rank>(value: T) -> i32 { value.rank() }
 fn plain(value: i32) -> i32 { value }
+fn prefer(value: Item) -> i32 { value.value }
+fn prefer<T: Rank>(value: T) -> i32 { value.rank() }
 `
 	tests := []struct {
 		name string
@@ -27,6 +29,7 @@ fn plain(value: i32) -> i32 { value }
 		{name: "direct", call: "score(Item { value: 4 }) using ByItem"},
 		{name: "transitive", call: "score(Box Item { value: Item { value: 4 } }) using ByItem"},
 		{name: "unused", call: "plain(4) using ByItem", want: "matches no bound of this call"},
+		{name: "overload chosen without using", call: "prefer(Item { value: 4 }) using ByItem", want: "matches no bound of this call"},
 		{name: "unknown", call: "score(Item { value: 4 }) using Missing", want: "does not name a visible implementation"},
 		{name: "overlap", call: "score(Item { value: 4 }) using ByItem, Another", want: "both match the same using obligation"},
 		{name: "self dependency", call: "score(Item { value: 4 }) using Delegating", want: "Delegating selected by using requires Item"},

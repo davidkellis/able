@@ -1,0 +1,17 @@
+package main
+
+interface Rank { fn rank(self: Self) -> i32; }
+
+struct Item { value: i32 }
+
+ByItem = impl Rank for Item {
+  fn rank(self: Self) -> i32 { self.value }
+}
+
+fn score(value: String) -> i32 { 10 }
+fn score<T: Rank>(value: T) -> i32 { value.rank() }
+
+fn main() -> void {
+  print(score("ordinary"))
+  print(score(Item { value: 7 }) using ByItem)
+}

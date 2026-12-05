@@ -380,9 +380,10 @@ clause attached to a non-call. The checker validates call selections against
 direct and transitive obligations after inference. It diagnoses unknown,
 unused and overlapping selections, self-dependent proofs without an implicit
 implementation, and a selection of only one of a required `Eq`/`Hash` pair.
-Graal specializes a direct generic function call with the selected
-dictionaries for direct bounds. Both Go runtimes install selections on the
-invocation environment. The shared `10_37_using_direct` fixture exercises
+Graal specializes a generic function call with the selected dictionaries for
+direct bounds. Both Go runtimes install selections on the invocation
+environment. All three apply selections after resolving an overload. The
+shared `10_37_using_direct` fixture exercises
 primitive comparisons and member calls through the selected bound, concrete
 comparison in the same body, and a later call with ordinary dispatch. Lexical
 `using`, additional call forms, transitive runtime forwarding and storage in

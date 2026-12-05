@@ -13,6 +13,34 @@ type callUsingSelection struct {
 	used bool
 }
 
+func bindCallDictionaries(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType, selections []callUsingSelection, initial ...map[string]valType) (map[string]valType, error) {
+	bound, err := inferCallTypeBindings(tmpl, explicit, argTypes, structs, ifaces, subst, initial...)
+	if err != nil {
+		return nil, err
+	}
+	callerGlobals := activeGlobals
+	if tmpl.home != nil {
+		defer enterFunctionTypes(tmpl)()
+		structs, ifaces = tmpl.home.structs, tmpl.home.ifaces
+	}
+	dependent, err := tmpl.resolveDependentBounds(structs, ifaces, mergeSubst(subst, bound))
+	if err != nil {
+		return nil, err
+	}
+	for _, name := range tmpl.typeParams {
+		// Bounds are resolved where the template is declared. Implementations
+		// are selected at the call site and carried into specialization.
+		activeGlobals = callerGlobals
+		classes := append(append([]string(nil), tmpl.constraints[name]...), dependent[name]...)
+		got, err := bindCallUsing(bound[name], classes, structs, ifaces, selections)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", name, err)
+		}
+		bound[name] = got
+	}
+	return bound, nil
+}
+
 func checkUnusedCallUsing(selections []callUsingSelection) error {
 	for _, selection := range selections {
 		if !selection.used {

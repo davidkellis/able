@@ -52,9 +52,12 @@ func (i *Interpreter) callCallableValueWithOptionalInjectedReceiver(callee runti
 		return nil, fmt.Errorf("call target missing function value")
 	}
 	if call != nil && len(call.Using) != 0 {
-		fn, ok := callee.(*runtime.FunctionValue)
-		if !ok || fn == nil || hasInjectedReceiver || fn.MethodSet != nil {
-			return nil, fmt.Errorf("using currently requires a direct generic function call")
+		if hasInjectedReceiver {
+			return nil, fmt.Errorf("using on a member call is not implemented")
+		}
+		fn := i.selectUsingFunction(callee, call)
+		if fn == nil || fn.MethodSet != nil {
+			return nil, fmt.Errorf("using requires a checked generic function call")
 		}
 		if _, ok := fn.Declaration.(*ast.FunctionDefinition); !ok || len(args) < minArgsForFunctionValue(fn) {
 			return nil, fmt.Errorf("using on a partial application or callable value is not implemented")

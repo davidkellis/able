@@ -9,10 +9,20 @@ import (
 
 type typeParameterImplementations map[string][]runtime.ImplementationNamespaceValue
 
-func (i *Interpreter) prepareUsingCall(decl *ast.FunctionDefinition, call *ast.FunctionCall, args []runtime.Value, env, closure *runtime.Environment) (*ast.FunctionCall, typeParameterImplementations, error) {
-	if len(i.runtimeInferenceFactsSnapshot()) == 0 {
-		return nil, nil, fmt.Errorf("using call selection requires a checked program")
+func (i *Interpreter) selectUsingFunction(callee runtime.Value, call *ast.FunctionCall) *runtime.FunctionValue {
+	target := i.runtimeUsingCallTarget(call)
+	if target == nil {
+		return nil
 	}
+	for _, fn := range functionOverloadsView(callee) {
+		if fn != nil && fn.Declaration == target {
+			return fn
+		}
+	}
+	return nil
+}
+
+func (i *Interpreter) prepareUsingCall(decl *ast.FunctionDefinition, call *ast.FunctionCall, args []runtime.Value, env, closure *runtime.Environment) (*ast.FunctionCall, typeParameterImplementations, error) {
 	plan := i.functionCallGenericPlan(decl)
 	invocation := *call
 	if len(invocation.TypeArguments) == 0 {

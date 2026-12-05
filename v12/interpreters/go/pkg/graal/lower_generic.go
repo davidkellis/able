@@ -744,8 +744,7 @@ func bindCall(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, st
 	return bindCallDictionaries(tmpl, explicit, argTypes, structs, ifaces, subst, nil, initial...)
 }
 
-func bindCallDictionaries(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType, selections []callUsingSelection, initial ...map[string]valType) (map[string]valType, error) {
-	callerGlobals := activeGlobals
+func inferCallTypeBindings(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType, initial ...map[string]valType) (map[string]valType, error) {
 	callerTypes, callerStructs := currentTypes(), structs
 	if len(argTypes) != len(tmpl.fn.Params) {
 		return nil, fmt.Errorf("function %s expects %d arguments", tmpl.name, len(tmpl.fn.Params))
@@ -805,25 +804,6 @@ func bindCallDictionaries(tmpl *fnSig, explicit []ast.TypeExpression, argTypes [
 		if _, ok := bound[name]; !ok {
 			return nil, &pendingTypeArgument{name: name}
 		}
-	}
-	dependent, err := tmpl.resolveDependentBounds(structs, ifaces, mergeSubst(subst, bound))
-	if err != nil {
-		return nil, err
-	}
-	for _, name := range tmpl.typeParams {
-		got, ok := bound[name]
-		if !ok {
-			return nil, &pendingTypeArgument{name: name}
-		}
-		// The obligation is declared in the template, but its implementation
-		// dictionary is selected at the call site and carried into specialization.
-		activeGlobals = callerGlobals
-		classes := append(append([]string(nil), tmpl.constraints[name]...), dependent[name]...)
-		got, err := bindCallUsing(got, classes, structs, ifaces, selections)
-		if err != nil {
-			return nil, fmt.Errorf("%s: %w", name, err)
-		}
-		bound[name] = got
 	}
 	return bound, nil
 }

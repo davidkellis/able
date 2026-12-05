@@ -1,0 +1,7 @@
+{
+  "description": "Overload selection precedes implementation selection, and the selected generic overload can use a named proof even without an unnamed one",
+  "expect": {
+    "stdout": ["10", "7"],
+    "exit": 0
+  }
+}

@@ -47,12 +47,14 @@ func (i *Interpreter) EvaluateProgram(program *driver.Program, opts ProgramEvalu
 		}
 		facts := bytecodeInferenceFactsForCheckedProgram(program, check)
 		i.installRuntimeInferenceFacts(facts)
+		i.installRuntimeUsingCallTargets(check, facts)
 		restoreBytecodeInferenceFacts = i.pushBytecodeInferenceFacts(facts)
 		restoreBytecodeMethodSelections = i.pushBytecodeMethodSelections(bytecodeMethodSelectionsForCheckedProgram(program, check))
 	} else if err := cachedPrepareProgramForEvaluation(program); err != nil {
 		return nil, nil, ProgramCheckResult{}, err
 	} else {
 		i.installRuntimeInferenceFacts(nil)
+		i.installRuntimeUsingCallTargets(ProgramCheckResult{}, nil)
 		restoreBytecodeInferenceFacts = i.pushBytecodeInferenceFacts(nil)
 		restoreBytecodeMethodSelections = i.pushBytecodeMethodSelections(nil)
 	}

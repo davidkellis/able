@@ -35,4 +35,6 @@ func (i *Interpreter) installRuntimeInferenceFacts(_ bytecodeInferenceFacts) {}
 
 func (i *Interpreter) runtimeInferenceFactsSnapshot() bytecodeInferenceFacts { return nil }
 
+func (i *Interpreter) runtimeUsingCallTarget(_ *ast.FunctionCall) *ast.FunctionDefinition { return nil }
+
 func (i *Interpreter) RegisterStaticCallReceiverType(_ *ast.FunctionCall, _ ast.TypeExpression) {}

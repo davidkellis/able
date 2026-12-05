@@ -291,8 +291,8 @@ func (g *gen) scanExpr(expr ast.Expression) error {
 		return g.scanExpr(n.Expression)
 	case *ast.FunctionCall:
 		if len(n.Using) != 0 {
-			if name, named := n.Callee.(*ast.Identifier); !named || g.generics[name.Name] == nil {
-				return g.fail(n.Using[0], "using requires a direct generic function call")
+			if name, named := n.Callee.(*ast.Identifier); !named || len(functionGroup(g.fns[name.Name], g.generics[name.Name])) == 0 {
+				return g.fail(n.Using[0], "using requires a generic function call")
 			}
 		}
 		callee := n.Callee
