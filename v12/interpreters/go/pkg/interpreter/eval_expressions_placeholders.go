@@ -347,3 +347,266 @@ func (i *Interpreter) tryBuildPlaceholderFunctionWithState(node ast.Expression, 
 	}
 	return fn, true, nil
 }
+
+func (p *placeholderAnalyzer) visitExpression(expr ast.Expression, root bool) error {
+	if expr == nil {
+		return nil
+	}
+	switch e := expr.(type) {
+	case *ast.PlaceholderExpression:
+		p.hasPlaceholder = true
+		idx := 1
+		if e.Index != nil {
+			idx = *e.Index
+		}
+		if idx <= 0 {
+			return fmt.Errorf("Placeholder index must be positive, found @%d", idx)
+		}
+		if idx > p.highestExplicit {
+			p.highestExplicit = idx
+		}
+	case *ast.BinaryExpression:
+		if e.Operator == "|>" || e.Operator == "|>>" {
+			return nil
+		}
+		if err := p.visitExpression(e.Left, false); err != nil {
+			return err
+		}
+		return p.visitExpression(e.Right, false)
+	case *ast.UnaryExpression:
+		return p.visitExpression(e.Operand, false)
+	case *ast.FunctionCall:
+		if !root {
+			return nil
+		}
+		if err := p.visitExpression(e.Callee, false); err != nil {
+			return err
+		}
+		for _, arg := range e.Arguments {
+			if err := p.visitExpression(arg, false); err != nil {
+				return err
+			}
+		}
+		return nil
+	case *ast.MemberAccessExpression:
+		if err := p.visitExpression(e.Object, false); err != nil {
+			return err
+		}
+		if memberExpr, ok := e.Member.(ast.Expression); ok {
+			return p.visitExpression(memberExpr, false)
+		}
+		return nil
+	case *ast.ImplicitMemberExpression:
+		return nil
+	case *ast.IndexExpression:
+		if err := p.visitExpression(e.Object, false); err != nil {
+			return err
+		}
+		return p.visitExpression(e.Index, false)
+	case *ast.BlockExpression:
+		for _, stmt := range e.Body {
+			if err := p.visitStatement(stmt); err != nil {
+				return err
+			}
+		}
+		return nil
+	case *ast.AssignmentExpression:
+		if err := p.visitExpression(e.Right, false); err != nil {
+			return err
+		}
+		if targetExpr, ok := e.Left.(ast.Expression); ok {
+			return p.visitExpression(targetExpr, false)
+		}
+		return nil
+	case *ast.StringInterpolation:
+		for _, part := range e.Parts {
+			if err := p.visitExpression(part, false); err != nil {
+				return err
+			}
+		}
+		return nil
+	case *ast.StructLiteral:
+		for _, field := range e.Fields {
+			if field != nil {
+				if err := p.visitExpression(field.Value, false); err != nil {
+					return err
+				}
+			}
+		}
+		for _, src := range e.FunctionalUpdateSources {
+			if err := p.visitExpression(src, false); err != nil {
+				return err
+			}
+		}
+		return nil
+	case *ast.ArrayLiteral:
+		for _, el := range e.Elements {
+			if err := p.visitExpression(el, false); err != nil {
+				return err
+			}
+		}
+		return nil
+	case *ast.RangeExpression:
+		if err := p.visitExpression(e.Start, false); err != nil {
+			return err
+		}
+		return p.visitExpression(e.End, false)
+	case *ast.MatchExpression:
+		if err := p.visitExpression(e.Subject, false); err != nil {
+			return err
+		}
+		for _, clause := range e.Clauses {
+			if clause == nil {
+				continue
+			}
+			if clause.Guard != nil {
+				if err := p.visitExpression(clause.Guard, false); err != nil {
+					return err
+				}
+			}
+			if err := p.visitExpression(clause.Body, false); err != nil {
+				return err
+			}
+		}
+		return nil
+	case *ast.OrElseExpression:
+		if err := p.visitExpression(e.Expression, false); err != nil {
+			return err
+		}
+		return p.visitExpression(e.Handler, false)
+	case *ast.RescueExpression:
+		if err := p.visitExpression(e.MonitoredExpression, false); err != nil {
+			return err
+		}
+		for _, clause := range e.Clauses {
+			if clause == nil {
+				continue
+			}
+			if clause.Guard != nil {
+				if err := p.visitExpression(clause.Guard, false); err != nil {
+					return err
+				}
+			}
+			if err := p.visitExpression(clause.Body, false); err != nil {
+				return err
+			}
+		}
+		return nil
+	case *ast.EnsureExpression:
+		if err := p.visitExpression(e.TryExpression, false); err != nil {
+			return err
+		}
+		return p.visitExpression(e.EnsureBlock, false)
+	case *ast.IfExpression:
+		if err := p.visitExpression(e.IfCondition, false); err != nil {
+			return err
+		}
+		if err := p.visitExpression(e.IfBody, false); err != nil {
+			return err
+		}
+		for _, clause := range e.ElseIfClauses {
+			if clause == nil {
+				continue
+			}
+			if err := p.visitExpression(clause.Condition, false); err != nil {
+				return err
+			}
+			if err := p.visitExpression(clause.Body, false); err != nil {
+				return err
+			}
+		}
+		if e.ElseBody != nil {
+			if err := p.visitExpression(e.ElseBody, false); err != nil {
+				return err
+			}
+		}
+		return nil
+	case *ast.IteratorLiteral:
+		return nil
+	case *ast.LambdaExpression:
+		return nil
+	case *ast.SpawnExpression, *ast.AwaitExpression:
+		return nil
+	case *ast.Identifier,
+		*ast.IntegerLiteral,
+		*ast.FloatLiteral,
+		*ast.BooleanLiteral,
+		*ast.StringLiteral,
+		*ast.CharLiteral,
+		*ast.NilLiteral:
+		return nil
+	default:
+		return nil
+	}
+	return nil
+}
+
+func (p *placeholderAnalyzer) visitStatement(stmt ast.Statement) error {
+	if stmt == nil {
+		return nil
+	}
+	if expr, ok := stmt.(ast.Expression); ok {
+		return p.visitExpression(expr, false)
+	}
+	switch s := stmt.(type) {
+	case *ast.ReturnStatement:
+		if s.Argument != nil {
+			return p.visitExpression(s.Argument, false)
+		}
+	case *ast.RaiseStatement:
+		if s.Expression != nil {
+			return p.visitExpression(s.Expression, false)
+		}
+	case *ast.ForLoop:
+		if err := p.visitExpression(s.Iterable, false); err != nil {
+			return err
+		}
+		return p.visitExpression(s.Body, false)
+	case *ast.WhileLoop:
+		if err := p.visitExpression(s.Condition, false); err != nil {
+			return err
+		}
+		return p.visitExpression(s.Body, false)
+	case *ast.BreakStatement:
+		if s.Value != nil {
+			return p.visitExpression(s.Value, false)
+		}
+	case *ast.ContinueStatement:
+		return nil
+	case *ast.YieldStatement:
+		if s.Expression != nil {
+			return p.visitExpression(s.Expression, false)
+		}
+	case *ast.PreludeStatement, *ast.ExternFunctionBody, *ast.ImportStatement, *ast.DynImportStatement, *ast.PackageStatement:
+		return nil
+	default:
+		return nil
+	}
+	return nil
+}
+
+func (p *placeholderClosure) invoke(args []runtime.Value) (runtime.Value, error) {
+	if len(args) != p.plan.paramCount {
+		return nil, fmt.Errorf("Placeholder lambda expects %d arguments, got %d", p.plan.paramCount, len(args))
+	}
+	callEnv := runtime.NewEnvironment(p.env)
+	state := p.interpreter.stateFromEnv(callEnv)
+	state.pushPlaceholderFrame(p.plan.paramCount, args)
+	defer state.popPlaceholderFrame()
+	var result runtime.Value
+	var err error
+	if p.bytecode != nil {
+		vm := p.interpreter.acquireBytecodeVM(callEnv)
+		defer p.interpreter.releaseBytecodeVM(vm)
+		result, err = vm.run(p.bytecode)
+	} else {
+		result, err = p.interpreter.evaluateExpression(p.expression, callEnv)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if result == nil {
+		return runtime.NilValue{}, nil
+	}
+	return result, nil
+}
