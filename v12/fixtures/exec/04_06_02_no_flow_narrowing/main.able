@@ -1,0 +1,80 @@
+package exec_04_06_02_no_flow_narrowing
+
+## Spec 4.6.2: Able has no flow narrowing. After `x != nil` (or a `nil` match
+## arm, or an early return) a `?i32` binding is still `?i32`: overloads,
+## inferred array element types and copies see the declared type.
+## Spec 6.10: dynamic code is unchecked, so an operator, field read or method
+## call on a non-nil `?T` value applies to that value; on nil it fails.
+
+fn pick(a: i32) -> String { "inner" }
+fn pick(a: ?i32) -> String { "nullable" }
+
+fn chosen(x: ?i32) -> String {
+  if x != nil { pick(x) } else { "none" }
+}
+
+fn after_return(x: ?i32) -> String {
+  if x == nil { return "none" }
+  pick(x)
+}
+
+fn after_match(x: ?i32) -> String {
+  x match {
+    case nil => "none",
+    case _ => pick(x)
+  }
+}
+
+fn widened(x: ?i32) -> i64 {
+  if x != nil {
+    xs := [x]
+    xs.push(nil)
+    xs.len()
+  } else { 0 }
+}
+
+fn copied(x: ?i32) -> String {
+  if x != nil {
+    y := x
+    y = nil
+    if y == nil { "copy can hold nil" } else { "copy set" }
+  } else { "none" }
+}
+
+fn main() -> !void {
+  print(chosen(5))
+  print(after_return(5))
+  print(after_match(5))
+  print(widened(5))
+  print(copied(5))
+
+  p := dyn.def_package("dynamic.no.flow.narrowing")!
+  p.def("struct Point { x: i32, y: i32 }
+methods Point { fn sum(self: Self) -> i32 { self.x + self.y } }
+fn pick(a: i32) -> String { \"inner\" }
+fn pick(a: ?i32) -> String { \"nullable\" }
+fn take(a: i32) -> i32 { a * 10 }
+fn run(x: ?i32, p: ?Point) -> void {
+  if x != nil {
+    print(x + 1)
+    print(-x)
+    print(x * 2 < 9)
+    print(take(x))
+    print(pick(x))
+  }
+  if p != nil {
+    print(p.x + p.y)
+    print(p.sum())
+  }
+}
+fn add(x: ?i32) -> i32 { x + 1 }
+fn field(p: ?Point) -> i32 { p.x }")!
+  p.eval("run(4, Point { x: 3, y: 4 })")!
+  value := dyn.eval("x: ?i32 := 5\nif x != nil { x + 1 } else { 0 }")!
+  print(value)
+  for source in ["add(nil)", "field(nil)", "take(nil)"] {
+    outcome := p.eval(source)
+    print(outcome match { case _: Error => `${source} fails`, case _ => `${source} ran` })
+  }
+  void
+}

@@ -34,7 +34,7 @@ func (g *gen) ifValueArmTypes(expr *ast.IfExpression, blocks []*ast.BlockExpress
 		if untypedIfTail(block) {
 			continue
 		}
-		typ, err := g.ifArmType(expr, i, block)
+		typ, err := g.blockValueType(block)
 		if err != nil {
 			return nil, err
 		}
@@ -59,7 +59,7 @@ func (g *gen) ifValueArmTypes(expr *ast.IfExpression, blocks []*ast.BlockExpress
 		if tail, ok := ifTailExpression(block); ok && !hinted && consistent && anchor.numeric() && literalAdopts(anchor, tail) {
 			g.hint, g.hinted = anchor, true
 		}
-		typ, err := g.ifArmType(expr, i, block)
+		typ, err := g.blockValueType(block)
 		g.hint, g.hinted = previous, hinted
 		if err != nil {
 			return nil, err

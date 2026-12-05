@@ -96,8 +96,6 @@ func (g *gen) emitPairedReduction(loop *ast.WhileLoop, asValue bool, result bind
 	if err := emitCondition(); err != nil {
 		return true, valType{}, err
 	}
-	leave := g.enterConditionFacts(loop.Condition)
-	defer leave()
 	if err := emitIteration(false); err != nil {
 		return true, valType{}, err
 	}

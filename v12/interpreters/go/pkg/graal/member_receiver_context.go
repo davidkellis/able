@@ -150,7 +150,7 @@ func (g *gen) emitMemberReceiver(mem *ast.MemberAccessExpression, call *ast.Func
 // Keep explicit callables on the Result receiver in the ordinary pool. Only
 // payload-specific runtime calls request a checked projection of that carrier.
 func (g *gen) dynamicMemberReceiver(value valType, mem *ast.MemberAccessExpression, call *ast.FunctionCall) (valType, error) {
-	view := g.dynamicOperandType(value)
+	view := g.dynamicOperatorType(value)
 	if view.same(value) {
 		return value, nil
 	}

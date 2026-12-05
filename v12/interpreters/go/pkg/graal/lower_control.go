@@ -55,9 +55,7 @@ func (g *gen) emitIfContinuation(expr *ast.IfExpression, asValue bool, finish fu
 			if last && expr.ElseBody == nil {
 				nextLabel = endLabel
 			}
-			leave := g.enterIfFacts(expr, i, false)
 			err := g.emitCondition(arm.cond)
-			leave()
 			if err == transferredOperand {
 				if !allTerminated {
 					result := append([]vinfo(nil), prefix...)
@@ -76,7 +74,6 @@ func (g *gen) emitIfContinuation(expr *ast.IfExpression, asValue bool, finish fu
 		}
 		var terminated bool
 		var err error
-		leave := g.enterIfFacts(expr, i, true)
 		if asValue {
 			var produced valType
 			previous, hinted := g.hint, g.hinted
@@ -93,7 +90,6 @@ func (g *gen) emitIfContinuation(expr *ast.IfExpression, asValue bool, finish fu
 		} else {
 			terminated, err = g.emitStmtList(arm.body.Body)
 		}
-		leave()
 		if err == nil && !terminated && finish != nil {
 			terminated, err = finish(unified)
 		}
@@ -262,7 +258,6 @@ func (g *gen) emitWhile(loop *ast.WhileLoop) error {
 }
 
 func (g *gen) scanLoop(loop *ast.LoopExpression, asValue bool) error {
-	defer g.enterLoopFacts(loop)()
 	if loop == nil || loop.Body == nil {
 		return g.fail(loop, "loop is missing a body")
 	}
@@ -308,7 +303,6 @@ func (g *gen) loopBreakType(loop *ast.LoopExpression) (valType, error) {
 }
 
 func (g *gen) emitLoop(loop *ast.LoopExpression, asValue bool) (valType, error) {
-	defer g.enterLoopFacts(loop)()
 	info, ok := g.loops[loop]
 	if !ok || loop == nil || loop.Body == nil {
 		return valType{}, g.fail(loop, "loop is missing a body")

@@ -12,7 +12,6 @@ func (g *gen) initScanState(fn *ast.FunctionDefinition) {
 	g.planHandleOutcomeReceivers(fn.Body)
 	g.channelNews = map[*ast.MemberAccessExpression]valType{}
 	g.dynNames = map[string]dynBinding{}
-	g.initNonNilFacts(fn.Body)
 	g.initLocalVersions(fn)
 	g.initSharedLocals(fn)
 	g.generators = map[*ast.IteratorLiteral]*generatorPlan{}

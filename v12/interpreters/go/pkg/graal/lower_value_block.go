@@ -7,7 +7,6 @@ func (g *gen) emitValueBlock(block *ast.BlockExpression) (valType, error) {
 }
 
 func (g *gen) emitValueBlockTail(block *ast.BlockExpression, tail func(ast.Statement) (valType, error)) (valType, error) {
-	defer g.enterSequenceFacts()()
 	if plan := g.openIndexCompound(block); plan != nil {
 		return g.emitOpenIndexCompound(plan)
 	}
@@ -26,9 +25,6 @@ func (g *gen) emitValueBlockTail(block *ast.BlockExpression, tail func(ast.State
 	}
 	if terminated {
 		return valType{kind: kindNever}, nil
-	}
-	for _, stmt := range block.Body[:last] {
-		g.noteFallthrough(stmt)
 	}
 	return tail(block.Body[last])
 }

@@ -21,8 +21,30 @@ func (g *gen) dynamicOperandType(value valType) valType {
 	return value
 }
 
+// Dynamic code is unchecked (spec 6.10), so an operator, field read or
+// payload method call applies to the runtime value of a `?T` or `!T` operand
+// and fails when it is nil or an Error. Static code never gets here: the
+// checker rejects nullable operands (spec 4.6.2). Call arguments and
+// assignments keep the declared type, so overload selection is unchanged.
+func (g *gen) dynamicOperatorType(value valType) valType {
+	if g.inDynamicRealm() {
+		for (value.kind == kindResult || value.kind == kindOption) && value.elem != nil {
+			value = *value.elem
+		}
+	}
+	return value
+}
+
+func (g *gen) emitDynamicOperandExpr(expr ast.Expression) (valType, error) {
+	typ, err := g.emitExpr(expr)
+	if err != nil {
+		return valType{}, err
+	}
+	return g.emitDynamicOperand(typ, expr)
+}
+
 func (g *gen) emitDynamicOperand(value valType, at ast.Node) (valType, error) {
-	view := g.dynamicOperandType(value)
+	view := g.dynamicOperatorType(value)
 	if view.same(value) {
 		return value, nil
 	}

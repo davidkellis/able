@@ -119,7 +119,6 @@ func (g *gen) emitRange(expr *ast.RangeExpression) (valType, error) {
 }
 
 func (g *gen) scanFor(loop *ast.ForLoop) error {
-	defer g.enterLoopFacts(loop)()
 	if loop == nil || loop.Body == nil || loop.Pattern == nil {
 		return g.fail(loop, "for is missing a body")
 	}
@@ -195,7 +194,6 @@ func forPatternName(pattern ast.Pattern) (string, bool, error) {
 }
 
 func (g *gen) emitFor(loop *ast.ForLoop) error {
-	defer g.enterLoopFacts(loop)()
 	state, ok := g.forLoops[loop]
 	if !ok {
 		return g.fail(loop, "for was not scanned")

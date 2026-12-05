@@ -119,6 +119,10 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 	if err != nil {
 		return err
 	}
+	if expr.Operator != "==" && expr.Operator != "!=" {
+		// Ordering applies to the runtime value of an unchecked `?T` operand.
+		leftType, rightType = g.dynamicOperatorType(leftType), g.dynamicOperatorType(rightType)
+	}
 	if typ, numeric, err := g.numericUnionDispatchType(expr, leftType, rightType); numeric || err != nil {
 		if err != nil {
 			return err
@@ -382,7 +386,7 @@ func (g *gen) inferRawType(expr ast.Expression) (valType, error) {
 			}
 			return g.namedFuncType(n)
 		}
-		return g.refinedReadType(n.Name, b), nil
+		return b.typ, nil
 	case *ast.NilLiteral:
 		return nilType(), nil
 	case *ast.LambdaExpression:

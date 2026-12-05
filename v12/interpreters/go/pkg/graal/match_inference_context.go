@@ -73,6 +73,6 @@ func (g *gen) probeMatchArmType(expr *ast.MatchExpression, clause *ast.MatchClau
 		return valType{}, err
 	}
 	g.overlay = overlay
-	defer g.enterMatchFacts(expr, clause)()
+	defer g.enterMatchArm(expr, clause)()
 	return g.inferHandleType(clause.Body)
 }

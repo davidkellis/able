@@ -1,0 +1,24 @@
+{
+  "description": "x != nil, a nil match arm or an early return does not narrow ?T (overloads, array element inference, copies); dynamic operators, field reads and method calls apply to a non-nil ?T value and fail on nil",
+  "expect": {
+    "stdout": [
+      "nullable",
+      "nullable",
+      "nullable",
+      "2",
+      "copy can hold nil",
+      "5",
+      "-4",
+      "true",
+      "40",
+      "nullable",
+      "7",
+      "7",
+      "6",
+      "add(nil) fails",
+      "field(nil) fails",
+      "take(nil) fails"
+    ],
+    "exit": 0
+  }
+}

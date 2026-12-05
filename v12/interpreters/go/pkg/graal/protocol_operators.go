@@ -32,10 +32,10 @@ func (g *gen) protocolBinary(expr *ast.BinaryExpression) (*callableCandidate, va
 	if err != nil {
 		return nil, valType{}, true, err
 	}
-	left = g.dynamicOperandType(left)
+	left = g.dynamicOperatorType(left)
 	if left.numeric() || left.kind == kindString || left.kind == kindFieldValue || left.kind == kindUnion && len(numericUnionVariants(left)) != 0 {
 		right, err := g.inferType(expr.Right)
-		right = g.dynamicOperandType(right)
+		right = g.dynamicOperatorType(right)
 		if waitingForReturn(err) {
 			return nil, left, true, err
 		}
@@ -83,6 +83,7 @@ func (g *gen) protocolUnary(expr *ast.UnaryExpression) (*callableCandidate, valT
 	if containsOpenFieldCarrier(typ, nil) || g.directDynamicResult(expr.Operand) {
 		return nil, typ, false, err
 	}
+	typ = g.dynamicOperatorType(typ)
 	if err != nil || typ.kind == kindNever || typ.numeric() || numericUnaryUnion(typ, expr.Operator) {
 		return nil, typ, false, err
 	}

@@ -134,7 +134,7 @@ func (g *gen) inferNumericOperands(expr *ast.BinaryExpression) (valType, valType
 	if err != nil {
 		return valType{}, valType{}, err
 	}
-	left, right = g.dynamicOperandType(left), g.dynamicOperandType(right)
+	left, right = g.dynamicOperatorType(left), g.dynamicOperatorType(right)
 	if expr.Operator == ".<<" || expr.Operator == ".>>" {
 		return left, right, nil
 	}
@@ -203,8 +203,8 @@ func allIntegers(types []valType) bool {
 
 func (g *gen) emitExpected(expr ast.Expression, want valType) (valType, error) {
 	got, err := g.emitExpectedRaw(expr, want)
-	if err == nil && got.kind == kindResult && g.inDynamicRealm() && want.kind != kindResult && want.kind != kindOption && want.kind != kindFieldValue {
-		if assignableType(g.dynamicOperandType(got), want, g.structs) {
+	if err == nil && (got.kind == kindResult || got.kind == kindOption) && g.inDynamicRealm() && want.kind != kindResult && want.kind != kindOption && want.kind != kindFieldValue {
+		if assignableType(g.dynamicOperatorType(got), want, g.structs) {
 			err = g.coerce(got, want, expr)
 			got = want
 		}

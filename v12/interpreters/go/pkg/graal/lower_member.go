@@ -43,7 +43,7 @@ func (g *gen) loadedMemberType(obj valType, expr *ast.MemberAccessExpression) (v
 		_, err := g.openFieldName(expr)
 		return dynamicValueType(), err
 	}
-	obj = g.dynamicOperandType(obj)
+	obj = g.dynamicOperatorType(obj)
 	if g.errorPayloadMember(obj, expr) {
 		return fieldValueType(), nil
 	}

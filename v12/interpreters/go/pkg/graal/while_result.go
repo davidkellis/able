@@ -3,7 +3,6 @@ package graal
 import "able/interpreter-go/pkg/ast"
 
 func (g *gen) scanWhile(loop *ast.WhileLoop) error {
-	defer g.enterLoopFacts(loop)()
 	if _, exists := g.whileResults[loop]; exists {
 		return nil
 	}
@@ -13,7 +12,6 @@ func (g *gen) scanWhile(loop *ast.WhileLoop) error {
 	if err := g.scanCondition(loop.Condition); err != nil {
 		return err
 	}
-	defer g.enterConditionFacts(loop.Condition)()
 	if err := g.scanStmts(loop.Body.Body); err != nil {
 		return err
 	}
@@ -38,7 +36,6 @@ func (g *gen) scanWhile(loop *ast.WhileLoop) error {
 }
 
 func (g *gen) emitWhileValue(loop *ast.WhileLoop, asValue bool) (valType, error) {
-	defer g.enterLoopFacts(loop)()
 	defer g.enterWhileStepProof(loop)()
 	result, exists := g.whileResults[loop]
 	if !exists {
@@ -87,7 +84,6 @@ func (g *gen) emitWhileValue(loop *ast.WhileLoop, asValue bool) (valType, error)
 		}
 		g.a.ifBranch(0x99, end)
 	}
-	defer g.enterConditionFacts(loop.Condition)()
 	g.loopStack = append(g.loopStack, loopTarget{cont: head, brk: end, valued: asValue,
 		result: result, depth: len(g.ensureStack), prefix: base})
 	terminated, err := g.emitStmtList(loop.Body.Body)

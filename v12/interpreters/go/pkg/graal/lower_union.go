@@ -406,7 +406,6 @@ func (g *gen) ifValueType(expr *ast.IfExpression) (valType, error) {
 }
 
 func (g *gen) blockValueType(block *ast.BlockExpression) (valType, error) {
-	defer g.enterSequenceFacts()()
 	if g.openIndexCompound(block) != nil {
 		return fieldValueType(), nil
 	}
@@ -420,7 +419,6 @@ func (g *gen) blockValueType(block *ast.BlockExpression) (valType, error) {
 		if g.statementTerminates(stmt) {
 			return valType{kind: kindNever}, nil
 		}
-		g.noteFallthrough(stmt)
 	}
 	return g.statementValueType(last)
 }

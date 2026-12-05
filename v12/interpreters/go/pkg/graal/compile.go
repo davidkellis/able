@@ -172,8 +172,6 @@ type gen struct {
 	matchContexts          map[*ast.MatchClause]valType
 	hashTraversals         map[ast.Expression]hashTraversal
 	hashHandleScratch      *binding
-	nonNilReads            map[string]bool
-	unstableCaptures       map[string]bool
 	patternDoomed          bool
 	rangeParts             map[*ast.RangeExpression]rangeParts
 	rescues                map[*ast.RescueExpression]rescueState
@@ -363,7 +361,6 @@ func paramType(param *ast.FunctionParameter, structs map[string]*structLayout, s
 }
 
 func (g *gen) emitFunctionBody(block *ast.BlockExpression) (bool, error) {
-	defer g.enterSequenceFacts()()
 	if block == nil {
 		return false, g.fail(nil, "function %s is missing a body", g.fn.name)
 	}
@@ -408,20 +405,17 @@ func (g *gen) emitFunctionBody(block *ast.BlockExpression) (bool, error) {
 		if err != nil || terminated {
 			return terminated, err
 		}
-		g.noteFallthrough(stmt)
 	}
 	return false, nil
 }
 
 func (g *gen) emitStmtList(stmts []ast.Statement) (bool, error) {
 	g.initializeLocalFunctions(stmts)
-	defer g.enterSequenceFacts()()
 	for _, stmt := range stmts {
 		terminated, err := g.emitStmt(stmt)
 		if err != nil || terminated {
 			return terminated, err
 		}
-		g.noteFallthrough(stmt)
 	}
 	return false, nil
 }
@@ -432,7 +426,6 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 			terminated, err = true, nil
 		}
 	}()
-	defer g.enterOperandFacts(stmt)()
 	defer g.source(stmt)()
 	if expr, ok := stmt.(ast.Expression); ok {
 		if plan, err := g.wrappedFieldCall(expr); plan != nil || err != nil {
@@ -724,13 +717,7 @@ func (g *gen) emitRawExpr(expr ast.Expression) (valType, error) {
 			return g.emitNamedFunc(n)
 		}
 		g.load(b.slot, b.typ)
-		typ := g.refinedReadType(n.Name, b)
-		if !typ.same(b.typ) {
-			if err := g.emitNarrowValue(b.typ, typ); err != nil {
-				return valType{}, err
-			}
-		}
-		return typ, nil
+		return b.typ, nil
 	case *ast.UnaryExpression:
 		if result, handled, err := g.emitDynamicUnary(n); handled || err != nil {
 			return result, err
@@ -758,7 +745,7 @@ func (g *gen) emitRawExpr(expr ast.Expression) (valType, error) {
 			return g.emitNot(n.Operand)
 		}
 		if n.Operator == ast.UnaryOperatorBitNot {
-			typ, err := g.emitExpr(n.Operand)
+			typ, err := g.emitDynamicOperandExpr(n.Operand)
 			if err != nil {
 				return valType{}, err
 			}
@@ -780,7 +767,7 @@ func (g *gen) emitRawExpr(expr ast.Expression) (valType, error) {
 		if n.Operator != ast.UnaryOperatorNegate {
 			return valType{}, g.fail(n, "operator %s is not lowered yet", n.Operator)
 		}
-		typ, err := g.emitExpr(n.Operand)
+		typ, err := g.emitDynamicOperandExpr(n.Operand)
 		if err != nil {
 			return valType{}, err
 		}

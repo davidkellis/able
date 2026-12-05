@@ -345,7 +345,7 @@ func (g *gen) emitMatch(expr *ast.MatchExpression) (valType, error) {
 	var result valType
 	haveResult := false
 	for _, clause := range expr.Clauses {
-		leaveFacts := g.enterMatchFacts(expr, clause)
+		leaveArm := g.enterMatchArm(expr, clause)
 		nextLabel := g.fresh("mnext")
 		g.renewPatternCells(clause.Pattern)
 		if err := g.emitPattern(clause.Pattern, subject, nextLabel); err != nil {
@@ -364,7 +364,7 @@ func (g *gen) emitMatch(expr *ast.MatchExpression) (valType, error) {
 				g.a.setStack(base)
 				g.a.locals = append([]vinfo(nil), joinLocals...)
 				g.a.label(nextLabel)
-				leaveFacts()
+				leaveArm()
 				continue
 			}
 			if err != nil {
@@ -386,7 +386,7 @@ func (g *gen) emitMatch(expr *ast.MatchExpression) (valType, error) {
 			g.a.setStack(base)
 			g.a.locals = append([]vinfo(nil), joinLocals...)
 			g.a.label(nextLabel)
-			leaveFacts()
+			leaveArm()
 			continue
 		}
 		context := unified
@@ -399,7 +399,7 @@ func (g *gen) emitMatch(expr *ast.MatchExpression) (valType, error) {
 			g.a.setStack(base)
 			g.a.locals = append([]vinfo(nil), joinLocals...)
 			g.a.label(nextLabel)
-			leaveFacts()
+			leaveArm()
 			continue
 		}
 		if err != nil {
@@ -418,7 +418,7 @@ func (g *gen) emitMatch(expr *ast.MatchExpression) (valType, error) {
 		g.a.setStack(base)
 		g.a.locals = append([]vinfo(nil), joinLocals...)
 		g.a.label(nextLabel)
-		leaveFacts()
+		leaveArm()
 	}
 	g.a.label(g.fresh("mfail"))
 	g.raiseEmpty("MatchError")
@@ -454,7 +454,7 @@ func (g *gen) emitMatchStmt(expr *ast.MatchExpression) (bool, error) {
 		if clause == nil || clause.Body == nil {
 			return false, g.fail(expr, "match clause is missing")
 		}
-		leaveFacts := g.enterMatchFacts(expr, clause)
+		leaveArm := g.enterMatchArm(expr, clause)
 		nextLabel := g.fresh("mnext")
 		g.renewPatternCells(clause.Pattern)
 		if err := g.emitPattern(clause.Pattern, subject, nextLabel); err != nil {
@@ -473,7 +473,7 @@ func (g *gen) emitMatchStmt(expr *ast.MatchExpression) (bool, error) {
 				g.a.setStack(base)
 				g.a.locals = append([]vinfo(nil), joinLocals...)
 				g.a.label(nextLabel)
-				leaveFacts()
+				leaveArm()
 				continue
 			}
 			if err != nil {
@@ -499,7 +499,7 @@ func (g *gen) emitMatchStmt(expr *ast.MatchExpression) (bool, error) {
 		g.a.setStack(base)
 		g.a.locals = append([]vinfo(nil), joinLocals...)
 		g.a.label(nextLabel)
-		leaveFacts()
+		leaveArm()
 	}
 	g.raiseEmpty("MatchError")
 	if !falls {

@@ -7,7 +7,6 @@ import (
 )
 
 func (g *gen) scanStmts(stmts []ast.Statement) error {
-	defer g.enterSequenceFacts()()
 	if err := g.declareLocalFunctions(stmts); err != nil {
 		return err
 	}
@@ -24,13 +23,11 @@ func (g *gen) scanStmts(stmts []ast.Statement) error {
 		if err := g.scanStmt(stmt); err != nil {
 			return err
 		}
-		g.noteFallthrough(stmt)
 	}
 	return nil
 }
 
 func (g *gen) scanStmt(stmt ast.Statement) (err error) {
-	defer g.enterOperandFacts(stmt)()
 	if g.scannedStmts[stmt] {
 		return nil
 	}
@@ -164,25 +161,22 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 			return err
 		}
 		if n.IfBody != nil {
-			if err := g.scanIfArm(n, 0, n.IfBody); err != nil {
+			if err := g.scanBlockArm(n.IfBody); err != nil {
 				return err
 			}
 		}
-		for i, clause := range n.ElseIfClauses {
-			leave := g.enterIfFacts(n, i+1, false)
-			err := g.scanCondition(clause.Condition)
-			leave()
-			if err != nil {
+		for _, clause := range n.ElseIfClauses {
+			if err := g.scanCondition(clause.Condition); err != nil {
 				return err
 			}
 			if clause.Body != nil {
-				if err := g.scanIfArm(n, i+1, clause.Body); err != nil {
+				if err := g.scanBlockArm(clause.Body); err != nil {
 					return err
 				}
 			}
 		}
 		if n.ElseBody != nil {
-			return g.scanIfArm(n, len(n.ElseIfClauses)+1, n.ElseBody)
+			return g.scanBlockArm(n.ElseBody)
 		}
 	case *ast.WhileLoop:
 		return g.scanWhile(n)
@@ -222,7 +216,6 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 }
 
 func (g *gen) scanExpr(expr ast.Expression) error {
-	defer g.enterOperandFacts(expr)()
 	if expr == nil {
 		return nil
 	}

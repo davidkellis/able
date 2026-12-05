@@ -99,7 +99,6 @@ func (g *gen) emitOpenBoundLoop(loop *ast.WhileLoop, asValue bool, result bindin
 }
 
 func (g *gen) emitOpenBoundBody(loop *ast.WhileLoop, asValue bool, result binding, head, end string, base []vinfo) error {
-	defer g.enterConditionFacts(loop.Condition)()
 	g.loopStack = append(g.loopStack, loopTarget{cont: head, brk: end, valued: asValue, result: result, depth: len(g.ensureStack), prefix: base})
 	terminated, err := g.emitStmtList(loop.Body.Body)
 	g.endLoop()

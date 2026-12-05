@@ -67,11 +67,9 @@ func (g *gen) emitConditionalNominalTail(block *ast.BlockExpression) (bool, erro
 		return false, nil
 	}
 	previous, hinted, raw := g.hint, g.hinted, g.rawFuture
-	outerFacts, outerSite := g.nonNilReads, g.a.sourceSite
+	outerSite := g.a.sourceSite
 	g.hint, g.hinted, g.rawFuture = bound.typ, true, false
 	defer func() { g.hint, g.hinted, g.rawFuture = previous, hinted, raw }()
-	defer g.enterOperandFacts(declaration)()
-	defer g.enterOperandFacts(choice)()
 	handle, err := g.inferHandleType(choice)
 	if err != nil {
 		return false, nil
@@ -86,16 +84,13 @@ func (g *gen) emitConditionalNominalTail(block *ast.BlockExpression) (bool, erro
 	defer g.source(choice)()
 	return g.emitIfContinuation(choice, true, func(value valType) (bool, error) {
 		initHint, initHinted, initRaw := g.hint, g.hinted, g.rawFuture
-		initFacts, initSite := g.nonNilReads, g.a.sourceSite
+		initSite := g.a.sourceSite
 		g.hint, g.hinted, g.rawFuture = previous, hinted, raw
-		g.nonNilReads = outerFacts
 		g.a.setSource(declarationSite)
 		defer func() {
 			g.hint, g.hinted, g.rawFuture = initHint, initHinted, initRaw
-			g.nonNilReads = initFacts
 			g.a.setSource(initSite)
 		}()
-		defer g.enterSequenceFacts()()
 		value, err := g.fitUnion(value, bound.typ)
 		if err != nil {
 			return false, err
@@ -105,7 +100,6 @@ func (g *gen) emitConditionalNominalTail(block *ast.BlockExpression) (bool, erro
 		}
 		g.store(bound.slot, bound.typ)
 		g.a.setSource(outerSite)
-		g.noteFallthrough(declaration)
 		result, err := g.emitExpected(call, g.fn.ret)
 		if err != nil {
 			return false, err

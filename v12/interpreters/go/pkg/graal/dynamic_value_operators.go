@@ -24,7 +24,7 @@ func (g *gen) dynamicArithmeticTypes(expr *ast.BinaryExpression) ([2]valType, bo
 	}
 	if !g.directDynamicResult(expr.Left) {
 		left, err := g.inferType(expr.Left)
-		if err != nil || !dynamicPrimitiveOperand(g.dynamicOperandType(left)) {
+		if err != nil || !dynamicPrimitiveOperand(g.dynamicOperatorType(left)) {
 			return types, false, err
 		}
 	}

@@ -45,10 +45,6 @@ func (g *gen) localReturnCapture(scope *localReturnScope, prefix []ast.Statement
 			probe.bindings[key] = bound
 		}
 		probe.initScanState(function.fn)
-		probe.nonNilReads = make(map[string]bool, len(owner.nonNilReads))
-		for key, known := range owner.nonNilReads {
-			probe.nonNilReads[key] = known
-		}
 		probe.paramSlots, probe.nextSlot = owner.paramSlots, owner.nextSlot
 		probe.returnedBindings = owner.returnedBindings
 		probe.followingStmts = prefix[index+1:]
