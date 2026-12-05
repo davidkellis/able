@@ -14,6 +14,11 @@ import "able/interpreter-go/pkg/ast"
 //
 // Call with the template's type scope active.
 func structTargetCannotMatch(target ast.TypeExpression, value valType, parameters map[string]bool, structs map[string]*structLayout) bool {
+	return structTargetCannotMatchIn(currentTypes(), target, value, func(name string) bool { return parameters[name] }, structs)
+}
+
+// structTargetCannotMatchIn reads the names of scope as activating it would.
+func structTargetCannotMatchIn(scope typeScope, target ast.TypeExpression, value valType, parameter func(string) bool, structs map[string]*structLayout) bool {
 	if value.kind != kindStruct && value.kind != kindArray && value.kind != kindInterface {
 		return false
 	}
@@ -21,12 +26,12 @@ func structTargetCannotMatch(target ast.TypeExpression, value valType, parameter
 		target = applied.Base
 	}
 	name, ok := typeNameOf(target)
-	if !ok || parameters[name] || typeAliases[name] != nil || aliasTemplates[name] != nil ||
-		unionTemplates[name] != nil || compileUnions[name] != nil {
+	if !ok || parameter(name) || scope.aliases[name] != nil || scope.aliasTemplates[name] != nil ||
+		scope.unionTemplates[name] != nil || scope.unions[name] != nil {
 		return false
 	}
 	declaration, declared := "", ""
-	if template := structTemplates[name]; template != nil {
+	if template := scope.structTemplates[name]; template != nil {
 		if template.kernelKind != kindVoid {
 			return false
 		}
@@ -74,4 +79,30 @@ func primitiveTargetName(name string, value valType) bool {
 	}
 	_, ok := primitiveInteger(name)
 	return ok
+}
+
+// staticallyRejects is apply's first, side-effect-free rejection, evaluated in
+// the scope apply would activate. Skipping apply for such a template leaves
+// every piece of compiler state as apply's own early return would.
+func (template *interfaceImplTemplate) staticallyRejects(value valType) bool {
+	if value.kind != kindStruct && value.kind != kindArray && value.kind != kindInterface {
+		return false
+	}
+	scope, structs, home := template.types, template.structs, template.home
+	if home == nil && scope.globals != nil {
+		home = scope.globals.home // the home apply would adopt now
+	}
+	if home != nil {
+		scope, structs = home.types, home.structs
+	}
+	impl := template.definition
+	parameter := func(name string) bool { // implParameterNames, without allocation
+		for _, generic := range impl.GenericParams {
+			if generic != nil && generic.Name != nil && generic.Name.Name == name {
+				return true
+			}
+		}
+		return false
+	}
+	return structTargetCannotMatchIn(scope, impl.TargetType, value, parameter, structs)
 }

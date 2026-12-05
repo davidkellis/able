@@ -98,7 +98,8 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 	for progress := true; progress; {
 		progress = false
 		for _, template := range interfaceImplTemplates {
-			if (template.target != nil && base != template.target) || template.applied[receiverKey] || template.applied[key] || template.resolving[key] {
+			if (template.target != nil && base != template.target) || template.staticallyRejects(value) ||
+				template.applied[receiverKey] || template.applied[key] || template.resolving[key] {
 				continue
 			}
 			template.resolving[key] = true
