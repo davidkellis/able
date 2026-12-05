@@ -177,10 +177,9 @@ and `v12/docs/*.json` records remain.
   data-driven runner over `v12/graal/benchmarks/`. They currently patch
   `shutil.rmtree` to retain every `/var/tmp` workspace, which is what filled the
   disk. Clean up by default; make retention opt-in.
-- Remove the bytecode-era subsystems once the Go oracles no longer need them:
-  `internal/semanticruntime`, `internal/semanticabi` (wired into the `able` CLI's
-  semantic-bytecode mode), and the v12 root `bench_*` budget/census tooling.
-  Their historical performance checks run only from
+- Consolidate the remaining v12 root `bench_*` budget and census tooling.
+  The experimental semantic-bytecode mode is archived under
+  `v12/archive/semantic-bytecode`. Historical performance checks run from
   `v12/archive/run_archived_evidence_checks.sh` (unmaintained);
   `run_all_tests.sh` keeps the opcode-categorization and feature-coverage checks.
 - Condense the 257 per-increment `v12/design/graalvm-*.md` notes and the very

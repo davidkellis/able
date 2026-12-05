@@ -220,58 +220,6 @@ func executeEntry(entry string, manifest *driver.Manifest, lock *driver.Lockfile
 		return 0
 	}
 
-	semanticTypechecked := false
-	if execMode == interpreterSemantic &&
-		!runOptions.skipTypecheck {
-		sourceRoot := filepath.Dir(entryAbs)
-		if manifest != nil && manifest.Path != "" {
-			sourceRoot = filepath.Dir(manifest.Path)
-		}
-		selection := trySemanticBytecode(
-			program,
-			sourceRoot,
-			semanticPreparation{
-				entryPath:         entryAbs,
-				profile:           "run",
-				includeTests:      runOptions.withTests,
-				searchRoots:       searchPaths,
-				resolverOverrides: loadGlobalOverrides(),
-			},
-			programArgs,
-			func(value string) { fmt.Fprintln(os.Stdout, value) },
-		)
-		if reportTypecheckDiagnostics(selection.check) {
-			return 1
-		}
-		if selection.selected {
-			semanticTypechecked = true
-			traceSemanticSelection("selected before program evaluation")
-			if _, executionErr := selection.executor.Execute(); executionErr != nil {
-				fmt.Fprintf(
-					os.Stderr,
-					"semantic bytecode execution: %v\n",
-					executionErr,
-				)
-				return 1
-			}
-			return 0
-		}
-		// Rejection is a pre-start decision. Construct a fresh legacy
-		// bytecode interpreter below; no semantic instance has executed.
-		traceSemanticSelection(
-			"rejected before start (%v); selecting a fresh legacy bytecode instance",
-			selection.rejection,
-		)
-		execMode = interpreterBytecode
-	} else if execMode == interpreterSemantic {
-		reason := "--skip-typecheck bypasses semantic preflight"
-		traceSemanticSelection(
-			"rejected before start (%s); selecting a fresh legacy bytecode instance",
-			reason,
-		)
-		execMode = interpreterBytecode
-	}
-
 	interp, err := newInterpreter(execMode)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "failed to initialize interpreter: %v\n", err)
@@ -281,10 +229,7 @@ func executeEntry(entry string, manifest *driver.Manifest, lock *driver.Lockfile
 	interp.SetArgs(programArgs)
 	registerPrint(interp)
 
-	evaluationOptions := interpreter.ProgramEvaluationOptions{}
-	if runOptions.skipTypecheck || semanticTypechecked {
-		evaluationOptions.SkipTypecheck = true
-	}
+	evaluationOptions := interpreter.ProgramEvaluationOptions{SkipTypecheck: runOptions.skipTypecheck}
 	_, entryEnv, check, err := interp.EvaluateProgram(program, evaluationOptions)
 	if err != nil {
 		if code, ok := interpreter.ExitCodeFromError(err); ok {

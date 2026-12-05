@@ -18,15 +18,15 @@ func modeCommandLabel(mode executionMode) string {
 
 func printUsage() {
 	fmt.Fprintln(os.Stderr, "Usage:")
-	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode|semantic-bytecode] run [--with-tests] [--skip-typecheck] [target]")
-	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode|semantic-bytecode] run [--with-tests] [--skip-typecheck] <file.able>")
-	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode|semantic-bytecode] <file.able>")
-	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode|semantic-bytecode] check [--with-tests] [target]")
-	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode|semantic-bytecode] check [--with-tests] <file.able>")
+	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode] run [--with-tests] [--skip-typecheck] [target]")
+	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode] run [--with-tests] [--skip-typecheck] <file.able>")
+	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode] <file.able>")
+	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode] check [--with-tests] [target]")
+	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode] check [--with-tests] <file.able>")
 	fmt.Fprintln(os.Stderr, "  able build [--with-tests] [target]")
 	fmt.Fprintln(os.Stderr, "  able build [--with-tests] <file.able>")
-	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode|semantic-bytecode] test [paths]")
-	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode|semantic-bytecode] repl")
+	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode] test [paths]")
+	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode] repl")
 	if releaseassets.Available() {
 		fmt.Fprintln(os.Stderr, "  able repl starts the JVM REPL. Use --exec-mode to select a Go interpreter.")
 	}

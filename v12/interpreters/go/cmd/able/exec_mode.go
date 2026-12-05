@@ -10,7 +10,6 @@ type interpreterMode string
 const (
 	interpreterTreewalker interpreterMode = "treewalker"
 	interpreterBytecode   interpreterMode = "bytecode"
-	interpreterSemantic   interpreterMode = "semantic-bytecode"
 )
 
 func parseExecMode(args []string) (interpreterMode, []string, error) {
@@ -56,11 +55,11 @@ func parseExecModeValue(value string) (interpreterMode, error) {
 		return interpreterTreewalker, nil
 	case string(interpreterBytecode):
 		return interpreterBytecode, nil
-	case string(interpreterSemantic):
-		return interpreterSemantic, nil
+	case "semantic-bytecode":
+		return interpreterTreewalker, fmt.Errorf("--exec-mode=semantic-bytecode is archived (v12/archive/semantic-bytecode); use --exec-mode=bytecode")
 	default:
 		return interpreterTreewalker, fmt.Errorf(
-			"unknown --exec-mode value '%s' (expected treewalker, bytecode, or semantic-bytecode)",
+			"unknown --exec-mode value '%s' (expected treewalker or bytecode)",
 			value,
 		)
 	}
