@@ -64,9 +64,7 @@ func (i *Interpreter) callCallableValueWithOptionalInjectedReceiver(callee runti
 			if err != nil {
 				return nil, err
 			}
-			partial := makePartialFunctionValue(fn, args, invocation)
-			partial.Using = selected
-			return partial, nil
+			return makeUsingPartial(fn, args, invocation, selected), nil
 		}
 		state := i.stateFromEnv(env)
 		state.pushCallFrame(call)

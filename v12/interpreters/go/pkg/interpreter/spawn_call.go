@@ -16,19 +16,21 @@ type preparedSpawnTarget struct {
 	call       *ast.FunctionCall
 	immediate  runtime.Value
 	invocation *preparedSpawnInvocation
+	using      *ast.FunctionDefinition
 }
 
 func (*preparedSpawnTarget) Kind() runtime.Kind { return runtime.KindFunction }
 
 type preparedSpawnInvocation struct {
-	callee    runtime.Value
-	arguments []runtime.Value
-	call      *ast.FunctionCall
-	value     runtime.Value
-	params    []*ast.FunctionParameter
-	typesEnv  *runtime.Environment
-	offset    int
-	next      int
+	callee          runtime.Value
+	arguments       []runtime.Value
+	call            *ast.FunctionCall
+	value           runtime.Value
+	params          []*ast.FunctionParameter
+	typesEnv        *runtime.Environment
+	offset          int
+	next            int
+	implementations typeParameterImplementations
 }
 
 func capturedSpawnValue(value runtime.Value) runtime.Value {
@@ -39,6 +41,12 @@ func (i *Interpreter) prepareSpawnTarget(call *ast.FunctionCall, operand runtime
 	copy := *call
 	copy.TypeArguments = append([]ast.TypeExpression(nil), call.TypeArguments...)
 	prepared := &preparedSpawnTarget{call: &copy}
+	if len(call.Using) != 0 {
+		prepared.using = i.runtimeUsingCallTarget(call)
+		if prepared.using == nil {
+			return nil, fmt.Errorf("using requires a checked generic function call")
+		}
+	}
 	operand = capturedSpawnValue(operand)
 	member, method := call.Callee.(*ast.MemberAccessExpression)
 	if !method {
@@ -53,7 +61,7 @@ func (i *Interpreter) prepareSpawnTarget(call *ast.FunctionCall, operand runtime
 	if name, named := member.Member.(*ast.Identifier); named && name != nil {
 		prepared.receiver, prepared.method = operand, name.Name
 		hint := i.staticReceiverTypeForCall(call, env)
-		callee, receiver, injected, found, err := i.resolveDirectCallMemberCallable(env, operand, name.Name, hint)
+		callee, receiver, injected, found, err := i.resolveSelectedCallMemberCallable(member, env, operand, name.Name, hint)
 		if err != nil {
 			return nil, err
 		}
@@ -124,10 +132,16 @@ func (i *Interpreter) normalizeSpawnInvocation(callee runtime.Value, args []runt
 	var native *runtime.NativeFunctionValue
 	switch value := callee.(type) {
 	case runtime.PartialFunctionValue:
+		if value.Using != nil {
+			return i.prepareUsingSpawn(value.Target, mergePartialCallArgs(value.BoundArgs, args), env, value.Call, value.Using)
+		}
 		return i.normalizeSpawnInvocation(value.Target, mergePartialCallArgs(value.BoundArgs, args), env, call)
 	case *runtime.PartialFunctionValue:
 		if value == nil {
 			return nil, fmt.Errorf("spawn partial function is nil")
+		}
+		if value.Using != nil {
+			return i.prepareUsingSpawn(value.Target, mergePartialCallArgs(value.BoundArgs, args), env, value.Call, value.Using)
 		}
 		return i.normalizeSpawnInvocation(value.Target, mergePartialCallArgs(value.BoundArgs, args), env, call)
 	case runtime.DynRefValue:
@@ -241,7 +255,7 @@ func (i *Interpreter) prepareSpawnParameterTypes(prepared *preparedSpawnInvocati
 		if declaration.IsMethodShorthand {
 			prepared.offset = 1
 		}
-		if len(generics) > 0 {
+		if len(generics) > 0 && prepared.implementations == nil {
 			if err := i.populateCallTypeArguments(declaration, prepared.call, spawnInferenceArguments(prepared.arguments)); err != nil {
 				return err
 			}
@@ -252,7 +266,7 @@ func (i *Interpreter) prepareSpawnParameterTypes(prepared *preparedSpawnInvocati
 				return err
 			}
 		}
-		if len(generics) > 0 {
+		if len(generics) > 0 && prepared.implementations == nil {
 			if err := i.enforceGenericConstraintsIfAny(declaration, prepared.call, env); err != nil {
 				return err
 			}
@@ -335,6 +349,13 @@ func (i *Interpreter) runPreparedSpawn(target *preparedSpawnTarget, env *runtime
 		prepared := target.invocation
 		if prepared.value != nil {
 			return prepared.value, nil
+		}
+		if prepared.implementations != nil {
+			fn := prepared.callee.(*runtime.FunctionValue)
+			state := i.stateFromEnv(child)
+			state.pushCallFrame(prepared.call)
+			defer state.popCallFrame()
+			return i.invokeFunctionWithImplementations(fn, prepared.arguments, child, prepared.call, false, prepared.implementations)
 		}
 		result, err := i.callCallableValue(prepared.callee, prepared.arguments, child, prepared.call)
 		if target.receiver != nil && target.method != "" {

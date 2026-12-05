@@ -3,8 +3,9 @@
 The parser and checker accept `using` clauses and validate direct and
 transitive call obligations. A direct generic function call can select
 an implementation for its direct bounds in both Go modes and Graal. The
-shared fixtures for primitive ordering, overload resolution and partial
-application passed in all three runtimes locally. Selected generic
+shared fixtures for primitive ordering, overload resolution, partial
+application, namespace qualification and spawned calls passed in all
+three runtimes locally. Selected generic
 operators stay on the dictionary-aware bytecode path in branches and
 implicit returns. Complete the remaining call forms, transitive proof forwarding, lexical
 designation and value capture before publishing this work.

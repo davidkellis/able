@@ -1,7 +1,7 @@
 {
-  "description": "A partial application retains its selected implementation after leaving the function that formed it",
+  "description": "Selecting and capturing implementations for direct and partial calls, including spawned calls",
   "expect": {
-    "stdout": ["true", "false", "false", "true", "before"],
+    "stdout": ["true", "false", "false", "true", "before", "true", "true"],
     "exit": 0
   }
 }

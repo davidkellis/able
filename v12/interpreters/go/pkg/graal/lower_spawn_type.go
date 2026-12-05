@@ -51,6 +51,9 @@ func (g *gen) spawnFunction(expr *ast.SpawnExpression) (*fnSig, error) {
 	if !ok {
 		return nil, g.fail(expr, "spawn needs a function call or block")
 	}
+	if len(call.Using) != 0 && !g.isUsingFunction(call.Callee) {
+		return nil, g.fail(call.Using[0], "using requires a generic function call")
+	}
 	previous, hinted := g.hint, g.hinted
 	var expected *valType
 	if hinted && previous.kind == kindFuture && previous.elem != nil {

@@ -25,4 +25,8 @@ fn main() -> void {
   print(saved(5))
   print(ordinary(5))
   print(describe(4, 3) using Descending)
+  direct := spawn before(4, 3) using Descending
+  captured := spawn saved(3)
+  print(direct.value() or { false })
+  print(captured.value() or { false })
 }

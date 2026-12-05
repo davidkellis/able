@@ -83,7 +83,7 @@ func (vm *bytecodeVM) execSpawnPreparedCall(instruction bytecodeInstruction) err
 			args[index] = capturedSpawnValue(vm.stackValue(base + index + 1))
 		}
 		var err error
-		target.invocation, err = vm.interp.normalizeSpawnInvocation(target.callee, args, vm.env, target.call)
+		target.invocation, err = vm.interp.prepareSpawnInvocation(target, args, vm.env)
 		if err != nil {
 			return vm.spawnCallPreparationError(err, target.call)
 		}

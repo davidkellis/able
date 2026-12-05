@@ -10,7 +10,10 @@ import (
 type typeParameterImplementations map[string][]runtime.ImplementationNamespaceValue
 
 func (i *Interpreter) selectUsingFunction(callee runtime.Value, call *ast.FunctionCall) *runtime.FunctionValue {
-	target := i.runtimeUsingCallTarget(call)
+	return usingFunctionDeclaration(callee, i.runtimeUsingCallTarget(call))
+}
+
+func usingFunctionDeclaration(callee runtime.Value, target *ast.FunctionDefinition) *runtime.FunctionValue {
 	if target == nil {
 		return nil
 	}
@@ -28,9 +31,7 @@ func (i *Interpreter) callUsingPartial(partial runtime.PartialFunctionValue, arg
 		return nil, fmt.Errorf("using partial requires a generic function target")
 	}
 	if len(args) < minArgsForFunctionValue(fn) {
-		next := makePartialFunctionValue(fn, args, partial.Call)
-		next.Using = partial.Using
-		return next, nil
+		return makeUsingPartial(fn, args, partial.Call, partial.Using), nil
 	}
 	if call != nil {
 		state := i.stateFromEnv(env)
@@ -38,6 +39,12 @@ func (i *Interpreter) callUsingPartial(partial runtime.PartialFunctionValue, arg
 		defer state.popCallFrame()
 	}
 	return i.invokeFunctionWithImplementations(fn, args, env, partial.Call, false, partial.Using)
+}
+
+func makeUsingPartial(fn *runtime.FunctionValue, args []runtime.Value, call *ast.FunctionCall, selections typeParameterImplementations) *runtime.PartialFunctionValue {
+	partial := makePartialFunctionValue(fn, args, call)
+	partial.Using = selections
+	return partial
 }
 
 func (i *Interpreter) prepareUsingCall(decl *ast.FunctionDefinition, call *ast.FunctionCall, args []runtime.Value, env, closure *runtime.Environment) (*ast.FunctionCall, typeParameterImplementations, error) {

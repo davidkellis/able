@@ -219,6 +219,9 @@ func (g *gen) scanExpr(expr ast.Expression) error {
 	if expr == nil {
 		return nil
 	}
+	if call, ok := expr.(*ast.FunctionCall); ok && len(call.Using) != 0 && !g.isUsingFunction(call.Callee) {
+		return g.fail(call.Using[0], "using requires a generic function call")
+	}
 	if plan, err := g.safeMemberCall(expr); plan != nil || err != nil {
 		if err != nil {
 			return err
@@ -290,9 +293,6 @@ func (g *gen) scanExpr(expr ast.Expression) error {
 		}
 		return g.scanExpr(n.Expression)
 	case *ast.FunctionCall:
-		if len(n.Using) != 0 && !g.isUsingFunction(n.Callee) {
-			return g.fail(n.Using[0], "using requires a generic function call")
-		}
 		callee := n.Callee
 		if member, ok := callee.(*ast.MemberAccessExpression); ok {
 			callee = member.Object // A direct call does not construct a bound value.

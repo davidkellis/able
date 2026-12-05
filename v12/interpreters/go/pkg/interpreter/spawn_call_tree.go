@@ -35,7 +35,7 @@ func (i *Interpreter) evaluateSpawnCall(call *ast.FunctionCall, env *runtime.Env
 		}
 		args[index] = capturedSpawnValue(value)
 	}
-	target.invocation, err = i.normalizeSpawnInvocation(target.callee, args, env, target.call)
+	target.invocation, err = i.prepareSpawnInvocation(target, args, env)
 	if err != nil {
 		return nil, err
 	}
