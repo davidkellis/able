@@ -112,6 +112,9 @@ func completeFunctionCall(fn *fnSig, call *ast.FunctionCall, structs map[string]
 // rules, while a single ordinary function keeps its existing direct ABI.
 func (g *gen) functionCandidates(concrete, template *fnSig, call *ast.FunctionCall) ([]*callableCandidate, map[*fnSig]*ast.FunctionCall, error) {
 	group := functionGroup(concrete, template)
+	if len(call.Using) != 0 && (len(group) != 1 || !group[0].generic) {
+		return nil, nil, g.fail(call.Using[0], "using requires a direct generic call")
+	}
 	if len(group) == 0 {
 		return nil, nil, nil
 	}

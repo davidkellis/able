@@ -2,10 +2,8 @@ package typechecker
 
 import "fmt"
 
-// Spec 6.3.3: operators between two primitive numbers follow the language
-// rules, so implementations of the operator and comparison interfaces whose
-// implementing type and operand types are all primitive numbers are reserved
-// for the kernel.
+// Spec 6.3.3 reserves unnamed primitive operator and comparison implementations
+// for the kernel. Named implementations are selected explicitly through using.
 var reservedOperatorInterfaces = map[string]bool{
 	"Add": true, "Sub": true, "Mul": true, "Div": true, "Rem": true,
 	"Neg": true, "Not": true, "BitAnd": true, "BitOr": true, "BitXor": true,
@@ -23,7 +21,7 @@ func (c *Checker) reservedPrimitiveOperatorImpls() []Diagnostic {
 	}
 	var diags []Diagnostic
 	for _, spec := range c.implementations[start:] {
-		if spec.IsBuiltin || spec.Definition == nil || !reservedOperatorInterfaces[spec.InterfaceName] {
+		if spec.IsBuiltin || spec.ImplName != "" || spec.Definition == nil || !reservedOperatorInterfaces[spec.InterfaceName] {
 			continue
 		}
 		if !primitiveNumberType(spec.Target) {

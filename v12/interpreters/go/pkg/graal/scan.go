@@ -290,6 +290,11 @@ func (g *gen) scanExpr(expr ast.Expression) error {
 		}
 		return g.scanExpr(n.Expression)
 	case *ast.FunctionCall:
+		if len(n.Using) != 0 {
+			if name, named := n.Callee.(*ast.Identifier); !named || g.generics[name.Name] == nil {
+				return g.fail(n.Using[0], "using requires a direct generic function call")
+			}
+		}
 		callee := n.Callee
 		if member, ok := callee.(*ast.MemberAccessExpression); ok {
 			callee = member.Object // A direct call does not construct a bound value.

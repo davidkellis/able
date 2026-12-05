@@ -669,8 +669,20 @@ func (w *specState) callType(call *ast.FunctionCall, env map[string]valType) (va
 }
 
 func (w *specState) demand(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, at ast.Node) (*fnSig, error) {
-	bound, err := bindCall(tmpl, explicit, argTypes, w.structs, w.ifaces, w.fn.subst, tmpl.polyAmbient)
+	var selections []callUsingSelection
+	if call, ok := at.(*ast.FunctionCall); ok && len(call.Using) != 0 {
+		g := &gen{file: w.file, fn: w.fn, aliases: aliasesOf(w.fn), structs: w.structs, ifaces: w.ifaces}
+		var err error
+		selections, err = g.resolveCallUsing(call)
+		if err != nil {
+			return nil, err
+		}
+	}
+	bound, err := bindCallDictionaries(tmpl, explicit, argTypes, w.structs, w.ifaces, w.fn.subst, selections, tmpl.polyAmbient)
 	if err != nil {
+		return nil, fmt.Errorf("%s:%d: %w", w.file, lineOf(at), err)
+	}
+	if err := checkUnusedCallUsing(selections); err != nil {
 		return nil, fmt.Errorf("%s:%d: %w", w.file, lineOf(at), err)
 	}
 	key := specJVM(specBase(tmpl), tmpl.typeParams, bound)
@@ -729,6 +741,10 @@ func buildSpec(tmpl *fnSig, bound map[string]valType, structs map[string]*struct
 }
 
 func bindCall(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType, initial ...map[string]valType) (map[string]valType, error) {
+	return bindCallDictionaries(tmpl, explicit, argTypes, structs, ifaces, subst, nil, initial...)
+}
+
+func bindCallDictionaries(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType, selections []callUsingSelection, initial ...map[string]valType) (map[string]valType, error) {
 	callerGlobals := activeGlobals
 	callerTypes, callerStructs := currentTypes(), structs
 	if len(argTypes) != len(tmpl.fn.Params) {
@@ -803,7 +819,7 @@ func bindCall(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, st
 		// dictionary is selected at the call site and carried into specialization.
 		activeGlobals = callerGlobals
 		classes := append(append([]string(nil), tmpl.constraints[name]...), dependent[name]...)
-		got, err := bindConstraintDictionaries(got, classes, structs, ifaces)
+		got, err := bindCallUsing(got, classes, structs, ifaces, selections)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", name, err)
 		}
@@ -934,8 +950,15 @@ func (g *gen) specFor(tmpl *fnSig, call *ast.FunctionCall) (*fnSig, error) {
 	if g.fn != nil {
 		subst = g.fn.subst
 	}
-	bound, err := bindCall(tmpl, call.TypeArguments, argTypes, g.structs, g.ifaces, subst, initial)
+	selections, err := g.resolveCallUsing(call)
 	if err != nil {
+		return nil, err
+	}
+	bound, err := bindCallDictionaries(tmpl, call.TypeArguments, argTypes, g.structs, g.ifaces, subst, selections, initial)
+	if err != nil {
+		return nil, g.fail(call, "%v", err)
+	}
+	if err := checkUnusedCallUsing(selections); err != nil {
 		return nil, g.fail(call, "%v", err)
 	}
 	key := specJVM(specBase(tmpl), tmpl.typeParams, bound)

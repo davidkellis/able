@@ -33,7 +33,8 @@ func (g *gen) protocolBinary(expr *ast.BinaryExpression) (*callableCandidate, va
 		return nil, valType{}, true, err
 	}
 	left = g.dynamicOperatorType(left)
-	if left.numeric() || left.kind == kindString || left.kind == kindFieldValue || left.kind == kindUnion && len(numericUnionVariants(left)) != 0 {
+	if !hasSelectedNamedProtocol(left, protocol.iface) &&
+		(left.numeric() || left.kind == kindString || left.kind == kindFieldValue || left.kind == kindUnion && len(numericUnionVariants(left)) != 0) {
 		right, err := g.inferType(expr.Right)
 		right = g.dynamicOperatorType(right)
 		if waitingForReturn(err) {
@@ -84,7 +85,7 @@ func (g *gen) protocolUnary(expr *ast.UnaryExpression) (*callableCandidate, valT
 		return nil, typ, false, err
 	}
 	typ = g.dynamicOperatorType(typ)
-	if err != nil || typ.kind == kindNever || typ.numeric() || numericUnaryUnion(typ, expr.Operator) {
+	if err != nil || typ.kind == kindNever || !hasSelectedNamedProtocol(typ, protocol.iface) && (typ.numeric() || numericUnaryUnion(typ, expr.Operator)) {
 		return nil, typ, false, err
 	}
 	if typ.kind == kindInterface {

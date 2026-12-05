@@ -39,7 +39,14 @@ func (r *bindingResolver) expression(expression *ast.Expression) error {
 		return r.expression(&n.Expression)
 	case *ast.FunctionCall:
 		if len(n.Using) != 0 {
-			return fmt.Errorf("%s:%d: using call selection is not implemented", r.file, lineOf(n.Using[0]))
+			if _, named := n.Callee.(*ast.Identifier); !named {
+				return fmt.Errorf("%s:%d: using requires a direct generic function call", r.file, lineOf(n.Using[0]))
+			}
+			for i, reference := range n.Using {
+				if local := r.lookup(reference.Name); local != "" {
+					n.Using[i] = resolvedID(reference, local)
+				}
+			}
 		}
 		if err := r.expression(&n.Callee); err != nil {
 			return err

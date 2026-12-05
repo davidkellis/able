@@ -6,11 +6,17 @@ func (g *gen) emitInterfaceOrdering(expr *ast.BinaryExpression, value valType) (
 	if expr.Operator != "<" && expr.Operator != ">" && expr.Operator != "<=" && expr.Operator != ">=" {
 		return false, nil
 	}
-	if value.numeric() || value.kind == kindString {
+	totalSelected := hasSelectedNamedProtocol(value, "Ord")
+	partialSelected := !totalSelected && hasSelectedNamedProtocol(value, "PartialOrd")
+	if (value.numeric() || value.kind == kindString) && !totalSelected && !partialSelected {
 		return false, nil
 	}
 	args := []ast.Expression{expr.Right}
-	candidate, err := g.protocolMethod(value, "Ord", "cmp", args, expr)
+	var candidate *callableCandidate
+	var err error
+	if !partialSelected {
+		candidate, err = g.protocolMethod(value, "Ord", "cmp", args, expr)
+	}
 	if err == nil && candidate == nil {
 		candidate, err = g.protocolMethod(value, "PartialOrd", "partial_cmp", args, expr)
 	}

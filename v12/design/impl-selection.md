@@ -379,9 +379,11 @@ clause attached to a non-call. The checker validates call selections against
 direct and transitive obligations after inference. It diagnoses unknown,
 unused and overlapping selections, self-dependent proofs without an implicit
 implementation, and a selection of only one of a required `Eq`/`Hash` pair.
-Lexical `using` and dictionary transport and capture in the runners remain
-open. The runners diagnose `using` syntax before execution until those paths
-can consume the selections.
+Graal specializes a direct generic function call with the selected
+dictionaries for direct bounds. Its generic primitive operators use those
+dictionaries, while concrete operands in the same body keep their own
+implementations. Lexical `using`, remaining call forms, nested proofs in
+Graal, execution in the Go interpreters, and storage in values remain open.
 
 - **Parser**: `using` in `KEYWORDS`; an optional `using_clause` on call
   expressions (including trailing-lambda calls), same-line only; a

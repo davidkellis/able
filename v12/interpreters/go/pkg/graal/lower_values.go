@@ -119,6 +119,19 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 	if err != nil {
 		return err
 	}
+	if expr.Operator == "==" || expr.Operator == "!=" {
+		if hasSelectedNamedProtocol(leftType, "Eq") || hasSelectedNamedProtocol(leftType, "PartialEq") {
+			if found, err := g.emitInterfaceEquality(expr, leftType); found || err != nil {
+				return err
+			}
+			return g.fail(expr, "selected equality implementation cannot compare these operands")
+		}
+	} else if hasSelectedNamedProtocol(leftType, "Ord") || hasSelectedNamedProtocol(leftType, "PartialOrd") {
+		if found, err := g.emitInterfaceOrdering(expr, leftType); found || err != nil {
+			return err
+		}
+		return g.fail(expr, "selected ordering implementation cannot compare these operands")
+	}
 	if expr.Operator != "==" && expr.Operator != "!=" {
 		// Ordering applies to the runtime value of an unchecked `?T` operand.
 		leftType, rightType = g.dynamicOperatorType(leftType), g.dynamicOperatorType(rightType)

@@ -3,11 +3,19 @@ package graal
 import "able/interpreter-go/pkg/ast"
 
 func (g *gen) emitInterfaceEquality(expr *ast.BinaryExpression, value valType) (bool, error) {
-	if expr.Operator != "==" && expr.Operator != "!=" || value.kind == kindBool || value.kind == kindString || value.numeric() {
+	if expr.Operator != "==" && expr.Operator != "!=" {
+		return false, nil
+	}
+	partialSelected := hasSelectedNamedProtocol(value, "PartialEq") && !hasSelectedNamedProtocol(value, "Eq")
+	if (value.kind == kindBool || value.kind == kindString || value.numeric()) && !partialSelected && !hasSelectedNamedProtocol(value, "Eq") {
 		return false, nil
 	}
 	args := []ast.Expression{expr.Right}
-	candidate, err := g.protocolMethod(value, "Eq", "eq", args, expr)
+	var candidate *callableCandidate
+	var err error
+	if !partialSelected {
+		candidate, err = g.protocolMethod(value, "Eq", "eq", args, expr)
+	}
 	total := err == nil && candidate != nil
 	if err == nil && candidate == nil {
 		candidate, err = g.protocolMethod(value, "PartialEq", "eq", args, expr)

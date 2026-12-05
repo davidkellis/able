@@ -1,0 +1,110 @@
+package graal
+
+import (
+	"fmt"
+	"strings"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+type callUsingSelection struct {
+	name *ast.Identifier
+	impl *namedImplementation
+	used bool
+}
+
+func checkUnusedCallUsing(selections []callUsingSelection) error {
+	for _, selection := range selections {
+		if !selection.used {
+			return fmt.Errorf("%s matches no direct bound of this call", selection.name.Name)
+		}
+	}
+	return nil
+}
+
+func (g *gen) resolveCallUsing(call *ast.FunctionCall) ([]callUsingSelection, error) {
+	var selections []callUsingSelection
+	for _, name := range call.Using {
+		parts := strings.Split(name.Name, ".")
+		var reference ast.Expression = ast.ID(parts[0])
+		for _, part := range parts[1:] {
+			reference = ast.Member(reference, part)
+		}
+		ast.SetSpan(reference, name.Span())
+		impl, ok, err := g.namedImplementationNamespace(reference)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			return nil, g.fail(name, "%s does not name a visible implementation", name.Name)
+		}
+		selections = append(selections, callUsingSelection{name: name, impl: impl})
+	}
+	return selections, nil
+}
+
+func bindCallUsing(value valType, classes []string, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, selections []callUsingSelection) (valType, error) {
+	if len(selections) == 0 {
+		return bindConstraintDictionaries(value, classes, structs, ifaces)
+	}
+	if err := ensureInterfaceImpls(value, structs); err != nil {
+		return valType{}, err
+	}
+	var seenEq, seenHash, choseEq, choseHash bool
+	for _, class := range classes {
+		iface := interfaceLayoutForClass(ifaces, class)
+		if iface == nil {
+			continue
+		}
+		var chosen *ifaceLayout
+		var name string
+		for index := range selections {
+			selection := &selections[index]
+			for _, dictionary := range selection.impl.dictionaries {
+				if !interfaceProvides(dictionary, class) || !unionTargetContains(implementationTarget(dictionary), value) ||
+					!implementationEvidenceAllows(value, dictionary, iface) {
+					continue
+				}
+				if chosen != nil {
+					return valType{}, fmt.Errorf("%s and %s both match %s for %s", name, selection.name.Name, iface.name, value)
+				}
+				chosen, name = dictionary, selection.name.Name
+				selection.used = true
+			}
+		}
+		if chosen != nil {
+			value = withSelectedCallDictionary(value, chosen, class)
+		}
+		switch iface.name {
+		case "Eq":
+			seenEq, choseEq = true, choseEq || chosen != nil
+		case "Hash":
+			seenHash, choseHash = true, choseHash || chosen != nil
+		}
+	}
+	if seenEq && seenHash && choseEq != choseHash {
+		return valType{}, fmt.Errorf("using must select both Eq and Hash for %s", value)
+	}
+	return bindConstraintDictionaries(value, classes, structs, ifaces)
+}
+
+func withSelectedCallDictionary(value valType, chosen *ifaceLayout, class string) valType {
+	dictionaries := []*ifaceLayout{chosen}
+	for _, dictionary := range value.dictionaries {
+		if dictionary != chosen && !interfaceProvides(dictionary, class) && !interfaceProvides(chosen, dictionary.className) {
+			dictionaries = append(dictionaries, dictionary)
+		}
+	}
+	value.dictionaries = dictionaries
+	return value
+}
+
+func hasSelectedNamedProtocol(value valType, protocol string) bool {
+	for _, dictionary := range value.dictionaries {
+		if impl := dictionary.implementation; impl != nil && impl.definition != nil && impl.definition.ImplName != nil &&
+			interfaceHasProtocol(dictionary, protocol, map[*ifaceLayout]bool{}) {
+			return true
+		}
+	}
+	return false
+}
