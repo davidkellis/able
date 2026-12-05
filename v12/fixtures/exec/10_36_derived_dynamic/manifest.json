@@ -1,0 +1,4 @@
+{
+  "description": "Dynamic definitions expand derives once, retain earlier derives and return an error for a missing field implementation",
+  "expect": { "stdout": ["true", "true", "true", "true"], "exit": 0 }
+}

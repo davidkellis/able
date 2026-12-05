@@ -1,0 +1,51 @@
+package graal
+
+import (
+	"errors"
+
+	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/driver"
+	"able/interpreter-go/pkg/typechecker"
+)
+
+// A derive has to prove its field obligations even in dynamic source or with
+// the optional source checker disabled. Check a separate AST so the checker's
+// type inference cannot change what the compiler lowers.
+func checkSourceDerives(path string, searchPaths []driver.SearchPath, program *driver.Program) error {
+	if !programHasDerives(program) {
+		return nil
+	}
+	loader, err := driver.NewLoader(searchPaths)
+	if err != nil {
+		return err
+	}
+	defer loader.Close()
+	checkingProgram, err := loader.LoadWithOptions(path, compilerLoadOptions())
+	if err != nil {
+		return err
+	}
+	result, err := typechecker.NewProgramChecker().Check(checkingProgram)
+	if err != nil {
+		return err
+	}
+	for _, diagnostic := range result.Diagnostics {
+		if declaration, ok := diagnostic.Diagnostic.Node.(*ast.ImplementationDefinition); ok && declaration.Derived {
+			return errors.New(typechecker.DescribeModuleDiagnostic(diagnostic))
+		}
+	}
+	return nil
+}
+
+func programHasDerives(program *driver.Program) bool {
+	for _, module := range program.Modules {
+		if module == nil || module.AST == nil {
+			continue
+		}
+		for _, statement := range module.AST.Body {
+			if declaration, ok := statement.(*ast.ImplementationDefinition); ok && declaration.Derived {
+				return true
+			}
+		}
+	}
+	return false
+}

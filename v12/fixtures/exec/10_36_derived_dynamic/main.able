@@ -1,0 +1,25 @@
+package exec_10_36_derived_dynamic
+
+import able.text.string.{contains}
+
+fn main() -> !void {
+  pkg := dyn.def_package("derived.fixture")!
+  pkg.def("struct Counter { value: i32 }
+derive PartialEq, Eq, Clone for Counter
+fn equivalent() -> bool { first := Counter { value: 9 }; first == first.clone() }")!
+  pkg.def("derive Ord for Counter
+fn earlier() -> bool { a := Counter { value: 2 }; b := Counter { value: 3 }; a < b }")!
+  dynimport derived.fixture.{equivalent, earlier}
+  print(equivalent())
+  print(earlier())
+
+  result := pkg.def("struct Vector { x: i32 }
+struct Line { start: Vector }
+derive Eq for Line")
+  result match {
+    case err: Error => print(err.message().contains("field 'start' of type Vector does not implement Eq")),
+    case void => print(false)
+  }
+  print(equivalent())
+  void
+}

@@ -143,6 +143,12 @@ func (p *ModuleParser) ParseModule(source []byte) (*ast.Module, error) {
 				return nil, wrapParseError(node, err)
 			}
 			body = append(body, fn)
+		case "derive_definition", "named_derive_definition":
+			impls, err := ctx.parseDeriveDefinitions(node)
+			if err != nil {
+				return nil, wrapParseError(node, err)
+			}
+			body = append(body, impls...)
 		case "elsif_clause_statement", "else_clause_statement":
 			if len(body) == 0 {
 				return nil, wrapParseError(node, fmt.Errorf("parser: %s without preceding if expression", nodeKind(node)))

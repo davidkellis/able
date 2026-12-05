@@ -10,9 +10,11 @@ module.exports = {
       field("package", $.package_statement),
     )),
     repeat($._statement_sep),
-    repeat(seq($.statement, repeat1($._statement_sep))),
-    optional($.statement),
+    repeat(seq($._top_level_statement, repeat1($._statement_sep))),
+    optional($._top_level_statement),
   ),
+
+  _top_level_statement: $ => choice($.statement, $.derive_definition, $.named_derive_definition),
 
   comment: _ => token(seq("##", /[^\n]*/)),
 
@@ -344,6 +346,21 @@ module.exports = {
     field("name", $.identifier),
     "=",
     field("implementation", $.implementation_definition),
+  )),
+
+  derive_definition: $ => seq(
+    optional("private"),
+    "derive",
+    sep1($, field("interface", $.qualified_identifier), $._comma_sep),
+    "for",
+    field("target", $.type_expression),
+    field("where_clause", optional($.where_clause)),
+  ),
+
+  named_derive_definition: $ => prec.dynamic(1, seq(
+    field("name", $.identifier),
+    "=",
+    field("derivation", $.derive_definition),
   )),
 
   prelude_statement: $ => seq(

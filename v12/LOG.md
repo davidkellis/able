@@ -1,3 +1,13 @@
+## 2026-12-04 — Derived implementations
+
+`derive` compiles its recipes to ordinary implementation methods. The parser,
+shared checker, Go interpreters and Graal accept the new declarations. New
+fixtures exercise the recipes, imported aliases, recursive fields, and
+dynamic definition and rejection. The parser and Go checker suites and the
+four fixtures passed locally across their supported runtimes. Full asusrog
+verification is pending. Implement `using` next. Graal's HashMap bridge needs
+structural union equality for a union key with a derived `Hash`.
+
 ## 2026-12-04 — Graal handoff and bytecode rescue
 
 Graal retains nullable declaration types after nil tests. Dynamic typed
@@ -22,8 +32,9 @@ At Able `0058093b` and stdlib `207e095`, all Graal unit tests passed on
 asusrog, the Graal fixture sweep passed 593 with nine skips, and all 72
 JVM stdlib test files passed. The Go typechecker, exec fixtures, parity,
 and both stdlib modes passed. The wrapper and Go unit chain exposed an
-outdated expected output in the AST rescue fixture. Its oracle now expects
-the caught error's message. Reverify before publishing either repository.
+outdated expected output in the AST rescue fixture. The AST suite and wrapper
+then passed with the corrected oracle at Able `d046f864`. Published Able
+`d046f864` and stdlib `207e095`.
 
 Pending runtime issue: a failed top-level declaration in Graal `dyn.eval`
 reports the right `MatchError` but currently prevents a retry of the same

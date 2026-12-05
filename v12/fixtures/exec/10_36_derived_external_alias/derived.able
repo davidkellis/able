@@ -1,0 +1,5 @@
+package derived
+
+import exec_10_36_derived_external_alias.geo.{Coordinate}
+
+derive Eq, Ord, Clone, Default for Coordinate

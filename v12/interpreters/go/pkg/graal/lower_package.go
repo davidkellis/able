@@ -40,6 +40,9 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 	if program.Entry == nil || program.Entry.AST == nil {
 		return nil, fmt.Errorf("%s: package has no entry", path)
 	}
+	if err := driver.ExpandDerivedImplementations(program); err != nil {
+		return nil, err
+	}
 	if err := captureScopedProgram(program, dynamicSource...); err != nil {
 		return nil, err
 	}

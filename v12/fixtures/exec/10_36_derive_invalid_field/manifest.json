@@ -1,0 +1,8 @@
+{
+  "description": "A derive requires each field's implementation even when the generated method is never called",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_36_derive_invalid_field/main.able:5:1 typechecker: cannot derive Eq for Line: field 'start' of type Vector does not implement Eq"
+    ]
+  }
+}

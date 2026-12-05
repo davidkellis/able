@@ -285,8 +285,10 @@ corrected to the spec: 10_17 (interfaces are not overloaded; now a
 diagnostic fixture), 12_05 (`self: Self`), 12_06 (i64 handle field), 12_08
 (`!!` in void main) plus Java extern bodies for 12_08 and 16_01. The sweep
 skips fixtures the strict checker rejects (07_07, 09_05, 11_01: they test
-interpreter runtime checks). Remaining: 09_04 (Graal block-scoped imports)
-and 14_02_hash_eq_float (open question below).
+interpreter runtime checks). The 2026-12-04 sweep and both Go fixture modes
+pass `14_02_hash_eq_float`; see `v12/design/v12-open-semantics.md` for the
+comparison and hash-key controls. The block-scoped import work is tracked
+with lexical resolution.
 
 Decided and implemented 2026-11-10 (spec text approved first):
 1. Float `/` follows IEEE-754 (±inf, NaN; `//`, `%`, `/%` still raise);
@@ -387,8 +389,11 @@ operation set; see the style guide's "Where the operations live"). Open:
   ListIterator -> Iterator upcast in that layout's `iterator()`. The Go
   runtimes handle such impls. Also: the Go runtime checks impl constraints
   by method name (so `Array f64` matches the `Eq` impl; the identity shortcut
-  guards against it); `derive` is specified in §10.2.6
-  (v12/design/derive.md).
+  guards against it); `derive` now expands into ordinary implementations in
+  both Go interpreters and Graal (§10.2.6, `v12/design/derive.md`). The
+  remaining selection work is `using` and value-captured dictionaries
+  (§10.3.5–10.3.6). Graal's HashMap key bridge still lacks structural union
+  equality when a union key supplies its own `Hash`.
 - Go runtimes: an impl method whose declared return type nests the impl's
   type parameters (`-> (Iterator (MapEntry K V))`) fails the return upcast
   ("does not implement interface Iterator"); TreeMap derives its iterator from

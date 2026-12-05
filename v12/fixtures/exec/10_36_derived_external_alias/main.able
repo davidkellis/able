@@ -1,0 +1,12 @@
+package main
+
+import exec_10_36_derived_external_alias.geo.{Point}
+import exec_10_36_derived_external_alias.derived
+
+fn main() -> void {
+  first := Point { x: 0, y: 2 }
+  second := Point { x: 0, y: 5 }
+  print(first < second)
+  print(first == first.clone())
+  print(Point.default().y)
+}

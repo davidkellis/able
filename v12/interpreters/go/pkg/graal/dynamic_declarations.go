@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/derive"
 	"able/interpreter-go/pkg/parser"
 )
 
@@ -112,6 +113,25 @@ func dynamicSourceSpan(source []byte, node ast.Node) (string, error) {
 	return string(source[start:end]), nil
 }
 
+func dynamicDerivedSource(source []byte, declaration *ast.ImplementationDefinition) (string, error) {
+	start, _, err := dynamicSourceBounds(source, declaration.TargetType)
+	if err != nil {
+		return "", err
+	}
+	_, end, err := dynamicSourceBounds(source, declaration)
+	if err != nil {
+		return "", err
+	}
+	prefix := ""
+	if declaration.ImplName != nil {
+		prefix = declaration.ImplName.Name + " = "
+	}
+	if declaration.IsPrivate {
+		prefix += "private "
+	}
+	return prefix + "derive " + declaration.InterfaceName.Name + " for " + string(source[start:end]), nil
+}
+
 // Each method name is one replacement group. Keep its parsed block header,
 // including generic parameters and obligations, when retaining other methods.
 func dynamicMethodDeclarations(source []byte, block *ast.MethodsDefinition, origin string) ([]dynamicDeclaration, error) {
@@ -170,6 +190,9 @@ func collectDynamicDeclarations(file string, source []byte, module *ast.Module, 
 		nodes = append(nodes, node)
 	}
 	for _, node := range nodes {
+		if derive.IsGeneratedDeclaration(node) {
+			continue
+		}
 		origin, body := file, source
 		if path := origins[node]; path != "" && path != file {
 			var err error
@@ -179,7 +202,16 @@ func collectDynamicDeclarations(file string, source []byte, module *ast.Module, 
 				return state, nil, err
 			}
 		}
-		fragment, err := dynamicSourceSpan(body, node)
+		var fragment string
+		var err error
+		if impl, ok := node.(*ast.ImplementationDefinition); ok && impl.Derived {
+			if derive.RedundantBaseDerive(impl, module.Body) {
+				continue
+			}
+			fragment, err = dynamicDerivedSource(body, impl)
+		} else {
+			fragment, err = dynamicSourceSpan(body, node)
+		}
 		if err != nil {
 			return state, nil, err
 		}

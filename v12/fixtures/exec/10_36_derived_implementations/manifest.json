@@ -1,0 +1,7 @@
+{
+  "description": "Derived equality, hashing, cloning, defaults and ordering across named and positional structs, generics, recursive fields, singleton structs and unions",
+  "expect": {
+    "stdout": ["true", "true", "true", "Greater { }", "0", "true", "other", "false", "true", "true", "Empty { }", "found", "true", "true", "true", "false"],
+    "exit": 0
+  }
+}

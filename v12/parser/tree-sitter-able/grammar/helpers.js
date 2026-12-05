@@ -43,6 +43,7 @@ const KEYWORDS = [
   "union",
   "interface",
   "impl",
+  "derive",
   "methods",
   "type",
   "package",

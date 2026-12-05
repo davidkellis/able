@@ -1,0 +1,4 @@
+{
+  "description": "Derived implementations can target an imported alias from a package that owns neither the type nor the interfaces",
+  "expect": { "stdout": ["true", "true", "0"], "exit": 0 }
+}

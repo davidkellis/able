@@ -48,7 +48,7 @@ func zeroFieldStructPatternTypeName(pattern *ast.StructPattern) string {
 	return normalizeKernelAliasName(pattern.StructType.Name)
 }
 
-func zeroFieldStructPatternMatchesValue(pattern *ast.StructPattern, value runtime.Value) bool {
+func zeroFieldStructPatternMatchesValue(pattern *ast.StructPattern, value runtime.Value, env *runtime.Environment) bool {
 	name := zeroFieldStructPatternTypeName(pattern)
 	if name == "" {
 		return false
@@ -65,9 +65,14 @@ func zeroFieldStructPatternMatchesValue(pattern *ast.StructPattern, value runtim
 		if v == nil || v.Node == nil || v.Node.ID == nil || !isSingletonStructDef(v.Node) {
 			return false
 		}
+		if env != nil {
+			if definition, ok := env.StructDefinition(pattern.StructType.Name); ok && definition != nil {
+				return definition.Node == v.Node
+			}
+		}
 		return normalizeKernelAliasName(v.Node.ID.Name) == name
 	case runtime.StructDefinitionValue:
-		return zeroFieldStructPatternMatchesValue(pattern, &v)
+		return zeroFieldStructPatternMatchesValue(pattern, &v, env)
 	default:
 		return false
 	}
@@ -105,7 +110,7 @@ func (i *Interpreter) collectPatternBindings(pattern ast.Pattern, value runtime.
 		if errValPtr, ok := value.(*runtime.ErrorValue); ok {
 			value = i.errorValueToStructInstance(*errValPtr)
 		}
-		if zeroFieldStructPatternMatchesValue(p, value) {
+		if zeroFieldStructPatternMatchesValue(p, value, env) {
 			return bindings, nil
 		}
 		switch value.(type) {
@@ -290,7 +295,7 @@ func (i *Interpreter) matchPatternIntoClauseEnv(pattern ast.Pattern, value runti
 		if errValPtr, ok := value.(*runtime.ErrorValue); ok {
 			value = i.errorValueToStructInstance(*errValPtr)
 		}
-		if zeroFieldStructPatternMatchesValue(p, value) {
+		if zeroFieldStructPatternMatchesValue(p, value, base) {
 			return matchEnv, nil
 		}
 		switch value.(type) {
@@ -716,7 +721,7 @@ func (i *Interpreter) matchPatternFastWithScopeReuse(pattern ast.Pattern, value 
 		return bindinglessPatternEnv(base, reuseBaseForBindingless, scopeCapacity), true, true
 	case *ast.StructPattern:
 		value = unwrapInterfaceValue(value)
-		if zeroFieldStructPatternMatchesValue(p, value) {
+		if zeroFieldStructPatternMatchesValue(p, value, base) {
 			return bindinglessPatternEnv(base, reuseBaseForBindingless, scopeCapacity), true, true
 		}
 		return nil, false, false

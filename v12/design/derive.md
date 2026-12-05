@@ -1,8 +1,14 @@
 # Derived implementations (`derive`): proposal
 
-Status: approved 2026-12-04 and written into the spec (§10.2.6); not implemented. It replaces the
-2026-11-13 note, which compared three syntaxes and recommended a clause on the
-struct definition; that clause is dropped.
+Status: approved 2026-12-04 and written into the spec (§10.2.6). The shared
+expansion pass supplies implementation methods to both Go interpreters and
+Graal. This note replaces the 2026-11-13 comparison of syntaxes.
+
+The parser corpus and four shared fixtures cover the recipes, a cross-package
+alias, dynamic definition and a missing field implementation. All four passed
+in Graal and both Go modes. The full asusrog gate is pending. Graal still needs
+structural union equality dispatch in the HashMap key bridge. The named union
+fixtures exercise the derived dictionaries directly.
 
 Companion note: [impl-selection.md](impl-selection.md) (choosing a named impl
 for generic code). The two are independent, but a named derive is most useful

@@ -27,7 +27,7 @@ module.exports = grammar({
   word: $ => $.identifier,
 
   reserved: {
-    global: _ => [],
+    global: _ => ["derive"],
     type_words: _ => KEYWORDS.filter(word => word !== "fn" && word !== "Iterator"),
   },
 
@@ -49,6 +49,7 @@ module.exports = grammar({
     [$.primary_expression, $.qualified_identifier],
     [$.primary_expression, $.pattern_base],
     [$.named_implementation_definition, $.primary_expression, $.pattern_base],
+    [$.named_derive_definition, $.named_implementation_definition, $.primary_expression, $.pattern_base],
     [$.literal, $.literal_pattern],
     [$.pattern_base, $.struct_pattern_field],
     [$.primary_expression, $.pattern_base, $.struct_pattern_field],

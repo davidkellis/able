@@ -180,6 +180,15 @@ type ImplementationDefinition struct {
 	Definitions   []*FunctionDefinition    `json:"definitions"`
 	WhereClause   []*WhereClauseConstraint `json:"whereClause,omitempty"`
 	IsPrivate     bool                     `json:"isPrivate,omitempty"`
+	Derived       bool                     `json:"derived,omitempty"`
+	DerivedFields []DerivedField           `json:"-"`
+}
+
+// DerivedField identifies a component used by a generated implementation.
+// An empty name identifies a union member.
+type DerivedField struct {
+	Name string
+	Type TypeExpression
 }
 
 func NewImplementationDefinition(interfaceName *Identifier, targetType TypeExpression, definitions []*FunctionDefinition, implName *Identifier, generics []*GenericParameter, interfaceArgs []TypeExpression, whereClause []*WhereClauseConstraint, isPrivate bool) *ImplementationDefinition {

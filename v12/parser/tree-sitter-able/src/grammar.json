@@ -48,7 +48,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "statement"
+                "name": "_top_level_statement"
               },
               {
                 "type": "REPEAT1",
@@ -65,12 +65,29 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "statement"
+              "name": "_top_level_statement"
             },
             {
               "type": "BLANK"
             }
           ]
+        }
+      ]
+    },
+    "_top_level_statement": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "derive_definition"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "named_derive_definition"
         }
       ]
     },
@@ -2317,6 +2334,129 @@
             "content": {
               "type": "SYMBOL",
               "name": "implementation_definition"
+            }
+          }
+        ]
+      }
+    },
+    "derive_definition": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "private"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "derive"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "interface",
+              "content": {
+                "type": "SYMBOL",
+                "name": "qualified_identifier"
+              }
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_comma_sep"
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_line_breaks"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "interface",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "qualified_identifier"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "for"
+        },
+        {
+          "type": "FIELD",
+          "name": "target",
+          "content": {
+            "type": "SYMBOL",
+            "name": "type_expression"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "where_clause",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "where_clause"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "named_derive_definition": {
+      "type": "PREC_DYNAMIC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "name",
+            "content": {
+              "type": "SYMBOL",
+              "name": "identifier"
+            }
+          },
+          {
+            "type": "STRING",
+            "value": "="
+          },
+          {
+            "type": "FIELD",
+            "name": "derivation",
+            "content": {
+              "type": "SYMBOL",
+              "name": "derive_definition"
             }
           }
         ]
@@ -8576,6 +8716,12 @@
       "pattern_base"
     ],
     [
+      "named_derive_definition",
+      "named_implementation_definition",
+      "primary_expression",
+      "pattern_base"
+    ],
+    [
       "literal",
       "literal_pattern"
     ],
@@ -8758,7 +8904,12 @@
     "literal"
   ],
   "reserved": {
-    "global": [],
+    "global": [
+      {
+        "type": "STRING",
+        "value": "derive"
+      }
+    ],
     "type_words": [
       {
         "type": "STRING",
@@ -8775,6 +8926,10 @@
       {
         "type": "STRING",
         "value": "impl"
+      },
+      {
+        "type": "STRING",
+        "value": "derive"
       },
       {
         "type": "STRING",

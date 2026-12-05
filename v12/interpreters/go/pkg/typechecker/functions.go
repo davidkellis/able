@@ -560,6 +560,9 @@ func (c *Checker) checkImplementationDefinition(env *Environment, def *ast.Imple
 	if spec != nil {
 		c.pushConstraintScope(spec.TypeParams, spec.Where)
 		defer c.popConstraintScope()
+		if fieldDiags := c.checkDerivedFields(spec); len(fieldDiags) != 0 {
+			return fieldDiags
+		}
 		if len(spec.Obligations) > 0 {
 			subject := spec.Target
 			obligations := populateObligationSubjects(spec.Obligations, subject)

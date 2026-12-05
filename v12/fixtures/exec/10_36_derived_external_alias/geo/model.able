@@ -1,0 +1,2 @@
+struct Point { x: i32, y: i32 }
+type Coordinate = Point

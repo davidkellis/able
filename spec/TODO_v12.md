@@ -147,6 +147,7 @@
   §6.10 allows `package root.tools`, while §13.2 forbids dotted declarations.
   A maintainer question about a dynamic-only grammar exception is pending;
   current parser rejection is preserved. Do not silently choose either rule.
+  See `v12/design/v12-open-semantics.md` for examples and proposed wording.
   Remaining generic callable exports, repeated-eval compilation reuse and full Value interchange
   remain open. Open retained results support checked native field mutation.
   Native Future status/value/cancel members now retain the handle before

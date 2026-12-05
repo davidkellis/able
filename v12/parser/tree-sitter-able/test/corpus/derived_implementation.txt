@@ -1,0 +1,138 @@
+==================
+Multiple derived interfaces
+==================
+
+derive Eq, Hash for Point
+
+---
+
+(source_file
+  (derive_definition
+    (qualified_identifier
+      (identifier))
+    (qualified_identifier
+      (identifier))
+    (type_union
+      (type_arrow
+        (type_suffix
+          (type_prefix
+            (type_atom
+              (type_identifier
+                (qualified_identifier
+                  (identifier))))))))))
+
+==================
+Private generic derive with explicit bounds
+==================
+
+private derive Clone for Pair A B where A: Clone, B: Clone
+
+---
+
+(source_file
+  (derive_definition
+    (qualified_identifier
+      (identifier))
+    (type_union
+      (type_arrow
+        (type_suffix
+          (type_prefix
+            (type_atom
+              (type_identifier
+                (qualified_identifier
+                  (identifier)))))
+          (type_prefix
+            (type_atom
+              (type_identifier
+                (qualified_identifier
+                  (identifier)))))
+          (type_prefix
+            (type_atom
+              (type_identifier
+                (qualified_identifier
+                  (identifier))))))))
+    (where_clause
+      (where_constraint
+        (type_union
+          (type_arrow
+            (type_suffix
+              (type_prefix
+                (type_atom
+                  (type_identifier
+                    (qualified_identifier
+                      (identifier))))))))
+        (type_bound_list
+          (type_union
+            (type_arrow
+              (type_suffix
+                (type_prefix
+                  (type_atom
+                    (type_identifier
+                      (qualified_identifier
+                        (identifier))))))))))
+      (where_constraint
+        (type_union
+          (type_arrow
+            (type_suffix
+              (type_prefix
+                (type_atom
+                  (type_identifier
+                    (qualified_identifier
+                      (identifier))))))))
+        (type_bound_list
+          (type_union
+            (type_arrow
+              (type_suffix
+                (type_prefix
+                  (type_atom
+                    (type_identifier
+                      (qualified_identifier
+                        (identifier)))))))))))))
+
+==================
+Named derive targets a qualified type
+==================
+
+ByX = private derive Ord for geo.Point
+
+---
+
+(source_file
+  (named_derive_definition
+    (identifier)
+    (derive_definition
+      (qualified_identifier
+        (identifier))
+      (type_union
+        (type_arrow
+          (type_suffix
+            (type_prefix
+              (type_atom
+                (type_identifier
+                  (qualified_identifier
+                    (identifier)
+                    (identifier)))))))))))
+
+==================
+Derived implementations are top-level declarations
+:error
+==================
+
+fn bad() {
+  derive Eq for Point
+}
+
+---
+
+(source_file)
+
+==================
+Derive is reserved as an identifier
+:error
+==================
+
+fn derive() {}
+
+---
+
+(source_file)

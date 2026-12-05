@@ -469,7 +469,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			Node:    expr,
 		})
 	case AppliedType:
-		if positionalAccess {
+		if _, isStruct := ty.Base.(StructType); positionalAccess && !isStruct {
 			diags = append(diags, Diagnostic{
 				Message: "typechecker: positional member access not supported on this type",
 				Node:    expr,

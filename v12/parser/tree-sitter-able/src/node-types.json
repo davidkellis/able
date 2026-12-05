@@ -578,6 +578,42 @@
     }
   },
   {
+    "type": "derive_definition",
+    "named": true,
+    "fields": {
+      "interface": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "qualified_identifier",
+            "named": true
+          }
+        ]
+      },
+      "target": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "type_expression",
+            "named": true
+          }
+        ]
+      },
+      "where_clause": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "where_clause",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "do_expression",
     "named": true,
     "fields": {},
@@ -2227,6 +2263,32 @@
     }
   },
   {
+    "type": "named_derive_definition",
+    "named": true,
+    "fields": {
+      "derivation": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "derive_definition",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "named_implementation_definition",
     "named": true,
     "fields": {
@@ -2798,6 +2860,14 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "derive_definition",
+          "named": true
+        },
+        {
+          "type": "named_derive_definition",
+          "named": true
+        },
         {
           "type": "statement",
           "named": true
@@ -3846,6 +3916,10 @@
   },
   {
     "type": "crystal",
+    "named": false
+  },
+  {
+    "type": "derive",
     "named": false
   },
   {

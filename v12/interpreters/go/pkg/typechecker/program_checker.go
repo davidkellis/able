@@ -40,6 +40,9 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 	if program == nil {
 		return CheckResult{}, fmt.Errorf("typechecker: program is nil")
 	}
+	if err := driver.ExpandDerivedImplementations(program); err != nil {
+		return CheckResult{}, err
+	}
 	var diagnostics []ModuleDiagnostic
 	inferred := make(map[string]InferenceMap)
 	laterUse := make(map[string]InferenceMap)

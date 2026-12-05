@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/derive"
 )
 
 // Checker traverses Able AST nodes and records diagnostics.
@@ -186,6 +187,9 @@ func (c *Checker) PatternCoverage() PatternCoverageMap {
 func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	if module == nil {
 		return nil, fmt.Errorf("typechecker: module is nil")
+	}
+	if err := derive.Expand(module, nil, c.nodeOrigins); err != nil {
+		return nil, err
 	}
 	// Reset inference map between runs.
 	c.infer = make(InferenceMap)

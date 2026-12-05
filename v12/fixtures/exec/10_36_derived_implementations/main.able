@@ -1,0 +1,61 @@
+package exec_10_36_derived_implementations
+
+import able.kernel.{HashMap, KernelHasher}
+
+struct Point { x: i32, y: i32 }
+derive PartialEq, Eq, Hash, Clone, Default, Ord for Point
+ByPoint = derive Ord for Point
+
+struct Pair A B { A, B }
+derive Eq, Clone, Default for Pair A B
+
+struct Reading T { value: T }
+derive PartialEq, PartialOrd for Reading T
+
+struct Node { value: i32, next: ?Node }
+derive Eq for Node
+
+struct Empty {}
+derive Clone, Default for Empty
+
+union Key = Point | String | nil
+derive Hash, Clone for Key
+ByKey = derive Eq for Key
+HashKey = derive Hash for Key
+
+fn main() -> void {
+  point := Point { x: 1, y: 2 }
+  peer := Point { x: 1, y: 2 }
+  later := Point { x: 1, y: 3 }
+  print(point == peer)
+  print(point != later)
+  print(point < later)
+  print(ByPoint.cmp(later, point))
+  print(Point.default().y)
+
+  pair := Pair { (point), "other" }
+  print(pair == pair.clone())
+  print(pair.clone().1)
+
+  low := Reading { value: 0.5_f64 }
+  high := Reading { value: 1.5_f64 }
+  print(low == high)
+  print(low < high)
+
+  first := Node { value: 2, next: Node { value: 4, next: nil } }
+  second := Node { value: 2, next: Node { value: 4, next: nil } }
+  print(first == second)
+  print(Empty.default().clone())
+
+  table: HashMap Point String := HashMap.new()
+  table.raw_set(point, "found")
+  print(table.raw_get(peer))
+  first_hash := KernelHasher.new()
+  second_hash := KernelHasher.new()
+  HashKey.hash(nil, first_hash)
+  second_hash.write_u8(0_u8)
+  print(first_hash.finish() == second_hash.finish())
+  print(ByKey.eq(nil, nil))
+  print(ByKey.eq(point, peer))
+  print(ByKey.eq(point, "point"))
+}

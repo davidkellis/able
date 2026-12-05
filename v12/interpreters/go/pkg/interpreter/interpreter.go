@@ -920,6 +920,15 @@ func (i *Interpreter) evaluateModuleWithProgram(module *ast.Module, program *byt
 			return nil, nil, i.attachRuntimeContext(err, imp, state)
 		}
 	}
+	userImportCount := len(module.Imports)
+	if err := i.expandDerivedImplementations(module, moduleEnv); err != nil {
+		return nil, nil, err
+	}
+	for _, imp := range module.Imports[userImportCount:] {
+		if _, err := i.evaluateImportStatement(imp, moduleEnv); err != nil {
+			return nil, nil, i.attachRuntimeContext(err, imp, state)
+		}
+	}
 
 	var (
 		last runtime.Value

@@ -113,6 +113,7 @@ func (i *Interpreter) resolvePrimitiveInterfaceMethodCallable(receiver runtime.V
 	if !ok {
 		return nil, false, nil
 	}
+	ifaceFilter = strings.TrimPrefix(ifaceFilter, kernelPackageName+".")
 	if ifaceFilter == "" {
 		if method, ok := i.primitiveFixedIntegerArithmeticNativeMethod(typeName, methodName); ok {
 			return method, true, nil

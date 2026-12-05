@@ -300,11 +300,15 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 		return nil, err
 	}
 
-	return &Program{
+	program := &Program{
 		Entry:                entryModule,
 		Modules:              ordered,
 		DirectoryInventories: directoryInventories,
-	}, nil
+	}
+	if err := ExpandDerivedImplementations(program); err != nil {
+		return nil, err
+	}
+	return program, nil
 }
 
 type fileModule struct {

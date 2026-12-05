@@ -218,7 +218,9 @@ func decodeDefinitionNodes(node map[string]any, typ string) (ast.Node, bool, err
 			}
 		}
 		isPrivate, _ := node["isPrivate"].(bool)
-		return ast.NewImplementationDefinition(ifaceID, targetType, defs, implName, generics, interfaceArgs, whereClause, isPrivate), true, nil
+		impl := ast.NewImplementationDefinition(ifaceID, targetType, defs, implName, generics, interfaceArgs, whereClause, isPrivate)
+		impl.Derived, _ = node["derived"].(bool)
+		return impl, true, nil
 	case "StructDefinition":
 		idNode, err := decodeNode(node["id"].(map[string]any))
 		if err != nil {

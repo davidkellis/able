@@ -349,11 +349,17 @@ func (i *Interpreter) evaluateInterfaceDefinition(def *ast.InterfaceDefinition, 
 	}
 	ifaceVal := &runtime.InterfaceDefinitionValue{Node: def, Env: env, QualifiedName: identity}
 	i.recordTypeDeclaration(def, env)
-	// The kernel exports the host's implicit primitive Display capability.
-	// Reuse its identity and dictionary rather than creating a second nominal
-	// interface with no primitive implementations. User interfaces stay local.
-	if identity == "able.kernel.Display" && i.builtinDisplay != nil {
-		ifaceVal = i.builtinDisplay
+	// The kernel exports the host's intrinsic Display and Clone interfaces.
+	// Their prelude names and explicit imports share the same dictionaries.
+	switch identity {
+	case "able.kernel.Display":
+		if i.builtinDisplay != nil {
+			ifaceVal = i.builtinDisplay
+		}
+	case "able.kernel.Clone":
+		if builtin := i.interfaces["Clone"]; builtin != nil && builtin.QualifiedName == "Clone" {
+			ifaceVal = builtin
+		}
 	}
 	i.defineInEnv(env, def.ID.Name, ifaceVal)
 	i.RegisterInterfaceDefinition(def.ID.Name, ifaceVal)
@@ -391,6 +397,11 @@ func (i *Interpreter) evaluateImplementationDefinition(def *ast.ImplementationDe
 		return nil, fmt.Errorf("Implementation target must reference at least one concrete type")
 	}
 	mergedGenerics := i.mergeImplementationGenerics(&canonicalDef, env)
+	if i.dynamicDefinitionMode && len(def.DerivedFields) != 0 {
+		if err := i.validateDynamicDerivedFields(def, canonicalTarget, env); err != nil {
+			return nil, err
+		}
+	}
 	methodSet := &runtime.MethodSet{
 		TargetType:    receiverTarget,
 		GenericParams: mergedGenerics,

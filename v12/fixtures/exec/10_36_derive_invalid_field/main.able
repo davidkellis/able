@@ -1,0 +1,7 @@
+package exec_10_36_derive_invalid_field
+
+struct Vector { x: i32 }
+struct Line { start: Vector }
+derive Eq for Line
+
+fn main() -> void { }
