@@ -359,6 +359,8 @@ dependencies:
 
 func TestDependencyInstaller_PinsBundledStdlib(t *testing.T) {
 	root := t.TempDir()
+	cacheDir := filepath.Join(root, ".able")
+	t.Setenv("ABLE_HOME", cacheDir)
 
 	stdlibRoot := filepath.Join(root, "stdlib")
 	stdlibSrc := filepath.Join(stdlibRoot, "src")
@@ -392,7 +394,7 @@ version: 0.0.1
 		t.Fatalf("LoadManifest: %v", err)
 	}
 	lock := driver.NewLockfile(manifest.Name, cliToolVersion)
-	installer := newDependencyInstaller(manifest, filepath.Join(root, ".able"))
+	installer := newDependencyInstaller(manifest, cacheDir)
 
 	enterWorkingDir(t, root)
 
@@ -424,6 +426,7 @@ version: 0.0.1
 func TestDependencyInstaller_RejectsBundledStdlibVersionMismatch(t *testing.T) {
 	root := t.TempDir()
 	cacheDir := filepath.Join(root, ".able")
+	t.Setenv("ABLE_HOME", cacheDir)
 
 	stdlibRoot := filepath.Join(root, "stdlib")
 	stdlibSrc := filepath.Join(stdlibRoot, "src")

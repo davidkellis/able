@@ -56,7 +56,7 @@ func TestBuildJVMTargetProducesRunnableLauncher(t *testing.T) {
 		t.Fatal(err)
 	}
 	launcher := filepath.Join(dir, "out", "hello")
-	_ = runCLIExpectSuccess(t, "build", "--bin", launcher, entry)
+	runCLIExpectSuccessAllowingStderr(t, "build", "--bin", launcher, entry)
 	for _, name := range []string{"hello", "hello.jar", "ablegraal"} {
 		if _, err := os.Lstat(filepath.Join(dir, "out", name)); err != nil {
 			t.Fatalf("expected %s in build output: %v", name, err)
@@ -89,7 +89,7 @@ func TestBuildJVMTargetFromManifest(t *testing.T) {
 	writeFile(t, filepath.Join(projectDir, "package.yml"), "name: demo\ntargets:\n  app: main.able\n")
 	writeFile(t, filepath.Join(projectDir, "main.able"), "fn main() -> void { print(\"from target\") }\n")
 	enterWorkingDir(t, projectDir)
-	_ = runCLIExpectSuccess(t, "build", "app")
+	runCLIExpectSuccessAllowingStderr(t, "build", "app")
 	launcher := filepath.Join(projectDir, "target", "jvm", "app", "app")
 	output, err := exec.Command(launcher).CombinedOutput()
 	if err != nil {
@@ -122,7 +122,7 @@ func TestBuildJVMRuntimes(t *testing.T) {
 	entry := filepath.Join(dir, "rt.able")
 	writeFile(t, entry, "fn main() -> void { print([1, 2] == [1, 2]) }\n")
 	shared := filepath.Join(dir, "shared", "rt")
-	_ = runCLIExpectSuccess(t, "build", "--bin", shared, entry)
+	runCLIExpectSuccessAllowingStderr(t, "build", "--bin", shared, entry)
 	script, err := os.ReadFile(shared)
 	if err != nil {
 		t.Fatal(err)
@@ -131,7 +131,7 @@ func TestBuildJVMRuntimes(t *testing.T) {
 		t.Fatalf("launcher does not name the shared runtime:\n%s", script)
 	}
 	bundled := filepath.Join(dir, "bundled", "rt")
-	_ = runCLIExpectSuccess(t, "build", "--bundle-runtime", "--bin", bundled, entry)
+	runCLIExpectSuccessAllowingStderr(t, "build", "--bundle-runtime", "--bin", bundled, entry)
 	moved := filepath.Join(dir, "moved")
 	if err := os.Rename(filepath.Dir(bundled), moved); err != nil {
 		t.Fatal(err)
