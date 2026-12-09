@@ -10,11 +10,9 @@ func TestResolveNamespace(t *testing.T) {
 	for _, tc := range []struct{ base, target, want string }{
 		{"host.parent", "", "host.parent"},
 		{"host.parent", "Child", "host.parent.Child"},
-		{"host.parent", "Child.Leaf", "host.parent.Child.Leaf"},
-		{"host.parent", "host.parent", "host.parent"},
-		{"host.parent", "host.parent.Child", "host.parent.Child"},
-		{"host.parent", "root.shared", "root.shared"},
-		{"host.parent", "host.other", "host.parent.host.other"},
+		{"host.parent", "parent", "host.parent.parent"},
+		{"host", "host", "host.host"},
+		{"host.parent", "root", "host.parent.root"},
 	} {
 		t.Run(tc.target, func(t *testing.T) {
 			var target []string

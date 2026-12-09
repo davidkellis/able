@@ -1,26 +1,9 @@
 package dynpackage
 
-// Resolve preserves an explicit root path or an already-qualified receiver
-// path. Other declarations name a subpackage of the receiving namespace.
+// Resolve appends a `def`/`eval` package header to the receiving namespace
+// (spec 6.10): the header has one segment (spec 13.2), and an absolute
+// destination is reached through that package's own object instead.
 func Resolve(base, target []string) []string {
-	if len(target) == 0 {
-		return base
-	}
-	if target[0] == "root" {
-		return target
-	}
-	if len(base) > 0 && len(target) >= len(base) {
-		matches := true
-		for i := range base {
-			if target[i] != base[i] {
-				matches = false
-				break
-			}
-		}
-		if matches {
-			return target
-		}
-	}
 	combined := make([]string, 0, len(base)+len(target))
 	combined = append(combined, base...)
 	return append(combined, target...)

@@ -1,0 +1,15 @@
+{
+  "description": "def/eval package headers append one segment to the package object's path; dotted headers raise ParseError",
+  "expect": {
+    "stdout": [
+      "1",
+      "dotted def rejected",
+      "dotted eval rejected",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "exit": 0
+  }
+}

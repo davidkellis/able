@@ -1,0 +1,31 @@
+package exec_06_10_dynamic_package_header_segments
+
+## A `package` header in `def`/`eval` code has one segment and appends it to
+## the package object's path; a dotted header is rejected with ParseError.
+
+import able.core.errors.{ParseError}
+
+fn install() -> !void {
+  root := dyn.def_package("headers")!
+  root.def("package tools\nfn version() -> i32 { 1 }")!
+  root.def("package headers\nfn version() -> i32 { 2 }")!
+  root.def("package root\nfn version() -> i32 { 3 }")!
+  other := dyn.def_package("other.tools")!
+  other.def("fn version() -> i32 { 4 }")!
+  print(root.eval("package tools\nversion()")!)
+  print(root.def("package other.tools\nfn version() -> i32 { 5 }") match { case _: ParseError => "dotted def rejected", case _ => "accepted" })
+  print(root.eval("package a.b\n1") match { case _: ParseError => "dotted eval rejected", case _ => "accepted" })
+  void
+}
+
+fn main() -> void {
+  install() or { e => raise e }
+  dynimport headers.tools.{version::tools_version}
+  dynimport headers.headers.{version::nested_version}
+  dynimport headers.root.{version::root_version}
+  dynimport other.tools.{version::other_version}
+  print(tools_version())
+  print(nested_version())
+  print(root_version())
+  print(other_version())
+}
