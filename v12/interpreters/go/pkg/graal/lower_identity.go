@@ -303,11 +303,11 @@ func (g *gen) emitMapEquality(expr *ast.BinaryExpression, left, right valType) (
 	if expr.Operator != "==" && expr.Operator != "!=" {
 		return false, nil
 	}
-	args, ok := g.mapValueArgs(left)
+	args, ok := kernelHashMapArgs(left)
 	if !ok || len(args) != 2 {
 		return false, nil
 	}
-	if _, ok := g.mapValueArgs(right); !ok {
+	if _, ok := kernelHashMapArgs(right); !ok {
 		return false, nil
 	}
 	call := ast.NewFunctionCall(ast.ID(mapEqualityHelperName), []ast.Expression{expr.Left, expr.Right}, nil, false)
@@ -323,6 +323,18 @@ func (g *gen) emitMapEquality(expr *ast.BinaryExpression, left, right valType) (
 		return true, g.emitBoolCompare("!=")
 	}
 	return true, nil
+}
+
+// kernelHashMapArgs reports the key and value types of a kernel HashMap.
+// Other maps (any struct implementing Map, such as TreeMap) compare through
+// their own PartialEq implementations.
+func kernelHashMapArgs(typ valType) ([]valType, bool) {
+	if template := canonicalMapTemplate(); template != nil && typ.kind == kindStruct {
+		if layout := template.specs[typ.class]; layout != nil {
+			return nominalArguments(typ, layout), true
+		}
+	}
+	return nil, false
 }
 
 func moduleComparesEquality(module *ast.Module) bool {
