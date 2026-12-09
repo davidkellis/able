@@ -688,16 +688,18 @@ func (w *specState) demand(tmpl *fnSig, explicit []ast.TypeExpression, argTypes 
 	if err := checkUnusedCallUsing(selections); err != nil {
 		return nil, fmt.Errorf("%s:%d: %w", w.file, lineOf(at), err)
 	}
-	key := specJVM(specBase(tmpl), tmpl.typeParams, bound)
-	if spec := w.specs[key]; spec != nil {
-		return spec, nil
+	spec, key, err := tmpl.sharedSpec(bound, func(key string) *fnSig { return w.specs[key] }, w.structs, w.ifaces)
+	if err == nil && spec == nil {
+		spec, err = buildSpec(tmpl, bound, w.structs, w.ifaces, key)
+		if err == nil {
+			w.specs[key] = spec
+			tmpl.noteSpec(bound, spec)
+			w.fresh = append(w.fresh, spec)
+		}
 	}
-	spec, err := buildSpec(tmpl, bound, w.structs, w.ifaces, key)
 	if err != nil {
 		return nil, fmt.Errorf("%s:%d: %w", w.file, lineOf(at), err)
 	}
-	w.specs[key] = spec
-	w.fresh = append(w.fresh, spec)
 	return spec, nil
 }
 
@@ -886,13 +888,13 @@ func specBase(tmpl *fnSig) string {
 	return tmpl.name
 }
 
-func specJVM(name string, params []string, bound map[string]valType) string {
+// specJVM names a specialization; a nil demand keeps all evidence.
+func specJVM(name string, params []string, bound map[string]valType, demand *specDemand) string {
 	var b strings.Builder
 	b.WriteString(name)
 	for _, param := range params {
 		b.WriteByte('_')
-		b.WriteString(typeKey(bound[param]))
-		b.WriteString(dictionarySpecKey(bound[param]))
+		b.WriteString(demand.key(param, bound[param]))
 	}
 	return b.String()
 }
@@ -945,19 +947,24 @@ func (g *gen) specFor(tmpl *fnSig, call *ast.FunctionCall) (*fnSig, error) {
 	if err := checkUnusedCallUsing(selections); err != nil {
 		return nil, g.fail(call, "%v", err)
 	}
-	key := specJVM(specBase(tmpl), tmpl.typeParams, bound)
-	spec := g.specs[key]
-	if spec == nil {
-		spec = allFunctionSpecs[key]
+	specs := func(key string) *fnSig {
+		if spec := g.specs[key]; spec != nil {
+			return spec
+		}
+		return allFunctionSpecs[key]
+	}
+	spec, key, err := tmpl.sharedSpec(bound, specs, g.structs, g.ifaces)
+	if err != nil {
+		return nil, g.fail(call, "%v", err)
 	}
 	if spec == nil {
-		var err error
 		spec, err = buildSpec(tmpl, bound, g.structs, g.ifaces, key)
 		if err != nil {
 			return nil, g.fail(call, "%v", err)
 		}
 		g.specs[key] = spec
 		allFunctionSpecs[key] = spec
+		tmpl.noteSpec(bound, spec)
 		blanketPending = append(blanketPending, spec)
 	}
 	return spec, nil

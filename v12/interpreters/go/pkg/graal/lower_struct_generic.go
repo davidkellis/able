@@ -71,6 +71,7 @@ func resetCompileState() {
 	interfaceImplTemplates = nil
 	interfaceImplErrors = map[string]error{}
 	allFunctionSpecs = map[string]*fnSig{}
+	specViews = map[string]*fnSig{}
 	activeGlobals = nil
 	programEntry = nil
 	programRoots = nil

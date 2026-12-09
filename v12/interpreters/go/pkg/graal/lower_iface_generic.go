@@ -753,7 +753,7 @@ func methodSpecKey(owner *ifaceLayout, method ifaceMethod, bound map[string]valT
 	if concreteConstructorContext(method) {
 		base += "_for_" + typeKey(implementationTarget(method.context)) + "_" + implementationIdentity(method.context)
 	}
-	return specJVM(base+"_"+method.name, method.typeParams, bound)
+	return specJVM(base+"_"+method.name, method.typeParams, bound, nil)
 }
 
 func implFor(layout *structLayout, tmpl ifaceMethod) (genericImpl, bool) {
@@ -805,7 +805,7 @@ func buildImplSpec(filename string, impl genericImpl, concrete ifaceMethod, boun
 	if err != nil {
 		return nil, err
 	}
-	sig.jvm += "_" + specJVM(concrete.name, impl.method.typeParams, bound)
+	sig.jvm += "_" + specJVM(concrete.name, impl.method.typeParams, bound, nil)
 	sig.name = sig.jvm
 	if sig.home == nil && source != nil && source.implementation != nil && source.implementation.site != nil {
 		sig.home = source.implementation.site.home

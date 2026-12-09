@@ -186,7 +186,7 @@ func (g *gen) specializeGenericLambda(plan *genericLambdaPlan, bound map[string]
 	if plan.method != nil {
 		return g.specializeMethodValue(plan, bound)
 	}
-	key := specJVM(plan.template.jvm, plan.template.typeParams, bound)
+	key := specJVM(plan.template.jvm, plan.template.typeParams, bound, nil)
 	if sig := plan.specs[key]; sig != nil {
 		_, err := g.functionReturn(sig)
 		return sig, err

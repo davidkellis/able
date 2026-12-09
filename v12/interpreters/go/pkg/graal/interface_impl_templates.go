@@ -254,7 +254,7 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 		}
 	}
 	requestKey := receiverKey + contractKey
-	receiverEvidence := typeKey(target) + dictionarySpecKey(target)
+	receiverEvidence := implementationSpecKey(impl, target, bound, constraints, definitionGlobals)
 	materializationContract := contractKey
 	if contractKey != "" {
 		arguments := make([]valType, 0, len(impl.GenericParams))
@@ -264,7 +264,15 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 		materializationContract += dictionarySpecKey(valType{arguments: arguments})
 	}
 	key := receiverEvidence + materializationContract
+	// The same full evidence is the same dictionary, whatever the impl's
+	// bounds could be read as when it was first materialized.
+	fullKey := "full:" + typeKey(target) + dictionarySpecKey(target) + materializationContract
 	if dictionary := template.materializations[key]; dictionary != nil {
+		template.selections[requestKey] = dictionary
+		return true, nil
+	}
+	if dictionary := template.materializations[fullKey]; dictionary != nil {
+		template.materializations[key] = dictionary
 		template.selections[requestKey] = dictionary
 		return true, nil
 	}
@@ -290,6 +298,7 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 	}
 	dictionary.implementation.family = template
 	template.materializations[key] = dictionary
+	template.materializations[fullKey] = dictionary
 	template.selections[requestKey] = dictionary
 	for _, fn := range fns {
 		if fn.home == nil {

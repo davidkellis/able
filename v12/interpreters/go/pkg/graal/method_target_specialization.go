@@ -109,36 +109,33 @@ func (g *gen) specializeMethodTarget(m *methodTarget, binding *methodCallBinding
 	}
 	resolved.dictionaries = bound["Self"].dictionaries
 	bound["Self"] = resolved
-	var key strings.Builder
-	key.WriteString(m.id)
-	key.WriteByte('_')
-	key.WriteString(typeKey(resolved))
-	keys := make([]string, 0, len(bound))
-	for name := range bound {
-		keys = append(keys, name)
+	demand, err := m.specDemand(binding.receiver, bound, structs, ifaces)
+	if err != nil {
+		return nil, err
 	}
-	sort.Strings(keys)
-	for _, name := range keys {
-		key.WriteByte('_')
-		key.WriteString(name)
-		key.WriteByte('_')
-		key.WriteString(typeKey(bound[name]))
-		key.WriteString(dictionarySpecKey(bound[name]))
+	full := m.specKey(resolved, bound, nil)
+	cached := func(id string) *fnSig { return m.cache[id] }
+	sig, id, err := cached(full), full, nil
+	if demand != nil {
+		sig, id, err = sharedSpec(cached, m.cache, m.specKey(resolved, bound, demand), full, func(id string) (*fnSig, error) {
+			return methodTargetSignature(m, resolved, bound, structs, ifaces, id)
+		})
 	}
-	id := key.String()
-	if sig := m.cache[id]; sig != nil {
-		return sig, nil
+	if sig != nil || err != nil {
+		return sig, err
 	}
-	sig, err := methodTargetSignature(m, resolved, bound, structs, ifaces, id)
+	sig, err = methodTargetSignature(m, resolved, bound, structs, ifaces, id)
 	if err != nil {
 		return nil, err
 	}
 	m.cache[id] = sig
+	m.cache["view:"+full] = sig
 	if sig.inferReturn {
 		context := *g
 		context.structs, context.ifaces = structs, ifaces
 		if _, err := context.functionReturn(sig); err != nil {
 			delete(m.cache, id)
+			delete(m.cache, "view:"+full)
 			return nil, err
 		}
 	}
@@ -169,4 +166,25 @@ func methodTargetSignature(m *methodTarget, value valType, bound map[string]valT
 		sig.home = m.site.home
 	}
 	return sig, nil
+}
+
+// specKey names m's specialization for receiver and bound; a nil demand keeps
+// all evidence.
+func (m *methodTarget) specKey(receiver valType, bound map[string]valType, demand *specDemand) string {
+	var key strings.Builder
+	key.WriteString(m.id)
+	key.WriteByte('_')
+	key.WriteString(typeKey(receiver))
+	keys := make([]string, 0, len(bound))
+	for name := range bound {
+		keys = append(keys, name)
+	}
+	sort.Strings(keys)
+	for _, name := range keys {
+		key.WriteByte('_')
+		key.WriteString(name)
+		key.WriteByte('_')
+		key.WriteString(demand.key(name, bound[name]))
+	}
+	return key.String()
 }
