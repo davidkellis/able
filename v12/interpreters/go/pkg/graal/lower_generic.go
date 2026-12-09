@@ -679,13 +679,11 @@ func (w *specState) demand(tmpl *fnSig, explicit []ast.TypeExpression, argTypes 
 		if err != nil {
 			return nil, err
 		}
+		argTypes = designating.designatedArgumentTypes(call, argTypes)
 	}
 	bound, err := bindCallDictionaries(tmpl, explicit, argTypes, w.structs, w.ifaces, w.fn.subst, selections, tmpl.polyAmbient)
 	if err != nil {
 		return nil, fmt.Errorf("%s:%d: %w", w.file, lineOf(at), err)
-	}
-	if designating != nil {
-		designating.designateCallBindings(tmpl, call, bound)
 	}
 	if err := checkUnusedCallUsing(selections); err != nil {
 		return nil, fmt.Errorf("%s:%d: %w", w.file, lineOf(at), err)
@@ -939,11 +937,11 @@ func (g *gen) specFor(tmpl *fnSig, call *ast.FunctionCall) (*fnSig, error) {
 	if err != nil {
 		return nil, err
 	}
+	argTypes = g.designatedArgumentTypes(call, argTypes)
 	bound, err := bindCallDictionaries(tmpl, call.TypeArguments, argTypes, g.structs, g.ifaces, subst, selections, initial)
 	if err != nil {
 		return nil, g.fail(call, "%v", err)
 	}
-	g.designateCallBindings(tmpl, call, bound)
 	if err := checkUnusedCallUsing(selections); err != nil {
 		return nil, g.fail(call, "%v", err)
 	}

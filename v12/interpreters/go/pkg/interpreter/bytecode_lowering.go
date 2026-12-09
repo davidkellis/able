@@ -309,8 +309,9 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 		ctx.emit(bytecodeInstruction{op: bytecodeOpStringInterpolation, argCount: len(n.Parts), node: n})
 		return nil
 	case *ast.TypeCastExpression:
-		if n.Optional {
-			// `as?` takes the general cast, which yields nil on failure.
+		if n.Optional || isDesignationReturnCast(n) {
+			// `as?` takes the general cast, which yields nil on failure; a
+			// designation's return cast only upcasts.
 		} else if lowered, err := bytecodeEmitIntegerDivCast(ctx, i, n); err != nil {
 			return err
 		} else if lowered {

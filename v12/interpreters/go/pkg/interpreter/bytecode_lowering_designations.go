@@ -99,5 +99,26 @@ func (ctx *bytecodeLoweringContext) unaryDesignated(expr *ast.UnaryExpression) b
 // take the general call instruction, which binds designated implementations
 // to the callee's bounds and upcasts its interface-typed arguments.
 func (ctx *bytecodeLoweringContext) callDesignated(call *ast.FunctionCall) bool {
-	return ctx != nil && ctx.interp != nil && ctx.interp.designationScopeFor(call) != nil
+	if ctx == nil || ctx.interp == nil || ctx.interp.designationScopeFor(call) == nil {
+		return false
+	}
+	// `Interface.method(value, ...)` keeps its static member instruction,
+	// which consults the designations for the first argument.
+	if member, ok := call.Callee.(*ast.MemberAccessExpression); ok {
+		if object, ok := member.Object.(*ast.Identifier); ok && object != nil {
+			env := ctx.definitionEnv
+			if env == nil {
+				env = ctx.interp.global
+			}
+			if env != nil {
+				if value, found := env.Lookup(object.Name); found {
+					switch value.(type) {
+					case *runtime.InterfaceDefinitionValue, runtime.InterfaceDefinitionValue:
+						return false
+					}
+				}
+			}
+		}
+	}
+	return true
 }

@@ -1,0 +1,63 @@
+package main
+
+import able.kernel.{Ordering, Less, Equal, Greater, Ord}
+
+interface Show for T { fn show(self: Self) -> String }
+
+struct Point { x: i64, y: i64 }
+derive Eq, Ord for Point
+impl Show for Point { fn show(self: Self) -> String { "plain" } }
+Fancy = impl Show for Point { fn show(self: Self) -> String { "fancy" } }
+
+ByX = impl Ord for Point {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
+  fn cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
+}
+
+struct Pair A B { first: A, second: B }
+derive Eq, Ord for Pair A B
+
+struct Wrap A { inner: A }
+methods Wrap A where A: Ord {
+  fn smaller(self: Self, other: Self) -> bool { self.inner < other.inner }
+}
+
+fn before<T: Ord>(a: T, b: T) -> bool { a < b }
+
+fn order_name(o: Ordering) -> String {
+  o match { case Less => "Less", case Equal => "Equal", case Greater => "Greater" }
+}
+
+fn shown(p: Point) -> Show {
+  using Fancy
+  p
+}
+
+fn returned(p: Point) -> Show {
+  using Fancy
+  return p
+}
+
+fn main() -> void {
+  zero := Point { x: 0, y: 0 }
+  p := Pair { first: Point { x: 1, y: 9 }, second: zero }
+  r := Pair { first: Point { x: 1, y: 1 }, second: zero }
+  low := Wrap { inner: Point { x: 1, y: 2 } }
+  high := Wrap { inner: Point { x: 1, y: 5 } }
+  a := Point { x: 1, y: 1 }
+  b := Point { x: 1, y: 9 }
+  print(before(r, p))
+  print(r < p)
+  print(low.smaller(high))
+  print(order_name(Ord.cmp(a, b)))
+  do {
+    using ByX
+    print(before(r, p))
+    print(r < p)
+    print(low.smaller(high))
+    print(order_name(Ord.cmp(a, b)))
+    print(order_name(r.cmp(p)))
+  }
+  print(shown(a).show())
+  print(returned(a).show())
+}

@@ -1,0 +1,24 @@
+package main
+
+import able.kernel.{Ordering, Less, Equal, Greater}
+
+ByLastDigit = impl Ord for i32 {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { (self % 10).cmp(other % 10) }
+  fn cmp(self: Self, other: Self) -> Ordering { (self % 10).cmp(other % 10) }
+}
+
+Rev = impl Ord for i32 {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+}
+
+fn name(o: Ordering) -> String { o match { case Less => "Less", case Equal => "Equal", case Greater => "Greater" } }
+
+fn main() -> void {
+  print(name(ByLastDigit.cmp(13, 22)))
+  print(name(Rev.cmp(1, 2)))
+  do {
+    using ByLastDigit
+    print(name(13.cmp(22)))
+  }
+}

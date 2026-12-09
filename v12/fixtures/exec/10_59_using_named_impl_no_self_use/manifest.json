@@ -1,0 +1,7 @@
+{
+  "description": "Inside a named implementation's body, a method call on its target uses the implicit implementation, not the named one, unless a designation selects it",
+  "expect": {
+    "stdout": ["Greater", "Greater", "Greater"],
+    "exit": 0
+  }
+}

@@ -86,6 +86,9 @@ func (vm *bytecodeVM) execCallStaticMember(instr bytecodeInstruction, currentPro
 // implementation selected for the first argument's type parameter.
 func (vm *bytecodeVM) execSelectedInterfaceCall(callNode *ast.FunctionCall, receiver runtime.Value, name string, receiverIndex, argBase int) (*bytecodeProgram, bool, error) {
 	method, err := vm.interp.selectedInterfaceCallMethod(callNode, receiver, name, vm.env)
+	if err == nil && method == nil && vm.interp.designatedInterfaceCall(callNode, receiver) {
+		method, err = vm.interp.designatedInterfaceCallMethod(callNode, receiver, name, vm.stackValuesFrom(argBase), vm.env)
+	}
 	if err == nil && method == nil {
 		return nil, false, nil
 	}

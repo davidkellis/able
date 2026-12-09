@@ -14,49 +14,93 @@ import (
 // dictionary the value already carries (a caller's selection) is kept.
 func (g *gen) designatedValue(node ast.Node, value valType) valType {
 	scope := designationRegionOf[node]
-	if scope == nil || value.kind == kindInterface || value.kind == kindVoid || value.kind == kindNever || value.kind == kindDyn {
+	if scope == nil {
+		return value
+	}
+	return g.designatedValueIn(scope, value, 0)
+}
+
+const maxDesignationDepth = 8
+
+func (g *gen) designatedValueIn(scope *designationScope, value valType, depth int) valType {
+	if value.kind == kindInterface || value.kind == kindVoid || value.kind == kindNever || value.kind == kindDyn || depth > maxDesignationDepth {
 		return value
 	}
 	if err := ensureInterfaceImpls(value, g.structs); err != nil {
 		return value
 	}
-	for ; scope != nil; scope = scope.parent {
-		for _, name := range scope.names {
-			impl := g.designationImplementation(name)
-			if impl == nil {
-				continue
-			}
-			evidence := namedPrerequisiteEvidence(impl, value)
-			if err := ensureNamedImplementation(impl, evidence, g.structs); err != nil {
-				continue
-			}
-			for _, dictionary := range sortedNamedDictionaries(impl) {
-				if !unionTargetContains(implementationTarget(dictionary), evidence) || !implementationEvidenceAllows(evidence, dictionary) {
-					continue
-				}
-				if namedDictionaryProvides(value, dictionary.className) {
-					continue
-				}
-				value = withSelectedCallDictionary(value, dictionary, dictionary.className)
-			}
+	original := value
+	for _, impl := range g.effectiveDesignations(scope) {
+		evidence := namedPrerequisiteEvidence(impl, value)
+		if err := ensureNamedImplementation(impl, evidence, g.structs); err != nil {
+			continue
 		}
-	}
-	return value
-}
-
-// designatedValueFor is designatedValue limited to the given interface
-// classes, as a generic call's bound selects only what the bound requires.
-func (g *gen) designatedValueFor(node ast.Node, value valType, classes []string) valType {
-	for _, dictionary := range g.designatedValue(node, value).dictionaries {
-		if !containsDictionary(value.dictionaries, dictionary) && providesAnyClass(dictionary, classes) {
+		for _, dictionary := range sortedNamedDictionaries(impl) {
+			if !unionTargetContains(implementationTarget(dictionary), evidence) || !implementationEvidenceAllows(evidence, dictionary) {
+				continue
+			}
+			if namedDictionaryProvides(value, dictionary.className) ||
+				boundDictionaryProvides(original, dictionary.className) && !blanketImplementation(impl) {
+				continue
+			}
 			value = withSelectedCallDictionary(value, dictionary, dictionary.className)
 		}
 	}
+	if len(value.dictionaries) != len(original.dictionaries) || len(original.dictionaries) != 0 || len(value.arguments) == 0 {
+		return value
+	}
+	// A composite proof built here (Pair Point: Ord through Pair's derived
+	// implementation, or a method set's bound on Wrap Point) proves its
+	// obligations on the type arguments in this region too: designate them,
+	// so the implementation or method set is specialized for them.
+	var arguments []valType
+	for index, argument := range value.arguments {
+		designated := g.designatedValueIn(scope, argument, depth+1)
+		if !sameDictionaries(designated, argument) {
+			if arguments == nil {
+				arguments = append([]valType(nil), value.arguments...)
+			}
+			arguments[index] = designated
+		}
+	}
+	if arguments != nil {
+		value.arguments = arguments
+	}
 	return value
 }
 
-func providesAnyClass(dictionary *ifaceLayout, classes []string) bool {
-	for _, class := range classes {
+func sameDictionaries(a, b valType) bool {
+	if len(a.dictionaries) != len(b.dictionaries) || len(a.arguments) != len(b.arguments) {
+		return false
+	}
+	for index := range a.dictionaries {
+		if a.dictionaries[index] != b.dictionaries[index] {
+			return false
+		}
+	}
+	for index := range a.arguments {
+		if !sameDictionaries(a.arguments[index], b.arguments[index]) {
+			return false
+		}
+	}
+	return true
+}
+
+func namedDictionaryProvides(value valType, class string) bool {
+	for _, dictionary := range value.dictionaries {
+		if namedDictionary(dictionary) && interfaceProvides(dictionary, class) {
+			return true
+		}
+	}
+	return false
+}
+
+// boundDictionaryProvides reports a value typed by a type parameter whose
+// bound supplies class: specialization carries the bound's dictionaries.
+// Parametricity (§10.2.5) lets only a blanket designation, whose target
+// unifies with the parameter itself, replace them.
+func boundDictionaryProvides(value valType, class string) bool {
+	for _, dictionary := range value.dictionaries {
 		if interfaceProvides(dictionary, class) {
 			return true
 		}
@@ -64,18 +108,14 @@ func providesAnyClass(dictionary *ifaceLayout, classes []string) bool {
 	return false
 }
 
-func containsDictionary(dictionaries []*ifaceLayout, wanted *ifaceLayout) bool {
-	for _, dictionary := range dictionaries {
-		if dictionary == wanted {
-			return true
-		}
+// blanketImplementation reports `impl<T> I for T`.
+func blanketImplementation(impl *namedImplementation) bool {
+	target, ok := impl.definition.TargetType.(*ast.SimpleTypeExpression)
+	if !ok || target == nil || target.Name == nil {
+		return false
 	}
-	return false
-}
-
-func namedDictionaryProvides(value valType, class string) bool {
-	for _, dictionary := range value.dictionaries {
-		if namedDictionary(dictionary) && interfaceProvides(dictionary, class) {
+	for _, param := range impl.definition.GenericParams {
+		if param != nil && param.Name != nil && param.Name.Name == target.Name.Name {
 			return true
 		}
 	}
@@ -111,19 +151,20 @@ func (g *gen) designationImplementation(name *ast.Identifier) *namedImplementati
 	return impl
 }
 
-// designateCallBindings lets the designations in effect at a generic call
-// supply its direct bounds. Per-call `using` selections, already bound, win.
-func (g *gen) designateCallBindings(tmpl *fnSig, call *ast.FunctionCall, bound map[string]valType) {
+// designatedArgumentTypes lets the designations in effect at a generic call
+// supply the bounds its type arguments are inferred with, directly or through
+// composite proofs on their type arguments. A per-call `using` selection,
+// bound afterwards, replaces a designated dictionary of the same interface.
+func (g *gen) designatedArgumentTypes(call *ast.FunctionCall, argTypes []valType) []valType {
 	site := callDesignationSite(call)
 	if site == nil {
-		return
+		return argTypes
 	}
-	for _, name := range tmpl.typeParams {
-		classes := tmpl.constraints[name]
-		if value, ok := bound[name]; ok && len(classes) != 0 {
-			bound[name] = g.designatedValueFor(site, value, classes)
-		}
+	designated := make([]valType, len(argTypes))
+	for index, argument := range argTypes {
+		designated[index] = g.designatedValue(site, argument)
 	}
+	return designated
 }
 
 // callDesignationSite finds the region node of a call. Lowering normalizes

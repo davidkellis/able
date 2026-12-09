@@ -1,0 +1,8 @@
+{
+  "description": "Designations whose generic targets unify overlap, even when neither target is an instance of the other",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_58_using_scope_partial_overlap_diag/main.able:23:19 typechecker: using FirstInt and SecondInt designate overlapping implementations of Ord"
+    ]
+  }
+}

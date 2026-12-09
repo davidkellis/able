@@ -1,0 +1,7 @@
+{
+  "description": "A designation supplies the obligations of composite proofs built in its region (derived implementations, method-set bounds), interface-qualified calls, and implicit upcasts of return values",
+  "expect": {
+    "stdout": ["true", "true", "true", "Less", "false", "false", "false", "Equal", "Equal", "fancy", "fancy"],
+    "exit": 0
+  }
+}

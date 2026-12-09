@@ -388,6 +388,7 @@ type Interpreter struct {
 	designationModules                           map[*ast.Module]struct{}
 	designationRegionSets                        atomic.Pointer[[]designationRegions]
 	designationResolved                          sync.Map
+	designationComposites                        sync.Map
 	bytecodePrimitiveMaterializationStatsEnabled bool
 	bytecodePrimitiveMaterializationsMu          sync.Mutex
 	bytecodePrimitiveMaterializations            map[bytecodePrimitiveMaterializationKey]*uint64

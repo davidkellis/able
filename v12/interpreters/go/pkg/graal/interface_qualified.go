@@ -24,6 +24,7 @@ func (g *gen) explicitImplementationSelection(expr ast.Expression, args []ast.Ex
 	var value valType
 	if len(args) > 0 {
 		value, err = g.inferHandleType(args[0])
+		value = g.designatedValue(expr, value)
 	} else if g.hinted && g.hint.kind == kindFunc && len(functionShape(g.hint).params) > 0 {
 		value = functionShape(g.hint).params[0]
 	} else {

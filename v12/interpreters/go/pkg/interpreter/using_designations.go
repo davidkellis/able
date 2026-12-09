@@ -130,23 +130,90 @@ func (i *Interpreter) implementationsOverlap(a, b runtime.ImplementationNamespac
 	}
 	aGenerics := i.methodSetConstraintPlan(a.MethodSet).genericNames
 	bGenerics := i.methodSetConstraintPlan(b.MethodSet).genericNames
-	return matchTypeExpressionTemplate(a.TargetType, b.TargetType, aGenerics, map[string]ast.TypeExpression{}) ||
-		matchTypeExpressionTemplate(b.TargetType, a.TargetType, bGenerics, map[string]ast.TypeExpression{})
+	return unifyDesignationTargets(designationTarget{a.TargetType, aGenerics, "a"}, designationTarget{b.TargetType, bGenerics, "b"}, map[string]designationTarget{})
+}
+
+// designationTarget is an implementation target template; its own type
+// parameters are variables named apart by side.
+type designationTarget struct {
+	expr     ast.TypeExpression
+	generics map[string]struct{}
+	side     string
+}
+
+func (t designationTarget) variable() (string, bool) {
+	simple, ok := t.expr.(*ast.SimpleTypeExpression)
+	if !ok || simple == nil || simple.Name == nil {
+		return "", false
+	}
+	if _, generic := t.generics[simple.Name.Name]; !generic {
+		return "", false
+	}
+	return t.side + ":" + simple.Name.Name, true
+}
+
+func (t designationTarget) with(expr ast.TypeExpression) designationTarget {
+	return designationTarget{expr: expr, generics: t.generics, side: t.side}
+}
+
+// unifyDesignationTargets reports whether two targets unify, so the
+// implementations overlap (`Pair T i32` and `Pair i32 U` at `Pair i32 i32`).
+func unifyDesignationTargets(a, b designationTarget, subst map[string]designationTarget) bool {
+	a, b = resolveDesignationTarget(a, subst), resolveDesignationTarget(b, subst)
+	if name, ok := a.variable(); ok {
+		if other, ok := b.variable(); ok && other == name {
+			return true
+		}
+		subst[name] = b
+		return true
+	}
+	if name, ok := b.variable(); ok {
+		subst[name] = a
+		return true
+	}
+	genericA, okA := a.expr.(*ast.GenericTypeExpression)
+	genericB, okB := b.expr.(*ast.GenericTypeExpression)
+	if okA || okB {
+		if !okA || !okB || genericA == nil || genericB == nil || len(genericA.Arguments) != len(genericB.Arguments) ||
+			!unifyDesignationTargets(a.with(genericA.Base), b.with(genericB.Base), subst) {
+			return false
+		}
+		for index := range genericA.Arguments {
+			if !unifyDesignationTargets(a.with(genericA.Arguments[index]), b.with(genericB.Arguments[index]), subst) {
+				return false
+			}
+		}
+		return true
+	}
+	return a.expr != nil && b.expr != nil && ast.TypeLabel(a.expr) == ast.TypeLabel(b.expr)
+}
+
+func resolveDesignationTarget(t designationTarget, subst map[string]designationTarget) designationTarget {
+	for {
+		name, ok := t.variable()
+		if !ok {
+			return t
+		}
+		bound, ok := subst[name]
+		if !ok {
+			return t
+		}
+		t = bound
+	}
 }
 
 // designatedImplementations returns the designations in effect at node whose
 // targets cover the runtime type of value. An operand whose checked type is
-// a type parameter uses the implementations bound to that parameter instead,
-// and an interface value keeps the dictionary captured at its upcast.
+// a type parameter takes only blanket designations, and an interface value
+// keeps the dictionary captured at its upcast.
 func (i *Interpreter) designatedImplementations(node ast.Node, operand ast.Expression, value runtime.Value, env *runtime.Environment) ([]runtime.ImplementationNamespaceValue, error) {
 	scope := i.designationScopeFor(node)
 	if scope == nil {
 		return nil, nil
 	}
+	generic := false
 	if operand != nil {
-		if _, generic := i.checkedTypeParameter(operand); generic {
-			return nil, nil
-		}
+		_, generic = i.checkedTypeParameter(operand)
 	}
 	switch value.(type) {
 	case *runtime.InterfaceValue, runtime.InterfaceValue:
@@ -162,11 +229,31 @@ func (i *Interpreter) designatedImplementations(node ast.Node, operand ast.Expre
 	}
 	var covering []runtime.ImplementationNamespaceValue
 	for _, impl := range impls {
+		// Parametricity (§10.2.5): only a blanket target, which unifies
+		// with the type parameter itself, applies to a parameter-typed
+		// operand; a concrete target never does, whatever the argument.
+		if generic && !i.designationIsBlanket(impl) {
+			continue
+		}
 		if i.designationCoversType(impl, subject) {
 			covering = append(covering, impl)
 		}
 	}
+	if len(covering) == 0 && !generic {
+		return i.designatedCompositeImplementations(scope, impls, subject, env)
+	}
 	return covering, nil
+}
+
+// designationIsBlanket reports an implementation whose target is one of its
+// own type parameters (`impl<T> Ord for T`).
+func (i *Interpreter) designationIsBlanket(impl runtime.ImplementationNamespaceValue) bool {
+	target, ok := impl.TargetType.(*ast.SimpleTypeExpression)
+	if !ok || target == nil || target.Name == nil {
+		return false
+	}
+	_, generic := i.methodSetConstraintPlan(impl.MethodSet).genericNames[target.Name.Name]
+	return generic
 }
 
 func (i *Interpreter) designationCoversType(impl runtime.ImplementationNamespaceValue, subject ast.TypeExpression) bool {

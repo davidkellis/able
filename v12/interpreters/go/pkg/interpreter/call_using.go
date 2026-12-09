@@ -85,7 +85,9 @@ func (i *Interpreter) prepareUsingCall(fn *runtime.FunctionValue, decl *ast.Func
 	if len(invocation.TypeArguments) == 0 {
 		invocation.TypeArguments = i.inferCallTypeArgumentsForArguments(plan, decl, args)
 	}
+	parameterArguments := i.typeParameterArguments(invocation.TypeArguments, env)
 	invocation.TypeArguments = i.resolveSelectedCallTypeArguments(invocation.TypeArguments, env)
+	parameterSubjects := resolvedTypeParameterArguments(parameterArguments, invocation.TypeArguments)
 	staticArgs, methodTypes := usingStaticOwnerTypeArguments(fn, decl, &invocation)
 	methodArgs, err := mapTypeArgumentsByNames(plan.namesByIndex, plan.expectedCount, methodTypes, plan.callingCtx)
 	if err != nil {
@@ -140,19 +142,21 @@ func (i *Interpreter) prepareUsingCall(fn *runtime.FunctionValue, decl *ast.Func
 	}
 	bounds = i.addUsingCallBounds(bounds, plan.constraints, methodArgs, fn.Closure)
 	proofs := &usingProofs{selected: selected, names: call.Using, used: make([]bool, len(selected)), packageName: i.packageNameForEnvironment(env)}
+	if err := i.addDesignatedProofs(proofs, fn, call, env, parameterSubjects); err != nil {
+		return nil, nil, err
+	}
 	for _, bound := range bounds {
 		impl, found, err := i.proveUsingObligation(proofs, bound.subject, bound.ifaceType, 0)
 		if err != nil {
 			return nil, nil, err
 		}
 		if !found {
-			if impl, designated := i.designatedUsingBound(call, bound.subject, bound.ifaceType, env); designated && bound.parameter != "" {
-				bindings[bound.parameter] = append(bindings[bound.parameter], impl)
-				continue
-			}
 			if err := i.enforceConstraintSpecSubjectForPackage(bound.constraintSpec, bound.subject, proofs.packageName); err != nil {
 				return nil, nil, err
 			}
+			continue
+		}
+		if bound.parameter == "" && len(call.Using) == 0 {
 			continue
 		}
 		if _, declared := bindings[bound.parameter]; bound.parameter == "" || !declared {
@@ -160,10 +164,13 @@ func (i *Interpreter) prepareUsingCall(fn *runtime.FunctionValue, decl *ast.Func
 		}
 		bindings[bound.parameter] = append(bindings[bound.parameter], impl)
 	}
-	for index, matched := range proofs.used {
+	for index, matched := range proofs.used[:len(call.Using)] {
 		if !matched {
 			return nil, nil, fmt.Errorf("using implementation %s matches no bound of this call", call.Using[index].Name)
 		}
+	}
+	if len(call.Using) == 0 && !hasImplementationBindings(bindings) {
+		return call, nil, nil
 	}
 	return &invocation, bindings, nil
 }

@@ -1,0 +1,7 @@
+{
+  "description": "In a generic body, a designation applies to a type-parameter operand only when its target is blanket; a concrete target never does, even when the parameter is instantiated with that type",
+  "expect": {
+    "stdout": ["true false", "true false", "false false", "false false"],
+    "exit": 0
+  }
+}

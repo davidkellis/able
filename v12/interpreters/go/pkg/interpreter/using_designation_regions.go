@@ -83,6 +83,7 @@ func moduleDesignationRegions(module *ast.Module, origins map[ast.Node]string) d
 		regions.mark(stmt, byFile[origins[stmt]])
 	}
 	if len(regions) != 0 {
+		regions.markDesignatedReturns(module)
 		registerDesignationRegions(regions)
 	}
 	return regions

@@ -67,6 +67,11 @@ func (vm *bytecodeVM) execCastOpcode(instr *bytecodeInstruction) error {
 		vm.ip++
 		return nil
 	}
+	if isDesignationReturnCast(castExpr) {
+		vm.appendStackValue(val)
+		vm.ip++
+		return nil
+	}
 	if targetKind, ok := bytecodeSimpleIntegerTargetKind(targetType); ok {
 		info, infoOK := lookupIntegerInfo(targetKind)
 		if !infoOK {

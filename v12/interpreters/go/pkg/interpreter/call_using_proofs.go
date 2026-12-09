@@ -15,6 +15,12 @@ type usingProofs struct {
 	names       []*ast.Identifier
 	used        []bool
 	packageName string
+	// implicit counts the trailing entries of selected that are lexical
+	// designations (§10.3.5) rather than the call's own clause. They never
+	// conflict with the clause, which takes precedence, and a parameter-typed
+	// subject takes only blanket ones.
+	implicit          int
+	parameterSubjects map[ast.TypeExpression]bool
 }
 
 // proveUsingObligation returns the implementation for subject: iface when a
@@ -24,6 +30,9 @@ func (i *Interpreter) proveUsingObligation(p *usingProofs, subject, iface ast.Ty
 	chosen := -1
 	var implementationArgs map[string]ast.TypeExpression
 	for index, impl := range p.selected {
+		if index >= len(p.selected)-p.implicit && (chosen >= 0 || p.parameterSubjects[subject] && !i.designationIsBlanket(impl)) {
+			continue
+		}
 		args, matches := i.matchUsingImplementation(impl, subject, iface)
 		if !matches {
 			continue

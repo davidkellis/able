@@ -1,0 +1,35 @@
+package main
+
+import able.kernel.{Ordering, Less, Equal, Greater}
+
+struct Pair A B { first: A, second: B }
+derive Eq, Ord for Pair A B
+
+FirstInt = impl<U> Ord for Pair i32 U where U: Ord {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { Greater }
+  fn cmp(self: Self, other: Self) -> Ordering { Greater }
+}
+
+SecondInt = impl<T> Ord for Pair T i32 where T: Ord {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { Less }
+  fn cmp(self: Self, other: Self) -> Ordering { Less }
+}
+
+fn name(o: Ordering) -> String {
+  o match { case Less => "Less", case Equal => "Equal", case Greater => "Greater" }
+}
+
+fn main() -> void {
+  text := Pair { first: 1, second: "a" }
+  ints := Pair { first: 1, second: 2 }
+  print(name(text.cmp(text)))
+  using FirstInt
+  print(name(text.cmp(text)))
+  print(name(ints.cmp(ints)))
+  do {
+    using SecondInt
+    print(name(ints.cmp(ints)))
+    print(ints < ints)
+  }
+  print(name(text.cmp(text)))
+}

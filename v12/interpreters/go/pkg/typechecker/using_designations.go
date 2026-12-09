@@ -126,11 +126,87 @@ func (c *Checker) designationsOverlap(a, b *ImplementationSpec) bool {
 	if a.Definition != nil && a.Definition == b.Definition {
 		return true
 	}
-	if _, _, ok := c.matchImplementationTarget(a.Target, b.Target, b.TypeParams); ok {
+	vars := map[string]bool{}
+	for _, param := range a.TypeParams {
+		vars["a:"+param.Name] = true
+	}
+	for _, param := range b.TypeParams {
+		vars["b:"+param.Name] = true
+	}
+	return unifyTargets(tagTypeParams(a.Target, "a:", a.TypeParams), tagTypeParams(b.Target, "b:", b.TypeParams), vars, map[string]Type{})
+}
+
+// tagTypeParams renames an implementation's own type parameters apart, so
+// two targets unify as independent templates (`Pair T i32` and
+// `Pair i32 U` overlap at `Pair i32 i32`).
+func tagTypeParams(t Type, prefix string, params []GenericParamSpec) Type {
+	if len(params) == 0 {
+		return t
+	}
+	own := map[string]bool{}
+	for _, param := range params {
+		own[param.Name] = true
+	}
+	var tag func(Type) Type
+	tag = func(t Type) Type {
+		switch value := t.(type) {
+		case TypeParameterType:
+			if own[value.ParameterName] {
+				return TypeParameterType{ParameterName: prefix + value.ParameterName}
+			}
+		case AppliedType:
+			args := make([]Type, len(value.Arguments))
+			for index, arg := range value.Arguments {
+				args[index] = tag(arg)
+			}
+			return AppliedType{Base: tag(value.Base), Arguments: args}
+		}
+		return t
+	}
+	return tag(t)
+}
+
+func unifyTargets(a, b Type, vars map[string]bool, subst map[string]Type) bool {
+	a, b = resolveUnified(a, vars, subst), resolveUnified(b, vars, subst)
+	if param, ok := a.(TypeParameterType); ok && vars[param.ParameterName] {
+		if other, ok := b.(TypeParameterType); ok && other.ParameterName == param.ParameterName {
+			return true
+		}
+		subst[param.ParameterName] = b
 		return true
 	}
-	_, _, ok := c.matchImplementationTarget(b.Target, a.Target, a.TypeParams)
-	return ok
+	if param, ok := b.(TypeParameterType); ok && vars[param.ParameterName] {
+		subst[param.ParameterName] = a
+		return true
+	}
+	appliedA, okA := a.(AppliedType)
+	appliedB, okB := b.(AppliedType)
+	if okA || okB {
+		if !okA || !okB || len(appliedA.Arguments) != len(appliedB.Arguments) || !unifyTargets(appliedA.Base, appliedB.Base, vars, subst) {
+			return false
+		}
+		for index := range appliedA.Arguments {
+			if !unifyTargets(appliedA.Arguments[index], appliedB.Arguments[index], vars, subst) {
+				return false
+			}
+		}
+		return true
+	}
+	return formatType(a) == formatType(b)
+}
+
+func resolveUnified(t Type, vars map[string]bool, subst map[string]Type) Type {
+	for {
+		param, ok := t.(TypeParameterType)
+		if !ok || !vars[param.ParameterName] {
+			return t
+		}
+		bound, ok := subst[param.ParameterName]
+		if !ok {
+			return t
+		}
+		t = bound
+	}
 }
 
 // applyBlockDesignation brings a block-level `using` statement into effect for

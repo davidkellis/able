@@ -1,0 +1,7 @@
+{
+  "description": "An inner designation hides an outer one whose generic target only partially overlaps its own; each designation hides the overlapping derived implementation",
+  "expect": {
+    "stdout": ["Equal", "Greater", "Greater", "Less", "true", "Greater"],
+    "exit": 0
+  }
+}

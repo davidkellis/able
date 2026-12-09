@@ -117,6 +117,9 @@ func (i *Interpreter) evaluateExpression(node ast.Expression, env *runtime.Envir
 		if view, handled, err := i.designatedUpcast(n, targetType, value, env); handled {
 			return view, err
 		}
+		if isDesignationReturnCast(n) {
+			return value, nil
+		}
 		result, err := i.castValueToTypeInEnv(targetType, value, env)
 		if err != nil && n.Optional {
 			return runtime.NilValue{}, nil // `as?` (spec 6.3.5.1)

@@ -126,31 +126,52 @@ func (i *Interpreter) evaluateFunctionCall(call *ast.FunctionCall, env *runtime.
 		if member.Safe && isNilRuntimeValue(target) {
 			return runtime.NilValue{}, nil
 		}
+		var evaluatedArgs []runtime.Value
+		argsEvaluated := false
+		evaluateArgs := func() ([]runtime.Value, error) {
+			if argsEvaluated {
+				return evaluatedArgs, nil
+			}
+			values := make([]runtime.Value, 0, len(call.Arguments))
+			for _, argExpr := range call.Arguments {
+				val, err := i.evaluateExpression(argExpr, env)
+				if err != nil {
+					return nil, err
+				}
+				values = append(values, val)
+			}
+			evaluatedArgs, argsEvaluated = values, true
+			return values, nil
+		}
 		if ident, ok := member.Member.(*ast.Identifier); ok && ident != nil {
 			if method, err := i.selectedInterfaceCallMethod(call, target, ident.Name, env); err != nil {
 				return nil, err
 			} else if method != nil {
-				argValues := make([]runtime.Value, 0, len(call.Arguments))
-				for _, argExpr := range call.Arguments {
-					val, err := i.evaluateExpression(argExpr, env)
+				argValues, err := evaluateArgs()
+				if err != nil {
+					return nil, err
+				}
+				return i.callCallableValue(method, argValues, env, call)
+			}
+			if i.designatedInterfaceCall(call, target) {
+				argValues, err := evaluateArgs()
+				if err != nil {
+					return nil, err
+				}
+				if method, err := i.designatedInterfaceCallMethod(call, target, ident.Name, argValues, env); err != nil || method != nil {
 					if err != nil {
 						return nil, err
 					}
-					argValues = append(argValues, val)
+					return i.callCallableValue(method, argValues, env, call)
 				}
-				return i.callCallableValue(method, argValues, env, call)
 			}
 			receiverTypeHint := i.staticReceiverTypeForCall(call, env)
 			if callable, injectedReceiver, hasInjectedReceiver, found, err := i.resolveDesignatedCallMemberCallable(member, env, target, ident.Name, receiverTypeHint); err != nil {
 				return nil, err
 			} else if found {
-				argValues := make([]runtime.Value, 0, len(call.Arguments))
-				for _, argExpr := range call.Arguments {
-					val, err := i.evaluateExpression(argExpr, env)
-					if err != nil {
-						return nil, err
-					}
-					argValues = append(argValues, val)
+				argValues, err := evaluateArgs()
+				if err != nil {
+					return nil, err
 				}
 				if hasInjectedReceiver {
 					result, err := i.callCallableValueWithInjectedReceiver(callable, injectedReceiver, argValues, env, call, false)
@@ -166,13 +187,9 @@ func (i *Interpreter) evaluateFunctionCall(call *ast.FunctionCall, env *runtime.
 		if err != nil {
 			return nil, err
 		}
-		argValues := make([]runtime.Value, 0, len(call.Arguments))
-		for _, argExpr := range call.Arguments {
-			val, err := i.evaluateExpression(argExpr, env)
-			if err != nil {
-				return nil, err
-			}
-			argValues = append(argValues, val)
+		argValues, err := evaluateArgs()
+		if err != nil {
+			return nil, err
 		}
 		result, err := i.callCallableValue(calleeVal, argValues, env, call)
 		if ident, ok := member.Member.(*ast.Identifier); ok && ident != nil {
@@ -271,6 +288,11 @@ func (i *Interpreter) invokeFunctionWithImplementations(fn *runtime.FunctionValu
 				if err := i.populateCallTypeArguments(decl, call, args); err != nil {
 					return nil, err
 				}
+			}
+		} else if call != nil && selections == nil && fn.MethodSet != nil {
+			var err error
+			if call, selections, err = i.designatedCallImplementations(fn, decl, call, args, env); err != nil {
+				return nil, err
 			}
 		}
 		hasSelectedBounds := selections != nil
