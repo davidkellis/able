@@ -40,6 +40,9 @@ func argumentDictionariesMatch(got, want valType, structs map[string]*structLayo
 			// here contradicts the one chosen where its parameter was bound.
 			continue
 		}
+		if err == nil && sameImplementationWithEvidence(selected, dictionary) {
+			continue
+		}
 		if err != nil || selected != dictionary && !(dictionary.isOpaqueProof && interfaceProvides(selected, dictionary.className)) {
 			return false
 		}
@@ -54,4 +57,43 @@ func carriesDictionary(value valType, dictionary *ifaceLayout) bool {
 		}
 	}
 	return false
+}
+
+// sameImplementationWithEvidence reports whether selected and want specialize
+// one implementation declaration for one type, with selected's type arguments
+// carrying at least want's evidence. A value built by a generic constructor
+// carries the constructor's dictionaries as well (TreeMap.from adds Clone to
+// a key that the Eq implementation needs only Ord for); the extra evidence
+// cannot change which implementation applies.
+func sameImplementationWithEvidence(selected, want *ifaceLayout) bool {
+	if selected == nil || want == nil || selected.implementation == nil || want.implementation == nil {
+		return false
+	}
+	a, b := selected.implementation, want.implementation
+	return a.declarationID == b.declarationID && a.family == b.family && evidenceCovers(a.target, b.target)
+}
+
+func evidenceCovers(have, want valType) bool {
+	if have.kind != want.kind || have.class != want.class || len(have.arguments) != len(want.arguments) || len(have.variants) != len(want.variants) || (have.elem == nil) != (want.elem == nil) {
+		return false
+	}
+	if want.elem != nil && !evidenceCovers(*have.elem, *want.elem) {
+		return false
+	}
+	for i := range want.variants {
+		if !evidenceCovers(have.variants[i], want.variants[i]) {
+			return false
+		}
+	}
+	for _, dictionary := range want.dictionaries {
+		if !carriesDictionary(have, dictionary) {
+			return false
+		}
+	}
+	for i := range want.arguments {
+		if !evidenceCovers(have.arguments[i], want.arguments[i]) {
+			return false
+		}
+	}
+	return true
 }

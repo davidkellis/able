@@ -1,0 +1,7 @@
+{
+  "description": "A key built by a generic constructor with extra where-clause evidence still matches the Eq and Hash implementations chosen for the map's key type",
+  "expect": {
+    "stdout": ["7", "0", "true"],
+    "exit": 0
+  }
+}

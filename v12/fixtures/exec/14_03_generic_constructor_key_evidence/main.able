@@ -1,0 +1,36 @@
+package main
+
+## A value built by a generic constructor carries the constructor's evidence
+## (here Clone for both type arguments) besides what the Eq and Hash
+## implementations need. It must still be accepted where the map's key type
+## was bound with only the evidence those implementations use.
+
+import able.kernel.{HashMap, Eq, Ord, Clone, Hash, Hasher, Equal}
+
+struct Pair K V where K: Ord {
+  key: K,
+  value: V
+}
+
+methods Pair K V where K: Ord + Clone, V: Clone {
+  fn of(key: K, value: V) -> Pair K V { Pair { key: key, value: value } }
+}
+
+impl Eq for Pair K V where K: Ord, V: Eq {
+  fn eq(self: Self, other: Self) -> bool { self.key.cmp(other.key) == Equal && self.value == other.value }
+}
+
+impl Hash for Pair K V where K: Ord + Hash, V: Hash {
+  fn hash(self: Self, hasher: Hasher) -> void {
+    self.key.hash(hasher)
+    self.value.hash(hasher)
+  }
+}
+
+fn main() {
+  counts: HashMap (Pair i32 String) i32 := HashMap.new()
+  counts.raw_set(Pair.of(1, "a"), 7)
+  print(counts.raw_get(Pair.of(1, "a")) or { 0 })
+  print(counts.raw_get(Pair.of(1, "b")) or { 0 })
+  print(Pair.of(2, "x") == Pair.of(2, "x"))
+}
