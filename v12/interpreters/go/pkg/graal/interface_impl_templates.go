@@ -278,7 +278,8 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 	}
 	// Resolving inherited slots can revisit this target in a different caller
 	// scope. Do not construct the same dictionary twice while it is unpublished.
-	materializationKey := "target:" + receiverEvidence + contractKey
+	// The key names the full evidence: baseImplementationUnpublished reads it.
+	materializationKey := "target:" + typeKey(target) + dictionarySpecKey(target) + contractKey
 	if template.resolving[materializationKey] {
 		return false, nil
 	}
