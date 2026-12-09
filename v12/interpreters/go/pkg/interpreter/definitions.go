@@ -897,6 +897,11 @@ func (i *Interpreter) evaluateStructLiteral(lit *ast.StructLiteral, env *runtime
 		return structDefVal, nil
 	}
 	inst := &runtime.StructInstanceValue{Definition: structDefVal, Fields: fields, TypeArguments: typeArgs}
+	if baseStruct != nil {
+		// A functional update copies its source, choice included (spec 10.3.6).
+		inst.Implementations = baseStruct.Implementations
+		return inst, nil
+	}
 	return inst, i.captureStructLiteral(inst, lit, env)
 }
 

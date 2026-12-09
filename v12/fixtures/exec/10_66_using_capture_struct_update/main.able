@@ -1,0 +1,41 @@
+package main
+
+import able.kernel.{Ordering}
+
+Desc = impl<T> Ord for T where T: Ord {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+}
+
+struct Best T where T: Ord { value: T, label: String }
+
+methods Best T {
+  fn offer(self: Self, value: T) -> void {
+    if value > self.value { self.value = value }
+  }
+}
+
+fn main() -> void {
+  down := do {
+    using Desc
+    Best { value: 4, label: "down" }
+  }
+  copy := Best { ...down, label: "copy" }
+  copy.offer(9)
+  copy.offer(1)
+  print(copy.label)
+  print(copy.value)
+  print(down.value)
+
+  up := Best { value: 4, label: "up" }
+  again := Best { ...up, label: "again" }
+  again.offer(9)
+  print(again.value)
+
+  later := do {
+    using Desc
+    Best { ...up, label: "later" }
+  }
+  later.offer(12)
+  print(later.value)
+}

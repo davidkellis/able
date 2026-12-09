@@ -165,5 +165,13 @@ func (g *gen) emitStructUpdate(expr *ast.StructLiteral, layout *structLayout) (v
 		}
 		g.putStructField(layout.className, field.name, field.typ)
 	}
+	if layoutCaptureBounds(layout) != nil {
+		// A functional update copies its source, choice included (spec 10.3.6).
+		g.a.dup()
+		g.a.aload(g.scratchObj)
+		g.a.checkcast(layout.className)
+		g.a.getfield(layout.className, captureField, captureFieldDesc)
+		g.a.putfield(layout.className, captureField, captureFieldDesc)
+	}
 	return valType{kind: kindStruct, class: layout.className}, nil
 }

@@ -1,0 +1,7 @@
+{
+  "description": "A functional struct update copies its source, including the implementations the source stored for the struct's bounds, wherever the copy is made",
+  "expect": {
+    "stdout": ["copy", "1", "4", "9", "12"],
+    "exit": 0
+  }
+}
