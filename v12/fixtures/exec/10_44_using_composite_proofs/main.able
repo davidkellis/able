@@ -1,0 +1,68 @@
+package main
+
+import able.kernel.{Ordering, Less, Equal, Greater, Hasher}
+
+struct Point { x: i64, y: i64 }
+derive Eq, Hash, Ord for Point
+
+ByX = impl Ord for Point {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
+  fn cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
+}
+EqX = impl Eq for Point {
+  fn eq(self: Self, other: Self) -> bool { self.x == other.x }
+}
+HashX = impl Hash for Point {
+  fn hash(self: Self, hasher: Hasher) -> void { self.x.hash(hasher) }
+}
+
+struct Pair A B { first: A, second: B }
+derive Eq, Hash, Ord for Pair A B
+
+struct Wrap A { inner: A }
+impl Ord for Wrap A where A: Ord {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.inner.cmp(other.inner) }
+  fn cmp(self: Self, other: Self) -> Ordering {
+    if self.inner < other.inner { Less } elsif other.inner < self.inner { Greater } else { Equal }
+  }
+}
+
+fn before<T: Ord>(a: T, b: T) -> bool { a < b }
+
+fn both<T: Ord, U: Ord>(a: T, b: T, c: U, d: U) -> void {
+  print(a < b)
+  print(c < d)
+}
+
+fn concrete<T: Ord>(a: T, b: T, c: Pair Point Point, d: Pair Point Point) -> void {
+  print(a < b)
+  print(c < d)
+}
+
+fn same<T: Eq + Hash>(a: T, b: T) -> bool { a == b }
+
+fn main() -> void {
+  zero := Point { x: 0, y: 0 }
+  p := Pair { first: Point { x: 1, y: 9 }, second: zero }
+  r := Pair { first: Point { x: 1, y: 1 }, second: zero }
+  print(before(r, p))
+  print(before(r, p) using ByX)
+  print(before(r, p))
+  outer_r := Pair { first: r, second: 1 }
+  outer_p := Pair { first: p, second: 0 }
+  print(before(outer_r, outer_p))
+  print(before(outer_r, outer_p) using ByX)
+  low := Wrap { inner: Point { x: 1, y: 2 } }
+  high := Wrap { inner: Point { x: 1, y: 5 } }
+  print(before(low, high))
+  print(before(low, high) using ByX)
+  both(Point { x: 1, y: 1 }, Point { x: 1, y: 9 }, r, p)
+  both(Point { x: 1, y: 1 }, Point { x: 1, y: 9 }, r, p) using ByX
+  concrete(Point { x: 1, y: 1 }, Point { x: 1, y: 9 }, r, p) using ByX
+  print(same(r, p))
+  print(same(r, p) using EqX, HashX)
+  task := spawn before(r, p) using ByX
+  print(task.value() or { true })
+  saved := before(r) using ByX
+  print(saved(p))
+}

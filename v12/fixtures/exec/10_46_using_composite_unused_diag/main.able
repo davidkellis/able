@@ -1,0 +1,24 @@
+package exec_10_46_using_composite_unused_diag
+
+import able.kernel.{Ordering}
+
+struct Point { x: i64, y: i64 }
+derive Eq, Ord for Point
+
+ByX = impl Ord for Point {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
+  fn cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
+}
+
+struct Pair A B { first: A, second: B }
+impl Ord for Pair A B where A: Ord {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.first.cmp(other.first) }
+  fn cmp(self: Self, other: Self) -> Ordering { self.first.cmp(other.first) }
+}
+
+fn before<T: Ord>(a: T, b: T) -> bool { a < b }
+
+fn main() -> void {
+  zero := Point { x: 0, y: 0 }
+  print(before(Pair { first: 1, second: zero }, Pair { first: 2, second: zero }) using ByX)
+}

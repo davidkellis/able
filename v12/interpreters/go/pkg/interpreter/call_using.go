@@ -93,7 +93,6 @@ func (i *Interpreter) prepareUsingCall(fn *runtime.FunctionValue, decl *ast.Func
 	}
 
 	selected := make([]runtime.ImplementationNamespaceValue, len(call.Using))
-	used := make([]bool, len(selected))
 	for index, name := range call.Using {
 		value, _ := lookupQualifiedValue(env, name.Name)
 		switch impl := value.(type) {
@@ -140,22 +139,14 @@ func (i *Interpreter) prepareUsingCall(fn *runtime.FunctionValue, decl *ast.Func
 		}
 	}
 	bounds = i.addUsingCallBounds(bounds, plan.constraints, methodArgs, fn.Closure)
-	packageName := i.packageNameForEnvironment(env)
+	proofs := &usingProofs{selected: selected, names: call.Using, used: make([]bool, len(selected)), packageName: i.packageNameForEnvironment(env)}
 	for _, bound := range bounds {
-		chosen := -1
-		var implementationArgs map[string]ast.TypeExpression
-		for index, impl := range selected {
-			args, matches := i.matchUsingImplementation(impl, bound.subject, bound.ifaceType)
-			if !matches {
-				continue
-			}
-			if chosen >= 0 {
-				return nil, nil, fmt.Errorf("using implementations %s and %s both match %s: %s", call.Using[chosen].Name, call.Using[index].Name, ast.TypeLabel(bound.subject), ast.TypeLabel(bound.ifaceType))
-			}
-			chosen, implementationArgs = index, args
+		impl, found, err := i.proveUsingObligation(proofs, bound.subject, bound.ifaceType, 0)
+		if err != nil {
+			return nil, nil, err
 		}
-		if chosen < 0 {
-			if err := i.enforceConstraintSpecSubjectForPackage(bound.constraintSpec, bound.subject, packageName); err != nil {
+		if !found {
+			if err := i.enforceConstraintSpecSubjectForPackage(bound.constraintSpec, bound.subject, proofs.packageName); err != nil {
 				return nil, nil, err
 			}
 			continue
@@ -163,21 +154,11 @@ func (i *Interpreter) prepareUsingCall(fn *runtime.FunctionValue, decl *ast.Func
 		if _, declared := bindings[bound.parameter]; bound.parameter == "" || !declared {
 			return nil, nil, fmt.Errorf("using on this bound is not implemented")
 		}
-		impl := selected[chosen]
-		// A named implementation cannot satisfy its own prerequisites.
-		for _, requirement := range i.methodSetConstraintPlan(impl.MethodSet).constraints {
-			subject := substituteTypeParamsWithMap(requirement.subject, implementationArgs)
-			requirement.ifaceType = substituteTypeParamsWithMap(requirement.ifaceType, implementationArgs)
-			if err := i.enforceConstraintSpecSubjectForPackage(requirement, subject, packageName); err != nil {
-				return nil, nil, err
-			}
-		}
-		used[chosen] = true
 		bindings[bound.parameter] = append(bindings[bound.parameter], impl)
 	}
-	for index, matched := range used {
+	for index, matched := range proofs.used {
 		if !matched {
-			return nil, nil, fmt.Errorf("using implementation %s matches no direct bound of this call", call.Using[index].Name)
+			return nil, nil, fmt.Errorf("using implementation %s matches no bound of this call", call.Using[index].Name)
 		}
 	}
 	return &invocation, bindings, nil

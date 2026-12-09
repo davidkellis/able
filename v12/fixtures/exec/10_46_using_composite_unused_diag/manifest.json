@@ -1,0 +1,8 @@
+{
+  "description": "A listed implementation that no direct or nested obligation of the call uses is rejected",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_46_using_composite_unused_diag/main.able:23:88 typechecker: ByX (Ord for Point) matches no bound of this call"
+    ]
+  }
+}

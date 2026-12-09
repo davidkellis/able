@@ -581,6 +581,9 @@ func (vm *bytecodeVM) execCallMember(instr bytecodeInstruction, currentProgram *
 				result, err := vm.interp.callCallableValueWithInjectedReceiver(method, receiver, args, vm.env, callNode, true)
 				return vm.finishCompletedCall(result, err, callNode, nil)
 			}
+			if newProg, handled, err := vm.execSelectedInterfaceCall(callNode, receiver, instr.name, receiverIndex, argBase); handled {
+				return newProg, err
+			}
 		}
 	}
 	if interfaceValue, ok := receiver.(*runtime.InterfaceValue); ok && vm.interp.interfaceMethodReturnsSelf(interfaceValue, instr.name) {

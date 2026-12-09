@@ -285,6 +285,14 @@ func (i *Interpreter) collectImplCandidates(info typeInfo, interfaceFilter strin
 }
 
 func (i *Interpreter) collectImplCandidatesForPackage(info typeInfo, interfaceFilter string, methodFilter string, ifaceArgs []ast.TypeExpression, packageName string) ([]implCandidate, error) {
+	return i.collectImplCandidatesWith(info, interfaceFilter, methodFilter, ifaceArgs, packageName, nil)
+}
+
+// implConstraintCheck proves a candidate's own constraints; nil uses the
+// implicit implementations of the package.
+type implConstraintCheck func(entry *implEntry, constraints []constraintSpec, bindings map[string]ast.TypeExpression) error
+
+func (i *Interpreter) collectImplCandidatesWith(info typeInfo, interfaceFilter string, methodFilter string, ifaceArgs []ast.TypeExpression, packageName string, check implConstraintCheck) ([]implCandidate, error) {
 	if info.name == "" {
 		return nil, nil
 	}
@@ -321,7 +329,13 @@ func (i *Interpreter) collectImplCandidatesForPackage(info typeInfo, interfaceFi
 		}
 		constraints := collectConstraintSpecs(entry.genericParams, entry.whereClause)
 		if len(constraints) > 0 {
-			if err := i.enforceConstraintSpecsForPackage(constraints, bindings, packageName); err != nil {
+			var err error
+			if check != nil {
+				err = check(entry, constraints, bindings)
+			} else {
+				err = i.enforceConstraintSpecsForPackage(constraints, bindings, packageName)
+			}
+			if err != nil {
 				if constraintErr == nil {
 					constraintErr = err
 				}

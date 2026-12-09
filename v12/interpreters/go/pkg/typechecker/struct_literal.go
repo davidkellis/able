@@ -303,7 +303,14 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral) 
 			Fields:     fields,
 			Positional: positional,
 		}
-		diags = append(diags, c.inferStructArguments(structInfo, nil, inferred, subst, expr, -1)...)
+		// The declaration's own parameters stay open so the fields bind them.
+		params := make([]Type, len(structInfo.TypeParams))
+		for i, param := range structInfo.TypeParams {
+			if param.Name != "" {
+				params[i] = TypeParameterType{ParameterName: param.Name}
+			}
+		}
+		diags = append(diags, c.inferStructArguments(structInfo, params, inferred, subst, expr, -1)...)
 		typeArgs = make([]Type, len(structInfo.TypeParams))
 		for i, param := range structInfo.TypeParams {
 			if param.Name == "" {

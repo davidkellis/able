@@ -1,0 +1,8 @@
+{
+  "description": "A composite proof that needs both Eq and Hash for a nested type rejects a selection of only one of them",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_45_using_composite_hash_pair_diag/main.able:17:9 typechecker: using must select both Eq and Hash for Point"
+    ]
+  }
+}

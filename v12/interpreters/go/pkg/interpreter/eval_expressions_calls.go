@@ -127,6 +127,19 @@ func (i *Interpreter) evaluateFunctionCall(call *ast.FunctionCall, env *runtime.
 			return runtime.NilValue{}, nil
 		}
 		if ident, ok := member.Member.(*ast.Identifier); ok && ident != nil {
+			if method, err := i.selectedInterfaceCallMethod(call, target, ident.Name, env); err != nil {
+				return nil, err
+			} else if method != nil {
+				argValues := make([]runtime.Value, 0, len(call.Arguments))
+				for _, argExpr := range call.Arguments {
+					val, err := i.evaluateExpression(argExpr, env)
+					if err != nil {
+						return nil, err
+					}
+					argValues = append(argValues, val)
+				}
+				return i.callCallableValue(method, argValues, env, call)
+			}
 			receiverTypeHint := i.staticReceiverTypeForCall(call, env)
 			if callable, injectedReceiver, hasInjectedReceiver, found, err := i.resolveSelectedCallMemberCallable(member, env, target, ident.Name, receiverTypeHint); err != nil {
 				return nil, err

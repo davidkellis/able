@@ -62,6 +62,9 @@ func (vm *bytecodeVM) execCallStaticMember(instr bytecodeInstruction, currentPro
 		traceNode = callNode
 	}
 	statsEnabled := vm.interp != nil && vm.interp.bytecodeStatsEnabled
+	if newProg, handled, err := vm.execSelectedInterfaceCall(callNode, receiver, instr.name, receiverIndex, argBase); handled {
+		return newProg, err
+	}
 
 	if _, ok := bytecodeStaticMemberReceiverIdentityForValue(receiver); ok {
 		if cached, ok := vm.lookupCachedStaticMemberCall(currentProgram, vm.ip, instr.name, instr.argCount, receiver); ok {
@@ -77,4 +80,23 @@ func (vm *bytecodeVM) execCallStaticMember(instr bytecodeInstruction, currentPro
 
 	fallback := bytecodeCallMemberInstructionForName(instr.name, instr.argCount, instr.node)
 	return vm.execCallMember(fallback, currentProgram)
+}
+
+// execSelectedInterfaceCall runs `Interface.method(value, ...)` through the
+// implementation selected for the first argument's type parameter.
+func (vm *bytecodeVM) execSelectedInterfaceCall(callNode *ast.FunctionCall, receiver runtime.Value, name string, receiverIndex, argBase int) (*bytecodeProgram, bool, error) {
+	method, err := vm.interp.selectedInterfaceCallMethod(callNode, receiver, name, vm.env)
+	if err == nil && method == nil {
+		return nil, false, nil
+	}
+	if err != nil {
+		newProg, err := vm.finishCompletedCall(nil, err, callNode, nil)
+		return newProg, true, err
+	}
+	args := vm.prepareMaterializedCallArgs(vm.stackValuesFrom(argBase), true, bytecodeMaterializationRequiredDynamic, bytecodeMaterializationReasonInterfaceUnion)
+	vm.markBytecodeArrayOwnershipValuesEscaped(args, bytecodeArrayOwnershipEscapeUnknownCall)
+	vm.truncateStack(receiverIndex)
+	result, err := vm.interp.callCallableValue(method, args, vm.env, callNode)
+	newProg, err := vm.finishCompletedCall(result, err, callNode, nil)
+	return newProg, true, err
 }

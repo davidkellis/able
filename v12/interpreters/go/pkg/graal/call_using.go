@@ -8,9 +8,40 @@ import (
 )
 
 type callUsingSelection struct {
-	name *ast.Identifier
-	impl *namedImplementation
-	used bool
+	name  *ast.Identifier
+	impl  *namedImplementation
+	used  bool
+	pairs *callUsingPairs // shared by one call's selections
+}
+
+// callUsingPairs records, per subject type, which of Eq and Hash the call's
+// obligations need and which a listed implementation supplies.
+type callUsingPairs struct {
+	order    []string
+	subjects map[string]valType
+	needed   map[string]uint8
+	selected map[string]uint8
+}
+
+func (pairs *callUsingPairs) note(subject valType, class string, selected bool) {
+	var bit uint8
+	switch class {
+	case "Eq":
+		bit = 1
+	case "Hash":
+		bit = 2
+	default:
+		return
+	}
+	key := typeKey(subject)
+	if _, known := pairs.subjects[key]; !known {
+		pairs.order = append(pairs.order, key)
+		pairs.subjects[key] = subject
+	}
+	pairs.needed[key] |= bit
+	if selected {
+		pairs.selected[key] |= bit
+	}
 }
 
 func (g *gen) isUsingFunction(callee ast.Expression) bool {
@@ -67,7 +98,16 @@ func bindCallDictionaries(tmpl *fnSig, explicit []ast.TypeExpression, argTypes [
 func checkUnusedCallUsing(selections []callUsingSelection) error {
 	for _, selection := range selections {
 		if !selection.used {
-			return fmt.Errorf("%s matches no direct bound of this call", selection.name.Name)
+			return fmt.Errorf("%s matches no bound of this call", selection.name.Name)
+		}
+	}
+	if len(selections) == 0 || selections[0].pairs == nil {
+		return nil
+	}
+	pairs := selections[0].pairs
+	for _, key := range pairs.order {
+		if selected := pairs.selected[key]; pairs.needed[key] == 3 && selected != 0 && selected != 3 {
+			return fmt.Errorf("using must select both Eq and Hash for %s", pairs.subjects[key])
 		}
 	}
 	return nil
@@ -91,6 +131,10 @@ func (g *gen) resolveCallUsing(call *ast.FunctionCall) ([]callUsingSelection, er
 		}
 		selections = append(selections, callUsingSelection{name: name, impl: impl})
 	}
+	pairs := &callUsingPairs{subjects: map[string]valType{}, needed: map[string]uint8{}, selected: map[string]uint8{}}
+	for index := range selections {
+		selections[index].pairs = pairs
+	}
 	return selections, nil
 }
 
@@ -98,11 +142,22 @@ func bindCallUsing(value valType, classes []string, structs map[string]*structLa
 	if len(selections) == 0 {
 		return bindConstraintDictionaries(value, classes, structs, ifaces)
 	}
-	if err := ensureInterfaceImpls(value, structs); err != nil {
+	value, _, err := selectCallUsing(value, classes, structs, ifaces, selections, 0)
+	if err != nil {
 		return valType{}, err
 	}
+	return bindConstraintDictionaries(value, classes, structs, ifaces)
+}
+
+// selectCallUsing attaches the listed implementations that prove value's
+// classes, directly or through the obligations of the implementation that
+// proves them. used reports whether any listed implementation applied.
+func selectCallUsing(value valType, classes []string, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, selections []callUsingSelection, depth int) (valType, bool, error) {
+	if err := ensureInterfaceImpls(value, structs); err != nil {
+		return valType{}, false, err
+	}
 	incoming := value
-	var seenEq, seenHash, choseEq, choseHash bool
+	var used bool
 	for _, class := range classes {
 		iface := interfaceLayoutForClass(ifaces, class)
 		if iface == nil {
@@ -114,7 +169,7 @@ func bindCallUsing(value valType, classes []string, structs map[string]*structLa
 			selection := &selections[index]
 			evidence := namedPrerequisiteEvidence(selection.impl, incoming)
 			if err := ensureNamedImplementation(selection.impl, evidence, structs); err != nil {
-				return valType{}, err
+				return valType{}, false, err
 			}
 			for _, dictionary := range selection.impl.dictionaries {
 				if !interfaceProvides(dictionary, class) || !unionTargetContains(implementationTarget(dictionary), evidence) ||
@@ -122,26 +177,24 @@ func bindCallUsing(value valType, classes []string, structs map[string]*structLa
 					continue
 				}
 				if chosen != nil {
-					return valType{}, fmt.Errorf("%s and %s both match %s for %s", name, selection.name.Name, iface.name, value)
+					return valType{}, false, fmt.Errorf("%s and %s both match %s for %s", name, selection.name.Name, iface.name, value)
 				}
 				chosen, name = dictionary, selection.name.Name
 				selection.used = true
 			}
 		}
 		if chosen != nil {
-			value = withSelectedCallDictionary(value, chosen, class)
+			value, used = withSelectedCallDictionary(value, chosen, class), true
+		} else if composed, ok, err := composeCallUsing(value, iface, selections, depth); err != nil {
+			return valType{}, false, err
+		} else if ok {
+			value, used = composed, true
 		}
-		switch iface.name {
-		case "Eq":
-			seenEq, choseEq = true, choseEq || chosen != nil
-		case "Hash":
-			seenHash, choseHash = true, choseHash || chosen != nil
+		if pairs := selections[0].pairs; pairs != nil {
+			pairs.note(incoming, iface.name, chosen != nil)
 		}
 	}
-	if seenEq && seenHash && choseEq != choseHash {
-		return valType{}, fmt.Errorf("using must select both Eq and Hash for %s", value)
-	}
-	return bindConstraintDictionaries(value, classes, structs, ifaces)
+	return value, used, nil
 }
 
 func withSelectedCallDictionary(value valType, chosen *ifaceLayout, class string) valType {

@@ -1,0 +1,7 @@
+{
+  "description": "A per-call selection supplies the obligations of the implementations that prove the call's bounds, at any depth and with ordinary dispatch elsewhere",
+  "expect": {
+    "stdout": ["true", "false", "true", "true", "false", "true", "false", "true", "true", "false", "false", "false", "true", "false", "true", "false", "false"],
+    "exit": 0
+  }
+}
