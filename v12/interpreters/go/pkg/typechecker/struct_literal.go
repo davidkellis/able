@@ -227,14 +227,14 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 			} else if idx < len(structInfo.Positional) {
 				hint = structInfo.Positional[idx]
 			}
+			contextual := false
 			if hint != nil && len(structSubst) > 0 {
 				hint = substituteType(hint, structSubst)
 			} else if hint != nil && contextSubst != nil {
 				hint = substituteType(hint, contextSubst)
-			} else if hint != nil && typeHasTypeParameter(hint) {
-				hint = nil
+				contextual = true
 			}
-			if hint != nil && containsUnknownType(hint) {
+			if hint != nil && (containsUnknownType(hint) || !contextual && typeHasTypeParameter(hint)) {
 				hint = nil
 			}
 		}
