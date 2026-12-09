@@ -369,12 +369,21 @@ func (c *Checker) typedPatternMissesOpenAnnotation(typed *ast.TypedPattern, subj
 	if !known {
 		return false
 	}
+	open := false
 	for _, component := range components {
-		if openPatternComponent(component) {
-			return true
+		if !openPatternComponent(component) {
+			continue
 		}
+		iface, args, isInterface := interfaceFromType(normalizeSpecialType(unwrapPatternCoverageAlias(component)))
+		if !isInterface {
+			return false // a type parameter or unknown member makes no claim
+		}
+		if implemented, _ := c.typeImplementsInterface(subject, iface, args); implemented || c.mayImplementInterface(subject, iface.InterfaceName) {
+			return false // the value may upcast to that interface
+		}
+		open = true
 	}
-	return false
+	return open
 }
 
 // arrayLiteralElementMisfits reports an array literal with an element that
@@ -402,4 +411,34 @@ func (c *Checker) arrayLiteralElementMisfits(value, annotation Type) bool {
 		}
 	}
 	return false
+}
+
+// mayImplementInterface reports any implementation of the named interface
+// whose target could be the subject's type, whatever its arguments.
+func (c *Checker) mayImplementInterface(subject Type, name string) bool {
+	head := typeHeadName(subject)
+	for _, spec := range c.implementations {
+		if spec.InterfaceName != name {
+			continue
+		}
+		target := normalizeSpecialType(spec.Target)
+		if isTypeParameter(target) || head == "" || typeHeadName(target) == head {
+			return true
+		}
+	}
+	return false
+}
+
+func typeHeadName(t Type) string {
+	t = normalizeSpecialType(t)
+	if t == nil || isUnknownType(t) {
+		return ""
+	}
+	if name, ok := structName(t); ok {
+		return name
+	}
+	if applied, ok := t.(AppliedType); ok {
+		return typeHeadName(applied.Base)
+	}
+	return typeName(t)
 }
