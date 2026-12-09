@@ -380,13 +380,15 @@ operation set; see the style guide's "Where the operations live"). Open:
   Gaps: nested arrays of structs, map `==` in a package that does not name
   HashMap, and `T: Eq` with `T = Array X` or a HashMap in Graal generic code.
   Open: stdlib List, Vector, Deque, HashSet, TreeMap/TreeSet and the
-  persistent collections need `Eq`/`Hash` when their elements do. Blocked on
-  Graal: adding a constrained impl (`impl Eq for List T where T: Eq`) to a
-  collection that also has `Enumerable` makes Graal build a second,
-  dictionary-specialized Iterable layout: selection reports an ambiguity
-  between two layouts of the same `Enumerable` impl, and merging them (tried,
-  reverted: it broke generic method specialization) exposes a failed
-  ListIterator -> Iterator upcast in that layout's `iterator()`. The Go
+  persistent collections need `Eq`/`Hash` when their elements do. The Graal
+  blocker is fixed (2026-12-09): a value carrying both an Eq and a PartialEq
+  dictionary failed the evidence check for a layout that needs only the
+  PartialEq one, so an Enumerable collection with a constrained Eq impl
+  reported an Iterable ambiguity and then a failed iterator upcast (fixture
+  14_03_enumerable_collection_equality). Also open on Graal: `Enumerable.map`
+  on a user collection declared in the main package reports that it does not
+  implement Default (the stdlib List works; probe
+  /var/tmp/able-work/claude/probes/usermap). The Go
   runtimes handle such impls. Also: the Go runtime checks impl constraints
   by method name (so `Array f64` matches the `Eq` impl; the identity shortcut
   guards against it); `derive` now expands into ordinary implementations in
@@ -398,8 +400,23 @@ operation set; see the style guide's "Where the operations live"). Open:
   their target covers (a type parameter's own bound wins over a concrete
   designation in a generic body); and values that keep the implementations
   chosen when built (HashMap/HashSet keep Hash and Eq; TreeSet, TreeMap and
-  Heap carry their Ord bound). Open: Graal raises IllegalStateException when
-  a value keeps a choice that no compiled specialization covers. Graal's
+  Heap carry their Ord bound). Open:
+  - Graal: a value whose kept implementation was chosen in another artifact
+    (built in a `dyn.def` package and used by compiled code, or the reverse)
+    fails loudly when the receiving artifact never compiled that method for
+    it ("no compiled version for the implementations this value keeps").
+    Same-key specializations already dispatch across artifacts, and keys do
+    not collide across redefinition. Fix: on a route miss, cold-compile the
+    method for the value's choice in the artifact that built the value
+    (extending the DynGenerics producer-owned specialization from functions
+    to methods), cache it per route, and keep the reference-compare fast path.
+    Probes: /var/tmp/able-work/claude/probes/dyncap{1,3}.
+  - Go interpreters: dynamic definitions are not typechecked, so
+    type-directed rules (a `using` clause, operators through a type
+    parameter's bound, designations) are unavailable there; a `using` call in
+    dynamic code reports an error. Graal compiles dynamic code with types and
+    applies them. Fix: typecheck dynamic definitions for inference facts.
+  Graal's
   HashMap key bridge still lacks structural union equality when a union key
   supplies its own `Hash`.
 - Go runtimes: an impl method whose declared return type nests the impl's

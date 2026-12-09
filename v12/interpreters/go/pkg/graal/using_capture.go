@@ -523,7 +523,7 @@ func emitCaptureRouteMethods(pool *constPool, methods *[]methodInfo) error {
 		}
 		a.newObject("java/lang/IllegalStateException")
 		a.dup()
-		a.ldcString("no specialization for the implementations this value keeps")
+		a.ldcString("this method has no compiled version for the implementations this value keeps (§10.3.6)")
 		a.invoke(0xb7, "java/lang/IllegalStateException", "<init>", "(Ljava/lang/String;)V", false)
 		a.athrow()
 		method, err := a.finish(0x0009, captureRouteName(route.sig), route.sig.desc)
