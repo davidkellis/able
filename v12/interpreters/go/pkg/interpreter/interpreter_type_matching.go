@@ -381,7 +381,7 @@ func (i *Interpreter) matchesType(typeExpr ast.TypeExpression, value runtime.Val
 				if _, ok := arg.(*ast.WildcardTypeExpression); ok {
 					continue
 				}
-				if !typeExpressionsEqual(arg, actual) {
+				if !typeArgumentAccepts(arg, actual) {
 					return false
 				}
 			}
@@ -858,4 +858,27 @@ func unqualifiedTypeName(name string) string {
 		return name[dot+1:]
 	}
 	return name
+}
+
+// typeArgumentAccepts compares a wanted type argument with a value's, where
+// a nested wildcard stands for an argument the value has not fixed yet, as
+// in a map literal holding an empty generic collection.
+func typeArgumentAccepts(want, got ast.TypeExpression) bool {
+	if _, ok := got.(*ast.WildcardTypeExpression); ok {
+		return true
+	}
+	if _, ok := want.(*ast.WildcardTypeExpression); ok {
+		return true
+	}
+	wantGeneric, ok := want.(*ast.GenericTypeExpression)
+	gotGeneric, ok2 := got.(*ast.GenericTypeExpression)
+	if !ok || !ok2 || len(wantGeneric.Arguments) != len(gotGeneric.Arguments) || !typeExpressionsEqual(wantGeneric.Base, gotGeneric.Base) {
+		return typeExpressionsEqual(want, got)
+	}
+	for idx := range wantGeneric.Arguments {
+		if !typeArgumentAccepts(wantGeneric.Arguments[idx], gotGeneric.Arguments[idx]) {
+			return false
+		}
+	}
+	return true
 }
