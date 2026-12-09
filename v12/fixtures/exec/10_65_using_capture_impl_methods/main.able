@@ -1,0 +1,68 @@
+package main
+
+import able.kernel.{Ordering}
+
+Desc = impl<T> Ord for T where T: Ord {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+}
+
+struct SortedBag T where T: Ord { items: Array T }
+
+methods SortedBag T {
+  fn new() -> SortedBag T { SortedBag { items: [] } }
+  fn add(self: Self, value: T) -> void { self.items.push(value) }
+}
+
+impl Display for SortedBag T where T: Display {
+  fn to_string(self: Self) -> String {
+    for candidate in self.items {
+      smallest := true
+      for other in self.items {
+        if other < candidate { smallest = false }
+      }
+      if smallest { return `${candidate}` }
+    }
+    "empty"
+  }
+}
+
+interface Ranked {
+  fn top(self: Self) -> String
+  fn headline(self: Self) -> String { `top=${self.top()}` }
+}
+
+impl Ranked for SortedBag T where T: Display {
+  fn top(self: Self) -> String {
+    for candidate in self.items {
+      beaten := false
+      for other in self.items {
+        if candidate < other { beaten = true }
+      }
+      if !beaten { return `${candidate}` }
+    }
+    "none"
+  }
+}
+
+fn make_down() -> SortedBag i32 {
+  bag: SortedBag i32 := SortedBag.new() using Desc
+  bag
+}
+
+fn show(bag: SortedBag i32) -> String { bag.to_string() }
+
+fn main() -> void {
+  down := make_down()
+  up: SortedBag i32 := SortedBag.new()
+  for value in [3, 9, 1] {
+    down.add(value)
+    up.add(value)
+  }
+  print(show(down))
+  print(show(up))
+  print(down.to_string())
+  print(down.top())
+  print(down.headline())
+  print(up.headline())
+}

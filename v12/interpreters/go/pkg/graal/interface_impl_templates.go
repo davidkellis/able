@@ -296,6 +296,9 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 			fn.home = template.home
 		}
 	}
+	if contractKey == "" {
+		noteImplCaptureRoutes(template, previous, value, target, want, dictionary, fns)
+	}
 	blanketPending = append(blanketPending, fns...)
 	// The receiver specialization may be discovered after a generic slot was
 	// already demanded elsewhere. Materialize those slots for this dictionary.

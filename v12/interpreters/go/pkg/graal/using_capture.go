@@ -30,6 +30,15 @@ type captureRoute struct {
 	key     string
 	targets map[string]*fnSig
 	emitted bool
+	// impl is set for a method of an `impl I for S T` materialization.
+	impl *implCaptureRoute
+}
+
+type implCaptureRoute struct {
+	template *interfaceImplTemplate
+	scope    typeScope // the scope that first materialized the implementation
+	value    valType
+	want     *ifaceLayout
 }
 
 var captureBoundCache map[string]map[string][]string
@@ -40,6 +49,8 @@ func resetCaptureState() {
 	captureBoundCache = map[string]map[string][]string{}
 	captureCombos = map[string][]captureCombo{}
 	captureRoutes = nil
+	implCaptureFns = nil
+	pendingImplRoutes = nil
 }
 
 func captureTemplateScope(tmpl *structTemplate) (map[string]*structLayout, map[string]*ifaceLayout) {
@@ -58,19 +69,22 @@ func layoutCaptureBounds(layout *structLayout) map[string][]string {
 	if bounds, ok := captureBoundCache[layout.className]; ok {
 		return bounds
 	}
-	captureBoundCache[layout.className] = nil
 	tmpl := layout.template
 	args := make([]valType, len(tmpl.typeParams))
 	for i, name := range tmpl.typeParams {
 		typ, ok := layout.subst[name]
 		if !ok {
-			return nil
+			return nil // not specialized yet
 		}
 		args[i] = typ
 	}
 	structs, ifaces := captureTemplateScope(tmpl)
 	constraints, err := declarationConstraints(tmpl.home, tmpl.typeParams, tmpl.paramNodes, tmpl.where, args, structs, ifaces)
-	if err != nil || len(constraints) == 0 {
+	if err != nil {
+		return nil // a bound not lowered yet; ask again later
+	}
+	if len(constraints) == 0 {
+		captureBoundCache[layout.className] = nil
 		return nil
 	}
 	for name, classes := range constraints {
@@ -294,6 +308,90 @@ func noteCaptureRoute(sig *fnSig, m *methodTarget, binding *methodCallBinding, b
 	captureRoutes = append(captureRoutes, route)
 }
 
+var implCaptureFns map[*ifaceLayout][]*fnSig
+
+// noteImplCaptureRoutes gives the methods of an implementation materialized
+// for a bounded struct the same entry check as its inherent methods: a
+// method called on a value uses the value's choice for the struct's bounds.
+func noteImplCaptureRoutes(template *interfaceImplTemplate, scope typeScope, value, target valType, want *ifaceLayout, dictionary *ifaceLayout, fns []*fnSig) {
+	if implCaptureFns == nil {
+		implCaptureFns = map[*ifaceLayout][]*fnSig{}
+		pendingImplRoutes = map[*fnSig]*pendingImplRoute{}
+	}
+	implCaptureFns[dictionary] = fns
+	if target.kind != kindStruct {
+		return
+	}
+	for _, sig := range fns {
+		if sig.captureRoute == nil && len(sig.params) > 0 && len(sig.captureNames) == 0 &&
+			sig.params[0].kind == kindStruct && sig.params[0].class == target.class {
+			pendingImplRoutes[sig] = &pendingImplRoute{target: target, impl: &implCaptureRoute{template: template, scope: scope, value: value, want: want}}
+		}
+	}
+}
+
+type pendingImplRoute struct {
+	target valType
+	impl   *implCaptureRoute
+}
+
+var pendingImplRoutes map[*fnSig]*pendingImplRoute
+
+// resolveImplCaptureRoute routes an implementation method once its struct's
+// bounds can be read: they may not be lowered when the impl materializes.
+func resolveImplCaptureRoute(sig *fnSig) {
+	pending := pendingImplRoutes[sig]
+	if pending == nil {
+		return
+	}
+	delete(pendingImplRoutes, sig)
+	layout := layoutByClassName(nil, pending.target.class)
+	if layoutCaptureBounds(layout) == nil {
+		return
+	}
+	args := structArguments(pending.target, layout)
+	for _, arg := range args {
+		if arg.kind == kindInterface || arg.kind == kindDyn {
+			return
+		}
+	}
+	key, _, ok := captureKey(layout, args, nil)
+	if !ok {
+		key = "impls:?"
+	}
+	route := &captureRoute{sig: sig, layout: layout.className, key: key, targets: map[string]*fnSig{key: sig}, impl: pending.impl}
+	sig.captureRoute = route
+	captureRoutes = append(captureRoutes, route)
+}
+
+func (route *implCaptureRoute) specialize(sig *fnSig, combo captureCombo) (*fnSig, error) {
+	value := route.value
+	value.arguments = combo.args
+	requestKey := "capture:" + typeKey(value) + dictionarySpecKey(value) + ":" + combo.key
+	previous := currentTypes()
+	defer previous.activate()
+	route.scope.activate()
+	if _, err := route.template.apply(value, requestKey, route.want); err != nil {
+		return nil, err
+	}
+	dictionary := route.template.selections[requestKey]
+	if dictionary == nil {
+		return nil, nil
+	}
+	for _, candidate := range implCaptureFns[dictionary] {
+		if candidate.fn == sig.fn && candidate.desc == sig.desc {
+			return candidate, nil
+		}
+	}
+	for _, candidate := range implCaptureFns[dictionary] {
+		if candidate.fn != nil && sig.fn != nil && candidate.fn.ID != nil && sig.fn.ID != nil &&
+			candidate.fn.ID.Name == sig.fn.ID.Name && candidate.desc == sig.desc {
+			return candidate, nil
+		}
+	}
+	return nil, nil
+}
+
 func captureRouteName(sig *fnSig) string {
 	return sig.jvm + "$route"
 }
@@ -301,6 +399,7 @@ func captureRouteName(sig *fnSig) string {
 // emitCaptureCheck sends a receiver whose stored choice differs from this
 // specialization's to the specialization for its own choice.
 func (g *gen) emitCaptureCheck() {
+	resolveImplCaptureRoute(g.fn)
 	route := g.fn.captureRoute
 	if route == nil {
 		return
@@ -344,16 +443,20 @@ func specializeCaptureRoutes(base *gen, emit func() error) error {
 				progress = true
 			}
 		}
+		routes := len(captureRoutes)
 		if err := emit(); err != nil {
 			return err
 		}
-		if !progress {
+		if !progress && len(captureRoutes) == routes {
 			return nil
 		}
 	}
 }
 
 func (route *captureRoute) specialize(base *gen, combo captureCombo) (*fnSig, error) {
+	if route.impl != nil {
+		return route.impl.specialize(route.sig, combo)
+	}
 	binding := *route.binding
 	binding.owner = copyEnv(binding.owner)
 	binding.bound = copyEnv(binding.bound)

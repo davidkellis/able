@@ -1,0 +1,7 @@
+{
+  "description": "Methods of an implementation for a bounded struct, and interface default methods reached through it, use the implementations the value stored for the struct's bounds, not the caller's",
+  "expect": {
+    "stdout": ["9", "1", "9", "1", "top=1", "top=9"],
+    "exit": 0
+  }
+}
