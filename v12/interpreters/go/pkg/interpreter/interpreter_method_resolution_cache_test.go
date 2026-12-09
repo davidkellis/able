@@ -880,7 +880,7 @@ func TestResolveMethodFromPool_ImplContextTargetMatchCache(t *testing.T) {
 		Closure: env,
 	}
 	ctx := &implMethodContext{
-		implName:      "CacheImpl",
+		implName:      "",
 		interfaceName: "CacheIface",
 		target:        target,
 		methods:       map[string]runtime.Value{"probe": method},
@@ -935,7 +935,7 @@ func TestResolveMethodFromPool_ImplContextOpenGenericTargetSkipsReceiverTypeInfe
 		Closure: env,
 	}
 	ctx := &implMethodContext{
-		implName:      "CacheImpl",
+		implName:      "",
 		interfaceName: "CacheIface",
 		target:        target,
 		methods:       map[string]runtime.Value{"probe": method},

@@ -617,7 +617,10 @@ func (i *Interpreter) resolveMethodCallableFromPoolIn(env *runtime.Environment, 
 				}
 			}
 		}
-		if !implCtx.defaultBody && !implCtx.requiresImplicitSelf {
+		// A named implementation is never implicit, in its own body too
+		// (§10.3.5, no self-use): its receiver's methods resolve as anywhere
+		// else, unless a designation in effect selects it.
+		if !implCtx.defaultBody && !implCtx.requiresImplicitSelf && implCtx.implName == "" {
 			if callable, found, err := fromImpl(); err != nil || found {
 				return callable, found, err
 			}
