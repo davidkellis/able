@@ -390,14 +390,18 @@ operation set; see the style guide's "Where the operations live"). Open:
   runtimes handle such impls. Also: the Go runtime checks impl constraints
   by method name (so `Array f64` matches the `Eq` impl; the identity shortcut
   guards against it); `derive` now expands into ordinary implementations in
-  both Go interpreters and Graal (§10.2.6, `v12/design/derive.md`). The
-  `using` clause now dispatches through direct generic function bounds in
-  both Go interpreters and Graal, including overloads, partial applications
-  and forwarding to another generic function. Complete method and static call
-  selections, composite proofs, lexical designations and value capture
-  (§10.3.5–10.3.6, `v12/design/impl-selection.md`). Graal's HashMap key bridge
-  still lacks structural union
-  equality when a union key supplies its own `Hash`.
+  both Go interpreters and Graal (§10.2.6, `v12/design/derive.md`). `using`
+  is implemented in the checker, both Go interpreters and Graal
+  (§10.3.5–10.3.6, `v12/design/impl-selection.md`): per-call selection for
+  generic functions, methods, static factories, composite proofs and partial
+  applications; lexical `using` statements, which act only for the types
+  their target covers (a type parameter's own bound wins over a concrete
+  designation in a generic body); and values that keep the implementations
+  chosen when built (HashMap/HashSet keep Hash and Eq; TreeSet, TreeMap and
+  Heap carry their Ord bound). Open: Graal raises IllegalStateException when
+  a value keeps a choice that no compiled specialization covers. Graal's
+  HashMap key bridge still lacks structural union equality when a union key
+  supplies its own `Hash`.
 - Go runtimes: an impl method whose declared return type nests the impl's
   type parameters (`-> (Iterator (MapEntry K V))`) fails the return upcast
   ("does not implement interface Iterator"); TreeMap derives its iterator from

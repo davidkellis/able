@@ -1,3 +1,20 @@
+## 2026-12-09 — `using` complete
+
+All of §10.3.5–10.3.6 now runs in the checker, both Go interpreters and
+Graal. Generic static factories accept a `using` clause. Lexical `using`
+statements cover a region; inside a generic body a type parameter's bound
+is not replaced by a designation for a concrete type, and a designation
+acts only for the types its target covers, so a later designation hides an
+earlier one only for those types. Values keep the implementations chosen
+when they were built: HashMap and HashSet store their Hash and Eq, and the
+stdlib moves the Ord bounds onto TreeSet, TreeMap and Heap. Graal compiles
+a specialization per kept choice behind a one-compare guard. Interleaved
+A/B runs on asusrog found no cost: word_frequency 1.003 (95% CI
+0.975–1.034, against an A/A noise of 1.022), binarytrees 1.000,
+k_nucleotide 0.966. The checker now treats a struct literal's type and the
+same struct written as a type as equal, which had broken persistent_map on
+the JVM.
+
 ## 2026-12-05 — Direct call implementation selection
 
 The parser and checker accept `using` clauses and validate direct and
