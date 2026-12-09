@@ -1,0 +1,9 @@
+{
+  "description": "A using designation must name a visible named implementation",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_53_using_scope_names_diag/main.able:10:9 typechecker: ByNothing does not name a visible implementation",
+      "typechecker: v12/fixtures/exec/10_53_using_scope_names_diag/main.able:14:9 typechecker: using requires a named implementation; helper is not one"
+    ]
+  }
+}
