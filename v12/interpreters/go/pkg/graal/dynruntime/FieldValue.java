@@ -79,6 +79,27 @@ public final class FieldValue {
         return new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, outcome, typeOwner);
     }
 
+    // A nominal class names its field views instead of linking them: a view
+    // calls its Program, and a class that links one cannot be shared with a
+    // dynamic package. The view resolves in the class's own loader, once.
+    private static final ClassValue<java.util.concurrent.ConcurrentHashMap<String, ValueView>> namedViews =
+        new ClassValue<>() {
+            protected java.util.concurrent.ConcurrentHashMap<String, ValueView> computeValue(Class<?> owner) {
+                return new java.util.concurrent.ConcurrentHashMap<>();
+            }
+        };
+
+    public FieldValue withNamedView(String name) {
+        ValueView named = namedViews.get(typeOwner).computeIfAbsent(name, key -> {
+            try {
+                return (ValueView) Class.forName(key, true, typeOwner.getClassLoader()).getField("INSTANCE").get(null);
+            } catch (ReflectiveOperationException missing) {
+                throw new IllegalStateException("missing field view " + key, missing);
+            }
+        });
+        return withValueView(named);
+    }
+
     public FieldValue asOutcome() {
         return outcome ? this : new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, true, typeOwner);
     }

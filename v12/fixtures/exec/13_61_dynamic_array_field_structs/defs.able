@@ -1,0 +1,4 @@
+package defs
+
+struct Bag T { items: Array T }
+struct Named { name: String, scores: Array i32 }

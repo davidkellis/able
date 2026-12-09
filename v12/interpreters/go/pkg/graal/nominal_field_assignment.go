@@ -16,7 +16,7 @@ func emitNominalFieldAssignment(pool *constPool, layout *structLayout) (methodIn
 	if layout.template != nil && layout.template.home != nil {
 		home = layout.template.home
 	}
-	base := &gen{subst: layout.subst, preserveRuntimeCodec: runtimeNominalCodec(layout)}
+	base := &gen{subst: layout.subst, preserveRuntimeCodec: runtimeNominalCodec(layout), nominalClassCode: true}
 	if home != nil {
 		home.types.activate()
 		base.file, base.structs, base.ifaces = home.full, home.structs, home.ifaces

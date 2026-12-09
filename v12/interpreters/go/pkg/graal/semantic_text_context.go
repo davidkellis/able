@@ -2,9 +2,9 @@ package graal
 
 func nominalCodecContext(layout *structLayout, a *assembler, firstFree int) *gen {
 	if runtimeNominalCodec(layout) {
-		return &gen{a: a, nextSlot: firstFree, preserveRuntimeCodec: true}
+		return &gen{a: a, nextSlot: firstFree, preserveRuntimeCodec: true, nominalClassCode: true}
 	}
-	base := &gen{a: a, nextSlot: firstFree, totalSlots: firstFree, subst: layout.subst}
+	base := &gen{a: a, nextSlot: firstFree, totalSlots: firstFree, subst: layout.subst, nominalClassCode: true}
 	var home *pkgScope
 	if layout.owner != nil {
 		home = layout.owner.home

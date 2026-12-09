@@ -1,0 +1,7 @@
+{
+  "description": "Structs whose fields are arrays, and stdlib collections, cross between compiled and dynamically defined packages in both directions and keep aliasing",
+  "expect": {
+    "stdout": ["6", "4", "16", "ada:7", "y", "1 2 3", "0"],
+    "exit": 0
+  }
+}

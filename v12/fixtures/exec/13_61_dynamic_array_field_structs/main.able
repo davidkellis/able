@@ -1,0 +1,30 @@
+package main
+
+import arrayfields.defs.{Bag, Named}
+import able.collections.tree_set.{TreeSet}
+import able.collections.list.{List}
+
+fn listed(set: TreeSet i32) -> String {
+  out := ""
+  for value in set { out = if out == "" { `${value}` } else { `${out} ${value}` } }
+  out
+}
+
+fn main() {
+  p := dyn.def_package("arrayfields.use")!
+  p.def("import arrayfields.defs.{Bag, Named}\nimport able.collections.tree_set.{TreeSet}\nimport able.collections.list.{List}\nfn total(b: Bag i32) -> i32 { sum := 0\n for v in b.items { sum = sum + v }\n sum }\nfn grow(b: Bag i32) -> void { b.items.push(10) }\nfn best(n: Named) -> String { `${n.name}:${n.scores[0]!}` }\nfn fresh() -> Bag String { Bag { items: [\"x\", \"y\"] } }\nfn fill(set: TreeSet i32) -> void { for v in [3, 1, 2] { set.add(v) } }\nfn size(l: List i32) -> i32 { l.len() }")!
+  dynimport arrayfields.use.{total, grow, best, fresh, fill, size}
+  bag := Bag { items: [1, 2, 3] }
+  print(total(bag))
+  grow(bag)
+  print(bag.items.len())
+  print(total(bag))
+  print(best(Named { name: "ada", scores: [7, 9] }))
+  made := fresh()
+  print(made.items[1]!)
+  set: TreeSet i32 := TreeSet.new()
+  fill(set)
+  print(listed(set))
+  list: List i32 := List.new()
+  print(size(list))
+}

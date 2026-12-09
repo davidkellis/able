@@ -3,6 +3,7 @@ package graal
 import (
 	"crypto/sha256"
 	"fmt"
+	"strings"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -10,7 +11,8 @@ import (
 // Producer-owned capabilities follow semantic leaves, including fields and
 // nested sums. Static/native storage never acquires these adapters.
 func (g *gen) attachSemanticView(typ valType, sourceFields ...bool) error {
-	fields := len(sourceFields) > 0 && sourceFields[0] && typ.kind == kindStruct && g.layoutByClass(typ.class) != nil
+	standalone := len(sourceFields) > 0 && sourceFields[0]
+	fields := standalone && typ.kind == kindStruct && g.layoutByClass(typ.class) != nil
 	if typ.kind == kindPolyFunc {
 		if plan := genericLambdaPlanForType(typ); describePolymorphicSource(plan) != nil && !plan.template.home.dynamicSource {
 			scopedCallsNeeded = true
@@ -89,6 +91,12 @@ func (g *gen) attachSemanticView(typ valType, sourceFields ...bool) error {
 			return err
 		}
 		lambdaClasses[index].body = body
+	}
+	if g.nominalClassCode && !standalone {
+		// The FieldValue's type owner is this nominal class; its loader holds the view.
+		g.a.ldcString(strings.ReplaceAll(class, "/", "."))
+		g.a.invoke(0xb6, fieldValueClass, "withNamedView", "(Ljava/lang/String;)"+fieldValueType().descriptor(), true)
+		return nil
 	}
 	g.a.getstatic(class, "INSTANCE", "L"+class+";")
 	g.a.invoke(0xb6, fieldValueClass, "withValueView", "(L"+fieldValueClass+"$ValueView;)"+fieldValueType().descriptor(), true)

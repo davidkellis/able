@@ -92,6 +92,7 @@ type gen struct {
 	arrayReserves          *privateArrayReserveState
 	loopRemainders         map[*ast.BinaryExpression]binding
 	preserveRuntimeCodec   bool
+	nominalClassCode       bool // emitting a nominal class's own methods: name field views, do not link them
 	semanticTypeOwner      string
 	dynamicGenericExpected *valType
 	dynamicOutcomeFailure  bool
