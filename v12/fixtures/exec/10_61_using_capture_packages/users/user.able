@@ -1,0 +1,18 @@
+import able.core.interfaces.{Hash, Hasher, Eq}
+
+struct User { name: String, email: String }
+derive Eq, Hash for User
+
+ByEmailEq = impl Eq for User {
+  fn eq(self: Self, other: Self) -> bool { self.email == other.email }
+}
+ByEmailHash = impl Hash for User {
+  fn hash(self: Self, hasher: Hasher) -> void { self.email.hash(hasher) }
+}
+
+ByNameEq = impl Eq for User {
+  fn eq(self: Self, other: Self) -> bool { self.name == other.name }
+}
+ByNameHash = impl Hash for User {
+  fn hash(self: Self, hasher: Hasher) -> void { self.name.hash(hasher) }
+}

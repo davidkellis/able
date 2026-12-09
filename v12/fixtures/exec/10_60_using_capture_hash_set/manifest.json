@@ -1,0 +1,7 @@
+{
+  "description": "A HashSet built with using keeps its Eq and Hash: copies, arguments, returns, fields and clones compare by email, union uses the receiver's, and a set built inside a method uses the receiver's",
+  "expect": {
+    "stdout": ["true", "true", "false", "1", "false", "true", "2", "true", "true", "true", "false", "1", "2", "false", "1"],
+    "exit": 0
+  }
+}

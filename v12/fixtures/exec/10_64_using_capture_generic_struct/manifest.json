@@ -1,0 +1,7 @@
+{
+  "description": "A user struct with a bound keeps the Ord chosen at construction: its methods use it even when called from generic code with another selection, and static calls and literals inside its methods inherit it",
+  "expect": {
+    "stdout": ["12", "1", "true", "false", "3", "3"],
+    "exit": 0
+  }
+}

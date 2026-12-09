@@ -1,0 +1,10 @@
+import able.collections.hash_set.{HashSet}
+import using_capture_packages.users.{User, ByNameEq, ByNameHash}
+
+using ByNameEq, ByNameHash
+
+fn remember(set: HashSet User, user: User) -> bool { set.add(user) }
+
+fn knows(set: HashSet User, user: User) -> bool { set.contains(user) }
+
+fn fresh() -> HashSet User { HashSet.new() }

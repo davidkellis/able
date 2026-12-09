@@ -1,0 +1,7 @@
+{
+  "description": "TreeSet and Heap built with a reversed Ord keep it in later calls, including calls from functions without a selection and union through the receiver",
+  "expect": {
+    "stdout": ["3 2 1", "1 2 3", "3", "true", "3 2 1", "1 2 3", "9", "9 7 5 1", "1 5 7 9"],
+    "exit": 0
+  }
+}

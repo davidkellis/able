@@ -1,0 +1,7 @@
+{
+  "description": "A set or map literal built under a using designation keeps the designated Eq and Hash after leaving the region",
+  "expect": {
+    "stdout": ["true", "false", "true", "false", "false", "2", "thirteen", "2", "fourteen", "2", "true", "false", "true"],
+    "exit": 0
+  }
+}

@@ -1,0 +1,42 @@
+package main
+
+import able.kernel.{Ordering}
+
+Desc = impl<T> Ord for T where T: Ord {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+}
+
+struct Best T where T: Ord { value: T }
+
+methods Best T {
+  fn new(value: T) -> Best T { Best { value } }
+  fn offer(self: Self, value: T) -> void {
+    if value > self.value { self.value = value }
+  }
+  fn prefers(a: T, b: T) -> bool { a > b }
+  fn wins(self: Self, a: T, b: T) -> bool { Best.prefers(a, b) }
+  fn restart(self: Self, value: T) -> Best T { Best { value } }
+}
+
+fn feed<T: Ord>(best: Best T, values: Array T) -> void {
+  for value in values { best.offer(value) }
+}
+
+fn main() -> void {
+  up := Best.new(4)
+  down: Best i32 := Best.new(4) using Desc
+  feed(up, [5, 9, 1])
+  feed(down, [5, 9, 1]) using Desc
+  feed(up, [12]) using Desc
+  print(up.value)
+  print(down.value)
+  print(down.wins(1, 2))
+  print(up.wins(1, 2))
+  again := down.restart(7)
+  again.offer(3)
+  print(again.value)
+  copy := again
+  copy.offer(8)
+  print(again.value)
+}

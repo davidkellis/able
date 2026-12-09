@@ -1,0 +1,55 @@
+package main
+
+import able.collections.hash_set.{HashSet}
+import able.core.interfaces.{Hash, Hasher, Eq}
+
+struct User { name: String, email: String }
+derive Eq, Hash for User
+
+ByEmailEq = impl Eq for User {
+  fn eq(self: Self, other: Self) -> bool { self.email == other.email }
+}
+ByEmailHash = impl Hash for User {
+  fn hash(self: Self, hasher: Hasher) -> void { self.email.hash(hasher) }
+}
+
+struct Holder { set: HashSet User }
+
+fn by_email() -> HashSet User {
+  HashSet.new() using ByEmailEq, ByEmailHash
+}
+
+fn keep(set: HashSet User) -> HashSet User { set }
+
+fn main() -> void {
+  alice := User { name: "Alice", email: "a@x" }
+  alice2 := User { name: "Alice Smith", email: "a@x" }
+
+  emails: HashSet User := HashSet.new() using ByEmailEq, ByEmailHash
+  print(emails.add(alice))
+  print(emails.contains(alice2))
+  print(emails.add(alice2))
+  print(emails.len())
+
+  plain: HashSet User := HashSet.new()
+  plain.add(alice)
+  print(plain.contains(alice2))
+  print(plain.add(alice2))
+  print(plain.len())
+
+  copy := emails
+  print(copy.contains(alice2))
+  returned := keep(by_email())
+  returned.add(alice)
+  print(returned.contains(alice2))
+  holder := Holder { set: emails }
+  print(holder.set.contains(alice2))
+  cloned := emails.clone()
+  print(cloned.add(alice2))
+
+  print(emails.union(plain).len())
+  print(plain.union(emails).len())
+  both := emails.intersection(plain)
+  print(both.add(alice2))
+  print(both.len())
+}

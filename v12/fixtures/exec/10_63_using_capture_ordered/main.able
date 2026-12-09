@@ -1,0 +1,54 @@
+package main
+
+import able.kernel.{Ordering}
+import able.collections.tree_set.{TreeSet}
+import able.collections.heap.{Heap}
+
+Desc = impl<T> Ord for T where T: Ord {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+}
+
+fn fill(set: TreeSet i32) -> void {
+  for value in [3, 1, 2] { set.add(value) }
+}
+
+fn drain(heap: Heap i32) -> String {
+  out := ""
+  while !heap.is_empty() {
+    value := heap.pop() or { 0 }
+    out = if out == "" { `${value}` } else { `${out} ${value}` }
+  }
+  out
+}
+
+fn listed(set: TreeSet i32) -> String {
+  out := ""
+  for value in set {
+    out = if out == "" { `${value}` } else { `${out} ${value}` }
+  }
+  out
+}
+
+fn main() -> void {
+  down: TreeSet i32 := TreeSet.new() using Desc
+  up: TreeSet i32 := TreeSet.new()
+  fill(down)
+  fill(up)
+  print(listed(down))
+  print(listed(up))
+  print(down.first() or { 0 })
+  print(down.contains(2))
+  print(listed(down.union(up)))
+  print(listed(up.union(down)))
+
+  largest: Heap i32 := Heap.new() using Desc
+  smallest: Heap i32 := Heap.new()
+  for value in [5, 9, 1, 7] {
+    largest.push(value)
+    smallest.push(value)
+  }
+  print(largest.peek() or { 0 })
+  print(drain(largest))
+  print(drain(smallest))
+}

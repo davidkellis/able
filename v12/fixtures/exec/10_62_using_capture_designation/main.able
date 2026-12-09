@@ -1,0 +1,53 @@
+package main
+
+import able.collections.hash_set.{HashSet}
+import able.collections.hash_map.{HashMap}
+import able.core.interfaces.{Hash, Hasher, Eq}
+
+Mod10Eq = impl Eq for i32 {
+  fn eq(self: Self, other: Self) -> bool { self % 10 == other % 10 }
+}
+Mod10Hash = impl Hash for i32 {
+  fn hash(self: Self, hasher: Hasher) -> void { hasher.write_i32(self % 10) }
+}
+
+fn last_digits() -> HashSet i32 {
+  using Mod10Eq, Mod10Hash
+  HashSet.new()
+}
+
+fn names() -> HashMap i32 String {
+  using Mod10Eq, Mod10Hash
+  #{ 3: "three", 13: "thirteen", 4: "four" }
+}
+
+fn main() -> void {
+  digits := last_digits()
+  print(digits.add(7))
+  print(digits.add(17))
+  print(digits.contains(27))
+  print(7 == 17)
+
+  plain: HashSet i32 := HashSet.new()
+  plain.add(7)
+  print(plain.contains(17))
+
+  map := names()
+  print(map.len())
+  print(map.get(23) or { "none" })
+  map.set(14, "fourteen")
+  print(map.len())
+  print(map.get(4) or { "none" })
+
+  literal := #{ 3: "three", 13: "thirteen" }
+  print(literal.len())
+
+  built := do {
+    using Mod10Eq, Mod10Hash
+    set: HashSet i32 := HashSet.new()
+    set
+  }
+  print(built.add(1))
+  print(built.add(11))
+  print(built.contains(21))
+}

@@ -1,0 +1,24 @@
+package main
+
+import able.collections.hash_set.{HashSet}
+import using_capture_packages.users.{User, ByEmailEq, ByEmailHash}
+import using_capture_packages.store
+
+fn main() -> void {
+  alice := User { name: "Alice", email: "a@x" }
+  alice2 := User { name: "Alice", email: "alice@y" }
+  carol := User { name: "Carol", email: "a@x" }
+
+  emails: HashSet User := HashSet.new() using ByEmailEq, ByEmailHash
+  print(store.remember(emails, alice))
+  print(store.remember(emails, carol))
+  print(store.knows(emails, alice2))
+
+  names := store.fresh()
+  print(names.add(alice))
+  print(names.add(alice2))
+  print(names.contains(carol))
+
+  print(emails.len())
+  print(names.len())
+}

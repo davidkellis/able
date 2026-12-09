@@ -1,0 +1,7 @@
+{
+  "description": "A set keeps the implementations chosen where it was built when another package with a different designation uses it, and a set built under that package's designation keeps them in the caller",
+  "expect": {
+    "stdout": ["true", "false", "false", "true", "false", "false", "1", "1"],
+    "exit": 0
+  }
+}
