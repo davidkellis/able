@@ -1,0 +1,39 @@
+package main
+
+import able.collections.hash_map.{HashMap}
+import able.collections.hash_set.{HashSet}
+import able.core.interfaces.{Hash, Hasher, Eq}
+
+struct User { name: String, email: String }
+derive Eq, Hash for User
+
+ByEmailEq = impl Eq for User {
+  fn eq(self: Self, other: Self) -> bool { self.email == other.email }
+}
+ByEmailHash = impl Hash for User {
+  fn hash(self: Self, hasher: Hasher) -> void { self.email.hash(hasher) }
+}
+
+struct Holder { set: HashSet User }
+
+fn fill(set: HashSet User) -> i32 {
+  set.add(User { name: "Alice", email: "a@x" })
+  set.add(User { name: "Alice Smith", email: "a@x" })
+  set.len()
+}
+
+fn by_email() -> HashSet User { HashSet.new() using ByEmailEq, ByEmailHash }
+
+fn main() -> void {
+  sets: Array (HashSet User) := [HashSet.new(), HashSet.new() using ByEmailEq, ByEmailHash, HashSet.new()]
+  for s in sets { print(fill(s)) }
+  task := spawn { fill(HashSet.new() using ByEmailEq, ByEmailHash) }
+  print(task.value() or { -1 })
+  print(fill(HashSet.new() using ByEmailEq, ByEmailHash))
+  print(fill(by_email()))
+  holder := Holder { set: HashSet.new() using ByEmailEq, ByEmailHash }
+  print(fill(holder.set))
+  named: HashMap String (HashSet User) := #{"plain": HashSet.new(), "email": HashSet.new() using ByEmailEq, ByEmailHash}
+  print(fill(named["email"] or { err => HashSet.new() }))
+  print(fill(named["plain"] or { err => HashSet.new() }))
+}

@@ -318,6 +318,12 @@ func (g *gen) scanExpr(expr ast.Expression) error {
 	case *ast.MapLiteral:
 		return g.scanMapLiteral(n)
 	case *ast.ArrayLiteral:
+		if g.hinted && g.hint.kind == kindArray && g.hint.elem != nil {
+			// Each element expects the array's element type.
+			saved := g.hint
+			g.hint = *g.hint.elem
+			defer func() { g.hint = saved }()
+		}
 		for _, element := range n.Elements {
 			if err := g.scanExpr(element); err != nil {
 				return err

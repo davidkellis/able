@@ -1,0 +1,7 @@
+{
+  "description": "A generic factory call with using takes its owner type arguments from the expected type in every position: array and map literal elements, arguments, returns, struct fields and spawned calls",
+  "expect": {
+    "stdout": ["2", "1", "2", "1", "1", "1", "1", "1", "2"],
+    "exit": 0
+  }
+}
