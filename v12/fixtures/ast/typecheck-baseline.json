@@ -56,7 +56,7 @@
     "typechecker: v12/fixtures/ast/errors/alias_reexport_method_ambiguity/source.able:8:1 typechecker: ambiguous overload for tag"
   ],
   "errors/ambiguous_impl_generic_concrete": [
-    "typechecker: v12/fixtures/ast/errors/ambiguous_impl_generic_concrete/source.able:41:3 typechecker: ambiguous implementations of Show for Wrapper Unknown: impl Show for Wrapper T"
+    "typechecker: v12/fixtures/ast/errors/ambiguous_impl_generic_concrete/source.able:41:3 typechecker: ambiguous implementations of Show for Wrapper Point: impl Show for Wrapper T"
   ],
   "errors/array_destructure_mismatch": [],
   "errors/array_destructure_short": [],
@@ -99,7 +99,7 @@
     "typechecker: v12/fixtures/ast/errors/interface_static_only_recursive_self_call/source.able:8:3 typechecker: interface method 'DuplicatePair.duplicate_pair' is static-only on interface values: the result contains Self but is not exactly Self"
   ],
   "errors/interface_upcast_impl_ambiguity": [
-    "typechecker: v12/fixtures/ast/errors/interface_upcast_impl_ambiguity/source.able:35:20 typechecker: ambiguous implementations of Show for Wrapper Unknown: impl Show for Wrapper Unknown"
+    "typechecker: v12/fixtures/ast/errors/interface_upcast_impl_ambiguity/source.able:35:20 typechecker: ambiguous implementations of Show for Wrapper Point: impl Show for Wrapper Point"
   ],
   "errors/logic_operand_type": [],
   "errors/method_set_where_constraint": [
