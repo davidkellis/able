@@ -236,6 +236,9 @@ func (g *gen) failureReturn(outcomeOnStack bool) {
 }
 
 func (g *gen) adaptReturn(got valType, node ast.Node) error {
+	saved := g.adaptingReturn
+	g.adaptingReturn = true
+	defer func() { g.adaptingReturn = saved }()
 	ret := g.fn.ret
 	if got.kind == kindFieldValue && ret.kind != kindFieldValue && ret.kind != kindUnit && g.inDynamicRealm() && !g.assignable(got, ret) && !voidCompletionType(ret) {
 		if err := g.emitBoundaryConversion(ret, "Return type mismatch: expected "); err != nil {
@@ -244,10 +247,7 @@ func (g *gen) adaptReturn(got valType, node ast.Node) error {
 		return g.returnValue(ret)
 	}
 	if got.kind == kindFieldValue || ret.kind == kindFieldValue {
-		g.adaptingReturn = true
-		err := g.coerce(got, ret, node)
-		g.adaptingReturn = false
-		if err != nil {
+		if err := g.coerce(got, ret, node); err != nil {
 			return err
 		}
 		return g.returnValue(ret)
