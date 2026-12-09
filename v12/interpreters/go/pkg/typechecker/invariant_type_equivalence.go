@@ -54,6 +54,8 @@ func typesEquivalent(a, b Type, allowUnknown bool) bool {
 				invariantTypeArgumentsEquivalentWithUnknown(actual.TypeArgs, expected.TypeArgs, allowUnknown)
 		case StructType:
 			return actual.StructName == expected.StructName && len(actual.TypeArgs) == 0
+		case AppliedType:
+			return appliedStructEquivalent(expected, actual, allowUnknown)
 		default:
 			return false
 		}
@@ -87,6 +89,9 @@ func typesEquivalent(a, b Type, allowUnknown bool) bool {
 		expected, ok := b.(FutureType)
 		return ok && typesEquivalent(actual.Result, expected.Result, allowUnknown)
 	case AppliedType:
+		if instance, ok := b.(StructInstanceType); ok {
+			return appliedStructEquivalent(actual, instance, allowUnknown)
+		}
 		expected, ok := b.(AppliedType)
 		return ok &&
 			typesEquivalent(actual.Base, expected.Base, allowUnknown) &&
@@ -243,4 +248,17 @@ func obligationsEquivalent(actual, expected []ConstraintObligation, substitution
 		}
 	}
 	return true
+}
+
+// A struct written as a type (`Leaf K V`) and one built by a literal are the
+// same type when their names and type arguments agree.
+func appliedStructEquivalent(applied AppliedType, instance StructInstanceType, allowUnknown bool) bool {
+	base, ok := applied.Base.(StructType)
+	if !ok || base.StructName != instance.StructName {
+		return false
+	}
+	if len(instance.TypeArgs) == 0 {
+		return allowUnknown || len(applied.Arguments) == 0
+	}
+	return invariantTypeArgumentsEquivalentWithUnknown(applied.Arguments, instance.TypeArgs, allowUnknown)
 }

@@ -1,0 +1,4 @@
+{
+  "description": "A generic struct literal infers its type arguments from its fields and is the same type as the struct written with those arguments",
+  "expect": { "stdout": ["2"], "exit": 0 }
+}

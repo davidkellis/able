@@ -75,6 +75,11 @@ func typeAssignable(from, to Type) bool {
 		if source, ok := from.(StructInstanceType); ok {
 			return invariantTypeEquivalent(source, target)
 		}
+		if source, ok := from.(AppliedType); ok {
+			if _, isStruct := source.Base.(StructType); isStruct {
+				return invariantTypeEquivalent(source, target)
+			}
+		}
 		if source, ok := from.(StructType); ok {
 			return source.StructName == target.StructName && len(target.TypeArgs) == 0
 		}
@@ -146,6 +151,11 @@ func typeAssignable(from, to Type) bool {
 	case StructInstanceType:
 		if target, ok := to.(StructInstanceType); ok {
 			return invariantTypeEquivalent(source, target)
+		}
+		if target, ok := to.(AppliedType); ok {
+			if _, isStruct := target.Base.(StructType); isStruct {
+				return invariantTypeEquivalent(source, target)
+			}
 		}
 	case AppliedType:
 		if targetApplied, ok := to.(AppliedType); ok {

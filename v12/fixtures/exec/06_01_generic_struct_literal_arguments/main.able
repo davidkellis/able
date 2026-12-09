@@ -1,0 +1,18 @@
+package main
+
+import able.kernel.{Array}
+
+struct Leaf K V { key: K, value: V }
+struct Bucket K V { entries: Array (Leaf K V) }
+
+fn rebuild<K, V>(entries: Array (Leaf K V), key: K, value: V) -> Bucket K V {
+  fresh := Array.with_capacity(entries.len())
+  fresh.push(Leaf { key: key, value: value })
+  for e in entries { fresh.push(e) }
+  Bucket { entries: fresh }
+}
+
+fn main() -> void {
+  b := rebuild([Leaf { key: 1, value: "a" }], 2, "b")
+  print(b.entries.len())
+}
