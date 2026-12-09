@@ -1,0 +1,7 @@
+{
+  "description": "Cast results passed through interface method calls are copied, so later u64 arithmetic cannot change a caller's local",
+  "expect": {
+    "stdout": ["2", "268468228", "0", "6", "2", "268468228", "0", "2", "268468228"],
+    "exit": 0
+  }
+}

@@ -531,7 +531,7 @@ func (i *Interpreter) invokeFunctionWithImplementations(fn *runtime.FunctionValu
 					layout := slotProgram.frameLayout
 					slots := vm.acquireSlotFrame(layout.slotCount)
 					for idx := 0; idx < len(bindArgs) && idx < layout.paramSlots; idx++ {
-						slots[idx] = bindArgs[idx]
+						slots[idx] = bytecodeStackSnapshotValue(bindArgs[idx])
 					}
 					if layout.selfCallSlot >= 0 && layout.selfCallSlot < len(slots) {
 						slots[layout.selfCallSlot] = fn
@@ -692,7 +692,7 @@ func (i *Interpreter) invokeFunctionWithImplementations(fn *runtime.FunctionValu
 				if slotProgram != nil {
 					slots := vm.acquireSlotFrame(slotLayout.slotCount)
 					for idx := 0; idx < len(bindArgs) && idx < slotLayout.paramSlots; idx++ {
-						slots[idx] = bindArgs[idx]
+						slots[idx] = bytecodeStackSnapshotValue(bindArgs[idx])
 					}
 					vm.slots = slots
 				}

@@ -1,0 +1,57 @@
+package main
+
+## A cast result passed to a method called through an interface value must be
+## copied: the bytecode VM once let the callee keep the caller's scratch
+## integer cell, so later u64 arithmetic in an unrelated call corrupted a local.
+
+interface Sink for Self {
+  fn put(self: Self, value: u8) -> void
+}
+
+struct Counter { total: i32 }
+
+impl Sink for Counter {
+  fn put(self: Self, value: u8) -> void { self.total = self.total + (value as i32) }
+}
+
+fn feed(sink: Sink, value: u64) -> void {
+  sink.put((value .>> 8) as u8)
+  sink.put(value as u8)
+}
+
+fn bitpos(hash: u64) -> u64 {
+  bit := hash .& 31_u64
+  1_u64 .<< bit
+}
+
+fn bitcount(value: u64) -> i32 {
+  count := 0
+  v := value
+  loop {
+    if v == 0_u64 { break }
+    count = count + ((v .& 1_u64) as i32)
+    v = v .>> 1_u64
+  }
+  count
+}
+
+fn combine(bitmap: u64, hash: u64) -> u64 {
+  bit := bitpos(hash)
+  below := bitcount(bitmap .& (bit - 1_u64))
+  print(below)
+  bitmap .| bit
+}
+
+fn show(value: u64) -> ?i32 {
+  print(value)
+  nil
+}
+
+fn main() {
+  print(show(combine(32772_u64, 28_u64)) or { 0 })
+  counter := Counter { total: 0 }
+  feed(counter, 261_u64)
+  print(counter.total)
+  print(show(combine(32772_u64, 28_u64)) or { 0 })
+  print(combine(32772_u64, 28_u64))
+}
