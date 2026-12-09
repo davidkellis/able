@@ -160,7 +160,7 @@ func TestCheckedBindingAssignmentResults(t *testing.T) {
  }`, "array\n7\n0\n"},
 		{"completion", `fn run()->void{
  p:=dyn.def_package("checked.completion.provider") or{err=>raise err}
- p.def("struct Fault{code:i64};impl Error for Fault{fn message(self:Self)->String{\"fault\"};fn cause(self:Self)->?Error{nil}};failure:=Fault{code:17_i64};fn problem()->Fault{failure};fn touch(error:Error)->void{error match{case fault:Fault=>{fault.code=19_i64},case _=>{}}};fn inspect()->i64{failure.code};fn value()->i64{7_i64}") or{err=>raise err}
+ p.def("struct Fault{code:i64};impl Error for Fault{fn message(self:Self)->String{\"fault\"};fn cause(self:Self)->?Error{nil}};failure:=Fault{code:17_i64};fn problem()->Fault{failure};fn touch(error:Error)->void{error match{case fault:Fault=>{fault.code=19_i64},case _=>{}}};fn inspect()->i64{failure.code};fn value()->void{void}") or{err=>raise err}
  dynimport checked.completion.provider.{problem,touch,inspect,value}
  completion:!void:=value()
  print(completion==void)

@@ -318,7 +318,8 @@ func assignableType(got, want valType, structs map[string]*structLayout) bool {
 // `!void` or `?void` holds only void.
 func outcomeMemberAssignable(got, member valType, structs map[string]*structLayout) bool {
 	if member.kind == kindUnit {
-		return got.kind == kindUnit || got.kind == kindNever
+		// A dynamic value is checked when it arrives (coerceOpenVoidCompletion).
+		return got.kind == kindUnit || got.kind == kindNever || got.kind == kindFieldValue
 	}
 	return assignableType(got, member, structs)
 }

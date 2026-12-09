@@ -223,7 +223,7 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 
 func (g *gen) outcomeMemberAssignable(got, member valType) bool {
 	if member.kind == kindUnit {
-		return got.kind == kindUnit || got.kind == kindNever
+		return got.kind == kindUnit || got.kind == kindNever || got.kind == kindFieldValue
 	}
 	return g.assignable(got, member)
 }
@@ -244,7 +244,10 @@ func (g *gen) adaptReturn(got valType, node ast.Node) error {
 		return g.returnValue(ret)
 	}
 	if got.kind == kindFieldValue || ret.kind == kindFieldValue {
-		if err := g.coerce(got, ret, node); err != nil {
+		g.adaptingReturn = true
+		err := g.coerce(got, ret, node)
+		g.adaptingReturn = false
+		if err != nil {
 			return err
 		}
 		return g.returnValue(ret)

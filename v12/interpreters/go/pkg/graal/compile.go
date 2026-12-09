@@ -88,6 +88,7 @@ type spawnSite struct {
 }
 
 type gen struct {
+	adaptingReturn         bool     // coercing a function result (mismatch wording)
 	staticSite             ast.Node // the type-qualified call being lowered, for its designations
 	arrayReserves          *privateArrayReserveState
 	loopRemainders         map[*ast.BinaryExpression]binding

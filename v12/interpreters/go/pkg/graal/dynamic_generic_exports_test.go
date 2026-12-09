@@ -93,7 +93,7 @@ func TestDynamicBareCompletionHandler(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	source := `fn main()->void{
  p:=dyn.def_package("generic.handler")or{e=>raise e}
- p.def("struct Fault{code:i64};impl Error for Fault{fn message(self:Self)->String{\"fault\"};fn cause(self:Self)->?Error{nil}};failure:=Fault{code:17_i64};fn problem()->Fault{failure};fn touch(e:Error)->void{e match{case f:Fault=>{f.code=19_i64},case _=>{}}};fn inspect()->i64{failure.code};fn value()->i64{7_i64}")or{e=>raise e}
+ p.def("struct Fault{code:i64};impl Error for Fault{fn message(self:Self)->String{\"fault\"};fn cause(self:Self)->?Error{nil}};failure:=Fault{code:17_i64};fn problem()->Fault{failure};fn touch(e:Error)->void{e match{case f:Fault=>{f.code=19_i64},case _=>{}}};fn inspect()->i64{failure.code};fn value()->void{void}")or{e=>raise e}
  dynimport generic.handler.{problem,touch,inspect,value}
  completion:!void:=value();print(completion==void)
  assigned:=(completion=problem());assigned or{e=>touch(e)}
