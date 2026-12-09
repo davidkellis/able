@@ -1,0 +1,17 @@
+import able.collections.array
+
+## No declared return type: `?T` propagated with `!`, ending in a `!void` call.
+fn bump(values: Array f64, scale: Array f64, at: i32) {
+  total := values.get(at)! * scale.get(at)! + 1.0
+  values.set(0, total)
+}
+
+fn main() -> void {
+  values := [1.0, 2.0, 3.0]
+  scale := [1.0, 1.0, 2.0]
+  bump(values, scale, 2)
+  print(values.get(0) or { 0.0 })
+  bump(values, scale, 9)
+  print(values.get(0) or { 0.0 })
+  print(values.len())
+}

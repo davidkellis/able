@@ -156,6 +156,13 @@ func (g *gen) emitPropagate(expr *ast.PropagationExpression) (valType, error) {
 		accepts := g.assignable(failed, g.fn.ret)
 		if g.hasExplicitSourceReturnContract() {
 			accepts = g.propagationFailureFits(failed, g.fn.ret, map[string]bool{})
+		} else if !accepts && failed.kind == kindNil && voidResultType(g.fn.ret) {
+			// Propagation into an inferred return type is unsettled: keep the
+			// existing rule, where nil propagated into an inferred !void
+			// completes as void, rather than the void-union rule.
+			g.discard(failed)
+			g.emitUnit()
+			return g.adaptReturn(unitType(), expr)
 		}
 		if !accepts {
 			if g.inDynamicRealm() || inner.kind == kindFieldValue || g.dynamicOutcomeFailure {
@@ -331,4 +338,8 @@ func (g *gen) initializeNilBinding(expr *ast.OrElseExpression, plan orPlan) erro
 	}
 	g.store(bound.slot, bound.typ)
 	return nil
+}
+
+func voidResultType(value valType) bool {
+	return value.kind == kindResult && value.elem != nil && value.elem.kind == kindUnit
 }
