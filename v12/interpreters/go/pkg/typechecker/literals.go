@@ -354,6 +354,9 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	if literal, ok := expr.(*ast.MapLiteral); ok {
 		return c.checkMapLiteral(env, literal, expected)
 	}
+	if literal, ok := expr.(*ast.StructLiteral); ok && literal != nil {
+		return c.checkStructLiteral(env, literal, expected)
+	}
 	if literal, ok := expr.(*ast.ArrayLiteral); ok && literal != nil {
 		return c.checkArrayLiteralWithExpectedType(env, literal, expected)
 	}

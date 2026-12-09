@@ -6,7 +6,7 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
-func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral) ([]Diagnostic, Type) {
+func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, expectedType ...Type) ([]Diagnostic, Type) {
 	var diags []Diagnostic
 	if expr == nil {
 		return nil, UnknownType{}
@@ -90,6 +90,24 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral) 
 				}
 				structSubst[param.Name] = UnknownType{}
 			}
+		}
+	}
+
+	// Without explicit arguments, the expected type supplies the literal's
+	// arguments that its fields leave open (`HashMap { handle: ... }` in
+	// `fn new() -> HashMap K V`), and with them the fields' expected types.
+	var contextArgs []Type
+	var contextSubst map[string]Type
+	if hasInfo && len(typeArgs) == 0 && len(expectedType) != 0 {
+		contextArgs = expectedStructArguments(structInfo, expectedType[0])
+		for i, param := range structInfo.TypeParams {
+			if param.Name == "" || i >= len(contextArgs) {
+				continue
+			}
+			if contextSubst == nil {
+				contextSubst = make(map[string]Type, len(structInfo.TypeParams))
+			}
+			contextSubst[param.Name] = contextArgs[i]
 		}
 	}
 
@@ -211,8 +229,12 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral) 
 			}
 			if hint != nil && len(structSubst) > 0 {
 				hint = substituteType(hint, structSubst)
+			} else if hint != nil && contextSubst != nil {
+				hint = substituteType(hint, contextSubst)
+			} else if hint != nil && typeHasTypeParameter(hint) {
+				hint = nil
 			}
-			if hint != nil && (containsUnknownType(hint) || typeHasTypeParameter(hint)) {
+			if hint != nil && containsUnknownType(hint) {
 				hint = nil
 			}
 		}
@@ -317,8 +339,12 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral) 
 				typeArgs[i] = UnknownType{}
 				continue
 			}
-			if arg, ok := subst[param.Name]; ok && arg != nil {
+			if arg, ok := subst[param.Name]; ok && arg != nil && !isUnknownType(arg) {
 				typeArgs[i] = arg
+				continue
+			}
+			if i < len(contextArgs) {
+				typeArgs[i] = contextArgs[i]
 				continue
 			}
 			typeArgs[i] = UnknownType{}
@@ -347,4 +373,37 @@ func describeStructSource(t Type) string {
 		}
 	}
 	return typeName(t)
+}
+
+// expectedStructArguments returns the type arguments an expected type gives a
+// literal of st, with Unknown for any it leaves open, or nil.
+func expectedStructArguments(st StructType, expected Type) []Type {
+	var args []Type
+	switch typ := expected.(type) {
+	case StructInstanceType:
+		if typ.StructName == st.StructName {
+			args = typ.TypeArgs
+		}
+	case AppliedType:
+		if base, ok := typ.Base.(StructType); ok && base.StructName == st.StructName {
+			args = typ.Arguments
+		}
+	}
+	if len(args) != len(st.TypeParams) {
+		return nil
+	}
+	known := false
+	out := make([]Type, len(args))
+	for i, arg := range args {
+		if arg == nil || containsUnknownType(arg) {
+			out[i] = UnknownType{}
+			continue
+		}
+		out[i] = arg
+		known = true
+	}
+	if !known {
+		return nil
+	}
+	return out
 }
