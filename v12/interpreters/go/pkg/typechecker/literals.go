@@ -8,14 +8,24 @@ import (
 )
 
 func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diagnostic, Type) {
+	if placeholder, ok := expr.(*ast.PlaceholderExpression); ok && c.placeholderArguments[placeholder] {
+		c.infer.set(expr, UnknownType{})
+		return nil, UnknownType{}
+	}
 	if plan, ok := placeholderFunctionPlan(expr); ok {
+		var diags []Diagnostic
+		if call, ok := expr.(*ast.FunctionCall); ok && len(call.Using) != 0 && placeholderArgumentsOnly(call) {
+			// Partial application fixes the call's selections (spec 10.3.5),
+			// so the call is checked with its placeholders unknown.
+			diags = c.checkPlaceholderUsingCall(env, call)
+		}
 		params := make([]Type, plan.paramCount)
 		for i := range params {
 			params[i] = UnknownType{}
 		}
 		fnType := FunctionType{Params: params, Return: UnknownType{}}
 		c.infer.set(expr, fnType)
-		return nil, fnType
+		return diags, fnType
 	}
 	switch e := expr.(type) {
 	case *ast.IntegerLiteral:

@@ -6,9 +6,14 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
+// partialArgumentTypes leaves a whole-argument placeholder untyped; its
+// parameter type comes from the other arguments.
 func (g *gen) partialArgumentTypes(args []ast.Expression) ([]valType, error) {
 	types := make([]valType, len(args))
 	for i, arg := range args {
+		if _, placeholder := arg.(*ast.PlaceholderExpression); placeholder {
+			continue
+		}
 		typ, err := g.inferHandleType(arg)
 		if err != nil {
 			return nil, err
@@ -70,6 +75,9 @@ func (g *gen) partialParameters(fn *ast.FunctionDefinition, offset int, self val
 	for i, typ := range actual {
 		if i+offset >= len(fn.Params) {
 			return nil, g.fail(fn, "too many partial arguments")
+		}
+		if typ.kind == 0 {
+			continue
 		}
 		if err := bindTypeExpr(paramTypeExpr(fn.Params[i+offset]), typ, bound, isParam, structs, ifaces, nil); err != nil {
 			return nil, err

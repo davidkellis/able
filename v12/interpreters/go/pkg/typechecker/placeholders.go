@@ -50,6 +50,36 @@ func placeholderFunctionPlan(expr ast.Expression) (placeholderPlan, bool) {
 	return placeholderPlan{paramCount: count}, true
 }
 
+// placeholderArgumentsOnly reports a call whose placeholders are whole
+// arguments, so the call itself can be checked with them unknown.
+func placeholderArgumentsOnly(call *ast.FunctionCall) bool {
+	if expressionContainsPlaceholder(call.Callee) {
+		return false
+	}
+	for _, arg := range call.Arguments {
+		if _, bare := arg.(*ast.PlaceholderExpression); !bare && expressionContainsPlaceholder(arg) {
+			return false
+		}
+	}
+	return true
+}
+
+func (c *Checker) checkPlaceholderUsingCall(env *Environment, call *ast.FunctionCall) []Diagnostic {
+	previous := c.placeholderArguments
+	c.placeholderArguments = make(map[*ast.PlaceholderExpression]bool, len(call.Arguments))
+	for key := range previous {
+		c.placeholderArguments[key] = true
+	}
+	for _, arg := range call.Arguments {
+		if placeholder, ok := arg.(*ast.PlaceholderExpression); ok {
+			c.placeholderArguments[placeholder] = true
+		}
+	}
+	defer func() { c.placeholderArguments = previous }()
+	diags, _ := c.checkFunctionCallExpression(env, call)
+	return diags
+}
+
 func expressionContainsPlaceholder(expr ast.Expression) bool {
 	if expr == nil {
 		return false

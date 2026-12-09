@@ -29,8 +29,8 @@ func (g *gen) inferUsingMethodCandidate(method *methodTarget, receiver valType, 
 
 func (g *gen) prepareUsingMethodCall(expr ast.Expression) (*usingMethodPlan, error) {
 	call, ok := expr.(*ast.FunctionCall)
-	if !ok || len(call.Using) == 0 || g.isUsingFunction(call.Callee) {
-		return nil, nil
+	if !ok || len(call.Using) == 0 || g.isUsingFunction(call.Callee) || g.ownsPlaceholder(call) {
+		return nil, nil // A placeholder call becomes a lambda whose body makes the call.
 	}
 	member, ok := call.Callee.(*ast.MemberAccessExpression)
 	if !ok {

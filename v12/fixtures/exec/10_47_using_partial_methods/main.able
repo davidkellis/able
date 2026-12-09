@@ -1,0 +1,48 @@
+package main
+
+import able.kernel.{Ordering, Less, Equal, Greater}
+
+Descending = impl Ord for i32 {
+  fn cmp(self: Self, other: Self) -> Ordering {
+    if self < other { Greater } elsif self > other { Less } else { Equal }
+  }
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
+}
+
+fn less<T: Ord>(a: T, b: T) -> bool { a < b }
+
+struct Box { n: i32 }
+methods Box {
+  fn before<T: Ord>(self: Self, a: T, b: T) -> bool { a < b }
+  fn static_before<T: Ord>(a: T, b: T) -> bool { a < b }
+}
+
+struct Holder T { value: T }
+methods Holder T where T: Ord {
+  fn below(self: Self, other: T) -> bool { self.value < other }
+}
+
+fn main() -> void {
+  b := Box { n: 0 }
+  f := b.before(4, @) using Descending
+  g := Box.static_before(4, @) using Descending
+  h := b.before(4, @)
+  print(f(3))
+  print(g(3))
+  print(h(3))
+  first := b.before(@, 4) using Descending
+  print(first(5))
+  free := less(4, @) using Descending
+  print(free(3))
+  ordinary := less(4, @)
+  print(ordinary(3))
+  holder := Holder { value: 4 }
+  k := holder.below(@) using Descending
+  plain := holder.below(@)
+  print(k(3))
+  print(plain(3))
+  task := spawn f(3)
+  print(task.value() or { false })
+  later := spawn k(5)
+  print(later.value() or { true })
+}

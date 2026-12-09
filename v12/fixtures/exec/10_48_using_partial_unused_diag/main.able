@@ -1,0 +1,21 @@
+package exec_10_48_using_partial_unused_diag
+
+import able.kernel.{Ordering, Less, Equal, Greater}
+
+Descending = impl Ord for i32 {
+  fn cmp(self: Self, other: Self) -> Ordering {
+    if self < other { Greater } elsif self > other { Less } else { Equal }
+  }
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
+}
+
+struct Box { n: i32 }
+methods Box {
+  fn before<T: Ord>(self: Self, a: T, b: T) -> bool { a < b }
+}
+
+fn main() -> void {
+  b := Box { n: 0 }
+  f := b.before("a", @) using Descending
+  print(f("b"))
+}

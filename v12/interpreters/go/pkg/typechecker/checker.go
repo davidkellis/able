@@ -65,6 +65,7 @@ type Checker struct {
 	constraintProofs     map[string]*constraintProof
 	constraintProofStack []string
 	callUsing            *callUsingContext
+	placeholderArguments map[*ast.PlaceholderExpression]bool
 	inferredTypeLabels   map[ast.TypeExpression]Type
 
 	builtinImplementations []ImplementationSpec

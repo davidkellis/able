@@ -1,0 +1,7 @@
+{
+  "description": "Placeholder partial application of generic instance, static, owner-bounded and free calls fixes the call's selections, including when the callable is spawned",
+  "expect": {
+    "stdout": ["true", "true", "false", "true", "true", "false", "true", "false", "true", "false"],
+    "exit": 0
+  }
+}

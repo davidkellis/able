@@ -227,7 +227,10 @@ func (g *gen) placeholderCallType(call *ast.FunctionCall) ([]valType, valType, b
 		return sig.params, sig.ret, true, nil
 	}
 	bound, ok := g.lookupBinding(id.Name)
-	if !ok || bound.typ.kind != kindFunc || bound.typ.elem == nil {
+	if !ok {
+		return g.placeholderGenericFunctionType(id, call)
+	}
+	if bound.typ.kind != kindFunc || bound.typ.elem == nil {
 		return nil, valType{}, false, nil
 	}
 	shape := functionShape(bound.typ)
@@ -239,6 +242,9 @@ func (g *gen) placeholderMemberType(mem *ast.MemberAccessExpression, call *ast.F
 	if !ok {
 		return nil, valType{}, false, nil
 	}
+	if params, found, err := g.staticPlaceholderParameters(mem, call); found || err != nil {
+		return g.placeholderCallResult(call, params, err)
+	}
 	obj, err := g.inferType(mem.Object)
 	if err != nil || obj.kind != kindStruct {
 		return nil, valType{}, false, nil
@@ -249,7 +255,11 @@ func (g *gen) placeholderMemberType(mem *ast.MemberAccessExpression, call *ast.F
 	}
 	method, ok := structMethodTemplateFor(layout.name, id.Name)
 	if !ok || len(method.typeParams) > 0 {
-		return nil, valType{}, false, nil
+		params, found, err := g.genericMethodPlaceholderParameters(obj, id.Name, call)
+		if !found && err == nil {
+			return nil, valType{}, false, nil
+		}
+		return g.placeholderCallResult(call, params, err)
 	}
 	fn := method.fn
 	if fn == nil || len(fn.Params) == 0 {
@@ -288,7 +298,11 @@ func rewriteNamedPlaceholder(expr ast.Expression, prefix string) ast.Expression 
 		for i, arg := range n.Arguments {
 			args[i] = rewriteNamedPlaceholder(arg, prefix)
 		}
-		return ast.NewFunctionCall(rewriteNamedPlaceholder(n.Callee, prefix), args, n.TypeArguments, n.IsTrailingLambda)
+		call := ast.NewFunctionCall(rewriteNamedPlaceholder(n.Callee, prefix), args, n.TypeArguments, n.IsTrailingLambda)
+		// Partial application keeps the call's selections (spec 10.3.5).
+		call.Using = n.Using
+		ast.SetSpan(call, n.Span())
+		return call
 	case *ast.BinaryExpression:
 		return ast.NewBinaryExpression(n.Operator, rewriteNamedPlaceholder(n.Left, prefix), rewriteNamedPlaceholder(n.Right, prefix))
 	case *ast.UnaryExpression:

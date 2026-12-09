@@ -1,0 +1,8 @@
+{
+  "description": "A selection on a placeholder partial application is checked against the call's bounds",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_48_using_partial_unused_diag/main.able:19:31 typechecker: Descending (Ord for i32) matches no bound of this call"
+    ]
+  }
+}
