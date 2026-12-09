@@ -185,7 +185,7 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 			g.packNil()
 			return nil
 		}
-		if g.assignable(got, *want.elem) {
+		if g.outcomeMemberAssignable(got, *want.elem) {
 			if err := g.coerce(got, *want.elem, at); err != nil {
 				return err
 			}
@@ -198,7 +198,7 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 			g.packFailure()
 			return nil
 		}
-		if g.assignable(got, *want.elem) {
+		if g.outcomeMemberAssignable(got, *want.elem) {
 			if err := g.coerce(got, *want.elem, at); err != nil {
 				return err
 			}
@@ -219,6 +219,13 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 		return g.emitDynamicProjection(got, want, at)
 	}
 	return g.fail(at, "value does not match %s (got %s)", want.descriptor(), got.String())
+}
+
+func (g *gen) outcomeMemberAssignable(got, member valType) bool {
+	if member.kind == kindUnit {
+		return got.kind == kindUnit || got.kind == kindNever
+	}
+	return g.assignable(got, member)
 }
 
 func (g *gen) failureReturn(outcomeOnStack bool) {

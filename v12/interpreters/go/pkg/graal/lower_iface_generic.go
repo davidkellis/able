@@ -296,12 +296,12 @@ func assignableType(got, want valType, structs map[string]*structLayout) bool {
 		}
 	}
 	if want.kind == kindResult && want.elem != nil {
-		return implementsErrorType(got, structs) || assignableType(got, *want.elem, structs)
+		return implementsErrorType(got, structs) || outcomeMemberAssignable(got, *want.elem, structs)
 	}
 	if want.kind == kindUnit {
 		return true
 	}
-	if want.kind == kindOption && want.elem != nil && (got.kind == kindNil || assignableType(got, *want.elem, structs)) {
+	if want.kind == kindOption && want.elem != nil && (got.kind == kindNil || outcomeMemberAssignable(got, *want.elem, structs)) {
 		return true
 	}
 	if got.same(want) || primitiveWidening(got, want) {
@@ -311,6 +311,16 @@ func assignableType(got, want valType, structs map[string]*structLayout) bool {
 		return unionVariantTag(want, got, structs) >= 0
 	}
 	return want.kind == kindInterface && typeImplementsClass(got, want.class, structs)
+}
+
+// outcomeMemberAssignable checks the success member of `!T` or `?T`. Only an
+// exactly void expectation discards a value (spec 4.1); a `void` member of
+// `!void` or `?void` holds only void.
+func outcomeMemberAssignable(got, member valType, structs map[string]*structLayout) bool {
+	if member.kind == kindUnit {
+		return got.kind == kindUnit || got.kind == kindNever
+	}
+	return assignableType(got, member, structs)
 }
 
 func (g *gen) argTypes(found []boundMethod, args []ast.Expression) ([]valType, error) {
