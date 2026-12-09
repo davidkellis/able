@@ -43,6 +43,7 @@ func emitFunction(filename string, pool *constPool, fn *fnSig, fns map[string]*f
 	g.a = newAssembler(pool)
 	g.noteParams()
 	g.a.growLocals(g.totalSlots)
+	g.emitCaptureCheck()
 	g.initializeSchedulerBudget()
 	g.zeroArithmeticScratch()
 	g.zeroNamedLocals()

@@ -57,6 +57,7 @@ type fnSig struct {
 	localReturns        *localReturnScope
 	lexicalReturns      *localReturnScope
 	formatting          *formattingPlan
+	captureRoute        *captureRoute
 }
 
 type binding struct {
@@ -87,6 +88,7 @@ type spawnSite struct {
 }
 
 type gen struct {
+	staticSite             ast.Node // the type-qualified call being lowered, for its designations
 	arrayReserves          *privateArrayReserveState
 	loopRemainders         map[*ast.BinaryExpression]binding
 	preserveRuntimeCodec   bool
@@ -798,6 +800,7 @@ func (g *gen) emitRawExpr(expr ast.Expression) (valType, error) {
 		}
 		return g.emitBinary(n)
 	case *ast.FunctionCall:
+		defer g.atStaticSite(n)()
 		if typ, found, err := g.emitKernelBridge(n, false); found || err != nil {
 			return typ, err
 		}

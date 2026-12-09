@@ -34,6 +34,7 @@ var funcValueClasses map[string]string
 
 func resetCompileState() {
 	openTextPrepared = nil
+	resetCaptureState()
 	scopedProgram, scopedCallsNeeded = nil, false
 	dynamicGenericRequests = nil
 	dynamicSemanticTypes = nil
@@ -329,7 +330,13 @@ func specializeStruct(tmpl *structTemplate, args []valType, structs map[string]*
 // (HashMap K V's methods re-naming `HashMap Key V` in the kernel) only
 // substitutes arguments that an outer use already checked, so there any
 // unnamed impl, private or not, satisfies the bound.
+// structFieldCollection is positive while concrete struct field types resolve.
+var structFieldCollection int
+
 func checkStructBounds(tmpl *structTemplate, args []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) error {
+	if structFieldCollection > 0 {
+		return nil
+	}
 	if tmpl.home != nil && activeGlobals != nil && activeGlobals.home == tmpl.home {
 		structBoundCheck++
 		defer func() { structBoundCheck-- }()

@@ -160,6 +160,8 @@ func (g *gen) hashKernelBridge(call *ast.FunctionCall, qualified bool) (hashBrid
 func (g *gen) emitHashKeyOps(key valType, at ast.Node) error {
 	code := -1
 	switch {
+	case key.kind != kindStruct && namedHashKeyDictionary(key):
+		code = -2 // A named Hash or Eq replaces the kernel's own for this key.
 	case key.character:
 		code = 8
 	case key.kind == kindLong:
@@ -182,7 +184,7 @@ func (g *gen) emitHashKeyOps(key valType, at ast.Node) error {
 		}
 	}
 	if code < 0 {
-		if key.floating() || key.kind == kindNil || key.kind == kindUnit {
+		if code == -1 && (key.floating() || key.kind == kindNil || key.kind == kindUnit) {
 			g.a.ldcString(kernelKeyTypeName(key))
 			g.a.invoke(0xb8, hashStorageClass, "missing", "(Ljava/lang/String;)L"+hashOpsClass+";", false)
 			return nil
@@ -203,4 +205,26 @@ func (g *gen) emitHashKeyOps(key valType, at ast.Node) error {
 	g.a.iconst(code)
 	g.a.invoke(0xb8, hashStorageClass, "primitive", "(I)L"+hashOpsClass+";", false)
 	return nil
+}
+
+func namedHashKeyDictionary(key valType) bool {
+	for _, dictionary := range key.dictionaries {
+		if dictionary.implementation != nil && dictionary.implementation.name != "" &&
+			hashKeyInterface(dictionary) {
+			return true
+		}
+	}
+	return false
+}
+
+func hashKeyInterface(dictionary *ifaceLayout) bool {
+	if kernelHashScope == nil {
+		return false
+	}
+	for _, name := range []string{"Hash", "Eq"} {
+		if want := kernelHashScope.ifaces[name]; want != nil && interfaceProvides(dictionary, want.className) {
+			return true
+		}
+	}
+	return false
 }

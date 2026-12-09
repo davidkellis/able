@@ -3,6 +3,7 @@ package graal
 // A carrier can be shared by specializations that selected different private
 // implementations. Never silently use one selection for the other.
 func conflictingTypeEvidence(left, right valType) bool {
+	left, right = withoutCapturedEvidence(left), withoutCapturedEvidence(right)
 	for _, a := range left.dictionaries {
 		for _, b := range right.dictionaries {
 			if a.className == b.className && a != b && !a.isOpaqueProof && !b.isOpaqueProof {

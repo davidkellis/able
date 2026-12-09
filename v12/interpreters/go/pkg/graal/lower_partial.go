@@ -56,6 +56,7 @@ func (g *gen) partialValue(expr ast.Expression) (*partialPlan, error) {
 }
 
 func (g *gen) partialCall(call *ast.FunctionCall) (*partialPlan, error) {
+	defer g.atStaticSite(call)()
 	if name, args, factory := g.arrayFactory(call); factory && (name == "new" && len(args) == 0 || name == "with_capacity" && len(args) == 1) {
 		return nil, nil // A complete kernel constructor is not a bound instance member.
 	}

@@ -24,6 +24,11 @@ func (g *gen) genericStaticTarget(owner, name string, args []ast.Expression, exp
 	if structure == nil && union == nil {
 		return nil, false, nil
 	}
+	if g.hinted && g.staticSite != nil {
+		saved := g.hint
+		g.hint = g.staticHint()
+		defer func() { g.hint = saved }()
+	}
 	var candidates []*callableCandidate
 	var failure error
 	found := false

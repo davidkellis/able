@@ -290,6 +290,9 @@ func (g *gen) emitStructLiteral(expr *ast.StructLiteral) (valType, error) {
 		return semantic, err
 	}
 	if _, found, err := g.emitOwnedHashStructLiteral(expr, layout); found || err != nil {
+		if err == nil {
+			g.emitLiteralCapture(expr, layout, semantic)
+		}
 		return semantic, err
 	}
 	staged, err := g.stageStructLiteralFields(expr, layout)
@@ -308,6 +311,7 @@ func (g *gen) emitStructLiteral(expr *ast.StructLiteral) (valType, error) {
 		g.unbox(field.typ)
 		g.putStructField(layout.className, field.name, field.typ)
 	}
+	g.emitLiteralCapture(expr, layout, semantic)
 	return semantic, nil
 }
 
@@ -510,6 +514,7 @@ func (g *gen) inferRawType(expr ast.Expression) (valType, error) {
 			return numericPromotion(left, right, n.Operator), nil
 		}
 	case *ast.FunctionCall:
+		defer g.atStaticSite(n)()
 		if typ, found, err := g.kernelBridgeType(n, false); found || err != nil {
 			return typ, err
 		}
@@ -785,6 +790,9 @@ func emitStructClass(layout *structLayout) ([]byte, error) {
 		}
 	}
 	fields = append(fields, hashHandleCacheFields(layout)...)
+	if layoutCaptureBounds(layout) != nil {
+		fields = append(fields, fieldInfo{access: 0x0001, name: captureField, desc: captureFieldDesc})
+	}
 	init, err := emitStructInit(pool, layout)
 	if err != nil {
 		return nil, err

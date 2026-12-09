@@ -59,8 +59,11 @@ func generatorType(elem valType, structs map[string]*structLayout, ifaces map[st
 	family.step = step
 	family.bodyType = funcType([]valType{typ}, valType{kind: kindVoid})
 	family.resumeType = funcType([]valType{typ}, boolType())
+	// One family serves every specialization that yields this element type,
+	// whatever implementations each chose for it.
+	input := eraseTypeEvidence(elem)
 	for name, shape := range map[string]funcShape{
-		"next": {ret: step}, "close": {}, "stop": {}, "yield": {params: []valType{elem}}, "$put": {params: []valType{elem}},
+		"next": {ret: step}, "close": {}, "stop": {}, "yield": {params: []valType{input}}, "$put": {params: []valType{input}},
 	} {
 		params := append([]valType{typ}, shape.params...)
 		family.methods[name] = &fnSig{name: name, jvm: fmt.Sprintf("$generator_%s_%s", variantKey(typ), name), params: params, ret: shape.ret, desc: methodDesc(params, shape.ret)}

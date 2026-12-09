@@ -633,6 +633,17 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	context := &gen{file: filename, a: newAssembler(pool), fns: byName, spawns: &spawns, structs: structs, arrays: arrays, ifaces: ifaces, generics: generics, specs: specs}
+	emitRoutes := func() error {
+		if err := specializeCaptureRoutes(context, func() error {
+			return emitQueuedImpls(filename, pool, byName, &spawns, structs, arrays, ifaces, generics, specs, &methods)
+		}); err != nil {
+			return err
+		}
+		return emitCaptureRouteMethods(pool, &methods)
+	}
+	if err := emitRoutes(); err != nil {
+		return nil, err
+	}
 	if err := context.prepareForeignDefaults(); err != nil {
 		return nil, err
 	}
@@ -689,6 +700,9 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 			return nil, err
 		}
 		methods = append(methods, method)
+	}
+	if err := emitRoutes(); err != nil {
+		return nil, err
 	}
 	entry, err := emitEntry(pool)
 	if err != nil {

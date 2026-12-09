@@ -31,10 +31,27 @@ func bindConstraintDictionaries(value valType, classes []string, structs map[str
 
 func argumentDictionariesMatch(got, want valType, structs map[string]*structLayout) bool {
 	for _, dictionary := range want.dictionaries {
+		if carriesDictionary(got, dictionary) {
+			continue // The value already carries the proof chosen where it was bound.
+		}
 		selected, err := selectTypeInterfaceImplementation(got, dictionary, structs)
+		if err != nil && len(got.dictionaries) == 0 && got.kind == kindStruct {
+			// A struct value carries no proof, and no implementation visible
+			// here contradicts the one chosen where its parameter was bound.
+			continue
+		}
 		if err != nil || selected != dictionary && !(dictionary.isOpaqueProof && interfaceProvides(selected, dictionary.className)) {
 			return false
 		}
 	}
 	return true
+}
+
+func carriesDictionary(value valType, dictionary *ifaceLayout) bool {
+	for _, carried := range value.dictionaries {
+		if carried == dictionary {
+			return true
+		}
+	}
+	return false
 }

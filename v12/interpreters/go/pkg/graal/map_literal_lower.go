@@ -37,6 +37,9 @@ func (g *gen) mapSyntaxHelpers(typ, key, value valType, at ast.Node) [2]*fnSig {
 				params, ret = []valType{typ, key, value}, valType{kind: kindVoid}
 			}
 			retExpr, _ := typeExprOf(ret)
+			if i == 0 {
+				retExpr = ast.Ty("SyntaxMap") // keeps the key's implementations
+			}
 			definition := ast.NewFunctionDefinition(ast.ID(name), parameters[i], bodies[i], retExpr, nil, nil, false, false)
 			ast.Walk(definition, func(node ast.Node) bool { inheritSyntaxSource(at, node); return true })
 			helpers[i] = &fnSig{name: name, jvm: name, fn: definition, params: params, ret: ret,
@@ -65,9 +68,13 @@ func (g *gen) scanMapLiteral(literal *ast.MapLiteral) error {
 	}
 	args, _ := g.mapValueArgs(typ)
 	classes := []string{kernelHashScope.ifaces["Hash"].className, kernelHashScope.ifaces["Eq"].className}
-	args[0], err = bindConstraintDictionaries(args[0], classes, g.structs, g.ifaces)
+	// The map keeps the key implementations in effect here (spec 10.3.6).
+	args[0], err = bindConstraintDictionaries(g.designatedValue(literal, args[0]), classes, g.structs, g.ifaces)
 	if err != nil {
 		return g.fail(literal, "map literal key: %v", err)
+	}
+	if len(args) == 2 && typ.kind == kindStruct {
+		typ.arguments = append([]valType(nil), args...)
 	}
 	helpers := g.mapSyntaxHelpers(typ, args[0], args[1], literal)
 	if g.mapLiterals == nil {

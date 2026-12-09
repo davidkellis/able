@@ -305,7 +305,11 @@ func collectStructs(filename string, module *ast.Module, ifaces map[string]*ifac
 			} else if fieldName == "" {
 				return nil, nil, fmt.Errorf("%s:%d: struct field is missing a name", filename, lineOf(def))
 			}
+			// The checker proved field types' bounds; implementations are
+			// not collected yet while struct layouts are.
+			structFieldCollection++
 			typ, err := resolveTypeEnv(field.FieldType, byName, ifaces, nil)
+			structFieldCollection--
 			typ = valueType(typ)
 			if err != nil {
 				return nil, nil, fmt.Errorf("%s:%d: field %s: %w", filename, lineOf(field), fieldName, err)

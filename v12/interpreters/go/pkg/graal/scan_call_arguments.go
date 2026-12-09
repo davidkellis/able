@@ -42,6 +42,7 @@ func (g *gen) scanCallArgs(args []ast.Expression, params []valType) error {
 }
 
 func (g *gen) callArgumentParameters(call *ast.FunctionCall) []valType {
+	defer g.atStaticSite(call)()
 	if parameters, known := g.kernelConstructorParameters(call); known {
 		return parameters
 	}

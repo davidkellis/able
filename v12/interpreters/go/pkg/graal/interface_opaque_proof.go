@@ -83,6 +83,7 @@ func opaqueMethodObligation(value valType, name string) bool {
 }
 
 func narrowsOpaqueTypeEvidence(got, want valType) bool {
+	got, want = withoutCapturedEvidence(got), withoutCapturedEvidence(want)
 	for _, actual := range got.dictionaries {
 		if !actual.isOpaqueProof {
 			continue

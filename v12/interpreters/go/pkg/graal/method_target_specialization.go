@@ -83,6 +83,9 @@ func (g *gen) specializeMethodTarget(m *methodTarget, binding *methodCallBinding
 	if err != nil {
 		return nil, err
 	}
+	if ownerBound, err = bindStructBounds(m, binding.receiver, ownerBound, caller, selections); err != nil {
+		return nil, err
+	}
 	shadowed := map[string]bool{}
 	for _, parameter := range m.fn.GenericParams {
 		shadowed[parameter.Name.Name] = true
@@ -139,6 +142,7 @@ func (g *gen) specializeMethodTarget(m *methodTarget, binding *methodCallBinding
 			return nil, err
 		}
 	}
+	noteCaptureRoute(sig, m, binding, bound, caller)
 	blanketPending = append(blanketPending, sig)
 	return sig, nil
 }

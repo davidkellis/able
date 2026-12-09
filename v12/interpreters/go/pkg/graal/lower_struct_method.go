@@ -435,6 +435,7 @@ func (g *gen) emitStructMethod(obj valType, name string, args []ast.Expression, 
 }
 
 func (g *gen) staticStructCallType(mem *ast.MemberAccessExpression, call *ast.FunctionCall) (valType, bool, error) {
+	defer g.atStaticSite(mem)()
 	id, ok := mem.Object.(*ast.Identifier)
 	member, okMember := mem.Member.(*ast.Identifier)
 	if !ok || !okMember || mem.Safe {
@@ -497,6 +498,7 @@ func (g *gen) staticStructMethodType(structName, name string, args []ast.Express
 }
 
 func (g *gen) emitStaticStructCall(mem *ast.MemberAccessExpression, name string, args []ast.Expression, typeArgs []ast.TypeExpression) (valType, bool, error) {
+	defer g.atStaticSite(mem)()
 	id, ok := mem.Object.(*ast.Identifier)
 	if !ok || mem.Safe {
 		return valType{}, false, nil
