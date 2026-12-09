@@ -4216,6 +4216,22 @@ fn steps(xs: Array Point, a: Point, b: Point) -> void {
 -   **Sequence and nesting:** a `using` statement hides, from its line on, every designation already in effect (earlier in the same block or in an enclosing one) of the same interface whose target overlaps its own; designations of other interfaces or non-overlapping targets remain. Two overlapping designations that take effect at the same point (in one `using` statement, or both at a file's top level) are a compile-time error.
 -   **Lexical, not dynamic:** a designation affects only code written in its region. A function called from the region keeps the selections of its own body; the region's selections reach generic code only through the bounds of calls written in the region (§10.3.5, per call). Lambdas and `spawn` blocks written in the region keep its selections wherever they later run.
 -   Values built in the region carry its implementations out of it (§10.3.4, §10.3.6); a value built before the `using` statement keeps the implementations it was built with. Implementation bodies written in the region (including derived ones, §10.2.6) use it for their fields.
+-   **Type parameters:** a type parameter's bound acts as a designation made at the declaration's signature, holding the implementation the caller supplied. A `using` statement in the body whose implementation's target fits the type parameter as written (as `impl<T> Ord for T` does) hides that bound from the statement on, like any later overlapping designation. A designation for a concrete type (`impl Ord for i32`) never fits a type parameter, so it does not change operations on values of type `T`, even when `T` is `i32` at a call; a generic body therefore behaves the same for every type argument given the same implementations.
+
+    ```able
+    fn smaller<T: Ord>(a: T, b: T) -> bool {
+      using Desc            ## Desc = impl<T> Ord for T where T: Ord (above)
+      a < b                 ## reverses the caller's ordering of T
+    }
+    smaller(3, 5)                   ## false
+    smaller(p, q) using ByX         ## descending by x: Desc's own T: Ord is ByX
+
+    fn smaller_i32<T: Ord>(a: T, b: T) -> String {
+      using DescI32         ## DescI32 = impl Ord for i32
+      `${a < b} ${3 < 5}`   ## a < b uses the caller's Ord; 3 < 5 uses DescI32
+    }
+    smaller_i32(3, 5)               ## "true false"
+    ```
 -   A per-call `using` clause overrides a designation for that call's bounds.
 -   A literal pattern (`case "a"`, `case 3`) matches when the subject equals the literal under the `PartialEq` implementation in scope, exactly as `subject == literal` there would; with the kernel implementations this is exact equality.
 

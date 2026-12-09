@@ -308,6 +308,19 @@ or unmatched impl raises an `Error`."
    would be a second renaming mechanism. Rejected; A designates by existing
    name.
 
+## Decision: designations inside generic bodies (2026-12-08)
+
+The owner chose "nearest selection wins": a type parameter's bound acts as
+a designation made at the signature, so a `using` statement in the body whose
+target fits the type parameter as written (`impl<T> Ord for T`) hides it, and
+a concrete-target designation (`impl Ord for i32`) never applies to `T`
+values. Reasons: one shadowing rule for all code; no silently ignored `using`
+lines; blanket impls such as `Desc` compose with the caller's choice (their
+own `T: Ord` resolves to it); generic bodies stay parametric. Rejected: the
+caller's evidence always wins (makes `using Desc` a no-op on `T`), and an
+error on overlap (forbids a reasonable program). Spec: §10.3.5 "Type
+parameters".
+
 ## Open questions
 
 **1. Should the captured choice be part of the type?**
