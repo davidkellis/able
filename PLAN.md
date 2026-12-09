@@ -719,14 +719,14 @@ Phases:
   and required payloads of open-result spawn blocks are now covered.
   Handoff: v12/design/graalvm-late-result-joins.md.
 
-- Resolve §6.10's qualified absolute dynamic package headers versus §13.2's
-  single-segment rule. A maintainer question is pending; retain current parser
-  rejection and do not silently add a dynamic grammar exception.
-
-- Resolve general coercion into unions containing void, inferred/top-level
-  propagation, and whether nil/void may implement Error. The completed API
-  correction does not choose these wider rules. Keep explicit source return
-  contracts distinct from compiler-generated module initializers.
+- Decided 2026-12-09 (§4.1.7, §6.10, §11.3.2; v12/design/v12-open-semantics.md):
+  discard to void only where the expected type is exactly `void`, union
+  injection only for values that fit a member, `void`/`nil` may not implement
+  Error, `def` headers are single-segment, and arithmetic errors keep their
+  `operation`/`shift` fields. Enforcement across the checker and all three
+  backends is in progress (branch void-unions). Inferred/top-level propagation
+  remains open. Keep explicit source return contracts distinct from
+  compiler-generated module initializers.
 - Complete remaining callable/value contexts and full Value interchange, plus
   repeated-eval compilation reuse. Imported function retention is now covered.
   Preserve Value, return-contract,

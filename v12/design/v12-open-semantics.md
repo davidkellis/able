@@ -1,5 +1,9 @@
 # Open v12 semantics
 
+The owner approved the proposals for package headers, void in unions and the
+Error interface, and arithmetic error fields on 2026-12-09; the spec now
+states them (§4.1.7, §6.10, §11.3.2).
+
 ## Float comparisons and hash keys
 
 Sections 14.1.5 and 14.1.7 specify IEEE equality for floats, including unequal
@@ -79,5 +83,5 @@ case error: OverflowError => print(error.message())
 
 Proposal. Specify the existing structured fields and document the message
 through `Error.message()`. This keeps existing destructuring and gives callers
-the operation or shift count in addition to the error message. The normative
-text and stdlib declarations are unchanged pending the owner's decision.
+the operation or shift count in addition to the error message. The stdlib
+declarations are unchanged.

@@ -366,6 +366,14 @@ Type constraints restrict the types that can be used for a generic type paramete
   - All type parameters are invariant in v12. V12 provides no syntax for declaring covariance or contravariance, so no type can opt out of invariance. A conversion valid for `A` to `B` does not imply a conversion from `F A` to `F B`; this includes stdlib containers (`Array T` is invariant in `T`). Function types likewise require equivalent complete signatures; v12 defines neither parameter contravariance nor result covariance.
 - Coercion:
   - There is no implicit subtyping-based coercion. Coercions occur only via explicit constructors/conversions, upcasts into a union, or upcasts of a concrete value into an interface type (§10.3.4). Numeric widening follows operator rules in §6.3.2; no silent narrowing.
+  - Discard to `void` applies only where the expected type is exactly `void`: the expression is evaluated and its value dropped. A union that contains `void` does not discard. A value is upcast into a union only when it fits one of the members as it is, so a value that fits no member is a type error rather than becoming `void`:
+    ```able
+    fn log_it() -> void { 42 }             ## valid: 42 is discarded
+    fn done() -> !void { void }            ## valid: success
+    fn fail() -> !void { MyError {} }      ## valid: an Error stays an Error
+    fn label() -> (String | void) { "x" }  ## valid: fits String
+    fn bad() -> (String | void) { 42 }     ## error: 42 fits neither member
+    ```
 - HKTs (higher-kinded interfaces):
   - V12 has one higher-kinded form: an explicit interface self pattern such as
     `for M _` (or a multi-parameter pattern containing additional `_`
@@ -410,7 +418,7 @@ Type constraints restrict the types that can be used for a generic type paramete
 | `bool`   | Boolean logical values                        | `true`, `false`                     |                                                 |
 | `char`   | Single Unicode code point        | `'a'`, `'π'`, `'💡'`, `'\n'`, `'\u{1F604}'` | Single quotes. Supports escape sequences.       |
 | `nil`    | Singleton type representing **absence of data**. | `nil`                               | **Type and value are both `nil` (lowercase)**. Often used with `?Type`. Falsy. |
-| `void`   | Singleton unit type with exactly one value.   | `void`                              | Represents successful completion without data. Distinct from `nil`. Truthy. Any expression may be implicitly coerced to `void`; the produced value is discarded. |
+| `void`   | Singleton unit type with exactly one value.   | `void`                              | Represents successful completion without data. Distinct from `nil`. Truthy. Where the expected type is exactly `void`, any expression may be implicitly coerced to it; the produced value is discarded (§4.1.7). |
 
 *(See Section [6.1](#61-literals) for detailed literal syntax.)*
 
@@ -1580,7 +1588,7 @@ Operators are evaluated in a specific order determined by precedence (higher bin
         -   The exponent may be any integer type (or a float when the base is a float); the result has the base's type, and neither operand is promoted.
     *   **Ratio-aware operations:** The standard library provides a `Ratio` type (`num: i64`, `den: i64`, `den > 0`, gcd-reduced) plus `to_r()` conversions on integers/floats. Arithmetic on `Ratio` mirrors `+`, `-`, `*`, `/` with exact rational results; mixed Ratio/primitive operations follow the Ratio implementation rules (see §6.12.3).
     *   Integer overflow (O1):
-        -   Checked by default. On overflow in `+`, `-`, `*`, raises a runtime exception `OverflowError { message: "integer overflow" }`.
+        -   Checked by default. On overflow in `+`, `-`, `*`, raises a runtime exception `OverflowError { operation: "integer overflow" }` (§11.3.2).
         -   Integer division and remainder (`//`, `%`, `/%`) by zero already raise `DivisionByZeroError`.
         -   Every fixed-width integer type `T` (`i8`, `i16`, `i32`, `i64`,
             `i128`, `u8`, `u16`, `u32`, `u64`, and `u128`) provides these
@@ -1627,11 +1635,11 @@ Operators are evaluated in a specific order determined by precedence (higher bin
 *   **Bitwise (`.&`, `.|`, `.^`, `.<<`, `.>>`, `.~`):**
     *   `.&`, `.|`, `.^`: Standard bitwise AND, OR, XOR on integer types (`i*`, `u*`).
     *   `.<<`, `.>>` (Shift semantics, S1):
-        -   The shift count may be any integer type; the result has the left operand's type, and neither operand is promoted. Shift count must be in range `0..bits` for the left operand's type. Out-of-range shift counts raise `ShiftOutOfRangeError { message: "shift out of range" }`.
+        -   The shift count may be any integer type; the result has the left operand's type, and neither operand is promoted. Shift count must be in range `0..bits` for the left operand's type. Out-of-range shift counts raise `ShiftOutOfRangeError { shift }`, where `shift` is the offending count as an `i32` (§11.3.2).
         -   Right shift of signed integers is arithmetic (sign-extending), matching Go semantics; right shift of unsigned integers is logical (zero-filling).
     *   `.~` (Bitwise NOT): Unary operator, performs bitwise complement on integer types.
 *   **Unary (`-`):** Arithmetic negation for signed integers and floats.
-    *   Negating the minimum value of a fixed-width integer raises `OverflowError { message: "integer overflow" }`.
+    *   Negating the minimum value of a fixed-width integer raises `OverflowError { operation: "integer overflow" }`.
     *   Unary `-` on an unsigned value is a compile-time error (dynamic code raises a runtime error). A `-` written directly before an integer literal forms a negative literal instead (§6.1.1), which fits no unsigned type.
 *   **Member Access (`.`):** Access fields/methods, UFCS, static methods. See Section [9.4](#94-method-call-syntax-resolution).
 *   **Function Call (`()`):** Invokes functions/methods. See Section [7.4](#74-function-invocation).
@@ -1762,7 +1770,7 @@ If the value already matches the target type, the cast returns the value unchang
 - **float → float:** Convert to the target float width (`f32`/`f64`), rounding per IEEE-754.
 - **float → int:** Truncate toward zero, then **range-check** against the target integer bounds.
   - `NaN` or `±Inf` is an error.
-  - Out-of-range results raise `OverflowError { message: "integer overflow" }`.
+  - Out-of-range results raise `OverflowError { operation: "integer overflow" }`.
 
 **N3. Interface upcast.**
 If the target is an interface type, the runtime checks whether the value implements that interface and, if so, returns an interface value that captures the implementation dictionary at the cast site (import-scoped). If the value does not implement the interface, the cast raises an exception.
@@ -2096,9 +2104,16 @@ A `derive` declaration (§10.2.6) in dynamic code is checked when `def`
 evaluates it; a field that does not implement the derived interface makes
 `def` return an `Error`.
 
-Relative vs absolute package paths inside `def`:
--   If the code inside `def` begins with `package Foo;` and `p` is bound to package `Qux`, the definitions land under `Qux.Foo` (relative subpackage).
--   Fully qualified paths (e.g., `package root.util.foo;` if your naming scheme supports it) are treated as absolute.
+Package headers inside `def`:
+-   A `package` header in code passed to `def` (or `eval`) follows the single-segment grammar of §13.2. If the code begins with `package tools` and `p` is bound to package `root`, the definitions land in `root.tools`, a subpackage of `p`.
+-   A dotted header such as `package other.tools` is a parse error. To define into a package elsewhere, obtain that package object by its fully qualified name and call `def` on it:
+    ```able
+    root := dyn.def_package("root")!
+    root.def("package tools\nfn version() -> i32 { 1 }")!   ## root.tools
+
+    tools := dyn.def_package("other.tools")!
+    tools.def("fn version() -> i32 { 2 }")!                  ## other.tools
+    ```
 
 Special-form block sugar:
 -   `p.def { ... }` is sugar for passing the enclosed Able source to `p.def("...")`. The block uses normal Able grammar (braces; no special `end`).
@@ -4574,6 +4589,8 @@ value = risky_operation() rescue { case _ => default_value } ## Provide default 
 
 Errors must implement the `Error` interface. An optional `cause` enables error chaining.
 
+`void` and `nil` may not implement `Error`: `impl Error for void` and `impl Error for nil` are compile errors. `void` means successful completion in `!void` (§11.2.2) and `nil` means absence in `?T`; an implementation would give the same value both meanings. An Error without a payload is a named empty struct, such as `struct Cancelled {}`.
+
 ```able
 interface Error {
   fn message(self: Self) -> String
@@ -4590,6 +4607,10 @@ The standard library defines a small set of core error types implementing `Error
 ## Arithmetic
 struct DivisionByZeroError {}
 impl Error for DivisionByZeroError { fn message(self: Self) -> String { "division by zero" } fn cause(self: Self) -> ?Error { nil } }
+struct OverflowError { operation: String }
+impl Error for OverflowError { fn message(self: Self) -> String { self.operation } fn cause(self: Self) -> ?Error { nil } }
+struct ShiftOutOfRangeError { shift: i32 }
+impl Error for ShiftOutOfRangeError { fn message(self: Self) -> String { `shift ${self.shift} out of range` } fn cause(self: Self) -> ?Error { nil } }
 
 ## Indexing
 struct IndexError { index: u64, length: u64 }
@@ -4606,7 +4627,7 @@ impl Error for ParseError { fn message(self: Self) -> String { self.message } fn
 Language-defined raises map to these errors:
 
 -   Division or remainder by zero raises `DivisionByZeroError`.
--   Integer overflow raises `OverflowError { message: "integer overflow" }`; shift-out-of-range raises `ShiftOutOfRangeError { message: "shift out of range" }`.
+-   Integer overflow raises `OverflowError { operation: "integer overflow" }`; shift-out-of-range raises `ShiftOutOfRangeError { shift }` with the offending count.
 
 Array bounds failures produce an inspectable `IndexError { index, length }`
 in the indexing operation's result (§14.1.1). An explicit `raise` of that Error
