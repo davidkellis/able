@@ -86,7 +86,8 @@ func (i *Interpreter) prepareUsingCall(fn *runtime.FunctionValue, decl *ast.Func
 		invocation.TypeArguments = i.inferCallTypeArgumentsForArguments(plan, decl, args)
 	}
 	invocation.TypeArguments = i.resolveSelectedCallTypeArguments(invocation.TypeArguments, env)
-	methodArgs, err := mapTypeArgumentsByNames(plan.namesByIndex, plan.expectedCount, invocation.TypeArguments, plan.callingCtx)
+	staticArgs, methodTypes := usingStaticOwnerTypeArguments(fn, decl, &invocation)
+	methodArgs, err := mapTypeArgumentsByNames(plan.namesByIndex, plan.expectedCount, methodTypes, plan.callingCtx)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -113,10 +114,22 @@ func (i *Interpreter) prepareUsingCall(fn *runtime.FunctionValue, decl *ast.Func
 		bindings[name] = nil
 	}
 	var bounds []usingCallBound
-	if receiver, hasReceiver := resolveMethodSetReceiver(decl, args); hasReceiver && fn.MethodSet != nil {
-		ownerArgs := i.methodSetConstraintBindings(fn.MethodSet, receiver)
+	if fn.MethodSet != nil {
 		owner := i.methodSetConstraintPlan(fn.MethodSet)
-		bounds = i.addUsingCallBounds(bounds, owner.constraints, ownerArgs, fn.Closure)
+		var ownerArgs map[string]ast.TypeExpression
+		if receiver, hasReceiver := resolveMethodSetReceiver(decl, args); hasReceiver {
+			ownerArgs = i.methodSetConstraintBindings(fn.MethodSet, receiver)
+		} else if len(staticArgs) != 0 {
+			ownerNames := buildGenericParamNamesByIndex(fn.MethodSet.GenericParams)
+			ownerArgs, err = mapTypeArgumentsByNames(ownerNames, len(ownerNames), staticArgs, plan.callingCtx)
+			if err != nil {
+				return nil, nil, err
+			}
+			ownerArgs["Self"] = substituteTypeParamsWithMap(fn.MethodSet.TargetType, ownerArgs)
+		}
+		if ownerArgs != nil {
+			bounds = i.addUsingCallBounds(bounds, owner.constraints, ownerArgs, fn.Closure)
+		}
 		for index, bound := range bounds {
 			// A method's own type parameter shadows the method-set parameter.
 			if _, shadowed := plan.genericNames[bound.parameter]; shadowed {
@@ -168,6 +181,28 @@ func (i *Interpreter) prepareUsingCall(fn *runtime.FunctionValue, decl *ast.Func
 		}
 	}
 	return &invocation, bindings, nil
+}
+
+// The checker records the owner's inferred arguments before a static method's
+// own type arguments. Instance methods recover owner arguments from self.
+func usingStaticOwnerTypeArguments(fn *runtime.FunctionValue, decl *ast.FunctionDefinition, call *ast.FunctionCall) (owner, method []ast.TypeExpression) {
+	args := call.TypeArguments
+	if fn.TypeQualified && fn.MethodSet != nil {
+		count := len(fn.MethodSet.GenericParams)
+		if len(args) == count+len(decl.GenericParams) {
+			return args[:count], args[count:]
+		}
+	}
+	return nil, args
+}
+
+func usingCallTypeBindings(fn *runtime.FunctionValue, decl *ast.FunctionDefinition, call *ast.FunctionCall) []runtime.EnvironmentBinding {
+	owner, method := usingStaticOwnerTypeArguments(fn, decl, call)
+	var bindings []runtime.EnvironmentBinding
+	if len(owner) != 0 {
+		bindings = buildExplicitCallTypeBindingRuntimeValues(fn.MethodSet.GenericParams, owner)
+	}
+	return append(bindings, buildExplicitCallTypeBindingRuntimeValues(decl.GenericParams, method)...)
 }
 
 type usingCallBound struct {

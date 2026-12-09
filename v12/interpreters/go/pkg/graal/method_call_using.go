@@ -55,6 +55,13 @@ func (g *gen) prepareUsingMethodCall(expr ast.Expression) (*usingMethodPlan, err
 		if definition {
 			candidate, err = g.usingStaticMethod(value, name.Name, call)
 			static = candidate != nil || err != nil
+		} else if sig, found, err := g.genericStaticTarget(owner.Name, name.Name, call.Arguments, call.TypeArguments, call); found || err != nil {
+			if err != nil {
+				return nil, err
+			}
+			normalized := *call
+			normalized.Arguments = completeCallArguments(sig.params, call.Arguments)
+			return &usingMethodPlan{sig: sig, call: &normalized}, nil
 		}
 	}
 	if !static {
@@ -70,6 +77,19 @@ func (g *gen) prepareUsingMethodCall(expr ast.Expression) (*usingMethodPlan, err
 	if candidate == nil || candidate.methodBinding == nil {
 		return nil, g.fail(call.Using[0], "using requires a method declaration with generic bounds")
 	}
+	sig, err := g.bindUsingMethodCandidate(candidate, call)
+	if err != nil {
+		return nil, err
+	}
+	normalized := *call
+	normalized.Arguments = candidate.methodBinding.arguments
+	if !static {
+		normalized.Arguments = append([]ast.Expression{member.Object}, normalized.Arguments...)
+	}
+	return &usingMethodPlan{sig: sig, call: &normalized}, nil
+}
+
+func (g *gen) bindUsingMethodCandidate(candidate *callableCandidate, call *ast.FunctionCall) (*fnSig, error) {
 	selections, err := g.resolveCallUsing(call)
 	if err != nil {
 		return nil, err
@@ -81,12 +101,7 @@ func (g *gen) prepareUsingMethodCall(expr ast.Expression) (*usingMethodPlan, err
 	if err := checkUnusedCallUsing(selections); err != nil {
 		return nil, g.fail(call, "%v", err)
 	}
-	normalized := *call
-	normalized.Arguments = candidate.methodBinding.arguments
-	if !static {
-		normalized.Arguments = append([]ast.Expression{member.Object}, normalized.Arguments...)
-	}
-	return &usingMethodPlan{sig: sig, call: &normalized}, nil
+	return sig, nil
 }
 
 func (g *gen) usingStaticMethod(receiver valType, name string, call *ast.FunctionCall) (*callableCandidate, error) {

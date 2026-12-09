@@ -1,0 +1,18 @@
+package main
+
+interface Rank { fn rank(self: Self) -> i32; }
+struct Item { value: i32 }
+ByValue = impl Rank for Item { fn rank(self: Self) -> i32 { self.value } }
+
+struct Holder T { value: ?T }
+methods Holder T where T: Rank {
+  fn inspect(value: T) -> i32 { value.rank() }
+  fn empty() -> Holder T { Holder { value: nil } }
+}
+
+fn main() -> void {
+  item := Item { value: 7 }
+  print(Holder.inspect(item) using ByValue)
+  empty: Holder Item := Holder.empty() using ByValue
+  print(empty.value == nil)
+}

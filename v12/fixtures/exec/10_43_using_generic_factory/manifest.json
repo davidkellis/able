@@ -1,0 +1,4 @@
+{
+  "description": "The static method's generic owner is inferred from an argument or the expected result before applying using",
+  "expect": { "stdout": ["7", "true"], "exit": 0 }
+}

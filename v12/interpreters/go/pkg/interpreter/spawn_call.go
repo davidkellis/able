@@ -275,7 +275,11 @@ func (i *Interpreter) prepareSpawnParameterTypes(prepared *preparedSpawnInvocati
 		bindings := i.functionCallTypeBindingSetWithPlanAndEnv(fn, declaration, prepared.call, receiver, found, plan, env)
 		// Body-use analysis may omit T even when a parameter T needs caller
 		// conversion. Preparation requires explicit and receiver bindings.
-		bindings.explicit = buildExplicitCallTypeBindingRuntimeValues(generics, prepared.call.TypeArguments)
+		if prepared.implementations != nil {
+			bindings.explicit = usingCallTypeBindings(fn, declaration, prepared.call)
+		} else {
+			bindings.explicit = buildExplicitCallTypeBindingRuntimeValues(generics, prepared.call.TypeArguments)
+		}
 		if !bindings.empty() {
 			prepared.typesEnv = runtime.NewEnvironmentWithBindingSets(fn.Closure, bindings.totalLen(), bindings.explicit, bindings.callLocal)
 		}

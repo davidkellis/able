@@ -307,7 +307,7 @@ func (i *Interpreter) invokeFunctionWithImplementations(fn *runtime.FunctionValu
 		if !reuseClosureEnv {
 			callTypeBindings = i.functionCallTypeBindingSetWithPlanAndEnv(fn, decl, call, receiver, needsCallLocalTypeBindings, callPlan, env)
 			if hasSelectedBounds {
-				callTypeBindings.explicit = buildExplicitCallTypeBindingRuntimeValues(decl.GenericParams, call.TypeArguments)
+				callTypeBindings.explicit = usingCallTypeBindings(fn, decl, call)
 			}
 			var reusableEnv *runtime.Environment
 			if len(selections) == 0 {

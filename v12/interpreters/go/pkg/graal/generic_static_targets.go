@@ -15,7 +15,7 @@ func (m *methodTarget) hasGenericOwner(structure *structTemplate, union *unionTe
 	return structure != nil && actualStructure == structure || union != nil && actualUnion == union
 }
 
-func (g *gen) genericStaticTarget(owner, name string, args []ast.Expression, explicit []ast.TypeExpression) (*fnSig, bool, error) {
+func (g *gen) genericStaticTarget(owner, name string, args []ast.Expression, explicit []ast.TypeExpression, using ...*ast.FunctionCall) (*fnSig, bool, error) {
 	structure, union := factoryNominalOwner(ast.Ty(owner), map[ast.TypeExpression]bool{})
 	definition, copied := g.definitionFactoryTarget(owner)
 	if copied {
@@ -129,7 +129,18 @@ func (g *gen) genericStaticTarget(owner, name string, args []ast.Expression, exp
 		for _, parameter := range method.fn.GenericParams {
 			methodSeed[parameter.Name.Name] = inferred[parameter.Name.Name]
 		}
-		sig, err := g.bindMethodTarget(method, self, inferred, args, nil, methodSeed)
+		var sig *fnSig
+		var binding *methodCallBinding
+		if len(using) != 0 {
+			binding, err = g.inferMethodTarget(method, self, inferred, args, nil, methodSeed)
+			if err == nil {
+				structs, ifaces, leave := method.enter()
+				sig, err = methodTargetSignature(method, self, binding.bound, structs, ifaces, method.id)
+				leave()
+			}
+		} else {
+			sig, err = g.bindMethodTarget(method, self, inferred, args, nil, methodSeed)
+		}
 		if err != nil {
 			failure = err
 			continue
@@ -141,7 +152,7 @@ func (g *gen) genericStaticTarget(owner, name string, args []ast.Expression, exp
 		structs, ifaces, leave = method.enter()
 		shapes, generic := methodCallableShapes(method, sig.subst, structs, ifaces)
 		leave()
-		candidates = append(candidates, &callableCandidate{sig: sig, params: sig.params, ret: sig.ret, arguments: actuals, patterns: shapes, generic: generic})
+		candidates = append(candidates, &callableCandidate{declaration: method, methodBinding: binding, sig: sig, params: sig.params, ret: sig.ret, arguments: actuals, patterns: shapes, generic: generic})
 	}
 	if len(candidates) == 0 {
 		if found && failure == nil {
@@ -152,6 +163,10 @@ func (g *gen) genericStaticTarget(owner, name string, args []ast.Expression, exp
 	selected, err := g.selectCallable(candidates, name)
 	if err != nil {
 		return nil, true, err
+	}
+	if len(using) != 0 {
+		sig, err := g.bindUsingMethodCandidate(selected, using[0])
+		return sig, true, err
 	}
 	return selected.sig, true, nil
 }
