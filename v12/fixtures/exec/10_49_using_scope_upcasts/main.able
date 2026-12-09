@@ -1,0 +1,37 @@
+package main
+
+import able.kernel.{Ordering, Less, Equal, Greater}
+
+interface Show for T { fn show(self: Self) -> String }
+struct Point { x: i64, y: i64 }
+impl Show for Point { fn show(self: Self) -> String { "plain" } }
+Fancy = impl Show for Point { fn show(self: Self) -> String { "fancy" } }
+
+Hundreds = impl Add i32 i32 for i32 {
+  fn add(self: Self, other: Self) -> i32 { self * 100 + other }
+}
+
+fn display(s: Show) -> String { s.show() }
+
+fn bumped(a: i32) -> i32 {
+  using Hundreds
+  a + 1
+}
+
+fn main() -> void {
+  p := Point { x: 1, y: 2 }
+  do {
+    using Fancy
+    print(p.show())
+    v: Show := p
+    print(v.show())
+    print(display(p))
+    print((p as Show).show())
+    f := p.show
+    print(f())
+  }
+  print(p.show())
+  print(display(p))
+  print(bumped(2))
+  print(2 + 1)
+}

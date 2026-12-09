@@ -617,6 +617,9 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 			g.skipArm(next)
 			return nil
 		}
+		if handled, err := g.emitDesignatedLiteralPattern(p, expect, next, load); handled || err != nil {
+			return err
+		}
 		if expect.kind == kindUnion {
 			return g.emitUnionLiteralPattern(p, expect, next, load)
 		}

@@ -670,10 +670,12 @@ func (w *specState) callType(call *ast.FunctionCall, env map[string]valType) (va
 
 func (w *specState) demand(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, at ast.Node) (*fnSig, error) {
 	var selections []callUsingSelection
-	if call, ok := at.(*ast.FunctionCall); ok && len(call.Using) != 0 {
-		g := &gen{file: w.file, fn: w.fn, aliases: aliasesOf(w.fn), structs: w.structs, ifaces: w.ifaces}
+	var designating *gen
+	call, _ := at.(*ast.FunctionCall)
+	if call != nil && (len(call.Using) != 0 || callDesignationSite(call) != nil) {
+		designating = &gen{file: w.file, fn: w.fn, aliases: aliasesOf(w.fn), structs: w.structs, ifaces: w.ifaces}
 		var err error
-		selections, err = g.resolveCallUsing(call)
+		selections, err = designating.resolveCallUsing(call)
 		if err != nil {
 			return nil, err
 		}
@@ -681,6 +683,9 @@ func (w *specState) demand(tmpl *fnSig, explicit []ast.TypeExpression, argTypes 
 	bound, err := bindCallDictionaries(tmpl, explicit, argTypes, w.structs, w.ifaces, w.fn.subst, selections, tmpl.polyAmbient)
 	if err != nil {
 		return nil, fmt.Errorf("%s:%d: %w", w.file, lineOf(at), err)
+	}
+	if designating != nil {
+		designating.designateCallBindings(tmpl, call, bound)
 	}
 	if err := checkUnusedCallUsing(selections); err != nil {
 		return nil, fmt.Errorf("%s:%d: %w", w.file, lineOf(at), err)
@@ -938,6 +943,7 @@ func (g *gen) specFor(tmpl *fnSig, call *ast.FunctionCall) (*fnSig, error) {
 	if err != nil {
 		return nil, g.fail(call, "%v", err)
 	}
+	g.designateCallBindings(tmpl, call, bound)
 	if err := checkUnusedCallUsing(selections); err != nil {
 		return nil, g.fail(call, "%v", err)
 	}

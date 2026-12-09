@@ -29,7 +29,7 @@ func (g *gen) protocolMethod(value valType, protocol, name string, args []ast.Ex
 		return nil, err
 	}
 	for _, method := range methods {
-		if !interfaceHasProtocol(method.iface, protocol, map[*ifaceLayout]bool{}) {
+		if !interfaceHasProtocol(method.iface, protocol, map[*ifaceLayout]bool{}) || !selectedProtocolAllows(value, protocol, method.iface) {
 			continue
 		}
 		if value.kind == kindInterface && method.method.staticOnly {

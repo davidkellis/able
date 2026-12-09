@@ -51,8 +51,6 @@ func resolveModuleBindings(file string, module *ast.Module) error {
 	}
 	for _, stmt := range module.Body {
 		switch def := stmt.(type) {
-		case *ast.UsingDeclaration:
-			return fmt.Errorf("%s:%d: using declarations are not implemented", file, lineOf(def))
 		case *ast.FunctionDefinition:
 			if activeGlobals != nil && def == activeGlobals.init {
 				continue
@@ -108,6 +106,7 @@ func resolvedID(id *ast.Identifier, name string) *ast.Identifier {
 	}
 	out := ast.NewIdentifier(name)
 	ast.SetSpan(out, id.Span())
+	inheritDesignationRegion(id, out)
 	return out
 }
 func (r *bindingResolver) bind(id *ast.Identifier, fresh bool) *ast.Identifier {
@@ -182,8 +181,6 @@ func (r *bindingResolver) statements(body []ast.Statement) error {
 	var locals []*ast.AssignmentExpression
 	for i, statement := range body {
 		switch n := statement.(type) {
-		case *ast.UsingDeclaration:
-			return fmt.Errorf("%s:%d: using declarations are not implemented", r.file, lineOf(n))
 		case *ast.ReturnStatement:
 			if err := r.expression(&n.Argument); err != nil {
 				return err

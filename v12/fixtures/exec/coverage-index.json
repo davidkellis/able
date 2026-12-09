@@ -418,6 +418,7 @@
   {"id": "exec/10_46_using_scope_file","status": "seeded","spec_sections": ["10.3.5","13.4"],"focus": "a top-level designation covers its whole file only, through selectively imported and package-qualified names"},
   {"id": "exec/10_47_using_scope_overlap_diag","status": "seeded","spec_sections": ["10.3.5"],"focus": "overlapping designations taking effect at the same point are compile-time errors"},
   {"id": "exec/10_48_using_scope_names_diag","status": "seeded","spec_sections": ["10.3.5"],"focus": "a designation must name a visible named implementation"},
+  {"id": "exec/10_49_using_scope_upcasts","status": "seeded","spec_sections": ["10.3.5"],"focus": "designations apply to upcasts, method values and primitive arithmetic operators"},
   {"id": "exec/11_00_errors_match_loop_combo","status": "seeded","spec_sections": ["8.1.2","8.2.2","11.3"],"focus": "match-driven control flow with raise/rescue inside a loop"},
   {"id": "exec/11_01_return_statement_type_enforcement","status": "seeded","spec_sections": ["11.1"],"focus": "return statements enforce declared return types and skip unreachable tails"},
   {"id": "exec/11_01_return_statement_typecheck_diag","status": "seeded","spec_sections": ["7.3"],"focus": "typechecker flags return type mismatches that would surface at runtime"},

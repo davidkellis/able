@@ -25,6 +25,9 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 	if g.fn != nil && g.fn.kernelDelegate {
 		return nil, false, nil
 	}
+	if len(site) != 0 {
+		value = g.designatedValue(site[0], value)
+	}
 	if candidate, found, err := g.generatorCandidate(value, name, args, explicit); found || err != nil {
 		return candidate, found, err
 	}

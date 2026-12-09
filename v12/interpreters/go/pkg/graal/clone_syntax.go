@@ -11,6 +11,7 @@ func inheritSyntaxSource(source, target ast.Node) {
 	if path := sourceOrigins[source]; path != "" {
 		sourceOrigins[target] = path
 	}
+	inheritDesignationRegion(source, target)
 	if frames := inlineSourceOrigins[source]; len(frames) != 0 {
 		inlineSourceOrigins[target] = append([]ast.Node(nil), frames...)
 	}
@@ -67,6 +68,7 @@ func cloneSyntaxValue(value reflect.Value) reflect.Value {
 			if frames := inlineSourceOrigins[original]; len(frames) != 0 {
 				inlineSourceOrigins[copy.Interface().(ast.Node)] = append([]ast.Node(nil), frames...)
 			}
+			inheritDesignationRegion(original, copy.Interface().(ast.Node))
 		}
 	}
 	return copy

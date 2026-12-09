@@ -85,6 +85,7 @@ func globalPatternNames(target ast.AssignmentTarget) []*ast.Identifier {
 }
 
 func prepareModuleGlobals(file string, module *ast.Module, units map[string]*pkgScope) error {
+	noteDesignationRegions(module)
 	scope := &globalScope{byName: map[string]*globalField{}, byID: map[string]*globalField{},
 		groups: map[*ast.AssignmentExpression][]*globalField{}, inferring: map[*ast.AssignmentExpression]bool{}}
 	activeGlobals = scope

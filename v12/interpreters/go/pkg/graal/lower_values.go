@@ -119,6 +119,7 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 	if err != nil {
 		return err
 	}
+	leftType = g.designatedValue(expr, leftType)
 	if expr.Operator == "==" || expr.Operator == "!=" {
 		if hasSelectedNamedProtocol(leftType, "Eq") || hasSelectedNamedProtocol(leftType, "PartialEq") {
 			if found, err := g.emitInterfaceEquality(expr, leftType); found || err != nil {

@@ -144,6 +144,9 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 		g.a.numericConvert(got, want)
 		return nil
 	}
+	if want.kind == kindInterface && got.kind != kindInterface {
+		got = g.designatedValue(at, got)
+	}
 	if want.kind == kindInterface && want.class != errorClass && !(got.kind == kindInterface && ifaceExtends(got.class, want.class)) && typeImplementsClass(got, want.class, g.structs) {
 		return g.emitInterfaceView(got, want, at)
 	}

@@ -1,0 +1,7 @@
+{
+  "description": "A designation applies to upcasts in its region (typed declarations, interface arguments, casts) and to method values; a designated Add implementation replaces primitive addition",
+  "expect": {
+    "stdout": ["fancy", "fancy", "fancy", "fancy", "fancy", "plain", "plain", "201", "3"],
+    "exit": 0
+  }
+}
