@@ -150,10 +150,10 @@ func (c *Checker) collectImplementationMatches(subject Type, iface InterfaceType
 	var matches []implementationMatch
 	bestDetail := ""
 	for _, spec := range c.implementations {
-		if spec.ImplName != "" {
+		if spec.InterfaceName != iface.InterfaceName {
 			continue
 		}
-		if spec.InterfaceName != iface.InterfaceName {
+		if !c.implicitImplementationVisible(&spec) {
 			continue
 		}
 		subst, _, ok := c.matchImplementationTarget(subject, spec.Target, spec.TypeParams)

@@ -1,0 +1,9 @@
+{
+  "description": "Two overlapping using designations that take effect at the same point (one statement, or both at a file's top level) are rejected",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_47_using_scope_overlap_diag/main.able:23:7 typechecker: using ByX and Desc designate overlapping implementations of Ord",
+      "typechecker: v12/fixtures/exec/10_47_using_scope_overlap_diag/main.able:26:14 typechecker: using ByX and ByY designate overlapping implementations of Ord"
+    ]
+  }
+}

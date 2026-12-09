@@ -1,0 +1,30 @@
+package main
+
+import able.kernel.{Ordering}
+
+struct Point { x: i64, y: i64 }
+
+ByX = impl Ord for Point {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
+  fn cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
+}
+
+ByY = impl Ord for Point {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.y.cmp(other.y) }
+  fn cmp(self: Self, other: Self) -> Ordering { self.y.cmp(other.y) }
+}
+
+Desc = impl<T> Ord for T where T: Ord {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+}
+
+using ByX
+using Desc
+
+fn both(a: Point, b: Point) -> bool {
+  using ByX, ByY
+  a < b
+}
+
+fn main() -> void {}

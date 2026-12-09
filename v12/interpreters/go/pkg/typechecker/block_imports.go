@@ -11,10 +11,12 @@ import (
 type blockImportFrame struct {
 	impls   map[*ast.ImplementationDefinition]struct{}
 	methods map[*ast.MethodsDefinition]struct{}
+	// designations in effect when the block began; restored when it ends.
+	designations *designationSet
 }
 
 func (c *Checker) pushBlockImportFrame() {
-	c.blockImports = append(c.blockImports, blockImportFrame{})
+	c.blockImports = append(c.blockImports, blockImportFrame{designations: c.designations})
 }
 
 // popBlockImportFrame removes everything the block's imports contributed.
@@ -24,6 +26,7 @@ func (c *Checker) popBlockImportFrame() {
 	}
 	frame := c.blockImports[len(c.blockImports)-1]
 	c.blockImports = c.blockImports[:len(c.blockImports)-1]
+	c.designations = frame.designations
 	if len(frame.impls) > 0 {
 		kept := c.implementations[:0]
 		for _, impl := range c.implementations {

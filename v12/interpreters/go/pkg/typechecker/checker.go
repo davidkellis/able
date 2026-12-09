@@ -66,7 +66,9 @@ type Checker struct {
 	constraintProofStack []string
 	callUsing            *callUsingContext
 	placeholderArguments map[*ast.PlaceholderExpression]bool
-	inferredTypeLabels   map[ast.TypeExpression]Type
+	// designations holds the `using` designations in effect (§10.3.5).
+	designations       *designationSet
+	inferredTypeLabels map[ast.TypeExpression]Type
 
 	builtinImplementations []ImplementationSpec
 	pendingDiagnostics     []Diagnostic
@@ -263,11 +265,19 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	env := c.global.Extend()
 	c.moduleEnv = env
 	c.applyImports(env, module.Imports)
+	c.designations = nil
+	fileDesignations, designationDiags := c.topLevelDesignations(env, module)
+	diagnostics = append(diagnostics, designationDiags...)
 	for _, stmt := range module.Body {
+		if _, ok := stmt.(*ast.UsingDeclaration); ok {
+			continue
+		}
+		c.designations = c.topLevelDesignationsFor(fileDesignations, stmt)
 		stDiags := c.checkStatement(env, stmt)
 		diagnostics = append(diagnostics, stDiags...)
 		c.recordModuleBindings(env, stmt)
 	}
+	c.designations = nil
 
 	diagnostics = append(diagnostics, checkMainSignatures(module)...)
 

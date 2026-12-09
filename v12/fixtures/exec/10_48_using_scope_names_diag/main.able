@@ -1,0 +1,17 @@
+package main
+
+import able.kernel.{Ordering}
+
+struct Point { x: i64, y: i64 }
+
+fn helper() -> i32 { 1 }
+
+fn unknown_name() -> void {
+  using ByNothing
+}
+
+fn not_an_implementation() -> void {
+  using helper
+}
+
+fn main() -> void {}

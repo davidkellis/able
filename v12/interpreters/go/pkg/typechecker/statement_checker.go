@@ -239,7 +239,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 	case *ast.ImportStatement:
 		return c.checkBlockImport(env, s)
 	case *ast.UsingDeclaration:
-		return []Diagnostic{{Message: "typechecker: using declarations are not implemented", Node: s}}
+		return c.applyBlockDesignation(env, s)
 	case *ast.DynImportStatement:
 		placeholder := Type(UnknownType{})
 		if s.IsWildcard {

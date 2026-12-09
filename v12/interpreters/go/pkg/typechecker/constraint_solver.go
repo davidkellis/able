@@ -45,7 +45,13 @@ func (c *Checker) evaluateObligations(obligations []ConstraintObligation) []Diag
 		if strings.HasPrefix(ob.Owner, "methods for ") && c.structBoundFailures[structBoundFailureKey(ob)] {
 			continue
 		}
-		for _, diag := range c.evaluateObligation(ob) {
+		previousDesignations := c.designations
+		if ob.designations != nil {
+			c.designations = ob.designations
+		}
+		obDiags := c.evaluateObligation(ob)
+		c.designations = previousDesignations
+		for _, diag := range obDiags {
 			// The same unmet constraint can arrive through several owners
 			// (a method's block and the method itself); report it once per site.
 			if detail := strings.Index(diag.Message, " is not satisfied: "); detail >= 0 && ob.Node != nil {
@@ -205,6 +211,9 @@ func (c *Checker) typeImplementsInterfaceUncached(subject Type, iface InterfaceT
 		if handled, ok, detail := c.selectedCallImplementation(subject, iface, args); handled {
 			return ok, detail
 		}
+	}
+	if handled, ok, detail := c.designatedImplementation(subject, iface, args); handled {
+		return ok, detail
 	}
 	if implementsIntrinsicInterface(subject, iface.InterfaceName, args) {
 		return true, ""

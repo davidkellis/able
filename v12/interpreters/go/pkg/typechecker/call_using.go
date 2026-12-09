@@ -29,7 +29,7 @@ func (c *Checker) checkCallObligations(env *Environment, call *ast.FunctionCall,
 		c.noteGenericLiteralCall(fn.Definition, fn.Obligations)
 	}
 	if call == nil || len(call.Using) == 0 {
-		c.obligations = append(c.obligations, fn.Obligations...)
+		c.obligations = append(c.obligations, c.stampDesignations(fn.Obligations)...)
 		return nil
 	}
 	ctx := &callUsingContext{excluded: make([]byte, len(call.Using))}

@@ -22,6 +22,9 @@ type constraintProof struct {
 func (c *Checker) typeImplementsInterface(subject Type, iface InterfaceType, args []Type) (ok bool, detail string) {
 	label := canonicalConstraintProofKey(subject, iface, args)
 	key := label
+	if c.designations != nil {
+		key += "|using:" + c.designations.cacheKey()
+	}
 	var usingMark int
 	if c.callUsing != nil {
 		key += ":" + string(c.callUsing.excluded)

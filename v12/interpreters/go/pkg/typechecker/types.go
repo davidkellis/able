@@ -249,6 +249,9 @@ type ConstraintObligation struct {
 	Subject    Type
 	Context    string
 	Node       ast.Node
+	// designations are the `using` designations in effect where the
+	// obligation arose, for proofs deferred to the end of the module.
+	designations *designationSet
 }
 
 type TypeParameterType struct {
