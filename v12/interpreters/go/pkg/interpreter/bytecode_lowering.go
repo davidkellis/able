@@ -69,7 +69,7 @@ func emitStatement(ctx *bytecodeLoweringContext, i *Interpreter, stmt ast.Statem
 			return bytecodeUnsupported("nil dynimport statement")
 		}
 		ctx.emit(bytecodeInstruction{op: bytecodeOpDynImport, node: s})
-	case *ast.ExportStatement, *ast.PackageStatement, *ast.PreludeStatement:
+	case *ast.ExportStatement, *ast.PackageStatement, *ast.PreludeStatement, *ast.UsingDeclaration:
 		ctx.emit(bytecodeInstruction{op: bytecodeOpConst, value: runtime.NilValue{}})
 	case *ast.ReturnStatement:
 		if s == nil {
@@ -370,7 +370,7 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 			return nil
 		default:
 			op := bytecodeBinaryOpcodeForOperator(n.Operator)
-			if ctx.binaryUsesTypeParameter(n) {
+			if ctx.binaryUsesTypeParameter(n) || ctx.binaryDesignated(n) {
 				op = bytecodeOpGenericBinary
 			} else {
 				if instr, ok := bytecodeBinaryCastSlotFloatConstInstruction(ctx, n); ok {

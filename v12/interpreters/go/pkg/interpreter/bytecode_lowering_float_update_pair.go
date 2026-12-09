@@ -59,7 +59,7 @@ func emitTryFloatUpdatePair(ctx *bytecodeLoweringContext, i *Interpreter, statem
 		return false, nil
 	}
 	stackExpr, ok := firstPlan.stackExpr.(*ast.BinaryExpression)
-	if !ok || stackExpr == nil {
+	if !ok || stackExpr == nil || bytecodeDesignationRegionNode(stackExpr) {
 		return false, nil
 	}
 	scaleInstr, ok := bytecodeBinaryFloatMulSlotConstInstruction(ctx, stackExpr)

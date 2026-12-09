@@ -9,14 +9,12 @@ import (
 
 type resolvedDesignations struct {
 	implementations []runtime.ImplementationNamespaceValue
-	err             error
 }
 
 // installDesignationRegions registers a module's `using` regions before it
 // is lowered or evaluated. Programs without designations pay nothing later.
 func (i *Interpreter) installDesignationRegions(module *ast.Module) {
-	regions := moduleDesignationRegions(module, i.nodeOrigins)
-	if len(regions) == 0 {
+	if module == nil {
 		return
 	}
 	i.designationMu.Lock()
@@ -28,6 +26,10 @@ func (i *Interpreter) installDesignationRegions(module *ast.Module) {
 		i.designationModules = make(map[*ast.Module]struct{})
 	}
 	i.designationModules[module] = struct{}{}
+	regions := moduleDesignationRegions(module, i.nodeOrigins)
+	if len(regions) == 0 {
+		return
+	}
 	var sets []designationRegions
 	if current := i.designationRegionSets.Load(); current != nil {
 		sets = append(sets, *current...)
@@ -63,8 +65,7 @@ func (i *Interpreter) resolveDesignationScope(scope *designationScope, env *runt
 		return nil, nil
 	}
 	if cached, ok := i.designationResolved.Load(scope); ok {
-		resolved := cached.(*resolvedDesignations)
-		return resolved.implementations, resolved.err
+		return cached.(*resolvedDesignations).implementations, nil
 	}
 	outer, err := i.resolveDesignationScope(scope.parent, env)
 	var own []runtime.ImplementationNamespaceValue
@@ -97,9 +98,13 @@ func (i *Interpreter) resolveDesignationScope(scope *designationScope, env *runt
 		}
 		combined = append(combined, own...)
 	}
-	actual, _ := i.designationResolved.LoadOrStore(scope, &resolvedDesignations{implementations: combined, err: err})
-	resolved := actual.(*resolvedDesignations)
-	return resolved.implementations, resolved.err
+	if err != nil {
+		// A lookup from an environment that cannot see the names (for
+		// example while lowering) must not poison later resolutions.
+		return nil, err
+	}
+	actual, _ := i.designationResolved.LoadOrStore(scope, &resolvedDesignations{implementations: combined})
+	return actual.(*resolvedDesignations).implementations, nil
 }
 
 func designationImplementationValue(env *runtime.Environment, name string) (runtime.ImplementationNamespaceValue, bool) {

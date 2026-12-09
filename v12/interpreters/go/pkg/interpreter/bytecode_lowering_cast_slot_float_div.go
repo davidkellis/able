@@ -25,7 +25,7 @@ func bytecodeBinaryCastSlotFloatConstInstruction(ctx *bytecodeLoweringContext, e
 }
 
 func bytecodeBinaryCastSlotFloatConstInstructionForOperator(ctx *bytecodeLoweringContext, expr *ast.BinaryExpression, operator string, opcode bytecodeOp) (bytecodeInstruction, bool) {
-	if ctx == nil || expr == nil || expr.Operator != operator {
+	if ctx == nil || expr == nil || bytecodeDesignationRegionNode(expr) || expr.Operator != operator {
 		return bytecodeInstruction{}, false
 	}
 

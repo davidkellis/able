@@ -67,7 +67,7 @@ func bytecodeFloatRegionPlanForExpression(ctx *bytecodeLoweringContext, expr ast
 			steps = append(steps, bytecodeFloatRegionStep{kind: bytecodeFloatRegionConst, value: value, floatKind: kind})
 			return true
 		case *ast.BinaryExpression:
-			if node == nil || node.Left == nil || node.Right == nil {
+			if node == nil || bytecodeDesignationRegionNode(node) || node.Left == nil || node.Right == nil {
 				return false
 			}
 			var kind bytecodeFloatRegionStepKind

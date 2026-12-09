@@ -16,7 +16,7 @@ func bytecodeJumpIfFalseBinarySlotSlotInstruction(ctx *bytecodeLoweringContext, 
 		return bytecodeInstruction{}, false
 	}
 	binary, ok := expr.(*ast.BinaryExpression)
-	if !ok || binary == nil || !bytecodeComparisonOperator(binary.Operator) {
+	if !ok || binary == nil || bytecodeDesignationRegionNode(binary) || !bytecodeComparisonOperator(binary.Operator) {
 		return bytecodeInstruction{}, false
 	}
 	if ctx.binaryUsesTypeParameter(binary) {
@@ -53,7 +53,7 @@ func bytecodeJumpIfFalseArrayReadSlotCompareSlotInstruction(ctx *bytecodeLowerin
 		return bytecodeInstruction{}, false
 	}
 	binary, ok := expr.(*ast.BinaryExpression)
-	if !ok || binary == nil || !bytecodeComparisonOperator(binary.Operator) {
+	if !ok || binary == nil || bytecodeDesignationRegionNode(binary) || !bytecodeComparisonOperator(binary.Operator) {
 		return bytecodeInstruction{}, false
 	}
 	call, ok := binary.Left.(*ast.FunctionCall)
@@ -105,7 +105,7 @@ func bytecodeJumpIfFalseArrayIndexSlotCompareSlotInstruction(ctx *bytecodeLoweri
 		return bytecodeInstruction{}, false
 	}
 	binary, ok := expr.(*ast.BinaryExpression)
-	if !ok || binary == nil || !bytecodeComparisonOperator(binary.Operator) {
+	if !ok || binary == nil || bytecodeDesignationRegionNode(binary) || !bytecodeComparisonOperator(binary.Operator) {
 		return bytecodeInstruction{}, false
 	}
 	indexExpr, castTarget, ok := bytecodeArrayIndexCompareLeft(binary.Left)

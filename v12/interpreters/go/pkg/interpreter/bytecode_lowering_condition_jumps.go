@@ -51,7 +51,7 @@ func bytecodeEmitJumpIfFalseSlotConstConjunction(ctx *bytecodeLoweringContext, e
 
 func bytecodeJumpIfFalseSlotConstConjunctionInstructions(ctx *bytecodeLoweringContext, expr ast.Expression) ([]bytecodeInstruction, bool) {
 	binary, ok := expr.(*ast.BinaryExpression)
-	if !ok || binary == nil || binary.Operator != "&&" {
+	if !ok || binary == nil || bytecodeDesignationRegionNode(binary) || binary.Operator != "&&" {
 		instr, ok := bytecodeJumpIfFalseBinarySlotConstInstruction(ctx, expr)
 		if !ok {
 			return nil, false

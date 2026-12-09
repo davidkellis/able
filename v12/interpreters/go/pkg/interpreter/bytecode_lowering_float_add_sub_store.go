@@ -17,7 +17,7 @@ func bytecodeStoreSlotFloatAddSubPlan(ctx *bytecodeLoweringContext, targetName s
 		return bytecodeStoreSlotFloatAddSubLoweringPlan{}, false
 	}
 	add, ok := expr.(*ast.BinaryExpression)
-	if !ok || add == nil || add.Operator != "+" {
+	if !ok || add == nil || bytecodeDesignationRegionNode(add) || add.Operator != "+" {
 		return bytecodeStoreSlotFloatAddSubLoweringPlan{}, false
 	}
 
@@ -37,7 +37,7 @@ func bytecodeStoreSlotFloatAddSubPlan(ctx *bytecodeLoweringContext, targetName s
 			return bytecodeStoreSlotFloatAddSubLoweringPlan{}, false
 		}
 		subCandidate, ok := add.Left.(*ast.BinaryExpression)
-		if !ok || subCandidate == nil || subCandidate.Operator != "-" {
+		if !ok || subCandidate == nil || bytecodeDesignationRegionNode(subCandidate) || subCandidate.Operator != "-" {
 			return bytecodeStoreSlotFloatAddSubLoweringPlan{}, false
 		}
 		baseIdent = candidate

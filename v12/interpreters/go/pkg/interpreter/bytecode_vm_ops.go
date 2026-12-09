@@ -11,6 +11,9 @@ func (vm *bytecodeVM) applyUnaryInstruction(instr *bytecodeInstruction, operand 
 	var expression ast.Expression
 	if unary, ok := instr.node.(*ast.UnaryExpression); ok {
 		expression = unary.Operand
+		if result, handled, err := vm.interp.applyDesignatedUnaryOperator(unary, operand, vm.env); handled {
+			return result, err
+		}
 	}
 	return vm.interp.applyUnaryOperatorInScope(instr.operator, expression, operand, vm.env)
 }
@@ -548,6 +551,14 @@ func (vm *bytecodeVM) execBinary(instr *bytecodeInstruction, slotConstIntImmTabl
 				vm.ip++
 				return false, nil
 			}
+		}
+		if result, handled, err := vm.interp.applyDesignatedBinaryOperator(expr, bytecodeMaterializeRawValue(left), bytecodeMaterializeRawValue(right), vm.env); handled {
+			if err != nil {
+				return vm.handleBytecodeRuntimeError(err, instr.node)
+			}
+			vm.replaceTop2Unchecked(result)
+			vm.ip++
+			return false, nil
 		}
 	}
 	if instr.operator == "+" {

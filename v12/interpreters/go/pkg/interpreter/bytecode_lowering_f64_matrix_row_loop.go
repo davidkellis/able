@@ -154,14 +154,14 @@ func bytecodeF64MatrixRowLoopArrayGetDeclaration(stmt ast.Statement) (string, st
 
 func bytecodeF64MatrixRowLoopAddMulArrayGetNames(expr ast.Expression, accumulatorName string) (string, string, string, string, bool) {
 	add, ok := expr.(*ast.BinaryExpression)
-	if !ok || add == nil || add.Operator != "+" {
+	if !ok || add == nil || bytecodeDesignationRegionNode(add) || add.Operator != "+" {
 		return "", "", "", "", false
 	}
 	if bytecodeIdentifierExpressionName(add.Left) != accumulatorName {
 		return "", "", "", "", false
 	}
 	mul, ok := add.Right.(*ast.BinaryExpression)
-	if !ok || mul == nil || mul.Operator != "*" {
+	if !ok || mul == nil || bytecodeDesignationRegionNode(mul) || mul.Operator != "*" {
 		return "", "", "", "", false
 	}
 	leftReceiverName, leftIndexName, ok := bytecodeSingleArrayGetPropagationNames(mul.Left)

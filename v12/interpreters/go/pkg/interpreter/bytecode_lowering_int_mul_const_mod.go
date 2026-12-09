@@ -9,11 +9,11 @@ func bytecodeStoreSlotIntMulConstModConstInstruction(ctx *bytecodeLoweringContex
 		return bytecodeInstruction{}, false
 	}
 	mod, ok := expr.(*ast.BinaryExpression)
-	if !ok || mod == nil || mod.Operator != "%" || mod.Left == nil || mod.Right == nil {
+	if !ok || mod == nil || bytecodeDesignationRegionNode(mod) || mod.Operator != "%" || mod.Left == nil || mod.Right == nil {
 		return bytecodeInstruction{}, false
 	}
 	mul, ok := mod.Left.(*ast.BinaryExpression)
-	if !ok || mul == nil || mul.Operator != "*" || mul.Left == nil || mul.Right == nil {
+	if !ok || mul == nil || bytecodeDesignationRegionNode(mul) || mul.Operator != "*" || mul.Left == nil || mul.Right == nil {
 		return bytecodeInstruction{}, false
 	}
 	left, ok := mul.Left.(*ast.Identifier)

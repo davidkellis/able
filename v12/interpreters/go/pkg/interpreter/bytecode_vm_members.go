@@ -228,7 +228,11 @@ func (vm *bytecodeVM) execMemberAccess(instr bytecodeInstruction) error {
 	obj = vm.materializePrimitiveValue(bytecodeMaterializationRequiredDynamic, bytecodeMaterializationReasonInterfaceUnion, obj)
 	memberName := instr.name
 	if member, ok := instr.node.(*ast.MemberAccessExpression); ok {
-		if method, err := vm.interp.selectedMemberMethod(member, memberName, vm.env); err != nil {
+		method, err := vm.interp.selectedMemberMethod(member, memberName, vm.env)
+		if err == nil && method == nil {
+			method, err = vm.interp.designatedMemberMethod(member, memberName, obj, vm.env)
+		}
+		if err != nil {
 			return err
 		} else if method != nil {
 			vm.replaceTop1Unchecked(runtime.BoundMethodValue{Receiver: obj, Method: method})

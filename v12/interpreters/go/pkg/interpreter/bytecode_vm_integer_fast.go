@@ -59,6 +59,14 @@ func (vm *bytecodeVM) execCastOpcode(instr *bytecodeInstruction) error {
 		return fmt.Errorf("bytecode cast expects node")
 	}
 	targetType := vm.canonicalRuntimeTypeExpression(castExpr.TargetType)
+	if view, handled, err := vm.interp.designatedUpcast(castExpr, targetType, val, vm.env); handled {
+		if err != nil {
+			return err
+		}
+		vm.appendStackValue(view)
+		vm.ip++
+		return nil
+	}
 	if targetKind, ok := bytecodeSimpleIntegerTargetKind(targetType); ok {
 		info, infoOK := lookupIntegerInfo(targetKind)
 		if !infoOK {

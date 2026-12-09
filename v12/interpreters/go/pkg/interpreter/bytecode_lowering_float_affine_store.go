@@ -46,7 +46,7 @@ func bytecodeStoreSlotFloatAffineInstruction(ctx *bytecodeLoweringContext, expr 
 		return bytecodeStoreSlotFloatAffineLoweringPlan{}, false
 	}
 	sub, ok := expr.(*ast.BinaryExpression)
-	if !ok || sub == nil || sub.Operator != "-" {
+	if !ok || sub == nil || bytecodeDesignationRegionNode(sub) || sub.Operator != "-" {
 		return bytecodeStoreSlotFloatAffineLoweringPlan{}, false
 	}
 	offsetVal, offsetKind, ok := bytecodeFloatLiteralOperand(ctx, sub.Right)
@@ -54,7 +54,7 @@ func bytecodeStoreSlotFloatAffineInstruction(ctx *bytecodeLoweringContext, expr 
 		return bytecodeStoreSlotFloatAffineLoweringPlan{}, false
 	}
 	div, ok := sub.Left.(*ast.BinaryExpression)
-	if !ok || div == nil || div.Operator != "/" {
+	if !ok || div == nil || bytecodeDesignationRegionNode(div) || div.Operator != "/" {
 		return bytecodeStoreSlotFloatAffineLoweringPlan{}, false
 	}
 	divisorName, targetKind, ok := bytecodeFloatCastIdentifierOperand(div.Right)
@@ -62,7 +62,7 @@ func bytecodeStoreSlotFloatAffineInstruction(ctx *bytecodeLoweringContext, expr 
 		return bytecodeStoreSlotFloatAffineLoweringPlan{}, false
 	}
 	mul, ok := div.Left.(*ast.BinaryExpression)
-	if !ok || mul == nil || mul.Operator != "*" {
+	if !ok || mul == nil || bytecodeDesignationRegionNode(mul) || mul.Operator != "*" {
 		return bytecodeStoreSlotFloatAffineLoweringPlan{}, false
 	}
 	sourceName, scaleVal, scaleKind, ok := bytecodeFloatCastSlotMulOperand(ctx, mul, targetKind)
@@ -100,7 +100,7 @@ func bytecodeStoreSlotFloatAffineInstruction(ctx *bytecodeLoweringContext, expr 
 }
 
 func bytecodeFloatCastSlotMulOperand(ctx *bytecodeLoweringContext, expr *ast.BinaryExpression, targetKind runtime.FloatType) (string, float64, runtime.FloatType, bool) {
-	if ctx == nil || expr == nil || expr.Operator != "*" {
+	if ctx == nil || expr == nil || bytecodeDesignationRegionNode(expr) || expr.Operator != "*" {
 		return "", 0, runtime.FloatF64, false
 	}
 	trySide := func(castExpr ast.Expression, literalExpr ast.Expression) (string, float64, runtime.FloatType, bool) {

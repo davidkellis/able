@@ -24,7 +24,7 @@ func bytecodeEmitIntegerDivCast(ctx *bytecodeLoweringContext, i *Interpreter, ca
 		return false, nil
 	}
 	bin, ok := cast.Expression.(*ast.BinaryExpression)
-	if !ok || bin == nil || bin.Operator != "/" {
+	if !ok || bin == nil || bytecodeDesignationRegionNode(bin) || bin.Operator != "/" {
 		return false, nil
 	}
 	if err := emitExpression(ctx, i, bin.Left); err != nil {

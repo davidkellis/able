@@ -801,7 +801,7 @@ func (vm *bytecodeVM) execCall(instr bytecodeInstruction, currentProgram *byteco
 			callNode = call
 		}
 	}
-	if callNode != nil && len(callNode.Using) != 0 {
+	if callNode != nil && (len(callNode.Using) != 0 || vm.interp.designationScopeFor(callNode) != nil) {
 		args := vm.prepareMaterializedCallArgs(vm.stackValuesFrom(argBase), true, bytecodeMaterializationCandidateStatic, bytecodeMaterializationReasonStaticCall)
 		vm.markBytecodeArrayOwnershipValuesEscaped(args, bytecodeArrayOwnershipEscapeUnknownCall)
 		vm.truncateStack(calleeIndex)

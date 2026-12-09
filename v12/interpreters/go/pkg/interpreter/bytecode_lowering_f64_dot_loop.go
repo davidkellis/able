@@ -72,7 +72,7 @@ func bytecodeF64DotLoopBreakCondition(stmt ast.Statement) (string, string, bool)
 		return "", "", false
 	}
 	cond, ok := ifExpr.IfCondition.(*ast.BinaryExpression)
-	if !ok || cond == nil || cond.Operator != ">=" {
+	if !ok || cond == nil || bytecodeDesignationRegionNode(cond) || cond.Operator != ">=" {
 		return "", "", false
 	}
 	left, ok := cond.Left.(*ast.Identifier)
@@ -104,7 +104,7 @@ func bytecodeF64DotLoopIncrement(stmt ast.Statement, indexName string) bool {
 		return false
 	}
 	add, ok := expr.(*ast.BinaryExpression)
-	if !ok || add == nil || add.Operator != "+" {
+	if !ok || add == nil || bytecodeDesignationRegionNode(add) || add.Operator != "+" {
 		return false
 	}
 	left, ok := add.Left.(*ast.Identifier)

@@ -17,11 +17,11 @@ func bytecodeStoreSlotIntMulConstAddPlan(ctx *bytecodeLoweringContext, targetNam
 		return bytecodeStoreSlotIntMulConstAddLoweringPlan{}, false
 	}
 	add, ok := expr.(*ast.BinaryExpression)
-	if !ok || add == nil || add.Operator != "+" || add.Left == nil || add.Right == nil {
+	if !ok || add == nil || bytecodeDesignationRegionNode(add) || add.Operator != "+" || add.Left == nil || add.Right == nil {
 		return bytecodeStoreSlotIntMulConstAddLoweringPlan{}, false
 	}
 	mul, ok := add.Left.(*ast.BinaryExpression)
-	if !ok || mul == nil || mul.Operator != "*" || mul.Left == nil || mul.Right == nil {
+	if !ok || mul == nil || bytecodeDesignationRegionNode(mul) || mul.Operator != "*" || mul.Left == nil || mul.Right == nil {
 		return bytecodeStoreSlotIntMulConstAddLoweringPlan{}, false
 	}
 	left, ok := mul.Left.(*ast.Identifier)

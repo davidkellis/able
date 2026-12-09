@@ -7,7 +7,7 @@ func bytecodeStoreSlotCastSlotFloatConstDivInstruction(ctx *bytecodeLoweringCont
 		return bytecodeInstruction{}, false
 	}
 	binary, ok := expr.(*ast.BinaryExpression)
-	if !ok || binary == nil {
+	if !ok || binary == nil || bytecodeDesignationRegionNode(binary) {
 		return bytecodeInstruction{}, false
 	}
 	instr, ok := bytecodeBinaryCastSlotFloatConstInstruction(ctx, binary)

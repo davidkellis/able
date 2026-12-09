@@ -31,11 +31,11 @@ func bytecodeJumpIfFalseFloatMulAddMulCompareConstInstruction(ctx *bytecodeLower
 		return bytecodeInstruction{}, bytecodeFloatMulAddMulCompareConstJumpPlan{}, false
 	}
 	binary, ok := expr.(*ast.BinaryExpression)
-	if !ok || binary == nil || !bytecodeComparisonOperator(binary.Operator) {
+	if !ok || binary == nil || bytecodeDesignationRegionNode(binary) || !bytecodeComparisonOperator(binary.Operator) {
 		return bytecodeInstruction{}, bytecodeFloatMulAddMulCompareConstJumpPlan{}, false
 	}
 	add, ok := binary.Left.(*ast.BinaryExpression)
-	if !ok || add == nil || add.Operator != "+" {
+	if !ok || add == nil || bytecodeDesignationRegionNode(add) || add.Operator != "+" {
 		return bytecodeInstruction{}, bytecodeFloatMulAddMulCompareConstJumpPlan{}, false
 	}
 	leftMulLeftSlot, leftMulRightSlot, ok := bytecodeFloatIdentifierMultiplySlots(ctx, add.Left)
@@ -77,7 +77,7 @@ func bytecodeJumpIfFalseFloatMulAddMulCompareConstInstruction(ctx *bytecodeLower
 
 func bytecodeFloatIdentifierMultiplySlots(ctx *bytecodeLoweringContext, expr ast.Expression) (int, int, bool) {
 	binary, ok := expr.(*ast.BinaryExpression)
-	if !ok || binary == nil || binary.Operator != "*" {
+	if !ok || binary == nil || bytecodeDesignationRegionNode(binary) || binary.Operator != "*" {
 		return 0, 0, false
 	}
 	leftIdent, ok := binary.Left.(*ast.Identifier)

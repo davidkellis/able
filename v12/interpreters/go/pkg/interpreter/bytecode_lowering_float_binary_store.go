@@ -7,7 +7,7 @@ func bytecodeStoreSlotFloatBinaryInstruction(ctx *bytecodeLoweringContext, expr 
 		return bytecodeInstruction{}, false
 	}
 	binary, ok := expr.(*ast.BinaryExpression)
-	if !ok || binary == nil {
+	if !ok || binary == nil || bytecodeDesignationRegionNode(binary) {
 		return bytecodeInstruction{}, false
 	}
 	switch binary.Operator {

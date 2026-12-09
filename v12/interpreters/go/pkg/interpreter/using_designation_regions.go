@@ -2,6 +2,7 @@ package interpreter
 
 import (
 	"sync"
+	"sync/atomic"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -18,44 +19,73 @@ type designationScope struct {
 // the scope in effect there.
 type designationRegions map[ast.Node]*designationScope
 
-var designationRegionCache sync.Map // *ast.Module -> designationRegions (nil when none)
+// allDesignationRegions lists every non-empty region map computed so far, so
+// lowering helpers without an interpreter can tell whether a node lies in a
+// region. It only grows; regions are immutable facts about parsed sources.
+var (
+	allDesignationRegionsMu sync.Mutex
+	allDesignationRegions   atomic.Pointer[[]designationRegions]
+)
 
-// moduleDesignationRegions computes the designation regions of a module once
-// per AST. A top-level designation covers its whole file (by node origin); a
+// bytecodeDesignationRegionNode reports whether node is written inside any
+// `using` designation region. Fused bytecode fast paths stand aside there and
+// leave the operator to the ordinary lowering, which decides precisely.
+func bytecodeDesignationRegionNode(node ast.Node) bool {
+	sets := allDesignationRegions.Load()
+	if sets == nil || node == nil {
+		return false
+	}
+	for _, regions := range *sets {
+		if regions[node] != nil {
+			return true
+		}
+	}
+	return false
+}
+
+func registerDesignationRegions(regions designationRegions) {
+	allDesignationRegionsMu.Lock()
+	defer allDesignationRegionsMu.Unlock()
+	var sets []designationRegions
+	if current := allDesignationRegions.Load(); current != nil {
+		sets = append(sets, *current...)
+	}
+	sets = append(sets, regions)
+	allDesignationRegions.Store(&sets)
+}
+
+// moduleDesignationRegions computes the designation regions of a module. A
+// top-level designation covers its whole file (by node origin); a
 // block-level one covers the rest of its block, including nested blocks.
 func moduleDesignationRegions(module *ast.Module, origins map[ast.Node]string) designationRegions {
-	if module == nil {
+	if module == nil || !moduleHasUsingDeclaration(module) {
 		return nil
 	}
-	if cached, ok := designationRegionCache.Load(module); ok {
-		return cached.(designationRegions)
-	}
-	var regions designationRegions
-	if moduleHasUsingDeclaration(module) {
-		regions = make(designationRegions)
-		byFile := make(map[string]*designationScope)
-		for _, stmt := range module.Body {
-			decl, ok := stmt.(*ast.UsingDeclaration)
-			if !ok || decl == nil {
-				continue
-			}
-			file := origins[decl]
-			scope := byFile[file]
-			if scope == nil {
-				scope = &designationScope{}
-				byFile[file] = scope
-			}
-			scope.names = append(scope.names, decl.Implementations...)
+	regions := make(designationRegions)
+	byFile := make(map[string]*designationScope)
+	for _, stmt := range module.Body {
+		decl, ok := stmt.(*ast.UsingDeclaration)
+		if !ok || decl == nil {
+			continue
 		}
-		for _, stmt := range module.Body {
-			if _, ok := stmt.(*ast.UsingDeclaration); ok {
-				continue
-			}
-			regions.mark(stmt, byFile[origins[stmt]])
+		file := origins[decl]
+		scope := byFile[file]
+		if scope == nil {
+			scope = &designationScope{}
+			byFile[file] = scope
 		}
+		scope.names = append(scope.names, decl.Implementations...)
 	}
-	actual, _ := designationRegionCache.LoadOrStore(module, regions)
-	return actual.(designationRegions)
+	for _, stmt := range module.Body {
+		if _, ok := stmt.(*ast.UsingDeclaration); ok {
+			continue
+		}
+		regions.mark(stmt, byFile[origins[stmt]])
+	}
+	if len(regions) != 0 {
+		registerDesignationRegions(regions)
+	}
+	return regions
 }
 
 func moduleHasUsingDeclaration(module *ast.Module) bool {

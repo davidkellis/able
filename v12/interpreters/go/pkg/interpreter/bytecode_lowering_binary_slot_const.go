@@ -25,7 +25,7 @@ func bytecodeMirroredIntegerCompareOperator(operator string) (string, bool) {
 }
 
 func bytecodeBinarySlotConstOperands(ctx *bytecodeLoweringContext, expr *ast.BinaryExpression) (int, runtime.IntegerValue, int64, string, bool) {
-	if ctx == nil || expr == nil {
+	if ctx == nil || expr == nil || bytecodeDesignationRegionNode(expr) {
 		return 0, runtime.IntegerValue{}, 0, "", false
 	}
 	if ident, ok := expr.Left.(*ast.Identifier); ok && ident != nil {
@@ -185,7 +185,7 @@ func bytecodeSlotConstIntegerLiteralImmediate(ctx *bytecodeLoweringContext, lit 
 
 func bytecodeJumpIfFalseBinarySlotConstInstruction(ctx *bytecodeLoweringContext, expr ast.Expression) (bytecodeInstruction, bool) {
 	binary, ok := expr.(*ast.BinaryExpression)
-	if !ok || binary == nil {
+	if !ok || binary == nil || bytecodeDesignationRegionNode(binary) {
 		return bytecodeInstruction{}, false
 	}
 	instr, ok := bytecodeBinarySlotConstInstruction(ctx, binary)
@@ -217,7 +217,7 @@ func bytecodeStoreSlotBinarySlotConstInstruction(ctx *bytecodeLoweringContext, t
 		return bytecodeInstruction{}, false
 	}
 	binary, ok := expr.(*ast.BinaryExpression)
-	if !ok || binary == nil {
+	if !ok || binary == nil || bytecodeDesignationRegionNode(binary) {
 		return bytecodeInstruction{}, false
 	}
 	left, ok := binary.Left.(*ast.Identifier)

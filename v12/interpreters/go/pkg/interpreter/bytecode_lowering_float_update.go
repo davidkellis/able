@@ -48,7 +48,7 @@ func bytecodeStoreSlotFloatAddMulArrayGetPlan(ctx *bytecodeLoweringContext, targ
 		return bytecodeStoreSlotFloatAddMulArrayGetLoweringPlan{}, false
 	}
 	add, ok := expr.(*ast.BinaryExpression)
-	if !ok || add == nil || add.Operator != "+" {
+	if !ok || add == nil || bytecodeDesignationRegionNode(add) || add.Operator != "+" {
 		return bytecodeStoreSlotFloatAddMulArrayGetLoweringPlan{}, false
 	}
 	left, ok := add.Left.(*ast.Identifier)
@@ -56,7 +56,7 @@ func bytecodeStoreSlotFloatAddMulArrayGetPlan(ctx *bytecodeLoweringContext, targ
 		return bytecodeStoreSlotFloatAddMulArrayGetLoweringPlan{}, false
 	}
 	mul, ok := add.Right.(*ast.BinaryExpression)
-	if !ok || mul == nil || mul.Operator != "*" {
+	if !ok || mul == nil || bytecodeDesignationRegionNode(mul) || mul.Operator != "*" {
 		return bytecodeStoreSlotFloatAddMulArrayGetLoweringPlan{}, false
 	}
 	leftGet, ok := bytecodeArrayGetPropagationOperand(ctx, mul.Left)
@@ -136,7 +136,7 @@ func bytecodeStoreSlotFloatAddMulPlan(ctx *bytecodeLoweringContext, targetName s
 		return bytecodeStoreSlotFloatAddMulLoweringPlan{}, false
 	}
 	add, ok := expr.(*ast.BinaryExpression)
-	if !ok || add == nil || add.Operator != "+" {
+	if !ok || add == nil || bytecodeDesignationRegionNode(add) || add.Operator != "+" {
 		return bytecodeStoreSlotFloatAddMulLoweringPlan{}, false
 	}
 	var (
@@ -155,7 +155,7 @@ func bytecodeStoreSlotFloatAddMulPlan(ctx *bytecodeLoweringContext, targetName s
 			return bytecodeStoreSlotFloatAddMulLoweringPlan{}, false
 		}
 		mulCandidate, ok := add.Left.(*ast.BinaryExpression)
-		if !ok || mulCandidate == nil || mulCandidate.Operator != "*" || mulCandidate.Left == nil || mulCandidate.Right == nil {
+		if !ok || mulCandidate == nil || bytecodeDesignationRegionNode(mulCandidate) || mulCandidate.Operator != "*" || mulCandidate.Left == nil || mulCandidate.Right == nil {
 			return bytecodeStoreSlotFloatAddMulLoweringPlan{}, false
 		}
 		baseIdent = candidate
@@ -196,7 +196,7 @@ func bytecodeStoreSlotFloatAddMulSlotPlan(ctx *bytecodeLoweringContext, targetNa
 		return bytecodeStoreSlotFloatAddMulSlotLoweringPlan{}, false
 	}
 	add, ok := expr.(*ast.BinaryExpression)
-	if !ok || add == nil || add.Operator != "+" {
+	if !ok || add == nil || bytecodeDesignationRegionNode(add) || add.Operator != "+" {
 		return bytecodeStoreSlotFloatAddMulSlotLoweringPlan{}, false
 	}
 
@@ -216,7 +216,7 @@ func bytecodeStoreSlotFloatAddMulSlotPlan(ctx *bytecodeLoweringContext, targetNa
 			return bytecodeStoreSlotFloatAddMulSlotLoweringPlan{}, false
 		}
 		mulCandidate, ok := add.Left.(*ast.BinaryExpression)
-		if !ok || mulCandidate == nil || mulCandidate.Operator != "*" || mulCandidate.Left == nil || mulCandidate.Right == nil {
+		if !ok || mulCandidate == nil || bytecodeDesignationRegionNode(mulCandidate) || mulCandidate.Operator != "*" || mulCandidate.Left == nil || mulCandidate.Right == nil {
 			return bytecodeStoreSlotFloatAddMulSlotLoweringPlan{}, false
 		}
 		baseIdent = candidate

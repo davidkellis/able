@@ -16,6 +16,7 @@ func (i *Interpreter) lowerFunctionDefinitionBytecodeWithMethodSetEnv(def *ast.F
 	layout := analyzeFrameLayoutWithEnvAndMethodSet(i, def, env, methodSet)
 	if layout == nil {
 		ctx := &bytecodeLoweringContext{
+			interp:                 i,
 			lexicalMemberNames:     bytecodeLexicalMemberNames(def, env, i.runtimeInferenceFactsSnapshot()),
 			inferenceFacts:         i.runtimeInferenceFactsSnapshot(),
 			instructions:           make([]bytecodeInstruction, 0, len(def.Body.Body)*2),
@@ -49,6 +50,7 @@ func (i *Interpreter) lowerFunctionDefinitionBytecodeWithMethodSetEnv(def *ast.F
 		return i.annotateBytecodeProgramReachWithScalarChecks(program, "function", bytecodeFunctionReachName(def), def, ctx.scalarProofChecks), nil
 	}
 	ctx := &bytecodeLoweringContext{
+		interp:                 i,
 		inferenceFacts:         i.runtimeInferenceFactsSnapshot(),
 		instructions:           make([]bytecodeInstruction, 0, len(def.Body.Body)*2),
 		allowPlaceholderLambda: true,

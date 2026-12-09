@@ -28,7 +28,7 @@ func bytecodeSelfCallSlotConstInstruction(ctx *bytecodeLoweringContext, call *as
 		return bytecodeInstruction{}, false
 	}
 	bin, ok := call.Arguments[0].(*ast.BinaryExpression)
-	if !ok || bin == nil {
+	if !ok || bin == nil || bytecodeDesignationRegionNode(bin) {
 		return bytecodeInstruction{}, false
 	}
 	argInstr, ok := bytecodeBinarySlotConstInstruction(ctx, bin)

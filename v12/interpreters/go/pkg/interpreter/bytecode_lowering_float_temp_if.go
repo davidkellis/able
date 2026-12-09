@@ -79,11 +79,11 @@ func emitFloatMulAddMulCompareConstTempIfStatement(ctx *bytecodeLoweringContext,
 
 func bytecodeJumpIfFalseFloatMulAddMulCompareConstTempInstruction(expr ast.Expression, leftName string, rightName string) (bytecodeInstruction, bytecodeFloatMulAddMulCompareConstJumpPlan, bool) {
 	binary, ok := expr.(*ast.BinaryExpression)
-	if !ok || binary == nil || !bytecodeComparisonOperator(binary.Operator) {
+	if !ok || binary == nil || bytecodeDesignationRegionNode(binary) || !bytecodeComparisonOperator(binary.Operator) {
 		return bytecodeInstruction{}, bytecodeFloatMulAddMulCompareConstJumpPlan{}, false
 	}
 	add, ok := binary.Left.(*ast.BinaryExpression)
-	if !ok || add == nil || add.Operator != "+" {
+	if !ok || add == nil || bytecodeDesignationRegionNode(add) || add.Operator != "+" {
 		return bytecodeInstruction{}, bytecodeFloatMulAddMulCompareConstJumpPlan{}, false
 	}
 	leftIdent, ok := add.Left.(*ast.Identifier)

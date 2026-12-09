@@ -6,7 +6,7 @@ import (
 )
 
 func bytecodeBinaryFloatMulSlotConstInstruction(ctx *bytecodeLoweringContext, expr *ast.BinaryExpression) (bytecodeInstruction, bool) {
-	if ctx == nil || expr == nil || expr.Operator != "*" {
+	if ctx == nil || expr == nil || bytecodeDesignationRegionNode(expr) || expr.Operator != "*" {
 		return bytecodeInstruction{}, false
 	}
 	leftSlot, leftIdent := bytecodeExpressionIdentifierSlot(ctx, expr.Left)

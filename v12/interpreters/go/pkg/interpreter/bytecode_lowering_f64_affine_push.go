@@ -124,7 +124,7 @@ func bytecodeF64AffineProductPushPlanForCall(ctx *bytecodeLoweringContext, membe
 
 func bytecodeFlattenProductFactors(expr ast.Expression, factors []ast.Expression) []ast.Expression {
 	bin, ok := expr.(*ast.BinaryExpression)
-	if !ok || bin == nil || bin.Operator != "*" {
+	if !ok || bin == nil || bytecodeDesignationRegionNode(bin) || bin.Operator != "*" {
 		return append(factors, expr)
 	}
 	factors = bytecodeFlattenProductFactors(bin.Left, factors)
@@ -137,7 +137,7 @@ func bytecodeF64CastBinaryIdentifiers(expr ast.Expression, operator string) (str
 		return "", "", false
 	}
 	bin, ok := cast.Expression.(*ast.BinaryExpression)
-	if !ok || bin == nil || bin.Operator != operator {
+	if !ok || bin == nil || bytecodeDesignationRegionNode(bin) || bin.Operator != operator {
 		return "", "", false
 	}
 	left := bytecodeIdentifierExpressionName(bin.Left)

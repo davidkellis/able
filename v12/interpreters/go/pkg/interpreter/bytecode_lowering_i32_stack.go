@@ -44,7 +44,7 @@ func bytecodeCanEmitRawI32StackExprWithSlots(ctx *bytecodeLoweringContext, expr 
 		slot, ok := ctx.lookupSlot(n.Name)
 		return ok && ctx.slotKind(slot) == bytecodeCellKindI32
 	case *ast.BinaryExpression:
-		if n == nil || (n.Operator != "+" && n.Operator != "-") {
+		if n == nil || bytecodeDesignationRegionNode(n) || (n.Operator != "+" && n.Operator != "-") {
 			return false
 		}
 		return bytecodeCanEmitRawI32StackExprWithSlots(ctx, n.Left) && bytecodeCanEmitRawI32StackExprWithSlots(ctx, n.Right)

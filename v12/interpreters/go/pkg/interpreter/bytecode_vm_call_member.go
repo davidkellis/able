@@ -572,7 +572,11 @@ func (vm *bytecodeVM) execCallMember(instr bytecodeInstruction, currentProgram *
 	if callNode != nil {
 		traceNode = callNode
 		if member, ok := callNode.Callee.(*ast.MemberAccessExpression); ok {
-			if method, err := vm.interp.selectedMemberMethod(member, instr.name, vm.env); err != nil {
+			method, err := vm.interp.selectedMemberMethod(member, instr.name, vm.env)
+			if err == nil && method == nil {
+				method, err = vm.interp.designatedMemberMethod(member, instr.name, receiver, vm.env)
+			}
+			if err != nil {
 				return vm.finishCompletedCall(nil, err, callNode, nil)
 			} else if method != nil {
 				args := vm.prepareMaterializedCallArgs(vm.stackValuesFrom(argBase), true, bytecodeMaterializationRequiredDynamic, bytecodeMaterializationReasonInterfaceUnion)

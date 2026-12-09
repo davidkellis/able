@@ -65,6 +65,8 @@ func bytecodeCallMemberInstructionForName(name string, argCount int, node ast.No
 }
 
 type bytecodeLoweringContext struct {
+	// interp resolves `using` designations while choosing lowerings.
+	interp                    *Interpreter
 	lexicalMemberNames        map[string]bool
 	instructions              []bytecodeInstruction
 	scopeDepth                int
@@ -122,6 +124,7 @@ func (i *Interpreter) lowerModuleToBytecode(module *ast.Module) (*bytecodeProgra
 		return nil, fmt.Errorf("bytecode lowering module is nil")
 	}
 	ctx := &bytecodeLoweringContext{
+		interp:                 i,
 		inferenceFacts:         i.runtimeInferenceFactsSnapshot(),
 		instructions:           make([]bytecodeInstruction, 0, len(module.Body)*2),
 		allowPlaceholderLambda: true,
@@ -161,6 +164,7 @@ func (i *Interpreter) lowerExpressionToBytecodeWithOptions(expr ast.Expression, 
 	}
 	i.recordBytecodeExpressionCacheMiss()
 	ctx := &bytecodeLoweringContext{
+		interp:                 i,
 		inferenceFacts:         i.runtimeInferenceFactsSnapshot(),
 		instructions:           make([]bytecodeInstruction, 0, 4),
 		allowPlaceholderLambda: allowPlaceholderLambda,
@@ -185,6 +189,7 @@ func (i *Interpreter) lowerBlockExpressionToBytecode(block *ast.BlockExpression,
 		return nil, fmt.Errorf("bytecode lowering block is nil")
 	}
 	ctx := &bytecodeLoweringContext{
+		interp:                 i,
 		inferenceFacts:         i.runtimeInferenceFactsSnapshot(),
 		instructions:           make([]bytecodeInstruction, 0, len(block.Body)*2),
 		allowPlaceholderLambda: allowPlaceholderLambda,
