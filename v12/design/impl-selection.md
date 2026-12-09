@@ -321,6 +321,16 @@ caller's evidence always wins (makes `using Desc` a no-op on `T`), and an
 error on overlap (forbids a reasonable program). Spec: §10.3.5 "Type
 parameters".
 
+## Decision: a designation applies only to the types it covers (2026-12-09)
+
+The owner chose to replace "hides every unnamed implementation whose target
+overlaps its own" with "for the types its target covers". Under the old text
+`using BySecond` (target `Pair T i32`) hid the derived `Ord` for every `Pair`,
+so `Pair i32 String` lost its ordering in the region: the rule's only visible
+effect was to break code the designation never mentioned. Later designations
+likewise hide earlier ones only for the types they cover. Two overlapping
+designations taking effect at the same point remain a compile-time error.
+
 ## Open questions
 
 **1. Should the captured choice be part of the type?**
