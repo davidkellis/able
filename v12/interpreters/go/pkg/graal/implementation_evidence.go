@@ -62,14 +62,20 @@ func implementationEvidenceAllows(value valType, iface *ifaceLayout, requested .
 
 func typeEvidenceAvailable(value, required valType) bool {
 	for _, want := range required.dictionaries {
-		found := false
+		// The value may carry several dictionaries that provide want's
+		// interface (an Eq also provides PartialEq); one must be want itself.
+		found, other := false, false
 		for _, captured := range value.dictionaries {
 			if interfaceProvides(captured, want.className) {
-				if captured != want && want.implementation != nil {
-					return false
+				if captured == want || want.implementation == nil {
+					found = true
+				} else {
+					other = true
 				}
-				found = true
 			}
+		}
+		if !found && other {
+			return false
 		}
 		if !found && (want.isOpaqueProof || !implementationVisible(want)) {
 			return false

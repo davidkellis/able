@@ -1,0 +1,7 @@
+{
+  "description": "A collection with Iterable and Enumerable that is equal and hashable when its elements are: comparison, iteration, nesting and use as a map key",
+  "expect": {
+    "stdout": ["true", "false", "6", "true", "7", "0"],
+    "exit": 0
+  }
+}

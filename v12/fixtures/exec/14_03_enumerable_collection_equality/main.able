@@ -1,0 +1,101 @@
+package main
+
+import able.kernel.{PartialEq, Eq, Hash, Hasher}
+import able.collections.hash_map.{HashMap}
+import able.core.interfaces.{Default, Extend}
+import able.core.iteration.{Iterable, Iterator, IteratorEnd, Enumerable}
+
+struct Node T { value: T, next: ?Node T }
+struct Chain T { head: ?Node T, count: i32 }
+struct ChainIterator T { current: ?Node T }
+
+fn empty_node<T>() -> ?Node T { nil }
+
+methods Chain T {
+  fn new() -> Chain T { Chain { head: empty_node(), count: 0 } }
+  fn prepend(self: Self, value: T) -> Chain T { Chain { head: Node { value, next: self.head }, count: self.count + 1 } }
+}
+
+impl Default for Chain T {
+  fn default() -> Chain T { Chain.new() }
+}
+
+impl Extend T for Chain T {
+  fn extend(self: Self, value: T) -> Self { self.prepend(value) }
+}
+
+impl Iterator T for ChainIterator T {
+  fn next(self: Self) -> T | IteratorEnd {
+    self.current match {
+      case nil => IteratorEnd {},
+      case node => {
+        self.current = node.next
+        node.value
+      }
+    }
+  }
+}
+
+impl Iterable T for Chain T {
+  fn iterator(self: Self) -> (Iterator T) { ChainIterator { current: self.head } }
+}
+
+impl Enumerable A for Chain {}
+
+impl PartialEq (Chain T) for Chain T where T: PartialEq T {
+  fn eq(self: Self, other: Chain T) -> bool { chains_equal(self, other) }
+}
+
+impl Eq for Chain T where T: Eq {
+  fn eq(self: Self, other: Self) -> bool { chains_equal(self, other) }
+}
+
+impl Hash for Chain T where T: Hash {
+  fn hash(self: Self, hasher: Hasher) -> void {
+    hasher.write_i32(self.count)
+    for value in self { value.hash(hasher) }
+  }
+}
+
+fn chains_equal<T>(left: Chain T, right: Chain T) -> bool where T: PartialEq T {
+  if left.count != right.count { return false }
+  a := left.head
+  b := right.head
+  loop {
+    a match {
+      case nil => { break },
+      case x => {
+        b match {
+          case nil => { return false },
+          case y => {
+            if x.value != y.value { return false }
+            a = x.next
+            b = y.next
+          }
+        }
+      }
+    }
+  }
+  true
+}
+
+fn of(values: Array i32) -> Chain i32 {
+  out: Chain i32 := Chain.new()
+  for v in values { out = out.prepend(v) }
+  out
+}
+
+fn main() {
+  print(of([1, 2]) == of([1, 2]))
+  print(of([1, 2]) == of([2, 1]))
+  total := 0
+  for v in of([1, 2, 3]) { total = total + v }
+  print(total)
+  nested: Chain (Chain i32) := Chain.new()
+  other: Chain (Chain i32) := Chain.new()
+  print(nested.prepend(of([1])) == other.prepend(of([1])))
+  counts: HashMap (Chain i32) i32 := HashMap.new()
+  counts.set(of([1, 2]), 7)
+  print(counts.get(of([1, 2])) or { 0 })
+  print(counts.get(of([2, 1])) or { 0 })
+}

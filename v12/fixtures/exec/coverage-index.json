@@ -637,5 +637,6 @@
   {"id": "exec/14_01_derived_self_iteration","status": "seeded","spec_sections": ["10.1.3","10.1.5","14.1.2"],"focus": "Concrete implementing Self is recursively substituted into derived iteration element types; existential Self stays abstract"},
   {"id": "exec/13_60_dynamic_kernel_arrays","spec_sections": ["6.8","6.10","13.4"],"status": "seeded","focus": "Late-bound calls between dynamic packages and the main program preserve Array aliases, nested, optional, result and anonymous-union storage, fresh results and checked argument types after redefinition"},
   {"id": "exec/13_59_static_dependency_state","spec_sections": ["6.10","13.4"],"status": "seeded","focus": "Static dependency initialization and native mutable state remain shared across dynamic source loading and producer extensions"},
+  {"id": "exec/14_03_enumerable_collection_equality","spec_sections": ["14.1.5","10.2.5"],"status": "seeded","focus": "A constrained Eq/Hash implementation on a collection that is also Enumerable: values carrying element evidence select their own materialization"},
   {"id": "exec/13_61_dynamic_array_field_structs","spec_sections": ["6.10","13.4"],"status": "seeded","focus": "Structs with array fields and stdlib collections cross between compiled and dynamically defined packages in both directions, preserving aliases"}
 ]
