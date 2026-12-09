@@ -288,6 +288,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	implDiags := c.validateImplementations()
 	diagnostics = append(diagnostics, implDiags...)
 	diagnostics = append(diagnostics, c.reservedPrimitiveOperatorImpls()...)
+	diagnostics = append(diagnostics, c.reservedErrorImpls()...)
 
 	if len(c.pendingDiagnostics) > 0 {
 		diagnostics = append(diagnostics, c.pendingDiagnostics...)

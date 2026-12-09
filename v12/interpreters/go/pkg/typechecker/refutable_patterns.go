@@ -100,8 +100,9 @@ func (c *Checker) patternRefutable(env *Environment, pattern ast.Pattern, subjec
 		return false
 	}
 	// A typed pattern on a single closed type either fits or is a type
-	// mismatch, which the assignment checks report.
-	if _, typed := pattern.(*ast.TypedPattern); typed && len(components) == 1 && !openPatternComponent(components[0]) {
+	// mismatch, which the assignment checks report, unless its annotation has
+	// an interface member the value might implement (`x: !void := 42`).
+	if typed, ok := pattern.(*ast.TypedPattern); ok && len(components) == 1 && !openPatternComponent(components[0]) && !c.typedPatternMissesOpenAnnotation(typed, subject) {
 		return false
 	}
 	for _, component := range components {
@@ -234,6 +235,9 @@ func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Patte
 	switch rhs.(type) {
 	case *ast.ArrayLiteral, *ast.MapLiteral:
 		if c.elementTypesOpen(annotation) {
+			if c.arrayLiteralElementMisfits(value, annotation) {
+				return annotation, true // an element fits no member (`Array !void := [42]`)
+			}
 			return nil, false // elements upcast to the annotation's interface element type
 		}
 	}
@@ -345,6 +349,56 @@ func (c *Checker) elementTypesOpen(annotation Type) bool {
 			if openPatternComponent(component) {
 				return true
 			}
+		}
+	}
+	return false
+}
+
+// typedPatternMissesOpenAnnotation reports a value that does not fit an
+// annotation with an interface, type parameter or unknown component; such a
+// pattern is refutable rather than impossible (spec 5.2.8).
+func (c *Checker) typedPatternMissesOpenAnnotation(typed *ast.TypedPattern, subject Type) bool {
+	if typed == nil || typed.TypeAnnotation == nil || inferredTypeAnnotation(typed.TypeAnnotation) {
+		return false
+	}
+	annotation := c.resolveTypeReference(typed.TypeAnnotation)
+	if annotation == nil || isUnknownType(annotation) || c.typeAssignableInExpectedContext(subject, annotation) {
+		return false
+	}
+	components, known := c.patternCoverageComponents(annotation)
+	if !known {
+		return false
+	}
+	for _, component := range components {
+		if openPatternComponent(component) {
+			return true
+		}
+	}
+	return false
+}
+
+// arrayLiteralElementMisfits reports an array literal with an element that
+// fits no member of the annotation's element type, even by upcast.
+func (c *Checker) arrayLiteralElementMisfits(value, annotation Type) bool {
+	valueElement, ok := arrayElementType(normalizeSpecialType(value))
+	if !ok {
+		return false
+	}
+	annotationElement, ok := arrayElementType(normalizeSpecialType(unwrapPatternCoverageAlias(annotation)))
+	if !ok {
+		return false
+	}
+	components, known := c.patternCoverageComponents(valueElement)
+	if !known {
+		return false
+	}
+	for _, component := range components {
+		if openPatternComponent(component) {
+			return false
+		}
+		if !c.typeAssignableInExpectedContext(component, annotationElement) &&
+			!c.typeAssignableToExpectedInterfaceMember(component, annotationElement) {
+			return true
 		}
 	}
 	return false

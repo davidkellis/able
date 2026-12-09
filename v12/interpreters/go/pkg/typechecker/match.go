@@ -3,7 +3,16 @@ package typechecker
 import "able/interpreter-go/pkg/ast"
 
 func (c *Checker) checkMatchExpression(env *Environment, expr *ast.MatchExpression) ([]Diagnostic, Type) {
+	return c.checkMatchExpressionWithExpectedType(env, expr, nil)
+}
+
+// With an expected type, every clause body is checked against it; the match
+// has that type when every body fits, otherwise the union of the bodies'
+// types (spec 8.1.2), so a body that fits no member is reported where the
+// value is used.
+func (c *Checker) checkMatchExpressionWithExpectedType(env *Environment, expr *ast.MatchExpression, expected Type) ([]Diagnostic, Type) {
 	var diags []Diagnostic
+	hasExpected := expected != nil && !isUnknownType(expected)
 	if expr == nil {
 		return nil, UnknownType{}
 	}
@@ -48,7 +57,13 @@ func (c *Checker) checkMatchExpression(env *Environment, expr *ast.MatchExpressi
 			guardDiags, _ := c.checkExpression(clauseEnv, clause.Guard)
 			diags = append(diags, guardDiags...)
 		}
-		bodyDiags, bodyType := c.checkExpression(clauseEnv, clause.Body)
+		var bodyDiags []Diagnostic
+		var bodyType Type
+		if hasExpected {
+			bodyDiags, bodyType = c.checkExpressionWithExpectedType(clauseEnv, clause.Body, expected)
+		} else {
+			bodyDiags, bodyType = c.checkExpression(clauseEnv, clause.Body)
+		}
 		diags = append(diags, bodyDiags...)
 		if !reachable {
 			bodyType = UnknownType{}
@@ -85,6 +100,20 @@ func (c *Checker) checkMatchExpression(env *Environment, expr *ast.MatchExpressi
 	branchTypes, adoptDiags := c.adoptBranchSiblings(branches, branchTypes)
 	diags = append(diags, adoptDiags...)
 	resultType := mergeBranchTypes(branchTypes)
+	if hasExpected {
+		fits := true
+		for _, branchType := range branchTypes {
+			if !c.typeAssignableInExpectedContext(branchType, expected) {
+				fits = false
+				break
+			}
+		}
+		if fits {
+			resultType = expected
+		} else if isUnknownType(resultType) {
+			resultType = buildUnionType(branchTypes...)
+		}
+	}
 	c.recordPatternCoverage(env, expr, subjectType, expr.Clauses)
 	c.infer.set(expr, resultType)
 	return diags, resultType

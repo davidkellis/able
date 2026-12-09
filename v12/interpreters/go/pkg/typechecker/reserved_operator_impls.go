@@ -49,3 +49,46 @@ func primitiveNumberType(t Type) bool {
 	_, ok := primitiveNumericTarget(t)
 	return ok
 }
+
+// `void` is successful completion and `nil` is absence, so neither may also
+// be a failure: no implementation of Error may target them (§11.2), including
+// through an alias, `?T` or a union target containing them.
+func (c *Checker) reservedErrorImpls() []Diagnostic {
+	start := c.preludeImplCount
+	if start < 0 || start > len(c.implementations) {
+		start = 0
+	}
+	var diags []Diagnostic
+	for _, spec := range c.implementations[start:] {
+		if spec.IsBuiltin || spec.Definition == nil || spec.InterfaceName != "Error" {
+			continue
+		}
+		reserved := ""
+		if c.targetCoversMember(spec.Target, isVoidType) {
+			reserved = "void is successful completion"
+		} else if c.targetCoversMember(spec.Target, isNilType) {
+			reserved = "nil marks absence"
+		}
+		if reserved == "" {
+			continue
+		}
+		diags = append(diags, Diagnostic{
+			Message: fmt.Sprintf("typechecker: impl Error for %s is not allowed: %s and cannot be an Error", typeName(spec.Target), reserved),
+			Node:    spec.Definition,
+		})
+	}
+	return diags
+}
+
+func (c *Checker) targetCoversMember(target Type, member func(Type) bool) bool {
+	components, known := c.patternCoverageComponents(target)
+	if !known {
+		return false
+	}
+	for _, component := range components {
+		if member(normalizeSpecialType(unwrapPatternCoverageAlias(component))) {
+			return true
+		}
+	}
+	return false
+}

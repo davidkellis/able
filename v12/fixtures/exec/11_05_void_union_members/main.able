@@ -1,0 +1,84 @@
+package exec_11_05_void_union_members
+
+## Spec 4.1/11.2: a value is discarded only where exactly `void` is expected.
+## Inside a union (including `!void` and `?void`) a value keeps its identity:
+## a String stays a String, an Error stays that Error, `void` is success.
+
+import able.core.interfaces.{Error}
+
+struct Fault { code: i32 }
+impl Error for Fault {
+  fn message(self: Self) -> String { `fault ${self.code}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+struct Holder { value: String | void }
+
+fn text() -> (String | void) { "x" }
+fn nothing() -> (String | void) { void }
+fn early(flag: bool) -> (String | void) {
+  if flag { return "early" }
+  return void
+}
+fn branch(k: i32) -> (String | void) { if k > 0 { "pos" } else { void } }
+fn arm(k: i32) -> (String | void) { k match { case 1 => "one", case _ => void } }
+fn done() -> !void { void }
+fn failed(code: i32) -> !void { Fault { code } }
+fn checked(code: i32) -> !void {
+  if code > 0 { return Fault { code } }
+  void
+}
+fn maybe(flag: bool) -> ?void { if flag { void } else { nil } }
+fn discarded() -> void { 42 }
+fn discarded_return() -> void { return "dropped" }
+
+fn show(value: String | void) -> String {
+  value match { case s: String => `String ${s}`, case void => "void" }
+}
+
+fn outcome(value: !void) -> String {
+  value match { case f: Fault => `Fault ${f.code}`, case _: Error => "Error", case void => "void" }
+}
+
+fn main() -> void {
+  print(show(text()))
+  print(show(nothing()))
+  print(show(early(true)))
+  print(show(early(false)))
+  print(show(branch(1)))
+  print(show(branch(0)))
+  print(show(arm(1)))
+  print(show(arm(2)))
+  print(show("argument"))
+  print(show(void))
+  annotated: String | void := "annotated"
+  print(show(annotated))
+  annotated = void
+  print(show(annotated))
+  holder := Holder { value: "field" }
+  print(show(holder.value))
+  holder.value = void
+  print(show(holder.value))
+  items: Array (String | void) := ["first", void]
+  print(show(items[0]!!))
+  print(show(items[1]!!))
+  chosen: String | void := if items.len() > 1 { "if" } else { void }
+  print(show(chosen))
+  matched: String | void := 2 match { case 1 => "one", case _ => void }
+  print(show(matched))
+  lambda := fn(k: i32) -> (String | void) { if k > 0 { "lambda" } else { void } }
+  print(show(lambda(1)))
+  print(show(lambda(0)))
+  print(outcome(done()))
+  print(outcome(failed(3)))
+  print(outcome(checked(4)))
+  print(outcome(checked(0)))
+  stored: !void := Fault { code: 5 }
+  print(outcome(stored))
+  failed(6) or { err => print(err.message()) }
+  done() or { print("not reached") }
+  print(maybe(true) match { case void => "void", case nil => "nil" })
+  print(maybe(false) match { case void => "void", case nil => "nil" })
+  print(discarded() == void)
+  print(discarded_return() == void)
+}

@@ -1,0 +1,38 @@
+{
+  "description": "values injected into unions with a void member keep their identity; discard applies only to plain void",
+  "expect": {
+    "stdout": [
+      "String x",
+      "void",
+      "String early",
+      "void",
+      "String pos",
+      "void",
+      "String one",
+      "void",
+      "String argument",
+      "void",
+      "String annotated",
+      "void",
+      "String field",
+      "void",
+      "String first",
+      "void",
+      "String if",
+      "void",
+      "String lambda",
+      "void",
+      "void",
+      "Fault 3",
+      "Fault 4",
+      "void",
+      "Fault 5",
+      "fault 6",
+      "void",
+      "nil",
+      "true",
+      "true"
+    ],
+    "exit": 0
+  }
+}

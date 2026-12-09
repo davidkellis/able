@@ -1,0 +1,23 @@
+package exec_11_05_void_union_injection_diag
+
+## Typechecker: a union with a void member, including `!void`, accepts a value
+## only when it fits a member as is; it is not discarded into void.
+
+struct Holder { value: String | void }
+
+fn trailing() -> (String | void) { 42 }
+fn explicit(flag: bool) -> (String | void) {
+  if flag { return 42 }
+  "ok"
+}
+fn completion() -> !void { 42 }
+fn arms(k: i32) -> (String | void) { k match { case 1 => 42, case _ => "s" } }
+fn take(value: String | void) -> void {}
+
+fn main() -> void {
+  annotated: String | void := 42
+  take(42)
+  holder := Holder { value: 42 }
+  items: Array (String | void) := ["a", 42]
+  lambda := fn(k: i32) -> (String | void) { k }
+}

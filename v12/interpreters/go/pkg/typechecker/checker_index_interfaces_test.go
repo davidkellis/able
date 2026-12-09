@@ -92,7 +92,7 @@ func TestIndexAssignmentUsesIndexMutImplementation(t *testing.T) {
 			ast.Param("idx", ast.Ty("i32")),
 			ast.Param("value", ast.Ty("i32")),
 		},
-		[]ast.Statement{ast.Ret(ast.Nil())},
+		[]ast.Statement{ast.Ret(ast.Block())},
 		ast.Result(ast.Ty("void")),
 		nil,
 		nil,

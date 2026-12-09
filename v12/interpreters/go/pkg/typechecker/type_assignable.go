@@ -7,12 +7,21 @@ import (
 
 // typeAssignable performs a shallow compatibility check between two types.
 // It intentionally permits Unknown/TypeParam targets so later passes can refine them.
+// Any value may be discarded where exactly `void` is expected (§4.1); every
+// nested position, including a `void` union member, uses typeFits instead.
 func typeAssignable(from, to Type) bool {
 	if to != nil {
 		if name, ok := structName(to); ok && name == "void" {
 			return true
 		}
 	}
+	return typeFits(from, to)
+}
+
+// typeFits is typeAssignable without discard coercion: a value is injected
+// into a union only when it fits a member as is, so `42` does not fit
+// `String | void` or `!void`.
+func typeFits(from, to Type) bool {
 	from = normalizeSpecialType(from)
 	to = normalizeSpecialType(to)
 	if to == nil || isUnknownType(to) {
@@ -34,7 +43,7 @@ func typeAssignable(from, to Type) bool {
 	// A Result is the union of its success type and Error in every value
 	// context, including arguments and bindings as well as function returns.
 	if success, ok := resultSuccessType(to); ok {
-		if _, wrapped := resultSuccessType(from); !wrapped && typeAssignable(from, success) {
+		if _, wrapped := resultSuccessType(from); !wrapped && typeFits(from, success) {
 			return true
 		}
 	}
@@ -60,7 +69,7 @@ func typeAssignable(from, to Type) bool {
 		if targetFuture, ok := to.(FutureType); ok {
 			return invariantTypeEquivalent(future.Result, targetFuture.Result)
 		}
-		return typeAssignable(future.Result, to)
+		return typeFits(future.Result, to)
 	}
 	switch target := to.(type) {
 	case FunctionType:
@@ -112,7 +121,7 @@ func typeAssignable(from, to Type) bool {
 		if nullable, ok := from.(NullableType); ok {
 			return invariantTypeEquivalent(nullable.Inner, target.Inner)
 		}
-		return typeAssignable(from, target.Inner)
+		return typeFits(from, target.Inner)
 	case UnionLiteralType:
 		return unionAssignable(from, target)
 	case UnionType:
@@ -187,7 +196,7 @@ func typeAssignable(from, to Type) bool {
 		// `?T` is `nil | T`: it fits only where both members fit. Able has no
 		// flow narrowing, so `?T` never passes as `T`.
 		return nullableMembersAssignable(source, func(member Type) bool {
-			return typeAssignable(member, to)
+			return typeFits(member, to)
 		})
 	case UnionLiteralType:
 		if targetUnion, ok := to.(UnionLiteralType); ok {
@@ -197,7 +206,7 @@ func typeAssignable(from, to Type) bool {
 			return unionLiteralAssignableToNamed(source, targetNamed)
 		}
 		for _, member := range source.Members {
-			if !typeAssignable(member, to) {
+			if !typeFits(member, to) {
 				return false
 			}
 		}
@@ -214,7 +223,7 @@ func typeAssignable(from, to Type) bool {
 			return unionLiteralAssignableToNamed(targetUnion, source)
 		}
 		for _, variant := range source.Variants {
-			if typeAssignable(variant, to) {
+			if typeFits(variant, to) {
 				return true
 			}
 		}
@@ -385,7 +394,7 @@ func normalizeResultReturn(actual, expected Type) (Type, bool) {
 		if typeAssignable(actual, expected) {
 			return actual, true
 		}
-		if typeAssignable(actual, success) {
+		if typeFits(actual, success) {
 			return expected, true
 		}
 		return actual, false
@@ -464,10 +473,10 @@ func mergeCompatibleTypes(a, b Type) Type {
 	if b == nil || isUnknownType(b) {
 		return a
 	}
-	if typeAssignable(b, a) {
+	if typeFits(b, a) {
 		return a
 	}
-	if typeAssignable(a, b) {
+	if typeFits(a, b) {
 		return b
 	}
 	return UnknownType{}
@@ -497,10 +506,10 @@ func mergeTypesAllowUnion(a, b Type) Type {
 	if b == nil || isUnknownType(b) {
 		return a
 	}
-	if typeAssignable(b, a) {
+	if typeFits(b, a) {
 		return a
 	}
-	if typeAssignable(a, b) {
+	if typeFits(a, b) {
 		return b
 	}
 	return buildUnionType(a, b)
@@ -625,7 +634,7 @@ func unionLiteralAssignableToNamed(source UnionLiteralType, target UnionType) bo
 
 func typeAssignableToAny(from Type, targets []Type) bool {
 	for _, target := range targets {
-		if typeAssignable(from, target) {
+		if typeFits(from, target) {
 			return true
 		}
 	}

@@ -32,7 +32,12 @@ func (c *Checker) resultMemberAssignable(actual, success Type) bool {
 		return c.resultMemberAssignable(source.Inner, success) &&
 			c.resultMemberAssignable(PrimitiveType{Kind: PrimitiveNil}, success)
 	}
-	if c.typeAssignableInExpectedContext(actual, success) || isResultErrorVariant(actual) {
+	if isVoidType(success) {
+		// `!void` holds an Error or the actual void; no value is discarded.
+		if typeFits(actual, success) || isResultErrorVariant(actual) {
+			return true
+		}
+	} else if c.typeAssignableInExpectedContext(actual, success) || isResultErrorVariant(actual) {
 		return true
 	}
 	implemented, _ := c.typeImplementsInterface(actual, InterfaceType{InterfaceName: "Error"}, nil)

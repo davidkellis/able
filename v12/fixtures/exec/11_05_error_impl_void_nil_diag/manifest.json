@@ -1,0 +1,9 @@
+{
+  "description": "Spec 11.2: void and nil may not implement Error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/11_05_error_impl_void_nil_diag/main.able:8:1 typechecker: impl Error for void is not allowed: void is successful completion and cannot be an Error",
+      "typechecker: v12/fixtures/exec/11_05_error_impl_void_nil_diag/main.able:13:1 typechecker: impl Error for nil is not allowed: nil marks absence and cannot be an Error"
+    ]
+  }
+}

@@ -99,6 +99,9 @@ func (c *Checker) typeAssignableInExpectedContext(actual, expected Type) bool {
 	if _, alreadyNullable := actual.(NullableType); alreadyNullable {
 		return false
 	}
+	if isVoidType(nullable.Inner) {
+		return typeFits(actual, nullable.Inner)
+	}
 	if typeAssignable(actual, nullable.Inner) {
 		return true
 	}

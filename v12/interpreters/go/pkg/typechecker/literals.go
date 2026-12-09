@@ -369,6 +369,9 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	if conditional, ok := expr.(*ast.IfExpression); ok && conditional != nil {
 		return c.checkIfExpressionWithExpectedType(env, conditional, expected)
 	}
+	if match, ok := expr.(*ast.MatchExpression); ok && match != nil {
+		return c.checkMatchExpressionWithExpectedType(env, match, expected)
+	}
 	diags, actual := c.checkExpression(env, expr)
 	if callable, ok := expected.(FunctionType); ok && completeMonomorphicFunctionType(callable) {
 		contextDiags, resolved := c.contextualFunctionValue(expr, actual, callable)
