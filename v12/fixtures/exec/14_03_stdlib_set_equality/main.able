@@ -1,0 +1,52 @@
+package main
+
+import able.collections.hash_map.{HashMap}
+import able.collections.list.{List}
+import able.collections.hash_set.{HashSet}
+import able.collections.tree_set.{TreeSet}
+import able.collections.bit_set.{BitSet}
+import able.collections.persistent_sorted_set.{PersistentSortedSet}
+import able.collections.persistent_map.{PersistentSet}
+
+## Each line: equal contents ==, different contents !=, different size ==,
+## and the value found in a HashMap under an equal key built separately.
+fn line(name: String, same: bool, differs: bool, shorter: bool, key: i32) -> void {
+  print(`${name} ${same} ${differs} ${shorter} ${key}`)
+}
+
+fn main() {
+  ## Sets: same members in any order.
+  hsets: HashMap (HashSet i32) i32 := HashMap.new()
+  hsets.set(HashSet.from([1, 2, 3]), 7)
+  line("hash_set", HashSet.from([3, 1, 2]) == HashSet.from([1, 2, 3]), HashSet.from([1, 2, 3]) != HashSet.from([1, 2, 4]),
+    HashSet.from([1, 2]) == HashSet.from([1, 2, 3]), hsets.get(HashSet.from([2, 3, 1])) or { 0 })
+
+  tsets: HashMap (TreeSet i32) i32 := HashMap.new()
+  tsets.set(TreeSet.from([1, 2, 3]), 8)
+  line("tree_set", TreeSet.from([3, 1, 2]) == TreeSet.from([1, 2, 3]), TreeSet.from([1, 2, 3]) != TreeSet.from([1, 2, 4]),
+    TreeSet.from([1, 2]) == TreeSet.from([1, 2, 3]), tsets.get(TreeSet.from([2, 3, 1])) or { 0 })
+
+  ## Bit sets compare members, not capacity.
+  grown := BitSet.from([1, 2, 300])
+  grown.remove(300)
+  bsets: HashMap BitSet i32 := HashMap.new()
+  bsets.set(BitSet.from([2, 1]), 9)
+  line("bit_set", grown == BitSet.from([2, 1]), BitSet.from([1, 2]) != BitSet.from([1, 3]),
+    BitSet.from([1]) == BitSet.from([1, 2]), bsets.get(grown) or { 0 })
+
+  ssets: HashMap (PersistentSortedSet i32) i32 := HashMap.new()
+  ssets.set(PersistentSortedSet.from([1, 2, 3]), 10)
+  line("persistent_sorted_set", PersistentSortedSet.from([3, 1, 2]) == PersistentSortedSet.from([1, 2, 3]),
+    PersistentSortedSet.from([1, 2, 3]) != PersistentSortedSet.from([1, 2, 4]),
+    PersistentSortedSet.from([1, 2]) == PersistentSortedSet.from([1, 2, 3]),
+    ssets.get(PersistentSortedSet.from([3, 2, 1])) or { 0 })
+
+  psets: HashMap (PersistentSet i32) i32 := HashMap.new()
+  psets.set(PersistentSet.from([1, 2, 3]), 11)
+  line("persistent_set", PersistentSet.from([3, 1, 2]) == PersistentSet.from([1, 2, 3]),
+    PersistentSet.from([1, 2, 3]) != PersistentSet.from([1, 2, 4]),
+    PersistentSet.from([1, 2]) == PersistentSet.from([1, 2, 3]), psets.get(PersistentSet.from([2, 1, 3])) or { 0 })
+
+  ## Nested: a list of sets compares each set in any order.
+  print(List.from([HashSet.from([1, 2]), HashSet.from([3])]) == List.from([HashSet.from([2, 1]), HashSet.from([3])]))
+}

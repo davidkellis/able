@@ -1,0 +1,14 @@
+{
+  "description": "Stdlib sets are equal and hashable when their members are: same members in any order; == and != and use as HashMap keys",
+  "expect": {
+    "stdout": [
+      "hash_set true true false 7",
+      "tree_set true true false 8",
+      "bit_set true true false 9",
+      "persistent_sorted_set true true false 10",
+      "persistent_set true true false 11",
+      "true"
+    ],
+    "exit": 0
+  }
+}

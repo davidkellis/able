@@ -1,0 +1,35 @@
+package main
+
+import able.collections.hash_map.{HashMap}
+import able.collections.list.{List}
+import able.collections.tree_map.{TreeMap}
+import able.collections.persistent_map.{PersistentMap}
+import able.collections.map.{MapEntry}
+
+## Each line: equal contents ==, different contents !=, different size ==,
+## and the value found in a HashMap under an equal key built separately.
+fn line(name: String, same: bool, differs: bool, shorter: bool, key: i32) -> void {
+  print(`${name} ${same} ${differs} ${shorter} ${key}`)
+}
+
+fn e(key: i32, value: String) -> MapEntry i32 String { MapEntry { key: key, value: value } }
+
+fn main() {
+  ## Maps: same keys with equal values, in any order.
+  tmaps: HashMap (TreeMap i32 String) i32 := HashMap.new()
+  tmaps.set(TreeMap.from([e(1, "a"), e(2, "b")]), 12)
+  line("tree_map", TreeMap.from([e(2, "b"), e(1, "a")]) == TreeMap.from([e(1, "a"), e(2, "b")]),
+    TreeMap.from([e(1, "a"), e(2, "b")]) != TreeMap.from([e(1, "a"), e(2, "c")]),
+    TreeMap.from([e(1, "a")]) == TreeMap.from([e(1, "a"), e(2, "b")]),
+    tmaps.get(TreeMap.from([e(2, "b"), e(1, "a")])) or { 0 })
+
+  pmaps: HashMap (PersistentMap i32 String) i32 := HashMap.new()
+  pmaps.set(PersistentMap.from([e(1, "a"), e(2, "b")]), 13)
+  line("persistent_map", PersistentMap.from([e(2, "b"), e(1, "a")]) == PersistentMap.from([e(1, "a"), e(2, "b")]),
+    PersistentMap.from([e(1, "a"), e(2, "b")]) != PersistentMap.from([e(1, "a"), e(3, "b")]),
+    PersistentMap.from([e(1, "a")]) == PersistentMap.from([e(1, "a"), e(2, "b")]),
+    pmaps.get(PersistentMap.from([e(2, "b"), e(1, "a")])) or { 0 })
+
+  ## Nested: a list of maps compares each map in any order.
+  print(List.from([TreeMap.from([e(1, "a"), e(2, "b")])]) == List.from([TreeMap.from([e(2, "b"), e(1, "a")])]))
+}

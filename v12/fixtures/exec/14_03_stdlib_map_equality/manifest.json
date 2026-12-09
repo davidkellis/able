@@ -1,0 +1,11 @@
+{
+  "description": "Stdlib maps are equal and hashable when their keys and values are: same keys with equal values in any order; == and != and use as HashMap keys",
+  "expect": {
+    "stdout": [
+      "tree_map true true false 12",
+      "persistent_map true true false 13",
+      "true"
+    ],
+    "exit": 0
+  }
+}

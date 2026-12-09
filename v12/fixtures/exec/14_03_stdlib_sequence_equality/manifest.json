@@ -1,0 +1,15 @@
+{
+  "description": "Stdlib sequences are equal and hashable when their elements are: same elements in the same order; == and != and use as HashMap keys",
+  "expect": {
+    "stdout": [
+      "list true true false 1",
+      "vector true true false 2",
+      "deque true true false 3",
+      "queue true true false 4",
+      "linked_list true true false 5",
+      "persistent_queue true true false 6",
+      "false"
+    ],
+    "exit": 0
+  }
+}
