@@ -23,6 +23,11 @@ public final class Numerics {
         return count < Integer.MIN_VALUE || count > Integer.MAX_VALUE ? 0 : count;
     }
 
+    /** The shift count of a failed `left .<< count` pair. */
+    public static long shiftErrorCount(long left, long count) {
+        return shiftErrorCount(count);
+    }
+
     /** The count a wide-integer shift failure carries as its message. */
     public static long shiftErrorCountText(String count) {
         try {

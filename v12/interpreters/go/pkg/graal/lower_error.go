@@ -179,14 +179,10 @@ func (g *gen) raiseShiftOutOfRange() {
 	g.wrapRaised()
 }
 
-// raiseShiftOutOfRangeBelow raises from the operand pair `left count`.
+// raiseShiftOutOfRangeBelow raises from the operand pair `left count`,
+// using only the operand stack (no scratch local changes frame types).
 func (g *gen) raiseShiftOutOfRangeBelow() {
-	g.a.invoke(0xb8, "able/prog/Numerics", "shiftErrorCount", "(J)J", false)
-	g.a.l2i()
-	g.a.istore(g.scratchInt)
-	g.a.popLong()
-	g.a.iload(g.scratchInt)
-	g.a.i2l()
+	g.a.invoke(0xb8, "able/prog/Numerics", "shiftErrorCount", "(JJ)J", false)
 	g.raiseShiftOutOfRange()
 }
 
