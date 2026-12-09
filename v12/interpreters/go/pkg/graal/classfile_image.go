@@ -4,8 +4,11 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/binary"
+	"fmt"
 	"maps"
 	"slices"
+	"strings"
+	"sync"
 	"time"
 )
 
@@ -34,6 +37,9 @@ func (c *classImage) bytes() []byte {
 		c.pool.utf8Index(method.desc)
 	}
 	bootstrap := c.pool.bootstrapAttribute()
+	if count := c.pool.count(); count > 0xffff {
+		noteClassLimit(c.name, fmt.Sprintf("its constant pool needs %d entries (the JVM allows 65535)", count))
+	}
 	var buf bytes.Buffer
 	buf.Write([]byte{0xca, 0xfe, 0xba, 0xbe})
 	writeU2(&buf, 0)
@@ -90,7 +96,32 @@ func writeU4(buf *bytes.Buffer, v uint32) {
 	buf.Write(b[:])
 }
 
+var classLimitMu sync.Mutex
+var classLimits = map[string]string{}
+
+// noteClassLimit records a class whose image exceeds a JVM class-file limit;
+// jarBytes refuses to write it rather than produce a class the JVM rejects.
+func noteClassLimit(class, reason string) {
+	classLimitMu.Lock()
+	classLimits[class] = reason
+	classLimitMu.Unlock()
+}
+
+func classLimitError(classes map[string][]byte) error {
+	classLimitMu.Lock()
+	defer classLimitMu.Unlock()
+	for _, name := range slices.Sorted(maps.Keys(classes)) {
+		if reason, ok := classLimits[strings.TrimSuffix(name, ".class")]; ok {
+			return fmt.Errorf("generated class %s is too large for the JVM: %s", strings.ReplaceAll(strings.TrimSuffix(name, ".class"), "/", "."), reason)
+		}
+	}
+	return nil
+}
+
 func jarBytes(classes map[string][]byte) ([]byte, error) {
+	if err := classLimitError(classes); err != nil {
+		return nil, err
+	}
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
 	manifest := &zip.FileHeader{Name: "META-INF/MANIFEST.MF", Method: zip.Deflate}

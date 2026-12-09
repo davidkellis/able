@@ -206,11 +206,18 @@ func (p *constPool) longIndex(v int64) int {
 	return idx
 }
 
-func (p *constPool) bytes() []byte {
+// count is the constant_pool_count a class file records: one more than the
+// slots the items use. The JVM limit is 65535.
+func (p *constPool) count() int {
 	count := 1
 	for _, item := range p.items {
 		count += item.width
 	}
+	return count
+}
+
+func (p *constPool) bytes() []byte {
+	count := p.count()
 	var buf bytes.Buffer
 	var n [2]byte
 	binary.BigEndian.PutUint16(n[:], uint16(count))
