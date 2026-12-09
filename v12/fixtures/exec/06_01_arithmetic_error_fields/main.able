@@ -1,0 +1,50 @@
+package exec_06_01_arithmetic_error_fields
+
+## Arithmetic errors carry structured fields: OverflowError { operation } and
+## ShiftOutOfRangeError { shift }, with text from Error.message().
+
+import able.core.errors.{OverflowError, ShiftOutOfRangeError}
+
+fn attempt(label: String, compute: () -> i64) -> void {
+  do {
+    print(`${label}: ${compute()}`)
+  } rescue {
+    case OverflowError { operation } => print(`${label}: overflow ${operation}`),
+    case ShiftOutOfRangeError { shift } => print(`${label}: shift ${shift}`)
+  }
+}
+
+fn attempt8(label: String, compute: () -> i8) -> void {
+  do {
+    print(`${label}: ${compute()}`)
+  } rescue {
+    case error: OverflowError => print(`${label}: ${error.operation} / ${error.message()}`),
+    case error: ShiftOutOfRangeError => print(`${label}: ${error.shift} / ${error.message()}`)
+  }
+}
+
+fn main() -> void {
+  largest := 9223372036854775807_i64
+  smallest := -9223372036854775807_i64 - 1
+  attempt("add", fn() -> i64 { largest + 1 })
+  attempt("sub", fn() -> i64 { smallest - 1 })
+  attempt("mul", fn() -> i64 { largest * 2 })
+  attempt("div", fn() -> i64 { smallest // -1 })
+  attempt("neg", fn() -> i64 { -smallest })
+  attempt("pow", fn() -> i64 { 2 ^ 63 })
+  attempt("shl", fn() -> i64 { 1 .<< 64 })
+  attempt("shr", fn() -> i64 { 1 .>> 70 })
+  attempt("negative shift", fn() -> i64 { 1 .<< -1 })
+  attempt("in range", fn() -> i64 { 1 .<< 62 })
+  top := 127_i8
+  bottom := -128_i8
+  attempt8("add8", fn() -> i8 { top + 1_i8 })
+  attempt8("sub8", fn() -> i8 { bottom - 1_i8 })
+  attempt8("mul8", fn() -> i8 { top * 2_i8 })
+  attempt8("div8", fn() -> i8 { bottom // -1_i8 })
+  attempt8("neg8", fn() -> i8 { -bottom })
+  attempt8("pow8", fn() -> i8 { 2_i8 ^ 7_i8 })
+  attempt8("shl8", fn() -> i8 { 1_i8 .<< 8_i8 })
+  attempt8("shr8", fn() -> i8 { 1_i8 .>> -3_i8 })
+  attempt8("wide shift", fn() -> i8 { x := 1_i128 .<< 130_i128; x as i8 })
+}

@@ -171,7 +171,14 @@ func (g *gen) emitKernelErrorDispatch(numeric bool, selected map[string]*structL
 			g.a.ldcString(name)
 			g.a.invoke(0xb6, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", true)
 			g.a.ifBranch(0x99, next)
-			g.raiseEmpty(name)
+			if name == "ShiftOutOfRangeError" {
+				g.a.aload(g.scratchObj)
+				g.a.checkcast("java/lang/String")
+				g.a.invoke(0xb8, "able/prog/Numerics", "shiftErrorCountText", "(Ljava/lang/String;)J", false)
+				g.raiseShiftOutOfRange()
+			} else {
+				g.raiseEmpty(name)
+			}
 			g.a.setStack(nil)
 			g.a.label(next)
 		}

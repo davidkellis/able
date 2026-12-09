@@ -76,7 +76,7 @@ func (g *gen) emitPow() {
 	g.raiseEmpty("NegativeExponentError")
 	g.a.setStack(nil)
 	g.a.label(over)
-	g.raiseEmpty("OverflowError")
+	g.raiseOverflow()
 	g.a.setStack(append(prefix, vinfo{kind: vtLong}))
 	g.a.label(end)
 }

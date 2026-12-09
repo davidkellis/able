@@ -95,12 +95,15 @@ public final class WideInteger {
     public static WideInteger not(WideInteger value) { return new WideInteger(~value.high, ~value.low); }
 
     public static int shiftCount(WideInteger value) {
-        if (value.high != 0 || Long.compareUnsigned(value.low, 128) >= 0) throw badShift();
+        if (value.high != 0 || Long.compareUnsigned(value.low, 128) >= 0) {
+            throw badShift(value.high == (value.low >> 63) ? value.low : 0);
+        }
         return (int) value.low;
     }
-    private static KernelFailure badShift() { return new KernelFailure("ShiftOutOfRangeError", "shift out of range"); }
+    // The message carries the count for ShiftOutOfRangeError.shift.
+    private static KernelFailure badShift(long count) { return new KernelFailure("ShiftOutOfRangeError", Long.toString(count)); }
     public static WideInteger shiftRight(WideInteger value, long count, boolean unsigned) {
-        if (count < 0 || count >= 128) throw badShift();
+        if (count < 0 || count >= 128) throw badShift(count);
         return shiftRightBits(value, (int) count, unsigned);
     }
     static WideInteger shiftRightBits(WideInteger value, int count, boolean unsigned) {
@@ -116,7 +119,7 @@ public final class WideInteger {
         return new WideInteger((value.high << count) | (value.low >>> (64 - count)), value.low << count);
     }
     public static WideInteger shiftLeft(WideInteger value, long count, boolean unsigned) {
-        if (count < 0 || count >= 128) throw badShift();
+        if (count < 0 || count >= 128) throw badShift(count);
         WideInteger result = shiftLeftBits(value, (int) count);
         if (compare(value, shiftRightBits(result, (int) count, unsigned), true) != 0) throw overflow();
         return result;

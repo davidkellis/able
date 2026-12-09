@@ -146,6 +146,67 @@ func (g *gen) raiseEmpty(name string) {
 	g.wrapRaised()
 }
 
+// raiseOverflow raises OverflowError with its declared `operation` field
+// filled as the Go runtimes do ("integer overflow").
+func (g *gen) raiseOverflow() {
+	layout := g.newArithmeticError("OverflowError")
+	if field, ok := layout.fieldNamed("operation"); ok && field.typ.kind == kindString {
+		g.a.dup()
+		g.a.ldcString("integer overflow")
+		g.a.putfield(layout.className, "operation", field.typ.descriptor())
+	}
+	g.wrapRaised()
+}
+
+// raiseShiftOutOfRange consumes the long shift count on the stack and raises
+// ShiftOutOfRangeError with its declared `shift` field set to that count (0
+// when the count does not fit i32, as in the Go runtimes).
+func (g *gen) raiseShiftOutOfRange() {
+	g.a.invoke(0xb8, "able/prog/Numerics", "shiftErrorCount", "(J)J", false)
+	layout := g.newArithmeticError("ShiftOutOfRangeError")
+	field, ok := layout.fieldNamed("shift")
+	if !ok || field.typ.kind != kindLong {
+		g.a.dupX2()
+		g.a.popCat1()
+		g.a.popLong()
+		g.wrapRaised()
+		return
+	}
+	g.a.dupX2() // count obj -> obj count obj
+	g.a.dupX2() // -> obj obj count obj
+	g.a.popCat1()
+	g.a.putfield(layout.className, "shift", "J")
+	g.wrapRaised()
+}
+
+// raiseShiftOutOfRangeBelow raises from the operand pair `left count`.
+func (g *gen) raiseShiftOutOfRangeBelow() {
+	g.a.invoke(0xb8, "able/prog/Numerics", "shiftErrorCount", "(J)J", false)
+	g.a.l2i()
+	g.a.istore(g.scratchInt)
+	g.a.popLong()
+	g.a.iload(g.scratchInt)
+	g.a.i2l()
+	g.raiseShiftOutOfRange()
+}
+
+func (g *gen) newArithmeticError(name string) *structLayout {
+	layout := g.structs[name]
+	g.a.newObject(layout.className)
+	g.a.dup()
+	g.a.invoke(0xb7, layout.className, "<init>", "()V", true)
+	return layout
+}
+
+func (layout *structLayout) fieldNamed(name string) (structField, bool) {
+	for _, field := range layout.fields {
+		if field.name == name {
+			return field, true
+		}
+	}
+	return structField{}, false
+}
+
 func (g *gen) emitCheckedDiv(rem bool) {
 	g.a.dup2()
 	g.a.lconst(0)
@@ -301,11 +362,16 @@ func (g *gen) emitRescue(expr *ast.RescueExpression) (valType, error) {
 	g.a.locals = g.a.locals[:localCount]
 	g.a.label(arithmetic)
 	g.a.catchRange(start, arithmetic, arithmetic, "java/lang/ArithmeticException")
-	g.a.popCat1()
-	overflow := g.structs["OverflowError"]
-	g.a.newObject(overflow.className)
-	g.a.dup()
-	g.a.invoke(0xb7, overflow.className, "<init>", "()V", true)
+	g.a.invoke(0xb8, "able/prog/Numerics", "overflowOperation", "(Ljava/lang/ArithmeticException;)Ljava/lang/String;", false)
+	overflow := g.newArithmeticError("OverflowError")
+	if field, ok := overflow.fieldNamed("operation"); ok && field.typ.kind == kindString {
+		g.a.dupX1() // operation obj -> obj operation obj
+		g.a.swap()
+		g.a.putfield(overflow.className, "operation", field.typ.descriptor())
+	} else {
+		g.a.swap()
+		g.a.popCat1()
+	}
 	g.a.newObject(raisedClass)
 	g.a.dupX1()
 	g.a.swap()

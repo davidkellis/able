@@ -363,6 +363,10 @@ func (c *Checker) bindStructPatternFields(env *Environment, pat *ast.StructPatte
 	} else if candidate, ok := c.structFromUnionVariant(valueType, pat); ok {
 		structInfo = candidate
 		hasInfo = true
+	} else if st, ok := c.namedStructPatternOnOpenValue(valueType, pat); ok {
+		// `case OverflowError { operation }` against an Error narrows to the struct.
+		structInfo = st
+		hasInfo = true
 	} else if nullable, ok := valueType.(NullableType); ok {
 		inner := nullable.Inner
 		if inst, ok := inner.(StructInstanceType); ok {
@@ -597,4 +601,13 @@ func reassignBinding(env *Environment, name string, valueType Type) (bool, Type)
 		return true, existing
 	}
 	return env.Assign(name, valueType), nil
+}
+
+// namedStructPatternOnOpenValue resolves `Name { ... }` against an interface,
+// type parameter or other open value, which may hold that struct.
+func (c *Checker) namedStructPatternOnOpenValue(valueType Type, pat *ast.StructPattern) (StructType, bool) {
+	if pat == nil || pat.StructType == nil || pat.StructType.Name == "" || isUnknownType(valueType) || !openPatternComponent(valueType) {
+		return StructType{}, false
+	}
+	return c.lookupStructType(pat.StructType.Name)
 }

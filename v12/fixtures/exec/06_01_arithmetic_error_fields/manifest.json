@@ -1,0 +1,27 @@
+{
+  "description": "OverflowError.operation and ShiftOutOfRangeError.shift are filled consistently, with Error.message() text",
+  "expect": {
+    "stdout": [
+      "add: overflow integer overflow",
+      "sub: overflow integer overflow",
+      "mul: overflow integer overflow",
+      "div: overflow integer overflow",
+      "neg: overflow integer overflow",
+      "pow: overflow integer overflow",
+      "shl: shift 64",
+      "shr: shift 70",
+      "negative shift: shift -1",
+      "in range: 4611686018427387904",
+      "add8: integer overflow / integer overflow",
+      "sub8: integer overflow / integer overflow",
+      "mul8: integer overflow / integer overflow",
+      "div8: integer overflow / integer overflow",
+      "neg8: integer overflow / integer overflow",
+      "pow8: integer overflow / integer overflow",
+      "shl8: 8 / shift 8 out of range",
+      "shr8: -3 / shift -3 out of range",
+      "wide shift: 130 / shift 130 out of range"
+    ],
+    "exit": 0
+  }
+}

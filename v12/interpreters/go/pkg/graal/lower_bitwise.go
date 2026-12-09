@@ -38,9 +38,7 @@ func (g *gen) emitShift(left bool) error {
 	g.a.gotoLabel(ok)
 	g.a.setStack([]vinfo{{kind: vtLong}, {kind: vtLong}})
 	g.a.label(bad)
-	g.a.popLong()
-	g.a.popLong()
-	g.raiseEmpty("ShiftOutOfRangeError")
+	g.raiseShiftOutOfRangeBelow()
 	g.a.setStack([]vinfo{{kind: vtLong}})
 	g.a.label(ok)
 	return nil
@@ -68,7 +66,7 @@ func (g *gen) emitCheckedLeftShift() {
 	g.a.setStack([]vinfo{{kind: vtLong}})
 	g.a.label(over)
 	g.a.popLong()
-	g.raiseEmpty("OverflowError")
+	g.raiseOverflow()
 	g.a.setStack([]vinfo{{kind: vtLong}})
 	g.a.label(done)
 }

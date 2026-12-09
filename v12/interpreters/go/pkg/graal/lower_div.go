@@ -123,7 +123,7 @@ func (g *gen) emitEuclid(mode int, types ...valType) {
 	g.raiseEmpty("DivisionByZeroError")
 	g.a.setStack(prefix)
 	g.a.label(badOver)
-	g.raiseEmpty("OverflowError")
+	g.raiseOverflow()
 	result := []vinfo{{kind: vtLong}}
 	if mode == euclidPair {
 		result = []vinfo{{kind: vtObject, class: divModClass}}

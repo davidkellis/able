@@ -18,6 +18,25 @@ public final class Numerics {
         return value;
     }
 
+    /** ShiftOutOfRangeError.shift: the count, or 0 when it does not fit i32. */
+    public static long shiftErrorCount(long count) {
+        return count < Integer.MIN_VALUE || count > Integer.MAX_VALUE ? 0 : count;
+    }
+
+    /** The count a wide-integer shift failure carries as its message. */
+    public static long shiftErrorCountText(String count) {
+        try {
+            return shiftErrorCount(Long.parseLong(count));
+        } catch (NumberFormatException notCount) {
+            return 0;
+        }
+    }
+
+    /** OverflowError.operation for a host overflow caught by rescue. */
+    public static String overflowOperation(ArithmeticException error) {
+        return "ratio overflow".equals(error.getMessage()) ? "ratio overflow" : "integer overflow";
+    }
+
     public static long castInteger(long value, int bits, boolean unsigned) {
         return wrapping(value, 0, bits, unsigned, 0);
     }

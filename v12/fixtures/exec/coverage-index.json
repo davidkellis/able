@@ -67,6 +67,7 @@
   {"id": "exec/05_10_nested_outcome_patterns","status": "seeded","spec_sections": ["4.6.2","5.2","8.1.2","12.2","12.5"],"focus": "Logical nested optional leaves, typed optional bindings, residual narrowing and native channel/future boundaries"},
   {"id": "exec/05_16_unnamed_union_struct_patterns","status": "seeded","spec_sections": ["4.6.2","5.2.3","5.2.4","8.1.2"],"focus": "Unnamed patterns over multiple nominal union alternatives, generic instances, positional fields, joined bindings and guard fallthrough"},
   {"id": "exec/05_17_open_interface_struct_patterns","status": "seeded","spec_sections": ["5.2.3","7.3","8.1.2","11.3.2"],"focus": "Runtime field shapes through open Error/user interfaces, generic payloads, guard mutation and captured snapshots"},
+  {"id": "exec/06_01_arithmetic_error_fields","status": "seeded","spec_sections": ["6.3.2","11.3.3"],"focus": "OverflowError.operation and ShiftOutOfRangeError.shift filled for overflowing operators and out-of-range shifts, destructured in rescue, with Error.message()"},
   {"id": "exec/06_01_bytecode_map_spread","status": "seeded","spec_sections": ["6.1.8"],"focus": "map literal spread merges entries with later overrides"},
   {"id": "exec/06_01_compiler_array_struct_literal","status": "seeded","spec_sections": ["6.1.7","6.1.8","4.5.2"],"focus": "compiler handles array literals with struct elements"},
   {"id": "exec/06_01_compiler_assignment_pattern_errors","status": "seeded","spec_sections": ["5.2.5","5.3"],"focus": "compiler reports runtime errors on pattern assignment mismatches"},

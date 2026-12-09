@@ -161,7 +161,7 @@ func (g *gen) emitCheckedFloatToLong(got valType) {
 	g.a.floatCompare(got.vinfo(), true)
 	g.a.ifBranch(0x99, convert)
 	g.discard(got)
-	g.raiseEmpty("OverflowError")
+	g.raiseOverflow()
 	g.a.setStack(result)
 	g.a.label(done)
 }

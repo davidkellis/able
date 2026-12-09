@@ -21,9 +21,7 @@ func (g *gen) emitWidthShift(op string, typ valType) {
 	g.a.gotoLabel(done)
 	g.a.setStack(input)
 	g.a.label(bad)
-	g.a.popLong()
-	g.a.popLong()
-	g.raiseEmpty("ShiftOutOfRangeError")
+	g.raiseShiftOutOfRangeBelow()
 	g.a.setStack(result)
 	g.a.label(done)
 }
