@@ -3,6 +3,8 @@ package graal
 import (
 	"able/interpreter-go/pkg/ast"
 	"fmt"
+	"maps"
+	"slices"
 )
 
 func collectFunctions(filename string, module *ast.Module, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, prefix string) ([]*fnSig, map[string]*fnSig, error) {
@@ -127,8 +129,10 @@ func collectFunctions(filename string, module *ast.Module, structs map[string]*s
 	if err := specializeAll(filename, fns, generics, specs, structs, ifaces); err != nil {
 		return nil, nil, err
 	}
-	for _, spec := range specs {
-		fns = append(fns, spec)
+	// Map order would make the class file (method order, source-site and
+	// lambda numbering) differ from build to build.
+	for _, name := range slices.Sorted(maps.Keys(specs)) {
+		fns = append(fns, specs[name])
 	}
 	return fns, generics, nil
 }
