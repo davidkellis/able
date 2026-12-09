@@ -23,6 +23,11 @@ func (i *Interpreter) evaluateMemberAccess(expr *ast.MemberAccessExpression, env
 		} else if method != nil {
 			return runtime.BoundMethodValue{Receiver: obj, Method: method}, nil
 		}
+		if method, err := i.designatedMemberMethod(expr, name.Name, obj, env); err != nil {
+			return nil, err
+		} else if method != nil {
+			return runtime.BoundMethodValue{Receiver: obj, Method: method}, nil
+		}
 	}
 	return i.memberAccessOnValue(obj, expr.Member, env)
 }

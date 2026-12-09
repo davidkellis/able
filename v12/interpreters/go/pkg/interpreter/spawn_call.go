@@ -61,7 +61,7 @@ func (i *Interpreter) prepareSpawnTarget(call *ast.FunctionCall, operand runtime
 	if name, named := member.Member.(*ast.Identifier); named && name != nil {
 		prepared.receiver, prepared.method = operand, name.Name
 		hint := i.staticReceiverTypeForCall(call, env)
-		callee, receiver, injected, found, err := i.resolveSelectedCallMemberCallable(member, env, operand, name.Name, hint)
+		callee, receiver, injected, found, err := i.resolveDesignatedCallMemberCallable(member, env, operand, name.Name, hint)
 		if err != nil {
 			return nil, err
 		}

@@ -114,6 +114,9 @@ func (i *Interpreter) evaluateExpression(node ast.Expression, env *runtime.Envir
 			return nil, err
 		}
 		targetType := i.canonicalizeTypeExpressionCached(n.TargetType, env, i.typeExpressionReferencesAliasCached(n.TargetType))
+		if view, handled, err := i.designatedUpcast(n, targetType, value, env); handled {
+			return view, err
+		}
 		result, err := i.castValueToTypeInEnv(targetType, value, env)
 		if err != nil && n.Optional {
 			return runtime.NilValue{}, nil // `as?` (spec 6.3.5.1)
@@ -380,6 +383,9 @@ func (i *Interpreter) evaluateUnaryExpression(expr *ast.UnaryExpression, env *ru
 			return nil, err
 		}
 	}
+	if result, handled, err := i.applyDesignatedUnaryOperator(expr, operand, env); handled {
+		return result, err
+	}
 	return i.applyUnaryOperatorInScope(string(expr.Operator), expr.Operand, operand, env)
 }
 
@@ -562,6 +568,9 @@ func (i *Interpreter) evaluateBinaryExpression(expr *ast.BinaryExpression, env *
 			if result, handled, err := i.applySelectedBinaryOperator(expr.Operator, selected, leftVal, rightVal, env); handled {
 				return result, err
 			}
+		}
+		if result, handled, err := i.applyDesignatedBinaryOperator(expr, leftVal, rightVal, env); handled {
+			return result, err
 		}
 		if expr.Operator == "+" {
 			rawLeft := unwrapInterfaceValue(leftVal)

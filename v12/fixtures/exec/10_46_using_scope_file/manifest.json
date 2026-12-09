@@ -1,0 +1,7 @@
+{
+  "description": "A top-level using designation covers its whole file, including declarations above it, but not the package's other files; designations accept selectively imported and package-qualified names",
+  "expect": {
+    "stdout": ["false", "Greater", "true", "false", "Equal"],
+    "exit": 0
+  }
+}

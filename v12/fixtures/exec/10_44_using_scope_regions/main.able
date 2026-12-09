@@ -1,0 +1,60 @@
+package main
+
+import able.kernel.{Ordering, Less, Equal, Greater}
+
+struct Point { x: i64, y: i64 }
+derive Eq, Ord for Point
+
+ByX = impl Ord for Point {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
+  fn cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
+}
+
+ByY = impl Ord for Point {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.y.cmp(other.y) }
+  fn cmp(self: Self, other: Self) -> Ordering { self.y.cmp(other.y) }
+}
+
+fn show(p: Point) -> String { `(${p.x},${p.y})` }
+
+fn least<T: Ord>(first: T, rest: Array T) -> T {
+  best := first
+  for item in rest {
+    if item < best { best = item }
+  }
+  best
+}
+
+fn report(a: Point, b: Point, c: Point) -> void {
+  using ByX
+  print(show(least(a, [b, c])))
+  print(b < a)
+  print(b.cmp(a) == Equal)
+}
+
+fn steps(a: Point, b: Point, c: Point) -> void {
+  print(show(least(a, [b, c])))
+  using ByX
+  print(show(least(a, [b, c])))
+  using ByY
+  print(show(least(a, [b, c])))
+  do {
+    using ByX
+    print(b < c)
+  }
+  print(b < c)
+  if b.x == 1 {
+    print(b < c)
+  }
+}
+
+fn main() -> void {
+  a := Point { x: 1, y: 9 }
+  b := Point { x: 1, y: 2 }
+  c := Point { x: 2, y: 0 }
+  report(a, b, c)
+  print(b < a)
+  print(b.cmp(a) == Equal)
+  steps(a, b, c)
+  print(b < c)
+}

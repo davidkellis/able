@@ -1,0 +1,91 @@
+package main
+
+import able.kernel.{Ordering, Less, Equal, Greater}
+
+Desc = impl<T> Ord for T where T: Ord {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+}
+
+Asc = impl Ord for i32 {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
+  fn cmp(self: Self, other: Self) -> Ordering {
+    if self < other { Less } elsif self > other { Greater } else { Equal }
+  }
+}
+
+Mod10 = impl Eq for i32 {
+  fn eq(self: Self, other: Self) -> bool { self % 10 == other % 10 }
+}
+
+fn order_name(order: Ordering) -> String {
+  order match {
+    case Less => "Less",
+    case Equal => "Equal",
+    case Greater => "Greater"
+  }
+}
+
+fn least<T: Ord>(first: T, rest: Array T) -> T {
+  best := first
+  for item in rest {
+    if item < best { best = item }
+  }
+  best
+}
+
+fn plain_less(a: i32, b: i32) -> bool { a < b }
+
+fn classify(n: i32) -> String {
+  n match {
+    case 3 => "three",
+    case _ => "other"
+  }
+}
+
+fn classify_mod10(n: i32) -> String {
+  using Mod10
+  n match {
+    case 3 => "three",
+    case _ => "other"
+  }
+}
+
+fn primitives() -> void {
+  using Desc
+  print(3 < 5)
+  print(order_name(3.cmp(5)))
+  print(least(3, [5, 1, 4]))
+  print(least(3, [5, 1, 4]) using Asc)
+  print(plain_less(3, 5))
+}
+
+fn deferred() -> void {
+  compare := do {
+    using Desc
+    fn(a: i32, b: i32) -> bool { a < b }
+  }
+  task := do {
+    using Desc
+    spawn { 3 < 5 }
+  }
+  print(compare(3, 5))
+  print(3 < 5)
+  print(task.value() or { true })
+}
+
+fn main() -> void {
+  primitives()
+  print(3 < 5)
+  print(least(3, [5, 1, 4]))
+  deferred()
+  print(classify(13))
+  print(classify_mod10(13))
+  print(classify_mod10(14))
+  do {
+    using Mod10
+    print(13 == 3)
+    print(13 != 3)
+  }
+  print(13 == 3)
+}

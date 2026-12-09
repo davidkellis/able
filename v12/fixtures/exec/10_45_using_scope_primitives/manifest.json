@@ -1,0 +1,7 @@
+{
+  "description": "A using designation hides kernel implementations for primitives in its region: operators, methods, generic bounds, literal patterns, lambdas and spawned tasks; called functions keep their own selections and a per-call clause overrides it",
+  "expect": {
+    "stdout": ["false", "Greater", "5", "1", "true", "true", "1", "false", "true", "false", "other", "three", "other", "true", "false", "false"],
+    "exit": 0
+  }
+}

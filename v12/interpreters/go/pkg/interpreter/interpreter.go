@@ -379,8 +379,15 @@ type Interpreter struct {
 	runtimeUsingCallTargets        map[*ast.FunctionCall]*ast.FunctionDefinition
 	runtimeStaticCallReceiverTypes map[*ast.FunctionCall]ast.TypeExpression
 
-	bytecodeStatsEnabled                         bool
-	hasCallImplementationSelections              atomic.Bool
+	bytecodeStatsEnabled            bool
+	hasCallImplementationSelections atomic.Bool
+	// Lexical `using` designations (§10.3.5): static regions per module and
+	// their per-interpreter resolutions.
+	hasDesignations                              atomic.Bool
+	designationMu                                sync.Mutex
+	designationModules                           map[*ast.Module]struct{}
+	designationRegionSets                        atomic.Pointer[[]designationRegions]
+	designationResolved                          sync.Map
 	bytecodePrimitiveMaterializationStatsEnabled bool
 	bytecodePrimitiveMaterializationsMu          sync.Mutex
 	bytecodePrimitiveMaterializations            map[bytecodePrimitiveMaterializationKey]*uint64
@@ -875,6 +882,7 @@ func (i *Interpreter) evaluateModuleWithProgram(module *ast.Module, program *byt
 	if members := ast.UnboundImplicitMembers(module); len(members) != 0 {
 		return nil, nil, fmt.Errorf("Implicit member '#%s' requires enclosing function with a first parameter", members[0].Member.Name)
 	}
+	i.installDesignationRegions(module)
 	moduleEnv := i.global
 	prevPackage := i.currentPackage
 	defer func() { i.currentPackage = prevPackage }()

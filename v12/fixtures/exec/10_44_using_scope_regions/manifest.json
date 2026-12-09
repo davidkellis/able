@@ -1,0 +1,7 @@
+{
+  "description": "Block-level using designations take effect from their statement to the end of the block, hide earlier overlapping designations, and are restored when a nested block ends",
+  "expect": {
+    "stdout": ["(1,9)", "false", "true", "true", "false", "(1,2)", "(1,9)", "(2,0)", "true", "false", "false", "true"],
+    "exit": 0
+  }
+}

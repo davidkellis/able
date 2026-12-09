@@ -1,0 +1,15 @@
+import able.kernel.{Ordering, Less, Equal, Greater}
+
+Desc = impl<T> Ord for T where T: Ord {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+}
+
+ByLastDigit = impl Ord for i32 {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
+  fn cmp(self: Self, other: Self) -> Ordering {
+    left := self % 10
+    right := other % 10
+    if left < right { Less } elsif left > right { Greater } else { Equal }
+  }
+}

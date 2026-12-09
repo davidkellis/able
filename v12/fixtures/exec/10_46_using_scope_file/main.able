@@ -1,0 +1,30 @@
+package main
+
+import able.kernel.{Ordering, Less, Equal, Greater}
+import using_scope_file.ordering
+import using_scope_file.ordering.{Desc}
+
+fn early() -> bool { 3 < 5 }
+
+using Desc
+
+fn order_name(order: Ordering) -> String {
+  order match {
+    case Less => "Less",
+    case Equal => "Equal",
+    case Greater => "Greater"
+  }
+}
+
+fn qualified() -> String {
+  using ordering.ByLastDigit
+  order_name(13.cmp(23))
+}
+
+fn main() -> void {
+  print(early())
+  print(order_name(3.cmp(5)))
+  print(other_file())
+  print("a" < "bb")
+  print(qualified())
+}

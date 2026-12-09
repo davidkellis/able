@@ -141,7 +141,7 @@ func (i *Interpreter) evaluateFunctionCall(call *ast.FunctionCall, env *runtime.
 				return i.callCallableValue(method, argValues, env, call)
 			}
 			receiverTypeHint := i.staticReceiverTypeForCall(call, env)
-			if callable, injectedReceiver, hasInjectedReceiver, found, err := i.resolveSelectedCallMemberCallable(member, env, target, ident.Name, receiverTypeHint); err != nil {
+			if callable, injectedReceiver, hasInjectedReceiver, found, err := i.resolveDesignatedCallMemberCallable(member, env, target, ident.Name, receiverTypeHint); err != nil {
 				return nil, err
 			} else if found {
 				argValues := make([]runtime.Value, 0, len(call.Arguments))
@@ -261,6 +261,11 @@ func (i *Interpreter) invokeFunctionWithImplementations(fn *runtime.FunctionValu
 			call, selections, err = i.forwardCallImplementations(decl, call, env, fn.Closure)
 			if err != nil {
 				return nil, err
+			}
+			if selections == nil {
+				if call, selections, err = i.designatedCallImplementations(fn, decl, call, args, env); err != nil {
+					return nil, err
+				}
 			}
 			if selections == nil {
 				if err := i.populateCallTypeArguments(decl, call, args); err != nil {
@@ -386,6 +391,11 @@ func (i *Interpreter) invokeFunctionWithImplementations(fn *runtime.FunctionValu
 				name = decl.ID.Name
 			}
 			return nil, fmt.Errorf("Function '%s' expects %d arguments, got %d", name, paramCount, len(bindArgs))
+		}
+		if upcast, err := i.designatedArgumentUpcasts(fn, decl, call, bindArgs, env); err != nil {
+			return nil, err
+		} else if upcast != nil {
+			bindArgs, argsMutable = upcast, true
 		}
 		if slotLayout != nil {
 			coercedArgs, mutated, err := invokeFunctionBindArgsForSlotLayout(i, fn, env, slotLayout, bindArgs, argsMutable, call)

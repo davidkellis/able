@@ -98,7 +98,9 @@ func (i *Interpreter) collectPatternBindings(pattern ast.Pattern, value runtime.
 		if err != nil {
 			return bindings, err
 		}
-		if !valuesEqual(litVal, value) {
+		if equal, err := i.literalPatternMatches(p, litVal, value, env); err != nil {
+			return bindings, err
+		} else if !equal {
 			return bindings, patternMismatchError{message: "pattern literal mismatch"}
 		}
 		return bindings, nil
@@ -237,7 +239,10 @@ func (i *Interpreter) collectPatternBindings(pattern ast.Pattern, value runtime.
 		}
 		return bindings, nil
 	case *ast.TypedPattern:
-		coerced, err := i.assignmentTypedPatternValue(p.TypeAnnotation, value, env)
+		coerced, handled, err := i.designatedUpcast(p, p.TypeAnnotation, value, env)
+		if !handled {
+			coerced, err = i.assignmentTypedPatternValue(p.TypeAnnotation, value, env)
+		}
 		if err != nil {
 			return bindings, err
 		}
@@ -283,7 +288,9 @@ func (i *Interpreter) matchPatternIntoClauseEnv(pattern ast.Pattern, value runti
 		if err != nil {
 			return nil, err
 		}
-		if !valuesEqual(litVal, value) {
+		if equal, err := i.literalPatternMatches(p, litVal, value, base); err != nil {
+			return nil, err
+		} else if !equal {
 			return nil, patternMismatchError{message: "pattern literal mismatch"}
 		}
 		return matchEnv, nil
@@ -481,7 +488,9 @@ func (i *Interpreter) assignPattern(
 		if err != nil {
 			return err
 		}
-		if !valuesEqual(litVal, value) {
+		if equal, err := i.literalPatternMatches(p, litVal, value, env); err != nil {
+			return err
+		} else if !equal {
 			return fmt.Errorf("pattern literal mismatch")
 		}
 		return nil
@@ -618,7 +627,10 @@ func (i *Interpreter) assignPattern(
 		}
 		return nil
 	case *ast.TypedPattern:
-		coerced, err := i.assignmentTypedPatternValue(p.TypeAnnotation, value, env)
+		coerced, handled, err := i.designatedUpcast(p, p.TypeAnnotation, value, env)
+		if !handled {
+			coerced, err = i.assignmentTypedPatternValue(p.TypeAnnotation, value, env)
+		}
 		if err != nil {
 			return err
 		}
@@ -715,7 +727,10 @@ func (i *Interpreter) matchPatternFastWithScopeReuse(pattern ast.Pattern, value 
 			return nil, false, true
 		}
 		litVal, err := i.evaluateExpression(litExpr, base)
-		if err != nil || !valuesEqual(litVal, value) {
+		if err != nil {
+			return nil, false, true
+		}
+		if equal, err := i.literalPatternMatches(p, litVal, value, base); err != nil || !equal {
 			return nil, false, true
 		}
 		return bindinglessPatternEnv(base, reuseBaseForBindingless, scopeCapacity), true, true

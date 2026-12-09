@@ -22,7 +22,8 @@ func (i *Interpreter) evaluateStatement(node ast.Statement, env *runtime.Environ
 	}()
 	switch n := node.(type) {
 	case *ast.UsingDeclaration:
-		return nil, errors.New("using declarations are not implemented")
+		// Designations are lexical facts installed before evaluation.
+		return runtime.NilValue{}, nil
 	case ast.Expression:
 		return i.evaluateExpression(n, env)
 	case *ast.StructDefinition:

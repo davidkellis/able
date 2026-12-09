@@ -1,0 +1,3 @@
+package main
+
+fn other_file() -> bool { 3 < 5 }

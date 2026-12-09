@@ -146,6 +146,10 @@ func (i *Interpreter) prepareUsingCall(fn *runtime.FunctionValue, decl *ast.Func
 			return nil, nil, err
 		}
 		if !found {
+			if impl, designated := i.designatedUsingBound(call, bound.subject, bound.ifaceType, env); designated && bound.parameter != "" {
+				bindings[bound.parameter] = append(bindings[bound.parameter], impl)
+				continue
+			}
 			if err := i.enforceConstraintSpecSubjectForPackage(bound.constraintSpec, bound.subject, proofs.packageName); err != nil {
 				return nil, nil, err
 			}
