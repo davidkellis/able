@@ -210,7 +210,8 @@ func resolveUnified(t Type, vars map[string]bool, subst map[string]Type) Type {
 }
 
 // applyBlockDesignation brings a block-level `using` statement into effect for
-// the rest of the enclosing block. It hides earlier designations it overlaps.
+// the rest of the enclosing block. Earlier designations stay in effect for
+// the types the new ones do not cover (§10.3.5, sequence and nesting).
 func (c *Checker) applyBlockDesignation(env *Environment, decl *ast.UsingDeclaration) []Diagnostic {
 	items, diags := c.resolveDesignations(env, decl)
 	if len(diags) != 0 {
@@ -218,18 +219,7 @@ func (c *Checker) applyBlockDesignation(env *Environment, decl *ast.UsingDeclara
 	}
 	var combined []designation
 	if c.designations != nil {
-		for _, outer := range c.designations.items {
-			hidden := false
-			for _, item := range items {
-				if c.designationsOverlap(outer.impl, item.impl) {
-					hidden = true
-					break
-				}
-			}
-			if !hidden {
-				combined = append(combined, outer)
-			}
-		}
+		combined = append(combined, c.designations.items...)
 	}
 	c.designations = newDesignationSet(append(combined, items...))
 	return nil
@@ -271,22 +261,43 @@ func (c *Checker) topLevelDesignationsFor(sets map[string]*designationSet, stmt 
 }
 
 // implicitImplementationVisible reports whether an implementation takes part
-// in implicit selection under the designations in effect: a named one only
-// when designated, an unnamed one unless a designation of the same interface
-// overlaps its target.
-func (c *Checker) implicitImplementationVisible(spec *ImplementationSpec) bool {
-	if spec.ImplName != "" {
-		return c.designations.contains(spec)
-	}
+// in implicit selection for subject under the designations in effect. A
+// designation acts only for the types its target covers: for those it is
+// the implementation of its interface, the latest covering one hiding the
+// earlier ones and every unnamed one; other types keep theirs (§10.3.5).
+func (c *Checker) implicitImplementationVisible(spec *ImplementationSpec, subject Type) bool {
 	if c.designations == nil {
+		return spec.ImplName == ""
+	}
+	if subject == nil || isUnknownType(subject) || isTypeParameter(subject) {
+		if spec.ImplName != "" {
+			return c.designations.contains(spec)
+		}
 		return true
 	}
-	for _, item := range c.designations.items {
-		if c.designationsOverlap(item.impl, spec) {
-			return false
+	covering := c.coveringDesignation(subject, spec.InterfaceName)
+	if covering == nil {
+		return spec.ImplName == ""
+	}
+	return covering.impl.Definition == spec.Definition
+}
+
+// coveringDesignation returns the latest designation in effect of the named
+// interface whose target covers subject, or nil.
+func (c *Checker) coveringDesignation(subject Type, interfaceName string) *designation {
+	if c.designations == nil {
+		return nil
+	}
+	for index := len(c.designations.items) - 1; index >= 0; index-- {
+		item := &c.designations.items[index]
+		if item.impl.InterfaceName != interfaceName {
+			continue
+		}
+		if _, _, matched := c.matchImplementationTarget(subject, item.impl.Target, item.impl.TypeParams); matched {
+			return item
 		}
 	}
-	return true
+	return nil
 }
 
 // designatedImplementation selects a designation for an obligation, ahead of

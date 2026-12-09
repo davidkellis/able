@@ -220,7 +220,7 @@ type implementationMethodBuild struct {
 }
 
 func (c *Checker) buildImplementationMethodCandidate(spec ImplementationSpec, object Type, name string) (implementationMethodBuild, int, bool, string) {
-	if !c.implicitImplementationVisible(&spec) {
+	if !c.implicitImplementationVisible(&spec, object) {
 		return implementationMethodBuild{}, 0, false, ""
 	}
 	iface := spec.Interface

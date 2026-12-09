@@ -57,9 +57,8 @@ func (i *Interpreter) designationScopeFor(node ast.Node) *designationScope {
 	return nil
 }
 
-// resolveDesignationScope resolves a scope's names to implementations. A
-// later designation hides the earlier ones of the same interface whose
-// targets overlap its own.
+// resolveDesignationScope resolves a scope's names to implementations,
+// innermost first.
 func (i *Interpreter) resolveDesignationScope(scope *designationScope, env *runtime.Environment) ([]runtime.ImplementationNamespaceValue, error) {
 	if scope == nil {
 		return nil, nil
@@ -82,22 +81,9 @@ func (i *Interpreter) resolveDesignationScope(scope *designationScope, env *runt
 			own = append(own, impl)
 		}
 	}
-	var combined []runtime.ImplementationNamespaceValue
-	if err == nil {
-		for _, previous := range outer {
-			hidden := false
-			for _, impl := range own {
-				if i.implementationsOverlap(previous, impl) {
-					hidden = true
-					break
-				}
-			}
-			if !hidden {
-				combined = append(combined, previous)
-			}
-		}
-		combined = append(combined, own...)
-	}
+	// Innermost first: for a type several designations of one interface
+	// cover, the latest takes effect (§10.3.5, sequence and nesting).
+	combined := append(own, outer...)
 	if err != nil {
 		// A lookup from an environment that cannot see the names (for
 		// example while lowering) must not poison later resolutions.
@@ -118,88 +104,6 @@ func designationImplementationValue(env *runtime.Environment, name string) (runt
 		}
 	}
 	return runtime.ImplementationNamespaceValue{}, false
-}
-
-func (i *Interpreter) implementationsOverlap(a, b runtime.ImplementationNamespaceValue) bool {
-	if a.InterfaceName == nil || b.InterfaceName == nil ||
-		i.canonicalInterfaceName(a.InterfaceName.Name) != i.canonicalInterfaceName(b.InterfaceName.Name) {
-		return false
-	}
-	if a.MethodSet == b.MethodSet {
-		return true
-	}
-	aGenerics := i.methodSetConstraintPlan(a.MethodSet).genericNames
-	bGenerics := i.methodSetConstraintPlan(b.MethodSet).genericNames
-	return unifyDesignationTargets(designationTarget{a.TargetType, aGenerics, "a"}, designationTarget{b.TargetType, bGenerics, "b"}, map[string]designationTarget{})
-}
-
-// designationTarget is an implementation target template; its own type
-// parameters are variables named apart by side.
-type designationTarget struct {
-	expr     ast.TypeExpression
-	generics map[string]struct{}
-	side     string
-}
-
-func (t designationTarget) variable() (string, bool) {
-	simple, ok := t.expr.(*ast.SimpleTypeExpression)
-	if !ok || simple == nil || simple.Name == nil {
-		return "", false
-	}
-	if _, generic := t.generics[simple.Name.Name]; !generic {
-		return "", false
-	}
-	return t.side + ":" + simple.Name.Name, true
-}
-
-func (t designationTarget) with(expr ast.TypeExpression) designationTarget {
-	return designationTarget{expr: expr, generics: t.generics, side: t.side}
-}
-
-// unifyDesignationTargets reports whether two targets unify, so the
-// implementations overlap (`Pair T i32` and `Pair i32 U` at `Pair i32 i32`).
-func unifyDesignationTargets(a, b designationTarget, subst map[string]designationTarget) bool {
-	a, b = resolveDesignationTarget(a, subst), resolveDesignationTarget(b, subst)
-	if name, ok := a.variable(); ok {
-		if other, ok := b.variable(); ok && other == name {
-			return true
-		}
-		subst[name] = b
-		return true
-	}
-	if name, ok := b.variable(); ok {
-		subst[name] = a
-		return true
-	}
-	genericA, okA := a.expr.(*ast.GenericTypeExpression)
-	genericB, okB := b.expr.(*ast.GenericTypeExpression)
-	if okA || okB {
-		if !okA || !okB || genericA == nil || genericB == nil || len(genericA.Arguments) != len(genericB.Arguments) ||
-			!unifyDesignationTargets(a.with(genericA.Base), b.with(genericB.Base), subst) {
-			return false
-		}
-		for index := range genericA.Arguments {
-			if !unifyDesignationTargets(a.with(genericA.Arguments[index]), b.with(genericB.Arguments[index]), subst) {
-				return false
-			}
-		}
-		return true
-	}
-	return a.expr != nil && b.expr != nil && ast.TypeLabel(a.expr) == ast.TypeLabel(b.expr)
-}
-
-func resolveDesignationTarget(t designationTarget, subst map[string]designationTarget) designationTarget {
-	for {
-		name, ok := t.variable()
-		if !ok {
-			return t
-		}
-		bound, ok := subst[name]
-		if !ok {
-			return t
-		}
-		t = bound
-	}
 }
 
 // designatedImplementations returns the designations in effect at node whose
@@ -228,6 +132,7 @@ func (i *Interpreter) designatedImplementations(node ast.Node, operand ast.Expre
 		return nil, nil
 	}
 	var covering []runtime.ImplementationNamespaceValue
+	covered := make(map[string]bool)
 	for _, impl := range impls {
 		// Parametricity (§10.2.5): only a blanket target, which unifies
 		// with the type parameter itself, applies to a parameter-typed
@@ -235,9 +140,20 @@ func (i *Interpreter) designatedImplementations(node ast.Node, operand ast.Expre
 		if generic && !i.designationIsBlanket(impl) {
 			continue
 		}
-		if i.designationCoversType(impl, subject) {
-			covering = append(covering, impl)
+		if !i.designationCoversType(impl, subject) {
+			continue
 		}
+		// A designation acts for the types it covers, hiding the earlier
+		// ones of its interface only for those types.
+		name := ""
+		if impl.InterfaceName != nil {
+			name = i.canonicalInterfaceName(impl.InterfaceName.Name)
+		}
+		if covered[name] {
+			continue
+		}
+		covered[name] = true
+		covering = append(covering, impl)
 	}
 	if len(covering) == 0 && !generic {
 		return i.designatedCompositeImplementations(scope, impls, subject, env)

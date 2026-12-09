@@ -1,7 +1,7 @@
 {
-  "description": "An inner designation hides an outer one whose generic target only partially overlaps its own; each designation hides the overlapping derived implementation",
+  "description": "A designation acts only for the types its target covers: covered types use it, uncovered types keep the ordinary implementation, and a later designation hides an earlier one only for the types it covers",
   "expect": {
-    "stdout": ["Equal", "Greater", "Greater", "Less", "true", "Greater"],
+    "stdout": ["Equal", "Less", "Equal", "Less", "Greater", "Greater", "Equal", "Less", "Greater", "Less", "false", "true", "true", "false", "Greater"],
     "exit": 0
   }
 }

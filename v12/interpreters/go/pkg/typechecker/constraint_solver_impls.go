@@ -153,7 +153,7 @@ func (c *Checker) collectImplementationMatches(subject Type, iface InterfaceType
 		if spec.InterfaceName != iface.InterfaceName {
 			continue
 		}
-		if !c.implicitImplementationVisible(&spec) {
+		if !c.implicitImplementationVisible(&spec, subject) {
 			continue
 		}
 		subst, _, ok := c.matchImplementationTarget(subject, spec.Target, spec.TypeParams)

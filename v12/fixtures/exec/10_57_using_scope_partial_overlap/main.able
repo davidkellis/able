@@ -19,17 +19,32 @@ fn name(o: Ordering) -> String {
   o match { case Less => "Less", case Equal => "Equal", case Greater => "Greater" }
 }
 
+fn before<T: Ord>(a: T, b: T) -> bool { a < b }
+
 fn main() -> void {
   text := Pair { first: 1, second: "a" }
   ints := Pair { first: 1, second: 2 }
+  words := Pair { first: "a", second: 2 }
   print(name(text.cmp(text)))
+  do {
+    using SecondInt
+    print(name(words.cmp(words)))
+    print(name(text.cmp(text)))
+    print(name(ints.cmp(ints)))
+  }
   using FirstInt
   print(name(text.cmp(text)))
   print(name(ints.cmp(ints)))
+  print(name(words.cmp(words)))
   do {
     using SecondInt
     print(name(ints.cmp(ints)))
+    print(name(text.cmp(text)))
+    print(name(words.cmp(words)))
+    print(text < text)
     print(ints < ints)
+    print(before(ints, ints))
+    print(before(text, text))
   }
-  print(name(text.cmp(text)))
+  print(name(ints.cmp(ints)))
 }
