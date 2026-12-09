@@ -605,6 +605,9 @@ func (vm *bytecodeVM) tryInlineCachedCallNameDirectFromSlots(entry *bytecodeCall
 	if fn == nil || prog == nil || layout == nil || instr.argCount != layout.paramSlots {
 		return nil, false, nil
 	}
+	if fn.MethodSet != nil && vm.interp.hasCapturedImplementations.Load() {
+		return nil, false, nil
+	}
 	argSlot0, argSlot1, argSlot2 := instr.target, instr.loopBreak, instr.loopContinue
 	i32ParamMask := entry.inlineI32ParamMask
 	keepNilI32Mask := entry.inlineKeepNilI32Mask
@@ -721,6 +724,9 @@ func (vm *bytecodeVM) tryInlineCachedCallNameDirectFromStack(entry *bytecodeCall
 	prog := entry.inlineProgram
 	layout := entry.inlineLayout
 	if fn == nil || prog == nil || layout == nil || argCount != layout.paramSlots {
+		return nil, false, nil
+	}
+	if argCount > 0 && vm.interp.receiverCapturesImplementations(fn, vm.stackValue(argBase)) {
 		return nil, false, nil
 	}
 	slots := vm.acquireSlotFrame(layout.slotCount)

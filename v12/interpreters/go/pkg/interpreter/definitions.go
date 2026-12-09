@@ -761,7 +761,8 @@ func (i *Interpreter) evaluateStructLiteral(lit *ast.StructLiteral, env *runtime
 		if isSingletonStructDef(structDef) {
 			return structDefVal, nil
 		}
-		return &runtime.StructInstanceValue{Definition: structDefVal, Positional: values, TypeArguments: typeArgs}, nil
+		inst := &runtime.StructInstanceValue{Definition: structDefVal, Positional: values, TypeArguments: typeArgs}
+		return inst, i.captureStructLiteral(inst, lit, env)
 	}
 	updateCount := len(lit.FunctionalUpdateSources)
 	if updateCount == 0 {
@@ -895,7 +896,8 @@ func (i *Interpreter) evaluateStructLiteral(lit *ast.StructLiteral, env *runtime
 	if isSingletonStructDef(structDef) {
 		return structDefVal, nil
 	}
-	return &runtime.StructInstanceValue{Definition: structDefVal, Fields: fields, TypeArguments: typeArgs}, nil
+	inst := &runtime.StructInstanceValue{Definition: structDefVal, Fields: fields, TypeArguments: typeArgs}
+	return inst, i.captureStructLiteral(inst, lit, env)
 }
 
 func (i *Interpreter) resolveStructTypeArguments(def *ast.StructDefinition, explicit []ast.TypeExpression, base *runtime.StructInstanceValue, named map[string]runtime.Value, positional []runtime.Value) ([]ast.TypeExpression, error) {

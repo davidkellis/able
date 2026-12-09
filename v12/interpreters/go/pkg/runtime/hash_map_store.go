@@ -63,5 +63,7 @@ func HashMapStoreClone(handle int64) (int64, error) {
 	copy(cloned, state.Entries)
 	newHandle := HashMapStoreNewWithCapacity(len(cloned))
 	hashMapStates[newHandle].Entries = cloned
+	hashMapStates[newHandle].KeyHash = state.KeyHash
+	hashMapStates[newHandle].KeyEq = state.KeyEq
 	return newHandle, nil
 }

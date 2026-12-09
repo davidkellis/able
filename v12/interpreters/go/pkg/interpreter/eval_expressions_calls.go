@@ -280,6 +280,11 @@ func (i *Interpreter) invokeFunctionWithImplementations(fn *runtime.FunctionValu
 				return nil, err
 			}
 			if selections == nil {
+				if call, selections, err = i.forwardOwnerImplementations(fn, decl, call, env); err != nil {
+					return nil, err
+				}
+			}
+			if selections == nil {
 				if call, selections, err = i.designatedCallImplementations(fn, decl, call, args, env); err != nil {
 					return nil, err
 				}
@@ -291,14 +296,20 @@ func (i *Interpreter) invokeFunctionWithImplementations(fn *runtime.FunctionValu
 			}
 		} else if call != nil && selections == nil && fn.MethodSet != nil {
 			var err error
-			if call, selections, err = i.designatedCallImplementations(fn, decl, call, args, env); err != nil {
+			if call, selections, err = i.forwardOwnerImplementations(fn, decl, call, env); err != nil {
 				return nil, err
+			}
+			if selections == nil {
+				if call, selections, err = i.designatedCallImplementations(fn, decl, call, args, env); err != nil {
+					return nil, err
+				}
 			}
 		}
 		hasSelectedBounds := selections != nil
 		if !hasSelectedBounds {
 			selections = i.shadowedTypeParameterImplementations(decl, fn.Closure)
 		}
+		selections = i.receiverImplementations(fn, decl, args, selections)
 		callPlan := i.functionRuntimeGenericBindingPlan(fn)
 		paramCount := len(decl.Params)
 		optionalLast := paramCount > 0 && isNullableParam(decl.Params[paramCount-1])

@@ -81,7 +81,7 @@ func (i *Interpreter) initHashMapBuiltins() {
 			if err != nil {
 				return nil, err
 			}
-			hash, err := i.HashMapHashValue(args[1])
+			hash, err := i.hashMapKeyHash(state, args[1])
 			if err != nil {
 				return nil, err
 			}
@@ -137,7 +137,7 @@ func (i *Interpreter) initHashMapBuiltins() {
 			if err != nil {
 				return nil, err
 			}
-			hash, err := i.HashMapHashValue(args[1])
+			hash, err := i.hashMapKeyHash(state, args[1])
 			if err != nil {
 				return nil, err
 			}
@@ -170,7 +170,7 @@ func (i *Interpreter) initHashMapBuiltins() {
 			if err != nil {
 				return nil, err
 			}
-			hash, err := i.HashMapHashValue(args[1])
+			hash, err := i.hashMapKeyHash(state, args[1])
 			if err != nil {
 				return nil, err
 			}
@@ -296,7 +296,7 @@ func (i *Interpreter) hashMapStateForHandle(handle int64) (*runtime.HashMapValue
 func (i *Interpreter) hashMapFindEntryWithHash(hm *runtime.HashMapValue, hash uint64, key runtime.Value) (int, bool, error) {
 	if candidates, indexed := hm.HashCandidates(hash); indexed {
 		for _, idx := range candidates {
-			equal, err := i.HashMapKeysEqual(hm.Entries[idx].Key, key)
+			equal, err := i.hashMapKeysEqualIn(hm, hm.Entries[idx].Key, key)
 			if err != nil {
 				return -1, false, err
 			}
@@ -310,7 +310,7 @@ func (i *Interpreter) hashMapFindEntryWithHash(hm *runtime.HashMapValue, hash ui
 		if entry.Hash != hash {
 			continue
 		}
-		equal, err := i.HashMapKeysEqual(entry.Key, key)
+		equal, err := i.hashMapKeysEqualIn(hm, entry.Key, key)
 		if err != nil {
 			return -1, false, err
 		}
@@ -322,7 +322,7 @@ func (i *Interpreter) hashMapFindEntryWithHash(hm *runtime.HashMapValue, hash ui
 }
 
 func (i *Interpreter) hashMapInsertEntry(hm *runtime.HashMapValue, key runtime.Value, value runtime.Value) error {
-	hash, err := i.HashMapHashValue(key)
+	hash, err := i.hashMapKeyHash(hm, key)
 	if err != nil {
 		return err
 	}

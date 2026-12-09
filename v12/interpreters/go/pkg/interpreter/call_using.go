@@ -129,7 +129,7 @@ func (i *Interpreter) prepareUsingCall(fn *runtime.FunctionValue, decl *ast.Func
 			ownerArgs["Self"] = substituteTypeParamsWithMap(fn.MethodSet.TargetType, ownerArgs)
 		}
 		if ownerArgs != nil {
-			bounds = i.addUsingCallBounds(bounds, owner.constraints, ownerArgs, fn.Closure)
+			bounds = i.addUsingCallBounds(bounds, i.methodSetUsingConstraints(fn.MethodSet, fn.Closure), ownerArgs, fn.Closure)
 		}
 		for index, bound := range bounds {
 			// A method's own type parameter shadows the method-set parameter.

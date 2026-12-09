@@ -175,6 +175,9 @@ func (vm *bytecodeVM) tryInlineCall(callee runtime.Value, args []runtime.Value, 
 	if bytecodeInlineSkipsGenericLambda(fn) {
 		return nil, nil
 	}
+	if len(args) > 0 && vm.interp.receiverCapturesImplementations(fn, args[0]) {
+		return nil, nil
+	}
 	if decl, ok := fn.Declaration.(*ast.FunctionDefinition); ok {
 		if receiver, hasReceiver := resolveMethodSetReceiver(decl, args); hasReceiver {
 			if err := vm.interp.enforceMethodSetConstraints(fn, receiver, vm.env); err != nil {
@@ -268,6 +271,9 @@ func (vm *bytecodeVM) tryInlineResolvedCallFromStack(fn *runtime.FunctionValue, 
 		return nil, nil
 	}
 	if vm.interp.callMayForwardImplementations(callNode, vm.env) {
+		return nil, nil
+	}
+	if (hasInjectedReceiver || argCount > 0) && vm.interp.receiverCapturesImplementations(fn, bytecodeResolvedCallArgAt(vm.stack, argBase, 0, injectedReceiver, hasInjectedReceiver)) {
 		return nil, nil
 	}
 	prog, ok := fn.Bytecode.(*bytecodeProgram)
@@ -426,6 +432,9 @@ func (vm *bytecodeVM) tryInlineSelfCallFromStack(fn *runtime.FunctionValue, argB
 		return nil, nil
 	}
 	if bytecodeFunctionNeedsCallLocalBindings(vm, fn) {
+		return nil, nil
+	}
+	if argCount > 0 && vm.interp.receiverCapturesImplementations(fn, vm.stackValue(argBase)) {
 		return nil, nil
 	}
 	if layout.paramSlots == 1 && !layout.usesImplicitMember {

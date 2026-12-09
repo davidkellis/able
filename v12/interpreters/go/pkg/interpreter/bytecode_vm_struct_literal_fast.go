@@ -108,6 +108,9 @@ func (vm *bytecodeVM) execStructLiteralNamedFast(instr *bytecodeInstruction, pro
 	}
 	vm.markBytecodeArrayOwnershipValuesEscaped(values, bytecodeArrayOwnershipEscapeAggregate)
 	inst.TypeArguments = typeArgs
+	if err := vm.interp.captureStructLiteral(inst, lit, vm.env); err != nil {
+		return err
+	}
 	vm.truncateStack(base)
 	vm.appendStackValue(inst)
 	vm.ip++

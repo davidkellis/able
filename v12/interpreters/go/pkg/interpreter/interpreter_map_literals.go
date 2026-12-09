@@ -52,6 +52,17 @@ func (i *Interpreter) evaluateMapLiteral(lit *ast.MapLiteral, env *runtime.Envir
 		Definition: structDef,
 		Fields:     map[string]runtime.Value{"handle": handleValue},
 	}
+	if structDef.Node != nil {
+		// A map literal uses the implicit Hash and Eq of its scope (§6.1.9).
+		captured, err := i.captureLiteralImplementations(i.structCaptureBounds(structDef.Node), len(structDef.Node.GenericParams), lit, env)
+		if err != nil {
+			return nil, err
+		}
+		if captured != nil {
+			instance.Implementations = captured
+			i.setHashMapKeyImplementations(state, captured)
+		}
+	}
 	if lit == nil || elementCount == 0 {
 		instance.TypeArguments = []ast.TypeExpression{
 			ast.NewWildcardTypeExpression(),

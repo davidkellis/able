@@ -381,6 +381,9 @@ type Interpreter struct {
 
 	bytecodeStatsEnabled            bool
 	hasCallImplementationSelections atomic.Bool
+	hasCapturedImplementations      atomic.Bool // a value stores selected implementations (§10.3.6)
+	structCaptureBoundCache         sync.Map
+	methodSetImpliedConstraintCache sync.Map
 	// Lexical `using` designations (§10.3.5): static regions per module and
 	// their per-interpreter resolutions.
 	hasDesignations                              atomic.Bool

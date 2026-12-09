@@ -344,6 +344,10 @@ type HashMapValue struct {
 	Entries          []HashMapEntry
 	hashIndex        map[uint64][]int
 	hashIndexEntries int
+	// KeyHash and KeyEq are the key Hash.hash and Eq.eq methods the map's
+	// value captured at construction (§10.3.6); nil means the implicit ones.
+	KeyHash Value
+	KeyEq   Value
 }
 
 func (v *HashMapValue) Kind() Kind { return KindHashMap }
@@ -620,7 +624,11 @@ type StructInstanceValue struct {
 	// Native carries implementation-private host metadata. A
 	// StructInstanceNativeBridge may provide a live compiler-native view;
 	// otherwise language-visible semantics come from Fields and Positional.
-	Native           any
+	Native any
+	// Implementations holds, per declared type parameter, the implementations
+	// selected for the struct's bounds where the value was built (§10.3.6).
+	// nil means the implicit implementations for every bound.
+	Implementations  map[string][]ImplementationNamespaceValue
 	inlinePositional [structInstanceInlinePositionalCapacity]Value
 }
 

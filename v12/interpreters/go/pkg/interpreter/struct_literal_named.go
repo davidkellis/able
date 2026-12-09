@@ -142,5 +142,5 @@ func (i *Interpreter) evaluateSimpleNamedStructLiteralIfPossible(lit *ast.Struct
 		return array, true, err
 	}
 	inst.TypeArguments = typeArgs
-	return inst, true, nil
+	return inst, true, i.captureStructLiteral(inst, lit, env)
 }
