@@ -1,0 +1,11 @@
+{
+  "description": "interface-typed receivers dispatch to the impl method despite a same-named free function in scope",
+  "expect": {
+    "stdout": [
+      "direct 2 2",
+      "field 2 1 0",
+      "free -1"
+    ],
+    "exit": 0
+  }
+}

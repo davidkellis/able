@@ -1,0 +1,31 @@
+package read_lines_bench
+
+## Reads a file line by line with fs.lines and counts lines and line bytes.
+## usage: main.able <file> [iterations]   (setup.sh makes a 100 MB input)
+## Prints the time of each iteration; later iterations are warmed.
+
+import able.fs
+import able.os
+
+prelude go { import "time" }
+extern go fn now_nanos() -> i64 { return time.Now().UnixNano() }
+extern java fn now_nanos() -> i64 { return System.nanoTime(); }
+
+fn main() -> void {
+  args := os.args()
+  path := args.get(0) or { "/tmp/able-bench-lines.txt" }
+  iterations := 5
+  round := 0
+  while round < iterations {
+    start := now_nanos()
+    lines := 0
+    bytes := 0_u64
+    for line in fs.lines(path) {
+      lines = lines + 1
+      bytes = bytes + line.len_bytes()
+    }
+    elapsed := (now_nanos() - start) // 1000000_i64
+    print(`iteration ${round} lines ${lines} bytes ${bytes} ms ${elapsed}`)
+    round = round + 1
+  }
+}

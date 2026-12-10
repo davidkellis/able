@@ -112,6 +112,16 @@ public final class FileText {
                 fragments.write(buffer, start, length);
             }
         }
+        /** Read-ahead left by line scanning first, then one fresh read; null at EOF. */
+        public byte[] read(int maximum) throws IOException {
+            if (maximum <= 0) return new byte[0];
+            if (offset == end) fill();
+            if (offset == end) return null;
+            int count = Math.min(maximum, end - offset);
+            byte[] data = Arrays.copyOfRange(buffer, offset, offset + count);
+            offset += count;
+            return data;
+        }
         public byte[] invalidBytes() {
             return invalid;
         }

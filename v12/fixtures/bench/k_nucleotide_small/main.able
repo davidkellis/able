@@ -29,7 +29,7 @@ fn code_byte(code: u64) -> u8 {
 }
 
 fn read_target_sequence(path: String) -> Array u8 {
-  lines := fs.read_lines(path)
+  lines := fs.read_lines(path)!!
   bytes: Array u8 := Array.new()
   in_target := false
   i := 0

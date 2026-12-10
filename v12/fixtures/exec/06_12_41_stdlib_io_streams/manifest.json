@@ -1,0 +1,20 @@
+{
+  "description": "able.io Reader/Writer streams, buffered lines and writes over any Reader/Writer, io.copy, and process output capture",
+  "expect": {
+    "stdout": [
+      "line [one]",
+      "line [two]",
+      "line [three]",
+      "line []",
+      "line [four]",
+      "after-small 0 4",
+      "after-line 6 1",
+      "flushed abcdef\\n",
+      "copy 11 18",
+      "to-end rest",
+      "proc SHOUT done 4 false",
+      "ok"
+    ],
+    "exit": 0
+  }
+}

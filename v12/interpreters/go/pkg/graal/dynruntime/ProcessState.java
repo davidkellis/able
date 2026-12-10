@@ -24,9 +24,24 @@ public final class ProcessState {
         if (code < 0) throw new KernelFailure("RuntimeError", "exit code must be non-negative");
         System.exit(code);
     }
+    // The JVM cannot change its own environment: Able's changes live in an
+    // overlay, where this identity sentinel marks an unset variable.
+    private static final String UNSET = new String("");
     public static String environment(String name) {
         String value = environment.get(name);
+        if (value == UNSET) return null;
         return value == null ? System.getenv(name) : value;
+    }
+    public static String[] unsetEnvironment(String name) {
+        if (name.isEmpty() || name.indexOf('=') >= 0 || name.indexOf(0) >= 0)
+            return failure("InvalidInput", "invalid environment variable", name);
+        synchronized (environment) { environment.put(name, UNSET); }
+        return success("");
+    }
+    /** NAME=value pairs of the current environment, sorted by name. */
+    public static String[] environmentPairs() {
+        return environmentValues().entrySet().stream().sorted(java.util.Map.Entry.comparingByKey())
+            .map(entry -> entry.getKey() + "=" + entry.getValue()).toArray(String[]::new);
     }
     public static String[] setEnvironment(String name, String value) {
         if (name.isEmpty() || name.indexOf('=') >= 0 || name.indexOf(0) >= 0 || value.indexOf(0) >= 0)
@@ -67,7 +82,9 @@ public final class ProcessState {
     }
     public static java.util.Map<String,String> environmentValues() {
         synchronized (environment) {
-            var values = new java.util.HashMap<String,String>(System.getenv()); values.putAll(environment); return values;
+            var values = new java.util.HashMap<String,String>(System.getenv()); values.putAll(environment);
+            values.values().removeIf(value -> value == UNSET);
+            return values;
         }
     }
     public static ProcessBuilder configure(ProcessBuilder builder) {
@@ -88,14 +105,35 @@ public final class ProcessState {
         if (error instanceof NativeOS.Failure failure) return failure(failure.kind, failure.getMessage(), path);
         if (error instanceof NoSuchFileException) kind = "NotFound";
         else if (error instanceof AccessDeniedException || error instanceof SecurityException) kind = "PermissionDenied";
-        else if (error instanceof FileAlreadyExistsException || error instanceof java.nio.file.DirectoryNotEmptyException) kind = "AlreadyExists";
+        else if (error instanceof FileAlreadyExistsException) kind = "AlreadyExists";
+        else if (error instanceof java.nio.file.DirectoryNotEmptyException) kind = "DirectoryNotEmpty";
+        else if (error instanceof NotDirectoryException) kind = "NotADirectory";
+        else if (error.getMessage() != null && error.getMessage().toLowerCase(java.util.Locale.ROOT).contains("is a directory")) kind = "IsADirectory";
+        else if (error.getMessage() != null && error.getMessage().toLowerCase(java.util.Locale.ROOT).contains("not a directory")) kind = "NotADirectory";
         else if (error instanceof InvalidPathException || error instanceof IllegalArgumentException) kind = "InvalidInput";
         else if (error instanceof java.nio.channels.ClosedChannelException) kind = "Closed";
         else if (error instanceof java.net.SocketTimeoutException) kind = "TimedOut";
         else if (error instanceof java.io.EOFException) kind = "EOF";
         else if (error instanceof UnsupportedOperationException) kind = "Unsupported";
         else if (error.getMessage() != null && error.getMessage().toLowerCase(java.util.Locale.ROOT).contains("broken pipe")) kind = "BrokenPipe";
-        return failure(kind, error.getMessage(), path);
+        return failure(kind, describe(error, kind), path);
+    }
+    // Java's filesystem exceptions carry only the path; say what failed, as
+    // the Go runtimes do ("<path>: no such file or directory").
+    private static String describe(Exception error, String kind) {
+        if (!(error instanceof java.nio.file.FileSystemException fs)) return error.getMessage();
+        String reason = fs.getReason();
+        if (reason == null) reason = switch (kind) {
+            case "NotFound" -> "no such file or directory";
+            case "PermissionDenied" -> "permission denied";
+            case "AlreadyExists" -> "file exists";
+            case "DirectoryNotEmpty" -> "directory not empty";
+            case "NotADirectory" -> "not a directory";
+            case "IsADirectory" -> "is a directory";
+            default -> error.getClass().getSimpleName();
+        };
+        String file = fs.getFile();
+        return file == null || file.isEmpty() ? reason : file + ": " + reason;
     }
     public static String encodeFailure(Exception error) {
         String[] value = failure(error, null);
