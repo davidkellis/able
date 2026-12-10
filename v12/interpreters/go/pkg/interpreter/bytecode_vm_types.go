@@ -45,6 +45,9 @@ type bytecodeInstruction struct {
 	// ConvertAssignment: convert the value below the receiver against the
 	// receiver's IndexMut value type. IndexSet: that conversion was emitted.
 	receiverConverted bool
+	// PlaceholderLambda: build the lambda even inside an enclosing
+	// placeholder lambda's body (an argument that expects a function).
+	placeholderOwnLambda bool
 }
 
 type bytecodeProgram struct {

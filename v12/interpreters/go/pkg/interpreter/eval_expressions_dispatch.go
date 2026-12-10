@@ -55,6 +55,10 @@ func (i *Interpreter) evaluateExpression(node ast.Expression, env *runtime.Envir
 		} else if ok {
 			return value, nil
 		}
+	} else if value, ok, err := i.placeholderCallableArgument(node, env, state); err != nil {
+		return nil, err
+	} else if ok {
+		return value, nil
 	}
 	switch n := node.(type) {
 	case *ast.StringLiteral:

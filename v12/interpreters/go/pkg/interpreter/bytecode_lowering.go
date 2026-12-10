@@ -184,6 +184,10 @@ func emitExpression(ctx *bytecodeLoweringContext, i *Interpreter, expr ast.Expre
 			})
 			return nil
 		}
+	} else if len(ctx.placeholderCallableArgs) != 0 {
+		if emitted, err := emitPlaceholderCallableArgument(ctx, expr); emitted || err != nil {
+			return err
+		}
 	}
 	switch n := expr.(type) {
 	case *ast.StringLiteral:

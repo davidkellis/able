@@ -26,7 +26,10 @@ func (g *gen) bindNestedPlaceholderArguments(expr ast.Expression) (ast.Expressio
 			}
 			if i < len(params) && params[i].kind == kindFunc {
 				saved, hinted := g.hint, g.hinted
-				g.hint, g.hinted = params[i], true
+				// A parameter known only to be a function bounds the lambda
+				// without typing it; its parameters stay generic.
+				_, typed := knownFunctionShape(params[i])
+				g.hint, g.hinted = params[i], typed
 				lambda, owned, failure := g.placeholderLambda(arg)
 				g.hint, g.hinted = saved, hinted
 				if failure != nil {

@@ -66,13 +66,16 @@ func bytecodeCallMemberInstructionForName(name string, argCount int, node ast.No
 
 type bytecodeLoweringContext struct {
 	// interp resolves `using` designations while choosing lowerings.
-	interp                    *Interpreter
-	lexicalMemberNames        map[string]bool
-	instructions              []bytecodeInstruction
-	scopeDepth                int
-	scopeStack                []bytecodeLexicalScope
-	loopStack                 []loopContext
-	allowPlaceholderLambda    bool
+	interp                 *Interpreter
+	lexicalMemberNames     map[string]bool
+	instructions           []bytecodeInstruction
+	scopeDepth             int
+	scopeStack             []bytecodeLexicalScope
+	loopStack              []loopContext
+	allowPlaceholderLambda bool
+	// placeholderCallableArgs are the arguments of a placeholder lambda body's
+	// root call that are lambdas of their own (ast.PlaceholderCallableArguments).
+	placeholderCallableArgs   []ast.Expression
 	frameLayout               *bytecodeFrameLayout // non-nil = slot mode
 	definitionEnv             *runtime.Environment
 	inferenceFacts            bytecodeInferenceFacts
@@ -169,6 +172,9 @@ func (i *Interpreter) lowerExpressionToBytecodeWithOptions(expr ast.Expression, 
 		instructions:           make([]bytecodeInstruction, 0, 4),
 		allowPlaceholderLambda: allowPlaceholderLambda,
 		collectScalarProofs:    i != nil && i.bytecodeStatsEnabled,
+	}
+	if !allowPlaceholderLambda {
+		ctx.placeholderCallableArgs = ast.PlaceholderCallableArguments(expr)
 	}
 	if emitted, err := bytecodeEmitFinalI32StackExpr(ctx, expr); err != nil {
 		return nil, err

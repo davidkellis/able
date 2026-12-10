@@ -12,7 +12,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		c.infer.set(expr, UnknownType{})
 		return nil, UnknownType{}
 	}
-	if plan, ok := placeholderFunctionPlan(expr); ok {
+	if plan, ok := c.placeholderLambdaPlan(env, expr); ok {
 		var diags []Diagnostic
 		if call, ok := expr.(*ast.FunctionCall); ok && len(call.Using) != 0 && placeholderArgumentsOnly(call) {
 			// Partial application fixes the call's selections (spec 10.3.5),
@@ -364,6 +364,9 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 		return c.checkBlockExpressionWithExpectedType(env, block, expected)
 	}
 	if call, ok := expr.(*ast.FunctionCall); ok && call != nil {
+		if _, lambda := c.placeholderLambdaPlan(env, call); lambda {
+			return c.checkExpression(env, call)
+		}
 		return c.checkFunctionCallExpressionWithExpectedReturn(env, call, expected)
 	}
 	if conditional, ok := expr.(*ast.IfExpression); ok && conditional != nil {
@@ -501,6 +504,8 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		}
 		if expected := c.callArgumentExpectedType(calleeType, e, i, argTypes, arg); expected != nil {
 			argDiags, argType = c.checkExpressionWithExpectedType(env, arg, expected)
+		} else if e.PlaceholderCallableArgument(i) {
+			argDiags, argType = c.checkPlaceholderArgument(env, arg, c.argumentExpectedType(calleeType, e, i, argTypes))
 		} else {
 			argDiags, argType = c.checkExpression(env, arg)
 		}
