@@ -44,7 +44,7 @@ func TestTerminalDoesNotClassifyDevNullAsTTY(t *testing.T) {
 import able.io
 import able.term
 fn main() {
- h:=fs.open("/dev/null",fs.read_only(),nil)
+ h:=fs.open("/dev/null",fs.read_only(),nil)!!
  print(term.is_tty(h));print(term.term_is_raw_mode(h))
  term.try_size(h) match {case error:io.IOError=>print(error.kind match {case _:io.Unsupported=>true,case _=>false}),case _=>print(false)}
  io.close(h)

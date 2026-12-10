@@ -117,7 +117,7 @@ fn board_to_string(board: Array (Array i32)) -> String {
 fn main() {
   args := os.args()
   path := if args.len() > 0 { args.get(0)! } else { "sudoku.txt" }
-  lines := fs.read_lines(path)
+  lines := fs.read_lines(path)!!
   i := 0
   loop {
     if i >= lines.len() || i >= 4 { break }

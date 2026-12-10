@@ -1,0 +1,30 @@
+{
+  "description": "able.fs typed IOError results, lazy sorted walk, glob, metadata, symlinks, permissions and File seeking",
+  "expect": {
+    "stdout": [
+      "missing NotFound",
+      "dir-as-file IsADirectory",
+      "rmdir DirectoryNotEmpty",
+      "mkdir AlreadyExists",
+      "under-file NotADirectory",
+      "remove-all-missing ok",
+      "text alpha",
+      "walk 1 a.txt false",
+      "walk 1 sub true",
+      "walk 2 sub/b.log false",
+      "walk 2 sub/deep true",
+      "walk 3 sub/deep/c.txt false",
+      "glob a.txt",
+      "glob sub/deep/c.txt",
+      "match true false",
+      "stat 4 true false",
+      "link a.txt true alpha",
+      "perms true",
+      "size 10 end 10",
+      "close-again Closed",
+      "content 01xy456789",
+      "done ok false"
+    ],
+    "exit": 0
+  }
+}

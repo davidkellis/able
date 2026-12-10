@@ -202,7 +202,7 @@ fn main() {
   args := os.args()
   iterations := positive_arg(args, 0, 10)
   puzzle_limit := positive_arg(args, 1, 10)
-  lines := fs.read_lines("sudoku/sudoku.txt")
+  lines := fs.read_lines("sudoku/sudoku.txt")!!
   iter := 0
   loop {
     if iter >= iterations { break }

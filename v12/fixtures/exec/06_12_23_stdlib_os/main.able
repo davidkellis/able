@@ -12,7 +12,7 @@ import able.os
 
 fn cleanup_path(path_value: String) -> void {
   do {
-    fs.remove(path_value, true)
+    fs.remove(path_value, true)!!
   } rescue {
     case err: Error => {
       err.value match {
@@ -42,7 +42,7 @@ fn main() -> void {
   }
 
   original := os.cwd()
-  root := temp.dir("able-os-fixture-").path
+  root := temp.dir("able-os-fixture-")!!.path
   do {
     os.chdir(root)
     current_path: Path := path.parse(os.cwd())

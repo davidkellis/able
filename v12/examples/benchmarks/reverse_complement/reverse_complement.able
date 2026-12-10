@@ -119,6 +119,6 @@ fn reverse_complement_fasta(data: Array u8) -> Array u8 {
 fn main() -> void {
   args := os.args()
   path := if args.len() > 0 { args.get(0)!! } else { default_input_path() }
-  data := fs.read_bytes(path)
+  data := fs.read_bytes(path)!!
   write_all(stdout(), reverse_complement_fasta(data))
 }

@@ -21,7 +21,7 @@ fn print_next(label: String, value: String | IteratorEnd) -> void {
 
 fn cleanup_path(path_value: String) -> void {
   do {
-    fs.remove(path_value, true)
+    fs.remove(path_value, true)!!
   } rescue {
     case err: Error => {
       err.value match {
@@ -38,7 +38,7 @@ fn cleanup_path(path_value: String) -> void {
 }
 
 fn main() -> void {
-  root := temp.dir("able-fixture-fs-lines-").path
+  root := temp.dir("able-fixture-fs-lines-")!!.path
   root_path: Path := path.parse(root)
   file := root_path.join("lines.txt").to_string()
   eof_renamed := root_path.join("eof-renamed.txt").to_string()
@@ -47,34 +47,34 @@ fn main() -> void {
   missing := root_path.join("missing.txt").to_string()
 
   do {
-    fs.write_text(file, "alpha\r\nbeta\nfinal", true)
+    fs.write_text(file, "alpha\r\nbeta\nfinal", true)!!
     all_lines := fs.lines(file)
     print(`initial_closed ${all_lines.closed}`)
     print_next("line0", all_lines.next())
     print_next("line1", all_lines.next())
     print_next("line2", all_lines.next())
     print_next("line3", all_lines.next())
-    fs.rename(file, eof_renamed)
+    fs.rename(file, eof_renamed)!!
     print(`eof_rename ${fs.exists(eof_renamed)}`)
 
-    fs.write_text(file, "first\nsecond\n", false)
+    fs.write_text(file, "first\nsecond\n", false)!!
     early := fs.lines(file)
     print_next("early0", early.next())
     early.close()
     early.close()
     print_next("early1", early.next())
-    fs.rename(file, closed_renamed)
+    fs.rename(file, closed_renamed)!!
     print(`early_rename ${fs.exists(closed_renamed)}`)
 
-    fs.write_text(file, "break-first\nbreak-second\n", false)
+    fs.write_text(file, "break-first\nbreak-second\n", false)!!
     for line in fs.lines(file) {
       print(`for_line ${line}`)
       break
     }
-    fs.rename(file, break_renamed)
+    fs.rename(file, break_renamed)!!
     print(`break_rename ${fs.exists(break_renamed)}`)
 
-    fs.write_text(file, "failure\n", false)
+    fs.write_text(file, "failure\n", false)!!
     failed := fs.lines(file)
     io.close(failed.handle)
     saw_closed := false

@@ -1,0 +1,76 @@
+package exec_06_12_40_stdlib_fs_results
+
+import able.kernel.{Array}
+import able.core.interfaces.{Error}
+import able.fs
+import able.fs.{File, SeekEnd, SeekStart}
+import able.io
+import able.io.{IOError, IOErrorKind, NotFound, AlreadyExists, IsADirectory, NotADirectory, DirectoryNotEmpty, InvalidInput, Closed}
+import able.io.temp
+
+## Semantics: able.fs operations return `IOError | T` instead of raising,
+## with typed kinds; `!` propagates them; walks are lazy and sorted; Files
+## seek; symlinks and permissions round-trip.
+
+fn kind(err: IOError) -> String {
+  err.kind match {
+    case NotFound => "NotFound",
+    case AlreadyExists => "AlreadyExists",
+    case IsADirectory => "IsADirectory",
+    case NotADirectory => "NotADirectory",
+    case DirectoryNotEmpty => "DirectoryNotEmpty",
+    case InvalidInput => "InvalidInput",
+    case Closed => "Closed",
+    case _ => "Other"
+  }
+}
+
+fn status(result: IOError | void) -> String {
+  result match { case err: IOError => kind(err), case _ => "ok" }
+}
+
+fn rel(root: String, full: String) -> String { full.replace(`${root}/`, "") }
+
+fn run(root: String) -> !void {
+  fs.write_text(`${root}/a.txt`, "alpha", false)!
+  fs.write_text(`${root}/sub/b.log`, "beta", true)!
+  fs.write_text(`${root}/sub/deep/c.txt`, "gamma", true)!
+
+  print(`missing ${fs.read_text(`${root}/nope`) match { case e: IOError => kind(e), case s: String => s }}`)
+  print(`dir-as-file ${fs.read_text(`${root}/sub`) match { case e: IOError => kind(e), case s: String => s }}`)
+  print(`rmdir ${status(fs.remove(`${root}/sub`, false))}`)
+  print(`mkdir ${status(fs.create_dir(`${root}/sub`))}`)
+  print(`under-file ${status(fs.create_dir_all(`${root}/a.txt/x`))}`)
+  print(`remove-all-missing ${status(fs.remove_all(`${root}/gone`))}`)
+  print(`text ${fs.read_text(`${root}/a.txt`)!}`)
+
+  walk := fs.walk(root)!
+  for entry in walk { print(`walk ${walk.depth()} ${rel(root, entry.path)} ${entry.is_dir}`) }
+  for path in fs.glob(`${root}/**/*.txt`)! { print(`glob ${rel(root, path)}`) }
+  print(`match ${fs.glob_match("[a-c]*.t?t", "b1.txt")} ${fs.glob_match("*", ".dot")}`)
+
+  meta := fs.stat(`${root}/sub/b.log`)!
+  print(`stat ${meta.size} ${meta.is_file} ${meta.is_dir}`)
+  fs.symlink("a.txt", `${root}/link`)!
+  print(`link ${fs.read_link(`${root}/link`)!} ${fs.is_symlink(`${root}/link`)} ${fs.read_text(`${root}/link`)!}`)
+  fs.set_permissions(`${root}/a.txt`, 0o600)!
+  print(`perms ${fs.stat(`${root}/a.txt`)!.permissions == 0o600}`)
+
+  file := File.create(`${root}/f.bin`)!
+  file.write_string("0123456789")!
+  file.seek(2_i64, SeekStart {})!
+  file.write_string("xy")!
+  print(`size ${file.size()!} end ${file.seek(0_i64, SeekEnd {})!}`)
+  file.close()!
+  print(`close-again ${status(file.close())}`)
+  print(`content ${fs.read_text(`${root}/f.bin`)!}`)
+  void
+}
+
+fn main() -> void {
+  root := temp.dir("able-fixture-fs-")!!.path
+  outcome := run(root)
+  temp.cleanup(temp.TempDir { path: root })!!
+  failure := outcome match { case err: Error => err.message(), case _ => "ok" }
+  print(`done ${failure} ${fs.exists(root)}`)
+}

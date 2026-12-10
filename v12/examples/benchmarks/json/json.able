@@ -22,7 +22,7 @@ fn means_or_raise(text: String) -> Array f64 {
 }
 
 fn main() {
-  means := means_or_raise(fs.read_text("sample.json"))
+  means := means_or_raise(fs.read_text("sample.json")!!)
   print(means.get(0)!)
   print(means.get(1)!)
   print(means.get(2)!)
