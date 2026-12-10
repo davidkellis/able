@@ -66,7 +66,7 @@ func functionNameForErrors(funcNode ast.Node) string {
 
 func (i *Interpreter) evaluatePlaceholderExpression(expr *ast.PlaceholderExpression, env *runtime.Environment) (runtime.Value, error) {
 	state := i.stateFromEnv(env)
-	frame, ok := state.currentPlaceholderFrame()
+	frame, ok := state.activePlaceholderFrame(env)
 	if !ok {
 		return nil, fmt.Errorf("Expression placeholder used outside of placeholder lambda")
 	}
@@ -89,7 +89,7 @@ func (i *Interpreter) tryBuildPlaceholderFunction(node ast.Expression, env *runt
 }
 
 func (i *Interpreter) tryBuildPlaceholderFunctionWithState(node ast.Expression, env *runtime.Environment, state *evalState) (runtime.Value, bool, error) {
-	if state.hasPlaceholderFrame() {
+	if _, active := state.activePlaceholderFrame(env); active {
 		return nil, false, nil
 	}
 	return i.buildPlaceholderFunction(node, env)
@@ -98,7 +98,7 @@ func (i *Interpreter) tryBuildPlaceholderFunctionWithState(node ast.Expression, 
 // placeholderCallableArgument builds the lambda for an argument of the current
 // placeholder lambda's root call whose parameter expects a function.
 func (i *Interpreter) placeholderCallableArgument(node ast.Expression, env *runtime.Environment, state *evalState) (runtime.Value, bool, error) {
-	frame, ok := state.currentPlaceholderFrame()
+	frame, ok := state.activePlaceholderFrame(env)
 	if !ok || len(frame.callableArgs) == 0 {
 		return nil, false, nil
 	}
@@ -137,7 +137,7 @@ func (p *placeholderClosure) invoke(args []runtime.Value) (runtime.Value, error)
 	}
 	callEnv := runtime.NewEnvironment(p.env)
 	state := p.interpreter.stateFromEnv(callEnv)
-	state.pushPlaceholderFrame(p.plan.paramCount, args, p.plan.callableArgs)
+	state.pushPlaceholderFrame(p.plan.paramCount, args, p.plan.callableArgs, callEnv)
 	defer state.popPlaceholderFrame()
 	var result runtime.Value
 	var err error
@@ -155,4 +155,21 @@ func (p *placeholderClosure) invoke(args []runtime.Value) (runtime.Value, error)
 		return runtime.NilValue{}, nil
 	}
 	return result, nil
+}
+
+// activePlaceholderFrame is the placeholder lambda whose body env is
+// evaluating in. A function called from that body runs in its own scope, so
+// the lambda's parameters are not in effect there (spec 7.6.3) and `@` in the
+// function's body starts a lambda of its own.
+func (s *evalState) activePlaceholderFrame(env *runtime.Environment) (*placeholderFrame, bool) {
+	frame, ok := s.currentPlaceholderFrame()
+	if !ok || frame.env == nil {
+		return frame, ok
+	}
+	for scope := env; scope != nil; scope = scope.Parent() {
+		if scope == frame.env {
+			return frame, true
+		}
+	}
+	return nil, false
 }

@@ -1,0 +1,4 @@
+{
+  "description": "placeholders in a function called from a placeholder lambda's body start lambdas of their own",
+  "expect": { "stdout": ["7", "15", "11", "15"], "exit": 0 }
+}

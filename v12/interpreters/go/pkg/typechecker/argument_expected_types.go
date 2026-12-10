@@ -199,3 +199,19 @@ func (c *Checker) callArgumentExpectedType(callee Type, call *ast.FunctionCall, 
 	}
 	return c.argumentExpectedType(callee, call, index, prior)
 }
+
+// overloadedFunctionArgument is a bare name of an overloaded function passed
+// as an argument (`call(1, pick)`): the parameter's function type selects the
+// declaration, as in any callable context.
+func overloadedFunctionArgument(env *Environment, arg ast.Expression) bool {
+	ident, ok := arg.(*ast.Identifier)
+	if !ok || ident == nil || env == nil {
+		return false
+	}
+	typ, ok := env.Lookup(ident.Name)
+	if !ok {
+		return false
+	}
+	_, overloaded := typ.(FunctionOverloadType)
+	return overloaded
+}

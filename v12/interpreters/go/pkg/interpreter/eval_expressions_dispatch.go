@@ -49,7 +49,7 @@ func (i *Interpreter) evaluateExpression(node ast.Expression, env *runtime.Envir
 		return value, err
 	}
 	state = getState()
-	if !state.hasPlaceholderFrame() {
+	if _, active := state.activePlaceholderFrame(env); !active {
 		if value, ok, err := i.tryBuildPlaceholderFunctionWithState(node, env, state); err != nil {
 			return nil, err
 		} else if ok {
