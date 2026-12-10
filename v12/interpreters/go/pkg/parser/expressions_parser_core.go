@@ -177,6 +177,8 @@ func parseExpressionInternal(ctx *parseContext, node *sitter.Node) (ast.Expressi
 			return nil, err
 		}
 		return expr, nil
+	case "while_expression", "for_expression":
+		return ctx.parseLoopValueExpression(node)
 	case "loop_expression":
 		expr, err := ctx.parseLoopExpression(node)
 		if err != nil {
@@ -440,6 +442,13 @@ func (ctx *parseContext) parsePostfixExpression(node *sitter.Node) (ast.Expressi
 			if err := ctx.attachUsingClause(lastCall, suffix); err != nil {
 				return nil, err
 			}
+		case "source_block":
+			callExpr, err := dynamicDefinitionBlockCall(prev, suffix, source)
+			if err != nil {
+				return nil, err
+			}
+			result = callExpr
+			lastCall = callExpr
 		case "lambda_expression":
 			lambdaExpr, err := ctx.parseLambdaExpression(suffix)
 			if err != nil {
@@ -897,26 +906,6 @@ func (ctx *parseContext) parseVerboseLambdaExpression(node *sitter.Node) (ast.Ex
 	}
 
 	return annotateExpression(ast.NewLambdaExpression(params, bodyExpr, returnType, generics, whereClause, true), node), nil
-}
-
-func parseLambdaParameter(node *sitter.Node, source []byte) (*ast.FunctionParameter, error) {
-	if node == nil || nodeKind(node) != "lambda_parameter" {
-		return nil, fmt.Errorf("parser: expected lambda parameter")
-	}
-
-	nameNode := childByFieldName(node, "name")
-	if nameNode == nil {
-		return nil, fmt.Errorf("parser: lambda parameter missing name")
-	}
-
-	id, err := parseIdentifier(nameNode, source)
-	if err != nil {
-		return nil, err
-	}
-
-	param := ast.NewFunctionParameter(id, nil)
-	annotateSpan(param, node)
-	return param, nil
 }
 
 func (ctx *parseContext) parseExpressionList(node *sitter.Node) (*ast.BlockExpression, error) {

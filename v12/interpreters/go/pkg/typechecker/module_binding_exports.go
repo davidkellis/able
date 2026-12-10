@@ -20,7 +20,7 @@ func (c *declarationCollector) recordExport(name string, node ast.Node) {
 // or bindings from nested expressions and function bodies.
 func (c *Checker) recordModuleBindings(env *Environment, stmt ast.Statement) {
 	assignment, ok := stmt.(*ast.AssignmentExpression)
-	if !ok || assignment == nil {
+	if !ok || assignment == nil || assignment.IsPrivate {
 		return
 	}
 	names := make(map[string]struct{})
@@ -62,4 +62,28 @@ func publicFunctionOverloads(typ Type) Type {
 		return public[0]
 	}
 	return FunctionOverloadType{Overloads: public}
+}
+
+// privateModuleBindingNames lists the names a module's `private` package-level
+// bindings declare (spec 13.5).
+func privateModuleBindingNames(module *ast.Module) []string {
+	if module == nil {
+		return nil
+	}
+	var out []string
+	for _, stmt := range module.Body {
+		assignment, ok := stmt.(*ast.AssignmentExpression)
+		if !ok || assignment == nil || !assignment.IsPrivate {
+			continue
+		}
+		names := make(map[string]struct{})
+		collectAssignmentTargetIdentifiers(assignment.Left, names)
+		for name := range names {
+			if name != "_" {
+				out = append(out, name)
+			}
+		}
+	}
+	sort.Strings(out)
+	return out
 }

@@ -17,7 +17,7 @@ func (vm *bytecodeVM) execPlaceholderLambda(instr *bytecodeInstruction) error {
 		return err
 	}
 	state := vm.interp.stateFromEnv(vm.env)
-	if state.hasPlaceholderFrame() && !instr.placeholderOwnLambda {
+	if _, active := state.activePlaceholderFrame(vm.env); active && !instr.placeholderOwnLambda {
 		innerVM := vm.interp.acquireBytecodeVM(vm.env)
 		val, err := innerVM.run(program)
 		vm.interp.releaseBytecodeVM(innerVM)

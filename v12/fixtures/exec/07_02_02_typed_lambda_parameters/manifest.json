@@ -1,0 +1,4 @@
+{
+  "description": "lambda parameters may carry type annotations, including unions, parenthesized function types and a return type",
+  "expect": { "stdout": ["3", "12", "int 5", "str hi", "12", "6", "40", "4", "8"], "exit": 0 }
+}

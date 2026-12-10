@@ -221,6 +221,7 @@ func collectStructs(filename string, module *ast.Module, ifaces map[string]*ifac
 		}
 	}
 	var order []*structLayout
+	declared := moduleTypeNames(module)
 	for _, stmt := range module.Body {
 		def, ok := stmt.(*ast.StructDefinition)
 		if !ok {
@@ -229,6 +230,7 @@ func collectStructs(filename string, module *ast.Module, ifaces map[string]*ifac
 		if def.ID == nil {
 			return nil, nil, fmt.Errorf("%s:%d: struct is missing a name", filename, lineOf(def))
 		}
+		inferStructFreeGenerics(def, declared, byName, ifaces)
 		if len(def.GenericParams) > 0 {
 			if err := noteStructTemplate(filename, def, prefix, ifaces); err != nil {
 				return nil, nil, err

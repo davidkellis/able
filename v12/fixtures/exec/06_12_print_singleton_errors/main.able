@@ -1,0 +1,36 @@
+package exec_06_12_print_singleton_errors
+
+## print shows an Error by its message, and a struct with Display by
+## to_string, recursively inside arrays (spec 6.12.0); singleton structs too.
+struct Empty {}
+impl Error for Empty {
+  fn message(self: Self) -> String { "nothing here" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+struct Ready {}
+impl Display for Ready {
+  fn to_string(self: Self) -> String { "ready!" }
+}
+
+struct Plain {}
+
+struct Coded { code: i32 }
+impl Error for Coded {
+  fn message(self: Self) -> String { `code ${self.code}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn main() {
+  print(Empty {})
+  boxed: Error = Empty {}
+  print(boxed)
+  print([boxed])
+  coded: Error = Coded { code: 4 }
+  print([coded, boxed])
+  print(Ready {})
+  shown: Display = Ready {}
+  print([shown])
+  print(Plain {})
+  print(do { raise Empty {} } rescue { case e => e.message() })
+}

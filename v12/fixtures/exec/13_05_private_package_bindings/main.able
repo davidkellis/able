@@ -1,0 +1,9 @@
+package exec_13_05_private_package_bindings
+
+import exec_13_05_private_package_bindings.lib.{greeting, reveal, sibling}
+
+fn main() {
+  print(greeting)
+  print(reveal())
+  print(sibling())
+}

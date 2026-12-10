@@ -21,7 +21,9 @@ func placeholderFunctionPlan(expr ast.Expression) (placeholderPlan, bool) {
 // the call is what the Go runtimes follow.
 func (c *Checker) placeholderLambdaPlan(env *Environment, expr ast.Expression) (placeholderPlan, bool) {
 	call, isCall := expr.(*ast.FunctionCall)
-	if isCall && call != nil && call.PlaceholderCallableArgs != nil {
+	// A call on a placeholder receiver (`@.filter(@ > 2)`) is marked from the
+	// lambda's expected type (markPlaceholderReceiverCall); keep that record.
+	if isCall && call != nil && call.PlaceholderCallableArgs != nil && !ast.ContainsPlaceholder(call.Callee) {
 		call.PlaceholderCallableArgs = nil
 	}
 	plan, ok := placeholderFunctionPlan(expr)
@@ -107,10 +109,57 @@ func (c *Checker) checkPlaceholderArgument(env *Environment, arg ast.Expression,
 		return diags, typ
 	}
 	if got, isFunction := typ.(FunctionType); isFunction && len(got.Params) == len(want.Params) {
+		c.markPlaceholderReceiverCall(env, arg, want)
 		c.infer.set(arg, want)
 		return diags, want
 	}
 	return diags, typ
+}
+
+// markPlaceholderReceiverCall records the callable arguments of a lambda
+// whose root is a method call on a placeholder (`@.filter(@ > 2)` passed as
+// `Array i32 -> Array i32`). The expected type gives the receiver's type, so
+// filter's parameter is known to expect a function and `@ > 2` is a lambda
+// of its own (spec 7.6.3).
+func (c *Checker) markPlaceholderReceiverCall(env *Environment, expr ast.Expression, want FunctionType) {
+	call, ok := expr.(*ast.FunctionCall)
+	if !ok || call == nil {
+		return
+	}
+	member, ok := call.Callee.(*ast.MemberAccessExpression)
+	if !ok || member == nil {
+		return
+	}
+	placeholder, ok := member.Object.(*ast.PlaceholderExpression)
+	if !ok || placeholder == nil {
+		return
+	}
+	index := 1
+	if placeholder.Index != nil {
+		index = *placeholder.Index
+	}
+	if index < 1 || index > len(want.Params) || isUnknownType(want.Params[index-1]) {
+		return
+	}
+	scope := env.Extend()
+	const receiver = "__placeholder_receiver"
+	scope.Define(receiver, want.Params[index-1])
+	probe := &ast.FunctionCall{
+		Callee:    ast.NewMemberAccessExpression(ast.NewIdentifier(receiver), member.Member),
+		Arguments: call.Arguments,
+	}
+	callee := c.placeholderCalleeType(scope, probe)
+	var marks []bool
+	for position, arg := range call.Arguments {
+		if !ast.ContainsPlaceholder(arg) || !argumentExpectsFunction(callee, len(call.Arguments), position) {
+			continue
+		}
+		if marks == nil {
+			marks = make([]bool, len(call.Arguments))
+		}
+		marks[position] = true
+	}
+	call.PlaceholderCallableArgs = marks
 }
 
 func isFunctionParameterType(t Type) bool {

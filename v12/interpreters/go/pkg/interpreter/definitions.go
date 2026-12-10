@@ -408,6 +408,7 @@ func (i *Interpreter) evaluateImplementationDefinition(def *ast.ImplementationDe
 	if len(variants) == 0 {
 		return nil, fmt.Errorf("Implementation target must reference at least one concrete type")
 	}
+	variants, unionSignatures = i.expandNamedUnionTarget(variants, unionSignatures, env)
 	mergedGenerics := i.mergeImplementationGenerics(&canonicalDef, env)
 	if i.dynamicDefinitionMode && len(def.DerivedFields) != 0 {
 		if err := i.validateDynamicDerivedFields(def, canonicalTarget, env); err != nil {

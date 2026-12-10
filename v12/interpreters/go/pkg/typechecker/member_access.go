@@ -199,7 +199,8 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			methodFound bool
 		)
 		allowMethodSets := true
-		if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, false); ok {
+		// `i64.seven()` reaches a static method of `methods i64` (spec 9).
+		if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, c.isTypeNamespaceReceiver(env, expr)); ok {
 			candidates = append(candidates, fnType)
 			methodFound = true
 		} else if detail != "" {
@@ -258,7 +259,8 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			methodFound bool
 		)
 		allowMethodSets := true
-		if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, false); ok {
+		// `i64.seven()` reaches a static method of `methods i64` (spec 9).
+		if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, c.isTypeNamespaceReceiver(env, expr)); ok {
 			candidates = append(candidates, fnType)
 			methodFound = true
 		} else if detail != "" {
@@ -310,7 +312,8 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			methodFound bool
 		)
 		allowMethodSets := true
-		if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, false); ok {
+		// `i64.seven()` reaches a static method of `methods i64` (spec 9).
+		if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, c.isTypeNamespaceReceiver(env, expr)); ok {
 			candidates = append(candidates, fnType)
 			methodFound = true
 		} else if detail != "" {
@@ -362,7 +365,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				candidates  []FunctionType
 				methodFound bool
 			)
-			if fnType, ok, detail := c.lookupMethod(objectType, memberName, true, false); ok {
+			if fnType, ok, detail := c.lookupMethod(objectType, memberName, true, c.isTypeNamespaceReceiver(env, expr)); ok {
 				candidates = append(candidates, fnType)
 				methodFound = true
 			} else if detail != "" {
@@ -404,7 +407,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			break
 		}
 		// Methods from implementations on bool and char (`bool.default()`).
-		if fnType, ok, _ := c.lookupMethod(objectType, memberName, true, false); ok {
+		if fnType, ok, _ := c.lookupMethod(objectType, memberName, true, c.isTypeNamespaceReceiver(env, expr)); ok {
 			final := c.finalizeMemberAccessType(expr, wrapType, fnType)
 			return diags, final
 		}
@@ -464,7 +467,8 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			}
 		}
 		allowMethodSets := true
-		if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, false); ok {
+		// `i64.seven()` reaches a static method of `methods i64` (spec 9).
+		if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, c.isTypeNamespaceReceiver(env, expr)); ok {
 			final := c.finalizeMemberAccessType(expr, wrapType, fnType)
 			return diags, final
 		} else if detail != "" {
@@ -599,7 +603,8 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			methodFound bool
 		)
 		allowMethodSets := true
-		if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, false); ok {
+		// `i64.seven()` reaches a static method of `methods i64` (spec 9).
+		if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, c.isTypeNamespaceReceiver(env, expr)); ok {
 			candidates = append(candidates, fnType)
 			methodFound = true
 		} else if detail != "" {
@@ -822,7 +827,8 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		var candidates []FunctionType
 		methodFound := false
 		allowMethodSets := true
-		if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, false); ok {
+		// `i64.seven()` reaches a static method of `methods i64` (spec 9).
+		if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, c.isTypeNamespaceReceiver(env, expr)); ok {
 			candidates = append(candidates, fnType)
 			methodFound = true
 		} else if detail != "" {

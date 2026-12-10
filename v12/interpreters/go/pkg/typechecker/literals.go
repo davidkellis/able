@@ -365,6 +365,9 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	}
 	if call, ok := expr.(*ast.FunctionCall); ok && call != nil {
 		if _, lambda := c.placeholderLambdaPlan(env, call); lambda {
+			if _, callable := expected.(FunctionType); callable {
+				return c.checkPlaceholderArgument(env, call, expected)
+			}
 			return c.checkExpression(env, call)
 		}
 		return c.checkFunctionCallExpressionWithExpectedReturn(env, call, expected)
@@ -374,6 +377,13 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	}
 	if match, ok := expr.(*ast.MatchExpression); ok && match != nil {
 		return c.checkMatchExpressionWithExpectedType(env, match, expected)
+	}
+	if _, callable := expected.(FunctionType); callable {
+		// A placeholder lambda (`@ + x` returned as `i32 -> i32`) takes the
+		// expected function type of its arity (spec 7.6.3).
+		if _, lambda := c.placeholderLambdaPlan(env, expr); lambda {
+			return c.checkPlaceholderArgument(env, expr, expected)
+		}
 	}
 	diags, actual := c.checkExpression(env, expr)
 	if callable, ok := expected.(FunctionType); ok && completeMonomorphicFunctionType(callable) {
@@ -502,7 +512,13 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		if fn, ok := calleeType.(FunctionType); ok && i < len(fn.Params) && fn.Params[i] != nil && !c.typeUndetermined(fn.Params[i]) {
 			c.narrowLocalFromExpected(env, arg, fn.Params[i])
 		}
-		if expected := c.callArgumentExpectedType(calleeType, e, i, argTypes, arg); expected != nil {
+		expected := c.callArgumentExpectedType(calleeType, e, i, argTypes, arg)
+		if expected == nil && overloadedFunctionArgument(env, arg) {
+			if want, ok := c.argumentExpectedType(calleeType, e, i, argTypes).(FunctionType); ok {
+				expected = want
+			}
+		}
+		if expected != nil {
 			argDiags, argType = c.checkExpressionWithExpectedType(env, arg, expected)
 		} else if e.PlaceholderCallableArgument(i) {
 			argDiags, argType = c.checkPlaceholderArgument(env, arg, c.argumentExpectedType(calleeType, e, i, argTypes))

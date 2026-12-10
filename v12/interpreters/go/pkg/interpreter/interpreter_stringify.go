@@ -32,8 +32,52 @@ func (i *Interpreter) stringifyValue(val runtime.Value, env *runtime.Environment
 				return str, nil
 			}
 		}
+		if str, ok := i.singletonPrintText(iface.Underlying); ok {
+			return str, nil
+		}
+	}
+	if str, ok := i.singletonPrintText(val); ok {
+		return str, nil
 	}
 	return valueToString(val), nil
+}
+
+// singletonPrintText prints a singleton struct value (`struct Done {}`) that
+// implements Display through to_string, or one that implements Error through
+// its message (spec print rules).
+func (i *Interpreter) singletonPrintText(val runtime.Value) (string, bool) {
+	var node *ast.StructDefinition
+	switch def := val.(type) {
+	case *runtime.StructDefinitionValue:
+		if def != nil {
+			node = def.Node
+		}
+	case runtime.StructDefinitionValue:
+		node = def.Node
+	}
+	if node == nil || node.Kind != ast.StructKindSingleton {
+		return "", false
+	}
+	call := func(view runtime.Value, method string) (string, bool) {
+		member, err := i.memberAccessOnValue(view, ast.NewIdentifier(method), i.global)
+		if err != nil {
+			return "", false
+		}
+		out, err := i.callCallableValue(member, nil, i.global, nil)
+		text, ok := out.(runtime.StringValue)
+		return text.Val, ok && err == nil
+	}
+	for _, name := range []string{"Display", "able.core.interfaces.Display"} {
+		if view, err := i.coerceToInterfaceValue(name, val, nil); err == nil {
+			if text, ok := call(view, "to_string"); ok {
+				return text, true
+			}
+		}
+	}
+	if view, err := i.coerceToErrorInterfaceValue(val); err == nil {
+		return call(view, "message")
+	}
+	return "", false
 }
 
 // errorDisplayText prints an Error struct as print does: through Display when

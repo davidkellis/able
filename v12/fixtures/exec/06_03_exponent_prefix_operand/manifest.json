@@ -1,0 +1,4 @@
+{
+  "description": "the right operand of ^ may start with unary minus; ^ stays right-associative and tighter than a leading unary minus",
+  "expect": { "stdout": ["0.5", "512", "-9", "0.75", "6", "0.015625", "8"], "exit": 0 }
+}

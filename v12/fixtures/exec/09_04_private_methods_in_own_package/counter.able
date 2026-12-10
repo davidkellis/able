@@ -1,0 +1,17 @@
+package counter
+
+## A private method is usable anywhere inside its declaring package: through
+## `self` in the type's own methods and impls, and by name (spec 9.4, 13.5).
+struct Counter { n: i32 }
+
+methods Counter {
+  private fn bump(self: Self) -> i32 { self.n + 1 }
+  fn twice(self: Self) -> i32 { self.bump() + self.bump() }
+  fn via_name(self: Self) -> i32 { bump(self) * 10 }
+}
+
+impl Display for Counter {
+  fn to_string(self: Self) -> String { `Counter ${self.bump()}` }
+}
+
+fn peek(c: Counter) -> i32 { c.bump() }

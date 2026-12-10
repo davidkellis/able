@@ -1,0 +1,4 @@
+{
+  "description": "structs declared without a generic parameter list take their free field and where-clause type names as parameters",
+  "expect": { "stdout": ["s", "42", "e", "r 1", "true tag", "7", "3", "<5>"], "exit": 0 }
+}

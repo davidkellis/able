@@ -1,5 +1,5 @@
 {
-  "description": "Stable non-nil guard narrowing with mutation/capture controls",
+  "description": "non-nil guards with explicit unwraps (no flow narrowing) under mutation and capture",
   "expect": {
     "stdout": [
       "2",

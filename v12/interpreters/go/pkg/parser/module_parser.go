@@ -143,6 +143,12 @@ func (p *ModuleParser) ParseModule(source []byte) (*ast.Module, error) {
 				return nil, wrapParseError(node, err)
 			}
 			body = append(body, fn)
+		case "private_binding":
+			binding, err := ctx.parsePrivateBinding(node)
+			if err != nil {
+				return nil, wrapParseError(node, err)
+			}
+			body = append(body, binding)
 		case "derive_definition", "named_derive_definition":
 			impls, err := ctx.parseDeriveDefinitions(node)
 			if err != nil {

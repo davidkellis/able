@@ -1,0 +1,16 @@
+package exec_07_06_03_placeholder_scope_in_called_functions
+
+## A placeholder lambda's parameters are in effect only in its own body: a
+## function it calls evaluates its own `@` as new lambdas (spec 7.6.3).
+fn helper(x: i32) -> i32 -> i32 { @ + x }
+fn apply(f: i32 -> i32, v: i32) -> i32 { f(v) }
+fn adder(x: i32) -> i32 { apply(@ * 2, x) + 1 }
+
+fn main() {
+  make := helper(@)
+  print(make(3)(4))
+  print(helper(@)(10)(5))
+  doubled_plus_one := adder(@)
+  print(doubled_plus_one(5))
+  print(apply(adder(@), 7))
+}

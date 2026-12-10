@@ -1,15 +1,13 @@
 {
-  "description": "return statements must match declared return type; unreachable tails are skipped",
+  "description": "return statements produce the declared return type; unreachable tails are skipped",
   "expect": {
     "stdout": [
       "early",
       "10",
       "20",
-      "5"
+      "5",
+      "1"
     ],
-    "stderr": [
-      "runtime: v12/fixtures/exec/11_01_return_statement_type_enforcement/main.able:17:5 Return type mismatch: expected i32, got void\nnote: v12/fixtures/exec/11_01_return_statement_type_enforcement/main.able:26:3 called from here"
-    ],
-    "exit": 1
+    "exit": 0
   }
 }

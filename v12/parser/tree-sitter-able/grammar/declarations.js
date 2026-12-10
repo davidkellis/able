@@ -14,7 +14,14 @@ module.exports = {
     optional($._top_level_statement),
   ),
 
-  _top_level_statement: $ => choice($.statement, $.derive_definition, $.named_derive_definition),
+  _top_level_statement: $ => choice($.statement, $.derive_definition, $.named_derive_definition, $.private_binding),
+
+  // `private baz = "qux"`: a package-level binding visible only inside its
+  // package (spec 13.5).
+  private_binding: $ => seq(
+    "private",
+    field("binding", $.expression_statement),
+  ),
 
   comment: _ => token(seq("##", /[^\n]*/)),
 
@@ -441,5 +448,22 @@ module.exports = {
     $.expression,
     $.block,
   ),
+
+  // `while`/`for` in value position (spec 8.2): `v := for x in xs { ... }`
+  // evaluates to the `break` value, or void on normal completion. In
+  // statement position the statement forms win.
+  while_expression: $ => prec(-1, seq(
+    "while",
+    $.expression,
+    $.block,
+  )),
+
+  for_expression: $ => prec(-1, seq(
+    "for",
+    $.pattern,
+    "in",
+    $.expression,
+    $.block,
+  )),
 
 };

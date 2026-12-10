@@ -1,0 +1,8 @@
+{
+  "description": "a nil test does not narrow an optional; using it as an operand is a compile-time error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/08_12_no_flow_narrowing_diag/main.able:6:21 typechecker: '+' requires a non-nullable operand (got ?i32); unwrap it with `!`, `!!`, `as`, `match`, `or`, or an `if v: T = x` condition binding (spec 4.6.2)"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+package exec_14_01_operator_impl_operand_selection
+
+## With several `Mul` implementations for one type, the right operand's type
+## selects the implementation (spec 6.3.3, 14.1); an unsuffixed literal with
+## no other context keeps its default type i32 (spec 6.1.1).
+struct Duration { nanos: i64 }
+
+impl Mul i64 String for Duration {
+  fn mul(self: Self, other: i64) -> String { `i64 ${self.nanos * other}` }
+}
+impl Mul i32 String for Duration {
+  fn mul(self: Self, other: i32) -> String { `i32 ${self.nanos * (other as i64)}` }
+}
+
+fn main() {
+  d := Duration { nanos: 5 }
+  print(d * 3)
+  wide: i64 := 4
+  print(d * wide)
+  narrow: i32 := 2
+  print(d * narrow)
+  print(d * 7_i64)
+}

@@ -14,6 +14,9 @@ import (
 // rescue handled, exits with the error's ExitStatus.exit_code() or 1;
 // os.exit keeps its code; anything else exits 0.
 func (i *Interpreter) MainOutcome(result runtime.Value, err error) (int, string) {
+	if exit, ok := i.pendingTaskExit(); ok {
+		return exit.code, ""
+	}
 	if err != nil {
 		if code, ok := ExitCodeFromError(err); ok {
 			return code, ""

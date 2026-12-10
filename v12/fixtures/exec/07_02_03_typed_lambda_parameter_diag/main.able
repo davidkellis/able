@@ -1,0 +1,7 @@
+fn apply(f: i32 -> i32, v: i32) -> i32 { f(v) }
+
+fn main() {
+  print(apply({ n: String => 1 }, 4))
+  g := { x: i32 => x + 1 }
+  print(g("s"))
+}

@@ -1,0 +1,24 @@
+fn apply(f: i32 -> i32, v: i32) -> i32 { f(v) }
+fn apply_to(v: i32, f: i32 -> i32) -> i32 { f(v) }
+
+fn main() {
+  inc := { x: i32 => x + 1 }
+  print(inc(2))
+  mul := { x: i32, y: i32 -> i32 => x * y }
+  print(mul(3, 4))
+  describe := { v: i32 | String => v match { case n: i32 => `int ${n}`, case s: String => `str ${s}` } }
+  print(describe(5))
+  print(describe("hi"))
+  twice := { f: (i32 -> i32), v: i32 => f(f(v)) }
+  print(twice(inc, 10))
+  total := { xs: Array i32 =>
+    sum := 0
+    for x in xs { sum = sum + x }
+    sum
+  }
+  print(total([1, 2, 3]))
+  print(apply({ n: i32 => n * 10 }, 4))
+  print(apply_to(5) { n: i32 => n - 1 })
+  b := do { y: i32 := 7; y + 1 }
+  print(b)
+}

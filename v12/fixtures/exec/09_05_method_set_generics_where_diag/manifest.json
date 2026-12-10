@@ -1,0 +1,8 @@
+{
+  "description": "a method set's where clause rejects calls whose type argument does not satisfy it",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/09_05_method_set_generics_where_diag/main.able:25:3 typechecker: methods for Box T constraint on T is not satisfied: bool does not implement Show"
+    ]
+  }
+}

@@ -56,6 +56,8 @@ module.exports = grammar({
     [$.primary_expression, $.pattern_base, $.struct_pattern_field],
     [$.primary_expression, $.pattern_base, $.qualified_identifier],
     [$.lambda_parameter, $.pattern_base, $.struct_pattern_field],
+    [$.lambda_parameter, $.pattern_base],
+    [$.lambda_parameter_type, $.type_arrow],
     [$.spawn_expression, $.primary_expression],
     [$.array_literal, $.array_pattern],
     [$.expression_statement, $.lambda_expression],

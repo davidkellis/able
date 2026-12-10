@@ -126,7 +126,7 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 				stored := vm.environmentValue(val)
 				vm.markBytecodeArrayOwnershipValueEscaped(stored, bytecodeArrayOwnershipEscapeEnvironment)
 				vm.env.Define(instr.name, stored)
-				if vm.interp.currentPackage != "" && vm.env.Parent() == vm.interp.global {
+				if vm.interp.currentPackage != "" && vm.env.Parent() == vm.interp.global && !privateBindingNode(instr.node) {
 					vm.interp.registerSymbol(instr.name, stored)
 				}
 				vm.appendStackValue(val)
@@ -149,7 +149,7 @@ func (vm *bytecodeVM) runResumable(program *bytecodeProgram, resume bool) (resul
 				vm.markBytecodeArrayOwnershipValueEscaped(stored, bytecodeArrayOwnershipEscapeEnvironment)
 				if !vm.env.AssignExisting(instr.name, stored) {
 					vm.env.Define(instr.name, stored)
-					if vm.interp.currentPackage != "" && vm.env.Parent() == vm.interp.global {
+					if vm.interp.currentPackage != "" && vm.env.Parent() == vm.interp.global && !privateBindingNode(instr.node) {
 						vm.interp.registerSymbol(instr.name, stored)
 					}
 				}

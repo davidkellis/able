@@ -30,7 +30,7 @@ func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *
 				return nil, fmt.Errorf(":= requires at least one new binding")
 			}
 			env.Define(lhs.Name, value)
-			if i.currentPackage != "" && env.Parent() == i.global {
+			if i.currentPackage != "" && env.Parent() == i.global && !assign.IsPrivate {
 				i.registerSymbol(lhs.Name, value)
 			}
 		case ast.AssignmentAssign:
@@ -40,7 +40,7 @@ func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *
 			}
 			if !env.AssignExisting(lhs.Name, value) {
 				env.Define(lhs.Name, value)
-				if i.currentPackage != "" && env.Parent() == i.global {
+				if i.currentPackage != "" && env.Parent() == i.global && !assign.IsPrivate {
 					i.registerSymbol(lhs.Name, value)
 				}
 			}
@@ -395,4 +395,11 @@ func isErrorResult(i *Interpreter, value runtime.Value) bool {
 		return true
 	}
 	return i.matchesType(cachedSimpleTypeExpression("Error"), value)
+}
+
+// privateBindingNode reports a package-level `private` binding (spec 13.5),
+// which stays out of its package's export registry.
+func privateBindingNode(node ast.Node) bool {
+	assignment, ok := node.(*ast.AssignmentExpression)
+	return ok && assignment != nil && assignment.IsPrivate
 }

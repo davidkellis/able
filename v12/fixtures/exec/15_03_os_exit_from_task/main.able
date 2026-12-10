@@ -1,0 +1,14 @@
+package exec_15_03_os_exit_from_task
+
+import able.os
+
+## `os.exit(code)` exits immediately with `code` from any task (spec 15.3).
+fn main() {
+  print("before")
+  task := spawn do {
+    os.exit(3)
+    print("task continued")
+  }
+  task.value()
+  print("main continued")
+}

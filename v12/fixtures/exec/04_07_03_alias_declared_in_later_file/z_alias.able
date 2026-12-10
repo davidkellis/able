@@ -1,0 +1,6 @@
+package lib
+
+import able.kernel.{Mutex::KernelMutex}
+
+type Mutex = KernelMutex
+type Count = i64

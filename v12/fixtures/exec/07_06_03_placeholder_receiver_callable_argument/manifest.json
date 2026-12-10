@@ -1,0 +1,4 @@
+{
+  "description": "a method call on a placeholder receiver keeps its function-typed arguments as separate placeholder lambdas",
+  "expect": { "stdout": ["[3, 4, 5]", "[4, 5]", "[10, 20]"], "exit": 0 }
+}

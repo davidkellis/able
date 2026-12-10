@@ -1,0 +1,6 @@
+package lib
+
+## `Count` is declared in a later file of this package (spec 4.7).
+struct Guarded { lock: Mutex, hits: Count }
+
+fn guarded() -> Guarded { Guarded { lock: KernelMutex.new(), hits: 2 } }

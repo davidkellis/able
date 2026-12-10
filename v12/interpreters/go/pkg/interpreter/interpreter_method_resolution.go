@@ -569,7 +569,7 @@ func (i *Interpreter) resolveMethodCallableFromPoolIn(env *runtime.Environment, 
 					}
 					if matchesTarget {
 						if callable, ok := i.selectUfcsCallable(method, receiver, true, functionScopeFilter{}); ok {
-							if err := checkPrivateMethod(funcName, implCtx.implName, callable); err != nil {
+							if err := i.checkPrivateMethodFrom(packageName, funcName, implCtx.implName, callable); err != nil {
 								return nil, false, err
 							}
 							return callable, true, nil
@@ -595,7 +595,7 @@ func (i *Interpreter) resolveMethodCallableFromPoolIn(env *runtime.Environment, 
 				if bucket, ok := i.inherentMethods[name]; ok {
 					if method := i.visibleInherentCallable(bucket[funcName], name, packageName, blockImports); method != nil {
 						if callable, ok := i.selectUfcsCallable(method, receiver, true, inherentFilter); ok {
-							if err := checkPrivateMethod(funcName, name, callable); err != nil {
+							if err := i.checkPrivateMethodFrom(packageName, funcName, name, callable); err != nil {
 								return nil, false, err
 							}
 							return callable, true, nil
@@ -608,7 +608,7 @@ func (i *Interpreter) resolveMethodCallableFromPoolIn(env *runtime.Environment, 
 				if bucket, ok := i.inherentMethods[name]; ok {
 					if method := i.visibleInherentCallable(bucket[funcName], name, packageName, blockImports); method != nil {
 						if callable, ok := i.selectUfcsCallable(method, receiver, true, inherentFilter); ok {
-							if err := checkPrivateMethod(funcName, name, callable); err != nil {
+							if err := i.checkPrivateMethodFrom(packageName, funcName, name, callable); err != nil {
 								return nil, false, err
 							}
 							return callable, true, nil
@@ -638,7 +638,7 @@ func (i *Interpreter) resolveMethodCallableFromPoolIn(env *runtime.Environment, 
 				if bucket, ok := i.inherentMethods[name]; ok {
 					if method := i.visibleInherentCallable(bucket[funcName], name, packageName, blockImports); method != nil {
 						if callable, ok := i.selectUfcsCallable(method, receiver, true, inherentFilter); ok {
-							if err := acc.addCallable(funcName, callable, name, false); err != nil {
+							if err := acc.addCallable(funcName, callable, name, i.declaredInPackage(callable, packageName)); err != nil {
 								return nil, false, err
 							}
 						}
@@ -649,7 +649,7 @@ func (i *Interpreter) resolveMethodCallableFromPoolIn(env *runtime.Environment, 
 		existing := acc.count()
 		if method, err := i.findMethodInLexicalOrHostScope(info, funcName, ifaceFilter, packageName); err == nil && method != nil {
 			if callable, ok := i.selectUfcsCallable(method, receiver, true, functionScopeFilter{}); ok {
-				if err := acc.addCallable(funcName, callable, info.name, false); err != nil {
+				if err := acc.addCallable(funcName, callable, info.name, i.declaredInPackage(callable, packageName)); err != nil {
 					return nil, false, err
 				}
 			}

@@ -1,0 +1,16 @@
+## `p.def { ... }` passes the block's source text to `p.def` (spec 6.10); the
+## block is ordinary Able source, so definitions may span lines and a later
+## block redefines earlier names.
+fn main() -> !void {
+  p := dyn.def_package("blk")!
+  p.def {
+    struct Pt { x: i32, y: i32 }
+    fn mk(n: i32) -> Pt { Pt { x: n, y: n * 2 } }
+    fn label() -> String { "first" }
+  }!
+  print(p.eval("mk(5).y")!)
+  print(p.eval("label()")!)
+  p.def { fn label() -> String { "second" } }!
+  print(p.eval("label()")!)
+  void
+}

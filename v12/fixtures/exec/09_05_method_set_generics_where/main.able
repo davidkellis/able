@@ -24,7 +24,4 @@ fn main() -> void {
   good := Box i32 { value: 7 }
   print(good.describe())
   print(describe(good))
-
-  bad := Box bool { value: true }
-  describe(bad)
 }

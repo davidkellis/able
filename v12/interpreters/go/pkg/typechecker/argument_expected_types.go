@@ -9,11 +9,18 @@ import "able/interpreter-go/pkg/ast"
 // arguments. Overloaded callees supply an expected type only when every
 // arity-compatible candidate has the same parameter type at that position.
 
-// argumentNeedsExpectedType limits the rule to generic call arguments; other
-// argument forms keep their existing contextual rules (lambdas, literals).
+// argumentNeedsExpectedType limits the rule to generic call arguments and
+// array literals (whose elements upcast to an expected interface element
+// type, `total([Sq {..}])` for `total(xs: Array Shape)`); other argument
+// forms keep their existing contextual rules (lambdas, literals).
 func argumentNeedsExpectedType(arg ast.Expression) bool {
-	call, ok := arg.(*ast.FunctionCall)
-	return ok && call != nil
+	switch v := arg.(type) {
+	case *ast.FunctionCall:
+		return v != nil
+	case *ast.ArrayLiteral:
+		return v != nil
+	}
+	return false
 }
 
 func (c *Checker) argumentExpectedType(callee Type, call *ast.FunctionCall, index int, prior []Type) Type {
@@ -191,4 +198,20 @@ func (c *Checker) callArgumentExpectedType(callee Type, call *ast.FunctionCall, 
 		return nil
 	}
 	return c.argumentExpectedType(callee, call, index, prior)
+}
+
+// overloadedFunctionArgument is a bare name of an overloaded function passed
+// as an argument (`call(1, pick)`): the parameter's function type selects the
+// declaration, as in any callable context.
+func overloadedFunctionArgument(env *Environment, arg ast.Expression) bool {
+	ident, ok := arg.(*ast.Identifier)
+	if !ok || ident == nil || env == nil {
+		return false
+	}
+	typ, ok := env.Lookup(ident.Name)
+	if !ok {
+		return false
+	}
+	_, overloaded := typ.(FunctionOverloadType)
+	return overloaded
 }

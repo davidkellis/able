@@ -1,0 +1,11 @@
+package exec_04_07_03_alias_declared_in_later_file
+
+import exec_04_07_03_alias_declared_in_later_file.lib.{guarded}
+
+fn main() {
+  g := guarded()
+  g.lock.lock()
+  g.hits = g.hits + 1
+  g.lock.unlock()
+  print(g.hits)
+}

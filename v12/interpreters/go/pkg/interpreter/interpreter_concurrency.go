@@ -399,6 +399,10 @@ func (i *Interpreter) asyncFailure(payload *asyncContextPayload, err error) erro
 	if errors.Is(err, errSerialYield) {
 		return err
 	}
+	var exit exitSignal
+	if errors.As(err, &exit) {
+		i.requestTaskExit(exit.code)
+	}
 	switch sig := err.(type) {
 	case taskStatusError:
 		return err
@@ -467,6 +471,9 @@ func (i *Interpreter) futureValueWithPayload(future *runtime.FutureValue, payloa
 		return nil, context.Canceled
 	}
 	value, failure, status := future.Await()
+	if exit, ok := i.pendingTaskExit(); ok {
+		return nil, exit
+	}
 	switch status {
 	case runtime.FutureResolved:
 		if value == nil {

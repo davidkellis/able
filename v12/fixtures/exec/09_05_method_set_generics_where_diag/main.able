@@ -1,0 +1,26 @@
+package exec_09_05_method_set_generics_where_diag
+
+## A method set's where clause gates its calls: `describe` on `Box bool` is a
+## compile-time error because bool does not implement Show (spec 9).
+interface Show {
+  fn show(self: Self) -> String
+}
+
+impl Show for i32 {
+  fn show(self: Self) -> String { `i32 ${self}` }
+}
+
+struct Box T {
+  value: T
+}
+
+methods Box T where T: Show {
+  fn describe(self: Self) -> String {
+    self.value.show()
+  }
+}
+
+fn main() -> void {
+  bad := Box bool { value: true }
+  describe(bad)
+}

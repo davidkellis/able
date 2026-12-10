@@ -1,0 +1,4 @@
+{
+  "description": "p.def with a trailing block defines the block's source in the dynamic package",
+  "expect": { "stdout": ["10", "first", "second"], "exit": 0 }
+}

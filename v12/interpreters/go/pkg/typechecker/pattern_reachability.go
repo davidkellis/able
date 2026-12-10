@@ -205,6 +205,11 @@ func annotationCoversComponent(annotation, component Type) bool {
 	if isVoidType(annotation) || isVoidType(component) {
 		return isVoidType(annotation) && isVoidType(component)
 	}
+	// A type parameter covers its own component only: in `?T`,
+	// `case v: T` leaves `nil` for a later `case nil` (spec 8.1.2).
+	if _, isParameter := normalizeSpecialType(unwrapPatternCoverageAlias(annotation)).(TypeParameterType); isParameter {
+		return sameType(annotation, component)
+	}
 	switch component.(type) {
 	case nil, UnknownType:
 		return false

@@ -1,0 +1,25 @@
+## `while` and `for` are expressions (spec 8.2): they evaluate to the value a
+## `break` supplies, or void when they complete normally.
+fn describe(v: i32 | void) -> String {
+  v match {
+    case n: i32 => `found ${n}`,
+    case _ => "none"
+  }
+}
+
+fn main() {
+  xs := [1, 4, 9]
+  first_big := for x in xs { if x > 3 { break x } }
+  print(describe(first_big))
+  missing := for x in xs { if x > 100 { break x } }
+  print(describe(missing))
+  i := 0
+  found := while i < 10 {
+    if i * i > 20 { break i }
+    i = i + 1
+  }
+  print(describe(found))
+  print(describe(while false { break 1 }))
+  label := `${describe(for x in xs { if x == 9 { break x * 2 } })}!`
+  print(label)
+}

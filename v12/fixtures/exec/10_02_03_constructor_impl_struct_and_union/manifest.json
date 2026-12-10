@@ -1,0 +1,4 @@
+{
+  "description": "constructor-interface implementations for a generic struct and a generic union use Self A / Self B as the constructor applied to A and B; a type-parameter pattern leaves nil reachable",
+  "expect": { "stdout": ["21", "n20", "got 8", "none", "some"], "exit": 0 }
+}

@@ -116,8 +116,20 @@ func (i *Interpreter) resolveOperatorMethod(receiver runtime.Value, op string, o
 		}
 	}
 	method, err := i.findMethodCached(info, dispatch.methodName, dispatch.interfaceName)
-	if method != nil || err != nil {
-		return method, err
+	if err != nil {
+		// Several implementations (`impl Mul i64 Duration for Duration` and
+		// `impl Mul i32 Duration for Duration`): the right operand's type
+		// selects among them, an unsuffixed literal keeping its default i32
+		// (spec 6.1.1, 6.3.3).
+		if operandType := i.typeExpressionFromValue(unwrapInterfaceValue(operand)); operandType != nil {
+			if selected, selectErr := i.findMethod(info, dispatch.methodName, dispatch.interfaceName, []ast.TypeExpression{operandType, ast.NewWildcardTypeExpression()}); selected != nil && selectErr == nil {
+				return selected, nil
+			}
+		}
+		return nil, err
+	}
+	if method != nil {
+		return method, nil
 	}
 	if method, err := i.findSameNamedOperatorMethod(info, dispatch); method != nil || err != nil {
 		return method, err

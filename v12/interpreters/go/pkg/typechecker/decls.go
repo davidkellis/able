@@ -22,6 +22,10 @@ type declarationCollector struct {
 	localTypeNames   map[string]struct{}
 	importedBindings map[string]Type
 	refreshingTypes  bool
+	// hktSelfConstructor is the bare constructor target of the constructor
+	// interface implementation being collected (`impl Mappable A for Opt`):
+	// there `Self` is `Opt A`, and `Self B` applies the constructor to B.
+	hktSelfConstructor Type
 }
 
 var primitiveNumericTypeNames = []string{"i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128", "f32", "f64"}
@@ -157,7 +161,10 @@ func (c *declarationCollector) predeclareTypeNames(stmts []ast.Statement) {
 			if c.localTypeNames != nil {
 				c.localTypeNames[def.ID.Name] = struct{}{}
 			}
-			c.env.Define(def.ID.Name, AliasType{AliasName: def.ID.Name})
+			// Keep the declaration on the placeholder: a type declared earlier
+			// in the module (another file of the package) may name the alias
+			// before its target is resolved; the refresh pass hydrates it.
+			c.env.Define(def.ID.Name, AliasType{AliasName: def.ID.Name, Definition: def})
 		}
 	}
 }
@@ -201,6 +208,7 @@ func (c *declarationCollector) registerTypeDeclaration(stmt ast.Statement) {
 	switch s := stmt.(type) {
 	case *ast.StructDefinition:
 		if s.ID != nil {
+			c.ensureStructGenericInference(s)
 			params, paramScope := c.convertGenericParams(s.GenericParams)
 			where := c.convertWhereClause(s.WhereClause, paramScope)
 			fields, positional := c.collectStructFields(s, paramScope)

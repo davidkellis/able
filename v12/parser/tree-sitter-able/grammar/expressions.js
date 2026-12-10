@@ -355,7 +355,9 @@ module.exports = {
         $.postfix_expression,
         choice("^", lineOp("^")),
         optional($._line_breaks),
-        $.exponent_expression,
+        // The exponent may start with a prefix operator: `2 ^ -1` is
+        // `2 ^ (-1)`, while `-x ^ 2` stays `-(x ^ 2)`.
+        $.unary_expression,
       ),
     ),
     $.postfix_expression,
@@ -379,6 +381,9 @@ module.exports = {
         // A trailing lambda completes its call, which may be chained further:
         // `xs.map { x => x * 2 }.filter { x => x > 2 }`.
         $.lambda_expression,
+        // `p.def { ... }` passes the block's source to `p.def` (spec 6.10).
+        // Any other reading of a following block wins.
+        prec.dynamic(-1, alias($.block, $.source_block)),
       )),
       optional($.using_clause),
     ),
@@ -515,6 +520,8 @@ module.exports = {
     $.implicit_member_expression,
     $.if_expression,
     $.loop_expression,
+    $.while_expression,
+    $.for_expression,
     $.do_expression,
     $.iterator_literal,
     $.verbose_lambda_expression,
@@ -590,7 +597,23 @@ module.exports = {
     sep1($, $.lambda_parameter, $._comma_sep),
   ),
 
-  lambda_parameter: $ => field("name", $.identifier),
+  // `{ x: i32, y => ... }`: the type stops before a top-level `->`, which
+  // starts the lambda's return type; a function-typed parameter is written
+  // `f: (i32 -> i32)`.
+  lambda_parameter: $ => seq(
+    // `_` names an ignored parameter; listing it keeps `{ _ => ... }` a
+    // lambda where a block could also start (a trailing `p.def { ... }`).
+    field("name", choice($.identifier, alias("_", $.identifier))),
+    optional(seq(":", field("type", alias($.lambda_parameter_type, $.type_union)))),
+  ),
+
+  lambda_parameter_type: $ => choice(
+    prec.left(seq(
+      $.type_suffix,
+      repeat1(seq("|", optional($._line_breaks), $.type_suffix)),
+    )),
+    $.type_suffix,
+  ),
 
   if_expression: $ => choice(
     $.if_expression_with_else,

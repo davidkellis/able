@@ -1,0 +1,4 @@
+{
+  "description": "a singleton struct clause pattern does not bind other values when its body constructs values",
+  "expect": { "stdout": ["[1, 3, 4, 5, 8]", "node", "leaf 9"], "exit": 0 }
+}

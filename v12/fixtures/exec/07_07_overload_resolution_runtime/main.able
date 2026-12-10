@@ -1,10 +1,8 @@
 package exec_07_07_overload_resolution_runtime
 
-## Semantics: runtime overload resolution picks the best match, nullable tails can be
-## omitted (treated as nil), and ambiguous matches raise a diagnostic.
-
-type TextOrNum = String | i32
-type TextOrFlag = String | bool
+## Semantics: overload resolution picks the best match and nullable tails can be
+## omitted (treated as nil); an ambiguous call is the static error of
+## 07_07_overload_ambiguity_diag.
 
 fn pick(value: i32) -> String { `int ${value}` }
 fn pick(value: String) -> String { `str ${value}` }
@@ -19,9 +17,6 @@ fn annotate(value: i32, note: ?String) -> String {
   }
 }
 
-fn collide(value: TextOrNum) -> String { "num" }
-fn collide(value: TextOrFlag) -> String { "flag" }
-
 fn main() -> void {
   print(pick(7))
   print(pick("ok"))
@@ -29,6 +24,4 @@ fn main() -> void {
 
   print(annotate(4))
   print(annotate(4, "hi"))
-
-  collide("boom")
 }

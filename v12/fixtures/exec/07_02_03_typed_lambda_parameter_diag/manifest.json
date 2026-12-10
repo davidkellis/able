@@ -1,0 +1,9 @@
+{
+  "description": "a lambda's annotated parameter types are checked against the expected callable type and against call arguments",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_02_03_typed_lambda_parameter_diag/main.able:4:15 typechecker: argument 1 has type (String) -> i32, expected (i32) -> i32",
+      "typechecker: v12/fixtures/exec/07_02_03_typed_lambda_parameter_diag/main.able:6:11 typechecker: argument 1 has type String, expected i32"
+    ]
+  }
+}

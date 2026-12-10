@@ -219,6 +219,9 @@ func (c *declarationCollector) collectImplementationDefinition(def *ast.Implemen
 		implGenericNames := collectGenericParamNameSet(params)
 		if isTypeConstructorTarget(def.TargetType, implGenericNames, c.env) {
 			selfType = applyInterfaceArgsToTargetType(targetType, interfaceArgs)
+			previous := c.hktSelfConstructor
+			c.hktSelfConstructor = targetType
+			defer func() { c.hktSelfConstructor = previous }()
 		}
 	}
 	scope["Self"] = selfType

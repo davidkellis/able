@@ -1,0 +1,5 @@
+{
+  "description": "private methods are callable through self and by name inside their declaring package",
+  "setup": ["counter.able"],
+  "expect": { "stdout": ["8", "40", "Counter 4", "4"], "exit": 0 }
+}

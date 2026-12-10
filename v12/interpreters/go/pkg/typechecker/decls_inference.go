@@ -404,3 +404,43 @@ func hoistWhereConstraints(where []*ast.WhereClauseConstraint, inferred map[stri
 	}
 	return kept
 }
+
+// ensureStructGenericInference gives a struct declared without a generic
+// parameter list one parameter per free type name in its field types and
+// where clause, in order of first appearance (spec 4.5.2, 7.1.5):
+// `struct Box { value: T }` declares `struct Box T { value: T }`. The
+// parameters are ordinary declared parameters, so `Box String` is valid.
+func (c *declarationCollector) ensureStructGenericInference(def *ast.StructDefinition) {
+	if def == nil || len(def.GenericParams) > 0 {
+		return
+	}
+	var occs []typeIdentifierOccurrence
+	for _, field := range def.Fields {
+		if field != nil {
+			collectTypeExpressionOccurrences(field.FieldType, &occs)
+		}
+	}
+	for _, clause := range def.WhereClause {
+		if clause != nil && clause.TypeParam != nil {
+			collectTypeExpressionOccurrencesWithFlag(clause.TypeParam, &occs, true)
+		}
+	}
+	scope := map[string]Type{}
+	if def.ID != nil {
+		scope[def.ID.Name] = UnknownType{}
+	}
+	inferred := c.selectInferredGenericParameters(occs, nil, scope)
+	if len(inferred) == 0 {
+		return
+	}
+	paramMap := make(map[string]*ast.GenericParameter, len(inferred))
+	for _, param := range inferred {
+		if param == nil || param.Name == nil {
+			continue
+		}
+		param.IsInferred = false
+		paramMap[param.Name.Name] = param
+	}
+	def.WhereClause = hoistWhereConstraints(def.WhereClause, paramMap)
+	def.GenericParams = inferred
+}

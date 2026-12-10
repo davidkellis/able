@@ -90,7 +90,7 @@ func (s *evalState) peekRaise() (runtime.Value, bool) {
 	return s.raiseStack[len(s.raiseStack)-1], true
 }
 
-func (s *evalState) pushPlaceholderFrame(paramCount int, args []runtime.Value, callableArgs []ast.Expression) {
+func (s *evalState) pushPlaceholderFrame(paramCount int, args []runtime.Value, callableArgs []ast.Expression, env *runtime.Environment) {
 	if s == nil {
 		return
 	}
@@ -98,6 +98,7 @@ func (s *evalState) pushPlaceholderFrame(paramCount int, args []runtime.Value, c
 		args:         args,
 		paramCount:   paramCount,
 		callableArgs: callableArgs,
+		env:          env,
 	}
 	s.placeholderStack = append(s.placeholderStack, frame)
 }
@@ -181,6 +182,7 @@ type placeholderFrame struct {
 	args         []runtime.Value
 	paramCount   int
 	callableArgs []ast.Expression
+	env          *runtime.Environment // the body's scope (activePlaceholderFrame)
 }
 
 func (f *placeholderFrame) valueAt(index int) (runtime.Value, error) {
@@ -265,6 +267,7 @@ type Interpreter struct {
 
 	stringHostReady bool
 	osReady         bool
+	taskExit        taskExitState
 	osArgs          []string
 	ratioReady      bool
 

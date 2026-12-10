@@ -1,0 +1,7 @@
+{
+  "description": "an extern declared !T returns host errors as Error values and host_error infers its result type",
+  "expect": {
+    "stdout": ["error: bad input", "value: 3", "empty", "hi!"],
+    "exit": 0
+  }
+}

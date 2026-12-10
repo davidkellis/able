@@ -1,0 +1,4 @@
+{
+  "description": "array literal arguments whose elements implement the expected interface element type are accepted as arrays of that interface",
+  "expect": { "stdout": ["6.25", "10.75", "2.25", "27.75", "3"], "exit": 0 }
+}

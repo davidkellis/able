@@ -793,11 +793,11 @@
       "required": true,
       "types": [
         {
-          "type": "exponent_expression",
+          "type": "postfix_expression",
           "named": true
         },
         {
-          "type": "postfix_expression",
+          "type": "unary_expression",
           "named": true
         }
       ]
@@ -894,6 +894,29 @@
           }
         ]
       }
+    }
+  },
+  {
+    "type": "for_expression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "block",
+          "named": true
+        },
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "pattern",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -1840,6 +1863,16 @@
             "named": true
           }
         ]
+      },
+      "type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type_union",
+            "named": true
+          }
+        ]
       }
     }
   },
@@ -2558,6 +2591,10 @@
           "named": true
         },
         {
+          "type": "source_block",
+          "named": true
+        },
+        {
           "type": "type_arguments",
           "named": true
         },
@@ -2611,6 +2648,10 @@
           "named": true
         },
         {
+          "type": "for_expression",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         },
@@ -2649,8 +2690,28 @@
         {
           "type": "verbose_lambda_expression",
           "named": true
+        },
+        {
+          "type": "while_expression",
+          "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "private_binding",
+    "named": true,
+    "fields": {
+      "binding": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression_statement",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -2857,6 +2918,21 @@
     }
   },
   {
+    "type": "source_block",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "statement",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "source_file",
     "named": true,
     "root": true,
@@ -2882,6 +2958,10 @@
         },
         {
           "type": "named_derive_definition",
+          "named": true
+        },
+        {
+          "type": "private_binding",
           "named": true
         },
         {
@@ -3461,6 +3541,10 @@
         {
           "type": "type_arrow",
           "named": true
+        },
+        {
+          "type": "type_suffix",
+          "named": true
         }
       ]
     }
@@ -3674,6 +3758,25 @@
       "types": [
         {
           "type": "type_bound_list",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "while_expression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "block",
+          "named": true
+        },
+        {
+          "type": "expression",
           "named": true
         }
       ]

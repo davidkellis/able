@@ -11,22 +11,30 @@ type transientClauseBindingBuffer struct {
 	bindings []runtime.EnvironmentBinding
 }
 
-func singletonStructPatternValue(name string, value runtime.Value, base *runtime.Environment) bool {
+// singletonStructPattern reports whether an identifier pattern names a
+// singleton struct in scope (then it is a type pattern, not a binding) and
+// whether value is that singleton.
+func singletonStructPattern(name string, value runtime.Value, base *runtime.Environment) (singleton bool, matches bool) {
 	if name == "" || base == nil {
-		return false
+		return false, false
 	}
 	existing, ok := base.Lookup(name)
 	if !ok {
-		return false
+		return false, false
 	}
 	switch defVal := existing.(type) {
 	case *runtime.StructDefinitionValue:
-		return defVal != nil && isSingletonStructDef(defVal.Node) && valuesEqual(existing, value)
+		if defVal == nil || !isSingletonStructDef(defVal.Node) {
+			return false, false
+		}
 	case runtime.StructDefinitionValue:
-		return isSingletonStructDef(defVal.Node) && valuesEqual(existing, value)
+		if !isSingletonStructDef(defVal.Node) {
+			return false, false
+		}
 	default:
-		return false
+		return false, false
 	}
+	return true, valuesEqual(existing, value)
 }
 
 func (i *Interpreter) acquireTransientClauseEnv(base *runtime.Environment, valueCapacity int, name string, value runtime.Value) *runtime.Environment {
@@ -132,7 +140,10 @@ func (i *Interpreter) tryMatchPatternForTransientSingleBindingClause(pattern ast
 		if p == nil || p.Name == "" || p.Name == "_" {
 			return nil, false, false, nil
 		}
-		if singletonStructPatternValue(p.Name, value, base) {
+		if singleton, matches := singletonStructPattern(p.Name, value, base); singleton {
+			if !matches {
+				return nil, false, true, nil
+			}
 			env, transientEnv := i.bindinglessTransientClauseEnv(base, plan)
 			return env, true, true, transientEnv
 		}

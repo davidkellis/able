@@ -39,7 +39,7 @@ type externHostModule struct {
 
 type externHostInvoker func(i *Interpreter, args []runtime.Value) (runtime.Value, error)
 
-const externCacheVersion = "v4"
+const externCacheVersion = "v5"
 
 func (i *Interpreter) isKernelExtern(name string) bool {
 	return strings.HasPrefix(name, "__able_")
