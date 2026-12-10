@@ -1,0 +1,14 @@
+## HTTP/1.1 server throughput: serves GET /hello with a 13-byte text body
+## through a Router on 127.0.0.1:18080 until killed. Measure it with the
+## load generator in load/ (see run.sh); main.go is the matched Go server.
+
+import able.net.{SocketAddr}
+import able.net.http.{Server, Router, Response}
+
+fn main() -> void {
+  router := Router.new()
+  router.get("/hello", { _req => Response.text(200, "Hello, World!") })
+  server := Server.bind(SocketAddr.localhost(18080), { req => router.handle(req) })!!
+  print("listening")
+  server.serve()!!
+}
