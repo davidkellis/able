@@ -1,0 +1,4 @@
+{
+  "description": "while and for loops in value position evaluate to their break value or void",
+  "expect": { "stdout": ["found 4", "none", "found 5", "none", "found 18!"], "exit": 0 }
+}

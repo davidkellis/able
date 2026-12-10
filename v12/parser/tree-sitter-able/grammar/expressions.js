@@ -517,6 +517,8 @@ module.exports = {
     $.implicit_member_expression,
     $.if_expression,
     $.loop_expression,
+    $.while_expression,
+    $.for_expression,
     $.do_expression,
     $.iterator_literal,
     $.verbose_lambda_expression,

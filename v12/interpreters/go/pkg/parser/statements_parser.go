@@ -230,24 +230,7 @@ func (ctx *parseContext) parseStatement(node *sitter.Node) (ast.Statement, error
 		}
 		return annotateStatement(ast.NewReturnStatement(expr), node), nil
 	case "while_statement":
-		if node.NamedChildCount() < 2 {
-			return nil, fmt.Errorf("parser: malformed while statement")
-		}
-		conditionNode := node.NamedChild(0)
-		bodyNode := node.NamedChild(1)
-		condition, err := ctx.parseExpression(conditionNode)
-		if err != nil {
-			return nil, wrapParseError(conditionNode, err)
-		}
-		body, err := ctx.parseBlock(bodyNode)
-		if err != nil {
-			return nil, wrapParseError(bodyNode, err)
-		}
-		loop := annotateStatement(ast.NewWhileLoop(condition, body), node)
-		if conditionBinds(condition) {
-			return annotateStatement(ast.NewBlockExpression([]ast.Statement{loop}), node), nil
-		}
-		return loop, nil
+		return ctx.parseWhileLoop(node)
 	case "loop_statement":
 		bodyNode := firstNamedChild(node)
 		if bodyNode == nil {
@@ -259,25 +242,7 @@ func (ctx *parseContext) parseStatement(node *sitter.Node) (ast.Statement, error
 		}
 		return annotateStatement(ast.NewLoopExpression(body), node), nil
 	case "for_statement":
-		if node.NamedChildCount() < 3 {
-			return nil, fmt.Errorf("parser: malformed for statement")
-		}
-		patternNode := node.NamedChild(0)
-		iterNode := node.NamedChild(1)
-		bodyNode := node.NamedChild(2)
-		pattern, err := ctx.parsePattern(patternNode)
-		if err != nil {
-			return nil, wrapParseError(patternNode, err)
-		}
-		iterable, err := ctx.parseExpression(iterNode)
-		if err != nil {
-			return nil, wrapParseError(iterNode, err)
-		}
-		body, err := ctx.parseBlock(bodyNode)
-		if err != nil {
-			return nil, wrapParseError(bodyNode, err)
-		}
-		return annotateStatement(ast.NewForLoop(pattern, iterable, body), node), nil
+		return ctx.parseForLoop(node)
 	case "break_statement":
 		labelNode := childByFieldName(node, "label")
 		var label *ast.Identifier

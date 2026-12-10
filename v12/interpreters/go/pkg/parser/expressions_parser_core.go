@@ -177,6 +177,8 @@ func parseExpressionInternal(ctx *parseContext, node *sitter.Node) (ast.Expressi
 			return nil, err
 		}
 		return expr, nil
+	case "while_expression", "for_expression":
+		return ctx.parseLoopValueExpression(node)
 	case "loop_expression":
 		expr, err := ctx.parseLoopExpression(node)
 		if err != nil {

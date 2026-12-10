@@ -442,4 +442,21 @@ module.exports = {
     $.block,
   ),
 
+  // `while`/`for` in value position (spec 8.2): `v := for x in xs { ... }`
+  // evaluates to the `break` value, or void on normal completion. In
+  // statement position the statement forms win.
+  while_expression: $ => prec(-1, seq(
+    "while",
+    $.expression,
+    $.block,
+  )),
+
+  for_expression: $ => prec(-1, seq(
+    "for",
+    $.pattern,
+    "in",
+    $.expression,
+    $.block,
+  )),
+
 };
