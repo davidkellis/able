@@ -19,7 +19,10 @@ static const char *error_kind(int code) {
     switch (code) {
     case ENOENT: return "NotFound";
     case EACCES: case EPERM: return "PermissionDenied";
-    case EEXIST: case ENOTEMPTY: return "AlreadyExists";
+    case EEXIST: return "AlreadyExists";
+    case ENOTEMPTY: return "DirectoryNotEmpty";
+    case EISDIR: return "IsADirectory";
+    case ENOTDIR: return "NotADirectory";
     case EINVAL: return "InvalidInput";
     case EPIPE: return "BrokenPipe";
     case ENOTTY: case ENOSYS: case ENOTSUP: return "Unsupported";

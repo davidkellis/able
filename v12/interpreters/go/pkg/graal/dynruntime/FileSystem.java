@@ -15,6 +15,7 @@ import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileAttribute;
 import java.nio.file.attribute.FileTime;
+import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.security.SecureRandom;
 import java.util.ArrayList;
@@ -29,12 +30,18 @@ public final class FileSystem {
         if (text.isEmpty()) throw new NoSuchFileException(text);
         return ProcessState.resolve(text);
     }
-    private static FileAttribute<?>[] permissions(Path path, int bits) throws IOException {
-        if (!path.getFileSystem().supportedFileAttributeViews().contains("posix")) return new FileAttribute<?>[0];
+    private static java.util.Set<PosixFilePermission> posix(int bits) {
         StringBuilder text = new StringBuilder();
         for (int index = 8; index >= 0; index--)
             text.append((bits & (1 << index)) == 0 ? '-' : "xwr".charAt(index % 3));
-        return new FileAttribute<?>[]{PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString(text.toString()))};
+        return PosixFilePermissions.fromString(text.toString());
+    }
+    private static boolean posixSupported(Path path) {
+        return path.getFileSystem().supportedFileAttributeViews().contains("posix");
+    }
+    private static FileAttribute<?>[] permissions(Path path, int bits) throws IOException {
+        if (!posixSupported(path)) return new FileAttribute<?>[0];
+        return new FileAttribute<?>[]{PosixFilePermissions.asFileAttribute(posix(bits))};
     }
     public static FileHandle open(String text, boolean read, boolean write, boolean append, boolean create, boolean truncate, int mode) throws IOException {
         Path file = path(text);
@@ -80,6 +87,54 @@ public final class FileSystem {
         BasicFileAttributes attrs = Files.readAttributes(target, BasicFileAttributes.class);
         return new long[]{attrs.size(), attrs.isDirectory() ? 1 : 0, attrs.isRegularFile() ? 1 : 0, attrs.lastModifiedTime().toMillis()};
     }
+    /** size, directory, regular file, symlink, modified ms, modified ns, permission bits. */
+    public static long[] metadata(String text, boolean follow) throws IOException {
+        if (Thread.currentThread().isVirtual()) return BlockingIO.call(() -> metadata(text, follow));
+        Path target = path(text);
+        LinkOption[] options = follow ? new LinkOption[0] : new LinkOption[]{LinkOption.NOFOLLOW_LINKS};
+        BasicFileAttributes attrs = Files.readAttributes(target, BasicFileAttributes.class, options);
+        long bits = 0;
+        if (posixSupported(target)) {
+            for (PosixFilePermission permission : Files.getPosixFilePermissions(target, options))
+                bits |= 1L << (8 - permission.ordinal());
+        } else bits = Files.isWritable(target) ? 0644 : 0444;
+        FileTime modified = attrs.lastModifiedTime();
+        return new long[]{attrs.size(), attrs.isDirectory() ? 1 : 0, attrs.isRegularFile() ? 1 : 0,
+            attrs.isSymbolicLink() ? 1 : 0, modified.toMillis(), modified.to(java.util.concurrent.TimeUnit.NANOSECONDS), bits};
+    }
+    public static void symlink(String target, String link) throws IOException {
+        if (Thread.currentThread().isVirtual()) { BlockingIO.call(() -> { symlink(target, link); return null; }); return; }
+        if (target.isEmpty()) throw new NoSuchFileException(target);
+        Files.createSymbolicLink(path(link), Path.of(target));
+    }
+    public static String readLink(String text) throws IOException {
+        if (Thread.currentThread().isVirtual()) return BlockingIO.call(() -> readLink(text));
+        Path target = path(text);
+        if (!Files.isSymbolicLink(target)) {
+            Files.readAttributes(target, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+            throw new IllegalArgumentException(text + ": not a symbolic link");
+        }
+        return Files.readSymbolicLink(target).toString();
+    }
+    public static void setPermissions(String text, int bits) throws IOException {
+        if (Thread.currentThread().isVirtual()) { BlockingIO.call(() -> { setPermissions(text, bits); return null; }); return; }
+        Path target = path(text);
+        if (!posixSupported(target)) throw new UnsupportedOperationException("POSIX permissions are unavailable");
+        Files.setPosixFilePermissions(target, posix(bits));
+    }
+    /** Moves a file handle's position; whence 0 = start, 1 = current, 2 = end. */
+    public static long seek(Object handle, long offset, int whence) throws IOException {
+        if (!(handle instanceof java.nio.channels.SeekableByteChannel channel)) throw new IOException("handle is not a file");
+        long base = whence == 0 ? 0 : whence == 1 ? channel.position() : channel.size();
+        long target = base + offset;
+        if (target < 0) throw new IllegalArgumentException("invalid argument");
+        channel.position(target);
+        return target;
+    }
+    public static long handleSize(Object handle) throws IOException {
+        if (!(handle instanceof java.nio.channels.SeekableByteChannel channel)) throw new IOException("handle is not a file");
+        return channel.size();
+    }
     public static String[][] readDirectory(String text) throws IOException {
         if (Thread.currentThread().isVirtual()) return BlockingIO.call(() -> readDirectory(text));
         ArrayList<String[]> entries = new ArrayList<>();
@@ -88,7 +143,7 @@ public final class FileSystem {
                 BasicFileAttributes attrs = Files.readAttributes(entry, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
                 String name = entry.getFileName().toString();
                 String display = Path.of(text).resolve(name).normalize().toString();
-                entries.add(new String[]{name, display, attrs.isDirectory() ? "1" : "0", attrs.isRegularFile() ? "1" : "0"});
+                entries.add(new String[]{name, display, attrs.isDirectory() ? "1" : "0", attrs.isRegularFile() ? "1" : "0", attrs.isSymbolicLink() ? "1" : "0"});
             }
         }
         entries.sort((left, right) -> FileText.compareNames(left[0], right[0]));
