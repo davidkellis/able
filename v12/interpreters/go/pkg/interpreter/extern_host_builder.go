@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"plugin"
 	"reflect"
+	"regexp"
 	"runtime"
 	"strings"
 	"time"
@@ -213,6 +214,13 @@ func renderGoExternFunction(extern *ast.ExternFunctionBody) (string, error) {
 	}
 	builder.WriteString(" {\n")
 	body := strings.TrimSpace(extern.Body)
+	if result, ok := extern.Signature.ReturnType.(*ast.ResultTypeExpression); ok {
+		inner, err := goTypeForExpr(result.InnerType)
+		if err != nil {
+			return "", err
+		}
+		body = instantiateGoHostErrorCalls(body, inner)
+	}
 	if body != "" {
 		for _, line := range strings.Split(body, "\n") {
 			builder.WriteString("\t")
@@ -240,6 +248,20 @@ func renderGoExternFunction(extern *ast.ExternFunctionBody) (string, error) {
 	builder.WriteString(strings.Join(argNames, ", "))
 	builder.WriteString(")\n}")
 	return builder.String(), nil
+}
+
+// goHostErrorCall matches a bare `host_error(` call; Go cannot infer the
+// helper's result type from the enclosing return.
+var goHostErrorCall = regexp.MustCompile(`\bhost_error\(`)
+
+// instantiateGoHostErrorCalls lets an extern body for `!T` write
+// `return host_error(message)` (spec 16.7) by supplying the helper's type
+// argument from the declared result type.
+func instantiateGoHostErrorCalls(body string, inner string) string {
+	if inner == "" {
+		inner = "struct{}"
+	}
+	return goHostErrorCall.ReplaceAllString(body, "host_error["+inner+"](")
 }
 
 func externParamName(param *ast.FunctionParameter, idx int) string {

@@ -1,0 +1,37 @@
+package exec_16_07_extern_result_error_values
+
+## A host error from an extern declared `!T` is the call's Error result,
+## not a raise (spec 16.2, 16.3); `host_error(message)` builds it (16.7).
+
+extern go fn parse_flag(flag: bool) -> !i32 {
+  if flag { return host_error("bad input") }
+  return 3, nil
+}
+extern java fn parse_flag(flag: bool) -> !i32 {
+  if (flag) throw host_error("bad input");
+  return 3;
+}
+
+extern go fn shout(text: String) -> !String {
+  if text == "" { return host_error("empty") }
+  return text + "!", nil
+}
+extern java fn shout(text: String) -> !String {
+  if (text.isEmpty()) throw host_error("empty");
+  return text + "!";
+}
+
+fn describe(result: !i32) -> String {
+  result match {
+    case e: Error => `error: ${e.message()}`,
+    case n: i32 => `value: ${n}`
+  }
+}
+
+fn main() {
+  print(describe(parse_flag(true)))
+  print(describe(parse_flag(false)))
+  failed := shout("")
+  print(failed match { case e: Error => e.message(), case s: String => s })
+  print(shout("hi") match { case _: Error => "error", case s: String => s })
+}

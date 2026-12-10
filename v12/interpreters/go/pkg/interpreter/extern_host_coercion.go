@@ -258,12 +258,14 @@ func (i *Interpreter) fromHostResults(def *ast.ExternFunctionBody, results []ref
 		if len(results) != 2 {
 			return nil, fmt.Errorf("extern result expects two return values")
 		}
+		// A host error is the Able Error result of the call, not a raise
+		// (spec 16.2, 16.3).
 		errVal := results[1]
 		if !errVal.IsNil() {
 			if err, ok := errVal.Interface().(error); ok {
-				return nil, raiseSignal{value: runtime.ErrorValue{Message: err.Error()}}
+				return runtime.ErrorValue{Message: err.Error()}, nil
 			}
-			return nil, raiseSignal{value: runtime.ErrorValue{Message: "extern host error"}}
+			return runtime.ErrorValue{Message: "extern host error"}, nil
 		}
 		return i.fromHostValue(ret.InnerType, results[0])
 	}
