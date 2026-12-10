@@ -195,3 +195,33 @@ func (a *assembler) lsub() {
 	a.u8(0x65)
 	a.push(vinfo{kind: vtLong})
 }
+
+// emitUnsignedLongDivision leaves the u64 quotient (`//`) or remainder (`%`)
+// of the two longs on the stack. Unsigned operands make Euclidean and
+// truncating division agree, and the quotient always fits, so only a zero
+// divisor raises; the JDK's unsigned divide keeps the operation on longs.
+func (g *gen) emitUnsignedLongDivision(op string) {
+	left, right, _, _ := g.euclidTemps()
+	g.a.lstore(right)
+	g.a.lstore(left)
+	prefix := append([]vinfo(nil), g.a.stack...)
+	result := append(append([]vinfo(nil), prefix...), vinfo{kind: vtLong})
+	badZero, done := g.fresh("udiv0"), g.fresh("udivdone")
+	g.a.lload(right)
+	g.a.lconst(0)
+	g.a.lcmp()
+	g.a.ifBranch(0x99, badZero)
+	g.a.lload(left)
+	g.a.lload(right)
+	name := "divideUnsigned"
+	if op == "%" {
+		name = "remainderUnsigned"
+	}
+	g.a.invoke(0xb8, "java/lang/Long", name, "(JJ)J", false)
+	g.a.gotoLabel(done)
+	g.a.setStack(prefix)
+	g.a.label(badZero)
+	g.raiseEmpty("DivisionByZeroError")
+	g.a.setStack(result)
+	g.a.label(done)
+}

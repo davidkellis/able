@@ -1,0 +1,15 @@
+{
+  "description": "u64 // and % on run-time values above 2^63, zero divisors and %=",
+  "expect": {
+    "stdout": [
+      "1844674407370955161 5",
+      "1 9223372036854775807",
+      "3074457345618258603 0",
+      "0 7",
+      "1 1",
+      "615",
+      "raised division by zero",
+      "raised remainder"
+    ]
+  }
+}
