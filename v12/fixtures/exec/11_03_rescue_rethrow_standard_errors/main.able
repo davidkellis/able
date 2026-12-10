@@ -22,7 +22,7 @@ fn div_with_rethrow() -> void {
 
 fn out_of_bounds() {
   arr := [10, 20]
-  arr[99]!
+  arr[99]!!
 }
 
 fn main() -> void {
