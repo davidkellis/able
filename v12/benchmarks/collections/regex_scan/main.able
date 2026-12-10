@@ -1,0 +1,68 @@
+package regex_scan
+
+## Regex scan benchmark: count `\d+` and `\b\w+\b` matches over generated text.
+## Usage: main [reps] [tokens]. Pair: main.go (Go regexp). Warmed cost per rep
+## is (time(reps=R) - time(reps=1)) / (R - 1).
+
+import able.kernel.{Array}
+import able.os
+import able.numbers.parse.{parse_i64}
+import able.text.regex.{Regex}
+import able.text.string.{StringBuilder}
+
+fn arg_or(index: i32, fallback: i64) -> i64 {
+  args := os.args()
+  if index >= args.len() { return fallback }
+  parse_i64(args.read_slot(index)) match {
+    case value: i64 => value,
+    case _ => fallback
+  }
+}
+
+fn generate(tokens: i64) -> String {
+  words := ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta"]
+  out := StringBuilder.new()
+  state: i64 := 12345
+  i: i64 := 0
+  while i < tokens {
+    state = (state * 1103515245 + 12345) % 2147483648
+    if state % 4 == 0 {
+      out.push_string(`${state % 100000}`)
+    } else {
+      out.push_string(words.read_slot((state % 8) as i32))
+    }
+    if state % 7 == 0 { out.push_string(", ") } else { out.push_string(" ") }
+    i = i + 1
+  }
+  out.finish() match {
+    case text: String => text,
+    case err: Error => { raise err }
+  }
+}
+
+fn compile(pattern: String) -> Regex {
+  Regex.compile(pattern) match {
+    case regex: Regex => regex,
+    case err: Error => { raise err }
+  }
+}
+
+fn count(regex: Regex, text: String) -> i64 {
+  n: i64 := 0
+  for _ in regex.find_all(text) { n = n + 1 }
+  n
+}
+
+fn main() -> void {
+  reps := arg_or(0, 1)
+  text := generate(arg_or(1, 20000))
+  digits := compile("\\d+")
+  words := compile("\\b\\w+\\b")
+  total: i64 := 0
+  r: i64 := 0
+  while r < reps {
+    total = total + count(digits, text) + count(words, text)
+    r = r + 1
+  }
+  print(`${text.len_bytes()} ${total}`)
+}

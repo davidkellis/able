@@ -1,0 +1,65 @@
+## Semantics (spec 12.5): `for v in ch` blocks until a value arrives and ends once the
+## channel is closed and drained; blocking channel operations in main let spawned tasks run.
+
+import able.concurrency.{Channel, ChannelSendOnClosed}
+
+fn produce(ch: Channel i64, n: i64) -> void {
+  i := 0
+  while i < n { ch.send(i); i = i + 1 }
+  ch.close()
+}
+
+fn main() {
+  ## unbuffered: producer task, consumer in main
+  a: Channel i64 := Channel.new(0)
+  spawn do { produce(a, 5) }
+  total: i64 := 0
+  for v in a { total = total + v }
+  print(`unbuffered ${total}`)
+
+  ## buffered
+  b: Channel i64 := Channel.new(2)
+  spawn do { produce(b, 10) }
+  seen := 0
+  for v in b { seen = seen + 1 }
+  print(`buffered ${seen}`)
+
+  ## main produces, task consumes; results back through another channel
+  c: Channel i64 := Channel.new(0)
+  out: Channel i64 := Channel.new(0)
+  spawn do {
+    sum: i64 := 0
+    for v in c { sum = sum + v }
+    out.send(sum)
+  }
+  produce(c, 4)
+  print(`sum from task ${out.receive()!!}`)
+
+  ## consumer task inside a task, with two producers
+  d: Channel i64 := Channel.new(1)
+  done: Channel i64 := Channel.new(0)
+  spawn do { i := 0; while i < 3 { d.send(1); i = i + 1 }; done.send(0) }
+  spawn do { i := 0; while i < 3 { d.send(10); i = i + 1 }; done.send(0) }
+  spawn do { done.receive(); done.receive(); d.close() }
+  count: i64 := 0
+  for v in d { count = count + v }
+  print(`two producers ${count}`)
+
+  ## send on a channel closed while main is blocked sending
+  e: Channel i64 := Channel.new(0)
+  spawn do { e.close() }
+  result := do {
+    e.send(1)
+    "sent"
+  } rescue {
+    case _: ChannelSendOnClosed => "closed"
+  }
+  print(`send ${result}`)
+
+  ## receive on closed empty channel
+  f: Channel i64 := Channel.new(0)
+  f.close()
+  n := 0
+  for v in f { n = n + 1 }
+  print(`closed empty ${n}`)
+}

@@ -329,7 +329,7 @@ func (i *Interpreter) clearPendingReceiveWaiter(handle *runtime.FutureValue) {
 
 func upsertChannelSendWaiter(waiters []*channelSendWaiter, waiter *channelSendWaiter) ([]*channelSendWaiter, bool) {
 	for idx, existing := range waiters {
-		if existing != nil && existing.handle == waiter.handle {
+		if existing != nil && (existing == waiter || (waiter.handle != nil && existing.handle == waiter.handle)) {
 			waiters[idx] = waiter
 			return waiters, true
 		}
@@ -339,7 +339,7 @@ func upsertChannelSendWaiter(waiters []*channelSendWaiter, waiter *channelSendWa
 
 func upsertChannelReceiveWaiter(waiters []*channelReceiveWaiter, waiter *channelReceiveWaiter) ([]*channelReceiveWaiter, bool) {
 	for idx, existing := range waiters {
-		if existing != nil && existing.handle == waiter.handle {
+		if existing != nil && (existing == waiter || (waiter.handle != nil && existing.handle == waiter.handle)) {
 			waiters[idx] = waiter
 			return waiters, true
 		}
@@ -406,8 +406,7 @@ func (i *Interpreter) channelSendSerial(callCtx *runtime.NativeCallContext, stat
 	}
 
 	if futureHandle == nil || payloadCtx == nil {
-		state.mu.Unlock()
-		return nil, fmt.Errorf("channel send would block outside of async context")
+		return nil, i.syncSendWait(state, payload)
 	}
 
 	waiter := pending
@@ -506,8 +505,7 @@ func (i *Interpreter) channelReceiveSerial(callCtx *runtime.NativeCallContext, s
 	}
 
 	if futureHandle == nil || payloadCtx == nil {
-		state.mu.Unlock()
-		return nil, fmt.Errorf("channel receive would block outside of async context")
+		return nil, i.syncReceiveWait(state)
 	}
 
 	waiter := pending
@@ -568,13 +566,13 @@ func (i *Interpreter) channelSendOp(callCtx *runtime.NativeCallContext, handleVa
 		return nil, err
 	}
 
-	if _, ok := i.executor.(*SerialExecutor); ok {
+	if serial, ok := i.executor.(*SerialExecutor); ok {
 		for {
 			value, err := i.channelSendSerial(callCtx, state, payload)
 			if errors.Is(err, errSerialYield) && resumeStackfulYield(payloadFromState(callCtx.State)) {
 				continue
 			}
-			return value, err
+			return i.finishSyncChannelWait(serial, value, err)
 		}
 	}
 
@@ -636,13 +634,13 @@ func (i *Interpreter) channelReceiveOp(callCtx *runtime.NativeCallContext, handl
 		return nil, err
 	}
 
-	if _, ok := i.executor.(*SerialExecutor); ok {
+	if serial, ok := i.executor.(*SerialExecutor); ok {
 		for {
 			value, err := i.channelReceiveSerial(callCtx, state)
 			if errors.Is(err, errSerialYield) && resumeStackfulYield(payloadFromState(callCtx.State)) {
 				continue
 			}
-			return value, err
+			return i.finishSyncChannelWait(serial, value, err)
 		}
 	}
 

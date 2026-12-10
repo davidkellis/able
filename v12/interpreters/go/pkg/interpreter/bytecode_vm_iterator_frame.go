@@ -30,7 +30,7 @@ func (vm *bytecodeVM) resolveForLoopIteratorFrame(iterable runtime.Value) (forLo
 		if err != nil {
 			if vm.interp.interfaceMethodResolver != nil {
 				if resolved, found := vm.interp.interfaceMethodResolver(it, "Iterable", "iterator"); found && resolved != nil {
-					value, callErr := vm.interp.CallFunction(resolved, []runtime.Value{it})
+					value, callErr := vm.interp.CallFunctionIn(resolved, []runtime.Value{it}, vm.env)
 					if callErr != nil {
 						return forLoopIterator{}, callErr
 					}
@@ -56,7 +56,7 @@ func (vm *bytecodeVM) resolveForLoopIteratorFrame(iterable runtime.Value) (forLo
 }
 
 func (vm *bytecodeVM) callForLoopIteratorMethod(iterable runtime.Value, member runtime.Value) (forLoopIterator, error) {
-	value, err := vm.interp.CallFunction(member, nil)
+	value, err := vm.interp.CallFunctionIn(member, nil, vm.env)
 	if err != nil {
 		return forLoopIterator{}, err
 	}
@@ -163,7 +163,7 @@ func (vm *bytecodeVM) callForLoopIteratorNext(frame *forLoopIterator) (runtime.V
 		}
 		return vm.interp.callResolvedFunctionValue(frame.nextFn, frame.nextPartial, args, vm.env, nil, true)
 	}
-	return vm.interp.CallFunction(frame.nextCallable, nil)
+	return vm.interp.CallFunctionIn(frame.nextCallable, nil, vm.env)
 }
 
 func (vm *bytecodeVM) prepareForLoopIteratorBytecodeCall(fn *runtime.FunctionValue, receiver runtime.Value, hasReceiver bool) *forLoopIteratorBytecodeCall {
@@ -227,6 +227,9 @@ func (vm *bytecodeVM) prepareForLoopIteratorBytecodeCall(fn *runtime.FunctionVal
 		}
 		localEnv = reusableEnv
 	}
+	// A loop inside a task keeps the task payload visible to next(), so a
+	// blocking next() (channel receive) suspends the task, not the program.
+	localEnv = vm.bytecodeCalleeEnv(localEnv)
 
 	argReceiver := receiver
 	if hasReceiver && !layout.methodShorthand {
@@ -335,7 +338,7 @@ func (vm *bytecodeVM) closeForLoopIterator(frame *forLoopIterator) error {
 		return frame.iter.CloseWithError()
 	}
 	if frame.closeCallable != nil {
-		_, err := vm.interp.CallFunction(frame.closeCallable, nil)
+		_, err := vm.interp.CallFunctionIn(frame.closeCallable, nil, vm.env)
 		return err
 	}
 	return nil

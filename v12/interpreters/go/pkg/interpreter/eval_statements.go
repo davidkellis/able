@@ -358,7 +358,7 @@ func (i *Interpreter) resolveIteratorValue(iterable runtime.Value, env *runtime.
 			// The resolved method has arity+1 (includes self), so call with [self].
 			if i.interfaceMethodResolver != nil {
 				if resolved, found := i.interfaceMethodResolver(it, "Iterable", "iterator"); found && resolved != nil {
-					value, callErr := i.CallFunction(resolved, []runtime.Value{it})
+					value, callErr := i.CallFunctionIn(resolved, []runtime.Value{it}, env)
 					if callErr != nil {
 						return nil, callErr
 					}
@@ -375,7 +375,7 @@ func (i *Interpreter) resolveIteratorValue(iterable runtime.Value, env *runtime.
 			}
 			return nil, err
 		}
-		value, err := i.CallFunction(member, nil)
+		value, err := i.CallFunctionIn(member, nil, env)
 		if err != nil {
 			return nil, err
 		}
@@ -394,7 +394,7 @@ func (i *Interpreter) resolveIteratorValue(iterable runtime.Value, env *runtime.
 		if err != nil {
 			return nil, err
 		}
-		value, err := i.CallFunction(member, nil)
+		value, err := i.CallFunctionIn(member, nil, env)
 		if err != nil {
 			return nil, err
 		}
@@ -411,7 +411,7 @@ func (i *Interpreter) resolveIteratorValue(iterable runtime.Value, env *runtime.
 	default:
 		member, err := i.memberAccessOnValueWithOptions(iterable, ident, env, true)
 		if err == nil && member != nil {
-			value, callErr := i.CallFunction(member, nil)
+			value, callErr := i.CallFunctionIn(member, nil, env)
 			if callErr != nil {
 				return nil, callErr
 			}
@@ -469,7 +469,7 @@ func (i *Interpreter) adaptIteratorValue(candidate runtime.Value, env *runtime.E
 		closeVal = closeCandidate
 	}
 	step := func() (runtime.Value, bool, error) {
-		res, err := i.CallFunction(nextVal, nil)
+		res, err := i.CallFunctionIn(nextVal, nil, env)
 		if err != nil {
 			return nil, true, err
 		}
@@ -484,7 +484,7 @@ func (i *Interpreter) adaptIteratorValue(candidate runtime.Value, env *runtime.E
 	var closer func() error
 	if closeVal != nil {
 		closer = func() error {
-			_, err := i.CallFunction(closeVal, nil)
+			_, err := i.CallFunctionIn(closeVal, nil, env)
 			return err
 		}
 	}
