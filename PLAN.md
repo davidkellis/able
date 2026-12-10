@@ -729,14 +729,23 @@ Phases:
   Inferred/top-level propagation decided 2026-12-09 (§11.2.2): an omitted
   return type includes the failure members of every `!` operand (`first_word`
   infers `?String`, `bump` infers `?!void`); `main` keeps its omitted `void`;
-  `!` at package level is a compile error. In progress on branch
-  inferred-propagation: Graal today turns a propagated `nil` into `void` or
-  rejects the function; package-level `!` fails at run time on every backend.
-  Keep explicit source return contracts distinct from compiler-generated
-  module initializers.
+  `!` at package level is a compile error. Done 2026-12-10 on every backend
+  (fixtures 11_02_inferred_return_lambda_propagation,
+  11_02_package_level_propagation_diag, 11_02_omitted_main_propagation_diag);
+  `!` in an omitted-return main became `!!` in 69 fixtures and 8 examples.
+  Outside any callable `!` raises (both Go modes). Open: whether `!` inside a
+  `spawn` block belongs to the task (§12); dynamic failure-time enforcement
+  (§6.10).
 - Done 2026-12-10: `min % -1` is 0 on every backend (`//` and `/%` still
   raise); diagnostics print types in source spelling; an annotated `Array T`
   without `able.collections.array` gets "no member" like an array literal.
+- Done 2026-12-10 (stdlib b5d9dca): sorted collections on one B+tree
+  (TreeMap/TreeSet/PersistentSortedMap/PersistentSortedSet, O(log n),
+  navigation and range iterators; the old persistent set lost values), math,
+  time (Duration/Instant/SystemTime/DateTime), JSON writing, hashing and
+  encoding, RE2 regex escapes with linear find_all/replace/split, xoshiro
+  Random, channel `for` loops, string/char/number formatting and parsing.
+  Cost docs per operation; docs/collections.md holds the sorted table.
 - Complete remaining callable/value contexts and full Value interchange, plus
   repeated-eval compilation reuse. Imported function retention is now covered.
   Preserve Value, return-contract,
