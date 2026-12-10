@@ -172,7 +172,8 @@ fn main() {
 
 func TestGenericAnonymousUndefinedCaptureAndCleanup(t *testing.T) {
 	source := `fn main() {
- value:i32:="wrong"
+ wrong:String|i32:="wrong"
+ value:i32:=wrong
  identity:=fn<T>(input:T)->T {
    do {print(value);input} ensure {print("cleanup")}
  }
