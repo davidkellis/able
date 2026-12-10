@@ -187,7 +187,9 @@ func emitDiagnostics(diags []interpreter.ModuleDiagnostic) {
 	}
 }
 
-func evaluateTestModules(interp *interpreter.Interpreter, modules []*driver.Module) (bool, int) {
+// setTestNodeOrigins records which file each node came from, for runtime
+// diagnostics, across every module about to be evaluated.
+func setTestNodeOrigins(interp *interpreter.Interpreter, modules []*driver.Module) {
 	origins := make(map[ast.Node]string)
 	for _, mod := range modules {
 		if mod == nil || len(mod.NodeOrigins) == 0 {
@@ -203,6 +205,9 @@ func evaluateTestModules(interp *interpreter.Interpreter, modules []*driver.Modu
 	if len(origins) > 0 {
 		interp.SetNodeOrigins(origins)
 	}
+}
+
+func evaluateTestModules(interp *interpreter.Interpreter, modules []*driver.Module) (bool, int) {
 	for _, mod := range modules {
 		if mod == nil || mod.AST == nil {
 			continue

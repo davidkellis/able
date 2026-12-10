@@ -58,7 +58,9 @@ func runTest(args []string, execMode interpreterMode) int {
 		defer interp.UseCheckedProgram(checked.program, checked.result)()
 	}
 
-	if ok, code := evaluateTestModules(interp, loadResult.modules); !ok {
+	setTestNodeOrigins(interp, loadResult.modules)
+	libraryModules, testModules := partitionTestModules(loadResult.modules)
+	if ok, code := evaluateTestModules(interp, libraryModules); !ok {
 		return code
 	}
 
@@ -66,6 +68,9 @@ func runTest(args []string, execMode interpreterMode) int {
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "able test: %v\n", err)
 		return 2
+	}
+	if ok, code := evaluateAuditedTestModules(interp, cliModule, testModules); !ok {
+		return code
 	}
 
 	discoveryRequest, err := buildDiscoveryRequest(interp, cliModule, config)
