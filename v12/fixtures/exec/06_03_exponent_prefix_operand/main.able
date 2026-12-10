@@ -1,0 +1,13 @@
+## The exponent of `^` may begin with a prefix operator (spec 6.3.1): `^`
+## binds tighter than unary `-` on its left, so `-x ^ 2` is `-(x ^ 2)`, and
+## its right operand is `-1` in `2.0 ^ -1`.
+fn main() {
+  print(2.0 ^ -1)
+  print(2 ^ 3 ^ 2)
+  x := 3
+  print(-x ^ 2)
+  print(2.0 ^ -2 * 3.0)
+  print(10 - 2 ^ 2)
+  print(4.0 ^ -x)
+  print(2 ^ -(-3))
+}

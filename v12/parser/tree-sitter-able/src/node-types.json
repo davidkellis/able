@@ -793,11 +793,11 @@
       "required": true,
       "types": [
         {
-          "type": "exponent_expression",
+          "type": "postfix_expression",
           "named": true
         },
         {
-          "type": "postfix_expression",
+          "type": "unary_expression",
           "named": true
         }
       ]

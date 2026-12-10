@@ -355,7 +355,9 @@ module.exports = {
         $.postfix_expression,
         choice("^", lineOp("^")),
         optional($._line_breaks),
-        $.exponent_expression,
+        // The exponent may start with a prefix operator: `2 ^ -1` is
+        // `2 ^ (-1)`, while `-x ^ 2` stays `-(x ^ 2)`.
+        $.unary_expression,
       ),
     ),
     $.postfix_expression,

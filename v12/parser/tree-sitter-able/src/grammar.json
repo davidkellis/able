@@ -5109,7 +5109,7 @@
               },
               {
                 "type": "SYMBOL",
-                "name": "exponent_expression"
+                "name": "unary_expression"
               }
             ]
           }

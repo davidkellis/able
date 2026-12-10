@@ -227,3 +227,46 @@ h := { v: i32 | String, k: (i32 -> i32) => v }
                                                                                         (postfix_expression
                                                                                           (primary_expression
                                                                                             (identifier)))))))))))))))))))))))))))))))))))))))))))))))
+
+==================
+Exponent with prefix operand
+==================
+
+a := 2 ^ -1
+
+---
+
+(source_file
+  (expression_statement
+    (low_precedence_pipe_expression
+      (assignment_expression
+        (assignment_target
+          (pattern_base
+            (identifier)))
+        (assignment_operator)
+        (assignment_expression
+          (pipe_expression
+            (matchable_expression
+              (pipe_operand_base
+                (range_expression
+                  (logical_or_expression
+                    (logical_and_expression
+                      (bitwise_or_expression
+                        (bitwise_xor_expression
+                          (bitwise_and_expression
+                            (equality_expression
+                              (comparison_expression
+                                (shift_expression
+                                  (additive_expression
+                                    (multiplicative_expression
+                                      (unary_expression
+                                        (exponent_expression
+                                          (postfix_expression
+                                            (primary_expression
+                                              (number_literal)))
+                                          (unary_expression
+                                            (unary_expression
+                                              (exponent_expression
+                                                (postfix_expression
+                                                  (primary_expression
+                                                    (number_literal)))))))))))))))))))))))))))
