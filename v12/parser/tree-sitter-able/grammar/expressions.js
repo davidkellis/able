@@ -381,6 +381,9 @@ module.exports = {
         // A trailing lambda completes its call, which may be chained further:
         // `xs.map { x => x * 2 }.filter { x => x > 2 }`.
         $.lambda_expression,
+        // `p.def { ... }` passes the block's source to `p.def` (spec 6.10).
+        // Any other reading of a following block wins.
+        prec.dynamic(-1, alias($.block, $.source_block)),
       )),
       optional($.using_clause),
     ),
@@ -598,7 +601,9 @@ module.exports = {
   // starts the lambda's return type; a function-typed parameter is written
   // `f: (i32 -> i32)`.
   lambda_parameter: $ => seq(
-    field("name", $.identifier),
+    // `_` names an ignored parameter; listing it keeps `{ _ => ... }` a
+    // lambda where a block could also start (a trailing `p.def { ... }`).
+    field("name", choice($.identifier, alias("_", $.identifier))),
     optional(seq(":", field("type", alias($.lambda_parameter_type, $.type_union)))),
   ),
 

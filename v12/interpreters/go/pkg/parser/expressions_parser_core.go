@@ -442,6 +442,13 @@ func (ctx *parseContext) parsePostfixExpression(node *sitter.Node) (ast.Expressi
 			if err := ctx.attachUsingClause(lastCall, suffix); err != nil {
 				return nil, err
 			}
+		case "source_block":
+			callExpr, err := dynamicDefinitionBlockCall(prev, suffix, source)
+			if err != nil {
+				return nil, err
+			}
+			result = callExpr
+			lastCall = callExpr
 		case "lambda_expression":
 			lambdaExpr, err := ctx.parseLambdaExpression(suffix)
 			if err != nil {

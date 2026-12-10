@@ -2591,6 +2591,10 @@
           "named": true
         },
         {
+          "type": "source_block",
+          "named": true
+        },
+        {
           "type": "type_arguments",
           "named": true
         },
@@ -2892,6 +2896,21 @@
       "types": [
         {
           "type": "additive_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "source_block",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "statement",
           "named": true
         }
       ]

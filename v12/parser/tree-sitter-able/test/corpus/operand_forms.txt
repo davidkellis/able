@@ -581,3 +581,75 @@ while i < 3 { i = i + 1 }
                                               (postfix_expression
                                                 (primary_expression
                                                   (number_literal))))))))))))))))))))))))))
+
+==================
+Dynamic definition block
+==================
+
+p.def {
+  fn f() -> i32 { 1 }
+}
+
+---
+
+(source_file
+  (expression_statement
+    (low_precedence_pipe_expression
+      (assignment_expression
+        (pipe_expression
+          (matchable_expression
+            (pipe_operand_base
+              (range_expression
+                (logical_or_expression
+                  (logical_and_expression
+                    (bitwise_or_expression
+                      (bitwise_xor_expression
+                        (bitwise_and_expression
+                          (equality_expression
+                            (comparison_expression
+                              (shift_expression
+                                (additive_expression
+                                  (multiplicative_expression
+                                    (unary_expression
+                                      (exponent_expression
+                                        (postfix_expression
+                                          (primary_expression
+                                            (identifier))
+                                          (member_access
+                                            (identifier))
+                                          (source_block
+                                            (function_definition
+                                              (identifier)
+                                              (parameter_list)
+                                              (return_type
+                                                (type_union
+                                                  (type_arrow
+                                                    (type_suffix
+                                                      (type_prefix
+                                                        (type_atom
+                                                          (type_identifier
+                                                            (qualified_identifier
+                                                              (identifier)))))))))
+                                              (block
+                                                (expression_statement
+                                                  (low_precedence_pipe_expression
+                                                    (assignment_expression
+                                                      (pipe_expression
+                                                        (matchable_expression
+                                                          (pipe_operand_base
+                                                            (range_expression
+                                                              (logical_or_expression
+                                                                (logical_and_expression
+                                                                  (bitwise_or_expression
+                                                                    (bitwise_xor_expression
+                                                                      (bitwise_and_expression
+                                                                        (equality_expression
+                                                                          (comparison_expression
+                                                                            (shift_expression
+                                                                              (additive_expression
+                                                                                (multiplicative_expression
+                                                                                  (unary_expression
+                                                                                    (exponent_expression
+                                                                                      (postfix_expression
+                                                                                        (primary_expression
+                                                                                          (number_literal))))))))))))))))))))))))))))))))))))))))))))))
