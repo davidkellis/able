@@ -250,38 +250,42 @@ func ordinaryInterfaceWhere(where []*ast.WhereClauseConstraint, generics []*ast.
 // Extend B`). Names resolve in the interface's scope; the evidence is the
 // caller's, where C was chosen (Enumerable lives in able.core.iteration, which
 // cannot see `impl Default for Vector T`), falling back to the interface's.
-func checkConstructorWhere(method ifaceMethod, bound map[string]valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, caller ...typeScope) error {
+// It returns the implementations only the caller's scope proved: the default
+// body receives the implementation chosen at its call (§10.3.4).
+func checkConstructorWhere(method ifaceMethod, bound map[string]valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, caller ...typeScope) ([]*ifaceLayout, error) {
 	if method.sig == nil {
-		return nil
+		return nil, nil
 	}
+	var chosen []*ifaceLayout
 	for _, clause := range method.sig.WhereClause {
 		if clause == nil || !receiverWhereTarget(clause.TypeParam, method.owner, method.sig.GenericParams) {
 			continue
 		}
 		value, err := resolveTypeEnv(clause.TypeParam, structs, ifaces, bound)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		for _, constraint := range clause.Constraints {
 			class, err := constraintClass(constraint, structs, ifaces, bound)
 			if err != nil {
-				return err
+				return nil, err
 			}
 			if _, err := bindConstraintDictionaries(value, []string{class}, structs, ifaces); err != nil {
 				if len(caller) == 0 {
-					return err
+					return nil, err
 				}
 				inner := currentTypes()
 				caller[0].activate()
-				_, callerErr := bindConstraintDictionaries(value, []string{class}, structs, ifaces)
+				proven, callerErr := bindConstraintDictionaries(value, []string{class}, structs, ifaces)
 				inner.activate()
 				if callerErr != nil {
-					return err
+					return nil, err
 				}
+				chosen = append(chosen, proven.dictionaries[len(value.dictionaries):]...)
 			}
 		}
 	}
-	return nil
+	return chosen, nil
 }
 
 func constructorObligations(where []*ast.WhereClauseConstraint, parameters []*ast.GenericParameter, owner *ifaceLayout, ambient map[string]valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) (map[string]bool, error) {

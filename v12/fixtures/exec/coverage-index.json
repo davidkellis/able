@@ -649,5 +649,6 @@
   {"id": "exec/14_03_stdlib_map_equality","spec_sections": ["14.1.5"],"status": "seeded","focus": "Stdlib maps compare by keys and values in any order with == and != and work as HashMap keys"},
   {"id": "exec/14_03_generic_constructor_key_evidence","spec_sections": ["14.1.5","10.2.5"],"status": "seeded","focus": "A map key built by a generic constructor carrying extra where-clause evidence matches the Eq/Hash implementations bound for the key type"},
   {"id": "exec/06_03_cast_argument_interface_call","spec_sections": ["6.3.5","10.3"],"status": "seeded","focus": "Cast results passed through interface method calls are copied; later integer arithmetic cannot change a caller's local"},
+  {"id": "exec/14_03_user_collection_enumerable","spec_sections": ["10.3.5","14.1.2"],"status": "seeded","focus": "Enumerable default bodies on user collections from the entry package and another user package receive the Default/Extend implementations chosen at the implementing site, including map to a new element type"},
   {"id": "exec/13_61_dynamic_array_field_structs","spec_sections": ["6.10","13.4"],"status": "seeded","focus": "Structs with array fields and stdlib collections cross between compiled and dynamically defined packages in both directions, preserving aliases"}
 ]

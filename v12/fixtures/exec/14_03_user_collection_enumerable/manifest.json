@@ -1,0 +1,14 @@
+{
+  "description": "Enumerable's default map, filter and filter_map on user collections declared in the entry package and in another user package: each body receives the Default and Extend implementations chosen where the collection implements Enumerable, including for a new element type",
+  "expect": {
+    "stdout": [
+      "[#1, #2, #3, #4]",
+      "[2, 4]",
+      "[30, 40]",
+      "[40, 50, 60]",
+      "2",
+      "[five]"
+    ],
+    "exit": 0
+  }
+}

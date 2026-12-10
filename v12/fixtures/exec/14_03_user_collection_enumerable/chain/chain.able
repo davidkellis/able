@@ -1,0 +1,47 @@
+import able.core.interfaces.{Default, Extend}
+import able.core.iteration.{Iterable, Iterator, IteratorEnd, Enumerable}
+
+struct Node T { value: T, next: ?Node T }
+struct Chain T { head: ?Node T, count: i32 }
+struct ChainIterator T { current: ?Node T }
+
+fn empty_node<T>() -> ?Node T { nil }
+
+methods Chain T {
+  fn new() -> Chain T { Chain { head: empty_node(), count: 0 } }
+  fn prepend(self: Self, value: T) -> Chain T {
+    Chain { head: Node { value, next: self.head }, count: self.count + 1 }
+  }
+}
+
+impl Default for Chain T {
+  fn default() -> Chain T { Chain.new() }
+}
+
+impl Extend T for Chain T {
+  fn extend(self: Self, value: T) -> Self { self.prepend(value) }
+}
+
+impl Iterator T for ChainIterator T {
+  fn next(self: Self) -> T | IteratorEnd {
+    self.current match {
+      case nil => IteratorEnd {},
+      case node => {
+        self.current = node.next
+        node.value
+      }
+    }
+  }
+}
+
+impl Iterable T for Chain T {
+  fn iterator(self: Self) -> (Iterator T) { ChainIterator { current: self.head } }
+}
+
+impl Enumerable A for Chain {}
+
+fn chain_of(values: Array i32) -> Chain i32 {
+  out: Chain i32 := Chain.new()
+  for v in values { out = out.prepend(v) }
+  out
+}

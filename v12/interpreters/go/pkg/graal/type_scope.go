@@ -36,12 +36,20 @@ func emptyTypes() typeScope {
 }
 
 func enterFunctionTypes(fn *fnSig) func() {
-	previous := currentTypes()
+	previous, evidence := currentTypes(), bodyEvidence
 	if fn.home != nil {
 		fn.home.types.activate()
 	}
-	return previous.activate
+	bodyEvidence = fn.whereEvidence
+	return func() {
+		previous.activate()
+		bodyEvidence = evidence
+	}
 }
+
+// bodyEvidence holds the implementations the function being compiled received
+// for its where clauses from the implementing package's scope.
+var bodyEvidence []*ifaceLayout
 
 func registerUnion(name string, layout *unionLayout) {
 	compileUnions[name] = layout

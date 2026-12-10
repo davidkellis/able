@@ -10,6 +10,9 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 	} else {
 		layout = g.namedStruct(typeName)
 	}
+	if typeErr == nil {
+		typ, layout = g.constructorStaticTarget(typeName, typ, layout)
+	}
 	if layout == nil {
 		return nil, false, nil
 	}
@@ -39,4 +42,22 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 		return nil, false, nil
 	}
 	return selected, true, nil
+}
+
+// constructorStaticTarget applies the implementing type constructor of an
+// interface default body. In `interface Enumerable A for C _`, `C` names the
+// constructor, not Self: `acc: C B := C.default()` calls the implementation
+// for the expected `C B`, which differs from Self (`C A`) when B is not A.
+func (g *gen) constructorStaticTarget(typeName string, typ valType, layout *structLayout) (valType, *structLayout) {
+	if g.fn == nil || g.fn.defaultIface == nil || !g.hinted || layout == nil || layout.template == nil {
+		return typ, layout
+	}
+	if name, arity := interfaceConstructor(g.fn.defaultIface); name != typeName || arity == 0 {
+		return typ, layout
+	}
+	expected := implementationLayout(g.hint, g.structs)
+	if expected == nil || expected == layout || expected.template != layout.template {
+		return typ, layout
+	}
+	return g.hint, expected
 }

@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -62,7 +63,7 @@ func implementationVisible(iface *ifaceLayout) bool {
 	if structBoundCheck > 0 {
 		return true
 	}
-	if activeGlobals == impl.site {
+	if activeGlobals == impl.site || slices.Contains(bodyEvidence, iface) {
 		return true
 	}
 	if impl.private || activeGlobals == nil || activeGlobals.home == nil || impl.site == nil || impl.site.home == nil {

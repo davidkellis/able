@@ -24,6 +24,9 @@ type ifaceMethod struct {
 	static          bool
 	staticOnly      bool
 	specialization  string
+	// callerEvidence lists implementations that satisfy the method's where
+	// clauses only in the implementing package; its default body may use them.
+	callerEvidence []*ifaceLayout
 }
 
 type genericImpl struct {
@@ -459,11 +462,10 @@ func implMethodSig(filename string, structs map[string]*structLayout, ifaces map
 		self = target
 	}
 	self = bindSelfConstructor(method.owner, self)
-	if method.sig != nil && fn.Body == method.sig.DefaultImpl {
-		var leave func()
-		structs, ifaces, leave = enterInterfaceTypes(method.owner, structs, ifaces)
-		defer leave()
-	}
+	// Check signatures from the implementation's scope: concreteInterfaceMethod
+	// enters the interface's own types itself and falls back to this scope for
+	// where-clause obligations only the implementing package can prove, as a
+	// default body's `where C A: Default` on a collection declared beside its impl.
 	concrete, err := concreteInterfaceMethod(method, self, structs, ifaces, subst)
 	if err != nil {
 		return nil, err
@@ -497,6 +499,11 @@ func implMethodSig(filename string, structs map[string]*structLayout, ifaces map
 		if err != nil {
 			return nil, err
 		}
+	}
+	if method.sig != nil && fn.Body == method.sig.DefaultImpl {
+		var leave func()
+		structs, ifaces, leave = enterInterfaceTypes(method.owner, structs, ifaces)
+		defer leave()
 	}
 	var params []valType
 	if offset != 0 {
@@ -542,6 +549,12 @@ func implMethodSig(filename string, structs map[string]*structLayout, ifaces map
 		fn:     fn,
 		self:   self,
 		subst:  subst,
+		whereEvidence: func() []*ifaceLayout {
+			if method.sig != nil && fn.Body == method.sig.DefaultImpl {
+				return concrete.callerEvidence
+			}
+			return nil
+		}(),
 		defaultIface: func() *ifaceLayout {
 			if method.sig != nil && fn.Body == method.sig.DefaultImpl {
 				return iface

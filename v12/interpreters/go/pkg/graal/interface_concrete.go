@@ -22,10 +22,12 @@ func concreteInterfaceMethod(method ifaceMethod, self valType, structs map[strin
 			}
 		}
 	}
-	if err := checkConstructorWhere(method, bound, structs, ifaces, caller); err != nil {
+	chosen, err := checkConstructorWhere(method, bound, structs, ifaces, caller)
+	if err != nil {
 		return ifaceMethod{}, err
 	}
 	concrete := method
+	concrete.callerEvidence = chosen
 	concrete.params = nil
 	offset := 1
 	if method.static {

@@ -49,6 +49,7 @@ type fnSig struct {
 	spawnDynamic        *dynamicSpawnPlan
 	nativeNonSuspending bool
 	defaultIface        *ifaceLayout
+	whereEvidence       []*ifaceLayout
 	namedMethod         *boundMethod
 	overloads           []*fnSig
 	dynImports          map[string]dynBinding
