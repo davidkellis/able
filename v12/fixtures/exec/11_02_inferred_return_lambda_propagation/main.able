@@ -1,0 +1,74 @@
+import able.collections.array
+
+## Spec 11.2.2: a lambda with no declared return type and no expected function
+## type infers its return type with the failures its `!` operands propagate.
+## A `!` in a nested lambda returns from that lambda only. An expected function
+## type fixes the lambda's return type instead.
+
+struct Oops { code: i32 }
+impl Error for Oops {
+  fn message(self: Self) -> String { `oops ${self.code}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn check(n: i32) -> !i32 {
+  if n < 0 { return Oops { code: n } }
+  n * 2
+}
+
+fn apply_option(f: i32 -> ?i32, n: i32) -> ?i32 { f(n) }
+fn apply_result(f: i32 -> !i32, n: i32) -> !i32 { f(n) }
+
+fn show(label: String, result: ?!i32) -> void {
+  result match {
+    case nil => print(`${label}: nil`),
+    case e: Error => print(`${label}: error ${e.message()}`),
+    case n: i32 => print(`${label}: ${n}`)
+  }
+}
+
+## The inner lambda's nil stays inside it: the outer `!` sees only xs.get(0).
+fn nested(xs: Array i32) {
+  inner := fn(i: i32) { xs.get(i)! * 10 }
+  missing := inner(9) == nil
+  first := xs.get(0)!
+  if missing { first } else { -1 }
+}
+
+fn main() -> void {
+  pick := fn(xs: Array i32) { xs.get(0)! + 1 }
+  print(pick([4]))
+  print(pick([]) == nil)
+
+  checked := fn(n: i32) { check(n)! + 1 }
+  show("checked 5", checked(5))
+  show("checked -3", checked(-3))
+
+  mixed := fn(xs: Array i32, n: i32) {
+    if n == 0 { return 100 }
+    a := xs.get(0)!
+    b := check(n)!
+    a + b
+  }
+  show("mixed zero", mixed([], 0))
+  show("mixed empty", mixed([], 2))
+  show("mixed negative", mixed([1], -2))
+  show("mixed", mixed([1], 2))
+
+  show("nested", nested([7]))
+  show("nested empty", nested([]))
+
+  items := [3, 5]
+  show("expected option", apply_option(fn(i: i32) { items.get(i)! * 2 }, 1))
+  show("expected option missing", apply_option(fn(i: i32) { items.get(i)! * 2 }, 4))
+  show("expected result", apply_result(fn(n: i32) { check(n)! + 1 }, 4))
+  show("expected result error", apply_result(fn(n: i32) { check(n)! + 1 }, -6))
+
+  outer := fn(xs: Array i32) {
+    inner := fn(i: i32) { xs.get(i)! }
+    total := (inner(0) or { 0 }) + (inner(1) or { 50 })
+    total + xs.get(0)!
+  }
+  show("outer", outer([2]))
+  show("outer empty", outer([]))
+}

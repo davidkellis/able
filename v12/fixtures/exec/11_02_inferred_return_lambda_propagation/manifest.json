@@ -1,0 +1,24 @@
+{
+  "description": "lambdas without a declared or expected return type return what ! propagates; a nested lambda keeps its own failures; an expected function type fixes the return type",
+  "expect": {
+    "stdout": [
+      "5",
+      "true",
+      "checked 5: 11",
+      "checked -3: error oops -3",
+      "mixed zero: 100",
+      "mixed empty: nil",
+      "mixed negative: error oops -2",
+      "mixed: 5",
+      "nested: 7",
+      "nested empty: nil",
+      "expected option: 10",
+      "expected option missing: nil",
+      "expected result: 9",
+      "expected result error: error oops -6",
+      "outer: 54",
+      "outer empty: nil"
+    ],
+    "exit": 0
+  }
+}

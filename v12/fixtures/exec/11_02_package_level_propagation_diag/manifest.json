@@ -1,0 +1,8 @@
+{
+  "description": "typechecker rejects ! in a package-level binding; or-handling and ! inside a lambda are fine",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/11_02_package_level_propagation_diag/main.able:9:6 typechecker: `!` at package level has no enclosing function to receive the failure; handle it with or, else or match"
+    ]
+  }
+}

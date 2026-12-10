@@ -1,10 +1,24 @@
 {
-  "description": "a function without a declared return type propagates ?T with ! and ends in a !void call",
+  "description": "functions without a declared return type return what ! propagates: nil from ?T, the Error from !T, alongside explicit returns and the tail",
   "expect": {
     "stdout": [
+      "got able",
+      "true",
+      "first: nil",
+      "bump 2: void",
       "7",
+      "bump 9: nil",
+      "true",
       "7",
-      "3"
+      "3",
+      "twice 7",
+      "twice error oops -4",
+      "zero: zero",
+      "empty: nil",
+      "negative: error oops -1",
+      "word: w 10",
+      "plain 1",
+      "plain no"
     ],
     "exit": 0
   }

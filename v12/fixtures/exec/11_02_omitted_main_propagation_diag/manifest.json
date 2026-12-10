@@ -1,0 +1,9 @@
+{
+  "description": "typechecker rejects ! on an optional or result in a main without a declared return type",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/11_02_omitted_main_propagation_diag/main.able:12:8 typechecker: enclosing return type void must accept propagated nil",
+      "typechecker: v12/fixtures/exec/11_02_omitted_main_propagation_diag/main.able:13:8 typechecker: enclosing return type void must accept propagated Error"
+    ]
+  }
+}

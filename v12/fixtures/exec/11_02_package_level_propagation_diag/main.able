@@ -1,0 +1,15 @@
+package exec_11_02_package_level_propagation_diag
+
+## Typechecker (spec 11.2.2): `!` outside every function and lambda body has
+## no function to receive the failure, so it is a compile-time error.
+
+import able.collections.array
+
+xs := [1, 2]
+x := xs.get(5)!
+y := xs.get(5) or { 0 }
+read := fn(i: i32) { xs.get(i)! }
+
+fn main() -> void {
+  print(y)
+}

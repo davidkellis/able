@@ -1,0 +1,16 @@
+package exec_11_02_omitted_main_propagation_diag
+
+## Typechecker (spec 11.2.2, 15.2): an omitted main return type means void, not
+## an inferred one, so main cannot propagate nil or an Error with `!`.
+
+import able.collections.array
+
+fn check(n: i32) -> !i32 { n }
+
+fn main() {
+  xs := [1, 2]
+  a := xs.get(5)!
+  b := check(3)!
+  c := xs.get(0) or { 0 }
+  print(a + b + c)
+}

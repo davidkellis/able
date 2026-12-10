@@ -1,17 +1,102 @@
 import able.collections.array
 
-## No declared return type: `?T` propagated with `!`, ending in a `!void` call.
+## Spec 11.2.2: without a declared return type, a function's inferred return
+## type includes the failure members of every `!` operand. Each failure is
+## returned as is: nil stays nil, an Error stays that Error.
+
+struct Oops { code: i32 }
+impl Error for Oops {
+  fn message(self: Self) -> String { `oops ${self.code}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn check(n: i32) -> !i32 {
+  if n < 0 { return Oops { code: n } }
+  n * 2
+}
+
+## ?String
+fn first_word(words: Array String) {
+  w := words.get(0)!
+  `got ${w}`
+}
+
+## ?!void: nil from either get, otherwise the result of set.
 fn bump(values: Array f64, scale: Array f64, at: i32) {
   total := values.get(at)! * scale.get(at)! + 1.0
   values.set(0, total)
 }
 
+## !i32
+fn twice(n: i32) {
+  v := check(n)!
+  v + 1
+}
+
+## ?!String: an explicit return, the tail, nil and Error.
+fn classify(words: Array String, n: i32) {
+  if n == 0 { return "zero" }
+  w := words.get(0)!
+  v := check(n)!
+  `${w} ${v}`
+}
+
+## i32 | String: `!` on a value with no failure member adds nothing.
+fn plain(flag: bool) {
+  ok := flag!
+  if ok { 1 } else { "no" }
+}
+
+fn describe(label: String, result: ?!String) -> void {
+  result match {
+    case nil => print(`${label}: nil`),
+    case e: Error => print(`${label}: error ${e.message()}`),
+    case s: String => print(`${label}: ${s}`)
+  }
+}
+
+fn completion(label: String, result: ?!void) -> void {
+  result match {
+    case nil => print(`${label}: nil`),
+    case e: Error => print(`${label}: error ${e.message()}`),
+    case void => print(`${label}: void`)
+  }
+}
+
 fn main() -> void {
+  print(first_word(["able", "baker"]))
+  print(first_word([]) == nil)
+  describe("first", first_word([]))
+
   values := [1.0, 2.0, 3.0]
   scale := [1.0, 1.0, 2.0]
-  bump(values, scale, 2)
+  completion("bump 2", bump(values, scale, 2))
   print(values.get(0) or { 0.0 })
-  bump(values, scale, 9)
+  completion("bump 9", bump(values, scale, 9))
+  print(bump(values, scale, 9) == nil)
   print(values.get(0) or { 0.0 })
   print(values.len())
+
+  twice(3) match {
+    case e: Error => print(`twice error ${e.message()}`),
+    case v: i32 => print(`twice ${v}`)
+  }
+  twice(-4) match {
+    case e: Error => print(`twice error ${e.message()}`),
+    case v: i32 => print(`twice ${v}`)
+  }
+
+  describe("zero", classify([], 0))
+  describe("empty", classify([], 5))
+  describe("negative", classify(["w"], -1))
+  describe("word", classify(["w"], 5))
+
+  plain(true) match {
+    case n: i32 => print(`plain ${n}`),
+    case s: String => print(`plain ${s}`)
+  }
+  plain(false) match {
+    case n: i32 => print(`plain ${n}`),
+    case s: String => print(`plain ${s}`)
+  }
 }
