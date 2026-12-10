@@ -1,0 +1,7 @@
+{
+  "description": "Closures and spawned tasks keep the bindings of the match clause that created them across repeated calls and loop iterations",
+  "expect": {
+    "stdout": ["10", "20", "100", "101", "102"],
+    "exit": 0
+  }
+}
