@@ -1,0 +1,42 @@
+package exec_08_01_singleton_pattern_with_constructing_body
+
+## A clause pattern naming a singleton struct matches only that singleton,
+## whatever its body does (spec 8.1.2): `case Leaf` must not bind a Node.
+union Tree T = Leaf | Node T
+struct Leaf
+struct Node T { left: Tree T, value: T, right: Tree T }
+
+fn insert<T: Ord>(t: Tree T, v: T) -> Tree T {
+  t match {
+    case Leaf => Node { left: Leaf, value: v, right: Leaf },
+    case n: Node T => if v < n.value {
+      Node { left: insert(n.left, v), value: n.value, right: n.right }
+    } else {
+      Node { left: n.left, value: n.value, right: insert(n.right, v) }
+    }
+  }
+}
+
+fn walk<T>(t: Tree T, out: Array T) -> void {
+  t match {
+    case Leaf => void,
+    case n: Node T => { walk(n.left, out); out.push(n.value); walk(n.right, out) }
+  }
+}
+
+fn kind(t: Tree i32, v: i32) -> String {
+  t match {
+    case Leaf => { made := Node { left: Leaf, value: v, right: Leaf }; `leaf ${made.value}` },
+    case _: Node i32 => "node"
+  }
+}
+
+fn main() {
+  t: Tree i32 := Leaf
+  for v in [5, 3, 8, 1, 4] { t = insert(t, v) }
+  out: Array i32 := []
+  walk(t, out)
+  print(out)
+  print(kind(t, 9))
+  print(kind(Leaf, 9))
+}
