@@ -1,0 +1,23 @@
+package exec_08_22_range_typed_fields
+
+## Semantics: a range value (`a..b`, `a...b`, spec 8.2.5) can be stored in a
+## struct field and passed to a parameter declared `Range i32`, and iterates
+## from there like the literal.
+
+struct Span { r: Range i32, name: String }
+
+fn total(r: Range i32) -> i32 {
+  t := 0
+  for i in r { t = t + i }
+  t
+}
+
+fn main() -> void {
+  s := Span { r: 1..4, name: "s" }
+  print(total(s.r))
+  t := Span { r: 10...12, name: "t" }
+  print(total(t.r))
+  spans := [Span { r: 1..2, name: "a" }, Span { r: 3..3, name: "b" }]
+  for sp in spans { print(`${sp.name}=${total(sp.r)}`) }
+  for i in t.r { print(i) }
+}

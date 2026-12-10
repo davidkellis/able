@@ -123,7 +123,7 @@ func inferFreeGenerics(fn *ast.FunctionDefinition, bound []string, structs map[s
 
 func knownTypeName(name string, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) bool {
 	switch name {
-	case "IoHandle", "ProcHandle", "bool", "char", "String", "string", "nil", "void", "Self", "Error", "Array", "Future", "Channel", "Mutex", "Grapheme", "Iterator", "IteratorEnd",
+	case "IoHandle", "ProcHandle", "bool", "char", "String", "string", "nil", "void", "Self", "Error", "Array", "Future", "Channel", "Mutex", "Grapheme", "Iterator", "IteratorEnd", "Range",
 		"i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128", "f32", "f64":
 		return true
 	}

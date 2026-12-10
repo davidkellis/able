@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strings"
 
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/parser"
@@ -87,39 +88,119 @@ func unionKeyEquality(key valType, want *ifaceLayout, structs map[string]*struct
 	return evidence, true
 }
 
+// keyHashSource hashes an array key as the kernel's `impl Hash for
+// Array T` does (length, then each element), one loop per nesting level.
+func keyHashSource(depth int) string {
+	if depth == 0 {
+		return "state:=KernelHasher.new();Hash.hash(key,state);state.finish()"
+	}
+	var b strings.Builder
+	b.WriteString("state:=KernelHasher.new();l0:=key\n")
+	for level := 0; level < depth; level++ {
+		fmt.Fprintf(&b, "n%[1]d:=l%[1]d.len();state.write_i32(n%[1]d);i%[1]d:=0\nwhile i%[1]d<n%[1]d {\n", level)
+		if level+1 < depth {
+			fmt.Fprintf(&b, "l%d:=l%d.read_slot(i%d)\n", level+1, level, level)
+		} else {
+			fmt.Fprintf(&b, "Hash.hash(l%d.read_slot(i%d),state)\n", level, level)
+		}
+	}
+	for level := depth - 1; level >= 0; level-- {
+		fmt.Fprintf(&b, "i%d+=1\n}\n", level)
+	}
+	b.WriteString("state.finish()")
+	return b.String()
+}
+
+// keyEqualitySource compares array keys element by element, as the kernel's
+// `impl Eq for Array T` does; leaf compares two innermost elements.
+func keyEqualitySource(depth int, leaf string) string {
+	if depth == 0 {
+		return strings.NewReplacer("$a", "stored", "$b", "query").Replace(leaf)
+	}
+	var b strings.Builder
+	b.WriteString("\na0:=stored;b0:=query\n")
+	for level := 0; level < depth; level++ {
+		fmt.Fprintf(&b, "n%[1]d:=a%[1]d.len()\nif n%[1]d!=b%[1]d.len() { return false }\ni%[1]d:=0\nwhile i%[1]d<n%[1]d {\n", level)
+		if level+1 < depth {
+			fmt.Fprintf(&b, "a%[2]d:=a%[1]d.read_slot(i%[1]d);b%[2]d:=b%[1]d.read_slot(i%[1]d)\n", level, level+1)
+		} else {
+			x, y := fmt.Sprintf("a%[1]d.read_slot(i%[1]d)", level), fmt.Sprintf("b%[1]d.read_slot(i%[1]d)", level)
+			fmt.Fprintf(&b, "if !(%s) { return false }\n", strings.NewReplacer("$a", x, "$b", y).Replace(leaf))
+		}
+	}
+	for level := depth - 1; level >= 0; level-- {
+		fmt.Fprintf(&b, "i%d+=1\n}\n", level)
+	}
+	b.WriteString("true\n")
+	return b.String()
+}
+
+// hashKeyEquality selects how keys of type key compare: an Eq implementation,
+// the union rule over the members' Eq, or none (only hashing is possible).
+func hashKeyEquality(key valType, want *ifaceLayout, structs map[string]*structLayout) (dictionary *ifaceLayout, evidence []*ifaceLayout, structural bool, err error) {
+	dictionary, err = kernelKeyDictionary(key, want, structs)
+	var missing missingKernelKeyInterface
+	if err != nil && errors.As(err, &missing) {
+		if evidence, structural := unionKeyEquality(key, want, structs); structural {
+			return nil, evidence, true, nil
+		}
+	}
+	return dictionary, nil, false, err
+}
+
 func (g *gen) customHashKeyOps(key valType, at ast.Node) (string, error) {
 	if kernelHashScope == nil {
 		return "", g.fail(at, "custom hash keys require the canonical kernel")
 	}
-	key.dictionaries = append([]*ifaceLayout(nil), key.dictionaries...)
-	var structural []*ifaceLayout
-	structuralEq := false
-	for _, name := range []string{"Hash", "Eq"} {
-		want := kernelHashScope.ifaces[name]
-		if want == nil {
-			return "", g.fail(at, "canonical %s interface is unavailable", name)
+	hashIface, eqIface := kernelHashScope.ifaces["Hash"], kernelHashScope.ifaces["Eq"]
+	if hashIface == nil || eqIface == nil {
+		return "", g.fail(at, "canonical Hash and Eq interfaces are unavailable")
+	}
+	// Graal stores arrays natively without the kernel's Array Hash and Eq
+	// (withholdKernelArrayEquality); an array key hashes and compares its
+	// innermost elements through their implementations.
+	element, depth := key, 0
+	for element.kind == kindArray && element.elem != nil {
+		element, depth = *element.elem, depth+1
+	}
+	missingKey := func(err error) (string, error) {
+		var missing missingKernelKeyInterface
+		if errors.As(err, &missing) {
+			return "", err
 		}
-		dictionary, err := kernelKeyDictionary(key, want, g.structs)
-		if err != nil {
-			var missing missingKernelKeyInterface
-			if errors.As(err, &missing) {
-				if name == "Hash" {
-					return "", err
-				}
-				// A union compares by its members (spec 14.1.5); otherwise Eq
-				// is needed only when comparing matching hashes.
-				structural, structuralEq = unionKeyEquality(key, want, g.structs)
-				break
-			}
-			return "", g.fail(at, "hash key %s: %v", typeKey(key), err)
+		return "", g.fail(at, "hash key %s: %v", typeKey(key), err)
+	}
+	hashDictionary, err := kernelKeyDictionary(element, hashIface, g.structs)
+	if err != nil {
+		return missingKey(err)
+	}
+	eqDictionary, memberProofs, structural, err := hashKeyEquality(element, eqIface, g.structs)
+	var missing missingKernelKeyInterface
+	if err != nil && !errors.As(err, &missing) {
+		return missingKey(err)
+	}
+	hasEquality := err == nil
+	leaf := "Eq.eq($a,$b)"
+	if structural {
+		leaf = "$a == $b" // The union rule (spec 14.1.5).
+	}
+	hashSource, equality := keyHashSource(depth), keyEqualitySource(depth, leaf)
+	var evidence []*ifaceLayout
+	if depth > 0 || structural {
+		evidence = append([]*ifaceLayout{hashDictionary}, memberProofs...)
+		if eqDictionary != nil {
+			evidence = append(evidence, eqDictionary)
 		}
-		key.dictionaries = append(key.dictionaries, dictionary)
+	}
+	if depth == 0 {
+		key.dictionaries = append(append([]*ifaceLayout(nil), key.dictionaries...), hashDictionary)
+		if eqDictionary != nil {
+			key.dictionaries = append(key.dictionaries, eqDictionary)
+		}
 	}
 	id := typeKey(key) + dictionarySpecKey(key)
-	equality := "Eq.eq(stored,query)"
-	if structuralEq {
-		id += "$structural"
-		equality = "stored == query"
+	for _, proof := range evidence {
+		id += "$" + implementationIdentity(proof)
 	}
 	if class := kernelHashAdapters[id]; class != "" {
 		return class, nil
@@ -132,10 +213,7 @@ func (g *gen) customHashKeyOps(key valType, at ast.Node) (string, error) {
 		return "", err
 	}
 	defer moduleParser.Close()
-	module, err := moduleParser.ParseModule([]byte(`fn hash_key(key:Key)->u64 {
- state:=KernelHasher.new();Hash.hash(key,state);state.finish()
-}
-fn equal_keys(stored:Key,query:Key)->bool {` + equality + `}`))
+	module, err := moduleParser.ParseModule([]byte("fn hash_key(key:Key)->u64 {\n" + hashSource + "\n}\nfn equal_keys(stored:Key,query:Key)->bool {" + equality + "}"))
 	if err != nil {
 		return "", err
 	}
@@ -147,21 +225,14 @@ fn equal_keys(stored:Key,query:Key)->bool {` + equality + `}`))
 		}
 		params, ret := []valType{key}, integerType(64, true)
 		if index == 1 {
-			found := structuralEq
-			for _, dictionary := range key.dictionaries {
-				found = found || interfaceProvides(dictionary, kernelHashScope.ifaces["Eq"].className)
-			}
-			if !found {
+			if !hasEquality {
 				signatures = append(signatures, nil)
 				continue
 			}
 			params, ret = []valType{key, key}, boolType()
 		}
 		name := fmt.Sprintf("hash_key_%x_%d", digest[:16], index)
-		sig := &fnSig{name: name, jvm: name, fn: definition, params: params, ret: ret, desc: methodDesc(params, ret), subst: map[string]valType{"Key": key}, home: kernelHashScope}
-		if index == 1 && structuralEq {
-			sig.whereEvidence = structural
-		}
+		sig := &fnSig{name: name, jvm: name, fn: definition, params: params, ret: ret, desc: methodDesc(params, ret), subst: map[string]valType{"Key": key}, home: kernelHashScope, whereEvidence: evidence}
 		signatures = append(signatures, sig)
 		blanketPending = append(blanketPending, sig)
 	}
