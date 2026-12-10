@@ -1,0 +1,35 @@
+## A struct declared without a generic parameter list takes its free type
+## names as parameters, in order of first appearance (spec 4.5.2, 7.1.5):
+## `struct Box { value: T }` declares `struct Box T { value: T }`.
+struct Box { value: T }
+struct Pair { left: A, right: B }
+struct Tagged { T, String }
+struct Node { value: T, next: ?Node T }
+struct Labeled where T: Display { item: T }
+
+fn unbox(b: Box T) -> T { b.value }
+fn swap(p: Pair A B) -> Pair B A { Pair { left: p.right, right: p.left } }
+fn count(n: ?Node T) -> i32 {
+  n match {
+    case nil => 0,
+    case node: Node T => 1 + count(node.next)
+  }
+}
+fn show(l: Labeled T) -> String { `<${l.item.to_string()}>` }
+
+fn main() {
+  b := Box { value: "s" }
+  print(b.value)
+  n := Box { value: 41 }
+  print(n.value + 1)
+  explicit := Box String { value: "e" }
+  print(explicit.value)
+  p := swap(Pair { left: 1, right: "r" })
+  print(`${p.left} ${p.right}`)
+  t := Tagged { true, "tag" }
+  print(`${t.0} ${t.1}`)
+  print(unbox(Box { value: 7 }))
+  list := Node { value: 1, next: Node { value: 2, next: Node { value: 3, next: nil } } }
+  print(count(list))
+  print(show(Labeled { item: 5 }))
+}

@@ -201,6 +201,7 @@ func (c *declarationCollector) registerTypeDeclaration(stmt ast.Statement) {
 	switch s := stmt.(type) {
 	case *ast.StructDefinition:
 		if s.ID != nil {
+			c.ensureStructGenericInference(s)
 			params, paramScope := c.convertGenericParams(s.GenericParams)
 			where := c.convertWhereClause(s.WhereClause, paramScope)
 			fields, positional := c.collectStructFields(s, paramScope)
