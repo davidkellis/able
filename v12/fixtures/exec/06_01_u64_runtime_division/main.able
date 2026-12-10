@@ -1,0 +1,27 @@
+package exec_06_01_u64_runtime_division
+
+## Semantics: `//` and `%` on run-time u64 values, including values at or
+## above 2^63, are unsigned Euclidean division (spec 6.3.2); a zero divisor
+## raises DivisionByZeroError and `%=` updates in place.
+
+import able.core.errors.{DivisionByZeroError}
+
+fn divide(a: u64, b: u64) -> String {
+  `${a // b} ${a % b}`
+}
+
+fn main() -> void {
+  big := 18446744073709551615_u64
+  half := 9223372036854775808_u64
+  print(divide(big, 10_u64))
+  print(divide(big, half))
+  print(divide(half + 1_u64, 3_u64))
+  print(divide(7_u64, big))
+  print(divide(half, half - 1_u64))
+  value := big
+  value %= 1000_u64
+  print(value)
+  zero := 0_u64
+  do { print(divide(big, zero)) } rescue { case err: DivisionByZeroError => print(`raised ${err.message()}`) }
+  do { print(`${big % zero}`) } rescue { case _: DivisionByZeroError => print("raised remainder") }
+}

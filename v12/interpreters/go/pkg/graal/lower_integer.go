@@ -284,7 +284,7 @@ func (g *gen) emitIntegerBinary(expr *ast.BinaryExpression, left, right valType)
 	}
 	if typ.kind == kindWide || left.kind == kindWide || right.kind == kindWide ||
 		(expr.Operator == "/%" && !typ.same(longType())) ||
-		(typ.unsigned && typ.bits() == 64 && (expr.Operator == "//" || expr.Operator == "%" || expr.Operator == "^")) {
+		(typ.unsigned && typ.bits() == 64 && expr.Operator == "^") {
 		return g.emitWideBinary(expr, left, right, typ)
 	}
 	if typ.bits() > 64 {
@@ -352,7 +352,11 @@ func (g *gen) emitLoadedInteger(op string, typ valType, at ast.Node) (valType, e
 			return valType{}, g.fail(at, "typed DivMod<%s> is not lowered yet", typ.integerName())
 		}
 		if typ.unsigned && typ.bits() == 64 {
-			return valType{}, g.fail(at, "unsigned 64-bit Euclidean division is not lowered yet")
+			if op == "/%" {
+				return valType{}, g.fail(at, "unsigned 64-bit Euclidean division is not lowered yet")
+			}
+			g.emitUnsignedLongDivision(op)
+			return typ, nil
 		}
 		mode := map[string]int{"//": euclidQuot, "%": euclidRem, "/%": euclidPair}[op]
 		g.emitEuclid(mode, typ)

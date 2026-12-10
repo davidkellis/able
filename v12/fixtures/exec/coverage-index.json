@@ -84,6 +84,7 @@
   {"id": "exec/06_01_compiler_breakpoint","status": "seeded","spec_sections": ["8.3"],"focus": "compiler lowers breakpoint with labeled breaks"},
   {"id": "exec/06_01_compiler_compound_assignment","status": "seeded","spec_sections": ["5.3.1","6.3.2"],"focus": "compiler handles compound assignments with RHS-first evaluation"},
   {"id": "exec/06_01_compiler_compound_assignment_overflow","status": "seeded","spec_sections": ["5.3.1","6.3.2"],"focus": "compiler raises integer overflow errors for compound assignments"},
+  {"id": "exec/06_01_u64_runtime_division","status": "seeded","spec_sections": ["6.3.2"],"focus": "u64 // and % on run-time values above 2^63, zero divisors and %="},
   {"id": "exec/06_01_compiler_division_by_zero","status": "seeded","spec_sections": ["6.3.2"],"focus": "compiler raises DivisionByZeroError for zero division"},
   {"id": "exec/06_01_compiler_division_ops","status": "seeded","spec_sections": ["6.3.2"],"focus": "compiler handles /, //, and % with Euclidean semantics"},
   {"id": "exec/06_01_compiler_divmod","status": "seeded","spec_sections": ["6.3.2"],"focus": "compiler handles /% div-mod struct results"},
