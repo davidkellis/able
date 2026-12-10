@@ -1,0 +1,4 @@
+{
+  "description": "the right operand's type selects among several operator implementations for one type",
+  "expect": { "stdout": ["i32 15", "i64 20", "i32 10", "i64 35"], "exit": 0 }
+}
