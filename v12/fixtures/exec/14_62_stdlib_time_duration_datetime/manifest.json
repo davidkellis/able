@@ -1,0 +1,22 @@
+{
+  "description": "able.time: Duration arithmetic and Go-style display, monotonic Instant across sleep, SystemTime unix conversions, UTC DateTime breakdown, RFC 3339 formatting and parsing with offsets",
+  "expect": {
+    "stdout": [
+      "duration 1.5s 999ns 1.5µs 2.5ms 0s",
+      "clock 1h2m3.5s 2m0s -1m30s",
+      "scale 4.5s 375ms -3",
+      "units 1 1500 1.5 -1 -500000000",
+      "compare true true true",
+      "sleep true true",
+      "wall true",
+      "breakdown 2025 12 10 8 30 0 weekday 3 day 344",
+      "format 1970-01-01T00:00:00Z 1969-12-31T23:59:59.999Z 2000-02-29T00:00:00.25Z",
+      "extremes 0001-01-01T00:00:00Z +10000-01-01T00:00:00Z -0001-12-31T23:59:59Z",
+      "parse 2026-12-10T06:30:00.123456789Z 1970-01-01T00:29:59.5Z 2000-02-29T00:00:00Z",
+      "error: cannot parse \"2001-02-29\" as ISO 8601: day 29 is out of range for 2001-02",
+      "error: cannot parse \"2026-12-10T08:30:00\" as ISO 8601: expected 'Z' or an offset like +02:00 after the time",
+      "roundtrip true 1765355400"
+    ],
+    "exit": 0
+  }
+}

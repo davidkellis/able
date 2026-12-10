@@ -1,0 +1,33 @@
+package exec_14_61_stdlib_math_host_functions
+
+import able.math
+import able.math.{PI, E, INFINITY, NEG_INFINITY, NAN, EPSILON}
+import able.kernel.{__able_f64_bits}
+
+## Semantics: able.math float functions follow IEEE 754 through the host math
+## library; the exactly rounded ones give the same bits on every backend.
+
+fn main() -> void {
+  print(`sqrt ${math.sqrt(2.25)} ${math.is_nan(math.sqrt(-1.0))} ${__able_f64_bits(math.sqrt(-0.0))}`)
+  print(`round ${math.round(2.5)} ${math.round(-2.5)} ${math.round(0.49999999999999994)} ${__able_f64_bits(math.round(-0.25))}`)
+  print(`floor_ceil_trunc ${math.floor(-1.5)} ${math.ceil(-1.5)} ${math.trunc(-1.7)} ${math.fract(2.75)}`)
+  print(`abs ${math.abs(-3.5)} ${__able_f64_bits(math.abs(-0.0))}`)
+  print(`min_max ${math.is_nan(math.min(1.0, NAN))} ${__able_f64_bits(math.min(0.0, -0.0))} ${math.max(2.0, 3.0)}`)
+  print(`sign ${math.copysign(3.0, -0.0)} ${math.signum(-7.0)} ${math.signum(0.5)}`)
+  print(`fma ${math.fma(2.0, 3.0, 1.0)} ${math.fma(1.0 + EPSILON, 1.0 + EPSILON, -1.0 - 2.0 * EPSILON) == EPSILON * EPSILON}`)
+  print(`pow ${math.pow(2.0, 10)} ${math.pow(4.0, -0.5)} ${math.powi(1.5, 3)} ${math.pow(0.0, -1.0) == INFINITY}`)
+  print(`roots ${math.cbrt(-27.0)} ${math.hypot(-3.0, 4.0)} ${math.hypot(INFINITY, NAN) == INFINITY}`)
+  print(`logs ${math.ln(1.0)} ${math.log2(1024.0)} ${math.log2(0.125)} ${math.ln(0.0) == NEG_INFINITY} ${math.is_nan(math.ln(-1.0))}`)
+  print(`exp ${math.exp(0.0)} ${math.exp2(-2.0)} ${math.approx_eq(math.exp(1.0), E, 1e-15)}`)
+  print(`trig ${math.sin(0.0)} ${math.cos(0.0)} ${math.asin(1.0) * 2.0 == PI} ${math.atan2(0.0, -1.0) == PI} ${math.approx_eq(math.tan(PI / 4.0), 1.0, 1e-15)}`)
+  print(`hyperbolic ${math.sinh(0.0)} ${math.cosh(0.0)} ${math.tanh(1000.0)}`)
+  print(`domain ${math.is_nan(math.asin(2.0))} ${math.is_finite(INFINITY)} ${math.is_infinite(NEG_INFINITY)}`)
+  print(`integers ${math.isqrt(99)} ${math.isqrt(9223372036854775807)} ${math.gcd(0, 0)} ${math.gcd(-54, 24)} ${math.lcm(-4, 6)}`)
+  isqrt_negative := (do {
+    math.isqrt(-1)
+    "ok"
+  } rescue {
+    case _: math.MathDomainError => "domain error"
+  })
+  print(`isqrt_negative ${isqrt_negative}`)
+}

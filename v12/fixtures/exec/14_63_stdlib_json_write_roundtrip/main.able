@@ -1,0 +1,60 @@
+package exec_14_63_stdlib_json_write_roundtrip
+
+import able.json.*
+
+## Semantics: able.json writes compact and indented JSON with escaping and
+## shortest round-trip floats, keeps i64 integers exact, and round-trips.
+
+fn text_of(result: JsonError | String) -> String {
+  result match {
+    case error: JsonError => `error: ${error.message}`,
+    case text: String => text
+  }
+}
+
+fn entry(key: String, value: JsonValue) -> JsonObjectEntry {
+  JsonObjectEntry { key, entry_value: value }
+}
+
+fn main() -> void {
+  doc := JsonObject { object_entries: [
+    entry("big", JsonInteger { integer_value: 9007199254740993 }),
+    entry("list", JsonArray { array_values: [JsonBool { bool_value: true }, JsonNull {}, JsonArray { array_values: [] }] }),
+    entry("text", JsonString { string_value: "q\"b\\n\n\u{1}é" })
+  ] }
+  print(text_of(stringify(doc)))
+  print(text_of(stringify_pretty(doc)))
+  numbers := JsonArray { array_values: [
+    JsonNumber { number_value: 0.1 + 0.2 },
+    JsonNumber { number_value: 100.0 },
+    JsonNumber { number_value: -0.0 },
+    JsonNumber { number_value: 1e21 },
+    JsonNumber { number_value: 1e-7 },
+    JsonNumber { number_value: 0.000001 },
+    JsonNumber { number_value: 5e-324 },
+    JsonInteger { integer_value: -9223372036854775807 - 1 }
+  ] }
+  print(text_of(stringify(numbers)))
+  print(text_of(stringify(JsonNumber { number_value: 0.0 / 0.0 })))
+
+  source := "{\"z\":[1,2.5,-0,1e2,9223372036854775807,9223372036854775808],\"a\":{\"k\":\"v\"}}"
+  parse(source) match {
+    case error: JsonError => print(`parse error: ${error.message}`),
+    case value: JsonValue => {
+      print(text_of(stringify(value)))
+      reparsed := parse(text_of(stringify(value)))
+      print(`roundtrip ${reparsed == value}`)
+      value match {
+        case object: JsonObject => {
+          values := object.array("z") match {
+            case array: JsonArray => array,
+            case error: JsonError => { raise error }
+          }
+          print(`kinds ${values.integer(4) match { case n: i64 => `${n}`, case _: JsonError => "error" }} ${values.integer(5) match { case _: i64 => "int", case _: JsonError => "not an i64" }} ${values.integer(3) match { case n: i64 => `${n}`, case _: JsonError => "error" }}`)
+        },
+        case _ => print("not an object")
+      }
+    }
+  }
+  print(parse("[1e400]") match { case _: JsonError => "out of range", case _ => "parsed" })
+}

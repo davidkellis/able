@@ -1,0 +1,24 @@
+{
+  "description": "able.math float functions follow IEEE 754 via the host library: signed zeros, NaN propagation, rounding halves away from zero, exact power-of-two logs, integer helpers",
+  "expect": {
+    "stdout": [
+      "sqrt 1.5 true 9223372036854775808",
+      "round 3 -3 0 9223372036854775808",
+      "floor_ceil_trunc -2 -1 -1 0.75",
+      "abs 3.5 0",
+      "min_max true 9223372036854775808 3",
+      "sign -3 -1 1",
+      "fma 7 true",
+      "pow 1024 0.5 3.375 true",
+      "roots -3 5 true",
+      "logs 0 10 -3 true true",
+      "exp 1 0.25 true",
+      "trig 0 1 true true true",
+      "hyperbolic 0 1 1",
+      "domain true false true",
+      "integers 9 3037000499 0 6 12",
+      "isqrt_negative domain error"
+    ],
+    "exit": 0
+  }
+}
