@@ -2,21 +2,18 @@ package able.prog;
 
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
-import java.nio.ByteOrder;
 
 /**
  * UTF-8 measures of java.lang.String. A compact (Latin-1) String stores one
  * byte per char, so its UTF-8 length is its length plus one for each byte at
- * or above 0x80, counted eight bytes at a time. Reading that storage needs
- * java.lang opened to this code (the jar manifest does); without it, or with
- * compact strings disabled, every String is measured char by char.
+ * or above 0x80. Reading that storage needs java.lang opened to this code
+ * (the jar manifest does); without it, or with compact strings disabled,
+ * every String is measured char by char.
  */
 public final class StringStorage {
     private StringStorage() {}
 
     private static final VarHandle VALUE, CODER;
-    private static final VarHandle WORDS = MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
-    private static final long HIGHS = 0x8080808080808080L;
 
     static {
         VarHandle value = null, coder = null;
@@ -25,9 +22,9 @@ public final class StringStorage {
             value = lookup.findVarHandle(String.class, "value", byte[].class);
             coder = lookup.findVarHandle(String.class, "coder", byte.class);
             // Trust the layout only if a Latin-1 sample reads back as expected.
-            String sample = "abé";
+            String sample = "ab\u00e9";
             byte[] bytes = (byte[]) value.get(sample);
-            if ((byte) coder.get(sample) != 0 || bytes.length != 3 || bytes[2] != (byte) 0xe9 || (byte) coder.get("Ā") != 1) {
+            if ((byte) coder.get(sample) != 0 || bytes.length != 3 || bytes[2] != (byte) 0xe9 || (byte) coder.get("\u0100") != 1) {
                 value = coder = null;
             }
         } catch (ReflectiveOperationException | RuntimeException unavailable) {
@@ -46,11 +43,10 @@ public final class StringStorage {
     public static long utf8Length(String value) {
         byte[] bytes = latin1(value);
         if (bytes == null) return utf16Length(value);
-        int count = bytes.length, index = 0;
-        long high = 0;
-        for (; count - index >= 8; index += 8) high += Long.bitCount((long) WORDS.get(bytes, index) & HIGHS);
-        for (; index < count; index++) if (bytes[index] < 0) high++;
-        return count + high;
+        // A branch-free sum of sign bits; the JIT unrolls it well.
+        int high = 0;
+        for (byte b : bytes) high -= b >> 7;
+        return (long) bytes.length + high;
     }
 
     private static long utf16Length(String value) {
