@@ -1,0 +1,37 @@
+## An array literal passed where `Array Shape` is expected builds an
+## `Array Shape`: each element upcasts to the interface (spec 10.3.4), for
+## free functions, instance methods and static methods alike.
+
+interface Shape for Self {
+  fn area(self: Self) -> f64
+}
+struct Sq { side: f64 }
+struct Circ { r: f64 }
+impl Shape for Sq { fn area(self: Self) -> f64 { self.side * self.side } }
+impl Shape for Circ { fn area(self: Self) -> f64 { 3.0 * self.r * self.r } }
+
+fn total(shapes: Array Shape) -> f64 {
+  sum := 0.0
+  for s in shapes { sum = sum + s.area() }
+  sum
+}
+
+fn main() {
+  print(total([Sq { side: 2.0 }, Sq { side: 1.5 }]))
+  print(total([Sq { side: 2.0 }, Circ { r: 1.5 }]))
+  xs: Array Shape := [Sq { side: 1.5 }]
+  print(total(xs))
+  later()
+}
+
+struct Canvas { name: String }
+methods Canvas {
+  fn sum(self: Self, shapes: Array Shape) -> f64 { total(shapes) }
+  fn make(shapes: Array Shape) -> i32 { shapes.len() }
+}
+
+fn later() {
+  c := Canvas { name: "c" }
+  print(c.sum([Sq { side: 3.0 }, Circ { r: 2.5 }]))
+  print(Canvas.make([Circ { r: 1.0 }, Sq { side: 1.0 }, Sq { side: 2.0 }]))
+}

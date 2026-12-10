@@ -48,7 +48,8 @@ func (c *Checker) checkArrayLiteralWithElement(env *Environment, expr *ast.Array
 		if elemType == nil || isUnknownType(elemType) {
 			continue
 		}
-		if allFit && !typeAssignable(elemType, expectedElement) {
+		if allFit && !typeAssignable(elemType, expectedElement) &&
+			!c.typeAssignableToExpectedInterfaceMember(elemType, expectedElement) {
 			allFit = false
 		}
 		if isUnknownType(elementType) {

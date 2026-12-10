@@ -9,11 +9,18 @@ import "able/interpreter-go/pkg/ast"
 // arguments. Overloaded callees supply an expected type only when every
 // arity-compatible candidate has the same parameter type at that position.
 
-// argumentNeedsExpectedType limits the rule to generic call arguments; other
-// argument forms keep their existing contextual rules (lambdas, literals).
+// argumentNeedsExpectedType limits the rule to generic call arguments and
+// array literals (whose elements upcast to an expected interface element
+// type, `total([Sq {..}])` for `total(xs: Array Shape)`); other argument
+// forms keep their existing contextual rules (lambdas, literals).
 func argumentNeedsExpectedType(arg ast.Expression) bool {
-	call, ok := arg.(*ast.FunctionCall)
-	return ok && call != nil
+	switch v := arg.(type) {
+	case *ast.FunctionCall:
+		return v != nil
+	case *ast.ArrayLiteral:
+		return v != nil
+	}
+	return false
 }
 
 func (c *Checker) argumentExpectedType(callee Type, call *ast.FunctionCall, index int, prior []Type) Type {
