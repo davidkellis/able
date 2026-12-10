@@ -170,6 +170,13 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 	if actual == nil || isUnknownType(actual) {
 		return nil
 	}
+	if expectedArgs, actualArgs, ok := c.implementedInterfaceArguments(expected, actual); ok {
+		var result []Diagnostic
+		for i := range expectedArgs {
+			result = append(result, c.inferTypeArguments(expectedArgs[i], actualArgs[i], subst, node, index)...)
+		}
+		return result
+	}
 	switch exp := expected.(type) {
 	case TypeParameterType:
 		return bindTypeParameter(exp.ParameterName, actual, subst, node, index)
