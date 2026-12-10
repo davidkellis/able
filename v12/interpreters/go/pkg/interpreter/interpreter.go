@@ -22,7 +22,8 @@ type evalState struct {
 	breakpoints       []string
 	implicitReceivers []implicitReceiverBinding
 	placeholderStack  []placeholderFrame
-	blockFrames       map[*ast.BlockExpression]*blockFrame
+	blockFrames       map[blockFrameKey]*blockFrame
+	blockDepths       map[*ast.BlockExpression]int
 	callStack         []runtimeCallFrame
 	returnTypes       []ast.TypeExpression
 	pendingDiagCtxs   []*runtimeDiagnosticContext
@@ -34,16 +35,10 @@ func newEvalState() *evalState {
 		breakpoints:       make([]string, 0),
 		implicitReceivers: make([]implicitReceiverBinding, 0),
 		placeholderStack:  make([]placeholderFrame, 0),
-		blockFrames:       make(map[*ast.BlockExpression]*blockFrame),
+		blockFrames:       make(map[blockFrameKey]*blockFrame),
 		callStack:         make([]runtimeCallFrame, 0),
 		pendingDiagCtxs:   make([]*runtimeDiagnosticContext, 0),
 	}
-}
-
-type blockFrame struct {
-	env    *runtime.Environment
-	index  int
-	result runtime.Value
 }
 
 func (s *evalState) pushBreakpoint(label string) {

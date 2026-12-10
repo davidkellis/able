@@ -1,0 +1,66 @@
+package graal
+
+import "able/interpreter-go/pkg/ast"
+
+const stackOverflowClass = "java/lang/StackOverflowError"
+
+// selfRecursive reports a function whose body names itself in a call. Deep
+// Able stacks come from recursion, so only these functions are guarded.
+func selfRecursive(fn *ast.FunctionDefinition) bool {
+	if fn == nil || fn.ID == nil || fn.Body == nil {
+		return false
+	}
+	name := fn.ID.Name
+	found := false
+	ast.Walk(fn.Body, func(node ast.Node) bool {
+		if found {
+			return false
+		}
+		if call, ok := node.(*ast.FunctionCall); ok && call != nil {
+			switch callee := call.Callee.(type) {
+			case *ast.Identifier:
+				found = callee != nil && callee.Name == name
+			case *ast.MemberAccessExpression:
+				member, ok := callee.Member.(*ast.Identifier)
+				found = ok && member != nil && member.Name == name
+			}
+		}
+		return !found
+	})
+	return found
+}
+
+// beginStackOverflowGuard starts the range of a recursive function's
+// StackOverflowError handler. Unwinding a JVM exception through a million
+// compiled frames can take minutes, so the deepest recursive frame ends the
+// program with an Able diagnostic instead (stack exhaustion is fatal, as in
+// a Go program). The handler adds no work to the normal path.
+func (g *gen) beginStackOverflowGuard() string {
+	if !selfRecursive(g.fn.fn) {
+		return ""
+	}
+	start := g.fresh("stack_guard")
+	g.a.label(start)
+	return start
+}
+
+func (g *gen) endStackOverflowGuard(start string) {
+	if start == "" {
+		return
+	}
+	if len(g.a.locals) > g.a.maxLocal {
+		g.a.maxLocal = len(g.a.locals)
+	}
+	// Locals differ across the body (parameters move into cells), so the
+	// handler frame claims none of them.
+	for i := range g.a.locals {
+		g.a.locals[i] = vinfo{kind: vtTop}
+	}
+	g.a.setStack([]vinfo{{kind: vtObject, class: stackOverflowClass}})
+	handler := g.fresh("stack_overflow")
+	g.a.label(handler)
+	g.a.ldcClass(programClass)
+	g.a.invoke(0xb8, "able/prog/Diagnostics", "stackOverflow", "(Ljava/lang/StackOverflowError;Ljava/lang/Class;)Ljava/lang/Error;", false)
+	g.a.athrow()
+	g.a.catchRange(start, handler, handler, stackOverflowClass)
+}

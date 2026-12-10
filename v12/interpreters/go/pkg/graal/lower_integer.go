@@ -146,8 +146,13 @@ func (g *gen) inferNumericOperands(expr *ast.BinaryExpression) (valType, valType
 			right = left
 		}
 	}
-	// Spec 6.1.1: a literal-only operand adopts the other operand's primitive
-	// number type; a float literal adopts only float types.
+	left, right = adoptLiteralOperands(expr, left, right)
+	return left, right, nil
+}
+
+// Spec 6.1.1: a literal-only operand adopts the other operand's primitive
+// number type; a float literal adopts only float types.
+func adoptLiteralOperands(expr *ast.BinaryExpression, left, right valType) (valType, valType) {
 	leftUntyped := typechecker.UntypedNumericExpression(expr.Left)
 	rightUntyped := typechecker.UntypedNumericExpression(expr.Right)
 	if left.numeric() && right.numeric() && leftUntyped != rightUntyped {
@@ -158,7 +163,7 @@ func (g *gen) inferNumericOperands(expr *ast.BinaryExpression) (valType, valType
 			right = left
 		}
 	}
-	return left, right, nil
+	return left, right
 }
 
 func literalAdopts(target valType, literal ast.Expression) bool {
@@ -174,6 +179,14 @@ func untypedInteger(expr ast.Expression) bool {
 	}
 	lit, ok := expr.(*ast.IntegerLiteral)
 	return ok && lit.IntegerType == nil
+}
+
+func untypedFloat(expr ast.Expression) bool {
+	if unary, ok := expr.(*ast.UnaryExpression); ok && unary.Operator == ast.UnaryOperatorNegate {
+		expr = unary.Operand
+	}
+	lit, ok := expr.(*ast.FloatLiteral)
+	return ok && lit.FloatType == nil
 }
 
 func integerLiteralValue(expr ast.Expression) *big.Int {
@@ -232,6 +245,10 @@ func (g *gen) emitExpectedRaw(expr ast.Expression, want valType) (valType, error
 		g.hint, g.hinted = want, true
 	}
 	if _, numericContext := contextualNumericLiteralType(want); numericContext && untypedInteger(expr) {
+		g.hint, g.hinted = want, true
+	}
+	if untypedFloat(expr) {
+		// The expected type alone decides the literal's width (spec 6.1.2).
 		g.hint, g.hinted = want, true
 	}
 	if _, literal := expr.(*ast.ArrayLiteral); literal {

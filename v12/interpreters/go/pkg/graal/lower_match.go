@@ -255,6 +255,8 @@ func literalMatches(lit ast.Literal, expect valType) bool {
 		return false
 	case *ast.IntegerLiteral:
 		return expect.integer()
+	case *ast.FloatLiteral:
+		return floatPatternMatches(lit.(*ast.FloatLiteral), expect)
 	case *ast.CharLiteral:
 		return expect.character
 	case *ast.BooleanLiteral:
@@ -823,6 +825,11 @@ func (g *gen) emitLiteralTest(lit ast.Literal, next string, types ...valType) er
 		g.a.lcmp()
 		g.a.ifBranch(0x9a, next)
 		return nil
+	case *ast.FloatLiteral:
+		if len(types) == 0 || !types[0].floating() {
+			return g.fail(n, "pattern type does not match the subject")
+		}
+		return g.emitFloatLiteralTest(n, types[0], next)
 	case *ast.CharLiteral:
 		if _, err := g.emitCharLiteral(n); err != nil {
 			return err

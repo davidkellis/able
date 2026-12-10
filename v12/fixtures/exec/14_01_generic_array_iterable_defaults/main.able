@@ -1,0 +1,51 @@
+package exec_14_01_generic_array_iterable_defaults
+
+## Semantics: Iterable/Enumerable default methods called on `Array T` inside
+## generic code agree with the same methods called on a concrete array in
+## the same program (spec 14.1, 10.2).
+
+import able.collections.array
+
+fn g_fold<T>(xs: Array T) -> T where T: Numeric { xs.fold(T.zero()) { acc, x => acc + x } }
+fn g_sum<T>(xs: Array T) -> T where T: Numeric { xs.sum() }
+fn g_reduce<T>(xs: Array T) -> ?T where T: Numeric { xs.reduce { a, b => a + b } }
+fn g_map<T>(xs: Array T) -> Array (Array T) { xs.map { x => [x, x] } }
+fn g_filter<T>(xs: Array T, keep: T -> bool) -> Array T { xs.filter(keep) }
+fn g_any<T>(xs: Array T, test: T -> bool) -> bool { xs.any(test) }
+fn g_all<T>(xs: Array T, test: T -> bool) -> bool { xs.all(test) }
+fn g_find<T>(xs: Array T, test: T -> bool) -> ?T { xs.find(test) }
+fn g_count<T>(xs: Array T, test: T -> bool) -> i32 { xs.count(test) }
+fn g_each<T>(xs: Array T) -> i32 {
+  seen := 0
+  xs.each { _ => seen = seen + 1 }
+  seen
+}
+fn g_to_array<T>(xs: Array T) -> Array T { xs.to_array() }
+
+fn main() -> void {
+  xs := [1, 2, 3, 4]
+  print(xs.fold(0) { a, x => a + x })
+  print(xs.sum())
+  print(xs.reduce { a, b => a + b } or { 0 })
+  print(xs.map { x => x * 10 }.len())
+  print(xs.filter { x => x > 2 }.len())
+  print(xs.any { x => x > 3 })
+  print(xs.all { x => x > 0 })
+  print(xs.find { x => x > 1 } or { 0 })
+  print(xs.count { x => x > 1 })
+  total := 0
+  xs.each { x => total = total + x }
+  print(total)
+  print(xs.to_array().len())
+  print(g_fold(xs))
+  print(g_sum(xs))
+  print(g_reduce(xs) or { 0 })
+  print(g_map(xs).len())
+  print(g_filter(xs) { x => x > 2 }.len())
+  print(g_any(xs) { x => x > 3 })
+  print(g_all(xs) { x => x > 1 })
+  print(g_find(xs) { x => x > 2 } or { 0 })
+  print(g_count(xs) { x => x > 2 })
+  print(g_each(xs))
+  print(g_to_array(xs).len())
+}

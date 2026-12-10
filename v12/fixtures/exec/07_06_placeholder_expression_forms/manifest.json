@@ -1,0 +1,21 @@
+{
+  "description": "placeholder lambdas built from comparisons, concatenation, member calls, literals, void calls and logic",
+  "expect": {
+    "stdout": [
+      "true",
+      "false",
+      "-3",
+      "8",
+      "a!",
+      "hi bo",
+      "3",
+      "2",
+      "7",
+      "show 3",
+      "true",
+      "false",
+      "2"
+    ],
+    "exit": 0
+  }
+}

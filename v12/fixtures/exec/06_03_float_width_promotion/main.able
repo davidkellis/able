@@ -1,0 +1,46 @@
+package exec_06_03_float_width_promotion
+
+## Semantics: an unsuffixed float literal adopts f32 from its context
+## (spec 6.1.2), and mixed numeric operands promote per spec 6.3.2: a float
+## operand wins, f64 wins over f32, and comparisons promote the same way.
+
+fn width(value: i32 | i64 | f32 | f64) -> String {
+  value match {
+    case _: i32 => "i32",
+    case _: i64 => "i64",
+    case _: f32 => "f32",
+    case _: f64 => "f64"
+  }
+}
+
+fn half(x: f32) -> f32 { x * 0.5 }
+
+fn quarter() -> f32 { 0.25 }
+
+fn main() -> void {
+  a: f32 := 1.5
+  b: f64 := 2.75
+  print(width(a))
+  sum := a + b
+  print(`${sum} ${width(sum)}`)
+  print(width(b - a))
+  print(a < b)
+  print(b >= a)
+  print(a == 1.5)
+  small := a * 2.5
+  print(`${small} ${width(small)}`)
+  n: i64 := 3
+  mixed := n * a
+  print(`${mixed} ${width(mixed)}`)
+  c: i32 := 2
+  print(`${c + 0.25} ${width(c + 0.25)}`)
+  print(`${c / 4} ${width(c / 4)}`)
+  print(`${half(a)} ${width(half(a))}`)
+  print(`${quarter() + a} ${width(quarter() + a)}`)
+  maybe: ?f32 := -0.75
+  maybe match {
+    case value: f32 => print(`${value} ${width(value)}`),
+    case nil => print("nil")
+  }
+  print(a > 2 || n > 2.5)
+}

@@ -30,7 +30,7 @@ func placeholderPlanForExpression(expr ast.Expression) (placeholderPlan, bool, e
 				break
 			}
 		}
-		if calleeHas && !argsHave {
+		if calleeHas && !argsHave && !ast.PlaceholderReceiver(call.Callee) {
 			return placeholderPlan{}, false, nil
 		}
 	}

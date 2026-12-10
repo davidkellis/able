@@ -1,0 +1,22 @@
+package exec_07_04_deep_recursion
+
+## Semantics: recursion depth is bounded only by a large stack, in the
+## entrypoint and in spawned tasks alike (Go's goroutines get 1 GB).
+
+fn depth(n: i64) -> i64 { if n == 0 { 0 } else { 1 + depth(n - 1) } }
+
+fn sum_to(n: i64, total: i64) -> i64 {
+  if n == 0 { total } else { sum_to(n - 1, total + n) }
+}
+
+fn main() -> void {
+  print(depth(20000))
+  task := spawn depth(20000)
+  print(task.value())
+  nested := spawn {
+    inner := spawn depth(15000)
+    (inner.value() or { err => raise err }) + 1
+  }
+  print(nested.value())
+  print(sum_to(20000, 0))
+}

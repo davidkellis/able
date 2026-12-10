@@ -1,0 +1,10 @@
+{
+  "description": "Iterable/Enumerable defaults on Array T in generic code beside concrete calls of the same methods",
+  "expect": {
+    "stdout": [
+      "10", "10", "10", "4", "2", "true", "true", "2", "3", "10", "4",
+      "10", "10", "10", "4", "2", "true", "false", "3", "2", "4", "4"
+    ],
+    "exit": 0
+  }
+}
