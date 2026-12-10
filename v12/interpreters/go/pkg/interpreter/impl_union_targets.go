@@ -10,21 +10,24 @@ import (
 // `impl Mappable A for Maybe`) for each struct member of the union, so a
 // method call on a member value finds it. A runtime value carries only its
 // member's type; primitive and type-parameter members are left to the
-// static type (they would otherwise claim every value of that type).
-func (i *Interpreter) expandNamedUnionTarget(variants []targetVariant, env *runtime.Environment) []targetVariant {
-	if len(variants) != 1 || env == nil {
-		return variants
+// static type (they would otherwise claim every value of that type). Like an
+// anonymous union target, the expansion carries the union's member
+// signatures, so a member's own implementation stays more specific (and
+// does not collide with this one).
+func (i *Interpreter) expandNamedUnionTarget(variants []targetVariant, unionSignatures []string, env *runtime.Environment) ([]targetVariant, []string) {
+	if len(variants) != 1 || env == nil || len(unionSignatures) > 0 {
+		return variants, unionSignatures
 	}
 	target := variants[0]
 	union := i.unionDefinitions[target.typeName]
 	if union == nil || union.Node == nil {
-		return variants
+		return variants, unionSignatures
 	}
 	bare := len(target.argTemplates) == 0
 	subst := make(map[string]ast.TypeExpression, len(union.Node.GenericParams))
 	if !bare {
 		if len(target.argTemplates) != len(union.Node.GenericParams) {
-			return variants
+			return variants, unionSignatures
 		}
 		for idx, param := range union.Node.GenericParams {
 			if param != nil && param.Name != nil {
@@ -44,7 +47,13 @@ func (i *Interpreter) expandNamedUnionTarget(variants []targetVariant, env *runt
 		return false
 	}
 	var out []targetVariant
+	var signatures []string
 	for _, member := range unionDefinitionMembers(union.Node) {
+		if bare {
+			signatures = append(signatures, typeExpressionToString(member))
+		} else {
+			signatures = append(signatures, typeExpressionToString(substituteAliasTypeExpression(member, subst, i.typeAliases, nil)))
+		}
 		switch m := member.(type) {
 		case *ast.SimpleTypeExpression:
 			if m.Name != nil && isStruct(m.Name.Name) {
@@ -72,9 +81,11 @@ func (i *Interpreter) expandNamedUnionTarget(variants []targetVariant, env *runt
 		}
 	}
 	if len(out) == 0 {
-		return variants
+		return variants, unionSignatures
 	}
-	return out
+	// The union's own name stays a target too (a value typed by the union,
+	// `Tree: Hash`).
+	return append(append([]targetVariant(nil), variants...), out...), signatures
 }
 
 // unionDefinitionMembers flattens a union definition's member types.
