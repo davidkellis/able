@@ -734,9 +734,9 @@ Phases:
   rejects the function; package-level `!` fails at run time on every backend.
   Keep explicit source return contracts distinct from compiler-generated
   module initializers.
-- In progress: `min % -1` is 0 on every backend (branch min-rem); diagnostics
-  print types in source spelling, and Go/Graal agree on `Array.iterator()`
-  without the stdlib impl (branch tc-polish).
+- Done 2026-12-10: `min % -1` is 0 on every backend (`//` and `/%` still
+  raise); diagnostics print types in source spelling; an annotated `Array T`
+  without `able.collections.array` gets "no member" like an array literal.
 - Complete remaining callable/value contexts and full Value interchange, plus
   repeated-eval compilation reuse. Imported function retention is now covered.
   Preserve Value, return-contract,
