@@ -706,7 +706,7 @@ public final class Dyn {
 					|| name.equals("able.prog.AwaitBuiltins") || name.startsWith("able.prog.AwaitBuiltins$")
 					|| name.equals("able.prog.AwaitNativeSupport") || name.equals("able.prog.ChannelAwait") || name.startsWith("able.prog.ChannelAwait$")
 					|| name.equals("able.prog.NativeProcess") || name.equals("able.prog.Terminal") || name.equals("able.prog.NativeOS") || name.startsWith("able.prog.NativeOS$")
-                    || name.equals("able.prog.FileHandle") || name.equals("able.prog.FileText") || name.equals("able.prog.FileSystem") || name.startsWith("able.prog.FileSystem$")
+                    || name.equals("able.prog.FileHandle") || name.equals("able.prog.FileText") || name.equals("able.prog.StringStorage") || name.equals("able.prog.FileSystem") || name.startsWith("able.prog.FileSystem$")
 					|| name.equals("able.prog.ProcessIO") || name.startsWith("able.prog.ProcessIO$") || name.equals("able.prog.ProcessState") || name.startsWith("able.prog.ProcessState$") || name.equals("able.prog.RawSync") || name.equals("able.prog.Mutex") || name.equals("able.prog.KernelFailure")
 					|| name.equals("able.prog.HashStorage") || name.startsWith("able.prog.HashStorage$")
 					|| name.equals("able.prog.UnicodeFold") || name.equals("able.prog.UnicodeFoldData")
