@@ -469,7 +469,9 @@ func (i *Interpreter) adaptIteratorValue(candidate runtime.Value, env *runtime.E
 		closeVal = closeCandidate
 	}
 	step := func() (runtime.Value, bool, error) {
-		res, err := i.CallFunction(nextVal, nil)
+		// Pass the loop environment so a blocking next() (a channel receive)
+		// sees the task context and can suspend the task.
+		res, err := i.callCallableValue(nextVal, nil, env, nil)
 		if err != nil {
 			return nil, true, err
 		}

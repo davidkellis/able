@@ -290,7 +290,8 @@ func (vm *bytecodeVM) callForLoopIteratorBytecodeNext(plan *forLoopIteratorBytec
 	if vm == nil || vm.interp == nil || plan == nil || plan.program == nil || plan.layout == nil || plan.env == nil {
 		return nil, fmt.Errorf("bytecode iterator next call is not initialized")
 	}
-	inner := vm.interp.acquireBytecodeVM(plan.env)
+	// A blocking next() (a channel receive) must see the task payload.
+	inner := vm.interp.acquireBytecodeVM(vm.bytecodeCalleeEnv(plan.env))
 
 	var implicitState *evalState
 	if plan.hasImplicit {
