@@ -294,6 +294,7 @@
   {"id": "exec/07_05_generic_completion_arguments","status": "seeded","spec_sections": ["4.3","7.1.2","11.2.2","12.2.3"],"focus": "fixed generic arguments admit existing Error and void members without changing transparent union propagation or payload identity"},
   {"id": "exec/07_05_partial_application","status": "seeded","spec_sections": ["7.5"],"focus": "placeholder partial application with numbered placeholders and evaluation order"},
   {"id": "exec/07_05_partial_callable_capture","spec_sections": ["7.4.1","7.5","7.7"],"status": "seeded","focus": "Partial and bound callable capture, typed invocation, and Apply protocol identity"},
+  {"id": "exec/07_06_03_placeholder_receiver_callable_argument","status": "seeded","spec_sections": ["7.6.3"],"focus": "@.filter(@ > 2) keeps the function-typed argument a separate lambda"},
   {"id": "exec/07_06_implicit_first_parameter","spec_sections": ["7.6.1","7.6.2","7.2.3","5.3"],"status": "seeded","focus": "Implicit first parameter identity across functions, lambdas, methods, bound values and field mutation"},
   {"id": "exec/07_06_implicit_parameter_rebinding","spec_sections": ["5.3.1","7.6.1"],"status": "seeded","focus": "Implicit member reads and writes follow the current lexical first-parameter storage"},
   {"id": "exec/07_06_pipe_first_parameter","spec_sections": ["6.2","7.6.1"],"status": "seeded","focus": "Pipes preserve lexical first-parameter receivers and pass subjects to bound methods and callable fields"},

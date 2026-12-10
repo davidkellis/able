@@ -30,8 +30,12 @@ func (g *gen) bindNestedPlaceholderArguments(expr ast.Expression) (ast.Expressio
 				// without typing it; its parameters stay generic.
 				_, typed := knownFunctionShape(params[i])
 				g.hint, g.hinted = params[i], typed
+				// Under a receiver that is itself a placeholder the method
+				// is not chosen yet, so the lambda stays generic.
+				savedOpen := g.openPlaceholder
+				g.openPlaceholder = !typed && placeholderReceiver(n)
 				lambda, owned, failure := g.placeholderLambda(arg)
-				g.hint, g.hinted = saved, hinted
+				g.hint, g.hinted, g.openPlaceholder = saved, hinted, savedOpen
 				if failure != nil {
 					return nil, failure
 				}
@@ -68,4 +72,9 @@ func (g *gen) bindNestedPlaceholderArguments(expr ast.Expression) (ast.Expressio
 		expr = &copy
 	}
 	return expr, err
+}
+
+func placeholderReceiver(call *ast.FunctionCall) bool {
+	member, ok := call.Callee.(*ast.MemberAccessExpression)
+	return ok && containsPlaceholder(member.Object)
 }

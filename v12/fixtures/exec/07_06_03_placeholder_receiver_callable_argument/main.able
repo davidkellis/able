@@ -1,0 +1,16 @@
+package exec_07_06_03_placeholder_receiver_callable_argument
+
+import able.collections.array
+
+## In `@.filter(@ > 2)` the argument of filter expects a function, so `@ > 2`
+## is a lambda of its own while the receiver `@` is the outer lambda's
+## parameter (spec 7.6.3); the expected type gives the receiver's type.
+fn apply(f: Array i32 -> Array i32, xs: Array i32) -> Array i32 { f(xs) }
+
+fn main() {
+  xs := [1, 2, 3, 4, 5]
+  print(apply(@.filter(@ > 2), xs))
+  big: Array i32 -> Array i32 := @.filter(@ > 3)
+  print(big(xs))
+  print(apply(@.map(@ * 10), [1, 2]))
+}

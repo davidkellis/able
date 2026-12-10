@@ -42,11 +42,16 @@ func kernelAwaitInterface(file string, result valType, structs map[string]*struc
 	if kernelHashScope == nil || kernelHashScope.ifaces["Awaitable"] == nil {
 		return nil, valType{}, fmt.Errorf("canonical kernel Awaitable is not loaded")
 	}
-	iface, err := instantiateInterface(file, kernelHashScope.ifaces["Awaitable"], []valType{valueType(result)}, structs, ifaces)
+	// A void callback's arm is `Awaitable void`, the type its declared
+	// `Awaitable R` result names when R is void.
+	if result = valueType(result); result.kind == kindUnit {
+		result = valType{kind: kindVoid}
+	}
+	iface, err := instantiateInterface(file, kernelHashScope.ifaces["Awaitable"], []valType{result}, structs, ifaces)
 	if err != nil {
 		return nil, valType{}, err
 	}
-	typ := valType{kind: kindInterface, class: iface.className, arguments: []valType{valueType(result)}}
+	typ := valType{kind: kindInterface, class: iface.className, arguments: []valType{result}}
 	return iface, typ, nil
 }
 
