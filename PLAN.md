@@ -723,10 +723,17 @@ Phases:
   discard to void only where the expected type is exactly `void`, union
   injection only for values that fit a member, `void`/`nil` may not implement
   Error, `def` headers are single-segment, and arithmetic errors keep their
-  `operation`/`shift` fields. Enforcement across the checker and all three
-  backends is in progress (branch void-unions). Inferred/top-level propagation
-  remains open. Keep explicit source return contracts distinct from
+  `operation`/`shift` fields. Enforced in the checker and all three backends
+  (fixtures 11_05_void_union_*, 11_05_error_impl_void_nil_diag,
+  06_01_arithmetic_error_fields, 06_10_dynamic_package_header_segments).
+  Inferred/top-level propagation remains open: when `nil` propagates out of a
+  function with an inferred `!void` result, the Go backends return `nil` and
+  Graal returns `void` (11_02_inferred_return_option_propagation pins only the
+  compile side). Keep explicit source return contracts distinct from
   compiler-generated module initializers.
+- Fix `min % -1` for signed integers: every backend raises OverflowError, but
+  the spec defines the result as 0.
+- Diagnostics print `!void` as `Result void`; print the source spelling.
 - Complete remaining callable/value contexts and full Value interchange, plus
   repeated-eval compilation reuse. Imported function retention is now covered.
   Preserve Value, return-contract,
