@@ -11,17 +11,36 @@ import (
 	"able/interpreter-go/pkg/runtime"
 )
 
-// partitionTestModules splits the merged modules into the packages that
-// hold test files and everything else, keeping each side's order. Library
-// packages never import test packages, so evaluating the library side first
-// still respects dependencies, and every test package then loads with the
+// partitionTestModules splits the merged modules into the packages whose
+// test files register tests and everything else, keeping the load order on
+// each side. A package with test files that some library package imports
+// stays on the library side, so evaluating the library side first still
+// respects every dependency, and each test package then loads with the
 // harness ready to audit it.
 func partitionTestModules(modules []*driver.Module) (library []*driver.Module, tests []*driver.Module) {
-	for _, mod := range modules {
+	isTest := make([]bool, len(modules))
+	needed := make(map[string]struct{})
+	for idx := len(modules) - 1; idx >= 0; idx-- { // importers follow what they import
+		mod := modules[idx]
 		if mod == nil {
 			continue
 		}
-		if moduleHasTestFile(mod) {
+		if _, imported := needed[mod.Package]; !imported && moduleHasTestFile(mod) {
+			isTest[idx] = true
+			continue
+		}
+		for _, dep := range mod.Imports {
+			needed[dep] = struct{}{}
+		}
+		for _, dep := range mod.DynImports {
+			needed[dep] = struct{}{}
+		}
+	}
+	for idx, mod := range modules {
+		if mod == nil {
+			continue
+		}
+		if isTest[idx] {
 			tests = append(tests, mod)
 		} else {
 			library = append(library, mod)

@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"able/interpreter-go/pkg/driver"
 )
 
 // writeRegistryTestCliStdlib is the minimal stdlib with a harness that
@@ -125,5 +127,29 @@ func TestTestCommandFailsWhenATestFileDropsEarlierTests(t *testing.T) {
 		if strings.Contains(stdout, "beta works") {
 			t.Fatalf("%q should stop before discovery, got stdout %q", strings.Join(args, " "), stdout)
 		}
+	}
+}
+
+// Test packages load after the library, except one that a library package
+// imports, which must load before its importer.
+func TestPartitionTestModulesKeepsImportedTestPackagesWithTheLibrary(t *testing.T) {
+	kernel := &driver.Module{Package: "able.kernel", Files: []string{"kernel.able"}}
+	shared := &driver.Module{Package: "app.shared", Files: []string{"shared.able", "shared.test.able"}, Imports: []string{"able.kernel"}}
+	app := &driver.Module{Package: "app", Files: []string{"app.able"}, Imports: []string{"app.shared"}}
+	alpha := &driver.Module{Package: "app.alpha_specs", Files: []string{"alpha.test.able"}, Imports: []string{"app"}}
+	beta := &driver.Module{Package: "app.beta_specs", Files: []string{"beta.test.able"}, Imports: []string{"app.alpha_specs"}}
+	library, tests := partitionTestModules([]*driver.Module{kernel, shared, app, alpha, beta})
+	names := func(mods []*driver.Module) string {
+		var out []string
+		for _, mod := range mods {
+			out = append(out, mod.Package)
+		}
+		return strings.Join(out, ",")
+	}
+	if got := names(library); got != "able.kernel,app.shared,app" {
+		t.Fatalf("library modules: %s", got)
+	}
+	if got := names(tests); got != "app.alpha_specs,app.beta_specs" {
+		t.Fatalf("test modules: %s", got)
 	}
 }
