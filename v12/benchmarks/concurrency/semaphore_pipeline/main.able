@@ -1,0 +1,49 @@
+## Semaphore-limited pipeline: 10^5 items; the producer takes a permit from a
+## Semaphore(8) before spawning each item's task, which does a little work
+## (200 LCG steps), adds the result to an AtomicI64 and returns the permit.
+## A WaitGroup joins the round. 10 rounds.
+import able.concurrency.{AtomicI64, Semaphore, WaitGroup}
+import able.time.{Instant}
+
+fn work(seed: i64) -> i64 {
+  state := seed
+  i := 0
+  while i < 200 {
+    state = (state * 1103515245 + 12345) % 2147483648
+    i = i + 1
+  }
+  state
+}
+
+fn pipeline(items: i32, limit: i64) -> i64 {
+  permits := Semaphore.new(limit)
+  total := AtomicI64.new(0)
+  group := WaitGroup.new()
+  group.add(items as i64)
+  i := 0
+  while i < items {
+    seed := i as i64
+    permits.acquire()
+    spawn do {
+      total.fetch_add(work(seed))
+      permits.release()
+      group.done()
+    }
+    i = i + 1
+  }
+  group.wait()
+  total.load()
+}
+
+fn main() -> void {
+  items := 100000
+  check: i64 := 0
+  round := 0
+  while round < 10 {
+    start := Instant.now()
+    check = check + pipeline(items, 8)
+    print(`round ${round} ns ${start.elapsed().as_nanos()}`)
+    round = round + 1
+  }
+  print(`check ${check}`)
+}

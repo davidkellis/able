@@ -20,7 +20,10 @@ func (i *Interpreter) futureValueForExpectedType(expected ast.TypeExpression, va
 }
 
 func (i *Interpreter) observeFuture(future *runtime.FutureValue, env *runtime.Environment) (runtime.Value, error) {
-	result := i.futureValueWithPayload(future, payloadFromState(i.stateFromEnv(env)))
+	result, err := i.futureValueWithPayload(future, payloadFromState(i.stateFromEnv(env)))
+	if err != nil {
+		return nil, err
+	}
 	_, failure, status := future.Snapshot()
 	if status == runtime.FutureResolved {
 		return result, nil

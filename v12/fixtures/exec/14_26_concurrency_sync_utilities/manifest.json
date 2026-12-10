@@ -1,0 +1,15 @@
+{
+  "description": "stdlib concurrency utilities: atomics, WaitGroup, Semaphore, RwLock, Once/Lazy, Barrier, join_all, value_timeout and parallel_map agree across runtimes",
+  "expect": {
+    "stdout": [
+      "atomic 100 true false",
+      "semaphore peak<=2 true free 2",
+      "rwlock writes 3",
+      "once 2 loaded loaded",
+      "barrier 3 leaders 1",
+      "timeout timed out after 10ms; then slow",
+      "parallel_map 100 9801 328350"
+    ],
+    "exit": 0
+  }
+}

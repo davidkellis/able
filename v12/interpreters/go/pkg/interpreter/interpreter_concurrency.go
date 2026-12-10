@@ -443,10 +443,15 @@ func (i *Interpreter) futureStatus(future *runtime.FutureValue) runtime.Value {
 }
 
 func (i *Interpreter) futureValue(future *runtime.FutureValue) runtime.Value {
-	return i.futureValueWithPayload(future, nil)
+	// A synchronous caller is not a task, so it cannot be cancelled.
+	value, _ := i.futureValueWithPayload(future, nil)
+	return value
 }
 
-func (i *Interpreter) futureValueWithPayload(future *runtime.FutureValue, payload *asyncContextPayload) runtime.Value {
+// futureValueWithPayload waits for future without stalling the serial
+// executor (see interpreter_sync_wait.go) and reports context.Canceled when
+// the observing task is cancelled while it waits.
+func (i *Interpreter) futureValueWithPayload(future *runtime.FutureValue, payload *asyncContextPayload) (runtime.Value, error) {
 	if serial, ok := i.executor.(*SerialExecutor); ok {
 		if payload == nil {
 			// Calls from synchronous contexts should respect queue order before awaiting the target future.
@@ -455,31 +460,31 @@ func (i *Interpreter) futureValueWithPayload(future *runtime.FutureValue, payloa
 		serial.Drive(future)
 		if payload == nil {
 			i.waitSyncForFuture(serial, future)
-		} else if future.Status() == runtime.FuturePending {
-			// The task waits on external work (a blocking host call); let the
-			// worker run other tasks, including it once it wakes.
-			serial.waitExternal(payload, func() { future.Await() })
+		} else if !waitFutureInTask(payload, future) {
+			return nil, context.Canceled
 		}
+	} else if !waitFutureCancellable(payload, future) {
+		return nil, context.Canceled
 	}
 	value, failure, status := future.Await()
 	switch status {
 	case runtime.FutureResolved:
 		if value == nil {
-			return runtime.NilValue{}
+			return runtime.NilValue{}, nil
 		}
-		return value
+		return value, nil
 	case runtime.FutureCancelled:
 		if failure == nil {
 			failure = i.makeFutureRuntimeError("Future cancelled", i.makeFutureError("Future cancelled"))
 		}
-		return failure
+		return failure, nil
 	case runtime.FutureFailed:
 		if failure == nil {
 			failure = i.makeFutureRuntimeError("Future failed", i.makeFutureError("Future failed"))
 		}
-		return failure
+		return failure, nil
 	default:
-		return i.makeFutureRuntimeError("Future pending", i.makeFutureError("Future pending"))
+		return i.makeFutureRuntimeError("Future pending", i.makeFutureError("Future pending")), nil
 	}
 }
 
@@ -618,7 +623,7 @@ func (i *Interpreter) futureMember(future *runtime.FutureValue, member ast.Expre
 				if ctx != nil {
 					payload = payloadFromState(ctx.State)
 				}
-				return i.futureValueWithPayload(recv, payload), nil
+				return i.futureValueWithPayload(recv, payload)
 			},
 		}
 		return &runtime.NativeBoundMethodValue{Receiver: future, Method: fn}, nil
@@ -696,7 +701,7 @@ func (i *Interpreter) futureMember(future *runtime.FutureValue, member ast.Expre
 				if ctx != nil {
 					payload = payloadFromState(ctx.State)
 				}
-				return i.futureValueWithPayload(recv, payload), nil
+				return i.futureValueWithPayload(recv, payload)
 			},
 		}
 		return &runtime.NativeBoundMethodValue{Receiver: future, Method: fn}, nil

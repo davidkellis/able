@@ -1,5 +1,24 @@
 package interpreter
 
+// Waiting without stalling the serial executor.
+//
+// The serial executor runs tasks one at a time on a worker; code outside any
+// task (main, top-level evaluation) runs in a synchronous section that keeps
+// the worker idle. Every wait for work that another task or the host must
+// finish (channel operations, value(), blocking host calls) takes one of two
+// forms, so a wait never holds the worker while that work is pending:
+//   - Outside a task, the caller lends the worker (lendWorker), sleeps until
+//     the wait completes, and takes the worker back between tasks
+//     (reclaimWorker): waitSync for channels and value(), runOutsideTasks
+//     for blocking host calls.
+//   - Inside a task, the task parks: it sets awaitBlocked and hands its
+//     stackful goroutine back to the scheduler, and whoever completes the
+//     wait requeues it with payload.resume (channel waiters,
+//     waitFutureInTask, runParked). Cancellation requeues a parked task
+//     through ResumeHandle so the wait can unwind.
+// Goroutine-executor tasks block their own goroutine (waitFutureCancellable,
+// markBlocked for host calls).
+
 import (
 	"errors"
 
@@ -102,18 +121,8 @@ func (i *Interpreter) finishSyncChannelWait(serial *SerialExecutor, value runtim
 // event requeued it). A program where nothing can ever wake the caller blocks
 // forever, as a Go program blocked on a channel does.
 func (e *SerialExecutor) waitSync(done func() bool, wake <-chan struct{}) {
-	e.mu.Lock()
-	e.forceAuto++
-	e.cond.Broadcast()
-	e.mu.Unlock()
-	defer func() {
-		e.mu.Lock()
-		e.forceAuto--
-		if e.forceAuto < 0 {
-			e.forceAuto = 0
-		}
-		e.mu.Unlock()
-	}()
+	e.lendWorker()
+	defer e.reclaimWorker()
 	for {
 		e.mu.Lock()
 		for (len(e.queue) > 0 || e.workerInFlight > 0 || (e.active && !e.paused)) && !e.closed {
@@ -125,6 +134,28 @@ func (e *SerialExecutor) waitSync(done func() bool, wake <-chan struct{}) {
 		}
 		<-wake
 	}
+}
+
+// lendWorker lets the worker run queued tasks while a caller outside any task
+// waits, even inside a synchronous section.
+func (e *SerialExecutor) lendWorker() {
+	e.mu.Lock()
+	e.forceAuto++
+	e.cond.Broadcast()
+	e.mu.Unlock()
+}
+
+// reclaimWorker ends a lendWorker and returns once the worker is between
+// tasks, so evaluation stays serial.
+func (e *SerialExecutor) reclaimWorker() {
+	e.mu.Lock()
+	if e.forceAuto > 0 {
+		e.forceAuto--
+	}
+	for ((e.active && !e.paused) || e.workerInFlight > 0) && !e.closed {
+		e.cond.Wait()
+	}
+	e.mu.Unlock()
 }
 
 // waitSyncForFuture keeps a synchronous value() call from blocking the serial
