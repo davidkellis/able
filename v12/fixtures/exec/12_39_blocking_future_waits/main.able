@@ -1,4 +1,4 @@
-package exec_12_37_blocking_future_waits
+package exec_12_39_blocking_future_waits
 
 import able.concurrency.{Channel, Await}
 
