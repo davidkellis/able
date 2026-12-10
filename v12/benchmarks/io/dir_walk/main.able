@@ -1,0 +1,29 @@
+package dir_walk_bench
+
+## Walks a directory tree with fs.walk, counting files and directories.
+## usage: main.able <root>   (setup.sh makes 40 x 3 directories of 50 files)
+## Prints the time of each iteration; later iterations are warmed.
+
+import able.fs
+import able.os
+
+prelude go { import "time" }
+extern go fn now_nanos() -> i64 { return time.Now().UnixNano() }
+extern java fn now_nanos() -> i64 { return System.nanoTime(); }
+
+fn main() -> void {
+  args := os.args()
+  root := args.get(0) or { "/tmp/able-bench-tree" }
+  round := 0
+  while round < 10 {
+    start := now_nanos()
+    files := 0
+    dirs := 0
+    for entry in fs.walk(root)!! {
+      if entry.is_dir { dirs = dirs + 1 } elsif entry.is_file { files = files + 1 }
+    }
+    elapsed := (now_nanos() - start) // 1000_i64
+    print(`iteration ${round} files ${files} dirs ${dirs} us ${elapsed}`)
+    round = round + 1
+  }
+}
