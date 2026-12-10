@@ -693,6 +693,8 @@ func (c *Checker) checkIteratorLiteral(env *Environment, lit *ast.IteratorLitera
 	if lit == nil {
 		return nil, IteratorType{Element: UnknownType{}}
 	}
+	c.taskBodyDepth++
+	defer func() { c.taskBodyDepth-- }()
 	var expected Type = UnknownType{}
 	if lit.ElementType != nil {
 		expected = c.resolveTypeReference(lit.ElementType)

@@ -105,6 +105,10 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 	}
 
 	expectedReturn := fnType.Return
+	if def.ReturnType == nil && env != nil && env == c.moduleEnv && isEntryMain(def) {
+		// An omitted main return type means void (§15.2), not an inferred one.
+		expectedReturn = StructType{StructName: "void"}
+	}
 	c.pushReturnType(expectedReturn)
 	defer c.popReturnType()
 
@@ -130,7 +134,7 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 			// A local declaration starts with an unknown result so its body can
 			// refer to itself and its peers. Publish all anchored return paths for
 			// subsequent calls and escaped values in the declaration's scope.
-			result := c.localFunctionBodyResult(def.Body, bodyType)
+			result := c.inferredBodyResult(def.Body, bodyType)
 			if _, collected := c.functionDecls[def]; !collected && env != nil && def.ID != nil && fnType.Definition == def && exactTypeEquivalent(result, result) {
 				fnType.Return = result
 				env.Assign(def.ID.Name, fnType)
@@ -345,6 +349,9 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 		bodyDiags, inferredReturn = c.checkBlockExpressionWithExpectedType(lambdaEnv, block, expectedReturn)
 	} else {
 		bodyDiags, inferredReturn = c.checkExpressionWithExpectedType(lambdaEnv, expr.Body, expectedReturn)
+	}
+	if expectedReturn == nil || isUnknownType(expectedReturn) {
+		inferredReturn = c.inferredBodyResult(expr.Body, inferredReturn)
 	}
 	c.popReturnType()
 

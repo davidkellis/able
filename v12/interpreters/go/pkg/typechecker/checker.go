@@ -17,6 +17,8 @@ type Checker struct {
 	moduleEnv              *Environment
 	nodeOrigins            map[ast.Node]string
 	returnTypeStack        []Type
+	propagatedFailureStack []failureFrame // context.go
+	taskBodyDepth          int            // spawn and iterator bodies
 	functionGenericStack   []functionGenericContext
 	rescueDepth            int
 	loopDepth              int
@@ -208,6 +210,8 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.constraintProofStack = nil
 	c.inferredTypeLabels = make(map[ast.TypeExpression]Type)
 	c.returnTypeStack = nil
+	c.propagatedFailureStack = nil
+	c.taskBodyDepth = 0
 	c.functionGenericStack = nil
 	c.rescueDepth = 0
 	c.loopDepth = 0
@@ -280,6 +284,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.designations = nil
 
 	diagnostics = append(diagnostics, checkMainSignatures(module)...)
+	diagnostics = append(diagnostics, packageLevelPropagation(module)...)
 
 	constraintDiags := c.resolveObligations()
 	diagnostics = append(diagnostics, constraintDiags...)

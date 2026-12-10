@@ -26,6 +26,20 @@ func TestCompletionPropagationReturnContracts(t *testing.T) {
 		{"definition_into_void", `fn main()->void{p:=dyn.def_package("checked") or{e=>raise e};p.def("fn value()->i32{7}")!}`, "must accept propagated"},
 		{"generic_result", `fn done<T>(x:T)->!T{x};fn keep<T>(x:T)->!T{done<T>(x)!}`, ""},
 		{"generic_return_cannot_discard_error", `fn done<T>(x:T)->!T{x};fn wrong<T>(x:T)->T{done<T>(x)!}`, "must accept propagated"},
+		{"package_level", `fn read()->?i32{nil};x:=read()!`, "at package level"},
+		{"package_level_no_failure", `print("x")!`, "at package level"},
+		{"package_level_lambda", `fn read()->?i32{nil};f:=fn(){read()!}`, ""},
+		{"omitted_main_nil", `fn read()->?i32{nil};fn main(){read()!;void}`, "must accept propagated"},
+		{"omitted_main_error", `fn done()->!void{void};fn main(){done()!}`, "must accept propagated"},
+		{"omitted_main_handled", `fn read()->?i32{nil};fn main(){x:=read() or {0};print(x)}`, ""},
+		{"inferred_local_option", `fn read()->?String{nil};fn take(s:?String)->?String{s};fn main()->void{fn w(){x:=read()!;x};take(w())}`, ""},
+		{"inferred_local_option_not_success", `fn read()->?String{nil};fn take(s:String)->String{s};fn main()->void{fn w(){x:=read()!;x};take(w())}`, "String"},
+		{"inferred_lambda_result", `fn done()->!i32{1};fn main()->void{f:=fn(){done()! + 1};y:!i32=f()}`, ""},
+		{"inferred_lambda_not_success", `fn take(n:i32)->i32{n};fn done()->!i32{1};fn main()->void{f:=fn(){done()! + 1};take(f())}`, "i32"},
+		{"inferred_lambda_return_values", `fn main()->void{f:=fn(n:i32){if n>0 {return "pos"};n};y:String|i32=f(1)}`, ""},
+		{"expected_lambda_return", `fn apply(f:(i32)->?i32)->?i32{f(1)};fn read()->?i32{nil};fn main()->void{apply(fn(n:i32){read()! + n})}`, ""},
+		{"expected_lambda_rejects", `fn apply(f:(i32)->i32)->i32{f(1)};fn read()->?i32{nil};fn main()->void{apply(fn(n:i32){read()! + n})}`, "must accept propagated"},
+		{"nested_lambda_owns_failure", `fn read()->?i32{nil};fn outer()->i32{f:=fn(){read()!};7}`, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			p, err := parser.NewModuleParser()

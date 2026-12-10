@@ -683,7 +683,8 @@ func TestPropagationExtractsSuccessBranch(t *testing.T) {
 	assign := ast.Assign(ast.ID("handle"), ast.Spawn(ast.Int(10)))
 	valueCall := ast.CallExpr(ast.Member(ast.ID("handle"), "value"))
 	prop := ast.Prop(valueCall)
-	module := ast.NewModule([]ast.Statement{assign, prop}, nil, nil)
+	fn := ast.Fn("run", nil, []ast.Statement{assign, prop}, nil, nil, nil, false, false)
+	module := ast.NewModule([]ast.Statement{fn}, nil, nil)
 	diags, err := checker.CheckModule(module)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -702,7 +703,8 @@ func TestPropagationExtractsSuccessBranch(t *testing.T) {
 func TestPropagationRequiresFutureErrorUnion(t *testing.T) {
 	checker := New()
 	prop := ast.Prop(ast.Int(5))
-	module := ast.NewModule([]ast.Statement{prop}, nil, nil)
+	fn := ast.Fn("run", nil, []ast.Statement{prop}, nil, nil, nil, false, false)
+	module := ast.NewModule([]ast.Statement{fn}, nil, nil)
 	diags, err := checker.CheckModule(module)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)

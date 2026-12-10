@@ -9,7 +9,7 @@ func checkMainSignatures(module *ast.Module) []Diagnostic {
 	var diags []Diagnostic
 	for _, stmt := range module.Body {
 		fn, ok := stmt.(*ast.FunctionDefinition)
-		if !ok || fn == nil || fn.ID == nil || fn.ID.Name != "main" || fn.IsPrivate {
+		if !ok || !isEntryMain(fn) {
 			continue
 		}
 		if len(fn.Params) != 0 || len(fn.GenericParams) != 0 || !mainReturnTypeAllowed(fn.ReturnType) {
@@ -20,6 +20,11 @@ func checkMainSignatures(module *ast.Module) []Diagnostic {
 		}
 	}
 	return diags
+}
+
+// isEntryMain reports whether a top-level definition is a program entry point.
+func isEntryMain(fn *ast.FunctionDefinition) bool {
+	return fn != nil && fn.ID != nil && fn.ID.Name == "main" && !fn.IsPrivate
 }
 
 func mainReturnTypeAllowed(expr ast.TypeExpression) bool {

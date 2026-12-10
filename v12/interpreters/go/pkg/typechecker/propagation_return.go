@@ -7,12 +7,16 @@ import (
 )
 
 // Propagation returns the original failure; it cannot use discard-to-void
-// coercion to make that failure fit a declared completion result.
+// coercion to make that failure fit a declared completion result. Without a
+// declared or expected return type, the failures become members of the
+// inferred one (§11.2.2). Package-level `!` is rejected in
+// package_propagation.go.
 func (c *Checker) checkPropagationReturn(expr *ast.PropagationExpression, operand Type) []Diagnostic {
 	expected, inside := c.currentReturnType()
-	if !inside || expected == nil || isUnknownType(expected) || operand == nil || isUnknownType(operand) {
-		return nil // Inferred and top-level propagation need a separate contract.
+	if !inside || operand == nil || isUnknownType(operand) {
+		return nil
 	}
+	inferred := expected == nil || isUnknownType(expected)
 	var diags []Diagnostic
 	seen := map[string]bool{}
 	var visit func(Type)
@@ -46,7 +50,12 @@ func (c *Checker) checkPropagationReturn(expr *ast.PropagationExpression, operan
 			}
 			return
 		}
-		if isFailureType(c, typ) && !c.propagatedFailureFits(typ, expected, map[string]bool{}) {
+		if !isFailureType(c, typ) {
+			return
+		}
+		if inferred {
+			c.notePropagatedFailure(typ)
+		} else if !c.propagatedFailureFits(typ, expected, map[string]bool{}) {
 			diags = append(diags, Diagnostic{Node: expr, Message: fmt.Sprintf("typechecker: enclosing return type %s must accept propagated %s", typeName(expected), typeName(typ))})
 		}
 	}

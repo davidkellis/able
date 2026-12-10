@@ -3,6 +3,7 @@ package typechecker
 // pushReturnType records the current function's expected return type.
 func (c *Checker) pushReturnType(typ Type) {
 	c.returnTypeStack = append(c.returnTypeStack, typ)
+	c.propagatedFailureStack = append(c.propagatedFailureStack, failureFrame{taskDepth: c.taskBodyDepth})
 }
 
 // popReturnType restores the previous expected return type.
@@ -11,6 +12,31 @@ func (c *Checker) popReturnType() {
 		return
 	}
 	c.returnTypeStack = c.returnTypeStack[:len(c.returnTypeStack)-1]
+	c.propagatedFailureStack = c.propagatedFailureStack[:len(c.propagatedFailureStack)-1]
+}
+
+// failureFrame collects the failure members `!` returns from one function or
+// lambda body. A spawn or iterator body inside it is a separate task body.
+type failureFrame struct {
+	taskDepth int
+	failures  []Type
+}
+
+// notePropagatedFailure records a failure member that `!` returns from the
+// innermost function or lambda; an omitted return type includes it (§11.2.2).
+func (c *Checker) notePropagatedFailure(typ Type) {
+	if n := len(c.propagatedFailureStack); n > 0 && c.propagatedFailureStack[n-1].taskDepth == c.taskBodyDepth {
+		c.propagatedFailureStack[n-1].failures = append(c.propagatedFailureStack[n-1].failures, typ)
+	}
+}
+
+// propagatedFailures returns the failure members `!` has returned so far from
+// the innermost function or lambda.
+func (c *Checker) propagatedFailures() []Type {
+	if n := len(c.propagatedFailureStack); n > 0 {
+		return c.propagatedFailureStack[n-1].failures
+	}
+	return nil
 }
 
 // currentReturnType returns the innermost expected return type, if any.
