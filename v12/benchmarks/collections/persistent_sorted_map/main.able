@@ -1,0 +1,97 @@
+package bench_persistent_sorted_map
+
+## PersistentSortedMap (path-copying B+tree) on 10^6 random i32 keys: insert
+## (each set makes a new version), lookup, ordered iteration, range queries,
+## remove. Each round prints its phase times in milliseconds and a checksum;
+## later rounds are the warmed ones. main.go runs the same work on a plain Go
+## persistent B+tree and on Go's map + sort.
+## Usage: main [n] [rounds]
+
+import able.kernel.{Array}
+import able.collections.array
+import able.collections.persistent_sorted_map.{PersistentSortedMap}
+import able.os
+import able.numbers.parse.{parse_i32}
+
+extern java fn now_nanos() -> i64 { return System.nanoTime(); }
+
+fn millis(start: i64, stop: i64) -> i64 { (stop - start) // 1000000_i64 }
+
+## n pseudo-random keys in [0, 2^31), the same sequence as main.go.
+fn random_keys(count: i32, seed: i64) -> Array i32 {
+  state := seed
+  keys: Array i32 := Array.with_capacity(count)
+  index := 0
+  while index < count {
+    state = (state * 1103515245_i64 + 12345_i64) % 2147483648_i64
+    keys.push(state as i32)
+    index = index + 1
+  }
+  keys
+}
+
+fn run_round(round: i32, keys: Array i32, queries: Array i32, span: i32) -> void {
+  count := keys.len()
+  map: PersistentSortedMap i32 i32 := PersistentSortedMap.new()
+  t0 := now_nanos()
+  index := 0
+  while index < count {
+    map = map.set(keys.read_slot(index), index)
+    index = index + 1
+  }
+  t1 := now_nanos()
+  found: i64 := 0_i64
+  index = 0
+  while index < count {
+    map.get(keys.read_slot(index)) match {
+      case nil => {},
+      case value: i32 => { found = found + (value as i64) }
+    }
+    index = index + 1
+  }
+  t2 := now_nanos()
+  ordered: i64 := 0_i64
+  previous := -1
+  for entry in map {
+    if entry.key <= previous { raise "out of order" }
+    previous = entry.key
+    ordered = ordered + (entry.key as i64)
+  }
+  t3 := now_nanos()
+  ranged: i64 := 0_i64
+  for start in queries {
+    stop := if start > 2147483647 - span { 2147483647 } else { start + span }
+    for entry in map.between(start, stop) { ranged = ranged + (entry.value as i64) }
+  }
+  t4 := now_nanos()
+  index = 0
+  while index < count {
+    map = map.remove(keys.read_slot(index))
+    index = index + 1
+  }
+  t5 := now_nanos()
+  print(`round ${round} insert ${millis(t0, t1)} get ${millis(t1, t2)} iterate ${millis(t2, t3)} range ${millis(t3, t4)} remove ${millis(t4, t5)} ms; check ${found} ${ordered} ${ranged} ${map.len()}`)
+}
+
+fn arg_or(args: Array String, index: i32, fallback: i32) -> i32 {
+  if args.len() <= index { return fallback }
+  parse_i32(args.read_slot(index)) match {
+    case value: i32 => value,
+    case _ => fallback
+  }
+}
+
+fn main() -> void {
+  args := os.args()
+  count := arg_or(args, 0, 1000000)
+  rounds := arg_or(args, 1, 7)
+  keys := random_keys(count, 42_i64)
+  queries := random_keys(10000, 7_i64)
+  ## About 100 keys per query at n = 10^6.
+  span := (2147483647_i64 // (count as i64) * 100_i64) as i32
+  round := 0
+  while round < rounds {
+    run_round(round, keys, queries, span)
+    round = round + 1
+  }
+}
