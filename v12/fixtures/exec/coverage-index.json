@@ -707,7 +707,6 @@
   {"id": "exec/07_02_02_typed_lambda_parameters","status": "seeded","spec_sections": ["7.2.2"],"focus": "lambda parameters with type annotations"},
   {"id": "exec/07_02_03_typed_lambda_parameter_diag","status": "seeded","spec_sections": ["7.2.2"],"focus": "typed lambda parameters reject mismatched arguments"},
   {"id": "exec/07_06_03_placeholder_scope_in_called_functions","status": "seeded","spec_sections": ["7.6.3"],"focus": "placeholders in functions called from a placeholder lambda body start their own lambdas"},
-  {"id": "exec/07_06_03_placeholder_receiver_callable_argument","status": "seeded","spec_sections": ["7.6.3"],"focus": "@.filter(@ > 2) keeps the function-typed argument a separate lambda"},
   {"id": "exec/07_07_overload_ambiguity_diag","status": "seeded","spec_sections": ["7.7"],"focus": "a call two overloads match equally well is ambiguous"},
   {"id": "exec/08_01_declaration_else_array_pattern_in_loops","status": "seeded","spec_sections": ["5.4","8.1"],"focus": "[a, b] := pair else { ... } at the start of a loop body"},
   {"id": "exec/08_01_singleton_pattern_with_constructing_body","status": "seeded","spec_sections": ["8.1.2"],"focus": "a singleton struct clause pattern matches only that singleton"},
