@@ -1,0 +1,14 @@
+{
+  "description": "for loops over buffered and unbuffered channels block for values and end when the channel is closed and drained, in main and in tasks",
+  "expect": {
+    "stdout": [
+      "unbuffered 10",
+      "buffered 10",
+      "sum from task 6",
+      "two producers 33",
+      "send closed",
+      "closed empty 0"
+    ],
+    "exit": 0
+  }
+}

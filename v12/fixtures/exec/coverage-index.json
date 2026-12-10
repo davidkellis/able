@@ -508,6 +508,7 @@
   {"id": "exec/12_34_future_ufcs","status": "seeded","spec_sections": ["7.6","9.4","12.2.3","12.3"],"focus": "Future UFCS method captures preserve pending handles, alias signatures and canonical members"},
   {"id": "exec/12_35_future_annotation_completion","status": "seeded","spec_sections": ["4.7","9.4","11.2","12.2.3","12.3"],"focus": "Annotated Future method contracts, pending UFCS captures, void cancellation completion and preserved nil/false Future results"},
   {"id": "exec/12_36_global_completion_contracts","status": "seeded","spec_sections": ["6.12.0","11.2","12.2.4"],"focus": "Global completion values are actual void in serial/goroutine execution; postfix ! continues and or skips handlers."},
+  {"id": "exec/12_37_channel_for_iteration","status": "seeded","spec_sections": ["12.2.4","12.5"],"focus": "for over buffered/unbuffered channels blocks until a value arrives and ends when closed and drained; main-thread send/receive lets tasks run"},
   {"id": "exec/13_01_package_structure_modules","status": "seeded","spec_sections": ["13.1","13.2","13.4"],"focus": "directory-derived package paths, hyphen normalization, and package-segment imports"},
   {"id": "exec/13_02_packages_visibility_diag","status": "seeded","spec_sections": ["13.2-13.5"],"focus": "package imports, private type/impl visibility errors"},
   {"id": "exec/13_03_package_config_prelude","status": "seeded","spec_sections": ["13.3"],"focus": "package.yml root name selection and package-scope preludes"},
