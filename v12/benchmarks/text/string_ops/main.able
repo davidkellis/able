@@ -1,0 +1,58 @@
+## String operation benchmark: trim, split, to_upper, index_of and number
+## parsing over a generated text. Usage: main.able <op> <iterations> [lines].
+## Warmed cost per iteration = (time(n2) - time(n1)) / (n2 - n1).
+## The matched Go program is main.go.
+
+import able.os
+import able.text.string.*
+import able.numbers.parse.{parse_i64, parse_f64}
+import able.collections.array
+
+fn build_text(lines: i32) -> String {
+  builder := StringBuilder.with_capacity(lines * 48)
+  i := 0
+  while i < lines {
+    builder.push_string(`  item${i},${(i * 7919) % 100000},${i % 1000}.${i % 97},  Wörd${i % 13} tail \n`)
+    i = i + 1
+  }
+  builder.finish()!!
+}
+
+fn run(op: String, lines: Array String, text: String) -> i64 {
+  sum := 0_i64
+  if op == "trim" {
+    for line in lines {
+      if line.trim().ends_with("tail") { sum = sum + 1_i64 }
+    }
+  } elsif op == "split" {
+    for line in lines { sum = sum + (line.split(",").len() as i64) }
+  } elsif op == "upper" {
+    sum = sum + (text.to_upper().len_bytes() as i64)
+  } elsif op == "index" {
+    for line in lines { sum = sum + ((line.index_of("Wörd") or { 0_u64 }) as i64) }
+  } elsif op == "parse" {
+    for line in lines {
+      fields := line.split(",")
+      sum = sum + (parse_i64(fields.get(1)!!) or { 0_i64 })
+      scaled := (parse_f64(fields.get(2)!!) or { 0.0 }) * 100.0
+      sum = sum + (scaled as i64)
+    }
+  }
+  sum
+}
+
+fn main() {
+  args := os.args()
+  op := args.get(0) or { "trim" }
+  iterations := parse_i64(args.get(1) or { "1" }) or { 1_i64 }
+  count := parse_i64(args.get(2) or { "200000" }) or { 200000_i64 }
+  text := build_text(count as i32)
+  lines := text.lines()
+  total := 0_i64
+  done := 0_i64
+  while done < iterations {
+    total = total + run(op, lines, text)
+    done = done + 1_i64
+  }
+  print(`${op} ${total}`)
+}
