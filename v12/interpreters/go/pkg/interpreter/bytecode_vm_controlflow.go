@@ -134,7 +134,7 @@ func (vm *bytecodeVM) evalExpressionBytecodeProgram(program *bytecodeProgram, en
 	}
 	innerVM := vm.interp.acquireBytecodeVM(env)
 	defer vm.interp.releaseBytecodeVM(innerVM)
-	innerVM.expressionReturnType = vm.propagationReturnType(vm.currentProgram)
+	innerVM.expressionReturnType, innerVM.expressionInCallable = vm.propagationContext(vm.currentProgram)
 	val, err := innerVM.run(program)
 	if err != nil {
 		return nil, err

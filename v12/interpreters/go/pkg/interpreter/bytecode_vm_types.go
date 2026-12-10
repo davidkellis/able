@@ -298,6 +298,7 @@ type bytecodeVM struct {
 	bytecodePrimitiveMaterializationCounters map[bytecodePrimitiveMaterializationKey]*uint64
 	currentProgram                           *bytecodeProgram // tracks the active program for resume after yield
 	expressionReturnType                     ast.TypeExpression
+	expressionInCallable                     bool
 	bytecodeProgramEntryPending              bool
 	activeLookup                             bytecodeActiveLookupProgramState
 	globalLookupCache                        map[*bytecodeProgram][]bytecodeGlobalLookupCacheEntry

@@ -9,10 +9,24 @@ import (
 // return from the enclosing callable. Keep that context on the VM, not in shared
 // program metadata. A nested callable's own declaration takes precedence.
 func (vm *bytecodeVM) propagationReturnType(program *bytecodeProgram) ast.TypeExpression {
+	rt, _ := vm.propagationContext(program)
+	return rt
+}
+
+// propagationContext reports the enclosing callable's return type and whether
+// there is an enclosing callable at all. Outside any callable (package level,
+// or a program run without a function frame) `!` raises the Error, as in the
+// tree-walker; inside a callable with an omitted return type it returns it.
+func (vm *bytecodeVM) propagationContext(program *bytecodeProgram) (ast.TypeExpression, bool) {
 	if program != nil && (program.returnTypeMetadataCached || program.returnType != nil) {
-		return program.returnType
+		return program.returnType, true
 	}
-	return vm.expressionReturnType
+	return vm.expressionReturnType, vm.expressionInCallable
+}
+
+func (vm *bytecodeVM) propagationAcceptsError(program *bytecodeProgram, val runtime.Value) bool {
+	rt, inCallable := vm.propagationContext(program)
+	return inCallable && vm.interp.acceptsPropagationError(rt, val, vm.env)
 }
 
 func (vm *bytecodeVM) execPropagation(program **bytecodeProgram, instructions *[]bytecodeInstruction, validatedIntConsts *[]bool, slotConstIntImmTable **bytecodeSlotConstIntImmediateTable, instr *bytecodeInstruction) (bool, error) {
@@ -31,7 +45,7 @@ func (vm *bytecodeVM) execPropagation(program **bytecodeProgram, instructions *[
 		return false, returnSignal{value: val, node: instr.node}
 	}
 	if errVal, ok := vm.interp.propagationErrorValue(val, vm.env); ok {
-		if vm.interp.acceptsPropagationError(vm.propagationReturnType(*program), val, vm.env) {
+		if vm.propagationAcceptsError(*program, val) {
 			if vm.hasCallFrames() {
 				if err := vm.finishInlineReturn(program, instructions, validatedIntConsts, slotConstIntImmTable, instr, val, bytecodeSimpleTypeCheckUnknown); err != nil {
 					return false, err

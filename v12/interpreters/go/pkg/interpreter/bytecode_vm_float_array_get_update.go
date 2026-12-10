@@ -161,7 +161,7 @@ func (vm *bytecodeVM) fusedArrayGetPropagatedValue(program **bytecodeProgram, in
 	if !vm.fusedArrayGetCanSkipPropagationCheck(result) {
 		if errVal, ok := vm.interp.propagationErrorValue(result.value, vm.env); ok {
 			vm.truncateStack(stackBase)
-			if vm.interp.acceptsPropagationError(vm.propagationReturnType(*program), result.value, vm.env) {
+			if vm.propagationAcceptsError(*program, result.value) {
 				if vm.hasCallFrames() {
 					if err := vm.finishInlineReturn(program, instructions, validatedIntConsts, slotConstIntImmTable, instr, result.value, bytecodeSimpleTypeCheckUnknown); err != nil {
 						return nil, false, err
