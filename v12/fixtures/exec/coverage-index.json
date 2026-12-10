@@ -495,7 +495,6 @@
   {"id": "exec/12_01_bytecode_spawn_basic","status": "seeded","spec_sections": ["12.2"],"focus": "bytecode-friendly spawn with future.value()"},
   {"id": "exec/12_02_async_spawn_combo","status": "seeded","spec_sections": ["12.2","12.3","12.6"],"focus": "spawn task scheduling, cancellation, fairness, and await integration"},
   {"id": "exec/12_02_future_fairness_cancellation","status": "seeded","spec_sections": ["12.2.5"],"focus": "future_yield fairness, future_cancelled, and future_flush draining"},
-  {"id": "exec/12_03_raised_error_task_failure","status": "seeded","spec_sections": ["12.2.3"],"focus": "a raised Error fails its task; value() and status() report the error's message"},
   {"id": "exec/12_03_spawn_future_status_error","status": "seeded","spec_sections": ["12.3"],"focus": "future status/value memoization and error propagation"},
   {"id": "exec/12_04_future_cancel_barriers","status": "seeded","spec_sections": ["11.3.2","12.1.1","12.2.3","12.2.4"],"focus": "channel-ordered cancellation observation in cleanup, repeated terminal values, idempotent cancellation and resolved-task stability"},
   {"id": "exec/12_04_future_handle_value_view","status": "seeded","spec_sections": ["12.4"],"focus": "future handle vs value view, error propagation, and cancellation"},
