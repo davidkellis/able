@@ -10,8 +10,8 @@ fn walk(cursor:?Node)->i32 {
   total:=0
   loop {
     if cursor==nil {break}
-    total+=cursor!.value
-    cursor=cursor!.next
+    total+=cursor!!.value
+    cursor=cursor!!.next
   }
   total
 }
@@ -19,21 +19,21 @@ fn walk(cursor:?Node)->i32 {
 fn walk_while(cursor:?Node)->i32 {
   total:=0
   while cursor!=nil {
-    total+=cursor.value
-    cursor=cursor.next
+    total+=cursor!!.value
+    cursor=cursor!!.next
   }
   total
 }
 
 fn advance(value:?i32)->i32 {
   if value==nil {return -1}
-  value=value+1
+  value=value!!+1
   if value==nil {return -2}
-  value+2
+  value!!+2
 }
 
 fn field_update(node:?Node)->i32 {
-  if node!=nil {node.value=17;node.value} else {0}
+  if node!=nil {node!!.value=17;node!!.value} else {0}
 }
 
 fn reset(value:?i32)->i32 {
@@ -47,22 +47,22 @@ fn captured()->i32 {
 }
 
 fn residual(value:?i32)->i32 {
-  value match {case nil=>-1,case _=>value+4}
+  value match {case nil=>-1,case v: i32=>v+4}
 }
 
 fn statement_match(value:?i32)->i32 {
   result:=0
-  value match {case nil=>result=-2,case _=>result=value+5}
+  value match {case nil=>result=-2,case v: i32=>result=v+5}
   result
 }
 
 fn guarded(value:?i32)->i32 {
-  value match {case nil=>-3,case _ if value>0=>value+6,case _=>value+7}
+  value match {case nil=>-3,case v: i32 if v>0=>v+6,case v: i32=>v+7}
 }
 
 fn stable_capture(value:?i32)->i32 {
   read:=fn()->?i32 {value}
-  if value!=nil {print(read());value+1} else {0}
+  if value!=nil {print(read());value!!+1} else {0}
 }
 
 fn main() {

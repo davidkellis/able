@@ -1,5 +1,5 @@
 {
-  "description": "08 13 truthy option guards",
+  "description": "truthiness guards on optionals with explicit unwraps (no flow narrowing)",
   "expect": {
     "stdout": [
       "1",

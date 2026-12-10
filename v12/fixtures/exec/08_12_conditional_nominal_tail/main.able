@@ -36,7 +36,7 @@ fn choose_alias(flag:bool,left:Left,right:Right)->i32 {
   remember(picked)
 }
 fn saved_value()->i32 {
-  saved match {case Left {value}=>value,case Right {value}=>value,case _=>-1}
+  saved match {case l: Left=>l.value,case r: Right=>r.value,case _=>-1}
 }
 
 fn main()->void {

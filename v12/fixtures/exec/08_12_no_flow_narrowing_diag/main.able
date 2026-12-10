@@ -1,0 +1,11 @@
+package exec_08_12_no_flow_narrowing_diag
+
+## Able has no flow narrowing: a `?i32` stays `?i32` after an `x != nil` test,
+## so it cannot be an arithmetic operand (spec 4.6.2).
+fn next(value: ?i32) -> i32 {
+  if value != nil { value + 1 } else { 0 }
+}
+
+fn main() {
+  print(next(1))
+}
