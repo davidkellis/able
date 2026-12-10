@@ -341,6 +341,7 @@
   {"id": "exec/08_01_union_match_basic","status": "seeded","spec_sections": ["6.6","4.6","8.1.2"],"focus": "union match ordering with wildcard fallback"},
   {"id": "exec/08_02_bytecode_loop_basics","status": "seeded","spec_sections": ["8.2.1","8.2.2","8.2.4"],"focus": "bytecode-friendly while and for loops with continue"},
   {"id": "exec/08_02_loop_expression_break_value","status": "seeded","spec_sections": ["8.2.3","8.3.5"],"focus": "loop expression yields break payloads or nil for bare breaks"},
+  {"id": "exec/08_02_nullable_array_iteration","status": "seeded","spec_sections": ["4.6.2","8.2.2"],"focus": "for loops and iterators over Array ?i32 and Array ?String in one program, nil elements included"},
   {"id": "exec/08_02_numeric_sum_loop","status": "seeded","spec_sections": ["6.1","6.3","8.2.2"],"focus": "integer literals, arithmetic, accumulation in for-range loop"},
   {"id": "exec/08_02_range_inclusive_exclusive","status": "seeded","spec_sections": ["8.2.5"],"focus": "inclusive/exclusive range iteration with ascending and descending bounds"},
   {"id": "exec/08_02_while_continue_break","status": "seeded","spec_sections": ["8.2.1","8.2.4"],"focus": "while loop condition checks with continue skipping and break exiting"},
