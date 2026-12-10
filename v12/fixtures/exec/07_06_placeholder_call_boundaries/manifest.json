@@ -1,0 +1,25 @@
+{
+  "description": "placeholder lambda boundaries at call arguments that expect a function: methods, interface methods, free, overloaded and generic callees, pipes, nested calls, operators and casts",
+  "expect": {
+    "stdout": [
+      "2",
+      "2",
+      "2",
+      "3",
+      "123",
+      "tally 3",
+      "three true",
+      "flag true",
+      "3",
+      "5",
+      "6",
+      "32",
+      "9",
+      "7",
+      "1.5",
+      "1.5",
+      "2"
+    ],
+    "exit": 0
+  }
+}

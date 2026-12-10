@@ -1,0 +1,89 @@
+package exec_07_06_placeholder_call_boundaries
+
+## Semantics: the smallest enclosing expression that expects a function is the
+## placeholder lambda's boundary (spec 7.6.3). An argument whose parameter is a
+## function type is its own lambda, for methods, interface methods, free,
+## overloaded (when every candidate agrees, spec 7.7) and generic callees; a
+## call with no such parameter is the lambda itself, as is a pipe step's call.
+
+import able.collections.array
+
+struct Box { items: Array i32 }
+
+methods Box {
+  fn count(self: Self, keep: i32 -> bool) -> i32 {
+    n := 0
+    for item in self.items { if keep(item) { n = n + 1 } }
+    n
+  }
+}
+
+interface Sieve for Self {
+  fn kept(self: Self, keep: i32 -> bool) -> i32
+}
+
+impl Sieve for Box {
+  fn kept(self: Self, keep: i32 -> bool) -> i32 { self.count(keep) }
+}
+
+fn sieve_big<S: Sieve>(s: S) -> i32 { s.kept(@ > 4) }
+
+fn count(xs: Array i32, keep: i32 -> bool) -> i32 {
+  n := 0
+  for x in xs { if keep(x) { n = n + 1 } }
+  n
+}
+
+fn tally(xs: Array i32, keep: i32 -> bool) -> String { `tally ${count(xs, keep)}` }
+fn tally(label: String, keep: i32 -> bool) -> String { `${label} ${keep(3)}` }
+
+fn pick(n: i32, keep: i32 -> bool) -> String { `fn ${keep(n)}` }
+fn pick(n: i32, flag: bool) -> String { `flag ${flag}` }
+
+fn keep_all<T>(xs: Array T, keep: T -> bool) -> i32 {
+  n := 0
+  for x in xs { if keep(x) { n = n + 1 } }
+  n
+}
+
+fn ident<T>(x: T) -> T { x }
+
+fn add(a: i32, b: i32) -> i32 { a + b }
+fn digits(a: i32, b: i32, c: i32) -> i32 { a * 100 + b * 10 + c }
+fn double(n: i32) -> i32 { n * 2 }
+
+fn sum_mapped(xs: Array i32, f: i32 -> i32) -> i32 {
+  total := 0
+  for x in xs { total = total + f(x) }
+  total
+}
+
+fn apply(f: i32 -> i32, v: i32) -> i32 { f(v) }
+fn apply_f(f: i32 -> f64, v: i32) -> f64 { f(v) }
+
+fn main() -> void {
+  xs := [1, 3, 5, 7]
+  print(xs.filter(@ > 4).len())
+  box := Box { items: [1, 5, 9] }
+  print(box.count(@ > 4))
+  print(sieve_big(box))
+  print(count(xs, @ > 2))
+  joined := digits(@1, @2, @3)
+  print(joined(1, 2, 3))
+  print(tally(xs, @ > 2))
+  print(tally("three", @ > 2))
+  chosen := pick(3, @ > 2)
+  print(chosen(5))
+  print(keep_all(xs, @ > 2))
+  inc := ident(@ + 1)
+  print(inc(4))
+  print(5 |> add(@, 1))
+  print(sum_mapped(xs, double(@)))
+  print(apply(@ * 2 + 1, 4))
+  print(apply(@, 7))
+  to_f := @ as f64
+  print(to_f(3) / 2.0)
+  print(apply_f(@ as f64, 3) / 2.0)
+  above_two := count(@, @ > 2)
+  print(above_two([1, 2, 3, 4]))
+}
