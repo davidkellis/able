@@ -684,3 +684,24 @@ func (e *SerialExecutor) restoreCurrent(prev *runtime.FutureValue, prevActive bo
 	e.paused = prevPaused
 	e.cond.Broadcast()
 }
+
+// awaitWithWorker blocks a synchronous caller until handle settles. While the
+// caller sleeps the worker may run queued tasks, including tasks woken later
+// by timers or host callbacks; once the handle settles the worker finishes its
+// current task before synchronous evaluation resumes.
+func (e *SerialExecutor) awaitWithWorker(handle *runtime.FutureValue) {
+	e.mu.Lock()
+	e.forceAuto++
+	e.cond.Broadcast()
+	e.mu.Unlock()
+	handle.Await()
+	e.mu.Lock()
+	e.forceAuto--
+	if e.forceAuto < 0 {
+		e.forceAuto = 0
+	}
+	for e.syncDepth > 0 && e.forceAuto == 0 && (e.workerInFlight > 0 || (e.active && !e.paused)) && !e.closed {
+		e.cond.Wait()
+	}
+	e.mu.Unlock()
+}
