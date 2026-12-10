@@ -452,6 +452,17 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				return diags, final
 			}
 		}
+		if declared, ok := c.declaredInterfaceWithMember(ty.InterfaceName, memberName); ok {
+			if methodType, safetyDiags, ok := c.interfaceMemberFunctionForAccess(env, expr, declared, nil, ty, memberName); ok {
+				diags = append(diags, safetyDiags...)
+				if len(safetyDiags) > 0 {
+					c.infer.set(expr, UnknownType{})
+					return diags, UnknownType{}
+				}
+				final := c.finalizeMemberAccessType(expr, wrapType, methodType)
+				return diags, final
+			}
+		}
 		allowMethodSets := true
 		if fnType, ok, detail := c.lookupMethod(objectType, memberName, allowMethodSets, false); ok {
 			final := c.finalizeMemberAccessType(expr, wrapType, fnType)
@@ -498,6 +509,17 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 					args = res.args
 				}
 				if methodType, safetyDiags, ok := c.interfaceMemberFunctionForAccess(env, expr, res.iface, args, ty, memberName); ok {
+					diags = append(diags, safetyDiags...)
+					if len(safetyDiags) > 0 {
+						c.infer.set(expr, UnknownType{})
+						return diags, UnknownType{}
+					}
+					final := c.finalizeMemberAccessType(expr, wrapType, methodType)
+					return diags, final
+				}
+			}
+			if declared, ok := c.declaredInterfaceWithMember(iface.InterfaceName, memberName); ok {
+				if methodType, safetyDiags, ok := c.interfaceMemberFunctionForAccess(env, expr, declared, ty.Arguments, ty, memberName); ok {
 					diags = append(diags, safetyDiags...)
 					if len(safetyDiags) > 0 {
 						c.infer.set(expr, UnknownType{})
