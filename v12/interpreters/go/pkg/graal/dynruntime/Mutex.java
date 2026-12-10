@@ -1,70 +1,83 @@
 package able.prog;
 
-import java.util.concurrent.locks.Condition;
-import java.util.concurrent.locks.ReentrantLock;
-import java.util.ArrayList;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.locks.AbstractQueuedSynchronizer;
 
-/** Able mutexes have Go-style, rather than JVM thread, ownership. */
+/**
+ * Able mutexes have Go-style, rather than JVM thread, ownership: any task may
+ * unlock a held mutex. An uncontended lock or unlock is one compare-and-set;
+ * contended lockers queue and park in the synchronizer, which lets newcomers
+ * barge as Go's mutex does in its normal mode.
+ */
 public final class Mutex {
-    private final ReentrantLock state = new ReentrantLock();
-    private final Condition changed = state.newCondition();
-    private volatile boolean held;
-    private ArrayList<Runnable> listeners;
+    /** State 0 is unlocked, 1 is locked; there is no owner. */
+    private static final class Sync extends AbstractQueuedSynchronizer {
+        @Override protected boolean tryAcquire(int ignored) { return getState() == 0 && compareAndSetState(0, 1); }
+        @Override protected boolean tryRelease(int ignored) { return compareAndSetState(1, 0); }
+        boolean held() { return getState() != 0; }
+    }
+
+    private static final VarHandle LISTENERS;
+    static {
+        try {
+            LISTENERS = MethodHandles.lookup().findVarHandle(Mutex.class, "listeners", ConcurrentLinkedQueue.class);
+        } catch (ReflectiveOperationException failure) {
+            throw new ExceptionInInitializerError(failure);
+        }
+    }
+
+    private final Sync sync = new Sync();
+    /** Wakers of `await_lock` arms waiting for an unlock; made on first use. */
+    private volatile ConcurrentLinkedQueue<Runnable> listeners;
     public static Mutex create() { return new Mutex(); }
 
     public void lock() {
-        try { state.lockInterruptibly(); }
+        try { sync.acquireInterruptibly(1); }
         catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
             throw new KernelFailure("FutureError", "mutex lock interrupted");
         }
-        try {
-            while (held) changed.await();
-            held = true;
-        } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
-            throw new KernelFailure("FutureError", "mutex lock interrupted");
-        } finally { state.unlock(); }
     }
 
     public void unlock() {
-        ArrayList<Runnable> ready = null;
-        state.lock();
-        try {
-            if (!held) throw new KernelFailure("MutexUnlocked", "unlock of unlocked mutex");
-            held = false;
-            changed.signal();
-            ready = listeners;
-            listeners = null;
-        } finally { state.unlock(); }
-        if (ready != null)
-            for (Runnable waker : ready) {
-                try { waker.run(); } catch (Throwable ignored) { }
-            }
+        if (!sync.release(1)) throw new KernelFailure("MutexUnlocked", "unlock of unlocked mutex");
+        ConcurrentLinkedQueue<Runnable> waiting = listeners;
+        if (waiting != null && !waiting.isEmpty()) wake(waiting);
     }
+
+    private static void wake(ConcurrentLinkedQueue<Runnable> waiting) {
+        Runnable waker;
+        while ((waker = waiting.poll()) != null) {
+            try { waker.run(); } catch (Throwable ignored) { }
+        }
+    }
+
+    /**
+     * Runs `waker` once the mutex is (or becomes) unlocked. The waker is added
+     * before the state is read again and `unlock` releases before it looks for
+     * wakers, so one of the two sees the other; whichever removes the waker
+     * from the queue runs it, so it runs exactly once.
+     */
     public Runnable register(Runnable waker) {
-        state.lock();
-        try {
-            if (held) {
-                if (listeners == null) listeners = new ArrayList<>();
-                listeners.add(waker);
-                return () -> {
-                    state.lock();
-                    try { if (listeners != null) listeners.remove(waker); }
-                    finally { state.unlock(); }
-                };
-            }
-        } finally { state.unlock(); }
-        waker.run();
-        return () -> {};
+        if (!sync.held()) {
+            waker.run();
+            return () -> {};
+        }
+        ConcurrentLinkedQueue<Runnable> waiting = listeners;
+        if (waiting == null) {
+            ConcurrentLinkedQueue<Runnable> created = new ConcurrentLinkedQueue<>();
+            waiting = LISTENERS.compareAndSet(this, null, created) ? created : listeners;
+        }
+        waiting.add(waker);
+        if (!sync.held() && waiting.remove(waker)) {
+            waker.run();
+            return () -> {};
+        }
+        ConcurrentLinkedQueue<Runnable> registered = waiting;
+        return () -> registered.remove(waker);
     }
-    public boolean awaitLockReady() { return !held; }
-    public boolean tryLock() {
-        state.lock();
-        try {
-            if (held) return false;
-            held = true;
-            return true;
-        } finally { state.unlock(); }
-    }
+    public boolean awaitLockReady() { return !sync.held(); }
+    public boolean tryLock() { return sync.tryAcquire(1); }
 }
