@@ -203,14 +203,7 @@ func bytecodeIntegerImmediateRawFast(left runtime.Value, operator string, right 
 		if rightVal == 0 {
 			return kind, 0, true, newDivisionByZeroError()
 		}
-		quotient, remainder, fits := euclideanDivModInt64(leftVal, rightVal)
-		if !fits {
-			return "", 0, false, nil
-		}
-		if err := ensureFitsInt64Type(kind, quotient); err != nil {
-			return kind, 0, true, err
-		}
-		result = remainder
+		result = euclideanRemInt64(leftVal, rightVal)
 	default:
 		return "", 0, false, nil
 	}

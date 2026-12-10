@@ -326,25 +326,21 @@ func (vm *bytecodeVM) execBinarySlotConst(instr *bytecodeInstruction, right runt
 			if rightInt.IsSmall() && rightInt.Int64Fast() == 0 {
 				return nil, true, newDivisionByZeroError()
 			}
-			if rightInt.IsSmall() && rightInt.Int64Fast() == -1 {
-				val, err := evaluateDivModFast("%", left, right)
-				return val, true, err
-			}
 			switch lv := left.(type) {
 			case runtime.IntegerValue:
 				if lv.IsSmall() && rightInt.IsSmall() {
-					_, rem, _ := euclideanDivModInt64(lv.Int64Fast(), rightInt.Int64Fast())
+					rem := euclideanRemInt64(lv.Int64Fast(), rightInt.Int64Fast())
 					return bytecodeRawIntegerResultValue(lv.TypeSuffix, rem), true, nil
 				}
 			case *runtime.IntegerValue:
 				if lv != nil && lv.IsSmallRef() && rightInt.IsSmall() {
-					_, rem, _ := euclideanDivModInt64(lv.Int64FastRef(), rightInt.Int64Fast())
+					rem := euclideanRemInt64(lv.Int64FastRef(), rightInt.Int64Fast())
 					return bytecodeRawIntegerResultValue(lv.TypeSuffix, rem), true, nil
 				}
 			}
 			if leftInt, ok := bytecodeIntegerValue(left); ok {
 				if leftInt.IsSmall() && rightInt.IsSmall() {
-					_, rem, _ := euclideanDivModInt64(leftInt.Int64Fast(), rightInt.Int64Fast())
+					rem := euclideanRemInt64(leftInt.Int64Fast(), rightInt.Int64Fast())
 					return bytecodeRawIntegerResultValue(leftInt.TypeSuffix, rem), true, nil
 				}
 				val, err := evaluateDivMod(vm.interp, "%", leftInt, right)

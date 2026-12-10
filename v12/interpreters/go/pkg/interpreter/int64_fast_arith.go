@@ -203,6 +203,21 @@ func euclideanDivModInt64(dividend, divisor int64) (int64, int64, bool) {
 	return q, r, true
 }
 
+// euclideanRemInt64 is the Euclidean remainder; callers check zero first.
+// Go defines MinInt64 % -1 as 0, and 0 <= r < |divisor| always fits the
+// promoted operand type, so `%` never needs the quotient's overflow check.
+func euclideanRemInt64(dividend, divisor int64) int64 {
+	r := dividend % divisor
+	if r < 0 {
+		if divisor > 0 {
+			r += divisor
+		} else {
+			r -= divisor
+		}
+	}
+	return r
+}
+
 // bigNewInt returns a *big.Int from an int64 value. This is just big.NewInt
 // but named explicitly to signal it's the only alloc in the fast path.
 func bigNewInt(v int64) *big.Int {

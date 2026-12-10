@@ -265,11 +265,7 @@ func storeSlotBinaryIntSlotConstI32Raw(operator string, leftVal int64, rightVal 
 		if rightVal == 0 {
 			return 0, true, newDivisionByZeroError()
 		}
-		quotient, remainder, fits := euclideanDivModInt64(leftVal, rightVal)
-		if !fits || quotient < math.MinInt32 || quotient > math.MaxInt32 {
-			return 0, true, newOverflowError("integer overflow")
-		}
-		result = remainder
+		result = euclideanRemInt64(leftVal, rightVal)
 	default:
 		return 0, false, nil
 	}
@@ -352,11 +348,7 @@ func storeSlotBinaryIntSlotConstI32RawResult(operator string, leftVal int64, rig
 		if rightVal == 0 {
 			return nil, true, newDivisionByZeroError()
 		}
-		quotient, remainder, fits := euclideanDivModInt64(leftVal, rightVal)
-		if !fits || quotient < math.MinInt32 || quotient > math.MaxInt32 {
-			return nil, true, newOverflowError("integer overflow")
-		}
-		result = remainder
+		result = euclideanRemInt64(leftVal, rightVal)
 	default:
 		return nil, false, nil
 	}

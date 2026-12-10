@@ -217,14 +217,15 @@ func evaluateDivMod(i *Interpreter, op string, left runtime.Value, right runtime
 			if r == 0 {
 				return nil, newDivisionByZeroError()
 			}
+			if op == "%" {
+				return boxedOrSmallIntegerValue(targetType, euclideanRemInt64(l, r)), nil
+			}
 			q, rem, fits := euclideanDivModInt64(l, r)
 			if err := ensureFitsInt64Type(targetType, q); fits && err == nil {
 				if err := ensureFitsInt64Type(targetType, rem); err == nil {
 					switch op {
 					case "//":
 						return boxedOrSmallIntegerValue(targetType, q), nil
-					case "%":
-						return boxedOrSmallIntegerValue(targetType, rem), nil
 					case "/%":
 						return i.makeDivModResult(
 							targetType,
@@ -236,6 +237,16 @@ func evaluateDivMod(i *Interpreter, op string, left runtime.Value, right runtime
 			}
 		}
 	}
+	if op == "%" {
+		remainder, err := computeRemainder(lv, rv)
+		if err != nil {
+			return nil, err
+		}
+		if boxed, ok := maybeBoxedIntegerValue(remainder); ok {
+			return boxed, nil
+		}
+		return remainder, nil
+	}
 	quotient, remainder, targetType, err := computeDivMod(lv, rv)
 	if err != nil {
 		return nil, err
@@ -246,11 +257,6 @@ func evaluateDivMod(i *Interpreter, op string, left runtime.Value, right runtime
 			return boxed, nil
 		}
 		return quotient, nil
-	case "%":
-		if boxed, ok := maybeBoxedIntegerValue(remainder); ok {
-			return boxed, nil
-		}
-		return remainder, nil
 	case "/%":
 		return i.makeDivModResult(targetType, quotient, remainder)
 	default:
@@ -634,6 +640,28 @@ func computeDivMod(left runtime.IntegerValue, right runtime.IntegerValue) (runti
 		return runtime.IntegerValue{}, runtime.IntegerValue{}, runtime.IntegerI32, err
 	}
 	return runtime.NewBigIntValue(quotient, targetType), runtime.NewBigIntValue(remainder, targetType), targetType, nil
+}
+
+// computeRemainder is `%`: only the remainder must fit the promoted type, and
+// a Euclidean remainder always does, so MIN % -1 is 0 rather than overflow.
+func computeRemainder(left runtime.IntegerValue, right runtime.IntegerValue) (runtime.IntegerValue, error) {
+	if right.IsZero() {
+		return runtime.IntegerValue{}, newDivisionByZeroError()
+	}
+	targetType, err := promoteIntegerTypes(left.TypeSuffix, right.TypeSuffix)
+	if err != nil {
+		return runtime.IntegerValue{}, err
+	}
+	if l, lok := left.ToInt64(); lok {
+		if r, rok := right.ToInt64(); rok {
+			return runtime.NewSmallInt(euclideanRemInt64(l, r), targetType), nil
+		}
+	}
+	_, remainder, err := euclideanDivModBig(runtime.CloneBigInt(left.BigInt()), runtime.CloneBigInt(right.BigInt()))
+	if err != nil {
+		return runtime.IntegerValue{}, err
+	}
+	return runtime.NewBigIntValue(remainder, targetType), nil
 }
 
 func euclideanDivModBig(dividend *big.Int, divisor *big.Int) (*big.Int, *big.Int, error) {

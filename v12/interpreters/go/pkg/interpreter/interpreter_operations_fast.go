@@ -398,23 +398,19 @@ func evaluateDivModFast(op string, left runtime.Value, right runtime.Value) (run
 			if err != nil {
 				return nil, err
 			}
-			q, rem, fits := euclideanDivModInt64(l, r)
-			if !fits {
-				return evaluateDivModFastWide(op, lv, rv)
-			}
-			// All division-family operations validate the Euclidean pair,
-			// including a quotient discarded by remainder-only syntax.
-			if err := ensureFitsInt64Type(targetType, q); err != nil {
-				return nil, err
-			}
 			switch op {
-			case "//":
-				return bytecodeRawIntegerResultValue(targetType, q), nil
 			case "%":
-				if err := ensureFitsInt64Type(targetType, rem); err != nil {
+				// A remainder always fits; only `//` checks the quotient.
+				return bytecodeRawIntegerResultValue(targetType, euclideanRemInt64(l, r)), nil
+			case "//":
+				q, _, fits := euclideanDivModInt64(l, r)
+				if !fits {
+					return evaluateDivModFastWide(op, lv, rv)
+				}
+				if err := ensureFitsInt64Type(targetType, q); err != nil {
 					return nil, err
 				}
-				return bytecodeRawIntegerResultValue(targetType, rem), nil
+				return bytecodeRawIntegerResultValue(targetType, q), nil
 			default:
 				return nil, fmt.Errorf("unsupported div/mod operator %s", op)
 			}
@@ -424,28 +420,28 @@ func evaluateDivModFast(op string, left runtime.Value, right runtime.Value) (run
 }
 
 func evaluateDivModFastWide(op string, lv, rv runtime.IntegerValue) (runtime.Value, error) {
-	quotient, remainder, targetType, err := computeDivMod(lv, rv)
-	if err != nil {
-		return nil, err
-	}
+	var result runtime.IntegerValue
 	switch op {
 	case "//":
-		if raw, ok := quotient.ToInt64(); ok {
-			return bytecodeRawIntegerResultValue(targetType, raw), nil
+		quotient, _, _, err := computeDivMod(lv, rv)
+		if err != nil {
+			return nil, err
 		}
-		if boxed, ok := maybeBoxedIntegerValue(quotient); ok {
-			return boxed, nil
-		}
-		return quotient, nil
+		result = quotient
 	case "%":
-		if raw, ok := remainder.ToInt64(); ok {
-			return bytecodeRawIntegerResultValue(targetType, raw), nil
+		remainder, err := computeRemainder(lv, rv)
+		if err != nil {
+			return nil, err
 		}
-		if boxed, ok := maybeBoxedIntegerValue(remainder); ok {
-			return boxed, nil
-		}
-		return remainder, nil
+		result = remainder
 	default:
 		return nil, fmt.Errorf("unsupported div/mod operator %s", op)
 	}
+	if raw, ok := result.ToInt64(); ok {
+		return bytecodeRawIntegerResultValue(result.TypeSuffix, raw), nil
+	}
+	if boxed, ok := maybeBoxedIntegerValue(result); ok {
+		return boxed, nil
+	}
+	return result, nil
 }

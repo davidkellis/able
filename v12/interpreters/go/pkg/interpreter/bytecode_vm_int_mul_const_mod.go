@@ -168,16 +168,7 @@ func bytecodeIntMulConstModConstFast(base runtime.Value, mulImmediate runtime.In
 	if err := ensureFitsInt64Type(mulImmediate.TypeSuffix, product); err != nil {
 		return nil, true, err
 	}
-	quotient, rem, fits := euclideanDivModInt64(product, modRaw)
-	if !fits {
-		return nil, true, newOverflowError("integer overflow")
-	}
-	if err := ensureFitsInt64Type(mulImmediate.TypeSuffix, quotient); err != nil {
-		return nil, true, err
-	}
-	if err := ensureFitsInt64Type(mulImmediate.TypeSuffix, rem); err != nil {
-		return nil, true, err
-	}
+	rem := euclideanRemInt64(product, modRaw)
 	if mulImmediate.TypeSuffix == runtime.IntegerI32 {
 		return bytecodeRawI32ResultValue(rem), true, nil
 	}
