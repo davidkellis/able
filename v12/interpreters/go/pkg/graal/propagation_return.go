@@ -34,13 +34,11 @@ func (g *gen) propagationFailureFits(failed, want valType, active map[string]boo
 
 // Synthetic module initializers are not annotated source functions; `!` in
 // one is package-level propagation. An omitted main return type means void
-// (§15.2), so it is a source contract too.
+// (§15.2), but `!` there is left to the checker: unchecked compiles keep
+// raising an Error and failing on nil at run time.
 func (g *gen) hasExplicitSourceReturnContract() bool {
-	if g.fn == nil || g.fn.fn == nil {
+	if g.fn == nil || g.fn.fn == nil || g.fn.fn.ReturnType == nil {
 		return false
-	}
-	if g.fn.fn.ReturnType == nil {
-		return g.fn.jvm == "able_main" && !g.fn.inferReturn
 	}
 	return !g.inModuleInitializer()
 }
