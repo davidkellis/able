@@ -17,7 +17,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 	if expr == nil {
 		return nil, UnknownType{}
 	}
-	if expressionContainsPlaceholder(expr.Object) {
+	if ast.HasVisiblePlaceholder(expr.Object) {
 		c.infer.set(expr, UnknownType{})
 		return nil, UnknownType{}
 	}

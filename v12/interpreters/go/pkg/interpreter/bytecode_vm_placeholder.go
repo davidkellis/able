@@ -17,7 +17,7 @@ func (vm *bytecodeVM) execPlaceholderLambda(instr *bytecodeInstruction) error {
 		return err
 	}
 	state := vm.interp.stateFromEnv(vm.env)
-	if state.hasPlaceholderFrame() {
+	if state.hasPlaceholderFrame() && !instr.placeholderOwnLambda {
 		innerVM := vm.interp.acquireBytecodeVM(vm.env)
 		val, err := innerVM.run(program)
 		vm.interp.releaseBytecodeVM(innerVM)
@@ -68,4 +68,27 @@ func (vm *bytecodeVM) execPlaceholderValue(instr *bytecodeInstruction) error {
 	vm.appendStackValue(val)
 	vm.ip++
 	return nil
+}
+
+// emitPlaceholderCallableArgument lowers an argument of a placeholder lambda
+// body's root call whose parameter expects a function: it is a new lambda,
+// not a use of the enclosing lambda's parameters.
+func emitPlaceholderCallableArgument(ctx *bytecodeLoweringContext, expr ast.Expression) (bool, error) {
+	for _, arg := range ctx.placeholderCallableArgs {
+		if arg != expr {
+			continue
+		}
+		plan, ok, err := placeholderPlanForExpression(expr)
+		if err != nil || !ok {
+			return false, err
+		}
+		ctx.emit(bytecodeInstruction{
+			op:                   bytecodeOpPlaceholderLambda,
+			node:                 expr,
+			argCount:             plan.paramCount,
+			placeholderOwnLambda: true,
+		})
+		return true, nil
+	}
+	return false, nil
 }

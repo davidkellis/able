@@ -6,48 +6,123 @@ type placeholderPlan struct {
 	paramCount int
 }
 
-type placeholderAnalyzer struct {
-	highestIndex   int
-	hasPlaceholder bool
+func placeholderFunctionPlan(expr ast.Expression) (placeholderPlan, bool) {
+	arity, ok, err := ast.PlaceholderLambdaArity(expr)
+	if err != nil || !ok {
+		return placeholderPlan{}, false
+	}
+	return placeholderPlan{paramCount: arity}, true
 }
 
-func placeholderFunctionPlan(expr ast.Expression) (placeholderPlan, bool) {
-	if expr == nil {
-		return placeholderPlan{}, false
+// placeholderLambdaPlan decides whether expr is a placeholder lambda (spec
+// 7.6.3). For a call it first records which arguments expect a function: each
+// such argument is its own lambda (`xs.filter(@ > 4)`), so a call whose
+// placeholders all sit in those arguments is an ordinary call. The record on
+// the call is what the Go runtimes follow.
+func (c *Checker) placeholderLambdaPlan(env *Environment, expr ast.Expression) (placeholderPlan, bool) {
+	call, isCall := expr.(*ast.FunctionCall)
+	if isCall && call != nil && call.PlaceholderCallableArgs != nil {
+		call.PlaceholderCallableArgs = nil
 	}
-	if _, ok := expr.(*ast.AssignmentExpression); ok {
-		return placeholderPlan{}, false
+	plan, ok := placeholderFunctionPlan(expr)
+	if !ok || !isCall || call == nil || ast.ContainsPlaceholder(call.Callee) {
+		return plan, ok
 	}
-	if bin, ok := expr.(*ast.BinaryExpression); ok {
-		if bin.Operator == "|>" || bin.Operator == "|>>" {
-			return placeholderPlan{}, false
+	if !c.markPlaceholderCallableArguments(env, call) {
+		return plan, ok
+	}
+	return placeholderFunctionPlan(expr)
+}
+
+func (c *Checker) markPlaceholderCallableArguments(env *Environment, call *ast.FunctionCall) bool {
+	callee := c.placeholderCalleeType(env, call)
+	var marks []bool
+	for index, arg := range call.Arguments {
+		if !ast.ContainsPlaceholder(arg) || !argumentExpectsFunction(callee, len(call.Arguments), index) {
+			continue
 		}
+		if marks == nil {
+			marks = make([]bool, len(call.Arguments))
+		}
+		marks[index] = true
 	}
-	analyzer := &placeholderAnalyzer{}
-	if err := analyzer.visitExpression(expr); err != nil {
-		return placeholderPlan{}, false
+	call.PlaceholderCallableArgs = marks
+	return marks != nil
+}
+
+// placeholderCalleeType resolves a call's callee before its arguments are
+// checked. Diagnostics are dropped: the call or the lambda body checks the
+// callee again.
+func (c *Checker) placeholderCalleeType(env *Environment, call *ast.FunctionCall) Type {
+	switch callee := call.Callee.(type) {
+	case *ast.Identifier:
+		if typ, ok := env.Lookup(callee.Name); ok {
+			return typ
+		}
+	case *ast.MemberAccessExpression:
+		_, typ := c.checkMemberCallTarget(env, callee)
+		if selection, ok := c.methodSelections[callee]; ok && len(selection.Overloads) > 1 {
+			return FunctionOverloadType{Overloads: selection.Overloads}
+		}
+		return typ
 	}
-	if !analyzer.hasPlaceholder {
-		return placeholderPlan{}, false
-	}
-	if call, ok := expr.(*ast.FunctionCall); ok {
-		calleeHas := expressionContainsPlaceholder(call.Callee)
-		argsHave := false
-		for _, arg := range call.Arguments {
-			if expressionContainsPlaceholder(arg) {
-				argsHave = true
-				break
+	return UnknownType{}
+}
+
+// argumentExpectsFunction reports a function-typed parameter at index. An
+// overloaded callee supplies it only when every candidate of this arity has
+// the same parameter type there (spec 7.7).
+func argumentExpectsFunction(callee Type, args, index int) bool {
+	switch fn := callee.(type) {
+	case FunctionType:
+		return index < len(fn.Params) && isFunctionParameterType(fn.Params[index])
+	case FunctionOverloadType:
+		var agreed Type
+		for _, overload := range fn.Overloads {
+			if !overloadArityAccepts(overload, args) {
+				continue
+			}
+			if index >= len(overload.Params) || !isFunctionParameterType(overload.Params[index]) {
+				return false
+			}
+			if agreed == nil {
+				agreed = overload.Params[index]
+			} else if !typesEquivalentForSignature(agreed, overload.Params[index]) {
+				return false
 			}
 		}
-		if calleeHas && !argsHave && !ast.PlaceholderReceiver(call.Callee) {
-			return placeholderPlan{}, false
+		return agreed != nil
+	}
+	return false
+}
+
+// checkPlaceholderArgument types an argument that is its own placeholder
+// lambda. With a known expected function type of the same arity (for an
+// overloaded callee, the type every candidate agrees on) the lambda takes that
+// type, as its body is not checked separately.
+func (c *Checker) checkPlaceholderArgument(env *Environment, arg ast.Expression, expected Type) ([]Diagnostic, Type) {
+	diags, typ := c.checkExpression(env, arg)
+	want, ok := expected.(FunctionType)
+	if !ok {
+		return diags, typ
+	}
+	if got, isFunction := typ.(FunctionType); isFunction && len(got.Params) == len(want.Params) {
+		c.infer.set(arg, want)
+		return diags, want
+	}
+	return diags, typ
+}
+
+func isFunctionParameterType(t Type) bool {
+	for {
+		alias, ok := t.(AliasType)
+		if !ok {
+			break
 		}
+		t = alias.Target
 	}
-	count := analyzer.highestIndex
-	if count == 0 {
-		count = 1
-	}
-	return placeholderPlan{paramCount: count}, true
+	_, ok := t.(FunctionType)
+	return ok
 }
 
 // placeholderArgumentsOnly reports a call whose placeholders are whole
@@ -81,251 +156,5 @@ func (c *Checker) checkPlaceholderUsingCall(env *Environment, call *ast.Function
 }
 
 func expressionContainsPlaceholder(expr ast.Expression) bool {
-	if expr == nil {
-		return false
-	}
-	analyzer := &placeholderAnalyzer{}
-	_ = analyzer.visitExpression(expr)
-	return analyzer.hasPlaceholder
-}
-
-func (p *placeholderAnalyzer) visitExpression(expr ast.Expression) error {
-	if expr == nil {
-		return nil
-	}
-	switch e := expr.(type) {
-	case *ast.PlaceholderExpression:
-		p.hasPlaceholder = true
-		idx := 1
-		if e.Index != nil {
-			idx = *e.Index
-		}
-		if idx <= 0 {
-			return nil
-		}
-		if idx > p.highestIndex {
-			p.highestIndex = idx
-		}
-		return nil
-	case *ast.BinaryExpression:
-		if e.Operator == "|>" || e.Operator == "|>>" {
-			return nil
-		}
-		if err := p.visitExpression(e.Left); err != nil {
-			return err
-		}
-		return p.visitExpression(e.Right)
-	case *ast.UnaryExpression:
-		return p.visitExpression(e.Operand)
-	case *ast.TypeCastExpression:
-		return p.visitExpression(e.Expression)
-	case *ast.FunctionCall:
-		if err := p.visitExpression(e.Callee); err != nil {
-			return err
-		}
-		for _, arg := range e.Arguments {
-			if err := p.visitExpression(arg); err != nil {
-				return err
-			}
-		}
-		return nil
-	case *ast.MemberAccessExpression:
-		if err := p.visitExpression(e.Object); err != nil {
-			return err
-		}
-		if memberExpr, ok := e.Member.(ast.Expression); ok {
-			return p.visitExpression(memberExpr)
-		}
-		return nil
-	case *ast.ImplicitMemberExpression:
-		return nil
-	case *ast.IndexExpression:
-		if err := p.visitExpression(e.Object); err != nil {
-			return err
-		}
-		return p.visitExpression(e.Index)
-	case *ast.BlockExpression:
-		for _, stmt := range e.Body {
-			if err := p.visitStatement(stmt); err != nil {
-				return err
-			}
-		}
-		return nil
-	case *ast.AssignmentExpression:
-		if err := p.visitExpression(e.Right); err != nil {
-			return err
-		}
-		if targetExpr, ok := e.Left.(ast.Expression); ok {
-			return p.visitExpression(targetExpr)
-		}
-		return nil
-	case *ast.StringInterpolation:
-		for _, part := range e.Parts {
-			if err := p.visitExpression(part); err != nil {
-				return err
-			}
-		}
-		return nil
-	case *ast.StructLiteral:
-		for _, field := range e.Fields {
-			if field != nil && field.Value != nil {
-				if err := p.visitExpression(field.Value); err != nil {
-					return err
-				}
-			}
-		}
-		for _, src := range e.FunctionalUpdateSources {
-			if err := p.visitExpression(src); err != nil {
-				return err
-			}
-		}
-		return nil
-	case *ast.ArrayLiteral:
-		for _, el := range e.Elements {
-			if err := p.visitExpression(el); err != nil {
-				return err
-			}
-		}
-		return nil
-	case *ast.RangeExpression:
-		if err := p.visitExpression(e.Start); err != nil {
-			return err
-		}
-		return p.visitExpression(e.End)
-	case *ast.MatchExpression:
-		if err := p.visitExpression(e.Subject); err != nil {
-			return err
-		}
-		for _, clause := range e.Clauses {
-			if clause == nil {
-				continue
-			}
-			if clause.Guard != nil {
-				if err := p.visitExpression(clause.Guard); err != nil {
-					return err
-				}
-			}
-			if err := p.visitExpression(clause.Body); err != nil {
-				return err
-			}
-		}
-		return nil
-	case *ast.OrElseExpression:
-		if err := p.visitExpression(e.Expression); err != nil {
-			return err
-		}
-		return p.visitExpression(e.Handler)
-	case *ast.RescueExpression:
-		if err := p.visitExpression(e.MonitoredExpression); err != nil {
-			return err
-		}
-		for _, clause := range e.Clauses {
-			if clause == nil {
-				continue
-			}
-			if clause.Guard != nil {
-				if err := p.visitExpression(clause.Guard); err != nil {
-					return err
-				}
-			}
-			if err := p.visitExpression(clause.Body); err != nil {
-				return err
-			}
-		}
-		return nil
-	case *ast.EnsureExpression:
-		if err := p.visitExpression(e.TryExpression); err != nil {
-			return err
-		}
-		return p.visitExpression(e.EnsureBlock)
-	case *ast.IfExpression:
-		if err := p.visitExpression(e.IfCondition); err != nil {
-			return err
-		}
-		if err := p.visitExpression(e.IfBody); err != nil {
-			return err
-		}
-		for _, clause := range e.ElseIfClauses {
-			if clause == nil {
-				continue
-			}
-			if err := p.visitExpression(clause.Condition); err != nil {
-				return err
-			}
-			if err := p.visitExpression(clause.Body); err != nil {
-				return err
-			}
-		}
-		if e.ElseBody != nil {
-			if err := p.visitExpression(e.ElseBody); err != nil {
-				return err
-			}
-		}
-		return nil
-	case *ast.PropagationExpression:
-		return p.visitExpression(e.Expression)
-	case *ast.UnwrapExpression:
-		return p.visitExpression(e.Expression)
-	case *ast.AwaitExpression:
-		return p.visitExpression(e.Expression)
-	case *ast.LoopExpression:
-		return p.visitExpression(e.Body)
-	case *ast.IteratorLiteral,
-		*ast.LambdaExpression,
-		*ast.SpawnExpression,
-		*ast.Identifier,
-		*ast.IntegerLiteral,
-		*ast.FloatLiteral,
-		*ast.BooleanLiteral,
-		*ast.StringLiteral,
-		*ast.CharLiteral,
-		*ast.NilLiteral:
-		return nil
-	default:
-		return nil
-	}
-}
-
-func (p *placeholderAnalyzer) visitStatement(stmt ast.Statement) error {
-	if stmt == nil {
-		return nil
-	}
-	if expr, ok := stmt.(ast.Expression); ok {
-		return p.visitExpression(expr)
-	}
-	switch s := stmt.(type) {
-	case *ast.ReturnStatement:
-		if s.Argument != nil {
-			return p.visitExpression(s.Argument)
-		}
-	case *ast.RaiseStatement:
-		if s.Expression != nil {
-			return p.visitExpression(s.Expression)
-		}
-	case *ast.ForLoop:
-		if err := p.visitExpression(s.Iterable); err != nil {
-			return err
-		}
-		return p.visitExpression(s.Body)
-	case *ast.WhileLoop:
-		if err := p.visitExpression(s.Condition); err != nil {
-			return err
-		}
-		return p.visitExpression(s.Body)
-	case *ast.BreakStatement:
-		if s.Value != nil {
-			return p.visitExpression(s.Value)
-		}
-	case *ast.ContinueStatement:
-		return nil
-	case *ast.YieldStatement:
-		if s.Expression != nil {
-			return p.visitExpression(s.Expression)
-		}
-	case *ast.PreludeStatement, *ast.ExternFunctionBody, *ast.ImportStatement, *ast.DynImportStatement, *ast.PackageStatement:
-		return nil
-	default:
-		return nil
-	}
-	return nil
+	return ast.ContainsPlaceholder(expr)
 }

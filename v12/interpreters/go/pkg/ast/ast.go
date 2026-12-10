@@ -398,6 +398,10 @@ type FunctionCall struct {
 	TypeArguments    []TypeExpression `json:"typeArguments,omitempty"`
 	Using            []*Identifier    `json:"using,omitempty"`
 	IsTrailingLambda bool             `json:"isTrailingLambda"`
+	// PlaceholderCallableArgs marks the arguments whose parameter expects a
+	// function, so a placeholder in one is that argument's own lambda (spec
+	// 7.6.3). The typechecker sets it; see PlaceholderLambdaArity.
+	PlaceholderCallableArgs []bool `json:"-"`
 }
 
 func NewFunctionCall(callee Expression, args []Expression, typeArgs []TypeExpression, isTrailingLambda bool) *FunctionCall {

@@ -6,35 +6,7 @@ import (
 )
 
 func placeholderPlanForExpression(expr ast.Expression) (placeholderPlan, bool, error) {
-	if expr == nil {
-		return placeholderPlan{}, false, nil
-	}
-	switch n := expr.(type) {
-	case *ast.AssignmentExpression:
-		return placeholderPlan{}, false, nil
-	case *ast.BinaryExpression:
-		if n.Operator == "|>" || n.Operator == "|>>" {
-			return placeholderPlan{}, false, nil
-		}
-	}
-	plan, ok, err := analyzePlaceholderExpression(expr)
-	if err != nil || !ok {
-		return plan, ok, err
-	}
-	if call, isCall := expr.(*ast.FunctionCall); isCall {
-		calleeHas := expressionContainsPlaceholder(call.Callee)
-		argsHave := false
-		for _, arg := range call.Arguments {
-			if expressionContainsPlaceholder(arg) {
-				argsHave = true
-				break
-			}
-		}
-		if calleeHas && !argsHave && !ast.PlaceholderReceiver(call.Callee) {
-			return placeholderPlan{}, false, nil
-		}
-	}
-	return plan, true, nil
+	return analyzePlaceholderExpression(expr)
 }
 
 func emitBlock(ctx *bytecodeLoweringContext, i *Interpreter, block *ast.BlockExpression) error {

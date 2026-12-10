@@ -90,13 +90,14 @@ func (s *evalState) peekRaise() (runtime.Value, bool) {
 	return s.raiseStack[len(s.raiseStack)-1], true
 }
 
-func (s *evalState) pushPlaceholderFrame(paramCount int, args []runtime.Value) {
+func (s *evalState) pushPlaceholderFrame(paramCount int, args []runtime.Value, callableArgs []ast.Expression) {
 	if s == nil {
 		return
 	}
 	frame := placeholderFrame{
-		args:       args,
-		paramCount: paramCount,
+		args:         args,
+		paramCount:   paramCount,
+		callableArgs: callableArgs,
 	}
 	s.placeholderStack = append(s.placeholderStack, frame)
 }
@@ -177,8 +178,9 @@ func (s *evalState) freezePendingDiagnosticContexts() {
 }
 
 type placeholderFrame struct {
-	args       []runtime.Value
-	paramCount int
+	args         []runtime.Value
+	paramCount   int
+	callableArgs []ast.Expression
 }
 
 func (f *placeholderFrame) valueAt(index int) (runtime.Value, error) {

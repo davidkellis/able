@@ -93,7 +93,8 @@ func (c *Checker) checkBinaryExpression(env *Environment, expr *ast.BinaryExpres
 	}
 
 	if expr.Operator == "|>" || expr.Operator == "|>>" {
-		pipeCall := buildPipeCall(expr)
+		_, lambda := c.placeholderLambdaPlan(env, expr.Right)
+		pipeCall := buildPipeCall(expr, lambda)
 		if pipeCall == nil {
 			return []Diagnostic{{Message: "typechecker: invalid pipe expression", Node: expr}}, UnknownType{}
 		}
@@ -454,11 +455,11 @@ func (c *Checker) supportsComparisonInterface(leftType, rightType Type) bool {
 	return false
 }
 
-func buildPipeCall(expr *ast.BinaryExpression) *ast.FunctionCall {
+func buildPipeCall(expr *ast.BinaryExpression, placeholderLambda bool) *ast.FunctionCall {
 	if expr == nil {
 		return nil
 	}
-	if _, ok := placeholderFunctionPlan(expr.Right); ok {
+	if placeholderLambda {
 		return ast.NewFunctionCall(expr.Right, []ast.Expression{expr.Left}, nil, false)
 	}
 	if call, ok := expr.Right.(*ast.FunctionCall); ok && call != nil {
