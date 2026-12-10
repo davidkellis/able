@@ -1,0 +1,10 @@
+package exec_06_03_float_narrowing_declaration_diag
+
+## Semantics: only widening converts between primitive number types, so an
+## f64 value can never have type f32 (spec 5.2.8, 6.3.2).
+
+fn main() -> void {
+  wide: f64 := 2.5
+  narrow: f32 := wide
+  print(narrow)
+}

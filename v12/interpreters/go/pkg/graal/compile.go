@@ -669,9 +669,7 @@ func (g *gen) emitRawExpr(expr ast.Expression) (valType, error) {
 	case *ast.IntegerLiteral:
 		return g.emitIntegerLiteral(n, false)
 	case *ast.FloatLiteral:
-		typ := floatLiteralType(n)
-		g.a.floatConst(n.Value, typ.vinfo())
-		return typ, nil
+		return g.emitFloatLiteral(n)
 	case *ast.CharLiteral:
 		return g.emitCharLiteral(n)
 	case *ast.BooleanLiteral:

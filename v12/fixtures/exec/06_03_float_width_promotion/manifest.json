@@ -1,0 +1,22 @@
+{
+  "description": "float literals adopt f32 from context; mixed float widths and integer/float operands promote",
+  "expect": {
+    "stdout": [
+      "f32",
+      "4.25 f64",
+      "f64",
+      "true",
+      "true",
+      "true",
+      "3.75 f32",
+      "4.5 f32",
+      "2.25 f64",
+      "0.5 f64",
+      "0.75 f32",
+      "1.75 f32",
+      "-0.75 f32",
+      "true"
+    ],
+    "exit": 0
+  }
+}

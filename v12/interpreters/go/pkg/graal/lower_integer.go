@@ -176,6 +176,14 @@ func untypedInteger(expr ast.Expression) bool {
 	return ok && lit.IntegerType == nil
 }
 
+func untypedFloat(expr ast.Expression) bool {
+	if unary, ok := expr.(*ast.UnaryExpression); ok && unary.Operator == ast.UnaryOperatorNegate {
+		expr = unary.Operand
+	}
+	lit, ok := expr.(*ast.FloatLiteral)
+	return ok && lit.FloatType == nil
+}
+
 func integerLiteralValue(expr ast.Expression) *big.Int {
 	negative := false
 	if unary, ok := expr.(*ast.UnaryExpression); ok && unary.Operator == ast.UnaryOperatorNegate {
@@ -232,6 +240,10 @@ func (g *gen) emitExpectedRaw(expr ast.Expression, want valType) (valType, error
 		g.hint, g.hinted = want, true
 	}
 	if _, numericContext := contextualNumericLiteralType(want); numericContext && untypedInteger(expr) {
+		g.hint, g.hinted = want, true
+	}
+	if untypedFloat(expr) {
+		// The expected type alone decides the literal's width (spec 6.1.2).
 		g.hint, g.hinted = want, true
 	}
 	if _, literal := expr.(*ast.ArrayLiteral); literal {

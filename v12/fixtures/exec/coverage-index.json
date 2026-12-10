@@ -149,6 +149,8 @@
   {"id": "exec/06_01_literals_numeric_contextual","status": "seeded","spec_sections": ["6.1.1","6.1.2"],"focus": "contextual numeric literal adoption for direct, generic, integer, and float targets"},
   {"id": "exec/06_01_literals_numeric_contextual_diag","status": "seeded","spec_sections": ["6.1.1","6.1.2"],"focus": "out-of-range numeric literal in typed context raises an error"},
   {"id": "exec/06_01_literals_operand_adoption","status": "seeded","spec_sections": ["6.1.1"],"focus": "unsuffixed literals adopt operand, literal-only and sibling contexts"},
+  {"id": "exec/06_03_float_width_promotion","status": "seeded","spec_sections": ["6.1.2","6.3.2"],"focus": "float literals adopt f32 from context; mixed float widths and integer/float operands promote"},
+  {"id": "exec/06_03_float_narrowing_declaration_diag","status": "seeded","spec_sections": ["5.2.8","6.3.2"],"focus": "an f64 value declared as f32 is an impossible typed declaration"},
   {"id": "exec/06_01_literals_string_char_escape","status": "seeded","spec_sections": ["6.1.4","6.1.5"],"focus": "string/char escapes and non-interpolated double-quoted literals"},
   {"id": "exec/06_01_local_factory_field_context","status": "seeded","spec_sections": ["4.1.6","5.3","6.1.7"],"focus": "unresolved local array factory receives its declared field destination context"},
   {"id": "exec/06_01_map_literal_explicit_types","status": "seeded","spec_sections": ["6.1.9","4.3","5.2.3"],"focus": "06 01 map literal explicit types"},

@@ -1,0 +1,8 @@
+{
+  "description": "an f64 value declared as f32 is an impossible typed declaration",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_03_float_narrowing_declaration_diag/main.able:8:3 typechecker: a value of type f64 can never have type f32 (spec 5.2.8)"
+    ]
+  }
+}
