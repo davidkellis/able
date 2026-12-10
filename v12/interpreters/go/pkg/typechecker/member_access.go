@@ -294,7 +294,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			return diags, final
 		}
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: array has no member '%s' (import able.collections.array for stdlib helpers)", memberName),
+			Message: arrayMissingMemberMessage(memberName),
 			Node:    expr,
 		})
 	case IntegerType, FloatType:
@@ -623,6 +623,10 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			// `!T` is `Error | T`: its members are reached after handling the
 			// error (spec 11.2.2), not through the union.
 			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: cannot access member '%s' on %s; handle the error first (`!`, `!!` or match)", memberName, typeName(ty)), Node: expr})
+		} else if isBareArrayApplication(ty) && c.arrayMembersKnown() {
+			// An `Array T` annotation names the builtin array: like an array
+			// literal, it has only the kernel's methods and those its impls supply.
+			diags = append(diags, Diagnostic{Message: arrayMissingMemberMessage(memberName), Node: expr})
 		} else if base, ok := ty.Base.(StructType); ok &&
 			(base.Fields != nil || base.Positional != nil || len(base.TypeParams) > 0) {
 			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: type '%s' has no member '%s'", typeName(ty), memberName), Node: expr})

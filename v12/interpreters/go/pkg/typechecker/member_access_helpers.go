@@ -254,3 +254,27 @@ func (c *Checker) missingMemberMessage(object Type, owner, name string) string {
 	}
 	return fmt.Sprintf("typechecker: struct '%s' has no member '%s'", owner, name)
 }
+
+func arrayMissingMemberMessage(memberName string) string {
+	return fmt.Sprintf("typechecker: array has no member '%s' (import able.collections.array for stdlib helpers)", memberName)
+}
+
+// isBareArrayApplication reports an `Array T` whose base is the builtin array
+// name rather than a declared struct (no kernel import in scope).
+func isBareArrayApplication(ty AppliedType) bool {
+	base, ok := ty.Base.(StructType)
+	return ok && base.StructName == "Array" && base.Fields == nil &&
+		base.Positional == nil && len(base.TypeParams) == 0
+}
+
+// arrayMembersKnown reports whether the program declares Array's inherent
+// methods (the kernel's `methods Array T`); without them an annotated array
+// stays unresolved and its members unchecked.
+func (c *Checker) arrayMembersKnown() bool {
+	for _, spec := range c.methodSets {
+		if name, ok := structName(spec.Target); ok && name == "Array" {
+			return true
+		}
+	}
+	return false
+}

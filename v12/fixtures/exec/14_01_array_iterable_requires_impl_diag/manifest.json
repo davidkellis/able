@@ -1,0 +1,10 @@
+{
+  "description": "Spec 14.1.2/10.2.2: Array's Iterable methods need the stdlib impl in the program; annotated and literal arrays alike, while for loops need no import",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/14_01_array_iterable_requires_impl_diag/main.able:11:48 typechecker: array has no member 'iterator' (import able.collections.array for stdlib helpers)",
+      "typechecker: v12/fixtures/exec/14_01_array_iterable_requires_impl_diag/main.able:13:38 typechecker: array has no member 'reduce' (import able.collections.array for stdlib helpers)",
+      "typechecker: v12/fixtures/exec/14_01_array_iterable_requires_impl_diag/main.able:24:9 typechecker: array has no member 'iterator' (import able.collections.array for stdlib helpers)"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+package exec_14_01_array_iterable_requires_impl_diag
+
+## Semantics: Array's Iterable methods (iterator, reduce, ...) come from the
+## stdlib's `impl Iterable T for Array T` in able.collections.array. Without
+## that impl in the program, an array has no such member, whether its type is
+## inferred from a literal or written as `Array i32`. A for loop over an array
+## needs no import.
+
+import able.core.iteration.{Iterable, Iterator}
+
+fn plain(items: Array i32) -> (Iterator i32) { items.iterator() }
+
+fn total(items: Array i32) -> ?i32 { items.reduce(fn(a: i32, b: i32) -> i32 { a + b }) }
+
+fn loop_sum(items: Array i32) -> i32 {
+  sum := 0
+  for v in items { sum = sum + v }
+  sum
+}
+
+fn main() -> void {
+  print(plain([1, 2]).next())
+  print(total([1, 2]))
+  print([3, 4].iterator().next())
+  print(loop_sum([5, 6]))
+}
