@@ -94,3 +94,28 @@ func (p *constPool) bootstrapAttribute() []byte {
 	attr.Write(body.Bytes())
 	return attr.Bytes()
 }
+
+// stringConcat emits a java.lang.invoke.StringConcatFactory call site. In
+// the recipe, \x01 marks each argument of desc in order.
+func (a *assembler) stringConcat(recipe, desc string) {
+	p := a.pool
+	if p.dynamic == nil {
+		p.dynamic = map[string]int{}
+	}
+	key := "\x00concat:" + recipe + "\x00" + desc
+	idx, ok := p.dynamic[key]
+	if !ok {
+		ref := p.methodRef("java/lang/invoke/StringConcatFactory", "makeConcatWithConstants", "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;")
+		var handle [3]byte
+		handle[0] = 6 // REF_invokeStatic
+		binary.BigEndian.PutUint16(handle[1:], uint16(ref))
+		bootstrap := len(p.bootstraps)
+		p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.add(15, handle[:], 1), args: []int{p.stringIndex(recipe)}})
+		var body [4]byte
+		binary.BigEndian.PutUint16(body[:2], uint16(bootstrap))
+		binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType("makeConcatWithConstants", desc)))
+		idx = p.add(18, body[:], 1)
+		p.dynamic[key] = idx
+	}
+	a.invokeDynamicIndex(idx, desc)
+}
