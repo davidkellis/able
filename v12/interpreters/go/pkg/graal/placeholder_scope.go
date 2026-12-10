@@ -69,6 +69,9 @@ func (g *gen) placeholderArgumentContexts(call *ast.FunctionCall) []valType {
 	if !placeholderArgument {
 		return nil
 	}
+	if params := g.groupArgumentContexts(call); params != nil {
+		return params
+	}
 	member, ok := call.Callee.(*ast.MemberAccessExpression)
 	if !ok || member.Safe || containsPlaceholder(member.Object) {
 		return nil
@@ -87,6 +90,8 @@ func (g *gen) placeholderArgumentContexts(call *ast.FunctionCall) []valType {
 		return nil
 	}
 	var found []valType
+	var declared [][]*ast.FunctionParameter
+	unbound := false
 	for method := range methodTargetsNamed(name.Name) {
 		if method.static || !g.methodSetVisible(method) {
 			continue
@@ -95,14 +100,42 @@ func (g *gen) placeholderArgumentContexts(call *ast.FunctionCall) []valType {
 		if !matches {
 			continue
 		}
-		if len(method.fn.GenericParams) != 0 || found != nil {
-			return nil
+		if params := methodArgumentParameters(method.fn, len(call.Arguments)); params != nil {
+			declared = append(declared, params)
+		}
+		if unbound || len(method.fn.GenericParams) != 0 || found != nil {
+			// Generic or overloaded methods bound the placeholder only where
+			// every candidate declares the same function type.
+			unbound = true
+			continue
 		}
 		sig, err := g.bindMethodTarget(method, receiver, bound, call.Arguments, nil)
 		if err != nil || len(sig.params) != len(call.Arguments)+1 {
-			return nil
+			unbound = true
+			continue
 		}
 		found = sig.params[1:]
 	}
+	if unbound {
+		return callableParameterContexts(declared, len(call.Arguments), 0)
+	}
+	if found == nil {
+		return g.interfaceArgumentContexts(name.Name, len(call.Arguments))
+	}
 	return found
+}
+
+// methodArgumentParameters is the declared parameters of a method that the
+// call's arguments fill, after the receiver.
+func methodArgumentParameters(fn *ast.FunctionDefinition, args int) []*ast.FunctionParameter {
+	if fn == nil {
+		return nil
+	}
+	switch {
+	case fn.IsMethodShorthand && len(fn.Params) == args:
+		return fn.Params
+	case !fn.IsMethodShorthand && len(fn.Params) == args+1:
+		return fn.Params[1:]
+	}
+	return nil
 }
