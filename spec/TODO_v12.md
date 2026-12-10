@@ -163,9 +163,8 @@
   Checked structural projection returns outcomes directly; literal adoption and
   existing nominal marker paths remain. See
   v12/design/graalvm-indexed-assignment-stores.md.
-  General union-with-void coercion, inferred/top-level propagation, and user
-  Error implementations for nil/void remain open. These questions are not
-  resolved by the completion API correction.
+  Union-with-void coercion, user Error implementations for nil/void and
+  inferred/top-level propagation were decided 2026-12-09 (§4.1.7, §11.2.2).
   Completed API correction and remaining questions: v12/design/completion-api-void.md.
   Open Error completion conversions now preserve failure/payload in !void and
   equivalent aliases/unions; other existing non-Error acceptance is unchanged.
@@ -189,9 +188,10 @@ language decision, and add cross-runtime coverage where behavior is observable.
   partial methods now preserve caller preparation. Canonical Channel/Mutex imports
   now retain declaration-backed ordinary, bound, safe and spawned members.
   Unimported legacy methods still need declaration/fallback coverage. Reconcile unimported legacy
-  String counts/iterator elements with canonical u64/char/u8 signatures. Reconcile
-  inferred/top-level propagation and dynamic failure-time enforcement under
-  §6.10/§11.2.2. Explicit statically known propagation into void-only source
+  String counts/iterator elements with canonical u64/char/u8 signatures. Inferred and
+  package-level propagation are decided (§11.2.2); dynamic failure-time
+  enforcement under §6.10 (a `!` operand whose type is only known at run time)
+  remains open. Explicit statically known propagation into void-only source
   functions is rejected. Newly created items are dynamically
   typed; successful paths alone do not settle the required check timing. Align the Go callback-placeholder
   builder with §7.6.3. §12.2.2's timing decision is resolved.
@@ -213,8 +213,8 @@ language decision, and add cross-runtime coverage where behavior is observable.
   contexts. Unconstrained imported results now retain their actual values through
   joins and safe callable fields. New open-result spawn blocks adopt a required
   Future payload contract; known payloads and existing handles retain invariance.
-  These changes do not complete the general dynamic ABI or resolve the open
-  union-with-void, inferred propagation, nil/void Error or qualified-header questions.
+  These changes do not complete the general dynamic ABI or decide dynamic
+  failure-time enforcement (§6.10).
 
 - Complete concurrent application performance and native-host progress beyond
   FileSystem/FileHandle. General Graal tasks use virtual threads; filesystem

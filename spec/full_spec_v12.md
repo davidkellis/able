@@ -2583,7 +2583,7 @@ fn Identifier[<GenericParamList>] ([ParameterList]) [-> ReturnType] [where <Cons
 -   **`([ParameterList])`**: Required parentheses enclosing the parameter list.
     -   **`ParameterList`**: Comma-separated list of parameters, each defined as `Identifier: Type` (e.g., `a: i32`, `user: User`). Type annotations are generally required unless future inference rules allow omission.
     -   May be empty: `()`.
--   **`[-> ReturnType]`**: Optional return type annotation. If omitted, the return type is inferred from the body's final expression or explicit `return` statements. If the body's last expression evaluates to `void` (e.g., a loop or a function that performs only side effects) and there's no explicit `return`, the return type is `void`. If the function is intended to return no data, use `-> void`. When the declared return type is `void`, the value of the last expression (or any explicit `return` expression) is ignored and the function is considered to return `void`.
+-   **`[-> ReturnType]`**: Optional return type annotation. If omitted, the return type is inferred from the body's final expression or explicit `return` statements, together with every failure the body propagates with `!` (§11.2.2). If the body's last expression evaluates to `void` (e.g., a loop or a function that performs only side effects), there's no explicit `return`, and nothing propagates, the return type is `void`. `main` is the exception: its omitted return type means `void` (§15.2). If the function is intended to return no data, use `-> void`. When the declared return type is `void`, the value of the last expression (or any explicit `return` expression) is ignored and the function is considered to return `void`.
 -   **`[where <ConstraintList>]`**: Optional clause placed after the return type (or parameter list if no return type) to specify constraints on `GenericParamList`.
 -   **`{ ExpressionList }`**: The function body block. Contains one or more expressions separated by newlines or semicolons.
     -   **Return Value**: The value of the *last expression* in `ExpressionList` is implicitly returned, *unless* an explicit `return` statement is encountered.
@@ -4369,6 +4369,36 @@ ExpressionReturningOptionOrResult!
 -   Static checking must verify that the enclosing return type accepts every
     possible propagated failure. The discard-to-void coercion cannot turn a
     propagated `Error` into success, including in a `!void` return.
+-   **Inferred return types.** When the enclosing function or lambda has no
+    declared return type and no expected function type supplies one, its
+    inferred return type is the union of its result (final expression and
+    `return` values, §7.1.1) and the failure members of every `!` operand in
+    its body: `nil` from an optional operand, and the operand's Error members
+    (`Error` itself for `!T`). Each member keeps its meaning; nothing is
+    converted. `main` is the exception: its omitted return type means `void`
+    (§15.2), so it must handle `nil` with `or`, `else` or `match`, and must
+    declare `-> !void` (or `-> !i32`) to propagate an `Error`.
+
+    ```able
+    fn first_word(words: Array String) {   ## inferred: ?String
+      w := words.get(0)!                   ## [] returns nil
+      `got ${w}`
+    }
+
+    fn bump(values: Array f64, at: i32) {  ## inferred: ?!void (nil | void | Error)
+      total := values.get(at)! + 1.0       ## missing index returns nil
+      values.set(0, total)                 ## !void: void, or the IndexError
+    }
+    ```
+-   **Package level.** `!` outside every function and lambda body (in a
+    package-level binding or statement) is a compile-time error: no function
+    receives the failure. Handle it with `or`, `else` or `match`.
+
+    ```able
+    xs := [1, 2]
+    x := xs.get(5)!              ## compile-time error: `!` at package level
+    y := xs.get(5) or { 0 }      ## fine
+    ```
 
 Nested and composite cases:
 

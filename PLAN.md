@@ -161,8 +161,8 @@ as verified by a custom framework. A selective import of describe/expect/eq stil
 fails checking at Expectation.to; the documented able.spec.* form works. These
 failures are retained, not counted as passing behavior. Consumer dictionaries,
 nominal/callable ownership graphs and concurrent/IO performance misses remain.
-Wider void-union coercion, inferred/top-level propagation and nil/void Error
-questions remain explicit. Tasks continue to use virtual threads.
+Void-union coercion, nil/void Error and inferred/top-level propagation are
+decided (2026-12-09). Tasks continue to use virtual threads.
 
 Heavy jobs remain serial under the original 3 GiB cap, 2 GiB high, zero swap,
 128 pids and 8 GiB host reserve. Peak observed before sealing/audit: 1.131
@@ -726,14 +726,17 @@ Phases:
   `operation`/`shift` fields. Enforced in the checker and all three backends
   (fixtures 11_05_void_union_*, 11_05_error_impl_void_nil_diag,
   06_01_arithmetic_error_fields, 06_10_dynamic_package_header_segments).
-  Inferred/top-level propagation remains open: when `nil` propagates out of a
-  function with an inferred `!void` result, the Go backends return `nil` and
-  Graal returns `void` (11_02_inferred_return_option_propagation pins only the
-  compile side). Keep explicit source return contracts distinct from
-  compiler-generated module initializers.
-- Fix `min % -1` for signed integers: every backend raises OverflowError, but
-  the spec defines the result as 0.
-- Diagnostics print `!void` as `Result void`; print the source spelling.
+  Inferred/top-level propagation decided 2026-12-09 (§11.2.2): an omitted
+  return type includes the failure members of every `!` operand (`first_word`
+  infers `?String`, `bump` infers `?!void`); `main` keeps its omitted `void`;
+  `!` at package level is a compile error. In progress on branch
+  inferred-propagation: Graal today turns a propagated `nil` into `void` or
+  rejects the function; package-level `!` fails at run time on every backend.
+  Keep explicit source return contracts distinct from compiler-generated
+  module initializers.
+- In progress: `min % -1` is 0 on every backend (branch min-rem); diagnostics
+  print types in source spelling, and Go/Graal agree on `Array.iterator()`
+  without the stdlib impl (branch tc-polish).
 - Complete remaining callable/value contexts and full Value interchange, plus
   repeated-eval compilation reuse. Imported function retention is now covered.
   Preserve Value, return-contract,

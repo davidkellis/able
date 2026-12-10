@@ -2,7 +2,10 @@
 
 The owner approved the proposals for package headers, void in unions and the
 Error interface, and arithmetic error fields on 2026-12-09; the spec now
-states them (§4.1.7, §6.10, §11.3.2).
+states them (§4.1.7, §6.10, §11.3.2). The same day the owner approved the
+propagation rules in §11.2.2: an omitted return type includes the failure
+members of every `!` operand in the body (`main` keeps its omitted `void`),
+and `!` at package level is a compile-time error.
 
 ## Float comparisons and hash keys
 
