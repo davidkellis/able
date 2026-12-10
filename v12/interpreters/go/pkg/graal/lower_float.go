@@ -28,7 +28,9 @@ func (g *gen) contextualFloatLiteralType(lit *ast.FloatLiteral) valType {
 
 func (g *gen) emitFloatLiteral(lit *ast.FloatLiteral) (valType, error) {
 	typ := g.contextualFloatLiteralType(lit)
-	if typ.kind == kindFloat && !math.IsInf(lit.Value, 0) && math.Abs(lit.Value) > math.MaxFloat32 {
+	// A literal fits f32 when rounding it to f32 stays finite (as in the
+	// checker): 3.4028235e+38 is f32's maximum written in decimal.
+	if typ.kind == kindFloat && !math.IsInf(lit.Value, 0) && math.IsInf(float64(float32(lit.Value)), 0) {
 		return valType{}, g.fail(lit, "literal %v does not fit in f32", lit.Value)
 	}
 	g.a.floatConst(lit.Value, typ.vinfo())

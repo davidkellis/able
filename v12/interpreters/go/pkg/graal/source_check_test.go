@@ -14,7 +14,9 @@ func TestCompilerSourceCheckingModes(t *testing.T) {
 			directory := t.TempDir()
 			entry := filepath.Join(directory, "main.able")
 			jar := filepath.Join(directory, "main.jar")
-			source := `fn main(){result:=(value:i32:=1_u64);print(result match{case _:Error=>true,case _=>false})}`
+			// The checker rejects the non-exhaustive match; the compiler itself
+			// accepts it, so off and warn still build and run the program.
+			source := `fn main(){x: i32 | String := 1;print(x match{case _: i32=>true})}`
 			if err := os.WriteFile(entry, []byte(source), 0o600); err != nil {
 				t.Fatal(err)
 			}
