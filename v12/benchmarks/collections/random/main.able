@@ -1,0 +1,49 @@
+package random_bench
+
+## Random benchmark: next_u64, int_in, next_f64 and shuffle draws from a
+## seeded xoshiro256** generator. Usage: main [reps] [draws]. Pair: main.go
+## (the same algorithm written directly in Go). Warmed cost per rep is
+## (time(reps=R) - time(reps=1)) / (R - 1).
+
+import able.kernel.{Array}
+import able.os
+import able.numbers.parse.{parse_i64}
+import able.random.{Random}
+
+fn arg_or(index: i32, fallback: i64) -> i64 {
+  args := os.args()
+  if index >= args.len() { return fallback }
+  parse_i64(args.read_slot(index)) match {
+    case value: i64 => value,
+    case _ => fallback
+  }
+}
+
+fn main() -> void {
+  reps := arg_or(0, 1)
+  draws := arg_or(1, 1000000)
+  rng := Random.seeded(20261210)
+  bits: u64 := 0
+  ints: i64 := 0
+  floats := 0.0
+  deck: Array i64 := Array.new()
+  i: i64 := 0
+  while i < 1000 { deck.push(i); i = i + 1 }
+  r: i64 := 0
+  while r < reps {
+    i = 0
+    while i < draws {
+      bits = bits .^ rng.next_u64()
+      ints = ints + rng.int_in(0, 1000)
+      floats = floats + rng.next_f64()
+      i = i + 1
+    }
+    i = 0
+    while i < draws // 1000 {
+      rng.shuffle(deck)
+      i = i + 1
+    }
+    r = r + 1
+  }
+  print(`${bits} ${ints} ${deck.read_slot(0)} ${floats > 0.0}`)
+}

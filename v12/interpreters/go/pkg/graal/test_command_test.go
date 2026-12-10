@@ -89,7 +89,7 @@ func TestGraalTestCommandCanonicalRepeatAndShuffle(t *testing.T) {
 	if strings.Count(out, "SETUP\n") != 2 || strings.Count(out, "\nok ") != 6 || !strings.Contains(out, "1..6") {
 		t.Fatalf("repeat passes/before_all per pass: %q", out)
 	}
-	if !strings.Contains(out, "ok 1 - suite c\nok 2 - suite a\nok 3 - suite b\n") {
+	if !strings.Contains(out, "ok 1 - suite b\nok 2 - suite c\nok 3 - suite a\n") {
 		t.Fatalf("seeded shuffle order: %q", out)
 	}
 	if again := requireTestCommand(t, root, "--format", "tap", "--repeat", "2", "--shuffle", "7"); again != out {
