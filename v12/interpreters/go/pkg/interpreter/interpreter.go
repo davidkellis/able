@@ -41,20 +41,6 @@ func newEvalState() *evalState {
 	}
 }
 
-// A block re-entered while it is active (recursion inside a task) gets its own
-// frame: depth counts the active evaluations of that block, outermost first,
-// so a resumed task re-enters each level's frame in the same order.
-type blockFrameKey struct {
-	block *ast.BlockExpression
-	depth int
-}
-
-type blockFrame struct {
-	env    *runtime.Environment
-	index  int
-	result runtime.Value
-}
-
 func (s *evalState) pushBreakpoint(label string) {
 	if s == nil {
 		return

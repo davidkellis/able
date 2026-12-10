@@ -8,6 +8,20 @@ import (
 	"able/interpreter-go/pkg/runtime"
 )
 
+type blockFrame struct {
+	env    *runtime.Environment
+	index  int
+	result runtime.Value
+}
+
+// A block re-entered while it is active (recursion inside a task) gets its own
+// frame: depth counts the active evaluations of that block, outermost first,
+// so a resumed task re-enters each level's frame in the same order.
+type blockFrameKey struct {
+	block *ast.BlockExpression
+	depth int
+}
+
 func (i *Interpreter) acquireTreewalkerBlockScopeEnv(block *ast.BlockExpression, parent *runtime.Environment, scopeCapacity int) (*runtime.Environment, bool) {
 	if i != nil && i.blockAllowsTransientRuntimeScopeCached(block) {
 		return i.acquireTransientRuntimeScopeEnvWithCapacity(parent, scopeCapacity), true
