@@ -88,6 +88,27 @@
         {
           "type": "SYMBOL",
           "name": "named_derive_definition"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "private_binding"
+        }
+      ]
+    },
+    "private_binding": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "private"
+        },
+        {
+          "type": "FIELD",
+          "name": "binding",
+          "content": {
+            "type": "SYMBOL",
+            "name": "expression_statement"
+          }
         }
       ]
     },

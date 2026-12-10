@@ -1,0 +1,7 @@
+package exec_13_05_private_package_binding_import_diag
+
+import exec_13_05_private_package_binding_import_diag.lib.{secret}
+
+fn main() {
+  print(secret)
+}

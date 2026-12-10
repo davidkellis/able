@@ -1,0 +1,9 @@
+{
+  "description": "importing a private package-level binding is a compile-time error",
+  "setup": ["lib.able"],
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/13_05_private_package_binding_import_diag/main.able:3:60 typechecker: package 'exec_13_05_private_package_binding_import_diag.lib' symbol 'secret' is private"
+    ]
+  }
+}

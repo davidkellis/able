@@ -2699,6 +2699,22 @@
     }
   },
   {
+    "type": "private_binding",
+    "named": true,
+    "fields": {
+      "binding": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression_statement",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "qualified_identifier",
     "named": true,
     "fields": {},
@@ -2942,6 +2958,10 @@
         },
         {
           "type": "named_derive_definition",
+          "named": true
+        },
+        {
+          "type": "private_binding",
           "named": true
         },
         {

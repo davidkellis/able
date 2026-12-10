@@ -1,0 +1,9 @@
+package lib
+
+## `private` on a package-level binding keeps it inside the package (spec
+## 13.5): files of the package read it; importers cannot.
+greeting = "hello"
+private secret = "qux"
+private count := 3
+
+fn reveal() -> String { `${secret} ${count}` }

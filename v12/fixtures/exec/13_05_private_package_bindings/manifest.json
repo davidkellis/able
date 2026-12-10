@@ -1,0 +1,5 @@
+{
+  "description": "private package-level bindings are visible to every file of their package and not exported",
+  "setup": ["lib.able", "lib_more.able"],
+  "expect": { "stdout": ["hello", "qux 3", "sibling sees qux"], "exit": 0 }
+}

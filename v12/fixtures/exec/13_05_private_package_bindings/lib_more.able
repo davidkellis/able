@@ -1,0 +1,3 @@
+package lib
+
+fn sibling() -> String { `sibling sees ${secret}` }

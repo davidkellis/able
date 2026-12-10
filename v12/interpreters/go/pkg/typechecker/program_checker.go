@@ -796,6 +796,15 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 		}
 	}
 
+	for _, name := range privateModuleBindingNames(mod.AST) {
+		if _, exists := export.private[name]; exists || export.private == nil {
+			continue
+		}
+		if typ, ok := exportEnv.Lookup(name); ok && typ != nil {
+			export.private[name] = typ
+		}
+	}
+
 	var exportDiags []Diagnostic
 	publishExport := func(name string, typ Type, node ast.Node, namespace bool) {
 		if name == "" || typ == nil {

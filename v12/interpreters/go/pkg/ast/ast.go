@@ -503,6 +503,9 @@ type AssignmentExpression struct {
 	// PatternChecked marks the assignment a declaration `else` (spec 5.4)
 	// desugars to: Right already matched Left, so a refutable Left is allowed.
 	PatternChecked bool `json:"patternChecked,omitempty"`
+	// IsPrivate marks a package-level `private name = value` binding, which
+	// is not exported from its package (spec 13.5).
+	IsPrivate bool `json:"isPrivate,omitempty"`
 }
 
 func NewAssignmentExpression(operator AssignmentOperator, left AssignmentTarget, right Expression) *AssignmentExpression {
