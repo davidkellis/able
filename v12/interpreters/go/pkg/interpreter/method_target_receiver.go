@@ -54,7 +54,7 @@ func (i *Interpreter) methodTargetMatchesReceiver(fn *runtime.FunctionValue, rec
 		}
 	}
 	if !matched {
-		return false
+		return i.receiverIsNamedUnionStructMember(target, receiver)
 	}
 	inst, ok := receiver.(*runtime.StructInstanceValue)
 	if !ok || inst == nil || inst.Definition == nil || fn.Closure == nil {

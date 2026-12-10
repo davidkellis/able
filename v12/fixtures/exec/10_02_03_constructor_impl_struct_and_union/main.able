@@ -1,0 +1,44 @@
+## An implementation of a constructor interface (`for M _`) names its bare
+## constructor target; inside it `Self` is that constructor and `Self B`
+## applies it to B (spec 10.1.3, 10.2.3), for generic structs and unions.
+interface Mappable A for M _ {
+  fn map<B>(self: Self A, f: (A -> B)) -> Self B
+}
+
+struct Box T { value: T }
+impl Mappable A for Box {
+  fn map<B>(self: Self A, f: A -> B) -> Self B { Box { value: f(self.value) } }
+}
+
+struct Some T { value: T }
+struct Empty { reason: String }
+union Maybe T = Empty | Some T
+impl Mappable A for Maybe {
+  fn map<B>(self: Self A, f: A -> B) -> Self B {
+    self match {
+      case s: Some A => Some { value: f(s.value) },
+      case e: Empty => e
+    }
+  }
+}
+
+fn show(m: Maybe String) -> String {
+  m match { case s: Some String => s.value, case _: Empty => "none" }
+}
+
+## A type-parameter pattern covers only its own member of `?T`, so the
+## `nil` clause after it is reachable (spec 8.1.2).
+fn present(o: ?T) -> String {
+  o match { case _: T => "some", case nil => "nil" }
+}
+
+fn main() {
+  b := Box { value: 20 }
+  print(b.map({ x => x + 1 }).value)
+  print(b.map({ x => `n${x}` }).value)
+  full: Maybe i32 = Some { value: 4 }
+  print(show(full.map({ x => `got ${x * 2}` })))
+  empty: Maybe i32 = Empty { reason: "unset" }
+  print(show(empty.map({ x => `got ${x}` })))
+  print(present(3))
+}

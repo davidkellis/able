@@ -22,6 +22,10 @@ type declarationCollector struct {
 	localTypeNames   map[string]struct{}
 	importedBindings map[string]Type
 	refreshingTypes  bool
+	// hktSelfConstructor is the bare constructor target of the constructor
+	// interface implementation being collected (`impl Mappable A for Opt`):
+	// there `Self` is `Opt A`, and `Self B` applies the constructor to B.
+	hktSelfConstructor Type
 }
 
 var primitiveNumericTypeNames = []string{"i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128", "f32", "f64"}

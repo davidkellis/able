@@ -129,7 +129,12 @@ func (c *declarationCollector) resolveTypeExpressionWithOptions(expr ast.TypeExp
 		}
 		baseOpts := opts
 		baseOpts.skipArityCheck = true
-		base := c.resolveTypeExpressionWithOptions(t.Base, typeParams, baseOpts)
+		var base Type
+		if baseName == "Self" && c.hktSelfConstructor != nil {
+			base = c.hktSelfConstructor
+		} else {
+			base = c.resolveTypeExpressionWithOptions(t.Base, typeParams, baseOpts)
+		}
 		args := make([]Type, len(t.Arguments))
 		argOpts := opts
 		argOpts.allowTypeConstructors = true
@@ -155,6 +160,11 @@ func (c *declarationCollector) resolveTypeExpressionWithOptions(expr ast.TypeExp
 					c.diags = append(c.diags, typeArgumentArityDiagnostic(baseName, expected, len(args), t))
 				}
 			}
+		}
+		if baseName == "Self" && c.hktSelfConstructor != nil {
+			// Keep the application form the interface's `Self B` substitutes
+			// to, so implementation signatures compare equal.
+			return AppliedType{Base: base, Arguments: args}
 		}
 		if unionBase, ok := base.(UnionType); ok {
 			return c.instantiateUnionType(unionBase, args)
