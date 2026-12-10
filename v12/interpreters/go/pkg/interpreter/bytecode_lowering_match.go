@@ -116,7 +116,9 @@ func emitEnvMatch(ctx *bytecodeLoweringContext, i *Interpreter, expr *ast.MatchE
 		}
 		plan := plans[idx]
 		nextJump := emitEnvMatchPatternTest(ctx, plan, clause)
-		ctx.enterScope(true, false, true)
+		// A closure or task created in the clause keeps the bindings, so its
+		// scope must not be recycled.
+		ctx.enterScope(true, false, expressionAllowsTransientRuntimeScope(clause.Body))
 		emitEnvMatchPatternBinding(ctx, plan, clause)
 		ctx.emit(bytecodeInstruction{op: bytecodeOpPop, node: clause})
 		if err := emitExpression(ctx, i, clause.Body); err != nil {

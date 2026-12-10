@@ -50,6 +50,9 @@ type asyncContextPayload struct {
 	// awaitBlocked is set when an await expression is pending and should
 	// prevent the serial executor from automatically rescheduling the task.
 	awaitBlocked atomic.Bool
+	// hostBlocked is set while the task's goroutine runs a blocking host
+	// call; only that call's completion may requeue the task.
+	hostBlocked atomic.Bool
 	// awaitStates memoizes await expression state for the current async task.
 	awaitStates map[*ast.AwaitExpression]*awaitEvalState
 	// resume requeues the current task in the serial executor; populated only
@@ -503,7 +506,11 @@ func (e *SerialExecutor) ResumeHandle(handle *runtime.FutureValue) {
 	e.mu.Lock()
 	if e.blocked != nil {
 		task, ok = e.blocked[handle]
-		if ok {
+		if ok && task.payload != nil && task.payload.hostBlocked.Load() {
+			// The host call still owns the task goroutine; its completion
+			// requeues the task, which then observes the cancellation.
+			ok = false
+		} else if ok {
 			delete(e.blocked, handle)
 		}
 	}

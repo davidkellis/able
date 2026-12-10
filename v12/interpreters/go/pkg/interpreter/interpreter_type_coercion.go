@@ -841,6 +841,10 @@ func rangeEndpoint(val runtime.Value) (int, error) {
 		}
 		return int(math.Trunc(v.Val)), nil
 	default:
+		// Bytecode slots may hold an unboxed integer for a local endpoint.
+		if _, raw, ok := bytecodeRawIntegerValueInfo(val); ok {
+			return int(raw), nil
+		}
 		return 0, fmt.Errorf("range endpoint must be numeric, got %s", val.Kind())
 	}
 }

@@ -455,6 +455,10 @@ func (i *Interpreter) futureValueWithPayload(future *runtime.FutureValue, payloa
 		serial.Drive(future)
 		if payload == nil {
 			i.waitSyncForFuture(serial, future)
+		} else if future.Status() == runtime.FuturePending {
+			// The task waits on external work (a blocking host call); let the
+			// worker run other tasks, including it once it wakes.
+			serial.waitExternal(payload, func() { future.Await() })
 		}
 	}
 	value, failure, status := future.Await()
