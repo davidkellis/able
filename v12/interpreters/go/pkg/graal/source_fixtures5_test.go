@@ -36,7 +36,7 @@ fn main() {
 const dynParitySource = `
 fn twenty() -> i64 { 20 }
 fn twentytwo() -> i64 { 22 }
-fn main() {
+fn main() -> !void {
   pkg := dyn.def_package("demo.dynamic")!
   pkg.def("fn answer() -> i64 { 40 + 2 }")!
   dynimport demo.dynamic.{answer}
