@@ -179,7 +179,9 @@ module.exports = {
     )),
   ),
 
-  array_pattern: $ => seq(
+  // `[a, b] := pair` also reads as an array literal target; the pattern
+  // reading wins so the statement destructures wherever it appears.
+  array_pattern: $ => prec.dynamic(1, seq(
     "[",
     choice(
       seq(
@@ -200,7 +202,7 @@ module.exports = {
         "]",
       ),
     ),
-  ),
+  )),
 
   array_pattern_rest: $ => seq(
     "...",

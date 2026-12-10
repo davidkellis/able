@@ -1,0 +1,4 @@
+{
+  "description": "an array-pattern declaration with else as the first statement of a loop body over a named iterable destructures (not parsed as an array literal target)",
+  "expect": { "stdout": ["3", "9", "22", "15"], "exit": 0 }
+}
