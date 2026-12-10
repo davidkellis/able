@@ -1,0 +1,7 @@
+{
+  "description": "Placeholder arguments for generic callback parameters take their input types from the call",
+  "expect": {
+    "stdout": ["[2, 3, 4]", "[2, 4, 6]", "[2, 3]", "[false, true, true]", "[a!, bb!]", "6", "<x>"],
+    "exit": 0
+  }
+}

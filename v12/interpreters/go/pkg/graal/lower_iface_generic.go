@@ -17,6 +17,14 @@ func instantiateInterface(filename string, template *ifaceLayout, args []valType
 	if len(args) != len(template.typeParams) {
 		return nil, fmt.Errorf("interface %s expects %d type arguments", template.name, len(template.typeParams))
 	}
+	// `void` as a type argument is the unit value (`Awaitable void` from
+	// `fn() -> void`), whichever spelling bound it.
+	args = append([]valType(nil), args...)
+	for i, arg := range args {
+		if arg.kind == kindVoid {
+			args[i] = unitType()
+		}
+	}
 	args, err := interfaceArgumentDictionaries(template, args, structs, ifaces)
 	if err != nil {
 		return nil, err

@@ -1,0 +1,22 @@
+package exec_07_02_wildcard_parameters
+
+## Semantics: a parameter may be the wildcard `_` (spec 5.2.2), in a lambda
+## or a verbose anonymous function, typed or not; its argument is accepted
+## and never bound. A zero-parameter void callback runs as a timer arm.
+
+import able.concurrency.{Await}
+
+fn apply2(f: (i32, i32) -> i32) -> i32 { f(3, 4) }
+
+fn main() -> void {
+  print(apply2({ a, _ => a * 2 }))
+  print(apply2(fn(_: i32, b: i32) -> i32 { b }))
+  g := fn(_: String) -> i32 { 1 }
+  print(g("x"))
+  h := spawn do {
+    await [Await.sleep(10, fn() { void })]
+    print("slept")
+    await [Await.sleep(5, fn() { "done" })]
+  }
+  print(h.value())
+}

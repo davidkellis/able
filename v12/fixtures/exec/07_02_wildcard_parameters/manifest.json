@@ -1,0 +1,7 @@
+{
+  "description": "Wildcard lambda and function parameters; a void timer callback",
+  "expect": {
+    "stdout": ["6", "4", "1", "slept", "done"],
+    "exit": 0
+  }
+}

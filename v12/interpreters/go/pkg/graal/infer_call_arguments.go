@@ -176,6 +176,13 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 			return g.awaitCallbackWithParams(arg, parameters)
 		}
 	}
+	if wantErr != nil {
+		if inputs, found := g.formalCallbackInputs(tmpl, index, bound); found {
+			if typ, handled, err := g.placeholderWithInputs(arg, inputs); handled {
+				return typ, err
+			}
+		}
+	}
 	typ, err := g.inferHandleType(arg)
 	// Nil supplies no new generic evidence when the parameter is already
 	// resolved. Its ordinary union injection must retain that complete type.
