@@ -746,6 +746,15 @@ Phases:
   encoding, RE2 regex escapes with linear find_all/replace/split, xoshiro
   Random, channel `for` loops, string/char/number formatting and parsing.
   Cost docs per operation; docs/collections.md holds the sorted table.
+- Done 2026-12-10 (able b7fdb82c, stdlib 2acd203): JVM language gaps
+  (stack-overflow handling, A1-A4/A13-A15), five JVM/checker fixes, able.net
+  (TCP/UDP/HTTP; HTTP faster than Go), files/IO/processes (fs returns
+  `IOError | T`). Gate: Graal 674/0 after the f32-literal fix, JVM stdlib 93/93.
+- Done 2026-12-10 (able fd546d1d, stdlib c406a38): concurrency utilities
+  (atomics, RwLock, Semaphore, WaitGroup, Barrier, Once, timers, task groups)
+  on one blocking-wait design in the Go runtime; Go placeholder boundaries per
+  §7.6.3 (fixture 07_06_placeholder_call_boundaries). Gate: Graal 678/0/9 skip,
+  Go fixtures and parity 691, typechecker 913, JVM stdlib 97/97.
 - Complete remaining callable/value contexts and full Value interchange, plus
   repeated-eval compilation reuse. Imported function retention is now covered.
   Preserve Value, return-contract,
@@ -756,9 +765,7 @@ Phases:
   propagation. Canonical Channel/Mutex imports now retain declaration-backed ordinary,
   bound, safe and spawned calls. Unimported legacy kernel helpers still need
   declaration and fallback coverage. Reconcile legacy native String result types with canonical signatures,
-  and reconcile inferred/dynamic propagation cases under §6.10/§11.2.2. Align the
-  Go placeholder builder with §7.6.3's smaller callable argument scope.
-  Audit remaining generic/placeholder result contexts and unannotated propagation.
+  and reconcile inferred/dynamic propagation cases under §6.10/§11.2.2. Audit remaining generic/placeholder result contexts and unannotated propagation.
   Required payloads now constrain new open-result and non-returning blocks and calls; existing handles
   retain invariance.
 
