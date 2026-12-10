@@ -88,11 +88,21 @@ func formatRuntimeValue(interp *interpreter.Interpreter, val runtime.Value) stri
 		return "nil"
 	case runtime.StructDefinitionValue:
 		if v.Node != nil && v.Node.Kind == ast.StructKindSingleton && v.Node.ID != nil {
+			if interp != nil {
+				if rendered, err := interp.Stringify(v, nil); err == nil && rendered != "" {
+					return rendered
+				}
+			}
 			return v.Node.ID.Name + " { }"
 		}
 		return fmt.Sprintf("<%s>", v.Kind())
 	case *runtime.StructDefinitionValue:
 		if v != nil && v.Node != nil && v.Node.Kind == ast.StructKindSingleton && v.Node.ID != nil {
+			if interp != nil {
+				if rendered, err := interp.Stringify(v, nil); err == nil && rendered != "" {
+					return rendered
+				}
+			}
 			return v.Node.ID.Name + " { }"
 		}
 		return fmt.Sprintf("<%s>", v.Kind())
@@ -141,7 +151,7 @@ func formatRuntimeValue(interp *interpreter.Interpreter, val runtime.Value) stri
 	case runtime.ErrorValue:
 		return v.Message
 	case *runtime.InterfaceValue:
-		if _, ok := v.Underlying.(*runtime.StructInstanceValue); ok && interp != nil {
+		if interp != nil {
 			if rendered, err := interp.Stringify(v, nil); err == nil && rendered != "" {
 				return rendered
 			}

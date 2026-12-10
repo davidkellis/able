@@ -1,0 +1,7 @@
+{
+  "description": "print renders singleton structs through Display or Error message, including inside arrays and interface values",
+  "expect": {
+    "stdout": ["nothing here", "nothing here", "[nothing here]", "[code 4, nothing here]", "ready!", "[ready!]", "Plain { }", "nothing here"],
+    "exit": 0
+  }
+}
