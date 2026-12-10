@@ -60,6 +60,15 @@ func (g *gen) placeholderArgumentContexts(call *ast.FunctionCall) []valType {
 	if params := g.declaredArgumentContexts(call); params != nil {
 		return params
 	}
+	// Binding a method target specializes it; do so only when an argument
+	// holds a placeholder whose boundary depends on the parameter.
+	placeholderArgument := false
+	for _, arg := range call.Arguments {
+		placeholderArgument = placeholderArgument || containsPlaceholder(arg)
+	}
+	if !placeholderArgument {
+		return nil
+	}
 	member, ok := call.Callee.(*ast.MemberAccessExpression)
 	if !ok || member.Safe || containsPlaceholder(member.Object) {
 		return nil
