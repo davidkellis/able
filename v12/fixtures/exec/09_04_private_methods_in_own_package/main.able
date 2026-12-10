@@ -1,0 +1,11 @@
+package exec_09_04_private_methods_in_own_package
+
+import exec_09_04_private_methods_in_own_package.counter.{Counter, peek}
+
+fn main() {
+  c := Counter { n: 3 }
+  print(c.twice())
+  print(c.via_name())
+  print(c.to_string())
+  print(peek(c))
+}

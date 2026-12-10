@@ -364,3 +364,39 @@ func (i *Interpreter) methodReceiverTypeName(receiver runtime.Value, nominal str
 	}
 	return ""
 }
+
+// declaredInPackage reports whether every function of callable is declared
+// in pkg. A private method stays usable inside its declaring package (spec
+// 9.4, 13.5).
+func (i *Interpreter) declaredInPackage(callable runtime.Value, pkg string) bool {
+	if pkg == "" {
+		return false
+	}
+	declared := func(fn *runtime.FunctionValue) bool {
+		return fn != nil && fn.Closure != nil && i.packageNameForEnvironment(fn.Closure) == pkg
+	}
+	switch fn := callable.(type) {
+	case *runtime.FunctionValue:
+		return declared(fn)
+	case *runtime.FunctionOverloadValue:
+		if fn == nil || len(fn.Overloads) == 0 {
+			return false
+		}
+		for _, entry := range fn.Overloads {
+			if !declared(entry) {
+				return false
+			}
+		}
+		return true
+	}
+	return false
+}
+
+// checkPrivateMethodFrom rejects a private method called from outside its
+// declaring package.
+func (i *Interpreter) checkPrivateMethodFrom(callerPkg, funcName, context string, callable runtime.Value) error {
+	if i.declaredInPackage(callable, callerPkg) {
+		return nil
+	}
+	return checkPrivateMethod(funcName, context, callable)
+}
