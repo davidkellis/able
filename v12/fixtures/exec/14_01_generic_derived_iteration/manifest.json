@@ -1,0 +1,10 @@
+{
+  "description": "A for loop in generic code over a type implementing Iterable and a derived interface selects the Iterable implementation; the generic parameter name T does not leak into the element type",
+  "expect": {
+    "stdout": [
+      "4",
+      "6"
+    ],
+    "exit": 0
+  }
+}

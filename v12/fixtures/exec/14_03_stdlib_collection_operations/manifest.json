@@ -1,0 +1,22 @@
+{
+  "description": "Stdlib collection operations: stable sort_by, sort, binary_search, partition_point, Map.update/get_or through a generic bound, HashSet and BitSet algebra, chain/scan/distinct/position",
+  "expect": {
+    "stdout": [
+      "abcd",
+      "1,4,4,7,9",
+      "1",
+      "nil",
+      "3",
+      "2",
+      "0",
+      "2",
+      "4",
+      "true",
+      "1,2,70",
+      "1,3,6,10",
+      "3,1,2",
+      "1"
+    ],
+    "exit": 0
+  }
+}

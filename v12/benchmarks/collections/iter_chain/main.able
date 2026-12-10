@@ -1,0 +1,28 @@
+## A lazy map/filter/sum chain over 10^7 integers from a range, and the same
+## over an Array, 10 rounds each.
+import able.collections.array.{Array}
+
+extern java fn bench_now_ns() -> i64 { return System.nanoTime(); }
+
+fn main() -> void {
+  n := 10000000
+  values: Array i64 := Array.with_capacity(n)
+  i := 0
+  while i < n {
+    values.push(i as i64)
+    i = i + 1
+  }
+  check: i64 := 0
+  round := 0
+  while round < 10 {
+    start := bench_now_ns()
+    total := (0...n).lazy().map { x => (x as i64) * 3 }.filter { x => x % 2 == 0 }.sum()
+    mid := bench_now_ns()
+    again := values.lazy().map { x => x * 3 }.filter { x => x % 2 == 0 }.sum()
+    done := bench_now_ns()
+    check = check + total + again
+    print(`round ${round} range_ns ${mid - start} array_ns ${done - mid}`)
+    round = round + 1
+  }
+  print(`check ${check}`)
+}

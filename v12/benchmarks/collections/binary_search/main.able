@@ -1,0 +1,40 @@
+## Array.binary_search: 5 * 10^6 lookups (about half present) in a sorted
+## array of 10^6 i64 values, 10 rounds.
+import able.collections.array.{Array}
+
+extern java fn bench_now_ns() -> i64 { return System.nanoTime(); }
+
+fn main() -> void {
+  n := 1000000
+  queries := 5000000
+  xs: Array i64 := Array.with_capacity(n)
+  state: i64 := 7
+  i := 0
+  while i < n {
+    state = (state * 1103515245 + 12345) % 2147483648
+    xs.push(state % 2000000)
+    i = i + 1
+  }
+  xs.sort()
+  check: i64 := 0
+  round := 0
+  while round < 10 {
+    q: i64 := (round as i64) + 11
+    found: i64 := 0
+    start := bench_now_ns()
+    j := 0
+    while j < queries {
+      q = (q * 1103515245 + 12345) % 2147483648
+      xs.binary_search(q % 2000000) match {
+        case nil => {},
+        case index: i32 => { found = found + 1 + (index as i64) }
+      }
+      j = j + 1
+    }
+    elapsed := bench_now_ns() - start
+    check = check + found
+    print(`round ${round} ns ${elapsed}`)
+    round = round + 1
+  }
+  print(`check ${check}`)
+}

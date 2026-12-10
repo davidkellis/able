@@ -1,0 +1,31 @@
+## HashSet.union and HashSet.intersection of two sets of 10^6 i64 values
+## (multiples of 2 and of 3), 10 rounds.
+import able.collections.array.{Array}
+import able.collections.hash_set.{HashSet}
+
+extern java fn bench_now_ns() -> i64 { return System.nanoTime(); }
+
+fn main() -> void {
+  n := 1000000
+  twos: HashSet i64 := HashSet.with_capacity(n)
+  threes: HashSet i64 := HashSet.with_capacity(n)
+  i := 0
+  while i < n {
+    twos.add((i as i64) * 2)
+    threes.add((i as i64) * 3)
+    i = i + 1
+  }
+  check: i64 := 0
+  round := 0
+  while round < 10 {
+    start := bench_now_ns()
+    both := twos.union(threes)
+    mid := bench_now_ns()
+    common := twos.intersection(threes)
+    done := bench_now_ns()
+    check = check + (both.len() as i64) + (common.len() as i64)
+    print(`round ${round} union_ns ${mid - start} intersection_ns ${done - mid}`)
+    round = round + 1
+  }
+  print(`check ${check}`)
+}
