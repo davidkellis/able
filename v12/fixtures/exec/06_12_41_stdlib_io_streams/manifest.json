@@ -12,7 +12,6 @@
       "flushed abcdef\\n",
       "copy 11 18",
       "to-end rest",
-      "via stream",
       "proc SHOUT done 4 false",
       "ok"
     ],

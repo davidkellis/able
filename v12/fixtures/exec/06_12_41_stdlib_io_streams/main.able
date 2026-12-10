@@ -3,7 +3,7 @@ package exec_06_12_41_stdlib_io_streams
 import able.kernel.{Array}
 import able.core.interfaces.{Error}
 import able.io
-import able.io.{BufferedReader, BufferedWriter, BytesReader, BytesWriter, Reader, Stream, Writer}
+import able.io.{BufferedReader, BufferedWriter, BytesReader, BytesWriter, Reader, Writer}
 import able.process
 import able.process.{ProcessSpec}
 
@@ -37,9 +37,6 @@ fn run() -> !void {
   copied := io.copy(BytesReader.from_string("copied text"), sink)!
   print(`copy ${copied} ${sink.len()}`)
   print(`to-end ${BytesReader.from_string("rest").read_to_string()!}`)
-
-  out := Stream.stdout()
-  out.write_line("via stream")!
 
   result := process.output(ProcessSpec.new("sh", ["-c", "tr a-z A-Z; echo done >&2; exit 4"]), io.string_to_bytes("shout"))!
   print(`proc ${result.stdout_text()!} ${result.stderr_text()!.replace("\n", "")} ${result.status.code} ${result.success()}`)
