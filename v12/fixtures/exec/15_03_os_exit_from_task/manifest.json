@@ -1,0 +1,4 @@
+{
+  "description": "os.exit inside a spawned task ends the program with its code",
+  "expect": { "stdout": ["before"], "exit": 3 }
+}

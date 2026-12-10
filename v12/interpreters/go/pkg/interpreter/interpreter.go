@@ -90,7 +90,7 @@ func (s *evalState) peekRaise() (runtime.Value, bool) {
 	return s.raiseStack[len(s.raiseStack)-1], true
 }
 
-func (s *evalState) pushPlaceholderFrame(paramCount int, args []runtime.Value, callableArgs []ast.Expression) {
+func (s *evalState) pushPlaceholderFrame(paramCount int, args []runtime.Value, callableArgs []ast.Expression, env *runtime.Environment) {
 	if s == nil {
 		return
 	}
@@ -98,6 +98,7 @@ func (s *evalState) pushPlaceholderFrame(paramCount int, args []runtime.Value, c
 		args:         args,
 		paramCount:   paramCount,
 		callableArgs: callableArgs,
+		env:          env,
 	}
 	s.placeholderStack = append(s.placeholderStack, frame)
 }
@@ -118,6 +119,23 @@ func (s *evalState) currentPlaceholderFrame() (*placeholderFrame, bool) {
 
 func (s *evalState) hasPlaceholderFrame() bool {
 	return s != nil && len(s.placeholderStack) > 0
+}
+
+// activePlaceholderFrame is the placeholder lambda whose body env is
+// evaluating in. A function called from that body runs in its own scope, so
+// the lambda's parameters are not in effect there (spec 7.6.3) and `@` in the
+// function's body starts a lambda of its own.
+func (s *evalState) activePlaceholderFrame(env *runtime.Environment) (*placeholderFrame, bool) {
+	frame, ok := s.currentPlaceholderFrame()
+	if !ok || frame.env == nil {
+		return frame, ok
+	}
+	for scope := env; scope != nil; scope = scope.Parent() {
+		if scope == frame.env {
+			return frame, true
+		}
+	}
+	return nil, false
 }
 
 func (s *evalState) pushCallFrame(node *ast.FunctionCall) {
@@ -181,6 +199,8 @@ type placeholderFrame struct {
 	args         []runtime.Value
 	paramCount   int
 	callableArgs []ast.Expression
+	// env is the lambda body's scope; see activePlaceholderFrame.
+	env *runtime.Environment
 }
 
 func (f *placeholderFrame) valueAt(index int) (runtime.Value, error) {
@@ -265,6 +285,7 @@ type Interpreter struct {
 
 	stringHostReady bool
 	osReady         bool
+	taskExit        taskExitState
 	osArgs          []string
 	ratioReady      bool
 

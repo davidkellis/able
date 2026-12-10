@@ -227,6 +227,8 @@ func executeEntry(entry string, manifest *driver.Manifest, lock *driver.Lockfile
 	}
 	defer newBytecodeStatsOutput(interp)()
 	interp.SetArgs(programArgs)
+	// os.exit from a spawned task ends the process at once (spec 15.3).
+	interp.SetExitHook(func(code int) { os.Exit(code) })
 	registerPrint(interp)
 
 	evaluationOptions := interpreter.ProgramEvaluationOptions{SkipTypecheck: runOptions.skipTypecheck}
