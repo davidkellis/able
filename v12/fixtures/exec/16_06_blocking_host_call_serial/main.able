@@ -1,0 +1,45 @@
+package exec_16_06_blocking_host_call_serial
+
+## Semantics: a host call that blocks suspends only the calling task, so other
+## tasks keep running, also on the serial executor. The Go body marks itself
+## with the //able:blocking directive; Java tasks run on virtual threads.
+
+prelude go {
+var gate = make(chan int32, 1)
+}
+
+prelude java {
+final class Gate {
+  static final java.util.concurrent.ArrayBlockingQueue<Integer> queue = new java.util.concurrent.ArrayBlockingQueue<>(1);
+}
+}
+
+extern go fn wait_gate() -> i32 {
+  //able:blocking
+  return <-gate
+}
+
+extern go fn open_gate(value: i32) -> void {
+  gate <- value
+}
+
+extern java fn wait_gate() -> i32 { return Gate.queue.take(); }
+
+extern java fn open_gate(value: i32) -> void { Gate.queue.put(value); }
+
+fn main() -> void {
+  waiter := spawn { wait_gate() + 1 }
+  opener := spawn {
+    open_gate(41)
+    "opened"
+  }
+  print(waiter.value()!!)
+  print(opener.value()!!)
+
+  later := spawn {
+    open_gate(7)
+    "opened again"
+  }
+  print(wait_gate())
+  print(later.value()!!)
+}

@@ -235,6 +235,18 @@ func (i *Interpreter) makeExternNative(def *ast.ExternFunctionBody, pkgName stri
 	if def.Target != ast.HostTargetGo {
 		return nil
 	}
+	if externBodyIsBlocking(def) {
+		return &runtime.NativeFunctionValue{
+			Name:       name,
+			Arity:      arity,
+			BorrowArgs: true,
+			Impl: func(callCtx *runtime.NativeCallContext, args []runtime.Value) (runtime.Value, error) {
+				return i.callBlockingHost(callCtx, func() (runtime.Value, error) {
+					return i.invokeExternHostFunction(pkgName, def, args)
+				})
+			},
+		}
+	}
 	return &runtime.NativeFunctionValue{
 		Name:        name,
 		Arity:       arity,
