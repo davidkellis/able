@@ -12,8 +12,8 @@ fn main() {
   print(18446744073709551615_u64+(-1_i32))
   print(identity(a));print(Box {value:a}.value)
   values:Array i128:=[a,-1_i128]
-  values[1]=values[0]!+7
-  print(values[1]!)
+  values[1]=values[0]!!+7
+  print(values[1]!!)
   view:Value:=a
   print(view.value() match {case value:i128=>value,case _=>0_i128})
   task:=spawn {a+3}

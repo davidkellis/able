@@ -48,7 +48,7 @@ fn main() {
     LinkedList.from([1, 2]) == LinkedList.from([1, 2, 3]), linked.get(LinkedList.from([1, 2, 3])) or { 0 })
 
   ## Persistent queues split between front and back still compare in order.
-  split := PersistentQueue.from([0, 1, 2]).dequeue()!.rest.enqueue(3)
+  split := PersistentQueue.from([0, 1, 2]).dequeue()!!.rest.enqueue(3)
   pqueues: HashMap (PersistentQueue i32) i32 := HashMap.new()
   pqueues.set(PersistentQueue.from([1, 2, 3]), 6)
   line("persistent_queue", split == PersistentQueue.from([1, 2, 3]), split != PersistentQueue.from([3, 2, 1]),

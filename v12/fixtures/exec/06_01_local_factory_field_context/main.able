@@ -3,4 +3,4 @@ package exec_06_01_local_factory_field_context
 import able.collections.array.*
 struct Buffer T {items:Array T}
 fn replace(buffer:Buffer u8)->void {fresh:=Array.new();fresh.push(254_u8);alias:=fresh;buffer.items=alias}
-fn main() {buffer:=Buffer u8 {items:[]};replace(buffer);print(buffer.items[0]!)}
+fn main() {buffer:=Buffer u8 {items:[]};replace(buffer);print(buffer.items[0]!!)}

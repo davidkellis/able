@@ -1,16 +1,16 @@
 fn main(){
  do {
-p:=dyn.def_package("index.local_helper.producer")!;p.def("\n fn make()->i64 {0_i64}\n fn helper()->i64 {10_i64}\n fn add(a:i64,b:i64)->i64 {helper()+a+b}")!;q:=dyn.def_package("index.local_helper.consumer")!;q.def("fn run()->i64 {dynimport index.local_helper.producer.{make};\n dynimport index.local_helper.producer.{add}\n saved:=add(1_i64);print(saved(2_i64))\n p:=dyn.package(\"index.local_helper.producer\")!\n p.def(\"fn helper()->i64 {100_i64}\")!\n print(saved(2_i64));print(add(1_i64,2_i64));0_i64}")!;dynimport index.local_helper.consumer.{run};run()
+p:=dyn.def_package("index.local_helper.producer")!!;p.def("\n fn make()->i64 {0_i64}\n fn helper()->i64 {10_i64}\n fn add(a:i64,b:i64)->i64 {helper()+a+b}")!!;q:=dyn.def_package("index.local_helper.consumer")!!;q.def("fn run()->i64 {dynimport index.local_helper.producer.{make};\n dynimport index.local_helper.producer.{add}\n saved:=add(1_i64);print(saved(2_i64))\n p:=dyn.package(\"index.local_helper.producer\")!\n p.def(\"fn helper()->i64 {100_i64}\")!\n print(saved(2_i64));print(add(1_i64,2_i64));0_i64}")!!;dynimport index.local_helper.consumer.{run};run()
  }
  do {
-p:=dyn.def_package("index.local_arguments.producer")!;p.def("\n fn make()->Array i64 {[3_i64]}\n private fn read(items:Array i64,tag:?String)->i64 {items[0] or {err=>raise err}}\n fn bridge(items:Array i64,n:i64)->i64 {read(items)+n}")!;q:=dyn.def_package("index.local_arguments.consumer")!;q.def("fn run()->i64 {dynimport index.local_arguments.producer.{make};\n dynimport index.local_arguments.producer.{bridge}\n items:=make();saved:=bridge(items);print(saved(2_i64))\n p:=dyn.package(\"index.local_arguments.producer\")!\n p.def(\"private fn read(items:Array i64,tag:?String)->i64 {100_i64+(items[0] or {err=>raise err})}\")!\n print(saved(2_i64));print(items[0]);0_i64}")!;dynimport index.local_arguments.consumer.{run};run()
+p:=dyn.def_package("index.local_arguments.producer")!!;p.def("\n fn make()->Array i64 {[3_i64]}\n private fn read(items:Array i64,tag:?String)->i64 {items[0] or {err=>raise err}}\n fn bridge(items:Array i64,n:i64)->i64 {read(items)+n}")!!;q:=dyn.def_package("index.local_arguments.consumer")!!;q.def("fn run()->i64 {dynimport index.local_arguments.producer.{make};\n dynimport index.local_arguments.producer.{bridge}\n items:=make();saved:=bridge(items);print(saved(2_i64))\n p:=dyn.package(\"index.local_arguments.producer\")!\n p.def(\"private fn read(items:Array i64,tag:?String)->i64 {100_i64+(items[0] or {err=>raise err})}\")!\n print(saved(2_i64));print(items[0]);0_i64}")!!;dynimport index.local_arguments.consumer.{run};run()
  }
  do {
 
-  p:=dyn.def_package("local.initializers")!
-  p.def("private fn helper()->i64 {10_i64};seed:i64:=helper();saved:i64->i64:=fn(n:i64)->i64 {helper()+n};fn seed_value()->i64 {seed};fn callback()->i64->i64 {saved}")!
+  p:=dyn.def_package("local.initializers")!!
+  p.def("private fn helper()->i64 {10_i64};seed:i64:=helper();saved:i64->i64:=fn(n:i64)->i64 {helper()+n};fn seed_value()->i64 {seed};fn callback()->i64->i64 {saved}")!!
   dynimport local.initializers.{seed_value,callback}
-  p.def("private fn helper()->i64 {100_i64};next:i64:=helper();fn next_value()->i64 {next}")!
+  p.def("private fn helper()->i64 {100_i64};next:i64:=helper();fn next_value()->i64 {next}")!!
   dynimport local.initializers.{next_value}
   print(seed_value());print(next_value());value:i64->i64:=callback();print(value(1_i64))
  

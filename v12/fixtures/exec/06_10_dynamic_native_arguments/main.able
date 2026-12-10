@@ -1,18 +1,18 @@
 import able.kernel.{Channel}
 fn main() {
 do {
-p:=dyn.def_package("index.argument_future.producer")!;p.def("\n import able.kernel.{Channel}\n gate:Channel i32:=Channel.new(0)\n struct Holder {task:Future i64}\n fn make()->Holder {Holder{task:spawn{gate.receive();7_i64}}}\n fn finish(task:?Future i64)->i64 {\n   handle:Future i64:=task or {err=>raise err}\n   print(handle.status() match {case Pending=>\"pending\",case _=>\"wrong\"})\n   gate.send(1);handle.value() or {err=>raise err}}")!;q:=dyn.def_package("index.argument_future.consumer")!;q.def("fn run()->i64 {dynimport index.argument_future.producer.{make};\n dynimport index.argument_future.producer.{finish}\n holder:=make();result:=holder?.task;print(finish(result));0_i64}")!;dynimport index.argument_future.consumer.{run};run()
+p:=dyn.def_package("index.argument_future.producer")!!;p.def("\n import able.kernel.{Channel}\n gate:Channel i32:=Channel.new(0)\n struct Holder {task:Future i64}\n fn make()->Holder {Holder{task:spawn{gate.receive();7_i64}}}\n fn finish(task:?Future i64)->i64 {\n   handle:Future i64:=task or {err=>raise err}\n   print(handle.status() match {case Pending=>\"pending\",case _=>\"wrong\"})\n   gate.send(1);handle.value() or {err=>raise err}}")!!;q:=dyn.def_package("index.argument_future.consumer")!!;q.def("fn run()->i64 {dynimport index.argument_future.producer.{make};\n dynimport index.argument_future.producer.{finish}\n holder:=make();result:=holder?.task;print(finish(result));0_i64}")!!;dynimport index.argument_future.consumer.{run};run()
 }
 do {
-p:=dyn.def_package("index.argument_aliases.producer")!;p.def("\n struct Box {value:i64}\n struct Holder {box:Box,items:Array i64,callback:i64->i64}\n fn make()->Holder {Holder{box:Box{value:9_i64},items:[5_i64],callback:fn(n:i64)->i64{n+3_i64}}}\n fn update(box:Box,items:Array i64,callback:i64->i64)->i64 {\n   box.value+=1_i64;items[0]+=2_i64;callback(box.value+(items[0] or {err=>raise err}))}")!;q:=dyn.def_package("index.argument_aliases.consumer")!;q.def("fn run()->i64 {dynimport index.argument_aliases.producer.{make};\n dynimport index.argument_aliases.producer.{update}\n holder:=make();print(update(holder.box,holder.items,holder.callback))\n print(holder.box.value);print(holder.items[0]);0_i64}")!;dynimport index.argument_aliases.consumer.{run};run()
+p:=dyn.def_package("index.argument_aliases.producer")!!;p.def("\n struct Box {value:i64}\n struct Holder {box:Box,items:Array i64,callback:i64->i64}\n fn make()->Holder {Holder{box:Box{value:9_i64},items:[5_i64],callback:fn(n:i64)->i64{n+3_i64}}}\n fn update(box:Box,items:Array i64,callback:i64->i64)->i64 {\n   box.value+=1_i64;items[0]+=2_i64;callback(box.value+(items[0] or {err=>raise err}))}")!!;q:=dyn.def_package("index.argument_aliases.consumer")!!;q.def("fn run()->i64 {dynimport index.argument_aliases.producer.{make};\n dynimport index.argument_aliases.producer.{update}\n holder:=make();print(update(holder.box,holder.items,holder.callback))\n print(holder.box.value);print(holder.items[0]);0_i64}")!!;dynimport index.argument_aliases.consumer.{run};run()
 }
 do {
-p:=dyn.def_package("index.argument_outcomes.producer")!;p.def("\n struct Missing {}\n impl Error for Missing {fn message(self:Self)->String{\"missing\"};fn cause(self:Self)->?Error{nil}}\n struct Holder {optional:?i64,result:!i64}\n fn make()->Holder {Holder{optional:nil,result:Missing{}}}\n fn optional(value:?i64)->i64 {value or {11_i64}}\n fn result(value:!i64)->String {value match {case _:Error=>\"error\",case _:i64=>\"value\"}}")!;q:=dyn.def_package("index.argument_outcomes.consumer")!;q.def("fn run()->i64 {dynimport index.argument_outcomes.producer.{make};\n dynimport index.argument_outcomes.producer.{optional,result}\n holder:=make();print(optional(holder.optional));print(result(holder.result));0_i64}")!;dynimport index.argument_outcomes.consumer.{run};run()
+p:=dyn.def_package("index.argument_outcomes.producer")!!;p.def("\n struct Missing {}\n impl Error for Missing {fn message(self:Self)->String{\"missing\"};fn cause(self:Self)->?Error{nil}}\n struct Holder {optional:?i64,result:!i64}\n fn make()->Holder {Holder{optional:nil,result:Missing{}}}\n fn optional(value:?i64)->i64 {value or {11_i64}}\n fn result(value:!i64)->String {value match {case _:Error=>\"error\",case _:i64=>\"value\"}}")!!;q:=dyn.def_package("index.argument_outcomes.consumer")!!;q.def("fn run()->i64 {dynimport index.argument_outcomes.producer.{make};\n dynimport index.argument_outcomes.producer.{optional,result}\n holder:=make();print(optional(holder.optional));print(result(holder.result));0_i64}")!!;dynimport index.argument_outcomes.consumer.{run};run()
 }
 do {
 
- p:=dyn.def_package("argument.static_values")!
- p.def("fn update(values:Array i64,callback:i64->i64)->i64 {values[0]+=1_i64;callback(values[0] or {err=>raise err})}")!
+ p:=dyn.def_package("argument.static_values")!!
+ p.def("fn update(values:Array i64,callback:i64->i64)->i64 {values[0]+=1_i64;callback(values[0] or {err=>raise err})}")!!
  dynimport argument.static_values.{update}
  values: Array i64:=[3_i64]
  callback:=fn(n:i64)->i64 {n+4_i64}
@@ -21,8 +21,8 @@ do {
 }
 do {
 
- p:=dyn.def_package("argument.static_future")!
- p.def("fn finish(task:?Future i64,release:()->void)->i64 {handle:Future i64:=task or {err=>raise err};print(handle.status() match {case Pending=>\"pending\",case _=>\"wrong\"});release();handle.value() or {err=>raise err}}")!
+ p:=dyn.def_package("argument.static_future")!!
+ p.def("fn finish(task:?Future i64,release:()->void)->i64 {handle:Future i64:=task or {err=>raise err};print(handle.status() match {case Pending=>\"pending\",case _=>\"wrong\"});release();handle.value() or {err=>raise err}}")!!
  dynimport argument.static_future.{finish}
  gate:Channel i32:=Channel.new(0)
  task:Future i64:=spawn{gate.receive();7_i64}
@@ -31,6 +31,6 @@ do {
  
 }
 do {
-p:=dyn.def_package("index.argument_nested.producer")!;p.def("\n struct Box {value:i64}\n fn make()->Box {Box{value:7_i64}}\n fn consume(box:Box)->i64 {box.value+2_i64}")!;q:=dyn.def_package("index.argument_nested.consumer")!;q.def("fn run()->i64 {dynimport index.argument_nested.producer.{make};\n dynimport index.argument_nested.producer.{consume}\n print(consume(make()));0_i64}")!;dynimport index.argument_nested.consumer.{run};run()
+p:=dyn.def_package("index.argument_nested.producer")!!;p.def("\n struct Box {value:i64}\n fn make()->Box {Box{value:7_i64}}\n fn consume(box:Box)->i64 {box.value+2_i64}")!!;q:=dyn.def_package("index.argument_nested.consumer")!!;q.def("fn run()->i64 {dynimport index.argument_nested.producer.{make};\n dynimport index.argument_nested.producer.{consume}\n print(consume(make()));0_i64}")!!;dynimport index.argument_nested.consumer.{run};run()
 }
 }

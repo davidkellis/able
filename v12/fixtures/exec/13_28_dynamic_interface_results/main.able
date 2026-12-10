@@ -6,10 +6,10 @@ fn read()->String {if value:Lens:=make() {value.copy().render()} else {"mismatch
 fn main(){
  saved:Lens=make();original:Item:=cell();original.text="changed"
  print(saved.render());print(read())
- p:=dyn.package("dynamic_interface_results.api")!
- p.def("fn make()->bool {false}")!
+ p:=dyn.package("dynamic_interface_results.api")!!
+ p.def("fn make()->bool {false}")!!
  print(read() rescue {case _:Error=>"mismatch"})
  print(saved.render())
- p.def("import dynamic_interface_results.defs.{Lens,Item};fn make()->Lens {Item {text:\"new\"}}")!
+ p.def("import dynamic_interface_results.defs.{Lens,Item};fn make()->Lens {Item {text:\"new\"}}")!!
  print(read());print(saved.render())
 }

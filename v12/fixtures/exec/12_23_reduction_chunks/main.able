@@ -25,4 +25,4 @@ fn exercise(){
   release.close();held.value() or {err=>raise err};void
 }
 
-fn main(){runner:=spawn {exercise()};runner.value()!;void}
+fn main(){runner:=spawn {exercise()};runner.value()!!;void}

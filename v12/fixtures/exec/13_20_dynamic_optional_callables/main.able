@@ -1,7 +1,7 @@
 import able.collections.array.*
 fn main() {
- p:=dyn.def_package("outcome.optional.calls")!
- p.def("import able.collections.array.*\nimport able.core.interfaces.{Apply}\nfn event(n:i64)->i64 {print(n);n}\nfn direct(index:i64)->i64 {values:=[fn(x:i64)->i64 {x+1_i64}];values.get(index)(event(7_i64))}\nfn partial(index:i64)->i64 {values:=[fn(a:i64,b:i64)->i64{a+b}];selected:=values.get(index)(event(3_i64));values[0]=fn(a:i64,b:i64)->i64{99_i64};selected(event(5_i64))}\nfn generic(index:i64)->i64 {values:=[fn<T>(x:T)->T{x}];values.get(index)(event(11_i64))}\nstruct Scale {factor:i64}\nimpl Apply i64 i64 for Scale {fn apply(self:Self,value:i64)->i64{self.factor*value}}\nfn nominal(index:i64)->i64 {values:=[Scale{factor:4_i64}];values.get(index)(event(3_i64))}\n")!
+ p:=dyn.def_package("outcome.optional.calls")!!
+ p.def("import able.collections.array.*\nimport able.core.interfaces.{Apply}\nfn event(n:i64)->i64 {print(n);n}\nfn direct(index:i64)->i64 {values:=[fn(x:i64)->i64 {x+1_i64}];values.get(index)(event(7_i64))}\nfn partial(index:i64)->i64 {values:=[fn(a:i64,b:i64)->i64{a+b}];selected:=values.get(index)(event(3_i64));values[0]=fn(a:i64,b:i64)->i64{99_i64};selected(event(5_i64))}\nfn generic(index:i64)->i64 {values:=[fn<T>(x:T)->T{x}];values.get(index)(event(11_i64))}\nstruct Scale {factor:i64}\nimpl Apply i64 i64 for Scale {fn apply(self:Self,value:i64)->i64{self.factor*value}}\nfn nominal(index:i64)->i64 {values:=[Scale{factor:4_i64}];values.get(index)(event(3_i64))}\n")!!
  dynimport outcome.optional.calls.{direct,partial,generic,nominal}
  print(direct(0_i64));print(do {direct(99_i64);false} rescue {case _:Error=>true})
  print(partial(0_i64));print(do {partial(99_i64);false} rescue {case _:Error=>true})

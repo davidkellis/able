@@ -4,11 +4,11 @@ package exec_06_10_dynamic_metaprogramming_package_object
 
 dynimport exec.dynamic.{answer}
 
-pkg := dyn.def_package("exec.dynamic")!
-pkg.def("fn answer() -> i32 { 40 + 2 }")!
+pkg := dyn.def_package("exec.dynamic")!!
+pkg.def("fn answer() -> i32 { 40 + 2 }")!!
 
-pkg2 := dyn.package("exec.dynamic")!
-pkg2.def("fn extra() -> i32 { 3 }")!
+pkg2 := dyn.package("exec.dynamic")!!
+pkg2.def("fn extra() -> i32 { 3 }")!!
 
 fn main() -> void {
   dynimport exec.dynamic.{extra}

@@ -8,8 +8,8 @@ import exec_13_04_import_alias_selective_dynimport.static_tools.{greet::hello, t
 dynimport exec.dynamic_imports::dyn_pkg
 dynimport exec.dynamic_imports.{ping}
 
-dyn_pkg_obj := dyn.def_package("exec.dynamic_imports")!
-dyn_pkg_obj.def("fn ping(msg: String) -> String { `dyn ${msg}` }")!
+dyn_pkg_obj := dyn.def_package("exec.dynamic_imports")!!
+dyn_pkg_obj.def("fn ping(msg: String) -> String { `dyn ${msg}` }")!!
 
 fn main() -> void {
   print(tools.greet("alias"))

@@ -14,21 +14,21 @@ fn main() {
   values := Array.new()
   for v in [1, 2] { values.push(v) }
   print(values.size())
-  print(kind(values[1]!))
+  print(kind(values[1]!!))
 
   wide := Array.new()
   for v in [3_i64, 4_i64, 5_i64] { wide.push(v) }
-  print(kind(wide[2]!))
+  print(kind(wide[2]!!))
 
   counted := Array.new()
   i := 0
   while i < 3 { counted.push(i * 10); i = i + 1 }
   print(counted.size())
-  print(counted[2]!)
+  print(counted[2]!!)
 
   words := Array.new()
   if counted.size() > 0 { words.push("x") }
-  print(kind(words[0]!))
+  print(kind(words[0]!!))
 
   nested := Array.new()
   for v in 0..4 { if v % 2 == 0 { nested.push(v) } }

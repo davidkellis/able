@@ -1,10 +1,10 @@
 fn main(){
- p:=dyn.def_package("index.ranges.producer")!
- p.def("fn make()->Array i64 {[0_i64,0_i64,0_i64,0_i64]}")!
- q:=dyn.def_package("index.ranges.consumer")!
- q.def("fn cycles()->i64 {dynimport index.ranges.producer.{make};values:=make();alias:=values;index:=0_i64;while index < 9_i64 {values[index .& 3_i64]+=index;index+=1_i64};print(alias[0]);print(alias[1]);print(alias[2]);print(alias[3]);print(index);print(index match {case _:i64=>true,case _=>false});0_i64}\nfn failed_key()->i64 {dynimport index.ranges.producer.{make};values:=make();alias:=values;index:=0_i64;do {while index < 4_i64 {values[(index // (2_i64-index)) .& 3_i64]+=1_i64;index+=1_i64}} rescue {case _:Error=>print(\"key error\")};print(alias[0]);print(alias[1]);print(index);0_i64}\nfn overflow()->i64 {dynimport index.ranges.producer.{make};values:=make();index:=0_i64;do {while index < 4_i64 {values[0]+=index;index+=1_i64}} rescue {case _:OverflowError=>print(\"overflow\")};print(values[0]);print(index);0_i64}")!
+ p:=dyn.def_package("index.ranges.producer")!!
+ p.def("fn make()->Array i64 {[0_i64,0_i64,0_i64,0_i64]}")!!
+ q:=dyn.def_package("index.ranges.consumer")!!
+ q.def("fn cycles()->i64 {dynimport index.ranges.producer.{make};values:=make();alias:=values;index:=0_i64;while index < 9_i64 {values[index .& 3_i64]+=index;index+=1_i64};print(alias[0]);print(alias[1]);print(alias[2]);print(alias[3]);print(index);print(index match {case _:i64=>true,case _=>false});0_i64}\nfn failed_key()->i64 {dynimport index.ranges.producer.{make};values:=make();alias:=values;index:=0_i64;do {while index < 4_i64 {values[(index // (2_i64-index)) .& 3_i64]+=1_i64;index+=1_i64}} rescue {case _:Error=>print(\"key error\")};print(alias[0]);print(alias[1]);print(index);0_i64}\nfn overflow()->i64 {dynimport index.ranges.producer.{make};values:=make();index:=0_i64;do {while index < 4_i64 {values[0]+=index;index+=1_i64}} rescue {case _:OverflowError=>print(\"overflow\")};print(values[0]);print(index);0_i64}")!!
  dynimport index.ranges.consumer.{cycles,failed_key,overflow}
  cycles();failed_key()
- p.def("fn make()->Array i64 {[9223372036854775806_i64]}")!
+ p.def("fn make()->Array i64 {[9223372036854775806_i64]}")!!
  overflow()
 }

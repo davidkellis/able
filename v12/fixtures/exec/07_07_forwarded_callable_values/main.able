@@ -11,5 +11,5 @@ fn main(){
  main2()
  main3()
  main4()
- wrapped_run()!
+ wrapped_run()!!
 }

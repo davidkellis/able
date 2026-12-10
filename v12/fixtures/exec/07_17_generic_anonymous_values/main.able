@@ -53,6 +53,6 @@ fn main() {
   partial:(String)->i32:=choose(7)
   print(partial("ignored"))
   future:Future i64:=spawn identity(21_i64)
-  print(future.value()!)
+  print(future.value()!!)
   print(count)
 }

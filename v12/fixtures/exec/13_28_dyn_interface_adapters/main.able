@@ -37,10 +37,10 @@ fn main() {
   print(dyn.as_interface(__able_channel_receive(h),Flag)!.flag())
   __able_channel_close(h)
   print(dyn.as_interface(__able_channel_receive(h),Reader)==nil)
-  print(adapt<Read i64,Cell>(cell)!.read())
+  print(adapt<Read i64,Cell>(cell)!!.read())
   print(adapt<Read i64,bool>(false)==nil)
-  p:=dyn.def_package("adapters.fixture")!
-  p.def("interface Read {fn read(self:Self)->i64};struct Cell {value:i64};impl Read for Cell {fn read(self:Self)->i64 {self.value}};fn run()->i64 {cell:=Cell {value:7_i64};view:=dyn.as_interface(cell,Read) or {raise \"missing Read\"};cell.value=11_i64;print(dyn.as_interface(false,Read)==nil);view.read()}")!
+  p:=dyn.def_package("adapters.fixture")!!
+  p.def("interface Read {fn read(self:Self)->i64};struct Cell {value:i64};impl Read for Cell {fn read(self:Self)->i64 {self.value}};fn run()->i64 {cell:=Cell {value:7_i64};view:=dyn.as_interface(cell,Read) or {raise \"missing Read\"};cell.value=11_i64;print(dyn.as_interface(false,Read)==nil);view.read()}")!!
   dynimport adapters.fixture.{run}
   print(run())
 }

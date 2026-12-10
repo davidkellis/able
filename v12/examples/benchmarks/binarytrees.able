@@ -103,7 +103,7 @@ fn main() {
   count := handles.length
   loop {
     if i >= count { break }
-    result := handles[i]!!.value()! as DepthResult
+    result := handles[i]!!.value()!! as DepthResult
     print(`${result.iterations}\t trees of depth ${result.depth}\t check: ${result.check}`)
     i = i + 1
   }

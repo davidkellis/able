@@ -2,8 +2,8 @@ package main
 import foreignproofs_fixture.defs.{Reader,Other}
 fn consume(value:Reader)->i64 {value.copy().default_read()}
 fn main(){
-  public_pkg:=dyn.def_package("foreignproofs_fixture.runtime")!
-  public_pkg.def("import foreignproofs_fixture.defs.{Reader};struct Foreign {value:i64};impl Reader for Foreign {fn read(self:Self)->i64 {self.value}};cell:=Foreign {value:7_i64};fn send(h:i64)->i64 {__able_channel_send(h,cell);0_i64};fn mutate(n:i64)->i64 {cell.value=n;0_i64}")!
+  public_pkg:=dyn.def_package("foreignproofs_fixture.runtime")!!
+  public_pkg.def("import foreignproofs_fixture.defs.{Reader};struct Foreign {value:i64};impl Reader for Foreign {fn read(self:Self)->i64 {self.value}};cell:=Foreign {value:7_i64};fn send(h:i64)->i64 {__able_channel_send(h,cell);0_i64};fn mutate(n:i64)->i64 {cell.value=n;0_i64}")!!
   dynimport foreignproofs_fixture.runtime.{send,mutate}
   h:=__able_channel_new(1)
   send(h)
@@ -13,14 +13,14 @@ fn main(){
   mutate(9_i64)
   print(consume(old))
   print(dyn.as_interface(item,Other)==nil)
-  private_pkg:=dyn.def_package("foreignproofs_fixture.hidden")!
-  private_pkg.def("import foreignproofs_fixture.defs.{Reader};struct Secret {value:i64};private impl Reader for Secret {fn read(self:Self)->i64 {self.value}};fn raw(h:i64)->i64 {__able_channel_send(h,Secret {value:11_i64});0_i64};fn captured(h:i64)->i64 {view:Reader:=Secret {value:11_i64};__able_channel_send(h,view);0_i64}")!
+  private_pkg:=dyn.def_package("foreignproofs_fixture.hidden")!!
+  private_pkg.def("import foreignproofs_fixture.defs.{Reader};struct Secret {value:i64};private impl Reader for Secret {fn read(self:Self)->i64 {self.value}};fn raw(h:i64)->i64 {__able_channel_send(h,Secret {value:11_i64});0_i64};fn captured(h:i64)->i64 {view:Reader:=Secret {value:11_i64};__able_channel_send(h,view);0_i64}")!!
   dynimport foreignproofs_fixture.hidden.{raw,captured}
   raw(h)
   print(dyn.as_interface(__able_channel_receive(h),Reader)==nil)
   captured(h)
   print(consume(dyn.as_interface(__able_channel_receive(h),Reader)!))
-  public_pkg.def("import foreignproofs_fixture.defs.{Reader};struct Second {value:i64};impl Reader for Second {fn read(self:Self)->i64 {self.value+100_i64}};fn send(h:i64)->i64 {__able_channel_send(h,Second {value:13_i64});0_i64}")!
+  public_pkg.def("import foreignproofs_fixture.defs.{Reader};struct Second {value:i64};impl Reader for Second {fn read(self:Self)->i64 {self.value+100_i64}};fn send(h:i64)->i64 {__able_channel_send(h,Second {value:13_i64});0_i64}")!!
   send(h)
   next:=dyn.as_interface(__able_channel_receive(h),Reader)!
   print(consume(old))

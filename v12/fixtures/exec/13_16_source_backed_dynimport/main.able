@@ -4,10 +4,10 @@ dynimport exec_13_16_source_backed_dynimport.api.{bump, current}
 
 fn main() {
   print(bump("one"))
-  pkg:=dyn.package("exec_13_16_source_backed_dynimport.api")!
+  pkg:=dyn.package("exec_13_16_source_backed_dynimport.api")!!
   print(bump("two"))
   pkg.def("import exec_13_16_source_backed_dynimport.helper.{suffix}
-fn bump(text:String)->String {text+suffix()+\" replaced\"}")!
+fn bump(text:String)->String {text+suffix()+\" replaced\"}")!!
   print(bump("three"))
   print(current())
 }

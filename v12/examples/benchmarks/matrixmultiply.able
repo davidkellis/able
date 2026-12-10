@@ -97,5 +97,5 @@ fn main() {
   b := build_matrix(n)
   d := matmul(a, b)
   half := (n / 2) as i32
-  print(d.get(half)!.get(half)!)
+  print(d.get(half)!!.get(half)!!)
 }

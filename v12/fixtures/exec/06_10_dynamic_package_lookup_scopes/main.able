@@ -5,8 +5,8 @@ dynimport lookup.outer.{answer::selected}
 dynimport lookup.outer.{missing}
 dynimport lookup.outer
 
-pkg := dyn.def_package("lookup.outer")!
-pkg.def("fn answer()->i64 {41}")!
+pkg := dyn.def_package("lookup.outer")!!
+pkg.def("fn answer()->i64 {41}")!!
 
 fn from_module_imports()->i64 {
   api.answer() + selected() + outer.answer()

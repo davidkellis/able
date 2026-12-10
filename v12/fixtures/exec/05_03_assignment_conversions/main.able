@@ -32,7 +32,7 @@ fn main() {
   print(width(wide.value)); print(width(field_wide))
   items: Array i64 := [0_i64]
   indexed := (items[0] = 13_i32)
-  print(width(items[0]!)); print(width(indexed!))
+  print(width(items[0]!!)); print(width(indexed!!))
   protocol := (box[0] = 13_i32)
   print(width(box.value)); print(width(protocol!))
   source: i32 | String := 13_i32
@@ -42,11 +42,11 @@ fn main() {
   optional_source: ?i32 := 13_i32
   optional: ?i64 := 0_i64
   optional_result := (optional = optional_source)
-  print(width(optional!)); print(width(optional_result!))
+  print(width(optional!!)); print(width(optional_result!!))
   result_source: !i32 := 13_i32
   result: !i64 := 0_i64
   result_value := (result = result_source)
-  print(width(result!)); print(width(result_value!))
+  print(width(result!!)); print(width(result_value!!))
   captured: i64 := 0_i64
   update := fn() { captured = 13_i32 }
   captured_result := update()
@@ -54,27 +54,27 @@ fn main() {
   print(width(generic<i32>(0_i32, 13_i32))); print(width(generic<i64>(0_i64, 13_i64)))
   original := [13_i32]
   destructured := ([x] = original else { return })
-  print(width(x)); print(width(destructured[0]!))
+  print(width(x)); print(width(destructured[0]!!))
   floating: f64 := 0.0_f64
   float_result := (floating = 1.25_f32)
   print(float_width(floating)); print(float_width(float_result))
   small_float: ?f32 := 1.25_f32
   large_float: ?f64 := 0.0_f64
   maybe_float := (large_float = small_float)
-  print(float_width(large_float!)); print(float_width(maybe_float!))
+  print(float_width(large_float!!)); print(float_width(maybe_float!!))
   holder := Holder { value: Box { value: 0_i64 } }
   named := (holder.value = Box { value: 13_i64 })
   print(holder.value.name()); print(named.name())
   named_items: Array Named := [Box { value: 0_i64 }]
   named_indexed := (named_items[0] = Box { value: 13_i64 })
-  print(named_items[0]!.name()); print(named_indexed!.name())
+  print(named_items[0]!!.name()); print(named_indexed!!.name())
 
   guarded := (x: i32 = 13_i32)
-  print(width(x)); print(width(guarded!))
+  print(width(x)); print(width(guarded!!))
   raw_channel := __able_channel_new(1)
   __able_channel_send(raw_channel, 13_i32)
   raw_guarded := (x: i32 = __able_channel_receive(raw_channel))
-  print(width(x)); print(width(raw_guarded!))
+  print(width(x)); print(width(raw_guarded!!))
   ## A conditional typed pattern fails softly and preserves x.
   __able_channel_send(raw_channel, 17_i64)
   if x: i32 = __able_channel_receive(raw_channel) { print(false) } else { print(true) }

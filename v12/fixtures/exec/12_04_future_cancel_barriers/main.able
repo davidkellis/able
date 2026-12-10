@@ -44,4 +44,4 @@ fn exercise(){
   resolved:=finished.status() match {case Resolved {}=>true,case _=>false};print(`resolved status ${resolved}`)
 }
 
-fn main(){runner:=spawn {exercise()};runner.value()!;void}
+fn main(){runner:=spawn {exercise()};runner.value()!!;void}

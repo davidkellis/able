@@ -39,14 +39,14 @@ fn main() {
   print(hits)
   xs: Array Value := [0]
   indexed := (xs[0] = 11)
-  print(take(indexed!))
+  print(take(indexed!!))
   failed := (xs[2] = 13)
   print(!failed)
-  print(xs[0]! match { case n: i32 => n, case _ => -1 })
+  print(xs[0]!! match { case n: i32 => n, case _ => -1 })
   ys: Array Value := [0]
   address := fn() -> Array Value { hits += 1; ys }
   once := (address()[0] = rhs())
-  print(take(once!))
+  print(take(once!!))
   print(hits)
   box := Box { value: 0 }
   protocol := (box[0] = 17)

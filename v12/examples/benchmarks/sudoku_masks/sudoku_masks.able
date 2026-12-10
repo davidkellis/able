@@ -209,7 +209,7 @@ fn main() {
     i := 0
     loop {
       if i >= lines.len() || i >= puzzle_limit { break }
-      puzzle := lines.get(i)!
+      puzzle := lines.get(i)!!
       if puzzle.len_bytes() >= 81 {
         board := parse_board(puzzle)
         solve(board)
