@@ -54,7 +54,7 @@ func TestContextualOverloadValueDoesNotSelectByReturn(t *testing.T) {
 	if err != nil || len(diags) == 0 {
 		t.Fatalf("expected selected concrete function return mismatch: err=%v diagnostics=%v", err, diags)
 	}
-	if !strings.Contains(diags[0].Message, "expected fn(i32) -> i32") {
+	if !strings.Contains(diags[0].Message, "expected (i32) -> i32") {
 		t.Fatalf("unexpected mismatch: %v", diags)
 	}
 }

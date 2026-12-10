@@ -4,12 +4,12 @@
     "typecheckDiagnostics": [
       "typechecker: v12/fixtures/exec/11_05_void_union_injection_diag/main.able:8:34 typechecker: function 'trailing' body returns i32, expected String | void",
       "typechecker: v12/fixtures/exec/11_05_void_union_injection_diag/main.able:10:13 typechecker: return expects String | void, got i32",
-      "typechecker: v12/fixtures/exec/11_05_void_union_injection_diag/main.able:13:26 typechecker: function 'completion' body returns i32, expected Result void",
+      "typechecker: v12/fixtures/exec/11_05_void_union_injection_diag/main.able:13:26 typechecker: function 'completion' body returns i32, expected !void",
       "typechecker: v12/fixtures/exec/11_05_void_union_injection_diag/main.able:14:36 typechecker: function 'arms' body returns i32 | String, expected String | void",
       "typechecker: v12/fixtures/exec/11_05_void_union_injection_diag/main.able:18:3 typechecker: a value of type i32 can never have type String | void (spec 5.2.8)",
       "typechecker: v12/fixtures/exec/11_05_void_union_injection_diag/main.able:19:8 typechecker: argument 1 has type i32, expected String | void",
       "typechecker: v12/fixtures/exec/11_05_void_union_injection_diag/main.able:20:29 typechecker: struct field 'value' expects String | void, got i32",
-      "typechecker: v12/fixtures/exec/11_05_void_union_injection_diag/main.able:21:3 typechecker: a value of type Array String | i32 can never have type Array String | void (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/11_05_void_union_injection_diag/main.able:21:3 typechecker: a value of type Array (String | i32) can never have type Array (String | void) (spec 5.2.8)",
       "typechecker: v12/fixtures/exec/11_05_void_union_injection_diag/main.able:22:43 typechecker: lambda body returns i32, expected String | void"
     ]
   }

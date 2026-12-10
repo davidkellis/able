@@ -16,10 +16,10 @@ func TestLocalRecursiveResultsRefineEscapedSignatures(t *testing.T) {
 }`, ""},
 		{"numeric", `fn main(){fn sum(n:i32){if n==0 {0}else{n+sum(n-1)}};value:i32:=sum(5)}`, ""},
 		{"reject wrong argument", `fn main(){fn sum(n:i32){if n==0 {0}else{n+sum(n-1)}};sum("bad")}`, "expected i32"},
-		{"reject wrong escape", `fn factory()->i32->String {fn sum(n:i32){if n==0 {0}else{n+sum(n-1)}};sum}`, "expected fn(i32) -> String"},
+		{"reject wrong escape", `fn factory()->i32->String {fn sum(n:i32){if n==0 {0}else{n+sum(n-1)}};sum}`, "expected (i32) -> String"},
 		{"explicit return", `fn factory()->i32->i32 {fn identity(n:i32){return n};identity}`, ""},
 		{"mixed returns", `fn factory()->bool->(i32|String) {fn choose(flag:bool){if flag{return 1};"tail"};choose}`, ""},
-		{"reject lost explicit return", `fn factory()->bool->String {fn choose(flag:bool){if flag{return 1};"tail"};choose}`, "expected fn(bool) -> String"},
+		{"reject lost explicit return", `fn factory()->bool->String {fn choose(flag:bool){if flag{return 1};"tail"};choose}`, "expected (bool) -> String"},
 		{"nested returns stay local", `fn factory()->i32->i32 {fn identity(n:i32){callback:=fn()->String{return "nested"};return n};identity}`, ""},
 	} {
 		t.Run(test.name, func(t *testing.T) {

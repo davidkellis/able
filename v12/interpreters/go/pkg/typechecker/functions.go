@@ -2,7 +2,6 @@ package typechecker
 
 import (
 	"fmt"
-	"strings"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -258,57 +257,6 @@ func defName(def *ast.FunctionDefinition) string {
 		return def.ID.Name
 	}
 	return "<anonymous>"
-}
-
-func formatTypeForReturnDiagnostic(t Type) string {
-	if t == nil {
-		return "Unknown"
-	}
-	switch val := t.(type) {
-	case UnknownType:
-		return "Unknown"
-	case TypeParameterType:
-		return "Unknown"
-	case ArrayType:
-		return strings.TrimSpace("Array " + formatTypeForReturnDiagnostic(val.Element))
-	case NullableType:
-		return formatTypeForReturnDiagnostic(val.Inner) + "?"
-	case RangeType:
-		return strings.TrimSpace("Range " + formatTypeForReturnDiagnostic(val.Element))
-	case IteratorType:
-		return strings.TrimSpace("Iterator " + formatTypeForReturnDiagnostic(val.Element))
-	case FutureType:
-		return strings.TrimSpace("Future " + formatTypeForReturnDiagnostic(val.Result))
-	case AppliedType:
-		base := formatTypeForReturnDiagnostic(val.Base)
-		if len(val.Arguments) == 0 {
-			return base
-		}
-		args := make([]string, len(val.Arguments))
-		for i, arg := range val.Arguments {
-			args[i] = formatTypeForReturnDiagnostic(arg)
-		}
-		return strings.TrimSpace(base + " " + strings.Join(args, " "))
-	case UnionLiteralType:
-		if len(val.Members) == 0 {
-			return "Union"
-		}
-		members := make([]string, len(val.Members))
-		for i, member := range val.Members {
-			members[i] = formatTypeForReturnDiagnostic(member)
-		}
-		return strings.Join(members, " | ")
-	case FunctionType:
-		params := make([]string, len(val.Params))
-		for i, param := range val.Params {
-			params[i] = formatTypeForReturnDiagnostic(param)
-		}
-		return fmt.Sprintf("fn(%s) -> %s", strings.Join(params, ", "), formatTypeForReturnDiagnostic(val.Return))
-	case FunctionOverloadType:
-		return "<function overload>"
-	default:
-		return formatType(t)
-	}
 }
 
 func interfaceFromType(t Type) (InterfaceType, []Type, bool) {

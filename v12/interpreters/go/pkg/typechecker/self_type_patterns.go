@@ -2,7 +2,6 @@ package typechecker
 
 import (
 	"fmt"
-	"strings"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -359,53 +358,6 @@ func containsWildcardArgument(args []ast.TypeExpression) bool {
 		}
 	}
 	return false
-}
-
-func formatTypeExpressionNode(expr ast.TypeExpression) string {
-	if expr == nil {
-		return "unknown"
-	}
-	switch node := expr.(type) {
-	case *ast.SimpleTypeExpression:
-		name := identifierName(node.Name)
-		if name == "" {
-			return "unknown"
-		}
-		return name
-	case *ast.GenericTypeExpression:
-		base := formatTypeExpressionNode(node.Base)
-		if len(node.Arguments) == 0 {
-			return base
-		}
-		args := make([]string, len(node.Arguments))
-		for i, arg := range node.Arguments {
-			args[i] = formatTypeExpressionNode(arg)
-		}
-		return strings.TrimSpace(base + " " + strings.Join(args, " "))
-	case *ast.FunctionTypeExpression:
-		params := make([]string, len(node.ParamTypes))
-		for i, param := range node.ParamTypes {
-			params[i] = formatTypeExpressionNode(param)
-		}
-		return fmt.Sprintf("fn(%s) -> %s", strings.Join(params, ", "), formatTypeExpressionNode(node.ReturnType))
-	case *ast.NullableTypeExpression:
-		return fmt.Sprintf("%s?", formatTypeExpressionNode(node.InnerType))
-	case *ast.ResultTypeExpression:
-		return strings.TrimSpace("Result " + formatTypeExpressionNode(node.InnerType))
-	case *ast.UnionTypeExpression:
-		if len(node.Members) == 0 {
-			return "Union"
-		}
-		members := make([]string, len(node.Members))
-		for i, member := range node.Members {
-			members[i] = formatTypeExpressionNode(member)
-		}
-		return strings.Join(members, " | ")
-	case *ast.WildcardTypeExpression:
-		return "_"
-	default:
-		return "unknown"
-	}
 }
 
 func typeExpressionsEquivalent(a, b ast.TypeExpression) bool {

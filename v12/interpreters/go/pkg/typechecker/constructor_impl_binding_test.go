@@ -35,9 +35,9 @@ fn f(b: Box i32) -> String { b.maybe() }
 		t.Fatal(err)
 	}
 	for _, diag := range diags {
-		if strings.Contains(diag.Message, "returns i32?, expected String") {
+		if strings.Contains(diag.Message, "returns ?i32, expected String") {
 			return
 		}
 	}
-	t.Fatalf("expected the default method to return i32?, got %v", diags)
+	t.Fatalf("expected the default method to return ?i32, got %v", diags)
 }

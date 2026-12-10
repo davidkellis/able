@@ -90,8 +90,8 @@ func TestIfExpressionWithoutElseInfersNullableBranchType(t *testing.T) {
 	if !ok {
 		t.Fatalf("expected inference for if expression")
 	}
-	if typeName(typ) != "i32?" {
-		t.Fatalf("expected if without else to infer i32?, got %q", typeName(typ))
+	if typeName(typ) != "?i32" {
+		t.Fatalf("expected if without else to infer ?i32, got %q", typeName(typ))
 	}
 }
 func TestReturnOutsideFunctionProducesDiagnostic(t *testing.T) {

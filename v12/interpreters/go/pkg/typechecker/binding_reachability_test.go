@@ -95,7 +95,7 @@ func TestBindingConversionFacts(t *testing.T) {
 		"narrower_value":   {"fn f() -> void { n := 0_i64; n = 7_i32 }", "i64"},
 		"same_type":        {"fn f() -> void { n := 0_i64; n = 7_i64 }", ""},
 		"literal_adoption": {"fn f() -> void { n := 0; n = 7_i64 }", ""},
-		"nullable_binding": {"fn f(v: ?i64, w: i32) -> void { m := v; m = w }", "i64?"},
+		"nullable_binding": {"fn f(v: ?i64, w: i32) -> void { m := v; m = w }", "?i64"},
 		"destructured":     {"fn f() -> void { a := 0_i64; [a] = [7_i32] }", "i64"},
 	} {
 		t.Run(name, func(t *testing.T) {

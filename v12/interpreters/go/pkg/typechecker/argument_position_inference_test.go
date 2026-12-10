@@ -51,12 +51,12 @@ fn f(o: Order) -> void { expect(o).to(eq(Less {})) }`},
 fn f() -> Array ?String { wrap("a") }`},
 		{name: "fitting_result_keeps_argument_binding", body: `fn identity<T>(x: T) -> T { x }
 fn f() -> ?String { identity("a") }`},
-		{name: "argument_that_does_not_fit_stays_an_error", body: `fn f(x: ?String) -> void { expect(x).to(eq(5_i32)) }`, want: "expected Matcher String?"},
+		{name: "argument_that_does_not_fit_stays_an_error", body: `fn f(x: ?String) -> void { expect(x).to(eq(5_i32)) }`, want: "expected Matcher ?String"},
 		{name: "unannotated_binding_has_no_expected_type", body: `fn f(x: ?String) -> void {
   m := eq("a")
   expect(x).to(m)
-}`, want: "expected Matcher String?"},
-		{name: "explicit_type_argument_is_not_widened", body: `fn f(x: ?String) -> void { expect(x).to(eq<String>("a")) }`, want: "expected Matcher String?"},
+}`, want: "expected Matcher ?String"},
+		{name: "explicit_type_argument_is_not_widened", body: `fn f(x: ?String) -> void { expect(x).to(eq<String>("a")) }`, want: "expected Matcher ?String"},
 		{name: "plain_parameter", body: `fn f() -> void { take_box(boxed(5)) }`},
 		{name: "earlier_argument_binds", body: `fn f(n: i64) -> void { take_pair(n, boxed(5)) }`},
 		{name: "overloads_disagree", body: `fn f() -> void { over(boxed(5)) }`, want: "no overloads of over match"},
@@ -65,7 +65,7 @@ fn f() -> ?String { identity("a") }`},
 fn pair<A, B>(a: A, b: B) -> Pair A B { Pair A B { a, b } }
 impl Matcher A for Pair A B { fn matches(self: Self, actual: A) -> bool { true } }
 impl Matcher B for Pair A B { fn matches(self: Self, actual: B) -> bool { true } }
-fn f(x: ?i32) -> void { expect(x).to(pair(5, 6)) }`, want: "argument 1 has type Pair i32 i32, expected Matcher i32?"},
+fn f(x: ?i32) -> void { expect(x).to(pair(5, 6)) }`, want: "argument 1 has type Pair i32 i32, expected Matcher ?i32"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			p, err := parser.NewModuleParser()

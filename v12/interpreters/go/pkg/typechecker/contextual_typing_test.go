@@ -118,7 +118,7 @@ func TestOptionalCallbackInfersFromNonNilBranch(t *testing.T) {
 	for _, tc := range []struct{ name, body, want string }{
 		{"value_first", "fn g() -> i32 { fm { x => if x > 2 { x } else { nil } } }", ""},
 		{"nil_first", "fn g() -> i32 { fm { x => if x > 2 { nil } else { x } } }", ""},
-		{"mismatch", "fn g() -> String { fm { x => if x > 2 { nil } else { x } } }", "expected String?"},
+		{"mismatch", "fn g() -> String { fm { x => if x > 2 { nil } else { x } } }", "expected ?String"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			p, err := parser.NewModuleParser()

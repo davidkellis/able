@@ -9,19 +9,19 @@ import (
 // operator other than `==`/`!=` and the truthiness operators rejects it.
 func TestNullableIsNotAssignableToItsInner(t *testing.T) {
 	for name, tc := range map[string]struct{ source, want string }{
-		"argument":      {"fn take(x: i32) -> i32 { x }\nfn f(x: ?i32) -> i32 { take(x) }", "argument 1 has type i32?, expected i32"},
-		"return":        {"fn f(x: ?i32) -> i32 { x }", "body returns i32?, expected i32"},
-		"binding":       {"fn f(x: ?i32) -> i32 { n := 0; n = x; n }", "cannot assign i32? to 'n' of type i32"},
-		"condition":     {"fn f(v: ?i32) -> i32 { n := 0; if n = v { n } else { 0 } }", "cannot assign i32? to 'n' of type i32"},
-		"union_missing": {"fn f(x: ?i64) -> i32 | i64 { x }", "body returns i64?"},
-		"left_operand":  {"fn f(x: ?i32) -> i32 { x + 1 }", "'+' requires a non-nullable operand (got i32?)"},
-		"right_operand": {"fn f(x: ?i32) -> i32 { 1 + x }", "'+' requires a non-nullable operand (got i32?)"},
-		"comparison":    {"fn f(x: ?i32, y: i32) -> bool { x < y }", "'<' requires a non-nullable operand (got i32?)"},
-		"compare_right": {"fn f(x: i32, y: ?i32) -> bool { x >= y }", "'>=' requires a non-nullable operand (got i32?)"},
+		"argument":      {"fn take(x: i32) -> i32 { x }\nfn f(x: ?i32) -> i32 { take(x) }", "argument 1 has type ?i32, expected i32"},
+		"return":        {"fn f(x: ?i32) -> i32 { x }", "body returns ?i32, expected i32"},
+		"binding":       {"fn f(x: ?i32) -> i32 { n := 0; n = x; n }", "cannot assign ?i32 to 'n' of type i32"},
+		"condition":     {"fn f(v: ?i32) -> i32 { n := 0; if n = v { n } else { 0 } }", "cannot assign ?i32 to 'n' of type i32"},
+		"union_missing": {"fn f(x: ?i64) -> i32 | i64 { x }", "body returns ?i64"},
+		"left_operand":  {"fn f(x: ?i32) -> i32 { x + 1 }", "'+' requires a non-nullable operand (got ?i32)"},
+		"right_operand": {"fn f(x: ?i32) -> i32 { 1 + x }", "'+' requires a non-nullable operand (got ?i32)"},
+		"comparison":    {"fn f(x: ?i32, y: i32) -> bool { x < y }", "'<' requires a non-nullable operand (got ?i32)"},
+		"compare_right": {"fn f(x: i32, y: ?i32) -> bool { x >= y }", "'>=' requires a non-nullable operand (got ?i32)"},
 		"union_operand": {"fn f(x: i32 | nil) -> i32 { x * 2 }", "'*' requires a non-nullable operand"},
-		"negate":        {"fn f(x: ?i32) -> i32 { -x }", "'-' requires a non-nullable operand (got i32?)"},
-		"bit_not":       {"fn f(x: ?i32) -> i32 { .~x }", "'.~' requires a non-nullable operand (got i32?)"},
-		"compound":      {"fn f(x: ?i32) -> void { x += 1 }", "'+' requires a non-nullable operand (got i32?)"},
+		"negate":        {"fn f(x: ?i32) -> i32 { -x }", "'-' requires a non-nullable operand (got ?i32)"},
+		"bit_not":       {"fn f(x: ?i32) -> i32 { .~x }", "'.~' requires a non-nullable operand (got ?i32)"},
+		"compound":      {"fn f(x: ?i32) -> void { x += 1 }", "'+' requires a non-nullable operand (got ?i32)"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			diags := checkLiteralSource(t, tc.source)
