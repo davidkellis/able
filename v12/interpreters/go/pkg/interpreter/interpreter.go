@@ -373,6 +373,7 @@ type Interpreter struct {
 	runtimeInferenceFacts          bytecodeInferenceFacts
 	runtimeUsingCallTargets        map[*ast.FunctionCall]*ast.FunctionDefinition
 	runtimeStaticCallReceiverTypes map[*ast.FunctionCall]ast.TypeExpression
+	staticTypeHints                sync.Map // ast.Node -> staticTypeHint, built from runtimeInferenceFacts
 
 	bytecodeStatsEnabled            bool
 	hasCallImplementationSelections atomic.Bool
