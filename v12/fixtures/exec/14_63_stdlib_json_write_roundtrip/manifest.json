@@ -1,0 +1,24 @@
+{
+  "description": "able.json stringify/stringify_pretty escaping and number layout, NaN rejection, exact i64 integers through parse, and parse/stringify round trips",
+  "expect": {
+    "stdout": [
+      "{\"big\":9007199254740993,\"list\":[true,null,[]],\"text\":\"q\\\"b\\\\n\\n\\u0001é\"}",
+      "{",
+      "  \"big\": 9007199254740993,",
+      "  \"list\": [",
+      "    true,",
+      "    null,",
+      "    []",
+      "  ],",
+      "  \"text\": \"q\\\"b\\\\n\\n\\u0001é\"",
+      "}",
+      "[0.30000000000000004,100.0,-0.0,1e+21,1e-7,0.000001,5e-324,-9223372036854775808]",
+      "error: JSON cannot represent NaN or infinite numbers",
+      "{\"a\":{\"k\":\"v\"},\"z\":[1,2.5,0,100.0,9223372036854775807,9223372036854776000.0]}",
+      "roundtrip true",
+      "kinds 9223372036854775807 not an i64 100",
+      "out of range"
+    ],
+    "exit": 0
+  }
+}

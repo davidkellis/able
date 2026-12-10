@@ -1,0 +1,23 @@
+{
+  "description": "able.crypto sha1/sha256/sha512 and hmac, able.hash.crc32, and able.encoding hex/url/base64url agree across backends, including decode errors",
+  "expect": {
+    "stdout": [
+      "sha256 ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "sha1 a9993e364706816aba3e25717850c26c9cd0d89d",
+      "sha512 cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e",
+      "digest_len 32 20 64",
+      "hmac 5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843",
+      "hmac_sha1 de7c9b85b8b78aa6bc8a7a36f70a90701c9db4d9",
+      "hmac_equal true false",
+      "crc32 3421780262 3421780262",
+      "hex 686900c3a9 6869 00ffab",
+      "hex_errors error: odd length hex string | error: invalid hex digit at offset 1",
+      "url a%20b%2Fc%3Fd%3D%C3%A9%26~x a+b%2Bc",
+      "url_decode a b/c a b+c",
+      "url_errors error: invalid percent escape at offset 3 | error: decoded bytes are not valid UTF-8",
+      "base64url Pz8- YWI 6162 3f3f3e",
+      "base64url_errors error: illegal base64 data at input byte 3 | error: illegal base64 data at input byte 1"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,49 @@
+package exec_14_64_stdlib_hash_encoding
+
+import able.crypto.sha1
+import able.crypto.sha256
+import able.crypto.sha512
+import able.crypto.hmac
+import able.hash.crc32
+import able.encoding.hex
+import able.encoding.url
+import able.encoding.base64
+import able.encoding.base64.{DecodeError}
+import able.kernel.{Array, __able_String_from_builtin}
+
+## Semantics: host-backed digests, HMAC, CRC-32 and the hex, percent and
+## URL-safe base64 codecs agree on every backend, errors included.
+
+fn bytes(text: String) -> Array u8 { __able_String_from_builtin(text) }
+
+fn shown(result: DecodeError | Array u8) -> String {
+  result match {
+    case error: DecodeError => `error: ${error.message}`,
+    case decoded: Array u8 => hex.encode(decoded)
+  }
+}
+
+fn shown_text(result: DecodeError | String) -> String {
+  result match {
+    case error: DecodeError => `error: ${error.message}`,
+    case text: String => text
+  }
+}
+
+fn main() -> void {
+  print(`sha256 ${sha256.hex_string("abc")}`)
+  print(`sha1 ${sha1.hex(bytes("abc"))}`)
+  print(`sha512 ${sha512.hex_string("")}`)
+  print(`digest_len ${sha256.digest_string("abc").len()} ${sha1.digest(bytes("")).len()} ${sha512.digest_string("x").len()}`)
+  print(`hmac ${hmac.sha256_hex(bytes("Jefe"), bytes("what do ya want for nothing?"))}`)
+  print(`hmac_sha1 ${hex.encode(hmac.sha1(bytes("key"), bytes("The quick brown fox jumps over the lazy dog")))}`)
+  print(`hmac_equal ${hmac.equal(bytes("abc"), bytes("abc"))} ${hmac.equal(bytes("abc"), bytes("abd"))}`)
+  print(`crc32 ${crc32.checksum_string("123456789")} ${crc32.update(crc32.checksum_string("1234"), bytes("56789"))}`)
+  print(`hex ${hex.encode(bytes("hi\u{0}é"))} ${hex.encode_upper(bytes("hi"))} ${shown(hex.decode("00fFAb"))}`)
+  print(`hex_errors ${shown(hex.decode("abc"))} | ${shown(hex.decode("0g"))}`)
+  print(`url ${url.encode("a b/c?d=é&~x")} ${url.encode_query("a b+c")}`)
+  print(`url_decode ${shown_text(url.decode("a%20b%2fc"))} ${shown_text(url.decode_query("a+b%2Bc"))}`)
+  print(`url_errors ${shown_text(url.decode("100%"))} | ${shown_text(url.decode("%FF"))}`)
+  print(`base64url ${base64.encode_url(bytes("??>"))} ${base64.encode_url_unpadded(bytes("ab"))} ${shown(base64.decode_url("YWI"))} ${shown(base64.decode_url("Pz8-"))}`)
+  print(`base64url_errors ${shown(base64.decode_url("Pz8+"))} | ${shown(base64.decode_url("Y"))}`)
+}
