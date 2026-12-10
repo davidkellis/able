@@ -1,0 +1,45 @@
+package exec_14_01_generic_derived_iteration
+
+## A type implements Iterable and an interface derived from it. A for loop
+## over that type inside generic code whose parameter is also named T picks
+## the Iterable implementation and the element type Entry T bool.
+
+import able.core.iteration.{Iterable}
+
+struct Entry K V { key: K, value: V }
+
+interface Store K V for Self : Iterable (Entry K V) {
+  fn put(self: Self, key: K, value: V) -> void;
+}
+
+struct Bag K V { items: Array (Entry K V) }
+
+impl Iterable (Entry K V) for Bag K V {
+  fn each(self: Self, visit: Entry K V -> void) -> void {
+    for item in self.items { visit(item) }
+  }
+}
+
+impl Store K V for Bag K V {
+  fn put(self: Self, key: K, value: V) -> void {
+    self.items.push(Entry { key: key, value: value })
+  }
+}
+
+struct Holder T { bag: Bag T bool }
+
+methods Holder T {
+  fn keys(self: Self) -> Array T {
+    out: Array T := []
+    for entry in self.bag { out.push(entry.key) }
+    out
+  }
+}
+
+fn main() -> void {
+  bag: Bag i32 bool := Bag { items: [] }
+  bag.put(3, true)
+  bag.put(5, false)
+  holder := Holder { bag: bag }
+  for key in holder.keys() { print(key + 1) }
+}

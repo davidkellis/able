@@ -56,8 +56,14 @@ func (c *Checker) iterationImplementationMatches(subject Type, protocol string) 
 			application := AppliedType{Base: iface, Arguments: match.actualArgs}
 			if element, ok := interfaceIterationElement(application, protocol, map[string]bool{}); ok {
 				// Bases may mention the implementing Self recursively, including
-				// an explicitly higher-kinded Self application.
-				substitution := cloneTypeMap(match.substitution)
+				// an explicitly higher-kinded Self application. The element is
+				// already in the caller's terms, so only Self is substituted:
+				// the implementation's and interface's own parameter names may
+				// coincide with the caller's (`T` in both).
+				substitution := map[string]Type{}
+				if self, ok := match.substitution["Self"]; ok {
+					substitution["Self"] = self
+				}
 				c.applySelfPatternConstructorSubstitution(substitution, iface, subject)
 				match.actualArgs = []Type{substituteType(element, substitution)}
 				result = append(result, match)
