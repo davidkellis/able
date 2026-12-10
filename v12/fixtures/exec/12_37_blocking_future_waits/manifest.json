@@ -1,0 +1,12 @@
+{
+  "description": "Waiting on a future from main or from another task lets timer-parked and channel-blocked tasks finish; for loops over channels block inside tasks; a task cancelled while waiting stops",
+  "expect": {
+    "stdout": [
+      "timer fired",
+      "9",
+      "6",
+      "waiter cancelled"
+    ],
+    "exit": 0
+  }
+}
