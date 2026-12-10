@@ -153,6 +153,7 @@ public final class Futures {
     }
 
     public static String failureMessage(FutureTask<?> task) {
+        if (task instanceof Task<?> owned && owned.raisedMessage != null) return owned.raisedMessage;
         Throwable error = task.exceptionNow();
         if (error.getClass().getName().equals("able.prog.Raised")) {
             // Status observation must not invoke user-defined message() code.
@@ -275,6 +276,8 @@ public final class Futures {
         final Thread root;
         Thread scheduled;
         volatile boolean started;
+        // The raised Error's message(), read by the failing task itself.
+        volatile String raisedMessage;
         private volatile ArrayList<Runnable> listeners;
         Runnable register(Runnable waker) {
             synchronized (this) {
@@ -355,7 +358,32 @@ public final class Futures {
                     break;
                 }
             }
+            raisedMessage = raisedErrorMessage(error);
             super.setException(error);
         }
+    }
+
+    // A task that fails by raising an Error reports that error's message
+    // (spec 12.2.3), as the Go runtimes do. The message is computed by the
+    // failing task, so observers never run user code. Classes are matched by
+    // name because dynamic packages load their own able.prog.Error.
+    private static String raisedErrorMessage(Throwable error) {
+        if (!error.getClass().getName().equals("able.prog.Raised")) return null;
+        try {
+            Object value = error.getClass().getField("value").get(error);
+            if (value == null || !implementsError(value.getClass())) return null;
+            java.lang.reflect.Method message = value.getClass().getMethod("message");
+            Object text = message.invoke(value);
+            return text instanceof String string ? string : null;
+        } catch (ReflectiveOperationException | RuntimeException failed) {
+            return null;
+        }
+    }
+
+    private static boolean implementsError(Class<?> type) {
+        for (Class<?> current = type; current != null; current = current.getSuperclass())
+            for (Class<?> iface : current.getInterfaces())
+                if (iface.getName().equals("able.prog.Error")) return true;
+        return false;
     }
 }

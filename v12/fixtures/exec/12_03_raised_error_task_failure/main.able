@@ -1,0 +1,46 @@
+package exec_12_03_raised_error_task_failure
+
+## Semantics: a task that raises an Error value fails; `value()` returns a
+## FutureError whose message carries the raised error's message, both for
+## `spawn do` blocks whose task type is `!String` and for spawned calls
+## (spec 12.2.3). An error returned as the task's `!String` result is the
+## value itself, not a failure.
+
+struct MyErr { code: i32 }
+
+impl Error for MyErr {
+  fn message(self: Self) -> String { `boom ${self.code}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn pick(n: i32) -> !String { if n > 0 { "ok" } else { MyErr { code: n } } }
+
+fn work(fail: bool) -> String {
+  if fail { raise MyErr { code: 1 } }
+  "worked"
+}
+
+fn describe(outcome: !String) -> String {
+  outcome match {
+    case s: String => s,
+    case e: Error => `error: ${e.message()}`
+  }
+}
+
+fn main() -> void {
+  h: Future !String := spawn do {
+    r := pick(1)
+    if true { raise MyErr { code: 2 } }
+    r
+  }
+  print(describe(h.value()))
+  h.status() match {
+    case f: Failed => print(f.error.message()),
+    case _ => print("not failed")
+  }
+  failing := spawn work(true)
+  print(describe(failing.value()))
+  print(describe((spawn work(false)).value()))
+  print(describe((spawn do { pick(0) }).value()))
+  print(describe((spawn do { pick(3) }).value()))
+}

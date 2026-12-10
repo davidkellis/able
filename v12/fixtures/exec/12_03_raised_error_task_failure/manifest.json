@@ -1,0 +1,7 @@
+{
+  "description": "A raised Error fails its task with a FutureError carrying the error's message",
+  "expect": {
+    "stdout": ["error: Future failed: boom 2", "boom 2", "error: Future failed: boom 1", "worked", "error: boom 0", "ok"],
+    "exit": 0
+  }
+}
