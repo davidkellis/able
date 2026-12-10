@@ -1,0 +1,17 @@
+## Semantics (spec 12.2.4, 12.6): main blocking in value() on a task whose
+## await is completed only by a timer must let that task resume; blocking in
+## the entrypoint suspends only main.
+
+import able.concurrency.{Channel, Await}
+
+fn main() -> void {
+  handle := spawn do {
+    ch: Channel i64 := Channel.new(1)
+    await [ch.await_receive(fn(v: ?i64) { "received" }), Await.sleep(20, fn() { "timeout" })]
+  }
+  print(handle.value())
+  second := spawn do {
+    await [Await.sleep(5, fn() { "slept" })]
+  }
+  print(second.value())
+}

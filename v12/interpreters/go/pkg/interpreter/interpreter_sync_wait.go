@@ -126,3 +126,20 @@ func (e *SerialExecutor) waitSync(done func() bool, wake <-chan struct{}) {
 		<-wake
 	}
 }
+
+// waitSyncForFuture keeps a synchronous value() call from blocking the serial
+// worker: a task parked on a timer or host event is requeued later, and the
+// worker must be allowed to run it while main waits for the future.
+func (i *Interpreter) waitSyncForFuture(serial *SerialExecutor, future *runtime.FutureValue) {
+	if future.Status() != runtime.FuturePending {
+		return
+	}
+	wake := make(chan struct{}, 1)
+	future.AddAwaiter(func() {
+		select {
+		case wake <- struct{}{}:
+		default:
+		}
+	})
+	serial.waitSync(func() bool { return future.Status() != runtime.FuturePending }, wake)
+}

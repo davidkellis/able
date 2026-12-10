@@ -1,0 +1,10 @@
+{
+  "description": "main waits in value() for tasks whose await arms complete only through Await.sleep timers",
+  "expect": {
+    "stdout": [
+      "timeout",
+      "slept"
+    ],
+    "exit": 0
+  }
+}

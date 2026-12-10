@@ -453,6 +453,9 @@ func (i *Interpreter) futureValueWithPayload(future *runtime.FutureValue, payloa
 			serial.Flush()
 		}
 		serial.Drive(future)
+		if payload == nil {
+			i.waitSyncForFuture(serial, future)
+		}
 	}
 	value, failure, status := future.Await()
 	switch status {
