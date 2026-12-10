@@ -63,11 +63,37 @@ func kernelKeyDictionary(key valType, want *ifaceLayout, structs map[string]*str
 	return selectTypeInterfaceImplementation(key, want, structs)
 }
 
+// unionKeyEquality reports whether a union key compares by its members
+// (spec 14.1.5) and returns the members' Eq implementations, which the kernel's
+// key comparison uses as evidence.
+func unionKeyEquality(key valType, want *ifaceLayout, structs map[string]*structLayout) ([]*ifaceLayout, bool) {
+	if !comparisonOutcome(key) {
+		return nil, false
+	}
+	var evidence []*ifaceLayout
+	for _, member := range patternAlternatives(key) {
+		if member.kind == kindNil {
+			continue
+		}
+		if comparisonOutcome(member) {
+			return nil, false
+		}
+		dictionary, err := kernelKeyDictionary(member, want, structs)
+		if err != nil {
+			return nil, false
+		}
+		evidence = append(evidence, dictionary)
+	}
+	return evidence, true
+}
+
 func (g *gen) customHashKeyOps(key valType, at ast.Node) (string, error) {
 	if kernelHashScope == nil {
 		return "", g.fail(at, "custom hash keys require the canonical kernel")
 	}
 	key.dictionaries = append([]*ifaceLayout(nil), key.dictionaries...)
+	var structural []*ifaceLayout
+	structuralEq := false
 	for _, name := range []string{"Hash", "Eq"} {
 		want := kernelHashScope.ifaces[name]
 		if want == nil {
@@ -80,13 +106,21 @@ func (g *gen) customHashKeyOps(key valType, at ast.Node) (string, error) {
 				if name == "Hash" {
 					return "", err
 				}
-				break // Eq is needed only when comparing matching hashes.
+				// A union compares by its members (spec 14.1.5); otherwise Eq
+				// is needed only when comparing matching hashes.
+				structural, structuralEq = unionKeyEquality(key, want, g.structs)
+				break
 			}
 			return "", g.fail(at, "hash key %s: %v", typeKey(key), err)
 		}
 		key.dictionaries = append(key.dictionaries, dictionary)
 	}
 	id := typeKey(key) + dictionarySpecKey(key)
+	equality := "Eq.eq(stored,query)"
+	if structuralEq {
+		id += "$structural"
+		equality = "stored == query"
+	}
 	if class := kernelHashAdapters[id]; class != "" {
 		return class, nil
 	}
@@ -101,7 +135,7 @@ func (g *gen) customHashKeyOps(key valType, at ast.Node) (string, error) {
 	module, err := moduleParser.ParseModule([]byte(`fn hash_key(key:Key)->u64 {
  state:=KernelHasher.new();Hash.hash(key,state);state.finish()
 }
-fn equal_keys(stored:Key,query:Key)->bool {Eq.eq(stored,query)}`))
+fn equal_keys(stored:Key,query:Key)->bool {` + equality + `}`))
 	if err != nil {
 		return "", err
 	}
@@ -113,7 +147,7 @@ fn equal_keys(stored:Key,query:Key)->bool {Eq.eq(stored,query)}`))
 		}
 		params, ret := []valType{key}, integerType(64, true)
 		if index == 1 {
-			found := false
+			found := structuralEq
 			for _, dictionary := range key.dictionaries {
 				found = found || interfaceProvides(dictionary, kernelHashScope.ifaces["Eq"].className)
 			}
@@ -125,6 +159,9 @@ fn equal_keys(stored:Key,query:Key)->bool {Eq.eq(stored,query)}`))
 		}
 		name := fmt.Sprintf("hash_key_%x_%d", digest[:16], index)
 		sig := &fnSig{name: name, jvm: name, fn: definition, params: params, ret: ret, desc: methodDesc(params, ret), subst: map[string]valType{"Key": key}, home: kernelHashScope}
+		if index == 1 && structuralEq {
+			sig.whereEvidence = structural
+		}
 		signatures = append(signatures, sig)
 		blanketPending = append(blanketPending, sig)
 	}

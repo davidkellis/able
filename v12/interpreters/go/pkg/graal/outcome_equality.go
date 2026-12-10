@@ -45,7 +45,7 @@ func (g *gen) emitOutcomeEquality(expr *ast.BinaryExpression, left, right valTyp
 	}
 	def := ast.Fn(name, []*ast.FunctionParameter{ast.Param("$left", ast.Ty("$EqualityLeft")), ast.Param("$right", ast.Ty("$EqualityRight"))}, []ast.Statement{ast.Match(ast.ID("$left"), outer...)}, ast.Ty("bool"), nil, nil, false, false)
 	inheritSyntaxSource(expr, def)
-	sig := &fnSig{name: name, jvm: name, fn: def, params: []valType{left, right}, ret: boolType(), subst: subst, home: g.fn.home, self: g.fn.self, defaultIface: g.fn.defaultIface}
+	sig := &fnSig{name: name, jvm: name, fn: def, params: []valType{left, right}, ret: boolType(), subst: subst, home: g.fn.home, self: g.fn.self, defaultIface: g.fn.defaultIface, whereEvidence: g.fn.whereEvidence}
 	sig.desc = methodDesc(sig.params, sig.ret)
 	info, err := emitFunction(g.file, g.a.pool, sig, g.fns, g.spawns, g.structs, g.arrays, g.ifaces, g.generics, g.specs)
 	if err != nil {

@@ -117,6 +117,9 @@ func supplyArrayHashHelper(full string, module *ast.Module, kernelLoaded bool) e
 func moduleNamesHash(module *ast.Module) bool {
 	found := false
 	ast.Walk(module, func(node ast.Node) bool {
+		if found {
+			return false // Walk still visits siblings; keep the first match.
+		}
 		switch n := node.(type) {
 		case *ast.ImplementationDefinition:
 			found = n.Derived && n.InterfaceName != nil && n.InterfaceName.Name == "Hash"

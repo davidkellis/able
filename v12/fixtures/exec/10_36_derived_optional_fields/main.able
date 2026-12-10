@@ -1,0 +1,44 @@
+package exec_10_36_derived_optional_fields
+
+## Semantics: derived Eq compares `?T` fields by the union rule and Array
+## fields by their elements; a struct with an Array field derives Hash and
+## keys a HashMap in a package that also declares a nullable-field struct
+## (spec 10.2.6, 14.1.5).
+
+import able.collections.hash_map.{HashMap}
+
+struct Person { name: String, nick: ?String }
+derive PartialEq for Person
+
+struct Box T { items: Array T, label: ?String }
+derive Eq for Box T
+
+struct Grid { rows: Array (Array i32) }
+derive Eq, Hash for Grid
+
+struct Opt { v: ?i32, w: Array ?String }
+derive Eq for Opt
+
+fn main() -> void {
+  print(Person { name: "a", nick: "n" } == Person { name: "a", nick: "n" })
+  print(Person { name: "a", nick: "n" } == Person { name: "a", nick: nil })
+  print(Person { name: "a", nick: nil } == Person { name: "a", nick: nil })
+
+  b1 := Box { items: [1, 2], label: nil }
+  b2 := Box { items: [1, 2], label: nil }
+  print(b1 == b2)
+  b2.items.push(3)
+  print(b1 == b2)
+
+  g := Grid { rows: [[1, 2], [3]] }
+  print(g == Grid { rows: [[1, 2], [4]] })
+  m: HashMap Grid String := HashMap.new()
+  m.set(g, "g")
+  print(m.get(Grid { rows: [[1, 2], [3]] }))
+  print(m.get(Grid { rows: [[1], [2, 3]] }))
+
+  o := Opt { v: 3, w: ["a", nil] }
+  print(o == Opt { v: 3, w: ["a", nil] })
+  print(o == Opt { v: 3, w: ["a", "b"] })
+  print(o == Opt { v: nil, w: ["a", nil] })
+}

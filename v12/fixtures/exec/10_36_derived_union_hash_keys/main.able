@@ -1,0 +1,31 @@
+package exec_10_36_derived_union_hash_keys
+
+## Semantics: a union with a derived Hash keys a HashMap. A member value
+## passed where the key type is expected becomes a union value, and keys
+## compare by the union rule through the members' Eq (spec 10.2.6, 14.1.5).
+
+import able.collections.hash_map.{HashMap}
+
+struct Pt { x: i32, y: i32 }
+derive Eq, Hash for Pt
+
+union Key = i32 | String | Pt
+derive Hash for Key
+
+fn main() -> void {
+  m: HashMap Key String := HashMap.new()
+  m.set(1, "one")
+  m.set("a", "letter")
+  m.set(Pt { x: 1, y: 2 }, "point")
+  m.set(1, "uno")
+  k: Key = Pt { x: 1, y: 2 }
+  print(m.get(k))
+  print(m.get(1))
+  print(m.get("a"))
+  print(m.get(2))
+  print(m.contains(Pt { x: 2, y: 1 }))
+  print(m.len())
+  m.remove("a")
+  print(m.contains("a"))
+  print(m.len())
+}

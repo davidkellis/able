@@ -1,0 +1,7 @@
+{
+  "description": "Derived Eq over ?T and Array fields; Hash over nested Array fields as a HashMap key",
+  "expect": {
+    "stdout": ["true", "false", "true", "true", "false", "false", "g", "nil", "true", "false", "false"],
+    "exit": 0
+  }
+}
