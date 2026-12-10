@@ -1,0 +1,4 @@
+{
+  "description": "static methods declared in methods blocks on primitive types are callable on the type name",
+  "expect": { "stdout": ["7", "10", "14", "0.5", "hello", "true"], "exit": 0 }
+}

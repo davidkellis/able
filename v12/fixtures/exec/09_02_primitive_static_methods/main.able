@@ -1,0 +1,24 @@
+## Static methods of a `methods` block on a primitive type are called on the
+## type name (spec 9, 10.3.2), like instance methods on its values.
+methods i64 {
+  fn seven() -> i64 { 7 }
+  fn double(self: Self) -> i64 { self * 2 }
+}
+methods f64 {
+  fn half() -> f64 { 0.5 }
+}
+methods String {
+  fn greeting() -> String { "hello" }
+}
+methods bool {
+  fn yes() -> bool { true }
+}
+fn main() {
+  print(i64.seven())
+  x: i64 = 5
+  print(x.double())
+  print(i64.seven().double())
+  print(f64.half())
+  print(String.greeting())
+  print(bool.yes())
+}
