@@ -1,7 +1,7 @@
 {
   "description": "Constant divisibility checks preserve signed minima, unsigned maxima, operand effects, nested stacks and arithmetic errors",
   "expect": {
-    "stdout": ["false", "true", "true", "true", "false", "true", "true", "false", "false", "true", "operand", "true", "operand", "false", "operand", "13", "zero", "overflow"],
+    "stdout": ["false", "true", "true", "true", "false", "true", "true", "false", "false", "true", "operand", "true", "operand", "false", "operand", "13", "zero", "true"],
     "exit": 0
   }
 }

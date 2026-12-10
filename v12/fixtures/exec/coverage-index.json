@@ -144,6 +144,7 @@
   {"id": "exec/06_01_field_reassignment_context","status": "seeded","spec_sections": ["6.1.1","7.1.4","5.3"],"focus": "field reassignments preserve array and function result contexts"},
   {"id": "exec/06_01_integer_float_context","status": "seeded","spec_sections": ["6.1.1","6.1.2","7.1","7.2"],"focus": "Resolved integer-to-float literal adoption, direct f32 rounding and negative zero through generic, nominal and outcome boundaries"},
   {"id": "exec/06_01_integer_outcome_context","status": "seeded","spec_sections": ["6.1.1","7.1.4","11.2"],"focus": "integer return contexts through optional, result and union types"},
+  {"id": "exec/06_01_integer_remainder_min_neg_one","status": "seeded","spec_sections": ["6.3.2"],"focus": "Euclidean % never overflows: T.min % -1 is 0 for every signed width, constant/variable divisors, compound %=, mixed widths and generic Rem, while // and /% still raise OverflowError"},
   {"id": "exec/06_01_literals_array_map_inference","status": "seeded","spec_sections": ["6.1.7","6.1.8"],"focus": "array literal inference with nested arrays maintaining element typing"},
   {"id": "exec/06_01_literals_explicit_suffix_mismatch_diag","status": "seeded","spec_sections": ["6.1.1"],"focus": "explicit integer suffix rejects an incompatible typed context"},
   {"id": "exec/06_01_literals_numeric_contextual","status": "seeded","spec_sections": ["6.1.1","6.1.2"],"focus": "contextual numeric literal adoption for direct, generic, integer, and float targets"},

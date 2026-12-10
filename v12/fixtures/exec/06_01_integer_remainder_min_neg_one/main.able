@@ -1,0 +1,112 @@
+package exec_06_01_integer_remainder_min_neg_one
+
+## `%` raises OverflowError only when the remainder does not fit, and a
+## Euclidean remainder always fits: T.min % -1 == 0 for every signed width.
+## `//` and `/%` compute the quotient, so T.min // -1 and T.min /% -1 raise.
+
+import able.core.errors.{OverflowError}
+
+fn show(label: String, compute: () -> String) -> void {
+  do {
+    print(`${label}: ${compute()}`)
+  } rescue {
+    case error: OverflowError => print(`${label}: OverflowError ${error.message()}`)
+  }
+}
+
+fn rem8(a: i8, b: i8) -> i8 { a % b }
+fn rem16(a: i16, b: i16) -> i16 { a % b }
+fn rem32(a: i32, b: i32) -> i32 { a % b }
+fn rem64(a: i64, b: i64) -> i64 { a % b }
+fn rem128(a: i128, b: i128) -> i128 { a % b }
+fn div32(a: i32, b: i32) -> i32 { a // b }
+fn generic_rem<T: Rem T T>(a: T, b: T) -> T { a % b }
+fn generic_rem_method<T: Rem T T>(a: T, b: T) -> T { a.rem(b) }
+
+fn main() -> void {
+  a8 := -128_i8
+  a16 := -32768_i16
+  a32 := -2147483648_i32
+  a64 := -9223372036854775808_i64
+  a128 := -170141183460469231731687303715884105728_i128
+
+  ## Constant divisor.
+  show("i8 const", fn() -> String { `${a8 % -1_i8}` })
+  show("i16 const", fn() -> String { `${a16 % -1_i16}` })
+  show("i32 const", fn() -> String { `${a32 % -1}` })
+  show("i64 const", fn() -> String { `${a64 % -1_i64}` })
+  show("i128 const", fn() -> String { `${a128 % -1_i128}` })
+  show("i32 literals", fn() -> String { `${-2147483648_i32 % -1_i32}` })
+
+  ## Non-constant divisor.
+  show("i8 param", fn() -> String { `${rem8(a8, -1_i8)}` })
+  show("i16 param", fn() -> String { `${rem16(a16, -1_i16)}` })
+  show("i32 param", fn() -> String { `${rem32(a32, -1)}` })
+  show("i64 param", fn() -> String { `${rem64(a64, -1_i64)}` })
+  show("i128 param", fn() -> String { `${rem128(a128, -1_i128)}` })
+
+  ## Compound assignment.
+  show("i8 %=", fn() -> String { x := a8; x %= -1_i8; `${x}` })
+  show("i16 %=", fn() -> String { x := a16; x %= -1_i16; `${x}` })
+  show("i32 %=", fn() -> String { x := a32; x %= -1; `${x}` })
+  show("i64 %=", fn() -> String { x := a64; x %= -1_i64; `${x}` })
+  show("i128 %=", fn() -> String { x := a128; x %= -1_i128; `${x}` })
+  show("i32 %= variable", fn() -> String { d := -1_i32; x := a32; x %= d; `${x}` })
+  show("i64 x = x * 1 % -1", fn() -> String { x := a64; x = x * 1 % -1; `${x}` })
+  show("i32 loop", fn() -> String {
+    total := 0
+    i := 0
+    while i < 3 {
+      v := a32
+      v = v % -1
+      total = total + v + 1
+      i = i + 1
+    }
+    `${total}`
+  })
+
+  ## Generic code through the Rem interface.
+  show("i8 generic", fn() -> String { `${generic_rem(a8, -1_i8)}` })
+  show("i16 generic", fn() -> String { `${generic_rem(a16, -1_i16)}` })
+  show("i32 generic", fn() -> String { `${generic_rem(a32, -1_i32)}` })
+  show("i64 generic", fn() -> String { `${generic_rem(a64, -1_i64)}` })
+  show("i128 generic", fn() -> String { `${generic_rem(a128, -1_i128)}` })
+  show("i32 generic rem()", fn() -> String { `${generic_rem_method(a32, -1_i32)}` })
+  show("i64 generic rem()", fn() -> String { `${generic_rem_method(a64, -1_i64)}` })
+  show("i32 rem()", fn() -> String { `${a32.rem(-1_i32)}` })
+
+  ## Mixed widths promote first.
+  show("i8 % i32", fn() -> String { `${a8 % -1_i32}` })
+  show("i32 % i64", fn() -> String { `${a32 % -1_i64}` })
+  show("i64 % i32", fn() -> String { `${a64 % -1_i32}` })
+  show("i64 % u64", fn() -> String { `${a64 % 1_u64}` })
+  show("i8 // i16", fn() -> String { `${a8 // -1_i16}` })
+  show("i32 // i64", fn() -> String { `${a32 // -1_i64}` })
+
+  ## The quotient still overflows.
+  show("i8 //", fn() -> String { `${a8 // -1_i8}` })
+  show("i16 //", fn() -> String { `${a16 // -1_i16}` })
+  show("i32 //", fn() -> String { `${a32 // -1}` })
+  show("i32 // param", fn() -> String { `${div32(a32, -1)}` })
+  show("i64 //", fn() -> String { `${a64 // -1_i64}` })
+  show("i128 //", fn() -> String { `${a128 // -1_i128}` })
+  show("i64 // i32", fn() -> String { `${a64 // -1_i32}` })
+  show("i32 /%", fn() -> String { d := a32 /% -1; `${d.quotient} ${d.remainder}` })
+  show("i64 /%", fn() -> String { d := a64 /% -1_i64; `${d.quotient} ${d.remainder}` })
+  show("i128 /%", fn() -> String { d := a128 /% -1_i128; `${d.quotient} ${d.remainder}` })
+
+  ## x % -1 and x % 1 are 0 for every x.
+  show("i32 min % 1", fn() -> String { `${a32 % 1}` })
+  show("i32 min // 1", fn() -> String { `${a32 // 1}` })
+  show("i64 max % -1", fn() -> String { `${9223372036854775807_i64 % -1_i64}` })
+  show("7 % -1", fn() -> String { `${7 % -1}` })
+  show("-7 % -1", fn() -> String { `${-7 % -1}` })
+  show("-7 % 1", fn() -> String { `${-7 % 1}` })
+  show("i64 min % -3", fn() -> String { `${a64 % -3_i64}` })
+  show("i128 min % 3", fn() -> String { `${a128 % 3_i128}` })
+  show("-5 % i32 min", fn() -> String { `${-5_i32 % a32}` })
+  show("u8 max % 1", fn() -> String { `${255_u8 % 1_u8}` })
+  show("u64 max % 1", fn() -> String { `${18446744073709551615_u64 % 1_u64}` })
+  show("u128 max % 1", fn() -> String { `${340282366920938463463374607431768211455_u128 % 1_u128}` })
+  show("u32 generic", fn() -> String { `${generic_rem(4294967295_u32, 1_u32)}` })
+}

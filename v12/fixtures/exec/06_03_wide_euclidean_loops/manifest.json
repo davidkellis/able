@@ -1,7 +1,7 @@
 {
-  "description": "Wide Euclidean recurrence across narrow positive, full-width, negative, zero, unsigned, captured and operand-stack-prefix contexts, including quotient overflow for remainder",
+  "description": "Wide Euclidean recurrence across narrow positive, full-width, negative, zero, unsigned, captured and operand-stack-prefix contexts, including a minimum divided by -1, whose remainder is 0",
   "expect": {
-    "stdout": ["21", "21", "-3", "1", "1", "-170141183460469231731687303715884105728", "1", "1", "21", "28", "99"],
+    "stdout": ["21", "21", "-3", "1", "1", "-170141183460469231731687303715884105728", "1", "1", "21", "28", "-1"],
     "exit": 0
   }
 }
