@@ -72,6 +72,11 @@ func (g *gen) stageArray(pattern *ast.ArrayPattern, src binding, miss string) er
 		g.load(src.slot, src.typ)
 		g.a.lconst(int64(i))
 		g.a.invoke(0xb6, src.typ.class, "get", "(J)"+src.typ.elem.descriptor(), true)
+		if view.kind == typedNarrow {
+			if err := g.emitNarrowValue(*src.typ.elem, view.typ); err != nil {
+				return err
+			}
+		}
 		g.store(slot.slot, slot.typ)
 		if err := g.stagePattern(element, slot, miss); err != nil {
 			return err
@@ -85,12 +90,12 @@ func (g *gen) stageArray(pattern *ast.ArrayPattern, src binding, miss string) er
 
 func (g *gen) commitArray(pattern *ast.ArrayPattern, src binding) error {
 	for i, element := range pattern.Elements {
-		if compositePattern(element) {
-			slot, ok := g.nestedSlots[element]
+		if inner, _, ok := g.compositeElement(element, *src.typ.elem); ok {
+			slot, ok := g.nestedSlots[inner]
 			if !ok {
 				return g.fail(element, "missing pattern subject")
 			}
-			if err := g.commitPattern(element, slot); err != nil {
+			if err := g.commitPattern(inner, slot); err != nil {
 				return err
 			}
 			continue
@@ -215,4 +220,15 @@ func (g *gen) copyArrayTail(src, rest binding, prefix int, at ast.Node) error {
 	g.a.iload(g.scratchInt)
 	g.a.invoke(0xb8, "java/lang/System", "arraycopy", "(Ljava/lang/Object;ILjava/lang/Object;II)V", false)
 	return g.storePatternBinding(src.typ, rest, at)
+}
+
+// compositeElement reports an element pattern that destructures further,
+// looking through a type annotation (`[P { x, y }: P]`), with the type the
+// element has once the annotation applies.
+func (g *gen) compositeElement(element ast.Pattern, elem valType) (ast.Pattern, valType, bool) {
+	view, err := g.acceptTyped(element, elem)
+	if err != nil || view.kind == typedFail || !compositePattern(view.inner) {
+		return nil, valType{}, false
+	}
+	return view.inner, view.typ, true
 }

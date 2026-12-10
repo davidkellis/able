@@ -19,7 +19,7 @@ func (g *gen) bindNestedPlaceholderArguments(expr ast.Expression) (ast.Expressio
 		copy := *n
 		copy.Callee = visit(n.Callee)
 		copy.Arguments = append([]ast.Expression(nil), n.Arguments...)
-		params := g.declaredArgumentContexts(n)
+		params := g.placeholderArgumentContexts(n)
 		for i, arg := range n.Arguments {
 			if err != nil {
 				break

@@ -74,6 +74,7 @@ func emitFunction(filename string, pool *constPool, fn *fnSig, fns map[string]*f
 		}
 		return g.a.finish(0x0009, fn.jvm, fn.desc)
 	}
+	guard := g.beginStackOverflowGuard()
 	terminated, err := g.emitFunctionBody(fn.fn.Body)
 	if err != nil {
 		return methodInfo{}, err
@@ -89,5 +90,6 @@ func emitFunction(filename string, pool *constPool, fn *fnSig, fns map[string]*f
 			return methodInfo{}, g.fail(fn.fn, "function %s must produce a value", fn.name)
 		}
 	}
+	g.endStackOverflowGuard(guard)
 	return g.a.finish(0x0009, fn.jvm, fn.desc)
 }

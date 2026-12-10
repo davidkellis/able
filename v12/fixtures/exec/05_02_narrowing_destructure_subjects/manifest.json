@@ -1,0 +1,16 @@
+{
+  "description": "named struct patterns destructure interface subjects; typed struct/array patterns inside array patterns narrow elements",
+  "expect": {
+    "stdout": [
+      "1,2",
+      "not a point",
+      "5",
+      "-1",
+      "12",
+      "24",
+      "5",
+      "narrow miss"
+    ],
+    "exit": 0
+  }
+}

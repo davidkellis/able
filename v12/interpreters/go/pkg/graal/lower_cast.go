@@ -29,7 +29,12 @@ func (g *gen) emitCast(expr *ast.TypeCastExpression) (valType, error) {
 	if target.numeric() && !target.character && g.directDynamicResult(expr.Expression) {
 		got, err = g.emitExpectedRaw(expr.Expression, fieldValueType())
 	} else {
+		// The cast's operand has no expected type (spec §6.1.1): the cast
+		// target and any enclosing context do not type its literals.
+		previous, hinted := g.hint, g.hinted
+		g.hinted = false
 		got, err = g.emitExpr(expr.Expression)
+		g.hint, g.hinted = previous, hinted
 	}
 	if err != nil {
 		return valType{}, err

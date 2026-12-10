@@ -232,6 +232,13 @@ func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Patte
 	if containsUntypedNumericLiteral(rhs) && typeMentionsNumber(annotation, 0) {
 		return nil, false // the literal's numbers adopt the annotation's (spec 6.1.1)
 	}
+	if from, ok := primitiveNumericTarget(value); ok {
+		if to, ok := primitiveNumericTarget(annotation); ok {
+			// An i64 is never an i32 and an f64 never an f32: only widening
+			// (spec 6.3.2) converts between primitive number types.
+			return annotation, !typeAssignable(from, to)
+		}
+	}
 	switch rhs.(type) {
 	case *ast.ArrayLiteral, *ast.MapLiteral:
 		if c.elementTypesOpen(annotation) {

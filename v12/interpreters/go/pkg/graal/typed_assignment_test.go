@@ -47,33 +47,37 @@ fn main() {
 func TestFailedTypedDeclarationRemainsUndefinedAcrossCapture(t *testing.T) {
 	source := `
 union Value = i32 | String
+union Mixed = String | bool | u128 | f64 | f32 | i64 | char
 fn main() {
   value:Value:="wrong"
+  other:Mixed:="wrong"
   print(!(number:i32:=value))
   read:=fn()->i32 {number}
   print(read() rescue {case _:Error=>-1})
   value=23
   number:i32=value
   print(read())
-  print(!(fresh:bool:="wrong"))
+  print(!(fresh:bool:=other))
   print(fresh rescue {case _:Error=>false})
   fresh:bool=true
   print(fresh)
-  print(!(wide:u128:=false))
+  print(!(wide:u128:=other))
   print(wide rescue {case _:Error=>29_u128})
   wide:u128=31_u128
   print(wide)
-  print(!(decimal:f64:=false))
+  print(!(decimal:f64:=other))
   print(decimal rescue {case _:Error=>37.0})
   decimal:f64=41.0
   print(decimal)
-  print(!(single:f32:=false))
+  print(!(single:f32:=other))
   print(single rescue {case _:Error=>43.0_f32})
   single:f32=47.0_f32
   print(single)
-  print(!(byte:u8:=1_i64))
-  print(!(code:u32:='a'))
-  print(!(character:char:=65))
+  wrong:Mixed:='a'
+  print(!(byte:i64:=wrong))
+  print(!(code:f64:=wrong))
+  wrong=1_i64
+  print(!(character:char:=wrong))
 }`
 	want := "true\n-1\n23\ntrue\nfalse\ntrue\ntrue\n29\n31\ntrue\n37\n41\ntrue\n43\n47\ntrue\ntrue\ntrue\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "typed_assignment_undefined.able", source)); got != want {

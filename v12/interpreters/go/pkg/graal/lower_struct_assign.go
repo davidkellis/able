@@ -175,10 +175,10 @@ func (g *gen) declarePattern(pat ast.Pattern, typ valType, seen map[string]bool)
 			if element == nil {
 				return 0, g.fail(p, "array pattern element is missing")
 			}
-			if compositePattern(element) {
-				g.nestedSlots[element] = g.allocSlot(*typ.elem)
-				if typ.elem.kind == kindArray {
-					g.trackArray(*typ.elem)
+			if inner, innerType, ok := g.compositeElement(element, *typ.elem); ok {
+				g.nestedSlots[inner] = g.allocSlot(innerType)
+				if innerType.kind == kindArray {
+					g.trackArray(innerType)
 				}
 			}
 			added, err := g.declarePattern(element, *typ.elem, seen)

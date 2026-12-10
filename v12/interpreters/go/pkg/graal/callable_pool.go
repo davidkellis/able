@@ -143,7 +143,9 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 	if err != nil {
 		return nil, true, err
 	}
-	found = distinctBoundMethods(found)
+	// Select the prepared specializations before removing duplicates: one
+	// default body specialized with and without a caller's dictionaries has
+	// the same method types, and only the prepared one may be kept.
 	if prepared != nil {
 		selected := make([]boundMethod, 0, len(found))
 		for _, method := range found {
@@ -153,6 +155,7 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 		}
 		found = selected
 	}
+	found = distinctBoundMethods(found)
 	if len(found) == 0 && value.kind == kindInterface && value.class == errorClass && len(args) == 0 && len(explicit) == 0 {
 		ret := valType{}
 		if name == "message" {

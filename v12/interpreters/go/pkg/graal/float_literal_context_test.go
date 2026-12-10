@@ -26,3 +26,25 @@ func TestFloatResultKeepsIntegerArgumentContext(t *testing.T) {
 		t.Fatalf("integer argument in floating body: %q", got)
 	}
 }
+
+func TestFloatWidthPromotionSharedFixture(t *testing.T) {
+	runImplementationEntry(t, "../../../../fixtures/exec/06_03_float_width_promotion/main.able",
+		"f32\n4.25 f64\nf64\ntrue\ntrue\ntrue\n3.75 f32\n4.5 f32\n2.25 f64\n0.5 f64\n0.75 f32\n1.75 f32\n-0.75 f32\ntrue\n")
+}
+
+// Spec 5.2.8: a typed declaration whose value can never have the annotated
+// primitive type is a compile error, never a run-time match in static code.
+func TestImpossibleScalarDeclarationsDoNotCompile(t *testing.T) {
+	for _, source := range []string{
+		`fn main(){b: f64 := 2.5;a: f32 := b;print(a)}`,
+		`fn main(){b: i64 := 2;a: i32 := b;print(a)}`,
+		`fn main(){a: f32 := 2.5_f64;print(a)}`,
+		`fn main(){a: String := 4;print(a)}`,
+		`fn main(){a: f32 := 1e39;print(a)}`,
+	} {
+		_, err := compileSource("impossible_scalar.able", []byte(source))
+		if err == nil {
+			t.Fatalf("impossible declaration compiled: %s", source)
+		}
+	}
+}

@@ -1,0 +1,12 @@
+{
+  "description": "deep recursion in the entrypoint and in spawned tasks",
+  "expect": {
+    "stdout": [
+      "20000",
+      "20000",
+      "15001",
+      "200010000"
+    ],
+    "exit": 0
+  }
+}

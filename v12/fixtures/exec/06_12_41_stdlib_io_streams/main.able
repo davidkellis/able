@@ -1,0 +1,51 @@
+package exec_06_12_41_stdlib_io_streams
+
+import able.kernel.{Array}
+import able.core.interfaces.{Error}
+import able.io
+import able.io.{BufferedReader, BufferedWriter, BytesReader, BytesWriter, Reader, Writer}
+import able.process
+import able.process.{ProcessSpec}
+
+## Semantics: Reader/Writer interfaces over memory and host handles,
+## BufferedReader lines (LF, CRLF, bare CR, final unterminated line) over any
+## Reader, BufferedWriter capacity and flush, io.copy, and process output
+## capture with stdin input.
+
+## A Reader that returns one byte per call, to force many refills.
+struct OneByte { inner: BytesReader }
+
+impl Reader for OneByte {
+  fn read(self: Self, into: Array u8, max: i32) -> !i32 {
+    self.inner.read(into, if max < 1 { max } else { 1 })
+  }
+}
+
+fn run() -> !void {
+  reader := BufferedReader.wrap(OneByte { inner: BytesReader.from_string("one\r\ntwo\rthree\n\nfour") }, 3)
+  for line in reader.lines() { print(`line [${line}]`) }
+
+  sink := BytesWriter.new()
+  writer := BufferedWriter.wrap(sink, 6)
+  writer.write_string("abcd")!
+  print(`after-small ${sink.len()} ${writer.buffered()}`)
+  writer.write_line("ef")!
+  print(`after-line ${sink.len()} ${writer.buffered()}`)
+  writer.flush()!
+  print(`flushed ${sink.text()!.replace("\n", "\\n")}`)
+
+  copied := io.copy(BytesReader.from_string("copied text"), sink)!
+  print(`copy ${copied} ${sink.len()}`)
+  print(`to-end ${BytesReader.from_string("rest").read_to_string()!}`)
+
+  result := process.output(ProcessSpec.new("sh", ["-c", "tr a-z A-Z; echo done >&2; exit 4"]), io.string_to_bytes("shout"))!
+  print(`proc ${result.stdout_text()!} ${result.stderr_text()!.replace("\n", "")} ${result.status.code} ${result.success()}`)
+  void
+}
+
+fn main() -> void {
+  run() match {
+    case err: Error => print(`error ${err.message()}`),
+    case _ => print("ok")
+  }
+}

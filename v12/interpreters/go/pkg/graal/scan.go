@@ -39,6 +39,9 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 	}()
 	switch n := stmt.(type) {
 	case *ast.AssignmentExpression:
+		if g.captureProbedWrite(n) {
+			return errWriteProbed
+		}
 		if lambda, ok := localFunctionDeclaration(n); ok {
 			return g.scanLocalFunction(lambda)
 		}
@@ -218,6 +221,12 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 func (g *gen) scanExpr(expr ast.Expression) error {
 	if expr == nil {
 		return nil
+	}
+	if native, err := g.nativeArrayInterfaceCall(expr); native != nil || err != nil {
+		if err != nil {
+			return err
+		}
+		return g.scanExpr(native)
 	}
 	if plan, err := g.prepareUsingMethodCall(expr); plan != nil || err != nil {
 		if err != nil {

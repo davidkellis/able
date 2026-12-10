@@ -1,0 +1,74 @@
+## TCP echo throughput over loopback: a server task echoes one connection per
+## round; a writer task streams `megabytes` MiB in 64 KiB writes while the main
+## task reads the echo back. Prints the median MiB/s of the timed rounds.
+
+import able.kernel.{Array}
+import able.collections.array
+import able.math.{round}
+import able.time.{Instant}
+import able.net.{TcpListener, TcpStream, SocketAddr, NetError, Other, ShutdownWrite}
+
+fn serve(listener: TcpListener) -> void {
+  loop {
+    conn := listener.accept() match {
+      case _: NetError => { return },
+      case stream: TcpStream => stream
+    }
+    conn.set_nodelay(true)!!
+    loop {
+      chunk := conn.read(65536)!!
+      if chunk.is_empty() { break }
+      conn.write(chunk)!!
+    }
+    conn.close()!!
+  }
+}
+
+fn echo_round(addr: SocketAddr, block: Array u8, blocks: i32) -> f64 {
+  start := Instant.now()
+  client := TcpStream.connect(addr)!!
+  client.set_nodelay(true)!!
+  writer := spawn {
+    for _ in 0...blocks { client.write(block)!! }
+    client.shutdown(ShutdownWrite {})!!
+  }
+  received := 0
+  loop {
+    chunk := client.read(65536)!!
+    if chunk.is_empty() { break }
+    received = received + chunk.len()
+  }
+  writer.value()!!
+  client.close()!!
+  if received != block.len() * blocks { raise NetError { kind: Other {}, message: `short echo: ${received}` } }
+  start.elapsed().as_secs_f64()
+}
+
+fn sort(values: Array f64) -> void {
+  for index in 1...values.len() {
+    current := values.read_slot(index)
+    position := index
+    while position > 0 && values.read_slot(position - 1) > current {
+      values.write_slot(position, values.read_slot(position - 1))
+      position = position - 1
+    }
+    values.write_slot(position, current)
+  }
+}
+
+fn main() -> void {
+  megabytes := 256
+  block: Array u8 := Array.with_capacity(65536)
+  for index in 0...65536 { block.push((index % 251) as u8) }
+  blocks := megabytes * 16
+  listener := TcpListener.bind(SocketAddr.localhost(0))!!
+  server := spawn { serve(listener) }
+  addr := listener.local_addr()
+  for _ in 0...3 { echo_round(addr, block, blocks) }
+  rates: Array f64 := Array.new()
+  for _ in 0...7 { rates.push((megabytes as f64) / echo_round(addr, block, blocks)) }
+  sort(rates)
+  print(`tcp_echo ${megabytes} MiB: median ${round(rates.read_slot(3)) as i64} MiB/s, best ${round(rates.read_slot(6)) as i64} MiB/s`)
+  listener.close()!!
+  server.value()!!
+}

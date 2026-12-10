@@ -52,6 +52,11 @@ func (g *gen) placeholderLambda(expr ast.Expression) (*ast.LambdaExpression, boo
 		ret = shape.ret
 	} else {
 		ret, err = g.constrainPlaceholder(expr, valType{}, types)
+		if err != nil || placeholderTypesOpen(types) {
+			// Without an expected function type, parameters the body does not
+			// pin down stay generic and are specialized at each typed use.
+			return genericPlaceholder(original, expr, arity), true, nil
+		}
 	}
 	if err != nil {
 		return nil, true, err
@@ -182,26 +187,14 @@ func (g *gen) constrainPlaceholder(expr ast.Expression, expected valType, types 
 		}
 		return ret, nil
 	case *ast.BinaryExpression:
-		if !arithmetic(n.Operator) {
-			return valType{}, g.fail(n, "this placeholder expression is not lowered yet")
-		}
-		want := longType()
-		if n.Operator == "+" && !containsPlaceholder(n.Left) {
-			left, err := g.inferType(n.Left)
-			if err != nil {
-				return valType{}, err
-			}
-			if left.kind == kindString {
-				want = stringType()
-			}
-		}
-		if _, err := g.constrainPlaceholder(n.Left, want, types); err != nil {
+		got, err := g.constrainPlaceholderOperands(n, types)
+		if err != nil {
 			return valType{}, err
 		}
-		if _, err := g.constrainPlaceholder(n.Right, want, types); err != nil {
-			return valType{}, err
+		if expected.kind != 0 && !got.same(expected) && !g.assignable(got, expected) {
+			return valType{}, g.fail(n, "placeholder expression has the wrong type")
 		}
-		return want, nil
+		return got, nil
 	case *ast.UnaryExpression:
 		if n.Operator != ast.UnaryOperatorNegate {
 			return valType{}, g.fail(n, "this placeholder expression is not lowered yet")
@@ -221,9 +214,17 @@ func (g *gen) placeholderCallType(call *ast.FunctionCall) ([]valType, valType, b
 	}
 	id, ok := call.Callee.(*ast.Identifier)
 	if !ok {
-		return nil, valType{}, false, nil
+		if containsPlaceholder(call.Callee) {
+			return nil, valType{}, false, nil
+		}
+		callee, err := g.inferType(call.Callee)
+		if err != nil || callee.kind != kindFunc || callee.elem == nil {
+			return nil, valType{}, false, nil
+		}
+		shape := functionShape(callee)
+		return shape.params, shape.ret, true, nil
 	}
-	if sig, ok := g.fns[id.Name]; ok && sig != nil && !sig.generic && sig.ret.kind != kindVoid {
+	if sig, ok := g.fns[id.Name]; ok && sig != nil && !sig.generic {
 		return sig.params, sig.ret, true, nil
 	}
 	bound, ok := g.lookupBinding(id.Name)
@@ -320,6 +321,9 @@ func rewriteNamedPlaceholder(expr ast.Expression, prefix string) ast.Expression 
 		copy.Expression = rewriteNamedPlaceholder(n.Expression, prefix)
 		return &copy
 	default:
+		if rewritten, ok := rewritePlaceholderLiteral(expr, prefix); ok {
+			return rewritten
+		}
 		return expr
 	}
 }
@@ -354,13 +358,13 @@ func (g *gen) visiblePlaceholder(expr ast.Expression, root bool) bool {
 	case *ast.PlaceholderExpression:
 		return true
 	case *ast.FunctionCall:
-		if !root {
+		if !root || placeholderCalleeOnly(n) {
 			return false
 		}
 		if g.visiblePlaceholder(n.Callee, false) {
 			return true
 		}
-		params := g.declaredArgumentContexts(n)
+		params := g.placeholderArgumentContexts(n)
 		for i, arg := range n.Arguments {
 			if i < len(params) && params[i].kind == kindFunc {
 				continue
@@ -386,6 +390,14 @@ func (g *gen) visiblePlaceholder(expr ast.Expression, root bool) bool {
 		return g.visiblePlaceholder(n.Object, false) || g.visiblePlaceholder(n.Index, false)
 	case *ast.TypeCastExpression:
 		return g.visiblePlaceholder(n.Expression, false)
+	case *ast.ArrayLiteral, *ast.StructLiteral, *ast.StringInterpolation:
+		parts, _ := placeholderLiteralParts(n)
+		for _, part := range parts {
+			if g.visiblePlaceholder(part, false) {
+				return true
+			}
+		}
+		return false
 	case *ast.BlockExpression:
 		for _, stmt := range n.Body {
 			nested, ok := stmt.(ast.Expression)
@@ -455,6 +467,13 @@ func placeholderArity(expr ast.Expression) (int, error) {
 			return walk(n.Index)
 		case *ast.TypeCastExpression:
 			return walk(n.Expression)
+		case *ast.ArrayLiteral, *ast.StructLiteral, *ast.StringInterpolation:
+			parts, _ := placeholderLiteralParts(n)
+			for _, part := range parts {
+				if err := walk(part); err != nil {
+					return err
+				}
+			}
 		case *ast.BlockExpression:
 			for _, stmt := range n.Body {
 				if nested, ok := stmt.(ast.Expression); ok {
@@ -513,6 +532,11 @@ func containsPlaceholder(expr ast.Expression) bool {
 		case *ast.IndexExpression:
 			walk(n.Object)
 			walk(n.Index)
+		case *ast.ArrayLiteral, *ast.StructLiteral, *ast.StringInterpolation:
+			parts, _ := placeholderLiteralParts(n)
+			for _, part := range parts {
+				walk(part)
+			}
 		}
 	}
 	walk(expr)
@@ -612,5 +636,10 @@ func collectPlaceholderIdents(expr ast.Expression, found map[string]bool) {
 		collectPlaceholderIdents(n.Index, found)
 	case *ast.TypeCastExpression:
 		collectPlaceholderIdents(n.Expression, found)
+	case *ast.ArrayLiteral, *ast.StructLiteral, *ast.StringInterpolation:
+		parts, _ := placeholderLiteralParts(n)
+		for _, part := range parts {
+			collectPlaceholderIdents(part, found)
+		}
 	}
 }

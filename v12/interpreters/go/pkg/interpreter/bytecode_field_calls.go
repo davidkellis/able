@@ -48,6 +48,13 @@ func (vm *bytecodeVM) execPrepareFieldCall(instr bytecodeInstruction) error {
 			return nil
 		}
 	}
+	// An interface value's method needs the receiver the ordinary member call
+	// derives from the underlying value; binding the interface value itself
+	// here would hand the impl the wrong `self`.
+	if iface, ok := receiver.(*runtime.InterfaceValue); ok && iface != nil {
+		vm.ip++
+		return nil
+	}
 	if callable, _, found := vm.interp.lookupMethodScopeCallableBinding(vm.env, instr.name); found && bytecodeUFCSValueReceiver(receiver) && bytecodeHasFreeUFCSFunction(callable) {
 		method, err := vm.interp.resolveMethodFromPool(vm.env, instr.name, receiver, "")
 		if err != nil {

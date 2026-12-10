@@ -17,6 +17,10 @@ func outcomeHasStructuralEquality(got valType, class string, structs map[string]
 	if iface == nil || iface.home == nil || iface.home.full != kernelPackage {
 		return false
 	}
+	if iface.name == "Hash" && got.kind == kindArray && got.elem != nil {
+		// Arrays hash through the package's helper (nativeArrayInterfaceCall).
+		return typeImplementsClass(*got.elem, class, structs)
+	}
 	if iface.name != "PartialEq" && iface.name != "Eq" {
 		return false
 	}

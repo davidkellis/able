@@ -1,0 +1,35 @@
+package exec_12_37_match_arm_closure_capture
+
+import able.kernel.{Array}
+
+## Semantics: closures and spawned tasks created in a match clause keep that
+## clause's bindings, also when the clause runs again in a loop or in a later call.
+
+fn next_value(n: i32) -> ?i32 { if n < 3 { n } else { nil } }
+
+fn capture_once(results: Array (() -> i32), n: i32) -> void {
+  next_value(n) match {
+    case v: i32 => { results.push({ => v * 10 }) },
+    case nil => {}
+  }
+}
+
+fn spawn_all() -> Array (Future i32) {
+  tasks: Array (Future i32) := Array.new()
+  n := 0
+  loop {
+    next_value(n) match {
+      case v: i32 => { tasks.push(spawn { v + 100 }) },
+      case nil => { return tasks }
+    }
+    n = n + 1
+  }
+}
+
+fn main() -> void {
+  closures: Array (() -> i32) := Array.new()
+  capture_once(closures, 1)
+  capture_once(closures, 2)
+  for f in closures { print(f()) }
+  for task in spawn_all() { print(task.value()!!) }
+}

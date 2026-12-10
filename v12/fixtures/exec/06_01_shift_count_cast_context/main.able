@@ -1,0 +1,19 @@
+package exec_06_01_shift_count_cast_context
+
+## Semantics: a shift count takes its type from its own context, never from
+## the expected type around the shift, and a cast operand has no expected
+## type (spec 6.1.1, 6.3.2, 6.3.5).
+
+fn half(x: u64) -> f64 { ((x .>> 11) as f64) * 0.5 }
+fn doubled(y: i64) -> f64 { 2.0 * ((y .>> 11) as f64) }
+fn scaled() -> f64 { ((1 .<< 3) as f64) * 1.5 }
+
+fn main() -> void {
+  print(half(1_u64 .<< 20))
+  print(doubled(-(1_i64 .<< 20)))
+  print(scaled())
+  r: f64 := ((7_u64 .>> 1) as f64) + 0.25
+  print(r)
+  k: i64 := 1 .<< 40
+  print(k)
+}

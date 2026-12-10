@@ -1,0 +1,7 @@
+{
+  "description": "Type arguments bind from an argument's implementation of an interface-typed parameter (HashSet.from, TreeSet.from, a user factory and a generic function)",
+  "expect": {
+    "stdout": ["2", "3", "true", "3", "4", "3", "3"],
+    "exit": 0
+  }
+}

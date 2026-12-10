@@ -343,6 +343,10 @@ func moduleComparesEquality(module *ast.Module) bool {
 		if binary, ok := node.(*ast.BinaryExpression); ok && (binary.Operator == "==" || binary.Operator == "!=") {
 			found = true
 		}
+		// A derived equality compares array fields natively (nativeArrayInterfaceCall).
+		if impl, ok := node.(*ast.ImplementationDefinition); ok && impl.Derived {
+			found = true
+		}
 		return !found
 	})
 	return found

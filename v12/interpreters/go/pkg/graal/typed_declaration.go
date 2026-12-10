@@ -48,6 +48,12 @@ func (g *gen) scanTypedDecl(expr *ast.AssignmentExpression, typed *ast.TypedPatt
 		return g.scanTypedAssertion(expr, typed, typ, declared)
 	}
 	if !g.assignable(typ, declared) {
+		if !g.inDynamicRealm() && closedScalarType(typ) && closedScalarType(declared) {
+			// Spec 5.2.8: no value of the static type can have the annotation's
+			// type (`x: f32 := wide` with `wide: f64`); static code never defers
+			// this to a run-time match.
+			return g.fail(expr, "a value of type %s can never have type %s (spec 5.2.8)", scalarTypeName(typ), scalarTypeName(declared))
+		}
 		return g.scanTypedAssertion(expr, typed, typ, declared)
 	}
 	if _, exists := g.lookupBinding(id.Name); !exists {
@@ -58,4 +64,29 @@ func (g *gen) scanTypedDecl(expr *ast.AssignmentExpression, typed *ast.TypedPatt
 	err = g.scanExpr(expr.Right)
 	g.hint, g.hinted = prev, had
 	return err
+}
+
+// closedScalarType is a primitive value type with no other runtime shape: a
+// typed pattern on it either fits statically or can never match.
+func closedScalarType(t valType) bool {
+	if t.openValue {
+		return false
+	}
+	switch t.kind {
+	case kindLong, kindWide, kindFloat, kindDouble, kindBool, kindString:
+		return true
+	}
+	return false
+}
+
+func scalarTypeName(t valType) string {
+	switch {
+	case t.character:
+		return "char"
+	case t.kind == kindBool:
+		return "bool"
+	case t.kind == kindString:
+		return "String"
+	}
+	return t.String()
 }

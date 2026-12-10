@@ -126,7 +126,7 @@ fn iterations() -> i32 {
 }
 
 fn main() {
-  lines := fs.read_lines("sudoku.txt")
+  lines := fs.read_lines("sudoku.txt")!!
   passes := iterations()
   iter := 0
   loop {

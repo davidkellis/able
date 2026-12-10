@@ -1,0 +1,22 @@
+package exec_08_22_range_local_length_endpoint
+
+import able.kernel.{Array}
+
+## Semantics: a range endpoint held in a local typed from Array.len() iterates
+## like any other i32 endpoint, for exclusive and inclusive ranges.
+
+fn sum_positions(groups: Array i32) -> i32 {
+  count := groups.len()
+  total := 0
+  for position in 0...count { total = total + position }
+  for position in 1..count { total = total + position * 10 }
+  total
+}
+
+fn main() -> void {
+  groups: Array i32 := Array.with_capacity(8)
+  groups.push(1)
+  groups.push(2)
+  groups.push(3)
+  print(sum_positions(groups))
+}

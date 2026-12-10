@@ -1,12 +1,40 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"math"
+
+	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
+)
 
 func floatLiteralType(lit *ast.FloatLiteral) valType {
 	if lit.FloatType != nil && *lit.FloatType == ast.FloatTypeF32 {
 		return floatType()
 	}
 	return doubleType()
+}
+
+// Spec 6.1.2: an unsuffixed float literal adopts f32 where the context
+// requires f32, like an integer literal adopts its context; it never adopts
+// an integer type.
+func (g *gen) contextualFloatLiteralType(lit *ast.FloatLiteral) valType {
+	if lit.FloatType == nil && g.hinted {
+		if typ, ok := contextualNumericLiteralType(g.hint); ok && typ.floating() {
+			return typ
+		}
+	}
+	return floatLiteralType(lit)
+}
+
+func (g *gen) emitFloatLiteral(lit *ast.FloatLiteral) (valType, error) {
+	typ := g.contextualFloatLiteralType(lit)
+	// A literal fits f32 when rounding it to f32 stays finite (as in the
+	// checker): 3.4028235e+38 is f32's maximum written in decimal.
+	if typ.kind == kindFloat && !math.IsInf(lit.Value, 0) && math.IsInf(float64(float32(lit.Value)), 0) {
+		return valType{}, g.fail(lit, "literal %v does not fit in f32", lit.Value)
+	}
+	g.a.floatConst(lit.Value, typ.vinfo())
+	return typ, nil
 }
 
 func numericPromotion(left, right valType, op string) valType {
@@ -25,7 +53,7 @@ func numericPromotion(left, right valType, op string) valType {
 
 func (g *gen) emitFloatOperands(expr *ast.BinaryExpression, typ valType) error {
 	for _, operand := range []ast.Expression{expr.Left, expr.Right} {
-		got, err := g.emitExpr(operand)
+		got, err := g.emitFloatOperand(expr, operand, typ)
 		if err != nil {
 			return err
 		}
@@ -35,6 +63,20 @@ func (g *gen) emitFloatOperands(expr *ast.BinaryExpression, typ valType) error {
 		g.a.numericConvert(got, typ)
 	}
 	return nil
+}
+
+// A literal-only operand adopts the promoted operand type (spec 6.1.1), so
+// it is emitted in that type rather than in an outer expected type. The
+// exponent of `^` is a count and keeps its own type.
+func (g *gen) emitFloatOperand(expr *ast.BinaryExpression, operand ast.Expression, typ valType) (valType, error) {
+	if expr.Operator == "^" || !typechecker.UntypedNumericExpression(operand) {
+		return g.emitExpr(operand)
+	}
+	previous, hinted := g.hint, g.hinted
+	g.hint, g.hinted = typ, true
+	got, err := g.emitExpr(operand)
+	g.hint, g.hinted = previous, hinted
+	return got, err
 }
 
 func (g *gen) emitFloatBinary(expr *ast.BinaryExpression, typ valType) (valType, error) {

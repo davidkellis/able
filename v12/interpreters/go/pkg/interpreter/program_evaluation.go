@@ -45,11 +45,7 @@ func (i *Interpreter) EvaluateProgram(program *driver.Program, opts ProgramEvalu
 		if typechecker.HasErrors(check.Diagnostics) && !opts.AllowDiagnostics {
 			return nil, nil, check, nil
 		}
-		facts := bytecodeInferenceFactsForCheckedProgram(program, check)
-		i.installRuntimeInferenceFacts(facts)
-		i.installRuntimeUsingCallTargets(check, facts)
-		restoreBytecodeInferenceFacts = i.pushBytecodeInferenceFacts(facts)
-		restoreBytecodeMethodSelections = i.pushBytecodeMethodSelections(bytecodeMethodSelectionsForCheckedProgram(program, check))
+		restoreBytecodeInferenceFacts, restoreBytecodeMethodSelections = i.installCheckedProgram(program, check)
 	} else if err := cachedPrepareProgramForEvaluation(program); err != nil {
 		return nil, nil, ProgramCheckResult{}, err
 	} else {
@@ -96,6 +92,27 @@ func (i *Interpreter) EvaluateProgram(program *driver.Program, opts ProgramEvalu
 		entryEnv = i.GlobalEnvironment()
 	}
 	return entryValue, entryEnv, check, nil
+}
+
+// UseCheckedProgram installs a checked program's results (the types the
+// checker gave contextual literals and bindings, and its implementation
+// selections) for modules evaluated afterwards, as EvaluateProgram does for
+// its own check. The returned function restores the previous state.
+func (i *Interpreter) UseCheckedProgram(program *driver.Program, check ProgramCheckResult) func() {
+	restoreFacts, restoreSelections := i.installCheckedProgram(program, check)
+	return func() {
+		restoreSelections()
+		restoreFacts()
+	}
+}
+
+func (i *Interpreter) installCheckedProgram(program *driver.Program, check ProgramCheckResult) (func(), func()) {
+	facts := bytecodeInferenceFactsForCheckedProgram(program, check)
+	i.installRuntimeInferenceFacts(facts)
+	i.installRuntimeUsingCallTargets(check, facts)
+	restoreFacts := i.pushBytecodeInferenceFacts(facts)
+	restoreSelections := i.pushBytecodeMethodSelections(bytecodeMethodSelectionsForCheckedProgram(program, check))
+	return restoreFacts, restoreSelections
 }
 
 func mergeNodeOrigins(modules []*driver.Module) map[ast.Node]string {

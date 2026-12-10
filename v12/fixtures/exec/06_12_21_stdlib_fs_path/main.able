@@ -17,12 +17,12 @@ fn print_optional_string(label: String, value: ?String) -> void {
 }
 
 fn next_temp_path(label: String) -> String {
-  temp.dir(`able-fixture-${label}-`).path
+  temp.dir(`able-fixture-${label}-`)!!.path
 }
 
 fn cleanup_path(path_value: String) -> void {
   do {
-    fs.remove(path_value, true)
+    fs.remove(path_value, true)!!
   } rescue {
     case err: Error => {
       err.value match {
@@ -50,14 +50,14 @@ fn main() -> void {
   renamed := root_path.join("nested/beta.txt").to_string()
 
   do {
-    fs.write_text(file, "hello", true)
+    fs.write_text(file, "hello", true)!!
     print(`fs_exists ${fs.exists(file)}`)
-    print(`fs_read ${fs.read_text(file)}`)
-    fs.rename(file, renamed)
+    print(`fs_read ${fs.read_text(file)!!}`)
+    fs.rename(file, renamed)!!
     print(`fs_renamed_exists ${fs.exists(renamed)}`)
-    entries := fs.read_dir(root_path.join("nested"))
+    entries := fs.read_dir(root_path.join("nested"))!!
     print(`fs_entries ${entries.len()}`)
-    fs.remove(root, true)
+    fs.remove(root, true)!!
     print(`fs_root_exists ${fs.exists(root)}`)
   } ensure {
     cleanup_path(root)

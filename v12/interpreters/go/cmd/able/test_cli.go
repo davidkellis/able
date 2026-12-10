@@ -43,7 +43,8 @@ func runTest(args []string, execMode interpreterMode) int {
 	}
 
 	mode := resolveTestTypecheckMode()
-	if ok, code := typecheckTestModules(loadResult.modules, mode); !ok {
+	checked, ok, code := typecheckTestModules(loadResult.modules, mode)
+	if !ok {
 		return code
 	}
 
@@ -53,6 +54,9 @@ func runTest(args []string, execMode interpreterMode) int {
 		return 2
 	}
 	registerPrint(interp)
+	if checked != nil {
+		defer interp.UseCheckedProgram(checked.program, checked.result)()
+	}
 
 	if ok, code := evaluateTestModules(interp, loadResult.modules); !ok {
 		return code

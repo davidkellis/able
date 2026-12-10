@@ -174,6 +174,7 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 		return g.emitIntegerComparison(expr)
 	}
 	if leftType.numeric() && rightType.numeric() && (leftType.floating() || rightType.floating()) {
+		leftType, rightType = adoptLiteralOperands(expr, leftType, rightType)
 		return g.emitFloatComparison(expr, numericPromotion(leftType, rightType, "compare"))
 	}
 	if found, err := g.emitSingletonEquality(expr, leftType, rightType); found || err != nil {
@@ -360,7 +361,7 @@ func (g *gen) inferRawType(expr ast.Expression) (valType, error) {
 	case *ast.IntegerLiteral:
 		return g.integerLiteralType(n)
 	case *ast.FloatLiteral:
-		return floatLiteralType(n), nil
+		return g.contextualFloatLiteralType(n), nil
 	case *ast.CharLiteral:
 		return charType(), nil
 	case *ast.BooleanLiteral:
@@ -868,7 +869,7 @@ func emitStructInit(pool *constPool, layout *structLayout) (methodInfo, error) {
 			a.newObject(outcomeClass)
 			a.dup()
 			a.invoke(0xb7, outcomeClass, "<init>", "()V", true)
-		case kindHostHandle, kindFieldValue, kindInterface, kindFuture, kindChannel, kindMutex, kindFunc, kindPolyFunc:
+		case kindHostHandle, kindFieldValue, kindInterface, kindFuture, kindChannel, kindMutex, kindFunc, kindPolyFunc, kindIter, kindRange, kindDyn, kindDefinition:
 			a.aconstNull()
 			a.checkcast(field.typ.class)
 		case kindUnion:

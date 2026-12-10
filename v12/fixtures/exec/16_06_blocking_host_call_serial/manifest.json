@@ -1,0 +1,7 @@
+{
+  "description": "Blocking host calls suspend only the calling task on the serial executor, from a task and from main",
+  "expect": {
+    "stdout": ["42", "opened", "7", "opened again"],
+    "exit": 0
+  }
+}

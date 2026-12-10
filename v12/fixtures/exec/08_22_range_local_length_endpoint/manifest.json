@@ -1,0 +1,7 @@
+{
+  "description": "Range endpoints held in locals typed from Array.len() iterate in every execution mode",
+  "expect": {
+    "stdout": ["63"],
+    "exit": 0
+  }
+}
