@@ -64,6 +64,24 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 				err = nil
 			}
 		}
+		if err != nil && comparisonOutcome(g.hint) {
+			// A union expectation binds through the one member the result
+			// type can match (`HashMap.new()` expecting `HashMap K V | String`).
+			var matched map[string]valType
+			for _, member := range patternAlternatives(g.hint) {
+				attempt := copyEnv(bound)
+				if member.kind != kindNil && bindTypeExpr(tmpl.fn.ReturnType, member, attempt, params, structs, ifaces, nil) == nil {
+					if matched != nil {
+						matched = nil
+						break
+					}
+					matched = attempt
+				}
+			}
+			if matched != nil {
+				candidate, err = matched, nil
+			}
+		}
 		previous.activate()
 		if err == nil {
 			bound = candidate

@@ -39,14 +39,8 @@ func (g *gen) genericStaticTarget(owner, name string, args []ast.Expression, exp
 		found = true
 		bound := map[string]valType{}
 		if g.hinted && method.fn.ReturnType != nil {
-			structs, ifaces, leave := method.enter()
-			projection := map[string]valType{}
-			err := bindTypeExpr(method.fn.ReturnType, g.hint, projection, map[string]bool{"Self": true}, structs, ifaces, nil)
-			leave()
-			if self, projected := projection["Self"]; err == nil && projected {
-				if seed, matches := method.receiverBindings(self); matches {
-					bound = seed
-				}
+			if seed, matches := projectStaticSelf(method, g.hint); matches {
+				bound = seed
 			}
 		}
 		parameters := append(append([]*ast.GenericParameter(nil), method.ownerParams...), method.fn.GenericParams...)
@@ -174,4 +168,38 @@ func (g *gen) genericStaticTarget(owner, name string, args []ast.Expression, exp
 		return sig, true, err
 	}
 	return selected.sig, true, nil
+}
+
+// projectStaticSelf binds a static method's owner type from the expected
+// result. A union expectation projects through the one member the result
+// type can match (`Box.empty()` where `?(Box i32)` or `Box i32 | String` is
+// expected).
+func projectStaticSelf(method *methodTarget, hint valType) (map[string]valType, bool) {
+	project := func(want valType) (map[string]valType, bool) {
+		structs, ifaces, leave := method.enter()
+		projection := map[string]valType{}
+		err := bindTypeExpr(method.fn.ReturnType, want, projection, map[string]bool{"Self": true}, structs, ifaces, nil)
+		leave()
+		self, projected := projection["Self"]
+		if err != nil || !projected {
+			return nil, false
+		}
+		return method.receiverBindings(self)
+	}
+	if seed, matches := project(hint); matches || !comparisonOutcome(hint) {
+		return seed, matches
+	}
+	var found map[string]valType
+	for _, member := range patternAlternatives(hint) {
+		if member.kind == kindNil {
+			continue
+		}
+		if seed, matches := project(member); matches {
+			if found != nil {
+				return nil, false
+			}
+			found = seed
+		}
+	}
+	return found, found != nil
 }
