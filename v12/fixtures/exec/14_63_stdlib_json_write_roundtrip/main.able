@@ -1,6 +1,7 @@
 package exec_14_63_stdlib_json_write_roundtrip
 
 import able.json.*
+import able.text.string.{String}
 
 ## Semantics: able.json writes compact and indented JSON with escaping and
 ## shortest round-trip floats, keeps i64 integers exact, and round-trips.
@@ -23,7 +24,7 @@ fn main() -> void {
     entry("text", JsonString { string_value: "q\"b\\n\n\u{1}é" })
   ] }
   print(text_of(stringify(doc)))
-  print(text_of(stringify_pretty(doc)))
+  text_of(stringify_pretty(doc)).split("\n").each(fn(line) { print(line) })
   numbers := JsonArray { array_values: [
     JsonNumber { number_value: 0.1 + 0.2 },
     JsonNumber { number_value: 100.0 },
