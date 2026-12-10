@@ -256,7 +256,25 @@ func (i *Interpreter) literalPatternMatches(pattern *ast.LiteralPattern, literal
 			}
 		}
 	}
-	return valuesEqual(literal, subject), nil
+	return valuesEqual(adoptFloatPatternLiteral(pattern, literal, subject), subject), nil
+}
+
+// adoptFloatPatternLiteral gives an unsuffixed float literal the subject's
+// f32 type, as the literal would adopt it in `subject == literal` (§6.1.1).
+func adoptFloatPatternLiteral(pattern *ast.LiteralPattern, literal, subject runtime.Value) runtime.Value {
+	if pattern == nil {
+		return literal
+	}
+	source, ok := pattern.Literal.(*ast.FloatLiteral)
+	if !ok || source.FloatType != nil {
+		return literal
+	}
+	value, ok := literal.(runtime.FloatValue)
+	target, isFloat := unwrapInterfaceValue(subject).(runtime.FloatValue)
+	if !ok || !isFloat || target.TypeSuffix != runtime.FloatF32 {
+		return literal
+	}
+	return runtime.FloatValue{Val: float64(float32(value.Val)), TypeSuffix: runtime.FloatF32}
 }
 
 // resolveDesignatedCallMemberCallable resolves receiver.name(...) written at

@@ -324,6 +324,7 @@
   {"id": "exec/08_01_if_truthiness_value","status": "seeded","spec_sections": ["8.1.1","6.11"],"focus": "if/elsif truthiness evaluation, branch values, and nil when no else"},
   {"id": "exec/08_01_match_bool_literals_exhaustive","status": "seeded","spec_sections": ["5.2","8.1.2"],"focus": "true and false literal patterns together cover bool, alone and as a member of ?bool and bool | String unions"},
   {"id": "exec/08_01_match_guards_exhaustiveness","status": "seeded","spec_sections": ["8.1.2"],"focus": "match guards fall through to defaults and error on non-exhaustive coverage"},
+  {"id": "exec/08_01_match_float_literals","status": "seeded","spec_sections": ["6.1.1","8.1.2","10.3.5"],"focus": "float literal patterns compare like subject == literal, with f32 adoption, -0.0 and NaN"},
   {"id": "exec/08_01_optional_match_declaration_else","status": "seeded","spec_sections": ["5.4","8.1.2"],"focus": "Optional matches and declaration else blocks handle unmatched values"},
   {"id": "exec/08_01_union_match_basic","status": "seeded","spec_sections": ["6.6","4.6","8.1.2"],"focus": "union match ordering with wildcard fallback"},
   {"id": "exec/08_02_bytecode_loop_basics","status": "seeded","spec_sections": ["8.2.1","8.2.2","8.2.4"],"focus": "bytecode-friendly while and for loops with continue"},

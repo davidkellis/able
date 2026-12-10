@@ -174,6 +174,7 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 		return g.emitIntegerComparison(expr)
 	}
 	if leftType.numeric() && rightType.numeric() && (leftType.floating() || rightType.floating()) {
+		leftType, rightType = adoptLiteralOperands(expr, leftType, rightType)
 		return g.emitFloatComparison(expr, numericPromotion(leftType, rightType, "compare"))
 	}
 	if found, err := g.emitSingletonEquality(expr, leftType, rightType); found || err != nil {

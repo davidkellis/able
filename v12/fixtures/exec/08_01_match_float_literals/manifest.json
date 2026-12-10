@@ -1,0 +1,23 @@
+{
+  "description": "float literal patterns compare like subject == literal, with f32 adoption, -0.0 and NaN",
+  "expect": {
+    "stdout": [
+      "one and a half",
+      "two and a quarter",
+      "zero",
+      "other",
+      "other",
+      "tenth",
+      "half",
+      "other",
+      "two and a half",
+      "text",
+      "other",
+      "true",
+      "false",
+      "some 1.5",
+      "first hit 4"
+    ],
+    "exit": 0
+  }
+}

@@ -146,8 +146,13 @@ func (g *gen) inferNumericOperands(expr *ast.BinaryExpression) (valType, valType
 			right = left
 		}
 	}
-	// Spec 6.1.1: a literal-only operand adopts the other operand's primitive
-	// number type; a float literal adopts only float types.
+	left, right = adoptLiteralOperands(expr, left, right)
+	return left, right, nil
+}
+
+// Spec 6.1.1: a literal-only operand adopts the other operand's primitive
+// number type; a float literal adopts only float types.
+func adoptLiteralOperands(expr *ast.BinaryExpression, left, right valType) (valType, valType) {
 	leftUntyped := typechecker.UntypedNumericExpression(expr.Left)
 	rightUntyped := typechecker.UntypedNumericExpression(expr.Right)
 	if left.numeric() && right.numeric() && leftUntyped != rightUntyped {
@@ -158,7 +163,7 @@ func (g *gen) inferNumericOperands(expr *ast.BinaryExpression) (valType, valType
 			right = left
 		}
 	}
-	return left, right, nil
+	return left, right
 }
 
 func literalAdopts(target valType, literal ast.Expression) bool {

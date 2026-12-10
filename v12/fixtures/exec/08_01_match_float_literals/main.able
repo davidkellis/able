@@ -1,0 +1,52 @@
+package exec_08_01_match_float_literals
+
+## Semantics: a float literal pattern matches when `subject == literal` would
+## (spec 10.3.5): an unsuffixed literal adopts the f32 subject type (6.1.1),
+## -0.0 equals 0.0, NaN matches no literal; f32 comparisons with literals
+## compare at f32.
+
+fn name(x: f64) -> String {
+  x match {
+    case 0.0 => "zero",
+    case 1.5 => "one and a half",
+    case 2.25 => "two and a quarter",
+    case _ => "other"
+  }
+}
+
+fn small(x: f32) -> String {
+  x match {
+    case 0.1 => "tenth",
+    case 0.5_f32 => "half",
+    case _ => "other"
+  }
+}
+
+fn either(v: f64 | String) -> String {
+  v match {
+    case 2.5 => "two and a half",
+    case "2.5" => "text",
+    case _ => "other"
+  }
+}
+
+fn main() -> void {
+  print(name(1.5))
+  print(name(2.25))
+  print(name(-0.0))
+  print(name(0.0 / 0.0))
+  print(name(1.25))
+  tenth: f32 := 0.1
+  print(small(tenth))
+  print(small(0.5))
+  print(small(0.25))
+  print(either(2.5))
+  print(either("2.5"))
+  print(either(3.5))
+  print(tenth == 0.1)
+  print(tenth != 0.1)
+  maybe: ?f64 := 1.5
+  maybe match { case 1.5 => print("some 1.5"), case _ => print("other") }
+  pair := [1.5, 4.0]
+  pair match { case [1.5, rest] => print(`first hit ${rest}`), case _ => print("miss") }
+}
