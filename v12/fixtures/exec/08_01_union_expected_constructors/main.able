@@ -1,0 +1,63 @@
+package exec_08_01_union_expected_constructors
+
+## Semantics: a generic constructor whose result is expected as a union
+## (a match arm, an if branch or a declared result type) takes its type
+## arguments from the one union member it can produce: `Array.new()`
+## expecting `Array String | String`, `HashMap.new()` expecting
+## `HashMap String i32 | String`, `Box.empty()` expecting `?(Box i32)`.
+
+import able.kernel.{Array}
+import able.collections.hash_map.{HashMap}
+
+struct Box T { v: ?T }
+methods Box T {
+  fn empty() -> Self { Box { v: nil } }
+}
+
+fn parts(x: ?String) -> Array String | String {
+  x match {
+    case nil => Array.new(),
+    case s: String => s
+  }
+}
+
+fn literal(x: ?String) -> Array String | String {
+  x match {
+    case nil => [],
+    case s: String => s
+  }
+}
+
+fn reserved(x: bool) -> ?(Array i32) {
+  if x { Array.with_capacity(4) } else { nil }
+}
+
+fn table(x: bool) -> HashMap String i32 | String {
+  if x { HashMap.new() } else { "none" }
+}
+
+fn boxed(x: bool) -> Box i32 | String {
+  if x { Box.empty() } else { "none" }
+}
+
+fn show(v: Array String | String) -> String {
+  v match {
+    case a: Array String => `array ${a.len()}`,
+    case s: String => `string ${s}`
+  }
+}
+
+fn main() -> void {
+  print(show(parts(nil)))
+  print(show(parts("hi")))
+  print(show(literal(nil)))
+  reserved(true) match { case v: Array i32 => print(v.len()), case nil => print("nil") }
+  table(true) match { case m: HashMap String i32 => print(m.len()), case s: String => print(s) }
+  boxed(true) match { case b: Box i32 => print(b.v), case s: String => print(s) }
+  boxed(false) match { case b: Box i32 => print(b.v), case s: String => print(s) }
+  opt: ?(Box i32) := Box.empty()
+  opt match { case b: Box i32 => print(b.v), case nil => print("absent") }
+  n: ?String := nil
+  r: Array String | String := n match { case nil => Array.new(), case t: String => t }
+  print(show(r))
+}

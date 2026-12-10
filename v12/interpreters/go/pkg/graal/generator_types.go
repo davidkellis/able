@@ -37,7 +37,7 @@ func generatorType(elem valType, structs map[string]*structLayout, ifaces map[st
 	} else if layout := structs["IteratorEnd"]; layout != nil {
 		end.class = layout.className
 	}
-	class := "able/prog/Generator_" + variantKey(elem) + "_" + variantKey(end)
+	class := "able/prog/Generator_" + inlineUnionMemberKey(elem) + "_" + variantKey(end)
 	if family := generatorFamilies[class]; family != nil {
 		return family.typ, nil
 	}

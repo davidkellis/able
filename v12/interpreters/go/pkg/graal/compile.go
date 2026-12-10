@@ -169,6 +169,7 @@ type gen struct {
 	boundedAdditions       map[ast.Node]boundedAddition
 	hint                   valType
 	hinted                 bool
+	openPlaceholder        bool // nested placeholder lambdas stay generic
 	followingStmts         []ast.Statement
 	returnedBindings       map[string]valType
 	localVersions          *localVersionState

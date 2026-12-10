@@ -117,6 +117,7 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 }
 
 func compilePackage(full string, module *ast.Module, prefix string, units map[string]*pkgScope) (*pkgScope, error) {
+	nameWildcardParameters(module)
 	supplyKernelPrimitiveClone(full, module)
 	supplyKernelPrimitiveDisplay(full, module)
 	withholdKernelArrayEquality(full, module)

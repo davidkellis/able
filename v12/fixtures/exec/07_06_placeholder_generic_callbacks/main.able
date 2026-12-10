@@ -1,0 +1,21 @@
+package exec_07_06_placeholder_generic_callbacks
+
+## Semantics: a placeholder expression passed where a parameter expects a
+## function is its own lambda (spec 7.6.3); against a generic callback
+## `(T) -> U` its parameter takes T from the call and its result fixes U,
+## so `xs.map(@ + 1)` on `Array i32` adds i32 values.
+
+import able.collections.array.*
+
+fn apply<T, U>(x: T, f: T -> U) -> U { f(x) }
+
+fn main() -> void {
+  xs: Array i32 := [1, 2, 3]
+  print(xs.map(@ + 1))
+  print(xs.map(@ * 2))
+  print(xs.filter(@ > 1))
+  print(xs.map(@ > 1))
+  print(["a", "bb"].map(@ + "!"))
+  print(apply(3, @ * 2))
+  print(apply("x", `<${@}>`))
+}

@@ -1,6 +1,7 @@
 package graal
 
 import (
+	"crypto/sha256"
 	"fmt"
 	"strings"
 
@@ -84,7 +85,7 @@ func sameTypeBindings(left, right map[string]valType) bool {
 func internInlineUnion(variants []valType) valType {
 	names := make([]string, len(variants))
 	for i, variant := range variants {
-		names[i] = variantKey(variant)
+		names[i] = inlineUnionMemberKey(variant)
 	}
 	key := "inline:" + strings.Join(names, "_or_")
 	if union := compileUnions[key]; union != nil {
@@ -93,4 +94,16 @@ func internInlineUnion(variants []valType) valType {
 	union := &unionLayout{name: key, className: "able/prog/Ui_" + strings.Join(names, "_or_"), variants: eraseUnionVariants(variants)}
 	registerUnion(key, union)
 	return unionValueType(union, nil, variants)
+}
+
+// inlineUnionMemberKey names an inline union member. Every optional and
+// result type shares the Outcome carrier, so its key also names the payload:
+// `?i32 | IteratorEnd` and `?String | IteratorEnd` are different unions.
+func inlineUnionMemberKey(variant valType) string {
+	key := variantKey(variant)
+	if (variant.kind == kindOption || variant.kind == kindResult) && variant.elem != nil {
+		sum := sha256.Sum256([]byte(typeIdentity(variant)))
+		key += fmt.Sprintf("_%x", sum[:8])
+	}
+	return key
 }

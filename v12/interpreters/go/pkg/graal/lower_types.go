@@ -393,6 +393,13 @@ func resolveTypeEnv(t ast.TypeExpression, structs map[string]*structLayout, ifac
 			return typ, err
 		}
 		base, ok := generic.Base.(*ast.SimpleTypeExpression)
+		if ok && base.Name != nil && base.Name.Name == "Range" && len(generic.Arguments) == 1 {
+			// The checker's built-in `Range T`, the type of `a..b` over T.
+			elem, err := resolveTypeEnv(generic.Arguments[0], structs, ifaces, subst)
+			if err == nil && elem.integer() {
+				return rangeType(elem), nil
+			}
+		}
 		if !ok || base.Name == nil || base.Name.Name != "Array" || len(generic.Arguments) != 1 {
 			return valType{}, unsupportedTypeError(t)
 		}

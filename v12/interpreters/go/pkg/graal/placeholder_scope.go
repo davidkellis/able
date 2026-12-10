@@ -73,12 +73,18 @@ func (g *gen) placeholderArgumentContexts(call *ast.FunctionCall) []valType {
 		return params
 	}
 	member, ok := call.Callee.(*ast.MemberAccessExpression)
-	if !ok || member.Safe || containsPlaceholder(member.Object) {
+	if !ok || member.Safe {
 		return nil
 	}
 	name, ok := member.Member.(*ast.Identifier)
 	if !ok {
 		return nil
+	}
+	if containsPlaceholder(member.Object) {
+		// The receiver belongs to an enclosing placeholder lambda and has no
+		// type yet; `@.filter(@ > 2)` still bounds its argument where every
+		// method of that name declares a function there.
+		return g.receiverPlaceholderContexts(name.Name, len(call.Arguments))
 	}
 	if owner, named := member.Object.(*ast.Identifier); named {
 		if _, bound := g.lookupBinding(owner.Name); !bound {
@@ -138,4 +144,29 @@ func methodArgumentParameters(fn *ast.FunctionDefinition, args int) []*ast.Funct
 		return fn.Params[1:]
 	}
 	return nil
+}
+
+func (g *gen) receiverPlaceholderContexts(name string, args int) []valType {
+	var declared [][]*ast.FunctionParameter
+	for method := range methodTargetsNamed(name) {
+		if method.static || !g.methodSetVisible(method) {
+			continue
+		}
+		if params := methodArgumentParameters(method.fn, args); params != nil {
+			declared = append(declared, params)
+		}
+	}
+	for _, layout := range g.ifaces {
+		if layout == nil {
+			continue
+		}
+		for _, methods := range [][]ifaceMethod{layout.methods, layout.genericMethods} {
+			for _, method := range methods {
+				if sig := method.sig; sig != nil && sig.Name != nil && sig.Name.Name == name && len(sig.Params) == args+1 {
+					declared = append(declared, sig.Params[1:])
+				}
+			}
+		}
+	}
+	return callableParameterContexts(declared, args, 0)
 }

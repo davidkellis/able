@@ -1,0 +1,7 @@
+{
+  "description": "Range values in struct fields and Range i32 parameters",
+  "expect": {
+    "stdout": ["10", "21", "a=3", "b=3", "10", "11"],
+    "exit": 0
+  }
+}

@@ -1,0 +1,33 @@
+package exec_08_02_nullable_array_iteration
+
+## Semantics: arrays whose elements are optional (`Array ?i32`,
+## `Array ?String`) iterate every element, nil included, with `for` and with
+## an explicit iterator, also when both element types appear in one program
+## (spec 4.6.2, 8.2.2).
+
+import able.collections.array.*
+
+struct Holder { items: Array ?String }
+
+fn count_some<T>(xs: Array ?T) -> i32 {
+  n := 0
+  for x in xs { if x != nil { n = n + 1 } }
+  n
+}
+
+fn main() -> void {
+  xs: Array ?i32 := [1, nil, 3]
+  for v in xs.iterator() { print(v) }
+  ss: Array ?String := ["a", nil, "c"]
+  for s in ss { print(s) }
+  for s in ss.iterator() {
+    s match { case nil => print("none"), case v: String => print(v) }
+  }
+  h := Holder { items: [nil, "b"] }
+  for s in h.items { print(s) }
+  total := 0
+  for x in xs { if v: i32 = x { total = total + v } }
+  print(total)
+  print(count_some(xs))
+  print(count_some(h.items))
+}

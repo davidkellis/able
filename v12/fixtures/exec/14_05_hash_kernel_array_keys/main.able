@@ -1,0 +1,50 @@
+package exec_14_05_hash_kernel_array_keys
+
+## Semantics: Array T implements Hash and Eq when T does (spec 14.1.5), so
+## arrays key a HashMap: equal contents find the same entry, including
+## nested arrays, arrays of derived structs, strings, empty arrays and sets.
+
+import able.collections.hash_map.{HashMap}
+import able.collections.hash_set.{HashSet}
+
+struct Pt { x: i32, y: i32 }
+derive Eq, Hash for Pt
+
+fn main() -> void {
+  m: HashMap (Array i32) i32 := HashMap.new()
+  m.set([1, 2], 3)
+  m.set([2, 1], 4)
+  m.set([1, 2], 5)
+  print(m.get([1, 2]))
+  print(m.get([2, 1]))
+  print(m.get([3]))
+  print(m.len())
+
+  a: HashMap (Array (Array i32)) String := HashMap.new()
+  a.set([[1], [2, 3]], "x")
+  a.set([[1, 2], [3]], "y")
+  print(a.get([[1], [2, 3]]))
+  print(a.get([[1, 2], [3]]))
+  print(a.get([[1, 2, 3]]))
+
+  b: HashMap (Array Pt) i32 := HashMap.new()
+  b.set([Pt { x: 1, y: 2 }], 1)
+  b.set([Pt { x: 1, y: 2 }], 2)
+  print(b.get([Pt { x: 1, y: 2 }]))
+  print(b.len())
+
+  c: HashMap (Array String) bool := HashMap.new()
+  c.set(["a", "b"], true)
+  print(c.get(["a", "b"]))
+  print(c.contains(["b", "a"]))
+
+  e: HashMap (Array i32) i32 := HashMap.new()
+  e.set([], 7)
+  print(e.get([]))
+
+  s: HashSet (Array u8) := HashSet.new()
+  s.add([1_u8, 2_u8])
+  s.add([1_u8, 2_u8])
+  print(s.len())
+  print(s.contains([1_u8, 2_u8]))
+}

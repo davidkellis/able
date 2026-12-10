@@ -286,6 +286,9 @@ func supplyArrayEqualityHelper(full string, module *ast.Module, kernelLoaded boo
 func moduleNamesHashMap(module *ast.Module) bool {
 	found := false
 	ast.Walk(module, func(node ast.Node) bool {
+		if found {
+			return false // Walk still visits siblings; keep the first match.
+		}
 		switch n := node.(type) {
 		case *ast.SimpleTypeExpression:
 			found = n.Name != nil && n.Name.Name == "HashMap"

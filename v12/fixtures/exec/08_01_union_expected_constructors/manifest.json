@@ -1,0 +1,7 @@
+{
+  "description": "Generic constructors expected as a union take their type arguments from the matching member",
+  "expect": {
+    "stdout": ["array 0", "string hi", "array 0", "0", "0", "nil", "none", "nil", "array 0"],
+    "exit": 0
+  }
+}

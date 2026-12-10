@@ -30,6 +30,12 @@ func bindConstraintDictionaries(value valType, classes []string, structs map[str
 }
 
 func argumentDictionariesMatch(got, want valType, structs map[string]*structLayout) bool {
+	if want.kind == kindUnion && len(want.dictionaries) != 0 && (got.kind != kindUnion || got.class != want.class) {
+		// A member value becomes a union value at the call; the proofs belong
+		// to the union (`derive Hash for Key` hashes an i32 argument as a Key).
+		got = want
+		got.dictionaries = nil
+	}
 	for _, dictionary := range want.dictionaries {
 		if carriesDictionary(got, dictionary) {
 			continue // The value already carries the proof chosen where it was bound.

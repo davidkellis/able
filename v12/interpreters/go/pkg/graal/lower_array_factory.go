@@ -34,6 +34,18 @@ func (g *gen) arrayFactoryType(call *ast.FunctionCall) (valType, bool, error) {
 	var typ valType
 	if g.hinted && g.hint.kind == kindArray && g.hint.elem != nil {
 		typ = g.hint
+	} else if g.hinted && comparisonOutcome(g.hint) {
+		// A union expecting exactly one array type supplies it (`?Array T`,
+		// `Array String | String`).
+		var arrays []valType
+		for _, member := range patternAlternatives(g.hint) {
+			if member.kind == kindArray && member.elem != nil {
+				arrays = append(arrays, member)
+			}
+		}
+		if len(arrays) == 1 {
+			typ = arrays[0]
+		}
 	}
 	qualifier := call.Callee.(*ast.MemberAccessExpression).Object.(*ast.Identifier).Name
 	if fixed, err := resolveTypeEnv(ast.Ty(qualifier), g.structs, g.ifaces, g.subst); err == nil && fixed.kind == kindArray {

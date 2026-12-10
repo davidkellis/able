@@ -1,0 +1,7 @@
+{
+  "description": "Iterating arrays of optional elements with for loops and iterators",
+  "expect": {
+    "stdout": ["1", "nil", "3", "a", "nil", "c", "a", "none", "c", "nil", "b", "4", "2", "1"],
+    "exit": 0
+  }
+}

@@ -38,7 +38,7 @@ func (g *gen) placeholderLambda(expr ast.Expression) (*ast.LambdaExpression, boo
 	if err != nil {
 		return nil, true, g.fail(expr, "%v", err)
 	}
-	if (!g.hinted || g.hint.kind != kindFunc) && truthyPlaceholder(expr) {
+	if (!g.hinted || g.hint.kind != kindFunc) && (truthyPlaceholder(expr) || g.openPlaceholder) {
 		return genericPlaceholder(original, expr, arity), true, nil
 	}
 	types := make([]valType, arity)
