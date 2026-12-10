@@ -1,0 +1,5 @@
+{
+  "description": "a struct field may name a type alias declared in a later file of the same package",
+  "setup": ["guard.able", "z_alias.able"],
+  "expect": { "stdout": ["3"], "exit": 0 }
+}

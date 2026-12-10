@@ -161,7 +161,10 @@ func (c *declarationCollector) predeclareTypeNames(stmts []ast.Statement) {
 			if c.localTypeNames != nil {
 				c.localTypeNames[def.ID.Name] = struct{}{}
 			}
-			c.env.Define(def.ID.Name, AliasType{AliasName: def.ID.Name})
+			// Keep the declaration on the placeholder: a type declared earlier
+			// in the module (another file of the package) may name the alias
+			// before its target is resolved; the refresh pass hydrates it.
+			c.env.Define(def.ID.Name, AliasType{AliasName: def.ID.Name, Definition: def})
 		}
 	}
 }
