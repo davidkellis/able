@@ -15,11 +15,13 @@ func (i *Interpreter) evaluateCallableBody(body ast.Expression, returnType ast.T
 	return i.evaluateExpression(body, env)
 }
 
-// Explicit compatible return types follow §11.2.2: propagation returns the
-// original Error value. Unannotated/top-level legacy handling remains separate.
+// Propagation returns the original Error value (§11.2.2) when the enclosing
+// return type accepts it. An omitted return type includes every propagated
+// failure; package-level `!` and `!` in an omitted-return main are rejected
+// before run time.
 func (i *Interpreter) acceptsPropagationError(returnType ast.TypeExpression, value runtime.Value, env *runtime.Environment) bool {
 	if returnType == nil {
-		return false
+		return true
 	}
 	canonical := i.canonicalizeTypeExpressionCached(returnType, env, i.typeExpressionReferencesAliasCached(returnType))
 	return !isVoidTypeExpr(canonical) && i.matchesType(canonical, value)
