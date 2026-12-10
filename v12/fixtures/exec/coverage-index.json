@@ -408,6 +408,7 @@
   {"id": "exec/10_36_derived_external_alias","status": "seeded","spec_sections": ["4.7","10.2.6","13.5"],"focus": "derive for an imported alias in a non-owning package"},
   {"id": "exec/10_36_derived_implementations","status": "seeded","spec_sections": ["10.2.2","10.2.6","14.1.5","14.1.7"],"focus": "field order, inferred bounds, recursive equality, base interfaces, singleton and union recipes"},
   {"id": "exec/10_37_using_direct","status": "seeded","spec_sections": ["6.3.3","10.3.5"],"focus": "direct generic call selection for primitive comparisons and methods, with concrete dispatch and later calls unaffected"},
+  {"id": "exec/10_36_derived_recursive_arrays","status": "seeded","spec_sections": ["10.2.6","14.1.5"],"focus": "derived Eq and Hash over Array fields, nested arrays and a recursive union of derived structs"},
   {"id": "exec/10_38_using_after_overload","status": "seeded","spec_sections": ["7.7","10.3.5"],"focus": "overload selection precedes using, including a generic overload with only a named proof"},
   {"id": "exec/10_39_using_partial","status": "seeded","spec_sections": ["7.5","10.3.5"],"focus": "a partial application keeps its selected implementation in the returned callable"},
   {"id": "exec/10_40_using_qualified","status": "seeded","spec_sections": ["10.3.5","13.4"],"focus": "qualifying a selected named implementation and a generic function with a package alias"},

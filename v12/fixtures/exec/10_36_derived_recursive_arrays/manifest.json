@@ -1,0 +1,7 @@
+{
+  "description": "Derived Eq and Hash over Array fields, nested arrays and a recursive union of derived structs",
+  "expect": {
+    "stdout": ["true", "false", "false", "true", "true", "true", "false", "true"],
+    "exit": 0
+  }
+}

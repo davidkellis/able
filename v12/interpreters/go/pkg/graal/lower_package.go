@@ -123,6 +123,9 @@ func compilePackage(full string, module *ast.Module, prefix string, units map[st
 	if err := supplyArrayEqualityHelper(full, module, units[kernelPackage] != nil); err != nil {
 		return nil, err
 	}
+	if err := supplyArrayHashHelper(full, module, units[kernelPackage] != nil); err != nil {
+		return nil, err
+	}
 	supplyKernelHostHandles(full, module)
 	previous := currentTypes()
 	defer previous.activate()

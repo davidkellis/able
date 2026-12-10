@@ -222,6 +222,12 @@ func (g *gen) scanExpr(expr ast.Expression) error {
 	if expr == nil {
 		return nil
 	}
+	if native, err := g.nativeArrayInterfaceCall(expr); native != nil || err != nil {
+		if err != nil {
+			return err
+		}
+		return g.scanExpr(native)
+	}
 	if plan, err := g.prepareUsingMethodCall(expr); plan != nil || err != nil {
 		if err != nil {
 			return err

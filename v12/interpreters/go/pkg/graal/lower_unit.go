@@ -22,6 +22,12 @@ func (g *gen) emitExpr(expr ast.Expression) (valType, error) {
 }
 
 func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
+	if native, err := g.nativeArrayInterfaceCall(expr); native != nil || err != nil {
+		if err != nil {
+			return valType{}, err
+		}
+		return g.emitTransferExpr(native)
+	}
 	defer g.source(expr)()
 	raw := g.rawFuture
 	g.rawFuture = false
@@ -75,6 +81,12 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 }
 
 func (g *gen) inferType(expr ast.Expression) (valType, error) {
+	if native, err := g.nativeArrayInterfaceCall(expr); native != nil || err != nil {
+		if err != nil {
+			return valType{}, err
+		}
+		return g.inferType(native)
+	}
 	raw := g.rawFuture
 	g.rawFuture = false
 	expected := g.futureExpected
