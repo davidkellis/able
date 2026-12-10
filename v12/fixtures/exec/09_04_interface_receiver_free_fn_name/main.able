@@ -1,0 +1,47 @@
+package exec_09_04_interface_receiver_free_fn_name
+
+import able.kernel.{Array}
+
+## Semantics: a method call on an interface-typed receiver selects the
+## implementation's method even when a free function of the same name, whose
+## first parameter does not accept the receiver, is in scope (§7.4.3, §9.4).
+## The implementation sees its own struct as `self`.
+
+interface Source for Self {
+  fn take(self: Self, into: Array u8, max: i32) -> i32
+}
+
+## Same name as the interface method; its first parameter is not a Source.
+fn take(handle: i32, max: i32) -> i32 { -1 }
+
+struct Bytes { data: Array u8, offset: i32 }
+
+impl Source for Bytes {
+  fn take(self: Self, into: Array u8, max: i32) -> i32 {
+    count := 0
+    while count < max && self.offset < self.data.len() {
+      into.push(self.data.read_slot(self.offset))
+      self.offset = self.offset + 1
+      count = count + 1
+    }
+    count
+  }
+}
+
+struct Holder { source: Source, buffer: Array u8 }
+
+methods Holder {
+  fn fill(self: Self) -> i32 {
+    self.buffer.clear()
+    self.source.take(self.buffer, 2)
+  }
+}
+
+fn main() -> void {
+  plain: Source := Bytes { data: [1_u8, 2_u8, 3_u8], offset: 0 }
+  scratch: Array u8 := Array.new()
+  print(`direct ${plain.take(scratch, 2)} ${scratch.len()}`)
+  holder := Holder { source: Bytes { data: [4_u8, 5_u8, 6_u8], offset: 0 }, buffer: Array.new() }
+  print(`field ${holder.fill()} ${holder.fill()} ${holder.fill()}`)
+  print(`free ${take(7, 1)}`)
+}
