@@ -868,7 +868,7 @@ func emitStructInit(pool *constPool, layout *structLayout) (methodInfo, error) {
 			a.newObject(outcomeClass)
 			a.dup()
 			a.invoke(0xb7, outcomeClass, "<init>", "()V", true)
-		case kindHostHandle, kindFieldValue, kindInterface, kindFuture, kindChannel, kindMutex, kindFunc, kindPolyFunc:
+		case kindHostHandle, kindFieldValue, kindInterface, kindFuture, kindChannel, kindMutex, kindFunc, kindPolyFunc, kindIter, kindRange, kindDyn, kindDefinition:
 			a.aconstNull()
 			a.checkcast(field.typ.class)
 		case kindUnion:
