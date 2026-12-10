@@ -1,0 +1,7 @@
+{
+  "description": "A generic return type upcasts at the return, where the implementation is visible; forwarding returns, interface-typed locals and parameters in packages that cannot see it keep that choice",
+  "expect": {
+    "stdout": ["1;2;3;", "3", "2"],
+    "exit": 0
+  }
+}

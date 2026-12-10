@@ -1,0 +1,31 @@
+package main
+
+import generic_return_upcast_scope.stepping.{Stepper, count}
+import generic_return_upcast_scope.bag.{Bag}
+
+## Spec 10.3.4: the implementation is fixed where Cursor becomes a Stepper
+## (bag.entries). Returns through stepping's default method, a local of
+## interface type, and a parameter in stepping all keep it, although neither
+## stepping nor main can see the implementation.
+
+fn drain(source: Stepper i32) -> String {
+  out := ""
+  loop {
+    source.step() match {
+      case nil => { break },
+      case value: i32 => { out = out + `${value};` }
+    }
+  }
+  out
+}
+
+fn main() -> void {
+  numbers := Bag { items: [1, 2, 3] }
+  print(drain(numbers.view()))
+
+  direct: Stepper i32 := numbers.entries()
+  print(count(direct))
+
+  words := Bag { items: ["a", "b"] }
+  print(count(words.view()))
+}

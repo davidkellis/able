@@ -13,7 +13,13 @@ func (vm *bytecodeVM) coerceSlotlessInlineReturnValue(fn *runtime.FunctionValue,
 		return val, nil
 	}
 	if program != nil && program.returnTypeMetadataCached {
-		if program.returnType == nil || program.returnTypeUsesGenerics {
+		if program.returnType == nil {
+			return val, nil
+		}
+		if program.returnTypeUsesGenerics {
+			if program.returnGenericHead != "" {
+				return vm.interp.upcastGenericInterfaceReturn(program.returnGenericHead, val, fn.Closure), nil
+			}
 			return val, nil
 		}
 		if program.returnSimpleType == "void" {

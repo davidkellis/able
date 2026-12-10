@@ -28,6 +28,7 @@ type bytecodeFrameLayout struct {
 	returnNullableSimple   string
 	returnExactStructDef   *runtime.StructDefinitionValue
 	returnTypeUsesGenerics bool
+	returnGenericHead      string // head that may need an interface upcast (genericReturnHeadName)
 	returnTypeHasAlias     bool
 	returnCanonicalType    ast.TypeExpression
 	usesImplicitMember     bool               // true if body references #member syntax
@@ -147,6 +148,7 @@ func analyzeFrameLayoutWithEnvAndMethodSet(i *Interpreter, def *ast.FunctionDefi
 	returnNullableSimple := cachedNullableSimpleTypeName(def.ReturnType)
 	returnExactStructDef := exactNamedStructDefinitionForTypeExpr(i, env, def.ReturnType)
 	returnTypeUsesGenerics := typeExpressionUsesGenerics(def.ReturnType, generics)
+	returnGenericHead := genericReturnHeadName(def.ReturnType, generics)
 	returnTypeHasAlias := false
 	returnCanonicalType := def.ReturnType
 	if i != nil && def.ReturnType != nil {
@@ -175,6 +177,7 @@ func analyzeFrameLayoutWithEnvAndMethodSet(i *Interpreter, def *ast.FunctionDefi
 		returnNullableSimple:   returnNullableSimple,
 		returnExactStructDef:   returnExactStructDef,
 		returnTypeUsesGenerics: returnTypeUsesGenerics,
+		returnGenericHead:      returnGenericHead,
 		returnTypeHasAlias:     returnTypeHasAlias,
 		returnCanonicalType:    returnCanonicalType,
 		dynamicFn:              dynamicFn,

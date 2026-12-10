@@ -10,6 +10,7 @@ type functionRuntimeGenericBindingPlan struct {
 	callLocalUsed          bool
 	hasGenericConstraints  bool
 	returnTypeUsesGenerics bool
+	returnGenericHead      string
 	paramUsesGenerics      []bool
 }
 
@@ -632,15 +633,19 @@ func (i *Interpreter) functionParamUsesGenerics(fn *runtime.FunctionValue, idx i
 	return typeExprUsesGeneric(fallback, fn.GenericNameSet(nil))
 }
 
-func (i *Interpreter) functionReturnTypeUsesGenerics(fn *runtime.FunctionValue, fallback ast.TypeExpression) bool {
+// functionReturnTypeUsesGenerics reports whether the return type mentions
+// the callable's generics and, if so, the head that may still need an
+// interface upcast (genericReturnHeadName).
+func (i *Interpreter) functionReturnTypeUsesGenerics(fn *runtime.FunctionValue, fallback ast.TypeExpression) (bool, string) {
 	plan := i.functionRuntimeGenericBindingPlan(fn)
 	if plan != nil {
-		return plan.returnTypeUsesGenerics
+		return plan.returnTypeUsesGenerics, plan.returnGenericHead
 	}
 	if fn == nil {
-		return false
+		return false, ""
 	}
-	return typeExpressionUsesGenerics(fallback, fn.GenericNameSet(nil))
+	names := fn.GenericNameSet(nil)
+	return typeExpressionUsesGenerics(fallback, names), genericReturnHeadName(fallback, names)
 }
 
 func (i *Interpreter) buildFunctionRuntimeGenericBindingPlan(fn *runtime.FunctionValue) *functionRuntimeGenericBindingPlan {
@@ -654,10 +659,12 @@ func (i *Interpreter) buildFunctionRuntimeGenericBindingPlan(fn *runtime.Functio
 	case *ast.FunctionDefinition:
 		plan.hasGenericConstraints = hasAnyGenericConstraints(decl.GenericParams, decl.WhereClause)
 		plan.returnTypeUsesGenerics = typeExpressionUsesGenerics(decl.ReturnType, genericNames)
+		plan.returnGenericHead = genericReturnHeadName(decl.ReturnType, genericNames)
 		plan.paramUsesGenerics = buildCallableParamGenericUsage(decl.Params, genericNames)
 	case *ast.LambdaExpression:
 		plan.hasGenericConstraints = hasAnyGenericConstraints(decl.GenericParams, decl.WhereClause)
 		plan.returnTypeUsesGenerics = typeExpressionUsesGenerics(decl.ReturnType, genericNames)
+		plan.returnGenericHead = genericReturnHeadName(decl.ReturnType, genericNames)
 		plan.paramUsesGenerics = buildCallableParamGenericUsage(decl.Params, genericNames)
 	}
 	callLocalTypeNames := i.callLocalRuntimeBindingTypeNames(fn)

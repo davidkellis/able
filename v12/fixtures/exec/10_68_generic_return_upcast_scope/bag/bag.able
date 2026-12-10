@@ -1,0 +1,12 @@
+import generic_return_upcast_scope.stepping.{Listing, Stepper}
+import generic_return_upcast_scope.cursor.{Cursor}
+import generic_return_upcast_scope.ranks.{Ranked}
+
+struct Bag Item { items: Array Item }
+
+## The upcast of Cursor to Stepper happens here, where its implementation
+## and the Ranked evidence it needs are visible; the generic return type
+## does not change that.
+impl Listing Item for Bag Item where Item: Ranked {
+  fn entries(self: Self) -> Stepper Item { Cursor { items: self.items, index: 0 } }
+}

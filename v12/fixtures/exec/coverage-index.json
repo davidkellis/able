@@ -451,6 +451,7 @@
   {"id": "exec/10_65_using_capture_impl_methods","status": "seeded","spec_sections": ["10.3.6"],"focus": "impl methods and interface defaults on a bounded struct use the value's stored implementations"},
   {"id": "exec/10_66_using_capture_struct_update","status": "seeded","spec_sections": ["10.3.6"],"focus": "a functional struct update keeps its source's stored implementations"},
   {"id": "exec/10_67_using_capture_expected_types","status": "seeded","spec_sections": ["10.3.6"],"focus": "a generic factory call with using infers its owner from the expected type in literals, arguments, returns and fields"},
+  {"id": "exec/10_68_generic_return_upcast_scope","status": "seeded","spec_sections": ["10.3.4"],"focus": "a generic interface return upcasts in the callee's scope; forwarding returns, locals and parameters elsewhere retain the captured implementation"},
   {"id": "exec/11_00_errors_match_loop_combo","status": "seeded","spec_sections": ["8.1.2","8.2.2","11.3"],"focus": "match-driven control flow with raise/rescue inside a loop"},
   {"id": "exec/11_01_return_statement_type_enforcement","status": "seeded","spec_sections": ["11.1"],"focus": "return statements enforce declared return types and skip unreachable tails"},
   {"id": "exec/11_01_return_statement_typecheck_diag","status": "seeded","spec_sections": ["7.3"],"focus": "typechecker flags return type mismatches that would surface at runtime"},

@@ -65,6 +65,7 @@ type bytecodeProgram struct {
 	returnSimpleCheck               bytecodeSimpleTypeCheck
 	returnNullableSimple            string
 	returnTypeUsesGenerics          bool
+	returnGenericHead               string
 	returnTypeMetadataCached        bool
 	i32RecurrenceKernel             *bytecodeI32RecurrenceKernel
 	namedStructLiterals             map[int]bytecodeNamedStructLiteralPlan

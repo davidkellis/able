@@ -1,0 +1,15 @@
+import generic_return_upcast_scope.stepping.{Stepper}
+import generic_return_upcast_scope.ranks.{Ranked}
+
+## Cursors step over values that have a rank; the Ranked implementations
+## are visible here and in bag, not in stepping or main.
+struct Cursor T { items: Array T, index: i32 }
+
+impl Stepper T for Cursor T where T: Ranked {
+  fn step(self: Self) -> ?T {
+    if self.index >= self.items.len() { return nil }
+    value := self.items.get(self.index)
+    self.index = self.index + 1
+    value
+  }
+}
