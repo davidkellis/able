@@ -16,6 +16,8 @@ import (
 func (g *gen) patternUnionMember(pat ast.Pattern, subject valType) (member valType, applicable, found bool, err error) {
 	switch subject.kind {
 	case kindUnion, kindOption, kindResult:
+	case kindInterface:
+		return g.patternInterfaceMember(pat, subject)
 	default:
 		return valType{}, false, false, nil
 	}
@@ -128,4 +130,22 @@ func (g *gen) narrowedPatternFacts(pat ast.Pattern, member valType, found bool, 
 	}
 	impossible, _, err = g.assignmentPatternFacts(pat, member)
 	return impossible, true, err
+}
+
+// patternInterfaceMember narrows an interface subject to the struct a struct
+// pattern names (`Point { x, y } := shape else { ... }`), as the typed
+// pattern `Point { x, y }: Point` would; another implementation fails it.
+func (g *gen) patternInterfaceMember(pat ast.Pattern, subject valType) (valType, bool, bool, error) {
+	p, ok := pat.(*ast.StructPattern)
+	if !ok || p.StructType == nil || p.StructType.Name == "" {
+		return valType{}, false, false, nil
+	}
+	member, err := g.typeOf(ast.Ty(p.StructType.Name))
+	if err != nil || member.kind != kindStruct {
+		return valType{}, false, false, nil
+	}
+	if !g.canNarrow(subject, member) {
+		return valType{}, true, false, nil
+	}
+	return member, true, true, nil
 }

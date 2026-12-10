@@ -1,0 +1,44 @@
+package exec_05_02_narrowing_destructure_subjects
+
+## Semantics: a named struct pattern destructures an interface subject outside
+## match, taking the else block when the value is another implementation; a
+## typed struct or array pattern inside an array pattern narrows the element
+## first (spec 5.2, 5.4).
+
+struct Point { x: i32, y: i32 }
+struct Circle { r: i32 }
+struct Square { side: i32 }
+
+interface Shape for Self {
+  fn area(self: Self) -> i32
+}
+impl Shape for Point { fn area(self: Self) -> i32 { 0 } }
+impl Shape for Circle { fn area(self: Self) -> i32 { 3 * self.r * self.r } }
+
+fn coords(s: Shape) -> String {
+  Point { x, y } := s else { return "not a point" }
+  `${x},${y}`
+}
+
+fn radius(s: Shape) -> i32 {
+  Circle { r } := s else { return -1 }
+  r
+}
+
+fn main() -> void {
+  print(coords(Point { x: 1, y: 2 }))
+  print(coords(Circle { r: 2 }))
+  print(radius(Circle { r: 5 }))
+  print(radius(Point { x: 0, y: 0 }))
+  ps := [Point { x: 3, y: 4 }, Point { x: 5, y: 6 }]
+  [Point { x::a, y::b }: Point, Point { x::c }: Point] := ps else { return }
+  print(a + b + c)
+  mixed: Array (Point | Circle) := [Circle { r: 7 }, Point { x: 8, y: 9 }]
+  [Circle { r }: Circle, Point { x, y }: Point] := mixed else { print("mixed miss"); return }
+  print(r + x + y)
+  rows := [[1, 2], [3, 4]]
+  [[w, v]: Array i32, rest] := rows else { return }
+  print(w + v + rest.len())
+  [Point { x::px }: Point, _] := mixed else { print("narrow miss"); return }
+  print(px)
+}
