@@ -1,0 +1,161 @@
+package exec_14_65_concurrency_sync_utilities
+
+import able.kernel.{Array}
+import able.core.interfaces.{Error}
+import able.concurrency.{
+  AtomicBool,
+  AtomicI64,
+  Barrier,
+  Lazy,
+  Once,
+  RwLock,
+  Semaphore,
+  TimeoutError,
+  WaitGroup,
+  join_all,
+  parallel_map,
+  pause,
+  value_timeout
+}
+import able.time.{Duration}
+
+fn counters() -> void {
+  hits := AtomicI64.new(0)
+  group := WaitGroup.new()
+  task := 0
+  while task < 50 {
+    group.add(1)
+    spawn do {
+      hits.fetch_add(2)
+      group.done()
+    }
+    task = task + 1
+  }
+  group.wait()
+  flag := AtomicBool.new(false)
+  print(`atomic ${hits.load()} ${flag.compare_and_swap(false, true)} ${flag.compare_and_swap(false, true)}`)
+}
+
+fn limited() -> void {
+  permits := Semaphore.new(2)
+  active := AtomicI64.new(0)
+  peak := AtomicI64.new(0)
+  group := WaitGroup.new()
+  task := 0
+  while task < 12 {
+    group.add(1)
+    spawn do {
+      permits.acquire()
+      now := active.increment()
+      peak.update(fn(seen: i64) -> i64 { if now > seen { now } else { seen } })
+      future_yield()
+      active.decrement()
+      permits.release()
+      group.done()
+    }
+    task = task + 1
+  }
+  group.wait()
+  print(`semaphore peak<=2 ${peak.load() <= 2} free ${permits.available()}`)
+}
+
+fn shared_reads() -> void {
+  lock := RwLock.new()
+  data := [0]
+  group := WaitGroup.new()
+  task := 0
+  while task < 9 {
+    writer := task % 3 == 0
+    group.add(1)
+    spawn do {
+      if writer {
+        lock.with_write(fn() -> i32 {
+          data.write_slot(0, data.read_slot(0) + 1)
+          0
+        })
+      } else {
+        lock.with_read(fn() -> i32 { data.read_slot(0) })
+      }
+      group.done()
+    }
+    task = task + 1
+  }
+  group.wait()
+  print(`rwlock writes ${data.read_slot(0)}`)
+}
+
+fn init_once() -> void {
+  once := Once.new()
+  runs := AtomicI64.new(0)
+  once.call(fn() { runs.increment() })
+  once.call(fn() { runs.increment() })
+  config: Lazy String := Lazy.new(fn() -> String {
+    runs.increment()
+    "loaded"
+  })
+  first := config.get()
+  second := config.get()
+  print(`once ${runs.load()} ${first} ${second}`)
+}
+
+fn rounds() -> void {
+  barrier := Barrier.new(3)
+  leaders := AtomicI64.new(0)
+  tasks: Array (Future bool) := Array.new()
+  task := 0
+  while task < 3 {
+    tasks.push(spawn do {
+      if barrier.wait() { leaders.increment() }
+      true
+    })
+    task = task + 1
+  }
+  joined := join_all(tasks) match {
+    case done: Array bool => done.len(),
+    case _: Error => -1
+  }
+  print(`barrier ${joined} leaders ${leaders.load()}`)
+}
+
+fn deadlines() -> void {
+  slow := spawn do {
+    pause(Duration.from_millis(300))
+    "slow"
+  }
+  first := value_timeout(slow, Duration.from_millis(10)) match {
+    case timeout: TimeoutError => timeout.message(),
+    case _ => "no timeout"
+  }
+  second := value_timeout(slow, Duration.from_secs(10)) match {
+    case value: String => value,
+    case _ => "failed"
+  }
+  print(`timeout ${first}; then ${second}`)
+}
+
+fn mapped() -> void {
+  items: Array i32 := Array.new()
+  index := 0
+  while index < 100 {
+    items.push(index)
+    index = index + 1
+  }
+  squares := parallel_map(items, 3, fn(value: i32) -> i64 { (value as i64) * (value as i64) })
+  total: i64 := 0
+  index = 0
+  while index < squares.len() {
+    total = total + squares.read_slot(index)
+    index = index + 1
+  }
+  print(`parallel_map ${squares.len()} ${squares.read_slot(99)} ${total}`)
+}
+
+fn main() -> void {
+  counters()
+  limited()
+  shared_reads()
+  init_once()
+  rounds()
+  deadlines()
+  mapped()
+}

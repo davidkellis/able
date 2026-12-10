@@ -1,0 +1,34 @@
+## WaitGroup fan-out/fan-in: spawn 10^5 tasks that each add their index to an
+## AtomicI64 and call done; wait for all. 10 rounds.
+import able.concurrency.{AtomicI64, WaitGroup}
+import able.time.{Instant}
+
+fn fan_out(count: i32) -> i64 {
+  total := AtomicI64.new(0)
+  group := WaitGroup.new()
+  group.add(count as i64)
+  i := 0
+  while i < count {
+    value := i as i64
+    spawn do {
+      total.fetch_add(value)
+      group.done()
+    }
+    i = i + 1
+  }
+  group.wait()
+  total.load()
+}
+
+fn main() -> void {
+  count := 100000
+  check: i64 := 0
+  round := 0
+  while round < 10 {
+    start := Instant.now()
+    check = check + fan_out(count)
+    print(`round ${round} ns ${start.elapsed().as_nanos()}`)
+    round = round + 1
+  }
+  print(`check ${check}`)
+}

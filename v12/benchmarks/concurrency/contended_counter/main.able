@@ -1,0 +1,73 @@
+## Contended counter: 8 tasks each add 1 to one shared counter 250_000 times
+## (2 * 10^6 updates per round), first with AtomicI64.fetch_add, then with a
+## Mutex-guarded field. 10 rounds of each.
+import able.concurrency.{AtomicI64, Mutex, WaitGroup}
+import able.time.{Instant}
+
+struct Counter {
+  lock: Mutex,
+  value: i64
+}
+
+fn atomic_round(tasks: i32, per_task: i32) -> i64 {
+  counter := AtomicI64.new(0)
+  group := WaitGroup.new()
+  t := 0
+  while t < tasks {
+    group.add(1)
+    spawn do {
+      i := 0
+      while i < per_task {
+        counter.fetch_add(1)
+        i = i + 1
+      }
+      group.done()
+    }
+    t = t + 1
+  }
+  group.wait()
+  counter.load()
+}
+
+fn mutex_round(tasks: i32, per_task: i32) -> i64 {
+  counter := Counter { lock: Mutex.new(), value: 0 }
+  group := WaitGroup.new()
+  t := 0
+  while t < tasks {
+    group.add(1)
+    spawn do {
+      i := 0
+      while i < per_task {
+        counter.lock.lock()
+        counter.value = counter.value + 1
+        counter.lock.unlock()
+        i = i + 1
+      }
+      group.done()
+    }
+    t = t + 1
+  }
+  group.wait()
+  counter.value
+}
+
+fn main() -> void {
+  tasks := 8
+  per_task := 250000
+  check: i64 := 0
+  round := 0
+  while round < 10 {
+    start := Instant.now()
+    check = check + atomic_round(tasks, per_task)
+    print(`atomic round ${round} ns ${start.elapsed().as_nanos()}`)
+    round = round + 1
+  }
+  round = 0
+  while round < 10 {
+    start := Instant.now()
+    check = check + mutex_round(tasks, per_task)
+    print(`mutex round ${round} ns ${start.elapsed().as_nanos()}`)
+    round = round + 1
+  }
+  print(`check ${check}`)
+}

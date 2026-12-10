@@ -1,0 +1,64 @@
+package exec_12_39_blocking_future_waits
+
+import able.concurrency.{Channel, Await}
+
+## A task that is parked on a timer must still finish when main waits on it.
+fn timer_from_main() -> void {
+  timed := spawn do {
+    await [Await.sleep(20, fn() -> String { "timer fired" })]
+  }
+  print(timed.value())
+}
+
+## value() inside a task must not stall the tasks it waits for.
+fn nested_value() -> void {
+  outer := spawn do {
+    gate: Channel i64 := Channel.new(0)
+    inner := spawn do { gate.receive() }
+    spawn do { gate.send(9) }
+    inner.value()
+  }
+  print(outer.value())
+}
+
+## A for loop over a channel blocks inside a task until close.
+fn channel_loop() -> void {
+  summed := spawn do {
+    values: Channel i32 := Channel.new(0)
+    spawn do {
+      values.send(1)
+      values.send(2)
+      values.send(3)
+      values.close()
+    }
+    total := 0
+    for value in values { total = total + value }
+    total
+  }
+  print(summed.value())
+}
+
+## A task waiting in value() observes its own cancellation.
+fn cancel_while_waiting() -> void {
+  never: Channel i64 := Channel.new(0)
+  blocked := spawn do { never.receive() }
+  waiter := spawn do {
+    cleaned := false
+    do { blocked.value() } ensure { cleaned = true }
+    cleaned
+  }
+  settle := spawn do { await [Await.sleep(20, fn() -> bool { true })] }
+  settle.value()
+  waiter.cancel()
+  print(waiter.value() match {
+    case _: Error => "waiter cancelled",
+    case _ => "waiter finished"
+  })
+}
+
+fn main() -> void {
+  timer_from_main()
+  nested_value()
+  channel_loop()
+  cancel_while_waiting()
+}
