@@ -1,0 +1,21 @@
+{
+  "description": "stdlib TreeMap/TreeSet/PersistentSortedMap/PersistentSortedSet navigation (floor/ceiling/lower/higher), pops, half-open and inclusive ranges across node splits, persistence and Display",
+  "expect": {
+    "stdout": [
+      "tree_map len 200 first 0 last 995",
+      "floor 42 40 ceiling 42 45 lower 40 35 higher 40 45",
+      "floor -1 nil higher 995 nil",
+      "between 500 520 500,505,510,515",
+      "between_inclusive 500 520 500,505,510,515,520",
+      "starting_at 983 985,990,995",
+      "pop_first 0 pop_last 995 len 198",
+      "remove 500 1000 again nil len 197",
+      "tree_set {1, 3, 5, 7, 9} floor 4 3 higher 9 nil between 3 9 3,5,7",
+      "persistent_map len 100 trimmed 98 kept true gone false",
+      "persistent ceiling 151 153 floor 151 147 first 3",
+      "persistent pop_last 297 rest 99 original 100",
+      "persistent_set {4, 8, 15, 16, 23, 42} smaller {4, 8, 16, 23, 42} lower 16 8 range 8,15,16,23"
+    ],
+    "exit": 0
+  }
+}

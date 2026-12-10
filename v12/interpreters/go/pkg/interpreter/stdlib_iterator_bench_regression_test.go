@@ -2,7 +2,6 @@ package interpreter
 
 import (
 	"fmt"
-	"os"
 	"path/filepath"
 	goRuntime "runtime"
 	"strings"
@@ -33,24 +32,14 @@ func TestBytecodePersistentSortedSetBenchWarmup(t *testing.T) {
 }
 
 func TestBytecodePersistentSortedSetSlotLoweringCoverage(t *testing.T) {
-	root := repositoryRoot()
-	if root == "" {
-		t.Fatalf("repository root not found")
-	}
-	stdlibPath := filepath.Join(root, "..", "able-stdlib", "src", "collections", "persistent_sorted_set.able")
-	if _, err := os.Stat(stdlibPath); err != nil {
-		if os.IsNotExist(err) {
-			t.Skipf("canonical able-stdlib checkout not found at %s", stdlibPath)
-		}
-		t.Fatalf("stat persistent sorted set stdlib: %v", err)
-	}
-
+	// The stdlib's sorted collections moved to a B+tree; the AVL code they
+	// used stays in testdata as the subject of this lowering audit.
 	row, err := runBytecodeOpcodeAuditTarget(bytecodeOpcodeAuditTarget{
-		Name: "persistent_sorted_set",
-		Path: stdlibPath,
+		Name: "persistent_avl_audit",
+		Path: filepath.Join("testdata", "persistent_avl_audit.able"),
 	})
 	if err != nil {
-		t.Fatalf("audit persistent sorted set: %v", err)
+		t.Fatalf("audit persistent AVL tree: %v", err)
 	}
 	for _, name := range []string{"insert_tree", "remove_tree"} {
 		fn, ok := bytecodeOpcodeAuditFunctionByName(row, name)

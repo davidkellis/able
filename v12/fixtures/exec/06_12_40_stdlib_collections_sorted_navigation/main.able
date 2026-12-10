@@ -1,0 +1,83 @@
+package exec_06_12_40_stdlib_collections_sorted_navigation
+
+import able.collections.tree_map.{TreeMap}
+import able.collections.tree_set.{TreeSet}
+import able.collections.persistent_sorted_map.{PersistentSortedMap}
+import able.collections.persistent_sorted_set.{PersistentSortedSet}
+import able.collections.map.{MapEntry}
+import able.core.iteration.{Iterator}
+
+## Semantics: sorted maps and sets answer floor/ceiling/lower/higher, pop
+## from either end, and iterate half-open and inclusive key ranges in order;
+## persistent versions stay unchanged. Enough keys to split nodes.
+
+fn key_text(entry: ?MapEntry i32 i32) -> String {
+  entry match {
+    case nil => "nil",
+    case found: MapEntry i32 i32 => `${found.key}`
+  }
+}
+
+fn value_text(value: ?i32) -> String {
+  value match {
+    case nil => "nil",
+    case found: i32 => `${found}`
+  }
+}
+
+fn joined(values: Iterator i32) -> String {
+  text := ""
+  for value in values {
+    if text != "" { text = text + "," }
+    text = text + `${value}`
+  }
+  text
+}
+
+fn entry_keys(entries: Iterator (MapEntry i32 i32)) -> String {
+  text := ""
+  for entry in entries {
+    if text != "" { text = text + "," }
+    text = text + `${entry.key}`
+  }
+  text
+}
+
+fn main() -> void {
+  ## Keys 0, 5, 10, ... 995 inserted in a scrambled order.
+  map: TreeMap i32 i32 := TreeMap.new()
+  i := 0
+  while i < 200 {
+    key := ((i * 77) % 200) * 5
+    map.set(key, key * 2)
+    i = i + 1
+  }
+  print(`tree_map len ${map.len()} first ${key_text(map.first())} last ${key_text(map.last())}`)
+  print(`floor 42 ${key_text(map.floor(42))} ceiling 42 ${key_text(map.ceiling(42))} lower 40 ${key_text(map.lower(40))} higher 40 ${key_text(map.higher(40))}`)
+  print(`floor -1 ${key_text(map.floor(-1))} higher 995 ${key_text(map.higher(995))}`)
+  print(`between 500 520 ${entry_keys(map.between(500, 520))}`)
+  print(`between_inclusive 500 520 ${entry_keys(map.between_inclusive(500, 520))}`)
+  print(`starting_at 983 ${entry_keys(map.starting_at(983))}`)
+  print(`pop_first ${key_text(map.pop_first())} pop_last ${key_text(map.pop_last())} len ${map.len()}`)
+  print(`remove 500 ${value_text(map.remove(500))} again ${value_text(map.remove(500))} len ${map.len()}`)
+
+  set: TreeSet i32 := TreeSet.new()
+  for value in [9, 3, 7, 1, 5] { set.add(value) }
+  print(`tree_set ${set} floor 4 ${value_text(set.floor(4))} higher 9 ${value_text(set.higher(9))} between 3 9 ${joined(set.between(3, 9))}`)
+
+  pmap: PersistentSortedMap i32 i32 := PersistentSortedMap.new()
+  i = 0
+  while i < 100 {
+    pmap = pmap.set(i * 3, i)
+    i = i + 1
+  }
+  trimmed := pmap.remove(150).remove(0)
+  print(`persistent_map len ${pmap.len()} trimmed ${trimmed.len()} kept ${pmap.contains(150)} gone ${trimmed.contains(150)}`)
+  print(`persistent ceiling 151 ${key_text(trimmed.ceiling(151))} floor 151 ${key_text(trimmed.floor(151))} first ${key_text(trimmed.first())}`)
+  popped := pmap.pop_last()!!
+  print(`persistent pop_last ${popped.value.key} rest ${popped.rest.len()} original ${pmap.len()}`)
+
+  pset: PersistentSortedSet i32 := PersistentSortedSet.from([4, 8, 15, 16, 23, 42])
+  smaller := pset.remove(15)
+  print(`persistent_set ${pset} smaller ${smaller} lower 16 ${value_text(smaller.lower(16))} range ${joined(pset.between_inclusive(8, 23))}`)
+}
