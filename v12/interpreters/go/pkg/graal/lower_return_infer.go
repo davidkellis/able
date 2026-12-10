@@ -85,17 +85,29 @@ func (g *gen) bodyReturn(block *ast.BlockExpression) (valType, error) {
 	}
 	var types []valType
 	var inferErr error
+	// An omitted return type includes the failure members of every `!` in
+	// the body (§11.2.2). Task bodies and dynamic evaluation keep their own
+	// rules: `!` there returns from the task or the evaluated snippet.
+	failures := g.fn == nil || g.fn.name != "$spawn" && g.fn.name != dynamicEvaluationEntry
 	g.walkFlowSyntax(block, func(node ast.Node) bool {
 		switch node.(type) {
 		case *ast.LambdaExpression, *ast.FunctionDefinition, *ast.SpawnExpression, *ast.IteratorLiteral:
 			return false
 		}
+		if inferErr != nil {
+			return false
+		}
+		if propagate, ok := node.(*ast.PropagationExpression); ok && failures {
+			var failed []valType
+			leave := g.enterReturnVersions(propagate)
+			failed, inferErr = g.propagatedFailureTypes(propagate.Expression)
+			leave()
+			types = append(types, failed...)
+			return inferErr == nil
+		}
 		stmt, ok := node.(*ast.ReturnStatement)
 		if !ok {
 			return true
-		}
-		if inferErr != nil {
-			return false
 		}
 		typ := unitType()
 		if stmt.Argument != nil {
@@ -104,7 +116,8 @@ func (g *gen) bodyReturn(block *ast.BlockExpression) (valType, error) {
 			leave()
 		}
 		types = append(types, typ)
-		return false
+		// A `!` in the returned expression still returns from this body.
+		return inferErr == nil && failures
 	})
 	if inferErr != nil {
 		return valType{}, inferErr
@@ -118,4 +131,45 @@ func (g *gen) bodyReturn(block *ast.BlockExpression) (valType, error) {
 	}
 	types = append(types, tail)
 	return g.unifyTypes(types, block)
+}
+
+// propagatedFailureTypes is what `operand!` can return: nil from an optional,
+// the Error members of a result or union. An open dynamic operand is checked
+// when it fails instead.
+func (g *gen) propagatedFailureTypes(operand ast.Expression) ([]valType, error) {
+	if g.directDynamicResult(operand) {
+		return nil, nil
+	}
+	inner, ok := g.nativeIndexPayload(operand)
+	if !ok {
+		var err error
+		if inner, err = g.inferHandleType(operand); err != nil {
+			return nil, err
+		}
+		for inner.kind == kindFuture {
+			inner = inner.futureResult()
+		}
+	}
+	var failed []valType
+	var visit func(valType)
+	visit = func(value valType) {
+		switch value.kind {
+		case kindOption:
+			failed = append(failed, nilType())
+			visit(*value.elem)
+		case kindResult:
+			failed = append(failed, errorType())
+			visit(*value.elem)
+		case kindUnion:
+			for _, variant := range unionValueLayout(value).variants {
+				visit(variant)
+			}
+		default:
+			if value.kind == kindNil || implementsErrorType(value, g.structs) {
+				failed = append(failed, value)
+			}
+		}
+	}
+	visit(inner)
+	return failed, nil
 }

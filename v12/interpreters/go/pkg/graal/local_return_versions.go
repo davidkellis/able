@@ -3,14 +3,15 @@ package graal
 import "able/interpreter-go/pkg/ast"
 
 // Return inference revisits expressions after scanning the complete body.
-// Keep the versions visible at each return instead of reading the final ones.
-func (g *gen) noteReturnVersions(stmt *ast.ReturnStatement) {
+// Keep the versions visible at each return, and at each `!` whose failures
+// join an inferred return type, instead of reading the final ones.
+func (g *gen) noteReturnVersions(stmt ast.Node) {
 	state := g.localVersions
 	if state == nil || len(state.eligible) == 0 {
 		return
 	}
 	if state.returns == nil {
-		state.returns = map[*ast.ReturnStatement]map[string]binding{}
+		state.returns = map[ast.Node]map[string]binding{}
 	}
 	visible := map[string]binding{}
 	for name := range state.eligible {
@@ -21,7 +22,7 @@ func (g *gen) noteReturnVersions(stmt *ast.ReturnStatement) {
 	state.returns[stmt] = visible
 }
 
-func (g *gen) enterReturnVersions(stmt *ast.ReturnStatement) func() {
+func (g *gen) enterReturnVersions(stmt ast.Node) func() {
 	state := g.localVersions
 	if state == nil {
 		return func() {}

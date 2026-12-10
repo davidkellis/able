@@ -341,7 +341,11 @@ func (g *gen) scanExpr(expr ast.Expression) error {
 	case *ast.EnsureExpression:
 		return g.scanEnsure(n)
 	case *ast.PropagationExpression:
-		return g.scanExpr(n.Expression)
+		err := g.scanExpr(n.Expression)
+		if err == nil {
+			g.noteReturnVersions(n)
+		}
+		return err
 	case *ast.UnwrapExpression:
 		return g.scanExpr(n.Expression)
 	case *ast.AwaitExpression:

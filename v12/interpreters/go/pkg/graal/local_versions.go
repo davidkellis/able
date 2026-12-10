@@ -9,7 +9,7 @@ type localVersionState struct {
 	eligible map[string]bool
 	writes   map[*ast.AssignmentExpression]binding
 	initial  map[string]binding
-	returns  map[*ast.ReturnStatement]map[string]binding
+	returns  map[ast.Node]map[string]binding // returns and `!` operands
 }
 
 func (g *gen) initLocalVersions(fn *ast.FunctionDefinition) {
