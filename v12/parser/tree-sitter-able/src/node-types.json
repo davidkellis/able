@@ -1840,6 +1840,16 @@
             "named": true
           }
         ]
+      },
+      "type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type_union",
+            "named": true
+          }
+        ]
       }
     }
   },
@@ -3460,6 +3470,10 @@
       "types": [
         {
           "type": "type_arrow",
+          "named": true
+        },
+        {
+          "type": "type_suffix",
           "named": true
         }
       ]

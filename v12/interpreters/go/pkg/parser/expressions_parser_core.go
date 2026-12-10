@@ -914,7 +914,12 @@ func parseLambdaParameter(node *sitter.Node, source []byte) (*ast.FunctionParame
 		return nil, err
 	}
 
-	param := ast.NewFunctionParameter(id, nil)
+	var paramType ast.TypeExpression
+	if typeNode := childByFieldName(node, "type"); typeNode != nil {
+		paramType = parseTypeExpression(typeNode, source)
+	}
+
+	param := ast.NewFunctionParameter(id, paramType)
 	annotateSpan(param, node)
 	return param, nil
 }

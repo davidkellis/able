@@ -590,7 +590,21 @@ module.exports = {
     sep1($, $.lambda_parameter, $._comma_sep),
   ),
 
-  lambda_parameter: $ => field("name", $.identifier),
+  // `{ x: i32, y => ... }`: the type stops before a top-level `->`, which
+  // starts the lambda's return type; a function-typed parameter is written
+  // `f: (i32 -> i32)`.
+  lambda_parameter: $ => seq(
+    field("name", $.identifier),
+    optional(seq(":", field("type", alias($.lambda_parameter_type, $.type_union)))),
+  ),
+
+  lambda_parameter_type: $ => choice(
+    prec.left(seq(
+      $.type_suffix,
+      repeat1(seq("|", optional($._line_breaks), $.type_suffix)),
+    )),
+    $.type_suffix,
+  ),
 
   if_expression: $ => choice(
     $.if_expression_with_else,
