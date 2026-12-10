@@ -46,7 +46,13 @@ public final class NativeOS {
     public static int descriptor(Object handle) throws IOException { require(); return descriptor0(handle); }
     public static ReadableByteChannel source(int fd) throws IOException { require(); return source0(fd); }
     public static WritableByteChannel sink(int fd) throws IOException { require(); return sink0(fd); }
+    /** True for a regular-file FileChannel, which then ignores interrupts. */
+    static boolean directFile(FileChannel channel) {
+        try { return directFile0(channel); } catch (RuntimeException | UnsatisfiedLinkError unavailable) { return false; }
+    }
     static native int descriptor0(Object handle);
+    static native boolean directFile0(Object channel);
+    static native byte[] listDirectory0(byte[] path);
     static native ReadableByteChannel source0(int fd) throws IOException;
     static native WritableByteChannel sink0(int fd) throws IOException;
     static native void close0(int fd) throws IOException;

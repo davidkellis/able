@@ -41,15 +41,19 @@ public final class FileText {
         String[] lines = readLines(path, count);
         return lines.length == 0 ? "" : String.join("\n", lines) + "\n";
     }
-    // UTF-16 ordering differs from scalar/UTF-8 order for supplementary names.
+    // Scalar (UTF-8 byte) order. UTF-16 order differs from it only where one
+    // side has a surrogate: after an equal prefix that side holds a
+    // supplementary scalar, which is above every BMP char.
     public static int compareNames(String left, String right) {
-        int a = 0, b = 0;
-        while (a < left.length() && b < right.length()) {
-            int x = left.codePointAt(a), y = right.codePointAt(b);
-            if (x != y) return Integer.compare(x, y);
-            a += Character.charCount(x); b += Character.charCount(y);
+        int count = Math.min(left.length(), right.length());
+        for (int i = 0; i < count; i++) {
+            char x = left.charAt(i), y = right.charAt(i);
+            if (x == y) continue;
+            boolean high = Character.isSurrogate(x);
+            if (high != Character.isSurrogate(y)) return high ? 1 : -1;
+            return x < y ? -1 : 1;
         }
-        return Integer.compare(left.length()-a, right.length()-b);
+        return Integer.compare(left.length(), right.length());
     }
     /** Chunk-scanned UTF-8 lines; read-ahead belongs to one buffered reader. */
     public static final class Reader {

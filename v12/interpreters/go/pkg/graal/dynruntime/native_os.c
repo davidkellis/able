@@ -1,5 +1,6 @@
 /* Able's POSIX kernel. No Able evaluation or nominal values cross this ABI. */
 #include <jni.h>
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
@@ -111,6 +112,20 @@ static int descriptor(JNIEnv *env, jobject object, int depth) {
     return result;
 }
 JNIEXPORT jint JNICALL Java_able_prog_NativeOS_descriptor0(JNIEnv *env, jclass cls, jobject object) { return descriptor(env, object, 0); }
+/* A regular file's channel does its IO on the calling virtual thread. It must
+ * not close itself when that thread is interrupted: Able cancellation is a
+ * request, and the BlockingIO workers used for other files never see it. */
+JNIEXPORT jboolean JNICALL Java_able_prog_NativeOS_directFile0(JNIEnv *env, jclass cls, jobject channel) {
+    int fd = descriptor(env, channel, 0);
+    struct stat info;
+    if (fd < 0 || (*env)->ExceptionCheck(env) || fstat(fd, &info) < 0 || !S_ISREG(info.st_mode)) return JNI_FALSE;
+    jclass impl = (*env)->FindClass(env, "sun/nio/ch/FileChannelImpl");
+    jmethodID method = impl ? (*env)->GetMethodID(env, impl, "setUninterruptible", "()V") : NULL;
+    if (!method || !(*env)->IsInstanceOf(env, channel, impl)) { (*env)->ExceptionClear(env); return JNI_FALSE; }
+    (*env)->CallVoidMethod(env, channel, method);
+    if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionClear(env); return JNI_FALSE; }
+    return JNI_TRUE;
+}
 static jobject channel(JNIEnv *env, int fd, const char *name) {
     jclass fdclass = (*env)->FindClass(env, "java/io/FileDescriptor");
     jclass providerclass = (*env)->FindClass(env, "java/nio/channels/spi/SelectorProvider");
@@ -153,6 +168,52 @@ JNIEXPORT jlongArray JNICALL Java_able_prog_NativeOS_stat0(JNIEnv *env, jclass c
 /* One atomic open preserves all access/create/truncate/append combinations,
  * including O_RDONLY|O_TRUNC, which Java's public open options cannot express.
  * The adopted channel then performs normal JVM IO with the owned descriptor. */
+/* One directory listing with the entry kinds readdir already reports (lstat
+ * only for DT_UNKNOWN), without "." and "..". Each entry is a kind byte (1
+ * directory, 2 regular file, 4 symbolic link, 0 other), the name, then NUL.
+ * Any failure returns NULL without an exception: the caller then lists the
+ * directory through the JDK for its exact error. opendir uses O_DIRECTORY and
+ * O_NONBLOCK, so this never waits on a FIFO. */
+JNIEXPORT jbyteArray JNICALL Java_able_prog_NativeOS_listDirectory0(JNIEnv *env, jclass cls, jbyteArray path) {
+    char *text = cstring(env, path);
+    if (!text) { (*env)->ExceptionClear(env); return NULL; }
+    DIR *dir = opendir(text);
+    free(text);
+    if (!dir) return NULL;
+    size_t size = 0, capacity = 4096;
+    char *data = malloc(capacity);
+    struct dirent *entry;
+    int failed = data == NULL;
+    while (!failed) {
+        errno = 0;
+        if (!(entry = readdir(dir))) { failed = errno != 0; break; }
+        const char *name = entry->d_name;
+        if (name[0] == '.' && (name[1] == 0 || (name[1] == '.' && name[2] == 0))) continue;
+        unsigned char type = entry->d_type;
+        if (type == DT_UNKNOWN) {
+            struct stat info;
+            if (fstatat(dirfd(dir), name, &info, AT_SYMLINK_NOFOLLOW) < 0) { failed = 1; break; }
+            type = S_ISDIR(info.st_mode) ? DT_DIR : S_ISREG(info.st_mode) ? DT_REG : S_ISLNK(info.st_mode) ? DT_LNK : DT_UNKNOWN;
+        }
+        size_t length = strlen(name);
+        if (size + length + 2 > capacity) {
+            while (size + length + 2 > capacity) capacity *= 2;
+            char *grown = capacity > 0x7fffffff ? NULL : realloc(data, capacity);
+            if (!grown) { failed = 1; break; }
+            data = grown;
+        }
+        data[size++] = (char)(type == DT_DIR ? 1 : type == DT_REG ? 2 : type == DT_LNK ? 4 : 0);
+        memcpy(data + size, name, length + 1);
+        size += length + 1;
+    }
+    closedir(dir);
+    jbyteArray result = failed ? NULL : (*env)->NewByteArray(env, (jsize)size);
+    if (result) (*env)->SetByteArrayRegion(env, result, 0, (jsize)size, (const jbyte *)data);
+    free(data);
+    if (!result) (*env)->ExceptionClear(env);
+    return result;
+}
+
 JNIEXPORT jobject JNICALL Java_able_prog_NativeOS_openFile0(JNIEnv *env, jclass cls, jbyteArray path, jboolean readable, jboolean writable, jboolean append, jboolean create, jboolean truncate, jint mode) {
     char *text = cstring(env, path);
     if (!text) return NULL;

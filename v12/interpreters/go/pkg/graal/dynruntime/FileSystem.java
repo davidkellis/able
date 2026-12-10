@@ -21,7 +21,12 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.HashSet;
 
-/** Filesystem operations returning only strict core host values. */
+/**
+ * Filesystem operations returning only strict core host values. Metadata and
+ * directory listings never open a file, so they run on the caller as the
+ * JDK's own do; anything that opens a path (a FIFO open waits for its peer) or
+ * changes the filesystem runs on a BlockingIO worker for a virtual caller.
+ */
 public final class FileSystem {
     private FileSystem() {}
     private static final SecureRandom random = new SecureRandom();
@@ -81,7 +86,6 @@ public final class FileSystem {
         }
     }
     public static long[] stat(String text) throws IOException {
-        if (Thread.currentThread().isVirtual()) return BlockingIO.call(() -> stat(text));
         Path target = path(text);
         if (NativeOS.available()) return NativeOS.stat0(NativeOS.text(target.toString()));
         BasicFileAttributes attrs = Files.readAttributes(target, BasicFileAttributes.class);
@@ -89,7 +93,6 @@ public final class FileSystem {
     }
     /** size, directory, regular file, symlink, modified ms, modified ns, permission bits. */
     public static long[] metadata(String text, boolean follow) throws IOException {
-        if (Thread.currentThread().isVirtual()) return BlockingIO.call(() -> metadata(text, follow));
         Path target = path(text);
         LinkOption[] options = follow ? new LinkOption[0] : new LinkOption[]{LinkOption.NOFOLLOW_LINKS};
         BasicFileAttributes attrs = Files.readAttributes(target, BasicFileAttributes.class, options);
@@ -108,7 +111,6 @@ public final class FileSystem {
         Files.createSymbolicLink(path(link), Path.of(target));
     }
     public static String readLink(String text) throws IOException {
-        if (Thread.currentThread().isVirtual()) return BlockingIO.call(() -> readLink(text));
         Path target = path(text);
         if (!Files.isSymbolicLink(target)) {
             Files.readAttributes(target, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
@@ -135,10 +137,34 @@ public final class FileSystem {
         if (!(handle instanceof java.nio.channels.SeekableByteChannel channel)) throw new IOException("handle is not a file");
         return channel.size();
     }
+    private static final java.nio.charset.Charset NAMES = nameCharset();
+    private static java.nio.charset.Charset nameCharset() {
+        try { return java.nio.charset.Charset.forName(System.getProperty("sun.jnu.encoding", "UTF-8")); }
+        catch (RuntimeException unsupported) { return java.nio.charset.StandardCharsets.UTF_8; }
+    }
+    /** name, display path, then "1"/"0" for directory, regular file and symbolic link; sorted by name. */
     public static String[][] readDirectory(String text) throws IOException {
-        if (Thread.currentThread().isVirtual()) return BlockingIO.call(() -> readDirectory(text));
+        Path directory = path(text);
+        // The kinds come from readdir itself. Listing a directory never waits
+        // on a FIFO, so it runs on the caller like the JDK's own listing.
+        byte[] listing = NativeOS.available() ? NativeOS.listDirectory0(NativeOS.text(directory.toString())) : null;
+        if (listing == null) return Thread.currentThread().isVirtual() ? BlockingIO.call(() -> listDirectory(text, directory)) : listDirectory(text, directory);
         ArrayList<String[]> entries = new ArrayList<>();
-        try (var directory = Files.newDirectoryStream(path(text))) {
+        String base = Path.of(text).normalize().toString();
+        String prefix = base.isEmpty() ? "" : base.endsWith("/") ? base : base + "/";
+        for (int start = 0; start < listing.length;) {
+            int kind = listing[start], end = start + 1;
+            while (listing[end] != 0) end++;
+            String name = new String(listing, start + 1, end - start - 1, NAMES);
+            entries.add(new String[]{name, prefix + name, (kind & 1) != 0 ? "1" : "0", (kind & 2) != 0 ? "1" : "0", (kind & 4) != 0 ? "1" : "0"});
+            start = end + 1;
+        }
+        entries.sort((left, right) -> FileText.compareNames(left[0], right[0]));
+        return entries.toArray(String[][]::new);
+    }
+    private static String[][] listDirectory(String text, Path resolved) throws IOException {
+        ArrayList<String[]> entries = new ArrayList<>();
+        try (var directory = Files.newDirectoryStream(resolved)) {
             for (Path entry : directory) {
                 BasicFileAttributes attrs = Files.readAttributes(entry, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
                 String name = entry.getFileName().toString();
