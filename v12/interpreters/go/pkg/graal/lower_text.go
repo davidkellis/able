@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"strings"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 func (g *gen) scanInterpolation(expr *ast.StringInterpolation) error {
 	if expr == nil {
@@ -19,11 +23,69 @@ func (g *gen) emitInterpolation(expr *ast.StringInterpolation) (valType, error) 
 		g.a.ldcString("")
 		return stringType(), nil
 	}
-	started := false
 	for _, part := range expr.Parts {
 		if part == nil {
 			return valType{}, g.fail(expr, "string interpolation is missing a part")
 		}
+	}
+	if len(expr.Parts) == 1 || len(expr.Parts) > maxConcatParts {
+		return g.emitInterpolationChain(expr)
+	}
+	// One StringConcatFactory call site sizes and fills the result once.
+	// Signed integers and bools are passed unformatted: the factory writes
+	// the same text as Long.toString and Boolean.toString, without an
+	// intermediate String.
+	var recipe strings.Builder
+	var params strings.Builder
+	for _, part := range expr.Parts {
+		if lit, ok := part.(*ast.StringLiteral); ok {
+			if !strings.ContainsAny(lit.Value, "\x01\x02") {
+				recipe.WriteString(lit.Value)
+				continue
+			}
+			g.a.ldcString(lit.Value)
+			params.WriteString("Ljava/lang/String;")
+			recipe.WriteByte(1)
+			continue
+		}
+		desc, err := g.emitConcatPart(part)
+		if err != nil {
+			return valType{}, err
+		}
+		params.WriteString(desc)
+		recipe.WriteByte(1)
+	}
+	if params.Len() == 0 {
+		g.a.ldcString(recipe.String())
+		return stringType(), nil
+	}
+	g.a.stringConcat(recipe.String(), "("+params.String()+")Ljava/lang/String;")
+	return stringType(), nil
+}
+
+// StringConcatFactory accepts at most 200 argument slots (a long takes two).
+const maxConcatParts = 90
+
+func (g *gen) emitConcatPart(part ast.Expression) (string, error) {
+	if found, err := g.emitFormattedDynamic(part); found || err != nil {
+		return "Ljava/lang/String;", err
+	}
+	typ, err := g.emitExpr(part)
+	if err != nil {
+		return "", err
+	}
+	switch {
+	case typ.kind == kindLong && !typ.character && !typ.unsigned:
+		return "J", nil
+	case typ.kind == kindBool:
+		return "Z", nil
+	}
+	return "Ljava/lang/String;", g.stringify(part, typ)
+}
+
+func (g *gen) emitInterpolationChain(expr *ast.StringInterpolation) (valType, error) {
+	started := false
+	for _, part := range expr.Parts {
 		if lit, ok := part.(*ast.StringLiteral); ok {
 			g.a.ldcString(lit.Value)
 		} else {

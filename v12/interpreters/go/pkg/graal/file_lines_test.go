@@ -45,3 +45,46 @@ fn main(){checks();print("lines passed")}`
 		t.Fatalf("line scanner: %q", got)
 	}
 }
+
+// The scanner reads eight bytes per step; terminators and non-ASCII bytes at
+// every offset of a word and across chunk edges must match a plain splitter.
+func TestFileLinesWordScanMatchesReference(t *testing.T) {
+	source := `prelude java {
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+final class WordChecks {
+ static java.util.List<String> reference(String text) {
+  var lines=new java.util.ArrayList<String>(); var line=new StringBuilder();
+  for (int i=0;i<text.length();i++) {
+   char c=text.charAt(i);
+   // A streaming reader drops an empty line ended by a CR that is the last byte.
+   if (c=='\r'&&i==text.length()-1&&line.length()==0) break;
+   if (c=='\n'||c=='\r') { lines.add(line.toString()); line.setLength(0); if (c=='\r'&&i+1<text.length()&&text.charAt(i+1)=='\n') i++; }
+   else line.append(c);
+  }
+  if (line.length()>0) lines.add(line.toString());
+  return lines;
+ }
+ static long run() throws Exception {
+  var random=new java.util.Random(7); String[] pieces={"a","bc","0123456789","é","€","😀","\r","\n","\r\n","        "};
+  long checked=0;
+  for (int round=0;round<300;round++) {
+   var text=new StringBuilder();
+   int parts=random.nextInt(40);
+   for (int i=0;i<parts;i++) text.append(pieces[random.nextInt(pieces.length)]);
+   String value=text.toString(); var want=reference(value);
+   for (int chunk : new int[]{1,7,8,9,16,23,64,4096}) {
+    var reader=new FileText.Reader(new ByteArrayInputStream(value.getBytes(StandardCharsets.UTF_8)),chunk);
+    for (String line : want) { String got=reader.next(true); if (!line.equals(got)) throw new AssertionError(round+"/"+chunk+": "+line+" != "+got); checked++; }
+    if (reader.next(true)!=null) throw new AssertionError("extra line "+round+"/"+chunk);
+   }
+  }
+  return checked;
+ }
+}}
+extern java fn checks()->i64 {return WordChecks.run();}
+fn main(){print(checks() > 0)}`
+	if got := runJar(t, graalJava(t), compileJar(t, "file_lines_words.able", source)); got != "true\n" {
+		t.Fatalf("word scanner: %q", got)
+	}
+}

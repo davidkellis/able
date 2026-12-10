@@ -41,16 +41,24 @@ public final class FileText {
         String[] lines = readLines(path, count);
         return lines.length == 0 ? "" : String.join("\n", lines) + "\n";
     }
-    // UTF-16 ordering differs from scalar/UTF-8 order for supplementary names.
+    // Scalar (UTF-8 byte) order. UTF-16 order differs from it only where one
+    // side has a surrogate: after an equal prefix that side holds a
+    // supplementary scalar, which is above every BMP char.
     public static int compareNames(String left, String right) {
-        int a = 0, b = 0;
-        while (a < left.length() && b < right.length()) {
-            int x = left.codePointAt(a), y = right.codePointAt(b);
-            if (x != y) return Integer.compare(x, y);
-            a += Character.charCount(x); b += Character.charCount(y);
+        int count = Math.min(left.length(), right.length());
+        for (int i = 0; i < count; i++) {
+            char x = left.charAt(i), y = right.charAt(i);
+            if (x == y) continue;
+            boolean high = Character.isSurrogate(x);
+            if (high != Character.isSurrogate(y)) return high ? 1 : -1;
+            return x < y ? -1 : 1;
         }
-        return Integer.compare(left.length()-a, right.length()-b);
+        return Integer.compare(left.length(), right.length());
     }
+    private static final java.lang.invoke.VarHandle WORDS =
+        java.lang.invoke.MethodHandles.byteArrayViewVarHandle(long[].class, java.nio.ByteOrder.LITTLE_ENDIAN);
+    private static final long ONES = 0x0101010101010101L, HIGHS = 0x8080808080808080L, LF = 0x0A * ONES, CR = 0x0D * ONES;
+
     /** Chunk-scanned UTF-8 lines; read-ahead belongs to one buffered reader. */
     public static final class Reader {
         private final Object handle;
@@ -58,7 +66,7 @@ public final class FileText {
         private final CharsetDecoder decoder = StandardCharsets.UTF_8.newDecoder()
             .onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT);
         private int offset, end;
-        private boolean eof;
+        private boolean eof, nonAscii;
         private byte[] invalid;
 
         public Reader(Object handle, int chunkSize) {
@@ -73,14 +81,41 @@ public final class FileText {
             if (count < 0) eof = true;
             else end = count;
         }
+        /** The first LF or CR at or after `from`, else `end`; notes non-ASCII bytes before it. */
+        private int lineEnd(int from) {
+            byte[] data = buffer;
+            int index = from, limit = end;
+            long seen = 0;
+            // Eight bytes per step: a zero byte in word ^ LF or word ^ CR marks
+            // a terminator. The lowest flagged byte is always a real match.
+            for (; limit - index >= 8; index += 8) {
+                long word = (long) WORDS.get(data, index);
+                long lf = word ^ LF, cr = word ^ CR;
+                long hits = ((lf - ONES) & ~lf | (cr - ONES) & ~cr) & HIGHS;
+                if (hits != 0) {
+                    int before = Long.numberOfTrailingZeros(hits) >>> 3;
+                    seen |= word & ((1L << (before << 3)) - 1);
+                    nonAscii |= (seen & HIGHS) != 0;
+                    return index + before;
+                }
+                seen |= word;
+            }
+            for (; index < limit; index++) {
+                byte value = data[index];
+                if (value == 10 || value == 13) break;
+                seen |= value;
+            }
+            nonAscii |= (seen & HIGHS) != 0;
+            return index;
+        }
         public String next(boolean streaming) throws IOException {
             invalid = null;
             ByteArrayOutputStream fragments = null;
-            int highBits = 0;
+            nonAscii = false;
             while (true) {
                 if (offset == end) fill();
                 int start = offset;
-                while (offset < end && buffer[offset] != 10 && buffer[offset] != 13) highBits |= buffer[offset++];
+                offset = lineEnd(start);
                 int length = offset - start;
                 byte[] data = buffer;
                 int base = start, size = length;
@@ -101,7 +136,7 @@ public final class FileText {
                     // fs reads retain them.
                     if (size == 0 && eof && (streaming || terminator < 0)) return null;
                     // ASCII needs only a byte copy; non-ASCII keeps strict UTF-8 decoding.
-                    if (highBits >= 0) return new String(data, base, size, StandardCharsets.ISO_8859_1);
+                    if (!nonAscii) return new String(data, base, size, StandardCharsets.ISO_8859_1);
                     try { return decoder.reset().decode(ByteBuffer.wrap(data, base, size)).toString(); }
                     catch (CharacterCodingException error) {
                         invalid = Arrays.copyOfRange(data, base, base + size);

@@ -22,8 +22,10 @@ public final class HostSupport {
     public static java.math.BigInteger unsigned(long bits) {
         return java.math.BigInteger.valueOf(bits >>> 1).shiftLeft(1).or(java.math.BigInteger.valueOf(bits & 1));
     }
+    // A Latin-1 String cannot hold a surrogate (see StringStorage).
     public static String string(String value) {
         java.util.Objects.requireNonNull(value, "null host String");
+        if (StringStorage.latin1(value) != null) return value;
         for (int i = 0; i < value.length(); i++) {
             char current = value.charAt(i);
             if (Character.isHighSurrogate(current)) {
