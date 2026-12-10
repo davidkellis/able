@@ -1,0 +1,49 @@
+package exec_07_01_interface_argument_inference
+
+## Semantics: a parameter typed by a generic interface application
+## (`items: Iterable T`) binds T from the argument's implementation of that
+## interface, for static generic constructors and generic functions alike
+## (spec 7.1.4).
+
+import able.collections.hash_set.{HashSet}
+import able.collections.tree_set.{TreeSet}
+import able.core.iteration.{Iterable}
+
+struct Bag T { items: Array T }
+
+methods Bag T {
+  fn from(source: Iterable T) -> Bag T {
+    bag: Bag T := Bag { items: [] }
+    for item in source { bag.items.push(item) }
+    bag
+  }
+}
+
+fn gather<T>(source: Iterable T) -> Array T {
+  out: Array T := []
+  for item in source { out.push(item) }
+  out
+}
+
+fn main() -> void {
+  a := HashSet.from([1, 2])
+  b := a.clone()
+  b.add(9)
+  print(a.len())
+  print(b.len())
+  print(b.contains(9))
+
+  t := TreeSet.from([3, 1, 2])
+  u := t.clone()
+  u.add(9)
+  print(t.len())
+  print(u.len())
+
+  bag := Bag.from([5, 6])
+  bag.items.push(7)
+  print(bag.items.len())
+
+  words := gather(["p", "q"])
+  words.push("r")
+  print(words.len())
+}

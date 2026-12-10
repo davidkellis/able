@@ -173,6 +173,8 @@ type gen struct {
 	returnedBindings       map[string]valType
 	localVersions          *localVersionState
 	sharedLocals           *sharedLocalState
+	writeProbe             *writeProbe // shared_scoped_write.go
+	arrayInterfaceCalls    map[*ast.FunctionCall]ast.Expression
 	mapLiterals            map[*ast.MapLiteral]*mapLiteralPlan
 	receiverContexts       map[*ast.MemberAccessExpression]valType
 	matchContexts          map[*ast.MatchClause]valType
@@ -437,6 +439,12 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 	}()
 	defer g.source(stmt)()
 	if expr, ok := stmt.(ast.Expression); ok {
+		if native, err := g.nativeArrayInterfaceCall(expr); native != nil || err != nil {
+			if err != nil {
+				return false, err
+			}
+			return g.emitStmt(native)
+		}
 		if plan, err := g.wrappedFieldCall(expr); plan != nil || err != nil {
 			if err != nil {
 				return false, err

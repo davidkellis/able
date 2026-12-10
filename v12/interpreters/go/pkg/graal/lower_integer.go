@@ -130,12 +130,19 @@ func (g *gen) inferNumericOperands(expr *ast.BinaryExpression) (valType, valType
 	if err != nil {
 		return valType{}, valType{}, err
 	}
+	shift := expr.Operator == ".<<" || expr.Operator == ".>>"
+	previous, hinted := g.hint, g.hinted
+	if shift {
+		// A shift count takes its type from its own context (spec §6.1.1).
+		g.hinted = false
+	}
 	right, err := g.inferType(expr.Right)
+	g.hint, g.hinted = previous, hinted
 	if err != nil {
 		return valType{}, valType{}, err
 	}
 	left, right = g.dynamicOperatorType(left), g.dynamicOperatorType(right)
-	if expr.Operator == ".<<" || expr.Operator == ".>>" {
+	if shift {
 		return left, right, nil
 	}
 	if left.integer() && right.integer() {

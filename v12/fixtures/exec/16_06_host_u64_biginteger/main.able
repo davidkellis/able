@@ -1,0 +1,15 @@
+package exec_16_06_host_u64_biginteger
+
+## Semantics: u64 crosses to Java as java.math.BigInteger (spec 16.2), so the
+## full range survives the host boundary in both directions.
+extern go fn largest() -> u64 { return ^uint64(0) }
+extern java fn largest() -> u64 { return new java.math.BigInteger("18446744073709551615"); }
+
+extern go fn halve(value: u64) -> u64 { return value / 2 }
+extern java fn halve(value: u64) -> u64 { return value.shiftRight(1); }
+
+fn main() -> void {
+  print(largest())
+  print(halve(largest()))
+  print(halve(10))
+}

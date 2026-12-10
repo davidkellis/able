@@ -1,0 +1,44 @@
+package exec_10_36_derived_recursive_arrays
+
+## Semantics: derived Eq and Hash compare and hash Array fields through the
+## element implementations, recursively through a union of derived structs
+## (spec 10.2.6, 14.1.5).
+
+import able.kernel.{KernelHasher}
+
+union Tree = Leaf | Node
+
+struct Leaf { v: i32 }
+struct Node { items: Array Tree }
+
+derive PartialEq, Eq, Hash for Leaf
+derive PartialEq, Eq, Hash for Node
+derive Hash for Tree
+
+struct Grid { rows: Array (Array i32), names: Array String }
+derive Eq, Hash for Grid
+
+fn digest<T: Hash>(value: T) -> u64 {
+  hasher := KernelHasher.new()
+  value.hash(hasher)
+  hasher.finish()
+}
+
+fn main() -> void {
+  a: Tree := Node { items: [Leaf { v: 1 }, Node { items: [Leaf { v: 2 }] }] }
+  b: Tree := Node { items: [Leaf { v: 1 }, Node { items: [Leaf { v: 2 }] }] }
+  c: Tree := Node { items: [Leaf { v: 1 }, Node { items: [Leaf { v: 3 }] }] }
+  d: Tree := Node { items: [Leaf { v: 1 }] }
+  print(a == b)
+  print(a == c)
+  print(a == d)
+  print(digest(a) == digest(b))
+  print(digest(Node { items: [Leaf { v: 4 }] }) == digest(Node { items: [Leaf { v: 4 }] }))
+
+  g1 := Grid { rows: [[1], [2, 3]], names: ["x"] }
+  g2 := Grid { rows: [[1], [2, 3]], names: ["x"] }
+  g3 := Grid { rows: [[1, 2], [3]], names: ["x"] }
+  print(g1 == g2)
+  print(g1 == g3)
+  print(digest(g1) == digest(g2))
+}

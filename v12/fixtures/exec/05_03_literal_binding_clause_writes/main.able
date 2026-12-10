@@ -1,0 +1,36 @@
+package exec_05_03_literal_binding_clause_writes
+
+## Semantics: a binding declared from an unsuffixed literal takes the type of
+## its first later numeric assignment (spec 5.1.3), also when that assignment
+## sits in a match arm or loop body and reads the clause's own bindings.
+
+fn main() -> void {
+  x: ?i64 := 5
+  t := 0
+  x match {
+    case nil => {},
+    case v: i64 => { t = v }
+  }
+  print(t)
+  print(t + 3_000_000_000)
+
+  xs: Array i64 := [3_000_000_000, 4]
+  total := 0
+  for v in xs { total = total + v }
+  print(total)
+
+  last := 0
+  for v in xs {
+    if v > 3 { last = v }
+  }
+  last = last + 5_000_000_000
+  print(last)
+
+  y: ?i64 := nil
+  picked := 0
+  y match {
+    case v: i64 => { kept := v; picked = kept },
+    case nil => { picked = 7_i64 }
+  }
+  print(picked + 3_000_000_000)
+}

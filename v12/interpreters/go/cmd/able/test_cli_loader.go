@@ -130,30 +130,38 @@ func resolveTestTypecheckMode() testTypecheckMode {
 	return testTypecheckWarn
 }
 
-func typecheckTestModules(modules []*driver.Module, mode testTypecheckMode) (bool, int) {
+// testProgramCheck is a checked test program; its results type contextual
+// literals and bindings during evaluation, as for `able run`.
+type testProgramCheck struct {
+	program *driver.Program
+	result  interpreter.ProgramCheckResult
+}
+
+func typecheckTestModules(modules []*driver.Module, mode testTypecheckMode) (*testProgramCheck, bool, int) {
 	if mode == testTypecheckOff {
-		return true, 0
+		return nil, true, 0
 	}
 	if len(modules) == 0 {
-		return true, 0
+		return nil, true, 0
 	}
 	program := &driver.Program{Entry: modules[0], Modules: modules}
 	result, err := interpreter.TypecheckProgram(program)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "typecheck error: %v\n", err)
-		return false, 2
+		return nil, false, 2
 	}
+	checked := &testProgramCheck{program: program, result: result}
 	diagnostics := filterDiagnostics(result.Diagnostics)
 	if len(diagnostics) == 0 {
-		return true, 0
+		return checked, true, 0
 	}
 	emitDiagnostics(diagnostics)
 	printPackageSummaries(os.Stderr, result.Packages)
 	if mode == testTypecheckStrict {
-		return false, 2
+		return nil, false, 2
 	}
 	fmt.Fprintln(os.Stderr, "typechecker: proceeding despite diagnostics because ABLE_TYPECHECK_FIXTURES=warn")
-	return true, 0
+	return checked, true, 0
 }
 
 func filterDiagnostics(diags []interpreter.ModuleDiagnostic) []interpreter.ModuleDiagnostic {
