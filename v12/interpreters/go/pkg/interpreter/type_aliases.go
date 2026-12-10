@@ -186,6 +186,12 @@ func expandTypeAliases(
 	}
 }
 
+// typeAliasCacheLimit bounds the pointer-keyed alias caches. Runtime type
+// checks build fresh type expressions (a union member applied to a value's
+// type arguments), so an unbounded cache retained every one of them and a
+// long loop grew without limit; past the limit the cache starts over.
+const typeAliasCacheLimit = 4096
+
 func (i *Interpreter) expandTypeAliasesCached(expr ast.TypeExpression) ast.TypeExpression {
 	if i == nil || expr == nil || len(i.typeAliases) == 0 {
 		return expr
@@ -198,7 +204,7 @@ func (i *Interpreter) expandTypeAliasesCached(expr ast.TypeExpression) ast.TypeE
 			return cached
 		}
 		expanded := expandTypeAliases(expr, i.typeAliases, nil)
-		if i.typeAliasExpansionCache == nil {
+		if i.typeAliasExpansionCache == nil || len(i.typeAliasExpansionCache) >= typeAliasCacheLimit {
 			i.typeAliasExpansionCache = make(map[ast.TypeExpression]ast.TypeExpression)
 		}
 		i.typeAliasExpansionCache[expr] = expanded
@@ -213,7 +219,7 @@ func (i *Interpreter) expandTypeAliasesCached(expr ast.TypeExpression) ast.TypeE
 
 	expanded := expandTypeAliases(expr, i.typeAliases, nil)
 	i.typeAliasCacheMu.Lock()
-	if i.typeAliasExpansionCache == nil {
+	if i.typeAliasExpansionCache == nil || len(i.typeAliasExpansionCache) >= typeAliasCacheLimit {
 		i.typeAliasExpansionCache = make(map[ast.TypeExpression]ast.TypeExpression)
 	}
 	if cached, ok := i.typeAliasExpansionCache[expr]; ok {
@@ -234,7 +240,7 @@ func (i *Interpreter) typeExpressionReferencesAliasCached(expr ast.TypeExpressio
 			return cached
 		}
 		referenced := typeExpressionReferencesAlias(expr, i.typeAliases)
-		if i.typeAliasReferenceCache == nil {
+		if i.typeAliasReferenceCache == nil || len(i.typeAliasReferenceCache) >= typeAliasCacheLimit {
 			i.typeAliasReferenceCache = make(map[ast.TypeExpression]bool)
 		}
 		i.typeAliasReferenceCache[expr] = referenced
@@ -249,7 +255,7 @@ func (i *Interpreter) typeExpressionReferencesAliasCached(expr ast.TypeExpressio
 
 	referenced := typeExpressionReferencesAlias(expr, i.typeAliases)
 	i.typeAliasCacheMu.Lock()
-	if i.typeAliasReferenceCache == nil {
+	if i.typeAliasReferenceCache == nil || len(i.typeAliasReferenceCache) >= typeAliasCacheLimit {
 		i.typeAliasReferenceCache = make(map[ast.TypeExpression]bool)
 	}
 	if cached, ok := i.typeAliasReferenceCache[expr]; ok {
