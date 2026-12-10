@@ -1,0 +1,7 @@
+{
+  "description": "u64 extern parameters and results map to java.math.BigInteger on the JVM and uint64 in Go",
+  "expect": {
+    "stdout": ["18446744073709551615", "9223372036854775807", "5"],
+    "exit": 0
+  }
+}
