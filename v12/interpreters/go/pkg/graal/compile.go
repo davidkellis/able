@@ -173,6 +173,7 @@ type gen struct {
 	returnedBindings       map[string]valType
 	localVersions          *localVersionState
 	sharedLocals           *sharedLocalState
+	writeProbe             *writeProbe // shared_scoped_write.go
 	mapLiterals            map[*ast.MapLiteral]*mapLiteralPlan
 	receiverContexts       map[*ast.MemberAccessExpression]valType
 	matchContexts          map[*ast.MatchClause]valType

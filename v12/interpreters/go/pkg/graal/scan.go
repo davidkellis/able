@@ -39,6 +39,9 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 	}()
 	switch n := stmt.(type) {
 	case *ast.AssignmentExpression:
+		if g.captureProbedWrite(n) {
+			return errWriteProbed
+		}
 		if lambda, ok := localFunctionDeclaration(n); ok {
 			return g.scanLocalFunction(lambda)
 		}

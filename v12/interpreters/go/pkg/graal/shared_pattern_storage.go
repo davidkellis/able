@@ -33,7 +33,13 @@ func (s *sharedLocalState) notePatternDeclaration(expr *ast.AssignmentExpression
 func (p *sharedStorageInference) writeType(write sharedStorageWrite) (valType, error) {
 	decl := write.assignment
 	if _, plain := decl.Left.(*ast.Identifier); plain {
-		return p.expression(decl.Right)
+		typ, err := p.expression(decl.Right)
+		if err != nil && p.owner.sharedLocals != nil {
+			if scoped, ok := p.scopedWriteType(write); ok {
+				return scoped, nil
+			}
+		}
+		return typ, err
 	}
 	probe, err := p.frame(decl.Right)
 	if err != nil {
