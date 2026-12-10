@@ -1,0 +1,22 @@
+{
+  "description": "stdlib text helpers: Unicode trimming and simple case mapping, char-indexed search, splitting variants, char classification, radix and printf-style number formatting, float and radix parsing, float classification and numeric bounds",
+  "expect": {
+    "stdout": [
+      "[Grüße, Welt!] [\u00a0 Grüße, Welt!]",
+      "GRÜßE, WELT! àb",
+      "0 4 2 true",
+      "007|ab..|abab|xé",
+      "<k><v=w>",
+      "<a><b><c>",
+      "<l1><l2>",
+      "<a><b><>",
+      "true true ß true 15",
+      "ff -1010 0x00ff [42  ]",
+      "2 0.12 1.23e+03 0.000123 -0003.14",
+      "-150.000 error value out of range for f64: \"1e999\" error invalid f64 literal: \"1,5\"",
+      "-255 u8 overflow",
+      "true false 9223372036854775807 255"
+    ],
+    "exit": 0
+  }
+}

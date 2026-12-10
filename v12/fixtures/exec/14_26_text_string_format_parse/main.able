@@ -1,0 +1,38 @@
+package exec_14_26_text_string_format_parse
+
+import able.text.string.*
+import able.text.format.*
+import able.numbers.parse.{parse_f64, parse_i64_radix, parse_u8, NumberParseError}
+import able.numbers.float.*
+import able.numbers.bounds.*
+
+fn show(parts: Array String) -> String {
+  out := ""
+  for part in parts { out = `${out}<${part}>` }
+  out
+}
+
+fn parsed(value: NumberParseError | f64) -> String {
+  value match {
+    case err: NumberParseError => `error ${err.message()}`,
+    case number: f64 => number.format_fixed(3)
+  }
+}
+
+fn main() {
+  text := "\u{00A0} Grüße, Welt!\t\n"
+  print(`[${text.trim()}] [${text.trim_end()}]`)
+  print(`${text.trim().to_upper()} ${"ÀB".to_lower()}`)
+  print(`${"a-b-a".index_of("a")!!} ${"a-b-a".last_index_of("a")!!} ${"héllo".index_of("l")!!} ${"x".index_of("y") == nil}`)
+  print(`${"7".pad_start(3, '0')}|${"ab".pad_end(4, '.')}|${"ab".repeat(2)}|${"e\u{301}x".reverse()}`)
+  print(show("k=v=w".split_limit("=", 2)))
+  print(show(" a  b\tc ".split_whitespace()))
+  print(show("l1\r\nl2\n".lines()))
+  print(show("a1b2".split_by({ c => c.is_ascii_digit() })))
+  print(`${'٣'.is_digit()} ${'Ω'.is_upper()} ${'ß'.to_upper()} ${'\u{2003}'.is_whitespace()} ${'f'.to_digit(16)!!}`)
+  print(`${255.to_string_radix(16)} ${(-10_i64).to_string_radix(2)} ${255.format("%#06x")} ${42.format("[%-4d]")}`)
+  print(`${2.5.format_fixed(0)} ${0.125.format_fixed(2)} ${1234.5.format_exponent(2)} ${0.000123456.to_string_precision(3)} ${(-3.14159).format("%+08.2f")}`)
+  print(`${parsed(parse_f64("-1.5e2"))} ${parsed(parse_f64("1e999"))} ${parsed(parse_f64("1,5"))}`)
+  print(`${parse_i64_radix("-ff", 16)!!} ${parse_u8("300") match { case _: NumberParseError => "u8 overflow", case _ => "?" }}`)
+  print(`${parse_f64("nan")!!.is_nan()} ${f64.infinity().is_finite()} ${i64.max_value()} ${u8.max_value()}`)
+}
