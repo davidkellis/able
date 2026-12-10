@@ -755,6 +755,18 @@ Phases:
   on one blocking-wait design in the Go runtime; Go placeholder boundaries per
   §7.6.3 (fixture 07_06_placeholder_call_boundaries). Gate: Graal 678/0/9 skip,
   Go fixtures and parity 691, typechecker 913, JVM stdlib 97/97.
+- Done 2026-12-10 (able 2c851eca, stdlib 64e2863): `able test <dir>` loads
+  every stdlib test file (a smoke test wiped the registry; 291 of the tests ran
+  and the run still exited 0) and fails when a file drops earlier tests;
+  generic interface returns upcast in the callee's package (§10.3.4);
+  tree-walker type-expression leak. Stdlib 479 ok per Go mode.
+- Done 2026-12-10 (able e5eb713a, stdlib 21968ee): JVM host paths: line
+  reading ~4x Go (was 14x), directory walk 1.6x, buffered write 1.35x, trim
+  2.6x, TCP echo 0.49x Go throughput; interpolation via StringConcatFactory.
+- Pending gate (branch gate-p7 + stdlib gate-stdlib6, 2026-12-10): JVM
+  sync/regex/random performance, collection operations and cost docs,
+  parser/checker/Go runtime fixes, JVM language gaps wave 3. See the
+  handoff in /var/tmp/able-work/claude/HANDOFF.md.
 - Complete remaining callable/value contexts and full Value interchange, plus
   repeated-eval compilation reuse. Imported function retention is now covered.
   Preserve Value, return-contract,
