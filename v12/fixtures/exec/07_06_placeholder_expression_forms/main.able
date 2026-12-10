@@ -1,0 +1,42 @@
+package exec_07_06_placeholder_expression_forms
+
+## Semantics: a placeholder makes the smallest enclosing expression that
+## expects a function into a lambda (spec 7.6.3). Comparisons, string
+## concatenation, member calls on `@`, array and struct literals, calls of
+## void functions and logical operators all build lambdas; a placeholder in a
+## callee position stays inside the callee.
+
+import able.text.string.*
+
+struct P { x: i32, y: i32 }
+
+fn show(x: i32) -> void { print(`show ${x}`) }
+
+fn main() -> void {
+  is3 := @ == 3
+  print(is3(3))
+  print(is3(4))
+  neg := -@
+  print(neg(3))
+  dbl := @ * 2
+  print(dbl(4))
+  bang := @ + "!"
+  print(bang("a"))
+  greet := "hi " + @
+  print(greet("bo"))
+  size := @.len_bytes()
+  print(size("abc"))
+  pair := [@, 1]
+  print(pair(5).len())
+  mk := P { x: @, y: 2 }
+  print(mk(5).x + mk(5).y)
+  shown := show(@)
+  shown(3)
+  between := @ > 2 && @ < 5
+  print(between(3))
+  print(between(7))
+  xs := [1, 2, 3, 4]
+  n := 0
+  for x in xs { if (@ > 2)(x) { n = n + 1 } }
+  print(n)
+}

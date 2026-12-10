@@ -288,6 +288,7 @@
   {"id": "exec/07_06_implicit_first_parameter","spec_sections": ["7.6.1","7.6.2","7.2.3","5.3"],"status": "seeded","focus": "Implicit first parameter identity across functions, lambdas, methods, bound values and field mutation"},
   {"id": "exec/07_06_implicit_parameter_rebinding","spec_sections": ["5.3.1","7.6.1"],"status": "seeded","focus": "Implicit member reads and writes follow the current lexical first-parameter storage"},
   {"id": "exec/07_06_pipe_first_parameter","spec_sections": ["6.2","7.6.1"],"status": "seeded","focus": "Pipes preserve lexical first-parameter receivers and pass subjects to bound methods and callable fields"},
+  {"id": "exec/07_06_placeholder_expression_forms","status": "seeded","spec_sections": ["7.6.3"],"focus": "placeholder lambdas built from comparisons, concatenation, member calls, literals, void calls and logic; callee placeholders stay in the callee"},
   {"id": "exec/07_06_shorthand_member_placeholder_lambdas","status": "seeded","spec_sections": ["7.6"],"focus": "implicit member shorthand and placeholder lambdas within nested callables"},
   {"id": "exec/07_07_bytecode_implicit_iterator","status": "seeded","spec_sections": ["6.7","7.6.1"],"focus": "bytecode-friendly implicit members and iterator literals"},
   {"id": "exec/07_07_forwarded_callable_values","status": "seeded","spec_sections": ["6.3.4","6.10","7.4.4","9.4","11.2.3"],"focus": "Call operator protocol identity and callback input inference through native callable values, safe and explicitly handled fields"},
