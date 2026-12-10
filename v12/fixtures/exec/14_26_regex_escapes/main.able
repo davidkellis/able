@@ -1,0 +1,45 @@
+package exec_14_26_regex_escapes
+
+## Semantics (spec 14.2, RE2-style syntax): \d \w \s are ASCII classes and
+## \D \W \S their complements, inside and outside brackets; \b \B are ASCII
+## word-boundary assertions; \A \z are absolute anchors; escaped punctuation
+## is literal. Backreferences are UnsupportedFeature (14.2.3) and unknown
+## escapes are InvalidPattern.
+
+import able.text.regex.{Regex, Match, RegexUnsupportedFeature, RegexInvalidPattern, RegexOptions}
+
+fn show(pattern: String, haystack: String, options: RegexOptions) -> void {
+  Regex.compile_with_options(pattern, options) match {
+    case regex: Regex => regex.match(haystack) match {
+      case nil => print(`${pattern} none`),
+      case found: Match => print(`${pattern} ${found.matched} ${found.span.start}-${found.span.end}`)
+    },
+    case _: RegexUnsupportedFeature => print(`${pattern} unsupported`),
+    case _: RegexInvalidPattern => print(`${pattern} invalid`),
+    case err: Error => print(`${pattern} error ${err.message()}`)
+  }
+}
+
+fn main() -> void {
+  plain := RegexOptions.default()
+  lines := RegexOptions.default()
+  lines.multiline = true
+  show("\\d+", "ab12c", plain)
+  show("\\D+", "12ab3", plain)
+  show("\\w+", "  foo_9!", plain)
+  show("\\W+", "ab, cd", plain)
+  show("\\s\\S", "a b", plain)
+  show("[\\d_]+", "xx1_2y", plain)
+  show("[^\\d]+", "12ab3", plain)
+  show("[^\\W]+", "!!ab9?", plain)
+  show("\\bab\\b", "cab ab", plain)
+  show("\\Bb\\B", "b abc", plain)
+  show("\\Ab", "a\nb", lines)
+  show("b\\z", "a\nb", lines)
+  show("\\x41\\x{42}", "zAB", plain)
+  show("\\.\\*", "a.*b", plain)
+  show("(a)\\1", "aa", plain)
+  show("\\p{L}", "a", plain)
+  show("\\e", "e", plain)
+  show("[\\b]", "a", plain)
+}
