@@ -10,7 +10,6 @@ fn rank<T>(value:T)->String {"generic"}
 fn rank(value:i32)->String {"concrete"}
 fn shape<T>(value:T)->String {"any"}
 fn shape<T>(value:Box T)->String {"box"}
-fn constrained<T>(value:T)->String {"any"}
 fn constrained<T:Mark>(value:T)->String {value.mark()}
 fn arity(value:i32)->i32 {value}
 fn arity(value:i32,other:i32)->i32 {value+other}

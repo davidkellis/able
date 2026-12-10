@@ -30,7 +30,7 @@ fn main() -> void {
       cause = err.cause()
       cause_msg := cause match {
         case nil => "nil",
-        case _ => cause.message(),
+        case c: Error => c.message(),
       }
       `msg ${msg} cause ${cause_msg}`
     },
@@ -44,7 +44,7 @@ fn main() -> void {
       cause = err.cause()
       cause_msg := cause match {
         case nil => "nil",
-        case _ => cause.message(),
+        case c: Error => c.message(),
       }
       `msg ${msg} cause ${cause_msg}`
     },

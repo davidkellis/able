@@ -1,0 +1,8 @@
+{
+  "description": "a call that two overloads match equally well is a compile-time ambiguity",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_07_overload_ambiguity_diag/main.able:11:3 typechecker: ambiguous overload for collide"
+    ]
+  }
+}

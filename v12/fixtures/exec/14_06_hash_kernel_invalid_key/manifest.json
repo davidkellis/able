@@ -1,9 +1,9 @@
 {
-  "description": "non-hashable keys produce a rescuable language Error",
+  "description": "a HashMap key type without Hash and Eq is a compile-time error",
   "expect": {
-    "stdout": [
-      "HashMap key type f64 does not implement Hash.hash"
-    ],
-    "exit": 0
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/14_06_hash_kernel_invalid_key/main.able:3:14 typechecker: struct HashMap constraint on K is not satisfied: f64 does not implement Hash",
+      "typechecker: v12/fixtures/exec/14_06_hash_kernel_invalid_key/main.able:3:14 typechecker: struct HashMap constraint on K is not satisfied: f64 does not implement Eq"
+    ]
   }
 }

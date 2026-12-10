@@ -1,5 +1,5 @@
 {
-  "description": "runtime overload resolution picks best matches, nullable tail omission, and ambiguity errors",
+  "description": "overload resolution picks best matches and nullable tail omission",
   "expect": {
     "stdout": [
       "int 7",
@@ -8,9 +8,6 @@
       "note 4 <nil>",
       "note 4 hi"
     ],
-    "stderr": [
-      "runtime: v12/fixtures/exec/07_07_overload_resolution_runtime/main.able:33:3 Ambiguous overload for collide"
-    ],
-    "exit": 1
+    "exit": 0
   }
 }

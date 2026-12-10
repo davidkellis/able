@@ -1,0 +1,12 @@
+package exec_07_07_overload_ambiguity_diag
+
+## A call two overloads match equally well is ambiguous (spec 7.7).
+type TextOrNum = String | i32
+type TextOrFlag = String | bool
+
+fn collide(value: TextOrNum) -> String { "num" }
+fn collide(value: TextOrFlag) -> String { "flag" }
+
+fn main() -> void {
+  collide("boom")
+}
