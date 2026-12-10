@@ -1,0 +1,22 @@
+## A source of values, and a listing whose default method forwards the
+## Stepper its implementation returns. This package sees no implementation
+## of Stepper.
+
+interface Stepper T for Self {
+  fn step(self: Self) -> ?T
+}
+
+interface Listing T for Self {
+  fn entries(self: Self) -> Stepper T;
+
+  fn view(self: Self) -> Stepper T { self.entries() }
+}
+
+fn count<T>(source: Stepper T) -> i32 {
+  n := 0
+  loop {
+    if source.step() == nil { break }
+    n = n + 1
+  }
+  n
+}

@@ -1,0 +1,13 @@
+## An ordering that only cursor imports.
+
+interface Ranked for Self {
+  fn rank(self: Self) -> i32
+}
+
+impl Ranked for i32 {
+  fn rank(self: Self) -> i32 { self }
+}
+
+impl Ranked for String {
+  fn rank(self: Self) -> i32 { 0 }
+}

@@ -151,6 +151,10 @@ func (i *Interpreter) installRuntimeInferenceFacts(facts bytecodeInferenceFacts)
 	i.bytecodeInferenceFactsMu.Lock()
 	i.runtimeInferenceFacts = copied
 	i.bytecodeInferenceFactsMu.Unlock()
+	i.staticTypeHints.Range(func(node, _ any) bool {
+		i.staticTypeHints.Delete(node)
+		return true
+	})
 }
 
 func (i *Interpreter) runtimeInferenceFactsSnapshot() bytecodeInferenceFacts {

@@ -108,7 +108,10 @@ func (i *Interpreter) coerceCallableReturnValue(fn *runtime.FunctionValue, retur
 	if returnType == nil {
 		return value, nil
 	}
-	if i.functionReturnTypeUsesGenerics(fn, returnType) {
+	if usesGenerics, head := i.functionReturnTypeUsesGenerics(fn, returnType); usesGenerics {
+		if head != "" {
+			return i.upcastGenericInterfaceReturn(head, value, env), nil
+		}
 		return value, nil
 	}
 	if i.isDynamicFunction(fn) {

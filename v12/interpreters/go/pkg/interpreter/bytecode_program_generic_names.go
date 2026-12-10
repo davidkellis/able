@@ -84,6 +84,7 @@ func setBytecodeProgramReturnTypeMetadata(fn *runtime.FunctionValue, program *by
 	program.returnSimpleCheck = bytecodeSimpleTypeCheckForName(program.returnSimpleType)
 	program.returnNullableSimple = cachedNullableSimpleTypeName(returnType)
 	program.returnTypeUsesGenerics = typeExpressionUsesGenerics(returnType, program.returnGenericNames)
+	program.returnGenericHead = genericReturnHeadName(returnType, program.returnGenericNames)
 	program.returnTypeMetadataCached = true
 }
 

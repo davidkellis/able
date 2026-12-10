@@ -8,7 +8,28 @@ import (
 	"able/interpreter-go/pkg/typechecker"
 )
 
+// staticTypeHint memoizes the type expression built from one node's checked
+// fact. Alias and canonicalization caches key on expression identity, so
+// building a fresh expression on every evaluation of an assignment grows
+// them without bound over a long run.
+type staticTypeHint struct{ expr ast.TypeExpression }
+
+func (i *Interpreter) cachedStaticTypeHint(node ast.Node, build func() ast.TypeExpression) ast.TypeExpression {
+	if cached, ok := i.staticTypeHints.Load(node); ok {
+		return cached.(staticTypeHint).expr
+	}
+	actual, _ := i.staticTypeHints.LoadOrStore(node, staticTypeHint{expr: build()})
+	return actual.(staticTypeHint).expr
+}
+
 func (i *Interpreter) checkedArrayUnionElementType(node *ast.ArrayLiteral) ast.TypeExpression {
+	if node == nil {
+		return nil
+	}
+	return i.cachedStaticTypeHint(node, func() ast.TypeExpression { return i.buildCheckedArrayUnionElementType(node) })
+}
+
+func (i *Interpreter) buildCheckedArrayUnionElementType(node *ast.ArrayLiteral) ast.TypeExpression {
 	array, ok := i.runtimeInferenceFactsSnapshot()[node].(typechecker.ArrayType)
 	if !ok {
 		return nil
@@ -35,6 +56,10 @@ func (i *Interpreter) staticAssignmentDestinationType(target ast.AssignmentTarge
 	default:
 		return nil
 	}
+	return i.cachedStaticTypeHint(node, func() ast.TypeExpression { return i.buildStaticAssignmentDestinationType(target, node) })
+}
+
+func (i *Interpreter) buildStaticAssignmentDestinationType(target ast.AssignmentTarget, node ast.Node) ast.TypeExpression {
 	typ := i.runtimeInferenceFactsSnapshot()[node]
 	if _, indexed := target.(*ast.IndexExpression); indexed {
 		if result, ok := typ.(typechecker.AppliedType); ok && len(result.Arguments) == 1 {

@@ -78,6 +78,9 @@ func (vm *bytecodeVM) coerceProgramReturnValue(program *bytecodeProgram, instr *
 		return runtime.VoidValue{}, nil
 	}
 	if layout.returnTypeUsesGenerics && len(genericNames) != 0 {
+		if layout.returnGenericHead != "" {
+			return vm.interp.upcastGenericInterfaceReturn(layout.returnGenericHead, val, vm.env), nil
+		}
 		return val, nil
 	}
 	noCoercion := false
@@ -219,7 +222,7 @@ func bytecodeCanSkipInlineReturnCoercion(program *bytecodeProgram, genericNames 
 	if layout.returnType == nil {
 		return true
 	}
-	return layout.returnTypeUsesGenerics && len(genericNames) != 0
+	return layout.returnTypeUsesGenerics && layout.returnGenericHead == "" && len(genericNames) != 0
 }
 
 func (vm *bytecodeVM) coerceNullableSimpleProgramReturn(simpleName string, val runtime.Value) (runtime.Value, bool, error) {

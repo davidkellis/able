@@ -118,7 +118,7 @@ func TestFunctionRuntimeGenericBindingPlanCachesCallableSignatureFacts(t *testin
 	if interp.functionParamUsesGenerics(fn, 2, ast.Ty("i32")) {
 		t.Fatalf("did not expect helper to mark concrete parameter as generic")
 	}
-	if !interp.functionReturnTypeUsesGenerics(fn, ast.Ty("T")) {
+	if usesGenerics, head := interp.functionReturnTypeUsesGenerics(fn, ast.Ty("T")); !usesGenerics || head != "" {
 		t.Fatalf("expected helper to reuse cached generic return-type usage")
 	}
 	if got := len(interp.functionRuntimeGenericBindingPlanCache); got != 1 {

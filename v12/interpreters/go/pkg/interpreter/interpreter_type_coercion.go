@@ -107,6 +107,9 @@ func (i *Interpreter) coerceValueToTypeForPackage(typeExpr ast.TypeExpression, v
 				if info, ok := parseTypeExpression(typeExpr); ok && len(info.typeArgs) > 0 {
 					ifaceArgs = info.typeArgs
 				}
+				if i.retainedInterfaceView(value, name) {
+					return value, nil
+				}
 				return i.coerceToInterfaceValueForPackage(name, value, ifaceArgs, packageName)
 			}
 		}
@@ -124,6 +127,9 @@ func (i *Interpreter) coerceValueToTypeForPackage(typeExpr ast.TypeExpression, v
 				}
 			}
 			if _, ok := i.interfaces[name]; ok {
+				if i.retainedInterfaceView(value, name) {
+					return value, nil
+				}
 				return i.coerceToInterfaceValueForPackage(name, value, info.typeArgs, packageName)
 			}
 		}
