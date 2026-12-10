@@ -4,8 +4,6 @@ import java.math.BigInteger;
 import java.util.Random;
 
 public final class WideEuclidOracle {
-    private static final BigInteger MIN=BigInteger.ONE.shiftLeft(127).negate();
-    private static final BigInteger MAX=BigInteger.ONE.shiftLeft(127).subtract(BigInteger.ONE);
     private static int checks;
     private static BigInteger integer(WideInteger value,boolean unsigned) {
         byte[] bytes=new byte[16];
@@ -15,33 +13,24 @@ public final class WideEuclidOracle {
         }
         return unsigned ? new BigInteger(1,bytes) : new BigInteger(bytes);
     }
-    private static BigInteger expected(BigInteger x,BigInteger y,boolean unsigned) {
+    // A Euclidean remainder always fits (spec 6.3.2), so the recurrence never
+    // overflows: MIN % -1 is 0 even though MIN // -1 would not fit.
+    private static BigInteger expected(BigInteger x,BigInteger y) {
         while(y.signum()!=0) {
-            BigInteger quotient=x.divide(y);
-            if(!unsigned && (quotient.compareTo(MIN)<0 || quotient.compareTo(MAX)>0)) throw new ArithmeticException();
             BigInteger remainder=x.mod(y.abs());
             x=y;y=remainder;
         }
         return x;
     }
     private static void check(WideInteger a,WideInteger b,boolean unsigned) throws Exception {
-        BigInteger want=null;boolean overflow=false;
-        try {want=expected(integer(a,unsigned),integer(b,unsigned),unsigned);}
-        catch(ArithmeticException failure) {overflow=true;}
+        BigInteger want=expected(integer(a,unsigned),integer(b,unsigned));
         try {
             WideInteger result=unsigned ? Program.euclid_u(a,b) : Program.euclid_s(a,b);
-            if(overflow || !integer(result,unsigned).equals(want)) throw new AssertionError("result "+integer(a,unsigned)+" / "+integer(b,unsigned));
+            if(!integer(result,unsigned).equals(want)) throw new AssertionError("result "+integer(a,unsigned)+" / "+integer(b,unsigned));
             WideInteger y=unsigned ? Program.final_y_u(a,b) : Program.final_y_s(a,b);
             if(integer(y,unsigned).signum()!=0) throw new AssertionError("y writeback");
-        } catch(AssertionError failure) {throw failure;}
-        catch(RuntimeException failure) {
-            if(!overflow) throw new AssertionError("unexpected failure for "+integer(a,unsigned)+" / "+integer(b,unsigned),failure);
-            if(failure instanceof ArithmeticException) {
-                if(!"integer overflow".equals(failure.getMessage())) throw failure;
-                checks++;return;
-            }
-            Object error=failure.getClass().getField("value").get(failure);
-            if(!overflow || !error.getClass().getSimpleName().equals("OverflowError")) throw new AssertionError("unexpected failure",failure);
+        } catch(RuntimeException failure) {
+            throw new AssertionError("unexpected failure for "+integer(a,unsigned)+" / "+integer(b,unsigned),failure);
         }
         checks++;
     }

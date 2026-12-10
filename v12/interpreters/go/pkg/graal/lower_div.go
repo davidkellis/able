@@ -30,7 +30,54 @@ func (g *gen) zeroEuclid() {
 	}
 }
 
+// emitEuclidRem leaves the Euclidean remainder of the two longs on the stack.
+// JVM lrem gives MIN % -1 == 0, and 0 <= r < |b| fits every operand type, so
+// only a zero divisor raises: `%` never checks the quotient (spec 6.3.2).
+func (g *gen) emitEuclidRem() {
+	left, right, _, _ := g.euclidTemps()
+	g.a.lstore(right)
+	g.a.lstore(left)
+	prefix := append([]vinfo(nil), g.a.stack...)
+	result := append(append([]vinfo(nil), prefix...), vinfo{kind: vtLong})
+	badZero := g.fresh("rem0")
+	negDiv := g.fresh("remneg")
+	done := g.fresh("remdone")
+
+	g.a.lload(right)
+	g.a.lconst(0)
+	g.a.lcmp()
+	g.a.ifBranch(0x99, badZero)
+	g.a.lload(left)
+	g.a.lload(right)
+	g.a.lrem()
+	g.a.dup2()
+	g.a.lconst(0)
+	g.a.lcmp()
+	g.a.ifBranch(0x9c, done)
+	g.a.lload(right)
+	g.a.lconst(0)
+	g.a.lcmp()
+	g.a.ifBranch(0x9b, negDiv)
+	g.a.lload(right)
+	g.a.ladd()
+	g.a.gotoLabel(done)
+	g.a.setStack(result)
+	g.a.label(negDiv)
+	g.a.lload(right)
+	g.a.lsub()
+	g.a.gotoLabel(done)
+	g.a.setStack(prefix)
+	g.a.label(badZero)
+	g.raiseEmpty("DivisionByZeroError")
+	g.a.setStack(result)
+	g.a.label(done)
+}
+
 func (g *gen) emitEuclid(mode int, types ...valType) {
+	if mode == euclidRem {
+		g.emitEuclidRem()
+		return
+	}
 	left, right, quot, rem := g.euclidTemps()
 	g.a.lstore(right)
 	g.a.lstore(left)
@@ -110,8 +157,6 @@ func (g *gen) emitEuclid(mode int, types ...valType) {
 		g.a.popLong()
 	}
 	switch mode {
-	case euclidRem:
-		g.a.lload(rem)
 	case euclidPair:
 		g.emitDivMod(quot, rem)
 	default:

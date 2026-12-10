@@ -13,7 +13,7 @@ fn main(){
  do {print(1_i64%0_i64)} rescue {case _:Error=>print("zero")}
  do {print(-9223372036854775808_i64%-1_i64)} rescue {case _:Error=>print("overflow")}
 }`
-	want := "operand\n3\n0\n1\n9223372036854775807\noperand\n0\nzero\noverflow\n"
+	want := "operand\n3\n0\n1\n9223372036854775807\noperand\n0\nzero\n0\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "power_two_remainder.able", source)); got != want {
 		t.Fatalf("constant remainder: %q, want %q", got, want)
 	}

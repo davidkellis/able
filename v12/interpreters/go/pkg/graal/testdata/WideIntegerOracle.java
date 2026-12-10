@@ -68,6 +68,8 @@ public final class WideIntegerOracle {
             catch (KernelFailure failure) { if (!failure.type.equals("DivisionByZeroError")) throw failure; }
             try { WideDivision.quotient(a,b,unsigned); throw new AssertionError("quotient zero divisor accepted"); }
             catch (KernelFailure failure) { if (!failure.type.equals("DivisionByZeroError")) throw failure; }
+            try { WideDivision.remainder(a,b,unsigned); throw new AssertionError("remainder zero divisor accepted"); }
+            catch (KernelFailure failure) { if (!failure.type.equals("DivisionByZeroError")) throw failure; }
         } else {
             BigInteger[] pair = x.divideAndRemainder(y);
             if (pair[1].signum()<0) {pair[0]=pair[0].subtract(BigInteger.valueOf(y.signum()));pair[1]=pair[1].add(y.abs());}
@@ -83,6 +85,8 @@ public final class WideIntegerOracle {
                 if (!representable) throw new AssertionError("quotient missed overflow");
                 equal("quotient-only",got,pair[0],unsigned);
             } catch (ArithmeticException overflow) { if (representable) throw new AssertionError("quotient false overflow",overflow); }
+            // A Euclidean remainder always fits, even when the quotient does not.
+            equal("remainder-only",WideDivision.remainder(a,b,unsigned),pair[1],unsigned);
 
         }
     }

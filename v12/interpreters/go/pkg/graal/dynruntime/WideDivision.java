@@ -14,7 +14,17 @@ public final class WideDivision {
             return new WideInteger(0, dividend.low / divisor.low);
         return divide(dividend, divisor, unsigned).quotient;
     }
+    /** The Euclidean remainder always fits, so MIN % -1 is 0 rather than overflow. */
+    public static WideInteger remainder(WideInteger dividend, WideInteger divisor, boolean unsigned) {
+        if (WideInteger.zero(divisor)) throw new KernelFailure("DivisionByZeroError", "division by zero");
+        if ((dividend.high | divisor.high) == 0 && (dividend.low | divisor.low) >= 0)
+            return new WideInteger(0, dividend.low % divisor.low);
+        return divide(dividend, divisor, unsigned, false).remainder;
+    }
     public static WideDivision divide(WideInteger dividend, WideInteger divisor, boolean unsigned) {
+        return divide(dividend, divisor, unsigned, true);
+    }
+    private static WideDivision divide(WideInteger dividend, WideInteger divisor, boolean unsigned, boolean quotientChecked) {
         if (WideInteger.zero(divisor)) throw new KernelFailure("DivisionByZeroError", "division by zero");
         // The quotient is representable for every signed/unsigned bit pattern.
         if (divisor.high == 0 && divisor.low == 1)
@@ -38,7 +48,7 @@ public final class WideDivision {
             r = WideInteger.subtract(b, r, true);
         }
         boolean negativeQ = negativeA != negativeB;
-        if (!unsigned && q.high < 0 && !(negativeQ && q.high == Long.MIN_VALUE && q.low == 0))
+        if (quotientChecked && !unsigned && q.high < 0 && !(negativeQ && q.high == Long.MIN_VALUE && q.low == 0))
             throw new ArithmeticException("integer overflow");
         if (negativeQ) q = WideInteger.negateBits(q);
         return new WideDivision(q, r);

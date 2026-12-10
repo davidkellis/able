@@ -12,7 +12,7 @@ import (
 
 func TestWideEuclidLoopSharedFixture(t *testing.T) {
 	runImplementationEntry(t, "../../../../fixtures/exec/06_03_wide_euclidean_loops/main.able",
-		"21\n21\n-3\n1\n1\n-170141183460469231731687303715884105728\n1\n1\n21\n28\n99\n")
+		"21\n21\n-3\n1\n1\n-170141183460469231731687303715884105728\n1\n1\n21\n28\n-1\n")
 }
 
 func TestWideEuclidLoopAgainstIndependentOracle(t *testing.T) {

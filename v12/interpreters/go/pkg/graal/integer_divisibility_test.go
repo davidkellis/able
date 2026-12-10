@@ -81,7 +81,7 @@ print(4_i64 + (if side(21_i64)%7_i64==0 {9_i64} else {2_i64}))
 do { print(1_i64%0_i64==0) } rescue {case _:Error=>print("zero")}
 do { print(-9223372036854775808_i64%-1_i64==0) } rescue {case _:Error=>print("overflow")}
 }`)
-	want.WriteString("operand\ntrue\noperand\nfalse\noperand\noperand\nfalse\nfalse\ntrue\ntrue\noperand\n13\nzero\noverflow\n")
+	want.WriteString("operand\ntrue\noperand\nfalse\noperand\noperand\nfalse\nfalse\ntrue\ntrue\noperand\n13\nzero\ntrue\n")
 	if got := runJar(t, graalJava(t), compileJar(t, "constant_divisibility.able", source.String())); got != want.String() {
 		t.Fatalf("constant divisibility: %q, want %q", got, want.String())
 	}

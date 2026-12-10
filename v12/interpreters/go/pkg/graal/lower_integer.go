@@ -335,7 +335,9 @@ func (g *gen) emitLoadedInteger(op string, typ valType, at ast.Node) (valType, e
 		if mode == euclidPair {
 			return divModType(), nil
 		}
-		g.checkIntegerRange(typ)
+		if mode == euclidQuot {
+			g.checkIntegerRange(typ)
+		}
 	case "^":
 		if typ.unsigned && typ.bits() == 64 {
 			return valType{}, g.fail(at, "unsigned 64-bit exponentiation is not lowered yet")

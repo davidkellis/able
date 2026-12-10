@@ -106,20 +106,13 @@ func (g *gen) emitLoadedWide(op string, typ valType, at ast.Node) (valType, erro
 		if op != "//" && op != "%" && op != "/%" {
 			return valType{}, g.fail(at, "unsupported wide integer operator %s", op)
 		}
-		if op == "//" {
-			g.a.invoke(0xb8, wideDivisionClass, "quotient", "("+wideDesc+wideDesc+"Z)"+wideDesc, false)
+		if op == "//" || op == "%" {
+			name := map[string]string{"//": "quotient", "%": "remainder"}[op]
+			g.a.invoke(0xb8, wideDivisionClass, name, "("+wideDesc+wideDesc+"Z)"+wideDesc, false)
 			return typ, nil
 		}
 		g.a.invoke(0xb8, wideDivisionClass, "divide", "("+wideDesc+wideDesc+"Z)L"+wideDivisionClass+";", false)
-		if op == "/%" {
-			return g.emitTypedDivMod(typ)
-		}
-		field := "quotient"
-		if op == "%" {
-			field = "remainder"
-		}
-		g.a.getfield(wideDivisionClass, field, wideDesc)
-		return typ, nil
+		return g.emitTypedDivMod(typ)
 	})
 }
 
