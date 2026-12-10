@@ -64,7 +64,7 @@ public final class Futures {
 
     public static void runMain(Runnable main) throws Throwable {
         FutureTask<Void> entry = new FutureTask<>(main, null);
-        Thread.startVirtualThread(entry);
+        DeepStacks.virtualThreads().start(entry);
         value(entry);
     }
 

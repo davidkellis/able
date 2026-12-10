@@ -130,7 +130,7 @@ func jarBytes(classes map[string][]byte) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if _, err := mw.Write([]byte("Manifest-Version: 1.0\nMain-Class: able.prog.Program\nEnable-Native-Access: ALL-UNNAMED\n\n")); err != nil {
+	if _, err := mw.Write([]byte("Manifest-Version: 1.0\nMain-Class: able.prog.Program\nEnable-Native-Access: ALL-UNNAMED\nAdd-Opens: java.base/java.lang\nAdd-Exports: java.base/jdk.internal.misc\n\n")); err != nil {
 		return nil, err
 	}
 	// Sorted entries make the JAR reproducible.

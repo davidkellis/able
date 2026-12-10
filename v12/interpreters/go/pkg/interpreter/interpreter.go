@@ -22,7 +22,8 @@ type evalState struct {
 	breakpoints       []string
 	implicitReceivers []implicitReceiverBinding
 	placeholderStack  []placeholderFrame
-	blockFrames       map[*ast.BlockExpression]*blockFrame
+	blockFrames       map[blockFrameKey]*blockFrame
+	blockDepths       map[*ast.BlockExpression]int
 	callStack         []runtimeCallFrame
 	returnTypes       []ast.TypeExpression
 	pendingDiagCtxs   []*runtimeDiagnosticContext
@@ -34,10 +35,18 @@ func newEvalState() *evalState {
 		breakpoints:       make([]string, 0),
 		implicitReceivers: make([]implicitReceiverBinding, 0),
 		placeholderStack:  make([]placeholderFrame, 0),
-		blockFrames:       make(map[*ast.BlockExpression]*blockFrame),
+		blockFrames:       make(map[blockFrameKey]*blockFrame),
 		callStack:         make([]runtimeCallFrame, 0),
 		pendingDiagCtxs:   make([]*runtimeDiagnosticContext, 0),
 	}
+}
+
+// A block re-entered while it is active (recursion inside a task) gets its own
+// frame: depth counts the active evaluations of that block, outermost first,
+// so a resumed task re-enters each level's frame in the same order.
+type blockFrameKey struct {
+	block *ast.BlockExpression
+	depth int
 }
 
 type blockFrame struct {

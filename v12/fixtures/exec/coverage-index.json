@@ -277,6 +277,7 @@
   {"id": "exec/07_03_explicit_return_flow","status": "seeded","spec_sections": ["7.3","11.1"],"focus": "explicit return exits the function from nested blocks and supports void returns"},
   {"id": "exec/07_04_apply_callable_capture","spec_sections": ["7.4.4","7.4.1","10.3.4"],"status": "seeded","focus": "Partial and bound callable capture, typed invocation, and Apply protocol identity"},
   {"id": "exec/07_04_apply_callable_interface","status": "seeded","spec_sections": ["7.4.4"],"focus": "Apply implementors behave as callables, including interface-typed values"},
+  {"id": "exec/07_04_deep_recursion","status": "seeded","spec_sections": ["7.4","12.2"],"focus": "deep recursion in the entrypoint and in spawned tasks"},
   {"id": "exec/07_04_generic_apply","status": "seeded","spec_sections": ["7.4.4","10.3.4","12.2.2"],"focus": "generic Apply inference, captured interface calls and spawn"},
   {"id": "exec/07_04_nullable_arguments","spec_sections": ["7.4.1","9.4","10.3.4"],"status": "seeded","focus": "Shared function declaration/call coverage"},
   {"id": "exec/07_04_trailing_lambda_method_syntax","status": "seeded","spec_sections": ["7.4.1-7.4.3"],"focus": "method call syntax with trailing lambdas matches UFCS and explicit call forms"},

@@ -138,16 +138,28 @@ func (i *Interpreter) evaluateBlockWithTail(block *ast.BlockExpression, env *run
 		return runtime.NilValue{}, fmt.Errorf("async evaluation state missing")
 	}
 	if state.blockFrames == nil {
-		state.blockFrames = make(map[*ast.BlockExpression]*blockFrame)
+		state.blockFrames = make(map[blockFrameKey]*blockFrame)
 	}
-	frame := state.blockFrames[block]
+	if state.blockDepths == nil {
+		state.blockDepths = make(map[*ast.BlockExpression]int)
+	}
+	key := blockFrameKey{block: block, depth: state.blockDepths[block]}
+	state.blockDepths[block] = key.depth + 1
+	defer func() {
+		if key.depth == 0 {
+			delete(state.blockDepths, block)
+		} else {
+			state.blockDepths[block] = key.depth
+		}
+	}()
+	frame := state.blockFrames[key]
 	if frame == nil {
 		frame = &blockFrame{
 			env:    runtime.NewEnvironmentWithValueCapacity(env, scopeCapacity),
 			index:  0,
 			result: runtime.VoidValue{},
 		}
-		state.blockFrames[block] = frame
+		state.blockFrames[key] = frame
 	}
 	scope := frame.env
 	if scope == nil {
@@ -169,13 +181,13 @@ func (i *Interpreter) evaluateBlockWithTail(block *ast.BlockExpression, env *run
 				frame.result = result
 				return nil, err
 			}
-			delete(state.blockFrames, block)
+			delete(state.blockFrames, key)
 			return nil, err
 		}
 		result = val
 		idx++
 	}
-	delete(state.blockFrames, block)
+	delete(state.blockFrames, key)
 	return result, nil
 }
 

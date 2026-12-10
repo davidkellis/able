@@ -39,6 +39,12 @@ public final class Diagnostics {
 
     public static void uncaught(Throwable error, Class<?> program) {
         register(program);
+        if (error instanceof StackOverflowError) {
+            // Spec leaves stack exhaustion open; it ends the program like an
+            // uncaught error, naming the deepest Able call site only.
+            stackOverflow(error);
+            return;
+        }
         String message = message(error);
         if (message == null) {
             error.printStackTrace(System.err);
@@ -60,6 +66,41 @@ public final class Diagnostics {
             }
         }
         if (first) System.err.println("runtime: " + message);
+    }
+
+    private static final java.util.concurrent.atomic.AtomicBoolean overflowed = new java.util.concurrent.atomic.AtomicBoolean();
+
+    /**
+     * Handler of a recursive function's deepest frame. Reporting needs stack,
+     * so a fresh thread reports and halts while this one waits. Should this
+     * call overflow too, the caller frame's handler retries one frame higher.
+     */
+    public static java.lang.Error stackOverflow(StackOverflowError error, Class<?> program) {
+        Thread reporter = new Thread(() -> {
+            if (!overflowed.compareAndSet(false, true)) return;
+            register(program);
+            stackOverflow(error);
+            System.out.flush();
+            System.err.flush();
+            Runtime.getRuntime().halt(1);
+        }, "able-stack-overflow");
+        reporter.start();
+        // Parking would copy this deep virtual thread stack to the heap.
+        for (;;) Thread.onSpinWait();
+    }
+
+    private static void stackOverflow(Throwable error) {
+        String message = "stack overflow: recursion exceeded the " + DeepStacks.stackText() + " stack";
+        for (StackTraceElement frame : error.getStackTrace()) {
+            if (!frame.getClassName().equals("able.prog.Program")) continue;
+            String loader = frame.getClassLoaderName();
+            String[] positions = sources.get(loader == null ? "" : loader);
+            int site = frame.getLineNumber();
+            if (positions == null || site <= 0 || site >= positions.length) continue;
+            System.err.println("runtime: " + positions[site].split("\n")[0] + " " + message);
+            return;
+        }
+        System.err.println("runtime: " + message);
     }
 
     // Exit status chosen by main's result (spec §15.3); 0 means "return normally".
