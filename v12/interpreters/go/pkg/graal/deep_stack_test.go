@@ -12,6 +12,8 @@ import (
 func TestDeepRecursionSharedFixture(t *testing.T) {
 	runImplementationEntry(t, "../../../../fixtures/exec/07_04_deep_recursion/main.able",
 		"20000\n20000\n15001\n200010000\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/07_04_deep_mutual_recursion/main.able",
+		"true\ntrue\n30000\n20000\nfalse\n")
 }
 
 // The entrypoint and spawned tasks run on 1 GiB stacks: a million simple
@@ -44,6 +46,35 @@ func TestStackOverflowEndsProgramWithDiagnostic(t *testing.T) {
 		}
 		if strings.Contains(got, "java.") {
 			t.Fatalf("java trace in %q", got)
+		}
+	}
+}
+
+// Mutual recursion (f calls g calls f), through functions, methods or a
+// callback, ends with the diagnostic at once rather than after unwinding
+// every frame.
+func TestMutualRecursionOverflowEndsWithDiagnostic(t *testing.T) {
+	for _, call := range []string{`ping(0)`, `Walker { step: 1 }.down(0)`, `countdown(0)`} {
+		source := `fn ping(n: i64) -> i64 { 1 + pong(n + 1) }
+fn pong(n: i64) -> i64 { 1 + ping(n + 1) }
+struct Walker { step: i64 }
+methods Walker {
+  fn #down(n: i64) -> i64 { #across(n + 1) + #step }
+  fn #across(n: i64) -> i64 { #down(n + 1) + 1 }
+}
+fn twice(f: i64 -> i64, n: i64) -> i64 { f(n) }
+fn countdown(n: i64) -> i64 { 1 + twice(countdown, n + 1) }
+fn main() {
+  print(` + call + `)
+}
+`
+		started := time.Now()
+		got := smallStackFailure(t, compileJar(t, "mutual_overflow.able", source))
+		if !strings.HasPrefix(got, "runtime: mutual_overflow.able:") || !strings.HasSuffix(got, " stack overflow: recursion exceeded the 64 MiB stack\n") {
+			t.Fatalf("overflow diagnostic %q for %s", got, call)
+		}
+		if elapsed := time.Since(started); elapsed > 20*time.Second {
+			t.Fatalf("overflow of %s took %s", call, elapsed)
 		}
 	}
 }

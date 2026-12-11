@@ -552,6 +552,7 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	reserveInitialFunctions(fns)
+	noteRecursiveFunctions(fns, generics)
 	for _, fn := range fns {
 		if fn.subst != nil {
 			allFunctionSpecs[fn.jvm] = fn

@@ -1,0 +1,24 @@
+## Mutual recursion (f calls g calls f) runs as deep as self recursion, through
+## functions, methods and a function passed as a callback.
+
+fn is_even(n: i64) -> bool { if n == 0 { true } else { is_odd(n - 1) } }
+fn is_odd(n: i64) -> bool { if n == 0 { false } else { is_even(n - 1) } }
+
+struct Walker { step: i64 }
+
+methods Walker {
+  fn #down(n: i64) -> i64 { if n == 0 { 0 } else { #across(n - 1) + #step } }
+  fn #across(n: i64) -> i64 { if n == 0 { 0 } else { #down(n - 1) + 1 } }
+}
+
+fn twice(f: i64 -> i64, n: i64) -> i64 { f(n) }
+fn countdown(n: i64) -> i64 { if n == 0 { 0 } else { 1 + twice(countdown, n - 1) } }
+
+fn main() {
+  print(is_even(20000))
+  print(is_odd(20001))
+  print(Walker { step: 2 }.down(20000))
+  print(countdown(20000))
+  task := spawn is_even(15001)
+  print(task.value())
+}

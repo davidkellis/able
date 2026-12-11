@@ -4,12 +4,18 @@ import "able/interpreter-go/pkg/ast"
 
 const stackOverflowClass = "java/lang/StackOverflowError"
 
-// selfRecursive reports a function whose body names itself in a call. Deep
-// Able stacks come from recursion, so only these functions are guarded.
-func selfRecursive(fn *ast.FunctionDefinition) bool {
+// recursiveFunction reports a function on a cycle of the call graph (see
+// recursion_graph.go). Deep Able stacks come from recursion, so only these
+// functions are guarded.
+func recursiveFunction(fn *ast.FunctionDefinition) bool {
 	if fn == nil || fn.ID == nil || fn.Body == nil {
 		return false
 	}
+	return recursiveBodies[fn.Body] || selfRecursive(fn)
+}
+
+// selfRecursive reports a function whose body names itself in a call.
+func selfRecursive(fn *ast.FunctionDefinition) bool {
 	name := fn.ID.Name
 	found := false
 	ast.Walk(fn.Body, func(node ast.Node) bool {
@@ -36,7 +42,7 @@ func selfRecursive(fn *ast.FunctionDefinition) bool {
 // program with an Able diagnostic instead (stack exhaustion is fatal, as in
 // a Go program). The handler adds no work to the normal path.
 func (g *gen) beginStackOverflowGuard() string {
-	if !selfRecursive(g.fn.fn) {
+	if !recursiveFunction(g.fn.fn) {
 		return ""
 	}
 	start := g.fresh("stack_guard")

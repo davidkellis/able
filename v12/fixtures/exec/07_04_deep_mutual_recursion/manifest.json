@@ -1,0 +1,13 @@
+{
+  "description": "deep mutual recursion through functions, methods and a callback",
+  "expect": {
+    "stdout": [
+      "true",
+      "true",
+      "30000",
+      "20000",
+      "false"
+    ],
+    "exit": 0
+  }
+}
