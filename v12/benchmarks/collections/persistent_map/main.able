@@ -1,0 +1,171 @@
+package bench_persistent_map
+
+## PersistentMap (CHAMP hash trie) on 10^6 pseudo-random i64 keys: insert
+## (each set makes a new version), lookup, iteration, remove, building with a
+## PersistentMapBuilder, and the union of two maps of 10^5 keys that share
+## half their keys; then the same insert/lookup/iterate/remove on the mutable
+## HashMap (no remove: see run_mutable), for the persistent premium. Each round prints its phase times in
+## milliseconds and checksums; later rounds are the warmed ones. main.go runs
+## the same work on a plain Go CHAMP trie with the same layout and hash, and
+## on Go's built-in map.
+## Usage: main [n] [rounds]
+
+import able.kernel.{Array}
+import able.collections.array
+import able.collections.persistent_map.{PersistentMap, PersistentMapBuilder}
+import able.collections.hash_map.{HashMap}
+import able.os
+import able.time.{host_monotonic_nanos}
+import able.numbers.parse.{parse_i32}
+
+fn now_nanos() -> i64 { host_monotonic_nanos() }
+
+fn millis(start: i64, stop: i64) -> i64 { (stop - start) // 1000000_i64 }
+
+## count pseudo-random keys in [0, 2^31), the same sequence as main.go.
+fn random_keys(count: i32, seed: i64) -> Array i64 {
+  state := seed
+  keys: Array i64 := Array.with_capacity(count)
+  index := 0
+  while index < count {
+    state = (state * 1103515245_i64 + 12345_i64) % 2147483648_i64
+    keys.push(state)
+    index = index + 1
+  }
+  keys
+}
+
+## Each phase is its own function so the JIT compiles it whole instead of
+## through on-stack replacement of one long round.
+fn insert_all(keys: Array i64) -> PersistentMap i64 i64 {
+  map: PersistentMap i64 i64 := PersistentMap.new()
+  index := 0
+  while index < keys.len() {
+    map = map.set(keys.read_slot(index), index as i64)
+    index = index + 1
+  }
+  map
+}
+
+fn get_all(map: PersistentMap i64 i64, keys: Array i64) -> i64 {
+  found: i64 := 0_i64
+  for key in keys {
+    map.get(key) match {
+      case nil => {},
+      case value: i64 => { found = found + value }
+    }
+  }
+  found
+}
+
+fn sum_all(map: PersistentMap i64 i64) -> i64 {
+  walked: i64 := 0_i64
+  for entry in map { walked = walked + entry.value }
+  walked
+}
+
+fn remove_all(map: PersistentMap i64 i64, keys: Array i64) -> PersistentMap i64 i64 {
+  result := map
+  for key in keys { result = result.remove(key) }
+  result
+}
+
+fn build_all(keys: Array i64) -> PersistentMap i64 i64 {
+  builder: PersistentMapBuilder i64 i64 := PersistentMapBuilder.new()
+  index := 0
+  while index < keys.len() {
+    builder.set(keys.read_slot(index), index as i64)
+    index = index + 1
+  }
+  builder.finish()
+}
+
+fn identity_map(keys: Array i64) -> PersistentMap i64 i64 {
+  map: PersistentMap i64 i64 := PersistentMap.new()
+  for key in keys { map = map.set(key, key) }
+  map
+}
+
+fn run_persistent(round: i32, keys: Array i64, left_keys: Array i64, right_keys: Array i64) -> void {
+  t0 := now_nanos()
+  full := insert_all(keys)
+  t1 := now_nanos()
+  found := get_all(full, keys)
+  t2 := now_nanos()
+  walked := sum_all(full)
+  t3 := now_nanos()
+  emptied := remove_all(full, keys)
+  t4 := now_nanos()
+  built := build_all(keys)
+  t5 := now_nanos()
+  left := identity_map(left_keys)
+  right := identity_map(right_keys)
+  t6 := now_nanos()
+  joined := left.concat(right)
+  t7 := now_nanos()
+  print(`round ${round} persistent insert ${millis(t0, t1)} get ${millis(t1, t2)} iterate ${millis(t2, t3)} remove ${millis(t3, t4)} build ${millis(t4, t5)} union ${millis(t6, t7)} ms; check ${found} ${walked} ${emptied.len()} ${full.len()} ${built.len()} ${joined.len()}`)
+}
+
+fn run_mutable(round: i32, keys: Array i64) -> void {
+  count := keys.len()
+  map: HashMap i64 i64 := HashMap.new()
+  t0 := now_nanos()
+  index := 0
+  while index < count {
+    map.set(keys.read_slot(index), index as i64)
+    index = index + 1
+  }
+  t1 := now_nanos()
+  found: i64 := 0_i64
+  index = 0
+  while index < count {
+    map.get(keys.read_slot(index)) match {
+      case nil => {},
+      case value: i64 => { found = found + value }
+    }
+    index = index + 1
+  }
+  t2 := now_nanos()
+  walked: i64 := 0_i64
+  for entry in map { walked = walked + entry.value }
+  t3 := now_nanos()
+  ## No remove phase: HashMap.remove is O(n) on the JVM today (10^5
+  ## removes take seconds), which would swamp the run.
+  print(`round ${round} hashmap insert ${millis(t0, t1)} get ${millis(t1, t2)} iterate ${millis(t2, t3)} ms; check ${found} ${walked} ${map.len()}`)
+}
+
+fn arg_or(args: Array String, index: i32, fallback: i32) -> i32 {
+  if args.len() <= index { return fallback }
+  parse_i32(args.read_slot(index)) match {
+    case value: i32 => value,
+    case _ => fallback
+  }
+}
+
+fn main() -> void {
+  args := os.args()
+  count := arg_or(args, 0, 1000000)
+  rounds := arg_or(args, 1, 7)
+  keys := random_keys(count, 42_i64)
+  ## Two maps of 10^5 keys sharing 5 * 10^4.
+  shared := random_keys(150000, 7_i64)
+  left_keys: Array i64 := Array.with_capacity(100000)
+  right_keys: Array i64 := Array.with_capacity(100000)
+  index := 0
+  while index < 150000 {
+    key := shared.read_slot(index)
+    if index < 100000 { left_keys.push(key) }
+    if index >= 50000 { right_keys.push(key) }
+    index = index + 1
+  }
+  round := 0
+  while round < rounds {
+    run_persistent(round, keys, left_keys, right_keys)
+    round = round + 1
+  }
+  round = 0
+  while round < rounds {
+    run_mutable(round, keys)
+    round = round + 1
+  }
+}
