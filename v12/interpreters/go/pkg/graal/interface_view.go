@@ -44,6 +44,7 @@ func layoutSelfType(layout *structLayout) valType {
 }
 
 func implementationLayout(typ valType, structs map[string]*structLayout) *structLayout {
+	typ = voidCarrier(typ)
 	layout := implementationCarrierLayout(typ, structs)
 	if layout != nil {
 		if err := ensureInterfaceImpls(typ, structs); err != nil {
@@ -56,6 +57,7 @@ func implementationLayout(typ valType, structs map[string]*structLayout) *struct
 // An implementation under construction needs its carrier without recursively
 // demanding every other dictionary for the same value.
 func implementationCarrierLayout(typ valType, structs map[string]*structLayout) *structLayout {
+	typ = voidCarrier(typ)
 	if typ.kind == kindStruct {
 		return layoutByClassName(structs, typ.class)
 	}
@@ -337,4 +339,14 @@ func emitInterfaceViewClass(name string, view interfaceView) ([]byte, error) {
 	implemented = append(implemented, view.iface.concreteBases...)
 	image := &classImage{name: name, super: "java/lang/Object", interfaces: implemented, fields: []fieldInfo{{access: 0x0011, name: "value", desc: view.value.descriptor()}}, methods: methods, pool: pool}
 	return image.bytes(), nil
+}
+
+// voidCarrier gives a type argument bound to void (`show(void)` binds T to
+// void) the void value's carrier, whose implementations `impl X for void`
+// declares.
+func voidCarrier(typ valType) valType {
+	if typ.kind == kindVoid && typ.class == "" && len(typ.dictionaries) == 0 {
+		return unitType()
+	}
+	return typ
 }

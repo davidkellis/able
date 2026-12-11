@@ -213,6 +213,7 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 	if err != nil {
 		return false, err
 	}
+	target = valueType(target) // `impl X for void`: Self is the void value
 	bound["Self"] = bindSelfConstructor(template.iface, target)
 	constraints := map[string][]string{}
 	for _, parameter := range impl.GenericParams {

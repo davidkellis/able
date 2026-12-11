@@ -8,6 +8,13 @@ import (
 )
 
 func bindImplementationTarget(expr ast.TypeExpression, value valType, bound map[string]valType, params map[string]bool, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) error {
+	if name, named := typeNameOf(expr); named && name == "void" && !params[name] {
+		// `impl X for void` targets the void value.
+		if value.kind == kindUnit {
+			return nil
+		}
+		return fmt.Errorf("implementation target does not match %s", value)
+	}
 	if err := bindTypeExpr(expr, value, bound, params, structs, ifaces, nil); err != nil {
 		return err
 	}

@@ -1,0 +1,15 @@
+{
+  "description": "an interface implemented for void, called directly, generically and through interface views",
+  "expect": {
+    "stdout": [
+      "void",
+      "void!",
+      "void",
+      "yes",
+      "void",
+      "void!",
+      "no!"
+    ],
+    "exit": 0
+  }
+}

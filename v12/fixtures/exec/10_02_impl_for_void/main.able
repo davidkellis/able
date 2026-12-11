@@ -1,0 +1,23 @@
+## `void` is a type with one value; an interface other than Error may be
+## implemented for it and called directly, generically and through a view.
+
+interface Named for Self {
+  fn name(self: Self) -> String
+  fn shout(self: Self) -> String { `${self.name()}!` }
+}
+
+impl Named for void { fn name(self: Self) -> String { "void" } }
+impl Named for bool { fn name(self: Self) -> String { if self { "yes" } else { "no" } } }
+
+fn show<T: Named>(value: T) -> String { value.name() }
+
+fn main() {
+  print(void.name())
+  print(void.shout())
+  print(show(void))
+  print(show(true))
+  view: Named := void
+  print(view.name())
+  views: Array Named := [void, false]
+  for v in views { print(v.shout()) }
+}

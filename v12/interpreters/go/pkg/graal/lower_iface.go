@@ -357,6 +357,7 @@ func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, if
 	if err != nil {
 		return nil, nil, err
 	}
+	target = valueType(target) // `impl X for void` targets the void value
 	if self, ok := subst["Self"]; ok && self.same(target) {
 		target = mergeTypeEvidence(target, self)
 	}

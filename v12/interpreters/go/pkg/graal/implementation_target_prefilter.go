@@ -107,6 +107,8 @@ func closedPrimitiveImplTarget(impl *ast.ImplementationDefinition) valType {
 		return doubleType()
 	case "string", "String":
 		return stringType()
+	case "void":
+		return unitType()
 	default:
 		return valType{}
 	}
