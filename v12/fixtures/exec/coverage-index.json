@@ -707,6 +707,7 @@
   {"id": "exec/14_03_user_collection_enumerable","spec_sections": ["10.3.5","14.1.2"],"status": "seeded","focus": "Enumerable default bodies on user collections from the entry package and another user package receive the Default/Extend implementations chosen at the implementing site, including map to a new element type"},
   {"id": "exec/13_61_dynamic_array_field_structs","spec_sections": ["6.10","13.4"],"status": "seeded","focus": "Structs with array fields and stdlib collections cross between compiled and dynamically defined packages in both directions, preserving aliases"},
   {"id": "exec/04_05_02_implicit_struct_generics","status": "seeded","spec_sections": ["4.5.2","7.1.5"],"focus": "struct fields naming undeclared type names introduce implicit generic parameters"},
+  {"id": "exec/04_05_02_implicit_struct_generics_known_names","status": "seeded","spec_sections": ["4.5.2","7.1.5"],"focus": "struct fields naming FutureError/FutureStatus stay ordinary; a free name T still becomes an implicit parameter"},
   {"id": "exec/04_07_03_alias_declared_in_later_file","status": "seeded","spec_sections": ["4.7","13.1"],"focus": "a struct field names a type alias declared in a later file of the same package"},
   {"id": "exec/06_03_exponent_prefix_operand","status": "seeded","spec_sections": ["6.3.1"],"focus": "a prefix operator may start the right operand of ^ (2 ^ -1)"},
   {"id": "exec/06_10_dynamic_def_block_sugar","status": "seeded","spec_sections": ["6.10"],"focus": "p.def { ... } passes the enclosed source text to p.def"},

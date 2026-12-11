@@ -28,6 +28,11 @@ func preserveLambdaProbeDeclarations(module *ast.Module) func() {
 		case *ast.MethodsDefinition:
 			parameters, where := declaration.GenericParams, declaration.WhereClause
 			restore = append(restore, func() { declaration.GenericParams, declaration.WhereClause = parameters, where })
+		case *ast.StructDefinition:
+			// The probe checks one module without its imports, so it would
+			// read imported and kernel type names as implicit parameters.
+			parameters, where := declaration.GenericParams, declaration.WhereClause
+			restore = append(restore, func() { declaration.GenericParams, declaration.WhereClause = parameters, where })
 		}
 		return true
 	})

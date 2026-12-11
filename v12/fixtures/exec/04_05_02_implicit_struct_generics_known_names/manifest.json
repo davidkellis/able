@@ -1,0 +1,12 @@
+{
+  "description": "struct fields naming language-owned types do not become implicit generic parameters; free names do",
+  "expect": {
+    "stdout": [
+      "resolved",
+      "true",
+      "4",
+      "x"
+    ],
+    "exit": 0
+  }
+}

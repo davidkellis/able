@@ -61,7 +61,7 @@ func inferStructFreeGenerics(def *ast.StructDefinition, declared map[string]bool
 				return
 			}
 			name := n.Name.Name
-			if name == "" || name == "_" || known[name] || declared[name] || knownTypeName(name, structs, ifaces) {
+			if name == "" || name == "_" || known[name] || declared[name] || typeNameInScope(name, structs, ifaces) {
 				return
 			}
 			for _, r := range name {
@@ -118,4 +118,33 @@ func inferStructFreeGenerics(def *ast.StructDefinition, declared map[string]bool
 		return
 	}
 	def.GenericParams = inferred
+}
+
+// languageTypeNames are the language-owned types every module sees, which
+// addBuiltinErrors and its helpers declare after a module's own structs.
+var languageTypeNames = map[string]bool{
+	"FutureStatus": true, "FutureError": true, "DivisionByZeroError": true, "MatchError": true,
+	"PatternMismatchError": true, "ShiftOutOfRangeError": true, "OverflowError": true,
+	"NegativeExponentError": true, "UnwrapError": true, "DivMod": true, "IndexError": true,
+	"RangeError": true, "ParseError": true, "Span": true,
+}
+
+// typeNameInScope reports whether name already names a type where the struct
+// is declared: a builtin or kernel type (the sync errors such as FutureError
+// included), or a type the module's imports, of any form, bring into scope.
+// Only a name that resolves to no type is a free parameter.
+func typeNameInScope(name string, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) bool {
+	if knownTypeName(name, structs, ifaces) {
+		return true
+	}
+	if languageTypeNames[name] {
+		return true
+	}
+	for _, kernel := range append(append([]string(nil), syncErrorNames...), futureStatusNames...) {
+		if name == kernel {
+			return true
+		}
+	}
+	_, err := resolveTypeEnv(ast.Ty(name), structs, ifaces, nil)
+	return err == nil
 }

@@ -1,0 +1,24 @@
+## Only a free type name makes a struct generic. Language-owned types such as
+## FutureError and FutureStatus are already in scope, so a struct
+## naming them stays an ordinary struct; T below is free.
+
+struct Holder { failure: ?FutureError, status: FutureStatus }
+struct Box { value: T }
+
+fn describe(h: Holder) -> String {
+  h.status match {
+    case Pending {} => "pending",
+    case Resolved {} => "resolved",
+    case _ => "other"
+  }
+}
+
+fn main() {
+  h := Holder { failure: nil, status: Resolved }
+  print(describe(h))
+  print(h.failure == nil)
+  b := Box { value: 3 }
+  print(b.value + 1)
+  s := Box { value: "x" }
+  print(s.value)
+}
