@@ -1,0 +1,18 @@
+{
+  "description": "stdlib persistent collections: Vector across trie levels (push, set, pop, builder-backed map/filter, slice, insert, remove_at, concat, indexing), PersistentMap structural merge/concat/intersection/difference/filter/equality, PersistentSet algebra, PersistentQueue reuse of old versions and List display agree across runtimes",
+  "expect": {
+    "stdout": [
+      "vector 1100 -5 5 -1 1099 603349",
+      "popped 1000 999 1099",
+      "map 2198 filter 367 slice [10, 11, 12, 13]",
+      "edit [1, 2, 99, 3] [2, 3] [1, 2, 3] index error true",
+      "map 1000 1000 nil 999 nil 999000",
+      "combine 1001 1001 40 2 999 1",
+      "derive 500 7 true false {a: 1}",
+      "set 150 50 50 100 true false",
+      "queue 1 rest [2, 3, 4] again 1 4",
+      "list [1, 2, 3]"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,115 @@
+package exec_14_71_persistent_collections
+
+import able.kernel.{Array}
+import able.collections.array
+import able.collections.list.{List}
+import able.collections.vector.{Vector, VectorBuilder}
+import able.collections.persistent_map.{PersistentMap, PersistentSet}
+import able.collections.persistent_queue.{PersistentQueue}
+import able.core.errors.{IndexError}
+import able.core.interfaces.{Error}
+
+fn show(value: ?i32) -> String {
+  value match {
+    case nil => "nil",
+    case n: i32 => `${n}`
+  }
+}
+
+## start, start + 1, ..., stop (inclusive).
+fn ints(start: i32, stop: i32) -> Array i32 {
+  result: Array i32 := Array.new()
+  i := start
+  while i <= stop {
+    result.push(i)
+    i = i + 1
+  }
+  result
+}
+
+fn vectors() -> void {
+  v: Vector i32 := Vector.new()
+  i := 0
+  while i < 1100 {
+    v = v.push(i)
+    i = i + 1
+  }
+  old := v
+  v = v.set(5, -5).set(1090, -1)
+  sum := 0
+  for x in v { sum = sum + x }
+  print(`vector ${v.len()} ${show(v.get(5))} ${show(old.get(5))} ${show(v.get(1090))} ${show(v.last())} ${sum}`)
+  popped := old
+  i = 0
+  while i < 100 {
+    popped = popped.without_last()
+    i = i + 1
+  }
+  print(`popped ${popped.len()} ${show(popped.last())} ${show(old.last())}`)
+  doubled := old.map { n => n * 2 }
+  thirds := old.filter { n => n % 3 == 0 }
+  print(`map ${show(doubled.get(1099))} filter ${thirds.len()} slice ${old.slice(10, 14).to_string()}`)
+  small := Vector.from([1, 2, 3])
+  inserted := small.insert(2, 99) match {
+    case _: Error => "error",
+    case w: Vector i32 => w.to_string()
+  }
+  removed := small.remove_at(0) match {
+    case _: Error => "error",
+    case w: Vector i32 => w.to_string()
+  }
+  outside := old[2000] match {
+    case _: IndexError => "index error",
+    case n: i32 => `${n}`
+  }
+  print(`edit ${inserted} ${removed} ${Vector.from([1, 2]).concat([3]).to_string()} ${outside} ${small == Vector.from([1, 2, 3])}`)
+}
+
+fn maps() -> void {
+  builder: PersistentMap i32 i32 := PersistentMap.new()
+  m := builder
+  i := 0
+  while i < 1000 {
+    m = m.set(i, i * 2)
+    i = i + 1
+  }
+  smaller := m.remove(500)
+  total := 0
+  for entry in m { total = total + entry.value }
+  print(`map ${m.len()} ${show(m.get(500))} ${show(m.get(1000))} ${smaller.len()} ${show(smaller.get(500))} ${total}`)
+  other := m.set(2000, 1).remove(1)
+  merged := m.merge_with(other) { a, b => a + b }
+  print(`combine ${m.concat(other).len()} ${merged.len()} ${show(merged.get(10))} ${show(merged.get(1))} ${m.intersection(other).len()} ${m.difference(other).len()}`)
+  evens := m.filter { entry => entry.key % 2 == 0 }
+  bumped := m.map_values { n => n + 1 }
+  reversed: PersistentMap i32 i32 := PersistentMap.new()
+  i = 999
+  while i >= 0 {
+    reversed = reversed.set(i, i * 2)
+    i = i - 1
+  }
+  print(`derive ${evens.len()} ${show(bumped.get(3))} ${reversed == m} ${reversed == smaller} ${PersistentMap.new().set("a", 1).to_string()}`)
+}
+
+fn sets_queues_lists() -> void {
+  low := PersistentSet.from(ints(0, 99))
+  high := PersistentSet.from(ints(50, 149))
+  print(`set ${low.union(high).len()} ${low.intersection(high).len()} ${low.difference(high).len()} ${low.symmetric_difference(high).len()} ${PersistentSet.from(ints(0, 10)).is_subset(low)} ${low.is_subset(high)}`)
+  queue := PersistentQueue.from([1, 2, 3]).enqueue(4)
+  first := queue.dequeue() match {
+    case nil => "empty",
+    case popped => `${popped.value} rest ${popped.rest.to_string()}`
+  }
+  again := queue.dequeue() match {
+    case nil => "empty",
+    case popped => `${popped.value}`
+  }
+  print(`queue ${first} again ${again} ${queue.len()}`)
+  print(`list ${List.from([1, 2, 3]).to_string()}`)
+}
+
+fn main() -> void {
+  vectors()
+  maps()
+  sets_queues_lists()
+}
