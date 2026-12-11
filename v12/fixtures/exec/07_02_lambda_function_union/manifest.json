@@ -1,0 +1,13 @@
+{
+  "description": "a lambda expected as a union of a function type and String",
+  "expect": {
+    "stdout": [
+      "11",
+      "text",
+      "30",
+      "replaced",
+      "9"
+    ],
+    "exit": 0
+  }
+}

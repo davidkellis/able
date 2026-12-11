@@ -113,6 +113,22 @@ func (g *gen) noteExpectedLambda(expr ast.Expression, expected valType) error {
 	for (expected.kind == kindOption || expected.kind == kindResult) && expected.elem != nil {
 		expected = *expected.elem
 	}
+	if expected.kind == kindUnion {
+		// A union with one function member of the lambda's arity types it.
+		var only *valType
+		for _, member := range sharedStorageAlternatives([]valType{expected}) {
+			if shape, ok := knownFunctionShape(member); ok && member.kind == kindFunc && len(shape.params) == len(lambda.Params) {
+				if only != nil {
+					return g.fail(lambda, "this function is not lowered yet")
+				}
+				copy := member
+				only = &copy
+			}
+		}
+		if only != nil {
+			expected = *only
+		}
+	}
 	if expected.kind != kindFunc || expected.elem == nil {
 		return g.fail(lambda, "this function is not lowered yet")
 	}

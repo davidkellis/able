@@ -1,0 +1,20 @@
+## A lambda whose expected type is a union with one function member takes
+## that member's type, at a declaration, an assignment and an argument.
+
+fn describe(f: (i32 -> i32) | String) -> String {
+  f match {
+    case s: String => s,
+    case g: (i32 -> i32) => `${g(10)}`
+  }
+}
+
+fn main() {
+  f: (i32 -> i32) | String := { n => n + 1 }
+  print(describe(f))
+  print(describe("text"))
+  print(describe({ n => n * 3 }))
+  f = "replaced"
+  print(describe(f))
+  f = { n => n - 1 }
+  print(describe(f))
+}
