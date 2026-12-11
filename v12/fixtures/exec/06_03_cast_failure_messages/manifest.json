@@ -1,0 +1,14 @@
+{
+  "description": "a failing narrowing cast raises an error naming the value's runtime type and the target type",
+  "expect": {
+    "stdout": [
+      "union: error: cannot cast String to i32",
+      "union ok: 5",
+      "nullable: error: cannot cast nil to String",
+      "interface: error: cannot cast Point to String",
+      "interface ok: 2",
+      "nil"
+    ],
+    "exit": 0
+  }
+}

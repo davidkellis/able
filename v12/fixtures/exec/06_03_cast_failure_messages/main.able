@@ -1,0 +1,23 @@
+## A narrowing cast that fails raises an error naming the value's runtime
+## type and the cast's target type.
+
+struct Point { x: i32, y: i32 }
+impl Display for Point { fn to_string(self: Self) -> String { `P(${self.x})` } }
+
+fn attempt(label: String, run: () -> String) -> void {
+  result := do { run() } rescue { case e: Error => `error: ${e.message()}` }
+  print(`${label}: ${result}`)
+}
+
+fn main() {
+  v: i32 | String := "s"
+  attempt("union") { => `${v as i32}` }
+  w: i32 | String := 5
+  attempt("union ok") { => `${w as i32}` }
+  maybe: ?String := nil
+  attempt("nullable") { => maybe as String }
+  shown: Display := Point { x: 1, y: 2 }
+  attempt("interface") { => `${(shown as String)}` }
+  attempt("interface ok") { => `${(shown as Point).y}` }
+  print(v as? i32)
+}

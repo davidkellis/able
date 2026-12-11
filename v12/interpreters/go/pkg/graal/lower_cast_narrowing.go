@@ -2,6 +2,7 @@ package graal
 
 import (
 	"fmt"
+	"sort"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -30,13 +31,20 @@ func (g *gen) planNarrowingCast(expr *ast.TypeCastExpression) ast.Expression {
 	switch {
 	case g.narrowingCast(got, target):
 		name := fmt.Sprintf("$cast_%d", len(g.castMatches))
-		var failure ast.Expression = ast.NewBlockExpression([]ast.Statement{ast.NewRaiseStatement(ast.Str("cannot cast the value to the requested type"))})
-		if expr.Optional {
-			failure = ast.NewNilLiteral()
+		var fallback ast.Pattern = ast.NewWildcardPattern()
+		var failure ast.Expression = ast.NewNilLiteral()
+		if !expr.Optional {
+			// The message names the value's runtime type and the target, as
+			// the tree-walker's does: "cannot cast String to i32".
+			other := name + "_other"
+			message := ast.Str("cannot cast the value to the requested type")
+			g.castFailures[message] = castFailure{subject: other, target: ast.TypeLabel(expr.TargetType)}
+			fallback = ast.ID(other)
+			failure = ast.NewBlockExpression([]ast.Statement{ast.NewRaiseStatement(message)})
 		}
 		planned = ast.NewMatchExpression(expr.Expression, []*ast.MatchClause{
 			ast.NewMatchClause(ast.NewTypedPattern(ast.ID(name), expr.TargetType), ast.ID(name), nil),
-			ast.NewMatchClause(ast.NewWildcardPattern(), failure, nil),
+			ast.NewMatchClause(fallback, failure, nil),
 		})
 	case expr.Optional:
 		plain := ast.NewTypeCastExpression(expr.Expression, expr.TargetType)
@@ -62,4 +70,55 @@ func (g *gen) narrowingCast(got, target valType) bool {
 		return false // an interface upcast or an already-compatible value
 	}
 	return !(g.implementsError(got) && target.kind == kindStruct) // error payload recovery
+}
+
+type castFailure struct {
+	subject string // the binding of the value that failed the cast
+	target  string
+}
+
+// emitCastFailureMessage pushes "cannot cast <runtime type> to <target>".
+func (g *gen) emitCastFailureMessage(at ast.Node, failure castFailure) (valType, error) {
+	subject, ok := g.lookupBinding(failure.subject)
+	if !ok {
+		return valType{}, g.fail(at, "cast subject %s is not bound", failure.subject)
+	}
+	g.a.ldcString("cannot cast ")
+	switch subject.typ.kind {
+	case kindFieldValue, kindInterface, kindUnion, kindOption, kindResult:
+		if subject.typ.kind == kindInterface {
+			recordImplementorTypes(subject.typ.class, g.structs)
+		}
+		g.load(subject.slot, subject.typ)
+		if err := g.emitSemanticValue(subject.typ); err != nil {
+			return valType{}, err
+		}
+		g.a.invoke(0xb8, "able/prog/DynSemanticTypes", "label", "(Lable/prog/FieldValue;)Ljava/lang/String;", false)
+	default:
+		g.a.ldcString(patternTypeLabel(subject.typ))
+	}
+	g.a.invoke(0xb6, "java/lang/String", "concat", "(Ljava/lang/String;)Ljava/lang/String;", true)
+	g.a.ldcString(" to " + failure.target)
+	g.a.invoke(0xb6, "java/lang/String", "concat", "(Ljava/lang/String;)Ljava/lang/String;", true)
+	return stringType(), nil
+}
+
+// recordImplementorTypes names, at run time, the concrete structs an
+// interface value can hold.
+func recordImplementorTypes(class string, structs map[string]*structLayout) {
+	names := make([]string, 0, len(allStructs))
+	for name := range allStructs {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		layout := allStructs[name]
+		if layout == nil || layout.primitiveType != nil {
+			continue
+		}
+		typ := valType{kind: kindStruct, class: layout.className}
+		if typeImplementsClass(typ, class, structs) {
+			recordDynamicSemanticType(typ)
+		}
+	}
 }

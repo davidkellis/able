@@ -158,8 +158,9 @@ type gen struct {
 	undefinedSlots         map[int]string
 	forLoops               map[*ast.ForLoop]forState
 	castMatches            map[*ast.TypeCastExpression]ast.Expression // narrowing casts (lower_cast_narrowing.go)
-	handleMatches          map[*ast.MatchExpression]bool              // Desugared matches whose subject stays a future handle.
-	forPatternMismatches   map[ast.Expression]ast.Pattern             // Protocol for-loop elements raised as a failed loop pattern.
+	castFailures           map[*ast.StringLiteral]castFailure
+	handleMatches          map[*ast.MatchExpression]bool  // Desugared matches whose subject stays a future handle.
+	forPatternMismatches   map[ast.Expression]ast.Pattern // Protocol for-loop elements raised as a failed loop pattern.
 	whileResults           map[*ast.WhileLoop]binding
 	provenIntegerSteps     map[ast.Node]string
 	openIntegerSteps       map[ast.Node]binding
@@ -690,6 +691,9 @@ func (g *gen) emitRawExpr(expr ast.Expression) (valType, error) {
 		}
 		return boolType(), nil
 	case *ast.StringLiteral:
+		if failure, ok := g.castFailures[n]; ok {
+			return g.emitCastFailureMessage(n, failure)
+		}
 		g.a.ldcString(n.Value)
 		if g.a.err != nil {
 			return valType{}, g.fail(n, "%v", g.a.err)
