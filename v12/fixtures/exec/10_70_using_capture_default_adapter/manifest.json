@@ -1,0 +1,7 @@
+{
+  "description": "A default method building a generic adapter struct keeps the Eq chosen with using: a cursor created for a captured implementation filters with it, while the plain cursor uses the derived one",
+  "expect": {
+    "stdout": ["ann bob al ", "ann bob al ", "bob al ", "bob "],
+    "exit": 0
+  }
+}

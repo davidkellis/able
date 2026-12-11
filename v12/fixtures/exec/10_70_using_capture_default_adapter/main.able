@@ -1,0 +1,76 @@
+package main
+
+interface Source T for Self {
+  fn pull(self: Self) -> ?T;
+
+  fn keep(self: Self, predicate: T -> bool) -> Source T {
+    KeepAdapter { inner: self, predicate: predicate }
+  }
+}
+
+struct KeepAdapter T { inner: Source T, predicate: T -> bool }
+
+impl Source T for KeepAdapter T {
+  fn pull(self: Self) -> ?T {
+    wanted := self.predicate
+    loop {
+      self.inner.pull() match {
+        case nil => { return nil },
+        case value: T => { if wanted(value) { return value } }
+      }
+    }
+  }
+}
+
+struct User { name: String, email: String }
+derive Eq for User
+
+ByEmail = impl Eq for User {
+  fn eq(self: Self, other: Self) -> bool { self.email == other.email }
+}
+
+struct Roster T where T: Eq { members: Array T }
+
+struct RosterCursor T { members: Array T, index: i32 }
+
+fn cursor_over<T>(members: Array T) -> RosterCursor T where T: Eq {
+  RosterCursor { members: members, index: 0 }
+}
+
+impl Source T for RosterCursor T {
+  fn pull(self: Self) -> ?T {
+    value := self.members.get(self.index)
+    self.index = self.index + 1
+    value
+  }
+}
+
+methods Roster T where T: Eq {
+  fn new(members: Array T) -> Roster T { Roster { members } }
+  fn cursor(self: Self) -> Source T { cursor_over(self.members) }
+  fn without(self: Self, excluded: T) -> Source T {
+    cursor_over(self.members).keep({ member => member != excluded })
+  }
+}
+
+fn names(source: Source User) -> String {
+  out := ""
+  loop {
+    source.pull() match {
+      case nil => { break },
+      case user: User => { out = out + user.name + " " }
+    }
+  }
+  out
+}
+
+fn main() -> void {
+  people := [User { name: "ann", email: "a@x" }, User { name: "bob", email: "b@x" }, User { name: "al", email: "a@x" }]
+  exact := Roster.new(people)
+  by_email: Roster User := Roster.new(people) using ByEmail
+  ann := User { name: "ann", email: "a@x" }
+  print(names(exact.cursor()))
+  print(names(by_email.cursor()))
+  print(names(exact.without(ann)))
+  print(names(by_email.without(ann)))
+}

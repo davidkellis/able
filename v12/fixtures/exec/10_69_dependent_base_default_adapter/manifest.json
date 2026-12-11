@@ -1,0 +1,7 @@
+{
+  "description": "A default method of a generic interface builds a generic adapter struct for an implementation reached through a dependent self base (interface SelfSource for Self : Source Self); the adapter's element type is the implementing struct",
+  "expect": {
+    "stdout": ["2", "4", "6", "6"],
+    "exit": 0
+  }
+}
