@@ -28,6 +28,14 @@ func collectPackageExports(scope *pkgScope, units map[string]*pkgScope) error {
 	if err := exportAll(view, scope); err != nil {
 		return err
 	}
+	// Generic structs the package only imported are not its public names
+	// (only an explicit export below re-exports them): `import pkg.*` must not
+	// bring in the `Pair` that pkg imports and meet a local `struct Pair`.
+	for name, template := range view.types.structTemplates {
+		if template.home != nil && template.home != scope {
+			delete(view.types.structTemplates, name)
+		}
+	}
 	if err := exportPackageGlobals(view, scope); err != nil {
 		return err
 	}
