@@ -850,7 +850,7 @@ func (a *assembler) finish(access uint16, name, desc string) (methodInfo, error)
 		a.maxLocal = len(a.locals)
 	}
 	if len(a.code) > 65535 || a.maxLocal > 65535 || a.maxStack > 65535 {
-		return methodInfo{}, fmt.Errorf("unsupported_static_lowering: method %s exceeds JVM code, local or stack limits", name)
+		return methodInfo{}, &methodTooLargeError{name: name, code: len(a.code)}
 	}
 	loops := false
 	if err := a.patchWideBranches(); err != nil {

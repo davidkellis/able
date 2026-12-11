@@ -1,0 +1,13 @@
+{
+  "description": "function bodies and array literals too large for one JVM method",
+  "expect": {
+    "stdout": [
+      "6000 764792",
+      "1500 w44",
+      "4164005",
+      "-1",
+      "unlucky 13"
+    ],
+    "exit": 0
+  }
+}

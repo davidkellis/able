@@ -59,6 +59,7 @@ type fnSig struct {
 	lexicalReturns      *localReturnScope
 	formatting          *formattingPlan
 	captureRoute        *captureRoute
+	chunkLiterals       bool // lowering again after the method grew past the JVM limit
 }
 
 type binding struct {

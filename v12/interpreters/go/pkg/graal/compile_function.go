@@ -1,8 +1,27 @@
 package graal
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
 
 func emitFunction(filename string, pool *constPool, fn *fnSig, fns map[string]*fnSig, spawns *[]spawnSite, structs map[string]*structLayout, arrays map[string]valType, ifaces map[string]*ifaceLayout, generics map[string]*fnSig, specs map[string]*fnSig) (methodInfo, error) {
+	method, err := emitFunctionOnce(filename, pool, fn, fns, spawns, structs, arrays, ifaces, generics, specs)
+	var tooLarge *methodTooLargeError
+	if errors.As(err, &tooLarge) && !fn.chunkLiterals {
+		// First fill large array literals from helper methods.
+		copy := *fn
+		copy.chunkLiterals = true
+		fn = &copy
+		method, err = emitFunctionOnce(filename, pool, fn, fns, spawns, structs, arrays, ifaces, generics, specs)
+	}
+	if split := splitOversizedFunction(fn, err); split != nil {
+		return emitFunction(filename, pool, split, fns, spawns, structs, arrays, ifaces, generics, specs)
+	}
+	return method, err
+}
+
+func emitFunctionOnce(filename string, pool *constPool, fn *fnSig, fns map[string]*fnSig, spawns *[]spawnSite, structs map[string]*structLayout, arrays map[string]valType, ifaces map[string]*ifaceLayout, generics map[string]*fnSig, specs map[string]*fnSig) (methodInfo, error) {
 	defer enterFunctionTypes(fn)()
 	if fn.importedProducer != nil {
 		return methodInfo{}, fmt.Errorf("imported producer function must use its original dynamic scope")

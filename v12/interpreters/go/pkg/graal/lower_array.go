@@ -686,6 +686,9 @@ func (g *gen) emitArrayLiteral(expr *ast.ArrayLiteral) (valType, error) {
 	g.a.dup()
 	g.a.iconst(len(expr.Elements))
 	g.a.invoke(0xb7, array.class, "<init>", "(I)V", true)
+	if chunked, err := g.emitChunkedArrayLiteral(expr, array); chunked || err != nil {
+		return array, err
+	}
 	for i, element := range expr.Elements {
 		g.a.dup()
 		g.a.lconst(int64(i))

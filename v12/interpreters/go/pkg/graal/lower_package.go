@@ -581,6 +581,8 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	lambdaClasses = nil
 	resetLargeStrings()
 	lambdaSerial = 0
+	splitSerial = 0
+	arrayChunkSerial = 0
 	funcValueClasses = map[string]string{}
 	awaitFallbacks = nil
 	pool := newConstPool()

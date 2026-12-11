@@ -6,6 +6,7 @@ type sharedStorageInference struct {
 	owner    *gen
 	types    map[string]valType
 	visiting map[string]bool
+	base     *gen // scanned once: a binding may have thousands of writes
 }
 
 func (g *gen) inferSharedStorage(name string, initial valType) (valType, error) {
@@ -142,15 +143,24 @@ func (p *sharedStorageInference) expression(expr ast.Expression) (valType, error
 
 func (p *sharedStorageInference) frame(expr ast.Expression) (*gen, error) {
 	g := p.owner
-	probe := g.inferenceContext(g.fn)
-	probe.localVersions = &localVersionState{}
-	probe.initScanState(g.fn.fn)
-	probe.sharedLocals = nil
-	for name, imported := range g.dynNames {
-		probe.dynNames[name] = imported
+	if p.base == nil {
+		base := g.inferenceContext(g.fn)
+		base.localVersions = &localVersionState{}
+		base.initScanState(g.fn.fn)
+		base.sharedLocals = nil
+		for name, imported := range g.dynNames {
+			base.dynNames[name] = imported
+		}
+		base.paramSlots, base.nextSlot = g.paramSlots, g.nextSlot
+		base.returnedBindings = g.returnedBindings
+		p.base = base
 	}
-	probe.paramSlots, probe.nextSlot = g.paramSlots, g.nextSlot
-	probe.returnedBindings = g.returnedBindings
+	probe := new(gen)
+	*probe = *p.base
+	probe.bindings = make(map[string]binding, len(p.base.bindings)+len(g.bindings))
+	for name, bound := range p.base.bindings {
+		probe.bindings[name] = bound
+	}
 	for name, bound := range g.bindings {
 		probe.bindings[name] = bound
 	}

@@ -1,0 +1,1239 @@
+## Bodies and literals too large for one JVM method still compile and run.
+
+struct Tally { count: i64, last: i64 }
+struct Unlucky { n: i64 }
+impl Error for Unlucky {
+  fn message(self: Self) -> String { `unlucky ${self.n}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn check(n: i64) -> !i64 {
+  if n == 13 { return Unlucky { n: n } }
+  n
+}
+
+fn show(r: !i64) -> String {
+  r match { case e: Error => e.message(), case v: i64 => `${v}` }
+}
+
+fn long_body(n: i64) -> !i64 {
+  total := 0
+  tally := Tally { count: 0, last: 0 }
+  scale := { v: i64 => v * 2 }
+  a0 := n + 0
+  total = total + scale(a0)
+  if a0 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a0 } }
+  a1 := n + 1
+  total = total + scale(a1)
+  if a1 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a1 } }
+  a2 := n + 2
+  total = total + scale(a2)
+  if a2 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a2 } }
+  a3 := n + 3
+  total = total + scale(a3)
+  if a3 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a3 } }
+  a4 := n + 4
+  total = total + scale(a4)
+  if a4 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a4 } }
+  a5 := n + 5
+  total = total + scale(a5)
+  if a5 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a5 } }
+  a6 := n + 6
+  total = total + scale(a6)
+  if a6 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a6 } }
+  a7 := n + 7
+  total = total + scale(a7)
+  if a7 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a7 } }
+  a8 := n + 8
+  total = total + scale(a8)
+  if a8 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a8 } }
+  a9 := n + 9
+  total = total + scale(a9)
+  if a9 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a9 } }
+  a10 := n + 10
+  total = total + scale(a10)
+  if a10 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a10 } }
+  a11 := n + 11
+  total = total + scale(a11)
+  if a11 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a11 } }
+  a12 := n + 12
+  total = total + scale(a12)
+  if a12 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a12 } }
+  a13 := n + 13
+  total = total + scale(a13)
+  if a13 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a13 } }
+  a14 := n + 14
+  total = total + scale(a14)
+  if a14 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a14 } }
+  a15 := n + 15
+  total = total + scale(a15)
+  if a15 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a15 } }
+  a16 := n + 16
+  total = total + scale(a16)
+  if a16 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a16 } }
+  a17 := n + 17
+  total = total + scale(a17)
+  if a17 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a17 } }
+  a18 := n + 18
+  total = total + scale(a18)
+  if a18 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a18 } }
+  a19 := n + 19
+  total = total + scale(a19)
+  if a19 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a19 } }
+  a20 := n + 20
+  total = total + scale(a20)
+  if a20 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a20 } }
+  a21 := n + 21
+  total = total + scale(a21)
+  if a21 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a21 } }
+  a22 := n + 22
+  total = total + scale(a22)
+  if a22 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a22 } }
+  a23 := n + 23
+  total = total + scale(a23)
+  if a23 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a23 } }
+  a24 := n + 24
+  total = total + scale(a24)
+  if a24 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a24 } }
+  a25 := n + 25
+  total = total + scale(a25)
+  if a25 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a25 } }
+  a26 := n + 26
+  total = total + scale(a26)
+  if a26 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a26 } }
+  a27 := n + 27
+  total = total + scale(a27)
+  if a27 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a27 } }
+  a28 := n + 28
+  total = total + scale(a28)
+  if a28 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a28 } }
+  a29 := n + 29
+  total = total + scale(a29)
+  if a29 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a29 } }
+  a30 := n + 30
+  total = total + scale(a30)
+  if a30 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a30 } }
+  a31 := n + 31
+  total = total + scale(a31)
+  if a31 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a31 } }
+  a32 := n + 32
+  total = total + scale(a32)
+  if a32 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a32 } }
+  a33 := n + 33
+  total = total + scale(a33)
+  if a33 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a33 } }
+  a34 := n + 34
+  total = total + scale(a34)
+  if a34 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a34 } }
+  a35 := n + 35
+  total = total + scale(a35)
+  if a35 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a35 } }
+  a36 := n + 36
+  total = total + scale(a36)
+  if a36 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a36 } }
+  a37 := n + 37
+  total = total + scale(a37)
+  if a37 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a37 } }
+  a38 := n + 38
+  total = total + scale(a38)
+  if a38 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a38 } }
+  a39 := n + 39
+  total = total + scale(a39)
+  if a39 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a39 } }
+  a40 := n + 40
+  total = total + scale(a40)
+  if a40 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a40 } }
+  a41 := n + 41
+  total = total + scale(a41)
+  if a41 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a41 } }
+  a42 := n + 42
+  total = total + scale(a42)
+  if a42 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a42 } }
+  a43 := n + 43
+  total = total + scale(a43)
+  if a43 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a43 } }
+  a44 := n + 44
+  total = total + scale(a44)
+  if a44 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a44 } }
+  a45 := n + 45
+  total = total + scale(a45)
+  if a45 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a45 } }
+  a46 := n + 46
+  total = total + scale(a46)
+  if a46 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a46 } }
+  a47 := n + 47
+  total = total + scale(a47)
+  if a47 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a47 } }
+  a48 := n + 48
+  total = total + scale(a48)
+  if a48 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a48 } }
+  a49 := n + 49
+  total = total + scale(a49)
+  if a49 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a49 } }
+  a50 := n + 50
+  total = total + scale(a50)
+  if a50 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a50 } }
+  a51 := n + 51
+  total = total + scale(a51)
+  if a51 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a51 } }
+  a52 := n + 52
+  total = total + scale(a52)
+  if a52 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a52 } }
+  a53 := n + 53
+  total = total + scale(a53)
+  if a53 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a53 } }
+  a54 := n + 54
+  total = total + scale(a54)
+  if a54 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a54 } }
+  a55 := n + 55
+  total = total + scale(a55)
+  if a55 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a55 } }
+  a56 := n + 56
+  total = total + scale(a56)
+  if a56 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a56 } }
+  a57 := n + 57
+  total = total + scale(a57)
+  if a57 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a57 } }
+  a58 := n + 58
+  total = total + scale(a58)
+  if a58 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a58 } }
+  a59 := n + 59
+  total = total + scale(a59)
+  if a59 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a59 } }
+  a60 := n + 60
+  total = total + scale(a60)
+  if a60 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a60 } }
+  a61 := n + 61
+  total = total + scale(a61)
+  if a61 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a61 } }
+  a62 := n + 62
+  total = total + scale(a62)
+  if a62 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a62 } }
+  a63 := n + 63
+  total = total + scale(a63)
+  if a63 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a63 } }
+  a64 := n + 64
+  total = total + scale(a64)
+  if a64 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a64 } }
+  a65 := n + 65
+  total = total + scale(a65)
+  if a65 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a65 } }
+  a66 := n + 66
+  total = total + scale(a66)
+  if a66 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a66 } }
+  a67 := n + 67
+  total = total + scale(a67)
+  if a67 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a67 } }
+  a68 := n + 68
+  total = total + scale(a68)
+  if a68 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a68 } }
+  a69 := n + 69
+  total = total + scale(a69)
+  if a69 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a69 } }
+  a70 := n + 70
+  total = total + scale(a70)
+  if a70 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a70 } }
+  a71 := n + 71
+  total = total + scale(a71)
+  if a71 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a71 } }
+  a72 := n + 72
+  total = total + scale(a72)
+  if a72 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a72 } }
+  a73 := n + 73
+  total = total + scale(a73)
+  if a73 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a73 } }
+  a74 := n + 74
+  total = total + scale(a74)
+  if a74 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a74 } }
+  a75 := n + 75
+  total = total + scale(a75)
+  if a75 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a75 } }
+  a76 := n + 76
+  total = total + scale(a76)
+  if a76 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a76 } }
+  a77 := n + 77
+  total = total + scale(a77)
+  if a77 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a77 } }
+  a78 := n + 78
+  total = total + scale(a78)
+  if a78 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a78 } }
+  a79 := n + 79
+  total = total + scale(a79)
+  if a79 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a79 } }
+  a80 := n + 80
+  total = total + scale(a80)
+  if a80 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a80 } }
+  a81 := n + 81
+  total = total + scale(a81)
+  if a81 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a81 } }
+  a82 := n + 82
+  total = total + scale(a82)
+  if a82 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a82 } }
+  a83 := n + 83
+  total = total + scale(a83)
+  if a83 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a83 } }
+  a84 := n + 84
+  total = total + scale(a84)
+  if a84 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a84 } }
+  a85 := n + 85
+  total = total + scale(a85)
+  if a85 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a85 } }
+  a86 := n + 86
+  total = total + scale(a86)
+  if a86 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a86 } }
+  a87 := n + 87
+  total = total + scale(a87)
+  if a87 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a87 } }
+  a88 := n + 88
+  total = total + scale(a88)
+  if a88 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a88 } }
+  a89 := n + 89
+  total = total + scale(a89)
+  if a89 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a89 } }
+  a90 := n + 90
+  total = total + scale(a90)
+  if a90 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a90 } }
+  a91 := n + 91
+  total = total + scale(a91)
+  if a91 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a91 } }
+  a92 := n + 92
+  total = total + scale(a92)
+  if a92 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a92 } }
+  a93 := n + 93
+  total = total + scale(a93)
+  if a93 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a93 } }
+  a94 := n + 94
+  total = total + scale(a94)
+  if a94 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a94 } }
+  a95 := n + 95
+  total = total + scale(a95)
+  if a95 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a95 } }
+  a96 := n + 96
+  total = total + scale(a96)
+  if a96 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a96 } }
+  a97 := n + 97
+  total = total + scale(a97)
+  if a97 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a97 } }
+  a98 := n + 98
+  total = total + scale(a98)
+  if a98 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a98 } }
+  a99 := n + 99
+  total = total + scale(a99)
+  if a99 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a99 } }
+  a100 := n + 100
+  total = total + scale(a100)
+  if a100 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a100 } }
+  a101 := n + 101
+  total = total + scale(a101)
+  if a101 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a101 } }
+  a102 := n + 102
+  total = total + scale(a102)
+  if a102 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a102 } }
+  a103 := n + 103
+  total = total + scale(a103)
+  if a103 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a103 } }
+  a104 := n + 104
+  total = total + scale(a104)
+  if a104 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a104 } }
+  a105 := n + 105
+  total = total + scale(a105)
+  if a105 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a105 } }
+  a106 := n + 106
+  total = total + scale(a106)
+  if a106 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a106 } }
+  a107 := n + 107
+  total = total + scale(a107)
+  if a107 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a107 } }
+  a108 := n + 108
+  total = total + scale(a108)
+  if a108 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a108 } }
+  a109 := n + 109
+  total = total + scale(a109)
+  if a109 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a109 } }
+  a110 := n + 110
+  total = total + scale(a110)
+  if a110 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a110 } }
+  a111 := n + 111
+  total = total + scale(a111)
+  if a111 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a111 } }
+  a112 := n + 112
+  total = total + scale(a112)
+  if a112 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a112 } }
+  a113 := n + 113
+  total = total + scale(a113)
+  if a113 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a113 } }
+  a114 := n + 114
+  total = total + scale(a114)
+  if a114 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a114 } }
+  a115 := n + 115
+  total = total + scale(a115)
+  if a115 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a115 } }
+  a116 := n + 116
+  total = total + scale(a116)
+  if a116 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a116 } }
+  a117 := n + 117
+  total = total + scale(a117)
+  if a117 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a117 } }
+  a118 := n + 118
+  total = total + scale(a118)
+  if a118 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a118 } }
+  a119 := n + 119
+  total = total + scale(a119)
+  if a119 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a119 } }
+  a120 := n + 120
+  total = total + scale(a120)
+  if a120 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a120 } }
+  a121 := n + 121
+  total = total + scale(a121)
+  if a121 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a121 } }
+  a122 := n + 122
+  total = total + scale(a122)
+  if a122 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a122 } }
+  a123 := n + 123
+  total = total + scale(a123)
+  if a123 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a123 } }
+  a124 := n + 124
+  total = total + scale(a124)
+  if a124 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a124 } }
+  a125 := n + 125
+  total = total + scale(a125)
+  if a125 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a125 } }
+  a126 := n + 126
+  total = total + scale(a126)
+  if a126 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a126 } }
+  a127 := n + 127
+  total = total + scale(a127)
+  if a127 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a127 } }
+  a128 := n + 128
+  total = total + scale(a128)
+  if a128 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a128 } }
+  a129 := n + 129
+  total = total + scale(a129)
+  if a129 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a129 } }
+  a130 := n + 130
+  total = total + scale(a130)
+  if a130 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a130 } }
+  a131 := n + 131
+  total = total + scale(a131)
+  if a131 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a131 } }
+  a132 := n + 132
+  total = total + scale(a132)
+  if a132 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a132 } }
+  a133 := n + 133
+  total = total + scale(a133)
+  if a133 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a133 } }
+  a134 := n + 134
+  total = total + scale(a134)
+  if a134 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a134 } }
+  a135 := n + 135
+  total = total + scale(a135)
+  if a135 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a135 } }
+  a136 := n + 136
+  total = total + scale(a136)
+  if a136 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a136 } }
+  a137 := n + 137
+  total = total + scale(a137)
+  if a137 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a137 } }
+  a138 := n + 138
+  total = total + scale(a138)
+  if a138 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a138 } }
+  a139 := n + 139
+  total = total + scale(a139)
+  if a139 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a139 } }
+  a140 := n + 140
+  total = total + scale(a140)
+  if a140 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a140 } }
+  a141 := n + 141
+  total = total + scale(a141)
+  if a141 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a141 } }
+  a142 := n + 142
+  total = total + scale(a142)
+  if a142 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a142 } }
+  a143 := n + 143
+  total = total + scale(a143)
+  if a143 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a143 } }
+  a144 := n + 144
+  total = total + scale(a144)
+  if a144 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a144 } }
+  a145 := n + 145
+  total = total + scale(a145)
+  if a145 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a145 } }
+  a146 := n + 146
+  total = total + scale(a146)
+  if a146 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a146 } }
+  a147 := n + 147
+  total = total + scale(a147)
+  if a147 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a147 } }
+  a148 := n + 148
+  total = total + scale(a148)
+  if a148 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a148 } }
+  a149 := n + 149
+  total = total + scale(a149)
+  if a149 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a149 } }
+  a150 := n + 150
+  total = total + scale(a150)
+  if a150 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a150 } }
+  a151 := n + 151
+  total = total + scale(a151)
+  if a151 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a151 } }
+  a152 := n + 152
+  total = total + scale(a152)
+  if a152 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a152 } }
+  a153 := n + 153
+  total = total + scale(a153)
+  if a153 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a153 } }
+  a154 := n + 154
+  total = total + scale(a154)
+  if a154 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a154 } }
+  a155 := n + 155
+  total = total + scale(a155)
+  if a155 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a155 } }
+  a156 := n + 156
+  total = total + scale(a156)
+  if a156 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a156 } }
+  a157 := n + 157
+  total = total + scale(a157)
+  if a157 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a157 } }
+  a158 := n + 158
+  total = total + scale(a158)
+  if a158 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a158 } }
+  a159 := n + 159
+  total = total + scale(a159)
+  if a159 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a159 } }
+  a160 := n + 160
+  total = total + scale(a160)
+  if a160 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a160 } }
+  a161 := n + 161
+  total = total + scale(a161)
+  if a161 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a161 } }
+  a162 := n + 162
+  total = total + scale(a162)
+  if a162 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a162 } }
+  a163 := n + 163
+  total = total + scale(a163)
+  if a163 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a163 } }
+  a164 := n + 164
+  total = total + scale(a164)
+  if a164 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a164 } }
+  a165 := n + 165
+  total = total + scale(a165)
+  if a165 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a165 } }
+  a166 := n + 166
+  total = total + scale(a166)
+  if a166 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a166 } }
+  a167 := n + 167
+  total = total + scale(a167)
+  if a167 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a167 } }
+  a168 := n + 168
+  total = total + scale(a168)
+  if a168 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a168 } }
+  a169 := n + 169
+  total = total + scale(a169)
+  if a169 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a169 } }
+  a170 := n + 170
+  total = total + scale(a170)
+  if a170 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a170 } }
+  a171 := n + 171
+  total = total + scale(a171)
+  if a171 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a171 } }
+  a172 := n + 172
+  total = total + scale(a172)
+  if a172 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a172 } }
+  a173 := n + 173
+  total = total + scale(a173)
+  if a173 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a173 } }
+  a174 := n + 174
+  total = total + scale(a174)
+  if a174 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a174 } }
+  a175 := n + 175
+  total = total + scale(a175)
+  if a175 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a175 } }
+  a176 := n + 176
+  total = total + scale(a176)
+  if a176 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a176 } }
+  a177 := n + 177
+  total = total + scale(a177)
+  if a177 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a177 } }
+  a178 := n + 178
+  total = total + scale(a178)
+  if a178 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a178 } }
+  a179 := n + 179
+  total = total + scale(a179)
+  if a179 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a179 } }
+  a180 := n + 180
+  total = total + scale(a180)
+  if a180 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a180 } }
+  a181 := n + 181
+  total = total + scale(a181)
+  if a181 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a181 } }
+  a182 := n + 182
+  total = total + scale(a182)
+  if a182 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a182 } }
+  a183 := n + 183
+  total = total + scale(a183)
+  if a183 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a183 } }
+  a184 := n + 184
+  total = total + scale(a184)
+  if a184 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a184 } }
+  a185 := n + 185
+  total = total + scale(a185)
+  if a185 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a185 } }
+  a186 := n + 186
+  total = total + scale(a186)
+  if a186 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a186 } }
+  a187 := n + 187
+  total = total + scale(a187)
+  if a187 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a187 } }
+  a188 := n + 188
+  total = total + scale(a188)
+  if a188 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a188 } }
+  a189 := n + 189
+  total = total + scale(a189)
+  if a189 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a189 } }
+  a190 := n + 190
+  total = total + scale(a190)
+  if a190 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a190 } }
+  a191 := n + 191
+  total = total + scale(a191)
+  if a191 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a191 } }
+  a192 := n + 192
+  total = total + scale(a192)
+  if a192 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a192 } }
+  a193 := n + 193
+  total = total + scale(a193)
+  if a193 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a193 } }
+  a194 := n + 194
+  total = total + scale(a194)
+  if a194 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a194 } }
+  a195 := n + 195
+  total = total + scale(a195)
+  if a195 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a195 } }
+  a196 := n + 196
+  total = total + scale(a196)
+  if a196 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a196 } }
+  a197 := n + 197
+  total = total + scale(a197)
+  if a197 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a197 } }
+  a198 := n + 198
+  total = total + scale(a198)
+  if a198 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a198 } }
+  a199 := n + 199
+  total = total + scale(a199)
+  if a199 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a199 } }
+  a200 := n + 200
+  total = total + scale(a200)
+  if a200 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a200 } }
+  if n < 0 { return -1 }
+  checked := check(n)!
+  total = total + checked
+  a201 := n + 201
+  total = total + scale(a201)
+  if a201 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a201 } }
+  a202 := n + 202
+  total = total + scale(a202)
+  if a202 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a202 } }
+  a203 := n + 203
+  total = total + scale(a203)
+  if a203 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a203 } }
+  a204 := n + 204
+  total = total + scale(a204)
+  if a204 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a204 } }
+  a205 := n + 205
+  total = total + scale(a205)
+  if a205 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a205 } }
+  a206 := n + 206
+  total = total + scale(a206)
+  if a206 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a206 } }
+  a207 := n + 207
+  total = total + scale(a207)
+  if a207 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a207 } }
+  a208 := n + 208
+  total = total + scale(a208)
+  if a208 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a208 } }
+  a209 := n + 209
+  total = total + scale(a209)
+  if a209 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a209 } }
+  a210 := n + 210
+  total = total + scale(a210)
+  if a210 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a210 } }
+  a211 := n + 211
+  total = total + scale(a211)
+  if a211 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a211 } }
+  a212 := n + 212
+  total = total + scale(a212)
+  if a212 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a212 } }
+  a213 := n + 213
+  total = total + scale(a213)
+  if a213 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a213 } }
+  a214 := n + 214
+  total = total + scale(a214)
+  if a214 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a214 } }
+  a215 := n + 215
+  total = total + scale(a215)
+  if a215 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a215 } }
+  a216 := n + 216
+  total = total + scale(a216)
+  if a216 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a216 } }
+  a217 := n + 217
+  total = total + scale(a217)
+  if a217 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a217 } }
+  a218 := n + 218
+  total = total + scale(a218)
+  if a218 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a218 } }
+  a219 := n + 219
+  total = total + scale(a219)
+  if a219 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a219 } }
+  a220 := n + 220
+  total = total + scale(a220)
+  if a220 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a220 } }
+  a221 := n + 221
+  total = total + scale(a221)
+  if a221 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a221 } }
+  a222 := n + 222
+  total = total + scale(a222)
+  if a222 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a222 } }
+  a223 := n + 223
+  total = total + scale(a223)
+  if a223 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a223 } }
+  a224 := n + 224
+  total = total + scale(a224)
+  if a224 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a224 } }
+  a225 := n + 225
+  total = total + scale(a225)
+  if a225 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a225 } }
+  a226 := n + 226
+  total = total + scale(a226)
+  if a226 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a226 } }
+  a227 := n + 227
+  total = total + scale(a227)
+  if a227 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a227 } }
+  a228 := n + 228
+  total = total + scale(a228)
+  if a228 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a228 } }
+  a229 := n + 229
+  total = total + scale(a229)
+  if a229 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a229 } }
+  a230 := n + 230
+  total = total + scale(a230)
+  if a230 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a230 } }
+  a231 := n + 231
+  total = total + scale(a231)
+  if a231 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a231 } }
+  a232 := n + 232
+  total = total + scale(a232)
+  if a232 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a232 } }
+  a233 := n + 233
+  total = total + scale(a233)
+  if a233 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a233 } }
+  a234 := n + 234
+  total = total + scale(a234)
+  if a234 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a234 } }
+  a235 := n + 235
+  total = total + scale(a235)
+  if a235 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a235 } }
+  a236 := n + 236
+  total = total + scale(a236)
+  if a236 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a236 } }
+  a237 := n + 237
+  total = total + scale(a237)
+  if a237 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a237 } }
+  a238 := n + 238
+  total = total + scale(a238)
+  if a238 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a238 } }
+  a239 := n + 239
+  total = total + scale(a239)
+  if a239 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a239 } }
+  a240 := n + 240
+  total = total + scale(a240)
+  if a240 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a240 } }
+  a241 := n + 241
+  total = total + scale(a241)
+  if a241 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a241 } }
+  a242 := n + 242
+  total = total + scale(a242)
+  if a242 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a242 } }
+  a243 := n + 243
+  total = total + scale(a243)
+  if a243 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a243 } }
+  a244 := n + 244
+  total = total + scale(a244)
+  if a244 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a244 } }
+  a245 := n + 245
+  total = total + scale(a245)
+  if a245 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a245 } }
+  a246 := n + 246
+  total = total + scale(a246)
+  if a246 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a246 } }
+  a247 := n + 247
+  total = total + scale(a247)
+  if a247 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a247 } }
+  a248 := n + 248
+  total = total + scale(a248)
+  if a248 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a248 } }
+  a249 := n + 249
+  total = total + scale(a249)
+  if a249 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a249 } }
+  a250 := n + 250
+  total = total + scale(a250)
+  if a250 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a250 } }
+  a251 := n + 251
+  total = total + scale(a251)
+  if a251 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a251 } }
+  a252 := n + 252
+  total = total + scale(a252)
+  if a252 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a252 } }
+  a253 := n + 253
+  total = total + scale(a253)
+  if a253 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a253 } }
+  a254 := n + 254
+  total = total + scale(a254)
+  if a254 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a254 } }
+  a255 := n + 255
+  total = total + scale(a255)
+  if a255 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a255 } }
+  a256 := n + 256
+  total = total + scale(a256)
+  if a256 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a256 } }
+  a257 := n + 257
+  total = total + scale(a257)
+  if a257 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a257 } }
+  a258 := n + 258
+  total = total + scale(a258)
+  if a258 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a258 } }
+  a259 := n + 259
+  total = total + scale(a259)
+  if a259 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a259 } }
+  a260 := n + 260
+  total = total + scale(a260)
+  if a260 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a260 } }
+  a261 := n + 261
+  total = total + scale(a261)
+  if a261 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a261 } }
+  a262 := n + 262
+  total = total + scale(a262)
+  if a262 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a262 } }
+  a263 := n + 263
+  total = total + scale(a263)
+  if a263 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a263 } }
+  a264 := n + 264
+  total = total + scale(a264)
+  if a264 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a264 } }
+  a265 := n + 265
+  total = total + scale(a265)
+  if a265 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a265 } }
+  a266 := n + 266
+  total = total + scale(a266)
+  if a266 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a266 } }
+  a267 := n + 267
+  total = total + scale(a267)
+  if a267 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a267 } }
+  a268 := n + 268
+  total = total + scale(a268)
+  if a268 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a268 } }
+  a269 := n + 269
+  total = total + scale(a269)
+  if a269 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a269 } }
+  a270 := n + 270
+  total = total + scale(a270)
+  if a270 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a270 } }
+  a271 := n + 271
+  total = total + scale(a271)
+  if a271 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a271 } }
+  a272 := n + 272
+  total = total + scale(a272)
+  if a272 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a272 } }
+  a273 := n + 273
+  total = total + scale(a273)
+  if a273 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a273 } }
+  a274 := n + 274
+  total = total + scale(a274)
+  if a274 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a274 } }
+  a275 := n + 275
+  total = total + scale(a275)
+  if a275 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a275 } }
+  a276 := n + 276
+  total = total + scale(a276)
+  if a276 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a276 } }
+  a277 := n + 277
+  total = total + scale(a277)
+  if a277 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a277 } }
+  a278 := n + 278
+  total = total + scale(a278)
+  if a278 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a278 } }
+  a279 := n + 279
+  total = total + scale(a279)
+  if a279 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a279 } }
+  a280 := n + 280
+  total = total + scale(a280)
+  if a280 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a280 } }
+  a281 := n + 281
+  total = total + scale(a281)
+  if a281 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a281 } }
+  a282 := n + 282
+  total = total + scale(a282)
+  if a282 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a282 } }
+  a283 := n + 283
+  total = total + scale(a283)
+  if a283 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a283 } }
+  a284 := n + 284
+  total = total + scale(a284)
+  if a284 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a284 } }
+  a285 := n + 285
+  total = total + scale(a285)
+  if a285 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a285 } }
+  a286 := n + 286
+  total = total + scale(a286)
+  if a286 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a286 } }
+  a287 := n + 287
+  total = total + scale(a287)
+  if a287 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a287 } }
+  a288 := n + 288
+  total = total + scale(a288)
+  if a288 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a288 } }
+  a289 := n + 289
+  total = total + scale(a289)
+  if a289 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a289 } }
+  a290 := n + 290
+  total = total + scale(a290)
+  if a290 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a290 } }
+  a291 := n + 291
+  total = total + scale(a291)
+  if a291 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a291 } }
+  a292 := n + 292
+  total = total + scale(a292)
+  if a292 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a292 } }
+  a293 := n + 293
+  total = total + scale(a293)
+  if a293 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a293 } }
+  a294 := n + 294
+  total = total + scale(a294)
+  if a294 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a294 } }
+  a295 := n + 295
+  total = total + scale(a295)
+  if a295 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a295 } }
+  a296 := n + 296
+  total = total + scale(a296)
+  if a296 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a296 } }
+  a297 := n + 297
+  total = total + scale(a297)
+  if a297 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a297 } }
+  a298 := n + 298
+  total = total + scale(a298)
+  if a298 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a298 } }
+  a299 := n + 299
+  total = total + scale(a299)
+  if a299 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a299 } }
+  a300 := n + 300
+  total = total + scale(a300)
+  if a300 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a300 } }
+  a301 := n + 301
+  total = total + scale(a301)
+  if a301 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a301 } }
+  a302 := n + 302
+  total = total + scale(a302)
+  if a302 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a302 } }
+  a303 := n + 303
+  total = total + scale(a303)
+  if a303 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a303 } }
+  a304 := n + 304
+  total = total + scale(a304)
+  if a304 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a304 } }
+  a305 := n + 305
+  total = total + scale(a305)
+  if a305 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a305 } }
+  a306 := n + 306
+  total = total + scale(a306)
+  if a306 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a306 } }
+  a307 := n + 307
+  total = total + scale(a307)
+  if a307 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a307 } }
+  a308 := n + 308
+  total = total + scale(a308)
+  if a308 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a308 } }
+  a309 := n + 309
+  total = total + scale(a309)
+  if a309 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a309 } }
+  a310 := n + 310
+  total = total + scale(a310)
+  if a310 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a310 } }
+  a311 := n + 311
+  total = total + scale(a311)
+  if a311 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a311 } }
+  a312 := n + 312
+  total = total + scale(a312)
+  if a312 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a312 } }
+  a313 := n + 313
+  total = total + scale(a313)
+  if a313 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a313 } }
+  a314 := n + 314
+  total = total + scale(a314)
+  if a314 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a314 } }
+  a315 := n + 315
+  total = total + scale(a315)
+  if a315 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a315 } }
+  a316 := n + 316
+  total = total + scale(a316)
+  if a316 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a316 } }
+  a317 := n + 317
+  total = total + scale(a317)
+  if a317 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a317 } }
+  a318 := n + 318
+  total = total + scale(a318)
+  if a318 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a318 } }
+  a319 := n + 319
+  total = total + scale(a319)
+  if a319 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a319 } }
+  a320 := n + 320
+  total = total + scale(a320)
+  if a320 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a320 } }
+  a321 := n + 321
+  total = total + scale(a321)
+  if a321 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a321 } }
+  a322 := n + 322
+  total = total + scale(a322)
+  if a322 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a322 } }
+  a323 := n + 323
+  total = total + scale(a323)
+  if a323 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a323 } }
+  a324 := n + 324
+  total = total + scale(a324)
+  if a324 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a324 } }
+  a325 := n + 325
+  total = total + scale(a325)
+  if a325 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a325 } }
+  a326 := n + 326
+  total = total + scale(a326)
+  if a326 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a326 } }
+  a327 := n + 327
+  total = total + scale(a327)
+  if a327 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a327 } }
+  a328 := n + 328
+  total = total + scale(a328)
+  if a328 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a328 } }
+  a329 := n + 329
+  total = total + scale(a329)
+  if a329 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a329 } }
+  a330 := n + 330
+  total = total + scale(a330)
+  if a330 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a330 } }
+  a331 := n + 331
+  total = total + scale(a331)
+  if a331 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a331 } }
+  a332 := n + 332
+  total = total + scale(a332)
+  if a332 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a332 } }
+  a333 := n + 333
+  total = total + scale(a333)
+  if a333 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a333 } }
+  a334 := n + 334
+  total = total + scale(a334)
+  if a334 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a334 } }
+  a335 := n + 335
+  total = total + scale(a335)
+  if a335 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a335 } }
+  a336 := n + 336
+  total = total + scale(a336)
+  if a336 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a336 } }
+  a337 := n + 337
+  total = total + scale(a337)
+  if a337 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a337 } }
+  a338 := n + 338
+  total = total + scale(a338)
+  if a338 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a338 } }
+  a339 := n + 339
+  total = total + scale(a339)
+  if a339 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a339 } }
+  a340 := n + 340
+  total = total + scale(a340)
+  if a340 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a340 } }
+  a341 := n + 341
+  total = total + scale(a341)
+  if a341 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a341 } }
+  a342 := n + 342
+  total = total + scale(a342)
+  if a342 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a342 } }
+  a343 := n + 343
+  total = total + scale(a343)
+  if a343 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a343 } }
+  a344 := n + 344
+  total = total + scale(a344)
+  if a344 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a344 } }
+  a345 := n + 345
+  total = total + scale(a345)
+  if a345 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a345 } }
+  a346 := n + 346
+  total = total + scale(a346)
+  if a346 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a346 } }
+  a347 := n + 347
+  total = total + scale(a347)
+  if a347 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a347 } }
+  a348 := n + 348
+  total = total + scale(a348)
+  if a348 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a348 } }
+  a349 := n + 349
+  total = total + scale(a349)
+  if a349 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a349 } }
+  a350 := n + 350
+  total = total + scale(a350)
+  if a350 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a350 } }
+  a351 := n + 351
+  total = total + scale(a351)
+  if a351 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a351 } }
+  a352 := n + 352
+  total = total + scale(a352)
+  if a352 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a352 } }
+  a353 := n + 353
+  total = total + scale(a353)
+  if a353 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a353 } }
+  a354 := n + 354
+  total = total + scale(a354)
+  if a354 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a354 } }
+  a355 := n + 355
+  total = total + scale(a355)
+  if a355 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a355 } }
+  a356 := n + 356
+  total = total + scale(a356)
+  if a356 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a356 } }
+  a357 := n + 357
+  total = total + scale(a357)
+  if a357 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a357 } }
+  a358 := n + 358
+  total = total + scale(a358)
+  if a358 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a358 } }
+  a359 := n + 359
+  total = total + scale(a359)
+  if a359 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a359 } }
+  a360 := n + 360
+  total = total + scale(a360)
+  if a360 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a360 } }
+  a361 := n + 361
+  total = total + scale(a361)
+  if a361 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a361 } }
+  a362 := n + 362
+  total = total + scale(a362)
+  if a362 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a362 } }
+  a363 := n + 363
+  total = total + scale(a363)
+  if a363 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a363 } }
+  a364 := n + 364
+  total = total + scale(a364)
+  if a364 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a364 } }
+  a365 := n + 365
+  total = total + scale(a365)
+  if a365 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a365 } }
+  a366 := n + 366
+  total = total + scale(a366)
+  if a366 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a366 } }
+  a367 := n + 367
+  total = total + scale(a367)
+  if a367 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a367 } }
+  a368 := n + 368
+  total = total + scale(a368)
+  if a368 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a368 } }
+  a369 := n + 369
+  total = total + scale(a369)
+  if a369 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a369 } }
+  a370 := n + 370
+  total = total + scale(a370)
+  if a370 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a370 } }
+  a371 := n + 371
+  total = total + scale(a371)
+  if a371 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a371 } }
+  a372 := n + 372
+  total = total + scale(a372)
+  if a372 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a372 } }
+  a373 := n + 373
+  total = total + scale(a373)
+  if a373 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a373 } }
+  a374 := n + 374
+  total = total + scale(a374)
+  if a374 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a374 } }
+  a375 := n + 375
+  total = total + scale(a375)
+  if a375 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a375 } }
+  a376 := n + 376
+  total = total + scale(a376)
+  if a376 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a376 } }
+  a377 := n + 377
+  total = total + scale(a377)
+  if a377 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a377 } }
+  a378 := n + 378
+  total = total + scale(a378)
+  if a378 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a378 } }
+  a379 := n + 379
+  total = total + scale(a379)
+  if a379 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a379 } }
+  a380 := n + 380
+  total = total + scale(a380)
+  if a380 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a380 } }
+  a381 := n + 381
+  total = total + scale(a381)
+  if a381 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a381 } }
+  a382 := n + 382
+  total = total + scale(a382)
+  if a382 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a382 } }
+  a383 := n + 383
+  total = total + scale(a383)
+  if a383 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a383 } }
+  a384 := n + 384
+  total = total + scale(a384)
+  if a384 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a384 } }
+  a385 := n + 385
+  total = total + scale(a385)
+  if a385 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a385 } }
+  a386 := n + 386
+  total = total + scale(a386)
+  if a386 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a386 } }
+  a387 := n + 387
+  total = total + scale(a387)
+  if a387 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a387 } }
+  a388 := n + 388
+  total = total + scale(a388)
+  if a388 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a388 } }
+  a389 := n + 389
+  total = total + scale(a389)
+  if a389 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a389 } }
+  a390 := n + 390
+  total = total + scale(a390)
+  if a390 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a390 } }
+  a391 := n + 391
+  total = total + scale(a391)
+  if a391 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a391 } }
+  a392 := n + 392
+  total = total + scale(a392)
+  if a392 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a392 } }
+  a393 := n + 393
+  total = total + scale(a393)
+  if a393 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a393 } }
+  a394 := n + 394
+  total = total + scale(a394)
+  if a394 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a394 } }
+  a395 := n + 395
+  total = total + scale(a395)
+  if a395 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a395 } }
+  a396 := n + 396
+  total = total + scale(a396)
+  if a396 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a396 } }
+  a397 := n + 397
+  total = total + scale(a397)
+  if a397 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a397 } }
+  a398 := n + 398
+  total = total + scale(a398)
+  if a398 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a398 } }
+  a399 := n + 399
+  total = total + scale(a399)
+  if a399 % 100 == 0 { tally = Tally { count: tally.count + 1, last: a399 } }
+  total + tally.count * 1000000 + tally.last
+}
+
+fn main() {
+  bytes: Array u8 := [0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107, 114, 121, 128, 135, 142, 149, 156, 163, 170, 177, 184, 191, 198, 205, 212, 219, 226, 233, 240, 247, 254, 5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 2, 9]
+  sum := 0
+  for b in bytes { sum = sum + (b as i64) }
+  print(`${bytes.len()} ${sum}`)
+  words := ["w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39", "w40", "w41", "w42", "w43", "w44", "w45", "w46", "w47", "w48", "w49", "w50", "w51", "w52", "w53", "w54", "w55", "w56", "w57", "w58", "w59", "w60", "w61", "w62", "w63", "w64", "w65", "w66", "w67", "w68", "w69", "w70", "w71", "w72", "w73", "w74", "w75", "w76", "w77", "w78", "w79", "w80", "w81", "w82", "w83", "w84", "w85", "w86", "w87", "w88", "w89", "w90", "w91", "w92", "w93", "w94", "w95", "w96", "w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39", "w40", "w41", "w42", "w43", "w44", "w45", "w46", "w47", "w48", "w49", "w50", "w51", "w52", "w53", "w54", "w55", "w56", "w57", "w58", "w59", "w60", "w61", "w62", "w63", "w64", "w65", "w66", "w67", "w68", "w69", "w70", "w71", "w72", "w73", "w74", "w75", "w76", "w77", "w78", "w79", "w80", "w81", "w82", "w83", "w84", "w85", "w86", "w87", "w88", "w89", "w90", "w91", "w92", "w93", "w94", "w95", "w96", "w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39", "w40", "w41", "w42", "w43", "w44", "w45", "w46", "w47", "w48", "w49", "w50", "w51", "w52", "w53", "w54", "w55", "w56", "w57", "w58", "w59", "w60", "w61", "w62", "w63", "w64", "w65", "w66", "w67", "w68", "w69", "w70", "w71", "w72", "w73", "w74", "w75", "w76", "w77", "w78", "w79", "w80", "w81", "w82", "w83", "w84", "w85", "w86", "w87", "w88", "w89", "w90", "w91", "w92", "w93", "w94", "w95", "w96", "w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39", "w40", "w41", "w42", "w43", "w44", "w45", "w46", "w47", "w48", "w49", "w50", "w51", "w52", "w53", "w54", "w55", "w56", "w57", "w58", "w59", "w60", "w61", "w62", "w63", "w64", "w65", "w66", "w67", "w68", "w69", "w70", "w71", "w72", "w73", "w74", "w75", "w76", "w77", "w78", "w79", "w80", "w81", "w82", "w83", "w84", "w85", "w86", "w87", "w88", "w89", "w90", "w91", "w92", "w93", "w94", "w95", "w96", "w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39", "w40", "w41", "w42", "w43", "w44", "w45", "w46", "w47", "w48", "w49", "w50", "w51", "w52", "w53", "w54", "w55", "w56", "w57", "w58", "w59", "w60", "w61", "w62", "w63", "w64", "w65", "w66", "w67", "w68", "w69", "w70", "w71", "w72", "w73", "w74", "w75", "w76", "w77", "w78", "w79", "w80", "w81", "w82", "w83", "w84", "w85", "w86", "w87", "w88", "w89", "w90", "w91", "w92", "w93", "w94", "w95", "w96", "w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39", "w40", "w41", "w42", "w43", "w44", "w45", "w46", "w47", "w48", "w49", "w50", "w51", "w52", "w53", "w54", "w55", "w56", "w57", "w58", "w59", "w60", "w61", "w62", "w63", "w64", "w65", "w66", "w67", "w68", "w69", "w70", "w71", "w72", "w73", "w74", "w75", "w76", "w77", "w78", "w79", "w80", "w81", "w82", "w83", "w84", "w85", "w86", "w87", "w88", "w89", "w90", "w91", "w92", "w93", "w94", "w95", "w96", "w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39", "w40", "w41", "w42", "w43", "w44", "w45", "w46", "w47", "w48", "w49", "w50", "w51", "w52", "w53", "w54", "w55", "w56", "w57", "w58", "w59", "w60", "w61", "w62", "w63", "w64", "w65", "w66", "w67", "w68", "w69", "w70", "w71", "w72", "w73", "w74", "w75", "w76", "w77", "w78", "w79", "w80", "w81", "w82", "w83", "w84", "w85", "w86", "w87", "w88", "w89", "w90", "w91", "w92", "w93", "w94", "w95", "w96", "w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39", "w40", "w41", "w42", "w43", "w44", "w45", "w46", "w47", "w48", "w49", "w50", "w51", "w52", "w53", "w54", "w55", "w56", "w57", "w58", "w59", "w60", "w61", "w62", "w63", "w64", "w65", "w66", "w67", "w68", "w69", "w70", "w71", "w72", "w73", "w74", "w75", "w76", "w77", "w78", "w79", "w80", "w81", "w82", "w83", "w84", "w85", "w86", "w87", "w88", "w89", "w90", "w91", "w92", "w93", "w94", "w95", "w96", "w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39", "w40", "w41", "w42", "w43", "w44", "w45", "w46", "w47", "w48", "w49", "w50", "w51", "w52", "w53", "w54", "w55", "w56", "w57", "w58", "w59", "w60", "w61", "w62", "w63", "w64", "w65", "w66", "w67", "w68", "w69", "w70", "w71", "w72", "w73", "w74", "w75", "w76", "w77", "w78", "w79", "w80", "w81", "w82", "w83", "w84", "w85", "w86", "w87", "w88", "w89", "w90", "w91", "w92", "w93", "w94", "w95", "w96", "w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39", "w40", "w41", "w42", "w43", "w44", "w45", "w46", "w47", "w48", "w49", "w50", "w51", "w52", "w53", "w54", "w55", "w56", "w57", "w58", "w59", "w60", "w61", "w62", "w63", "w64", "w65", "w66", "w67", "w68", "w69", "w70", "w71", "w72", "w73", "w74", "w75", "w76", "w77", "w78", "w79", "w80", "w81", "w82", "w83", "w84", "w85", "w86", "w87", "w88", "w89", "w90", "w91", "w92", "w93", "w94", "w95", "w96", "w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39", "w40", "w41", "w42", "w43", "w44", "w45", "w46", "w47", "w48", "w49", "w50", "w51", "w52", "w53", "w54", "w55", "w56", "w57", "w58", "w59", "w60", "w61", "w62", "w63", "w64", "w65", "w66", "w67", "w68", "w69", "w70", "w71", "w72", "w73", "w74", "w75", "w76", "w77", "w78", "w79", "w80", "w81", "w82", "w83", "w84", "w85", "w86", "w87", "w88", "w89", "w90", "w91", "w92", "w93", "w94", "w95", "w96", "w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39", "w40", "w41", "w42", "w43", "w44", "w45", "w46", "w47", "w48", "w49", "w50", "w51", "w52", "w53", "w54", "w55", "w56", "w57", "w58", "w59", "w60", "w61", "w62", "w63", "w64", "w65", "w66", "w67", "w68", "w69", "w70", "w71", "w72", "w73", "w74", "w75", "w76", "w77", "w78", "w79", "w80", "w81", "w82", "w83", "w84", "w85", "w86", "w87", "w88", "w89", "w90", "w91", "w92", "w93", "w94", "w95", "w96", "w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39", "w40", "w41", "w42", "w43", "w44", "w45", "w46", "w47", "w48", "w49", "w50", "w51", "w52", "w53", "w54", "w55", "w56", "w57", "w58", "w59", "w60", "w61", "w62", "w63", "w64", "w65", "w66", "w67", "w68", "w69", "w70", "w71", "w72", "w73", "w74", "w75", "w76", "w77", "w78", "w79", "w80", "w81", "w82", "w83", "w84", "w85", "w86", "w87", "w88", "w89", "w90", "w91", "w92", "w93", "w94", "w95", "w96", "w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39", "w40", "w41", "w42", "w43", "w44", "w45", "w46", "w47", "w48", "w49", "w50", "w51", "w52", "w53", "w54", "w55", "w56", "w57", "w58", "w59", "w60", "w61", "w62", "w63", "w64", "w65", "w66", "w67", "w68", "w69", "w70", "w71", "w72", "w73", "w74", "w75", "w76", "w77", "w78", "w79", "w80", "w81", "w82", "w83", "w84", "w85", "w86", "w87", "w88", "w89", "w90", "w91", "w92", "w93", "w94", "w95", "w96", "w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39", "w40", "w41", "w42", "w43", "w44", "w45", "w46", "w47", "w48", "w49", "w50", "w51", "w52", "w53", "w54", "w55", "w56", "w57", "w58", "w59", "w60", "w61", "w62", "w63", "w64", "w65", "w66", "w67", "w68", "w69", "w70", "w71", "w72", "w73", "w74", "w75", "w76", "w77", "w78", "w79", "w80", "w81", "w82", "w83", "w84", "w85", "w86", "w87", "w88", "w89", "w90", "w91", "w92", "w93", "w94", "w95", "w96", "w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39", "w40", "w41", "w42", "w43", "w44"]
+  print(`${words.len()} ${words[1499]}`)
+  print(show(long_body(5)))
+  print(show(long_body(-3)))
+  print(show(long_body(13)))
+}
