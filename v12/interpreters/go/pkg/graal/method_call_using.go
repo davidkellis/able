@@ -74,6 +74,18 @@ func (g *gen) prepareUsingMethodCall(expr ast.Expression) (*usingMethodPlan, err
 	if err != nil {
 		return nil, err
 	}
+	if candidate != nil && candidate.methodBinding == nil && !static && g.ufcsFunctionCandidate(name.Name, candidate) {
+		// `value.f(args) using Impl` calling the free function f is the call
+		// `f(value, args) using Impl`.
+		direct := *call
+		direct.Callee = name
+		direct.Arguments = append([]ast.Expression{member.Object}, call.Arguments...)
+		sig, normalized, err := g.namedFunction(g.fns[name.Name], g.generics[name.Name], &direct)
+		if err != nil {
+			return nil, err
+		}
+		return &usingMethodPlan{sig: sig, call: normalized}, nil
+	}
 	if candidate == nil || candidate.methodBinding == nil {
 		return nil, g.fail(call.Using[0], "using requires a method declaration with generic bounds")
 	}
@@ -140,4 +152,18 @@ func (g *gen) emitUsingMethodCall(plan *usingMethodPlan) (valType, error) {
 	}
 	g.a.invoke(0xb8, programClass, plan.sig.jvm, plan.sig.desc, false)
 	return plan.sig.ret, nil
+}
+
+// ufcsFunctionCandidate reports a member-call candidate that is the free
+// function of that name called with the receiver first.
+func (g *gen) ufcsFunctionCandidate(name string, candidate *callableCandidate) bool {
+	if candidate.sig == nil || candidate.declaration != nil || candidate.bound != nil || candidate.field != nil || candidate.closure != nil {
+		return false
+	}
+	for _, declaration := range functionGroup(g.fns[name], g.generics[name]) {
+		if declaration.fn == candidate.sig.fn {
+			return true
+		}
+	}
+	return false
 }

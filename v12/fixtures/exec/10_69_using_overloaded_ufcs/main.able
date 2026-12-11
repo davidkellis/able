@@ -1,0 +1,31 @@
+package main
+
+## `using` on calls to an overloaded generic function, called directly and
+## with method-call syntax (UFCS), next to a non-generic overload.
+
+interface Rank { fn rank(self: Self) -> i32; }
+
+struct Item { value: i32 }
+
+ByItem = impl Rank for Item {
+  fn rank(self: Self) -> i32 { self.value }
+}
+
+Doubled = impl Rank for Item {
+  fn rank(self: Self) -> i32 { self.value * 2 }
+}
+
+fn score(value: String) -> i32 { 10 }
+fn score<T: Rank>(value: T) -> i32 { value.rank() }
+fn score<T: Rank>(value: T, extra: i32) -> i32 { value.rank() + extra }
+
+fn main() -> void {
+  item := Item { value: 7 }
+  print(score("ordinary"))
+  print("ordinary".score())
+  print(score(item, 1) using ByItem)
+  print(item.score(2) using ByItem)
+  print(item.score() using ByItem)
+  print(item.score() using Doubled)
+  print(Item { value: 4 }.score(1) using Doubled)
+}

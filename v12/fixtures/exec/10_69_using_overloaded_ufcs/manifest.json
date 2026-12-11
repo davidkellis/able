@@ -1,0 +1,15 @@
+{
+  "description": "using on calls to an overloaded generic function, direct and with method-call syntax",
+  "expect": {
+    "stdout": [
+      "10",
+      "10",
+      "8",
+      "9",
+      "7",
+      "14",
+      "9"
+    ],
+    "exit": 0
+  }
+}
