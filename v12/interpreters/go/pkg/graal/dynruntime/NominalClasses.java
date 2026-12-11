@@ -188,8 +188,15 @@ public final class NominalClasses {
         if (array != null) return array == value;
         Candidate expected = local.candidates.get(name);
         Artifact owner = parents.get(value);
-        return expected != null && expected.equals(owner.candidates.get(name))
+        return expected != null && borrowable(expected, owner.candidates.get(name))
             && digest(owner.image(name)).equals(expected.digest());
+    }
+
+    // A reference row asks for the ancestor's own class. Inside a checked graph
+    // (a retained struct's interface field, say) the identical image the
+    // ancestor defined itself is exactly that class.
+    private static boolean borrowable(Candidate mine, Candidate theirs) {
+        return mine.equals(theirs) || mine.reference() && theirs != null && !theirs.reference() && mine.sameImage(theirs);
     }
 
     private boolean verify(String name, Set<String> pending, Artifact ancestor) throws Exception {
@@ -198,7 +205,7 @@ public final class NominalClasses {
             return local.codeContext != null && local.codeContext.equals(ancestor.codeContext);
         if (pending.contains(name)) return true;
         Candidate mine = local.candidates.get(name), theirs = ancestor.candidates.get(name);
-        if (mine == null || !mine.equals(theirs)) return false;
+        if (mine == null || !borrowable(mine, theirs)) return false;
         byte[] bytes = local.image(name);
         if (!digest(bytes).equals(mine.digest()) || !digest(ancestor.image(name)).equals(mine.digest())) return false;
         pending.add(name);

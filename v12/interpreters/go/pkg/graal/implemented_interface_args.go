@@ -20,6 +20,14 @@ func implementedInterfaceArguments(name string, got valType, structs map[string]
 		}
 		return []valType{integerType(32, false)}
 	}
+	// A value that carries its implementation (Self inside a default method of
+	// an impl specialized for captured evidence) reads that impl's arguments,
+	// which keep the evidence; the carrier's first impl may be another variant.
+	for _, dictionary := range got.dictionaries {
+		if args := interfaceArgsNamed(dictionary, name); args != nil {
+			return args
+		}
+	}
 	for _, layout := range implementationLayoutsFor(got, structs) {
 		for _, bound := range layout.methodImpls {
 			if args := interfaceArgsNamed(bound.iface, name); args != nil {
@@ -113,7 +121,9 @@ func interfaceArgsNamed(iface *ifaceLayout, name string) []valType {
 	if owner.name == name && len(iface.args) > 0 {
 		return iface.args
 	}
-	for _, base := range iface.bases {
+	// Dependent bases (`interface Cursor for Self : Iterator Self`) live on
+	// the concrete implementation dictionary rather than the erased graph.
+	for _, base := range append(append([]*ifaceLayout(nil), iface.bases...), iface.concreteBaseLayouts...) {
 		if args := interfaceArgsNamed(base, name); args != nil {
 			return args
 		}
