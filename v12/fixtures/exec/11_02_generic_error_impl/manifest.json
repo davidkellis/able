@@ -1,0 +1,14 @@
+{
+  "description": "a generic struct implements Error through impl<T: Display> Error for Failed T",
+  "expect": {
+    "stdout": [
+      "ok 7",
+      "not seven: x",
+      "boom: 42",
+      "0",
+      "flag: true",
+      "no cause"
+    ],
+    "exit": 0
+  }
+}

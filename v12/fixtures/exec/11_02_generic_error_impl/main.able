@@ -1,0 +1,30 @@
+## A generic struct implements Error for every type argument that meets the
+## impl's constraint (impl<T: Display> Error for Failed T).
+
+struct Failed T { value: T, label: String }
+
+impl<T: Display> Error for Failed T {
+  fn message(self: Self) -> String { `${self.label}: ${self.value}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn parse_seven(s: String) -> !i32 {
+  if s == "7" { return 7 }
+  Failed String { value: s, label: "not seven" }
+}
+
+fn boom(n: i64) -> i64 { raise Failed i64 { value: n, label: "boom" } }
+
+fn describe(r: !i32) -> String {
+  r match { case e: Error => e.message(), case v: i32 => `ok ${v}` }
+}
+
+fn main() {
+  print(describe(parse_seven("7")))
+  print(describe(parse_seven("x")))
+  r := do { boom(42) } rescue { case e: Error => { print(e.message()); 0 } }
+  print(r)
+  e: Error := Failed bool { value: true, label: "flag" }
+  print(e.message())
+  print(e.cause() match { case nil => "no cause", case _: Error => "cause" })
+}

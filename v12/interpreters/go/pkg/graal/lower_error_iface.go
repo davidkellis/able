@@ -65,6 +65,14 @@ func collectErrorImpls(filename string, module *ast.Module, structs map[string]*
 		if iface == nil || iface.className != errorClass {
 			continue
 		}
+		if len(impl.GenericParams) > 0 && len(impl.InterfaceArgs) == 0 {
+			sigs, err := noteGenericErrorImpl(filename, impl, structs, ifaces)
+			if err != nil {
+				return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
+			}
+			fns = append(fns, sigs...)
+			continue
+		}
 		if len(impl.GenericParams) > 0 || len(impl.InterfaceArgs) > 0 {
 			return nil, fmt.Errorf("%s:%d: this impl is not lowered yet", filename, lineOf(impl))
 		}
@@ -80,19 +88,9 @@ func collectErrorImpls(filename string, module *ast.Module, structs map[string]*
 			return nil, fmt.Errorf("%s:%d: duplicate impl Error for %s", filename, lineOf(impl), layout.name)
 		}
 		seen[layout.name] = true
-		methods := map[string]*ast.FunctionDefinition{}
-		for _, def := range impl.Definitions {
-			if def == nil || def.ID == nil {
-				return nil, fmt.Errorf("%s:%d: impl method is missing a name", filename, lineOf(impl))
-			}
-			if _, exists := methods[def.ID.Name]; exists {
-				return nil, fmt.Errorf("%s:%d: duplicate method %s", filename, lineOf(def), def.ID.Name)
-			}
-			methods[def.ID.Name] = def
-		}
-		message, cause := methods["message"], methods["cause"]
-		if message == nil || cause == nil || len(methods) != 2 {
-			return nil, fmt.Errorf("%s:%d: impl Error for %s needs message and cause", filename, lineOf(impl), layout.name)
+		message, cause, err := errorImplMethods(filename, impl, layout.name)
+		if err != nil {
+			return nil, err
 		}
 		self := valType{kind: kindStruct, class: layout.className}
 		msgSig, err := errorMethodSig(filename, structs, ifaces, layout, message, self, stringType(), "message")
@@ -111,18 +109,40 @@ func collectErrorImpls(filename string, module *ast.Module, structs map[string]*
 	return fns, nil
 }
 
-func errorMethodSig(filename string, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, layout *structLayout, fn *ast.FunctionDefinition, self, ret valType, method string) (*fnSig, error) {
+func errorImplMethods(filename string, impl *ast.ImplementationDefinition, target string) (*ast.FunctionDefinition, *ast.FunctionDefinition, error) {
+	methods := map[string]*ast.FunctionDefinition{}
+	for _, def := range impl.Definitions {
+		if def == nil || def.ID == nil {
+			return nil, nil, fmt.Errorf("%s:%d: impl method is missing a name", filename, lineOf(impl))
+		}
+		if _, exists := methods[def.ID.Name]; exists {
+			return nil, nil, fmt.Errorf("%s:%d: duplicate method %s", filename, lineOf(def), def.ID.Name)
+		}
+		methods[def.ID.Name] = def
+	}
+	message, cause := methods["message"], methods["cause"]
+	if message == nil || cause == nil || len(methods) != 2 {
+		return nil, nil, fmt.Errorf("%s:%d: impl Error for %s needs message and cause", filename, lineOf(impl), target)
+	}
+	return message, cause, nil
+}
+
+func errorMethodSig(filename string, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, layout *structLayout, fn *ast.FunctionDefinition, self, ret valType, method string, bindings ...map[string]valType) (*fnSig, error) {
+	var subst map[string]valType
+	if len(bindings) > 0 {
+		subst = bindings[0]
+	}
 	if fn.Body == nil || len(fn.GenericParams) > 0 || len(fn.Params) != 1 || fn.ReturnType == nil {
 		return nil, fmt.Errorf("%s:%d: %s must be fn %s(self: Self)", filename, lineOf(fn), method, method)
 	}
-	_, got, err := paramType(fn.Params[0], structs, self, ifaces, nil)
+	_, got, err := paramType(fn.Params[0], structs, self, ifaces, subst)
 	if err != nil {
 		return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(fn), err)
 	}
 	if !got.same(self) {
 		return nil, fmt.Errorf("%s:%d: %s receiver must be Self", filename, lineOf(fn), method)
 	}
-	actual, err := resolveTypeEnv(fn.ReturnType, structs, ifaces, nil)
+	actual, err := resolveTypeEnv(fn.ReturnType, structs, ifaces, subst)
 	if err != nil {
 		return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(fn), err)
 	}
@@ -138,6 +158,7 @@ func errorMethodSig(filename string, structs map[string]*structLayout, ifaces ma
 		desc:   methodDesc([]valType{self}, ret),
 		fn:     fn,
 		self:   self,
+		subst:  subst,
 	}, nil
 }
 

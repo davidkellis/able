@@ -105,6 +105,7 @@ func resetCompileState() {
 	funcValueClasses = map[string]string{}
 	ifaceBases = map[string][]string{}
 	blanketImpls = nil
+	errorBlankets = nil
 	blanketPending = nil
 	typeAliases = map[string]ast.TypeExpression{}
 	aliasTemplates = map[string]*aliasTemplate{}
