@@ -182,6 +182,7 @@ func defineInterfaceMethods(filename string, module *ast.Module, ifaces map[stri
 			continue
 		}
 		layout := ifaces[def.ID.Name]
+		inferSignatureGenerics(def.Signatures, append([]string{layout.selfName}, layout.typeParams...), structs, ifaces)
 		if err := addWhereConstraints(layout.where, layout.typeParams, map[string][]string{}, structs, ifaces, nil); err != nil {
 			return fmt.Errorf("%s:%d: %w", filename, lineOf(def), err)
 		}

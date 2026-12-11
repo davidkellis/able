@@ -1,0 +1,39 @@
+## An interface method signature may name implicit generic parameters
+## (`x: U`, §10.1): each method is generic in the names that are not types.
+
+interface Mapper for Self {
+  fn apply(self: Self, x: U) -> U
+  fn twice(self: Self, x: U) -> U { self.apply(self.apply(x)) }
+}
+
+struct Id {}
+impl Mapper for Id { fn apply(self: Self, x: U) -> U { x } }
+
+struct Loud { mark: String }
+impl Mapper for Loud {
+  fn apply(self: Self, x: U) -> U {
+    print(self.mark)
+    x
+  }
+}
+
+interface Collect for Self {
+  fn map_all(self: Self, xs: Array U, f: U -> V) -> Array V
+}
+
+struct Runner {}
+impl Collect for Runner {
+  fn map_all(self: Self, xs: Array U, f: U -> V) -> Array V {
+    out: Array V := []
+    for x in xs { out.push(f(x)) }
+    out
+  }
+}
+
+fn main() {
+  print(Id {}.apply(5))
+  print(Id {}.apply("five"))
+  print(Id {}.twice(7))
+  print(Loud { mark: "!" }.twice(true))
+  for word in Runner {}.map_all([1, 2, 3], { n => `n${n}` }) { print(word) }
+}

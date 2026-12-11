@@ -383,6 +383,7 @@
   {"id": "exec/09_14_lexical_ufcs","status": "seeded","spec_sections": ["7.1.4","7.2.3","7.4.1","7.4.3","7.6.1","9.4"],"focus": "Lexical callable aliases, generic receiver inference, captures and stable callee selection before argument evaluation"},
   {"id": "exec/09_15_local_recursive_results","status": "seeded","spec_sections": ["7.1.1","7.1.3","7.1.4","7.2.3","7.4.1"],"focus": "Inferred self/mutual local results, forward captures, floating argument contexts, recursive callbacks and escaped iteration cells"},
   {"id": "exec/10_01_interface_defaults_composites","status": "seeded","spec_sections": ["10.1"],"focus": "interface defaults, implicit vs explicit Self, and composite aliases"},
+  {"id": "exec/10_01_interface_implicit_method_generics","status": "seeded","spec_sections": ["10.1","7.1.5"],"focus": "interface method signatures and impls with implicit generic parameters (x: U), including a default method and a function-typed parameter"},
   {"id": "exec/10_02_impl_specificity_named_overrides","status": "seeded","spec_sections": ["10.2.1-10.2.5"],"focus": "impl specificity ordering, named impl disambiguation, and HKT target dispatch"},
   {"id": "exec/10_02_impl_where_clause","status": "seeded","spec_sections": ["10.2.1","4.1.5"],"focus": "impl-level where clauses apply to method bodies without duplicating method constraints"},
   {"id": "exec/10_03_default_body_self_dispatch","status": "seeded","spec_sections": ["10.3.4"],"focus": "Interface defaults dispatch self calls through the captured implementation"},

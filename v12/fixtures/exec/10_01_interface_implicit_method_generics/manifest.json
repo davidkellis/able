@@ -1,0 +1,17 @@
+{
+  "description": "interface method signatures with implicit generic parameters",
+  "expect": {
+    "stdout": [
+      "5",
+      "five",
+      "7",
+      "!",
+      "!",
+      "true",
+      "n1",
+      "n2",
+      "n3"
+    ],
+    "exit": 0
+  }
+}
