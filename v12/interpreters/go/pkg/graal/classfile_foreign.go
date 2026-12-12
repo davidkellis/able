@@ -19,13 +19,14 @@ func (p *constPool) foreignInterfaceAdaptIndex(identity, scope, slots, target, c
 	handle[0] = 6
 	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
 	index := len(p.bootstraps)
-	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.add(15, handle[:], 1), args: []int{
+	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.addRefs(15, handle[:], 1, ref), args: []int{
 		p.stringIndex(identity), p.stringIndex(scope), p.stringIndex(slots), p.classIndex(target), p.classIndex(caller),
 	}})
 	var body [4]byte
 	binary.BigEndian.PutUint16(body[:2], uint16(index))
-	binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType("$adapt", desc)))
-	constant := p.add(18, body[:], 1)
+	natIndex := p.nameAndType("$adapt", desc)
+	binary.BigEndian.PutUint16(body[2:], uint16(natIndex))
+	constant := p.addRefs(18, body[:], 1, natIndex)
 	p.dynamic[key] = constant
 	return constant
 }
@@ -44,13 +45,14 @@ func (p *constPool) dynamicImportIndex(scope, pkg string) int {
 	var handle [3]byte
 	handle[0] = 6 // REF_invokeStatic
 	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
-	method := bootstrapMethod{handle: p.add(15, handle[:], 1), args: []int{p.stringIndex(scope), p.stringIndex(pkg)}}
+	method := bootstrapMethod{handle: p.addRefs(15, handle[:], 1, ref), args: []int{p.stringIndex(scope), p.stringIndex(pkg)}}
 	index := len(p.bootstraps)
 	p.bootstraps = append(p.bootstraps, method)
 	var body [4]byte
 	binary.BigEndian.PutUint16(body[:2], uint16(index))
-	binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType("$import", "()V")))
-	constant := p.add(18, body[:], 1)
+	natIndex := p.nameAndType("$import", "()V")
+	binary.BigEndian.PutUint16(body[2:], uint16(natIndex))
+	constant := p.addRefs(18, body[:], 1, natIndex)
 	p.dynamic[key] = constant
 	return constant
 }
@@ -69,11 +71,12 @@ func (p *constPool) supplementalProofIndex(actual, identity, scope string) int {
 	handle[0] = 6
 	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
 	index := len(p.bootstraps)
-	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.add(15, handle[:], 1), args: []int{p.classIndex(actual), p.stringIndex(identity), p.stringIndex(scope)}})
+	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.addRefs(15, handle[:], 1, ref), args: []int{p.classIndex(actual), p.stringIndex(identity), p.stringIndex(scope)}})
 	var body [4]byte
 	binary.BigEndian.PutUint16(body[:2], uint16(index))
-	binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType("$supplemental", "()Z")))
-	constant := p.add(18, body[:], 1)
+	natIndex := p.nameAndType("$supplemental", "()Z")
+	binary.BigEndian.PutUint16(body[2:], uint16(natIndex))
+	constant := p.addRefs(18, body[:], 1, natIndex)
 	p.dynamic[key] = constant
 	return constant
 }
@@ -92,13 +95,14 @@ func (p *constPool) foreignInterfaceCallIndex(slot int, descriptor string) int {
 	var handle [3]byte
 	handle[0] = 6 // REF_invokeStatic
 	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
-	method := bootstrapMethod{handle: p.add(15, handle[:], 1)}
+	method := bootstrapMethod{handle: p.addRefs(15, handle[:], 1, ref)}
 	index := len(p.bootstraps)
 	p.bootstraps = append(p.bootstraps, method)
 	var body [4]byte
 	binary.BigEndian.PutUint16(body[:2], uint16(index))
-	binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType(name, descriptor)))
-	constant := p.add(18, body[:], 1)
+	natIndex := p.nameAndType(name, descriptor)
+	binary.BigEndian.PutUint16(body[2:], uint16(natIndex))
+	constant := p.addRefs(18, body[:], 1, natIndex)
 	p.dynamic[key] = constant
 	return constant
 }
@@ -117,11 +121,12 @@ func (p *constPool) foreignInterfaceCaptureIndex(identity, desc string) int {
 	handle[0] = 6
 	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
 	index := len(p.bootstraps)
-	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.add(15, handle[:], 1), args: []int{p.stringIndex(identity)}})
+	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.addRefs(15, handle[:], 1, ref), args: []int{p.stringIndex(identity)}})
 	var body [4]byte
 	binary.BigEndian.PutUint16(body[:2], uint16(index))
-	binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType("$captures", desc)))
-	constant := p.add(18, body[:], 1)
+	natIndex := p.nameAndType("$captures", desc)
+	binary.BigEndian.PutUint16(body[2:], uint16(natIndex))
+	constant := p.addRefs(18, body[:], 1, natIndex)
 	p.dynamic[key] = constant
 	return constant
 }

@@ -23,19 +23,7 @@ type classImage struct {
 }
 
 func (c *classImage) bytes() []byte {
-	c.pool.classIndex(c.name)
-	c.pool.classIndex(c.super)
-	for _, iface := range c.interfaces {
-		c.pool.classIndex(iface)
-	}
-	for _, field := range c.fields {
-		c.pool.utf8Index(field.name)
-		c.pool.utf8Index(field.desc)
-	}
-	for _, method := range c.methods {
-		c.pool.utf8Index(method.name)
-		c.pool.utf8Index(method.desc)
-	}
+	c.reserveConstants()
 	bootstrap := c.pool.bootstrapAttribute()
 	if count := c.pool.count(); count > 0xffff {
 		noteClassLimit(c.name, fmt.Sprintf("its constant pool needs %d entries (the JVM allows 65535)", count))

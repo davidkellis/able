@@ -19,11 +19,12 @@ func (g *gen) semanticTextConstant(typ valType, standalone bool) (binding, error
 	handle[0] = 6
 	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
 	bootstrap := len(p.bootstraps)
-	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.add(15, handle[:], 1), args: []int{p.stringIndex(class)}})
+	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.addRefs(15, handle[:], 1, ref), args: []int{p.stringIndex(class)}})
 	var body [4]byte
 	binary.BigEndian.PutUint16(body[:2], uint16(bootstrap))
-	binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType("$text", desc)))
-	a.invokeDynamicIndex(p.add(18, body[:], 1), desc)
+	natIndex := p.nameAndType("$text", desc)
+	binary.BigEndian.PutUint16(body[2:], uint16(natIndex))
+	a.invokeDynamicIndex(p.addRefs(18, body[:], 1, natIndex), desc)
 	slot := g.fieldTransportSlot(nilType(), standalone)
 	a.astore(slot.slot, semanticTextClass)
 	return slot, nil

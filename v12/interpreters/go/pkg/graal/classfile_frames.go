@@ -15,6 +15,7 @@ func labelTargeted(a *assembler, pc int) bool {
 }
 
 func (a *assembler) stackMapAttribute() ([]byte, error) {
+	a.wideFrames = nil
 	var needed []frameSnap
 	seen := map[int]bool{}
 	for _, frame := range a.frames {
@@ -60,10 +61,10 @@ func (a *assembler) stackMapAttribute() ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		if err := writeVerificationList(&buf, a.pool, locals); err != nil {
+		if err := writeVerificationList(&buf, a.pool, locals, &a.wideFrames); err != nil {
 			return nil, err
 		}
-		if err := writeVerificationList(&buf, a.pool, frame.stack); err != nil {
+		if err := writeVerificationList(&buf, a.pool, frame.stack, &a.wideFrames); err != nil {
 			return nil, err
 		}
 	}
@@ -92,7 +93,7 @@ func encodeLocals(slots []vinfo) ([]vinfo, error) {
 	return out, nil
 }
 
-func writeVerificationList(buf *bytes.Buffer, pool *constPool, items []vinfo) error {
+func writeVerificationList(buf *bytes.Buffer, pool *constPool, items []vinfo, wide *[]wideConst) error {
 	writeU2(buf, uint16(len(items)))
 	for _, item := range items {
 		switch item.kind {
@@ -110,7 +111,11 @@ func writeVerificationList(buf *bytes.Buffer, pool *constPool, items []vinfo) er
 			buf.WriteByte(4)
 		case vtObject:
 			buf.WriteByte(7)
-			writeU2(buf, uint16(pool.classIndex(item.class)))
+			index := pool.classIndex(item.class)
+			if index > 0xffff {
+				*wide = append(*wide, wideConst{at: buf.Len(), index: index})
+			}
+			writeU2(buf, uint16(index))
 		default:
 			return fmt.Errorf("cannot encode verification type %d", item.kind)
 		}

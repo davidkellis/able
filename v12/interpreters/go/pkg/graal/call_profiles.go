@@ -53,7 +53,7 @@ func (p *constPool) profileTargetIndex(owner, body, desc string, paired bool) in
 	var handle [3]byte
 	handle[0] = 6 // REF_invokeStatic, resolved with the program's own lookup.
 	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
-	target := p.add(15, append([]byte(nil), handle[:]...), 1)
+	target := p.addRefs(15, append([]byte(nil), handle[:]...), 1, ref)
 	ref = p.methodRef(callProfilesClass, "bootstrap", "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;I)Ljava/lang/invoke/CallSite;")
 	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
 	bootstrap := len(p.bootstraps)
@@ -61,9 +61,10 @@ func (p *constPool) profileTargetIndex(owner, body, desc string, paired bool) in
 	if paired {
 		variant = 1
 	}
-	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.add(15, handle[:], 1), args: []int{target, p.intIndex(variant)}})
+	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.addRefs(15, handle[:], 1, ref), args: []int{target, p.intIndex(variant)}})
 	var data [4]byte
 	binary.BigEndian.PutUint16(data[:2], uint16(bootstrap))
-	binary.BigEndian.PutUint16(data[2:], uint16(p.nameAndType("profile", desc)))
-	return p.add(18, data[:], 1)
+	natIndex := p.nameAndType("profile", desc)
+	binary.BigEndian.PutUint16(data[2:], uint16(natIndex))
+	return p.addRefs(18, data[:], 1, natIndex)
 }

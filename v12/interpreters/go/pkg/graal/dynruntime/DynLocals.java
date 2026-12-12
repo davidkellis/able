@@ -87,7 +87,7 @@ public final class DynLocals {
     }
 
     private static MethodHandle target(Class<?> owner, String name) throws IllegalAccessException {
-        for (var method : owner.getDeclaredMethods())
+        for (var method : ProgramParts.declaredMethods(owner))
             if (method.getName().equals(name) && Modifier.isStatic(method.getModifiers()))
                 return MethodHandles.publicLookup().unreflect(method);
         throw new IllegalStateException("missing native local declaration "+name);

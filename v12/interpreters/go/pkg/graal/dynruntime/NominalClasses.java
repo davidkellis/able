@@ -74,7 +74,7 @@ public final class NominalClasses {
     // live values across a namespace update, including private call boundaries.
     static java.util.List<Class<?>> signatureOwners(Class<?> program) {
         Set<Class<?>> owners = new HashSet<>();
-        for (var method : program.getDeclaredMethods()) {
+        for (var method : ProgramParts.declaredMethods(program)) {
             if (!java.lang.reflect.Modifier.isStatic(method.getModifiers())) continue;
             var types = new java.util.ArrayList<Class<?>>(java.util.List.of(method.getParameterTypes()));
             types.add(method.getReturnType());

@@ -196,7 +196,7 @@ public final class Dyn {
 	public static Object tryEval(DynPackage pkg, String source, Class<?> caller) {
 		try {
 			Class<?> program = compileDefinition(pkg, source, caller, true);
-			for (Method method : program.getDeclaredMethods()) {
+			for (Method method : ProgramParts.declaredMethods(program)) {
 				if (!method.getName().equals("$eval")) continue;
 				String declaration = readABI(Path.of(program.getProtectionDomain().getCodeSource().getLocation().toURI())).get("$eval");
 				if (declaration != null && declaration.isEmpty()) declaration = null;
@@ -567,7 +567,7 @@ public final class Dyn {
 		Set<String> generics = DynGenerics.exports(jar);
 		Class<?> program = load(jar, pkg, owners, sourceOwner);
 		HashMap<String, MethodHandle> targets = new HashMap<>();
-		for (Method method : program.getDeclaredMethods()) {
+		for (Method method : ProgramParts.declaredMethods(program)) {
 			if (!Modifier.isStatic(method.getModifiers())) {
 				continue;
 			}

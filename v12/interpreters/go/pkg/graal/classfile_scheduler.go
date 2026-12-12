@@ -18,11 +18,12 @@ func (a *assembler) pollingEnabled() {
 		handle[0] = 6 // REF_invokeStatic
 		binary.BigEndian.PutUint16(handle[1:], uint16(ref))
 		bootstrap := len(p.bootstraps)
-		p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.add(15, handle[:], 1)})
+		p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.addRefs(15, handle[:], 1, ref)})
 		var body [4]byte
 		binary.BigEndian.PutUint16(body[:2], uint16(bootstrap))
-		binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType("pollingEnabled", "()Z")))
-		idx = p.add(18, body[:], 1)
+		natIndex := p.nameAndType("pollingEnabled", "()Z")
+		binary.BigEndian.PutUint16(body[2:], uint16(natIndex))
+		idx = p.addRefs(18, body[:], 1, natIndex)
 		p.dynamic[key] = idx
 	}
 	a.insnIndex(0xba, idx)

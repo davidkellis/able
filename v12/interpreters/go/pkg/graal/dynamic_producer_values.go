@@ -23,9 +23,10 @@ func (p *constPool) producerValueIndex(fn *fnSig, typ valType, facade, desc stri
 	handle[0] = 6
 	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
 	index := len(p.bootstraps)
-	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.add(15, handle[:], 1), args: []int{p.stringIndex(fn.importedProducer.identity), p.stringIndex(fn.importedProducer.name), p.stringIndex(typeIdentity(typ)), p.stringIndex(dynamicFunctionABI(fn)), p.stringIndex(fn.desc), p.classIndex(facade)}})
+	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.addRefs(15, handle[:], 1, ref), args: []int{p.stringIndex(fn.importedProducer.identity), p.stringIndex(fn.importedProducer.name), p.stringIndex(typeIdentity(typ)), p.stringIndex(dynamicFunctionABI(fn)), p.stringIndex(fn.desc), p.classIndex(facade)}})
 	var body [4]byte
 	binary.BigEndian.PutUint16(body[:2], uint16(index))
-	binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType("value", desc)))
-	return p.add(18, body[:], 1)
+	natIndex := p.nameAndType("value", desc)
+	binary.BigEndian.PutUint16(body[2:], uint16(natIndex))
+	return p.addRefs(18, body[:], 1, natIndex)
 }

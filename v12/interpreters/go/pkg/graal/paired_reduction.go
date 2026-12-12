@@ -135,9 +135,10 @@ func (p *constPool) loopPolicyCallIndex() int {
 	handle[0] = 6
 	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
 	bootstrap := len(p.bootstraps)
-	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.add(15, handle[:], 1)})
+	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.addRefs(15, handle[:], 1, ref)})
 	var data [4]byte
 	binary.BigEndian.PutUint16(data[:2], uint16(bootstrap))
-	binary.BigEndian.PutUint16(data[2:], uint16(p.nameAndType("pair", "()Z")))
-	return p.add(18, data[:], 1)
+	natIndex := p.nameAndType("pair", "()Z")
+	binary.BigEndian.PutUint16(data[2:], uint16(natIndex))
+	return p.addRefs(18, data[:], 1, natIndex)
 }

@@ -37,7 +37,7 @@ func (p *constPool) dynamicConsumerIndex(pkg, name, desc, mode string, request .
 	handle[0] = 6 // REF_invokeStatic
 	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
 	method := bootstrapMethod{
-		handle: p.add(15, handle[:], 1),
+		handle: p.addRefs(15, handle[:], 1, ref),
 		args:   []int{p.stringIndex(pkg), p.stringIndex(name)},
 	}
 	if len(request) != 0 {
@@ -51,8 +51,9 @@ func (p *constPool) dynamicConsumerIndex(pkg, name, desc, mode string, request .
 	if mode != "call" {
 		callName = "$able$" + mode
 	}
-	binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType(callName, desc)))
-	idx := p.add(18, body[:], 1)
+	natIndex := p.nameAndType(callName, desc)
+	binary.BigEndian.PutUint16(body[2:], uint16(natIndex))
+	idx := p.addRefs(18, body[:], 1, natIndex)
 	p.dynamic[key] = idx
 	return idx
 }
@@ -110,11 +111,12 @@ func (a *assembler) stringConcat(recipe, desc string) {
 		handle[0] = 6 // REF_invokeStatic
 		binary.BigEndian.PutUint16(handle[1:], uint16(ref))
 		bootstrap := len(p.bootstraps)
-		p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.add(15, handle[:], 1), args: []int{p.stringIndex(recipe)}})
+		p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.addRefs(15, handle[:], 1, ref), args: []int{p.stringIndex(recipe)}})
 		var body [4]byte
 		binary.BigEndian.PutUint16(body[:2], uint16(bootstrap))
-		binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType("makeConcatWithConstants", desc)))
-		idx = p.add(18, body[:], 1)
+		natIndex := p.nameAndType("makeConcatWithConstants", desc)
+		binary.BigEndian.PutUint16(body[2:], uint16(natIndex))
+		idx = p.addRefs(18, body[:], 1, natIndex)
 		p.dynamic[key] = idx
 	}
 	a.invokeDynamicIndex(idx, desc)

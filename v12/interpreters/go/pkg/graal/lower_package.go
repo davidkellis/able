@@ -740,8 +740,9 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		fields:  globalClassFields,
 		pool:    pool,
 	}
-	classes := map[string][]byte{
-		programClass + ".class": program.bytes(),
+	classes, err := programClassImages(program)
+	if err != nil {
+		return nil, err
 	}
 	// Future declaration tags register canonical payload classes before the
 	// union/class emission pass, even when a public function never reads them.

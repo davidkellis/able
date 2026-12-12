@@ -52,7 +52,7 @@ public final class Diagnostics {
         }
         boolean first = true;
         for (StackTraceElement frame : error.getStackTrace()) {
-            if ((!frame.getClassName().equals("able.prog.Program") &&
+            if ((!ProgramParts.programClass(frame.getClassName()) &&
                  !frame.getClassName().startsWith("able.prog.Program$ArgumentProfile$")) ||
                 frame.getMethodName().equals("main")) continue;
             String loader = frame.getClassLoaderName();
@@ -92,7 +92,7 @@ public final class Diagnostics {
     private static void stackOverflow(Throwable error) {
         String message = "stack overflow: recursion exceeded the " + DeepStacks.stackText() + " stack";
         for (StackTraceElement frame : error.getStackTrace()) {
-            if (!frame.getClassName().equals("able.prog.Program")) continue;
+            if (!ProgramParts.programClass(frame.getClassName())) continue;
             String loader = frame.getClassLoaderName();
             String[] positions = sources.get(loader == null ? "" : loader);
             int site = frame.getLineNumber();

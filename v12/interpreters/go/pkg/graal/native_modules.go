@@ -41,11 +41,12 @@ func (p *constPool) moduleGlobalIndex(field *globalField, write bool) (int, bool
 	handle[0] = 6
 	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
 	bootstrap := len(p.bootstraps)
-	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.add(15, handle[:], 1), args: []int{p.stringIndex(key), p.stringIndex(field.name)}})
+	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.addRefs(15, handle[:], 1, ref), args: []int{p.stringIndex(key), p.stringIndex(field.name)}})
 	var body [4]byte
 	binary.BigEndian.PutUint16(body[:2], uint16(bootstrap))
-	binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType(operation, desc)))
-	return p.add(18, body[:], 1), true
+	natIndex := p.nameAndType(operation, desc)
+	binary.BigEndian.PutUint16(body[2:], uint16(natIndex))
+	return p.addRefs(18, body[:], 1, natIndex), true
 }
 
 func emitNativeModuleInitialization(a *assembler, init *fnSig) bool {

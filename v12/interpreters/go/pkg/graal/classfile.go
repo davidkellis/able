@@ -35,12 +35,23 @@ type constPool struct {
 	strs       map[string]int
 	dynamic    map[string]int
 	bootstraps []bootstrapMethod
+	slots      int
 }
 
 type cpItem struct {
 	tag   byte
 	body  []byte
 	width int
+	// refs holds the full indices of the constants body names, in field
+	// order; body truncates indices past 0xffff (see classfile_program_parts.go).
+	refs []int
+}
+
+// wideConst records a constant index past 0xffff where a class file holds a
+// u2: at is a byte offset in the enclosing code or attribute.
+type wideConst struct {
+	at    int
+	index int
 }
 
 func newConstPool() *constPool {
@@ -58,11 +69,14 @@ func newConstPool() *constPool {
 }
 
 func (p *constPool) add(tag byte, body []byte, width int) int {
-	idx := 1
-	for _, item := range p.items {
-		idx += item.width
-	}
-	p.items = append(p.items, cpItem{tag: tag, body: body, width: width})
+	return p.addRefs(tag, body, width)
+}
+
+// addRefs adds an entry whose body names other constants by index.
+func (p *constPool) addRefs(tag byte, body []byte, width int, refs ...int) int {
+	idx := p.slots + 1
+	p.slots += width
+	p.items = append(p.items, cpItem{tag: tag, body: body, width: width, refs: refs})
 	return idx
 }
 
@@ -97,7 +111,7 @@ func (p *constPool) classIndex(internal string) int {
 	name := p.utf8Index(internal)
 	body := make([]byte, 2)
 	binary.BigEndian.PutUint16(body, uint16(name))
-	idx := p.add(7, body, 1)
+	idx := p.addRefs(7, body, 1, name)
 	p.class[internal] = idx
 	return idx
 }
@@ -108,9 +122,10 @@ func (p *constPool) nameAndType(name, desc string) int {
 		return idx
 	}
 	body := make([]byte, 4)
-	binary.BigEndian.PutUint16(body[0:2], uint16(p.utf8Index(name)))
-	binary.BigEndian.PutUint16(body[2:4], uint16(p.utf8Index(desc)))
-	idx := p.add(12, body, 1)
+	nameIndex, descIndex := p.utf8Index(name), p.utf8Index(desc)
+	binary.BigEndian.PutUint16(body[0:2], uint16(nameIndex))
+	binary.BigEndian.PutUint16(body[2:4], uint16(descIndex))
+	idx := p.addRefs(12, body, 1, nameIndex, descIndex)
 	p.nat[key] = idx
 	return idx
 }
@@ -121,9 +136,10 @@ func (p *constPool) methodRef(class, name, desc string) int {
 		return idx
 	}
 	body := make([]byte, 4)
-	binary.BigEndian.PutUint16(body[0:2], uint16(p.classIndex(class)))
-	binary.BigEndian.PutUint16(body[2:4], uint16(p.nameAndType(name, desc)))
-	idx := p.add(10, body, 1)
+	classRef, natRef := p.classIndex(class), p.nameAndType(name, desc)
+	binary.BigEndian.PutUint16(body[0:2], uint16(classRef))
+	binary.BigEndian.PutUint16(body[2:4], uint16(natRef))
+	idx := p.addRefs(10, body, 1, classRef, natRef)
 	p.meth[key] = idx
 	return idx
 }
@@ -134,9 +150,10 @@ func (p *constPool) interfaceMethodRef(class, name, desc string) int {
 		return idx
 	}
 	body := make([]byte, 4)
-	binary.BigEndian.PutUint16(body[0:2], uint16(p.classIndex(class)))
-	binary.BigEndian.PutUint16(body[2:4], uint16(p.nameAndType(name, desc)))
-	idx := p.add(11, body, 1)
+	classRef, natRef := p.classIndex(class), p.nameAndType(name, desc)
+	binary.BigEndian.PutUint16(body[0:2], uint16(classRef))
+	binary.BigEndian.PutUint16(body[2:4], uint16(natRef))
+	idx := p.addRefs(11, body, 1, classRef, natRef)
 	p.imeth[key] = idx
 	return idx
 }
@@ -147,9 +164,10 @@ func (p *constPool) fieldRef(class, name, desc string) int {
 		return idx
 	}
 	body := make([]byte, 4)
-	binary.BigEndian.PutUint16(body[0:2], uint16(p.classIndex(class)))
-	binary.BigEndian.PutUint16(body[2:4], uint16(p.nameAndType(name, desc)))
-	idx := p.add(9, body, 1)
+	classRef, natRef := p.classIndex(class), p.nameAndType(name, desc)
+	binary.BigEndian.PutUint16(body[0:2], uint16(classRef))
+	binary.BigEndian.PutUint16(body[2:4], uint16(natRef))
+	idx := p.addRefs(9, body, 1, classRef, natRef)
 	p.field[key] = idx
 	return idx
 }
@@ -165,34 +183,9 @@ func (p *constPool) stringIndex(s string) int {
 	utf := p.add(1, body, 1)
 	ref := make([]byte, 2)
 	binary.BigEndian.PutUint16(ref, uint16(utf))
-	idx := p.add(8, ref, 1)
+	idx := p.addRefs(8, ref, 1, utf)
 	p.strs[s] = idx
 	return idx
-}
-
-func modifiedUTF8(s string) []byte {
-	var buf []byte
-	for _, r := range s {
-		switch {
-		case r == 0:
-			buf = append(buf, 0xC0, 0x80)
-		case r < 0x80:
-			buf = append(buf, byte(r))
-		case r < 0x800:
-			buf = append(buf, byte(0xC0|r>>6), byte(0x80|r&0x3F))
-		case r < 0x10000:
-			buf = append(buf, byte(0xE0|r>>12), byte(0x80|(r>>6)&0x3F), byte(0x80|r&0x3F))
-		default:
-			r -= 0x10000
-			buf = append(buf, encodeBMP(0xD800+(r>>10))...)
-			buf = append(buf, encodeBMP(0xDC00+(r&0x3FF))...)
-		}
-	}
-	return buf
-}
-
-func encodeBMP(r rune) []byte {
-	return []byte{byte(0xE0 | r>>12), byte(0x80 | (r>>6)&0x3F), byte(0x80 | r&0x3F)}
 }
 
 func (p *constPool) longIndex(v int64) int {
@@ -209,11 +202,7 @@ func (p *constPool) longIndex(v int64) int {
 // count is the constant_pool_count a class file records: one more than the
 // slots the items use. The JVM limit is 65535.
 func (p *constPool) count() int {
-	count := 1
-	for _, item := range p.items {
-		count += item.width
-	}
-	return count
+	return p.slots + 1
 }
 
 func (p *constPool) bytes() []byte {
@@ -258,6 +247,8 @@ type assembler struct {
 	sourceSite      int
 	sourcePositions []sourcePosition
 	backedge        func()
+	// Constant indices past 0xffff in code and in the stack map.
+	wideCode, wideFrames []wideConst
 }
 
 type exRange struct {
@@ -337,6 +328,9 @@ func (a *assembler) u8(op byte) {
 }
 
 func (a *assembler) insnIndex(op byte, index int) {
+	if index > 0xffff {
+		a.wideCode = append(a.wideCode, wideConst{at: len(a.code) + 1, index: index})
+	}
 	var buf [2]byte
 	binary.BigEndian.PutUint16(buf[:], uint16(index))
 	a.code = append(a.code, op, buf[0], buf[1])
@@ -719,6 +713,9 @@ func (a *assembler) invokeInterface(class, name, desc string) {
 	}
 	a.pop(vtObject)
 	idx := a.pool.interfaceMethodRef(class, name, desc)
+	if idx > 0xffff {
+		a.wideCode = append(a.wideCode, wideConst{at: len(a.code) + 1, index: idx})
+	}
 	var buf [2]byte
 	binary.BigEndian.PutUint16(buf[:], uint16(idx))
 	a.code = append(a.code, 0xb9, buf[0], buf[1], byte(slots), 0)
@@ -876,9 +873,22 @@ func (a *assembler) finish(access uint16, name, desc string) (methodInfo, error)
 		a.maxLocal = len(a.locals)
 	}
 	var body bytes.Buffer
+	// wide holds attribute offsets; body starts after the six-byte header.
+	var wide map[int]int
+	note := func(at, index int) {
+		if index > 0xffff {
+			if wide == nil {
+				wide = map[int]int{}
+			}
+			wide[6+at] = index
+		}
+	}
 	writeU2(&body, uint16(a.maxStack))
 	writeU2(&body, uint16(a.maxLocal))
 	writeU4(&body, uint32(len(a.code)))
+	for _, ref := range a.wideCode {
+		note(body.Len()+ref.at, ref.index)
+	}
 	body.Write(a.code)
 	writeU2(&body, uint16(len(a.handlers)))
 	for _, handler := range a.handlers {
@@ -900,7 +910,9 @@ func (a *assembler) finish(access uint16, name, desc string) (methodInfo, error)
 		if handler.catch == "" {
 			writeU2(&body, 0)
 		} else {
-			writeU2(&body, uint16(a.pool.classIndex(handler.catch)))
+			index := a.pool.classIndex(handler.catch)
+			note(body.Len(), index)
+			writeU2(&body, uint16(index))
 		}
 	}
 	lines := a.lineNumbers()
@@ -913,24 +925,34 @@ func (a *assembler) finish(access uint16, name, desc string) (methodInfo, error)
 	}
 	writeU2(&body, uint16(attributes))
 	if frames != nil {
-		writeU2(&body, uint16(a.pool.utf8Index("StackMapTable")))
+		index := a.pool.utf8Index("StackMapTable")
+		note(body.Len(), index)
+		writeU2(&body, uint16(index))
 		writeU4(&body, uint32(len(frames)))
+		for _, ref := range a.wideFrames {
+			note(body.Len()+ref.at, ref.index)
+		}
 		body.Write(frames)
 	}
 	if lines != nil {
-		writeU2(&body, uint16(a.pool.utf8Index("LineNumberTable")))
+		index := a.pool.utf8Index("LineNumberTable")
+		note(body.Len(), index)
+		writeU2(&body, uint16(index))
 		writeU4(&body, uint32(len(lines)))
 		body.Write(lines)
 	}
 	code := body.Bytes()
 	var attr bytes.Buffer
+	if index := a.pool.utf8Index("Code"); index > 0xffff {
+		note(-6, index)
+	}
 	writeU2(&attr, uint16(a.pool.utf8Index("Code")))
 	writeU4(&attr, uint32(len(code)))
 	attr.Write(code)
 	for _, patch := range a.widePatches {
 		loops = loops || a.labels[patch.label] <= patch.base
 	}
-	return methodInfo{access: access, name: name, desc: desc, attribute: attr.Bytes(), loops: loops, pairedLoops: a.pairedLoops}, nil
+	return methodInfo{access: access, name: name, desc: desc, attribute: attr.Bytes(), wide: wide, loops: loops, pairedLoops: a.pairedLoops}, nil
 }
 
 type fieldInfo struct {
@@ -940,10 +962,13 @@ type fieldInfo struct {
 }
 
 type methodInfo struct {
-	access      uint16
-	name        string
-	desc        string
-	attribute   []byte
+	access    uint16
+	name      string
+	desc      string
+	attribute []byte
+	// wide maps attribute offsets of truncated constant indices (pools past
+	// 0xffff entries) to the full index.
+	wide        map[int]int
 	abstract    bool
 	loops       bool
 	pairedLoops bool

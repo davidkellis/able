@@ -178,7 +178,7 @@ public final class DynGenerics {
                 String entry = "$dynamic_generic_entry";
                 String declaration = Dyn.readABI(jar).get(entry);
                 if (declaration == null) throw new IllegalStateException("specialization lacks native export " + name);
-                for (var method : owner.getDeclaredMethods()) {
+                for (var method : ProgramParts.declaredMethods(owner)) {
                     if (!method.getName().equals(entry)) continue;
                     MethodHandle target = MethodHandles.publicLookup().unreflect(method);
                     transaction.commit();

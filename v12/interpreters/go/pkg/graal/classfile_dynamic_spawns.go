@@ -8,9 +8,10 @@ func (p *constPool) dynamicSpawnIndex(desc, request string) int {
 	handle[0] = 6
 	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
 	bootstrap := len(p.bootstraps)
-	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.add(15, handle[:], 1), args: []int{p.stringIndex(request)}})
+	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.addRefs(15, handle[:], 1, ref), args: []int{p.stringIndex(request)}})
 	var body [4]byte
 	binary.BigEndian.PutUint16(body[:2], uint16(bootstrap))
-	binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType("prepare", desc)))
-	return p.add(18, body[:], 1)
+	natIndex := p.nameAndType("prepare", desc)
+	binary.BigEndian.PutUint16(body[2:], uint16(natIndex))
+	return p.addRefs(18, body[:], 1, natIndex)
 }

@@ -23,11 +23,12 @@ func (p *constPool) openSpawnIndex(desc string, context ...openCallableContext) 
 	handle[0] = 6
 	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
 	bootstrap := len(p.bootstraps)
-	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.add(15, handle[:], 1), args: args})
+	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.addRefs(15, handle[:], 1, ref), args: args})
 	var body [4]byte
 	binary.BigEndian.PutUint16(body[:2], uint16(bootstrap))
-	binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType(name, desc)))
-	return p.add(18, body[:], 1)
+	natIndex := p.nameAndType(name, desc)
+	binary.BigEndian.PutUint16(body[2:], uint16(natIndex))
+	return p.addRefs(18, body[:], 1, natIndex)
 }
 
 func (p *constPool) openCallIndex(desc string, context ...openCallableContext) int {
@@ -46,9 +47,10 @@ func (p *constPool) openCallIndex(desc string, context ...openCallableContext) i
 	handle[0] = 6
 	binary.BigEndian.PutUint16(handle[1:], uint16(ref))
 	bootstrap := len(p.bootstraps)
-	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.add(15, handle[:], 1), args: args})
+	p.bootstraps = append(p.bootstraps, bootstrapMethod{handle: p.addRefs(15, handle[:], 1, ref), args: args})
 	var body [4]byte
 	binary.BigEndian.PutUint16(body[:2], uint16(bootstrap))
-	binary.BigEndian.PutUint16(body[2:], uint16(p.nameAndType(name, desc)))
-	return p.add(18, body[:], 1)
+	natIndex := p.nameAndType(name, desc)
+	binary.BigEndian.PutUint16(body[2:], uint16(natIndex))
+	return p.addRefs(18, body[:], 1, natIndex)
 }
