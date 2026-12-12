@@ -29,7 +29,9 @@ const (
 )
 
 // forcedPartMethods is a testing knob: ABLE_GRAAL_PROGRAM_PART_METHODS=n
-// splits every program, at most n movable methods per part.
+// splits every program, at most n movable methods per part. The JVM loads a
+// superclass chain recursively, so keep n large enough for a short chain
+// (64 suits programs that use the stdlib).
 func forcedPartMethods() int {
 	if n, err := strconv.Atoi(os.Getenv("ABLE_GRAAL_PROGRAM_PART_METHODS")); err == nil && n > 0 {
 		return n
