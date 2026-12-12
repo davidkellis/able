@@ -115,7 +115,7 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 	if err != nil {
 		return err
 	}
-	rightType, err := g.inferType(expr.Right)
+	rightType, err := g.inferComparedOperand(expr, leftType)
 	if err != nil {
 		return err
 	}

@@ -136,7 +136,7 @@ func (g *gen) inferNumericOperands(expr *ast.BinaryExpression) (valType, valType
 		// A shift count takes its type from its own context (spec §6.1.1).
 		g.hinted = false
 	}
-	right, err := g.inferType(expr.Right)
+	right, err := g.inferComparedOperand(expr, left)
 	g.hint, g.hinted = previous, hinted
 	if err != nil {
 		return valType{}, valType{}, err

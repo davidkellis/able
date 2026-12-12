@@ -113,7 +113,7 @@ func (g *gen) emitDynamicComparison(expr *ast.BinaryExpression) (bool, error) {
 		if err != nil {
 			return true, err
 		}
-		right, err := g.inferType(expr.Right)
+		right, err := g.inferComparedOperand(expr, left)
 		if err != nil {
 			return true, err
 		}

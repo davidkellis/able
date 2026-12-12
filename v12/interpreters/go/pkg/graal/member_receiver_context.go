@@ -126,6 +126,24 @@ func (g *gen) inferReceiverExpected(expr ast.Expression, want valType) (valType,
 	return g.inferHandleType(expr)
 }
 
+// inferComparedOperand infers a binary expression's right operand. Under
+// `==`/`!=` it is the argument of the left operand's eq (Self), so the left
+// type is its expected type when it cannot be inferred alone, as in
+// `map == PersistentMap.new()`.
+func (g *gen) inferComparedOperand(expr *ast.BinaryExpression, left valType) (valType, error) {
+	right, err := g.inferType(expr.Right)
+	if err == nil || (expr.Operator != "==" && expr.Operator != "!=") {
+		return right, err
+	}
+	saved, hinted := g.hint, g.hinted
+	g.hint, g.hinted = left, true
+	defer func() { g.hint, g.hinted = saved, hinted }()
+	if hintedType, hintErr := g.inferType(expr.Right); hintErr == nil {
+		return hintedType, nil
+	}
+	return right, err
+}
+
 func (g *gen) emitMemberReceiver(mem *ast.MemberAccessExpression, call *ast.FunctionCall) (valType, error) {
 	if _, err := g.inferMemberReceiver(mem, call); err != nil {
 		return valType{}, err
