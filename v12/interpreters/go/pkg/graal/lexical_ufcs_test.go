@@ -41,6 +41,7 @@ struct Box T{value:T}
 methods Box T{fn read(self:Self)->T{self.value}}`,
 		"api.able": `package api
 import collisions.source.{Box,read::original}
+export Box
 read:=original`,
 		"main.able": `import collisions.api.*
 fn main(){print(Box i32{value:7}.read());print(Box String{value:"text"}.read())}`,
