@@ -32,6 +32,12 @@ const (
 // splits every program, at most n movable methods per part. The JVM loads a
 // superclass chain recursively, so keep n large enough for a short chain
 // (64 suits programs that use the stdlib).
+//
+// The other lowering knob is ABLE_GRAAL_PRUNE (dead_code.go): a program lowers
+// only the functions its entry points reach; =off lowers everything (to
+// compare sizes or rule pruning out), =strict fails the compile where the
+// analysis dropped a body the program references instead of falling back to a
+// full lowering, and ABLE_GRAAL_PRUNE_DEBUG=1 reports what was pruned.
 func forcedPartMethods() int {
 	if n, err := strconv.Atoi(os.Getenv("ABLE_GRAAL_PROGRAM_PART_METHODS")); err == nil && n > 0 {
 		return n
