@@ -182,7 +182,7 @@ func (vm *bytecodeVM) bytecodeCanonicalStringBytesFast(value runtime.Value) (*ru
 	if !ok {
 		return nil, nil, false
 	}
-	bytes, ok := externU8ArrayBytes(vm.interp, arr, true)
+	bytes, ok := externU8ArrayBytes(vm.interp, arr)
 	if !ok {
 		return nil, nil, false
 	}
@@ -480,7 +480,7 @@ func (vm *bytecodeVM) execStringCharIteratorNextMemberFast(instr bytecodeInstruc
 	if offset >= length {
 		result = runtime.IteratorEnd
 	} else {
-		raw, ok := externU8ArrayBytes(vm.interp, bytes, true)
+		raw, ok := externU8ArrayBytes(vm.interp, bytes)
 		if !ok || length < 0 || offset < 0 || int(length) > len(raw) || int(offset) >= len(raw) {
 			return nil, false, nil
 		}

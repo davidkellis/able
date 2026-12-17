@@ -80,6 +80,16 @@ func ArrayStoreMonoBorrowedU8BytesIfAvailable(handle int64) ([]byte, bool, error
 	return state.Values, true, nil
 }
 
+// ArrayStoreMonoU8Touch records a possible in-place write to the backing
+// slice lent to host code by ArrayStoreMonoBorrowedU8BytesIfAvailable.
+func ArrayStoreMonoU8Touch(handle int64) {
+	arrayStoreMu.Lock()
+	defer arrayStoreMu.Unlock()
+	if state, ok, err := arrayStoreMonoU8State(handle); err == nil && ok {
+		state.Revision++
+	}
+}
+
 func ArrayStoreMonoU8BytesIfAvailable(handle int64) ([]byte, bool, error) {
 	values, ok, err := ArrayStoreMonoBorrowedU8BytesIfAvailable(handle)
 	if err != nil || !ok {

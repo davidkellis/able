@@ -13,7 +13,13 @@ import (
 
 func javaHostFunction(external *javaExtern) (string, error) {
 	sig := external.sig
-	var hostParams, ableParams, arguments []string
+	var hostParams, ableParams, arguments, borrows, backs []string
+	result := sig.ret
+	if result.kind == kindResult {
+		result = *result.elem
+	}
+	hasValue := sig.ret.kind != kindVoid && !(sig.ret.kind == kindResult && result.kind == kindUnit)
+	call := ""
 	for i, typ := range sig.params {
 		var name string
 		switch pattern := sig.fn.Params[i].Name.(type) {
@@ -30,30 +36,47 @@ func javaHostFunction(external *javaExtern) (string, error) {
 		hostParams = append(hostParams, javaHostType(typ)+" "+name)
 		arg := fmt.Sprintf("$a%d", i)
 		ableParams = append(ableParams, javaAbleType(typ)+" "+arg)
-		arguments = append(arguments, javaIntoHost(typ, arg))
-	}
-	invocation := "$body_" + sig.jvm + "(" + strings.Join(arguments, ",") + ")"
-	success, failure := "", "throw new Raised(HostSupport.error($e));"
-	result := sig.ret
-	if result.kind == kindResult {
-		result = *result.elem
-	}
-	if sig.ret.kind == kindVoid {
-		success = invocation + "; return;"
-	} else {
-		if sig.ret.kind == kindResult {
-			value := javaFromHost(result, invocation)
-			if result.kind == kindUnit {
-				success = invocation + ";"
-				value = "Unit.INSTANCE"
-			}
-			success += "Outcome $r=new Outcome(); $r.ok=true; $r.value=" + value + "; return $r;"
-			failure = "Outcome $r=new Outcome(); $r.error=HostSupport.error($e); return $r;"
-		} else {
-			success = "return " + javaFromHost(result, invocation) + ";"
+		if !javaHasArray(typ) {
+			arguments = append(arguments, javaIntoHost(typ, arg))
+			continue
+		}
+		// A borrowed array: the host's writes are copied back after the call
+		// when the host array is not the Able backing array itself.
+		host, snapshot := fmt.Sprintf("$h%d", i), fmt.Sprintf("$s%d", i)
+		borrows = append(borrows, javaHostType(typ)+" "+host+"="+javaIntoHost(typ, arg)+"; Object "+snapshot+"="+javaSnapshot(typ, host)+"; ")
+		backs = append(backs, javaWriteBack(typ, arg, host, snapshot)+";")
+		arguments = append(arguments, host)
+		if hasValue && javaHasArray(result) && javaHostType(typ) == javaHostType(result) {
+			// The host may hand back only what it owns; a borrowed array
+			// returned as the result is copied instead of aliased.
+			call += " if($v!=null && $v==" + host + ") $v=" + javaDeepCopy(result, "$v") + ";"
 		}
 	}
-	return fmt.Sprintf("private static %s $body_%s(%s) throws Exception {%s\n}\npublic static %s $invoke_%s(%s) {try {%s} catch(Exception $e) {%s}}\n", javaHostType(sig.ret), sig.jvm, strings.Join(hostParams, ","), external.body, javaAbleType(sig.ret), sig.jvm, strings.Join(ableParams, ","), success, failure), nil
+	call = "$body_" + sig.jvm + "(" + strings.Join(arguments, ",") + ");" + call
+	body := strings.Join(borrows, "")
+	if hasValue {
+		body += javaHostType(result) + " $v; "
+		call = "$v=" + call
+	}
+	if len(backs) != 0 {
+		call = "try {" + call + "} finally {" + strings.Join(backs, " ") + "}"
+	}
+	body += call + " "
+	failure := "throw new Raised(HostSupport.error($e));"
+	switch {
+	case sig.ret.kind == kindVoid:
+		body += "return;"
+	case sig.ret.kind == kindResult:
+		value := "Unit.INSTANCE"
+		if hasValue {
+			value = javaFromHost(result, "$v")
+		}
+		body += "Outcome $r=new Outcome(); $r.ok=true; $r.value=" + value + "; return $r;"
+		failure = "Outcome $r=new Outcome(); $r.error=HostSupport.error($e); return $r;"
+	default:
+		body += "return " + javaFromHost(result, "$v") + ";"
+	}
+	return fmt.Sprintf("private static %s $body_%s(%s) throws Exception {%s\n}\npublic static %s $invoke_%s(%s) {try {%s} catch(Exception $e) {%s}}\n", javaHostType(sig.ret), sig.jvm, strings.Join(hostParams, ","), external.body, javaAbleType(sig.ret), sig.jvm, strings.Join(ableParams, ","), body, failure), nil
 }
 
 func javaHostClass(owner string, externs []*javaExtern) (string, error) {

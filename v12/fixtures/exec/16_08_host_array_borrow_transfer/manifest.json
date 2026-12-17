@@ -1,0 +1,32 @@
+{
+  "description": "Go and Java externs borrow array arguments (host writes visible afterwards, through aliases, nested arrays and on failure) and transfer returned arrays (independent of later host calls)",
+  "expect": {
+    "stdout": [
+      "[11, 12, 13]",
+      "[11]",
+      "true",
+      "2",
+      "[200, 2]",
+      "[1, 1.5]",
+      "[false]",
+      "[65535]",
+      "[a, Z]",
+      "[18446744073709551615]",
+      "[-4]",
+      "[AB, cd]",
+      "boom",
+      "[7]",
+      "[5, 2]",
+      "[[9, 2], [7, 7]]",
+      "[9, 2]",
+      "[[x, b], [new]]",
+      "[x, b]",
+      "[1, 42, 3]",
+      "[2, 2, 3]",
+      "[9, 2]",
+      "[1, 2]",
+      "[[1], [2, 3]]"
+    ],
+    "exit": 0
+  }
+}

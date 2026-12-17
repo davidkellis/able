@@ -95,6 +95,11 @@ func (i *Interpreter) coerceRuntimeToHost(typeExpr ast.TypeExpression, value run
 		return ptr.Interface(), nil
 	case *ast.GenericTypeExpression:
 		if base, ok := t.Base.(*ast.SimpleTypeExpression); ok && base != nil && normalizeKernelAliasName(base.Name.Name) == "Array" {
+			if targetType.Kind() == reflect.Slice && targetType.Elem().Kind() == reflect.Uint8 && externIsArrayU8Type(t) {
+				if bytes, ok := externLendU8(value); ok {
+					return bytes, nil
+				}
+			}
 			arr, err := i.toArrayValue(value)
 			if err != nil {
 				return nil, err
@@ -341,7 +346,7 @@ func (i *Interpreter) fromHostValue(typeExpr ast.TypeExpression, value reflect.V
 			}
 			if externIsArrayU8Type(t) {
 				if bytes, ok := externReflectU8SliceBytes(value); ok {
-					return i.newU8ArrayValueFromBytes(bytes), nil
+					return i.newOwnedU8ArrayValueFromBytes(bytes), nil
 				}
 			}
 			if externIsArrayStringType(t) {
