@@ -19,6 +19,11 @@ type implMethodContext struct {
 	// receiver is the interface's Self: a call naming one of the interface's
 	// methods means the implementation's, not a same-named inherent method.
 	defaultBody bool
+	// defaultInterfaceArgs maps each default method of the implementation to
+	// the arguments of the interface declaring it, by parameter name, in
+	// terms of the implementation's own parameters (`impl Iterator U for
+	// MapAdapter T U` gives the Iterator defaults T: U).
+	defaultInterfaceArgs map[string]map[string]ast.TypeExpression
 }
 
 func (i *Interpreter) invalidateMethodCache() {

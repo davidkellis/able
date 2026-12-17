@@ -1,0 +1,7 @@
+{
+  "description": "Base-interface defaults reached through an implementation of a derived interface are methods of the struct, called directly (D.twice(), counter.keep(...)); a default body's T is the declaring interface's argument; a separate base implementation wins",
+  "expect": {
+    "stdout": ["3", "4", "100", "12", "14", "16", "2", "4", "6", "6"],
+    "exit": 0
+  }
+}

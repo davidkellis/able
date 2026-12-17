@@ -735,5 +735,6 @@
   {"id": "exec/16_07_extern_result_error_values","status": "seeded","spec_sections": ["16.2","16.3","16.7"],"focus": "extern !T returns host errors as Error values; host_error infers its type"},
   {"id": "exec/08_12_no_flow_narrowing_diag","status": "seeded","spec_sections": ["4.6.2"],"focus": "x != nil does not narrow ?T to T"},
   {"id": "exec/11_13_error_message_on_report","status": "seeded","spec_sections": ["11.3"],"focus": "raising a user error does not call message() or cause(); they run when asked for"},
-  {"id": "exec/14_72_hash_map_remove_order","status": "seeded","spec_sections": ["14"],"focus": "HashMap removal keeps insertion order, clones stay independent, removing every key empties the map"}
+  {"id": "exec/14_72_hash_map_remove_order","status": "seeded","spec_sections": ["14"],"focus": "HashMap removal keeps insertion order, clones stay independent, removing every key empties the map"},
+  {"id": "exec/10_72_base_interface_defaults_direct","status": "seeded","spec_sections": ["10.1.3","10.1.5"],"focus": "defaults of base interfaces are methods of a struct implementing the derived interface, called directly"}
 ]

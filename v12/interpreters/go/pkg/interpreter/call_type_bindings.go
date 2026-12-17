@@ -105,6 +105,7 @@ func (i *Interpreter) callLocalTypeBindingValuesAndStaticReceiverTypeIfAny(fn *r
 		actualExpanded = actual
 	}
 	bindings := make(map[string]ast.TypeExpression)
+	interfaceTarget := false
 	if fn.MethodSet != nil {
 		if len(fn.MethodSet.GenericParams) > 0 && fn.MethodSet.TargetType != nil {
 			target, isGenericUnion := i.genericUnionMethodTarget(fn)
@@ -116,17 +117,29 @@ func (i *Interpreter) callLocalTypeBindingValuesAndStaticReceiverTypeIfAny(fn *r
 			} else {
 				actualExpanded = genericUnionStructuralTypeExpression(actualExpanded)
 			}
-			matchTypeExpressionTemplate(target, actualExpanded, genericNameSet(fn.MethodSet.GenericParams), bindings)
+			generics := genericNameSet(fn.MethodSet.GenericParams)
+			if !isGenericUnion && i.bindInterfaceTargetArgs(target, receiver, receiverTypeHint, generics, bindings) {
+				interfaceTarget = true
+			} else {
+				matchTypeExpressionTemplate(target, actualExpanded, generics, bindings)
+			}
 		}
 		bindings["Self"] = actualExpanded
 		bindings["SelfType"] = actualExpanded
-		i.addStructTypeArgBindings(bindings, receiver)
+		if !interfaceTarget {
+			// An implementation for an interface type (`impl Iterable T for
+			// Iterator T`) names its own parameters, unrelated to those of the
+			// receiver's struct.
+			i.addStructTypeArgBindings(bindings, receiver)
+		}
 	}
 	if ctx := i.implMethodContextFromEnv(fn.Closure); ctx != nil {
 		i.bindInterfaceSelfPatternBindings(bindings, ctx.interfaceName, actualExpanded)
+		i.defaultInterfaceArgBindings(fn, ctx, bindings)
 	}
 	runtimeBindings := buildCallLocalTypeBindingRuntimeValues(bindings)
-	if cacheOK && len(runtimeBindings) > 0 {
+	// The receiver's view arguments are not part of the cache key.
+	if cacheOK && !interfaceTarget && len(runtimeBindings) > 0 {
 		i.storeCallLocalTypeBindingCache(cacheKey, runtimeBindings)
 	}
 	return runtimeBindings, receiverType
