@@ -84,3 +84,33 @@ func (g *gen) functionCarrierAdapter(class string, got, want valType, at ast.Nod
 		interfaces: []string{want.class}, fields: []fieldInfo{{access: 0x0012, name: "value", desc: got.descriptor()}},
 		methods: []methodInfo{constructor, call}}, want)
 }
+
+// erasedFunctionCarrier reports a function value whose shape differs from
+// the expected one only where one side holds an open value: a callback
+// built at a concrete instantiation passed to an erased polymorphic
+// recursion (`fn(xs: Array T)` where the callee's T is open). The carrier
+// adapter projects each open argument to the callee's concrete type.
+func erasedFunctionCarrier(got, want valType, structs map[string]*structLayout) bool {
+	from, fromOK := knownFunctionShape(got)
+	to, toOK := knownFunctionShape(want)
+	if got.kind != kindFunc || want.kind != kindFunc || !fromOK || !toOK || len(from.params) != len(to.params) {
+		return false
+	}
+	open := false
+	fits := func(left, right valType) bool {
+		if equivalentCallableMember(left, right, structs) {
+			return true
+		}
+		if left.kind == kindFieldValue || right.kind == kindFieldValue {
+			open = true
+			return true
+		}
+		return false
+	}
+	for i, parameter := range from.params {
+		if !fits(parameter, to.params[i]) {
+			return false
+		}
+	}
+	return fits(from.ret, to.ret) && open
+}
