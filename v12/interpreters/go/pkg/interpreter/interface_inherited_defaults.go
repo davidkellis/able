@@ -75,6 +75,12 @@ func (i *Interpreter) addImplDefaultMethods(methods map[string]runtime.Value, if
 			if err := i.addImplDefaultMethod(methods, name, def, sig, implTarget, methodSet, implCtx); err != nil {
 				return err
 			}
+			if name != ifaceName && implCtx != nil {
+				if implCtx.baseDefaults == nil {
+					implCtx.baseDefaults = make(map[string]bool)
+				}
+				implCtx.baseDefaults[sig.Name.Name] = true
+			}
 			recordDefaultInterfaceArgs(implCtx, sig.Name.Name, def, args)
 		}
 		for _, expression := range i.boundInterfaceBases(def, implTarget, args) {

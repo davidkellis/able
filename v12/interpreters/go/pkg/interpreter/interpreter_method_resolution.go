@@ -24,6 +24,10 @@ type implMethodContext struct {
 	// terms of the implementation's own parameters (`impl Iterator U for
 	// MapAdapter T U` gives the Iterator defaults T: U).
 	defaultInterfaceArgs map[string]map[string]ast.TypeExpression
+	// baseDefaults names the methods the implementation takes from a base
+	// interface's defaults. A separate implementation of that base for the
+	// target supplies them instead, so ordinary lookup decides.
+	baseDefaults map[string]bool
 }
 
 func (i *Interpreter) invalidateMethodCache() {
@@ -566,7 +570,7 @@ func (i *Interpreter) resolveMethodCallableFromPoolIn(env *runtime.Environment, 
 	if implCtx != nil {
 		fromImpl := func() (runtime.Value, bool, error) {
 			if ifaceFilter == "" || ifaceFilter == implCtx.interfaceName {
-				if method := implCtx.methods[funcName]; method != nil {
+				if method := implCtx.methods[funcName]; method != nil && !implCtx.baseDefaults[funcName] {
 					matchesTarget, decided := i.implContextTargetMatchesReceiverNominal(implCtx.target, receiverTypeName, hasReceiverTypeName)
 					if !decided {
 						i.ensureMethodReceiverTypeInfo(receiver, &info, &hasInfo, &infoLoaded)
