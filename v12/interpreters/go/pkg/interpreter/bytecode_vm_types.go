@@ -235,6 +235,7 @@ type bytecodeOperandStack []runtime.Value
 
 type bytecodeVM struct {
 	interp                                   *Interpreter
+	nestedRunDepth                           int
 	stack                                    bytecodeOperandStack
 	i32Stack                                 []int32
 	i32UnboxFallbackValue                    runtime.Value

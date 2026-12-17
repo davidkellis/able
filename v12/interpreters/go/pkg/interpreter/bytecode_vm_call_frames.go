@@ -74,6 +74,7 @@ func (vm *bytecodeVM) pushSelfFastMinimalCallFrameWithBases(returnIP int, slots 
 	if idx < cap(vm.selfFastMinimal) {
 		vm.selfFastMinimal = vm.selfFastMinimal[:idx+1]
 	} else {
+		vm.checkBytecodeFrameGrowth()
 		vm.selfFastMinimal = append(vm.selfFastMinimal, bytecodeSelfFastMinimalCallFrame{})
 	}
 	frame := &vm.selfFastMinimal[idx]
@@ -114,6 +115,7 @@ func (vm *bytecodeVM) pushSelfFastSlot0CallFrameWithBases(returnIP int, iterBase
 	if idx < cap(vm.selfFastMinimal) {
 		vm.selfFastMinimal = vm.selfFastMinimal[:idx+1]
 	} else {
+		vm.checkBytecodeFrameGrowth()
 		vm.selfFastMinimal = append(vm.selfFastMinimal, bytecodeSelfFastMinimalCallFrame{})
 	}
 	frame := &vm.selfFastMinimal[idx]
@@ -182,6 +184,9 @@ func (vm *bytecodeVM) pushCallFrame(returnIP int, program *bytecodeProgram, slot
 			vm.pushSelfFastMinimalCallFrameWithBases(returnIP, slots, iterBase, loopBase)
 			return
 		}
+		if len(vm.selfFastCallFrames) == cap(vm.selfFastCallFrames) {
+			vm.checkBytecodeFrameGrowth()
+		}
 		vm.materializeSelfFastMinimalSuffixKinds()
 		vm.clearSelfFastSlot0I32()
 		if cap(vm.selfFastCallFrames) == 0 {
@@ -213,6 +218,9 @@ func (vm *bytecodeVM) pushCallFrame(returnIP int, program *bytecodeProgram, slot
 		frame.hasImplicitReceiver = hasImplicitReceiver
 		vm.beginBytecodeArrayOwnershipFrame(&frame.arrayOwnershipParent)
 		return
+	}
+	if len(vm.callFrames) == cap(vm.callFrames) {
+		vm.checkBytecodeFrameGrowth()
 	}
 	vm.materializeSelfFastMinimalSuffixKinds()
 	vm.clearSelfFastSlot0I32()
