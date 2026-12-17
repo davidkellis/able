@@ -99,14 +99,16 @@ func compileTestCommand(config testcli.Config, files []string, dir string) ([]by
 	if typechecker.HasErrors(result.Diagnostics) {
 		return nil, nil, fmt.Errorf("test source checking failed with %d diagnostic(s)", len(result.Diagnostics))
 	}
-	// Lower a separate AST: checker inference must not mutate emitted source.
-	program, err := load()
-	if err != nil {
-		return nil, nil, err
-	}
-	resetCompileState()
 	defer useCheckedLaterUse(result)()
-	jar, err := compileLoadedProgram(entry, program)
+	jar, err := withDeadCodeFallback(func() ([]byte, error) {
+		// Lower a separate AST: checker inference must not mutate emitted source.
+		program, err := load()
+		if err != nil {
+			return nil, err
+		}
+		resetCompileState()
+		return compileLoadedProgram(entry, program)
+	})
 	if err != nil {
 		return nil, nil, err
 	}

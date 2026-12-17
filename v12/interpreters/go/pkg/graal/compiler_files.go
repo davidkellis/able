@@ -2,6 +2,7 @@ package graal
 
 import (
 	"able/interpreter-go/internal/moduleenv"
+	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/parser"
 	"fmt"
@@ -46,7 +47,22 @@ func compileFileUnit(path, contextEntry string, dynamicSource ...bool) ([]byte, 
 	if err != nil {
 		return nil, err
 	}
+	body, err := withDeadCodeFallback(func() ([]byte, error) {
+		return compileFileBody(path, source, module, searchPaths, dynamicSource...)
+	})
+	if err != nil {
+		return nil, err
+	}
+	body, err = withDynamicImports(body, module)
+	if err != nil {
+		return nil, err
+	}
+	return withSourceContext(body, contextEntry)
+}
+
+func compileFileBody(path string, source []byte, module *ast.Module, searchPaths []driver.SearchPath, dynamicSource ...bool) ([]byte, error) {
 	var body []byte
+	var err error
 	if module.Package == nil && len(module.Imports) == 0 && !referencesKernelResidentInterface(module) && (!compilerIncludeTests || runtimeSourceFlag(dynamicSource)) {
 		body, err = compileSource(path, source, dynamicSource...)
 		// The single-file path compiles without the kernel; a program that
@@ -61,14 +77,7 @@ func compileFileUnit(path, contextEntry string, dynamicSource ...bool) ([]byte, 
 	} else {
 		body, err = compileLoaded(path, searchPaths, dynamicSource...)
 	}
-	if err != nil {
-		return nil, err
-	}
-	body, err = withDynamicImports(body, module)
-	if err != nil {
-		return nil, err
-	}
-	return withSourceContext(body, contextEntry)
+	return body, err
 }
 
 func compileLoaded(path string, searchPaths []driver.SearchPath, dynamicSource ...bool) ([]byte, error) {
