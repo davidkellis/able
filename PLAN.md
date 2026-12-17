@@ -763,10 +763,13 @@ Phases:
 - Done 2026-12-10 (able e5eb713a, stdlib 21968ee): JVM host paths: line
   reading ~4x Go (was 14x), directory walk 1.6x, buffered write 1.35x, trim
   2.6x, TCP echo 0.49x Go throughput; interpolation via StringConcatFactory.
-- Pending gate (branch gate-p7 + stdlib gate-stdlib6, 2026-12-10): JVM
-  sync/regex/random performance, collection operations and cost docs,
-  parser/checker/Go runtime fixes, JVM language gaps wave 3. See the
-  handoff in /var/tmp/able-work/claude/HANDOFF.md.
+- Done 2026-12-16 (able 4408a8ff, stdlib 573bb41): JVM sync/regex/random
+  perf, collections API with per-operation costs (docs/collections.md),
+  persistent CHAMP map/Vector/queue, iterator-chain fix (10^7 chain ~30 ms,
+  was 29-49 s), parser/checker/Go fixes, JVM gaps waves 3-4, Program split
+  into part classes past the constant pool. Gate mp9: Graal 735/0, JVM stdlib
+  103/103, stdlib 543 per Go mode. Warmed suite unchanged; startup +15 ms
+  (larger jars from stdlib growth): drop unused stdlib code per program.
 - Complete remaining callable/value contexts and full Value interchange, plus
   repeated-eval compilation reuse. Imported function retention is now covered.
   Preserve Value, return-contract,
