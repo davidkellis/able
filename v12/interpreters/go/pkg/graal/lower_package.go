@@ -571,6 +571,7 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 			globalInitializers = append(globalInitializers, fn)
 		}
 	}
+	noteTestAuditTarget(fns)
 	unionMethodInfos = nil
 	if err := applyInterfaceDemands(filename, structs, ifaces); err != nil {
 		return nil, err
