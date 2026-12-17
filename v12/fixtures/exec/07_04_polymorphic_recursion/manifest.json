@@ -1,0 +1,14 @@
+{
+  "description": "generic functions and methods that call themselves at growing instantiations, over nested data types (also through a second struct), keep each level's type",
+  "expect": {
+    "stdout": [
+      "3 2 1 3",
+      "8 3 2",
+      "2 a",
+      "Nested { inner: Nested { inner: nil, value: [[1, 2], [3]] }, value: [4, 5, 6] }",
+      "3 0",
+      "3 4"
+    ],
+    "exit": 0
+  }
+}

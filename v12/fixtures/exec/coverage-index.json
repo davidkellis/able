@@ -292,6 +292,7 @@
   {"id": "exec/07_04_deep_recursion","status": "seeded","spec_sections": ["7.4","12.2"],"focus": "deep recursion in the entrypoint and in spawned tasks"},
   {"id": "exec/07_04_deep_mutual_recursion","status": "seeded","spec_sections": ["7.4","9.2","12.2"],"focus": "deep mutual recursion through functions, methods, a callback and a spawned task"},
   {"id": "exec/07_04_generic_apply","status": "seeded","spec_sections": ["7.4.4","10.3.4","12.2.2"],"focus": "generic Apply inference, captured interface calls and spawn"},
+  {"id": "exec/07_04_polymorphic_recursion","status": "seeded","spec_sections": ["4.5","7.1","7.4"],"focus": "generic functions and methods calling themselves at growing instantiations over nested data types, including mutual growth through a second struct"},
   {"id": "exec/07_04_nullable_arguments","spec_sections": ["7.4.1","9.4","10.3.4"],"status": "seeded","focus": "Shared function declaration/call coverage"},
   {"id": "exec/07_04_trailing_lambda_method_syntax","status": "seeded","spec_sections": ["7.4.1-7.4.3"],"focus": "method call syntax with trailing lambdas matches UFCS and explicit call forms"},
   {"id": "exec/07_05_bound_callable_values","spec_sections": ["7.5","7.7","9.4"],"status": "seeded","focus": "Partial and bound callable capture, typed invocation, and Apply protocol identity"},

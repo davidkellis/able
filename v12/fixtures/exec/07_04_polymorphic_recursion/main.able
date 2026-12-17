@@ -1,0 +1,57 @@
+package exec_07_04_polymorphic_recursion
+
+## Semantics (spec 4.5, 7.1, 7.4): a generic function or method may call
+## itself at a different instantiation of its own type parameters
+## (polymorphic recursion), and a generic struct may name itself with a
+## growing argument (a nested data type). Each level keeps its own type:
+## `top.value` is an i32 and `mid.value` an `Array i32`.
+
+struct Nested T { value: T, inner: ?Nested (Array T) }
+
+fn depth<T>(n: Nested T) -> i32 {
+  n.inner match {
+    case nil => 1,
+    case inner => 1 + depth(inner)
+  }
+}
+
+methods Nested T {
+  fn levels(self: Self) -> i32 {
+    self.inner match {
+      case nil => 1,
+      case inner => 1 + inner.levels()
+    }
+  }
+}
+
+## Each step wraps the value in one more array.
+fn wrap<T>(x: T, k: i32) -> i32 {
+  if k == 0 { 0 } else { 1 + wrap([x], k - 1) }
+}
+
+## Mutual growth through a second struct.
+struct Ping T { x: T, pong: ?Pong (Array T) }
+struct Pong T { y: T, ping: ?Ping T }
+
+fn rally<T>(p: Ping T) -> i32 {
+  p.pong match {
+    case nil => 1,
+    case pong => pong.ping match { case nil => 2, case next => 2 + rally(next) }
+  }
+}
+
+fn main() -> void {
+  leaf := Nested (Array (Array i32)) { value: [[1, 2], [3]], inner: nil }
+  mid := Nested (Array i32) { value: [4, 5, 6], inner: leaf }
+  top := Nested i32 { value: 7, inner: mid }
+  print(`${depth(top)} ${depth(mid)} ${depth(leaf)} ${top.levels()}`)
+  print(`${top.value + 1} ${mid.value.len()} ${leaf.value.len()}`)
+  words := Nested String { value: "a", inner: Nested (Array String) { value: ["b", "c"], inner: nil } }
+  print(`${depth(words)} ${words.value}`)
+  print(mid)
+  print(`${wrap(5, 3)} ${wrap("s", 0)}`)
+  far := Ping (Array i32) { x: [1], pong: nil }
+  near := Pong (Array i32) { y: [2], ping: far }
+  start := Ping i32 { x: 3, pong: near }
+  print(`${rally(start)} ${start.x + near.y.len()}`)
+}
