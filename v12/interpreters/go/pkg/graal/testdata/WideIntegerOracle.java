@@ -104,12 +104,8 @@ public final class WideIntegerOracle {
                 continue;
             }
             equal("right shift",WideInteger.shiftRight(value,count,unsigned),x.shiftRight(count),unsigned);
-            BigInteger want = x.shiftLeft(count);
-            try {
-                WideInteger got = WideInteger.shiftLeft(value,count,unsigned);
-                if (!fits(want,unsigned)) throw new AssertionError("left shift missed overflow");
-                equal("left shift",got,want,unsigned);
-            } catch(ArithmeticException overflow) {if (fits(want,unsigned)) throw new AssertionError("left shift false overflow");}
+            // Left shift discards the bits shifted out; it never overflows.
+            equal("left shift",WideInteger.shiftLeft(value,count,unsigned),wrapped(x.shiftLeft(count),unsigned),unsigned);
         }
     }
     private static BigInteger truncateDouble(double value) {
