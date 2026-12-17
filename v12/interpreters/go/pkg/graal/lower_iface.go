@@ -679,8 +679,15 @@ func (g *gen) assignable(got, want valType) bool {
 	if !view.same(got) && assignableType(view, want, g.structs) {
 		return true
 	}
-	_, bridged := g.interfaceBridge(got, want)
-	return bridged
+	if _, bridged := g.interfaceBridge(got, want); bridged {
+		return true
+	}
+	// A native range is the kernel Range struct where an interface it
+	// implements is expected (`HashSet.from(0..5)` given `Iterable T`).
+	if structForm, ok := rangeStructType(got); ok && want.kind == kindInterface {
+		return assignableType(structForm, want, g.structs)
+	}
+	return false
 }
 
 func (g *gen) methodTypeFor(obj valType, name string, args []ast.Expression, typeArgs []ast.TypeExpression) (valType, bool, error) {
