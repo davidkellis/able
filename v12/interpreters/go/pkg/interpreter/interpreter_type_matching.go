@@ -873,7 +873,7 @@ func typeArgumentAccepts(want, got ast.TypeExpression) bool {
 	wantGeneric, ok := want.(*ast.GenericTypeExpression)
 	gotGeneric, ok2 := got.(*ast.GenericTypeExpression)
 	if !ok || !ok2 || len(wantGeneric.Arguments) != len(gotGeneric.Arguments) || !typeExpressionsEqual(wantGeneric.Base, gotGeneric.Base) {
-		return typeExpressionsEqual(want, got)
+		return typeExpressionsEqual(want, got) || optionalTypeArgumentAccepts(want, got)
 	}
 	for idx := range wantGeneric.Arguments {
 		if !typeArgumentAccepts(wantGeneric.Arguments[idx], gotGeneric.Arguments[idx]) {
@@ -881,4 +881,25 @@ func typeArgumentAccepts(want, got ast.TypeExpression) bool {
 		}
 	}
 	return true
+}
+
+// optionalTypeArgumentAccepts accepts a value's type argument that was read
+// from its contents rather than declared: an argument of `nil`, or of a
+// member type, fits a wanted nullable or union argument (a
+// `PersistentMap String ?i32` whose method stored nil records `nil` for V).
+func optionalTypeArgumentAccepts(want, got ast.TypeExpression) bool {
+	switch want := want.(type) {
+	case *ast.NullableTypeExpression:
+		if gotNullable, ok := got.(*ast.NullableTypeExpression); ok {
+			return typeArgumentAccepts(want.InnerType, gotNullable.InnerType)
+		}
+		return isNilTypeExpression(got) || typeArgumentAccepts(want.InnerType, got)
+	case *ast.UnionTypeExpression:
+		for _, member := range want.Members {
+			if typeArgumentAccepts(member, got) {
+				return true
+			}
+		}
+	}
+	return false
 }
