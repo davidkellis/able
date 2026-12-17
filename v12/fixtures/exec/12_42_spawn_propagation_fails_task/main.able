@@ -1,0 +1,44 @@
+package exec_12_42_spawn_propagation_fails_task
+
+## `!` inside a spawn block belongs to the task, not the enclosing function:
+## the error fails the task's Future, and value() or implicit evaluation
+## surfaces it. The enclosing function's return type (i32 here) need not
+## accept the error (spec 11.2.2, 12.2).
+
+struct Missing { key: String }
+
+impl Error for Missing {
+  fn message(self: Self) -> String { `missing ${self.key}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn lookup(key: String) -> !i32 {
+  if key == "a" { 1 } else { Missing { key: key } }
+}
+
+fn label(s: FutureStatus) -> String {
+  s match {
+    case Pending {} => "pending",
+    case Resolved {} => "resolved",
+    case Cancelled {} => "cancelled",
+    case Failed { error } => `failed: ${error.message()}`
+  }
+}
+
+fn total(keys: Array String) -> i32 {
+  task := spawn do {
+    sum := 0
+    for key in keys { sum = sum + lookup(key)! }
+    sum
+  }
+  future_flush()
+  print(label(task.status()))
+  task.value() or { err => print(err.message()); -1 }
+}
+
+fn main() {
+  print(total(["a", "a"]))
+  print(total(["a", "b"]))
+  later := spawn do { lookup("z")! + 1 }
+  print(do { n: i32 := later; n + 1 } rescue { case e: Error => { print(e.message()); 0 } })
+}

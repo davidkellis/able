@@ -5,7 +5,13 @@ import "able/interpreter-go/pkg/ast"
 func (c *Checker) checkSpawnExpression(env *Environment, expr *ast.SpawnExpression) ([]Diagnostic, Type) {
 	c.pushAsyncContext()
 	c.taskBodyDepth++
+	// The task body is its own propagation context, like a lambda body: `!`
+	// leaves the task, not the enclosing function, and its failure fails the
+	// task's Future (value() and implicit evaluation surface it, §12.2), so
+	// the enclosing return type need not accept it.
+	c.pushReturnType(nil)
 	bodyDiags, bodyType := c.checkExpression(env, expr.Expression)
+	c.popReturnType()
 	c.taskBodyDepth--
 	c.popAsyncContext()
 	result := FutureType{Result: bodyType}
