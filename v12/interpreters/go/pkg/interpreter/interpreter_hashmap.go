@@ -199,7 +199,7 @@ func (i *Interpreter) initHashMapBuiltins() {
 			if err != nil {
 				return nil, err
 			}
-			return runtime.NewSmallInt(int64(len(state.Entries)), runtime.IntegerI32), nil
+			return runtime.NewSmallInt(int64(state.Len()), runtime.IntegerI32), nil
 		},
 	}
 
@@ -243,6 +243,9 @@ func (i *Interpreter) initHashMapBuiltins() {
 			}
 			callback := args[1]
 			for _, entry := range state.Entries {
+				if entry.Removed {
+					continue
+				}
 				if _, err := i.callCallableValue(callback, []runtime.Value{entry.Key, entry.Value}, ctx.Env, nil); err != nil {
 					return nil, err
 				}
@@ -307,7 +310,7 @@ func (i *Interpreter) hashMapFindEntryWithHash(hm *runtime.HashMapValue, hash ui
 		return -1, false, nil
 	}
 	for idx, entry := range hm.Entries {
-		if entry.Hash != hash {
+		if entry.Removed || entry.Hash != hash {
 			continue
 		}
 		equal, err := i.hashMapKeysEqualIn(hm, entry.Key, key)

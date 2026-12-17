@@ -59,8 +59,12 @@ func HashMapStoreClone(handle int64) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	cloned := make([]HashMapEntry, len(state.Entries))
-	copy(cloned, state.Entries)
+	cloned := make([]HashMapEntry, 0, state.Len())
+	for _, entry := range state.Entries {
+		if !entry.Removed {
+			cloned = append(cloned, entry)
+		}
+	}
 	newHandle := HashMapStoreNewWithCapacity(len(cloned))
 	hashMapStates[newHandle].Entries = cloned
 	hashMapStates[newHandle].KeyHash = state.KeyHash
