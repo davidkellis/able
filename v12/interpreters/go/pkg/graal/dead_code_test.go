@@ -10,43 +10,23 @@ import (
 	"testing"
 )
 
+// The program's own code is lowered whole; the stdlib only where reached.
+// string_to_bytes is reached, split (and its string_split_fallback helper)
+// is not.
 const deadCodeSource = `
+import able.io
+
 struct Point { x: i32 }
-struct Ghost { y: i32 }
 
 impl Display for Point {
   fn to_string(self: Self) -> String { "P" }
 }
 
-interface Shape for T {
-  fn area_dce(self: Self) -> i32;
-  fn perimeter_dce(self: Self) -> i32;
-}
-
-interface Make for T {
-  fn make_dce() -> Self;
-}
-
-impl Shape for Point {
-  fn area_dce(self: Self) -> i32 { self.x + 1 }
-  fn perimeter_dce(self: Self) -> i32 { self.x + 2 }
-}
-
-impl Make for Point {
-  fn make_dce() -> Self { Point { x: 0 } }
-}
-
-impl Shape for Ghost {
-  fn area_dce(self: Self) -> i32 { self.y + 3 }
-  fn perimeter_dce(self: Self) -> i32 { self.y + 4 }
-}
-
 fn helper_never_called_dce() -> i32 { 41 }
-fn helper_called_dce() -> i32 { 1 }
 
 fn main() {
-  p := Point.make_dce()
-  print(` + "`${p} ${p.area_dce()} ${helper_called_dce()}`" + `)
+  p := Point { x: 1 }
+  print(` + "`${p} ${io.string_to_bytes(\"ab\").len()}`" + `)
 }
 `
 
@@ -92,22 +72,19 @@ func TestDeadCodePruningLowersOnlyReachableBodies(t *testing.T) {
 	t.Setenv("ABLE_GRAAL_PRUNE", "strict")
 	jar := compileDeadCodeProgram(t, deadCodeSource)
 	program := string(programClassBytes(t, jar))
-	for _, kept := range []string{"helper_called_dce", "Point_area_dce", "Point_make_dce", "Point_to_string"} {
+	for _, kept := range []string{"helper_never_called_dce", "string_to_bytes", "Point_to_string"} {
 		if !strings.Contains(program, kept) {
-			t.Errorf("Program lost reachable %s", kept)
+			t.Errorf("Program lost %s", kept)
 		}
 	}
-	// Nothing names Ghost, so it has no values and its methods go.
-	for _, dropped := range []string{"helper_never_called_dce", "Point_perimeter_dce", "Ghost_area_dce", "Ghost_perimeter_dce"} {
-		if strings.Contains(program, dropped) {
-			t.Errorf("Program still lowers unreachable %s", dropped)
-		}
+	if strings.Contains(program, "string_split_fallback") {
+		t.Error("Program still lowers the unreachable string_split_fallback")
 	}
 	path := filepath.Join(t.TempDir(), "dce.jar")
 	if err := os.WriteFile(path, jar, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if got := runJar(t, graalJava(t), path); got != "P 1 1\n" {
+	if got := runJar(t, graalJava(t), path); got != "P 2\n" {
 		t.Fatalf("output %q", got)
 	}
 }
@@ -115,25 +92,23 @@ func TestDeadCodePruningLowersOnlyReachableBodies(t *testing.T) {
 func TestDeadCodePruningKnobLowersEverything(t *testing.T) {
 	t.Setenv("ABLE_GRAAL_PRUNE", "off")
 	jar := compileDeadCodeProgram(t, deadCodeSource)
-	program := string(programClassBytes(t, jar))
-	for _, kept := range []string{"helper_never_called_dce", "Point_perimeter_dce", "Ghost_area_dce"} {
-		if !strings.Contains(program, kept) {
-			t.Errorf("ABLE_GRAAL_PRUNE=off dropped %s", kept)
-		}
+	if !strings.Contains(string(programClassBytes(t, jar)), "string_split_fallback") {
+		t.Error("ABLE_GRAAL_PRUNE=off dropped string_split_fallback")
 	}
 }
 
 func TestDeadCodePlanKeepsDynamicProgramsWhole(t *testing.T) {
 	t.Setenv("ABLE_GRAAL_PRUNE", "strict")
 	jar := compileDeadCodeProgram(t, `
-fn helper_never_called_dce() -> i32 { 41 }
+import able.io
 fn main() -> !void {
+  print(io.string_to_bytes("ab").len())
   value := dyn.eval("1 + 1")!
   print(value)
   void
 }
 `)
-	if !strings.Contains(string(programClassBytes(t, jar)), "helper_never_called_dce") {
+	if !strings.Contains(string(programClassBytes(t, jar)), "string_split_fallback") {
 		t.Fatal("a program that uses dyn was pruned")
 	}
 }

@@ -11,8 +11,9 @@ import (
 	"able/interpreter-go/pkg/driver"
 )
 
-// Dead code pruning: a compiled program lowers only the functions and
-// methods its entry points can reach, not everything its imports declare.
+// Dead code pruning: a compiled program lowers only the kernel and stdlib
+// functions and methods its entry points can reach, not everything its imports
+// declare. The program's own packages are lowered whole (libraryPackage).
 //
 // Reachability is by name, which keeps it independent of the lowering
 // decisions: every declaration is still collected, typed and visible to the
@@ -21,9 +22,10 @@ import (
 // reachable body (as a call, a UFCS or member call, a function value or any
 // other identifier), when an operator in a reachable body names it through its
 // interface, or when the runtime calls it implicitly (alwaysReachableNames).
-// The roots are `main`, every top-level statement of every loaded package
-// (package bindings and their initializers, test registrations), the import
-// selectors (renamed imports) and synthesized functions.
+// The roots are the program's own packages, every top-level statement of
+// every loaded package (package bindings and their initializers, test
+// registrations), the import selectors (renamed imports) and synthesized
+// functions.
 //
 // A method with a receiver on a struct declared outside the kernel and
 // able.core is reachable only when the struct's name is reachable too; the
@@ -58,6 +60,7 @@ var alwaysReachableNames = []string{
 	"inclusive_range", "exclusive_range",
 	"apply",
 	"with_capacity", "raw_for_each", // map literals and their spreads
+	"push", "wake", "cancel", // awaiting collections
 	"is_ready", "register", "commit", "is_default",
 	"clone", "default", "new",
 }
@@ -182,6 +185,14 @@ type deadCodeDecl struct {
 	owner string // the struct whose method this is; "" when not gated by a type
 }
 
+// libraryPackage reports the kernel and stdlib packages, the only ones whose
+// bodies are pruned. The program's own packages are lowered whole: lowering
+// reports their errors (ablegraal does not type-check by default) and host
+// code may link to their functions by name.
+func libraryPackage(full string) bool {
+	return full == "able" || strings.HasPrefix(full, "able.")
+}
+
 // alwaysLiveTypePackage reports packages whose types the runtime and the
 // lowering construct without naming them (Range, String, Array, Ordering,
 // IteratorEnd, runtime errors): their methods are gated by name only.
@@ -238,6 +249,9 @@ func planDeadCode(modules []deadCodeModule, seed *deadCodePlan) *deadCodePlan {
 	for _, module := range modules {
 		if module.ast == nil {
 			continue
+		}
+		if !libraryPackage(module.full) {
+			roots = append(roots, module.ast) // lowered whole
 		}
 		for _, imp := range module.ast.Imports {
 			if imp != nil {
@@ -457,7 +471,7 @@ func (p *deadCodePlan) lowers(fn *fnSig) bool {
 	if p == nil || fn == nil || fn.fn == nil || fn.fn.ID == nil {
 		return true
 	}
-	if fn.jvm == "able_main" || fn.exportedEntry {
+	if fn.jvm == "able_main" || fn.exportedEntry || fn.home == nil || !libraryPackage(fn.home.full) {
 		return true
 	}
 	name := fn.fn.ID.Name
