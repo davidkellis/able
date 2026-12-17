@@ -261,6 +261,14 @@ func (g *gen) emitExpectedRaw(expr ast.Expression, want valType) (valType, error
 	if _, literal := expr.(*ast.ArrayLiteral); literal {
 		if array, found := arrayLiteralContext(want); found {
 			g.hint, g.hinted = array, true
+		} else if want.kind == kindInterface {
+			// `xs.zip(["a"])` given `Iterable B`: the literal's elements take
+			// the iterable's element type; an enclosing call's expectation
+			// does not apply to its argument.
+			g.hinted = false
+			if elem, found := iterableElementContext(want); found {
+				g.hint, g.hinted = arrayType(elem), true
+			}
 		}
 	}
 	if _, literal := expr.(*ast.StructLiteral); literal && want.kind == kindStruct {
