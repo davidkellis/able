@@ -1,0 +1,7 @@
+{
+  "description": "A lambda typed from its parameter yields a result type that infers the call's remaining type arguments (apply(3) { x => x * 2 } is Array i32); Iterable defaults reached through impl Iterable T for Iterator T bind T (lazy().map { ... }.sum())",
+  "expect": {
+    "stdout": ["6", "21", "6", "6", "5", "<1>,<2>"],
+    "exit": 0
+  }
+}
