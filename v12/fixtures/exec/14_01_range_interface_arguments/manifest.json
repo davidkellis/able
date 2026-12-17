@@ -1,0 +1,4 @@
+{
+  "description": "a range passed where Iterable T is expected (HashSet.from, a generic static method, a generic function) binds T to the element type",
+  "expect": { "stdout": ["6", "true", "true", "false", "3", "10", "5"], "exit": 0 }
+}

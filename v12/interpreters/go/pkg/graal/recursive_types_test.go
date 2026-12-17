@@ -21,13 +21,15 @@ fn main() {
 	}
 }
 
-func TestGrowingRecursiveLayoutRejected(t *testing.T) {
-	source := `struct Spiral T { next: ?Spiral (Array T) }
-fn get(value:Spiral i32)->void {}
-fn main() {}`
-	_, err := compileSource("growing.able", []byte(source))
-	if err == nil || !strings.Contains(err.Error(), "expanding recursive generic layout") {
-		t.Fatalf("growing layout: %v", err)
+func TestGrowingRecursiveLayoutErased(t *testing.T) {
+	source := `struct Spiral T { value: T, next: ?Spiral (Array T) }
+fn turns<T>(s: Spiral T) -> i32 { s.next match { case nil => 0, case n => 1 + turns(n) } }
+fn main() {
+ s := Spiral i32 { value: 1, next: Spiral (Array i32) { value: [2, 3], next: nil } }
+ print(turns(s)); print(s.value + 1); print(s.next!.value.len())
+}`
+	if got := runJar(t, graalJava(t), compileJar(t, "growing.able", source)); got != "1\n2\n2\n" {
+		t.Fatalf("growing layout: %q", got)
 	}
 }
 

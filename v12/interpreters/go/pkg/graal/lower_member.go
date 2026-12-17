@@ -67,6 +67,9 @@ func (g *gen) loadedMemberType(obj valType, expr *ast.MemberAccessExpression) (v
 	if err != nil {
 		return valType{}, err
 	}
+	if typ, ok := g.erasedFieldType(obj, layout, field); ok {
+		return typ, nil
+	}
 	return field.typ, nil
 }
 
@@ -104,6 +107,9 @@ func (g *gen) emitLoadedMember(expr *ast.MemberAccessExpression, obj valType) (v
 		return valType{}, err
 	}
 	g.getStructField(layout.className, field.name, field.typ)
+	if typ, ok := g.erasedFieldType(obj, layout, field); ok {
+		return typ, g.projectSemanticValue(typ, expr)
+	}
 	return field.typ, nil
 }
 

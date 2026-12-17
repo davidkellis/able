@@ -1,0 +1,13 @@
+{
+  "description": "PersistentMap String ?i32 stores nil values: == tells nil from 0 and from an absent key across insertion orders and sizes, also through a generic Eq caller, and set(k, nil) keeps the declared value type",
+  "expect": {
+    "stdout": [
+      "true false false false true",
+      "true true false 2",
+      "false true true",
+      "false true false",
+      "false true true"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,39 @@
+package exec_14_01_range_interface_arguments
+
+import able.collections.array
+import able.collections.hash_set.{HashSet}
+import able.core.iteration.{Iterable}
+
+## Semantics (spec 14.1.2, 10.3.4): a range is Iterable, so it can be passed
+## where an `Iterable T` parameter is expected, to a generic static method
+## (`HashSet.from`), a user method or a free function; T binds to the range's
+## element type.
+
+struct Tally T { n: i32 }
+
+methods Tally T {
+  fn from(items: Iterable T) -> Tally T {
+    n := 0
+    for _x in items { n = n + 1 }
+    Tally T { n: n }
+  }
+}
+
+fn count<T>(items: Iterable T) -> i32 {
+  n := 0
+  for _x in items { n = n + 1 }
+  n
+}
+
+fn main() -> void {
+  s := HashSet.from(0..5)
+  print(s.len())
+  print(s.contains(3))
+  print(s.contains(5))
+  print(s.contains(6))
+  t := HashSet.from(1...4)
+  print(t.len())
+  print(Tally.from(10..1).n)
+  r := 2..6
+  print(count(r))
+}

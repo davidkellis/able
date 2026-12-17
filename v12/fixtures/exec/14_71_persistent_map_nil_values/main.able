@@ -1,0 +1,43 @@
+package exec_14_71_persistent_map_nil_values
+
+import able.collections.persistent_map.{PersistentMap}
+
+## Semantics (spec 14.1.5, 14): a `PersistentMap String ?i32` stores nil as
+## a value. `==` compares the entries: a nil value equals only nil (not 0,
+## not an absent key), whatever the insertion order and map size, also
+## through a generic `T: Eq` caller. Storing nil keeps the declared value
+## type, so the result can be assigned back to the annotated binding.
+
+fn build(n: i32, zero_at: i32) -> PersistentMap String ?i32 {
+  m: PersistentMap String ?i32 := PersistentMap.new()
+  i := 0
+  while i < n {
+    v: ?i32 := if i % 2 == 0 { nil } else { i }
+    if i == zero_at { v = 0 }
+    m = m.set(`k${i}`, v)
+    i = i + 1
+  }
+  m
+}
+
+fn same_maps<T>(a: T, b: T) -> bool where T: Eq { a == b }
+
+fn main() -> void {
+  a: PersistentMap String ?i32 := PersistentMap.new()
+  a = a.set("x", nil).set("y", 2)
+  b: PersistentMap String ?i32 := PersistentMap.new()
+  b = b.set("y", 2).set("x", nil)
+  c: PersistentMap String ?i32 := PersistentMap.new()
+  c = c.set("x", 1).set("y", 2)
+  d: PersistentMap String ?i32 := PersistentMap.new()
+  d = d.set("x", nil).set("z", 2)
+  print(`${a == b} ${a == c} ${c == a} ${a == d} ${a != c}`)
+  print(`${a.get("x") == nil} ${a.contains("x")} ${a.contains("w")} ${a.len()}`)
+  e := a.set("x", 5)
+  print(`${e == c} ${e.set("x", 1) == c} ${a.remove("x") == b.remove("x")}`)
+  small := build(3, -1)
+  zeroed := build(3, 0)
+  print(`${small == zeroed} ${small == build(3, -1)} ${same_maps(small, zeroed)}`)
+  big := build(200, -1)
+  print(`${big == build(200, 100)} ${big == build(200, -1)} ${same_maps(big, build(200, -1))}`)
+}
