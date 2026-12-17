@@ -130,6 +130,7 @@ func (g *gen) literalOperandCandidates(candidates []*callableCandidate, protocol
 		return nil, nil
 	}
 	var names []string
+	seen := map[string]bool{}
 	for _, candidate := range candidates {
 		if len(candidate.params) != 2 {
 			return nil, nil
@@ -138,7 +139,13 @@ func (g *gen) literalOperandCandidates(candidates []*callableCandidate, protocol
 		if param.kind == kindLong && !param.character && param.integerName() == "i32" {
 			return []*callableCandidate{candidate}, nil
 		}
-		names = append(names, param.String())
+		if name := param.String(); !seen[name] {
+			seen[name] = true
+			names = append(names, name)
+		}
+	}
+	if len(names) < 2 {
+		return nil, nil // one operand type: ordinary selection
 	}
 	sort.Strings(names)
 	return nil, g.fail(at, "ambiguous literal operand: %s is implemented for %s; add a type suffix to the literal", protocol, strings.Join(names, ", "))
