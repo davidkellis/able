@@ -224,6 +224,14 @@ func emitBuiltinMessage(pool *constPool, layout *structLayout) (methodInfo, erro
 		a.areturn()
 		return a.finish(0x0001, "message", "()Ljava/lang/String;")
 	}
+	if layout.className == futureErrorClass {
+		a := newAssembler(pool)
+		a.noteLocal(0, vinfo{kind: vtObject, class: futureErrorClass})
+		a.aload(0)
+		a.invoke(0xb8, futuresClass, "reportedFutureMessage", "(Ljava/lang/Object;)Ljava/lang/String;", false)
+		a.areturn()
+		return a.finish(0x0001, "message", "()Ljava/lang/String;")
+	}
 	for _, field := range layout.fields {
 		if (field.name == "message" || field.name == "details") && field.typ.kind == kindString {
 			a := newAssembler(pool)

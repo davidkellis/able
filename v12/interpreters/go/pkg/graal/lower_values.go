@@ -791,6 +791,10 @@ func emitStructClass(layout *structLayout) ([]byte, error) {
 		}
 	}
 	fields = append(fields, hashHandleCacheFields(layout)...)
+	if layout.className == futureErrorClass {
+		// A status() error's raised value, until message() reports it.
+		fields = append(fields, fieldInfo{access: 0x0001, name: futureErrorPendingField, desc: "Ljava/lang/Object;"})
+	}
 	if layoutCaptureBounds(layout) != nil {
 		fields = append(fields, fieldInfo{access: 0x0001, name: captureField, desc: captureFieldDesc})
 	}

@@ -1,0 +1,7 @@
+{
+  "description": "a failed task's user-defined error message appears when the failure is reported, via status() or value()",
+  "expect": {
+    "stdout": ["broken 7", "Future failed: broken 7", "-1"],
+    "exit": 0
+  }
+}

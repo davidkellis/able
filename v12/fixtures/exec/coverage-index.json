@@ -553,6 +553,7 @@
   {"id": "exec/12_39_blocking_future_waits","status": "seeded","spec_sections": ["12.2.4","12.5","12.6"],"focus": "value() from main or from another task lets timer-parked and channel-blocked tasks finish; channel for loops block inside tasks; a task cancelled while waiting unwinds"},
   {"id": "exec/12_37_match_arm_closure_capture","status": "seeded","spec_sections": ["7.2","8.1.2","12.2.2"],"focus": "Closures and spawned tasks keep the bindings of the match clause that created them across repeated calls and loop iterations"},
   {"id": "exec/12_40_task_stack_overflow_fatal","status": "seeded","spec_sections": ["12.2"],"focus": "stack exhaustion inside a spawned task aborts the whole program"},
+  {"id": "exec/12_41_future_failure_user_message","status": "seeded","spec_sections": ["12.2.3"],"focus": "a failed task reports its user-defined error message (Future failed: <message>) without running message() inside status()"},
   {"id": "exec/13_01_package_structure_modules","status": "seeded","spec_sections": ["13.1","13.2","13.4"],"focus": "directory-derived package paths, hyphen normalization, and package-segment imports"},
   {"id": "exec/13_02_packages_visibility_diag","status": "seeded","spec_sections": ["13.2-13.5"],"focus": "package imports, private type/impl visibility errors"},
   {"id": "exec/13_03_package_config_prelude","status": "seeded","spec_sections": ["13.3"],"focus": "package.yml root name selection and package-scope preludes"},
