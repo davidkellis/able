@@ -1,0 +1,7 @@
+{
+  "description": "Assignment to a field typed with a generic interface (Iterator T) replaces the value: from a method, a generic function, a nested struct field, a nullable field and an array element",
+  "expect": {
+    "stdout": ["7", "t", "u", "5", "9", "3"],
+    "exit": 0
+  }
+}
