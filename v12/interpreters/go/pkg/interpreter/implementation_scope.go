@@ -23,8 +23,11 @@ func (i *Interpreter) recordImplementationImport(from, imported string) {
 func (i *Interpreter) implementationVisibleFrom(entry *implEntry, packageName string) bool {
 	// The kernel's implementations are in scope in every package (spec
 	// 6.12.0), as the checker's prelude has them.
-	if entry.isBuiltin || entry.packageName == "" || entry.packageName == packageName || entry.packageName == kernelPackageName {
+	if entry.isBuiltin || entry.packageName == "" || entry.packageName == packageName {
 		return true
+	}
+	if entry.packageName == kernelPackageName {
+		return !i.kernelImplementationTargetShadowed(entry, packageName)
 	}
 	if entry.definition != nil && entry.definition.IsPrivate {
 		return false
