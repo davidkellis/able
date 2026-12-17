@@ -69,6 +69,7 @@ func (g *gen) genericLambda(lambda *ast.LambdaExpression) (*genericLambdaPlan, e
 	}
 	name := fmt.Sprintf("poly_lambda_%d", len(genericLambdas))
 	def := ast.NewFunctionDefinition(ast.ID(name), lambda.Params, lambdaBlock(lambda), lambda.ReturnType, lambda.GenericParams, lambda.WhereClause, false, false)
+	noteLambdaBody(def.Body)
 	ast.SetSpan(def, lambda.Span())
 	sourceOrigins[def] = sourceFile(lambda, g.file)
 	ambient := copyEnv(g.subst)

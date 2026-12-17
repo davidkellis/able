@@ -292,6 +292,7 @@
   {"id": "exec/07_04_apply_callable_capture","spec_sections": ["7.4.4","7.4.1","10.3.4"],"status": "seeded","focus": "Partial and bound callable capture, typed invocation, and Apply protocol identity"},
   {"id": "exec/07_04_apply_callable_interface","status": "seeded","spec_sections": ["7.4.4"],"focus": "Apply implementors behave as callables, including interface-typed values"},
   {"id": "exec/07_04_stack_overflow_fatal","status": "seeded","spec_sections": ["7.4"],"focus": "stack exhaustion, mutual recursion included, is a fatal abort: rescue cannot catch it, one stderr line, exit 1"},
+  {"id": "exec/07_04_stack_overflow_lambdas","status": "seeded","spec_sections": ["7.4"],"focus": "stack exhaustion through mutually recursive lambdas ends the program at once with the shared diagnostic"},
   {"id": "exec/07_04_deep_recursion","status": "seeded","spec_sections": ["7.4","12.2"],"focus": "deep recursion in the entrypoint and in spawned tasks"},
   {"id": "exec/07_04_deep_mutual_recursion","status": "seeded","spec_sections": ["7.4","9.2","12.2"],"focus": "deep mutual recursion through functions, methods, a callback and a spawned task"},
   {"id": "exec/07_04_generic_apply","status": "seeded","spec_sections": ["7.4.4","10.3.4","12.2.2"],"focus": "generic Apply inference, captured interface calls and spawn"},

@@ -1,0 +1,13 @@
+package exec_07_04_stack_overflow_lambdas
+
+## Stack exhaustion through mutually recursive lambdas is the same fatal
+## abort as through named functions: the program ends at once with the line
+## "stack overflow: recursion too deep" on stderr and exit status 1.
+
+fn main() {
+  print("start")
+  ping: (i64) -> i64 := fn(n: i64) -> i64 { n }
+  pong := fn(n: i64) -> i64 { ping(n + 1) + 1 }
+  ping = fn(n: i64) -> i64 { pong(n + 1) + 1 }
+  print(ping(0))
+}
