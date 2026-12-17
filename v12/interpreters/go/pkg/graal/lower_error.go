@@ -44,13 +44,17 @@ func addBuiltinErrors(structs map[string]*structLayout, order []*structLayout) [
 		}},
 	}
 	for _, layout := range builtins {
+		// Mark the layout ambient before it can become the program-wide one:
+		// a package that declares the name (the kernel declares the standard
+		// errors) still registers it, and its formatting must stay the
+		// runtime codec rather than source-level member lookup.
+		layout.ambient = true
 		if allStructs[layout.className] == nil {
 			allStructs[layout.className] = layout
 		}
 		if _, exists := structs[layout.name]; exists {
 			continue
 		}
-		layout.ambient = true
 		structs[layout.name] = layout
 		order = append(order, layout)
 	}
