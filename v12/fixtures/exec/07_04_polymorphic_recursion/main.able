@@ -15,6 +15,14 @@ fn depth<T>(n: Nested T) -> i32 {
   }
 }
 
+## A typed pattern names the caller's binding of T.
+fn depth_typed<T>(n: Nested T) -> i32 {
+  n.inner match {
+    case nil => 1,
+    case inner: Nested (Array T) => 1 + depth_typed(inner)
+  }
+}
+
 methods Nested T {
   fn levels(self: Self) -> i32 {
     self.inner match {
@@ -44,7 +52,7 @@ fn main() -> void {
   leaf := Nested (Array (Array i32)) { value: [[1, 2], [3]], inner: nil }
   mid := Nested (Array i32) { value: [4, 5, 6], inner: leaf }
   top := Nested i32 { value: 7, inner: mid }
-  print(`${depth(top)} ${depth(mid)} ${depth(leaf)} ${top.levels()}`)
+  print(`${depth(top)} ${depth(mid)} ${depth(leaf)} ${top.levels()} ${depth_typed(top)}`)
   print(`${top.value + 1} ${mid.value.len()} ${leaf.value.len()}`)
   words := Nested String { value: "a", inner: Nested (Array String) { value: ["b", "c"], inner: nil } }
   print(`${depth(words)} ${words.value}`)
