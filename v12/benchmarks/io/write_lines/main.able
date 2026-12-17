@@ -1,13 +1,14 @@
 package write_lines_bench
 
 ## Writes 10^7 short lines through a BufferedWriter over a File.
-## usage: main.able <file>
+## usage: main.able <file> [iterations]
 ## Prints the time of each iteration; later iterations are warmed.
 
 import able.fs
 import able.fs.{File}
 import able.io.{BufferedWriter, Writer}
 import able.os
+import able.numbers.parse.{parse_i64}
 
 prelude go { import "time" }
 extern go fn now_nanos() -> i64 { return time.Now().UnixNano() }
@@ -29,12 +30,13 @@ fn write_all(path: String, count: i32) -> !void {
 fn main() -> void {
   args := os.args()
   path := args.get(0) or { "/tmp/able-bench-write.txt" }
-  round := 0
-  while round < 5 {
+  iterations := parse_i64(args.get(1) or { "5" }) or { 5_i64 }
+  round := 0_i64
+  while round < iterations {
     start := now_nanos()
     write_all(path, 10000000)!!
     elapsed := (now_nanos() - start) // 1000000_i64
     print(`iteration ${round} size ${fs.stat(path)!!.size} ms ${elapsed}`)
-    round = round + 1
+    round = round + 1_i64
   }
 }

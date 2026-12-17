@@ -1,11 +1,12 @@
 // Reads a file line by line with bufio.Scanner and counts lines and bytes.
-// usage: go run main.go <file>
+// usage: go run main.go <file> [iterations]
 package main
 
 import (
 	"bufio"
 	"fmt"
 	"os"
+	"strconv"
 	"time"
 )
 
@@ -14,7 +15,11 @@ func main() {
 	if len(os.Args) > 1 {
 		path = os.Args[1]
 	}
-	for round := 0; round < 5; round++ {
+	iterations := 5
+	if len(os.Args) > 2 {
+		iterations, _ = strconv.Atoi(os.Args[2])
+	}
+	for round := 0; round < iterations; round++ {
 		start := time.Now()
 		file, err := os.Open(path)
 		if err != nil {
