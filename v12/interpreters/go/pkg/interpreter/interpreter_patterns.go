@@ -655,7 +655,7 @@ func (i *Interpreter) errorValueToStructInstance(err runtime.ErrorValue) *runtim
 			fields[k] = v
 		}
 	}
-	fields["message"] = runtime.StringValue{Val: err.Message}
+	fields["message"] = runtime.StringValue{Val: err.Text()}
 	inst := &runtime.StructInstanceValue{Fields: fields}
 	if i != nil && err.TypeName != nil && err.TypeName.Name != "" {
 		if def, ok := i.lookupStructDefinition(err.TypeName.Name); ok && def != nil {

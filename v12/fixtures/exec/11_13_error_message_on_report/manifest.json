@@ -1,0 +1,7 @@
+{
+  "description": "Raising a user error does not call its message() or cause(); a rescued raise never does, and each runs only when asked for",
+  "expect": {
+    "stdout": ["11", "22", "cause called", "inner", "1", "message called", "boom 3", "done"],
+    "exit": 0
+  }
+}

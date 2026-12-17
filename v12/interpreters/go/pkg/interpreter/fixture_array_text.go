@@ -19,7 +19,7 @@ func (i *Interpreter) fixturePrintText(value runtime.Value) string {
 	case runtime.CharValue:
 		return string(v.Val)
 	case runtime.ErrorValue:
-		return v.Message
+		return v.Text()
 	case runtime.StructDefinitionValue:
 		if v.Node != nil && v.Node.Kind == ast.StructKindSingleton {
 			if text, ok := i.singletonPrintText(v); ok {

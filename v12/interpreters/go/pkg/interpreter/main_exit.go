@@ -32,7 +32,7 @@ func (i *Interpreter) MainOutcome(result runtime.Value, err error) (int, string)
 		return 0, ""
 	}
 	if errVal, ok := i.propagationErrorValue(result, i.global); ok {
-		return i.errorExitStatus(errVal), errVal.Message
+		return i.errorExitStatus(errVal), errVal.Text()
 	}
 	if code, ok := mainExitCode(result); ok {
 		return code, ""

@@ -161,7 +161,7 @@ func (vm *bytecodeVM) execStoreSlotI32(instr *bytecodeInstruction) error {
 		vm.i32UnboxFallbackValue = nil
 		vm.i32UnboxFallbackSet = false
 		if failure, ok := asErrorValue(fallback); ok && !instr.softAssignment {
-			_, err := vm.interp.assignmentMatchFailure(patternMismatchError{message: failure.Message}, false)
+			_, err := vm.interp.assignmentMatchFailure(patternMismatchError{message: failure.Text()}, false)
 			return vm.interp.attachRuntimeContext(err, instr.node, vm.interp.stateFromEnv(vm.env))
 		}
 		if !instr.discardResult {

@@ -169,10 +169,10 @@ func runtimeMessageFromError(err error) string {
 func runtimeErrorValueMessage(val runtime.Value) string {
 	switch v := val.(type) {
 	case runtime.ErrorValue:
-		return v.Message
+		return v.Text()
 	case *runtime.ErrorValue:
 		if v != nil {
-			return v.Message
+			return v.Text()
 		}
 	}
 	return ""

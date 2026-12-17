@@ -733,5 +733,6 @@
   {"id": "exec/14_01_operator_impl_operand_selection","status": "seeded","spec_sections": ["6.1.1","6.3.3","14.1"],"focus": "the right operand's type selects among operator implementations"},
   {"id": "exec/15_03_os_exit_from_task","status": "seeded","spec_sections": ["15.3"],"focus": "os.exit inside a spawned task ends the program with its code"},
   {"id": "exec/16_07_extern_result_error_values","status": "seeded","spec_sections": ["16.2","16.3","16.7"],"focus": "extern !T returns host errors as Error values; host_error infers its type"},
-  {"id": "exec/08_12_no_flow_narrowing_diag","status": "seeded","spec_sections": ["4.6.2"],"focus": "x != nil does not narrow ?T to T"}
+  {"id": "exec/08_12_no_flow_narrowing_diag","status": "seeded","spec_sections": ["4.6.2"],"focus": "x != nil does not narrow ?T to T"},
+  {"id": "exec/11_13_error_message_on_report","status": "seeded","spec_sections": ["11.3"],"focus": "raising a user error does not call message() or cause(); they run when asked for"}
 ]

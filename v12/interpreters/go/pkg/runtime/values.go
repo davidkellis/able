@@ -705,7 +705,9 @@ func (v DynRefValue) Kind() Kind { return KindDynRef }
 type ErrorValue struct {
 	TypeName *ast.Identifier
 	Payload  map[string]Value
-	Message  string
+	// Message is the message unless Details defers it; read it with Text.
+	Message string
+	Details *ErrorDetails
 }
 
 func (v ErrorValue) Kind() Kind { return KindError }
