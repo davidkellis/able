@@ -73,6 +73,11 @@ func arrayLiteralContext(want valType) (valType, bool) {
 	if want.kind == kindArray {
 		return want, want.elem != nil
 	}
+	if element, ok := iterableContextElement(want); ok {
+		// `Iterable i64` relates to Array T through `impl Iterable T for
+		// Array T`: the elements expect i64 (spec 7.1.4, 6.1.1).
+		return arrayType(element), true
+	}
 	switch want.kind {
 	case kindOption, kindResult, kindUnion:
 	default:
@@ -89,4 +94,22 @@ func arrayLiteralContext(want valType) (valType, bool) {
 		found = variant
 	}
 	return found, found.kind == kindArray
+}
+
+// iterableContextElement is the element type an expected `Iterable E` gives
+// an array literal, as implementedInterfaceArguments relates arrays to
+// Iterable.
+func iterableContextElement(want valType) (valType, bool) {
+	if want.kind != kindInterface {
+		return valType{}, false
+	}
+	iface, err := interfaceValueLayout(want, allStructs, nil)
+	if err != nil || iface == nil || iface.name != "Iterable" || len(iface.args) != 1 {
+		return valType{}, false
+	}
+	element := iface.args[0]
+	if element.kind == kindVoid || element.kind == kindDyn || element.kind == kindNever {
+		return valType{}, false
+	}
+	return element, true
 }
