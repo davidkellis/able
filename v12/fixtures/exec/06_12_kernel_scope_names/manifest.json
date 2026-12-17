@@ -1,0 +1,12 @@
+{
+  "description": "Error and the standard errors are kernel names, in scope without an import",
+  "expect": {
+    "stdout": [
+      "5 index 5 out of bounds for length 2",
+      "bad 3",
+      "runtime 2",
+      "-1"
+    ],
+    "exit": 0
+  }
+}

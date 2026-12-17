@@ -40,6 +40,7 @@ type Checker struct {
 	preludeMethodCount     int
 	publicDeclarations     []exportRecord
 	localTypeNames         map[string]struct{}
+	localNominalNames      map[string]struct{} // own structs/unions; they shadow foreign same-named types
 	functionDecls          map[*ast.FunctionDefinition]FunctionType
 	methodSelections       MethodSelectionMap
 	callableSelections     CallableSelectionMap
@@ -252,8 +253,12 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 		c.preludeImplCount = 0
 	}
 	if len(c.preludeImpls) > 0 {
-		base := make([]ImplementationSpec, len(c.preludeImpls))
-		copy(base, c.preludeImpls)
+		base := make([]ImplementationSpec, 0, len(c.preludeImpls))
+		for _, spec := range c.preludeImpls {
+			if !c.shadowedForeignImplementation(spec) {
+				base = append(base, spec)
+			}
+		}
 		c.implementations = append(base, c.implementations...)
 		c.preludeImplCount += len(base)
 	}

@@ -91,6 +91,7 @@ func (i *Interpreter) resolveStandardErrorStruct(name string) *runtime.StructDef
 		return def
 	}
 	candidates := []string{
+		"able.kernel." + name,
 		name,
 		"able.core.errors." + name,
 		"core.errors." + name,

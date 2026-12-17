@@ -47,8 +47,9 @@ var primitiveTypeNames = map[string]bool{
 	"f32": true, "f64": true, "bool": true, "char": true, "String": true,
 }
 
-// linkKernelResidentInterfaces binds the kernel-resident interfaces a
-// package neither declares nor imports, as if it imported them by name.
+// linkKernelResidentInterfaces binds the kernel scope names (the resident
+// interfaces, Error and the standard errors) a package neither declares nor
+// imports, as if it imported them by name.
 func linkKernelResidentInterfaces(scope *pkgScope, units map[string]*pkgScope) error {
 	if scope.full == "able.kernel" || scope.ast == nil {
 		return nil
@@ -89,12 +90,17 @@ func linkKernelResidentInterfaces(scope *pkgScope, units map[string]*pkgScope) e
 	if !imported {
 		scope.imports = append(scope.imports, kernel)
 	}
-	for _, name := range kernelResidentInterfaces {
-		if declared[name] || scope.ifaces[name] != nil || scope.types.aliases[name] != nil {
+	for _, name := range kernelScopeNames {
+		if declared[name] || scope.ifaces[name] != nil || scope.types.aliases[name] != nil || scope.structs[name] != nil {
 			continue
 		}
+		explicitError := scope.errorExports[name]
 		if err := exportOne(scope, kernel, name, name); err != nil {
 			continue // an imported binding of the same name takes precedence
+		}
+		if !explicitError {
+			// The implicit binding is not a re-export (interface_error_exports.go).
+			delete(scope.errorExports, name)
 		}
 	}
 	return nil

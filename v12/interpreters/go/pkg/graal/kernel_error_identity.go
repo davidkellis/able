@@ -6,14 +6,14 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
-// Bounds/range operations construct these two language errors in generated
+// Bounds/range operations construct these language errors in generated
 // helpers. The canonical declarations describe those same types, not a second
 // nominal family. User packages with matching short names remain unrelated.
 func canonicalRuntimeErrorClass(full, name string, module *ast.Module) string {
 	if class := canonicalSyncErrorClass(full, name, module); class != "" {
 		return class
 	}
-	if full != "able.core.errors" {
+	if full != "able.kernel" && full != "able.core.errors" {
 		return ""
 	}
 	if name == "Span" {

@@ -730,7 +730,7 @@ func isPrimitiveName(name string) bool {
 
 func normalizeKernelAliasName(name string) string {
 	switch name {
-	case "able.core.interfaces.Error":
+	case "able.core.interfaces.Error", "able.kernel.Error":
 		return "Error"
 	case "able.core.iteration.Iterator":
 		return "Iterator"

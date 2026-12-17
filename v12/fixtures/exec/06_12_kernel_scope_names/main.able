@@ -1,0 +1,31 @@
+package exec_06_12_kernel_scope_names
+
+## Semantics (spec 6.12.0, 11.3.2): the Error protocol and the standard
+## errors the language raises are kernel names, in scope without an import.
+
+fn describe(e: Error) -> String { e.message() }
+
+fn main() -> void {
+  r := do { raise IndexError { index: 5, length: 2 } } rescue {
+    case e: IndexError => `${e.index} ${describe(e)}`,
+    case _: Error => "other"
+  }
+  print(r)
+  p := do {
+    raise ParseError { message: "bad", span: Span { start: 1, end: 3 }, is_incomplete: false }
+  } rescue {
+    case e: ParseError => `${e.message()} ${e.span.end}`,
+    case _: Error => "other"
+  }
+  print(p)
+  arr := [1, 2]
+  q := arr[5] match {
+    case e: IndexError => `runtime ${e.length}`,
+    case v: i32 => `${v}`,
+    case _: Error => "other"
+  }
+  print(q)
+  zero := 0
+  d := do { 5 // zero } rescue { case e: DivisionByZeroError => -1 }
+  print(d)
+}

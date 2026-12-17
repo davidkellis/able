@@ -396,11 +396,15 @@ func (pc *ProgramChecker) addReexportsToSymbols(pkgName string, symbols map[stri
 	}
 }
 
-// kernelResidentInterfaces are always in scope (spec 6.12.0).
-var kernelResidentInterfaces = []string{
+// kernelScopeNames are the kernel names in scope in every package without an
+// import (spec 6.12.0): the kernel-resident interfaces, the Error protocol
+// and the standard errors the language raises.
+var kernelScopeNames = []string{
 	"Display", "Clone", "Default", "PartialEq", "Eq", "PartialOrd", "Ord",
 	"Hasher", "Hash", "Awaitable", "Add", "Sub", "Mul", "Div", "Rem", "Neg",
 	"Not", "BitAnd", "BitOr", "BitXor", "Shl", "Shr", "Numeric",
+	"Error", "DivisionByZeroError", "OverflowError", "ShiftOutOfRangeError",
+	"RangeError", "Span", "ParseError", "UnwrapError", "MatchError", "IndexError",
 }
 
 func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPackage string) (*Environment, []ImplementationSpec, []MethodSetSpec, []Diagnostic) {
@@ -454,9 +458,12 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 	// import or a module's own declaration of the same name takes precedence.
 	if currentPackage != kernelPackageName {
 		if kernel, ok := pc.exports[kernelPackageName]; ok && kernel != nil {
-			for _, name := range kernelResidentInterfaces {
+			for _, name := range kernelScopeNames {
 				if typ, ok := kernel.symbols[name]; ok && typ != nil {
 					env.Define(name, typ)
+					if pc.exportTypeNamespace(kernelPackageName, name) {
+						env.typeNamespaces[name] = true
+					}
 					hasScope = true
 				}
 			}

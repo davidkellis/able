@@ -99,6 +99,7 @@ func (c *Checker) collectDeclarations(module *ast.Module) []Diagnostic {
 	c.duplicateFunctions = collector.duplicates
 	c.functionDecls = collector.functionDecls
 	c.localTypeNames = collector.localTypeNames
+	c.localNominalNames = localNominalNames(module)
 	for name := range c.localTypeNames {
 		collector.env.typeNamespaces[name] = true
 	}

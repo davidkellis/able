@@ -1,0 +1,80 @@
+## The Error protocol and the standard errors the language and runtime raise
+## (spec 11.3.2). They live in the kernel so they are in scope everywhere;
+## able.core.interfaces and able.core.errors re-export them.
+
+## Error values participate in raise/rescue.
+interface Error for T {
+  fn message(self: Self) -> String;
+  fn cause(self: Self) -> ?Error;
+}
+
+## Raised by integer division or remainder by zero.
+struct DivisionByZeroError {}
+
+## Raised by integer overflow; `operation` says which.
+struct OverflowError { operation: String }
+
+## Raised by a shift whose count is out of range.
+struct ShiftOutOfRangeError { shift: i32 }
+
+## Raised by range construction and conversions given an invalid range.
+struct RangeError { message: String }
+
+## A byte range in source text: `start` inclusive, `end` exclusive (UTF-8).
+struct Span { start: u64, end: u64 }
+
+## Raised by parsers; `is_incomplete` marks a missing token at end of input.
+struct ParseError { message: String, span: Span, is_incomplete: bool }
+
+## Raised by `x!!` when x is nil (spec 11.2.3).
+struct UnwrapError {}
+
+## Raised in dynamic code when a declaration, assignment or `for` pattern fails
+## to match, a `match` has no matching clause, or a call argument or return
+## does not fit its type (spec 5.1, 6.10). The message says which.
+struct MatchError { message: String }
+
+## An out-of-bounds index into a sequence of `length` elements.
+struct IndexError { index: i64, length: i64 }
+
+impl Error for UnwrapError {
+  fn message(self: Self) -> String { "unwrapped nil" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+impl Error for MatchError {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+impl Error for DivisionByZeroError {
+  fn message(self: Self) -> String { "division by zero" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+impl Error for OverflowError {
+  fn message(self: Self) -> String { self.operation }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+impl Error for ShiftOutOfRangeError {
+  fn message(self: Self) -> String { `shift ${self.shift} out of range` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+impl Error for RangeError {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+impl Error for ParseError {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+impl Error for IndexError {
+  fn message(self: Self) -> String {
+    `index ${self.index} out of bounds for length ${self.length}`
+  }
+  fn cause(self: Self) -> ?Error { nil }
+}

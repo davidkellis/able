@@ -324,6 +324,15 @@ var kernelResidentInterfaces = []string{
 	"Not", "BitAnd", "BitOr", "BitXor", "Shl", "Shr", "Numeric",
 }
 
+// kernelScopeNames are every kernel name in scope without an import: the
+// kernel-resident interfaces, the Error protocol and the standard errors the
+// language raises. A single-file program naming only the errors compiles
+// without the kernel against the ambient error classes.
+var kernelScopeNames = append(append([]string{}, kernelResidentInterfaces...),
+	"Error", "DivisionByZeroError", "OverflowError", "ShiftOutOfRangeError",
+	"RangeError", "Span", "ParseError", "UnwrapError", "MatchError", "IndexError",
+)
+
 func joinPath(parts []*ast.Identifier) string {
 	names := make([]string, 0, len(parts))
 	for _, part := range parts {
