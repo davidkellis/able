@@ -29,7 +29,7 @@ fn receiver(holder:?Holder)->?Holder {print("receiver");holder}
 fn run(present:bool,ready:bool)->i64 {callback:?(i64->i64):=if ready{fn(x:i64)->i64{x+1_i64}}else{nil};value:=Holder{callback};holder:=if present{value}else{nil};result:=receiver(holder)?.callback(event(value));result or {0_i64}}`, "receiver\nargument\n8\nreceiver\n0\nreceiver\nargument\ntrue\n"},
 		{"prefix", `struct Holder {callback:?(f64->f64)}
 fn event()->f64 {print("argument");1.5}
-fn run(present:bool,ready:bool)->f64 {callback:?(f64->f64):=if ready{fn(x:f64)->f64{x+0.25}}else{nil};value:=Holder{callback};holder:=if present{value}else{nil};100.0+do{result:=holder?.callback(event());result or {0.0}}}`, "argument\n101.75\n100\nargument\ntrue\n"},
+fn run(present:bool,ready:bool)->f64 {callback:?(f64->f64):=if ready{fn(x:f64)->f64{x+0.25}}else{nil};value:=Holder{callback};holder:=if present{value}else{nil};100.0+do{result:=holder?.callback(event());result or {0.0}}}`, "argument\n101.75\n100.0\nargument\ntrue\n"},
 		{"void", `struct Holder {callback:?(i64->void)}
 fn event()->i64 {print("argument");7_i64}
 fn run(present:bool,ready:bool)->i64 {callback:?(i64->void):=if ready{fn(x:i64)->void{print(x)}}else{nil};value:=Holder{callback};holder:=if present{value}else{nil};result:=holder?.callback(event());if result==nil{0_i64}else{1_i64}}`, "argument\n7\n1\n0\nargument\ntrue\n"},

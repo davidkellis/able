@@ -75,7 +75,7 @@ func TestWideIntegerCastsAndNarrowing(t *testing.T) {
   print((170141183460469231731687303715884105728.0 as i128) rescue {case OverflowError{}=>0_i128})
   print((340282366920938463463374607431768211456.0 as u128) rescue {case OverflowError{}=>0_u128})
 }`
-	want := "340282366920938463463374607431768211455\n18446744073709551615\n-1\n255\n-1\n-1\n-1\n18446744073709552000\n18446744073709551616\n0\n0\n0\n"
+	want := "340282366920938463463374607431768211455\n18446744073709551615\n-1\n255\n-1\n-1.0\n-1.0\n1.8446744073709552e19\n18446744073709551616\n0\n0\n0\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "wide_casts.able", source)); got != want {
 		t.Fatalf("wide casts: %q, want %q", got, want)
 	}

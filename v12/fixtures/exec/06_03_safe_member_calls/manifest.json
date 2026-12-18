@@ -4,7 +4,7 @@
     "stdout": [
       "receiver", "argument", "true", "receiver", "true", "10",
       "13", "0", "11", "0", "argument", "18", "true",
-      "value", "error", "nil", "103", "100", "13", "11", "0",
+      "value", "error", "nil", "103.0", "100.0", "13", "11", "0",
       "argument", "true", "true", "2", "0"
     ],
     "exit": 0

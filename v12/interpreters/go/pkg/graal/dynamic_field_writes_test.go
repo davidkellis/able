@@ -25,7 +25,7 @@ func TestDynamicOpenFieldWrites(t *testing.T) {
  do{item.small=7_i32} rescue{case _:MatchError=>print("no narrowing")}
  do{item.small=256} rescue{case _:MatchError=>print("range")}
  do{item.flag=7_i32} rescue{case _:MatchError=>print("type")}
- print(item.small);print(item.flag)`, "true\n13\n255\n16777216\nfalse\ntrue\nno narrowing\nrange\ntype\n255\nfalse\n"},
+ print(item.small);print(item.flag)`, "true\n13\n255\n16777216.0\nfalse\ntrue\nno narrowing\nrange\ntype\n255\nfalse\n"},
 		{"order", `struct Box {value:i64}
  item:=Box{value:7_i64}
  fn make()->Box{print("receiver");item}

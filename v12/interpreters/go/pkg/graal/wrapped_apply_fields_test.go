@@ -33,7 +33,7 @@ fn run(receiverPresent:bool,present:bool)->i64{callback:?Scale:=if present{Scale
 		{"prefix", `interface Apply A R for Self{fn apply(self:Self,x:A)->R};struct Scale{factor:f64};impl Apply f64 f64 for Scale{fn apply(self:Self,x:f64)->f64{self.factor*x}}
 struct Holder{callback:?Scale};methods Holder{fn callback(self:Self,x:f64)->f64{99.0}}
 fn run(present:bool)->f64{callback:?Scale:=if present{Scale{factor:2.0}}else{nil};holder:=Holder{callback};100.0+holder.callback(1.5)}`,
-			`print(run(true));print(run(false))`, "103\n199\n"},
+			`print(run(true));print(run(false))`, "103.0\n199.0\n"},
 		{"void", `interface Apply A R for Self{fn apply(self:Self,x:A)->R};struct Printer{};impl Apply i64 void for Printer{fn apply(self:Self,x:i64)->void{print("field");print(x)}}
 struct Holder{callback:?Printer};methods Holder{fn callback(self:Self,x:i64)->void{print("method");print(x)}}
 fn run(present:bool)->bool{callback:?Printer:=if present{Printer{}}else{nil};holder:=Holder{callback};holder.callback(7_i64)==void}`,
@@ -92,7 +92,7 @@ func TestMatchStatementBoundApplyValue(t *testing.T) {
 struct Box{value:f64};methods Box{fn add(self:Self,x:f64)->f64{self.value+x}}
 fn run(present:bool)->f64{candidate:?Scale:=if present{Scale{factor:2.0}}else{nil};box:=Box{value:20.0};value:=0.0;candidate match{case item:Scale=>{selected:=item.apply;value=selected(1.5)},case _=>{selected:=box.add;value=selected(1.5)}};100.0+value}`
 	source := fmt.Sprintf(`fn main(){p:=dyn.def_package("checked.applypriority.match_statement")!;p.def(%q)!;dynimport checked.applypriority.match_statement.{run};print(run(true));print(run(false))}`, body)
-	if got := runJar(t, graalJava(t), compileJar(t, "match_statement_apply.able", source)); got != "103\n121.5\n" {
+	if got := runJar(t, graalJava(t), compileJar(t, "match_statement_apply.able", source)); got != "103.0\n121.5\n" {
 		t.Fatalf("got %q", got)
 	}
 }
@@ -113,7 +113,7 @@ func TestMatchArmBoundApplyValue(t *testing.T) {
 struct Box{value:f64};methods Box{fn add(self:Self,x:f64)->f64{self.value+x}}
 fn run(present:bool)->f64{candidate:?Scale:=if present{Scale{factor:2.0}}else{nil};box:=Box{value:20.0};100.0+(candidate match{case value:Scale=>value.apply,case _=>box.add})(1.5)}`
 	source := fmt.Sprintf(`fn main(){p:=dyn.def_package("checked.applypriority.match_value")!;p.def(%q)!;dynimport checked.applypriority.match_value.{run};print(run(true));print(run(false))}`, body)
-	if got := runJar(t, graalJava(t), compileJar(t, "match_bound_apply.able", source)); got != "103\n121.5\n" {
+	if got := runJar(t, graalJava(t), compileJar(t, "match_bound_apply.able", source)); got != "103.0\n121.5\n" {
 		t.Fatalf("got %q", got)
 	}
 }

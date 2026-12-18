@@ -32,7 +32,7 @@ struct Box {value:i64};methods Box{fn #read(ok:bool)->!i64{if ok{#value}else{Pro
 fn main(){present:?Box:=Box{value:7_i64};candidate:=present?.read;selected:=candidate or {fn(ok:bool)->!i64{0_i64}};print(selected(true) or {0_i64});print(selected(false) or {err=>err.message()})}`, "7\nproblem\n"},
 		{"prefix", `struct Box {value:f64};methods Box{fn #read()->f64{#value}}
 fn use(a:i64,b:f64,callback:?(() -> f64))->f64{selected:=callback or {fn()->f64{0.0}};b+selected()}
-fn main(){present:?Box:=Box{value:1.5};absent:?Box:=nil;print(use(7_i64,100.0,present?.read));print(use(11_i64,100.0,absent?.read))}`, "101.5\n100\n"},
+fn main(){present:?Box:=Box{value:1.5};absent:?Box:=nil;print(use(7_i64,100.0,present?.read));print(use(11_i64,100.0,absent?.read))}`, "101.5\n100.0\n"},
 		{"field", `struct Box{callback:i64->i64}
 fn main(){present:?Box:=Box{callback:fn(x:i64)->i64{x+1_i64}};absent:?Box:=nil;candidate:=present?.callback;selected:=candidate or {fn(x:i64)->i64{0_i64}};print(selected(7_i64));print(absent?.callback==nil)}`, "8\ntrue\n"},
 		{"redundant", `struct Box{value:i64};methods Box{fn #read()->i64{#value}}

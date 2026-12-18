@@ -257,7 +257,7 @@ fn main() {
   print(caught)
 }
 `,
-			want: "7\n25\n1\n5\n",
+			want: "7.0\n25.0\n1\n5\n",
 		},
 		{
 			name: "sync",

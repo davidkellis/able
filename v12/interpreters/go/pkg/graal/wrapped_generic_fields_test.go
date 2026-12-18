@@ -30,7 +30,7 @@ fn run(receiverPresent:bool,present:bool)->i64{value:=if present{fn<T>(x:T)->T{x
 			`print(run(true,true));print(run(true,false));print(run(false,false))`, "argument\n7\nargument\n99\n-1\n"},
 		{"prefix", `struct Holder F{callback:F};methods Holder F{fn callback(self:Self,x:f64)->f64{99.0}}
 fn run(present:bool)->f64{value:=if present{fn<T>(x:T)->T{x}}else{nil};holder:=Holder{callback:value};100.0+holder.callback(1.5)}`,
-			`print(run(true));print(run(false))`, "101.5\n199\n"},
+			`print(run(true));print(run(false))`, "101.5\n199.0\n"},
 		{"void", `struct Holder F{callback:F};methods Holder F{fn callback(self:Self,x:i64)->void{print("method");print(x)}}
 fn run(present:bool)->bool{value:=if present{fn<T>(x:T)->void{print("field");print(x)}}else{nil};holder:=Holder{callback:value};holder.callback(7_i64)==void}`,
 			`print(run(true));print(run(false))`, "field\n7\ntrue\nmethod\n7\ntrue\n"},

@@ -31,7 +31,7 @@ func TestPolymorphicValuePrimitiveCaptureCells(t *testing.T) {
 		"polymorphic_primitives", "",
 		`struct Holder F {call:F}; fn make() {n:=0_i8;f:=0.0_f32;d:=0.0;flag:=false;text:="";Holder {call:fn<T>(value:T)->T {n+=1_i8;f+=0.5_f32;d+=0.25;flag=!flag;text=text+"x";print(n);print(f);print(d);print(flag);print(text);value}}}`,
 		"make", `print(box.call(7_i64));print(box.call("done"))`,
-		"1\n0.5\n0.25\ntrue\nx\n7\n2\n1\n0.5\nfalse\nxx\ndone\n",
+		"1\n0.5\n0.25\ntrue\nx\n7\n2\n1.0\n0.5\nfalse\nxx\ndone\n",
 	}})
 }
 

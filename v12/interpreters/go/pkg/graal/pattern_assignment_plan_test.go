@@ -53,7 +53,7 @@ fn single()->f32 {
 fn ordinary_wide()->i64 {third=4294967296}
 fn ordinary_single()->f32 {third=1}
 fn main() {print(wide());print(single());print(ordinary_wide());print(ordinary_single())}`
-	if got := runJar(t, graalJava(t), compileJar(t, "failed_pattern_literal_context.able", source)); got != "4294967296\n1\n4294967296\n1\n" {
+	if got := runJar(t, graalJava(t), compileJar(t, "failed_pattern_literal_context.able", source)); got != "4294967296\n1.0\n4294967296\n1.0\n" {
 		t.Fatalf("contextual failed-pattern write: %q", got)
 	}
 }

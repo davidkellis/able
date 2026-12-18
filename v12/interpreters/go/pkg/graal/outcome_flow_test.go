@@ -35,7 +35,7 @@ func TestNumericPatternsWidenAndPreserveResiduals(t *testing.T) {
 fn read(value:Number)->i64 {value match {case n:i64=>n,case flag=>if flag {1_i64} else {0_i64}}}
 fn float(value:?f32)->f64 {value match {case n:f64=>n,case nil=>0.0_f64}}
 fn main() {print(read(7_i32));print(read(8_i64));print(read(false));print(float(1.5_f32));print(float(nil))}`
-	if got := runJar(t, graalJava(t), compileJar(t, "numeric_pattern_widen.able", source)); got != "7\n8\n0\n1.5\n0\n" {
+	if got := runJar(t, graalJava(t), compileJar(t, "numeric_pattern_widen.able", source)); got != "7\n8\n0\n1.5\n0.0\n" {
 		t.Fatalf("numeric patterns: %q", got)
 	}
 }
