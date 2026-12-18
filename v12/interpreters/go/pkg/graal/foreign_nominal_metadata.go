@@ -31,14 +31,8 @@ func appendForeignNominalMetadata(classes map[string][]byte, arrays map[string]v
 	for _, layout := range allUnions {
 		note(unionType(layout))
 	}
-	// A function interface class is an erased ABI shape (`?String -> void`
-	// and `?Error -> void` share Fn1_Outcome_void), so its identity is that
-	// shape. The logical type that registered it last depends on lowering
-	// order, which differs between an owner and its scoped helpers.
-	for class := range funcIfaces {
-		if _, emitted := classes[class+".class"]; emitted {
-			identities[class] = map[string]bool{"function-abi:" + class: true}
-		}
+	for _, value := range funcIfaces {
+		note(value)
 	}
 	for class, elem := range arrays {
 		copy := elem
