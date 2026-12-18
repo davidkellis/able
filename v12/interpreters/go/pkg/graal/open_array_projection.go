@@ -17,8 +17,7 @@ import (
 // concrete array's storage, not a copy: Array_FieldValue keeps the concrete
 // array in its `view` field, and each of its methods then forwards to
 // OpenArrays, which boxes elements read and unboxes and checks elements
-// written (open_array_view.go). Projecting the view back to the concrete
-// array type yields the concrete array itself.
+// written (open_array_view.go).
 
 const openArraysClass = "able/prog/OpenArrays"
 
@@ -29,11 +28,6 @@ var openArraysNeeded bool
 
 func openArrayTarget(target valType) bool {
 	return target.kind == kindArray && target.elem != nil && target.elem.kind == kindFieldValue
-}
-
-// concreteArrayTarget is an array type a view may stand for.
-func concreteArrayTarget(target valType) bool {
-	return target.kind == kindArray && target.elem != nil && target.elem.kind != kindFieldValue
 }
 
 // openArrayClass reports Array_FieldValue, whose `data` and `size` belong
@@ -50,37 +44,6 @@ func (g *gen) emitOpenArraySnapshot(class string) {
 	if openArrayClass(class) {
 		g.a.invoke(0xb6, class, "$snapshot", "()L"+class+";", true)
 	}
-}
-
-// emitConcreteArrayAttempt accepts a view whose concrete array is target,
-// yielding that array itself.
-func (g *gen) emitConcreteArrayAttempt(target, want valType, at ast.Node, finish func(), entry []vinfo) error {
-	openClass := g.trackArray(arrayType(fieldValueType())).class
-	a := g.a
-	next := g.fresh("array_view_next")
-	loadView := func() {
-		a.aload(0)
-		a.getfield(fieldValueClass, "value", "Ljava/lang/Object;")
-		a.checkcast(openClass)
-		a.getfield(openClass, "view", "Ljava/lang/Object;")
-	}
-	a.aload(0)
-	a.getfield(fieldValueClass, "value", "Ljava/lang/Object;")
-	a.instanceof(openClass)
-	a.ifBranch(0x99, next)
-	loadView()
-	a.instanceof(target.class)
-	a.ifBranch(0x99, next)
-	loadView()
-	a.checkcast(target.class)
-	if err := g.coerce(target, want, at); err != nil {
-		return err
-	}
-	finish()
-	a.setStack(nil)
-	a.locals = append([]vinfo(nil), entry...)
-	a.label(next)
-	return nil
 }
 
 // emitOpenArrayAttempt tries a view for a projector whose open value (local
