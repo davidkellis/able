@@ -1,0 +1,10 @@
+package lib
+
+## A package's own declarations shadow kernel names, even Error.
+struct ParseError { line: i32 }
+struct Error { code: i32 }
+
+fn describe() -> String {
+  e := Error { code: 3 }
+  `code ${e.code}`
+}

@@ -452,16 +452,37 @@ func looksLikeStdlibPath(path string) bool {
 	return false
 }
 
-func looksLikeKernelPath(path string) bool {
-	clean := filepath.Clean(path)
-	parts := strings.Split(clean, string(os.PathSeparator))
-	for _, part := range parts {
-		switch strings.ToLower(part) {
+func looksLikeKernelPath(path string) bool { return LooksLikeKernelPath(path) }
+
+// LooksLikeKernelPath reports whether path is a kernel source root: a
+// directory named kernel (or ablekernel, able_kernel), optionally followed by
+// a version directory and src (`kernel/src`, `kernel/0.0.0/src`). Only the
+// trailing segments count, so a workspace that merely lives below some
+// directory named kernel is not a kernel root.
+func LooksLikeKernelPath(path string) bool {
+	parts := strings.Split(filepath.Clean(path), string(os.PathSeparator))
+	for trailing := 0; trailing <= 2 && trailing < len(parts); trailing++ {
+		switch strings.ToLower(parts[len(parts)-1-trailing]) {
 		case "kernel", "ablekernel", "able_kernel":
-			return true
+			return kernelRootSuffix(parts[len(parts)-trailing:])
 		}
 	}
 	return false
+}
+
+func kernelRootSuffix(suffix []string) bool {
+	switch len(suffix) {
+	case 0:
+		return true
+	case 1:
+		return suffix[0] == "src" || looksLikeVersion(suffix[0])
+	default:
+		return looksLikeVersion(suffix[0]) && suffix[1] == "src"
+	}
+}
+
+func looksLikeVersion(segment string) bool {
+	return segment != "" && segment[0] >= '0' && segment[0] <= '9'
 }
 
 func containsPathPrefix(base, target string) bool {

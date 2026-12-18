@@ -110,7 +110,6 @@ var knownInterpreterDivergences = map[string]string{
 	"strlen":             "checker requires import able.text.string for len_bytes",
 	"genericiface":       "checker: ambiguous generic interface implementation",
 	"await":              "checker: await on Future | Awaitable union",
-	"error":              "checker: no message member on DivisionByZeroError",
 }
 
 // referenceInterpreterOutput runs source on the interpreter, returning its

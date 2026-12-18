@@ -5,6 +5,8 @@ package exec_14_01_dynamic_index_write_order
 ## the key. A mismatch raises MatchError without evaluating the key.
 
 import able.core.errors.{MatchError}
+## The dynamic package below imports able.core.interfaces; load it here.
+import able.core.interfaces.{Index}
 
 fn main() -> !void {
   p := dyn.def_package("dynamic.index.write.order")!

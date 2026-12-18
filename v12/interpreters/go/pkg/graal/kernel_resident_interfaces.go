@@ -49,6 +49,10 @@ var primitiveTypeNames = map[string]bool{
 
 // linkKernelResidentInterfaces binds the kernel-resident interfaces a
 // package neither declares nor imports, as if it imported them by name.
+// Error and the standard errors, also kernel names, are already ambient in
+// every package (addBuiltinErrors); the kernel's IndexError, RangeError,
+// ParseError, Span and MatchError share those runtime classes
+// (kernel_error_identity.go), so they are not bound here.
 func linkKernelResidentInterfaces(scope *pkgScope, units map[string]*pkgScope) error {
 	if scope.full == "able.kernel" || scope.ast == nil {
 		return nil

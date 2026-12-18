@@ -181,17 +181,7 @@ func LooksLikeStdlibPath(path string) bool {
 	return false
 }
 
-func LooksLikeKernelPath(path string) bool {
-	clean := filepath.Clean(path)
-	parts := strings.Split(clean, string(os.PathSeparator))
-	for _, part := range parts {
-		switch strings.ToLower(part) {
-		case "kernel", "ablekernel", "able_kernel":
-			return true
-		}
-	}
-	return false
-}
+func LooksLikeKernelPath(path string) bool { return driver.LooksLikeKernelPath(path) }
 
 // releasePayloadError reports why a release build cannot install its bundled
 // kernel and stdlib. Search path collection cannot return errors, so callers

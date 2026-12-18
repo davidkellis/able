@@ -1,0 +1,32 @@
+package main
+
+## Semantics (spec 6.12.0, 13.4): kernel names are in scope without an
+## import, but a package's own declaration and an explicit import of the same
+## name shadow them without error.
+import exec_06_12_kernel_scope_shadowing.lib.{ParseError, describe}
+
+## The package's own IndexError, unrelated to the kernel's.
+struct IndexError { what: String }
+
+impl Error for IndexError {
+  fn message(self: Self) -> String { `own ${self.what}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn main() -> void {
+  print(IndexError { what: "x" }.message())
+  arr := [1]
+  r := arr[4] match {
+    case _: i32 => "value",
+    case e: Error => `kernel: ${e.message()}`
+  }
+  print(r)
+  raised := do { raise IndexError { what: "raised" } } rescue {
+    case x: IndexError => x.what,
+    case _: Error => "other"
+  }
+  print(raised)
+  p := ParseError { line: 7 }
+  print(p.line)
+  print(describe())
+}

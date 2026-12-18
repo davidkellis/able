@@ -361,7 +361,7 @@ func (i *Interpreter) evaluateInterfaceDefinition(def *ast.InterfaceDefinition, 
 	}
 	ifaceVal := &runtime.InterfaceDefinitionValue{Node: def, Env: env, QualifiedName: identity}
 	i.recordTypeDeclaration(def, env)
-	// The kernel exports the host's intrinsic Display and Clone interfaces.
+	// The kernel exports the host's intrinsic Display, Clone and Error interfaces.
 	// Their prelude names and explicit imports share the same dictionaries.
 	switch identity {
 	case "able.kernel.Display":
@@ -370,6 +370,10 @@ func (i *Interpreter) evaluateInterfaceDefinition(def *ast.InterfaceDefinition, 
 		}
 	case "able.kernel.Clone":
 		if builtin := i.interfaces["Clone"]; builtin != nil && builtin.QualifiedName == "Clone" {
+			ifaceVal = builtin
+		}
+	case "able.kernel.Error":
+		if builtin := i.interfaces["Error"]; builtin != nil && builtin.QualifiedName == "Error" {
 			ifaceVal = builtin
 		}
 	}

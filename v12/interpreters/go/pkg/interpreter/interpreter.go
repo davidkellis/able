@@ -967,6 +967,7 @@ func (i *Interpreter) evaluateModuleWithProgram(module *ast.Module, program *byt
 	if err := i.evaluateModuleExports(module.Exports, moduleEnv); err != nil {
 		return nil, nil, err
 	}
+	i.publishKernelScope()
 	return last, moduleEnv, nil
 }
 
@@ -980,10 +981,6 @@ func (i *Interpreter) evaluateModuleBodyTreewalker(module *ast.Module, env *runt
 		last = val
 	}
 	return last, nil
-}
-
-func (i *Interpreter) evaluateModuleBodyBytecode(module *ast.Module, env *runtime.Environment) (runtime.Value, error) {
-	return i.evaluateModuleBodyBytecodeWithProgram(module, env, nil)
 }
 
 func (i *Interpreter) evaluateModuleBodyBytecodeWithProgram(module *ast.Module, env *runtime.Environment, program *bytecodeProgram) (runtime.Value, error) {

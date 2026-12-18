@@ -1,0 +1,13 @@
+{
+  "description": "a package's own declarations and explicit imports shadow kernel scope names (IndexError, ParseError, Error)",
+  "expect": {
+    "stdout": [
+      "own x",
+      "kernel: index 4 out of bounds for length 1",
+      "raised",
+      "7",
+      "code 3"
+    ],
+    "exit": 0
+  }
+}
