@@ -18,7 +18,7 @@ func appendForeignNominalMetadata(classes map[string][]byte, arrays map[string]v
 		if identities[value.class] == nil {
 			identities[value.class] = map[string]bool{}
 		}
-		identities[value.class][foreignTypeIdentity(value, map[string]bool{})] = true
+		identities[value.class][nominalClassIdentity(value)] = true
 	}
 	for _, layout := range allStructs {
 		if layout.primitiveType == nil {
@@ -119,4 +119,18 @@ func foreignSlotClasses(slot ifaceMethod) string {
 	}
 	sort.Strings(ordered)
 	return strings.Join(ordered, ",")
+}
+
+// nominalClassIdentity is the logical identity an emitted class proves. A
+// function interface class is an erased ABI shape (`?String -> void` and
+// `?Error -> void` are both Fn1_Outcome_void), and its image pins that shape,
+// so its identity is the shape: the logical type that registered it depends on
+// lowering order, which differs between an owner and its scoped helpers.
+func nominalClassIdentity(value valType) string {
+	if value.kind == kindFunc {
+		if _, shape := funcIfaces[value.class]; shape {
+			return "function-abi:" + value.class
+		}
+	}
+	return foreignTypeIdentity(value, map[string]bool{})
 }
