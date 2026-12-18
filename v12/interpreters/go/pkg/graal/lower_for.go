@@ -143,15 +143,12 @@ func (g *gen) scanFor(loop *ast.ForLoop) error {
 		return err
 	}
 	// Array syntax may use the native iterator only after ordinary source
-	// selection. Source implementations own traversal state and cleanup; the
-	// kernel's own `impl Iterable T for Array T` is the native traversal (a
-	// snapshot of the length, read_slot per element), so it keeps the native
-	// loop.
+	// selection. Source implementations own traversal state and cleanup.
 	if typ.kind == kindArray {
 		member := ast.Member(loop.Iterable, "iterator")
-		if candidate, source, err := g.memberCallable(typ, "iterator", nil, nil, member); err != nil {
+		if _, source, err := g.memberCallable(typ, "iterator", nil, nil, member); err != nil {
 			return err
-		} else if source && !kernelArrayIteration(candidate) {
+		} else if source {
 			return g.scanProtocolFor(loop, typ)
 		}
 	}
@@ -621,14 +618,4 @@ func (g *gen) emitHeldGraphemeFor(state forState, body *ast.BlockExpression) err
 	g.a.setStack(state.prefix)
 	g.a.label(end)
 	return nil
-}
-
-// kernelArrayIteration reports the kernel's Iterable implementation for
-// Array, whose iterator is the native array traversal.
-func kernelArrayIteration(candidate *callableCandidate) bool {
-	if candidate == nil || candidate.bound == nil || candidate.bound.iface == nil {
-		return false
-	}
-	sig := candidate.bound.sig
-	return candidate.bound.iface.name == "Iterable" && sig != nil && sig.home != nil && sig.home.full == kernelPackage
 }
