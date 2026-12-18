@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
+import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -37,11 +37,13 @@ public final class Console {
     private static final boolean lineMode = terminal();
     private static final byte[] TRUE = {'t', 'r', 'u', 'e', '\n'};
     private static final byte[] FALSE = {'f', 'a', 'l', 's', 'e', '\n'};
+    // Not StandardCharsets, whose initialization builds eight charsets.
+    private static final Charset UTF_8 = Charset.forName("UTF-8");
 
     static {
-        System.setOut(new PrintStream(new Out(), lineMode, StandardCharsets.UTF_8));
-        System.setErr(new PrintStream(new Err(), true, StandardCharsets.UTF_8));
-        Runtime.getRuntime().addShutdownHook(new Thread(Console::flush, "able-stdout-flush"));
+        System.setOut(new PrintStream(new Out(), lineMode, UTF_8));
+        System.setErr(new PrintStream(new Err(), true, UTF_8));
+        Runtime.getRuntime().addShutdownHook(new FlushHook());
     }
 
     /** Installs the console streams; the program entry calls it first. */
@@ -60,13 +62,12 @@ public final class Console {
     public static void println(String text) {
         synchronized (lock) {
             try {
-                // An ASCII String's bytes are copied straight into the buffer.
-                int end = StringStorage.putUtf8(text, buffer, used);
+                int end = putUtf8(text, used);
                 if (end < 0) {
                     drain();
-                    end = StringStorage.putUtf8(text, buffer, 0);
+                    end = putUtf8(text, 0);
                     if (end < 0) {
-                        stdout.write(text.getBytes(StandardCharsets.UTF_8));
+                        stdout.write(text.getBytes(UTF_8));
                         end = 0;
                     }
                 }
@@ -86,11 +87,65 @@ public final class Console {
         }
     }
 
+    /*
+     * Writes text's UTF-8 bytes into the buffer at `at` and returns the end,
+     * or -1 if they do not fit. A short ASCII String is copied char by char;
+     * others go through the JDK's encoder. (StringStorage could copy without
+     * the encoder's array, but its setup costs milliseconds of startup.)
+     */
+    private static int putUtf8(String text, int at) {
+        int length = text.length();
+        if (length <= SHORT && length <= CAPACITY - at) {
+            int index = 0;
+            for (; index < length; index++) {
+                char c = text.charAt(index);
+                if (c >= 0x80) break;
+                buffer[at + index] = (byte) c;
+            }
+            if (index == length) return at + length;
+        }
+        byte[] encoded = text.getBytes(UTF_8);
+        if (encoded.length > CAPACITY - at) return -1;
+        System.arraycopy(encoded, 0, buffer, at, encoded.length);
+        return at + encoded.length;
+    }
+
+    private static final int SHORT = 64;
+
     public static void println(long value) {
         synchronized (lock) {
             try {
                 if (CAPACITY - used < 21) drain();
                 int end = putLong(buffer, used, value);
+                buffer[end] = '\n';
+                used = end + 1;
+                if (lineMode) drain();
+            } catch (IOException failed) {
+                used = 0;
+            }
+        }
+    }
+
+    /** A float's Display text (FloatDisplay) and a newline. */
+    public static void println(double value) {
+        synchronized (lock) {
+            try {
+                if (CAPACITY - used <= FloatDisplay.MAX_LENGTH) drain();
+                int end = FloatDisplay.write(value, buffer, used);
+                buffer[end] = '\n';
+                used = end + 1;
+                if (lineMode) drain();
+            } catch (IOException failed) {
+                used = 0;
+            }
+        }
+    }
+
+    public static void println(float value) {
+        synchronized (lock) {
+            try {
+                if (CAPACITY - used <= FloatDisplay.MAX_LENGTH) drain();
+                int end = FloatDisplay.write(value, buffer, used);
                 buffer[end] = '\n';
                 used = end + 1;
                 if (lineMode) drain();
@@ -117,7 +172,7 @@ public final class Console {
     // Writes value's decimal digits at offset and returns the end offset.
     private static int putLong(byte[] target, int offset, long value) {
         if (value == Long.MIN_VALUE) {
-            byte[] digits = "-9223372036854775808".getBytes(StandardCharsets.US_ASCII);
+            byte[] digits = "-9223372036854775808".getBytes(UTF_8);
             System.arraycopy(digits, 0, target, offset, digits.length);
             return offset + digits.length;
         }
@@ -165,6 +220,12 @@ public final class Console {
             System.arraycopy(bytes, offset, buffer, used, size);
             used += size;
         }
+    }
+
+    // A class, not a method reference: a lambda's first link costs startup time.
+    private static final class FlushHook extends Thread {
+        FlushHook() { super("able-stdout-flush"); }
+        @Override public void run() { flush(); }
     }
 
     /** Standard output as System.out and the io stdout handle see it. */

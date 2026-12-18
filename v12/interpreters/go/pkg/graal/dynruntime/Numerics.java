@@ -161,6 +161,19 @@ public final class Numerics {
      * unchanged; other values are rewritten from its d.dddEx form.
      */
     public static String format(double value) {
+        return FloatDisplay.format(value);
+    }
+
+    public static String format(float value) {
+        return FloatDisplay.format(value);
+    }
+
+    /**
+     * The same rule by rewriting the JDK's text, for subnormals (whose
+     * shortest form may be one digit, which FloatDisplay does not search)
+     * and as the reference FloatDisplay is checked against.
+     */
+    static String reference(double value) {
         double abs = Math.abs(value);
         if (abs >= 1e-3 && abs < 1e7) return Double.toString(value);
         if (abs == 0) return Double.doubleToRawLongBits(value) < 0 ? "-0.0" : "0.0";
@@ -170,7 +183,7 @@ public final class Numerics {
             abs < Double.MIN_NORMAL, value, false);
     }
 
-    public static String format(float value) {
+    static String reference(float value) {
         float abs = Math.abs(value);
         if (abs >= 1e-3f && abs < 1e7f) return Float.toString(value);
         if (abs == 0) return Float.floatToRawIntBits(value) < 0 ? "-0.0" : "0.0";
