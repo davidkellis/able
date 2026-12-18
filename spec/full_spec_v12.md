@@ -6181,7 +6181,7 @@ execute the expression.
 #### 14.2.5. Integration Points
 
 -   The testing helpers (`able.spec.match_regex`) delegate to `regex_is_match`, so diagnostic output and failure modes flow through the regex module rather than bespoke matchers.
--   Channel/mutex diagnostics (§12.7) and the text processing utilities consume regex spans directly; consumers should treat `Span.start`/`Span.end` as byte offsets and rely on `String.substring` or `String.graphemes()` when human-facing presentation is needed.
+-   Channel/mutex diagnostics (§12.7) and the text processing utilities consume regex spans directly; consumers should treat `Span.start`/`Span.end` as byte offsets and rely on `String.substring_bytes` or `String.graphemes()` when human-facing presentation is needed.
 -   Because regex captures rely on byte offsets, any API that displays indices alongside grapheme-oriented UIs must convert them explicitly (e.g., by counting graphemes up to `span.start`).
 
 ## 15. Program Entry Point
