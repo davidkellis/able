@@ -1,0 +1,7 @@
+{
+  "description": "! failures inside a recursive cycle join the inferred return types of its members",
+  "expect": {
+    "stdout": ["ok: arrived", "error: rejected at 13", "ok: arrived", "error: rejected at 13", "error: rejected at 13", "handled"],
+    "exit": 0
+  }
+}

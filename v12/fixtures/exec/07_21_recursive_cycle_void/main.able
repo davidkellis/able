@@ -1,0 +1,14 @@
+package exec_07_21_recursive_cycle_void
+
+## Spec 7.1.1: a member whose every path recurses into the cycle has return
+## type void. a and b never return: the call ends in the stack-overflow
+## abort (7.4).
+
+fn a(n: i32) { b(n + 1) }
+fn b(n: i32) { a(n + 1) }
+
+fn main() {
+  print("start")
+  a(0)
+  print("unreachable")
+}

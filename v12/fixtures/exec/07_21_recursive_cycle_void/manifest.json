@@ -1,0 +1,8 @@
+{
+  "description": "a cycle whose every path recurses infers void and ends in the stack-overflow abort",
+  "expect": {
+    "stdout": ["start"],
+    "stderr": ["stack overflow: recursion too deep"],
+    "exit": 1
+  }
+}

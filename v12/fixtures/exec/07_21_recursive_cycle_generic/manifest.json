@@ -1,0 +1,7 @@
+{
+  "description": "generic members of a recursive cycle are instantiated by the call from outside it: T and ?T",
+  "expect": {
+    "stdout": ["right", "11", "2.5", "b", "none", "40", "true"],
+    "exit": 0
+  }
+}
