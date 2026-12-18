@@ -24,6 +24,7 @@ type fixtureManifest struct {
 		} `json:"result"`
 		Stdout               []string `json:"stdout"`
 		Stderr               []string `json:"stderr"`
+		Output               []string `json:"output"` // stdout and stderr merged in write order (`2>&1`)
 		Exit                 *int     `json:"exit"`
 		Errors               []string `json:"errors"`
 		TypecheckDiagnostics []string `json:"typecheckDiagnostics"`

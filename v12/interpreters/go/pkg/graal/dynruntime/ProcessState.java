@@ -22,6 +22,7 @@ public final class ProcessState {
     public static String[] arguments() { return args.clone(); }
     public static void exit(int code) {
         if (code < 0) throw new KernelFailure("RuntimeError", "exit code must be non-negative");
+        Console.flush();
         System.exit(code);
     }
     // The JVM cannot change its own environment: Able's changes live in an

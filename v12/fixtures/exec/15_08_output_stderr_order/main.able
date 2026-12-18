@@ -1,0 +1,35 @@
+package exec_15_08_output_stderr_order
+
+## Output keeps program order (§15.3): print, the io module's stdout handle
+## and its stderr handle reach the process in the order they were called, so
+## when stdout and stderr share one destination (`2>&1`) their lines
+## interleave as written. A runtime may buffer stdout, but never past a write
+## to stderr. The message of an Error returned from main comes after all
+## earlier output.
+
+import able.core.interfaces.{Error}
+import able.io.{stdout, stderr, write_all, string_to_bytes}
+
+struct ConfigError { path: String }
+impl Error for ConfigError {
+  fn message(self: Self) -> String { `missing config ${self.path}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn note(text: String) -> void { write_all(stderr(), string_to_bytes(`${text}\n`)) }
+
+fn main() -> !void {
+  print("out 1")
+  note("err 1")
+  print("out 2")
+  write_all(stdout(), string_to_bytes("out 3\n"))
+  note("err 2")
+  i := 0
+  while i < 3 {
+    print(`loop ${i}`)
+    i = i + 1
+  }
+  note("err 3")
+  print(4)
+  ConfigError { path: "app.toml" }
+}

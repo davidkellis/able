@@ -107,6 +107,7 @@ type graalFixtureManifest struct {
 	Expect struct {
 		Stdout               []string          `json:"stdout"`
 		Stderr               []string          `json:"stderr"`
+		Output               []string          `json:"output"`
 		Exit                 *int              `json:"exit"`
 		TypecheckDiagnostics []json.RawMessage `json:"typecheckDiagnostics"`
 	} `json:"expect"`
@@ -181,6 +182,30 @@ func runGraalExecFixture(t *testing.T, compiler, java, dir string) {
 	if len(manifest.Expect.Stderr) > 0 && stderr.Len() == 0 {
 		t.Logf("expected stderr %q, got none", manifest.Expect.Stderr)
 	}
+	if manifest.Expect.Output != nil {
+		// Run again with stdout and stderr on one pipe, as `2>&1` does.
+		merged := exec.CommandContext(ctx, java, "-jar", jar)
+		merged.Dir, merged.Env = dir, env
+		var output bytes.Buffer
+		merged.Stdout, merged.Stderr = &output, &output
+		if err := merged.Run(); err != nil && !errors.As(err, &exitErr) {
+			t.Fatalf("run: %v", err)
+		}
+		got := fixtureOutputLines(output.String())
+		if !mergedOutputMatches(manifest.Expect.Output, got, wantExit) {
+			t.Fatalf("merged output mismatch:\nwant %q\ngot  %q", manifest.Expect.Output, got)
+		}
+	}
+}
+
+// mergedOutputMatches reports whether actual is the expected merged output.
+// A program expected to exit nonzero may end with the runtime's diagnostic,
+// whose text differs between runtimes, after the expected lines.
+func mergedOutputMatches(expected, actual []string, exit int) bool {
+	if len(actual) < len(expected) || (len(actual) > len(expected) && exit == 0) {
+		return false
+	}
+	return reflect.DeepEqual(actual[:len(expected)], expected)
 }
 
 func fixtureOutputLines(text string) []string {
