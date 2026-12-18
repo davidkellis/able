@@ -2,6 +2,7 @@ package interpreter
 
 import (
 	"fmt"
+	"sort"
 
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/runtime"
@@ -48,6 +49,24 @@ func (i *Interpreter) dynamicInterfaceBuiltin() runtime.NativeFunctionValue {
 				return nil, raiseSignal{value: runtime.ErrorValue{Message: err.Error()}}
 			}
 			if !conforms {
+				// The public impls of the value's own dynamic package count
+				// too, with no dynimport (owner decision 2026-12-16).
+				if owner := i.dynamicPackageDeclaring(value); owner != "" && owner != packageName {
+					conforms, err = i.typeImplementsInterfaceForPackage(info, name, bound, make(map[interfaceImplCacheKey]struct{}), owner)
+					if err != nil {
+						return nil, raiseSignal{value: runtime.ErrorValue{Message: err.Error()}}
+					}
+					if conforms {
+						entry, err := i.lookupImplEntryForPackage(info, name, bound, owner)
+						if err != nil {
+							return nil, raiseSignal{value: runtime.ErrorValue{Message: err.Error()}}
+						}
+						conforms = entry == nil || entry.entry == nil || entry.entry.definition == nil || !entry.entry.definition.IsPrivate
+					}
+					packageName = owner
+				}
+			}
+			if !conforms {
 				return runtime.NilValue{}, nil
 			}
 			view, err := i.coerceToInterfaceValueForPackage(name, value, bound, packageName)
@@ -78,4 +97,35 @@ func (i *Interpreter) dynamicInterfaceDefinition(value runtime.Value) (*runtime.
 		return nil, nil, fmt.Errorf("dyn.as_interface expects a fully bound interface definition")
 	}
 	return definition, bound, nil
+}
+
+// dynamicPackageDeclaring names the dynamic package that declares a struct
+// value's type, or "" for other values.
+func (i *Interpreter) dynamicPackageDeclaring(value runtime.Value) string {
+	instance, ok := value.(*runtime.StructInstanceValue)
+	if !ok || instance == nil || instance.Definition == nil || instance.Definition.Node == nil || instance.Definition.Node.ID == nil {
+		return ""
+	}
+	names := make([]string, 0, len(i.dynamicPackageEnvs))
+	for name := range i.dynamicPackageEnvs {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		declared, found := i.dynamicPackageEnvs[name].LookupInCurrentScope(instance.Definition.Node.ID.Name)
+		if !found {
+			continue
+		}
+		switch definition := declared.(type) {
+		case *runtime.StructDefinitionValue:
+			if definition.Node == instance.Definition.Node {
+				return name
+			}
+		case runtime.StructDefinitionValue:
+			if definition.Node == instance.Definition.Node {
+				return name
+			}
+		}
+	}
+	return ""
 }

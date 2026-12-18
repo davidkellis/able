@@ -13,6 +13,9 @@ func (vm *bytecodeVM) execEnsureStart(instr bytecodeInstruction) error {
 		return fmt.Errorf("bytecode ensure expects node")
 	}
 	val, err := vm.evalExpressionBytecode(ensureExpr.TryExpression, vm.env)
+	if isStackOverflow(err) {
+		return err
+	}
 	if val == nil {
 		val = runtime.NilValue{}
 	}

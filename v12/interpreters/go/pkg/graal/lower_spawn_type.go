@@ -11,6 +11,9 @@ func (g *gen) spawnType(expr *ast.SpawnExpression) (valType, error) {
 	return futureType(ret), err
 }
 
+// spawnBlockName names the function a spawn block compiles to.
+const spawnBlockName = "$spawn"
+
 func (g *gen) spawnFunction(expr *ast.SpawnExpression) (*fnSig, error) {
 	if expr == nil || expr.Expression == nil {
 		return nil, g.fail(expr, "spawn needs a body")
@@ -24,8 +27,8 @@ func (g *gen) spawnFunction(expr *ast.SpawnExpression) (*fnSig, error) {
 		return sig, nil
 	}
 	if block, ok := expr.Expression.(*ast.BlockExpression); ok {
-		def := &ast.FunctionDefinition{ID: ast.ID("$spawn"), Body: block}
-		sig := &fnSig{name: "$spawn", fn: def, inferReturn: true, dynImports: g.capturedDynImports(),
+		def := &ast.FunctionDefinition{ID: ast.ID(spawnBlockName), Body: block}
+		sig := &fnSig{name: spawnBlockName, fn: def, inferReturn: true, dynImports: g.capturedDynImports(),
 			home: g.fn.home, self: g.fn.self, subst: g.subst, defaultIface: g.fn.defaultIface}
 		for _, name := range blockFree(block) {
 			if b, ok := g.lookupBinding(name); ok && b.slot >= 0 {

@@ -1,0 +1,4 @@
+{
+  "description": "a literal operand adopts the operand type of the other operand's only operator impl",
+  "expect": { "stdout": ["15", "15000000000", "10", "250"], "exit": 0 }
+}

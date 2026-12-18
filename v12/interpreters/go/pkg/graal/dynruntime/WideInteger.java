@@ -120,9 +120,8 @@ public final class WideInteger {
     }
     public static WideInteger shiftLeft(WideInteger value, long count, boolean unsigned) {
         if (count < 0 || count >= 128) throw badShift(count);
-        WideInteger result = shiftLeftBits(value, (int) count);
-        if (compare(value, shiftRightBits(result, (int) count, unsigned), true) != 0) throw overflow();
-        return result;
+        // Left shift discards the bits shifted out of the 128-bit width.
+        return shiftLeftBits(value, (int) count);
     }
     public static WideInteger pow(WideInteger base, WideInteger exponent, boolean unsigned) {
         if (!unsigned && exponent.high < 0) throw new KernelFailure("NegativeExponentError", "negative exponent");

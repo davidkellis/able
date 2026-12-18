@@ -260,9 +260,10 @@ func shiftValueLeft(value *big.Int, shiftCount int, info integerInfo) (*big.Int,
 	if shiftCount < 0 || shiftCount >= info.bits {
 		return nil, newShiftOutOfRangeError(int64(shiftCount))
 	}
+	// Left shift discards the bits shifted out of the type's width (§6.3.2).
 	var result big.Int
-	result.Lsh(value, uint(shiftCount))
-	return &result, ensureFitsInteger(info, &result)
+	result.Lsh(bitPattern(value, info), uint(shiftCount))
+	return patternToInteger(&result, info), nil
 }
 
 func shiftValueRight(value *big.Int, shiftCount int, info integerInfo) (*big.Int, error) {

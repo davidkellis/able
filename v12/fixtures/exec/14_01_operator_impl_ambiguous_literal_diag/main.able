@@ -1,0 +1,17 @@
+## With several impls of the operator interface and none taking i32, an
+## unsuffixed literal operand has no type to adopt: a compile-time error.
+
+struct Duration { nanos: i64 }
+
+impl Mul i64 Duration for Duration {
+  fn mul(self: Self, other: i64) -> Duration { Duration { nanos: self.nanos * other } }
+}
+
+impl Mul u8 Duration for Duration {
+  fn mul(self: Self, other: u8) -> Duration { Duration { nanos: self.nanos * (other as i64) } }
+}
+
+fn main() -> void {
+  d := Duration { nanos: 5 }
+  print((d * 3).nanos)
+}

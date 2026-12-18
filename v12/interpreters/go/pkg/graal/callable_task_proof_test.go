@@ -71,7 +71,7 @@ func TestOpenCallableTaskProofResults(t *testing.T) {
 		{"wide", `fn make()->(u128->u128){fn(n:u128)->u128{n.wrapping_add(1_u128)}}`, `f:=make();task:=spawn f(340282366920938463463374607431768211455_u128);print(task.value()or{e=>raise e})`, "0\n"},
 		{"false", `fn make()->(bool->bool){fn(n:bool)->bool{if n{false}else{true}}}`, `f:=make();task:=spawn f(true);print(task.value()or{true})`, "false\n"},
 		{"void", `fn make()->(()->void){fn()->void{}}`, `f:=make();task:=spawn f();print((task.value()or{e=>raise e})==void)`, "true\n"},
-		{"failure", `fn make()->(i64->i64){fn(n:i64)->i64{7_i64 // n}}`, `f:=make();task:=spawn f(0_i64);print("created");print(task.value()or{e=>e.message().contains("DivisionByZeroError")});print(task.value()or{e=>e.message().contains("DivisionByZeroError")});print(task.status()match{case Failed{error}=>true,case _=>false});do{value:i64:=task;print("wrong")}rescue{case _:DivisionByZeroError=>print("original")}`, "created\ntrue\ntrue\ntrue\noriginal\n"},
+		{"failure", `fn make()->(i64->i64){fn(n:i64)->i64{7_i64 // n}}`, `f:=make();task:=spawn f(0_i64);print("created");print(task.value()or{e=>e.message().contains("division by zero")});print(task.value()or{e=>e.message().contains("division by zero")});print(task.status()match{case Failed{error}=>true,case _=>false});do{value:i64:=task;print("wrong")}rescue{case _:DivisionByZeroError=>print("original")}`, "created\ntrue\ntrue\ntrue\noriginal\n"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv("ABLEGRAAL", buildAblegraal(t))

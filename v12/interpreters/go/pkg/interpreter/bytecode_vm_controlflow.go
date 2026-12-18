@@ -132,8 +132,12 @@ func (vm *bytecodeVM) evalExpressionBytecodeProgram(program *bytecodeProgram, en
 	if program == nil {
 		return runtime.NilValue{}, nil
 	}
+	if vm.nestedRunDepth >= maxGoCallDepth {
+		return nil, stackOverflowSignal{}
+	}
 	innerVM := vm.interp.acquireBytecodeVM(env)
 	defer vm.interp.releaseBytecodeVM(innerVM)
+	innerVM.nestedRunDepth = vm.nestedRunDepth + 1
 	innerVM.expressionReturnType, innerVM.expressionInCallable = vm.propagationContext(vm.currentProgram)
 	val, err := innerVM.run(program)
 	if err != nil {

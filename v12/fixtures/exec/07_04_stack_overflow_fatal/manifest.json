@@ -1,0 +1,8 @@
+{
+  "description": "stack exhaustion (mutual recursion) is a fatal abort that rescue cannot catch",
+  "expect": {
+    "stdout": ["start"],
+    "stderr": ["stack overflow: recursion too deep"],
+    "exit": 1
+  }
+}

@@ -90,3 +90,17 @@ func arrayLiteralContext(want valType) (valType, bool) {
 	}
 	return found, found.kind == kindArray
 }
+
+// iterableElementContext reads the element type of an expected `Iterable T`
+// (or an interface extending it) for an array literal argument.
+func iterableElementContext(want valType) (valType, bool) {
+	iface, err := interfaceValueLayout(want, allStructs, nil)
+	if err != nil || iface == nil {
+		return valType{}, false
+	}
+	args := interfaceArgsNamed(iface, "Iterable")
+	if len(args) != 1 || args[0].kind == kindVoid {
+		return valType{}, false
+	}
+	return args[0], true
+}

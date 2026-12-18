@@ -3,6 +3,7 @@ package interpreter
 import (
 	"errors"
 	"fmt"
+	"os"
 	"sync"
 )
 
@@ -29,7 +30,10 @@ type taskExitState struct {
 	mu        sync.Mutex
 	requested bool
 	code      int
-	hook      func(code int)
+	// fatal is the abort (stack overflow) that ended a spawned task; the
+	// main task re-raises it instead of a plain exit.
+	fatal error
+	hook  func(code int)
 }
 
 // SetExitHook installs the action taken when a spawned task calls os.exit;
@@ -42,21 +46,41 @@ func (i *Interpreter) SetExitHook(hook func(code int)) {
 }
 
 func (i *Interpreter) requestTaskExit(code int) {
+	i.requestTaskEnd(code, nil)
+}
+
+// requestTaskAbort ends the program from a spawned task with a fatal error
+// (stack overflow): its message goes to standard error and the exit status
+// is 1.
+func (i *Interpreter) requestTaskAbort(fatal error) {
+	i.requestTaskEnd(1, fatal)
+}
+
+func (i *Interpreter) requestTaskEnd(code int, fatal error) {
 	i.taskExit.mu.Lock()
-	if !i.taskExit.requested {
+	first := !i.taskExit.requested
+	if first {
 		i.taskExit.requested = true
 		i.taskExit.code = code
+		i.taskExit.fatal = fatal
 	}
 	hook := i.taskExit.hook
 	i.taskExit.mu.Unlock()
 	if hook != nil {
+		if first && fatal != nil {
+			fmt.Fprintln(os.Stderr, fatal.Error())
+		}
 		hook(code)
 	}
 }
 
-// pendingTaskExit returns the exit a spawned task requested, if any.
-func (i *Interpreter) pendingTaskExit() (exitSignal, bool) {
+// pendingTaskExit returns the exit a spawned task requested, if any, as the
+// error that ends the waiting task: an exit signal or the fatal error.
+func (i *Interpreter) pendingTaskExit() (error, bool) {
 	i.taskExit.mu.Lock()
 	defer i.taskExit.mu.Unlock()
+	if i.taskExit.fatal != nil {
+		return i.taskExit.fatal, i.taskExit.requested
+	}
 	return exitSignal{code: i.taskExit.code}, i.taskExit.requested
 }

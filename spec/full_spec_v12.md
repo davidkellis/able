@@ -1350,6 +1350,7 @@ Literals are the source code representation of fixed values.
         offset := 0         ## No annotation ⇒ defaults to i32 until constrained later
         ```
     *   **Operands:** An unsuffixed literal that is an operand of a binary arithmetic (`+`, `-`, `*`, `/`, `//`, `%`, `/%`), comparison (`==`, `!=`, `<`, `<=`, `>`, `>=`), bitwise (`.&`, `.|`, `.^`) or range (`..`, `...`) operator adopts the other operand's type when that type is a primitive numeric type. An integer literal adopts integer and float types. A float literal adopts only float types; next to an integer operand it keeps `f64`, and §6.3.2 makes the expression `f64`. The typed operand decides; an expected type for the whole expression does not override it.
+    *   **Operator implementations:** When the other operand has a non-primitive type `L`, the literal adopts the operand type `R` of `L`'s implementation of the operator's interface (`impl Mul R for L`, §14.1) if `L` has exactly one such implementation. If `L` has several, the literal keeps its default type (`i32` for an integer literal, `f64` for a float literal) when one of them takes that type, and otherwise the expression is ambiguous (compile-time error). `d * 3` with only `impl Mul i64 for Duration` multiplies by `3_i64`.
     *   **Literal-only expressions:** An expression built only from unsuffixed literals, parentheses, unary `-` and the operators above is adopted as a unit: every literal in it adopts the same type as an operand would (so a float literal adopts only a float type), whether that type comes from a typed operand next to the expression or from an expected numeric type of the expression (annotation, parameter, field, return). Arithmetic on the adopted literals is ordinary typed arithmetic of that type.
     *   **Siblings:** In the result branches of `if`/`match` and the elements of an array literal (and the keys or values of a map literal), an unsuffixed literal or literal-only expression adopts the type of its typed siblings when they all have the same primitive numeric type, under the same rules as operands. `if c { b } else { 0 }` and `[b, 0]` with `b: u8` are `u8` and `Array u8`. When the siblings are themselves all untyped, the defaults apply (`[1, 2.0]` stays `Array (i32 | f64)`, §6.1.7).
     *   **Counts:** The right operand of `.<<`, `.>>` and `^` is a count, not a value. Types never flow between a count and the value it applies to; each takes its type from its own context or its default.
@@ -1637,6 +1638,7 @@ Operators are evaluated in a specific order determined by precedence (higher bin
     *   `.<<`, `.>>` (Shift semantics, S1):
         -   The shift count may be any integer type; the result has the left operand's type, and neither operand is promoted. Shift count must be in range `0..bits` for the left operand's type. Out-of-range shift counts raise `ShiftOutOfRangeError { shift }`, where `shift` is the offending count as an `i32` (§11.3.2).
         -   Right shift of signed integers is arithmetic (sign-extending), matching Go semantics; right shift of unsigned integers is logical (zero-filling).
+        -   Left shift discards the bits shifted out of the left operand's width and never raises `OverflowError` (`1_i8 .<< 7` is `-128`, `255_u8 .<< 4` is `240`).
     *   `.~` (Bitwise NOT): Unary operator, performs bitwise complement on integer types.
 *   **Unary (`-`):** Arithmetic negation for signed integers and floats.
     *   Negating the minimum value of a fixed-width integer raises `OverflowError { operation: "integer overflow" }`.
@@ -2136,6 +2138,7 @@ Special-form block sugar:
     -   Dynamic code can call exported compiled functions/types via a host binding table provided to the interpreter.
 -   Interface adapters:
     -   To use dynamic objects with static code through interface lenses, adapt them explicitly: `dyn.as_interface(value, Display) -> ?Display`. Only object-safe methods are callable via interface-typed values.
+    -   `as_interface` finds the implementations declared in the value's own (dynamic) package together with those statically visible at the call site; no `dynimport` is required. It returns `nil` when neither supplies one.
 
 #### Concurrency and Safety
 
@@ -2333,6 +2336,12 @@ fn count_keys<K, V>(m: HashMap K V) -> i32 {   ## K: Hash + Eq is implied
   m.size()
 }
 ```
+
+**Kernel scope.** Every public name of `able.kernel` is in scope in every package without an import. A package's own declaration of the same name, or an explicit import of it, shadows the kernel's binding in that package (the kernel's implementations for its own type stay attached to that type).
+
+**Kernel-resident errors (always in scope, re-exported by `able.core.errors` and `able.core.interfaces`):**
+- The `Error` interface (§11.3).
+- The standard error types the language and runtime raise (§11.3, "Standard Error Types"): `DivisionByZeroError`, `OverflowError`, `ShiftOutOfRangeError`, `RangeError`, `IndexError`, `Span`, `ParseError`, `UnwrapError`, `MatchError`.
 
 **Kernel-resident interfaces (always in scope, re-exported by `able.core.interfaces`):**
 - `Display`, `Clone`, `Default`
@@ -3338,7 +3347,7 @@ StartExpr .. EndExpr   ## Inclusive range [StartExpr, EndExpr]
 StartExpr ... EndExpr  ## Exclusive range [StartExpr, EndExpr)
 ```
 
--   **`StartExpr`, `EndExpr`**: Integer expressions.
+-   **`StartExpr`, `EndExpr`**: Integer expressions of the same integer type. An unsuffixed literal operand adopts the other operand's type (§6.1.1); operands of two different integer types (`a..b` with `a: i64`, `b: u64`) are a compile-time error. Convert one operand explicitly.
 -   **`..` / `...`**: Operators creating range values.
 
 ##### Semantics
@@ -4698,7 +4707,9 @@ An `ensure` block always runs after normal completion or `rescue`. Its value is 
 
 #### 11.3.3. Runtime Exceptions (no panic abstraction)
 
-Able does not have a distinct panic mechanism. All exceptional conditions are modeled as exceptions (values implementing `Error`) and handled via `raise`/`rescue`.
+Able does not have a distinct panic mechanism. All exceptional conditions are modeled as exceptions (values implementing `Error`) and handled via `raise`/`rescue`, with one exception: stack exhaustion.
+
+**Stack exhaustion** (recursion, direct or mutual, deeper than the implementation's call stack) is fatal. It is not an `Error` value, `rescue` cannot catch it and `ensure` blocks do not run. The program writes `stack overflow: recursion too deep` to standard error and exits with status 1. The depth limit is implementation-defined.
 
 ## 12. Concurrency
 
@@ -4792,6 +4803,7 @@ spawn BlockExpression
     -   Argument preparation may block the caller. If evaluating the callable, receiver, or an argument raises an exception, or preparing the call fails, that failure occurs in the caller: no asynchronous invocation is submitted and no `Future` is returned. An `Error` merely returned by an argument expression remains an ordinary argument value, subject to the usual parameter rules.
     -   Only execution of the prepared callable's **body** is asynchronous. The caller does not wait for that body to finish. A reassignment of an argument variable after preparation does not replace its captured argument value; mutable objects and closures retain their ordinary aliasing and capture semantics.
     -   For `spawn BlockExpression`, execute the **whole block** in the asynchronous task. Expressions inside the block are not evaluated in the caller. Lexical captures follow the normal closure rules.
+    -   The block is its own propagation context, like a lambda body (§11.2.2): `!` inside it ends the block with the failure. A propagated `Error` fails the task (`status()` is `Failed`; `value()` returns the `Error`); a propagated `nil` resolves the task with `nil`. `!` never returns from the function that contains the `spawn`, which may already have returned.
     -   Partial application and placeholder scoping retain their ordinary rules (§7.4.1, §7.5, §7.6). If the call expression constructs a callable instead of invoking a body, the `Future` resolves to that callable; `spawn` does not implicitly invoke it.
     -   The runtime *executor* is a scheduling abstraction that may be backed by goroutines, threads, fibers, or a cooperative queue. A submitted task may start before or after the caller's next statement; observing the `Future` is not required to start it.
 
@@ -4853,7 +4865,7 @@ Implementations may enrich `FutureError` with platform-specific fields, but they
 
 ##### Semantics of Methods
 
--   **`status()`**: Returns the current state (`Pending`, `Resolved`, `Cancelled`, `Failed`) without blocking.
+-   **`status()`**: Returns the current state (`Pending`, `Resolved`, `Cancelled`, `Failed`) without blocking. `status()` never runs user code: in particular it does not call the failure's `message()`. The user error's `message()` is called when the failure is reported (printed, or converted to text by `FutureError.message()`), e.g. `Future failed: boom`.
 -   **`value()`**: Blocks the caller until the task finishes (resolves, fails, or is definitively cancelled).
     -   If `Resolved`, returns `value` where `value` has type `T`.
     -   If `Failed`, returns an error value of type `FutureError` (which implements `Error`) containing error details.
@@ -5297,6 +5309,7 @@ The `import` statement makes identifiers from other packages available in the cu
 *   **Scope**: Imports can occur at the top level of a file (package scope) or within any local scope (e.g., inside a function).
 *   **Binding Semantics**: Importing an identifier creates a new binding in the current scope. This binding refers to the same underlying definition (function, type, etc.) as the original identifier in the imported package.
 *   **Qualified Access Is First-Class**: A package alias binding supports member access (`pkg.name`) that yields the exported runtime value. The resulting value can be passed around like any other value (e.g., `iter.map(pkg.to_ascii_lower)` or `fn f = pkg.some_helper`). Type aliases remain type-only and do not introduce runtime values.
+*   **Imports do not re-export**: names a package imports (selectively or by wildcard) are bindings in that package only. Another package that imports it sees them only if it `export`s them (`export Box`, `export * from pkg`).
 *   **Re-exports preserve identity**:
     -   Selective or wildcard imports that are immediately re-exported (e.g., `import able.kernel.{Array}; export Array;` or `export * from able.kernel;`) do **not** create a new type. They bind the same nominal definition to an additional package path.
     -   Method or `impl` blocks declared for a re-exported struct/union/interface extend that original nominal type. Once the exporting package is imported (in any form), those methods become available through method-call syntax on all values of that type, regardless of where the value was constructed (§9.4).
@@ -6273,7 +6286,11 @@ Rules:
 
 ### 16.2. Type Mapping (Strict Core Set)
 
-The following table summarizes mappings. Implementations MUST enforce copy-in/copy-out for arrays and MUST NOT expose pointers/references to Able-managed memory.
+The following table summarizes mappings. Arrays cross the boundary by ownership instead of copies:
+-   An array passed as an argument is **borrowed** for the duration of the call: the host may read and write it during the call, its writes are visible to Able afterwards, and it must copy the array to keep it after the call returns.
+-   An array returned by an extern is **transferred** to Able without a copy: the host must not keep or use a reference to it after returning it.
+-   Implementations MUST NOT expose Able-managed memory beyond these rules (no pointers that outlive the call).
+-   An implementation whose Able array representation differs from the host's (for example an element mapping that changes the type) may still copy, as long as the observable behaviour is the same.
 
 -   Integers: i8/i16/i32/i64/u8/u16/u32/u64/i128/u128 →
     -   Go: int8/int16/int32/int64/uint8/uint16/uint32/uint64/(128-bit if available)
@@ -6285,7 +6302,7 @@ The following table summarizes mappings. Implementations MUST enforce copy-in/co
 -   Floats: f32/f64 → float32/float64 (Go); Float32/Float64 (Crystal); number (TS); float (Python); Float (Ruby)
 -   Bool → bool (Go); Bool (Crystal); boolean (TS); bool (Python); TrueClass/FalseClass (Ruby)
 -   String → string (Go/TS); string (Crystal/Ruby/Python)
--   Array T → []T (Go); Array(T) (Crystal); T[] (TS); list[T] (Python); Array(T) (Ruby) — copy-in/copy-out
+-   Array T → []T (Go); Array(T) (Crystal); T[] (TS); list[T] (Python); Array(T) (Ruby) — borrowed in, transferred out (above)
 -   IoHandle/ProcHandle → opaque host object references (Go: interface{} holding `*os.File`/`*exec.Cmd`-like values; TS: object references). Handles are identity-only and may be passed through extern calls but are not introspectable or serializable in Able.
 -   ?T (Option) → nil/None/null for "no value" in the host; otherwise T mapping above
 -   !T (Result) →
@@ -6295,7 +6312,7 @@ The following table summarizes mappings. Implementations MUST enforce copy-in/co
 
 For Java, f32/f64 map to float/double, bool to boolean, char to an int Unicode
 scalar, String to java.lang.String, and arrays to Java arrays of the mapped
-element type. Copying includes nested arrays. Nullable values use null or the
+element type. Borrowing and transfer apply to nested arrays too. Nullable values use null or the
 boxed element mapping. A void value uses the singleton `HostSupport.Unit.VALUE`
 when a value is required (including inside nullable values), keeping it distinct
 from nil. Opaque handles map to host Object references and preserve the wrapped

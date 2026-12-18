@@ -1,0 +1,8 @@
+{
+  "description": "a range whose bounds have two different integer types (neither an unsuffixed literal) is a compile-time error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_01_range_mixed_integer_types_diag/main.able:7:12 typechecker: range bounds have different integer types i64 and u64; convert one bound with `as`"
+    ]
+  }
+}

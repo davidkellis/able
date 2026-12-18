@@ -407,10 +407,44 @@ func (vm *bytecodeVM) bytecodeMatchExactGenericStructPatternInstruction(instr *b
 	if instr == nil {
 		return nil, false, false
 	}
+	var coerced runtime.Value
+	var matched, decided bool
 	if instr.genericStructMatch != nil {
-		return vm.bytecodeMatchExactGenericStructPatternPlan(instr.genericStructMatch, value)
+		coerced, matched, decided = vm.bytecodeMatchExactGenericStructPatternPlan(instr.genericStructMatch, value)
+	} else {
+		coerced, matched, decided = vm.bytecodeMatchExactGenericStructPattern(instr.typeExpr, value)
 	}
-	return vm.bytecodeMatchExactGenericStructPattern(instr.typeExpr, value)
+	// `case x: Box (Array T)` inside a generic function names the caller's
+	// binding of T: leave a mismatch to the environment-aware match.
+	if decided && !matched && vm.interp != nil && vm.interp.typeArgumentsNameUnknownTypes(instr.typeExpr) {
+		return nil, false, false
+	}
+	return coerced, matched, decided
+}
+
+// typeArgumentsNameUnknownTypes reports whether a generic type's arguments
+// name a type that is not declared (a type parameter).
+func (i *Interpreter) typeArgumentsNameUnknownTypes(typeExpr ast.TypeExpression) bool {
+	generic, ok := typeExpr.(*ast.GenericTypeExpression)
+	if !ok || generic == nil {
+		return false
+	}
+	found := false
+	for _, argument := range generic.Arguments {
+		if argument == nil {
+			continue
+		}
+		ast.Walk(argument, func(node ast.Node) bool {
+			if simple, ok := node.(*ast.SimpleTypeExpression); ok && simple.Name != nil {
+				name := simple.Name.Name
+				if !isPrimitiveName(name) && !i.isKnownTypeName(name) {
+					found = true
+				}
+			}
+			return !found
+		})
+	}
+	return found
 }
 
 func (vm *bytecodeVM) bytecodeMatchExactGenericStructPattern(typeExpr ast.TypeExpression, value runtime.Value) (runtime.Value, bool, bool) {

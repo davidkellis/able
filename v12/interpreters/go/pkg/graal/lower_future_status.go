@@ -72,6 +72,11 @@ func (g *gen) emitFutureStatus(at ast.Node) (valType, error) {
 			g.a.checkcast(futureClass)
 			g.a.invoke(0xb8, futuresClass, "failureMessage", "(L"+futureClass+";)Ljava/lang/String;", false)
 			g.a.putfield(futureErrorClass, "details", "Ljava/lang/String;")
+			g.a.dup()
+			g.a.aload(g.scratchObj)
+			g.a.checkcast(futureClass)
+			g.a.invoke(0xb8, futuresClass, "pendingReport", "(L"+futureClass+";)Ljava/lang/Object;", false)
+			g.a.putfield(futureErrorClass, futureErrorPendingField, "Ljava/lang/Object;")
 			g.a.putfield(variant.class, "error", "L"+futureErrorClass+";")
 		}
 		if err := g.wrapUnion(union, i, variant); err != nil {

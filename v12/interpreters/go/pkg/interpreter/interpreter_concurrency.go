@@ -403,6 +403,11 @@ func (i *Interpreter) asyncFailure(payload *asyncContextPayload, err error) erro
 	if errors.As(err, &exit) {
 		i.requestTaskExit(exit.code)
 	}
+	if isStackOverflow(err) {
+		// A fatal abort ends the program, not just the task.
+		i.requestTaskAbort(stackOverflowSignal{})
+		return err
+	}
 	switch sig := err.(type) {
 	case taskStatusError:
 		return err

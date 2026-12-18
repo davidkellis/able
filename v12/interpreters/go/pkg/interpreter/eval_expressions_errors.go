@@ -148,6 +148,9 @@ func (i *Interpreter) evaluateEnsureExpression(expr *ast.EnsureExpression, env *
 	} else {
 		execErr = err
 	}
+	if isStackOverflow(execErr) {
+		return nil, execErr
+	}
 	if expr.EnsureBlock != nil {
 		if _, ensureErr := i.evaluateBlock(expr.EnsureBlock, env); ensureErr != nil {
 			return nil, ensureErr

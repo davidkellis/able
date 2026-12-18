@@ -1,0 +1,27 @@
+package exec_14_01_operator_impl_literal_adoption
+
+## An unsuffixed literal operand next to a non-primitive operand adopts the
+## operand type of that type's only impl of the operator interface (spec
+## 6.1.1, 14.1): `d * 3` with only `impl Mul i64 for Duration` makes 3 an i64.
+
+struct Duration { nanos: i64 }
+
+impl Mul i64 Duration for Duration {
+  fn mul(self: Self, other: i64) -> Duration { Duration { nanos: self.nanos * other } }
+}
+
+struct Level { value: u8 }
+
+impl Add u8 Level for Level {
+  fn add(self: Self, other: u8) -> Level { Level { value: self.value + other } }
+}
+
+fn main() {
+  d := Duration { nanos: 5 }
+  print((d * 3).nanos)
+  print((d * 3_000_000_000).nanos)
+  d *= 2
+  print(d.nanos)
+  level := Level { value: 50 } + 200
+  print(level.value)
+}

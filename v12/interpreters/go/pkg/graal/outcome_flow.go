@@ -144,6 +144,17 @@ func (g *gen) emitPropagate(expr *ast.PropagationExpression) (valType, error) {
 		g.a.gotoLabel(done)
 		return nil
 	}, func(failed valType) error {
+		if g.fn.name == spawnBlockName && !g.inDynamicRealm() {
+			// A spawn block is its own propagation context: the failure
+			// fails the task's Future instead of returning (§12.2).
+			if failed.kind == kindNil {
+				g.discard(failed)
+				emitStateThrow(g.a, "dynamic failure")
+			} else {
+				g.wrapRaised()
+			}
+			return nil
+		}
 		if g.fn.ret.kind == kindVoid || g.fn.ret.kind == kindUnit {
 			if g.hasExplicitSourceReturnContract() && !g.inDynamicRealm() && inner.kind != kindFieldValue && !g.dynamicOutcomeFailure {
 				return g.fail(expr, "the enclosing function must accept propagated %s", failed.String())

@@ -1,0 +1,28 @@
+package main
+
+## Semantics (owner decision 2026-12-16, spec 13.5): `dyn.as_interface`
+## finds the public impls declared in the value's own dynamic package as
+## well as those visible at the call site; no `dynimport` is needed. A
+## private impl of that package stays hidden, and an interface the value
+## does not implement still yields nil.
+
+interface Named for Self {
+  fn name(self: Self) -> String
+}
+
+fn describe(v: ?Named) -> String {
+  v match { case nil => "none", case n: Named => n.name() }
+}
+
+fn main() -> !void {
+  p := dyn.def_package("shapes")!
+  p.def("struct Pt { x: i32 }\nimpl Display for Pt { fn to_string(self: Self) -> String { `pt ${self.x}` } }\nstruct Sq { s: i32 }\nprivate impl Display for Sq { fn to_string(self: Self) -> String { `sq` } }\nfn mk(x: i32) -> Pt { Pt { x: x } }\nfn sq() -> Sq { Sq { s: 1 } }")!
+  v := p.eval("mk(5)")!
+  print(dyn.as_interface(v, Display)?.to_string())
+  print(dyn.as_interface(p.eval("sq()")!, Display) == nil)
+  print(describe(dyn.as_interface(v, Named)))
+  dynimport shapes.{mk}
+  w := mk(7)
+  print(dyn.as_interface(w, Display)?.to_string())
+  void
+}

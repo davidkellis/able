@@ -28,6 +28,7 @@ func (vm *bytecodeVM) resetForRun(interp *Interpreter, env *runtime.Environment)
 	}
 	vm.interp = interp
 	vm.env = env
+	vm.nestedRunDepth = 0
 	vm.runtimeDataCacheEnv = nil
 	vm.runtimeDataCacheState = 0
 	vm.runtimeDataCacheValue = nil
