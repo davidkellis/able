@@ -18,7 +18,7 @@ func TestKernelScalarBridgesUseNativeValues(t *testing.T) {
  bytes:=__able_String_from_builtin("aé😀")
  print(bytes.len());print(bytes[0]);print(bytes[1]);print(bytes[6])
 }`
-	if got := runJar(t, graalJava(t), compileJar(t, "scalar_bridges.able", source)); got != "128512\n1069547520\n9223372036854775808\n3\n18446744073709551614\n7\n97\n195\n128\n" {
+	if got := runJar(t, graalJava(t), compileJar(t, "scalar_bridges.able", source)); got != "128512\n1069547520\n9223372036854775808\n3.0\n18446744073709551614\n7\n97\n195\n128\n" {
 		t.Fatalf("scalar bridges: %q", got)
 	}
 }

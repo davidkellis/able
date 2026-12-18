@@ -12,7 +12,7 @@ func TestLiteralOperandAdoptionSharedFixture(t *testing.T) {
 // literals adopting a Numeric type parameter.
 func TestNumericProtocolsSharedFixture(t *testing.T) {
 	runImplementationEntry(t, "../../../../fixtures/exec/14_01_numeric_protocols/main.able",
-		"14\n2.5\n10\n24\n0\n1\n6\n3.5\n5\n9\n5\n201 u8\n6000000001 i64\n1.5 f32\n")
+		"14\n2.5\n10\n24\n0\n1\n6\n3.5\n5\n9\n5.0\n201 u8\n6000000001 i64\n1.5 f32\n")
 }
 
 // Ranges are Iterable: method calls run on the kernel Range struct.
@@ -25,5 +25,5 @@ func TestRangeIterableSharedFixture(t *testing.T) {
 // methods are callable on primitive type names.
 func TestKernelInterfacesInScopeSharedFixture(t *testing.T) {
 	runImplementationEntry(t, "../../../../fixtures/exec/06_12_kernel_interfaces_in_scope/main.able",
-		"true\n42\n2.5\n<7>\n5\n0\n2\n0\nfalse\n")
+		"true\n42\n2.5\n<7>\n5\n0\n2\n0.0\nfalse\n")
 }

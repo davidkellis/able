@@ -79,7 +79,7 @@ fn main() {
   wrong=1_i64
   print(!(character:char:=wrong))
 }`
-	want := "true\n-1\n23\ntrue\nfalse\ntrue\ntrue\n29\n31\ntrue\n37\n41\ntrue\n43\n47\ntrue\ntrue\ntrue\n"
+	want := "true\n-1\n23\ntrue\nfalse\ntrue\ntrue\n29\n31\ntrue\n37.0\n41.0\ntrue\n43.0\n47.0\ntrue\ntrue\ntrue\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "typed_assignment_undefined.able", source)); got != want {
 		t.Fatalf("undefined typed binding output %q, want %q", got, want)
 	}

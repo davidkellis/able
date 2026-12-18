@@ -124,7 +124,7 @@ func TestFloatCastKeepsCompoundOperands(t *testing.T) {
  values[0] += ((7.0_f64+0.9_f64) as i64) as f64
  print(values[0])
 }`
-	if got := runJar(t, graalJava(t), compileJar(t, "cast_compound_operands.able", source)); got != "13\n13\n9\n17\n" {
+	if got := runJar(t, graalJava(t), compileJar(t, "cast_compound_operands.able", source)); got != "13.0\n13.0\n9.0\n17.0\n" {
 		t.Fatalf("cast compound operands: %q", got)
 	}
 }

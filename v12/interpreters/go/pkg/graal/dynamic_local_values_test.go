@@ -26,7 +26,7 @@ func TestDynamicLocalValuesPreserveSnapshots(t *testing.T) {
  p.def("fn read()->nil {nil}")!
  absent:=read();print(absent==nil);print(!absent)
 }`
-	want := "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n15\ntrue\n15\n15\n2\ntrue\ntrue\nfalse\ntrue\ntrue\n"
+	want := "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n15\ntrue\n15\n15\n2.0\ntrue\ntrue\nfalse\ntrue\ntrue\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "dynamic_local_snapshots.able", source)); got != want {
 		t.Fatalf("stored dynamic values: %q", got)
 	}

@@ -75,7 +75,7 @@ fn doubles(n:i64)->Array f64 {a:Array f64:=[];i:=0_i64;while i<n {a.push(i as f6
 fn chars(n:i64)->Array char {a:Array char:=[];i:=0_i64;while i<n {a.push('é');i+=1_i64};a}
 fn longs(n:i64)->Array i64 {a:Array i64:=[];i:=0_i64;while i<n {a.push(i);i+=1_i64};a}
 fn main(){print(bits(5_i64)[4] or {e=>raise e});print(floats(5_i64)[4] or {e=>raise e});print(doubles(5_i64)[4] or {e=>raise e});print(chars(5_i64)[4] or {e=>raise e});print(longs(5_i64)[4] or {e=>raise e})}`
-	if got := runJar(t, graalJava(t), compileJar(t, "private_array_carriers.able", source)); got != "false\n4\n4\né\n4\n" {
+	if got := runJar(t, graalJava(t), compileJar(t, "private_array_carriers.able", source)); got != "false\n4.0\n4.0\né\n4\n" {
 		t.Fatalf("primitive storage carriers: %q", got)
 	}
 }

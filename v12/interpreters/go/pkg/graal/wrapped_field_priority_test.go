@@ -41,7 +41,7 @@ fn run(present:bool)->bool{callback:?(i64->void):=if present{fn(x:i64)->void{pri
 			`print(run(true));print(run(false))`, "field\n7\ntrue\nmethod\n7\ntrue\n"},
 		{"prefix", `struct Holder{callback:?(f64->f64)};methods Holder{fn callback(self:Self,x:f64)->f64{99.0}}
 fn run(present:bool)->f64{callback:?(f64->f64):=if present{fn(x:f64)->f64{x+0.25}}else{nil};holder:=Holder{callback};100.0+holder.callback(1.5)}`,
-			`print(run(true));print(run(false))`, "101.75\n199\n"},
+			`print(run(true));print(run(false))`, "101.75\n199.0\n"},
 		{"safe", `struct Holder{callback:?(i64->i64)};methods Holder{fn callback(self:Self,x:i64)->i64{99_i64}}
 fn event()->i64{print("argument");7_i64}
 fn run(present:bool)->i64{value:=Holder{callback:fn(x:i64)->i64{x+1_i64}};holder:?Holder:=if present{value}else{nil};holder?.callback(event()) or {-1_i64}}`,
