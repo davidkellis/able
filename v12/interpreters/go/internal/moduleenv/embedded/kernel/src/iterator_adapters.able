@@ -21,6 +21,11 @@ impl Iterator U for MapAdapter T U {
     }
   }
 
+  fn each_remaining(self: Self, visit: U -> void) -> void {
+    f := self.f
+    self.source.each_remaining(fn(value: T) -> void { visit(f(value)) })
+  }
+
   fn close(self: Self) -> void { self.source.close() }
 }
 
@@ -39,6 +44,13 @@ impl Iterator T for FilterAdapter T {
         case value: T => { if keep(value) { return value } }
       }
     }
+  }
+
+  fn each_remaining(self: Self, visit: T -> void) -> void {
+    keep := self.predicate
+    self.source.each_remaining(fn(value: T) -> void {
+      if keep(value) { visit(value) }
+    })
   }
 
   fn close(self: Self) -> void { self.source.close() }
@@ -64,6 +76,16 @@ impl Iterator U for FilterMapAdapter T U {
         }
       }
     }
+  }
+
+  fn each_remaining(self: Self, visit: U -> void) -> void {
+    f := self.f
+    self.source.each_remaining(fn(value: T) -> void {
+      f(value) match {
+        case nil => {},
+        case mapped: U => { visit(mapped) }
+      }
+    })
   }
 
   fn close(self: Self) -> void { self.source.close() }
@@ -313,6 +335,14 @@ impl Iterator T for InspectAdapter T {
     }
   }
 
+  fn each_remaining(self: Self, visit: T -> void) -> void {
+    seen := self.visit
+    self.source.each_remaining(fn(value: T) -> void {
+      seen(value)
+      visit(value)
+    })
+  }
+
   fn close(self: Self) -> void { self.source.close() }
 }
 
@@ -339,5 +369,31 @@ impl Iterator i32 for I32RangeIterator {
       self.current = current + self.step
     }
     current
+  }
+
+  fn each_remaining(self: Self, visit: i32 -> void) -> void {
+    if self.done { return }
+    current := self.current
+    limit := self.limit
+    step := self.step
+    do {
+      if step > 0 {
+        while current < limit {
+          value := current
+          current = value + step
+          visit(value)
+        }
+      } else {
+        while current > limit {
+          value := current
+          current = value + step
+          visit(value)
+        }
+      }
+      self.done = true
+      if self.inclusive && current == limit { visit(limit) }
+    } ensure {
+      self.current = current
+    }
   }
 }

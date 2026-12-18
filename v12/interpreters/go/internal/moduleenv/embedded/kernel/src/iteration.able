@@ -36,6 +36,25 @@ interface Iterator T for Self {
   ## resources inherit this idempotent no-op.
   fn close(self: Self) -> void {}
 
+  ## Passes every remaining element to `visit` in order, then closes this
+  ## iterator (also when `visit` raises). O(remaining). The adapters and
+  ## the array and range iterators override it to push elements through a
+  ## chain in one loop instead of one `next` call per element per stage;
+  ## `each` and the consuming methods of `Iterable` (`fold`, `sum`, `count`,
+  ## `to_array`, ...) go through it.
+  fn each_remaining(self: Self, visit: T -> void) -> void {
+    do {
+      loop {
+        self.next() match {
+          case IteratorEnd {} => { break },
+          case value: T => { visit(value) }
+        }
+      }
+    } ensure {
+      self.close()
+    }
+  }
+
   ## Lazily applies `f` to each element.
   fn map<U>(self: Self, f: T -> U) -> Iterator U {
     MapAdapter { source: self, f: f }
@@ -241,21 +260,12 @@ interface Extend T for Self {
 ## either each() or iterator(); the other is derived. The remaining methods
 ## consume the elements (an iterator is used up) and are the same on every
 ## iterable. Each visits the elements once: O(n) time, plus the cost of the
-## callbacks; searches (`find`, `any`, `all`, `position`) stop early.
+## callbacks; searches (`find`, `any`, `all`, `position`) stop early. The
+## methods that visit every element go through `each`, so a lazy adapter
+## chain pushes its elements through in one loop.
 interface Iterable T for Self {
   fn each(self: Self, visit: T -> void) -> void {
-    it := self.iterator();
-    do {
-      loop {
-        nxt := it.next();
-        nxt match {
-          case IteratorEnd {} => { break },
-          case value => visit(value)
-        }
-      }
-    } ensure {
-      it.close()
-    }
+    self.iterator().each_remaining(visit)
   }
 
   fn iterator(self: Self) -> (Iterator T) {
@@ -268,19 +278,19 @@ interface Iterable T for Self {
   ## Combines the elements left to right, starting from `initial`.
   fn fold<B>(self: Self, initial: B, f: (B, T) -> B) -> B {
     acc := initial
-    for value in self { acc = f(acc, value) }
+    self.each(fn(value: T) -> void { acc = f(acc, value) })
     acc
   }
 
   ## Combines the elements left to right; nil when there are none.
   fn reduce(self: Self, f: (T, T) -> T) -> ?T {
     acc: ?T := nil
-    for value in self {
+    self.each(fn(value: T) -> void {
       acc match {
         case nil => { acc = value },
         case current: T => { acc = f(current, value) }
       }
-    }
+    })
     acc
   }
 
@@ -323,9 +333,9 @@ interface Iterable T for Self {
   ## The number of elements for which `predicate` is true.
   fn count(self: Self, predicate: T -> bool) -> i32 {
     total := 0
-    for value in self {
+    self.each(fn(value: T) -> void {
       if predicate(value) { total = total + 1 }
-    }
+    })
     total
   }
 
@@ -333,42 +343,42 @@ interface Iterable T for Self {
   ## raises, as `+` does.
   fn sum(self: Self) -> T where T: Numeric {
     total := T.zero()
-    for value in self { total = total + value }
+    self.each(fn(value: T) -> void { total = total + value })
     total
   }
 
   ## The product of the elements in order; one when there are none.
   fn product(self: Self) -> T where T: Numeric {
     total := T.one()
-    for value in self { total = total * value }
+    self.each(fn(value: T) -> void { total = total * value })
     total
   }
 
   ## The smallest element; the first of equals. nil when there are none.
   fn min(self: Self) -> ?T where T: Ord {
     best: ?T := nil
-    for value in self {
+    self.each(fn(value: T) -> void {
       best match {
         case nil => { best = value },
         case current: T => {
           if value.cmp(current) match { case _: Less => true, case _ => false } { best = value }
         }
       }
-    }
+    })
     best
   }
 
   ## The largest element; the first of equals. nil when there are none.
   fn max(self: Self) -> ?T where T: Ord {
     best: ?T := nil
-    for value in self {
+    self.each(fn(value: T) -> void {
       best match {
         case nil => { best = value },
         case current: T => {
           if value.cmp(current) match { case _: Greater => true, case _ => false } { best = value }
         }
       }
-    }
+    })
     best
   }
 
@@ -392,7 +402,7 @@ interface Iterable T for Self {
   ## with their own `last`.
   fn last(self: Self) -> ?T {
     result: ?T := nil
-    for value in self { result = value }
+    self.each(fn(value: T) -> void { result = value })
     result
   }
 
@@ -511,7 +521,7 @@ interface Iterable T for Self {
   ## The elements in a new array.
   fn to_array(self: Self) -> Array T {
     result: Array T := Array.new()
-    for value in self { result.push(value) }
+    self.each(fn(value: T) -> void { result.push(value) })
     result
   }
 
@@ -519,12 +529,14 @@ interface Iterable T for Self {
   ## words.collect()`).
   fn collect<C>(self: Self) -> C where C: Default + Extend T {
     acc: C := C.default()
-    for value in self { acc = acc.extend(value) }
+    self.each(fn(value: T) -> void { acc = acc.extend(value) })
     acc
   }
 }
 
 ## Iterators are iterable by returning themselves as the iterator source.
 impl Iterable T for Iterator T {
+  fn each(self: Self, visit: T -> void) -> void { self.each_remaining(visit) }
+
   fn iterator(self: Self) -> (Iterator T) { self }
 }

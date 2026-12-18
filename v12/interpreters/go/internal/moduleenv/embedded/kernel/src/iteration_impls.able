@@ -34,6 +34,21 @@ impl Iterator T for ArrayIterator T {
     self.index = self.index + 1
     value
   }
+
+  fn each_remaining(self: Self, visit: T -> void) -> void {
+    array := self.array
+    length := self.length
+    index := self.index
+    do {
+      while index < length {
+        value := array.read_slot(index)
+        index = index + 1
+        visit(value)
+      }
+    } ensure {
+      self.index = index
+    }
+  }
 }
 
 impl Iterable i32 for Range {
