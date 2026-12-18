@@ -51,6 +51,12 @@ func EnsureEmbeddedKernel() (string, error) {
 	if err := extractEmbeddedFS(embeddedKernelFS, "embedded/kernel/src", target); err != nil {
 		return "", fmt.Errorf("extract embedded kernel: %w", err)
 	}
+	// Every build of one kernel version shares this directory, so a file
+	// another build embedded (a kernel module this one does not have) would
+	// otherwise stay behind and load as part of this build's kernel.
+	if err := pruneUnembeddedKernelFiles(target); err != nil {
+		return "", fmt.Errorf("prune embedded kernel cache: %w", err)
+	}
 	// Also extract package.yml to parent directory for manifest loading.
 	if err := extractEmbeddedFS(embeddedKernelFS, "embedded/kernel/package.yml", filepath.Join(parentDir, "package.yml")); err != nil {
 		return "", fmt.Errorf("extract embedded kernel manifest: %w", err)
@@ -59,11 +65,15 @@ func EnsureEmbeddedKernel() (string, error) {
 }
 
 // EmbeddedKernelCacheCurrent reports whether the cached embedded files still
-// match this CLI build. The kernel version intentionally changes less often
-// than its declarations, so versioned cache paths alone cannot detect updates.
+// match this CLI build, with no other file beside them. The kernel version
+// intentionally changes less often than its declarations, so versioned cache
+// paths alone cannot detect updates.
 func EmbeddedKernelCacheCurrent(srcDir, packageDir string) bool {
 	entries, err := fs.ReadDir(embeddedKernelFS, "embedded/kernel/src")
 	if err != nil || len(entries) == 0 {
+		return false
+	}
+	if stale, err := unembeddedKernelFiles(srcDir); err != nil || len(stale) > 0 {
 		return false
 	}
 	for _, entry := range entries {
@@ -75,6 +85,35 @@ func EmbeddedKernelCacheCurrent(srcDir, packageDir string) bool {
 		}
 	}
 	return embeddedFileMatches(filepath.Join(packageDir, "package.yml"), "embedded/kernel/package.yml")
+}
+
+// unembeddedKernelFiles lists the entries of a cached kernel src directory
+// that this build does not embed.
+func unembeddedKernelFiles(srcDir string) ([]string, error) {
+	cached, err := os.ReadDir(srcDir)
+	if err != nil {
+		return nil, err
+	}
+	var stale []string
+	for _, entry := range cached {
+		if _, err := fs.Stat(embeddedKernelFS, "embedded/kernel/src/"+entry.Name()); err != nil {
+			stale = append(stale, filepath.Join(srcDir, entry.Name()))
+		}
+	}
+	return stale, nil
+}
+
+func pruneUnembeddedKernelFiles(srcDir string) error {
+	stale, err := unembeddedKernelFiles(srcDir)
+	if err != nil {
+		return err
+	}
+	for _, path := range stale {
+		if err := os.RemoveAll(path); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func embeddedFileMatches(path, embeddedPath string) bool {
