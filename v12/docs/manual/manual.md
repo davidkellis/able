@@ -484,11 +484,12 @@ Searches are leftmost-first, as in Perl, RE2, Go and Rust: the leftmost
 match wins, and at that start the pattern's preferred match, with
 alternatives tried left to right (`a|ab` on `"ab"` matches `"a"`), greedy
 repeats taking as many repetitions as still match and lazy ones (`*?`, `+?`,
-`??`, `{m,n}?`) as few. `\d`, `\w`, `\s` and `\b` are Unicode-aware;
-`(?-u)`, `(?-u:...)` or `unicode=false` restrict them to ASCII. `\p{L}`,
-`\pN`, `\p{Greek}`, `\P{...}` and `\p{^...}` match Unicode general
-categories and scripts (`RegexSet` and `RegexScanner` keep their
-leftmost-longest selection, spec §14.2.4).
+`??`, `{m,n}?`) as few. `RegexScanner` and `RegexSet.iter` select the same
+way. `\d`, `\w`, `\s` and `\b` are Unicode-aware; `(?-u)`, `(?-u:...)` or
+`unicode=false` restrict them to ASCII. `\p{L}`, `\pN`, `\p{Greek}`,
+`\P{...}` and `\p{^...}` match Unicode general categories and scripts. The
+RE2 inline flags `(?i)`, `(?m)`, `(?s)`, `(?U)` and `(?u)`, combined and
+negated (`(?i-s)`) or scoped (`(?i:...)`), override the matching options.
 
 ### 11.4 Interface Catalogue (language-supported)
 

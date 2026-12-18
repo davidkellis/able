@@ -1,0 +1,22 @@
+{
+  "description": "RE2 inline flags (?i) (?m) (?s) (?U) override regex options per group, multi-line $ matches at the end, and scanners and RegexSet.iter select leftmost-first like find_all",
+  "expect": {
+    "stdout": [
+      "fold 0-2 3-5 6-8",
+      "fold-scoped 0-2",
+      "fold-off 3-5",
+      "multiline 0-2 3-5",
+      "dot-all 0-3",
+      "ungreedy 0-1 1-2",
+      "ungreedy-lazy 0-2",
+      "combined 2-3",
+      "option-multiline-end b d",
+      "scan-first a@0-1 a@3-4",
+      "scan-lazy a@0-1 a@1-2 a@2-3",
+      "scan-groups aa@0-2 @2-2",
+      "set-first 0@0-1",
+      "set-order 0@0-2 1@0-2",
+      "set-leftmost 1@0-2"
+    ]
+  }
+}
