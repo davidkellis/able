@@ -6131,7 +6131,7 @@ execute the expression.
 -   With `anchored=true`, every compiled pattern behaves as though its complete
     expression were wrapped in those absolute `^` and `$` assertions. A match
     therefore succeeds only when it consumes the entire haystack.
--   Each search (`is_match`, `match`, and each step of `find_all`/`split`/`replace`) runs in time linear in `pattern.len_chars() + haystack.len_chars()`. Iterating all matches can cost O(n²) in total for patterns whose failed attempts rescan the rest of the haystack (`a*b|a` over `aaaa…`), as in RE2. Backreferences and other constructs that require unbounded backtracking are rejected with `RegexError.UnsupportedFeature`.
+-   Each search (`is_match`, `match`, and each step of `find_all`/`split`/`replace`) runs in O(m·n) time for a pattern of size m and a haystack of n scalars: linear in the haystack for a fixed pattern, with no backtracking blow-up. Iterating all matches can cost O(n²) in total for patterns whose failed attempts rescan the rest of the haystack (`a*b|a` over `aaaa…`), as in RE2. Backreferences and other constructs that require unbounded backtracking are rejected with `RegexError.UnsupportedFeature`.
 -   Matches borrow from the haystack. `Match.matched` and each group’s `value` are `String` instances created by slicing the original bytes; their `span` offsets always refer to the source haystack and remain valid even if the haystack is larger than the matched segment.
 -   Ordinary `(...)` capture groups are numbered from zero in opening-parenthesis
     source order. `Match.groups[0]` is therefore the first declared capture;
