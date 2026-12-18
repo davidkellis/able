@@ -1,0 +1,23 @@
+package exec_15_08_output_dynamic_order
+
+## Output from code defined at run time (§6.10) shares the program's
+## standard output: its prints keep program order with the program's own
+## prints and with stderr writes.
+
+import able.io.{stderr, write_all, string_to_bytes}
+
+fn main() -> !void {
+  p := dyn.def_package("speaker")!
+  p.def {
+    fn speak(n: i32) -> i32 {
+      print(`dyn ${n}`)
+      n
+    }
+  }!
+  print("static 1")
+  p.eval("speak(1)")!
+  write_all(stderr(), string_to_bytes("err 1\n"))
+  p.eval("speak(2)")!
+  print("static 2")
+  void
+}

@@ -1,0 +1,7 @@
+{
+  "description": "prints from dynamically defined code keep program order with the program's prints and stderr",
+  "expect": {
+    "output": ["static 1", "dyn 1", "err 1", "dyn 2", "static 2"],
+    "exit": 0
+  }
+}
