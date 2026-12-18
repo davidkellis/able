@@ -94,6 +94,7 @@ func noteRecursiveFunctions(fns []*fnSig, generics map[string]*fnSig) {
 		}
 	}
 	recursiveBodies = map[*ast.BlockExpression]bool{}
+	callingLambdas = map[*ast.BlockExpression]bool{}
 	for _, id := range cyclicNodes(edges) {
 		recursiveBodies[bodies[id]] = true
 	}

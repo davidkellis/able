@@ -1,0 +1,13 @@
+package exec_07_06_placeholder_interpolation_argument_diag
+
+## The smallest call enclosing `@` is the placeholder lambda (spec 7.6.3).
+## In run(`<${f(@)}>`) that call is f(@), so the interpolation embeds a
+## function and run receives a String where it expects i32 -> String; the
+## interpolation does not become `{ x => `<${f(x)}>` }`.
+
+fn f(x: i32) -> String { `f(${x})` }
+fn run(h: i32 -> String) -> String { h(3) }
+
+fn main() {
+  print(run(`<${f(@)}>`))
+}

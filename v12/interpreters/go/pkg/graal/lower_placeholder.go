@@ -332,20 +332,15 @@ func (g *gen) ownsPlaceholder(expr ast.Expression) bool {
 	if _, pipe := pipeExpression(expr); pipe {
 		return false
 	}
-	if g.hinted && g.hint.kind == kindFunc && g.unclaimedPlaceholder(expr) {
+	// The smallest call enclosing `@` is the lambda (spec 7.6.3): a nested
+	// call keeps its own boundary, so `show(f(@))` passes `{ x => f(x) }`.
+	if g.hinted && g.hint.kind == kindFunc && g.visiblePlaceholder(expr, true) {
 		return true
 	}
 	if g.operatorExpectsCallable(expr) || g.indexExpectsCallable(expr) {
 		return false
 	}
-	if g.visiblePlaceholder(expr, true) {
-		return true
-	}
-	call, ok := expr.(*ast.FunctionCall)
-	if !ok || g.hinted || isPrint(call) {
-		return false
-	}
-	return g.unclaimedPlaceholder(expr)
+	return g.visiblePlaceholder(expr, true)
 }
 
 func (g *gen) visiblePlaceholder(expr ast.Expression, root bool) bool {

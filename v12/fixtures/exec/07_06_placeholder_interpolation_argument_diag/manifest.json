@@ -1,0 +1,8 @@
+{
+  "description": "a placeholder inside string interpolation belongs to its own call, not to the enclosing callable argument",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_06_placeholder_interpolation_argument_diag/main.able:12:13 typechecker: argument 1 has type String, expected (i32) -> String"
+    ]
+  }
+}
