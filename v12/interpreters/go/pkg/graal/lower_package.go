@@ -97,8 +97,10 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 			}
 			fns = append(fns, fn)
 		}
-		for name, layout := range scope.structs {
-			layout = preferredRuntimeErrorLayout(layout)
+		// Sorted: struct classes emit in this order, and emitting one can
+		// number generated support classes (reproducible jars).
+		for _, name := range sortedKeys(scope.structs) {
+			layout := preferredRuntimeErrorLayout(scope.structs[name])
 			if strings.Contains(name, ".") || seenStruct[layout.className] {
 				continue
 			}
