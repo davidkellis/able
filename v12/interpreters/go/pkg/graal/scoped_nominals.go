@@ -51,7 +51,7 @@ func scopedNativeNominals() map[string]bool {
 	classes, seen := map[string]bool{}, map[string]bool{}
 	var visit func(valType)
 	visit = func(value valType) {
-		key := fmt.Sprint(value.kind) + ":" + value.class
+		key := scopedNominalVisitKey(value)
 		if seen[key] {
 			return
 		}
@@ -95,7 +95,7 @@ func scopedNativeNominals() map[string]bool {
 	storageSeen := map[string]bool{}
 	var storage func(valType)
 	storage = func(value valType) {
-		key := fmt.Sprint(value.kind) + ":" + value.class
+		key := scopedNominalVisitKey(value)
 		if storageSeen[key] {
 			return
 		}
@@ -134,4 +134,30 @@ func scopedNativeNominals() map[string]bool {
 		visit(external.sig.ret)
 	}
 	return classes
+}
+
+// scopedNominalVisitKey names everything a visit reads: two types with the
+// same class but other elements or arguments (futures, arrays, unions) must
+// both be visited, or the collected set depends on map iteration order.
+func scopedNominalVisitKey(value valType) string {
+	var b strings.Builder
+	var write func(valType)
+	write = func(value valType) {
+		fmt.Fprintf(&b, "%d:%s", value.kind, value.class)
+		if value.elem != nil {
+			b.WriteByte('(')
+			write(*value.elem)
+			b.WriteByte(')')
+		}
+		for _, group := range [][]valType{value.arguments, value.variants} {
+			b.WriteByte('<')
+			for _, item := range group {
+				write(item)
+				b.WriteByte(',')
+			}
+			b.WriteByte('>')
+		}
+	}
+	write(value)
+	return b.String()
 }
