@@ -1,0 +1,7 @@
+{
+  "description": "print, io stdout and io stderr keep program order on a shared destination; a returned error's message comes last",
+  "expect": {
+    "output": ["out 1", "err 1", "out 2", "out 3", "err 2", "loop 0", "loop 1", "loop 2", "err 3", "4", "missing config app.toml"],
+    "exit": 1
+  }
+}

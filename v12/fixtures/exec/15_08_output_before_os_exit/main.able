@@ -1,0 +1,20 @@
+package exec_15_08_output_before_os_exit
+
+## `os.exit(code)` ends the program at once (§15.3), but everything printed
+## before the call appears, in order with stderr, before the process exits.
+
+import able.os
+import able.io.{stderr, write_all, string_to_bytes}
+
+fn main() -> void {
+  print("start")
+  write_all(stderr(), string_to_bytes("warning\n"))
+  i := 0
+  while i < 3 {
+    print(`step ${i}`)
+    i = i + 1
+  }
+  print("exiting")
+  os.exit(4)
+  print("unreachable")
+}

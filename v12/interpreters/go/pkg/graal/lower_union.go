@@ -428,6 +428,7 @@ func emitEntry(pool *constPool) (methodInfo, error) {
 	a.growLocals(1)
 	a.noteLocal(0, vinfo{kind: vtObject, class: "[Ljava/lang/String;"})
 	a.label("run")
+	a.invoke(0xb8, consoleClass, "install", "()V", false)
 	a.aload(0)
 	a.invoke(0xb8, processStateClass, "installArguments", "([Ljava/lang/String;)V", false)
 	a.newObject(entryTaskClass)
@@ -435,6 +436,7 @@ func emitEntry(pool *constPool) (methodInfo, error) {
 	a.invoke(0xb7, entryTaskClass, "<init>", "()V", true)
 	a.invoke(0xb8, futuresClass, "runMain", "(Ljava/lang/Runnable;)V", false)
 	a.label("ran")
+	a.invoke(0xb8, consoleClass, "flush", "()V", false)
 	// A nonzero code from main's result ends the process with it (§15.3).
 	a.invoke(0xb8, "able/prog/Diagnostics", "mainExitCode", "()I", false)
 	a.dup()

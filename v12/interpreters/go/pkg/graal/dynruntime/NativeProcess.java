@@ -51,6 +51,8 @@ public final class NativeProcess {
                 if (handles[i] < 0) throw new NativeOS.Failure("Other", "invalid IoHandle");
             }
         }
+        // A child that shares our stdout must write after what we printed.
+        Console.flush();
         int[] child = NativeOS.spawn0(NativeOS.text(executable), NativeOS.texts(argv), NativeOS.texts(values.values().toArray(String[]::new)), NativeOS.text(directory.toString()), handles);
         Object[] streams = {input, output, error};
         boolean[] owned = {false,false,false};

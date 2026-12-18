@@ -2,6 +2,8 @@ package graal
 
 import "able/interpreter-go/pkg/ast"
 
+const consoleClass = "able/prog/Console"
+
 func (g *gen) emitPrint(call *ast.FunctionCall) error {
 	if len(call.Arguments) != 1 {
 		return g.fail(call, "print expects one argument")
@@ -16,22 +18,14 @@ func (g *gen) emitPrint(call *ast.FunctionCall) error {
 		}
 		typ = stringType()
 	}
+	// Console buffers standard output; see dynruntime/Console.java.
 	switch typ.kind {
 	case kindLong:
-		g.a.lstore(g.tempBase)
-		g.a.getstatic("java/lang/System", "out", "Ljava/io/PrintStream;")
-		g.a.lload(g.tempBase)
-		g.a.invoke(0xb6, "java/io/PrintStream", "println", "(J)V", true)
+		g.a.invoke(0xb8, consoleClass, "println", "(J)V", false)
 	case kindBool:
-		g.a.istore(g.scratchInt)
-		g.a.getstatic("java/lang/System", "out", "Ljava/io/PrintStream;")
-		g.a.iload(g.scratchInt)
-		g.a.invoke(0xb6, "java/io/PrintStream", "println", "(Z)V", true)
+		g.a.invoke(0xb8, consoleClass, "println", "(Z)V", false)
 	case kindString:
-		g.a.astore(g.scratchRef, "java/lang/String")
-		g.a.getstatic("java/lang/System", "out", "Ljava/io/PrintStream;")
-		g.a.aload(g.scratchRef)
-		g.a.invoke(0xb6, "java/io/PrintStream", "println", "(Ljava/lang/String;)V", true)
+		g.a.invoke(0xb8, consoleClass, "println", "(Ljava/lang/String;)V", false)
 	case kindPolyFunc, kindFunc, kindFuture:
 		g.a.popCat1()
 		if typ.kind == kindFuture {
@@ -39,10 +33,7 @@ func (g *gen) emitPrint(call *ast.FunctionCall) error {
 		} else {
 			g.a.ldcString("<function>")
 		}
-		g.a.astore(g.scratchRef, "java/lang/String")
-		g.a.getstatic("java/lang/System", "out", "Ljava/io/PrintStream;")
-		g.a.aload(g.scratchRef)
-		g.a.invoke(0xb6, "java/io/PrintStream", "println", "(Ljava/lang/String;)V", true)
+		g.a.invoke(0xb8, consoleClass, "println", "(Ljava/lang/String;)V", false)
 	default:
 		return g.fail(call, "print does not accept this value yet")
 	}

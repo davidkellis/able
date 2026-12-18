@@ -1,0 +1,9 @@
+{
+  "description": "output printed before a stack overflow abort appears before the abort's line",
+  "expect": {
+    "stdout": ["start", "recursing"],
+    "output": ["start", "warning", "recursing", "stack overflow: recursion too deep"],
+    "stderr": ["stack overflow: recursion too deep"],
+    "exit": 1
+  }
+}
