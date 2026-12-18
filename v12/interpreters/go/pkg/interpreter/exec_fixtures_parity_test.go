@@ -33,6 +33,7 @@ func TestExecFixtureParity(t *testing.T) {
 			bytecode := runExecFixtureParity(t, dir, testExecBytecode)
 			compareExecFixtureParity(t, tree, bytecode)
 		})
+		releaseDeepStackMemory(dir)
 	}
 }
 

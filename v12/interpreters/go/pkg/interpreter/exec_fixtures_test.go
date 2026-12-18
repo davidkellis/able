@@ -26,6 +26,7 @@ func TestExecFixtures(t *testing.T) {
 		t.Run(filepath.ToSlash(rel), func(t *testing.T) {
 			runExecFixture(t, dir, execMode)
 		})
+		releaseDeepStackMemory(dir)
 	}
 }
 
