@@ -58,23 +58,27 @@ public final class Console {
     }
 
     public static void println(String text) {
-        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
-        int size = bytes.length;
         synchronized (lock) {
             try {
-                if (size >= CAPACITY - used) {
+                // An ASCII String's bytes are copied straight into the buffer.
+                int end = StringStorage.putUtf8(text, buffer, used);
+                if (end < 0) {
                     drain();
-                    if (size >= CAPACITY) {
-                        stdout.write(bytes);
-                        bytes = new byte[0];
-                        size = 0;
+                    end = StringStorage.putUtf8(text, buffer, 0);
+                    if (end < 0) {
+                        stdout.write(text.getBytes(StandardCharsets.UTF_8));
+                        end = 0;
                     }
                 }
-                System.arraycopy(bytes, 0, buffer, used, size);
-                buffer[used + size] = '\n';
+                if (end == CAPACITY) {
+                    used = end;
+                    drain();
+                    end = 0;
+                }
+                buffer[end] = '\n';
                 // Advanced only once the line is complete (a stack overflow
                 // may interrupt this method), so lines are never torn.
-                used += size + 1;
+                used = end + 1;
                 if (lineMode) drain();
             } catch (IOException failed) {
                 used = 0;
