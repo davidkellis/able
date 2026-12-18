@@ -16,7 +16,13 @@ import (
 // checked speculatively here; the module pass checks them for real against
 // the published signatures.
 
-const maxReturnInferencePasses = 32
+// A result such as `[f(n - 1)]` has no finite type: each pass nests the
+// previous one. Inference gives up after a few passes per member or once the
+// type's description passes maxInferredReturnLabel.
+const (
+	extraReturnInferencePasses = 8
+	maxInferredReturnLabel     = 2048
+)
 
 type returnInferenceUnit struct {
 	members   []*ast.FunctionDefinition
@@ -196,8 +202,9 @@ func (c *Checker) inferUnitReturns(spec *Checker, env *Environment, unit returnI
 		return nil
 	}
 	voided := false
+	limit := extraReturnInferencePasses + 2*len(unit.members)
 	for i := 0; ; i++ {
-		if i == maxReturnInferencePasses {
+		if i == limit || unbounded(current) {
 			// No finite type contains every result, e.g. `[f(n - 1)]`.
 			for _, def := range unit.members {
 				c.publishInferredReturn(def, UnknownType{})
@@ -227,6 +234,15 @@ func (c *Checker) inferUnitReturns(spec *Checker, env *Environment, unit returnI
 	}
 	c.markInferredReturns(unit)
 	return nil
+}
+
+func unbounded(current map[*ast.FunctionDefinition]Type) bool {
+	for _, typ := range current {
+		if len(typeName(typ)) > maxInferredReturnLabel {
+			return true
+		}
+	}
+	return false
 }
 
 func (c *Checker) markInferredReturns(unit returnInferenceUnit) {
@@ -305,7 +321,8 @@ func sameInferredReturn(a, b Type) bool {
 	if isUnknownType(a) || isUnknownType(b) {
 		return isUnknownType(a) && isUnknownType(b)
 	}
-	return exactTypeEquivalent(a, b) || (typeAssignable(a, b) && typeAssignable(b, a))
+	// Not assignability: an unknown part would make a growing type look stable.
+	return exactTypeEquivalent(a, b) || typeName(a) == typeName(b)
 }
 
 // voidMembers are the members still without a type whose every result is a
