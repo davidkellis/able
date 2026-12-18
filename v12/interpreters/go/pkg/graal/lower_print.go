@@ -12,7 +12,7 @@ func (g *gen) emitPrint(call *ast.FunctionCall) error {
 	if err != nil {
 		return err
 	}
-	if typ.kind == kindArray || typ.kind == kindHostHandle || typ.kind == kindFieldValue || typ.kind == kindStruct || typ.kind == kindInterface || typ.kind == kindWide || typ.kind == kindUnion || typ.kind == kindOption || typ.kind == kindResult || typ.kind == kindUnit || typ.kind == kindNil || typ.floating() || (typ.kind == kindLong && (typ.unsigned || typ.character)) {
+	if typ.kind == kindArray || typ.kind == kindHostHandle || typ.kind == kindFieldValue || typ.kind == kindStruct || typ.kind == kindInterface || typ.kind == kindWide || typ.kind == kindUnion || typ.kind == kindOption || typ.kind == kindResult || typ.kind == kindUnit || typ.kind == kindNil || (typ.kind == kindLong && (typ.unsigned || typ.character)) {
 		if err := g.stringify(call, typ); err != nil {
 			return err
 		}
@@ -24,6 +24,9 @@ func (g *gen) emitPrint(call *ast.FunctionCall) error {
 		g.a.invoke(0xb8, consoleClass, "println", "(J)V", false)
 	case kindBool:
 		g.a.invoke(0xb8, consoleClass, "println", "(Z)V", false)
+	case kindFloat, kindDouble:
+		// Formatted straight into the buffer (FloatDisplay), like Numerics.format.
+		g.a.invoke(0xb8, consoleClass, "println", "("+typ.descriptor()+")V", false)
 	case kindString:
 		g.a.invoke(0xb8, consoleClass, "println", "(Ljava/lang/String;)V", false)
 	case kindPolyFunc, kindFunc, kindFuture:

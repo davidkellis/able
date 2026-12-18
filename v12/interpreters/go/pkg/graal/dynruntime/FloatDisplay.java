@@ -1,7 +1,5 @@
 package able.prog;
 
-import java.nio.charset.StandardCharsets;
-
 /**
  * Float Display (spec §14.1.7) written straight into a byte buffer: the
  * shortest digits that read back as the same value of the float's own type,
@@ -32,13 +30,19 @@ public final class FloatDisplay {
     public static String format(double value) {
         byte[] out = new byte[MAX_LENGTH];
         int end = write(value, out, 0);
-        return new String(out, 0, end, StandardCharsets.ISO_8859_1);
+        return latin1(out, end);
     }
 
     public static String format(float value) {
         byte[] out = new byte[MAX_LENGTH];
         int end = write(value, out, 0);
-        return new String(out, 0, end, StandardCharsets.ISO_8859_1);
+        return latin1(out, end);
+    }
+
+    // The JDK keeps the bytes as a compact String without decoding them.
+    @SuppressWarnings("deprecation")
+    private static String latin1(byte[] out, int end) {
+        return new String(out, 0, 0, end);
     }
 
     /** Writes value's Display text at out[at..] (MAX_LENGTH bytes must fit) and returns the end. */
