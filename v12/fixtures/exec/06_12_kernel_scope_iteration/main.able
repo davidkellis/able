@@ -27,12 +27,23 @@ impl Iterable i32 for Countdown {
   }
 }
 
+fn naturals() -> (Iterator i32) {
+  Iterator i32 { gen =>
+    n := 0
+    loop {
+      gen.yield(n)
+      n = n + 1
+    }
+  }
+}
+
 fn main() {
   xs := [1, 2, 3]
   show(xs)
   print(total(xs))
   print(doubled(xs))
   print(xs.lazy().filter { x => x > 1 }.map { x => `v${x}` }.to_array())
+  print(naturals().map { x => x + 1 }.map { x => `n${x}` }.take(4).to_array())
   print(total(1..4))
   print(Countdown { from: 3 }.to_array())
   for pair in xs.iterator().zip(["a", "b"]) { print(`${pair.first}${pair.second}`) }
