@@ -49,9 +49,7 @@ func addBuiltinErrors(structs map[string]*structLayout, order []*structLayout) [
 		// errors) still registers it, and its formatting must stay the
 		// runtime codec rather than source-level member lookup.
 		layout.ambient = true
-		if allStructs[layout.className] == nil {
-			allStructs[layout.className] = layout
-		}
+		layout = sharedRuntimeLayout(layout)
 		if _, exists := structs[layout.name]; exists {
 			continue
 		}
@@ -63,6 +61,26 @@ func addBuiltinErrors(structs map[string]*structLayout, order []*structLayout) [
 	ensureDivModTemplate(structs)
 	order = addParseErrorLayouts(structs, order)
 	return ensureIterStep(structs, order)
+}
+
+// sharedRuntimeLayout registers a language-owned runtime layout for its class,
+// or returns the layout already registered for it this compile. One runtime
+// class keeps one layout across every package's struct map, as the other
+// runtime types do: an implementation attached while one package is compiled
+// (a blanket `impl<T> Reader for T` reaching DivMod_i64, IndexError or
+// ParseError) must be the one another package's code finds by class. A
+// kernel-declared error is that layout once declared; it keeps the runtime
+// codec as a runtime error boundary.
+func sharedRuntimeLayout(layout *structLayout) *structLayout {
+	existing := allStructs[layout.className]
+	if existing == nil {
+		allStructs[layout.className] = layout
+		return layout
+	}
+	if existing.name == layout.name {
+		return existing
+	}
+	return layout
 }
 
 func ensureIterStep(structs map[string]*structLayout, order []*structLayout) []*structLayout {
