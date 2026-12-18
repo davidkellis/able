@@ -50,6 +50,19 @@ func (g *gen) emitOpenArrayAttempt(target, want valType, at ast.Node, finish fun
 	return nil
 }
 
+// appendOpenArraysClass adds OpenArrays when a projector calls it.
+func (g *gen) appendOpenArraysClass(arrays map[string]valType) error {
+	if !openArraysNeeded {
+		return nil
+	}
+	body, err := g.emitOpenArraysClass(arrays)
+	if err != nil {
+		return err
+	}
+	lambdaClasses = append(lambdaClasses, namedBytes{name: openArraysClass, body: body})
+	return nil
+}
+
 // emitOpenArraysClass writes OpenArrays.open(FieldValue): the open value's
 // payload copied into an Array FieldValue when it is an array of any other
 // element type the program uses, else null.

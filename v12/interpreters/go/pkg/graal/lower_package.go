@@ -859,12 +859,8 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	classes[graphemesClass+".class"] = graphemesBody
-	if openArraysNeeded {
-		body, err := context.emitOpenArraysClass(arrays)
-		if err != nil {
-			return nil, err
-		}
-		lambdaClasses = append(lambdaClasses, namedBytes{name: openArraysClass, body: body})
+	if err := context.appendOpenArraysClass(arrays); err != nil {
+		return nil, err
 	}
 	for _, union := range allUnions {
 		body, err := emitUnionClass(union)
