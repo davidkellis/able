@@ -96,7 +96,7 @@
               },
               "member": {
                 "type": "Identifier",
-                "name": "subString"
+                "name": "substring_chars"
               }
             },
             "arguments": [
@@ -124,7 +124,7 @@
               },
               "member": {
                 "type": "Identifier",
-                "name": "subString"
+                "name": "substring_chars"
               }
             },
             "arguments": [

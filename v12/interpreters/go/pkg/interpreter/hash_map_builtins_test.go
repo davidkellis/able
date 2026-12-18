@@ -160,7 +160,7 @@ func TestHashMapBuiltins(t *testing.T) {
 	if v, ok := removed.(runtime.IntegerValue); !ok || v.BigInt().Int64() != 1 {
 		t.Fatalf("remove returned unexpected value %#v", removed)
 	}
-	if len(state.Entries) != 2 {
+	if state.Len() != 2 {
 		t.Fatalf("remove should delete one entry")
 	}
 	if _, err := removeFn.Impl(ctx, []runtime.Value{handleVal, boolKey}); err != nil {
@@ -169,7 +169,7 @@ func TestHashMapBuiltins(t *testing.T) {
 	if _, err := removeFn.Impl(ctx, []runtime.Value{handleVal, intKey}); err != nil {
 		t.Fatalf("remove int key failed: %v", err)
 	}
-	if len(state.Entries) != 0 {
+	if state.Len() != 0 || len(state.Entries) != 0 {
 		t.Fatalf("all entries should be removed")
 	}
 	removed, err = removeFn.Impl(ctx, []runtime.Value{handleVal, key})

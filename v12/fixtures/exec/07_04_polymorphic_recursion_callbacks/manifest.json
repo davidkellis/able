@@ -1,0 +1,7 @@
+{
+  "description": "a polymorphically recursive function passes itself callbacks over its grown type",
+  "expect": {
+    "stdout": ["40", "4", "2", "10", "300"],
+    "exit": 0
+  }
+}

@@ -68,6 +68,7 @@ func (g *gen) emitAssign(expr *ast.AssignmentExpression) error {
 // Preserve the RHS before conversion into a union storage carrier. Assignment
 // expressions expose the assigned value, not the set of other possible stores.
 func (g *gen) emitBindingAssignment(expr *ast.AssignmentExpression, b binding, keep bool) (valType, error) {
+	g.releaseLoopLocal(expr, b)
 	if g.checkedBindingAssignmentNeeded(expr, b.typ) {
 		return g.emitCheckedBindingAssignment(expr, b, keep)
 	}

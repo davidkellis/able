@@ -338,12 +338,15 @@ type HashMapEntry struct {
 	Key   Value
 	Value Value
 	Hash  uint64
+	// Removed marks the hole a removal leaves (see HashMapValue.RemoveEntry).
+	Removed bool
 }
 
 type HashMapValue struct {
 	Entries          []HashMapEntry
 	hashIndex        map[uint64][]int
 	hashIndexEntries int
+	removed          int
 	// KeyHash and KeyEq are the key Hash.hash and Eq.eq methods the map's
 	// value captured at construction (§10.3.6); nil means the implicit ones.
 	KeyHash Value
@@ -705,7 +708,9 @@ func (v DynRefValue) Kind() Kind { return KindDynRef }
 type ErrorValue struct {
 	TypeName *ast.Identifier
 	Payload  map[string]Value
-	Message  string
+	// Message is the message unless Details defers it; read it with Text.
+	Message string
+	Details *ErrorDetails
 }
 
 func (v ErrorValue) Kind() Kind { return KindError }

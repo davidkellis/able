@@ -1,0 +1,7 @@
+{
+  "description": "A local struct named like an imported package's struct (MapAdapter) is its own type: the imported implementations for the other MapAdapter do not apply to it",
+  "expect": {
+    "stdout": ["x", "5", "y", "y"],
+    "exit": 0
+  }
+}

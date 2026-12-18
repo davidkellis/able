@@ -24,6 +24,7 @@ func PrepareProgramForEvaluation(program *driver.Program) error {
 		env, impls, methods, _ := pc.buildPrelude(mod.AST.Imports, mod.Package)
 		localTypes := moduleNominalTypeNames(mod.AST)
 		methods = excludeShadowedMethodSets(methods, mod.Package, localTypes)
+		impls = excludeShadowedImplementations(impls, mod.Package, localTypes)
 		checker := New()
 		checker.SetPrelude(env, impls, methods)
 		checker.importBinder = pc.blockImportBinder(mod.Package, localTypes)

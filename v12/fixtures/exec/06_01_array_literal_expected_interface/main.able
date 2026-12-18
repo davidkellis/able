@@ -1,0 +1,29 @@
+package main
+
+import able.collections.array.{Array}
+import able.core.iteration.{Iterable}
+
+## An array literal whose expected type is an interface application relates
+## to Array T through Array's implementation of that interface (spec 7.1.4,
+## expected interface types): for `Iterable i64` the elements expect i64, so
+## unsuffixed literals adopt i64 (spec 6.1.1) and 4_000_000_000 fits.
+
+fn total(xs: Iterable i64) -> i64 {
+  sum: i64 := 0
+  for x in xs { sum = sum + x }
+  sum
+}
+
+fn total_arr(xs: Array i64) -> i64 {
+  sum: i64 := 0
+  for x in xs { sum = sum + x }
+  sum
+}
+
+fn main() -> void {
+  print(total([4_000_000_000, 1]))
+  print(total_arr([4_000_000_000, 1]))
+  ys: Iterable i64 := [5_000_000_000, 2]
+  print(total(ys))
+  print(total([1, 2]))
+}

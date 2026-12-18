@@ -702,6 +702,9 @@ func (i *Interpreter) callLocalRuntimeBindingTypeNames(fn *runtime.FunctionValue
 				typeNames = addRuntimeBindingTypeName(typeNames, name)
 			}
 		}
+		for _, name := range i.defaultInterfaceParamNames(fn, ctx) {
+			typeNames = addRuntimeBindingTypeName(typeNames, name)
+		}
 	}
 	return typeNames
 }

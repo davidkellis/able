@@ -1,0 +1,45 @@
+package main
+
+import able.collections.array.{Array}
+import able.core.iteration.{Iterator, Iterable}
+
+## Assigning to a field whose type is a generic interface (`Iterator T`)
+## replaces the field's value, through a method, a generic function, a nested
+## struct, a nullable field and an array element (spec 4.5, 10.3.4).
+
+struct Holder T { current: Iterator T }
+struct Outer T { inner: Holder T }
+struct Maybe T { current: ?(Iterator T) }
+
+methods Holder T {
+  fn swap_to(self: Self, source: Iterable T) -> void { self.current = source.iterator() }
+  fn swap_it(self: Self, it: Iterator T) -> void { self.current = it }
+  fn swap_gen(self: Self, v: T) -> void {
+    self.current = Iterator T { gen => gen.yield(v) }
+  }
+}
+
+fn set_outer<T>(o: Outer T, source: Iterable T) -> void { o.inner.current = source.iterator() }
+
+fn main() -> void {
+  h := Holder { current: [1].iterator() }
+  h.swap_to([7, 8])
+  print(h.current.next())
+  h2 := Holder { current: ["s"].iterator() }
+  h2.swap_it(["t"].iterator())
+  print(h2.current.next())
+  h2.swap_gen("u")
+  print(h2.current.next())
+  o := Outer { inner: Holder { current: [1].iterator() } }
+  set_outer(o, [5])
+  print(o.inner.current.next())
+  m: Maybe i32 := Maybe { current: nil }
+  m.current = [9].iterator()
+  m.current match {
+    case nil => print("nil"),
+    case it: Iterator i32 => print(it.next())
+  }
+  arr: Array (Holder i32) := [Holder { current: [1].iterator() }]
+  arr[0]!!.current = [3].iterator()
+  print(arr[0]!!.current.next())
+}

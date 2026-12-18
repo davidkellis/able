@@ -411,6 +411,7 @@ func emitModuleInitialization(pool *constPool) ([]methodInfo, []fieldInfo, error
 			if !emitNativeModuleInitialization(a, init) {
 				a.invoke(0xb8, programClass, init.jvm, "()V", false)
 			}
+			emitTestAudit(a, init)
 		}
 	}
 	a.iconst(1)

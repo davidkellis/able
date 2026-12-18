@@ -199,6 +199,9 @@ type ImplementationSpec struct {
 	UnionVariants           []string
 	IsBuiltin               bool
 	Definition              *ast.ImplementationDefinition
+	// Package is the declaring package of an imported implementation; empty
+	// means the module being checked.
+	Package string
 }
 
 type ImplementationNamespaceType struct {

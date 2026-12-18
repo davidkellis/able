@@ -538,8 +538,8 @@ func (i *Interpreter) futureErrorDetails(val runtime.Value) string {
 			}
 		}
 	}
-	if errVal, ok := val.(runtime.ErrorValue); ok && errVal.Message != "" {
-		return errVal.Message
+	if errVal, ok := val.(runtime.ErrorValue); ok && errVal.Text() != "" {
+		return errVal.Text()
 	}
 	return valueToString(val)
 }
@@ -570,8 +570,8 @@ func (i *Interpreter) toFutureError(val runtime.Value, fallback string) runtime.
 				return i.toFutureError(futureVal, fallback)
 			}
 		}
-		if v.Message != "" {
-			return i.makeFutureError(v.Message)
+		if message := v.Text(); message != "" {
+			return i.makeFutureError(message)
 		}
 	default:
 		return i.makeFutureError(valueToString(val))

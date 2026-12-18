@@ -133,6 +133,9 @@ func (i *Interpreter) evaluateMapLiteral(lit *ast.MapLiteral, env *runtime.Envir
 				return nil, err
 			}
 			for _, existing := range sourceState.Entries {
+				if existing.Removed {
+					continue
+				}
 				key, value := existing.Key, existing.Value
 				if explicit != nil {
 					key, err = i.coerceMapLiteralComponent(explicit[0], key, 0, env, false)

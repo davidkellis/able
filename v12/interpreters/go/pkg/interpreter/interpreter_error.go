@@ -19,7 +19,7 @@ func (i *Interpreter) initErrorBuiltins() {
 			if !ok {
 				return nil, fmt.Errorf("Error.message receiver must be an error value")
 			}
-			return runtime.StringValue{Val: errVal.Message}, nil
+			return runtime.StringValue{Val: errVal.Text()}, nil
 		},
 	}
 	i.errorNativeMethods["cause"] = runtime.NativeFunctionValue{
@@ -33,10 +33,8 @@ func (i *Interpreter) initErrorBuiltins() {
 			if !ok {
 				return nil, fmt.Errorf("Error.cause receiver must be an error value")
 			}
-			if errVal.Payload != nil {
-				if cause, ok := errVal.Payload["cause"]; ok && cause != nil {
-					return cause, nil
-				}
+			if cause, ok := errVal.CauseValue(); ok {
+				return cause, nil
 			}
 			return runtime.NilValue{}, nil
 		},

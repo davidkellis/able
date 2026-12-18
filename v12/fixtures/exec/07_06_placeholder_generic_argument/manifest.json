@@ -1,0 +1,7 @@
+{
+  "description": "the smallest call enclosing a placeholder is the lambda inside a generic call: show(f(@)) passes a function as T",
+  "expect": {
+    "stdout": ["shown", "shown", "f(4)", "f(5)", "f(3)", "f(6)", "shown"],
+    "exit": 0
+  }
+}

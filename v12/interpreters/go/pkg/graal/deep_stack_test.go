@@ -80,6 +80,34 @@ fn main() {
 	}
 }
 
+// Recursion through lambdas, which the call graph cannot name, ends at once
+// too: two lambdas calling each other, a lambda calling itself through its
+// variable, and a lambda called back by a named function.
+func TestLambdaRecursionOverflowEndsWithDiagnostic(t *testing.T) {
+	for _, body := range []string{
+		`ping: (i64) -> i64 := fn(n: i64) -> i64 { n }
+  pong := fn(n: i64) -> i64 { ping(n + 1) + 1 }
+  ping = fn(n: i64) -> i64 { pong(n + 1) + 1 }
+  print(ping(0))`,
+		`f: (i64) -> i64 := fn(n: i64) -> i64 { n }
+  f = fn(n: i64) -> i64 { f(n + 1) + 1 }
+  print(f(0))`,
+		`f: (i64) -> i64 := fn(n: i64) -> i64 { n }
+  f = fn(n: i64) -> i64 { 1 + twice(f, n + 1) }
+  print(f(0))`,
+	} {
+		source := "fn twice(f: i64 -> i64, n: i64) -> i64 { f(n) }\nfn main() {\n  " + body + "\n}\n"
+		started := time.Now()
+		got := smallStackFailure(t, compileJar(t, "lambda_overflow.able", source))
+		if got != "stack overflow: recursion too deep\n" {
+			t.Fatalf("overflow diagnostic %q for %s", got, body)
+		}
+		if elapsed := time.Since(started); elapsed > 20*time.Second {
+			t.Fatalf("overflow of %s took %s", body, elapsed)
+		}
+	}
+}
+
 // smallStackFailure runs a jar whose stacks are 64 MiB, so that exhausting
 // them is quick and cheap, and returns its stderr after exit code 1.
 func smallStackFailure(t *testing.T, jar string) string {

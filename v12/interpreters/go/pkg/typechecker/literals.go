@@ -570,41 +570,26 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 				Node:    e,
 			})
 		}
+		explicitTypeArgs := e.TypeArguments
 		instantiated, instDiags := c.instantiateFunctionCall(fnType, e, argTypesForCheck, expectedReturn)
+		ownParams := functionTypeParameterNames(fnType)
+		lambdaDiags, retyped := c.checkCallableArguments(env, argsForCheck, argTypesForCheck, instantiated.Params, ownParams)
+		if retyped && functionMentionsParameters(instantiated, ownParams) {
+			// A lambda typed from its parameter (`{ x => x * 2 }` for
+			// `T -> U`) now has a result type: infer the call's remaining
+			// type arguments from it (§7.1.4).
+			e.TypeArguments = explicitTypeArgs
+			instantiated, instDiags = c.instantiateFunctionCall(fnType, e, argTypesForCheck, expectedReturn)
+			lambdaDiags, _ = c.checkCallableArguments(env, argsForCheck, argTypesForCheck, instantiated.Params, nil)
+		}
 		diags = append(diags, instDiags...)
 		c.recordCallableSelection(e, instantiated.Definition)
 		if member, ok := e.Callee.(*ast.MemberAccessExpression); ok {
 			c.narrowLocalFromMethodCall(env, member, argsForCheck, argTypesForCheck, expectedReturn)
 		}
 		diags = append(diags, c.checkCallObligations(env, e, instantiated)...)
+		diags = append(diags, lambdaDiags...)
 		expectedParams := instantiated.Params
-		for i, argument := range argsForCheck {
-			if i >= len(expectedParams) {
-				break
-			}
-			expectedCallable, ok := expectedParams[i].(FunctionType)
-			if !ok {
-				continue
-			}
-			if lambda, ok := argument.(*ast.LambdaExpression); ok && lambda != nil {
-				lambdaDiags, lambdaType := c.checkLambdaExpressionWithExpectedType(env, lambda, &expectedCallable)
-				diags = append(diags, lambdaDiags...)
-				argTypesForCheck[i] = lambdaType
-				continue
-			}
-			if ident, ok := argument.(*ast.Identifier); ok && ident != nil {
-				constraintDiags, constrained, matched := c.constrainLocalLambdaArgument(
-					env,
-					ident,
-					expectedCallable,
-				)
-				diags = append(diags, constraintDiags...)
-				if matched {
-					argTypesForCheck[i] = constrained
-					c.infer.set(argument, constrained)
-				}
-			}
-		}
 		for i, argument := range argsForCheck {
 			if i >= len(expectedParams) {
 				break
