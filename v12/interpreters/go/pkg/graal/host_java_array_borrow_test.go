@@ -2,7 +2,7 @@ package graal
 
 import "testing"
 
-func TestJavaHostPrimitiveArrayCopyWidths(t *testing.T) {
+func TestJavaHostPrimitiveArrayWidths(t *testing.T) {
 	for _, tt := range []struct{ typ, values, want string }{
 		{"i8", "-128_i8,127_i8", "[-128, 127]"},
 		{"i16", "-32768_i16,32767_i16", "[-32768, 32767]"},
@@ -21,17 +21,18 @@ func TestJavaHostPrimitiveArrayCopyWidths(t *testing.T) {
 	}
 }
 
-func TestJavaHostPrimitiveArrayCopyOwnershipAndLength(t *testing.T) {
+func TestJavaHostPrimitiveArrayBorrowAndLength(t *testing.T) {
 	source := `prelude java{final class Saved{static int[] values;}}
- extern java fn keep(value:Array i32)->Array i32{Saved.values=value;value[0]=17;return value;}
+ extern java fn keep(value:Array i32)->Array i32{Saved.values=value.clone();value[0]=17;return new int[]{value[0]+1};}
  extern java fn mutate()->void{Saved.values[0]=99;}
  extern java fn echo(value:Array i32)->Array i32{return value;}
  extern java fn length(value:Array i32)->i32{return value.length;}
  fn main()->void{
-  a:Array i32:=[3];a.reserve(8);b:=keep(a);mutate();print(a);print(b);b[0]=23;print(a);print(b);print(length(a))
+  a:Array i32:=[3];a.reserve(8);b:=keep(a);mutate();print(a);print(b);print(a.capacity()>=8);b[0]=23;print(a);print(length(a))
+  c:Array i32:=[4];d:=echo(c);d[0]=5;print(c);print(d)
   empty:Array i32:=[];empty.reserve(8);copy:=echo(empty);print(copy);print(copy.capacity());print(length(empty))
  }`
-	runScopedSource(t, source, "[3]\n[17]\n[3]\n[23]\n1\n[]\n0\n0\n", false)
+	runScopedSource(t, source, "[17]\n[18]\ntrue\n[17]\n1\n[4]\n[5]\n[]\n0\n0\n", false)
 }
 
 func TestJavaHostUnsignedArrayRejectsLateAndNegativeValues(t *testing.T) {
@@ -54,12 +55,12 @@ func TestJavaHostCharacterArrayValidatesUnicodeScalars(t *testing.T) {
 	runScopedSource(t, source, "[a, 😀]\nhost char is not a Unicode scalar\nhost char is not a Unicode scalar\nhost char is not a Unicode scalar\nhost char is not a Unicode scalar\n", false)
 }
 
-func TestJavaHostFloatArrayCopiesAndNestedPrimitiveArrays(t *testing.T) {
+func TestJavaHostFloatArraysAndNestedPrimitiveArrays(t *testing.T) {
 	source := `extern java fn singles()->Array f32{return new float[]{Float.NaN,-0.0f,Float.POSITIVE_INFINITY};}
  extern java fn doubles()->Array f64{return new double[]{Double.NaN,-0.0,Double.NEGATIVE_INFINITY};}
  extern java fn check_singles(values:Array f32)->bool{return Float.isNaN(values[0])&&Float.floatToRawIntBits(values[1])==0x80000000&&values[2]==Float.POSITIVE_INFINITY;}
  extern java fn check_doubles(values:Array f64)->bool{return Double.isNaN(values[0])&&Double.doubleToRawLongBits(values[1])==Long.MIN_VALUE&&values[2]==Double.NEGATIVE_INFINITY;}
  extern java fn nested(values:Array(Array u8))->Array(Array u8){values[0][0]=(byte)255;return values;}
  fn main()->void{print(check_singles(singles()));print(check_doubles(doubles()));rows:Array(Array u8):=[[128_u8]];copy:=nested(rows);print(rows);print(copy);copy[0]or{e=>raise e};print(rows)}`
-	runScopedSource(t, source, "true\ntrue\n[[128]]\n[[255]]\n[[128]]\n", false)
+	runScopedSource(t, source, "true\ntrue\n[[255]]\n[[255]]\n[[255]]\n", false)
 }

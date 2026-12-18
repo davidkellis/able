@@ -100,6 +100,9 @@ func buildExternStringArrayFastInvoker(def *ast.ExternFunctionBody, raw any) ext
 				return nil, fmt.Errorf("extern fast invoker expected Array String argument")
 			}
 			result := fn(first, second, third)
+			if err := i.externWriteBack(def.Signature.Params[2].ParamType, args[2], reflect.ValueOf(third)); err != nil {
+				return nil, err
+			}
 			if externUnionHasArrayF64Member(returnType) {
 				if floats, ok := externReflectF64SliceValues(reflect.ValueOf(result)); ok {
 					return externF64SliceResult(i, floats), nil

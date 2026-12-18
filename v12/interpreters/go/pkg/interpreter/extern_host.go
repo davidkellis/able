@@ -178,8 +178,16 @@ func (i *Interpreter) invokeExternHostFunction(pkgName string, def *ast.ExternFu
 			results = fn.Call(callArgs)
 		}
 	}()
+	for idx, param := range def.Signature.Params {
+		if backErr := i.externWriteBack(param.ParamType, args[idx], callArgs[idx]); backErr != nil && err == nil {
+			err = backErr
+		}
+	}
 	if err != nil {
 		return nil, err
+	}
+	if len(results) > 0 {
+		results[0] = externDetachResult(results[0], callArgs)
 	}
 	return i.fromHostResults(def, results)
 }

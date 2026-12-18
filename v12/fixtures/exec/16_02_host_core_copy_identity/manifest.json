@@ -1,4 +1,4 @@
 {
-  "description": "Go and Java host targets preserve opaque host identity and copy arrays in both directions, including retained host references",
-  "expect": {"stdout": ["3", "17", "<IoHandle>", "<ProcHandle>", "true", "true", "<IoHandle>", "true", "true", "true", "23"], "exit": 0}
+  "description": "Go and Java host targets preserve opaque host identity; array arguments are borrowed (host writes visible) and hosts copy what they keep or return",
+  "expect": {"stdout": ["17", "17", "4", "<IoHandle>", "<ProcHandle>", "true", "true", "<IoHandle>", "true", "true", "true", "23"], "exit": 0}
 }

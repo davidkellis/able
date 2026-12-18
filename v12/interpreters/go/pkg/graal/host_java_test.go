@@ -11,10 +11,10 @@ final class HostValues {static Object handle=new Object(); static int[] saved;}}
 extern go fn pick(value:i32)->i32 {return int32(99)}
 fn pick(value:i32)->i32 {0}
 extern java fn pick(value:i32)->i32 {return value+1;}
-extern java fn bytes(value:Array u8)->Array u8 {value[0]=(byte)255;return value;}
-extern java fn save(value:Array i32)->Array i32 {HostValues.saved=value;return value;}
+extern java fn bytes(value:Array u8)->Array u8 {value[0]=(byte)255;return value.clone();}
+extern java fn save(value:Array i32)->Array i32 {HostValues.saved=value.clone();return value.clone();}
 extern java fn mutate()->void {HostValues.saved[0]=99;}
-extern java fn nested(value:Array (Array i32))->Array (Array i32) {value[0][0]=44;return value;}
+extern java fn nested(value:Array (Array i32))->Array (Array i32) {value[0][0]=44;return new int[][]{value[0].clone()};}
 extern java fn huge(value:u64)->u128 {return value.add(BigInteger.ONE);}
 extern java fn signed(value:i128)->i128 {return value.negate();}
 extern java fn maybe(value:?i32)->?i32 {return value==null ? 7 : null;}
@@ -32,7 +32,7 @@ fn main() {
  r:=fail();r match {case e:Error=>print(e.message()),case n:i32=>print(n)}
  do {invalid()} rescue {case err=>print(err.message())}
 }`
-	want := "7\n1\n255\n3\n3\n8\n44\n18446744073709551616\n170141183460469231731687303715884105727\n7\nnil\n<IoHandle>\n<ProcHandle>\ntrue\ntrue\nhost failed\nhost integer outside u16\n"
+	want := "7\n255\n255\n3\n3\n44\n44\n18446744073709551616\n170141183460469231731687303715884105727\n7\nnil\n<IoHandle>\n<ProcHandle>\ntrue\ntrue\nhost failed\nhost integer outside u16\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "java_host_core.able", source)); got != want {
 		t.Fatalf("host boundary: %q, want %q", got, want)
 	}
@@ -72,7 +72,7 @@ fn main() {print(handle() < handle())}`))
 }
 
 func TestJavaHostSharedCoreFixture(t *testing.T) {
-	runImplementationEntry(t, "../../../../fixtures/exec/16_02_host_core_copy_identity/main.able", "3\n17\n<IoHandle>\n<ProcHandle>\ntrue\ntrue\n<IoHandle>\ntrue\ntrue\ntrue\n23\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/16_02_host_core_copy_identity/main.able", "17\n17\n4\n<IoHandle>\n<ProcHandle>\ntrue\ntrue\n<IoHandle>\ntrue\ntrue\ntrue\n23\n")
 }
 
 func TestJavaHostAliasAndOverloadSelection(t *testing.T) {

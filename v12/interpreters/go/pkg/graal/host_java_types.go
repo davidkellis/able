@@ -110,12 +110,7 @@ func javaConversionMethods(typ valType) string {
 		inside = "return x.host;"
 		outside = "return new HostHandles." + hostHandleName(typ) + "(x);"
 	case kindArray:
-		if in, out, ok := javaPrimitiveArrayCopies(typ); ok {
-			inside, outside = in, out
-			break
-		}
-		inside = javaHostType(*typ.elem) + "[] copy=new " + javaArrayAllocation(*typ.elem, "x.size") + "; for(int i=0;i<copy.length;i++) copy[i]=" + javaIntoHost(*typ.elem, "x.get((long)i)") + "; return copy;"
-		outside = "java.util.Objects.requireNonNull(x,\"null host array\"); " + javaAbleType(typ) + " copy=new " + javaAbleType(typ) + "(x.length); for(int i=0;i<x.length;i++) copy.set((long)i," + javaFromHost(*typ.elem, "x[i]") + "); return copy;"
+		inside, outside = javaArrayConversions(typ)
 	case kindOption:
 		inside = "return x.ok ? " + javaIntoHost(*typ.elem, "("+javaBoxType(javaAbleType(*typ.elem))+")x.value") + " : null;"
 		outside = "Outcome copy=new Outcome(); if(x!=null) {copy.ok=true;copy.value=" + javaFromHost(*typ.elem, "x") + ";} return copy;"
@@ -153,7 +148,7 @@ func javaConversionMethods(typ valType) string {
 		inside, outside = "return x;", "return x;"
 	}
 	id := javaConversionID(typ)
-	return fmt.Sprintf("private static %s $in_%s(%s x) {%s}\nprivate static %s $out_%s(%s x) {%s}\n", javaHostType(typ), id, javaAbleType(typ), inside, javaAbleType(typ), id, javaHostType(typ), outside)
+	return fmt.Sprintf("private static %s $in_%s(%s x) {%s}\nprivate static %s $out_%s(%s x) {%s}\n", javaHostType(typ), id, javaAbleType(typ), inside, javaAbleType(typ), id, javaHostType(typ), outside) + javaWriteBackMethods(typ)
 }
 
 // Java places an allocated dimension before any empty nested dimensions.

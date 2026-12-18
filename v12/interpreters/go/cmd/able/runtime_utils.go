@@ -107,8 +107,15 @@ func formatRuntimeValue(interp *interpreter.Interpreter, val runtime.Value) stri
 		}
 		return fmt.Sprintf("<%s>", v.Kind())
 	case *runtime.ArrayValue:
-		elems := make([]string, len(v.Elements))
-		for i, el := range v.Elements {
+		elements := v.Elements
+		if interp != nil {
+			// An array built in the store (an extern result) has no element view yet.
+			if values, err := interp.ArrayElements(v); err == nil {
+				elements = values
+			}
+		}
+		elems := make([]string, len(elements))
+		for i, el := range elements {
 			elems[i] = formatRuntimeValue(interp, el)
 		}
 		return "[" + strings.Join(elems, ", ") + "]"
