@@ -397,14 +397,20 @@ func (pc *ProgramChecker) addReexportsToSymbols(pkgName string, symbols map[stri
 }
 
 // kernelScopeNames are the kernel names in scope in every package without an
-// import (spec 6.12.0): the kernel-resident interfaces, the Error protocol
-// and the standard errors the language raises.
+// import (spec 6.12.0): the kernel-resident interfaces, the Error protocol,
+// the standard errors the language raises and the iteration protocol.
 var kernelScopeNames = []string{
 	"Display", "Clone", "Default", "PartialEq", "Eq", "PartialOrd", "Ord",
 	"Hasher", "Hash", "Awaitable", "Add", "Sub", "Mul", "Div", "Rem", "Neg",
 	"Not", "BitAnd", "BitOr", "BitXor", "Shl", "Shr", "Numeric",
 	"Error", "DivisionByZeroError", "OverflowError", "ShiftOutOfRangeError",
 	"RangeError", "Span", "ParseError", "UnwrapError", "MatchError", "IndexError",
+	"Iterator", "Iterable", "IteratorEnd", "Extend", "Indexed", "Pair",
+	"Partition", "MapEntry", "ArrayIterator", "I32RangeIterator",
+	"MapAdapter", "FilterAdapter", "FilterMapAdapter", "TakeAdapter",
+	"DropAdapter", "TakeWhileAdapter", "DropWhileAdapter", "ZipAdapter",
+	"EnumerateAdapter", "ChainAdapter", "StepByAdapter", "ScanAdapter",
+	"InspectAdapter",
 }
 
 func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPackage string) (*Environment, []ImplementationSpec, []MethodSetSpec, []Diagnostic) {

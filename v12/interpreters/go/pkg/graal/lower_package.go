@@ -324,6 +324,7 @@ var kernelResidentInterfaces = []string{
 	"Display", "Clone", "Default", "PartialEq", "Eq", "PartialOrd", "Ord",
 	"Hasher", "Hash", "Awaitable", "Add", "Sub", "Mul", "Div", "Rem", "Neg",
 	"Not", "BitAnd", "BitOr", "BitXor", "Shl", "Shr", "Numeric",
+	"Iterator", "Iterable", "Extend",
 }
 
 func joinPath(parts []*ast.Identifier) string {

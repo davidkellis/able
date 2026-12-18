@@ -43,12 +43,16 @@ func hasCanonicalVersionedStdlibPath(origin string, relative string) bool {
 }
 
 func isCanonicalAbleKernelOrigin(origin string) bool {
+	return isCanonicalAbleKernelFile(origin, "kernel.able")
+}
+
+// isCanonicalAbleKernelFile reports an origin that is the named file of the
+// kernel's sources.
+func isCanonicalAbleKernelFile(origin string, file string) bool {
 	if origin == "" {
 		return false
 	}
-	origin = filepath.ToSlash(origin)
-	return strings.HasSuffix(origin, "/v12/kernel/src/kernel.able") ||
-		strings.HasSuffix(origin, "/kernel/src/kernel.able")
+	return strings.HasSuffix(filepath.ToSlash(origin), "/kernel/src/"+file)
 }
 
 func (vm *bytecodeVM) bytecodeCanonicalStringBuilderBuffer(value runtime.Value) (*runtime.ArrayValue, bool) {
@@ -171,7 +175,10 @@ func (vm *bytecodeVM) canonicalIteratorInterfaceDefinition() (*runtime.Interface
 	if !ok || def == nil || def.Node == nil || def.Node.ID == nil || def.Node.ID.Name != "Iterator" {
 		return nil, false
 	}
-	if !isCanonicalAbleStdlibOrigin(vm.interp.nodeOrigins[def.Node], "core/iteration.able") {
+	// The iteration protocol is kernel-resident (spec 6.12.0); older stdlib
+	// releases declared it in core/iteration.able.
+	origin := vm.interp.nodeOrigins[def.Node]
+	if !isCanonicalAbleKernelFile(origin, "iteration.able") && !isCanonicalAbleStdlibOrigin(origin, "core/iteration.able") {
 		return nil, false
 	}
 	vm.stringBytesIteratorInterfaceDef = def

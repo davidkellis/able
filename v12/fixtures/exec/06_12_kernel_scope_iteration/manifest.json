@@ -1,0 +1,24 @@
+{
+  "description": "Iterator, Iterable, IteratorEnd and the Array and Range Iterable impls are kernel names, in scope without an import",
+  "expect": {
+    "stdout": [
+      "each 1",
+      "each 2",
+      "each 3",
+      "6",
+      "[2, 4, 6]",
+      "[v2, v3]",
+      "10",
+      "[3, 2, 1]",
+      "1a",
+      "2b",
+      "0:1",
+      "1:2",
+      "2:3",
+      "[1, 3]",
+      "[2]",
+      "end"
+    ],
+    "exit": 0
+  }
+}

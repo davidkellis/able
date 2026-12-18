@@ -732,7 +732,7 @@ func normalizeKernelAliasName(name string) string {
 	switch name {
 	case "able.core.interfaces.Error", "able.kernel.Error":
 		return "Error"
-	case "able.core.iteration.Iterator":
+	case "able.core.iteration.Iterator", "able.kernel.Iterator":
 		return "Iterator"
 	case "able.concurrency.future.Future":
 		return "Future"

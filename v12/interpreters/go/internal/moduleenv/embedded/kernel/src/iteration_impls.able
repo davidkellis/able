@@ -1,0 +1,50 @@
+## The Iterable implementations for the kernel's own types (spec 6.12.0):
+## Array T, Range and HashMap K V, and the iterators behind them.
+
+## The iterator of an Array: a snapshot of its length when it was created.
+struct ArrayIterator T {
+  array: Array T,
+  index: i32,
+  length: i32,
+}
+
+impl Iterable T for Array T {
+  fn each(self: Self, visit: T -> void) -> void {
+    snapshot := self
+    length := snapshot.len()
+    i := 0
+    loop {
+      if i >= length { break }
+      visit(snapshot.read_slot(i))
+      i = i + 1
+    }
+  }
+
+  fn iterator(self: Self) -> (Iterator T) {
+    snapshot := self
+    length := snapshot.len()
+    ArrayIterator { array: snapshot, index: 0, length: length }
+  }
+}
+
+impl Iterator T for ArrayIterator T {
+  fn next(self: Self) -> T | IteratorEnd {
+    if self.index >= self.length { return IteratorEnd {} }
+    value := self.array.read_slot(self.index)
+    self.index = self.index + 1
+    value
+  }
+}
+
+impl Iterable i32 for Range {
+  fn iterator(self: Self) -> (Iterator i32) {
+    step := if self.end < self.start { -1 } else { 1 }
+    I32RangeIterator { current: self.start, limit: self.end, step: step, inclusive: self.inclusive, done: false }
+  }
+}
+
+impl Iterable (MapEntry K V) for HashMap K V {
+  fn each(self: Self, visit: MapEntry K V -> void) -> void {
+    self.raw_for_each(fn(key: K, value: V) -> void { visit(MapEntry { key: key, value: value }) })
+  }
+}
