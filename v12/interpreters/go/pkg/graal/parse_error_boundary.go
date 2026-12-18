@@ -22,8 +22,10 @@ func addParseErrorLayouts(structs map[string]*structLayout, order []*structLayou
 		}},
 	}
 	for _, layout := range layouts {
+		if allStructs[layout.className] == nil {
+			allStructs[layout.className] = layout
+		}
 		layout.ambient = true
-		layout = sharedRuntimeLayout(layout)
 		name := layout.name
 		if _, exists := structs[name]; exists {
 			name = "$runtime:" + name

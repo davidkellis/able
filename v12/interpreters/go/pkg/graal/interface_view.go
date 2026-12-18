@@ -54,12 +54,29 @@ func implementationLayout(typ valType, structs map[string]*structLayout) *struct
 	return layout
 }
 
+// implementationCarrierFor keeps one implementation carrier per runtime class.
+// Every package's struct map holds its own ambient copy of a language-owned
+// layout (DivMod, IndexError, ParseError, ...), so that the name is visible
+// but never exported. Implementations attach to and are found on the layout
+// registered for the class this compile: a blanket `impl<T> Reader for T`
+// applied while one package is compiled must be the one another package's
+// code finds for DivMod_i64.
+func implementationCarrierFor(layout *structLayout) *structLayout {
+	if layout == nil || !layout.ambient {
+		return layout
+	}
+	if canonical := allStructs[layout.className]; canonical != nil {
+		return canonical
+	}
+	return layout
+}
+
 // An implementation under construction needs its carrier without recursively
 // demanding every other dictionary for the same value.
 func implementationCarrierLayout(typ valType, structs map[string]*structLayout) *structLayout {
 	typ = voidCarrier(typ)
 	if typ.kind == kindStruct {
-		return layoutByClassName(structs, typ.class)
+		return implementationCarrierFor(layoutByClassName(structs, typ.class))
 	}
 	if typ.kind == kindVoid || typ.kind == kindNever || typ.kind == kindDyn || typ.kind == kindFieldValue {
 		return nil
