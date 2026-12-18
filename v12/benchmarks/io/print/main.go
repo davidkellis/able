@@ -1,6 +1,6 @@
 // Prints count values per round through a buffered stdout, matched to
 // main.able: floats in Able's Display format, i64s or strings.
-// usage: main <float|int|string> [count] [rounds]
+// usage: main <float|format|int|string> [count] [rounds]
 package main
 
 import (
@@ -63,6 +63,17 @@ func printFloats(count int) {
 	}
 }
 
+func formatFloats(count int) {
+	scales := [4]float64{1.37, 1.37e-7, 1.37e12, 3.7e20}
+	var buf []byte
+	total := 0
+	for i := 0; i < count; i++ {
+		buf = appendFloatDisplay(buf[:0], (float64(i)+0.5)*scales[i%4])
+		total += len(buf)
+	}
+	fmt.Fprintln(out, total)
+}
+
 func printInts(count int) {
 	var buf []byte
 	for i := 0; i < count; i++ {
@@ -96,6 +107,8 @@ func main() {
 		switch kind {
 		case "int":
 			printInts(count)
+		case "format":
+			formatFloats(count)
 		case "string":
 			printStrings(count)
 		default:
