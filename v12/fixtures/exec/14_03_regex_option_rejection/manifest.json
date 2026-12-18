@@ -1,8 +1,10 @@
 {
-  "description": "unsupported regex matching options reject instead of silently changing semantics",
+  "description": "unicode=false restricts \\w to ASCII; unsupported regex matching options reject instead of silently changing semantics",
   "expect": {
     "stdout": [
-      "unicode_false rejected"
+      "unicode_false accepted a",
+      "unicode_case rejected",
+      "grapheme_mode rejected"
     ]
   }
 }

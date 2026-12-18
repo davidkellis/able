@@ -1,0 +1,87 @@
+package exec_14_27_regex_leftmost_first_unicode
+
+## Semantics (spec 14.2.3): a search returns the leftmost match and, at that
+## start, the one the pattern prefers: alternatives left to right, greedy
+## repeats as many as still match, lazy repeats (*?, +?, ??, {m,n}?) as few.
+## \d \w \s \b are Unicode-aware (Nd; letters, marks, digits, connector
+## punctuation; White_Space); (?-u) or unicode=false makes them ASCII.
+## \p{Name} / \P{Name} match general categories and scripts.
+
+import able.kernel.{Array}
+import able.text.regex.{Regex, Match, RegexOptions, ReplacementLiteral, Span}
+
+fn describe_match(found: Match) -> String {
+  parts: Array String := Array.new()
+  parts.push(`"${found.matched}" ${found.span.start}-${found.span.end}`)
+  idx := 0
+  while idx < found.groups.len() {
+    found.groups.read_slot(idx).span match {
+      case nil => parts.push("-"),
+      case span: Span => parts.push(`${span.start}-${span.end}`)
+    }
+    idx = idx + 1
+  }
+  parts.join(" ")
+}
+
+fn show_with(label: String, pattern: String, haystack: String, options: RegexOptions) -> void {
+  Regex.compile_with_options(pattern, options) match {
+    case regex: Regex => regex.match(haystack) match {
+      case nil => print(`${label} none`),
+      case found: Match => print(`${label} ${describe_match(found)}`)
+    },
+    case err: Error => print(`${label} error ${err.message()}`)
+  }
+}
+
+fn show(label: String, pattern: String, haystack: String) -> void {
+  show_with(label, pattern, haystack, RegexOptions.default())
+}
+
+fn show_all(label: String, pattern: String, haystack: String) -> void {
+  Regex.compile(pattern) match {
+    case regex: Regex => {
+      found: Array String := Array.new()
+      for item in regex.find_all(haystack) { found.push(`${item.matched}@${item.span.start}`) }
+      print(`${label} ${found.join(",")}`)
+    },
+    case err: Error => print(`${label} error ${err.message()}`)
+  }
+}
+
+fn main() -> void {
+  show("alt-first", "a|ab", "ab")
+  show("alt-longer-first", "ab|a", "ab")
+  show("alt-leftmost", "b|ab", "ab")
+  show("alt-empty-first", "x*|y", "y")
+  show("perl-groups", "(a|ab)(c|bcd)(d*)", "abcd")
+  show("greedy", "<.+>", "<a><b>")
+  show("lazy", "<.+?>", "<a><b>")
+  show("lazy-bounded", "a{2,3}?", "aaaa")
+  show("lazy-optional", "a??b", "ab")
+  show("lazy-groups", "(a+?)(a*)", "aaa")
+  show_all("lazy-all", "a+?", "aaa")
+  show_all("alt-all", "foo|foobar", "foobar foo")
+  Regex.compile("a|ab") match {
+    case regex: Regex => regex.replace("abab", ReplacementLiteral { value: "X" }) match {
+      case text: String => print(`replace ${text}`),
+      case err: Error => print(`replace error ${err.message()}`)
+    },
+    case err: Error => print(`replace error ${err.message()}`)
+  }
+
+  show("digit", "\\d+", "x\u{663}4")
+  show("word", "\\w+", "na\u{ef}ve!")
+  show("word-ascii", "(?-u)\\w+", "na\u{ef}ve!")
+  show("word-ascii-group", "(?-u:\\w)\\w", "a\u{e9}")
+  show("space", "\\s+", "a\u{a0}\u{3000}b")
+  show("boundary", "\\bw", "\u{f6}w")
+  show("boundary-ascii", "(?-u)\\bw", "\u{f6}w")
+  show("greek", "\\p{Greek}+", "abc \u{3b1}\u{3b2}\u{3b3}")
+  show("not-letter", "\\P{L}+", "ab12cd")
+  show("class", "[\\p{Lu}\\d]+", "abCD12e")
+  show("unknown", "\\p{Bogus}", "x")
+  ascii := RegexOptions.default()
+  ascii.unicode = false
+  show_with("option-ascii", "\\w+", "\u{e9}1", ascii)
+}
