@@ -53,6 +53,7 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 			modules[mod.Package] = mod.AST
 		}
 	}
+	sourcePlan := planProgramDeadCode(program, dynamicSource...)
 	var order []*pkgScope
 	for _, mod := range driver.KernelFirst(program.Modules) {
 		if mod == nil || mod.AST == nil {
@@ -113,6 +114,7 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 			ifaces[iface.className] = iface
 		}
 	}
+	defer activateDeadCode(sourcePlan, order)()
 	return finishProgram(program.Entry.Package, fns, nil, structs, structOrder, ifaces)
 }
 
@@ -587,7 +589,7 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	arrayChunkSerial = 0
 	funcValueClasses = map[string]string{}
 	awaitFallbacks = nil
-	pool := newConstPool()
+	pool := activeDeadCode.programPool(newConstPool())
 	var spawns []spawnSite
 	arrays := map[string]valType{}
 	for _, field := range globalFields {
@@ -627,7 +629,8 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		}
 		noteArrayType(arrays, fn.ret)
 	}
-	for _, fn := range fns {
+	lowered := activeDeadCode.lowered(fns)
+	for _, fn := range lowered {
 		if fn.generic {
 			continue
 		}
@@ -655,14 +658,14 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	if err := context.prepareForeignDefaults(); err != nil {
 		return nil, err
 	}
-	if err := context.dynamicFutureResults(fns); err != nil {
+	if err := context.dynamicFutureResults(lowered); err != nil {
 		return nil, err
 	}
-	resultMetadata, err := context.dynamicResultMetadata(fns, filename)
+	resultMetadata, err := context.dynamicResultMetadata(lowered, filename)
 	if err != nil {
 		return nil, err
 	}
-	argumentMetadata, err := context.dynamicArgumentMetadata(fns, filename)
+	argumentMetadata, err := context.dynamicArgumentMetadata(lowered, filename)
 	if err != nil {
 		return nil, err
 	}
@@ -747,9 +750,9 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	}
 	// Future declaration tags register canonical payload classes before the
 	// union/class emission pass, even when a public function never reads them.
-	classes[dynamicABIPath] = dynamicABIMetadata(fns, filename)
-	classes[dynamicLocalABIPath] = dynamicLocalABIMetadata(fns, filename)
-	classes[dynamicGenericExportsPath] = dynamicGenericExportMetadata(fns, filename)
+	classes[dynamicABIPath] = dynamicABIMetadata(lowered, filename)
+	classes[dynamicLocalABIPath] = dynamicLocalABIMetadata(lowered, filename)
+	classes[dynamicGenericExportsPath] = dynamicGenericExportMetadata(lowered, filename)
 	classes[dynamicResultsPath] = resultMetadata
 	classes[dynamicArgumentsPath] = argumentMetadata
 	var mainSig *fnSig
@@ -958,7 +961,7 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		}
 		classes[class+".class"] = body
 	}
-	if err := addJavaExternClasses(classes, fns); err != nil {
+	if err := addJavaExternClasses(classes, lowered); err != nil {
 		return nil, err
 	}
 	if err := drainSupportClasses(classes, arrays, structOrder); err != nil {
@@ -978,6 +981,9 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	} else if len(body) != 0 {
 		classes[scopedProgramPath] = body
+	}
+	if err := activeDeadCode.check(pool); err != nil {
+		return nil, err
 	}
 	return jarBytes(classes)
 }

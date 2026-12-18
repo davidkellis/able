@@ -251,6 +251,10 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	if err := derive.Expand(module, nil, nil); err != nil {
 		return nil, fmt.Errorf("%s: %w", filename, err)
 	}
+	var sourcePlan *deadCodePlan
+	if !runtimeSourceFlag(dynamicSource) {
+		sourcePlan = planDeadCode([]deadCodeModule{{full: filename, ast: module}}, nil)
+	}
 	if err := prepareModuleGlobals(filename, module, nil); err != nil {
 		return nil, err
 	}
@@ -292,6 +296,10 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	}
 	home.dynamicSource = runtimeSourceFlag(dynamicSource)
 	setTemplateHomes(home)
+	if sourcePlan != nil {
+		activeDeadCode = planDeadCode([]deadCodeModule{{full: filename, ast: module}}, sourcePlan)
+		defer func() { activeDeadCode = nil }()
+	}
 	return finishProgram(filename, fns, generics, structs, structOrder, ifaces)
 }
 

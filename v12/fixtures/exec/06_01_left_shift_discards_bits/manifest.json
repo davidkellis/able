@@ -1,0 +1,22 @@
+{
+  "description": "left shift discards the bits shifted out of the type's width; out-of-range counts still raise ShiftOutOfRangeError",
+  "expect": {
+    "stdout": [
+      "-128",
+      "240",
+      "-2147483648",
+      "-2147483648",
+      "-16",
+      "9223372036854775808",
+      "-170141183460469231731687303715884105728",
+      "170141183460469231731687303715884105728",
+      "-64",
+      "2",
+      "13312",
+      "144",
+      "shift 8",
+      "shift -1"
+    ],
+    "exit": 0
+  }
+}

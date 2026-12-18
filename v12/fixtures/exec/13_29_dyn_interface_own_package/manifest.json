@@ -1,0 +1,4 @@
+{
+  "description": "dyn.as_interface finds the public impls of the value's own dynamic package without dynimport; private impls stay hidden and unimplemented interfaces give nil",
+  "expect": { "stdout": ["pt 5", "true", "none", "pt 7"], "exit": 0 }
+}

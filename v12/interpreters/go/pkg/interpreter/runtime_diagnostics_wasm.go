@@ -57,9 +57,15 @@ type RuntimeDiagnostic struct {
 	Message  string
 	Location RuntimeDiagnosticLocation
 	Notes    []RuntimeDiagnosticNote
+	// Bare diagnostics (fatal aborts such as a stack overflow) print their
+	// message alone, without the runtime prefix or a location.
+	Bare bool
 }
 
 func (i *Interpreter) BuildRuntimeDiagnostic(err error) RuntimeDiagnostic {
+	if isStackOverflow(err) {
+		return RuntimeDiagnostic{Severity: "error", Message: stackOverflowMessage, Bare: true}
+	}
 	return RuntimeDiagnostic{
 		Severity: "error",
 		Message:  runtimeMessageFromError(err),
@@ -92,6 +98,9 @@ func (i *Interpreter) AppendRuntimeCallFrame(err error, call *ast.FunctionCall) 
 }
 
 func DescribeRuntimeDiagnostic(diag RuntimeDiagnostic) string {
+	if diag.Bare {
+		return diag.Message
+	}
 	message := strings.TrimSpace(diag.Message)
 	if strings.HasPrefix(message, "runtime:") {
 		message = strings.TrimSpace(strings.TrimPrefix(message, "runtime:"))

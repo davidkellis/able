@@ -761,6 +761,11 @@ func (i *Interpreter) matchTypedPatternValue(typeExpr ast.TypeExpression, value 
 
 func (i *Interpreter) matchTypedPatternValueInEnv(typeExpr ast.TypeExpression, value runtime.Value, env *runtime.Environment) (runtime.Value, bool) {
 	typeExpr = i.canonicalizeTypeExpressionCached(typeExpr, env, i.typeExpressionReferencesAliasCached(typeExpr))
+	if _, generic := typeExpr.(*ast.GenericTypeExpression); generic && env != nil {
+		// `case x: Box (Array T)` inside a generic function names the
+		// caller's binding of T.
+		typeExpr = resolveRuntimeTypeBindings(typeExpr, env, make(map[string]struct{}))
+	}
 	// Concrete typed patterns inspect an existential's payload; interface
 	// patterns below retain the captured implementation dictionary.
 	underlying := unwrapInterfaceValue(value)

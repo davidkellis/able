@@ -1,0 +1,8 @@
+{
+  "description": "a literal operand with several operator impls, none for i32, is ambiguous",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/14_01_operator_impl_ambiguous_literal_diag/main.able:16:14 typechecker: ambiguous literal operand of '*': Duration implements Mul for i64, u8; add a type suffix to the literal"
+    ]
+  }
+}

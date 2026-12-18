@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
 )
 
 const rangeClass = "able/prog/Range"
@@ -75,6 +76,11 @@ func (g *gen) noteRange(expr *ast.RangeExpression) error {
 	}
 	if start.kind != kindLong || end.kind != kindLong {
 		return g.fail(expr, "range endpoints must be i64")
+	}
+	if start.integerName() != end.integerName() && !typechecker.UntypedNumericExpression(expr.Start) && !typechecker.UntypedNumericExpression(expr.End) {
+		// Bounds of two different integer types are an error, not a
+		// promotion; an unsuffixed literal bound adopts the other's type.
+		return g.fail(expr, "range bounds have different integer types %s and %s; convert one bound with `as`", start.integerName(), end.integerName())
 	}
 	elem := integerPromotion(start, end)
 	if elem.bits() > 64 {

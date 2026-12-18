@@ -31,7 +31,8 @@ func (g *gen) emitShift(left bool) error {
 	g.a.ifBranch(0x9c, bad)
 	g.a.l2i()
 	if left {
-		g.emitCheckedLeftShift()
+		// Left shift discards the bits shifted out (spec §6.3.2).
+		g.a.lshl()
 	} else {
 		g.a.lshr()
 	}
@@ -42,33 +43,6 @@ func (g *gen) emitShift(left bool) error {
 	g.a.setStack([]vinfo{{kind: vtLong}})
 	g.a.label(ok)
 	return nil
-}
-
-func (g *gen) emitCheckedLeftShift() {
-	g.a.istore(g.scratchInt)
-	over := g.fresh("shover")
-	done := g.fresh("shfit")
-	g.a.dup2()
-	g.a.lconst(9223372036854775807)
-	g.a.iload(g.scratchInt)
-	g.a.lshr()
-	g.a.lcmp()
-	g.a.ifBranch(0x9d, over)
-	g.a.dup2()
-	g.a.lconst(-9223372036854775808)
-	g.a.iload(g.scratchInt)
-	g.a.lshr()
-	g.a.lcmp()
-	g.a.ifBranch(0x9b, over)
-	g.a.iload(g.scratchInt)
-	g.a.lshl()
-	g.a.gotoLabel(done)
-	g.a.setStack([]vinfo{{kind: vtLong}})
-	g.a.label(over)
-	g.a.popLong()
-	g.raiseOverflow()
-	g.a.setStack([]vinfo{{kind: vtLong}})
-	g.a.label(done)
 }
 
 func (a *assembler) land() {

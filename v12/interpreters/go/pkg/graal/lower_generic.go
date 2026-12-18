@@ -947,6 +947,7 @@ func (g *gen) specFor(tmpl *fnSig, call *ast.FunctionCall) (*fnSig, error) {
 	if err := checkUnusedCallUsing(selections); err != nil {
 		return nil, g.fail(call, "%v", err)
 	}
+	bound = g.erasePolymorphicRecursion(tmpl, bound)
 	specs := func(key string) *fnSig {
 		if spec := g.specs[key]; spec != nil {
 			return spec

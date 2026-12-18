@@ -88,7 +88,7 @@ func (g *gen) bodyReturn(block *ast.BlockExpression) (valType, error) {
 	// An omitted return type includes the failure members of every `!` in
 	// the body (§11.2.2). Task bodies and dynamic evaluation keep their own
 	// rules: `!` there returns from the task or the evaluated snippet.
-	failures := g.fn == nil || g.fn.name != "$spawn" && g.fn.name != dynamicEvaluationEntry
+	failures := g.fn == nil || g.fn.name != spawnBlockName && g.fn.name != dynamicEvaluationEntry
 	g.walkFlowSyntax(block, func(node ast.Node) bool {
 		switch node.(type) {
 		case *ast.LambdaExpression, *ast.FunctionDefinition, *ast.SpawnExpression, *ast.IteratorLiteral:

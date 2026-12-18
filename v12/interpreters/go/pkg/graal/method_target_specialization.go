@@ -99,6 +99,14 @@ func (g *gen) specializeMethodTarget(m *methodTarget, binding *methodCallBinding
 	if err != nil {
 		return nil, err
 	}
+	if erased := g.eraseRecursiveMethodBindings(m, bound); erased != nil {
+		bound = erased
+		for name := range ownerBound {
+			if !shadowed[name] {
+				ownerBound[name] = bound[name]
+			}
+		}
+	}
 	activeGlobals = m.site
 	resolved, err := resolveTypeEnv(m.target, structs, ifaces, ownerBound)
 	if err != nil {

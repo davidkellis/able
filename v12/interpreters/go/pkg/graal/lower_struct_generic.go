@@ -26,6 +26,10 @@ type structTemplate struct {
 	specs       map[string]*structLayout
 	resolving   map[string]bool
 	kernelKind  kindTag
+	// erased is set for a polymorphically recursive struct (`struct Nested T
+	// { inner: ?Nested (Array T) }`): every instance shares one layout whose
+	// type parameters hold open values, since the instances are unbounded.
+	erased bool
 }
 
 var structTemplates map[string]*structTemplate
@@ -102,6 +106,7 @@ func resetCompileState() {
 	unionTemplates = map[string]*unionTemplate{}
 	structTemplates = map[string]*structTemplate{}
 	pendingStructs = nil
+	structResolution, erasureRestart = nil, nil
 	funcValueClasses = map[string]string{}
 	ifaceBases = map[string][]string{}
 	blanketImpls = nil
@@ -246,6 +251,54 @@ func specializeStruct(tmpl *structTemplate, args []valType, structs map[string]*
 			return nil, err
 		}
 	}
+	structResolution = append(structResolution, tmpl)
+	layout, err := specializeStructArgs(tmpl, args, structs, ifaces)
+	structResolution = structResolution[:len(structResolution)-1]
+	if err != nil && erasureRestart == tmpl && len(tmpl.resolving) == 0 {
+		// The outermost specialization of the template that found polymorphic
+		// recursion retries with the shared erased layouts.
+		erasureRestart = nil
+		return specializeStructArgs(tmpl, args, structs, ifaces)
+	}
+	return layout, err
+}
+
+// structResolution lists the templates being specialized, outermost first;
+// erasureRestart is the template whose outermost specialization retries.
+var structResolution []*structTemplate
+var erasureRestart *structTemplate
+
+// erasePolymorphicStructs marks tmpl and every template specialized inside
+// its pending specialization (a mutual cycle through `B (Array T)`) erased.
+func erasePolymorphicStructs(tmpl *structTemplate) {
+	start := len(structResolution)
+	for i, pending := range structResolution {
+		if pending == tmpl {
+			start = i
+			break
+		}
+	}
+	for _, pending := range structResolution[start:] {
+		pending.erased = true
+	}
+	tmpl.erased = true
+	erasureRestart = tmpl
+}
+
+// erasedStructArguments binds every type parameter of an erased template
+// to an open value.
+func erasedStructArguments(tmpl *structTemplate) []valType {
+	args := make([]valType, len(tmpl.typeParams))
+	for i := range args {
+		args[i] = fieldValueType()
+	}
+	return args
+}
+
+func specializeStructArgs(tmpl *structTemplate, args []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) (*structLayout, error) {
+	if tmpl.erased {
+		args = erasedStructArguments(tmpl)
+	}
 	if tmpl.home != nil {
 		previous := currentTypes()
 		defer previous.activate()
@@ -257,6 +310,10 @@ func specializeStruct(tmpl *structTemplate, args []valType, structs map[string]*
 		return spec, nil
 	}
 	if len(tmpl.resolving) > 0 {
+		if !tmpl.erased {
+			erasePolymorphicStructs(tmpl)
+			return nil, fmt.Errorf("struct %s names itself with growing type arguments", tmpl.name)
+		}
 		return nil, fmt.Errorf("expanding recursive generic layout for %s is not lowered yet", tmpl.name)
 	}
 	bound := make(map[string]valType, len(tmpl.typeParams))

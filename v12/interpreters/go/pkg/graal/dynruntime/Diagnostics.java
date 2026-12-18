@@ -40,8 +40,6 @@ public final class Diagnostics {
     public static void uncaught(Throwable error, Class<?> program) {
         register(program);
         if (error instanceof StackOverflowError) {
-            // Spec leaves stack exhaustion open; it ends the program like an
-            // uncaught error, naming the deepest Able call site only.
             stackOverflow(error);
             return;
         }
@@ -89,18 +87,12 @@ public final class Diagnostics {
         for (;;) Thread.onSpinWait();
     }
 
+    // Stack exhaustion is a fatal abort with the same single line and exit
+    // status 1 on every backend; rescue cannot catch it.
+    static final String STACK_OVERFLOW = "stack overflow: recursion too deep";
+
     private static void stackOverflow(Throwable error) {
-        String message = "stack overflow: recursion exceeded the " + DeepStacks.stackText() + " stack";
-        for (StackTraceElement frame : error.getStackTrace()) {
-            if (!ProgramParts.programClass(frame.getClassName())) continue;
-            String loader = frame.getClassLoaderName();
-            String[] positions = sources.get(loader == null ? "" : loader);
-            int site = frame.getLineNumber();
-            if (positions == null || site <= 0 || site >= positions.length) continue;
-            System.err.println("runtime: " + positions[site].split("\n")[0] + " " + message);
-            return;
-        }
-        System.err.println("runtime: " + message);
+        System.err.println(STACK_OVERFLOW);
     }
 
     // Exit status chosen by main's result (spec §15.3); 0 means "return normally".

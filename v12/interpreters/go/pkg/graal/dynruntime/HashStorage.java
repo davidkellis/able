@@ -129,15 +129,20 @@ public final class HashStorage {
         private volatile long exposedHandle;
         Entry[] bucketHeads;
         Entry[] bucketTails;
+        // Entries in insertion order. A removal leaves a null slot, so it costs
+        // O(1) instead of shifting the later entries; `size` counts used slots
+        // and `live` the entries. Slots are compacted into a fresh array, so a
+        // running cursor keeps the array it started with.
         Entry[] entries;
         int size;
+        int live;
         Data(long handle,int capacity) {this.handle=handle;entries=capacity==0?EMPTY_ENTRIES:new Entry[capacity];}
         Entry find(Ops ops,Object key,long hash) {
             Entry[] heads = bucketHeads;
             if (heads == null) {
                 for (int i=0;i<size;i++) {
                     Entry entry=entries[i];
-                    if (entry.hash==hash && entry.ops==ops && ops.equal(entry.key,key)) return entry;
+                    if (entry!=null && entry.hash==hash && entry.ops==ops && ops.equal(entry.key,key)) return entry;
                 }
                 return null;
             }
@@ -149,17 +154,36 @@ public final class HashStorage {
         }
         Entry append(Ops ops,Object key,Object value,long hash) {
             if (size==entries.length) {
-                int capacity=Math.max(8,size+Math.max(1,size/2));
-                entries=Arrays.copyOf(entries,capacity);
+                if (size-live>=size/4 && size>0) compact(Math.max(8,live+Math.max(1,live/2)));
+                else entries=Arrays.copyOf(entries,Math.max(8,size+Math.max(1,size/2)));
             }
             if (bucketHeads == null) {
                 if (size == 8) rebuildIndex(16);
             } else if (size == bucketHeads.length - bucketHeads.length / 4) {
                 rebuildIndex(Math.multiplyExact(bucketHeads.length, 2));
             }
-            Entry entry=new Entry(ops,key,value,hash,size);entries[size++]=entry;
+            Entry entry=new Entry(ops,key,value,hash,size);entries[size++]=entry;live++;
             if (bucketHeads != null) indexEntry(entry);
             return entry;
+        }
+        void delete(Entry entry) {
+            removeFromIndex(entry);
+            entries[entry.index]=null;
+            live--;
+            while (size>0 && entries[size-1]==null) size--;
+            if (size-live>8 && size-live>live) compact(Math.max(8,live+Math.max(1,live/2)));
+        }
+        private void compact(int capacity) {
+            Entry[] packed=new Entry[capacity];
+            int next=0;
+            for (int i=0;i<size;i++) {
+                Entry entry=entries[i];
+                if (entry==null) continue;
+                entry.index=next;
+                packed[next++]=entry;
+            }
+            entries=packed;
+            size=next;
         }
         // Keep iteration and comparisons of equal-hash keys in insertion order.
         private void rebuildIndex(int capacity) {
@@ -167,7 +191,7 @@ public final class HashStorage {
             Entry[] tails = new Entry[capacity];
             bucketHeads = heads;
             bucketTails = tails;
-            for (int i = 0; i < size; i++) indexEntry(entries[i]);
+            for (int i = 0; i < size; i++) if (entries[i] != null) indexEntry(entries[i]);
         }
         private void indexEntry(Entry entry) {
             int slot = hashSlot(entry.hash, bucketHeads.length - 1);
@@ -272,40 +296,40 @@ public final class HashStorage {
         Data value=data(handle,cached);long hash=ops.hash(key);Entry entry=value.find(ops,key,hash);
         // A user equality callback may have removed this entry while looking it up.
         if (entry == null || entry.index >= value.size || value.entries[entry.index] != entry) return MISSING;
-        value.removeFromIndex(entry);
-        int index=entry.index;
-        System.arraycopy(value.entries,index+1,value.entries,index,value.size-index-1);
-        value.entries[--value.size]=null;
-        for (int i=index;i<value.size;i++) value.entries[i].index=i;
+        value.delete(entry);
         return new Lookup(true,entry.boxed());
     }
     public static long size(long handle) {return size(handle,null);}
-    public static long size(long handle,Data cached) {return data(handle,cached).size;}
+    public static long size(long handle,Data cached) {return data(handle,cached).live;}
     public static void clear(long handle) {clear(handle,null);}
     public static void clear(long handle,Data cached) {
         Data value = data(handle, cached);
         value.bucketHeads = null;
         value.bucketTails = null;
+        value.entries = value.entries.length == 0 ? EMPTY_ENTRIES : new Entry[value.entries.length];
         value.size = 0;
+        value.live = 0;
     }
     public static long cloneMap(long handle) {
         return cloneMap(handle,null);
     }
     public static long cloneMap(long handle,Data cached) {
-        Data original=data(handle,cached);long copy=create(original.size);Data target=data(copy);
+        Data original=data(handle,cached);long copy=create(original.live);Data target=data(copy);
         for (int i=0;i<original.size;i++) {
-            Entry entry=original.entries[i];target.append(entry.ops,entry.key,null,entry.hash).copyValue(entry);
+            Entry entry=original.entries[i];
+            if (entry!=null) target.append(entry.ops,entry.key,null,entry.hash).copyValue(entry);
         }
         return copy;
     }
     public static Data cloneOwned(long handle,Data cached) {
-        Data original=data(handle,cached),target=createOwned(original.size);
+        Data original=data(handle,cached),target=createOwned(original.live);
         for (int i=0;i<original.size;i++) {
-            Entry entry=original.entries[i];target.append(entry.ops,entry.key,null,entry.hash).copyValue(entry);
+            Entry entry=original.entries[i];
+            if (entry!=null) target.append(entry.ops,entry.key,null,entry.hash).copyValue(entry);
         }
         return target;
     }
-    /** Like the Go kernel, retain the initial backing array and length. */
+    /** Like the Go kernel, retain the initial backing array and length; removed slots are skipped. */
     public static final class Cursor {
         final Entry[] entries;
         final int limit;
@@ -313,10 +337,13 @@ public final class HashStorage {
         public Object key,value;
         Cursor(Data data) {entries=data.entries;limit=data.size;}
         public boolean next() {
-            if (index==limit) return false;
-            Entry entry=entries[index++];
-            key=entry==null?null:entry.key;value=entry==null?null:entry.boxed();
-            return true;
+            while (index<limit) {
+                Entry entry=entries[index++];
+                if (entry==null) continue;
+                key=entry.key;value=entry.boxed();
+                return true;
+            }
+            return false;
         }
     }
     public static Cursor cursor(long handle) {return new Cursor(data(handle));}

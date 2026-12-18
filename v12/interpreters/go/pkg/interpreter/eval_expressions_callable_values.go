@@ -83,6 +83,9 @@ func (i *Interpreter) callCallableValueWithOptionalInjectedReceiver(callee runti
 		state := i.stateFromEnv(env)
 		state.pushCallFrame(call)
 		defer state.popCallFrame()
+		if state.callDepthExceeded() {
+			return nil, stackOverflowSignal{}
+		}
 	}
 	var native runtime.NativeFunctionValue
 	hasNative := false

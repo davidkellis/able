@@ -1,0 +1,13 @@
+package exec_12_40_task_stack_overflow_fatal
+
+## Stack exhaustion inside a spawned task ends the whole program like the
+## same overflow in main: it does not fail just the task's Future.
+
+fn forever(n: i64) -> i64 { 1 + forever(n + 1) }
+
+fn main() {
+  print("start")
+  task := spawn forever(0)
+  outcome := task.value() or { err => -1_i64 }
+  print(`after ${outcome}`)
+}

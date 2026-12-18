@@ -193,20 +193,8 @@ func bytecodeDirectSameTypeRawIntegerBitwise(op string, left runtime.Value, righ
 			return kind, result, true, nil
 		}
 
+		// Bits shifted out of the type's width are discarded.
 		mask := integerMaskUint64(info.bits)
-		if info.signed {
-			result, ok := integerFromBitPatternUint64((leftPattern<<count)&mask, info)
-			if !ok {
-				return runtime.IntegerI32, 0, false, nil
-			}
-			if result>>count != leftRaw {
-				return runtime.IntegerI32, 0, true, newOverflowError("integer overflow")
-			}
-			return kind, result, true, nil
-		}
-		if count > 0 && leftPattern > (mask>>count) {
-			return runtime.IntegerI32, 0, true, newOverflowError("integer overflow")
-		}
 		result, ok := integerFromBitPatternUint64((leftPattern<<count)&mask, info)
 		if !ok {
 			return runtime.IntegerI32, 0, false, nil

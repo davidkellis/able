@@ -701,16 +701,18 @@ func TestBitshiftTypedIntegerSmallFastPathSemantics(t *testing.T) {
 		t.Fatalf("signed left shift = %#v, want i8 -2", signedLeftShift)
 	}
 
+	// Left shift discards the bits shifted out of the width.
 	u8 := ast.IntegerTypeU8
-	_, err = interp.evaluateExpression(
-		ast.Bin("<<", ast.IntTyped(128, &u8), ast.IntTyped(1, &u8)),
+	wrapped, err := interp.evaluateExpression(
+		ast.Bin("<<", ast.IntTyped(192, &u8), ast.IntTyped(1, &u8)),
 		env,
 	)
-	if err == nil {
-		t.Fatalf("expected overflowing unsigned shift to fail")
+	if err != nil {
+		t.Fatalf("unsigned left shift failed: %v", err)
 	}
-	if err.Error() != "integer overflow" {
-		t.Fatalf("unexpected overflow error: %v", err)
+	wrappedInt, ok := wrapped.(runtime.IntegerValue)
+	if !ok || wrappedInt.TypeSuffix != runtime.IntegerU8 || wrappedInt.BigInt().Cmp(big.NewInt(128)) != 0 {
+		t.Fatalf("unsigned left shift = %#v, want u8 128", wrapped)
 	}
 }
 
