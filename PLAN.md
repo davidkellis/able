@@ -60,9 +60,13 @@ optimization as the priorities. Work on the shared frontend as needed for
 the JVM. Other backends and interpreter parity are out of scope.
 Use able-stdlib 6e5bb57 with the kernel iteration protocol. See the
 [December integration record](v12/design/2026-12-graal-integration.md).
-The mq7 integration branch is gate-q7. Verify the JVM changes together.
-Review perf3 and stdlib-perf3 separately first. The compiler currently
-selects their cursor loop by stdlib package name. Keep ordinary nominal
+On gate-q7 all 790 JVM fixtures and 25 standalone stdlib smoke programs
+passed. Before promotion, run the remaining JVM unit and stdlib suites.
+Keep sudoku in the next comparison. Its two mq7/mq6 ratios were 1.047
+and 1.009. Profile repeated interface selection in adaptOpenInterface
+on iteration_more, preserving captured dictionaries and late specialization.
+Review perf3 and stdlib-perf3 separately. The proposed compiler change
+selects a cursor loop by stdlib package name. Keep ordinary nominal
 types on the shared lowering path and confirm mutation semantics before
 including those branches.
 

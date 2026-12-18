@@ -115,3 +115,80 @@ measured 2.211 s before and 2.206 s after, ratio 0.998 [0.966, 1.035].
 The original slowdown did not reproduce under those JVM options. Retain
 nbody in the next comparison because this interval still permits a small
 regression.
+
+## December 18 — mq7 JVM integration
+
+Able gate-q7 pairs with able-stdlib 6e5bb57. Commit 83170cd2 combined
+ccspeed2, jvmgaps7, perf4b and the existing harnessmem test change.
+The JVM compiler reuses receiver inference, skips completed implementation
+passes and emits struct classes in a stable order. Recursive methods and
+local functions now infer return types, shorthand methods bind self, and
+prebuilt arrays retain aliasing through polymorphic recursion. Console
+output formats floats directly into the byte buffer.
+
+Follow-ups through 65d9c587 cover unresolved type names and union lookup.
+An unresolved annotation such as `x: Duration := 1` now suggests checking
+imports. Factory inference identifies this failure by its Go error type.
+Interface lookup previously scanned all primitive carriers and sorted
+matching union targets every time. It now indexes only union carriers in
+class order and checks their methods at lookup time. New specializations
+therefore remain visible, and each compilation starts with an empty index.
+
+### JVM checks
+
+- 790/790 shared exec fixtures passed with zero skips. The targeted
+  interface, dictionary and dynamic value group passed all 76 root tests.
+  The focused union tests also passed, including late method registration,
+  ordering and compilation reset.
+- The console formatter matched the reference on 26,912 f32/f64 cases.
+  Six representative fixtures passed with both compiler memo verification
+  modes enabled before the union index change.
+- Eight canonical stdlib files ran 76 registered tests covering floats,
+  formatting, arrays, lazy sequences, maps and iteration. All passed.
+  Some other smoke files define main and register no framework tests.
+  A successful `able test` exit alone provides no coverage for those files.
+  With ABLEGRAAL set to the absolute compiler path and ABLE_STDLIB_ROOT
+  pointing at the checkout, run the standalone programs from
+  v12/interpreters/go under the bounded runner with
+  `ABLE_GRAAL_STDLIB_SMOKE=1 go test -count=1 ./pkg/graal -run '^TestGraalStdlibSmokePrograms$'`.
+  All 25 standalone programs passed. Each compiles in isolation with `-with-tests` and runs under
+  `java -Xverify:all`.
+
+### Compiler profile
+
+On the local host, CPU profiles of `ablegraal test` on the isolated
+iteration_more file showed 0.69 s before and 0.03 s after in
+implementationLayoutsWithCarrier. Total sampled CPU was 19.60 s before
+and 18.80 s after. Both runs passed the same 16 cases with identical
+output. These are single profiles. The larger remaining cost is
+adaptOpenInterface (5.27 s inclusive after the change). Profile repeated
+interface implementation selection and preserve captured dictionaries
+and late materialization when testing further changes.
+
+### Application comparison
+
+On asusrog, the mq6 and mq7 jars ran in randomized order for 21 pairs per
+workload on CPUs 12–15, using the same 3 GiB cgroup limit and GraalVM CE.
+Every invocation matched stdout. All seven mq7 jars built at 83170cd2
+were byte-identical when rebuilt after the diagnostics and union index
+changes. Ratios below compare median process wall times, including JVM
+startup. The warmed native Go comparison remains open.
+
+| Workload | mq7 / mq6 | Bootstrap 95% interval |
+| --- | ---: | ---: |
+| fib | 1.031 | 0.969–1.045 |
+| binarytrees | 1.014 | 0.991–1.030 |
+| sudoku | 1.047 | 1.004–1.065 |
+| nbody | 0.939 | 0.929–1.059 |
+| word_frequency | 1.003 | 0.988–1.029 |
+| k_nucleotide | 0.998 | 0.975–1.024 |
+| pidigits | 0.993 | 0.972–1.013 |
+| pidigits10 | 0.981 | 0.964–0.990 |
+
+The sudoku solver, validation, board search, parsing, formatting and main
+methods had identical disassemblies after normalizing constant-pool
+indices, generated symbol hashes and whitespace.
+A second 21-pair run measured 9.135 s for mq6 and 9.221 s for mq7,
+ratio 1.009 [0.952, 1.042]. The first run's 4.7% slowdown did not
+reproduce at that magnitude. Keep sudoku under observation. Both point
+estimates favor mq6, and the repeat still permits a small regression.
