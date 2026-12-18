@@ -1,10 +1,9 @@
-package exec_14_01_array_iterable_requires_impl_diag
+package exec_14_01_array_iterable_kernel_impl
 
 ## Semantics: Array's Iterable methods (iterator, reduce, ...) come from the
-## stdlib's `impl Iterable T for Array T` in able.collections.array. Without
-## that impl in the program, an array has no such member, whether its type is
-## inferred from a literal or written as `Array i32`. A for loop over an array
-## needs no import.
+## kernel's `impl Iterable T for Array T` (spec 6.12.0), so they need no
+## collections import, whether the array's type is inferred from a literal or
+## written as `Array i32`. A for loop over an array needs no import either.
 
 import able.core.iteration.{Iterable, Iterator}
 

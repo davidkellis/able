@@ -43,6 +43,28 @@ func moduleNominalTypeNames(module *ast.Module) map[string]struct{} {
 	return names
 }
 
+// moduleValueTypeNames lists the struct and union names a module declares:
+// the nominal types its values can have.
+func moduleValueTypeNames(module *ast.Module) map[string]struct{} {
+	names := make(map[string]struct{})
+	if module == nil {
+		return names
+	}
+	for _, stmt := range module.Body {
+		switch def := stmt.(type) {
+		case *ast.StructDefinition:
+			if def != nil && def.ID != nil {
+				names[def.ID.Name] = struct{}{}
+			}
+		case *ast.UnionDefinition:
+			if def != nil && def.ID != nil {
+				names[def.ID.Name] = struct{}{}
+			}
+		}
+	}
+	return names
+}
+
 // homeMethodSets returns every loaded method set declared by the package that
 // defines its target type. These are visible without any import.
 func (pc *ProgramChecker) homeMethodSets(currentPackage string) []MethodSetSpec {
@@ -104,10 +126,15 @@ func excludeShadowedMethodSets(specs []MethodSetSpec, currentPackage string, loc
 }
 
 // excludeShadowedImplementations drops imported implementations for a type
-// named like one the module declares: there the name means the module's own
-// type, which those implementations do not cover (a local `struct
-// MapAdapter T` is not the stdlib's MapAdapter, whatever it implements).
-func excludeShadowedImplementations(specs []ImplementationSpec, currentPackage string, localTypes map[string]struct{}) []ImplementationSpec {
+// named like a struct or union the module declares: there the name means the
+// module's own type, which those implementations do not cover (a local
+// `struct MapAdapter T` is not the stdlib's MapAdapter, whatever it
+// implements). A local interface does not shadow them: no value has an
+// interface's name as its nominal type, so a value named like an imported
+// struct still is that struct (the stdlib's `interface Range` beside the
+// kernel's `struct Range`, whose impls the kernel declares).
+func excludeShadowedImplementations(specs []ImplementationSpec, currentPackage string, module *ast.Module) []ImplementationSpec {
+	localTypes := moduleValueTypeNames(module)
 	if len(localTypes) == 0 {
 		return specs
 	}

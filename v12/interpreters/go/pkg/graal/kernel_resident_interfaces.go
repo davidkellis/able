@@ -101,5 +101,23 @@ func linkKernelResidentInterfaces(scope *pkgScope, units map[string]*pkgScope) e
 			continue // an imported binding of the same name takes precedence
 		}
 	}
+	for _, name := range kernelScopeTypes {
+		if declared[name] || scope.types.structTemplates[name] != nil || scope.types.aliases[name] != nil {
+			continue
+		}
+		if err := exportOne(scope, kernel, name, name); err != nil {
+			continue
+		}
+	}
 	return nil
+}
+
+// kernelScopeTypes are the kernel's iteration types, in scope in every
+// package as the interfaces are (spec 6.12.0).
+var kernelScopeTypes = []string{
+	"IteratorEnd", "Indexed", "Pair", "Partition", "MapEntry", "ArrayIterator",
+	"I32RangeIterator", "MapAdapter", "FilterAdapter", "FilterMapAdapter",
+	"TakeAdapter", "DropAdapter", "TakeWhileAdapter", "DropWhileAdapter",
+	"ZipAdapter", "EnumerateAdapter", "ChainAdapter", "StepByAdapter",
+	"ScanAdapter", "InspectAdapter",
 }

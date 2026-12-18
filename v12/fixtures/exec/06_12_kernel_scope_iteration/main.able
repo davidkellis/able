@@ -1,0 +1,51 @@
+package main
+
+## No imports: the iteration protocol is in scope from the kernel (spec 6.12.0).
+
+fn show(items: Iterable i32) -> void {
+  items.each { x => print(`each ${x}`) }
+}
+
+fn total(items: Iterable i32) -> i32 { items.sum() }
+
+fn doubled(items: Iterable i32) -> Array i32 {
+  items.iterator().map { x => x * 2 }.to_array()
+}
+
+struct Countdown { from: i32 }
+
+impl Iterable i32 for Countdown {
+  fn iterator(self: Self) -> (Iterator i32) {
+    start := self.from
+    Iterator i32 { gen =>
+      n := start
+      while n > 0 {
+        gen.yield(n)
+        n = n - 1
+      }
+    }
+  }
+}
+
+fn main() {
+  xs := [1, 2, 3]
+  show(xs)
+  print(total(xs))
+  print(doubled(xs))
+  print(xs.lazy().filter { x => x > 1 }.map { x => `v${x}` }.to_array())
+  print(total(1..4))
+  print(Countdown { from: 3 }.to_array())
+  for pair in xs.iterator().zip(["a", "b"]) { print(`${pair.first}${pair.second}`) }
+  for item in xs.iterator().enumerate() { print(`${item.index}:${item.value}`) }
+  parts := xs.partition { x => x % 2 == 1 }
+  print(parts.matching)
+  print(parts.rest)
+  it: Iterator i32 := xs.iterator()
+  it.next()
+  it.next()
+  it.next()
+  it.next() match {
+    case IteratorEnd {} => print("end"),
+    case x: i32 => print(x)
+  }
+}

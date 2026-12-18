@@ -1,0 +1,399 @@
+## The iterators behind the lazy adapters on `Iterator`. Each is a plain
+## struct whose `next` pulls from its source on demand, so an element costs a
+## few calls rather than a generator hand-off. Use them through `Iterator`;
+## their fields are not part of the API. Each closes its source when the
+## source runs out and when it is closed itself.
+
+## Returned by `Iterator.map`.
+struct MapAdapter T U { source: Iterator T, f: T -> U }
+
+impl Iterator U for MapAdapter T U {
+  fn next(self: Self) -> U | IteratorEnd {
+    self.source.next() match {
+      case IteratorEnd {} => {
+        self.source.close()
+        IteratorEnd {}
+      },
+      case value: T => {
+        f := self.f
+        f(value)
+      }
+    }
+  }
+
+  fn each_remaining(self: Self, visit: U -> void) -> void {
+    f := self.f
+    self.source.each_remaining(fn(value: T) -> void { visit(f(value)) })
+  }
+
+  fn close(self: Self) -> void { self.source.close() }
+}
+
+## Returned by `Iterator.filter`.
+struct FilterAdapter T { source: Iterator T, predicate: T -> bool }
+
+impl Iterator T for FilterAdapter T {
+  fn next(self: Self) -> T | IteratorEnd {
+    keep := self.predicate
+    loop {
+      self.source.next() match {
+        case IteratorEnd {} => {
+          self.source.close()
+          return IteratorEnd {}
+        },
+        case value: T => { if keep(value) { return value } }
+      }
+    }
+  }
+
+  fn each_remaining(self: Self, visit: T -> void) -> void {
+    keep := self.predicate
+    self.source.each_remaining(fn(value: T) -> void {
+      if keep(value) { visit(value) }
+    })
+  }
+
+  fn close(self: Self) -> void { self.source.close() }
+}
+
+## Returned by `Iterator.filter_map`.
+struct FilterMapAdapter T U { source: Iterator T, f: T -> ?U }
+
+impl Iterator U for FilterMapAdapter T U {
+  fn next(self: Self) -> U | IteratorEnd {
+    f := self.f
+    loop {
+      self.source.next() match {
+        case IteratorEnd {} => {
+          self.source.close()
+          return IteratorEnd {}
+        },
+        case value: T => {
+          f(value) match {
+            case nil => {},
+            case mapped: U => { return mapped }
+          }
+        }
+      }
+    }
+  }
+
+  fn each_remaining(self: Self, visit: U -> void) -> void {
+    f := self.f
+    self.source.each_remaining(fn(value: T) -> void {
+      f(value) match {
+        case nil => {},
+        case mapped: U => { visit(mapped) }
+      }
+    })
+  }
+
+  fn close(self: Self) -> void { self.source.close() }
+}
+
+## Returned by `Iterator.take`.
+struct TakeAdapter T { source: Iterator T, remaining: i32 }
+
+impl Iterator T for TakeAdapter T {
+  fn next(self: Self) -> T | IteratorEnd {
+    if self.remaining <= 0 { return IteratorEnd {} }
+    self.source.next() match {
+      case IteratorEnd {} => {
+        self.remaining = 0
+        self.source.close()
+        IteratorEnd {}
+      },
+      case value: T => {
+        self.remaining = self.remaining - 1
+        if self.remaining == 0 { self.source.close() }
+        value
+      }
+    }
+  }
+
+  fn close(self: Self) -> void { self.source.close() }
+}
+
+## Returned by `Iterator.drop`.
+struct DropAdapter T { source: Iterator T, pending: i32 }
+
+impl Iterator T for DropAdapter T {
+  fn next(self: Self) -> T | IteratorEnd {
+    loop {
+      self.source.next() match {
+        case IteratorEnd {} => {
+          self.source.close()
+          return IteratorEnd {}
+        },
+        case value: T => {
+          if self.pending <= 0 { return value }
+          self.pending = self.pending - 1
+        }
+      }
+    }
+  }
+
+  fn close(self: Self) -> void { self.source.close() }
+}
+
+## Returned by `Iterator.take_while`.
+struct TakeWhileAdapter T { source: Iterator T, predicate: T -> bool, done: bool }
+
+impl Iterator T for TakeWhileAdapter T {
+  fn next(self: Self) -> T | IteratorEnd {
+    if self.done { return IteratorEnd {} }
+    keep := self.predicate
+    self.source.next() match {
+      case IteratorEnd {} => {
+        self.done = true
+        self.source.close()
+        IteratorEnd {}
+      },
+      case value: T => {
+        if keep(value) { return value }
+        self.done = true
+        self.source.close()
+        IteratorEnd {}
+      }
+    }
+  }
+
+  fn close(self: Self) -> void { self.source.close() }
+}
+
+## Returned by `Iterator.drop_while`.
+struct DropWhileAdapter T { source: Iterator T, predicate: T -> bool, dropping: bool }
+
+impl Iterator T for DropWhileAdapter T {
+  fn next(self: Self) -> T | IteratorEnd {
+    skip := self.predicate
+    loop {
+      self.source.next() match {
+        case IteratorEnd {} => {
+          self.source.close()
+          return IteratorEnd {}
+        },
+        case value: T => {
+          if !self.dropping { return value }
+          if !skip(value) {
+            self.dropping = false
+            return value
+          }
+        }
+      }
+    }
+  }
+
+  fn close(self: Self) -> void { self.source.close() }
+}
+
+## Returned by `Iterator.zip`.
+struct ZipAdapter T U { left: Iterator T, right: Iterator U, done: bool }
+
+impl Iterator (Pair T U) for ZipAdapter T U {
+  fn next(self: Self) -> (Pair T U) | IteratorEnd {
+    if self.done { return IteratorEnd {} }
+    self.left.next() match {
+      case IteratorEnd {} => {
+        self.close()
+        IteratorEnd {}
+      },
+      case a: T => {
+        self.right.next() match {
+          case IteratorEnd {} => {
+            self.close()
+            IteratorEnd {}
+          },
+          case b: U => Pair { first: a, second: b }
+        }
+      }
+    }
+  }
+
+  fn close(self: Self) -> void {
+    self.done = true
+    self.left.close()
+    self.right.close()
+  }
+}
+
+## Returned by `Iterator.enumerate`.
+struct EnumerateAdapter T { source: Iterator T, index: i32 }
+
+impl Iterator (Indexed T) for EnumerateAdapter T {
+  fn next(self: Self) -> (Indexed T) | IteratorEnd {
+    self.source.next() match {
+      case IteratorEnd {} => {
+        self.source.close()
+        IteratorEnd {}
+      },
+      case value: T => {
+        index := self.index
+        self.index = index + 1
+        Indexed { index: index, value: value }
+      }
+    }
+  }
+
+  fn close(self: Self) -> void { self.source.close() }
+}
+
+## Returned by `Iterator.chain`.
+struct ChainAdapter T { first: Iterator T, second: Iterator T, on_second: bool, done: bool }
+
+impl Iterator T for ChainAdapter T {
+  fn next(self: Self) -> T | IteratorEnd {
+    if !self.on_second {
+      self.first.next() match {
+        case IteratorEnd {} => {
+          self.first.close()
+          self.on_second = true
+        },
+        case value: T => { return value }
+      }
+    }
+    if self.done { return IteratorEnd {} }
+    self.second.next() match {
+      case IteratorEnd {} => {
+        self.done = true
+        self.second.close()
+        IteratorEnd {}
+      },
+      case value: T => value
+    }
+  }
+
+  fn close(self: Self) -> void {
+    self.on_second = true
+    self.done = true
+    self.first.close()
+    self.second.close()
+  }
+}
+
+## Returned by `Iterator.step_by`.
+struct StepByAdapter T { source: Iterator T, step: i32, started: bool }
+
+impl Iterator T for StepByAdapter T {
+  fn next(self: Self) -> T | IteratorEnd {
+    skip := if self.started { self.step - 1 } else { 0 }
+    self.started = true
+    loop {
+      self.source.next() match {
+        case IteratorEnd {} => {
+          self.source.close()
+          return IteratorEnd {}
+        },
+        case value: T => {
+          if skip == 0 { return value }
+          skip = skip - 1
+        }
+      }
+    }
+  }
+
+  fn close(self: Self) -> void { self.source.close() }
+}
+
+## Returned by `Iterator.scan`.
+struct ScanAdapter T B { source: Iterator T, acc: B, f: (B, T) -> B }
+
+impl Iterator B for ScanAdapter T B {
+  fn next(self: Self) -> B | IteratorEnd {
+    self.source.next() match {
+      case IteratorEnd {} => {
+        self.source.close()
+        IteratorEnd {}
+      },
+      case value: T => {
+        f := self.f
+        acc := f(self.acc, value)
+        self.acc = acc
+        acc
+      }
+    }
+  }
+
+  fn close(self: Self) -> void { self.source.close() }
+}
+
+## Returned by `Iterator.inspect`.
+struct InspectAdapter T { source: Iterator T, visit: T -> void }
+
+impl Iterator T for InspectAdapter T {
+  fn next(self: Self) -> T | IteratorEnd {
+    self.source.next() match {
+      case IteratorEnd {} => {
+        self.source.close()
+        IteratorEnd {}
+      },
+      case value: T => {
+        visit := self.visit
+        visit(value)
+        value
+      }
+    }
+  }
+
+  fn each_remaining(self: Self, visit: T -> void) -> void {
+    seen := self.visit
+    self.source.each_remaining(fn(value: T) -> void {
+      seen(value)
+      visit(value)
+    })
+  }
+
+  fn close(self: Self) -> void { self.source.close() }
+}
+
+## The iterator of an `i32` range (`a..b`, `a...b`); counts down when the end
+## is below the start.
+struct I32RangeIterator { current: i32, limit: i32, step: i32, inclusive: bool, done: bool }
+
+impl Iterator i32 for I32RangeIterator {
+  fn next(self: Self) -> i32 | IteratorEnd {
+    if self.done { return IteratorEnd {} }
+    current := self.current
+    past := if self.step > 0 {
+      if self.inclusive { current > self.limit } else { current >= self.limit }
+    } else {
+      if self.inclusive { current < self.limit } else { current <= self.limit }
+    }
+    if past {
+      self.done = true
+      return IteratorEnd {}
+    }
+    if current == self.limit {
+      self.done = true
+    } else {
+      self.current = current + self.step
+    }
+    current
+  }
+
+  fn each_remaining(self: Self, visit: i32 -> void) -> void {
+    if self.done { return }
+    current := self.current
+    limit := self.limit
+    step := self.step
+    do {
+      if step > 0 {
+        while current < limit {
+          value := current
+          current = value + step
+          visit(value)
+        }
+      } else {
+        while current > limit {
+          value := current
+          current = value + step
+          visit(value)
+        }
+      }
+      self.done = true
+      if self.inclusive && current == limit { visit(limit) }
+    } ensure {
+      self.current = current
+    }
+  }
+}
