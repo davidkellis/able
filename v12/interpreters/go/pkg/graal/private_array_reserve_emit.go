@@ -11,7 +11,7 @@ func (g *gen) enterPrivateArrayReserve(loop *ast.WhileLoop) func() {
 		return func() {}
 	}
 	plan := g.arrayReserves.loops[loop]
-	if plan == nil || plan.owner != g.fn {
+	if plan == nil || plan.owner != g.fn || openArrayClass(plan.array.typ.class) {
 		return func() {}
 	}
 	candidate, valid := g.phaseKernelPush(plan.array.typ, plan.member, plan.call)

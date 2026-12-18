@@ -66,6 +66,10 @@ func analyzeFrameLayoutWithEnvAndMethodSet(i *Interpreter, def *ast.FunctionDefi
 	if mutableImplicitParameter(def) {
 		return nil
 	}
+	// A `fn #` method that names self keeps it in the call environment.
+	if shorthandMethodUsesSelf(def) {
+		return nil
+	}
 	if len(bytecodeLexicalMemberNames(def, env, i.runtimeInferenceFactsSnapshot())) != 0 {
 		return nil
 	}

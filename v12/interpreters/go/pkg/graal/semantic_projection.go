@@ -150,6 +150,11 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 			a.locals = append([]vinfo(nil), entry...)
 			a.label(next)
 		}
+		if openArrayTarget(target) {
+			if err := context.emitOpenArrayAttempt(target, want, at, finish, entry); err != nil {
+				return nil, err
+			}
+		}
 	}
 	// Expected union/interface/handle alternatives have priority over an
 	// implicit value view. Retry after one observation, preserving inner tasks.

@@ -76,10 +76,15 @@ type Checker struct {
 	builtinImplementations []ImplementationSpec
 	pendingDiagnostics     []Diagnostic
 	duplicateFunctions     map[*ast.FunctionDefinition]struct{}
-	// module_return_inference.go: package-level functions whose omitted
-	// return type was inferred, the body results a speculative check
-	// records, and whether the module is the program's entry package.
+	// module_return_inference.go: functions and methods whose omitted
+	// return type was inferred, the block owning each inferred method, the
+	// body results a speculative check records, and whether the module is
+	// the program's entry package.
 	inferredReturns map[*ast.FunctionDefinition]struct{}
+	methodOwners    map[*ast.FunctionDefinition]ast.Statement
+	// implicitMembers holds the member access each `#name` stands for
+	// (implicit_members.go).
+	implicitMembers map[*ast.ImplicitMemberExpression]*ast.MemberAccessExpression
 	bodyResults     map[*ast.FunctionDefinition]Type
 	entryModule     bool
 }
@@ -149,6 +154,7 @@ func New() *Checker {
 		rescueDepth:        0,
 		genericLiterals:    newGenericLiteralRegistry(),
 		entryModule:        true,
+		implicitMembers:    map[*ast.ImplicitMemberExpression]*ast.MemberAccessExpression{},
 	}
 	c.initBuiltinInterfaces()
 	return c
@@ -240,6 +246,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.duplicateFunctions = nil
 	c.functionDecls = nil
 	c.inferredReturns = nil
+	c.methodOwners = nil
 	c.bodyResults = nil
 	declDiags := c.collectDeclarations(module)
 	var diagnostics []Diagnostic

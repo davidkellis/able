@@ -155,6 +155,9 @@ func (vm *bytecodeVM) tryInlineSlotlessResolvedCallFromStack(fn *runtime.Functio
 		}
 		vm.interp.rememberPatternBindingTypes(ast.TypedP(param.Name, param.ParamType), callEnv)
 	}
+	if decl.IsMethodShorthand && implicitReceiver != nil {
+		bindShorthandSelf(callEnv, decl, vm.materializePrimitiveValue(bytecodeMaterializationCandidateStatic, bytecodeMaterializationReasonStaticCall, implicitReceiver))
+	}
 	if hasImplicit {
 		state := vm.interp.stateFromEnv(callEnv)
 		state.pushImplicitReceiverForCall(vm.materializePrimitiveValue(bytecodeMaterializationCandidateStatic, bytecodeMaterializationReasonStaticCall, implicitReceiver), callEnv, decl)

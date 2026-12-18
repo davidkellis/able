@@ -1,0 +1,38 @@
+package exec_07_06_shorthand_method_self
+
+## Spec 7.6.2: `fn #name(p)` means `fn name(self: Self, p)`, so self names
+## the receiver in its body, also from a nested lambda and a local function.
+
+struct Counter { value: i32 }
+
+methods Counter {
+  fn #bump(by: i32) -> void { self.value = self.value + by }
+  fn #twice() -> i32 { self.value * 2 }
+  fn #me() -> Counter { self }
+  fn #sum(a: i32, b: i32) -> i32 {
+    total := self.value
+    add := { x: i32 => total = total + x + self.value }
+    add(a)
+    add(b)
+    total
+  }
+  fn #scaled(n: i32) -> i32 {
+    fn times(k: i32) -> i32 { self.value * k }
+    times(n) + #value
+  }
+  fn #even(n: i32) { if n == 0 { true } else { self.odd(n - 1) } }
+  fn #odd(n: i32) { if n == 0 { false } else { #even(n - 1) } }
+}
+
+fn main() {
+  c := Counter { value: 5 }
+  c.bump(2)
+  print(c.value)
+  print(c.twice())
+  c.me().bump(1)
+  print(c.value)
+  print(c.sum(1, 2))
+  print(c.scaled(3))
+  print(c.even(6))
+  print(c.odd(6))
+}

@@ -108,6 +108,19 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 		}
 	}
 
+	// `#member` reads the first parameter, or a `fn #` method's receiver,
+	// which the method-body check binds as self (spec 7.6.2).
+	var receiver Type
+	if def.IsMethodShorthand {
+		receiver, _ = bodyEnv.Lookup("self")
+	} else if len(def.Params) > 0 && len(fnType.Params) > 0 {
+		receiver = fnType.Params[0]
+		if receiver == nil && def.Params[0] != nil && def.Params[0].ParamType != nil {
+			receiver = c.resolveTypeReference(def.Params[0].ParamType)
+		}
+	}
+	bindImplicitReceiver(bodyEnv, receiver)
+
 	expectedReturn := fnType.Return
 	if def.ReturnType == nil && env != nil && env == c.moduleEnv && isEntryMain(def) {
 		// An omitted main return type means void (§15.2), not an inferred one.
@@ -142,7 +155,9 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 			if c.bodyResults != nil {
 				c.bodyResults[def] = result
 			}
-			if _, collected := c.functionDecls[def]; !collected && env != nil && def.ID != nil && fnType.Definition == def && exactTypeEquivalent(result, result) {
+			_, collected := c.functionDecls[def]
+			_, inferred := c.inferredReturns[def]
+			if !collected && !inferred && env != nil && def.ID != nil && fnType.Definition == def && exactTypeEquivalent(result, result) {
 				fnType.Return = result
 				env.Assign(def.ID.Name, fnType)
 			}
@@ -338,6 +353,12 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 			})
 		}
 	}
+
+	var receiver Type
+	if len(paramTypes) > 0 {
+		receiver = paramTypes[0]
+	}
+	bindImplicitReceiver(lambdaEnv, receiver)
 
 	var (
 		expectedReturn Type = UnknownType{}

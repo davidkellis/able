@@ -1,0 +1,13 @@
+package exec_07_21_recursive_cycle_local_void
+
+## Spec 7.1.1: local functions whose every path recurses into their cycle
+## have return type void. a and b never return: the call ends in the
+## stack-overflow abort (7.4).
+
+fn main() {
+  fn a(n: i32) { b(n + 1) }
+  fn b(n: i32) { a(n + 1) }
+  print("start")
+  a(0)
+  print("unreachable")
+}

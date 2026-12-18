@@ -1,0 +1,25 @@
+package exec_07_21_recursive_cycle_member_uncalled_diag
+
+## Typechecker (spec 7.1.1): a recursive cycle of methods or local functions
+## with omitted return types that nothing outside it calls needs one declared
+## return type; results that grow without bound need one too.
+
+struct Walker { step: i32 }
+
+methods Walker {
+  fn there(self: Self, n: i32) { if n == 0 { self.step } else { self.back(n - 1) } }
+  fn back(self: Self, n: i32) { self.there(n - 1) }
+  ## Declaring one return type is enough.
+  fn up(self: Self, n: i32) -> i32 { if n == 0 { 1 } else { self.down(n - 1) } }
+  fn down(self: Self, n: i32) { self.up(n - 1) }
+  ## Not recursive: len calls Array's len, not itself.
+  fn len(self: Self) { [self.step].len() }
+}
+
+fn main() {
+  fn a(n: i32) { if n == 0 { 1 } else { b(n - 1) } }
+  fn b(n: i32) { a(n - 1) }
+  fn countdown(n: i32) { if n == 0 { "done" } else { countdown(n - 1) } }
+  fn nest(n: i32) { if n == 0 { 0 } else { [nest(n - 1)] } }
+  print(nest(2))
+}

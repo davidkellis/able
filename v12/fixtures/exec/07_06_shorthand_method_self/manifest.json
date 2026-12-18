@@ -1,0 +1,7 @@
+{
+  "description": "fn #name(p) means fn name(self: Self, p): self names the receiver in its body, from a nested lambda and a local function too, and a cycle through self and # infers bool",
+  "expect": {
+    "stdout": ["7", "14", "8", "27", "32", "true", "false"],
+    "exit": 0
+  }
+}

@@ -190,6 +190,12 @@ func emitArrayClass(className string, elem valType) ([]byte, error) {
 		}
 		image.methods = append(image.methods, factory)
 	}
+	if openArrayClass(className) {
+		image.fields = append(image.fields, fieldInfo{access: 0x0001, name: "view", desc: "Ljava/lang/Object;"})
+		if image.methods, err = wrapOpenArrayMethods(pool, className, image.methods, openArraysNeeded); err != nil {
+			return nil, err
+		}
+	}
 	return image.bytes(), nil
 }
 

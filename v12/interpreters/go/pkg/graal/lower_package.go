@@ -586,6 +586,7 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	structMethodSeen = map[string]unionMethodSpec{}
 	lambdaInfos = nil
 	lambdaClasses = nil
+	openArraysNeeded = false
 	resetLargeStrings()
 	lambdaSerial = 0
 	splitSerial = 0
@@ -861,6 +862,9 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	classes[graphemesClass+".class"] = graphemesBody
+	if err := context.appendOpenArraysClass(arrays); err != nil {
+		return nil, err
+	}
 	for _, union := range allUnions {
 		body, err := emitUnionClass(union)
 		if err != nil {

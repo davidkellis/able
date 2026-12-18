@@ -1,0 +1,80 @@
+package exec_07_04_polymorphic_recursion_prebuilt
+
+import able.text.string
+
+## Semantics (spec 7.1, 7.4): a polymorphically recursive function walks a
+## value the program built in full beforehand, three and four levels deep
+## (`Nested (Array (Array i32))`), passing itself callbacks over its grown
+## type at each level. Arrays are shared references, so a callback that
+## changes its level's array changes the array the program built.
+
+struct Nested T { value: T, inner: ?Nested (Array T) }
+
+fn depth<T>(n: Nested T) -> i32 {
+  n.inner match {
+    case nil => 1,
+    case inner => 1 + depth(inner)
+  }
+}
+
+## Each inner level's callback counts that level's array.
+fn sizes<T>(n: Nested T, size: (T) -> i32) -> i32 {
+  here := size(n.value)
+  n.inner match {
+    case nil => here,
+    case inner => here + sizes(inner, fn(xs: Array T) -> i32 { xs.len() })
+  }
+}
+
+## Each inner level's callback sums the previous callback over its array.
+fn weigh<T>(n: Nested T, size: (T) -> i32) -> i32 {
+  here := size(n.value)
+  n.inner match {
+    case nil => here,
+    case inner => here + weigh(inner, fn(xs: Array T) -> i32 {
+      s := 0
+      for v in xs { s = s + size(v) }
+      s
+    })
+  }
+}
+
+## Each inner level's callback clears its array when it is long, else
+## writes its last element over its first and pushes the first again.
+fn reshape<T>(n: Nested T, change: (T) -> void) -> void {
+  change(n.value)
+  n.inner match {
+    case nil => {},
+    case inner => reshape(inner, fn(xs: Array T) -> void {
+      if xs.len() > 2 { xs.clear() } else {
+        xs[0] = xs[xs.len() - 1]!!
+        xs.push(xs[0]!!)
+      }
+    })
+  }
+}
+
+fn main() -> void {
+  bottom := Nested (Array (Array i32)) { value: [[1, 2], [3]], inner: nil }
+  mid := Nested (Array i32) { value: [4, 5, 6], inner: bottom }
+  top := Nested i32 { value: 7, inner: mid }
+  print(depth(top))
+  print(sizes(top, fn(x: i32) -> i32 { x }))
+  print(sizes(mid, fn(xs: Array i32) -> i32 { xs.len() * 100 }))
+  print(weigh(top, fn(x: i32) -> i32 { x }))
+  l4 := Nested (Array (Array (Array String))) { value: [[["a", "bb"]], [["ccc"]]], inner: nil }
+  l3 := Nested (Array (Array String)) { value: [["dddd"], ["e", "f"]], inner: l4 }
+  l2 := Nested (Array String) { value: ["gg", "h"], inner: l3 }
+  l1 := Nested String { value: "iiiii", inner: l2 }
+  print(weigh(l1, fn(s: String) -> i32 { s.len_bytes() as i32 }))
+  print(sizes(l1, fn(s: String) -> i32 { 1 }))
+  w3 := Nested (Array (Array (Array i32))) { value: [[[1]], [[2]], [[3]]], inner: nil }
+  w2 := Nested (Array (Array i32)) { value: [[4], [5, 6]], inner: w3 }
+  w1 := Nested (Array i32) { value: [7, 8], inner: w2 }
+  reshape(Nested i32 { value: 9, inner: w1 }, fn(x: i32) -> void {})
+  print(`${w1.value}`)
+  print(`${w2.value}`)
+  print(w3.value.len())
+  w2.value[0]!!.push(0)
+  print(`${w2.value}`)
+}

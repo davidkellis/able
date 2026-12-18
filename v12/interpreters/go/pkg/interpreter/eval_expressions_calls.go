@@ -481,6 +481,9 @@ func (i *Interpreter) invokeFunctionWithImplementations(fn *runtime.FunctionValu
 				i.rememberPatternBindingTypes(ast.TypedP(param.Name, param.ParamType), localEnv)
 			}
 		}
+		if slotLayout == nil && decl.IsMethodShorthand {
+			bindShorthandSelf(localEnv, decl, implicitReceiver)
+		}
 		localEnv = i.asyncCallableEnv(localEnv, env)
 		if slotLayoutUsesImplicitReceiver(slotLayout, hasImplicit) {
 			state := i.stateFromEnv(localEnv)

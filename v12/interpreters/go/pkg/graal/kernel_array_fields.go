@@ -25,7 +25,14 @@ func (g *gen) emitArrayMetadataField(expr *ast.MemberAccessExpression, obj valTy
 	if err != nil {
 		return valType{}, err
 	}
-	if arrayMetadataFieldName(expr) == "length" {
+	if openArrayClass(obj.class) {
+		method := "capacity"
+		if arrayMetadataFieldName(expr) == "length" {
+			method = "size"
+		}
+		g.a.invoke(0xb6, obj.class, method, "()J", true)
+		g.a.l2i()
+	} else if arrayMetadataFieldName(expr) == "length" {
 		g.a.getfield(obj.class, "size", "I")
 	} else {
 		if obj.elem == nil {

@@ -17,17 +17,22 @@ func (g *gen) emitNativeArrayRead(array valType, at ast.Node, propagate bool) (v
 	g.a.lload(index)
 	g.a.aload(ref)
 	g.a.checkcast(array.class)
-	g.a.getfield(array.class, "size", "I")
+	g.emitArrayCount(array.class)
 	g.a.i2l()
 	g.a.lcmp()
 	g.a.ifBranch(0x9c, bad)
 	layout := layoutArray(array.class, *array.elem)
 	g.a.aload(ref)
 	g.a.checkcast(array.class)
-	g.a.getfield(array.class, "data", layout.dataDesc)
-	g.a.lload(index)
-	g.a.l2i()
-	layout.loadElem(g.a)
+	if openArrayClass(array.class) {
+		g.a.lload(index)
+		g.a.invoke(0xb6, array.class, "read_slot", "(J)"+array.elem.descriptor(), true)
+	} else {
+		g.a.getfield(array.class, "data", layout.dataDesc)
+		g.a.lload(index)
+		g.a.l2i()
+		layout.loadElem(g.a)
+	}
 	resultType := *array.elem
 	if !propagate {
 		resultType = outcomeType(kindResult, *array.elem)
@@ -48,7 +53,7 @@ func (g *gen) emitNativeArrayRead(array valType, at ast.Node, propagate bool) (v
 	g.a.dup()
 	g.a.aload(ref)
 	g.a.checkcast(array.class)
-	g.a.getfield(array.class, "size", "I")
+	g.emitArrayCount(array.class)
 	g.a.i2l()
 	g.a.putfield(indexErrorClass, "length", "J")
 	if !propagate {

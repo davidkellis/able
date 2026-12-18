@@ -18,18 +18,36 @@ func (c *Checker) checkMethodBodies(env *Environment, defs []*ast.FunctionDefini
 		if !ok {
 			continue
 		}
-		if def.IsMethodShorthand && len(sig.Params) == len(def.Params)+1 {
-			// `fn #name(...)` declares no self parameter; its receiver is
-			// reached through `#member`.
-			sig.Params = sig.Params[1:]
+		if _, inferred := c.inferredReturns[def]; inferred {
+			// The body is checked as written; callers see the inferred type.
+			sig.Return = UnknownType{}
 		}
+		bodyEnv := env.Extend()
+		sig = bindShorthandSelf(bodyEnv, def, sig)
 		mark := len(c.pendingLocals)
 		c.pushFunctionGenericContext(def)
-		diags = append(diags, c.checkFunctionBodyWithSignature(nil, env.Extend(), def, sig)...)
+		diags = append(diags, c.checkFunctionBodyWithSignature(nil, bodyEnv, def, sig)...)
 		c.popFunctionGenericContext()
 		diags = append(diags, c.undeterminedLocalDiagnostics(mark)...)
 	}
 	return diags
+}
+
+// bindShorthandSelf binds self for a `fn #name(...)` method, which means
+// `fn name(self: Self, ...)` (spec 7.6.2), and returns the signature of the
+// parameters it declares.
+func bindShorthandSelf(bodyEnv *Environment, def *ast.FunctionDefinition, sig FunctionType) FunctionType {
+	if !def.IsMethodShorthand || len(sig.Params) != len(def.Params)+1 {
+		return sig
+	}
+	receiver := sig.Params[0]
+	if receiver == nil {
+		receiver = UnknownType{}
+	}
+	bodyEnv.Define("self", receiver)
+	bodyEnv.declareBindingType("self", receiver)
+	sig.Params = sig.Params[1:]
+	return sig
 }
 
 func implementationMethodSignature(spec *ImplementationSpec) func(*ast.FunctionDefinition) (FunctionType, bool) {

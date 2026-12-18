@@ -1,0 +1,16 @@
+package exec_07_04_local_recursion_overflow
+
+## Spec 7.4 (stack exhaustion): a nested local function that recurses without
+## end aborts with the stack-overflow diagnostic and exit status 1; it does
+## not run forever. ensure blocks do not run.
+
+fn run() -> void {
+  fn spin(n: i32) -> void { spin(n + 1) }
+  print("start")
+  do { spin(0) } ensure { print("ensure") }
+  print("unreachable")
+}
+
+fn main() {
+  run()
+}

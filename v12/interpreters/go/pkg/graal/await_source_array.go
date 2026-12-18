@@ -25,7 +25,7 @@ func (g *gen) emitSourceAwaitArray(expr *ast.AwaitExpression, plan sourceAwaitAr
 	}
 	array := g.storeAwaitObject(collection.class)
 	g.a.aload(array)
-	g.a.getfield(collection.class, "size", "I")
+	g.emitArrayCount(collection.class)
 	length := g.totalSlots
 	g.totalSlots++
 	g.a.growLocals(g.totalSlots)

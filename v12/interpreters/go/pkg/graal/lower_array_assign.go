@@ -206,6 +206,7 @@ func (g *gen) copyArrayTail(src, rest binding, prefix int, at ast.Node) error {
 	g.a.isub()
 	g.a.istore(g.scratchInt)
 	g.load(src.slot, src.typ)
+	g.emitOpenArraySnapshot(src.typ.class)
 	g.a.getfield(src.typ.class, "data", layout.dataDesc)
 	g.a.iconst(prefix)
 	g.a.newObject(src.typ.class)

@@ -1,0 +1,7 @@
+{
+  "description": "methods with omitted return types that call one another through self, #, another receiver or the type name are inferred together: bool, i64, String from another member's base case, i32 | String, ?T, a generic method, and an impl method",
+  "expect": {
+    "stdout": ["true", "true", "3628800", "ping 99", "i32 0", "String b", "10", "6", "8", "true", "y", "bot home", "bot home"],
+    "exit": 0
+  }
+}
