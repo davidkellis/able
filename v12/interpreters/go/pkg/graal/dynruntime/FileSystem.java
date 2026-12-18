@@ -177,12 +177,45 @@ public final class FileSystem {
     }
     public static byte[] readBytes(String text) throws IOException {
         if (Thread.currentThread().isVirtual()) return BlockingIO.call(() -> readBytes(text));
-        return Files.readAllBytes(path(text));
+        return readAll(path(text));
     }
     public static String readText(String text) throws IOException {
         if (Thread.currentThread().isVirtual()) return BlockingIO.call(() -> readText(text));
-        return FileText.decode(Files.readAllBytes(path(text)));
+        return FileText.decode(readAll(path(text)));
     }
+    /**
+     * The whole file, read in 64 KiB steps. The JDK stages a heap read in a
+     * temporary direct buffer as large as the request, so one read of a large
+     * file copies through memory far beyond the caches (Files.readAllBytes
+     * reads 256 MiB at about a third of this speed). A file may grow or shrink
+     * while it is read, and /proc files report size 0: read until end of file.
+     */
+    static byte[] readAll(Path file) throws IOException {
+        try (FileChannel channel = FileChannel.open(file)) {
+            long size = channel.size();
+            if (size > Integer.MAX_VALUE - 8) throw new OutOfMemoryError("Required array size too large");
+            byte[] data = new byte[(int) size];
+            int count = 0;
+            for (;;) {
+                if (count == data.length) {
+                    // Full: grow only if a probe read finds more.
+                    byte[] probe = new byte[8192];
+                    int extra = channel.read(java.nio.ByteBuffer.wrap(probe));
+                    if (extra < 0) return data;
+                    if (data.length > Integer.MAX_VALUE - 8 - extra) throw new OutOfMemoryError("Required array size too large");
+                    data = java.util.Arrays.copyOf(data, (int) Math.min(Integer.MAX_VALUE - 8, Math.max(8192L + data.length, 2L * data.length)));
+                    System.arraycopy(probe, 0, data, count, extra);
+                    count += extra;
+                    continue;
+                }
+                int read = channel.read(java.nio.ByteBuffer.wrap(data, count, Math.min(READ_STEP, data.length - count)));
+                if (read < 0) break;
+                count += read;
+            }
+            return count == data.length ? data : java.util.Arrays.copyOf(data, count);
+        }
+    }
+    private static final int READ_STEP = 64 * 1024;
     public static String[] readLines(String text) throws IOException {
         if (Thread.currentThread().isVirtual()) return BlockingIO.call(() -> readLines(text));
         return FileText.readLines(path(text), Integer.MAX_VALUE);
