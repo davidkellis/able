@@ -55,6 +55,15 @@ Architecture and acceptance criteria:
 
 ## Current handoff
 
+2026-12-18 — Keep Able gate-q6 (17ad6ead) paired with able-stdlib
+6e5bb57. The iteration protocol now lives in the kernel. See the
+[December integration record](v12/design/2026-12-graal-integration.md).
+For mq7, verify harnessmem, ccspeed2, jvmgaps7 and perf4b together.
+Review perf3 and stdlib-perf3 separately first. The compiler currently
+selects their cursor loop by stdlib package name. Keep ordinary nominal
+types on the shared lowering path and confirm mutation semantics before
+including those branches.
+
 The December 4 correctness work aligns Graal with §4.6.2 and fixes typed
 dynamic declarations, nested union array literals, and bytecode overflow
 rescue. The first verification run exposed a nullable channel visitor in
@@ -736,75 +745,6 @@ Phases:
   Outside any callable `!` raises (both Go modes). Open: whether `!` inside a
   `spawn` block belongs to the task (§12); dynamic failure-time enforcement
   (§6.10).
-- Done 2026-12-10: `min % -1` is 0 on every backend (`//` and `/%` still
-  raise); diagnostics print types in source spelling; an annotated `Array T`
-  without `able.collections.array` gets "no member" like an array literal.
-- Done 2026-12-10 (stdlib b5d9dca): sorted collections on one B+tree
-  (TreeMap/TreeSet/PersistentSortedMap/PersistentSortedSet, O(log n),
-  navigation and range iterators; the old persistent set lost values), math,
-  time (Duration/Instant/SystemTime/DateTime), JSON writing, hashing and
-  encoding, RE2 regex escapes with linear find_all/replace/split, xoshiro
-  Random, channel `for` loops, string/char/number formatting and parsing.
-  Cost docs per operation; docs/collections.md holds the sorted table.
-- Done 2026-12-10 (able b7fdb82c, stdlib 2acd203): JVM language gaps
-  (stack-overflow handling, A1-A4/A13-A15), five JVM/checker fixes, able.net
-  (TCP/UDP/HTTP; HTTP faster than Go), files/IO/processes (fs returns
-  `IOError | T`). Gate: Graal 674/0 after the f32-literal fix, JVM stdlib 93/93.
-- Done 2026-12-10 (able fd546d1d, stdlib c406a38): concurrency utilities
-  (atomics, RwLock, Semaphore, WaitGroup, Barrier, Once, timers, task groups)
-  on one blocking-wait design in the Go runtime; Go placeholder boundaries per
-  §7.6.3 (fixture 07_06_placeholder_call_boundaries). Gate: Graal 678/0/9 skip,
-  Go fixtures and parity 691, typechecker 913, JVM stdlib 97/97.
-- Done 2026-12-10 (able 2c851eca, stdlib 64e2863): `able test <dir>` loads
-  every stdlib test file (a smoke test wiped the registry; 291 of the tests ran
-  and the run still exited 0) and fails when a file drops earlier tests;
-  generic interface returns upcast in the callee's package (§10.3.4);
-  tree-walker type-expression leak. Stdlib 479 ok per Go mode.
-- Done 2026-12-10 (able e5eb713a, stdlib 21968ee): JVM host paths: line
-  reading ~4x Go (was 14x), directory walk 1.6x, buffered write 1.35x, trim
-  2.6x, TCP echo 0.49x Go throughput; interpolation via StringConcatFactory.
-- Done 2026-12-16 (able 4408a8ff, stdlib 573bb41): JVM sync/regex/random
-  perf, collections API with per-operation costs (docs/collections.md),
-  persistent CHAMP map/Vector/queue, iterator-chain fix (10^7 chain ~30 ms,
-  was 29-49 s), parser/checker/Go fixes, JVM gaps waves 3-4, Program split
-  into part classes past the constant pool. Gate mp9: Graal 735/0, JVM stdlib
-  103/103, stdlib 543 per Go mode. Warmed suite unchanged; startup +15 ms
-  (larger jars from stdlib growth): drop unused stdlib code per program.
-- Done 2026-12-17 (able gate-q1 63d39a14, spec e028edfa): owner decisions of
-  2026-12-16 (spawn-block `!` fails the task, fatal stack overflow, left
-  shifts discard bits, literal adoption via a single operator impl,
-  same-type range bounds, task failure message, as_interface own package);
-  Graal prunes unreachable kernel/stdlib code (jars -45%, startup -17%);
-  polymorphic recursion, HashMap.remove O(1) on the JVM. Gate mq1: Graal
-  749/0, JVM stdlib 103/103. Spec text also covers kernel scope and extern
-  array ownership, whose implementations are pending (branches kernel, extarr).
-- Done 2026-12-17 (able extarr 051b0291, stdlib b265c64): extern arrays are
-  borrowed in and transferred out (§16.2) on all backends; TCP echo 0.46x ->
-  0.66x Go, file read about 1.8x faster; unsafe host bodies now copy. Gate
-  mq2: Graal 750/0, JVM stdlib 103/103.
-- Done 2026-12-18 (able gate-q5 fbd0b8ce): JVM console output is buffered
-  with ordered flushes (before stderr writes, stdin reads, child spawns and
-  at every exit): 10^6 printed strings 0.86 s -> 10 ms (Go 7.7), ints
-  0.82 s -> 22 ms (Go 22); output always UTF-8. Fixture manifests gain
-  `output` (stdout and stderr merged in write order). Gate mq5 all green
-  (JVM stdlib 108/108). A/B: startup +6 ms (pidigits10 1.038), being fixed.
-- Done 2026-12-18 (able gate-q4, stdlib 91bb14f): Error and the standard
-  errors live in the kernel and are in scope everywhere; return types are
-  inferred across recursive cycles (typechecker and JVM); one shortest
-  round-trip float Display rule on all backends (JVM to_string 16% faster);
-  regex is leftmost-first everywhere (sets and scanners too) with Unicode
-  classes, \p{..}, inline flags and lazy repeats. Gate mq4: Graal 774/0/0,
-  stdlib 600 per Go mode, JVM stdlib 107/108 (compile timeout, ccspeed).
-  Pinned A/B neutral (nbody 1.008 over 21 runs).
-- Done 2026-12-18 (able gate-q3 332c9db8, stdlib b88d8fc): String position
-  methods name their unit (_bytes/_chars/_graphemes); iterator chains push
-  through each_remaining (array chain 47.7 -> 12.5 ms, Go 8.2); merge sort;
-  file read 3.5x faster (at Go's speed), line reading 1.78x and buffered
-  write 1.11x Go; JVM placeholder smallest-call rule, lambda recursion
-  guard; Go interpreter fixes (base defaults, lazy error messages,
-  HashMap remove O(1)); `ablegraal test` dropped-test check. Gate mq3:
-  Graal 763/0, stdlib 564 per Go mode, JVM stdlib 103/104 (the other one
-  passes but its compile takes ~280 s; see branch ccspeed).
 - Complete remaining callable/value contexts and full Value interchange, plus
   repeated-eval compilation reuse. Imported function retention is now covered.
   Preserve Value, return-contract,
