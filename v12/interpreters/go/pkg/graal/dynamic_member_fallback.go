@@ -61,7 +61,7 @@ func (g *gen) openMemberCall(expr ast.Expression) (*openMemberCallPlan, error) {
 	}
 
 	if !g.directDynamicResult(member.Object) {
-		value, err := g.inferHandleType(member.Object)
+		value, err := g.memberObjectType(member)
 		if err != nil || !g.openFieldReceiver(value) {
 			return nil, nil
 		}

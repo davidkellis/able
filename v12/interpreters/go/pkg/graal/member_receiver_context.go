@@ -5,7 +5,7 @@ import "able/interpreter-go/pkg/ast"
 // A method's result context belongs to the call, not directly to its receiver.
 // If the receiver is an unspecialized factory, infer its nominal arguments from
 // the method's other arguments, then retry the factory in that concrete context.
-func (g *gen) inferMemberReceiver(mem *ast.MemberAccessExpression, call *ast.FunctionCall) (valType, error) {
+func (g *gen) inferMemberReceiverOnce(mem *ast.MemberAccessExpression, call *ast.FunctionCall) (valType, error) {
 	if native, known := g.localDynamicReceiver(mem.Object); known {
 		return native, nil
 	}
@@ -16,7 +16,7 @@ func (g *gen) inferMemberReceiver(mem *ast.MemberAccessExpression, call *ast.Fun
 		return g.inferReceiverExpected(mem.Object, want)
 	}
 	leave := g.withoutValueContext()
-	typ, original := g.inferHandleType(mem.Object)
+	typ, original := g.memberObjectType(mem)
 	leave()
 	if original == nil {
 		return g.dynamicMemberReceiver(typ, mem, call)

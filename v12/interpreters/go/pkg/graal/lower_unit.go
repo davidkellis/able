@@ -87,6 +87,7 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 		}
 		return g.inferType(native)
 	}
+	defer g.receiverFrame(expr)()
 	raw := g.rawFuture
 	g.rawFuture = false
 	expected := g.futureExpected
