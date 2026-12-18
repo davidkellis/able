@@ -116,6 +116,45 @@ func (g *gen) returnSeedExpression(expr ast.Expression) ([]valType, error) {
 			types = append(types, nilType())
 		}
 		return types, nil
+	case *ast.MatchExpression:
+		return g.matchReturnSeed(node)
 	}
 	return nil, nil
+}
+
+// matchReturnSeed collects the arms a match produces without waiting on a
+// recursive call (`case nil => n.value` beside `case m => n.value + m.total()`).
+// Scanning binds the patterns even when an arm waits.
+func (g *gen) matchReturnSeed(node *ast.MatchExpression) ([]valType, error) {
+	if err := g.scanMatch(node); err != nil && !waitingForReturn(err) {
+		return nil, err
+	}
+	saved := g.overlay
+	defer func() { g.overlay = saved }()
+	var types []valType
+	for _, clause := range node.Clauses {
+		if clause == nil || clause.Body == nil {
+			continue
+		}
+		if _, raised := raiseBlock(clause.Body); raised {
+			continue
+		}
+		g.overlay = saved
+		overlay, err := g.overlayOf(clause.Pattern)
+		if err != nil {
+			if waitingForReturn(err) {
+				continue
+			}
+			return nil, err
+		}
+		g.overlay = overlay
+		leave := g.enterMatchArm(node, clause)
+		values, err := g.returnSeedExpression(clause.Body)
+		leave()
+		if err != nil {
+			return nil, err
+		}
+		types = append(types, values...)
+	}
+	return types, nil
 }

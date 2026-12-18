@@ -125,10 +125,23 @@ func (s *returnInference) seedRecursingReturns() {
 			open[fn.fn.ID.Name] = fn
 		}
 	}
+	// A method member is called as `x.name(...)` or `#name(...)`.
+	calls := func(call *ast.FunctionCall) bool {
+		switch callee := call.Callee.(type) {
+		case *ast.Identifier:
+			return callee != nil && open[callee.Name] != nil
+		case *ast.MemberAccessExpression:
+			member, ok := callee.Member.(*ast.Identifier)
+			return ok && member != nil && open[member.Name] != nil
+		case *ast.ImplicitMemberExpression:
+			return callee != nil && callee.Member != nil && open[callee.Member.Name] != nil
+		}
+		return false
+	}
 	for changed := true; changed; {
 		changed = false
 		for name, fn := range open {
-			if !ast.EveryResultCalls(fn.fn, func(callee string) bool { return open[callee] != nil }) {
+			if !ast.EveryResultCallMatches(fn.fn, calls) {
 				delete(open, name)
 				changed = true
 			}
