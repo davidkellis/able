@@ -65,6 +65,9 @@ public final class FileText {
         private final byte[] buffer;
         private final CharsetDecoder decoder = StandardCharsets.UTF_8.newDecoder()
             .onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT);
+        private static final boolean SCANS = StringStorage.scans();
+        /** Index of the next CR in the buffer at or after the last scan, `end` if none, -1 before a scan. */
+        private int carriage = -1;
         private int offset, end;
         private boolean eof, nonAscii;
         private byte[] invalid;
@@ -76,6 +79,7 @@ public final class FileText {
         private void fill() throws IOException {
             if (eof) return;
             offset = end = 0;
+            carriage = -1;
             int count;
             do { count = ProcessIO.readBytes(handle, buffer); } while (count == 0);
             if (count < 0) eof = true;
@@ -83,6 +87,19 @@ public final class FileText {
         }
         /** The first LF or CR at or after `from`, else `end`; notes non-ASCII bytes before it. */
         private int lineEnd(int from) {
+            if (!SCANS) return lineEndWords(from);
+            // The next CR of the chunk is found once and kept, so mostly-LF
+            // text is scanned once for each terminator kind.
+            if (carriage < from) {
+                carriage = StringStorage.indexOf(buffer, 13, from, end);
+                if (carriage < 0) carriage = end;
+            }
+            int index = carriage == from ? from : StringStorage.indexOf(buffer, 10, from, carriage);
+            if (index < 0) index = carriage;
+            if (StringStorage.countPositives(buffer, from, index - from) != index - from) nonAscii = true;
+            return index;
+        }
+        private int lineEndWords(int from) {
             byte[] data = buffer;
             int index = from, limit = end;
             long seen = 0;

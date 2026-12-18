@@ -17,3 +17,26 @@ fn main(){print(check());print("añ😀".len_bytes())}`
 		t.Fatalf("UTF-8 lengths: %q", got)
 	}
 }
+
+// StringStorage.putUtf8 copies ASCII Strings and encodes others whole, or
+// writes nothing when the bytes do not fit.
+func TestStringPutUTF8(t *testing.T) {
+	source := `extern java fn check()->bool {
+ String[] samples={"","a","plain ascii text","é","aé€😀","ÿ".repeat(9)};
+ for (String sample : samples) {
+  byte[] want=sample.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+  byte[] room=new byte[want.length+3];
+  if(StringStorage.putUtf8(sample,room,2)!=want.length+2) throw new AssertionError(sample);
+  if(!java.util.Arrays.equals(java.util.Arrays.copyOfRange(room,2,2+want.length),want)) throw new AssertionError(sample);
+  if(want.length>0){
+   byte[] tight=new byte[want.length+1];
+   if(StringStorage.putUtf8(sample,tight,2)!=-1||tight[0]!=0||tight[want.length]!=0) throw new AssertionError("overflow "+sample);
+  }
+ }
+ return true;
+}
+fn main(){print(check())}`
+	if got := runJar(t, graalJava(t), compileJar(t, "string_put_utf8.able", source)); got != "true\n" {
+		t.Fatalf("putUtf8: %q", got)
+	}
+}
