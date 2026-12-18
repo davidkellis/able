@@ -271,7 +271,7 @@ func (g *gen) emitArrayFor(state forState, elem valType, body *ast.BlockExpressi
 	g.a.label(head)
 	g.a.iload(state.idx.slot)
 	g.load(state.iter.slot, state.iter.typ)
-	g.a.getfield(state.iter.typ.class, "size", "I")
+	g.emitArrayCount(state.iter.typ.class)
 	g.a.ifIcmp(0xa2, end)
 	g.load(state.iter.slot, state.iter.typ)
 	g.a.iload(state.idx.slot)

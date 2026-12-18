@@ -154,6 +154,10 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 			if err := context.emitOpenArrayAttempt(target, want, at, finish, entry); err != nil {
 				return nil, err
 			}
+		} else if concreteArrayTarget(target) {
+			if err := context.emitConcreteArrayAttempt(target, want, at, finish, entry); err != nil {
+				return nil, err
+			}
 		}
 	}
 	// Expected union/interface/handle alternatives have priority over an

@@ -15,6 +15,7 @@ func (g *gen) stringifyArray(at ast.Node, typ valType) error {
 	index := g.fieldTransportSlot(longType(), true)
 	builder := g.fieldTransportSlot(nilType(), true)
 	layout := layoutArray(typ.class, *typ.elem)
+	g.emitOpenArraySnapshot(typ.class)
 	g.a.dup()
 	g.a.getfield(typ.class, "size", "I")
 	g.a.i2l()

@@ -60,6 +60,7 @@ func (g *gen) emitNativeArrayEquality(expr *ast.BinaryExpression, left, right va
 		if err := g.coerce(got, left, operand); err != nil {
 			return true, err
 		}
+		g.emitOpenArraySnapshot(left.class)
 		g.a.dup()
 		g.a.getfield(left.class, "data", layout.dataDesc)
 		g.a.swap()
