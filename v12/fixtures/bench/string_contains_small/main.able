@@ -4,7 +4,7 @@ import able.core.interfaces.{Error}
 import able.text.string.{String, StringBuilder}
 
 fn build_text(parts: i32) -> String {
-  builder := StringBuilder.with_capacity(parts * 28)
+  builder := StringBuilder.with_capacity_bytes(parts * 28)
   i := 0
   loop {
     if i >= parts { break }

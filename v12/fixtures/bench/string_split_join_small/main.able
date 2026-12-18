@@ -4,7 +4,7 @@ import able.core.interfaces.{Error}
 import able.text.string.{String, StringBuilder}
 
 fn build_lines(count: i32) -> String {
-  builder := StringBuilder.with_capacity(count * 24)
+  builder := StringBuilder.with_capacity_bytes(count * 24)
   i := 0
   loop {
     if i >= count { break }

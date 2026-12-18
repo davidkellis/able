@@ -23,8 +23,8 @@ fn main() {
   text := "\u{00A0} Grüße, Welt!\t\n"
   print(`[${text.trim()}] [${text.trim_end()}]`)
   print(`${text.trim().to_upper()} ${"ÀB".to_lower()}`)
-  print(`${"a-b-a".index_of("a")!!} ${"a-b-a".last_index_of("a")!!} ${"héllo".index_of("l")!!} ${"x".index_of("y") == nil}`)
-  print(`${"7".pad_start(3, '0')}|${"ab".pad_end(4, '.')}|${"ab".repeat(2)}|${"e\u{301}x".reverse()}`)
+  print(`${"a-b-a".index_of_chars("a")!!} ${"a-b-a".last_index_of_chars("a")!!} ${"héllo".index_of_chars("l")!!} ${"x".index_of_chars("y") == nil}`)
+  print(`${"7".pad_start_chars(3, '0')}|${"ab".pad_end_chars(4, '.')}|${"ab".repeat(2)}|${"e\u{301}x".reverse()}`)
   print(show("k=v=w".split_limit("=", 2)))
   print(show(" a  b\tc ".split_whitespace()))
   print(show("l1\r\nl2\n".lines()))

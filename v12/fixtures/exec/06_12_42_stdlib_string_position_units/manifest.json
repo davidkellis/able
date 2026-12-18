@@ -1,0 +1,22 @@
+{
+  "description": "String position methods name their unit: index_of/last_index_of/substring in bytes, chars and graphemes, boundary-aligned grapheme matches, empty needles, misses and RangeErrors",
+  "expect": {
+    "stdout": [
+      "index 20 6 2",
+      "woman 9 3 3",
+      "last 21 7 3",
+      "marked 0 2 nil",
+      "empty 0 2 1 0",
+      "missing nil nil nil",
+      "bytes [é] [llo] []",
+      "substring_bytes boundary splits a code point",
+      "substring_bytes start out of range",
+      "substring_bytes range out of bounds",
+      "chars [éll] [😀]",
+      "substring_chars start out of range",
+      "graphemes [é] [👨‍👩‍👧] [x👩]",
+      "substring_graphemes range out of bounds"
+    ],
+    "exit": 0
+  }
+}

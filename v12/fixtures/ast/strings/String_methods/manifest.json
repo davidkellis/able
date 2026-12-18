@@ -1,5 +1,5 @@
 {
-  "description": "String helpers cover length, subString, split, replace, and prefix/suffix checks",
+  "description": "String helpers cover length, substring_chars, split, replace, and prefix/suffix checks",
   "skipTargets": [
     "ts"
   ],

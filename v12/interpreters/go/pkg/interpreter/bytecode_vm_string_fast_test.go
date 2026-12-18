@@ -18,7 +18,7 @@ import able.core.iteration.{IteratorEnd}
 import able.text.string.{String, StringBuilder}
 
 fn build_text() -> String {
-  builder := StringBuilder.with_capacity(24)
+  builder := StringBuilder.with_capacity_bytes(24)
   builder.push_string("able")
   builder.push_string("-bench")
   builder.finish() match {
