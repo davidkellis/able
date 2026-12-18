@@ -782,6 +782,12 @@ Phases:
   borrowed in and transferred out (§16.2) on all backends; TCP echo 0.46x ->
   0.66x Go, file read about 1.8x faster; unsafe host bodies now copy. Gate
   mq2: Graal 750/0, JVM stdlib 103/103.
+- Done 2026-12-18 (able gate-q5 fbd0b8ce): JVM console output is buffered
+  with ordered flushes (before stderr writes, stdin reads, child spawns and
+  at every exit): 10^6 printed strings 0.86 s -> 10 ms (Go 7.7), ints
+  0.82 s -> 22 ms (Go 22); output always UTF-8. Fixture manifests gain
+  `output` (stdout and stderr merged in write order). Gate mq5 all green
+  (JVM stdlib 108/108). A/B: startup +6 ms (pidigits10 1.038), being fixed.
 - Done 2026-12-18 (able gate-q4, stdlib 91bb14f): Error and the standard
   errors live in the kernel and are in scope everywhere; return types are
   inferred across recursive cycles (typechecker and JVM); one shortest
