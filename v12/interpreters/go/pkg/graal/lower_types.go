@@ -334,6 +334,12 @@ func collectStructs(filename string, module *ast.Module, ifaces map[string]*ifac
 	return byName, order, nil
 }
 
+type unresolvedTypeName string
+
+func (name unresolvedTypeName) Error() string {
+	return fmt.Sprintf("cannot resolve type %s; check its spelling, imports and type arguments", lexicalSourceName(string(name)))
+}
+
 func resolveType(t ast.TypeExpression, structs map[string]*structLayout) (valType, error) {
 	return resolveTypeEnv(t, structs, nil, nil)
 }
@@ -400,8 +406,14 @@ func resolveTypeEnv(t ast.TypeExpression, structs map[string]*structLayout, ifac
 				return rangeType(elem), nil
 			}
 		}
-		if !ok || base.Name == nil || base.Name.Name != "Array" || len(generic.Arguments) != 1 {
+		if !ok || base.Name == nil {
 			return valType{}, unsupportedTypeError(t)
+		}
+		if base.Name.Name != "Array" {
+			return valType{}, unresolvedTypeName(base.Name.Name)
+		}
+		if len(generic.Arguments) != 1 {
+			return valType{}, fmt.Errorf("Array expects one type argument")
 		}
 		elem, err := resolveTypeEnv(generic.Arguments[0], structs, ifaces, subst)
 		if err != nil {
@@ -485,7 +497,7 @@ func resolveTypeEnv(t ast.TypeExpression, structs map[string]*structLayout, ifac
 		if union, ok := compileUnions[simple.Name.Name]; ok {
 			return unionType(union), nil
 		}
-		return valType{}, fmt.Errorf("type %s is not lowered yet", simple.Name.Name)
+		return valType{}, unresolvedTypeName(simple.Name.Name)
 	}
 }
 

@@ -1,10 +1,6 @@
 package graal
 
-import (
-	"strings"
-
-	"able/interpreter-go/pkg/ast"
-)
+import "able/interpreter-go/pkg/ast"
 
 func (g *gen) scanStmts(stmts []ast.Statement) error {
 	if err := g.declareLocalFunctions(stmts); err != nil {
@@ -145,8 +141,10 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 			}
 		}
 		if err != nil {
-			if structure, union := g.receiverFactoryOwner(n.Right); (structure != nil || union != nil) && strings.HasPrefix(err.Error(), "type ") && strings.HasSuffix(err.Error(), " is not lowered yet") {
-				return g.fail(n, "cannot infer the type arguments of %s; annotate the declaration (%s: Type Args := ...)", lexicalSourceName(id.Name), lexicalSourceName(id.Name))
+			if _, unresolved := err.(unresolvedTypeName); unresolved {
+				if structure, union := g.receiverFactoryOwner(n.Right); structure != nil || union != nil {
+					return g.fail(n, "cannot infer the type arguments of %s; annotate the declaration (%s: Type Args := ...)", lexicalSourceName(id.Name), lexicalSourceName(id.Name))
+				}
 			}
 			return err
 		}
