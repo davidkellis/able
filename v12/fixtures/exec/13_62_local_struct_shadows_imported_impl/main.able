@@ -1,0 +1,34 @@
+package main
+
+import able.core.iteration.{Iterable, Iterator, IteratorEnd}
+
+## A module's own struct named like a struct of an imported package
+## (able.core.iteration has its own MapAdapter implementing Iterator) is a
+## different type: the imported package's implementations do not apply to it,
+## and its own implementation is the only one.
+
+struct MapAdapter T { left: i32, value: T }
+
+impl Iterator T for MapAdapter T {
+  fn next(self: Self) -> T | IteratorEnd {
+    if self.left == 0 { return IteratorEnd {} }
+    self.left = self.left - 1
+    self.value
+  }
+}
+
+struct Repeat T { times: i32, value: T }
+
+impl Iterable T for Repeat T {
+  fn iterator(self: Self) -> (Iterator T) { MapAdapter { left: self.times, value: self.value } }
+}
+
+fn make<T>(v: T) -> Iterator T { MapAdapter { left: 2, value: v } }
+
+fn main() -> void {
+  it: Iterator String := MapAdapter { left: 2, value: "x" }
+  print(it.next())
+  m := make(5)
+  print(m.next())
+  for s in Repeat { times: 2, value: "y" } { print(s) }
+}

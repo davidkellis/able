@@ -19,7 +19,7 @@ func TestUnionAssignmentValuesKeepRHS(t *testing.T) {
 		{"width", `fn main(){slot:i64|String:=0;assigned:=(slot=13);print(assigned match {case _:i64=>"i64",case _=>"wrong"})}`, "i64\n"},
 		{"explicit_width", `fn main(){slot:i64|String:=0;assigned:=(slot=13_i32);print(assigned match {case _:i64=>"i64",case _=>"wrong"});print(slot match {case _:i64=>"i64",case _=>"wrong"})}`, "i64\ni64\n"},
 		{"alias", `struct Box{value:i32};fn main(){box:=Box{value:1};slot:Box|String:=box;assigned:=(slot=box);assigned.value=3;print(box.value)}`, "3\n"},
-		{"float", `fn take(n:f32)->f32{n+0.5_f32};fn main(){slot:f32|String:=0.0_f32;assigned:=(slot=1.5_f32);print(take(assigned))}`, "2\n"},
+		{"float", `fn take(n:f32)->f32{n+0.5_f32};fn main(){slot:f32|String:=0.0_f32;assigned:=(slot=1.5_f32);print(take(assigned))}`, "2.0\n"},
 		{"callable_context", `fn use(f:bool -> bool)->bool{f(false)};fn main(){read:=!@;print(use(read))}`, "true\n"},
 	} {
 		t.Run(test.name, func(t *testing.T) {

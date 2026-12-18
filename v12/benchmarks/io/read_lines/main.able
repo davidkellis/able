@@ -6,6 +6,7 @@ package read_lines_bench
 
 import able.fs
 import able.os
+import able.numbers.parse.{parse_i64}
 
 prelude go { import "time" }
 extern go fn now_nanos() -> i64 { return time.Now().UnixNano() }
@@ -14,8 +15,8 @@ extern java fn now_nanos() -> i64 { return System.nanoTime(); }
 fn main() -> void {
   args := os.args()
   path := args.get(0) or { "/tmp/able-bench-lines.txt" }
-  iterations := 5
-  round := 0
+  iterations := parse_i64(args.get(1) or { "5" }) or { 5_i64 }
+  round := 0_i64
   while round < iterations {
     start := now_nanos()
     lines := 0
@@ -26,6 +27,6 @@ fn main() -> void {
     }
     elapsed := (now_nanos() - start) // 1000000_i64
     print(`iteration ${round} lines ${lines} bytes ${bytes} ms ${elapsed}`)
-    round = round + 1
+    round = round + 1_i64
   }
 }

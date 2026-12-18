@@ -1,0 +1,24 @@
+package exec_07_06_placeholder_generic_argument
+
+## The smallest call enclosing `@` is the placeholder lambda (spec 7.6.3),
+## also inside a generic call: show(f(@)) is show({ x => f(x) }), so show's
+## T is a function type and show itself stays an ordinary call.
+
+fn f(x: i32) -> String { `f(${x})` }
+fn show<T>(x: T) -> String { "shown" }
+fn ident<T>(x: T) -> T { x }
+fn first<T>(x: T, y: T) -> T { x }
+fn run(h: i32 -> String) -> String { h(3) }
+
+fn main() {
+  print(show(f(@)))
+  s := show(f(@))
+  print(s)
+  g := ident(f(@))
+  print(g(4))
+  print(ident(f(@))(5))
+  print(run(ident(f(@))))
+  h := first(f(@), f(@ + 1))
+  print(h(6))
+  print(show(1))
+}

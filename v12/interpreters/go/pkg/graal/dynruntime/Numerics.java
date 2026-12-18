@@ -1,7 +1,5 @@
 package able.prog;
 
-import java.math.BigDecimal;
-
 /** Primitive numeric display, shared by print and string interpolation. */
 public final class Numerics {
     private Numerics() {}
@@ -153,17 +151,106 @@ public final class Numerics {
         return (shifted << pad) >> pad;
     }
 
+    /*
+     * Float Display (spec §14.1.7): the shortest digits that read back as
+     * the same value of the float's own type, plain with a fractional part
+     * when the magnitude is zero or in [1e-4, 1e16), otherwise d.ddde-x;
+     * inf, -inf and NaN. This is Rust's {:?}. The JDK's Double.toString and
+     * Float.toString (JDK 19+) give the shortest digits and already use this
+     * plain layout in [1e-3, 1e7), so that range returns the JDK's string
+     * unchanged; other values are rewritten from its d.dddEx form.
+     */
     public static String format(double value) {
-        if (Double.isNaN(value)) return "NaN";
-        if (Double.isInfinite(value)) return value < 0 ? "-inf" : "inf";
-        if (value == 0) return Double.doubleToRawLongBits(value) < 0 ? "-0" : "0";
-        return new BigDecimal(Double.toString(value)).stripTrailingZeros().toPlainString();
+        double abs = Math.abs(value);
+        if (abs >= 1e-3 && abs < 1e7) return Double.toString(value);
+        if (abs == 0) return Double.doubleToRawLongBits(value) < 0 ? "-0.0" : "0.0";
+        if (value != value) return "NaN";
+        if (abs == Double.POSITIVE_INFINITY) return value < 0 ? "-inf" : "inf";
+        return display(Double.toString(value), abs >= 1e-4 && abs < 1e16,
+            abs < Double.MIN_NORMAL, value, false);
     }
 
     public static String format(float value) {
-        if (Float.isNaN(value)) return "NaN";
-        if (Float.isInfinite(value)) return value < 0 ? "-inf" : "inf";
-        if (value == 0) return Float.floatToRawIntBits(value) < 0 ? "-0" : "0";
-        return new BigDecimal(Float.toString(value)).stripTrailingZeros().toPlainString();
+        float abs = Math.abs(value);
+        if (abs >= 1e-3f && abs < 1e7f) return Float.toString(value);
+        if (abs == 0) return Float.floatToRawIntBits(value) < 0 ? "-0.0" : "0.0";
+        if (value != value) return "NaN";
+        if (abs == Float.POSITIVE_INFINITY) return value < 0 ? "-inf" : "inf";
+        return display(Float.toString(value), abs >= 1e-4f && abs < 1e16f,
+            abs < Float.MIN_NORMAL, value, true);
+    }
+
+    /* Rewrites the JDK's "[-]d.dddE[-]x" text. */
+    private static String display(String text, boolean plain, boolean subnormal, double value, boolean single) {
+        int start = text.charAt(0) == '-' ? 1 : 0;
+        int mark = text.indexOf('E');
+        int exponent = Integer.parseInt(text, mark + 1, text.length(), 10);
+        int end = mark;
+        while (end > start + 2 && text.charAt(end - 1) == '0') end--;
+        // Digit k of the significand is text[start] for k = 0, else
+        // text[start + 1 + k]; there are `count` of them.
+        int count = end - start - 1;
+        char[] out = new char[40];
+        int n = 0;
+        if (start == 1) out[n++] = '-';
+        if (count == 2 && subnormal) {
+            // The JDK never writes fewer than two digits; one may suffice.
+            char lead = text.charAt(start);
+            char next = text.charAt(start + 2);
+            boolean down = readsBack(lead, exponent, value, single);
+            char upLead = lead == '9' ? '1' : (char) (lead + 1);
+            int upExponent = lead == '9' ? exponent + 1 : exponent;
+            boolean up = readsBack(upLead, upExponent, value, single);
+            if (down && up) {
+                if (next > '5' || (next == '5' && ((lead - '0') & 1) == 1)) down = false;
+                else up = false;
+            }
+            if (down || up) {
+                out[n++] = down ? lead : upLead;
+                return exponentText(out, n, down ? exponent : upExponent);
+            }
+        }
+        if (!plain) {
+            out[n++] = text.charAt(start);
+            if (count > 1) {
+                out[n++] = '.';
+                for (int k = 1; k < count; k++) out[n++] = text.charAt(start + 1 + k);
+            }
+            return exponentText(out, n, exponent);
+        }
+        if (exponent < 0) {
+            out[n++] = '0';
+            out[n++] = '.';
+            for (int k = -1; k > exponent; k--) out[n++] = '0';
+            for (int k = 0; k < count; k++) out[n++] = text.charAt(k == 0 ? start : start + 1 + k);
+            return new String(out, 0, n);
+        }
+        for (int k = 0; k <= exponent; k++) {
+            out[n++] = k >= count ? '0' : text.charAt(k == 0 ? start : start + 1 + k);
+        }
+        out[n++] = '.';
+        if (count <= exponent + 1) {
+            out[n++] = '0';
+        } else {
+            for (int k = exponent + 1; k < count; k++) out[n++] = text.charAt(start + 1 + k);
+        }
+        return new String(out, 0, n);
+    }
+
+    private static String exponentText(char[] out, int n, int exponent) {
+        out[n++] = 'e';
+        if (exponent < 0) {
+            out[n++] = '-';
+            exponent = -exponent;
+        }
+        if (exponent >= 100) out[n++] = (char) ('0' + exponent / 100);
+        if (exponent >= 10) out[n++] = (char) ('0' + exponent / 10 % 10);
+        out[n++] = (char) ('0' + exponent % 10);
+        return new String(out, 0, n);
+    }
+
+    private static boolean readsBack(char digit, int exponent, double value, boolean single) {
+        String candidate = (value < 0 ? "-" : "") + digit + "E" + exponent;
+        return single ? Float.parseFloat(candidate) == (float) value : Double.parseDouble(candidate) == value;
     }
 }

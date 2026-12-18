@@ -11,6 +11,40 @@ extern java fn test_cli_complete(code:i32)->void {
  System.exit(code);
 }
 
+## The registry audit after each test package loads (see test_command_audit.go).
+fn test_cli_audit(files:String,pkg:String)->void {
+ request:=DiscoveryRequest{include_paths:[],exclude_paths:[],include_names:[],exclude_names:[],include_tags:[],exclude_tags:[],list_only:true}
+ discover_all(request) match {
+  case err:Failure=>{test_cli_framework_error(err.message);test_cli_complete(2)},
+  case descriptors:Array TestDescriptor=>{
+   keys:Array String:=[]
+   for descriptor in descriptors {keys.push(`${descriptor.framework_id} ${descriptor.test_id}`)}
+   if test_cli_audit_lost(keys.join("\n"),files,pkg) {test_cli_complete(2)}
+  }
+ }
+}
+
+extern java fn test_cli_audit_lost(keys:String,files:String,pkg:String)->bool {
+ java.util.HashMap<String,Integer> now=new java.util.HashMap<>();
+ for (String key:keys.split("\n")) { if (!key.isEmpty()) now.merge(key,1,Integer::sum); }
+ String previous=System.getProperty("able.graal.test.audit","");
+ System.setProperty("able.graal.test.audit",keys);
+ java.util.HashMap<String,Integer> before=new java.util.HashMap<>();
+ for (String key:previous.split("\n")) { if (!key.isEmpty()) before.merge(key,1,Integer::sum); }
+ int lost=0;
+ String example=null;
+ for (java.util.Map.Entry<String,Integer> entry:before.entrySet()) {
+  int missing=entry.getValue()-now.getOrDefault(entry.getKey(),0);
+  if (missing>0) {
+   lost+=missing;
+   if (example==null||entry.getKey().compareTo(example)<0) example=entry.getKey();
+  }
+ }
+ if (lost==0) return false;
+ System.err.println("able test: loading "+files+" (package "+pkg+") dropped "+lost+" tests registered by earlier test files (e.g. "+example+"); a test file must not reset the test registry while it loads");
+ return true;
+}
+
 fn main()->void {
  test_cli_run() rescue {case err:Error=>{test_cli_framework_error(err.message());test_cli_complete(2)}}
 }

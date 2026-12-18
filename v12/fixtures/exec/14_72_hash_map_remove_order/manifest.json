@@ -1,0 +1,15 @@
+{
+  "description": "HashMap removal keeps insertion order of the remaining entries, set updates in place, clones are independent, and removing every key in insertion order empties the map",
+  "expect": {
+    "stdout": [
+      "14: k0=0 k3=3 k6=6 k9=9 k12=12 k15=15 k18=18 k21=21 k24=24 k27=27 k30=30 k33=33 k36=36 k39=39",
+      "13: k3=300 k6=6 k9=9 k12=12 k15=15 k18=18 k21=21 k24=24 k27=27 k30=30 k33=33 k36=36 k1=100",
+      "true",
+      "false",
+      "12: k3=300 k9=9 k12=12 k15=15 k18=18 k21=21 k24=24 k27=27 k30=30 k33=33 k36=36 k1=100",
+      "13: k3=300 k6=6 k9=9 k12=12 k15=15 k18=18 k21=21 k24=24 k27=27 k30=30 k33=33 k36=36 k1=100",
+      "999000 0 false"
+    ],
+    "exit": 0
+  }
+}

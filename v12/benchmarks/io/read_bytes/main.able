@@ -1,0 +1,28 @@
+package read_bytes_bench
+
+## Reads a whole file with fs.read_bytes 9 times; prints the median MiB/s.
+## usage: main.able <file>   (setup.sh makes a 256 MiB input)
+import able.fs
+import able.os
+
+prelude go { import "time" }
+extern go fn now_nanos() -> i64 { return time.Now().UnixNano() }
+extern java fn now_nanos() -> i64 { return System.nanoTime(); }
+
+fn main() -> void {
+  path := os.args().get(0) or { "/tmp/able-bench-bytes.bin" }
+  rates: Array f64 := Array.new()
+  for _ in 0...9 {
+    start := now_nanos()
+    bytes := fs.read_bytes(path)!!
+    secs := ((now_nanos() - start) as f64) / 1000000000.0
+    rates.push(((bytes.len() as f64) / 1048576.0) / secs)
+  }
+  for i in 1...rates.len() {
+    j := i
+    while j > 0 && rates.read_slot(j - 1) > rates.read_slot(j) {
+      t := rates.read_slot(j); rates.write_slot(j, rates.read_slot(j - 1)); rates.write_slot(j - 1, t); j = j - 1
+    }
+  }
+  print(`read_bytes median ${rates.read_slot(4) as i64} MiB/s best ${rates.read_slot(8) as i64} MiB/s`)
+}

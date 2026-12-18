@@ -13,7 +13,7 @@ fn finish(builder: StringBuilder) -> String {
 }
 
 fn build_text(parts: i32) -> String {
-  builder := StringBuilder.with_capacity(parts * 20)
+  builder := StringBuilder.with_capacity_bytes(parts * 20)
   i := 0
   loop {
     if i >= parts { break }

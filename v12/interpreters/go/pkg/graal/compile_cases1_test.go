@@ -257,7 +257,7 @@ fn main() {
   print(caught)
 }
 `,
-			want: "7\n25\n1\n5\n",
+			want: "7.0\n25.0\n1\n5\n",
 		},
 		{
 			name: "sync",
@@ -513,21 +513,21 @@ fn show(value: !String) -> String {
   }
 }
 fn main() {
-  print(show("adé".substring(one())))
-  print(show("adé".substring(one(), one())))
-  print(show("adé".substring(zero(), three())))
-  print(show("adé".substring(three())))
-  print(show("😀a".substring(zero(), one())))
-  print(show("ada".substring(neg())))
-  print(show("ada".substring(four())))
-  print(show("ada".substring(one(), neg())))
-  print(show("ada".substring(two(), three())))
-  print(show("ada".substring(one(), nil)))
-  print(show("ada".substring(one(), maybe(one()))))
-  print(show("ada".substring(one(), maybe(neg()))))
+  print(show("adé".substring_chars(one())))
+  print(show("adé".substring_chars(one(), one())))
+  print(show("adé".substring_chars(zero(), three())))
+  print(show("adé".substring_chars(three())))
+  print(show("😀a".substring_chars(zero(), one())))
+  print(show("ada".substring_chars(neg())))
+  print(show("ada".substring_chars(four())))
+  print(show("ada".substring_chars(one(), neg())))
+  print(show("ada".substring_chars(two(), three())))
+  print(show("ada".substring_chars(one(), nil)))
+  print(show("ada".substring_chars(one(), maybe(one()))))
+  print(show("ada".substring_chars(one(), maybe(neg()))))
 }
 `,
-			want: "dé\nd\nadé\n\n😀\nsubstring start must be non-negative\nsubstring start out of range\nsubstring length must be non-negative\nsubstring range out of bounds\nda\nd\nda\n",
+			want: "dé\nd\nadé\n\n😀\nsubstring_chars start must be non-negative\nsubstring_chars start out of range\nsubstring_chars length must be non-negative\nsubstring_chars range out of bounds\nda\nd\nda\n",
 		},
 		{
 			name: "safeprim",
@@ -567,7 +567,7 @@ fn main() {
   print(show(absent()?.wrapping_add(boom())))
   print(show(present()?.checked_add(three())))
   print(flag(missing()?.starts_with(needle())))
-  print(text(word()?.substring(one(), one()) match {case nil => "missing", case value: String => value, case err: Error => err}))
+  print(text(word()?.substring_chars(one(), one()) match {case nil => "missing", case value: String => value, case err: Error => err}))
   print(show(absent()?.checked_add(boom())))
 }
 `,

@@ -1,0 +1,27 @@
+package main
+
+## A generic struct literal infers its type arguments from its fields and its
+## expected type (spec 6.1.8). `nil` has only type nil, so `value: nil` alone
+## binds V = nil; where an expected type (annotation, parameter, array
+## element) gives `Box String ?i32`, its arguments are used, as a call's
+## arguments widen to its expected type (spec 7.1.4).
+
+struct Box K V { key: K, value: V }
+
+fn show(b: Box String ?i32) -> String {
+  b.value match {
+    case nil => `${b.key}=nil`,
+    case n: i32 => `${b.key}=${n}`
+  }
+}
+
+fn main() -> void {
+  a: Box String ?i32 := Box { key: "a", value: nil }
+  print(show(a))
+  print(show(Box { key: "b", value: nil }))
+  c := Box { key: "c", value: nil }
+  print(c.value == nil)
+  xs: Array (Box String ?i32) := [Box { key: "d", value: nil }, Box { key: "e", value: 3 }]
+  print(show(xs[0]!!))
+  print(show(xs[1]!!))
+}

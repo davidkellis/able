@@ -21,9 +21,9 @@ fn show_shared_fold_nfa() -> void {
   expression: AutomataExpr := AutomataDSL.simple_fold_char_class(chars, ranges, false)
   nfa: NFA := expression.to_nfa()
 
-  matching := StringBuilder.with_capacity(1)
+  matching := StringBuilder.with_capacity_bytes(1)
   matching.push_char('A')
-  failing := StringBuilder.with_capacity(1)
+  failing := StringBuilder.with_capacity_bytes(1)
   failing.push_char('b')
   matching.finish() match {
     case text: String => failing.finish() match {

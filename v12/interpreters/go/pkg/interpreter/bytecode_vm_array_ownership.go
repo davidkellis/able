@@ -593,6 +593,9 @@ func bytecodeArrayOwnershipArraysInValue(value runtime.Value) map[*runtime.Array
 			}
 			seenMaps[val] = struct{}{}
 			for _, entry := range val.Entries {
+				if entry.Removed {
+					continue
+				}
 				visit(entry.Key)
 				visit(entry.Value)
 			}

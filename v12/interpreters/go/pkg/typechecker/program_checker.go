@@ -58,12 +58,14 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		env, impls, methods, importDiags := pc.buildPrelude(mod.AST.Imports, mod.Package)
 		localTypes := moduleNominalTypeNames(mod.AST)
 		methods = excludeShadowedMethodSets(methods, mod.Package, localTypes)
+		impls = excludeShadowedImplementations(impls, mod.Package, localTypes)
 		checker := New()
 		checker.SetPrelude(env, impls, methods)
 		checker.importBinder = pc.blockImportBinder(mod.Package, localTypes)
 		checker.SetNodeOrigins(mod.NodeOrigins)
 		checker.packageName = mod.Package
 		checker.genericLiterals = genericLiterals
+		checker.entryModule = mod == program.Entry && definesEntryMain(mod.AST)
 
 		moduleDiags, err := checker.CheckModule(mod.AST)
 		if err != nil {
@@ -452,8 +454,11 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 		if !ok || export == nil {
 			return
 		}
-		if len(export.impls) > 0 {
-			impls = append(impls, export.impls...)
+		for _, impl := range export.impls {
+			if impl.Package == "" {
+				impl.Package = pkg
+			}
+			impls = append(impls, impl)
 		}
 		for _, dep := range export.imports {
 			collectImpls(dep)

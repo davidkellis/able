@@ -40,7 +40,7 @@ fn exercise()->!void {
 }
 fn main()->void {exercise() or {err=>raise err}}
 `, "@", "`")
-	want := "typed!\nfalse\n2.5\n1.5\ncall!\ntrue\n4\n2.5\ntrue\nfalse\nprinted!\ntrue\n5\n-0\ndiscarded\nformatted\nvoid\n9\nincompatible\nfloat 1.25\nfalse\neffect\nvoid\nrestored\n"
+	want := "typed!\nfalse\n2.5\n1.5\ncall!\ntrue\n4.0\n2.5\ntrue\nfalse\nprinted!\ntrue\n5.0\n-0.0\ndiscarded\nformatted\nvoid\n9\nincompatible\nfloat 1.25\nfalse\neffect\nvoid\nrestored\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "dynamic_scalars.able", source)); got != want {
 		t.Fatalf("dynamic scalar contexts: got %q, want %q", got, want)
 	}

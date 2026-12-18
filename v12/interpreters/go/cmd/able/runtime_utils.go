@@ -81,7 +81,7 @@ func formatRuntimeValue(interp *interpreter.Interpreter, val runtime.Value) stri
 	case runtime.IntegerValue:
 		return v.String()
 	case runtime.FloatValue:
-		return fmt.Sprintf("%g", v.Val)
+		return runtime.FormatFloatDisplay(v.Val, v.TypeSuffix)
 	case runtime.CharValue:
 		return string(v.Val)
 	case runtime.NilValue:
@@ -156,7 +156,7 @@ func formatRuntimeValue(interp *interpreter.Interpreter, val runtime.Value) stri
 		}
 		return name + " { " + strings.Join(fields, ", ") + " }"
 	case runtime.ErrorValue:
-		return v.Message
+		return v.Text()
 	case *runtime.InterfaceValue:
 		if interp != nil {
 			if rendered, err := interp.Stringify(v, nil); err == nil && rendered != "" {

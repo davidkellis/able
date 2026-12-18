@@ -37,7 +37,7 @@ type raiseSignal struct {
 
 func (r raiseSignal) Error() string {
 	if errVal, ok := r.value.(runtime.ErrorValue); ok {
-		return errVal.Message
+		return errVal.Text()
 	}
 	return valueToString(r.value)
 }
@@ -72,31 +72,40 @@ func (i *Interpreter) makeErrorValue(val runtime.Value, env *runtime.Environment
 	if errVal, ok := asErrorValue(val); ok {
 		return errVal
 	}
-	message := valueToString(val)
 	payload := map[string]runtime.Value{
 		"value": val,
 	}
-	if i != nil {
-		if ifaceVal, err := i.coerceToErrorInterfaceValue(val); err == nil {
-			callEnv := env
-			if callEnv == nil {
-				callEnv = i.global
-			}
-			if member, err := i.memberAccessOnValue(ifaceVal, ast.NewIdentifier("message"), callEnv); err == nil {
-				if msgVal, err := i.callCallableValue(member, nil, callEnv, nil); err == nil {
-					if msgStr, ok := msgVal.(runtime.StringValue); ok {
-						message = msgStr.Val
-					}
-				}
-			}
-			if member, err := i.memberAccessOnValue(ifaceVal, ast.NewIdentifier("cause"), callEnv); err == nil {
-				if causeVal, err := i.callCallableValue(member, nil, callEnv, nil); err == nil && !isNilRuntimeValue(causeVal) {
-					payload["cause"] = causeVal
+	if i == nil {
+		return runtime.ErrorValue{Message: valueToString(val), Payload: payload}
+	}
+	ifaceVal, err := i.coerceToErrorInterfaceValue(val)
+	if err != nil {
+		return runtime.ErrorValue{Message: valueToString(val), Payload: payload}
+	}
+	callEnv := env
+	if callEnv == nil {
+		callEnv = i.global
+	}
+	// message() and cause() run when the failure is reported or asked for,
+	// not at the raise (a rescued raise never calls them).
+	details := runtime.NewErrorDetails(func() string {
+		if member, err := i.memberAccessOnValue(ifaceVal, ast.NewIdentifier("message"), callEnv); err == nil {
+			if msgVal, err := i.callCallableValue(member, nil, callEnv, nil); err == nil {
+				if msgStr, ok := msgVal.(runtime.StringValue); ok {
+					return msgStr.Val
 				}
 			}
 		}
-	}
-	return runtime.ErrorValue{Message: message, Payload: payload}
+		return valueToString(val)
+	}, func() runtime.Value {
+		if member, err := i.memberAccessOnValue(ifaceVal, ast.NewIdentifier("cause"), callEnv); err == nil {
+			if causeVal, err := i.callCallableValue(member, nil, callEnv, nil); err == nil && !isNilRuntimeValue(causeVal) {
+				return causeVal
+			}
+		}
+		return nil
+	})
+	return runtime.ErrorValue{Payload: payload, Details: details}
 }
 
 // MakeErrorValue exposes error value construction for compiler interop helpers.

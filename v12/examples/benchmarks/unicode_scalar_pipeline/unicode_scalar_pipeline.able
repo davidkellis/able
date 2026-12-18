@@ -21,7 +21,7 @@ fn finish_builder(builder: StringBuilder) -> String {
 }
 
 fn build_text(repetitions: i32) -> String {
-  builder := StringBuilder.with_capacity(repetitions * 48)
+  builder := StringBuilder.with_capacity_bytes(repetitions * 48)
   i := 0
   loop {
     if i >= repetitions { break }

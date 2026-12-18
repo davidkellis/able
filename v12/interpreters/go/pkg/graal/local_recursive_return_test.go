@@ -85,9 +85,12 @@ func TestLocalRecursiveInferenceRollsBackDependentSignatures(t *testing.T) {
 	}
 }
 
-func TestLocalRecursiveReturnInferenceRejectsUnanchoredResults(t *testing.T) {
+func TestLocalRecursiveReturnInferenceRejectsGrowingResults(t *testing.T) {
+	// Every path recursing is void (spec 7.1.1).
+	if _, err := compileSource("local_recursive_void.able", []byte(`fn main(){fn cycle(n:i32){cycle(n)};cycle(1)}`)); err != nil {
+		t.Fatalf("local cycle: want void, got %v", err)
+	}
 	for _, source := range []string{
-		`fn main(){fn cycle(n:i32){cycle(n)};cycle(1)}`,
 		`fn main(){fn grow(n:i32){if n==0{0}else{[grow(n-1)]}};grow(2)}`,
 	} {
 		if _, err := compileSource("local_recursive_invalid.able", []byte(source)); err == nil || !strings.Contains(err.Error(), "recursive return inference") {

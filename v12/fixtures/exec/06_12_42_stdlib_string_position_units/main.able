@@ -1,0 +1,48 @@
+package exec_06_12_42_stdlib_string_position_units
+
+import able.text.string.*
+import able.core.errors.{RangeError}
+
+## Semantics: String position methods name their unit (spec 6.12.1, "Position
+## units"): `_bytes` counts UTF-8 bytes, `_chars` code points and `_graphemes`
+## extended grapheme clusters; `_graphemes` searches only report matches that
+## start and end on cluster boundaries.
+
+fn show(found: ?u64) -> String {
+  found match {
+    case nil => "nil",
+    case at: u64 => `${at}`
+  }
+}
+
+fn slice(value: !String) -> String {
+  value match {
+    case text: String => `[${text}]`,
+    case err: RangeError => err.message(),
+    case _ => "other error"
+  }
+}
+
+fn main() -> void {
+  ## "é" is 2 bytes; the family emoji is one grapheme of 5 chars and 18 bytes.
+  hay := "é\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}x\u{1F469}"
+  print(`index ${show(hay.index_of_bytes("x"))} ${show(hay.index_of_chars("x"))} ${show(hay.index_of_graphemes("x"))}`)
+  print(`woman ${show(hay.index_of_bytes("\u{1F469}"))} ${show(hay.index_of_chars("\u{1F469}"))} ${show(hay.index_of_graphemes("\u{1F469}"))}`)
+  print(`last ${show(hay.last_index_of_bytes("\u{1F469}"))} ${show(hay.last_index_of_chars("\u{1F469}"))} ${show(hay.last_index_of_graphemes("\u{1F469}"))}`)
+
+  ## "e" followed by a combining acute is not a grapheme match for "e".
+  marked := "e\u{301}ye"
+  print(`marked ${show(marked.index_of_chars("e"))} ${show(marked.index_of_graphemes("e"))} ${show(marked.index_of_graphemes("\u{301}"))}`)
+  print(`empty ${show("é".index_of_bytes(""))} ${show("é".last_index_of_bytes(""))} ${show("é".last_index_of_chars(""))} ${show("".last_index_of_graphemes(""))}`)
+  print(`missing ${show(hay.index_of_bytes("z"))} ${show(hay.last_index_of_chars("z"))} ${show(hay.index_of_graphemes("z"))}`)
+
+  word := "héllo"
+  print(`bytes ${slice(word.substring_bytes(1, 2))} ${slice(word.substring_bytes(3))} ${slice(word.substring_bytes(6))}`)
+  print(slice(word.substring_bytes(2)))
+  print(slice(word.substring_bytes(7)))
+  print(slice(word.substring_bytes(3, 4)))
+  print(`chars ${slice(word.substring_chars(1, 3))} ${slice("😀a😀".substring_chars(2))}`)
+  print(slice(word.substring_chars(6)))
+  print(`graphemes ${slice(marked.substring_graphemes(0, 1))} ${slice(hay.substring_graphemes(1, 1))} ${slice(hay.substring_graphemes(2))}`)
+  print(slice(hay.substring_graphemes(2, 3)))
+}

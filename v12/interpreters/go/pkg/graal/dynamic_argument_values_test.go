@@ -116,7 +116,7 @@ func TestDynamicNativeArgumentsAdoptOnlyLiteralContexts(t *testing.T) {
  stored:=7_i32
  do {small(stored)} rescue {case _:Error=>print("stored width")}
  }`
-	if got := runJar(t, graalJava(t), compileJar(t, "native_argument_literals.able", source)); got != "255\n16777216\nrange\nstored width\n" {
+	if got := runJar(t, graalJava(t), compileJar(t, "native_argument_literals.able", source)); got != "255\n16777216.0\nrange\nstored width\n" {
 		t.Fatalf("literal argument contexts: %q", got)
 	}
 }

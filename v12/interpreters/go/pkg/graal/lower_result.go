@@ -125,7 +125,7 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 		}
 		return nil
 	}
-	if got.kind == kindFunc && want.kind == kindFunc && equivalentFunctionCarrier(got, want, g.structs) {
+	if got.kind == kindFunc && want.kind == kindFunc && (equivalentFunctionCarrier(got, want, g.structs) || erasedFunctionCarrier(got, want, g.structs)) {
 		return g.coerceFunctionCarrier(got, want, at)
 	}
 	if sameCallableRepresentation(got, want) && equivalentCallableMember(got, want, g.structs) {

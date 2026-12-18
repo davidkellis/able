@@ -71,7 +71,7 @@ func TestDynamicOpenCallableFieldsKeepArgumentChecks(t *testing.T) {
  do {holder.small(256)} rescue {case _:Error=>print("range")}
  do {holder.small(false)} rescue {case _:Error=>print("type")}
  do {holder.small(1_u8,2_u8)} rescue {case _:Error=>print("arity")}`)
-	want := "255\n16777216\nargument\nno narrowing\nrange\ntype\narity\n"
+	want := "255\n16777216.0\nargument\nno narrowing\nrange\ntype\narity\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "open_member_checks.able", source)); got != want {
 		t.Fatalf("open callable field checks: %q, want %q", got, want)
 	}

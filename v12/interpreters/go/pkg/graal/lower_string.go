@@ -62,9 +62,9 @@ func (g *gen) stringMethodType(name string, call *ast.FunctionCall) (valType, er
 			return valType{}, g.fail(call, "replace expects two arguments")
 		}
 		return stringType(), nil
-	case "substring":
+	case "substring_chars":
 		if len(call.Arguments) != 1 && len(call.Arguments) != 2 {
-			return valType{}, g.fail(call, "substring expects a start and an optional length")
+			return valType{}, g.fail(call, "substring_chars expects a start and an optional length")
 		}
 		return outcomeType(kindResult, stringType()), nil
 	case "chars", "bytes", "graphemes":
@@ -169,7 +169,7 @@ func (g *gen) emitStringMethod(obj valType, name string, args []ast.Expression, 
 		}
 		g.a.invoke(0xb8, stringClass, "replace", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;", false)
 		return stringType(), nil
-	case "substring":
+	case "substring_chars":
 		return g.emitSubstring(args, at)
 	case "chars", "bytes", "graphemes":
 		if len(args) != 0 {
@@ -202,14 +202,14 @@ func (g *gen) emitStringMethod(obj valType, name string, args []ast.Expression, 
 func (g *gen) emitSubstring(args []ast.Expression, at ast.Node) (valType, error) {
 	result := outcomeType(kindResult, stringType())
 	if len(args) != 1 && len(args) != 2 {
-		return valType{}, g.fail(at, "substring expects a start and an optional length")
+		return valType{}, g.fail(at, "substring_chars expects a start and an optional length")
 	}
 	start, err := g.emitExpr(args[0])
 	if err != nil {
 		return valType{}, err
 	}
 	if start.kind != kindLong {
-		return valType{}, g.fail(args[0], "substring start must be i64")
+		return valType{}, g.fail(args[0], "substring_chars start must be i64")
 	}
 	if len(args) == 1 {
 		g.a.invoke(0xb8, stringClass, "substringEnd", "(Ljava/lang/String;J)L"+outcomeClass+";", false)
@@ -229,11 +229,11 @@ func (g *gen) emitSubstring(args []ast.Expression, at ast.Node) (valType, error)
 		return result, nil
 	case kindOption:
 		if length.elem == nil || length.elem.kind != kindLong {
-			return valType{}, g.fail(args[1], "substring length must be i64")
+			return valType{}, g.fail(args[1], "substring_chars length must be i64")
 		}
 		return g.emitOptionalSubstring(result)
 	default:
-		return valType{}, g.fail(args[1], "substring length must be i64")
+		return valType{}, g.fail(args[1], "substring_chars length must be i64")
 	}
 }
 
@@ -613,12 +613,12 @@ func emitSubstringEnd(pool *constPool) (methodInfo, error) {
 	a.areturn()
 	a.setStack(nil)
 	a.label("neg")
-	a.ldcString("substring start must be non-negative")
+	a.ldcString("substring_chars start must be non-negative")
 	a.invoke(0xb8, stringClass, "substringFail", "(Ljava/lang/String;)L"+outcomeClass+";", false)
 	a.areturn()
 	a.setStack(nil)
 	a.label("wide")
-	a.ldcString("substring start out of range")
+	a.ldcString("substring_chars start out of range")
 	a.invoke(0xb8, stringClass, "substringFail", "(Ljava/lang/String;)L"+outcomeClass+";", false)
 	a.areturn()
 	return a.finish(0x0009, "substringEnd", "(Ljava/lang/String;J)L"+outcomeClass+";")
@@ -689,22 +689,22 @@ func emitSubstringLen(pool *constPool) (methodInfo, error) {
 	a.areturn()
 	a.setStack(nil)
 	a.label("neg")
-	a.ldcString("substring start must be non-negative")
+	a.ldcString("substring_chars start must be non-negative")
 	a.invoke(0xb8, stringClass, "substringFail", "(Ljava/lang/String;)L"+outcomeClass+";", false)
 	a.areturn()
 	a.setStack(nil)
 	a.label("wide")
-	a.ldcString("substring start out of range")
+	a.ldcString("substring_chars start out of range")
 	a.invoke(0xb8, stringClass, "substringFail", "(Ljava/lang/String;)L"+outcomeClass+";", false)
 	a.areturn()
 	a.setStack(nil)
 	a.label("neglen")
-	a.ldcString("substring length must be non-negative")
+	a.ldcString("substring_chars length must be non-negative")
 	a.invoke(0xb8, stringClass, "substringFail", "(Ljava/lang/String;)L"+outcomeClass+";", false)
 	a.areturn()
 	a.setStack(nil)
 	a.label("span")
-	a.ldcString("substring range out of bounds")
+	a.ldcString("substring_chars range out of bounds")
 	a.invoke(0xb8, stringClass, "substringFail", "(Ljava/lang/String;)L"+outcomeClass+";", false)
 	a.areturn()
 	return a.finish(0x0009, "substringLen", "(Ljava/lang/String;JJ)L"+outcomeClass+";")

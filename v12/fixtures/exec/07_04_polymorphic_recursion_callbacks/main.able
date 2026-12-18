@@ -1,0 +1,40 @@
+package exec_07_04_polymorphic_recursion_callbacks
+
+## Semantics (spec 7.1, 7.4): a polymorphically recursive function may pass
+## itself a callback over its grown type. Each level wraps the previous
+## callback in `fn(xs: Array T)`, so the innermost call sees arrays of arrays
+## and the callbacks unwrap one level each.
+
+struct Nested T { value: T, inner: ?Nested (Array T) }
+
+## Builds [x, x] k times, then measures the result through k callbacks.
+fn total<T>(x: T, k: i32, size: (T) -> i32) -> i32 {
+  if k == 0 {
+    size(x)
+  } else {
+    total([x, x], k - 1, fn(xs: Array T) -> i32 {
+      s := 0
+      for v in xs { s = s + size(v) }
+      s
+    })
+  }
+}
+
+## The callback for the inner level counts that level's array.
+fn sizes<T>(n: Nested T, size: (T) -> i32) -> i32 {
+  here := size(n.value)
+  n.inner match {
+    case nil => here,
+    case inner => here + sizes(inner, fn(xs: Array T) -> i32 { xs.len() })
+  }
+}
+
+fn main() -> void {
+  print(total(5, 3, fn(x: i32) -> i32 { x }))
+  print(total("ab", 2, fn(s: String) -> i32 { 1 }))
+  print(total(1, 0, fn(x: i32) -> i32 { x + 1 }))
+  mid := Nested (Array i32) { value: [4, 5, 6], inner: nil }
+  top := Nested i32 { value: 7, inner: mid }
+  print(sizes(top, fn(x: i32) -> i32 { x }))
+  print(sizes(mid, fn(xs: Array i32) -> i32 { xs.len() * 100 }))
+}

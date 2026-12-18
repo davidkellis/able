@@ -1,5 +1,5 @@
 // Writes 10^7 short lines through a bufio.Writer over a file.
-// usage: go run main.go <file>
+// usage: go run main.go <file> [iterations]
 package main
 
 import (
@@ -34,7 +34,11 @@ func main() {
 	if len(os.Args) > 1 {
 		path = os.Args[1]
 	}
-	for round := 0; round < 5; round++ {
+	iterations := 5
+	if len(os.Args) > 2 {
+		iterations, _ = strconv.Atoi(os.Args[2])
+	}
+	for round := 0; round < iterations; round++ {
 		start := time.Now()
 		writeAll(path, 10000000)
 		info, _ := os.Stat(path)

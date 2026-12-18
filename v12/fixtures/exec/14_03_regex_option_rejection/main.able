@@ -1,15 +1,32 @@
 package exec_14_03_regex_option_rejection
 
-import able.text.regex.{Regex, RegexOptions}
+import able.text.regex.{Regex, RegexOptions, Match}
 
-## Semantics: regex options without an implemented engine semantic reject at compile time.
+## Semantics: unicode=false makes \w ASCII-only; regex options without an
+## implemented engine semantic reject at compile time.
 
 fn main() -> void {
-  options := RegexOptions.default()
-  options.unicode = false
-  Regex.compile_with_options("a", options) match {
-    case _: Regex => print("unicode_false accepted"),
+  ascii := RegexOptions.default()
+  ascii.unicode = false
+  Regex.compile_with_options("\\w+", ascii) match {
+    case regex: Regex => regex.match("a\u{e9}") match {
+      case found: Match => print(`unicode_false accepted ${found.matched}`),
+      case nil => print("unicode_false accepted, no match")
+    },
     case _ => print("unicode_false rejected")
   }
 
+  unicode_case := RegexOptions.default()
+  unicode_case.unicode_case = true
+  Regex.compile_with_options("a", unicode_case) match {
+    case _: Regex => print("unicode_case accepted"),
+    case _ => print("unicode_case rejected")
+  }
+
+  graphemes := RegexOptions.default()
+  graphemes.grapheme_mode = true
+  Regex.compile_with_options("a", graphemes) match {
+    case _: Regex => print("grapheme_mode accepted"),
+    case _ => print("grapheme_mode rejected")
+  }
 }

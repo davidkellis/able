@@ -44,7 +44,7 @@ print(inspect(present?.read(true)));print(inspect(present?.read(false)));print(i
 		{"prefix", `struct Box {value:f64};methods Box {fn #read()->f64{#value}}
 fn combine(a:i64,b:f64,c:?f64)->f64 {b+(c or {0.0})}
 fn main(){present:?Box:=Box{value:1.5};absent:?Box:=nil
-print(combine(7_i64,100.0,present?.read()));print(combine(11_i64,100.0,absent?.read()))}`, "101.5\n100\n"},
+print(combine(7_i64,100.0,present?.read()));print(combine(11_i64,100.0,absent?.read()))}`, "101.5\n100.0\n"},
 		{"redundant", `struct Box {value:i64};methods Box {fn #read()->i64{#value}}
 fn main(){value:=Box{value:7_i64};print(value?.read() or {0_i64});print([3_i64]?.size() or {0_u64})}`, "7\n1\n"},
 		{"context", `struct Box {value:i64};methods Box {fn #use(f:i64->i64)->i64{f(#value)}}

@@ -1,0 +1,24 @@
+package exec_07_21_recursive_cycle_types_diag
+
+## Typechecker (spec 7.1.1): the inferred return types of recursive cycles,
+## shown by binding each call to a type it can never have.
+
+struct Marker {}
+
+fn even(n: i32) { if n == 0 { true } else { odd(n - 1) } }
+fn odd(n: i32) { if n == 0 { false } else { even(n - 1) } }
+fn ping(n: i32) { if n <= 0 { "done" } else { pong(n - 1) } }
+fn pong(n: i32) { ping(n - 1) }
+fn fact(n: i64) { if n <= 1 { 1_i64 } else { n * fact(n - 1) } }
+fn pick_left<T>(value: T, n: i32) { if n == 0 { value } else { pick_right(value, n - 1) } }
+fn pick_right<T>(value: T, n: i32) { pick_left(value, n - 1) }
+fn spin_a(n: i32) { spin_b(n + 1) }
+fn spin_b(n: i32) { spin_a(n + 1) }
+
+fn main() {
+  t1: Marker = odd(1)
+  t2: Marker = pong(1)
+  t3: Marker = fact(1)
+  t4: Marker = pick_right(2.5, 1)
+  t5: Marker = spin_b(1)
+}

@@ -1,0 +1,7 @@
+{
+  "description": "A generic struct literal with a nil field takes its type arguments from the expected type (annotation, parameter, array element): Box { key: \"a\", value: nil } is a Box String ?i32 there",
+  "expect": {
+    "stdout": ["a=nil", "b=nil", "true", "d=nil", "e=3"],
+    "exit": 0
+  }
+}

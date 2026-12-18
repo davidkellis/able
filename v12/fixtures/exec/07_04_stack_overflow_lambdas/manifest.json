@@ -1,0 +1,8 @@
+{
+  "description": "stack exhaustion through mutually recursive lambdas is a fatal abort",
+  "expect": {
+    "stdout": ["start"],
+    "stderr": ["stack overflow: recursion too deep"],
+    "exit": 1
+  }
+}

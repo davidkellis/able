@@ -38,6 +38,7 @@ func compileTestCommand(config testcli.Config, files []string, dir string) ([]by
 		selected[filepath.Clean(file)] = true
 	}
 	found := map[string]bool{}
+	audited := map[string]string{}
 	var include []string
 	names := map[string]bool{}
 	for _, pkg := range packages {
@@ -45,6 +46,7 @@ func compileTestCommand(config testcli.Config, files []string, dir string) ([]by
 		for _, file := range pkg.Files {
 			if selected[filepath.Clean(file)] {
 				include = append(include, pkg.Name)
+				audited[pkg.Name] = testAuditFiles(pkg.Files, selected)
 				for _, member := range pkg.Files {
 					if selected[filepath.Clean(member)] {
 						found[filepath.Clean(member)] = true
@@ -100,6 +102,7 @@ func compileTestCommand(config testcli.Config, files []string, dir string) ([]by
 		return nil, nil, fmt.Errorf("test source checking failed with %d diagnostic(s)", len(result.Diagnostics))
 	}
 	defer useCheckedLaterUse(result)()
+	defer useTestAudit(root, audited)()
 	jar, err := withDeadCodeFallback(func() ([]byte, error) {
 		// Lower a separate AST: checker inference must not mutate emitted source.
 		program, err := load()

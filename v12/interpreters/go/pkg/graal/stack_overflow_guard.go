@@ -11,7 +11,32 @@ func recursiveFunction(fn *ast.FunctionDefinition) bool {
 	if fn == nil || fn.ID == nil || fn.Body == nil {
 		return false
 	}
-	return recursiveBodies[fn.Body] || selfRecursive(fn)
+	return recursiveBodies[fn.Body] || callingLambdas[fn.Body] || selfRecursive(fn)
+}
+
+// callingLambdas holds the bodies of lambdas that make a call. A lambda has
+// no name, so the call graph cannot see recursion through it
+// (`f = fn(n) { g(n) }` with `g = fn(n) { f(n) }`); every lambda that calls
+// something is guarded instead, at no cost on the normal path.
+var callingLambdas = map[*ast.BlockExpression]bool{}
+
+func noteLambdaBody(body *ast.BlockExpression) {
+	if body == nil {
+		return
+	}
+	calls := false
+	ast.Walk(body, func(node ast.Node) bool {
+		switch node.(type) {
+		case *ast.FunctionCall:
+			calls = true
+		case *ast.LambdaExpression:
+			return false // guarded on its own
+		}
+		return !calls
+	})
+	if calls {
+		callingLambdas[body] = true
+	}
 }
 
 // selfRecursive reports a function whose body names itself in a call.

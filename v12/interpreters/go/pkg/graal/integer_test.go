@@ -68,7 +68,7 @@ fn main() {
   print(9223372036854775808.0 as u64)
   print(255.9 as u8)
 }`
-	want := "-1\n-128\n127\n255\n15\n255\n2\n0\n18446744073709551615\n18446744073709552000\n9223372036854775808\n255\n"
+	want := "-1\n-128\n127\n255\n15\n255\n2\n0\n18446744073709551615\n1.8446744073709552e19\n9223372036854775808\n255\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "integer_context.able", src)); got != want {
 		t.Fatalf("output %q, want %q", got, want)
 	}

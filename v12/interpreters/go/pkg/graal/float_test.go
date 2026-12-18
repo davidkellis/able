@@ -21,7 +21,7 @@ fn main() {
   print(1.00000011920928955078125_f32 - 1.0_f32)
   print(-0.0)
   print(` + "`float ${1.25} ${2.5_f32}`" + `)
-}`, "-3\n3.75\n2.5\n1.25\n0.00000011920929\n-0\nfloat 1.25 2.5\n"},
+}`, "-3.0\n3.75\n2.5\n1.25\n1.1920929e-7\n-0.0\nfloat 1.25 2.5\n"},
 		{"comparisons", `
 fn before(x: f64, value: bool) -> bool { value }
 fn main() {
@@ -52,7 +52,7 @@ fn main() {
   print(1.25 as f32)
   print((9223372036854775808.0 as i64) rescue { case OverflowError {} => 1 })
   print((((-1.0) ^ 0.5) as i64) rescue { case OverflowError {} => 2 })
-}`, "-inf\ninf\ninf\nfalse\n3\n-3\n7\n1.25\n1\n2\n"},
+}`, "-inf\ninf\ninf\nfalse\n3\n-3\n7.0\n1.25\n1\n2\n"},
 		{"fields_captures_and_results", `
 struct Point { x: f64, y: f32 }
 fn some(x: f64) -> ?f64 { x }
@@ -114,7 +114,7 @@ fn main() {
   ys := [0.5_f32, 0.75_f32]
   ys[1] += 0.25_f32
   print((ys[1] or {err=>raise err}))
-}`, "2.25\n1.75\n1\n3\n1\n"},
+}`, "2.25\n1.75\n1.0\n3.0\n1.0\n"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

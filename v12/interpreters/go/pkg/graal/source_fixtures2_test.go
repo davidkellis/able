@@ -598,9 +598,11 @@ fn three() -> i64 { 3 }
 fn ten() -> i64 { 10 }
 fn call1(f: i64 -> i64) -> i64 { f(three()) }
 fn call2(f: (i64, i64) -> i64) -> i64 { f(three(), ten()) }
+## The smallest call enclosing @ is the lambda (spec 7.6.3); a nested call
+## without placeholders stays an ordinary argument.
 fn main() {
-  print(call1(add(add(@, ten()), three())))
-  print(call2(add(add(@1, @2), three())))
+  print(call1(add(add(three(), ten()), @)))
+  print(call2(add(@1 + @2, three())))
   print(call1(add(@ + ten(), three())))
 }
 `

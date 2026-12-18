@@ -261,6 +261,7 @@ func (g *gen) emitLambda(lambda *ast.LambdaExpression) (valType, error) {
 	jvm := fmt.Sprintf("lam_%d", lambdaSerial)
 	lambdaSerial++
 	def := &ast.FunctionDefinition{ID: ast.NewIdentifier(jvm), Body: block, ReturnType: lambda.ReturnType, Params: lambda.Params}
+	noteLambdaBody(block)
 	caps := g.lambdaCaptures(lambda)
 	sig := &fnSig{
 		name:              jvm,

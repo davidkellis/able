@@ -73,7 +73,7 @@ fn main() -> void {
   }
 
   unsupported_options := RegexOptions.default()
-  unsupported_options.unicode = false
+  unsupported_options.unicode_case = true
   RegexSet.compile_with_options(patterns("cat", "dog", "bird"), unsupported_options) match {
     case _: RegexSet => print("unsupported accepted"),
     case _ => print("unsupported rejected")

@@ -2,7 +2,6 @@ package interpreter
 
 import (
 	"fmt"
-	"math"
 	"sort"
 	"strings"
 
@@ -99,7 +98,7 @@ func (i *Interpreter) errorMessageText(inst *runtime.StructInstanceValue) (strin
 	if method, ok := i.ambientErrorMethod(inst, "message"); ok {
 		if bound, ok := method.(*runtime.NativeBoundMethodValue); ok {
 			if receiver, ok := bound.Receiver.(runtime.ErrorValue); ok {
-				return receiver.Message, true
+				return receiver.Text(), true
 			}
 		}
 		return "", false
@@ -305,7 +304,7 @@ func valueToString(val runtime.Value) string {
 	case runtime.IntegerValue:
 		return v.String()
 	case runtime.FloatValue:
-		return formatFloatDisplay(v.Val)
+		return runtime.FormatFloatDisplay(v.Val, v.TypeSuffix)
 	case runtime.NilValue:
 		return "nil"
 	case *runtime.ArrayValue:
@@ -391,7 +390,7 @@ func valueToString(val runtime.Value) string {
 		}
 		return fmt.Sprintf("<package %s>", name)
 	case runtime.ErrorValue:
-		return v.Message
+		return v.Text()
 	case *runtime.IteratorValue:
 		return "<iterator>"
 	case *runtime.HostHandleValue:
@@ -467,18 +466,4 @@ func structInstanceToString(inst *runtime.StructInstanceValue) string {
 		return fmt.Sprintf("%s { %s }", name, strings.Join(parts, ", "))
 	}
 	return fmt.Sprintf("%s { }", name)
-}
-
-// formatFloatDisplay prints non-finite floats as inf, -inf and NaN (spec
-// §6.3.2 and the print rules); finite values keep the shortest %g form.
-func formatFloatDisplay(value float64) string {
-	switch {
-	case math.IsNaN(value):
-		return "NaN"
-	case math.IsInf(value, 1):
-		return "inf"
-	case math.IsInf(value, -1):
-		return "-inf"
-	}
-	return fmt.Sprintf("%g", value)
 }
