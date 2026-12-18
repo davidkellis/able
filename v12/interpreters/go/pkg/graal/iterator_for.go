@@ -59,7 +59,15 @@ func (g *gen) scanProtocolFor(loop *ast.ForLoop, typ valType) error {
 		source = call
 		typ = produced
 	}
-	name := fmt.Sprintf("$iterator_for_%d", len(g.forLoops))
+	// An inference probe rescans a later loop in a fresh frame whose loop
+	// count restarts while the outer loops' iterators stay bound.
+	name := ""
+	for index := len(g.forLoops); ; index++ {
+		name = fmt.Sprintf("$iterator_for_%d", index)
+		if _, taken := g.lookupBinding(name); !taken {
+			break
+		}
+	}
 	g.forLoops[loop] = forState{}
 	iterator := ast.ID(name)
 	step := ast.ID(name + "_step")
