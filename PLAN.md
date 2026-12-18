@@ -782,6 +782,15 @@ Phases:
   borrowed in and transferred out (§16.2) on all backends; TCP echo 0.46x ->
   0.66x Go, file read about 1.8x faster; unsafe host bodies now copy. Gate
   mq2: Graal 750/0, JVM stdlib 103/103.
+- Done 2026-12-18 (able gate-q3 332c9db8, stdlib b88d8fc): String position
+  methods name their unit (_bytes/_chars/_graphemes); iterator chains push
+  through each_remaining (array chain 47.7 -> 12.5 ms, Go 8.2); merge sort;
+  file read 3.5x faster (at Go's speed), line reading 1.78x and buffered
+  write 1.11x Go; JVM placeholder smallest-call rule, lambda recursion
+  guard; Go interpreter fixes (base defaults, lazy error messages,
+  HashMap remove O(1)); `ablegraal test` dropped-test check. Gate mq3:
+  Graal 763/0, stdlib 564 per Go mode, JVM stdlib 103/104 (the other one
+  passes but its compile takes ~280 s; see branch ccspeed).
 - Complete remaining callable/value contexts and full Value interchange, plus
   repeated-eval compilation reuse. Imported function retention is now covered.
   Preserve Value, return-contract,
