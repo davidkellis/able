@@ -1955,7 +1955,7 @@ arr.pop()     -> ?T        ## nil if empty
 
 Iteration:
 ```able
-impl Iterable T for Array T { ... }   ## Provided by stdlib
+impl Iterable T for Array T { ... }   ## Provided by the kernel (always in scope, §6.12.0)
 for x in arr { ... }
 ```
 
@@ -2259,8 +2259,9 @@ p.def {
   fn bar() { puts("hi") }
 }
 
-## From compiled code, bind a late-resolving reference to bar
-package Qux.Client
+## From compiled code, bind a late-resolving reference to bar.
+## This file sits in package Qux's directory, so its full path is Qux.Client.
+package Client
 dynimport Qux.Foo.{bar}
 fn baz() {
   bar()  ## resolves at call time to current Qux.Foo.bar
@@ -2342,6 +2343,10 @@ fn count_keys<K, V>(m: HashMap K V) -> i32 {   ## K: Hash + Eq is implied
 **Kernel-resident errors (always in scope, re-exported by `able.core.errors` and `able.core.interfaces`):**
 - The `Error` interface (§11.3).
 - The standard error types the language and runtime raise (§11.3, "Standard Error Types"): `DivisionByZeroError`, `OverflowError`, `ShiftOutOfRangeError`, `RangeError`, `IndexError`, `Span`, `ParseError`, `UnwrapError`, `MatchError`.
+
+**Kernel-resident iteration (always in scope, re-exported by `able.core.iteration`):**
+- The `Iterator T` and `Iterable T` interfaces, `IteratorEnd`, their default methods and the adapter structs those methods return (`map`, `filter`, `take`, `zip`, ...).
+- The `Iterable` implementations for the kernel's own types (`Array T`, `Range`, `HashMap K V`).
 
 **Kernel-resident interfaces (always in scope, re-exported by `able.core.interfaces`):**
 - `Display`, `Clone`, `Default`
@@ -2465,7 +2470,13 @@ All user-facing array and string helpers in §§6.12.1–6.12.2 live in the Able
 | `len_bytes()` | `fn len_bytes(self: Self) -> u64` | Delegates to `bytes().size()`; returns the number of UTF-8 bytes in the string. |
 | `len_chars()` | `fn len_chars(self: Self) -> u64` | Delegates to `chars().size()`; counts Unicode code points. |
 | `len_graphemes()` | `fn len_graphemes(self: Self) -> u64` | Delegates to `graphemes().size()`; counts user-perceived characters. |
-| `substring(start, length?)` | `fn substring(self: Self, start: u64, length: ?u64 = nil) -> !String` | `start`/`length` are expressed in code points. The runtime converts them to byte offsets and raises `RangeError` when indices are out of bounds or would split a code point. |
+| `index_of_bytes(needle)` | `fn index_of_bytes(self: Self, needle: String) -> ?u64` | First occurrence of `needle`; returns the number of UTF-8 bytes before it, or `nil`. An empty needle is found at 0. |
+| `index_of_chars(needle)` | `fn index_of_chars(self: Self, needle: String) -> ?u64` | As `index_of_bytes`, but returns the number of code points (`char`s) before the match. |
+| `index_of_graphemes(needle)` | `fn index_of_graphemes(self: Self, needle: String) -> ?u64` | First occurrence of `needle` that starts and ends on grapheme-cluster boundaries; returns the number of graphemes before it, or `nil`. |
+| `last_index_of_bytes/_chars/_graphemes(needle)` | as above | The last such occurrence, counted the same way. |
+| `substring_bytes(start, length?)` | `fn substring_bytes(self: Self, start: u64, length: ?u64 = nil) -> !String` | `start`/`length` in UTF-8 bytes; `length` `nil` means to the end. Returns `RangeError` when out of bounds or when a boundary would split a code point. |
+| `substring_chars(start, length?)` | `fn substring_chars(self: Self, start: u64, length: ?u64 = nil) -> !String` | `start`/`length` in code points; `RangeError` when out of bounds. |
+| `substring_graphemes(start, length?)` | `fn substring_graphemes(self: Self, start: u64, length: ?u64 = nil) -> !String` | `start`/`length` in graphemes; `RangeError` when out of bounds. |
 | `split(delimiter)` | `fn split(self: Self, delimiter: String) -> Array String` | Splits by the delimiter (matched by code points). An empty delimiter splits into grapheme clusters. |
 | `replace(old, new)` | `fn replace(self: Self, old: String, new: String) -> String` | Returns a new `String` with all non-overlapping occurrences of `old` replaced by `new`. |
 | `starts_with(prefix)` | `fn starts_with(self: Self, prefix: String) -> bool` | Tests byte-prefix equality (`prefix.len_bytes()` must fit wholly inside the receiver). |
@@ -2488,10 +2499,10 @@ Implementations may surface richer helpers (`to_lower`, `to_upper`, normalizatio
 
 The iterator types (`StringBytesIter`, `StringCharsIter`, `StringGraphemesIter`) implement `Iterator` so they compose with the rest of the collection API (`map`, `take`, etc.). Each iterator also implements `fn size(self: Self) -> u64` (returning the number of elements remaining); the `len_*` helpers are defined in terms of these `size()` calls, ensuring a single source of truth for length calculations. Grapheme segmentation adopts the Unicode rules; runtimes MAY ship simplified tables as long as they agree across interpreters.
 
-**Byte-indexing rules**
+**Position units**
 
-- Parameters ending in `_bytes` (e.g., `len_bytes`, any future `slice_bytes` helpers) interpret offsets as UTF-8 byte indices. Callers are responsible for providing well-formed boundaries.
-- Parameters that omit the suffix (e.g., `substring`, `split`, `replace`) interpret offsets/counts as Unicode scalar values unless documented otherwise. Implementations must convert these counts to byte offsets and raise `RangeError` when a boundary would bisect a code point.
+- Every `String` method that takes or returns a position, count or length names its unit with a suffix: `_bytes` (UTF-8 bytes), `_chars` (code points, Able's `char`) or `_graphemes` (extended grapheme clusters). The suffix is plural because it names the unit of measure (`len_chars` is the length in chars), not something searched for. Methods without positions (`split`, `replace`, `contains`, `starts_with`, `trim`, ...) have no suffix.
+- Costs: searching is O(n) in every unit. Converting a position is O(1) for `_bytes` and O(n) for `_chars` and `_graphemes`, which scan from the start of the string.
 - Grapheme-level methods (`len_graphemes`, `graphemes()`) derive their counts from the iterator and therefore reflect user-perceived characters. Regex, formatting, and diagnostics may opt into grapheme-aware semantics by explicitly using these APIs (§14.2).
 - Because the iterator `size()` implementations are authoritative, any optimization (e.g., cached byte length) must keep iterator state in sync so that `bytes().size()`, `chars().size()`, and `graphemes().size()` always report the same numbers as `len_bytes`, `len_chars`, and `len_graphemes` respectively.
 
@@ -2593,6 +2604,13 @@ fn Identifier[<GenericParamList>] ([ParameterList]) [-> ReturnType] [where <Cons
     -   **`ParameterList`**: Comma-separated list of parameters, each defined as `Identifier: Type` (e.g., `a: i32`, `user: User`). Type annotations are generally required unless future inference rules allow omission.
     -   May be empty: `()`.
 -   **`[-> ReturnType]`**: Optional return type annotation. If omitted, the return type is inferred from the body's final expression or explicit `return` statements, together with every failure the body propagates with `!` (§11.2.2). If the body's last expression evaluates to `void` (e.g., a loop or a function that performs only side effects), there's no explicit `return`, and nothing propagates, the return type is `void`. `main` is the exception: its omitted return type means `void` (§15.2). If the function is intended to return no data, use `-> void`. When the declared return type is `void`, the value of the last expression (or any explicit `return` expression) is ignored and the function is considered to return `void`.
+    -   **Recursion.** Functions with omitted return types that call one another, directly or through a cycle of such functions, have their return types inferred together when at least one of them is called from outside the cycle; that call's argument types instantiate any generic members. Each member's return type is the smallest type containing every result its body produces (final expression, `return` values, and failures propagated with `!`, §11.2.2), where a call to a cycle member contributes that member's current return type; the types are recomputed until none grows. A member whose every path recurses into the cycle has return type `void`. If no member is called from outside the cycle, at least one member must declare its return type (compile-time error otherwise).
+
+        ```able
+        fn even(n: i32) { if n == 0 { true } else { odd(n - 1) } }   ## inferred bool
+        fn odd(n: i32)  { if n == 0 { false } else { even(n - 1) } } ## inferred bool
+        fn main() { print(even(10)) }
+        ```
 -   **`[where <ConstraintList>]`**: Optional clause placed after the return type (or parameter list if no return type) to specify constraints on `GenericParamList`.
 -   **`{ ExpressionList }`**: The function body block. Contains one or more expressions separated by newlines or semicolons.
     -   **Return Value**: The value of the *last expression* in `ExpressionList` is implicitly returned, *unless* an explicit `return` statement is encountered.
@@ -3292,7 +3310,7 @@ for i in 1..3 { ## Range 1..3 implements Iterable
 
 #### 8.2.3. Loop Expression (`loop`)
 
-`loop { ... }` executes its body indefinitely until a `break` leaves the loop. Unlike `while`/`for`, `loop` is an expression that evaluates to the value supplied by the `break` that exits it.
+`loop { ... }` executes its body until a `break` leaves the loop. Like `while`/`for`, `loop` is an expression; unlike them it has no normal completion, so its value is always the one supplied by the `break` that exits it (`nil` for a bare `break`).
 
 ##### Syntax
 
@@ -4652,7 +4670,7 @@ struct ShiftOutOfRangeError { shift: i32 }
 impl Error for ShiftOutOfRangeError { fn message(self: Self) -> String { `shift ${self.shift} out of range` } fn cause(self: Self) -> ?Error { nil } }
 
 ## Indexing
-struct IndexError { index: u64, length: u64 }
+struct IndexError { index: i64, length: i64 }
 impl Error for IndexError { fn message(self: Self) -> String { `index ${self.index} out of bounds for length ${self.length}` } fn cause(self: Self) -> ?Error { nil } }
 
 ## Parsing
@@ -5898,6 +5916,7 @@ Built-in implementations:
 - Primitives (`bool`, all integer widths, `char`, `String`) ship with implicit implementations of `Display`, `Clone`, `Default`, `Eq`/`Ord`, and `Hash` provided by the kernel library (`able.kernel`). These are always in scope and user code cannot declare another unnamed implementation for the same pair. Named implementations for primitives are allowed (`CaseInsensitive = impl Eq for String`); they are used by explicit calls, `using` clauses and `using` declarations, operators included (§6.3.3, §10.3.5).
 - Every integer and float type also ships with the operator and `Numeric` implementations listed in §14.1.4, under the same rules.
 - `nil` ships with an implicit `Clone` implementation only; cloning `nil` returns `nil`. It does not implement `Display`, `Default`, ordering, or `Hash` (a derived union `Hash` hashes a `nil` member as one fixed value, §10.2.6); `x == nil` is a member comparison (§14.1.5), and a union containing `nil` compares by the union rule there.
+- Float `Display` (used by `print`, interpolation and `to_string`) writes the shortest decimal digits that read back as the same value (for `f32`, the same `f32`). A value with magnitude in `[1e-4, 1e16)`, or zero, is written in plain decimal and always has a fractional part (`1.0`, `536870912.0`, `0.0001`, `-0.0`); other finite values use exponent notation with a lower-case `e`, no `+` sign and no leading zeros in the exponent (`1e16`, `1.5e-7`, `1e21`). Infinities are `inf` and `-inf`; NaN is `NaN`.
 - Floats (`f32`, `f64`) ship with implicit `Display`, `Clone`, `Default`, `PartialEq`, and `PartialOrd` implementations, plus the operator and `Numeric` implementations of §14.1.4. They do **not** implement `Eq`, `Ord`, or `Hash`. Use wrapper types (e.g., `NotNaN`, `FloatKey`) when hash-based containers or total ordering are required.
 - Opaque handle primitives (`IoHandle`, `ProcHandle`) ship with implicit implementations of `Display`, `Clone`, `Eq`, and `Hash` using identity semantics. They do **not** implement `Ord` or `Default`.
 - Primitive `Hash` implementations must feed raw bytes into the hasher using a
@@ -6091,6 +6110,8 @@ execute the expression.
 
 #### 14.2.3. Execution Semantics
 
+-   Searches return the leftmost match; among matches starting there, the one the pattern prefers wins, as in Perl, RE2, Go and Rust: alternatives are tried left to right (`a|ab` on `"ab"` matches `"a"`), greedy quantifiers prefer more repetitions and lazy ones (`*?`, `+?`, `??`) fewer.
+-   `\d`, `\w`, `\s` and `\b` are Unicode-aware: `\d` is any decimal digit (`Nd`), `\w` any letter, mark, digit or connector punctuation, `\s` any White_Space scalar, and `\b` a boundary between `\w` and non-`\w`. The flag `(?-u)` (or `unicode=false`) restricts them to ASCII. `\p{Name}`/`\P{Name}` match a Unicode general category (`L`, `Lu`, `Nd`, ...) or script (`Greek`, `Han`, ...), and its complement.
 -   Matching walks the haystack in code-point units by default. All pattern constructs—ranges, classes, `.`—interpret text as Unicode scalar values. When `grapheme_mode` is enabled, the engine segments the haystack using `String.graphemes()` before evaluating atoms and quantifiers so user-perceived characters stay intact.
 -   `.` excludes U+000A by default. With `dot_matches_newline=true`, `.`
     matches every Unicode scalar value, including U+000A; character classes
