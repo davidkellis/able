@@ -21,8 +21,9 @@ public final class ProcessIO {
     public static synchronized InputStream standardInput() throws IOException {
         // A language stdin capability must not read ahead before its descriptor
         // is inherited by a child. NIO also parks virtual readers on pipes.
-        if (standardInput == null) standardInput = NativeOS.available()
-            ? java.nio.channels.Channels.newInputStream(NativeOS.source(0)) : System.in;
+        // Reading flushes pending output first, so a prompt is visible.
+        if (standardInput == null) standardInput = Console.input(NativeOS.available()
+            ? java.nio.channels.Channels.newInputStream(NativeOS.source(0)) : System.in);
         return standardInput;
     }
     private static final ReferenceQueue<Object> collected = new ReferenceQueue<>();

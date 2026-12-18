@@ -1,0 +1,24 @@
+package exec_15_08_output_before_uncaught_error
+
+## An exception no rescue handles prints its message to stderr and exits 1
+## (§15.3). Everything printed before the raise appears first, in order with
+## earlier stderr writes.
+
+import able.core.interfaces.{Error}
+import able.io.{stderr, write_all, string_to_bytes}
+
+struct Boom { message: String }
+impl Error for Boom {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn fail(reason: String) -> void { raise Boom { message: reason } }
+
+fn main() -> void {
+  print("start")
+  write_all(stderr(), string_to_bytes("warning\n"))
+  print("failing")
+  fail("boom")
+  print("unreachable")
+}

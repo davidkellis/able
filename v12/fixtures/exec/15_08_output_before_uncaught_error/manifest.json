@@ -1,0 +1,8 @@
+{
+  "description": "output printed before an uncaught error appears before the error's diagnostic",
+  "expect": {
+    "stdout": ["start", "failing"],
+    "output": ["start", "warning", "failing"],
+    "exit": 1
+  }
+}

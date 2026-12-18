@@ -712,7 +712,8 @@ public final class Dyn {
 					|| name.equals("able.prog.UnicodeFold") || name.equals("able.prog.UnicodeFoldData")
 					|| name.equals("able.prog.WideInteger") || name.equals("able.prog.WideDivision")
 					|| name.equals("able.prog.DynRouting") || name.equals("able.prog.DynSource") || name.startsWith("able.prog.DynSource$")
-					|| name.equals("able.prog.DynFormatting") || name.equals("able.prog.DynScalars") || name.equals("able.prog.DynPackage") || name.equals("able.prog.Diagnostics")) {
+					|| name.equals("able.prog.DynFormatting") || name.equals("able.prog.DynScalars") || name.equals("able.prog.DynPackage") || name.equals("able.prog.Diagnostics")
+					|| name.equals("able.prog.Console") || name.startsWith("able.prog.Console$")) {
 				return super.loadClass(name, resolve);
 			}
 			if (name.startsWith("able.prog.")) {

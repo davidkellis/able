@@ -1,0 +1,15 @@
+package exec_15_08_output_before_stack_overflow
+
+## Stack exhaustion is a fatal abort (exit 1, one line on stderr), but output
+## printed before it still appears, before the abort's line.
+
+import able.io.{stderr, write_all, string_to_bytes}
+
+fn depth(n: i64) -> i64 { depth(n + 1) + 1 }
+
+fn main() -> void {
+  print("start")
+  write_all(stderr(), string_to_bytes("warning\n"))
+  print("recursing")
+  print(depth(0))
+}

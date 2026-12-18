@@ -205,7 +205,13 @@ func runExecFixture(t *testing.T, dir string, execMode testExecMode) {
 	interp := newTestInterpreter(t, execMode, executor)
 	mode := configureFixtureTypechecker(interp)
 	var stdout []string
-	registerPrint(interp, &stdout)
+	var merged *mergedFixtureOutput
+	if manifest.Expect.Output != nil {
+		merged = captureMergedFixtureOutput(t, interp, &stdout)
+		defer merged.restore()
+	} else {
+		registerPrint(interp, &stdout)
+	}
 
 	exitCode := 0
 	var runtimeErr error
@@ -267,6 +273,18 @@ func runExecFixture(t *testing.T, dir string, execMode testExecMode) {
 	if expected.Stdout != nil {
 		if !reflect.DeepEqual(stdout, expected.Stdout) {
 			t.Fatalf("stdout mismatch: expected %v, got %v", expected.Stdout, stdout)
+		}
+	}
+
+	if merged != nil {
+		output := merged.lines(t)
+		if runtimeErr != nil {
+			output = append(output, expandFixtureLines([]string{DescribeRuntimeDiagnostic(interp.BuildRuntimeDiagnostic(runtimeErr))})...)
+		} else if mainMessage != "" {
+			output = append(output, expandFixtureLines([]string{mainMessage})...)
+		}
+		if !mergedOutputMatches(expected.Output, output, expected.Exit) {
+			t.Fatalf("merged output mismatch: expected %q, got %q", expected.Output, output)
 		}
 	}
 
