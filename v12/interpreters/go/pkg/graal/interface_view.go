@@ -94,6 +94,9 @@ func implementationCarrierLayout(typ valType, structs map[string]*structLayout) 
 		primitiveImplLayouts = map[string]*structLayout{}
 	}
 	primitiveImplLayouts[key] = layout
+	if typ.kind == kindUnion {
+		registerUnionCarrier(layout)
+	}
 	return layout
 }
 

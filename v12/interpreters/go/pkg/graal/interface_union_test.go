@@ -162,3 +162,32 @@ fn main() {value:=Alpha {}.choose(Beta {});print(value match {case Alpha=>"bad",
 		t.Fatal("erased a static-only union Self argument")
 	}
 }
+
+func TestUnionCarriersFollowCompilationAndMethodRegistration(t *testing.T) {
+	resetCompileState()
+	defer resetCompileState()
+	value := stringType()
+	direct := implementationCarrierLayout(value, nil)
+	register := func(name string) *structLayout {
+		union := &unionLayout{className: name, variants: []valType{value, boolType()}}
+		allUnions[name] = union
+		return implementationCarrierLayout(unionType(union), nil)
+	}
+	z, a := register("Z"), register("A")
+	if got := implementationLayoutsWithCarrier(value, direct); len(got) != 1 || got[0] != direct {
+		t.Fatalf("unexpected carriers before methods were attached: %v", got)
+	}
+	z.methodImpls = []boundMethod{{}}
+	a.methodImpls = []boundMethod{{}}
+	if again := implementationCarrierLayout(unionType(allUnions["Z"]), nil); again != z {
+		t.Fatal("union carrier was recreated")
+	}
+	got := implementationLayoutsWithCarrier(value, direct)
+	if len(got) != 3 || got[0] != direct || got[1] != a || got[2] != z {
+		t.Fatalf("want direct carrier followed by A and Z, got %v", got)
+	}
+	resetCompileState()
+	if len(unionImplLayouts) != 0 {
+		t.Fatal("union carriers survived compilation reset")
+	}
+}

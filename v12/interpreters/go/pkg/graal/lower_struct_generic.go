@@ -57,6 +57,7 @@ func resetCompileState() {
 	primitiveDivModTemplate = nil
 	allIfaces = map[string]*ifaceLayout{}
 	primitiveImplLayouts = map[string]*structLayout{}
+	unionImplLayouts = nil
 	interfaceViews = map[string]interfaceView{}
 	foreignInterfaceBridges = map[string]foreignInterfaceBridge{}
 	methodTargets = nil

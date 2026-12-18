@@ -2,6 +2,7 @@ package graal
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 
 	"able/interpreter-go/pkg/ast"
@@ -58,23 +59,32 @@ func implementationLayoutsFor(value valType, structs map[string]*structLayout) [
 	return implementationLayoutsWithCarrier(value, direct)
 }
 
+// Only union carriers can contribute implementations alongside the direct
+// carrier. Keep them in dispatch order as they are created. Their methods
+// can be populated later, so membership is checked at lookup time.
+var unionImplLayouts []*structLayout
+
+func registerUnionCarrier(layout *structLayout) {
+	i := sort.Search(len(unionImplLayouts), func(i int) bool {
+		return unionImplLayouts[i].className >= layout.className
+	})
+	unionImplLayouts = slices.Insert(unionImplLayouts, i, layout)
+}
+
 func implementationLayoutsWithCarrier(value valType, direct *structLayout) []*structLayout {
 	var layouts []*structLayout
 	if direct != nil {
 		layouts = append(layouts, direct)
 	}
-	var unions []*structLayout
-	for _, layout := range primitiveImplLayouts {
-		if layout == direct || layout.primitiveType == nil || layout.primitiveType.kind != kindUnion ||
-			len(layout.methodImpls)+len(layout.genericImpls) == 0 {
+	for _, layout := range unionImplLayouts {
+		if layout == direct || len(layout.methodImpls)+len(layout.genericImpls) == 0 {
 			continue
 		}
 		if unionTargetContains(*layout.primitiveType, value) {
-			unions = append(unions, layout)
+			layouts = append(layouts, layout)
 		}
 	}
-	sort.Slice(unions, func(i, j int) bool { return unions[i].className < unions[j].className })
-	return append(layouts, unions...)
+	return layouts
 }
 
 func implementationOwnerLayout(value valType, iface *ifaceLayout, structs map[string]*structLayout) *structLayout {
