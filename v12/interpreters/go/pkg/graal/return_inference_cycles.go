@@ -1,6 +1,10 @@
 package graal
 
-import "fmt"
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 type pendingFunctionReturn struct{ function *fnSig }
 
@@ -105,7 +109,32 @@ func (g *gen) seedRecursiveReturns() error {
 			}
 		}
 		if !progress {
+			s.seedRecursingReturns()
 			return nil
 		}
+	}
+}
+
+// seedRecursingReturns guesses void for the active functions without a seed
+// whose every result is a call to another such function: every path recurses
+// into the cycle (§7.1.1). The fixpoint in solveFunctionReturns confirms it.
+func (s *returnInference) seedRecursingReturns() {
+	open := map[string]*fnSig{}
+	for _, fn := range s.order {
+		if _, known := s.guesses[fn]; !known && s.frames[fn] != nil && fn.fn != nil && fn.fn.ID != nil {
+			open[fn.fn.ID.Name] = fn
+		}
+	}
+	for changed := true; changed; {
+		changed = false
+		for name, fn := range open {
+			if !ast.EveryResultCalls(fn.fn, func(callee string) bool { return open[callee] != nil }) {
+				delete(open, name)
+				changed = true
+			}
+		}
+	}
+	for _, fn := range open {
+		s.guesses[fn] = valType{kind: kindVoid}
 	}
 }
