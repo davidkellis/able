@@ -1,0 +1,86 @@
+package exec_14_28_regex_inline_flags_streams
+
+## Semantics (spec 14.2.3, 14.2.4): RE2 inline flags (?i) (?m) (?s) (?U)
+## override the matching options for the rest of their group, or inside
+## (?flags:re); multi-line $ also matches at the end of the text. Scanners
+## and RegexSet.iter select leftmost-first like find_all: a scanner yields
+## find_all's matches however the input is chunked, and a set selects like
+## the alternation of its patterns in source order.
+
+import able.kernel.{Array}
+import able.text.regex.{Regex, Match, RegexOptions, RegexScanner, RegexSet, RegexSetMatch}
+
+fn all(label: String, pattern: String, haystack: String) -> void {
+  Regex.compile(pattern) match {
+    case regex: Regex => {
+      parts: Array String := Array.new()
+      for found in regex.find_all(haystack) { parts.push(`${found.span.start}-${found.span.end}`) }
+      print(`${label} ${parts.join(" ")}`)
+    },
+    case err: Error => print(`${label} error ${err.message()}`)
+  }
+}
+
+fn drain(scanner: RegexScanner, parts: Array String) -> void {
+  loop {
+    scanner.next() match {
+      case found: Match => parts.push(`${found.matched}@${found.span.start}-${found.span.end}`),
+      case _ => { break }
+    }
+  }
+}
+
+fn stream(label: String, pattern: String, chunks: Array String) -> void {
+  Regex.compile(pattern) match {
+    case regex: Regex => {
+      parts: Array String := Array.new()
+      scanner := regex.scan("")
+      for chunk in chunks {
+        scanner.feed(chunk)
+        drain(scanner, parts)
+      }
+      scanner.flush()
+      drain(scanner, parts)
+      print(`${label} ${parts.join(" ")}`)
+    },
+    case err: Error => print(`${label} error ${err.message()}`)
+  }
+}
+
+fn set_iter(label: String, patterns: Array String, haystack: String) -> void {
+  RegexSet.compile(patterns) match {
+    case set: RegexSet => {
+      parts: Array String := Array.new()
+      for found in set.iter(haystack) { parts.push(`${found.pattern_index}@${found.span.start}-${found.span.end}`) }
+      print(`${label} ${parts.join(" ")}`)
+    },
+    case err: Error => print(`${label} error ${err.message()}`)
+  }
+}
+
+fn main() -> void {
+  all("fold", "(?i)ab", "AB aB ab")
+  all("fold-scoped", "(?i:a)b", "Ab AB")
+  all("fold-off", "(?i)a(?-i)b", "AB Ab")
+  all("multiline", "(?m)^\\w+$", "ab\ncd")
+  all("dot-all", "(?s)a.b", "a\nb")
+  all("ungreedy", "(?U)a+", "aa")
+  all("ungreedy-lazy", "(?U)a+?", "aa")
+  all("combined", "(?im)^b", "a\nB")
+  options := RegexOptions.default()
+  options.multiline = true
+  Regex.compile_with_options("\\w$", options) match {
+    case regex: Regex => {
+      parts: Array String := Array.new()
+      for found in regex.find_all("ab\ncd") { parts.push(found.matched) }
+      print(`option-multiline-end ${parts.join(" ")}`)
+    },
+    case err: Error => print(`option-multiline-end error ${err.message()}`)
+  }
+  stream("scan-first", "a|ab", ["a", "b a", "b"])
+  stream("scan-lazy", "a+?", ["aa", "a"])
+  stream("scan-groups", "(a|)+", ["a", "a"])
+  set_iter("set-first", ["a", "ab"], "ab")
+  set_iter("set-order", ["ab", "a."], "ab")
+  set_iter("set-leftmost", ["b", "ab"], "ab")
+}

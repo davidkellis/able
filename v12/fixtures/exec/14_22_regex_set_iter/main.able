@@ -33,6 +33,9 @@ fn show_iter(label: String, iter: RegexSetIter) -> void {
   }
 }
 
+## `iter` is leftmost-first: at the leftmost start, the first pattern that
+## matches there picks the span (`a` gives 0-1, not `aa`'s 0-2), and every
+## pattern whose own match is that span is reported.
 fn main() -> void {
   RegexSet.compile(patterns4("cat", "c.t", "dog", "at")) match {
     case set: RegexSet => show_iter("order", set.iter("dog cat")),
@@ -40,8 +43,8 @@ fn main() -> void {
   }
 
   RegexSet.compile(patterns3("a", "aa", "a+")) match {
-    case set: RegexSet => show_iter("longest", set.iter("aaX")),
-    case _ => print("longest compile error")
+    case set: RegexSet => show_iter("first", set.iter("aaX")),
+    case _ => print("first compile error")
   }
 
   RegexSet.compile(patterns3("ab", "b", "x")) match {

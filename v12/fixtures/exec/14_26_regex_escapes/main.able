@@ -1,10 +1,11 @@
 package exec_14_26_regex_escapes
 
-## Semantics (spec 14.2, RE2-style syntax): \d \w \s are ASCII classes and
-## \D \W \S their complements, inside and outside brackets; \b \B are ASCII
+## Semantics (spec 14.2, RE2-style syntax): \d \w \s are Perl classes (on
+## ASCII text the Unicode-aware ones of 14.2.3 agree with the ASCII ones) and
+## \D \W \S their complements, inside and outside brackets; \b \B are
 ## word-boundary assertions; \A \z are absolute anchors; escaped punctuation
-## is literal. Backreferences are UnsupportedFeature (14.2.3) and unknown
-## escapes are InvalidPattern.
+## is literal; \p{L} is a Unicode category. Backreferences are
+## UnsupportedFeature (14.2.3) and unknown escapes are InvalidPattern.
 
 import able.text.regex.{Regex, Match, RegexUnsupportedFeature, RegexInvalidPattern, RegexOptions}
 
