@@ -1,0 +1,12 @@
+{
+  "description": "Spec 14.1.2/6.12.0: Array's Iterable methods come from the kernel impl, so literal and annotated arrays have them without a collections import; for loops need no import",
+  "expect": {
+    "stdout": [
+      "1",
+      "3",
+      "3",
+      "11"
+    ],
+    "exit": 0
+  }
+}
