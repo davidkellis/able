@@ -180,6 +180,7 @@ type gen struct {
 	arrayInterfaceCalls    map[*ast.FunctionCall]ast.Expression
 	mapLiterals            map[*ast.MapLiteral]*mapLiteralPlan
 	receiverContexts       map[*ast.MemberAccessExpression]valType
+	receiverFrames         []*memberReceiverFrame // member_receiver_reuse.go
 	matchContexts          map[*ast.MatchClause]valType
 	hashTraversals         map[ast.Expression]hashTraversal
 	hashHandleScratch      *binding

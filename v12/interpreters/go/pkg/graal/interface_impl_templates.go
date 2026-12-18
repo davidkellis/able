@@ -76,6 +76,7 @@ func noteInterfaceImpl(filename string, impl *ast.ImplementationDefinition, ifac
 		materializations: map[string]*ifaceLayout{}, selections: map[string]*ifaceLayout{},
 	}
 	interfaceImplTemplates = append(interfaceImplTemplates, template)
+	implementationGeneration++
 	if impl.ImplName != nil {
 		activeGlobals.namedImpls[impl.ImplName.Name].template = template
 	}
@@ -96,13 +97,19 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 	if err := interfaceImplErrors[key]; err != nil {
 		return err
 	}
+	if implementationSaturated(key) {
+		return nil
+	}
+	startGeneration, _ := implementationPassStart()
 	source := allIfaces[value.class]
 	base := source
 	if base != nil && base.template != nil {
 		base = base.template
 	}
+	var passGeneration, passTransients uint64
 	for progress := true; progress; {
 		progress = false
+		passGeneration, passTransients = implementationPassStart()
 		for _, template := range interfaceImplTemplates {
 			// Generic named implementations are materialized by their own name,
 			// only for the receiver for which the caller requests them.
@@ -110,7 +117,11 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 				continue
 			}
 			if (template.target != nil && base != template.target) || template.staticallyRejects(value) ||
-				template.applied[receiverKey] || template.applied[key] || template.resolving[key] {
+				template.applied[receiverKey] || template.applied[key] {
+				continue
+			}
+			if template.resolving[key] {
+				implementationTransients++
 				continue
 			}
 			template.resolving[key] = true
@@ -118,6 +129,7 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 			delete(template.resolving, key)
 			if err != nil {
 				interfaceImplErrors[key] = err
+				verifyImplementationPass(key, startGeneration, err)
 				return err
 			}
 			if applied {
@@ -126,6 +138,8 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 			}
 		}
 	}
+	verifyImplementationPass(key, startGeneration, nil)
+	noteImplementationPass(key, passGeneration, passTransients)
 	return nil
 }
 
@@ -150,11 +164,17 @@ func ensureNamedImplementation(impl *namedImplementation, value valType, structs
 	return err
 }
 
-func (template *interfaceImplTemplate) apply(value valType, receiverKey string, want *ifaceLayout) (bool, error) {
+func (template *interfaceImplTemplate) apply(value valType, receiverKey string, want *ifaceLayout) (applied bool, err error) {
+	defer func() {
+		if applied {
+			implementationGeneration++ // a new selection or materialization
+		}
+	}()
 	// A closed union can admit several member views. Resolving its declared
 	// target may itself demand a member, so guard that recursive resolution.
 	if len(template.definition.GenericParams) == 0 {
 		if template.closedResolving {
+			implementationTransients++
 			return false, nil
 		}
 		template.closedResolving = true
@@ -282,6 +302,7 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 	// The key names the full evidence: baseImplementationUnpublished reads it.
 	materializationKey := "target:" + typeKey(target) + dictionarySpecKey(target) + contractKey
 	if template.resolving[materializationKey] {
+		implementationTransients++
 		return false, nil
 	}
 	template.resolving[materializationKey] = true
@@ -293,6 +314,7 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 	activeGlobals = definitionGlobals
 	fns, dictionary, err := collectConcreteImpl(template.filename, impl, template.iface, template.index, structs, ifaces, bound, materializationContract)
 	if errors.Is(err, errImplementationDeferred) {
+		implementationTransients++
 		return false, nil // retried once the base implementation is published
 	}
 	if err != nil {

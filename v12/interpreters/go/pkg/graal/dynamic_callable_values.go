@@ -19,7 +19,7 @@ func (g *gen) openCallableValue(call *ast.FunctionCall) bool {
 		if g.inDynamicRealm() && g.directDynamicResult(member.Object) {
 			return true
 		}
-		receiver, err := g.inferHandleType(member.Object)
+		receiver, err := g.memberObjectType(member)
 		return err == nil && g.openFieldReceiver(receiver)
 	}
 	if id, named := call.Callee.(*ast.Identifier); named {
