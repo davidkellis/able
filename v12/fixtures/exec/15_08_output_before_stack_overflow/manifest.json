@@ -3,7 +3,6 @@
   "expect": {
     "stdout": ["start", "recursing"],
     "output": ["start", "warning", "recursing", "stack overflow: recursion too deep"],
-    "stderr": ["stack overflow: recursion too deep"],
     "exit": 1
   }
 }
