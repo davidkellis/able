@@ -50,15 +50,17 @@ Architecture and acceptance criteria:
 5. Address reproduced correctness failures before making speed claims.
 6. Run build/test/timing jobs serially through `v12/graal/run_bounded.py`.
    Keep the verified 3 GiB cgroup limit, zero swap and 8 GiB host reserve.
-   Use fresh-process Go root/fixture batches: the monolithic interpreter process
-   retained about 2 GiB and timed out under pressure. Keep failed logs separate.
+   Prioritize JVM unit tests, exec fixtures and canonical stdlib tests.
+   Keep failed logs separate.
 
 ## Current handoff
 
-2026-12-18 — Keep Able gate-q6 (17ad6ead) paired with able-stdlib
-6e5bb57. The iteration protocol now lives in the kernel. See the
+2026-12-18 — The maintainer reaffirmed full JVM implementation and
+optimization as the priorities. Work on the shared frontend as needed for
+the JVM. Other backends and interpreter parity are out of scope.
+Use able-stdlib 6e5bb57 with the kernel iteration protocol. See the
 [December integration record](v12/design/2026-12-graal-integration.md).
-For mq7, verify harnessmem, ccspeed2, jvmgaps7 and perf4b together.
+The mq7 integration branch is gate-q7. Verify the JVM changes together.
 Review perf3 and stdlib-perf3 separately first. The compiler currently
 selects their cursor loop by stdlib package name. Keep ordinary nominal
 types on the shared lowering path and confirm mutation semantics before
