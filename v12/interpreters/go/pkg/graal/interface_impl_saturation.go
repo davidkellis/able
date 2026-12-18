@@ -38,6 +38,7 @@ var implementationMemo = implementationMemoMode()
 
 func resetImplementationSaturation() {
 	saturatedImplementations = map[string]uint64{}
+	bridgedGenericImpls = map[genericImplKey]genericImplProgress{}
 }
 
 // implementationSaturated reports whether a pass for key may be skipped.
@@ -79,4 +80,53 @@ func verifyImplementationPass(key string, generation uint64, err error) {
 	if previous, ok := saturatedImplementations[key]; ok && previous == generation && (err != nil || implementationGeneration != generation) {
 		panic(fmt.Sprintf("ablegraal: saturated implementation request %q changed on a repeated pass (err=%v)", key, err))
 	}
+}
+
+// Bridged generic implementation slots.
+//
+// missingGenericImpls runs after every new materialization and rebuilt the
+// forwarder signature of every (carrier, generic impl, specialization)
+// combination, only to find most of them already bridged. Specialization
+// lists only grow, so each carrier's generic impl records how many of its
+// owner's (and constructor context's) specializations are already bridged.
+// ABLE_GRAAL_IMPL_MEMO governs this memo too.
+
+type genericImplKey struct {
+	layout *structLayout
+	index  int
+}
+
+type genericImplProgress struct {
+	key          genericImplKey
+	ownerLength  int // specializations of the owner in this pass
+	owner, extra int // bridged owner and constructor context entries
+}
+
+var bridgedGenericImpls map[genericImplKey]genericImplProgress
+
+func genericImplProgressFor(layout *structLayout, index, ownerLength int) *genericImplProgress {
+	key := genericImplKey{layout: layout, index: index}
+	progress := bridgedGenericImpls[key]
+	if implementationMemo == "off" {
+		progress = genericImplProgress{}
+	}
+	progress.key, progress.ownerLength = key, ownerLength
+	return &progress
+}
+
+// bridged reports whether the specialization at position of this pass's
+// list (owner entries first, then constructor context entries) was bridged.
+func (p *genericImplProgress) bridged(position int) bool {
+	if position < p.ownerLength {
+		return position < p.owner
+	}
+	return position-p.ownerLength < p.extra
+}
+
+// finish records a completed pass over length entries.
+func (p *genericImplProgress) finish(length int) {
+	if bridgedGenericImpls == nil {
+		bridgedGenericImpls = map[genericImplKey]genericImplProgress{}
+	}
+	bridgedGenericImpls[p.key] = genericImplProgress{owner: p.ownerLength, extra: length - p.ownerLength}
 }

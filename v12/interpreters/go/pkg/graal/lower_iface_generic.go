@@ -833,7 +833,7 @@ func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[s
 			continue
 		}
 		seen[layout.className] = true
-		for _, impl := range layout.genericImpls {
+		for index, impl := range layout.genericImpls {
 			owner := impl.method.owner
 			if owner == nil {
 				continue
@@ -842,8 +842,13 @@ func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[s
 			if concreteConstructorContext(impl.method) {
 				specializations = append(append([]specializedMethod(nil), specializations...), impl.method.context.specialized...)
 			}
-			for _, spec := range specializations {
+			progress := genericImplProgressFor(layout, index, len(owner.specialized))
+			for position, spec := range specializations {
 				if spec.tmpl.name != impl.method.name || spec.tmpl.owner != impl.method.owner {
+					continue
+				}
+				bridged := progress.bridged(position)
+				if bridged && implementationMemo != "verify" {
 					continue
 				}
 				sig, err := buildImplSpec(filename, impl, spec.concrete, spec.bound, structs, ifaces)
@@ -852,6 +857,9 @@ func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[s
 				}
 				if forwarderReady(layout, sig.jvm) {
 					continue
+				}
+				if bridged {
+					panic(fmt.Sprintf("ablegraal: bridged generic implementation %s needs a new forwarder %s", impl.method.name, sig.jvm))
 				}
 				if specs[sig.jvm] == nil {
 					specs[sig.jvm] = sig
@@ -871,6 +879,7 @@ func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[s
 				stored = implementationMethodSignature(stored, sig)
 				layout.methodImpls = append(layout.methodImpls, boundMethod{iface: via, method: stored, jvm: sig.jvm, sig: sig})
 			}
+			progress.finish(len(specializations))
 		}
 	}
 	return fresh, nil
