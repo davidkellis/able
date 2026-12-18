@@ -6,6 +6,16 @@ package ast
 // produces no result. Return inference uses it to find the functions of a
 // recursive cycle whose every path recurses (spec 7.1.1): their type is void.
 func EveryResultCalls(fn *FunctionDefinition, calls func(name string) bool) bool {
+	return EveryResultCallMatches(fn, func(call *FunctionCall) bool {
+		callee, isName := call.Callee.(*Identifier)
+		return isName && callee != nil && calls(callee.Name)
+	})
+}
+
+// EveryResultCallMatches is EveryResultCalls for any call shape: every
+// result is a call for which matches holds (a method call `self.name(...)`
+// or `#name(...)`, for instance).
+func EveryResultCallMatches(fn *FunctionDefinition, matches func(call *FunctionCall) bool) bool {
 	if fn == nil || fn.Body == nil {
 		return false
 	}
@@ -48,8 +58,7 @@ func EveryResultCalls(fn *FunctionDefinition, calls func(name string) bool) bool
 			leaf(n.Argument)
 		case *RaiseStatement:
 		case *FunctionCall:
-			callee, isName := n.Callee.(*Identifier)
-			if !isName || callee == nil || !calls(callee.Name) {
+			if !matches(n) {
 				ok = false
 			}
 		default:

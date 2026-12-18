@@ -107,8 +107,10 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 			// An empty block, including `void` itself, evaluates to void (spec 4).
 			resultType = StructType{StructName: "void"}
 		}
+		locals := localReturnInferenceFor(e.Body)
 	loop:
 		for idx, stmt := range e.Body {
+			diags = append(diags, c.inferLocalReturnsAt(blockEnv, locals, stmt)...)
 			switch s := stmt.(type) {
 			case *ast.ReturnStatement:
 				diags = append(diags, c.checkStatement(blockEnv, s)...)
@@ -418,8 +420,10 @@ func (c *Checker) checkBlockExpressionWithExpectedType(env *Environment, e *ast.
 	if len(e.Body) == 0 {
 		resultType = StructType{StructName: "void"} // `void` and `{}` (spec 4)
 	}
+	locals := localReturnInferenceFor(e.Body)
 loop:
 	for idx, stmt := range e.Body {
+		diags = append(diags, c.inferLocalReturnsAt(blockEnv, locals, stmt)...)
 		switch s := stmt.(type) {
 		case *ast.ReturnStatement:
 			diags = append(diags, c.checkStatement(blockEnv, s)...)

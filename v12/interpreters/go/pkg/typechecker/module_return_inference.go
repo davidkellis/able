@@ -29,15 +29,27 @@ type returnInferenceUnit struct {
 	recursive bool
 }
 
+// returnInferenceHost computes a member's body result against the current
+// provisional types and publishes a member's type to its callers.
+type returnInferenceHost struct {
+	result  func(def *ast.FunctionDefinition) Type
+	publish func(def *ast.FunctionDefinition, ret Type)
+	// method reports a member called with method syntax (`x.name(...)`).
+	method func(def *ast.FunctionDefinition) bool
+}
+
 // inferModuleReturns publishes the inferred return type of every
-// package-level function whose return type is omitted, and reports cycles
-// that nothing outside them calls.
+// package-level function and every method (in a methods block or an impl)
+// whose return type is omitted, and reports cycles that nothing outside them
+// calls.
 func (c *Checker) inferModuleReturns(env *Environment, module *ast.Module, fileDesignations map[string]*designationSet) []Diagnostic {
+	c.inferredReturns = map[*ast.FunctionDefinition]struct{}{}
+	c.methodOwners = map[*ast.FunctionDefinition]ast.Statement{}
 	candidates := c.returnInferenceCandidates(module)
 	if len(candidates) == 0 {
 		return nil
 	}
-	units := returnInferenceUnits(module, candidates)
+	units := returnInferenceUnits(candidates)
 
 	spec := c.speculativeChecker()
 	spec.bodyResults = map[*ast.FunctionDefinition]Type{}
@@ -61,12 +73,24 @@ func (c *Checker) inferModuleReturns(env *Environment, module *ast.Module, fileD
 		}
 	}
 
-	c.inferredReturns = map[*ast.FunctionDefinition]struct{}{}
+	host := returnInferenceHost{
+		result: func(def *ast.FunctionDefinition) Type {
+			owner := c.methodOwners[def]
+			if owner == nil {
+				spec.designations = spec.topLevelDesignationsFor(fileDesignations, def)
+				return spec.speculativeBodyResult(specEnv, def)
+			}
+			spec.designations = spec.topLevelDesignationsFor(fileDesignations, owner)
+			return spec.speculativeMethodResult(specEnv, def, owner)
+		},
+		publish: c.publishInferredReturn,
+		method:  func(def *ast.FunctionDefinition) bool { return c.methodOwners[def] != nil },
+	}
 	var diags []Diagnostic
 	for _, unit := range units {
-		diags = append(diags, c.inferUnitReturns(spec, specEnv, unit, fileDesignations)...)
+		diags = append(diags, c.inferUnitReturns(host, unit)...)
 	}
-	return append(diags, c.uncalledCycleDiagnostics(module, units)...)
+	return append(diags, c.uncalledCycleDiagnostics(module, units, spec.callableSelections)...)
 }
 
 func (c *Checker) returnInferenceCandidates(module *ast.Module) []*ast.FunctionDefinition {
@@ -87,12 +111,14 @@ func (c *Checker) returnInferenceCandidates(module *ast.Module) []*ast.FunctionD
 		}
 		out = append(out, def)
 	}
-	return out
+	return append(out, c.methodReturnInferenceCandidates(module)...)
 }
 
 // returnInferenceUnits orders the candidates' strongly connected components
 // of the call graph callee first (Tarjan's algorithm emits them that way).
-func returnInferenceUnits(module *ast.Module, candidates []*ast.FunctionDefinition) []returnInferenceUnit {
+// The graph links names, so a unit may join functions that only share a
+// name; inferring them together still reaches the same types.
+func returnInferenceUnits(candidates []*ast.FunctionDefinition) []returnInferenceUnit {
 	byName := map[string][]*ast.FunctionDefinition{}
 	for _, def := range candidates {
 		byName[def.ID.Name] = append(byName[def.ID.Name], def)
@@ -113,11 +139,22 @@ func returnInferenceUnits(module *ast.Module, candidates []*ast.FunctionDefiniti
 			}
 		}
 	}
+	var units []returnInferenceUnit
+	for _, members := range stronglyConnected(candidates, edges) {
+		units = append(units, returnInferenceUnit{members: members, recursive: len(members) > 1 || self[members[0]]})
+	}
+	return units
+}
+
+// stronglyConnected returns the strongly connected components of the graph,
+// callee first (Tarjan's algorithm emits them that way), each in the order
+// of nodes.
+func stronglyConnected(nodes []*ast.FunctionDefinition, edges map[*ast.FunctionDefinition][]*ast.FunctionDefinition) [][]*ast.FunctionDefinition {
 	index := map[*ast.FunctionDefinition]int{}
 	low := map[*ast.FunctionDefinition]int{}
 	onStack := map[*ast.FunctionDefinition]bool{}
 	var stack []*ast.FunctionDefinition
-	var units []returnInferenceUnit
+	var components [][]*ast.FunctionDefinition
 	next := 0
 	var visit func(def *ast.FunctionDefinition)
 	visit = func(def *ast.FunctionDefinition) {
@@ -136,33 +173,31 @@ func returnInferenceUnits(module *ast.Module, candidates []*ast.FunctionDefiniti
 		if low[def] != index[def] {
 			return
 		}
-		var members []*ast.FunctionDefinition
+		members := map[*ast.FunctionDefinition]bool{}
 		for {
 			top := stack[len(stack)-1]
 			stack = stack[:len(stack)-1]
 			onStack[top] = false
-			members = append(members, top)
+			members[top] = true
 			if top == def {
 				break
 			}
 		}
 		// Source order, for stable diagnostics.
 		ordered := make([]*ast.FunctionDefinition, 0, len(members))
-		for _, candidate := range candidates {
-			for _, member := range members {
-				if member == candidate {
-					ordered = append(ordered, member)
-				}
+		for _, node := range nodes {
+			if members[node] {
+				ordered = append(ordered, node)
 			}
 		}
-		units = append(units, returnInferenceUnit{members: ordered, recursive: len(ordered) > 1 || self[def]})
+		components = append(components, ordered)
 	}
-	for _, def := range candidates {
+	for _, def := range nodes {
 		if _, visited := index[def]; !visited {
 			visit(def)
 		}
 	}
-	return units
+	return components
 }
 
 // referencedNames collects the identifiers a node mentions.
@@ -177,7 +212,7 @@ func referencedNames(node ast.Node) map[string]struct{} {
 	return names
 }
 
-func (c *Checker) inferUnitReturns(spec *Checker, env *Environment, unit returnInferenceUnit, fileDesignations map[string]*designationSet) []Diagnostic {
+func (c *Checker) inferUnitReturns(host returnInferenceHost, unit returnInferenceUnit) []Diagnostic {
 	current := map[*ast.FunctionDefinition]Type{}
 	for _, def := range unit.members {
 		current[def] = UnknownType{}
@@ -185,12 +220,11 @@ func (c *Checker) inferUnitReturns(spec *Checker, env *Environment, unit returnI
 	pass := func() bool {
 		grew := false
 		for _, def := range unit.members {
-			spec.designations = spec.topLevelDesignationsFor(fileDesignations, def)
-			result := spec.speculativeBodyResult(env, def)
+			result := host.result(def)
 			next := settleInferredReturn(buildUnionType(current[def], result))
 			if !sameInferredReturn(current[def], next) {
 				current[def] = next
-				c.publishInferredReturn(def, next)
+				host.publish(def, next)
 				grew = true
 			}
 		}
@@ -207,7 +241,7 @@ func (c *Checker) inferUnitReturns(spec *Checker, env *Environment, unit returnI
 		if i == limit || unbounded(current) {
 			// No finite type contains every result, e.g. `[f(n - 1)]`.
 			for _, def := range unit.members {
-				c.publishInferredReturn(def, UnknownType{})
+				host.publish(def, UnknownType{})
 			}
 			c.markInferredReturns(unit)
 			return []Diagnostic{{
@@ -223,9 +257,9 @@ func (c *Checker) inferUnitReturns(spec *Checker, env *Environment, unit returnI
 		}
 		voided = true
 		grew := false
-		for _, def := range voidMembers(unit, current) {
+		for _, def := range voidMembers(unit, current, host.method) {
 			current[def] = StructType{StructName: "void"}
-			c.publishInferredReturn(def, current[def])
+			host.publish(def, current[def])
 			grew = true
 		}
 		if !grew {
@@ -246,6 +280,9 @@ func unbounded(current map[*ast.FunctionDefinition]Type) bool {
 }
 
 func (c *Checker) markInferredReturns(unit returnInferenceUnit) {
+	if c.inferredReturns == nil {
+		c.inferredReturns = map[*ast.FunctionDefinition]struct{}{}
+	}
 	for _, def := range unit.members {
 		c.inferredReturns[def] = struct{}{}
 	}
@@ -268,10 +305,19 @@ func (c *Checker) speculativeBodyResult(env *Environment, def *ast.FunctionDefin
 
 // publishInferredReturn makes callers see def's return type.
 func (c *Checker) publishInferredReturn(def *ast.FunctionDefinition, ret Type) {
+	if owner := c.methodOwners[def]; owner != nil {
+		c.publishMethodReturn(def, owner, ret)
+		return
+	}
 	sig := c.functionDecls[def]
 	sig.Return = ret
 	c.functionDecls[def] = sig
-	name := def.ID.Name
+	c.publishBindingReturn(def.ID.Name, def, ret)
+}
+
+// publishBindingReturn updates the package binding name when it is def (or
+// one of its overloads is).
+func (c *Checker) publishBindingReturn(name string, def *ast.FunctionDefinition, ret Type) {
 	for _, env := range []*Environment{c.moduleEnv, c.global} {
 		if env == nil || !env.HasInCurrentScope(name) {
 			continue
@@ -326,20 +372,40 @@ func sameInferredReturn(a, b Type) bool {
 }
 
 // voidMembers are the members still without a type whose every result is a
-// call to such a member: every path recurses into the cycle (§7.1.1).
-func voidMembers(unit returnInferenceUnit, current map[*ast.FunctionDefinition]Type) []*ast.FunctionDefinition {
-	names := map[string]*ast.FunctionDefinition{}
+// call to such a member: every path recurses into the cycle (§7.1.1). A
+// method member is called as `x.name(...)` or `#name(...)`, any other as
+// `name(...)`.
+func voidMembers(unit returnInferenceUnit, current map[*ast.FunctionDefinition]Type, method func(*ast.FunctionDefinition) bool) []*ast.FunctionDefinition {
 	candidates := map[*ast.FunctionDefinition]bool{}
 	for _, def := range unit.members {
-		names[def.ID.Name] = def
 		if isUnknownType(current[def]) {
 			candidates[def] = true
 		}
 	}
+	open := func(name string, methodCall bool) bool {
+		for def := range candidates {
+			if def.ID.Name == name && method != nil && method(def) == methodCall {
+				return true
+			}
+		}
+		return false
+	}
+	calls := func(call *ast.FunctionCall) bool {
+		switch callee := call.Callee.(type) {
+		case *ast.Identifier:
+			return callee != nil && open(callee.Name, false)
+		case *ast.MemberAccessExpression:
+			member, ok := callee.Member.(*ast.Identifier)
+			return ok && member != nil && open(member.Name, true)
+		case *ast.ImplicitMemberExpression:
+			return callee != nil && callee.Member != nil && open(callee.Member.Name, true)
+		}
+		return false
+	}
 	for changed := true; changed; {
 		changed = false
 		for def := range candidates {
-			if !ast.EveryResultCalls(def, func(name string) bool { return candidates[names[name]] }) {
+			if !ast.EveryResultCallMatches(def, calls) {
 				delete(candidates, def)
 				changed = true
 			}
@@ -354,41 +420,123 @@ func voidMembers(unit returnInferenceUnit, current map[*ast.FunctionDefinition]T
 	return out
 }
 
-// uncalledCycleDiagnostics reports cycles of inferred functions that nothing
-// outside the cycle calls (§7.1.1). A public member of a library package may
-// be called by its importers, so only the entry package (the one defining
-// main) and private members are judged.
-func (c *Checker) uncalledCycleDiagnostics(module *ast.Module, units []returnInferenceUnit) []Diagnostic {
-	var diags []Diagnostic
+// recursiveCycles splits the units into the cycles their members' calls
+// resolve to (selections from the final speculative checks): the name graph
+// that formed the units may join functions that merely share a name.
+func recursiveCycles(units []returnInferenceUnit, selections CallableSelectionMap) [][]*ast.FunctionDefinition {
+	var cycles [][]*ast.FunctionDefinition
 	for _, unit := range units {
 		if !unit.recursive {
 			continue
 		}
-		members := map[ast.Statement]bool{}
-		names := map[string]bool{}
-		judged := true
+		members := map[*ast.FunctionDefinition]bool{}
 		for _, def := range unit.members {
 			members[def] = true
-			names[def.ID.Name] = true
+		}
+		edges := map[*ast.FunctionDefinition][]*ast.FunctionDefinition{}
+		self := map[*ast.FunctionDefinition]bool{}
+		for _, def := range unit.members {
+			ast.Walk(def.Body, func(node ast.Node) bool {
+				call, ok := node.(*ast.FunctionCall)
+				if !ok || call == nil {
+					return true
+				}
+				if callee := selections[call]; members[callee] {
+					edges[def] = append(edges[def], callee)
+					self[def] = self[def] || callee == def
+				}
+				return true
+			})
+		}
+		for _, component := range stronglyConnected(unit.members, edges) {
+			if len(component) > 1 || self[component[0]] {
+				cycles = append(cycles, component)
+			}
+		}
+	}
+	return cycles
+}
+
+// uncalledCycleDiagnostic reports a cycle of inferred functions that nothing
+// outside it calls (§7.1.1); calledFromOutside reports whether something
+// outside the members mentions one of the given names.
+func uncalledCycleDiagnostic(cycle []*ast.FunctionDefinition, calledFromOutside func(members map[*ast.FunctionDefinition]bool, names map[string]bool) bool) *Diagnostic {
+	members := map[*ast.FunctionDefinition]bool{}
+	names := map[string]bool{}
+	labels := make([]string, len(cycle))
+	for i, def := range cycle {
+		members[def] = true
+		names[def.ID.Name] = true
+		labels[i] = def.ID.Name
+	}
+	if calledFromOutside(members, names) {
+		return nil
+	}
+	message := fmt.Sprintf("typechecker: recursive function %s is never called from outside itself, so its return type cannot be inferred; declare it (spec 7.1.1)", labels[0])
+	if len(labels) > 1 {
+		message = fmt.Sprintf("typechecker: mutually recursive functions %s are never called from outside their cycle, so their return types cannot be inferred; declare the return type of at least one (spec 7.1.1)", strings.Join(labels, ", "))
+	}
+	return &Diagnostic{Message: message, Node: cycle[0]}
+}
+
+// uncalledCycleDiagnostics reports the module's cycles that nothing outside
+// them calls. A public member of a library package may be called by its
+// importers, so only the entry package (the one defining main) and private
+// members are judged.
+func (c *Checker) uncalledCycleDiagnostics(module *ast.Module, units []returnInferenceUnit, selections CallableSelectionMap) []Diagnostic {
+	var diags []Diagnostic
+	for _, cycle := range recursiveCycles(units, selections) {
+		judged := true
+		for _, def := range cycle {
 			judged = judged && (c.entryModule || def.IsPrivate)
 		}
-		if !judged || cycleCalledFromOutside(module, members, names) {
+		if !judged {
 			continue
 		}
-		labels := make([]string, len(unit.members))
-		for i, def := range unit.members {
-			labels[i] = def.ID.Name
+		outside := func(members map[*ast.FunctionDefinition]bool, names map[string]bool) bool {
+			return statementsMention(module.Body, members, names)
 		}
-		message := fmt.Sprintf("typechecker: recursive function %s is never called from outside itself, so its return type cannot be inferred; declare it (spec 7.1.1)", labels[0])
-		if len(labels) > 1 {
-			message = fmt.Sprintf("typechecker: mutually recursive functions %s are never called from outside their cycle, so their return types cannot be inferred; declare the return type of at least one (spec 7.1.1)", strings.Join(labels, ", "))
+		if diag := uncalledCycleDiagnostic(cycle, outside); diag != nil {
+			diags = append(diags, *diag)
 		}
-		diags = append(diags, Diagnostic{
-			Message: message,
-			Node:    unit.members[0],
-		})
 	}
 	return diags
+}
+
+// statementsMention reports whether a statement, other than the members'
+// own definitions (directly or in a methods block or impl), mentions one of
+// the names.
+func statementsMention(stmts []ast.Statement, members map[*ast.FunctionDefinition]bool, names map[string]bool) bool {
+	mentions := func(node ast.Node) bool {
+		for name := range referencedNames(node) {
+			if names[name] {
+				return true
+			}
+		}
+		return false
+	}
+	for _, stmt := range stmts {
+		var defs []*ast.FunctionDefinition
+		switch s := stmt.(type) {
+		case *ast.FunctionDefinition:
+			defs = []*ast.FunctionDefinition{s}
+		case *ast.MethodsDefinition:
+			defs = s.Definitions
+		case *ast.ImplementationDefinition:
+			defs = s.Definitions
+		default:
+			if mentions(stmt) {
+				return true
+			}
+			continue
+		}
+		for _, def := range defs {
+			if def != nil && !members[def] && def.Body != nil && mentions(def.Body) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // definesEntryMain reports a module with a program entry point: no other
@@ -400,28 +548,6 @@ func definesEntryMain(module *ast.Module) bool {
 	for _, stmt := range module.Body {
 		if def, ok := stmt.(*ast.FunctionDefinition); ok && isEntryMain(def) {
 			return true
-		}
-	}
-	return false
-}
-
-func cycleCalledFromOutside(module *ast.Module, members map[ast.Statement]bool, names map[string]bool) bool {
-	for _, stmt := range module.Body {
-		if members[stmt] {
-			continue
-		}
-		if def, ok := stmt.(*ast.FunctionDefinition); ok && def != nil {
-			for name := range referencedNames(def.Body) {
-				if names[name] {
-					return true
-				}
-			}
-			continue
-		}
-		for name := range referencedNames(stmt) {
-			if names[name] {
-				return true
-			}
 		}
 	}
 	return false

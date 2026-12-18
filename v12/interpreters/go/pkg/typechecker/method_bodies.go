@@ -18,6 +18,10 @@ func (c *Checker) checkMethodBodies(env *Environment, defs []*ast.FunctionDefini
 		if !ok {
 			continue
 		}
+		if _, inferred := c.inferredReturns[def]; inferred {
+			// The body is checked as written; callers see the inferred type.
+			sig.Return = UnknownType{}
+		}
 		if def.IsMethodShorthand && len(sig.Params) == len(def.Params)+1 {
 			// `fn #name(...)` declares no self parameter; its receiver is
 			// reached through `#member`.

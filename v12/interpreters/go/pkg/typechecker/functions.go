@@ -142,7 +142,9 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 			if c.bodyResults != nil {
 				c.bodyResults[def] = result
 			}
-			if _, collected := c.functionDecls[def]; !collected && env != nil && def.ID != nil && fnType.Definition == def && exactTypeEquivalent(result, result) {
+			_, collected := c.functionDecls[def]
+			_, inferred := c.inferredReturns[def]
+			if !collected && !inferred && env != nil && def.ID != nil && fnType.Definition == def && exactTypeEquivalent(result, result) {
 				fnType.Return = result
 				env.Assign(def.ID.Name, fnType)
 			}
