@@ -42,6 +42,7 @@ fn main() {print(seven()); print(five())}
 func TestModuleEnvironmentImports(t *testing.T) {
 	root, stdlib, entry := resolverPackage(t)
 	t.Setenv("ABLE_MODULE_PATHS", filepath.Join(stdlib, "src")+string(os.PathListSeparator)+filepath.Join(root, "tools"))
+	t.Setenv("ABLE_STDLIB_ROOT", "")
 	jar, err := compileFile(entry)
 	if err != nil {
 		t.Fatal(err)
@@ -58,6 +59,7 @@ func TestModuleEnvironmentImports(t *testing.T) {
 func TestModuleEnvironmentRetainsKernelImports(t *testing.T) {
 	root, stdlib, entry := resolverPackage(t)
 	t.Setenv("ABLE_MODULE_PATHS", filepath.Join(stdlib, "src")+string(os.PathListSeparator)+filepath.Join(root, "tools"))
+	t.Setenv("ABLE_STDLIB_ROOT", "")
 	source := `package main
 import able.core.marker.{number::seven}
 import tools.lib.{number::five}
@@ -82,6 +84,7 @@ fn main() {print(seven());print(five());print(__able_f64_bits(-0.0))}`
 func TestModuleLockfileSources(t *testing.T) {
 	root, stdlib, entry := resolverPackage(t)
 	t.Setenv("ABLE_MODULE_PATHS", "")
+	t.Setenv("ABLE_STDLIB_ROOT", "")
 	manifest := "name: demo\ndependencies:\n  tools:\n    path: ../tools\n"
 	if err := os.WriteFile(filepath.Join(root, "entry", "package.yml"), []byte(manifest), 0o644); err != nil {
 		t.Fatal(err)
@@ -117,6 +120,7 @@ func TestCanonicalStdlibCollisionOnStandaloneSource(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("ABLE_MODULE_PATHS", stdlib+string(os.PathListSeparator)+other)
+	t.Setenv("ABLE_STDLIB_ROOT", "")
 	if _, err := compileFile(entry); err == nil || !strings.Contains(err.Error(), "multiple env-provided") {
 		t.Fatalf("conflicting stdlib roots: %v", err)
 	}

@@ -28,6 +28,7 @@ func isolateEnvironment(t *testing.T) string {
 	t.Setenv("ABLE_SOURCE_ROOT_ONLY", "1")
 	t.Setenv("ABLE_PATH", "")
 	t.Setenv("ABLE_MODULE_PATHS", "")
+	t.Setenv("ABLE_STDLIB_ROOT", "")
 	return root
 }
 

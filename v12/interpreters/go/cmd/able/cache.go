@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/interpreter"
@@ -34,14 +33,8 @@ func runCache(args []string) int {
 }
 
 func cachePrewarmSearchPaths() ([]driver.SearchPath, error) {
+	// collectSearchPaths includes ABLE_STDLIB_ROOT, as every frontend does.
 	paths := collectSearchPaths("", searchPathOptions{skipStdlibDiscovery: true})
-	if configuredStdlib := strings.TrimSpace(os.Getenv("ABLE_STDLIB_ROOT")); configuredStdlib != "" {
-		paths = append([]driver.SearchPath{{
-			Path:         configuredStdlib,
-			Kind:         driver.RootStdlib,
-			StdlibSource: driver.StdlibSourceEnv,
-		}}, paths...)
-	}
 	return finalizeSearchPaths(paths, false)
 }
 

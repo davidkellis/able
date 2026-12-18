@@ -18,6 +18,9 @@ var jvmTestHome struct {
 }
 
 func TestMain(m *testing.M) {
+	// ABLE_STDLIB_ROOT selects a stdlib root, and these tests build their
+	// own stdlib layouts; a developer's or harness's setting must not leak in.
+	_ = os.Unsetenv("ABLE_STDLIB_ROOT")
 	code := m.Run()
 	if jvmTestHome.dir != "" {
 		_ = os.RemoveAll(jvmTestHome.dir)

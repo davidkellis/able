@@ -10,6 +10,7 @@ import (
 func TestCanonicalSyncCustomProviderKeepsSourceMethods(t *testing.T) {
 	root, stdlib, entry := resolverPackage(t)
 	t.Setenv("ABLE_MODULE_PATHS", filepath.Join(stdlib, "src"))
+	t.Setenv("ABLE_STDLIB_ROOT", "")
 	files := map[string]string{
 		"stdlib/src/core/interfaces.able": `package interfaces
 interface Error {fn message(self:Self)->String;fn cause(self:Self)->?Error}`,
