@@ -103,6 +103,26 @@ func excludeShadowedMethodSets(specs []MethodSetSpec, currentPackage string, loc
 	return out
 }
 
+// excludeShadowedImplementations drops imported implementations for a type
+// named like one the module declares: there the name means the module's own
+// type, which those implementations do not cover (a local `struct
+// MapAdapter T` is not the stdlib's MapAdapter, whatever it implements).
+func excludeShadowedImplementations(specs []ImplementationSpec, currentPackage string, localTypes map[string]struct{}) []ImplementationSpec {
+	if len(localTypes) == 0 {
+		return specs
+	}
+	out := specs[:0]
+	for _, spec := range specs {
+		if spec.Package != "" && spec.Package != currentPackage {
+			if _, shadowed := localTypes[nominalBaseName(spec.Target)]; shadowed {
+				continue
+			}
+		}
+		out = append(out, spec)
+	}
+	return out
+}
+
 // reexportedMethodSets returns method sets visible through package pkg
 // because pkg re-exports their target type (§13.4): for each type pkg exposes
 // without declaring it (an alias or re-export), method sets for that type in

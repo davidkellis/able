@@ -257,3 +257,35 @@ func TestGraalTestCommandIndependentRoots(t *testing.T) {
 		t.Fatalf("independent roots: %s", out)
 	}
 }
+
+// A test file that resets the registry while it loads drops the tests of the
+// files loaded before it; the run fails as `able test` does.
+func TestGraalTestCommandFailsWhenATestFileDropsEarlierTests(t *testing.T) {
+	spec := func(name string, reset bool) string {
+		source := "import able.spec.*\n"
+		if reset {
+			source += "import able.test.registry.{clear_registry}\nclear_registry()\n"
+		}
+		return source + `describe("` + name + `",{s=>s.it("works",{ctx=>void})})`
+	}
+	for _, reset := range []bool{false, true} {
+		root := filepath.Dir(testProfileEntry(t, map[string]string{
+			"package.yml":       "name: audit_workspace\n",
+			"main.able":         "fn main()->void {}",
+			"alpha/a.spec.able": spec("alpha", false),
+			"beta/b.spec.able":  spec("beta", reset),
+		}))
+		for _, args := range [][]string{{"--list"}, nil} {
+			out, err, code := executeTestCommand(t, root, args...)
+			if !reset {
+				if code != 0 || !strings.Contains(out, "alpha") || !strings.Contains(out, "beta") {
+					t.Fatalf("%v without reset: exit %d: %s %s", args, code, out, err)
+				}
+				continue
+			}
+			if code != 2 || !strings.Contains(err, "loading b.spec.able (package audit_workspace.beta) dropped 1 tests") || !strings.Contains(err, "alpha::works") || strings.Contains(out, "beta") {
+				t.Fatalf("%v with reset: exit %d: %s %s", args, code, out, err)
+			}
+		}
+	}
+}

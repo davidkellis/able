@@ -1,0 +1,48 @@
+package main
+
+import able.core.interfaces.{Error}
+
+## A user error's message() and cause() are user code. Raising the error does
+## not call them: a rescued raise never does, and each runs only when the
+## failure is reported or the program asks for it.
+
+struct Inner {}
+
+impl Error for Inner {
+  fn message(self: Self) -> String { "inner" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+struct MyErr { code: i32 }
+
+impl Error for MyErr {
+  fn message(self: Self) -> String {
+    print("message called")
+    `boom ${self.code}`
+  }
+  fn cause(self: Self) -> ?Error {
+    print("cause called")
+    Inner {}
+  }
+}
+
+fn fail(code: i32) -> i32 { raise MyErr { code } }
+
+fn main() -> void {
+  v := do { raise MyErr { code: 1 }; 0 } rescue { case e: MyErr => e.code + 10 }
+  print(v)
+  w := fail(2) rescue { case e: MyErr => e.code + 20, case _ => 0 }
+  print(w)
+  x := do { raise MyErr { code: 4 }; 0 } rescue {
+    case e: Error => {
+      e.cause() match {
+        case nil => 0,
+        case c: Error => { print(c.message()); 1 }
+      }
+    }
+  }
+  print(x)
+  e: Error := MyErr { code: 3 }
+  print(e.message())
+  print("done")
+}

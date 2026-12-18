@@ -156,7 +156,7 @@ func formatRuntimeValue(interp *interpreter.Interpreter, val runtime.Value) stri
 		}
 		return name + " { " + strings.Join(fields, ", ") + " }"
 	case runtime.ErrorValue:
-		return v.Message
+		return v.Text()
 	case *runtime.InterfaceValue:
 		if interp != nil {
 			if rendered, err := interp.Stringify(v, nil); err == nil && rendered != "" {

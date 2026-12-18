@@ -1,0 +1,93 @@
+package main
+
+import able.core.interfaces.{Numeric}
+
+## An implementation of an interface with base interfaces also implements the
+## bases, taking the base methods it does not define from their defaults
+## (spec 10: base interfaces). The defaults are callable directly on the
+## struct; a default body's type parameter is the declaring interface's
+## (here bound to i32 through `GenChild for Self : Gen i32`). A separate
+## implementation of the base for the same target supplies the base instead.
+
+interface Gen T for Self {
+  fn get(self: Self) -> T;
+  fn zero_plus(self: Self) -> T where T: Numeric { T.zero() + self.get() }
+}
+interface GenChild for Self : Gen i32 {}
+
+interface Plain for Self {
+  fn base(self: Self) -> i32;
+  fn twice(self: Self) -> i32 { self.base() * 2 }
+}
+interface PlainChild for Self : Plain {}
+
+interface Source T for Self {
+  fn pull(self: Self) -> ?T;
+
+  fn keep(self: Self, predicate: T -> bool) -> Source T {
+    KeepAdapter { inner: self, predicate: predicate }
+  }
+}
+
+struct KeepAdapter T { inner: Source T, predicate: T -> bool }
+
+impl Source T for KeepAdapter T {
+  fn pull(self: Self) -> ?T {
+    wanted := self.predicate
+    loop {
+      self.inner.pull() match {
+        case nil => { return nil },
+        case value: T => { if wanted(value) { return value } }
+      }
+    }
+  }
+}
+
+interface SelfSource for Self : Source Self {}
+
+struct Counter { index: i32, limit: i32 }
+
+impl SelfSource for Counter {
+  fn pull(self: Self) -> ?Self {
+    if self.index >= self.limit { return nil }
+    self.index = self.index + 1
+    Counter { index: self.index, limit: self.limit }
+  }
+}
+
+struct A { n: i32 }
+impl Gen i32 for A { fn get(self: Self) -> i32 { self.n } }
+
+struct B { n: i32 }
+impl GenChild for B { fn get(self: Self) -> i32 { self.n } }
+
+struct C { n: i32 }
+impl Plain for C {
+  fn base(self: Self) -> i32 { self.n }
+  fn twice(self: Self) -> i32 { 100 }
+}
+impl PlainChild for C {}
+
+struct D { n: i32 }
+impl PlainChild for D { fn base(self: Self) -> i32 { self.n } }
+
+fn via_plain(p: Plain) -> i32 { p.twice() }
+fn via_child(p: PlainChild) -> i32 { p.twice() }
+
+fn main() -> void {
+  print(A { n: 3 }.zero_plus())
+  print(B { n: 4 }.zero_plus())
+  print(C { n: 5 }.twice())
+  print(D { n: 6 }.twice())
+  print(via_plain(D { n: 7 }))
+  print(via_child(D { n: 8 }))
+  counter := Counter { index: 0, limit: 6 }
+  evens := counter.keep({ step => step.index % 2 == 0 })
+  loop {
+    evens.pull() match {
+      case nil => { break },
+      case step: Counter => print(step.index)
+    }
+  }
+  print(counter.index)
+}

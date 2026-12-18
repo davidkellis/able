@@ -12,6 +12,9 @@ func (c *Checker) checkArrayLiteral(env *Environment, expr *ast.ArrayLiteral) ([
 // element leaves the literal to infer its own element type.
 func (c *Checker) checkArrayLiteralWithExpectedType(env *Environment, expr *ast.ArrayLiteral, expected Type) ([]Diagnostic, Type) {
 	element, ok := arrayElementType(expected)
+	if !ok {
+		element, ok = c.arrayElementThroughExpectedInterface(expected)
+	}
 	if !ok || element == nil || c.typeUndetermined(element) {
 		return c.checkArrayLiteral(env, expr)
 	}
@@ -99,4 +102,25 @@ func (c *Checker) checkArrayLiteralSiblings(env *Environment, expr *ast.ArrayLit
 	arrayType := ArrayType{Element: elementType}
 	c.infer.set(expr, arrayType)
 	return diags, arrayType
+}
+
+// arrayElementThroughExpectedInterface gives the element type an expected
+// interface application implies for an array literal (§7.1.4, expected
+// interface types): `Iterable i64` relates to `Array T` through
+// `impl Iterable T for Array T`, so the elements expect i64 and untyped
+// literals adopt it (§6.1.1).
+func (c *Checker) arrayElementThroughExpectedInterface(expected Type) (Type, bool) {
+	if _, _, ok := interfaceApplication(expected); !ok {
+		return nil, false
+	}
+	const elementParam = "__array_literal_element"
+	subst := make(map[string]Type)
+	if !c.inferThroughExpectedInterface(ArrayType{Element: TypeParameterType{ParameterName: elementParam}}, expected, subst) {
+		return nil, false
+	}
+	element, ok := subst[elementParam]
+	if !ok || element == nil || isUnknownType(element) || isTypeParameter(element) {
+		return nil, false
+	}
+	return element, true
 }

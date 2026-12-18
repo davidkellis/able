@@ -1,0 +1,7 @@
+{
+  "description": "Unsuffixed literals in an array literal passed as Iterable i64 adopt i64 through impl Iterable T for Array T",
+  "expect": {
+    "stdout": ["4000000001", "4000000001", "5000000002", "3"],
+    "exit": 0
+  }
+}

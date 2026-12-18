@@ -1,0 +1,44 @@
+package main
+
+import able.collections.array.{Array}
+import able.collections.hash_map.{HashMap}
+
+## HashMap keeps insertion order across removals (including many removals that
+## leave the map mostly empty), updates in place, and its clone is
+## independent (spec 14: HashMap).
+
+fn show(m: HashMap String i32) -> String {
+  parts: Array String := []
+  m.each { e => parts.push(`${e.key}=${e.value}`) }
+  `${m.len()}: ${parts.join(" ")}`
+}
+
+fn main() -> void {
+  m: HashMap String i32 := HashMap.new()
+  i := 0
+  while i < 40 { m.set(`k${i}`, i); i = i + 1 }
+  i = 0
+  while i < 40 { if i % 3 != 0 { m.remove(`k${i}`) }; i = i + 1 }
+  print(show(m))
+  m.set("k1", 100)
+  m.set("k3", 300)
+  m.remove("k39")
+  m.remove("k0")
+  print(show(m))
+  print(m.contains("k3"))
+  print(m.contains("k4"))
+  c := m.clone()
+  c.remove("k6")
+  print(show(c))
+  print(show(m))
+  n: HashMap i32 i32 := HashMap.new()
+  i = 0
+  while i < 1000 { n.set(i, i * 2); i = i + 1 }
+  total := 0
+  i = 0
+  while i < 1000 {
+    n.remove(i) match { case nil => {}, case v: i32 => { total = total + v } }
+    i = i + 1
+  }
+  print(`${total} ${n.len()} ${n.contains(5)}`)
+}

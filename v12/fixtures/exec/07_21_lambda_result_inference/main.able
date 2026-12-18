@@ -1,0 +1,32 @@
+package main
+
+import able.collections.array.{Array}
+import able.core.iteration.{Iterator}
+
+## A lambda whose parameters take their types from the callee's parameter
+## (`{ x => x * 2 }` for `A -> B` once A is bound) has a result type, and
+## the call's remaining type arguments are inferred from it (spec 7.1.4):
+## `apply(3) { x => x * 2 }` is `Array i32` and `map { x => x * 2 }` on an
+## `Iterator i32` is an `Iterator i32`. Methods reached through
+## `impl Iterable T for Iterator T` bind T from the iterator (`sum`).
+
+fn apply<A, B>(a: A, f: A -> B) -> Array B { [f(a)] }
+
+fn first(xs: Array i32) -> i32 { xs[0]!! }
+
+struct W T { v: T }
+
+methods W T {
+  fn conv<U>(self: Self, f: T -> U) -> Array U { [f(self.v)] }
+}
+
+fn main() -> void {
+  print(first(apply(3) { x => x * 2 }))
+  w := W { v: 20 }
+  print(first(w.conv { x => x + 1 }))
+  print([1, 2].lazy().map { x => x * 2 }.sum())
+  it: Iterator i32 := [1, 2].lazy().map { x => x * 2 }
+  print(it.sum())
+  print([1, 2, 3].lazy().filter { x => x > 1 }.sum())
+  print([1, 2].lazy().map { x => `<${x}>` }.to_array().join(","))
+}

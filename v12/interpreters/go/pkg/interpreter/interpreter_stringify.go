@@ -99,7 +99,7 @@ func (i *Interpreter) errorMessageText(inst *runtime.StructInstanceValue) (strin
 	if method, ok := i.ambientErrorMethod(inst, "message"); ok {
 		if bound, ok := method.(*runtime.NativeBoundMethodValue); ok {
 			if receiver, ok := bound.Receiver.(runtime.ErrorValue); ok {
-				return receiver.Message, true
+				return receiver.Text(), true
 			}
 		}
 		return "", false
@@ -391,7 +391,7 @@ func valueToString(val runtime.Value) string {
 		}
 		return fmt.Sprintf("<package %s>", name)
 	case runtime.ErrorValue:
-		return v.Message
+		return v.Text()
 	case *runtime.IteratorValue:
 		return "<iterator>"
 	case *runtime.HostHandleValue:

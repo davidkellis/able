@@ -454,35 +454,8 @@ func (i *Interpreter) evaluateImplementationDefinition(def *ast.ImplementationDe
 		mergeFunctionLike(methods, fn.ID.Name, fnVal)
 		hasExplicit = true
 	}
-	if ifaceDef.Node != nil {
-		for _, sig := range ifaceDef.Node.Signatures {
-			if sig == nil || sig.Name == nil {
-				continue
-			}
-			name := sig.Name.Name
-			if sig.DefaultImpl == nil {
-				continue
-			}
-			if _, exists := methods[name]; exists {
-				continue
-			}
-			defaultDef := ast.NewFunctionDefinition(sig.Name, sig.Params, sig.DefaultImpl, sig.ReturnType, sig.GenericParams, sig.WhereClause, false, false)
-			defaultDef.SelfByType = interfaceSignatureTakesSelfPattern(ifaceDef.Node, sig)
-			defaultEnv := runtime.NewEnvironment(ifaceDef.Env)
-			defaultEnv.SetRuntimeData(implCtx)
-			selfBindings := make(map[string]ast.TypeExpression)
-			i.bindInterfaceSelfPatternBindings(selfBindings, ifaceName, implTarget)
-			i.defineTypeBindingValues(defaultEnv, selfBindings)
-			defaultVal := &runtime.FunctionValue{Declaration: defaultDef, Closure: defaultEnv, MethodPriority: -1, MethodSet: methodSet, InterfaceDefault: true}
-			if program, err := i.lowerFunctionDefinitionBytecodeWithMethodSetEnv(defaultDef, defaultEnv, methodSet); err != nil {
-				if i.execMode == execModeBytecode {
-					return nil, err
-				}
-			} else {
-				setFunctionBytecodeProgram(defaultVal, program)
-			}
-			mergeFunctionLike(methods, name, defaultVal)
-		}
+	if err := i.addImplDefaultMethods(methods, ifaceName, ifaceDef, canonicalDef.InterfaceArgs, implTarget, methodSet, implCtx); err != nil {
+		return nil, err
 	}
 	attachImplMethodContext(methods, implCtx)
 	constraintSpecs := collectConstraintSpecs(canonicalDef.GenericParams, canonicalDef.WhereClause)

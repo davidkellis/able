@@ -112,6 +112,7 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 	}
 
 	fields := make(map[string]Type)
+	valueTypes := make([]Type, len(expr.Fields))
 	seen := make(map[string]struct{})
 	var positional []Type
 	if hasInfo && len(structInfo.Positional) > 0 {
@@ -308,6 +309,7 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 			}
 		}
 
+		valueTypes[idx] = valueType
 		if name != "" {
 			fields[name] = chosen
 		} else {
@@ -348,6 +350,32 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 				continue
 			}
 			typeArgs[i] = UnknownType{}
+		}
+		if widened, ok := c.widenStructLiteralToExpected(structInfo, expr, valueTypes, typeArgs, contextArgs, positional != nil, expectedType); ok {
+			typeArgs = widened
+			// Record the arguments, as a call records its inferred ones, so
+			// the runtimes build the instance the checker typed.
+			labels := make([]ast.TypeExpression, len(widened))
+			for i, arg := range widened {
+				labels[i] = c.inferredTypeLabel(arg)
+			}
+			expr.TypeArguments = labels
+			subst := make(map[string]Type, len(structInfo.TypeParams))
+			for i, param := range structInfo.TypeParams {
+				if param.Name != "" {
+					subst[param.Name] = typeArgs[i]
+				}
+			}
+			for name, declared := range structInfo.Fields {
+				if _, set := fields[name]; set {
+					fields[name] = substituteType(declared, subst)
+				}
+			}
+			for i := range positional {
+				if i < len(structInfo.Positional) {
+					positional[i] = substituteType(structInfo.Positional[i], subst)
+				}
+			}
 		}
 	}
 
@@ -406,4 +434,58 @@ func expectedStructArguments(st StructType, expected Type) []Type {
 		return nil
 	}
 	return out
+}
+
+// widenStructLiteralToExpected applies §7.1.4's widening to a generic struct
+// literal (§6.1.8: its arguments are inferred from the fields and the
+// expected type): when the arguments its fields bind (`V = nil` for
+// `value: nil`) give a type the expected type does not accept
+// (`Box String ?i32`), the expected type's arguments are used instead,
+// provided every field value is assignable to its field type under them.
+func (c *Checker) widenStructLiteralToExpected(info StructType, expr *ast.StructLiteral, valueTypes []Type, inferred []Type, contextArgs []Type, positional bool, expectedType []Type) ([]Type, bool) {
+	if len(contextArgs) != len(info.TypeParams) || len(expectedType) == 0 || expectedType[0] == nil {
+		return nil, false
+	}
+	current := StructInstanceType{StructName: info.StructName, TypeArgs: inferred}
+	if c.typeAssignableInExpectedContext(current, expectedType[0]) {
+		return nil, false
+	}
+	widened := make([]Type, len(inferred))
+	subst := make(map[string]Type, len(info.TypeParams))
+	changed := false
+	for i, param := range info.TypeParams {
+		widened[i] = inferred[i]
+		if i < len(contextArgs) && contextArgs[i] != nil && !isUnknownType(contextArgs[i]) {
+			if widened[i] == nil || !typesEquivalentForSignature(widened[i], contextArgs[i]) {
+				changed = true
+			}
+			widened[i] = contextArgs[i]
+		}
+		if param.Name != "" {
+			subst[param.Name] = widened[i]
+		}
+	}
+	if !changed {
+		return nil, false
+	}
+	for idx, field := range expr.Fields {
+		if field == nil || idx >= len(valueTypes) || valueTypes[idx] == nil || isUnknownType(valueTypes[idx]) {
+			continue
+		}
+		var declared Type
+		if positional {
+			if idx < len(info.Positional) {
+				declared = info.Positional[idx]
+			}
+		} else if field.Name != nil {
+			declared = info.Fields[field.Name.Name]
+		}
+		if declared == nil {
+			continue
+		}
+		if !c.typeAssignableInExpectedContext(valueTypes[idx], substituteType(declared, subst)) {
+			return nil, false
+		}
+	}
+	return widened, true
 }

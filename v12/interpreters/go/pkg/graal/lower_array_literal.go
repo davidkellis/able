@@ -73,6 +73,11 @@ func arrayLiteralContext(want valType) (valType, bool) {
 	if want.kind == kindArray {
 		return want, want.elem != nil
 	}
+	if element, ok := iterableElementContext(want); ok && want.kind == kindInterface && element.kind != kindDyn && element.kind != kindNever {
+		// `Iterable i64` relates to Array T through `impl Iterable T for
+		// Array T`: the elements expect i64 (spec 7.1.4, 6.1.1).
+		return arrayType(element), true
+	}
 	switch want.kind {
 	case kindOption, kindResult, kindUnion:
 	default:
