@@ -1,4 +1,4 @@
-## String operation benchmark: trim, split, to_upper, index_of and number
+## String operation benchmark: trim, split, to_upper, index_of_chars and number
 ## parsing over a generated text. Usage: main.able <op> <iterations> [lines].
 ## Warmed cost per iteration = (time(n2) - time(n1)) / (n2 - n1).
 ## The matched Go program is main.go.
@@ -9,7 +9,7 @@ import able.numbers.parse.{parse_i64, parse_f64}
 import able.collections.array
 
 fn build_text(lines: i32) -> String {
-  builder := StringBuilder.with_capacity(lines * 48)
+  builder := StringBuilder.with_capacity_bytes(lines * 48)
   i := 0
   while i < lines {
     builder.push_string(`  item${i},${(i * 7919) % 100000},${i % 1000}.${i % 97},  Wörd${i % 13} tail \n`)
@@ -29,7 +29,7 @@ fn run(op: String, lines: Array String, text: String) -> i64 {
   } elsif op == "upper" {
     sum = sum + (text.to_upper().len_bytes() as i64)
   } elsif op == "index" {
-    for line in lines { sum = sum + ((line.index_of("Wörd") or { 0_u64 }) as i64) }
+    for line in lines { sum = sum + ((line.index_of_chars("Wörd") or { 0_u64 }) as i64) }
   } elsif op == "parse" {
     for line in lines {
       fields := line.split(",")

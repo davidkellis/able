@@ -13,7 +13,7 @@ fn alphabet() -> Array char {
 }
 
 fn build_text(parts: i32) -> String {
-  builder := StringBuilder.with_capacity(parts * 48)
+  builder := StringBuilder.with_capacity_bytes(parts * 48)
   letters := alphabet()
   i := 0
   loop {

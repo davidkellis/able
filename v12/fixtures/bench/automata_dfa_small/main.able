@@ -21,7 +21,7 @@ fn build_inputs(count: i32) -> Array String {
   i := 0
   loop {
     if i >= count { break }
-    builder := StringBuilder.with_capacity(16)
+    builder := StringBuilder.with_capacity_bytes(16)
     if i % 4 == 0 {
       builder.push_char('1')
       builder.push_char('x')

@@ -23,9 +23,9 @@ fn show_shared_nfa_anchor() -> void {
   expression := AutomataDSL.seq(parts)
   nfa: NFA := expression.to_nfa()
 
-  one := StringBuilder.with_capacity(1)
+  one := StringBuilder.with_capacity_bytes(1)
   one.push_char('a')
-  two := StringBuilder.with_capacity(2)
+  two := StringBuilder.with_capacity_bytes(2)
   two.push_char('a')
   two.push_char('b')
   one.finish() match {

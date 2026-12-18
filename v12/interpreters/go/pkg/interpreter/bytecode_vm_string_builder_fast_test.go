@@ -20,7 +20,7 @@ import able.core.interfaces.{Error}
 import able.text.string.{StringBuilder}
 
 fn run_case() -> String {
-  builder := StringBuilder.with_capacity(16)
+  builder := StringBuilder.with_capacity_bytes(16)
   builder.push_string(` + "`ab`" + `)
   builder.push_char('c')
   builder.push_byte(100_u8)

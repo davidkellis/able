@@ -35,7 +35,7 @@ fn vocabulary() -> Array String {
 }
 
 fn build_text(words: Array String, count: i32) -> String {
-  builder := StringBuilder.with_capacity(count * 8)
+  builder := StringBuilder.with_capacity_bytes(count * 8)
   idx := 0
   loop {
     if idx >= count { break }

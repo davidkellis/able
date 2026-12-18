@@ -12,7 +12,7 @@ fn finish_builder(builder: StringBuilder) -> String {
 }
 
 fn build_text(size: i32) -> String {
-  builder := StringBuilder.with_capacity(size)
+  builder := StringBuilder.with_capacity_bytes(size)
   i := 0
   loop {
     if i >= size { break }
@@ -35,7 +35,7 @@ fn build_text(size: i32) -> String {
 
 fn encode_len(text: String) -> i64 {
   iter := text.chars()
-  builder := StringBuilder.with_capacity(text.len_bytes() as i32)
+  builder := StringBuilder.with_capacity_bytes(text.len_bytes() as i32)
   current := 'A'
   count := 0
   have := false
