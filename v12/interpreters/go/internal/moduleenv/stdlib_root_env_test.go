@@ -68,10 +68,10 @@ func TestReleaseStdlibFallbackIsReported(t *testing.T) {
 	envFile(t, filepath.Join(cached, "package.yml"), "name: able\nversion: "+DefaultStdlibVersion+"\n")
 	envFile(t, filepath.Join(cached, "src", "ready.able"), "fn ready()->bool {false}\n")
 	var out bytes.Buffer
-	saved := ReleaseStdlibFallbackOutput
-	ReleaseStdlibFallbackOutput = &out
+	saved := releaseStdlibFallbackOutput
+	releaseStdlibFallbackOutput = &out
 	releaseStdlibFallbackOnce = sync.Once{}
-	t.Cleanup(func() { ReleaseStdlibFallbackOutput = saved; releaseStdlibFallbackOnce = sync.Once{} })
+	t.Cleanup(func() { releaseStdlibFallbackOutput = saved; releaseStdlibFallbackOnce = sync.Once{} })
 	noFetch := func(string, string, *driver.DependencySpec) (string, string, error) {
 		return "", "", fmt.Errorf("the cached release must be reused")
 	}

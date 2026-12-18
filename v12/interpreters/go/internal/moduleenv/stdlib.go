@@ -118,9 +118,9 @@ func ensureCachedStdlib(fetch func(string, string, *driver.DependencySpec) (stri
 	return filepath.Join(target, "src"), nil
 }
 
-// ReleaseStdlibFallbackOutput receives the note a development build prints
+// releaseStdlibFallbackOutput receives the note a development build prints
 // when nothing names a stdlib and it falls back to the pinned release.
-var ReleaseStdlibFallbackOutput io.Writer = os.Stderr
+var releaseStdlibFallbackOutput io.Writer = os.Stderr
 
 var releaseStdlibFallbackOnce sync.Once
 
@@ -130,7 +130,7 @@ var releaseStdlibFallbackOnce sync.Once
 // and its failures otherwise look like compiler bugs.
 func noteReleaseStdlibFallback(src string) {
 	releaseStdlibFallbackOnce.Do(func() {
-		fmt.Fprintf(ReleaseStdlibFallbackOutput,
+		fmt.Fprintf(releaseStdlibFallbackOutput,
 			"able: no stdlib is configured (ABLE_STDLIB_ROOT, ABLE_PATH, ABLE_MODULE_PATHS or an able-stdlib override in $ABLE_HOME/overrides.yml); falling back to the release stdlib v%s at %s, which may be older than this development build expects\n",
 			DefaultStdlibVersion, src)
 	})
