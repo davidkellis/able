@@ -1,0 +1,79 @@
+package print_bench
+
+## Prints `count` values per round with `print`: floats (a quarter each in
+## [1, 1e6), [1e-7, 1e-1), [1e12, 1e18) and [1e20, 1e26)), i64s or Strings.
+## `format` formats the floats without printing them (one line per round),
+## which separates the cost of formatting from that of output.
+## usage: main.able <float|format|int|string> [count] [rounds]
+## Send stdout to /dev/null or a file. Each round's time goes to stderr;
+## later rounds are warmed. The matched Go program is main.go.
+
+import able.io.{stderr, write_all, string_to_bytes}
+import able.os
+import able.numbers.parse.{parse_i64}
+
+extern go fn now_nanos() -> i64 { return time.Now().UnixNano() }
+extern java fn now_nanos() -> i64 { return System.nanoTime(); }
+prelude go { import "time" }
+
+fn scale(k: i32) -> f64 {
+  if k == 0 { 1.37 } elsif k == 1 { 1.37e-7 } elsif k == 2 { 1.37e12 } else { 3.7e20 }
+}
+
+fn print_floats(count: i32) -> void {
+  i := 0
+  while i < count {
+    print((i as f64 + 0.5) * scale(i % 4))
+    i = i + 1
+  }
+}
+
+fn format_floats(count: i32) -> void {
+  total := 0_u64
+  i := 0
+  while i < count {
+    total = total + ((i as f64 + 0.5) * scale(i % 4)).to_string().len_bytes()
+    i = i + 1
+  }
+  print(total)
+}
+
+fn print_ints(count: i32) -> void {
+  i := 0
+  while i < count {
+    print((i as i64) * 7919_i64)
+    i = i + 1
+  }
+}
+
+fn print_strings(count: i32) -> void {
+  words := ["alpha", "beta", "gamma", "delta epsilon", "zeta", "eta theta iota", "kappa", "lambda mu"]
+  i := 0
+  while i < count {
+    print(words[i % 8]!)
+    i = i + 1
+  }
+}
+
+fn main() -> void {
+  args := os.args()
+  kind := args.get(0) or { "float" }
+  count := parse_i64(args.get(1) or { "1000000" }) or { 1000000_i64 }
+  rounds := parse_i64(args.get(2) or { "1" }) or { 1_i64 }
+  round := 0_i64
+  while round < rounds {
+    start := now_nanos()
+    if kind == "int" {
+      print_ints(count as i32)
+    } elsif kind == "format" {
+      format_floats(count as i32)
+    } elsif kind == "string" {
+      print_strings(count as i32)
+    } else {
+      print_floats(count as i32)
+    }
+    elapsed := (now_nanos() - start) // 1000_i64
+    write_all(stderr(), string_to_bytes(`round ${round} us ${elapsed}\n`))
+    round = round + 1_i64
+  }
+}
