@@ -36,6 +36,8 @@ type returnInferenceHost struct {
 	publish func(def *ast.FunctionDefinition, ret Type)
 	// method reports a member called with method syntax (`x.name(...)`).
 	method func(def *ast.FunctionDefinition) bool
+	// selections are the calls the speculative checks resolved.
+	selections func() CallableSelectionMap
 }
 
 // inferModuleReturns publishes the inferred return type of every
@@ -83,8 +85,9 @@ func (c *Checker) inferModuleReturns(env *Environment, module *ast.Module, fileD
 			spec.designations = spec.topLevelDesignationsFor(fileDesignations, owner)
 			return spec.speculativeMethodResult(specEnv, def, owner)
 		},
-		publish: c.publishInferredReturn,
-		method:  func(def *ast.FunctionDefinition) bool { return c.methodOwners[def] != nil },
+		publish:    c.publishInferredReturn,
+		method:     func(def *ast.FunctionDefinition) bool { return c.methodOwners[def] != nil },
+		selections: func() CallableSelectionMap { return spec.callableSelections },
 	}
 	var diags []Diagnostic
 	for _, unit := range units {
@@ -257,7 +260,7 @@ func (c *Checker) inferUnitReturns(host returnInferenceHost, unit returnInferenc
 		}
 		voided = true
 		grew := false
-		for _, def := range voidMembers(unit, current, host.method) {
+		for _, def := range voidMembers(unit, current, host.method, host.selections()) {
 			current[def] = StructType{StructName: "void"}
 			host.publish(def, current[def])
 			grew = true
@@ -373,34 +376,28 @@ func sameInferredReturn(a, b Type) bool {
 
 // voidMembers are the members still without a type whose every result is a
 // call to such a member: every path recurses into the cycle (§7.1.1). A
-// method member is called as `x.name(...)` or `#name(...)`, any other as
-// `name(...)`.
-func voidMembers(unit returnInferenceUnit, current map[*ast.FunctionDefinition]Type, method func(*ast.FunctionDefinition) bool) []*ast.FunctionDefinition {
+// function member is called as `name(...)`; a method member counts only
+// where the speculative check resolved the call to it, since `x.next()`
+// names every method called next (a method delegating to an unknown
+// receiver is not void).
+func voidMembers(unit returnInferenceUnit, current map[*ast.FunctionDefinition]Type, method func(*ast.FunctionDefinition) bool, selections CallableSelectionMap) []*ast.FunctionDefinition {
 	candidates := map[*ast.FunctionDefinition]bool{}
 	for _, def := range unit.members {
 		if isUnknownType(current[def]) {
 			candidates[def] = true
 		}
 	}
-	open := func(name string, methodCall bool) bool {
-		for def := range candidates {
-			if def.ID.Name == name && method != nil && method(def) == methodCall {
-				return true
-			}
-		}
-		return false
-	}
 	calls := func(call *ast.FunctionCall) bool {
-		switch callee := call.Callee.(type) {
-		case *ast.Identifier:
-			return callee != nil && open(callee.Name, false)
-		case *ast.MemberAccessExpression:
-			member, ok := callee.Member.(*ast.Identifier)
-			return ok && member != nil && open(member.Name, true)
-		case *ast.ImplicitMemberExpression:
-			return callee != nil && callee.Member != nil && open(callee.Member.Name, true)
+		if callee, ok := call.Callee.(*ast.Identifier); ok && callee != nil {
+			for def := range candidates {
+				if def.ID.Name == callee.Name && (method == nil || !method(def)) {
+					return true
+				}
+			}
+			return false
 		}
-		return false
+		target := selections[call]
+		return candidates[target] && method != nil && method(target)
 	}
 	for changed := true; changed; {
 		changed = false

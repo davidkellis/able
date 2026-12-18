@@ -93,7 +93,8 @@ func (c *Checker) inferLocalReturnsAt(env *Environment, inference *localReturnIn
 				env.Define(def.ID.Name, fnType)
 			}
 		},
-		method: func(*ast.FunctionDefinition) bool { return false },
+		method:     func(*ast.FunctionDefinition) bool { return false },
+		selections: func() CallableSelectionMap { return spec.callableSelections },
 	}
 	diags := c.inferUnitReturns(host, unit)
 	// Local functions are private to their block: a cycle nothing else in

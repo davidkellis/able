@@ -32,6 +32,7 @@ func TestMemberRecursiveReturnInference(t *testing.T) {
 		"method_called":       "methods C {\n fn down(self: Self, n: i32) { if n == 0 { 1 } else { self.down(n - 1) } }\n}\nfn main() { x: i32 = C { k: 1 }.down(3) }",
 		"method_shared_name":  "struct D { inner: C }\nmethods C {\n fn size(self: Self) { self.k }\n}\nmethods D {\n fn size(self: Self) { self.inner.size() }\n}\nfn main() {}",
 		"method_declared":     "methods C {\n fn up(self: Self, n: i32) -> i32 { if n == 0 { 1 } else { self.down(n - 1) } }\n fn down(self: Self, n: i32) { self.up(n - 1) }\n}\nfn main() {}",
+		"method_delegating":   "methods C {\n fn #peek() { #k.peek() }\n}\nfn main() { m: Marker = C { k: 1 }.peek() }",
 		"local_called":        "fn main() {\n fn down(n: i32) { if n == 0 { 1 } else { down(n - 1) } }\n x: i32 = down(3)\n}",
 		"local_called_nested": "fn main() {\n fn down(n: i32) { if n == 0 { 1 } else { down(n - 1) } }\n if true { x: i32 = down(3) }\n}",
 	} {
