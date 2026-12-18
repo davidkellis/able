@@ -339,8 +339,8 @@ func voidMembers(unit returnInferenceUnit, current map[*ast.FunctionDefinition]T
 
 // uncalledCycleDiagnostics reports cycles of inferred functions that nothing
 // outside the cycle calls (§7.1.1). A public member of a library package may
-// be called by its importers, so only the entry package and private members
-// are judged.
+// be called by its importers, so only the entry package (the one defining
+// main) and private members are judged.
 func (c *Checker) uncalledCycleDiagnostics(module *ast.Module, units []returnInferenceUnit) []Diagnostic {
 	var diags []Diagnostic
 	for _, unit := range units {
@@ -372,6 +372,20 @@ func (c *Checker) uncalledCycleDiagnostics(module *ast.Module, units []returnInf
 		})
 	}
 	return diags
+}
+
+// definesEntryMain reports a module with a program entry point: no other
+// package imports it, so its public functions have no callers elsewhere.
+func definesEntryMain(module *ast.Module) bool {
+	if module == nil {
+		return false
+	}
+	for _, stmt := range module.Body {
+		if def, ok := stmt.(*ast.FunctionDefinition); ok && isEntryMain(def) {
+			return true
+		}
+	}
+	return false
 }
 
 func cycleCalledFromOutside(module *ast.Module, members map[ast.Statement]bool, names map[string]bool) bool {
