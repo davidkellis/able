@@ -1,0 +1,44 @@
+## Float Display (spec §14.1.7): shortest round-trip digits, plain decimal
+## with a fractional part for zero and magnitudes in [1e-4, 1e16), exponent
+## form elsewhere, and inf/-inf/NaN. Covers print, interpolation and
+## to_string on f64 and f32.
+
+struct Sample {
+  ratio: f64
+}
+
+fn main() {
+  zero := 0.0
+  print(zero)
+  print(-zero)
+  print(1.0)
+  print(0.1)
+  print(1.0 / 3.0)
+  print(536870912.0)
+  print(123456789.5)
+  print(1e15)
+  print(9999999999999998.0)
+  print(1e16)
+  print(1e21)
+  print(0.0001)
+  print(0.00001)
+  print(1e-10)
+  print(5e-324)
+  print(1.7976931348623157e308)
+  pi: f32 := 3.14_f32
+  print(pi)
+  tiny: f32 := 1e-5_f32
+  print(tiny)
+  wide: f32 := 16777216.0_f32
+  print(wide)
+  print(1.0 / zero)
+  print(-1.0 / zero)
+  print(zero / zero)
+  print(`interp ${2.0} ${-1.5e-7} ${pi} ${1e21} ${-zero}`)
+  print((100.0).to_string())
+  print((-2.5e20).to_string())
+  print(tiny.to_string())
+  print((zero / zero).to_string())
+  print([1.0, 0.5, 1e16])
+  print(Sample { ratio: 4.0 })
+}

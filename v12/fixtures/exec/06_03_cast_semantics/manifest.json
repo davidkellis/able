@@ -4,7 +4,7 @@
     "stdout": [
       "wrap 0",
       "neg 255",
-      "intf 42",
+      "intf 42.0",
       "floatf 1.5",
       "trunc 3",
       "(1,2)"
