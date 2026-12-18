@@ -128,6 +128,7 @@ fn main() {print(answer())}`, map[string]string{})
 		}
 	}
 	t.Setenv("ABLE_MODULE_PATHS", root)
+	t.Setenv("ABLE_STDLIB_ROOT", "")
 	if got := runJar(t, graalJava(t), jar); got != "runtime root\n" {
 		t.Fatal(got)
 	}

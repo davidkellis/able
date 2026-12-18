@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"sync"
 
 	"able/interpreter-go/internal/releaseassets"
 	"able/interpreter-go/pkg/driver"
@@ -64,11 +65,12 @@ func ensureCachedStdlib(fetch func(string, string, *driver.DependencySpec) (stri
 	}
 	base := filepath.Join(home, "pkg", "src", "able")
 	target := filepath.Join(base, DefaultStdlibVersion)
-	if info, err := os.Stat(filepath.Join(target, "src")); err == nil && info.IsDir() {
-		return filepath.Join(target, "src"), nil
-	}
 	if override := LoadGlobalOverrides()[NormalizeGitURL(DefaultStdlibGitURL)]; override != "" {
 		return ResolvePackageSrcPath(override), nil
+	}
+	if info, err := os.Stat(filepath.Join(target, "src")); err == nil && info.IsDir() {
+		noteReleaseStdlibFallback(filepath.Join(target, "src"))
+		return filepath.Join(target, "src"), nil
 	}
 	version, _, err := fetch(base, DefaultStdlibGitURL, &driver.DependencySpec{Git: DefaultStdlibGitURL, Tag: "v" + DefaultStdlibVersion})
 	if err != nil {
@@ -112,7 +114,26 @@ func ensureCachedStdlib(fetch func(string, string, *driver.DependencySpec) (stri
 			return "", err
 		}
 	}
+	noteReleaseStdlibFallback(filepath.Join(target, "src"))
 	return filepath.Join(target, "src"), nil
+}
+
+// releaseStdlibFallbackOutput receives the note a development build prints
+// when nothing names a stdlib and it falls back to the pinned release.
+var releaseStdlibFallbackOutput io.Writer = os.Stderr
+
+var releaseStdlibFallbackOnce sync.Once
+
+// noteReleaseStdlibFallback says, once per process, that a development build
+// (one without bundled release assets) is using the pinned release stdlib.
+// That release is usually older than the compiler and kernel being developed,
+// and its failures otherwise look like compiler bugs.
+func noteReleaseStdlibFallback(src string) {
+	releaseStdlibFallbackOnce.Do(func() {
+		fmt.Fprintf(releaseStdlibFallbackOutput,
+			"able: no stdlib is configured (ABLE_STDLIB_ROOT, ABLE_PATH, ABLE_MODULE_PATHS or an able-stdlib override in $ABLE_HOME/overrides.yml); falling back to the release stdlib v%s at %s, which may be older than this development build expects\n",
+			DefaultStdlibVersion, src)
+	})
 }
 
 func copySourceFile(src, dst string) error {

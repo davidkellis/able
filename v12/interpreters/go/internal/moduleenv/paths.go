@@ -80,6 +80,14 @@ func CollectSearchPaths(base string, opts SearchPathOptions, extra ...driver.Sea
 		add(part, driver.RootUser, driver.StdlibSourceEnv)
 	}
 
+	// ABLE_STDLIB_ROOT names one stdlib root (the package or its src
+	// directory). It is an environment root like an ABLE_PATH entry, so it
+	// collides with a different override or cached stdlib rather than
+	// silently shadowing it.
+	if root := strings.TrimSpace(os.Getenv("ABLE_STDLIB_ROOT")); root != "" {
+		add(ResolvePackageSrcPath(root), driver.RootStdlib, driver.StdlibSourceEnv)
+	}
+
 	if !opts.SkipStdlibDiscovery {
 		overrides := LoadGlobalOverrides()
 		if stdlibPath, ok := overrides[NormalizeGitURL(DefaultStdlibGitURL)]; ok {

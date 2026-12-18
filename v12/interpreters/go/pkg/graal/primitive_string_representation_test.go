@@ -38,6 +38,7 @@ func primitiveStringEntry(t *testing.T, provider, source string) string {
 		}
 	}
 	t.Setenv("ABLE_HOME", home)
+	t.Setenv("ABLE_STDLIB_ROOT", "")
 	t.Setenv("ABLE_SOURCE_ROOT_ONLY", "1")
 	return filepath.Join(application, "main.able")
 }
