@@ -140,7 +140,7 @@ func (g *gen) genericLambdaTarget(callee ast.Expression) (*genericLambdaPlan, bo
 		}
 		// A direct method call does not construct a bound function value. Only
 		// actual stored callable fields can contain a generic closure here.
-		if receiver, err := g.inferHandleType(member.Object); err == nil {
+		if receiver, err := g.memberObjectType(member); err == nil {
 			if field, found := g.callableValueField(g.dynamicOperandType(receiver), member); found {
 				view := g.fieldCallableType(g.dynamicOperandType(receiver), member, field)
 				return genericLambdaPlanForType(view), view.kind == kindPolyFunc
