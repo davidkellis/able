@@ -1,0 +1,7 @@
+{
+  "description": "mutually and directly recursive functions with omitted return types are inferred together: bool, a base case in one member, i64, a return, and types that grow around a cycle",
+  "expect": {
+    "stdout": ["true", "true", "false", "ping -1", "ping 0", "3628800", "3", "2", "1", "liftoff", "i32 0", "String b", "i32 0", "String b"],
+    "exit": 0
+  }
+}

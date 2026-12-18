@@ -1,0 +1,51 @@
+package exec_07_21_recursive_cycle_results
+
+## Spec 7.1.1 (Recursion): functions with omitted return types that call one
+## another are inferred together; a call to a member contributes that
+## member's current type until no type grows.
+
+## bool
+fn even(n: i32) { if n == 0 { true } else { odd(n - 1) } }
+fn odd(n: i32) { if n == 0 { false } else { even(n - 1) } }
+
+## Only ping has a base case; pong takes its type from ping: String.
+fn ping(n: i32) { if n <= 0 { `ping ${n}` } else { pong(n - 1) } }
+fn pong(n: i32) { ping(n - 1) }
+
+## Direct recursion is the one-member cycle: i64, and String from a return.
+fn fact(n: i64) { if n <= 1 { 1_i64 } else { n * fact(n - 1) } }
+fn count_down(n: i32) {
+  if n == 0 { return "liftoff" }
+  print(n)
+  count_down(n - 1)
+}
+
+## The types grow around a three-member cycle: each is i32 | String.
+fn step_a(n: i32) { if n == 0 { 0 } else { step_b(n - 1) } }
+fn step_b(n: i32) { if n == 0 { "b" } else { step_c(n - 1) } }
+fn step_c(n: i32) { step_a(n - 1) }
+
+fn describe(value: i32 | String) -> String {
+  value match {
+    case n: i32 => `i32 ${n}`,
+    case s: String => `String ${s}`
+  }
+}
+
+fn main() {
+  flag: bool = even(10)
+  print(flag)
+  print(odd(7))
+  print(even(7))
+  label: String = pong(4)
+  print(label)
+  print(ping(4))
+  total: i64 = fact(10)
+  print(total)
+  word: String = count_down(3)
+  print(word)
+  print(describe(step_a(0)))
+  print(describe(step_a(1)))
+  print(describe(step_a(3)))
+  print(describe(step_c(2)))
+}

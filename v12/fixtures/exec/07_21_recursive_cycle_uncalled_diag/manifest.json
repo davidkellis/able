@@ -1,0 +1,9 @@
+{
+  "description": "typechecker rejects a recursive cycle of omitted return types that nothing outside it calls; one declared return type is enough",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_uncalled_diag/main.able:7:1 typechecker: mutually recursive functions a, b are never called from outside their cycle, so their return types cannot be inferred; declare the return type of at least one (spec 7.1.1)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_uncalled_diag/main.able:10:1 typechecker: recursive function countdown is never called from outside itself, so its return type cannot be inferred; declare it (spec 7.1.1)"
+    ]
+  }
+}

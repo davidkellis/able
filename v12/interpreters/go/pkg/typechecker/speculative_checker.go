@@ -1,0 +1,74 @@
+package typechecker
+
+import (
+	"maps"
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+// speculativeChecker returns a copy of c whose checks leave c unchanged: it
+// has its own inference records, pending work and report de-duplication, so
+// a body can be checked against provisional types and the results discarded.
+// Declarations (functionDecls, the global environment) stay shared.
+func (c *Checker) speculativeChecker() *Checker {
+	s := *c
+	s.infer = maps.Clone(c.infer)
+	s.laterUseTypes = maps.Clone(c.laterUseTypes)
+	s.methodSelections = maps.Clone(c.methodSelections)
+	s.callableSelections = maps.Clone(c.callableSelections)
+	s.patternCoverage = maps.Clone(c.patternCoverage)
+	s.inferredTypeLabels = maps.Clone(c.inferredTypeLabels)
+	s.reportedUnknownTypes = maps.Clone(c.reportedUnknownTypes)
+	s.conditionAssignments = maps.Clone(c.conditionAssignments)
+	s.negatedLiterals = maps.Clone(c.negatedLiterals)
+	s.structBoundsChecked = maps.Clone(c.structBoundsChecked)
+	s.structBoundFailures = maps.Clone(c.structBoundFailures)
+	s.constraintProofs = maps.Clone(c.constraintProofs)
+	s.constraintProofStack = slices.Clone(c.constraintProofStack)
+	s.returnTypeStack = slices.Clone(c.returnTypeStack)
+	s.propagatedFailureStack = slices.Clone(c.propagatedFailureStack)
+	s.functionGenericStack = slices.Clone(c.functionGenericStack)
+	s.loopResultStack = slices.Clone(c.loopResultStack)
+	s.breakpointStack = slices.Clone(c.breakpointStack)
+	s.implementations = slices.Clone(c.implementations)
+	s.methodSets = slices.Clone(c.methodSets)
+	s.obligations = slices.Clone(c.obligations)
+	s.constraintStack = slices.Clone(c.constraintStack)
+	s.pendingGenericLiterals = slices.Clone(c.pendingGenericLiterals)
+	s.pendingDiagnostics = slices.Clone(c.pendingDiagnostics)
+	s.pendingLocals = slices.Clone(c.pendingLocals)
+	s.publicDeclarations = slices.Clone(c.publicDeclarations)
+	s.blockImports = slices.Clone(c.blockImports)
+	s.genericLiterals = newGenericLiteralRegistry()
+	return &s
+}
+
+// callAnnotations saves what checking writes onto call nodes (inferred type
+// arguments, placeholder argument marks) so a speculative check can be undone.
+type callAnnotations map[*ast.FunctionCall]callAnnotation
+
+type callAnnotation struct {
+	typeArguments []ast.TypeExpression
+	placeholders  []bool
+}
+
+func saveCallAnnotations(nodes ...ast.Node) callAnnotations {
+	saved := callAnnotations{}
+	for _, root := range nodes {
+		ast.Walk(root, func(node ast.Node) bool {
+			if call, ok := node.(*ast.FunctionCall); ok && call != nil {
+				saved[call] = callAnnotation{typeArguments: call.TypeArguments, placeholders: call.PlaceholderCallableArgs}
+			}
+			return true
+		})
+	}
+	return saved
+}
+
+func (saved callAnnotations) restore() {
+	for call, annotation := range saved {
+		call.TypeArguments = annotation.typeArguments
+		call.PlaceholderCallableArgs = annotation.placeholders
+	}
+}

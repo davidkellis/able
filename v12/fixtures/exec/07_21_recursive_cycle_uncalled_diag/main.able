@@ -1,0 +1,18 @@
+package exec_07_21_recursive_cycle_uncalled_diag
+
+## Typechecker (spec 7.1.1): if no member of a cycle of functions with
+## omitted return types is called from outside the cycle, at least one member
+## must declare its return type. Direct recursion is the one-member cycle.
+
+fn a(n: i32) { if n == 0 { 1 } else { b(n - 1) } }
+fn b(n: i32) { a(n - 1) }
+
+fn countdown(n: i32) { if n == 0 { "done" } else { countdown(n - 1) } }
+
+## Declaring one return type is enough.
+fn c(n: i32) -> i32 { if n == 0 { 1 } else { d(n - 1) } }
+fn d(n: i32) { c(n - 1) }
+
+fn main() {
+  print("hi")
+}

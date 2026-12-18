@@ -1,0 +1,37 @@
+package exec_07_21_recursive_cycle_errors
+
+## Spec 7.1.1 with 11.2.2: failures `!` propagates inside a cycle join the
+## members' inferred types: walk and hop return String | Error.
+
+struct Rejected { at: i32 }
+impl Error for Rejected {
+  fn message(self: Self) -> String { `rejected at ${self.at}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn checked(n: i32) -> !i32 {
+  if n == 13 { return Rejected { at: n } }
+  n
+}
+
+fn walk(n: i32) { if n <= 0 { "arrived" } else { hop(n - 1) } }
+fn hop(n: i32) {
+  next := checked(n)!
+  walk(next - 1)
+}
+
+fn report(result: !String) -> void {
+  result match {
+    case e: Error => print(`error: ${e.message()}`),
+    case s: String => print(`ok: ${s}`)
+  }
+}
+
+fn main() {
+  report(walk(6))
+  report(walk(14))
+  report(walk(15))
+  report(walk(16))
+  report(hop(13))
+  print(walk(14) or { "handled" })
+}

@@ -74,9 +74,18 @@ func TestRecursiveQuicksortInference(t *testing.T) {
 	runImplementationEntry(t, entry, "1061286\n")
 }
 
-func TestRecursiveInferenceRejectsUnanchoredAndGrowingResults(t *testing.T) {
+// Spec 7.1.1: a cycle whose every path recurses returns void; a result that
+// grows without bound has no type.
+func TestRecursiveInferenceVoidsUnanchoredAndRejectsGrowingResults(t *testing.T) {
 	for _, source := range []string{
 		`fn cycle(n:i32) {cycle(n)};fn main() {cycle(1)}`,
+		`fn a(n:i32) {if n>0 {b(n)} else {a(n+1)}};fn b(n:i32) {a(n-1)};fn main() {a(1)}`,
+	} {
+		if _, err := compileSource("recursive_void.able", []byte(source)); err != nil {
+			t.Fatalf("every path recurses: want void, got %v", err)
+		}
+	}
+	for _, source := range []string{
 		`fn grow(n:i32) {if n==0 {0} else {[grow(n-1)]}};fn main() {grow(2)}`,
 	} {
 		if _, err := compileSource("recursive_rejection.able", []byte(source)); err == nil || !strings.Contains(err.Error(), "recursive return inference") {
