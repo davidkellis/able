@@ -58,7 +58,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		env, impls, methods, importDiags := pc.buildPrelude(mod.AST.Imports, mod.Package)
 		localTypes := moduleNominalTypeNames(mod.AST)
 		methods = excludeShadowedMethodSets(methods, mod.Package, localTypes)
-		impls = excludeShadowedImplementations(impls, mod.Package, localTypes)
+		impls = excludeShadowedImplementations(impls, mod.Package, mod.AST)
 		checker := New()
 		checker.SetPrelude(env, impls, methods)
 		checker.importBinder = pc.blockImportBinder(mod.Package, localTypes)
