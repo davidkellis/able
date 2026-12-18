@@ -270,6 +270,9 @@ func emitQueuedImpls(filename string, pool *constPool, byName map[string]*fnSig,
 	for len(blanketPending) > 0 {
 		sig := blanketPending[0]
 		blanketPending = blanketPending[1:]
+		if !activeDeadCode.lowers(sig) {
+			continue
+		}
 		method, err := emitFunction(filename, pool, sig, byName, spawns, structs, arrays, ifaces, generics, specs)
 		if err != nil {
 			return err

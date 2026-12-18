@@ -1,0 +1,8 @@
+## A range whose bounds have two different integer types, neither an
+## unsuffixed literal, is a compile-time error rather than a promotion.
+
+fn main() -> void {
+  a: i64 := 1
+  b: u64 := 4
+  for i in a..b { print(i) }
+}

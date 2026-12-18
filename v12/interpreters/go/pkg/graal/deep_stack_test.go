@@ -30,8 +30,9 @@ fn main() {
 	}
 }
 
-// Stack exhaustion ends the program with an Able diagnostic and exit code 1,
-// in the entrypoint, in a task and inside a rescue, without a Java trace.
+// Stack exhaustion ends the program with the shared one-line diagnostic and
+// exit code 1, in the entrypoint, in a task and inside a rescue, without a
+// Java trace.
 func TestStackOverflowEndsProgramWithDiagnostic(t *testing.T) {
 	for _, body := range []string{
 		`print(forever(0))`,
@@ -41,7 +42,7 @@ func TestStackOverflowEndsProgramWithDiagnostic(t *testing.T) {
 	} {
 		source := "fn forever(n: i64) -> i64 { 1 + forever(n + 1) }\nfn main() {\n  " + body + "\n}\n"
 		got := smallStackFailure(t, compileJar(t, "overflow.able", source))
-		if got != "runtime: overflow.able:1:33 stack overflow: recursion exceeded the 64 MiB stack\n" {
+		if got != "stack overflow: recursion too deep\n" {
 			t.Fatalf("overflow diagnostic %q for %s", got, body)
 		}
 		if strings.Contains(got, "java.") {
@@ -70,7 +71,7 @@ fn main() {
 `
 		started := time.Now()
 		got := smallStackFailure(t, compileJar(t, "mutual_overflow.able", source))
-		if !strings.HasPrefix(got, "runtime: mutual_overflow.able:") || !strings.HasSuffix(got, " stack overflow: recursion exceeded the 64 MiB stack\n") {
+		if got != "stack overflow: recursion too deep\n" {
 			t.Fatalf("overflow diagnostic %q for %s", got, call)
 		}
 		if elapsed := time.Since(started); elapsed > 20*time.Second {

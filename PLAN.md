@@ -770,6 +770,18 @@ Phases:
   into part classes past the constant pool. Gate mp9: Graal 735/0, JVM stdlib
   103/103, stdlib 543 per Go mode. Warmed suite unchanged; startup +15 ms
   (larger jars from stdlib growth): drop unused stdlib code per program.
+- Done 2026-12-17 (able gate-q1 63d39a14, spec e028edfa): owner decisions of
+  2026-12-16 (spawn-block `!` fails the task, fatal stack overflow, left
+  shifts discard bits, literal adoption via a single operator impl,
+  same-type range bounds, task failure message, as_interface own package);
+  Graal prunes unreachable kernel/stdlib code (jars -45%, startup -17%);
+  polymorphic recursion, HashMap.remove O(1) on the JVM. Gate mq1: Graal
+  749/0, JVM stdlib 103/103. Spec text also covers kernel scope and extern
+  array ownership, whose implementations are pending (branches kernel, extarr).
+- Done 2026-12-17 (able extarr 051b0291, stdlib b265c64): extern arrays are
+  borrowed in and transferred out (§16.2) on all backends; TCP echo 0.46x ->
+  0.66x Go, file read about 1.8x faster; unsafe host bodies now copy. Gate
+  mq2: Graal 750/0, JVM stdlib 103/103.
 - Complete remaining callable/value contexts and full Value interchange, plus
   repeated-eval compilation reuse. Imported function retention is now covered.
   Preserve Value, return-contract,

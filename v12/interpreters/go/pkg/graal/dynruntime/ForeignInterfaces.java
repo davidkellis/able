@@ -303,6 +303,9 @@ public final class ForeignInterfaces {
             String own = owner(scopes[0], caller);
             Set<String> visible = new HashSet<>();
             for (String imported : scopes) visible.add(owner(imported, caller));
+            // The public impls of the value's own dynamic package count too,
+            // with no dynimport (owner decision 2026-12-16).
+            if (payload.getClass().getClassLoader() instanceof Context context) visible.add(context.ablePackage());
             List<String> pending = new ArrayList<>(visible);
             for (int index = 0; index < pending.size(); index++) {
                 for (String imported : Dyn.implementationImports(pending.get(index))) {

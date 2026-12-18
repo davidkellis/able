@@ -1,0 +1,39 @@
+package exec_06_01_left_shift_discards_bits
+
+## Left shift discards the bits shifted out of the left operand's width; it
+## never raises OverflowError. A count outside 0 up to the width still raises
+## ShiftOutOfRangeError (spec 6.3.2).
+
+import able.core.errors.{ShiftOutOfRangeError}
+
+fn shl8(v: i8, n: i32) -> i8 { v .<< n }
+
+fn shifted_u8(v: u8, n: i32) -> String {
+  do {
+    `${v .<< n}`
+  } rescue {
+    case ShiftOutOfRangeError { shift } => `shift ${shift}`
+  }
+}
+
+fn main() -> void {
+  print(1_i8 .<< 7)
+  print(255_u8 .<< 4)
+  print(0x4000_0000_i32 .<< 1)
+  minus_one: i32 := -1
+  print(minus_one .<< 31)
+  print(0x7fff_ffff_ffff_ffff_i64 .<< 4)
+  print(3_u64 .<< 63)
+  print(1_i128 .<< 127)
+  print(3_u128 .<< 127)
+  print(shl8(3_i8, 6))
+  v: u8 := 0x81
+  v .<<= 1
+  print(v)
+  b: i16 := 0x1234
+  b = b .<< 8
+  print(b)
+  print(shifted_u8(200, 1))
+  print(shifted_u8(1, 8))
+  print(shifted_u8(1, -1))
+}

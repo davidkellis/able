@@ -1,0 +1,20 @@
+package exec_10_03_array_literal_iterable_arguments
+
+import able.collections.array
+import able.core.iteration.{Pair}
+
+## Semantics (spec 6.1.7, 10.3.4): an array literal passed where `Iterable B`
+## is expected is an array of its own elements; the enclosing call's
+## expected result type does not apply to it. `zip` takes `Iterable B` and
+## the shorter side decides the length.
+
+fn main() -> void {
+  xs := [1, 2, 3]
+  pairs := xs.zip(["a", "b", "c"])
+  print(pairs.len())
+  print(pairs.map { p => `${p.first}${p.second}` }.join(","))
+  nested := xs.zip([[1], [2, 3]])
+  print(nested.map { p => p.second.len() }.join(" "))
+  named: Array (Pair i32 String) := xs.zip(["x", "y"])
+  print(named.map { p => p.second }.join(""))
+}

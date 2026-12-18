@@ -1,0 +1,101 @@
+package exec_16_08_host_array_borrow_transfer
+
+## Spec 16.2: an array argument is borrowed for the call (host writes are
+## visible afterwards); a returned array is transferred to Able.
+
+prelude go {
+import "strings"
+var hostBuffer = []byte{1, 2, 3}
+}
+prelude java {
+final class HostBuffer { static byte[] data = new byte[]{1, 2, 3}; }
+}
+
+extern go fn add_ten(xs:Array i32)->void { for i := range xs { xs[i] += 10 } }
+extern java fn add_ten(xs:Array i32)->void { for (int i = 0; i < xs.length; i++) xs[i] += 10; }
+extern go fn set_bytes(xs:Array u8)->i32 { xs[0] = 200; return int32(len(xs)) }
+extern java fn set_bytes(xs:Array u8)->i32 { xs[0] = (byte)200; return xs.length; }
+extern go fn halve(xs:Array f64)->void { xs[1] = xs[1] / 2 }
+extern java fn halve(xs:Array f64)->void { xs[1] = xs[1] / 2; }
+extern go fn flip(xs:Array bool)->void { xs[0] = !xs[0] }
+extern java fn flip(xs:Array bool)->void { xs[0] = !xs[0]; }
+extern go fn widen(xs:Array u16, cs:Array char, ws:Array u64, ls:Array i64)->void { xs[0] = 65535; cs[1] = 'Z'; ws[0]++; ls[0] = -ls[0] }
+extern java fn widen(xs:Array u16, cs:Array char, ws:Array u64, ls:Array i64)->void { xs[0] = 65535; cs[1] = 'Z'; ws[0] = ws[0].add(java.math.BigInteger.ONE); ls[0] = -ls[0]; }
+extern go fn upper(xs:Array String)->void { xs[0] = strings.ToUpper(xs[0]) }
+extern java fn upper(xs:Array String)->void { xs[0] = xs[0].toUpperCase(); }
+extern go fn set_then_fail(xs:Array u16)->!void { xs[0] = 7; return host_error[struct{}]("boom") }
+extern java fn set_then_fail(xs:Array u16)->!void { xs[0] = 7; throw new Exception("boom"); }
+extern go fn maybe(xs:?Array i32)->void { if xs != nil { (*xs)[0] = 5 } }
+extern java fn maybe(xs:?Array i32)->void { if (xs != null) xs[0] = 5; }
+extern go fn rows(xs:Array (Array u8))->void { xs[0][0] = 9; xs[1] = []byte{7, 7} }
+extern java fn rows(xs:Array (Array u8))->void { xs[0][0] = (byte)9; xs[1] = new byte[]{7, 7}; }
+extern go fn words(xs:Array (Array String))->void { xs[0][0] = "x"; xs[1] = []string{"new"} }
+extern java fn words(xs:Array (Array String))->void { xs[0][0] = "x"; xs[1] = new String[]{"new"}; }
+## The host reuses its own buffer and returns a copy of it.
+extern go fn snapshot(head:u8)->Array u8 { hostBuffer[0] = head; return append([]byte(nil), hostBuffer...) }
+extern java fn snapshot(head:u8)->Array u8 { HostBuffer.data[0] = head; return HostBuffer.data.clone(); }
+extern go fn fresh()->Array i32 { return []int32{1, 2} }
+extern java fn fresh()->Array i32 { return new int[]{1, 2}; }
+extern go fn grid()->Array (Array u8) { return [][]byte{{1}, {2, 3}} }
+extern java fn grid()->Array (Array u8) { return new byte[][]{{1}, {2, 3}}; }
+
+fn main()->void {
+  a:Array i32 := [1, 2, 3]
+  alias := a
+  add_ten(a)
+  print(alias)
+  spare:Array i32 := [1]
+  spare.reserve(16)
+  add_ten(spare)
+  print(spare)
+  print(spare.capacity() >= 16)
+  bytes:Array u8 := [1_u8, 2_u8]
+  print(set_bytes(bytes))
+  print(bytes)
+  floats:Array f64 := [1.0, 3.0]
+  halve(floats)
+  print(floats)
+  flags:Array bool := [true]
+  flip(flags)
+  print(flags)
+  shorts:Array u16 := [1_u16]
+  chars:Array char := ['a', 'b']
+  wides:Array u64 := [18446744073709551614_u64]
+  longs:Array i64 := [4_i64]
+  widen(shorts, chars, wides, longs)
+  print(shorts)
+  print(chars)
+  print(wides)
+  print(longs)
+  texts:Array String := ["ab", "cd"]
+  upper(texts)
+  print(texts)
+  failed:Array u16 := [1_u16]
+  print(set_then_fail(failed) or { err => err.message() })
+  print(failed)
+  maybe_array:?Array i32 := [1, 2]
+  maybe(maybe_array)
+  print(maybe_array)
+  inner:Array u8 := [1_u8, 2_u8]
+  grid_in:Array (Array u8) := [inner, [3_u8]]
+  rows(grid_in)
+  print(grid_in)
+  print(inner)
+  word_row:Array String := ["a", "b"]
+  word_grid:Array (Array String) := [word_row, ["c"]]
+  words(word_grid)
+  print(word_grid)
+  print(word_row)
+  first := snapshot(1_u8)
+  second := snapshot(2_u8)
+  first[1] = 42_u8
+  print(first)
+  print(second)
+  one := fresh()
+  two := fresh()
+  one[0] = 9
+  print(one)
+  print(two)
+  g := grid()
+  print(g)
+}

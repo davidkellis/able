@@ -1,0 +1,17 @@
+package exec_07_06_placeholder_smallest_call
+
+## The smallest call enclosing `@` becomes the placeholder lambda (spec
+## 7.6.3): print(f(@)) means print(x => f(x)), so it prints a function; it
+## does not turn print itself into the lambda.
+
+fn f(x: i32) -> String { `f(${x})` }
+fn pair(a: i32, b: i32) -> i32 { a * 10 + b }
+fn run(h: i32 -> String) -> String { h(3) }
+
+fn main() {
+  print(f(@))
+  print(run(f(@)))
+  later := pair(@, 2)
+  print(later(4))
+  print(pair(1, 2))
+}

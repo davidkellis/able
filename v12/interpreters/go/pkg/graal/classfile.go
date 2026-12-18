@@ -135,6 +135,9 @@ func (p *constPool) methodRef(class, name, desc string) int {
 	if idx, ok := p.meth[key]; ok {
 		return idx
 	}
+	if class == programClass && activeDeadCode != nil {
+		activeDeadCode.noteReference(p, name)
+	}
 	body := make([]byte, 4)
 	classRef, natRef := p.classIndex(class), p.nameAndType(name, desc)
 	binary.BigEndian.PutUint16(body[0:2], uint16(classRef))

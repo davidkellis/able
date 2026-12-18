@@ -152,25 +152,85 @@ public final class Futures {
         };
     }
 
+    // The failure text without running user code: status() uses it, and
+    // FutureError.message() replaces it with the user's message() only when
+    // the failure is reported (pendingReport/reportedFutureMessage).
     public static String failureMessage(FutureTask<?> task) {
         Throwable error = task.exceptionNow();
         if (error.getClass().getName().equals("able.prog.Raised")) {
-            // Status observation must not invoke user-defined message() code.
             // Reading immutable failure data also works across dynamic loaders.
             try {
                 Object value = error.getClass().getField("value").get(error);
-                if (value instanceof String text) return text;
-                for (String field : new String[]{"details", "message"}) {
-                    try {
-                        Object details = value.getClass().getField(field).get(value);
-                        if (details instanceof String text) return text;
-                    } catch (NoSuchFieldException absent) { }
-                }
+                String text = immutableText(value);
+                if (text != null) return text;
                 return "asynchronous task failed: " + value.getClass().getSimpleName();
             } catch (ReflectiveOperationException absent) { }
         }
         String message = error.getMessage();
         return message == null ? error.getClass().getSimpleName() : message;
+    }
+
+    private static String immutableText(Object value) {
+        if (value instanceof String text) return text;
+        for (String field : new String[]{"details", "message"}) {
+            try {
+                Object details = value.getClass().getField(field).get(value);
+                if (details instanceof String text) return text;
+            } catch (ReflectiveOperationException absent) { }
+        }
+        return null;
+    }
+
+    // The raised error value whose text needs its own message(), or null.
+    public static Object pendingReport(FutureTask<?> task) {
+        Throwable error = task.exceptionNow();
+        if (!error.getClass().getName().equals("able.prog.Raised")) return null;
+        try {
+            Object value = error.getClass().getField("value").get(error);
+            return immutableText(value) == null ? value : null;
+        } catch (ReflectiveOperationException absent) {
+            return null;
+        }
+    }
+
+    // The failure text as reported: the raised error's own message().
+    public static String reportedMessage(FutureTask<?> task) {
+        Object value = pendingReport(task);
+        return value == null ? failureMessage(task) : errorText(value, failureMessage(task));
+    }
+
+    private static String errorText(Object value, String fallback) {
+        try {
+            Object text = value.getClass().getMethod("message").invoke(value);
+            return text instanceof String string ? string : fallback;
+        } catch (java.lang.reflect.InvocationTargetException failed) {
+            Throwable cause = failed.getCause();
+            if (cause instanceof RuntimeException runtime) throw runtime;
+            if (cause instanceof java.lang.Error fatal) throw fatal;
+            return fallback;
+        } catch (ReflectiveOperationException unavailable) {
+            return fallback;
+        }
+    }
+
+    // FutureError.message(): a status() error defers the user's message()
+    // until it is reported, then keeps the text in details.
+    public static String reportedFutureMessage(Object futureError) {
+        try {
+            Class<?> type = futureError.getClass();
+            java.lang.reflect.Field pending = type.getField("$pending");
+            java.lang.reflect.Field details = type.getField("details");
+            Object value = pending.get(futureError);
+            if (value != null) {
+                String text = errorText(value, (String) details.get(futureError));
+                details.set(futureError, text);
+                pending.set(futureError, null);
+                return text;
+            }
+            return (String) details.get(futureError);
+        } catch (ReflectiveOperationException unavailable) {
+            return null;
+        }
     }
 
     // Also valid in the entrypoint. Backedge polls must not change the public
@@ -235,7 +295,7 @@ public final class Futures {
             return new Observed(false, null, "Future cancelled");
         }
         catch (ExecutionException failed) {
-            return new Observed(false, null, "Future failed: " + failureMessage(task));
+            return new Observed(false, null, "Future failed: " + reportedMessage(task));
         }
         catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();

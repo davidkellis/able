@@ -11,8 +11,9 @@ prelude java {
 final class CoreHostValues { static Object anchor=new Object(); static int[] saved; }
 }
 
-extern go fn mutate_copy(values:Array i32)->Array i32 { values[0]=17; savedArray=values; return values }
-extern java fn mutate_copy(values:Array i32)->Array i32 { values[0]=17; CoreHostValues.saved=values; return values; }
+## The argument is borrowed: the host writes it in place and copies what it keeps or returns.
+extern go fn mutate_copy(values:Array i32)->Array i32 { values[0]=17; savedArray=append([]int32(nil), values...); return append([]int32(nil), values...) }
+extern java fn mutate_copy(values:Array i32)->Array i32 { values[0]=17; CoreHostValues.saved=values.clone(); return values.clone(); }
 extern go fn mutate_saved()->void { savedArray[0]=99 }
 extern java fn mutate_saved()->void { CoreHostValues.saved[0]=99; }
 extern go fn host_io()->IoHandle { return sharedAnchor }
@@ -31,8 +32,10 @@ fn main()->void {
   input:Array i32:=[3,4]
   output:=mutate_copy(input)
   mutate_saved()
+  output[1]=5
   print(input[0])
   print(output[0])
+  print(input[1])
   handle:=host_io()
   print(handle)
   print(host_proc())

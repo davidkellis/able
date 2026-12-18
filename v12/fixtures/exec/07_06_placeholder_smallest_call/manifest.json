@@ -1,0 +1,7 @@
+{
+  "description": "the smallest call enclosing a placeholder becomes the lambda: print(f(@)) prints a function",
+  "expect": {
+    "stdout": ["<function>", "f(3)", "42", "12"],
+    "exit": 0
+  }
+}

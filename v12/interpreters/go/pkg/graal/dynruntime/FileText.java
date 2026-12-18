@@ -157,8 +157,11 @@ public final class FileText {
             offset += count;
             return data;
         }
+        /** Hands the bytes to Able, which owns a returned array (spec 16.2). */
         public byte[] invalidBytes() {
-            return invalid;
+            byte[] bytes = invalid;
+            invalid = null;
+            return bytes;
         }
     }
 

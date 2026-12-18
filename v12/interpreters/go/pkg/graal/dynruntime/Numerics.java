@@ -143,17 +143,14 @@ public final class Numerics {
         return unsigned ? value >>> (int) count : value >> (int) count;
     }
 
+    // Left shift discards the bits shifted out of the type's width: the
+    // result is truncated to `bits` and sign- or zero-extended back to long.
     public static long shiftLeft(long value, long count, int bits, boolean unsigned) {
-        if (count == 0) return value;
-        if (unsigned) {
-            if ((value >>> (bits - (int) count)) != 0) throw new ArithmeticException("integer overflow");
-        } else {
-            long min = bits == 64 ? Long.MIN_VALUE : -(1L << (bits - 1));
-            long max = bits == 64 ? Long.MAX_VALUE : (1L << (bits - 1)) - 1;
-            if (value < (min >> (int) count) || value > (max >> (int) count))
-                throw new ArithmeticException("integer overflow");
-        }
-        return value << (int) count;
+        long shifted = value << (int) count;
+        if (bits == 64) return shifted;
+        if (unsigned) return shifted & ((1L << bits) - 1);
+        int pad = 64 - bits;
+        return (shifted << pad) >> pad;
     }
 
     public static String format(double value) {

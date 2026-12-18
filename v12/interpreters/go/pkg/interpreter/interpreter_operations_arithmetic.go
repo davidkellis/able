@@ -425,20 +425,7 @@ func evaluateSmallIntegerShiftFast(op string, left runtime.IntegerValue, right r
 		}
 		return boxedOrSmallIntegerValue(left.TypeSuffix, result), true, nil
 	case "<<":
-		if info.signed {
-			truncated := (leftPattern << count) & mask
-			result, ok := integerFromBitPatternUint64(truncated, info)
-			if !ok {
-				return nil, false, nil
-			}
-			if result>>count != leftVal {
-				return nil, true, newOverflowError("integer overflow")
-			}
-			return boxedOrSmallIntegerValue(left.TypeSuffix, result), true, nil
-		}
-		if count > 0 && leftPattern > (mask>>count) {
-			return nil, true, newOverflowError("integer overflow")
-		}
+		// Bits shifted out of the type's width are discarded.
 		result, ok := integerFromBitPatternUint64((leftPattern<<count)&mask, info)
 		if !ok {
 			return nil, false, nil

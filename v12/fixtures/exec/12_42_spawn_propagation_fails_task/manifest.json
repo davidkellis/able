@@ -1,0 +1,7 @@
+{
+  "description": "! inside a spawn block fails the task's Future; value() and implicit evaluation surface the error; the enclosing function need not accept it",
+  "expect": {
+    "stdout": ["resolved", "2", "failed: missing b", "Future failed: missing b", "-1", "missing z", "0"],
+    "exit": 0
+  }
+}

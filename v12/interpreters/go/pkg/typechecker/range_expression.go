@@ -36,7 +36,15 @@ func (c *Checker) checkRangeExpression(env *Environment, expr *ast.RangeExpressi
 	}
 
 	elementType := Type(UnknownType{})
-	if isStartInteger && isEndInteger {
+	if isStartInteger && isEndInteger && c.mixedIntegerRange(expr, startType, endType) {
+		// Bounds of two different integer types are an error, not a
+		// promotion; an unsuffixed literal bound adopts the other's type.
+		diags = append(diags, Diagnostic{
+			Message: fmt.Sprintf("typechecker: range bounds have different integer types %s and %s; convert one bound with `as`", typeName(startType), typeName(endType)),
+			Node:    expr,
+		})
+		elementType = startType
+	} else if isStartInteger && isEndInteger {
 		if typeAssignable(startType, endType) {
 			elementType = startType
 		} else if typeAssignable(endType, startType) {
@@ -72,4 +80,18 @@ func (c *Checker) checkRangeExpression(env *Environment, expr *ast.RangeExpressi
 	}
 	c.infer.set(expr, rangeType)
 	return diags, rangeType
+}
+
+// mixedIntegerRange reports range bounds of two different integer
+// types where neither bound is an unsuffixed literal expression.
+func (c *Checker) mixedIntegerRange(expr *ast.RangeExpression, startType, endType Type) bool {
+	if untypedNumericExpression(expr.Start) || untypedNumericExpression(expr.End) {
+		return false
+	}
+	start, ok := integerSuffixForType(normalizeSpecialType(startType))
+	if !ok {
+		return false
+	}
+	end, ok := integerSuffixForType(normalizeSpecialType(endType))
+	return ok && start != end
 }

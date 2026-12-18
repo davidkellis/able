@@ -1,0 +1,4 @@
+{
+  "description": "array literal arguments where Iterable B is expected (zip) take their own element type, not the enclosing call's expected result",
+  "expect": { "stdout": ["3", "1a,2b,3c", "1 2", "xy"], "exit": 0 }
+}

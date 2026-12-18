@@ -119,7 +119,7 @@ fn main() {
   print((128_u8 .<< 1) rescue { case OverflowError {} => 0_u8 })
   print(.~ 255_u8)
 }`
-	want := "0\n64\n-1\n1\n9223372036854775808\n1\n0\n0\n0\n0\n"
+	want := "0\n64\n-1\n1\n9223372036854775808\n1\n0\n-128\n0\n0\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "integer_shift.able", src)); got != want {
 		t.Fatalf("output %q, want %q", got, want)
 	}

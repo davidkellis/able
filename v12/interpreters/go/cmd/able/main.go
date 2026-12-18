@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 
 	"able/interpreter-go/internal/moduleenv"
@@ -24,6 +25,10 @@ const (
 )
 
 func main() {
+	// Allow 1 GiB goroutine stacks (Go's default stops short of that size), so
+	// the interpreters reach their own call-depth limit, which reports a stack
+	// overflow, before the Go runtime crashes.
+	debug.SetMaxStack(1<<30 + 1<<20)
 	stopProfile, err := profilehook.StartFromEnv()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

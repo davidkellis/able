@@ -73,8 +73,8 @@ func TestBuildExternFastInvokerForArrayU8ReturnKinds(t *testing.T) {
 	}
 }
 
-func TestBuildExternFastInvokerForArrayU8BorrowOptIn(t *testing.T) {
-	copied := ast.Extern(
+func TestBuildExternFastInvokerLendsArrayU8Argument(t *testing.T) {
+	def := ast.Extern(
 		ast.HostTargetGo,
 		ast.Fn(
 			"encode_like",
@@ -88,57 +88,28 @@ func TestBuildExternFastInvokerForArrayU8BorrowOptIn(t *testing.T) {
 		),
 		`return ""`,
 	)
-	borrowed := ast.Extern(
-		ast.HostTargetGo,
-		ast.Fn(
-			"encode_like_borrowed",
-			[]*ast.FunctionParameter{ast.Param("value", ast.Gen(ast.Ty("Array"), ast.Ty("u8")))},
-			nil,
-			ast.Ty("String"),
-			nil,
-			nil,
-			false,
-			false,
-		),
-		`value = able_borrowed_bytes(value)
-return ""`,
-	)
-
 	source := []byte("abc")
 	arr := runtime.ArrayStoreMonoValueFromOwnedU8Bytes(source)
-
-	copiedInvoker := buildExternFastInvoker(copied, func(value []byte) string {
-		if len(value) > 0 {
-			value[0] = 'z'
+	invoker := buildExternFastInvoker(def, func(value []byte) string {
+		if len(value) == 0 || &value[0] != &source[0] || cap(value) != len(value) {
+			t.Fatalf("expected the Array u8 argument to lend its backing slice")
 		}
+		value[0] = 'z'
 		return string(value)
 	})
-	if copiedInvoker == nil {
-		t.Fatalf("expected copied Array u8 fast invoker")
+	if invoker == nil {
+		t.Fatalf("expected Array u8 fast invoker")
 	}
-	if _, err := copiedInvoker(New(), []runtime.Value{arr}); err != nil {
-		t.Fatalf("invoke copied Array u8 fast invoker: %v", err)
-	}
-	if source[0] != 'a' {
-		t.Fatalf("non-opt-in Array u8 arg mutated source: %q", source)
-	}
-
-	borrowedInvoker := buildExternFastInvoker(borrowed, func(value []byte) string {
-		if len(value) == 0 || &value[0] != &source[0] {
-			t.Fatalf("expected borrowed Array u8 arg to reuse mono backing")
-		}
-		return string(value)
-	})
-	if borrowedInvoker == nil {
-		t.Fatalf("expected borrowed Array u8 fast invoker")
-	}
-	got, err := borrowedInvoker(New(), []runtime.Value{arr})
+	got, err := invoker(New(), []runtime.Value{arr})
 	if err != nil {
-		t.Fatalf("invoke borrowed Array u8 fast invoker: %v", err)
+		t.Fatalf("invoke Array u8 fast invoker: %v", err)
 	}
-	str, ok := got.(runtime.StringValue)
-	if !ok || str.Val != "abc" {
-		t.Fatalf("unexpected borrowed string result %#v", got)
+	if str, ok := got.(runtime.StringValue); !ok || str.Val != "zbc" {
+		t.Fatalf("unexpected string result %#v", got)
+	}
+	// Spec 16.2: the host's writes to a borrowed array are visible afterwards.
+	if first, err := runtime.ArrayStoreMonoReadU8(arr.Handle, 0); err != nil || first != 'z' {
+		t.Fatalf("host write not visible: %d, %v", first, err)
 	}
 }
 
@@ -200,9 +171,8 @@ func TestBuildExternFastInvokerForBorrowedArrayU8UnionSignature(t *testing.T) {
 		false,
 		false,
 	)
-	def := ast.Extern(ast.HostTargetGo, sig, `value = able_borrowed_bytes(value)
-return value`)
-	invoker := buildExternFastInvoker(def, func(value []byte) interface{} { return value })
+	def := ast.Extern(ast.HostTargetGo, sig, `return append([]byte(nil), value...)`)
+	invoker := buildExternFastInvoker(def, func(value []byte) interface{} { return append([]byte(nil), value...) })
 	if invoker == nil {
 		t.Fatalf("expected fast invoker for borrowed Array u8 union signature")
 	}

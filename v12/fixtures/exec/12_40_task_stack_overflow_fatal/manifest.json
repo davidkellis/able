@@ -1,0 +1,8 @@
+{
+  "description": "stack exhaustion inside a spawned task is a fatal abort of the program",
+  "expect": {
+    "stdout": ["start"],
+    "stderr": ["stack overflow: recursion too deep"],
+    "exit": 1
+  }
+}

@@ -3,73 +3,46 @@ package interpreter
 import (
 	"fmt"
 	"reflect"
-	"strings"
 
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/runtime"
 )
 
-func externUsesBorrowedU8ArrayArg(def *ast.ExternFunctionBody) bool {
-	if def == nil {
-		return false
-	}
-	return strings.Contains(def.Body, "able_borrowed_bytes(")
-}
-
-func externU8ArrayArg(i *Interpreter, value runtime.Value, borrowed bool) ([]byte, bool) {
-	for {
-		switch v := value.(type) {
-		case runtime.InterfaceValue:
-			value = v.Underlying
-			continue
-		case *runtime.InterfaceValue:
-			if v == nil {
-				return nil, false
-			}
-			value = v.Underlying
-			continue
-		}
-		break
+// externU8ArrayArg returns the bytes of an Array u8 argument: the lent
+// backing slice of a mono array, otherwise a copy. externReleaseU8Arg must
+// follow the call.
+func externU8ArrayArg(i *Interpreter, value runtime.Value) (runtime.Value, []byte, bool) {
+	value = externUnwrapInterfaceValue(value)
+	if bytes, ok := externLendU8(value); ok {
+		return value, bytes, true
 	}
 	arr, ok := value.(*runtime.ArrayValue)
 	if !ok || arr == nil {
 		if i == nil {
-			return nil, false
+			return nil, nil, false
 		}
 		var err error
 		arr, err = i.toArrayValue(value)
 		if err != nil {
-			return nil, false
+			return nil, nil, false
 		}
 	}
-	return externU8ArrayBytes(i, arr, borrowed)
+	bytes, ok := externU8ArrayBytes(i, arr)
+	return arr, bytes, ok
 }
 
-func externU8ArrayBytes(i *Interpreter, arr *runtime.ArrayValue, borrowed bool) ([]byte, bool) {
+// externReleaseU8Arg ends the borrow of an Array u8 argument, making the
+// host's writes visible to Able.
+func externReleaseU8Arg(i *Interpreter, value runtime.Value, bytes []byte) error {
+	return i.externWriteBack(externArrayU8Type, value, reflect.ValueOf(bytes))
+}
+
+func externU8ArrayBytes(i *Interpreter, arr *runtime.ArrayValue) ([]byte, bool) {
 	if arr == nil {
 		return nil, false
 	}
-	handle := arr.Handle
-	if handle == 0 {
-		handle = arr.TrackedHandle
-	}
-	if handle != 0 {
-		var (
-			bytes []byte
-			ok    bool
-			err   error
-		)
-		if borrowed {
-			bytes, ok, err = runtime.ArrayStoreMonoBorrowedU8BytesIfAvailable(handle)
-		} else {
-			bytes, ok, err = runtime.ArrayStoreMonoU8BytesIfAvailable(handle)
-		}
-		if err != nil {
-			return nil, false
-		}
-		if ok {
-			return bytes, true
-		}
+	if bytes, ok := externLendU8(arr); ok {
+		return bytes, true
 	}
 	if i != nil {
 		if _, err := i.ensureArrayState(arr, 0); err != nil {
@@ -98,7 +71,6 @@ func buildExternPrimitiveByteArrayFastInvoker(def *ast.ExternFunctionBody, raw a
 	if !externIsArrayU8Type(def.Signature.Params[0].ParamType) {
 		return nil
 	}
-	borrowed := externUsesBorrowedU8ArrayArg(def)
 	returnType := def.Signature.ReturnType
 	switch fn := raw.(type) {
 	case func([]byte) string:
@@ -109,11 +81,15 @@ func buildExternPrimitiveByteArrayFastInvoker(def *ast.ExternFunctionBody, raw a
 			if len(args) != 1 {
 				return nil, fmt.Errorf("extern fast invoker expects 1 arg, got %d", len(args))
 			}
-			value, ok := externU8ArrayArg(i, args[0], borrowed)
+			arg, value, ok := externU8ArrayArg(i, args[0])
 			if !ok {
 				return nil, fmt.Errorf("extern fast invoker expected Array u8 argument")
 			}
-			return runtime.StringValue{Val: fn(value)}, nil
+			result := fn(value)
+			if err := externReleaseU8Arg(i, arg, value); err != nil {
+				return nil, err
+			}
+			return runtime.StringValue{Val: result}, nil
 		}
 	case func([]byte) []byte:
 		if !externIsArrayU8Type(returnType) {
@@ -123,32 +99,32 @@ func buildExternPrimitiveByteArrayFastInvoker(def *ast.ExternFunctionBody, raw a
 			if len(args) != 1 {
 				return nil, fmt.Errorf("extern fast invoker expects 1 arg, got %d", len(args))
 			}
-			value, ok := externU8ArrayArg(i, args[0], borrowed)
+			arg, value, ok := externU8ArrayArg(i, args[0])
 			if !ok {
 				return nil, fmt.Errorf("extern fast invoker expected Array u8 argument")
 			}
 			result := fn(value)
-			if i != nil {
-				return i.newU8ArrayValueFromBytes(result), nil
+			if err := externReleaseU8Arg(i, arg, value); err != nil {
+				return nil, err
 			}
-			return runtime.ArrayStoreMonoValueFromU8Bytes(result), nil
+			return externU8Result(i, result, value), nil
 		}
 	case func([]byte) interface{}:
 		return func(i *Interpreter, args []runtime.Value) (runtime.Value, error) {
 			if len(args) != 1 {
 				return nil, fmt.Errorf("extern fast invoker expects 1 arg, got %d", len(args))
 			}
-			value, ok := externU8ArrayArg(i, args[0], borrowed)
+			arg, value, ok := externU8ArrayArg(i, args[0])
 			if !ok {
 				return nil, fmt.Errorf("extern fast invoker expected Array u8 argument")
 			}
 			result := fn(value)
+			if err := externReleaseU8Arg(i, arg, value); err != nil {
+				return nil, err
+			}
 			if externUnionHasArrayU8Member(returnType) {
 				if bytes, ok := externReflectU8SliceBytes(reflect.ValueOf(result)); ok {
-					if i != nil {
-						return i.newU8ArrayValueFromBytes(bytes), nil
-					}
-					return runtime.ArrayStoreMonoValueFromU8Bytes(bytes), nil
+					return externU8Result(i, bytes, value), nil
 				}
 			}
 			if i == nil {

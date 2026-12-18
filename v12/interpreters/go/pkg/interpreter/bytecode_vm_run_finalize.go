@@ -8,6 +8,15 @@ import (
 )
 
 func (vm *bytecodeVM) finishRunResumable(runErr *error) {
+	if recovered := recover(); recovered != nil {
+		// A frame stack past its limit panics (checkBytecodeFrameGrowth).
+		if _, ok := recovered.(stackOverflowSignal); !ok {
+			panic(recovered)
+		}
+		if runErr != nil {
+			*runErr = stackOverflowSignal{}
+		}
+	}
 	if runErr == nil {
 		return
 	}

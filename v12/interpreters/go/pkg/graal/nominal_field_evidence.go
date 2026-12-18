@@ -46,12 +46,69 @@ func (g *gen) memberValueField(receiver valType, layout *structLayout, member as
 		typ = valueType(typ)
 		if !typ.same(field.typ) && !(sameCallableRepresentation(typ, field.typ) &&
 			equivalentCallableMember(eraseTypeEvidence(typ), eraseTypeEvidence(field.typ), structs)) {
+			if template.erased {
+				// An erased layout stores open values whatever the arguments;
+				// reads project them (erasedFieldType).
+				return field, nil
+			}
 			return structField{}, g.fail(member, "field evidence changed its JVM carrier")
 		}
 		field.typ = typ
 		return field, nil
 	}
 	return field, nil
+}
+
+// erasedFieldType is the type a field of an erased layout has for this
+// receiver's arguments (`Nested i32`'s value is an i32) when the field
+// stores an open value and those arguments are known.
+func (g *gen) erasedFieldType(receiver valType, layout *structLayout, field structField) (valType, bool) {
+	template := layout.template
+	if template == nil || !template.erased || field.typ.kind != kindFieldValue || len(receiver.arguments) != len(template.typeParams) {
+		return valType{}, false
+	}
+	bound := map[string]valType{}
+	for i, name := range template.typeParams {
+		if mentionsOpenValue(receiver.arguments[i]) {
+			return valType{}, false
+		}
+		bound[name] = receiver.arguments[i]
+	}
+	previous := currentTypes()
+	defer previous.activate()
+	structs, ifaces := g.structs, g.ifaces
+	if template.home != nil {
+		template.home.types.activate()
+		structs, ifaces = template.home.structs, template.home.ifaces
+	}
+	for _, declaration := range template.fields {
+		if declaration.name != field.name {
+			continue
+		}
+		typ, err := resolveTypeEnv(declaration.typ, structs, ifaces, bound)
+		if err != nil || mentionsOpenValue(typ) {
+			return valType{}, false
+		}
+		return valueType(typ), true
+	}
+	return valType{}, false
+}
+
+func mentionsOpenValue(typ valType) bool {
+	if typ.kind == kindFieldValue || typ.kind == kindDyn {
+		return true
+	}
+	if typ.elem != nil && mentionsOpenValue(*typ.elem) {
+		return true
+	}
+	for _, group := range [][]valType{typ.arguments, typ.variants} {
+		for _, member := range group {
+			if mentionsOpenValue(member) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // Layout caches contain storage types, never one instantiation's private proof.

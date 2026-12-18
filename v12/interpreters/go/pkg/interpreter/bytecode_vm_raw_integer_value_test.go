@@ -770,20 +770,19 @@ func TestApplyBinaryOperatorFast_SmallIntegerShiftSemantics(t *testing.T) {
 	}
 	assertIntValue(t, bytecodeMaterializeRawIntegerValue(signedLeftShift), runtime.IntegerI8, -2)
 
-	_, handled, err = ApplyBinaryOperatorFast(
+	// Left shift discards the bits shifted out of the width.
+	wrapped, handled, err := ApplyBinaryOperatorFast(
 		"<<",
-		bytecodeRawIntegerResultValue(runtime.IntegerU8, 128),
+		bytecodeRawIntegerResultValue(runtime.IntegerU8, 192),
 		bytecodeRawIntegerResultValue(runtime.IntegerU8, 1),
 	)
-	if err == nil {
-		t.Fatalf("expected overflowing unsigned shift to fail")
+	if err != nil {
+		t.Fatalf("unsigned left shift failed: %v", err)
 	}
 	if !handled {
-		t.Fatalf("expected overflowing unsigned shift to stay in the fast path")
+		t.Fatalf("expected unsigned left shift to stay in the fast path")
 	}
-	if err.Error() != "integer overflow" {
-		t.Fatalf("unexpected overflow error: %v", err)
-	}
+	assertIntValue(t, bytecodeMaterializeRawIntegerValue(wrapped), runtime.IntegerU8, 128)
 }
 
 func TestApplyBinaryOperator_MaterializesNotNeededForRawIntegerArithmetic(t *testing.T) {

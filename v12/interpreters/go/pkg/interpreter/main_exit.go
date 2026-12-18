@@ -15,7 +15,10 @@ import (
 // os.exit keeps its code; anything else exits 0.
 func (i *Interpreter) MainOutcome(result runtime.Value, err error) (int, string) {
 	if exit, ok := i.pendingTaskExit(); ok {
-		return exit.code, ""
+		if code, isExit := ExitCodeFromError(exit); isExit {
+			return code, ""
+		}
+		return 1, DescribeRuntimeDiagnostic(i.BuildRuntimeDiagnostic(exit))
 	}
 	if err != nil {
 		if code, ok := ExitCodeFromError(err); ok {
