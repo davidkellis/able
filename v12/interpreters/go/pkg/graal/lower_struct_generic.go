@@ -74,6 +74,7 @@ func resetCompileState() {
 	kernelStructLayouts = map[string]*structLayout{}
 	interfaceImplTemplates = nil
 	interfaceImplErrors = map[string]error{}
+	resetImplementationSaturation()
 	allFunctionSpecs = map[string]*fnSig{}
 	specViews = map[string]*fnSig{}
 	activeGlobals = nil
