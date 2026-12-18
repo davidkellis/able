@@ -75,6 +75,12 @@ type Checker struct {
 	builtinImplementations []ImplementationSpec
 	pendingDiagnostics     []Diagnostic
 	duplicateFunctions     map[*ast.FunctionDefinition]struct{}
+	// module_return_inference.go: package-level functions whose omitted
+	// return type was inferred, the body results a speculative check
+	// records, and whether the module is the program's entry package.
+	inferredReturns map[*ast.FunctionDefinition]struct{}
+	bodyResults     map[*ast.FunctionDefinition]Type
+	entryModule     bool
 }
 
 // DiagnosticSeverity conveys the diagnostic level.
@@ -141,6 +147,7 @@ func New() *Checker {
 		returnTypeStack:    nil,
 		rescueDepth:        0,
 		genericLiterals:    newGenericLiteralRegistry(),
+		entryModule:        true,
 	}
 	c.initBuiltinInterfaces()
 	return c
@@ -231,6 +238,8 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.pendingDiagnostics = nil
 	c.duplicateFunctions = nil
 	c.functionDecls = nil
+	c.inferredReturns = nil
+	c.bodyResults = nil
 	declDiags := c.collectDeclarations(module)
 	var diagnostics []Diagnostic
 	diagnostics = append(diagnostics, declDiags...)
@@ -272,6 +281,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.designations = nil
 	fileDesignations, designationDiags := c.topLevelDesignations(env, module)
 	diagnostics = append(diagnostics, designationDiags...)
+	diagnostics = append(diagnostics, c.inferModuleReturns(env, module, fileDesignations)...)
 	for _, stmt := range module.Body {
 		if _, ok := stmt.(*ast.UsingDeclaration); ok {
 			continue

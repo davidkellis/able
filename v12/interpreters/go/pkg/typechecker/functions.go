@@ -69,6 +69,10 @@ func (c *Checker) checkFunctionDefinitionBody(env *Environment, def *ast.Functio
 		}
 	}
 
+	if _, inferred := c.inferredReturns[def]; inferred {
+		// The body is checked as written; callers see the inferred type.
+		fnType.Return = UnknownType{}
+	}
 	return c.checkFunctionBodyWithSignature(env, bodyEnv, def, fnType)
 }
 
@@ -135,6 +139,9 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 			// refer to itself and its peers. Publish all anchored return paths for
 			// subsequent calls and escaped values in the declaration's scope.
 			result := c.inferredBodyResult(def.Body, bodyType)
+			if c.bodyResults != nil {
+				c.bodyResults[def] = result
+			}
 			if _, collected := c.functionDecls[def]; !collected && env != nil && def.ID != nil && fnType.Definition == def && exactTypeEquivalent(result, result) {
 				fnType.Return = result
 				env.Assign(def.ID.Name, fnType)

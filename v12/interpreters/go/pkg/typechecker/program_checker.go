@@ -64,6 +64,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		checker.SetNodeOrigins(mod.NodeOrigins)
 		checker.packageName = mod.Package
 		checker.genericLiterals = genericLiterals
+		checker.entryModule = program.Entry == nil || mod == program.Entry
 
 		moduleDiags, err := checker.CheckModule(mod.AST)
 		if err != nil {
