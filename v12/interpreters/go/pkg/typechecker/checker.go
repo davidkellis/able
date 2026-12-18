@@ -82,6 +82,9 @@ type Checker struct {
 	// the program's entry package.
 	inferredReturns map[*ast.FunctionDefinition]struct{}
 	methodOwners    map[*ast.FunctionDefinition]ast.Statement
+	// implicitMembers holds the member access each `#name` stands for
+	// (implicit_members.go).
+	implicitMembers map[*ast.ImplicitMemberExpression]*ast.MemberAccessExpression
 	bodyResults     map[*ast.FunctionDefinition]Type
 	entryModule     bool
 }
@@ -151,6 +154,7 @@ func New() *Checker {
 		rescueDepth:        0,
 		genericLiterals:    newGenericLiteralRegistry(),
 		entryModule:        true,
+		implicitMembers:    map[*ast.ImplicitMemberExpression]*ast.MemberAccessExpression{},
 	}
 	c.initBuiltinInterfaces()
 	return c

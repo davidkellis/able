@@ -1,0 +1,29 @@
+package exec_07_21_recursive_cycle_implicit_member_diag
+
+## Typechecker (spec 7.6.1, 7.6.2, 7.1.1): `#name(...)` is the call
+## `self.name(...)` and `#field` is `self.field`, so recursion inference and
+## the uncalled-cycle error see cycles through them.
+
+struct Marker {}
+struct Counter { base: i32 }
+
+methods Counter {
+  fn #even(n: i32) { if n == 0 { true } else { #odd(n - 1) } }
+  fn #odd(n: i32) { if n == 0 { false } else { #even(n - 1) } }
+  fn #ping(n: i32) { if n <= 0 { `${#base}` } else { #pong(n - 1) } }
+  fn #pong(n: i32) { #ping(n - 1) }
+  fn #spin(n: i32) { #spin_back(n + 1) }
+  fn #spin_back(n: i32) { self.spin(n + 1) }
+  fn tally(self: Self, n: i32) { if n == 0 { #base } else { #tally(n - 1) } }
+  fn #there(n: i32) { #back(n + 1) }
+  fn #back(n: i32) { #there(n + 1) }
+}
+
+fn main() {
+  c := Counter { base: 1 }
+  t1: Marker = c.odd(1)
+  t2: Marker = c.pong(1)
+  t3: Marker = c.spin(1)
+  t4: Marker = c.tally(2)
+  t5: Marker = { x: Counter => #base }(c)
+}

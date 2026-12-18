@@ -1,0 +1,13 @@
+{
+  "description": "#name(...) is self.name(...) and #field is self.field for the typechecker: recursive cycles through them infer bool, String, void and i32, a lambda's #field reads its first parameter, and an uncalled cycle through # is an error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_implicit_member_diag/main.able:18:3 typechecker: mutually recursive functions there, back are never called from outside their cycle, so their return types cannot be inferred; declare the return type of at least one (spec 7.1.1)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_implicit_member_diag/main.able:24:3 typechecker: a value of type bool can never have type Marker (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_implicit_member_diag/main.able:25:3 typechecker: a value of type String can never have type Marker (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_implicit_member_diag/main.able:26:3 typechecker: a value of type void can never have type Marker (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_implicit_member_diag/main.able:27:3 typechecker: a value of type i32 can never have type Marker (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_implicit_member_diag/main.able:28:3 typechecker: a value of type i32 can never have type Marker (spec 5.2.8)"
+    ]
+  }
+}

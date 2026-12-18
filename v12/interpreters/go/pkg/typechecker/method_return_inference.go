@@ -69,15 +69,14 @@ func (c *Checker) speculativeMethodResult(env *Environment, def *ast.FunctionDef
 		return UnknownType{}
 	}
 	sig.Return = UnknownType{}
-	if def.IsMethodShorthand && len(sig.Params) == len(def.Params)+1 {
-		sig.Params = sig.Params[1:]
-	}
+	bodyEnv := env.Extend()
+	sig = bindShorthandSelf(bodyEnv, def, sig)
 	enterScope()
 	defer c.popConstraintScope()
 	c.pushFunctionGenericContext(def)
 	defer c.popFunctionGenericContext()
 	delete(c.bodyResults, def)
-	c.checkFunctionBodyWithSignature(nil, env.Extend(), def, sig)
+	c.checkFunctionBodyWithSignature(nil, bodyEnv, def, sig)
 	if result, ok := c.bodyResults[def]; ok {
 		return result
 	}

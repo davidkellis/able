@@ -75,8 +75,13 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		c.infer.set(e, loopType)
 		return diags, loopType
 	case *ast.ImplicitMemberExpression:
-		// Placeholder-based member access (e.g., within pipe shorthand). Without
-		// full context we treat it as unknown.
+		// `#name` is `self.name` on the implicit receiver (spec 7.6.2); without
+		// a known receiver it stays unknown.
+		if member := c.implicitMemberAccess(env, e); member != nil {
+			diags, typ := c.checkExpression(env, member)
+			c.infer.set(e, typ)
+			return diags, typ
+		}
 		c.infer.set(e, UnknownType{})
 		return nil, UnknownType{}
 	case *ast.PlaceholderExpression:
@@ -470,7 +475,14 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 	}
 	argTypes := make([]Type, len(e.Arguments))
 	calleeType := Type(UnknownType{})
-	if member, ok := e.Callee.(*ast.MemberAccessExpression); ok && member != nil {
+	calleeExpr := e.Callee
+	if implicit, ok := calleeExpr.(*ast.ImplicitMemberExpression); ok {
+		// `#name(...)` is the method call `self.name(...)` (spec 7.6.2).
+		if member := c.implicitMemberAccess(env, implicit); member != nil {
+			calleeExpr = member
+		}
+	}
+	if member, ok := calleeExpr.(*ast.MemberAccessExpression); ok && member != nil {
 		calleeDiags, inferred := c.checkMemberCallTarget(env, member)
 		diags = append(diags, calleeDiags...)
 		calleeType = inferred
@@ -488,6 +500,9 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 				memberType = safeAccessValueType(memberType)
 			}
 			c.infer.set(e.Callee, memberType)
+		}
+		if calleeExpr != e.Callee {
+			c.infer.set(e.Callee, calleeType)
 		}
 	} else if ident, ok := e.Callee.(*ast.Identifier); ok && ident != nil {
 		if typ, ok := env.Lookup(ident.Name); ok {
