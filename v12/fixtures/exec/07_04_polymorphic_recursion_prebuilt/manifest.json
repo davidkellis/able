@@ -1,0 +1,7 @@
+{
+  "description": "a polymorphically recursive function walks prebuilt values three and four levels deep, passing itself callbacks over its grown type",
+  "expect": {
+    "stdout": ["3", "12", "302", "28", "20", "7"],
+    "exit": 0
+  }
+}
