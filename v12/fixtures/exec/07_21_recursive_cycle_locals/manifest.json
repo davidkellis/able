@@ -1,0 +1,7 @@
+{
+  "description": "named local functions with omitted return types that call one another or themselves are inferred together: bool, i64, a return, a base case in a later member, i32 | String, T and ?T, a captured binding, locals in a method and in a nested block",
+  "expect": {
+    "stdout": ["true", "true", "3628800", "2", "1", "liftoff", "39", "i32 0", "String b", "y", "b", "true", "arrived after 3", "2.5"],
+    "exit": 0
+  }
+}

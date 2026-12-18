@@ -1,0 +1,11 @@
+{
+  "description": "typechecker rejects recursive cycles of methods or local functions with omitted return types that nothing outside them calls, and local results that grow without bound; one declared return type is enough",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_member_uncalled_diag/main.able:10:3 typechecker: mutually recursive functions there, back are never called from outside their cycle, so their return types cannot be inferred; declare the return type of at least one (spec 7.1.1)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_member_uncalled_diag/main.able:20:3 typechecker: mutually recursive functions a, b are never called from outside their cycle, so their return types cannot be inferred; declare the return type of at least one (spec 7.1.1)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_member_uncalled_diag/main.able:22:3 typechecker: recursive function countdown is never called from outside itself, so its return type cannot be inferred; declare it (spec 7.1.1)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_member_uncalled_diag/main.able:23:3 typechecker: the return type of recursive function nest grows without bound; declare it (spec 7.1.1)"
+    ]
+  }
+}

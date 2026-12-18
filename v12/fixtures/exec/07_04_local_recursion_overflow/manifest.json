@@ -1,0 +1,8 @@
+{
+  "description": "a nested local function recursing without end aborts with the stack-overflow diagnostic",
+  "expect": {
+    "stdout": ["start"],
+    "stderr": ["stack overflow: recursion too deep"],
+    "exit": 1
+  }
+}

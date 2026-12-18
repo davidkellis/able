@@ -1,0 +1,17 @@
+{
+  "description": "the typechecker infers recursive methods and local functions together: bool, String from another member's base case, void, i64 through the type name, the instantiated U, an impl method, and the same for locals",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_member_types_diag/main.able:38:3 typechecker: a value of type bool can never have type Marker (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_member_types_diag/main.able:39:3 typechecker: a value of type String can never have type Marker (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_member_types_diag/main.able:40:3 typechecker: a value of type void can never have type Marker (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_member_types_diag/main.able:41:3 typechecker: a value of type i64 can never have type Marker (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_member_types_diag/main.able:42:3 typechecker: a value of type f64 can never have type Marker (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_member_types_diag/main.able:43:3 typechecker: a value of type String can never have type Marker (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_member_types_diag/main.able:49:3 typechecker: a value of type String can never have type Marker (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_member_types_diag/main.able:50:3 typechecker: a value of type i64 can never have type Marker (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_member_types_diag/main.able:51:3 typechecker: a value of type bool can never have type Marker (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_21_recursive_cycle_member_types_diag/main.able:52:3 typechecker: a value of type void can never have type Marker (spec 5.2.8)"
+    ]
+  }
+}

@@ -1,0 +1,96 @@
+package exec_07_21_recursive_cycle_methods
+
+import able.collections.array
+
+## Spec 7.1.1 (Recursion) for methods: methods with omitted return types that
+## call one another through `self.name(...)`, `#name(...)`, another receiver
+## or the type name are inferred together, in methods blocks and impls.
+
+struct Counter { base: i32 }
+
+methods Counter {
+  ## bool, through self
+  fn even(self: Self, n: i32) { if n == 0 { true } else { self.odd(n - 1) } }
+  fn odd(self: Self, n: i32) { if n == 0 { false } else { self.even(n - 1) } }
+  ## i64, through #
+  fn #fact(n: i64) { if n <= 1 { 1_i64 } else { n * #fact(n - 1) } }
+  ## Only ping has a base case; pong (declared first) takes String from it.
+  fn #pong(n: i32) { #ping(n - 1) }
+  fn #ping(n: i32) { if n <= 0 { `ping ${n + #base}` } else { #pong(n - 1) } }
+  ## Each grows to i32 | String around the cycle.
+  fn #step_a(n: i32) { if n == 0 { 0 } else { #step_b(n - 1) } }
+  fn #step_b(n: i32) { if n == 0 { "b" } else { #step_c(n - 1) } }
+  fn #step_c(n: i32) { #step_a(n - 1) }
+  ## A static method recursing through the type name: i64.
+  fn count(n: i32) { if n == 0 { 0_i64 } else { Counter.count(n - 1) + 2_i64 } }
+}
+
+struct Node { value: i32, next: ?Node }
+
+methods Node {
+  ## i32, recursing through another receiver inside a match.
+  fn total(self: Self) {
+    self.next match {
+      case nil => self.value,
+      case rest: Node => self.value + rest.total()
+    }
+  }
+}
+
+struct Shelf T { items: Array T }
+
+methods Shelf T {
+  ## ?T: nil past the end, otherwise the item at the first odd index from i.
+  fn #seek(i: i32) { if i >= #items.len() { nil } else { #seek_odd(i) } }
+  fn #seek_odd(i: i32) { if i % 2 == 1 { #items.get(i) } else { #seek(i + 1) } }
+  ## A generic method: U from the call.
+  fn #swap<U>(left: U, right: U, n: i32) { if n == 0 { left } else { #swap(right, left, n - 1) } }
+}
+
+interface Walker for Self {
+  fn walk(self: Self, n: i32) -> String
+}
+
+struct Bot { name: String }
+
+impl Walker for Bot {
+  ## String, through self.
+  fn walk(self: Self, n: i32) { if n == 0 { `${self.name} home` } else { self.walk(n - 1) } }
+}
+
+fn describe(value: i32 | String) -> String {
+  value match {
+    case n: i32 => `i32 ${n}`,
+    case s: String => `String ${s}`
+  }
+}
+
+fn stroll<W: Walker>(w: W) -> String { w.walk(2) }
+
+fn main() {
+  c := Counter { base: 100 }
+  flag: bool = c.even(10)
+  print(flag)
+  print(c.odd(7))
+  product: i64 = c.fact(10)
+  print(product)
+  label: String = c.pong(4)
+  print(label)
+  print(describe(c.step_a(3)))
+  print(describe(c.step_c(2)))
+  counted: i64 = Counter.count(5)
+  print(counted)
+  chain := Node { value: 1, next: Node { value: 2, next: Node { value: 3, next: nil } } }
+  sum: i32 = chain.total()
+  print(sum)
+  shelf := Shelf { items: [5, 6, 7, 8] }
+  found: ?i32 = shelf.seek(2)
+  print(found)
+  print(shelf.seek(4) == nil)
+  word: String = shelf.swap("x", "y", 3)
+  print(word)
+  bot := Bot { name: "bot" }
+  walked: String = bot.walk(3)
+  print(walked)
+  print(stroll(bot))
+}

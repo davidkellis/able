@@ -1,0 +1,53 @@
+package exec_07_21_recursive_cycle_member_types_diag
+
+import able.collections.array
+
+## Typechecker (spec 7.1.1): the inferred return types of recursive methods
+## and local functions, shown by binding each call to a type it can never
+## have.
+
+struct Marker {}
+struct Counter { base: i32 }
+
+methods Counter {
+  fn even(self: Self, n: i32) { if n == 0 { true } else { self.odd(n - 1) } }
+  fn odd(self: Self, n: i32) { if n == 0 { false } else { self.even(n - 1) } }
+  fn pong(self: Self, n: i32) { self.ping(n - 1) }
+  fn ping(self: Self, n: i32) { if n <= 0 { `${self.base}` } else { self.pong(n - 1) } }
+  fn spin(self: Self, n: i32) { self.spin_back(n + 1) }
+  fn spin_back(self: Self, n: i32) { self.spin(n + 1) }
+  fn count(n: i32) { if n == 0 { 0_i64 } else { Counter.count(n - 1) + 1_i64 } }
+}
+
+struct Shelf T { items: Array T }
+
+methods Shelf T {
+  fn pick<U>(self: Self, left: U, right: U, n: i32) { if n == 0 { left } else { self.pick(right, left, n - 1) } }
+}
+
+interface Walker for Self {
+  fn walk(self: Self, n: i32) -> String
+}
+struct Bot { name: String }
+impl Walker for Bot {
+  fn walk(self: Self, n: i32) { if n == 0 { self.name } else { self.walk(n - 1) } }
+}
+
+fn main() {
+  c := Counter { base: 1 }
+  t1: Marker = c.odd(1)
+  t2: Marker = c.pong(1)
+  t3: Marker = c.spin(1)
+  t4: Marker = Counter.count(1)
+  t5: Marker = Shelf { items: [1] }.pick(2.5, 3.5, 1)
+  t6: Marker = Bot { name: "b" }.walk(1)
+  fn pong(n: i32) { ping(n - 1) }
+  fn ping(n: i32) { if n <= 0 { "done" } else { pong(n - 1) } }
+  fn fact(n: i64) { if n <= 1 { 1_i64 } else { n * fact(n - 1) } }
+  fn swap<T>(left: T, right: T, n: i32) { if n == 0 { left } else { swap(right, left, n - 1) } }
+  fn whirl(n: i32) { whirl(n + 1) }
+  t7: Marker = pong(1)
+  t8: Marker = fact(1)
+  t9: Marker = swap(true, false, 1)
+  t10: Marker = whirl(1)
+}

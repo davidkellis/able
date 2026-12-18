@@ -1,0 +1,76 @@
+package exec_07_21_recursive_cycle_locals
+
+import able.collections.array
+
+## Spec 7.1.1 (Recursion) for named local functions: locals of one block with
+## omitted return types that call one another (or themselves) are inferred
+## together, including ones declared before the member with the base case,
+## generic ones, ones that capture a binding, and locals inside a method.
+
+fn describe(value: i32 | String) -> String {
+  value match {
+    case n: i32 => `i32 ${n}`,
+    case s: String => `String ${s}`
+  }
+}
+
+struct Trip { steps: i32 }
+
+methods Trip {
+  ## String, from locals of a method body.
+  fn #run() {
+    total := #steps
+    fn go(n: i32) { if n == 0 { `arrived after ${total}` } else { go_back(n) } }
+    fn go_back(n: i32) { go(n - 1) }
+    go(#steps)
+  }
+}
+
+fn outer(limit: i32) {
+  base := limit * 10
+  ## pong is declared before ping, whose base case gives both i32.
+  fn pong(n: i32) { ping(n - 1) }
+  fn ping(n: i32) { if n <= 0 { base + n } else { pong(n - 1) } }
+  ## i32 | String around a three-member cycle.
+  fn step_a(n: i32) { if n == 0 { 0 } else { step_b(n - 1) } }
+  fn step_b(n: i32) { if n == 0 { "b" } else { step_c(n - 1) } }
+  fn step_c(n: i32) { step_a(n - 1) }
+  ## T and ?T from the calls' arguments.
+  fn swap<T>(left: T, right: T, n: i32) { if n == 0 { left } else { swap(right, left, n - 1) } }
+  fn seek<T>(items: Array T, i: i32) { if i >= items.len() { nil } else { seek_odd(items, i) } }
+  fn seek_odd<T>(items: Array T, i: i32) { if i % 2 == 1 { items.get(i) } else { seek(items, i + 1) } }
+  got: i32 = pong(limit)
+  print(got)
+  print(describe(step_a(3)))
+  print(describe(step_c(2)))
+  word: String = swap("x", "y", 3)
+  print(word)
+  found: ?String = seek(["a", "b", "c"], 0)
+  print(found)
+  print(seek([1], 0) == nil)
+}
+
+fn main() {
+  fn even(n: i32) { if n == 0 { true } else { odd(n - 1) } }
+  fn odd(n: i32) { if n == 0 { false } else { even(n - 1) } }
+  fn fact(n: i64) { if n <= 1 { 1_i64 } else { n * fact(n - 1) } }
+  fn count_down(n: i32) {
+    if n == 0 { return "liftoff" }
+    print(n)
+    count_down(n - 1)
+  }
+  flag: bool = even(10)
+  print(flag)
+  print(odd(7))
+  product: i64 = fact(10)
+  print(product)
+  done: String = count_down(2)
+  print(done)
+  outer(4)
+  trip: String = Trip { steps: 3 }.run()
+  print(trip)
+  if flag {
+    fn depth(n: i32) { if n == 0 { 0.5 } else { depth(n - 1) + 1.0 } }
+    print(depth(2))
+  }
+}
