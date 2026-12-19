@@ -62,9 +62,10 @@ Use able-stdlib 6e5bb57 with the kernel iteration protocol. See the
 [December integration record](v12/design/2026-12-graal-integration.md).
 The mq7 JVM suites passed with able-stdlib 6e5bb57. See the integration
 record for the scope and follow-up compiler measurements.
-Keep sudoku in the next comparison. Its two mq7/mq6 ratios were 1.047
-and 1.009. Profile repeated interface selection in adaptOpenInterface
-on iteration_more, preserving captured dictionaries and late specialization.
+The graal-interface-lookup branch reduces repeated interface selection.
+Run the full JVM unit inventory on that branch before promotion. Its 281
+focused tests, full fixture sweep and stdlib suites passed. Keep sudoku
+in the next application comparison (mq7/mq6 ratios 1.047 and 1.009).
 Review perf3 and stdlib-perf3 separately. The proposed compiler change
 selects a cursor loop by stdlib package name. Keep ordinary nominal
 types on the shared lowering path and confirm mutation semantics before

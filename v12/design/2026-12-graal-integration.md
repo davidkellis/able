@@ -202,3 +202,60 @@ suites passed separately (790 exec fixtures and 25 standalone programs).
 The other 83 canonical stdlib files ran 600 registered tests on the JVM,
 all passing. Check the actual test count per file. Framework discovery
 alone misses the 25 standalone programs.
+
+### JVM interface lookup after mq7
+
+The profile of iteration_more attributed much of the cost of open
+interface adaptation to checking dictionaries for unrelated interfaces.
+Commit 08390586 checks the interface and its bases first. It skips the
+inheritance walk for a class without bases. The visibility, captured
+evidence and specificity rules are unchanged.
+
+A receiver search used to probe all implementations again for each
+requested interface. In 63f8e5ce the final stable pass records whether
+any otherwise matching implementation still needed arguments from an
+expected interface. If none did, that receiver search also covers
+specific interface requests until new evidence appears. A search for one
+specific interface cannot establish coverage of other interfaces.
+For example, `impl<T> Echo T for Relay` needs the caller's T. A Relay
+can supply both Echo i32 and Echo String. The new tests exercise both
+views, reuse the first view and check invalidation after new evidence.
+
+On asusrog, each comparison used three interleaved profiles per build
+of `ablegraal test` on the isolated canonical iteration_more file. All
+sixteen cases produced identical output in every run. Times below are
+median sampled CPU seconds in the compiler process. JVM execution and
+steady-state application speed are separate measurements.
+
+| Comparison | Compiler CPU | Within adaptOpenInterface |
+| --- | ---: | ---: |
+| mq7 baseline | 21.05 | 6.13 |
+| Check interface before visibility | 19.73 | 5.29 |
+| Same build, second comparison | 19.63 | 5.25 |
+| Also reuse complete receiver searches | 15.61 | 1.58 |
+
+The first change passed 790 JVM fixtures. Both changes together passed
+281 focused JVM unit tests. The receiver coverage tests also passed
+with ABLE_GRAAL_IMPL_MEMO set to verify and off. In verification mode
+the compiler repeats a search it would otherwise skip and checks for
+new evidence or an error.
+
+The combined build passed 790/790 JVM fixtures, 600 registered tests in
+83 canonical stdlib files and all 25 standalone programs. All 83 test
+outputs matched the baseline byte for byte. The seven application jars
+(fib, binarytrees, nbody, sudoku, word_frequency, k_nucleotide, pidigits)
+also matched byte for byte. The measured gain concerns compiler work.
+The complete unit inventory above was run on mq7 before the optimization.
+
+### Deferred HashMap work
+
+The perf3 proposal visits original entries in insertion order, skips
+entries removed before their turn, observes updates when reached and
+ignores additions including reinserts. The proposed stdlib guide
+(ce3aaf0) and fixture 14_73 require that order. An older source comment
+says order is unspecified. Resolve this explicitly before changing the
+contract. The proposed public raw_* cursor methods need a decision on
+visibility and validation of stale positions. The kernel now owns the
+HashMap Iterable implementation, so reconcile that implementation with
+stdlib-perf3 rather than adding another one. Keep package-name switches
+from 2807ec99 out of the compiler.
