@@ -23,12 +23,12 @@ func selectTypeInterfaceImplementation(value valType, want *ifaceLayout, structs
 	}
 	for _, layout := range layouts {
 		for _, method := range layout.methodImpls {
-			if dictionaryAllows(value, method.iface, want) && interfaceProvides(method.iface, want.className) {
+			if interfaceProvides(method.iface, want.className) && dictionaryAllows(value, method.iface, want) {
 				return nil, err // An ambiguous explicit implementation stays ambiguous.
 			}
 		}
 		for _, method := range layout.genericImpls {
-			if method.via != nil && dictionaryAllows(value, method.via, want) && interfaceProvides(method.via, want.className) {
+			if method.via != nil && interfaceProvides(method.via, want.className) && dictionaryAllows(value, method.via, want) {
 				return nil, err
 			}
 		}

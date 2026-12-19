@@ -188,7 +188,7 @@ func ifaceBaseClasses(iface *ifaceLayout) []string {
 }
 
 func ifaceExtends(class, want string) bool {
-	if class == "" || want == "" || class == want {
+	if class == "" || want == "" || class == want || len(ifaceBases[class]) == 0 {
 		return false
 	}
 	seen := map[string]bool{}

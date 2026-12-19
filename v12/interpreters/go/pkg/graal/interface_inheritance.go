@@ -43,10 +43,10 @@ func inheritedImplementationMethods(value valType, child *ifaceLayout, definitio
 		found := false
 		for _, layout := range layouts {
 			for _, bound := range layout.methodImpls {
-				found = found || dictionaryAllows(value, bound.iface, owner) && interfaceProvides(bound.iface, owner.className)
+				found = found || interfaceProvides(bound.iface, owner.className) && dictionaryAllows(value, bound.iface, owner)
 			}
 			for _, generic := range layout.genericImpls {
-				found = found || generic.via != nil && dictionaryAllows(value, generic.via, owner) && interfaceProvides(generic.via, owner.className)
+				found = found || generic.via != nil && interfaceProvides(generic.via, owner.className) && dictionaryAllows(value, generic.via, owner)
 			}
 		}
 		if !found {

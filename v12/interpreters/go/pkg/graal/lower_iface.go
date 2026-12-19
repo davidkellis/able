@@ -953,12 +953,13 @@ func typeImplementsClass(got valType, class string, structs map[string]*structLa
 	if got.kind == kindInterface && (got.class == class || ifaceExtends(got.class, class)) {
 		return true
 	}
+	// Reject unrelated interfaces before checking package visibility and captured evidence.
 	for _, layout := range implementationLayoutsFor(got, structs) {
 		if class == errorClass && layout.implementsError {
 			return true
 		}
 		for _, bound := range layout.methodImpls {
-			if dictionaryAllows(got, bound.iface) && interfaceProvides(bound.iface, class) {
+			if interfaceProvides(bound.iface, class) && dictionaryAllows(got, bound.iface) {
 				return true
 			}
 		}
@@ -967,7 +968,7 @@ func typeImplementsClass(got valType, class string, structs map[string]*structLa
 			if via == nil {
 				via = impl.method.owner
 			}
-			if via != nil && dictionaryAllows(got, via) && interfaceProvides(via, class) {
+			if via != nil && interfaceProvides(via, class) && dictionaryAllows(got, via) {
 				return true
 			}
 		}
