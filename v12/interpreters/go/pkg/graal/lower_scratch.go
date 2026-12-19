@@ -14,25 +14,23 @@ func (g *gen) planArithmeticScratch() {
 	g.totalSlots += 6
 }
 
-func (g *gen) zeroArithmeticScratch() {
+func (g *gen) arithmeticScratchSlots(visit func(int, vinfo)) {
+	for i := g.euclidBase; i < g.holdBase; i += 2 {
+		visit(i, vinfo{kind: vtLong})
+	}
+	for _, off := range []int{0, 5} {
+		visit(g.holdBase+off, vinfo{kind: vtObject, class: "java/lang/Object"})
+	}
+	for _, off := range []int{1, 3, 6} {
+		visit(g.holdBase+off, vinfo{kind: vtLong})
+	}
 	for _, typ := range []valType{floatType(), doubleType()} {
 		left, right := g.floatTemps(typ)
-		for _, slot := range []int{left, right} {
-			g.a.floatConst(0, typ.vinfo())
-			g.a.floatStore(slot, typ.vinfo())
-		}
+		visit(left, typ.vinfo())
+		visit(right, typ.vinfo())
 	}
-	for slot := g.euclidBase; slot < g.holdBase; slot += 2 {
-		g.a.lconst(0)
-		g.a.lstore(slot)
-	}
-	for _, offset := range []int{0, 5} {
-		g.a.aconstNull()
-		g.a.checkcast("java/lang/Object")
-		g.a.astore(g.holdBase+offset, "java/lang/Object")
-	}
-	for _, offset := range []int{1, 3, 6} {
-		g.a.lconst(0)
-		g.a.lstore(g.holdBase + offset)
-	}
+}
+
+func (g *gen) zeroArithmeticScratch() {
+	g.arithmeticScratchSlots(g.a.zeroScratch)
 }

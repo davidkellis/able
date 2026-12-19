@@ -6,6 +6,9 @@ func (a *assembler) localInstruction(op byte, slot, width int) {
 	if slot < 0 || slot > 65535-width {
 		panic("local slot out of range")
 	}
+	if s := a.scratch; s != nil && slot >= s.base && slot < s.base+len(s.types) {
+		s.used |= 1 << (slot - s.base)
+	}
 	if slot > 255 {
 		a.u8(0xc4) // wide
 		a.insnIndex(op, slot)

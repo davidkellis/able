@@ -62,27 +62,15 @@ func emitFunctionOnce(filename string, pool *constPool, fn *fnSig, fns map[strin
 	g.a = newAssembler(pool)
 	g.noteParams()
 	g.a.growLocals(g.totalSlots)
+	g.planScratchInitializers()
 	g.emitCaptureCheck()
 	g.initializeSchedulerBudget()
-	g.zeroArithmeticScratch()
 	g.zeroNamedLocals()
 	for _, b := range g.patternSlots {
 		g.zeroLocal(b)
 	}
 	g.zeroScalarArraySlots()
 	g.zeroUpdateSlots()
-	for i := 0; i < tempCount; i++ {
-		g.a.lconst(0)
-		g.a.lstore(g.tempBase + i*2)
-	}
-	g.a.iconst(0)
-	g.a.istore(g.scratchInt)
-	g.a.ldcString("")
-	g.a.astore(g.scratchRef, "java/lang/String")
-	g.a.newObject("java/lang/Object")
-	g.a.dup()
-	g.a.invoke(0xb7, "java/lang/Object", "<init>", "()V", true)
-	g.a.astore(g.scratchObj, "java/lang/Object")
 	g.emitPolymorphicCaptures()
 	if fn.formatting != nil {
 		return g.emitFormattingBody(fn.formatting)

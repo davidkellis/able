@@ -233,6 +233,7 @@ type frameSnap struct {
 }
 
 type assembler struct {
+	scratch         *scratchInitializers
 	pairedLoops     bool
 	err             error
 	pool            *constPool
@@ -849,6 +850,7 @@ func (a *assembler) finish(access uint16, name, desc string) (methodInfo, error)
 	if len(a.locals) > a.maxLocal {
 		a.maxLocal = len(a.locals)
 	}
+	a.initializeUsedScratch()
 	if len(a.code) > 65535 || a.maxLocal > 65535 || a.maxStack > 65535 {
 		return methodInfo{}, &methodTooLargeError{name: name, code: len(a.code)}
 	}
