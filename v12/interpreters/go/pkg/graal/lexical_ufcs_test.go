@@ -49,6 +49,27 @@ fn main(){print(Box i32{value:7}.read());print(Box String{value:"text"}.read())}
 	runImplementationEntry(t, entry, "7\ntext\n")
 }
 
+func TestLexicalUFCSReassignedReexport(t *testing.T) {
+	entry := writeReexportPackage(t, map[string]string{
+		"source.able": `package source
+struct Box{value:i32}
+methods Box{
+  fn read(self:Self)->i32{self.value}
+  fn other(self:Self)->i32{0}
+}`,
+		"api.able": `package api
+import collisions.source.{Box,read::original,other::replacement}
+export Box
+read:=original
+fn change()->void{read=replacement}`,
+		"main.able": `import collisions.api.*
+fn main(){change();print(Box{value:7}.read())}`,
+	})
+	if _, err := compileFile(entry); err == nil || !strings.Contains(err.Error(), "ambiguous") {
+		t.Fatalf("reassigned alias must remain distinct from the method, got %v", err)
+	}
+}
+
 func TestLexicalUFCSSharedFixtures(t *testing.T) {
 	for fixture, want := range map[string]string{
 		"09_14_lexical_ufcs":                     "7\n1\n7\n7\n4\nsecond\n3\nold\nold\nnew\n",

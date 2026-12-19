@@ -24,24 +24,29 @@ func (g *gen) stableMethodReexport(candidate *callableCandidate) *methodTarget {
 	for _, method := range field.owner.methodNames[initializer.Name] {
 		visible = visible || method == target
 	}
-	if !visible {
-		return nil
-	}
-	written := false
-	ast.Walk(field.owner.home.ast, func(node ast.Node) bool {
-		if assignment, ok := node.(*ast.AssignmentExpression); ok && assignment != field.decl {
-			for _, name := range globalPatternNames(assignment.Left) {
-				if name.Name == field.id {
-					written = true
-				}
-			}
-		}
-		return !written
-	})
-	if written {
+	if !visible || field.owner.reassignedGlobal(field) {
 		return nil
 	}
 	return target
+}
+
+// Binding resolution has already given each global a distinct ID. Index
+// writes once per defining module, including writes inside nested functions.
+func (s *globalScope) reassignedGlobal(field *globalField) bool {
+	if s.reassigned == nil {
+		s.reassigned = make(map[*globalField]bool)
+		ast.Walk(s.home.ast, func(node ast.Node) bool {
+			if assignment, ok := node.(*ast.AssignmentExpression); ok {
+				for _, name := range globalPatternNames(assignment.Left) {
+					if target := s.byID[name.Name]; target != nil && assignment != target.decl {
+						s.reassigned[target] = true
+					}
+				}
+			}
+			return true
+		})
+	}
+	return s.reassigned[field]
 }
 
 func (g *gen) appendLexicalCandidate(candidates []*callableCandidate, candidate *callableCandidate) []*callableCandidate {

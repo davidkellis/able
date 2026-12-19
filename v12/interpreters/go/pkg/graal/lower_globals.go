@@ -27,6 +27,7 @@ type globalScope struct {
 	methodNames   map[string][]*methodTarget
 	byName        map[string]*globalField
 	byID          map[string]*globalField
+	reassigned    map[*globalField]bool
 	groups        map[*ast.AssignmentExpression][]*globalField
 	inferring     map[*ast.AssignmentExpression]bool
 	init          *ast.FunctionDefinition
