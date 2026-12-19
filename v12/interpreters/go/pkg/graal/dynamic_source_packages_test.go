@@ -127,7 +127,10 @@ fn main() {print(answer())}`, map[string]string{})
 			t.Fatal(err)
 		}
 	}
-	t.Setenv("ABLE_MODULE_PATHS", root)
+	// Clearing the stdlib override must not bootstrap a second stdlib in
+	// the caller's cache. Supply the resolver fixture only at run time.
+	_, stdlib, _ := resolverPackage(t)
+	t.Setenv("ABLE_MODULE_PATHS", root+string(os.PathListSeparator)+filepath.Join(stdlib, "src"))
 	t.Setenv("ABLE_STDLIB_ROOT", "")
 	if got := runJar(t, graalJava(t), jar); got != "runtime root\n" {
 		t.Fatal(got)
