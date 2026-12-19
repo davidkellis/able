@@ -37,11 +37,14 @@ func (g *gen) emitHashKernelBridge(call *ast.FunctionCall, bridge hashBridge) (v
 	if bridge.operation == "for_each" {
 		return g.emitHashTraversal(call, bridge)
 	}
+	if hashCursorOperations[bridge.operation] != "" {
+		return g.emitHashCursorOperation(call, bridge)
+	}
 	return g.emitKernelOperation(func() (valType, error) {
 		valuePrimitive := false
 		if bridge.operation == "set" {
 			kind := bridge.params[2].kind
-			valuePrimitive = kind == kindLong || kind == kindFloat || kind == kindDouble || kind == kindWide
+			valuePrimitive = kind == kindLong || kind == kindFloat || kind == kindDouble || kind == kindWide || kind == kindBool
 		}
 		for i, arg := range call.Arguments {
 			if i == 0 && bridge.operation != "new" && bridge.operation != "with_capacity" {
@@ -80,7 +83,7 @@ func (g *gen) emitHashKernelBridge(call *ast.FunctionCall, bridge hashBridge) (v
 		case "set":
 			valueDesc := "Ljava/lang/Object;"
 			if valuePrimitive {
-				names := map[kindTag]string{kindLong: "setLong", kindFloat: "setFloat", kindDouble: "setDouble", kindWide: "setWide"}
+				names := map[kindTag]string{kindLong: "setLong", kindFloat: "setFloat", kindDouble: "setDouble", kindWide: "setWide", kindBool: "setBool"}
 				name, valueDesc = names[bridge.params[2].kind], bridge.params[2].descriptor()
 			}
 			desc = "(J" + hashDataDesc + "L" + hashOpsClass + ";Ljava/lang/Object;" + valueDesc + ")V"
@@ -159,7 +162,7 @@ func (g *gen) emitHashTraversal(call *ast.FunctionCall, bridge hashBridge) (valT
 	g.load(visit.slot, visit.typ)
 	for i, field := range []string{"key", "value"} {
 		g.load(cursor.slot, cursor.typ)
-		g.a.getfield(hashCursorClass, field, "Ljava/lang/Object;")
+		g.a.invoke(0xb6, hashCursorClass, field, "()Ljava/lang/Object;", true)
 		g.unbox(shape.params[i])
 	}
 	if err := g.invokeFunctionValue(callback, call); err != nil {
@@ -170,4 +173,38 @@ func (g *gen) emitHashTraversal(call *ast.FunctionCall, bridge hashBridge) (valT
 	g.a.setStack(prefix)
 	g.a.label(done)
 	return valType{kind: kindVoid}, nil
+}
+
+// The kernel cursor hooks behind the stdlib's HashMap iterators: each takes
+// the handle and integer arguments and returns an integer, a key or a value.
+var hashCursorOperations = map[string]string{"stamp": "stamp", "next_slot": "nextSlot", "slot_seq": "slotSeq", "slot_key": "slotKey", "slot_value": "slotValue"}
+
+func (g *gen) emitHashCursorOperation(call *ast.FunctionCall, bridge hashBridge) (valType, error) {
+	return g.emitKernelOperation(func() (valType, error) {
+		if err := g.emitHashHandle(call.Arguments[0]); err != nil {
+			return valType{}, err
+		}
+		desc := "(J" + hashDataDesc
+		for i := 1; i < len(call.Arguments); i++ {
+			got, err := g.emitExpected(call.Arguments[i], bridge.params[i])
+			if err != nil {
+				return valType{}, err
+			}
+			if err := g.coerce(got, bridge.params[i], call.Arguments[i]); err != nil {
+				return valType{}, err
+			}
+			desc += bridge.params[i].descriptor()
+		}
+		boxed := bridge.operation == "slot_key" || bridge.operation == "slot_value"
+		if boxed {
+			desc += ")Ljava/lang/Object;"
+		} else {
+			desc += ")" + bridge.ret.descriptor()
+		}
+		g.a.invoke(0xb8, hashStorageClass, hashCursorOperations[bridge.operation], desc, false)
+		if boxed {
+			g.unbox(bridge.ret)
+		}
+		return bridge.ret, nil
+	})
 }

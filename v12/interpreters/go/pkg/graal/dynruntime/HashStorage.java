@@ -55,6 +55,18 @@ public final class HashStorage {
             WideInteger value=(WideInteger)key;
             return word(word(OFFSET,value.high,8),value.low,8);
         }
+        // The private index can use a reversible word for flat keys and
+        // the JVM's cached String hash. Ops.hash keeps the kernel encoding.
+        long indexHash(Object key) {
+            if (code<9) return (Long)key;
+            if (code==9) return (Boolean)key?1:0;
+            if (code==10) {
+                String text=(String)key;
+                return ((long)text.length()<<32)^(text.hashCode()&0xffffffffL);
+            }
+            WideInteger value=(WideInteger)key;
+            return value.high*0x9e3779b97f4a7c15L^value.low;
+        }
         public boolean equal(Object stored,Object query) {
             if (code<11) return stored.equals(query);
             WideInteger a=(WideInteger)stored,b=(WideInteger)query;
@@ -93,6 +105,9 @@ public final class HashStorage {
             default -> PRIMITIVES[code];
         };
     }
+    private static long indexHash(Ops ops,Object key) {
+        return ops instanceof Primitive primitive ? primitive.indexHash(key) : ops.hash(key);
+    }
     public static Ops missing(String type) {
         return new Ops() {
             public long hash(Object key) {throw failure("HashMap key type "+type+" does not implement Hash.hash");}
@@ -100,130 +115,446 @@ public final class HashStorage {
         };
     }
     public static boolean missingEquality(String type) {throw failure("HashMap key type "+type+" does not implement Eq.eq");}
+    private static final Object[] NO_REFS=new Object[0];
+    private static final long[] NO_NUMS=new long[0];
+    /** How a map stores its values: as objects, or unboxed as words. */
+    private static final int UNSET=-1, REF=0, LONG=1, FLOAT=2, DOUBLE=3, BOOL=4;
+    private static Object boxWord(int mode,long word) {
+        return switch (mode) {
+            case LONG -> word;
+            case FLOAT -> Float.intBitsToFloat((int)word);
+            case DOUBLE -> Double.longBitsToDouble(word);
+            case BOOL -> word!=0;
+            default -> null;
+        };
+    }
+    /** An entry of a map whose keys need Eq: one object, so its hash, key and value share cache lines. */
     private static final class Entry {
-        final Ops ops;
-        final Object key;
+        Ops ops;
+        Object key;
         final long hash;
+        final long seq;
         Entry nextInBucket;
         Object value;
-        long word,high;
+        long word;
         int valueKind;
         int index;
-        Entry(Ops ops,Object key,Object value,long hash,int index) {
-            this.ops=ops;this.key=key;this.value=value;this.hash=hash;this.index=index;
+        boolean removed;
+        Entry(Ops ops,Object key,long hash,long seq,int index) {
+            this.ops=ops;this.key=key;this.hash=hash;this.seq=seq;this.index=index;
         }
-        Object boxed() {
-            return switch(valueKind) {
-                case 1 -> word;
-                case 2 -> Float.intBitsToFloat((int)word);
-                case 3 -> Double.longBitsToDouble(word);
-                case 4 -> new WideInteger(high,word);
-                default -> value;
-            };
-        }
-        void copyValue(Entry other) {value=other.value;word=other.word;high=other.high;valueKind=other.valueKind;}
+        Object boxed() {return valueKind==REF?value:boxWord(valueKind,word);}
     }
-    private static final Entry[] EMPTY_ENTRIES=new Entry[0];
+    private static final Entry[] NO_ENTRIES=new Entry[0];
+    /** Marks a removed flat entry in its sequence word, which keeps the number for cursors. */
+    private static final long REMOVED=Long.MIN_VALUE;
+    /**
+     * Entries live in insertion order, each with a sequence number that grows
+     * with every entry the map adds and lets a cursor find its place again
+     * after compaction. Removal leaves a hole, so it costs O(1); holes are
+     * compacted away once they outnumber the live entries or fill a quarter
+     * of a full array. A map stores its entries one of two ways, chosen by its
+     * first key:
+     *
+     * Flat (integer, char and bool keys, which are their own hash, so the
+     * key is rebuilt from it): entry i is nums[3i] (hash), nums[3i+1] (its
+     * value word, while every value is an unboxed word of one kind) and
+     * nums[3i+2] (sequence number, with the sign bit set once removed); boxed
+     * values live in refs[i]. Once a map has more than 8 entries, an
+     * open-addressing index (linear probing, at most three quarters full)
+     * holds two ints per slot: the low 32 bits of the entry's mixed hash and
+     * its index + 1 (0 marks an empty slot). A slot is 8 bytes, so the index
+     * of a large map stays a few times smaller than its entries; a probe
+     * reads the entry only when the stored bits match. Backward-shift
+     * deletion keeps probe runs free of tombstones. A key with another Ops
+     * turns the map into the entry layout.
+     *
+     * Entries (all other keys): one Entry object per entry, chained in hash
+     * buckets once there are more than 8, in insertion order within a
+     * bucket, so equal-hash keys are compared in insertion order. The entry
+     * keeps hash, key and value together, near the key object itself.
+     */
     public static final class Data {
         final long handle;
         private volatile long exposedHandle;
-        Entry[] bucketHeads;
-        Entry[] bucketTails;
-        // Entries in insertion order. A removal leaves a null slot, so it costs
-        // O(1) instead of shifting the later entries; `size` counts used slots
-        // and `live` the entries. Slots are compacted into a fresh array, so a
-        // running cursor keeps the array it started with.
-        Entry[] entries;
         int size;
         int live;
-        Data(long handle,int capacity) {this.handle=handle;entries=capacity==0?EMPTY_ENTRIES:new Entry[capacity];}
-        Entry find(Ops ops,Object key,long hash) {
-            Entry[] heads = bucketHeads;
-            if (heads == null) {
+        long nextSeq;
+        /** Bumped by every structural change, so a lookup notices an Eq callback that changed the map. */
+        int mods;
+        /** The capacity to allocate when the first entry decides the layout. */
+        int capacityHint;
+        /** True once the map uses Entry objects; false while flat or empty. */
+        boolean entryMode;
+        // Flat layout.
+        long[] nums=NO_NUMS;
+        /** Boxed values, allocated once the map holds a value that is not a word of its kind. */
+        Object[] refs=NO_REFS;
+        int[] slots;
+        int mask;
+        int mode=UNSET;
+        /** The Ops of every flat entry, or null while the map has no entries. */
+        Ops only;
+        boolean boolKeys;
+        /** The index slot of the flat entry last found or added, or -1. */
+        int found=-1;
+        // Entry layout.
+        Entry[] entries=NO_ENTRIES;
+        Entry[] bucketHeads;
+        Entry[] bucketTails;
+        Data(long handle,int capacity) {this.handle=handle;capacityHint=capacity;}
+        private int capacity() {return nums.length/3;}
+        /** The entry index of key, or -1. */
+        int find(Ops ops,Object key,long hash) {
+            if (entryMode) return findEntry(ops,key,hash);
+            found=-1;
+            if (ops!=only) return -1;
+            int[] table=slots;
+            long[] n=nums;
+            if (table==null) {
+                for (int i=0,count=size;i<count;i++) if (n[3*i]==hash && n[3*i+2]>=0) return i;
+                return -1;
+            }
+            int code=slotCode(hash),m=mask;
+            for (int slot=code&m;;slot=(slot+1)&m) {
+                int ref=table[2*slot+1];
+                if (ref==0) return -1;
+                if (table[2*slot]==code && n[3*(ref-1)]==hash) {found=slot;return ref-1;}
+            }
+        }
+        private int findEntry(Ops ops,Object key,long hash) {
+            Entry[] heads=bucketHeads;
+            if (heads==null) {
                 for (int i=0;i<size;i++) {
                     Entry entry=entries[i];
-                    if (entry!=null && entry.hash==hash && entry.ops==ops && ops.equal(entry.key,key)) return entry;
+                    if (!entry.removed && entry.hash==hash && entry.ops==ops && ops.equal(entry.key,key)) return entry.removed?-1:entry.index;
                 }
-                return null;
+                return -1;
             }
-            int slot = hashSlot(hash, heads.length - 1);
-            for (Entry entry = heads[slot]; entry != null; entry = entry.nextInBucket) {
-                if (entry.hash == hash && entry.ops == ops && ops.equal(entry.key, key)) return entry;
+            for (Entry entry=heads[hashSlot(hash,heads.length-1)];entry!=null;entry=entry.nextInBucket) {
+                // An Eq callback may remove the entry it is comparing.
+                if (entry.hash==hash && entry.ops==ops && ops.equal(entry.key,key)) return entry.removed?-1:entry.index;
             }
-            return null;
+            return -1;
         }
-        Entry append(Ops ops,Object key,Object value,long hash) {
+        int write(Ops ops,Object key) {
+            long hash=indexHash(ops,key);int existing=find(ops,key,hash);
+            return existing<0?append(ops,key,hash):existing;
+        }
+        int append(Ops ops,Object key,long hash) {
+            if (size==0 && live==0) {
+                entryMode=!(ops instanceof Primitive primitive && primitive.code<=9);
+                only=entryMode?null:ops;
+                boolKeys=!entryMode && ((Primitive)ops).code==9;
+                if (entryMode) {
+                    if (entries.length<capacityHint) entries=new Entry[capacityHint];
+                    if (capacityHint>8 && bucketHeads==null) newBuckets(bucketCapacity(capacityHint));
+                } else {
+                    if (capacity()<capacityHint) nums=new long[Math.multiplyExact(capacityHint,3)];
+                    if (capacityHint>8 && slots==null) newIndex(indexCapacity(capacityHint));
+                }
+            } else if (!entryMode && ops!=only) {
+                toEntries();
+            }
+            return entryMode?appendEntry(ops,key,hash):appendFlat(hash);
+        }
+        private int appendFlat(long hash) {
+            if (size==capacity()) makeRoom();
+            int index=size++;
+            long[] n=nums;
+            n[3*index]=hash;n[3*index+1]=0;n[3*index+2]=nextSeq++;
+            if (mode==REF) refs[index]=null;
+            live++;mods++;
+            found=-1;
+            if (slots==null) {
+                if (size>8) newIndex(indexCapacity(size));
+            } else {
+                if (4L*live>3L*(mask+1)) growIndex();
+                found=insertSlot(hash,index);
+            }
+            return index;
+        }
+        private int appendEntry(Ops ops,Object key,long hash) {
             if (size==entries.length) {
-                if (size-live>=size/4 && size>0) compact(Math.max(8,live+Math.max(1,live/2)));
+                if (size>0 && size-live>=size/4) compactEntries(Math.max(8,entries.length));
                 else entries=Arrays.copyOf(entries,Math.max(8,size+Math.max(1,size/2)));
             }
-            if (bucketHeads == null) {
-                if (size == 8) rebuildIndex(16);
-            } else if (size == bucketHeads.length - bucketHeads.length / 4) {
-                rebuildIndex(Math.multiplyExact(bucketHeads.length, 2));
+            if (bucketHeads==null) {
+                if (size==8) newBuckets(16);
+            } else if (live+1>bucketHeads.length-bucketHeads.length/4) {
+                newBuckets(Math.multiplyExact(bucketHeads.length,2));
             }
-            Entry entry=new Entry(ops,key,value,hash,size);entries[size++]=entry;live++;
-            if (bucketHeads != null) indexEntry(entry);
-            return entry;
+            Entry entry=new Entry(ops,key,hash,nextSeq++,size);
+            entries[size++]=entry;live++;mods++;
+            if (bucketHeads!=null) linkEntry(entry);
+            return entry.index;
         }
-        void delete(Entry entry) {
-            removeFromIndex(entry);
-            entries[entry.index]=null;
-            live--;
-            while (size>0 && entries[size-1]==null) size--;
-            if (size-live>8 && size-live>live) compact(Math.max(8,live+Math.max(1,live/2)));
+        private static int bucketCapacity(int entries) {
+            int capacity=16;
+            while (capacity-capacity/4<entries) capacity=Math.multiplyExact(capacity,2);
+            return capacity;
         }
-        private void compact(int capacity) {
+        /** Turns a flat map into the entry layout: a key with another Ops arrived. */
+        private void toEntries() {
+            Entry[] converted=new Entry[Math.max(8,capacity())];
+            for (int i=0;i<size;i++) {
+                Entry entry=new Entry(only,null,nums[3*i],seqAt(i),i);
+                if (nums[3*i+2]<0) entry.removed=true;
+                else {
+                    entry.key=keyAt(i);
+                    if (mode==REF) entry.value=refs[i];
+                    else if (mode!=UNSET) {entry.word=nums[3*i+1];entry.valueKind=mode;}
+                }
+                converted[i]=entry;
+            }
+            entries=converted;entryMode=true;
+            refs=NO_REFS;nums=NO_NUMS;slots=null;only=null;mode=UNSET;found=-1;boolKeys=false;
+            bucketHeads=null;bucketTails=null;
+            if (size>8) newBuckets(bucketCapacity(live));
+            mods++;
+        }
+        private void makeRoom() {
+            int capacity=capacity();
+            if (size>0 && size-live>=size/4) resize(Math.max(8,capacity),true);
+            else resize(Math.max(8,size+Math.max(1,size/2)),false);
+        }
+        /** Copies the flat entries into arrays of capacity, dropping the holes when compact is set. */
+        private void resize(int capacity,boolean compact) {
+            if (!compact) {
+                nums=Arrays.copyOf(nums,Math.multiplyExact(capacity,3));
+                if (mode==REF) refs=Arrays.copyOf(refs,capacity);
+                return;
+            }
+            long[] n=new long[Math.multiplyExact(capacity,3)];
+            Object[] r=mode==REF?new Object[capacity]:NO_REFS;
+            int next=0;
+            for (int i=0;i<size;i++) {
+                if (nums[3*i+2]<0) continue;
+                System.arraycopy(nums,3*i,n,3*next,3);
+                if (mode==REF) r[next]=refs[i];
+                next++;
+            }
+            nums=n;refs=r;size=next;mods++;
+            if (slots!=null) newIndex(indexCapacity(live));
+        }
+        private void compactEntries(int capacity) {
             Entry[] packed=new Entry[capacity];
             int next=0;
             for (int i=0;i<size;i++) {
                 Entry entry=entries[i];
-                if (entry==null) continue;
+                if (entry.removed) continue;
                 entry.index=next;
                 packed[next++]=entry;
             }
-            entries=packed;
-            size=next;
+            entries=packed;size=next;mods++;
+        }
+        private static int indexCapacity(int entries) {
+            int capacity=16;
+            while (3L*capacity<4L*entries) capacity=Math.multiplyExact(capacity,2);
+            return capacity;
+        }
+        private void newIndex(int capacity) {
+            slots=new int[Math.multiplyExact(capacity,2)];
+            mask=capacity-1;
+            for (int i=0;i<size;i++) if (nums[3*i+2]>=0) insertSlot(nums[3*i],i);
+            found=-1;
+        }
+        /**
+         * Doubles the index from its own slots, in slot order: each moves to
+         * s or s + capacity, so the writes run in two sequential streams and
+         * no entry is read. Flat keys have distinct hashes, so the order of
+         * insertion does not matter.
+         */
+        private void growIndex() {
+            int[] old=slots;
+            int capacity=Math.multiplyExact(mask+1,2),m=capacity-1;
+            int[] table=new int[Math.multiplyExact(capacity,2)];
+            for (int s=0;s<old.length;s+=2) {
+                int ref=old[s+1];
+                if (ref==0) continue;
+                int code=old[s],slot=code&m;
+                while (table[2*slot+1]!=0) slot=(slot+1)&m;
+                table[2*slot]=code;table[2*slot+1]=ref;
+            }
+            slots=table;mask=m;found=-1;
+        }
+        private int insertSlot(long hash,int index) {
+            int[] table=slots;int m=mask;
+            int code=slotCode(hash),slot=code&m;
+            while (table[2*slot+1]!=0) slot=(slot+1)&m;
+            table[2*slot]=code;table[2*slot+1]=index+1;
+            return slot;
+        }
+        private int slotOf(int index) {
+            int[] table=slots;int m=mask;
+            int slot=slotCode(nums[3*index])&m;
+            while (table[2*slot+1]!=index+1) slot=(slot+1)&m;
+            return slot;
+        }
+        private int foundSlot(int index) {
+            int slot=found;
+            return slot>=0 && slots[2*slot+1]==index+1?slot:slotOf(index);
         }
         // Keep iteration and comparisons of equal-hash keys in insertion order.
-        private void rebuildIndex(int capacity) {
-            Entry[] heads = new Entry[capacity];
-            Entry[] tails = new Entry[capacity];
-            bucketHeads = heads;
-            bucketTails = tails;
-            for (int i = 0; i < size; i++) if (entries[i] != null) indexEntry(entries[i]);
+        private void newBuckets(int capacity) {
+            bucketHeads=new Entry[capacity];
+            bucketTails=new Entry[capacity];
+            for (int i=0;i<size;i++) if (!entries[i].removed) linkEntry(entries[i]);
         }
-        private void indexEntry(Entry entry) {
-            int slot = hashSlot(entry.hash, bucketHeads.length - 1);
-            Entry tail = bucketTails[slot];
-            if (tail == null) bucketHeads[slot] = entry;
-            else tail.nextInBucket = entry;
-            bucketTails[slot] = entry;
-            entry.nextInBucket = null;
+        private void linkEntry(Entry entry) {
+            int slot=hashSlot(entry.hash,bucketHeads.length-1);
+            Entry tail=bucketTails[slot];
+            if (tail==null) bucketHeads[slot]=entry;
+            else tail.nextInBucket=entry;
+            bucketTails[slot]=entry;
+            entry.nextInBucket=null;
         }
-        private void removeFromIndex(Entry entry) {
-            if (bucketHeads == null) return;
-            int slot = hashSlot(entry.hash, bucketHeads.length - 1);
-            Entry previous = null;
-            for (Entry current = bucketHeads[slot]; current != entry; current = current.nextInBucket) {
-                previous = current;
+        private void unlinkEntry(Entry entry) {
+            if (bucketHeads==null) return;
+            int slot=hashSlot(entry.hash,bucketHeads.length-1);
+            Entry previous=null;
+            for (Entry current=bucketHeads[slot];current!=entry;current=current.nextInBucket) previous=current;
+            if (previous==null) bucketHeads[slot]=entry.nextInBucket;
+            else previous.nextInBucket=entry.nextInBucket;
+            if (bucketTails[slot]==entry) bucketTails[slot]=previous;
+            entry.nextInBucket=null;
+        }
+        void setRef(int index,Object value) {
+            if (entryMode) {Entry entry=entries[index];entry.value=value;entry.valueKind=REF;return;}
+            if (mode!=REF) toRefs();
+            refs[index]=value;
+        }
+        void setWord(int index,int kind,long word) {
+            if (entryMode) {Entry entry=entries[index];entry.value=null;entry.word=word;entry.valueKind=kind;return;}
+            if (mode!=kind) {
+                if (mode!=UNSET) {
+                    toRefs();
+                    refs[index]=boxWord(kind,word);
+                    return;
+                }
+                mode=kind;
             }
-            if (previous == null) bucketHeads[slot] = entry.nextInBucket;
-            else previous.nextInBucket = entry.nextInBucket;
-            if (bucketTails[slot] == entry) bucketTails[slot] = previous;
-            entry.nextInBucket = null;
+            nums[3*index+1]=word;
         }
-        Entry write(Ops ops,Object key) {
-            long hash=ops.hash(key);Entry existing=find(ops,key,hash);
-            return existing==null?append(ops,key,null,hash):existing;
+        /** Values of more than one kind: box every word value into refs. */
+        private void toRefs() {
+            if (mode==REF) return;
+            Object[] r=new Object[capacity()];
+            if (mode!=UNSET) {
+                for (int i=0;i<size;i++) if (nums[3*i+2]>=0) r[i]=boxWord(mode,nums[3*i+1]);
+            }
+            refs=r;mode=REF;
+        }
+        Object value(int index) {
+            if (entryMode) return entries[index].boxed();
+            return mode==REF?refs[index]:boxWord(mode,nums[3*index+1]);
+        }
+        boolean isHole(int index) {return entryMode?entries[index].removed:nums[3*index+2]<0;}
+        Object keyAt(int index) {
+            if (entryMode) return entries[index].key;
+            long hash=nums[3*index];
+            return boolKeys?(Object)(hash!=0):(Object)hash;
+        }
+        long seqAt(int index) {return entryMode?entries[index].seq:nums[3*index+2]&~REMOVED;}
+        void removeAt(int index) {
+            if (entryMode) {
+                Entry entry=entries[index];
+                unlinkEntry(entry);
+                entry.removed=true;entry.key=null;entry.value=null;
+            } else {
+                if (slots!=null) deleteSlot(foundSlot(index));
+                nums[3*index+2]|=REMOVED;
+                if (mode==REF) refs[index]=null;
+            }
+            live--;mods++;found=-1;
+            while (size>0 && isHole(size-1)) {
+                size--;
+                if (entryMode) entries[size]=null;
+            }
+            if (size==0) {
+                capacityHint=Math.max(capacityHint,Math.max(capacity(),entries.length));
+                only=null;mode=UNSET;entryMode=false;boolKeys=false;refs=NO_REFS;
+                bucketHeads=null;bucketTails=null;slots=null;
+            } else if (size-live>8 && size-live>live) {
+                int capacity=Math.max(8,live+Math.max(1,live/2));
+                if (entryMode) compactEntries(capacity); else resize(capacity,true);
+            }
+        }
+        private void deleteSlot(int hole) {
+            int[] table=slots;int m=mask;
+            // Backward-shift deletion keeps every probe run free of holes.
+            for (int next=(hole+1)&m;table[2*next+1]!=0;next=(next+1)&m) {
+                int home=table[2*next]&m;
+                if (((next-home)&m)>=((next-hole)&m)) {
+                    table[2*hole]=table[2*next];table[2*hole+1]=table[2*next+1];
+                    hole=next;
+                }
+            }
+            table[2*hole]=0;table[2*hole+1]=0;
+        }
+        void clear() {
+            capacityHint=Math.max(capacityHint,Math.max(capacity(),entries.length));
+            refs=NO_REFS;nums=NO_NUMS;entries=NO_ENTRIES;
+            slots=null;bucketHeads=null;bucketTails=null;
+            size=0;live=0;mods++;found=-1;
+            mode=UNSET;only=null;entryMode=false;boolKeys=false;
+        }
+        Data copy(long handle) {
+            Data target=new Data(handle,0);
+            target.size=size;target.live=live;target.nextSeq=nextSeq;target.capacityHint=capacityHint;
+            target.entryMode=entryMode;
+            if (entryMode) {
+                Entry[] copied=new Entry[Math.max(size,1)];
+                for (int i=0;i<size;i++) {
+                    Entry entry=entries[i];
+                    Entry twin=new Entry(entry.ops,entry.key,entry.hash,entry.seq,i);
+                    twin.value=entry.value;twin.word=entry.word;twin.valueKind=entry.valueKind;twin.removed=entry.removed;
+                    copied[i]=twin;
+                }
+                target.entries=copied;
+                if (bucketHeads!=null) target.newBuckets(bucketHeads.length);
+                return target;
+            }
+            if (size>0) {
+                target.nums=Arrays.copyOf(nums,3*size);
+                if (mode==REF) target.refs=Arrays.copyOf(refs,size);
+            }
+            if (slots!=null) {target.slots=slots.clone();target.mask=mask;}
+            target.mode=mode;target.only=only;target.boolKeys=boolKeys;
+            return target;
+        }
+        /**
+         * The index of the first live entry, at or after the cursor position
+         * `slot`, whose sequence number is above `after` and below `limit`;
+         * -1 when there is none. `after` is the sequence number of the entry
+         * the cursor visited last (-1 at the start), so the position is
+         * looked up again when compaction has moved the entries.
+         */
+        int nextSlot(int slot,long after,long limit) {
+            int count=size;
+            if (slot>0?slot>count || seqAt(slot-1)!=after:after>=0) slot=firstAfter(after);
+            for (;slot<count;slot++) {
+                if (seqAt(slot)>=limit) return -1;
+                if (!isHole(slot)) return slot;
+            }
+            return -1;
+        }
+        private int firstAfter(long after) {
+            int low=0,high=size;
+            while (low<high) {
+                int middle=(low+high)>>>1;
+                if (seqAt(middle)<=after) low=middle+1; else high=middle;
+            }
+            return low;
         }
     }
-    private static int hashSlot(long hash, int mask) {
-        // Mix the full hash for indexing. Entries retain the original kernel Hash value.
+    /** The low 32 bits of the mixed hash: a flat index slot's tag, and its home slot under the mask. */
+    private static int slotCode(long hash) {
         hash = (hash ^ (hash >>> 33)) * 0xff51afd7ed558ccdL;
         hash = (hash ^ (hash >>> 33)) * 0xc4ceb9fe1a85ec53L;
-        return (int) (hash ^ (hash >>> 33)) & mask;
+        return (int) (hash ^ (hash >>> 33));
     }
+    private static int hashSlot(long hash, int mask) {return slotCode(hash)&mask;}
     private static final AtomicLong NEXT=new AtomicLong();
     private static final ConcurrentHashMap<Long,Data> STORE=new ConcurrentHashMap<>();
     public static long create(long capacity) {
@@ -266,85 +597,108 @@ public final class HashStorage {
         set(handle,null,ops,key,value);
     }
     public static void set(long handle,Data cached,Ops ops,Object key,Object value) {
-        Entry entry=data(handle,cached).write(ops,key);entry.value=value;entry.valueKind=0;
+        Data data=data(handle,cached);data.setRef(data.write(ops,key),value);
     }
     public static void setLong(long handle,Data cached,Ops ops,Object key,long value) {
-        Entry entry=data(handle,cached).write(ops,key);entry.value=null;entry.word=value;entry.valueKind=1;
+        Data data=data(handle,cached);data.setWord(data.write(ops,key),LONG,value);
     }
     public static void setFloat(long handle,Data cached,Ops ops,Object key,float value) {
-        Entry entry=data(handle,cached).write(ops,key);entry.value=null;entry.word=Float.floatToRawIntBits(value);entry.valueKind=2;
+        Data data=data(handle,cached);data.setWord(data.write(ops,key),FLOAT,Float.floatToRawIntBits(value));
     }
     public static void setDouble(long handle,Data cached,Ops ops,Object key,double value) {
-        Entry entry=data(handle,cached).write(ops,key);entry.value=null;entry.word=Double.doubleToRawLongBits(value);entry.valueKind=3;
+        Data data=data(handle,cached);data.setWord(data.write(ops,key),DOUBLE,Double.doubleToRawLongBits(value));
     }
+    public static void setBool(long handle,Data cached,Ops ops,Object key,boolean value) {
+        Data data=data(handle,cached);data.setWord(data.write(ops,key),BOOL,value?1:0);
+    }
+    /** WideInteger is immutable, so the map keeps the value itself. */
     public static void setWide(long handle,Data cached,Ops ops,Object key,WideInteger value) {
-        Entry entry=data(handle,cached).write(ops,key);entry.value=null;entry.word=value.low;entry.high=value.high;entry.valueKind=4;
+        Data data=data(handle,cached);data.setRef(data.write(ops,key),value);
     }
     public static Lookup get(long handle,Ops ops,Object key) {
         return get(handle,null,ops,key);
     }
     public static Lookup get(long handle,Data cached,Ops ops,Object key) {
-        Entry entry=data(handle,cached).find(ops,key,ops.hash(key));
-        return entry==null?MISSING:new Lookup(true,entry.boxed());
+        Data data=data(handle,cached);int index=data.find(ops,key,indexHash(ops,key));
+        return index<0?MISSING:new Lookup(true,data.value(index));
     }
     public static boolean contains(long handle,Ops ops,Object key) {return contains(handle,null,ops,key);}
-    public static boolean contains(long handle,Data cached,Ops ops,Object key) {return data(handle,cached).find(ops,key,ops.hash(key))!=null;}
+    public static boolean contains(long handle,Data cached,Ops ops,Object key) {
+        Data data=data(handle,cached);return data.find(ops,key,indexHash(ops,key))>=0;
+    }
     public static Lookup remove(long handle,Ops ops,Object key) {
         return remove(handle,null,ops,key);
     }
     public static Lookup remove(long handle,Data cached,Ops ops,Object key) {
-        Data value=data(handle,cached);long hash=ops.hash(key);Entry entry=value.find(ops,key,hash);
-        // A user equality callback may have removed this entry while looking it up.
-        if (entry == null || entry.index >= value.size || value.entries[entry.index] != entry) return MISSING;
-        value.delete(entry);
-        return new Lookup(true,entry.boxed());
+        Data data=data(handle,cached);int index=data.find(ops,key,indexHash(ops,key));
+        if (index<0) return MISSING;
+        Object value=data.value(index);
+        data.removeAt(index);
+        return new Lookup(true,value);
     }
     public static long size(long handle) {return size(handle,null);}
     public static long size(long handle,Data cached) {return data(handle,cached).live;}
     public static void clear(long handle) {clear(handle,null);}
-    public static void clear(long handle,Data cached) {
-        Data value = data(handle, cached);
-        value.bucketHeads = null;
-        value.bucketTails = null;
-        value.entries = value.entries.length == 0 ? EMPTY_ENTRIES : new Entry[value.entries.length];
-        value.size = 0;
-        value.live = 0;
-    }
+    public static void clear(long handle,Data cached) {data(handle,cached).clear();}
+    /** Copies the entries and the index as they are: no Hash or Eq call. O(n). */
     public static long cloneMap(long handle) {
         return cloneMap(handle,null);
     }
     public static long cloneMap(long handle,Data cached) {
-        Data original=data(handle,cached);long copy=create(original.live);Data target=data(copy);
-        for (int i=0;i<original.size;i++) {
-            Entry entry=original.entries[i];
-            if (entry!=null) target.append(entry.ops,entry.key,null,entry.hash).copyValue(entry);
-        }
+        long copy=NEXT.incrementAndGet();
+        STORE.put(copy,data(handle,cached).copy(copy));
         return copy;
     }
     public static Data cloneOwned(long handle,Data cached) {
-        Data original=data(handle,cached),target=createOwned(original.live);
-        for (int i=0;i<original.size;i++) {
-            Entry entry=original.entries[i];
-            if (entry!=null) target.append(entry.ops,entry.key,null,entry.hash).copyValue(entry);
-        }
-        return target;
+        return data(handle,cached).copy(0);
     }
-    /** Like the Go kernel, retain the initial backing array and length; removed slots are skipped. */
+    /** The sequence number the next entry added will get: a cursor's limit. */
+    public static long stamp(long handle,Data cached) {
+        return data(handle,cached).nextSeq;
+    }
+    /** See Data.nextSlot. Able integers arrive as longs. */
+    public static long nextSlot(long handle,Data cached,long slot,long after,long limit) {
+        Data data=data(handle,cached);
+        return slot<0 || slot>Integer.MAX_VALUE?-1:data.nextSlot((int)slot,after,limit);
+    }
+    private static int checkedSlot(Data data,long slot) {
+        if (slot<0 || slot>=data.size || data.isHole((int)slot)) throw failure("hash map slot "+slot+" holds no entry");
+        return (int)slot;
+    }
+    public static long slotSeq(long handle,Data cached,long slot) {
+        Data data=data(handle,cached);return data.seqAt(checkedSlot(data,slot));
+    }
+    public static Object slotKey(long handle,Data cached,long slot) {
+        Data data=data(handle,cached);return data.keyAt(checkedSlot(data,slot));
+    }
+    public static Object slotValue(long handle,Data cached,long slot) {
+        Data data=data(handle,cached);return data.value(checkedSlot(data,slot));
+    }
+    /**
+     * Visits the entries present when it starts, in insertion order, each
+     * once, skipping those removed before it reaches them; a value changed
+     * first is seen changed.
+     */
     public static final class Cursor {
-        final Entry[] entries;
-        final int limit;
-        int index;
-        public Object key,value;
-        Cursor(Data data) {entries=data.entries;limit=data.size;}
+        final Data data;
+        final long limit;
+        int slot;
+        long after=-1;
+        int found=-1;
+        Cursor(Data data) {this.data=data;limit=data.nextSeq;}
         public boolean next() {
-            while (index<limit) {
-                Entry entry=entries[index++];
-                if (entry==null) continue;
-                key=entry.key;value=entry.boxed();
-                return true;
-            }
-            return false;
+            Data data=this.data;
+            int found=data.nextSlot(slot,after,limit);
+            if (found<0) return false;
+            this.found=found;slot=found+1;after=data.seqAt(found);
+            return true;
         }
+        /**
+         * The key and value of the entry next() found, read when asked:
+         * boxes a caller unboxes at once never reach the heap.
+         */
+        public Object key() {return data.keyAt(found);}
+        public Object value() {return data.value(found);}
     }
     public static Cursor cursor(long handle) {return new Cursor(data(handle));}
     public static Cursor cursor(long handle,Data cached) {return new Cursor(data(handle,cached));}

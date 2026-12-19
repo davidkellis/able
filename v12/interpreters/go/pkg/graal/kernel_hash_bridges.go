@@ -12,7 +12,13 @@ const hashOpsClass = hashStorageClass + "$Ops"
 const hashCursorClass = hashStorageClass + "$Cursor"
 const hashLookupClass = hashStorageClass + "$Lookup"
 
-var hashKernelNames = []string{"__able_hash_map_new", "__able_hash_map_with_capacity", "__able_hash_map_get", "__able_hash_map_set", "__able_hash_map_remove", "__able_hash_map_contains", "__able_hash_map_size", "__able_hash_map_clear", "__able_hash_map_for_each", "__able_hash_map_clone"}
+var hashKernelNames = []string{
+	"__able_hash_map_new", "__able_hash_map_with_capacity", "__able_hash_map_get",
+	"__able_hash_map_set", "__able_hash_map_remove", "__able_hash_map_contains",
+	"__able_hash_map_size", "__able_hash_map_clear", "__able_hash_map_for_each",
+	"__able_hash_map_clone", "__able_hash_map_stamp", "__able_hash_map_next_slot",
+	"__able_hash_map_slot_seq", "__able_hash_map_slot_key", "__able_hash_map_slot_value",
+}
 
 type hashBridge struct {
 	operation string
@@ -104,6 +110,24 @@ func (g *gen) hashKernelBridge(call *ast.FunctionCall, qualified bool) (hashBrid
 		bridge.ret = integerType(64, false)
 	case "size":
 		bridge.ret = integerType(32, false)
+	case "stamp":
+		bridge.ret = longType()
+	case "next_slot":
+		bridge.params = append(bridge.params, integerType(32, false), longType(), longType())
+		bridge.ret = integerType(32, false)
+	case "slot_seq":
+		bridge.params = append(bridge.params, integerType(32, false))
+		bridge.ret = longType()
+	case "slot_key", "slot_value":
+		bridge.params = append(bridge.params, integerType(32, false))
+		want := g.hint
+		if !g.hinted && g.fn != nil {
+			want = g.fn.ret
+		}
+		if !g.hinted && g.fn == nil || want.kind == kindVoid {
+			return bridge, true, g.fail(call, "%s needs a result context", id.Name)
+		}
+		bridge.ret = want
 	case "get", "remove", "contains", "set", "for_each":
 		bridge.params = append(bridge.params, valType{})
 		if operation == "set" {
@@ -113,7 +137,7 @@ func (g *gen) hashKernelBridge(call *ast.FunctionCall, qualified bool) (hashBrid
 	if len(call.TypeArguments) != 0 || len(call.Arguments) != len(bridge.params) {
 		return bridge, true, g.fail(call, "%s expects %d arguments and no type arguments", id.Name, len(bridge.params))
 	}
-	if len(bridge.params) < 2 {
+	if len(bridge.params) < 2 || hashCursorOperations[operation] != "" {
 		return bridge, true, nil
 	}
 	leave := g.withoutValueContext()

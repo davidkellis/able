@@ -1,0 +1,55 @@
+## Iteration over a HashMap i64 i64 and a HashSet i64 of 10^6 entries, 10
+## rounds: `for entry in map`, `for key in map.keys()`, `map.each` and
+## `for value in set`. An optional argument replaces 10^6.
+import able.collections.hash_map.{HashMap}
+import able.collections.hash_set.{HashSet}
+import able.collections.map.{MapEntry}
+import able.io
+import able.os
+
+extern java fn bench_now_ns() -> i64 { return System.nanoTime(); }
+
+fn requested_n() -> i32 {
+  args := os.args()
+  if args.len() == 0 { return 1000000 }
+  bytes := io.string_to_bytes(args.get(0)!!)
+  n := 0
+  idx := 0
+  while idx < bytes.len() {
+    byte := bytes.read_slot(idx)
+    if byte < 48_u8 || byte > 57_u8 { return 1000000 }
+    n = n * 10 + ((byte - 48_u8) as i32)
+    idx = idx + 1
+  }
+  if n > 0 { n } else { 1000000 }
+}
+
+fn main() -> void {
+  n := requested_n()
+  map: HashMap i64 i64 := HashMap.new()
+  set: HashSet i64 := HashSet.new()
+  i := 0
+  while i < n {
+    map.set(i as i64, (i as i64) * 3)
+    set.add((i as i64) * 7)
+    i = i + 1
+  }
+  check: i64 := 0
+  round := 0
+  while round < 10 {
+    start := bench_now_ns()
+    total: i64 := 0
+    for entry in map { total = total + entry.key + entry.value }
+    after_for := bench_now_ns()
+    for key in map.keys() { total = total + key }
+    after_keys := bench_now_ns()
+    map.each(fn(entry: MapEntry i64 i64) -> void { total = total + entry.value })
+    after_each := bench_now_ns()
+    for value in set { total = total + value }
+    done := bench_now_ns()
+    check = check + total
+    print(`round ${round} for_ns ${after_for - start} keys_ns ${after_keys - after_for} each_ns ${after_each - after_keys} set_ns ${done - after_each}`)
+    round = round + 1
+  }
+  print(`check ${check}`)
+}

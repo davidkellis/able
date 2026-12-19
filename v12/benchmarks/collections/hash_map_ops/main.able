@@ -1,0 +1,112 @@
+## HashMap insert, lookup (hits, then misses) and remove of 10^6 keys, for
+## i64 keys and for String keys built before timing, 5 rounds. An optional
+## argument replaces 10^6.
+import able.collections.array.{Array}
+import able.collections.hash_map.{HashMap}
+import able.io
+import able.os
+
+extern java fn bench_now_ns() -> i64 { return System.nanoTime(); }
+
+fn requested_n() -> i32 {
+  args := os.args()
+  if args.len() == 0 { return 1000000 }
+  bytes := io.string_to_bytes(args.get(0)!!)
+  n := 0
+  idx := 0
+  while idx < bytes.len() {
+    byte := bytes.read_slot(idx)
+    if byte < 48_u8 || byte > 57_u8 { return 1000000 }
+    n = n * 10 + ((byte - 48_u8) as i32)
+    idx = idx + 1
+  }
+  if n > 0 { n } else { 1000000 }
+}
+
+## Spreads consecutive integers over the key space.
+fn scatter(i: i32) -> i64 { ((i as i64) * 2654435761) % 4294967296 }
+
+fn int_round(n: i32) -> i64 {
+  map: HashMap i64 i64 := HashMap.new()
+  start := bench_now_ns()
+  i := 0
+  while i < n {
+    map.set(scatter(i), i as i64)
+    i = i + 1
+  }
+  inserted := bench_now_ns()
+  check: i64 := 0
+  i = 0
+  while i < n {
+    map.get(scatter(i)) match { case nil => {}, case v: i64 => { check = check + v } }
+    i = i + 1
+  }
+  hits := bench_now_ns()
+  i = 0
+  while i < n {
+    map.get(scatter(i) + 4294967296) match { case nil => {}, case v: i64 => { check = check + v } }
+    i = i + 1
+  }
+  misses := bench_now_ns()
+  i = 0
+  while i < n {
+    map.remove(scatter(i)) match { case nil => {}, case v: i64 => { check = check + v } }
+    i = i + 1
+  }
+  done := bench_now_ns()
+  print(`i64 insert_ns ${inserted - start} hit_ns ${hits - inserted} miss_ns ${misses - hits} remove_ns ${done - misses}`)
+  check + (map.len() as i64)
+}
+
+fn string_round(keys: Array String, absent: Array String) -> i64 {
+  n := keys.len()
+  map: HashMap String i64 := HashMap.new()
+  start := bench_now_ns()
+  i := 0
+  while i < n {
+    map.set(keys.read_slot(i), i as i64)
+    i = i + 1
+  }
+  inserted := bench_now_ns()
+  check: i64 := 0
+  i = 0
+  while i < n {
+    map.get(keys.read_slot(i)) match { case nil => {}, case v: i64 => { check = check + v } }
+    i = i + 1
+  }
+  hits := bench_now_ns()
+  i = 0
+  while i < n {
+    map.get(absent.read_slot(i)) match { case nil => {}, case v: i64 => { check = check + v } }
+    i = i + 1
+  }
+  misses := bench_now_ns()
+  i = 0
+  while i < n {
+    map.remove(keys.read_slot(i)) match { case nil => {}, case v: i64 => { check = check + v } }
+    i = i + 1
+  }
+  done := bench_now_ns()
+  print(`str insert_ns ${inserted - start} hit_ns ${hits - inserted} miss_ns ${misses - hits} remove_ns ${done - misses}`)
+  check + (map.len() as i64)
+}
+
+fn main() -> void {
+  n := requested_n()
+  keys: Array String := Array.with_capacity(n)
+  absent: Array String := Array.with_capacity(n)
+  i := 0
+  while i < n {
+    keys.push(`key-${scatter(i)}`)
+    absent.push(`absent-${i}`)
+    i = i + 1
+  }
+  check: i64 := 0
+  round := 0
+  while round < 5 {
+    print(`round ${round}`)
+    check = check + int_round(n) + string_round(keys, absent)
+    round = round + 1
+  }
+  print(`check ${check}`)
+}

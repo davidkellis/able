@@ -121,3 +121,43 @@ func TestDynamicHashHandlesShareKernelStorage(t *testing.T) {
 		t.Fatalf("dynamic hash handles: %q", got)
 	}
 }
+
+func TestHashCursorReinsertAndInvalidSlots(t *testing.T) {
+	source := `import able.kernel.{HashMap}
+fn main() {
+  map: HashMap i32 String := HashMap.new()
+  map.raw_set(1, "first")
+  map.raw_set(2, "second")
+  map.raw_set(3, "third")
+  limit := map.raw_stamp()
+  first := map.raw_next_slot(0, -1_i64, limit)
+  after := map.raw_slot_seq(first)
+  map.raw_remove(2)
+  do { print(map.raw_slot_key(1)) } rescue { case err => print(err.message()) }
+  map.raw_set(2, "reinserted")
+  map.raw_set(3, "updated")
+  next := map.raw_next_slot(first + 1, after, limit)
+  print(map.raw_slot_key(next))
+  print(map.raw_slot_value(next))
+  print(map.raw_next_slot(next + 1, map.raw_slot_seq(next), limit))
+  do { print(map.raw_slot_value(-1)) } rescue { case err => print(err.message()) }
+  do { print(map.raw_slot_seq(4)) } rescue { case err => print(err.message()) }
+}`
+	want := "hash map slot 1 holds no entry\n3\nupdated\n-1\nhash map slot -1 holds no entry\nhash map slot 4 holds no entry\n"
+	if got := runJar(t, graalJava(t), hashKernelJar(t, source)); got != want {
+		t.Fatalf("cursor after reinsertion: %q", got)
+	}
+}
+
+func TestDynamicHashCursor(t *testing.T) {
+	t.Setenv("ABLEGRAAL", buildAblegraal(t))
+	source := `fn main() {
+  pkg := dyn.def_package("cursor.dynamic")!!
+  pkg.def("import able.kernel.{HashMap};fn read() -> i64 { m: HashMap i32 i64 := HashMap.new(); m.raw_set(1,42_i64); s := m.raw_next_slot(0,-1_i64,m.raw_stamp()); m.raw_slot_value(s) }")!!
+  dynimport cursor.dynamic.{read}
+  print(read())
+}`
+	if got := runJar(t, graalJava(t), hashKernelJar(t, source)); got != "42\n" {
+		t.Fatalf("dynamic hash cursor: %q", got)
+	}
+}

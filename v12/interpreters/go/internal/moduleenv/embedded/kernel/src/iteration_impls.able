@@ -58,8 +58,46 @@ impl Iterable i32 for Range {
   }
 }
 
+struct HashMapEntries K V where K: Hash + Eq {
+  map: HashMap K V,
+  slot: i32,
+  after: i64,
+  limit: i64
+}
+
 impl Iterable (MapEntry K V) for HashMap K V {
+  ## A cursor over the entries in order. O(1) to create, O(n) to drain.
+  fn iterator(self: Self) -> (Iterator (MapEntry K V)) {
+    HashMapEntries { map: self, slot: 0, after: -1, limit: self.raw_stamp() }
+  }
+
   fn each(self: Self, visit: MapEntry K V -> void) -> void {
     self.raw_for_each(fn(key: K, value: V) -> void { visit(MapEntry { key: key, value: value }) })
+  }
+}
+
+impl Iterator (MapEntry K V) for HashMapEntries K V {
+  fn next(self: Self) -> MapEntry K V | IteratorEnd {
+    slot := self.map.raw_next_slot(self.slot, self.after, self.limit)
+    if slot < 0 { return IteratorEnd {} }
+    self.slot = slot + 1
+    self.after = self.map.raw_slot_seq(slot)
+    MapEntry { key: self.map.raw_slot_key(slot), value: self.map.raw_slot_value(slot) }
+  }
+
+  fn close(self: Self) -> void { self.limit = 0 }
+
+  fn each_remaining(self: Self, visit: MapEntry K V -> void) -> void {
+    do {
+      loop {
+        slot := self.map.raw_next_slot(self.slot, self.after, self.limit)
+        if slot < 0 { break }
+        self.slot = slot + 1
+        self.after = self.map.raw_slot_seq(slot)
+        visit(MapEntry { key: self.map.raw_slot_key(slot), value: self.map.raw_slot_value(slot) })
+      }
+    } ensure {
+      self.limit = 0
+    }
   }
 }

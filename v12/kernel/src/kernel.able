@@ -635,6 +635,23 @@ methods HashMap K V {
   fn raw_clear(self: Self) -> void { __able_hash_map_clear(self.handle) }
   fn raw_for_each(self: Self, visit: (K, V) -> void) -> void { __able_hash_map_for_each(self.handle, visit) }
   fn raw_clone(self: Self) -> HashMap K V { HashMap { handle: __able_hash_map_clone(self.handle) } }
+
+  ## Cursor hooks. Entries sit at slots in insertion order, each with a
+  ## sequence number that grows with every entry the map adds; removal
+  ## leaves a hole and compaction may move later entries to lower slots.
+  ## `raw_stamp` is the sequence number the next added entry will get.
+  ## `raw_next_slot(slot, after, limit)` is the first live slot at or after
+  ## `slot` whose entry's sequence number is above `after` and below
+  ## `limit`, or -1; `after` is the sequence number of the entry the cursor
+  ## visited last (-1 at the start), which finds the place again when
+  ## compaction moved the entries. O(1) amortized per visited entry.
+  fn raw_stamp(self: Self) -> i64 { __able_hash_map_stamp(self.handle) }
+  fn raw_next_slot(self: Self, slot: i32, after: i64, limit: i64) -> i32 {
+    __able_hash_map_next_slot(self.handle, slot, after, limit)
+  }
+  fn raw_slot_seq(self: Self, slot: i32) -> i64 { __able_hash_map_slot_seq(self.handle, slot) }
+  fn raw_slot_key(self: Self, slot: i32) -> K { __able_hash_map_slot_key(self.handle, slot) }
+  fn raw_slot_value(self: Self, slot: i32) -> V { __able_hash_map_slot_value(self.handle, slot) }
 }
 
 ## Array buffer hooks
@@ -668,6 +685,11 @@ extern typescript fn __able_hash_map_size(handle: HashMapHandle) -> i32 {}
 extern typescript fn __able_hash_map_clear(handle: HashMapHandle) -> void {}
 extern typescript fn __able_hash_map_for_each(handle: HashMapHandle, visit: (_, _) -> void) -> void {}
 extern typescript fn __able_hash_map_clone(handle: HashMapHandle) -> HashMapHandle {}
+extern typescript fn __able_hash_map_stamp(handle: HashMapHandle) -> i64 {}
+extern typescript fn __able_hash_map_next_slot(handle: HashMapHandle, slot: i32, after: i64, limit: i64) -> i32 {}
+extern typescript fn __able_hash_map_slot_seq(handle: HashMapHandle, slot: i32) -> i64 {}
+extern typescript fn __able_hash_map_slot_key(handle: HashMapHandle, slot: i32) -> _ {}
+extern typescript fn __able_hash_map_slot_value(handle: HashMapHandle, slot: i32) -> _ {}
 extern go fn __able_hash_map_new() -> HashMapHandle {}
 extern go fn __able_hash_map_with_capacity(capacity: i32) -> HashMapHandle {}
 extern go fn __able_hash_map_get(handle: HashMapHandle, key: _) -> ?_ {}
@@ -678,6 +700,11 @@ extern go fn __able_hash_map_size(handle: HashMapHandle) -> i32 {}
 extern go fn __able_hash_map_clear(handle: HashMapHandle) -> void {}
 extern go fn __able_hash_map_for_each(handle: HashMapHandle, visit: (_, _) -> void) -> void {}
 extern go fn __able_hash_map_clone(handle: HashMapHandle) -> HashMapHandle {}
+extern go fn __able_hash_map_stamp(handle: HashMapHandle) -> i64 {}
+extern go fn __able_hash_map_next_slot(handle: HashMapHandle, slot: i32, after: i64, limit: i64) -> i32 {}
+extern go fn __able_hash_map_slot_seq(handle: HashMapHandle, slot: i32) -> i64 {}
+extern go fn __able_hash_map_slot_key(handle: HashMapHandle, slot: i32) -> _ {}
+extern go fn __able_hash_map_slot_value(handle: HashMapHandle, slot: i32) -> _ {}
 
 ## String encoding bridges (byte-level)
 extern typescript fn __able_String_from_builtin(value: String) -> _ {}

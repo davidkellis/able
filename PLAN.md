@@ -66,10 +66,10 @@ The graal-interface-lookup branch reduces repeated interface selection.
 Run the full JVM unit inventory on that branch before promotion. Its 281
 focused tests, full fixture sweep and stdlib suites passed. Keep sudoku
 in the next application comparison (mq7/mq6 ratios 1.047 and 1.009).
-Review perf3 and stdlib-perf3 separately. The proposed compiler change
-selects a cursor loop by stdlib package name. Keep ordinary nominal
-types on the shared lowering path and confirm mutation semantics before
-including those branches.
+Pair graal-hash-cursors with able-stdlib 4f98386. Profile the remaining
+per-entry allocations through the shared iterator path and compare against
+native Go on asusrog. See the December integration record for the provisional
+cursor API, test scope and benchmark setup.
 
 The December 4 correctness work aligns Graal with §4.6.2 and fixes typed
 dynamic declarations, nested union array literals, and bytecode overflow

@@ -1,0 +1,20 @@
+{
+  "description": "for over a HashMap, its keys() and values(), and a HashSet: break values, continue, return, wildcard and nested loops, entries that outlive the loop, an empty map",
+  "expect": {
+    "stdout": [
+      "three",
+      "one three ",
+      "three",
+      "none",
+      "one:1 two:2 three:3 four:4 ",
+      "4",
+      "10",
+      "one,two,three,four,",
+      "11true 12false 21true 22false ",
+      "5 3 ",
+      "one=1 two=2 three=3 four=4 ",
+      "nil"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "description": "HashMap and HashSet iterators and each visit the entries present at the start once, skip those removed first, see updated values, ignore added entries, and survive compaction",
+  "expect": {
+    "stdout": [
+      "0 1 2 3 4 5 6 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 ",
+      "22",
+      "1=10 3=30 5=50 9=999 11=110 13=130 15=150 17=170 19=190 21=210 23=230 25=250 27=270 29=290 31=310 33=330 35=350 37=370 39=390 100=1 101=1 102=1 ",
+      "1 3 5 9 11 39 100 101 102 ",
+      "3=30 5=50 9=999 11=110 39=390 100=1 101=1 102=1 ",
+      "30",
+      "end",
+      "1582",
+      "bac",
+      "3 9 11 39 100 101 102 ",
+      "3=30 9=999 11=110 39=390 100=1 101=1 102=1 200=2 ",
+      "done"
+    ],
+    "exit": 0
+  }
+}

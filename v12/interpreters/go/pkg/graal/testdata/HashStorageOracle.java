@@ -3,7 +3,9 @@ package able.prog;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 public final class HashStorageOracle {
@@ -61,9 +63,96 @@ public final class HashStorageOracle {
         }
         HashStorage.Cursor cursor = HashStorage.cursor(0, map);
         for (long key : insertionOrder) {
-            if (!cursor.next() || !Long.valueOf(key).equals(cursor.key)) throw new AssertionError("entry order " + key);
+            if (!cursor.next() || !Long.valueOf(key).equals(cursor.key())) throw new AssertionError("entry order " + key);
         }
         if (cursor.next()) throw new AssertionError("extra entry");
+    }
+
+    /** Bool keys come back as Booleans; bool values as words. */
+    private static void checkBools() {
+        HashStorage.Data map=HashStorage.createOwned(0);
+        HashStorage.Ops ops=HashStorage.primitive(9);
+        HashStorage.setBool(0,map,ops,true,false);HashStorage.setBool(0,map,ops,false,true);HashStorage.setBool(0,map,ops,true,true);
+        HashStorage.Cursor cursor=HashStorage.cursor(0,map);
+        if (!cursor.next() || !Boolean.TRUE.equals(cursor.key()) || !Boolean.TRUE.equals(cursor.value())) throw new AssertionError("bool key true");
+        if (!cursor.next() || !Boolean.FALSE.equals(cursor.key()) || !Boolean.TRUE.equals(cursor.value()) || cursor.next()) throw new AssertionError("bool key false");
+        HashStorage.set(0,map,ops,false,"mixed");
+        if (!"mixed".equals(HashStorage.get(0,map,ops,false).value) || !Boolean.TRUE.equals(HashStorage.get(0,map,ops,true).value)) throw new AssertionError("bool demotion");
+    }
+    // Compare random operations with an insertion-ordered model. Mixing
+    // i32 and i64 dictionaries forces conversion from the flat layout.
+    private static void checkRandomModel(long seed,boolean strings,boolean mixed,boolean boolValues) {
+        Random random=new Random(seed);
+        HashStorage.Ops base=HashStorage.primitive(strings?10:3);
+        HashStorage.Ops ops=base;
+        HashStorage.Data map=HashStorage.createOwned(random.nextInt(20));
+        LinkedHashMap<Object,Object> model=new LinkedHashMap<>();
+        for (int step=0;step<20000;step++) {
+            long n=random.nextInt(strings?300:3000);
+            Object key=strings?"k"+n:(Object)n;
+            ops=mixed && step>5000 && n%7==0?HashStorage.primitive(2):base;
+            Object modelKey=ops==base?key:"i32:"+n;
+            int op=random.nextInt(100);
+            if (op<45) {
+                if (random.nextInt(50)==0) {
+                    HashStorage.set(0,map,ops,key,"r"+step);
+                    model.put(modelKey,"r"+step);
+                } else if (boolValues) {
+                    HashStorage.setBool(0,map,ops,key,step%3==0);
+                    model.put(modelKey,step%3==0);
+                } else {
+                    HashStorage.setLong(0,map,ops,key,step);
+                    model.put(modelKey,(long)step);
+                }
+            } else if (op<80) {
+                HashStorage.Lookup found=HashStorage.remove(0,map,ops,key);
+                Object expected=model.remove(modelKey);
+                if (found.found!=(expected!=null) || found.found && !found.value.equals(expected)) throw new AssertionError("remove "+key);
+            } else if (op<97) {
+                HashStorage.Lookup found=HashStorage.get(0,map,ops,key);
+                Object expected=model.get(modelKey);
+                if (found.found!=(expected!=null) || found.found && !found.value.equals(expected)) throw new AssertionError("get "+key);
+            } else if (op<98) {
+                HashStorage.Data copy=HashStorage.cloneOwned(0,map);
+                map=copy;
+            } else if (op<99 && random.nextInt(20)==0) {
+                HashStorage.clear(0,map);model.clear();
+            } else {
+                HashStorage.Cursor cursor=HashStorage.cursor(0,map);
+                for (Map.Entry<Object,Object> entry:model.entrySet()) {
+                    Object expectedKey=entry.getKey() instanceof String text && text.startsWith("i32:")?(Object)Long.parseLong(text.substring(4)):entry.getKey();
+                    if (!cursor.next() || !cursor.key().equals(expectedKey) || !cursor.value().equals(entry.getValue())) throw new AssertionError("traversal "+entry.getKey());
+                }
+                if (cursor.next()) throw new AssertionError("traversal extra entry");
+            }
+            if (HashStorage.size(0,map)!=model.size()) throw new AssertionError("size");
+        }
+        if (mixed) return;
+        ops=base;
+        // A cursor that removes entries ahead of it and adds new ones.
+        long limit=HashStorage.stamp(0,map);
+        long slot=0,after=-1;
+        List<Object> keys=new ArrayList<>(model.keySet());
+        int visited=0;
+        while (true) {
+            slot=HashStorage.nextSlot(0,map,slot,after,limit);
+            if (slot<0) break;
+            Object key=HashStorage.slotKey(0,map,slot);
+            if (!key.equals(keys.get(visited))) throw new AssertionError("cursor order");
+            if (!HashStorage.slotValue(0,map,slot).equals(model.get(key))) throw new AssertionError("cursor value");
+            after=HashStorage.slotSeq(0,map,slot);slot++;visited++;
+            for (int i=visited;i<keys.size();i+=2) {
+                if (model.remove(keys.get(i))!=null) HashStorage.remove(0,map,ops,keys.get(i));
+            }
+            keys.retainAll(model.keySet());
+            for (int i=visited;i<keys.size();i+=3) {
+                if (model.get(keys.get(i)) instanceof Long) {
+                    model.put(keys.get(i),(long)-i);HashStorage.setLong(0,map,ops,keys.get(i),-i);
+                }
+            }
+            HashStorage.setLong(0,map,ops,strings?"new"+visited:(Object)(100000L+visited),1);
+        }
+        if (visited!=keys.size()) throw new AssertionError("cursor visits");
     }
 
     public static void main(String[] args) {
@@ -108,9 +197,9 @@ public final class HashStorageOracle {
         HashStorage.set(copy,collisions,2L,44L);
         if (!HashStorage.get(original,collisions,2L).value.equals(42L)) throw new AssertionError("clone shares entry storage");
         HashStorage.Cursor cursor=HashStorage.cursor(original);
-        if (!cursor.next() || !cursor.key.equals(1L)) throw new AssertionError("entry order");
+        if (!cursor.next() || !cursor.key().equals(1L)) throw new AssertionError("entry order");
         HashStorage.set(original,collisions,2L,45L);
-        if (!cursor.next() || !cursor.value.equals(45L) || cursor.next()) throw new AssertionError("live traversal values");
+        if (!cursor.next() || !cursor.value().equals(45L) || cursor.next()) throw new AssertionError("live traversal values");
         HashStorage.clear(copy);
         if (HashStorage.size(copy)!=0 || HashStorage.size(original)!=2) throw new AssertionError("clear aliases");
         long large=HashStorage.create(0);
@@ -130,6 +219,12 @@ public final class HashStorageOracle {
         for (long i=0;i<4;i++) HashStorage.setLong(large,null,words,i,i+1);
         if (HashStorage.size(large)!=4 || HashStorage.size(duplicated)!=128) throw new AssertionError("large clear/reuse");
         checkCollisionIndex();
+        for (long seed=1;seed<=6;seed++) {
+            checkRandomModel(seed,false,false,seed>4);
+            checkRandomModel(seed,true,false,seed>4);
+            if (seed<=4) checkRandomModel(seed,false,true,false);
+        }
+        checkBools();
         System.out.println("hash oracle passed "+checks+" encodings");
     }
 }

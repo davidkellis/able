@@ -247,15 +247,41 @@ outputs matched the baseline byte for byte. The seven application jars
 also matched byte for byte. The measured gain concerns compiler work.
 The complete unit inventory above was run on mq7 before the optimization.
 
-### Deferred HashMap work
+## December 19 — JVM HashMap cursors
 
-The perf3 proposal visits original entries in insertion order, skips
-entries removed before their turn, observes updates when reached and
-ignores additions including reinserts. The proposed stdlib guide
-(ce3aaf0) and fixture 14_73 require that order. An older source comment
-says order is unspecified. Resolve this explicitly before changing the
-contract. The proposed public raw_* cursor methods need a decision on
-visibility and validation of stale positions. The kernel now owns the
-HashMap Iterable implementation, so reconcile that implementation with
-stdlib-perf3 rather than adding another one. Keep package-name switches
-from 2807ec99 out of the compiler.
+Pair graal-hash-cursors with able-stdlib 4f98386. The maintainer chose
+the perf3 public cursor API and iteration behavior provisionally. See
+§6.12.0 and fixtures 14_73 and 14_74. An iterator records the next
+insertion sequence at creation. It visits earlier entries in insertion
+order, skips deletions, sees updates at the time of each visit and
+ignores additions including reinserts. Slot numbers are hints across
+mutations. Save the last sequence before yielding to user code so
+compaction can move entries without losing the cursor position.
+
+The kernel already owns HashMap's Iterable implementation as of mq6.
+Its entry iterator lives there. The stdlib implements keys and values
+with the same five public methods, and HashSet delegates to keys.
+The JVM storage uses the perf3 flat index for word keys. The internal
+index uses a reversible representation for these keys, while the
+kernel's primitive Hash encoding and custom dictionaries stay intact.
+
+This integration excludes the package-name checks in 2807ec99.
+Iteration uses the ordinary Iterator protocol, including close and
+early exits. The earlier 2.7 ms result for a million entries depended
+on the special loop lowering. Profile allocations in the general
+iterator path before attempting to reproduce that result.
+
+Focused GraalVM checks passed on the paired branches. These covered
+15 hash unit tests (including runtime-defined code and invalid slots),
+46 executable fixtures, 17 registered stdlib tests and the two standalone
+hash smoke programs. Use the bounded runner with `env -u JAVA_TOOL_OPTIONS`
+for tests that compare JVM stderr or combined output exactly. The JVM
+prints that variable's value on startup when set.
+
+Both collection benchmarks matched native Go checksums at 50,000 keys.
+A local diagnostic run of `hash_map_iter` with one million entries used
+GraalVM CE, a 384 MiB heap and two active processors. The first entry
+loop took 58.94 ms. Medians across rounds 5–9 were 13.73 ms for entries,
+11.64 ms for keys, 2.10 ms for `each` and 11.59 ms for set members.
+These are in-process timings from one launch, excluding compilation
+and startup. Run paired trials on asusrog for performance acceptance.

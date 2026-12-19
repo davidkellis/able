@@ -2361,7 +2361,9 @@ fn count_keys<K, V>(m: HashMap K V) -> i32 {   ## K: Hash + Eq is implied
   `pop`, `get`, `first`, `last`, `clear`, `read_slot`, `write_slot`, `reserve`,
   `clone_shallow`, `refresh_metadata`
 - `HashMap K V`: `new`, `with_capacity`, `raw_get`, `raw_set`, `raw_remove`,
-  `raw_contains`, `raw_size`, `raw_clear`, `raw_for_each`, `raw_clone`
+  `raw_contains`, `raw_size`, `raw_clear`, `raw_for_each`, `raw_clone`,
+  and the provisional public cursor methods `raw_stamp`, `raw_next_slot`,
+  `raw_slot_seq`, `raw_slot_key`, `raw_slot_value`
 - `Channel T`: `new`, `send`, `receive`, `try_send`, `try_receive`, `await_receive`,
   `await_send`, `close`, `is_closed`
 - `Mutex`: `new`, `lock`, `unlock`, `await_lock`
@@ -2421,6 +2423,24 @@ storage unchanged. This low-level contract is distinct from the user-facing
 - `__able_hash_map_clear(handle: HashMapHandle) -> void`
 - `__able_hash_map_for_each(handle: HashMapHandle, visit: (_, _) -> void) -> void`
 - `__able_hash_map_clone(handle: HashMapHandle) -> HashMapHandle`
+- `__able_hash_map_stamp(handle: HashMapHandle) -> i64`
+- `__able_hash_map_next_slot(handle: HashMapHandle, slot: i32, after: i64, limit: i64) -> i32`
+- `__able_hash_map_slot_seq(handle: HashMapHandle, slot: i32) -> i64`
+- `__able_hash_map_slot_key(handle: HashMapHandle, slot: i32) -> _`
+- `__able_hash_map_slot_value(handle: HashMapHandle, slot: i32) -> _`
+
+**Provisional JVM cursor behavior.** At creation, an iterator records
+`limit = map.raw_stamp()`, the sequence number of the next insertion.
+Start with `slot = 0` and `after = -1`. Call `map.raw_next_slot(slot, after, limit)`
+to find the next live entry in insertion order. A result of `-1` ends the
+traversal. For a returned slot `i`, read its key, value and sequence number
+before mutating the map. Resume with `slot = i + 1` and the saved sequence
+number as `after`. Compaction can reuse a slot for a different entry.
+Reading an empty or out-of-bounds slot raises an error.
+
+The current iterators and `each` skip entries removed before their turn,
+observe updated values when reached and ignore later insertions, including
+keys removed and inserted again.
 
 **String/char bridges (host-provided):**
 - `__able_String_from_builtin(value: String) -> Array u8`

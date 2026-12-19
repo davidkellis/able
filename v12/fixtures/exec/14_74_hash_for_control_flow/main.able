@@ -1,0 +1,77 @@
+import able.collections.hash_map.{HashMap}
+import able.collections.hash_set.{HashSet}
+import able.collections.map.{MapEntry}
+
+fn first_over(map: HashMap String i32, limit: i32) -> ?String {
+  for entry in map {
+    if entry.value > limit { return entry.key }
+  }
+  nil
+}
+
+fn build() -> HashMap String i32 {
+  map: HashMap String i32 := HashMap.new()
+  map.set("one", 1)
+  map.set("two", 2)
+  map.set("three", 3)
+  map.set("four", 4)
+  map
+}
+
+## `for` over a HashMap, its keys() and values(), and a HashSet with
+## break values, continue, return, wildcards, nesting, escaping entries,
+## and maps built in the loop expression.
+fn main() -> void {
+  map := build()
+  found := for entry in map {
+    if entry.value == 3 { break entry.key }
+  }
+  print(found match { case text: String => text, case _ => "none" })
+  odd := ""
+  for entry in map {
+    if entry.value % 2 == 0 { continue }
+    odd = `${odd}${entry.key} `
+  }
+  print(odd)
+  print(first_over(map, 2) match { case text: String => text, case nil => "none" })
+  print(first_over(map, 9) match { case text: String => text, case nil => "none" })
+  pairs := ""
+  for entry in map { pairs = `${pairs}${entry.key}:${entry.value} ` }
+  print(pairs)
+  count := 0
+  for _ in map { count = count + 1 }
+  print(count)
+  total := 0
+  for v in map.values() { total = total + v }
+  print(total)
+  keys := ""
+  for k in build().keys() { keys = `${keys}${k},` }
+  print(keys)
+  grid := ""
+  numbers: HashMap i64 bool := HashMap.new()
+  numbers.set(1, true)
+  numbers.set(2, false)
+  for a in numbers.keys() {
+    for b in numbers {
+      grid = `${grid}${a}${b.key}${b.value} `
+    }
+  }
+  print(grid)
+  set: HashSet i32 := HashSet.new()
+  for i in [5, 3, 5, 9] { set.add(i) }
+  out := ""
+  for value in set {
+    if value == 9 { break }
+    out = `${out}${value} `
+  }
+  print(out)
+  saved: Array (MapEntry String i32) := []
+  for entry in map { saved.push(entry) }
+  map.set("one", 100)
+  kept := ""
+  for e in saved { kept = `${kept}${e.key}=${e.value} ` }
+  print(kept)
+  empty: HashMap i64 i64 := HashMap.new()
+  never := for entry in empty { break entry.key }
+  print(never match { case _: i64 => "some", case _ => "nil" })
+}

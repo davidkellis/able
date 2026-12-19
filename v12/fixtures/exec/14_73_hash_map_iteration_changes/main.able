@@ -1,0 +1,67 @@
+import able.collections.hash_map.{HashMap}
+import able.collections.hash_set.{HashSet}
+import able.collections.map.{MapEntry}
+import able.core.iteration.{IteratorEnd}
+
+fn show(map: HashMap i64 i64) -> String {
+  out := ""
+  for entry in map { out = `${out}${entry.key}=${entry.value} ` }
+  out
+}
+
+## Iterators and `each` over a HashMap or HashSet that changes while they
+## run: each entry present at the start is visited once unless removed before
+## it is reached, values set before are seen, added entries are not visited,
+## also when removals compact the entries.
+fn main() -> void {
+  map: HashMap i64 i64 := HashMap.new()
+  i := 0
+  while i < 40 { map.set(i as i64, (i as i64) * 10); i = i + 1 }
+  ## Remove visited and unvisited entries while iterating; add new ones.
+  seen := ""
+  for entry in map {
+    seen = `${seen}${entry.key} `
+    if entry.key % 2 == 0 { map.remove(entry.key) }
+    if entry.key == 5 { map.remove(7); map.set(9, 999) }
+    if entry.key < 3 { map.set(100 + entry.key, 1) }
+  }
+  print(seen)
+  print(map.len())
+  print(show(map))
+  ## Removing nearly everything compacts the entries mid-iteration.
+  keys := ""
+  for key in map.keys() {
+    keys = `${keys}${key} `
+    if key == 11 {
+      j := 13
+      while j < 39 { map.remove(j as i64); j = j + 2 }
+      map.remove(1)
+    }
+  }
+  print(keys)
+  print(show(map))
+  vals := map.values()
+  first := vals.next()
+  vals.close()
+  print(first match { case v: i64 => `${v}`, case _: IteratorEnd => "end" })
+  print(vals.next() match { case v: i64 => `${v}`, case _: IteratorEnd => "end" })
+  total: i64 := 0
+  map.values().each(fn(v: i64) -> void { total = total + v })
+  print(total)
+  set: HashSet String := HashSet.new()
+  for word in ["b", "a", "c", "a"] { set.add(word) }
+  s := ""
+  for w in set { s = `${s}${w}` }
+  print(s)
+  empty: HashMap String i32 := HashMap.new()
+  for entry in empty { print("never") }
+  ## `each` follows the same rules.
+  visited := ""
+  map.each(fn(entry: MapEntry i64 i64) -> void {
+    visited = `${visited}${entry.key} `
+    if entry.key == 3 { map.remove(5); map.set(200, 2) }
+  })
+  print(visited)
+  print(show(map))
+  print("done")
+}
