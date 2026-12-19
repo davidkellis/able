@@ -192,3 +192,13 @@ A second 21-pair run measured 9.135 s for mq6 and 9.221 s for mq7,
 ratio 1.009 [0.952, 1.042]. The first run's 4.7% slowdown did not
 reproduce at that magnitude. Keep sudoku under observation. Both point
 estimates favor mq6, and the repeat still permits a small regression.
+
+### Completed mq7 verification
+
+Gate-q7 at 62218483 with able-stdlib 6e5bb57 passed all 1,838 JVM
+unit tests in 23 fresh processes. The passing test names exactly matched
+the test binary's inventory after excluding the two opt-in suites. Those
+suites passed separately (790 exec fixtures and 25 standalone programs).
+The other 83 canonical stdlib files ran 600 registered tests on the JVM,
+all passing. Check the actual test count per file. Framework discovery
+alone misses the 25 standalone programs.

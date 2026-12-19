@@ -60,8 +60,8 @@ optimization as the priorities. Work on the shared frontend as needed for
 the JVM. Other backends and interpreter parity are out of scope.
 Use able-stdlib 6e5bb57 with the kernel iteration protocol. See the
 [December integration record](v12/design/2026-12-graal-integration.md).
-On gate-q7 all 790 JVM fixtures and 25 standalone stdlib smoke programs
-passed. Before promotion, run the remaining JVM unit and stdlib suites.
+The mq7 JVM suites passed with able-stdlib 6e5bb57. See the integration
+record for the scope and follow-up compiler measurements.
 Keep sudoku in the next comparison. Its two mq7/mq6 ratios were 1.047
 and 1.009. Profile repeated interface selection in adaptOpenInterface
 on iteration_more, preserving captured dictionaries and late specialization.
