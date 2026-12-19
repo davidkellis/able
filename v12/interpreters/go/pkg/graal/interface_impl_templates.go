@@ -97,7 +97,8 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 	if err := interfaceImplErrors[key]; err != nil {
 		return err
 	}
-	if implementationSaturated(key) {
+	hit := implementationMemo != "off" && implementationSaturated(key, receiverKey)
+	if hit && implementationMemo != "verify" {
 		return nil
 	}
 	startGeneration, _ := implementationPassStart()
@@ -107,8 +108,10 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 		base = base.template
 	}
 	var passGeneration, passTransients uint64
+	var needsContract bool
 	for progress := true; progress; {
 		progress = false
+		needsContract = false
 		passGeneration, passTransients = implementationPassStart()
 		for _, template := range interfaceImplTemplates {
 			// Generic named implementations are materialized by their own name,
@@ -125,11 +128,11 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 				continue
 			}
 			template.resolving[key] = true
-			applied, err := template.apply(value, receiverKey, want)
+			applied, err := template.apply(value, receiverKey, want, &needsContract)
 			delete(template.resolving, key)
 			if err != nil {
 				interfaceImplErrors[key] = err
-				verifyImplementationPass(key, startGeneration, err)
+				verifyImplementationPass(key, startGeneration, hit, err)
 				return err
 			}
 			if applied {
@@ -138,8 +141,8 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 			}
 		}
 	}
-	verifyImplementationPass(key, startGeneration, nil)
-	noteImplementationPass(key, passGeneration, passTransients)
+	verifyImplementationPass(key, startGeneration, hit, nil)
+	noteImplementationPass(key, passGeneration, passTransients, needsContract)
 	return nil
 }
 
@@ -157,14 +160,14 @@ func ensureNamedImplementation(impl *namedImplementation, value valType, structs
 	}
 	template.resolving[key] = true
 	defer delete(template.resolving, key)
-	applied, err := template.apply(value, key, nil)
+	applied, err := template.apply(value, key, nil, nil)
 	if applied {
 		template.applied[key] = true
 	}
 	return err
 }
 
-func (template *interfaceImplTemplate) apply(value valType, receiverKey string, want *ifaceLayout) (applied bool, err error) {
+func (template *interfaceImplTemplate) apply(value valType, receiverKey string, want *ifaceLayout, needsContract *bool) (applied bool, err error) {
 	defer func() {
 		if applied {
 			implementationGeneration++ // a new selection or materialization
@@ -210,6 +213,9 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 	if len(bound) < len(parameters) {
 		// A parameter can occur only in the interface application. In that
 		// case an upcast or constraint must supply the missing evidence.
+		if want == nil && needsContract != nil {
+			*needsContract = true
+		}
 		if want == nil || impl.ImplName != nil {
 			return false, nil
 		}

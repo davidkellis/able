@@ -28,7 +28,12 @@ var implementationGeneration uint64
 // resolution is in progress (recursion guards, deferred base impls).
 var implementationTransients uint64
 
-var saturatedImplementations map[string]uint64
+type implementationSaturation struct {
+	generation    uint64
+	needsContract bool
+}
+
+var saturatedImplementations map[string]implementationSaturation
 
 func implementationMemoMode() string {
 	return strings.ToLower(strings.TrimSpace(os.Getenv("ABLE_GRAAL_IMPL_MEMO")))
@@ -37,17 +42,22 @@ func implementationMemoMode() string {
 var implementationMemo = implementationMemoMode()
 
 func resetImplementationSaturation() {
-	saturatedImplementations = map[string]uint64{}
+	saturatedImplementations = map[string]implementationSaturation{}
 	bridgedGenericImpls = map[genericImplKey]genericImplProgress{}
 }
 
-// implementationSaturated reports whether a pass for key may be skipped.
-func implementationSaturated(key string) bool {
-	if implementationMemo == "off" || implementationMemo == "verify" {
+// A receiver-only pass also covers concrete interface requests unless an
+// implementation needed the interface arguments to finish binding. Requests
+// with a contract never establish saturation for the receiver alone.
+func implementationSaturated(key, receiverKey string) bool {
+	if prior, ok := saturatedImplementations[key]; ok && prior.generation == implementationGeneration {
+		return true
+	}
+	if key == receiverKey {
 		return false
 	}
-	generation, ok := saturatedImplementations[key]
-	return ok && generation == implementationGeneration
+	prior, ok := saturatedImplementations[receiverKey]
+	return ok && prior.generation == implementationGeneration && !prior.needsContract
 }
 
 // implementationPassStart returns the state a pass compares when it ends.
@@ -56,28 +66,28 @@ func implementationPassStart() (uint64, uint64) {
 }
 
 // noteImplementationPass records a pass that changed nothing.
-func noteImplementationPass(key string, generation, transients uint64) {
+func noteImplementationPass(key string, generation, transients uint64, needsContract bool) {
 	if generation != implementationGeneration || transients != implementationTransients || len(aliasResolving) != 0 {
 		return
 	}
 	if implementationMemo == "verify" {
-		if previous, ok := saturatedImplementations[key]; ok && previous == generation {
+		if previous, ok := saturatedImplementations[key]; ok && previous.generation == generation {
 			return // verified: the repeated pass changed nothing
 		}
 	}
 	if saturatedImplementations == nil {
 		resetImplementationSaturation()
 	}
-	saturatedImplementations[key] = generation
+	saturatedImplementations[key] = implementationSaturation{generation: generation, needsContract: needsContract}
 }
 
 // verifyImplementationPass panics when a pass that the memo would have
 // skipped changed implementation evidence.
-func verifyImplementationPass(key string, generation uint64, err error) {
+func verifyImplementationPass(key string, generation uint64, hit bool, err error) {
 	if implementationMemo != "verify" {
 		return
 	}
-	if previous, ok := saturatedImplementations[key]; ok && previous == generation && (err != nil || implementationGeneration != generation) {
+	if hit && (err != nil || implementationGeneration != generation) {
 		panic(fmt.Sprintf("ablegraal: saturated implementation request %q changed on a repeated pass (err=%v)", key, err))
 	}
 }

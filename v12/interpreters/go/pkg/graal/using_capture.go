@@ -371,7 +371,7 @@ func (route *implCaptureRoute) specialize(sig *fnSig, combo captureCombo) (*fnSi
 	previous := currentTypes()
 	defer previous.activate()
 	route.scope.activate()
-	if _, err := route.template.apply(value, requestKey, route.want); err != nil {
+	if _, err := route.template.apply(value, requestKey, route.want, nil); err != nil {
 		return nil, err
 	}
 	dictionary := route.template.selections[requestKey]
