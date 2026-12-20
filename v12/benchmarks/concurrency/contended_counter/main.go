@@ -1,10 +1,11 @@
 // Contended counter: 8 goroutines each add 1 to one shared counter 250_000
 // times (2 * 10^6 updates per round), first with atomic.Int64.Add, then with
-// a sync.Mutex-guarded field. 10 rounds of each.
+// a sync.Mutex-guarded field. 10 rounds of each, or 40 with the extended argument.
 package main
 
 import (
 	"fmt"
+	"os"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -46,14 +47,18 @@ func mutexRound(tasks, perTask int) int64 {
 }
 
 func main() {
+	rounds := 10
+	if len(os.Args) > 1 && os.Args[1] == "extended" {
+		rounds = 40
+	}
 	tasks, perTask := 8, 250000
 	var check int64
-	for round := 0; round < 10; round++ {
+	for round := 0; round < rounds; round++ {
 		start := time.Now()
 		check += atomicRound(tasks, perTask)
 		fmt.Printf("atomic round %d ns %d\n", round, time.Since(start).Nanoseconds())
 	}
-	for round := 0; round < 10; round++ {
+	for round := 0; round < rounds; round++ {
 		start := time.Now()
 		check += mutexRound(tasks, perTask)
 		fmt.Printf("mutex round %d ns %d\n", round, time.Since(start).Nanoseconds())

@@ -1,8 +1,9 @@
 ## Contended counter: 8 tasks each add 1 to one shared counter 250_000 times
 ## (2 * 10^6 updates per round), first with AtomicI64.fetch_add, then with a
-## Mutex-guarded field. 10 rounds of each.
+## Mutex-guarded field. 10 rounds of each, or 40 with the extended argument.
 import able.concurrency.{AtomicI64, Mutex, WaitGroup}
 import able.time.{Instant}
+import able.os
 
 struct Counter {
   lock: Mutex,
@@ -52,18 +53,19 @@ fn mutex_round(tasks: i32, per_task: i32) -> i64 {
 }
 
 fn main() -> void {
+  rounds := if (os.args().get(0) or { "" }) == "extended" { 40 } else { 10 }
   tasks := 8
   per_task := 250000
   check: i64 := 0
   round := 0
-  while round < 10 {
+  while round < rounds {
     start := Instant.now()
     check = check + atomic_round(tasks, per_task)
     print(`atomic round ${round} ns ${start.elapsed().as_nanos()}`)
     round = round + 1
   }
   round = 0
-  while round < 10 {
+  while round < rounds {
     start := Instant.now()
     check = check + mutex_round(tasks, per_task)
     print(`mutex round ${round} ns ${start.elapsed().as_nanos()}`)
