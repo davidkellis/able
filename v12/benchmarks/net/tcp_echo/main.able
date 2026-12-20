@@ -4,27 +4,44 @@
 
 import able.kernel.{Array}
 import able.collections.array
+import able.os
 import able.math.{round}
 import able.time.{Instant}
 import able.net.{TcpListener, TcpStream, SocketAddr, NetError, Other, ShutdownWrite}
 
-fn serve(listener: TcpListener) -> void {
+## Pass "reuse" to use one receive buffer per connection, as in main.go.
+fn receive_buffer() -> Array u8 {
+  buffer: Array u8 := Array.with_capacity(65536)
+  for _ in 0...65536 { buffer.push(0_u8) }
+  buffer
+}
+
+fn serve(listener: TcpListener, reuse: bool) -> void {
   loop {
     conn := listener.accept() match {
       case _: NetError => { return },
       case stream: TcpStream => stream
     }
     conn.set_nodelay(true)!!
-    loop {
-      chunk := conn.read(65536)!!
-      if chunk.is_empty() { break }
-      conn.write(chunk)!!
+    if reuse {
+      buffer := receive_buffer()
+      loop {
+        n := conn.read_into(buffer)!!
+        if n == 0 { break }
+        conn.write_range(buffer, 0, n)!!
+      }
+    } else {
+      loop {
+        chunk := conn.read(65536)!!
+        if chunk.is_empty() { break }
+        conn.write(chunk)!!
+      }
     }
     conn.close()!!
   }
 }
 
-fn echo_round(addr: SocketAddr, block: Array u8, blocks: i32) -> f64 {
+fn echo_round(addr: SocketAddr, block: Array u8, blocks: i32, reuse: bool) -> f64 {
   start := Instant.now()
   client := TcpStream.connect(addr)!!
   client.set_nodelay(true)!!
@@ -33,10 +50,19 @@ fn echo_round(addr: SocketAddr, block: Array u8, blocks: i32) -> f64 {
     client.shutdown(ShutdownWrite {})!!
   }
   received := 0
-  loop {
-    chunk := client.read(65536)!!
-    if chunk.is_empty() { break }
-    received = received + chunk.len()
+  if reuse {
+    buffer := receive_buffer()
+    loop {
+      n := client.read_into(buffer)!!
+      if n == 0 { break }
+      received = received + n
+    }
+  } else {
+    loop {
+      chunk := client.read(65536)!!
+      if chunk.is_empty() { break }
+      received = received + chunk.len()
+    }
   }
   writer.value()!!
   client.close()!!
@@ -57,18 +83,20 @@ fn sort(values: Array f64) -> void {
 }
 
 fn main() -> void {
+  reuse := (os.args().get(0) or { "" }) == "reuse"
   megabytes := 256
   block: Array u8 := Array.with_capacity(65536)
   for index in 0...65536 { block.push((index % 251) as u8) }
   blocks := megabytes * 16
   listener := TcpListener.bind(SocketAddr.localhost(0))!!
-  server := spawn { serve(listener) }
+  server := spawn { serve(listener, reuse) }
   addr := listener.local_addr()
-  for _ in 0...3 { echo_round(addr, block, blocks) }
+  for _ in 0...3 { echo_round(addr, block, blocks, reuse) }
   rates: Array f64 := Array.new()
-  for _ in 0...7 { rates.push((megabytes as f64) / echo_round(addr, block, blocks)) }
+  for _ in 0...7 { rates.push((megabytes as f64) / echo_round(addr, block, blocks, reuse)) }
   sort(rates)
-  print(`tcp_echo ${megabytes} MiB: median ${round(rates.read_slot(3)) as i64} MiB/s, best ${round(rates.read_slot(6)) as i64} MiB/s`)
+  label := if reuse { "tcp_echo_reuse" } else { "tcp_echo" }
+  print(`${label} ${megabytes} MiB: median ${round(rates.read_slot(3)) as i64} MiB/s, best ${round(rates.read_slot(6)) as i64} MiB/s`)
   listener.close()!!
   server.value()!!
 }
