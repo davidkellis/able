@@ -60,13 +60,13 @@ optimization as the priorities. Work on the shared frontend as needed for
 the JVM. Other backends and interpreter parity are out of scope.
 See the [December integration record](v12/design/2026-12-graal-integration.md)
 for the JVM verification scope and compiler measurements.
-Pair graal-iterator-performance with able-stdlib 4f98386. Before promotion,
-run the remaining executable fixtures and canonical stdlib suites on this
+Pair graal-string-trim with able-stdlib 176cc96. Before promotion, run the
+complete JVM unit, executable fixture and canonical stdlib suites on this
 pair. Keep pidigits in launch comparisons and measure warmed application
 performance separately against native Go.
-Next, investigate allocation in JVM String.trim, including the cost of
-copying the result. The simpler whitespace scan did not help. Preserve
-Unicode whitespace semantics and the shared nominal lowering rules.
+Next, remeasure TCP echo on asusrog. Separate socket transfer time from
+scheduler overhead before changing the JVM runtime. Keep the matched
+string_ops benchmark for future checks of string copying and parsing.
 
 The December 4 correctness work aligns Graal with §4.6.2 and fixes typed
 dynamic declarations, nested union array literals, and bytecode overflow

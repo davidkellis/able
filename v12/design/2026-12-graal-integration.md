@@ -402,3 +402,53 @@ five of ten rounds of 60 passes, median times were 1.737 and 1.888 ms.
 Discarded the trial. Flight Recorder sampled byte arrays under string_trim.
 Measure the substring copy separately from scanning before changing the
 canonical stdlib.
+
+## December 19 — Trimmed prefix and suffix tests
+
+Pair e832dcd6 with able-stdlib 176cc96. The earlier trial changed the
+whitespace scan but still had to create a substring. With the same scan,
+a diagnostic using substring and endsWith took 1.789 ms per 200,000
+lines. Checking the same suffix against the original string and computed
+bounds took 0.846 ms. That identified a useful optimization for immediate
+consumers of a primitive String.
+
+When both selected methods directly forward to canonical JVM text
+externs, the compiler can call `__able_string_trim_matches` with the
+original receiver, affix and trim flags. The stdlib owns Unicode whitespace
+and bound checks. A suffix starting with a non-whitespace character
+cannot overlap removed leading whitespace. A prefix ending in such a
+character has the symmetric property. For those cases skip scanning the
+opposite end. Otherwise check both required boundaries. Stored trim
+results, custom methods and providers lacking the helper keep ordinary
+lowering.
+
+### Measurement
+
+Use the matched `v12/benchmarks/text/string_ops` sources with 200,000
+generated lines. Time ten rounds of 60 calls to run with the trim
+operation inside each process, after constructing the input. Each round
+must sum to 12,000,000. Rotate the order of the two JVM jars and native
+Go over nine launches each. On asusrog use CPUs 12–15, GraalVM CE
+25.0.4 with a 384 MiB heap and two active processors, and Go 1.27.3
+with GOMAXPROCS=2. Median times per pass across the nine process
+medians for rounds 5–9 exclude compilation, startup and warmup.
+
+| Version | Median (ms) | Range (ms) |
+| --- | ---: | ---: |
+| Previous compiler | 1.771 | 1.703–1.836 |
+| Trimmed suffix check | 0.619 | 0.570–0.686 |
+| Native Go | 0.823 | 0.772–0.838 |
+
+All checksums matched. The warmed JVM to Go ratio was 0.753 on this
+loop. A separate Flight Recorder pair showed 87 versus 10 young GC
+pauses. Allocation samples with the trim wrapper on the stack fell
+from 409 to zero. Sample counts do not measure exact allocation totals.
+
+Focused verification passed 35 JVM tests, 44 executable fixtures, 29
+registered text tests and the standalone string smoke program. The new
+stdlib case compares all six chains to explicitly stored strings for
+nine receivers and eleven affixes. JVM tests cover dynamic evaluation,
+custom methods and receiver/argument order. With able-stdlib 4f98386,
+both compilers produced identical string_ops jars when given the same
+checkout path. Comparing jars built from different paths also compares
+source location metadata.
