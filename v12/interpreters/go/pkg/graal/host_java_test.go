@@ -99,3 +99,17 @@ fn main() {print(answer())}`
 		t.Fatalf("long class name: %q", got)
 	}
 }
+
+func TestJavaHostStringResultsInDynamicLoader(t *testing.T) {
+	t.Setenv("ABLEGRAAL", buildAblegraal(t))
+	// Materialize the returned strings so a fused predicate cannot bypass
+	// the Java host return boundary in the child class loader.
+	source := `import able.text.string.*
+fn main() {
+  print(dyn.eval("import able.text.string.*\n\" café \".trim()")!)
+  print(dyn.eval("import able.text.string.*\n\" 😀 \".trim()")!)
+}`
+	if got := runJar(t, graalJava(t), hashKernelJar(t, source)); got != "café\n😀\n" {
+		t.Fatalf("dynamic host strings: %q", got)
+	}
+}

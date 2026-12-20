@@ -75,9 +75,13 @@ public final class StringStorage {
         catch (Throwable impossible) { throw new IllegalStateException(impossible); }
     }
 
-    /** The bytes of a Latin-1 String (never modify them), else null. */
-    static byte[] latin1(String value) {
-        return CODER != null && (byte) CODER.get(value) == 0 ? (byte[]) VALUE.get(value) : null;
+    /** HostSupport may run in a child loader. Only expose the representation test. */
+    public static boolean isCompactLatin1(String value) {
+        return CODER != null && (byte) CODER.get(value) == 0;
+    }
+
+    private static byte[] latin1(String value) {
+        return isCompactLatin1(value) ? (byte[]) VALUE.get(value) : null;
     }
 
     /** UTF-8 byte length. An unpaired surrogate counts three bytes. */
