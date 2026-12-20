@@ -514,3 +514,45 @@ and 32 registered network tests across TCP, UDP, addresses, HTTP and
 URLs. The dynamic String example also passed with compact strings
 disabled. The paired throughput measurements precede the class-loader
 fix. Both benchmark modes passed a local smoke run after that fix.
+
+## December 19 — JVM mutex warmup and CPU placement
+
+Pass `extended` to the contended_counter jar and native Go reference
+to run 40 atomic rounds followed by 40 mutex rounds. Each round has
+eight tasks doing 250,000 updates apiece. Both defaults passed with
+40,000,000 total updates. All 34 extended launches checked 160,000,000.
+
+On asusrog, use the bounded runner with taskset, GraalVM 25.0.4
+(`-Xmx384m -XX:ActiveProcessorCount=N`) and Go 1.27.3 (`GOMAXPROCS=N`).
+Alternate launch order within each series. Values are milliseconds per
+mutex round, median of per-launch medians for zero-based rounds 20–39,
+with the range across launches. Compilation of Able and process startup
+are outside these timers.
+
+| Logical CPUs | N | Pairs | JVM | Native Go |
+| --- | ---: | ---: | ---: | ---: |
+| 12–15 | 2 | 7 | 30.06 (26.25–31.45) | 19.65 (18.85–20.04) |
+| 12–15 | 4 | 5 | 29.84 (28.88–31.59) | 24.69 (20.44–24.95) |
+| 12,14 | 2 | 5 | 14.70 (12.52–20.26) | 19.75 (19.39–20.32) |
+
+Four separate compilation traces on CPUs 12–15 with N=2 showed a
+null-check deoptimization in the first optimized loop during round 1
+or 2. Graal installed the optimized method entry in round 3 or 4. The
+following round took 19–30 ms. In the seven uninstrumented launches,
+even rounds 5–9 gave a wide 23.48–45.85 ms range of medians.
+
+CPUs 12 and 14 select one hardware thread per physical core. In three
+diagnostic launches there, the fastest late round per launch consumed
+about one worker CPU-second per elapsed second. The slowest consumed
+1.94–1.99. With both siblings available on both cores (12–15), even
+the fastest rounds used about two. Reduced overlap could explain the
+faster times. Measure lock handoffs and parking before tuning scheduling.
+
+In a separate four-launch comparison on 12–15 with N=2, the current
+lock took 28.48 ms. Unconditional compare-and-set took 43.87 ms, an
+extra interrupt-aware acquisition attempt took 29.17 ms and combining
+them took 63.85 ms. Retain the current lock.
+
+One baseline JVM launch on siblings 12,13 exited with SIGSEGV. No JVM
+error report was available. Ten further sibling-pair launches passed.
+The cause remains unknown.

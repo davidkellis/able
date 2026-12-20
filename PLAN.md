@@ -60,11 +60,12 @@ optimization as the priorities. Work on the shared frontend as needed for
 the JVM. Other backends and interpreter parity are out of scope.
 See the [December integration record](v12/design/2026-12-graal-integration.md)
 for the JVM verification scope and compiler measurements.
-Pair graal-tcp with able-stdlib 837ee7c. Before promotion, run the
+Pair graal-mutex with able-stdlib 837ee7c. Before promotion, run the
 complete JVM unit, executable fixture and canonical stdlib suites on this
 pair. Keep pidigits in launch comparisons and measure warmed application
 performance separately against native Go.
-Next, investigate the two timing modes in the JVM mutex benchmark.
+Profile mutex handoffs and carrier parking under matched CPU affinity.
+Capture a JVM error log if the sibling-core crash recurs.
 Keep both allocating and reusable TCP echo modes in the comparison.
 Profile carrier scheduling with matched thread counts before changing
 scheduler defaults. Reuse reduced GC but left a throughput gap.
