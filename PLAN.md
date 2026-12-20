@@ -58,18 +58,15 @@ Architecture and acceptance criteria:
 2026-12-18 — The maintainer reaffirmed full JVM implementation and
 optimization as the priorities. Work on the shared frontend as needed for
 the JVM. Other backends and interpreter parity are out of scope.
-Use able-stdlib 6e5bb57 with the kernel iteration protocol. See the
-[December integration record](v12/design/2026-12-graal-integration.md).
-The mq7 JVM suites passed with able-stdlib 6e5bb57. See the integration
-record for the scope and follow-up compiler measurements.
-The graal-interface-lookup branch reduces repeated interface selection.
-Run the full JVM unit inventory on that branch before promotion. Its 281
-focused tests, full fixture sweep and stdlib suites passed. Keep sudoku
-in the next application comparison (mq7/mq6 ratios 1.047 and 1.009).
-Pair graal-hash-cursors with able-stdlib 4f98386. Profile the remaining
-per-entry allocations through the shared iterator path and compare against
-native Go on asusrog. See the December integration record for the provisional
-cursor API, test scope and benchmark setup.
+See the [December integration record](v12/design/2026-12-graal-integration.md)
+for the JVM verification scope and compiler measurements.
+Pair graal-iterator-performance with able-stdlib 4f98386. Before promotion,
+run the remaining executable fixtures and canonical stdlib suites on this
+pair. Keep pidigits in launch comparisons and measure warmed application
+performance separately against native Go.
+Next, investigate allocation in JVM String.trim, including the cost of
+copying the result. The simpler whitespace scan did not help. Preserve
+Unicode whitespace semantics and the shared nominal lowering rules.
 
 The December 4 correctness work aligns Graal with §4.6.2 and fixes typed
 dynamic declarations, nested union array literals, and bytecode overflow

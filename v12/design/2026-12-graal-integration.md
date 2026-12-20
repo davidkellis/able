@@ -285,3 +285,120 @@ loop took 58.94 ms. Medians across rounds 5–9 were 13.73 ms for entries,
 11.64 ms for keys, 2.10 ms for `each` and 11.59 ms for set members.
 These are in-process timings from one launch, excluding compilation
 and startup. Run paired trials on asusrog for performance acceptance.
+
+## December 19 — Smaller JVM methods and iterator inlining
+
+At cbb0d4fd each generated function initialized 47 scratch slots, even
+when the body needed none. A local GraalVM inlining trace for
+`hash_map_iter` showed the forwarding iterator call inlined but the
+underlying entry and key methods left as calls. With 145cb8a5 those
+methods shrank from 292 to 189 and 229 to 126 bytecodes respectively.
+Graal inlined both into the loop. The compiler uses the same rule for
+all Able functions. It has no dependency on the iterator's name or type.
+
+Track accesses while emitting the body. Prepend zero or null stores for
+used temporaries before resolving labels. This preserves typed scratch
+slots at joins even when a single branch uses them. Unused slots become
+Top in stack maps. Move code offsets together and preserve switch
+alignment. The regression tests cover wide locals, switch and branch
+targets, source positions and a user-defined iterator with early close.
+
+### Warm iteration
+
+On asusrog with able-stdlib 4f98386, rotate the baseline, candidate and
+native Go order over nine launches each on CPUs 12–15. Use GraalVM CE
+25.0.4 with a 384 MiB heap and two active processors, and Go 1.27.3
+with GOMAXPROCS=2. All 27 checksums were 74999925000000. Each cell is
+the median of nine per-process medians for rounds 5–9, in milliseconds
+per million elements. The timers exclude compilation, JVM startup and
+construction of the collections.
+
+| Loop | cbb0d4fd | 145cb8a5 | Native Go | JVM / Go |
+| --- | ---: | ---: | ---: | ---: |
+| Map entries | 11.036 | 8.062 | 8.352 | 0.965 |
+| Map keys | 9.945 | 6.441 | 8.294 | 0.777 |
+| Map each | 1.444 | 1.458 | 9.020 | 0.162 |
+| Set members | 9.700 | 6.322 | 8.293 | 0.762 |
+
+The median first entry loop took 42.222 ms before and 42.475 ms after,
+versus 8.325 ms for Go. The improvement came after warmup. In a separate
+pair of diagnostic runs, young GC pauses fell from 24 to 10. Flight
+Recorder still sampled entry objects and boxed integers. The warmed
+ratios meet the 1.02 target for these four loops only.
+
+### Application wall times
+
+The same versions ran on asusrog on CPUs 12–15 with GraalVM CE 25.0.4,
+a 1200 MiB heap and four active processors. Build each jar ahead of
+time, discard one pair, then alternate launch order for nine fresh JVM
+pairs. Every stdout matched. These medians include JVM launch and warmup.
+Intervals resample whole pairs 10,000 times and report the middle 95%
+of ratios of medians.
+
+| Program | Before (s) | After (s) | Ratio | Interval |
+| --- | ---: | ---: | ---: | ---: |
+| fib 43 | 1.211 | 1.170 | 0.966 | 0.921–1.001 |
+| word_frequency corpus-16000000.txt | 2.139 | 2.147 | 1.004 | 0.984–1.028 |
+| k_nucleotide 5000000 | 1.803 | 1.816 | 1.007 | 0.987–1.027 |
+| nbody 25000000 | 2.191 | 2.172 | 0.991 | 0.954–1.054 |
+| pidigits 10000 | 0.928 | 0.954 | 1.028 | 0.976–1.045 |
+| sudoku 1 | 8.574 | 7.000 | 0.816 | 0.751–0.831 |
+| binarytrees 21 | 12.471 | 11.881 | 0.953 | 0.906–1.012 |
+
+A repeat with 21 measured pairs reversed the initial order. Sudoku fell
+from 8.993 to 6.782 s, ratio 0.754 [0.722, 0.808]. Pidigits rose from
+0.958 to 0.994 s, ratio 1.038 [0.963, 1.054]. Both runs suggest a possible
+pidigits slowdown, with intervals that include no change.
+
+For a separate check, invoke `able.prog.Program.main` nine times per
+JVM with the same 10,000-digit argument. All 162 outputs matched over
+nine alternating pairs. The first call took 0.909 s before and 0.902 s
+after. The per-process medians of calls 5–9 gave 0.736 and 0.723 s,
+ratio 0.983 [0.960, 1.023]. The process-level slowdown did not reproduce
+in warmed execution. Keep the launch measurement under observation.
+
+### Compiler work on iteration_more
+
+The initial CPU profiles of the JVM compiler before and after scratch
+pruning were nearly equal (15.46 and 15.45 sampled seconds). After
+pruning, 1.25 s went to walking the same module for re-exported method
+assignments. At 21b171ce the compiler builds a lazy index of writes on
+the defining global scope after names have distinct binding IDs. It
+still checks candidate identity and visibility on every lookup. A write
+inside a function still prevents treating the alias as the original
+method, as checked against both compiler versions.
+
+On asusrog, run the isolated canonical `core/iteration_more.test.able`
+with `ABLE_GO_CPU_PROFILE`, alternating the order of 145cb8a5 and
+21b171ce over five pairs on CPUs 12–15. Median sampled compiler CPU fell
+from 15.73 to 14.27 s (9.3%). The 16 registered cases gave identical
+output on every run. The seven application jars and the iteration
+microbenchmark jar were byte-identical across this compiler change.
+
+### Verification and next measurement
+
+All 1,846 JVM unit tests passed in 32 batches across two hosts. The
+passing names exactly matched the inventory excluding the two opt-in
+suites. The focused runs covered 50 executable fixtures, 54 registered
+stdlib cases and both standalone hash smoke programs. The complete
+fixture and stdlib sweeps from the interface lookup work predate the
+cursor and scratch changes.
+
+One runtime module path test cleared the stdlib override and bootstrapped
+an older release in the shared test home. This caused 38 failures in
+the same batch and broke later stdlib checks. Commit 78733f41 gives the
+test its own home and supplies the resolver fixture after compilation.
+The entire affected batch and the stdlib checks passed on rerun. Some
+unit tests build ablegraal even with ABLEGRAAL set. Stage the Go module
+and parser sources alongside the fixtures when distributing batches.
+
+On asusrog, the matched text/string_ops trim benchmark on 200,000 lines
+estimated 1.907 ms per JVM pass and 0.910 ms for native Go. Take the
+difference between 200 and 40 iterations divided by 160, then the median
+of nine trials. All totals matched. This is a process-time estimate.
+A separate in-process trial compared the existing scan with charAt and
+single UTF-16 code unit steps. In nine alternating pairs, using the last
+five of ten rounds of 60 passes, median times were 1.737 and 1.888 ms.
+Discarded the trial. Flight Recorder sampled byte arrays under string_trim.
+Measure the substring copy separately from scanning before changing the
+canonical stdlib.
