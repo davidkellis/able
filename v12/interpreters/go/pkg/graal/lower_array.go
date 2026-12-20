@@ -748,6 +748,9 @@ func (g *gen) emitIndex(expr *ast.IndexExpression) (valType, error) {
 }
 
 func (g *gen) emitArrayCall(mem *ast.MemberAccessExpression, call *ast.FunctionCall, asValue bool) (valType, error) {
+	if typ, handled, err := g.emitTrimmedAffix(mem, call); handled {
+		return typ, err
+	}
 	if typ, handled, err := g.emitPrivateArrayAppend(call); handled || err != nil {
 		return typ, err
 	}
