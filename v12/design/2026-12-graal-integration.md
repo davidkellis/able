@@ -452,3 +452,65 @@ custom methods and receiver/argument order. With able-stdlib 4f98386,
 both compilers produced identical string_ops jars when given the same
 checkout path. Comparing jars built from different paths also compares
 source location metadata.
+
+## December 19 — JVM TCP buffers and dynamic host strings
+
+Pair 518fe70d with able-stdlib 837ee7c. TcpStream.read_into borrows a
+nonempty Array u8 and returns the byte count, with zero indicating EOF.
+Only the first count slots change. TcpStream.write_range writes a checked
+half-open interval. Supply an array whose length equals capacity for
+direct JVM borrowing under §16.2. The normal Java extern bridge handles
+spare capacity and write-back. The existing read and write methods retain
+their behavior. No scheduler changes or native socket access are needed.
+
+The first three-launch asusrog comparison measured 1,234 MiB/s with
+ordinary reads and 1,863 for Go. A separate Java probe used a platform
+thread for the reader and varied the server and writer. With reused
+buffers, platform workers gave 1,565 MiB/s and virtual workers 1,808.
+Copying each returned chunk on the virtual version gave 1,390. This
+isolated the cost of ownership in the probe. The Able entry point itself
+runs on a virtual thread. Socket channels and direct buffer pooling did
+not close the gap. Speculative full-size allocation can waste space on
+short reads, so the existing allocating path still uses pooled scratch.
+
+### Matched loopback measurement
+
+Build v12/benchmarks/net/tcp_echo/main.able once. Run that jar with no
+arguments and with `reuse`, rotating both with the adjacent native Go
+program over nine launches per mode. Each connection echoes 256 MiB with
+64 KiB writes. Each launch discards three rounds and reports the median
+of seven timed rounds including connection setup and teardown. Every
+round checks the total byte count. Timers exclude compilation and launch.
+Use CPUs 12–15 on asusrog, GraalVM CE 25.0.4 with a 384 MiB heap, and
+Go 1.27.3. Match ActiveProcessorCount and GOMAXPROCS. The following are
+medians of process medians in MiB/s, higher is better.
+
+| Processors | Fresh arrays | Reuse | Go | Reuse wins over fresh |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 1,203 | 1,315 | 1,845 | 8/9 |
+| 4 | 1,339 | 1,533 | 1,819 | 9/9 |
+
+The throughput improvement requires adopting the new methods. A separate
+two-processor Flight Recorder run counted 84 young GC pauses with fresh
+arrays and 2 with reuse. Reuse still took 1.40× and 1.19× native Go time
+respectively. In a four-launch diagnostic at two active processors,
+raising virtual scheduler parallelism from two to three moved reuse from
+1,259 to 1,441 MiB/s but ordinary reads went from 1,267 to 1,213. Keep
+the scheduler unchanged while investigating the remaining cost.
+
+### Dynamic compilation
+
+A dynamic TCP smoke program exposed an IllegalAccessError on Java String
+returns. The dynamic loader defines HostSupport and shares StringStorage
+with its parent. Java treats their packages as distinct at runtime.
+Commit 21218456 exposes a public boolean compact-string check while
+keeping the backing storage private. Both the network example and a
+smaller materialized trim example failed before the change and passed
+afterwards. A chained predicate can skip the String return boundary,
+so the regression test returns the actual trimmed values.
+
+The corrected build passed 20 focused JVM tests, 12 executable fixtures
+and 32 registered network tests across TCP, UDP, addresses, HTTP and
+URLs. The dynamic String example also passed with compact strings
+disabled. The paired throughput measurements precede the class-loader
+fix. Both benchmark modes passed a local smoke run after that fix.
