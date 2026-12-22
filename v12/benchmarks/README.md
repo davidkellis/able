@@ -49,3 +49,14 @@ tests use.
 
 `suite.json` lists the benchmarks. Programs that do not compile on Graal yet
 are left out until they do (see PLAN.md).
+
+## Warmed performance
+
+`run.py --warm 9` measures the ratio the completion gate judges: the program's
+main runs repeatedly inside one JVM (`WarmDriver.java` calls the same entry
+point as the launcher), the first `--warm-discard` runs (default 5) are
+recorded as warm-up, and the others are compared with whole runs of the Go
+program. Output is checked for every run. It needs `JAVA_HOME` set to the
+GraalVM that `able build` uses. A Go run includes growing its heap from
+nothing, which a warmed JVM run does not, so read allocation-heavy rows with
+the whole-process table beside them.

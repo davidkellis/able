@@ -12,6 +12,12 @@ CPU time (user + system of the process tree) is reported beside it: on a
 shared host it moves far less with other load, but it also counts JVM JIT and
 GC threads and every thread of a concurrent program.
 Startup alone is reported separately (an empty program).
+
+--warm N measures warmed performance instead, the ratio the completion gate
+judges: the Able program's main runs --warm-discard + N times inside one JVM
+(WarmDriver.java), the first --warm-discard runs are recorded but not judged,
+and the rest are compared with N whole runs of the Go program, which has no
+warm-up. Every run's output is still checked.
 """
 
 import argparse
@@ -197,6 +203,52 @@ def measure(bench, go_bin, able_bin, args):
             "go_cpu_runs": cpu["go"], "able_cpu_runs": cpu["able"]}
 
 
+def jvm(name):
+    home = os.environ.get("JAVA_HOME")
+    return os.path.join(home, "bin", name) if home else name
+
+
+def warm_driver(work):
+    """Compiles WarmDriver.java into <work>/warm; returns that directory."""
+    out = os.path.join(work, "warm")
+    subprocess.run([jvm("javac"), "-d", out, os.path.join(V12, "benchmarks", "WarmDriver.java")], check=True)
+    return out
+
+
+def measure_warm(bench, go_bin, able_bin, args):
+    cwd = os.path.join(V12, bench.get("cwd", os.path.dirname(bench["able"])))
+    generated = prepare_input(bench, args)
+    argv = [generated if a == "{input}" else a for a in bench.get("args", [])]
+    total = args.warm_discard + args.warm
+    # The jar's manifest grants these to `java -jar`; a class path run does not read it.
+    java = [jvm("java"), "--enable-native-access=ALL-UNNAMED", "--add-opens=java.base/java.lang=ALL-UNNAMED",
+            "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+            "-cp", able_bin + ".jar" + os.pathsep + args.warm_dir, "WarmDriver", str(total)]
+    go_times = []
+    expected = None
+    for _ in range(args.warm + 1):
+        elapsed, proc = run([go_bin] + argv, cwd, args.timeout)
+        if proc.returncode != 0:
+            return {"status": "ERROR", "detail": f"exit go={proc.returncode}"}
+        expected = proc.stdout
+        go_times.append(elapsed)
+    load = os.getloadavg()[0]
+    _, proc = run(java + argv, cwd, args.timeout * total)
+    report = [line for line in proc.stderr.decode(errors="replace").splitlines() if line.startswith("able-warm ")]
+    if proc.returncode != 0 or not report:
+        return {"status": "ERROR", "detail": f"exit able={proc.returncode}: " + proc.stderr.decode(errors="replace")[-300:]}
+    if proc.stdout != expected * total:
+        return {"status": "MISMATCH", "detail": "a repeated run printed something else than the Go program"}
+    able = [int(t) / 1e9 for t in report[-1].split()[1:]]
+    go_times, judged = go_times[1:], able[args.warm_discard:]
+    go_med, able_med = statistics.median(go_times), statistics.median(judged)
+    noise = max(spread(go_times), spread(judged))
+    ratio = able_med / go_med
+    status = "NOISY" if noise > args.max_noise else "PASS" if ratio <= args.target else "MISS"
+    return {"status": status, "ratio": ratio, "go_s": go_med, "able_s": able_med, "noise": noise, "load_max": load,
+            "go_runs": go_times, "able_runs": judged, "warmup_runs": able[:args.warm_discard]}
+
+
 def bundle_flag(args):
     return ["--bundle-runtime"] if args.bundle else []
 
@@ -234,6 +286,9 @@ def main():
                         help="build Able programs with --bundle-runtime, so --work runs on a host without Java")
     parser.add_argument("--no-build", action="store_true",
                         help="use the programs and inputs already in --work (made elsewhere with --bundle)")
+    parser.add_argument("--warm", type=int, default=0, metavar="N",
+                        help="judge N runs inside one warmed JVM instead of whole processes")
+    parser.add_argument("--warm-discard", type=int, default=5, help="warm-up runs before the judged ones")
     args = parser.parse_args()
 
     with open(os.path.join(V12, "benchmarks", "suite.json")) as f:
@@ -246,6 +301,8 @@ def main():
     if args.check_only:
         args.runs, args.warmup = 0, 0
         startup(args.able, args.work, args)  # build the startup probe too, for a later --no-build run
+    elif args.warm:
+        args.warm_dir = warm_driver(args.work)
     else:
         results["startup_s"] = startup(args.able, args.work, args)
         log(f"startup (empty program): {results['startup_s'] * 1000:.0f} ms")
@@ -257,7 +314,7 @@ def main():
         if err:
             results["benchmarks"][name] = {"status": "BUILD", "detail": err}
         else:
-            results["benchmarks"][name] = measure(bench, go_bin, able_bin, args)
+            results["benchmarks"][name] = (measure_warm if args.warm else measure)(bench, go_bin, able_bin, args)
         with open(out, "w") as f:  # after each benchmark, so a killed run keeps what it measured
             json.dump(results, f, indent=2)
     print(f"{'benchmark':26} {'status':9} {'able/go':>8} {'go s':>8} {'able s':>8} {'noise':>6} {'load':>5}"
