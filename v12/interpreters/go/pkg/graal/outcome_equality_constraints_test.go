@@ -35,7 +35,7 @@ func TestKernelResidentReferenceSurvivesLaterTypeNames(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !referencesKernelResidentInterface(module) {
+	if !referencesKernelScope(module) {
 		t.Fatal("PartialEq reference was lost")
 	}
 }

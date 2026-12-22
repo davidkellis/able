@@ -56,6 +56,9 @@ func (g *gen) loadedMemberType(obj valType, expr *ast.MemberAccessExpression) (v
 	if obj.kind == kindString {
 		return g.stringFieldType(expr)
 	}
+	if structForm, ok := rangeStructType(obj); ok {
+		obj = structForm
+	}
 	if obj.kind != kindStruct {
 		return valType{}, g.fail(expr, "field access requires a struct")
 	}
@@ -94,6 +97,11 @@ func (g *gen) emitLoadedMember(expr *ast.MemberAccessExpression, obj valType) (v
 	}
 	if obj.kind == kindString {
 		return g.emitStringField(expr)
+	}
+	if _, ok := rangeStructType(obj); ok {
+		if obj, err = g.emitRangeStruct(obj, expr); err != nil {
+			return valType{}, err
+		}
 	}
 	if obj.kind != kindStruct {
 		return valType{}, g.fail(expr, "field access requires a struct")

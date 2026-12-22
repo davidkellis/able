@@ -722,6 +722,11 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			Message: fmt.Sprintf("typechecker: iterator has no member '%s'", memberName),
 			Node:    expr,
 		})
+	case RangeType:
+		if fieldType, ok := kernelRangeField(ty, memberName); ok {
+			c.infer.set(expr, fieldType)
+			return diags, fieldType
+		}
 	case FutureType:
 		if positionalAccess {
 			diags = append(diags, Diagnostic{

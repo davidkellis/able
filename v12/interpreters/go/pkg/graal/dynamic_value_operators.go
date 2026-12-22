@@ -259,7 +259,7 @@ func (g *gen) dynamicArithmeticLeaf(pool *constPool, name, desc string, expr *as
 				} else {
 					operation.Right = operand
 				}
-				if actuals[1-i].integer() {
+				if actuals[1-i].integer() && !countOperator(expr.Operator) {
 					actuals[i] = actuals[1-i]
 					valid = valid && integerFits(integerLiteralValue(operand), actuals[i])
 				}
@@ -276,6 +276,8 @@ func (g *gen) dynamicArithmeticLeaf(pool *constPool, name, desc string, expr *as
 		switch expr.Operator {
 		case "//", "%", "/%", ".&", ".|", ".^", ".<<", ".>>":
 			valid = valid && actuals[0].integer() && actuals[1].integer()
+		case "^":
+			valid = valid && (actuals[0].floating() || actuals[1].integer())
 		}
 		promotion := numericPromotion(actuals[0], actuals[1], expr.Operator)
 		valid = valid && (!promotion.integer() || promotion.bits() <= 128)

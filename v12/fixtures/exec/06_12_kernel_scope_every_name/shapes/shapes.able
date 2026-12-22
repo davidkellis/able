@@ -1,0 +1,7 @@
+## Kernel names reach every package, and a wildcard import of this one does not
+## carry them along.
+struct Shape { sides: i32 }
+struct Span { width: i32 }
+
+fn order(a: Shape, b: Shape) -> Ordering { a.sides.cmp(b.sides) }
+fn bag() -> HashMap String i32 { HashMap.new() }

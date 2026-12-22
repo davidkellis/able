@@ -176,6 +176,9 @@ func prepareModuleGlobals(file string, module *ast.Module, units map[string]*pkg
 			}
 		}
 	}
+	if file != kernelPackage {
+		bindKernelBridges(scope, module, units)
+	}
 	if err := seedDynamicGlobals(file, module, scope); err != nil {
 		return err
 	}

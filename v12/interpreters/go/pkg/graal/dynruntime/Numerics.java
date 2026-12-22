@@ -35,6 +35,8 @@ public final class Numerics {
         }
     }
 
+    public static String shiftErrorMessage(long shift) { return "shift " + shift + " out of range"; }
+
     /** OverflowError.operation for a host overflow caught by rescue. */
     public static String overflowOperation(ArithmeticException error) {
         return "ratio overflow".equals(error.getMessage()) ? "ratio overflow" : "integer overflow";

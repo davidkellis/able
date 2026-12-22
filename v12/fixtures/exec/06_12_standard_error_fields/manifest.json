@@ -1,0 +1,24 @@
+{
+  "description": "the standard errors have their kernel fields and one identity in every package",
+  "expect": {
+    "stdout": [
+      "division",
+      "division",
+      "division",
+      "division",
+      "3",
+      "overflow integer overflow",
+      "shift 40",
+      "overflow mine",
+      "shift 3 out of range",
+      "shift 40 out of range",
+      "sum",
+      "division",
+      "division",
+      "shift 50",
+      "integer overflow",
+      "dyn"
+    ],
+    "exit": 0
+  }
+}

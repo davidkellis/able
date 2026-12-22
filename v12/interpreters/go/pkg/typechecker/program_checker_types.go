@@ -176,6 +176,9 @@ type packageExports struct {
 	interfaces     map[string]InterfaceType
 	functions      map[string]FunctionType
 	typeNamespaces map[string]bool
+	// declared lists the public names the package declares itself; methods
+	// are also symbols but are reached through their receiver.
+	declared []string
 }
 
 type aliasDeclInfo struct {

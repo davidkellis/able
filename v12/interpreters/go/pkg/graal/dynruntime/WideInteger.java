@@ -23,6 +23,11 @@ public final class WideInteger {
         int high = unsigned ? Long.compareUnsigned(a.high, b.high) : Long.compare(a.high, b.high);
         return high != 0 ? high : Long.compareUnsigned(a.low, b.low);
     }
+    /** Mathematical order of operands whose signedness differs, such as i128 against u128. */
+    public static int compareMixed(WideInteger a, WideInteger b, boolean leftUnsigned) {
+        if (leftUnsigned ? b.high < 0 : a.high < 0) return leftUnsigned ? 1 : -1;
+        return compare(a, b, true);
+    }
     private static ArithmeticException overflow() { return new ArithmeticException("integer overflow"); }
 
     public static WideInteger add(WideInteger a, WideInteger b, boolean unsigned) {
@@ -123,22 +128,31 @@ public final class WideInteger {
         // Left shift discards the bits shifted out of the 128-bit width.
         return shiftLeftBits(value, (int) count);
     }
-    public static WideInteger pow(WideInteger base, WideInteger exponent, boolean unsigned) {
-        if (!unsigned && exponent.high < 0) throw new KernelFailure("NegativeExponentError", "negative exponent");
-        if (zero(exponent)) return ONE;
+    /** A `^` exponent as a non-negative long. Beyond 2^63 only parity matters: every base but 0, 1 and -1 overflows. */
+    public static long exponent(long value) { return value >= 0 ? value : Long.MAX_VALUE - 1 | value & 1; }
+    public static long exponent(WideInteger value, boolean unsigned) {
+        if (!unsigned && value.high < 0) return -1;
+        return value.high == 0 ? exponent(value.low) : Long.MAX_VALUE - 1 | value.low & 1;
+    }
+    public static long powUnsigned(long base, long exponent) {
+        WideInteger result = pow(new WideInteger(0, base), exponent, true);
+        if (result.high != 0) throw overflow();
+        return result.low;
+    }
+    public static WideInteger pow(WideInteger base, long exponent, boolean unsigned) {
+        if (exponent < 0) throw new KernelFailure("NegativeExponentError", "negative exponent");
+        if (exponent == 0) return ONE;
         if (zero(base)) return ZERO;
         if (base.high == 0 && base.low == 1) return ONE;
-        if (!unsigned && base.high == -1 && base.low == -1) return (exponent.low & 1) == 0 ? ONE : base;
+        if (!unsigned && base.high == -1 && base.low == -1) return (exponent & 1) == 0 ? ONE : base;
         long high = 0, low = 1, baseHigh = base.high, baseLow = base.low;
-        long exponentHigh = exponent.high, exponentLow = exponent.low;
-        while ((exponentHigh | exponentLow) != 0) {
-            if ((exponentLow & 1) != 0) {
+        while (exponent != 0) {
+            if ((exponent & 1) != 0) {
                 high = multiplyHigh(high,low,baseHigh,baseLow,unsigned);
                 low *= baseLow;
             }
-            exponentLow = (exponentLow >>> 1) | (exponentHigh << 63);
-            exponentHigh >>>= 1;
-            if ((exponentHigh | exponentLow) != 0) {
+            exponent >>>= 1;
+            if (exponent != 0) {
                 baseHigh = multiplyHigh(baseHigh,baseLow,baseHigh,baseLow,unsigned);
                 baseLow *= baseLow;
             }

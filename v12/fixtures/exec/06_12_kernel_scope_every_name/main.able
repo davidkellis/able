@@ -1,0 +1,62 @@
+package main
+
+## Semantics (spec 6.12.0): every public name of able.kernel is in scope
+## without an import; declarations and imports of the same name shadow it.
+import exec_06_12_kernel_scope_every_name.shapes.*
+
+struct Greater { by: i32 }
+type HashMapHandle = String
+
+fn ratio_from_float(x: i32) -> i32 { x + 1 }
+
+fn count_keys<K, V>(m: HashMap K V) -> i32 { m.raw_size() }
+
+struct S { n: i32 }
+impl PartialEq S for S { fn eq(self: Self, o: S) -> bool { self.n == o.n } }
+impl PartialOrd S for S {
+  fn partial_cmp(self: Self, o: S) -> Ordering { if self.n < o.n { Less } else { Equal } }
+}
+
+fn main() -> void {
+  a: Array i32 := Array.new()
+  a.push(1)
+  print(a.size())
+  m: HashMap String i32 := HashMap.new()
+  m.raw_set("a", 1)
+  print(count_keys(m))
+  c: Channel i32 := Channel.new(1)
+  c.send(5)
+  print(c.receive())
+  lock := Mutex.new()
+  lock.lock()
+  lock.unlock()
+  r := Ratio { num: 1, den: 2 }
+  print(`${r.num}/${r.den}`)
+  h: ArrayHandle := 1
+  print(h)
+  print(1.cmp(2) == Less)
+  2.cmp(2) match { case Less => print("less"), case Equal => print("equal"), case _ => print("greater") }
+  print(S { n: 1 } < S { n: 2 })
+  print(__able_f64_sqrt(9.0))
+  w := AwaitWaker { wake: fn() -> void { print("woken") } }
+  w.wake()
+
+  print(Greater { by: 4 }.by)
+  handle: HashMapHandle := "own alias"
+  print(handle)
+  print(ratio_from_float(1))
+  print(Span { width: 9 }.width)
+  order(Shape { sides: 3 }, Shape { sides: 4 }) match { case Less => print("fewer"), case _ => print("more") }
+  print(bag().raw_size())
+  Equal := "local"
+  print(Equal)
+
+  p := dyn.def_package("scopedyn")!!
+  p.def("fn order(a: i32, b: i32) -> String { a.cmp(b) match { case Less => \"dyn less\", case Equal => \"dyn equal\", case Greater => \"dyn greater\" } }
+fn half() -> String { r := Ratio { num: 1, den: 2 }; `${r.num}/${r.den}` }
+fn fresh() -> i32 { m: HashMap String i32 := HashMap.new(); m.raw_set(\"k\", 2); m.raw_size() }")!!
+  dynimport scopedyn.{order::dyn_order, half, fresh}
+  print(dyn_order(2, 1))
+  print(half())
+  print(fresh())
+}

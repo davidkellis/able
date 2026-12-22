@@ -116,7 +116,7 @@ func (g *gen) kernelErrorFactory(numeric bool) (string, error) {
 	var selected map[string]*structLayout
 	if numeric {
 		for _, name := range []string{"DivisionByZeroError", "ShiftOutOfRangeError", "NegativeExponentError"} {
-			layout := g.structs[name]
+			layout := g.languageErrorLayout(name)
 			if layout == nil {
 				return "", fmt.Errorf("missing runtime error %s", name)
 			}

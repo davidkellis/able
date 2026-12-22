@@ -1,0 +1,33 @@
+{
+  "description": "exponents of any integer type keep the base's type; integers of any widths compare by value",
+  "expect": {
+    "stdout": [
+      "8",
+      "u8",
+      "i32",
+      "i64",
+      "f32",
+      "2.25",
+      "0.5",
+      "u8: integer overflow",
+      "u64: 9223372036854775808",
+      "u64 overflow: integer overflow",
+      "one: 1",
+      "minus one: -1",
+      "two: integer overflow",
+      "i128: 2503155504993241601315571986085849",
+      "wide exponent: 81",
+      "true",
+      "false",
+      "false",
+      "true",
+      "true",
+      "true",
+      "8",
+      "u8",
+      "true",
+      "true"
+    ],
+    "exit": 0
+  }
+}

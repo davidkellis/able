@@ -29,6 +29,10 @@ func (g *gen) numericUnionDispatchType(expr *ast.BinaryExpression, left, right v
 				if !a.integer() || !b.integer() {
 					return valType{}, true, g.fail(expr, "operator %s requires integer alternatives", expr.Operator)
 				}
+			case "^":
+				if a.integer() && !b.integer() {
+					return valType{}, true, g.fail(expr, "an integer base requires an integer exponent")
+				}
 			}
 			typ := numericPromotion(a, b, expr.Operator)
 			if typ.integer() && typ.bits() > 128 {

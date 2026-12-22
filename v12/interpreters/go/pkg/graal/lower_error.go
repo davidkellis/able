@@ -20,15 +20,15 @@ type ensureState struct {
 	thrown binding
 }
 
-func addBuiltinErrors(structs map[string]*structLayout, order []*structLayout) []*structLayout {
-	builtins := []*structLayout{
+func builtinErrorLayouts() []*structLayout {
+	return []*structLayout{
 		{name: "$MessageError", className: "able/prog/MessageError", implementsError: true, fields: []structField{{name: "message", typ: stringType()}}},
 		{name: "FutureError", className: futureErrorClass, implementsError: true, fields: []structField{{name: "details", typ: stringType()}}},
 		{name: "DivisionByZeroError", className: "able/prog/DivisionByZeroError", implementsError: true},
 		{name: "MatchError", className: matchErrorClass, implementsError: true, fields: []structField{{name: "message", typ: stringType()}}},
 		{name: "PatternMismatchError", className: "able/prog/PatternMismatchError", implementsError: true},
-		{name: "ShiftOutOfRangeError", className: "able/prog/ShiftOutOfRangeError", implementsError: true},
-		{name: "OverflowError", className: "able/prog/OverflowError", implementsError: true},
+		{name: "ShiftOutOfRangeError", className: "able/prog/ShiftOutOfRangeError", implementsError: true, fields: []structField{{name: "shift", typ: integerType(32, false)}}},
+		{name: "OverflowError", className: "able/prog/OverflowError", implementsError: true, fields: []structField{{name: "operation", typ: stringType()}}},
 		{name: "NegativeExponentError", className: "able/prog/NegativeExponentError", implementsError: true},
 		{name: "UnwrapError", className: "able/prog/UnwrapError", implementsError: true},
 		{name: "DivMod", className: divModClass, fields: []structField{
@@ -43,7 +43,10 @@ func addBuiltinErrors(structs map[string]*structLayout, order []*structLayout) [
 			{name: "message", typ: stringType()},
 		}},
 	}
-	for _, layout := range builtins {
+}
+
+func addBuiltinErrors(structs map[string]*structLayout, order []*structLayout) []*structLayout {
+	for _, layout := range builtinErrorLayouts() {
 		// Mark the layout ambient before it can become the program-wide one:
 		// a package that declares the name (the kernel declares the standard
 		// errors) still registers it, and its formatting must stay the
@@ -143,7 +146,7 @@ func (g *gen) wrapRaised() {
 }
 
 func (g *gen) raiseEmpty(name string) {
-	layout := g.structs[name]
+	layout := g.languageErrorLayout(name)
 	g.a.newObject(layout.className)
 	g.a.dup()
 	g.a.invoke(0xb7, layout.className, "<init>", "()V", true)
@@ -151,31 +154,21 @@ func (g *gen) raiseEmpty(name string) {
 }
 
 // raiseOverflow raises OverflowError with its declared `operation` field
-// filled as the Go runtimes do ("integer overflow").
+// filled in ("integer overflow").
 func (g *gen) raiseOverflow() {
 	layout := g.newArithmeticError("OverflowError")
-	if field, ok := layout.fieldNamed("operation"); ok && field.typ.kind == kindString {
-		g.a.dup()
-		g.a.ldcString("integer overflow")
-		g.a.putfield(layout.className, "operation", field.typ.descriptor())
-	}
+	g.a.dup()
+	g.a.ldcString("integer overflow")
+	g.a.putfield(layout.className, "operation", "Ljava/lang/String;")
 	g.wrapRaised()
 }
 
 // raiseShiftOutOfRange consumes the long shift count on the stack and raises
 // ShiftOutOfRangeError with its declared `shift` field set to that count (0
-// when the count does not fit i32, as in the Go runtimes).
+// when the count does not fit i32).
 func (g *gen) raiseShiftOutOfRange() {
 	g.a.invoke(0xb8, "able/prog/Numerics", "shiftErrorCount", "(J)J", false)
 	layout := g.newArithmeticError("ShiftOutOfRangeError")
-	field, ok := layout.fieldNamed("shift")
-	if !ok || field.typ.kind != kindLong {
-		g.a.dupX2()
-		g.a.popCat1()
-		g.a.popLong()
-		g.wrapRaised()
-		return
-	}
 	g.a.dupX2() // count obj -> obj count obj
 	g.a.dupX2() // -> obj obj count obj
 	g.a.popCat1()
@@ -191,20 +184,11 @@ func (g *gen) raiseShiftOutOfRangeBelow() {
 }
 
 func (g *gen) newArithmeticError(name string) *structLayout {
-	layout := g.structs[name]
+	layout := g.languageErrorLayout(name)
 	g.a.newObject(layout.className)
 	g.a.dup()
 	g.a.invoke(0xb7, layout.className, "<init>", "()V", true)
 	return layout
-}
-
-func (layout *structLayout) fieldNamed(name string) (structField, bool) {
-	for _, field := range layout.fields {
-		if field.name == name {
-			return field, true
-		}
-	}
-	return structField{}, false
 }
 
 func (g *gen) emitCheckedDiv(rem bool) {
@@ -364,14 +348,9 @@ func (g *gen) emitRescue(expr *ast.RescueExpression) (valType, error) {
 	g.a.catchRange(start, arithmetic, arithmetic, "java/lang/ArithmeticException")
 	g.a.invoke(0xb8, "able/prog/Numerics", "overflowOperation", "(Ljava/lang/ArithmeticException;)Ljava/lang/String;", false)
 	overflow := g.newArithmeticError("OverflowError")
-	if field, ok := overflow.fieldNamed("operation"); ok && field.typ.kind == kindString {
-		g.a.dupX1() // operation obj -> obj operation obj
-		g.a.swap()
-		g.a.putfield(overflow.className, "operation", field.typ.descriptor())
-	} else {
-		g.a.swap()
-		g.a.popCat1()
-	}
+	g.a.dupX1() // operation obj -> obj operation obj
+	g.a.swap()
+	g.a.putfield(overflow.className, "operation", "Ljava/lang/String;")
 	g.a.newObject(raisedClass)
 	g.a.dupX1()
 	g.a.swap()

@@ -38,7 +38,7 @@ func (g *gen) emitFloatLiteral(lit *ast.FloatLiteral) (valType, error) {
 }
 
 func numericPromotion(left, right valType, op string) valType {
-	if op == ".<<" || op == ".>>" {
+	if countOperator(op) {
 		return left
 	}
 	if left.kind == kindDouble || right.kind == kindDouble ||
@@ -69,11 +69,15 @@ func (g *gen) emitFloatOperands(expr *ast.BinaryExpression, typ valType) error {
 // it is emitted in that type rather than in an outer expected type. The
 // exponent of `^` is a count and keeps its own type.
 func (g *gen) emitFloatOperand(expr *ast.BinaryExpression, operand ast.Expression, typ valType) (valType, error) {
-	if expr.Operator == "^" || !typechecker.UntypedNumericExpression(operand) {
-		return g.emitExpr(operand)
-	}
 	previous, hinted := g.hint, g.hinted
-	g.hint, g.hinted = typ, true
+	switch {
+	case expr.Operator == "^" && operand == expr.Right:
+		g.hinted = false
+	case expr.Operator == "^" || !typechecker.UntypedNumericExpression(operand):
+		return g.emitExpr(operand)
+	default:
+		g.hint, g.hinted = typ, true
+	}
 	got, err := g.emitExpr(operand)
 	g.hint, g.hinted = previous, hinted
 	return got, err
@@ -81,6 +85,9 @@ func (g *gen) emitFloatOperand(expr *ast.BinaryExpression, operand ast.Expressio
 
 func (g *gen) emitFloatBinary(expr *ast.BinaryExpression, typ valType) (valType, error) {
 	if expr.Operator == "^" {
+		if !typ.floating() {
+			return valType{}, g.fail(expr, "an integer base requires an integer exponent")
+		}
 		if err := g.emitFloatOperands(expr, doubleType()); err != nil {
 			return valType{}, err
 		}

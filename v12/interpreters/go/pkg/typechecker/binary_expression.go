@@ -213,7 +213,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 		}
 		resultType = resType
 	case "^":
-		resType, err := resolveNumericBinaryType(leftType, rightType)
+		resType, err := resolveUnionAwareBinaryType(leftType, rightType, powerResultType)
 		if err != "" {
 			diags = append(diags, Diagnostic{
 				Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, err),
@@ -287,7 +287,8 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 			resultType = boolType
 			break
 		}
-		_, err := resolveNumericBinaryType(leftType, rightType)
+		// Integers of any widths compare by value (spec 6.3.2).
+		_, err := resolveUnionAwareBinaryType(leftType, rightType, comparisonOperandType)
 		if err != "" && !(isUnknownType(leftType) || isUnknownType(rightType)) {
 			if c.supportsComparisonInterface(leftType, rightType) {
 				resultType = boolType
@@ -726,6 +727,31 @@ func max(a, b int) int {
 		return a
 	}
 	return b
+}
+
+func comparisonOperandType(left, right Type) (Type, string) {
+	if isIntegerType(left) && isIntegerType(right) {
+		return IntegerType{Suffix: "i32"}, ""
+	}
+	return resolveNumericBinaryTypeConcrete(left, right)
+}
+
+// powerResultType types `base ^ exponent`: the exponent is a count, so the
+// result has the base's type (spec 6.3.2).
+func powerResultType(left, right Type) (Type, string) {
+	if isUnknownType(left) || isUnknownType(right) || isTypeParameter(left) || isTypeParameter(right) {
+		return UnknownType{}, ""
+	}
+	if !isNumericType(left) || !isNumericType(right) {
+		return UnknownType{}, fmt.Sprintf("requires numeric operands (got %s and %s)", typeName(left), typeName(right))
+	}
+	if suffix, ok := integerSuffixForType(left); ok {
+		if _, ok := integerSuffixForType(right); !ok {
+			return UnknownType{}, fmt.Sprintf("requires an integer exponent for an integer base (got %s and %s)", typeName(left), typeName(right))
+		}
+		return IntegerType{Suffix: suffix}, ""
+	}
+	return left, ""
 }
 
 // shiftResultType types a shift: the count may be any integer type and the

@@ -795,5 +795,9 @@
   {"id": "exec/12_31_await_mixed_arms", "status": "seeded", "spec_sections": ["12.6"], "focus": "await arms of different Awaitable types, futures and user-defined arms"},
   {"id": "exec/12_40_task_nil_and_status", "status": "seeded", "spec_sections": ["12.2", "12.3"], "focus": "nil propagation, status values and value views of Futures"},
   {"id": "exec/12_41_channel_arms_and_cleanup", "status": "seeded", "spec_sections": ["12.5", "12.6"], "focus": "try_recv/try_send await arms and channel use in cancelled tasks"},
-  {"id": "exec/13_63_import_forms", "status": "seeded", "spec_sections": ["9.4", "13.4"], "focus": "types through block imports and package aliases, re-exported method sets, dynimport without alias"}
+  {"id": "exec/13_63_import_forms", "status": "seeded", "spec_sections": ["9.4", "13.4"], "focus": "types through block imports and package aliases, re-exported method sets, dynimport without alias"},
+  {"id": "exec/06_03_power_and_wide_comparison", "status": "seeded", "spec_sections": ["6.3.2", "6.10"], "focus": "result type and overflow of mixed-type ^, comparison of i128 with u128"},
+  {"id": "exec/06_12_standard_error_fields", "status": "seeded", "spec_sections": ["6.12.0", "11.3", "14.1.4"], "focus": "OverflowError.operation, ShiftOutOfRangeError.shift and primitive rem without imports"},
+  {"id": "exec/06_12_kernel_range_struct", "status": "seeded", "spec_sections": ["6.12.0", "8.2.5"], "focus": "Range as parameter, field, result, union member and array element type"},
+  {"id": "exec/06_12_kernel_scope_every_name", "status": "seeded", "spec_sections": ["6.12.0", "13.4"], "focus": "kernel types, markers, aliases and functions without imports, shadowing, and runtime-defined code"}
 ]
