@@ -37,8 +37,8 @@ func argumentDictionariesMatch(got, want valType, structs map[string]*structLayo
 		got.dictionaries = nil
 	}
 	for _, dictionary := range want.dictionaries {
-		if carriesDictionary(got, dictionary) {
-			continue // The value already carries the proof chosen where it was bound.
+		if carriesDictionary(got, dictionary) || namedDictionary(dictionary) {
+			continue // The proof was chosen where the parameter was bound.
 		}
 		selected, err := selectTypeInterfaceImplementation(got, dictionary, structs)
 		if err != nil && len(got.dictionaries) == 0 && got.kind == kindStruct {

@@ -6,7 +6,10 @@ func conflictingTypeEvidence(left, right valType) bool {
 	left, right = withoutCapturedEvidence(left), withoutCapturedEvidence(right)
 	for _, a := range left.dictionaries {
 		for _, b := range right.dictionaries {
-			if a.className == b.className && a != b && !a.isOpaqueProof && !b.isOpaqueProof {
+			// A named implementation is a type parameter's explicit selection
+			// (§10.3.5); it is not part of the value's type.
+			if a.className == b.className && a != b && !a.isOpaqueProof && !b.isOpaqueProof &&
+				!namedDictionary(a) && !namedDictionary(b) {
 				return true
 			}
 		}

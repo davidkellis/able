@@ -77,7 +77,7 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 		g.emitUnit()
 		typ = unitType()
 	}
-	return typ, err
+	return g.callerEvidence(typ), err
 }
 
 func (g *gen) inferType(expr ast.Expression) (valType, error) {
@@ -136,7 +136,7 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 		_, err = g.genericLambdaForShape(typ, g.hint, expr)
 		return g.hint, err
 	}
-	return valueType(typ), err
+	return g.callerEvidence(valueType(typ)), err
 }
 
 func (a *assembler) ifNonNull(label string) {

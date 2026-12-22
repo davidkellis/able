@@ -67,7 +67,7 @@ func (g *gen) isUsingFunction(callee ast.Expression) bool {
 	}
 }
 
-func bindCallDictionaries(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType, selections []callUsingSelection, initial ...map[string]valType) (map[string]valType, error) {
+func bindCallDictionaries(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType, selections []callUsingSelection, designate func(valType) valType, initial ...map[string]valType) (map[string]valType, error) {
 	bound, err := inferCallTypeBindings(tmpl, explicit, argTypes, structs, ifaces, subst, initial...)
 	if err != nil {
 		return nil, err
@@ -86,7 +86,11 @@ func bindCallDictionaries(tmpl *fnSig, explicit []ast.TypeExpression, argTypes [
 		// are selected at the call site and carried into specialization.
 		activeGlobals = callerGlobals
 		classes := append(append([]string(nil), tmpl.constraints[name]...), dependent[name]...)
-		got, err := bindCallUsing(bound[name], classes, structs, ifaces, selections)
+		value := bound[name]
+		if designate != nil && len(classes) != 0 {
+			value = designate(value)
+		}
+		got, err := bindCallUsing(value, classes, structs, ifaces, selections)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", name, err)
 		}

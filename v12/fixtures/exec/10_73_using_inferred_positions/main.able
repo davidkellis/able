@@ -1,0 +1,66 @@
+package main
+
+## A designation or per-call selection reaches a type parameter wherever it
+## occurs in the parameters, and never stays with the values a call returns.
+struct P { v: i32 }
+interface Lab for T { fn lab(self: Self) -> String }
+impl Lab for P { fn lab(self: Self) -> String { "U" } }
+LA = impl Lab for P { fn lab(self: Self) -> String { "A" } }
+LB = impl Lab for P { fn lab(self: Self) -> String { "B" } }
+Wrap = impl<T> Lab for T where T: Lab { fn lab(self: Self) -> String { `W${self.lab()}` } }
+
+struct Box T { v: T }
+methods Box T {
+  fn own(self: Self) -> String where T: Lab { self.v.lab() }
+  fn param<U: Lab>(self: Self, u: Array U) -> String { u[0]!!.lab() }
+}
+struct Held T where T: Lab { v: T }
+methods Held T where T: Lab {
+  fn make(v: T) -> Held T { Held { v: v } }
+  fn get(self: Self) -> String { self.v.lab() }
+}
+
+fn one<T: Lab>(x: T) -> String { x.lab() }
+fn array<T: Lab>(x: Array T) -> String { x[0]!!.lab() }
+fn nested<T: Lab>(x: Array T) -> String { one(x[0]!!) }
+fn produced<T: Lab>(f: (() -> T)) -> String { f().lab() }
+fn boxed<T: Lab>(x: Box T) -> String { x.v.lab() }
+fn id<T: Lab>(x: T) -> T { x }
+fn listed<T: Lab>(x: T) -> Array T { [x] }
+
+fn wrapped<T: Lab>(x: T) -> String {
+  using Wrap
+  x.lab()
+}
+fn wrapped_call<T: Lab>(x: T) -> String {
+  using Wrap
+  one(x)
+}
+fn wrapped_clause<T: Lab>(x: T) -> String { one(x) using Wrap }
+
+fn designated(p: P) -> void {
+  using LA
+  print(`${array([p])} ${nested([p])} ${produced({ => p })} ${boxed(Box { v: p })}`)
+  print(`${Box { v: p }.own()} ${Box { v: 1 }.param([p])}`)
+  inferred := Held.make(p)
+  annotated: Held P := Held.make(p)
+  print(`${inferred.get()} ${annotated.get()}`)
+}
+
+fn main() {
+  p := P { v: 1 }
+  designated(p)
+  held := Held.make(p) using LA
+  print(`${held.get()} ${Held.make(p).get()}`)
+
+  print(`${wrapped(p)} ${wrapped_call(p)} ${wrapped_clause(p)}`)
+  print(`${wrapped(p) using LA} ${wrapped_call(p) using LA} ${wrapped_clause(p) using LA}`)
+
+  result := id(p) using LA
+  list := listed(p) using LA
+  print(`${result.lab()} ${one(result)} ${array(list)} ${list[0]!!.lab()}`)
+  do {
+    using LB
+    print(`${result.lab()} ${one(result)} ${array(list)}`)
+  }
+}

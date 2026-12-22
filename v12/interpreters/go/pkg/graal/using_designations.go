@@ -10,8 +10,9 @@ import (
 // designatedValue attaches to value the dictionaries that the designations in
 // effect at node make implicit for it. Like a per-call selection, an attached
 // named dictionary hides the unnamed implementations of its interface. An
-// inner designation hides an outer one for the same interface, and a named
-// dictionary the value already carries (a caller's selection) is kept.
+// inner designation hides an outer one for the same interface. A dictionary
+// the value already carries (its type parameter's bound) is replaced only by
+// a blanket designation, whose own prerequisite that dictionary then proves.
 func (g *gen) designatedValue(node ast.Node, value valType) valType {
 	scope := designationRegionOf[node]
 	if scope == nil {
@@ -30,6 +31,7 @@ func (g *gen) designatedValueIn(scope *designationScope, value valType, depth in
 		return value
 	}
 	original := value
+	attached := map[string]bool{} // interfaces an inner designation supplies
 	for _, impl := range g.effectiveDesignations(scope) {
 		evidence := namedPrerequisiteEvidence(impl, value)
 		if err := ensureNamedImplementation(impl, evidence, g.structs); err != nil {
@@ -39,9 +41,12 @@ func (g *gen) designatedValueIn(scope *designationScope, value valType, depth in
 			if !unionTargetContains(implementationTarget(dictionary), evidence) || !implementationEvidenceAllows(evidence, dictionary) {
 				continue
 			}
-			if namedDictionaryProvides(value, dictionary.className) ||
+			if attached[dictionary.className] || carriesFamily(original, impl) ||
 				boundDictionaryProvides(original, dictionary.className) && !blanketImplementation(impl) {
 				continue
+			}
+			for class := range proofClasses([]*ifaceLayout{dictionary}) {
+				attached[class] = true
 			}
 			value = withSelectedCallDictionary(value, dictionary, dictionary.className)
 		}
@@ -86,9 +91,11 @@ func sameDictionaries(a, b valType) bool {
 	return true
 }
 
-func namedDictionaryProvides(value valType, class string) bool {
+// carriesFamily reports a value impl already applies to: a named
+// implementation never proves its own prerequisite.
+func carriesFamily(value valType, impl *namedImplementation) bool {
 	for _, dictionary := range value.dictionaries {
-		if namedDictionary(dictionary) && interfaceProvides(dictionary, class) {
+		if impl.template != nil && dictionary.implementation != nil && dictionary.implementation.family == impl.template {
 			return true
 		}
 	}
@@ -151,20 +158,17 @@ func (g *gen) designationImplementation(name *ast.Identifier) *namedImplementati
 	return impl
 }
 
-// designatedArgumentTypes lets the designations in effect at a generic call
-// supply the bounds its type arguments are inferred with, directly or through
-// composite proofs on their type arguments. A per-call `using` selection,
+// callDesignations returns the designations in effect at a generic call, which
+// supply the bounds of the type arguments inferred for it, directly or through
+// composite proofs. They apply to the inferred type arguments, wherever those
+// occur in the parameters (T, Array T, () -> T). A per-call `using` selection,
 // bound afterwards, replaces a designated dictionary of the same interface.
-func (g *gen) designatedArgumentTypes(call *ast.FunctionCall, argTypes []valType) []valType {
+func (g *gen) callDesignations(call *ast.FunctionCall) func(valType) valType {
 	site := callDesignationSite(call)
 	if site == nil {
-		return argTypes
+		return nil
 	}
-	designated := make([]valType, len(argTypes))
-	for index, argument := range argTypes {
-		designated[index] = g.designatedValue(site, argument)
-	}
-	return designated
+	return func(value valType) valType { return g.designatedValue(site, value) }
 }
 
 // callDesignationSite finds the region node of a call. Lowering normalizes
