@@ -396,23 +396,6 @@ func decodeDynamicDeclarations(body []byte) (dynamicDeclarationState, error) {
 
 func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) ([]byte, error) {
 	defer compilingDynamicCode()()
-	source, err := os.ReadFile(path)
-	if err != nil {
-		return nil, err
-	}
-	p, err := parser.NewModuleParser()
-	if err != nil {
-		return nil, err
-	}
-	defer p.Close()
-	module, err := p.ParseModule(source)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	incoming, immediate, err := collectDynamicDeclarations(path, source, module, nil)
-	if err != nil {
-		return nil, err
-	}
 	prior := dynamicDeclarationState{}
 	if priorPath != "" {
 		body, err := os.ReadFile(priorPath)
@@ -423,6 +406,23 @@ func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) 
 		if err != nil {
 			return nil, err
 		}
+	}
+	p, err := parser.NewModuleParser()
+	if err != nil {
+		return nil, err
+	}
+	defer p.Close()
+	source, err := readDynamicSource(path, prior, p)
+	if err != nil {
+		return nil, err
+	}
+	module, err := p.ParseModule(source)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	incoming, immediate, err := collectDynamicDeclarations(path, source, module, nil)
+	if err != nil {
+		return nil, err
 	}
 	if incomingDynamicGeneric != nil {
 		prior.declarations = mergeDynamicDeclarations(prior.declarations, prior.templates)
@@ -479,6 +479,7 @@ func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) 
 		unit.WriteString(record.source + "\n")
 		origins[record.key] = record.origin
 	}
+	unit.WriteString(dynamicVariableReaders(module))
 	for _, fragment := range immediate {
 		unit.WriteString(fragment + "\n")
 	}

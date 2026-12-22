@@ -799,5 +799,7 @@
   {"id": "exec/06_03_power_and_wide_comparison", "status": "seeded", "spec_sections": ["6.3.2", "6.10"], "focus": "result type and overflow of mixed-type ^, comparison of i128 with u128"},
   {"id": "exec/06_12_standard_error_fields", "status": "seeded", "spec_sections": ["6.12.0", "11.3", "14.1.4"], "focus": "OverflowError.operation, ShiftOutOfRangeError.shift and primitive rem without imports"},
   {"id": "exec/06_12_kernel_range_struct", "status": "seeded", "spec_sections": ["6.12.0", "8.2.5"], "focus": "Range as parameter, field, result, union member and array element type"},
-  {"id": "exec/06_12_kernel_scope_every_name", "status": "seeded", "spec_sections": ["6.12.0", "13.4"], "focus": "kernel types, markers, aliases and functions without imports, shadowing, and runtime-defined code"}
+  {"id": "exec/06_12_kernel_scope_every_name", "status": "seeded", "spec_sections": ["6.12.0", "13.4"], "focus": "kernel types, markers, aliases and functions without imports, shadowing, and runtime-defined code"},
+  {"id": "exec/13_64_dynimport_variables", "status": "seeded", "spec_sections": ["6.10.3", "13.4"], "focus": "variables of runtime-defined and source packages through selectors and aliases, rebinding, a name changing between variable and function"},
+  {"id": "exec/06_10_dynimport_struct_literal", "status": "seeded", "spec_sections": ["6.10.5", "4.5"], "focus": "named, positional, generic and updated literals of dynimported structs, redefinition and construction errors"}
 ]

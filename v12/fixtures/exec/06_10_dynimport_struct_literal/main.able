@@ -1,0 +1,57 @@
+## A literal of a dynimported struct constructs the package's current type
+## (spec 6.10), with its fields' declared types and the literal's own order.
+
+fn show(label: String, f: () -> String) -> void { print(`${label}: ${do { f() } rescue { case _ => `error` }}`) }
+fn main() -> void {
+  p := dyn.def_package("shapes")!!
+  p.def("struct Point { name: String, x: i64, y: ?u8 }
+struct Pair { i32, String }
+struct Box T { value: T }
+fn width(p: Point) -> i64 { p.x }
+fn same(a: Point, b: Point) -> bool { a.x == b.x && a.name == b.name }
+methods Point { fn up(self: Self) -> i64 { self.x + 1 } }")!!
+  dynimport shapes.{Point, Pair::P2, Box, width, same}
+  pt := Point { name: "blah", x: 12, y: 82 }
+  print(pt.x)
+  print(pt.y)
+  n := 5
+  other := Point { x: n, y: nil, name: `n${n}` }
+  print(other.name)
+  print(width(other))
+  print(same(pt, Point { y: 1, x: 12, name: "blah" }))
+  q := P2 { 4, "four" }
+  print(q)
+  four := 4
+  word := "w"
+  print(P2 { (four), (word) })
+  b := Box { value: [1, 2] }
+  print(b.value)
+  c := Box String { value: "s" }
+  print(c)
+  moved := Point { ...pt, x: 99 }
+  print(moved.x)
+  print(moved.name)
+  total := 0
+  i := 0
+  while i < 5 { v := Point { name: "", x: i, y: nil }
+    total = total + (v.x as i32)
+    i = i + 1 }
+  print(total)
+  f := fn(x: i32) -> i64 { Point { name: "in", x, y: nil }.x as i64 }
+  print(f(3))
+  show("field", fn() -> String { `${Point { name: "a", z: 1 }}` })
+  show("missing", fn() -> String { `${Point { name: "a" }}` })
+  show("type", fn() -> String { `${Point { name: 5, x: 1, y: nil }}` })
+  p2 := dyn.def_package("shapes2")!!
+  p2.def("struct Point { a: i32 }")!!
+  dynimport shapes2.{Point::Q}
+  mk := fn(n: i32) -> String { `${Q { a: n }}` }
+  print(mk(1))
+  p2.def("struct Point { a: i32, b: i32 }")!!
+  show("changed", fn() -> String { mk(1) })
+  print(Q { a: 7, b: 8 })
+  dynimport shapes.{Nope}
+  show("nope", fn() -> String { `${Nope { a: 1 }}` })
+  dynimport nopkg.{Lost}
+  show("lost", fn() -> String { `${Lost { a: 1 }}` })
+}

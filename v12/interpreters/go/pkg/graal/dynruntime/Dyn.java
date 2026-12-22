@@ -132,7 +132,31 @@ public final class Dyn {
 		compileDefinition(pkg, source, caller, false);
 	}
 
+	/**
+	 * Compiles the constructor `$new$Struct$field...` that a literal of a
+	 * dynimported struct calls. The package's retained source is unchanged.
+	 */
+	private static void construct(String pkg, String constructor, Class<?> caller) {
+		String[] parts = constructor.substring(CONSTRUCTOR.length()).split("\\$");
+		var params = new ArrayList<String>();
+		var fields = new ArrayList<String>();
+		for (int i = 1; i < parts.length; i++) {
+			String field = parts[i];
+			boolean named = !field.equals("+") && !Character.isDigit(field.charAt(0));
+			String param = named ? field : "a" + i;
+			params.add(param);
+			fields.add(field.equals("+") ? "..." + param : !named ? "(" + param + ")" : field + ": " + param);
+		}
+		String name = entryName(constructor);
+		compileDefinition(new DynPackage(pkg), "fn " + name + "(" + String.join(", ", params) + ") { "
+			+ parts[0] + " { " + String.join(", ", fields) + " } }", caller, false, constructor);
+	}
+
 	private static Class<?> compileDefinition(DynPackage pkg, String source, Class<?> caller, boolean evaluate) {
+		return compileDefinition(pkg, source, caller, evaluate, null);
+	}
+
+	private static Class<?> compileDefinition(DynPackage pkg, String source, Class<?> caller, boolean evaluate, String constructor) {
 		if (pkg == null || pkg.name == null || pkg.name.isEmpty()) {
 			throw new IllegalStateException("dyn.def requires a package");
 		}
@@ -155,9 +179,10 @@ public final class Dyn {
 				Class<?> sourceOwner = caller;
                 var previous = declarationOwners.get(destination);
                 if (sourceOwner == null && previous != null) sourceOwner = previous.program();
-                Class<?> program = register(destination, jar, next, owners, sourceOwner);
+                Class<?> program = register(destination, jar, next, owners, sourceOwner, constructor);
 				context.declarations.addAll(retained);
 				commitGlobals(context, next, program);
+				if (constructor != null) return program;
 				context.snapshot = next;
 				context.typeOwners = selectedTypes.owners();
 				if (next != null) declarationOwners.put(destination, new DynDeclarationImports.Owner(next, program));
@@ -253,13 +278,19 @@ public final class Dyn {
 		throw new ArgumentMismatch(message);
 	}
 
+	/** Prefix of the compiler's function that reads a package variable. */
+	private static final String READER = "__able_read_";
+	private static final String CONSTRUCTOR = "$new$", CONSTRUCTOR_SOURCE = "__able_new_";
+
 	static final class Symbol {
 		private final String name;
 		private record Site(MethodType type, String mode, Class<?> caller, DynGenerics.Request request) {}
-		private static final MethodHandle resolver;
+		private static final MethodHandle resolver, referenceResolver;
 		static {
 			try {
 				resolver = MethodHandles.lookup().findVirtual(Symbol.class, "resolve",
+					MethodType.methodType(MethodHandle.class, Site.class));
+				referenceResolver = MethodHandles.lookup().findVirtual(Symbol.class, "resolveReference",
 					MethodType.methodType(MethodHandle.class, Site.class));
 			} catch (ReflectiveOperationException exc) { throw new ExceptionInInitializerError(exc); }
 		}
@@ -296,7 +327,8 @@ public final class Dyn {
 
         private MutableCallSite[] retargetSites() {
             var changed = new ArrayList<MutableCallSite>(sites.values());
-            for (var entry : sites.entrySet()) entry.getValue().setTarget(targetFor(entry.getKey()));
+            // Retargeting a reference can add its capture site to the map.
+            for (var entry : List.copyOf(sites.entrySet())) entry.getValue().setTarget(targetFor(entry.getKey()));
             var iterator = ownedSites.iterator();
             while (iterator.hasNext()) {
                 OwnedSite site=iterator.next().get();
@@ -311,6 +343,14 @@ public final class Dyn {
 		private String ambiguousShape;
 		private Class<?> targetOwner;
 		private DynGenerics.Template template;
+		// Reads the package variable of this name; null when it names a function.
+		private Symbol reader;
+
+		synchronized void updateVariable(Symbol next) {
+			reader = next;
+			target = null; ambiguousShape = null; targetOwner = null; template = null;
+			MutableCallSite.syncAll(retargetSites());
+		}
 
 		Symbol(String name) {
 			this.name = name;
@@ -321,12 +361,13 @@ public final class Dyn {
 		}
 
 		synchronized CallSite link(MethodType type, String mode, Class<?> caller, DynGenerics.Request request) {
-			if (mode.equals("reference")) {
-				var capture = link(MethodType.methodType(DynSpawns.Target.class), "capture", caller).dynamicInvoker();
-				return new ConstantCallSite(MethodHandles.constant(FieldValue.class, DynReferences.reference(this, capture)).asType(type));
-			}
 			Site key = new Site(type, mode, caller, request);
-			return sites.computeIfAbsent(key, site -> new MutableCallSite(targetFor(site)));
+			MutableCallSite call = sites.get(key);
+			if (call == null) {
+				call = new MutableCallSite(targetFor(key));
+				sites.put(key, call);
+			}
+			return call;
 		}
 
         synchronized CallSite linkInitial(MethodType type, String mode, Class<?> caller,
@@ -341,6 +382,7 @@ public final class Dyn {
 
 		synchronized void update(MethodHandle next, String ableShape, Class<?> owner) {
 			template = null;
+			if (next != null) reader = null;
 			target = next;
 			ambiguousShape = ableShape;
 			targetOwner = owner;
@@ -348,7 +390,7 @@ public final class Dyn {
 		}
 
 		synchronized void updateGeneric(DynGenerics.Template next) {
-			target = null; ambiguousShape = null; targetOwner = next.source; template = next;
+			target = null; ambiguousShape = null; targetOwner = next.source; template = next; reader = null;
 			MutableCallSite.syncAll(retargetSites());
 		}
 
@@ -357,11 +399,17 @@ public final class Dyn {
         }
 
         private MethodHandle targetFor(Site site, MethodHandle target, String ambiguousShape, Class<?> targetOwner) {
-            return targetFor(site,target,ambiguousShape,targetOwner,name.substring(name.lastIndexOf('.')+1));
+            return targetFor(site,target,ambiguousShape,targetOwner,entryName(name.substring(name.lastIndexOf('.')+1)));
         }
 
         private MethodHandle targetFor(Site site, MethodHandle target, String ambiguousShape, Class<?> targetOwner, String exportName) {
 			MethodType type = site.type();
+			if (site.mode().equals("reference")) {
+				if (reader != null) return reader.link(type, "$able$value$encoded", site.caller()).dynamicInvoker();
+				if (target != null || template != null) return functionReference(site);
+				return MethodHandles.foldArguments(MethodHandles.exactInvoker(type),
+					MethodHandles.insertArguments(referenceResolver.bindTo(this), 0, site));
+			}
 			if (site.mode().equals("capture") && (target != null || template != null)) {
 				var selected = new DynSpawns.Target(name, target, ambiguousShape, targetOwner, target == null ? template : null);
 				return MethodHandles.constant(DynSpawns.Target.class, selected).asType(type);
@@ -418,6 +466,26 @@ public final class Dyn {
 			return MethodHandles.dropArguments(throwing, 0, type.parameterList());
 		}
 
+		private MethodHandle functionReference(Site site) {
+			var capture = link(MethodType.methodType(DynSpawns.Target.class), "capture", site.caller()).dynamicInvoker();
+			return MethodHandles.constant(FieldValue.class, DynReferences.reference(this, capture)).asType(site.type());
+		}
+
+		// The first read of a name nothing has defined yet loads its source
+		// package. A name still undefined is a reference that fails when called.
+		private MethodHandle resolveReference(Site site) {
+			try {
+				DynSource.load(site.caller(), name.substring(0, name.lastIndexOf('.')));
+			} catch (IllegalStateException absent) {}
+			synchronized (this) {
+				MutableCallSite call = sites.get(site);
+				if (reader != null) return targetFor(site);
+				call.setTarget(functionReference(site));
+				MutableCallSite.syncAll(new MutableCallSite[] {call});
+				return call.getTarget();
+			}
+		}
+
 		private MethodHandle resolve(Site site) {
 			for (;;) {
 				DynGenerics.Template current;
@@ -449,6 +517,11 @@ public final class Dyn {
 					DynSource.load(site.caller(), name.substring(0, name.lastIndexOf('.')));
 				} catch (IllegalStateException exc) {
 					throw new IllegalStateException("dynimport " + name + " is not defined: " + exc.getMessage(), exc);
+				}
+				String local = name.substring(name.lastIndexOf('.') + 1), owner = name.substring(0, name.lastIndexOf('.'));
+				if (local.startsWith(CONSTRUCTOR)) {
+					if (!packages.containsKey(owner)) throw new IllegalStateException("dynimport package " + owner + " is not defined");
+					construct(owner, local, site.caller());
 				}
 				synchronized (this) {
 					if (target == null && template == null) throw new IllegalStateException("dynimport " + name + " is not defined");
@@ -544,7 +617,7 @@ public final class Dyn {
 			if (packages.containsKey(pkg)) return;
 			List<String> retained = readImports(jar);
 			DynDeclarations.Snapshot snapshot = DynDeclarations.read(jar);
-			Class<?> program = register(pkg, jar, snapshot, List.of(), caller);
+			Class<?> program = register(pkg, jar, snapshot, List.of(), caller, null);
 			context.declarations.addAll(retained);
 			commitGlobals(context, snapshot, program);
 			context.snapshot = snapshot;
@@ -561,7 +634,7 @@ public final class Dyn {
 		for (String key : next.globals()) context.globalOwners.putIfAbsent(key, program);
 	}
 
-	private static Class<?> register(String pkg, Path jar, DynDeclarations.Snapshot snapshot, List<Class<?>> owners, Class<?> sourceOwner) throws Exception {
+	private static Class<?> register(String pkg, Path jar, DynDeclarations.Snapshot snapshot, List<Class<?>> owners, Class<?> sourceOwner, String constructor) throws Exception {
 		try (var transaction = DynGlobals.begin()) {
 		HashMap<String, String> ambiguous = readABI(jar);
 		Set<String> generics = DynGenerics.exports(jar);
@@ -582,6 +655,9 @@ public final class Dyn {
         DynLocals.Publication local = DynLocals.prepare(program, snapshot == null ? null : snapshot.functions());
 		transaction.commit();
         local.publish();
+		// A definition can change a struct its literals already construct.
+		if (constructor == null) for (var entry : symbols.entrySet())
+			if (entry.getKey().startsWith(pkg + "." + CONSTRUCTOR)) entry.getValue().update(null, null, program);
 		if (snapshot != null) {
 			for (String name : snapshot.functions()) {
 				if (name.equals("main") || targets.containsKey(name) || generics.contains(name)) continue;
@@ -592,15 +668,28 @@ public final class Dyn {
 		for (var entry : targets.entrySet()) {
 			String name = entry.getKey();
 			String shape = ambiguous.get(name);
-			symbols.computeIfAbsent(pkg + "." + name, Symbol::new).update(entry.getValue(), shape.isEmpty() ? null : shape, program);
+			Symbol symbol = symbols.computeIfAbsent(pkg + "." + exported(name, constructor), Symbol::new);
+			symbol.update(entry.getValue(), shape.isEmpty() ? null : shape, program);
+			if (name.startsWith(READER))
+				symbols.computeIfAbsent(pkg + "." + name.substring(READER.length()), Symbol::new).updateVariable(symbol);
 		}
 		for (String name : generics) {
 			var template = new DynGenerics.Template(pkg, name, snapshot, program, owners);
-			symbols.computeIfAbsent(pkg + "." + name, Symbol::new).updateGeneric(template);
+			symbols.computeIfAbsent(pkg + "." + exported(name, constructor), Symbol::new).updateGeneric(template);
 		}
 		ForeignInterfaces.publish(pkg, program);
 		return program;
 		}
+	}
+
+	// The compiled function of an exported name.
+	private static String entryName(String name) {
+		return name.startsWith(CONSTRUCTOR)
+			? CONSTRUCTOR_SOURCE + name.substring(CONSTRUCTOR.length()).replace("+", "").replace('$', '_') : name;
+	}
+
+	private static String exported(String name, String constructor) {
+		return constructor != null && name.startsWith(CONSTRUCTOR_SOURCE) ? constructor : name;
 	}
 
 	static HashMap<String, String> readABI(Path jar) throws IOException {

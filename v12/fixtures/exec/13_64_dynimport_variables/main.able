@@ -1,0 +1,55 @@
+## A dynimported package variable reads as its value at the time of use
+## (spec 6.10.3, 13.4), through a selector and through the package.
+import exec_13_64_dynimport_variables.lib.{count}
+
+fn main() -> void {
+  p := dyn.def_package("dv")!!
+  p.def("base := 10
+name = \"able\"
+items := [1, 2, 3]
+big := 5_i64
+ratio := 1.5
+none: ?i32 := nil
+struct Pt { x: i32, y: i32 }
+pt := Pt { x: 1, y: 2 }
+double := fn(x: i32) -> i32 { x * 2 }
+{ x, y } := pt
+fn bump() -> void { base = base + 1 }
+fn twice(x: i32) -> i32 { x * 2 }
+boxed: HashMap String i32 := HashMap.new()
+rng := 1..3
+fut := spawn { 4 }
+own := dyn.def_package(\"dvother\")!!
+")!!
+  dynimport dv.{base, name, items, big, ratio, none, pt, double, x, y, bump, twice, rng, fut}
+  dynimport dv
+  print(base); print(name); print(items); print(big); print(ratio); print(none); print(pt.y); print(x); print(y)
+  bump()
+  print(base)
+  print(dv.base + 1)
+  f := twice
+  print(f(4))
+  g := double
+  print(g(6))
+  kept := base
+  print(base)
+  p.def("fn base() -> i32 { 77 }")!!
+  print(base())
+  print(kept)
+  p.def("twice := 8")!!
+  print(twice)
+  print(dv.twice)
+  p.def("base := 3")!!
+  print(base)
+  dynimport dv.{later}
+  p.def("later := 'q'")!!
+  print(later)
+  if base == 3 { print("three") }
+  print(items[1])
+  h := spawn { base }
+  print(h.value())
+  dynimport exec_13_64_dynimport_variables.lib.{count::live}
+  dynimport exec_13_64_dynimport_variables.lib::whole
+  print(live + count)
+  print(whole.count)
+}
