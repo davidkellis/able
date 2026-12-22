@@ -479,6 +479,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			c.infer.set(expr, UnknownType{})
 			return diags, UnknownType{}
 		}
+		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok {
+			return diags, c.finalizeMemberAccessType(expr, wrapType, ufcsType)
+		}
 		diags = append(diags, Diagnostic{
 			Message: fmt.Sprintf("typechecker: interface '%s' has no method '%s'", ty.InterfaceName, memberName),
 			Node:    expr,
@@ -544,6 +547,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				})
 				c.infer.set(expr, UnknownType{})
 				return diags, UnknownType{}
+			}
+			if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok {
+				return diags, c.finalizeMemberAccessType(expr, wrapType, ufcsType)
 			}
 			diags = append(diags, Diagnostic{
 				Message: fmt.Sprintf("typechecker: interface '%s' has no method '%s'", iface.InterfaceName, memberName),
@@ -811,6 +817,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		if fnType, ok := c.lookupTypeParamMethod(ty.ParameterName, memberName); ok {
 			final := c.finalizeMemberAccessType(expr, wrapType, fnType)
 			return diags, final
+		}
+		if ufcsType, ok := c.typeParameterUfcsFunction(env, ty, memberName); ok {
+			return diags, c.finalizeMemberAccessType(expr, wrapType, ufcsType)
 		}
 		diags = append(diags, Diagnostic{
 			Message: fmt.Sprintf("typechecker: cannot access member '%s' on type parameter %s", memberName, ty.ParameterName),

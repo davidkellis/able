@@ -8,7 +8,7 @@ func (c *Checker) bindUfcsReceiver(fn FunctionType, object Type) (FunctionType, 
 		return FunctionType{}, false
 	}
 	if len(fn.TypeParams) == 0 {
-		if !shouldBindSelfParam(fn, object) {
+		if !shouldBindSelfParam(fn, object) && !c.typeAssignableToExpectedInterfaceMember(object, fn.Params[0]) {
 			return FunctionType{}, false
 		}
 		return bindMethodType(fn), true
@@ -20,4 +20,40 @@ func (c *Checker) bindUfcsReceiver(fn FunctionType, object Type) (FunctionType, 
 	bound := bindMethodType(fn)
 	bound.boundReceivers = append(append([]boundFunctionReceiver(nil), fn.boundReceivers...), boundFunctionReceiver{parameter: fn.Params[0], value: object})
 	return bound, true
+}
+
+// typeParameterUfcsFunction resolves `value.name(...)` for a receiver of type
+// parameter type: the function must accept every type the parameter allows.
+func (c *Checker) typeParameterUfcsFunction(env *Environment, object TypeParameterType, name string) (Type, bool) {
+	declared, ok := env.Lookup(name)
+	if !ok {
+		return nil, false
+	}
+	accepts := func(fn FunctionType) bool {
+		if len(fn.Params) == 0 {
+			return false
+		}
+		if isTypeParameter(fn.Params[0]) || len(fn.TypeParams) != 0 {
+			return true // its bounds are checked with the call
+		}
+		for _, bound := range c.typeParamConstraints(object.ParameterName) {
+			if typeAssignable(bound, fn.Params[0]) || c.typeAssignableToExpectedInterfaceMember(bound, fn.Params[0]) {
+				return true
+			}
+		}
+		return false
+	}
+	switch fn := declared.(type) {
+	case FunctionType:
+		if !accepts(fn) {
+			return nil, false
+		}
+	case FunctionOverloadType:
+		for _, overload := range fn.Overloads {
+			if !accepts(overload) {
+				return nil, false
+			}
+		}
+	}
+	return c.lookupUfcsFreeFunction(env, object, name)
 }
