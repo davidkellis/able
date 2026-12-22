@@ -53,6 +53,9 @@ func matchMethodTarget(object Type, target Type, params []GenericParamSpec) (map
 		return finalizeMatchResult(subst, params, score)
 	}
 	if targetFunction, ok := target.(FunctionType); ok {
+		if _, function := object.(FunctionType); !function {
+			return nil, 0, false
+		}
 		subst := make(map[string]Type)
 		ok, score := matchTypeArgument(object, targetFunction, subst)
 		if !ok {
