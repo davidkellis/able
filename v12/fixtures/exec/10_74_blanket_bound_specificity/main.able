@@ -1,0 +1,38 @@
+package main
+
+## Blanket implementations that share or imply bounds are proved without
+## re-entering each other; the implementation with more constraints wins.
+interface Show for T { fn show(self: Self) -> String }
+interface Tag for T { fn tag(self: Self) -> String }
+interface Count for T { fn count(self: Self) -> String }
+interface Label for T { fn label(self: Self) -> String }
+
+struct Full { v: i32 }
+derive Eq, Hash, Ord for Full
+struct Keyed { v: i32 }
+derive Eq, Hash for Keyed
+struct Plain { v: i32 }
+derive Eq for Plain
+
+impl<T: Eq + Hash> Show for T { fn show(self: Self) -> String { "eq+hash" } }
+impl<T: Eq> Show for T { fn show(self: Self) -> String { "eq only" } }
+impl<T: Eq + Hash + Ord> Show for T { fn show(self: Self) -> String { "eq+hash+ord" } }
+impl<T: Show> Tag for T { fn tag(self: Self) -> String { `tag ${self.show()}` } }
+impl<T: Eq> Count for T { fn count(self: Self) -> String { "count eq" } }
+impl<T: Eq + Tag> Count for T { fn count(self: Self) -> String { `count ${self.tag()}` } }
+impl<T: Count> Label for T { fn label(self: Self) -> String { `label ${self.count()}` } }
+
+fn label<T: Label>(x: T) -> String { x.label() }
+
+fn main() {
+  print(3.show())
+  print("x".show())
+  print(Full { v: 1 }.show())
+  print(Keyed { v: 1 }.show())
+  print(Plain { v: 1 }.show())
+  print(Plain { v: 2 }.label())
+  print(label(Full { v: 1 }))
+  print(label([1, 2]))
+  view: Show := Plain { v: 1 }
+  print(view.show())
+}

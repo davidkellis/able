@@ -43,6 +43,7 @@ var implementationMemo = implementationMemoMode()
 
 func resetImplementationSaturation() {
 	saturatedImplementations = map[string]implementationSaturation{}
+	resetImplementationGuards()
 	bridgedGenericImpls = map[genericImplKey]genericImplProgress{}
 }
 
@@ -76,7 +77,7 @@ func noteImplementationPass(key string, generation, transients uint64, needsCont
 		}
 	}
 	if saturatedImplementations == nil {
-		resetImplementationSaturation()
+		saturatedImplementations = map[string]implementationSaturation{}
 	}
 	saturatedImplementations[key] = implementationSaturation{generation: generation, needsContract: needsContract}
 }

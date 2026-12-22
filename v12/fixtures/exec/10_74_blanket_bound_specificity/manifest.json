@@ -1,0 +1,17 @@
+{
+  "description": "Overlapping blanket implementations resolve by their constraints, directly, through bounds and at an upcast",
+  "expect": {
+    "stdout": [
+      "eq+hash+ord",
+      "eq+hash+ord",
+      "eq+hash+ord",
+      "eq+hash",
+      "eq only",
+      "label count tag eq only",
+      "label count tag eq+hash+ord",
+      "label count tag eq+hash",
+      "eq only"
+    ],
+    "exit": 0
+  }
+}
