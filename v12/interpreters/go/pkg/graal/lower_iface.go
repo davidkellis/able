@@ -672,6 +672,9 @@ func (g *gen) typeOf(t ast.TypeExpression) (valType, error) {
 }
 
 func (g *gen) assignable(got, want valType) bool {
+	if futureIsAwaitable(got, want) {
+		return true
+	}
 	if assignableType(got, want, g.structs) {
 		return true
 	}

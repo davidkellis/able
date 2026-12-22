@@ -1,0 +1,16 @@
+import able.concurrency.{Await, Awaitable}
+
+fn one() -> i32 { 1 }
+fn first(arms: Array (Awaitable i32)) -> i32 { await arms }
+fn single(arm: Awaitable i32) -> i32 { await [arm] }
+
+fn main() {
+  arm: Awaitable i32 = spawn one()
+  print(await [arm])
+  task := spawn one()
+  arms: Array (Awaitable i32) = [task, Await.sleep_ms(60000_i64, { => 2 })]
+  print(await arms)
+  print(first([spawn one()]))
+  print(single(task))
+  print(task + 1)
+}

@@ -795,5 +795,6 @@
   {"id": "exec/12_31_await_mixed_arms", "status": "seeded", "spec_sections": ["12.6"], "focus": "await arms of different Awaitable types, futures and user-defined arms"},
   {"id": "exec/12_40_task_nil_and_status", "status": "seeded", "spec_sections": ["12.2", "12.3"], "focus": "nil propagation, status values and value views of Futures"},
   {"id": "exec/12_41_channel_arms_and_cleanup", "status": "seeded", "spec_sections": ["12.5", "12.6"], "focus": "try_recv/try_send await arms and channel use in cancelled tasks"},
-  {"id": "exec/13_63_import_forms", "status": "seeded", "spec_sections": ["9.4", "13.4"], "focus": "types through block imports and package aliases, re-exported method sets, dynimport without alias"}
+  {"id": "exec/13_63_import_forms", "status": "seeded", "spec_sections": ["9.4", "13.4"], "focus": "types through block imports and package aliases, re-exported method sets, dynimport without alias"},
+  {"id": "exec/12_42_future_as_awaitable", "status": "seeded", "spec_sections": ["12.3", "12.6"], "focus": "Future handles as Awaitable values"}
 ]

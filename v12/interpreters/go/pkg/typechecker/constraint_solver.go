@@ -294,6 +294,10 @@ func implementsIntrinsicInterface(subject Type, interfaceName string, args []Typ
 		return typeAssignable(rhs, subject)
 	}
 	switch interfaceName {
+	case "Awaitable":
+		// A task handle is an await arm that yields the task's value (§12.6).
+		future, ok := subject.(FutureType)
+		return ok && (len(args) == 0 || args[0] == nil || isUnknownType(args[0]) || isTypeParameter(args[0]) || typeAssignable(future.Result, args[0]))
 	case "Hash", "Eq":
 		switch val := subject.(type) {
 		case PrimitiveType:

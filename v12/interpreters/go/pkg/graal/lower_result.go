@@ -152,6 +152,9 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 			return g.coerce(structForm, want, at)
 		}
 	}
+	if futureIsAwaitable(got, want) {
+		return g.emitFutureAwaitable(got, want, at)
+	}
 	if want.kind == kindInterface && got.kind != kindInterface {
 		got = g.designatedValue(at, got)
 	}

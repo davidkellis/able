@@ -50,7 +50,7 @@ func (g *gen) arrayLiteralType(literal *ast.ArrayLiteral) (valType, error) {
 		previous, hinted := g.hint, g.hinted
 		g.hint, g.hinted = elem, true
 		raw := g.rawFuture
-		g.rawFuture = elem.kind == kindFuture
+		g.rawFuture = keepsFutureHandle(elem)
 		got, err := g.inferType(expression)
 		g.rawFuture = raw
 		g.hint, g.hinted = previous, hinted

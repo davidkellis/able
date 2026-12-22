@@ -1,0 +1,7 @@
+{
+  "description": "A task handle implements Awaitable: it can be stored, passed and collected as an `Awaitable T`, and stays usable as a value (spec 12.3, 12.6).",
+  "expect": {
+    "stdout": ["1", "1", "1", "1", "2"],
+    "exit": 0
+  }
+}

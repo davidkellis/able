@@ -48,7 +48,7 @@ func (g *gen) spawnedCarrierCall(call *ast.FunctionCall, receiver valType, name 
 		g.hinted, g.rawFuture = false, false
 		if i < len(contexts) {
 			g.hint, g.hinted = contexts[i], true
-			g.rawFuture = contexts[i].kind == kindFuture || contexts[i].kind == kindFieldValue
+			g.rawFuture = keepsFutureHandle(contexts[i]) || contexts[i].kind == kindFieldValue
 			if err := g.noteExpectedLambda(argument, contexts[i]); err != nil {
 				g.hint, g.hinted, g.rawFuture = previous, hinted, raw
 				return nil, err

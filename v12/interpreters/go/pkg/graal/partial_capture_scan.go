@@ -9,7 +9,7 @@ func (g *gen) scanPartialCaptureStage(capture *partialCapture) error {
 	want := capture.typ
 	g.hint, g.hinted = want, true
 	defer g.expectFutureValue(want)()
-	g.rawFuture = want.kind == kindFuture || want.kind == kindFieldValue
+	g.rawFuture = keepsFutureHandle(want) || want.kind == kindFieldValue
 	var typ valType
 	var err error
 	if capture.generic != nil {
