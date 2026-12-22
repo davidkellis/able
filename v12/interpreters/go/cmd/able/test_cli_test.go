@@ -21,6 +21,7 @@ func TestTestCommandParsesFiltersAndTargets(t *testing.T) {
 	configureMinimalTestCliEnv(t, stdlibSrc, true)
 
 	stdout := runCLIExpectSuccess(t,
+		"--exec-mode=treewalker",
 		"test",
 		"--path", "pkg",
 		"--exclude-path", "tmp",
@@ -61,7 +62,7 @@ WIDE: i64 := 60_000_000_000
 	configureMinimalTestCliEnv(t, stdlibSrc, true)
 	t.Setenv("ABLE_TYPECHECK_FIXTURES", "warn")
 
-	stdout, stderr := runCLIExpectSuccessAllowingStderr(t, "test", "--dry-run", ".")
+	stdout, stderr := runCLIExpectSuccessAllowingStderr(t, "--exec-mode=treewalker", "test", "--dry-run", ".")
 	assertOutputContainsAll(t, stdout, "demo.framework")
 	if strings.Contains(stderr, "overflow") {
 		t.Fatalf("expected the i64 literal to evaluate, got stderr %q", stderr)

@@ -12,7 +12,14 @@ import (
 	"able/interpreter-go/pkg/testcli"
 )
 
-func runTestCommand(args []string) int {
+// RunTests compiles the selected test modules and runs them on the JVM. name
+// prefixes its error messages. An empty java selects ABLEGRAAL_JAVA or the
+// java beside the compiler's javac; a nil env is the current environment.
+func RunTests(name, java string, env, args []string) int {
+	testCommandError := func(err error) int {
+		fmt.Fprintf(os.Stderr, "%s: %v\n", name, err)
+		return 2
+	}
 	config, err := testcli.ParseArguments(args)
 	if err != nil {
 		return testCommandError(err)
@@ -39,13 +46,19 @@ func runTestCommand(args []string) int {
 	defer func() { compilerIncludeTests = previous }()
 	jar, paths, err := compileTestCommand(config, files, dir)
 	if err != nil {
+		var tooLarge *programTooLargeError
+		if len(files) > 1 && errors.As(err, &tooLarge) {
+			err = fmt.Errorf("%w; the %d selected test files compile into one program, so run fewer at a time", err, len(files))
+		}
 		return testCommandError(err)
 	}
 	artifact := filepath.Join(dir, "tests.jar")
 	if err = os.WriteFile(artifact, jar, 0600); err != nil {
 		return testCommandError(err)
 	}
-	java := os.Getenv("ABLEGRAAL_JAVA")
+	if java == "" {
+		java = os.Getenv("ABLEGRAAL_JAVA")
+	}
 	if java == "" {
 		java = filepath.Join(filepath.Dir(findJavac()), "java")
 	}
@@ -54,8 +67,12 @@ func runTestCommand(args []string) int {
 	command.Stdin = os.Stdin
 	command.Stdout = os.Stdout
 	command.Stderr = os.Stderr
-	command.Env = append(os.Environ(), "ABLEGRAAL_TEST_STATUS="+status, "ABLE_PATH="+strings.Join(paths, string(os.PathListSeparator)))
-	if os.Getenv("ABLEGRAAL") == "" {
+	compilerSet := env != nil || os.Getenv("ABLEGRAAL") != ""
+	if env == nil {
+		env = os.Environ()
+	}
+	command.Env = append(env, "ABLEGRAAL_TEST_STATUS="+status, "ABLE_PATH="+strings.Join(paths, string(os.PathListSeparator)))
+	if !compilerSet {
 		if compiler, e := os.Executable(); e == nil {
 			command.Env = append(command.Env, "ABLEGRAAL="+compiler)
 		}
@@ -80,5 +97,3 @@ func runTestCommand(args []string) int {
 	}
 	return code
 }
-
-func testCommandError(err error) int { fmt.Fprintln(os.Stderr, "ablegraal test:", err); return 2 }

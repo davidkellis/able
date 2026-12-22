@@ -176,6 +176,10 @@ func executeEntry(entry string, manifest *driver.Manifest, lock *driver.Lockfile
 		return 1
 	}
 
+	if mode == modeRun && execMode == executionJVM {
+		return runJVMEntry(entryAbs, programArgs, runOptions)
+	}
+
 	extras, err := buildExecutionSearchPaths(manifest, lock)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "failed to prepare execution environment: %v\n", err)

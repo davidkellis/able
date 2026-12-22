@@ -54,7 +54,7 @@ func programClassImages(program *classImage) (map[string][]byte, error) {
 	}
 	parts, err := splitProgramClass(program, classPoolLimit, forced)
 	if err != nil {
-		return nil, fmt.Errorf("generated class %s is too large for the JVM and cannot be split: %w", javaClassName(program.name), err)
+		return nil, &programTooLargeError{class: javaClassName(program.name), cause: err}
 	}
 	classes := make(map[string][]byte, len(parts))
 	for _, part := range parts {
@@ -489,3 +489,16 @@ func (im *poolImporter) bootstrap(index int) (int, error) {
 	im.boots[index] = mapped
 	return mapped, nil
 }
+
+// programTooLargeError reports a program past the JVM's constant pool limit
+// that splitting its class cannot bring under it.
+type programTooLargeError struct {
+	class string
+	cause error
+}
+
+func (e *programTooLargeError) Error() string {
+	return fmt.Sprintf("generated class %s is too large for the JVM and cannot be split: %v", e.class, e.cause)
+}
+
+func (e *programTooLargeError) Unwrap() error { return e.cause }

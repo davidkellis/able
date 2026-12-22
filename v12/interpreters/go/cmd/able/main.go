@@ -101,11 +101,17 @@ func run(args []string) int {
 		return 1
 	}
 
-	if execMode == "" {
-		if remaining[0] == "repl" && releaseassets.Available() {
+	if remaining[0] == "repl" {
+		// The JVM REPL ships only in release builds.
+		if execMode == executionJVM || execMode == "" && releaseassets.Available() {
 			return runJVMRepl(remaining[1:])
 		}
-		execMode = interpreterTreewalker
+		if execMode == "" {
+			execMode = interpreterTreewalker
+		}
+	}
+	if execMode == "" {
+		execMode = executionJVM
 	}
 	switch remaining[0] {
 	case "--help", "-h":

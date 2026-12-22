@@ -110,7 +110,7 @@ func TestTestCommandDirectoryRunDiscoversEveryFile(t *testing.T) {
 	writeRegistryTestFiles(t, dir, false)
 	configureMinimalTestCliEnv(t, writeRegistryTestCliStdlib(t, dir), true)
 
-	stdout := runCLIExpectSuccess(t, "test", "--list", "tests")
+	stdout := runCLIExpectSuccess(t, "--exec-mode=treewalker", "test", "--list", "tests")
 	assertOutputContainsAll(t, stdout, "alpha works", "beta works")
 }
 
@@ -121,7 +121,10 @@ func TestTestCommandFailsWhenATestFileDropsEarlierTests(t *testing.T) {
 	writeRegistryTestFiles(t, dir, true)
 	configureMinimalTestCliEnv(t, writeRegistryTestCliStdlib(t, dir), true)
 
-	for _, args := range [][]string{{"test", "--list", "tests"}, {"test", "tests"}} {
+	for _, args := range [][]string{
+		{"--exec-mode=treewalker", "test", "--list", "tests"},
+		{"--exec-mode=treewalker", "test", "tests"},
+	} {
 		stdout, stderr := runCLIExpectFailureCode(t, 2, args...)
 		assertTextContainsAll(t, stderr, "beta.test.able", "dropped 1 tests", "alpha works")
 		if strings.Contains(stdout, "beta works") {

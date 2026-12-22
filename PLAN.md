@@ -60,9 +60,9 @@ optimization as the priorities. Work on the shared frontend as needed for
 the JVM. Other backends and interpreter parity are out of scope.
 See the [December integration record](v12/design/2026-12-graal-integration.md)
 for the JVM verification scope and compiler measurements.
-Pair graal-mutex with able-stdlib 837ee7c. Before promotion, run the
-complete JVM unit, executable fixture and canonical stdlib suites on this
-pair. Keep pidigits in launch comparisons and measure warmed application
+Able d253a788 with able-stdlib 837ee7c passed the complete JVM suites on
+2026-12-22 (1,850 unit tests, 792 fixtures, 108 stdlib files, 25 standalone
+programs) and is on master. Keep pidigits in launch comparisons and measure warmed application
 performance separately against native Go.
 Profile mutex handoffs and carrier parking under matched CPU affinity.
 Capture a JVM error log if the sibling-core crash recurs.
@@ -626,7 +626,10 @@ Phases:
    on CE. The single-executable Linux release embeds its JVM runtime helpers,
    stdlib, Java compiler, and REPL. See
    `v12/design/graalvm-single-binary-release.md`.
-   Open: a training-run AOT cache; `able run` on the JVM.
+   Done 2026-12-22: `able run` and `able test` compile and run on the JVM by
+   default; `--exec-mode` selects a Go interpreter. Work on the interpreters
+   is paused, including parity (maintainer decision 2026-12-22).
+   Open: a training-run AOT cache; reusing the jar when sources are unchanged.
 3. Design notes (style guide, dynamism, structured concurrency) and the
    resulting spec changes.
 4. Performance and stdlib modules, interleaved: one benchmark runner replacing

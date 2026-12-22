@@ -419,7 +419,8 @@ fn main() {
 `)
 
 	enterWorkingDir(t, appRoot)
-	stdout := runCLIExpectSuccess(t, "run")
+	// The stub kernel is enough for the interpreter only.
+	stdout := runCLIExpectSuccess(t, "--exec-mode=treewalker", "run")
 	assertOutputContainsAll(t, stdout, "hello from locked stdlib")
 }
 

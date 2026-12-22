@@ -156,19 +156,13 @@ if [ -n "$SCRIPT_ABLE_HOME" ]; then
   ABLE_RUN_ENV="ABLE_HOME=\"$SCRIPT_ABLE_HOME\" "
 fi
 
-if run_cmd "Able v12 Go treewalker stdlib tests" "cd \"$STDLIB_ROOT\" && ${ABLE_RUN_ENV}\"$ABLE_BIN\" --exec-mode=treewalker test \"$TEST_DIR\""; then
-  echo "Treewalker stdlib tests passed."
-else
-  echo "Treewalker stdlib tests failed."
-  status=1
-fi
-
-if run_cmd "Able v12 Go bytecode stdlib tests" "cd \"$STDLIB_ROOT\" && ${ABLE_RUN_ENV}\"$ABLE_BIN\" --exec-mode=bytecode test \"$TEST_DIR\""; then
-  echo "Bytecode stdlib tests passed."
-else
-  echo "Bytecode stdlib tests failed."
-  status=1
-fi
+# Each file compiles alone: one program holding every test needs far more memory.
+while IFS= read -r file; do
+  if ! run_cmd "Able v12 JVM stdlib tests: ${file#"$TEST_DIR/"}" "cd \"$STDLIB_ROOT\" && ${ABLE_RUN_ENV}\"$ABLE_BIN\" test \"$file\""; then
+    echo "FAILED: $file"
+    status=1
+  fi
+done < <(find "$TEST_DIR" -name '*.test.able' | sort)
 
 if [ "$status" -ne 0 ]; then
   echo "Stdlib test run failed."

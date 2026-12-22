@@ -9,18 +9,19 @@ usage() {
   cat <<'EOF'
 Usage: able [--wrapper-help] [--] <command-or-entry> [args...]
 
-Runs the Able v12 CLI (cmd/able). Defaults to the tree-walker exec mode unless
-you pass --exec-mode=bytecode or use ./v12/ablebc.
+Runs the Able v12 CLI (cmd/able). run and test compile the program and run it
+on the JVM (GraalVM CE 25). --exec-mode=treewalker or --exec-mode=bytecode
+selects an unmaintained Go interpreter.
 
 Examples:
-  # Build a source file (output in ./target/compiled)
+  # Build a source file (output in ./target/jvm)
   ./v12/able build examples/hello_world.able
 
   # Run a source file
   ./v12/able run examples/hello_world.able
 
-  # Run with bytecode
-  ./v12/able --exec-mode=bytecode run examples/hello_world.able
+  # Run on the tree-walking interpreter
+  ./v12/able --exec-mode=treewalker run examples/hello_world.able
 EOF
 }
 

@@ -139,7 +139,11 @@ Explore more [tutorial programs](v12/examples/tutorial/) or read the
 
 ## Interpreter and contributor tooling
 
-- **Run through the interpreter** with `./able run main.able`.
+- **Run a program** with `./able run main.able` and tests with `./able test`.
+  Both compile for the JVM and need GraalVM CE 25 (`ABLE_JAVA` or `JAVA_HOME`
+  selects it). `--exec-mode=treewalker` or `--exec-mode=bytecode` runs a Go
+  interpreter instead. The interpreters are no longer maintained and lack
+  newer features such as `HashMap` iteration.
 - **Use a local stdlib checkout** for examples that depend on unreleased
   APIs. Point Able to the matching checkout with
   `./able override add https://github.com/davidkellis/able-stdlib.git ../able-stdlib`.

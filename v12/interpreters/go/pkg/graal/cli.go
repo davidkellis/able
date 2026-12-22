@@ -16,7 +16,7 @@ import (
 // The generated runtime also invokes it for dynamic compilation.
 func Run(args []string) int {
 	if len(args) > 0 && args[0] == "test" {
-		return runTestCommand(args[1:])
+		return RunTests("ablegraal test", "", nil, args[1:])
 	}
 	fs := flag.NewFlagSet("ablegraal", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)

@@ -32,8 +32,12 @@ func runTest(args []string, execMode interpreterMode) int {
 	}
 
 	if config.Compiled && !config.ListOnly && !config.DryRun {
-		fmt.Fprintln(os.Stderr, "able test --compiled: the Go compiler is archived (v12/archive/go-compiler); use `ablegraal test`")
+		fmt.Fprintln(os.Stderr, "able test --compiled: the Go compiler is archived (v12/archive/go-compiler); plain `able test` runs on the JVM")
 		return 2
+	}
+
+	if execMode == executionJVM {
+		return runJVMTests(args)
 	}
 
 	loadResult, err := loadTestPrograms(testFiles)

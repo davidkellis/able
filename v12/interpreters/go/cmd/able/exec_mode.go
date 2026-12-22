@@ -8,6 +8,7 @@ import (
 type interpreterMode string
 
 const (
+	executionJVM          interpreterMode = "jvm" // the default: compile and run on the JVM
 	interpreterTreewalker interpreterMode = "treewalker"
 	interpreterBytecode   interpreterMode = "bytecode"
 )
@@ -51,6 +52,8 @@ func parseExecModeValue(value string) (interpreterMode, error) {
 	switch strings.ToLower(strings.TrimSpace(value)) {
 	case "":
 		return interpreterTreewalker, fmt.Errorf("--exec-mode expects a value")
+	case string(executionJVM):
+		return executionJVM, nil
 	case string(interpreterTreewalker):
 		return interpreterTreewalker, nil
 	case string(interpreterBytecode):
@@ -59,7 +62,7 @@ func parseExecModeValue(value string) (interpreterMode, error) {
 		return interpreterTreewalker, fmt.Errorf("--exec-mode=semantic-bytecode is archived (v12/archive/semantic-bytecode); use --exec-mode=bytecode")
 	default:
 		return interpreterTreewalker, fmt.Errorf(
-			"unknown --exec-mode value '%s' (expected treewalker or bytecode)",
+			"unknown --exec-mode value '%s' (expected jvm, treewalker or bytecode)",
 			value,
 		)
 	}

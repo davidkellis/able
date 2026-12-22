@@ -18,17 +18,19 @@ func modeCommandLabel(mode executionMode) string {
 
 func printUsage() {
 	fmt.Fprintln(os.Stderr, "Usage:")
-	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode] run [--with-tests] [--skip-typecheck] [target]")
-	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode] run [--with-tests] [--skip-typecheck] <file.able>")
-	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode] <file.able>")
-	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode] check [--with-tests] [target]")
-	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode] check [--with-tests] <file.able>")
+	fmt.Fprintln(os.Stderr, "  able [--exec-mode=MODE] run [--with-tests] [--skip-typecheck] [target]")
+	fmt.Fprintln(os.Stderr, "  able [--exec-mode=MODE] run [--with-tests] [--skip-typecheck] <file.able>")
+	fmt.Fprintln(os.Stderr, "  able [--exec-mode=MODE] <file.able>")
+	fmt.Fprintln(os.Stderr, "  able check [--with-tests] [target]")
+	fmt.Fprintln(os.Stderr, "  able check [--with-tests] <file.able>")
 	fmt.Fprintln(os.Stderr, "  able build [--with-tests] [target]")
 	fmt.Fprintln(os.Stderr, "  able build [--with-tests] <file.able>")
-	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode] test [paths]")
-	fmt.Fprintln(os.Stderr, "  able [--exec-mode=treewalker|bytecode] repl")
+	fmt.Fprintln(os.Stderr, "  able [--exec-mode=MODE] test [paths]")
+	fmt.Fprintln(os.Stderr, "  able [--exec-mode=MODE] repl")
+	fmt.Fprintln(os.Stderr, "  run and test compile the program and run it on the JVM (GraalVM CE 25; ABLE_JAVA or JAVA_HOME selects it).")
+	fmt.Fprintln(os.Stderr, "  MODE is jvm (default), or treewalker or bytecode for the unmaintained Go interpreters.")
 	if releaseassets.Available() {
-		fmt.Fprintln(os.Stderr, "  able repl starts the JVM REPL. Use --exec-mode to select a Go interpreter.")
+		fmt.Fprintln(os.Stderr, "  able repl starts the JVM REPL.")
 	}
 	fmt.Fprintln(os.Stderr, "  able deps install")
 	fmt.Fprintln(os.Stderr, "  --skip-typecheck runs trusted, already-validated source without diagnostics; it is unavailable for check.")

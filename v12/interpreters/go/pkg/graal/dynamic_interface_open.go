@@ -2,6 +2,7 @@ package graal
 
 import (
 	"fmt"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -115,22 +116,38 @@ func (g *gen) openInterfaceMissClass(class string, target valType, missing []val
 		a.invokeDynamicIndex(pool.foreignInterfaceCaptureIndex(foreignInterfaceIdentity(allIfaces[target.class]), desc), desc)
 		a.ifBranch(0x9a, published)
 	}
+	var tested []valType
 	for _, actual := range missing {
-		if fieldValueKind(actual) != 0 {
-			continue
+		if fieldValueKind(actual) == 0 {
+			tested = append(tested, actual)
 		}
-		context.openInterfaceTypeTest(binding{slot: 0, typ: fieldValueType()}, actual)
-		if actual.kind == kindStruct && target.class != errorClass {
-			next := context.fresh("adapt_missing_next")
+	}
+	var helpers []methodInfo
+	if len(tested) <= maxInterfaceMissTests {
+		g.emitInterfaceMissTests(context, target, tested, entry, known, published)
+	} else {
+		for chunk := range slices.Chunk(tested, maxInterfaceMissTests) {
+			name := fmt.Sprintf("classify_%d", len(helpers))
+			helper, err := g.interfaceMissHelper(pool, name, target, chunk)
+			if err != nil {
+				return nil, err
+			}
+			helpers = append(helpers, helper)
+			next := context.fresh("adapt_missing_chunk")
+			a.aload(0)
+			a.invoke(0xb8, class, name, interfaceMissHelperDesc, false)
+			a.istore(1)
+			a.iload(1)
 			a.ifBranch(0x99, next)
-			a.invokeDynamicIndex(pool.supplementalProofIndex(actual.class, foreignInterfaceIdentity(allIfaces[target.class]), g.foreignAdapterScope()), "()Z")
-			a.ifBranch(0x9a, published)
-			a.gotoLabel(known)
+			a.iload(1)
+			a.iconst(1)
+			a.pop(vtInt)
+			a.pop(vtInt)
+			a.branch(0x9f, known) // if_icmpeq
+			a.gotoLabel(published)
 			a.setStack(nil)
 			a.locals = append([]vinfo(nil), entry...)
 			a.label(next)
-		} else {
-			a.ifBranch(0x9a, known)
 		}
 	}
 	a.label(published)
@@ -154,5 +171,60 @@ func (g *gen) openInterfaceMissClass(class string, target valType, missing []val
 	if err != nil {
 		return nil, err
 	}
-	return (&classImage{name: class, super: "java/lang/Object", access: 0x0031, pool: pool, methods: []methodInfo{method}}).bytes(), nil
+	return (&classImage{name: class, super: "java/lang/Object", access: 0x0031, pool: pool, methods: append([]methodInfo{method}, helpers...)}).bytes(), nil
+}
+
+// maxInterfaceMissTests bounds the payload types one method tests. A large
+// program has thousands, whose tests exceed the JVM's branch and code limits.
+// Tests lower it to cover the helpers.
+var maxInterfaceMissTests = 512
+
+const interfaceMissHelperDesc = "(L" + fieldValueClass + ";)I"
+
+// emitInterfaceMissTests jumps to known for a payload of a tested type that
+// has no implementation, to published for one another loader implements, and
+// falls through for any other payload.
+func (g *gen) emitInterfaceMissTests(context *gen, target valType, tested []valType, entry []vinfo, known, published string) {
+	a := context.a
+	for _, actual := range tested {
+		context.openInterfaceTypeTest(binding{slot: 0, typ: fieldValueType()}, actual)
+		if actual.kind == kindStruct && target.class != errorClass {
+			next := context.fresh("adapt_missing_next")
+			a.ifBranch(0x99, next)
+			a.invokeDynamicIndex(a.pool.supplementalProofIndex(actual.class, foreignInterfaceIdentity(allIfaces[target.class]), g.foreignAdapterScope()), "()Z")
+			a.ifBranch(0x9a, published)
+			a.gotoLabel(known)
+			a.setStack(nil)
+			a.locals = append([]vinfo(nil), entry...)
+			a.label(next)
+		} else {
+			a.ifBranch(0x9a, known)
+		}
+	}
+}
+
+// interfaceMissHelper returns 1 for known, 2 for published, 0 for neither.
+func (g *gen) interfaceMissHelper(pool *constPool, name string, target valType, tested []valType) (methodInfo, error) {
+	a := newAssembler(pool)
+	a.noteLocal(0, fieldValueType().vinfo())
+	entry := append([]vinfo(nil), a.locals...)
+	context := &gen{a: a, file: g.file, scratchRef: 1}
+	known, published := context.fresh("known"), context.fresh("published")
+	g.emitInterfaceMissTests(context, target, tested, entry, known, published)
+	a.iconst(0)
+	a.ireturn()
+	for _, outcome := range []struct {
+		label string
+		code  int
+	}{{known, 1}, {published, 2}} {
+		if !a.targets[outcome.label] {
+			continue
+		}
+		a.setStack(nil)
+		a.locals = append([]vinfo(nil), entry...)
+		a.label(outcome.label)
+		a.iconst(outcome.code)
+		a.ireturn()
+	}
+	return a.finish(0x000a, name, interfaceMissHelperDesc)
 }

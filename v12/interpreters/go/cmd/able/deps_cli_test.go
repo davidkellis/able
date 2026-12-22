@@ -150,5 +150,5 @@ fn main() -> void {
 	if stdout != "" {
 		t.Fatalf("expected no stdout when typecheck fails, got %q", stdout)
 	}
-	assertTextContainsAll(t, stderr, "typechecker:", "package export summary")
+	assertTextContainsAll(t, stderr, "typechecker:", "source checking failed")
 }
