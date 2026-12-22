@@ -105,6 +105,9 @@ func (g *gen) scanLocalVersionWrite(expr *ast.AssignmentExpression) error {
 	}
 	typ, inferErr := g.inferStoredValue(expr.Right)
 	g.hint, g.hinted = saved, hinted
+	if typ.kind == kindFuture && previous.typ.kind != kindFuture && !g.assignable(typ, previous.typ) {
+		typ = typ.futureResult() // A binding of another type takes the task's value (§12.3.1).
+	}
 	if err := g.scanExpr(expr.Right); err != nil {
 		return err
 	}

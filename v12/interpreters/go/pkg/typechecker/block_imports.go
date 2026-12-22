@@ -13,6 +13,8 @@ type blockImportFrame struct {
 	methods map[*ast.MethodsDefinition]struct{}
 	// designations in effect when the block began; restored when it ends.
 	designations *designationSet
+	// names the block's imports bound; types among them resolve in annotations.
+	names []*Environment
 }
 
 func (c *Checker) pushBlockImportFrame() {
@@ -60,11 +62,19 @@ func (c *Checker) checkBlockImport(env *Environment, imp *ast.ImportStatement) [
 			Node:    imp,
 		}}
 	}
-	impls, methods, diags := c.importBinder(env, imp)
+	bound := NewEnvironment(nil)
+	impls, methods, diags := c.importBinder(bound, imp)
+	bound.ForEach(func(name string, typ Type) {
+		env.Define(name, typ)
+		if bound.isTypeNamespace(name) {
+			env.typeNamespaces[name] = true
+		}
+	})
 	if len(c.blockImports) == 0 {
 		c.pushBlockImportFrame()
 	}
 	frame := &c.blockImports[len(c.blockImports)-1]
+	frame.names = append(frame.names, bound)
 	existingImpls := make(map[*ast.ImplementationDefinition]struct{}, len(c.implementations))
 	for _, impl := range c.implementations {
 		existingImpls[impl.Definition] = struct{}{}

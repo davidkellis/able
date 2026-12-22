@@ -1,0 +1,22 @@
+import able.concurrency.{Channel, Await, Awaitable}
+
+fn main() {
+  a: Channel i32 = Channel.new(1)
+  b: Channel String = Channel.new(1)
+  print(await [a.try_recv { n => `got ${n}` }, b.try_send("x") { => "sent" }])
+  print(b.receive())
+  a.send(4)
+  print(await [a.try_recv { n => `got ${n}` }, Await.default { => "idle" }])
+  print(await [a.try_recv { n => `got ${n}` }, Await.default { => "idle" }])
+
+  started: Channel bool = Channel.new(1)
+  never: Channel i32 = Channel.new(0)
+  log: Channel String = Channel.new(2)
+  task := spawn do {
+    do { started.send(true); never.receive(); 1 } ensure { log.send("cleanup") }
+  }
+  started.receive()
+  task.cancel()
+  task.value()
+  print(log.receive())
+}

@@ -1,10 +1,25 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 const futureStatusClass = "able/prog/FutureStatus"
 
 var futureStatusNames = []string{"Pending", "Resolved", "Cancelled", "Failed"}
+
+// canonicalFutureStatusName reports whether a declaration names one of the
+// status types §12.2.3 fixes: able.concurrency declares the types that
+// `status()` returns, not types of its own.
+func canonicalFutureStatusName(module, name string) bool {
+	return module == "able.concurrency" && (name == "FutureStatus" || slices.Contains(futureStatusNames, name))
+}
+
+func futureStatusSingleton(name string) bool {
+	return name != "Failed" && slices.Contains(futureStatusNames, name)
+}
 
 // These are the canonical §12 runtime types. Source names may shadow them;
 // the returned status retains the canonical nominal identity regardless.

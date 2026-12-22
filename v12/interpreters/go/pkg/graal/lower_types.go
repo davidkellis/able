@@ -244,6 +244,10 @@ func collectStructs(filename string, module *ast.Module, ifaces map[string]*ifac
 			return nil, nil, fmt.Errorf("%s:%d: only named-field structs are lowered", filename, lineOf(def))
 		}
 		name := def.ID.Name
+		if canonicalFutureStatusName(filename, name) {
+			ensureFutureStatusTypes(byName)
+			continue
+		}
 		if _, exists := byName[name]; exists {
 			return nil, nil, fmt.Errorf("%s:%d: duplicate struct %s", filename, lineOf(def), name)
 		}
@@ -287,7 +291,7 @@ func collectStructs(filename string, module *ast.Module, ifaces map[string]*ifac
 	// forward references and recursive fields without source-order dependence.
 	for _, stmt := range module.Body {
 		def, ok := stmt.(*ast.StructDefinition)
-		if !ok || len(def.GenericParams) > 0 {
+		if !ok || len(def.GenericParams) > 0 || canonicalFutureStatusName(filename, def.ID.Name) {
 			continue
 		}
 		layout := byName[def.ID.Name]

@@ -80,9 +80,8 @@ func (g *gen) channelElemFor(binding string, rhs ast.Expression) (valType, *ast.
 	if !ok {
 		return valType{}, nil, false, nil
 	}
-	obj, _ := mem.Object.(*ast.Identifier)
 	member, _ := mem.Member.(*ast.Identifier)
-	if obj == nil || member == nil || g.syncConstructorKind(mem) != kindChannel || member.Name != "new" {
+	if member == nil || g.syncConstructorKind(mem) != kindChannel || member.Name != "new" {
 		return valType{}, nil, false, nil
 	}
 	if context, found := g.returnedBindings[binding]; found {
@@ -212,9 +211,8 @@ func (g *gen) findSendElem(binding string) (valType, error) {
 }
 
 func (g *gen) syncCallType(mem *ast.MemberAccessExpression) (valType, bool, error) {
-	obj, _ := mem.Object.(*ast.Identifier)
 	member, _ := mem.Member.(*ast.Identifier)
-	if obj == nil || member == nil {
+	if member == nil {
 		return valType{}, false, nil
 	}
 	switch g.syncConstructorKind(mem) {
@@ -268,10 +266,6 @@ func (g *gen) syncMethodType(obj valType, name string, at ast.Node) (valType, er
 }
 
 func (g *gen) emitSyncCallCore(mem *ast.MemberAccessExpression, name string, args []ast.Expression) (valType, bool, error) {
-	obj, _ := mem.Object.(*ast.Identifier)
-	if obj == nil {
-		return valType{}, false, nil
-	}
 	switch g.syncConstructorKind(mem) {
 	case kindChannel:
 		if name != "new" {

@@ -11,6 +11,13 @@ func (c *Checker) checkSpawnExpression(env *Environment, expr *ast.SpawnExpressi
 	// the enclosing return type need not accept it.
 	c.pushReturnType(nil)
 	bodyDiags, bodyType := c.checkExpression(env, expr.Expression)
+	// A propagated nil is the task's result (§12.2.2).
+	for _, failure := range c.propagatedFailures() {
+		if isNilType(failure) {
+			bodyType = buildUnionType(bodyType, failure)
+			break
+		}
+	}
 	c.popReturnType()
 	c.taskBodyDepth--
 	c.popAsyncContext()

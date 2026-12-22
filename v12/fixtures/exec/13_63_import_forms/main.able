@@ -1,0 +1,27 @@
+import app.view
+import app.shapes.{Point}
+import able.concurrency::cc
+dynimport tools.maths
+
+fn local_alias() -> i32 {
+  import app.shapes::sh
+  p: sh.Point = sh.Point { x: 4 }
+  b: sh.Boxed i32 = sh.Boxed { value: 2 }
+  p.x + b.value
+}
+
+fn local_wildcard() -> i32 {
+  import app.shapes.*
+  twice(Point { x: 5 }.x)
+}
+
+fn main() {
+  print(local_alias())
+  print(local_wildcard())
+  print(Point { x: 1 }.next_x())
+  c: cc.Channel i32 = cc.Channel.new(1)
+  c.send(3)
+  print(c.receive())
+  dyn.def_package("tools.maths")!!.def("fn one() -> i32 { 1 }")!!
+  print(maths.one())
+}

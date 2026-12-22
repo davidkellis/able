@@ -159,6 +159,9 @@ func (g *gen) emitMemberReceiver(mem *ast.MemberAccessExpression, call *ast.Func
 	if err != nil {
 		return valType{}, err
 	}
+	if got.kind == kindFuture && want.kind != kindFuture {
+		return want, g.joinFuture(want)
+	}
 	if !got.same(want) {
 		err = g.coerce(got, want, mem.Object)
 	}
@@ -178,4 +181,25 @@ func (g *gen) dynamicMemberReceiver(value valType, mem *ast.MemberAccessExpressi
 		}
 	}
 	return view, nil
+}
+
+// A method the handle itself does not have is called on the task's value:
+// `task.area()` evaluates the Future as any other operand would (§12.3.1).
+func (g *gen) evaluatedFutureReceiver(typ valType, mem *ast.MemberAccessExpression, call *ast.FunctionCall) (valType, error) {
+	name, named := mem.Member.(*ast.Identifier)
+	if typ.kind != kindFuture || !named || mem.Safe || call == nil || futureHandleMethod(name.Name) {
+		return typ, nil
+	}
+	if _, found, err := g.memberCallable(typ, name.Name, call.Arguments, call.TypeArguments, mem); found || err != nil {
+		return typ, err
+	}
+	return typ.futureResult(), nil
+}
+
+func futureHandleMethod(name string) bool {
+	switch name {
+	case "status", "value", "cancel", "is_ready", "register", "commit", "is_default":
+		return true
+	}
+	return false
 }

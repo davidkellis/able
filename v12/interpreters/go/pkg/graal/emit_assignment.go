@@ -19,7 +19,8 @@ func (g *gen) emitAssign(expr *ast.AssignmentExpression) error {
 		if expr.Operator != ast.AssignmentAssign {
 			return g.fail(expr, "discard assignment cannot declare")
 		}
-		typ, err := g.emitHandle(expr.Right)
+		// `_ = task` waits for the task and raises its failure (§12.3.3).
+		typ, err := g.emitExpr(expr.Right)
 		if err != nil {
 			return err
 		}

@@ -937,6 +937,7 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 				continue
 			}
 			appendImport(pkgName)
+			export.wildcards = append(export.wildcards, pkgName)
 			for name, typ := range source.symbols {
 				publishExport(name, typ, stmt, pc.exportTypeNamespace(pkgName, name))
 			}

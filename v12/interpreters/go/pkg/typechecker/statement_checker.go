@@ -247,6 +247,11 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		}
 		if s.Alias != nil && s.Alias.Name != "" {
 			env.Define(s.Alias.Name, placeholder)
+		} else if len(s.Selectors) == 0 && !s.IsWildcard && len(s.PackagePath) != 0 {
+			// `dynimport a.b` binds the package under its last segment (§13.4).
+			if last := s.PackagePath[len(s.PackagePath)-1]; last != nil && last.Name != "" {
+				env.Define(last.Name, placeholder)
+			}
 		}
 		for _, sel := range s.Selectors {
 			if sel == nil {

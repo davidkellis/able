@@ -123,8 +123,10 @@ func packageDeclaresNominal(scope *pkgScope, name string) bool {
 // statement. Merely importing the type does not re-export it, so method sets
 // of the importer's own dependencies stay hidden (§9.4).
 func packageReexportsNominal(scope *pkgScope, name string) bool {
-	if scope != nil && scope.ast == nil && len(scope.imports) == 1 && scope.imports[0] != nil && scope.imports[0].full == scope.full {
-		scope = scope.imports[0] // the public view of a package
+	// The public view of a package imports the package first, then the
+	// packages it re-exports.
+	if scope != nil && scope.ast == nil && len(scope.imports) != 0 && scope.imports[0] != nil && scope.imports[0].full == scope.full {
+		scope = scope.imports[0]
 	}
 	if scope == nil || scope.ast == nil || name == "" || packageDeclaresNominal(scope, name) {
 		return false

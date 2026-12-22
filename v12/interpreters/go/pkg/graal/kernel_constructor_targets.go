@@ -24,6 +24,21 @@ func (g *gen) kernelConstructorKind(name string) kindTag {
 }
 
 func (g *gen) syncConstructorKind(mem *ast.MemberAccessExpression) kindTag {
+	if qualified, ok := mem.Object.(*ast.MemberAccessExpression); ok && !qualified.Safe {
+		// `cc.Channel.new(1)`: a type named through its package alias.
+		owner, plain := qualified.Object.(*ast.Identifier)
+		member, named := qualified.Member.(*ast.Identifier)
+		if !plain || !named || g.aliases[owner.Name] == nil {
+			return kindVoid
+		}
+		if _, bound := g.lookupBinding(owner.Name); bound {
+			return kindVoid
+		}
+		if kind := kernelTypeFamily(owner.Name+"."+member.Name, map[string]bool{}, g.structs); kind == kindChannel || kind == kindMutex {
+			return kind
+		}
+		return kindVoid
+	}
 	object, ok := mem.Object.(*ast.Identifier)
 	if !ok {
 		return kindVoid

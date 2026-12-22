@@ -1,0 +1,2 @@
+import app.shapes.{Point}
+methods Point { fn next_x(self: Self) -> i32 { self.x + 1 } }

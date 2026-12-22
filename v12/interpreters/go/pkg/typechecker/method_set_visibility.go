@@ -177,10 +177,25 @@ func (pc *ProgramChecker) reexportedMethodSets(pkg string) []MethodSetSpec {
 			types[target[strings.LastIndex(target, ".")+1:]] = struct{}{}
 		}
 	}
-	if len(types) == 0 {
+	if len(types) == 0 && len(export.wildcards) == 0 {
 		return nil
 	}
 	var out []MethodSetSpec
+	// `export * from w` publishes w's own method sets as well, whichever
+	// package declares the types they extend (§9.4, §13.4).
+	whole := map[string]bool{}
+	var publish func(string)
+	publish = func(name string) {
+		if dep := pc.exports[name]; dep != nil && !whole[name] {
+			whole[name] = true
+			for _, next := range dep.wildcards {
+				publish(next)
+			}
+		}
+	}
+	for _, name := range export.wildcards {
+		publish(name)
+	}
 	visited := map[string]bool{pkg: true}
 	var walk func(string)
 	walk = func(name string) {
@@ -189,7 +204,7 @@ func (pc *ProgramChecker) reexportedMethodSets(pkg string) []MethodSetSpec {
 			return
 		}
 		for _, spec := range dep.methodSets {
-			if _, ok := types[nominalBaseName(spec.Target)]; ok {
+			if _, ok := types[nominalBaseName(spec.Target)]; ok || whole[name] {
 				out = append(out, spec)
 			}
 		}

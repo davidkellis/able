@@ -5229,14 +5229,14 @@ result = await [
     print(`ch1: ${msg}`)
     msg
   },
-  channel2.try_send(packet) {
+  channel2.try_send(packet) { =>
     print("sent packet")
     true
   },
-  Await.sleep(2.seconds) {
+  Await.sleep(2.seconds) { =>
     print("timeout")
   },
-  Await.default {
+  Await.default { =>
     print("idle")
   }
 ]

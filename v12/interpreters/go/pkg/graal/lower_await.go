@@ -32,7 +32,7 @@ func (g *gen) futureMethodType(obj valType, name string, at ast.Node) (valType, 
 		return valType{kind: kindVoid}, nil
 	}
 	if name != "value" {
-		return valType{}, g.fail(at, "future method %s is not lowered yet", name)
+		return valType{}, g.fail(at, "Future has no method %s", name)
 	}
 	return futureValueType(obj.futureResult()), nil
 }

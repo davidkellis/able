@@ -221,6 +221,11 @@ func collectUnionDeclarations(filename string, module *ast.Module, ifaces map[st
 		if len(def.WhereClause) > 0 {
 			return nil, fmt.Errorf("%s:%d: where clause must name a type parameter", filename, lineOf(def))
 		}
+		if status := allUnions[futureStatusClass]; status != nil && canonicalFutureStatusName(filename, def.ID.Name) {
+			byName[def.ID.Name] = status
+			registerUnion(def.ID.Name, status)
+			continue
+		}
 		if compileUnions[def.ID.Name] != nil || unionTemplates[def.ID.Name] != nil {
 			return nil, fmt.Errorf("%s:%d: duplicate union %s", filename, lineOf(def), def.ID.Name)
 		}

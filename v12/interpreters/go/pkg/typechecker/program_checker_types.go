@@ -171,6 +171,7 @@ type packageExports struct {
 	imports        []string
 	impls          []ImplementationSpec
 	methodSets     []MethodSetSpec
+	wildcards      []string // packages re-exported with `export * from`
 	structs        map[string]StructType
 	interfaces     map[string]InterfaceType
 	functions      map[string]FunctionType

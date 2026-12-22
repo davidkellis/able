@@ -33,7 +33,8 @@ func (r *bindingResolver) noteImportedSingletons() {
 }
 
 func (r *bindingResolver) singletonPatternName(name string) bool {
-	if !r.singletons[name] {
+	// The status singletons are runtime types every program can name (§12.2.3).
+	if !r.singletons[name] && !futureStatusSingleton(name) {
 		return false
 	}
 	for i := len(r.scopes) - 1; i > 0; i-- {

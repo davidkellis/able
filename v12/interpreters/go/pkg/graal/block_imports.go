@@ -2,6 +2,7 @@ package graal
 
 import (
 	"fmt"
+	"strings"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -212,7 +213,13 @@ func rewriteBlockNames(statements []ast.Statement, rename func(string) string) {
 					skip[member] = true // a field, not a function found through the receiver
 				}
 			case *ast.Identifier:
-				if !skip[n] {
+				if skip[n] {
+					break
+				}
+				// A qualified type name (`lib.Point`) refers to the package alias.
+				if dot := strings.IndexByte(n.Name, '.'); dot > 0 {
+					n.Name = rename(n.Name[:dot]) + n.Name[dot:]
+				} else {
 					n.Name = rename(n.Name)
 				}
 			}

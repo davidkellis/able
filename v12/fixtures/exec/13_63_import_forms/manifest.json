@@ -1,0 +1,13 @@
+{
+  "description": "A block-scoped package or wildcard import provides types; kernel types are reachable through a package alias; `export *` publishes the method sets of the exported package; `dynimport a.b` binds `b` (spec 9.4, 13.4).",
+  "expect": {
+    "stdout": [
+      "6",
+      "10",
+      "2",
+      "3",
+      "1"
+    ],
+    "exit": 0
+  }
+}

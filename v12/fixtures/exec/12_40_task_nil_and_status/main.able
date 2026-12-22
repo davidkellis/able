@@ -1,0 +1,35 @@
+import able.concurrency.{Failed}
+
+struct Square { side: i32 }
+methods Square { fn area(self: Self) -> i32 { self.side * self.side } }
+
+fn find(flag: bool) -> ?i32 { if flag { 5 } else { nil } }
+fn one() -> i32 { 1 }
+fn make() -> Square { Square { side: 3 } }
+fn fail() -> i32 { raise DivisionByZeroError {}; 0 }
+
+fn describe(status: FutureStatus) -> String {
+  status match {
+    case Pending => "pending",
+    case Resolved => "resolved",
+    case Cancelled => "cancelled",
+    case _: Failed => "failed"
+  }
+}
+
+fn main() {
+  missing := spawn do { value := find(false)!; value + 1 }
+  present := spawn do { value := find(true)!; value + 1 }
+  print(missing.value())
+  print(present.value())
+  print(describe(present.status()))
+  broken := spawn fail()
+  broken.value()
+  print(describe(broken.status()))
+  do { _ = broken; print("not reached") } rescue { case _: Error => print("raised") }
+  number := 5
+  number = spawn one()
+  print(number + 1)
+  shape := spawn make()
+  print(shape.area())
+}

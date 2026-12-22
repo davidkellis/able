@@ -66,9 +66,12 @@ public final class Chan {
         return new Chan((int) capacity, integers, semantic);
     }
 
+    // Cancellation interrupts an operation that has to wait, not one that can
+    // complete at once (§12.5): taking the lock ignores the interrupt, and the
+    // first wait reports it. Cleanup in a cancelled task can therefore send.
     public void send(Object value) {
         if (capacity == 0) { sendRendezvous(value); return; }
-        acquire("channel send interrupted");
+        lock.lock();
         try {
             checkOpen();
             while (buffer.size() == capacity && !closed) changed.await();
@@ -100,7 +103,7 @@ public final class Chan {
 
     public Object receive() {
         if (capacity == 0) return receiveRendezvous();
-        acquire("channel receive interrupted");
+        lock.lock();
         Object value;
         try {
             int size;
@@ -274,7 +277,7 @@ public final class Chan {
     // Flags publish the committed payload before waking the peer, allowing a
     // completed handoff to return without reacquiring the channel state lock.
     private void sendRendezvous(Object value) {
-        acquire("channel send interrupted");
+        lock.lock();
         Sender sender;
         try {
             checkOpen();
@@ -305,7 +308,7 @@ public final class Chan {
     }
 
     private Object receiveRendezvous() {
-        acquire("channel receive interrupted");
+        lock.lock();
         Receiver receiver;
         try {
             Received ready = poll();
@@ -333,12 +336,5 @@ public final class Chan {
                 LockSupport.park(this);
             }
         } finally { receiver.value = null; }
-    }
-    private void acquire(String message) {
-        try { lock.lockInterruptibly(); }
-        catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
-            throw new KernelFailure("FutureError", message);
-        }
     }
 }

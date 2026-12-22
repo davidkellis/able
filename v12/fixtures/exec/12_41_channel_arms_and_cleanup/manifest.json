@@ -1,0 +1,13 @@
+{
+  "description": "`try_recv` and `try_send` with callbacks are await arms; a cancelled task may still complete channel operations that need not wait (spec 12.5, 12.6).",
+  "expect": {
+    "stdout": [
+      "sent",
+      "x",
+      "got 4",
+      "idle",
+      "cleanup"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "description": "A nil propagated by `!` in a spawn block is the task's result; status values match the declared status types with or without an import; `_ = task`, assignment to a value binding and method calls evaluate a Future (spec 12.2, 12.3).",
+  "expect": {
+    "stdout": [
+      "nil",
+      "6",
+      "resolved",
+      "failed",
+      "raised",
+      "2",
+      "9"
+    ],
+    "exit": 0
+  }
+}

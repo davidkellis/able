@@ -11,9 +11,8 @@ func (g *gen) noteExpectedChannel(expr ast.Expression, want valType) {
 	if !ok {
 		return
 	}
-	object, _ := mem.Object.(*ast.Identifier)
 	member, _ := mem.Member.(*ast.Identifier)
-	if object != nil && member != nil && g.syncConstructorKind(mem) == kindChannel && member.Name == "new" {
+	if member != nil && g.syncConstructorKind(mem) == kindChannel && member.Name == "new" {
 		channel, found := contextualChannelType(want)
 		if !found {
 			return

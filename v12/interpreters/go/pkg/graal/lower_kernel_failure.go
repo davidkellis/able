@@ -29,8 +29,7 @@ func ensureKernelErrorTypes(structs map[string]*structLayout) {
 }
 
 func (g *gen) emitSyncCall(mem *ast.MemberAccessExpression, name string, args []ast.Expression) (valType, bool, error) {
-	obj, _ := mem.Object.(*ast.Identifier)
-	if obj == nil || g.syncConstructorKind(mem) == kindVoid || name != "new" {
+	if g.syncConstructorKind(mem) == kindVoid || name != "new" {
 		return valType{}, false, nil
 	}
 	typ, err := g.emitKernelOperation(func() (valType, error) {

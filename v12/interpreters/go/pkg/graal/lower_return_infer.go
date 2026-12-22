@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 func (g *gen) functionReturn(fn *fnSig) (valType, error) {
 	if !fn.inferReturn {
@@ -86,9 +90,11 @@ func (g *gen) bodyReturn(block *ast.BlockExpression) (valType, error) {
 	var types []valType
 	var inferErr error
 	// An omitted return type includes the failure members of every `!` in
-	// the body (§11.2.2). Task bodies and dynamic evaluation keep their own
-	// rules: `!` there returns from the task or the evaluated snippet.
-	failures := g.fn == nil || g.fn.name != spawnBlockName && g.fn.name != dynamicEvaluationEntry
+	// the body (§11.2.2). In a task block a propagated Error fails the task
+	// and only nil is a result (§12.2.2); dynamic evaluation returns from the
+	// evaluated snippet.
+	task := g.fn != nil && g.fn.name == spawnBlockName
+	failures := g.fn == nil || g.fn.name != dynamicEvaluationEntry
 	g.walkFlowSyntax(block, func(node ast.Node) bool {
 		switch node.(type) {
 		case *ast.LambdaExpression, *ast.FunctionDefinition, *ast.SpawnExpression, *ast.IteratorLiteral:
@@ -102,6 +108,9 @@ func (g *gen) bodyReturn(block *ast.BlockExpression) (valType, error) {
 			leave := g.enterReturnVersions(propagate)
 			failed, inferErr = g.propagatedFailureTypes(propagate.Expression)
 			leave()
+			if task {
+				failed = slices.DeleteFunc(failed, func(typ valType) bool { return typ.kind != kindNil })
+			}
 			types = append(types, failed...)
 			return inferErr == nil
 		}
