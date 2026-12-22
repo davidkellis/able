@@ -68,7 +68,11 @@ func (g *gen) inferStructLiteral(expr *ast.StructLiteral, template *structTempla
 			}
 		}
 	}
-	for _, i := range order {
+	// A value that cannot be typed alone (`[]`, `Array.new()`) waits for the
+	// parameters the other fields bind.
+	retried := map[int]bool{}
+	for at := 0; at < len(order); at++ {
+		i := order[at]
 		value := values[i]
 		if value == nil {
 			return nil, g.fail(expr, "struct %s is missing field %s", template.name, template.fields[i].name)
@@ -103,6 +107,11 @@ func (g *gen) inferStructLiteral(expr *ast.StructLiteral, template *structTempla
 		actual, err := g.inferHandleType(value)
 		g.hint, g.hinted = hint, had
 		if err != nil {
+			if wantErr != nil && !retried[i] && at+1 < len(order) {
+				retried[i] = true
+				order = append(order, i)
+				continue
+			}
 			return nil, err
 		}
 		if wantErr == nil && actual.kind == kindFuture && want.kind != kindFuture && g.assignable(actual.futureResult(), want) {

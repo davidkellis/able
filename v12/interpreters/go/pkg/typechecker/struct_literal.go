@@ -322,19 +322,7 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 
 	if hasInfo && len(structInfo.TypeParams) > 0 && len(typeArgs) == 0 {
 		subst := make(map[string]Type)
-		inferred := StructInstanceType{
-			StructName: structName,
-			Fields:     fields,
-			Positional: positional,
-		}
-		// The declaration's own parameters stay open so the fields bind them.
-		params := make([]Type, len(structInfo.TypeParams))
-		for i, param := range structInfo.TypeParams {
-			if param.Name != "" {
-				params[i] = TypeParameterType{ParameterName: param.Name}
-			}
-		}
-		diags = append(diags, c.inferStructArguments(structInfo, params, inferred, subst, expr, -1)...)
+		diags = append(diags, c.inferLiteralFieldArguments(structInfo, expr, valueTypes, fields, positional, subst)...)
 		typeArgs = make([]Type, len(structInfo.TypeParams))
 		for i, param := range structInfo.TypeParams {
 			if param.Name == "" {
@@ -360,23 +348,8 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 				labels[i] = c.inferredTypeLabel(arg)
 			}
 			expr.TypeArguments = labels
-			subst := make(map[string]Type, len(structInfo.TypeParams))
-			for i, param := range structInfo.TypeParams {
-				if param.Name != "" {
-					subst[param.Name] = typeArgs[i]
-				}
-			}
-			for name, declared := range structInfo.Fields {
-				if _, set := fields[name]; set {
-					fields[name] = substituteType(declared, subst)
-				}
-			}
-			for i := range positional {
-				if i < len(structInfo.Positional) {
-					positional[i] = substituteType(structInfo.Positional[i], subst)
-				}
-			}
 		}
+		instantiateLiteralFields(structInfo, typeArgs, fields, positional)
 	}
 
 	instance := StructInstanceType{
