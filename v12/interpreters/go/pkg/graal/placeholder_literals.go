@@ -83,7 +83,8 @@ func comparison(op string) bool {
 // constrainPlaceholderOperands types the operands of a binary placeholder
 // expression. A bare placeholder takes the type of the other operand when that
 // operand holds no placeholder and is not an untyped integer; otherwise the
-// operands default to i64 as before.
+// body does not determine the operand types and the lambda stays generic, as
+// `{ x => x + 1 }` does.
 func (g *gen) constrainPlaceholderOperands(n *ast.BinaryExpression, types []valType) (valType, error) {
 	if n.Operator == "&&" || n.Operator == "||" {
 		for _, side := range []ast.Expression{n.Left, n.Right} {
@@ -96,7 +97,7 @@ func (g *gen) constrainPlaceholderOperands(n *ast.BinaryExpression, types []valT
 	if !arithmetic(n.Operator) && !comparison(n.Operator) {
 		return valType{}, g.fail(n, "this placeholder expression is not lowered yet")
 	}
-	want := longType()
+	var want valType
 	open, known := n.Left, n.Right
 	if !containsPlaceholder(open) {
 		open, known = known, open
@@ -118,6 +119,9 @@ func (g *gen) constrainPlaceholderOperands(n *ast.BinaryExpression, types []valT
 			}
 			return got, nil
 		}
+	}
+	if want.kind == 0 {
+		return valType{}, g.fail(n, "cannot infer the operand types of this placeholder expression")
 	}
 	for _, side := range []ast.Expression{n.Left, n.Right} {
 		if containsPlaceholder(side) {

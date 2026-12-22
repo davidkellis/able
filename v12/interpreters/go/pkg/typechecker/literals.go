@@ -18,6 +18,8 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 			// Partial application fixes the call's selections (spec 10.3.5),
 			// so the call is checked with its placeholders unknown.
 			diags = c.checkPlaceholderUsingCall(env, call)
+		} else if ok {
+			diags = c.checkPlaceholderCallArity(env, call)
 		}
 		params := make([]Type, plan.paramCount)
 		for i := range params {
@@ -337,7 +339,7 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	if conditional, ok := expr.(*ast.IfExpression); ok && conditional != nil {
 		return c.checkIfExpressionWithExpectedType(env, conditional, expected)
 	}
-	if match, ok := expr.(*ast.MatchExpression); ok && match != nil {
+	if match, ok := expr.(*ast.MatchExpression); ok && match != nil && !ast.HasVisiblePlaceholder(match.Subject) {
 		return c.checkMatchExpressionWithExpectedType(env, match, expected)
 	}
 	if _, callable := expected.(FunctionType); callable {

@@ -39,6 +39,7 @@ var funcValueClasses map[string]string
 func resetCompileState() {
 	openTextPrepared = nil
 	resetCaptureState()
+	kernelRequired = false
 	scopedProgram, scopedCallsNeeded = nil, false
 	dynamicGenericRequests = nil
 	dynamicSemanticTypes = nil

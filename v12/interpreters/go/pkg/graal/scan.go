@@ -259,6 +259,15 @@ func (g *gen) scanExpr(expr ast.Expression) error {
 		}
 		return g.scanPartial(plan)
 	}
+	if _, form := placeholderOperands(expr); form {
+		// The subject and clauses are typed in the lambda, not here.
+		if lambda, owned, err := g.placeholderLambda(expr); owned || err != nil {
+			if err != nil {
+				return err
+			}
+			return g.scanExpr(lambda)
+		}
+	}
 	switch n := expr.(type) {
 	case *ast.BinaryExpression:
 		if isComparison(n.Operator) && g.hinted {

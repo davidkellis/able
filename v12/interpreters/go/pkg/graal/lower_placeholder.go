@@ -195,14 +195,6 @@ func (g *gen) constrainPlaceholder(expr ast.Expression, expected valType, types 
 			return valType{}, g.fail(n, "placeholder expression has the wrong type")
 		}
 		return got, nil
-	case *ast.UnaryExpression:
-		if n.Operator != ast.UnaryOperatorNegate {
-			return valType{}, g.fail(n, "this placeholder expression is not lowered yet")
-		}
-		if _, err := g.constrainPlaceholder(n.Operand, longType(), types); err != nil {
-			return valType{}, err
-		}
-		return longType(), nil
 	default:
 		return valType{}, g.fail(expr, "this placeholder expression is not lowered yet")
 	}
@@ -320,11 +312,14 @@ func rewriteNamedPlaceholder(expr ast.Expression, prefix string) ast.Expression 
 		copy := *n
 		copy.Expression = rewriteNamedPlaceholder(n.Expression, prefix)
 		return &copy
+	case *ast.BlockExpression:
+		return rewritePlaceholderBlock(n, prefix)
 	default:
 		if rewritten, ok := rewritePlaceholderLiteral(expr, prefix); ok {
 			return rewritten
 		}
-		return expr
+		rewrite := func(part ast.Expression) ast.Expression { return rewriteNamedPlaceholder(part, prefix) }
+		return mapPlaceholderOperands(expr, rewrite, rewrite)
 	}
 }
 
@@ -402,6 +397,12 @@ func (g *gen) visiblePlaceholder(expr ast.Expression, root bool) bool {
 		}
 		return false
 	default:
+		operands, _ := placeholderOperands(expr)
+		for _, operand := range operands {
+			if g.visiblePlaceholder(operand, false) {
+				return true
+			}
+		}
 		return false
 	}
 }
@@ -477,6 +478,16 @@ func placeholderArity(expr ast.Expression) (int, error) {
 					}
 				}
 			}
+		default:
+			if !containsPlaceholder(expr) {
+				return nil
+			}
+			parts, _ := placeholderOperands(expr)
+			for _, part := range append(parts, placeholderBranches(expr)...) {
+				if err := walk(part); err != nil {
+					return err
+				}
+			}
 		}
 		return nil
 	}
@@ -531,6 +542,11 @@ func containsPlaceholder(expr ast.Expression) bool {
 			parts, _ := placeholderLiteralParts(n)
 			for _, part := range parts {
 				walk(part)
+			}
+		default:
+			operands, _ := placeholderOperands(expr)
+			for _, operand := range operands {
+				walk(operand)
 			}
 		}
 	}
@@ -635,6 +651,15 @@ func collectPlaceholderIdents(expr ast.Expression, found map[string]bool) {
 		parts, _ := placeholderLiteralParts(n)
 		for _, part := range parts {
 			collectPlaceholderIdents(part, found)
+		}
+	default:
+		if _, ok := placeholderOperands(expr); ok {
+			ast.Walk(expr, func(node ast.Node) bool {
+				if id, ok := node.(*ast.Identifier); ok {
+					found[id.Name] = true
+				}
+				return true
+			})
 		}
 	}
 }
