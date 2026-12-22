@@ -90,8 +90,9 @@ type spawnSite struct {
 }
 
 type gen struct {
-	adaptingReturn         bool     // coercing a function result (mismatch wording)
-	staticSite             ast.Node // the type-qualified call being lowered, for its designations
+	adaptingReturn         bool              // coercing a function result (mismatch wording)
+	region                 *designationScope // designations in effect at the code being lowered
+	staticSite             ast.Node          // the type-qualified call being lowered, for its designations
 	arrayReserves          *privateArrayReserveState
 	loopRemainders         map[*ast.BinaryExpression]binding
 	preserveRuntimeCodec   bool
@@ -450,6 +451,7 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		}
 	}()
 	defer g.source(stmt)()
+	defer g.inRegion(stmt)()
 	if expr, ok := stmt.(ast.Expression); ok {
 		if native, err := g.nativeArrayInterfaceCall(expr); native != nil || err != nil {
 			if err != nil {

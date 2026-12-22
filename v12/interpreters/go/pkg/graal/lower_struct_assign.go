@@ -721,7 +721,7 @@ func (g *gen) canNarrow(expect, annotated valType) bool {
 	if (expect.kind == kindOption || expect.kind == kindResult) && expect.elem != nil && annotated.same(*expect.elem) {
 		return true
 	}
-	return expect.kind == kindInterface && typeImplementsClass(annotated, expect.class, g.structs)
+	return expect.kind == kindInterface && typeImplementsClass(g.regionEvidence(annotated, expect), expect.class, g.structs)
 }
 
 func (g *gen) emitNarrowTest(expect, annotated valType, miss string) error {

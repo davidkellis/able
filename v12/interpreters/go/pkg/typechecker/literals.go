@@ -412,6 +412,9 @@ loop:
 			diags = append(diags, c.checkStatement(blockEnv, s)...)
 		}
 	}
+	if c.designatedBlockValue(resultType, expected) {
+		resultType = expected
+	}
 	c.infer.set(e, resultType)
 	return diags, resultType
 }

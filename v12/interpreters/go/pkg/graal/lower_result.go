@@ -116,6 +116,8 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 		}
 		return nil
 	}
+	defer g.inRegion(at)()
+	got = g.regionEvidence(got, want)
 	if got.same(want) {
 		if narrowsOpaqueTypeEvidence(got, want) {
 			return g.fail(at, "cannot select a concrete implementation for a joined captured proof")
@@ -151,9 +153,6 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 			}
 			return g.coerce(structForm, want, at)
 		}
-	}
-	if want.kind == kindInterface && got.kind != kindInterface {
-		got = g.designatedValue(at, got)
 	}
 	if want.kind == kindInterface && want.class != errorClass && !(got.kind == kindInterface && ifaceExtends(got.class, want.class)) && typeImplementsClass(got, want.class, g.structs) {
 		return g.emitInterfaceView(got, want, at)
@@ -247,6 +246,7 @@ func (g *gen) adaptReturn(got valType, node ast.Node) error {
 	saved := g.adaptingReturn
 	g.adaptingReturn = true
 	defer func() { g.adaptingReturn = saved }()
+	defer g.inRegion(node)()
 	ret := g.fn.ret
 	if got.kind == kindFieldValue && ret.kind != kindFieldValue && ret.kind != kindUnit && g.inDynamicRealm() && !g.assignable(got, ret) && !voidCompletionType(ret) {
 		if err := g.emitBoundaryConversion(ret, "Return type mismatch: expected "); err != nil {

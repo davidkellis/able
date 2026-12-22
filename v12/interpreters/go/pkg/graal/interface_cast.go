@@ -48,7 +48,7 @@ func (g *gen) emitCheckedInterfaceCast(got, target valType, at ast.Node) error {
 	if got.kind == kindInterface {
 		for _, layout := range allImplementationLayouts(g.structs) {
 			value := layoutSelfType(layout)
-			if !typeImplementsClass(value, got.class, g.structs) || !typeImplementsClass(value, target.class, g.structs) {
+			if !typeImplementsClass(value, got.class, g.structs) || !typeImplementsClass(g.regionEvidence(value, target), target.class, g.structs) {
 				continue
 			}
 			next := g.fresh("cast_next_type")

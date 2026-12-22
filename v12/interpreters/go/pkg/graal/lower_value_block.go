@@ -26,5 +26,26 @@ func (g *gen) emitValueBlockTail(block *ast.BlockExpression, tail func(ast.State
 	if terminated {
 		return valType{kind: kindNever}, nil
 	}
-	return tail(block.Body[last])
+	want, convert := g.designatedTail(block.Body[last], g.hint)
+	got, err := tail(block.Body[last])
+	if err != nil || !convert || got.kind == kindNever || got.same(want) {
+		return got, err
+	}
+	return want, g.coerce(got, want, block.Body[last])
+}
+
+// designatedTail reports a block's value that converts to the interface its
+// context expects only by a designation written inside the block: the
+// conversion then belongs inside the block too (§10.3.5).
+func (g *gen) designatedTail(tail ast.Statement, want valType) (valType, bool) {
+	scope := designationRegionOf[tail]
+	if !g.hinted || scope == nil || scope == g.region || !holdsInterface(want) {
+		return valType{}, false
+	}
+	got, err := g.statementValueType(tail)
+	if err != nil || got.kind == kindNever || g.assignable(got, want) {
+		return valType{}, false
+	}
+	defer g.inRegion(tail)()
+	return want, g.assignable(got, want)
 }

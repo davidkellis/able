@@ -21,6 +21,59 @@ func (g *gen) designatedValue(node ast.Node, value valType) valType {
 	return g.designatedValueIn(scope, value, 0)
 }
 
+// inRegion makes the designations in effect at node current until the returned
+// call. Synthesized nodes, which no region lists, stay in the current one.
+func (g *gen) inRegion(node ast.Node) func() {
+	scope := designationRegionOf[node]
+	if scope == nil || scope == g.region {
+		return func() {}
+	}
+	previous := g.region
+	g.region = scope
+	return func() { g.region = previous }
+}
+
+// regionEvidence gives a value converted to a type that holds an interface
+// the implementations designated where the conversion is written.
+func (g *gen) regionEvidence(got, want valType) valType {
+	if g.region == nil || got.kind == kindInterface || got.same(want) || !holdsInterface(want) {
+		return got
+	}
+	return g.designatedMembers(got)
+}
+
+func (g *gen) designatedMembers(got valType) valType {
+	if (got.kind == kindOption || got.kind == kindResult) && got.elem != nil {
+		elem := g.designatedMembers(*got.elem)
+		got.elem = &elem
+	} else if got.kind == kindUnion {
+		if layout := unionValueLayout(got); layout != nil {
+			got.variants = make([]valType, len(layout.variants))
+			for index, variant := range layout.variants {
+				got.variants[index] = g.designatedMembers(variant)
+			}
+		}
+	}
+	return g.designatedValueIn(g.region, got, 0)
+}
+
+func holdsInterface(want valType) bool {
+	if want.kind == kindInterface {
+		return true
+	}
+	if (want.kind == kindOption || want.kind == kindResult) && want.elem != nil {
+		return holdsInterface(*want.elem)
+	}
+	if want.kind == kindUnion {
+		for _, member := range patternAlternatives(want) {
+			if member.kind != kindUnion && holdsInterface(member) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 const maxDesignationDepth = 8
 
 func (g *gen) designatedValueIn(scope *designationScope, value valType, depth int) valType {

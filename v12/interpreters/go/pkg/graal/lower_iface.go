@@ -672,6 +672,7 @@ func (g *gen) typeOf(t ast.TypeExpression) (valType, error) {
 }
 
 func (g *gen) assignable(got, want valType) bool {
+	got = g.regionEvidence(got, want)
 	if assignableType(got, want, g.structs) {
 		return true
 	}

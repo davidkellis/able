@@ -29,6 +29,7 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 		return g.emitTransferExpr(native)
 	}
 	defer g.source(expr)()
+	defer g.inRegion(expr)()
 	raw := g.rawFuture
 	g.rawFuture = false
 	expected := g.futureExpected
@@ -88,6 +89,7 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 		return g.inferType(native)
 	}
 	defer g.receiverFrame(expr)()
+	defer g.inRegion(expr)()
 	raw := g.rawFuture
 	g.rawFuture = false
 	expected := g.futureExpected
