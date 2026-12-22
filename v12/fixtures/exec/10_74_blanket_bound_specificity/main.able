@@ -22,7 +22,7 @@ impl<T: Eq> Count for T { fn count(self: Self) -> String { "count eq" } }
 impl<T: Eq + Tag> Count for T { fn count(self: Self) -> String { `count ${self.tag()}` } }
 impl<T: Count> Label for T { fn label(self: Self) -> String { `label ${self.count()}` } }
 
-fn label<T: Label>(x: T) -> String { x.label() }
+fn bounded<T: Label>(x: T) -> String { x.label() }
 
 fn main() {
   print(3.show())
@@ -31,8 +31,8 @@ fn main() {
   print(Keyed { v: 1 }.show())
   print(Plain { v: 1 }.show())
   print(Plain { v: 2 }.label())
-  print(label(Full { v: 1 }))
-  print(label([1, 2]))
+  print(bounded(Full { v: 1 }))
+  print(bounded([1, 2]))
   view: Show := Plain { v: 1 }
   print(view.show())
 }
