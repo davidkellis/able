@@ -1,0 +1,21 @@
+{
+  "description": "Composite interfaces are implemented by their constituents, take type arguments, and use designated constituents",
+  "expect": {
+    "stdout": [
+      "wa",
+      "wa",
+      "bwba",
+      "r",
+      "6",
+      "6",
+      "arr 7",
+      "a",
+      "ba",
+      "a",
+      "wnamed",
+      "wnamed",
+      "named"
+    ],
+    "exit": 0
+  }
+}

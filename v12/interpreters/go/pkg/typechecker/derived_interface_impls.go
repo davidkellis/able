@@ -15,8 +15,21 @@ func (c *Checker) implementsThroughDerivedInterface(subject Type, iface Interfac
 		if !ok {
 			continue
 		}
+		if !c.implicitImplementationVisible(spec, subject) {
+			continue
+		}
 		childArgs := substituteTypes(spec.InterfaceArgs, bindings)
-		if baseInterfacesInclude(spec.Interface, childArgs, subject, iface, args, 0) {
+		if !baseInterfacesInclude(spec.Interface, childArgs, subject, iface, args, 0) {
+			continue
+		}
+		substitution := cloneTypeMap(bindings)
+		if substitution == nil {
+			substitution = map[string]Type{}
+		}
+		substitution["Self"] = subject
+		c.anchorCurrentConstraintProof()
+		obligations := substituteObligations(populateObligationSubjects(spec.Obligations, subject), substitution)
+		if ok, _, _ := c.obligationSetSatisfied(obligations); ok {
 			return true
 		}
 	}
@@ -27,15 +40,7 @@ func baseInterfacesInclude(child InterfaceType, childArgs []Type, subject Type, 
 	if depth > 8 {
 		return false
 	}
-	subst := map[string]Type{"Self": subject}
-	if pattern, ok := child.SelfTypePattern.(*ast.SimpleTypeExpression); ok && pattern.Name != nil {
-		subst[pattern.Name.Name] = subject
-	}
-	for i, param := range child.TypeParams {
-		if param.Name != "" && i < len(childArgs) && childArgs[i] != nil {
-			subst[param.Name] = childArgs[i]
-		}
-	}
+	subst := interfaceBaseSubstitution(child, childArgs, subject)
 	for _, base := range child.Bases {
 		baseIface, baseArgs, ok := interfaceFromType(base)
 		if !ok {
@@ -50,6 +55,20 @@ func baseInterfacesInclude(child InterfaceType, childArgs []Type, subject Type, 
 		}
 	}
 	return false
+}
+
+// interfaceBaseSubstitution binds the names an interface's base list may use.
+func interfaceBaseSubstitution(child InterfaceType, childArgs []Type, subject Type) map[string]Type {
+	subst := map[string]Type{"Self": subject}
+	if pattern, ok := child.SelfTypePattern.(*ast.SimpleTypeExpression); ok && pattern.Name != nil {
+		subst[pattern.Name.Name] = subject
+	}
+	for i, param := range child.TypeParams {
+		if param.Name != "" && i < len(childArgs) && childArgs[i] != nil {
+			subst[param.Name] = childArgs[i]
+		}
+	}
+	return subst
 }
 
 func interfaceArgsEquivalent(have, want []Type) bool {

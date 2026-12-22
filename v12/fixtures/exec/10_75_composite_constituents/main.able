@@ -1,0 +1,40 @@
+package main
+
+interface Reader { fn rd(self: Self) -> String }
+interface Writer { fn wr(self: Self) -> String }
+interface ReadWrite = Reader + Writer
+interface Named A for T { fn nm(self: Self) -> A }
+interface NamedRead A for T = Named A + Reader
+interface Greeter { fn greet(self: Self) -> String { "hello" } }
+interface Readable A for Array A { fn head(self: Self) -> ?A }
+interface ArrayReadable<B> for Array B = Readable<B> + Greeter
+impl Readable A for Array A { fn head(self: Self) -> ?A { self.get(0) } }
+impl Greeter for Array A { fn greet(self: Self) -> String { "arr" } }
+struct Buf { s: String }
+impl Reader for Buf { fn rd(self: Self) -> String { self.s } }
+impl Writer for Buf { fn wr(self: Self) -> String { "w" } }
+LR = impl Reader for Buf { fn rd(self: Self) -> String { "named" } }
+impl Named i32 for Buf { fn nm(self: Self) -> i32 { 5 } }
+struct Bx T { v: T }
+impl Reader for Bx T where T: Reader { fn rd(self: Self) -> String { `b${self.v.rd()}` } }
+impl Writer for Bx T { fn wr(self: Self) -> String { "bw" } }
+fn dyn_rw(x: ReadWrite) -> String { x.wr() + x.rd() }
+fn st<T: ReadWrite>(x: T) -> String { x.wr() + x.rd() }
+fn rdv(x: Reader) -> String { x.rd() }
+fn n<T: NamedRead i32>(x: T) -> i32 { x.nm() + 1 }
+fn nd(x: NamedRead i32) -> i32 { x.nm() + 1 }
+fn ar<T: ArrayReadable i32>(x: T) -> String { `${x.greet()} ${x.head()!!}` }
+fn mk() -> ReadWrite { Buf { s: "r" } }
+fn main() {
+  b := Buf { s: "a" }
+  print(dyn_rw(b)); print(st(b)); print(st(Bx { v: b })); print(rdv(mk()))
+  print(n(b)); print(nd(b)); print(ar([7]))
+  xs: Array ReadWrite := [b, Bx { v: b }]
+  for x in xs { print(x.rd()) }
+  m: ReadWrite | String := b
+  print(m match { case r: ReadWrite => r.rd(), case s: String => s })
+  print(st(b) using LR)
+  do { using LR
+  print(st(b)); z: ReadWrite := b
+  print(z.rd()) }
+}

@@ -189,6 +189,17 @@ func selectCallUsing(value valType, classes []string, structs map[string]*struct
 		}
 		if chosen != nil {
 			value, used = withSelectedCallDictionary(value, chosen, class), true
+		} else if iface.composite {
+			// A composite is proved by its constituents (§10.1.5).
+			constituents := make([]string, len(iface.bases))
+			for index, base := range iface.bases {
+				constituents[index] = base.className
+			}
+			selected, applied, err := selectCallUsing(value, constituents, structs, ifaces, selections, depth)
+			if err != nil {
+				return valType{}, false, err
+			}
+			value, used = selected, used || applied
 		} else if composed, ok, err := composeCallUsing(value, iface, selections, depth); err != nil {
 			return valType{}, false, err
 		} else if ok {

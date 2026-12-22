@@ -221,6 +221,16 @@ func (c *Checker) typeImplementsInterfaceUncached(subject Type, iface InterfaceT
 	if c.unionHasStructuralEquality(subject, iface, args) || c.implementsThroughDerivedInterface(subject, iface, args) {
 		return true, ""
 	}
+	if iface.Composite {
+		// An explicit implementation of the composite decides, also when it is
+		// ambiguous; otherwise its constituents do.
+		if ok, detail := c.implementationProvidesInterface(subject, iface, args); ok || isAmbiguousImplementationDetail(detail) {
+			return ok, detail
+		}
+		if ok, detail := c.implementsComposite(subject, iface, args); ok || detail != "" {
+			return ok, detail
+		}
+	}
 	var implDetail string
 	switch val := subject.(type) {
 	case NullableType:

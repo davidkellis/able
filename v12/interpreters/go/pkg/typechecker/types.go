@@ -92,6 +92,7 @@ type InterfaceType struct {
 	Methods         map[string]FunctionType
 	DefaultMethods  map[string]bool
 	SelfTypePattern ast.TypeExpression
+	Composite       bool // only constituents, no methods of its own (§10.1.5)
 }
 
 func (i InterfaceType) Name() string { return "Interface:" + i.InterfaceName }

@@ -275,6 +275,7 @@ func (c *declarationCollector) registerTypeDeclaration(stmt ast.Statement) {
 				Methods:         methods,
 				DefaultMethods:  defaults,
 				SelfTypePattern: s.SelfTypePattern,
+				Composite:       len(s.Signatures) == 0 && len(s.BaseInterfaces) > 0,
 			}
 			for _, base := range s.BaseInterfaces {
 				ifaceType.Bases = append(ifaceType.Bases, c.resolveTypeExpression(base, paramScope))

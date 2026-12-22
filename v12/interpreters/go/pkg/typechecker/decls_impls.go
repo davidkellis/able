@@ -358,68 +358,18 @@ func (c *declarationCollector) interfaceExplicitParamCount(name string, iface In
 			}
 		}
 	}
-	if len(iface.TypeParams) == 0 {
-		return 0
-	}
-	count := 0
-	seenInferred := false
-	for _, param := range iface.TypeParams {
-		if param.IsInferred {
-			seenInferred = true
-		}
-		if param.Name == "" || param.IsInferred {
-			continue
-		}
-		count++
-	}
-	if seenInferred {
-		return count
-	}
-	selfNames := collectSelfPatternNames(iface.SelfTypePattern)
-	if len(selfNames) == 0 {
-		return len(iface.TypeParams)
-	}
-	count = 0
-	for _, param := range iface.TypeParams {
-		if param.Name == "" {
-			continue
-		}
-		if _, ok := selfNames[param.Name]; ok {
-			continue
-		}
-		count++
-	}
-	return count
+	return interfaceExplicitParamCountFromType(iface)
 }
 
+// interfaceExplicitParamCountFromType counts the declared parameters, which an
+// application must supply. A parameter may also occur in the self pattern
+// (`interface Readable A for Array A`); a bare self variable that repeats a
+// parameter (`interface Show T for T`) is the implementing type instead.
 func interfaceExplicitParamCountFromType(iface InterfaceType) int {
-	if len(iface.TypeParams) == 0 {
-		return 0
-	}
+	self, _ := iface.SelfTypePattern.(*ast.SimpleTypeExpression)
 	count := 0
-	seenInferred := false
 	for _, param := range iface.TypeParams {
-		if param.IsInferred {
-			seenInferred = true
-		}
-		if param.Name == "" || param.IsInferred {
-			continue
-		}
-		count++
-	}
-	if seenInferred {
-		return count
-	}
-	selfNames := collectSelfPatternNames(iface.SelfTypePattern)
-	if len(selfNames) == 0 {
-		return len(iface.TypeParams)
-	}
-	count = 0
-	for _, param := range iface.TypeParams {
-		if param.Name == "" {
-			continue
-		}
-		if _, ok := selfNames[param.Name]; ok {
+		if param.Name == "" || param.IsInferred || self != nil && self.Name != nil && self.Name.Name == param.Name {
 			continue
 		}
 		count++

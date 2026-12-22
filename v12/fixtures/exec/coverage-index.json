@@ -797,5 +797,8 @@
   {"id": "exec/12_41_channel_arms_and_cleanup", "status": "seeded", "spec_sections": ["12.5", "12.6"], "focus": "try_recv/try_send await arms and channel use in cancelled tasks"},
   {"id": "exec/13_63_import_forms", "status": "seeded", "spec_sections": ["9.4", "13.4"], "focus": "types through block imports and package aliases, re-exported method sets, dynimport without alias"},
   {"id": "exec/10_73_using_inferred_positions", "status": "seeded", "spec_sections": ["10.3.5", "10.3.6"], "focus": "designations through nested parameter positions, blanket designations over a caller's choice, and results of selected calls"},
-  {"id": "exec/10_74_blanket_bound_specificity", "status": "seeded", "spec_sections": ["10.2.5"], "focus": "blanket implementations with overlapping bounds: constraint superset wins, chained bounds"}
+  {"id": "exec/10_74_blanket_bound_specificity", "status": "seeded", "spec_sections": ["10.2.5"], "focus": "blanket implementations with overlapping bounds: constraint superset wins, chained bounds"},
+  {"id": "exec/10_75_composite_constituents", "status": "seeded", "spec_sections": ["10.1.5"], "focus": "a type implementing every constituent implements the composite, as value and bound; generic composites"},
+  {"id": "exec/10_76_using_scope_only_implementation", "status": "seeded", "spec_sections": ["10.3.4", "10.3.5"], "focus": "upcasts under a designation when no unnamed implementation exists"},
+  {"id": "exec/10_75_composite_constituents_diag", "status": "seeded", "spec_sections": ["10.1.5"], "focus": "a missing constituent or a self pattern that excludes the type rejects the composite"}
 ]

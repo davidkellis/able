@@ -1,0 +1,22 @@
+package main
+
+interface Reader { fn rd(self: Self) -> String }
+interface Writer { fn wr(self: Self) -> String }
+interface ReadWrite = Reader + Writer
+interface Named A for T { fn nm(self: Self) -> A }
+interface OnlyBox for Box = Reader
+
+struct Box { v: i32 }
+struct Buf { s: String }
+impl Reader for Buf { fn rd(self: Self) -> String { self.s } }
+
+fn both<T: ReadWrite>(x: T) -> String { x.wr() }
+fn view(x: ReadWrite) -> String { x.wr() }
+fn box<T: OnlyBox>(x: T) -> String { x.rd() }
+
+fn main() {
+  b := Buf { s: "a" }
+  both(b)
+  view(b)
+  box(b)
+}
