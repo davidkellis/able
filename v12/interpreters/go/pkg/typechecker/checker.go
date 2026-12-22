@@ -21,9 +21,7 @@ type Checker struct {
 	taskBodyDepth          int            // spawn and iterator bodies
 	functionGenericStack   []functionGenericContext
 	rescueDepth            int
-	loopDepth              int
-	loopResultStack        []Type
-	breakpointStack        []string
+	breakTargets           []*breakTarget
 	asyncDepth             int
 	implementations        []ImplementationSpec
 	packageName            string
@@ -228,9 +226,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.taskBodyDepth = 0
 	c.functionGenericStack = nil
 	c.rescueDepth = 0
-	c.loopDepth = 0
-	c.loopResultStack = nil
-	c.breakpointStack = nil
+	c.breakTargets = nil
 	c.asyncDepth = 0
 	c.implementations = nil
 	c.methodSets = nil

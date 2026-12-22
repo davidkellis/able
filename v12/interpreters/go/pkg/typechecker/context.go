@@ -61,60 +61,6 @@ func (c *Checker) inRescueContext() bool {
 	return c.rescueDepth > 0
 }
 
-func (c *Checker) pushLoopContext() {
-	c.loopDepth++
-	c.loopResultStack = append(c.loopResultStack, UnknownType{})
-}
-
-func (c *Checker) popLoopContext() Type {
-	if c.loopDepth == 0 {
-		return UnknownType{}
-	}
-	c.loopDepth--
-	last := len(c.loopResultStack) - 1
-	result := c.loopResultStack[last]
-	c.loopResultStack = c.loopResultStack[:last]
-	return result
-}
-
-func (c *Checker) inLoopContext() bool {
-	return c.loopDepth > 0
-}
-
-func (c *Checker) recordBreakType(t Type) {
-	if len(c.loopResultStack) == 0 {
-		return
-	}
-	if t == nil {
-		t = PrimitiveType{Kind: PrimitiveNil}
-	}
-	idx := len(c.loopResultStack) - 1
-	c.loopResultStack[idx] = mergeCompatibleTypesSlice(c.loopResultStack[idx], t)
-}
-
-func (c *Checker) pushBreakpointLabel(label string) {
-	if label == "" {
-		return
-	}
-	c.breakpointStack = append(c.breakpointStack, label)
-}
-
-func (c *Checker) popBreakpointLabel() {
-	if len(c.breakpointStack) == 0 {
-		return
-	}
-	c.breakpointStack = c.breakpointStack[:len(c.breakpointStack)-1]
-}
-
-func (c *Checker) hasBreakpointLabel(label string) bool {
-	for i := len(c.breakpointStack) - 1; i >= 0; i-- {
-		if c.breakpointStack[i] == label {
-			return true
-		}
-	}
-	return false
-}
-
 func (c *Checker) pushAsyncContext() {
 	c.asyncDepth++
 }

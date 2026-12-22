@@ -106,7 +106,7 @@ func (g *gen) finishLocals() {
 				g.markCaptured(name)
 			}
 		}
-		for _, name := range placeholderFrees(g.fn.fn.Body) {
+		for _, name := range placeholderFrees(g.fn.fn.Body, g.rootsPlaceholder) {
 			g.markCaptured(name)
 		}
 		for _, name := range spawnFrees(g.fn.fn.Body) {
@@ -358,6 +358,10 @@ func walkNode(node ast.Node, bound map[string]bool, found map[string]bool, enter
 				if pattern, ok := n.Left.(ast.Pattern); ok {
 					noteBoundPattern(pattern, bound)
 				}
+			}
+		case *ast.BreakpointExpression:
+			if bound != nil && n.Target != nil {
+				bound[n.Target.Name] = true
 			}
 		case *ast.ForLoop:
 			noteBoundPattern(n.Pattern, bound)

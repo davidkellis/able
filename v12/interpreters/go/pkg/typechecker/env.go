@@ -1,6 +1,10 @@
 package typechecker
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // Environment represents a lexical scope used during typechecking.
 type Environment struct {
@@ -19,6 +23,7 @@ type localLambdaBinding struct {
 	declarationEnv *Environment
 	signature      *FunctionType
 	constraintNode ast.Node
+	breakTargets   []*breakTarget // around the declaration
 }
 
 // NewEnvironment creates a new environment with an optional parent.
@@ -76,13 +81,14 @@ func (e *Environment) Lookup(name string) (Type, bool) {
 	return nil, false
 }
 
-func (e *Environment) defineLocalLambda(name string, expression *ast.LambdaExpression) {
+func (e *Environment) defineLocalLambda(name string, expression *ast.LambdaExpression, targets []*breakTarget) {
 	if e == nil || name == "" || expression == nil {
 		return
 	}
 	e.localLambdas[name] = &localLambdaBinding{
 		expression:     expression,
 		declarationEnv: e,
+		breakTargets:   slices.Clone(targets),
 	}
 }
 

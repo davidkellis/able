@@ -21,7 +21,7 @@ func (g *gen) initLocalVersions(fn *ast.FunctionDefinition) {
 	root := map[*ast.AssignmentExpression]bool{}
 	linearLocalAssignments(fn.Body, root, state.eligible)
 	blocked := map[string]bool{}
-	for _, name := range placeholderFrees(fn.Body) {
+	for _, name := range placeholderFrees(fn.Body, mayRootPlaceholder) {
 		blocked[name] = true
 	}
 	g.walkFactSyntax(fn.Body, func(node ast.Node) bool {

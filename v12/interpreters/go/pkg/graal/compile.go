@@ -208,6 +208,7 @@ type gen struct {
 	loopStack              []loopTarget
 	loops                  map[*ast.LoopExpression]loopInfo
 	bpStack                []bpTarget
+	leavesBreakpoints      bool // a nested function leaves one of this frame's breakpoints
 	bps                    map[*ast.BreakpointExpression]bpInfo
 	breakTypes             map[*ast.BreakStatement]valType
 	numericUnions          map[*ast.BinaryExpression]*numericUnionPlan
@@ -339,7 +340,7 @@ func (g *gen) prescan(fn *ast.FunctionDefinition) error {
 	if err != nil {
 		return err
 	}
-	if len(g.ensures) != 0 && g.fn.ret.kind != kindVoid {
+	if (len(g.ensures) != 0 || g.leavesBreakpoints) && g.fn.ret.kind != kindVoid {
 		g.returnLocal = g.allocSlot(g.fn.ret)
 	}
 	for expr, sig := range g.spawnFns {

@@ -73,7 +73,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		c.infer.set(e, iteratorType)
 		return diags, iteratorType
 	case *ast.LoopExpression:
-		diags, loopType := c.checkLoopExpression(env, e)
+		diags, loopType := c.checkLoopExpression(env, e, nil)
 		c.infer.set(e, loopType)
 		return diags, loopType
 	case *ast.ImplicitMemberExpression:
@@ -178,7 +178,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 	case *ast.EnsureExpression:
 		return c.checkEnsureExpression(env, e)
 	case *ast.BreakpointExpression:
-		return c.checkBreakpointExpression(env, e)
+		return c.checkBreakpointExpression(env, e, nil)
 	case *ast.StringInterpolation:
 		return c.checkStringInterpolation(env, e)
 	case *ast.SpawnExpression:
@@ -338,6 +338,12 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	}
 	if conditional, ok := expr.(*ast.IfExpression); ok && conditional != nil {
 		return c.checkIfExpressionWithExpectedType(env, conditional, expected)
+	}
+	switch target := expr.(type) {
+	case *ast.BreakpointExpression:
+		return c.checkBreakpointExpression(env, target, expected)
+	case *ast.LoopExpression:
+		return c.checkLoopExpression(env, target, expected)
 	}
 	if match, ok := expr.(*ast.MatchExpression); ok && match != nil && !ast.HasVisiblePlaceholder(match.Subject) {
 		return c.checkMatchExpressionWithExpectedType(env, match, expected)
@@ -694,6 +700,7 @@ func (c *Checker) checkIteratorLiteral(env *Environment, lit *ast.IteratorLitera
 		bodyEnv.Define(lit.Binding.Name, UnknownType{})
 	}
 	bodyEnv.Define("gen", UnknownType{})
+	defer c.enterFunctionBody()()
 	var inferred Type = UnknownType{}
 	var diags []Diagnostic
 	for _, stmt := range lit.Body {

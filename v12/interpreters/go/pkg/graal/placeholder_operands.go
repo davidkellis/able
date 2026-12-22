@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"sort"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // Postfix, range and branching forms do not expect a function either, so a
 // placeholder in the value they inspect makes the whole form the lambda
@@ -130,4 +134,67 @@ func rewritePlaceholderBlock(body *ast.BlockExpression, prefix string) *ast.Bloc
 	}
 	inheritSyntaxSource(body, &copied)
 	return &copied
+}
+
+// eachPlaceholderLambda visits the outermost placeholder lambdas written in
+// body itself, not in its nested functions.
+func eachPlaceholderLambda(body ast.Node, root func(ast.Expression) bool, visit func(ast.Expression)) {
+	ast.Walk(body, func(node ast.Node) bool {
+		switch n := node.(type) {
+		case *ast.LambdaExpression, *ast.FunctionDefinition, *ast.IteratorLiteral:
+			return false
+		case *ast.SpawnExpression:
+			if n == nil {
+				return false
+			}
+			// The caller evaluates a spawned call's arguments.
+			_, block := n.Expression.(*ast.BlockExpression)
+			return !block
+		}
+		expr, ok := node.(ast.Expression)
+		if !ok || !containsPlaceholder(expr) {
+			return true
+		}
+		if pipe, ok := expr.(*ast.BinaryExpression); ok && isPipe(pipe.Operator) && containsPlaceholder(pipe.Right) {
+			visit(pipe.Right)
+			return true
+		}
+		if root(expr) {
+			visit(expr)
+			return false
+		}
+		return true
+	})
+}
+
+func (g *gen) rootsPlaceholder(expr ast.Expression) bool { return g.visiblePlaceholder(expr, true) }
+
+// mayRootPlaceholder decides without types: a call may be the lambda even if
+// its argument turns out to be one of its own.
+func mayRootPlaceholder(expr ast.Expression) bool {
+	switch expr.(type) {
+	case *ast.IfExpression, *ast.BlockExpression, *ast.LoopExpression, *ast.EnsureExpression:
+		return false
+	}
+	_, root, err := ast.PlaceholderLambdaArity(expr)
+	return root || err != nil
+}
+
+// placeholderFrees names what the body's placeholder lambdas may capture.
+func placeholderFrees(body *ast.BlockExpression, root func(ast.Expression) bool) []string {
+	found := map[string]bool{}
+	eachPlaceholderLambda(body, root, func(expr ast.Expression) {
+		ast.Walk(expr, func(node ast.Node) bool {
+			if id, ok := node.(*ast.Identifier); ok && id != nil {
+				found[id.Name] = true
+			}
+			return true
+		})
+	})
+	names := make([]string, 0, len(found))
+	for name := range found {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return names
 }

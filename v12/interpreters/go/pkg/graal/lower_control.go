@@ -140,6 +140,7 @@ type bpInfo struct {
 	name   string
 	valued bool
 	result binding
+	prefix binding
 }
 
 type bpTarget struct {
@@ -170,7 +171,7 @@ func (g *gen) findBreakpoint(name string) (bpTarget, bool) {
 
 func (g *gen) scanBreak(stmt *ast.BreakStatement) error {
 	if stmt.Label != nil {
-		if _, ok := g.findBreakpoint(stmt.Label.Name); !ok {
+		if _, ok := g.findBreakpoint(stmt.Label.Name); !ok && stmt.Target == nil {
 			return g.fail(stmt, "unknown break label")
 		}
 	}
@@ -198,6 +199,9 @@ func (g *gen) scanContinue(stmt *ast.ContinueStatement) error {
 func (g *gen) emitBreak(stmt *ast.BreakStatement) error {
 	if stmt.Label != nil {
 		target, ok := g.findBreakpoint(stmt.Label.Name)
+		if !ok && stmt.Target != nil {
+			return g.emitNonlocalBreak(stmt)
+		}
 		if !ok {
 			return g.fail(stmt, "unknown break label")
 		}
@@ -365,7 +369,8 @@ func (g *gen) scanBreakpoint(expr *ast.BreakpointExpression, asValue bool) error
 		g.bps[expr] = info
 		return nil
 	}
-	g.bps[expr] = bpInfo{name: expr.Label.Name}
+	g.bps[expr] = bpInfo{name: expr.Label.Name, prefix: g.breakPrefixSlot(expr)}
+	result := g.declareBreakTarget(expr)
 	g.bpStack = append(g.bpStack, bpTarget{name: expr.Label.Name})
 	err := g.scanStmts(expr.Body.Body)
 	g.bpStack = g.bpStack[:len(g.bpStack)-1]
@@ -375,6 +380,9 @@ func (g *gen) scanBreakpoint(expr *ast.BreakpointExpression, asValue bool) error
 	typ, err := g.breakpointType(expr)
 	if err != nil {
 		return err
+	}
+	if result != nil {
+		*result = typ
 	}
 	info := g.bps[expr]
 	info.result.typ = typ
@@ -388,6 +396,13 @@ func (g *gen) breakpointType(expr *ast.BreakpointExpression) (valType, error) {
 	types, err := g.transferValueTypes(expr.Body, expr.Label.Name)
 	if err != nil {
 		return valType{}, err
+	}
+	if expr.Target != nil {
+		nested, err := g.nonlocalBreakTypes(expr.Body, expr.Target.Name)
+		if err != nil {
+			return valType{}, err
+		}
+		types = append(types, nested...)
 	}
 	if !g.statementTerminates(expr.Body) {
 		typ, err := g.blockValueType(expr.Body)
@@ -412,19 +427,25 @@ func (g *gen) emitBreakpoint(expr *ast.BreakpointExpression, asValue bool) (valT
 	}
 	end := g.fresh("bp")
 	base := append([]vinfo(nil), g.a.stack...)
+	var frame *breakFrame
+	if expr.Target != nil {
+		frame = g.enterBreakTarget(expr)
+	}
 	g.bpStack = append(g.bpStack, bpTarget{
 		name:   info.name,
 		end:    end,
 		valued: asValue && info.valued,
 		result: info.result,
-		depth:  len(g.ensureStack), prefix: base,
+		depth:  frame.outerDepth(g), prefix: base,
 	})
+	terminated := false
 	if asValue {
 		typ, err := g.emitValueBlock(expr.Body)
 		if err != nil {
 			g.bpStack = g.bpStack[:len(g.bpStack)-1]
 			return valType{}, err
 		}
+		terminated = typ.kind == kindNever
 		if typ.kind != kindNever {
 			if err := g.coerce(typ, info.result.typ, expr); err != nil {
 				g.bpStack = g.bpStack[:len(g.bpStack)-1]
@@ -432,11 +453,17 @@ func (g *gen) emitBreakpoint(expr *ast.BreakpointExpression, asValue bool) (valT
 			}
 			g.store(info.result.slot, info.result.typ)
 		}
-	} else if _, err := g.emitStmtList(expr.Body.Body); err != nil {
-		g.bpStack = g.bpStack[:len(g.bpStack)-1]
-		return valType{}, err
+	} else {
+		var err error
+		if terminated, err = g.emitStmtList(expr.Body.Body); err != nil {
+			g.bpStack = g.bpStack[:len(g.bpStack)-1]
+			return valType{}, err
+		}
 	}
 	g.bpStack = g.bpStack[:len(g.bpStack)-1]
+	if frame != nil {
+		g.leaveBreakTarget(frame, info, asValue, terminated, end)
+	}
 	if info.result.typ.kind == kindNever {
 		return valType{kind: kindNever}, nil
 	}

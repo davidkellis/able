@@ -17,6 +17,8 @@ type bindingResolver struct {
 	singletons       map[string]bool
 	singletonGlobals map[string]string
 	receiver         *ast.Identifier
+	breakpoints      []lexicalBreakpoint
+	functionDepth    int
 }
 
 func resolveModuleBindings(file string, module *ast.Module) error {
@@ -135,6 +137,7 @@ func (r *bindingResolver) bind(id *ast.Identifier, fresh bool) *ast.Identifier {
 func (r *bindingResolver) function(params []*ast.FunctionParameter, body *ast.BlockExpression) error {
 	r.push()
 	defer r.pop()
+	defer r.enterFunction()()
 	receiver := r.receiver
 	defer func() { r.receiver = receiver }()
 	for _, param := range params {
@@ -194,6 +197,7 @@ func (r *bindingResolver) statements(body []ast.Statement) error {
 				return err
 			}
 		case *ast.BreakStatement:
+			r.breakTarget(n)
 			if err := r.expression(&n.Value); err != nil {
 				return err
 			}

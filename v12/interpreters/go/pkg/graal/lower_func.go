@@ -199,22 +199,8 @@ func (g *gen) lambdaType(lambda *ast.LambdaExpression) (valType, error) {
 				return typ, err
 			}
 		}
-		block := lambdaBlock(lambda)
-		def := &ast.FunctionDefinition{ID: ast.NewIdentifier("lambda"), Body: block, Params: lambda.Params}
-		sig := &fnSig{name: "lambda", fn: def, params: params, self: g.fn.self, subst: g.subst, inferReturn: true, dynImports: g.capturedDynImports(), home: g.fn.home, defaultIface: g.fn.defaultIface}
-		sig.lexicalReturns = g.localReturnContext()
-		for _, name := range lambdaFree(lambda) {
-			if bound, ok := g.lookupBinding(name); ok {
-				sig.captureNames = append(sig.captureNames, name)
-				sig.captureTypes = append(sig.captureTypes, bound.typ)
-				if missing := g.undefinedSlots[bound.slot]; missing != "" {
-					if sig.undefinedCaptures == nil {
-						sig.undefinedCaptures = map[string]string{}
-					}
-					sig.undefinedCaptures[name] = missing
-				}
-			}
-		}
+		sig := g.lambdaInferenceSig(lambda, params)
+		sig.inferReturn = true
 		var err error
 		ret, err = g.functionReturn(sig)
 		if err != nil {
@@ -228,6 +214,27 @@ func (g *gen) lambdaType(lambda *ast.LambdaExpression) (valType, error) {
 		}
 	}
 	return funcType(params, ret), nil
+}
+
+// lambdaInferenceSig describes a lambda body for inference: it sees the
+// enclosing frame's bindings as captures.
+func (g *gen) lambdaInferenceSig(lambda *ast.LambdaExpression, params []valType) *fnSig {
+	def := &ast.FunctionDefinition{ID: ast.NewIdentifier("lambda"), Body: lambdaBlock(lambda), Params: lambda.Params}
+	sig := &fnSig{name: "lambda", fn: def, params: params, self: g.fn.self, subst: g.subst, dynImports: g.capturedDynImports(), home: g.fn.home, defaultIface: g.fn.defaultIface}
+	sig.lexicalReturns = g.localReturnContext()
+	for _, name := range lambdaFree(lambda) {
+		if bound, ok := g.lookupBinding(name); ok {
+			sig.captureNames = append(sig.captureNames, name)
+			sig.captureTypes = append(sig.captureTypes, bound.typ)
+			if missing := g.undefinedSlots[bound.slot]; missing != "" {
+				if sig.undefinedCaptures == nil {
+					sig.undefinedCaptures = map[string]string{}
+				}
+				sig.undefinedCaptures[name] = missing
+			}
+		}
+	}
+	return sig
 }
 
 func lambdaBlock(lambda *ast.LambdaExpression) *ast.BlockExpression {
