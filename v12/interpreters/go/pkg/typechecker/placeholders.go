@@ -108,7 +108,7 @@ func argumentExpectsFunction(callee Type, args, index int) bool {
 // type, as its body is not checked separately.
 func (c *Checker) checkPlaceholderArgument(env *Environment, arg ast.Expression, expected Type) ([]Diagnostic, Type) {
 	diags, typ := c.checkExpression(env, arg)
-	want, ok := expected.(FunctionType)
+	want, ok := callableContext(expected)
 	if !ok {
 		return diags, typ
 	}
@@ -174,7 +174,7 @@ func isFunctionParameterType(t Type) bool {
 		}
 		t = alias.Target
 	}
-	_, ok := t.(FunctionType)
+	_, ok := callableContext(t)
 	return ok
 }
 

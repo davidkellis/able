@@ -610,6 +610,12 @@ func typeSpecificityScore(t Type) int {
 			total += typeSpecificityScore(member)
 		}
 		return total
+	case FunctionType:
+		score := 1 + typeSpecificityScore(val.Return)
+		for _, param := range val.Params {
+			score += typeSpecificityScore(param)
+		}
+		return score
 	case TypeParameterType:
 		return 0
 	default:

@@ -28,6 +28,11 @@ func (g *gen) placeholderLambda(expr ast.Expression) (*ast.LambdaExpression, boo
 	if !g.ownsPlaceholder(expr) {
 		return nil, false, nil
 	}
+	if callable, ok := g.applyContext(g.hint); ok && g.hinted {
+		saved := g.hint
+		g.hint = callable
+		defer func() { g.hint = saved }()
+	}
 	original := expr
 	var err error
 	expr, err = g.bindNestedPlaceholderArguments(expr)

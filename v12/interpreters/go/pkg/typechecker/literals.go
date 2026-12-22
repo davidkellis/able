@@ -299,7 +299,7 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 		return c.checkExpression(env, expr)
 	}
 	c.narrowLocalFromExpected(env, expr, expected)
-	if expectedCallable, ok := expected.(FunctionType); ok {
+	if expectedCallable, ok := callableContext(expected); ok {
 		if lambda, ok := expr.(*ast.LambdaExpression); ok && lambda != nil {
 			return c.checkLambdaExpressionWithExpectedType(env, lambda, &expectedCallable)
 		}
@@ -329,7 +329,7 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	}
 	if call, ok := expr.(*ast.FunctionCall); ok && call != nil {
 		if _, lambda := c.placeholderLambdaPlan(env, call); lambda {
-			if _, callable := expected.(FunctionType); callable {
+			if _, callable := callableContext(expected); callable {
 				return c.checkPlaceholderArgument(env, call, expected)
 			}
 			return c.checkExpression(env, call)
@@ -348,7 +348,7 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	if match, ok := expr.(*ast.MatchExpression); ok && match != nil && !ast.HasVisiblePlaceholder(match.Subject) {
 		return c.checkMatchExpressionWithExpectedType(env, match, expected)
 	}
-	if _, callable := expected.(FunctionType); callable {
+	if _, callable := callableContext(expected); callable {
 		// A placeholder lambda (`@ + x` returned as `i32 -> i32`) takes the
 		// expected function type of its arity (spec 7.6.3).
 		if _, lambda := c.placeholderLambdaPlan(env, expr); lambda {
@@ -821,6 +821,12 @@ func (c *Checker) resolveApplyCall(calleeType Type, argTypes []Type, call *ast.F
 		})
 	}
 	switch t := calleeType.(type) {
+	case TypeParameterType:
+		for _, bound := range c.typeParamConstraints(t.ParameterName) {
+			if res := c.resolveConstraintInterfaceType(bound); res.err == "" && res.iface.InterfaceName == "Apply" {
+				return c.resolveApplyCall(bound, argTypes, call)
+			}
+		}
 	case AppliedType:
 		if iface, ok := t.Base.(InterfaceType); ok && iface.InterfaceName == "Apply" {
 			ret := Type(UnknownType{})

@@ -8,6 +8,22 @@ import "able/interpreter-go/pkg/ast"
 // 7.6.3). Only methods without their own type parameters are consulted, and
 // every visible candidate must agree.
 func (g *gen) placeholderArgumentContexts(call *ast.FunctionCall) []valType {
+	params := g.argumentContexts(call)
+	copied := false
+	for i, param := range params {
+		callable, ok := g.applyContext(param)
+		if !ok {
+			continue
+		}
+		if !copied {
+			params, copied = append([]valType(nil), params...), true
+		}
+		params[i] = callable
+	}
+	return params
+}
+
+func (g *gen) argumentContexts(call *ast.FunctionCall) []valType {
 	if params := g.declaredArgumentContexts(call); params != nil {
 		return params
 	}

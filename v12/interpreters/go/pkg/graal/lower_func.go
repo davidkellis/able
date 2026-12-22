@@ -129,6 +129,18 @@ func (g *gen) noteExpectedLambda(expr ast.Expression, expected valType) error {
 			expected = *only
 		}
 	}
+	if expected.kind == kindInterface {
+		callable, ok := g.applyContext(expected)
+		if !ok {
+			for _, param := range lambda.Params {
+				if param != nil && param.ParamType == nil {
+					return g.fail(lambda, "cannot infer this function's parameter types from an interface; annotate them")
+				}
+			}
+			return nil // An implementation for functions may supply the interface.
+		}
+		expected = callable
+	}
 	if expected.kind != kindFunc || expected.elem == nil {
 		return g.fail(lambda, "this function is not lowered yet")
 	}
@@ -168,6 +180,24 @@ func (g *gen) noteExpectedLambda(expr ast.Expression, expected valType) error {
 	}
 	g.contextualLambdas[original] = lambda
 	return nil
+}
+
+// applyContext is the function type that an `Apply Args Result` value has as a
+// callable (spec 7.4.4).
+func (g *gen) applyContext(typ valType) (valType, bool) {
+	if typ.kind != kindInterface {
+		return valType{}, false
+	}
+	layout := interfaceLayoutForClass(g.ifaces, typ.class)
+	if layout == nil || layout.name != "Apply" {
+		return valType{}, false
+	}
+	for _, method := range layout.methods {
+		if method.name == "apply" && !method.generic {
+			return funcType(method.params, method.ret), true
+		}
+	}
+	return valType{}, false
 }
 
 func (g *gen) lambdaType(lambda *ast.LambdaExpression) (valType, error) {

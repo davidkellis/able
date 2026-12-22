@@ -248,7 +248,7 @@ func (g *gen) emitExpectedRaw(expr ast.Expression, want valType) (valType, error
 		g.hint, g.hinted = want, true
 	}
 	_, iterator := iteratorElement(want)
-	if want.kind == kindFunc || iterator {
+	if _, callable := g.applyContext(want); want.kind == kindFunc || iterator || callable && containsPlaceholder(expr) {
 		g.hint, g.hinted = want, true
 	}
 	if _, numericContext := contextualNumericLiteralType(want); numericContext && untypedInteger(expr) {
