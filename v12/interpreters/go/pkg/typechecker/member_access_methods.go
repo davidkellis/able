@@ -3,6 +3,8 @@ package typechecker
 import (
 	"fmt"
 	"strings"
+
+	"able/interpreter-go/pkg/ast"
 )
 
 func (c *Checker) lookupMethod(object Type, name string, allowMethodSets bool, allowTypeQualified bool) (FunctionType, bool, string) {
@@ -145,6 +147,20 @@ func (c *Checker) lookupMethodInMethodSets(object Type, name string, allowMethod
 		}
 	}
 	best := candidates[bestIdx]
+	named := -1 // the tied method whose name the call site binds (spec 9.4)
+	for idx, cand := range candidates {
+		if cand.score == best.score && functionSignaturesEquivalent(cand.fn, best.fn) && c.methodNameInScope(name, cand.selection.Function) {
+			if named >= 0 {
+				named = -1
+				break
+			}
+			named = idx
+		}
+	}
+	if named >= 0 {
+		c.lastMethodSelection = candidates[named].selection
+		return candidates[named].fn, candidates[named].score, true, ""
+	}
 	for idx, cand := range candidates {
 		if idx == bestIdx {
 			continue
@@ -158,6 +174,29 @@ func (c *Checker) lookupMethodInMethodSets(object Type, name string, allowMethod
 	}
 	c.lastMethodSelection = best.selection
 	return best.fn, best.score, true, ""
+}
+
+// methodNameInScope reports whether the member access being checked could also
+// name this method directly: it was imported by name or is declared here.
+func (c *Checker) methodNameInScope(name string, def *ast.FunctionDefinition) bool {
+	if c.memberAccessEnv == nil || def == nil {
+		return false
+	}
+	typ, ok := c.memberAccessEnv.Lookup(name)
+	if !ok {
+		return false
+	}
+	switch fn := typ.(type) {
+	case FunctionType:
+		return fn.Definition == def
+	case FunctionOverloadType:
+		for _, overload := range fn.Overloads {
+			if overload.Definition == def {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (c *Checker) methodFromMethodSetConstraints(obligations []ConstraintObligation, substitution map[string]Type, methodName string) (FunctionType, bool) {

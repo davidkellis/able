@@ -45,6 +45,7 @@ type Checker struct {
 	patternCoverage        PatternCoverageMap
 	activeMemberAccess     *ast.MemberAccessExpression
 	activeMemberCall       *ast.MemberAccessExpression
+	memberAccessEnv        *Environment // where activeMemberAccess is written
 	lastMethodSelection    MethodSelection
 	// typeQualifiedSelfLookup selects Self methods unbound for Type.m(receiver).
 	typeQualifiedSelfLookup bool

@@ -24,9 +24,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 	objectDiags, objectType := c.checkExpression(env, expr.Object)
 	diags = append(diags, objectDiags...)
 	wrapType := objectType
-	previousMemberAccess := c.activeMemberAccess
-	c.activeMemberAccess = expr
-	defer func() { c.activeMemberAccess = previousMemberAccess }()
+	previousMemberAccess, previousEnv := c.activeMemberAccess, c.memberAccessEnv
+	c.activeMemberAccess, c.memberAccessEnv = expr, env
+	defer func() { c.activeMemberAccess, c.memberAccessEnv = previousMemberAccess, previousEnv }()
 
 	var (
 		memberName       string
