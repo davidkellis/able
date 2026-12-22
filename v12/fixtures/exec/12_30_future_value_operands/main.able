@@ -1,0 +1,36 @@
+package main
+
+struct Point { x: i32 }
+
+fn square(n: i32) -> i32 { n * n }
+fn point(x: i32) -> Point { Point { x } }
+fn result(ok: bool) -> !i32 { if ok { 4 } else { FutureError { details: "bad result" } } }
+fn failing() -> i32 { raise "boom" }
+
+## `T` is inferred through the handle; the result is a plain `T`.
+fn finish<T>(task: Future T) -> T { task }
+
+fn add_one(ok: bool) -> !i32 {
+  task := spawn result(ok)
+  task! + 1
+}
+
+fn show(value: !i32) -> String {
+  value match { case e: Error => e.message(), case n: i32 => `${n}` }
+}
+
+fn main() -> void {
+  task := spawn square(10)
+  other := spawn square(3)
+  print(task + 1)
+  print(1 + task)
+  print(task + other)
+  print(-task)
+  print(task > 50)
+  print(task == 100)
+  print(finish(spawn point(5)).x)
+  print(show(add_one(true)))
+  print(show(add_one(false)))
+  failed := spawn failing()
+  print(do { `${failed + 1}` } rescue { case e: Error => "failed" })
+}

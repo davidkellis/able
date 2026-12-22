@@ -55,6 +55,11 @@ func emitFunctionOnce(filename string, pool *constPool, fn *fnSig, fns map[strin
 		aliases:       aliasesOf(fn),
 		arrays:        arrays,
 	}
+	// Lambdas and specializations are not in the package's signature scan.
+	g.trackArray(fn.ret)
+	for _, param := range fn.params {
+		g.trackArray(param)
+	}
 	if err := g.prescan(fn.fn); err != nil {
 		return methodInfo{}, err
 	}

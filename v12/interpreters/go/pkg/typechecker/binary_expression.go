@@ -13,6 +13,7 @@ func (c *Checker) checkUnaryExpression(env *Environment, expr *ast.UnaryExpressi
 	}
 	c.markNegatedLiteral(expr)
 	operandDiags, operandType := c.checkExpression(env, expr.Operand)
+	operandType = futureValueView(operandType)
 	var diags []Diagnostic
 	diags = append(diags, operandDiags...)
 	diags = append(diags, c.negatedSuffixedLiteralDiagnostics(expr)...)
@@ -129,6 +130,7 @@ func (c *Checker) checkBinaryExpression(env *Environment, expr *ast.BinaryExpres
 // checked. Compound assignments reuse it with the target's type on the left.
 func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, rightType Type) ([]Diagnostic, Type) {
 	var diags []Diagnostic
+	leftType, rightType = evaluatedOperands(expr.Operator, leftType, rightType)
 	leftType, rightType, adoptDiags := c.adoptBinaryOperands(expr, leftType, rightType)
 	diags = append(diags, adoptDiags...)
 	rightType, adoptDiags = c.adoptOperatorImplOperand(expr, leftType, rightType)

@@ -1,0 +1,29 @@
+package main
+
+import able.concurrency.{Await, Channel}
+import able.kernel.{Awaitable, AwaitWaker, AwaitRegistration}
+
+struct Ready R { run: () -> R }
+
+impl Awaitable R for Ready R {
+  fn is_ready(self: Self) -> bool { true }
+  fn register(self: Self, waker: AwaitWaker) -> AwaitRegistration {
+    AwaitRegistration { cancel: fn() -> void {} }
+  }
+  fn commit(self: Self) -> R { (self.run)() }
+}
+
+fn show(value: String | i32) -> String {
+  value match { case s: String => s, case n: i32 => `${n}` }
+}
+
+fn main() -> void {
+  channel: Channel i32 = Channel.new(1)
+  print(show(await [channel.await_receive({ v: ?i32 => "received" }), Await.default({ => 7 })]))
+  channel.send(1)
+  print(show(await [channel.await_receive({ v: ?i32 => "received" }), Await.default({ => 7 })]))
+  task := spawn do { 5 }
+  print(await [task, Await.sleep_ms(60000_i64, { => 0 })])
+  arm := Ready { run: { => 42 } }
+  print(await [arm])
+}

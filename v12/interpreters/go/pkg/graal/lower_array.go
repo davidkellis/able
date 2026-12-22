@@ -54,6 +54,11 @@ func noteArrayType(arrays map[string]valType, typ valType) {
 		}
 		return
 	}
+	if typ.kind == kindFunc {
+		for _, param := range functionShape(typ).params {
+			noteArrayType(arrays, param)
+		}
+	}
 	if typ.elem == nil {
 		return
 	}

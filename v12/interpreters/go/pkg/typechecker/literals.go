@@ -182,52 +182,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 	case *ast.SpawnExpression:
 		return c.checkSpawnExpression(env, e)
 	case *ast.AwaitExpression:
-		var diags []Diagnostic
-		iterDiags, iterType := c.checkExpression(env, e.Expression)
-		diags = append(diags, iterDiags...)
-		elemType, ok, iterableDetail := c.checkedIterableElement(iterType)
-		if !ok && !isUnknownType(iterType) {
-			message := fmt.Sprintf("typechecker: await expects an Iterable of Awaitable values (got %s)", typeName(iterType))
-			if iterableDetail != "" {
-				message = iterableDetail
-			}
-			diags = append(diags, Diagnostic{
-				Message: message,
-				Node:    e.Expression,
-			})
-		}
-		resultType := Type(UnknownType{})
-		matched := false
-		switch t := elemType.(type) {
-		case AppliedType:
-			if iface, ok := t.Base.(InterfaceType); ok && iface.InterfaceName == "Awaitable" {
-				if len(t.Arguments) > 0 {
-					resultType = t.Arguments[0]
-				}
-				matched = true
-			} else if name, ok := structName(t.Base); ok {
-				switch name {
-				case "Future":
-					if len(t.Arguments) > 0 {
-						resultType = t.Arguments[0]
-					}
-					matched = true
-				}
-			}
-		case InterfaceType:
-		case FutureType:
-			resultType = t.Result
-			matched = true
-		default:
-		}
-		if !matched && !isUnknownType(elemType) {
-			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: await expects Awaitable values (got %s)", typeName(elemType)),
-				Node:    e.Expression,
-			})
-		}
-		c.infer.set(e, resultType)
-		return diags, resultType
+		return c.checkAwaitExpression(env, e)
 	case *ast.PropagationExpression:
 		return c.checkPropagationExpression(env, e)
 	case *ast.UnwrapExpression:

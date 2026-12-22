@@ -1,0 +1,7 @@
+{
+  "description": "One await accepts arms of different Awaitable types, a Future among them, and yields the union of their results; a user-defined Awaitable participates directly (spec 12.6).",
+  "expect": {
+    "stdout": ["7", "received", "5", "42"],
+    "exit": 0
+  }
+}

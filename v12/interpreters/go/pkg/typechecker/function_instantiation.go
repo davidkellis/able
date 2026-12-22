@@ -209,6 +209,10 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 			}
 		}
 		switch act := actual.(type) {
+		case FutureType:
+			if future, ok := normalizeSpecialType(exp).(FutureType); ok {
+				return c.inferTypeArguments(future.Result, act.Result, subst, node, index)
+			}
 		case AppliedType:
 			var result []Diagnostic
 			result = append(result, c.inferTypeArguments(exp.Base, act.Base, subst, node, index)...)

@@ -1,0 +1,7 @@
+{
+  "description": "A Future is evaluated where its value is needed as an operand or under `!`, and a call infers type arguments through Future T (spec 12.3.1).",
+  "expect": {
+    "stdout": ["101", "101", "109", "-100", "true", "true", "5", "5", "bad result", "failed"],
+    "exit": 0
+  }
+}

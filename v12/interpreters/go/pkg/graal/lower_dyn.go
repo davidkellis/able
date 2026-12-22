@@ -32,7 +32,7 @@ func (g *gen) bindDynImport(stmt *ast.DynImportStatement) error {
 		return g.fail(stmt, "dynimport needs a package")
 	}
 	if stmt.IsWildcard {
-		return g.fail(stmt, "this dynimport form is not lowered yet")
+		return g.fail(stmt, "dynimport has no wildcard form; list the names it binds, as in `dynimport pkg.{name}`")
 	}
 	pkg := joinPath(stmt.PackagePath)
 	if len(stmt.Selectors) == 0 {

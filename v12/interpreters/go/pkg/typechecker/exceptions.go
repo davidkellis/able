@@ -6,6 +6,7 @@ func (c *Checker) checkPropagationExpression(env *Environment, expr *ast.Propaga
 	bodyDiags, bodyType := c.checkExpression(env, expr.Expression)
 	var diags []Diagnostic
 	diags = append(diags, bodyDiags...)
+	bodyType = futureValueView(bodyType)
 	diags = append(diags, c.checkPropagationReturn(expr, bodyType)...)
 	success := stripOptionOrResultType(c, bodyType)
 	c.infer.set(expr, success)
@@ -17,7 +18,7 @@ func (c *Checker) checkPropagationExpression(env *Environment, expr *ast.Propaga
 // type, because failures are raised rather than returned.
 func (c *Checker) checkUnwrapExpression(env *Environment, expr *ast.UnwrapExpression) ([]Diagnostic, Type) {
 	diags, operand := c.checkExpression(env, expr.Expression)
-	success := stripOptionOrResultType(c, operand)
+	success := stripOptionOrResultType(c, futureValueView(operand))
 	c.infer.set(expr, success)
 	return diags, success
 }

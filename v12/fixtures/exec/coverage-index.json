@@ -790,5 +790,7 @@
   {"id": "exec/13_62_local_struct_shadows_imported_impl","status": "seeded","spec_sections": ["13.1","10.2"],"focus": "a local struct named like an imported struct does not take the imported struct's implementations"},
   {"id": "exec/06_01_struct_literal_expected_arguments","status": "seeded","spec_sections": ["6.1.8","7.1.4"],"focus": "a generic struct literal with a nil field takes its type arguments from the expected type"},
   {"id": "exec/06_01_array_literal_expected_interface","status": "seeded","spec_sections": ["6.1.1","7.1.4"],"focus": "an array literal expected as Iterable i64 takes i64 elements through impl Iterable T for Array T"},
-  {"id": "exec/10_71_generic_interface_field_assignment","status": "seeded","spec_sections": ["4.5","10.3.4"],"focus": "assignment to a field typed with a generic interface replaces its value"}
+  {"id": "exec/10_71_generic_interface_field_assignment","status": "seeded","spec_sections": ["4.5","10.3.4"],"focus": "assignment to a field typed with a generic interface replaces its value"},
+  {"id": "exec/12_30_future_value_operands", "status": "seeded", "spec_sections": ["12.3.1"], "focus": "a Future as an operand, under propagation and through type inference"},
+  {"id": "exec/12_31_await_mixed_arms", "status": "seeded", "spec_sections": ["12.6"], "focus": "await arms of different Awaitable types, futures and user-defined arms"}
 ]
