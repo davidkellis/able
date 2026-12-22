@@ -19,23 +19,6 @@ cleanup() {
 }
 trap cleanup EXIT
 
-run_cmd() {
-  local label="$1"
-  local cmd="$2"
-  local start=0
-  local end=0
-  local elapsed=0
-  echo ">>> $label"
-  echo "\$ $cmd"
-  start=$(date +%s)
-  eval "$cmd"
-  local rc=$?
-  end=$(date +%s)
-  elapsed=$((end - start))
-  echo ">>> $label completed in ${elapsed}s"
-  return $rc
-}
-
 find_cached_stdlib_tests() {
   local able_home="$1"
   if [ -z "$able_home" ] || [ ! -d "$able_home/pkg/src/able" ]; then
@@ -151,18 +134,27 @@ fi
 
 # Run from the stdlib root so the loader cwd doesn't traverse the entire able repo.
 STDLIB_ROOT="$(dirname "$TEST_DIR")"
-ABLE_RUN_ENV=""
 if [ -n "$SCRIPT_ABLE_HOME" ]; then
-  ABLE_RUN_ENV="ABLE_HOME=\"$SCRIPT_ABLE_HOME\" "
+  export ABLE_HOME="$SCRIPT_ABLE_HOME"
 fi
 
-# Each file compiles alone: one program holding every test needs far more memory.
-while IFS= read -r file; do
-  if ! run_cmd "Able v12 JVM stdlib tests: ${file#"$TEST_DIR/"}" "cd \"$STDLIB_ROOT\" && ${ABLE_RUN_ENV}\"$ABLE_BIN\" test \"$file\""; then
-    echo "FAILED: $file"
-    status=1
-  fi
-done < <(find "$TEST_DIR" -name '*.test.able' | sort)
+# Each file compiles alone: the whole suite in one program exceeds the JVM's
+# class limits. ABLE_STDLIB_TEST_JOBS files run at a time, each in up to 2 GB.
+run_test_file() {
+  local file="$1" output rc
+  output="$(cd "$STDLIB_ROOT" && "$ABLE_BIN" test "$file" </dev/null 2>&1)"
+  rc=$?
+  printf '>>> %s (exit %s)\n%s\n' "${file#"$TEST_DIR/"}" "$rc" "$output"
+  [ "$rc" -eq 0 ]
+}
+export -f run_test_file
+export STDLIB_ROOT TEST_DIR ABLE_BIN
+
+echo ">>> Able v12 JVM stdlib tests in $TEST_DIR"
+if ! find "$TEST_DIR" -name '*.test.able' -print0 | sort -z |
+  xargs -0 -r -n1 -P "${ABLE_STDLIB_TEST_JOBS:-2}" bash -c 'run_test_file "$1"' _; then
+  status=1
+fi
 
 if [ "$status" -ne 0 ]; then
   echo "Stdlib test run failed."

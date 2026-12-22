@@ -121,7 +121,7 @@ func referenceInterpreterOutput(t *testing.T, source string) (string, string) {
 	if err := os.WriteFile(entry, []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command(referenceAbleBinary(t), "run", entry)
+	cmd := exec.Command(referenceAbleBinary(t), "--exec-mode=treewalker", "run", entry)
 	cmd.Dir = dir
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
@@ -145,7 +145,7 @@ func runReferenceInterpreter(t *testing.T, source string) string {
 
 func runReferenceEntry(t *testing.T, entry string) string {
 	t.Helper()
-	cmd := exec.Command(referenceAbleBinary(t), "run", entry)
+	cmd := exec.Command(referenceAbleBinary(t), "--exec-mode=treewalker", "run", entry)
 	cmd.Dir = filepath.Dir(entry)
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
