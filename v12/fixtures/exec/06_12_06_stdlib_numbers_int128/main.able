@@ -47,7 +47,7 @@ fn main() -> void {
 
   to_i64_status := "to_i64 ok"
   do {
-    base.to_i64()
+    base.to_i64()!!
   } rescue {
     case _: Error => { to_i64_status = "to_i64 err" }
   }
@@ -55,7 +55,7 @@ fn main() -> void {
 
   to_u64_status := "to_u64 ok"
   do {
-    Int128.from_i128(-1_i128).to_u64()
+    Int128.from_i128(-1_i128).to_u64()!!
   } rescue {
     case _: Error => { to_u64_status = "to_u64 err" }
   }

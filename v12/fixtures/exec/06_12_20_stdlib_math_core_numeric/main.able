@@ -19,11 +19,11 @@ fn main() -> void {
   half := 0.5.to_r()!!
   print(`ratio_half ${half.numerator()}/${half.denominator()}`)
 
-  int_ok := Ratio.new(9, 3).to_i32()
+  int_ok := Ratio.new(9, 3).to_i32()!!
   print(`ratio_to_i32 ${int_ok}`)
 
   conversion_status := (do {
-    Ratio.new(1, 2).to_i32()
+    Ratio.new(1, 2).to_i32()!!
     "ok"
   } rescue {
     case _ => "error"

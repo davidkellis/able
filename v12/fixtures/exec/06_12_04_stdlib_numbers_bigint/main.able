@@ -36,7 +36,7 @@ fn main() -> void {
 
   to_u64_status := "to_u64 ok"
   do {
-    BigInt.from_i64(-1).to_u64()
+    BigInt.from_i64(-1).to_u64()!!
   } rescue {
     case _: Error => { to_u64_status = "to_u64 err" }
   }
@@ -54,7 +54,7 @@ fn main() -> void {
 
   to_i64_status := "to_i64 ok"
   do {
-    maxu.to_i64()
+    maxu.to_i64()!!
   } rescue {
     case _: Error => { to_i64_status = "to_i64 err" }
   }

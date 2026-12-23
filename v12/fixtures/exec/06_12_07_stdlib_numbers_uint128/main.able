@@ -59,7 +59,7 @@ fn main() -> void {
 
   to_i64_status := "to_i64 ok"
   do {
-    UInt128.from_u128(9223372036854775808_u128).to_i64()
+    UInt128.from_u128(9223372036854775808_u128).to_i64()!!
   } rescue {
     case _: Error => { to_i64_status = "to_i64 err" }
   }
