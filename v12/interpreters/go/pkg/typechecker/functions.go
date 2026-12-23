@@ -429,7 +429,7 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 			} else if !c.typeAssignableInExpectedContext(bodyType, expectedReturn) &&
 				!c.typeAssignableToExpectedInterfaceMember(bodyType, expectedReturn) {
 				diags = append(diags, assignabilityDiagnostic(
-					fmt.Sprintf("typechecker: lambda body returns %s, expected %s", typeName(bodyType), typeName(expectedReturn)),
+					fmt.Sprintf("typechecker: lambda body returns %s, expected %s%s", typeName(bodyType), typeName(expectedReturn), c.ambiguityNote(bodyType, expectedReturn)),
 					expr.Body,
 					bodyType,
 					expectedReturn,

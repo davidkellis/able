@@ -204,6 +204,9 @@ type ImplementationSpec struct {
 	// Package is the declaring package of an imported implementation; empty
 	// means the module being checked.
 	Package string
+	// HomePackage reports that Package also declares the interface or a type
+	// the target names, so the implementation is visible everywhere (§13.5).
+	HomePackage bool
 }
 
 type ImplementationNamespaceType struct {

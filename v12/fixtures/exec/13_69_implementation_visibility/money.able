@@ -1,0 +1,4 @@
+package money
+
+struct Money { cents: i64 }
+struct Box T { value: T }

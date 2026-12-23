@@ -56,7 +56,14 @@ func kernelKeyDictionary(key valType, want *ifaceLayout, structs map[string]*str
 	previous := activeGlobals
 	activeGlobals = &globalScope{home: scope}
 	defer func() { activeGlobals = previous }()
-	return selectTypeInterfaceImplementation(key, want, structs)
+	defer outsideImportRegions()()
+	selected, err := selectTypeInterfaceImplementation(key, want, structs)
+	if err != nil && len(homes) > 1 {
+		// Several packages implement it and no caller chose one: a map that
+		// keeps a choice (§10.3.6) runs the code made for that choice instead.
+		return nil, missingKernelKeyInterface(want.name)
+	}
+	return selected, err
 }
 
 // keyComponentHomes adds the packages that implement interfaces for the types

@@ -110,7 +110,7 @@ func (c *Checker) checkMapLiteral(env *Environment, literal *ast.MapLiteral, exp
 				}
 			}
 			if ok, _ := c.typeImplementsInterface(key, iface, nil); !ok {
-				diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: map literal key must implement %s", name), Node: literal})
+				diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: map literal key must implement %s%s", name, c.hiddenNote(key, nil, name)), Node: literal})
 			}
 		}
 	}

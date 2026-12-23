@@ -98,6 +98,8 @@ func foreignScopeName(home *pkgScope) string {
 	return home.full
 }
 
+// foreignAdapterScope lists the calling package and those whose
+// implementations it imports, for a choice made when the code runs.
 func (g *gen) foreignAdapterScope() string {
 	var home *pkgScope
 	if g.fn != nil {
@@ -106,26 +108,64 @@ func (g *gen) foreignAdapterScope() string {
 	if home == nil && activeGlobals != nil {
 		home = activeGlobals.home
 	}
+	names := append([]string{foreignScopeName(home)}, home.implementationPackages()...)
+	for region := currentImportRegion(); region != nil; region = region.parent {
+		for _, imported := range region.imports {
+			names = append(names, foreignScopeName(imported))
+		}
+	}
+	return strings.Join(names, "\n")
+}
+
+// implementationPackages names the packages whose implementations scope uses
+// without their being declared at home (§13.5), scope included, in order.
+func (scope *pkgScope) implementationPackages() []string {
+	if scope == nil {
+		return []string{""}
+	}
+	if scope.providers != nil && scope.providerImports == len(scope.imports) {
+		return scope.providers
+	}
+	names := map[string]bool{foreignScopeName(scope): true}
+	for _, imported := range scope.moduleImports() {
+		names[foreignScopeName(imported)] = true
+	}
 	seen := map[*pkgScope]bool{}
-	names := map[string]bool{}
 	var visit func(*pkgScope)
-	visit = func(scope *pkgScope) {
-		if scope == nil || seen[scope] {
+	visit = func(current *pkgScope) {
+		if current == nil || seen[current] {
 			return
 		}
-		seen[scope] = true
-		names[foreignScopeName(scope)] = true
-		for _, imported := range scope.imports {
+		seen[current] = true
+		if name := foreignScopeName(current); !names[name] && current.ast != nil {
+			for _, statement := range current.ast.Body {
+				definition, ok := statement.(*ast.ImplementationDefinition)
+				if ok && !definition.IsPrivate && !homeImplementation(current, definition) && scope.seesImplementation(current.types.globals, definition, nil) {
+					names[name] = true
+					break
+				}
+			}
+		}
+		for _, imported := range current.imports {
 			visit(imported)
 		}
 	}
-	visit(home)
-	ordered := []string{foreignScopeName(home)}
-	for name := range names {
-		ordered = append(ordered, name)
+	visit(scope)
+	scope.providers, scope.providerImports = sortedKeys(names), len(scope.imports)
+	return scope.providers
+}
+
+// foreignAccess says who uses an implementation; ForeignInterfaces.Access has
+// the same names.
+func foreignAccess(home *pkgScope, definition *ast.ImplementationDefinition) string {
+	switch {
+	case definition == nil:
+	case definition.IsPrivate:
+		return "PRIVATE"
+	case home != nil && homeImplementation(home, definition):
+		return "HOME"
 	}
-	sort.Strings(ordered[1:])
-	return strings.Join(ordered, "\n")
+	return "IMPORTED"
 }
 
 func foreignCapturedInterfaces(iface *ifaceLayout) []*ifaceLayout {
@@ -195,11 +235,11 @@ func foreignInterfaceProofMetadata(classes map[string][]byte, structs map[string
 				}
 			}
 			sort.Strings(dominated)
-			owner := ""
+			var home *pkgScope
 			if impl.site != nil {
-				owner = foreignScopeName(impl.site.home)
+				home = impl.site.home
 			}
-			rows = append(rows, strings.Join([]string{"P", carrier, foreignInterfaceIdentity(iface), owner, fmt.Sprint(impl.private), impl.name, strings.ReplaceAll(viewName, "/", "."), implementationIdentity(iface), strings.Join(dominated, ","), origin, foreignProofSymbol(iface)}, "\t"))
+			rows = append(rows, strings.Join([]string{"P", carrier, foreignInterfaceIdentity(iface), foreignScopeName(home), foreignAccess(home, impl.definition), impl.name, strings.ReplaceAll(viewName, "/", "."), implementationIdentity(iface), strings.Join(dominated, ","), origin, foreignProofSymbol(iface)}, "\t"))
 		}
 	}
 	for name, view := range interfaceViews {
@@ -228,7 +268,7 @@ func foreignInterfaceProofMetadata(classes map[string][]byte, structs map[string
 			unique = append(unique, row)
 		}
 	}
-	return []byte("ABLE-JVM-INTERFACE-PROOFS-4\n" + strings.Join(unique, "\n") + "\n")
+	return []byte("ABLE-JVM-INTERFACE-PROOFS-5\n" + strings.Join(unique, "\n") + "\n")
 }
 
 // Do not instantiate unrelated library bodies merely to serialize an inventory.
@@ -256,7 +296,7 @@ func unresolvedForeignProofs(carrier string, actual valType, origin string) []st
 		if template.definition.ImplName != nil {
 			name = template.definition.ImplName.Name
 		}
-		rows = append(rows, strings.Join([]string{"U", carrier, family, foreignScopeName(template.home), fmt.Sprint(template.definition.IsPrivate), name, origin, symbol}, "\t"))
+		rows = append(rows, strings.Join([]string{"U", carrier, family, foreignScopeName(template.home), foreignAccess(template.home, template.definition), name, origin, symbol}, "\t"))
 	}
 	return rows
 }

@@ -91,6 +91,27 @@ public final class OpenCalls {
         return (FieldValue)target.asSpreader(FieldValue[].class,site.arity).invokeExact(callee,arguments);
     }
 
+    private static final ClassValue<Boolean> CALLABLE = new ClassValue<>() {
+        protected Boolean computeValue(Class<?> view) {
+            try {
+                return view.getMethod("callTarget",int.class).getDeclaringClass() != FieldValue.ValueView.class;
+            } catch (NoSuchMethodException broken) {
+                throw new AssertionError(broken);
+            }
+        }
+    };
+
+    /** The stored field a call `receiver.name(...)` uses, or null: a field that
+     *  is not callable takes no part in a call (spec 9.4). */
+    public static FieldValue calledField(FieldValue receiver, String name) {
+        FieldValue field = receiver.storedField(name);
+        if (field == null) return null;
+        FieldValue callee = field.valueView();
+        FieldValue.ValueView view = callee.operations();
+        return view != null && CALLABLE.get(view.getClass()) || DynReferences.isReference(callee) || PolyCalls.isCallable(callee)
+            ? field : null;
+    }
+
     // Lookup happens on cold linkage. The hot target is an exact typed bridge.
     public static MethodHandle target(Class<?> owner, int arity, int minimum, int maximum) {
         if (arity < minimum || arity > maximum) return null;

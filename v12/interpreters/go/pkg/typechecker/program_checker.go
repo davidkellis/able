@@ -58,10 +58,10 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		impls = excludeShadowedImplementations(impls, mod.Package, mod.AST)
 		checker := New()
 		checker.SetPrelude(env, impls, methods)
+		checker.hiddenImplementations = pc.hiddenImplementations(impls)
 		checker.importBinder = pc.blockImportBinder(mod.Package, localTypes)
 		checker.SetNodeOrigins(mod.NodeOrigins)
 		checker.packageName = mod.Package
-		checker.importedPackages = importedPackageNames(mod.AST.Imports)
 		checker.genericLiterals = genericLiterals
 		checker.entryModule = mod == program.Entry && definesEntryMain(mod.AST)
 
@@ -107,7 +107,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 			diagnostics = append(diagnostics, diag)
 		}
 
-		for _, diag := range pc.captureExports(mod, checker) {
+		for _, diag := range append(pc.captureExports(mod, checker), pc.fieldMethodDiagnostics(mod, checker)...) {
 			diagnostics = append(diagnostics, ModuleDiagnostic{
 				Package:    mod.Package,
 				Files:      mod.Files,
@@ -348,7 +348,6 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 		hasScope bool
 	)
 	seen := make(map[string]struct{})
-	implSeen := make(map[string]struct{})
 	bindImport := func(name string, typ Type, node ast.Node, namespace bool) bool {
 		if name == "" {
 			return false
@@ -366,30 +365,6 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 		hasScope = true
 		return true
 	}
-	var collectImpls func(pkg string)
-	collectImpls = func(pkg string) {
-		if pkg == "" {
-			return
-		}
-		if _, ok := implSeen[pkg]; ok {
-			return
-		}
-		implSeen[pkg] = struct{}{}
-		export, ok := pc.exports[pkg]
-		if !ok || export == nil {
-			return
-		}
-		for _, impl := range export.impls {
-			if impl.Package == "" {
-				impl.Package = pkg
-			}
-			impls = append(impls, impl)
-		}
-		for _, dep := range export.imports {
-			collectImpls(dep)
-		}
-	}
-
 	// Spec 6.12.0: every public name of the kernel is in scope; an import or
 	// a module's own declaration of the same name takes precedence.
 	if currentPackage != kernelPackageName {
@@ -403,7 +378,6 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 					hasScope = true
 				}
 			}
-			collectImpls(kernelPackageName)
 		}
 	}
 	for _, imp := range imports {
@@ -429,7 +403,7 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 			})
 			continue
 		}
-		collectImpls(pkgName)
+		impls = append(impls, pc.exposedImplementations(pkgName)...)
 		if _, already := seen[pkgName]; !already {
 			seen[pkgName] = struct{}{}
 			methods = appendVisibleMethodSets(methods, export.methodSets, currentPackage)
@@ -549,6 +523,7 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 		}
 	}
 
+	impls = dedupeImplementations(append(impls, pc.homeImplementations(imports)...))
 	methods = append(methods, pc.homeMethodSets(currentPackage)...)
 	methods = dedupeMethodSets(methods)
 
@@ -595,6 +570,8 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 		nominals:       moduleNominalTypeNames(mod.AST),
 		name:           mod.Package,
 		module:         mod.AST,
+		origins:        mod.NodeOrigins,
+		dependencies:   moduleDependencies(mod.AST),
 		visibility:     visibility,
 		symbols:        make(map[string]Type),
 		private:        make(map[string]Type),
@@ -651,6 +628,10 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 		if impl.Definition != nil && impl.Definition.IsPrivate {
 			continue
 		}
+		if impl.Package == "" {
+			impl.Package = mod.Package
+		}
+		impl.HomePackage = mod.Package == kernelPackageName || driver.HomeImplementation(mod.AST, impl.Definition)
 		export.impls = append(export.impls, impl)
 	}
 	// Note: impl methods are not exported as standalone symbols. They are

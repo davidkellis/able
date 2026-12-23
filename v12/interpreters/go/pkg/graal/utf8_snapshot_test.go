@@ -160,7 +160,7 @@ fn main() {print(project([65_u8]));print(project([255_u8]) rescue {case _:Error=
 func TestUTF8SnapshotProjectionUsesGeneralPrimitiveConstructorBodies(t *testing.T) {
 	runUTF8SnapshotCase(t, `import able.text.string.{String::Text}
 import able.kernel.{__able_String_from_builtin}
-fn bake(bytes:Array u8)->String {Text {bytes:bytes,len_bytes:bytes.len()}}
+fn bake(bytes:Array u8)->String {Text {utf8:bytes,utf8_len:bytes.len()}}
 fn main() {
  source:=[65_u8,0_u8,195_u8,169_u8]
  text:=bake(source)
@@ -173,7 +173,7 @@ fn main() {
 func TestUTF8SnapshotProjectionDoesNotAssumeFactoryNames(t *testing.T) {
 	runUTF8SnapshotCase(t, `import able.text.string.{String::Text}
 import able.kernel.{__able_String_from_builtin}
-fn from_bytes_unchecked(bytes:Array u8)->String {print("factory");Text {bytes:bytes,len_bytes:bytes.len()}}
+fn from_bytes_unchecked(bytes:Array u8)->String {print("factory");Text {utf8:bytes,utf8_len:bytes.len()}}
 fn main() {
  source:=[65_u8]
  text:=from_bytes_unchecked(source)

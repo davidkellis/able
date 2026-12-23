@@ -1,0 +1,23 @@
+package report
+
+import visibility.money.{Money}
+import visibility.eu
+import visibility.generic.{text, later, total, distinct}
+import able.collections.hash_map
+
+fn line(money: Money) -> String { money.to_string() }
+fn view(money: Money) -> Display { money }
+fn thunk(money: Money) -> (() -> String) { later(money) }
+fn keyed(first: Money, second: Money) -> HashMap Money i32 {
+  map: HashMap Money i32 := HashMap.new()
+  map.set(first, 1)
+  map.set(second, 2)
+  map
+}
+fn run(first: Money, second: Money) -> void {
+  print(text(first))
+  print(total(first, second).cents)
+  print((first + second).cents)
+  print(first == second)
+  print(distinct([first, second]))
+}

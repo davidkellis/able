@@ -1,0 +1,4 @@
+package shapes
+
+struct Box T { value: T, size: i32 }
+struct Point { x: i32, y: i32, step: i32 -> i32 }

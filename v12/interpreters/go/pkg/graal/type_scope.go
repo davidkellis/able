@@ -41,7 +41,9 @@ func enterFunctionTypes(fn *fnSig) func() {
 		fn.home.types.activate()
 	}
 	bodyEvidence = fn.whereEvidence
+	leaveRegion := outsideImportRegions()
 	return func() {
+		leaveRegion()
 		previous.activate()
 		bodyEvidence = evidence
 	}

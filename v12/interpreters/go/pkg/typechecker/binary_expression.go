@@ -183,7 +183,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 					resultType = opType
 				} else {
 					diags = append(diags, Diagnostic{
-						Message: fmt.Sprintf("typechecker: '+' %s", err),
+						Message: fmt.Sprintf("typechecker: '+' %s%s", err, c.hiddenOperatorNote("+", leftType, rightType)),
 						Node:    binaryDiagnosticNode(expr),
 					})
 					resultType = UnknownType{}
@@ -200,7 +200,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 				break
 			}
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, err),
+				Message: fmt.Sprintf("typechecker: '%s' %s%s", expr.Operator, err, c.hiddenOperatorNote(expr.Operator, leftType, rightType)),
 				Node:    binaryDiagnosticNode(expr),
 			})
 			resultType = UnknownType{}
@@ -215,7 +215,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 				break
 			}
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, err),
+				Message: fmt.Sprintf("typechecker: '%s' %s%s", expr.Operator, err, c.hiddenOperatorNote(expr.Operator, leftType, rightType)),
 				Node:    binaryDiagnosticNode(expr),
 			})
 			resultType = UnknownType{}
@@ -226,7 +226,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 		resType, err := resolveUnionAwareBinaryType(leftType, rightType, powerResultType)
 		if err != "" {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, err),
+				Message: fmt.Sprintf("typechecker: '%s' %s%s", expr.Operator, err, c.hiddenOperatorNote(expr.Operator, leftType, rightType)),
 				Node:    binaryDiagnosticNode(expr),
 			})
 			resultType = UnknownType{}
@@ -241,7 +241,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 				break
 			}
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, err),
+				Message: fmt.Sprintf("typechecker: '%s' %s%s", expr.Operator, err, c.hiddenOperatorNote(expr.Operator, leftType, rightType)),
 				Node:    binaryDiagnosticNode(expr),
 			})
 			resultType = UnknownType{}
@@ -252,7 +252,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 		intType, err := resolveIntegerBinaryType(leftType, rightType)
 		if err != "" {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, err),
+				Message: fmt.Sprintf("typechecker: '%s' %s%s", expr.Operator, err, c.hiddenOperatorNote(expr.Operator, leftType, rightType)),
 				Node:    binaryDiagnosticNode(expr),
 			})
 			resultType = UnknownType{}
@@ -267,7 +267,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 				break
 			}
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, err),
+				Message: fmt.Sprintf("typechecker: '%s' %s%s", expr.Operator, err, c.hiddenOperatorNote(expr.Operator, leftType, rightType)),
 				Node:    binaryDiagnosticNode(expr),
 			})
 			resultType = UnknownType{}
@@ -278,7 +278,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 		intType, err := resolveIntegerBinaryType(leftType, rightType)
 		if err != "" {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, err),
+				Message: fmt.Sprintf("typechecker: '%s' %s%s", expr.Operator, err, c.hiddenOperatorNote(expr.Operator, leftType, rightType)),
 				Node:    binaryDiagnosticNode(expr),
 			})
 			resultType = UnknownType{}
@@ -305,7 +305,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 				break
 			}
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, err),
+				Message: fmt.Sprintf("typechecker: '%s' %s%s", expr.Operator, err, c.hiddenOperatorNote(expr.Operator, leftType, rightType)),
 				Node:    binaryDiagnosticNode(expr),
 			})
 		}
@@ -321,7 +321,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 				break
 			}
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, err),
+				Message: fmt.Sprintf("typechecker: '%s' %s%s", expr.Operator, err, c.hiddenOperatorNote(expr.Operator, leftType, rightType)),
 				Node:    binaryDiagnosticNode(expr),
 			})
 			resultType = UnknownType{}
@@ -336,7 +336,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 				break
 			}
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, err),
+				Message: fmt.Sprintf("typechecker: '%s' %s%s", expr.Operator, err, c.hiddenOperatorNote(expr.Operator, leftType, rightType)),
 				Node:    binaryDiagnosticNode(expr),
 			})
 			resultType = UnknownType{}
@@ -351,7 +351,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 				break
 			}
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, err),
+				Message: fmt.Sprintf("typechecker: '%s' %s%s", expr.Operator, err, c.hiddenOperatorNote(expr.Operator, leftType, rightType)),
 				Node:    binaryDiagnosticNode(expr),
 			})
 			resultType = UnknownType{}
@@ -366,7 +366,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 				break
 			}
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, err),
+				Message: fmt.Sprintf("typechecker: '%s' %s%s", expr.Operator, err, c.hiddenOperatorNote(expr.Operator, leftType, rightType)),
 				Node:    binaryDiagnosticNode(expr),
 			})
 			resultType = UnknownType{}
@@ -381,7 +381,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 				break
 			}
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, err),
+				Message: fmt.Sprintf("typechecker: '%s' %s%s", expr.Operator, err, c.hiddenOperatorNote(expr.Operator, leftType, rightType)),
 				Node:    binaryDiagnosticNode(expr),
 			})
 			resultType = UnknownType{}

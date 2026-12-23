@@ -189,15 +189,20 @@ type CheckResult struct {
 }
 
 type packageExports struct {
-	module *ast.Module
+	module  *ast.Module
+	origins map[ast.Node]string
 	// nominals are the struct, union and interface names the package declares.
-	nominals       map[string]struct{}
-	name           string
-	visibility     string
-	symbols        map[string]Type
-	private        map[string]Type
-	imports        []string
-	impls          []ImplementationSpec
+	nominals   map[string]struct{}
+	name       string
+	visibility string
+	symbols    map[string]Type
+	private    map[string]Type
+	imports    []string
+	// dependencies also lists the imports inside blocks and the re-exports.
+	dependencies []string
+	impls        []ImplementationSpec
+	// exposed caches exposedImplementations.
+	exposed        []ImplementationSpec
 	methodSets     []MethodSetSpec
 	wildcards      []string // packages re-exported with `export * from`
 	structs        map[string]StructType

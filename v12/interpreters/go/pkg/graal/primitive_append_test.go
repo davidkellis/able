@@ -22,9 +22,9 @@ func TestPrimitiveAppendGrowthAndSelfAlias(t *testing.T) {
 	source := primitiveAppendLoop + `
 fn main()->void {
  out:Array i64:=[99_i64];values:Array i64:=[0_i64,1_i64,2_i64,3_i64,4_i64,5_i64,6_i64,7_i64,8_i64,9_i64]
- pour(out,values);print(out);print(out.capacity);print(values)
- pour(values,values);print(values);print(values.capacity)
- empty:Array i64:=[];pour(out,empty);print(out.length);print(out.capacity)
+ pour(out,values);print(out);print(out.allocated);print(values)
+ pour(values,values);print(values);print(values.allocated)
+ empty:Array i64:=[];pour(out,empty);print(out.length);print(out.allocated)
 }`
 	jar := compileJar(t, "append_growth.able", source)
 	want := "[99, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]\n16\n[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]\n[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]\n20\n11\n16\n"
@@ -43,7 +43,7 @@ func TestPrimitiveAppendCanonicalSource(t *testing.T) {
 	if err := os.WriteFile(entry, []byte(`import able.collections.array.*
 fn main()->void {
  out:Array u8:=[];values:Array u8:=[0_u8,1_u8,2_u8,3_u8,4_u8,5_u8,6_u8,7_u8,8_u8,9_u8]
- out.push_all(values);print(out);print(out.capacity)
+ out.push_all(values);print(out);print(out.allocated)
  flags:Array bool:=[];flags.push_all([false,true,false]);print(flags)
 }`), 0o600); err != nil {
 		t.Fatal(err)

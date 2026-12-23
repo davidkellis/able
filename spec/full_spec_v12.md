@@ -510,6 +510,7 @@ struct Identifier [GenericParamList] [where <ConstraintList>] {
 -   **`Identifier`**: Struct type name.
 -   **`[GenericParamList]`**: Optional space-delimited generics (e.g., `T`, `K V: Display`). Constraints can be inline or in the `where` clause. When omitted, Able infers generic parameters from free type names appearing in the field types (see §7.1.5). For example, `struct Box { value: T }` implicitly declares `struct Box T { value: T }`.
 -   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on `GenericParamList`. The constraints must hold wherever the struct is named with concrete type arguments (`Sorted f64` is an error when `Sorted` requires `T: Ord`). Naming the struct with a type parameter in a function, method or struct signature implies the constraints inside that declaration (implied bounds); its callers must still satisfy them. A value of the struct keeps the implementations that satisfied these constraints where it was constructed (§10.3.6).
+-   A named field may not share its name with a method of the struct's `methods` blocks; an interface method may have a field's name (§9.4).
 -   **`FieldName: Type`**: Defines a field with a unique name within the struct.
 
 ##### Instantiation
@@ -3579,7 +3580,7 @@ This section details how Able resolves `ReceiverExpression.Identifier(ArgumentLi
 
 Let `ReceiverType` be the static type of `ReceiverExpression`. The compiler resolves as follows:
 
-1.  **Callable Field:** If `ReceiverType` has a field named `Identifier` whose value is callable (a function/closure or implements `Apply`), call it directly with `ReceiverExpression` removed and `ArgumentList` as arguments. If the field exists but is not callable, invoking it is a compile-time error.
+1.  **Callable Field:** If `ReceiverType` has a field named `Identifier` whose value is callable (a function/closure or implements `Apply`), call it directly with `ReceiverExpression` removed and `ArgumentList` as arguments. A field that is not callable takes no part in a call: `e.message` reads the field `message`, and `e.message()` calls the interface method `message` (step 2), also when both exist. If step 2 finds nothing either, the error says that the field is not callable.
 2.  **Callable Pool:** Gather callables named `Identifier` whose first parameter is compatible with `ReceiverType`. Compatibility covers direct type equality (after alias canonicalization), interface satisfaction, and generic constraints (e.g., `fn foo<T: Display>(x: T, ...)` when `ReceiverType` satisfies `Display`). Sources:
     *   Inherent methods: functions whose first parameter is `Self` in `methods` blocks for the receiver's canonical type, taken from every **visible method set**. A method set is visible at the call site when it is declared (a) in the package that defines the receiver's nominal type, (b) in the current package, or (c) in a package imported at the call site by any import form (including a package-alias-only import), directly or through a re-exporting package (§13.4). The method's own name need not be in scope. A definition reachable both by a name in scope and through a visible method set is a single candidate. Private methods remain usable only inside their declaring package (§13.5). Primitive and kernel-resident types are defined by `able.kernel`; method sets that other packages declare for them are visible through (b) or (c).
     *   Interface methods for interfaces that `ReceiverType` implements and whose implicit impls are in scope (§10.2.5).
@@ -3616,6 +3617,7 @@ do {
 
 **Precedence and Error Handling:**
 
+*   A field and an inherent method of one type may not share a name: a method of a `methods` block that takes a receiver (§9.3) and is named like a field of the target struct is a compile-time error at the method, whichever package declares the block. An interface method may be named like a field, since the interface chooses its name (`struct ParseError { message: String }` with `impl Error for ParseError`), and so may a type-qualified function (`Type.name(...)`), which receiver syntax never finds.
 *   If a callable field is usable, it wins. Otherwise, resolution uses the unified pool. No match yields "method not found".
 *   Named implementations still require explicit selection or a `using` designation (§10.3.5) where applicable; visibility rules apply (visible method sets for inherent methods, per step 2; names in scope for free functions; interface impls must be in scope). Type-qualified functions require type qualification; they are never candidates for receiver syntax.
 
@@ -3875,7 +3877,7 @@ Provides bodies for interface methods. Can use `fn #method` shorthand if desired
 *   **Association, Not Scoping:** An `impl InterfaceName for TargetType { ... }` block does **not** directly add the defined methods (`ConcreteFunctionDefinitions`) into the namespace or scope of `TargetType` itself. Inherent methods defined in a `methods TargetType { ... }` block are directly associated with the type's scope.
 *   **Contract Fulfillment:** The primary role of an `impl` block is to **register** with the compiler that `TargetType` conforms to `InterfaceName`. It provides the necessary evidence (the concrete method bodies) for this conformance.
 *   **Method Lookup Table:** Conceptually, the compiler maintains a mapping: for each pair `(InterfaceName, TargetType)`, it knows the location of the function implementations provided by the corresponding `impl` block. This mapping is crucial for method resolution (Section [9.4](#94-method-call-syntax-resolution)).
-*   **Visibility:** The `impl` block itself follows the visibility rules of where it's defined. However, the *association* it creates between the type and interface becomes known wherever both the `TargetType` and `InterfaceName` are visible. Public types implementing public interfaces can be used polymorphically across package boundaries. Private types or implementations for private interfaces are restricted.
+*   **Visibility:** An `impl` block follows the visibility rules of where it is defined, and the association it creates is used only where the implementation is in scope: in its own package, in packages that import it, and, when it is declared with the interface or with the target type, everywhere (§13.5). Several packages can therefore implement one interface for one type, and each module chooses by its imports. Private types or implementations for private interfaces are restricted.
 *   **Dispatch:** When an interface method is called (e.g., `receiver.interface_method()`), the compiler uses the type of `receiver` and the method name to look up the correct implementation via the `(InterfaceName, TargetType)` mapping established by the `impl` block (details in Section [9.4](#94-method-call-syntax-resolution) and Section [10.3](#103-usage)).
 *   **Base interfaces:** An implementation of an interface declared with base interfaces (`interface Eq for Self : PartialEq Self`) also implements those bases for the same target. Its methods supply the bases' methods (an `Eq` impl's `eq` serves `PartialEq`); a base method it does not define comes from a default or is a compile-time error. When a separate implementation of the base for the same target is in scope, that implementation is used for the base instead.
 
@@ -3961,7 +3963,7 @@ impl Greeter for MyGreeter {
 When multiple `impl` blocks could apply to a given type and interface, Able uses specificity rules to choose the *most specific* implementation. If no single implementation is more specific, it results in a compile-time ambiguity error. Rules (derived from Rust RFC 1210, simplified):
 
 **Applicability set**
-- Consider only the *implicit* impls for `(Interface, TargetType)` that unify with the receiver type (including generic substitutions): the visible unnamed impls, and named impls designated by a `using` declaration in scope (which hide the unnamed impls they overlap, §10.3.5).
+- Consider only the *implicit* impls for `(Interface, TargetType)` that unify with the receiver type (including generic substitutions): the unnamed impls in scope (§13.5), and named impls designated by a `using` declaration in scope (which hide the unnamed impls they overlap, §10.3.5).
 - Named impls are otherwise chosen only by explicit qualification (§10.3.3) or a `using` clause (§10.3.5).
 
 **Specificity ordering (strongest → weakest)**
@@ -5383,9 +5385,14 @@ The `dynimport` statement binds identifiers from dynamically defined packages (c
     -   `impl` and `derive` (§10.2.6) are top-level definitions and follow the same visibility rules as other top-level items.
         *   Default: public (exported).
         *   `private impl ...`: Visible only within the defining package.
-    -   Import-scoped resolution: An implementation `(Interface, TargetType)` participates in implicit method resolution at a call site only if the `impl` is in scope at that site (defined locally or exported by a package that has been imported) and both `Interface` and `TargetType` are visible.
+    -   Import-scoped resolution: An unnamed implementation is used in a module, for method calls, bounds, operators, conversions to an interface type and every other purpose, only if it is **in scope** there:
+        *   the module's own package declares it; or
+        *   the module imports a package that provides it, by any import form (also `import pkg`, and for the rest of its block an import inside a block). A package provides the public implementations it declares, those of the packages it re-exports whole (`export * from pkg`), and, for a type it re-exports by name or through a public alias, those that its own imports provide (§13.4); or
+        *   it is declared **at home**: its package also declares the interface, or a struct, union or interface that the target names. For `impl Display for Box Money` the homes are the packages of `Display`, `Box` and `Money`. Type arguments of the interface do not count, nor do bounds, so a blanket `impl<T: Named> Show for T` is at home only with `Show`. The implementations of `able.kernel` are always in scope. A module sees an implementation at home only if the package of the interface is its own or one of its direct or indirect dependencies: an interface that a program declares does not change method lookup in the libraries it uses.
+    -   No fallback: an implementation that is merely loaded, because some other package imports it, is not used. The error at the use says that the type does not implement the interface here and names the packages whose import would provide it. A dependency therefore never chooses an implementation for the packages that use it.
+    -   Generic code: a function's body uses the implementations chosen at the call that satisfied its bounds (§10.3.5), whatever its own package imports. Values that captured an implementation keep it (§10.3.4, §10.3.6).
     -   Interface-typed values (dynamic dispatch) carry their implementation dictionary. If a package constructs a value of type `Interface` using a visible `impl` and returns it, consumers can call interface methods on that value even if the `impl` is not in scope in the consumer package.
-    -   Unnamed coherence (per package scope): For any visible pair `(Interface, TargetType)`, at most one unnamed (default) `impl` may be in scope, not counting unnamed impls hidden by a `using` designation (§10.3.5). If multiple unnamed implementations are in scope, it is a compile-time error in that package until imports are adjusted.
+    -   Unnamed coherence (per package scope): For any visible pair `(Interface, TargetType)`, at most one unnamed (default) `impl` may be in scope, those at home included, not counting unnamed impls hidden by a `using` designation (§10.3.5). If multiple unnamed implementations are in scope, it is a compile-time error in that package until imports are adjusted.
     -   Named implementations are chosen only explicitly: in function position (§10.3.3), by a `using` clause, or by a `using` designation (§10.3.5). A designation is local to its scope; it is not exported and binds no name. Named implementations follow the same visibility/import rules as other top-level items. Named impl identifiers must be unique within the importing scope; if collisions occur, use selective import with renaming (`import pkg.{ImplName::Alias}`).
     -   No orphan restriction: Packages may define `impl Interface for TargetType` even if they do not own the interface or the type. Which implementation is used is determined by what impls are in scope in the using package (via its imports) and by its `using` clauses and designations (§10.3.5), except that values keep the implementations captured where they were built (§10.3.4, §10.3.6).
 
@@ -5419,6 +5426,11 @@ fn make_display() -> Display { Hidden { value: 42 } }
 # ## Competing third-party impls are isolated by imports
 # ## If two packages provide different default impls for the same (Interface, Type),
 # ## each consuming package chooses which one to import; only imported impls participate.
+# import shop.money.{Money}
+# import shop.us              ## impl Display for Money: "$5"
+# import shop.report.{line}   ## itself imports shop.eu: "5 EUR"
+# print(money.to_string())    ## "$5"; without `import shop.us`, an error naming it
+# print(line(money))          ## "5 EUR": shop.report chose for its own code
 ```
 
 Typing and dynamic imports:

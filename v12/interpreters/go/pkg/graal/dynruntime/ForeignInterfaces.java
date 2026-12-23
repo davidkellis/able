@@ -28,15 +28,23 @@ public final class ForeignInterfaces {
         public final String failure;
         Selection(View view, String failure) { this.view = view; this.failure = failure; }
     }
-    private record Proof(String target, String owner, boolean hidden, String name,
+    private record Proof(String target, String owner, Access access, String name,
                          String view, String identity, Set<String> dominates, String symbol) {}
+    // Who uses an implementation (spec 13.5): its own package, the packages that
+    // import it, or everyone, since it is declared with the interface or type.
+    enum Access {
+        PRIVATE, IMPORTED, HOME;
+        boolean grants(String owner, String own, Set<String> visible) {
+            return owner.isEmpty() || owner.equals(own) || this == HOME || this == IMPORTED && visible.contains(owner);
+        }
+    }
     private record Slot(String descriptor, String semantic, boolean self, String selfIdentity, String classes) {}
     private record Request(String slots, Class<?> target, Class<?> caller) {}
     private record Plan(MethodHandle[] methods, MethodHandle[] invokers, MethodHandle payload, MethodHandle carrier, MethodHandle identity) {}
     // One current executable owner per namespace declaration slot. Replacing
     // a slot releases its old owner; already captured views retain their own code.
     static record ProofHint(String carrier, String origin, String target, String owner,
-                            boolean hidden, String name, String identity, boolean unresolved,
+                            Access access, String name, String identity, boolean unresolved,
                             String view, Set<String> dominates, String symbol, Class<?> source) {}
     private record Choice(Proof proof, ProofHint published) {}
 
@@ -49,7 +57,7 @@ public final class ForeignInterfaces {
                     var entry = archive.getEntry("META-INF/able-jvm-interface-proofs");
                     if (entry == null) throw new IllegalStateException("missing nominal interface proof metadata");
                     try (var reader = new BufferedReader(new InputStreamReader(archive.getInputStream(entry), StandardCharsets.UTF_8))) {
-                        if (!"ABLE-JVM-INTERFACE-PROOFS-4".equals(reader.readLine())) throw new IllegalStateException("invalid nominal interface proof metadata");
+                        if (!"ABLE-JVM-INTERFACE-PROOFS-5".equals(reader.readLine())) throw new IllegalStateException("invalid nominal interface proof metadata");
                         List<String[]> rows = new ArrayList<>();
                         String line;
                         while ((line = reader.readLine()) != null) rows.add(line.split("\t", -1));
@@ -119,8 +127,8 @@ public final class ForeignInterfaces {
                         case "N" -> { nominal = true; origin = row[2]; }
                         case "C" -> { }
                         case "V" -> captured.add(row[2]);
-                        case "P" -> proofs.add(new Proof(row[2], row[3], Boolean.parseBoolean(row[4]), row[5], row[6], row[7], Set.of(row[8].split(",")), row[10]));
-                        case "U" -> unresolved.add(new Proof(row[2], row[3], Boolean.parseBoolean(row[4]), row[5], "", "", Set.of(), row[7]));
+                        case "P" -> proofs.add(new Proof(row[2], row[3], Access.valueOf(row[4]), row[5], row[6], row[7], Set.of(row[8].split(",")), row[10]));
+                        case "U" -> unresolved.add(new Proof(row[2], row[3], Access.valueOf(row[4]), row[5], "", "", Set.of(), row[7]));
                         case "S" -> {
                             Slot slot = new Slot(row[3], row[4], Boolean.parseBoolean(row[5]), row[6], row[7]);
                             slots.put(row[2] + row[3], slot);
@@ -255,6 +263,15 @@ public final class ForeignInterfaces {
         return name;
     }
 
+    // The packages whose implementations the calling package imports: those its
+    // compiled scope lists and those it imported at run time.
+    private static Set<String> visiblePackages(String scope, String own, Class<?> caller) {
+        Set<String> visible = new HashSet<>();
+        for (String imported : scope.split("\n", -1)) visible.add(owner(imported, caller));
+        visible.addAll(Dyn.implementationImports(own));
+        return visible;
+    }
+
     public static void importPackage(String scope, String imported, Class<?> caller) {
         Dyn.noteImplementationImport(owner(scope, caller), imported);
     }
@@ -274,7 +291,7 @@ public final class ForeignInterfaces {
             String symbol = row[unresolved ? 7 : 10];
             String key = row[0] + "\n" + home + "\n" + row[1] + "\n" + symbol + "\n" + row[5];
             Dyn.publishInterfaceProof(pkg, key, new ProofHint(row[1], origin, row[2], home,
-                Boolean.parseBoolean(row[4]), row[5], unresolved ? "" : row[7], unresolved,
+                Access.valueOf(row[4]), row[5], unresolved ? "" : row[7], unresolved,
                 unresolved ? "" : row[6], unresolved ? Set.of() : Set.of(row[8].split(",")), symbol, unresolved ? null : source));
         }
     }
@@ -299,32 +316,24 @@ public final class ForeignInterfaces {
             Inventory inventory = inventories.get(payload.getClass());
             if (inventory.failure != null) throw new IllegalStateException(inventory.failure);
             if (!inventory.nominal) throw new IllegalStateException("foreign value lacks a nominal interface proof inventory");
-            String[] scopes = scope.split("\n", -1);
-            String own = owner(scopes[0], caller);
-            Set<String> visible = new HashSet<>();
-            for (String imported : scopes) visible.add(owner(imported, caller));
+            String own = owner(scope.split("\n", -1)[0], caller);
+            Set<String> visible = visiblePackages(scope, own, caller);
             // The public impls of the value's own dynamic package count too,
             // with no dynimport (owner decision 2026-12-16).
             if (payload.getClass().getClassLoader() instanceof Context context) visible.add(context.ablePackage());
-            List<String> pending = new ArrayList<>(visible);
-            for (int index = 0; index < pending.size(); index++) {
-                for (String imported : Dyn.implementationImports(pending.get(index))) {
-                    if (visible.add(imported)) pending.add(imported);
-                }
-            }
             List<Proof> candidates = new ArrayList<>();
             String family = identity.substring(0, identity.indexOf(':'));
             for (Proof proof : inventory.unresolved) {
                 String home = owner(proof.owner(), payload.getClass());
                 if ((proof.target().equals("*") || proof.target().equals(family)) && proof.name().isEmpty()
-                        && (home.isEmpty() || home.equals(own) || !proof.hidden() && visible.contains(home))) {
+                        && proof.access().grants(home, own, visible)) {
                     throw new IllegalStateException("foreign interface proof requires an unmaterialized generic implementation");
                 }
             }
             for (Proof proof : inventory.proofs) {
                 String home = owner(proof.owner(), payload.getClass());
                 if (proof.target().equals(identity) && proof.name().isEmpty()
-                        && (home.isEmpty() || home.equals(own) || !proof.hidden() && visible.contains(home))) candidates.add(proof);
+                        && proof.access().grants(home, own, visible)) candidates.add(proof);
             }
             List<Choice> choices = publishedProofs(inventory, identity, family, own, visible, candidates);
             Set<String> dominated = new HashSet<>();
@@ -362,9 +371,9 @@ public final class ForeignInterfaces {
             } else if (!hint.target().equals(identity) || existing.contains(hint.identity())) continue;
             String home = hint.owner();
             choices.removeIf(choice -> owner(choice.proof().owner(), inventory.type).equals(home) && choice.proof().symbol().equals(hint.symbol()));
-            if (home.isEmpty() || home.equals(own) || !hint.hidden() && visible.contains(home)) {
+            if (hint.access().grants(home, own, visible)) {
                 if (hint.unresolved()) throw new IllegalStateException("foreign interface proof requires an unmaterialized generic implementation");
-                Proof proof = new Proof(hint.target(), home, hint.hidden(), hint.name(), hint.view(), hint.identity(), hint.dominates(), hint.symbol());
+                Proof proof = new Proof(hint.target(), home, hint.access(), hint.name(), hint.view(), hint.identity(), hint.dominates(), hint.symbol());
                 choices.add(new Choice(proof, hint));
                 existing.add(hint.identity());
             }
@@ -375,14 +384,8 @@ public final class ForeignInterfaces {
     static boolean hasSupplementalProof(Class<?> actual, String identity, String scope, Class<?> caller) {
         Inventory inventory = inventories.get(actual);
         String family = identity.substring(0, identity.indexOf(':'));
-        String[] scopes = scope.split("\n", -1);
-        String own = owner(scopes[0], caller);
-        Set<String> visible = new HashSet<>();
-        for (String imported : scopes) visible.add(owner(imported, caller));
-        List<String> pending = new ArrayList<>(visible);
-        for (int i = 0; i < pending.size(); i++) for (String imported : Dyn.implementationImports(pending.get(i))) {
-            if (visible.add(imported)) pending.add(imported);
-        }
+        String own = owner(scope.split("\n", -1)[0], caller);
+        Set<String> visible = visiblePackages(scope, own, caller);
         Set<String> known = new HashSet<>();
         Set<String> knownSlots = new HashSet<>();
         for (String[] row : metadata.get(caller)) {
@@ -395,7 +398,7 @@ public final class ForeignInterfaces {
             if (!hint.name().isEmpty() || !hint.origin().equals(inventory.origin)) continue;
             if (hint.unresolved() ? !hint.target().equals("*") && !hint.target().equals(family) : !hint.target().equals(identity) || known.contains(hint.identity())) continue;
             if (knownSlots.contains(hint.owner() + "\n" + hint.symbol())) return true;
-            if (hint.owner().isEmpty() || hint.owner().equals(own) || !hint.hidden() && visible.contains(hint.owner())) return true;
+            if (hint.access().grants(hint.owner(), own, visible)) return true;
         }
         return false;
     }

@@ -20,7 +20,7 @@ func (g *gen) semanticArrayMetadata(pool *constPool, class string, owner valType
 		a.ldcString("")
 		a.astore(context.scratchRef, "java/lang/String")
 		locals := append([]vinfo(nil), a.locals...)
-		for _, name := range []string{"length", "capacity"} {
+		for _, name := range []string{"length", arrayCapacityField} {
 			next := context.fresh("metadata_next")
 			a.aload(2)
 			a.ldcString(name)
@@ -59,7 +59,7 @@ func (g *gen) semanticArrayMetadata(pool *constPool, class string, owner valType
 			a.checkcast(owner.class)
 			if write {
 				context.load(value.slot, target)
-				a.invoke(0xb6, owner.class, "$set_"+name, "(J)V", true)
+				a.invoke(0xb6, owner.class, arrayMetadataSetter(name), "(J)V", true)
 				context.load(value.slot, target)
 			} else if _, err := context.emitArrayMetadataField(&ast.MemberAccessExpression{Member: ast.ID(name)}, owner); err != nil {
 				return nil, err

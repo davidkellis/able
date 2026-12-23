@@ -1,0 +1,6 @@
+package tags
+
+import visibility.money.{Box}
+import visibility.tag.{Tag, boxed}
+
+fn make(name: String) -> Box Tag { boxed(name) }

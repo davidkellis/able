@@ -34,9 +34,9 @@ func TestSpawnCarrierCallerPreparation(t *testing.T) {
 
 func TestSpawnMethodsBesideNonCallableFields(t *testing.T) {
 	runCallbackUsageCases(t, []callbackUsageCase{
-		{"inherent", `struct Box{work:i64};methods Box{fn work(self:Self,n:i64)->i64{self.work+n}};fn main(){b:=Box{work:5_i64};f:=spawn b.work(7_i64);print(f.value()!);print(b.work)}`, "12\n5\n"},
-		{"partial", `struct Box{work:i64};methods Box{fn work(self:Self,a:i64,b:i64)->i64{self.work+a+b}};fn main(){b:=Box{work:5_i64};f:=spawn b.work(3_i64);c:=f.value()!;print(c(4_i64));print(b.work)}`, "12\n5\n"},
-		{"ufcs", `fn main(){len_bytes:=fn(s:String)->i64{7_i64};s:="abc";f:=spawn s.len_bytes();print(f.value()!);print(s.len_bytes)}`, "7\n3\n"},
+		{"inherent", `struct Box{work:i64};interface Work for Self{fn work(self:Self,n:i64)->i64};impl Work for Box{fn work(self:Self,n:i64)->i64{self.work+n}};fn main(){b:=Box{work:5_i64};f:=spawn b.work(7_i64);print(f.value()!);print(b.work)}`, "12\n5\n"},
+		{"partial", `struct Box{work:i64};interface Work for Self{fn work(self:Self,a:i64,b:i64)->i64};impl Work for Box{fn work(self:Self,a:i64,b:i64)->i64{self.work+a+b}};fn main(){b:=Box{work:5_i64};f:=spawn b.work(3_i64);c:=f.value()!;print(c(4_i64));print(b.work)}`, "12\n5\n"},
+		{"ufcs", `fn main(){utf8_len:=fn(s:String)->i64{7_i64};s:="abc";f:=spawn s.utf8_len();print(f.value()!);print(s.utf8_len)}`, "7\n3\n"},
 	})
 }
 
