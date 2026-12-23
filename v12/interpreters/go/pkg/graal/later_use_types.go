@@ -24,6 +24,9 @@ type laterUseKey struct {
 var checkedLaterUse struct {
 	table map[laterUseKey]ast.TypeExpression
 	load  func() (typechecker.CheckResult, error)
+	// program is the result of checking the program being compiled, when the
+	// source checker has already run on it.
+	program *typechecker.CheckResult
 }
 
 func laterUseKeyOf(id *ast.Identifier) laterUseKey {
@@ -35,7 +38,7 @@ func laterUseKeyOf(id *ast.Identifier) laterUseKey {
 // next compilation and returns the function that restores the previous state.
 func useCheckedLaterUse(result typechecker.CheckResult) func() {
 	previous := checkedLaterUse
-	checkedLaterUse.table, checkedLaterUse.load = laterUseTable(result), nil
+	checkedLaterUse.table, checkedLaterUse.load, checkedLaterUse.program = laterUseTable(result), nil, &result
 	return func() { checkedLaterUse = previous }
 }
 
