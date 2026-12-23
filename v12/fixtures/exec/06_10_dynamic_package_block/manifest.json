@@ -1,0 +1,9 @@
+{
+  "description": "`p.def { package Foo; ... }` defines into the nested dynamic package Foo",
+  "expect": {
+    "stdout": [
+      "3",
+      "4"
+    ]
+  }
+}

@@ -715,7 +715,9 @@ func scanPackageDeclaration(path string) ([]string, error) {
 			trimmed = strings.TrimSpace(strings.TrimPrefix(trimmed, "private"))
 		}
 		if !strings.HasPrefix(trimmed, "package ") {
-			continue
+			// The package statement comes first; a later one belongs to a
+			// `p.def { package Foo; ... }` block or a string.
+			return nil, nil
 		}
 		rest := strings.TrimSpace(strings.TrimPrefix(trimmed, "package"))
 		// A semicolon ends the header even when declarations follow on this line.

@@ -574,9 +574,10 @@ func withoutCapturedEvidence(value valType) valType {
 }
 
 func (g *gen) atStaticSite(site ast.Node) func() {
-	previous := g.staticSite
+	previous, subst := g.staticSite, g.subst
 	g.staticSite = site
-	return func() { g.staticSite = previous }
+	g.bindTypeReceiver(site)
+	return func() { g.staticSite, g.subst = previous, subst }
 }
 
 // staticHint is the expected type of a type-qualified call with the

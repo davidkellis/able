@@ -1,0 +1,2 @@
+struct Widget { value: i32 }
+methods Widget { private fn secret() -> i32 { 1 } }

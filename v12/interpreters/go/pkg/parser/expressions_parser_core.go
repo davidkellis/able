@@ -103,14 +103,8 @@ func parseExpressionInternal(ctx *parseContext, node *sitter.Node) (ast.Expressi
 			return nil, err
 		}
 		return expr, nil
-	case "block":
+	case "block", "expression_list":
 		expr, err := ctx.parseBlock(node)
-		if err != nil {
-			return nil, err
-		}
-		return expr, nil
-	case "expression_list":
-		expr, err := ctx.parseExpressionList(node)
 		if err != nil {
 			return nil, err
 		}
@@ -281,6 +275,8 @@ func parseExpressionInternal(ctx *parseContext, node *sitter.Node) (ast.Expressi
 			return nil, err
 		}
 		return expr, nil
+	case "type_receiver":
+		return ctx.parseTypeReceiver(node)
 	case "parenthesized_expression":
 		if child := firstNamedChild(node); child != nil {
 			expr, err := parseExpressionInternal(ctx, child)
@@ -779,6 +775,10 @@ func (ctx *parseContext) parseInfixExpression(node *sitter.Node, operators []str
 		return nil, err
 	}
 	prevNode := node.NamedChild(0)
+	if kind := nodeKind(node); count > 2 && (kind == "equality_expression" || kind == "comparison_expression") {
+		// Spec 6.3.1: chaining these requires explicit grouping.
+		return nil, wrapParseError(node.NamedChild(2), fmt.Errorf("parser: comparison operators do not chain; group with parentheses, as in `(a == b) == c`"))
+	}
 	for i := uint(1); i < count; i++ {
 		rightNode := node.NamedChild(i)
 		rightExpr, err := ctx.parseExpression(rightNode)
@@ -866,10 +866,8 @@ func (ctx *parseContext) parseLambdaExpression(node *sitter.Node) (ast.Expressio
 	// Preserve historical AST shape for single-expression lambdas while allowing
 	// expression_list bodies for multi-expression lambdas.
 	if nodeKind(bodyNode) == "expression_list" {
-		if block, ok := bodyExpr.(*ast.BlockExpression); ok && block != nil && len(block.Body) == 1 {
-			if expr, ok := block.Body[0].(ast.Expression); ok {
-				bodyExpr = expr
-			}
+		if block, ok := bodyExpr.(*ast.BlockExpression); ok && block != nil {
+			bodyExpr = unwrapSingleExpression(block)
 		}
 	}
 
@@ -906,70 +904,6 @@ func (ctx *parseContext) parseVerboseLambdaExpression(node *sitter.Node) (ast.Ex
 	}
 
 	return annotateExpression(ast.NewLambdaExpression(params, bodyExpr, returnType, generics, whereClause, true), node), nil
-}
-
-func (ctx *parseContext) parseExpressionList(node *sitter.Node) (*ast.BlockExpression, error) {
-	statements := make([]ast.Statement, 0)
-	appendStatement := func(stmt ast.Statement) {
-		if stmt == nil {
-			return
-		}
-		if lambda, ok := stmt.(*ast.LambdaExpression); ok && len(statements) > 0 {
-			switch prev := statements[len(statements)-1].(type) {
-			case *ast.AssignmentExpression:
-				switch rhs := prev.Right.(type) {
-				case *ast.FunctionCall:
-					if len(rhs.Arguments) == 0 || rhs.Arguments[len(rhs.Arguments)-1] != lambda {
-						rhs.Arguments = append(rhs.Arguments, lambda)
-					}
-					rhs.IsTrailingLambda = true
-					return
-				case ast.Expression:
-					call := ast.NewFunctionCall(rhs, nil, nil, true)
-					call.Arguments = []ast.Expression{lambda}
-					prev.Right = call
-					return
-				}
-			case *ast.FunctionCall:
-				if len(prev.Arguments) == 0 || prev.Arguments[len(prev.Arguments)-1] != lambda {
-					prev.Arguments = append(prev.Arguments, lambda)
-				}
-				prev.IsTrailingLambda = true
-				return
-			case ast.Expression:
-				call := ast.NewFunctionCall(prev, nil, nil, true)
-				call.Arguments = []ast.Expression{lambda}
-				statements[len(statements)-1] = call
-				return
-			}
-		}
-		statements = append(statements, stmt)
-	}
-	for i := uint(0); i < node.NamedChildCount(); i++ {
-		child := node.NamedChild(i)
-		if child == nil || !child.IsNamed() {
-			continue
-		}
-		if nodeKind(child) == "expression_list" {
-			block, err := ctx.parseExpressionList(child)
-			if err != nil {
-				return nil, err
-			}
-			for _, stmt := range block.Body {
-				appendStatement(stmt)
-			}
-			continue
-		}
-		stmt, err := ctx.parseStatement(child)
-		if err != nil {
-			return nil, err
-		}
-		appendStatement(stmt)
-	}
-
-	block := ast.NewBlockExpression(statements)
-	annotateExpression(block, node)
-	return block, nil
 }
 
 func (ctx *parseContext) parseExpression(node *sitter.Node) (ast.Expression, error) {

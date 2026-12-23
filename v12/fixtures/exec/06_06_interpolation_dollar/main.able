@@ -1,0 +1,7 @@
+fn main() {
+  n := 5
+  print(`price $5`)
+  print(`$${n} and $ alone`)
+  print(`end $`)
+  print(`$$ \${n} ${n}$`)
+}

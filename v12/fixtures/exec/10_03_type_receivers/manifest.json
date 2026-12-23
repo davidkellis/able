@@ -1,0 +1,19 @@
+{
+  "description": "A parenthesized type application or Self qualifies a static call; a generic type without arguments takes them from the expected type",
+  "expect": {
+    "stdout": [
+      "[1.5]",
+      "[]",
+      "0 1",
+      "3 q",
+      "0",
+      "1",
+      "0",
+      "-1",
+      "[]",
+      "0[]",
+      "0",
+      "5"
+    ]
+  }
+}

@@ -8,9 +8,13 @@ import (
 )
 
 func TestGeneratedGrammarRevisionMatchesParser(t *testing.T) {
-	body, err := os.ReadFile("../../../../../parser/tree-sitter-able/src/parser.c")
-	if err != nil {
-		t.Fatal(err)
+	var body []byte
+	for _, name := range []string{"parser.c", "scanner.c"} {
+		part, err := os.ReadFile("../../../../../parser/tree-sitter-able/src/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body = append(body, part...)
 	}
 	want := fmt.Sprintf("sha256:%x", sha256.Sum256(body))
 	if generatedGrammarRevision != want {

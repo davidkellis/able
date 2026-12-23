@@ -9,7 +9,7 @@
 const declarationRules = require("./grammar/declarations");
 const expressionRules = require("./grammar/expressions");
 const literalPatternTypeRules = require("./grammar/literals-patterns-types");
-const { KEYWORDS } = require("./grammar/helpers");
+const { KEYWORDS, RESERVED_WORDS } = require("./grammar/helpers");
 
 module.exports = grammar({
   name: "able",
@@ -27,7 +27,10 @@ module.exports = grammar({
   word: $ => $.identifier,
 
   reserved: {
-    global: _ => ["derive", "using"],
+    global: _ => RESERVED_WORDS,
+    // Function, member and package names may still be keywords: the stdlib
+    // defines `match`, `union`, `or` and `spawn` and calls them as members.
+    callable_names: _ => ["derive", "using"],
     type_words: _ => KEYWORDS.filter(word => word !== "fn" && word !== "Iterator"),
   },
 
@@ -77,6 +80,8 @@ module.exports = grammar({
     [$.struct_record, $.struct_tuple],
     [$.type_identifier, $.nil_literal],
     [$.type_identifier, $.void_literal],
+    [$.type_receiver, $.type_identifier],
+    [$.type_receiver, $.type_atom],
     [$.pattern_base, $.wildcard_type],
     [$.struct_pattern, $.type_identifier],
     [$.type_suffix, $.type_prefix],
@@ -91,6 +96,10 @@ module.exports = grammar({
     [$.block],
     [$.iterator_block],
     [$.handling_block],
+    // A comma after a declaration in a match clause may continue the
+    // declaration's list or end the clause.
+    [$.where_clause],
+    [$.union_definition],
     [$.if_expression],
     [$.if_expression_with_else, $.if_expression_without_else],
   ],

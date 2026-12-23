@@ -1,0 +1,19 @@
+{
+  "description": "Selective and renamed imports of type-qualified functions (`import pkg.{Type.fn::name}`)",
+  "expect": {
+    "stdout": [
+      "6",
+      "int 7",
+      "both 8 x",
+      "boxed",
+      "5",
+      "2",
+      "3",
+      "4",
+      "int 9",
+      "70",
+      "5",
+      "200"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+==================
+Selective import of type-qualified functions
+==================
+
+import a.b.{Type.make::mk, Type.from, plain}
+
+---
+
+(source_file
+  (import_statement
+    (import_path
+      (identifier)
+      (identifier))
+    (import_clause
+      (import_selector
+        (identifier)
+        (identifier)
+        (identifier))
+      (import_selector
+        (identifier)
+        (identifier))
+      (import_selector
+        (identifier)))))

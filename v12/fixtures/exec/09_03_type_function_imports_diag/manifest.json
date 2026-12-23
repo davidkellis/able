@@ -1,0 +1,10 @@
+{
+  "description": "Importing a missing or private type-qualified function is an error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/09_03_type_function_imports_diag/main.able:1:43 typechecker: package 'type_function_imports_diag.shapes' has no symbol 'Widget.absent'",
+      "typechecker: v12/fixtures/exec/09_03_type_function_imports_diag/main.able:1:58 typechecker: package 'type_function_imports_diag.shapes' symbol 'Widget.secret' is private",
+      "typechecker: v12/fixtures/exec/09_03_type_function_imports_diag/main.able:3:19 typechecker: struct 'Widget' has no member 'secret'"
+    ]
+  }
+}

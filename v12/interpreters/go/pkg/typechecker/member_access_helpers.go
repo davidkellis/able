@@ -222,7 +222,7 @@ func (c *Checker) isTypeNamespaceReceiver(env *Environment, expr *ast.MemberAcce
 		return found && isPackage && pkg.TypeNamespaces[member.Name]
 	}
 	ident, ok := expr.Object.(*ast.Identifier)
-	return ok && ident != nil && env.isTypeNamespace(ident.Name)
+	return ok && ident != nil && (ident.TypeReceiver != nil || env.isTypeNamespace(ident.Name))
 }
 
 // lookupTypeQualifiedSelfMethod resolves Type.m(receiver, ...) for a method

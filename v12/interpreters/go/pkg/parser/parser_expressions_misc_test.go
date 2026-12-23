@@ -332,7 +332,7 @@ result := make_pair(
 	## left operand
 	values[0],
 	## right operand
-	values[1],
+	values[1]
 )
 
 fn make_pair(lhs: i32, rhs: i32) -> Pair {

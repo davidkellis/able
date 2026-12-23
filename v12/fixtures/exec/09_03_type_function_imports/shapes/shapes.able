@@ -1,0 +1,9 @@
+struct Widget { value: i32 }
+methods Widget {
+  fn make(v: i32) -> Widget { Widget { value: v } }
+  fn pick(v: i32) -> String { `int ${v}` }
+  fn pick(v: i32, w: String) -> String { `both ${v} ${w}` }
+}
+struct Box T { item: T }
+methods Box T { fn of(item: T) -> Box T { Box T { item: item } } }
+fn plain() -> i32 { 5 }

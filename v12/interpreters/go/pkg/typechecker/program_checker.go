@@ -518,6 +518,7 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 				if sel.Alias != nil && sel.Alias.Name != "" {
 					alias = sel.Alias.Name
 				}
+				diags = append(diags, staticImportDiagnostics(export, pkgName, sel)...)
 				if typ, exists := export.symbols[sel.Name.Name]; exists && typ != nil {
 					bindImport(alias, typ, sel, pc.exportTypeNamespace(pkgName, sel.Name.Name))
 					continue

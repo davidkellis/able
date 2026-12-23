@@ -1,0 +1,188 @@
+==================
+Parenthesized type application receives a static call
+==================
+
+fn f() { (Map String (Array i32)).new() }
+
+---
+
+(source_file
+  (function_definition
+    (identifier)
+    (parameter_list)
+    (block
+      (expression_statement
+        (low_precedence_pipe_expression
+          (assignment_expression
+            (pipe_expression
+              (matchable_expression
+                (pipe_operand_base
+                  (range_expression
+                    (logical_or_expression
+                      (logical_and_expression
+                        (bitwise_or_expression
+                          (bitwise_xor_expression
+                            (bitwise_and_expression
+                              (equality_expression
+                                (comparison_expression
+                                  (shift_expression
+                                    (additive_expression
+                                      (multiplicative_expression
+                                        (unary_expression
+                                          (exponent_expression
+                                            (postfix_expression
+                                              (primary_expression
+                                                (type_receiver
+                                                  (parenthesized_type
+                                                    (type_union
+                                                      (type_arrow
+                                                        (type_suffix
+                                                          (type_prefix
+                                                            (type_atom
+                                                              (type_identifier
+                                                                (qualified_identifier
+                                                                  (identifier)))))
+                                                          (type_prefix
+                                                            (type_atom
+                                                              (type_identifier
+                                                                (qualified_identifier
+                                                                  (identifier)))))
+                                                          (type_prefix
+                                                            (type_atom
+                                                              (parenthesized_type
+                                                                (type_union
+                                                                  (type_arrow
+                                                                    (type_suffix
+                                                                      (type_prefix
+                                                                        (type_atom
+                                                                          (type_identifier
+                                                                            (qualified_identifier
+                                                                              (identifier)))))
+                                                                      (type_prefix
+                                                                        (type_atom
+                                                                          (type_identifier
+                                                                            (qualified_identifier
+                                                                              (identifier)))))))))))))))))
+                                              (member_access
+                                                (identifier))
+                                              (call_suffix))))))))))))))))))))))))
+
+==================
+Self receives a static call
+==================
+
+fn f() { Self.make(1) }
+
+---
+
+(source_file
+  (function_definition
+    (identifier)
+    (parameter_list)
+    (block
+      (expression_statement
+        (low_precedence_pipe_expression
+          (assignment_expression
+            (pipe_expression
+              (matchable_expression
+                (pipe_operand_base
+                  (range_expression
+                    (logical_or_expression
+                      (logical_and_expression
+                        (bitwise_or_expression
+                          (bitwise_xor_expression
+                            (bitwise_and_expression
+                              (equality_expression
+                                (comparison_expression
+                                  (shift_expression
+                                    (additive_expression
+                                      (multiplicative_expression
+                                        (unary_expression
+                                          (exponent_expression
+                                            (postfix_expression
+                                              (primary_expression
+                                                (type_receiver))
+                                              (member_access
+                                                (identifier))
+                                              (call_suffix
+                                                (low_precedence_pipe_expression
+                                                  (assignment_expression
+                                                    (pipe_expression
+                                                      (matchable_expression
+                                                        (pipe_operand_base
+                                                          (range_expression
+                                                            (logical_or_expression
+                                                              (logical_and_expression
+                                                                (bitwise_or_expression
+                                                                  (bitwise_xor_expression
+                                                                    (bitwise_and_expression
+                                                                      (equality_expression
+                                                                        (comparison_expression
+                                                                          (shift_expression
+                                                                            (additive_expression
+                                                                              (multiplicative_expression
+                                                                                (unary_expression
+                                                                                  (exponent_expression
+                                                                                    (postfix_expression
+                                                                                      (primary_expression
+                                                                                        (number_literal)))))))))))))))))))))))))))))))))))))))))))))
+
+==================
+A parenthesized name stays an expression
+==================
+
+fn f() { (value).make() }
+
+---
+
+(source_file
+  (function_definition
+    (identifier)
+    (parameter_list)
+    (block
+      (expression_statement
+        (low_precedence_pipe_expression
+          (assignment_expression
+            (pipe_expression
+              (matchable_expression
+                (pipe_operand_base
+                  (range_expression
+                    (logical_or_expression
+                      (logical_and_expression
+                        (bitwise_or_expression
+                          (bitwise_xor_expression
+                            (bitwise_and_expression
+                              (equality_expression
+                                (comparison_expression
+                                  (shift_expression
+                                    (additive_expression
+                                      (multiplicative_expression
+                                        (unary_expression
+                                          (exponent_expression
+                                            (postfix_expression
+                                              (primary_expression
+                                                (parenthesized_expression
+                                                  (low_precedence_pipe_expression
+                                                    (assignment_expression
+                                                      (pipe_expression
+                                                        (matchable_expression
+                                                          (pipe_operand_base
+                                                            (range_expression
+                                                              (logical_or_expression
+                                                                (logical_and_expression
+                                                                  (bitwise_or_expression
+                                                                    (bitwise_xor_expression
+                                                                      (bitwise_and_expression
+                                                                        (equality_expression
+                                                                          (comparison_expression
+                                                                            (shift_expression
+                                                                              (additive_expression
+                                                                                (multiplicative_expression
+                                                                                  (unary_expression
+                                                                                    (exponent_expression
+                                                                                      (postfix_expression
+                                                                                        (primary_expression
+                                                                                          (identifier)))))))))))))))))))))))
+                                              (member_access
+                                                (identifier))
+                                              (call_suffix))))))))))))))))))))))))

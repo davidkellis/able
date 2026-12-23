@@ -1,0 +1,53 @@
+import able.collections.array.{Array}
+
+struct Duo A B { a: A, b: B }
+methods Duo A B {
+  fn of(a: A, b: B) -> Duo A B { Duo A B { a: a, b: b } }
+  fn again(self: Self) -> Self { Self.of(self.a, self.b) }
+}
+struct Num { v: i32 }
+derive Default for Duo A B
+
+interface Blank for T {
+  fn blank() -> Self
+  fn reset(self: Self) -> Self { Self.blank() }
+}
+impl Blank for i32 { fn blank() -> Self { 0 } }
+impl Blank for Num { fn blank() -> Self { Num { v: 1 } } }
+impl<T> Blank for Array T { fn blank() -> Self { [] } }
+impl<A, B> Blank for Duo A B where A: Blank, B: Blank {
+  fn blank() -> Self { Duo A B { a: A.blank(), b: B.blank() } }
+}
+## The kernel's Zero also gives i32 a static zero; a default body uses its own.
+interface Restart for T {
+  fn zero() -> Self
+  fn restart(self: Self) -> Self { Self.zero() }
+}
+impl Restart for i32 { fn zero() -> Self { -1 } }
+fn nested<T>() -> Array (Array T) { (Array (Array T)).blank() }
+fn first(d: Duo i32 String) -> i32 { d.a }
+
+fn main() {
+  xs = (Array f64).blank()
+  xs.push(1.5)
+  print(xs)
+  print((Array i32).default())
+  d := (Duo i32 Num).blank()
+  print(`${d.a} ${d.b.v}`)
+  e := (Duo i64 String).of(3, "q")
+  f: Duo i64 String := e.again()
+  print(`${f.a} ${f.b}`)
+  print(nested<String>().len())
+  print(Num { v: 9 }.reset().v)
+  print(7.reset())
+  print(7.restart())
+  ys: Array i32 := Array.default()
+  print(ys)
+  g: Duo i32 String := Duo.default()
+  print(`${g.a}[${g.b}]`)
+  print(first(Duo.default()))
+  p := dyn.def_package("type_receivers")!!
+  p.def("struct S { v: i32 }\nmethods S { fn mk(n: i32) -> Self { S { v: n } }\n fn next(self: Self) -> Self { Self.mk(self.v + 1) } }\nfn run() -> i32 { S.mk(4).next().v }")!!
+  dynimport type_receivers.{run}
+  print(run())
+}

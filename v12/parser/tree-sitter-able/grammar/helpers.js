@@ -84,6 +84,12 @@ const KEYWORDS = [
   "Iterator",
 ];
 
+// Keywords the spec reserves (§2). KEYWORDS adds contextual words. `fn` is left
+// out because function types read it as a type name: `fn(i32) -> i32`.
+const RESERVED_WORDS = KEYWORDS.filter(word => ![
+  "fn", "loop", "continue", "await", "where", "Iterator",
+].includes(word));
+
 const ASSIGN_OPERATORS = [
   ':=',
   '=',
@@ -119,6 +125,7 @@ const ITERATOR_KEYWORD = token(seq("Iterator", /[A-Za-z_0-9]*/));
 
 module.exports = {
   KEYWORDS,
+  RESERVED_WORDS,
   PREC,
   sep1,
   lineOp,

@@ -229,8 +229,10 @@ func NewPackageStatement(namePath []*Identifier, isPrivate bool) *PackageStateme
 type ImportSelector struct {
 	nodeImpl
 
-	Name  *Identifier `json:"name"`
-	Alias *Identifier `json:"alias,omitempty"`
+	Name *Identifier `json:"name"`
+	// Member names a type-qualified function of Name: `import pkg.{Type.fn}`.
+	Member *Identifier `json:"member,omitempty"`
+	Alias  *Identifier `json:"alias,omitempty"`
 }
 
 func NewImportSelector(name *Identifier, alias *Identifier) *ImportSelector {

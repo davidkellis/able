@@ -168,22 +168,9 @@ func (ctx *parseContext) parseHandlingBlock(node *sitter.Node) (*ast.BlockExpres
 		binding = id
 	}
 
-	statements := make([]ast.Statement, 0)
-	for i := uint(0); i < node.NamedChildCount(); i++ {
-		child := node.NamedChild(i)
-		if child == nil || !child.IsNamed() {
-			continue
-		}
-		if node.FieldNameForChild(uint32(i)) == "binding" && nodeKind(child) == "identifier" {
-			continue
-		}
-		stmt, err := ctx.parseStatement(child)
-		if err != nil {
-			return nil, nil, err
-		}
-		if stmt != nil {
-			statements = append(statements, stmt)
-		}
+	statements, err := ctx.parseStatementSequence(node)
+	if err != nil {
+		return nil, nil, err
 	}
 
 	block := ast.NewBlockExpression(statements)
@@ -387,22 +374,16 @@ func (ctx *parseContext) parseMatchClause(node *sitter.Node) (*ast.MatchClause, 
 		return nil, fmt.Errorf("parser: match clause missing body")
 	}
 
-	var body ast.Expression
-	if nodeKind(bodyNode) == "block" {
-		block, err := ctx.parseBlock(bodyNode)
-		if err != nil {
-			return nil, err
-		}
-		body = block
-	} else {
-		expr, err := ctx.parseExpression(bodyNode)
-		if err != nil {
-			return nil, err
-		}
-		body = expr
+	body, err := ctx.parseBlock(bodyNode)
+	if err != nil {
+		return nil, err
+	}
+	var result ast.Expression = body
+	if nodeKind(bodyNode) == "expression_list" {
+		result = unwrapSingleExpression(body)
 	}
 
-	clause := ast.NewMatchClause(pattern, body, guardExpr)
+	clause := ast.NewMatchClause(pattern, result, guardExpr)
 	annotateSpan(clause, node)
 	return clause, nil
 }
