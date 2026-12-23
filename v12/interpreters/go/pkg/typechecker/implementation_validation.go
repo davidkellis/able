@@ -227,6 +227,7 @@ func compareImplementationMethodSignature(label string, spec ImplementationSpec,
 		})
 	}
 
+	params := newSignatureParameters(spec.TypeParams, expectedParams, actualParams)
 	if len(expected.Params) != len(actual.Params) {
 		diags = append(diags, Diagnostic{
 			Message: fmt.Sprintf(
@@ -237,7 +238,7 @@ func compareImplementationMethodSignature(label string, spec ImplementationSpec,
 		})
 	} else {
 		for idx := range expected.Params {
-			if !typesEquivalentForSignature(expected.Params[idx], actual.Params[idx]) {
+			if !signatureTypesMatch(expected.Params[idx], actual.Params[idx], params) {
 				diags = append(diags, Diagnostic{
 					Message: fmt.Sprintf(
 						"typechecker: %s method '%s' parameter %d expected %s, got %s",
@@ -251,7 +252,7 @@ func compareImplementationMethodSignature(label string, spec ImplementationSpec,
 		}
 	}
 
-	if !typesEquivalentForSignature(expected.Return, actual.Return) {
+	if !signatureTypesMatch(expected.Return, actual.Return, params) {
 		diags = append(diags, Diagnostic{
 			Message: fmt.Sprintf(
 				"typechecker: %s method '%s' return type expected %s, got %s",
@@ -666,9 +667,9 @@ func literalUnionMembers(union UnionLiteralType) []Type {
 	return members
 }
 
-func signatureMembersWithin(members, others []Type) bool {
+func signatureMembersWithin(members, others []Type, params *signatureParameters) bool {
 	for _, member := range members {
-		if !slices.ContainsFunc(others, func(other Type) bool { return typesEquivalentForSignature(member, other) }) {
+		if !slices.ContainsFunc(others, func(other Type) bool { return signatureTypesMatch(member, other, params) }) {
 			return false
 		}
 	}
@@ -676,6 +677,10 @@ func signatureMembersWithin(members, others []Type) bool {
 }
 
 func typesEquivalentForSignature(a, b Type) bool {
+	return signatureTypesMatch(a, b, nil)
+}
+
+func signatureTypesMatch(a, b Type, params *signatureParameters) bool {
 	if a == nil || b == nil {
 		return isUnknownType(a) || isUnknownType(b)
 	}
@@ -686,14 +691,14 @@ func typesEquivalentForSignature(a, b Type) bool {
 	// Array declaration from an annotation.
 	if left, ok := arrayElementType(a); ok {
 		if right, ok := arrayElementType(b); ok {
-			return left == nil || right == nil || typesEquivalentForSignature(left, right)
+			return left == nil || right == nil || signatureTypesMatch(left, right, params)
 		}
 	}
 
 	switch av := a.(type) {
 	case TypeParameterType:
-		_, ok := b.(TypeParameterType)
-		return ok
+		bv, ok := b.(TypeParameterType)
+		return ok && params.match(av.ParameterName, bv.ParameterName)
 	case StructType:
 		switch bv := b.(type) {
 		case StructType:
@@ -708,39 +713,39 @@ func typesEquivalentForSignature(a, b Type) bool {
 		case StructInstanceType:
 			return av.StructName == bv.StructName
 		case AppliedType:
-			return typesEquivalentForSignature(av, bv.Base)
+			return signatureTypesMatch(av, bv.Base, params)
 		}
 	case AppliedType:
 		switch bv := b.(type) {
 		case AppliedType:
-			if !typesEquivalentForSignature(av.Base, bv.Base) {
+			if !signatureTypesMatch(av.Base, bv.Base, params) {
 				return false
 			}
 			if len(av.Arguments) != len(bv.Arguments) {
 				return false
 			}
 			for i := range av.Arguments {
-				if !typesEquivalentForSignature(av.Arguments[i], bv.Arguments[i]) {
+				if !signatureTypesMatch(av.Arguments[i], bv.Arguments[i], params) {
 					return false
 				}
 			}
 			return true
 		case StructType, StructInstanceType:
-			return typesEquivalentForSignature(av.Base, bv)
+			return signatureTypesMatch(av.Base, bv, params)
 		}
 		return false
 	case NullableType:
 		if bv, ok := b.(NullableType); ok {
-			return typesEquivalentForSignature(av.Inner, bv.Inner)
+			return signatureTypesMatch(av.Inner, bv.Inner, params)
 		}
 	case RangeType:
 		if bv, ok := b.(RangeType); ok {
-			return typesEquivalentForSignature(av.Element, bv.Element)
+			return signatureTypesMatch(av.Element, bv.Element, params)
 		}
 	case UnionLiteralType:
 		if bv, ok := b.(UnionLiteralType); ok {
 			left, right := literalUnionMembers(av), literalUnionMembers(bv)
-			return signatureMembersWithin(left, right) && signatureMembersWithin(right, left)
+			return signatureMembersWithin(left, right, params) && signatureMembersWithin(right, left, params.reversed())
 		}
 	case FunctionType:
 		bv, ok := b.(FunctionType)
@@ -751,14 +756,14 @@ func typesEquivalentForSignature(a, b Type) bool {
 			return false
 		}
 		for i := range av.Params {
-			if !typesEquivalentForSignature(av.Params[i], bv.Params[i]) {
+			if !signatureTypesMatch(av.Params[i], bv.Params[i], params) {
 				return false
 			}
 		}
-		return typesEquivalentForSignature(av.Return, bv.Return)
+		return signatureTypesMatch(av.Return, bv.Return, params)
 	case FutureType:
 		if bv, ok := b.(FutureType); ok {
-			return typesEquivalentForSignature(av.Result, bv.Result)
+			return signatureTypesMatch(av.Result, bv.Result, params)
 		}
 	}
 
@@ -778,9 +783,38 @@ func (c *Checker) baseImplementationProvides(spec ImplementationSpec, iface Inte
 		if _, declares := baseIface.Methods[method]; !declares {
 			continue
 		}
-		if implemented, _ := c.typeImplementsInterface(spec.Target, baseIface, args); implemented {
+		if c.implementedWithout(spec, baseIface, args, method) {
 			return true
 		}
 	}
 	return false
+}
+
+// implementedWithout reports whether the target has the base's method from
+// an implementation other than spec itself.
+func (c *Checker) implementedWithout(spec ImplementationSpec, base InterfaceType, args []Type, method string) bool {
+	previous, proofs, stack := c.incompleteImplementation, c.constraintProofs, c.constraintProofStack
+	c.incompleteImplementation = &incompleteImplementation{definition: spec.Definition, method: method}
+	c.constraintProofs, c.constraintProofStack = nil, nil
+	defer func() {
+		c.incompleteImplementation, c.constraintProofs, c.constraintProofStack = previous, proofs, stack
+	}()
+	implemented, _ := c.typeImplementsInterface(spec.Target, base, args)
+	return implemented
+}
+
+// incompleteImplementation is an implementation being validated that does not
+// define one of its interface's inherited methods.
+type incompleteImplementation struct {
+	definition *ast.ImplementationDefinition
+	method     string
+}
+
+// excludes reports an implementation that cannot supply the missing method.
+func (i *incompleteImplementation) excludes(spec *ImplementationSpec) bool {
+	if i == nil {
+		return false
+	}
+	_, defined := spec.Methods[i.method]
+	return spec.Definition == i.definition || !defined && !spec.Interface.DefaultMethods[i.method]
 }

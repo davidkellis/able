@@ -67,11 +67,12 @@ type Checker struct {
 	// block currently being checked, so they can be removed when it ends.
 	blockImports []blockImportFrame
 	// importBinder resolves block-scoped imports; set by ProgramChecker.
-	importBinder         func(env *Environment, imp *ast.ImportStatement) ([]ImplementationSpec, []MethodSetSpec, []Diagnostic)
-	constraintProofs     map[string]*constraintProof
-	constraintProofStack []string
-	callUsing            *callUsingContext
-	placeholderArguments map[*ast.PlaceholderExpression]bool
+	importBinder             func(env *Environment, imp *ast.ImportStatement) ([]ImplementationSpec, []MethodSetSpec, []Diagnostic)
+	incompleteImplementation *incompleteImplementation // implementation_validation.go
+	constraintProofs         map[string]*constraintProof
+	constraintProofStack     []string
+	callUsing                *callUsingContext
+	placeholderArguments     map[*ast.PlaceholderExpression]bool
 	// designations holds the `using` designations in effect (§10.3.5).
 	designations       *designationSet
 	provingParameters  int // depth of the proof that a type parameter's bounds imply others

@@ -8,7 +8,7 @@ import "able/interpreter-go/pkg/ast"
 func (c *Checker) implementsThroughDerivedInterface(subject Type, iface InterfaceType, args []Type) bool {
 	for i := range c.implementations {
 		spec := &c.implementations[i]
-		if len(spec.Interface.Bases) == 0 {
+		if len(spec.Interface.Bases) == 0 || c.incompleteImplementation.excludes(spec) {
 			continue
 		}
 		bindings, _, ok := c.matchImplementationTarget(subject, spec.Target, spec.TypeParams)
