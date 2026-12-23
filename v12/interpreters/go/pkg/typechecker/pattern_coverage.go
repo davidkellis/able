@@ -162,14 +162,8 @@ func (c *Checker) structPatternIrrefutableForType(env *Environment, pattern *ast
 	if !ok {
 		return false
 	}
-	if pattern.StructType != nil && pattern.StructType.Name != "" {
-		name := pattern.StructType.Name
-		if named, ok := c.lookupStructType(name); ok && named.StructName != "" {
-			name = named.StructName // through an alias such as `type Present T = Some T`
-		}
-		if unqualifiedName(name) != unqualifiedName(info.StructName) {
-			return false
-		}
+	if pattern.StructType != nil && pattern.StructType.Name != "" && !c.structPatternNames(pattern, info) {
+		return false
 	}
 
 	positional := pattern.IsPositional || len(info.Positional) > 0
@@ -225,7 +219,7 @@ func patternCoverageStruct(typ Type) (StructType, bool) {
 		}, true
 	case AppliedType:
 		if base, ok := unwrapPatternCoverageAlias(value.Base).(StructType); ok {
-			return base, true
+			return instantiateStructFields(base, value.Arguments), true
 		}
 	}
 	return StructType{}, false

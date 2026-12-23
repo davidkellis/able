@@ -354,31 +354,19 @@ func (c *Checker) bindStructPatternFields(env *Environment, pat *ast.StructPatte
 		}
 	}
 
-	if inst, ok := valueType.(StructInstanceType); ok {
-		structInfo = StructType{StructName: inst.StructName, Fields: inst.Fields, Positional: inst.Positional}
+	if info, ok := c.patternSubjectStruct(valueType, pat); ok {
+		structInfo = info
 		hasInfo = true
-	} else if st, ok := valueType.(StructType); ok {
-		structInfo = st
-		hasInfo = true
-	} else if candidate, ok := c.structFromUnionVariant(valueType, pat); ok {
-		structInfo = candidate
-		hasInfo = true
+		if nullable, ok := valueType.(NullableType); ok {
+			valueType = nullable.Inner
+		}
 	} else if st, ok := c.namedStructPatternOnOpenValue(valueType, pat); ok {
 		// `case OverflowError { operation }` against an Error narrows to the struct.
 		structInfo = st
 		hasInfo = true
 	} else if nullable, ok := valueType.(NullableType); ok {
 		inner := nullable.Inner
-		if inst, ok := inner.(StructInstanceType); ok {
-			structInfo = StructType{StructName: inst.StructName, Fields: inst.Fields, Positional: inst.Positional}
-			hasInfo = true
-		} else if st, ok := inner.(StructType); ok {
-			structInfo = st
-			hasInfo = true
-		} else if candidate, ok := c.structFromUnionVariant(inner, pat); ok {
-			structInfo = candidate
-			hasInfo = true
-		} else if isUnionLike(inner) {
+		if isUnionLike(inner) {
 			// allow unknown field types for union members
 		} else if !isUnknownType(inner) {
 			diags = append(diags, Diagnostic{
@@ -462,54 +450,6 @@ func (c *Checker) bindStructPatternFields(env *Environment, pat *ast.StructPatte
 
 	c.infer.set(pat, valueType)
 	return diags
-}
-
-func (c *Checker) structFromUnionVariant(valueType Type, pat *ast.StructPattern) (StructType, bool) {
-	matchStruct := func(candidate Type) (StructType, bool) {
-		switch v := candidate.(type) {
-		case StructType:
-			if pat.StructType == nil || pat.StructType.Name == "" || v.StructName == pat.StructType.Name {
-				return v, true
-			}
-		case StructInstanceType:
-			if pat.StructType == nil || pat.StructType.Name == "" || v.StructName == pat.StructType.Name {
-				return StructType{StructName: v.StructName, Fields: v.Fields, Positional: v.Positional}, true
-			}
-		case AliasType:
-			if st, ok := v.Target.(StructType); ok {
-				if pat.StructType == nil || pat.StructType.Name == "" || st.StructName == pat.StructType.Name {
-					return st, true
-				}
-			}
-		}
-		return StructType{}, false
-	}
-
-	switch v := valueType.(type) {
-	case UnionType:
-		for _, variant := range v.Variants {
-			if st, ok := matchStruct(variant); ok {
-				return st, true
-			}
-		}
-	case UnionLiteralType:
-		for _, variant := range v.Members {
-			if st, ok := matchStruct(variant); ok {
-				return st, true
-			}
-		}
-	case AliasType:
-		if st, ok := matchStruct(v.Target); ok {
-			return st, true
-		}
-		if ut, ok := v.Target.(UnionType); ok {
-			return c.structFromUnionVariant(ut, pat)
-		}
-		if ul, ok := v.Target.(UnionLiteralType); ok {
-			return c.structFromUnionVariant(ul, pat)
-		}
-	}
-	return StructType{}, false
 }
 
 func isUnionLike(t Type) bool {

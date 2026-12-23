@@ -142,13 +142,9 @@ func (c *Checker) patternMayMatch(env *Environment, pattern ast.Pattern, compone
 			return false
 		}
 		if pat.StructType == nil || pat.StructType.Name == "" {
-			return true
+			return structPatternShapeMatches(pat, info)
 		}
-		name := pat.StructType.Name
-		if named, ok := c.lookupStructType(name); ok && named.StructName != "" {
-			name = named.StructName // through an alias such as `type Present T = Some T`
-		}
-		return unqualifiedName(name) == unqualifiedName(info.StructName)
+		return c.structPatternNames(pat, info)
 	case *ast.ArrayPattern:
 		return arrayLikeComponent(component)
 	}
