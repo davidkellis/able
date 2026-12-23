@@ -1,0 +1,82 @@
+import able.core.interfaces.{Apply, Index, IndexMut, Mul}
+import able.kernel.{Array, IndexError}
+dynimport calc.{run}
+
+## Functions implement Apply.
+fn call<A, R, F>(f: F, x: A) -> R where F: Apply A R { f(x) }
+fn named<F>(f: F) -> i64 where F: Apply i64 i64 { f.apply(1_i64) + f(2_i64) }
+
+struct Scale { by: i64 }
+impl Apply i64 i64 for Scale { fn apply(self: Self, x: i64) -> i64 { self.by * x } }
+impl Apply String String for Scale { fn apply(self: Self, x: String) -> String { `${self.by}${x}` } }
+
+struct Grid { cells: Array i32, w: i32 }
+struct At { x: i32, y: i32 }
+impl Index At i32 for Grid {
+  fn get(self: Self, k: At) -> !i32 { self.cells[k.y * self.w + k.x] }
+}
+impl Index String i32 for Grid {
+  fn get(self: Self, k: String) -> !i32 { if k == "w" { self.w } else { raise IndexError { index: 0, length: 0 } } }
+}
+impl IndexMut At i32 for Grid {
+  fn set(self: Self, k: At, v: i32) -> !void { self.cells[k.y * self.w + k.x] = v; void }
+}
+fn at<C, K, V>(c: C, k: K) -> !V where C: Index K V { c[k] }
+
+struct Vec { x: f64 }
+impl Mul f64 Vec for Vec { fn mul(self: Self, o: f64) -> Vec { Vec { x: self.x * o } } }
+impl Mul Vec f64 for Vec { fn mul(self: Self, o: Vec) -> f64 { self.x * o.x } }
+
+fn main() -> !void {
+  add := fn(x: i64) -> i64 { x + 10_i64 }
+  print(add.apply(1_i64))                       ## 11
+  print(named(add))                             ## 11 + 12 = 23
+  print(named(Scale { by: 3 }))                 ## 3 + 6 = 9
+  held: Apply i64 i64 = { x => x + 1 }
+  print(held.apply(4_i64))                      ## 5
+  print(call<i64, i64, i64 -> i64>(add, 5_i64))          ## 15
+  s := Scale { by: 2 }
+  print(s(21_i64))                              ## 42
+  print(s("x"))                                 ## 2x
+
+  g := Grid { cells: [1, 2, 3, 4], w: 2 }
+  print(g[At { x: 1, y: 1 }]!)                  ## 4
+  print(g["w"]!)                                ## 2
+  g[At { x: 0, y: 1 }] = 9
+  n := at<Grid, At, i32>(g, At { x: 0, y: 1 })!
+  print(n)                                      ## 9
+
+  v := Vec { x: 2.0 }
+  print((v * 3.0).x)                            ## 6.0
+  print(v * v)                                  ## 4.0
+  print(v.mul(v))                               ## 4.0
+  print(v.mul(0.5).x)                           ## 1.0
+  print(1_i32.shl(3_i32))                       ## 8
+  print(1_i32.shl(4_u8))                        ## 16
+
+  dyn.def_package("calc")!.def(`
+import able.core.interfaces.{Apply, Index, Mul}
+struct Twice {}
+impl Apply i64 i64 for Twice { fn apply(self: Self, x: i64) -> i64 { x * 2_i64 } }
+impl Apply String String for Twice { fn apply(self: Self, x: String) -> String { x + x } }
+struct M { k: i64 }
+impl Mul M i64 for M { fn mul(self: Self, o: M) -> i64 { self.k * o.k } }
+impl Mul i64 M for M { fn mul(self: Self, o: i64) -> M { M { k: self.k * o } } }
+impl Index i32 i64 for M { fn get(self: Self, i: i32) -> !i64 { self.k + (i as i64) } }
+impl Index String i64 for M { fn get(self: Self, i: String) -> !i64 { 0_i64 - self.k } }
+fn thru<F>(f: F, x: i64) -> i64 where F: Apply i64 i64 { f(x) }
+fn run() -> !void {
+  t := Twice {}
+  print(t(4_i64))
+  print(t("ab"))
+  print(thru(t, 5_i64))
+  print(thru(fn(x: i64) -> i64 { x + 1_i64 }, 5_i64))
+  m := M { k: 3_i64 }
+  print(m.mul(m))
+  print(m.mul(2_i64).k)
+  print(m[2]!)
+  print(m["a"]!)
+}
+`)!
+  run()!
+}

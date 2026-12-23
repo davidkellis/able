@@ -15,7 +15,7 @@ func (c *Checker) checkCallableArguments(env *Environment, args []ast.Expression
 		if i >= len(params) || i >= len(argTypes) {
 			break
 		}
-		expectedCallable, ok := params[i].(FunctionType)
+		expectedCallable, ok := callableContext(params[i])
 		if !ok {
 			continue
 		}

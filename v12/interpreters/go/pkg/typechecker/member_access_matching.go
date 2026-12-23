@@ -55,6 +55,14 @@ func matchMethodTarget(object Type, target Type, params []GenericParamSpec) (map
 	if targetUnion, ok := target.(UnionLiteralType); ok {
 		return matchUnionLiteralTarget(object, targetUnion, params)
 	}
+	if targetFn, ok := target.(FunctionType); ok {
+		subst := make(map[string]Type)
+		ok, score := matchFunctionArgument(object, targetFn, subst)
+		if !ok {
+			return nil, 0, false
+		}
+		return finalizeMatchResult(subst, params, score)
+	}
 	objInfo, ok := structInfoFromType(object)
 	if !ok {
 		return nil, 0, false
@@ -159,6 +167,8 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 			return false, 0
 		}
 		return true, 0
+	case FunctionType:
+		return matchFunctionArgument(actual, p, subst)
 	case UnionLiteralType:
 		if actualUnion, ok := actual.(UnionLiteralType); ok {
 			if len(actualUnion.Members) != len(p.Members) {
@@ -179,6 +189,25 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 		return true, 0
 	}
 	return false, 0
+}
+
+// matchFunctionArgument matches a function type against a pattern such as
+// `A -> R` (`impl<A, R> Apply A R for (A -> R)`).
+func matchFunctionArgument(actual Type, pattern FunctionType, subst map[string]Type) (bool, int) {
+	fn, ok := actual.(FunctionType)
+	if !ok || len(fn.Params) != len(pattern.Params) || len(fn.TypeParams) != 0 {
+		return false, 0
+	}
+	score := 0
+	for i, param := range pattern.Params {
+		ok, s := matchTypeArgument(fn.Params[i], param, subst)
+		if !ok {
+			return false, 0
+		}
+		score += s
+	}
+	ok, s := matchTypeArgument(fn.Return, pattern.Return, subst)
+	return ok, score + s
 }
 
 func matchUnionLiteralTarget(object Type, target UnionLiteralType, params []GenericParamSpec) (map[string]Type, int, bool) {

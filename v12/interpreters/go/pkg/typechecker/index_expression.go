@@ -141,6 +141,15 @@ func (c *Checker) checkIndexExpression(env *Environment, expr *ast.IndexExpressi
 		return diags, result
 	}
 
+	if method, protocolDiags, ok := c.indexProtocolMethod(objectType, "Index", "get", expr, indexType); ok {
+		diags = append(diags, protocolDiags...)
+		result := method.Return
+		if result == nil || isUnknownType(result) {
+			result = wrapResult(UnknownType{})
+		}
+		c.infer.set(expr, result)
+		return diags, result
+	}
 	if ok, _ := c.typeImplementsInterface(objectType, InterfaceType{InterfaceName: "Index"}, nil); ok {
 		result := wrapResult(UnknownType{})
 		c.infer.set(expr, result)
@@ -324,6 +333,13 @@ func (c *Checker) checkIndexAssignment(
 		return diags
 	}
 
+	if method, protocolDiags, ok := c.indexProtocolMethod(objectType, "IndexMut", "set", expr, indexType); ok {
+		diags = append(diags, protocolDiags...)
+		if len(method.Params) > 1 {
+			checkValueAssignable(method.Params[1])
+		}
+		return diags
+	}
 	if ok, _ := c.typeImplementsInterface(objectType, InterfaceType{InterfaceName: "IndexMut"}, nil); ok {
 		return diags
 	}
@@ -369,4 +385,22 @@ func (c *Checker) checkIndexAssignment(
 		})
 	}
 	return diags
+}
+
+// indexProtocolMethod selects the Index or IndexMut method for an index of
+// indexType and reports an index that no implementation takes.
+func (c *Checker) indexProtocolMethod(objectType Type, iface, name string, expr *ast.IndexExpression, indexType Type) (FunctionType, []Diagnostic, bool) {
+	candidates := c.protocolCandidates(objectType, iface, name)
+	if len(candidates) == 0 {
+		return FunctionType{}, nil, false
+	}
+	method, ok := c.protocolMethod(objectType, iface, name, []Type{indexType})
+	if !ok || len(method.Params) != 0 && !isUnknownType(indexType) && !isUnknownType(method.Params[0]) && !typeAssignable(indexType, method.Params[0]) {
+		message := fmt.Sprintf("typechecker: no %s implementation of %s takes an index of type %s", iface, typeName(objectType), typeName(indexType))
+		if len(candidates) == 1 {
+			message = fmt.Sprintf("typechecker: index expects type %s, got %s", typeName(candidates[0].method.Params[0]), typeName(indexType))
+		}
+		return FunctionType{}, []Diagnostic{{Message: message, Node: expr.Index}}, true
+	}
+	return method, nil, true
 }

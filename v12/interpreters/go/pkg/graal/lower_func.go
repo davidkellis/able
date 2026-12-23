@@ -129,6 +129,12 @@ func (g *gen) noteExpectedLambda(expr ast.Expression, expected valType) error {
 			expected = *only
 		}
 	}
+	if expected.kind == kindInterface {
+		// Functions implement Apply, so `Apply A R` types a lambda (spec 14.1.3).
+		if iface, err := interfaceValueLayout(expected, g.structs, g.ifaces); err == nil && iface != nil && iface.name == "Apply" && len(iface.args) == 2 {
+			expected = funcType(iface.args[:1:1], iface.args[1])
+		}
+	}
 	if expected.kind != kindFunc || expected.elem == nil {
 		return g.fail(lambda, "this function is not lowered yet")
 	}

@@ -1,0 +1,32 @@
+{
+  "description": "Apply, Index and operator methods are chosen by argument types among several implementations, through bounds, and for functions as Apply values",
+  "expect": {
+    "stdout": [
+      "11",
+      "23",
+      "9",
+      "5",
+      "15",
+      "42",
+      "2x",
+      "4",
+      "2",
+      "9",
+      "6.0",
+      "4.0",
+      "4.0",
+      "1.0",
+      "8",
+      "16",
+      "8",
+      "abab",
+      "10",
+      "6",
+      "9",
+      "6",
+      "5",
+      "-3"
+    ],
+    "exit": 0
+  }
+}

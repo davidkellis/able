@@ -362,6 +362,15 @@ func (c *Checker) lookupMethodInImplementations(object Type, name string, allow 
 		c.lastMethodSelection = methodSelectionForImplementation(best.match.spec)
 		return best.method, best.score, true, ""
 	}
+	if overloadedByInterfaceArguments(contenders) {
+		c.lastMethodSelection = methodSelectionForImplementation(best.match.spec)
+		c.lastMethodSelection.InterfaceArguments = true
+		c.lastMethodSelection.Overloads = nil
+		for _, contender := range contenders {
+			c.lastMethodSelection.Overloads = append(c.lastMethodSelection.Overloads, contender.method)
+		}
+		return FunctionType{Return: UnknownType{}}, best.score, true, ""
+	}
 	iface := InterfaceType{InterfaceName: contenders[0].match.spec.InterfaceName}
 	if res := c.interfaceFromName(iface.InterfaceName); res.err == "" && res.iface.InterfaceName != "" {
 		iface = res.iface
