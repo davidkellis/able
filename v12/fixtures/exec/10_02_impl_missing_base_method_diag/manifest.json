@@ -1,0 +1,9 @@
+{
+  "description": "An Ord without partial_cmp and a missing method of an indirect base",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_impl_missing_base_method_diag/main.able:7:1 typechecker: impl Ord for Version missing method 'partial_cmp'",
+      "typechecker: v12/fixtures/exec/10_02_impl_missing_base_method_diag/main.able:18:1 typechecker: impl Ranked for Pair _ missing method 'name'"
+    ]
+  }
+}

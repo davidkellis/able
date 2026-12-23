@@ -1,0 +1,14 @@
+{
+  "description": "Method sets on private generic aliases through a facade, and constructor defaults for arrays",
+  "expect": {
+    "stdout": [
+      "42",
+      "63",
+      "2",
+      "[<1>, <2>]",
+      "[[1, 1], [2, 2]]",
+      "[false, true]"
+    ],
+    "exit": 0
+  }
+}

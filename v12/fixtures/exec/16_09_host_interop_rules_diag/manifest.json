@@ -1,0 +1,14 @@
+{
+  "description": "Misplaced host code, unmapped extern types and an extern without a body",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/16_09_host_interop_rules_diag/main.able:19:3 typechecker: a prelude is only allowed at package scope (spec 16.1.1)",
+      "typechecker: v12/fixtures/exec/16_09_host_interop_rules_diag/main.able:20:3 typechecker: an extern function is only allowed at package scope (spec 16.5)",
+      "typechecker: v12/fixtures/exec/16_09_host_interop_rules_diag/main.able:13:32 typechecker: extern function 'takes_struct' has a parameter of type Point, which has no java mapping (spec 16.2); convert it in an Able wrapper",
+      "typechecker: v12/fixtures/exec/16_09_host_interop_rules_diag/main.able:14:35 typechecker: extern function 'takes_union' has a parameter of type Array (i32 | String), which has no java mapping (spec 16.2); convert it in an Able wrapper",
+      "typechecker: v12/fixtures/exec/16_09_host_interop_rules_diag/main.able:15:31 typechecker: extern function 'gives_struct' has a result of type ?Point, which has no java mapping (spec 16.2); convert it in an Able wrapper",
+      "typechecker: v12/fixtures/exec/16_09_host_interop_rules_diag/main.able:16:1 typechecker: extern function 'generic' cannot have type parameters: host bodies take the types spec 16.2 maps",
+      "typechecker: v12/fixtures/exec/16_09_host_interop_rules_diag/main.able:9:1 typechecker: extern function 'go_only' has no java body and no Able body to fall back on (spec 16.6)"
+    ]
+  }
+}

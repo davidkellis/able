@@ -88,7 +88,7 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 				return c.checkDynamicStructLiteral(env, expr)
 			}
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: unknown struct '%s'", structName),
+				Message: c.unknownStructMessage(env, structName),
 				Node:    expr,
 			})
 		}

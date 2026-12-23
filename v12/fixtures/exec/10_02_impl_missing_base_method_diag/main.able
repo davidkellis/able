@@ -1,0 +1,23 @@
+package main
+
+## An implementation also implements the base interfaces, so a base method
+## without a default must be there or in a separate implementation (10.2.2).
+
+struct Version { major: i32 }
+impl Ord for Version { fn cmp(self: Self, other: Self) -> Ordering { self.major.cmp(other.major) } }
+
+struct Split { value: i32 }
+impl PartialOrd Split for Split { fn partial_cmp(self: Self, other: Split) -> Ordering { self.cmp(other) } }
+impl Ord for Split { fn cmp(self: Self, other: Self) -> Ordering { self.value.cmp(other.value) } }
+
+interface Named for T { fn name(self: Self) -> String; fn label(self: Self) -> String { self.name() } }
+interface Titled for T : Named { fn title(self: Self) -> String }
+interface Ranked for T : Titled { fn rank(self: Self) -> i32 }
+
+struct Pair T { left: T }
+impl Ranked for Pair T {
+  fn title(self: Self) -> String { "pair" }
+  fn rank(self: Self) -> i32 { 1 }
+}
+
+fn main() {}

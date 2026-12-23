@@ -12,20 +12,15 @@ import (
 	"able/interpreter-go/pkg/shadow"
 )
 
-var reexportedSymbols = map[string]string{
-	"able.collections.array.Array":        "able.kernel.Array",
-	"able.collections.range.Range":        "able.kernel.Range",
-	"able.collections.range.RangeFactory": "able.kernel.RangeFactory",
-	"able.core.numeric.Ratio":             "able.kernel.Ratio",
-	"able.concurrency.Channel":            "able.kernel.Channel",
-	"able.concurrency.Mutex":              "able.kernel.Mutex",
-	"able.concurrency.Awaitable":          "able.kernel.Awaitable",
-	"able.concurrency.AwaitWaker":         "able.kernel.AwaitWaker",
-	"able.concurrency.AwaitRegistration":  "able.kernel.AwaitRegistration",
-}
-
 // ProgramChecker coordinates typechecking across dependency-ordered modules.
 type ProgramChecker struct {
+	// LibraryEntry says the program's entry is not run: it only names one of
+	// the packages to check, so the rules for a program's main do not apply.
+	LibraryEntry bool
+	// HostTarget is the language extern functions need a body in; empty
+	// leaves that rule and the host type mapping (spec 16.2, 16.6) unchecked.
+	HostTarget ast.HostTarget
+
 	exports map[string]*packageExports
 }
 
@@ -73,6 +68,14 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		if err != nil {
 			return CheckResult{Diagnostics: diagnostics}, err
 		}
+		if mod == program.Entry && !pc.LibraryEntry {
+			moduleDiags = append(moduleDiags, checkPrivateMain(mod.AST)...)
+		}
+		moduleDiags = append(moduleDiags, pc.importConflictDiagnostics(mod.AST, mod.Package)...)
+		moduleDiags = append(moduleDiags, checker.qualifiedTypeDiagnostics(mod.AST)...)
+		if mod.Package != kernelPackageName { // the compiler supplies the kernel's own host functions
+			moduleDiags = append(moduleDiags, checker.hostInteropDiagnostics(mod.AST, pc.HostTarget)...)
+		}
 		// An unnamed entry module's later-use facts are kept too (under "").
 		laterUse[mod.Package] = checker.LaterUseTypes()
 		if mod.Package != "" {
@@ -116,7 +119,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		diagnostics[i].Diagnostic.Message = shadow.SourceName(diagnostics[i].Diagnostic.Message)
 	}
 	return CheckResult{
-		Diagnostics: diagnostics,
+		Diagnostics: withoutRepeats(diagnostics),
 		Packages:    shadow.SourceNames(pc.clonePackageSummaries()),
 		Inferred:    inferred,
 		LaterUse:    laterUse,
@@ -331,76 +334,6 @@ func (pc *ProgramChecker) clonePackageSummaries() map[string]PackageSummary {
 		result[name] = summary
 	}
 	return result
-}
-
-func (pc *ProgramChecker) resolveReexportTarget(target string) (Type, bool) {
-	if target == "" {
-		return nil, false
-	}
-	parts := strings.Split(target, ".")
-	if len(parts) < 2 {
-		return nil, false
-	}
-	pkg := strings.Join(parts[:len(parts)-1], ".")
-	sym := parts[len(parts)-1]
-	export, ok := pc.exports[pkg]
-	if !ok || export == nil || len(export.symbols) == 0 {
-		return nil, false
-	}
-	typ, ok := export.symbols[sym]
-	if !ok || typ == nil {
-		return nil, false
-	}
-	return typ, true
-}
-
-func (pc *ProgramChecker) resolveReexportedSymbol(pkgName, symbol string) (Type, bool) {
-	target, ok := reexportedSymbols[pkgName+"."+symbol]
-	if !ok {
-		return nil, false
-	}
-	return pc.resolveReexportTarget(target)
-}
-
-func (pc *ProgramChecker) addReexportsToEnv(pkgName string, env *Environment) {
-	if env == nil || pkgName == "" {
-		return
-	}
-	prefix := pkgName + "."
-	for fq, target := range reexportedSymbols {
-		if !strings.HasPrefix(fq, prefix) {
-			continue
-		}
-		name := strings.TrimPrefix(fq, prefix)
-		if env.HasInCurrentScope(name) {
-			continue
-		}
-		if typ, ok := pc.resolveReexportTarget(target); ok {
-			env.Define(name, typ)
-			if pc.exportTypeNamespace(pkgName, name) {
-				env.typeNamespaces[name] = true
-			}
-		}
-	}
-}
-
-func (pc *ProgramChecker) addReexportsToSymbols(pkgName string, symbols map[string]Type) {
-	if pkgName == "" || symbols == nil {
-		return
-	}
-	prefix := pkgName + "."
-	for fq, target := range reexportedSymbols {
-		if !strings.HasPrefix(fq, prefix) {
-			continue
-		}
-		name := strings.TrimPrefix(fq, prefix)
-		if _, exists := symbols[name]; exists {
-			continue
-		}
-		if typ, ok := pc.resolveReexportTarget(target); ok {
-			symbols[name] = typ
-		}
-	}
 }
 
 func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPackage string) (*Environment, []ImplementationSpec, []MethodSetSpec, []Diagnostic) {
@@ -658,6 +591,7 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 	export := &packageExports{
 		nominals:       moduleNominalTypeNames(mod.AST),
 		name:           mod.Package,
+		module:         mod.AST,
 		visibility:     visibility,
 		symbols:        make(map[string]Type),
 		private:        make(map[string]Type),
@@ -791,6 +725,10 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 				}
 				if def.IsPrivate {
 					recordPrivate(def.ID.Name)
+				}
+			case *ast.ExternFunctionBody:
+				if def != nil && def.Signature != nil && def.Signature.ID != nil && def.Signature.IsPrivate {
+					recordPrivate(def.Signature.ID.Name)
 				}
 			case *ast.MethodsDefinition:
 				for _, fn := range def.Definitions {

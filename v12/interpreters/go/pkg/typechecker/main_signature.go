@@ -22,6 +22,19 @@ func (c *Checker) checkMainSignatures(module *ast.Module) []Diagnostic {
 	return diags
 }
 
+// checkPrivateMain reports a program whose main is private (spec §15.5).
+func checkPrivateMain(module *ast.Module) []Diagnostic {
+	if definesEntryMain(module) {
+		return nil
+	}
+	for _, stmt := range module.Body {
+		if fn, ok := stmt.(*ast.FunctionDefinition); ok && fn.ID != nil && fn.ID.Name == "main" && fn.IsPrivate {
+			return []Diagnostic{{Message: "typechecker: main must not be private: it is the program's entry point", Node: fn}}
+		}
+	}
+	return nil
+}
+
 // isEntryMain reports whether a top-level definition is a program entry point.
 func isEntryMain(fn *ast.FunctionDefinition) bool {
 	return fn != nil && fn.ID != nil && fn.ID.Name == "main" && !fn.IsPrivate

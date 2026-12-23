@@ -64,6 +64,30 @@ func formatSourceHint(hint SourceHint) string {
 	}
 }
 
+// withoutRepeats keeps the first of several equal messages at one place. The
+// checker may visit an expression more than once, for example a block argument
+// tried against each overload.
+func withoutRepeats(diagnostics []ModuleDiagnostic) []ModuleDiagnostic {
+	type key struct {
+		source   SourceHint
+		severity DiagnosticSeverity
+		message  string
+	}
+	seen := map[key]bool{}
+	var kept []ModuleDiagnostic
+	for _, diag := range diagnostics {
+		id := key{diag.Source, diag.Diagnostic.Severity, diag.Diagnostic.Message}
+		if diag.Source.Path != "" && diag.Source.Line > 0 {
+			if seen[id] {
+				continue
+			}
+			seen[id] = true
+		}
+		kept = append(kept, diag)
+	}
+	return kept
+}
+
 // ExportedSymbolSummary summarises a binding exposed by a package.
 type ExportedSymbolSummary struct {
 	Type       string `json:"type"`
@@ -162,6 +186,7 @@ type CheckResult struct {
 }
 
 type packageExports struct {
+	module *ast.Module
 	// nominals are the struct, union and interface names the package declares.
 	nominals       map[string]struct{}
 	name           string

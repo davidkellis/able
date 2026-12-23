@@ -1,0 +1,30 @@
+package main
+
+## Indexing a map without the key names the key; the error keeps it as a
+## value, and implements Error for every key type without listing the type
+## parameter (spec 6.8, 10.2.1).
+
+import able.collections.hash_map.{HashMap, MissingKeyError}
+
+struct Point { x: i32 }
+impl Eq for Point { fn eq(self: Self, other: Self) -> bool { self.x == other.x } }
+impl Hash for Point { fn hash(self: Self, hasher: Hasher) -> void { self.x.hash(hasher) } }
+
+fn lookup(counts: HashMap String i32, key: String) -> !i32 { counts[key]! + 1 }
+
+fn main() {
+  counts: HashMap String i32 := HashMap.new()
+  counts["a"] = 1
+  print(counts["a"]!!)
+  lookup(counts, "zed") match {
+    case e: MissingKeyError String => print(`${e.message()}: ${e.key}`),
+    case e: Error => print("other"),
+    case n: i32 => print(n)
+  }
+  points: HashMap Point String := HashMap.new()
+  points[Point { x: 3 }] match {
+    case e: Error => print(e.message()),
+    case text: String => print(text)
+  }
+  print(do { counts["b"]!! } rescue { case e: Error => -1 })
+}

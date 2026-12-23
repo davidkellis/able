@@ -1,0 +1,11 @@
+package lib
+
+export * from name_rules.shared
+
+struct Open { value: i32 }
+private struct Hidden { value: i32 }
+interface Show for T { fn show(self: Self) -> String }
+private impl Show for Open { fn show(self: Self) -> String { "private" } }
+private fn helper() -> i32 { 5 }
+fn dup() -> i32 { 1 }
+fn pick(value: i32) -> String { "i32" }

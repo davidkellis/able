@@ -1,0 +1,15 @@
+{
+  "description": "Unknown and private qualified names, and names imported or declared twice",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/13_67_package_name_rules_diag/main.able:17:9 typechecker: package 'name_rules.lib' symbol 'helper' is private",
+      "typechecker: v12/fixtures/exec/13_67_package_name_rules_diag/main.able:18:13 typechecker: package 'name_rules.lib' symbol 'Hidden' is private",
+      "typechecker: v12/fixtures/exec/13_67_package_name_rules_diag/main.able:19:3 typechecker: no implementation of Show for Open is in scope here; an implementation must be public and its package imported (spec 13.5)",
+      "typechecker: v12/fixtures/exec/13_67_package_name_rules_diag/main.able:8:33 typechecker: 'dup' is already imported from package 'name_rules.lib'; rename one of them (`import pkg.{name::other}`)",
+      "typechecker: v12/fixtures/exec/13_67_package_name_rules_diag/main.able:14:1 typechecker: 'pick' is already imported from package 'name_rules.lib'; rename one of them (`import pkg.{name::other}`)",
+      "typechecker: v12/fixtures/exec/13_67_package_name_rules_diag/main.able:11:23 typechecker: package 'name_rules.lib' has no type 'Nope'",
+      "typechecker: v12/fixtures/exec/13_67_package_name_rules_diag/main.able:12:25 typechecker: package 'name_rules.lib' has no type 'Nope'",
+      "typechecker: v12/fixtures/exec/13_67_package_name_rules_diag/main.able:13:23 typechecker: package 'name_rules.lib' symbol 'Hidden' is private"
+    ]
+  }
+}

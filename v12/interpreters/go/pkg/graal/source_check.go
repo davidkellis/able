@@ -5,9 +5,16 @@ import (
 	"io"
 
 	"able/interpreter-go/internal/moduleenv"
+	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/typechecker"
 )
+
+func jvmProgramChecker() *typechecker.ProgramChecker {
+	checker := typechecker.NewProgramChecker()
+	checker.HostTarget = ast.HostTargetJava
+	return checker
+}
 
 // Checking uses its own AST. Checker inference must not rewrite the source
 // subsequently lowered by either the static or dynamic compiler.
@@ -35,7 +42,7 @@ func checkCompilerProgram(path, contextEntry, mode string, output io.Writer) (ty
 	if err != nil {
 		return typechecker.CheckResult{}, err
 	}
-	result, err := typechecker.NewProgramChecker().Check(program)
+	result, err := jvmProgramChecker().Check(program)
 	if err != nil {
 		return typechecker.CheckResult{}, err
 	}

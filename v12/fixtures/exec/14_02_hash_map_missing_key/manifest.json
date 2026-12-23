@@ -1,0 +1,12 @@
+{
+  "description": "A missing HashMap key is named by the error",
+  "expect": {
+    "stdout": [
+      "1",
+      "key zed is not in the map: zed",
+      "key Point { x: 3 } is not in the map",
+      "-1"
+    ],
+    "exit": 0
+  }
+}

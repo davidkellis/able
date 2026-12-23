@@ -955,5 +955,10 @@
   {"id": "exec/06_10_dynamic_operator_errors", "status": "seeded", "spec_sections": ["6.10"], "focus": "Operations without an applicable declaration in runtime-defined code raise when they are evaluated."},
   {"id": "exec/06_10_dynamic_broad_program", "status": "seeded", "spec_sections": ["6.10"], "focus": "A runtime-defined package using most of the language and the standard library."},
   {"id": "exec/10_01_union_type_arguments", "status": "seeded", "spec_sections": ["4.6", "10.1"], "focus": "A named union given as a type argument keeps its methods through `T | End`."},
-  {"id": "exec/11_03_raising_operand_result", "status": "seeded", "spec_sections": ["11.3"], "focus": "An operand that raises ends the enclosing expression of a value-returning function."}
+  {"id": "exec/11_03_raising_operand_result", "status": "seeded", "spec_sections": ["11.3"], "focus": "An operand that raises ends the enclosing expression of a value-returning function."},
+  {"id": "exec/13_67_package_name_rules_diag", "status": "seeded", "spec_sections": ["13.4", "13.5"], "focus": "private, unknown and conflicting imported names"},
+  {"id": "exec/16_09_host_interop_rules_diag", "status": "seeded", "spec_sections": ["16.1", "16.2", "16.6"], "focus": "placement, types and targets of host code"},
+  {"id": "exec/10_02_impl_missing_base_method_diag", "status": "seeded", "spec_sections": ["10.2.2"], "focus": "base interface methods an implementation lacks"},
+  {"id": "exec/13_68_methods_through_facades", "status": "seeded", "spec_sections": ["13.4", "9.4", "10.1.4"], "focus": "method sets on private aliases through a facade; constructor defaults for arrays"},
+  {"id": "exec/14_02_hash_map_missing_key", "status": "seeded", "spec_sections": ["6.8", "10.2.1"], "focus": "missing HashMap keys are named; implicit parameters of Error implementations"}
 ]

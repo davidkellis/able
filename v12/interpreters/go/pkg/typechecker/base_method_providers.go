@@ -1,0 +1,62 @@
+package typechecker
+
+// baseImplementationProvides reports whether a method a derived interface
+// takes from one of its bases is supplied by the target's own implementation
+// of that base: `impl Numeric for i8` needs only zero and one when
+// `impl Add i8 i8 for i8` and the other base implementations exist. The
+// implementation being checked does not count: it would supply the method to
+// itself (`impl Ord for T` without `partial_cmp`, spec 10.2.2).
+func (c *Checker) baseImplementationProvides(spec ImplementationSpec, iface InterfaceType, subst map[string]Type, method string) bool {
+	implementations, proofs, stack := c.implementations, c.constraintProofs, c.constraintProofStack
+	c.constraintProofs, c.constraintProofStack = nil, nil
+	c.implementations = make([]ImplementationSpec, 0, len(implementations))
+	for _, other := range implementations {
+		if other.Definition != spec.Definition {
+			c.implementations = append(c.implementations, other)
+		}
+	}
+	defer func() { c.implementations, c.constraintProofs, c.constraintProofStack = implementations, proofs, stack }()
+	return c.otherImplementationProvides(spec, iface, subst, method, map[string]bool{})
+}
+
+func (c *Checker) otherImplementationProvides(spec ImplementationSpec, iface InterfaceType, subst map[string]Type, method string, seen map[string]bool) bool {
+	seen[iface.InterfaceName] = true
+	for _, base := range iface.Bases {
+		baseIface, args, ok := resolveInterfaceDecl(substituteType(base, subst), nil)
+		if !ok || seen[baseIface.InterfaceName] {
+			continue
+		}
+		if _, declares := baseIface.Methods[method]; !declares {
+			continue
+		}
+		if implemented, _ := c.typeImplementsInterface(spec.Target, baseIface, args); implemented || c.constructorImplements(spec, baseIface) {
+			return true
+		}
+		inner := map[string]Type{"Self": subst["Self"]}
+		for i, param := range baseIface.TypeParams {
+			if i < len(args) {
+				inner[param.Name] = args[i]
+			}
+		}
+		if c.otherImplementationProvides(spec, baseIface, inner, method, seen) {
+			return true
+		}
+	}
+	return false
+}
+
+// constructorImplements finds an implementation of base for the type an
+// implementation of a higher-kinded interface targets by its constructor
+// (`impl Enumerable A for Bag` beside `impl Iterable T for Bag T`).
+func (c *Checker) constructorImplements(spec ImplementationSpec, base InterfaceType) bool {
+	target := nominalBaseName(spec.Target)
+	if target == "" || interfaceConstructorArity(spec.Interface) == 0 {
+		return false
+	}
+	for _, other := range c.implementations {
+		if other.ImplName == "" && other.InterfaceName == base.InterfaceName && nominalBaseName(other.Target) == target {
+			return true
+		}
+	}
+	return false
+}
