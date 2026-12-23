@@ -66,8 +66,12 @@ func (g *gen) planGenerator(literal *ast.IteratorLiteral) (*generatorPlan, error
 	return plan, nil
 }
 
+// generatorInferenceClass is the driver's type while the element type is
+// inferred: its yield accepts any value.
+const generatorInferenceClass = "able/prog/GeneratorInference"
+
 func (g *gen) inferGeneratorElement(literal *ast.IteratorLiteral) (valType, error) {
-	driver := valType{kind: kindIter, class: "able/prog/GeneratorInference"}
+	driver := valType{kind: kindIter, class: generatorInferenceClass}
 	lambda := generatorLambda(literal, driver)
 	def := ast.NewFunctionDefinition(ast.ID("$generator_inference"), lambda.Params, lambdaBlock(lambda), ast.Ty("void"), nil, nil, false, false)
 	fn := &fnSig{name: def.ID.Name, fn: def, params: []valType{driver}, ret: valType{kind: kindVoid}, self: g.fn.self, subst: g.subst, home: g.fn.home, dynImports: g.capturedDynImports()}

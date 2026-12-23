@@ -16,6 +16,7 @@ type orPlan struct {
 	nilInitializer           ast.Expression
 	nilMissing               string
 	result                   valType
+	literalHandler           bool // the handler's literals adopt result
 }
 
 func (r *bindingResolver) resolveOrElse(expr *ast.OrElseExpression) error {
@@ -159,8 +160,12 @@ func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
 		}
 		types = append(types, typ)
 	}
-	plan.result, err = g.joinFlowTypes(types)
-	if err != nil {
+	// A literal-only handler adopts the success type, as a branch result adopts
+	// its sibling's (spec 6.1.1).
+	shared, adopts := siblingLiteralType([]ast.Expression{expr.Expression, resultExpression(expr.Handler)}, types[:min(len(types), 2)])
+	if adopts && !g.hinted {
+		plan.result, plan.literalHandler = shared, true
+	} else if plan.result, err = g.joinFlowTypes(types); err != nil {
 		return err
 	}
 	g.orPlans[expr] = plan

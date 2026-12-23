@@ -32,6 +32,9 @@ func (c *Checker) checkCallObligations(env *Environment, call *ast.FunctionCall,
 		c.obligations = append(c.obligations, c.stampDesignations(fn.Obligations)...)
 		return nil
 	}
+	if c.deferCallUsing(env, call, fn) {
+		return nil
+	}
 	ctx := &callUsingContext{excluded: make([]byte, len(call.Using))}
 	var diags []Diagnostic
 	for _, name := range call.Using {

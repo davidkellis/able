@@ -47,6 +47,24 @@ func siblingLiteralType(exprs []ast.Expression, types []valType) (valType, bool)
 	return shared, true
 }
 
+// operandContext hides the expected type of a comparison or arithmetic
+// expression from its operands until the returned function runs. A comparison's
+// is its bool result's, and arithmetic takes its type from the typed operand
+// (spec 6.1.1). Only a literal-only expression adopts the expected type, and the
+// left operand of a count operator has a context of its own.
+func (g *gen) operandContext(expr *ast.BinaryExpression) func() {
+	if !g.hinted {
+		return func() {}
+	}
+	if !isComparison(expr.Operator) &&
+		(!arithmetic(expr.Operator) || countOperator(expr.Operator) || typechecker.UntypedNumericExpression(expr) || g.ownsPlaceholder(expr)) {
+		return func() {}
+	}
+	previous, hinted := g.hint, g.hinted
+	g.hinted = false
+	return func() { g.hint, g.hinted = previous, hinted }
+}
+
 func containsFloatLiteral(expr ast.Expression) bool {
 	switch e := expr.(type) {
 	case *ast.FloatLiteral:

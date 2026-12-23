@@ -62,7 +62,10 @@ type Checker struct {
 	pendingLocals              []pendingLocal
 	// laterUseTypes maps a pending declaration's name to the type a later
 	// use determined for it (spec §5.1.2), for compilers lowering the source.
-	laterUseTypes InferenceMap
+	laterUseTypes  InferenceMap
+	declaredCall   *ast.FunctionCall // later_use_using.go
+	callUsingLater *deferredUsing
+	importsMissing bool // open_call_parameters.go
 	// blockImports records method sets and impls added by imports inside the
 	// block currently being checked, so they can be removed when it ends.
 	blockImports []blockImportFrame

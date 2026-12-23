@@ -26,24 +26,26 @@ type pendingLocal struct {
 	deferred int
 	// weak holds a type determined only by untyped numeric literals
 	// (`bytes.push(0xC0)`); a later use may still choose the numeric types.
-	weak Type
+	weak  Type
+	using *deferredUsing // later_use_using.go
 }
 
 // notePendingLocal records a declaration whose type is still undetermined.
-func (c *Checker) notePendingLocal(env *Environment, decl *ast.AssignmentExpression, typ Type) {
+func (c *Checker) notePendingLocal(env *Environment, decl *ast.AssignmentExpression, typ Type) bool {
 	ident, ok := decl.Left.(*ast.Identifier)
 	if !ok || ident == nil || ident.Name == "" || ident.Name == "_" || !c.undeterminedConstructor(decl.Right) || !c.typeUndetermined(typ) {
-		return
+		return false
 	}
 	// An undefined owner (`Array` without its import) is already reported.
 	if call, isCall := decl.Right.(*ast.FunctionCall); isCall && env != nil {
 		owner := call.Callee.(*ast.MemberAccessExpression).Object.(*ast.Identifier)
 		owned, defined := env.Lookup(owner.Name)
 		if !defined || isUnknownType(owned) { // an open type (`dynimport p.{W}`) gives open values
-			return
+			return false
 		}
 	}
 	c.pendingLocals = append(c.pendingLocals, pendingLocal{name: ident.Name, env: env, node: ident, declared: typ, deferred: c.deferredDepth})
+	return true
 }
 
 // undeterminedConstructor reports initializers that can leave type arguments
@@ -165,6 +167,7 @@ func (c *Checker) narrowLocal(pending *pendingLocal, ident *ast.Identifier, narr
 		}
 	} else {
 		pending.resolved = true
+		c.resolveDeferredUsing(pending, narrowed)
 	}
 	c.infer.set(ident, narrowed)
 	if c.laterUseTypes != nil {
@@ -309,8 +312,12 @@ func (c *Checker) undeterminedLocalDiagnostics(mark int) []Diagnostic {
 		return nil
 	}
 	var diags []Diagnostic
-	for _, pending := range c.pendingLocals[mark:] {
+	for i := mark; i < len(c.pendingLocals); i++ {
+		pending := &c.pendingLocals[i]
 		typ, ok := pending.env.symbols[pending.name]
+		if pending.weak != nil {
+			c.resolveDeferredUsing(pending, typ)
+		}
 		if pending.resolved || pending.weak != nil || !ok || !sameBindingType(pending.declared, typ) {
 			continue
 		}

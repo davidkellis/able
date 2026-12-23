@@ -280,13 +280,7 @@ func (g *gen) scanExpr(expr ast.Expression) (err error) {
 	}
 	switch n := expr.(type) {
 	case *ast.BinaryExpression:
-		if isComparison(n.Operator) && g.hinted {
-			// A comparison's expected type is its bool result's; it says
-			// nothing about the operands (`check(xs.fold(0) {...} == 7)`).
-			previous, hinted := g.hint, g.hinted
-			g.hinted = false
-			defer func() { g.hint, g.hinted = previous, hinted }()
-		}
+		defer g.operandContext(n)()
 		if len(g.abruptOperationOperands(n)) != 0 {
 			return g.scanAbruptOperation(n)
 		}

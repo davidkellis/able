@@ -329,7 +329,7 @@ func (g *gen) emitOrElse(expr *ast.OrElseExpression) (valType, error) {
 		if expr.ErrorBinding != nil {
 			g.overlay = g.withOverlay(expr.ErrorBinding.Name, g.orBound[expr])
 		}
-		if err := g.emitOrHandler(expr.Handler, result, done); err != nil {
+		if err := g.emitOrHandler(expr.Handler, plan, done); err != nil {
 			g.overlay = saved
 			return valType{}, err
 		}
@@ -339,7 +339,7 @@ func (g *gen) emitOrElse(expr *ast.OrElseExpression) (valType, error) {
 		g.a.setStack(prefix)
 		g.a.locals = append([]vinfo(nil), joinLocals...)
 		g.a.label(nilHandler)
-		if err := g.emitOrHandler(nilHandlerScopes[expr].body, result, done); err != nil {
+		if err := g.emitOrHandler(nilHandlerScopes[expr].body, plan, done); err != nil {
 			return valType{}, err
 		}
 	}
@@ -353,7 +353,13 @@ func (g *gen) emitOrElse(expr *ast.OrElseExpression) (valType, error) {
 	return result, nil
 }
 
-func (g *gen) emitOrHandler(body *ast.BlockExpression, result valType, done string) error {
+func (g *gen) emitOrHandler(body *ast.BlockExpression, plan orPlan, done string) error {
+	result := plan.result
+	if plan.literalHandler {
+		previous, hinted := g.hint, g.hinted
+		g.hint, g.hinted = result, true
+		defer func() { g.hint, g.hinted = previous, hinted }()
+	}
 	typ, err := g.emitValueBlock(body)
 	if err != nil {
 		return err
