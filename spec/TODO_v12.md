@@ -6,10 +6,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 
 ## Contradictions
 
-- **Array indexes.** Decided by the maintainer (2026-12-23): 64-bit, so that
-  arrays can hold more than 4 billion elements. Not implemented: `Array` and its
-  kernel use `i32`, and a JVM array holds at most 2^31-1 elements. Open: `i64`
-  or the `u64` of 6.12.2. An `i32` does not widen to `u64`.
 - **Free function against a kernel method.** 7.4.3 says `4.add(5)` calls a free
   `add`; 9.4(3) makes it a tie with the kernel's `Add for i32`. Now: 9.
 - **Calling a field that is not callable.** 9.4(1) makes it an error, but
@@ -37,6 +33,8 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 
 ## Decided 2026-12-23, to implement
 
+- Array lengths and indexes are `i64` (6.12.2 says `u64`). An array holds at most
+  about 2^31 elements on the JVM for now; growing past that is a clear error.
 - A future keeps the original error: `value()` returns the `Error` its body
   propagated (12.2.2). `FutureError` remains for failures of the future itself.
   12.2.3 needs the same change (`Failed.error`).
