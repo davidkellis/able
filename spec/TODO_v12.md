@@ -35,6 +35,12 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - **10.2.6** derives for a struct without fields, which 4.5.1 makes a singleton.
 - **13.6** describes installing the stdlib on first use, 13.6.3 an error.
 
+## Decided 2026-12-23, to implement
+
+- A future keeps the original error: `value()` returns the `Error` its body
+  propagated (12.2.2). `FutureError` remains for failures of the future itself.
+  12.2.3 needs the same change (`Failed.error`).
+
 ## Silent or ambiguous
 
 - A value several members of a union could hold (`i16` into `i32 | i64`).
@@ -57,8 +63,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - Does an implementation for `union Opt T = nil | T` apply to `?T`? Now: no.
 - `a.eq(b)` on a type with separate `Eq` and `PartialEq` implementations.
   Now: the one of `Eq`.
-- A future whose body propagates an `Error`: 12.2.2 says `value()` returns that
-  error, 12.2.3 a `FutureError`. Now: a `FutureError`.
 - Does `match` on a `Future T` use the value view (12.3.2)? Now: no.
 - Does an empty `[]` argument take its element type from another argument's
   annotated lambda (6.1.7, 7.1.4)? Now: it needs an annotation.
@@ -86,9 +90,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - Do names from two wildcard imports conflict with each other or with local
   definitions? Now: no diagnostic.
 - May a manifest name be dotted (`bench.x`)? Now: yes.
-- A discarded `!T` in statement position: accepted silently today. Should the
-  checker warn, with `or {}` as the way to say it is meant? A trial lint over the
-  stdlib found one real defect (zip extraction ignored a failed close).
 - Two visible unnamed implementations (13.5): reported where used, or always?
 - A bound inside a blanket named implementation under an outer `using`
   (10.3.5). Now: the unnamed implementation.
