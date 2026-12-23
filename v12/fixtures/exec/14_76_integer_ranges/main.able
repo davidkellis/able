@@ -1,0 +1,73 @@
+import able.collections.array
+import able.collections.hash_set.{HashSet}
+
+struct Span2 { r: Iterable i64 }
+fn total<T: Numeric>(xs: Iterable T) -> T { xs.fold(T.zero(), { a, b => a + b }) }
+fn pick(wide: bool) -> Iterable i64 { if wide { return 10_i64..12_i64 }; 1_i64...3 }
+
+fn main() {
+  a := 2_i64
+  b := 5_i64
+  print((a..b).sum())
+  print((a...b).to_array())
+  print((b..a).to_array())
+  print((b...a).to_array())
+  print((a...a).count({ _ => true }))
+  print((a..a).to_array())
+  r := a..b
+  print(r.fold(1_i64, { x, y => x * y }))
+  print(r.lazy().map({ x => x * 10_i64 }).filter({ x => x > 20_i64 }).to_array())
+  xs: Array i64 := (a..b).collect()
+  print(xs)
+  s: HashSet i64 := (a..b).collect()
+  print(s.len())
+  held: Iterable i64 := a..b
+  print(total(held))
+  print(total(a..b))
+  print(Span2 { r: a..b }.r.max())
+  print(pick(true).to_array())
+  print(pick(false).to_array())
+  (a..b).each({ v => y: i64 := v; print(y) })
+
+  ## The ends of a type's domain.
+  print((250_u8..255_u8).to_array())
+  print((3_u8..0_u8).to_array())
+  print((3_u8...0_u8).to_array())
+  low := -128_i8
+  print((-126_i8..low).to_array())
+  top := 18446744073709551615_u64
+  print((18446744073709551613_u64..top).to_array())
+  print((18446744073709551613_u64..top).lazy().take(2).to_array())
+  print((1_u32..4_u32).product())
+  print((1_i16..4_i16).min())
+  it := (a..b).iterator()
+  print(it.next())
+  print(it.to_array())
+  print((1..4).sum())
+  wide_a := 2_i128
+  wide_b := 5_i128
+  t := 0_i128
+  for x in wide_a..wide_b { t += x }
+  print(t)
+  print((wide_a..wide_b).sum())
+  print((wide_a...4).to_array())
+  wide_held: Iterable i128 := wide_b..wide_a
+  print(wide_held.to_array())
+  print((0_u128..2_u128).to_array())
+  p := dyn.def_package("dy.r")!!
+  p.def("
+import able.collections.array
+fn total<T: Numeric>(xs: Iterable T) -> T { xs.sum() }
+fn go() -> String {
+  a := 2_i64
+  b := 5_i64
+  xs: Array i64 := (a..b).collect()
+  held: Iterable i64 := a...b
+  `${(a..b).sum()} ${xs} ${total(held)} ${(3_u8..0_u8).to_array()} ${(1..4).sum()}`
+}
+fn open(a, b) { (a..b).sum() }
+") match { case e: Error => print(`DEF ${e.message()}`), case _: void => print("defd") }
+  dynimport dy.r.{go, open}
+  print(go())
+  print(open(1_i64, 4_i64))
+}

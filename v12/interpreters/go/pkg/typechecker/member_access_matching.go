@@ -299,7 +299,7 @@ func structInfoFromType(t Type) (structInfo, bool) {
 	case IteratorType:
 		return structInfo{name: "Iterator", args: []Type{v.Element}}, true
 	case RangeType:
-		return structInfo{name: "Range", args: []Type{v.Element}}, true
+		return structInfo{name: rangeStructName(v), args: []Type{v.Element}}, true
 	case FutureType:
 		return structInfo{name: "Future", args: []Type{v.Result}}, true
 	case MapType:

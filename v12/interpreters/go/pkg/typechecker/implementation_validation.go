@@ -571,7 +571,7 @@ func (c *Checker) typeExpressionForLabelFromType(t Type) ast.TypeExpression {
 		)
 	case RangeType:
 		return ast.NewGenericTypeExpression(
-			ast.NewSimpleTypeExpression(ast.NewIdentifier("Range")),
+			ast.NewSimpleTypeExpression(ast.NewIdentifier(rangeStructName(v))),
 			[]ast.TypeExpression{c.typeExpressionForLabelFromType(v.Element)},
 		)
 	case IteratorType:

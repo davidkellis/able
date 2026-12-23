@@ -687,7 +687,7 @@ func (g *gen) inferRawType(expr ast.Expression) (valType, error) {
 		if err := g.noteRange(n); err != nil {
 			return valType{}, err
 		}
-		return rangeType(g.rangeParts[n].elem), nil
+		return g.rangeValueType(n)
 	case *ast.ArrayLiteral:
 		return g.arrayLiteralType(n)
 	case *ast.MapLiteral:

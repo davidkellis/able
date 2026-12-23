@@ -74,8 +74,8 @@ func (g *gen) noteRange(expr *ast.RangeExpression) error {
 	if err != nil {
 		return err
 	}
-	if start.kind != kindLong || end.kind != kindLong {
-		return g.fail(expr, "range endpoints must be i64")
+	if !start.integer() || !end.integer() {
+		return g.fail(expr, "range endpoints must be integers")
 	}
 	if start.integerName() != end.integerName() && !typechecker.UntypedNumericExpression(expr.Start) && !typechecker.UntypedNumericExpression(expr.End) {
 		// Bounds of two different integer types are an error, not a
@@ -83,10 +83,11 @@ func (g *gen) noteRange(expr *ast.RangeExpression) error {
 		return g.fail(expr, "range bounds have different integer types %s and %s; convert one bound with `as`", start.integerName(), end.integerName())
 	}
 	elem := integerPromotion(start, end)
-	if elem.bits() > 64 {
-		return g.fail(expr, "range promotion requires %s, which is not lowered yet", elem.integerName())
+	carrier := longType()
+	if elem.kind == kindWide {
+		carrier = elem
 	}
-	g.rangeParts[expr] = rangeParts{start: g.allocSlot(longType()), end: g.allocSlot(longType()), elem: elem}
+	g.rangeParts[expr] = rangeParts{start: g.allocSlot(carrier), end: g.allocSlot(carrier), elem: elem}
 	return nil
 }
 
@@ -94,6 +95,9 @@ func (g *gen) emitRange(expr *ast.RangeExpression) (valType, error) {
 	parts, ok := g.rangeParts[expr]
 	if !ok {
 		return valType{}, g.fail(expr, "range was not scanned")
+	}
+	if parts.elem.kind == kindWide {
+		return g.emitWideRange(expr, parts)
 	}
 	start, err := g.emitExpr(expr.Start)
 	if err != nil {
