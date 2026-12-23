@@ -146,7 +146,7 @@ func noteStructTemplate(filename string, def *ast.StructDefinition, prefix strin
 		names = append(names, param.Name.Name)
 	}
 	if err := validateNominalConstraintSyntax(names, def.GenericParams, def.WhereClause, ifaces); err != nil {
-		return fmt.Errorf("%s:%d: %w", filename, lineOf(def), err)
+		return placeError(filename, def, err)
 	}
 	fields := make([]structFieldAST, 0, len(def.Fields))
 	for i, field := range def.Fields {

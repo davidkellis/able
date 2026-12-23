@@ -190,7 +190,7 @@ func defineInterfaceMethods(filename string, module *ast.Module, ifaces map[stri
 		layout := ifaces[def.ID.Name]
 		inferSignatureGenerics(def.Signatures, append([]string{layout.selfName}, layout.typeParams...), structs, ifaces)
 		if err := addWhereConstraints(layout.where, layout.typeParams, map[string][]string{}, structs, ifaces, nil); err != nil {
-			return fmt.Errorf("%s:%d: %w", filename, lineOf(def), err)
+			return placeError(filename, def, err)
 		}
 		if len(def.Signatures) == 0 && len(def.BaseInterfaces) == 0 {
 			return fmt.Errorf("%s:%d: interface %s needs a method", filename, lineOf(def), def.ID.Name)
@@ -263,7 +263,7 @@ func resolveIfaceMethod(filename string, sig *ast.FunctionSignature, structs map
 	for _, param := range sig.Params[offset:] {
 		_, typ, err := paramType(param, structs, valType{}, ifaces, subst)
 		if err != nil {
-			return ifaceMethod{}, fmt.Errorf("%s:%d: %w", filename, lineOf(param), err)
+			return ifaceMethod{}, placeError(filename, param, err)
 		}
 		method.params = append(method.params, typ)
 	}
@@ -277,7 +277,7 @@ func resolveIfaceMethod(filename string, sig *ast.FunctionSignature, structs map
 	}
 	ret, err := resolveTypeEnv(sig.ReturnType, structs, ifaces, subst)
 	if err != nil {
-		return ifaceMethod{}, fmt.Errorf("%s:%d: %w", filename, lineOf(sig), err)
+		return ifaceMethod{}, placeError(filename, sig, err)
 	}
 	method.ret = ret
 	return method, nil
@@ -300,7 +300,7 @@ func collectUserImpls(filename string, module *ast.Module, structs map[string]*s
 		var err error
 		normalized, err := constructorImplementation(impl, iface, structs)
 		if err != nil {
-			return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
+			return nil, placeError(filename, impl, err)
 		}
 		impl = normalized
 		noteUnionTarget(impl.TargetType)
@@ -309,7 +309,7 @@ func collectUserImpls(filename string, module *ast.Module, structs map[string]*s
 			return nil, err
 		}
 		if err := noteInterfaceImpl(filename, impl, iface, index, structs, ifaces); err != nil {
-			return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
+			return nil, placeError(filename, impl, err)
 		}
 		if name := missingImplementationMethod(impl, iface); name != "" {
 			return nil, fmt.Errorf("%s:%d: impl %s for %s is missing %s", filename, lineOf(impl), iface.name, ast.TypeLabel(impl.TargetType), name)
@@ -332,7 +332,7 @@ func collectUserImpls(filename string, module *ast.Module, structs map[string]*s
 	}
 	for _, impl := range concrete {
 		if err := declaredSelfConstraintError(impl, structs, ifaces); err != nil {
-			return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
+			return nil, placeError(filename, impl, err)
 		}
 	}
 	fns := append([]*fnSig(nil), blanketPending[start:]...)
@@ -376,7 +376,7 @@ func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, if
 	if iface == nil {
 		resolved, err := implementationAliasInterface(impl, structs, ifaces, subst)
 		if err != nil {
-			return nil, nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
+			return nil, nil, placeError(filename, impl, err)
 		}
 		iface = resolved
 		copy := *impl
@@ -391,14 +391,14 @@ func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, if
 		for i, arg := range impl.InterfaceArgs {
 			typ, err := resolveTypeEnv(arg, structs, ifaces, subst)
 			if err != nil {
-				return nil, nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
+				return nil, nil, placeError(filename, impl, err)
 			}
 			args[i] = typ
 		}
 		var err error
 		iface, err = instantiateInterface(filename, iface, args, structs, ifaces)
 		if err != nil {
-			return nil, nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
+			return nil, nil, placeError(filename, impl, err)
 		}
 	} else if len(impl.InterfaceArgs) > 0 {
 		return nil, nil, fmt.Errorf("%s:%d: %s does not take type arguments", filename, lineOf(impl), iface.name)
@@ -419,7 +419,7 @@ func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, if
 		return nil, nil, fmt.Errorf("%s:%d: this implementation target is not lowered yet", filename, lineOf(impl))
 	}
 	if err := validateInterfaceTarget(iface, target, structs, ifaces); err != nil {
-		return nil, nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
+		return nil, nil, placeError(filename, impl, err)
 	}
 	iface, err = concreteInterfaceBases(iface, target, structs, ifaces, map[string]bool{})
 	if err != nil {
@@ -433,7 +433,7 @@ func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, if
 		activeGlobals.namedImpls[impl.ImplName.Name].dictionaries[typeKey(target)+dictionarySpecKey(target)] = iface
 	}
 	if err := checkImplSelfWhere(impl, layout, structs, ifaces, subst); err != nil {
-		return nil, nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
+		return nil, nil, placeError(filename, impl, err)
 	}
 	defs := map[string]*ast.FunctionDefinition{}
 	for _, def := range impl.Definitions {
@@ -466,7 +466,7 @@ func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, if
 	}
 	inherited, err := inheritedImplementationMethods(target, iface, defs, structs)
 	if err != nil {
-		return nil, nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
+		return nil, nil, placeError(filename, impl, err)
 	}
 	for _, method := range iface.genericMethods {
 		def := defs[method.name]
@@ -579,7 +579,7 @@ func implMethodSig(filename string, structs map[string]*structLayout, ifaces map
 	for i, param := range fn.Params[offset:] {
 		_, typ, err := paramType(param, structs, self, ifaces, subst)
 		if err != nil {
-			return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(param), err)
+			return nil, placeError(filename, param, err)
 		}
 		if !typ.same(concrete.params[i]) {
 			return nil, fmt.Errorf("%s:%d: %s parameter %d has the wrong type", filename, lineOf(param), method.name, i+2)

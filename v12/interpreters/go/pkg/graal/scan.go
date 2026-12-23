@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"errors"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 func (g *gen) scanStmts(stmts []ast.Statement) error {
 	if err := g.declareLocalFunctions(stmts); err != nil {
@@ -146,7 +150,7 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 			}
 		}
 		if err != nil {
-			if _, unresolved := err.(unresolvedTypeName); unresolved {
+			if errors.As(err, new(*unresolvedTypeName)) || errors.As(err, new(*uninferredTypeArgument)) {
 				if structure, union := g.receiverFactoryOwner(n.Right); structure != nil || union != nil {
 					return g.fail(n, "cannot infer the type arguments of %s; annotate the declaration (%s: Type Args := ...)", lexicalSourceName(id.Name), lexicalSourceName(id.Name))
 				}

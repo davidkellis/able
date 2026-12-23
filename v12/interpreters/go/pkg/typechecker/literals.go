@@ -570,6 +570,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			argDiags, argType = c.checkPlaceholderArgument(env, arg, c.argumentExpectedType(calleeType, e, i, argTypes))
 		} else {
 			argDiags, argType = c.checkExpression(env, arg)
+			argType = c.upcastArrayLiteral(arg, argType, argumentParameter(calleeType, i))
 		}
 		diags = append(diags, argDiags...)
 		argTypes[i] = argType

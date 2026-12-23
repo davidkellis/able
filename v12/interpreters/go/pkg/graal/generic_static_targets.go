@@ -111,6 +111,7 @@ func (g *gen) genericStaticTarget(owner, name string, args []ast.Expression, exp
 				continue
 			}
 			self, err = resolveTypeEnv(method.target, structs, ifaces, inferred)
+			err = namedInference(err, parameterNames(parameters), name)
 		}
 		leave()
 		if err != nil {

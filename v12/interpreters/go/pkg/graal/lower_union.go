@@ -255,7 +255,7 @@ func collectUnionDeclarations(filename string, module *ast.Module, ifaces map[st
 				params = append(params, param.Name.Name)
 			}
 			if err := validateNominalConstraintSyntax(params, def.GenericParams, def.WhereClause, ifaces); err != nil {
-				return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(def), err)
+				return nil, placeError(filename, def, err)
 			}
 			if unionTemplates == nil {
 				unionTemplates = map[string]*unionTemplate{}
@@ -587,19 +587,19 @@ func noteUnionMethods(filename string, module *ast.Module, structs map[string]*s
 		}
 		probe := &ast.FunctionDefinition{ID: ast.ID("methods"), GenericParams: block.GenericParams, WhereClause: block.WhereClause}
 		if shared, err := methodNeedsSharedBounds(probe, ownerParams, structs, ifaces); err != nil {
-			return fmt.Errorf("%s:%d: %w", filename, lineOf(block), err)
+			return placeError(filename, block, err)
 		} else if shared {
 			continue
 		}
 		blockParams, blockConstraints, err := methodBlockParams(block, structs, ifaces)
 		if err != nil {
-			return fmt.Errorf("%s:%d: %w", filename, lineOf(block), err)
+			return placeError(filename, block, err)
 		}
 		ownerConstraints := map[string][]string{}
 		known := append(append([]string{}, ownerParams...), "Self")
 		known = append(known, blockParams...)
 		if err := addWhereConstraints(block.WhereClause, known, ownerConstraints, structs, ifaces, nil); err != nil {
-			return fmt.Errorf("%s:%d: %w", filename, lineOf(block), err)
+			return placeError(filename, block, err)
 		}
 		for _, name := range blockParams {
 			if classes := ownerConstraints[name]; len(classes) > 0 {
@@ -614,13 +614,13 @@ func noteUnionMethods(filename string, module *ast.Module, structs map[string]*s
 				return err
 			}
 			if shared, err := methodNeedsSharedBounds(fn, ownerParams, structs, ifaces); err != nil {
-				return fmt.Errorf("%s:%d: %w", filename, lineOf(fn), err)
+				return placeError(filename, fn, err)
 			} else if shared {
 				continue
 			}
 			constraints, err := collectMethodConstraints(fn, typeParams, structs, ifaces)
 			if err != nil {
-				return fmt.Errorf("%s:%d: %w", filename, lineOf(fn), err)
+				return placeError(filename, fn, err)
 			}
 			typeParams = mergeMethodParams(blockParams, typeParams)
 			if constraints == nil {

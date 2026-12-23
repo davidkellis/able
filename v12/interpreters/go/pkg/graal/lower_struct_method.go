@@ -322,7 +322,7 @@ func (g *gen) methodTypeArgs(typeParams []string, constraints map[string][]strin
 	for _, name := range typeParams {
 		got, ok := bound[name]
 		if !ok {
-			return nil, g.fail(at, "cannot infer %s", name)
+			return nil, g.fail(at, "%v", &uninferredTypeArgument{name: name, callee: calleeName(at)})
 		}
 		for _, class := range constraints[name] {
 			if !typeImplementsClass(got, class, g.structs) {

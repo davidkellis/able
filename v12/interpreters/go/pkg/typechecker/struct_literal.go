@@ -227,6 +227,13 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 			valueDiags, valueType = c.checkExpressionWithExpectedType(env, valueExpr, hint)
 		} else {
 			valueDiags, valueType = c.checkExpression(env, valueExpr)
+			if hasInfo && len(typeArgs) == 0 {
+				declared := structInfo.Fields[name]
+				if name == "" && idx < len(structInfo.Positional) {
+					declared = structInfo.Positional[idx]
+				}
+				valueType = c.upcastArrayLiteral(valueExpr, valueType, declared)
+			}
 		}
 		diags = append(diags, valueDiags...)
 

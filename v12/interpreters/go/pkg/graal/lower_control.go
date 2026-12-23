@@ -477,7 +477,10 @@ func (g *gen) emitBreakpoint(expr *ast.BreakpointExpression, asValue bool) (valT
 }
 
 func (g *gen) fail(node ast.Node, format string, args ...any) error {
-	err := fmt.Errorf("%s:%d: "+format, append([]any{g.file, lineOf(node)}, args...)...)
+	err := g.placedFailure(node, format, args)
+	if err == nil {
+		err = fmt.Errorf("%s:%d: "+format, append([]any{g.file, lineOf(node)}, args...)...)
+	}
 	if key, dynamic := g.evaluationKey(node); dynamic {
 		return &evaluationFailure{key: key, message: fmt.Sprintf(format, args...), located: err.Error()}
 	}

@@ -71,7 +71,7 @@ func collectErrorImpls(filename string, module *ast.Module, structs map[string]*
 		if len(impl.GenericParams) > 0 && len(impl.InterfaceArgs) == 0 {
 			sigs, err := noteGenericErrorImpl(filename, impl, structs, ifaces)
 			if err != nil {
-				return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
+				return nil, placeError(filename, impl, err)
 			}
 			fns = append(fns, sigs...)
 			continue
@@ -143,14 +143,14 @@ func errorMethodSig(filename string, structs map[string]*structLayout, ifaces ma
 	}
 	_, got, err := paramType(fn.Params[0], structs, self, ifaces, subst)
 	if err != nil {
-		return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(fn), err)
+		return nil, placeError(filename, fn, err)
 	}
 	if !got.same(self) {
 		return nil, fmt.Errorf("%s:%d: %s receiver must be Self", filename, lineOf(fn), method)
 	}
 	actual, err := resolveTypeEnv(fn.ReturnType, structs, ifaces, subst)
 	if err != nil {
-		return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(fn), err)
+		return nil, placeError(filename, fn, err)
 	}
 	if !actual.same(ret) {
 		return nil, fmt.Errorf("%s:%d: %s has the wrong return type", filename, lineOf(fn), method)

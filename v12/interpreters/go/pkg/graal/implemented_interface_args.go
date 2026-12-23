@@ -1,5 +1,7 @@
 package graal
 
+import "slices"
+
 // implementedInterfaceArguments binds a generic interface pattern against a
 // concrete argument through the argument's implementation: `items: Iterable
 // T` given an `Array i32` binds T to i32 (`List.from([1, 2])`). Arrays,
@@ -8,8 +10,14 @@ package graal
 // argument does not implement the interface.
 func implementedInterfaceArguments(name string, got valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) []valType {
 	template := ifaces[name]
-	if template == nil || len(template.typeParams) == 0 || got.kind == kindInterface {
+	if template == nil || len(template.typeParams) == 0 {
 		return nil
+	}
+	if got.kind == kindInterface {
+		if args := interfaceArgsNamed(allIfaces[got.class], name); args != nil {
+			return args
+		}
+		return bridgedInterfaceArguments(name, got, structs)
 	}
 	if name == "Iterable" && got.elem != nil && (got.kind == kindArray || got.kind == kindIter) {
 		return []valType{*got.elem}
@@ -40,9 +48,19 @@ func implementedInterfaceArguments(name string, got valType, structs map[string]
 
 // bridgedInterfaceArguments reads name's arguments through an
 // interface-target implementation (`impl Iterable T for Iterator T`): a value
-// implementing `Iterator i32` is an `Iterable i32`. ok only when every bridge
-// agrees.
+// implementing `Iterator i32`, or of that type, is an `Iterable i32`. Every
+// bridge has to agree.
 func bridgedInterfaceArguments(name string, got valType, structs map[string]*structLayout) []valType {
+	var implemented []*ifaceLayout
+	if got.kind == kindInterface {
+		implemented = interfaceAndBases(allIfaces[got.class], nil)
+	} else {
+		for _, layout := range implementationLayoutsFor(got, structs) {
+			for _, impl := range layout.methodImpls {
+				implemented = append(implemented, impl.iface)
+			}
+		}
+	}
 	var found []valType
 	for _, template := range interfaceImplTemplates {
 		if template.target == nil || template.iface == nil || template.definition == nil {
@@ -55,47 +73,64 @@ func bridgedInterfaceArguments(name string, got valType, structs map[string]*str
 		if family.name != name || len(template.definition.InterfaceArgs) == 0 {
 			continue
 		}
-		for _, layout := range implementationLayoutsFor(got, structs) {
-			for _, impl := range layout.methodImpls {
-				owner := impl.iface
-				if owner.origin != nil {
-					owner = owner.origin
-				}
-				if owner.template != nil {
-					owner = owner.template
-				}
-				if owner != template.target {
-					continue
-				}
-				bridge := valType{kind: kindInterface, class: impl.iface.className, arguments: append([]valType(nil), impl.iface.args...)}
-				params := map[string]bool{}
-				for _, parameter := range implParameterNames(template.definition) {
-					params[parameter] = true
-				}
-				bound := map[string]valType{}
-				if bindTypeExpr(template.definition.TargetType, bridge, bound, params, template.structs, template.ifaces, nil) != nil {
-					continue
-				}
-				var args []valType
-				for _, expr := range template.definition.InterfaceArgs {
-					arg, err := resolveTypeEnv(expr, template.structs, template.ifaces, bound)
-					if err != nil {
-						args = nil
-						break
-					}
-					args = append(args, arg)
-				}
-				if args == nil {
-					continue
-				}
-				if found != nil && !sameTypeList(found, args) {
-					return nil
-				}
-				found = args
+		for _, iface := range implemented {
+			args := bridgeArguments(template, iface)
+			if args == nil {
+				continue
 			}
+			if found != nil && !sameTypeList(found, args) {
+				return nil
+			}
+			found = args
 		}
 	}
 	return found
+}
+
+func interfaceAndBases(iface *ifaceLayout, seen []*ifaceLayout) []*ifaceLayout {
+	if iface == nil || slices.Contains(seen, iface) {
+		return seen
+	}
+	seen = append(seen, iface)
+	for _, bases := range [][]*ifaceLayout{iface.bases, iface.concreteBaseLayouts} {
+		for _, base := range bases {
+			seen = interfaceAndBases(base, seen)
+		}
+	}
+	return seen
+}
+
+// bridgeArguments are the interface arguments template gives a value of the
+// interface iface, or nil when template targets another one.
+func bridgeArguments(template *interfaceImplTemplate, iface *ifaceLayout) []valType {
+	owner := iface
+	if owner.origin != nil {
+		owner = owner.origin
+	}
+	if owner.template != nil {
+		owner = owner.template
+	}
+	if owner != template.target {
+		return nil
+	}
+	bridge := valType{kind: kindInterface, class: iface.className, arguments: append([]valType(nil), iface.args...)}
+	params := map[string]bool{}
+	for _, parameter := range implParameterNames(template.definition) {
+		params[parameter] = true
+	}
+	bound := map[string]valType{}
+	if bindTypeExpr(template.definition.TargetType, bridge, bound, params, template.structs, template.ifaces, nil) != nil {
+		return nil
+	}
+	var args []valType
+	for _, expr := range template.definition.InterfaceArgs {
+		arg, err := resolveTypeEnv(expr, template.structs, template.ifaces, bound)
+		if err != nil {
+			return nil
+		}
+		args = append(args, arg)
+	}
+	return args
 }
 
 func sameTypeList(a, b []valType) bool {

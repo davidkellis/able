@@ -6,11 +6,8 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
-type pendingTypeArgument struct{ name string }
-
-func (p *pendingTypeArgument) Error() string { return "cannot infer " + p.name }
-
-func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, initial ...map[string]valType) ([]valType, map[string]valType, error) {
+func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, initial ...map[string]valType) (_ []valType, _ map[string]valType, err error) {
+	defer func() { err = calleeInference(err, tmpl) }()
 	bound := map[string]valType{}
 	if len(initial) > 0 {
 		bound = copyEnv(initial[0])
@@ -219,6 +216,11 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 			return valType{}, &pendingTypeArgument{name: "the callable context of an overloaded value"}
 		}
 	}
+	if wantErr != nil && index < len(tmpl.fn.Params) {
+		if typ, ok := g.upcastArrayArgument(tmpl, arg, index, bound); ok {
+			return typ, nil
+		}
+	}
 	typ, err := g.inferHandleType(arg)
 	// Nil supplies no new generic evidence when the parameter is already
 	// resolved. Its ordinary union injection must retain that complete type.
@@ -259,6 +261,27 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 		typ = typ.futureResult()
 	}
 	return typ, err
+}
+
+func (g *gen) upcastArrayArgument(tmpl *fnSig, arg ast.Expression, index int, bound map[string]valType) (valType, bool) {
+	params := map[string]bool{}
+	for _, name := range tmpl.typeParams {
+		params[name] = true
+	}
+	ifaces := g.ifaces
+	if tmpl.home != nil {
+		ifaces = tmpl.home.ifaces
+	}
+	return g.upcastArrayLiteral(arg, paramTypeExpr(tmpl.fn.Params[index]), ifaces, params, bound,
+		func(expr ast.TypeExpression, typ valType, bound map[string]valType) error {
+			structs, ifaces, leave := enterParameterTypes(tmpl, g.structs, g.ifaces)
+			defer leave()
+			return bindTypeExpr(expr, typ, bound, params, structs, ifaces, nil)
+		}, func(expr ast.TypeExpression, bound map[string]valType) (valType, error) {
+			structs, ifaces, leave := enterParameterTypes(tmpl, g.structs, g.ifaces)
+			defer leave()
+			return resolveTypeEnv(expr, structs, ifaces, bound)
+		})
 }
 
 func (g *gen) fixedGenericParameter(tmpl *fnSig, index int, fixed map[string]valType) (valType, error) {

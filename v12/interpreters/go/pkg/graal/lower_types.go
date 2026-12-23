@@ -331,7 +331,7 @@ func collectStructs(filename string, module *ast.Module, ifaces map[string]*ifac
 			noteHashHandleField(layout, fieldName, field.FieldType)
 		}
 		if err := validatePrimitiveStringLayout(layout); err != nil {
-			return nil, nil, fmt.Errorf("%s:%d: %w", filename, lineOf(def), err)
+			return nil, nil, placeError(filename, def, err)
 		}
 	}
 	for _, layout := range order {
@@ -340,12 +340,6 @@ func collectStructs(filename string, module *ast.Module, ifaces map[string]*ifac
 		}
 	}
 	return byName, order, nil
-}
-
-type unresolvedTypeName string
-
-func (name unresolvedTypeName) Error() string {
-	return fmt.Sprintf("cannot resolve type %s; check its spelling, imports and type arguments", lexicalSourceName(string(name)))
 }
 
 func resolveType(t ast.TypeExpression, structs map[string]*structLayout) (valType, error) {
@@ -422,7 +416,7 @@ func resolveTypeEnv(t ast.TypeExpression, structs map[string]*structLayout, ifac
 			return resolveTypeEnv(ast.NewResultTypeExpression(generic.Arguments[0]), structs, ifaces, subst)
 		}
 		if base.Name.Name != "Array" {
-			return valType{}, unresolvedTypeName(base.Name.Name)
+			return valType{}, &unresolvedTypeName{name: base.Name.Name}
 		}
 		if len(generic.Arguments) != 1 {
 			return valType{}, fmt.Errorf("Array expects one type argument")
@@ -509,7 +503,7 @@ func resolveTypeEnv(t ast.TypeExpression, structs map[string]*structLayout, ifac
 		if union, ok := compileUnions[simple.Name.Name]; ok {
 			return unionType(union), nil
 		}
-		return valType{}, unresolvedTypeName(simple.Name.Name)
+		return valType{}, &unresolvedTypeName{name: simple.Name.Name}
 	}
 }
 
