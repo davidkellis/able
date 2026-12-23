@@ -47,6 +47,19 @@ func interfaceSelfVariable(def *ast.InterfaceDefinition, module *ast.Module, ifa
 	return name
 }
 
+// parameterConstraints leaves out the clauses on the self type itself
+// (`interface Loud for T where T: Display`): the checker proves them for each
+// implementing type, and a default body sees that concrete type.
+func parameterConstraints(iface *ifaceLayout) []*ast.WhereClauseConstraint {
+	var kept []*ast.WhereClauseConstraint
+	for _, clause := range iface.where {
+		if clause == nil || !interfaceSelfType(clause.TypeParam, iface) {
+			kept = append(kept, clause)
+		}
+	}
+	return kept
+}
+
 func interfaceSelfType(expr ast.TypeExpression, iface *ifaceLayout) bool {
 	if applied, ok := expr.(*ast.GenericTypeExpression); ok {
 		name, arity := interfaceConstructor(iface)

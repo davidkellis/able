@@ -266,7 +266,7 @@ func (c *declarationCollector) registerTypeDeclaration(stmt ast.Statement) {
 				paramScope["Self"] = TypeParameterType{ParameterName: "Self"}
 			}
 			c.addSelfPatternParamsToScope(s, paramScope)
-			where := c.convertWhereClause(s.WhereClause, paramScope)
+			where := c.convertWhereClause(s.WhereClause, c.interfaceWhereScope(s, params, paramScope))
 			methods, defaults := c.collectInterfaceMethods(s, paramScope)
 			ifaceType := InterfaceType{
 				InterfaceName:   s.ID.Name,

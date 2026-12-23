@@ -1,0 +1,15 @@
+package geometry
+
+import able.kernel.{Ordering}
+
+struct Point { x: i64, y: i64 }
+derive Eq, Ord for Point
+
+ByY = impl Ord for Point {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.y.cmp(other.y) }
+  fn cmp(self: Self, other: Self) -> Ordering { self.y.cmp(other.y) }
+}
+
+interface Label for T { fn label(self: Self) -> String }
+impl Label for Point { fn label(self: Self) -> String { "plain" } }
+Named = impl Label for Point { fn label(self: Self) -> String { "named" } }

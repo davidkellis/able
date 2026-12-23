@@ -367,8 +367,8 @@ func (c *Checker) obligationSetSatisfied(obligations []ConstraintObligation) (bo
 			return false, appendContext(res.err, ob.Context), ob
 		}
 		if ok, detail := c.obligationSatisfied(ob, res); !ok {
-			if detail != "" {
-				return false, appendContext(detail, ob.Context), ob
+			if detail == "" && ob.Context == "" && ob.Subject != nil && !isUnknownType(ob.Subject) {
+				detail = fmt.Sprintf("%s does not implement %s", formatType(ob.Subject), formatInterfaceApplication(res.iface, res.args))
 			}
 			return false, appendContext(detail, ob.Context), ob
 		}

@@ -1,0 +1,36 @@
+package main
+
+interface Conv B for T { fn conv(self: Self) -> B }
+interface Mk B for T { fn mk() -> B }
+struct M { v: i32 }
+struct Bo T { v: T }
+impl Conv String for M { fn conv(self: Self) -> String { `m${self.v}` } }
+impl Conv i32 for M { fn conv(self: Self) -> i32 { self.v } }
+impl Mk String for M { fn mk() -> String { "mk" } }
+impl Mk i32 for M { fn mk() -> i32 { 9 } }
+impl<T> Conv String for Bo T where T: Conv String { fn conv(self: Self) -> String { `B${self.v.conv()}` } }
+impl<T> Conv i32 for Bo T where T: Conv i32 { fn conv(self: Self) -> i32 { self.v.conv() + 1 } }
+NS = impl Conv String for M { fn conv(self: Self) -> String { "named" } }
+fn go<T: Conv String>(x: T) -> String { x.conv() }
+fn goi<T: Conv i32>(x: T) -> i32 { x.conv() }
+fn both<T>(x: T) -> String where T: Conv i32, T: Conv String { s: String := go(x)
+  `${s}${goi(x)}` }
+fn pass<A, T: Conv A>(x: T) -> A { x.conv() }
+fn lam<T: Conv String>(x: T) -> String { f := { => x.conv() }
+  f() }
+fn stat<T: Mk String>(x: T) -> String { T.mk() }
+fn each<T: Conv String>(xs: Array T) -> String { r := ""
+  for x in xs { r = r + x.conv() }
+  r }
+struct Hold T { x: T }
+methods Hold T where T: Conv String { fn say(self: Self) -> String { self.x.conv() } }
+fn main() {
+  m := M { v: 3 }
+  print(go(m)); print(goi(m)); print(both(m))
+  print(go(Bo { v: m })); print(goi(Bo { v: m }))
+  print(lam(m)); print(stat(m)); print(each([m, m]))
+  print(go(m) using NS)
+  print(Hold { x: m }.say())
+  a: String := pass(m)
+  print(a)
+}

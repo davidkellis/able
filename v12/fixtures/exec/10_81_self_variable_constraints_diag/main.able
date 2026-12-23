@@ -1,0 +1,6 @@
+package main
+interface Disp2 for T { fn d2(self: Self) -> String }
+interface Loud for T where T: Disp2 { fn loud(self: Self) -> String { self.d2() + "!" } }
+struct S;
+impl Loud for S {}
+fn main() { print(S.loud()) }

@@ -194,7 +194,7 @@ func methodsNamed(obj valType, name string, structs map[string]*structLayout, if
 				return mostSpecificImplementationMethods(inherited)
 			}
 		}
-		return mostSpecificImplementationMethods(found)
+		return mostSpecificImplementationMethods(separateBaseMethods(found))
 	}
 	if obj.kind != kindInterface {
 		return nil, nil

@@ -1,0 +1,10 @@
+{
+  "description": "Implementing an interface whose self constraint the type does not meet is an error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_81_self_variable_constraints_diag/main.able:3:31 typechecker: impl Loud for S interface requirements constraint on T is not satisfied: S does not implement Disp2",
+      "typechecker: v12/fixtures/exec/10_81_self_variable_constraints_diag/main.able:6:19 typechecker: impl Loud for S: S does not implement Disp2",
+      "typechecker: v12/fixtures/exec/10_81_self_variable_constraints_diag/main.able:3:31 typechecker: impl Loud for S interface requirements constraint on T is not satisfied: S does not implement Disp2"
+    ]
+  }
+}

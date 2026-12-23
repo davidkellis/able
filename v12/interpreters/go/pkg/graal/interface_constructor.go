@@ -116,6 +116,38 @@ func bindSelfConstructor(iface *ifaceLayout, self valType) valType {
 	return self
 }
 
+func constructorBinding(name string, scopes ...map[string]valType) *selfConstructor {
+	for _, scope := range scopes {
+		if typ, ok := scope[name]; ok {
+			return typ.constructor
+		}
+	}
+	return nil
+}
+
+// appliedArguments are the arguments this constructor was applied to when it
+// built value, or nil when another constructor did.
+func (constructor *selfConstructor) appliedArguments(value valType) []valType {
+	var args []valType
+	switch {
+	case constructor.structure != nil && value.kind == kindStruct:
+		if layout := allStructs[value.class]; layout != nil && layout.template == constructor.structure {
+			args = nominalArguments(value, layout)
+		}
+	case constructor.union != nil && value.kind == kindUnion:
+		if layout := allUnions[value.class]; layout != nil && layout.declaration == constructor.union {
+			args = unionArguments(value, layout)
+		}
+	case constructor.kernel != kindVoid && value.kind == constructor.kernel && value.elem != nil,
+		constructor.structure != nil && constructor.structure.kernelKind == value.kind && value.elem != nil:
+		args = []valType{*value.elem}
+	}
+	if len(args) < constructor.arity {
+		return nil
+	}
+	return args[len(args)-constructor.arity:]
+}
+
 func resolveSelfConstructor(expr *ast.GenericTypeExpression, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType) (result valType, handled bool, err error) {
 	name, _ := typeNameOf(expr.Base)
 	constructor := subst[name].constructor

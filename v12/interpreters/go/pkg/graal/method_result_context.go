@@ -16,6 +16,10 @@ func (g *gen) inferInterfaceMemberArguments(method ifaceMethod, args []ast.Expre
 	call := &ast.FunctionCall{Arguments: inferenceArguments(args), TypeArguments: explicit}
 	call = completeFunctionCall(template, call, g.structs, g.ifaces, g.subst)
 	seed := copyEnv(method.ifaceSubst)
+	if concreteConstructorContext(method) {
+		// `f: A -> Self B` infers B through the implementing constructor.
+		seed = interfaceSelfBindings(method.owner, implementationTarget(method.context), seed)
+	}
 	for _, name := range method.typeParams {
 		delete(seed, name)
 	}

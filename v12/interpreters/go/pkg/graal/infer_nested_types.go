@@ -62,6 +62,18 @@ func bindNestedType(expr ast.TypeExpression, got valType, bound map[string]valTy
 		if !ok {
 			return false, nil
 		}
+		if constructor := constructorBinding(name, bound, subst); constructor != nil {
+			args := constructor.appliedArguments(got)
+			if args == nil || len(args) != len(t.Arguments) {
+				return false, nil
+			}
+			for i, arg := range t.Arguments {
+				if err := bind(arg, args[i]); err != nil {
+					return true, err
+				}
+			}
+			return true, nil
+		}
 		var args []valType
 		if template := structTemplates[name]; template != nil && template.kernelKind != kindVoid && got.elem != nil && template.kernelKind == got.kind {
 			args = []valType{*got.elem}

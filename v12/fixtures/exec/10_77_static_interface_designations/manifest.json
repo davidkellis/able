@@ -1,0 +1,20 @@
+{
+  "description": "Designations supply static interface methods, and their Self results keep the type parameter's bounds",
+  "expect": {
+    "stdout": [
+      "4",
+      "4",
+      "5",
+      "6",
+      "4",
+      "5",
+      "6",
+      "3",
+      "0",
+      "0",
+      "0",
+      "2"
+    ],
+    "exit": 0
+  }
+}

@@ -155,6 +155,7 @@ func declareInterfaces(filename string, module *ast.Module, prefix string, seeds
 			layout.home = activeGlobals.home
 		}
 		layout.selfName = interfaceSelfVariable(def, module, ifaces)
+		layout.where = parameterConstraints(layout)
 		if len(typeParams) == 0 {
 			className := "able/prog/I_" + def.ID.Name
 			if prefix != "" {

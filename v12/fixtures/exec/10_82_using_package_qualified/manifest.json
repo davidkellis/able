@@ -1,0 +1,16 @@
+{
+  "description": "using names an implementation through an imported package alias",
+  "expect": {
+    "stdout": [
+      "true",
+      "false",
+      "named",
+      "named",
+      "named",
+      "false",
+      "named",
+      "named"
+    ],
+    "exit": 0
+  }
+}

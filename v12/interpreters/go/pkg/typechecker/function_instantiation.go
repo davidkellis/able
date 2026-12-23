@@ -177,6 +177,13 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 		}
 		return result
 	}
+	if exp, act, ok := sameUnionApplications(expected, actual); ok {
+		var result []Diagnostic
+		for i := range exp.Variants {
+			result = append(result, c.inferTypeArguments(exp.Variants[i], act.Variants[i], subst, node, index)...)
+		}
+		return result
+	}
 	switch exp := expected.(type) {
 	case TypeParameterType:
 		return bindTypeParameter(exp.ParameterName, actual, subst, node, index)
@@ -273,6 +280,26 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 		}
 	}
 	return nil
+}
+
+// sameUnionApplications pairs two applications of one generic union, member
+// by member. `Self B` for a union constructor is still an unexpanded one.
+func sameUnionApplications(expected, actual Type) (exp, act UnionType, ok bool) {
+	expand := func(typ Type) (UnionType, bool) {
+		if applied, ok := typ.(AppliedType); ok {
+			if union, ok := applied.Base.(UnionType); ok {
+				return instantiateUnionTypeArgs(union, applied.Arguments), true
+			}
+			return UnionType{}, false
+		}
+		union, ok := typ.(UnionType)
+		return union, ok
+	}
+	if exp, ok = expand(expected); !ok {
+		return exp, act, false
+	}
+	act, ok = expand(actual)
+	return exp, act, ok && exp.UnionName != "" && exp.UnionName == act.UnionName && len(exp.Variants) == len(act.Variants)
 }
 
 func bindTypeParameter(name string, actual Type, subst map[string]Type, node ast.Node, index int) []Diagnostic {

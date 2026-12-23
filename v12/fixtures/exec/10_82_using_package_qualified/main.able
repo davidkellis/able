@@ -1,0 +1,27 @@
+package exec_10_82_using_package_qualified
+
+import exec_10_82_using_package_qualified.geometry
+import exec_10_82_using_package_qualified.geometry.{Point, Label}
+import exec_10_82_using_package_qualified.geometry::shapes
+
+fn less<T: Ord>(a: T, b: T) -> bool { a < b }
+fn tag<T: Label>(a: T) -> String { a.label() }
+struct Holder T { item: T }
+methods Holder T where T: Label { fn show(self: Self) -> String { self.item.label() } }
+
+fn main() {
+  p := Point { x: 1, y: 9 }
+  q := Point { x: 2, y: 3 }
+  print(less(p, q))
+  print(less(p, q) using geometry.ByY)
+  print(tag(p) using geometry.Named)
+  print(tag(p) using shapes.Named)
+  f := { r: Point => tag(r) using geometry.Named }
+  print(f(q))
+  do {
+    using geometry.ByY, shapes.Named
+    print(less(p, q))
+    print(tag(q))
+    print(Holder { item: p }.show())
+  }
+}

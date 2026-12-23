@@ -6,6 +6,7 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 	var layout *structLayout
 	typ, typeErr := g.typeOf(ast.Ty(typeName))
 	if typeErr == nil {
+		typ = g.designatedValue(at, typ)
 		layout = implementationLayout(typ, g.structs)
 	} else {
 		layout = g.namedStruct(typeName)
@@ -17,8 +18,9 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 		return nil, false, nil
 	}
 	var selected *fnSig
+	var result valType
 	for _, bound := range layout.methodImpls {
-		if bound.method.name != name || !bound.method.static || !dictionaryAllows(typ, bound.iface) {
+		if bound.method.name != name || !bound.method.static || !dictionaryAllows(typ, bound.iface) || g.outsideParameterBounds(typ, bound.iface) {
 			continue
 		}
 		if len(typeArgs) != 0 {
@@ -36,12 +38,41 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 			}
 			return nil, true, g.fail(at, "static method %s is ambiguous", name)
 		}
-		selected = bound.sig
+		selected, result = bound.sig, selfEvidenceResult(typ, bound)
 	}
 	if selected == nil {
 		return nil, false, nil
 	}
+	if carriesNamed(result) && !selected.inferReturn {
+		evident := *selected
+		evident.ret = result
+		return &evident, true, nil
+	}
 	return selected, true, nil
+}
+
+// selfEvidenceResult is a bound method's result with the receiver type's
+// named implementations at each Self: `T.id()` and the elements of an
+// `Array Self` have type T, so T's bounds still hold for them.
+func selfEvidenceResult(value valType, bound boundMethod) valType {
+	method := bound.method
+	ret := method.ret
+	if bound.sig != nil {
+		ret = bound.sig.ret
+	}
+	if !carriesNamed(value) || method.sig == nil || method.sig.ReturnType == nil || method.owner == nil {
+		return ret
+	}
+	structs, ifaces := allStructs, allIfaces
+	if home := method.owner.home; home != nil {
+		structs, ifaces = home.structs, home.ifaces
+	}
+	evident, err := resolveTypeEnv(method.sig.ReturnType, structs, ifaces,
+		interfaceSelfBindings(method.owner, value, mergeSubst(method.ifaceSubst, method.methodSubst)))
+	if err != nil || !evident.same(ret) {
+		return ret
+	}
+	return evident
 }
 
 // constructorStaticTarget applies the implementing type constructor of an

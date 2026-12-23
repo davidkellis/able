@@ -673,7 +673,7 @@ func (w *specState) demand(tmpl *fnSig, explicit []ast.TypeExpression, argTypes 
 	var designate func(valType) valType
 	call, _ := at.(*ast.FunctionCall)
 	if call != nil && (len(call.Using) != 0 || callDesignationSite(call) != nil) {
-		designating := &gen{file: w.file, fn: w.fn, aliases: aliasesOf(w.fn), structs: w.structs, ifaces: w.ifaces}
+		designating := &gen{file: w.file, fn: w.fn, aliases: w.aliases(), structs: w.structs, ifaces: w.ifaces}
 		var err error
 		selections, err = designating.resolveCallUsing(call)
 		if err != nil {

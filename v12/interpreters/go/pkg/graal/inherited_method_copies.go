@@ -65,3 +65,70 @@ func sameMethodTypes(a, b ifaceMethod) bool {
 	}
 	return true
 }
+
+// separateBaseMethods drops a base method that a derived interface's
+// implementation redefines when the base has its own implementation for the
+// type: that one serves the base (§10.2.2).
+func separateBaseMethods(found []boundMethod) []boundMethod {
+	if len(found) < 2 {
+		return found
+	}
+	kept := found[:0:0]
+	for _, candidate := range found {
+		separate := false
+		for _, other := range found {
+			separate = separate || other.method.owner != nil && candidate.method.owner != nil &&
+				other.method.owner.className == candidate.method.owner.className &&
+				other.iface.className == other.method.owner.className &&
+				candidate.iface.className != other.iface.className && interfaceProvides(candidate.iface, other.iface.className)
+		}
+		if !separate {
+			kept = append(kept, candidate)
+		}
+	}
+	return kept
+}
+
+// parameterBoundMethods keeps, for a value typed by one of this body's type
+// parameters, the application of a generic interface its bound names:
+// `T: Conv String` does not see the type's other `Conv i32` (§10.2.5).
+func (g *gen) parameterBoundMethods(value valType, found []boundMethod) []boundMethod {
+	if len(found) < 2 || len(value.dictionaries) == 0 {
+		return found
+	}
+	kept := found[:0:0]
+	for _, candidate := range found {
+		if !g.outsideParameterBounds(value, candidate.iface) {
+			kept = append(kept, candidate)
+		}
+	}
+	return kept
+}
+
+func (g *gen) outsideParameterBounds(value valType, iface *ifaceLayout) bool {
+	if iface.template == nil || len(value.dictionaries) == 0 {
+		return false
+	}
+	scopes := []map[string]valType{g.subst}
+	if g.fn != nil {
+		scopes = append(scopes, g.fn.subst)
+	}
+	outside := false
+	for _, scope := range scopes {
+		for _, typ := range scope {
+			if !typ.same(value) {
+				continue
+			}
+			for _, dictionary := range typ.dictionaries {
+				if dictionary.template != iface.template || !carriesDictionary(value, dictionary) {
+					continue
+				}
+				if dictionary.className == iface.className {
+					return false
+				}
+				outside = true
+			}
+		}
+	}
+	return outside
+}

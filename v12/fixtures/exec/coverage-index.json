@@ -800,5 +800,12 @@
   {"id": "exec/10_74_blanket_bound_specificity", "status": "seeded", "spec_sections": ["10.2.5"], "focus": "blanket implementations with overlapping bounds: constraint superset wins, chained bounds"},
   {"id": "exec/10_75_composite_constituents", "status": "seeded", "spec_sections": ["10.1.5"], "focus": "a type implementing every constituent implements the composite, as value and bound; generic composites"},
   {"id": "exec/10_76_using_scope_only_implementation", "status": "seeded", "spec_sections": ["10.3.4", "10.3.5"], "focus": "upcasts under a designation when no unnamed implementation exists"},
-  {"id": "exec/10_75_composite_constituents_diag", "status": "seeded", "spec_sections": ["10.1.5"], "focus": "a missing constituent or a self pattern that excludes the type rejects the composite"}
+  {"id": "exec/10_75_composite_constituents_diag", "status": "seeded", "spec_sections": ["10.1.5"], "focus": "a missing constituent or a self pattern that excludes the type rejects the composite"},
+  {"id": "exec/10_77_static_interface_designations", "status": "seeded", "spec_sections": ["10.3.2", "10.3.5"], "focus": "type-qualified interface calls under using; Self evidence of T.method() results"},
+  {"id": "exec/10_78_constructor_callbacks", "status": "seeded", "spec_sections": ["10.1.2", "10.2.3"], "focus": "callbacks returning Self B infer B through the implementing constructor"},
+  {"id": "exec/10_79_bound_interface_arguments", "status": "seeded", "spec_sections": ["10.2.1", "10.2.5"], "focus": "a bound selects one of several applications of a generic interface"},
+  {"id": "exec/10_80_separate_base_implementation", "status": "seeded", "spec_sections": ["10.2.2"], "focus": "a separate base implementation serves the base beside a derived one that redefines the method"},
+  {"id": "exec/10_81_self_variable_constraints", "status": "seeded", "spec_sections": ["10.1.2"], "focus": "where clauses on the interface's self variable"},
+  {"id": "exec/10_81_self_variable_constraints_diag", "status": "seeded", "spec_sections": ["10.1.2"], "focus": "an implementation must satisfy the interface's self constraint"},
+  {"id": "exec/10_82_using_package_qualified", "status": "seeded", "spec_sections": ["10.3.4", "10.3.5"], "focus": "package-qualified implementation names in using clauses with callees of the calling package"}
 ]
