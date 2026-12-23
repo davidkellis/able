@@ -6,50 +6,6 @@ import java.util.ArrayDeque;
 import java.util.concurrent.locks.LockSupport;
 import java.util.concurrent.locks.ReentrantLock;
 
-// Senders and receivers work on separate cache lines. The superclass chain
-// fixes the field order: the JVM lays out inherited fields first.
-abstract class BufferedChannelShared {
-    final int capacity;
-    final ChannelBuffer buffer;
-    /** Set once, with both `lock` and the sender lock held. */
-    volatile boolean closed;
-    /** Parked receivers (senders) plus registered await arms; written with `lock` held. */
-    volatile int receiversWaiting, sendersWaiting;
-
-    BufferedChannelShared(int capacity, ChannelBuffer buffer) {
-        this.capacity = capacity;
-        this.buffer = buffer;
-    }
-}
-abstract class BufferedChannelPad0 extends BufferedChannelShared {
-    long p00, p01, p02, p03, p04, p05, p06, p07, p08, p09, p10, p11, p12, p13, p14, p15;
-    BufferedChannelPad0(int capacity, ChannelBuffer buffer) { super(capacity, buffer); }
-}
-abstract class BufferedChannelSenders extends BufferedChannelPad0 {
-    volatile int senderLock;
-    int tail;            // the next slot to fill
-    int sendWaits = 2;   // see BufferedChannel.settle
-    long takenSeen;      // a past value of `taken`
-    volatile long sent;  // values ever sent
-    BufferedChannelSenders(int capacity, ChannelBuffer buffer) { super(capacity, buffer); }
-}
-abstract class BufferedChannelPad1 extends BufferedChannelSenders {
-    long q00, q01, q02, q03, q04, q05, q06, q07, q08, q09, q10, q11, q12, q13, q14, q15;
-    BufferedChannelPad1(int capacity, ChannelBuffer buffer) { super(capacity, buffer); }
-}
-abstract class BufferedChannelReceivers extends BufferedChannelPad1 {
-    volatile int receiverLock;
-    int head;             // the next slot to empty
-    int receiveWaits = 2;
-    long sentSeen;        // a past value of `sent`
-    volatile long taken;  // values ever received
-    BufferedChannelReceivers(int capacity, ChannelBuffer buffer) { super(capacity, buffer); }
-}
-abstract class BufferedChannelPad2 extends BufferedChannelReceivers {
-    long r00, r01, r02, r03, r04, r05, r06, r07, r08, r09, r10, r11, r12, r13, r14, r15;
-    BufferedChannelPad2(int capacity, ChannelBuffer buffer) { super(capacity, buffer); }
-}
-
 /**
  * The buffered half of Chan: a ring filled under a sender lock and emptied
  * under a receiver lock, so a sender and a receiver never wait for each other.
@@ -73,13 +29,13 @@ abstract class BufferedChannelPad2 extends BufferedChannelReceivers {
  * around a few memory accesses (and a rare growth of the ring); no code that
  * can park or call out runs inside them.
  */
-final class BufferedChannel extends BufferedChannelPad2 {
+final class BufferedChannel extends ChannelState.Pad2 {
     private static final VarHandle SENDER_LOCK, RECEIVER_LOCK;
     static {
         try {
             var lookup = MethodHandles.lookup();
-            SENDER_LOCK = lookup.findVarHandle(BufferedChannelSenders.class, "senderLock", int.class);
-            RECEIVER_LOCK = lookup.findVarHandle(BufferedChannelReceivers.class, "receiverLock", int.class);
+            SENDER_LOCK = lookup.findVarHandle(ChannelState.Senders.class, "senderLock", int.class);
+            RECEIVER_LOCK = lookup.findVarHandle(ChannelState.Receivers.class, "receiverLock", int.class);
         } catch (ReflectiveOperationException error) { throw new ExceptionInInitializerError(error); }
     }
     /** No value now, and none ever again; both distinct from a queued nil. */
