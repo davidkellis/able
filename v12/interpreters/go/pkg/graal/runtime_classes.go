@@ -49,7 +49,7 @@ func compileDynClassesUncached(javac string) (map[string][]byte, error) {
 		return nil, err
 	}
 	var sources []string
-	for _, name := range append(append([]string(nil), runtimeJavaSources...), "Error.java", "Outcome.java") {
+	for _, name := range append(append([]string(nil), runtimeJavaSources...), "Error.java", "Outcome.java", "InterfaceView.java") {
 		data, err := dynSources.ReadFile("dynruntime/" + name)
 		if err != nil {
 			return nil, err
@@ -91,7 +91,7 @@ func compileDynClassesUncached(javac string) (map[string][]byte, error) {
 		if err != nil {
 			return err
 		}
-		if rel == filepath.FromSlash(errorClass+".class") || rel == filepath.FromSlash(outcomeClass+".class") {
+		if rel == filepath.FromSlash(errorClass+".class") || rel == filepath.FromSlash(outcomeClass+".class") || rel == filepath.FromSlash(interfaceViewClass+".class") {
 			return nil // These compile-only declarations never replace Go-emitted ABIs.
 		}
 		classes[filepath.ToSlash(rel)] = body
