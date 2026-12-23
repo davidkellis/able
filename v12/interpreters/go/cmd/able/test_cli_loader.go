@@ -156,7 +156,6 @@ func typecheckTestModules(modules []*driver.Module, mode testTypecheckMode) (*te
 		return checked, true, 0
 	}
 	emitDiagnostics(diagnostics)
-	printPackageSummaries(os.Stderr, result.Packages)
 	if mode == testTypecheckStrict {
 		return nil, false, 2
 	}

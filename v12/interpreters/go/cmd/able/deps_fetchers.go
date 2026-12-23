@@ -40,6 +40,15 @@ func (r *registryFetcher) Fetch(registry, name, version string) (*driver.LockedP
 		registryDir = filepath.Join(r.base, "registry")
 	}
 	packageDir := filepath.Join(registryDir, registry, name, version)
+	if entries, err := os.ReadDir(filepath.Dir(packageDir)); err == nil {
+		var versions []string
+		for _, entry := range entries {
+			versions = append(versions, entry.Name())
+		}
+		if best := driver.BestVersion(version, versions); best != "" {
+			version, packageDir = best, filepath.Join(filepath.Dir(packageDir), best)
+		}
+	}
 	info, err := os.Stat(packageDir)
 	if err != nil {
 		return nil, "", fmt.Errorf("registry: package %s@%s not found in %s: %w", name, version, packageDir, err)
