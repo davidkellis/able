@@ -223,6 +223,10 @@ func (g *gen) callableMoreSpecific(a, b *callableCandidate) bool {
 	if len(a.patterns) != len(b.patterns) {
 		return false
 	}
+	if a.bound != nil && b.bound != nil && sameMethodInterface(a.bound.method.owner, b.bound.method.owner) &&
+		implementationMoreSpecific(a.bound.iface, b.bound.iface) {
+		return true // `impl Functor for Bx` over a default inherited by `impl Monad for Opt T`
+	}
 	strict := false
 	for i := range a.patterns {
 		if !callableShapeContains(a.patterns[i], b.patterns[i], g.structs) {
@@ -285,4 +289,19 @@ func (g *gen) selectCallable(candidates []*callableCandidate, name string) (*cal
 		selected.ret = ret
 	}
 	return selected, nil
+}
+
+// sameMethodInterface reports methods of one interface. A constructor
+// interface's arguments follow from the implementing type, so `Functor` for
+// `Bx i32` and for `Opt (Bx i32)` are one interface; other generic interfaces
+// with different arguments are not.
+func sameMethodInterface(a, b *ifaceLayout) bool {
+	if a == nil || b == nil {
+		return false
+	}
+	if a.className == b.className {
+		return true
+	}
+	_, holes := interfaceConstructor(a)
+	return holes > 0 && a.template != nil && a.template == b.template
 }

@@ -1,0 +1,14 @@
+{
+  "description": "A member type keeps its own constructor implementation beside a union's",
+  "expect": {
+    "stdout": [
+      "s3",
+      "0",
+      "8",
+      "a!",
+      "b!",
+      "2"
+    ],
+    "exit": 0
+  }
+}

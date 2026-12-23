@@ -1,0 +1,17 @@
+{
+  "description": "Runtime-defined code selects implementations as static code does",
+  "expect": {
+    "stdout": [
+      "a1a1",
+      "a9a9",
+      "f7",
+      "f7",
+      "true",
+      "false",
+      "true",
+      "true",
+      "false"
+    ],
+    "exit": 0
+  }
+}
