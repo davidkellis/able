@@ -299,16 +299,17 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 
 // resultInferenceView pairs a Result with a type that is not one through the
 // success type: `result: !Channel i32 := Channel.new(1)` infers from
-// `Channel i32`. An Error says nothing about the success type.
+// `Channel i32`. An Error says nothing about the success type, alone or as a
+// member of a union: `BadText | i32` infers from `i32`.
 func (c *Checker) resultInferenceView(expected, actual Type) (Type, Type, bool) {
 	expSuccess, expResult := resultSuccessType(normalizeSpecialType(expandAliasForUnion(expected)))
 	actSuccess, actResult := resultSuccessType(normalizeSpecialType(expandAliasForUnion(actual)))
 	switch {
 	case expResult && !actResult:
-		if isFailureType(c, actual) {
-			return UnknownType{}, actual, true
+		if success := c.inferenceSuccess(actual); !isUnknownType(success) {
+			return expSuccess, success, true
 		}
-		return expSuccess, actual, true
+		return UnknownType{}, actual, true
 	case actResult && !expResult:
 		switch expected.(type) {
 		case AppliedType, ArrayType, FutureType, RangeType, FunctionType:
