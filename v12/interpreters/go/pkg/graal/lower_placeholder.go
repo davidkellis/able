@@ -51,7 +51,7 @@ func (g *gen) placeholderLambda(expr ast.Expression) (*ast.LambdaExpression, boo
 	if g.hinted && g.hint.kind == kindFunc {
 		shape, found := knownFunctionShape(g.hint)
 		if !found || len(shape.params) != arity {
-			return nil, true, g.fail(expr, "placeholder arity does not match its callable context")
+			return nil, true, g.fail(expr, "this placeholder function takes %d arguments, but the expected function takes a different number", arity)
 		}
 		copy(types, shape.params)
 		ret = shape.ret
@@ -283,10 +283,15 @@ func rewritePlaceholder(expr ast.Expression) ast.Expression {
 	return rewriteNamedPlaceholder(expr, "ph")
 }
 
-func rewriteNamedPlaceholder(expr ast.Expression, prefix string) ast.Expression {
+func rewriteNamedPlaceholder(expr ast.Expression, prefix string) (rewritten ast.Expression) {
 	if expr == nil || !containsPlaceholder(expr) {
 		return expr
 	}
+	defer func() {
+		if rewritten != nil && lineOf(rewritten).line == 0 {
+			ast.SetSpan(rewritten, expr.Span())
+		}
+	}()
 	switch n := expr.(type) {
 	case *ast.PlaceholderExpression:
 		idx, _ := placeholderIndex(n)

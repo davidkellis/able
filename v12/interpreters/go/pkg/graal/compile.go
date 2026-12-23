@@ -90,6 +90,7 @@ type spawnSite struct {
 }
 
 type gen struct {
+	failed                 failedNode        // the last error and where it arose
 	adaptingReturn         bool              // coercing a function result (mismatch wording)
 	region                 *designationScope // designations in effect at the code being lowered
 	staticSite             ast.Node          // the type-qualified call being lowered, for its designations
@@ -328,7 +329,7 @@ func (g *gen) prescan(fn *ast.FunctionDefinition) error {
 			return fmt.Errorf("%s:%d: %w", g.file, lineOf(param), err)
 		}
 		if _, ok := g.bindings[name]; ok {
-			return g.fail(param, "duplicate parameter %s", name)
+			return g.fail(param, "parameter '%s' is declared twice", lexicalSourceName(name))
 		}
 		g.bindings[name] = binding{slot: slot, typ: typ}
 		slot += typ.slots()
@@ -437,17 +438,6 @@ func (g *gen) emitFunctionBody(block *ast.BlockExpression) (bool, error) {
 			}
 			return true, nil
 		}
-		terminated, err := g.emitStmt(stmt)
-		if err != nil || terminated {
-			return terminated, err
-		}
-	}
-	return false, nil
-}
-
-func (g *gen) emitStmtList(stmts []ast.Statement) (bool, error) {
-	g.initializeLocalFunctions(stmts)
-	for _, stmt := range stmts {
 		terminated, err := g.emitStmt(stmt)
 		if err != nil || terminated {
 			return terminated, err

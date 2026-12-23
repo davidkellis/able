@@ -642,7 +642,7 @@ func bindOneMethod(tmpl ifaceMethod, explicit []ast.TypeExpression, argTypes []v
 	}
 	for _, name := range tmpl.typeParams {
 		if _, ok := bound[name]; !ok {
-			return nil, &pendingTypeArgument{name: name}
+			return nil, openTypeParameter(name)
 		}
 	}
 	dependent, err := tmpl.resolvedBounds(bound, structs, ifaces)

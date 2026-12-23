@@ -803,7 +803,7 @@ func inferCallTypeBindings(tmpl *fnSig, explicit []ast.TypeExpression, argTypes 
 	}
 	for _, name := range tmpl.typeParams {
 		if _, ok := bound[name]; !ok {
-			return nil, &pendingTypeArgument{name: name}
+			return nil, openTypeParameter(name)
 		}
 	}
 	return bound, nil

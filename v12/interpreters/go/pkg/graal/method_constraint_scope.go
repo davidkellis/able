@@ -42,7 +42,7 @@ func methodScopeConstraints(parameters []*ast.GenericParameter, where []*ast.Whe
 	for _, parameter := range parameters {
 		name := parameter.Name.Name
 		if _, ok := bound[name]; !ok {
-			return nil, fmt.Errorf("cannot infer %s", name)
+			return nil, fmt.Errorf("%v", openTypeParameter(name))
 		}
 		for _, requirement := range parameter.Constraints {
 			class, err := constraintClass(requirement, structs, ifaces, bound)

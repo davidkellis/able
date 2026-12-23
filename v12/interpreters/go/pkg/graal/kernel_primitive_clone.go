@@ -75,7 +75,7 @@ func rejectPrimitiveCloneRedefinitions(scope *pkgScope, module *ast.Module) erro
 		}
 		typ, err := resolveTypeEnv(impl.TargetType, scope.structs, scope.ifaces, nil)
 		if err == nil && (typ.kind == kindHostHandle || typ.numeric() || typ.character || typ.kind == kindBool || typ.kind == kindString || typ.kind == kindNil) {
-			return fmt.Errorf("%s:%d: cannot redefine the implicit primitive Clone implementation", scope.full, lineOf(impl))
+			return fmt.Errorf("%s:%d: cannot redefine the implicit primitive Clone implementation", sourceFile(impl, scope.full), lineOf(impl))
 		}
 	}
 	return nil

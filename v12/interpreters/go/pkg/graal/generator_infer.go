@@ -148,7 +148,7 @@ func (g *gen) inferGeneratorElement(literal *ast.IteratorLiteral) (valType, erro
 		return valType{}, inferErr
 	}
 	if len(types) == 0 {
-		return valType{}, g.fail(literal, "generator without inferred yields needs an element type or Iterator context")
+		return valType{}, g.fail(literal, "cannot infer the element type of this iterator, which yields nothing; write `Iterator T { ... }`")
 	}
 	return g.unifyTypes(types, literal)
 }

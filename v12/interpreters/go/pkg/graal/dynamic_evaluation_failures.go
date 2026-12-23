@@ -28,6 +28,7 @@ func (failure *evaluationFailure) Error() string { return failure.located }
 // locateFailure places a failure of a derived node at the enclosing operation.
 func (g *gen) locateFailure(err error, node ast.Node) {
 	locateAmbiguity(err, node)
+	g.noteFailure(err, node)
 	var failure *evaluationFailure
 	if err != nil && errors.As(err, &failure) && failure.key == "" {
 		failure.key, _ = g.evaluationKey(node)
