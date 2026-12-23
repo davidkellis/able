@@ -255,6 +255,11 @@ func (c *declarationCollector) addSelfPatternParamsToScope(def *ast.InterfaceDef
 		}
 		scope[occ.name] = TypeParameterType{ParameterName: occ.name}
 		known[occ.name] = struct{}{}
+		if _, bare := def.SelfTypePattern.(*ast.SimpleTypeExpression); bare {
+			// `interface Labelled for T` names the implementing type T: a
+			// signature may write it for Self.
+			scope[occ.name] = TypeParameterType{ParameterName: "Self"}
+		}
 	}
 }
 

@@ -413,7 +413,8 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 			return false
 		}
 		if existing, exists := env.Lookup(name); exists &&
-			(isNamedImplementationNamespaceType(existing) || isNamedImplementationNamespaceType(typ)) {
+			(isNamedImplementationNamespaceType(existing) || isNamedImplementationNamespaceType(typ)) &&
+			!sameNamedImplementation(existing, typ) {
 			diags = append(diags, namedImplementationBindingCollisionDiagnostic(name, "an existing import", node))
 			return false
 		}

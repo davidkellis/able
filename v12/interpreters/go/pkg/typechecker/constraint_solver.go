@@ -224,6 +224,12 @@ func (c *Checker) typeImplementsInterfaceUncached(subject Type, iface InterfaceT
 	if c.unionHasStructuralEquality(subject, iface, args) || c.implementsThroughDerivedInterface(subject, iface, args) {
 		return true, ""
 	}
+	if subjectMatchesInterface(subject, iface, args) {
+		return true, "" // also a composite's own interface value
+	}
+	if have, haveArgs, ok := interfaceFromType(subject); ok && baseInterfacesInclude(have, haveArgs, subject, iface, args, 0) {
+		return true, ""
+	}
 	if iface.Composite {
 		// An explicit implementation of the composite decides, also when it is
 		// ambiguous; otherwise its constituents do.

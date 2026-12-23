@@ -167,6 +167,7 @@ func (c *Checker) collectImplementationMatches(subject Type, iface InterfaceType
 		if subject != nil {
 			substitution["Self"] = subject
 		}
+		bindInterfaceOnlyParameters(substitution, spec, args)
 		extendImplementationSubstitution(substitution, iface, spec.InterfaceArgs)
 		for _, param := range spec.TypeParams {
 			if param.Name == "" {
@@ -227,6 +228,37 @@ func (c *Checker) collectImplementationMatches(subject Type, iface InterfaceType
 		})
 	}
 	return matches, bestDetail
+}
+
+// bindInterfaceOnlyParameters binds the parameters that only an impl's
+// interface arguments mention (`impl<T> Reader (() -> T) for Source`) from the
+// arguments asked for. A mismatch is left for the compatibility check.
+func bindInterfaceOnlyParameters(substitution map[string]Type, spec ImplementationSpec, args []Type) {
+	if len(args) != len(spec.InterfaceArgs) {
+		return
+	}
+	bound := map[string]Type{}
+	for name, typ := range substitution {
+		if !isUnknownType(typ) {
+			bound[name] = typ
+		}
+	}
+	for i, arg := range args {
+		if arg == nil || isUnknownType(arg) || isTypeParameter(arg) {
+			continue
+		}
+		if _, bare := spec.InterfaceArgs[i].(TypeParameterType); bare {
+			continue // compatible with anything already
+		}
+		if ok, _ := matchTypeArgument(arg, spec.InterfaceArgs[i], bound); !ok {
+			return
+		}
+	}
+	for _, param := range spec.TypeParams {
+		if typ, ok := bound[param.Name]; ok {
+			substitution[param.Name] = typ
+		}
+	}
 }
 
 func interfaceArgsCompatible(actual []Type, expected []Type) bool {
