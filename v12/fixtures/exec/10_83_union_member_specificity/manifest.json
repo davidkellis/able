@@ -1,0 +1,19 @@
+{
+  "description": "A generic union's implementation does not compete with its member type's own",
+  "expect": {
+    "stdout": [
+      "pair",
+      "pair",
+      "maybe",
+      "maybe",
+      "some",
+      "array",
+      "array",
+      "true",
+      "true",
+      "true",
+      "pair"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,41 @@
+package main
+
+import able.collections.hash_set.{HashSet}
+import able.collections.hash_map.{HashMap}
+struct Circle { r: i32 }
+derive Eq, Hash for Circle
+struct Sq { s: i32 }
+derive Hash for Sq
+impl Eq for Sq { fn eq(self: Self, other: Self) -> bool { self.s % 10 == other.s % 10 } }
+union Shape = Circle | Sq | i32
+derive Hash for Shape
+struct Pair A B { a: A, b: B }
+derive Eq, Hash for Pair A B
+struct Node { items: Array Shape, p: Pair Shape ?Circle, r: ?Shape }
+derive Eq for Node
+union W = Circle | String
+ByR = impl Eq for W { fn eq(self: Self, other: Self) -> bool { true } }
+fn m<T: Eq>(a: T, b: T) -> bool { a.eq(b) }
+fn n<T: Eq>(a: T, b: T) -> bool { a.ne(b) }
+fn mk(a: i32, b: i32) -> Node { Node { items: [Circle { r: a }, 3], p: Pair { a: Sq { s: b }, b: Circle { r: 1 } }, r: 5 } }
+fn main() {
+  c: Shape := Circle { r: 1 }
+  s: HashSet Shape := HashSet.new()
+  s.add(c); s.add(Circle { r: 1 }); s.add(Circle { r: 2 }); s.add(7)
+  print(s.len())
+  print(s.contains(Circle { r: 2 }))
+  h: HashMap (Pair Shape i32) String := HashMap.new()
+  h[Pair { a: c, b: 1 }] = "one"
+  k: Pair Shape i32 := Pair { a: Circle { r: 1 }, b: 1 }
+  print(h.contains(k))
+  print(mk(1, 2) == mk(1, 12)); print(mk(1, 2) == mk(2, 2))
+  q1: Shape := Sq { s: 5 }
+  q2: Shape := Sq { s: 15 }
+  print(m(q1, q2)); print(n(q1, q2)); print(m([q1], [q2]))
+  w1: W := "a"
+  w2: W := "b"
+  print(m(w1, w2)); print(m(w1, w2) using ByR)
+  print(Eq.eq(w1, w2)); print(ByR.eq(w1, w2))
+  do { using ByR
+    print(Eq.eq(w1, w2)); print(m(w1, w2)) }
+}

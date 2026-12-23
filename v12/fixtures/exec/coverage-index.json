@@ -807,5 +807,7 @@
   {"id": "exec/10_80_separate_base_implementation", "status": "seeded", "spec_sections": ["10.2.2"], "focus": "a separate base implementation serves the base beside a derived one that redefines the method"},
   {"id": "exec/10_81_self_variable_constraints", "status": "seeded", "spec_sections": ["10.1.2"], "focus": "where clauses on the interface's self variable"},
   {"id": "exec/10_81_self_variable_constraints_diag", "status": "seeded", "spec_sections": ["10.1.2"], "focus": "an implementation must satisfy the interface's self constraint"},
-  {"id": "exec/10_82_using_package_qualified", "status": "seeded", "spec_sections": ["10.3.4", "10.3.5"], "focus": "package-qualified implementation names in using clauses with callees of the calling package"}
+  {"id": "exec/10_82_using_package_qualified", "status": "seeded", "spec_sections": ["10.3.4", "10.3.5"], "focus": "package-qualified implementation names in using clauses with callees of the calling package"},
+  {"id": "exec/10_83_union_member_specificity", "status": "seeded", "spec_sections": ["10.2.5", "10.2.6"], "focus": "a member's implementation beats its generic union's"},
+  {"id": "exec/14_18_structural_equality_bounds", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "unions, optionals and arrays as Eq-bounded type arguments, across packages and in derives"}
 ]

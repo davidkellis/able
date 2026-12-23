@@ -1,0 +1,22 @@
+{
+  "description": "The automatic equality of unions satisfies Eq bounds, qualified calls and derived bodies",
+  "expect": {
+    "stdout": [
+      "3",
+      "true",
+      "true",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "true",
+      "true"
+    ],
+    "exit": 0
+  }
+}

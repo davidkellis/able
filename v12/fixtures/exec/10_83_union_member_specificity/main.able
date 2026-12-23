@@ -1,0 +1,32 @@
+package main
+
+import able.kernel.{KernelHasher}
+interface Show for T { fn show(self: Self) -> String }
+struct Pair A B { a: A, b: B }
+derive Eq, Hash for Pair A B
+struct Some T { v: T }
+union Maybe T = nil | T
+derive Hash for Maybe T
+impl<A, B> Show for Pair A B { fn show(self: Self) -> String { "pair" } }
+impl<T> Show for Maybe T { fn show(self: Self) -> String { "maybe" } }
+impl<T> Show for Some T { fn show(self: Self) -> String { "some" } }
+impl<T> Show for Array T { fn show(self: Self) -> String { "array" } }
+struct O { p: Pair i32 i32, m: Maybe (Pair i32 i32) }
+derive Eq, Hash for O
+fn h<T: Hash>(x: T) -> u64 { k := KernelHasher.new()
+  x.hash(k)
+  k.finish() }
+fn s<T: Show>(x: T) -> String { x.show() }
+fn main() {
+  p := Pair { a: 1, b: "x" }
+  m: Maybe (Pair i32 String) := p
+  print(p.show()); print(s(p)); print(m.show()); print(s(m))
+  print(Some { v: 1 }.show())
+  print([1].show()); print(s([p]))
+  print(h(p) == h(Pair { a: 1, b: "x" }))
+  print(h(m) == h(p))
+  a := O { p: Pair { a: 1, b: 2 }, m: nil }
+  print(h(a) == h(O { p: Pair { a: 1, b: 2 }, m: nil }))
+  l: Show := p
+  print(l.show())
+}

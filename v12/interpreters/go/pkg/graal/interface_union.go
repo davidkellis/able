@@ -117,6 +117,10 @@ func implementationMoreSpecific(a, b *ifaceLayout) bool {
 		if x.generic != y.generic {
 			return !x.generic
 		}
+		if x.generic && !x.pattern.wild && !y.pattern.wild && x.pattern.constructor != y.pattern.constructor {
+			// `Pair A B` is a member of `Maybe (Pair A B)`: a union subset.
+			return unionTargetContains(implementationTarget(b), implementationTarget(a)) && !unionTargetContains(implementationTarget(a), implementationTarget(b))
+		}
 		return implementationPatternContains(*x.pattern, *y.pattern) &&
 			!implementationPatternContains(*y.pattern, *x.pattern)
 	}
