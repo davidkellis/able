@@ -96,7 +96,7 @@ func (m *marking) scope(name string) names {
 	}
 	repeated := standIns(module)
 	for typ := range declared {
-		if isLanguageName(typ) && !repeated[typ] {
+		if isLanguageName(typ) && !repeated[typ] && !renamesLanguageType(module, typ) {
 			scope[typ] = Marked(typ)
 		}
 	}

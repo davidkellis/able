@@ -9,8 +9,9 @@ import "able/interpreter-go/pkg/ast"
 // typeKey is the key of a name that is marked in type positions only.
 func typeKey(name string) string { return "type " + name }
 
-// declaredValues maps the values a package's top level names to whether they
-// are public.
+// declaredValues maps the functions and named implementations of a package's
+// top level to whether they are public. A binding is not among them: `X := T`
+// beside `type X = T` names the same type.
 func declaredValues(module *ast.Module) map[string]bool {
 	values := map[string]bool{}
 	add := func(id *ast.Identifier, private bool) {
@@ -28,10 +29,6 @@ func declaredValues(module *ast.Module) map[string]bool {
 			}
 		case *ast.ImplementationDefinition:
 			add(def.ImplName, def.IsPrivate)
-		case *ast.AssignmentExpression:
-			if id, ok := def.Left.(*ast.Identifier); ok {
-				add(id, false)
-			}
 		}
 	}
 	return values
@@ -115,4 +112,32 @@ func (r *renamer) aliasSelectors(imp *ast.ImportStatement, scope names) {
 		}
 	}
 	imp.Selectors = selectors
+}
+
+// renamesLanguageType reports an alias that gives a language type its own
+// name again: `type Range = KernelRange` with `Range::KernelRange` imported.
+func renamesLanguageType(module *ast.Module, name string) bool {
+	alias := declaredAlias(module, name)
+	if alias == nil {
+		return false
+	}
+	target := alias.TargetType
+	if applied, ok := target.(*ast.GenericTypeExpression); ok {
+		target = applied.Base
+	}
+	simple, ok := target.(*ast.SimpleTypeExpression)
+	if !ok || simple.Name == nil {
+		return false
+	}
+	for _, imp := range module.Imports {
+		if imp == nil || !languagePackage(pathName(imp.PackagePath)) {
+			continue
+		}
+		for _, selector := range imp.Selectors {
+			if selector != nil && selector.Alias != nil && selector.Alias.Name == simple.Name.Name {
+				return selector.Name != nil && selector.Name.Name == name
+			}
+		}
+	}
+	return false
 }

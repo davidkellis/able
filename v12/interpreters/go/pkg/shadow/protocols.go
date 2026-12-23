@@ -4,7 +4,7 @@ import "able/interpreter-go/pkg/ast"
 
 // protocol is the shape of an interface that syntax uses: its number of type
 // parameters (-1 where only the methods matter) and, for each required method, the number of value parameters
-// with the receiver.
+// with the receiver (-1 for any).
 type protocol struct {
 	arity   int
 	methods map[string]int
@@ -40,7 +40,7 @@ var protocols = map[string]protocol{
 	"Neg":        {1, map[string]int{"neg": 1}},
 	"Not":        {1, map[string]int{"not": 1}},
 	"Numeric":    {0, map[string]int{"zero": 0, "one": 0}},
-	"Apply":      {-1, map[string]int{"apply": 2}},
+	"Apply":      {-1, map[string]int{"apply": -1}},
 	"Index":      {-1, map[string]int{"get": 2}},
 	"IndexMut":   {-1, map[string]int{"set": 3}},
 }
@@ -92,7 +92,7 @@ func repeatsProtocol(def *ast.InterfaceDefinition) bool {
 		}
 	}
 	for name, params := range shape.methods {
-		if count, ok := methods[name]; !ok || count != params {
+		if count, ok := methods[name]; !ok || params >= 0 && count != params {
 			return false
 		}
 	}

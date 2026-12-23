@@ -84,6 +84,21 @@ func isParenthesizedTypeNode(node *sitter.Node) bool {
 	return false
 }
 
+// nullableTypeExpression writes `?(!T)` as `!(?T)`: both denote
+// `nil | Error | T` (§11.2.1), and later passes compare types by shape.
+func nullableTypeExpression(inner ast.TypeExpression) ast.TypeExpression {
+	result, ok := inner.(*ast.ResultTypeExpression)
+	if !ok {
+		return ast.NewNullableTypeExpression(inner)
+	}
+	if _, nullable := result.InnerType.(*ast.NullableTypeExpression); nullable {
+		return result
+	}
+	optional := ast.NewNullableTypeExpression(result.InnerType)
+	ast.SetSpan(optional, result.Span())
+	return ast.NewResultTypeExpression(optional)
+}
+
 func parseTypeExpression(node *sitter.Node, source []byte) ast.TypeExpression {
 	if node == nil {
 		return nil
@@ -99,15 +114,13 @@ func parseTypeExpression(node *sitter.Node, source []byte) ast.TypeExpression {
 				return nil
 			}
 			if nodeKind(node) == "type_prefix" || nodeKind(node) == "interface_type_prefix" {
+				// Further prefixes belong to the nested node.
 				text := strings.TrimSpace(sliceContent(node, source))
-				for len(text) > 0 && (text[0] == '?' || text[0] == '!') {
-					switch text[0] {
-					case '?':
-						expr = ast.NewNullableTypeExpression(expr)
-					case '!':
-						expr = ast.NewResultTypeExpression(expr)
-					}
-					text = text[1:]
+				switch {
+				case strings.HasPrefix(text, "?"):
+					expr = nullableTypeExpression(expr)
+				case strings.HasPrefix(text, "!"):
+					expr = ast.NewResultTypeExpression(expr)
 				}
 			}
 			return annotateTypeExpression(expr, node)
