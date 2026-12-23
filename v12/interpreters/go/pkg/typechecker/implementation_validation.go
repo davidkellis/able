@@ -61,6 +61,12 @@ func (c *Checker) validateImplementations() []Diagnostic {
 			}
 			diags = append(diags, compareImplementationMethodSignature(label, spec, name, expected, actual)...)
 		}
+		if c.lacksIteration(spec, iface) {
+			diags = append(diags, Diagnostic{
+				Message: fmt.Sprintf("typechecker: %s must define 'each' or 'iterator'", label),
+				Node:    spec.Definition,
+			})
+		}
 	}
 	return diags
 }
@@ -649,6 +655,13 @@ func typesEquivalentForSignature(a, b Type) bool {
 	if isUnknownType(a) || isUnknownType(b) {
 		return true
 	}
+	// `Array String` is an ArrayType from a literal and an application of the
+	// Array declaration from an annotation.
+	if left, ok := arrayElementType(a); ok {
+		if right, ok := arrayElementType(b); ok {
+			return left == nil || right == nil || typesEquivalentForSignature(left, right)
+		}
+	}
 
 	switch av := a.(type) {
 	case TypeParameterType:
@@ -689,10 +702,6 @@ func typesEquivalentForSignature(a, b Type) bool {
 			return typesEquivalentForSignature(av.Base, bv)
 		}
 		return false
-	case ArrayType:
-		if bv, ok := b.(ArrayType); ok {
-			return typesEquivalentForSignature(av.Element, bv.Element)
-		}
 	case NullableType:
 		if bv, ok := b.(NullableType); ok {
 			return typesEquivalentForSignature(av.Inner, bv.Inner)

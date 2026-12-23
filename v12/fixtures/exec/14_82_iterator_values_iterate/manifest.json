@@ -1,0 +1,20 @@
+{
+  "description": "A concrete iterator has the methods that implementations for the Iterator interface provide, including runtime-defined iterators; its own methods win",
+  "expect": {
+    "stdout": [
+      "2",
+      "1",
+      "6",
+      "16",
+      "true",
+      "aba",
+      "-1",
+      "ints",
+      "10",
+      "1",
+      "2",
+      "10"
+    ],
+    "exit": 0
+  }
+}

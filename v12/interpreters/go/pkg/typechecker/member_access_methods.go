@@ -285,7 +285,9 @@ func (c *Checker) buildImplementationMethodCandidate(spec ImplementationSpec, ob
 	if len(substitutedObligations) > 0 {
 		method.Obligations = append(method.Obligations, substitutedObligations...)
 	}
-	if shouldBindSelfParam(method, object) {
+	// An impl for an interface (`impl Iterable T for Iterator T`) writes that
+	// interface as its self type; the receiver is any type implementing it.
+	if shouldBindSelfParam(method, object) || shouldBindSelfParam(method, substituteType(spec.Target, substitution)) {
 		method = bindMethodType(method)
 	}
 	return implementationMethodBuild{
@@ -542,6 +544,14 @@ func (c *Checker) lookupTypeParamMethod(paramName, methodName string) (FunctionT
 	for _, constraint := range constraints {
 		if fnType, ok := c.methodFromConstraint(paramName, constraint, methodName); ok {
 			return fnType, true
+		}
+	}
+	// `impl Iterable T for Iterator T` serves every `I: Iterator T`.
+	for _, constraint := range constraints {
+		if _, _, ok := interfaceFromType(constraint); ok {
+			if fnType, _, ok, _ := c.lookupMethodInImplementations(constraint, methodName, true); ok {
+				return fnType, true
+			}
 		}
 	}
 	return FunctionType{}, false

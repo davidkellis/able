@@ -74,7 +74,7 @@ func (g *gen) inferMemberReceiver(mem *ast.MemberAccessExpression, call *ast.Fun
 		if receiverReuse == "verify" {
 			typ, err := g.inferMemberReceiverOnce(mem, call)
 			if err == nil {
-				typ, err = g.evaluatedFutureReceiver(typ, mem, call)
+				typ, err = g.projectedReceiver(typ, mem, call)
 			}
 			if receiverAnswer(typ, err) != receiverAnswer(frame.typ, nil) {
 				panic(fmt.Sprintf("ablegraal: reused receiver type differs: %s vs %s", receiverAnswer(frame.typ, nil), receiverAnswer(typ, err)))
@@ -84,7 +84,7 @@ func (g *gen) inferMemberReceiver(mem *ast.MemberAccessExpression, call *ast.Fun
 	}
 	typ, err := g.inferMemberReceiverOnce(mem, call)
 	if err == nil {
-		typ, err = g.evaluatedFutureReceiver(typ, mem, call)
+		typ, err = g.projectedReceiver(typ, mem, call)
 	}
 	if frame != nil && err == nil {
 		// A failure is not kept: it can be transient (a type the first

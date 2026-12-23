@@ -139,3 +139,23 @@ func callableContext(expected Type) (FunctionType, bool) {
 	}
 	return FunctionType{}, false
 }
+
+// lacksIteration reports an impl of Iterable, or of an interface extending
+// it, that leaves both `each` and `iterator` to their defaults. Each default
+// is written in terms of the other, so one of them must be supplied.
+func (c *Checker) lacksIteration(spec ImplementationSpec, iface InterfaceType) bool {
+	own := iface.InterfaceName == "Iterable"
+	if !own && !interfaceDeclInheritsFrom(iface, "Iterable", map[string]bool{}) {
+		return false
+	}
+	for _, name := range []string{"each", "iterator"} {
+		if _, defined := spec.Methods[name]; defined || !own && iface.DefaultMethods[name] && iface.ownMethods[name] {
+			return false
+		}
+	}
+	if own {
+		return true
+	}
+	written, _ := c.collectImplementationMatches(spec.Target, InterfaceType{InterfaceName: "Iterable"}, nil)
+	return len(written) == 0
+}
