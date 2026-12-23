@@ -1,0 +1,6 @@
+{
+  "description": "Implementations imported directly are chosen over equally specific ones reached through other packages",
+  "expect": {
+    "stdout": ["first", "first", "first", "first", "second", "5"]
+  }
+}

@@ -231,6 +231,9 @@ func (g *gen) callableMoreSpecific(a, b *callableCandidate) bool {
 		implementationMoreSpecific(a.bound.iface, b.bound.iface) {
 		return true // `impl Functor for Bx` over a default inherited by `impl Monad for Opt T`
 	}
+	if a.bound != nil && b.bound != nil && redeclaresMethod(a, b) {
+		return true
+	}
 	strict := false
 	for i := range a.patterns {
 		if !callableShapeContains(a.patterns[i], b.patterns[i], g.structs) {
@@ -297,6 +300,22 @@ func (g *gen) selectCallable(candidates []*callableCandidate, name string) (*cal
 // interface's arguments follow from the implementing type, so `Functor` for
 // `Bx i32` and for `Opt (Bx i32)` are one interface; other generic interfaces
 // with different arguments are not.
+// redeclaresMethod reports a method that a derived interface declares again
+// (`Eq.eq` over `PartialEq.eq`): for a value with implementations of both,
+// the derived declaration is the method.
+func redeclaresMethod(derived, base *callableCandidate) bool {
+	a, b := derived.bound.iface, base.bound.iface
+	if a == nil || b == nil || a.className == b.className || !interfaceProvides(a, b.className) || len(derived.params) != len(base.params) {
+		return false
+	}
+	for i := range derived.params {
+		if !derived.params[i].same(base.params[i]) {
+			return false
+		}
+	}
+	return true
+}
+
 func sameMethodInterface(a, b *ifaceLayout) bool {
 	if a == nil || b == nil {
 		return false

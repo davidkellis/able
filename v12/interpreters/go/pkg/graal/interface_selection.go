@@ -1,6 +1,9 @@
 package graal
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 func selectTypeInterfaceImplementation(value valType, want *ifaceLayout, structs map[string]*structLayout) (*ifaceLayout, error) {
 	defer seekImplementation(value, want.className)()
@@ -110,16 +113,48 @@ func selectInterfaceImplementation(layouts []*structLayout, want *ifaceLayout, v
 		}
 		if mostSpecific {
 			if selected != nil {
+				if imported := onlyImportedImplementation(candidates); imported != nil {
+					return imported, nil
+				}
 				return nil, ambiguousImplementations(want.name, candidates)
 			}
 			selected = candidate
 		}
 	}
 	if selected == nil {
+		if imported := onlyImportedImplementation(candidates); imported != nil {
+			return imported, nil
+		}
 		if len(candidates) > 0 {
 			return nil, ambiguousImplementations(want.name, candidates)
 		}
 		return nil, fmt.Errorf("missing implementation of %s", want.name)
 	}
 	return selected, nil
+}
+
+// onlyImportedImplementation settles a tie by scope (§13.5): of equally
+// specific implementations, the one declared in this package or in a package
+// it imports itself. The others arrive only through its imports' imports.
+func onlyImportedImplementation(candidates []*ifaceLayout) *ifaceLayout {
+	if activeGlobals == nil || activeGlobals.home == nil {
+		return nil
+	}
+	home := activeGlobals.home
+	var selected *ifaceLayout
+	for _, candidate := range candidates {
+		impl := candidate.implementation
+		if impl == nil || impl.site == nil || impl.site.home == nil {
+			return nil
+		}
+		site := impl.site.home
+		if site != home && site.full != kernelPackage && !slices.ContainsFunc(home.imports, func(scope *pkgScope) bool { return scope != nil && scope.full == site.full }) {
+			continue
+		}
+		if selected != nil {
+			return nil
+		}
+		selected = candidate
+	}
+	return selected
 }

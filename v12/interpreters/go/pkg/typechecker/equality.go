@@ -164,3 +164,12 @@ func (c *Checker) unionHasStructuralEquality(subject Type, iface InterfaceType, 
 	_, missing := c.typeWithoutEquality(subject, subject, 0)
 	return !missing
 }
+
+// structuralEqualityMethod is `eq`/`ne` on a union that implements PartialEq
+// through its members and so has no implementation to find it in.
+func (c *Checker) structuralEqualityMethod(object Type, name string) (FunctionType, bool) {
+	if name != "eq" && name != "ne" || !c.unionHasStructuralEquality(object, InterfaceType{InterfaceName: "PartialEq"}, nil) {
+		return FunctionType{}, false
+	}
+	return FunctionType{Params: []Type{object}, Return: PrimitiveType{Kind: PrimitiveBool}}, true
+}

@@ -1,0 +1,5 @@
+package first
+
+import by_import.shapes.{Shape, Named}
+
+impl Named for Shape { fn nm(self: Self) -> String { "first" } }

@@ -1,0 +1,9 @@
+{
+  "description": "Ambiguous imports and methods whose package is not imported",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/13_10_implementations_by_import_diag/main.able:12:9 typechecker: ambiguous implementations of Named for Shape: impl Named for Shape (by_import.first:5), impl Named for Shape (by_import.second:5); name an implementation, select one with `using`, or hide an import",
+      "typechecker: v12/fixtures/exec/13_10_implementations_by_import_diag/main.able:13:9 typechecker: method 'get' of HashMap String i32 is not in scope; add `import able.collections.hash_map`"
+    ]
+  }
+}

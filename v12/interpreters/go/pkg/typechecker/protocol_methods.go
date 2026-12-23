@@ -85,14 +85,40 @@ func acceptingMethods(candidates []implementationMethodCandidate, args []Type, a
 	return accepting
 }
 
+// undominatedMethodCandidates drops each candidate another one beats
+// (§10.2.5). Specificity ranks implementations of one method: methods of two
+// interfaces that take different parameters (`Eq.eq` for P beside
+// `PartialEq Q`'s `eq`) are both candidates of the call.
+func undominatedMethodCandidates(candidates []implementationMethodCandidate) []implementationMethodCandidate {
+	var kept []implementationMethodCandidate
+	for i, candidate := range candidates {
+		dominated := false
+		for j, other := range candidates {
+			if i == j || other.match.spec.InterfaceName != candidate.match.spec.InterfaceName && distinctParameters(other.method.Params, candidate.method.Params) {
+				continue
+			}
+			if compareImplementationMatches(other.match, candidate.match) > 0 {
+				dominated = true
+				break
+			}
+		}
+		if !dominated {
+			kept = append(kept, candidate)
+		}
+	}
+	if len(kept) == 0 {
+		return candidates
+	}
+	return kept
+}
+
 // overloadedByInterfaceArguments reports whether the tied candidates of a
-// method call come from one interface applied to different arguments
-// (`Shl i32 i32`, `Shl u8 i32`, ...) and take different parameters. The
-// call's arguments then select the method (spec 9.4, 14.1.4).
+// method call (`Shl i32 i32`, `Shl u8 i32`, ...) take different parameters.
+// The call's arguments then select the method (spec 9.4, 14.1.4).
 func overloadedByInterfaceArguments(candidates []implementationMethodCandidate) bool {
 	for i, left := range candidates {
 		for _, right := range candidates[i+1:] {
-			if left.match.spec.InterfaceName != right.match.spec.InterfaceName || !distinctParameters(left.method.Params, right.method.Params) {
+			if !distinctParameters(left.method.Params, right.method.Params) {
 				return false
 			}
 		}

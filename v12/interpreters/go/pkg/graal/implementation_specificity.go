@@ -2,6 +2,7 @@ package graal
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -128,7 +129,11 @@ func mostSpecificImplementationMethods(methods []boundMethod) ([]boundMethod, er
 			result = append(result, method)
 		}
 	}
+	excluded := map[*ifaceLayout]bool{}
 	for _, method := range result {
+		if excluded[method.iface] {
+			continue
+		}
 		var candidates []*ifaceLayout
 		seen := map[*ifaceLayout]bool{}
 		for _, other := range result {
@@ -138,10 +143,16 @@ func mostSpecificImplementationMethods(methods []boundMethod) ([]boundMethod, er
 			}
 		}
 		if len(candidates) > 1 {
-			return nil, ambiguousImplementations(method.iface.name, candidates)
+			imported := onlyImportedImplementation(candidates)
+			if imported == nil {
+				return nil, ambiguousImplementations(method.iface.name, candidates)
+			}
+			for _, candidate := range candidates {
+				excluded[candidate] = candidate != imported
+			}
 		}
 	}
-	return result, nil
+	return slices.DeleteFunc(result, func(method boundMethod) bool { return excluded[method.iface] }), nil
 }
 
 func ambiguousImplementations(name string, candidates []*ifaceLayout) error {

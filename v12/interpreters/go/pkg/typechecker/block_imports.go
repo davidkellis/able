@@ -13,6 +13,7 @@ type blockImportFrame struct {
 	methods map[*ast.MethodsDefinition]struct{}
 	// designations in effect when the block began; restored when it ends.
 	designations *designationSet
+	packages     []string
 	// names the block's imports bound; types among them resolve in annotations.
 	names []*Environment
 }
@@ -75,6 +76,7 @@ func (c *Checker) checkBlockImport(env *Environment, imp *ast.ImportStatement) [
 	}
 	frame := &c.blockImports[len(c.blockImports)-1]
 	frame.names = append(frame.names, bound)
+	frame.packages = append(frame.packages, joinImportPath(imp.PackagePath))
 	existingImpls := make(map[*ast.ImplementationDefinition]struct{}, len(c.implementations))
 	for _, impl := range c.implementations {
 		existingImpls[impl.Definition] = struct{}{}

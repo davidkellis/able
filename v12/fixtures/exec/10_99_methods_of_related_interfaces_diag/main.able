@@ -1,0 +1,25 @@
+package main
+
+## The same signature from two unrelated interfaces is ambiguous (spec 9.4);
+## a union with a member lacking equality has no `eq` (spec 14.1.5); an
+## argument an alias fixes is checked (spec 4.7.2).
+
+interface I1 for T { fn go(self: Self, x: i32) -> String }
+interface I2 for T { fn go(self: Self, x: i32) -> String }
+struct A {}
+impl I1 for A { fn go(self: Self, x: i32) -> String { "1" } }
+impl I2 for A { fn go(self: Self, x: i32) -> String { "2" } }
+
+struct N { v: i32 }
+union U = String | N
+
+interface Conv A B for T { fn conv(self: Self, a: A) -> B }
+type FromInt B = Conv i32 B
+impl Conv bool String for A { fn conv(self: Self, a: bool) -> String { "b" } }
+
+fn main() {
+  print(A {}.go(1))
+  u: U := "x"
+  print(u.eq(u))
+  print(FromInt.conv(A {}, true))
+}

@@ -1,0 +1,24 @@
+package main
+
+## Of two equally specific implementations, the one a package imports itself
+## is in scope; the other only reaches it through an import's imports
+## (spec 9.4, 13.5). Importing a package brings its method sets.
+
+import by_import.shapes.{Shape, Named, make}
+import by_import.first
+import by_import.user
+import able.collections.hash_map
+
+fn nm_of<T: Named>(t: T) -> String { t.nm() }
+
+fn main() {
+  print(make().nm())
+  print(nm_of(make()))
+  n: Named := make()
+  print(n.nm())
+  print(Named.nm(make()))
+  print(user.show(make()))
+  t := user.table()
+  t.entries.set("a", 5)
+  print(t.entries.get("a") or { 0 })
+}

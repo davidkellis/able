@@ -1,0 +1,14 @@
+package main
+
+## Two directly imported implementations are ambiguous, and a method that no
+## imported package supplies is not in scope (spec 13.5).
+
+import by_import.shapes.{make}
+import by_import.first
+import by_import.second
+import by_import.user
+
+fn main() {
+  print(make().nm())
+  print(user.table().entries.get("a") or { 0 })
+}

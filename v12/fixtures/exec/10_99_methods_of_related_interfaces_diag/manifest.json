@@ -1,0 +1,11 @@
+{
+  "description": "Ambiguous, missing and mismatched interface method calls",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_99_methods_of_related_interfaces_diag/main.able:21:9 typechecker: ambiguous method 'go' for A: impl I1 for A (line 10), impl I2 for A (line 11); call it through its interface, as in `I1.go(value, ...)`",
+      "typechecker: v12/fixtures/exec/10_99_methods_of_related_interfaces_diag/main.able:23:9 typechecker: cannot access member 'eq' on type U",
+      "typechecker: v12/fixtures/exec/10_99_methods_of_related_interfaces_diag/main.able:24:28 typechecker: argument 2 has type bool, expected i32",
+      "typechecker: v12/fixtures/exec/10_99_methods_of_related_interfaces_diag/main.able:24:17 typechecker: Conv receiver constraint on Self is not satisfied: A does not implement Conv i32 B: impl Conv bool String for A: interface arguments do not match expected Conv i32 B"
+    ]
+  }
+}

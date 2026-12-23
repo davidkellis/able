@@ -28,6 +28,9 @@ func (c *Checker) lookupMethod(object Type, name string, allowMethodSets bool, a
 	if detail != "" {
 		return FunctionType{}, false, detail
 	}
+	if method, ok := c.structuralEqualityMethod(object, name); ok && implDetail == "" {
+		return method, true, ""
+	}
 	return FunctionType{}, false, implDetail
 }
 
@@ -417,25 +420,8 @@ func (c *Checker) lookupMethodInImplementations(object Type, name string, allow 
 		c.lastMethodSelection = methodSelectionForImplementation(cand.match.spec)
 		return cand.method, cand.score, true, ""
 	}
-	best := candidates[0]
-	contenders := []implementationMethodCandidate{best}
-	for _, candidate := range candidates[1:] {
-		cmp := compareImplementationMatches(candidate.match, best.match)
-		if cmp > 0 {
-			best = candidate
-			contenders = []implementationMethodCandidate{candidate}
-			continue
-		}
-		if cmp == 0 {
-			reverse := compareImplementationMatches(best.match, candidate.match)
-			if reverse < 0 {
-				best = candidate
-				contenders = []implementationMethodCandidate{candidate}
-			} else if reverse == 0 {
-				contenders = append(contenders, candidate)
-			}
-		}
-	}
+	contenders := undominatedMethodCandidates(candidates)
+	best := contenders[0]
 	if len(contenders) == 1 {
 		c.lastMethodSelection = methodSelectionForImplementation(best.match.spec)
 		return best.method, best.score, true, ""
@@ -449,19 +435,7 @@ func (c *Checker) lookupMethodInImplementations(object Type, name string, allow 
 		}
 		return FunctionType{Return: UnknownType{}}, best.score, true, ""
 	}
-	iface := InterfaceType{InterfaceName: contenders[0].match.spec.InterfaceName}
-	if res := c.interfaceFromName(iface.InterfaceName); res.err == "" && res.iface.InterfaceName != "" {
-		iface = res.iface
-	}
-	matches := make([]implementationMatch, len(contenders))
-	for i, cand := range contenders {
-		match := cand.match
-		match.substitution = nil
-		match.actualArgs = nil
-		matches[i] = match
-	}
-	detail := formatAmbiguousImplementationDetail(iface, object, matches)
-	return FunctionType{}, -1, false, detail
+	return c.selectImportedMethod(contenders, object, name)
 }
 
 func (c *Checker) lookupImplementationNamespaceMethod(ns ImplementationNamespaceType, name string) (FunctionType, string, bool) {

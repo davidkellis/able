@@ -1,0 +1,5 @@
+package shapes
+
+struct Shape {}
+interface Named for T { fn nm(self: Self) -> String }
+fn make() -> Shape { Shape {} }

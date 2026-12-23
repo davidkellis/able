@@ -1,0 +1,153 @@
+package main
+
+## Methods of one name from several interfaces (spec 9.4, 10.2.2, 14.1.5):
+## a method a derived interface declares again is the derived one, one it only
+## inherits is a single method, and different parameters choose by argument.
+## A union whose members implement Eq has `eq` and `ne` itself.
+
+struct P { v: i32 }
+struct Q { v: i32 }
+derive Eq for P
+impl PartialEq Q for P { fn eq(self: Self, o: Q) -> bool { self.v == o.v } }
+
+struct R { v: i32 }
+impl PartialEq R for R {
+  fn eq(self: Self, o: R) -> bool {
+    print("partial")
+    self.v == o.v
+  }
+}
+impl Eq for R {
+  fn eq(self: Self, o: Self) -> bool {
+    print("eq")
+    self.v == o.v
+  }
+}
+
+interface Base for T {
+  fn nm(self: Self) -> String { "base" }
+  fn two(self: Self) -> String { self.nm() + "2" }
+}
+interface Derived for T : Base { fn nm(self: Self) -> String { "derived" } }
+struct A {}
+impl Base for A { fn nm(self: Self) -> String { "a base" } }
+impl Derived for A {}
+struct B {}
+impl Derived for B { fn nm(self: Self) -> String { "b" } }
+
+interface TakesInt for T { fn go(self: Self, x: i32) -> String }
+interface TakesText for T { fn go(self: Self, x: String) -> String }
+impl TakesInt for A { fn go(self: Self, x: i32) -> String { `int ${x}` } }
+impl TakesText for A { fn go(self: Self, x: String) -> String { `text ${x}` } }
+
+union U = P | String
+fn same_as<T: Eq>(a: T, b: T) -> bool { a.eq(b) }
+
+fn compiled() {
+  p := P { v: 1 }
+  print(p.eq(P { v: 1 }))
+  print(p.eq(Q { v: 2 }))
+  print(p == Q { v: 1 })
+
+  r := R { v: 1 }
+  print(r.eq(R { v: 1 }))
+  print(PartialEq.eq(r, R { v: 2 }))
+  print(Eq.eq(r, R { v: 1 }))
+
+  a := A {}
+  print(a.nm())
+  print(Base.nm(a))
+  print(a.two())
+  print(Base.nm(B {}))
+  print(B {}.two())
+  print(a.go(1))
+  print(a.go("x"))
+
+  u: U := P { v: 1 }
+  w: U := "x"
+  print(u.eq(u))
+  print(u.eq(w))
+  print(u.ne(w))
+  print(same_as(u, w))
+  n: ?i32 := 3
+  print(n.eq(3))
+  print(n.eq(nil))
+}
+
+fn main() {
+  compiled()
+  ## The same program as runtime-defined code.
+  p := dyn.def_package("rules.rt") or { e => raise e }
+  p.def("
+struct P { v: i32 }
+struct Q { v: i32 }
+derive Eq for P
+impl PartialEq Q for P { fn eq(self: Self, o: Q) -> bool { self.v == o.v } }
+
+struct R { v: i32 }
+impl PartialEq R for R {
+  fn eq(self: Self, o: R) -> bool {
+    print(\"partial\")
+    self.v == o.v
+  }
+}
+impl Eq for R {
+  fn eq(self: Self, o: Self) -> bool {
+    print(\"eq\")
+    self.v == o.v
+  }
+}
+
+interface Base for T {
+  fn nm(self: Self) -> String { \"base\" }
+  fn two(self: Self) -> String { self.nm() + \"2\" }
+}
+interface Derived for T : Base { fn nm(self: Self) -> String { \"derived\" } }
+struct A {}
+impl Base for A { fn nm(self: Self) -> String { \"a base\" } }
+impl Derived for A {}
+struct B {}
+impl Derived for B { fn nm(self: Self) -> String { \"b\" } }
+
+interface TakesInt for T { fn go(self: Self, x: i32) -> String }
+interface TakesText for T { fn go(self: Self, x: String) -> String }
+impl TakesInt for A { fn go(self: Self, x: i32) -> String { `int ${x}` } }
+impl TakesText for A { fn go(self: Self, x: String) -> String { `text ${x}` } }
+
+union U = P | String
+fn same_as<T: Eq>(a: T, b: T) -> bool { a.eq(b) }
+
+fn run() {
+  p := P { v: 1 }
+  print(p.eq(P { v: 1 }))
+  print(p.eq(Q { v: 2 }))
+  print(p == Q { v: 1 })
+
+  r := R { v: 1 }
+  print(r.eq(R { v: 1 }))
+  print(PartialEq.eq(r, R { v: 2 }))
+  print(Eq.eq(r, R { v: 1 }))
+
+  a := A {}
+  print(a.nm())
+  print(Base.nm(a))
+  print(a.two())
+  print(Base.nm(B {}))
+  print(B {}.two())
+  print(a.go(1))
+  print(a.go(\"x\"))
+
+  u: U := P { v: 1 }
+  w: U := \"x\"
+  print(u.eq(u))
+  print(u.eq(w))
+  print(u.ne(w))
+  print(same_as(u, w))
+  n: ?i32 := 3
+  print(n.eq(3))
+  print(n.eq(nil))
+}
+") or { e => raise e }
+  dynimport rules.rt.{run}
+  run()
+}

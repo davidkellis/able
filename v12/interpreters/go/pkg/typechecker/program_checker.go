@@ -65,6 +65,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		checker.importBinder = pc.blockImportBinder(mod.Package, localTypes)
 		checker.SetNodeOrigins(mod.NodeOrigins)
 		checker.packageName = mod.Package
+		checker.importedPackages = importedPackageNames(mod.AST.Imports)
 		checker.genericLiterals = genericLiterals
 		checker.entryModule = mod == program.Entry && definesEntryMain(mod.AST)
 

@@ -1,0 +1,13 @@
+package user
+
+import by_import.shapes.{Shape, Named, make}
+import by_import.second
+import able.collections.hash_map.{HashMap}
+
+fn show(s: Shape) -> String { s.nm() }
+struct Table { entries: HashMap String i32 }
+fn table() -> Table {
+  m: HashMap String i32 := HashMap.new()
+  m.set("a", 3)
+  Table { entries: m }
+}
