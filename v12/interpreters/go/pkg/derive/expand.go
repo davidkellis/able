@@ -17,17 +17,19 @@ func Expand(module *ast.Module, outer Lookup, origins map[ast.Node]string) error
 	if outer != nil {
 		kernel = func(name string) (ast.Statement, Lookup) { return outer("able.kernel." + name) }
 	}
-	return expand(module, outer, kernel, origins, nil)
+	return expand(module, outer, kernel, origins, nil, map[string]bool{})
 }
 
-func expand(module *ast.Module, outer, kernel Lookup, origins map[ast.Node]string, importedConstructor func(*ast.StructDefinition) string) error {
-	if module == nil || !hasDerives(module) {
+func expand(module *ast.Module, outer, kernel Lookup, origins map[ast.Node]string, importedConstructor func(*ast.StructDefinition) string, kernelNames map[string]bool) error {
+	if module == nil {
+		return nil
+	}
+	if len(kernelNames) == 0 && !hasDerives(module) {
 		return nil
 	}
 	lookup := moduleScope(module, outer)
 	body := make([]ast.Statement, 0, len(module.Body))
 	defaultHelperAdded := false
-	kernelNames := make(map[string]bool)
 	for _, statement := range module.Body {
 		impl, ok := statement.(*ast.ImplementationDefinition)
 		if !ok || !impl.Derived || len(impl.Definitions) != 0 {
@@ -43,7 +45,8 @@ func expand(module *ast.Module, outer, kernel Lookup, origins map[ast.Node]strin
 		if err != nil {
 			path := origins[impl]
 			if path != "" {
-				return fmt.Errorf("%s:%d: %w", path, impl.Span().Start.Line, err)
+				start := impl.Span().Start
+				return fmt.Errorf("typechecker: %s:%d:%d: %w", path, start.Line, start.Column, err)
 			}
 			return err
 		}
@@ -101,6 +104,8 @@ func IsGeneratedDeclaration(node ast.Node) bool {
 	switch declaration := node.(type) {
 	case *ast.FunctionDefinition:
 		return declaration.ID != nil && declaration.ID.Name == defaultHelperName
+	case *ast.ImplementationDefinition:
+		return declaration.InterfaceName != nil && strings.HasPrefix(declaration.InterfaceName.Name, "$derive")
 	case *ast.ImportStatement:
 		return len(declaration.Selectors) > 0 && declaration.Selectors[0].Alias != nil &&
 			strings.HasPrefix(declaration.Selectors[0].Alias.Name, "$derive")
