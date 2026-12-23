@@ -11,6 +11,9 @@ import (
 
 const kernelPackageName = "able.kernel"
 
+// stringPackageName declares the primitive String type's methods.
+const stringPackageName = "able.text.string"
+
 // Method-set visibility (§9.4): a method set is visible at a call site when it
 // is declared in the package that defines the receiver's nominal type, in the
 // current package, or in a package imported at the call site. Free functions
