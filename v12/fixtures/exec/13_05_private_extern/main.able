@@ -1,0 +1,9 @@
+## `private` may prefix an extern function (spec 13.5, 16.1.2): each package
+## has its own, also with an Able fallback.
+import exec_13_05_private_extern.lib.host.{answer, seven, shown}
+private extern java fn hidden() -> i32 { return 3; }
+fn main() -> void {
+  print(answer())
+  print(seven())
+  print(shown(hidden()))
+}

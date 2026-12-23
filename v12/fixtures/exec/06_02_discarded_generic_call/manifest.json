@@ -1,0 +1,22 @@
+{
+  "description": "a block's result type says nothing about its earlier statements",
+  "expect": {
+    "stdout": [
+      "1",
+      "returned",
+      "1",
+      "z",
+      "1",
+      "2",
+      "inner",
+      "outer",
+      "3",
+      "m",
+      "4",
+      "9",
+      "5",
+      "r"
+    ],
+    "exit": 0
+  }
+}

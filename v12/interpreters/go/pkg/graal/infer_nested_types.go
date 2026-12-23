@@ -30,10 +30,11 @@ func bindNestedType(expr ast.TypeExpression, got valType, bound map[string]valTy
 		}
 		// Error is the fixed failure alternative; a success value supplies
 		// evidence for the inner parameters without an explicit Result tag.
-		if implementsErrorType(got, structs) {
+		success, found := unionSuccess(got, structs)
+		if !found {
 			return true, nil
 		}
-		return true, bind(t.InnerType, got)
+		return true, bind(t.InnerType, success)
 	case *ast.NullableTypeExpression:
 		// Nil is the fixed failure alternative and supplies no evidence for
 		// the inner parameters. The completed signature still validates them.
@@ -120,4 +121,29 @@ func bindNestedType(expr ast.TypeExpression, got valType, bound map[string]valTy
 		return true, nil
 	}
 	return false, nil
+}
+
+// unionSuccess is what a value says about T where `!T` is expected: a union
+// without its Error members (`BadText | i32` is an i32), or nothing when every
+// value is an Error.
+func unionSuccess(got valType, structs map[string]*structLayout) (valType, bool) {
+	if got.kind != kindUnion {
+		return got, !implementsErrorType(got, structs)
+	}
+	variants := unionValueLayout(got).variants
+	var successes []valType
+	for _, variant := range variants {
+		if !implementsErrorType(variant, structs) {
+			successes = append(successes, variant)
+		}
+	}
+	switch len(successes) {
+	case 0:
+		return valType{}, false
+	case 1:
+		return successes[0], true
+	case len(variants):
+		return got, true
+	}
+	return internInlineUnion(successes), true
 }

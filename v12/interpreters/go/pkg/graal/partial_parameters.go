@@ -57,11 +57,8 @@ func (g *gen) partialFunctionParameters(fn *fnSig, args []ast.Expression, explic
 			bound[name] = typeArgs[i]
 		}
 	}
-	defer enterFunctionTypes(fn)()
-	structs, ifaces := g.structs, g.ifaces
-	if fn.home != nil {
-		structs, ifaces = fn.home.structs, fn.home.ifaces
-	}
+	structs, ifaces, leave := enterParameterTypes(fn, g.structs, g.ifaces)
+	defer leave()
 	return g.partialParameters(fn.fn, 0, valType{}, bound, fn.typeParams, actual, structs, ifaces)
 }
 

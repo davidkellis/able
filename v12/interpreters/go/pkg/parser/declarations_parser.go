@@ -699,7 +699,7 @@ func (ctx *parseContext) parseExternFunction(node *sitter.Node) (ast.Statement, 
 		signature.GenericParams,
 		signature.WhereClause,
 		false,
-		false,
+		hasLeadingPrivate(node),
 	)
 
 	stmt := ast.NewExternFunctionBody(target, fn, body)

@@ -1,0 +1,8 @@
+{
+  "description": "a private extern function cannot be imported",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/13_05_private_extern_import_diag/main.able:1:64 typechecker: package 'exec_13_05_private_extern_import_diag.lib.host' has no symbol 'hidden'"
+    ]
+  }
+}

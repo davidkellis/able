@@ -611,8 +611,10 @@ func bindOneMethod(tmpl ifaceMethod, explicit []ast.TypeExpression, argTypes []v
 	err := func() error {
 		// Explicit arguments use the caller's names. Signature patterns belong
 		// to the interface declaration; restore the caller for proof selection.
+		caller := activeGlobals
 		structs, ifaces, leave := enterInterfaceTypes(tmpl.owner, structs, ifaces)
 		defer leave()
+		activeGlobals = caller
 		for i, param := range sigParams {
 			if err := bindTypeExpr(paramTypeExpr(param), argTypes[i], bound, isParam, structs, ifaces, merged); err != nil {
 				return err

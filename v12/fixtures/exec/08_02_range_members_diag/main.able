@@ -1,0 +1,12 @@
+## A range is an Iterable; the eager adapters belong to collections, so `map`
+## needs `lazy()` (spec 8.2.5, 14.1.2). Unknown members are errors.
+import able.core.iteration
+import able.collections.array
+
+fn main() -> void {
+  print((0...3).lazy().map({ n => n + 1 }).to_array())
+  print((0...3).map({ n => n + 1 }))
+  r := 0_i64..2_i64
+  print(r.start)
+  print(r.bogus)
+}

@@ -390,6 +390,7 @@ module.exports = {
   ),
 
   extern_function: $ => seq(
+    optional("private"),
     "extern",
     field("target", $.host_language),
     field("signature", $.function_signature),

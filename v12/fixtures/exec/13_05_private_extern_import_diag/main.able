@@ -1,0 +1,2 @@
+import exec_13_05_private_extern_import_diag.lib.host.{answer, hidden}
+fn main() -> void { print(hidden()) }

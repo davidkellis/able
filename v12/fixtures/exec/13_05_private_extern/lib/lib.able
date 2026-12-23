@@ -1,0 +1,7 @@
+package host
+private extern java fn hidden() -> i32 { return 41; }
+extern java fn shown(n: i32) -> i32 { return n + 1; }
+fn answer() -> i32 { shown(hidden()) }
+private extern go fn other() -> i32 { return 1 }
+private fn other() -> i32 { 7 }
+fn seven() -> i32 { other() }

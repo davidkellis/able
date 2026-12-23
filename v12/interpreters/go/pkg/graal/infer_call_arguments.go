@@ -158,13 +158,8 @@ func (g *gen) withoutValueContext() func() {
 }
 
 func (g *gen) bindCallArgumentPattern(tmpl *fnSig, index int, typ valType, bound map[string]valType, params map[string]bool) error {
-	previous := currentTypes()
-	defer previous.activate()
-	structs, ifaces := g.structs, g.ifaces
-	if tmpl.home != nil {
-		tmpl.home.types.activate()
-		structs, ifaces = tmpl.home.structs, tmpl.home.ifaces
-	}
+	structs, ifaces, leave := enterParameterTypes(tmpl, g.structs, g.ifaces)
+	defer leave()
 	return bindTypeExpr(paramTypeExpr(tmpl.fn.Params[index]), typ, bound, params, structs, ifaces, nil)
 }
 

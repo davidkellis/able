@@ -47,6 +47,20 @@ func enterFunctionTypes(fn *fnSig) func() {
 	}
 }
 
+// enterParameterTypes enters the scope that spells fn's parameter types. The
+// implementations stay those visible at the call: an argument converts to an
+// interface parameter in the caller (§10.3.4, §13.5), whose own impls the
+// declaring package does not see.
+func enterParameterTypes(fn *fnSig, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) (map[string]*structLayout, map[string]*ifaceLayout, func()) {
+	if fn.home == nil {
+		return structs, ifaces, func() {}
+	}
+	previous := currentTypes()
+	fn.home.types.activate()
+	activeGlobals = previous.globals
+	return fn.home.structs, fn.home.ifaces, previous.activate
+}
+
 // bodyEvidence holds the implementations the function being compiled received
 // for its where clauses from the implementing package's scope.
 var bodyEvidence []*ifaceLayout

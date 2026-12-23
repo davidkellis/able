@@ -637,7 +637,7 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 					return typ, nil
 				}
 			}
-			return valType{}, g.fail(n, "this method call is not lowered yet")
+			return valType{}, g.failCall(n, n.Arguments, "this method call is not lowered yet")
 		}
 		id, ok := n.Callee.(*ast.Identifier)
 		if !ok {

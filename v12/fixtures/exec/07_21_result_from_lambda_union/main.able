@@ -1,0 +1,38 @@
+## A union with Error members infers T of `!T` from its other members (spec
+## 7.1.4, 11.2.1): directly, through lambdas, two parameters and nested calls.
+struct Box { n: i32 }
+struct Bad { text: String }
+struct Worse {}
+impl Error for Bad { fn message(self: Self) -> String { self.text } fn cause(self: Self) -> ?Error { nil } }
+impl Error for Worse { fn message(self: Self) -> String { "worse" } fn cause(self: Self) -> ?Error { nil } }
+union Read = Bad | Box
+fn read(text: String) -> Bad | Box { if text == "" { Bad { text: "bad" } } else { Box { n: 5 } } }
+fn named(text: String) -> Read { if text == "" { Bad { text: "bad" } } else { Box { n: 5 } } }
+fn many(text: String) -> Bad | Worse | Box { Box { n: 5 } }
+fn opt(text: String) -> Bad | ?Box { if text == "" { nil } else { Box { n: 5 } } }
+fn first<T>(text: String, parse: String -> !T) -> !T { parse(text) }
+fn both<A, B>(a: i32 -> !A, b: A -> !B) -> !B { b(a(1)!) }
+fn wrap<T>(v: !T) -> !T { v }
+struct P { s: String }
+methods P {
+  fn parse<T>(self: Self, f: String -> !T) -> !T { f(self.s) }
+  fn two<A, B>(self: Self, f: String -> !A, g: A -> !B) -> !B { g(f(self.s)!) }
+}
+fn main() -> void {
+  print(first("x", { s => read(s) })!!.n)
+  print(first("x", { s => named(s) })!!.n)
+  print(first("x", { s => many(s) })!!.n)
+  first("", { s => read(s) }) match { case e: Error => print(e.message()), case b: Box => print(b.n) }
+  print(wrap(read("x"))!!.n)
+  p := P { s: "x" }
+  print(p.parse({ s => read(s) })!!.n)
+  print(p.two({ s => read(s) }, { b => if b.n == 5 { 7 } else { Bad { text: "no" } } })!! + 0)
+  print(both({ n => read("x") }, { b => named("y") })!!.n)
+  print(first("x", { s => first(s, { t => read(t) }) })!!.n)
+  first("x", { s =>
+    b := first(s, { t => read(t) })!
+    print(b.n)
+    b
+  })!!
+  print(first("", { s => opt(s) }) match { case nil => "nil", case _: Error => "err", case b: Box => "box" })
+}

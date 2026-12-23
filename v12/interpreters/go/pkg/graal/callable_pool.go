@@ -54,12 +54,13 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 				shape := functionShape(field.typ)
 				actuals := completeCallArguments(shape.params, args)
 				if len(explicit) != 0 || !g.callableArgumentsMatch(shape.params, actuals) {
-					return nil, true, g.fail(nil, "callable field %s has no matching signature", name)
+					return nil, true, g.failCall(nil, args, "callable field %s has no matching signature", name)
 				}
 				return &callableCandidate{field: &field, params: shape.params, ret: shape.ret, arguments: actuals}, true, nil
 			}
 		}
 	}
+	g.forgetArgumentCauses(args)
 	var candidates []*callableCandidate
 	var failure error
 	using := usingMethodSite(site)
@@ -99,7 +100,7 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 	}
 	if owner != "" {
 		if len(candidates) == 0 {
-			return nil, failure != nil, failure
+			return nil, failure != nil, g.candidateFailure(failure, args)
 		}
 		selected, err := g.selectCallable(candidates, name)
 		return selected, true, err
@@ -203,10 +204,22 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 		if opaqueMethodObligation(value, name) {
 			return nil, true, g.fail(nil, "method %s needs runtime dispatch for conflicting captured interface implementations", name)
 		}
-		return nil, failure != nil, failure
+		return nil, failure != nil, g.candidateFailure(failure, args)
 	}
 	selected, err := g.selectCallable(candidates, name)
 	return selected, true, err
+}
+
+// candidateFailure prefers an error inside an argument to the failure of a
+// candidate that the call does not fit, such as an overload of another arity.
+func (g *gen) candidateFailure(failure error, args []ast.Expression) error {
+	if failure == nil {
+		return nil
+	}
+	if cause := g.argumentCause(args); cause != nil {
+		return cause
+	}
+	return failure
 }
 
 // UFCS supplies a receiver argument. A zero-parameter free function cannot
@@ -242,6 +255,8 @@ func (g *gen) callableArgumentsMatch(params []valType, args []ast.Expression, al
 		g.pipes[expr] = plan
 	}
 	defer func() { g.partials, g.pipes, g.generators = savedPlans, savedPipes, savedGenerators }()
+	var cause error
+	var blamed ast.Expression
 	for i, arg := range args {
 		// Candidate exploration must not commit contextual lambda annotations.
 		if lambda, ok := arg.(*ast.LambdaExpression); ok {
@@ -254,7 +269,8 @@ func (g *gen) callableArgumentsMatch(params []valType, args []ast.Expression, al
 				}
 			}
 			if err := g.noteExpectedLambda(&copy, params[i]); err != nil {
-				return false
+				cause, blamed = err, arg
+				continue
 			}
 			arg = &copy
 		}
@@ -265,18 +281,30 @@ func (g *gen) callableArgumentsMatch(params []valType, args []ast.Expression, al
 		if err == nil && typ.kind == kindNever {
 			continue
 		}
-		if lambda, ok := arg.(*ast.LambdaExpression); ok && err == nil && !g.callableLambdaBodyMatches(lambda, typ) {
-			return false
+		if lambda, ok := arg.(*ast.LambdaExpression); ok && err == nil {
+			matches, bodyErr := g.lambdaBodyMatches(lambda, typ)
+			if bodyErr == nil && !matches {
+				return false
+			}
+			err = bodyErr
 		}
-		if err == nil && len(allowOpen) != 0 && allowOpen[0] && typ.kind == kindFieldValue {
+		if err != nil {
+			cause, blamed = err, arg
+			continue
+		}
+		if len(allowOpen) != 0 && allowOpen[0] && typ.kind == kindFieldValue {
 			continue // The chosen contract emits a checked semantic projection.
 		}
 		if typ.kind == kindFuture && params[i].kind != kindFuture {
 			typ = typ.futureResult()
 		}
-		if err != nil || !g.assignable(typ, params[i]) || !argumentDictionariesMatch(typ, params[i], g.structs) {
+		if !g.assignable(typ, params[i]) || !argumentDictionariesMatch(typ, params[i], g.structs) {
 			return false
 		}
+	}
+	if cause != nil {
+		g.noteArgumentCause(blamed, cause)
+		return false
 	}
 	return true
 }

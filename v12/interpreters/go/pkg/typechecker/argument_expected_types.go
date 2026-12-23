@@ -52,6 +52,33 @@ func (c *Checker) argumentExpectedType(callee Type, call *ast.FunctionCall, inde
 	}
 }
 
+// arityEligibleCallee drops the overloads that a call's argument and explicit
+// type argument counts rule out (§7.7 step 2). A single one left is called like
+// a function that is not overloaded, so its parameters type the arguments.
+func arityEligibleCallee(callee FunctionOverloadType, call *ast.FunctionCall) Type {
+	var eligible []FunctionType
+	for _, overload := range callee.Overloads {
+		if len(call.TypeArguments) > 0 && len(sourceCallTypeParameters(overload)) != len(call.TypeArguments) {
+			continue
+		}
+		if overloadArityAccepts(overload, len(call.Arguments)) {
+			eligible = append(eligible, overload)
+		}
+	}
+	switch len(eligible) {
+	case 0:
+		return callee // a partial application, or no match
+	case 1:
+		return eligible[0]
+	}
+	return FunctionOverloadType{Overloads: eligible}
+}
+
+func isLambda(arg ast.Expression) bool {
+	lambda, ok := arg.(*ast.LambdaExpression)
+	return ok && lambda != nil
+}
+
 func overloadArityAccepts(fn FunctionType, args int) bool {
 	params := len(fn.Params)
 	if params == args {
