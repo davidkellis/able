@@ -79,9 +79,19 @@ func storageNumeric(typ valType) bool {
 	return typ.kind == kindLong || typ.kind == kindWide || typ.kind == kindFloat || typ.kind == kindDouble
 }
 
+// narrowedLiteral reports a versioned literal binding (`k := 1; k += 2_u8`)
+// whose first compound assignment gives it a type its default does not widen
+// to. That type must hold from the declaration on; a wider one is the type of
+// the assignment's own version.
+func (g *gen) narrowedLiteral(name string, initial valType) bool {
+	plan := &sharedStorageInference{owner: g, types: map[string]valType{}, visiting: map[string]bool{}}
+	typ, ok := plan.literalOperandType(name)
+	return ok && !g.assignable(initial, typ)
+}
+
 func (g *gen) sharedLocalType(name string, initial valType) (valType, error) {
 	state := g.sharedLocals
-	if state == nil || state.annotations[name] != nil || g.localVersions.eligible[name] || len(state.writes[name]) == 0 {
+	if state == nil || state.annotations[name] != nil || g.localVersions.eligible[name] && !g.narrowedLiteral(name, initial) || len(state.writes[name]) == 0 {
 		return initial, nil
 	}
 	if initial.kind == kindFieldValue {

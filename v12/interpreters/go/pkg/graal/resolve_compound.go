@@ -47,6 +47,9 @@ func (r *bindingResolver) compound(expr *ast.AssignmentExpression, op string) as
 	old := temporary(read)
 	value := temporary(ast.NewBinaryExpression(op, old, rhs))
 	write := ast.NewAssignmentExpression(ast.AssignmentAssign, target, value)
+	if _, local := target.(*ast.Identifier); local && rhs != expr.Right && op != ".<<" && op != ".>>" {
+		compoundOperands[write] = statements[0].(*ast.AssignmentExpression)
+	}
 	ast.SetSpan(write, expr.Span())
 	// The final store converts the computed value and fails as a plain `=`
 	// would. Expose its result rather than the unconverted temporary (§5.3).

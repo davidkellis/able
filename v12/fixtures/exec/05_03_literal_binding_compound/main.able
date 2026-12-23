@@ -1,0 +1,67 @@
+## A binding declared from an unsuffixed literal takes the type of its first
+## compound assignment's value, wherever that is (spec 5.1.3, 6.1.1).
+import able.collections.array
+
+fn width(x: u8 | i32 | i64 | f64 | i128) -> String {
+  x match { case _: u8 => "u8", case _: i32 => "i32", case _: i64 => "i64", case _: f64 => "f64", case _ => "i128" }
+}
+
+fn main() -> void {
+  a := 1
+  a += 2_u8
+  small: u8 := a
+  print(`${small} ${width(a)}`)       ## 3 u8
+
+  ## The binding has that type inside and outside a closure.
+  b := 1
+  b += 2_u8
+  read := { => b }
+  print(`${read()} ${width(read())}`) ## 3 u8
+  c := 1
+  add := { => c += 2_u8 }
+  add()
+  print(`${c} ${width(c)}`)           ## 3 u8
+
+  ## The value's type may come from a loop, a clause or a lambda's parameter.
+  d := 0
+  for v in [1_u8, 2_u8] { d += v }
+  print(`${d} ${width(d)}`)           ## 3 u8
+  e := 0
+  [1_i64, 2_i64].each { v => e += v }
+  print(`${e} ${width(e)}`)           ## 3 i64
+  f := 0
+  [[1_u8], [2_u8]].each { xs => xs.each { v => f += v } }
+  print(`${f} ${width(f)}`)           ## 3 u8
+  g := 0
+  [5_i64].each { v => g = v }
+  print(`${g} ${width(g)}`)           ## 5 i64
+  maybe: ?u8 := 3
+  h := 1
+  maybe match { case v: u8 => { h += v }, case nil => {} }
+  print(`${h} ${width(h)}`)           ## 4 u8
+
+  ## An integer literal fits a float or i128; a float literal fits no integer.
+  i := 1
+  i += 2.5
+  print(`${i} ${width(i)}`)           ## 3.5 f64
+  j := 1
+  j *= 2_i128
+  print(`${j} ${width(j)}`)           ## 2 i128
+  k := 1.5
+  k += 2_i32
+  print(`${k} ${width(k)}`)           ## 3.5 f64
+
+  ## Untyped values and shift counts decide nothing.
+  l := 1
+  l += 2
+  print(`${l} ${width(l)}`)           ## 3 i32
+  m := 1
+  m .<<= 3_u8
+  print(`${m} ${width(m)}`)           ## 8 i32
+
+  ## The adopted type bounds later arithmetic.
+  n := 1
+  n += 2_u8
+  over := do { n += 253; "no error" } rescue { case e: Error => "overflow" }
+  print(over)                         ## overflow
+}

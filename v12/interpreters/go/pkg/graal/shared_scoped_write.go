@@ -36,11 +36,14 @@ func (g *gen) captureProbedWrite(expr *ast.AssignmentExpression) bool {
 // declaration and captures the value's type at the write (spec 5.1.3).
 func (p *sharedStorageInference) scopedWriteType(write sharedStorageWrite) (valType, bool) {
 	g := p.owner
-	decl := g.sharedLocals.declarations[write.name]
-	if decl == nil || g.fn == nil || g.fn.fn == nil || g.fn.fn.Body == nil {
+	if g.sharedLocals.declarations[write.name] == nil || g.fn == nil || g.fn.fn == nil || g.fn.fn.Body == nil {
 		return valType{}, false
 	}
-	stmt := enclosingWriteStatement(g.fn.fn.Body, write.assignment, decl)
+	return p.scopedWriteIn(g.fn.fn.Body, write)
+}
+
+func (p *sharedStorageInference) scopedWriteIn(body *ast.BlockExpression, write sharedStorageWrite) (valType, bool) {
+	stmt := enclosingWriteStatement(body, write.assignment, p.owner.sharedLocals.declarations[write.name])
 	if stmt == nil {
 		return valType{}, false
 	}
@@ -53,10 +56,46 @@ func (p *sharedStorageInference) scopedWriteType(write sharedStorageWrite) (valT
 	if err := probe.scanStmt(stmt); err != nil && !errors.Is(err, errWriteProbed) {
 		return valType{}, false
 	}
-	if !capture.done || capture.err != nil {
+	if !capture.done {
+		return p.lambdaWriteType(probe, stmt, write)
+	}
+	return capture.typ, capture.err == nil
+}
+
+// lambdaWriteType infers a write inside a lambda, whose body the probe leaves
+// to the lambda's own frame, from the parameter types the call around the
+// lambda gave it (`xs.each { v => total += v }`).
+func (p *sharedStorageInference) lambdaWriteType(probe *gen, stmt ast.Statement, write sharedStorageWrite) (valType, bool) {
+	var typed *ast.LambdaExpression
+	ast.Walk(stmt, func(node ast.Node) bool {
+		if lambda, ok := node.(*ast.LambdaExpression); ok && typed == nil && containsNode(lambda, write.assignment) {
+			typed = probe.contextualLambdas[lambda]
+			return false
+		}
+		return typed == nil
+	})
+	if typed == nil || typed.Body == nil {
 		return valType{}, false
 	}
-	return capture.typ, true
+	for _, param := range typed.Params {
+		id, ok := param.Name.(*ast.Identifier)
+		if !ok || param.ParamType == nil {
+			continue
+		}
+		typ, err := resolveTypeEnv(param.ParamType, probe.structs, probe.ifaces, probe.subst)
+		if err != nil {
+			return valType{}, false
+		}
+		p.types[id.Name] = valueType(typ)
+	}
+	if typ, err := p.expression(write.assignment.Right); err == nil {
+		return typ, true
+	}
+	body, ok := typed.Body.(*ast.BlockExpression)
+	if !ok {
+		body = ast.NewBlockExpression([]ast.Statement{typed.Body.(ast.Statement)})
+	}
+	return p.scopedWriteIn(body, write)
 }
 
 // enclosingWriteStatement descends from body through the blocks that hold
@@ -102,6 +141,30 @@ func containsNode(root, target ast.Node) bool {
 		return true
 	})
 	return found
+}
+
+// compoundOperands maps the final write of `name OP= value` to the declaration
+// of the temporary that holds value.
+var compoundOperands map[*ast.AssignmentExpression]*ast.AssignmentExpression
+
+// literalOperandType is the type an unsuffixed literal binding takes as an
+// operand of its first write `name OP= value`: like a literal in `1 OP value`
+// it adopts the value's type when it fits (spec 5.1.3, 6.1.1).
+func (p *sharedStorageInference) literalOperandType(name string) (valType, bool) {
+	state := p.owner.sharedLocals
+	writes := state.writes[name]
+	if dynamicCode || len(writes) == 0 || !p.owner.sharedLiteralDeclaration(name) {
+		return valType{}, false
+	}
+	operand := compoundOperands[writes[0].assignment]
+	if operand == nil {
+		return valType{}, false
+	}
+	typ, err := p.writeType(sharedStorageWrite{assignment: operand, name: name})
+	if err != nil || !storageNumeric(typ) || !pendingLiteralFits(state.declarations[name].Right, typ) {
+		return valType{}, false
+	}
+	return typ, true
 }
 
 // pendingLiteralStorage types a binding declared from an unsuffixed numeric

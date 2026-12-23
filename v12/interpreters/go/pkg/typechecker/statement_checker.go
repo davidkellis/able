@@ -163,6 +163,10 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 				}
 				if found {
 					pending := !declared && c.compoundLiteralPending(env, s, ident.Name, target, typ)
+					if operand, ok := c.pendingLiteralOperand(env, s, ident.Name, typ); ok && pending {
+						target = operand
+						env.Assign(ident.Name, operand)
+					}
 					compoundDiags, result := c.checkCompoundAssignment(s, target, typ, declared || !pending)
 					diags = append(diags, compoundDiags...)
 					c.infer.set(s, result)
