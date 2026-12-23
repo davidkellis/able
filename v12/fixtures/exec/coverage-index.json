@@ -907,5 +907,7 @@
   {"id": "exec/08_01_clause_jump_bodies", "status": "seeded", "spec_sections": ["8.1.2", "11.3.2"], "focus": "Match and rescue clause bodies that are jumps, raises or assignments without braces"},
   {"id": "exec/07_07_overload_ranking", "status": "seeded", "spec_sections": ["7.4.1", "7.7", "9.4", "6.1.1"], "focus": "Overload ranking: exact arity over an omitted nullable parameter, narrowest parameter types, and default literal types"},
   {"id": "exec/07_07_overload_incomparable_diag", "status": "seeded", "spec_sections": ["7.7"], "focus": "Overloads that are not narrower at every position are ambiguous"},
-  {"id": "exec/07_07_overloaded_values", "status": "seeded", "spec_sections": ["7.7"], "focus": "Overloaded functions and methods as values: the expected function type selects the declaration in every context"}
+  {"id": "exec/07_07_overloaded_values", "status": "seeded", "spec_sections": ["7.7"], "focus": "Overloaded functions and methods as values: the expected function type selects the declaration in every context"},
+  {"id": "exec/07_04_03_alias_qualified_methods", "status": "seeded", "spec_sections": ["7.4.3", "13.4"], "focus": "Static and instance methods qualified by an import alias or type alias of a struct, generic struct and union"},
+  {"id": "exec/07_04_positional_field_calls", "status": "seeded", "spec_sections": ["4.5.3", "7.4"], "focus": "Calling the function held by a positional field"}
 ]

@@ -1,0 +1,17 @@
+struct Widget { v: i32 }
+methods Widget {
+  fn make(n: i32) -> Widget { Widget { v: n } }
+  fn #get() -> i32 { self.v }
+  fn #plus(n: i32) -> i32 { self.v + n }
+}
+struct Box T { v: T }
+methods Box T {
+  fn of(v: T) -> Box T { Box { v: v } }
+  fn #value() -> T { self.v }
+}
+union Shape = Widget | Box i32
+methods Shape {
+  fn unit() -> Shape { Widget { v: 1 } }
+  fn #size() -> i32 { self match { case w: Widget => w.v, case b: Box i32 => b.v } }
+}
+type Small = Widget

@@ -65,7 +65,7 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 		for node, path := range mod.NodeOrigins {
 			sourceOrigins[node] = path
 		}
-		desugarOptionalMatches(mod.AST)
+		desugarSyntax(mod.AST)
 		if err := hoistBlockImports(mod.AST, modules); err != nil {
 			return nil, fmt.Errorf("%s: %w", mod.Package, err)
 		}

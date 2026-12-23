@@ -1,0 +1,32 @@
+## `value.0(args)` calls the function a positional field holds (spec 4.5.3, 7.4).
+struct Pair { (i32 -> i32), i32 }
+struct Nested { Pair, (i32, i32) -> i32 }
+struct Holder { pair: Pair }
+struct Generic T { T, T -> String }
+fn doubler() -> (i32 -> i32) { { x => x * 2 } }
+struct Maker { () -> (i32 -> i32) }
+
+fn main() -> void {
+  p := Pair { { x => x + 1 }, 4 }
+  print(p.0(p.1))                     ## 5
+  n := Nested { p, { a, b => a - b } }
+  print(n.1(5, 3))                    ## 2
+  print(n.0.0(41))                    ## 42
+  print(Holder { pair: p }.pair.0(6)) ## 7
+  g := Generic { "a", { s => s + "!" } }
+  print(g.1(g.0))                     ## a!
+  print(Maker { doubler }.0()(8))     ## 16
+  print((spawn p.0(1)).value()!!)     ## 2
+  minus := n.1(@, 10)
+  print(minus(12))                   ## 2
+
+  dyn.def_package("fields")!!.def(`
+struct Pair { (i32 -> i32), i32 }
+fn run() -> i32 { p := Pair { { x => x + 1 }, 4 }; p.0(p.1) }
+fn open(p) { p.0(p.1) }
+fn both() -> i32 { open(Pair { { x => x * 3 }, 5 }) }
+`)!!
+  dynimport fields.{run, both}
+  print(run())                        ## 5
+  print(both())                       ## 15
+}

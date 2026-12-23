@@ -37,17 +37,18 @@ func (g *gen) typeQualifiedSelfCall(mem *ast.MemberAccessExpression, call *ast.F
 	if b, bound := g.lookupBinding(typeID.Name); bound && b.typ.kind != kindDefinition {
 		return nil, nil, false
 	}
-	instance := false
+	owner := ""
+	qualifies := g.typeQualifier(typeID.Name)
 	for method := range methodTargetsNamed(name.Name) {
-		if targetBaseName(method.target) != typeID.Name {
+		if !qualifies(method) {
 			continue
 		}
 		if method.static {
 			return nil, nil, false
 		}
-		instance = true
+		owner = targetBaseName(method.target)
 	}
-	if !instance {
+	if owner == "" {
 		return nil, nil, false
 	}
 	typeQualifiedCalls.Lock()
@@ -57,9 +58,24 @@ func (g *gen) typeQualifiedSelfCall(mem *ast.MemberAccessExpression, call *ast.F
 	}
 	member := &ast.MemberAccessExpression{Object: call.Arguments[0], Member: name}
 	rewritten := &ast.FunctionCall{Callee: member, Arguments: call.Arguments[1:], TypeArguments: call.TypeArguments}
-	typeQualifiedCalls.byCall[call] = typeQualifiedRewrite{call: rewritten, owner: typeID.Name}
-	typeQualifiedCalls.byMember[member] = typeID.Name
+	typeQualifiedCalls.byCall[call] = typeQualifiedRewrite{call: rewritten, owner: owner}
+	typeQualifiedCalls.byMember[member] = owner
 	return rewritten, member, true
+}
+
+// typeQualifier matches the methods of the type a name denotes, which an import
+// may have renamed (`import shapes.{Widget::W}`).
+func (g *gen) typeQualifier(name string) func(*methodTarget) bool {
+	if structure, union := factoryNominalOwner(ast.Ty(name), map[ast.TypeExpression]bool{}); structure != nil || union != nil {
+		return func(method *methodTarget) bool { return method.hasGenericOwner(structure, union) }
+	}
+	if typ, err := g.typeOf(ast.Ty(name)); err == nil && typ.kind != kindVoid {
+		return func(method *methodTarget) bool {
+			_, matches := method.receiverBindings(typ)
+			return matches
+		}
+	}
+	return func(method *methodTarget) bool { return targetBaseName(method.target) == name }
 }
 
 // typeQualifiedOwner reports the qualifying type of a rewritten call site.
