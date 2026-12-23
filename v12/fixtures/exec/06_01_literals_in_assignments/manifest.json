@@ -2,8 +2,34 @@
   "description": "Literals adopt the type of the field, element or binding they are assigned to, also in compound assignments.",
   "expect": {
     "stdout": [
-      "typechecker: /var/tmp/able-work/claude/complete/wt/g1/able/v12/fixtures/exec/06_01_literals_in_assignments/main.able:46:18 06_01_literals_in_assignments: typechecker: undefined identifier 'half'",
-      "source checking failed with 1 diagnostic(s)"
+      "0.75",
+      "1.0",
+      "0.1",
+      "-1.5",
+      "0.25",
+      "[1.0, 0.5]",
+      "0.5",
+      "201",
+      "0.5",
+      "202",
+      "1.25",
+      "0.75",
+      "[1.5]",
+      "[0.75]",
+      "0.75",
+      "1.75",
+      "[127]",
+      "[[0.5, 1.0]]",
+      "0.3",
+      "[0.5]",
+      "1.75",
+      "1.5",
+      "7",
+      "1.0",
+      "14",
+      "255",
+      "8",
+      "3.0"
     ],
     "exit": 0
   }

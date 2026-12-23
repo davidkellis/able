@@ -39,7 +39,7 @@ fn main() -> void {
   box[0]!!.v += 0.5; box[0] = Box { v: box[0]!!.v + 0.25 }; print(box[0]!!.v)
   bindings()
 }
-fn halhalf() -> f32 { 0.5_f32 }
+fn half() -> f32 { 0.5_f32 }
 fn bindings() -> void {
   n := 1; n += 0.5; print(n)
   k := 0; k += 7_i64; print(k)

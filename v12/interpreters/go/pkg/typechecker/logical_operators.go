@@ -9,6 +9,9 @@ func (c *Checker) logicalResultType(expr *ast.BinaryExpression, left, right Type
 	if left == nil || right == nil || isUnknownType(left) || isUnknownType(right) {
 		return mergeBranchTypes([]Type{left, right})
 	}
+	if isFailureType(c, left) && !isNilType(left) {
+		return UnknownType{} // falsy, but a match on it may still name both operands
+	}
 	if truth, known := c.knownTruth(expr.Left, left); known {
 		if truth == (expr.Operator == "||") {
 			return left
@@ -19,7 +22,7 @@ func (c *Checker) logicalResultType(expr *ast.BinaryExpression, left, right Type
 }
 
 // knownTruth is the truth every value of the expression has, if its type
-// decides it: nil and Errors are falsy, anything else but a bool is truthy.
+// decides it: nil is falsy, anything else but a bool or an Error is truthy.
 func (c *Checker) knownTruth(expr ast.Expression, typ Type) (truth, known bool) {
 	if literal, ok := expr.(*ast.BooleanLiteral); ok {
 		return literal.Value, true
@@ -27,10 +30,8 @@ func (c *Checker) knownTruth(expr ast.Expression, typ Type) (truth, known bool) 
 	switch t := unwrapPatternCoverageAlias(normalizeSpecialType(typ)).(type) {
 	case PrimitiveType:
 		return t.Kind != PrimitiveNil, t.Kind != PrimitiveBool
-	case IntegerType, FloatType, ArrayType, FunctionType, MapType, RangeType:
+	case IntegerType, FloatType, ArrayType, FunctionType, MapType, RangeType, StructType, StructInstanceType:
 		return true, true
-	case StructType, StructInstanceType:
-		return !isFailureType(c, t), true
 	}
 	return false, false
 }
