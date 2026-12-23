@@ -4,6 +4,7 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
+import java.nio.ByteOrder;
 
 /**
  * UTF-8 measures of java.lang.String. A compact (Latin-1) String stores one
@@ -88,11 +89,26 @@ public final class StringStorage {
     public static long utf8Length(String value) {
         byte[] bytes = latin1(value);
         if (bytes == null) return utf16Length(value);
+        if (bytes.length <= 32) return bytes.length + shortHighs(bytes);
         int ascii = COUNT_POSITIVES == null ? 0 : countPositives(bytes, 0, bytes.length);
         // A branch-free sum of sign bits over the rest.
         int high = 0;
         for (int index = ascii; index < bytes.length; index++) high -= bytes[index] >> 7;
         return (long) bytes.length + high;
+    }
+
+    /**
+     * How many bytes are at or above 0x80, for texts too short to repay a call
+     * of the vectorized scan. Without loops up to 15 bytes: the lengths of
+     * words vary too much for a loop's exit to be predicted.
+     */
+    private static int shortHighs(byte[] bytes) {
+        int count = bytes.length;
+        if (count <= 15) return Long.bitCount(shortHead(bytes) & ~LOWS) + Long.bitCount(shortTail(bytes) & ~LOWS << 8 >>> 8);
+        int high = 0, at = 0;
+        for (; at <= count - 8; at += 8) high += Long.bitCount((long) LONGS.get(bytes, at) & ~LOWS);
+        // The last eight bytes, without those counted already.
+        return at == count ? high : high + Long.bitCount((long) LONGS.get(bytes, count - 8) >>> (8 * (at + 8 - count)) & ~LOWS);
     }
 
     /**
@@ -111,6 +127,96 @@ public final class StringStorage {
         if (encoded.length > dst.length - at) return -1;
         System.arraycopy(encoded, 0, dst, at, encoded.length);
         return at + encoded.length;
+    }
+
+    private static final VarHandle LONGS = MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
+    private static final VarHandle INTS = MethodHandles.byteArrayViewVarHandle(int[].class, ByteOrder.LITTLE_ENDIAN);
+
+    /**
+     * shortHead and shortTail hold a Latin-1 String of at most 15 chars whole:
+     * the first eight bytes, then the rest below a byte with its length + 1.
+     * Two such Strings are equal exactly when both words are. The tail is 0
+     * for any other String (whose head means nothing), and never 0 for these.
+     */
+    static long shortTail(String value) {
+        byte[] bytes = latin1(value);
+        return bytes == null || bytes.length > 15 ? 0 : shortTail(bytes);
+    }
+
+    private static long shortTail(byte[] bytes) {
+        int count = bytes.length;
+        long length = (long) (count + 1) << 56;
+        return count <= 8 ? length : length | (long) LONGS.get(bytes, count - 8) >>> (128 - 8 * count);
+    }
+
+    static long shortHead(String value) { return shortHead(latin1(value)); }
+
+    private static long shortHead(byte[] bytes) {
+        int count = bytes.length;
+        if (count >= 8) return (long) LONGS.get(bytes, 0);
+        if (count >= 4) {
+            return (int) INTS.get(bytes, 0) & 0xffffffffL
+                    | ((int) INTS.get(bytes, count - 4) & 0xffffffffL) << (8 * (count - 4));
+        }
+        if (count == 0) return 0;
+        int middle = count >>> 1, last = count - 1;
+        return bytes[0] & 255 | (bytes[middle] & 255) << (8 * middle) | (bytes[last] & 255) << (8 * last);
+    }
+
+    private static final long ONES = 0x0101010101010101L, LOWS = 0x7f7f7f7f7f7f7f7fL;
+
+    /** The high bit of each byte of `word` that equals the byte repeated in `pattern`. */
+    private static long matches(long word, long pattern) {
+        long other = word ^ pattern;
+        return ~((other & LOWS) + LOWS | other | LOWS);
+    }
+
+    /**
+     * The parts of `value` between non-overlapping occurrences of the
+     * non-empty `delimiter`. One-byte delimiters of a compact String are
+     * found eight bytes at a time: parts are often shorter than the cost of
+     * starting a search for each.
+     */
+    public static String[] split(String value, String delimiter) {
+        byte[] bytes = latin1(value);
+        int width = delimiter.length();
+        if (bytes == null || width != 1) return splitSearch(value, delimiter, width);
+        char wanted = delimiter.charAt(0);
+        if (wanted > 0xff) return new String[] {value};
+        long pattern = wanted * ONES;
+        int length = bytes.length, words = length & ~7, count = 1;
+        for (int at = 0; at < words; at += 8) count += Long.bitCount(matches((long) LONGS.get(bytes, at), pattern));
+        for (int at = words; at < length; at++) if (bytes[at] == (byte) wanted) count++;
+        String[] parts = new String[count];
+        int start = 0, next = 0;
+        for (int at = 0; at < words; at += 8) {
+            for (long hits = matches((long) LONGS.get(bytes, at), pattern); hits != 0; hits &= hits - 1) {
+                int hit = at + (Long.numberOfTrailingZeros(hits) >>> 3);
+                parts[next++] = value.substring(start, hit);
+                start = hit + 1;
+            }
+        }
+        for (int at = words; at < length; at++) {
+            if (bytes[at] != (byte) wanted) continue;
+            parts[next++] = value.substring(start, at);
+            start = at + 1;
+        }
+        parts[next] = value.substring(start);
+        return parts;
+    }
+
+    private static String[] splitSearch(String value, String delimiter, int width) {
+        int count = 1;
+        for (int start = 0, hit; (hit = value.indexOf(delimiter, start)) >= 0; start = hit + width) count++;
+        String[] parts = new String[count];
+        int start = 0;
+        for (int i = 0; i < count - 1; i++) {
+            int hit = value.indexOf(delimiter, start);
+            parts[i] = value.substring(start, hit);
+            start = hit + width;
+        }
+        parts[count - 1] = value.substring(start);
+        return parts;
     }
 
     private static long utf16Length(String value) {

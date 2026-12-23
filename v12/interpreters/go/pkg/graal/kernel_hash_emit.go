@@ -90,27 +90,29 @@ func (g *gen) emitHashKernelBridge(call *ast.FunctionCall, bridge hashBridge) (v
 		case "contains":
 			desc = "(J" + hashDataDesc + "L" + hashOpsClass + ";Ljava/lang/Object;)Z"
 		case "get", "remove":
-			desc = "(J" + hashDataDesc + "L" + hashOpsClass + ";Ljava/lang/Object;)L" + hashLookupClass + ";"
+			name += "Value"
+			desc = "(J" + hashDataDesc + "L" + hashOpsClass + ";Ljava/lang/Object;)Ljava/lang/Object;"
 		}
 		g.a.invoke(0xb8, hashStorageClass, name, desc, false)
-		if name == "get" || name == "remove" {
+		if bridge.operation == "get" || bridge.operation == "remove" {
 			g.emitHashLookupValue(*bridge.ret.elem)
 		}
 		return bridge.ret, nil
 	})
 }
 
+// emitHashLookupValue turns a lookup's object into an option: the storage
+// answers an absent key with its MISSING object, so a hit allocates nothing.
 func (g *gen) emitHashLookupValue(value valType) {
 	g.a.astore(g.scratchObj, "java/lang/Object")
 	prefix := append([]vinfo(nil), g.a.stack...)
 	missing, done := g.fresh("hash_missing"), g.fresh("hash_lookup_done")
 	g.a.aload(g.scratchObj)
-	g.a.checkcast(hashLookupClass)
-	g.a.getfield(hashLookupClass, "found", "Z")
-	g.a.ifBranch(0x99, missing)
+	g.a.getstatic(hashStorageClass, "MISSING", "Ljava/lang/Object;")
+	g.a.pop(vtObject)
+	g.a.pop(vtObject)
+	g.a.branch(0xa5, missing) // if_acmpeq
 	g.a.aload(g.scratchObj)
-	g.a.checkcast(hashLookupClass)
-	g.a.getfield(hashLookupClass, "value", "Ljava/lang/Object;")
 	g.unbox(value)
 	g.packSuccess(value)
 	g.a.gotoLabel(done)

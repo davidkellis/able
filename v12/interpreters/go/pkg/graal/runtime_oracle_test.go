@@ -33,10 +33,14 @@ func runRuntimeOracle(t *testing.T, name, expected string) {
 	if output, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("compile %s: %v\n%s", name, err, output)
 	}
-	cmd = exec.CommandContext(ctx, java, "-cp", jar+string(os.PathListSeparator)+classes, "able.prog."+name)
-	output, err := cmd.CombinedOutput()
-	if err != nil || !strings.HasPrefix(string(output), expected) {
-		t.Fatalf("%s: %v\n%s", name, err, output)
+	// With java.lang open, as the jar's manifest has it, and closed: the
+	// runtime reads String storage only when it is open.
+	for _, access := range []string{"--add-opens=java.base/java.lang=ALL-UNNAMED", "-Dable.java.lang=closed"} {
+		cmd = exec.CommandContext(ctx, java, access, "-cp", jar+string(os.PathListSeparator)+classes, "able.prog."+name)
+		output, err := cmd.CombinedOutput()
+		if err != nil || !strings.HasPrefix(string(output), expected) {
+			t.Fatalf("%s: %v\n%s", name, err, output)
+		}
+		t.Log(strings.TrimSpace(string(output)))
 	}
-	t.Log(strings.TrimSpace(string(output)))
 }
