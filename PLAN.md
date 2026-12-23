@@ -61,8 +61,8 @@ removal of benchmark-shaped lowering have not been measured together yet.
 3. Performance: a warmed run of the whole suite on an idle host, then profile
    and fix each ratio above 1.02 with general compiler or runtime changes.
 4. Standard library, by the style guide: SQL, TLS and WebSocket support, HTML
-   escaping and templates, time zones; functions that still return
-   `XError | T` instead of `!T`.
+   escaping and templates, time zones; merge the `try_x`/`x` pairs in io, os,
+   process and term.
 5. Startup: a training-run AOT cache for built programs. (`able run` already
    reuses the jar of unchanged sources.) Compile time: 2 s with the usual stdlib.
 6. A native-executable target for programs that use dynamic code sparingly.
@@ -70,6 +70,9 @@ removal of benchmark-shaped lowering have not been measured together yet.
 ## Cleanup backlog
 
 - Replace the `v12/graal/bench_*.py` wrappers with `v12/benchmarks/run.py`.
+- `v12/fixtures/bench` predates today's rules: about 40 of its programs no longer
+  type-check, and only the paused Go interpreters use it. Port what
+  `v12/benchmarks` lacks, drop the rest.
 - Condense the dated `v12/design/graalvm-*.md` notes, `LOG.md` and
   `v12/LOG.md` into a small set of topic documents.
 
