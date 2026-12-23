@@ -132,35 +132,23 @@ func (c *declarationCollector) predeclareTypeNames(stmts []ast.Statement) {
 	for _, stmt := range stmts {
 		switch def := stmt.(type) {
 		case *ast.StructDefinition:
-			if def.ID == nil || def.ID.Name == "" || c.env.HasInCurrentScope(def.ID.Name) {
+			if def.ID == nil || def.ID.Name == "" || !c.predeclares(def.ID.Name) {
 				continue
-			}
-			if c.localTypeNames != nil {
-				c.localTypeNames[def.ID.Name] = struct{}{}
 			}
 			c.env.Define(def.ID.Name, StructType{StructName: def.ID.Name})
 		case *ast.UnionDefinition:
-			if def.ID == nil || def.ID.Name == "" || c.env.HasInCurrentScope(def.ID.Name) {
+			if def.ID == nil || def.ID.Name == "" || !c.predeclares(def.ID.Name) {
 				continue
-			}
-			if c.localTypeNames != nil {
-				c.localTypeNames[def.ID.Name] = struct{}{}
 			}
 			c.env.Define(def.ID.Name, UnionType{UnionName: def.ID.Name})
 		case *ast.InterfaceDefinition:
-			if def.ID == nil || def.ID.Name == "" || c.env.HasInCurrentScope(def.ID.Name) {
+			if def.ID == nil || def.ID.Name == "" || !c.predeclares(def.ID.Name) {
 				continue
-			}
-			if c.localTypeNames != nil {
-				c.localTypeNames[def.ID.Name] = struct{}{}
 			}
 			c.env.Define(def.ID.Name, InterfaceType{InterfaceName: def.ID.Name})
 		case *ast.TypeAliasDefinition:
-			if def.ID == nil || def.ID.Name == "" || c.env.HasInCurrentScope(def.ID.Name) {
+			if def.ID == nil || def.ID.Name == "" || !c.predeclares(def.ID.Name) {
 				continue
-			}
-			if c.localTypeNames != nil {
-				c.localTypeNames[def.ID.Name] = struct{}{}
 			}
 			// Keep the declaration on the placeholder: a type declared earlier
 			// in the module (another file of the package) may name the alias
@@ -168,6 +156,21 @@ func (c *declarationCollector) predeclareTypeNames(stmts []ast.Statement) {
 			c.env.Define(def.ID.Name, AliasType{AliasName: def.ID.Name, Definition: def})
 		}
 	}
+}
+
+// predeclares records name as a type this module declares. The declaration
+// shadows a kernel name in scope without an import (spec 6.12.0).
+func (c *declarationCollector) predeclares(name string) bool {
+	if _, local := c.localTypeNames[name]; local {
+		return false
+	}
+	if _, imported := c.importedBindings[name]; c.env.HasInCurrentScope(name) && !imported {
+		return false
+	}
+	if c.localTypeNames != nil {
+		c.localTypeNames[name] = struct{}{}
+	}
+	return true
 }
 
 func (c *declarationCollector) warnRedundantUnionMember(t Type, node ast.Node) {
