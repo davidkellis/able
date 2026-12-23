@@ -1,7 +1,6 @@
 package graal
 
 import (
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"strings"
@@ -71,7 +70,7 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 		}
 		prefix := ""
 		if mod.Package != program.Entry.Package {
-			prefix = "p" + hex.EncodeToString([]byte(mod.Package))
+			prefix = packageNominalPrefix(mod.Package)
 		}
 		scope, err := compilePackage(mod.Package, mod.AST, prefix, units)
 		if err != nil {
@@ -764,6 +763,7 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	appendKernelArrayABI(classes, arrays)
 	classes[dynamicGenericRequestsPath] = dynamicGenericRequestMetadata(classes)
 	classes[dynamicSemanticTypesPath] = dynamicSemanticTypeMetadata(classes)
+	classes[nominalViewsPath] = nominalViewMetadata()
 	classes[polymorphicMetadataPath] = polymorphicMetadata(classes)
 	if body, err := scopedProgramMetadata(); err != nil {
 		return nil, err

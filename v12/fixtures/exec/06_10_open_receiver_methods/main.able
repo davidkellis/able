@@ -1,0 +1,36 @@
+## A member called on a value whose type is known only at run time finds the
+## methods of the package that declares the type, except private ones.
+struct W { v: i32 }
+methods W { fn get(self: Self) -> i32 { self.v } fn add(self: Self, n: i32) -> i32 { self.v + n } fn inc(self: Self) -> void { self.v += 1 } private fn hid(self: Self) -> i32 { 1 } }
+struct G T { v: T }
+methods G T { fn get(self: Self) -> T { self.v } fn wrap<U>(self: Self, u: U) -> U { u } }
+fn main() -> void {
+  p := dyn.def_package("dd.three")!!
+  p.def("struct Q { v: i32 }\nmethods Q { fn get(self: Self) -> i32 { self.v }\n fn plus(self: Self, n: i32) -> i32 { self.v + n }\n fn inc(self: Self) -> void { self.v += 1 }\n private fn hid(self: Self) -> i32 { 1 } }\nfn free(q: Q) -> i32 { 1 }\nfn mk(n: i32) -> Q { Q { v: n } }\nstruct GG T { v: T }\nmethods GG T { fn get(self: Self) -> T { self.v } }\nfn mg() -> GG String { GG { v: \"gs\" } }\nfn call(w) { w.get() }\nfn callp(w) { w.plus(4) }\nfn calli(w) { w.inc() }\nfn callh(w) { w.hid() }")!!
+  dynimport dd.three.{mk, call, callp, calli, callh, mg}
+  w := mk(3)
+  print(w.get())
+  print(w.plus(2))
+  w.inc()
+  print(w.v)
+  f := w.plus
+  print(f(10))
+  t := spawn w.plus(20)
+  print(t.value()!!)
+  print(mg().get())
+  print(call(w))
+  print(callp(w))
+  do { print(w.hid()) } rescue { case e: Error => print(e.message()) }
+  do { print(w.free()) } rescue { case e: Error => print(e.message()) }
+  do { print(w.nope()) } rescue { case e: Error => print(e.message()) }
+  x := W { v: 9 }
+  print(call(x))
+  calli(x)
+  print(x.v)
+  print(call(G { v: "g" }))
+  do { print(callh(x)) } rescue { case e: Error => print(e.message()) }
+  z := dyn.eval("struct Z { v: i32 }\nmethods Z { fn get(self: Self) -> i32 { self.v } }\nZ { v: 7 }")!!
+  print(z.get())
+  p.def("methods Q { fn get(self: Self) -> i32 { self.v * 100 } }")!!
+  print(w.get())
+}

@@ -44,6 +44,7 @@ func resetCompileState() {
 	scopedProgram, scopedCallsNeeded = nil, false
 	dynamicGenericRequests = nil
 	dynamicSemanticTypes = nil
+	nominalViews = nil
 	semanticProjectionClasses = map[string]bool{}
 	genericPlaceholders = map[ast.Expression]*ast.LambdaExpression{}
 	methodValues = map[*methodTarget]*genericLambdaPlan{}

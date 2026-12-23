@@ -191,7 +191,7 @@ func (g *gen) emitStructUpdate(expr *ast.StructLiteral, layout *structLayout) (v
 			g.getStructField(layout.className, field.name, field.typ)
 			g.putStructField(layout.className, field.name, field.typ)
 		}
-		if layoutCaptureBounds(layout) != nil {
+		if keepsImplementations(layout) {
 			// A functional update copies its source, choice included (spec 10.3.6).
 			g.a.dup()
 			loadSource()

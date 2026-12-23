@@ -27,6 +27,7 @@ type scopedProgramSource struct {
 	Context  *scopedCompilerContext        `json:"context,omitempty"`
 	Version  int                           `json:"version"`
 	Entry    string                        `json:"entry"`
+	Dir      string                        `json:"dir,omitempty"`
 	Dynamic  bool                          `json:"dynamic,omitempty"`
 	Single   bool                          `json:"single,omitempty"`
 	Modules  []scopedModuleSource          `json:"modules"`
@@ -45,7 +46,7 @@ func captureScopedProgram(program *driver.Program, dynamicSource ...bool) error 
 	if len(incomingScopedProgram) != 0 {
 		return restoreScopedProgramMetadata()
 	}
-	state := &scopedProgramSource{Version: 1, Entry: program.Entry.Package, Dynamic: runtimeSourceFlag(dynamicSource)}
+	state := &scopedProgramSource{Version: 1, Entry: program.Entry.Package, Dir: currentSourceDirectory(), Dynamic: runtimeSourceFlag(dynamicSource)}
 	for _, module := range program.Modules {
 		if module == nil || module.AST == nil {
 			continue
@@ -79,6 +80,9 @@ func compileScopedProgram(body []byte) ([]byte, error) {
 		return nil, fmt.Errorf("invalid scoped program request")
 	}
 	resetCompileState()
+	previousDirectory := sourceDirectory
+	sourceDirectory = state.Dir
+	defer func() { sourceDirectory = previousDirectory }()
 	previousGlobals := compilingDynamicGlobals
 	compilingDynamicGlobals = &dynamicGlobalContext{nominals: incomingDynamicGeneric.Nominals}
 	defer func() { compilingDynamicGlobals = previousGlobals }()

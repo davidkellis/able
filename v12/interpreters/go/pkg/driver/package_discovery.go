@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"sort"
+	"strings"
 )
 
 // PackageSource describes a package discovered beneath a source root.
@@ -67,4 +68,15 @@ func DiscoverPackages(searchPaths []SearchPath, includeTests bool) ([]PackageSou
 	}
 	sort.Slice(packages, func(i, j int) bool { return packages[i].Name < packages[j].Name })
 	return packages, nil
+}
+
+// FilePackage names the package of a source file whose header declares the
+// given segments (none without a header), as the loader does.
+func FilePackage(path string, declared ...string) (string, error) {
+	root, name, err := (&Loader{}).discoverRoot(path)
+	if err != nil {
+		return "", err
+	}
+	segments, err := buildPackageSegments(root, name, path, declared)
+	return strings.Join(segments, "."), err
 }

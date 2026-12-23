@@ -60,6 +60,10 @@ func captureTemplateScope(tmpl *structTemplate) (map[string]*structLayout, map[s
 	return allStructs, allIfaces
 }
 
+func keepsImplementations(layout *structLayout) bool {
+	return layout.captures || layoutCaptureBounds(layout) != nil
+}
+
 // layoutCaptureBounds returns, per struct type parameter, the interface
 // classes the struct declaration requires of it; nil for an unbounded struct.
 func layoutCaptureBounds(layout *structLayout) map[string][]string {

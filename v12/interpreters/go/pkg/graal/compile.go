@@ -96,7 +96,7 @@ type gen struct {
 	arrayReserves          *privateArrayReserveState
 	loopRemainders         map[*ast.BinaryExpression]binding
 	preserveRuntimeCodec   bool
-	nominalClassCode       bool // emitting a nominal class's own methods: name field views, do not link them
+	nominalClass           string // class whose own methods are emitted: they name field views, never link them
 	semanticTypeOwner      string
 	dynamicGenericExpected *valType
 	dynamicOutcomeFailure  bool
@@ -246,7 +246,7 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	}
 	desugarSyntax(module)
 	resetCompileState()
-	scopedProgram = &scopedProgramSource{Version: 1, Entry: filename, Single: true, Dynamic: runtimeSourceFlag(dynamicSource), Context: captureScopedCompilerContext(),
+	scopedProgram = &scopedProgramSource{Version: 1, Entry: filename, Dir: currentSourceDirectory(), Single: true, Dynamic: runtimeSourceFlag(dynamicSource), Context: captureScopedCompilerContext(),
 		Modules: []scopedModuleSource{{Name: filename, Files: []scopedSourceFile{{Path: filename, Source: string(source)}}}}}
 	if len(incomingScopedProgram) != 0 {
 		if err := restoreScopedProgramMetadata(); err != nil {

@@ -1,0 +1,43 @@
+## Library and user values pass into code defined at run time and stay the same
+## values there, with their methods and implementations.
+import able.core.interfaces.{Index}
+import able.collections.linked_list.{LinkedList}
+import able.collections.hash_map.{HashMap}
+import able.collections.tree_map.{TreeMap}
+struct In { a: i32 }
+struct Out { i: In, o: ?In, r: !In, xs: Array In, f: i32 -> i32, m: HashMap String In, e: Error | In }
+struct Boom {}
+impl Error for Boom { fn message(self: Self) -> String { "boom" } fn cause(self: Self) -> ?Error { nil } }
+interface Nm { fn nm(self: Self) -> String }
+impl Nm for In { fn nm(self: Self) -> String { `In${self.a}` } }
+struct Hn { n: Nm, k: ?Nm }
+impl Index i32 i32 for In { fn get(self: Self, i: i32) -> !i32 { self.a + i } }
+methods In { fn shw(self: Self) -> String { `<${self.a}>` } }
+fn main() -> void {
+  p := dyn.def_package("dd.two")!!
+  p.def("import able.collections.hash_map.{HashMap}\nfn show(x) { print(x.len()) }\nfn both(x, y) { print(x.len() + y.len()) }\nfn keep(x) { x }\nfn add(l) { l.push_back(9)\n for v in l { print(v) } }\nfn putm(h) { h.set(\"b\", 2) }\nfn typed(h: HashMap String i32) -> i32 { h.len() }")!!
+  dynimport dd.two.{show, both, keep, add, putm, typed}
+  l: LinkedList i32 = LinkedList.new()
+  l.push_back(3)
+  h: HashMap String i32 = HashMap.new()
+  h.set("a", 1)
+  show(l)
+  show(h)
+  both(l, h)
+  print(keep(l).len())
+  add(l)
+  print(l.len())
+  putm(h)
+  print(h.len())
+  print(typed(h))
+  t: TreeMap String i32 = TreeMap.new()
+  t.set("q", 1)
+  show(t)
+  p.def("fn dig(x) { print(x.i.shw())\n print(x.i.a)\n print(x.o!!.shw())\n print(x.xs[0].shw())\n print(x.f(3))\n print(x.m.len())\n x.i.a = 77 }\nfn nm(x) { print(x.n.nm()) }")!!
+  dynimport dd.two.{dig, nm}
+  hm: HashMap String In = HashMap.new()
+  inn := In { a: 5 }
+  dig(Out { i: inn, o: In { a: 6 }, r: Boom {}, xs: [In { a: 7 }], f: { x => x + 1 }, m: hm, e: Boom {} })
+  print(inn.a)
+  nm(Hn { n: In { a: 1 }, k: nil })
+}

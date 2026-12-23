@@ -213,6 +213,29 @@ public final class NominalClasses {
         return true;
     }
 
+    /**
+     * The package that declares a nominal class. A class of an imported package
+     * names it (`S_p<hex>_Name`); the others belong to the loader's own package.
+     */
+    static String packageOf(Class<?> type) { return packages.get(type).orElse(null); }
+    private static final ClassValue<java.util.Optional<String>> packages = new ClassValue<>() {
+        protected java.util.Optional<String> computeValue(Class<?> type) {
+            return java.util.Optional.ofNullable(declaringPackage(type));
+        }
+    };
+
+    private static String declaringPackage(Class<?> type) {
+        String name = type.getSimpleName();
+        if (name.startsWith("S_p")) {
+            int end = 3;
+            while (end + 1 < name.length() && Character.digit(name.charAt(end), 16) >= 0 && Character.digit(name.charAt(end + 1), 16) >= 0) end += 2;
+            if (end > 3 && end < name.length() && (name.charAt(end) == '_' || name.charAt(end) == 'd'))
+                return new String(HexFormat.of().parseHex(name.substring(3, end)), java.nio.charset.StandardCharsets.UTF_8);
+        }
+        if (type.getClassLoader() instanceof DynLocals.Context context && !context.ablePackage().isEmpty()) return context.ablePackage();
+        return DynSource.entryPackage(type);
+    }
+
     static String digest(byte[] bytes) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));

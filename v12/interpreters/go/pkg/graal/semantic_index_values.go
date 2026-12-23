@@ -3,7 +3,6 @@ package graal
 import (
 	"crypto/sha256"
 	"fmt"
-	"strings"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -12,6 +11,9 @@ import (
 // nested sums. Static/native storage never acquires these adapters.
 func (g *gen) attachSemanticView(typ valType, sourceFields ...bool) error {
 	standalone := len(sourceFields) > 0 && sourceFields[0]
+	if g.nominalClass != "" && !standalone && fieldValueKind(typ) == 0 && typ.kind != kindPolyFunc {
+		return g.nameSemanticView(typ)
+	}
 	fields := standalone && typ.kind == kindStruct && g.layoutByClass(typ.class) != nil
 	if typ.kind == kindPolyFunc {
 		if plan := genericLambdaPlanForType(typ); describePolymorphicSource(plan) != nil && !plan.template.home.dynamicSource {
@@ -21,40 +23,67 @@ func (g *gen) attachSemanticView(typ valType, sourceFields ...bool) error {
 		g.a.invoke(0xb6, fieldValueClass, "withValueView", "(L"+fieldValueClass+"$ValueView;)"+fieldValueType().descriptor(), true)
 		return nil
 	}
+	class, err := g.semanticView(typ, fields)
+	if err != nil || class == "" {
+		return err
+	}
+	g.a.getstatic(class, "INSTANCE", "L"+class+";")
+	g.a.invoke(0xb6, fieldValueClass, "withValueView", "(L"+fieldValueClass+"$ValueView;)"+fieldValueType().descriptor(), true)
+	return nil
+}
+
+// nameSemanticView gives a field of a nominal class its view by name. The
+// FieldValue's type owner is that class; its loader holds the view, or holds
+// none when the type has no capabilities in that program.
+func (g *gen) nameSemanticView(typ valType) error {
+	context := *g
+	context.nominalClass = ""
+	class, err := context.semanticView(typ, false)
+	if err != nil {
+		return err
+	}
+	g.a.ldcString(g.nameNominalView("view", typ, class))
+	g.a.invoke(0xb6, fieldValueClass, "withNamedView", "(Ljava/lang/String;)"+fieldValueType().descriptor(), true)
+	return nil
+}
+
+// semanticView emits the view class of a type's capabilities and returns its
+// name, or "" when there are none.
+func (g *gen) semanticView(typ valType, fields bool) (string, error) {
 	if typ.kind == kindFunc {
 		if _, known := knownFunctionShape(typ); !known {
-			return nil
+			return "", nil
 		}
 	}
 	operators, err := g.semanticOperators(typ)
 	if err != nil {
-		return err
+		return "", err
 	}
 	members, err := g.semanticInterfaceMethods(typ)
 	if err != nil {
-		return err
+		return "", err
 	}
 	iteration, err := g.semanticIteration(typ)
 	if err != nil {
-		return err
+		return "", err
 	}
 	var getter, setter, callable *callableCandidate
 	if typ.kind != kindFuture && typ.kind != kindArray && typ.kind != kindFunc {
 		var err error
 		getter, err = g.semanticIndexGetter(typ)
 		if err != nil {
-			return err
+			return "", err
 		}
 		setter, err = g.semanticIndexSetter(typ, getter)
 		if err != nil {
-			return err
+			return "", err
 		}
 		callable, err = g.semanticProtocolValue(typ, "Apply", "apply")
 		if err != nil {
-			return err
+			return "", err
 		}
 		if getter == nil && callable == nil && len(operators) == 0 && len(members) == 0 && !iteration.offered() && !semanticErrorReceiver(typ) && !fields {
-			return nil
+			return "", nil
 		}
 	}
 	key := typeIdentity(typ) + dictionarySpecKey(typ)
@@ -93,19 +122,11 @@ func (g *gen) attachSemanticView(typ valType, sourceFields ...bool) error {
 		lambdaClasses = append(lambdaClasses, namedBytes{name: class})
 		body, err := g.semanticViewClass(class, typ, getter, setter, callable, operators, members, iteration, fields)
 		if err != nil {
-			return err
+			return "", err
 		}
 		lambdaClasses[index].body = body
 	}
-	if g.nominalClassCode && !standalone {
-		// The FieldValue's type owner is this nominal class; its loader holds the view.
-		g.a.ldcString(strings.ReplaceAll(class, "/", "."))
-		g.a.invoke(0xb6, fieldValueClass, "withNamedView", "(Ljava/lang/String;)"+fieldValueType().descriptor(), true)
-		return nil
-	}
-	g.a.getstatic(class, "INSTANCE", "L"+class+";")
-	g.a.invoke(0xb6, fieldValueClass, "withValueView", "(L"+fieldValueClass+"$ValueView;)"+fieldValueType().descriptor(), true)
-	return nil
+	return class, nil
 }
 
 func (g *gen) semanticIndexGetter(typ valType) (*callableCandidate, error) {

@@ -74,6 +74,20 @@ public final class DynReferences {
         select(source); // Validate the visible symbol without invoking its body.
         return bound(new Bound(source,receiver,shape));
     }
+    private static final String OPEN_RECEIVER="{\"kind\":25,\"class\":\"able/prog/FieldValue\",\"identity\":\"25:Lable/prog/FieldValue;\"}";
+    /** The method that the package declaring a nominal value's type gives it, or null. */
+    static FieldValue declaredMethod(FieldValue receiver, String name) {
+        FieldValue source=Dyn.declaredMethod(receiver.value,name);
+        return source==null ? null : bound(new Bound(source,receiver,OPEN_RECEIVER));
+    }
+    /** declaredMethod of a value whose type the caller's program does not declare. */
+    public static FieldValue foreignMethod(FieldValue raw, String name, String known, Class<?> caller) {
+        FieldValue receiver=raw.valueView();
+        if (!(receiver.value instanceof NominalFields) || receiver.value.getClass().getClassLoader()==caller.getClassLoader()) return null;
+        String pkg=NominalClasses.packageOf(receiver.value.getClass());
+        if (pkg==null || pkg.equals(NominalClasses.packageOf(caller)) || known.contains("\n"+pkg+"\n")) return null;
+        return declaredMethod(receiver,name);
+    }
     private static FieldValue boundReceiver(FieldValue value) { return ((Bound)value.value).receiver(); }
     static FieldValue reference(Object identity, MethodHandle capture, Class<?> caller) {
         Reference view=new Reference(capture,caller);
