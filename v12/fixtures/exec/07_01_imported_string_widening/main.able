@@ -1,0 +1,21 @@
+package exec_07_01_imported_string_widening
+
+## Importing String by name does not create a second type: the expected type
+## `Array ?String` still widens T to ?String (7.1.4).
+
+import able.text.string.{String::Str}
+import able.text.string.*
+import able.text.string::st
+struct Bx T { v: T }
+fn wrap<T>(x: T) -> Array T { [x] }
+fn main() {
+  xs: Array ?String := wrap("a")
+  ys: Array ?Str := wrap("b")
+  zs: Array ?st.String := wrap("c")
+  print(xs.len() + ys.len() + zs.len())
+  b: Bx (String | i32) := Bx { v: "q" }
+  print(b.v)
+  f: Str -> String := { s => s.to_upper() }
+  print(f("abc"))
+  print(String.from_bytes_unchecked([65_u8, 66_u8]) == "AB")
+}

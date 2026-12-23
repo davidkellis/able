@@ -1,0 +1,12 @@
+{
+  "description": "a method imported by name wins the tie with the same method of another imported package",
+  "expect": {
+    "stdout": [
+      "first zap",
+      "second zap",
+      "first zap",
+      "second zap"
+    ],
+    "exit": 0
+  }
+}

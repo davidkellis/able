@@ -1,0 +1,15 @@
+{
+  "description": "type-qualified functions overload by arity and parameter type, also in runtime-defined code",
+  "expect": {
+    "stdout": [
+      "3",
+      "77",
+      "9",
+      "7",
+      "5",
+      "4",
+      "78"
+    ],
+    "exit": 0
+  }
+}

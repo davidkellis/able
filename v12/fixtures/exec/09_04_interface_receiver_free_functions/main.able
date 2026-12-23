@@ -1,0 +1,18 @@
+package exec_09_04_interface_receiver_free_functions
+
+## Receiver compatibility covers interface satisfaction and generic constraints
+## (9.4 step 2).
+
+interface Shape { fn area(self: Self) -> i32 }
+struct Sq { s: i32 }
+impl Shape for Sq { fn area(self: Self) -> i32 { #s * #s } }
+fn dbl(s: Shape) -> i32 { s.area() * 2 }
+fn plus<T: Shape>(s: T, n: i32) -> i32 { s.area() + n }
+fn twice<T: Shape>(s: T) -> i32 { s.dbl() + s.plus(1) }
+fn main() {
+  s := Sq { s: 3 }
+  print(dbl(s)); print(s.dbl()); print(s.plus(1))
+  v: Shape := s
+  print(v.dbl())
+  print(twice(s))
+}

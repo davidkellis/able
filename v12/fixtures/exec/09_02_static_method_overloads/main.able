@@ -1,0 +1,21 @@
+package exec_09_02_static_method_overloads
+
+## Overloaded type-qualified functions resolve like free functions (7.7).
+
+struct P { x: i32 }
+struct Q { x: i32 }
+struct Bag T { v: T }
+methods P {
+  fn mk(x: i32) -> P { P { x } }
+  fn mk(s: String) -> P { P { x: 77 } }
+  fn mk(q: Q) -> P { P { x: q.x + 1 } }
+  fn mk(x: i32, y: i32) -> P { P { x: x + y } }
+  fn mk<T>(b: Bag T) -> P { P { x: 5 } }
+}
+fn main() {
+  print(P.mk(3).x); print(P.mk("a").x); print(P.mk(Q { x: 8 }).x); print(P.mk(3, 4).x); print(P.mk(Bag { v: true }).x)
+  p := dyn.def_package("static_overloads_dyn")!!
+  p.def("struct P { x: i32 }\nmethods P { fn mk(x: i32) -> P { P { x: x } }\n fn mk(s: String) -> P { P { x: 78 } } }\nfn go() -> void { print(P.mk(4).x); print(P.mk(\"a\").x) }")!!
+  dynimport static_overloads_dyn.{go}
+  go()
+}

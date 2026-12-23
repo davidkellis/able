@@ -1,0 +1,29 @@
+{
+  "description": "placeholder lambdas take their type from the parameter they fill and capture locals in every expression form",
+  "expect": {
+    "stdout": [
+      "5",
+      "3",
+      "9",
+      "zero",
+      "big9",
+      "<2>",
+      "4",
+      "odd",
+      "8",
+      "-1",
+      "7",
+      "30",
+      "2",
+      "odd",
+      "-9",
+      "7",
+      "6",
+      "2",
+      "7",
+      "-1",
+      "6"
+    ],
+    "exit": 0
+  }
+}

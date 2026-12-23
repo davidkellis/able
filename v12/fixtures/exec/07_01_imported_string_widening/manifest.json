@@ -1,0 +1,12 @@
+{
+  "description": "String imported from able.text.string is the primitive type in widening and unions",
+  "expect": {
+    "stdout": [
+      "3",
+      "q",
+      "ABC",
+      "true"
+    ],
+    "exit": 0
+  }
+}

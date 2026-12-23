@@ -1,0 +1,11 @@
+package exec_07_06_method_shorthand_placement_diag
+
+## The shorthand adds `self: Self`, which has no meaning outside those blocks.
+
+struct P { x: i32 }
+methods P { fn #get() -> i32 { #x } }
+fn #loose() -> i32 { 1 }
+fn main() {
+  fn #inner() -> i32 { 2 }
+  print(P { x: 1 }.get())
+}

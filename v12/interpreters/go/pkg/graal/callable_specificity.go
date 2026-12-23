@@ -267,7 +267,6 @@ func (g *gen) mostSpecificCallable(candidates []*callableCandidate) (*callableCa
 	return selected, false
 }
 
-
 func (g *gen) selectCallable(candidates []*callableCandidate, name string) (*callableCandidate, error) {
 	selected, ambiguous := g.mostSpecificCallable(candidates)
 	if ambiguous {

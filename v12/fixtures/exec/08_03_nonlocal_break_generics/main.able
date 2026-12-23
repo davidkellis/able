@@ -1,0 +1,69 @@
+package exec_08_03_nonlocal_break_generics
+
+## The payload keeps its type through generic functions; an inner breakpoint with
+## the same label takes the break; loops around a breakpoint are unaffected.
+
+import able.collections.array
+import able.text.string
+fn first<T>(xs: Array T, p: T -> bool) -> ?T {
+  breakpoint 'f { xs.each({ x => if p(x) { break 'f x } }); nil }
+}
+fn pick<T, U>(a: T, b: U, k: bool) -> T | U {
+  breakpoint 'f { run({ => if k { break 'f a } }); b }
+}
+fn run(f: () -> void) -> void { f() }
+fn call(f: ?i32 -> i32) -> i32 { f(nil) }
+g_val := breakpoint 'g { run({ => break 'g 11 }); 3 }
+fn deep() -> i32 {
+  breakpoint 'd {
+    run({ => run({ =>
+      do { run({ => break 'd 4 }) } ensure { print("inner ensure") }
+    }) })
+    print("unreached")
+    5
+  }
+}
+fn ret() -> i32 {
+  for i in 0..3 {
+    breakpoint 'r {
+      run({ => if i == 1 { break 'r } })
+      if i == 2 { return i }
+      print(`end ${i}`)
+    }
+  }
+  99
+}
+fn raise_out() -> String {
+  do {
+    breakpoint 'r { run({ => if false { break 'r } }); raise "boom" }
+    "no"
+  } rescue { case e: Error => e.message() }
+}
+fn poly() -> i32 {
+  breakpoint 'p {
+    leave := { v => break 'p v }
+    fn id<T>(x: T) -> T { if false { break 'p 0 }; x }
+    print(id("s")); print(id(1))
+    leave(8)
+    0
+  }
+}
+fn main() {
+  print(first(["a", "bb", "c"], { s => s == "bb" }) or { "none" })
+  print(first([1, 2, 3], { s => s == 5 }) or { -1 })
+  print(pick(1, "x", true)); print(pick(1, "x", false)); print(pick(2.5, 1, true))
+  print(g_val); print(deep()); print(ret()); print(raise_out()); print(poly())
+  h := breakpoint 'h { call(@ or { break 'h 12 }) }
+  print(h)
+  sum := 0
+  for i in 0..2 { v := breakpoint 'l { run({ => if i == 1 { break 'l 10 } }); i }; sum += v }
+  print(sum)
+  s := "p" + (breakpoint 'm { run({ => break 'm "q" }); "z" }) + "r"
+  print(s)
+  same := breakpoint 'x { run({ => a := breakpoint 'x { run({ => break 'x 1 }); 2 }; break 'x a + 100 }); 0 }
+  print(same)
+  p := dyn.def_package("nonlocal_break_dyn")!!
+  p.def("fn ea(xs: Array i32, f: i32 -> void) -> void { for x in xs { f(x) } }\nfn go() -> i32 { breakpoint 'o { ea([1, 2, 3], { x => if x > 1 { break 'o x } }); -1 } }")!!
+  dynimport nonlocal_break_dyn.{go}
+  print(go())
+}

@@ -1,0 +1,4 @@
+package shapes
+
+struct Widget { value: i32 }
+fn make() -> Widget { Widget { value: 1 } }

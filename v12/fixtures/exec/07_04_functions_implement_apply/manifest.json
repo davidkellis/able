@@ -1,0 +1,17 @@
+{
+  "description": "functions satisfy Apply as arguments, bounds and receivers; a value of a type bounded by Apply is callable",
+  "expect": {
+    "stdout": [
+      "10",
+      "11",
+      "12",
+      "8",
+      "10",
+      "12",
+      "14",
+      "0",
+      "9"
+    ],
+    "exit": 0
+  }
+}

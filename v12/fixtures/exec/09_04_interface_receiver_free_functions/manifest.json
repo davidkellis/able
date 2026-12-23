@@ -1,0 +1,13 @@
+{
+  "description": "a free function whose first parameter is an interface or a bounded parameter is callable on any value that satisfies it",
+  "expect": {
+    "stdout": [
+      "18",
+      "18",
+      "10",
+      "18",
+      "28"
+    ],
+    "exit": 0
+  }
+}

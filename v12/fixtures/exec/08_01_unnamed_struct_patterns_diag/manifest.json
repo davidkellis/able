@@ -1,0 +1,10 @@
+{
+  "description": "a struct pattern without a type name needs a union member with all its fields, and generic fields keep their type arguments",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/08_01_unnamed_struct_patterns_diag/main.able:8:40 typechecker: pattern can never match a value of type A | B",
+      "typechecker: v12/fixtures/exec/08_01_unnamed_struct_patterns_diag/main.able:8:42 typechecker: struct pattern field 'nope' not found",
+      "typechecker: v12/fixtures/exec/08_01_unnamed_struct_patterns_diag/main.able:9:30 typechecker: function 'g' body returns String | i32, expected i32"
+    ]
+  }
+}

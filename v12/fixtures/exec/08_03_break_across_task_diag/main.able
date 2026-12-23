@@ -1,0 +1,12 @@
+package exec_08_03_break_across_task_diag
+
+## A task has its own stack, so no breakpoint outside it can be unwound to.
+
+fn main() {
+  r := breakpoint 'x {
+    f := spawn { break 'x 1 }
+    f.value()
+    2
+  }
+  print("bad")
+}

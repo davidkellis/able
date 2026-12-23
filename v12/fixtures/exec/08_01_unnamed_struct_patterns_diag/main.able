@@ -1,0 +1,10 @@
+package exec_08_01_unnamed_struct_patterns_diag
+
+## Rejected: no member has the field, and a generic field used at another type.
+
+struct A { ok: i32 }
+struct B { bad: String }
+struct G T { v: T }
+fn f(u: A | B) -> i32 { u match { case { nope } => 1, case _ => 2 } }
+fn g(u: G String | A) -> i32 { u match { case { v } => v, case { ok } => ok } }
+fn main() { print(f(A { ok: 1 })); print(g(A { ok: 1 })) }

@@ -792,5 +792,20 @@
   {"id": "exec/06_01_array_literal_expected_interface","status": "seeded","spec_sections": ["6.1.1","7.1.4"],"focus": "an array literal expected as Iterable i64 takes i64 elements through impl Iterable T for Array T"},
   {"id": "exec/10_71_generic_interface_field_assignment","status": "seeded","spec_sections": ["4.5","10.3.4"],"focus": "assignment to a field typed with a generic interface replaces its value"},
   {"id": "exec/12_30_future_value_operands", "status": "seeded", "spec_sections": ["12.3.1"], "focus": "a Future as an operand, under propagation and through type inference"},
-  {"id": "exec/12_31_await_mixed_arms", "status": "seeded", "spec_sections": ["12.6"], "focus": "await arms of different Awaitable types, futures and user-defined arms"}
+  {"id": "exec/12_31_await_mixed_arms", "status": "seeded", "spec_sections": ["12.6"], "focus": "await arms of different Awaitable types, futures and user-defined arms"},
+  {"id": "exec/07_06_placeholder_lambda_contexts", "status": "seeded", "spec_sections": ["7.6.3", "11.2.3"], "focus": "placeholder lambdas take their type from the parameter they fill and capture locals in every expression form"},
+  {"id": "exec/08_03_nonlocal_break_closures", "status": "seeded", "spec_sections": ["8.3.2", "8.3.3", "11.3"], "focus": "break leaves a breakpoint from closures, iterator bodies and local functions, runs ensure, passes rescue, and errors once the breakpoint has exited"},
+  {"id": "exec/08_03_nonlocal_break_generics", "status": "seeded", "spec_sections": ["8.3.2", "8.3.3"], "focus": "non-local break in generic functions, placeholder handlers, global initialisers, shadowed labels and runtime-defined code"},
+  {"id": "exec/08_03_break_value_types", "status": "seeded", "spec_sections": ["8.2.3", "8.3.3"], "focus": "a breakpoint or loop has the union of its break payloads and its normal result"},
+  {"id": "exec/09_02_static_method_overloads", "status": "seeded", "spec_sections": ["7.7", "9.2"], "focus": "type-qualified functions overload by arity and parameter type, also in runtime-defined code"},
+  {"id": "exec/09_04_interface_receiver_free_functions", "status": "seeded", "spec_sections": ["9.4"], "focus": "a free function whose first parameter is an interface or a bounded parameter is callable on any value that satisfies it"},
+  {"id": "exec/07_04_functions_implement_apply", "status": "seeded", "spec_sections": ["7.4.4", "10.2"], "focus": "functions satisfy Apply as arguments, bounds and receivers; a value of a type bounded by Apply is callable"},
+  {"id": "exec/09_04_named_method_tie", "status": "seeded", "spec_sections": ["9.4"], "focus": "a method imported by name wins the tie with the same method of another imported package"},
+  {"id": "exec/07_01_imported_string_widening", "status": "seeded", "spec_sections": ["7.1.4", "6.1.4"], "focus": "String imported from able.text.string is the primitive type in widening and unions"},
+  {"id": "exec/06_12_module_types_shadow_kernel_names", "status": "seeded", "spec_sections": ["6.12.0", "9.2"], "focus": "a module's own type shadows the kernel type of the same name, including its type-qualified functions"},
+  {"id": "exec/08_01_unnamed_struct_patterns_on_unions", "status": "seeded", "spec_sections": ["5.2.3", "8.1.2"], "focus": "a struct pattern without a type name matches every union member that has its fields"},
+  {"id": "exec/08_01_unnamed_struct_patterns_diag", "status": "seeded", "spec_sections": ["5.2.3", "8.1.2"], "focus": "a struct pattern without a type name needs a union member with all its fields, and generic fields keep their type arguments"},
+  {"id": "exec/07_06_method_shorthand_placement_diag", "status": "seeded", "spec_sections": ["7.6.2"], "focus": "fn #name is only allowed in methods and impl blocks"},
+  {"id": "exec/08_03_break_across_task_diag", "status": "seeded", "spec_sections": ["8.3.3"], "focus": "a break cannot name a breakpoint outside its spawned task"},
+  {"id": "exec/07_06_placeholder_arity_diag", "status": "seeded", "spec_sections": ["7.6.3"], "focus": "a placeholder lambda with more parameters than the callback type is rejected in generic and plain methods"}
 ]

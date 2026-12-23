@@ -1,0 +1,15 @@
+{
+  "description": "a module's own type shadows the kernel type of the same name, including its type-qualified functions",
+  "expect": {
+    "stdout": [
+      "3",
+      "1",
+      "v",
+      "4",
+      "true",
+      "2",
+      "3"
+    ],
+    "exit": 0
+  }
+}
