@@ -225,12 +225,18 @@ func (c *Checker) arrayPatternIrrefutable(env *Environment, pattern *ast.ArrayPa
 // hold anything; an out-of-range literal is reported by the literal check.
 func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Pattern, value Type, rhs ast.Expression) (Type, bool) {
 	typed, ok := pattern.(*ast.TypedPattern)
-	if !ok || typed == nil || typed.TypeAnnotation == nil || inferredTypeAnnotation(typed.TypeAnnotation) || value == nil || isUnknownType(value) || containsUnknownType(value) {
-		return nil, false // a partly inferred value type makes no claim
+	if !ok || typed == nil || typed.TypeAnnotation == nil || inferredTypeAnnotation(typed.TypeAnnotation) || value == nil || isUnknownType(value) {
+		return nil, false
 	}
 	annotation := c.resolveTypeReference(typed.TypeAnnotation)
 	if annotation == nil || isUnknownType(annotation) {
 		return nil, false
+	}
+	if from, to := builtinShape(value), builtinShape(annotation); from != "" && to != "" && from != to {
+		return annotation, true // whatever their element, parameter or literal types
+	}
+	if containsUnknownType(value) {
+		return nil, false // a partly inferred value type makes no claim
 	}
 	if _, literal := literalMismatchMessage(value, annotation); literal {
 		return nil, false
@@ -276,6 +282,28 @@ func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Patte
 		}
 	}
 	return annotation, true
+}
+
+// builtinShape classifies the built-in types no conversion crosses: a number is
+// never a String, and neither is ever a function or an Array. Other types,
+// which may be unions, interfaces or implement Apply, have no shape.
+func builtinShape(typ Type) string {
+	switch t := normalizeSpecialType(unwrapPatternCoverageAlias(typ)).(type) {
+	case IntegerType, FloatType:
+		return "number"
+	case PrimitiveType:
+		switch t.Kind {
+		case PrimitiveInt, PrimitiveFloat:
+			return "number"
+		case PrimitiveBool, PrimitiveChar, PrimitiveString:
+			return string(t.Kind)
+		}
+	case FunctionType:
+		return "function"
+	case ArrayType:
+		return "array"
+	}
+	return ""
 }
 
 func containsUntypedNumericLiteral(expr ast.Expression) bool {

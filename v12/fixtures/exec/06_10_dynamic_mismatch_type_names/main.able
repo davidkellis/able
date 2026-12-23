@@ -1,0 +1,20 @@
+## Mismatches raised by unchecked code name types as Able source writes them.
+dynimport names.{as_function, as_union, as_iterator, as_list}
+
+fn message(run: () -> void) -> String {
+  do { run(); "matched" } rescue { case e: Error => e.message() }
+}
+
+fn main() -> void {
+  dyn.def_package("names")!!.def(`
+struct Box T { value: T }
+fn as_function() -> void { f: (i32, Box String) -> ?i32 := 5 }
+fn as_union(v) -> void { u: String | i32 | Array bool := v }
+fn as_iterator() -> void { i: Iterator (Box i32) := 5 }
+fn as_list(v) -> void { l: Array (i32 -> bool) := v }
+`)!!
+  print(message({ => as_function() }))
+  print(message({ => as_union('c') }))
+  print(message({ => as_iterator() }))
+  print(message({ => as_list("s") }))
+}

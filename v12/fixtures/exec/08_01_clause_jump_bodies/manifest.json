@@ -1,0 +1,19 @@
+{
+  "description": "Match and rescue clause bodies that are jumps, raises or assignments without braces",
+  "expect": {
+    "stdout": [
+      "4",
+      "bad 2",
+      "bad 1",
+      "1",
+      "6",
+      "other",
+      "after",
+      "8",
+      "18",
+      "0",
+      "5"
+    ],
+    "exit": 0
+  }
+}

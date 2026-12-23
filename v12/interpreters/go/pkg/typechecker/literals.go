@@ -20,6 +20,8 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 			diags = c.checkPlaceholderUsingCall(env, call)
 		} else if ok {
 			diags = c.checkPlaceholderCallArity(env, call)
+		} else if branch, ok := expr.(*ast.IfExpression); ok {
+			diags = placeholderConditionDiagnostics(branch)
 		}
 		params := make([]Type, plan.paramCount)
 		for i := range params {

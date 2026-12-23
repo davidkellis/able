@@ -30,7 +30,7 @@ func dynamicScalarTag(typ valType) string {
 	case kindNil:
 		return "nil"
 	default:
-		return typ.String()
+		return typ.carrierKey()
 	}
 }
 

@@ -106,7 +106,7 @@ func (g *gen) emitInterfaceView(got, want valType, at ast.Node) error {
 		return g.fail(at, "%v", err)
 	}
 	if iface == nil {
-		return g.fail(at, "interface %s is not available", want.class)
+		return g.fail(at, "interface %s is not available", want)
 	}
 	selected, err := selectTypeInterfaceImplementation(got, iface, g.structs)
 	if err != nil {
@@ -273,7 +273,7 @@ func emitInterfaceViewClass(name string, view interfaceView) ([]byte, error) {
 			}
 		}
 		if selected == nil {
-			return nil, fmt.Errorf("missing interface slot %s on %s (%s)", slotKey, name, view.value.descriptor())
+			return nil, fmt.Errorf("missing interface slot %s on %s (%s)", slotKey, name, view.value.String())
 		}
 		f := newAssembler(pool)
 		f.noteLocal(0, vinfo{kind: vtObject, class: name})

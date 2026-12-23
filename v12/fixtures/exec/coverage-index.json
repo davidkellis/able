@@ -901,5 +901,8 @@
   {"id": "exec/10_24_named_impl_and_base_calls", "status": "seeded", "spec_sections": ["10.1", "10.2", "10.3"], "focus": "named implementation defaults, base interface receivers, interface self variables"},
   {"id": "exec/10_24_named_impl_and_base_calls_diag", "status": "seeded", "spec_sections": ["10.1", "10.3"], "focus": "wrong receivers of named implementations and derived interfaces"},
   {"id": "exec/04_06_01_union_member_order", "status": "seeded", "spec_sections": ["4.6", "6.10"], "focus": "union member order and widening"},
-  {"id": "exec/05_02_nested_field_patterns", "status": "seeded", "spec_sections": ["5.2.3", "5.2.5", "5.2.6"], "focus": "Named-field pattern entries (plain, renamed, annotated) followed by nested struct or array patterns bind the field and destructure its value"}
+  {"id": "exec/05_02_nested_field_patterns", "status": "seeded", "spec_sections": ["5.2.3", "5.2.5", "5.2.6"], "focus": "Named-field pattern entries (plain, renamed, annotated) followed by nested struct or array patterns bind the field and destructure its value"},
+  {"id": "exec/05_02_declared_type_shape_diag", "status": "seeded", "spec_sections": ["5.2.7", "5.2.8", "7.6.3"], "focus": "Annotations a value of another built-in shape can never have, and placeholders in an if condition, are compile-time errors"},
+  {"id": "exec/06_10_dynamic_mismatch_type_names", "status": "seeded", "spec_sections": ["6.10", "5.2.7"], "focus": "Mismatch messages of unchecked code name function, union, array and iterator types as Able source does"},
+  {"id": "exec/08_01_clause_jump_bodies", "status": "seeded", "spec_sections": ["8.1.2", "11.3.2"], "focus": "Match and rescue clause bodies that are jumps, raises or assignments without braces"}
 ]

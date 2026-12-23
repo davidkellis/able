@@ -120,7 +120,7 @@ func (g *gen) declareName(name string, typ valType, at ast.Node, seen map[string
 	}
 	if existing, ok := g.lookupBinding(name); ok {
 		if !g.assignable(typ, existing.typ) {
-			return 0, g.fail(at, "%s expects %s", name, existing.typ.descriptor())
+			return 0, g.fail(at, "%s expects %s", name, existing.typ.String())
 		}
 		return 0, nil
 	}
@@ -302,7 +302,7 @@ func (g *gen) emitDestructureAs(expr *ast.AssignmentExpression, use destructureU
 		return err
 	}
 	if !got.same(subject.typ) {
-		return g.fail(expr.Right, "pattern expects %s", subject.typ.descriptor())
+		return g.fail(expr.Right, "pattern expects %s", subject.typ.String())
 	}
 	g.store(subject.slot, subject.typ)
 	g.initializeTypedAssertion(expr)

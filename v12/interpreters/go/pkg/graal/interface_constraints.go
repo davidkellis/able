@@ -6,7 +6,7 @@ func bindConstraintDictionaries(value valType, classes []string, structs map[str
 	value.dictionaries = append([]*ifaceLayout(nil), value.dictionaries...)
 	for _, class := range classes {
 		if !typeImplementsClass(value, class, structs) {
-			return valType{}, fmt.Errorf("%s does not implement %s", value, class)
+			return valType{}, fmt.Errorf("%s does not implement %s", value, interfaceLabel(class))
 		}
 		// An existential already carries its dictionary at runtime. Concrete
 		// specialization records the caller's choice in its compile-time metadata.
