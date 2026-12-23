@@ -19,6 +19,9 @@ func TestUninferredTypeArgumentDiagnostic(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := compileSource("open.able", []byte(tc.declarations+"\nfn main() { print("+tc.call+") }"))
 			want := "cannot infer type argument " + tc.parameter + " of this call to " + tc.callee + "; write it explicitly"
+			if tc.name == "owner" { // the type before the dot takes the argument
+				want = "cannot infer type parameter T of Bx: nothing in this call of Bx.tag determines it"
+			}
 			if err == nil || !strings.Contains(err.Error(), want) || strings.Contains(err.Error(), "cannot resolve type") {
 				t.Fatalf("expected %q, got %v", want, err)
 			}

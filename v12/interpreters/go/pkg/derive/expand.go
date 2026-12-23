@@ -46,7 +46,7 @@ func expand(module *ast.Module, outer, kernel Lookup, origins map[ast.Node]strin
 			path := origins[impl]
 			if path != "" {
 				start := impl.Span().Start
-				return fmt.Errorf("typechecker: %s:%d:%d: %w", path, start.Line, start.Column, err)
+				return fmt.Errorf("typechecker: %s:%d:%d %w", path, start.Line, start.Column, err)
 			}
 			return err
 		}
