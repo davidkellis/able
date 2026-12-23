@@ -675,7 +675,8 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 	}
 }
 
-func (g *gen) emitRawExpr(expr ast.Expression) (valType, error) {
+func (g *gen) emitRawExpr(expr ast.Expression) (_ valType, err error) {
+	defer func() { locateAmbiguity(err, expr) }()
 	if binding, found := g.importedCallableValue(expr); found {
 		g.emitDynamicConsumer(binding, "()"+fieldValueType().descriptor(), "reference")
 		return dynamicValueType(), nil

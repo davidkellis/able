@@ -345,7 +345,8 @@ func (g *gen) layoutByClass(class string) *structLayout {
 	return layoutByClassName(g.structs, class)
 }
 
-func (g *gen) inferRawType(expr ast.Expression) (valType, error) {
+func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
+	defer func() { locateAmbiguity(err, expr) }()
 	if _, found := g.importedCallableValue(expr); found {
 		return dynamicValueType(), nil
 	}

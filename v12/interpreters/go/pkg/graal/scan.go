@@ -216,7 +216,8 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 	return nil
 }
 
-func (g *gen) scanExpr(expr ast.Expression) error {
+func (g *gen) scanExpr(expr ast.Expression) (err error) {
+	defer func() { locateAmbiguity(err, expr) }()
 	if expr == nil {
 		return nil
 	}

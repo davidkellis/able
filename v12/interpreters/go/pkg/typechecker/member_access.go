@@ -151,7 +151,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		}
 		if len(candidates) > 1 {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: ambiguous method resolution for '%s'", memberName),
+				Message: ambiguousOverloadMessage(functionTypeLabels(memberName, candidates)),
 				Node:    expr,
 			})
 			c.infer.set(expr, UnknownType{})
@@ -231,7 +231,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		}
 		if len(candidates) > 1 {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: ambiguous method resolution for '%s'", memberName),
+				Message: ambiguousOverloadMessage(functionTypeLabels(memberName, candidates)),
 				Node:    expr,
 			})
 			c.infer.set(expr, UnknownType{})
@@ -285,7 +285,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		}
 		if len(candidates) > 1 {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: ambiguous method resolution for '%s'", memberName),
+				Message: ambiguousOverloadMessage(functionTypeLabels(memberName, candidates)),
 				Node:    expr,
 			})
 			c.infer.set(expr, UnknownType{})
@@ -338,7 +338,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		}
 		if len(candidates) > 1 {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: ambiguous method resolution for '%s'", memberName),
+				Message: ambiguousOverloadMessage(functionTypeLabels(memberName, candidates)),
 				Node:    expr,
 			})
 			c.infer.set(expr, UnknownType{})
@@ -390,7 +390,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			}
 			if len(candidates) > 1 {
 				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: ambiguous method resolution for '%s'", memberName),
+					Message: ambiguousOverloadMessage(functionTypeLabels(memberName, candidates)),
 					Node:    expr,
 				})
 				c.infer.set(expr, UnknownType{})
@@ -635,7 +635,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		}
 		if len(candidates) > 1 {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: ambiguous method resolution for '%s'", memberName),
+				Message: ambiguousOverloadMessage(functionTypeLabels(memberName, candidates)),
 				Node:    expr,
 			})
 			c.infer.set(expr, UnknownType{})
@@ -862,7 +862,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		}
 		if len(candidates) > 1 {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: ambiguous method resolution for '%s'", memberName),
+				Message: ambiguousOverloadMessage(functionTypeLabels(memberName, candidates)),
 				Node:    expr,
 			})
 			c.infer.set(expr, UnknownType{})

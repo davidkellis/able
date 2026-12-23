@@ -53,7 +53,7 @@
     "typechecker: v12/fixtures/ast/errors/alias_reexport_impl_ambiguity/source.able:8:1 typechecker: ambiguous implementations of Taggable for Widget: impl Taggable for Widget"
   ],
   "errors/alias_reexport_method_ambiguity": [
-    "typechecker: v12/fixtures/ast/errors/alias_reexport_method_ambiguity/source.able:8:1 typechecker: ambiguous overload for tag"
+    "typechecker: v12/fixtures/ast/errors/alias_reexport_method_ambiguity/source.able:8:1 typechecker: ambiguous overload; candidates: alias_reexport_method_ambiguity_a.Widget.tag(Self) -> String, alias_reexport_method_ambiguity_b.Widget.tag(Self) -> String"
   ],
   "errors/ambiguous_impl_generic_concrete": [
     "typechecker: v12/fixtures/ast/errors/ambiguous_impl_generic_concrete/source.able:41:3 typechecker: ambiguous implementations of Show for Wrapper Point: impl Show for Wrapper T"

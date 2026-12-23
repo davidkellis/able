@@ -39,6 +39,7 @@ func (c *Checker) lookupMethodInMethodSets(object Type, name string, allowMethod
 		fn        FunctionType
 		score     int
 		selection MethodSelection
+		pkg       string
 	}
 	var candidates []candidate
 	for _, spec := range c.methodSets {
@@ -135,6 +136,7 @@ func (c *Checker) lookupMethodInMethodSets(object Type, name string, allowMethod
 			fn:        method,
 			score:     score,
 			selection: selection,
+			pkg:       spec.Package,
 		})
 	}
 	if len(candidates) == 0 {
@@ -161,16 +163,14 @@ func (c *Checker) lookupMethodInMethodSets(object Type, name string, allowMethod
 		c.lastMethodSelection = candidates[named].selection
 		return candidates[named].fn, candidates[named].score, true, ""
 	}
-	for idx, cand := range candidates {
-		if idx == bestIdx {
-			continue
+	var tied []string
+	for _, cand := range candidates {
+		if cand.score == best.score && functionSignaturesEquivalent(cand.fn, best.fn) {
+			tied = append(tied, methodSetLabel(cand.selection, cand.pkg, name, cand.fn))
 		}
-		if cand.score != best.score {
-			continue
-		}
-		if functionSignaturesEquivalent(cand.fn, best.fn) {
-			return FunctionType{}, -1, false, fmt.Sprintf("ambiguous overload for %s", name)
-		}
+	}
+	if len(tied) > 1 {
+		return FunctionType{}, -1, false, strings.TrimPrefix(ambiguousOverloadMessage(tied), "typechecker: ")
 	}
 	c.lastMethodSelection = best.selection
 	return best.fn, best.score, true, ""

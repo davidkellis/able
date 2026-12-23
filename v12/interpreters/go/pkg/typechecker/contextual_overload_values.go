@@ -46,7 +46,7 @@ func (c *Checker) contextualFunctionValue(expr ast.Expression, actual Type, expe
 	} else {
 		best, ambiguous := c.selectBestOverload(candidates)
 		if ambiguous {
-			message = "typechecker: ambiguous overload for callable context"
+			message = ambiguousOverloadMessage(tiedOverloadLabels("", candidates))
 		} else if exactTypeEquivalent(best.inst, expected) {
 			return nil, best.inst
 		} else {
