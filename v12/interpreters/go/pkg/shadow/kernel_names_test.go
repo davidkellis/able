@@ -9,6 +9,7 @@ import (
 	"able/interpreter-go/pkg/parser"
 )
 
+// kernelDeclarations are the kernel's public types by name.
 func kernelDeclarations(t *testing.T) map[string]ast.Statement {
 	t.Helper()
 	files, err := filepath.Glob("../../../../kernel/src/*.able")
@@ -31,12 +32,26 @@ func kernelDeclarations(t *testing.T) map[string]ast.Statement {
 			t.Fatal(err)
 		}
 		for _, stmt := range module.Body {
-			if id := typeDeclaration(stmt); id != nil {
+			if id := typeDeclaration(stmt); id != nil && !isPrivate(stmt) {
 				declared[id.Name] = stmt
 			}
 		}
 	}
 	return declared
+}
+
+func isPrivate(stmt ast.Statement) bool {
+	switch def := stmt.(type) {
+	case *ast.StructDefinition:
+		return def.IsPrivate
+	case *ast.UnionDefinition:
+		return def.IsPrivate
+	case *ast.InterfaceDefinition:
+		return def.IsPrivate
+	case *ast.TypeAliasDefinition:
+		return def.IsPrivate
+	}
+	return false
 }
 
 func TestKernelTypesMatchTheKernel(t *testing.T) {
