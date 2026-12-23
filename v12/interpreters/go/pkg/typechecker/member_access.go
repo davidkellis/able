@@ -254,6 +254,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			c.infer.set(expr, UnknownType{})
 			return diags, UnknownType{}
 		}
+		if field, ok := c.arrayField(memberName); ok && c.activeMemberCall != expr {
+			return diags, c.finalizeMemberAccessType(expr, wrapType, field)
+		}
 		var (
 			candidates  []FunctionType
 			methodFound bool

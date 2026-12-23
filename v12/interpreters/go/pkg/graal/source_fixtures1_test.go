@@ -740,10 +740,10 @@ fn main() {
 
 const stringLenParitySource = `
 fn main() {
-  print("ada".len_bytes)
-  print("".len_bytes)
-  print("hello".len_bytes)
-  print("café".len_bytes)
+  print("ada".utf8_len)
+  print("".utf8_len)
+  print("hello".utf8_len)
+  print("café".utf8_len)
 }
 `
 

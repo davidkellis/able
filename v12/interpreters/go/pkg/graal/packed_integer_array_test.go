@@ -21,7 +21,7 @@ fn main() {
  values:=bytes();values.reserve(24_i32);values.pop()
  text:=Text.from_bytes(values);print(text)
  values[0]=122_u8;print(text)
- snapshot:=text.bytes;snapshot[0]=120_u8;print(text)
+ snapshot:=text.utf8;snapshot[0]=120_u8;print(text)
  ascii:=[97_u8,255_u8];ascii.pop();plain:=Text.from_bytes(ascii)
  ascii[0]=122_u8;print(plain)
 }`)

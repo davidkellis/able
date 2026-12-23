@@ -186,7 +186,8 @@ type CheckResult struct {
 }
 
 type packageExports struct {
-	module *ast.Module
+	module  *ast.Module
+	origins map[ast.Node]string
 	// nominals are the struct, union and interface names the package declares.
 	nominals   map[string]struct{}
 	name       string

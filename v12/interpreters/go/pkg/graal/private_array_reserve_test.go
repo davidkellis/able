@@ -47,7 +47,7 @@ func TestPrivateArrayReserveGrowthAndLaterCapture(t *testing.T) {
 fn report(n:i64) {
  data:=build(n);alias:=data;sum:=0_i64
  for value in data {sum+=value as i64}
- print(data.length);print(data.capacity);print(sum)
+ print(data.length);print(data.allocated);print(sum)
  if data.length>0 {alias[0]=19_u8;print(data[0] or {e=>raise e})}
 }
 fn main() {
@@ -138,9 +138,9 @@ func TestPrivateArrayReserveGuardBoundsAndFallbackShapes(t *testing.T) {
  fn stride(n:i64)->Array i64 {a:Array i64:=[];i:=0_i64;while i<n {a.push(i);i+=2_i64};a}
  fn down(n:i64)->Array i64 {a:Array i64:=[];i:=n;while i>0_i64 {a.push(i);i-=1_i64};a}
  fn main()->void {
-  for n in [1048575_i64,1048576_i64,1048577_i64] {a:=bytes(n);print(a.length);print(a.capacity);print(a[n-1_i64] or {e=>raise e})}
-  for n in [131071_i64,131072_i64,131073_i64] {a:=longs(n);print(a.length);print(a.capacity);print(a[n-1_i64] or {e=>raise e})}
-  print(offset(5_i64));print(offset(5_i64).capacity);print(stride(9_i64));print(stride(9_i64).capacity);print(down(5_i64))
+  for n in [1048575_i64,1048576_i64,1048577_i64] {a:=bytes(n);print(a.length);print(a.allocated);print(a[n-1_i64] or {e=>raise e})}
+  for n in [131071_i64,131072_i64,131073_i64] {a:=longs(n);print(a.length);print(a.allocated);print(a[n-1_i64] or {e=>raise e})}
+  print(offset(5_i64));print(offset(5_i64).allocated);print(stride(9_i64));print(stride(9_i64).allocated);print(down(5_i64))
  }`
 	want := "1048575\n1048576\n7\n1048576\n1048576\n7\n1048577\n2097152\n7\n131071\n131072\n131070\n131072\n131072\n131071\n131073\n262144\n131072\n[1, 2, 3, 4]\n4\n[0, 2, 4, 6, 8]\n8\n[5, 4, 3, 2, 1]\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "private_array_guards.able", source)); got != want {

@@ -10,8 +10,8 @@ func TestKernelArrayConstructorCallableContexts(t *testing.T) {
  fn allocator<T>()->(i32)->Array T{Array.with_capacity}
  fn main()->void{
   allocate:(i32)->Array i32:=Array.with_capacity;copy:=allocate
-  a:=copy(3);a.push(7);b:=allocate(1);print(a.capacity);print(a.len());print(b.len())
-  empty:()->Array i32:=Array.new;c:=empty();print(c.capacity);print(c.len())
+  a:=copy(3);a.push(7);b:=allocate(1);print(a.allocated);print(a.len());print(b.len())
+  empty:()->Array i32:=Array.new;c:=empty();print(c.allocated);print(c.len())
   bytes:(i32)->Array u8:=allocator();d:=bytes(2);d.push(255);print(d.read_slot(0))
  }`
 	runScopedSource(t, source, "3\n1\n0\n0\n0\n255\n", false)
@@ -22,7 +22,7 @@ func TestKernelArrayConstructorSpawnContextAndFailures(t *testing.T) {
  fn count()->i32{print("count");3}
  fn main()->void{
   task:Future(Array i32):=spawn Array.with_capacity(count());a:=task.value()or{e=>raise e}
-  print(a.capacity);print(a.len())
+  print(a.allocated);print(a.len())
   empty:Future(Array i32):=spawn Array.new();print((empty.value()or{e=>raise e}).len())
   failed:Future(Array i32):=spawn Array.with_capacity(-1);print(failed.value()or{e=>e.message().contains("capacity")})
   do{bad:Future(Array i32):=spawn Array.with_capacity(do{raise "argument";0});print("wrong")}rescue{case e:Error=>print(e.message())}
@@ -47,7 +47,7 @@ func TestKernelArrayConstructorOperandTransfers(t *testing.T) {
 
 func TestDynamicKernelArrayConstructorCallables(t *testing.T) {
 	runDynamicArrayTests(t, []dynamicArrayTest{
-		{"constructor_value", "", "import able.kernel.{Array}\nfn make()->(i32)->Array i64{Array.with_capacity}", `b:=a(3);b.push(7_i64);print(b.capacity);print(b.read_slot(0))`, "3\n7\n"},
+		{"constructor_value", "", "import able.kernel.{Array}\nfn make()->(i32)->Array i64{Array.with_capacity}", `b:=a(3);b.push(7_i64);print(b.allocated);print(b.read_slot(0))`, "3\n7\n"},
 		{"constructor_transfer", "", "import able.kernel.{Array}\nfn make()->Array i64{Array.with_capacity(do{return [11_i64];0})}", `print(a.read_slot(0))`, "11\n"},
 	})
 }
@@ -114,7 +114,7 @@ func TestKernelArrayConstructorFixedAliasesAndPartials(t *testing.T) {
  fn main()->void{
   allocate:=Bytes.with_capacity;a:=allocate(3);a.push(255);print(a.read_slot(0))
   empty:=Bytes.new;print(empty().len())
-  deferred:(i32)->Array i32:=Array.with_capacity();print(deferred(4).capacity)
+  deferred:(i32)->Array i32:=Array.with_capacity();print(deferred(4).allocated)
   pair:(u8)->ByteVessel:=ByteVessel.pair(7_u8);print(pair(9_u8).first);print(pair(9_u8).second)
  }`
 	runScopedSource(t, source, "255\n0\n4\n7\n9\n", false)

@@ -12,13 +12,13 @@ fn source(a:Array i32)->Array i32 {print("receiver");a}
 fn value()->i8 {print("rhs");3_i8}
 fn main()->void {
  a:=[7,11];alias:=a
- print(width(source(a).length=value()));print(a.length);print(alias.capacity)
+ print(width(source(a).length=value()));print(a.length);print(alias.allocated)
  a.write_slot(2,13);print(alias.read_slot(2))
- print(a.capacity=9);print(alias.capacity);print(alias.length)
- print(a.capacity=1);print(alias.capacity);print(alias.length)
+ print(a.allocated=9);print(alias.allocated);print(alias.length)
+ print(a.allocated=1);print(alias.allocated);print(alias.length)
  print(a.length=1);print(alias.length);print(alias.read_slot(0))
  a.push(17);print(alias.read_slot(1));print(alias.length)
- a.length=0;print(alias.length);print(alias.capacity)
+ a.length=0;print(alias.length);print(alias.allocated)
 }`
 	runScopedSource(t, source, "rhs\nreceiver\ni32\n3\n4\n13\n9\n16\n3\n1\n16\n3\n1\n1\n7\n17\n2\n0\n16\n", false)
 }
@@ -29,9 +29,9 @@ fn negative()->i32 {print("rhs");-1}
 fn main()->void {
  a:=[7,11];
  (receiver(a).length=negative()) rescue {case e:Error=>print(e.message())}
- print(a.length);print(a.capacity);print(a.read_slot(1));
- (a.capacity=-1) rescue {case e:Error=>print(e.message())}
- print(a.length);print(a.capacity);print(a.read_slot(1));
+ print(a.length);print(a.allocated);print(a.read_slot(1));
+ (a.allocated=-1) rescue {case e:Error=>print(e.message())}
+ print(a.length);print(a.allocated);print(a.read_slot(1));
 }`
 	runScopedSource(t, source, "rhs\nreceiver\narray length must be a non-negative integer\n2\n2\n11\narray capacity must be a non-negative integer\n2\n2\n11\n", false)
 }
@@ -39,7 +39,7 @@ fn main()->void {
 func TestKernelArrayMetadataNullableGrowth(t *testing.T) {
 	source := `fn main()->void {
  a:Array(?i32):=[7,11];alias:=a;a.length=0;a.length=3
- print(alias.length);print(alias.capacity)
+ print(alias.length);print(alias.allocated)
  for item in a {print(item)}
  b:Array(nil|void|bool):=[false,void,nil]
  b.length=1;b.length=4
@@ -79,7 +79,7 @@ func TestKernelArrayMetadataWritesThroughDynamicArray(t *testing.T) {
  p.def("fn make()->Array i32{[7,11]};fn shrink(a:Array i32)->i32{a.length=1}")or{e=>raise e}
  dynimport array.metadata.writes.{make,shrink}
  a:=make();alias:=a
- print(a.capacity=9);print(alias.capacity)
+ print(a.allocated=9);print(alias.allocated)
  print(shrink(a));print(alias.length);print(alias[0])
 }`
 	runScopedSource(t, source, "9\n16\n1\n1\n7\n", false)
@@ -96,8 +96,8 @@ func TestKernelArrayMetadataDynamicFailuresAndFuture(t *testing.T) {
  dynimport array.metadata.failures.{make}
  a:=make();alias:=a
  (a.length="wrong")rescue{case e:Error=>print(e.message())}
- (a.capacity=3_i64)rescue{case e:Error=>print(e.message())}
- print(alias.length);print(alias.capacity);
+ (a.allocated=3_i64)rescue{case e:Error=>print(e.message())}
+ print(alias.length);print(alias.allocated);
  (a.length=-1)rescue{case e:Error=>print(e.message())}
  h:=spawn do{1};print(a.length=h);print(alias.length)
 }`

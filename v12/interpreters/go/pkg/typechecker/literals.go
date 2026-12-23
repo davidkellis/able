@@ -723,7 +723,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		resultType = applyReturn
 	} else if !isUnknownType(calleeType) {
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: cannot call non-callable value %s (missing Apply implementation)", typeName(calleeType)),
+			Message: fmt.Sprintf("typechecker: cannot call non-callable value %s (missing Apply implementation)%s", typeName(calleeType), c.uncallableFieldNote(e.Callee)),
 			Node:    e.Callee,
 		})
 	}

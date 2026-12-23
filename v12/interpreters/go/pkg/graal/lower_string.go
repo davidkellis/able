@@ -8,10 +8,10 @@ const stringArrayData = "[Ljava/lang/String;"
 
 func (g *gen) stringFieldType(expr *ast.MemberAccessExpression) (valType, error) {
 	id, ok := expr.Member.(*ast.Identifier)
-	if ok && id.Name == "bytes" {
+	if ok && id.Name == "utf8" {
 		return g.trackArray(arrayType(integerType(8, true))), nil
 	}
-	if !ok || id.Name != "len_bytes" {
+	if !ok || id.Name != "utf8_len" {
 		name := ""
 		if ok {
 			name = id.Name

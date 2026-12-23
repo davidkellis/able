@@ -20,8 +20,8 @@ func validatePrimitiveStringLayout(layout *structLayout) error {
 	for _, field := range layout.fields {
 		fields[field.name] = field.typ
 	}
-	if layout.positional || len(layout.fields) != 2 || len(fields) != 2 || !fields["bytes"].same(arrayType(integerType(8, true))) || !fields["len_bytes"].same(integerType(32, false)) {
-		return fmt.Errorf("primitive String representation requires bytes: Array u8 and len_bytes: i32")
+	if layout.positional || len(layout.fields) != 2 || len(fields) != 2 || !fields["utf8"].same(arrayType(integerType(8, true))) || !fields["utf8_len"].same(integerType(32, false)) {
+		return fmt.Errorf("primitive String representation requires utf8: Array u8 and utf8_len: i32")
 	}
 	return nil
 }
@@ -38,11 +38,11 @@ func (g *gen) emitPrimitiveStringLiteral(staged map[string]binding) (valType, er
 	kernelUTF8DecodeNeeded = true
 	return g.emitKernelOperation(func() (valType, error) {
 		prefix := append([]vinfo(nil), g.a.stack...)
-		g.loadStringRepresentationField(staged["bytes"], array)
+		g.loadStringRepresentationField(staged["utf8"], array)
 		g.a.dup()
 		g.a.getfield(array.class, "size", "I")
 		g.a.i2l()
-		g.loadStringRepresentationField(staged["len_bytes"], integerType(32, false))
+		g.loadStringRepresentationField(staged["utf8_len"], integerType(32, false))
 		g.a.lcmp()
 		valid := g.fresh("string_length_valid")
 		g.a.ifBranch(0x99, valid)

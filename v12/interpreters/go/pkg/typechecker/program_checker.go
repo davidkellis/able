@@ -105,7 +105,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 			diagnostics = append(diagnostics, diag)
 		}
 
-		for _, diag := range pc.captureExports(mod, checker) {
+		for _, diag := range append(pc.captureExports(mod, checker), pc.fieldMethodDiagnostics(mod, checker)...) {
 			diagnostics = append(diagnostics, ModuleDiagnostic{
 				Package:    mod.Package,
 				Files:      mod.Files,
@@ -567,6 +567,7 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 		nominals:       moduleNominalTypeNames(mod.AST),
 		name:           mod.Package,
 		module:         mod.AST,
+		origins:        mod.NodeOrigins,
 		visibility:     visibility,
 		symbols:        make(map[string]Type),
 		private:        make(map[string]Type),
