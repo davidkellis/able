@@ -1,0 +1,8 @@
+fn work(n: i32) -> !i32 { n * n }
+fn main() -> void {
+  task := spawn do { 1 }
+  print(task.value() match { case i: i32 => i, case _: FutureError => -1 })
+  x: i32 := task.value()
+  y := (spawn work(9)) or { 90 }
+  print(y match { case f: Future (!i32) => 1, case i: i32 => i })
+}

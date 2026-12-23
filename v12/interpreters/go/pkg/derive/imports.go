@@ -10,7 +10,14 @@ import (
 // ExpandPackage resolves derives through the same package-level declaration
 // scope as ordinary implementations, including qualified and selective imports.
 func ExpandPackage(module *ast.Module, packages map[string]*ast.Module, origins map[ast.Node]string) error {
-	if module == nil || !hasDerives(module) {
+	if module == nil {
+		return nil
+	}
+	kernelNames := map[string]bool{}
+	if owner := packages["able.kernel"]; owner != nil {
+		addSingletonImplementations(module, origins, kernelNames, owner == module)
+	}
+	if len(kernelNames) == 0 && !hasDerives(module) {
 		return nil
 	}
 	constructors := map[*ast.StructDefinition]string{}
@@ -44,7 +51,7 @@ func ExpandPackage(module *ast.Module, packages map[string]*ast.Module, origins 
 	kernel := func(name string) (ast.Statement, Lookup) {
 		return lookup.exported(packages["able.kernel"], name, map[lookupKey]bool{})
 	}
-	if err := expand(module, lookup.importScope(module), kernel, origins, constructor); err != nil {
+	if err := expand(module, lookup.importScope(module), kernel, origins, constructor, kernelNames); err != nil {
 		return err
 	}
 	module.Imports = append(module.Imports, imports...)

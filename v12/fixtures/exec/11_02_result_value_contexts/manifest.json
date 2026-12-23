@@ -6,7 +6,7 @@
       "problem",
       "value 11",
       "value 13",
-      "Future failed: boom",
+      "boom",
       "result",
       "value 7"
     ],

@@ -67,6 +67,8 @@ type Checker struct {
 	declaredCall   *ast.FunctionCall // later_use_using.go
 	callUsingLater *deferredUsing
 	importsMissing bool // open_call_parameters.go
+	// boundReceivers says which bounds supply members of type parameters.
+	boundReceivers BoundReceiverMap
 	// blockImports records method sets and impls added by imports inside the
 	// block currently being checked, so they can be removed when it ends.
 	blockImports []blockImportFrame
@@ -224,6 +226,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	// Reset inference map between runs.
 	c.infer = make(InferenceMap)
 	c.laterUseTypes = make(InferenceMap)
+	c.boundReceivers = make(BoundReceiverMap)
 	c.methodSelections = make(MethodSelectionMap)
 	c.callableSelections = make(CallableSelectionMap)
 	c.patternCoverage = make(PatternCoverageMap)

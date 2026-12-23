@@ -6,7 +6,7 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
-func (c *Checker) checkWhileLoop(env *Environment, loop *ast.WhileLoop) ([]Diagnostic, Type) {
+func (c *Checker) checkWhileLoop(env *Environment, loop *ast.WhileLoop, expected Type) ([]Diagnostic, Type) {
 	if loop == nil {
 		return nil, PrimitiveType{Kind: PrimitiveNil}
 	}
@@ -18,21 +18,40 @@ func (c *Checker) checkWhileLoop(env *Environment, loop *ast.WhileLoop) ([]Diagn
 	condDiags, _ := c.checkExpression(condEnv, loop.Condition)
 	diags = append(diags, condDiags...)
 
-	c.pushLoop(nil)
+	c.pushLoop(expected, !conditionAlwaysTrue(loop.Condition))
 	if loop.Body != nil {
 		bodyEnv := condEnv.Extend()
 		bodyDiags, _ := c.checkExpression(bodyEnv, loop.Body)
 		diags = append(diags, bodyDiags...)
 	}
-	// A loop's value is its exiting break's (spec 8.2.3); the body's own value
-	// is discarded. Without a break the loop never completes normally.
+	// The loop's value is its exiting break's, or void when it completes
+	// (spec 8.2.1, 8.2.2); the body's own value is discarded.
 	resultDiags, resultType := c.breakTargetType(c.popBreakTarget())
 	diags = append(diags, resultDiags...)
 	c.infer.set(loop, resultType)
 	return diags, resultType
 }
 
-func (c *Checker) checkForLoop(env *Environment, loop *ast.ForLoop) ([]Diagnostic, Type) {
+func conditionAlwaysTrue(condition ast.Expression) bool {
+	literal, ok := condition.(*ast.BooleanLiteral)
+	return ok && literal.Value
+}
+
+// checkBlockStatement checks a statement that is not an expression. The last
+// one of a block gives the block its value when it is a loop.
+func (c *Checker) checkBlockStatement(env *Environment, stmt ast.Statement, last bool, expected Type) ([]Diagnostic, Type) {
+	if last {
+		switch loop := stmt.(type) {
+		case *ast.WhileLoop:
+			return c.checkWhileLoop(env, loop, expected)
+		case *ast.ForLoop:
+			return c.checkForLoop(env, loop, expected)
+		}
+	}
+	return c.checkStatement(env, stmt), nil
+}
+
+func (c *Checker) checkForLoop(env *Environment, loop *ast.ForLoop, expected Type) ([]Diagnostic, Type) {
 	if loop == nil {
 		return nil, PrimitiveType{Kind: PrimitiveNil}
 	}
@@ -78,13 +97,13 @@ func (c *Checker) checkForLoop(env *Environment, loop *ast.ForLoop) ([]Diagnosti
 		}
 	}
 
-	c.pushLoop(nil)
+	c.pushLoop(expected, true)
 	if loop.Body != nil {
 		bodyDiags, _ := c.checkExpression(loopEnv, loop.Body)
 		diags = append(diags, bodyDiags...)
 	}
-	// A loop's value is its exiting break's (spec 8.2.3); the body's own value
-	// is discarded. Without a break the loop never completes normally.
+	// The loop's value is its exiting break's, or void when it completes
+	// (spec 8.2.1, 8.2.2); the body's own value is discarded.
 	resultDiags, resultType := c.breakTargetType(c.popBreakTarget())
 	diags = append(diags, resultDiags...)
 	c.infer.set(loop, resultType)
@@ -97,7 +116,7 @@ func (c *Checker) checkLoopExpression(env *Environment, loop *ast.LoopExpression
 	}
 	var diags []Diagnostic
 	bodyEnv := env.Extend()
-	c.pushLoop(expected)
+	c.pushLoop(expected, false)
 	if loop.Body != nil {
 		bodyDiags, _ := c.checkExpression(bodyEnv, loop.Body)
 		diags = append(diags, bodyDiags...)

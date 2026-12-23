@@ -1,0 +1,20 @@
+interface Mapper A for F _ {
+  fn map_to<B>(self: Self A, f: A -> B) -> Self B
+  fn zip<B, C>(self: Self A, other: Self B, f: (A, B) -> C) -> Self C
+}
+struct W T { v: T }
+impl Mapper T for W {
+  fn map_to<U>(self: W T, f: T -> U) -> W U { W { v: f(self.v) } }
+  fn zip<X, Y>(self: W T, other: W X, f: (T, X) -> Y) -> W Y { W { v: f(self.v, other.v) } }
+}
+interface Swap X for T { fn swap<Y>(self: Self, x: X, y: Y) -> Y; fn pick(self: Self, x: X, other: Y) -> X | Y }
+struct Other Y { y: Y }
+impl Swap Y for Other Y {
+  fn swap<Z>(self: Self, x: Y, y: Z) -> Z { y }
+  fn pick(self: Self, x: Y, other: Q) -> Q | Y { other }
+}
+fn main() -> void {
+  print(W { v: 1 }.map_to({ x => `n${x}` }).v)
+  print(W { v: 1 }.zip(W { v: 2 }, { a, b => a + b }).v)
+  print(Other { y: 1 }.swap(2, "s"))
+}

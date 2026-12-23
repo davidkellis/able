@@ -1,0 +1,18 @@
+interface Disp for T { fn disp(self: Self) -> String }
+struct W T { v: T }
+impl Disp for i32 { fn disp(self: Self) -> String { "i" } }
+impl Disp for W T where T: Disp { fn disp(self: Self) -> String { "w" } }
+fn need<T: Disp>(x: T) -> String { x.disp() }
+fn need_eq<T: Eq>(x: T) -> bool { x == x }
+methods W T where T: Disp {
+  fn show(self: Self) -> String { self.v.disp() }
+  fn make(v: T) -> W T { W { v } }
+}
+fn plain<T>(x: T) -> String { need(x) }
+fn other<T: Eq>(x: T) -> String { need(x) }
+fn wrapped<T>(x: T) -> String { need(W { v: x }) }
+fn listed<T>(x: T) -> bool { need_eq([x]) }
+fn method<T>(x: W T) -> String { x.show() }
+fn value<T>(x: W T) -> String { f := x.show; f() }
+fn static<T>(x: T) -> W T { W.make(x) }
+fn main() -> void { print(plain(1)) }

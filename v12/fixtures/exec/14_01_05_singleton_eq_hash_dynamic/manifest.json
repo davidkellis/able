@@ -1,0 +1,12 @@
+{
+  "description": "singleton structs of runtime-defined code implement Eq and Hash",
+  "expect": {
+    "stdout": [
+      "true false 2 false",
+      "true",
+      "true",
+      "true"
+    ],
+    "exit": 0
+  }
+}

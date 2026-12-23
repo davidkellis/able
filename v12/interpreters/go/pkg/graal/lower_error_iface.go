@@ -67,39 +67,44 @@ func collectErrorImpls(filename string, module *ast.Module, structs map[string]*
 		}
 	}
 	separate := len(impls)
+	noted := len(errorBlankets)
+	errorBlanketsPending = true
 	for index, impl := range append(impls, parts...) {
 		inferImplGenerics(impl, structs, ifaces)
-		if len(impl.GenericParams) > 0 && len(impl.InterfaceArgs) == 0 {
-			sigs, err := noteGenericErrorImpl(filename, impl, structs, ifaces)
-			if err != nil {
+		if len(impl.InterfaceArgs) > 0 {
+			return nil, fmt.Errorf("%s:%d: Error takes no type arguments", filename, lineOf(impl))
+		}
+		if _, applied := impl.TargetType.(*ast.GenericTypeExpression); applied || len(impl.GenericParams) > 0 {
+			if err := noteGenericErrorImpl(filename, impl, index >= separate, structs, ifaces); err != nil {
 				return nil, placeError(filename, impl, err)
 			}
-			fns = append(fns, sigs...)
 			continue
 		}
-		if len(impl.GenericParams) > 0 || len(impl.InterfaceArgs) > 0 {
-			return nil, fmt.Errorf("%s:%d: this impl is not lowered yet", filename, lineOf(impl))
+		target, err := resolveTypeEnv(impl.TargetType, structs, ifaces, nil)
+		if err != nil {
+			return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
 		}
-		simple, ok := impl.TargetType.(*ast.SimpleTypeExpression)
-		if !ok || simple.Name == nil {
+		layout := layoutByClassName(structs, target.class)
+		// A builtin error and the kernel's declaration of it share a class; the
+		// name selects the one this package uses.
+		if name, ok := typeNameOf(impl.TargetType); ok && structs[name] != nil && structs[name].className == target.class {
+			layout = structs[name]
+		}
+		if target.kind != kindStruct || layout == nil {
 			return nil, fmt.Errorf("%s:%d: impl Error needs a struct target", filename, lineOf(impl))
-		}
-		layout := structs[simple.Name.Name]
-		if layout == nil {
-			return nil, fmt.Errorf("%s:%d: unknown struct %s", filename, lineOf(impl), simple.Name.Name)
 		}
 		if index >= separate && layout.implementsError {
 			continue // a separate implementation of the base serves it (§10.2.2)
 		}
-		if seen[layout.name] {
+		if seen[layout.className] {
 			return nil, fmt.Errorf("%s:%d: duplicate impl Error for %s", filename, lineOf(impl), layout.name)
 		}
-		seen[layout.name] = true
+		seen[layout.className] = true
 		message, cause, err := errorImplMethods(filename, impl, layout.name)
 		if err != nil {
 			return nil, err
 		}
-		self := valType{kind: kindStruct, class: layout.className}
+		self := layoutSelfType(layout)
 		msgSig, err := errorMethodSig(filename, structs, ifaces, layout, message, self, stringType(), "message")
 		if err != nil {
 			return nil, err
@@ -113,7 +118,8 @@ func collectErrorImpls(filename string, module *ast.Module, structs map[string]*
 		layout.errorCauseJVM = causeSig.jvm
 		fns = append(fns, msgSig, causeSig)
 	}
-	return fns, nil
+	generic, err := applyNotedErrorImpls(noted)
+	return append(fns, generic...), err
 }
 
 func errorImplMethods(filename string, impl *ast.ImplementationDefinition, target string) (*ast.FunctionDefinition, *ast.FunctionDefinition, error) {
@@ -228,14 +234,6 @@ func emitBuiltinMessage(pool *constPool, layout *structLayout) (methodInfo, erro
 		a := newAssembler(pool)
 		a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})
 		a.ldcString(text)
-		a.areturn()
-		return a.finish(0x0001, "message", "()Ljava/lang/String;")
-	}
-	if layout.className == futureErrorClass {
-		a := newAssembler(pool)
-		a.noteLocal(0, vinfo{kind: vtObject, class: futureErrorClass})
-		a.aload(0)
-		a.invoke(0xb8, futuresClass, "reportedFutureMessage", "(Ljava/lang/Object;)Ljava/lang/String;", false)
 		a.areturn()
 		return a.finish(0x0001, "message", "()Ljava/lang/String;")
 	}

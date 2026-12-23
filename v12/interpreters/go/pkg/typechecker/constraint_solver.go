@@ -157,6 +157,12 @@ func (c *Checker) evaluateObligation(ob ConstraintObligation) []Diagnostic {
 func (c *Checker) resolveConstraintInterfaceType(t Type) interfaceResolution {
 	switch val := t.(type) {
 	case InterfaceType:
+		if val.Methods == nil && val.Bases == nil {
+			// An interface's own signatures name it before it is complete.
+			if full := c.interfaceFromName(val.InterfaceName); full.err == "" && full.name == val.InterfaceName && len(full.args) == 0 {
+				return full
+			}
+		}
 		return interfaceResolution{iface: val, name: val.InterfaceName}
 	case AppliedType:
 		base := c.resolveConstraintInterfaceType(val.Base)

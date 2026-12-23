@@ -1,0 +1,23 @@
+{
+  "description": "impl Error for generic structs: implicit and declared parameters, bounds, applications and specificity",
+  "expect": {
+    "stdout": [
+      "wrap",
+      "wrap i32 1",
+      "text true",
+      "text 2.5",
+      "wrap i32 1",
+      "3",
+      "wrap",
+      "8",
+      "wrap",
+      "pair",
+      "2 texts",
+      "old",
+      "http",
+      "404 http",
+      "boxed"
+    ],
+    "exit": 0
+  }
+}

@@ -11,6 +11,7 @@ import (
 type breakTarget struct {
 	label    string // of a breakpoint
 	loop     bool
+	ends     bool // a loop that can complete without a break, with void
 	barrier  bool // a function body: an unlabeled break cannot leave it
 	expected Type
 	sources  []ast.Node
@@ -30,8 +31,8 @@ func (t *breakTarget) record(source ast.Node, value ast.Expression, typ Type) {
 	t.types = append(t.types, typ)
 }
 
-func (c *Checker) pushLoop(expected Type) {
-	c.breakTargets = append(c.breakTargets, &breakTarget{loop: true, expected: expected})
+func (c *Checker) pushLoop(expected Type, ends bool) {
+	c.breakTargets = append(c.breakTargets, &breakTarget{loop: true, ends: ends, expected: expected})
 }
 
 func (c *Checker) pushBreakpoint(label string, expected Type) {
@@ -92,6 +93,9 @@ func (c *Checker) breakTargetType(target *breakTarget) ([]Diagnostic, Type) {
 	var diags []Diagnostic
 	if !contextual {
 		types, diags = c.adoptBranchSiblings(target.values, types)
+	}
+	if target.ends {
+		types = append(slices.Clone(types), StructType{StructName: "void"})
 	}
 	if contextual && len(types) != 0 && !slices.ContainsFunc(types, func(typ Type) bool {
 		return !c.typeAssignableInExpectedContext(typ, target.expected)

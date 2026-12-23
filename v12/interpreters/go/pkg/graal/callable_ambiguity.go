@@ -22,7 +22,22 @@ func (e *callableAmbiguity) Error() string {
 	return fmt.Sprintf("%s:%d: ambiguous overload; candidates: %s", e.file, lineOf(e.node), strings.Join(e.candidates, ", "))
 }
 
+// undeterminedOwner is a call through a generic type's name that leaves one of
+// its type parameters open.
+type undeterminedOwner struct {
+	file, parameter, owner, method string
+	node                           ast.Node
+}
+
+func (e *undeterminedOwner) Error() string {
+	return fmt.Sprintf("%s:%d: cannot infer type parameter %s of %s: nothing in this call of %s.%s determines it", e.file, lineOf(e.node), e.parameter, e.owner, e.owner, e.method)
+}
+
 func locateAmbiguity(err error, node ast.Node) {
+	var undetermined *undeterminedOwner
+	if err != nil && errors.As(err, &undetermined) && lineOf(undetermined.node).line == 0 {
+		undetermined.node = node
+	}
 	var ambiguity *callableAmbiguity
 	if err != nil && errors.As(err, &ambiguity) && lineOf(ambiguity.node).line == 0 {
 		ambiguity.node = node

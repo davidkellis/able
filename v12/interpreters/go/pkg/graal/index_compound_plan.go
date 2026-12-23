@@ -11,6 +11,7 @@ type indexState struct {
 	indexStoredRHS     map[*ast.IndexExpression]binding
 	indexCompoundPlans map[*ast.BlockExpression]*ast.BlockExpression
 	propagatingIndex   *ast.IndexExpression
+	unwrappingIndex    bool // `!!`: its bounds Error is raised, not returned
 }
 
 func (g *gen) initIndexState() {

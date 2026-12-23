@@ -267,6 +267,9 @@ type ConstraintObligation struct {
 	designations *designationSet
 	// open lists the called function's type parameters that nothing fixed.
 	open []string
+	// undetermined marks an obligation of a call that does not fix the type
+	// parameter it is about.
+	undetermined bool
 }
 
 type TypeParameterType struct {

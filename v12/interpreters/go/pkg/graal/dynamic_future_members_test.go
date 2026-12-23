@@ -60,7 +60,7 @@ func TestOpenFutureHandleMethods(t *testing.T) {
 		{"raised", `fn work()->i64{raise "broken"};fn make()->Future i64{spawn work()}`, `
  task:=make();print(task.value() or{err=>err.message()})
  print(task.status() match{case Failed{error}=>error.message(),case _=>"wrong"})
- do{print(task+1_i64)}rescue{case err:Error=>print(err.message())}`, "Future failed: broken\nbroken\nbroken\n"},
+ do{print(task+1_i64)}rescue{case err:Error=>print(err.message())}`, "broken\nbroken\nbroken\n"},
 		{"returned_error", `struct Fault{code:i64}
  impl Error for Fault{fn message(self:Self)->String{"fault"};fn cause(self:Self)->?Error{nil}}
  error:=Fault{code:7_i64};fn work()->!i64{error};fn make()->Future (!i64){spawn work()}

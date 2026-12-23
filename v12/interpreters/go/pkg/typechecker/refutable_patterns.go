@@ -34,7 +34,7 @@ func (c *Checker) refutableDeclarationDiagnostics(env *Environment, s *ast.Assig
 	if diags := c.impossiblePattern(env, s, value); diags != nil {
 		return diags
 	}
-	if s.PatternChecked || c.conditionAssignments[s] {
+	if s.PatternChecked {
 		return nil
 	}
 	if s.Operator != ast.AssignmentDeclare && s.Operator != ast.AssignmentAssign {
@@ -45,12 +45,15 @@ func (c *Checker) refutableDeclarationDiagnostics(env *Environment, s *ast.Assig
 		return nil
 	}
 	if annotation, impossible := c.typedDeclarationImpossible(env, pattern, value, s.Right); impossible {
+		if c.staticInterfaceUpcastAmbiguity(value, annotation) != "" {
+			return nil // the assignment's own check names the candidates
+		}
 		return []Diagnostic{{
 			Message: fmt.Sprintf("typechecker: a value of type %s can never have type %s (spec 5.2.8)", typeName(value), typeName(annotation)),
 			Node:    s.Left,
 		}}
 	}
-	if !c.patternRefutable(env, pattern, value, s.Right) {
+	if c.conditionAssignments[s] || !c.patternRefutable(env, pattern, value, s.Right) {
 		return nil
 	}
 	if message := c.missingImplementationMessage(pattern, value); message != "" {
@@ -247,7 +250,7 @@ func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Patte
 	if isFloatType(value) && isIntegerType(annotation) {
 		return annotation, true // a float literal never adopts an integer type
 	}
-	if containsUntypedNumericLiteral(rhs) && typeMentionsNumber(annotation, 0) {
+	if containsUntypedNumericLiteral(rhs) && typeMentionsNumber(value, 0) && typeMentionsNumber(annotation, 0) {
 		return nil, false // the literal's numbers adopt the annotation's (spec 6.1.1)
 	}
 	if from, ok := primitiveNumericTarget(value); ok {

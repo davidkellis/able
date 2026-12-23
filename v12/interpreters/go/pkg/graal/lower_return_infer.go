@@ -138,8 +138,31 @@ func (g *gen) bodyReturn(block *ast.BlockExpression) (valType, error) {
 	if err != nil {
 		return valType{}, err
 	}
+	if tail.kind == kindNever {
+		tail = g.unreachableTailType(block)
+	}
 	types = append(types, tail)
 	return g.unifyTypes(types, block)
+}
+
+// unreachableTailType is the type of a final expression that follows a raise
+// or other jump: `{ raise e; 1 }` still has the type of its final expression.
+// After a return the rest of the body has no part in the result.
+func (g *gen) unreachableTailType(block *ast.BlockExpression) valType {
+	never := valType{kind: kindNever}
+	last, ok := block.Body[len(block.Body)-1].(ast.Expression)
+	if !ok || g.statementTerminates(last) {
+		return never
+	}
+	for _, stmt := range block.Body {
+		if _, returns := stmt.(*ast.ReturnStatement); returns {
+			return never
+		}
+	}
+	if typ, err := g.statementValueType(last); err == nil {
+		return typ
+	}
+	return never
 }
 
 // propagatedFailureTypes is what `operand!` can return: nil from an optional,
@@ -153,8 +176,11 @@ func (g *gen) propagatedFailureTypes(operand ast.Expression) ([]valType, error) 
 		}
 		return nil, nil
 	}
+	var failed []valType
 	inner, ok := g.nativeIndexPayload(operand)
-	if !ok {
+	if ok {
+		failed = append(failed, errorType()) // an index out of bounds
+	} else {
 		var err error
 		if inner, err = g.inferHandleType(operand); err != nil {
 			return nil, err
@@ -163,7 +189,6 @@ func (g *gen) propagatedFailureTypes(operand ast.Expression) ([]valType, error) 
 			inner = inner.futureResult()
 		}
 	}
-	var failed []valType
 	var visit func(valType)
 	visit = func(value valType) {
 		switch value.kind {

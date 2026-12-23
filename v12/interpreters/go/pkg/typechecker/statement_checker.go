@@ -230,10 +230,10 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		}
 		return diags
 	case *ast.WhileLoop:
-		diags, _ := c.checkWhileLoop(env, s)
+		diags, _ := c.checkWhileLoop(env, s, nil)
 		return diags
 	case *ast.ForLoop:
-		diags, _ := c.checkForLoop(env, s)
+		diags, _ := c.checkForLoop(env, s, nil)
 		return diags
 	case *ast.RaiseStatement:
 		return c.checkRaiseStatement(env, s)

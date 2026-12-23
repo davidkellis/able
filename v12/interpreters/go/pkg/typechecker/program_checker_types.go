@@ -180,6 +180,9 @@ type CheckResult struct {
 	Inferred    map[string]InferenceMap
 	// LaterUse holds, per package, declarations typed by later uses (§5.1.2).
 	LaterUse map[string]InferenceMap
+	// Bound holds, per package, the bounds that supply members of values typed
+	// by type parameters (§9.4).
+	Bound    map[string]BoundReceiverMap
 	Methods  map[string]MethodSelectionMap
 	Calls    map[string]CallableSelectionMap
 	Coverage map[string]PatternCoverageMap

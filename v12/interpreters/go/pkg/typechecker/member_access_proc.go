@@ -49,5 +49,5 @@ func futureOutcomeType(result Type) Type {
 	if result == nil || isUnknownType(result) {
 		return UnknownType{}
 	}
-	return makeValueUnion(result)
+	return futureOutcome(result)
 }

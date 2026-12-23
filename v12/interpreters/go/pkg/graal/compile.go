@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"able/interpreter-go/pkg/ast"
-	"able/interpreter-go/pkg/derive"
 	"able/interpreter-go/pkg/parser"
 )
 
@@ -257,8 +256,8 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	if body, handled, err := compileDynamicImportedSource(filename, module, dynamicSource...); handled || err != nil {
 		return body, err
 	}
-	if err := derive.Expand(module, nil, nil); err != nil {
-		return nil, fmt.Errorf("%s: %w", filename, err)
+	if err := expandDerives(filename, module); err != nil {
+		return nil, err
 	}
 	var sourcePlan *deadCodePlan
 	if !runtimeSourceFlag(dynamicSource) {

@@ -368,7 +368,7 @@ func registerBuiltins(env *Environment) {
 	failedType := StructType{
 		StructName: "Failed",
 		Fields: map[string]Type{
-			"error": futureErrorType,
+			"error": errorIface,
 		},
 	}
 	env.Define("Pending", pendingType)
@@ -386,7 +386,7 @@ func registerBuiltins(env *Environment) {
 		TypeParams: []GenericParamSpec{{Name: "T"}},
 		nativeMembers: map[string]FunctionType{
 			"status": {Return: UnionType{UnionName: "FutureStatus", Variants: []Type{pendingType, resolvedType, cancelledType, failedType}}},
-			"value":  {Return: makeValueUnion(TypeParameterType{ParameterName: "T"})},
+			"value":  {Return: futureOutcome(TypeParameterType{ParameterName: "T"})},
 			"cancel": {Return: StructType{StructName: "void"}},
 		},
 	})

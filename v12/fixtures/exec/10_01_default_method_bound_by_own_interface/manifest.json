@@ -1,0 +1,12 @@
+{
+  "description": "a default method's where clause may name its own interface",
+  "expect": {
+    "stdout": [
+      "i1 flag",
+      "i1 flag flag i2",
+      "i3",
+      "2"
+    ],
+    "exit": 0
+  }
+}

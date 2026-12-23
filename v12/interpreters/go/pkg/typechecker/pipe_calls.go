@@ -92,7 +92,7 @@ func (c *Checker) checkLambdaCall(env *Environment, call *ast.FunctionCall, lamb
 		if args[i] = argType; expected != nil {
 			args[i] = expected
 			if !isUnknownType(expected) && !isUnknownType(argType) && !c.typeAssignableInExpectedContext(argType, expected) {
-				diags = append(diags, argumentMismatch(i, arg, argType, expected))
+				diags = append(diags, c.argumentMismatch(i, arg, argType, expected))
 			}
 		}
 	}
@@ -105,9 +105,9 @@ func (c *Checker) checkLambdaCall(env *Environment, call *ast.FunctionCall, lamb
 	return diags, fn.Return
 }
 
-func argumentMismatch(index int, arg ast.Expression, actual, expected Type) Diagnostic {
+func (c *Checker) argumentMismatch(index int, arg ast.Expression, actual, expected Type) Diagnostic {
 	if msg, ok := literalMismatchMessage(actual, expected); ok {
 		return Diagnostic{Message: "typechecker: " + msg, Node: arg}
 	}
-	return assignabilityDiagnostic(fmt.Sprintf("typechecker: argument %d has type %s, expected %s", index+1, typeName(actual), typeName(expected)), arg, actual, expected)
+	return assignabilityDiagnostic(fmt.Sprintf("typechecker: argument %d has type %s, expected %s%s", index+1, typeName(actual), typeName(expected), c.ambiguityNote(actual, expected)), arg, actual, expected)
 }

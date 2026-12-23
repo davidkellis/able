@@ -1,0 +1,12 @@
+{
+  "description": "Members of a type parameter supplied by free functions, blanket implementations and generic interfaces",
+  "expect": {
+    "stdout": [
+      "free",
+      "Rex!",
+      "3",
+      "pick"
+    ],
+    "exit": 0
+  }
+}

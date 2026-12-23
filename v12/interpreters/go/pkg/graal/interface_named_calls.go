@@ -12,6 +12,9 @@ func (g *gen) explicitImplementationFunction(expr ast.Expression, args []ast.Exp
 	if !ok || member.Safe {
 		return nil, false, nil
 	}
+	if sig, found := g.errorQualifiedFunction(member); found {
+		return sig, true, nil
+	}
 	selection, found, err := g.explicitImplementationSelection(member.Object, member.Member, args)
 	if !found || err != nil {
 		return nil, found, err

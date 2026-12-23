@@ -1,0 +1,27 @@
+{
+  "description": "a while or for has the type of its break values and void",
+  "expect": {
+    "stdout": [
+      "i 2",
+      "void",
+      "big",
+      "void",
+      "u8 7",
+      "void",
+      "13",
+      "11",
+      "five",
+      "nil",
+      "nil",
+      "void",
+      "20",
+      "2",
+      "i 3",
+      "void",
+      "i 4",
+      "void",
+      "outer"
+    ],
+    "exit": 0
+  }
+}

@@ -148,6 +148,7 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 		}
 		for i := range inst.Obligations {
 			inst.Obligations[i].open = open
+			inst.Obligations[i].undetermined = obligationUndetermined(fnType.Obligations[i], fnType.TypeParams, subst)
 			node := ast.Node(call)
 			if argNode, ok := argNodes[inst.Obligations[i].TypeParam]; ok {
 				node = argNode

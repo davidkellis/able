@@ -1,0 +1,14 @@
+{
+  "description": "x",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_ambiguous_upcast_diag/main.able:11:20 typechecker: function 'r' body returns Array A1, expected Array Sh: ambiguous implementations of Sh for A1: impl Sh for A1 where T: I1 (line 4), impl Sh for A1 where T: I2 (line 5); name an implementation, select one with `using`, or hide an import",
+      "typechecker: v12/fixtures/exec/10_02_ambiguous_upcast_diag/main.able:13:19 typechecker: ambiguous implementations of Sh for A1: impl Sh for A1 where T: I1 (line 4), impl Sh for A1 where T: I2 (line 5); name an implementation, select one with `using`, or hide an import",
+      "typechecker: v12/fixtures/exec/10_02_ambiguous_upcast_diag/main.able:14:21 typechecker: ambiguous implementations of Sh for A1: impl Sh for A1 where T: I1 (line 4), impl Sh for A1 where T: I2 (line 5); name an implementation, select one with `using`, or hide an import",
+      "typechecker: v12/fixtures/exec/10_02_ambiguous_upcast_diag/main.able:15:15 typechecker: ambiguous implementations of Sh for A1: impl Sh for A1 where T: I1 (line 4), impl Sh for A1 where T: I2 (line 5); name an implementation, select one with `using`, or hide an import",
+      "typechecker: v12/fixtures/exec/10_02_ambiguous_upcast_diag/main.able:16:3 typechecker: ambiguous implementations of Sh for A1: impl Sh for A1 where T: I1 (line 4), impl Sh for A1 where T: I2 (line 5); name an implementation, select one with `using`, or hide an import",
+      "typechecker: v12/fixtures/exec/10_02_ambiguous_upcast_diag/main.able:17:5 typechecker: argument 1 has type Array A1, expected Array Sh: ambiguous implementations of Sh for A1: impl Sh for A1 where T: I1 (line 4), impl Sh for A1 where T: I2 (line 5); name an implementation, select one with `using`, or hide an import",
+      "typechecker: v12/fixtures/exec/10_02_ambiguous_upcast_diag/main.able:18:5 typechecker: argument 1 has type A1, expected Sh: ambiguous implementations of Sh for A1: impl Sh for A1 where T: I1 (line 4), impl Sh for A1 where T: I2 (line 5); name an implementation, select one with `using`, or hide an import"
+    ]
+  }
+}

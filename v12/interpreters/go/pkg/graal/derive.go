@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/derive"
 	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/typechecker"
 )
@@ -55,4 +56,13 @@ func programHasDerives(program *driver.Program) bool {
 		}
 	}
 	return false
+}
+
+// expandDerives fills the derives of a single source file.
+func expandDerives(filename string, module *ast.Module) error {
+	origins := map[ast.Node]string{}
+	for _, statement := range module.Body {
+		origins[statement] = filename
+	}
+	return derive.Expand(module, nil, origins)
 }

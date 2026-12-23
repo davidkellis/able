@@ -31,9 +31,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - Array lengths and indexes are `i64` (6.12.2 says `u64`). Design:
   `v12/design/i64-sizes.md`, which applies it to every size and position. An array holds at most
   about 2^31 elements on the JVM for now; growing past that is a clear error.
-- A future keeps the original error: `value()` returns the `Error` its body
-  propagated (12.2.2). `FutureError` remains for failures of the future itself.
-  12.2.3 needs the same change (`Failed.error`).
 - Implementations are visible only where imported (13.5): those of the module, of
   the packages it imports, and of the packages that declare the interface or the
   type. No fallback to others in the program; the error names a package to import.

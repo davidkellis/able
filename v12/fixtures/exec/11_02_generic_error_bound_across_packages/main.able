@@ -1,0 +1,6 @@
+import w5.lib.{Wrap}
+struct Why { n: i32 }
+struct Mine { n: i32 }
+impl Display for Mine { fn to_string(self: Self) -> String { `mine ${self.n}` } }
+fn f() -> !i32 { Wrap { e: Mine { n: 3 } } }
+fn main() -> void { f() match { case e: Error => { print(e.message()); print(e.cause() match { case nil => "nil", case c: Error => c.message() }) }, case n: i32 => print(n) } }
