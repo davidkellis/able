@@ -903,5 +903,11 @@
   {"id": "exec/04_06_01_union_member_order", "status": "seeded", "spec_sections": ["4.6", "6.10"], "focus": "union member order and widening"},
   {"id": "exec/10_95_default_method_bodies", "status": "seeded", "spec_sections": ["10.1.2", "10.1.3", "10.1.5"], "focus": "default bodies see Self through the interface, bases, where clauses and self pattern"},
   {"id": "exec/10_95_default_method_bodies_diag", "status": "seeded", "spec_sections": ["10.1.2", "10.1.5"], "focus": "default method bodies are type-checked at the interface"},
-  {"id": "exec/10_96_interfaces_built_on_error", "status": "seeded", "spec_sections": ["8.1.2", "10.2.2", "11.3"], "focus": "interfaces with Error as a base; interface patterns on interface values"}
+  {"id": "exec/10_96_interfaces_built_on_error", "status": "seeded", "spec_sections": ["8.1.2", "10.2.2", "11.3"], "focus": "interfaces with Error as a base; interface patterns on interface values"},
+  {"id": "exec/10_97_interface_targets_and_bounds", "status": "seeded", "spec_sections": ["10.2", "10.2.5"], "focus": "implementations for interfaces used as bounds"},
+  {"id": "exec/10_98_interface_alias_qualifiers", "status": "seeded", "spec_sections": ["4.7.2", "9.4"], "focus": "partially applied interface aliases as call qualifiers"},
+  {"id": "exec/10_99_methods_of_related_interfaces", "status": "seeded", "spec_sections": ["9.4", "10.2.2", "14.1.5"], "focus": "methods reached through several interfaces"},
+  {"id": "exec/10_99_methods_of_related_interfaces_diag", "status": "seeded", "spec_sections": ["4.7.2", "9.4", "14.1.5"], "focus": "ambiguous and missing interface methods"},
+  {"id": "exec/13_10_implementations_by_import", "status": "seeded", "spec_sections": ["9.4", "13.5"], "focus": "directly imported implementations"},
+  {"id": "exec/13_10_implementations_by_import_diag", "status": "seeded", "spec_sections": ["9.4", "13.5"], "focus": "ambiguous imports, methods not in scope"}
 ]

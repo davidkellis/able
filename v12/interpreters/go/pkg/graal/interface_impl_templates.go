@@ -25,6 +25,7 @@ type interfaceImplTemplate struct {
 	closedResolving  bool
 	supplies         map[string]bool // canSupply's interface names; "" when unknown
 	contract         uint8           // contractFree's answer once known: 1 yes, 2 no
+	concrete         bool            // interfaceTargetBlanket: for values other than views
 }
 
 var interfaceImplTemplates []*interfaceImplTemplate
@@ -48,6 +49,18 @@ func inferImplGenerics(impl *ast.ImplementationDefinition, structs map[string]*s
 	}
 	inferFreeGenerics(probe, nil, structs, ifaces)
 	impl.GenericParams = probe.GenericParams
+}
+
+// interfaceTargetBlanket restates an implementation for an interface
+// (`impl Iterable T for Iterator T`) for the types implementing that interface:
+// `impl<I: Iterator T> Iterable T for I`. Views use the original.
+func interfaceTargetBlanket(impl *ast.ImplementationDefinition) *ast.ImplementationDefinition {
+	const name = "$Implementor"
+	blanket := *impl
+	implementor := ast.NewGenericParameter(ast.ID(name), []*ast.InterfaceConstraint{ast.NewInterfaceConstraint(impl.TargetType)})
+	blanket.GenericParams = append(append([]*ast.GenericParameter(nil), impl.GenericParams...), implementor)
+	blanket.TargetType = ast.Ty(name)
+	return &blanket
 }
 
 func interfaceImplTarget(expr ast.TypeExpression, ifaces map[string]*ifaceLayout) *ifaceLayout {
@@ -78,6 +91,13 @@ func noteInterfaceImpl(filename string, impl *ast.ImplementationDefinition, ifac
 		materializations: map[string]*ifaceLayout{}, selections: map[string]*ifaceLayout{},
 	}
 	interfaceImplTemplates = append(interfaceImplTemplates, template)
+	if target != nil && impl.ImplName == nil {
+		blanket := *template
+		blanket.definition, blanket.target, blanket.concrete = interfaceTargetBlanket(impl), nil, true
+		blanket.applied, blanket.resolving = map[string]bool{}, map[string]bool{}
+		blanket.materializations, blanket.selections = map[string]*ifaceLayout{}, map[string]*ifaceLayout{}
+		interfaceImplTemplates = append(interfaceImplTemplates, &blanket)
+	}
 	implementationGeneration++
 	if impl.ImplName != nil {
 		activeGlobals.namedImpls[impl.ImplName.Name].template = template
@@ -136,7 +156,7 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 			if template.definition.ImplName != nil && len(template.definition.GenericParams) != 0 {
 				continue
 			}
-			if (template.target != nil && base != template.target) || template.staticallyRejects(value) ||
+			if (template.target != nil && base != template.target) || template.concrete && value.kind == kindInterface || template.staticallyRejects(value) ||
 				template.applied[receiverKey] || template.applied[key] {
 				continue
 			}

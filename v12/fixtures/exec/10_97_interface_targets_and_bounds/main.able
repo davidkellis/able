@@ -1,0 +1,133 @@
+package main
+
+## `impl Shown for Named` implements Shown for every type with Named, so such a
+## type meets a `C: Shown` bound itself and stays its own type (spec 10.2).
+## A type's own implementation is more specific (spec 10.2.5).
+
+import able.kernel.{Iterable, Iterator, IteratorEnd}
+
+interface Named for T { fn nm(self: Self) -> String }
+interface Shown for T {
+  fn show(self: Self) -> String
+  fn twice(self: Self) -> String { self.show() + self.show() }
+}
+impl Shown for Named { fn show(self: Self) -> String { `<${self.nm()}>` } }
+
+struct P { v: i32 }
+impl Named for P { fn nm(self: Self) -> String { `p${self.v}` } }
+struct Q {}
+impl Named for Q { fn nm(self: Self) -> String { "q" } }
+impl Shown for Q { fn show(self: Self) -> String { "own" } }
+
+fn pass<C: Shown>(c: C) -> C {
+  print(c.twice())
+  c
+}
+fn joined<C>(cs: Array C) -> String where C: Shown {
+  s := ""
+  for c in cs { s = s + c.show() }
+  s
+}
+
+struct Down { n: i32 }
+impl Iterator i32 for Down {
+  fn next(self: Self) -> i32 | IteratorEnd {
+    if self.n <= 0 { return IteratorEnd {} }
+    self.n = self.n - 1
+    self.n
+  }
+}
+fn total<C: Iterable i32>(c: C) -> i32 {
+  s := 0
+  for x in c { s = s + x }
+  s
+}
+fn total_by_iterator<C: Iterable i32>(c: C) -> i32 {
+  s := 0
+  for x in c.iterator() { s = s + x }
+  s
+}
+
+fn compiled() {
+  p := P { v: 3 }
+  print(pass(p).v)
+  pass(Q {})
+  print(joined([p, P { v: 4 }]))
+  n: Named := p
+  pass(n)
+  s: Shown := p
+  print(s.show())
+  print(Shown.show(p))
+  print(total(Down { n: 4 }))
+  print(total_by_iterator(Down { n: 4 }))
+  print(total([1, 2]))
+  print(total([1, 2].iterator()))
+}
+
+fn main() {
+  compiled()
+  ## The same program as runtime-defined code.
+  p := dyn.def_package("rules.rt") or { e => raise e }
+  p.def("
+import able.kernel.{Iterable, Iterator, IteratorEnd}
+interface Named for T { fn nm(self: Self) -> String }
+interface Shown for T {
+  fn show(self: Self) -> String
+  fn twice(self: Self) -> String { self.show() + self.show() }
+}
+impl Shown for Named { fn show(self: Self) -> String { `<${self.nm()}>` } }
+
+struct P { v: i32 }
+impl Named for P { fn nm(self: Self) -> String { `p${self.v}` } }
+struct Q {}
+impl Named for Q { fn nm(self: Self) -> String { \"q\" } }
+impl Shown for Q { fn show(self: Self) -> String { \"own\" } }
+
+fn pass<C: Shown>(c: C) -> C {
+  print(c.twice())
+  c
+}
+fn joined<C>(cs: Array C) -> String where C: Shown {
+  s := \"\"
+  for c in cs { s = s + c.show() }
+  s
+}
+
+struct Down { n: i32 }
+impl Iterator i32 for Down {
+  fn next(self: Self) -> i32 | IteratorEnd {
+    if self.n <= 0 { return IteratorEnd {} }
+    self.n = self.n - 1
+    self.n
+  }
+}
+fn total<C: Iterable i32>(c: C) -> i32 {
+  s := 0
+  for x in c { s = s + x }
+  s
+}
+fn total_by_iterator<C: Iterable i32>(c: C) -> i32 {
+  s := 0
+  for x in c.iterator() { s = s + x }
+  s
+}
+
+fn run() {
+  p := P { v: 3 }
+  print(pass(p).v)
+  pass(Q {})
+  print(joined([p, P { v: 4 }]))
+  n: Named := p
+  pass(n)
+  s: Shown := p
+  print(s.show())
+  print(Shown.show(p))
+  print(total(Down { n: 4 }))
+  print(total_by_iterator(Down { n: 4 }))
+  print(total([1, 2]))
+  print(total([1, 2].iterator()))
+}
+") or { e => raise e }
+  dynimport rules.rt.{run}
+  run()
+}

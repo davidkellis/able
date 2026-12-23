@@ -1,0 +1,29 @@
+{
+  "description": "Types implementing an interface that is itself an implementation target meet the bounds it implements",
+  "expect": {
+    "stdout": [
+      "<p3><p3>",
+      "3",
+      "ownown",
+      "<p3><p4>",
+      "<p3><p3>",
+      "<p3>",
+      "<p3>",
+      "6",
+      "6",
+      "3",
+      "3",
+      "<p3><p3>",
+      "3",
+      "ownown",
+      "<p3><p4>",
+      "<p3><p3>",
+      "<p3>",
+      "<p3>",
+      "6",
+      "6",
+      "3",
+      "3"
+    ]
+  }
+}
