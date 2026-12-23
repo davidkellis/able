@@ -1,0 +1,7 @@
+{
+  "description": "callbacks in generic struct fields take their types from the other fields",
+  "expect": {
+    "stdout": ["2", "5.0", "a!", "<3>", "true", "1.5", "5000000001"],
+    "exit": 0
+  }
+}
