@@ -151,6 +151,10 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 		}
 	}
 
+	if result, handled, paramDiags := c.typeParameterOperator(expr, leftType, rightType); handled {
+		return append(diags, paramDiags...), result
+	}
+
 	resultType := Type(UnknownType{})
 	boolType := PrimitiveType{Kind: PrimitiveBool}
 
@@ -517,10 +521,8 @@ func resolveNumericBinaryTypeConcrete(left, right Type) (Type, string) {
 		return UnknownType{}, ""
 	}
 	if isRatioType(left) || isRatioType(right) {
-		if !isNumericType(left) || !isNumericType(right) {
-			return UnknownType{}, fmt.Sprintf("requires numeric operands (got %s and %s)", typeName(left), typeName(right))
-		}
-		return ratioStructType(), ""
+		// Ratio arithmetic comes from implementations (spec 6.12.3, 14.1.4).
+		return UnknownType{}, noImplementationMessage(left, right)
 	}
 	if isFloatType(left) || isFloatType(right) {
 		if !isNumericType(left) || !isNumericType(right) {
@@ -532,6 +534,10 @@ func resolveNumericBinaryTypeConcrete(left, right Type) (Type, string) {
 		return UnknownType{}, fmt.Sprintf("requires numeric operands (got %s and %s)", typeName(left), typeName(right))
 	}
 	return resolveIntegerBinaryTypeConcrete(left, right)
+}
+
+func noImplementationMessage(left, right Type) string {
+	return fmt.Sprintf("has no implementation for %s and %s", typeName(left), typeName(right))
 }
 
 func resolveDivisionBinaryType(left, right Type) (Type, string) {
@@ -546,10 +552,8 @@ func resolveDivisionBinaryTypeConcrete(left, right Type) (Type, string) {
 		return UnknownType{}, ""
 	}
 	if isRatioType(left) || isRatioType(right) {
-		if !isNumericType(left) || !isNumericType(right) {
-			return UnknownType{}, fmt.Sprintf("requires numeric operands (got %s and %s)", typeName(left), typeName(right))
-		}
-		return ratioStructType(), ""
+		// Ratio arithmetic comes from implementations (spec 6.12.3, 14.1.4).
+		return UnknownType{}, noImplementationMessage(left, right)
 	}
 	if isFloatType(left) || isFloatType(right) {
 		if !isNumericType(left) || !isNumericType(right) {

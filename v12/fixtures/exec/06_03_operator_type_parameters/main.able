@@ -1,0 +1,48 @@
+## Operators on a type parameter use the implementations its bounds supply:
+## its own, an inherited one, or a struct's implied bound (spec 4.1.5, 14.1.4).
+import able.core.numeric
+
+struct Meters { v: i32 }
+impl Add Meters Meters for Meters {
+  fn add(self: Self, other: Meters) -> Meters { Meters { v: self.v + other.v } }
+}
+impl Add i64 Meters for Meters {
+  fn add(self: Self, other: i64) -> Meters { Meters { v: self.v + 100 } }
+}
+
+interface Field for F : Add F F + Div F F { fn one() -> F }
+impl Field for f64 { fn one() -> f64 { 1.0 } }
+fn sum<T: Add T T>(a: T, b: T) -> T { a + b }
+fn step<T: Add T T + Add i64 T>(a: T) -> T { a + a + 5_i64 }
+fn mean<T: Field>(a: T, b: T) -> T { (a + b) / (a + a) }
+fn less<T: Ord>(a: T, b: T) -> bool { a < b }
+fn before<T: PartialOrd T>(a: T, b: T) -> bool { a <= b }
+fn poly<T: Numeric>(x: T) -> T { x * x - x }
+fn shifted<T: Shl i32 T>(x: T) -> T { x .<< 2_i32 }
+
+struct Sorted T where T: Ord { items: Array T }
+methods Sorted T { fn #below(limit: T) -> bool { self.items[0]!! < limit } }
+impl Display for Sorted T {
+  fn to_string(self: Self) -> String { if self.items[0]!! < self.items[1]!! { "up" } else { "down" } }
+}
+
+fn main() -> void {
+  print(sum(1, 2))                                  ## 3
+  print(sum(Meters { v: 1 }, Meters { v: 2 }).v)    ## 3
+  print(step(Meters { v: 1 }).v)                    ## 102
+  print(mean(1.0, 3.0))                             ## 2.0
+  print(less(1, 2))                                 ## true
+  print(before("b", "a"))                           ## false
+  print(poly(3))                                    ## 6
+  print(poly(3.to_r()).num)                         ## 6
+  print(shifted(3))                                 ## 12
+  print(Sorted { items: [1, 2] })                   ## up
+  print(Sorted { items: [1, 2] }.below(1))          ## false
+
+  dyn.def_package("generic")!!.def(`
+fn sum<T: Add T T>(a: T, b: T) -> T { a + b }
+fn run() -> i32 { sum(3, 4) }
+`)!!
+  dynimport generic.{run}
+  print(run())                                      ## 7
+}

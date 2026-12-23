@@ -1,0 +1,33 @@
+## An operator whose operand types have no implementation of its interface is a
+## compile-time error (spec 6.3.3, 14.1.4, 14.1.5).
+import able.core.numeric
+
+struct Meters { v: i32 }
+impl Add Meters Meters for Meters {
+  fn add(self: Self, other: Meters) -> Meters { Meters { v: self.v + other.v } }
+}
+struct Plain { v: i32 }
+
+fn less<T>(a: T, b: T) -> bool { a < b }
+fn minus<T: Add T T>(a: T, b: T) -> T { a - b }
+fn mixed<T: Add i32 T>(a: T) -> T { a + a }
+fn first<T>(a: T) -> i32 { 1 + a }
+fn half<T: Numeric>(a: T) -> T { a // a }
+
+fn main() -> void {
+  r := 1.to_r()
+  n: i32 := 2
+  a := r - n                          ## Ratio implements Sub for Ratio only
+  b := n * r
+  c := r / 2.0
+  d := r < n
+  e := r == n
+  r += n
+  either: i32 | Ratio := 1
+  f := either + r
+  m := Meters { v: 1 }
+  g := m + Plain { v: 1 }
+  h := m - m
+  i := "a" == n
+  j := n == m
+}
