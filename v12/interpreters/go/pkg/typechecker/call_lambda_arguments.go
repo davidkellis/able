@@ -29,6 +29,17 @@ func (c *Checker) checkCallableArguments(env *Environment, args []ast.Expression
 			retyped = true
 			continue
 		}
+		if genericFunctionType(argTypes[i]) {
+			// `apply(identity, 10)`: the other arguments fix the parameter
+			// types that instantiate a generic function value.
+			if instantiated, valueDiags, ok := c.instantiateFunctionArgument(argument, argTypes[i].(FunctionType), expectedCallable, open); ok {
+				diags = append(diags, valueDiags...)
+				argTypes[i] = instantiated
+				c.infer.set(argument, instantiated)
+				retyped = true
+				continue
+			}
+		}
 		if ident, ok := argument.(*ast.Identifier); ok && ident != nil {
 			constraintDiags, constrained, matched := c.constrainLocalLambdaArgument(env, ident, expectedCallable)
 			diags = append(diags, constraintDiags...)
@@ -42,6 +53,29 @@ func (c *Checker) checkCallableArguments(env *Environment, args []ast.Expression
 	return diags, retyped
 }
 
+// instantiateFunctionArgument gives a generic function value the signature its
+// parameter asks for. A parameter result that is still open is taken from the
+// instantiated value.
+func (c *Checker) instantiateFunctionArgument(argument ast.Expression, value, expected FunctionType, open map[string]bool) (Type, []Diagnostic, bool) {
+	if len(value.Params) != len(expected.Params) || len(expected.TypeParams) > 0 {
+		return nil, nil, false
+	}
+	for _, param := range expected.Params {
+		if typeMentionsParameters(param, open) || containsUnknownType(param) {
+			return nil, nil, false
+		}
+	}
+	if !typeMentionsParameters(expected.Return, open) && !containsUnknownType(expected.Return) {
+		diags, typ := c.contextualFunctionValue(argument, value, expected)
+		return typ, diags, true
+	}
+	inst, _, diags := c.instantiateOverloadCandidate(value, &ast.FunctionCall{Callee: argument}, expected.Params, nil)
+	if len(diags) > 0 || len(inst.TypeParams) > 0 {
+		return nil, nil, false
+	}
+	return inst, c.evaluateObligations(inst.Obligations), true
+}
+
 func functionTypeParameterNames(fn FunctionType) map[string]bool {
 	names := make(map[string]bool, len(fn.TypeParams))
 	for _, param := range fn.TypeParams {
@@ -50,6 +84,18 @@ func functionTypeParameterNames(fn FunctionType) map[string]bool {
 		}
 	}
 	return names
+}
+
+// mentionedParameterCount counts the named type parameters an instantiation
+// still mentions.
+func mentionedParameterCount(inst FunctionType, names map[string]bool) int {
+	count := 0
+	for name := range names {
+		if functionMentionsParameters(inst, map[string]bool{name: true}) {
+			count++
+		}
+	}
+	return count
 }
 
 // functionMentionsParameters reports whether an instantiation still

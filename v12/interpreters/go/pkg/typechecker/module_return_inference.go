@@ -220,15 +220,21 @@ func (c *Checker) inferUnitReturns(host returnInferenceHost, unit returnInferenc
 	for _, def := range unit.members {
 		current[def] = UnknownType{}
 	}
+	produced := map[*ast.FunctionDefinition]Type{} // with literals still untyped
+	provisional := unit.recursive                  // publish a lone literal result as untyped
 	pass := func() bool {
 		grew := false
 		for _, def := range unit.members {
 			result := host.result(def)
-			next := settleInferredReturn(buildUnionType(current[def], result))
+			produced[def] = buildUnionType(dropAdoptedLiterals(produced[def], result), result)
+			next := settleInferredReturn(produced[def])
 			if !sameInferredReturn(current[def], next) {
 				current[def] = next
-				host.publish(def, next)
 				grew = true
+				if provisional && untypedLiteralResult(produced[def]) {
+					next = produced[def]
+				}
+				host.publish(def, next)
 			}
 		}
 		return grew
@@ -255,6 +261,20 @@ func (c *Checker) inferUnitReturns(host returnInferenceHost, unit returnInferenc
 		if pass() {
 			continue
 		}
+		if provisional {
+			// Whatever is still an untyped literal takes its default type.
+			provisional = false
+			defaulted := false
+			for _, def := range unit.members {
+				if untypedLiteralResult(produced[def]) {
+					host.publish(def, current[def])
+					defaulted = true
+				}
+			}
+			if defaulted {
+				continue
+			}
+		}
 		if voided {
 			break
 		}
@@ -262,6 +282,7 @@ func (c *Checker) inferUnitReturns(host returnInferenceHost, unit returnInferenc
 		grew := false
 		for _, def := range voidMembers(unit, current, host.method, host.selections()) {
 			current[def] = StructType{StructName: "void"}
+			produced[def] = current[def]
 			host.publish(def, current[def])
 			grew = true
 		}
@@ -271,6 +292,41 @@ func (c *Checker) inferUnitReturns(host returnInferenceHost, unit returnInferenc
 	}
 	c.markInferredReturns(unit)
 	return nil
+}
+
+// untypedLiteralResult reports a result known only as an unsuffixed literal.
+// Until every member's results are stable a call returning it adopts the other
+// operand's type as the literal would: `base * power(base, n - 1)` is a u64.
+func untypedLiteralResult(typ Type) bool {
+	return isPendingIntegerLiteral(typ) && typ.(IntegerType).Suffix == "i32"
+}
+
+// dropAdoptedLiterals removes an earlier pass's untyped literals that have
+// since adopted a sibling's type: `if n <= 1 { 1 } else { n * f(n - 1) }` is
+// first i32 by default, then n's type (spec 6.1.1).
+func dropAdoptedLiterals(earlier, result Type) Type {
+	members, _ := flatUnionMembers(earlier, 0)
+	latest, _ := flatUnionMembers(result, 0)
+	kept := make([]Type, 0, len(members))
+	for _, member := range members {
+		adopted := false
+		if isPendingIntegerLiteral(member) {
+			for _, typ := range latest {
+				if sameType(member, typ) {
+					adopted = false // still produced as it was
+					break
+				}
+				adopted = adopted || literalAssignableTo(member, typ)
+			}
+		}
+		if !adopted {
+			kept = append(kept, member)
+		}
+	}
+	if len(kept) == len(members) {
+		return earlier
+	}
+	return buildUnionType(kept...)
 }
 
 func unbounded(current map[*ast.FunctionDefinition]Type) bool {
