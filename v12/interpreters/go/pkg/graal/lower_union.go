@@ -207,7 +207,7 @@ func writtenUnionType(variants, written []valType) valType {
 	}
 	named := withoutType(written, errorType())
 	if len(named) == 1 && len(named) < len(written) {
-		return outcomeType(kindResult, named[0])
+		return outcomeType(kindResult, valueType(named[0]))
 	}
 	return outcomeType(kindResult, withUnionGroups(internInlineUnionOrMember(successes), named))
 }
