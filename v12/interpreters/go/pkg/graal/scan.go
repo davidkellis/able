@@ -216,7 +216,8 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 	return nil
 }
 
-func (g *gen) scanExpr(expr ast.Expression) error {
+func (g *gen) scanExpr(expr ast.Expression) (err error) {
+	defer func() { locateAmbiguity(err, expr) }()
 	if expr == nil {
 		return nil
 	}
@@ -258,6 +259,15 @@ func (g *gen) scanExpr(expr ast.Expression) error {
 			return err
 		}
 		return g.scanPartial(plan)
+	}
+	if _, form := placeholderOperands(expr); form {
+		// The subject and clauses are typed in the lambda, not here.
+		if lambda, owned, err := g.placeholderLambda(expr); owned || err != nil {
+			if err != nil {
+				return err
+			}
+			return g.scanExpr(lambda)
+		}
 	}
 	switch n := expr.(type) {
 	case *ast.BinaryExpression:

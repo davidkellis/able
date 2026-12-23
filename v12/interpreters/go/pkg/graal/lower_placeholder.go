@@ -28,6 +28,11 @@ func (g *gen) placeholderLambda(expr ast.Expression) (*ast.LambdaExpression, boo
 	if !g.ownsPlaceholder(expr) {
 		return nil, false, nil
 	}
+	if callable, ok := g.applyContext(g.hint); ok && g.hinted {
+		saved := g.hint
+		g.hint = callable
+		defer func() { g.hint = saved }()
+	}
 	original := expr
 	var err error
 	expr, err = g.bindNestedPlaceholderArguments(expr)
@@ -195,14 +200,6 @@ func (g *gen) constrainPlaceholder(expr ast.Expression, expected valType, types 
 			return valType{}, g.fail(n, "placeholder expression has the wrong type")
 		}
 		return got, nil
-	case *ast.UnaryExpression:
-		if n.Operator != ast.UnaryOperatorNegate {
-			return valType{}, g.fail(n, "this placeholder expression is not lowered yet")
-		}
-		if _, err := g.constrainPlaceholder(n.Operand, longType(), types); err != nil {
-			return valType{}, err
-		}
-		return longType(), nil
 	default:
 		return valType{}, g.fail(expr, "this placeholder expression is not lowered yet")
 	}
@@ -320,11 +317,14 @@ func rewriteNamedPlaceholder(expr ast.Expression, prefix string) ast.Expression 
 		copy := *n
 		copy.Expression = rewriteNamedPlaceholder(n.Expression, prefix)
 		return &copy
+	case *ast.BlockExpression:
+		return rewritePlaceholderBlock(n, prefix)
 	default:
 		if rewritten, ok := rewritePlaceholderLiteral(expr, prefix); ok {
 			return rewritten
 		}
-		return expr
+		rewrite := func(part ast.Expression) ast.Expression { return rewriteNamedPlaceholder(part, prefix) }
+		return mapPlaceholderOperands(expr, rewrite, rewrite)
 	}
 }
 
@@ -418,6 +418,12 @@ func (g *gen) visiblePlaceholder(expr ast.Expression, root bool, context valType
 		}
 		return false
 	default:
+		operands, _ := placeholderOperands(expr)
+		for _, operand := range operands {
+			if g.visiblePlaceholder(operand, false, valType{}) {
+				return true
+			}
+		}
 		return false
 	}
 }
@@ -493,6 +499,16 @@ func placeholderArity(expr ast.Expression) (int, error) {
 					}
 				}
 			}
+		default:
+			if !containsPlaceholder(expr) {
+				return nil
+			}
+			parts, _ := placeholderOperands(expr)
+			for _, part := range append(parts, placeholderBranches(expr)...) {
+				if err := walk(part); err != nil {
+					return err
+				}
+			}
 		}
 		return nil
 	}
@@ -548,109 +564,13 @@ func containsPlaceholder(expr ast.Expression) bool {
 			for _, part := range parts {
 				walk(part)
 			}
+		default:
+			operands, _ := placeholderOperands(expr)
+			for _, operand := range operands {
+				walk(operand)
+			}
 		}
 	}
 	walk(expr)
 	return found
-}
-
-func placeholderFrees(block *ast.BlockExpression) []string {
-	found := map[string]bool{}
-	if block != nil {
-		for _, stmt := range block.Body {
-			notePlaceholderFrees(stmt, found)
-		}
-		ast.Walk(block, func(node ast.Node) bool {
-			switch node.(type) {
-			case *ast.LambdaExpression, *ast.FunctionDefinition, *ast.SpawnExpression, *ast.IteratorLiteral:
-				return false
-			}
-			if pipe, ok := node.(*ast.BinaryExpression); ok && isPipe(pipe.Operator) && containsPlaceholder(pipe.Right) {
-				collectPlaceholderIdents(pipe.Right, found)
-			}
-			return true
-		})
-	}
-	names := make([]string, 0, len(found))
-	for name := range found {
-		names = append(names, name)
-	}
-	return names
-}
-
-func notePlaceholderFrees(node ast.Node, found map[string]bool) {
-	if node == nil {
-		return
-	}
-	switch n := node.(type) {
-	case *ast.LambdaExpression:
-		return
-	case *ast.BlockExpression:
-		if n == nil {
-			return
-		}
-		for _, stmt := range n.Body {
-			notePlaceholderFrees(stmt, found)
-		}
-	case *ast.AssignmentExpression:
-		if n == nil {
-			return
-		}
-		notePlaceholderFrees(n.Right, found)
-	case *ast.SpawnExpression:
-		if n == nil {
-			return
-		}
-		if _, block := n.Expression.(*ast.BlockExpression); !block {
-			// The call can construct a placeholder closure in the caller.
-			notePlaceholderFrees(n.Expression, found)
-		}
-	case *ast.IfExpression:
-		if n == nil {
-			return
-		}
-		notePlaceholderFrees(n.IfCondition, found)
-		notePlaceholderFrees(n.IfBody, found)
-		notePlaceholderFrees(n.ElseBody, found)
-	default:
-		expr, ok := node.(ast.Expression)
-		if !ok || !containsPlaceholder(expr) {
-			return
-		}
-		collectPlaceholderIdents(expr, found)
-	}
-}
-
-func collectPlaceholderIdents(expr ast.Expression, found map[string]bool) {
-	if expr == nil {
-		return
-	}
-	switch n := expr.(type) {
-	case *ast.LambdaExpression, *ast.PlaceholderExpression:
-		return
-	case *ast.Identifier:
-		found[n.Name] = true
-	case *ast.FunctionCall:
-		collectPlaceholderIdents(n.Callee, found)
-		for _, arg := range n.Arguments {
-			collectPlaceholderIdents(arg, found)
-		}
-	case *ast.BinaryExpression:
-		collectPlaceholderIdents(n.Left, found)
-		collectPlaceholderIdents(n.Right, found)
-	case *ast.UnaryExpression:
-		collectPlaceholderIdents(n.Operand, found)
-	case *ast.MemberAccessExpression:
-		collectPlaceholderIdents(n.Object, found)
-	case *ast.IndexExpression:
-		collectPlaceholderIdents(n.Object, found)
-		collectPlaceholderIdents(n.Index, found)
-	case *ast.TypeCastExpression:
-		collectPlaceholderIdents(n.Expression, found)
-	case *ast.ArrayLiteral, *ast.StructLiteral, *ast.StringInterpolation:
-		parts, _ := placeholderLiteralParts(n)
-		for _, part := range parts {
-			collectPlaceholderIdents(part, found)
-		}
-	}
 }

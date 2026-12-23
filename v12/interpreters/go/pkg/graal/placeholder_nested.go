@@ -87,6 +87,10 @@ func (g *gen) bindNestedPlaceholderArguments(expr ast.Expression) (ast.Expressio
 		copy := *n
 		copy.Object, copy.Index = visit(n.Object), visit(n.Index)
 		expr = &copy
+	default:
+		if containsPlaceholder(expr) {
+			expr = mapPlaceholderOperands(expr, visit, nil)
+		}
 	}
 	return expr, err
 }

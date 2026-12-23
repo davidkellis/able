@@ -655,6 +655,9 @@ type BreakpointExpression struct {
 
 	Label *Identifier      `json:"label"`
 	Body  *BlockExpression `json:"body"`
+	// Target names this breakpoint for the breaks that leave it from a nested
+	// function; name resolution sets it, together with BreakStatement.Target.
+	Target *Identifier `json:"-"`
 }
 
 func NewBreakpointExpression(label *Identifier, body *BlockExpression) *BreakpointExpression {
@@ -766,8 +769,9 @@ type BreakStatement struct {
 	nodeImpl
 	statementMarker
 
-	Label *Identifier `json:"label,omitempty"`
-	Value Expression  `json:"value,omitempty"`
+	Label  *Identifier `json:"label,omitempty"`
+	Value  Expression  `json:"value,omitempty"`
+	Target *Identifier `json:"-"` // set when a nested function leaves a breakpoint
 }
 
 func NewBreakStatement(label *Identifier, value Expression) *BreakStatement {

@@ -22,9 +22,7 @@ type Checker struct {
 	generatorFrame         int            // len(returnTypeStack)+1 directly inside a generator body
 	functionGenericStack   []functionGenericContext
 	rescueDepth            int
-	loopDepth              int
-	loopResultStack        []Type
-	breakpointStack        []string
+	breakTargets           []*breakTarget
 	asyncDepth             int
 	implementations        []ImplementationSpec
 	packageName            string
@@ -48,6 +46,7 @@ type Checker struct {
 	patternCoverage        PatternCoverageMap
 	activeMemberAccess     *ast.MemberAccessExpression
 	activeMemberCall       *ast.MemberAccessExpression
+	memberAccessEnv        *Environment // where activeMemberAccess is written
 	lastMethodSelection    MethodSelection
 	// typeQualifiedSelfLookup selects Self methods unbound for Type.m(receiver).
 	typeQualifiedSelfLookup bool
@@ -230,9 +229,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.generatorFrame = 0
 	c.functionGenericStack = nil
 	c.rescueDepth = 0
-	c.loopDepth = 0
-	c.loopResultStack = nil
-	c.breakpointStack = nil
+	c.breakTargets = nil
 	c.asyncDepth = 0
 	c.implementations = nil
 	c.methodSets = nil
@@ -257,6 +254,12 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 		diagnostics = append(diagnostics, Diagnostic{
 			Message: fmt.Sprintf("typechecker: implicit member '#%s' requires an enclosing function with a first parameter", member.Member.Name),
 			Node:    member,
+		})
+	}
+	for _, function := range ast.MisplacedMethodShorthands(module) {
+		diagnostics = append(diagnostics, Diagnostic{
+			Message: fmt.Sprintf("typechecker: 'fn #%s' is only allowed in a methods or impl block", function.ID.Name),
+			Node:    function,
 		})
 	}
 

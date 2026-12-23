@@ -18,27 +18,16 @@ func (c *Checker) checkWhileLoop(env *Environment, loop *ast.WhileLoop) ([]Diagn
 	condDiags, _ := c.checkExpression(condEnv, loop.Condition)
 	diags = append(diags, condDiags...)
 
-	bodyType := Type(UnknownType{})
-	c.pushLoopContext()
+	c.pushLoop(nil)
 	if loop.Body != nil {
 		bodyEnv := condEnv.Extend()
-		bodyDiags, inferred := c.checkExpression(bodyEnv, loop.Body)
+		bodyDiags, _ := c.checkExpression(bodyEnv, loop.Body)
 		diags = append(diags, bodyDiags...)
-		bodyType = inferred
-	}
-	breakType := c.popLoopContext()
-	if bodyType == nil {
-		bodyType = UnknownType{}
-	}
-	if breakType == nil {
-		breakType = UnknownType{}
 	}
 	// A loop's value is its exiting break's (spec 8.2.3); the body's own value
 	// is discarded. Without a break the loop never completes normally.
-	resultType := breakType
-	if resultType == nil {
-		resultType = UnknownType{}
-	}
+	resultDiags, resultType := c.breakTargetType(c.popBreakTarget())
+	diags = append(diags, resultDiags...)
 	c.infer.set(loop, resultType)
 	return diags, resultType
 }
@@ -89,51 +78,34 @@ func (c *Checker) checkForLoop(env *Environment, loop *ast.ForLoop) ([]Diagnosti
 		}
 	}
 
-	c.pushLoopContext()
-	bodyType := Type(UnknownType{})
+	c.pushLoop(nil)
 	if loop.Body != nil {
-		bodyDiags, inferred := c.checkExpression(loopEnv, loop.Body)
+		bodyDiags, _ := c.checkExpression(loopEnv, loop.Body)
 		diags = append(diags, bodyDiags...)
-		bodyType = inferred
-	}
-	breakType := c.popLoopContext()
-	if bodyType == nil {
-		bodyType = UnknownType{}
-	}
-	if breakType == nil {
-		breakType = UnknownType{}
 	}
 	// A loop's value is its exiting break's (spec 8.2.3); the body's own value
 	// is discarded. Without a break the loop never completes normally.
-	resultType := breakType
-	if resultType == nil {
-		resultType = UnknownType{}
-	}
+	resultDiags, resultType := c.breakTargetType(c.popBreakTarget())
+	diags = append(diags, resultDiags...)
 	c.infer.set(loop, resultType)
 	return diags, resultType
 }
 
-func (c *Checker) checkLoopExpression(env *Environment, loop *ast.LoopExpression) ([]Diagnostic, Type) {
+func (c *Checker) checkLoopExpression(env *Environment, loop *ast.LoopExpression, expected Type) ([]Diagnostic, Type) {
 	if loop == nil {
 		return nil, PrimitiveType{Kind: PrimitiveNil}
 	}
 	var diags []Diagnostic
 	bodyEnv := env.Extend()
-	c.pushLoopContext()
+	c.pushLoop(expected)
 	if loop.Body != nil {
 		bodyDiags, _ := c.checkExpression(bodyEnv, loop.Body)
 		diags = append(diags, bodyDiags...)
 	}
-	breakType := c.popLoopContext()
-	if breakType == nil {
-		breakType = UnknownType{}
-	}
 	// A loop's value is its exiting break's (spec 8.2.3); the body's own value
 	// is discarded. Without a break the loop never completes normally.
-	resultType := breakType
-	if resultType == nil {
-		resultType = UnknownType{}
-	}
+	resultDiags, resultType := c.breakTargetType(c.popBreakTarget())
+	diags = append(diags, resultDiags...)
 	c.infer.set(loop, resultType)
 	return diags, resultType
 }
@@ -163,7 +135,7 @@ func (c *Checker) validateForLoopPattern(pattern ast.Pattern, elementType Type) 
 	}}
 }
 
-func (c *Checker) checkBreakpointExpression(env *Environment, expr *ast.BreakpointExpression) ([]Diagnostic, Type) {
+func (c *Checker) checkBreakpointExpression(env *Environment, expr *ast.BreakpointExpression, expected Type) ([]Diagnostic, Type) {
 	if expr == nil {
 		return nil, UnknownType{}
 	}
@@ -183,12 +155,17 @@ func (c *Checker) checkBreakpointExpression(env *Environment, expr *ast.Breakpoi
 			Node:    expr,
 		})
 	}
-	c.pushBreakpointLabel(label)
-	bodyDiags, bodyType := c.checkExpression(env, expr.Body)
-	c.popBreakpointLabel()
+	c.pushBreakpoint(label, expected)
+	bodyDiags, bodyType := c.checkExpressionWithExpectedType(env, expr.Body, expected)
+	target := c.popBreakTarget()
 	diags = append(diags, bodyDiags...)
-	c.infer.set(expr, bodyType)
-	return diags, bodyType
+	if !blockExits(expr.Body) {
+		target.record(expr, expr.Body, bodyType)
+	}
+	resultDiags, resultType := c.breakTargetType(target)
+	diags = append(diags, resultDiags...)
+	c.infer.set(expr, resultType)
+	return diags, resultType
 }
 
 func (c *Checker) checkBreakStatement(env *Environment, stmt *ast.BreakStatement) []Diagnostic {
@@ -196,33 +173,35 @@ func (c *Checker) checkBreakStatement(env *Environment, stmt *ast.BreakStatement
 		return nil
 	}
 	var diags []Diagnostic
-	inLoop := c.inLoopContext()
-	hasLabel := stmt.Label != nil && stmt.Label.Name != ""
-	if !inLoop && !hasLabel {
+	var target *breakTarget
+	if stmt.Label != nil && stmt.Label.Name != "" {
+		if target = c.enclosingBreakpoint(stmt.Label.Name); target == nil {
+			diags = append(diags, Diagnostic{
+				Message: fmt.Sprintf("typechecker: unknown break label '%s'", stmt.Label.Name),
+				Node:    stmt,
+			})
+		}
+	} else if target = c.enclosingLoop(); target == nil {
 		diags = append(diags, Diagnostic{
 			Message: "typechecker: break statement must appear inside a loop",
 			Node:    stmt,
 		})
 	}
-	if hasLabel {
-		label := stmt.Label.Name
-		if !c.hasBreakpointLabel(label) {
-			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: unknown break label '%s'", label),
-				Node:    stmt,
-			})
-		}
-	}
 	breakType := Type(PrimitiveType{Kind: PrimitiveNil})
 	if stmt.Value != nil {
-		valueDiags, valueType := c.checkExpression(env, stmt.Value)
+		var expected Type
+		if target != nil {
+			expected = target.expected
+		}
+		valueDiags, valueType := c.checkExpressionWithExpectedType(env, stmt.Value, expected)
 		diags = append(diags, valueDiags...)
-		if valueType != nil {
-			breakType = valueType
+		breakType = valueType
+		if breakType == nil {
+			breakType = UnknownType{}
 		}
 	}
-	if inLoop {
-		c.recordBreakType(breakType)
+	if target != nil {
+		target.record(stmt, stmt.Value, breakType)
 	}
 	c.infer.set(stmt, PrimitiveType{Kind: PrimitiveNil})
 	return diags
@@ -233,7 +212,7 @@ func (c *Checker) checkContinueStatement(stmt *ast.ContinueStatement) []Diagnost
 		return nil
 	}
 	var diags []Diagnostic
-	if !c.inLoopContext() {
+	if c.enclosingLoop() == nil {
 		diags = append(diags, Diagnostic{
 			Message: "typechecker: continue statement must appear inside a loop",
 			Node:    stmt,

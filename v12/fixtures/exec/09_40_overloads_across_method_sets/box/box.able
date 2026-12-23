@@ -1,0 +1,2 @@
+struct Box T { value: T }
+methods Box T { fn put(self: Self, value: T) -> bool { true } }

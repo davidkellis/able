@@ -1,0 +1,27 @@
+{
+  "description": "non-local break in generic functions, placeholder handlers, global initialisers, shadowed labels and runtime-defined code",
+  "expect": {
+    "stdout": [
+      "bb",
+      "-1",
+      "1",
+      "x",
+      "2.5",
+      "11",
+      "inner ensure",
+      "4",
+      "end 0",
+      "2",
+      "boom",
+      "s",
+      "1",
+      "8",
+      "12",
+      "12",
+      "pqr",
+      "101",
+      "2"
+    ],
+    "exit": 0
+  }
+}

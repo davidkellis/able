@@ -126,6 +126,7 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 		// An omitted main return type means void (§15.2), not an inferred one.
 		expectedReturn = StructType{StructName: "void"}
 	}
+	defer c.enterFunctionBody()()
 	c.pushReturnType(expectedReturn)
 	defer c.popReturnType()
 
@@ -370,6 +371,7 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 		expectedReturn = expected.Return
 	}
 
+	defer c.enterFunctionBody()()
 	c.pushReturnType(expectedReturn)
 	var bodyDiags []Diagnostic
 	var inferredReturn Type

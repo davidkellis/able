@@ -8,6 +8,22 @@ import "able/interpreter-go/pkg/ast"
 // 7.6.3). Only methods without their own type parameters are consulted, and
 // every visible candidate must agree.
 func (g *gen) placeholderArgumentContexts(call *ast.FunctionCall) []valType {
+	params := g.argumentContexts(call)
+	copied := false
+	for i, param := range params {
+		callable, ok := g.applyContext(param)
+		if !ok {
+			continue
+		}
+		if !copied {
+			params, copied = append([]valType(nil), params...), true
+		}
+		params[i] = callable
+	}
+	return params
+}
+
+func (g *gen) argumentContexts(call *ast.FunctionCall) []valType {
 	if params := g.declaredArgumentContexts(call); params != nil {
 		return params
 	}
@@ -77,7 +93,10 @@ func (g *gen) placeholderArgumentContexts(call *ast.FunctionCall) []valType {
 		return callableParameterContexts(declared, len(call.Arguments), 0)
 	}
 	if found == nil {
-		return g.interfaceArgumentContexts(name.Name, len(call.Arguments))
+		contexts := g.interfaceArgumentContexts(receiver, name.Name, len(call.Arguments))
+		// Without the kernel, one of its methods may still bound the argument.
+		kernelRequired = kernelRequired || contexts == nil
+		return contexts
 	}
 	return found
 }
@@ -107,17 +126,10 @@ func (g *gen) receiverPlaceholderContexts(name string, args int) []valType {
 			declared = append(declared, params)
 		}
 	}
-	for _, layout := range g.ifaces {
-		if layout == nil {
-			continue
-		}
-		for _, methods := range [][]ifaceMethod{layout.methods, layout.genericMethods} {
-			for _, method := range methods {
-				if sig := method.sig; sig != nil && sig.Name != nil && sig.Name.Name == name && len(sig.Params) == args+1 {
-					declared = append(declared, sig.Params[1:])
-				}
-			}
+	for _, method := range g.interfaceMethodsNamed(name) {
+		if len(method.sig.Params) == args+1 {
+			declared = append(declared, method.sig.Params[1:])
 		}
 	}
-	return callableParameterContexts(declared, args, 0)
+	return openCallableContexts(declared, args)
 }

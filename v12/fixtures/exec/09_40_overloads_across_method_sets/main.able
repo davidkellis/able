@@ -1,0 +1,15 @@
+import app.box.{Box}
+import app.more
+import able.concurrency.{Channel}
+
+fn offer<T>(c: Channel T, value: T) -> bool { c.try_send(value) }
+
+fn main() {
+  box := Box { value: 1 }
+  plain: bool = box.put(2)
+  print(plain)
+  print(box.put(3, { => "callback" }))
+  c: Channel i32 = Channel.new(1)
+  print(offer(c, 1))
+  print(offer(c, 2))
+}

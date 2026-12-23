@@ -1,145 +1,103 @@
 package typechecker
 
-import (
-	"fmt"
+import "able/interpreter-go/pkg/ast"
 
-	"able/interpreter-go/pkg/ast"
-)
-
-// structPatternView shows a struct pattern the declaration behind an applied
-// subject type: `Node i32` as the struct with its fields instantiated, a
-// generic union as its members, and `!T` as T or Error.
-func (c *Checker) structPatternView(typ Type) Type {
-	switch value := unwrapPatternCoverageAlias(typ).(type) {
-	case AppliedType:
-		switch base := unwrapPatternCoverageAlias(value.Base).(type) {
-		case StructType:
-			if base.StructName == "Result" && len(value.Arguments) == 1 {
-				return UnionLiteralType{Members: []Type{value.Arguments[0], c.lookupErrorType()}}
-			}
-			return appliedStructType(base, value.Arguments)
-		case UnionType:
-			return instantiateUnionTypeArgs(base, value.Arguments)
-		}
-	case NullableType:
-		return NullableType{Inner: c.structPatternView(value.Inner)}
+// patternSubjectStruct finds the struct a pattern destructures in subject. A
+// pattern without a type name matches every member that has its fields (spec
+// 5.2.3), so a field it binds has the union of those members' field types.
+// When no member has them all, the first struct member is returned for the
+// caller to report the missing field.
+func (c *Checker) patternSubjectStruct(subject Type, pat *ast.StructPattern) (StructType, bool) {
+	components, known := c.patternCoverageComponents(subject)
+	if !known {
+		return StructType{}, false
 	}
-	return typ
+	named := pat.StructType != nil && pat.StructType.Name != ""
+	var first, result StructType
+	matched, structs := 0, 0
+	for _, component := range components {
+		info, ok := patternCoverageStruct(component)
+		if !ok || named && !c.structPatternNames(pat, info) {
+			continue
+		}
+		if structs++; structs == 1 {
+			first = info
+		}
+		if !named && !structPatternShapeMatches(pat, info) {
+			continue
+		}
+		if matched++; matched == 1 {
+			result = info
+			continue
+		}
+		result = mergeStructFields(result, info)
+	}
+	if matched == 0 {
+		return first, structs > 0
+	}
+	return result, true
 }
 
-func appliedStructType(base StructType, args []Type) StructType {
-	if len(base.TypeParams) != len(args) || len(args) == 0 {
-		return base
+// structPatternNames reports whether the pattern's type name, possibly an
+// alias, denotes info.
+func (c *Checker) structPatternNames(pat *ast.StructPattern, info StructType) bool {
+	name := pat.StructType.Name
+	if named, ok := c.lookupStructType(name); ok && named.StructName != "" {
+		name = named.StructName // through an alias such as `type Present T = Some T`
 	}
-	subst := make(map[string]Type, len(args))
-	for i, param := range base.TypeParams {
-		subst[param.Name] = args[i]
-	}
-	out := base
-	out.Fields = make(map[string]Type, len(base.Fields))
-	for name, field := range base.Fields {
-		out.Fields[name] = substituteType(field, subst)
-	}
-	out.Positional = make([]Type, len(base.Positional))
-	for i, field := range base.Positional {
-		out.Positional[i] = substituteType(field, subst)
-	}
-	return out
+	return unqualifiedName(name) == unqualifiedName(info.StructName)
 }
 
-// structPatternShape matches a pattern's field forms to the struct it
-// destructures: `{ a, b }` reads by name or by position, as the struct is
-// declared (spec 5.2.3, 5.2.4).
-func structPatternShape(pat *ast.StructPattern, info StructType) []Diagnostic {
-	if len(info.Positional) == 0 {
-		for _, field := range pat.Fields {
-			if field != nil && field.FieldName == nil && len(info.Fields) > 0 {
-				return []Diagnostic{{
-					Message: fmt.Sprintf("typechecker: struct '%s' has named fields; a pattern names each one (spec 5.2.3)", info.StructName),
-					Node:    pat,
-				}}
-			}
-		}
-		return nil
-	}
-	if len(pat.Fields) != len(info.Positional) {
-		return []Diagnostic{{
-			Message: fmt.Sprintf("typechecker: struct field count mismatch in destructuring: '%s' has %d positional field(s), the pattern has %d (spec 5.2.4)", info.StructName, len(info.Positional), len(pat.Fields)),
-			Node:    pat,
-		}}
+// structPatternShapeMatches reports whether info has every field a pattern
+// without a type name mentions.
+func structPatternShapeMatches(pat *ast.StructPattern, info StructType) bool {
+	if pat.IsPositional || len(info.Positional) > 0 {
+		return len(pat.Fields) == len(info.Positional)
 	}
 	for _, field := range pat.Fields {
 		if field == nil || field.FieldName == nil {
 			continue
 		}
-		if target := field.FieldTarget(); field.Binding != nil || target == nil || target.Name != field.FieldName.Name {
-			if _, discard := field.Pattern.(*ast.WildcardPattern); discard && field.Binding == nil {
-				continue
-			}
-			return []Diagnostic{{
-				Message: fmt.Sprintf("typechecker: struct '%s' has positional fields; '%s' is not a field name (spec 5.2.4)", info.StructName, field.FieldName.Name),
-				Node:    field,
-			}}
-		}
-	}
-	return nil
-}
-
-// structFieldsMayMatch reports whether every nested pattern can match some
-// value of its field's type; a pattern with one that cannot is impossible
-// (spec 5.2.8). A wrong field name or count is reported by the shape check.
-func (c *Checker) structFieldsMayMatch(env *Environment, pat *ast.StructPattern, info StructType) bool {
-	if !structPatternShapeFits(pat, info) {
-		return true
-	}
-	for i, field := range pat.Fields {
-		if field == nil {
-			continue
-		}
-		var typ Type
-		if len(info.Positional) > 0 {
-			typ = info.Positional[i]
-		} else if field.FieldName != nil {
-			typ = info.Fields[field.FieldName.Name]
-		}
-		if !c.patternMayMatchType(env, field.Pattern, typ) {
+		if _, ok := info.Fields[field.FieldName.Name]; !ok {
 			return false
 		}
 	}
 	return true
 }
 
-func (c *Checker) patternMayMatchType(env *Environment, pattern ast.Pattern, typ Type) bool {
-	components, known := c.patternCoverageComponents(typ)
-	if !known || pattern == nil {
-		return true
-	}
-	for _, component := range components {
-		if c.patternMayMatch(env, pattern, component) {
-			return true
+func mergeStructFields(left, right StructType) StructType {
+	merged := StructType{StructName: left.StructName, Fields: map[string]Type{}}
+	for name, typ := range left.Fields {
+		if other, ok := right.Fields[name]; ok {
+			merged.Fields[name] = buildUnionType(typ, other)
 		}
 	}
-	return false
+	for i := 0; i < len(left.Positional) && i < len(right.Positional); i++ {
+		merged.Positional = append(merged.Positional, buildUnionType(left.Positional[i], right.Positional[i]))
+	}
+	return merged
 }
 
-// impossiblePattern reports a struct pattern on the left of a
-// declaration, assignment or condition with a field pattern no value of the
-// field's type can match, and a discard that no value passes. A discard does
-// not convert: `_: void` tests for void.
-func (c *Checker) impossiblePattern(env *Environment, s *ast.AssignmentExpression, value Type) []Diagnostic {
-	pattern, ok := s.Left.(ast.Pattern)
-	switch left := s.Left.(type) {
-	case *ast.StructPattern:
-	case *ast.TypedPattern:
-		_, ok = left.Pattern.(*ast.WildcardPattern)
-	default:
-		ok = false
+// instantiateStructFields substitutes a generic struct's type arguments into
+// its field types.
+func instantiateStructFields(info StructType, arguments []Type) StructType {
+	subst := make(map[string]Type, len(info.TypeParams))
+	for i, param := range info.TypeParams {
+		if param.Name != "" && i < len(arguments) && arguments[i] != nil {
+			subst[param.Name] = arguments[i]
+		}
 	}
-	if !ok || s.PatternChecked || value == nil || isUnknownType(value) || c.patternMayMatchType(env, pattern, value) {
-		return nil
+	if len(subst) == 0 {
+		return info
 	}
-	return []Diagnostic{{
-		Message: fmt.Sprintf("typechecker: pattern can never match a value of type %s (spec 5.2.8)", typeName(value)),
-		Node:    s.Left,
-	}}
+	fields := make(map[string]Type, len(info.Fields))
+	for name, typ := range info.Fields {
+		fields[name] = substituteType(typ, subst)
+	}
+	positional := make([]Type, len(info.Positional))
+	for i, typ := range info.Positional {
+		positional[i] = substituteType(typ, subst)
+	}
+	info.Fields, info.Positional = fields, positional
+	return info
 }

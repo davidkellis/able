@@ -29,7 +29,7 @@ func TestOverloadCallbackContextPreservesCalls(t *testing.T) {
 func TestOverloadCallbackRetainsStaticContracts(t *testing.T) {
 	for _, tc := range []struct{ source, message string }{
 		{`fn choose(cb:fn(i64)->bool)->bool{cb(1_i64)};fn choose<R>(cb:fn(i64)->R)->R{cb(1_i64)};fn main(){print(choose(fn(v:i64)->bool{v+2_i64}))}`, "no overloads match"},
-		{`fn choose(cb:fn(i64)->i32)->i32{cb(1_i64)};fn choose(cb:fn(i64)->i64)->i64{cb(1_i64)};fn main(){print(choose(fn(v){0}))}`, "Ambiguous overload"},
+		{`fn choose(cb:fn(i64)->i32)->i32{cb(1_i64)};fn choose(cb:fn(i64)->i64)->i64{cb(1_i64)};fn main(){print(choose(fn(v){0}))}`, "ambiguous overload"},
 		{`fn choose(cb:fn(i64)->i64)->i64{cb(1_i64)};fn choose<R>(cb:fn(i64)->R)->String{"generic"};fn wants()->String{choose(fn(v){v+2_i64})};fn main(){print(wants())}`, ""},
 	} {
 		_, err := compileSource("callback_overload_contract.able", []byte(tc.source))

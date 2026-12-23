@@ -225,7 +225,7 @@ func (g *gen) selectFunction(concrete, template *fnSig, call *ast.FunctionCall) 
 	}
 	selected, ambiguous := g.mostSpecificCallable(candidates)
 	if ambiguous {
-		return nil, call, g.fail(call, "Ambiguous overload for %s", candidates[0].sig.fn.ID.Name)
+		return nil, call, g.ambiguousCallable(candidates, call)
 	}
 	if len(call.Using) != 0 {
 		if !selected.generic {

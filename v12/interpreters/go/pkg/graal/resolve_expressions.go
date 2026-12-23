@@ -6,6 +6,9 @@ func (r *bindingResolver) expression(expression *ast.Expression) error {
 	if expression == nil || *expression == nil {
 		return nil
 	}
+	if liftedPlaceholderForm(*expression) {
+		defer r.enterFunction()()
+	}
 	switch n := (*expression).(type) {
 	case *ast.Identifier:
 		*expression = resolvedID(n, r.lookup(n.Name))
@@ -74,6 +77,7 @@ func (r *bindingResolver) expression(expression *ast.Expression) error {
 	case *ast.LambdaExpression:
 		r.push()
 		defer r.pop()
+		defer r.enterFunction()()
 		receiver := r.receiver
 		defer func() { r.receiver = receiver }()
 		for _, p := range n.Params {
@@ -174,6 +178,7 @@ func (r *bindingResolver) expression(expression *ast.Expression) error {
 	case *ast.OrElseExpression:
 		return r.resolveOrElse(n)
 	case *ast.SpawnExpression:
+		defer r.enterTask()()
 		return r.expression(&n.Expression)
 	case *ast.AwaitExpression:
 		return r.expression(&n.Expression)
@@ -182,12 +187,13 @@ func (r *bindingResolver) expression(expression *ast.Expression) error {
 	case *ast.UnwrapExpression:
 		return r.expression(&n.Expression)
 	case *ast.BreakpointExpression:
-		return r.block(n.Body)
+		return r.breakpoint(n)
 	case *ast.LoopExpression:
 		return r.block(n.Body)
 	case *ast.IteratorLiteral:
 		r.push()
 		defer r.pop()
+		defer r.enterFunction()()
 		n.Binding = r.bind(n.Binding, true)
 		return r.statements(n.Body)
 	}

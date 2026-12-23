@@ -18,6 +18,8 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 			// Partial application fixes the call's selections (spec 10.3.5),
 			// so the call is checked with its placeholders unknown.
 			diags = c.checkPlaceholderUsingCall(env, call)
+		} else if ok {
+			diags = c.checkPlaceholderCallArity(env, call)
 		}
 		params := make([]Type, plan.paramCount)
 		for i := range params {
@@ -71,7 +73,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		c.infer.set(e, iteratorType)
 		return diags, iteratorType
 	case *ast.LoopExpression:
-		diags, loopType := c.checkLoopExpression(env, e)
+		diags, loopType := c.checkLoopExpression(env, e, nil)
 		c.infer.set(e, loopType)
 		return diags, loopType
 	case *ast.ImplicitMemberExpression:
@@ -176,7 +178,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 	case *ast.EnsureExpression:
 		return c.checkEnsureExpression(env, e)
 	case *ast.BreakpointExpression:
-		return c.checkBreakpointExpression(env, e)
+		return c.checkBreakpointExpression(env, e, nil)
 	case *ast.StringInterpolation:
 		return c.checkStringInterpolation(env, e)
 	case *ast.SpawnExpression:
@@ -297,7 +299,7 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 		return c.checkExpression(env, expr)
 	}
 	c.narrowLocalFromExpected(env, expr, expected)
-	if expectedCallable, ok := expected.(FunctionType); ok {
+	if expectedCallable, ok := callableContext(expected); ok {
 		if lambda, ok := expr.(*ast.LambdaExpression); ok && lambda != nil {
 			return c.checkLambdaExpressionWithExpectedType(env, lambda, &expectedCallable)
 		}
@@ -339,6 +341,9 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	}
 	if call, ok := expr.(*ast.FunctionCall); ok && call != nil {
 		if _, lambda := c.placeholderLambdaPlan(env, call); lambda {
+			if _, callable := callableContext(expected); callable {
+				return c.checkPlaceholderArgument(env, call, expected)
+			}
 			return c.checkExpression(env, call)
 		}
 		return c.checkFunctionCallExpressionWithExpectedReturn(env, call, expected)
@@ -346,8 +351,21 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	if conditional, ok := expr.(*ast.IfExpression); ok && conditional != nil {
 		return c.checkIfExpressionWithExpectedType(env, conditional, expected)
 	}
-	if match, ok := expr.(*ast.MatchExpression); ok && match != nil {
+	switch target := expr.(type) {
+	case *ast.BreakpointExpression:
+		return c.checkBreakpointExpression(env, target, expected)
+	case *ast.LoopExpression:
+		return c.checkLoopExpression(env, target, expected)
+	}
+	if match, ok := expr.(*ast.MatchExpression); ok && match != nil && !ast.HasVisiblePlaceholder(match.Subject) {
 		return c.checkMatchExpressionWithExpectedType(env, match, expected)
+	}
+	if _, callable := callableContext(expected); callable {
+		// A placeholder lambda (`@ + x` returned as `i32 -> i32`) takes the
+		// expected function type of its arity (spec 7.6.3).
+		if _, lambda := c.placeholderLambdaPlan(env, expr); lambda {
+			return c.checkPlaceholderArgument(env, expr, expected)
+		}
 	}
 	diags, actual := c.checkExpression(env, expr)
 	if callable, ok := expected.(FunctionType); ok && completeMonomorphicFunctionType(callable) {
@@ -739,6 +757,12 @@ func (c *Checker) resolveApplyCall(calleeType Type, argTypes []Type, call *ast.F
 		})
 	}
 	switch t := calleeType.(type) {
+	case TypeParameterType:
+		for _, bound := range c.typeParamConstraints(t.ParameterName) {
+			if res := c.resolveConstraintInterfaceType(bound); res.err == "" && res.iface.InterfaceName == "Apply" {
+				return c.resolveApplyCall(bound, argTypes, call)
+			}
+		}
 	case AppliedType:
 		if iface, ok := t.Base.(InterfaceType); ok && iface.InterfaceName == "Apply" {
 			ret := Type(UnknownType{})

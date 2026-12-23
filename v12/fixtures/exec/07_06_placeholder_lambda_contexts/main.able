@@ -1,0 +1,56 @@
+package exec_07_06_placeholder_lambda_contexts
+
+## A placeholder expression is the same lambda as its explicit form: it takes its
+## parameter and result types from context, may use `or`, `!!`, `!` and `match`,
+## and captures enclosing locals.
+
+import able.collections.array
+struct Odd {}
+impl Error for Odd { fn message(self: Self) -> String { "odd" }
+ fn cause(self: Self) -> ?Error { nil } }
+fn half(x: i32) -> !i32 { if x % 2 != 0 { return Odd {} }; x // 2 }
+fn sum(r: Range i32) -> i32 { t := 0; for x in r { t += x }; t }
+struct Box { v: i32 }
+methods Box { fn #two<T>(x: T, g: (T, i32) -> T) -> T { g(x, #v) } }
+fn dynamic_cases() -> void {
+  p := dyn.def_package("placeholder_contexts_dyn")!!
+  p.def(`struct Box { v: i32 }
+methods Box { fn #two<T>(x: T, g: (T, i32) -> T) -> T { g(x, #v) } }
+fn run() -> void {
+  print(Box { v: 4 }.two(3, @1 + @2))
+  g: ?i32 -> i32 := @ or { -1 }
+  print(g(nil)); print(g(6))
+}`)!!
+  dynimport placeholder_contexts_dyn.{run}
+  run()
+}
+fn main() {
+  k := 5
+  op: ?i32 -> i32 := @ or { k }
+  print(op(nil)); print(op(3))
+  u: ?i32 -> i32 := @!! + k
+  print(u(4))
+  m: i32 -> String := @ match { case 0 => "zero", case n: i32 if n > k => `big${n}`, case _ => `<${@}>` }
+  print(m(0)); print(m(9)); print(m(2))
+  p: !i32 -> !i32 := @! + 1
+  p(half(6)) match { case v: i32 => print(v), case e: Error => print(e.message()) }
+  p(half(5)) match { case v: i32 => print(v), case e: Error => print(e.message()) }
+  two: (?i32, i32) -> i32 := @1 or { @2 }
+  print(two(nil, 8))
+  g := @ or { -1 }
+  print(g(nil)); 
+  xs := [1, 2, 3]
+  print((xs.find(@ > 1) or { 0 }) + k)
+  print(xs.map(@ * k).fold(0, @1 + @2))
+  maybe: ?(i32 -> i32) := nil
+  f: i32 -> i32 := maybe or { @ + 1 }
+  print(f(1))
+  st: !i32 -> i32 := @ or { e => print(e.message()); -9 }
+  print(st(half(3)))
+  print(Box { v: 4 }.two(3, @1 + @2))
+  r: i32 := [1, 2, 3].fold(0, @1 + @2)
+  print(r)
+  it := Iterator i32 { gen => step := @ + 1; gen.yield(step(1)) }
+  for x in it { print(x) }
+  dynamic_cases()
+}

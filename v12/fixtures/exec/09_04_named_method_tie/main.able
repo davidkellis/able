@@ -1,0 +1,23 @@
+package exec_09_04_named_method_tie
+
+## Two imported packages give Widget the same method. The one whose name the call
+## site binds wins (9.4 step 3); with neither bound, qualify by package.
+
+import exec_09_04_named_method_tie.shapes
+import exec_09_04_named_method_tie.first
+import exec_09_04_named_method_tie.second
+
+fn by_function_import(w: shapes.Widget) -> String {
+  import exec_09_04_named_method_tie.second.{zap}
+  w.zap()
+}
+
+fn main() {
+  w := shapes.make()
+  print(first.zap(w)); print(second.zap(w))
+  do {
+    import exec_09_04_named_method_tie.first.{zap}
+    print(w.zap())
+  }
+  print(by_function_import(w))
+}

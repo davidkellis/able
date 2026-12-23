@@ -1,0 +1,2 @@
+import app.box.{Box}
+methods Box T { fn put<R>(self: Self, value: T, done: () -> R) -> R { done() } }

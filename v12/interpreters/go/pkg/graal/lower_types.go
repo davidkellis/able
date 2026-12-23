@@ -663,7 +663,7 @@ func (g *gen) zeroLocal(b binding) {
 	}
 	// Exception scratch slots are overwritten by their handlers before use.
 	// Keep verifier types without constructing an unused stack trace.
-	if b.typ.class == raisedClass || b.typ.class == "java/lang/Throwable" {
+	if b.typ.class == raisedClass || b.typ.class == breakTargetClass || b.typ.class == "java/lang/Throwable" {
 		g.a.aconstNull()
 		g.a.checkcast(b.typ.class)
 		g.a.astore(b.slot, b.typ.class)

@@ -185,7 +185,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			if identifierBinding && lambdaBinding && ident != nil && ident.Name != "" &&
 				lambda != nil {
 				if fnType, ok := typ.(FunctionType); ok && !completeMonomorphicFunctionType(fnType) {
-					env.defineLocalLambda(ident.Name, lambda)
+					env.defineLocalLambda(ident.Name, lambda, c.breakTargets)
 				}
 			}
 			return diags
@@ -208,7 +208,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 					lambda != nil {
 					if fnType, ok := typ.(FunctionType); ok &&
 						!completeMonomorphicFunctionType(fnType) {
-						env.defineLocalLambda(ident.Name, lambda)
+						env.defineLocalLambda(ident.Name, lambda, c.breakTargets)
 					}
 				}
 			}

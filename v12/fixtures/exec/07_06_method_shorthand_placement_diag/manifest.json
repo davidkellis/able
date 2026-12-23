@@ -1,0 +1,9 @@
+{
+  "description": "fn #name is only allowed in methods and impl blocks",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_06_method_shorthand_placement_diag/main.able:7:1 typechecker: 'fn #loose' is only allowed in a methods or impl block",
+      "typechecker: v12/fixtures/exec/07_06_method_shorthand_placement_diag/main.able:9:3 typechecker: 'fn #inner' is only allowed in a methods or impl block"
+    ]
+  }
+}

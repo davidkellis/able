@@ -936,6 +936,10 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 		}
 	}
 
+	if _, declared := export.symbols["String"].(StructType); declared && mod.Package == stringPackageName {
+		// The declaration only gives the primitive type its methods a home.
+		export.symbols["String"] = PrimitiveType{Kind: PrimitiveString}
+	}
 	pc.exports[mod.Package] = export
 	return exportDiags
 }

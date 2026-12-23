@@ -1,0 +1,24 @@
+{
+  "description": "break leaves a breakpoint from closures, iterator bodies and local functions, runs ensure, passes rescue, and errors once the breakpoint has exited",
+  "expect": {
+    "stdout": [
+      "2",
+      "-1",
+      "after",
+      "returned",
+      "in",
+      "702",
+      "ensure",
+      "5",
+      "break 'gone after its breakpoint has exited",
+      "break 'l after its breakpoint has exited",
+      "Future failed: break 'task cannot leave its task",
+      "9",
+      "106",
+      "a!",
+      "1",
+      "42"
+    ],
+    "exit": 0
+  }
+}

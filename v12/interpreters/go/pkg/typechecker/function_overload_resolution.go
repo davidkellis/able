@@ -473,7 +473,7 @@ func (c *Checker) checkOverloadedFunctionCall(
 		best, ambiguous := c.selectBestOverload(candidates)
 		if ambiguous {
 			return []Diagnostic{{
-				Message: fmt.Sprintf("typechecker: ambiguous overload for %s", overloadLabel(call)),
+				Message: ambiguousOverloadMessage(tiedOverloadLabels(overloadLabel(call), candidates)),
 				Node:    call,
 			}}, UnknownType{}
 		}

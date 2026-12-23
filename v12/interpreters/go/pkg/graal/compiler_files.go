@@ -73,6 +73,8 @@ func compileFileBody(path string, source []byte, module *ast.Module, searchPaths
 			if loaded, loadedErr := compileLoaded(path, searchPaths, dynamicSource...); loadedErr == nil {
 				body, err = loaded, nil
 			}
+		} else if kernelRequired {
+			body, err = compileLoaded(path, searchPaths, dynamicSource...)
 		}
 	} else {
 		body, err = compileLoaded(path, searchPaths, dynamicSource...)

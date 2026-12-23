@@ -3,6 +3,8 @@ package typechecker
 import (
 	"fmt"
 	"strings"
+
+	"able/interpreter-go/pkg/ast"
 )
 
 func (c *Checker) lookupMethod(object Type, name string, allowMethodSets bool, allowTypeQualified bool) (FunctionType, bool, string) {
@@ -37,6 +39,7 @@ func (c *Checker) lookupMethodInMethodSets(object Type, name string, allowMethod
 		fn        FunctionType
 		score     int
 		selection MethodSelection
+		pkg       string
 	}
 	var candidates []candidate
 	for _, spec := range c.methodSets {
@@ -133,6 +136,7 @@ func (c *Checker) lookupMethodInMethodSets(object Type, name string, allowMethod
 			fn:        method,
 			score:     score,
 			selection: selection,
+			pkg:       spec.Package,
 		})
 	}
 	if len(candidates) == 0 {
@@ -145,19 +149,83 @@ func (c *Checker) lookupMethodInMethodSets(object Type, name string, allowMethod
 		}
 	}
 	best := candidates[bestIdx]
+	named := -1 // the tied method whose name the call site binds (spec 9.4)
+	for idx, cand := range candidates {
+		if cand.score == best.score && functionSignaturesEquivalent(cand.fn, best.fn) && c.methodNameInScope(name, cand.selection.Function) {
+			if named >= 0 {
+				named = -1
+				break
+			}
+			named = idx
+		}
+	}
+	if named >= 0 {
+		c.lastMethodSelection = candidates[named].selection
+		return candidates[named].fn, candidates[named].score, true, ""
+	}
+	var tied []string
+	for _, cand := range candidates {
+		if cand.score == best.score && functionSignaturesEquivalent(cand.fn, best.fn) {
+			tied = append(tied, methodSetLabel(cand.selection, cand.pkg, name, cand.fn))
+		}
+	}
+	if len(tied) > 1 {
+		return FunctionType{}, -1, false, strings.TrimPrefix(ambiguousOverloadMessage(tied), "typechecker: ")
+	}
+	// Different signatures form one pool wherever they were declared (spec 9.4).
+	pool := append([]FunctionType(nil), best.selection.Overloads...)
 	for idx, cand := range candidates {
 		if idx == bestIdx {
 			continue
 		}
-		if cand.score != best.score {
-			continue
+		for _, overload := range cand.selection.Overloads {
+			if !overloadPoolHides(pool, overload, cand.score < best.score) {
+				pool = append(pool, overload)
+			}
 		}
-		if functionSignaturesEquivalent(cand.fn, best.fn) {
-			return FunctionType{}, -1, false, fmt.Sprintf("ambiguous overload for %s", name)
-		}
+	}
+	if len(pool) > len(best.selection.Overloads) {
+		selection := best.selection
+		selection.Overloads, selection.Function = pool, nil
+		c.lastMethodSelection = selection
+		return FunctionType{Return: UnknownType{}}, best.score, true, ""
 	}
 	c.lastMethodSelection = best.selection
 	return best.fn, best.score, true, ""
+}
+
+// overloadPoolHides reports a method another one in the pool replaces: the
+// same signature, or, from a less specific target, the same arity.
+func overloadPoolHides(pool []FunctionType, method FunctionType, lessSpecific bool) bool {
+	for _, known := range pool {
+		if functionSignaturesEquivalent(known, method) || lessSpecific && len(known.Params) == len(method.Params) {
+			return true
+		}
+	}
+	return false
+}
+
+// methodNameInScope reports whether the member access being checked could also
+// name this method directly: it was imported by name or is declared here.
+func (c *Checker) methodNameInScope(name string, def *ast.FunctionDefinition) bool {
+	if c.memberAccessEnv == nil || def == nil {
+		return false
+	}
+	typ, ok := c.memberAccessEnv.Lookup(name)
+	if !ok {
+		return false
+	}
+	switch fn := typ.(type) {
+	case FunctionType:
+		return fn.Definition == def
+	case FunctionOverloadType:
+		for _, overload := range fn.Overloads {
+			if overload.Definition == def {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (c *Checker) methodFromMethodSetConstraints(obligations []ConstraintObligation, substitution map[string]Type, methodName string) (FunctionType, bool) {

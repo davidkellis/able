@@ -1,0 +1,13 @@
+{
+  "description": "a breakpoint or loop has the union of its break payloads and its normal result",
+  "expect": {
+    "stdout": [
+      "5",
+      "nil",
+      "5",
+      "s",
+      "5"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "description": "a break cannot name a breakpoint outside its spawned task",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/08_03_break_across_task_diag/main.able:7:18 typechecker: unknown break label 'x'"
+    ]
+  }
+}

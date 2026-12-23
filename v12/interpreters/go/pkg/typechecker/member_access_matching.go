@@ -52,6 +52,17 @@ func matchMethodTarget(object Type, target Type, params []GenericParamSpec) (map
 		}
 		return finalizeMatchResult(subst, params, score)
 	}
+	if targetFunction, ok := target.(FunctionType); ok {
+		if _, function := object.(FunctionType); !function {
+			return nil, 0, false
+		}
+		subst := make(map[string]Type)
+		ok, score := matchTypeArgument(object, targetFunction, subst)
+		if !ok {
+			return nil, 0, false
+		}
+		return finalizeMatchResult(subst, params, score)
+	}
 	if targetUnion, ok := target.(UnionLiteralType); ok {
 		return matchUnionLiteralTarget(object, targetUnion, params)
 	}
@@ -159,6 +170,22 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 			return false, 0
 		}
 		return true, 0
+	case FunctionType:
+		// A generic function has no single signature to match.
+		av, ok := actual.(FunctionType)
+		if !ok || len(av.Params) != len(p.Params) || len(av.TypeParams) != 0 {
+			return false, 0
+		}
+		score := 1
+		for i := range p.Params {
+			ok, s := matchTypeArgument(av.Params[i], p.Params[i], subst)
+			if !ok {
+				return false, 0
+			}
+			score += s
+		}
+		ok, s := matchTypeArgument(av.Return, p.Return, subst)
+		return ok, score + s
 	case UnionLiteralType:
 		if actualUnion, ok := actual.(UnionLiteralType); ok {
 			if len(actualUnion.Members) != len(p.Members) {

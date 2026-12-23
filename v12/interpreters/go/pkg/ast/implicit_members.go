@@ -27,6 +27,31 @@ func UnboundImplicitMembers(root Node) []*ImplicitMemberExpression {
 	return result
 }
 
+// MisplacedMethodShorthands finds `fn #name` definitions outside methods and
+// impl blocks (spec 7.6.2).
+func MisplacedMethodShorthands(root Node) []*FunctionDefinition {
+	var result []*FunctionDefinition
+	allowed := map[*FunctionDefinition]bool{}
+	Walk(root, func(node Node) bool {
+		switch n := node.(type) {
+		case *MethodsDefinition:
+			for _, definition := range n.Definitions {
+				allowed[definition] = true
+			}
+		case *ImplementationDefinition:
+			for _, definition := range n.Definitions {
+				allowed[definition] = true
+			}
+		case *FunctionDefinition:
+			if n.IsMethodShorthand && !allowed[n] && n.ID != nil {
+				result = append(result, n)
+			}
+		}
+		return true
+	})
+	return result
+}
+
 // PlaceholderReceiver reports a receiver expression built directly on @. A
 // member call on that receiver belongs to the same placeholder lambda. A
 // nested call retains its own boundary, such as add(@, 1)(value).

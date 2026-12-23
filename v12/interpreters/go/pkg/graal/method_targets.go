@@ -123,7 +123,7 @@ func (g *gen) methodTargetSig(value valType, name string, args []ast.Expression,
 	if len(candidates) == 0 {
 		return nil, false, nil
 	}
-	var selected *fnSig
+	var bound []*callableCandidate
 	var failure error
 	for i, m := range candidates {
 		sig, err := g.bindMethodTarget(m, value, bindings[i], args, explicit)
@@ -131,15 +131,44 @@ func (g *gen) methodTargetSig(value valType, name string, args []ast.Expression,
 			failure = err
 			continue
 		}
-		if selected != nil {
-			return nil, true, g.fail(m.fn, "method %s is ambiguous", name)
-		}
-		selected = sig
+		bound = append(bound, &callableCandidate{declaration: m, sig: sig, params: sig.params, ret: sig.ret, inherent: true})
 	}
-	if selected == nil {
+	switch len(bound) {
+	case 0:
 		return nil, true, failure
+	case 1:
+		return bound[0].sig, true, nil
 	}
-	return selected, true, nil
+	selected, err := g.overloadedMethodTarget(bound, name, args)
+	if err != nil {
+		return nil, true, err
+	}
+	return selected.sig, true, nil
+}
+
+// overloadedMethodTarget chooses among bound declarations by their argument
+// types, as the receiver-call pool does (spec 9.4).
+func (g *gen) overloadedMethodTarget(bound []*callableCandidate, name string, args []ast.Expression) (*callableCandidate, error) {
+	var matching []*callableCandidate
+	for _, candidate := range bound {
+		offset := 1
+		if candidate.declaration.static {
+			offset = 0
+		}
+		params := candidate.params[offset:]
+		candidate.arguments = completeCallArguments(params, args)
+		if !g.callableArgumentsMatch(params, candidate.arguments) {
+			continue
+		}
+		structs, ifaces, leave := candidate.declaration.enter()
+		candidate.patterns, candidate.generic = methodCallableShapes(candidate.declaration, candidate.sig.subst, structs, ifaces)
+		leave()
+		matching = append(matching, candidate)
+	}
+	if len(matching) == 0 {
+		return nil, g.fail(nil, "no overload of %s accepts these arguments", name)
+	}
+	return g.selectCallable(matching, name)
 }
 
 func (g *gen) emitMethodTarget(value valType, name string, args []ast.Expression, explicit []ast.TypeExpression, at ast.Node) (valType, bool, error) {

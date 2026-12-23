@@ -9,6 +9,7 @@ func (c *Checker) checkSpawnExpression(env *Environment, expr *ast.SpawnExpressi
 	// leaves the task, not the enclosing function, and its failure fails the
 	// task's Future (value() and implicit evaluation surface it, §12.2), so
 	// the enclosing return type need not accept it.
+	defer c.enterTaskBody()()
 	c.pushReturnType(nil)
 	bodyDiags, bodyType := c.checkExpression(env, expr.Expression)
 	// A propagated nil is the task's result (§12.2.2).

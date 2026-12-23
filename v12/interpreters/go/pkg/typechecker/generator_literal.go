@@ -70,6 +70,7 @@ func (c *Checker) checkIteratorLiteral(env *Environment, lit *ast.IteratorLitera
 	}
 	c.taskBodyDepth++
 	defer func() { c.taskBodyDepth-- }()
+	defer c.enterFunctionBody()()
 	outer := c.generatorFrame
 	c.generatorFrame = len(c.returnTypeStack) + 1
 	defer func() { c.generatorFrame = outer }()

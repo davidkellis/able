@@ -1,0 +1,7 @@
+{
+  "description": "Methods of one name declared for a type in several visible method sets form one overload pool (spec 9.4).",
+  "expect": {
+    "stdout": ["true", "callback", "true", "false"],
+    "exit": 0
+  }
+}

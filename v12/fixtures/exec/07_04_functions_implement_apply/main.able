@@ -1,0 +1,19 @@
+package exec_07_04_functions_implement_apply
+
+## Functions implement Apply implicitly (7.4.4), and any Apply value is called
+## with ordinary call syntax, also through a type parameter.
+
+import able.core.interfaces.{Apply}
+struct Adder { k: i32 }
+impl Apply i32 i32 for Adder { fn apply(self: Self, a: i32) -> i32 { self.k + a } }
+fn bound_call<F>(f: F, x: i32) -> i32 where F: Apply i32 i32 { f(x) }
+fn bound_member<F: Apply i32 i32>(f: F, x: i32) -> i32 { f.apply(x) }
+fn view_call(f: Apply i32 i32, x: i32) -> i32 { f(x) }
+fn main() {
+  add := Adder { k: 1 }
+  print(bound_call(add, 9)); print(bound_member(add, 10)); print(view_call(add, 11))
+  double := { x: i32 => x * 2 }
+  print(double.apply(4))
+  print(bound_call(double, 5)); print(bound_member(double, 6)); print(view_call(double, 7))
+  print(bound_call({ x: i32 => x - 1 }, 1)); print(view_call({ x => x * 3 }, 3))
+}

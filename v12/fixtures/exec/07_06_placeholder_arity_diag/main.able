@@ -1,0 +1,14 @@
+package exec_07_06_placeholder_arity_diag
+
+## The explicit form `{ x, y => ... }` is rejected for the same reason.
+
+struct B { v: i32 }
+methods B {
+  fn #red(f: i32 -> i32) -> i32 { f(#v) }
+  fn #gen<T>(x: T, f: T -> T) -> T { f(x) }
+}
+fn main() {
+  b := B { v: 2 }
+  print(b.red(@1 + @2))
+  print(b.gen(0, @1 + @2))
+}

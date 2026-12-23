@@ -24,9 +24,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 	objectDiags, objectType := c.checkExpression(env, expr.Object)
 	diags = append(diags, objectDiags...)
 	wrapType := objectType
-	previousMemberAccess := c.activeMemberAccess
-	c.activeMemberAccess = expr
-	defer func() { c.activeMemberAccess = previousMemberAccess }()
+	previousMemberAccess, previousEnv := c.activeMemberAccess, c.memberAccessEnv
+	c.activeMemberAccess, c.memberAccessEnv = expr, env
+	defer func() { c.activeMemberAccess, c.memberAccessEnv = previousMemberAccess, previousEnv }()
 
 	var (
 		memberName       string
@@ -151,7 +151,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		}
 		if len(candidates) > 1 {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: ambiguous method resolution for '%s'", memberName),
+				Message: ambiguousOverloadMessage(functionTypeLabels(memberName, candidates)),
 				Node:    expr,
 			})
 			c.infer.set(expr, UnknownType{})
@@ -231,7 +231,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		}
 		if len(candidates) > 1 {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: ambiguous method resolution for '%s'", memberName),
+				Message: ambiguousOverloadMessage(functionTypeLabels(memberName, candidates)),
 				Node:    expr,
 			})
 			c.infer.set(expr, UnknownType{})
@@ -285,7 +285,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		}
 		if len(candidates) > 1 {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: ambiguous method resolution for '%s'", memberName),
+				Message: ambiguousOverloadMessage(functionTypeLabels(memberName, candidates)),
 				Node:    expr,
 			})
 			c.infer.set(expr, UnknownType{})
@@ -306,6 +306,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				Node:    expr,
 			})
 			break
+		}
+		if fnType, ok := c.primitiveQualifiedSelfMethod(env, expr, objectType, memberName); ok {
+			return diags, c.finalizeMemberAccessType(expr, wrapType, fnType)
 		}
 		var (
 			candidates  []FunctionType
@@ -338,7 +341,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		}
 		if len(candidates) > 1 {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: ambiguous method resolution for '%s'", memberName),
+				Message: ambiguousOverloadMessage(functionTypeLabels(memberName, candidates)),
 				Node:    expr,
 			})
 			c.infer.set(expr, UnknownType{})
@@ -359,6 +362,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				Node:    expr,
 			})
 			break
+		}
+		if fnType, ok := c.primitiveQualifiedSelfMethod(env, expr, objectType, memberName); ok {
+			return diags, c.finalizeMemberAccessType(expr, wrapType, fnType)
 		}
 		if ty.Kind == PrimitiveString {
 			var (
@@ -390,7 +396,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			}
 			if len(candidates) > 1 {
 				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: ambiguous method resolution for '%s'", memberName),
+					Message: ambiguousOverloadMessage(functionTypeLabels(memberName, candidates)),
 					Node:    expr,
 				})
 				c.infer.set(expr, UnknownType{})
@@ -479,6 +485,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			c.infer.set(expr, UnknownType{})
 			return diags, UnknownType{}
 		}
+		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok {
+			return diags, c.finalizeMemberAccessType(expr, wrapType, ufcsType)
+		}
 		diags = append(diags, Diagnostic{
 			Message: fmt.Sprintf("typechecker: interface '%s' has no method '%s'", ty.InterfaceName, memberName),
 			Node:    expr,
@@ -544,6 +553,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				})
 				c.infer.set(expr, UnknownType{})
 				return diags, UnknownType{}
+			}
+			if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok {
+				return diags, c.finalizeMemberAccessType(expr, wrapType, ufcsType)
 			}
 			diags = append(diags, Diagnostic{
 				Message: fmt.Sprintf("typechecker: interface '%s' has no method '%s'", iface.InterfaceName, memberName),
@@ -629,7 +641,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		}
 		if len(candidates) > 1 {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: ambiguous method resolution for '%s'", memberName),
+				Message: ambiguousOverloadMessage(functionTypeLabels(memberName, candidates)),
 				Node:    expr,
 			})
 			c.infer.set(expr, UnknownType{})
@@ -817,6 +829,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			final := c.finalizeMemberAccessType(expr, wrapType, fnType)
 			return diags, final
 		}
+		if ufcsType, ok := c.typeParameterUfcsFunction(env, ty, memberName); ok {
+			return diags, c.finalizeMemberAccessType(expr, wrapType, ufcsType)
+		}
 		diags = append(diags, Diagnostic{
 			Message: fmt.Sprintf("typechecker: cannot access member '%s' on type parameter %s", memberName, ty.ParameterName),
 			Node:    expr,
@@ -858,7 +873,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		}
 		if len(candidates) > 1 {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: ambiguous method resolution for '%s'", memberName),
+				Message: ambiguousOverloadMessage(functionTypeLabels(memberName, candidates)),
 				Node:    expr,
 			})
 			c.infer.set(expr, UnknownType{})

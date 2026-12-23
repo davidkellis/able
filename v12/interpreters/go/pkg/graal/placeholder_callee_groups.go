@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // groupArgumentContexts covers free-function callees that declaredArgumentContexts
 // leaves open: overload groups and generic functions. A position whose
@@ -50,29 +54,70 @@ func (g *gen) groupArgumentContexts(call *ast.FunctionCall) []valType {
 }
 
 // interfaceArgumentContexts covers a method call that no methods block
-// provides, such as an interface method on a constrained type parameter
-// (`s.kept(@ > 4)` with `S: Sieve`): every visible interface method of that
-// name and arity must declare the same function type at a position.
-func (g *gen) interfaceArgumentContexts(name string, args int) []valType {
-	var lists [][]*ast.FunctionParameter
-	var only ifaceMethod
+// provides: the interface methods the receiver implements, or, when those are
+// not known (an interface method on a constrained type parameter), every
+// visible interface method of that name and arity. All of them must declare the
+// same function type at a position.
+func (g *gen) interfaceArgumentContexts(receiver valType, name string, args int) []valType {
+	implemented, err := methodsNamed(receiver, name, g.structs, g.ifaces)
+	if err != nil {
+		return nil // The call itself reports an ambiguity.
+	}
+	methods, err := genericMethodsNamed(receiver, name, g.structs, g.ifaces)
+	if err != nil {
+		return nil
+	}
+	methods = append([]ifaceMethod(nil), methods...)
+	for _, bound := range implemented {
+		methods = append(methods, bound.method)
+	}
+	if contexts, found := interfaceMethodContexts(methods, name, args); found {
+		return contexts
+	}
+	contexts, _ := interfaceMethodContexts(g.interfaceMethodsNamed(name), name, args)
+	return contexts
+}
+
+// interfaceMethodsNamed lists the visible interfaces' declarations of name. A
+// generic interface has only signatures until it is instantiated.
+func (g *gen) interfaceMethodsNamed(name string) []ifaceMethod {
+	var found []ifaceMethod
 	for _, layout := range g.ifaces {
 		if layout == nil {
 			continue
 		}
+		known := false
 		for _, methods := range [][]ifaceMethod{layout.methods, layout.genericMethods} {
 			for _, method := range methods {
-				sig := method.sig
-				if sig != nil && sig.Name != nil && sig.Name.Name == name && len(sig.Params) == args+1 {
-					lists = append(lists, sig.Params)
-					only = method
+				if method.sig != nil && method.sig.Name != nil && method.sig.Name.Name == name {
+					found, known = append(found, method), true
 				}
 			}
+		}
+		if known {
+			continue
+		}
+		for _, sig := range layout.sigs {
+			if sig != nil && sig.Name != nil && sig.Name.Name == name {
+				found = append(found, ifaceMethod{name: name, sig: sig, generic: true})
+			}
+		}
+	}
+	return found
+}
+
+func interfaceMethodContexts(methods []ifaceMethod, name string, args int) ([]valType, bool) {
+	var lists [][]*ast.FunctionParameter
+	var only ifaceMethod
+	for _, method := range methods {
+		if method.sig != nil && len(method.sig.Params) == args+1 {
+			lists = append(lists, method.sig.Params)
+			only = method
 		}
 	}
 	contexts := callableParameterContexts(lists, args, 1)
 	if contexts == nil || len(lists) != 1 || only.generic {
-		return contexts
+		return contexts, len(lists) != 0
 	}
 	offset := len(only.params) - args
 	for index, context := range contexts {
@@ -80,7 +125,7 @@ func (g *gen) interfaceArgumentContexts(name string, args int) []valType {
 			contexts[index] = only.params[index+offset]
 		}
 	}
-	return contexts
+	return contexts, true
 }
 
 func arityAccepts(params []*ast.FunctionParameter, args int) bool {
@@ -97,6 +142,17 @@ func arityAccepts(params []*ast.FunctionParameter, args int) bool {
 // callableParameterContexts marks the argument positions (parameters offset by
 // skip) written as the same function type in every parameter list.
 func callableParameterContexts(lists [][]*ast.FunctionParameter, args, skip int) []valType {
+	return labelledParameterContexts(lists, args, skip, func(fn *ast.FunctionTypeExpression) string { return ast.TypeLabel(fn) })
+}
+
+// openCallableContexts marks the positions written as a function type of the
+// same arity in every list. The lists come from unrelated types, whose
+// parameters may name their own type arguments differently.
+func openCallableContexts(lists [][]*ast.FunctionParameter, args int) []valType {
+	return labelledParameterContexts(lists, args, 0, func(fn *ast.FunctionTypeExpression) string { return fmt.Sprint(len(fn.ParamTypes)) })
+}
+
+func labelledParameterContexts(lists [][]*ast.FunctionParameter, args, skip int, labelOf func(*ast.FunctionTypeExpression) string) []valType {
 	if len(lists) == 0 {
 		return nil
 	}
@@ -111,7 +167,7 @@ func callableParameterContexts(lists [][]*ast.FunctionParameter, args, skip int)
 			}
 			text := ""
 			if ok {
-				text = ast.TypeLabel(fnType)
+				text = labelOf(fnType)
 			}
 			if !ok || label != "" && text != label {
 				label = ""

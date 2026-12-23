@@ -1,0 +1,9 @@
+{
+  "description": "a placeholder lambda with more parameters than the callback type is rejected in generic and plain methods",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_06_placeholder_arity_diag/main.able:12:15 typechecker: argument 1 has type (Unknown, Unknown) -> Unknown, expected (i32) -> i32",
+      "typechecker: v12/fixtures/exec/07_06_placeholder_arity_diag/main.able:13:18 typechecker: argument 2 has type (Unknown, Unknown) -> Unknown, expected (i32) -> i32"
+    ]
+  }
+}

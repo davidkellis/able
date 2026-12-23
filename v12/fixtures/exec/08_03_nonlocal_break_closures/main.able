@@ -1,0 +1,93 @@
+package exec_08_03_nonlocal_break_closures
+
+## `break 'label` inside a closure unwinds to its breakpoint (8.3.3): ensure
+## blocks run, rescue does not see it. After the breakpoint has exited, or from
+## another task, the closure raises an error instead.
+
+fn each(xs: Array i32, f: i32 -> void) -> void { for x in xs { f(x) } }
+fn id<T>(v: T, f: T -> void) -> T { f(v); v }
+fn find(xs: Array i32, want: i32) -> ?i32 {
+  breakpoint 'find {
+    each(xs, { x => if x == want { break 'find x } })
+    nil
+  }
+}
+fn early(xs: Array i32) -> String {
+  breakpoint 'b {
+    each(xs, { x => if x == 2 { break 'b } })
+    return "returned"
+  }
+  "after"
+}
+fn nested() -> void {
+  r := breakpoint 'outer {
+    s := breakpoint 'inner {
+      each([1, 2, 3], { x =>
+        each([10, 20], { y =>
+          if x == 2 && y == 10 { break 'inner "in" }
+          if x == 3 { break 'outer 3.5 }
+        })
+      })
+      "none"
+    }
+    each([3], { x => if x == 3 { break 'outer s } })
+    true
+  }
+  r match { case s: String => print(s), case f: f64 => print(f), case b: bool => print(b) }
+}
+fn rec(n: i32, out: (i32 -> void)) -> i32 {
+  r := breakpoint 'r {
+    if n == 0 { out(7) }
+    next: i32 -> void := out
+    if n == 2 { next = { v => break 'r (v * 100) } }
+    rec(n - 1, next)
+  }
+  r + 1
+}
+struct Odd { n: i32 }
+impl Error for Odd { fn message(self: Self) -> String { `odd ${#n}` }
+ fn cause(self: Self) -> ?Error { nil } }
+fn main() {
+  print(find([1, 2, 3], 2) or { -1 }); print(find([1, 2, 3], 9) or { -1 })
+  print(early([1, 2])); print(early([1]))
+  nested()
+  print(rec(3, { v => print(`bottom ${v}`) }))
+  ## ensure runs, rescue does not catch
+  t := breakpoint 'e {
+    do {
+      do { each([5], { x => break 'e x }) } rescue { case e: Error => print("caught!") }
+    } ensure { print("ensure") }
+    0
+  }
+  print(t)
+  ## exited breakpoint
+  keep: ?(() -> void) := nil
+  breakpoint 'gone { keep = { => break 'gone }; void }
+  do { keep!!() ; print("no") } rescue { case e: Error => print(e.message()) }
+  saved: Array (() -> void) := []
+  for i in 0..2 { breakpoint 'l { saved.push({ => break 'l }); if i == 1 { continue } } }
+  do { saved.get(1)!!() } rescue { case e: Error => print(e.message()) }
+  ## another task
+  z := breakpoint 'task {
+    f := { => break 'task 5 }
+    v := do { fut := spawn { f(); 1 }; fut.value() } 
+    v match { case e: Error => print(e.message()), case _ => print("??") }
+    9
+  }
+  print(z)
+  ## local function, mid-expression operands, loop variables
+  w := 100 + breakpoint 'm {
+    fn leave(v: i32) -> void { break 'm v }
+    q := 1
+    while true { q += 1; if q > 5 { leave(q) } }
+    0
+  }
+  print(w)
+  ## generic function and iterator body
+  g := breakpoint 'g { id("a", { s => break 'g `${s}!` }); "x" }
+  print(g)
+  h := breakpoint 'h { it := Iterator i32 { gen => gen.yield(1); break 'h 42; gen.yield(2) }
+    for x in it { print(x) }
+    0 }
+  print(h)
+}

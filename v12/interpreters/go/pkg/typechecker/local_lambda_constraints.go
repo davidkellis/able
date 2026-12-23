@@ -54,11 +54,13 @@ func (c *Checker) inferLocalLambdaInvocation(
 		Params: argumentTypes,
 		Return: expectedReturn,
 	}
+	restore := c.withinTargets(binding.breakTargets)
 	lambdaDiags, inferred := c.checkLambdaExpressionWithExpectedType(
 		binding.declarationEnv,
 		binding.expression,
 		&provisional,
 	)
+	restore()
 	inferredFunction, ok := inferred.(FunctionType)
 	if !ok || !completeMonomorphicFunctionType(inferredFunction) {
 		return lambdaDiags, nil, false
@@ -113,11 +115,13 @@ func (c *Checker) constrainLocalLambdaBinding(
 		return []Diagnostic{diagnostic}, expected
 	}
 
+	restore := c.withinTargets(binding.breakTargets)
 	lambdaDiags, inferred := c.checkLambdaExpressionWithExpectedType(
 		binding.declarationEnv,
 		binding.expression,
 		&expected,
 	)
+	restore()
 	inferredFunction, ok := inferred.(FunctionType)
 	if !ok || !completeMonomorphicFunctionType(inferredFunction) {
 		return lambdaDiags, inferred

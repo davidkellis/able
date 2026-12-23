@@ -1,0 +1,21 @@
+package exec_08_03_break_value_types
+
+## All normal exits and break payloads are unified (8.3.3), whichever comes last.
+
+fn ra() -> !i32 { 4 }
+fn show(v: String | i32) -> void { v match { case s: String => print(s), case i: i32 => print(i) } }
+fn main() {
+  c := true
+  a := breakpoint 'q { if c { break 'q 5 }; "n" }
+  show(a)
+  b := breakpoint 'q { if c { break 'q nil }; "n" }
+  b match { case s: String => print(s), case nil => print("nil") }
+  d := breakpoint 'q { if c { break 'q ra() }; "n" }
+  d match { case s: String => print(s), case i: i32 => print(i + 1), case e: Error => print(e.message()) }
+  n := 0
+  l := loop { n += 1; if n == 3 { break "s" }; if n == 9 { break 5 } }
+  show(l)
+  n = 6
+  m := loop { n += 1; if n == 3 { break "s" }; if n == 9 { break 5 } }
+  show(m)
+}

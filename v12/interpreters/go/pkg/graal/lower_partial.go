@@ -327,7 +327,7 @@ func (g *gen) selectPartialCandidate(candidates []*callableCandidate, supplied i
 	}
 	selected, ambiguous := g.mostSpecificCallable(candidates)
 	if ambiguous {
-		return nil, g.fail(at, "Ambiguous partial overload")
+		return nil, g.ambiguousCallable(candidates, at)
 	}
 	return selected, nil
 }

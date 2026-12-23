@@ -65,7 +65,7 @@ func TestFunctionOverloadDiagnostics(t *testing.T) {
 	for _, test := range []struct{ source, message string }{
 		{`type Count=i32;fn same(value:i32)->i32 {1};fn same(value:Count)->String {"x"};fn main(){}`, "duplicate overload same"},
 		{`fn f(value:i32)->i32 {1};fn f(value:String)->i32 {2};fn main(){print(f(true))}`, "no overloads match"},
-		{`type A=i32|String;type B=String|bool;fn f(value:A)->i32 {1};fn f(value:B)->i32 {2};fn main(){print(f("s"))}`, "Ambiguous overload for f"},
+		{`type A=i32|String;type B=String|bool;fn f(value:A)->i32 {1};fn f(value:B)->i32 {2};fn main(){print(f("s"))}`, "ambiguous overload; candidates: f(A) -> i32, f(B) -> i32"},
 		{`fn f(value:i32)->i32 {1};fn f(value:String)->i32 {2};fn main(){callback:=f}`, "needs a complete callable context"},
 	} {
 		if _, err := compileSource("overload_diagnostic.able", []byte(test.source)); err == nil || !strings.Contains(err.Error(), test.message) {

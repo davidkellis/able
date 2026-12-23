@@ -1,0 +1,18 @@
+package exec_08_01_unnamed_struct_patterns_on_unions
+
+## Without a type name the pattern matches any member with the named fields; a
+## field several members have binds the union of their types.
+
+struct A { ok: i32, n: i32 }
+struct A2 { ok: String }
+struct B { bad: String }
+struct G T { v: T }
+union U = A | A2 | B
+union V T = G T | B
+fn g(u: U) -> String { u match { case { ok } => `ok${ok}`, case { bad } => bad } }
+fn g2(u: U) -> i32 { u match { case { ok, n } => ok + n, case { ok } => 100, case { bad } => 200 } }
+fn h(u: ?A) -> i32 { u match { case { ok } => ok, case nil => 0 } }
+fn k(u: V i32) -> i32 { u match { case { v } => v + 1, case { bad } => 0 } }
+fn main() { print(g(A { ok: 1, n: 0 })); print(g(A2 { ok: "s" })); print(g(B { bad: "b" })); print(h(nil)); print(h(A { ok: 4, n: 0 }))
+ print(g2(A { ok: 1, n: 3 })); print(g2(A2 { ok: "" })); print(g2(B { bad: "" }))
+ print(k(G { v: 4 })); print(k(B { bad: "" })) }

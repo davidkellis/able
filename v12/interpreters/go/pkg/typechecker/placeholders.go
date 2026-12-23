@@ -1,6 +1,10 @@
 package typechecker
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 type placeholderPlan struct {
 	paramCount int
@@ -177,7 +181,7 @@ func argumentExpectsFunction(callee Type, args, index int) bool {
 // type, as its body is not checked separately.
 func (c *Checker) checkPlaceholderArgument(env *Environment, arg ast.Expression, expected Type) ([]Diagnostic, Type) {
 	diags, typ := c.checkExpression(env, arg)
-	want, ok := expected.(FunctionType)
+	want, ok := callableContext(expected)
 	if !ok {
 		return diags, typ
 	}
@@ -243,7 +247,7 @@ func isFunctionParameterType(t Type) bool {
 		}
 		t = alias.Target
 	}
-	_, ok := t.(FunctionType)
+	_, ok := callableContext(t)
 	return ok
 }
 
@@ -279,4 +283,32 @@ func (c *Checker) checkPlaceholderUsingCall(env *Environment, call *ast.Function
 
 func expressionContainsPlaceholder(expr ast.Expression) bool {
 	return ast.ContainsPlaceholder(expr)
+}
+
+// checkPlaceholderCallArity rejects a partial application that supplies more
+// arguments than its callee accepts. The body's types are unknown here, but no
+// argument of the lambda can make such a call valid.
+func (c *Checker) checkPlaceholderCallArity(env *Environment, call *ast.FunctionCall) []Diagnostic {
+	if expressionContainsPlaceholder(call.Callee) {
+		return nil
+	}
+	accepts := -1
+	switch callee := c.placeholderCalleeType(env, call).(type) {
+	case FunctionType:
+		if isUnknownFunctionSignature(callee) {
+			return nil
+		}
+		accepts = len(callee.Params)
+	case FunctionOverloadType:
+		for _, overload := range callee.Overloads {
+			accepts = max(accepts, len(overload.Params))
+		}
+	}
+	if accepts < 0 || len(call.Arguments) <= accepts {
+		return nil
+	}
+	return []Diagnostic{{
+		Message: fmt.Sprintf("typechecker: function expects %d arguments, got %d", accepts, len(call.Arguments)),
+		Node:    call,
+	}}
 }

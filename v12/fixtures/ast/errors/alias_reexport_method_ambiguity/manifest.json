@@ -10,7 +10,7 @@
       "Ambiguous overload for tag"
     ],
     "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/ast/errors/alias_reexport_method_ambiguity/source.able:8:1 typechecker: ambiguous overload for tag"
+      "typechecker: v12/fixtures/ast/errors/alias_reexport_method_ambiguity/source.able:8:1 typechecker: ambiguous overload; candidates: alias_reexport_method_ambiguity_a.Widget.tag(Self) -> String, alias_reexport_method_ambiguity_b.Widget.tag(Self) -> String"
     ]
   },
   "entry": "source.able"
