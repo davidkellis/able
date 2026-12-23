@@ -792,5 +792,13 @@
   {"id": "exec/06_01_array_literal_expected_interface","status": "seeded","spec_sections": ["6.1.1","7.1.4"],"focus": "an array literal expected as Iterable i64 takes i64 elements through impl Iterable T for Array T"},
   {"id": "exec/10_71_generic_interface_field_assignment","status": "seeded","spec_sections": ["4.5","10.3.4"],"focus": "assignment to a field typed with a generic interface replaces its value"},
   {"id": "exec/12_30_future_value_operands", "status": "seeded", "spec_sections": ["12.3.1"], "focus": "a Future as an operand, under propagation and through type inference"},
-  {"id": "exec/12_31_await_mixed_arms", "status": "seeded", "spec_sections": ["12.6"], "focus": "await arms of different Awaitable types, futures and user-defined arms"}
+  {"id": "exec/12_31_await_mixed_arms", "status": "seeded", "spec_sections": ["12.6"], "focus": "await arms of different Awaitable types, futures and user-defined arms"},
+  {"id": "exec/07_02_02_lambda_statements", "status": "seeded", "spec_sections": ["7.2.2", "7.4.2", "3", "6.9"], "focus": "lambda statements after newlines and semicolons"},
+  {"id": "exec/08_01_02_clause_statement_lists", "status": "seeded", "spec_sections": ["8.1.2", "8.3", "11.3.2"], "focus": "unbraced clause bodies hold statements"},
+  {"id": "exec/05_02_condition_and_negative_patterns", "status": "seeded", "spec_sections": ["5.2", "8.1.1", "8.1.2", "8.2.1", "6.1.1"], "focus": "one-field struct patterns in conditions; negative literal patterns"},
+  {"id": "exec/06_06_interpolation_dollar", "status": "seeded", "spec_sections": ["6.6", "6.1.5"], "focus": "plain dollar signs in interpolated strings"},
+  {"id": "exec/06_10_dynamic_package_block", "status": "seeded", "spec_sections": ["6.10"], "focus": "a def block that names its package"},
+  {"id": "exec/10_03_type_receivers", "status": "seeded", "spec_sections": ["10.3.2", "10.1.3", "9.3", "14.1.7"], "focus": "type applications and Self as static receivers"},
+  {"id": "exec/09_03_type_function_imports", "status": "seeded", "spec_sections": ["9.3", "13.4"], "focus": "importing type-qualified functions"},
+  {"id": "exec/09_03_type_function_imports_diag", "status": "seeded", "spec_sections": ["9.3", "13.4"], "focus": "missing and private type-qualified imports"}
 ]

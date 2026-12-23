@@ -1,0 +1,3 @@
+import type_function_imports_diag.shapes.{Widget.absent, Widget.secret::s}
+
+fn main() { print(s()) }

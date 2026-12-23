@@ -1,0 +1,37 @@
+fn after_binding() -> (() -> i32) {
+  n := 7
+  { => n }
+}
+fn after_semicolon() -> (() -> i32) { n := 8; { => n } }
+fn after_call() -> (i32 -> i32) {
+  print("called")
+  { x => x + 1 }
+}
+fn after_if() -> (i32 -> i32) {
+  if true { print("tested") }
+  { x => x * 2 }
+}
+fn after_name(base: i32) -> (i32 -> i32) {
+  base
+  { x => x + base }
+}
+fn twice(f: i32 -> i32, x: i32) -> i32 { f(f(x)) }
+make := { base: i32 => step := base * 10
+  { x: i32 => x + step }
+}
+
+fn main() {
+  print(after_binding()())
+  print(after_semicolon()())
+  print(after_call()(1))
+  print(after_if()(4))
+  print(after_name(5)(6))
+  print(make(1)(2))
+  ## On the same line it is the trailing lambda.
+  apply := { f: (i32 -> i32) => f(3) }
+  print(apply { x => x * x })
+  p := dyn.def_package("lambda_statements")!!
+  p.def("fn run() -> i32 { n := 9; g := do { print(n)\n { x: i32 => x + n } }; g(1) }")!!
+  dynimport lambda_statements.{run}
+  print(run())
+}
