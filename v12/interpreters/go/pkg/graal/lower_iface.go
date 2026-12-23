@@ -155,6 +155,7 @@ func declareInterfaces(filename string, module *ast.Module, prefix string, seeds
 			layout.home = activeGlobals.home
 		}
 		layout.selfName = interfaceSelfVariable(def, module, ifaces)
+		layout.where = parameterConstraints(layout)
 		if len(typeParams) == 0 {
 			className := "able/prog/I_" + def.ID.Name
 			if prefix != "" {
@@ -671,28 +672,6 @@ func (g *gen) typeOf(t ast.TypeExpression) (valType, error) {
 	return resolveTypeEnv(t, g.structs, g.ifaces, g.subst)
 }
 
-func (g *gen) assignable(got, want valType) bool {
-	if futureIsAwaitable(got, want) {
-		return true
-	}
-	if assignableType(got, want, g.structs) {
-		return true
-	}
-	view := g.dynamicOperandType(got)
-	if !view.same(got) && assignableType(view, want, g.structs) {
-		return true
-	}
-	if _, bridged := g.interfaceBridge(got, want); bridged {
-		return true
-	}
-	// A native range is the kernel Range struct where an interface it
-	// implements is expected (`HashSet.from(0..5)` given `Iterable T`).
-	if structForm, ok := rangeStructType(got); ok && want.kind == kindInterface {
-		return assignableType(structForm, want, g.structs)
-	}
-	return false
-}
-
 func (g *gen) methodTypeFor(obj valType, name string, args []ast.Expression, typeArgs []ast.TypeExpression) (valType, bool, error) {
 	if candidate, found, err := g.memberCallable(obj, name, args, typeArgs); found || err != nil {
 		if err != nil {
@@ -956,6 +935,7 @@ func typeImplementsClass(got valType, class string, structs map[string]*structLa
 	if got.kind == kindInterface && (got.class == class || ifaceExtends(got.class, class)) {
 		return true
 	}
+	defer seekImplementation(got, class)()
 	// Reject unrelated interfaces before checking package visibility and captured evidence.
 	for _, layout := range implementationLayoutsFor(got, structs) {
 		if class == errorClass && layout.implementsError {

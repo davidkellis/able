@@ -30,13 +30,6 @@ type pkgScope struct {
 	kernelNames         map[string]bool // bound by the kernel scope, not by an import
 }
 
-func aliasesOf(fn *fnSig) map[string]*pkgScope {
-	if fn == nil || fn.home == nil {
-		return nil
-	}
-	return fn.home.aliases
-}
-
 func compileLoadedProgram(path string, program *driver.Program, dynamicSource ...bool) ([]byte, error) {
 	if program.Entry == nil || program.Entry.AST == nil {
 		return nil, fmt.Errorf("%s: package has no entry", path)

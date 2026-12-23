@@ -1,0 +1,19 @@
+{
+  "description": "Several implementations that differ in interface arguments are told apart by the bound",
+  "expect": {
+    "stdout": [
+      "m3",
+      "3",
+      "m33",
+      "Bm3",
+      "4",
+      "m3",
+      "mk",
+      "m3m3",
+      "named",
+      "m3",
+      "m3"
+    ],
+    "exit": 0
+  }
+}

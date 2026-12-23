@@ -67,7 +67,7 @@ fn main() -> void {
       if idx >= lines.len() { break }
       line := lines.read_slot(idx)
       matches := routes.matches(line)
-      if matches.len() != 1 { raise "log route must be unique" }
+      if matches.len() != 1 { raise RaisedText { message: "log route must be unique" } }
       route := matches.read_slot(0) as i32
       counts.write_slot(route, counts.read_slot(route) + 1_i64)
 
@@ -83,4 +83,10 @@ fn main() -> void {
   }
 
   print(`${(lines.len() as i64) * (rounds as i64)}:${counts.read_slot(0)},${counts.read_slot(1)},${counts.read_slot(2)},${counts.read_slot(3)},${counts.read_slot(4)}:${checksum}`)
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

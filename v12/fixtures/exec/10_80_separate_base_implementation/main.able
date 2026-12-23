@@ -1,0 +1,19 @@
+package main
+
+interface Base for T { fn a(self: Self) -> i32 }
+interface Mid for T : Base { fn b(self: Self) -> i32 { self.a() + 1 } }
+struct Y { v: i32 }
+struct Bo T { v: T }
+impl Base for Y { fn a(self: Self) -> i32 { 50 } }
+impl Mid for Y { fn a(self: Self) -> i32 { 7 } }
+impl<T> Base for Bo T { fn a(self: Self) -> i32 { 60 } }
+impl<T> Mid for Bo T { fn a(self: Self) -> i32 { 8 } }
+fn fb<T: Base>(x: T) -> i32 { x.a() }
+fn fm<T: Mid>(x: T) -> i32 { x.b() }
+fn main() {
+  y := Y { v: 1 }
+  print(y.a()); print(y.b()); print(fb(y)); print(fm(y))
+  b: Base := y
+  print(b.a())
+  print(fb(Bo { v: 1 })); print(fm(Bo { v: 1 })); print(Bo { v: 1 }.a())
+}

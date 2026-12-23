@@ -158,7 +158,7 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 		}
 		found = selected
 	}
-	found = distinctBoundMethods(found)
+	found = g.parameterBoundMethods(value, distinctBoundMethods(found))
 	if len(found) == 0 && value.kind == kindInterface && value.class == errorClass && len(args) == 0 && len(explicit) == 0 {
 		ret := valType{}
 		if name == "message" {
@@ -193,6 +193,8 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 				ret := method.method.ret
 				if method.method.selfRet {
 					ret = methodSelfResult(value, method)
+				} else {
+					ret = selfEvidenceResult(value, method)
 				}
 				shapes, generic := g.implementationCallableShapes(method, params)
 				candidates = append(candidates, &callableCandidate{bound: &bound, params: params, ret: ret, generic: generic, patterns: shapes, arguments: actuals})

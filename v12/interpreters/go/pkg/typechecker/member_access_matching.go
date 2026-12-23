@@ -66,6 +66,14 @@ func matchMethodTarget(object Type, target Type, params []GenericParamSpec) (map
 	if targetUnion, ok := target.(UnionLiteralType); ok {
 		return matchUnionLiteralTarget(object, targetUnion, params)
 	}
+	if targetFn, ok := target.(FunctionType); ok {
+		subst := make(map[string]Type)
+		ok, score := matchTypeArgument(object, targetFn, subst)
+		if !ok || object == nil || isUnknownType(object) {
+			return nil, 0, false
+		}
+		return finalizeMatchResult(subst, params, score)
+	}
 	objInfo, ok := structInfoFromType(object)
 	if !ok {
 		return nil, 0, false

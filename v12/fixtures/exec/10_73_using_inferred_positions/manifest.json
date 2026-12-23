@@ -1,0 +1,16 @@
+{
+  "description": "Selections reach every type parameter position, chain through a blanket designation, and do not stick to returned values",
+  "expect": {
+    "stdout": [
+      "A A A A",
+      "A A",
+      "A A",
+      "A U",
+      "WU WU WU",
+      "WA WA WA",
+      "U U U U",
+      "B B B"
+    ],
+    "exit": 0
+  }
+}

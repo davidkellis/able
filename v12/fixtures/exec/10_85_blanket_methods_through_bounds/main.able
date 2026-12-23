@@ -1,0 +1,22 @@
+package main
+
+interface A1 for T { fn a(self: Self) -> i32 }
+interface B1 for T { fn b(self: Self) -> i32 }
+interface Show for T { fn show(self: Self) -> String
+  fn twice(self: Self) -> String { self.show() + self.show() } }
+interface Wh for T { fn wh(self: Self) -> String }
+impl<T: A1> Show for T { fn show(self: Self) -> String { `a${self.a()}` } }
+impl<T> Wh for T where T: A1, T: B1 { fn wh(self: Self) -> String { `${self.a()}${self.b()}` } }
+struct Y;
+struct Bo T { v: T }
+impl A1 for Y { fn a(self: Self) -> i32 { 1 } }
+impl B1 for Y { fn b(self: Self) -> i32 { 2 } }
+N = impl A1 for Y { fn a(self: Self) -> i32 { 9 } }
+methods Bo T where T: A1 { fn say(self: Self) -> String { self.v.show() } }
+fn f<T: A1>(y: T) -> String { y.show() + y.twice() }
+fn g<T: A1 + B1>(y: T) -> String { y.wh() }
+fn h<T: A1>(ys: Array T) -> String { r := ""
+  for y in ys { r = r + y.show() }
+  k := { y: T => y.show() }
+  r + k(ys[0]!!) }
+fn main() { print(f(Y)); print(g(Y)); print(h([Y, Y])); print(Bo { v: Y }.say()); print(f(Y) using N) }

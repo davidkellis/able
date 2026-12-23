@@ -556,6 +556,11 @@ fn main() {
 `
 
 const nestedAssignParitySource = `
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
+}
 struct Address { street: String, zip: i64 }
 struct Person { name: String, age: i64, address: Address }
 struct Point { x: i64, y: i64 }
@@ -597,8 +602,8 @@ fn main() {
   print(y1)
   print(x2)
   print(y2)
-  print((rest[0] or { raise "missing rest[0]" }).x)
-  print((rest[0] or { raise "missing rest[0]" }).y)
+  print((rest[0] or { raise RaisedText { message: "missing rest[0]" } }).x)
+  print((rest[0] or { raise RaisedText { message: "missing rest[0]" } }).y)
 }
 `
 

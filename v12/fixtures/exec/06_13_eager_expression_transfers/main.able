@@ -15,10 +15,10 @@ fn through_cleanup() -> i64 {
 }
 
 fn main() -> void {
-  print((do { print("first"); 7_i64 } + do { print("second"); raise "stop" })
+  print((do { print("first"); 7_i64 } + do { print("second"); raise RaisedText { message: "stop" } })
     rescue { case error: Error => error.message() })
-  print((-do { raise "unary" }) rescue { case error: Error => error.message() })
-  print((do { raise "cast" } as i64) rescue { case error: Error => error.message() })
+  print((-do { raise RaisedText { message: "unary" } }) rescue { case error: Error => error.message() })
+  print((do { raise RaisedText { message: "cast" } } as i64) rescue { case error: Error => error.message() })
   print(through_cleanup())
   result := breakpoint 'done {
     7_i64 + do { break 'done 42_i64 }
@@ -32,10 +32,10 @@ fn main() -> void {
     print("wrong")
   }
   print(count)
-  print(false && (7_i64 + do { raise "wrong" }))
-  print(true || (7_i64 + do { raise "wrong" }))
+  print(false && (7_i64 + do { raise RaisedText { message: "wrong" } }))
+  print(true || (7_i64 + do { raise RaisedText { message: "wrong" } }))
   for box: ?Box in [nil, Box] {
-    print(box?.take(7_i64 + do { raise "safe" })
+    print(box?.take(7_i64 + do { raise RaisedText { message: "safe" } })
       rescue { case error: Error => error.message() })
   }
   error := Failure { code: 7_i64 }
@@ -45,4 +45,10 @@ fn main() -> void {
   pkg.def("fn run()->i64{7_i64+do{raise \"dynamic\"}}") or { error => raise error }
   dynimport expression.fixture.{run}
   print(run() rescue { case error: Error => error.message() })
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

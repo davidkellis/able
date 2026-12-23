@@ -28,6 +28,7 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 		return nil
 	}
 	g.scannedStmts[stmt] = true
+	defer g.inRegion(stmt)()
 	defer func() {
 		if err != nil {
 			delete(g.scannedStmts, stmt)
@@ -221,6 +222,7 @@ func (g *gen) scanExpr(expr ast.Expression) (err error) {
 	if expr == nil {
 		return nil
 	}
+	defer g.inRegion(expr)()
 	if native, err := g.nativeArrayInterfaceCall(expr); native != nil || err != nil {
 		if err != nil {
 			return err

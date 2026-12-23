@@ -1,0 +1,19 @@
+package main
+
+interface Disp2 for T { fn d2(self: Self) -> String }
+interface Loud A for T where T: Disp2, A: Disp2 { fn loud(self: Self, a: A) -> String { self.d2() + a.d2() } }
+interface Pl where Self: Disp2 { fn pl(self: Self) -> String { self.d2() + "." } }
+struct S;
+struct Bo T { v: T }
+impl Disp2 for S { fn d2(self: Self) -> String { "s" } }
+impl<T> Disp2 for Bo T where T: Disp2 { fn d2(self: Self) -> String { `B${self.v.d2()}` } }
+impl Loud S for S {}
+impl<T> Loud T for Bo T where T: Disp2 {}
+impl Pl for S {}
+fn f<T: Loud S>(x: T) -> String { x.loud(S) }
+fn main() { print(S.loud(S))
+  print((Bo { v: S }).loud(S))
+  print(f(Bo { v: S }))
+  print(S.pl())
+  l: Loud S := S
+  print(l.loud(S)) }

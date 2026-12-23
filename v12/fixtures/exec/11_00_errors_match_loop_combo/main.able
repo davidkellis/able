@@ -14,7 +14,7 @@ fn divide(numer: i32, denom: i32) -> DivResult {
 fn unwrap_or_raise(result: DivResult) -> i32 {
   result match {
     case Ok { value } => value,
-    case Err { message } => { raise(message) }
+    case Err { message } => { raise RaisedText { message: message } }
   }
 }
 
@@ -37,4 +37,10 @@ fn main() -> void {
       print(`partial ${total}`)
     }
   }
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

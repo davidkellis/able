@@ -23,6 +23,8 @@ type interfaceImplTemplate struct {
 	selections       map[string]*ifaceLayout
 	resolving        map[string]bool
 	closedResolving  bool
+	supplies         map[string]bool // canSupply's interface names; "" when unknown
+	contract         uint8           // contractFree's answer once known: 1 yes, 2 no
 }
 
 var interfaceImplTemplates []*interfaceImplTemplate
@@ -101,7 +103,22 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 	if hit && implementationMemo != "verify" {
 		return nil
 	}
-	startGeneration, _ := implementationPassStart()
+	// The goal is for this request alone, not for what applying needs.
+	outerGoal := currentImplementationGoal
+	currentImplementationGoal = nil
+	defer func() { currentImplementationGoal = outerGoal }()
+	goal, passKey := outerGoal, key
+	if goal != nil && goal.value != receiverKey {
+		goal = nil
+	}
+	if goal != nil {
+		passKey += ":goal:" + goal.class
+	}
+	guarded := guardedPassKey(passKey)
+	if guardedPassDone(guarded) {
+		return nil
+	}
+	startGeneration, startTransients := implementationPassStart()
 	source := allIfaces[value.class]
 	base := source
 	if base != nil && base.template != nil {
@@ -123,13 +140,20 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 				template.applied[receiverKey] || template.applied[key] {
 				continue
 			}
-			if template.resolving[key] {
+			if goal != nil && !template.canSupply(goal) {
+				continue
+			}
+			guardKey := key
+			if template.contractFree() {
+				guardKey = receiverKey
+			}
+			if template.resolving[guardKey] {
 				implementationTransients++
 				continue
 			}
-			template.resolving[key] = true
+			release := template.guard(guardKey)
 			applied, err := template.apply(value, receiverKey, want, &needsContract)
-			delete(template.resolving, key)
+			release()
 			if err != nil {
 				interfaceImplErrors[key] = err
 				verifyImplementationPass(key, startGeneration, hit, err)
@@ -142,7 +166,10 @@ func ensureInterfaceImpls(value valType, structs map[string]*structLayout, reque
 		}
 	}
 	verifyImplementationPass(key, startGeneration, hit, nil)
-	noteImplementationPass(key, passGeneration, passTransients, needsContract)
+	if goal == nil {
+		noteImplementationPass(key, passGeneration, passTransients, needsContract)
+	}
+	noteGuardedPass(guarded, passGeneration, startTransients != implementationTransients)
 	return nil
 }
 
@@ -158,8 +185,7 @@ func ensureNamedImplementation(impl *namedImplementation, value valType, structs
 	if template.applied[key] || template.resolving[key] || template.staticallyRejects(value) {
 		return nil
 	}
-	template.resolving[key] = true
-	defer delete(template.resolving, key)
+	defer template.guard(key)()
 	applied, err := template.apply(value, key, nil, nil)
 	if applied {
 		template.applied[key] = true
@@ -181,7 +207,8 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 			return false, nil
 		}
 		template.closedResolving = true
-		defer func() { template.closedResolving = false }()
+		release := template.guard("closed")
+		defer func() { template.closedResolving = false; release() }()
 	}
 	previous := currentTypes()
 	defer previous.activate()
@@ -311,11 +338,9 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 		implementationTransients++
 		return false, nil
 	}
-	template.resolving[materializationKey] = true
-	defer delete(template.resolving, materializationKey)
+	defer template.guard(materializationKey)()
 	if target.kind == kindUnion && !target.same(value) {
-		template.resolving[implementationEligibilityKey(target)] = true
-		defer delete(template.resolving, implementationEligibilityKey(target))
+		defer template.guard(implementationEligibilityKey(target))()
 	}
 	activeGlobals = definitionGlobals
 	fns, dictionary, err := collectConcreteImpl(template.filename, impl, template.iface, template.index, structs, ifaces, bound, materializationContract)
@@ -352,7 +377,26 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 // Match captured physical arguments without re-instantiating the interface.
 // Its argument proofs belong to the captured dictionary, not this caller.
 func (template *interfaceImplTemplate) capturedImplementationMatches(dictionary *ifaceLayout, bound map[string]valType, parameters map[string]bool) bool {
+	if template.iface != nil && !dictionaryProvidesDeclared(dictionary, template.iface) {
+		return false // Another interface, even one whose values would convert to this one.
+	}
 	expression := implementationInterfaceType(template.definition)
 	value := valType{kind: kindInterface, class: dictionary.className, arguments: dictionary.args}
 	return bindTypeExpr(expression, value, mergeSubst(nil, bound), parameters, template.structs, template.ifaces, nil) == nil
+}
+
+// dictionaryProvidesDeclared reports whether the dictionary is of the declared
+// interface, any instance of it, or an interface built on it.
+func dictionaryProvidesDeclared(dictionary, declared *ifaceLayout) bool {
+	if interfaceProvides(dictionary, declared.className) || dictionary.template != nil && dictionary.template == declared {
+		return true
+	}
+	for _, bases := range [][]*ifaceLayout{dictionary.bases, dictionary.concreteBaseLayouts} {
+		for _, base := range bases {
+			if base != nil && base != dictionary && dictionaryProvidesDeclared(base, declared) {
+				return true
+			}
+		}
+	}
+	return false
 }

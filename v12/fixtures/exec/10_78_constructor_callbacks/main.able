@@ -1,0 +1,29 @@
+package main
+
+interface Bnd A for F _ {
+  fn bind<B>(self: Self A, f: A -> Self B) -> Self B
+  fn both<B>(self: Self A, o: Self B) -> Self B { self.bind({ _ => o }) }
+}
+struct Bx T { v: T }
+union Opt T = None | Some T
+struct None;
+struct Some T { v: T }
+impl Bnd A for Bx { fn bind<B>(self: Self A, f: A -> Self B) -> Self B { f(self.v) } }
+impl Bnd A for Array { fn bind<B>(self: Self A, f: A -> Self B) -> Self B {
+  out: Array B := []
+  for x in self { for y in f(x) { out.push(y) } }
+  out
+} }
+impl Bnd A for Opt { fn bind<B>(self: Self A, f: A -> Self B) -> Self B {
+  self match { case s: Some A => f(s.v), case _: None => None }
+} }
+fn half(n: i32) -> Opt i32 { if n % 4 == 0 { Some { v: n + 2 } } else { None } }
+fn show(o: Opt i32) -> String { o match { case Some { v } => `s${v}`, case _: None => "none" } }
+fn main() {
+  print(Bx { v: 3 }.bind({ x => Bx { v: `b${x}` } }).v)
+  print(Bx { v: 3 }.both(Bx { v: "o" }).v)
+  print([1, 2].bind({ x => [x, x * 10] }))
+  o: Opt i32 := Some { v: 12 }
+  print(show(o.bind(half)))
+  print(show(o.bind(half).bind({ n => half(n + 2) })))
+}

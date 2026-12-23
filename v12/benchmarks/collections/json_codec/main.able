@@ -66,10 +66,16 @@ fn main() {
       sorted_insert(encode_times, encode_ms)
       sorted_insert(decode_times, decode_ms)
     }
-    if round == 0 && !(decoded == (doc as JsonValue)) { raise "round trip mismatch" }
+    if round == 0 && !(decoded == (doc as JsonValue)) { raise RaisedText { message: "round trip mismatch" } }
     round = round + 1
   }
   middle := encode_times.len() // 2
   print(`encode_ms best ${encode_times.read_slot(0)} median ${encode_times.read_slot(middle)}`)
   print(`decode_ms best ${decode_times.read_slot(0)} median ${decode_times.read_slot(middle)}`)
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

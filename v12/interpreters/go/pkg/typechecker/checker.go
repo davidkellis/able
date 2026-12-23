@@ -71,6 +71,7 @@ type Checker struct {
 	placeholderArguments map[*ast.PlaceholderExpression]bool
 	// designations holds the `using` designations in effect (§10.3.5).
 	designations       *designationSet
+	provingParameters  int // depth of the proof that a type parameter's bounds imply others
 	inferredTypeLabels map[ast.TypeExpression]Type
 
 	builtinImplementations []ImplementationSpec

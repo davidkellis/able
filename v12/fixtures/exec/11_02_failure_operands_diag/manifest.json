@@ -1,0 +1,13 @@
+{
+  "description": "`!`, `!!` and `or` apply to options and results",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/11_02_failure_operands_diag/main.able:4:25 typechecker: '!' requires an Option or Result value, got i32",
+      "typechecker: v12/fixtures/exec/11_02_failure_operands_diag/main.able:5:31 typechecker: '!!' requires an Option or Result value, got String",
+      "typechecker: v12/fixtures/exec/11_02_failure_operands_diag/main.able:6:23 typechecker: 'or' requires an Option or Result value, got A",
+      "typechecker: v12/fixtures/exec/11_02_failure_operands_diag/main.able:7:26 typechecker: 'or' requires an Option or Result value, got Num",
+      "typechecker: v12/fixtures/exec/11_02_failure_operands_diag/main.able:8:33 typechecker: '!!' requires an Option or Result value, got Array i32",
+      "typechecker: v12/fixtures/exec/11_02_failure_operands_diag/main.able:9:20 typechecker: '!' requires an Option or Result value, got i32"
+    ]
+  }
+}

@@ -187,7 +187,7 @@ func TestFunctionBodyReportsLiteralOverflowForAnnotatedReturn(t *testing.T) {
 }
 func TestOrElseExpressionMergesTypes(t *testing.T) {
 	checker := New()
-	assign := ast.Assign(ast.ID("value"), ast.Str("ok"))
+	assign := ast.AssignOp(ast.AssignmentDeclare, ast.TypedP(ast.ID("value"), ast.Nullable(ast.Ty("String"))), ast.Str("ok"))
 	orElse := ast.OrElseBlock(
 		ast.ID("value"),
 		ast.Block(ast.Str("fallback")),
@@ -211,12 +211,13 @@ func TestOrElseExpressionMergesTypes(t *testing.T) {
 }
 func TestOrElseProducesUnionWhenTypesDiffer(t *testing.T) {
 	checker := New()
+	assign := ast.AssignOp(ast.AssignmentDeclare, ast.TypedP(ast.ID("value"), ast.Nullable(ast.Ty("i32"))), ast.Int(1))
 	orElse := ast.OrElseBlock(
-		ast.Int(1),
+		ast.ID("value"),
 		ast.Block(ast.Str("fallback")),
 		nil,
 	)
-	module := ast.NewModule([]ast.Statement{orElse}, nil, nil)
+	module := ast.NewModule([]ast.Statement{assign, orElse}, nil, nil)
 	diags, err := checker.CheckModule(module)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -244,7 +245,7 @@ func TestOrElseBindsErrorInHandler(t *testing.T) {
 		nil,
 		false,
 	)
-	assign := ast.Assign(ast.ID("value"), ast.Str("ok"))
+	assign := ast.AssignOp(ast.AssignmentDeclare, ast.TypedP(ast.ID("value"), ast.Nullable(ast.Ty("String"))), ast.Str("ok"))
 	orElse := ast.OrElseBlock(
 		ast.ID("value"),
 		ast.Block(ast.Member(ast.ID("err"), "message")),
@@ -282,15 +283,15 @@ func TestEnsureExpressionReturnsTryType(t *testing.T) {
 		t.Fatalf("expected ensure expression to infer i32, got %q", typeName(typ))
 	}
 }
-func TestRaiseAllowsAnyValue(t *testing.T) {
+func TestRaiseRequiresError(t *testing.T) {
 	checker := New()
 	module := ast.NewModule([]ast.Statement{ast.Raise(ast.Int(1))}, nil, nil)
 	diags, err := checker.CheckModule(module)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 0 {
-		t.Fatalf("expected no diagnostics for raise with non-error value, got %v", diags)
+	if len(diags) != 1 || !strings.Contains(diags[0].Message, "raise requires a value implementing Error") {
+		t.Fatalf("expected a diagnostic for raise with non-error value, got %v", diags)
 	}
 }
 func TestRaiseAcceptsErrorStruct(t *testing.T) {

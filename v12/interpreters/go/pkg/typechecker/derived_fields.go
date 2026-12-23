@@ -46,6 +46,6 @@ func (c *Checker) derivedFieldImplements(typ Type, iface InterfaceType, args []T
 		}
 		return false
 	}
-	ok, _ := c.typeImplementsInterface(typ, iface, args)
+	ok, _ := c.typeProvesBound(typ, iface, args)
 	return ok
 }

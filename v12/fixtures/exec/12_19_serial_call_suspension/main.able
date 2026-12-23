@@ -4,7 +4,7 @@ import able.kernel.{Channel}
 
 struct State {steps:i32}
 fn send_nested(channel:Channel i32,value:i32)->void {channel.send(value)}
-fn receive_nested(channel:Channel i32)->i32 {channel.receive() or {raise("receive failed")}}
+fn receive_nested(channel:Channel i32)->i32 {channel.receive() or {raise(RaisedText { message: "receive failed" })}}
 fn pause(state:State)->void {
   state.steps+=1
   future_yield()
@@ -25,4 +25,10 @@ fn main()->void {
   yielding:=spawn {pause(state);8}
   print(yielding.value())
   print(state.steps)
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

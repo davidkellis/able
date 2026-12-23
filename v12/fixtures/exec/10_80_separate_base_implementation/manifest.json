@@ -1,0 +1,16 @@
+{
+  "description": "A base's own implementation is used for the base; the derived one serves the derived interface",
+  "expect": {
+    "stdout": [
+      "50",
+      "8",
+      "50",
+      "8",
+      "50",
+      "60",
+      "9",
+      "60"
+    ],
+    "exit": 0
+  }
+}

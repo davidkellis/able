@@ -21,7 +21,7 @@ fn main() -> void {
   }
 
   err_future := spawn {
-    raise "boom"
+    raise RaisedText { message: "boom" }
   }
 
   future_flush()
@@ -43,4 +43,10 @@ fn main() -> void {
   print(`err status ${status_name(err_future.status())}`)
   print(`err message ${err_message}`)
   print(`err rethrow ${err_rethrow}`)
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

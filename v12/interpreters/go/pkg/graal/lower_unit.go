@@ -29,6 +29,7 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 		return g.emitTransferExpr(native)
 	}
 	defer g.source(expr)()
+	defer g.inRegion(expr)()
 	raw := g.rawFuture
 	g.rawFuture = false
 	expected := g.futureExpected
@@ -77,7 +78,7 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 		g.emitUnit()
 		typ = unitType()
 	}
-	return typ, err
+	return g.callerEvidence(typ), err
 }
 
 func (g *gen) inferType(expr ast.Expression) (valType, error) {
@@ -88,6 +89,7 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 		return g.inferType(native)
 	}
 	defer g.receiverFrame(expr)()
+	defer g.inRegion(expr)()
 	raw := g.rawFuture
 	g.rawFuture = false
 	expected := g.futureExpected
@@ -136,7 +138,7 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 		_, err = g.genericLambdaForShape(typ, g.hint, expr)
 		return g.hint, err
 	}
-	return valueType(typ), err
+	return g.callerEvidence(valueType(typ)), err
 }
 
 func (a *assembler) ifNonNull(label string) {

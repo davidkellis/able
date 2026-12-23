@@ -1,9 +1,8 @@
 {
-  "description": "compiler raise string payload yields message text",
+  "description": "raising a String is a compile-time error",
   "expect": {
-    "stdout": [
-      "msg boom"
-    ],
-    "exit": 0
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_01_compiler_raise_non_error/main.able:6:8 typechecker: raise requires a value implementing Error, got String"
+    ]
   }
 }

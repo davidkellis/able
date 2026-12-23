@@ -1,0 +1,13 @@
+{
+  "description": "A constructor interface's method may take callbacks that return the constructor applied to another type",
+  "expect": {
+    "stdout": [
+      "b3",
+      "o",
+      "[1, 10, 2, 20]",
+      "s14",
+      "s18"
+    ],
+    "exit": 0
+  }
+}

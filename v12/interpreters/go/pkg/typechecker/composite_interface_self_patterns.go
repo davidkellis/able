@@ -144,6 +144,11 @@ func compositeSelfPatternExpressionFromType(typ Type) ast.TypeExpression {
 			ast.NewSimpleTypeExpression(ast.NewIdentifier(value.StructName)),
 			args,
 		)
+	case ArrayType:
+		return ast.NewGenericTypeExpression(ast.Ty("Array"), []ast.TypeExpression{compositeSelfPatternExpressionFromType(value.Element)})
+	case MapType:
+		return ast.NewGenericTypeExpression(ast.Ty("Map"), []ast.TypeExpression{
+			compositeSelfPatternExpressionFromType(value.Key), compositeSelfPatternExpressionFromType(value.Value)})
 	case InterfaceType:
 		return typeExpressionWithWildcards(value.InterfaceName, len(value.TypeParams))
 	case NullableType:

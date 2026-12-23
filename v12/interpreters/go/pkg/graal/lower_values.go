@@ -567,6 +567,10 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 			if err != nil {
 				return valType{}, err
 			}
+			if obj.kind == kindNever {
+				// `e.cause()!!`: every value of `?Error` is a failure.
+				return valType{}, g.fail(n, "a method cannot be called here: the receiver never yields a value, because every value it can hold is nil or an Error")
+			}
 			if structForm, ok := rangeStructType(obj); ok {
 				obj = structForm
 			}

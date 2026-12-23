@@ -25,5 +25,11 @@ fn main() -> void {
   print(denied or { error => error.message() })
   print(update(values, 0_i64) or { error => error.message() })
   print(update(values, 99_i64) or { error => error.message() })
-  print(values[0] or { raise "missing" })
+  print(values[0] or { raise RaisedText { message: "missing" } })
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

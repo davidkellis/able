@@ -13,11 +13,14 @@ func (c *Checker) dropInheritedImplementationCopies(candidates []implementationM
 	kept := candidates[:0:0]
 	for i, candidate := range candidates {
 		inherited := false
-		if !implementationDefinesMethod(candidate.match.spec, name) {
-			for j, other := range candidates {
-				if i == j || other.match.spec.InterfaceName == candidate.match.spec.InterfaceName {
-					continue
-				}
+		for j, other := range candidates {
+			if i == j || other.match.spec.InterfaceName == candidate.match.spec.InterfaceName {
+				continue
+			}
+			// A base method the derived impl redefines serves the derived
+			// interface only; the base's own impl serves the base (§10.2.2).
+			_, declared := other.match.spec.Interface.Methods[name]
+			if declared || !implementationDefinesMethod(candidate.match.spec, name) {
 				if interfaceDeclInheritsFrom(candidate.match.spec.Interface, other.match.spec.InterfaceName, map[string]bool{}) {
 					inherited = true
 					break

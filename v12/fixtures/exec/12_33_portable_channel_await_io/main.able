@@ -9,13 +9,13 @@ fn channel_test()->void {
  sender:=spawn do {channel.send(1_i64);channel.send(2_i64);channel.close()}
  receiver:=spawn do {
   total:=0_i64
-  loop {value:=channel.receive();if value==nil {break};total+=value or {raise "closed"}}
+  loop {value:=channel.receive();if value==nil {break};total+=value or {raise RaisedText { message: "closed" }}}
   total
  }
  sender.value() or {e=>raise e}
  print(receiver.value() or {e=>raise e})
 }
-fn take(value:?String)->String {value or {raise "closed"}}
+fn take(value:?String)->String {value or {raise RaisedText { message: "closed" }}}
 fn fairness_test()->void {
  first:Channel String:=Channel.new(2);second:Channel String:=Channel.new(2)
  first.send("A1");first.send("A2");second.send("B1");second.send("B2")
@@ -91,7 +91,7 @@ impl Awaitable String for Never {
   mark_registered()
   AwaitRegistration {cancel:fn()->void {mark_cancelled()}}
  }
- fn commit(self:Self)->String {raise "unexpected commit"}
+ fn commit(self:Self)->String {raise RaisedText { message: "unexpected commit" }}
 }
 fn cancellation_test()->void {
  arm:Awaitable String:=Never {}
@@ -114,4 +114,10 @@ extern go fn reset_state()->void {
 }
 fn main()->void {
  reset_state();channel_test();fairness_test();cancellation_test();io_test()
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

@@ -1,0 +1,10 @@
+package main
+interface A1 for T { fn a(self: Self) -> i32 }
+interface B1 for T { fn b(self: Self) -> i32 }
+interface Show for T { fn show(self: Self) -> String }
+impl<T: A1> Show for T { fn show(self: Self) -> String { "a" } }
+struct Y;
+impl Show for Y { fn show(self: Self) -> String { "y" } }
+fn f<T: B1>(y: T) -> String { y.show() }
+fn g<T>(y: T) -> String { y.show() }
+fn main() { }

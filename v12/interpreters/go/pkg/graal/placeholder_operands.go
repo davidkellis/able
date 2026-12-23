@@ -167,7 +167,9 @@ func eachPlaceholderLambda(body ast.Node, root func(ast.Expression) bool, visit 
 	})
 }
 
-func (g *gen) rootsPlaceholder(expr ast.Expression) bool { return g.visiblePlaceholder(expr, true, valType{}) }
+func (g *gen) rootsPlaceholder(expr ast.Expression) bool {
+	return g.visiblePlaceholder(expr, true, valType{})
+}
 
 // mayRootPlaceholder decides without types: a call may be the lambda even if
 // its argument turns out to be one of its own.

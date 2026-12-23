@@ -1,0 +1,37 @@
+package main
+
+fn main() -> void {
+  p := dyn.def_package("rules.sel") or { e => raise e }
+  p.def("
+interface A1 for T { fn a(self: Self) -> i32 }
+interface Show for T { fn show(self: Self) -> String
+  fn twice(self: Self) -> String { self.show() + self.show() } }
+impl<T: A1> Show for T { fn show(self: Self) -> String { `a${self.a()}` } }
+struct Y;
+impl A1 for Y { fn a(self: Self) -> i32 { 1 } }
+N = impl A1 for Y { fn a(self: Self) -> i32 { 9 } }
+fn f<T: A1>(y: T) -> String { y.twice() }
+interface Lab for T { fn lab(self: Self) -> String }
+impl Lab for (i32 -> i32) { fn lab(self: Self) -> String { `f${self(1)}` } }
+fn g<T: Lab>(x: T) -> String { x.lab() }
+struct C { r: i32 }
+derive Eq for C
+union Sh = C | i32
+struct Pr A B { a: A, b: B }
+derive Eq for Pr A B
+fn m<T: Eq>(a: T, b: T) -> bool { a.eq(b) }
+fn run() -> void {
+  print(f(Y)); print(f(Y) using N)
+  h := { x: i32 => x + 6 }
+  print(g(h)); print(h.lab())
+  c: Sh := C { r: 1 }
+  d: Sh := 1
+  print(m(c, c)); print(m(c, d)); print(m([c], [c]))
+  p: Pr Sh i32 := Pr { a: c, b: 2 }
+  q: Pr Sh i32 := Pr { a: d, b: 2 }
+  print(p == p); print(p == q)
+}
+") or { e => raise e }
+  dynimport rules.sel.{run}
+  run()
+}

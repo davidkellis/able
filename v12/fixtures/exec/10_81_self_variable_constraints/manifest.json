@@ -1,0 +1,13 @@
+{
+  "description": "An interface may constrain its self type; default bodies use the constraint",
+  "expect": {
+    "stdout": [
+      "ss",
+      "Bss",
+      "Bss",
+      "s.",
+      "ss"
+    ],
+    "exit": 0
+  }
+}

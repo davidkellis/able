@@ -1,0 +1,47 @@
+package main
+
+interface Id for T {
+  fn id() -> Self
+  fn op(self: Self, o: Self) -> Self
+  fn may() -> ?Self
+  fn all() -> Array Self
+}
+struct P { v: i32 }
+Sum = impl Id for i32 {
+  fn id() -> Self { 0 }
+  fn op(self: Self, o: Self) -> Self { self + o }
+  fn may() -> ?Self { 1 }
+  fn all() -> Array Self { [2] }
+}
+SumP = impl Id for P {
+  fn id() -> Self { P { v: 0 } }
+  fn op(self: Self, o: Self) -> Self { P { v: self.v + o.v } }
+  fn may() -> ?Self { P { v: 1 } }
+  fn all() -> Array Self { [P { v: 2 }] }
+}
+fn f<T: Id>(x: T) -> T { a := T.id()
+  a.op(x) }
+fn k<T: Id>(x: T) -> T { T.id().op(x) }
+fn g<T: Id>(x: T) -> T { T.may() match { case nil => x, case y: T => y.op(x) } }
+fn h<T: Id>(x: T) -> T { r := x
+  for y in T.all() { r = y.op(r) }
+  r }
+fn main() {
+  print(f(4) using Sum)
+  print(k(4) using Sum)
+  print(g(4) using Sum)
+  print(h(4) using Sum)
+  print((f(P { v: 4 }) using SumP).v)
+  print((g(P { v: 4 }) using SumP).v)
+  print((h(P { v: 4 }) using SumP).v)
+  do { using Sum, SumP
+  print(i32.id().op(3))
+  print(P.id().v)
+  x: i32 := i32.id()
+  print(x)
+  fu := { => i32.id() }
+  print(fu())
+  s := spawn { P.id().op(P { v: 2 }).v }
+  print(s.value()!!)
+  }
+}

@@ -15,7 +15,7 @@ fn FuturePropagationHandleContexts() {
   tasks:=[task]
   print((state(tasks) or {err=>raise err}) match {case Pending {}=>"pending",case _=>"wrong"})
   alias:Future (i64|void):=selected(tasks,0) or {err=>raise err}
-  opt:Future (i64|void):=optional(task) or {raise "missing"}
+  opt:Future (i64|void):=optional(task) or {raise RaisedText { message: "missing" }}
   res:Future (i64|void):=result(task) or {err=>raise err}
   print(alias.status() match {case Pending {}=>"pending",case _=>"wrong"})
   print(read(tasks,1) or {err=>"bounds"})
@@ -87,4 +87,10 @@ fn main() {
   FutureBooleanContexts()
   DynamicFutureResultContexts()
   void
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

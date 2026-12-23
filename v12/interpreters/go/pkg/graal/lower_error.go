@@ -226,7 +226,13 @@ func (g *gen) emitRaise(expr ast.Expression) error {
 		return nil
 	}
 	if !g.implementsError(typ) {
-		return g.fail(expr, "raise requires an Error")
+		// A union of errors holds one; the value raised is that member.
+		if typ.kind != kindUnion || !g.assignable(typ, errorType()) {
+			return g.fail(expr, "raise requires an Error")
+		}
+		if err := g.coerce(typ, errorType(), expr); err != nil {
+			return err
+		}
 	}
 	g.wrapRaised()
 	return nil

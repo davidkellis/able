@@ -3,7 +3,7 @@ package exec_06_01_compiler_rescue
 ## Semantics: compiler lowers raise/rescue with pattern matching on error values.
 
 fn explode() -> String {
-  raise("boom")
+  raise(RaisedText { message: "boom" })
   "ok"
 }
 
@@ -15,4 +15,10 @@ fn main() -> void {
     case _ => "miss",
   }
   print(message)
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

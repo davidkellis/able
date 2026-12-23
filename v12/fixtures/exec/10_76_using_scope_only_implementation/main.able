@@ -1,0 +1,62 @@
+package main
+
+struct P { v: i32 }
+struct Q { v: i32 }
+interface Lab for T { fn lab(self: Self) -> String }
+LA = impl Lab for P { fn lab(self: Self) -> String { "A" } }
+LQ = impl Lab for Q { fn lab(self: Self) -> String { "Q" } }
+Wrap = impl<T> Lab for T where T: Lab { fn lab(self: Self) -> String { `W${self.lab()}` } }
+fn mk(p: P) -> Lab { using LA
+  p }
+fn mkr(p: P) -> Lab { using LA
+  return p }
+fn mko(p: P, b: bool) -> ?Lab { using LA
+  if b { p } else { nil } }
+fn mkres(p: P) -> !Lab { using LA
+  p }
+fn arr(p: P, q: Q) -> Array Lab { using LA, LQ
+  [p, q] }
+fn un(p: P) -> Lab | i32 { using LA
+  p }
+fn gen<T: Lab>(x: T) -> Lab { using Wrap
+  x }
+fn main() { p := P { v: 1 }
+  print(mk(p).lab()); print(mkr(p).lab())
+  print(mko(p, true) match { case nil => "nil", case l: Lab => l.lab() })
+  print(mkres(p)!!.lab())
+  for l in arr(p, Q { v: 1 }) { print(l.lab()) }
+  print(un(p) match { case l: Lab => l.lab(), case _: i32 => "i" })
+  x: Lab := do { using LA
+  p }
+  print(x.lab())
+  y: Lab := if p.v == 1 { using LA
+  p } else { using LQ
+  Q { v: 2 } }
+  print(y.lab())
+  z: Lab := p.v match { case 1 => { using LA
+  p }, case _ => { using LQ
+  Q { v: 2 } } }
+  print(z.lab())
+  f := fn(q: P) -> Lab { using LA
+  q }
+  print(f(p).lab())
+  do { using LA
+  h := { => (p as Lab) }
+  print(h().lab())
+  g: (P -> Lab) := { q => q }
+  print(g(p).lab())
+  l: Lab = x
+  l = p
+  print(l.lab())
+  t := spawn { m: Lab := p
+    m.lab() }
+  print(t.value()!!)
+  o: ?Lab := p
+  print(o match { case nil => "n", case l: Lab => l.lab() })
+  xs: Array Lab := []
+  xs.push(p)
+  xs[0] = p
+  print(xs[0]!!.lab())
+  print(gen(p).lab())
+  }
+}

@@ -7,9 +7,15 @@ fn main() -> !void {
   result match {
     case err: MatchError => print(err.message()),
     case err: Error => { raise err },
-    case _ => { raise "typed declaration unexpectedly succeeded" }
+    case _ => { raise RaisedText { message: "typed declaration unexpectedly succeeded" } }
   }
   value := dyn.eval("valid_count: i64 := 7\nvalid_count")!
   print(value)
   void
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

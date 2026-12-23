@@ -1,0 +1,26 @@
+{
+  "description": "A designated implementation supplies every upcast in its region: bindings, casts, elements, returns, block values",
+  "expect": {
+    "stdout": [
+      "A",
+      "A",
+      "A",
+      "A",
+      "A",
+      "Q",
+      "A",
+      "A",
+      "A",
+      "A",
+      "A",
+      "A",
+      "A",
+      "A",
+      "A",
+      "A",
+      "A",
+      "WA"
+    ],
+    "exit": 0
+  }
+}

@@ -41,9 +41,9 @@ fn classify(words: Array String, n: i32) {
   `${w} ${v}`
 }
 
-## i32 | String: `!` on a value with no failure member adds nothing.
+## i32 | String: a function without `!` has no failure member.
 fn plain(flag: bool) {
-  ok := flag!
+  ok := flag
   if ok { 1 } else { "no" }
 }
 

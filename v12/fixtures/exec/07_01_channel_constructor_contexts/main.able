@@ -4,9 +4,9 @@ stored:Pipe:=Channel.new(1)
 struct Holder{channel:Pipe}
 fn create()->Pipe{Channel.new(1)}
 fn read(channel:Pipe,value:i32)->i32 {
- actual:=channel or{raise "nil"}
+ actual:=channel or{raise RaisedText { message: "nil" }}
  actual.send(value)
- actual.receive() or{raise "empty"}
+ actual.receive() or{raise RaisedText { message: "empty" }}
 }
 fn main()->void{
  print(read(Channel.new(1),7))
@@ -16,4 +16,10 @@ fn main()->void{
  print(read(holder.channel,13))
  result:!Channel i32:=Channel.new(1)
  print(read(result or{err=>raise err},17))
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

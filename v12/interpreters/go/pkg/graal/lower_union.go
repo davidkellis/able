@@ -428,6 +428,9 @@ func (g *gen) blockValueType(block *ast.BlockExpression) (valType, error) {
 			return valType{kind: kindNever}, nil
 		}
 	}
+	if want, converted := g.designatedTail(last, g.hint); converted {
+		return want, nil
+	}
 	return g.statementValueType(last)
 }
 

@@ -255,6 +255,25 @@ func (c *declarationCollector) isPatternPlaceholderName(name string, interfaceGe
 	return true
 }
 
+// interfaceWhereScope reads the self variable of `interface I for T` as Self
+// in the interface's own where clause, so each implementation proves it.
+func (c *declarationCollector) interfaceWhereScope(def *ast.InterfaceDefinition, params []GenericParamSpec, scope map[string]Type) map[string]Type {
+	pattern, ok := def.SelfTypePattern.(*ast.SimpleTypeExpression)
+	if !ok || pattern == nil || pattern.Name == nil || len(def.WhereClause) == 0 {
+		return scope
+	}
+	name := pattern.Name.Name
+	if _, declared := collectGenericParamNameSet(params)[name]; declared || !c.isPatternPlaceholderName(name, nil) {
+		return scope
+	}
+	where := make(map[string]Type, len(scope))
+	for key, typ := range scope {
+		where[key] = typ
+	}
+	where[name] = TypeParameterType{ParameterName: "Self"}
+	return where
+}
+
 func patternAllowsBareConstructor(pattern ast.TypeExpression) bool {
 	generic, ok := pattern.(*ast.GenericTypeExpression)
 	if !ok || len(generic.Arguments) == 0 {

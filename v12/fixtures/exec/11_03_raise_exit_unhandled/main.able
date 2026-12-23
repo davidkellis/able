@@ -3,5 +3,11 @@ package exec_11_03_raise_exit_unhandled
 ## Semantics: uncaught `raise` propagates out of `main`, terminating the program with a non-zero exit status.
 
 fn main() -> void {
-  raise("boom")
+  raise(RaisedText { message: "boom" })
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

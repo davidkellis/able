@@ -1,0 +1,21 @@
+package main
+
+interface Functor A for F _ { fn fmap<B>(self: Self A, f: A -> B) -> Self B
+  fn void_all(self: Self A) -> Self i32 { self.fmap({ _ => 0 }) } }
+interface Monad A for F _ : Functor A { fn bind<B>(self: Self A, f: A -> Self B) -> Self B }
+struct Bx T { v: T }
+union Opt T = nil | T
+struct Two A B { a: A, b: B }
+impl Functor A for Bx { fn fmap<B>(self: Self A, f: A -> B) -> Self B { Bx { v: f(self.v) } } }
+impl Monad A for Opt { fn fmap<B>(self: Self A, f: A -> B) -> Self B { self match { case nil => nil, case a: A => f(a) } }
+  fn bind<B>(self: Self A, f: A -> Self B) -> Self B { self match { case nil => nil, case a: A => f(a) } } }
+impl Functor A for Array { fn fmap<B>(self: Self A, f: A -> B) -> Self B { r: Array B := []
+  for x in self { r.push(f(x)) }
+  r } }
+fn main() { b := Bx { v: 3 }
+  print(b.fmap({ x => `s${x}` }).v); print(b.void_all().v)
+  o: Opt i32 := 4
+  print(o.bind({ x => if x > 3 { x * 2 } else { nil } }) or { -1 })
+  a := ["a", "b"].fmap({ s => s + "!" })
+  for s in a { print(s) }
+  print(a.void_all().len()) }

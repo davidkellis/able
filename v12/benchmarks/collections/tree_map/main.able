@@ -52,7 +52,7 @@ fn run_round(round: i32, keys: Array i32, queries: Array i32, span: i32) -> void
   ordered: i64 := 0_i64
   previous := -1
   for entry in map {
-    if entry.key <= previous { raise "out of order" }
+    if entry.key <= previous { raise RaisedText { message: "out of order" } }
     previous = entry.key
     ordered = ordered + (entry.key as i64)
   }
@@ -93,4 +93,10 @@ fn main() -> void {
     run_round(round, keys, queries, span)
     round = round + 1
   }
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

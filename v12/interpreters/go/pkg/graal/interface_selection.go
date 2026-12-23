@@ -3,6 +3,7 @@ package graal
 import "fmt"
 
 func selectTypeInterfaceImplementation(value valType, want *ifaceLayout, structs map[string]*structLayout) (*ifaceLayout, error) {
+	defer seekImplementation(value, want.className)()
 	if err := ensureInterfaceImpls(value, structs); err != nil {
 		return nil, err
 	}

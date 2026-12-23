@@ -20,7 +20,23 @@ func (g *gen) bindMethodTarget(m *methodTarget, value valType, bound map[string]
 	if err != nil {
 		return nil, err
 	}
+	g.designateMethodBinding(binding)
 	return g.specializeMethodTarget(m, binding, nil)
+}
+
+// designateMethodBinding lets the designations at the call being lowered
+// supply the bounds of the method's and its owner's type parameters.
+func (g *gen) designateMethodBinding(binding *methodCallBinding) {
+	if g.staticSite == nil || designationRegionOf[g.staticSite] == nil {
+		return
+	}
+	for _, bound := range []map[string]valType{binding.owner, binding.bound} {
+		for name, value := range bound {
+			if name != "Self" {
+				bound[name] = g.designatedValue(g.staticSite, value)
+			}
+		}
+	}
 }
 
 func (g *gen) inferMethodTarget(m *methodTarget, value valType, bound map[string]valType, args []ast.Expression, explicit []ast.TypeExpression, methodSeeds ...map[string]valType) (*methodCallBinding, error) {

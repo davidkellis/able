@@ -10,7 +10,8 @@ import (
 // those interfaces on an array, such as a derived body makes for an array
 // field (`Eq.eq(self.items, other.items)`), lowers to the native array
 // equality or to the package's array hash helper, which compute what the
-// kernel implementations do (spec 14.1.5).
+// kernel implementations do (spec 14.1.5). Unions, `?T` and `!T` have no
+// implementation to call either: `==` compares them member by member.
 func (g *gen) nativeArrayInterfaceCall(expr ast.Expression) (ast.Expression, error) {
 	call, ok := expr.(*ast.FunctionCall)
 	if !ok || len(call.Arguments) == 0 || len(call.Arguments) > 2 || len(call.TypeArguments) != 0 {
@@ -24,10 +25,13 @@ func (g *gen) nativeArrayInterfaceCall(expr ast.Expression) (ast.Expression, err
 		return nil, nil
 	}
 	method, ok := member.Member.(*ast.Identifier)
-	if !ok || method.Name != "eq" && method.Name != "hash" {
+	if !ok || method.Name != "eq" && method.Name != "ne" && method.Name != "hash" {
 		return nil, nil
 	}
 	if len(call.Arguments) == 1 {
+		if operator := equalityOperators[method.Name]; operator != "" {
+			return g.structuralEqualityMethod(call, member, operator)
+		}
 		return g.nativeArrayHashMethod(call, member, method.Name)
 	}
 	iface, found, err := g.qualifiedInterfaceNamespace(member.Object)
@@ -36,23 +40,59 @@ func (g *gen) nativeArrayInterfaceCall(expr ast.Expression) (ast.Expression, err
 	}
 	var rewritten ast.Expression
 	switch {
-	case method.Name == "eq" && (iface.name == "PartialEq" || iface.name == "Eq"):
-		rewritten = ast.NewBinaryExpression("==", call.Arguments[0], call.Arguments[1])
+	case equalityOperators[method.Name] != "" && (iface.name == "PartialEq" || iface.name == "Eq"):
+		rewritten = ast.NewBinaryExpression(equalityOperators[method.Name], call.Arguments[0], call.Arguments[1])
 	case method.Name == "hash" && iface.name == "Hash" && g.packageHasArrayHash():
 		rewritten = ast.NewFunctionCall(ast.ID(arrayHashHelperName), call.Arguments, nil, false)
 	default:
 		return nil, nil
 	}
 	receiver, err := g.inferHandleType(call.Arguments[0])
-	if err != nil || receiver.kind != kindArray {
+	if err != nil || receiver.kind != kindArray && (method.Name == "hash" || !g.structuralEquality(member.Object, receiver, method.Name)) {
 		return nil, nil
 	}
+	return g.planInterfaceCall(call, rewritten), nil
+}
+
+var equalityOperators = map[string]string{"eq": "==", "ne": "!="}
+
+func (g *gen) planInterfaceCall(call *ast.FunctionCall, rewritten ast.Expression) ast.Expression {
 	ast.SetSpan(rewritten, call.Span())
 	if g.arrayInterfaceCalls == nil {
 		g.arrayInterfaceCalls = map[*ast.FunctionCall]ast.Expression{}
 	}
 	g.arrayInterfaceCalls[call] = rewritten
-	return rewritten, nil
+	return rewritten
+}
+
+// structuralEqualityMethod lowers `a.eq(b)`, which code bounded by Eq writes,
+// for a T whose equality is structural.
+func (g *gen) structuralEqualityMethod(call *ast.FunctionCall, member *ast.MemberAccessExpression, operator string) (ast.Expression, error) {
+	if _, found, err := g.qualifiedInterfaceNamespace(member.Object); found || err != nil {
+		return nil, nil
+	}
+	if _, found, err := g.namedImplementationNamespace(member.Object); found || err != nil {
+		return nil, nil
+	}
+	receiver, err := g.inferHandleType(member.Object)
+	name := member.Member.(*ast.Identifier).Name
+	if err != nil || !g.structuralEquality(member, receiver, name) {
+		return nil, nil
+	}
+	if candidate, _, _ := g.memberCallable(receiver, name, call.Arguments, nil, member); candidate != nil {
+		return nil, nil // an inherent method or a function of that name
+	}
+	return g.planInterfaceCall(call, ast.NewBinaryExpression(operator, member.Object, call.Arguments[0])), nil
+}
+
+// structuralEquality reports a union or array value for which no
+// implementation, unnamed or designated, supplies the method.
+func (g *gen) structuralEquality(site ast.Node, value valType, method string) bool {
+	if value.kind != kindArray && !comparisonOutcome(value) {
+		return false
+	}
+	methods, err := methodsNamed(g.designatedValue(site, value), method, g.structs, g.ifaces)
+	return err == nil && len(methods) == 0
 }
 
 // nativeArrayHashMethod lowers `items.hash(hasher)` on an array, as generic
@@ -69,12 +109,7 @@ func (g *gen) nativeArrayHashMethod(call *ast.FunctionCall, member *ast.MemberAc
 		return nil, nil
 	}
 	rewritten := ast.NewFunctionCall(ast.ID(arrayHashHelperName), []ast.Expression{member.Object, call.Arguments[0]}, nil, false)
-	ast.SetSpan(rewritten, call.Span())
-	if g.arrayInterfaceCalls == nil {
-		g.arrayInterfaceCalls = map[*ast.FunctionCall]ast.Expression{}
-	}
-	g.arrayInterfaceCalls[call] = rewritten
-	return rewritten, nil
+	return g.planInterfaceCall(call, rewritten), nil
 }
 
 func (g *gen) packageHasArrayHash() bool {

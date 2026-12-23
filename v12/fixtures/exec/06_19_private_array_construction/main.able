@@ -3,7 +3,7 @@ fn build(n:i64)->Array u8 {
  data:Array u8:=[];i:=0_i64
  while i<n {data.push((i%251_i64) as u8);i+=1_i64}
  inspect:=fn()->i32 {data.length}
- if inspect()!=data.length {raise "capture"}
+ if inspect()!=data.length {raise RaisedText { message: "capture" }}
  data
 }
 fn report(n:i64)->void {
@@ -14,4 +14,10 @@ fn report(n:i64)->void {
 }
 fn main()->void {
  for n in [-1_i64,0_i64,1_i64,4_i64,5_i64,1025_i64] {report(n)}
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

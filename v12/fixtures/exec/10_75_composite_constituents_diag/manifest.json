@@ -1,0 +1,10 @@
+{
+  "description": "A type missing a constituent does not implement the composite",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_75_composite_constituents_diag/main.able:20:8 typechecker: argument 1 has type Buf, expected ReadWrite",
+      "typechecker: v12/fixtures/exec/10_75_composite_constituents_diag/main.able:19:3 typechecker: fn both constraint on T is not satisfied: Buf does not implement ReadWrite: Buf does not implement Writer",
+      "typechecker: v12/fixtures/exec/10_75_composite_constituents_diag/main.able:21:3 typechecker: fn box constraint on T is not satisfied: Buf does not implement OnlyBox: Buf does not match the self type of OnlyBox"
+    ]
+  }
+}

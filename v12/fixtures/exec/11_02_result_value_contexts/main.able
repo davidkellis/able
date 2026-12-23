@@ -23,7 +23,7 @@ fn explicit_relay()->!i32 {
   return task.value()
 }
 
-fn fail()->i32 {raise "boom"}
+fn fail()->i32 {raise RaisedText { message: "boom" }}
 fn route(value:!i32)->String {"result"}
 fn route(value:String)->String {"text"}
 
@@ -38,4 +38,10 @@ fn main()->void {
   print(route(task.value()))
   callback:=classify
   print(callback(task.value()))
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

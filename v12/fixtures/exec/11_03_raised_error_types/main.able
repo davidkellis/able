@@ -1,0 +1,27 @@
+package main
+
+struct A { n: i32 }
+struct B { s: String }
+impl Error for A { fn message(self: Self) -> String { `A${self.n}` } fn cause(self: Self) -> ?Error { nil } }
+impl Error for B { fn message(self: Self) -> String { `B${self.s}` } fn cause(self: Self) -> ?Error { nil } }
+fn either(first: bool) -> void {
+  e: A | B := if first { A { n: 1 } } else { B { s: "2" } }
+  raise e
+}
+fn bounded<T: Error>(e: T) -> void { raise e }
+fn again(e: Error) -> void { raise e }
+fn attempt(f: () -> void) -> void { do { f() } rescue { case e: Error => print(e.message()) } }
+type Whole = ?i32
+fn alias(x: Whole) -> i32 { x or { 5 } }
+fn first<T>(x: T) -> T { x or { x } }
+fn result(x: !i32) -> i32 { x or { 6 } }
+fn main() -> void {
+  attempt({ => either(true) })
+  attempt({ => either(false) })
+  attempt({ => bounded(B { s: "3" }) })
+  attempt({ => again(A { n: 5 }) })
+  print(alias(nil))
+  print(result(A { n: 1 }))
+  e: Error := A { n: 7 }
+  print((e!! rescue { case x: Error => x.message() }))
+}

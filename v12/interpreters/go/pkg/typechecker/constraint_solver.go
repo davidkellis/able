@@ -190,6 +190,9 @@ func (c *Checker) obligationSatisfied(ob ConstraintObligation, res interfaceReso
 	if subject == nil || isUnknownType(subject) {
 		return true, ""
 	}
+	if parameter, ok := subject.(TypeParameterType); ok && c.provingParameters > 0 {
+		return c.parameterImplements(parameter, res.iface, res.args), ""
+	}
 	if isTypeParameter(subject) || implementationTargetUsesTypeParams(subject) {
 		if c.callUsing != nil {
 			if handled, ok, detail := c.selectedCallImplementation(subject, res.iface, res.args); handled {
@@ -199,7 +202,7 @@ func (c *Checker) obligationSatisfied(ob ConstraintObligation, res interfaceReso
 		}
 		return true, ""
 	}
-	ok, detail := c.typeImplementsInterface(subject, res.iface, res.args)
+	ok, detail := c.typeProvesBound(subject, res.iface, res.args)
 	if !ok {
 		return false, detail
 	}
@@ -220,6 +223,16 @@ func (c *Checker) typeImplementsInterfaceUncached(subject Type, iface InterfaceT
 	}
 	if c.unionHasStructuralEquality(subject, iface, args) || c.implementsThroughDerivedInterface(subject, iface, args) {
 		return true, ""
+	}
+	if iface.Composite {
+		// An explicit implementation of the composite decides, also when it is
+		// ambiguous; otherwise its constituents do.
+		if ok, detail := c.implementationProvidesInterface(subject, iface, args); ok || isAmbiguousImplementationDetail(detail) {
+			return ok, detail
+		}
+		if ok, detail := c.implementsComposite(subject, iface, args); ok || detail != "" {
+			return ok, detail
+		}
 	}
 	var implDetail string
 	switch val := subject.(type) {
@@ -361,8 +374,8 @@ func (c *Checker) obligationSetSatisfied(obligations []ConstraintObligation) (bo
 			return false, appendContext(res.err, ob.Context), ob
 		}
 		if ok, detail := c.obligationSatisfied(ob, res); !ok {
-			if detail != "" {
-				return false, appendContext(detail, ob.Context), ob
+			if detail == "" && ob.Context == "" && ob.Subject != nil && !isUnknownType(ob.Subject) {
+				detail = fmt.Sprintf("%s does not implement %s", formatType(ob.Subject), formatInterfaceApplication(res.iface, res.args))
 			}
 			return false, appendContext(detail, ob.Context), ob
 		}

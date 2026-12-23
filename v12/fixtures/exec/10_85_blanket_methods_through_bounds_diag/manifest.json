@@ -1,0 +1,9 @@
+{
+  "description": "A blanket implementation's method needs bounds that prove the implementation's own",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_85_blanket_methods_through_bounds_diag/main.able:8:31 typechecker: cannot access member 'show' on type parameter T",
+      "typechecker: v12/fixtures/exec/10_85_blanket_methods_through_bounds_diag/main.able:9:27 typechecker: cannot access member 'show' on type parameter T"
+    ]
+  }
+}

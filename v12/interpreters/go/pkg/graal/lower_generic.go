@@ -670,18 +670,18 @@ func (w *specState) callType(call *ast.FunctionCall, env map[string]valType) (va
 
 func (w *specState) demand(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, at ast.Node) (*fnSig, error) {
 	var selections []callUsingSelection
-	var designating *gen
+	var designate func(valType) valType
 	call, _ := at.(*ast.FunctionCall)
 	if call != nil && (len(call.Using) != 0 || callDesignationSite(call) != nil) {
-		designating = &gen{file: w.file, fn: w.fn, aliases: aliasesOf(w.fn), structs: w.structs, ifaces: w.ifaces}
+		designating := &gen{file: w.file, fn: w.fn, aliases: w.aliases(), structs: w.structs, ifaces: w.ifaces}
 		var err error
 		selections, err = designating.resolveCallUsing(call)
 		if err != nil {
 			return nil, err
 		}
-		argTypes = designating.designatedArgumentTypes(call, argTypes)
+		designate = designating.callDesignations(call)
 	}
-	bound, err := bindCallDictionaries(tmpl, explicit, argTypes, w.structs, w.ifaces, w.fn.subst, selections, tmpl.polyAmbient)
+	bound, err := bindCallDictionaries(tmpl, explicit, argTypes, w.structs, w.ifaces, w.fn.subst, selections, designate, tmpl.polyAmbient)
 	if err != nil {
 		return nil, fmt.Errorf("%s:%d: %w", w.file, lineOf(at), err)
 	}
@@ -746,7 +746,7 @@ func buildSpec(tmpl *fnSig, bound map[string]valType, structs map[string]*struct
 }
 
 func bindCall(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType, initial ...map[string]valType) (map[string]valType, error) {
-	return bindCallDictionaries(tmpl, explicit, argTypes, structs, ifaces, subst, nil, initial...)
+	return bindCallDictionaries(tmpl, explicit, argTypes, structs, ifaces, subst, nil, nil, initial...)
 }
 
 func inferCallTypeBindings(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType, initial ...map[string]valType) (map[string]valType, error) {
@@ -939,8 +939,7 @@ func (g *gen) specFor(tmpl *fnSig, call *ast.FunctionCall) (*fnSig, error) {
 	if err != nil {
 		return nil, err
 	}
-	argTypes = g.designatedArgumentTypes(call, argTypes)
-	bound, err := bindCallDictionaries(tmpl, call.TypeArguments, argTypes, g.structs, g.ifaces, subst, selections, initial)
+	bound, err := bindCallDictionaries(tmpl, call.TypeArguments, argTypes, g.structs, g.ifaces, subst, selections, g.callDesignations(call), initial)
 	if err != nil {
 		return nil, g.fail(call, "%v", err)
 	}

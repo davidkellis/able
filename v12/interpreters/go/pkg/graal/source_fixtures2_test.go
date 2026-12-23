@@ -538,6 +538,11 @@ fn main() {
 `
 
 const arrayRestParitySource = `
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
+}
 fn one() -> i64 { 1 }
 fn two() -> i64 { 2 }
 fn three() -> i64 { 3 }
@@ -547,14 +552,14 @@ fn nums() -> Array i64 { [one(), two(), three(), four()] }
 fn lone() -> Array i64 { [eight()] }
 fn read(xs: Array i64) -> i64 {
   xs match {
-    case [a, b, ...rest] => a + b + (rest[0] or { raise "missing rest[0]" }) + (rest[1] or { raise "missing rest[1]" }),
+    case [a, b, ...rest] => a + b + (rest[0] or { raise RaisedText { message: "missing rest[0]" } }) + (rest[1] or { raise RaisedText { message: "missing rest[1]" } }),
     case [a, ..._] => a,
     case [...] => 0
   }
 }
 fn whole(xs: Array i64) -> i64 {
   xs match {
-    case [...rest] => (rest[0] or { raise "missing rest[0]" }) + (rest[3] or { raise "missing rest[3]" })
+    case [...rest] => (rest[0] or { raise RaisedText { message: "missing rest[0]" } }) + (rest[3] or { raise RaisedText { message: "missing rest[3]" } })
   }
 }
 fn main() {
