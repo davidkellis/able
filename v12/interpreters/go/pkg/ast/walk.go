@@ -5,39 +5,53 @@ import (
 	"sync"
 )
 
+//go:generate go run ./walkgen
+
 // Walk visits every node reachable from root once. Returning false from visit
 // skips that node's descendants; it does not stop traversal of sibling nodes.
 func Walk(root Node, visit func(Node) bool) {
 	if root == nil || visit == nil {
 		return
 	}
-	walkNode(root, visit, make(map[Node]struct{}))
+	w := walker{visit: visit, visited: make(map[Node]struct{})}
+	w.node(root)
 }
 
-func walkNode(node Node, visit func(Node) bool, visited map[Node]struct{}) {
+// walker traverses through the generated children method. Fields of open type,
+// and node types unknown to it, are read by reflection.
+type walker struct {
+	visit   func(Node) bool
+	visited map[Node]struct{}
+	reflect bool // use reflection throughout; the generated code is tested against it
+}
+
+func (w *walker) node(node Node) {
 	if node == nil {
 		return
 	}
-	if _, ok := visited[node]; ok {
+	if value := reflect.ValueOf(node); value.Kind() == reflect.Pointer && value.IsNil() {
 		return
 	}
-	visited[node] = struct{}{}
-	if !visit(node) {
+	if _, ok := w.visited[node]; ok {
 		return
 	}
-
+	w.visited[node] = struct{}{}
+	if !w.visit(node) {
+		return
+	}
+	if !w.reflect && w.children(node) {
+		return
+	}
 	value := reflect.ValueOf(node)
 	if value.Kind() == reflect.Pointer {
-		if value.IsNil() {
-			return
-		}
-		walkValue(value.Elem(), visit, visited)
-		return
+		value = value.Elem()
 	}
-	walkValue(value, visit, visited)
+	w.value(value)
 }
 
-func walkValue(value reflect.Value, visit func(Node) bool, visited map[Node]struct{}) {
+func (w *walker) reflected(field any) { w.value(reflect.ValueOf(field)) }
+
+func (w *walker) value(value reflect.Value) {
 	if !value.IsValid() {
 		return
 	}
@@ -51,31 +65,31 @@ func walkValue(value reflect.Value, visit func(Node) bool, visited map[Node]stru
 		}
 		if value.CanInterface() {
 			if node, ok := value.Interface().(Node); ok {
-				walkNode(node, visit, visited)
+				w.node(node)
 				return
 			}
 		}
-		walkValue(value.Elem(), visit, visited)
+		w.value(value.Elem())
 		return
 	}
 	if value.Kind() == reflect.Interface {
 		if value.IsNil() {
 			return
 		}
-		walkValue(value.Elem(), visit, visited)
+		w.value(value.Elem())
 		return
 	}
 	if value.Kind() == reflect.Struct && value.CanAddr() {
 		pointer := value.Addr()
 		if pointer.IsValid() && pointer.CanInterface() {
 			if node, ok := pointer.Interface().(Node); ok {
-				walkNode(node, visit, visited)
+				w.node(node)
 			}
 		}
 	}
 	if value.CanInterface() && value.Kind() != reflect.Struct {
 		if node, ok := value.Interface().(Node); ok {
-			walkNode(node, visit, visited)
+			w.node(node)
 			return
 		}
 	}
@@ -83,22 +97,22 @@ func walkValue(value reflect.Value, visit func(Node) bool, visited map[Node]stru
 	switch value.Kind() {
 	case reflect.Struct:
 		for _, i := range plan.fields {
-			walkValue(value.Field(i), visit, visited)
+			w.value(value.Field(i))
 		}
 	case reflect.Slice, reflect.Array:
 		for i := 0; i < value.Len(); i++ {
-			walkValue(value.Index(i), visit, visited)
+			w.value(value.Index(i))
 		}
 	case reflect.Map:
 		for _, key := range value.MapKeys() {
-			walkValue(value.MapIndex(key), visit, visited)
+			w.value(value.MapIndex(key))
 		}
 	}
 }
 
 var nodeInterface = reflect.TypeOf((*Node)(nil)).Elem()
 
-// walkPlan is what walkValue needs to know about a type: whether a value of
+// walkPlan is what walker.value needs to know about a type: whether a value of
 // it can reach a Node at all, and which struct fields can. Spans, names,
 // flags and other plain data cannot, so the walk skips them.
 type walkPlan struct {
@@ -137,7 +151,7 @@ func typeMayHoldNode(t reflect.Type, visiting map[reflect.Type]bool) bool {
 	case reflect.Interface:
 		return true
 	case reflect.Pointer, reflect.Slice, reflect.Array, reflect.Map:
-		return typeMayHoldNode(t.Elem(), visiting) // walkValue reads map values only
+		return typeMayHoldNode(t.Elem(), visiting) // walker.value reads map values only
 	case reflect.Struct:
 		for i := 0; i < t.NumField(); i++ {
 			if typeMayHoldNode(t.Field(i).Type, visiting) {
