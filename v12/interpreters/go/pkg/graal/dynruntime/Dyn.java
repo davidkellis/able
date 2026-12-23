@@ -282,6 +282,7 @@ public final class Dyn {
 	private static final String READER = "__able_read_";
 	/** Prefix of the function that calls the value a package variable holds. */
 	private static final String CALLER = "__able_call_";
+	private static final String MEMBER = "#";
 	private static final String CONSTRUCTOR = "$new$", CONSTRUCTOR_SOURCE = "__able_new_";
 
 	static final class Symbol {
@@ -310,7 +311,7 @@ public final class Dyn {
         synchronized CallSite linkOwned(MethodType type, String mode, Class<?> caller) {
             if (mode.equals("reference")) {
                 var capture=linkOwned(MethodType.methodType(DynSpawns.Target.class),"capture",caller).dynamicInvoker();
-                return new ConstantCallSite(MethodHandles.constant(FieldValue.class,DynReferences.reference(this,capture)).asType(type));
+                return new ConstantCallSite(MethodHandles.constant(FieldValue.class,DynReferences.reference(this,capture,caller)).asType(type));
             }
             ownedSites.removeIf(reference -> reference.get()==null);
             Site key = new Site(type,mode,caller,null);
@@ -376,7 +377,7 @@ public final class Dyn {
                 MethodHandle initial, String shape, Class<?> owner) {
             if (mode.equals("reference")) {
                 var capture = linkInitial(MethodType.methodType(DynSpawns.Target.class), "capture", caller, initial, shape, owner).dynamicInvoker();
-                return new ConstantCallSite(MethodHandles.constant(FieldValue.class, DynReferences.reference(this, capture)).asType(type));
+                return new ConstantCallSite(MethodHandles.constant(FieldValue.class, DynReferences.reference(this, capture, caller)).asType(type));
             }
             Site key = new Site(type, mode, caller, null);
             return sites.computeIfAbsent(key, site -> new MutableCallSite(targetFor(site, initial, shape, owner)));
@@ -416,7 +417,7 @@ public final class Dyn {
 				var selected = new DynSpawns.Target(name, target, ambiguousShape, targetOwner, target == null ? template : null);
 				return MethodHandles.constant(DynSpawns.Target.class, selected).asType(type);
 			}
-			if (site.mode().equals("capture") && target == null && reader != null)
+			if (site.mode().equals("capture") && target == null && called())
 				return MethodHandles.constant(DynSpawns.Target.class,
 					new DynSpawns.Target(name, null, null, null, null, this)).asType(type);
 			if (target == null) {
@@ -473,7 +474,7 @@ public final class Dyn {
 
 		private MethodHandle functionReference(Site site) {
 			var capture = link(MethodType.methodType(DynSpawns.Target.class), "capture", site.caller()).dynamicInvoker();
-			return MethodHandles.constant(FieldValue.class, DynReferences.reference(this, capture)).asType(site.type());
+			return MethodHandles.constant(FieldValue.class, DynReferences.reference(this, capture, site.caller())).asType(site.type());
 		}
 
 		// The first read of a name nothing has defined yet loads its source
@@ -491,11 +492,24 @@ public final class Dyn {
 			}
 		}
 
+		/** `T.make` of a type T this name imports; it is called as a variable is. */
+		FieldValue member(String member, Class<?> caller) {
+			if (called() || !packages.containsKey(name.substring(0, name.lastIndexOf('.')))) return null;
+			Symbol callee = symbols.computeIfAbsent(name + MEMBER + member, Symbol::new);
+			var capture = callee.link(MethodType.methodType(DynSpawns.Target.class), "capture", caller).dynamicInvoker();
+			return DynReferences.reference(callee, capture, caller);
+		}
+
+		// A name that only a function of its package can call: a variable's
+		// value, or a member of a type.
+		private boolean called() { return reader != null || name.contains(MEMBER); }
+
 		// `f(x)` where f is a variable calls a function that the package defines
 		// for that arity, `fn (a0) { f(a0) }`, so the call converts as any other.
 		private Symbol variableCaller(int arity, Class<?> caller) {
 			int dot = name.lastIndexOf('.');
-			String owner = name.substring(0, dot), entry = CALLER + arity + "_" + name.substring(dot + 1);
+			String owner = name.substring(0, dot), callee = name.substring(dot + 1).replace(MEMBER, ".");
+			String entry = CALLER + arity + "_" + callee.replace(".", "__");
 			Symbol forward = symbols.computeIfAbsent(owner + "." + entry, Symbol::new);
 			boolean defined;
 			synchronized (forward) { defined = forward.target != null || forward.template != null; }
@@ -503,7 +517,7 @@ public final class Dyn {
 				String params = java.util.stream.IntStream.range(0, arity).mapToObj(i -> "a" + i)
 					.collect(java.util.stream.Collectors.joining(", "));
 				compileDefinition(new DynPackage(owner), "fn " + entry + "(" + params + ") { "
-					+ name.substring(dot + 1) + "(" + params + ") }", caller, false);
+					+ callee + "(" + params + ") }", caller, false);
 			}
 			return forward;
 		}
@@ -511,7 +525,7 @@ public final class Dyn {
 		DynSpawns.Target caller(int arity, Class<?> caller) {
 			Symbol forward = variableCaller(arity, caller);
 			synchronized (forward) {
-				return new DynSpawns.Target(name, forward.target, forward.ambiguousShape, forward.targetOwner,
+				return new DynSpawns.Target(forward.name, forward.target, forward.ambiguousShape, forward.targetOwner,
 					forward.target == null ? forward.template : null);
 			}
 		}
@@ -527,7 +541,7 @@ public final class Dyn {
 			for (;;) {
 				DynGenerics.Template current;
 				boolean variable;
-				synchronized (this) { variable = reader != null && target == null && template == null; }
+				synchronized (this) { variable = called() && target == null && template == null; }
 				if (variable) return site.mode().equals("capture") ? targetFor(site) : callVariable(site);
 				synchronized (this) {
 					if (site.mode().equals("capture") && template != null) return targetFor(site);
