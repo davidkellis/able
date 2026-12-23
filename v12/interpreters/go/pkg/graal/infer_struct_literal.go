@@ -5,8 +5,8 @@ import "able/interpreter-go/pkg/ast"
 func (g *gen) inferStructLiteral(expr *ast.StructLiteral, template *structTemplate) (*structLayout, error) {
 	var contextual *structLayout
 	context := g.hint
-	for (context.kind == kindOption || context.kind == kindResult) && context.elem != nil {
-		context = *context.elem
+	if g.hinted && context.kind != kindStruct {
+		_, context = g.returnedStructContext(expr, context)
 	}
 	if g.hinted && context.kind == kindStruct {
 		contextual = template.specs[context.class]

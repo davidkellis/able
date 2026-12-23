@@ -271,8 +271,13 @@ func (g *gen) emitExpectedRaw(expr ast.Expression, want valType) (valType, error
 			}
 		}
 	}
-	if _, literal := expr.(*ast.StructLiteral); literal && want.kind == kindStruct {
-		g.hint, g.hinted = want, true
+	if literal, ok := expr.(*ast.StructLiteral); ok {
+		if want.kind == kindStruct {
+			g.hint, g.hinted = want, true
+		} else if _, member := g.returnedStructContext(literal, want); member.kind == kindStruct {
+			// `?Box i64`, `!Box i64` or a union with one Box.
+			g.hint, g.hinted = member, true
+		}
 	}
 	got, err := g.emitExpr(expr)
 	g.hint, g.hinted = previous, hinted

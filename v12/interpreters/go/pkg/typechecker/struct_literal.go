@@ -68,6 +68,13 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 		structName = structInfo.StructName
 	}
 
+	fields := make(map[string]Type)
+	if len(expr.FunctionalUpdateSources) != 0 {
+		var sourceDiags []Diagnostic
+		sourceDiags, typeArgs = c.checkUpdateSources(env, expr, structInfo, structName, typeArgs, fields)
+		diags = append(diags, sourceDiags...)
+	}
+
 	if hasInfo {
 		expected := len(structInfo.TypeParams)
 		if expected > 0 {
@@ -111,7 +118,6 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 		}
 	}
 
-	fields := make(map[string]Type)
 	valueTypes := make([]Type, len(expr.Fields))
 	seen := make(map[string]struct{})
 	var positional []Type
@@ -120,62 +126,6 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 		copy(positional, structInfo.Positional)
 	} else if expr.IsPositional {
 		positional = make([]Type, len(expr.Fields))
-	}
-
-	for _, src := range expr.FunctionalUpdateSources {
-		sourceDiags, sourceType := c.checkExpression(env, src)
-		diags = append(diags, sourceDiags...)
-
-		var matched bool
-		switch st := sourceType.(type) {
-		case StructInstanceType:
-			if structName != "" && st.StructName != structName {
-				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: functional update expects struct %s, got %s", structName, describeStructSource(sourceType)),
-					Node:    src,
-				})
-				continue
-			}
-			for name, typ := range st.Fields {
-				fields[name] = typ
-			}
-			if len(st.Positional) > 0 {
-				positional = append([]Type(nil), st.Positional...)
-			}
-			matched = true
-		case StructType:
-			if structName != "" && st.StructName != structName {
-				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: functional update expects struct %s, got %s", structName, describeStructSource(sourceType)),
-					Node:    src,
-				})
-				continue
-			}
-			if st.Fields != nil {
-				for name, typ := range st.Fields {
-					fields[name] = typ
-				}
-			}
-			if len(st.Positional) > 0 {
-				positional = append([]Type(nil), st.Positional...)
-			}
-			matched = true
-		default:
-			if structName != "" {
-				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: functional update expects struct %s, got %s", structName, describeStructSource(sourceType)),
-					Node:    src,
-				})
-			} else {
-				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: functional update source must be a struct (got %s)", typeName(sourceType)),
-					Node:    src,
-				})
-			}
-		}
-		if !matched {
-			continue
-		}
 	}
 
 	ensurePos := func(idx int) {
@@ -379,8 +329,25 @@ func describeStructSource(t Type) string {
 // expectedStructArguments returns the type arguments an expected type gives a
 // literal of st, with Unknown for any it leaves open, or nil.
 func expectedStructArguments(st StructType, expected Type) []Type {
+	if members, ok := unionInferenceMembers(expected); ok {
+		// Only a union with one instance of the struct says which.
+		var found []Type
+		for _, member := range members {
+			if arguments := expectedStructArguments(st, member); arguments != nil {
+				if found != nil {
+					return nil
+				}
+				found = arguments
+			}
+		}
+		return found
+	}
 	var args []Type
 	switch typ := expected.(type) {
+	case AliasType:
+		return expectedStructArguments(st, typ.Target)
+	case NullableType:
+		return expectedStructArguments(st, typ.Inner)
 	case StructInstanceType:
 		if typ.StructName == st.StructName {
 			args = typ.TypeArgs
