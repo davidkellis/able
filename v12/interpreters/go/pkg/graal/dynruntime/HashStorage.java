@@ -16,7 +16,9 @@ public final class HashStorage {
         public final Object value;
         Lookup(boolean found, Object value) {this.found=found; this.value=value;}
     }
-    private static final Lookup MISSING = new Lookup(false,null);
+    /** What getValue and removeValue answer for an absent key. */
+    public static final Object MISSING = new Object();
+    private static Lookup lookup(Object value) {return new Lookup(value!=MISSING,value==MISSING?null:value);}
     private static final long OFFSET = 0xcbf29ce484222325L, PRIME = 0x100000001b3L;
     private static long word(long state, long value, int bytes) {
         for (int shift=(bytes-1)*8; shift>=0; shift-=8)
@@ -55,13 +57,15 @@ public final class HashStorage {
             WideInteger value=(WideInteger)key;
             return word(word(OFFSET,value.high,8),value.low,8);
         }
-        // The private index can use a reversible word for flat keys and
-        // the JVM's cached String hash. Ops.hash keeps the kernel encoding.
+        // The private index can use a reversible word for flat keys, the
+        // first bytes of a short String (see indexTail) and the JVM's cached
+        // hash for others. Ops.hash keeps the kernel encoding.
         long indexHash(Object key) {
             if (code<9) return (Long)key;
             if (code==9) return (Boolean)key?1:0;
             if (code==10) {
                 String text=(String)key;
+                if (StringStorage.shortTail(text)!=0) return StringStorage.shortHead(text);
                 return ((long)text.length()<<32)^(text.hashCode()&0xffffffffL);
             }
             WideInteger value=(WideInteger)key;
@@ -108,6 +112,12 @@ public final class HashStorage {
     private static long indexHash(Ops ops,Object key) {
         return ops instanceof Primitive primitive ? primitive.indexHash(key) : ops.hash(key);
     }
+    /**
+     * The second word of a String key's index hash. A nonzero tail and the
+     * first word are together the whole text, so equal words mean equal keys
+     * and a lookup never reads the stored String; with 0 it compares texts.
+     */
+    private static long indexTail(Object key) {return StringStorage.shortTail((String)key);}
     public static Ops missing(String type) {
         return new Ops() {
             public long hash(Object key) {throw failure("HashMap key type "+type+" does not implement Hash.hash");}
@@ -157,10 +167,10 @@ public final class HashStorage {
      * first key:
      *
      * Flat (integer, char and bool keys, which are their own hash, so the
-     * key is rebuilt from it): entry i is nums[3i] (hash), nums[3i+1] (its
-     * value word, while every value is an unboxed word of one kind) and
-     * nums[3i+2] (sequence number, with the sign bit set once removed); boxed
-     * values live in refs[i]. Once a map has more than 8 entries, an
+     * key is rebuilt from it): entry i has three words from nums[3i]: its
+     * hash, its value (while every value is an unboxed word of one kind) and
+     * its sequence number, with the sign bit set once removed; boxed values
+     * live in refs[i]. Once a map has more than 8 entries, an
      * open-addressing index (linear probing, at most three quarters full)
      * holds two ints per slot: the low 32 bits of the entry's mixed hash and
      * its index + 1 (0 marks an empty slot). A slot is 8 bytes, so the index
@@ -168,6 +178,12 @@ public final class HashStorage {
      * reads the entry only when the stored bits match. Backward-shift
      * deletion keeps probe runs free of tombstones. A key with another Ops
      * turns the map into the entry layout.
+     *
+     * String keys are flat too, with a fourth word per entry, the key's
+     * indexTail, and the Strings themselves in keys[i]. A lookup of a short
+     * key touches only the index and the entry's words, which stay packed
+     * together: a map of Strings behind objects misses the cache for each of
+     * the entry, the String and its bytes.
      *
      * Entries (all other keys): one Entry object per entry, chained in hash
      * buckets once there are more than 8, in insertion order within a
@@ -188,6 +204,10 @@ public final class HashStorage {
         boolean entryMode;
         // Flat layout.
         long[] nums=NO_NUMS;
+        /** Words per entry in nums: 4 for String keys, else 3. */
+        int stride=3;
+        /** The keys of a flat map of Strings, else null. */
+        Object[] keys;
         /** Boxed values, allocated once the map holds a value that is not a word of its kind. */
         Object[] refs=NO_REFS;
         int[] slots;
@@ -203,9 +223,15 @@ public final class HashStorage {
         Entry[] bucketHeads;
         Entry[] bucketTails;
         Data(long handle,int capacity) {this.handle=handle;capacityHint=capacity;}
-        private int capacity() {return nums.length/3;}
+        private int capacity() {return nums.length/stride;}
         /** The entry index of key, or -1. */
         int find(Ops ops,Object key,long hash) {
+            // The Ops are constant where a lookup is compiled, which leaves
+            // one of the two small enough to inline.
+            if (ops==STRING_KEYS && keys!=null) return findText(key,hash);
+            return findOther(ops,key,hash);
+        }
+        private int findOther(Ops ops,Object key,long hash) {
             if (entryMode) return findEntry(ops,key,hash);
             found=-1;
             if (ops!=only) return -1;
@@ -221,6 +247,29 @@ public final class HashStorage {
                 if (ref==0) return -1;
                 if (table[2*slot]==code && n[3*(ref-1)]==hash) {found=slot;return ref-1;}
             }
+        }
+        /** find in a flat map of Strings. */
+        private int findText(Object key,long hash) {
+            long tail=indexTail(key);
+            int[] table=slots;
+            if (table==null) return scanText(key,hash,tail);
+            long[] n=nums;
+            found=-1;
+            int code=slotCode(hash,tail),m=mask;
+            for (int slot=code&m;;slot=(slot+1)&m) {
+                int ref=table[2*slot+1];
+                if (ref==0) return -1;
+                if (table[2*slot]!=code) continue;
+                int at=4*(ref-1);
+                if (n[at]==hash && n[at+3]==tail && (tail!=0 || keys[ref-1].equals(key))) {found=slot;return ref-1;}
+            }
+        }
+        private int scanText(Object key,long hash,long tail) {
+            long[] n=nums;
+            for (int i=0,count=size;i<count;i++) {
+                if (n[4*i]==hash && n[4*i+3]==tail && n[4*i+2]>=0 && (tail!=0 || keys[i].equals(key))) return i;
+            }
+            return -1;
         }
         private int findEntry(Ops ops,Object key,long hash) {
             Entry[] heads=bucketHeads;
@@ -243,34 +292,38 @@ public final class HashStorage {
         }
         int append(Ops ops,Object key,long hash) {
             if (size==0 && live==0) {
-                entryMode=!(ops instanceof Primitive primitive && primitive.code<=9);
+                entryMode=!(ops instanceof Primitive primitive && primitive.code<=10);
                 only=entryMode?null:ops;
                 boolKeys=!entryMode && ((Primitive)ops).code==9;
                 if (entryMode) {
                     if (entries.length<capacityHint) entries=new Entry[capacityHint];
                     if (capacityHint>8 && bucketHeads==null) newBuckets(bucketCapacity(capacityHint));
                 } else {
-                    if (capacity()<capacityHint) nums=new long[Math.multiplyExact(capacityHint,3)];
+                    boolean text=ops==STRING_KEYS;
+                    stride=text?4:3;
+                    if (capacity()<capacityHint) nums=new long[Math.multiplyExact(capacityHint,stride)];
+                    keys=text?new Object[capacity()]:null;
                     if (capacityHint>8 && slots==null) newIndex(indexCapacity(capacityHint));
                 }
             } else if (!entryMode && ops!=only) {
                 toEntries();
             }
-            return entryMode?appendEntry(ops,key,hash):appendFlat(hash);
+            return entryMode?appendEntry(ops,key,hash):appendFlat(key,hash);
         }
-        private int appendFlat(long hash) {
+        private int appendFlat(Object key,long hash) {
             if (size==capacity()) makeRoom();
             int index=size++;
             long[] n=nums;
-            n[3*index]=hash;n[3*index+1]=0;n[3*index+2]=nextSeq++;
+            n[stride*index]=hash;n[stride*index+1]=0;n[stride*index+2]=nextSeq++;
             if (mode==REF) refs[index]=null;
+            if (keys!=null) {keys[index]=key;n[stride*index+3]=indexTail(key);}
             live++;mods++;
             found=-1;
             if (slots==null) {
                 if (size>8) newIndex(indexCapacity(size));
             } else {
                 if (4L*live>3L*(mask+1)) growIndex();
-                found=insertSlot(hash,index);
+                found=insertSlot(index);
             }
             return index;
         }
@@ -298,17 +351,17 @@ public final class HashStorage {
         private void toEntries() {
             Entry[] converted=new Entry[Math.max(8,capacity())];
             for (int i=0;i<size;i++) {
-                Entry entry=new Entry(only,null,nums[3*i],seqAt(i),i);
-                if (nums[3*i+2]<0) entry.removed=true;
+                Entry entry=new Entry(only,null,nums[stride*i],seqAt(i),i);
+                if (nums[stride*i+2]<0) entry.removed=true;
                 else {
                     entry.key=keyAt(i);
                     if (mode==REF) entry.value=refs[i];
-                    else if (mode!=UNSET) {entry.word=nums[3*i+1];entry.valueKind=mode;}
+                    else if (mode!=UNSET) {entry.word=nums[stride*i+1];entry.valueKind=mode;}
                 }
                 converted[i]=entry;
             }
             entries=converted;entryMode=true;
-            refs=NO_REFS;nums=NO_NUMS;slots=null;only=null;mode=UNSET;found=-1;boolKeys=false;
+            refs=NO_REFS;nums=NO_NUMS;keys=null;stride=3;slots=null;only=null;mode=UNSET;found=-1;boolKeys=false;
             bucketHeads=null;bucketTails=null;
             if (size>8) newBuckets(bucketCapacity(live));
             mods++;
@@ -321,20 +374,23 @@ public final class HashStorage {
         /** Copies the flat entries into arrays of capacity, dropping the holes when compact is set. */
         private void resize(int capacity,boolean compact) {
             if (!compact) {
-                nums=Arrays.copyOf(nums,Math.multiplyExact(capacity,3));
+                nums=Arrays.copyOf(nums,Math.multiplyExact(capacity,stride));
+                if (keys!=null) keys=Arrays.copyOf(keys,capacity);
                 if (mode==REF) refs=Arrays.copyOf(refs,capacity);
                 return;
             }
-            long[] n=new long[Math.multiplyExact(capacity,3)];
+            long[] n=new long[Math.multiplyExact(capacity,stride)];
+            Object[] k=keys==null?null:new Object[capacity];
             Object[] r=mode==REF?new Object[capacity]:NO_REFS;
             int next=0;
             for (int i=0;i<size;i++) {
-                if (nums[3*i+2]<0) continue;
-                System.arraycopy(nums,3*i,n,3*next,3);
+                if (nums[stride*i+2]<0) continue;
+                System.arraycopy(nums,stride*i,n,stride*next,stride);
+                if (k!=null) k[next]=keys[i];
                 if (mode==REF) r[next]=refs[i];
                 next++;
             }
-            nums=n;refs=r;size=next;mods++;
+            nums=n;refs=r;keys=k;size=next;mods++;
             if (slots!=null) newIndex(indexCapacity(live));
         }
         private void compactEntries(int capacity) {
@@ -356,14 +412,14 @@ public final class HashStorage {
         private void newIndex(int capacity) {
             slots=new int[Math.multiplyExact(capacity,2)];
             mask=capacity-1;
-            for (int i=0;i<size;i++) if (nums[3*i+2]>=0) insertSlot(nums[3*i],i);
+            for (int i=0;i<size;i++) if (nums[stride*i+2]>=0) insertSlot(i);
             found=-1;
         }
         /**
          * Doubles the index from its own slots, in slot order: each moves to
          * s or s + capacity, so the writes run in two sequential streams and
-         * no entry is read. Flat keys have distinct hashes, so the order of
-         * insertion does not matter.
+         * no entry is read. No Eq implementation of the program compares flat
+         * keys, so the order of insertion does not matter.
          */
         private void growIndex() {
             int[] old=slots;
@@ -378,16 +434,20 @@ public final class HashStorage {
             }
             slots=table;mask=m;found=-1;
         }
-        private int insertSlot(long hash,int index) {
+        private int slotCodeAt(int index) {
+            int at=stride*index;
+            return slotCode(nums[at],keys==null?0:nums[at+3]);
+        }
+        private int insertSlot(int index) {
             int[] table=slots;int m=mask;
-            int code=slotCode(hash),slot=code&m;
+            int code=slotCodeAt(index),slot=code&m;
             while (table[2*slot+1]!=0) slot=(slot+1)&m;
             table[2*slot]=code;table[2*slot+1]=index+1;
             return slot;
         }
         private int slotOf(int index) {
             int[] table=slots;int m=mask;
-            int slot=slotCode(nums[3*index])&m;
+            int slot=slotCodeAt(index)&m;
             while (table[2*slot+1]!=index+1) slot=(slot+1)&m;
             return slot;
         }
@@ -425,6 +485,10 @@ public final class HashStorage {
             refs[index]=value;
         }
         void setWord(int index,int kind,long word) {
+            if (!entryMode && mode==kind) nums[stride*index+1]=word;
+            else convertWord(index,kind,word);
+        }
+        private void convertWord(int index,int kind,long word) {
             if (entryMode) {Entry entry=entries[index];entry.value=null;entry.word=word;entry.valueKind=kind;return;}
             if (mode!=kind) {
                 if (mode!=UNSET) {
@@ -434,28 +498,32 @@ public final class HashStorage {
                 }
                 mode=kind;
             }
-            nums[3*index+1]=word;
+            nums[stride*index+1]=word;
         }
         /** Values of more than one kind: box every word value into refs. */
         private void toRefs() {
             if (mode==REF) return;
             Object[] r=new Object[capacity()];
             if (mode!=UNSET) {
-                for (int i=0;i<size;i++) if (nums[3*i+2]>=0) r[i]=boxWord(mode,nums[3*i+1]);
+                for (int i=0;i<size;i++) if (nums[stride*i+2]>=0) r[i]=boxWord(mode,nums[stride*i+1]);
             }
             refs=r;mode=REF;
         }
         Object value(int index) {
             if (entryMode) return entries[index].boxed();
-            return mode==REF?refs[index]:boxWord(mode,nums[3*index+1]);
+            return mode==REF?refs[index]:boxWord(mode,nums[stride*index+1]);
         }
-        boolean isHole(int index) {return entryMode?entries[index].removed:nums[3*index+2]<0;}
+        /** True when every value is a word of this kind in nums. */
+        boolean holdsWords(int kind) {return !entryMode && mode==kind;}
+        long wordAt(int index) {return nums[stride*index+1];}
+        boolean isHole(int index) {return entryMode?entries[index].removed:nums[stride*index+2]<0;}
         Object keyAt(int index) {
             if (entryMode) return entries[index].key;
-            long hash=nums[3*index];
+            if (keys!=null) return keys[index];
+            long hash=nums[stride*index];
             return boolKeys?(Object)(hash!=0):(Object)hash;
         }
-        long seqAt(int index) {return entryMode?entries[index].seq:nums[3*index+2]&~REMOVED;}
+        long seqAt(int index) {return entryMode?entries[index].seq:nums[stride*index+2]&~REMOVED;}
         void removeAt(int index) {
             if (entryMode) {
                 Entry entry=entries[index];
@@ -463,8 +531,9 @@ public final class HashStorage {
                 entry.removed=true;entry.key=null;entry.value=null;
             } else {
                 if (slots!=null) deleteSlot(foundSlot(index));
-                nums[3*index+2]|=REMOVED;
+                nums[stride*index+2]|=REMOVED;
                 if (mode==REF) refs[index]=null;
+                if (keys!=null) keys[index]=null;
             }
             live--;mods++;found=-1;
             while (size>0 && isHole(size-1)) {
@@ -473,7 +542,7 @@ public final class HashStorage {
             }
             if (size==0) {
                 capacityHint=Math.max(capacityHint,Math.max(capacity(),entries.length));
-                only=null;mode=UNSET;entryMode=false;boolKeys=false;refs=NO_REFS;
+                only=null;mode=UNSET;entryMode=false;boolKeys=false;refs=NO_REFS;keys=null;
                 bucketHeads=null;bucketTails=null;slots=null;
             } else if (size-live>8 && size-live>live) {
                 int capacity=Math.max(8,live+Math.max(1,live/2));
@@ -494,7 +563,7 @@ public final class HashStorage {
         }
         void clear() {
             capacityHint=Math.max(capacityHint,Math.max(capacity(),entries.length));
-            refs=NO_REFS;nums=NO_NUMS;entries=NO_ENTRIES;
+            refs=NO_REFS;nums=NO_NUMS;keys=null;entries=NO_ENTRIES;
             slots=null;bucketHeads=null;bucketTails=null;
             size=0;live=0;mods++;found=-1;
             mode=UNSET;only=null;entryMode=false;boolKeys=false;
@@ -516,9 +585,11 @@ public final class HashStorage {
                 return target;
             }
             if (size>0) {
-                target.nums=Arrays.copyOf(nums,3*size);
+                target.nums=Arrays.copyOf(nums,stride*size);
+                if (keys!=null) target.keys=Arrays.copyOf(keys,size);
                 if (mode==REF) target.refs=Arrays.copyOf(refs,size);
             }
+            target.stride=stride;
             if (slots!=null) {target.slots=slots.clone();target.mask=mask;}
             target.mode=mode;target.only=only;target.boolKeys=boolKeys;
             return target;
@@ -554,6 +625,8 @@ public final class HashStorage {
         hash = (hash ^ (hash >>> 33)) * 0xc4ceb9fe1a85ec53L;
         return (int) (hash ^ (hash >>> 33));
     }
+    /** slotCode of a flat entry with a tail word (0 for keys that have none). */
+    private static int slotCode(long hash,long tail) {return slotCode(hash^tail*0x9e3779b97f4a7c15L);}
     private static int hashSlot(long hash, int mask) {return slotCode(hash)&mask;}
     private static final AtomicLong NEXT=new AtomicLong();
     private static final ConcurrentHashMap<Long,Data> STORE=new ConcurrentHashMap<>();
@@ -618,9 +691,28 @@ public final class HashStorage {
     public static Lookup get(long handle,Ops ops,Object key) {
         return get(handle,null,ops,key);
     }
-    public static Lookup get(long handle,Data cached,Ops ops,Object key) {
+    public static Lookup get(long handle,Data cached,Ops ops,Object key) {return lookup(getValue(handle,cached,ops,key));}
+    public static Object getValue(long handle,Data cached,Ops ops,Object key) {
         Data data=data(handle,cached);int index=data.find(ops,key,indexHash(ops,key));
-        return index<0?MISSING:new Lookup(true,data.value(index));
+        return index<0?MISSING:data.value(index);
+    }
+    /**
+     * A lookup in steps, for values that are JVM primitives: the map of a
+     * handle, the entry's index or -1, then its value, never boxed.
+     */
+    public static Data require(long handle,Data cached) {return data(handle,cached);}
+    public static int locate(Data data,Ops ops,Object key) {return data.find(ops,key,indexHash(ops,key));}
+    public static long longAt(Data data,int index) {
+        return data.holdsWords(LONG)?data.wordAt(index):(Long)data.value(index);
+    }
+    public static float floatAt(Data data,int index) {
+        return data.holdsWords(FLOAT)?Float.intBitsToFloat((int)data.wordAt(index)):(Float)data.value(index);
+    }
+    public static double doubleAt(Data data,int index) {
+        return data.holdsWords(DOUBLE)?Double.longBitsToDouble(data.wordAt(index)):(Double)data.value(index);
+    }
+    public static boolean boolAt(Data data,int index) {
+        return data.holdsWords(BOOL)?data.wordAt(index)!=0:(Boolean)data.value(index);
     }
     public static boolean contains(long handle,Ops ops,Object key) {return contains(handle,null,ops,key);}
     public static boolean contains(long handle,Data cached,Ops ops,Object key) {
@@ -629,12 +721,13 @@ public final class HashStorage {
     public static Lookup remove(long handle,Ops ops,Object key) {
         return remove(handle,null,ops,key);
     }
-    public static Lookup remove(long handle,Data cached,Ops ops,Object key) {
+    public static Lookup remove(long handle,Data cached,Ops ops,Object key) {return lookup(removeValue(handle,cached,ops,key));}
+    public static Object removeValue(long handle,Data cached,Ops ops,Object key) {
         Data data=data(handle,cached);int index=data.find(ops,key,indexHash(ops,key));
         if (index<0) return MISSING;
         Object value=data.value(index);
         data.removeAt(index);
-        return new Lookup(true,value);
+        return value;
     }
     public static long size(long handle) {return size(handle,null);}
     public static long size(long handle,Data cached) {return data(handle,cached).live;}

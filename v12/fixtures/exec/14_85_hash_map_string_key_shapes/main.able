@@ -1,0 +1,55 @@
+package main
+
+import able.collections.hash_map.*
+import able.text.string
+
+## Text keys compare by content whatever their length or characters. Every
+## key below is looked up through a String built separately.
+fn joined(left: String, right: String) -> String { `${left}${right}` }
+
+fn main() -> void {
+  counts: HashMap String i32 := HashMap.new()
+  counts.set("", 1)
+  counts.set("a", 2)
+  counts.set("é", 3)
+  counts.set("€", 4)
+  counts.set("prefix__", 5)
+  counts.set("prefix__1", 6)
+  counts.set("prefix__2", 7)
+  counts.set("123456789012345", 8)
+  counts.set("1234567890123456", 9)
+  counts.set("AaAaAaAaAaAaAaAaAa", 10)
+  counts.set("BBBBBBBBBBBBBBBBBB", 11)
+  counts.set("prefix__\u{0}", 12)
+  print(counts.len())
+
+  print(counts.get(joined("", "")))
+  print(counts.get(joined("prefix", "__")))
+  print(counts.get(joined("prefix__", "1")))
+  print(counts.get(joined("prefix__", "2")))
+  print(counts.get(joined("prefix__", "\u{0}")))
+  print(counts.get(joined("prefix__", "3")))
+  print(counts.get(joined("12345678901234", "5")))
+  print(counts.get(joined("123456789012345", "6")))
+  print(counts.get(joined("AaAaAaAa", "AaAaAaAaAa")))
+  print(counts.get(joined("AaAaAaAa", "AaAaAaAaBB")))
+  print(counts.get(joined("", "é")))
+  print(counts.get("e"))
+
+  ## Updating keeps a key's place; removing and adding moves it to the end.
+  counts.set(joined("", "a"), 20)
+  print(counts.remove(joined("BBBBBBBBB", "BBBBBBBBB")))
+  print(counts.remove("missing"))
+  print(counts.remove("€"))
+  counts.set("€", 40)
+  counts.raw_for_each(fn(key: String, value: i32) -> void { print(`${key.len_bytes()}:${value}`) })
+
+  ratios: HashMap String f64 := HashMap.new()
+  ratios.set("half", 0.5)
+  print(ratios.get("half"))
+  print(ratios.get("third"))
+  flags: HashMap String bool := HashMap.new()
+  flags.set("off", false)
+  print(flags.get("off"))
+  print(flags.get("on"))
+}

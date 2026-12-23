@@ -10,7 +10,6 @@ import (
 const hashStorageClass = "able/prog/HashStorage"
 const hashOpsClass = hashStorageClass + "$Ops"
 const hashCursorClass = hashStorageClass + "$Cursor"
-const hashLookupClass = hashStorageClass + "$Lookup"
 
 var hashKernelNames = []string{
 	"__able_hash_map_new", "__able_hash_map_with_capacity", "__able_hash_map_get",
