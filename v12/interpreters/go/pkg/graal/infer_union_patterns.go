@@ -3,7 +3,6 @@ package graal
 import (
 	"crypto/sha256"
 	"fmt"
-	"sort"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -83,11 +82,7 @@ func sameTypeBindings(left, right map[string]valType) bool {
 	return true
 }
 
-// The order of the written members is not significant (§4.6.1): `i32 | String`
-// and `String | i32` share one layout, so they agree as type arguments too.
 func internInlineUnion(variants []valType) valType {
-	variants = append([]valType(nil), variants...)
-	sort.SliceStable(variants, func(i, j int) bool { return inlineUnionMemberKey(variants[i]) < inlineUnionMemberKey(variants[j]) })
 	names := make([]string, len(variants))
 	for i, variant := range variants {
 		names[i] = inlineUnionMemberKey(variant)
