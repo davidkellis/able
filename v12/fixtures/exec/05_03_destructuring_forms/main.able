@@ -38,4 +38,14 @@ fn main() {
   ## 5.2.7, 5.4: a typed discard tests; `else` may follow an irrefutable pattern
   print(disc(1)); print(disc("s")); print(need(1)); print(need("s"))
   print(keep(nil)); print(keep("s"))
+
+  ## 5.3: each entry declares new bindings, which closures keep
+  fs: Array (() -> i32) := []
+  for i in 0...3 {
+    Pt { x::u, y::v: i64 } := Pt { x: i, y: i }
+    [j, k] := [i, i + 1]
+    fs.push({ => u * 100 + j * 10 + k })
+    u = u + 1
+  }
+  for f in fs { print(f()) }
 }

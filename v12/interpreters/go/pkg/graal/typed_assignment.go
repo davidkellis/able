@@ -150,15 +150,17 @@ func sourceVariableName(name string) string {
 	return name
 }
 
-// checkedPatternAssignment reports a declaration `else` assignment, whose
-// pattern matched before it runs (spec 5.4), so it cannot fail.
+// checkedPatternAssignment reports an assignment that cannot fail, whose value
+// is therefore its right-hand side (spec 5.3): its pattern is irrefutable, or a
+// declaration `else` matched it before it runs (5.4).
 func (g *gen) checkedPatternAssignment(expr *ast.AssignmentExpression) bool {
+	if g.patternAssignments != nil && g.patternAssignments.irrefutable[expr] {
+		return true
+	}
 	pattern, _ := expr.Left.(ast.Pattern)
 	return expr.PatternChecked && (g.patternAssignments == nil || !g.patternAssignments.impossible[pattern])
 }
 
-// patternAssignmentRaises: outside a condition only unchecked code can reach a
-// failed match, which raises (spec 5.3).
 func (g *gen) patternAssignmentRaises(expr *ast.AssignmentExpression) bool {
-	return expr != g.conditionAssignment
+	return g.inDynamicRealm() && expr != g.conditionAssignment
 }

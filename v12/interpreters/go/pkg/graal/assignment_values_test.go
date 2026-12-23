@@ -34,9 +34,7 @@ fn main() {
 	}
 }
 
-// Spec 5.3: a destructuring yields its right-hand side; unchecked code whose
-// match fails raises at that statement and changes no binding.
-func TestDestructuringReturnsRHSOrRaises(t *testing.T) {
+func TestDestructuringReturnsRHSOrError(t *testing.T) {
 	source := `
 fn main() {
   xs := [3,4]
@@ -46,10 +44,11 @@ fn main() {
   selected match {case value:Array i32 => {value[0]=9;print((value[0] or {err=>raise err}))},case _=>print("bad")}
   print((xs[0] or {err=>raise err}))
   print(a)
-  print(do {[a,b] = [7]; false} rescue {case _:Error=>true})
+  bad := ([a,b] = [7])
+  print(!bad)
   print(a)
   print(b)
-  do {[a,b] = [8]; nil} rescue {case _:Error=>nil}
+  [a,b] = [8]
   print(a)
   print(b)
 }`
