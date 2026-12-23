@@ -73,6 +73,16 @@ func (g *gen) scanDestructure(expr *ast.AssignmentExpression, pattern ast.Patter
 	if err != nil {
 		return err
 	}
+	if refutable && !impossible {
+		accepted, err := g.arrayLiteralAccepts(pattern, expr.Right, typ)
+		if err != nil {
+			return err
+		}
+		refutable = !accepted
+	}
+	if !refutable {
+		g.patternAssignmentState().irrefutable[expr] = true
+	}
 	start := g.nextSlot
 	seen := map[string]bool{}
 	var introduced int
@@ -85,9 +95,7 @@ func (g *gen) scanDestructure(expr *ast.AssignmentExpression, pattern ast.Patter
 	if err != nil {
 		return err
 	}
-	if refutable {
-		g.noteRefutablePatternBindings(expr, start)
-	}
+	g.notePatternBindings(expr, start, refutable)
 	if impossible {
 		if err := g.resolveFailedPatternWriteTypes(); err != nil {
 			return err
@@ -321,10 +329,9 @@ func (g *gen) emitDestructure(expr *ast.AssignmentExpression, asValue bool) erro
 		matched := append([]vinfo(nil), g.a.stack...)
 		g.a.gotoLabel(done)
 		if g.checkedPatternAssignment(expr) {
-			// The declaration `else` already matched (spec 5.4).
 			g.a.setStack(prefix)
 			g.a.label(miss)
-			emitStateThrow(g.a, "declaration else: pattern failed after its check")
+			emitStateThrow(g.a, "a pattern known to match failed")
 			g.a.setStack(matched)
 			g.a.label(done)
 			if !asValue {

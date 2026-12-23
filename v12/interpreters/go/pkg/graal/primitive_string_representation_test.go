@@ -83,6 +83,7 @@ func TestCanonicalStringRepresentationRejectsInvalidABI(t *testing.T) {
 	}
 }
 
+// Update entries evaluate in source order (spec 4.5.2).
 func TestPrimitiveStringFieldsAndFunctionalUpdatesCopyBytes(t *testing.T) {
 	source := `import able.text.string.{String::Text}
 fn source(label:String,value:Text)->Text {print(label);value}
@@ -103,7 +104,7 @@ fn main() {
 	if err := os.WriteFile(jar, body, 0600); err != nil {
 		t.Fatal(err)
 	}
-	if got := runJar(t, graalJava(t), jar); got != "ab\nfield\nfirst\nlast\nxy\nab\nxy\ninvalid length\n" {
+	if got := runJar(t, graalJava(t), jar); got != "ab\nfirst\nlast\nfield\nxy\nab\nxy\ninvalid length\n" {
 		t.Fatalf("primitive String fields/updates: %q", got)
 	}
 }

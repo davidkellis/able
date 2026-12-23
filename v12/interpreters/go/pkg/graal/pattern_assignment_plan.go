@@ -12,17 +12,19 @@ type pendingPatternBinding struct {
 }
 
 type patternAssignmentState struct {
-	impossible map[ast.Pattern]bool
-	fresh      map[*ast.AssignmentExpression][]binding
-	pending    map[string]*pendingPatternBinding
+	impossible  map[ast.Pattern]bool
+	irrefutable map[*ast.AssignmentExpression]bool
+	fresh       map[*ast.AssignmentExpression][]binding
+	pending     map[string]*pendingPatternBinding
 }
 
 func (g *gen) patternAssignmentState() *patternAssignmentState {
 	if g.patternAssignments == nil {
 		g.patternAssignments = &patternAssignmentState{
-			impossible: map[ast.Pattern]bool{},
-			fresh:      map[*ast.AssignmentExpression][]binding{},
-			pending:    map[string]*pendingPatternBinding{},
+			impossible:  map[ast.Pattern]bool{},
+			irrefutable: map[*ast.AssignmentExpression]bool{},
+			fresh:       map[*ast.AssignmentExpression][]binding{},
+			pending:     map[string]*pendingPatternBinding{},
 		}
 	}
 	return g.patternAssignments
@@ -65,7 +67,7 @@ func (g *gen) assignmentPatternFacts(pat ast.Pattern, typ valType) (impossible, 
 				return bad, true, err
 			}
 		}
-		return false, true, nil
+		return false, len(p.Elements) != 0 || p.RestPattern == nil, nil
 	case *ast.StructPattern:
 		if member, applicable, found, err := g.patternUnionMember(p, typ); applicable || err != nil {
 			return g.narrowedPatternFacts(p, member, found, err)
@@ -110,6 +112,32 @@ func (g *gen) assignmentPatternFacts(pat ast.Pattern, typ valType) (impossible, 
 	default:
 		return false, false, g.fail(pat, "this pattern is not lowered yet")
 	}
+}
+
+// arrayLiteralAccepts reports an array pattern that matches this literal: its
+// element count is known (spec 5.2.5), and every element pattern irrefutable.
+func (g *gen) arrayLiteralAccepts(pattern ast.Pattern, value ast.Expression, typ valType) (bool, error) {
+	array, ok := pattern.(*ast.ArrayPattern)
+	literal, known := value.(*ast.ArrayLiteral)
+	if !ok || !known || typ.kind != kindArray || typ.elem == nil {
+		return false, nil
+	}
+	if len(literal.Elements) < len(array.Elements) || array.RestPattern == nil && len(literal.Elements) != len(array.Elements) {
+		return false, nil
+	}
+	for i, element := range array.Elements {
+		if nested, err := g.arrayLiteralAccepts(element, literal.Elements[i], *typ.elem); nested || err != nil {
+			if err != nil {
+				return false, err
+			}
+			continue
+		}
+		impossible, refutable, err := g.assignmentPatternFacts(element, *typ.elem)
+		if impossible || refutable || err != nil {
+			return false, err
+		}
+	}
+	return true, nil
 }
 
 func assignmentPatternField(layout *structLayout, field *ast.StructPatternField, index int, positional bool) (structField, bool) {
@@ -249,13 +277,17 @@ func (g *gen) declareFailedPattern(expr *ast.AssignmentExpression, pat ast.Patte
 	}
 }
 
-func (g *gen) noteRefutablePatternBindings(expr *ast.AssignmentExpression, start int) {
+// notePatternBindings records the names a pattern introduces. Those of a
+// refutable pattern are undefined until it matches.
+func (g *gen) notePatternBindings(expr *ast.AssignmentExpression, start int, refutable bool) {
 	var fresh []binding
 	for name, bound := range g.bindings {
 		if bound.slot < start {
 			continue
 		}
-		g.undefinedSlots[bound.slot] = name
+		if refutable {
+			g.undefinedSlots[bound.slot] = name
+		}
 		fresh = append(fresh, bound)
 	}
 	sort.Slice(fresh, func(i, j int) bool { return fresh[i].slot < fresh[j].slot })
@@ -268,6 +300,11 @@ func (g *gen) initializePatternBindings(expr *ast.AssignmentExpression) {
 		return
 	}
 	for _, bound := range g.patternAssignments.fresh[expr] {
+		if g.patternAssignments.irrefutable[expr] {
+			// Each entry declares anew; closures keep the previous cell.
+			g.renewLocalCell(bound)
+			continue
+		}
 		g.freshHandlerCell(bound)
 		cell, _ := g.cellSlot(bound.slot)
 		g.a.aload(cell)
