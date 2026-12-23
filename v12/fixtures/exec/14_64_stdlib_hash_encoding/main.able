@@ -16,16 +16,18 @@ import able.kernel.{Array, __able_String_from_builtin}
 
 fn bytes(text: String) -> Array u8 { __able_String_from_builtin(text) }
 
-fn shown(result: DecodeError | Array u8) -> String {
+fn shown(result: !Array u8) -> String {
   result match {
     case error: DecodeError => `error: ${error.message}`,
+    case other: Error => `not a DecodeError: ${other.message()}`,
     case decoded: Array u8 => hex.encode(decoded)
   }
 }
 
-fn shown_text(result: DecodeError | String) -> String {
+fn shown_text(result: !String) -> String {
   result match {
     case error: DecodeError => `error: ${error.message}`,
+    case other: Error => `not a DecodeError: ${other.message()}`,
     case text: String => text
   }
 }

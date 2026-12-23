@@ -19,14 +19,16 @@ fn main() -> void {
     },
     case err: IOError => {
       size_checked = err.message != ""
-    }
+    },
+    case other: Error => { raise other }
   }
   print(`size_checked ${size_checked}`)
 
   raw_checked := false
   term.try_set_raw_mode(handle, false) match {
     case _: void => { raw_checked = true },
-    case err: IOError => { raw_checked = err.message != "" }
+    case err: IOError => { raw_checked = err.message != "" },
+    case other: Error => { raise other }
   }
   print(`raw_checked ${raw_checked}`)
 }

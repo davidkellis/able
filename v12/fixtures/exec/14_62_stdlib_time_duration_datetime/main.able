@@ -5,9 +5,10 @@ import able.time.{Duration, Instant, SystemTime, DateTime, TimeError, sleep, par
 ## Semantics: able.time durations, monotonic and wall clocks, sleep, and UTC
 ## calendar breakdown with RFC 3339 text.
 
-fn show(result: TimeError | DateTime) -> String {
+fn show(result: !DateTime) -> String {
   result match {
     case error: TimeError => `error: ${error.message}`,
+    case other: Error => `not a TimeError: ${other.message()}`,
     case value: DateTime => value.to_iso8601()
   }
 }

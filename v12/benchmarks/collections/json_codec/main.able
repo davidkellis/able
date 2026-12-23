@@ -40,10 +40,7 @@ fn main() {
     i = i + 1
   }
   doc := JsonArray { array_values: items }
-  text := stringify(doc) match {
-    case error: JsonError => { raise error },
-    case value: String => value
-  }
+  text := stringify(doc)!!
   print(`bytes ${__able_String_from_builtin(text).len()}`)
   encode_times: Array f64 := Array.new()
   decode_times: Array f64 := Array.new()
@@ -51,16 +48,10 @@ fn main() {
   round := 0
   while round < rounds {
     started := Instant.now()
-    encoded := stringify(doc) match {
-      case error: JsonError => { raise error },
-      case value: String => value
-    }
+    encoded := stringify(doc)!!
     encode_ms := started.elapsed().as_millis_f64()
     started = Instant.now()
-    decoded := parse(encoded) match {
-      case error: JsonError => { raise error },
-      case value: JsonValue => value
-    }
+    decoded := parse(encoded)!!
     decode_ms := started.elapsed().as_millis_f64()
     if round >= 2 {
       sorted_insert(encode_times, encode_ms)
