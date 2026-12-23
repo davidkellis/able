@@ -55,8 +55,9 @@ removal of benchmark-shaped lowering have not been measured together yet.
 
 ## Work, in order
 
-1. Close the leftovers of the audits and the defects found while writing stdlib
-   modules (branches `fix-left2`, `fix-left4`).
+1. Close the gaps of the second spec audit (2026-12-23: about 40, mostly generic
+   inference across calls, checker rules, packages and CLI; branches `fix-h1`,
+   `fix-h2`, `fix-i1`; sections 1-7 are still being audited).
 2. Settle the spec questions in `spec/TODO_v12.md` with the maintainer.
 3. Performance: a warmed run of the whole suite on an idle host, then profile
    and fix each ratio above 1.02 with general compiler or runtime changes.
@@ -65,6 +66,10 @@ removal of benchmark-shaped lowering have not been measured together yet.
    process and term.
 5. Startup: a training-run AOT cache for built programs. (`able run` already
    reuses the jar of unchanged sources.) Compile time: 2 s with the usual stdlib.
+   Two structural costs remain (measured with `able.text.regex`): runtime-defined
+   code compiles every stdlib package it imports again (50 CPU seconds; it should
+   link the package's compiled form), and a program that never uses runtime code
+   still carries several megabytes of metadata for it.
 6. A native-executable target for programs that use dynamic code sparingly.
 
 ## Cleanup backlog
