@@ -54,7 +54,7 @@ fn main() {
   print(local.n)
   print(task.value() or {err=>print(err.message()); 9_i64})
 }`
-	if got := runJar(t, graalJava(t), compileJar(t, "future_error_shadow.able", source)); got != "7\nFuture failed: boom\n9\n" {
+	if got := runJar(t, graalJava(t), compileJar(t, "future_error_shadow.able", source)); got != "7\nboom\n9\n" {
 		t.Fatalf("canonical Future error identity: %q", got)
 	}
 }

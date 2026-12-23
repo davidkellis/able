@@ -3,7 +3,7 @@
   "expect": {
     "stdout": [
       "x",
-      "future error",
+      "low",
       "4",
       "10",
       "low -3",

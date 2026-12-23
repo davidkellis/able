@@ -368,7 +368,7 @@ func registerBuiltins(env *Environment) {
 	failedType := StructType{
 		StructName: "Failed",
 		Fields: map[string]Type{
-			"error": futureErrorType,
+			"error": errorIface,
 		},
 	}
 	env.Define("Pending", pendingType)

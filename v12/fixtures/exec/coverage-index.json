@@ -983,5 +983,6 @@
   {"id": "exec/10_03_bound_receiver_dynamic", "status": "seeded", "spec_sections": ["6.10.1", "9.4"], "focus": "generic functions defined at run time use the methods of their bounds"},
   {"id": "exec/10_03_qualified_error_calls", "status": "seeded", "spec_sections": ["10.3.3"], "focus": "Error.message(value) and Error.cause(value)"},
   {"id": "exec/10_03_qualified_builtin_interface_calls", "status": "seeded", "spec_sections": ["10.3.3"], "focus": "qualified calls of built-in interfaces"},
-  {"id": "exec/10_03_ambiguous_bound_method_diag", "status": "seeded", "spec_sections": ["10.3.3", "9.4"], "focus": "two bounds declaring one method are ambiguous"}
+  {"id": "exec/10_03_ambiguous_bound_method_diag", "status": "seeded", "spec_sections": ["10.3.3", "9.4"], "focus": "two bounds declaring one method are ambiguous"},
+  {"id": "exec/12_02_future_original_error", "status": "seeded", "spec_sections": ["12.2.2", "12.2.3"], "focus": "a future keeps the original error"}
 ]

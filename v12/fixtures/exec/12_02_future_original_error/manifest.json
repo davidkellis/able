@@ -1,0 +1,26 @@
+{
+  "description": "value() and Failed.error are the Error the task's body propagated or raised",
+  "expect": {
+    "stdout": [
+      "missing path empty",
+      "failed with empty",
+      "missing path x",
+      "missing path x",
+      "failed with x",
+      "missing path empty",
+      "resolved",
+      "error index 4 out of bounds for length 1",
+      "overflow",
+      "failed with integer overflow",
+      "error division by zero",
+      "future error",
+      "cancelled",
+      "message runs",
+      "missing x",
+      "-1",
+      "true",
+      "5"
+    ],
+    "exit": 0
+  }
+}

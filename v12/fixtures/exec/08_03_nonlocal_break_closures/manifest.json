@@ -12,7 +12,7 @@
       "5",
       "break 'gone after its breakpoint has exited",
       "break 'l after its breakpoint has exited",
-      "Future failed: break 'task cannot leave its task",
+      "break 'task cannot leave its task",
       "9",
       "106",
       "a!",

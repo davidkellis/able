@@ -2,14 +2,14 @@
   "description": "a body that raises before its final expression keeps that expression's type",
   "expect": {
     "stdout": [
-      "Future failed: t",
+      "t",
       "5",
       "g",
       "h",
       "-1",
       "4",
       "0",
-      "Future failed: late"
+      "late"
     ],
     "exit": 0
   }

@@ -1,9 +1,7 @@
 package exec_12_41_future_failure_user_message
 
-## A task that raises a user-defined error: status() reports Failed without
-## running the error's message() (spec 12.2.3); the error's own message()
-## text appears when the failure is reported, through the status error or
-## through value(), the same on every backend.
+## A task that raises a user-defined error: status() reports Failed with that
+## error without running its message() (spec 12.2.3); value() returns it too.
 
 struct Broken { code: i32 }
 
@@ -17,7 +15,7 @@ fn fail() -> i64 { raise Broken { code: 7 } }
 fn main() {
   task := spawn fail()
   future_flush()
-  failed := task.status() match {
+  failed: Error := task.status() match {
     case Failed {error} => error,
     case _ => FutureError { details: "not failed" }
   }

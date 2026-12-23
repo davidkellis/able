@@ -4868,18 +4868,18 @@ The `Future T` interface provides methods to interact with an ongoing asynchrono
 
 ```able
 ## Represents the status of an asynchronous task.
-## Status variants are singleton structs. 'Failed' carries FutureError.
+## Status variants are singleton structs. 'Failed' carries the task's Error.
 struct Pending;
 struct Resolved;
 struct Cancelled;
-struct Failed { error: FutureError }
+struct Failed { error: Error }
 union FutureStatus = Pending | Resolved | Cancelled | Failed
 
-## Represents an error occurring during async execution.
+## Represents a failure of the future itself, such as cancellation.
 struct FutureError { details: String }
 impl Error for FutureError {
   fn message(self: Self) -> String { self.details }
-  fn cause(self: Self) -> ?Error { nil } ## May wrap underlying error in future
+  fn cause(self: Self) -> ?Error { nil }
 }
 
 ## Interface for interacting with a future handle
@@ -4889,7 +4889,7 @@ interface Future T for HandleType { ## HandleType is the concrete type returned 
 
   ## Attempt to retrieve the result value.
   ## Blocks the *calling* thread until the task status is Resolved, Failed, or Cancelled.
-  ## Returns 'T' on success, or an Error on failure/cancelled. 'FutureError' implements Error.
+  ## Returns 'T' on success, the Error the task failed with, or a 'FutureError' if it was cancelled.
   fn value(self: Self) -> !T
 
   ## Request cancellation of the asynchronous task.
@@ -4903,10 +4903,10 @@ Implementations may enrich `FutureError` with platform-specific fields, but they
 
 ##### Semantics of Methods
 
--   **`status()`**: Returns the current state (`Pending`, `Resolved`, `Cancelled`, `Failed`) without blocking. `status()` never runs user code: in particular it does not call the failure's `message()`. The user error's `message()` is called when the failure is reported (printed, or converted to text by `FutureError.message()`), e.g. `Future failed: boom`.
+-   **`status()`**: Returns the current state (`Pending`, `Resolved`, `Cancelled`, `Failed`) without blocking. `Failed.error` is the same `Error` that `value()` returns. `status()` never runs user code: in particular it does not call the error's `message()`.
 -   **`value()`**: Blocks the caller until the task finishes (resolves, fails, or is definitively cancelled).
     -   If `Resolved`, returns `value` where `value` has type `T`.
-    -   If `Failed`, returns an error value of type `FutureError` (which implements `Error`) containing error details.
+    -   If `Failed`, returns the original `Error` that the task's body propagated or raised, unchanged: a `match` can name its type and read its fields. When the future itself failed (the runtime could not complete the body for a reason that is not an Able `Error`), returns a `FutureError` describing the failure.
     -   If `Cancelled`, returns an error value of type `FutureError` indicating cancellation.
 -   **`cancel()`**: Sends a cancellation signal to the asynchronous task. The task is not guaranteed to stop immediately or at all unless designed to check for cancellation signals.
 
@@ -4935,7 +4935,7 @@ Propagation inside spawned tasks:
 
 - Within a spawned task body, the postfix `!` operator behaves as usual. Early returns triggered by `!` return from the task’s function. Observers then see the resulting `Future` state:
   - If the task function returns `!T`, callers of `value()` receive that `!T` as-is (success or error) wrapped in the `Future` protocol.
-  - If the task function raises an exception (unhandled), `value()` returns `FutureError` describing the failure (or re-raises under a target that maps exceptions directly).
+  - If the task function raises an exception (unhandled), `value()` returns the raised `Error`.
 
 Cancellation example:
 
