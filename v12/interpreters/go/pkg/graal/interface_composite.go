@@ -12,7 +12,7 @@ var compositeResolving map[string]bool
 // An interface with only base obligations is an intersection. Each constituent
 // keeps its selected dictionary; no unrelated implementation supplies a slot.
 func compositeImplementation(value valType, want *ifaceLayout, structs map[string]*structLayout) (*ifaceLayout, error) {
-	if !want.composite || len(want.bases) == 0 || value.kind == kindInterface {
+	if !want.composite || len(want.bases)+len(want.selfBases) == 0 || value.kind == kindInterface {
 		return nil, fmt.Errorf("missing implementation of %s", want.name)
 	}
 	proof := typeKey(value) + ":" + want.className
@@ -21,8 +21,12 @@ func compositeImplementation(value valType, want *ifaceLayout, structs map[strin
 	}
 	compositeResolving[proof] = true
 	defer delete(compositeResolving, proof)
+	_, bases, err := joinedInterfaces(value, want, structs)
+	if err != nil {
+		return nil, err
+	}
 	var choices []*ifaceLayout
-	for _, base := range want.bases {
+	for _, base := range bases {
 		choice, err := selectTypeInterfaceImplementation(value, base, structs)
 		if err != nil {
 			return nil, err
@@ -32,17 +36,48 @@ func compositeImplementation(value valType, want *ifaceLayout, structs map[strin
 	return compositeImplementationFromChoices(value, want, choices, structs)
 }
 
+// joinedInterfaces returns the composite for one type and the interfaces it
+// joins. A constituent that names the self type (`interface Field for T =
+// Add T T + Mul T T`) is a different interface for each type.
+func joinedInterfaces(value valType, want *ifaceLayout, structs map[string]*structLayout) (*ifaceLayout, []*ifaceLayout, error) {
+	if len(want.selfBases) == 0 {
+		return want, want.bases, nil
+	}
+	composite, err := concreteInterfaceBases(want, value, structs, allIfaces, map[string]bool{})
+	if err != nil {
+		return nil, nil, err
+	}
+	structs, ifaces, leave := enterInterfaceTypes(want, structs, allIfaces)
+	defer leave()
+	bases := append([]*ifaceLayout(nil), want.bases...)
+	for _, expr := range want.selfBases {
+		base, err := interfaceByType(expr, structs, ifaces, interfaceSelfBindings(want, value, nil))
+		if err != nil {
+			return nil, nil, err
+		}
+		bases = append(bases, base)
+	}
+	return composite, bases, nil
+}
+
 // A retained composite reuses these exact parts without consulting consumer
 // visibility or selecting a newly visible implementation.
 func compositeImplementationFromChoices(value valType, want *ifaceLayout, choices []*ifaceLayout, structs map[string]*structLayout) (*ifaceLayout, error) {
-	if !want.composite || len(choices) != len(want.bases) || len(choices) == 0 {
+	if !want.composite {
+		return nil, fmt.Errorf("invalid retained composite proof for %s", want.name)
+	}
+	composite, bases, err := joinedInterfaces(value, want, structs)
+	if err != nil {
+		return nil, err
+	}
+	if len(choices) != len(bases) || len(choices) == 0 {
 		return nil, fmt.Errorf("invalid retained composite proof for %s", want.name)
 	}
 	proof := typeKey(value) + ":" + want.className
 	var owners []*structLayout
 	var identities []string
 	for index, choice := range choices {
-		if choice == nil || !interfaceProvides(choice, want.bases[index].className) || !implementationTarget(choice).same(value) {
+		if choice == nil || !interfaceProvides(choice, bases[index].className) || !implementationTarget(choice).same(value) {
 			return nil, fmt.Errorf("composite %s requires a common implementation carrier", want.name)
 		}
 		owner := implementationOwnerLayout(value, choice, structs)
@@ -61,12 +96,12 @@ func compositeImplementationFromChoices(value valType, want *ifaceLayout, choice
 	if layout == nil {
 		return nil, fmt.Errorf("composite %s has no value carrier", want.name)
 	}
-	copyIface := *want
+	copyIface := *composite
 	copyIface.origin = want
 	copyIface.proofParts = append([]*ifaceLayout(nil), choices...)
 	copyIface.implementation = &interfaceImplementation{id: key, name: "$composite", site: activeGlobals, target: value}
 	var methods []boundMethod
-	for _, method := range want.methods {
+	for _, method := range composite.methods {
 		if method.specialization != "" {
 			continue // Generic slots are materialized through their selected template.
 		}
@@ -90,7 +125,7 @@ func compositeImplementationFromChoices(value valType, want *ifaceLayout, choice
 		methods = append(methods, *selected)
 	}
 	var generics []genericImpl
-	for _, method := range want.genericMethods {
+	for _, method := range composite.genericMethods {
 		var selected *genericImpl
 		for i, choice := range choices {
 			for _, impl := range owners[i].genericImpls {

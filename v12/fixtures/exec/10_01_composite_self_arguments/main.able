@@ -1,0 +1,30 @@
+## A composite interface whose constituents name the self type is a bound that
+## primitives and user types satisfy.
+interface Arith R for T = Add R T + Mul R T
+interface Ring for T = Add T T + Mul T T + Display
+interface Full for T = Ring + Sub T T
+struct V { x: i32 }
+impl Add i32 V for V { fn add(self: Self, o: i32) -> V { V { x: self.x + o } } }
+impl Mul i32 V for V { fn mul(self: Self, o: i32) -> V { V { x: self.x * o } } }
+fn ar<T: Arith i32>(a: T) -> T { a * 3 + 1 }
+fn sh<T: Ring>(a: T) -> String { `<${a + a * a}>` }
+fn full<T: Full>(a: T) -> String { sh(a - a + a) }
+struct Poly T { c: Array T }
+methods Poly T { fn at(self: Self, x: T, zero: T) -> T where T: Ring { r := zero
+  for c in self.c { r = r * x + c }
+  r } }
+fn fold<T: Ring>(xs: Array T, z: T) -> T { f := { a: T, b: T => a + b * b }
+  r := z
+  for x in xs { r = f(r, x) }
+  r }
+fn main() -> void {
+  print(ar(V { x: 2 }).x)
+  print(sh(3))
+  print(full(1.5))
+  print(Poly { c: [1.0, 2.0, 3.0] }.at(2.0, 0.0))
+  print(fold([1_i64, 2_i64], 0_i64))
+  p := dyn.def_package("cc.one")!!
+  p.def("interface Ring for T = Add T T + Mul T T\nstruct W { x: i32 }\nimpl Add W W for W { fn add(self: Self, o: W) -> W { W { x: self.x + o.x } } }\nimpl Mul W W for W { fn mul(self: Self, o: W) -> W { W { x: self.x * o.x } } }\nfn sq<T: Ring>(a: T) -> T { a * a + a }\nfn t() { print(sq(4))\n print(sq(1.5))\n print(sq(W { x: 3 }).x) }")!!
+  dynimport cc.one.{t}
+  t()
+}

@@ -40,6 +40,16 @@ func compositeConstituents(layout *ifaceLayout, names map[string]bool) {
 		for _, base := range layout.bases {
 			compositeConstituents(base, names)
 		}
+		for _, expr := range layout.selfBases {
+			if applied, ok := expr.(*ast.GenericTypeExpression); ok {
+				expr = applied.Base
+			}
+			if name, ok := typeNameOf(expr); ok && layout.home != nil && layout.home.ifaces[name] != nil {
+				compositeConstituents(layout.home.ifaces[name], names)
+			} else if ok {
+				names[name] = true
+			}
+		}
 	}
 }
 
