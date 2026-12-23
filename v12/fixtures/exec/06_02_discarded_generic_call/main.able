@@ -1,0 +1,66 @@
+## A discarded call in a value block is inferred from its arguments alone: the
+## block's expected type belongs to its last expression (spec 6.2, 7.1.4).
+struct H {}
+methods H {
+  fn apply<T>(self: Self, body: i32 -> !T) -> !T { body(1) }
+  fn pick<T>(self: Self) -> Array T { [] }
+}
+fn apply<T>(n: i32, body: i32 -> !T) -> !T { body(n) }
+fn empty<T>() -> Array T { [] }
+fn ret(h: H) -> String {
+  return do {
+    apply(5) { n =>
+      print(`${n}`)
+      void
+    }
+    "r"
+  }
+}
+fn main() -> void {
+  h := H {}
+  a: String := do {
+    h.apply { n => print(`${n}`)
+      void }
+    "returned"
+  }
+  print(a)
+  b := if true {
+    apply(1) { n =>
+      print(`${n}`)
+      void
+    }
+    "z"
+  } else { "y" }
+  print(b)
+  c := do {
+    x := do {
+      apply(1) { n =>
+        print(`${n}`)
+        apply(2) { m =>
+          print(`${m}`)
+          void
+        }
+        7
+      }
+      "inner"
+    }
+    print(x)
+    "outer"
+  }
+  print(c)
+  d := 3 match {
+    case n: i32 => {
+      apply(n) { k => print(`${k}`)
+        void }
+      "m"
+    }
+  }
+  print(d)
+  e := apply(4) { n =>
+    apply(n) { k => print(`${k}`)
+      void }
+    9
+  }
+  print(e!!)
+  print(ret(h))
+}
