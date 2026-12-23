@@ -801,5 +801,6 @@
   {"id": "exec/14_77_identity_interface_values", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "same compares the values that interface, union, optional and result values hold, however often one object was upcast"},
   {"id": "exec/14_78_protocols_by_argument_type", "status": "seeded", "spec_sections": ["14.1.1", "14.1.3", "14.1.4", "6.1.1", "9.4"], "focus": "Apply, Index and operator methods are chosen by argument types among several implementations, through bounds, and for functions as Apply values"},
   {"id": "exec/14_79_hash_map_equality_and_hash", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "HashMap implements PartialEq, Eq and Hash: maps through generic bounds, as keys, set members, array elements and derived fields, with entry order ignored"},
-  {"id": "exec/12_80_await_concrete_awaitables", "status": "seeded", "spec_sections": ["12.6"], "focus": "await on arrays of one concrete Awaitable type, generic and conditional implementations, mixed arms, bounded type parameters, and runtime-defined code"}
+  {"id": "exec/12_80_await_concrete_awaitables", "status": "seeded", "spec_sections": ["12.6"], "focus": "await on arrays of one concrete Awaitable type, generic and conditional implementations, mixed arms, bounded type parameters, and runtime-defined code"},
+  {"id": "exec/14_81_qualified_calls_through_aliases", "status": "seeded", "spec_sections": ["10.3.3", "14.1.4"], "focus": "Interface.method(value, ...) through aliases and re-exports of kernel interfaces, choosing among several implementations by the arguments"}
 ]
