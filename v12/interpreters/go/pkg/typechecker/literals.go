@@ -313,6 +313,13 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 			}
 		}
 	}
+	if _, callable := expected.(FunctionType); callable {
+		// A placeholder lambda (`@ + x` returned as `i32 -> i32`) takes the
+		// expected function type of its arity (spec 7.6.3).
+		if _, lambda := c.placeholderLambdaPlan(env, expr); lambda {
+			return c.checkPlaceholderArgument(env, expr, expected)
+		}
+	}
 	if literal, ok := expr.(*ast.IteratorLiteral); ok && literal != nil {
 		diags, typ := c.checkIteratorLiteral(env, literal, expected)
 		c.infer.set(literal, typ)
@@ -332,9 +339,6 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	}
 	if call, ok := expr.(*ast.FunctionCall); ok && call != nil {
 		if _, lambda := c.placeholderLambdaPlan(env, call); lambda {
-			if _, callable := expected.(FunctionType); callable {
-				return c.checkPlaceholderArgument(env, call, expected)
-			}
 			return c.checkExpression(env, call)
 		}
 		return c.checkFunctionCallExpressionWithExpectedReturn(env, call, expected)
@@ -344,13 +348,6 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	}
 	if match, ok := expr.(*ast.MatchExpression); ok && match != nil {
 		return c.checkMatchExpressionWithExpectedType(env, match, expected)
-	}
-	if _, callable := expected.(FunctionType); callable {
-		// A placeholder lambda (`@ + x` returned as `i32 -> i32`) takes the
-		// expected function type of its arity (spec 7.6.3).
-		if _, lambda := c.placeholderLambdaPlan(env, expr); lambda {
-			return c.checkPlaceholderArgument(env, expr, expected)
-		}
 	}
 	diags, actual := c.checkExpression(env, expr)
 	if callable, ok := expected.(FunctionType); ok && completeMonomorphicFunctionType(callable) {
@@ -362,7 +359,7 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	if adopted, ok := c.adoptNumericLiteralContext(expr, actual, expected); ok {
 		return diags, adopted
 	}
-	return diags, actual
+	return append(diags, c.unboundedLiteralDiagnostics(expr, expected)...), actual
 }
 
 func (c *Checker) checkBlockExpressionWithExpectedType(env *Environment, e *ast.BlockExpression, expected Type) ([]Diagnostic, Type) {
@@ -495,6 +492,11 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			c.narrowLocalFromExpected(env, arg, fn.Params[i])
 		}
 		expected := c.callArgumentExpectedType(calleeType, e, i, argTypes, arg)
+		if _, open := expected.(TypeParameterType); open {
+			// The callee's own parameter, or the caller's of the same name;
+			// the instantiated signature decides below.
+			expected = nil
+		}
 		if expected == nil && overloadedFunctionArgument(env, arg) {
 			if want, ok := c.argumentExpectedType(calleeType, e, i, argTypes).(FunctionType); ok {
 				expected = want
@@ -502,6 +504,8 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		}
 		if expected != nil {
 			argDiags, argType = c.checkExpressionWithExpectedType(env, arg, expected)
+		} else if want := argumentParameter(calleeType, i); e.PlaceholderCallableArgument(i) && c.literalBoundsPlaceholders(arg, want) {
+			argDiags, argType = c.checkExpressionWithExpectedType(env, arg, want)
 		} else if e.PlaceholderCallableArgument(i) {
 			argDiags, argType = c.checkPlaceholderArgument(env, arg, c.argumentExpectedType(calleeType, e, i, argTypes))
 		} else {
@@ -578,6 +582,8 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			}
 			if adopted, ok := c.adoptNumericLiteralContext(argument, argTypesForCheck[i], expectedParams[i]); ok {
 				argTypesForCheck[i] = adopted
+			} else if param, ok := normalizeSpecialType(expectedParams[i]).(TypeParameterType); ok && !ownParams[param.ParameterName] {
+				diags = append(diags, c.unboundedLiteralDiagnostics(argument, param)...)
 			}
 		}
 		optionalLast := false

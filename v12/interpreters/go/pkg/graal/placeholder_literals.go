@@ -2,9 +2,9 @@ package graal
 
 import "able/interpreter-go/pkg/ast"
 
-// Array, struct and interpolated-string literals do not expect a function,
-// so a placeholder inside one makes the enclosing expression the lambda
-// (`[@, 1]` is `{ x => [x, 1] }`, spec 7.6.3), as in the Go runtimes.
+// A placeholder in an array, struct or interpolated-string literal makes the
+// enclosing expression the lambda (`[@, 1]` is `{ x => [x, 1] }`, spec 7.6.3),
+// unless the element or field itself expects a function (literalPartContexts).
 func placeholderLiteralParts(expr ast.Expression) ([]ast.Expression, bool) {
 	switch n := expr.(type) {
 	case *ast.ArrayLiteral:
@@ -21,6 +21,67 @@ func placeholderLiteralParts(expr ast.Expression) ([]ast.Expression, bool) {
 		return append(parts, n.FunctionalUpdateSources...), true
 	}
 	return nil, false
+}
+
+// literalPartContexts is the type each of placeholderLiteralParts expects: an
+// array's element type from its context, a struct field's declared type.
+func (g *gen) literalPartContexts(expr ast.Expression, context valType) []valType {
+	switch n := expr.(type) {
+	case *ast.ArrayLiteral:
+		for (context.kind == kindOption || context.kind == kindResult) && context.elem != nil {
+			context = *context.elem
+		}
+		if context.kind != kindArray || context.elem == nil {
+			return nil
+		}
+		contexts := make([]valType, len(n.Elements))
+		for i := range contexts {
+			contexts[i] = *context.elem
+		}
+		return contexts
+	case *ast.StructLiteral:
+		if n.StructType == nil {
+			return nil
+		}
+		var contexts []valType
+		template, layout := structTemplates[n.StructType.Name], g.namedStruct(n.StructType.Name)
+		if template != nil && context.kind == kindStruct {
+			if applied := g.layoutByClass(context.class); applied != nil && applied.name == template.name {
+				template, layout = nil, applied
+			}
+		}
+		for i, field := range n.Fields {
+			var want valType
+			switch {
+			case field == nil:
+				continue
+			case template != nil:
+				want = templateFieldContext(template, field.Name, i)
+			case layout != nil:
+				for at, declared := range layout.fields {
+					if field.Name != nil && declared.name == field.Name.Name || field.Name == nil && at == i {
+						want = declared.typ
+					}
+				}
+			}
+			contexts = append(contexts, want)
+		}
+		return contexts
+	}
+	return nil
+}
+
+// templateFieldContext knows only whether a generic struct's field is a function.
+func templateFieldContext(template *structTemplate, name *ast.Identifier, index int) valType {
+	for at, field := range template.fields {
+		if name != nil && field.name != name.Name || name == nil && at != index {
+			continue
+		}
+		if _, function := field.typ.(*ast.FunctionTypeExpression); function {
+			return valType{kind: kindFunc}
+		}
+	}
+	return valType{}
 }
 
 func rewritePlaceholderLiteral(expr ast.Expression, prefix string) (ast.Expression, bool) {

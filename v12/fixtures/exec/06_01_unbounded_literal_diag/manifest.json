@@ -1,0 +1,19 @@
+{
+  "description": "a numeric literal where an unbounded type parameter is expected, or next to one, is a compile-time error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_01_unbounded_literal_diag/main.able:4:22 typechecker: a numeric literal is not a T; bound T by Numeric to write one",
+      "typechecker: v12/fixtures/exec/06_01_unbounded_literal_diag/main.able:5:30 typechecker: a numeric literal is not a T; bound T by Numeric to write one",
+      "typechecker: v12/fixtures/exec/06_01_unbounded_literal_diag/main.able:8:29 typechecker: a numeric literal is not a T; bound T by Numeric to write one",
+      "typechecker: v12/fixtures/exec/06_01_unbounded_literal_diag/main.able:9:52 typechecker: a numeric literal is not a T; bound T by Numeric to write one",
+      "typechecker: v12/fixtures/exec/06_01_unbounded_literal_diag/main.able:10:23 typechecker: a numeric literal is not a T; bound T by Numeric to write one",
+      "typechecker: v12/fixtures/exec/06_01_unbounded_literal_diag/main.able:11:29 typechecker: a numeric literal is not a T; bound T by Numeric to write one",
+      "typechecker: v12/fixtures/exec/06_01_unbounded_literal_diag/main.able:15:6 typechecker: a numeric literal is not a T; bound T by Numeric to write one",
+      "typechecker: v12/fixtures/exec/06_01_unbounded_literal_diag/main.able:17:60 typechecker: a numeric literal is not a T; bound T by Numeric to write one",
+      "typechecker: v12/fixtures/exec/06_01_unbounded_literal_diag/main.able:18:34 typechecker: a numeric literal is not a T; bound T by Numeric to write one",
+      "typechecker: v12/fixtures/exec/06_01_unbounded_literal_diag/main.able:20:43 typechecker: a numeric literal is not a T; bound T by Numeric to write one",
+      "typechecker: v12/fixtures/exec/06_01_unbounded_literal_diag/main.able:24:52 typechecker: a numeric literal is not a T; bound T by Numeric to write one",
+      "typechecker: v12/fixtures/exec/06_01_unbounded_literal_diag/main.able:25:47 typechecker: a numeric literal is not a T; bound T by Numeric to write one"
+    ]
+  }
+}

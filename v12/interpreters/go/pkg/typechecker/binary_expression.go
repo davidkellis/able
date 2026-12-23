@@ -133,6 +133,9 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 	leftType, rightType = evaluatedOperands(expr.Operator, leftType, rightType)
 	leftType, rightType, adoptDiags := c.adoptBinaryOperands(expr, leftType, rightType)
 	diags = append(diags, adoptDiags...)
+	if literalDiags := c.unboundedLiteralOperand(expr, leftType, rightType); len(literalDiags) != 0 {
+		return append(diags, literalDiags...), UnknownType{}
+	}
 	rightType, adoptDiags = c.adoptOperatorImplOperand(expr, leftType, rightType)
 	diags = append(diags, adoptDiags...)
 	if nullableDiags := nullableBinaryOperandDiagnostics(expr, leftType, rightType); len(nullableDiags) > 0 {

@@ -332,18 +332,25 @@ func (g *gen) ownsPlaceholder(expr ast.Expression) bool {
 	if _, pipe := pipeExpression(expr); pipe {
 		return false
 	}
+	var context valType
+	if g.hinted {
+		context = g.hint
+	}
 	// The smallest call enclosing `@` is the lambda (spec 7.6.3): a nested
 	// call keeps its own boundary, so `show(f(@))` passes `{ x => f(x) }`.
-	if g.hinted && g.hint.kind == kindFunc && g.visiblePlaceholder(expr, true) {
+	if g.hinted && g.hint.kind == kindFunc && g.visiblePlaceholder(expr, true, context) {
 		return true
 	}
 	if g.operatorExpectsCallable(expr) || g.indexExpectsCallable(expr) {
 		return false
 	}
-	return g.visiblePlaceholder(expr, true)
+	return g.visiblePlaceholder(expr, true, context)
 }
 
-func (g *gen) visiblePlaceholder(expr ast.Expression, root bool) bool {
+// visiblePlaceholder reports a placeholder that belongs to expr's enclosing
+// lambda. context is the type expr's position expects, if known: elements and
+// fields that expect a function bound their own lambdas.
+func (g *gen) visiblePlaceholder(expr ast.Expression, root bool, context valType) bool {
 	if expr == nil {
 		return false
 	}
@@ -356,7 +363,7 @@ func (g *gen) visiblePlaceholder(expr ast.Expression, root bool) bool {
 		if !root || placeholderCalleeOnly(n) {
 			return false
 		}
-		if g.visiblePlaceholder(n.Callee, false) {
+		if g.visiblePlaceholder(n.Callee, false, valType{}) {
 			return true
 		}
 		params := g.placeholderArgumentContexts(n)
@@ -364,7 +371,11 @@ func (g *gen) visiblePlaceholder(expr ast.Expression, root bool) bool {
 			if i < len(params) && params[i].kind == kindFunc {
 				continue
 			}
-			if g.visiblePlaceholder(arg, false) {
+			var want valType
+			if i < len(params) {
+				want = params[i]
+			}
+			if g.visiblePlaceholder(arg, false, want) {
 				return true
 			}
 		}
@@ -373,22 +384,27 @@ func (g *gen) visiblePlaceholder(expr ast.Expression, root bool) bool {
 		if isPipe(n.Operator) || g.operatorExpectsCallable(n) {
 			return false
 		}
-		return g.visiblePlaceholder(n.Left, false) || g.visiblePlaceholder(n.Right, false)
+		return g.visiblePlaceholder(n.Left, false, valType{}) || g.visiblePlaceholder(n.Right, false, valType{})
 	case *ast.UnaryExpression:
-		return g.visiblePlaceholder(n.Operand, false)
+		return g.visiblePlaceholder(n.Operand, false, valType{})
 	case *ast.MemberAccessExpression:
-		return g.visiblePlaceholder(n.Object, false)
+		return g.visiblePlaceholder(n.Object, false, valType{})
 	case *ast.IndexExpression:
 		if g.indexExpectsCallable(n) {
 			return false
 		}
-		return g.visiblePlaceholder(n.Object, false) || g.visiblePlaceholder(n.Index, false)
+		return g.visiblePlaceholder(n.Object, false, valType{}) || g.visiblePlaceholder(n.Index, false, valType{})
 	case *ast.TypeCastExpression:
-		return g.visiblePlaceholder(n.Expression, false)
+		return g.visiblePlaceholder(n.Expression, false, valType{})
 	case *ast.ArrayLiteral, *ast.StructLiteral, *ast.StringInterpolation:
 		parts, _ := placeholderLiteralParts(n)
-		for _, part := range parts {
-			if g.visiblePlaceholder(part, false) {
+		contexts := g.literalPartContexts(n, context)
+		for i, part := range parts {
+			var want valType
+			if i < len(contexts) {
+				want = contexts[i]
+			}
+			if want.kind != kindFunc && g.visiblePlaceholder(part, false, want) {
 				return true
 			}
 		}
@@ -396,7 +412,7 @@ func (g *gen) visiblePlaceholder(expr ast.Expression, root bool) bool {
 	case *ast.BlockExpression:
 		for _, stmt := range n.Body {
 			nested, ok := stmt.(ast.Expression)
-			if ok && g.visiblePlaceholder(nested, false) {
+			if ok && g.visiblePlaceholder(nested, false, valType{}) {
 				return true
 			}
 		}
