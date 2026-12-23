@@ -386,7 +386,7 @@ func registerBuiltins(env *Environment) {
 		TypeParams: []GenericParamSpec{{Name: "T"}},
 		nativeMembers: map[string]FunctionType{
 			"status": {Return: UnionType{UnionName: "FutureStatus", Variants: []Type{pendingType, resolvedType, cancelledType, failedType}}},
-			"value":  {Return: makeValueUnion(TypeParameterType{ParameterName: "T"})},
+			"value":  {Return: futureOutcome(TypeParameterType{ParameterName: "T"})},
 			"cancel": {Return: StructType{StructName: "void"}},
 		},
 	})
