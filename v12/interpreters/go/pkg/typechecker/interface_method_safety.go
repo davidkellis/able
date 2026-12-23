@@ -161,7 +161,11 @@ func (c *Checker) interfaceMemberFunctionForAccess(
 			return FunctionType{}, []Diagnostic{{Code: DiagnosticCodeStaticOnlyInterfaceMethod,
 				Message: "typechecker: interface statics require a concrete type or named implementation", Node: expr}}, true
 		}
-		return c.qualifiedInterfaceFunction(iface, args, raw), nil, true
+		variables, open := c.openAliasQualifier(env, expr.Object)
+		if open != nil {
+			args = open
+		}
+		return c.qualifiedInterfaceFunction(iface, args, raw, variables...), nil, true
 	} else {
 		if safe, reason := interfaceMethodDynamicSafety(raw); !safe {
 			return FunctionType{}, []Diagnostic{{

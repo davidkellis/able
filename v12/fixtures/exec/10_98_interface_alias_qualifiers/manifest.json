@@ -1,0 +1,29 @@
+{
+  "description": "Aliases that fix some interface arguments qualify interface method calls",
+  "expect": {
+    "stdout": [
+      "[i1, i1]",
+      "i2",
+      "7",
+      "btrue",
+      "ai2",
+      "ab1",
+      "same",
+      "i5",
+      "i4",
+      "i9",
+      "i6",
+      "[i1, i1]",
+      "i2",
+      "7",
+      "btrue",
+      "ai2",
+      "ab1",
+      "same",
+      "i5",
+      "i4",
+      "i9",
+      "i6"
+    ]
+  }
+}

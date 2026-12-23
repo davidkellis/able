@@ -72,6 +72,7 @@ type ifaceLayout struct {
 	baseExprs           []ast.TypeExpression
 	where               []*ast.WhereClauseConstraint
 	args                []valType
+	openArguments       []*openArgument // set on a qualifier's copy: see openInterfaceNamed
 	idPrefix            string
 	selfPattern         ast.TypeExpression
 	selfName            string

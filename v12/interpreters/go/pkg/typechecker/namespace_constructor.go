@@ -72,5 +72,6 @@ func namespaceParameterLabel(name string) string {
 	if name == "$Self" || name == namespaceConstructorParameter {
 		return "Self"
 	}
-	return strings.TrimPrefix(name, namespaceInterfaceParameterPrefix)
+	name = strings.TrimPrefix(name, namespaceInterfaceParameterPrefix)
+	return name[strings.LastIndexByte(name, ' ')+1:] // an alias's parameter is "Alias Param"
 }

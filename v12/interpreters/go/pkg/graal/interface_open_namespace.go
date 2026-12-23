@@ -15,6 +15,9 @@ func (g *gen) openInterfaceApplication(value valType, want *ifaceLayout, member 
 	applications := map[string]*ifaceLayout{}
 	var candidates []*ifaceLayout
 	add := func(iface *ifaceLayout) {
+		if !matchOpenArguments(want.openArguments, iface) {
+			return
+		}
 		if iface == nil || iface.className == "" || want.declaration == "" ||
 			iface.declaration != want.declaration || iface.name != want.name || iface.idPrefix != want.idPrefix {
 			return
@@ -87,38 +90,4 @@ func (g *gen) openInterfaceApplication(value valType, want *ifaceLayout, member 
 		return nil, fmt.Errorf("missing implementation of %s for qualified receiver", want.name)
 	}
 	return candidates[0], nil
-}
-
-// openInterfaceNamed finds an interface used without arguments. An alias that
-// passes its own parameters on in order (`type Add Rhs Output = KernelAdd Rhs
-// Output`) names the same open interface.
-func openInterfaceNamed(name string, ifaces map[string]*ifaceLayout, structs map[string]*structLayout) *ifaceLayout {
-	for range 16 {
-		if iface := ifaceNamed(name, ifaces, structs); iface != nil {
-			return iface
-		}
-		alias := aliasTemplates[name]
-		if alias == nil {
-			return nil
-		}
-		target, ok := alias.target.(*ast.GenericTypeExpression)
-		if !ok || len(target.Arguments) != len(alias.params) {
-			return nil
-		}
-		for i, argument := range target.Arguments {
-			if parameter, ok := typeNameOf(argument); !ok || parameter != alias.params[i] {
-				return nil
-			}
-		}
-		if name, ok = typeNameOf(target.Base); !ok {
-			return nil
-		}
-		if alias.home != nil {
-			previous := currentTypes()
-			defer previous.activate()
-			alias.home.types.activate()
-			ifaces, structs = alias.home.ifaces, alias.home.structs
-		}
-	}
-	return nil
 }

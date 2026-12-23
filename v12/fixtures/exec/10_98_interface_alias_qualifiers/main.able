@@ -1,0 +1,92 @@
+package main
+
+## An alias of an interface qualifies a call like the expression it stands for
+## (spec 4.7.2, 9.4): arguments it fixes must agree with the implementation,
+## the ones it leaves open are inferred.
+
+interface Conv A B for T {
+  fn conv(self: Self, a: A) -> B
+  fn twice(self: Self, a: A) -> Array B { [self.conv(a), self.conv(a)] }
+}
+type FromInt B = Conv i32 B
+type IntConv = Conv i32
+type ToText = Conv _ String
+type FromArray A B = Conv (Array A) B
+type FromBools = FromArray bool
+type Same A = Conv A A
+type Exact = Conv i32 String
+
+struct P {}
+impl Conv i32 String for P { fn conv(self: Self, a: i32) -> String { `i${a}` } }
+impl Conv bool String for P { fn conv(self: Self, a: bool) -> String { `b${a}` } }
+impl Conv (Array i32) String for P { fn conv(self: Self, a: Array i32) -> String { `ai${a.len()}` } }
+impl Conv (Array bool) String for P { fn conv(self: Self, a: Array bool) -> String { `ab${a.len()}` } }
+impl Conv i32 i64 for i32 { fn conv(self: Self, a: i32) -> i64 { 7_i64 } }
+impl Conv String String for P { fn conv(self: Self, a: String) -> String { a } }
+
+fn bounded<X: Conv i32 String>(x: X) -> String { IntConv.conv(x, 4) }
+
+fn compiled() {
+  p := P {}
+  print(FromInt.twice(p, 1))
+  print(IntConv.conv(p, 2))
+  print(IntConv.conv(3, 1))
+  print(ToText.conv(p, true))
+  print(FromArray.conv(p, [1, 2]))
+  print(FromBools.conv(p, [true]))
+  print(Same.conv(p, "same"))
+  print(Exact.conv(p, 5))
+  print(bounded(p))
+  v: Conv i32 String := p
+  print(FromInt.conv(v, 9))
+  f: (P, i32) -> String := IntConv.conv
+  print(f(p, 6))
+}
+
+fn main() {
+  compiled()
+  ## The same program as runtime-defined code.
+  p := dyn.def_package("rules.rt") or { e => raise e }
+  p.def("
+interface Conv A B for T {
+  fn conv(self: Self, a: A) -> B
+  fn twice(self: Self, a: A) -> Array B { [self.conv(a), self.conv(a)] }
+}
+type FromInt B = Conv i32 B
+type IntConv = Conv i32
+type ToText = Conv _ String
+type FromArray A B = Conv (Array A) B
+type FromBools = FromArray bool
+type Same A = Conv A A
+type Exact = Conv i32 String
+
+struct P {}
+impl Conv i32 String for P { fn conv(self: Self, a: i32) -> String { `i${a}` } }
+impl Conv bool String for P { fn conv(self: Self, a: bool) -> String { `b${a}` } }
+impl Conv (Array i32) String for P { fn conv(self: Self, a: Array i32) -> String { `ai${a.len()}` } }
+impl Conv (Array bool) String for P { fn conv(self: Self, a: Array bool) -> String { `ab${a.len()}` } }
+impl Conv i32 i64 for i32 { fn conv(self: Self, a: i32) -> i64 { 7_i64 } }
+impl Conv String String for P { fn conv(self: Self, a: String) -> String { a } }
+
+fn bounded<X: Conv i32 String>(x: X) -> String { IntConv.conv(x, 4) }
+
+fn run() {
+  p := P {}
+  print(FromInt.twice(p, 1))
+  print(IntConv.conv(p, 2))
+  print(IntConv.conv(3, 1))
+  print(ToText.conv(p, true))
+  print(FromArray.conv(p, [1, 2]))
+  print(FromBools.conv(p, [true]))
+  print(Same.conv(p, \"same\"))
+  print(Exact.conv(p, 5))
+  print(bounded(p))
+  v: Conv i32 String := p
+  print(FromInt.conv(v, 9))
+  f: (P, i32) -> String := IntConv.conv
+  print(f(p, 6))
+}
+") or { e => raise e }
+  dynimport rules.rt.{run}
+  run()
+}
