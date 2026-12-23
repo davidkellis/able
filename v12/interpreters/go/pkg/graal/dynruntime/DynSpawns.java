@@ -10,7 +10,11 @@ import java.util.concurrent.Callable;
 public final class DynSpawns {
     private DynSpawns() {}
     public record Target(String name, MethodHandle body, String declaration, Class<?> owner,
-            DynGenerics.Template template) {}
+            DynGenerics.Template template, Dyn.Symbol variable) {
+        Target(String name, MethodHandle body, String declaration, Class<?> owner, DynGenerics.Template template) {
+            this(name, body, declaration, owner, template, null);
+        }
+    }
     private record Shape(String identity, Class<?> owner) {}
     private static final MethodHandle LINK, SAME, MATCH;
     static {
@@ -70,8 +74,11 @@ public final class DynSpawns {
         return value.identity.equals(identity) && DynSemanticTypes.owner(value) == owner;
     }
 
-    private static Callable<?> link(Site site, Target selected, FieldValue[] arguments) throws Throwable {
+    private static Callable<?> link(Site site, Target captured, FieldValue[] arguments) throws Throwable {
         try {
+            // A variable's value is called through a function of this arity.
+            boolean variable = captured.variable() != null;
+            Target selected = variable ? captured.variable().caller(site.arity, site.caller) : captured;
             var shapes = new ArrayList<Shape>();
             MethodHandle body = selected.body();
             String declaration = selected.declaration();
@@ -89,14 +96,16 @@ public final class DynSpawns {
                     shapes.add(new Shape(value.identity, typeOwner)); owners.add(typeOwner);
                     context.append(index).append('\t').append(DynSemanticTypes.describe(value)).append('\n');
                 }
-                DynGenerics.Target compiled = selected.template().specialize(DynGenerics.forSymbol(site.request.body(), selected.template().name),
+                DynGenerics.Target compiled = selected.template().specialize(variable
+                        ? DynGenerics.renamed(site.request.body(), selected.template().name)
+                        : DynGenerics.forSymbol(site.request.body(), selected.template().name),
                     shapes.isEmpty() ? "" : context.toString(), site.caller, owners);
                 body = compiled.method(); declaration = compiled.declaration(); owner = compiled.owner();
                 name = compiled.entry();
             }
             MethodHandle factory = body == null ? null : DynArguments.prepare(body.type(), declaration, owner, name, site.arity);
             if (factory == null) throw new KernelFailure("CallError", "dynimport " + selected.name() + " has no applicable spawn signature");
-            site.publish(selected, shapes, factory);
+            site.publish(captured, shapes, factory);
             return (Callable<?>)factory.asSpreader(FieldValue[].class, site.arity).invokeExact(arguments);
         } catch (IllegalStateException failure) {
             throw new KernelFailure("CallError", failure.getMessage());

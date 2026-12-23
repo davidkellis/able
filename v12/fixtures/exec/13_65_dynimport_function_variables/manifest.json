@@ -1,0 +1,26 @@
+{
+  "description": "Calling dynimported package variables that hold functions",
+  "expect": {
+    "stdout": [
+      "4",
+      "5",
+      "6",
+      "hi",
+      "15",
+      "9",
+      "9",
+      "1",
+      "101",
+      "equal",
+      "105",
+      "101",
+      "102",
+      "110",
+      "error",
+      "error",
+      "error",
+      "3000"
+    ],
+    "exit": 0
+  }
+}

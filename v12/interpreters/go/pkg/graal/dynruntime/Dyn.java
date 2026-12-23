@@ -280,6 +280,8 @@ public final class Dyn {
 
 	/** Prefix of the compiler's function that reads a package variable. */
 	private static final String READER = "__able_read_";
+	/** Prefix of the function that calls the value a package variable holds. */
+	private static final String CALLER = "__able_call_";
 	private static final String CONSTRUCTOR = "$new$", CONSTRUCTOR_SOURCE = "__able_new_";
 
 	static final class Symbol {
@@ -414,6 +416,9 @@ public final class Dyn {
 				var selected = new DynSpawns.Target(name, target, ambiguousShape, targetOwner, target == null ? template : null);
 				return MethodHandles.constant(DynSpawns.Target.class, selected).asType(type);
 			}
+			if (site.mode().equals("capture") && target == null && reader != null)
+				return MethodHandles.constant(DynSpawns.Target.class,
+					new DynSpawns.Target(name, null, null, null, null, this)).asType(type);
 			if (target == null) {
 				MethodHandle fetch = MethodHandles.insertArguments(resolver.bindTo(this), 0, site);
 				return MethodHandles.foldArguments(MethodHandles.exactInvoker(type), fetch);
@@ -486,9 +491,44 @@ public final class Dyn {
 			}
 		}
 
+		// `f(x)` where f is a variable calls a function that the package defines
+		// for that arity, `fn (a0) { f(a0) }`, so the call converts as any other.
+		private Symbol variableCaller(int arity, Class<?> caller) {
+			int dot = name.lastIndexOf('.');
+			String owner = name.substring(0, dot), entry = CALLER + arity + "_" + name.substring(dot + 1);
+			Symbol forward = symbols.computeIfAbsent(owner + "." + entry, Symbol::new);
+			boolean defined;
+			synchronized (forward) { defined = forward.target != null || forward.template != null; }
+			if (!defined) {
+				String params = java.util.stream.IntStream.range(0, arity).mapToObj(i -> "a" + i)
+					.collect(java.util.stream.Collectors.joining(", "));
+				compileDefinition(new DynPackage(owner), "fn " + entry + "(" + params + ") { "
+					+ name.substring(dot + 1) + "(" + params + ") }", caller, false);
+			}
+			return forward;
+		}
+
+		DynSpawns.Target caller(int arity, Class<?> caller) {
+			Symbol forward = variableCaller(arity, caller);
+			synchronized (forward) {
+				return new DynSpawns.Target(name, forward.target, forward.ambiguousShape, forward.targetOwner,
+					forward.target == null ? forward.template : null);
+			}
+		}
+
+		private MethodHandle callVariable(Site site) {
+			Symbol forward = variableCaller(site.type().parameterCount(), site.caller());
+			var request = site.request() == null ? null
+				: new DynGenerics.Request(DynGenerics.renamed(site.request().body(), forward.name.substring(forward.name.lastIndexOf('.') + 1)), site.request().open());
+			return forward.link(site.type(), site.mode(), site.caller(), request).dynamicInvoker();
+		}
+
 		private MethodHandle resolve(Site site) {
 			for (;;) {
 				DynGenerics.Template current;
+				boolean variable;
+				synchronized (this) { variable = reader != null && target == null && template == null; }
+				if (variable) return site.mode().equals("capture") ? targetFor(site) : callVariable(site);
 				synchronized (this) {
 					if (site.mode().equals("capture") && template != null) return targetFor(site);
 					if (target != null) return targetFor(site);

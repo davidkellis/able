@@ -75,7 +75,7 @@ public final class PolyCalls {
         if (request == null) throw new KernelFailure("CallError","generic closure needs a call context");
         Source source = sources.get(value.value.getClass());
         MethodHandles.Lookup owner = ((PolyClosure)value.value).$owner();
-        String body = name(request.body());
+        String body = DynGenerics.renamed(request.body(),"$polymorphic_value");
         body = "{\"version\":5,"+body.substring("{\"version\":1,".length());
         body = DynReferences.prepend(body,"args",source.argument);
         body = DynReferences.prepend(body,"literals","\"\"");
@@ -102,20 +102,5 @@ public final class PolyCalls {
         };
         return DynGenericProfiles.target(checked,context,type,caller,
             compiled -> spawn ? ScopedCalls.prepare(compiled,type) : ScopedCalls.adapt(compiled,type,caller), publish);
-    }
-
-    private static String name(String body) {
-        String prefix = "{\"version\":1,";
-        if (!body.startsWith(prefix)) throw new KernelFailure("CallError","invalid generic closure call context");
-        if (body.startsWith(prefix+"\"name\":")) {
-            int start = prefix.length()+7, end = start+1;
-            while (end < body.length() && body.charAt(end)!='\"') {
-                if (body.charAt(end)=='\\') end++;
-                end++;
-            }
-            if (end >= body.length()) throw new KernelFailure("CallError","invalid generic closure symbol");
-            return body.substring(0,start)+"\"$polymorphic_value\""+body.substring(end+1);
-        }
-        return DynGenerics.forSymbol(body,"$polymorphic_value");
     }
 }
