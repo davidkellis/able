@@ -71,6 +71,13 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
   allows integers only. Now: integers only.
 - 13.3 does not define `targets:`, `path:`, `git:` and `tag:` in `package.yml`.
 - 17.2 does not say how test filters match, nor the exit code of an empty selection.
+- 5.2.6 writes `point: { x: first_x, y: _ }`; 5.2.3 allows a nested pattern only
+  after a name or a type. Now: a syntax error.
+- `e as Cat` where a raised struct has a `Cat` field named `value` (6.3.5 E2).
+  Now: accepted, then fails when it runs.
+- `1__0`: 6.1.1 allows it, 6.9 ("between digits") does not. Now: rejected.
+- Does an operator widen its right operand to the implementation's type
+  (`money * n` with `Mul i64` and an `i32`)? Now: no.
 - A discarded `!T` in statement position: accepted silently today. Should the
   checker warn, with `or {}` as the way to say it is meant? A trial lint over the
   stdlib found one real defect (zip extraction ignored a failed close).
