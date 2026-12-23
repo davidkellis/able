@@ -133,7 +133,7 @@ func (c *Checker) bindPattern(env *Environment, target ast.AssignmentTarget, val
 			finalType = expected
 		}
 		if expected != nil && !isUnknownType(expected) && valueType != nil && !isUnknownType(valueType) {
-			if msg, ok := literalMismatchMessage(valueType, expected); ok {
+			if msg, ok := literalMismatchMessage(valueType, expected); ok && !isUnionLike(valueType) {
 				diags = append(diags, Diagnostic{
 					Message: fmt.Sprintf("typechecker: %s", msg),
 					Node:    pat,
@@ -368,6 +368,9 @@ func (c *Checker) bindStructPatternFields(env *Environment, pat *ast.StructPatte
 		// `case OverflowError { operation }` against an Error narrows to the struct.
 		structInfo = st
 		hasInfo = true
+	} else if c.mayHoldAnyStruct(valueType) {
+		// An interface value or type parameter may hold any struct with the
+		// fields, so nothing is known about their types.
 	} else if nullable, ok := valueType.(NullableType); ok {
 		inner := nullable.Inner
 		if isUnionLike(inner) {
