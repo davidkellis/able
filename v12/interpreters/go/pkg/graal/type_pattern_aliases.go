@@ -2,6 +2,7 @@ package graal
 
 import (
 	"fmt"
+	"strings"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -21,7 +22,7 @@ func bindAliasPattern(expr ast.TypeExpression, got valType, bound map[string]val
 				structs, ifaces = home.structs, home.ifaces
 			}
 			if aliasResolving[name] {
-				return true, fmt.Errorf("type alias %s refers to itself", name)
+				return true, aliasCycleError(name)
 			}
 			aliasResolving[name] = true
 			defer delete(aliasResolving, name)
@@ -45,7 +46,7 @@ func bindAliasPattern(expr ast.TypeExpression, got valType, bound map[string]val
 	}
 	key := fmt.Sprintf("alias:%p", template)
 	if aliasResolving[key] {
-		return true, fmt.Errorf("type alias %s refers to itself", name)
+		return true, aliasCycleError(name)
 	}
 	aliasResolving[key] = true
 	defer delete(aliasResolving, key)
@@ -96,4 +97,9 @@ func bindExactTypePattern(expr ast.TypeExpression, got valType, bound map[string
 		return fmt.Errorf("type pattern does not match %s", got.descriptor())
 	}
 	return nil
+}
+
+func aliasCycleError(name string) error {
+	name = name[strings.LastIndex(name, ":")+1:] // without its module
+	return fmt.Errorf("type alias expansion does not terminate: %s refers to itself (spec 4.7.5)", name)
 }

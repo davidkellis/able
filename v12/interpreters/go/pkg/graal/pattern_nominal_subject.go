@@ -72,22 +72,7 @@ func (g *gen) unnamedPatternLayout(pattern *ast.StructPattern, subject valType) 
 			continue
 		}
 		layout := g.layoutByClass(variant.class)
-		if layout == nil || pattern.IsPositional != layout.positional {
-			continue
-		}
-		matches := true
-		if pattern.IsPositional {
-			matches = len(pattern.Fields) == len(layout.fields)
-		} else {
-			for _, field := range pattern.Fields {
-				present := false
-				for _, decl := range layout.fields {
-					present = present || field != nil && field.FieldName != nil && field.FieldName.Name == decl.name
-				}
-				matches = matches && present
-			}
-		}
-		if !matches {
+		if layout == nil || !structPatternShapeFits(pattern, layout) {
 			continue
 		}
 		if found != nil && found.className != layout.className {

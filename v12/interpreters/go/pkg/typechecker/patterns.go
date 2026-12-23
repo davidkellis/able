@@ -291,7 +291,10 @@ func (c *Checker) resolveTypeReferenceWithOptions(expr ast.TypeExpression, skipA
 func (c *Checker) bindStructPattern(env *Environment, pat *ast.StructPattern, valueType Type, allowDefine bool, intent *patternIntent) []Diagnostic {
 	var annotationDiags []Diagnostic
 	for _, field := range pat.Fields {
-		if field != nil && field.TypeAnnotation != nil {
+		if field == nil || field.TypeAnnotation == nil {
+			continue
+		}
+		if _, typed := field.Pattern.(*ast.TypedPattern); !typed { // else the typed pattern reports it
 			annotationDiags = append(annotationDiags, c.unknownTypeNameDiagnostics(env, field.TypeAnnotation)...)
 		}
 	}
@@ -302,6 +305,7 @@ func (c *Checker) bindStructPatternFields(env *Environment, pat *ast.StructPatte
 	var diags []Diagnostic
 	var structInfo StructType
 	hasInfo := false
+	valueType = c.structPatternView(valueType)
 
 	if isUnknownType(valueType) {
 		if allowDefine && intent != nil {
@@ -403,6 +407,11 @@ func (c *Checker) bindStructPatternFields(env *Environment, pat *ast.StructPatte
 		}
 	}
 
+	_, direct := patternCoverageStruct(valueType)
+	if hasInfo && (direct || pat.StructType != nil && pat.StructType.Name != "") {
+		diags = append(diags, structPatternShape(pat, structInfo)...)
+	}
+
 	bindField := func(expected Type, field *ast.StructPatternField) {
 		if field == nil {
 			return
@@ -466,6 +475,7 @@ func (c *Checker) bindStructPatternFields(env *Environment, pat *ast.StructPatte
 
 func (c *Checker) structFromUnionVariant(valueType Type, pat *ast.StructPattern) (StructType, bool) {
 	matchStruct := func(candidate Type) (StructType, bool) {
+		candidate = c.structPatternView(candidate)
 		switch v := candidate.(type) {
 		case StructType:
 			if pat.StructType == nil || pat.StructType.Name == "" || v.StructName == pat.StructType.Name {

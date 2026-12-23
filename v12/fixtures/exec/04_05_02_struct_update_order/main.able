@@ -1,0 +1,25 @@
+package exec_04_05_02_struct_update_order
+
+## Spec 4.5.2 rules 3 and 4: entries run left to right, a spread is copied before
+## later entries run, and later entries overwrite earlier ones.
+
+struct A { x: i32, y: i32, z: ?String }
+struct G T { v: T, w: i32 }
+fn bump(a: A) -> i32 { a.x = 100; a.x }
+fn bad() -> !i32 { raise "no" }
+fn main() -> !void {
+  p := A { x: 1, y: 2, z: "p" }
+  q := A { ...p, y: bump(p) }
+  print(q.x); print(q.y); print(p.x)
+  y := 50
+  r := A { y, ...A { ...q, z: nil }, x: 3 }
+  print(r.x); print(r.y); print(r.z == nil)
+  g := G { v: "a", w: 1 }
+  h := G { ...g, v: "b", ...g, w: 9 }
+  print(h.v); print(h.w)
+  n := A { ...p, x: A { ...q, x: A { ...p, x: 5 }.x + 1 }.x + 1 }
+  print(n.x); print(n.y)
+  k := do { A { ...p, y: bad()! } } rescue { case _ => p }
+  print(k.y); void
+}
+

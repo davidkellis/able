@@ -1,0 +1,26 @@
+package exec_05_02_generic_struct_pattern_subjects
+
+## The subject's type arguments instantiate the fields a struct pattern binds.
+
+struct N T { v: T, next: ?N T }
+struct P1 T { T, i32 }
+union Tree T = N T | P1 T
+struct Bad { m: String }
+impl Error for Bad { fn message(self: Self) -> String { self.m } fn cause(self: Self) -> ?Error { nil } }
+methods N T { fn head(self: Self) -> T { self match { case N { v } => v } } }
+
+fn first(l: N i32) -> i32 { l match { case N { v } => v + 1 } }
+fn len<T>(l: ?N T) -> i32 { l match { case nil => 0, case N { next } => 1 + len(next) } }
+fn declared(l: N String) -> String { { v, next } := l; if next == nil { v } else { `${v}+` } }
+fn pos(p: P1 String) -> String { P1 { s, n } := p; `${s}${n}` }
+fn tree(t: Tree i64) -> i64 { t match { case N { v } => v, case P1 { v, _ } => v * 2 } }
+fn result(r: !N i32) -> String { r match { case N { v } => `v${v}`, case Bad { m } => m, case _: Error => "other" } }
+
+fn main() {
+  l: N i32 := N { v: 1, next: N { v: 2, next: nil } }
+  print(first(l)); print(len(l)); print(l.head())
+  print(declared(N { v: "a", next: nil }))
+  print(pos(P1 { "p", 3 }))
+  print(tree(P1 { 4_i64, 0 })); print(tree(N { v: 5_i64, next: nil }))
+  print(result(l)); print(result(Bad { m: "bad" }))
+}

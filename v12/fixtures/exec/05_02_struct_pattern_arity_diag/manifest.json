@@ -1,0 +1,8 @@
+{
+  "description": "a positional pattern with the wrong number of fields is a compile-time error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_02_struct_pattern_arity_diag/main.able:8:3 typechecker: struct field count mismatch in destructuring: 'IP' has 2 positional field(s), the pattern has 1 (spec 5.2.4)"
+    ]
+  }
+}

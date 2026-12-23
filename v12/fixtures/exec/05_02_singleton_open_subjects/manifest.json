@@ -1,0 +1,24 @@
+{
+  "description": "`case Singleton` matches a value held as an interface, Error or type parameter",
+  "expect": {
+    "stdout": [
+      "nil",
+      "on",
+      "off",
+      "on/nf",
+      "den",
+      "uden",
+      "z",
+      "nf",
+      "den",
+      "n",
+      "on",
+      "no",
+      "no",
+      "nf",
+      "den",
+      "ok"
+    ],
+    "exit": 0
+  }
+}

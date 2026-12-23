@@ -3,6 +3,7 @@ package parser
 import (
 	"fmt"
 	"strings"
+	"unicode"
 
 	sitter "github.com/tree-sitter/go-tree-sitter"
 
@@ -176,6 +177,11 @@ func (ctx *parseContext) parseStructPattern(node *sitter.Node) (ast.Pattern, err
 		if err != nil {
 			return nil, err
 		}
+		if field := ctx.nestedFieldPattern(pattern, structType); field != nil {
+			annotateSpan(field, elem)
+			fields = append(fields, field)
+			continue
+		}
 		var fieldName *ast.Identifier
 		if structType != nil {
 			if ident, ok := pattern.(*ast.Identifier); ok && ident != nil {
@@ -191,6 +197,27 @@ func (ctx *parseContext) parseStructPattern(node *sitter.Node) (ast.Pattern, err
 	ctx.normalizeStructPattern(pattern)
 	annotatePattern(pattern, node)
 	return pattern, nil
+}
+
+// nestedFieldPattern reads `point { x, y }` inside a struct pattern as the
+// field `point` with a nested pattern (spec 5.2), although it parses as a
+// pattern of type `point`. Where the outer struct's kind is not known here, a
+// lower-case name is a field.
+func (ctx *parseContext) nestedFieldPattern(pattern ast.Pattern, outer *ast.Identifier) *ast.StructPatternField {
+	nested, ok := pattern.(*ast.StructPattern)
+	if !ok || nested.StructType == nil || strings.Contains(nested.StructType.Name, ".") {
+		return nil
+	}
+	name := nested.StructType
+	kind, known := ctx.resolveStructKind(outer)
+	if known && kind != ast.StructKindNamed || !known && !unicode.IsLower([]rune(name.Name)[0]) {
+		return nil
+	}
+	nested.StructType = nil
+	ctx.normalizeStructPattern(nested)
+	binding := ast.ID(name.Name)
+	ast.SetSpan(binding, name.Span())
+	return ast.NewStructPatternField(nested, name, binding, nil)
 }
 
 func hasPositionalStructFields(fields []*ast.StructPatternField) bool {
@@ -229,6 +256,14 @@ func (ctx *parseContext) normalizeStructPattern(pattern *ast.StructPattern) {
 		isPositional = hasPositionalStructFields(pattern.Fields)
 	}
 	pattern.IsPositional = isPositional
+}
+
+func wildcardTypeAnnotation(annotation ast.TypeExpression) bool {
+	if simple, ok := annotation.(*ast.SimpleTypeExpression); ok {
+		return simple.Name != nil && simple.Name.Name == "_"
+	}
+	_, wildcard := annotation.(*ast.WildcardTypeExpression)
+	return wildcard
 }
 
 func extractIdentifierName(raw string) string {
@@ -322,9 +357,28 @@ func (ctx *parseContext) parseStructPatternField(node *sitter.Node) (*ast.Struct
 		}
 	}
 
+	valueNode := childByFieldName(node, "value")
+	if typeAnnotation != nil {
+		// A field's annotation is a typed pattern on the field (spec 5.2.3), and
+		// `x: _` discards it (5.2.2).
+		if !wildcardTypeAnnotation(typeAnnotation) {
+			if pattern == ast.Pattern(fieldName) {
+				pattern = ast.ID(fieldName.Name) // the binding, distinct from the field's name
+				ast.SetSpan(pattern, fieldName.Span())
+			}
+			pattern = annotatePattern(ast.NewTypedPattern(pattern, typeAnnotation), node)
+		} else if binding == nil && valueNode == nil {
+			pattern = annotatePattern(ast.Wc(), node)
+		}
+	}
+
+	// Only a nested pattern leaves the field's own binding, and that binding's
+	// annotation, to record separately.
 	var bindingForField *ast.Identifier
-	if valueNode := childByFieldName(node, "value"); valueNode != nil && binding != nil {
+	if valueNode != nil && binding != nil {
 		bindingForField = binding
+	} else {
+		typeAnnotation = nil
 	}
 
 	field := ast.NewStructPatternField(pattern, fieldName, bindingForField, typeAnnotation)

@@ -1,0 +1,47 @@
+package exec_05_02_typed_field_patterns
+
+## Spec 5.2.3: a type annotation on a field is a typed pattern. Narrowing makes
+## the pattern refutable and binds the narrowed value; widening converts it.
+
+interface Shape for T { fn area(self: Self) -> i32 }
+struct Circle { r: i32 }
+struct Sq { s: i32 }
+impl Shape for Circle { fn area(self: Self) -> i32 { self.r * 3 } }
+impl Shape for Sq { fn area(self: Self) -> i32 { self.s * self.s } }
+struct Bad { m: String }
+struct Worse
+impl Error for Bad { fn message(self: Self) -> String { self.m } fn cause(self: Self) -> ?Error { nil } }
+impl Error for Worse { fn message(self: Self) -> String { "worse" } fn cause(self: Self) -> ?Error { nil } }
+struct Held { shape: Shape, err: Error }
+struct Three { v: i32 | String | bool }
+struct Pair T { a: T, b: ?T }
+fn sh(h: Held) -> String { h match {
+  case Held { shape: Circle, err: Bad } => `circle ${shape.r} ${err.m}`,
+  case Held { shape::s: Sq { s::side }, err: Worse } => `sq ${s.area()} ${side}`,
+  case Held { shape, err } => `other ${shape.area()} ${err.message()}` } }
+fn sub(t: Three) -> String { t match {
+  case Three { v: i32 | String } => v match { case n: i32 => `n${n}`, case s: String => s },
+  case Three { v: bool } => `b${v}`, case _ => "?" } }
+fn subd(t: Three) -> String { Three { v::w: i32 | String } := t else { return "bool" }; w match { case n: i32 => `n${n}`, case s: String => s } }
+fn held(h: Held) -> i32 { Held { shape::c: Circle, err: Error } := h else { return -1 }; c.r + (if err.message() == "bcd" { 3 } else { 0 }) }
+fn gen<T>(p: Pair T, d: T) -> T { p match { case Pair { b: T } => b, case Pair { a: T } => a } }
+fn gend<T>(p: Pair T, d: T) -> T { Pair { b::x: T } := p else { return d }; x }
+fn wid(p: Pair i32) -> i64 { Pair { a: i64, b::c: ?i32 } := p; f := { => a + 1 }; a = a * 2; f() }
+fn main() {
+  print(sh(Held { shape: Circle { r: 2 }, err: Bad { m: "b" } }))
+  print(sh(Held { shape: Sq { s: 4 }, err: Worse }))
+  print(sh(Held { shape: Sq { s: 4 }, err: Bad { m: "q" } }))
+  print(sub(Three { v: 1 })); print(sub(Three { v: "s" })); print(sub(Three { v: true }))
+  print(subd(Three { v: 1 })); print(subd(Three { v: "s" })); print(subd(Three { v: true }))
+  print(held(Held { shape: Circle { r: 2 }, err: Bad { m: "bcd" } })); print(held(Held { shape: Sq { s: 2 }, err: Worse }))
+  print(gen(Pair { a: 1, b: 2 }, 0)); print(gen(Pair { a: "a", b: nil }, "z")); print(gend(Pair { a: "a", b: nil }, "z"))
+  print(wid(Pair { a: 20, b: nil }))
+  fs: Array (() -> i64) := []
+  for Pair { a: i64 } in [Pair { a: 1, b: 2 }, Pair { a: 5, b: nil }] { fs.push({ => a }) }
+  for f in fs { print(f()) }
+  x: i64 := 0
+  Pair { a::x, b::y: ?i32 } = Pair { a: 7, b: 9 }
+  print(x); print(y)
+  [m: i64, n] := [1_i32, 2_i32]
+  print(m + 4_000_000_000); print(n)
+}

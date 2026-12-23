@@ -90,8 +90,63 @@ func (g *gen) scanStructLiteral(expr *ast.StructLiteral) error {
 	if g.updateSlots == nil {
 		g.updateSlots = map[*ast.StructLiteral]map[string]binding{}
 	}
+	slots[updateResult] = g.allocSlot(valType{kind: kindStruct, class: layout.className})
 	g.updateSlots[expr] = slots
 	return nil
+}
+
+// updateResult keys the slot of the struct a functional update builds.
+const updateResult = ""
+
+// emitUpdateEntries evaluates an update's entries in source order, each once
+// (spec 4.5.2). Fields go to their slots; the last spread, which supplies
+// every field not written after it, is left on the stack for copy. It returns
+// the names of the fields written after that spread.
+func (g *gen) emitUpdateEntries(expr *ast.StructLiteral, layout *structLayout, subject valType, copy func()) (map[string]bool, error) {
+	slots := g.updateSlots[expr]
+	seen, overrides := map[string]bool{}, map[string]bool{}
+	spreads := len(expr.FunctionalUpdateSources)
+	for _, entry := range expr.Entries() {
+		if entry.Source != nil {
+			got, err := g.emitExpr(entry.Source)
+			if err != nil {
+				return nil, err
+			}
+			if got.kind != subject.kind || got.class != subject.class {
+				return nil, g.fail(entry.Source, "functional update source must be same struct type")
+			}
+			if spreads--; spreads > 0 {
+				g.a.popCat1()
+			} else {
+				copy()
+			}
+			continue
+		}
+		field := entry.Field
+		if field == nil || field.Name == nil {
+			return nil, g.fail(expr, "struct field is missing a name")
+		}
+		name := field.Name.Name
+		if seen[name] {
+			return nil, g.fail(field, "duplicate field %s", name)
+		}
+		seen[name] = true
+		value := literalFieldValue(field)
+		slot, ok := slots[name]
+		if value == nil || !ok {
+			return nil, g.fail(field, "struct %s has no field %s", layout.name, name)
+		}
+		got, err := g.emitExpected(value, slot.typ)
+		if err != nil {
+			return nil, err
+		}
+		if err := g.coerce(got, slot.typ, value); err != nil {
+			return nil, err
+		}
+		g.store(slot.slot, slot.typ)
+		overrides[name] = spreads == 0
+	}
+	return overrides, nil
 }
 
 func (g *gen) zeroUpdateSlots() {
@@ -114,64 +169,47 @@ func (g *gen) emitStructUpdate(expr *ast.StructLiteral, layout *structLayout) (v
 		return valType{}, g.fail(expr, "functional update needs a source")
 	}
 	slots := g.updateSlots[expr]
-	seen := map[string]bool{}
-	for _, field := range expr.Fields {
-		if field == nil || field.Name == nil {
-			return valType{}, g.fail(expr, "struct field is missing a name")
-		}
-		if seen[field.Name.Name] {
-			return valType{}, g.fail(field, "duplicate field %s", field.Name.Name)
-		}
-		seen[field.Name.Name] = true
-		value := literalFieldValue(field)
-		slot, ok := slots[field.Name.Name]
-		if value == nil || !ok {
-			return valType{}, g.fail(field, "struct %s has no field %s", layout.name, field.Name.Name)
-		}
-		got, err := g.emitExpected(value, slot.typ)
-		if err != nil {
-			return valType{}, err
-		}
-		if err := g.coerce(got, slot.typ, value); err != nil {
-			return valType{}, err
-		}
-		g.store(slot.slot, slot.typ)
+	typ := valType{kind: kindStruct, class: layout.className}
+	result, ok := slots[updateResult]
+	if !ok {
+		return valType{}, g.fail(expr, "functional update was not planned")
 	}
-	for i, src := range expr.FunctionalUpdateSources {
-		got, err := g.emitExpr(src)
-		if err != nil {
-			return valType{}, err
-		}
-		if got.class != layout.className {
-			return valType{}, g.fail(src, "functional update source must be same struct type")
-		}
-		if i+1 < len(expr.FunctionalUpdateSources) {
-			g.a.popCat1()
-			continue
-		}
+	// The spread is copied before later field expressions run, which may
+	// change its source.
+	overrides, err := g.emitUpdateEntries(expr, layout, typ, func() {
 		g.a.astore(g.scratchObj, layout.className)
-	}
-	g.a.newObject(layout.className)
-	g.a.dup()
-	g.a.invoke(0xb7, layout.className, "<init>", "()V", true)
-	for _, field := range layout.fields {
-		g.a.dup()
-		if slot, ok := slots[field.name]; ok {
-			g.load(slot.slot, slot.typ)
-		} else {
+		loadSource := func() {
 			g.a.aload(g.scratchObj)
 			g.a.checkcast(layout.className)
-			g.getStructField(layout.className, field.name, field.typ)
 		}
-		g.putStructField(layout.className, field.name, field.typ)
-	}
-	if layoutCaptureBounds(layout) != nil {
-		// A functional update copies its source, choice included (spec 10.3.6).
+		g.a.newObject(layout.className)
 		g.a.dup()
-		g.a.aload(g.scratchObj)
-		g.a.checkcast(layout.className)
-		g.a.getfield(layout.className, captureField, captureFieldDesc)
-		g.a.putfield(layout.className, captureField, captureFieldDesc)
+		g.a.invoke(0xb7, layout.className, "<init>", "()V", true)
+		for _, field := range layout.fields {
+			g.a.dup()
+			loadSource()
+			g.getStructField(layout.className, field.name, field.typ)
+			g.putStructField(layout.className, field.name, field.typ)
+		}
+		if layoutCaptureBounds(layout) != nil {
+			// A functional update copies its source, choice included (spec 10.3.6).
+			g.a.dup()
+			loadSource()
+			g.a.getfield(layout.className, captureField, captureFieldDesc)
+			g.a.putfield(layout.className, captureField, captureFieldDesc)
+		}
+		g.store(result.slot, result.typ)
+	})
+	if err != nil {
+		return valType{}, err
 	}
-	return valType{kind: kindStruct, class: layout.className}, nil
+	g.load(result.slot, result.typ)
+	for _, field := range layout.fields {
+		if overrides[field.name] {
+			g.a.dup()
+			g.load(slots[field.name].slot, slots[field.name].typ)
+			g.putStructField(layout.className, field.name, field.typ)
+		}
+	}
+	return typ, nil
 }

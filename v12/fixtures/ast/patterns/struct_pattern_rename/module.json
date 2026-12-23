@@ -230,14 +230,17 @@
               "name": "age"
             },
             "pattern": {
-              "type": "Identifier",
-              "name": "years"
-            },
-            "typeAnnotation": {
-              "type": "SimpleTypeExpression",
-              "name": {
+              "type": "TypedPattern",
+              "pattern": {
                 "type": "Identifier",
-                "name": "i32"
+                "name": "years"
+              },
+              "typeAnnotation": {
+                "type": "SimpleTypeExpression",
+                "name": {
+                  "type": "Identifier",
+                  "name": "i32"
+                }
               }
             }
           },
@@ -248,36 +251,46 @@
               "name": "address"
             },
             "pattern": {
-              "type": "StructPattern",
-              "structType": {
-                "type": "Identifier",
-                "name": "Address"
-              },
-              "fields": [
-                {
-                  "type": "StructPatternField",
-                  "fieldName": {
-                    "type": "Identifier",
-                    "name": "street"
-                  },
-                  "pattern": {
-                    "type": "Identifier",
-                    "name": "street"
-                  }
+              "type": "TypedPattern",
+              "pattern": {
+                "type": "StructPattern",
+                "structType": {
+                  "type": "Identifier",
+                  "name": "Address"
                 },
-                {
-                  "type": "StructPatternField",
-                  "fieldName": {
-                    "type": "Identifier",
-                    "name": "zip"
+                "fields": [
+                  {
+                    "type": "StructPatternField",
+                    "fieldName": {
+                      "type": "Identifier",
+                      "name": "street"
+                    },
+                    "pattern": {
+                      "type": "Identifier",
+                      "name": "street"
+                    }
                   },
-                  "pattern": {
-                    "type": "Identifier",
-                    "name": "zip"
+                  {
+                    "type": "StructPatternField",
+                    "fieldName": {
+                      "type": "Identifier",
+                      "name": "zip"
+                    },
+                    "pattern": {
+                      "type": "Identifier",
+                      "name": "zip"
+                    }
                   }
+                ],
+                "isPositional": false
+              },
+              "typeAnnotation": {
+                "type": "SimpleTypeExpression",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Address"
                 }
-              ],
-              "isPositional": false
+              }
             },
             "binding": {
               "type": "Identifier",

@@ -11,6 +11,7 @@ func (g *gen) scanArrayAssign(expr *ast.AssignmentExpression, pattern *ast.Array
 	if pattern == nil {
 		return g.fail(expr, "array pattern is missing")
 	}
+	defer g.emptyArrayTarget(expr, pattern)()
 	if err := g.scanExpr(expr.Right); err != nil {
 		return err
 	}
@@ -19,6 +20,22 @@ func (g *gen) scanArrayAssign(expr *ast.AssignmentExpression, pattern *ast.Array
 		return err
 	}
 	return g.scanDestructure(expr, pattern, typ)
+}
+
+// emptyArrayTarget supplies the element type `[] := []` leaves open: the
+// pattern binds nothing, so any type does (spec 5.2.5).
+func (g *gen) emptyArrayTarget(expr *ast.AssignmentExpression, target ast.Pattern) func() {
+	pattern, ok := target.(*ast.ArrayPattern)
+	literal, empty := expr.Right.(*ast.ArrayLiteral)
+	if !ok || !empty || len(literal.Elements) != 0 || len(pattern.Elements) != 0 {
+		return func() {}
+	}
+	if id, named := pattern.RestPattern.(*ast.Identifier); named && id.Name != "_" {
+		return func() {}
+	}
+	previous, hinted := g.hint, g.hinted
+	g.hint, g.hinted = arrayType(integerType(32, false)), true
+	return func() { g.hint, g.hinted = previous, hinted }
 }
 
 func (g *gen) stageArray(pattern *ast.ArrayPattern, src binding, miss string) error {
@@ -43,6 +60,20 @@ func (g *gen) stageArray(pattern *ast.ArrayPattern, src binding, miss string) er
 			g.patternDoomed = true
 			g.a.gotoLabel(miss)
 			return nil
+		}
+		if view.kind == typedConvert {
+			slot, ok := g.nestedSlots[element]
+			if !ok {
+				return g.fail(element, "missing pattern subject")
+			}
+			g.load(src.slot, src.typ)
+			g.a.lconst(int64(i))
+			g.a.invoke(0xb6, src.typ.class, "get", "(J)"+src.typ.elem.descriptor(), true)
+			g.store(slot.slot, slot.typ)
+			if err := g.stagePattern(element, slot, miss); err != nil {
+				return err
+			}
+			continue
 		}
 		if view.kind == typedNarrow {
 			g.load(src.slot, src.typ)
@@ -225,9 +256,13 @@ func (g *gen) copyArrayTail(src, rest binding, prefix int, at ast.Node) error {
 
 // compositeElement reports an element pattern that destructures further,
 // looking through a type annotation (`[P { x, y }: P]`), with the type the
-// element has once the annotation applies.
+// element has once the annotation applies. A converting annotation is itself
+// staged from the element's slot.
 func (g *gen) compositeElement(element ast.Pattern, elem valType) (ast.Pattern, valType, bool) {
 	view, err := g.acceptTyped(element, elem)
+	if err == nil && view.kind == typedConvert {
+		return element, elem, true
+	}
 	if err != nil || view.kind == typedFail || !compositePattern(view.inner) {
 		return nil, valType{}, false
 	}

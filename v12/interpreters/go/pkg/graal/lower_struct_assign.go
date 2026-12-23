@@ -9,7 +9,6 @@ type structBind struct {
 	skip   bool
 	at     ast.Node
 	nested ast.Pattern
-	whole  string
 	lit    *ast.LiteralPattern
 	fail   bool
 	check  bool
@@ -139,6 +138,9 @@ func (g *gen) declarePattern(pat ast.Pattern, typ valType, seen map[string]bool)
 		if view.kind == typedFail {
 			return 0, nil
 		}
+		if view.kind == typedConvert {
+			return g.declareConverted(p, view.typ, seen)
+		}
 		bindType := typ
 		if view.kind == typedNarrow {
 			bindType = view.typ
@@ -207,13 +209,6 @@ func (g *gen) declarePattern(pat ast.Pattern, typ valType, seen map[string]bool)
 func (g *gen) declareFields(fields []structBind, seen map[string]bool) (int, error) {
 	total := 0
 	for _, field := range fields {
-		if field.whole != "" {
-			added, err := g.declareName(field.whole, field.typ, field.at, seen)
-			if err != nil {
-				return 0, err
-			}
-			total += added
-		}
 		if field.nested != nil {
 			g.nestedSlots[field.nested] = g.allocSlot(field.typ)
 			if field.typ.kind == kindArray {
@@ -267,6 +262,7 @@ func (g *gen) emitDestructure(expr *ast.AssignmentExpression, asValue bool) erro
 	if !ok {
 		return g.fail(expr, "missing pattern subject")
 	}
+	restoreArray := g.emptyArrayTarget(expr, pattern)
 	restore := g.expectFutureValue(subject.typ)
 	var got valType
 	var err error
@@ -276,6 +272,7 @@ func (g *gen) emitDestructure(expr *ast.AssignmentExpression, asValue bool) erro
 		got, err = g.emitExpr(expr.Right)
 	}
 	restore()
+	restoreArray()
 	g.dynamicGenericExpected = previousExpected
 	if err != nil {
 		return err
@@ -485,17 +482,6 @@ func (g *gen) commitStruct(pattern *ast.StructPattern, src binding) error {
 		return err
 	}
 	for _, field := range fields {
-		if field.whole != "" {
-			b, ok := g.lookupBinding(field.whole)
-			if !ok {
-				return g.fail(field.at, "unknown name %s", field.whole)
-			}
-			g.load(src.slot, src.typ)
-			g.getStructField(layout.className, field.jvm, field.typ)
-			if err := g.storePatternBinding(field.typ, b, field.at); err != nil {
-				return err
-			}
-		}
 		if field.nested != nil {
 			slot, ok := g.nestedSlots[field.nested]
 			if !ok {
@@ -537,130 +523,6 @@ func (g *gen) commitStruct(pattern *ast.StructPattern, src binding) error {
 	return nil
 }
 
-func (g *gen) structAssignFields(pattern *ast.StructPattern, layout *structLayout, receiver valType) ([]structBind, error) {
-	var err error
-	layout, err = g.valueStructLayout(receiver, layout)
-	if err != nil {
-		return nil, err
-	}
-	if pattern.StructType != nil && pattern.StructType.Name != "" && !g.sameStruct(pattern.StructType.Name, layout) {
-		return nil, g.fail(pattern, "struct type mismatch in destructuring")
-	}
-	positional := layout.positional
-	if pattern.StructType != nil && pattern.StructType.Name != "" {
-		positional = pattern.IsPositional
-	}
-	if positional {
-		if !layout.positional {
-			return nil, g.fail(pattern, "expected positional struct value")
-		}
-		if len(pattern.Fields) != len(layout.fields) {
-			return nil, g.fail(pattern, "struct field count mismatch in destructuring")
-		}
-		out := make([]structBind, 0, len(pattern.Fields))
-		for i, field := range pattern.Fields {
-			local, ok := structFieldLocal(field)
-			if !ok {
-				return nil, g.fail(pattern, "positional pattern is missing a field")
-			}
-			decl := layout.fields[i]
-			view, err := g.acceptTyped(local, decl.typ)
-			if err != nil {
-				return nil, err
-			}
-			if view.kind == typedFail {
-				out = append(out, structBind{jvm: decl.name, typ: decl.typ, skip: true, fail: true, at: local})
-				continue
-			}
-			local = view.inner
-			check := view.kind == typedNarrow
-			narrow := view.typ
-			if lit, ok := local.(*ast.LiteralPattern); ok {
-				out = append(out, structBind{jvm: decl.name, typ: decl.typ, skip: true, at: local, lit: lit})
-				continue
-			}
-			name, skip, nested, err := g.classifyLocal(local)
-			if err != nil {
-				return nil, err
-			}
-			out = append(out, structBind{name: name, jvm: decl.name, typ: decl.typ, skip: skip, at: local, nested: nested, check: check, narrow: narrow})
-		}
-		return out, nil
-	}
-	if layout.positional {
-		return nil, g.fail(pattern, "expected positional struct value")
-	}
-	seen := map[string]bool{}
-	out := make([]structBind, 0, len(pattern.Fields))
-	for _, field := range pattern.Fields {
-		if field == nil || field.FieldName == nil || field.FieldName.Name == "" {
-			return nil, g.fail(pattern, "struct pattern field is missing a name")
-		}
-		if seen[field.FieldName.Name] {
-			return nil, g.fail(field, "field %s is matched twice", field.FieldName.Name)
-		}
-		seen[field.FieldName.Name] = true
-		var decl structField
-		found := false
-		for _, item := range layout.fields {
-			if item.name == field.FieldName.Name {
-				decl = item
-				found = true
-				break
-			}
-		}
-		if !found {
-			return nil, g.fail(field, "Missing field '%s' during destructuring", field.FieldName.Name)
-		}
-		local, ok := structFieldLocal(field)
-		if !ok {
-			return nil, g.fail(field, "struct pattern field is missing a name")
-		}
-		view, err := g.acceptTyped(local, decl.typ)
-		if err != nil {
-			return nil, err
-		}
-		if view.kind == typedFail {
-			out = append(out, structBind{jvm: decl.name, typ: decl.typ, skip: true, fail: true, at: local})
-			continue
-		}
-		local = view.inner
-		check := view.kind == typedNarrow
-		narrow := view.typ
-		if lit, ok := local.(*ast.LiteralPattern); ok {
-			out = append(out, structBind{jvm: decl.name, typ: decl.typ, skip: true, at: local, lit: lit})
-			continue
-		}
-		name, skip, nested, err := g.classifyLocal(local)
-		if err != nil {
-			return nil, err
-		}
-		typ := decl.typ
-		if field.TypeAnnotation != nil {
-			annotated, err := g.typeOf(field.TypeAnnotation)
-			annotated = valueType(annotated)
-			if err != nil {
-				return nil, g.fail(field, "%v", err)
-			}
-			if !annotated.same(decl.typ) {
-				if g.canNarrow(decl.typ, annotated) {
-					check = true
-					narrow = annotated
-				} else {
-					out = append(out, structBind{jvm: decl.name, typ: decl.typ, skip: true, fail: true, at: field})
-					continue
-				}
-			}
-		}
-		whole := ""
-		if nested != nil && field.Binding != nil && field.Binding.Name != "" && field.Binding.Name != "_" {
-			whole = field.Binding.Name
-		}
-		out = append(out, structBind{name: name, jvm: decl.name, typ: typ, skip: skip, at: local, nested: nested, whole: whole, check: check, narrow: narrow})
-	}
-	return out, nil
-}
-
 func structFieldLocal(field *ast.StructPatternField) (ast.Pattern, bool) {
 	if field == nil {
 		return nil, false
@@ -675,40 +537,6 @@ func structFieldLocal(field *ast.StructPatternField) (ast.Pattern, bool) {
 		return field.FieldName, true
 	}
 	return nil, false
-}
-
-const (
-	typedAsIs = iota
-	typedFail
-	typedNarrow
-)
-
-type typedDecision struct {
-	inner ast.Pattern
-	typ   valType
-	kind  int
-}
-
-func (g *gen) acceptTyped(pat ast.Pattern, expect valType) (typedDecision, error) {
-	typed, ok := pat.(*ast.TypedPattern)
-	if !ok || typed == nil {
-		return typedDecision{inner: pat, typ: expect, kind: typedAsIs}, nil
-	}
-	if typed.TypeAnnotation == nil || typed.Pattern == nil {
-		return typedDecision{}, g.fail(typed, "typed pattern is missing a type")
-	}
-	annotated, err := g.typeOf(typed.TypeAnnotation)
-	annotated = valueType(annotated)
-	if err != nil {
-		return typedDecision{}, g.fail(typed, "%v", err)
-	}
-	if annotated.same(expect) {
-		return typedDecision{inner: typed.Pattern, typ: expect, kind: typedAsIs}, nil
-	}
-	if g.canNarrow(expect, annotated) {
-		return typedDecision{inner: typed.Pattern, typ: annotated, kind: typedNarrow}, nil
-	}
-	return typedDecision{inner: typed.Pattern, typ: annotated, kind: typedFail}, nil
 }
 
 func (g *gen) canNarrow(expect, annotated valType) bool {

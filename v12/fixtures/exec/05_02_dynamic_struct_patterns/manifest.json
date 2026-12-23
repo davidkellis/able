@@ -1,0 +1,21 @@
+{
+  "description": "Struct patterns in runtime-defined code: typed fields, singletons, positions and failures",
+  "expect": {
+    "stdout": [
+      "a4000000001",
+      "i2",
+      "a1",
+      "else",
+      "NF",
+      "caught",
+      "12",
+      "7",
+      "8",
+      "i",
+      "s",
+      "Pattern mismatch in assignment: expected Pen {c}, got Pen",
+      "Pattern mismatch in assignment: expected IP with 1 positional fields, got IP"
+    ],
+    "exit": 0
+  }
+}

@@ -804,7 +804,7 @@ func resolveAlias(name string, structs map[string]*structLayout, ifaces map[stri
 		name = home.full + ":" + name
 	}
 	if aliasResolving[name] {
-		return valType{}, true, fmt.Errorf("type alias %s refers to itself", name)
+		return valType{}, true, aliasCycleError(name)
 	}
 	if aliasResolving == nil {
 		aliasResolving = map[string]bool{}
@@ -848,7 +848,7 @@ func resolveAppliedAlias(generic *ast.GenericTypeExpression, structs map[string]
 	// same alias again. Only expansion of the alias body is a recursion edge.
 	key := fmt.Sprintf("alias:%p", tmpl)
 	if aliasResolving[key] {
-		return valType{}, true, fmt.Errorf("type alias %s refers to itself", name)
+		return valType{}, true, aliasCycleError(name)
 	}
 	if aliasResolving == nil {
 		aliasResolving = map[string]bool{}

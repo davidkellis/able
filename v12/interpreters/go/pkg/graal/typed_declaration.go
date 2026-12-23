@@ -4,6 +4,9 @@ import "able/interpreter-go/pkg/ast"
 
 func (g *gen) scanTypedDecl(expr *ast.AssignmentExpression, typed *ast.TypedPattern) error {
 	id, ok := typed.Pattern.(*ast.Identifier)
+	if _, discard := typed.Pattern.(*ast.WildcardPattern); discard {
+		id, ok = ast.ID("_"), true // `_: T` only tests the value (spec 5.2.7)
+	}
 	if !ok {
 		return g.fail(expr, "declaration target must be a name")
 	}
@@ -40,6 +43,14 @@ func (g *gen) scanTypedDecl(expr *ast.AssignmentExpression, typed *ast.TypedPatt
 	g.hint, g.hinted = prev, had
 	if err != nil {
 		return err
+	}
+	if id.Name == "_" {
+		if g.inDynamicRealm() && g.directDynamicResult(expr.Right) && !assignmentContainsVoid(declared) {
+			typ = dynamicValueType()
+		}
+		g.patternSubjects[expr] = g.allocSlot(typ)
+		g.typedConversions[typed] = g.allocSlot(declared)
+		return g.scanExpr(expr.Right)
 	}
 	if g.inDynamicRealm() && g.directDynamicResult(expr.Right) && !assignmentContainsVoid(declared) {
 		return g.scanTypedAssertion(expr, typed, dynamicValueType(), declared)

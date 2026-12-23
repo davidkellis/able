@@ -1,0 +1,17 @@
+{
+  "description": "Struct patterns on subjects declared as a generic application, ?T or !T",
+  "expect": {
+    "stdout": [
+      "2",
+      "2",
+      "1",
+      "a",
+      "p3",
+      "8",
+      "5",
+      "v1",
+      "bad"
+    ],
+    "exit": 0
+  }
+}
