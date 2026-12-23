@@ -44,6 +44,32 @@ func (layout arrayLayout) loadChecked(a *assembler, data int) {
 	layout.widenElem(a)
 }
 
+// loadArrayElement pushes the element at the index in slot index of the
+// primitive array in slot ref, or jumps to miss. It reads the backing array
+// once: the length it checks must be that of the array it then loads from.
+func (g *gen) loadArrayElement(layout arrayLayout, ref, index int, miss string) {
+	g.holdSlots()
+	data := g.holdBase + holdData
+	g.a.aload(ref)
+	g.a.checkcast(layout.className)
+	g.a.getfield(layout.className, "data", layout.dataDesc)
+	g.a.astore(data, "java/lang/Object")
+	g.a.lload(index)
+	g.a.aload(ref)
+	g.a.checkcast(layout.className)
+	g.a.getfield(layout.className, "size", "I")
+	g.a.aload(data)
+	g.a.checkcast(layout.dataDesc)
+	g.a.arraylength()
+	g.a.invoke(0xb8, arrayAccessClass, "outside", "(JII)Z", false)
+	g.a.ifBranch(0x9a, miss)
+	g.a.aload(data)
+	g.a.checkcast(layout.dataDesc)
+	g.a.lload(index)
+	g.a.invoke(0xb8, arrayAccessClass, "get", "("+layout.dataDesc+"J)"+layout.dataDesc[1:], false)
+	layout.widenElem(g.a)
+}
+
 // storeChecked stores the value in slot value at the checked index in slot 1.
 func (layout arrayLayout) storeChecked(a *assembler, data, value int) {
 	a.aload(data)
