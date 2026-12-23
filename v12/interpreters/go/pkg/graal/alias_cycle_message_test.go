@@ -12,7 +12,7 @@ func TestAliasCycleReportsNontermination(t *testing.T) {
 		"type L T = L T\nfn f(x: L i32) -> i32 { 1 }\nfn main() { print(1) }",
 	} {
 		_, err := compileSource("alias_cycle.able", []byte(source))
-		if err == nil || !strings.Contains(err.Error(), "type alias expansion does not terminate") {
+		if err == nil || !strings.Contains(err.Error(), "Type alias expansion does not terminate") {
 			t.Fatalf("alias cycle: %v", err)
 		}
 	}
