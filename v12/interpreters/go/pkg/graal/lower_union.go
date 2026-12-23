@@ -325,14 +325,11 @@ func unionVariantTag(union, variant valType, structs map[string]*structLayout) i
 			return i
 		}
 	}
-	// A unique primitive widening has the same conversion as a direct typed
-	// store. Exact, interface and shorthand alternatives retain their priority.
+	// A primitive widening has the same conversion as a direct typed store.
+	// Exact, interface and shorthand alternatives retain their priority.
 	widened := -1
 	for i, candidate := range layout.variants {
-		if primitiveWidening(variant, candidate) {
-			if widened >= 0 {
-				return -1
-			}
+		if primitiveWidening(variant, candidate) && (widened < 0 || closerWidening(variant, candidate, layout.variants[widened])) {
 			widened = i
 		}
 	}

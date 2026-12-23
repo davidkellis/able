@@ -50,7 +50,7 @@ fn main() {
   print(hits)
   box := Box { value: 0 }
   protocol := (box[0] = 17)
-  print(take(protocol!))
+  print(take(protocol!!))
   denied := (box[-3] = 19)
   denied match { case problem: Problem => print(problem.code), case _ => print("bad") }
   print(box.value match { case n: i32 => n, case _ => -1 })

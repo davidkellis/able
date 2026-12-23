@@ -72,6 +72,47 @@ func (g *gen) projectSemanticMode(want valType, at ast.Node, mode semanticProjec
 	return nil
 }
 
+type projectionAttempt struct {
+	target   valType
+	actuals  []valType
+	widening bool
+}
+
+// projectionAttempts orders the types an open value may have. A union's own
+// members come before widenings, so an i8 stays an i8 in `i64 | i8`, however
+// the union is written; a widening takes the narrowest member that fits.
+func projectionAttempts(want valType) []projectionAttempt {
+	var exact, widened []projectionAttempt
+	targets := patternAlternatives(want)
+	for _, target := range targets {
+		exact = append(exact, projectionAttempt{target: target, actuals: []valType{target}})
+		if !target.numeric() {
+			continue
+		}
+		attempt := projectionAttempt{target: target, widening: true}
+		for _, primitive := range fieldPatternPrimitives() {
+			if !primitive.same(target) && closestWidening(primitive, target, targets) {
+				attempt.actuals = append(attempt.actuals, primitive)
+			}
+		}
+		widened = append(widened, attempt)
+	}
+	return append(exact, widened...)
+}
+
+// closestWidening reports whether target is the member a primitive widens to.
+func closestWidening(primitive, target valType, targets []valType) bool {
+	if !numericPatternWidening(primitive, target) {
+		return false
+	}
+	for _, other := range targets {
+		if other.numeric() && !other.same(target) && numericPatternWidening(primitive, other) && closerWidening(primitive, other, target) {
+			return false
+		}
+	}
+	return true
+}
+
 func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode semanticProjectionMode) ([]byte, error) {
 	pool := newConstPool()
 	a := newAssembler(pool)
@@ -93,16 +134,9 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 	retry, mismatch := context.fresh("semantic_required_type"), context.fresh("semantic_type_mismatch")
 	entry := append([]vinfo(nil), a.locals...)
 	a.label(retry)
-	for _, target := range patternAlternatives(want) {
-		actuals := []valType{target}
-		if target.numeric() {
-			for _, primitive := range fieldPatternPrimitives() {
-				if numericPatternWidening(primitive, target) {
-					actuals = append(actuals, primitive)
-				}
-			}
-		}
-		for _, actual := range actuals {
+	for _, attempt := range projectionAttempts(want) {
+		target := attempt.target
+		for _, actual := range attempt.actuals {
 			next := context.fresh("semantic_type_next")
 			if actual.kind == kindFieldValue {
 				a.aload(0)
@@ -150,7 +184,7 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 			a.locals = append([]vinfo(nil), entry...)
 			a.label(next)
 		}
-		if openArrayTarget(target) {
+		if !attempt.widening && openArrayTarget(target) {
 			if err := context.emitOpenArrayAttempt(target, want, at, finish, entry); err != nil {
 				return nil, err
 			}

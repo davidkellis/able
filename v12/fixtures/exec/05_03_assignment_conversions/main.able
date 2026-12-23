@@ -34,7 +34,7 @@ fn main() {
   indexed := (items[0] = 13_i32)
   print(width(items[0]!!)); print(width(indexed!!))
   protocol := (box[0] = 13_i32)
-  print(width(box.value)); print(width(protocol!))
+  print(width(box.value)); print(width(protocol!!))
   source: i32 | String := 13_i32
   union_value: i64 | String := 0_i64
   union_result := (union_value = source)

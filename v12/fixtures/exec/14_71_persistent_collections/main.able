@@ -60,7 +60,8 @@ fn vectors() -> void {
   }
   outside := old[2000] match {
     case _: IndexError => "index error",
-    case n: i32 => `${n}`
+    case n: i32 => `${n}`,
+    case _: Error => "other error"
   }
   print(`edit ${inserted} ${removed} ${Vector.from([1, 2]).concat([3]).to_string()} ${outside} ${small == Vector.from([1, 2, 3])}`)
 }

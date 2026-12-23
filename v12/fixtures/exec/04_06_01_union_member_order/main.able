@@ -1,0 +1,37 @@
+## The order a union's members are written in means nothing (spec 4.6.1): a
+## value keeps its own type when the union has it, and widens otherwise.
+
+fn tag(v: i64 | i8) -> String { v match { case _: i8 => "i8", case _: i64 => "i64" } }
+fn swapped(v: i8 | i64) -> String { tag(v) }
+fn wider(v: i64 | i32 | String) -> String {
+  v match { case _: i32 => "i32", case _: i64 => "i64", case s: String => s }
+}
+fn all<T>(values: Array T, name: T -> String) -> void { for v in values { print(name(v)) } }
+
+fn main() {
+  print(tag(7_i8))
+  print(tag(7_i64))
+  print(swapped(7_i8))
+  print(wider(7_i16))
+  print(wider("text"))
+  mixed: Array (i64 | i8) := [1_i8, 2_i64]
+  all(mixed, swapped)
+
+  p := dyn.def_package("union.order")!!
+  p.def("fn tag(v: i64 | i8) -> String { v match { case _: i8 => \"i8\", case _: i64 => \"i64\" } }
+fn swapped(v: i8 | i64) -> String { tag(v) }
+fn wider(v: i64 | i32 | String) -> String {
+  v match { case _: i32 => \"i32\", case _: i64 => \"i64\", case s: String => s }
+}
+fn run() {
+  print(tag(7_i8))
+  print(tag(7_i64))
+  print(swapped(7_i8))
+  print(wider(7_i16))
+  print(wider(\"text\"))
+}")!!
+  dynimport union.order.{run, tag::dynamic_tag, wider::dynamic_wider}
+  run()
+  print(dynamic_tag(7_i8))
+  print(dynamic_wider(7_i16))
+}

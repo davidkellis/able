@@ -1,0 +1,7 @@
+{
+  "description": "A union's member order has no effect on which member a value becomes, in static and runtime-defined code (spec 4.6.1).",
+  "expect": {
+    "stdout": ["i8", "i64", "i8", "i32", "text", "i8", "i64", "i8", "i64", "i8", "i32", "text", "i8", "i32"],
+    "exit": 0
+  }
+}
