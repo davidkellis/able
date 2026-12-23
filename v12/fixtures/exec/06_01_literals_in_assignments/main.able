@@ -1,0 +1,51 @@
+## Unsuffixed literals take the type of the field, element or binding they are
+## assigned to, also in compound assignments (spec 6.1.1, 6.3.2).
+import able.collections.hash_map
+import able.core.interfaces.{Index, IndexMut}
+struct Acc { r: f32, n: u8, o: ?f32, fs: Array f32, f: f32 -> f32 }
+struct Box T { v: T }
+struct Grid { cells: Array f32 }
+impl Index i32 f32 for Grid { fn get(self: Self, i: i32) -> !f32 { self.cells[i] } }
+impl IndexMut i32 f32 for Grid { fn set(self: Self, i: i32, v: f32) -> !void { self.cells[i] = v; void } }
+methods Acc { fn #bump() -> void { #r += 0.5; #r = 2 * 0.25; #n += 1 } }
+fn main() -> void {
+  a := Acc { r: 0.5_f32, n: 1_u8, o: nil, fs: [], f: { x => x } }
+  a.r += 0.25; print(a.r)
+  a.r -= 0.5; a.r *= 2; a.r /= 0.5; print(a.r)
+  a.r = 0.1; print(a.r)
+  a.r = -(1 + 0.5); print(a.r)
+  a.o = 0.25; print(a.o)
+  a.fs = [1, 0.5]; print(a.fs)
+  a.f = { x => x * 2 }; print(a.f(0.25))
+  a.n += 200; print(a.n)
+  a.bump(); print(a.r); print(a.n)
+  b := Box { v: 0.5_f32 }
+  b.v += 0.25; b.v = b.v + 0.5; print(b.v)
+  xs: Array f32 := [1]
+  xs[0] = 0.5; print(xs[0]!! + 0.25)
+  xs[0] += 0.25; xs[0] *= 2; print(xs)
+  xs[0] = if a.n > 3 { 0.75 } else { 1 }; print(xs)
+  m: HashMap String f32 := #{ "a": 1 }
+  m["a"] = 0.5; m["a"] += 0.25; print(m["a"]!!)
+  g := Grid { cells: [0.5] }
+  g[0] = 1.5; g[0] += 0.25; print(g[0]!!)
+  bs: Array u8 := [1]
+  bs[0] = 250; bs[0] += 5; bs[0] .>>= 1; print(bs)
+  ys: Array (Array f32) := [[1]]
+  ys[0]!![0] = 0.5; ys[0]!![0] += 0.25; ys[0] = [0.5, 1]; print(ys)
+  r: f32 := 0.1; r += 0.2; print(r)
+  o: Array (?f32) := [nil]; o[0] = 0.5; print(o)
+  box: Array (Box f32) := [Box { v: 1 }]
+  box[0]!!.v += 0.5; box[0] = Box { v: box[0]!!.v + 0.25 }; print(box[0]!!.v)
+  bindings()
+}
+fn halhalf() -> f32 { 0.5_f32 }
+fn bindings() -> void {
+  n := 1; n += 0.5; print(n)
+  k := 0; k += 7_i64; print(k)
+  h := 0.5; h += half(); print(h)
+  z := 2; z *= 3 + 4; print(z)
+  w := 200_u8; w += 50 + 5; print(w)
+  s := 1_i64; s .<<= 3; print(s)
+  p := 2.0_f32; p *= 1 + 0.5; print(p)
+}

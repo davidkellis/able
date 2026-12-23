@@ -962,5 +962,6 @@
   {"id": "exec/07_07_overload_in_unannotated_lambda", "status": "seeded", "spec_sections": ["7.7", "7.1.4"], "focus": "Overloaded functions and methods called with the parameter of an unannotated lambda."},
   {"id": "exec/08_01_else_line_after_declaring_condition", "status": "seeded", "spec_sections": ["8.1.1", "5.2"], "focus": "Newlines before elsif and else after conditions that declare a name."},
   {"id": "exec/04_07_02_alias_constrained_arguments", "status": "seeded", "spec_sections": ["4.7.2", "4.5.1"], "focus": "Aliases that fix or reorder the parameters of a constrained struct."},
-  {"id": "exec/04_07_02_alias_constrained_arguments_diag", "status": "seeded", "spec_sections": ["4.7.2", "4.5.1"], "focus": "A constraint of a struct named through an alias applies to the argument that fills its parameter."}
+  {"id": "exec/04_07_02_alias_constrained_arguments_diag", "status": "seeded", "spec_sections": ["4.7.2", "4.5.1"], "focus": "A constraint of a struct named through an alias applies to the argument that fills its parameter."},
+  {"id": "exec/06_01_literals_in_assignments", "status": "seeded", "spec_sections": ["6.1.1", "6.1.2", "6.3.2"], "focus": "Literals adopt the type of the field, element or binding they are assigned to, also in compound assignments."}
 ]
