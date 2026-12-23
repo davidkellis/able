@@ -137,6 +137,9 @@ func unionSuccess(got valType, structs map[string]*structLayout) (valType, bool)
 			successes = append(successes, variant)
 		}
 	}
+	if grouped := groupAlternatives(got, successes); len(grouped) == 1 {
+		return grouped[0], true
+	}
 	switch len(successes) {
 	case 0:
 		return valType{}, false
@@ -145,5 +148,5 @@ func unionSuccess(got valType, structs map[string]*structLayout) (valType, bool)
 	case len(variants):
 		return got, true
 	}
-	return internInlineUnion(successes), true
+	return withUnionGroups(internInlineUnion(successes), groupAlternatives(got, successes)), true
 }

@@ -37,11 +37,16 @@ func unionArguments(value valType, layout *unionLayout) []valType {
 
 func unionValueLayout(value valType) *unionLayout {
 	layout := allUnions[value.class]
-	if layout == nil || value.variants == nil {
+	if layout == nil || len(value.variants) == 0 && value.groups == nil {
 		return layout
 	}
 	copy := *layout
-	copy.variants = value.variants
+	if len(value.variants) != 0 {
+		copy.variants = value.variants
+	}
+	if value.groups != nil {
+		copy.groups = value.groups
+	}
 	return &copy
 }
 
@@ -59,5 +64,7 @@ func specializedUnionType(storage *unionLayout, args []valType, structs map[stri
 	if err := resolveUnionVariants(&layout, structs, ifaces); err != nil {
 		return valType{}, err
 	}
-	return unionValueType(storage, args, layout.variants), nil
+	value := unionValueType(storage, args, layout.variants)
+	value.groups = layout.groups
+	return value, nil
 }

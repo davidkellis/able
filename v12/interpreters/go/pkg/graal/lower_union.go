@@ -27,6 +27,7 @@ type unionLayout struct {
 	name        string
 	className   string
 	variants    []valType
+	groups      []valType
 	template    string
 	declaration *unionTemplate
 	subst       map[string]valType
@@ -143,7 +144,9 @@ func instantiateUnion(tmpl *unionTemplate, args []valType, structs map[string]*s
 	semantic := union.variants
 	union.subst = eraseNominalBindings(bound)
 	union.variants = eraseUnionVariants(semantic)
-	return unionValueType(union, args, semantic), nil
+	value := unionValueType(union, args, semantic)
+	value.groups = union.groups
+	return value, nil
 }
 
 func checkUnionBounds(tmpl *unionTemplate, args []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) error {
@@ -160,11 +163,13 @@ func resolveInlineUnion(expr *ast.UnionTypeExpression, structs map[string]*struc
 		return valType{}, fmt.Errorf("union type needs a variant")
 	}
 	variants := make([]valType, 0, len(members))
+	var written []valType
 	for _, member := range members {
 		typ, err := resolveTypeEnv(member, structs, ifaces, subst)
 		if err != nil {
 			return valType{}, err
 		}
+		written = append(written, typ)
 		variants, err = appendUnionVariants(variants, typ, structs, ifaces)
 		if err != nil {
 			return valType{}, err
@@ -173,7 +178,7 @@ func resolveInlineUnion(expr *ast.UnionTypeExpression, structs map[string]*struc
 	if compileUnions == nil {
 		compileUnions = map[string]*unionLayout{}
 	}
-	return internInlineUnion(variants), nil
+	return withUnionGroups(internInlineUnion(variants), written), nil
 }
 
 func collectUnionDeclarations(filename string, module *ast.Module, ifaces map[string]*ifaceLayout, prefix string) (map[string]*unionLayout, error) {
@@ -380,6 +385,9 @@ func (g *gen) unifyTypes(types []valType, at ast.Node) (valType, error) {
 			joined = commonTypeEvidence(joined, value)
 		}
 		return joined, nil
+	}
+	if whole, found := containingUnion(types); found {
+		return whole, nil
 	}
 	if union := exactUnionFor(types); union != nil {
 		return unionType(union), nil

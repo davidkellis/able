@@ -126,6 +126,7 @@ func eraseTypeEvidence(value valType) valType {
 		}
 	}
 	value.variants = eraseUnionVariants(value.variants)
+	value.groups = nil
 	return value
 }
 

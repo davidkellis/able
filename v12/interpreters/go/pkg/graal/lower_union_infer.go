@@ -69,6 +69,11 @@ func typeIdentity(typ valType) string {
 }
 
 func (g *gen) unionOf(types []valType) (valType, error) {
+	joined, err := g.unionOfAlternatives(types)
+	return withUnionGroups(joined, types), err
+}
+
+func (g *gen) unionOfAlternatives(types []valType) (valType, error) {
 	var variants []valType
 	var add func(valType)
 	add = func(typ valType) {

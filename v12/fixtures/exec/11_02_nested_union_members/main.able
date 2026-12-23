@@ -1,0 +1,85 @@
+## `!`, `!!`, `or` and a match that leaves one member keep the declared union,
+## with its methods, when unions nest.
+struct A {}
+struct B {}
+struct C {}
+struct Bad { why: String }
+impl Error for Bad { fn message(self: Self) -> String { self.why } fn cause(self: Self) -> ?Error { nil } }
+struct Worse {}
+impl Error for Worse { fn message(self: Self) -> String { "worse" } fn cause(self: Self) -> ?Error { nil } }
+union Lev = A | B
+methods Lev { fn name(self: Self) -> String { self match { case A => "a", case B => "b" } }
+  fn two(self: Self, o: Lev) -> String { `${self.name()}${o.name()}` } }
+union Other = B | A
+methods Other { fn oname(self: Self) -> String { "other" } }
+union Mixed = Lev | Bad
+union Deep = Mixed | Worse
+union Res T = T | Bad
+fn deep(n: i32) -> Deep { if n == 0 { Worse {} } else { if n == 1 { A {} } else { Bad { why: "d" } } } }
+fn opt(n: i32) -> ?Mixed { if n == 0 { nil } else { B {} } }
+fn opt2(n: i32) -> ?Lev | Bad { if n == 0 { nil } else { B {} } }
+fn res(n: i32) -> !Mixed { if n == 0 { Worse {} } else { B {} } }
+fn gen<T>(x: T, n: i32) -> Res T { if n == 0 { Bad { why: "g" } } else { x } }
+fn lev(n: i32) -> Lev { if n == 0 { A {} } else { B {} } }
+fn un<T>(x: Bad | T) -> T { x match { case b: Bad => { raise b }, case t: T => t } }
+fn oth(n: i32) -> Bad | Other { if n == 0 { A {} } else { B {} } }
+struct Hold { f: Bad | Lev }
+fn cls() -> (() -> (Bad | Lev)) { { => A {} } }
+fn pass(x: Bad | Lev) -> !String { l := x!
+  l.name() }
+fn k(n: i32) -> C | Lev { if n == 0 { C {} } else { if n == 1 { A {} } else { B {} } } }
+fn mixed(n: i32) -> Mixed { if n == 0 { Bad { why: "mz" } } else { A {} } }
+fn prop() -> !String { mixed(1)!.name() }
+fn main() -> void {
+  narrowed()
+  outcomes()
+  dynamic()
+}
+fn narrowed() -> void {
+  print(mixed(1) match { case b: Bad => b.why, case l => l.name() })
+  print(k(2) match { case C => "c", case l => l.name() })
+  print(opt(1) match { case nil => "nil", case x => x!!.name() })
+  mixed(0) match { case l: Lev => print(l.name()), case b: Bad => print(b.why) }
+  x: A | B | Bad = mixed(1)
+  x match { case A => print("A"), case B => print("B"), case b: Bad => print(b.why) }
+  print(prop()!!)
+  print((mixed(0) or { e => print(e.message()); B {} }).name())
+  print(name(A {}))
+  print(two(A {}, B {}))
+}
+fn dynamic() -> void {
+  p := dyn.def_package("uu.four")!!
+  p.def("struct A {}\nstruct B {}\nstruct Bad { why: String }\nimpl Error for Bad { fn message(self: Self) -> String { self.why } fn cause(self: Self) -> ?Error { nil } }\nunion Lev = A | B\nmethods Lev { fn name(self: Self) -> String { self match { case A => \"a\", case B => \"b\" } } }\nunion Mixed = Lev | Bad\nfn f(n: i32) -> Bad | Lev { if n == 0 { Bad { why: \"zero\" } } else { B {} } }\nfn m(n: i32) -> Mixed { if n == 0 { Bad { why: \"mz\" } } else { A {} } }\nfn t() { print(f(1)!!.name())\n print(m(1)!!.name())\n x := m(1)!!\n print(x.name())\n print((m(0) or { A {} }).name()) }")!!
+  p.def("fn t2() { print(f(1)!!.name())\n print(m(1)!!.name()) }")!!
+  dynimport uu.four.{t, t2, f, m}
+  t()
+  t2()
+  print(m(1)!!.name())
+}
+fn outcomes() -> void {
+  print(deep(1)!!.name())
+  print(opt(1)!!.name())
+  print(opt2(1)!!.name())
+  print(res(1)!!.name())
+  print(gen(lev(0), 1)!!.name())
+  print(oth(1)!!.oname())
+  h := Hold { f: B {} }
+  print(h.f!!.name())
+  print(cls()()!!.name())
+  print(pass(A {})!!)
+  print(pass(Bad { why: "w" }) or { e => e.message() })
+  xs: Array (Bad | Lev) = [A {}, B {}]
+  for x in xs { print(x!!.name()) }
+  print(xs[1]!!.name())
+  v := deep(1) or { lev(1) }
+  print(v.name())
+  w := deep(0) or { e => lev(1) }
+  print(w.name())
+  g := { x: Bad | Lev => x!!.name() }
+  print(g(B {}))
+  t := deep(1)
+  print((t!!).name())
+  do { deep(2)!!.name() } rescue { case e: Error => print(e.message()) }
+  q: ?Lev = opt2(0) or { lev(0) }
+  print(q!!.name())
+}

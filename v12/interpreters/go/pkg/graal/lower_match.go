@@ -34,7 +34,7 @@ func (g *gen) scanMatch(expr *ast.MatchExpression) error {
 		}
 		patternType := subj
 		if len(remaining) > 0 && (len(remaining) == 1 || len(remaining) < len(patternAlternatives(subj))) && g.catchallPattern(clause.Pattern) {
-			patternType, err = g.joinFlowTypes(remaining)
+			patternType, err = g.joinFlowTypes(groupAlternatives(subj, remaining))
 			if err != nil {
 				return err
 			}

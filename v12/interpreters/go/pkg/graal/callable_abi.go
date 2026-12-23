@@ -57,6 +57,7 @@ func callableABIValue(value valType) valType {
 			registerUnion(key, canonical)
 		}
 		normalized := unionValueType(canonical, nil, variants)
+		normalized.groups = value.groups
 		normalized.dictionaries, normalized.constructor = value.dictionaries, value.constructor
 		value = normalized
 	}

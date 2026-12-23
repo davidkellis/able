@@ -72,6 +72,9 @@ func mergeTypeEvidence(left, right valType) valType {
 			left.variants[i] = mergeTypeEvidence(variant, right.variants[i])
 		}
 	}
+	if left.groups == nil {
+		left.groups = right.groups
+	}
 	return left
 }
 
@@ -107,6 +110,9 @@ func commonTypeEvidence(left, right valType) valType {
 		}
 	} else {
 		out.variants = eraseUnionVariants(left.variants)
+	}
+	if !sameUnionGroups(left.groups, right.groups) {
+		out.groups = nil
 	}
 	return out
 }
