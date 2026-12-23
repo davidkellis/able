@@ -222,6 +222,33 @@ public final class BufferedChannelStress {
         for (var task : tasks) try { finish(task, "parked task"); } catch (java.util.concurrent.ExecutionException closed) { }
     }
 
+    /** Raw kernel values: the primitive shape appears while a receiver drains, and the ring grows. */
+    private static void shapes(SplittableRandom random) throws Exception {
+        Chan channel = Chan.createSemantic(1 + random.nextInt(300));
+        int count = 1000, first = random.nextInt(40), every = 2 + random.nextInt(5);
+        var sender = start(null, () -> {
+            for (int i = 0; i < count; i++) {
+                boolean number = i >= first && i % every != 0;
+                Object value = number ? (Object) (long) i : "text " + i;
+                channel.send(new FieldValue(value, number ? "i64" : "String", number ? 1 : 5, false, true, null, null));
+            }
+            channel.close();
+            return null;
+        });
+        var receiver = start(null, () -> {
+            int i = 0;
+            for (Object got; (got = channel.receive()) != null; i++) {
+                boolean number = i >= first && i % every != 0;
+                FieldValue value = (FieldValue) payload(got);
+                check(value.value.equals(number ? (Object) (long) i : "text " + i)
+                    && value.identity.equals(number ? "i64" : "String") && value.truth, "raw value " + i + " changed");
+            }
+            return i;
+        });
+        finish(sender, "raw sender");
+        check(finish(receiver, "raw receiver") == count, "raw values were lost");
+    }
+
     /** Senders race close(): what was accepted is received, the rest is refused. */
     private static void close(SplittableRandom random) throws Exception {
         Chan channel = Chan.create(CAPACITIES[random.nextInt(CAPACITIES.length)]);
@@ -311,6 +338,7 @@ public final class BufferedChannelStress {
                 cancel(random.split());
                 handOn(random.split());
                 close(random.split());
+                shapes(random.split());
                 last(random.split());
                 probe(random.split());
                 rounds++;
