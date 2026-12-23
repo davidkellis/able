@@ -1,0 +1,14 @@
+package exec_04_05_type_declaration_errors_diag
+
+## Declarations wrong by themselves, although nothing uses them.
+struct Twice { x: i32, y: i32, x: String }
+struct Applied F { v: F i32 }
+union Either F = F i32 | String
+type Wrap F = Array (F i32)
+type Itself = Itself
+type Left = Array Right
+type Right = ?Left
+struct Node { next: ?Next }
+type Next = Node
+
+fn main() -> void {}

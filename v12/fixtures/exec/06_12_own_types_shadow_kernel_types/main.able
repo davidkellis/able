@@ -1,0 +1,57 @@
+package main
+
+## Semantics (spec 6.12.0): a package's own type, or one it imports, shadows
+## the kernel's type of that name in that package: in fields, type arguments,
+## patterns, implementations and derives. Operators, literals and the kernel's
+## own code keep using the kernel's types.
+
+import own_types.lib.{Range, Hash, Ordering, Less, More, compare}
+import own_types.lib::l
+
+struct Add { a: i32 }
+struct Sub T { v: T }
+struct Pair { left: Add, right: Sub String }
+struct Holder { add: Add, ops: Array Add, hash: Hash i32, best: ?Sub i64 }
+interface Display { fn draw(self: Self, n: i32) -> String }
+interface Iterable Shape Size for Self { fn shape(self: Self) -> Shape }
+
+derive Eq, Clone for Add
+
+impl Display for Add { fn draw(self: Self, n: i32) -> String { `add ${self.a + n}` } }
+impl Iterable String i32 for Range { fn shape(self: Self) -> String { `range ${self.lo}` } }
+
+fn draw_it<T: Display>(x: T) -> String { x.draw(1) }
+fn describe(o: Ordering) -> String {
+  o match { case Less => "less", case More { by } => `more ${by}` }
+}
+
+fn main() -> void {
+  add := Add { a: 3 }
+  h := Holder { add: add, ops: [add, Add { a: 4 }], hash: Hash { seed: 9 }, best: Sub { v: 5 } }
+  print(h.ops[1]!!.a + h.hash.seed)
+  print(h.best!!.v)
+  print(draw_it(h.add))
+  print(add == Add { a: 3 })
+  print(add.clone().a)
+  print(add)
+  p := Pair { left: add, right: Sub { v: "s" } }
+  print(p.right.v)
+  r: l.Range := Range { lo: 2 }
+  print(r.shape())
+  print(describe(compare(1, 2)))
+  print(describe(compare(5, 2)))
+  total := 0
+  for i in 1..3 { total += i }
+  print(total)
+  print([3, 1, 2].len())
+  print(1 < 2)
+  dynamic() or { e => print(e.message()) }
+}
+
+fn dynamic() -> !void {
+  p := dyn.def_package("own_types.runtime")!
+  p.def("struct Add { a: i32 }\nstruct Hash T { v: T }\ninterface Eq for T { fn key(self: Self) -> i32 }\nimpl Eq for Add { fn key(self: Self) -> i32 { self.a } }\nfn add(n: i32) -> Add { Add { a: n } }\nfn go() -> i32 { h := Hash { v: add(6) }; h.v.key() + 1 }")!
+  dynimport own_types.runtime.{go, add}
+  print(go())
+  print(add(8))
+}

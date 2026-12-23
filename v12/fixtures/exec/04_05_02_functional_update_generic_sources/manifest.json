@@ -1,0 +1,12 @@
+{
+  "description": "functional update of generic structs, whatever form the source type has",
+  "expect": {
+    "stdout": [
+      "12",
+      "ce",
+      "7",
+      "z"
+    ],
+    "exit": 0
+  }
+}

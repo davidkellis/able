@@ -1,0 +1,33 @@
+package main
+
+## Semantics (spec 4.7.3): an alias lives in the type namespace, so a function
+## of the same name coexists with it, also across imports and for an imported
+## alias beside a local function.
+
+import alias_names.lib.{Path, Count, Dot::D}
+import alias_names.lib::l
+
+fn Count(n: Count) -> Count { n + 1 }
+type Add = i32
+fn Add(a: Add, b: Add) -> Add { a + b }
+
+fn show(p: Path) -> String { p }
+
+fn main() -> void {
+  print(show(Path("a")))
+  print(Count(2))
+  d: D := D(4)
+  d match { case D { x } => print(x) }
+  print(D.origin().x)
+  q: l.Path := l.Path("z")
+  print(q)
+  print(Add(2, 3))
+  dynamic() or { e => print(e.message()) }
+}
+
+fn dynamic() -> !void {
+  p := dyn.def_package("alias_names.runtime")!
+  p.def("type Path = String\nfn Path() -> Path { \"runtime\" }\nfn show(p: Path) -> Path { p }\nfn go() -> String { show(Path()) }")!
+  dynimport alias_names.runtime.{go}
+  print(go())
+}

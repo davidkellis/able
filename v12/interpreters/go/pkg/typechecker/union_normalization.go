@@ -81,6 +81,32 @@ func normalizeUnionMembers(members []unionMember, opts unionNormalizationOptions
 	return UnionLiteralType{Members: out}
 }
 
+// nullableOf is `?T`, the union of nil and T (§4.6.2). A union T takes nil as
+// one more member, so `?(A | B)` is `nil | A | B`, and `?(!T)` is `!(?T)`:
+// both are `nil | Error | T` (§11.2.1).
+func nullableOf(inner Type) Type {
+	expanded := expandAliasForUnion(inner)
+	if success, ok := resultSuccessType(expanded); ok {
+		if union, named := expanded.(UnionType); named {
+			union.Variants = append([]Type(nil), union.Variants...)
+			for i, variant := range union.Variants {
+				if !isResultErrorVariant(variant) {
+					union.Variants[i] = nullableOf(variant)
+				}
+			}
+			return union
+		}
+		return AppliedType{Base: StructType{StructName: "Result"}, Arguments: []Type{nullableOf(success)}}
+	}
+	switch v := expanded.(type) {
+	case NullableType:
+		return v
+	case UnionLiteralType:
+		return normalizeUnionTypes(append([]Type{PrimitiveType{Kind: PrimitiveNil}}, v.Members...))
+	}
+	return NullableType{Inner: inner}
+}
+
 func unionVariantsFromType(t Type) []Type {
 	switch v := t.(type) {
 	case UnionLiteralType:

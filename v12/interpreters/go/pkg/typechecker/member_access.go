@@ -21,7 +21,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		c.infer.set(expr, UnknownType{})
 		return nil, UnknownType{}
 	}
-	objectDiags, objectType := c.checkExpression(env, expr.Object)
+	objectDiags, objectType := c.checkTypeNamePosition(env, expr.Object)
 	diags = append(diags, objectDiags...)
 	wrapType := objectType
 	previousMemberAccess, previousEnv := c.activeMemberAccess, c.memberAccessEnv

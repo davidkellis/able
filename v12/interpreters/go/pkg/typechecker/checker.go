@@ -20,6 +20,8 @@ type Checker struct {
 	propagatedFailureStack []failureFrame // context.go
 	taskBodyDepth          int            // spawn and iterator bodies
 	generatorFrame         int            // len(returnTypeStack)+1 directly inside a generator body
+	deferredDepth          int            // lambda and spawn bodies
+	typeNameReceiver       ast.Expression // where a type's name is allowed
 	functionGenericStack   []functionGenericContext
 	rescueDepth            int
 	breakTargets           []*breakTarget
@@ -228,6 +230,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.propagatedFailureStack = nil
 	c.taskBodyDepth = 0
 	c.generatorFrame = 0
+	c.deferredDepth = 0
 	c.functionGenericStack = nil
 	c.rescueDepth = 0
 	c.breakTargets = nil

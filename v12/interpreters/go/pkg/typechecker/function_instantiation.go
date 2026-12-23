@@ -184,6 +184,9 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 		}
 		return result
 	}
+	if members, ok := unionInferenceMembers(expected); ok {
+		return c.inferUnionArguments(members, actual, subst, node, index)
+	}
 	switch exp := expected.(type) {
 	case TypeParameterType:
 		return bindTypeParameter(exp.ParameterName, actual, subst, node, index)

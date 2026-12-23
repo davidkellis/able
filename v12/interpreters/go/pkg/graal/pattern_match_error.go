@@ -18,11 +18,11 @@ func patternTypeLabel(typ valType) string {
 		return "Array"
 	case kindStruct:
 		if layout := allStructs[typ.class]; layout != nil {
-			return layout.name
+			return lexicalSourceName(layout.name)
 		}
 	case kindInterface:
 		if iface := allIfaces[typ.class]; iface != nil {
-			return iface.name
+			return lexicalSourceName(iface.name)
 		}
 	case kindOption:
 		return "?" + patternLabelOperand(patternTypeLabel(*typ.elem), " | ")

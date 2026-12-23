@@ -1,0 +1,17 @@
+{
+  "description": "partially applied and aliased constructors as implementation targets",
+  "expect": {
+    "stdout": [
+      "3",
+      "<3>",
+      "2",
+      "entry a",
+      "1",
+      "box",
+      "maybe",
+      "row",
+      "6"
+    ],
+    "exit": 0
+  }
+}

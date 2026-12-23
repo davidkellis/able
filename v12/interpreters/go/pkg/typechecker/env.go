@@ -13,6 +13,9 @@ type Environment struct {
 	localLambdas   map[string]*localLambdaBinding
 	declaredTypes  map[string]Type
 	typeNamespaces map[string]bool
+	// typeBindings are the names in typeNamespaces that a binding gave a type
+	// (`HashMap := KernelHashMap`) rather than a declaration or an import.
+	typeBindings map[string]bool
 	// literalInits holds unannotated bindings declared from an unsuffixed
 	// numeric literal whose type is not yet constrained (spec 6.1.1).
 	literalInits map[string]ast.Expression

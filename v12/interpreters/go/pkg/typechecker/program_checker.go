@@ -9,6 +9,7 @@ import (
 
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/driver"
+	"able/interpreter-go/pkg/shadow"
 )
 
 var reexportedSymbols = map[string]string{
@@ -110,9 +111,12 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		}
 	}
 	pc.freezeProgramRangeSelections(program, inferred, methodSelections)
+	for i := range diagnostics {
+		diagnostics[i].Diagnostic.Message = shadow.SourceName(diagnostics[i].Diagnostic.Message)
+	}
 	return CheckResult{
 		Diagnostics: diagnostics,
-		Packages:    pc.clonePackageSummaries(),
+		Packages:    shadow.SourceNames(pc.clonePackageSummaries()),
 		Inferred:    inferred,
 		LaterUse:    laterUse,
 		Methods:     methodSelections,

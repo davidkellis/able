@@ -1,0 +1,50 @@
+package exec_04_05_04_generic_literal_field_shapes
+
+## Semantics (spec 4.5.2, 4.1.6): a generic struct literal takes its type
+## arguments from field values of any shape: arrays, nullables, results,
+## unions, functions and other generic structs, named or positional; or from
+## the instance its context expects, also inside a nullable or a union.
+
+struct Q { b: i32 }
+struct Items T { x: Array T, y: ?T }
+struct Outcome T { r: !T }
+struct OrText T { r: T | String }
+struct Link T { v: T, next: ?Link T }
+struct Make T { f: () -> T }
+struct Nested K V { a: Array (Array K), p: Items V }
+struct Row T { Array T }
+struct Cell T { v: T }
+struct Slots { a: ?Cell i64, b: Cell u8 | String }
+struct Pairs T { a: T, b: Array T }
+
+methods Items T { fn first(self: Self) -> ?T { self.x.get(0) } }
+
+fn wrap<T>(t: T) -> Items T { Items { x: [t], y: t } }
+fn none<T>() -> Array T { [] }
+
+fn main() -> void {
+  p := Items { x: [Q { b: 6 }], y: nil }
+  print(p.x[0]!!.b)
+  late := Items { x: [], y: Q { b: 7 } }
+  print(late.y!!.b)
+  empty := Items { x: none(), y: Q { b: 17 } }
+  print(empty.y!!.b)
+  print(wrap(Q { b: 8 }).y!!.b)
+  texts: Array String := ["b"]
+  print(Items { x: texts, y: nil }.first() match { case nil => "end", case s: String => s })
+  link := Link { v: Q { b: 1 }, next: Link { v: Q { b: 2 }, next: nil } }
+  print(link.next!!.v.b)
+  print(Make { f: { => Q { b: 9 } } }.f().b)
+  nested := Nested { a: [["k"]], p: late }
+  print(`${nested.a[0]!![0]!!}${nested.p.y!!.b}`)
+  row := Row { [Q { b: 5 }] }
+  print(row.0[0]!!.b)
+  Outcome { r: Q { b: 3 } }.r match { case _: Error => print("error"), case q: Q => print(q.b) }
+  OrText { r: Q { b: 4 } }.r match { case q: Q => print(q.b), case s: String => print(s) }
+  pairs := Pairs { a: 0, b: [7_i64] }
+  wide: i64 := pairs.a
+  print(wide)
+  slots := Slots { a: Cell { v: 21 }, b: Cell { v: 22 } }
+  print(slots.a!!.v)
+  slots.b match { case c: Cell u8 => print(c.v), case s: String => print(s) }
+}

@@ -85,7 +85,7 @@ func (g *gen) stringifyStructFields(at ast.Node, typ valType) error {
 	g.a.astore(value.slot, typ.class)
 	g.a.newObject("java/lang/StringBuilder")
 	g.a.dup()
-	g.a.ldcString(layout.name + " {")
+	g.a.ldcString(lexicalSourceName(layout.name) + " {")
 	g.a.invoke(0xb7, "java/lang/StringBuilder", "<init>", "(Ljava/lang/String;)V", true)
 	g.a.astore(builder.slot, "java/lang/StringBuilder")
 	for i, field := range fields {

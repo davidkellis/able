@@ -1,0 +1,23 @@
+package exec_04_07_02_duplicate_implementations_diag
+
+## Spec 4.7.2, 10.2.6: a second unnamed implementation for the same target is
+## an error at its declaration, also through an alias or a derive. Different
+## constraints are ordered by specificity and named implementations coexist.
+interface Name for T { fn name(self: Self) -> String }
+type UserID = u64
+struct Box T { v: T }
+struct Key { n: i32 }
+
+impl Name for u64 { fn name(self: Self) -> String { "a" } }
+impl Name for UserID { fn name(self: Self) -> String { "b" } }
+Other = impl Name for u64 { fn name(self: Self) -> String { "c" } }
+
+impl<T> Name for Box T { fn name(self: Self) -> String { "a" } }
+impl<U> Name for Box U { fn name(self: Self) -> String { "b" } }
+impl<T: Name> Name for Box T { fn name(self: Self) -> String { "c" } }
+impl Name for Box i32 { fn name(self: Self) -> String { "d" } }
+
+derive Eq for Key
+impl Eq for Key { fn eq(self: Self, other: Self) -> bool { true } }
+
+fn main() -> void {}

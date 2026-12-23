@@ -3,6 +3,7 @@ package driver
 import (
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/derive"
+	"able/interpreter-go/pkg/shadow"
 )
 
 // ExpandDerivedImplementations supplies method bodies while all imported
@@ -13,6 +14,12 @@ func ExpandDerivedImplementations(program *Program) error {
 		if module != nil {
 			packages[module.Package] = module.AST
 		}
+	}
+	// A derive names the kernel's interfaces, whatever the package calls its
+	// own types.
+	shadow.Mark(packages)
+	for _, module := range packages {
+		derive.ExpandConstructorTargets(module, packages)
 	}
 	for _, module := range program.Modules {
 		if module != nil {

@@ -95,7 +95,7 @@ func (g *gen) emitSemanticNominalText(typ valType, value int) error {
 		sort.Slice(fields, func(i, j int) bool { return fields[i].name < fields[j].name })
 	}
 	builder := g.allocSlot(nilType())
-	emitTextBuilder(g.a, layout.name+" {")
+	emitTextBuilder(g.a, lexicalSourceName(layout.name)+" {")
 	g.a.astore(builder.slot, "java/lang/StringBuilder")
 	for i, field := range fields {
 		prefix := " "

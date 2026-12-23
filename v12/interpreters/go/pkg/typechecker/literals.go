@@ -192,7 +192,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 	case *ast.Identifier:
 		if typ, ok := env.Lookup(e.Name); ok {
 			c.infer.set(e, typ)
-			return nil, typ
+			return c.typeNameValueDiagnostics(env, e, typ), typ
 		}
 		if c.typeParamInScope(e.Name) {
 			typ := TypeParameterType{ParameterName: e.Name}
@@ -499,7 +499,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			})
 		}
 	} else {
-		calleeDiags, inferred := c.checkExpression(env, e.Callee)
+		calleeDiags, inferred := c.checkTypeNamePosition(env, e.Callee)
 		diags = append(diags, calleeDiags...)
 		calleeType = inferred
 	}

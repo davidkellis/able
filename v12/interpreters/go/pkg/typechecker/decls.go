@@ -103,7 +103,7 @@ func (c *Checker) collectDeclarations(module *ast.Module) []Diagnostic {
 	for name := range c.localTypeNames {
 		collector.env.typeNamespaces[name] = true
 	}
-	return collector.diags
+	return append(collector.diags, c.declarationDiagnostics(module)...)
 }
 
 // refreshTypeDeclarations resolves fields and variants once every local type
