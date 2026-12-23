@@ -696,7 +696,7 @@ func (w *specState) materializeMethod(tmpl ifaceMethod, bound map[string]valType
 	for name, typ := range bound {
 		copied[name] = typ
 	}
-	slots.specialized = append(slots.specialized, specializedMethod{tmpl: tmpl, bound: copied, concrete: concrete})
+	slots.specialized = append(slots.specialized, specializedMethod{tmpl: tmpl, bound: copied, concrete: concrete, scope: currentTypes(), evidence: bodyEvidence})
 	seen := map[string]bool{}
 	for _, layout := range allImplementationLayouts(w.structs) {
 		if layout == nil || seen[layout.className] {
@@ -784,6 +784,9 @@ func buildImplSpec(filename string, impl genericImpl, concrete ifaceMethod, boun
 	if impl.source != nil {
 		source = impl.source
 	}
+	// Generic code uses the implementations chosen at its call (§10.3.5), which
+	// neither the interface's nor the implementation's package need import.
+	callSite := currentTypes()
 	if source != nil && source.implementation != nil && source.implementation.site != nil && source.implementation.site.home != nil {
 		previous := currentTypes()
 		defer previous.activate()
@@ -800,7 +803,7 @@ func buildImplSpec(filename string, impl genericImpl, concrete ifaceMethod, boun
 		subst[parameter.Name.Name] = bound[name]
 	}
 	concrete.ifaceSubst = impl.method.ifaceSubst
-	actual, err := concreteInterfaceMethod(concrete, layoutSelfType(impl.layout), structs, ifaces, subst)
+	actual, err := concreteInterfaceMethod(concrete, layoutSelfType(impl.layout), structs, ifaces, subst, callSite)
 	if err != nil {
 		return nil, err
 	}
@@ -812,7 +815,7 @@ func buildImplSpec(filename string, impl genericImpl, concrete ifaceMethod, boun
 	if via == nil {
 		via = impl.method.owner
 	}
-	sig, err := implMethodSig(filename, structs, ifaces, impl.layout, via, &definition, actual, subst)
+	sig, err := implMethodSig(filename, structs, ifaces, impl.layout, via, &definition, actual, subst, callSite)
 	if err != nil {
 		return nil, err
 	}
@@ -823,6 +826,19 @@ func buildImplSpec(filename string, impl genericImpl, concrete ifaceMethod, boun
 	}
 	sourceOrigins[&definition] = sourceFile(impl.fn, filename)
 	return sig, nil
+}
+
+// build specializes impl for a method another caller already materialized,
+// from that caller's scope.
+func (spec specializedMethod) build(filename string, impl genericImpl, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) (*fnSig, error) {
+	previous, evidence := currentTypes(), bodyEvidence
+	spec.scope.activate()
+	bodyEvidence = spec.evidence
+	defer func() {
+		previous.activate()
+		bodyEvidence = evidence
+	}()
+	return buildImplSpec(filename, impl, spec.concrete, spec.bound, structs, ifaces)
 }
 
 func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) ([]*fnSig, error) {
@@ -851,7 +867,7 @@ func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[s
 				if bridged && implementationMemo != "verify" {
 					continue
 				}
-				sig, err := buildImplSpec(filename, impl, spec.concrete, spec.bound, structs, ifaces)
+				sig, err := spec.build(filename, impl, structs, ifaces)
 				if err != nil {
 					return nil, err
 				}

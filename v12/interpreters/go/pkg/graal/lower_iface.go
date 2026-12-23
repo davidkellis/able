@@ -26,7 +26,8 @@ type ifaceMethod struct {
 	specialization  string
 	// callerEvidence lists implementations that satisfy the method's where
 	// clauses only in the implementing package; its default body may use them.
-	callerEvidence []*ifaceLayout
+	callerEvidence   []*ifaceLayout
+	callerParameters map[string]valType // the type parameters they prove
 }
 
 type genericImpl struct {
@@ -42,6 +43,8 @@ type specializedMethod struct {
 	tmpl     ifaceMethod
 	bound    map[string]valType
 	concrete ifaceMethod
+	scope    typeScope // of the call that required it
+	evidence []*ifaceLayout
 }
 
 type ifaceLayout struct {
@@ -458,7 +461,7 @@ func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, if
 	return fns, iface, nil
 }
 
-func implMethodSig(filename string, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, layout *structLayout, iface *ifaceLayout, fn *ast.FunctionDefinition, method ifaceMethod, subst map[string]valType) (*fnSig, error) {
+func implMethodSig(filename string, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, layout *structLayout, iface *ifaceLayout, fn *ast.FunctionDefinition, method ifaceMethod, subst map[string]valType, callers ...typeScope) (*fnSig, error) {
 	self := layoutSelfType(layout)
 	if target := implementationTarget(iface); target.same(self) {
 		self = target
@@ -468,7 +471,7 @@ func implMethodSig(filename string, structs map[string]*structLayout, ifaces map
 	// enters the interface's own types itself and falls back to this scope for
 	// where-clause obligations only the implementing package can prove, as a
 	// default body's `where C A: Default` on a collection declared beside its impl.
-	concrete, err := concreteInterfaceMethod(method, self, structs, ifaces, subst)
+	concrete, err := concreteInterfaceMethod(method, self, structs, ifaces, subst, callers...)
 	if err != nil {
 		return nil, err
 	}
@@ -497,9 +500,12 @@ func implMethodSig(filename string, structs map[string]*structLayout, ifaces map
 				}
 			}
 		}
-		concrete, err = concreteInterfaceMethod(method, self, structs, ifaces, originalSubst)
+		concrete, err = concreteInterfaceMethod(method, self, structs, ifaces, originalSubst, callers...)
 		if err != nil {
 			return nil, err
+		}
+		for name, proven := range concrete.callerParameters {
+			subst[name] = proven
 		}
 	}
 	if method.sig != nil && fn.Body == method.sig.DefaultImpl {

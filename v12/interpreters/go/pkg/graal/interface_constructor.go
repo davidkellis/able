@@ -250,42 +250,57 @@ func ordinaryInterfaceWhere(where []*ast.WhereClauseConstraint, generics []*ast.
 // Extend B`). Names resolve in the interface's scope; the evidence is the
 // caller's, where C was chosen (Enumerable lives in able.core.iteration, which
 // cannot see `impl Default for Vector T`), falling back to the interface's.
-// It returns the implementations only the caller's scope proved: the default
-// body receives the implementation chosen at its call (§10.3.4).
-func checkConstructorWhere(method ifaceMethod, bound map[string]valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, caller ...typeScope) ([]*ifaceLayout, error) {
+// It returns the implementations only a caller's scope proved, and the type
+// parameters they were chosen for: the default body receives the
+// implementation chosen at its call (§10.3.4).
+func checkConstructorWhere(method ifaceMethod, bound map[string]valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, callers ...typeScope) ([]*ifaceLayout, map[string]valType, error) {
 	if method.sig == nil {
-		return nil, nil
+		return nil, nil, nil
 	}
 	var chosen []*ifaceLayout
+	var parameters map[string]valType
 	for _, clause := range method.sig.WhereClause {
 		if clause == nil || !receiverWhereTarget(clause.TypeParam, method.owner, method.sig.GenericParams) {
 			continue
 		}
 		value, err := resolveTypeEnv(clause.TypeParam, structs, ifaces, bound)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		for _, constraint := range clause.Constraints {
 			class, err := constraintClass(constraint, structs, ifaces, bound)
 			if err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 			if _, err := bindConstraintDictionaries(value, []string{class}, structs, ifaces); err != nil {
-				if len(caller) == 0 {
-					return nil, err
-				}
-				inner := currentTypes()
-				caller[0].activate()
-				proven, callerErr := bindConstraintDictionaries(value, []string{class}, structs, ifaces)
-				inner.activate()
-				if callerErr != nil {
-					return nil, err
+				proven, ok := proveInScopes(value, class, structs, ifaces, callers)
+				if !ok {
+					return nil, nil, err
 				}
 				chosen = append(chosen, proven.dictionaries[len(value.dictionaries):]...)
+				value = proven
+				if name, ok := typeNameOf(clause.TypeParam); ok {
+					if parameters == nil {
+						parameters = map[string]valType{}
+					}
+					parameters[name] = proven
+				}
 			}
 		}
 	}
-	return chosen, nil
+	return chosen, parameters, nil
+}
+
+func proveInScopes(value valType, class string, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, scopes []typeScope) (valType, bool) {
+	inner := currentTypes()
+	defer inner.activate()
+	for _, scope := range scopes {
+		scope.activate()
+		if proven, err := bindConstraintDictionaries(value, []string{class}, structs, ifaces); err == nil {
+			return proven, true
+		}
+	}
+	return valType{}, false
 }
 
 func constructorObligations(where []*ast.WhereClauseConstraint, parameters []*ast.GenericParameter, owner *ifaceLayout, ambient map[string]valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) (map[string]bool, error) {

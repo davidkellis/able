@@ -17,6 +17,7 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 		return nil, false, nil
 	}
 	var selected *fnSig
+	var method ifaceMethod
 	for _, bound := range layout.methodImpls {
 		if bound.method.name != name || !bound.method.static || !dictionaryAllows(typ, bound.iface) {
 			continue
@@ -36,12 +37,28 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 			}
 			return nil, true, g.fail(at, "static method %s is ambiguous", name)
 		}
-		selected = bound.sig
+		selected, method = bound.sig, bound.method
 	}
 	if selected == nil {
 		return nil, false, nil
 	}
-	return selected, true, nil
+	return g.staticSelfEvidence(selected, method, typ), true, nil
+}
+
+// staticSelfEvidence types a static method's result with the implementations
+// its caller chose for Self, so `T.zero() + x` finds T's Add even where only
+// the type argument's own package can see it.
+func (g *gen) staticSelfEvidence(sig *fnSig, method ifaceMethod, self valType) *fnSig {
+	if len(self.dictionaries) == 0 {
+		return sig
+	}
+	concrete, err := concreteInterfaceMethod(method, self, g.structs, g.ifaces, sig.subst)
+	if err != nil || !concrete.ret.same(sig.ret) {
+		return sig
+	}
+	typed := *sig
+	typed.ret = concrete.ret
+	return &typed
 }
 
 // constructorStaticTarget applies the implementing type constructor of an

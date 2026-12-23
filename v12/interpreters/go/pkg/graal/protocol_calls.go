@@ -49,10 +49,7 @@ func (g *gen) protocolMethod(value valType, protocol, name string, args []ast.Ex
 		}
 		bound := method
 		params := append([]valType{methodReceiverType(value, method)}, method.method.params...)
-		ret := method.method.ret
-		if method.method.selfRet {
-			ret = methodSelfResult(value, method)
-		}
+		ret := methodResultType(value, method)
 		candidates = append(candidates, &callableCandidate{bound: &bound, params: params, ret: ret,
 			patterns: concreteCallableShapes(params), arguments: args})
 	}
