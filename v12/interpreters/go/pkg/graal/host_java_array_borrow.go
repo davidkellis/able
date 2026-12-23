@@ -9,7 +9,8 @@ import "fmt"
 // returned host array without a copy. The others change representation:
 // u16, u32 and char widen and validate, u64 and the reference types convert
 // per element. Those copy in, and the host's writes are copied back after the
-// call so the observable behaviour is that of a borrowed array.
+// call so the observable behaviour is that of a borrowed array; they copy a
+// result too, except a String[], whose elements are only checked.
 type javaArrayKind int
 
 const (
@@ -64,6 +65,9 @@ func javaArrayConversions(typ valType) (string, string) {
 		return inside, outside + "return new " + array + "(copy);"
 	}
 	inside := javaHostType(elem) + "[] copy=new " + javaArrayAllocation(elem, "x.size") + "; for(int i=0;i<copy.length;i++) copy[i]=" + javaIntoHost(elem, "x.get((long)i)") + "; return copy;"
+	if elem.kind == kindString {
+		return inside, "java.util.Objects.requireNonNull(x,\"null host array\"); for(String value:x) " + javaFromHost(elem, "value") + "; return new " + array + "(x);"
+	}
 	outside := "java.util.Objects.requireNonNull(x,\"null host array\"); " + array + " copy=new " + array + "(x.length); for(int i=0;i<x.length;i++) copy.set((long)i," + javaFromHost(elem, "x[i]") + "); return copy;"
 	return inside, outside
 }

@@ -64,3 +64,17 @@ func TestJavaHostFloatArraysAndNestedPrimitiveArrays(t *testing.T) {
  fn main()->void{print(check_singles(singles()));print(check_doubles(doubles()));rows:Array(Array u8):=[[128_u8]];copy:=nested(rows);print(rows);print(copy);copy[0]or{e=>raise e};print(rows)}`
 	runScopedSource(t, source, "true\ntrue\n[[255]]\n[[255]]\n[[255]]\n", false)
 }
+
+// A returned String[] becomes the Able array itself: it grows like any other,
+// its elements are still checked, and a returned argument stays separate.
+func TestJavaHostStringArrayResults(t *testing.T) {
+	source := `extern java fn words()->Array String{return new String[]{"a","é€"};}
+ extern java fn echo(value:Array String)->Array String{return value;}
+ extern java fn broken(kind:i32)->!(Array String){return new String[]{"a",kind==0?null:"\ud800"};}
+ fn main()->void{
+  a:=words();a.push("z");a[0]="b";print(a);print(words())
+  c:Array String:=["x"];d:=echo(c);d[0]="y";d.push("w");print(c);print(d)
+  for kind in [0,1]{print(broken(kind) match{case _:Array String=>"accepted",case _:Error=>"rejected"})}
+ }`
+	runScopedSource(t, source, "[b, é€, z]\n[a, é€]\n[x]\n[y, w]\nrejected\nrejected\n", false)
+}
