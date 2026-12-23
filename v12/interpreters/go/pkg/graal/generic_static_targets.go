@@ -1,7 +1,9 @@
 package graal
 
 import (
+	"errors"
 	"fmt"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -113,6 +115,10 @@ func (g *gen) genericStaticTarget(owner, name string, args []ast.Expression, exp
 			self, err = resolveTypeEnv(method.target, structs, ifaces, inferred)
 		}
 		leave()
+		var open unresolvedTypeName
+		if errors.As(err, &open) && slices.ContainsFunc(method.ownerParams, func(parameter *ast.GenericParameter) bool { return parameter.Name.Name == string(open) }) {
+			err = &undeterminedOwner{file: g.file, parameter: string(open), owner: owner, method: name}
+		}
 		if err != nil {
 			failure = err
 			continue

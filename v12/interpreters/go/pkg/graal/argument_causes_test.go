@@ -25,7 +25,7 @@ fn main() -> void {
 		"nested":   "s.it(\"a\") { t => over(\"b\") { u =>\n" + body + "} }",
 	} {
 		_, err := compileEntrySource(t, declarations+call+"\n}\n")
-		if err == nil || !strings.Contains(err.Error(), ":12: ") || strings.Contains(err.Error(), "overloads") || strings.Contains(err.Error(), " it ") {
+		if err == nil || !strings.Contains(err.Error(), ":12:6: ") || strings.Contains(err.Error(), "overloads") || strings.Contains(err.Error(), " it ") {
 			t.Errorf("%s: %v, want the error of line 12", name, err)
 		}
 	}

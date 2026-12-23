@@ -246,7 +246,7 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 				continue
 			}
 			if _, ok := pkgIndex[dep]; !ok {
-				return nil, &PackageNotFoundError{Package: dep, Importer: name}
+				return nil, &PackageNotFoundError{Package: dep, Importer: name, Place: importPlace(fileMods, dep)}
 			}
 			if _, err := loadPackage(dep); err != nil {
 				return nil, err

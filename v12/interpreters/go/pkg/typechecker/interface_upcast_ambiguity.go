@@ -12,6 +12,12 @@ func (c *Checker) staticInterfaceUpcastAmbiguity(actual, expected Type) string {
 	}
 	iface, args, ok := interfaceFromType(expected)
 	if !ok {
+		// The elements of an array literal upcast one by one.
+		element, array := arrayElementType(normalizeSpecialType(actual))
+		target, expectsArray := arrayElementType(normalizeSpecialType(expected))
+		if array && expectsArray {
+			return c.staticInterfaceUpcastAmbiguity(element, target)
+		}
 		return ""
 	}
 	return c.interfaceUpcastAmbiguityForSubject(actual, iface, args)
@@ -41,6 +47,15 @@ func (c *Checker) interfaceUpcastAmbiguityForSubject(subject Type, iface Interfa
 				return detail
 			}
 		}
+	}
+	return ""
+}
+
+// ambiguityNote ends a type mismatch message with the candidates of an
+// ambiguous upcast, when that is what went wrong (§10.2.5).
+func (c *Checker) ambiguityNote(actual, expected Type) string {
+	if detail := c.staticInterfaceUpcastAmbiguity(actual, expected); detail != "" {
+		return ": " + detail
 	}
 	return ""
 }

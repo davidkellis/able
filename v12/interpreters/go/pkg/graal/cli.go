@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"able/interpreter-go/pkg/driver"
@@ -135,7 +136,11 @@ func Run(args []string) int {
 				fmt.Fprintln(os.Stderr, diagnosticErr)
 			}
 		}
-		fmt.Fprintln(os.Stderr, err)
+		if *dynamicSource || *dynamicEval || *dynamicPackage != "" {
+			fmt.Fprintln(os.Stderr, err)
+		} else {
+			fmt.Fprintln(os.Stderr, sourceDiagnostic(err))
+		}
 		var missing *driver.PackageNotFoundError
 		if *dynamicPackage != "" && errors.As(err, &missing) && missing.Package == *dynamicPackage {
 			return 3
@@ -154,4 +159,16 @@ func Run(args []string) int {
 		fmt.Fprintf(os.Stderr, "wrote %s\n", dest)
 	}
 	return 0
+}
+
+var locatedMessage = regexp.MustCompile(`^\S+:\d+(:\d+)?: `)
+
+// sourceDiagnostic words an error in the program as the source checker words
+// its own: which of the two found it does not matter to the reader.
+func sourceDiagnostic(err error) string {
+	message := err.Error()
+	if locatedMessage.MatchString(message) {
+		return "typechecker: " + message
+	}
+	return message
 }

@@ -408,7 +408,7 @@ func (c *Checker) applyFunctionCallSignature(
 					})
 				} else {
 					diags = append(diags, Diagnostic{
-						Message: fmt.Sprintf("typechecker: argument %d has type %s, expected %s", i+1, typeName(argTypes[i]), typeName(expected)),
+						Message: fmt.Sprintf("typechecker: argument %d has type %s, expected %s%s", i+1, typeName(argTypes[i]), typeName(expected), c.ambiguityNote(argTypes[i], expected)),
 						Node:    args[i],
 					})
 				}
@@ -436,7 +436,7 @@ func (c *Checker) applyFunctionCallSignature(
 				})
 			} else {
 				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: argument %d has type %s, expected %s", i+1, typeName(argTypes[i]), typeName(expected)),
+					Message: fmt.Sprintf("typechecker: argument %d has type %s, expected %s%s", i+1, typeName(argTypes[i]), typeName(expected), c.ambiguityNote(argTypes[i], expected)),
 					Node:    args[i],
 				})
 			}

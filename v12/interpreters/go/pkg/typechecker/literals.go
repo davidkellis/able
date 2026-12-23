@@ -682,7 +682,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 						})
 					} else {
 						diags = append(diags, assignabilityDiagnostic(
-							fmt.Sprintf("typechecker: argument %d has type %s, expected %s", i+1, typeName(argTypesForCheck[i]), typeName(expected)),
+							fmt.Sprintf("typechecker: argument %d has type %s, expected %s%s", i+1, typeName(argTypesForCheck[i]), typeName(expected), c.ambiguityNote(argTypesForCheck[i], expected)),
 							argsForCheck[i],
 							argTypesForCheck[i],
 							expected,
@@ -716,7 +716,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 					})
 				} else {
 					diags = append(diags, assignabilityDiagnostic(
-						fmt.Sprintf("typechecker: argument %d has type %s, expected %s", i+1, typeName(argTypesForCheck[i]), typeName(expected)),
+						fmt.Sprintf("typechecker: argument %d has type %s, expected %s%s", i+1, typeName(argTypesForCheck[i]), typeName(expected), c.ambiguityNote(argTypesForCheck[i], expected)),
 						argsForCheck[i],
 						argTypesForCheck[i],
 						expected,

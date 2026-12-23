@@ -146,7 +146,8 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 			}
 		}
 		if err != nil {
-			if _, unresolved := err.(unresolvedTypeName); unresolved {
+			_, unresolved := err.(unresolvedTypeName)
+			if _, open := err.(*undeterminedOwner); unresolved || open {
 				if structure, union := g.receiverFactoryOwner(n.Right); structure != nil || union != nil {
 					return g.fail(n, "cannot infer the type arguments of %s; annotate the declaration (%s: Type Args := ...)", lexicalSourceName(id.Name), lexicalSourceName(id.Name))
 				}

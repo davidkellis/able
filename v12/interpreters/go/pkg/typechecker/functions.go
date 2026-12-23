@@ -189,10 +189,11 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 				if !assignable {
 					diags = append(diags, assignabilityDiagnostic(
 						fmt.Sprintf(
-							"typechecker: function '%s' body returns %s, expected %s",
+							"typechecker: function '%s' body returns %s, expected %s%s",
 							defName(def),
 							formatType(bodyType),
 							formatType(expectedReturn),
+							c.ambiguityNote(bodyType, expectedReturn),
 						),
 						def.Body,
 						bodyType,
@@ -515,7 +516,7 @@ func (c *Checker) checkReturnStatement(env *Environment, stmt *ast.ReturnStateme
 					}
 				}
 				if !assignable {
-					message := fmt.Sprintf("typechecker: return expects %s, got %s", typeName(expected), typeName(returnType))
+					message := fmt.Sprintf("typechecker: return expects %s, got %s%s", typeName(expected), typeName(returnType), c.ambiguityNote(returnType, expected))
 					if msg, ok := literalMismatchMessage(returnType, expected); ok {
 						message = fmt.Sprintf("typechecker: %s", msg)
 					}

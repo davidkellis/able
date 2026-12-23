@@ -118,6 +118,7 @@ func TestSyntaxErrorsNameTheirPlace(t *testing.T) {
 		{"union Kind =\n  | String\n  | i32\n", "parser: syntax error: near `| String` (line 2, column 3)"},
 		{"fn main() {\n  y := x +* 2\n}\n", "parser: syntax error: expected identifier (line 2, column 11)"},
 		{"fn main() {\n  print(1\n}\n", "parser: syntax error: expected ')' (line 3, column 1)"},
+		{"fn main() {\n  for i in 1..3 {\n    continue 'a\n  }\n}\n", "parser: syntax error: near `'a` (line 3, column 14)"},
 	} {
 		p, err := NewModuleParser()
 		if err != nil {

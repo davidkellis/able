@@ -484,11 +484,23 @@ func (g *gen) fail(node ast.Node, format string, args ...any) error {
 	return err
 }
 
-func lineOf(node ast.Node) int {
-	if node == nil {
-		return 0
+// sourcePlace is where a node starts. It prints as line:column.
+type sourcePlace struct{ line, column int }
+
+func (at sourcePlace) Format(state fmt.State, _ rune) {
+	if at.column == 0 {
+		fmt.Fprint(state, at.line)
+		return
 	}
-	return node.Span().Start.Line
+	fmt.Fprintf(state, "%d:%d", at.line, at.column)
+}
+
+func lineOf(node ast.Node) sourcePlace {
+	if node == nil {
+		return sourcePlace{}
+	}
+	start := node.Span().Start
+	return sourcePlace{line: start.Line, column: start.Column}
 }
 
 func isPrint(call *ast.FunctionCall) bool {
