@@ -47,6 +47,18 @@ func TestTestCommandCompiledReportsArchivedCompiler(t *testing.T) {
 	assertTextContainsAll(t, stderr, "archived")
 }
 
+// Exit code 1 means a test failed; a usage or discovery error is 2 (spec 17.2).
+func TestTestCommandUsageErrorsExitTwo(t *testing.T) {
+	enterTempWorkingDir(t)
+	for _, args := range [][]string{
+		{"test", "no-such-directory"}, {"test", "--no-such-flag"},
+		{"test", "--repeat", "zero"}, {"test", "--format", "xml"}, {"test", "--name"},
+	} {
+		_, stderr := runCLIExpectFailureCode(t, 2, args...)
+		assertTextContainsAll(t, stderr, "able test:")
+	}
+}
+
 // The checker types an unsuffixed literal from its context (spec 6.1.1);
 // `able test` evaluates with those types as `able run` does.
 func TestTestCommandUsesCheckedLiteralTypes(t *testing.T) {
