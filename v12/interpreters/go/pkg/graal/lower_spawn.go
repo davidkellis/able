@@ -43,7 +43,7 @@ func (g *gen) emitPreparedSpawnCall(expr *ast.SpawnExpression, sig *fnSig, resul
 	// A constructed callable is already captured. Returning it runs no user
 	// body and permits the same child-first schedule as other pure tasks.
 	site := spawnSite{target: sig.spawnTarget, result: sig.spawnResult != nil, inline: sig.spawnResult != nil || g.canInlineSpawn(sig), jvm: sig.jvm, desc: sig.desc, argc: len(sig.params), params: sig.params, ret: result,
-		wrapOption: result.kind == kindOption && sig.ret.kind != kindOption,
+		wrapOption: result.kind == kindOption && sig.ret.kind != kindOption || result.kind == kindResult && !sig.ret.same(result),
 		openResult: result.kind == kindFieldValue && sig.ret.kind != kindFieldValue, bodyRet: sig.ret}
 	if sig.spawnCallable != nil {
 		site.calleeClass = sig.spawnCallable.class
@@ -329,10 +329,16 @@ func (g *gen) emitSpawnCall(pool *constPool, site spawnSite) (methodInfo, error)
 		context.emitUnit()
 	}
 	if site.wrapOption {
-		if err := context.coerce(valueType(raw), *site.ret.elem, nil); err != nil {
+		want := site.ret
+		if want.kind == kindOption {
+			want = *want.elem
+		}
+		if err := context.coerce(valueType(raw), want, nil); err != nil {
 			return methodInfo{}, err
 		}
-		context.packSuccess(*site.ret.elem)
+		if site.ret.kind == kindOption {
+			context.packSuccess(want)
+		}
 	}
 	if site.openResult {
 		if err := context.emitSemanticValue(valueType(raw)); err != nil {

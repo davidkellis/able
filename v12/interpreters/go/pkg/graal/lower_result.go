@@ -21,6 +21,14 @@ func nullableTypeOf(elem valType) valType {
 	return outcomeType(kindOption, elem)
 }
 
+// canonicalOutcome is the one form of a type an operation built as `?(!T)`.
+func canonicalOutcome(typ valType) valType {
+	if typ.kind == kindOption && typ.elem != nil {
+		return nullableTypeOf(*typ.elem)
+	}
+	return typ
+}
+
 func nilType() valType { return valType{kind: kindNil, class: "java/lang/Object"} }
 
 func emitOutcomeClass() ([]byte, error) {
