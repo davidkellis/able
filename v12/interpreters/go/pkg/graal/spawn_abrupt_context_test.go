@@ -51,15 +51,15 @@ func TestSpawnAbruptCapturedFailureIdentity(t *testing.T) {
 }
 
 func TestSpawnAbruptKeepsKnownPayloadInvariance(t *testing.T) {
-	for _, tt := range []struct{ name, prefix, expr string }{
-		{"void", "", "spawn do{void}"},
-		{"i32", "", "spawn do{7_i32}"},
-		{"existing", "source:=spawn do{void};", "source"},
-		{"mixed", "", "spawn do{if true{raise Boom{code:7_i64}}else{void}}"},
+	for _, tt := range []struct{ name, payload, prefix, expr string }{
+		{"void", "void", "", "spawn do{void}"},
+		{"i32", "i32", "", "spawn do{7_i32}"},
+		{"existing", "void", "source:=spawn do{void};", "source"},
+		{"mixed", "void", "", "spawn do{if true{raise Boom{code:7_i64}}else{void}}"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			source := spawnAbruptIssue + `fn main()->void{` + tt.prefix + `result:=(task:Future i64:=` + tt.expr + `);print(result match{case _:Error=>"rejected",case _=>"wrong"})}`
-			runScopedSource(t, source, "rejected\n", false)
+			source := spawnAbruptIssue + `fn main()->void{` + tt.prefix + `print(do{task:Future i64:=` + tt.expr + `;"wrong"}rescue{case e:Error=>e.message()})}`
+			runScopedSource(t, source, "Typed pattern mismatch in assignment: expected Future i64, got Future "+tt.payload+"\n", false)
 		})
 	}
 }
