@@ -919,6 +919,9 @@ func typeKey(t valType) string {
 		return "void"
 	default:
 		name := strings.ReplaceAll(t.class, "/", "_")
+		if t.kind == kindResult {
+			name += "_result" // `!T` shares its class with `?T`
+		}
 		if t.elem != nil {
 			name += "_" + typeKey(*t.elem)
 		}

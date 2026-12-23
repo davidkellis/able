@@ -414,6 +414,10 @@ func resolveTypeEnv(t ast.TypeExpression, structs map[string]*structLayout, ifac
 		if !ok || base.Name == nil {
 			return valType{}, unsupportedTypeError(t)
 		}
+		if base.Name.Name == "Result" && len(generic.Arguments) == 1 {
+			// Undeclared, it is the checker's name for `!T` (§11.2.1).
+			return resolveTypeEnv(ast.NewResultTypeExpression(generic.Arguments[0]), structs, ifaces, subst)
+		}
 		if base.Name.Name != "Array" {
 			return valType{}, unresolvedTypeName(base.Name.Name)
 		}

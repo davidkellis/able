@@ -166,7 +166,7 @@ func (c *declarationCollector) resolveTypeExpressionWithOptions(expr ast.TypeExp
 			// to, so implementation signatures compare equal.
 			return applyInterfaceArgsToTargetType(base, args)
 		}
-		if unionBase, ok := base.(UnionType); ok {
+		if unionBase, ok := base.(UnionType); ok && len(args) >= len(unionBase.TypeParams) {
 			return c.instantiateUnionType(unionBase, args)
 		}
 		if base == nil {
@@ -204,11 +204,59 @@ func (c *declarationCollector) resolveTypeExpressionWithOptions(expr ast.TypeExp
 				node: member,
 			})
 		}
-		return normalizeUnionMembers(entries, unionNormalizationOptions{
+		union := normalizeUnionMembers(entries, unionNormalizationOptions{
 			warnRedundant: c.warnRedundantUnionMember,
 		})
+		if success, ok := writtenResultSuccess(union); ok {
+			return resultTypeOf(c.env, success)
+		}
+		return union
 	}
 	return UnknownType{}
+}
+
+// writtenUnionMembers lists a union's members, whether its declaration holds
+// them one by one or as a single `A | B`.
+func writtenUnionMembers(variants []ast.TypeExpression) []ast.TypeExpression {
+	var members []ast.TypeExpression
+	for _, variant := range variants {
+		if union, ok := variant.(*ast.UnionTypeExpression); ok {
+			members = append(members, writtenUnionMembers(union.Members)...)
+		} else {
+			members = append(members, variant)
+		}
+	}
+	return members
+}
+
+// writtenResultSuccess is T of a written `Error | T`, which is the type `!T`
+// (§11.2.1).
+func writtenResultSuccess(t Type) (Type, bool) {
+	literal, ok := t.(UnionLiteralType)
+	if !ok {
+		return nil, false
+	}
+	var successes []Type
+	for _, member := range literal.Members {
+		if !isResultErrorVariant(member) {
+			successes = append(successes, member)
+		}
+	}
+	if len(successes) == 0 || len(successes) != len(literal.Members)-1 {
+		return nil, false
+	}
+	return normalizeUnionTypes(successes), true
+}
+
+func resultTypeOf(env *Environment, success Type) Type {
+	if env != nil {
+		if decl, ok := env.Lookup("Result"); ok {
+			if union, ok := decl.(UnionType); ok {
+				return instantiateUnionTypeArgs(union, []Type{success})
+			}
+		}
+	}
+	return AppliedType{Base: StructType{StructName: "Result"}, Arguments: []Type{success}}
 }
 
 func (c *declarationCollector) genericApplicationHasExpectedArity(baseName string, base Type, actual int) bool {

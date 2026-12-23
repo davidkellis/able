@@ -100,12 +100,10 @@ func substituteType(t Type, subst map[string]Type) Type {
 		for i, arg := range v.Arguments {
 			args[i] = substituteType(arg, subst)
 		}
-		if appliedBase, ok := base.(AppliedType); ok {
-			combined := append([]Type{}, appliedBase.Arguments...)
-			combined = append(combined, args...)
-			return AppliedType{Base: appliedBase.Base, Arguments: combined}
+		if applied, ok := applyNullableConstructor(base, args); ok {
+			return applied
 		}
-		return AppliedType{Base: base, Arguments: args}
+		return applyConstructor(base, args)
 	case UnionLiteralType:
 		members := make([]Type, len(v.Members))
 		for i, member := range v.Members {

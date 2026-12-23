@@ -49,7 +49,11 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 	}
 	if expr.StructType != nil && expr.StructType.Name != "" {
 		structName = expr.StructType.Name
-		if typ, ok := c.lookupTypeName(structName); ok {
+		typ, ok := c.lookupTypeName(structName)
+		if !ok && c.bodySelf.named(structName) && c.bodySelf.self != nil {
+			typ, ok = c.bodySelf.self, true
+		}
+		if ok {
 			switch resolved := typ.(type) {
 			case StructType:
 				structInfo = resolved

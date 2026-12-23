@@ -1,0 +1,31 @@
+{
+  "description": "Constructor interfaces implemented for partially applied unions and constructor aliases",
+  "expect": {
+    "stdout": [
+      "n4",
+      "left",
+      "6",
+      "none",
+      "s2",
+      "bad",
+      "k4",
+      "3",
+      "3",
+      "1",
+      "9",
+      "4",
+      "n4",
+      "left",
+      "6",
+      "none",
+      "s2",
+      "bad",
+      "k4",
+      "3",
+      "3",
+      "1",
+      "9",
+      "4"
+    ]
+  }
+}

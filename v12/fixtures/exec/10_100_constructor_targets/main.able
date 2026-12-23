@@ -1,0 +1,186 @@
+package main
+
+## Targets of constructor interfaces (spec 10.2.3): a partially applied union,
+## and aliases naming a constructor, including `nil | T` and `Error | T`, which
+## are the types `?T` and `!T`. In a body, Self and `Self A` are types.
+
+interface Functor A for F _ {
+  fn fmap<B>(self: Self A, f: A -> B) -> Self B
+}
+interface Orelse A for F _ {
+  fn or_else(self: Self A, other: Self A) -> Self A
+}
+
+struct Lf L { l: L }
+struct Rt R { r: R }
+union Ei L R = Lf L | Rt R
+impl Functor R for Ei L {
+  fn fmap<B>(self: Self R, f: R -> B) -> Self B {
+    self match { case x: Lf L => x, case Rt { r } => Rt { r: f(r) } }
+  }
+}
+
+type Opt T = nil | T
+impl Functor A for Opt {
+  fn fmap<B>(self: Self A, f: A -> B) -> Self B { self match { case nil => nil, case a: A => f(a) } }
+}
+type Res T = Error | T
+impl Functor A for Res {
+  fn fmap<B>(self: Self A, f: A -> B) -> Self B { self match { case e: Error => e, case a: A => f(a) } }
+}
+struct Two K V { k: K, v: V }
+type Tagged V = Two String V
+impl Functor V for Tagged {
+  fn fmap<B>(self: Self V, f: V -> B) -> Self B { Two { k: self.k, v: f(self.v) } }
+}
+
+union Maybe T = nil | T
+impl Orelse A for Maybe {
+  fn or_else(self: Self A, other: Self A) -> Self A { self match { case nil => other, case x: Self A => x } }
+}
+impl Orelse A for Array {
+  fn or_else(self: Self A, other: Self A) -> Self A {
+    all: Self A := []
+    for x in self { all.push(x) }
+    for x in other { all.push(x) }
+    all
+  }
+}
+
+struct Bad {}
+impl Error for Bad {
+  fn message(self: Self) -> String { "bad" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+fn get(k: i32) -> !i32 { if k > 0 { k } else { Bad {} } }
+fn written(k: i32) -> Error | i32 { get(k) }
+
+struct P { x: i32 }
+methods P {
+  fn of(v: i32) -> Self { Self { x: v } }
+  fn inc(self: Self) -> Self {
+    all: Array Self := [Self.of(self.x + 1)]
+    all[0]!!
+  }
+}
+
+fn side(e: Ei String i32) -> String {
+  e.fmap({ x => `n${x}` }) match { case Lf { l } => l, case Rt { r } => r }
+}
+
+fn compiled() {
+  print(side(Rt { r: 4 }))
+  print(side(Lf { l: "left" }))
+  z: ?i32 := 5
+  print(z.fmap({ x => x + 1 }) or { 0 })
+  none: Opt i32 := nil
+  print(none.fmap({ x => `s${x}` }) or { "none" })
+  good: !i32 := get(2)
+  print(good.fmap({ x => `s${x}` }) or { "failed" })
+  bad: Error | i32 := written(0)
+  print(bad.fmap({ x => `s${x}` }) or { e => e.message() })
+  t := Two { k: "k", v: 2 }.fmap({ x => x * 2 })
+  print(`${t.k}${t.v}`)
+  a: Maybe i32 := nil
+  b: Maybe i32 := 3
+  print(a.or_else(b) or { 0 })
+  print([1, 2].or_else([3]).len())
+  results: Array (Error | i32) := [get(1), written(0)]
+  for r in results { print(r or { 9 }) }
+  print(P.of(3).inc().x)
+}
+
+fn main() {
+  compiled()
+  ## The same program as runtime-defined code.
+  p := dyn.def_package("rules.rt") or { e => raise e }
+  p.def("
+interface Functor A for F _ {
+  fn fmap<B>(self: Self A, f: A -> B) -> Self B
+}
+interface Orelse A for F _ {
+  fn or_else(self: Self A, other: Self A) -> Self A
+}
+
+struct Lf L { l: L }
+struct Rt R { r: R }
+union Ei L R = Lf L | Rt R
+impl Functor R for Ei L {
+  fn fmap<B>(self: Self R, f: R -> B) -> Self B {
+    self match { case x: Lf L => x, case Rt { r } => Rt { r: f(r) } }
+  }
+}
+
+type Opt T = nil | T
+impl Functor A for Opt {
+  fn fmap<B>(self: Self A, f: A -> B) -> Self B { self match { case nil => nil, case a: A => f(a) } }
+}
+type Res T = Error | T
+impl Functor A for Res {
+  fn fmap<B>(self: Self A, f: A -> B) -> Self B { self match { case e: Error => e, case a: A => f(a) } }
+}
+struct Two K V { k: K, v: V }
+type Tagged V = Two String V
+impl Functor V for Tagged {
+  fn fmap<B>(self: Self V, f: V -> B) -> Self B { Two { k: self.k, v: f(self.v) } }
+}
+
+union Maybe T = nil | T
+impl Orelse A for Maybe {
+  fn or_else(self: Self A, other: Self A) -> Self A { self match { case nil => other, case x: Self A => x } }
+}
+impl Orelse A for Array {
+  fn or_else(self: Self A, other: Self A) -> Self A {
+    all: Self A := []
+    for x in self { all.push(x) }
+    for x in other { all.push(x) }
+    all
+  }
+}
+
+struct Bad {}
+impl Error for Bad {
+  fn message(self: Self) -> String { \"bad\" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+fn get(k: i32) -> !i32 { if k > 0 { k } else { Bad {} } }
+fn written(k: i32) -> Error | i32 { get(k) }
+
+struct P { x: i32 }
+methods P {
+  fn of(v: i32) -> Self { Self { x: v } }
+  fn inc(self: Self) -> Self {
+    all: Array Self := [Self.of(self.x + 1)]
+    all[0]!!
+  }
+}
+
+fn side(e: Ei String i32) -> String {
+  e.fmap({ x => `n${x}` }) match { case Lf { l } => l, case Rt { r } => r }
+}
+
+fn run() {
+  print(side(Rt { r: 4 }))
+  print(side(Lf { l: \"left\" }))
+  z: ?i32 := 5
+  print(z.fmap({ x => x + 1 }) or { 0 })
+  none: Opt i32 := nil
+  print(none.fmap({ x => `s${x}` }) or { \"none\" })
+  good: !i32 := get(2)
+  print(good.fmap({ x => `s${x}` }) or { \"failed\" })
+  bad: Error | i32 := written(0)
+  print(bad.fmap({ x => `s${x}` }) or { e => e.message() })
+  t := Two { k: \"k\", v: 2 }.fmap({ x => x * 2 })
+  print(`${t.k}${t.v}`)
+  a: Maybe i32 := nil
+  b: Maybe i32 := 3
+  print(a.or_else(b) or { 0 })
+  print([1, 2].or_else([3]).len())
+  results: Array (Error | i32) := [get(1), written(0)]
+  for r in results { print(r or { 9 }) }
+  print(P.of(3).inc().x)
+}
+") or { e => raise e }
+  dynimport rules.rt.{run}
+  run()
+}

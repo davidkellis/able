@@ -198,3 +198,14 @@ func (c *Checker) selfTypeReference(expr ast.TypeExpression) (Type, bool) {
 	}
 	return nil, false
 }
+
+// implementationBodySelf is what Self means in an implementation's bodies: its
+// target, or with a constructor target that constructor, applied to the
+// interface's arguments when Self stands alone (§10.2.3).
+func (c *Checker) implementationBodySelf(spec *ImplementationSpec) *bodySelfTypes {
+	self := &bodySelfTypes{self: spec.Target, constructor: spec.Target}
+	if len(spec.InterfaceArgs) != 0 && interfaceConstructorArity(spec.Interface) != 0 {
+		self.self = applyInterfaceArgsToTargetType(spec.Target, constructorHoleArguments(spec.Interface, spec.InterfaceArgs))
+	}
+	return self
+}

@@ -98,7 +98,11 @@ func (c *Checker) resolveLocalTypeReference(
 		for idx, member := range typed.Members {
 			members[idx] = c.resolveLocalTypeReference(env, member)
 		}
-		return buildUnionType(members...)
+		union := buildUnionType(members...)
+		if success, ok := writtenResultSuccess(union); ok {
+			return resultTypeOf(env, success)
+		}
+		return union
 	}
 	return c.resolveTypeReference(expr)
 }

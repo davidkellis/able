@@ -153,9 +153,12 @@ func applyInterfaceArgsToTargetType(target Type, args []Type) Type {
 	if isUnknownType(target) {
 		return target
 	}
+	if applied, ok := applyNullableConstructor(target, args); ok {
+		return applied
+	}
 	base, baseArgs, ok := flattenAppliedType(target)
 	if !ok {
-		return AppliedType{Base: target, Arguments: append([]Type{}, args...)}
+		return applyConstructor(target, append([]Type{}, args...))
 	}
 	combined := append([]Type{}, baseArgs...)
 	argIdx := 0
@@ -171,7 +174,7 @@ func applyInterfaceArgsToTargetType(target Type, args []Type) Type {
 	if argIdx < len(args) {
 		combined = append(combined, args[argIdx:]...)
 	}
-	return AppliedType{Base: base, Arguments: combined}
+	return applyConstructor(base, combined)
 }
 
 func flattenAppliedType(target Type) (Type, []Type, bool) {

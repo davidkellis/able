@@ -275,7 +275,7 @@ func (c *declarationCollector) registerTypeDeclaration(stmt ast.Statement) {
 					paramScope = make(map[string]Type)
 				}
 				entries := make([]unionMember, 0, len(s.Variants))
-				for _, variant := range s.Variants {
+				for _, variant := range writtenUnionMembers(s.Variants) {
 					if variant == nil {
 						continue
 					}

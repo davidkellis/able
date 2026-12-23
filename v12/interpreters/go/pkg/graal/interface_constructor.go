@@ -93,7 +93,7 @@ func bindSelfConstructor(iface *ifaceLayout, self valType) valType {
 	constructor := &selfConstructor{arity: arity}
 	var args []valType
 	switch self.kind {
-	case kindArray, kindChannel, kindFuture:
+	case kindArray, kindChannel, kindFuture, kindOption, kindResult:
 		constructor.kernel = self.kind
 		if self.elem != nil {
 			args = []valType{*self.elem}
@@ -193,6 +193,16 @@ func resolveSelfConstructor(expr *ast.GenericTypeExpression, structs map[string]
 			return channelType(valueType(args[0])), true, nil
 		case kindFuture:
 			return futureType(args[0]), true, nil
+		case kindOption, kindResult:
+			// `?A` and `!A` carry normalization rules of their own.
+			bound := map[string]valType{"$constructor_argument": args[0]}
+			argument := ast.TypeExpression(ast.Ty("$constructor_argument"))
+			applied := ast.TypeExpression(ast.NewNullableTypeExpression(argument))
+			if constructor.kernel == kindResult {
+				applied = ast.NewResultTypeExpression(argument)
+			}
+			typ, err := resolveTypeEnv(applied, structs, ifaces, bound)
+			return typ, true, err
 		}
 	}
 	return valType{}, true, fmt.Errorf("constructor %s has no concrete target", name)

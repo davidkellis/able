@@ -173,7 +173,28 @@ func resolveInlineUnion(expr *ast.UnionTypeExpression, structs map[string]*struc
 	if compileUnions == nil {
 		compileUnions = map[string]*unionLayout{}
 	}
-	return internInlineUnion(variants), nil
+	return writtenUnionType(variants), nil
+}
+
+// writtenUnionType gives `Error | T` the type of its shorthand `!T` (§11.2.1).
+func writtenUnionType(variants []valType) valType {
+	var successes []valType
+	for _, variant := range variants {
+		if !variant.same(errorType()) {
+			successes = append(successes, variant)
+		}
+	}
+	if len(successes) == 0 || len(successes) == len(variants) {
+		return internInlineUnion(variants)
+	}
+	return outcomeType(kindResult, internInlineUnionOrMember(successes))
+}
+
+func internInlineUnionOrMember(variants []valType) valType {
+	if len(variants) == 1 {
+		return variants[0]
+	}
+	return internInlineUnion(variants)
 }
 
 func collectUnionDeclarations(filename string, module *ast.Module, ifaces map[string]*ifaceLayout, prefix string) (map[string]*unionLayout, error) {

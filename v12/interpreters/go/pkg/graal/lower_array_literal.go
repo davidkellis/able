@@ -57,7 +57,7 @@ func (g *gen) arrayLiteralType(literal *ast.ArrayLiteral) (valType, error) {
 		if err != nil {
 			return valType{}, err
 		}
-		if !g.assignable(got, elem) {
+		if !g.assignable(got, elem) && !checkedOnArrival(got) {
 			return valType{}, g.fail(expression, "array elements must share one type")
 		}
 	}
@@ -65,6 +65,15 @@ func (g *gen) arrayLiteralType(literal *ast.ArrayLiteral) (valType, error) {
 		return elem, nil
 	}
 	return g.trackArray(arrayType(elem)), nil
+}
+
+// checkedOnArrival reports a dynamic value, alone or in `?` or `!`, whose
+// type is only known when it is coerced.
+func checkedOnArrival(typ valType) bool {
+	if (typ.kind == kindOption || typ.kind == kindResult) && typ.elem != nil {
+		typ = *typ.elem
+	}
+	return typ.kind == kindDyn || typ.kind == kindFieldValue
 }
 
 // An unambiguous array alternative supplies a context for a nested

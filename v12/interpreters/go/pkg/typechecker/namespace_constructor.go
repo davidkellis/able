@@ -43,7 +43,13 @@ func constructorHoleArguments(iface InterfaceType, args []Type) []Type {
 // A constructor is derived only from an explicit interface self pattern.
 // Retain any already-bound prefix of an ordinary nominal application.
 func (c *Checker) interfaceSelfConstructor(self Type, arity int) (Type, []Type, bool) {
+	if nullable, ok := self.(NullableType); ok && arity == 1 {
+		return NullableType{Inner: UnknownType{}}, []Type{nullable.Inner}, true
+	}
 	info, ok := structInfoFromType(self)
+	if union, instance := self.(UnionType); instance {
+		info.args = c.unionInstanceArguments(union)
+	}
 	if !ok || arity == 0 || len(info.args) < arity {
 		return nil, nil, false
 	}

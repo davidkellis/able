@@ -565,6 +565,9 @@ func (c *Checker) checkImplementationDefinition(env *Environment, def *ast.Imple
 				return diags
 			}
 		}
+		previousSelf := c.bodySelf
+		c.bodySelf = c.implementationBodySelf(spec)
+		defer func() { c.bodySelf = previousSelf }()
 		diags = append(diags, c.checkMethodBodies(env, def.Definitions, implementationMethodSignature(spec))...)
 	}
 	return diags
@@ -585,6 +588,9 @@ func (c *Checker) checkMethodsDefinition(env *Environment, def *ast.MethodsDefin
 	if spec != nil {
 		c.pushConstraintScope(spec.TypeParams, spec.Where)
 		defer c.popConstraintScope()
+		previousSelf := c.bodySelf
+		c.bodySelf = &bodySelfTypes{self: spec.Target, constructor: spec.Target}
+		defer func() { c.bodySelf = previousSelf }()
 		diags = append(diags, c.checkMethodBodies(env, def.Definitions, methodSetMethodSignature(spec))...)
 	}
 	return diags
