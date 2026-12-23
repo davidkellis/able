@@ -56,6 +56,9 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - Does an implementation for `union Opt T = nil | T` apply to `?T`? Now: no.
 - `a.eq(b)` on a type with separate `Eq` and `PartialEq` implementations.
   Now: the one of `Eq`.
+- A discarded `!T` in statement position: accepted silently today. Should the
+  checker warn, with `or {}` as the way to say it is meant? A trial lint over the
+  stdlib found one real defect (zip extraction ignored a failed close).
 - Two visible unnamed implementations (13.5): reported where used, or always?
 - A bound inside a blanket named implementation under an outer `using`
   (10.3.5). Now: the unnamed implementation.
