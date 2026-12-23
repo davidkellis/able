@@ -14,6 +14,14 @@ fn turn(x: ?(!i32)) -> !(?i32) { x }
 fn some<T>(x: ?T) -> ?T { x }
 fn attempt(ok: bool) -> !i32 { if ok { 7 } else { Bad { m: "no" } } }
 
+struct Box { f: !i32 }
+methods Box { fn read(self: Self) -> !i32 { self.f } }
+fn digits(xs: Array (?(!i32))) -> i32 {
+  total := 0
+  for x in xs { total = total * 10 + code(x) }
+  total
+}
+
 fn main() -> void {
   print(code(Bad { m: "a" }))
   print(code2(nil))
@@ -26,4 +34,23 @@ fn main() -> void {
   total := 0
   for y in ys { total = total * 10 + code(y) }
   print(total)
+
+  ## The type an operation infers is the same type too, also inside others.
+  bad: ?Box := Box { f: attempt(false) }
+  good: ?Box := Box { f: attempt(true) }
+  none: ?Box := nil
+  task: Future (?(!i32)) := spawn bad?.read()
+  gone: Future (?(!i32)) := spawn none?.read()
+  first: ?(!i32) := task.value()
+  second: ?(!i32) := gone.value()
+  print(code(first))
+  print(code(second))
+  reads := [bad?.read(), none?.read(), good?.read(), bad?.f]
+  print(digits(reads))
+  read := { => good?.read() }
+  call: (() -> !(?i32)) := read
+  print(code(call()))
+  joined := [if code(4) == 4 { attempt(false) } else { nil }, nil]
+  same: Array (!(?i32)) := joined
+  print(digits(same))
 }

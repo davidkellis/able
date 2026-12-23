@@ -71,7 +71,7 @@ func normalizeUnionMembers(members []unionMember, opts unionNormalizationOptions
 		}
 		if nilIndex != -1 {
 			other := normalized[1-nilIndex].typ
-			return NullableType{Inner: other}
+			return nullableOf(other)
 		}
 	}
 	out := make([]Type, len(normalized))

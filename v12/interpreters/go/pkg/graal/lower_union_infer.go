@@ -95,10 +95,10 @@ func (g *gen) unionOf(types []valType) (valType, error) {
 	}
 	if len(variants) == 2 {
 		if variants[0].kind == kindNil {
-			return outcomeType(kindOption, variants[1]), nil
+			return nullableTypeOf(variants[1]), nil
 		}
 		if variants[1].kind == kindNil {
-			return outcomeType(kindOption, variants[0]), nil
+			return nullableTypeOf(variants[0]), nil
 		}
 	}
 	sort.Slice(variants, func(i, j int) bool { return typeIdentity(variants[i]) < typeIdentity(variants[j]) })

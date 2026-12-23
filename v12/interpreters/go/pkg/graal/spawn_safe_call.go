@@ -68,6 +68,7 @@ func (g *gen) safeSpawnFunction(call *ast.FunctionCall) (*fnSig, bool, error) {
 }
 
 func safeSpawnSignature(member *safeMemberCallPlan, expr *ast.SpawnExpression, sig *fnSig, result valType) *fnSig {
+	result = canonicalOutcome(result)
 	plan := &safeSpawnCallPlan{member: member, expr: expr, sig: sig, result: result}
 	return &fnSig{name: "$spawn_safe", ret: result, spawnSafe: plan}
 }
@@ -90,7 +91,7 @@ func (g *gen) safeSpawnPlaceholder(member *safeMemberCallPlan) (*fnSig, error) {
 	if ret.kind != kindOption {
 		ret = outcomeType(kindOption, valueType(ret))
 	}
-	result, ok := typeExprOf(ret)
+	result, ok := typeExprOf(canonicalOutcome(ret))
 	if !ok {
 		return nil, g.fail(member.member, "safe placeholder result is not lowered yet")
 	}
@@ -152,7 +153,15 @@ func (g *gen) emitSafeSpawnCall(plan *safeSpawnCallPlan) error {
 		g.load(saved.slot, saved.typ)
 		g.a.getfield(outcomeClass, "ok", "Z")
 		g.a.ifBranch(0x9a, present)
-		g.packNil()
+		if plan.result.kind == kindResult {
+			g.a.aconstNull()
+			g.a.checkcast("java/lang/Object")
+			if err := g.coerce(nilType(), plan.result, member.member); err != nil {
+				return err
+			}
+		} else {
+			g.packNil()
+		}
 		g.store(plan.nil.slot, plan.nil.typ)
 		if err := g.launchSpawn(spawnSite{result: true, inline: true, argc: 1,
 			params: []valType{plan.result}, argSlots: []int{plan.nil.slot}, ret: plan.result}); err != nil {

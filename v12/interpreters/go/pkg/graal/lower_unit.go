@@ -73,6 +73,12 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 	if err == nil && !raw && !g.opaqueFutureArguments() {
 		typ, err = g.emitFutureValueView(typ, expr)
 	}
+	if err == nil {
+		if canonical := canonicalOutcome(typ); canonical.kind != typ.kind {
+			err = g.coerce(typ, canonical, expr)
+			typ = canonical
+		}
+	}
 	if err == nil && typ.kind == kindVoid {
 		g.emitUnit()
 		typ = unitType()
@@ -132,6 +138,7 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 	if err == nil && !raw && !g.opaqueFutureArguments() {
 		typ, err = g.futureValueViewType(typ)
 	}
+	typ = canonicalOutcome(typ)
 	if err == nil && typ.kind == kindPolyFunc && g.hinted && g.hint.kind == kindFunc {
 		_, err = g.genericLambdaForShape(typ, g.hint, expr)
 		return g.hint, err
