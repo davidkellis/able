@@ -1,0 +1,22 @@
+{
+  "description": "arity filtering gives a lambda its parameter types",
+  "expect": {
+    "stdout": [
+      "with",
+      "1",
+      "two",
+      "3",
+      "m",
+      "1",
+      "5",
+      "2",
+      "6",
+      "nested",
+      "in",
+      "2",
+      "deep",
+      "1"
+    ],
+    "exit": 0
+  }
+}
