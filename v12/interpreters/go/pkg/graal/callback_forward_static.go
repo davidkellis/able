@@ -34,7 +34,7 @@ func (p *callbackInputProbe) forwardedStaticInputs(g *gen, value valType, name s
 // Qualified calls retain the implementation chosen by their namespace. Their
 // parameter lists include Self for instance methods and omit it for statics.
 func (p *callbackInputProbe) forwardedImplementationInputs(g *gen, member *ast.MemberAccessExpression, call *ast.FunctionCall, index int) ([]valType, bool, bool) {
-	selection, found, err := g.explicitImplementationSelection(member.Object, call.Arguments)
+	selection, found, err := g.explicitImplementationSelection(member.Object, member.Member, call.Arguments)
 	if !found || err != nil {
 		return nil, found, false
 	}

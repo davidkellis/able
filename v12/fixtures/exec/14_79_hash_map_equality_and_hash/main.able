@@ -1,0 +1,86 @@
+import able.core.interfaces.{Eq, Hash, PartialEq}
+import able.collections.hash_map
+import able.collections.hash_set.{HashSet}
+import able.kernel.{Array, HashMap, KernelHasher}
+dynimport maps.{run}
+
+derive Eq, Hash for Tag
+struct Tag { labels: HashMap String i64 }
+struct Loose { x: f64 }
+impl PartialEq Loose for Loose { fn eq(self: Self, o: Loose) -> bool { self.x == o.x } }
+
+fn digest<T: Hash>(v: T) -> u64 { h := KernelHasher.new(); v.hash(h); h.finish() }
+fn equal<T: Eq>(a: T, b: T) -> bool { a == b }
+fn loosely<T>(a: T, b: T) -> bool where T: PartialEq T { a == b }
+fn pair(first: String, second: String) -> HashMap String i64 {
+  m: HashMap String i64 := HashMap.new()
+  m.set(first, if first == "a" { 1_i64 } else { 2_i64 })
+  m.set(second, if second == "a" { 1_i64 } else { 2_i64 })
+  m
+}
+
+fn main() -> !void {
+  ab := pair("a", "b")
+  ba := pair("b", "a")
+  print(ab == ba)                                ## true
+  print(digest(ab) == digest(ba))                ## true
+  print(equal(ab, ba))                           ## true
+  other := pair("a", "b")
+  other.set("a", 7_i64)
+  print(equal(ab, other))                        ## false
+
+  ## Maps as keys, set members, elements and fields.
+  byMap: HashMap (HashMap String i64) String := HashMap.new()
+  byMap.set(ab, "found")
+  print(byMap.get(ba))                           ## found
+  print(byMap.get(other))                        ## nil
+  seen: HashSet (HashMap String i64) := HashSet.new()
+  seen.add(ab)
+  seen.add(ba)
+  print(seen.len())                             ## 1
+  print([ab, other] == [ba, other])              ## true
+  print(digest([ab, other]) == digest([ba, other])) ## true
+  print(equal(Tag { labels: ab }, Tag { labels: ba })) ## true
+  print(digest(Tag { labels: ab }) == digest(Tag { labels: ba })) ## true
+  nested: HashMap i32 (HashMap String i64) := HashMap.new()
+  nested2: HashMap i32 (HashMap String i64) := HashMap.new()
+  nested.set(1, ab)
+  nested2.set(1, ba)
+  print(equal(nested, nested2))                  ## true
+  print(digest(nested) == digest(nested2))       ## true
+  lists: HashMap i32 (Array i32) := HashMap.new()
+  lists2: HashMap i32 (Array i32) := HashMap.new()
+  lists.set(1, [1, 2])
+  lists2.set(1, [1, 2])
+  print(equal(lists, lists2) && digest(lists) == digest(lists2)) ## true
+
+  ## Values with only PartialEq.
+  la: HashMap i32 Loose := HashMap.new()
+  lb: HashMap i32 Loose := HashMap.new()
+  la.set(1, Loose { x: 1.0 })
+  lb.set(1, Loose { x: 1.0 })
+  print(la == lb)                                ## true
+  print(loosely(la, lb))                         ## true
+
+  dyn.def_package("maps")!.def(`
+import able.core.interfaces.{Hash}
+import able.collections.hash_map
+import able.kernel.{HashMap, KernelHasher}
+struct Id { n: i64 }
+derive Eq, Hash for Id
+fn digest<T: Hash>(v: T) -> u64 { h := KernelHasher.new(); v.hash(h); h.finish() }
+fn run() -> void {
+  a: HashMap Id i64 := HashMap.new()
+  b: HashMap Id i64 := HashMap.new()
+  a.set(Id { n: 1_i64 }, 1_i64)
+  a.set(Id { n: 2_i64 }, 2_i64)
+  b.set(Id { n: 2_i64 }, 2_i64)
+  b.set(Id { n: 1_i64 }, 1_i64)
+  print(digest(a) == digest(b))
+  keyed: HashMap (HashMap Id i64) String := HashMap.new()
+  keyed.set(a, "dynamic")
+  print(keyed.get(b))
+}
+`)!
+  run()
+}

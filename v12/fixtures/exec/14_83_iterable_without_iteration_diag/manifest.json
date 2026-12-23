@@ -1,0 +1,10 @@
+{
+  "description": "an implementation of Iterable, or of an interface extending it, must supply each or iterator",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/14_83_iterable_without_iteration_diag/main.able:6:1 typechecker: impl Iterable for Neither must define 'each' or 'iterator'",
+      "typechecker: v12/fixtures/exec/14_83_iterable_without_iteration_diag/main.able:9:1 typechecker: impl Enumerable for Bag must define 'each' or 'iterator'",
+      "typechecker: v12/fixtures/exec/14_83_iterable_without_iteration_diag/main.able:21:1 typechecker: impl Walk for K must define 'each' or 'iterator'"
+    ]
+  }
+}

@@ -711,7 +711,21 @@ func (c *Checker) checkFunctionCallExpression(env *Environment, e *ast.FunctionC
 
 func (c *Checker) resolveApplyCall(calleeType Type, argTypes []Type, call *ast.FunctionCall) (Type, []Diagnostic, bool) {
 	var diags []Diagnostic
-	if fnType, ok, detail := c.lookupMethod(calleeType, "apply", true, true); ok {
+	fnType, ok, detail := FunctionType{}, false, ""
+	if candidates := c.protocolCandidates(calleeType, "Apply", "apply"); len(candidates) != 0 {
+		if fnType, ok = c.protocolMethod(calleeType, "Apply", "apply", argTypes); !ok {
+			return UnknownType{}, []Diagnostic{{
+				Message: fmt.Sprintf("typechecker: no Apply implementation of %s accepts these arguments", typeName(calleeType)),
+				Node:    call,
+			}}, true
+		}
+		if fnType.Params == nil {
+			return UnknownType{}, nil, true
+		}
+	} else {
+		fnType, ok, detail = c.lookupMethod(calleeType, "apply", true, true)
+	}
+	if ok {
 		params := fnType.Params
 		optionalLast := len(params) > 0
 		if optionalLast {

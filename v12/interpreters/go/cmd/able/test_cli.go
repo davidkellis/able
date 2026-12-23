@@ -11,19 +11,19 @@ func runTest(args []string, execMode interpreterMode) int {
 	config, err := parseTestArguments(args)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "able test: %v\n", err)
-		return 1
+		return 2
 	}
 
 	targets, err := resolveTestTargets(config.Targets)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "able test: %v\n", err)
-		return 1
+		return 2
 	}
 
 	testFiles, err := collectTestFiles(targets)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "able test: %v\n", err)
-		return 1
+		return 2
 	}
 
 	if len(testFiles) == 0 {

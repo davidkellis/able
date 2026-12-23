@@ -128,10 +128,11 @@ func compilePackage(full string, module *ast.Module, prefix string, units map[st
 	supplyKernelPrimitiveClone(full, module)
 	supplyKernelPrimitiveDisplay(full, module)
 	withholdKernelArrayEquality(full, module)
-	if err := supplyArrayEqualityHelper(full, module, units[kernelPackage] != nil); err != nil {
+	kernelLoaded := full == kernelPackage || units[kernelPackage] != nil
+	if err := supplyArrayEqualityHelper(module, kernelLoaded); err != nil {
 		return nil, err
 	}
-	if err := supplyArrayHashHelper(full, module, units[kernelPackage] != nil); err != nil {
+	if err := supplyArrayHashHelper(module, kernelLoaded); err != nil {
 		return nil, err
 	}
 	supplyKernelHostHandles(full, module)

@@ -404,7 +404,10 @@ func (c *Checker) resolveBinaryOperatorInterface(leftType, rightType Type, iface
 	if ok, _ := c.typeImplementsInterface(leftType, iface, args); !ok {
 		return UnknownType{}, false
 	}
-	fnType, ok, _ := c.lookupMethod(leftType, methodName, true, true)
+	fnType, ok := c.protocolMethod(leftType, ifaceName, methodName, []Type{rightType})
+	if !ok {
+		fnType, ok, _ = c.lookupMethod(leftType, methodName, true, true)
+	}
 	if !ok {
 		return UnknownType{}, true
 	}

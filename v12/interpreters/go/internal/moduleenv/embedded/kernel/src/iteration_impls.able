@@ -58,6 +58,74 @@ impl Iterable i32 for Range {
   }
 }
 
+## A range of any integer type but i32 (`0_i64..n`), which Range holds. Range
+## expressions create it; it has no public name.
+private struct IntegerRange T {
+  start: T,
+  end: T,
+  inclusive: bool
+}
+
+## Counts down when the end is below the start. It never steps past the limit,
+## so a range can end at its type's largest or smallest value.
+private struct IntegerRangeIterator T {
+  current: T,
+  limit: T,
+  inclusive: bool,
+  done: bool
+}
+
+methods IntegerRange T {
+  fn is_inclusive(self: Self) -> bool { self.inclusive }
+}
+
+impl Iterable T for IntegerRange T where T: Numeric + Ord {
+  fn iterator(self: Self) -> (Iterator T) {
+    empty := !self.inclusive && !(self.start < self.end) && !(self.end < self.start)
+    IntegerRangeIterator { current: self.start, limit: self.end, inclusive: self.inclusive, done: empty }
+  }
+}
+
+impl Iterator T for IntegerRangeIterator T where T: Numeric + Ord {
+  fn next(self: Self) -> T | IteratorEnd {
+    if self.done { return IteratorEnd {} }
+    current := self.current
+    if current < self.limit {
+      self.current = current + T.one()
+    } elsif self.limit < current {
+      self.current = current - T.one()
+    } else {
+      self.done = true
+      return current
+    }
+    if !self.inclusive && !(self.current < self.limit) && !(self.limit < self.current) { self.done = true }
+    current
+  }
+
+  fn each_remaining(self: Self, visit: T -> void) -> void {
+    if self.done { return }
+    current := self.current
+    limit := self.limit
+    one := T.one()
+    do {
+      while current < limit {
+        value := current
+        current = value + one
+        visit(value)
+      }
+      while limit < current {
+        value := current
+        current = value - one
+        visit(value)
+      }
+      self.done = true
+      if self.inclusive { visit(limit) }
+    } ensure {
+      self.current = current
+    }
+  }
+}
+
 struct HashMapEntries K V where K: Hash + Eq {
   map: HashMap K V,
   slot: i32,

@@ -1,0 +1,45 @@
+import able.kernel.{Array, Awaitable, AwaitWaker, AwaitRegistration}
+dynimport arms.{run}
+
+struct Ready { v: i32 }
+impl Awaitable i32 for Ready {
+  fn is_ready(self: Self) -> bool { true }
+  fn register(self: Self, w: AwaitWaker) -> AwaitRegistration { AwaitRegistration { cancel: { => void } } }
+  fn commit(self: Self) -> i32 { self.v }
+}
+## Becomes ready only after await has registered with it.
+struct Later T { on: bool, v: T }
+impl Awaitable T for Later T {
+  fn is_ready(self: Self) -> bool { self.on }
+  fn register(self: Self, w: AwaitWaker) -> AwaitRegistration {
+    spawn { future_yield(); self.on = true; w.wake() }
+    AwaitRegistration { cancel: { => void } }
+  }
+  fn commit(self: Self) -> T { self.v }
+}
+
+fn first<A>(arm: A) -> i32 where A: Awaitable i32 { await [arm] }
+
+fn main() -> !void {
+  print(await [Ready { v: 5 }])                       ## 5
+  print(await [Later { on: false, v: "late" }])       ## late
+  arms := [Later { on: false, v: 7_i64 }]
+  n: i64 := await arms
+  print(n)                                            ## 7
+  mixed: i32 | String := await [Later { on: false, v: "never" }, Ready { v: 6 }]
+  print(mixed)                                        ## 6
+  print(first(Ready { v: 8 }))                        ## 8
+  print(first(Later { on: false, v: 9 }))             ## 9
+
+  dyn.def_package("arms")!.def(`
+import able.kernel.{Awaitable, AwaitWaker, AwaitRegistration}
+struct Now { v: i64 }
+impl Awaitable i64 for Now {
+  fn is_ready(self: Self) -> bool { true }
+  fn register(self: Self, w: AwaitWaker) -> AwaitRegistration { AwaitRegistration { cancel: { => void } } }
+  fn commit(self: Self) -> i64 { self.v }
+}
+fn run() -> void { print(await [Now { v: 11_i64 }]) }
+`)!
+  run()
+}

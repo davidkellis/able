@@ -1,0 +1,15 @@
+{
+  "description": "await on arrays of one concrete Awaitable type, generic and conditional implementations, mixed arms, bounded type parameters, and runtime-defined code",
+  "expect": {
+    "stdout": [
+      "5",
+      "late",
+      "7",
+      "6",
+      "8",
+      "9",
+      "11"
+    ],
+    "exit": 0
+  }
+}

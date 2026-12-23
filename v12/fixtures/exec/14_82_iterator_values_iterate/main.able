@@ -1,0 +1,60 @@
+import able.kernel.{Array}
+import able.collections.array
+dynimport steps.{run}
+
+struct Down { n: i32 }
+impl Iterator i32 for Down {
+  fn next(self: Self) -> i32 | IteratorEnd {
+    if self.n <= 0 { return IteratorEnd }
+    self.n = self.n - 1
+    self.n + 1
+  }
+}
+struct Cycle T { items: Array T, at: i32, left: i32 }
+impl Iterator T for Cycle T {
+  fn next(self: Self) -> T | IteratorEnd {
+    if self.left == 0 { return IteratorEnd }
+    self.left = self.left - 1
+    item := self.items[self.at]!!
+    self.at = (self.at + 1) % self.items.len()
+    item
+  }
+}
+methods Cycle T { fn count(self: Self) -> i32 { 0 - 1 } }
+
+interface Label for Self { fn label(self: Self) -> String }
+impl Label for Iterator i32 { fn label(self: Self) -> String { "ints" } }
+
+fn total<I>(it: I) -> i32 where I: Iterator i32 { it.fold(0) { a, x => a + x } }
+
+fn main() -> !void {
+  d := Down { n: 2 }
+  d.each({ x => print(x) })                 ## 2, 1
+  d.each({ x => print(x) })                 ## nothing: the object was consumed
+  print(Down { n: 3 }.sum())                ## 6
+  print(Down { n: 3 }.fold(10) { a, x => a + x }) ## 16
+  listed: Array i32 := Down { n: 3 }.collect()
+  print(listed == [3, 2, 1])                ## true
+  words := ""
+  Cycle { items: ["a", "b"], at: 0, left: 3 }.each({ w => words = words + w })
+  print(words)                              ## aba
+  print(Cycle { items: ["a"], at: 0, left: 3 }.count()) ## -1: its own method
+  print(Down { n: 1 }.label())              ## ints
+  print(total(Down { n: 4 }))               ## 10
+
+  dyn.def_package("steps")!.def(`
+struct Up { n: i64, last: i64 }
+impl Iterator i64 for Up {
+  fn next(self: Self) -> i64 | IteratorEnd {
+    if self.n >= self.last { return IteratorEnd }
+    self.n = self.n + 1_i64
+    self.n
+  }
+}
+fn run() -> void {
+  Up { n: 0_i64, last: 2_i64 }.each({ x => print(x) })
+  print(Up { n: 0_i64, last: 4_i64 }.sum())
+}
+`)!
+  run()
+}

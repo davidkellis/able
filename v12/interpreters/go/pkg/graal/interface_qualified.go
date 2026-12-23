@@ -9,7 +9,7 @@ type explicitImplementation struct {
 	qualified  bool
 }
 
-func (g *gen) explicitImplementationSelection(expr ast.Expression, args []ast.Expression) (explicitImplementation, bool, error) {
+func (g *gen) explicitImplementationSelection(expr ast.Expression, member ast.Expression, args []ast.Expression) (explicitImplementation, bool, error) {
 	if impl, found, err := g.namedImplementationNamespace(expr); found || err != nil {
 		if err != nil {
 			return explicitImplementation{}, found, err
@@ -34,7 +34,7 @@ func (g *gen) explicitImplementationSelection(expr ast.Expression, args []ast.Ex
 		return explicitImplementation{}, true, err
 	}
 	if want.className == "" && len(want.typeParams) > 0 {
-		want, err = g.openInterfaceApplication(value, want)
+		want, err = g.openInterfaceApplication(value, want, member, args)
 		if err != nil {
 			return explicitImplementation{}, true, g.fail(expr, "%v", err)
 		}
@@ -80,7 +80,7 @@ func (g *gen) qualifiedInterfaceNamespace(expr ast.Expression) (*ifaceLayout, bo
 		if _, bound := g.subst[name]; bound {
 			return nil, false, nil
 		}
-		if iface := ifaceNamed(name, g.ifaces, g.structs); iface != nil && len(iface.typeParams) > 0 {
+		if iface := openInterfaceNamed(name, g.ifaces, g.structs); iface != nil && len(iface.typeParams) > 0 {
 			return iface, true, nil
 		}
 		return nil, false, nil

@@ -115,6 +115,13 @@ func (g *gen) specializeMethodTarget(m *methodTarget, binding *methodCallBinding
 	if err != nil {
 		return nil, err
 	}
+	// A method's own clause can bound an owner parameter (`fn sort(self: Self)
+	// where T: Ord`); the receiver's elements carry that evidence too.
+	for name := range ownerBound {
+		if !shadowed[name] && name != "Self" {
+			ownerBound[name] = bound[name]
+		}
+	}
 	if erased := g.eraseRecursiveMethodBindings(m, bound); erased != nil {
 		bound = erased
 		for name := range ownerBound {

@@ -18,8 +18,8 @@ var operatorImplInterfaces = map[string]string{
 // adoptOperatorImplOperand types an unsuffixed literal right operand whose
 // left operand has a non-primitive type (spec 6.1.1): with exactly one impl
 // of the operator interface for that type, the literal adopts the impl's
-// operand type; with several, it keeps i32 when one of them takes i32, and
-// otherwise the choice is ambiguous.
+// operand type; with several, it keeps its default type (i32 or f64) when one
+// of them takes that, and otherwise the choice is ambiguous.
 func (c *Checker) adoptOperatorImplOperand(expr *ast.BinaryExpression, leftType, rightType Type) (Type, []Diagnostic) {
 	ifaceName, ok := operatorImplInterfaces[expr.Operator]
 	if !ok || !untypedNumericExpression(expr.Right) || untypedNumericExpression(expr.Left) {
@@ -45,7 +45,7 @@ func (c *Checker) adoptOperatorImplOperand(expr *ast.BinaryExpression, leftType,
 	case len(operands) > 1:
 		names := make([]string, 0, len(operands))
 		for _, operand := range operands {
-			if suffix, ok := integerSuffixForType(normalizeSpecialType(operand)); ok && suffix == "i32" {
+			if !distinctParameters([]Type{operand}, []Type{rightType}) {
 				return rightType, nil
 			}
 			names = append(names, typeName(operand))

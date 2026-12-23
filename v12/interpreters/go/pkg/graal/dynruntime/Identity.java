@@ -50,9 +50,17 @@ public final class Identity {
     };
 
     private static Object unwrap(Object value) {
-        while (value instanceof FieldValue field) {
-            value = field.value;
+        // Each upcast or optional wraps the object anew; the held value counts.
+        while (true) {
+            if (value instanceof FieldValue field) {
+                value = field.value;
+            } else if (value instanceof InterfaceView view) {
+                value = view.$payload();
+            } else if (value instanceof Outcome outcome) {
+                value = outcome.ok ? outcome.value : outcome.error;
+            } else {
+                return value;
+            }
         }
-        return value;
     }
 }
