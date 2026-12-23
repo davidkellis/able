@@ -1,0 +1,14 @@
+{
+  "description": "main returns an alias of Result i32; Result and Option without an import",
+  "expect": {
+    "stdout": [
+      "7",
+      "3",
+      "0",
+      "4",
+      "none",
+      "11"
+    ],
+    "exit": 9
+  }
+}

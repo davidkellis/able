@@ -632,6 +632,7 @@ methods HashMap K V {
   fn raw_remove(self: Self, key: K) -> ?V { __able_hash_map_remove(self.handle, key) }
   fn raw_contains(self: Self, key: K) -> bool { __able_hash_map_contains(self.handle, key) }
   fn raw_size(self: Self) -> i32 { __able_hash_map_size(self.handle) }
+  fn size(self: Self) -> i32 { __able_hash_map_size(self.handle) }
   fn raw_clear(self: Self) -> void { __able_hash_map_clear(self.handle) }
   fn raw_for_each(self: Self, visit: (K, V) -> void) -> void { __able_hash_map_for_each(self.handle, visit) }
   fn raw_clone(self: Self) -> HashMap K V { HashMap { handle: __able_hash_map_clone(self.handle) } }

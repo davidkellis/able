@@ -234,6 +234,7 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", filename, err)
 	}
+	ast.ResolveOutcomeNames(module)
 	if err := checkSourceImports(module); err != nil {
 		return nil, fmt.Errorf("%s: %w", filename, err)
 	}

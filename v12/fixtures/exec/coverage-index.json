@@ -806,5 +806,7 @@
   {"id": "exec/06_12_03_numeric_helpers_all_widths", "status": "seeded", "spec_sections": ["6.12.3"], "focus": "div_floor, mod_floor, div_mod_floor and to_r on i8..u128, returned to_r errors for NaN, infinities and overflow, fields of Ratio arithmetic results"},
   {"id": "exec/06_07_generator_yield_type_diag", "status": "seeded", "spec_sections": ["6.7"], "focus": "element type mismatches of generator yields"},
   {"id": "exec/07_06_placeholder_literal_boundaries", "status": "seeded", "spec_sections": ["7.6.3"], "focus": "elements and fields that expect a function, generic and positional structs, nested literals, literals that stay part of the enclosing lambda"},
-  {"id": "exec/06_01_unbounded_literal_diag", "status": "seeded", "spec_sections": ["6.1.1"], "focus": "literals expected as or combined with an unbounded type parameter"}
+  {"id": "exec/06_01_unbounded_literal_diag", "status": "seeded", "spec_sections": ["6.1.1"], "focus": "literals expected as or combined with an unbounded type parameter"},
+  {"id": "exec/15_02_main_return_spellings", "status": "seeded", "spec_sections": ["15.2", "11.2"], "focus": "main's return type through aliases and Result; implicit Result/Option names"},
+  {"id": "exec/06_12_kernel_hash_map_size", "status": "seeded", "spec_sections": ["6.12.0"], "focus": "HashMap.size"}
 ]

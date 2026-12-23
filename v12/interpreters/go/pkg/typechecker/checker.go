@@ -307,7 +307,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	}
 	c.designations = nil
 
-	diagnostics = append(diagnostics, checkMainSignatures(module)...)
+	diagnostics = append(diagnostics, c.checkMainSignatures(module)...)
 	diagnostics = append(diagnostics, packageLevelPropagation(module)...)
 
 	constraintDiags := c.resolveObligations()
