@@ -130,3 +130,16 @@ func TestSyntaxErrorsNameTheirPlace(t *testing.T) {
 		}
 	}
 }
+
+func TestPrivateExtern(t *testing.T) {
+	module, err := parseSource(t, "private extern java fn one() -> i32 { return 1; }\nextern java fn two() -> i32 { return 2; }")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, private := range []bool{true, false} {
+		external, ok := module.Body[i].(*ast.ExternFunctionBody)
+		if !ok || external.Signature.IsPrivate != private {
+			t.Fatalf("statement %d: %#v, want an extern with private=%v", i, module.Body[i], private)
+		}
+	}
+}

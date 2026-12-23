@@ -920,5 +920,7 @@
   {"id": "exec/06_10_open_value_iteration", "status": "seeded", "spec_sections": ["6.10"], "focus": "for loops over open values use the iteration of the package that made them"},
   {"id": "exec/13_66_dynimport_type_members", "status": "seeded", "spec_sections": ["6.10", "13.5"], "focus": "Static methods and type-qualified methods of dynimported types"},
   {"id": "exec/05_03_unchecked_writes_raise", "status": "seeded", "spec_sections": ["5.3", "6.10"], "focus": "Writes only run time can check raise on a mismatch"},
-  {"id": "exec/14_85_hash_map_string_key_shapes", "status": "seeded", "spec_sections": ["6.12", "14.1"], "focus": "String keys of every shape in the kernel HashMap"}
+  {"id": "exec/14_85_hash_map_string_key_shapes", "status": "seeded", "spec_sections": ["6.12", "14.1"], "focus": "String keys of every shape in the kernel HashMap"},
+  {"id": "exec/13_05_private_extern", "status": "seeded", "spec_sections": ["13.5", "16.1.2"], "focus": "private extern functions"},
+  {"id": "exec/13_05_private_extern_import_diag", "status": "seeded", "spec_sections": ["13.5", "16.1.2"], "focus": "private extern functions cannot be imported"}
 ]
