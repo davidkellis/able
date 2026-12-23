@@ -1,0 +1,20 @@
+package main
+
+## Names a package does not offer, and one name bound to two definitions
+## (spec 13.4, 13.5).
+
+import name_rules.lib
+import name_rules.lib.{Open, Show, Token, dup, pick}
+import name_rules.other.{Token, dup}
+import name_rules.other.{Open::Other, dup::dup2}
+
+struct Holder { item: lib.Nope }
+fn unknown(value: Array lib.Nope) -> i32 { 1 }
+fn private_type() -> ?lib.Hidden { nil }
+fn pick(value: bool) -> String { "bool" }
+
+fn main() {
+  print(lib.helper())
+  hidden := lib.Hidden { value: 7 }
+  shown: Show := Open { value: 1 }
+}

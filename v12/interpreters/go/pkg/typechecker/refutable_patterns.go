@@ -53,6 +53,9 @@ func (c *Checker) refutableDeclarationDiagnostics(env *Environment, s *ast.Assig
 	if !c.patternRefutable(env, pattern, value, s.Right) {
 		return nil
 	}
+	if message := c.missingImplementationMessage(pattern, value); message != "" {
+		return []Diagnostic{{Message: message, Node: s.Left}}
+	}
 	return []Diagnostic{{
 		Message: fmt.Sprintf("typechecker: this pattern does not match every value of type %s; narrow with `as`, test it in an if condition or match, or add `else { ... }` (spec 5.2)", typeName(value)),
 		Node:    s.Left,

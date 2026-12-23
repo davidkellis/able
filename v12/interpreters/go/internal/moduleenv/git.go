@@ -17,9 +17,17 @@ func EnsureGitCheckout(baseDir, url string, spec *driver.DependencySpec) (string
 		return "", "", err
 	}
 
-	revision, descriptor, err := GitRevisionFromSpec(spec)
-	if err != nil {
-		return "", "", err
+	constraint := ""
+	if spec.Rev+spec.Tag+spec.Branch == "" {
+		constraint = strings.TrimSpace(spec.Version)
+	}
+	var revision plumbing.Revision
+	var descriptor string
+	if constraint == "" {
+		var err error
+		if revision, descriptor, err = GitRevisionFromSpec(spec); err != nil {
+			return "", "", err
+		}
 	}
 
 	explicitRev := strings.TrimSpace(spec.Rev)
@@ -46,6 +54,14 @@ func EnsureGitCheckout(baseDir, url string, spec *driver.DependencySpec) (string
 	if err != nil {
 		_ = os.RemoveAll(tmpDir)
 		return "", "", fmt.Errorf("git clone %s: %w", url, err)
+	}
+
+	if constraint != "" {
+		if descriptor, err = bestVersionTag(repo, constraint); err != nil {
+			_ = os.RemoveAll(tmpDir)
+			return "", "", fmt.Errorf("%s: %w", url, err)
+		}
+		revision = plumbing.Revision("refs/tags/" + descriptor)
 	}
 
 	hash, err := repo.ResolveRevision(revision)
@@ -81,6 +97,29 @@ func EnsureGitCheckout(baseDir, url string, spec *driver.DependencySpec) (string
 	return version, hash.String(), nil
 }
 
+// bestVersionTag picks the tag with the highest version that satisfies the
+// constraint. A tag names a version with or without a leading v.
+func bestVersionTag(repo *git.Repository, constraint string) (string, error) {
+	refs, err := repo.Tags()
+	if err != nil {
+		return "", err
+	}
+	var tags []string
+	if err := refs.ForEach(func(ref *plumbing.Reference) error {
+		tags = append(tags, ref.Name().Short())
+		return nil
+	}); err != nil {
+		return "", err
+	}
+	if best := driver.BestVersion(constraint, tags); best != "" {
+		return best, nil
+	}
+	if len(tags) == 0 {
+		return "", fmt.Errorf("no tag satisfies version %s; the repository has no tags", constraint)
+	}
+	return "", fmt.Errorf("no tag satisfies version %s (tags: %s)", constraint, strings.Join(tags, ", "))
+}
+
 func GitPinnedVersion(descriptor, commit string) string {
 	commit = strings.TrimSpace(commit)
 	descriptor = strings.TrimSpace(descriptor)
@@ -103,7 +142,7 @@ func GitRevisionFromSpec(spec *driver.DependencySpec) (plumbing.Revision, string
 	if branch := strings.TrimSpace(spec.Branch); branch != "" {
 		return plumbing.Revision("refs/heads/" + branch), branch, nil
 	}
-	return "", "", fmt.Errorf("git dependencies require rev, tag, or branch")
+	return "", "", fmt.Errorf("git dependencies require version, rev, tag, or branch")
 }
 
 func SanitizePathSegment(segment string) string {

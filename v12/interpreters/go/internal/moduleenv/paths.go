@@ -26,7 +26,7 @@ func (opts SearchPathOptions) ensureStdlib() (string, error) {
 }
 
 func CollectSearchPaths(base string, opts SearchPathOptions, extra ...driver.SearchPath) []driver.SearchPath {
-	seen := make(map[string]struct{})
+	seen := make(map[string]int)
 	var paths []driver.SearchPath
 
 	add := func(path string, kind driver.RootKind, source driver.StdlibSourceClass) {
@@ -47,10 +47,15 @@ func CollectSearchPaths(base string, opts SearchPathOptions, extra ...driver.Sea
 		if err != nil || !info.IsDir() {
 			return
 		}
-		if _, ok := seen[abs]; ok {
+		if index, ok := seen[abs]; ok {
+			// Working inside the stdlib the environment names: it is still
+			// the configured one, so no other needs to be found.
+			if source == driver.StdlibSourceEnv && paths[index].StdlibSource == driver.StdlibSourceWorkspace {
+				paths[index].StdlibSource = source
+			}
 			return
 		}
-		seen[abs] = struct{}{}
+		seen[abs] = len(paths)
 		paths = append(paths, driver.SearchPath{
 			Path:         abs,
 			Kind:         kind,
@@ -204,7 +209,14 @@ var releasePayloadError = func() error {
 	return nil
 }
 
-func CollectKernelPaths(base string) []string {
+func CollectKernelPaths(base string) []string { return collectKernelPaths(base, true) }
+
+// ToolKernelPaths finds the kernel as CollectKernelPaths does, without looking
+// at the project's or the working directory's ancestors: a lockfile must not
+// record an unrelated checkout that happens to be near.
+func ToolKernelPaths() []string { return collectKernelPaths("", false) }
+
+func collectKernelPaths(base string, nearby bool) []string {
 	if releaseassets.Available() {
 		// An install failure is reported by FinalizeSearchPaths.
 		if path, err := EnsureEmbeddedKernel(); err == nil {
@@ -255,7 +267,7 @@ func CollectKernelPaths(base string) []string {
 	}
 
 	// Discover bundled kernel relative to the working directory.
-	if cwd, err := os.Getwd(); err == nil {
+	if cwd, err := os.Getwd(); nearby && err == nil {
 		for _, found := range FindKernelRoots(cwd) {
 			add(found)
 		}

@@ -1,0 +1,19 @@
+package main
+
+## Methods on private aliases of a generic type reach the importers of a
+## re-exporting package (spec 13.4). An array implementation reached through
+## another package's import builds arrays of the callback's type.
+
+import facades.facade.{Box}
+import facades.lists.{numbers}
+
+fn main() {
+  print(Box { value: 21 }.doubled())
+  print(Box { value: 21 }.tripled())
+  print(Box { value: ["a", "b"] }.count())
+
+  print(numbers().map({ n => `<${n}>` }))
+  print([1, 2].remap({ n => [n, n] }))
+  pairs := ["x", "yy"].remap({ s => s == "yy" })
+  print(pairs)
+}

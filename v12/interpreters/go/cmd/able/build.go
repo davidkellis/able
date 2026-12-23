@@ -44,17 +44,22 @@ func runBuild(args []string) int {
 		return 1
 	}
 
-	manifest, _, entryPath, targetName, err := resolveBuildEntry(remaining)
+	programs, err := resolveBuildPrograms(remaining)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "able build: %v\n", err)
 		return 1
 	}
-	entryAbs, err := filepath.Abs(entryPath)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "able build: resolve entry path: %v\n", err)
+	if config.BinPath != "" && len(programs) > 1 {
+		_, err := singleExecutable(programs)
+		fmt.Fprintf(os.Stderr, "able build: --bin names one program, but %v\n", err)
 		return 1
 	}
-	return runJVMBuild(config, manifest, entryAbs, targetName)
+	for _, program := range programs {
+		if code := runJVMBuild(config, program); code != 0 {
+			return code
+		}
+	}
+	return 0
 }
 
 func parseBuildArguments(args []string) (buildConfig, []string, error) {
@@ -105,121 +110,89 @@ func parseBuildArguments(args []string) (buildConfig, []string, error) {
 	return config, remaining, nil
 }
 
-func resolveBuildEntry(args []string) (*driver.Manifest, *driver.Lockfile, string, string, error) {
-	var candidate string
+// resolveBuildPrograms finds what to build: a source file, a manifest target,
+// the program of a package or, without an argument in a project without
+// targets, every program of the project. A program is named after its target,
+// else after its package path (spec 15.1), else, outside a project, after its
+// file.
+func resolveBuildPrograms(args []string) ([]executable, error) {
+	candidate := ""
 	if len(args) > 0 {
 		candidate = strings.TrimSpace(args[0])
 	}
-
-	if candidate == "" {
-		manifest, err := loadManifestFrom(".")
-		if err != nil {
-			if errors.Is(err, errManifestNotFound) {
-				return nil, nil, "", "", fmt.Errorf("no package.yml found; specify a target or entry file")
-			}
-			return nil, nil, "", "", err
-		}
-		lock, err := loadLockfileForManifest(manifest)
-		if err != nil {
-			return nil, nil, "", "", err
-		}
-		target, err := manifest.DefaultTarget()
-		if err != nil {
-			return nil, nil, "", "", err
-		}
-		entry, err := resolveTargetMain(manifest, target)
-		if err != nil {
-			return nil, nil, "", "", err
-		}
-		return manifest, lock, entry, target.OriginalName, nil
-	}
-
-	manifest, manifestErr := loadManifestFrom(".")
-	if manifestErr != nil && !errors.Is(manifestErr, errManifestNotFound) {
-		return nil, nil, "", "", manifestErr
-	}
-	if manifest != nil {
-		if target, ok := manifest.FindTarget(candidate); ok && target != nil {
-			lock, err := loadLockfileForManifest(manifest)
-			if err != nil {
-				return nil, nil, "", "", err
-			}
-			entry, err := resolveTargetMain(manifest, target)
-			if err != nil {
-				return nil, nil, "", "", err
-			}
-			return manifest, lock, entry, target.OriginalName, nil
+	manifest, err := loadManifestFrom(".")
+	if err != nil {
+		manifest = nil
+		if !errors.Is(err, errManifestNotFound) {
+			return nil, err
 		}
 		if !looksLikePathCandidate(candidate) {
-			return nil, nil, "", "", fmt.Errorf("unknown build target %q", candidate)
+			return nil, fmt.Errorf("no package.yml found; specify a target or entry file")
 		}
-	} else if !looksLikePathCandidate(candidate) {
-		return nil, nil, "", "", fmt.Errorf("no package.yml found; specify a target or entry file")
 	}
-
-	activeManifest := manifest
-	if absCandidate, err := filepath.Abs(candidate); err == nil {
-		entryDir := filepath.Dir(absCandidate)
-		if manifestPath, findErr := findManifest(entryDir); findErr == nil {
-			if activeManifest == nil || filepath.Clean(activeManifest.Path) != filepath.Clean(manifestPath) {
-				loaded, loadErr := driver.LoadManifest(manifestPath)
-				if loadErr != nil {
-					return nil, nil, "", "", loadErr
-				}
-				activeManifest = loaded
+	if manifest != nil {
+		if target := manifestTarget(manifest, candidate); target != nil {
+			if _, err := loadLockfileForManifest(manifest); err != nil {
+				return nil, err
 			}
-		} else if !errors.Is(findErr, errManifestNotFound) {
-			return nil, nil, "", "", findErr
+			entry, err := resolveTargetMain(manifest, target)
+			return []executable{{pkg: target.OriginalName, file: entry, target: true}}, err
 		}
 	}
-
-	lock, err := loadLockfileForManifest(activeManifest)
-	if err != nil {
-		return nil, nil, "", "", err
+	directory := existingDirectory(candidate)
+	if directory != "" {
+		if manifest, err = loadManifestFrom(directory); err != nil {
+			return nil, err
+		}
 	}
-
-	return activeManifest, lock, candidate, "", nil
+	if candidate == "" || directory != "" || !looksLikePathCandidate(candidate) {
+		programs, err := findExecutables(manifest, candidate)
+		if err == nil && len(programs) == 0 {
+			err = fmt.Errorf("unknown build target %q: not a target of package.yml or a package with a public fn main", candidate)
+		}
+		return programs, err
+	}
+	entry, err := filepath.Abs(candidate)
+	if err != nil {
+		return nil, err
+	}
+	name := strings.TrimSuffix(filepath.Base(entry), filepath.Ext(entry))
+	if own, err := loadManifestFrom(filepath.Dir(entry)); err == nil {
+		if _, err := loadLockfileForManifest(own); err != nil {
+			return nil, err
+		}
+		if name, err = driver.SourcePackage(entry); err != nil {
+			return nil, err
+		}
+	} else if !errors.Is(err, errManifestNotFound) {
+		return nil, err
+	}
+	return []executable{{pkg: name, file: entry}}, nil
 }
 
-func defaultBuildOutputDir(manifest *driver.Manifest, entryPath string, targetName string, withTests bool) string {
-	base := ""
+func defaultBuildOutputDir(program executable, withTests bool) string {
+	base := filepath.Dir(program.file)
 	if envRoot := strings.TrimSpace(os.Getenv("ABLE_BUILD_ROOT")); envRoot != "" {
 		base = envRoot
 	} else if cwd, err := os.Getwd(); err == nil && cwd != "" {
 		base = cwd
-	} else if manifest != nil && manifest.Path != "" {
-		base = filepath.Dir(manifest.Path)
-	} else {
-		base = filepath.Dir(entryPath)
 	}
 	subdir := filepath.Join("target", "jvm")
 	if withTests {
 		subdir = filepath.Join("target", "test", "jvm")
 	}
-	if targetName != "" {
-		subdir = filepath.Join(subdir, sanitizePathSegment(targetName))
+	if program.target {
+		subdir = filepath.Join(subdir, sanitizePathSegment(program.pkg))
 	}
 	return filepath.Join(base, subdir)
 }
 
-func defaultBuildBinaryName(manifest *driver.Manifest, targetName string, entryPath string) string {
-	if targetName != "" {
-		return sanitizePathSegment(targetName)
-	}
-	if manifest != nil && manifest.Name != "" {
-		return sanitizePathSegment(manifest.Name)
-	}
-	base := strings.TrimSuffix(filepath.Base(entryPath), filepath.Ext(entryPath))
-	if base == "" {
-		return "program"
-	}
-	return sanitizePathSegment(base)
-}
-
 func printBuildUsage() {
 	fmt.Fprintln(os.Stderr, "Usage:")
-	fmt.Fprintln(os.Stderr, "  able build [target]")
-	fmt.Fprintln(os.Stderr, "  able build <file.able>")
+	fmt.Fprintln(os.Stderr, "  able build [options] [target | package | file.able]")
+	fmt.Fprintln(os.Stderr, "Without an argument it builds the first target of package.yml or, when there are")
+	fmt.Fprintln(os.Stderr, "none, every package that defines a public fn main. <name> is the target's name,")
+	fmt.Fprintln(os.Stderr, "else the package path, such as app.tools; outside a project, the file's name.")
 	fmt.Fprintln(os.Stderr, "Compiles with the Graal compiler to <out>/<name>.jar plus an executable")
 	fmt.Fprintln(os.Stderr, "launcher <out>/<name>. (The legacy Go target is archived.)")
 	fmt.Fprintln(os.Stderr, "Options:")

@@ -37,6 +37,8 @@ func useJVMTestHome(t *testing.T) string {
 		t.Fatal(jvmTestHome.err)
 	}
 	t.Setenv("ABLE_HOME", jvmTestHome.dir)
+	// Without a stdlib in the environment, able would fetch the release's.
+	t.Setenv("ABLE_MODULE_PATHS", repoStdlibPath(t))
 	return jvmTestHome.dir
 }
 

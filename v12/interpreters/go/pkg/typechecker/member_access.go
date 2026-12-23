@@ -787,17 +787,8 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				return diags, final
 			}
 		}
-		if ty.PrivateSymbols != nil {
-			if _, ok := ty.PrivateSymbols[memberName]; ok {
-				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: package '%s' has no symbol '%s'", ty.Package, memberName),
-					Node:    expr,
-				})
-				break
-			}
-		}
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: package '%s' has no symbol '%s'", ty.Package, memberName),
+			Message: "typechecker: " + missingPackageSymbol(ty, memberName, "symbol"),
 			Node:    expr,
 		})
 	case ImplementationNamespaceType:

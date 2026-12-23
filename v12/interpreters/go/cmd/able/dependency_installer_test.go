@@ -12,6 +12,7 @@ import (
 
 func TestDependencyInstaller_PathDependency(t *testing.T) {
 	root := t.TempDir()
+	useTestStdlib(t)
 	mainDir := filepath.Join(root, "app")
 	depDir := filepath.Join(root, "dep")
 	if err := os.MkdirAll(filepath.Join(mainDir, "src"), 0o755); err != nil {
@@ -74,6 +75,7 @@ version: 0.2.0
 
 func TestDependencyInstaller_PathDependencyTransitive(t *testing.T) {
 	root := t.TempDir()
+	useTestStdlib(t)
 	mainDir := filepath.Join(root, "app")
 	depDir := filepath.Join(root, "dep")
 	subDir := filepath.Join(root, "sub")
@@ -143,6 +145,7 @@ version: 2.0.0
 
 func TestDependencyInstaller_RegistryDependency(t *testing.T) {
 	root := t.TempDir()
+	useTestStdlib(t)
 	registry := filepath.Join(root, "registry")
 	mathRoot := filepath.Join(registry, "default", "math", "1.0.0")
 	helperRoot := filepath.Join(registry, "default", "helper", "0.5.0")
@@ -223,6 +226,7 @@ dependencies:
 
 func TestDependencyInstaller_GitDependency(t *testing.T) {
 	root := t.TempDir()
+	useTestStdlib(t)
 	repo := filepath.Join(root, "repo")
 	if err := os.MkdirAll(filepath.Join(repo, "src"), 0o755); err != nil {
 		t.Fatalf("mkdir repo: %v", err)
@@ -292,6 +296,7 @@ dependencies:
 
 func TestDependencyInstaller_GitDependencyBranch(t *testing.T) {
 	root := t.TempDir()
+	useTestStdlib(t)
 	repo := filepath.Join(root, "repo")
 	if err := os.MkdirAll(filepath.Join(repo, "src"), 0o755); err != nil {
 		t.Fatalf("mkdir repo: %v", err)
@@ -357,7 +362,7 @@ dependencies:
 	requireLockedStdlibAndKernel(t, lock.Packages)
 }
 
-func TestDependencyInstaller_PinsBundledStdlib(t *testing.T) {
+func TestDependencyInstaller_PinsEnvironmentStdlib(t *testing.T) {
 	root := t.TempDir()
 	cacheDir := filepath.Join(root, ".able")
 	t.Setenv("ABLE_HOME", cacheDir)
@@ -378,6 +383,8 @@ version: `+defaultStdlibVersion+`
 		t.Fatalf("mkdir kernel: %v", err)
 	}
 	writeFile(t, filepath.Join(kernelRoot, "package.yml"), "name: kernel\n")
+
+	t.Setenv("ABLE_MODULE_PATHS", stdlibSrc+string(os.PathListSeparator)+kernelSrc)
 
 	appRoot := filepath.Join(root, "app")
 	if err := os.MkdirAll(filepath.Join(appRoot, "src"), 0o755); err != nil {
@@ -423,7 +430,7 @@ version: 0.0.1
 	}
 }
 
-func TestDependencyInstaller_RejectsBundledStdlibVersionMismatch(t *testing.T) {
+func TestDependencyInstaller_IgnoresNearbyStdlib(t *testing.T) {
 	root := t.TempDir()
 	cacheDir := filepath.Join(root, ".able")
 	t.Setenv("ABLE_HOME", cacheDir)
@@ -435,7 +442,7 @@ func TestDependencyInstaller_RejectsBundledStdlibVersionMismatch(t *testing.T) {
 	}
 	writeFile(t, filepath.Join(stdlibRoot, "package.yml"), `
 name: able
-version: 9.9.9
+version: `+defaultStdlibVersion+`
 `)
 
 	cachedStdlibRoot := filepath.Join(cacheDir, "pkg", "src", "able", defaultStdlibVersion)
@@ -492,6 +499,6 @@ version: 0.0.1
 		t.Fatalf("expected stdlib source %s, got %s", cachedStdlibSrc, stdlib.Source)
 	}
 	if stdlib.Source == fmt.Sprintf("path:%s", stdlibSrc) {
-		t.Fatalf("expected mismatched bundled stdlib to be ignored")
+		t.Fatalf("expected the stdlib in an ancestor directory to be ignored")
 	}
 }

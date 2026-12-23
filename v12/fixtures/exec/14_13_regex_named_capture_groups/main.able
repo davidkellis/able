@@ -1,7 +1,7 @@
 package exec_14_13_regex_named_capture_groups
 
 import able.text.regex.{Regex, RegexScanner, Match, Group, Span}
-import able.collections.hash_map.{HashMap}
+import able.collections.map.{Map}
 
 fn show_match(label: String, value: ?Match) -> void {
   value match {
@@ -30,7 +30,7 @@ fn show_named(label: String, value: ?Match, name: String) -> void {
   value match {
     case nil => print(`${label} no-match`),
     case found: Match => {
-      named_groups: HashMap String Group := found.named_groups
+      named_groups: Map String Group := found.named_groups
       show_group(label, named_groups.get(name))
     }
   }

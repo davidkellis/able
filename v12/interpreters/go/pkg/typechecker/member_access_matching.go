@@ -150,7 +150,7 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 			}
 		}
 		if !ok {
-			return false, 0
+			return matchBuiltinTypeArgument(actual, p, subst)
 		}
 		if !nominalBasesCompatible(av.Base, p.Base) {
 			return false, 0
@@ -206,7 +206,28 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 	if typesEquivalentForSignature(actual, pattern) {
 		return true, 0
 	}
-	return false, 0
+	return matchBuiltinTypeArgument(actual, pattern, subst)
+}
+
+// matchBuiltinTypeArgument matches the arguments of a type with a form of its
+// own (`Array A`, `Iterator A`): an array value's type and the written name
+// can be represented differently.
+func matchBuiltinTypeArgument(actual, pattern Type, subst map[string]Type) (bool, int) {
+	have, ok := structInfoFromType(normalizeSpecialType(actual))
+	want, known := structInfoFromType(normalizeSpecialType(pattern))
+	if !ok || !known || have.isUnion || want.isUnion || have.isNullable || want.isNullable ||
+		have.name != want.name || len(have.args) != len(want.args) || len(want.args) == 0 {
+		return false, 0
+	}
+	score := 0
+	for i := range want.args {
+		ok, s := matchTypeArgument(have.args[i], want.args[i], subst)
+		if !ok {
+			return false, 0
+		}
+		score += s
+	}
+	return true, score
 }
 
 // matchFunctionArgument matches a function type against a pattern such as

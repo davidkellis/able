@@ -338,7 +338,7 @@ func (c *Checker) bindStructPatternFields(env *Environment, pat *ast.StructPatte
 				valueType = st
 			} else {
 				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: unknown struct '%s'", pat.StructType.Name),
+					Message: c.unknownStructMessage(env, pat.StructType.Name),
 					Node:    pat,
 				})
 			}

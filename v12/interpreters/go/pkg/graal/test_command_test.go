@@ -55,7 +55,7 @@ func TestGraalTestCommandCanonicalDoc(t *testing.T) {
 }
 func TestGraalTestCommandListAndFilters(t *testing.T) {
 	root := testCommandWorkspace(t, `describe("suite",{s=>{s.it_tags("pass",["fast"],{ctx=>{print("RAN")}});s.it_tags("slow",["slow"],{ctx=>void})}})`)
-	out := requireTestCommand(t, root, "--list", "--format", "json", "--tag", "fast", "--path", "suite", "--name", "suite pass", "--exclude-path", "other", "--exclude-name", "other", "--exclude-tag", "slow")
+	out := requireTestCommand(t, root, "--list", "--format", "json", "--tag", "fast", "--path", filepath.Join(root, "suite.spec.able"), "--name", "ite pas", "--exclude-path", filepath.Join(root, "main.able"), "--exclude-name", "other", "--exclude-tag", "slow")
 	var descriptors []struct {
 		Display string   `json:"display_name"`
 		Tags    []string `json:"tags"`
@@ -78,8 +78,8 @@ impl Framework for ContractFramework {
 }
 register_framework(ContractFramework{})
 `)
-	out := requireTestCommand(t, root, "--format", "json", "--path", "p", "--exclude-path", "x", "--name", "n", "--exclude-name", "y", "--tag", "t", "--exclude-tag", "z", "--repeat", "2", "--shuffle", "42", "--parallel", "3", "--fail-fast")
-	if out != "p\nx\nn\ny\nt\nz\nfalse\n2\n3\n42\ntrue\n" {
+	out := requireTestCommand(t, root, "--format", "json", "--path", root, "--exclude-path", filepath.Join(root, "main.able"), "--name", "n", "--exclude-name", "y", "--tag", "t", "--exclude-tag", "z", "--repeat", "2", "--shuffle", "42", "--parallel", "3", "--fail-fast")
+	if out != filepath.ToSlash(root+"\n"+filepath.Join(root, "main.able"))+"\nn\ny\nt\nz\nfalse\n2\n3\n42\ntrue\n" {
 		t.Fatalf("framework options: %q", out)
 	}
 }

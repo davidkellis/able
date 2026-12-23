@@ -1,0 +1,15 @@
+package lists
+
+import able.collections.array
+
+fn numbers() -> Array i32 { [1, 2] }
+
+interface Bag A for C _ : Iterable A {
+  fn remap<B>(self: C A, f: A -> B) -> C B where C B: Default + Extend B {
+    out: C B := C.default()
+    for item in self { out = out.extend(f(item)) }
+    out
+  }
+}
+
+impl Bag A for Array {}

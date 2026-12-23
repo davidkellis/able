@@ -42,6 +42,7 @@ type dependencyInstaller struct {
 	resolving       map[string]bool
 	resolvingPkg    map[string]bool
 	globalOverrides map[string]string
+	locked          []*driver.LockedPackage // the lockfile before this run
 }
 
 func newDependencyInstaller(manifest *driver.Manifest, cacheDir string) *dependencyInstaller {
@@ -69,6 +70,7 @@ func (d *dependencyInstaller) Install(lock *driver.Lockfile) (bool, []string, er
 		return false, d.logs, nil
 	}
 
+	d.locked = lock.Packages
 	d.resolved = make(map[string]*driver.LockedPackage)
 	d.aliases = make(map[string]string)
 	d.resolving = make(map[string]bool)
@@ -99,7 +101,7 @@ func (d *dependencyInstaller) Install(lock *driver.Lockfile) (bool, []string, er
 	}
 
 	if !hasStdlibDep {
-		if err := d.installDependency("able", &driver.DependencySpec{Version: defaultStdlibVersion}); err != nil {
+		if err := d.installDependency("able", &driver.DependencySpec{}); err != nil {
 			return false, d.logs, fmt.Errorf("resolve stdlib: %w", err)
 		}
 	}
@@ -320,21 +322,40 @@ func (d *dependencyInstaller) resolvePathDependency(name string, spec *driver.De
 	}, nil
 }
 
+// resolveStdlibDependency follows spec 13.6.3: the global override, the one
+// stdlib the environment names, then the installed one, which is fetched when
+// absent. Stdlib checkouts elsewhere, for example in a directory above the
+// project, are not considered.
 func (d *dependencyInstaller) resolveStdlibDependency(spec *driver.DependencySpec) (*resolvedPackage, error) {
-	requestedVersion := defaultStdlibVersion
+	constraint := ""
 	if spec != nil {
-		if version := strings.TrimSpace(spec.Version); version != "" {
-			requestedVersion = version
+		if spec.Git != "" {
+			return d.resolveGitDependency("able", spec)
 		}
+		constraint = strings.TrimSpace(spec.Version)
 	}
-
 	// Check if the default stdlib URL has a global override.
 	if overridePath, ok := d.globalOverrides[normalizeGitURL(defaultStdlibGitURL)]; ok {
 		d.logs = append(d.logs, fmt.Sprintf("using override for stdlib (%s)", overridePath))
 		return d.resolvePathDependency("able", &driver.DependencySpec{Path: overridePath})
 	}
 
-	if releaseassets.Available() && constraintContainsVersion(requestedVersion, defaultStdlibVersion) {
+	src, err := moduleenv.EnvironmentStdlib()
+	if err != nil {
+		return nil, err
+	}
+	if src != "" {
+		resolved, err := d.lockStdlibSource(src, "from the environment")
+		if err == nil && constraint != "" && !driver.VersionSatisfies(constraint, resolved.pkg.Version) {
+			return nil, fmt.Errorf("stdlib %s at %s, named by ABLE_MODULE_PATHS, ABLE_PATH or ABLE_STDLIB_ROOT, does not satisfy version %s", resolved.pkg.Version, src, constraint)
+		}
+		return resolved, err
+	}
+	if constraint == "" {
+		constraint = defaultStdlibVersion
+	}
+
+	if releaseassets.Available() && driver.VersionSatisfies(constraint, defaultStdlibVersion) {
 		source, err := moduleenv.BundledStdlib()
 		if err != nil {
 			return nil, err
@@ -343,99 +364,57 @@ func (d *dependencyInstaller) resolveStdlibDependency(spec *driver.DependencySpe
 		return d.resolvePathDependency("able", &driver.DependencySpec{Path: filepath.Dir(source)})
 	}
 
-	paths := collectStdlibPaths(d.manifestRoot)
-	for _, candidate := range paths {
-		root, manifestPath := ascendToManifest(candidate)
-		if manifestPath == "" {
-			continue
-		}
-		stdManifest, err := driver.LoadManifest(manifestPath)
-		if err != nil {
-			continue
-		}
-		pkgName := sanitizeName(stdManifest.Name)
-		if pkgName == "" {
-			pkgName = "able"
-		}
-		if pkgName != "able" {
-			continue
-		}
-		version := strings.TrimSpace(stdManifest.Version)
-		if version == "" {
-			version = "0.0.0"
-		}
-		if requestedVersion != "" && !constraintContainsVersion(requestedVersion, version) {
-			continue
-		}
-		src := candidate
-		if info, err := os.Stat(candidate); err == nil && info.IsDir() {
-			// already src directory
-		} else {
-			src = filepath.Join(root, "src")
-		}
-		d.logs = append(d.logs, fmt.Sprintf("using stdlib %s (%s)", version, d.displayPath(src)))
-		lock := &driver.LockedPackage{
-			Name:    "able",
-			Version: version,
-			Source:  fmt.Sprintf("path:%s", src),
-		}
-		return &resolvedPackage{
-			pkg:      lock,
-			manifest: stdManifest,
-			root:     root,
-		}, nil
-	}
-	// Try cached version in $ABLE_HOME.
-	if requestedVersion != "" {
-		cached := filepath.Join(d.cacheDir, "pkg", "src", "able", sanitizePathSegment(requestedVersion))
-		cachedManifest := filepath.Join(cached, "package.yml")
-		if info, statErr := os.Stat(cachedManifest); statErr == nil && !info.IsDir() {
-			stdManifest, loadErr := driver.LoadManifest(cachedManifest)
-			if loadErr == nil && sanitizeName(stdManifest.Name) == "able" {
-				version := strings.TrimSpace(stdManifest.Version)
-				if version == "" {
-					version = requestedVersion
-				}
-				srcDir := filepath.Join(cached, "src")
-				if _, srcErr := os.Stat(srcDir); srcErr != nil {
-					srcDir = cached
-				}
-				d.logs = append(d.logs, fmt.Sprintf("using stdlib %s (cached)", version))
-				lock := &driver.LockedPackage{
-					Name:    "able",
-					Version: version,
-					Source:  fmt.Sprintf("path:%s", srcDir),
-				}
-				return &resolvedPackage{
-					pkg:      lock,
-					manifest: stdManifest,
-					root:     cached,
-				}, nil
+	// Try the installed versions in $ABLE_HOME.
+	installed := filepath.Join(d.cacheDir, "pkg", "src", "able")
+	var versions []string
+	if entries, err := os.ReadDir(installed); err == nil {
+		for _, entry := range entries {
+			if _, err := os.Stat(filepath.Join(installed, entry.Name(), "package.yml")); err == nil {
+				versions = append(versions, entry.Name())
 			}
 		}
 	}
+	if best := driver.BestVersion(constraint, versions); best != "" {
+		src, err := driver.CanonicalizeStdlibCandidateRoot(filepath.Join(installed, best))
+		if err != nil {
+			return nil, err
+		}
+		return d.lockStdlibSource(src, "cached")
+	}
 
 	// Download from default source via git.
-	gitSpec := &driver.DependencySpec{
-		Git: defaultStdlibGitURL,
-	}
-	if requestedVersion != "" {
-		if strings.HasPrefix(requestedVersion, "v") {
-			gitSpec.Tag = requestedVersion
-		} else {
-			gitSpec.Tag = "v" + requestedVersion
-		}
-	}
-	resolved, err := d.resolveGitDependency("able", gitSpec)
+	resolved, err := d.resolveGitDependency("able", &driver.DependencySpec{Git: defaultStdlibGitURL, Version: constraint})
 	if err != nil {
-		return nil, fmt.Errorf("stdlib dependency: filesystem walk found nothing, git fetch failed: %w", err)
+		return nil, fmt.Errorf("no stdlib is installed and fetching it failed: %w", err)
 	}
 	d.logs = append(d.logs, fmt.Sprintf("fetched stdlib %s from git (%s)", resolved.pkg.Version, defaultStdlibGitURL))
 	return resolved, nil
 }
 
+// lockStdlibSource describes the stdlib whose sources are in src.
+func (d *dependencyInstaller) lockStdlibSource(src, origin string) (*resolvedPackage, error) {
+	root, manifestPath := ascendToManifest(src)
+	if manifestPath == "" {
+		return nil, fmt.Errorf("stdlib at %s has no package.yml", src)
+	}
+	manifest, err := driver.LoadManifest(manifestPath)
+	if err != nil {
+		return nil, err
+	}
+	version := strings.TrimSpace(manifest.Version)
+	if version == "" {
+		version = "0.0.0"
+	}
+	d.logs = append(d.logs, fmt.Sprintf("using stdlib %s (%s, %s)", version, d.displayPath(src), origin))
+	return &resolvedPackage{
+		pkg:      &driver.LockedPackage{Name: "able", Version: version, Source: fmt.Sprintf("path:%s", src)},
+		manifest: manifest,
+		root:     root,
+	}, nil
+}
+
 func (d *dependencyInstaller) resolveKernelDependency(spec *driver.DependencySpec) (*resolvedPackage, error) {
-	paths := collectKernelPaths(d.manifestRoot)
+	paths := toolKernelPaths()
 	for _, candidate := range paths {
 		root, manifestPath := ascendToManifest(candidate)
 		if manifestPath == "" {
@@ -456,7 +435,7 @@ func (d *dependencyInstaller) resolveKernelDependency(spec *driver.DependencySpe
 		if version == "" {
 			version = "0.0.0"
 		}
-		if spec.Version != "" && !constraintContainsVersion(spec.Version, version) {
+		if spec.Version != "" && !driver.VersionSatisfies(spec.Version, version) {
 			continue
 		}
 		src := candidate
@@ -555,9 +534,9 @@ func (d *dependencyInstaller) resolveGitDependency(name string, spec *driver.Dep
 	if d.git == nil {
 		return nil, fmt.Errorf("dependency %q: git support unavailable", name)
 	}
-	result, _, err := d.git.Fetch(name, spec)
+	result, _, err := d.git.Fetch(name, d.pinnedGitSpec(spec))
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("dependency %q: %w", name, err)
 	}
 	d.logs = append(d.logs, fmt.Sprintf("fetched git dependency %s (%s)", result.Name, result.Version))
 	rootDir := filepath.Join(d.git.cacheDir, "pkg", "src", sanitizeName(name), sanitizePathSegment(result.Version))
@@ -565,8 +544,15 @@ func (d *dependencyInstaller) resolveGitDependency(name string, spec *driver.Dep
 	var manifest *driver.Manifest
 	if data, err := driver.LoadManifest(manifestPath); err == nil {
 		manifest = data
-		if manifest.Name != "" {
+		if manifest.Name != "" && sanitizeName(manifest.Name) != result.Name {
+			// The lockfile finds a package by its own name, which may differ
+			// from the name of the dependency entry.
 			result.Name = sanitizeName(manifest.Name)
+			named := filepath.Join(d.git.cacheDir, "pkg", "src", result.Name, sanitizePathSegment(result.Version))
+			if err := copyOrSyncDir(rootDir, named); err != nil {
+				return nil, fmt.Errorf("dependency %q: cache %s: %w", name, named, err)
+			}
+			rootDir = named
 		}
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return nil, fmt.Errorf("dependency %q: load manifest %s: %w", name, manifestPath, err)
@@ -576,6 +562,23 @@ func (d *dependencyInstaller) resolveGitDependency(name string, spec *driver.Dep
 		manifest: manifest,
 		root:     rootDir,
 	}, nil
+}
+
+// pinnedGitSpec keeps the tag the lockfile chose for a version constraint while
+// it still satisfies it; `able deps update` drops that entry first.
+func (d *dependencyInstaller) pinnedGitSpec(spec *driver.DependencySpec) *driver.DependencySpec {
+	if spec.Version == "" || spec.Rev+spec.Tag+spec.Branch != "" {
+		return spec
+	}
+	for _, pkg := range d.locked {
+		if pkg == nil || !strings.HasPrefix(pkg.Source, "git+"+spec.Git+"@") {
+			continue
+		}
+		if tag, _, _ := strings.Cut(pkg.Version, "@"); driver.VersionSatisfies(spec.Version, tag) {
+			return &driver.DependencySpec{Git: spec.Git, Tag: tag}
+		}
+	}
+	return spec
 }
 
 func (d *dependencyInstaller) displayPath(path string) string {
@@ -636,15 +639,4 @@ func ascendToManifest(start string) (string, string) {
 		dir = parent
 	}
 	return "", ""
-}
-
-func constraintContainsVersion(constraint, version string) bool {
-	constraint = strings.TrimSpace(constraint)
-	if constraint == "" || constraint == "*" {
-		return true
-	}
-	if constraint == version {
-		return true
-	}
-	return strings.Contains(constraint, version)
 }

@@ -8,21 +8,20 @@ import (
 
 	"able/interpreter-go/internal/moduleenv"
 	"able/interpreter-go/internal/releaseassets"
-	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/graal"
 )
 
 // runJVMBuild compiles the entry with the Graal compiler: <out>/<name>.jar,
 // an executable launcher <out>/<name>, and an `ablegraal` link to this binary
 // that the program's runtime uses for dynamic compilation.
-func runJVMBuild(config buildConfig, manifest *driver.Manifest, entryAbs string, targetName string) int {
+func runJVMBuild(config buildConfig, program executable) int {
 	launcher := config.BinPath
 	if launcher == "" {
 		outputDir := config.OutputDir
 		if outputDir == "" {
-			outputDir = defaultBuildOutputDir(manifest, entryAbs, targetName, config.WithTests)
+			outputDir = defaultBuildOutputDir(program, config.WithTests)
 		}
-		launcher = filepath.Join(outputDir, defaultBuildBinaryName(manifest, targetName, entryAbs))
+		launcher = filepath.Join(outputDir, sanitizePathSegment(program.pkg))
 	}
 	launcher, err := filepath.Abs(launcher)
 	if err != nil {
@@ -43,7 +42,7 @@ func runJVMBuild(config buildConfig, manifest *driver.Manifest, entryAbs string,
 	if config.WithTests {
 		args = append(args, "-with-tests")
 	}
-	if code := graal.Run(append(args, entryAbs)); code != 0 {
+	if code := graal.Run(append(args, program.file)); code != 0 {
 		return code
 	}
 	compiler := ""

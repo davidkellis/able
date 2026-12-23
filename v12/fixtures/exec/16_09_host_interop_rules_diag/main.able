@@ -1,0 +1,22 @@
+package main
+
+## Where preludes and extern bodies may be written, which types they take and
+## what a function without a body for this target needs (spec 16.1, 16.2, 16.6).
+
+struct Point { x: i32 }
+type Names = Array String
+
+extern go fn go_only(x: i32) -> i32 { return x }
+extern go fn with_fallback(x: i32) -> i32 { return x }
+fn with_fallback(x: i32) -> i32 { x + 1 }
+extern java fn mapped(names: Names, limit: ?i64) -> !Array u8 { return new byte[0]; }
+extern java fn takes_struct(p: Point) -> i32 { return 1; }
+extern java fn takes_union(value: Array (i32 | String)) -> i32 { return 1; }
+extern java fn gives_struct() -> ?Point { return null; }
+extern java fn generic<T>(value: T) -> i32 { return 1; }
+
+fn main() {
+  prelude java { import java.util.*; }
+  extern java fn local() -> i32 { return 1; }
+  print(with_fallback(1))
+}

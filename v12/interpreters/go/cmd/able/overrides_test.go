@@ -119,6 +119,7 @@ func TestOverrideAddValidatesPackageYml(t *testing.T) {
 }
 
 func TestDepsInstallRespectsGlobalOverride(t *testing.T) {
+	useTestStdlib(t)
 	root := t.TempDir()
 	t.Setenv("ABLE_HOME", filepath.Join(root, "home"))
 
@@ -230,6 +231,7 @@ func TestDepsInstallStdlibRespectsGlobalOverride(t *testing.T) {
 }
 
 func TestDepsInstallProjectPathBeatsOverride(t *testing.T) {
+	useTestStdlib(t)
 	root := t.TempDir()
 	t.Setenv("ABLE_HOME", filepath.Join(root, "home"))
 

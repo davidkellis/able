@@ -1,0 +1,6 @@
+package other
+
+struct Open { other: i32 }
+fn dup() -> i32 { 2 }
+fn pick(value: String) -> String { "String" }
+export * from name_rules.shared

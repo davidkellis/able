@@ -1,0 +1,11 @@
+package more
+
+import facades.boxes.{Box}
+
+private type B T = Box T
+private type Whole = B i32
+private type Pair A = B (Array A)
+
+methods B i32 { fn doubled(self: Self) -> i32 { self.value * 2 } }
+methods Whole { fn tripled(self: Self) -> i32 { self.value * 3 } }
+methods Pair A { fn count(self: Self) -> i32 { self.value.len() } }

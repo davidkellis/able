@@ -402,8 +402,7 @@ func (g *gen) emitFunctionBody(block *ast.BlockExpression) (bool, error) {
 	}
 	stmts := block.Body
 	if len(stmts) == 0 && g.fn.ret.kind == kindResult && g.fn.ret.elem != nil && (g.fn.ret.elem.kind == kindUnit || g.fn.ret.elem.kind == kindVoid) {
-		// An empty body of a `!void` function succeeds with void.
-		g.emitUnit()
+		g.emitUnit() // an empty body of a `!void` function succeeds with void
 		if err := g.adaptReturn(unitType(), block); err != nil {
 			return false, err
 		}
@@ -437,6 +436,7 @@ func (g *gen) emitFunctionBody(block *ast.BlockExpression) (bool, error) {
 			}
 			return true, nil
 		}
+		g.emitTestFileEntry(stmts, i)
 		terminated, err := g.emitStmt(stmt)
 		if err != nil || terminated {
 			return terminated, err

@@ -113,14 +113,15 @@ func selfEvidenceResult(value valType, bound boundMethod) valType {
 // constructor, not Self: `acc: C B := C.default()` calls the implementation
 // for the expected `C B`, which differs from Self (`C A`) when B is not A.
 func (g *gen) constructorStaticTarget(typeName string, typ valType, layout *structLayout) (valType, *structLayout) {
-	if g.fn == nil || g.fn.defaultIface == nil || !g.hinted || layout == nil || layout.template == nil {
+	if g.fn == nil || g.fn.defaultIface == nil || !g.hinted || layout == nil {
 		return typ, layout
 	}
 	if name, arity := interfaceConstructor(g.fn.defaultIface); name != typeName || arity == 0 {
 		return typ, layout
 	}
 	expected := implementationLayout(g.hint, g.structs)
-	if expected == nil || expected == layout || expected.template != layout.template {
+	arrays := typ.kind == kindArray && g.hint.kind == kindArray // no template
+	if expected == nil || expected == layout || !arrays && (layout.template == nil || expected.template != layout.template) {
 		return typ, layout
 	}
 	return g.hint, expected

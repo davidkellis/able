@@ -25,6 +25,7 @@ func splitPathListEnv(value string) []string  { return moduleenv.SplitPathListEn
 func looksLikeStdlibPathCLI(path string) bool { return moduleenv.LooksLikeStdlibPath(path) }
 func looksLikeKernelPathCLI(path string) bool { return moduleenv.LooksLikeKernelPath(path) }
 func collectKernelPaths(base string) []string { return moduleenv.CollectKernelPaths(base) }
+func toolKernelPaths() []string               { return moduleenv.ToolKernelPaths() }
 func collectStdlibPaths(base string) []string { return moduleenv.CollectStdlibPaths(base) }
 func findKernelRoots(base string) []string    { return moduleenv.FindKernelRoots(base) }
 func findStdlibRoots(base string) []string    { return moduleenv.FindStdlibRoots(base) }

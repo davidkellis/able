@@ -764,23 +764,3 @@ func typesEquivalentForSignature(a, b Type) bool {
 
 	return a.Name() == b.Name()
 }
-
-// baseImplementationProvides reports whether a method a derived interface
-// takes from one of its bases is supplied by the target's own implementation
-// of that base: `impl Numeric for i8` needs only zero and one when
-// `impl Add i8 i8 for i8` and the other base implementations exist.
-func (c *Checker) baseImplementationProvides(spec ImplementationSpec, iface InterfaceType, subst map[string]Type, method string) bool {
-	for _, base := range iface.Bases {
-		baseIface, args, ok := resolveInterfaceDecl(substituteType(base, subst), nil)
-		if !ok || baseIface.InterfaceName == iface.InterfaceName {
-			continue
-		}
-		if _, declares := baseIface.Methods[method]; !declares {
-			continue
-		}
-		if implemented, _ := c.typeImplementsInterface(spec.Target, baseIface, args); implemented {
-			return true
-		}
-	}
-	return false
-}

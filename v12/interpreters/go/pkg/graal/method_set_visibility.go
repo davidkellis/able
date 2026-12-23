@@ -65,6 +65,23 @@ func methodTargetBaseNames(m *methodTarget) []string {
 	}
 	structs, ifaces, leave := m.enter()
 	defer leave()
+	if m.site != nil && m.site.home != nil {
+		// A generic alias (`type B T = Box T`) has no meaning without its
+		// arguments, so follow its definition by name.
+		types := &m.site.home.types
+		name := base
+		for range 32 {
+			template := types.aliasTemplates[name]
+			if template == nil {
+				break
+			}
+			name = targetBaseName(template.target)
+			names = append(names, name)
+		}
+		if template := types.structTemplates[name]; template != nil && template.name != name {
+			names = append(names, template.name[strings.LastIndex(template.name, ".")+1:])
+		}
+	}
 	resolved, err := resolveTypeEnv(ast.Ty(base), structs, ifaces, nil)
 	if err != nil || resolved.kind != kindStruct {
 		return names

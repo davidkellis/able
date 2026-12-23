@@ -14,14 +14,6 @@ import (
 	"able/interpreter-go/pkg/typechecker"
 )
 
-func runEntry(args []string, execMode interpreterMode) int {
-	return runEntryWithMode(args, modeRun, execMode)
-}
-
-func runCheck(args []string, execMode interpreterMode) int {
-	return runEntryWithMode(args, modeCheck, execMode)
-}
-
 func runRepl(args []string, execMode interpreterMode) int {
 	if len(args) > 0 {
 		fmt.Fprintf(os.Stderr, "able repl does not take arguments (received %s)\n", strings.Join(args, " "))
@@ -51,122 +43,114 @@ func runRepl(args []string, execMode interpreterMode) int {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		return 1
 	}
-	return executeEntry(entryPath, manifest, lock, modeRun, execMode, nil, entryRunOptions{})
+	return executeEntry(entryPath, manifest, lock, execMode, nil, entryRunOptions{})
 }
 
 type entryRunOptions struct {
 	withTests     bool
 	skipTypecheck bool
+	showExports   bool
 }
 
-func runEntryWithMode(args []string, mode executionMode, execMode interpreterMode) int {
-	var manifest *driver.Manifest
-	var manifestErr error
-	programArgs := []string{}
-
-	runOptions, filtered, err := parseEntryRunOptions(args, mode)
+// runEntry runs a source file, a manifest target, or the program of a package
+// of the project (spec 15.1), passing it the remaining arguments.
+func runEntry(args []string, execMode interpreterMode) int {
+	runOptions, args, err := parseEntryRunOptions(args, modeRun)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
-	args = filtered
-
-	if len(args) > 1 {
-		if mode != modeRun {
-			fmt.Fprintf(os.Stderr, "unexpected arguments: %s\n", strings.Join(args[1:], " "))
-			return 1
-		}
-		programArgs = append([]string{}, args[1:]...)
+	candidate := ""
+	programArgs := []string{}
+	if len(args) > 0 {
+		candidate, programArgs = strings.TrimSpace(args[0]), append(programArgs, args[1:]...)
 	}
-
-	if len(args) <= 1 {
-		manifest, manifestErr = loadManifestFrom(".")
-		if manifestErr != nil {
-			switch {
-			case errors.Is(manifestErr, errManifestNotFound):
-				// No manifest nearby; fall back to file-based invocation if possible.
-				manifest = nil
-			case len(args) == 1 && looksLikePathCandidate(args[0]):
-				fmt.Fprintf(os.Stderr, "warning: unable to load manifest (%v); falling back to direct file execution\n", manifestErr)
-				manifest = nil
-			default:
-				fmt.Fprintf(os.Stderr, "failed to load manifest: %v\n", manifestErr)
+	manifest, err := loadManifestFrom(".")
+	if err != nil {
+		manifest = nil
+		if !errors.Is(err, errManifestNotFound) {
+			if !looksLikePathCandidate(candidate) {
+				fmt.Fprintf(os.Stderr, "failed to load manifest: %v\n", err)
 				return 1
 			}
+			fmt.Fprintf(os.Stderr, "warning: unable to load manifest (%v); falling back to direct file execution\n", err)
 		}
 	}
-
-	if len(args) == 0 {
-		if manifest == nil {
-			fmt.Fprintf(os.Stderr, "%s requires a manifest target or source file (package.yml not found)\n", modeCommandLabel(mode))
-			return 1
-		}
-		lock, err := loadLockfileForManifest(manifest)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "%v\n", err)
-			return 1
-		}
-		target, err := manifest.DefaultTarget()
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "manifest error: %v\n", err)
-			return 1
-		}
-		entryPath, err := resolveTargetMain(manifest, target)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "failed to resolve target entrypoint: %v\n", err)
-			return 1
-		}
-		return executeEntry(entryPath, manifest, lock, mode, execMode, programArgs, runOptions)
+	entry, err := resolveRunEntry(manifest, candidate)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "able run: %v\n", err)
+		return 1
 	}
-
-	candidate := args[0]
-	activeManifest := manifest
-	if manifest != nil {
-		if target, ok := manifest.FindTarget(candidate); ok && target != nil {
-			entryPath, err := resolveTargetMain(manifest, target)
-			if err != nil {
-				fmt.Fprintf(os.Stderr, "failed to resolve target %q: %v\n", target.OriginalName, err)
-				return 1
-			}
-			lock, err := loadLockfileForManifest(manifest)
-			if err != nil {
-				fmt.Fprintf(os.Stderr, "%v\n", err)
-				return 1
-			}
-			return executeEntry(entryPath, manifest, lock, mode, execMode, programArgs, runOptions)
-		}
-	}
-
-	if absCandidate, err := filepath.Abs(candidate); err == nil {
-		entryDir := filepath.Dir(absCandidate)
-		if manifestPath, findErr := findManifest(entryDir); findErr == nil {
-			if activeManifest == nil || filepath.Clean(activeManifest.Path) != filepath.Clean(manifestPath) {
-				m, loadErr := driver.LoadManifest(manifestPath)
-				if loadErr != nil {
-					fmt.Fprintf(os.Stderr, "failed to read manifest for %s: %v\n", candidate, loadErr)
-					return 1
-				}
-				activeManifest = m
-			}
-		} else if !errors.Is(findErr, errManifestNotFound) {
-			fmt.Fprintf(os.Stderr, "failed to locate manifest for %s: %v\n", candidate, findErr)
+	entryManifest, err := loadManifestFrom(filepath.Dir(entry))
+	if err != nil {
+		entryManifest = nil
+		if !errors.Is(err, errManifestNotFound) {
+			fmt.Fprintf(os.Stderr, "failed to read manifest for %s: %v\n", entry, err)
 			return 1
 		}
 	}
-
-	// Treat the argument as a direct source file path.
-	lock, err := loadLockfileForManifest(activeManifest)
+	lock, err := loadLockfileForManifest(entryManifest)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		return 1
 	}
-	return executeEntry(candidate, activeManifest, lock, mode, execMode, programArgs, runOptions)
+	return executeEntry(entry, entryManifest, lock, execMode, programArgs, runOptions)
 }
 
-func executeEntry(entry string, manifest *driver.Manifest, lock *driver.Lockfile, mode executionMode, execMode interpreterMode, programArgs []string, runOptions entryRunOptions) int {
+func resolveRunEntry(manifest *driver.Manifest, candidate string) (string, error) {
+	if manifest == nil && candidate == "" {
+		return "", errors.New("requires a manifest target or source file (package.yml not found)")
+	}
+	if manifest != nil {
+		if target := manifestTarget(manifest, candidate); target != nil {
+			return resolveTargetMain(manifest, target)
+		}
+	}
+	directory := existingDirectory(candidate)
+	if directory != "" {
+		// A directory may belong to another project than the current one.
+		if own, err := loadManifestFrom(directory); err == nil {
+			manifest = own
+		}
+	}
+	if candidate == "" || directory != "" || !looksLikePathCandidate(candidate) && !isRegularFile(candidate) {
+		programs, err := findExecutables(manifest, candidate)
+		if err != nil {
+			return "", err
+		}
+		if len(programs) > 0 {
+			program, err := singleExecutable(programs)
+			return program.file, err
+		}
+		if directory != "" {
+			return "", fmt.Errorf("no package in %s defines a public fn main", candidate)
+		}
+		if manifest != nil {
+			return "", fmt.Errorf("%q is not a target or file, or a package of project %s with a public fn main", candidate, manifest.Name)
+		}
+	}
+	return filepath.Abs(candidate)
+}
+
+// manifestTarget finds the target a name means; "" is the first one.
+func manifestTarget(manifest *driver.Manifest, name string) *driver.TargetSpec {
+	if name == "" {
+		target, _ := manifest.DefaultTarget()
+		return target
+	}
+	target, _ := manifest.FindTarget(name)
+	return target
+}
+
+func isRegularFile(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.Mode().IsRegular()
+}
+
+func executeEntry(entry string, manifest *driver.Manifest, lock *driver.Lockfile, execMode interpreterMode, programArgs []string, runOptions entryRunOptions) int {
 	entry = strings.TrimSpace(entry)
 	if entry == "" {
-		fmt.Fprintf(os.Stderr, "%s requires a source file\n", modeCommandLabel(mode))
+		fmt.Fprintf(os.Stderr, "%s requires a source file\n", "able run")
 		return 1
 	}
 
@@ -176,7 +160,7 @@ func executeEntry(entry string, manifest *driver.Manifest, lock *driver.Lockfile
 		return 1
 	}
 
-	if mode == modeRun && execMode == executionJVM {
+	if execMode == executionJVM {
 		return runJVMEntry(entryAbs, programArgs, runOptions)
 	}
 
@@ -202,26 +186,8 @@ func executeEntry(entry string, manifest *driver.Manifest, lock *driver.Lockfile
 
 	program, err := loader.LoadWithOptions(entryAbs, driver.LoadOptions{IncludeTests: runOptions.withTests})
 	if err != nil {
-		var parseErr *driver.ParserDiagnosticError
-		if errors.As(err, &parseErr) {
-			fmt.Fprintln(os.Stderr, driver.DescribeParserDiagnostic(parseErr.Diagnostic))
-			return 1
-		}
-		fmt.Fprintf(os.Stderr, "failed to load program: %v\n", err)
+		reportLoadError(err)
 		return 1
-	}
-
-	if mode == modeCheck {
-		result, err := interpreter.TypecheckProgram(program)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "typecheck error: %v\n", err)
-			return 1
-		}
-		if reportTypecheckDiagnostics(result) {
-			return 1
-		}
-		fmt.Fprintln(os.Stdout, "typecheck: ok")
-		return 0
 	}
 
 	interp, err := newInterpreter(execMode)
@@ -318,7 +284,6 @@ func reportTypecheckDiagnostics(result interpreter.ProgramCheckResult) bool {
 	if !typechecker.HasErrors(result.Diagnostics) {
 		return false // warnings only
 	}
-	printPackageSummaries(os.Stderr, result.Packages)
 	return true
 }
 
@@ -333,6 +298,10 @@ func parseEntryRunOptions(args []string, mode executionMode) (entryRunOptions, [
 		}
 		if arg == "--with-tests" {
 			options.withTests = true
+			continue
+		}
+		if arg == "--exports" && mode == modeCheck {
+			options.showExports = true
 			continue
 		}
 		if arg == "--skip-typecheck" {

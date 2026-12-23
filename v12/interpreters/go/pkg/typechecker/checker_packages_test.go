@@ -205,7 +205,7 @@ func TestCheckerPrivateSymbolsNotImported(t *testing.T) {
 	if len(diags) != 1 {
 		t.Fatalf("expected diagnostic for private symbol access, got %v", diags)
 	}
-	if !strings.Contains(diags[0].Message, "package 'dep' has no symbol 'secret'") {
+	if !strings.Contains(diags[0].Message, "package 'dep' symbol 'secret' is private") {
 		t.Fatalf("unexpected diagnostic message: %v", diags)
 	}
 }

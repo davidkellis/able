@@ -109,6 +109,34 @@ ABLE
 # Without coupon: 2224 cents
 ```
 
+## Projects
+
+A directory with a `package.yml` is a project. Every package in it that
+defines a public `fn main` is a program, named after its package path.
+
+```yaml
+name: hello_world
+dependencies:
+  collections:
+    github: davidkellis/able-collections   # or git: <url>, or path: <directory>
+    version: ~>0.16.0                      # the best matching vX.Y.Z tag
+```
+
+- `able deps install` fetches the dependencies and records them in
+  `package.lock`.
+- `able run` runs the project's program; with several, name one:
+  `able run tools.count`. A `targets:` section can name programs explicitly.
+- `able build` builds every program: package `hello_world.tools.count`
+  becomes `target/jvm/hello_world.tools.count`.
+- `able check` checks the whole project. It also takes a package, a source
+  file, or a directory, in which it checks every package. `--exports` adds a
+  summary of what each package exports.
+- `able test` runs the tests of a file or directory. `--path` selects by test
+  file or directory and `--name` by a part of the test's name;
+  `able test --help` lists the options. The exit status is 0 when all tests
+  pass, 1 when one fails, 2 when they cannot be run and 3 when the filters
+  select none.
+
 Explore more [tutorial programs](v12/examples/tutorial/) or read the
 [v12 language specification](spec/full_spec_v12.md).
 

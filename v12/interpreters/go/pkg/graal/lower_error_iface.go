@@ -68,6 +68,7 @@ func collectErrorImpls(filename string, module *ast.Module, structs map[string]*
 	}
 	separate := len(impls)
 	for index, impl := range append(impls, parts...) {
+		inferImplGenerics(impl, structs, ifaces)
 		if len(impl.GenericParams) > 0 && len(impl.InterfaceArgs) == 0 {
 			sigs, err := noteGenericErrorImpl(filename, impl, structs, ifaces)
 			if err != nil {
