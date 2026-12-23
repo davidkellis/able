@@ -110,11 +110,18 @@ func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
 	saved := g.overlay
 	defer func() { g.overlay = saved }()
 	fromSuccess := false
-	if !g.hinted && success.kind != kindNever && g.handlerNeedsContext(expr.Handler) {
-		previous := g.hint
-		defer func() { g.hint, g.hinted = previous, false }()
+	adoptSuccess := func(handler *ast.BlockExpression) {
+		if fromSuccess || g.hinted || success.kind == kindNever || success.kind == kindVoid || !g.handlerNeedsContext(handler) {
+			return
+		}
 		g.hint, g.hinted, fromSuccess = success, true, true
 	}
+	context := g.hint
+	defer func() {
+		if fromSuccess {
+			g.hint, g.hinted = context, false
+		}
+	}()
 	if plan.errorFailure || expr.ErrorBinding == nil && plan.nilFailure {
 		if expr.ErrorBinding != nil {
 			bound, exists := g.orBound[expr]
@@ -125,6 +132,7 @@ func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
 			g.bindings[expr.ErrorBinding.Name] = bound
 			g.overlay = g.withOverlay(expr.ErrorBinding.Name, bound)
 		}
+		adoptSuccess(expr.Handler)
 		if err := g.scanStmts(expr.Handler.Body); err != nil {
 			return err
 		}
@@ -157,6 +165,7 @@ func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
 				g.undefinedSlots[plan.nilBinding.slot] = plan.nilMissing
 			}
 		}
+		adoptSuccess(info.body)
 		if err := g.scanStmts(info.body.Body); err != nil {
 			return err
 		}

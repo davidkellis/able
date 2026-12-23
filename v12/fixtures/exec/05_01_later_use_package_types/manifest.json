@@ -1,0 +1,12 @@
+{
+  "description": "later uses give types of packages whose names are not imported",
+  "expect": {
+    "stdout": [
+      "5000000001",
+      "3",
+      "i1,a,f",
+      "2"
+    ],
+    "exit": 0
+  }
+}

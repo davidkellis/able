@@ -964,5 +964,10 @@
   {"id": "exec/05_01_later_use_type_arguments", "status": "seeded", "spec_sections": ["5.1", "10.2.6"], "focus": "later uses fix nested, spawned and using-designated type arguments"},
   {"id": "exec/06_07_generator_element_inference", "status": "seeded", "spec_sections": ["6.7", "7.1.4"], "focus": "yields inside do, ensure, rescue, if and match determine the element type; lambda elements take the expected function type"},
   {"id": "exec/07_01_04_uninferred_bound_argument_diag", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "a type parameter that only a bound mentions is named as not inferred"},
-  {"id": "exec/07_01_04_dynamic_chained_inference", "status": "seeded", "spec_sections": ["7.1.4", "6.10"], "focus": "generic chains, or handlers and named-union methods in code defined at run time"}
+  {"id": "exec/07_01_04_dynamic_chained_inference", "status": "seeded", "spec_sections": ["7.1.4", "6.10"], "focus": "generic chains, or handlers and named-union methods in code defined at run time"},
+  {"id": "exec/05_01_later_use_open_calls", "status": "seeded", "spec_sections": ["5.1.2", "7.1.4"], "focus": "later uses fix the result of generic calls and take the type of any argument, not only of literals"},
+  {"id": "exec/05_01_later_use_disagreement_diag", "status": "seeded", "spec_sections": ["5.1.2"], "focus": "a literal must fit the type an earlier use fixed, and a generic call that no use fixes needs an annotation"},
+  {"id": "exec/06_01_inferred_union_identity", "status": "seeded", "spec_sections": ["4.6.1", "6.1.7", "7.1.4", "14.1.5"], "focus": "an inferred union and the written union of the same members are one type; same compares the numbers they hold"},
+  {"id": "exec/05_01_later_use_package_types", "status": "seeded", "spec_sections": ["5.1.2", "13.5"], "focus": "later uses give types of packages whose names are not imported"},
+  {"id": "exec/07_01_04_interface_argument_callbacks", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "an interface argument fixes the parameter of a lambda, and array elements upcast to the expected interface"}
 ]

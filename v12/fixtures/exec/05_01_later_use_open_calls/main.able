@@ -1,0 +1,68 @@
+package exec_05_01_later_use_open_calls
+
+import able.collections.array
+import able.collections.hash_set.{HashSet}
+
+fn f() -> i64 { 3 }
+fn mk<T>() -> Array T { [] }
+fn run_0() -> void {
+  xs := []
+  xs.push(f())
+  t := xs[0]!!
+  print(t + 5_000_000_000)
+}
+
+struct P { a: String, l: Array i64 }
+methods P { fn #n() -> i64 { 5 } fn of() -> P { P { a: "", l: [] } } }
+fn run_1() -> void { p := P.of(); d := []; d.push(p.n()); for y in d { print(y + 5_000_000_000) } }
+
+fn run_2() -> void { d := []; s: String := "a"; d.push(s); b: Array String := d; print(b); n := 2_i64; e := []; e.push(n); for y in e { print(y + 5_000_000_000) }; m := n * 2; g := []; g.push(m); for y in g { print(y + 5_000_000_000) } }
+
+fn run_3() -> void { acc := []; adders := [1, 2].map { n => { x: i32 => x + n } }; acc.push(adders[0]!!(10)); print(acc) }
+
+fn run_4() -> void {
+  s := HashSet.new()
+  s.add(s.len() as i64)
+  print(s.contains(0))
+}
+
+fn run_5() -> void {
+  zs := mk()
+  typed: Array f64 := zs
+  typed.push(2)
+  print(zs)
+}
+
+fn run_6() -> void {
+  zs := mk()
+  zs.push("a")
+  print(zs)
+}
+
+fn none<T>(n: i32) -> ?(Array T) { nil }
+fn sum(xs: Array u8) -> i32 { n := 0; for x in xs { n += x as i32 }; n }
+fn ret() -> Array String { zs := mk(); zs }
+fn gen<T>(x: T) -> Array T { zs := mk(); zs.push(x); zs }
+fn run_7() -> void {
+  a := mk(); a.push(3); b: u8 := 4; a.push(b); print(sum(a))
+  c := mk()
+  if true { c.push(["x"]) }
+  print(c[0]!![0]!!)
+  print(ret().len())
+  print(gen(7)[0]!! + 5_i64)
+  d := none(1)
+  e: ?(Array i32) := d
+  print(e == nil)
+  s := mk() ; for i in 0..2 { s.push(i as i64) }; print(s.sum() + 5_000_000_000)
+}
+
+fn main() -> void {
+  run_0()
+  run_1()
+  run_2()
+  run_3()
+  run_4()
+  run_5()
+  run_6()
+  run_7()
+}

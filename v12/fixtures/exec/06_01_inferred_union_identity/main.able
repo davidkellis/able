@@ -1,0 +1,42 @@
+package exec_06_01_inferred_union_identity
+
+fn run_0() -> void {
+  xs := [1, "a", 2, "b"]
+  print(keep(xs, { v => true })) ## [1, a, 2, b]
+}
+
+fn keep<T>(xs: Array T, p: T -> bool) -> Array T { out: Array T := []; for x in xs { if p(x) { out.push(x) } }; out }
+fn run_1() -> void {
+  xs := [1, "a"]
+  ys: Array (i32 | String) := xs
+  print(ys)
+  print(keep(xs, { v => v match { case _: i32 => true, case _ => false } }))
+  print(keep<i32 | String>(["b", 2], { v => true }))
+  z: String | i32 := if ys.len() == 0 { 1 } else { "z" }
+  ys.push(z)
+  print(keep(ys, { v => true }))
+}
+
+struct P { n: i32 }
+fn run_2() -> void {
+  xs := [1, "a", 2, 1]
+  print(same(xs[0]!!, xs[2]!!))
+  print(same(xs[0]!!, xs[3]!!))
+  print(same(xs[0]!!, xs[1]!!))
+  a: i32 | String := 1
+  b: i32 | String := 2
+  c: i32 | String := 1
+  print(same(a, b)); print(same(a, c))
+  p := P { n: 1 }
+  q: P | f64 := p
+  r: P | f64 := p
+  s: P | f64 := 1.5
+  t: P | f64 := 2.5
+  print(same(q, r)); print(same(q, s)); print(same(s, t))
+}
+
+fn main() -> void {
+  run_0()
+  run_1()
+  run_2()
+}

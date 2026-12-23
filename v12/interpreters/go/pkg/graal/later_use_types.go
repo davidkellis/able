@@ -107,7 +107,7 @@ func (g *gen) laterUseContext(id *ast.Identifier) (valType, bool) {
 	if !ok {
 		return valType{}, false
 	}
-	typ, err := resolveTypeEnv(expr, g.structs, g.ifaces, g.subst)
+	typ, err := g.resolveFactType(expr)
 	if err != nil {
 		return valType{}, false
 	}

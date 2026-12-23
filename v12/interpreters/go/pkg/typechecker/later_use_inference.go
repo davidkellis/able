@@ -38,10 +38,11 @@ func (c *Checker) notePendingLocal(env *Environment, decl *ast.AssignmentExpress
 	}
 	// An undefined owner (`Array` without its import) is already reported.
 	if call, isCall := decl.Right.(*ast.FunctionCall); isCall && env != nil {
-		owner := call.Callee.(*ast.MemberAccessExpression).Object.(*ast.Identifier)
-		owned, defined := env.Lookup(owner.Name)
-		if !defined || isUnknownType(owned) { // an open type (`dynimport p.{W}`) gives open values
-			return false
+		if owner, constructor := constructorOwner(call); constructor {
+			owned, defined := env.Lookup(owner.Name)
+			if !defined || isUnknownType(owned) { // an open type (`dynimport p.{W}`) gives open values
+				return false
+			}
 		}
 	}
 	c.pendingLocals = append(c.pendingLocals, pendingLocal{name: ident.Name, env: env, node: ident, declared: typ, deferred: c.deferredDepth})
@@ -50,7 +51,8 @@ func (c *Checker) notePendingLocal(env *Environment, decl *ast.AssignmentExpress
 
 // undeterminedConstructor reports initializers that can leave type arguments
 // for later uses: empty array/map literals and constructor calls on a type
-// (`Array.new()`, `HashMap.with_capacity(n)`, `List.empty()`).
+// (`Array.new()`, `HashMap.with_capacity(n)`, `List.empty()`), and calls of a
+// generic function whose arguments do not fix its result (`mk()`).
 func (c *Checker) undeterminedConstructor(expr ast.Expression) bool {
 	switch e := expr.(type) {
 	case *ast.ArrayLiteral:
@@ -58,25 +60,57 @@ func (c *Checker) undeterminedConstructor(expr ast.Expression) bool {
 	case *ast.MapLiteral:
 		return len(e.Elements) == 0
 	case *ast.FunctionCall:
-		member, ok := e.Callee.(*ast.MemberAccessExpression)
-		if !ok || member.Safe || len(e.TypeArguments) != 0 {
-			return false
-		}
-		owner, ok := member.Object.(*ast.Identifier)
-		if !ok || owner.Name == "" || owner.Name[0] < 'A' || owner.Name[0] > 'Z' {
-			return false
+		if _, constructor := constructorOwner(e); !constructor || len(e.TypeArguments) != 0 {
+			return c.leavesResultOpen(e)
 		}
 		// Only empty constructors (`new()`, `with_capacity(n)`, `empty()`):
 		// arguments that could determine the type rule the call out.
 		for _, arg := range e.Arguments {
 			typ, _ := c.infer.get(arg)
 			if _, isInt := typ.(IntegerType); !isInt {
-				return false
+				return c.leavesResultOpen(e)
 			}
 		}
 		return true
 	}
 	return false
+}
+
+func constructorOwner(call *ast.FunctionCall) (*ast.Identifier, bool) {
+	member, ok := call.Callee.(*ast.MemberAccessExpression)
+	if !ok || member.Safe {
+		return nil, false
+	}
+	owner, ok := member.Object.(*ast.Identifier)
+	if !ok || owner.Name == "" || owner.Name[0] < 'A' || owner.Name[0] > 'Z' {
+		return nil, false
+	}
+	return owner, true
+}
+
+// leavesResultOpen reports a checked generic call whose result mentions a type
+// parameter that inference did not fix, though every argument's type is known.
+func (c *Checker) leavesResultOpen(call *ast.FunctionCall) bool {
+	callee, _ := c.infer.get(call.Callee)
+	fn, ok := callee.(FunctionType)
+	if !ok || len(fn.TypeParams) == 0 || fn.Return == nil {
+		return false
+	}
+	for _, arg := range call.Arguments {
+		if typ, known := c.infer.get(arg); !known || typeMentionsUnknown(typ) {
+			return false
+		}
+	}
+	open := map[string]bool{}
+	for i, param := range sourceCallTypeParameters(fn) {
+		if i < len(call.TypeArguments) {
+			if _, wildcard := call.TypeArguments[i].(*ast.WildcardTypeExpression); !wildcard {
+				continue
+			}
+		}
+		open[param.Name] = true
+	}
+	return typeMentionsParameters(fn.Return, open)
 }
 
 // typeUndetermined reports a type that still leaves arguments open: an
@@ -262,13 +296,19 @@ func (c *Checker) narrowLocalFromMethodCall(env *Environment, member *ast.Member
 			if index >= len(fnParams) || fnParams[index] == nil || fnParams[index].ParamType == nil || argType == nil || c.typeUndetermined(argType) {
 				continue
 			}
-			literal := untypedNumericLiteral(argType)
+			// An argument built only from unsuffixed integer literals
+			// determines a type argument with its default, i32.
+			_, literal := argType.(IntegerType)
+			literal = literal && i < len(args) && UntypedNumericExpression(args[i])
 			if literal == strongPass {
 				continue
 			}
 			expected := c.resolveTypeReference(fnParams[index].ParamType)
 			before := len(subst)
-			_ = c.inferTypeArguments(expected, defaultedLiteralType(argType), subst, nil, i)
+			if literal {
+				argType = IntegerType{Suffix: "i32"}
+			}
+			_ = c.inferTypeArguments(expected, argType, subst, nil, i)
 			if literal && len(subst) > before {
 				weak = true
 			}
@@ -284,25 +324,6 @@ func (c *Checker) narrowLocalFromMethodCall(env *Environment, member *ast.Member
 	}
 	narrowed := substituteType(c.resolveTypeReference(block.TargetType), subst)
 	c.narrowLocal(pending, ident, narrowed, weak)
-}
-
-func untypedNumericLiteral(t Type) bool {
-	if v, ok := t.(IntegerType); ok {
-		return !v.Explicit
-	}
-	return false
-}
-
-// defaultedLiteralType gives an untyped integer or float literal its default
-// type (i32, f64) so it can determine a type argument.
-func defaultedLiteralType(t Type) Type {
-	switch v := t.(type) {
-	case IntegerType:
-		if !v.Explicit {
-			return IntegerType{Suffix: "i32"}
-		}
-	}
-	return t
 }
 
 // undeterminedLocalDiagnostics reports pending locals recorded since mark

@@ -618,6 +618,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			})
 		}
 		explicitTypeArgs := e.TypeArguments
+		openLambdaResults(argsForCheck, argTypesForCheck)
 		instantiated, instDiags := c.instantiateFunctionCall(fnType, e, argTypesForCheck, expectedReturn)
 		ownParams := functionTypeParameterNames(fnType)
 		lambdaDiags, retyped := c.checkCallableArguments(env, argsForCheck, argTypesForCheck, c.callbackParameters(instantiated), ownParams)
