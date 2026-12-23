@@ -42,18 +42,27 @@ fixtures. Programs are type-checked strictly by default, and so is every
 fixture in the sweep.
 
 **Performance.** `v12/benchmarks/run.py --warm N` measures what gate 2 asks for.
-No complete warmed run exists yet. Whole-process ratios on 2026-12-22 (startup
-and warm-up included) ranged from 0.77 (sudoku) to 3.09 (channel_rollup).
+The first warmed run (2026-12-22, 17 programs, many rows noisy) met 1.02 on
+eight, and monte_carlo_pi followed (1.42 to 0.99); the misses were nbody 1.29, matrixmultiply 1.05, distance_field 1.27, fasta 1.10,
+quicksort 1.29-1.45, word_frequency 1.53, future_pipeline 1.29 and
+channel_rollup 2.42. Changes since then (single bounds check for primitive
+arrays, flat String-keyed maps, two-lock channels, stdlib `hypot`) and the
+removal of benchmark-shaped lowering have not been measured together yet.
+
+**Standard library.** Added on 2026-12-23: `cli`, `log`, `io.glob`,
+`encoding.csv`, `encoding.toml`, `compress` (gzip, zlib, deflate, zip),
+`crypto.random` and `uuid`.
 
 ## Work, in order
 
 1. Close the leftovers of the audits and the defects found while writing stdlib
-   modules (branches `fix-left2`, `fix-left3`).
+   modules (branches `fix-left2`, `fix-left4`).
 2. Settle the spec questions in `spec/TODO_v12.md` with the maintainer.
 3. Performance: a warmed run of the whole suite on an idle host, then profile
    and fix each ratio above 1.02 with general compiler or runtime changes.
-4. Standard library, by the style guide: gaps against the spec's required API,
-   then CLI (options, logging), data formats, networking, hashing, SQL.
+4. Standard library, by the style guide: SQL, TLS and WebSocket support, HTML
+   escaping and templates, time zones; functions that still return
+   `XError | T` instead of `!T`.
 5. Startup: a training-run AOT cache for built programs. (`able run` already
    reuses the jar of unchanged sources.) Compile time: 2 s with the usual stdlib.
 6. A native-executable target for programs that use dynamic code sparingly.
