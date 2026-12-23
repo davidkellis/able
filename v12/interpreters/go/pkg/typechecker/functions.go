@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -355,6 +356,11 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 				Node:    param,
 			})
 		}
+	}
+
+	if slices.ContainsFunc(paramTypes, containsUnknownType) {
+		c.openLambdas++
+		defer func() { c.openLambdas-- }()
 	}
 
 	var receiver Type

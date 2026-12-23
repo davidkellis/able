@@ -250,7 +250,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		diags := c.checkLocalTypeDeclaration(identifierName(s.ID), s)
 		return append(diags, c.checkInterfaceDefaultBodies(env, s)...)
 	case *ast.TypeAliasDefinition:
-		return c.checkLocalTypeDeclaration(identifierName(s.ID), s)
+		return append(c.checkLocalTypeDeclaration(identifierName(s.ID), s), c.aliasBoundDiagnostics(s)...)
 	case *ast.ImportStatement:
 		return c.checkBlockImport(env, s)
 	case *ast.UsingDeclaration:

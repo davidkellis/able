@@ -1,0 +1,26 @@
+{
+  "description": "Newlines before elsif and else after conditions that declare a name.",
+  "expect": {
+    "stdout": [
+      "x",
+      "none",
+      "nil",
+      "some 4",
+      "zero",
+      "a 1",
+      "one",
+      "s",
+      "b 3",
+      "7",
+      "-1",
+      "1",
+      "q",
+      "x",
+      "3",
+      "0",
+      "0",
+      "1"
+    ],
+    "exit": 0
+  }
+}

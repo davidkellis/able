@@ -445,27 +445,27 @@ func (ctx *parseContext) parseIfExpression(node *sitter.Node) (ast.Expression, e
 		}
 		elseBody = block
 	}
-	return scopeIfChain(node, condition, body, clauses, elseBody), nil
+	return ctx.scopeIfChain(node, condition, body, clauses, elseBody), nil
 }
 
 // scopeIfChain builds an if/elsif chain. Each condition that declares or
 // assigns (`if s: String := v`) starts a block holding the rest of the chain,
 // so its names do not outlive the statement and a later condition can bind
 // the same name (spec 8.1.1). The checker limits them to their own branch.
-func scopeIfChain(node *sitter.Node, condition ast.Expression, body *ast.BlockExpression, clauses []*ast.ElseIfClause, elseBody *ast.BlockExpression) ast.Expression {
+func (ctx *parseContext) scopeIfChain(node *sitter.Node, condition ast.Expression, body *ast.BlockExpression, clauses []*ast.ElseIfClause, elseBody *ast.BlockExpression) ast.Expression {
 	if conditionBinds(condition) {
 		if len(clauses) > 0 {
-			rest := scopeIfChain(node, clauses[0].Condition, clauses[0].Body, clauses[1:], elseBody)
-			elseBody = asBlock(rest, node)
+			rest := ctx.scopeIfChain(node, clauses[0].Condition, clauses[0].Body, clauses[1:], elseBody)
+			elseBody = ctx.conditionScope(rest, node)
 			clauses = nil
 		}
 		ifExpr := annotateExpression(ast.NewIfExpression(condition, body, nil, elseBody), node)
-		return annotateExpression(ast.NewBlockExpression([]ast.Statement{ifExpr}), node)
+		return ctx.conditionScope(ifExpr, node)
 	}
 	for k, clause := range clauses {
 		if conditionBinds(clause.Condition) {
-			rest := scopeIfChain(node, clause.Condition, clause.Body, clauses[k+1:], elseBody)
-			elseBody = asBlock(rest, node)
+			rest := ctx.scopeIfChain(node, clause.Condition, clause.Body, clauses[k+1:], elseBody)
+			elseBody = ctx.conditionScope(rest, node)
 			clauses = clauses[:k]
 			break
 		}
@@ -473,11 +473,13 @@ func scopeIfChain(node *sitter.Node, condition ast.Expression, body *ast.BlockEx
 	return annotateExpression(ast.NewIfExpression(condition, body, clauses, elseBody), node)
 }
 
-func asBlock(expr ast.Expression, node *sitter.Node) *ast.BlockExpression {
+func (ctx *parseContext) conditionScope(expr ast.Expression, node *sitter.Node) *ast.BlockExpression {
 	if block, ok := expr.(*ast.BlockExpression); ok {
 		return block
 	}
-	return annotateExpression(ast.NewBlockExpression([]ast.Statement{expr}), node).(*ast.BlockExpression)
+	block := annotateExpression(ast.NewBlockExpression([]ast.Statement{expr}), node).(*ast.BlockExpression)
+	ctx.conditionScopes[block] = true
+	return block
 }
 
 func (ctx *parseContext) parseElseIfClause(node *sitter.Node) (*ast.ElseIfClause, error) {

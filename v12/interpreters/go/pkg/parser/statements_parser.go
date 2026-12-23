@@ -24,24 +24,38 @@ func (ctx *parseContext) parseBlock(node *sitter.Node) (*ast.BlockExpression, er
 	return block, nil
 }
 
-func findIfExpressionTarget(stmt ast.Statement) *ast.IfExpression {
+// ifExpressionTarget is the last `if` of the chain that ends a statement, to
+// which a following `elsif` or `else` line belongs. chain lists the
+// expressions of the chain that contain it, itself included.
+func (ctx *parseContext) ifExpressionTarget(stmt ast.Statement) (target *ast.IfExpression, chain []ast.Expression) {
+	expr, _ := stmt.(ast.Expression)
 	switch s := stmt.(type) {
-	case *ast.IfExpression:
-		return s
 	case *ast.AssignmentExpression:
-		if expr, ok := s.Right.(*ast.IfExpression); ok {
-			return expr
-		}
+		expr = s.Right
 	case *ast.ReturnStatement:
-		if expr, ok := s.Argument.(*ast.IfExpression); ok {
-			return expr
-		}
+		expr = s.Argument
 	case *ast.BreakStatement:
-		if expr, ok := s.Value.(*ast.IfExpression); ok {
-			return expr
+		expr = s.Value
+	}
+	for expr != nil {
+		switch e := expr.(type) {
+		case *ast.BlockExpression:
+			if !ctx.conditionScopes[e] {
+				return target, chain
+			}
+			chain = append(chain, e)
+			expr = e.Body[0].(ast.Expression)
+		case *ast.IfExpression:
+			target, chain = e, append(chain, e)
+			if e.ElseBody == nil {
+				return target, chain
+			}
+			expr = e.ElseBody
+		default:
+			return target, chain
 		}
 	}
-	return nil
+	return target, chain
 }
 
 func (ctx *parseContext) parseStatement(node *sitter.Node) (ast.Statement, error) {
