@@ -295,7 +295,7 @@ func (g *gen) withPartialArguments(params []valType, prefix []ast.Expression, vi
 	hint, hinted := g.hint, g.hinted
 	defer func() { g.overlay, g.hint, g.hinted = saved, hint, hinted }()
 	if hinted && hint.kind == kindFunc {
-		g.hint = functionShape(hint).ret
+		g.hint, g.hinted = functionShape(hint).ret, !g.openResultHint
 	}
 	args := append([]ast.Expression(nil), prefix...)
 	for i := len(prefix); i < len(params); i++ {
@@ -307,8 +307,8 @@ func (g *gen) withPartialArguments(params []valType, prefix []ast.Expression, vi
 }
 
 func (g *gen) selectPartialCandidate(candidates []*callableCandidate, supplied int, at ast.Node) (*callableCandidate, error) {
-	if g.hinted && g.hint.kind == kindFunc {
-		shape := functionShape(g.hint)
+	if context, known := g.callableHint(); known {
+		shape := functionShape(context)
 		filtered := candidates[:0]
 		for _, candidate := range candidates {
 			if sameParameterTypes(candidate.params[supplied:], shape.params) {
@@ -322,7 +322,7 @@ func (g *gen) selectPartialCandidate(candidates []*callableCandidate, supplied i
 	}
 	for _, candidate := range candidates[1:] {
 		if !sameParameterTypes(candidate.params[supplied:], candidates[0].params[supplied:]) {
-			return nil, g.fail(at, "partial overload value needs a complete callable context")
+			return nil, &overloadContextError{g.fail(at, "partial overload value needs a complete callable context")}
 		}
 	}
 	selected, ambiguous := g.mostSpecificCallable(candidates)

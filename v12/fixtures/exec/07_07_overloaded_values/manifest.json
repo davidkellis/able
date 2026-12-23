@@ -1,0 +1,29 @@
+{
+  "description": "Overloaded functions and methods as values: the expected function type selects the declaration in every context",
+  "expect": {
+    "stdout": [
+      "a#1",
+      "made x",
+      "String t",
+      "a-t",
+      "made t",
+      "r#2",
+      "a#3",
+      "i32 4",
+      "i32 5",
+      "a#5",
+      "made 5",
+      "a#6",
+      "i32 7",
+      "made 8",
+      "a#9",
+      "String u",
+      "i32 1",
+      "a-s",
+      "made 2",
+      "own",
+      "int String text"
+    ],
+    "exit": 0
+  }
+}

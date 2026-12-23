@@ -164,7 +164,16 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		}
 		return diags, result
 	case *ast.MemberAccessExpression:
-		return c.checkMemberAccess(env, e)
+		diags, typ := c.checkMemberAccess(env, e)
+		if selection, selected := c.methodSelections[e]; selected && len(selection.Overloads) > 1 {
+			// As a value, the context selects one of the overloads (spec 7.7).
+			typ = FunctionOverloadType{Overloads: selection.Overloads}
+			if receiver, _ := c.infer.get(e.Object); e.Safe && typeCanBeNil(receiver) {
+				typ = safeAccessValueType(typ)
+			}
+			c.infer.set(e, typ)
+		}
+		return diags, typ
 	case *ast.IndexExpression:
 		return c.checkIndexExpression(env, e)
 	case *ast.StructLiteral:
@@ -375,7 +384,7 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 		}
 	}
 	diags, actual := c.checkExpression(env, expr)
-	if callable, ok := expected.(FunctionType); ok && completeMonomorphicFunctionType(callable) {
+	if callable, ok := c.overloadContext(actual, expected); ok && completeMonomorphicFunctionType(callable) {
 		contextDiags, resolved := c.contextualFunctionValue(expr, actual, callable)
 		diags = append(diags, contextDiags...)
 		actual = resolved

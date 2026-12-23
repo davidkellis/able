@@ -125,6 +125,18 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 	return types, bound, nil
 }
 
+func namedValue(expr ast.Expression) bool {
+	switch expr.(type) {
+	case *ast.Identifier, *ast.MemberAccessExpression:
+		return true
+	}
+	return false
+}
+
+// overloadContextError reports an overloaded value whose context does not say
+// which declaration is meant.
+type overloadContextError struct{ error }
+
 func contextualCallArgument(expr ast.Expression) bool {
 	switch value := expr.(type) {
 	case *ast.LambdaExpression:
@@ -198,6 +210,18 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 			if typ, handled, err := g.placeholderWithInputs(arg, inputs); handled {
 				return typ, err
 			}
+		}
+	}
+	if wantErr != nil && namedValue(arg) {
+		// `convert(2, show)`: the bound parameter types select an overload of
+		// `show`, whose result then binds the open result.
+		if inputs, found := g.formalCallbackInputs(tmpl, index, bound); found {
+			g.hint, g.hinted = funcType(inputs, valType{kind: kindUnit}), true
+			previous := g.openResultHint
+			g.openResultHint = true
+			defer func() { g.openResultHint = previous }()
+		} else if _, err := g.inferHandleType(arg); errors.As(err, new(*overloadContextError)) {
+			return valType{}, &pendingTypeArgument{name: "the callable context of an overloaded value"}
 		}
 	}
 	typ, err := g.inferHandleType(arg)

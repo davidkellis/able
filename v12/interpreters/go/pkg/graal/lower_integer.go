@@ -246,6 +246,10 @@ func (g *gen) emitExpectedRaw(expr ast.Expression, want valType) (valType, error
 		*ast.RescueExpression, *ast.EnsureExpression, *ast.OrElseExpression,
 		*ast.BinaryExpression, *ast.UnaryExpression, *ast.SpawnExpression:
 		g.hint, g.hinted = want, true
+	case *ast.Identifier, *ast.MemberAccessExpression:
+		if callable, ok := g.callableContext(want); ok {
+			g.hint, g.hinted = callable, true
+		}
 	}
 	_, iterator := iteratorElement(want)
 	if _, callable := g.applyContext(want); want.kind == kindFunc || iterator || callable && containsPlaceholder(expr) {

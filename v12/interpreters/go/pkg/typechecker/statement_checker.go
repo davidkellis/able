@@ -48,6 +48,11 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			if rhsType == nil {
 				rhsType = UnknownType{}
 			}
+			if s.Operator == ast.AssignmentAssign {
+				overloadDiags, selected := c.assignedOverload(s.Right, rhsType, memberType)
+				diags = append(diags, overloadDiags...)
+				rhsType = selected
+			}
 			if _, compound := compoundBinaryOperator(s.Operator); compound {
 				compoundDiags, _ := c.checkCompoundAssignment(s, memberType, rhsType, true)
 				diags = append(diags, compoundDiags...)

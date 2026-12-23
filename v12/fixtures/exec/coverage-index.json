@@ -904,5 +904,8 @@
   {"id": "exec/05_02_nested_field_patterns", "status": "seeded", "spec_sections": ["5.2.3", "5.2.5", "5.2.6"], "focus": "Named-field pattern entries (plain, renamed, annotated) followed by nested struct or array patterns bind the field and destructure its value"},
   {"id": "exec/05_02_declared_type_shape_diag", "status": "seeded", "spec_sections": ["5.2.7", "5.2.8", "7.6.3"], "focus": "Annotations a value of another built-in shape can never have, and placeholders in an if condition, are compile-time errors"},
   {"id": "exec/06_10_dynamic_mismatch_type_names", "status": "seeded", "spec_sections": ["6.10", "5.2.7"], "focus": "Mismatch messages of unchecked code name function, union, array and iterator types as Able source does"},
-  {"id": "exec/08_01_clause_jump_bodies", "status": "seeded", "spec_sections": ["8.1.2", "11.3.2"], "focus": "Match and rescue clause bodies that are jumps, raises or assignments without braces"}
+  {"id": "exec/08_01_clause_jump_bodies", "status": "seeded", "spec_sections": ["8.1.2", "11.3.2"], "focus": "Match and rescue clause bodies that are jumps, raises or assignments without braces"},
+  {"id": "exec/07_07_overload_ranking", "status": "seeded", "spec_sections": ["7.4.1", "7.7", "9.4", "6.1.1"], "focus": "Overload ranking: exact arity over an omitted nullable parameter, narrowest parameter types, and default literal types"},
+  {"id": "exec/07_07_overload_incomparable_diag", "status": "seeded", "spec_sections": ["7.7"], "focus": "Overloads that are not narrower at every position are ambiguous"},
+  {"id": "exec/07_07_overloaded_values", "status": "seeded", "spec_sections": ["7.7"], "focus": "Overloaded functions and methods as values: the expected function type selects the declaration in every context"}
 ]

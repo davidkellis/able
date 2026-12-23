@@ -1,0 +1,70 @@
+## Which overload a call selects: the exact arity over an omitted `?T` (spec
+## 7.4.1, 9.4), then the narrowest parameter types (7.7). Overloads whose
+## parameters differ give a literal no type, so it keeps its default (6.1.1).
+fn log(a: i32) -> String { "log/1" }
+fn log(a: i32, tag: ?String) -> String { "log/2" }
+fn only(a: i32, tag: ?String) -> String { `only ${tag == nil}` }
+fn only(a: String) -> String { "only String" }
+
+fn wide(a: i32) -> String { "i32" }
+fn wide(a: i64) -> String { "i64" }
+fn small(a: u8) -> String { "u8" }
+fn small(a: i64) -> String { "i64" }
+fn real(a: f32) -> String { "f32" }
+fn real(a: f64) -> String { "f64" }
+fn list(a: Array u8) -> String { "Array u8" }
+fn list(a: Array i32) -> String { "Array i32" }
+fn part(a: i32) -> String { "i32" }
+fn part(a: i32 | String) -> String { "union" }
+fn part(a: ?bool) -> String { "?bool" }
+fn part(a: bool) -> String { "bool" }
+fn open<T>(a: T) -> String { "generic" }
+fn open(a: ?i32) -> String { "?i32" }
+
+struct Pen { ink: i32 }
+methods Pen {
+  fn #dot(size: i64) -> String { "dot i64" }
+  fn #dot(size: i32) -> String { "dot i32" }
+  fn #line(to: i32) -> String { "line/1" }
+  fn #line(to: i32, dash: ?i32) -> String { "line/2" }
+  fn made(n: i64) -> String { "made i64" }
+  fn made(n: i32, m: ?i32) -> String { "made i32" }
+  fn made(n: i32) -> String { "made/1" }
+}
+
+fn main() -> void {
+  print(log(1))                 ## log/1
+  print(log(1, nil))            ## log/2
+  print(only(1))                ## only true
+  print(wide(3))                ## i32
+  print(wide(3_i64))            ## i64
+  narrow: i8 := 3
+  print(wide(narrow))           ## i32: narrower than i64
+  print(small(1 + 2))           ## i64: an i32 never fits u8
+  print(small(narrow))          ## i64
+  print(real(1.5))              ## f64
+  print(real(1.5_f32))          ## f32
+  print(list([1, 2]))           ## Array i32
+  print(part(3))                ## i32
+  print(part("s"))              ## union
+  print(part(true))             ## bool
+  print(part(nil))              ## ?bool
+  print(open(3))                ## ?i32: not generic
+  print(open("s"))              ## generic
+  pen := Pen { ink: 1 }
+  print(pen.dot(3))             ## dot i32
+  print(pen.dot(3_i64))         ## dot i64
+  print(pen.line(1))            ## line/1
+  print(pen.line(1, 2))         ## line/2
+  print(Pen.made(1))            ## made/1
+
+  dyn.def_package("ranking")!!.def(`
+fn log(a: i32) -> String { "log/1" }
+fn log(a: i32, tag: ?String) -> String { "log/2" }
+fn small(a: u8) -> String { "u8" }
+fn small(a: i64) -> String { "i64" }
+fn run() -> String { log(1) + " " + log(1, "t") + " " + small(3) }
+`)!!
+  dynimport ranking.{run}
+  print(run())                  ## log/1 log/2 i64
+}

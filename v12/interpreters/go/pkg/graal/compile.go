@@ -174,6 +174,7 @@ type gen struct {
 	boundedAdditions       map[ast.Node]boundedAddition
 	hint                   valType
 	hinted                 bool
+	openResultHint         bool // The hinted function type gives only parameter types.
 	openPlaceholder        bool // nested placeholder lambdas stay generic
 	followingStmts         []ast.Statement
 	returnedBindings       map[string]valType

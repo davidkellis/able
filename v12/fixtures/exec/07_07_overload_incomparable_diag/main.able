@@ -1,0 +1,10 @@
+## No candidate is narrower at every position (spec 7.7).
+fn pair(a: i32, b: i64) -> String { "a" }
+fn pair(a: i64, b: i32) -> String { "b" }
+fn mixed(a: ?i32, b: i32) -> String { "a" }
+fn mixed(a: i32, b: i64) -> String { "b" }
+
+fn main() {
+  print(pair(1, 2))
+  print(mixed(1, 2))
+}

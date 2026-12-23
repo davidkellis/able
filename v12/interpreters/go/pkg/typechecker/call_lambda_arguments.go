@@ -29,6 +29,15 @@ func (c *Checker) checkCallableArguments(env *Environment, args []ast.Expression
 			retyped = true
 			continue
 		}
+		if overloads, ok := argTypes[i].(FunctionOverloadType); ok {
+			if selected, valueDiags, ok := c.overloadedArgument(argument, overloads, expectedCallable, open); ok {
+				diags = append(diags, valueDiags...)
+				argTypes[i] = selected
+				c.infer.set(argument, selected)
+				retyped = true
+				continue
+			}
+		}
 		if genericFunctionType(argTypes[i]) {
 			// `apply(identity, 10)`: the other arguments fix the parameter
 			// types that instantiate a generic function value.
