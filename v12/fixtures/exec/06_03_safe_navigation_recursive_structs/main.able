@@ -1,0 +1,27 @@
+## Fields reached through mutually recursive structs, whatever order they are
+## declared in (spec 6.3.4, 4.5).
+import linked.lib.{Outer, mk}
+struct Conf { net: ?Net, nets: Array Net, u: U, g: Gen i32 }
+struct Net { port: ?i32, parent: ?Conf, u: U, g: Gen String, pt: Pt }
+union U = Conf | Tag | i32
+struct Tag { owner: ?Net, name: String }
+struct Gen T { v: T, back: ?Conf, next: ?Gen T, n: ?Net }
+struct Pt { i32, ?Net }
+fn conf(n: ?Net) -> Conf { Conf { net: n, nets: [], u: 1, g: Gen { v: 1, back: nil, next: nil, n: nil } } }
+fn net(c: ?Conf) -> Net { Net { port: 80, parent: c, u: Tag { owner: nil, name: "t" }, g: Gen { v: "g", back: c, next: nil, n: nil }, pt: Pt { 1, nil } } }
+fn main() -> void {
+  inner := conf(net(nil))
+  full: ?Conf := conf(net(inner))
+  print(full?.net?.parent?.net?.port == 80)
+  print(full?.net?.parent?.net?.parent?.net?.parent?.net == nil)
+  print(full?.net?.g?.back?.net?.g?.back?.net?.port)
+  print(full?.net?.parent?.net?.u match { case t: Tag => t.name, case _: Conf => "conf", case _: i32 => "int", case nil => "nil" })
+  print(full?.net?.parent?.net?.pt?.0)
+  print(full?.net?.parent?.net?.g?.v)
+  print(full?.net?.parent?.nets?.len())
+  f := full!!
+  f.net!!.parent!!.net!!.port = 81
+  print(f.net!!.parent!!.net!!.port)
+  o := mk()
+  print(o.inner?.outer?.inner?.outer?.inner?.n)
+}

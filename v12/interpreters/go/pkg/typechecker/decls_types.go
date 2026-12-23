@@ -434,15 +434,39 @@ func (c *declarationCollector) convertWhereClause(where []*ast.WhereClauseConstr
 	return specs
 }
 
+// structShape holds the field types of a declared struct. Every copy of its
+// StructType shares them, those made before its declaration was resolved
+// included, so mutually recursive structs know each other's fields at any
+// depth. Only member lookups follow the cycle.
+type structShape struct {
+	fields     map[string]Type
+	positional []Type
+}
+
+func (c *declarationCollector) structShapeOf(def *ast.StructDefinition) structShape {
+	shape, known := c.structShapes[def]
+	if !known && len(def.Fields) != 0 {
+		shape.fields = make(map[string]Type, len(def.Fields))
+		if def.Kind == ast.StructKindPositional {
+			shape.positional = make([]Type, len(def.Fields))
+			for i := range shape.positional {
+				shape.positional[i] = UnknownType{}
+			}
+		}
+		if c.structShapes == nil {
+			c.structShapes = map[*ast.StructDefinition]structShape{}
+		}
+		c.structShapes[def] = shape
+	}
+	return shape
+}
+
 func (c *declarationCollector) collectStructFields(def *ast.StructDefinition, scope map[string]Type) (map[string]Type, []Type) {
 	if def == nil || len(def.Fields) == 0 {
 		return nil, nil
 	}
-	fields := make(map[string]Type, len(def.Fields))
-	var positional []Type
-	if def.Kind == ast.StructKindPositional {
-		positional = make([]Type, len(def.Fields))
-	}
+	shape := c.structShapeOf(def)
+	fields, positional := shape.fields, shape.positional
 	for idx, field := range def.Fields {
 		if field == nil || field.FieldType == nil {
 			continue
