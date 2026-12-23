@@ -21,16 +21,21 @@ func (g *gen) designatedValue(node ast.Node, value valType) valType {
 	return g.designatedValueIn(scope, value, 0)
 }
 
-// inRegion makes the designations in effect at node current until the returned
-// call. Synthesized nodes, which no region lists, stay in the current one.
+// inRegion makes the designations and block imports in effect at node current
+// until the returned call. Synthesized nodes, which no region lists, stay in
+// the current one.
 func (g *gen) inRegion(node ast.Node) func() {
+	leaveImports := enterImportRegion(node)
 	scope := designationRegionOf[node]
 	if scope == nil || scope == g.region {
-		return func() {}
+		return leaveImports
 	}
 	previous := g.region
 	g.region = scope
-	return func() { g.region = previous }
+	return func() {
+		g.region = previous
+		leaveImports()
+	}
 }
 
 // regionEvidence gives a value converted to a type that holds an interface

@@ -10,13 +10,17 @@ import (
 // hoistBlockImports lowers imports written inside functions and blocks
 // (spec 13.4). Each moves to the module under fresh local names, and the names
 // it binds are renamed in the rest of its block, so they stay scoped to that
-// block and may shadow outer names. The package's method sets become visible
+// block and may shadow outer names. Its implementations stay in the block too
+// (importRegion). The package's method sets become visible
 // to the whole package rather than the rest of the block; the checker has
 // already rejected uses outside it, so this only matters when two inherent
 // methods compete for one call.
 func hoistBlockImports(module *ast.Module, modules map[string]*ast.Module) error {
 	if module == nil {
 		return nil
+	}
+	for _, statement := range module.Body {
+		markImportRegions(statement, nil)
 	}
 	var blocks []*ast.BlockExpression
 	ast.Walk(module, func(node ast.Node) bool {
@@ -35,6 +39,7 @@ func hoistBlockImports(module *ast.Module, modules map[string]*ast.Module) error
 			if !ok || imp == nil {
 				continue
 			}
+			region := blockImportRegions[imp]
 			wildcard := imp.IsWildcard
 			if wildcard {
 				var err error
@@ -48,6 +53,7 @@ func hoistBlockImports(module *ast.Module, modules map[string]*ast.Module) error
 			if wildcard && len(imp.Selectors) == 0 {
 				renames = nil // retain method-set visibility without binding the package name
 			}
+			blockImportRegions[hoisted] = region
 			module.Imports = append(module.Imports, hoisted)
 			renameBlockNames(block.Body[index+1:], renames)
 			if index == len(block.Body)-1 {

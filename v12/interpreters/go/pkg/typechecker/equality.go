@@ -21,7 +21,7 @@ func (c *Checker) equalityDiagnostics(expr *ast.BinaryExpression, leftType, righ
 	}
 	if missing, ok := c.typeWithoutEquality(leftType, rightType, 0); ok {
 		return []Diagnostic{{
-			Message: fmt.Sprintf("typechecker: '%s' requires PartialEq: %s does not implement PartialEq (use same(a, b) to compare identity)", expr.Operator, typeName(missing)),
+			Message: fmt.Sprintf("typechecker: '%s' requires PartialEq: %s does not implement PartialEq (use same(a, b) to compare identity)%s", expr.Operator, typeName(missing), c.hiddenNote(missing, nil, "PartialEq", "Eq")),
 			Node:    binaryDiagnosticNode(expr),
 		}}
 	}

@@ -90,8 +90,11 @@ func markDesignationRegion(root ast.Node, scope *designationScope) []*designatio
 	return scopes
 }
 
-// inheritDesignationRegion keeps a lowering copy of a node in its region.
+// inheritDesignationRegion keeps a lowering copy of a node in its regions.
 func inheritDesignationRegion(source, target ast.Node) {
+	if region := importRegionOf[source]; region != nil {
+		importRegionOf[target] = region
+	}
 	if scope := designationRegionOf[source]; scope != nil {
 		designationRegionOf[target] = scope
 	}

@@ -44,7 +44,7 @@ public final class NominalClasses {
                 var entry = archive.getEntry(metadata);
                 if (entry == null) return;
                 String[] lines = new String(archive.getInputStream(entry).readAllBytes(), StandardCharsets.UTF_8).split("\n");
-                if (!lines[0].equals("ABLE-JVM-INTERFACE-PROOFS-4")) return;
+                if (!lines[0].equals("ABLE-JVM-INTERFACE-PROOFS-5")) return;
                 for (String line : lines) {
                     String[] row = line.split("\t", -1);
                     if (row.length == 4 && (row[0].equals("C") || row[0].equals("E"))

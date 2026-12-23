@@ -12,7 +12,7 @@ func (c *Checker) checkRaisedType(stmt *ast.RaiseStatement, raised Type) []Diagn
 	if c.alwaysError(raised, map[string]bool{}) {
 		return nil
 	}
-	return []Diagnostic{{Message: fmt.Sprintf("typechecker: raise requires a value implementing Error, got %s", typeName(raised)), Node: stmt.Expression}}
+	return []Diagnostic{{Message: fmt.Sprintf("typechecker: raise requires a value implementing Error, got %s%s", typeName(raised), c.hiddenNote(raised, nil, "Error")), Node: stmt.Expression}}
 }
 
 func (c *Checker) alwaysError(t Type, active map[string]bool) bool {

@@ -673,7 +673,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 							Node:    argsForCheck[i],
 						})
 					} else {
-						diags = append(diags, assignabilityDiagnostic(
+						diags = append(diags, c.assignabilityDiagnostic(
 							fmt.Sprintf("typechecker: argument %d has type %s, expected %s", i+1, typeName(argTypesForCheck[i]), typeName(expected)),
 							argsForCheck[i],
 							argTypesForCheck[i],
@@ -707,7 +707,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 						Node:    argsForCheck[i],
 					})
 				} else {
-					diags = append(diags, assignabilityDiagnostic(
+					diags = append(diags, c.assignabilityDiagnostic(
 						fmt.Sprintf("typechecker: argument %d has type %s, expected %s", i+1, typeName(argTypesForCheck[i]), typeName(expected)),
 						argsForCheck[i],
 						argTypesForCheck[i],
@@ -788,7 +788,7 @@ func (c *Checker) resolveApplyCall(calleeType Type, argTypes []Type, call *ast.F
 						Node:    call.Arguments[i],
 					})
 				} else {
-					diags = append(diags, assignabilityDiagnostic(
+					diags = append(diags, c.assignabilityDiagnostic(
 						fmt.Sprintf("typechecker: argument %d has type %s, expected %s", i+1, typeName(actual), typeName(expected)),
 						call.Arguments[i],
 						actual,
@@ -830,7 +830,7 @@ func (c *Checker) resolveApplyCall(calleeType Type, argTypes []Type, call *ast.F
 					Node:    call,
 				})
 			} else if len(t.Arguments) > 0 && t.Arguments[0] != nil && !isUnknownType(t.Arguments[0]) && !isUnknownType(argTypes[0]) && !typeAssignable(argTypes[0], t.Arguments[0]) {
-				diags = append(diags, assignabilityDiagnostic(
+				diags = append(diags, c.assignabilityDiagnostic(
 					fmt.Sprintf("typechecker: argument 1 has type %s, expected %s", typeName(argTypes[0]), typeName(t.Arguments[0])),
 					call.Arguments[0],
 					argTypes[0],

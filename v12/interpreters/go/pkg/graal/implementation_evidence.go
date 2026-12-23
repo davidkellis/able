@@ -5,7 +5,11 @@ import "fmt"
 // Eligibility depends on both captured proofs and the caller's visible impls.
 // The scope pointer stays in the compiler cache, never in emitted identities.
 func implementationEligibilityKey(value valType) string {
-	return fmt.Sprintf("%s%s:scope:%p", typeKey(value), dictionarySpecKey(value), activeGlobals)
+	key := fmt.Sprintf("%s%s:scope:%p", typeKey(value), dictionarySpecKey(value), activeGlobals)
+	if region := currentImportRegion(); region != nil {
+		key += fmt.Sprintf(":block:%p", region)
+	}
+	return key
 }
 
 func implementationContractKey(iface *ifaceLayout) string {

@@ -435,9 +435,6 @@ func (c *Checker) selectMostSpecificImplementationMatch(matches []implementation
 	} else if chosen = pickInterfaceSpecificityPair(contenders, "Eq", "PartialEq"); chosen == nil {
 		chosen = pickInterfaceSpecificityPair(contenders, "Ord", "PartialOrd")
 	}
-	if chosen == nil {
-		chosen = c.onlyImportedMatch(contenders)
-	}
 	if chosen != nil {
 		if c.callUsing != nil {
 			c.callUsing.proofs = append(c.callUsing.proofs, chosen.usingProofs...)

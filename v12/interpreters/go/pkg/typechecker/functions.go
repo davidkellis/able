@@ -187,7 +187,7 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 					assignable = c.typeAssignableToExpectedInterfaceMember(bodyType, expectedReturn)
 				}
 				if !assignable {
-					diags = append(diags, assignabilityDiagnostic(
+					diags = append(diags, c.assignabilityDiagnostic(
 						fmt.Sprintf(
 							"typechecker: function '%s' body returns %s, expected %s",
 							defName(def),
@@ -420,7 +420,7 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 				bodyType = coerced
 			} else if !c.typeAssignableInExpectedContext(bodyType, expectedReturn) &&
 				!c.typeAssignableToExpectedInterfaceMember(bodyType, expectedReturn) {
-				diags = append(diags, assignabilityDiagnostic(
+				diags = append(diags, c.assignabilityDiagnostic(
 					fmt.Sprintf("typechecker: lambda body returns %s, expected %s", typeName(bodyType), typeName(expectedReturn)),
 					expr.Body,
 					bodyType,
@@ -515,7 +515,7 @@ func (c *Checker) checkReturnStatement(env *Environment, stmt *ast.ReturnStateme
 					}
 				}
 				if !assignable {
-					message := fmt.Sprintf("typechecker: return expects %s, got %s", typeName(expected), typeName(returnType))
+					message := fmt.Sprintf("typechecker: return expects %s, got %s%s", typeName(expected), typeName(returnType), c.hiddenAssignmentNote(returnType, expected))
 					if msg, ok := literalMismatchMessage(returnType, expected); ok {
 						message = fmt.Sprintf("typechecker: %s", msg)
 					}

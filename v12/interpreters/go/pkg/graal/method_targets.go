@@ -75,7 +75,13 @@ func (m *methodTarget) enter() (map[string]*structLayout, map[string]*ifaceLayou
 }
 
 func (m *methodTarget) visible() bool {
-	return implementationVisible(&ifaceLayout{implementation: &interfaceImplementation{site: m.site, private: m.fn.IsPrivate}})
+	if activeGlobals == m.site {
+		return true
+	}
+	if m.fn.IsPrivate || activeGlobals == nil || activeGlobals.home == nil || m.site == nil || m.site.home == nil {
+		return false
+	}
+	return activeGlobals.home == m.site.home || packageReaches(activeGlobals.home, m.site.home)
 }
 
 func setMethodTargetHomes(home *pkgScope) {

@@ -85,7 +85,6 @@ func resetCompileState() {
 	specViews = map[string]*fnSig{}
 	activeGlobals = nil
 	programEntry = nil
-	programRoots = nil
 	globalFields = nil
 	globalInitializers = nil
 	funcIfaces = map[string]valType{}
@@ -107,6 +106,7 @@ func resetCompileState() {
 	sourceOrigins = map[ast.Node]string{}
 	inlineSourceOrigins = map[ast.Node][]ast.Node{}
 	designationRegionOf = map[ast.Node]*designationScope{}
+	resetImportRegions()
 	nilHandlerScopes = map[*ast.OrElseExpression]nilHandlerScope{}
 	resolvedTypes = map[string]valType{}
 	compileUnions = map[string]*unionLayout{}

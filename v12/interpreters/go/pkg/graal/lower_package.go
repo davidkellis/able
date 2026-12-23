@@ -3,6 +3,7 @@ package graal
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -29,6 +30,11 @@ type pkgScope struct {
 	errorExports        map[string]bool
 	exports             *pkgScope
 	kernelNames         map[string]bool // bound by the kernel scope, not by an import
+	implementations     map[*ast.ImplementationDefinition]visibleImplementation
+	homeImplementations map[*ast.ImplementationDefinition]bool
+	blockImports        []*pkgScope // imports made only inside blocks
+	providers           []string    // implementationPackages, for providerImports imports
+	providerImports     int
 }
 
 func compileLoadedProgram(path string, program *driver.Program, dynamicSource ...bool) (body []byte, err error) {
@@ -85,7 +91,6 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 		return nil, fmt.Errorf("%s: entry package %s was not loaded", path, program.Entry.Package)
 	}
 	programEntry = entry
-	programRoots = unimportedPackages(order, entry)
 	var fns []*fnSig
 	structs := map[string]*structLayout{}
 	var structOrder []*structLayout
@@ -291,7 +296,15 @@ func linkImports(scope *pkgScope, units map[string]*pkgScope) error {
 		if target == nil {
 			return fmt.Errorf("%s: package %s is not loaded", scope.full, targetName)
 		}
-		scope.imports = append(scope.imports, target)
+		if region := blockImportRegions[imp]; region != nil {
+			region.site, region.imports = scope.types.globals, append(region.imports, target)
+			if !slices.Contains(scope.imports, target) {
+				scope.blockImports = append(scope.blockImports, target)
+			}
+		}
+		if !slices.Contains(scope.imports, target) {
+			scope.imports = append(scope.imports, target)
+		}
 		alias := imp.PackagePath[len(imp.PackagePath)-1].Name
 		if imp.Alias != nil {
 			alias = imp.Alias.Name
