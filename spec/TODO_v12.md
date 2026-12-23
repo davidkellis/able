@@ -26,6 +26,9 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - **`Zeroable` in 10.2.4** clashes with the kernel's `Numeric.zero`.
 - **4.5.2** marks `Point { ...origin_f64, x: 5 }` as an error, but 6.1.1 lets
   `5` be an f64. Now: accepted.
+- **`{ id: first_id }` in 5.2.6** renames a field with `:`, but 5.2.3 says `:`
+  never renames. Should the example be `id::first_id`, and is a lower-case name
+  after `:` an error?
 - **10.1.2 and 7.1.5** disagree on free type names in an interface's signatures.
   Now: they are generic parameters of the method.
 - **10.2.6** derives for a struct without fields, which 4.5.1 makes a singleton.
@@ -37,6 +40,12 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
   Now: the narrowest member that fits, then the one of the same signedness.
 - `Channel.try_recv(cb)` on a closed, drained channel. Now: raises.
 - `!` and `or` on a `void` operand. Now: accepted.
+- `n := 0; print(n); n += 7_i64`: the later use makes `n` an i64. Is the
+  earlier read one too? Now: yes, the binding has one type.
+- The literal in `x * x + 1` when `x * x` is a type parameter bound to
+  `Numeric`. Now: converted to that type.
+- `:=` in a later `def` of a dynamic package: may it redefine a variable?
+- Matching a literal in a named field of a struct pattern: how is it written?
 - `if @ > 2 { ... }`: is it one placeholder lambda? Now: rejected.
 - `Channel String |> new(2)`: does a pipe reach a static method? Now: no.
 - `Apply` for functions whose arity is not one.
@@ -46,7 +55,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - A bound inside a blanket named implementation under an outer `using`
   (10.3.5). Now: the unnamed implementation.
 - `f := task` without an annotation (12.3.3) keeps the handle.
-- `Point { id: first }` in a pattern: `:` never renames (5.2). An error?
 - Import cycles: rejected, not mentioned.
 - `5..4` counts down (8.2.5), not mentioned.
 - Character classes on multi-scalar clusters in grapheme mode. Now: every scalar
