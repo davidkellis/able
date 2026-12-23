@@ -166,6 +166,10 @@ func emitArrayClass(className string, elem valType) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	writeBeyond, err := emitArrayWriteBeyond(pool, layout)
+	if err != nil {
+		return nil, err
+	}
 	setResult, err := emitArraySetResult(pool, layout)
 	if err != nil {
 		return nil, err
@@ -178,7 +182,7 @@ func emitArrayClass(className string, elem valType) ([]byte, error) {
 		name:    layout.className,
 		super:   "java/lang/Object",
 		fields:  fields,
-		methods: []methodInfo{init, adopt, get, set, setResult, size, length, capacity, push, grow, pop, first, last, optional, empty, clear, pushAll, reserve, clone, slice, readSlot, writeSlot, refresh},
+		methods: []methodInfo{init, adopt, get, set, setResult, size, length, capacity, push, grow, pop, first, last, optional, empty, clear, pushAll, reserve, clone, slice, readSlot, writeSlot, writeBeyond, refresh},
 		pool:    pool,
 	}
 	for _, emit := range []func(*constPool, arrayLayout) (methodInfo, error){emitArrayMetadataCapacity, emitArrayMetadataLength} {
@@ -233,22 +237,9 @@ func emitArrayGet(pool *constPool, layout arrayLayout) (methodInfo, error) {
 	a := newAssembler(pool)
 	a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})
 	a.noteLocal(1, vinfo{kind: vtLong})
-	emitArrayBounds(a, layout.className)
-	a.aload(0)
-	a.getfield(layout.className, "data", layout.dataDesc)
-	a.lload(1)
-	a.l2i()
-	layout.loadElem(a)
-	switch layout.elem.kind {
-	case kindFloat, kindDouble:
-		a.floatReturn(layout.elem.vinfo())
-	case kindLong:
-		a.lreturn()
-	case kindBool:
-		a.ireturn()
-	default:
-		a.areturn()
-	}
+	layout.emitElementCheck(a, 3, "bad")
+	layout.loadChecked(a, 3)
+	layout.returnElem(a)
 	a.label("bad")
 	emitIndexError(a, layout.className)
 	return a.finish(0x0001, "get", "(J)"+layout.elem.descriptor())
@@ -259,22 +250,8 @@ func emitArraySet(pool *constPool, layout arrayLayout) (methodInfo, error) {
 	a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})
 	a.noteLocal(1, vinfo{kind: vtLong})
 	a.noteLocal(3, layout.elem.vinfo())
-	emitArrayBounds(a, layout.className)
-	a.aload(0)
-	a.getfield(layout.className, "data", layout.dataDesc)
-	a.lload(1)
-	a.l2i()
-	switch layout.elem.kind {
-	case kindFloat, kindDouble:
-		a.floatLoad(3, layout.elem.vinfo())
-	case kindLong:
-		a.lload(3)
-	case kindBool:
-		a.iload(3)
-	default:
-		a.aload(3)
-	}
-	layout.storeElem(a)
+	layout.emitElementCheck(a, 5, "bad")
+	layout.storeChecked(a, 5, 3)
 	a.retV()
 	a.label("bad")
 	emitIndexError(a, layout.className)
@@ -487,21 +464,8 @@ func emitArrayOptionalGet(pool *constPool, layout arrayLayout) (methodInfo, erro
 	a := newAssembler(pool)
 	a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})
 	a.noteLocal(1, vinfo{kind: vtLong})
-	a.lload(1)
-	a.lconst(0)
-	a.lcmp()
-	a.ifBranch(0x9b, "miss")
-	a.lload(1)
-	a.aload(0)
-	a.getfield(layout.className, "size", "I")
-	a.i2l()
-	a.lcmp()
-	a.ifBranch(0x9c, "miss")
-	a.aload(0)
-	a.getfield(layout.className, "data", layout.dataDesc)
-	a.lload(1)
-	a.l2i()
-	layout.loadElem(a)
+	layout.emitElementCheck(a, 3, "miss")
+	layout.loadChecked(a, 3)
 	emitBoxedOutcome(a, layout.elem)
 	a.areturn()
 	a.label("miss")
@@ -636,19 +600,6 @@ func emitArrayPushAll(pool *constPool, layout arrayLayout) (methodInfo, error) {
 	a.label("empty")
 	a.retV()
 	return a.finish(0x0001, "push_all", "(L"+layout.className+";)V")
-}
-
-func emitArrayBounds(a *assembler, className string) {
-	a.lload(1)
-	a.lconst(0)
-	a.lcmp()
-	a.ifBranch(0x9b, "bad")
-	a.lload(1)
-	a.aload(0)
-	a.getfield(className, "size", "I")
-	a.i2l()
-	a.lcmp()
-	a.ifBranch(0x9c, "bad")
 }
 
 func emitIndexError(a *assembler, arrayClass string) {

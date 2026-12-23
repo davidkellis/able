@@ -8,10 +8,32 @@ func (layout arrayLayout) loadElem(a *assembler) {
 		return
 	}
 	a.xaload(layout.loadOp, vinfo{kind: vtInt})
+	layout.widenElem(a)
+}
+
+// widenElem turns a stored element into its long carrier.
+func (layout arrayLayout) widenElem(a *assembler) {
+	if layout.elem.kind != kindLong || layout.dataDesc == "[J" {
+		return
+	}
 	a.i2l()
 	if layout.elem.unsigned {
 		a.lconst(int64((uint64(1) << layout.elem.bits()) - 1))
 		a.land()
+	}
+}
+
+// narrowElem turns a long carrier into the stored width.
+func (layout arrayLayout) narrowElem(a *assembler) {
+	if layout.elem.kind != kindLong || layout.dataDesc == "[J" {
+		return
+	}
+	a.l2i()
+	switch layout.dataDesc {
+	case "[B":
+		a.i2b()
+	case "[S":
+		a.i2s()
 	}
 }
 

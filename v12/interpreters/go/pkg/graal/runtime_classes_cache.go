@@ -14,7 +14,7 @@ import (
 	"strings"
 )
 
-const runtimeCacheFormat = "able-graal-runtime-v2:--release=21:-proc:none"
+const runtimeCacheFormat = "able-graal-runtime-v3:-source=21:-target=21:-proc:none"
 
 func compileDynClasses() (map[string][]byte, error) {
 	javac := findJavac()
