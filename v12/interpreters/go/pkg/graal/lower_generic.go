@@ -782,12 +782,8 @@ func inferCallTypeBindings(tmpl *fnSig, explicit []ast.TypeExpression, argTypes 
 		}
 	}
 	fixed := fixedGenericBindings(tmpl, bound, len(explicit))
-	if tmpl.home != nil {
-		previous := currentTypes()
-		defer previous.activate()
-		tmpl.home.types.activate()
-		structs, ifaces = tmpl.home.structs, tmpl.home.ifaces
-	}
+	structs, ifaces, leave := enterParameterTypes(tmpl, structs, ifaces)
+	defer leave()
 	for i, param := range tmpl.fn.Params {
 		got := argTypes[i]
 		if len(fixed) > 0 {

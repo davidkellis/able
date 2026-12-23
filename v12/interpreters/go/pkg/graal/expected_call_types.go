@@ -94,10 +94,8 @@ func (g *gen) widenToExpected(tmpl *fnSig, types []valType, seed, bound map[stri
 	if err != nil || g.assignable(result, hint) {
 		return nil, nil, false
 	}
-	if tmpl.home != nil {
-		tmpl.home.types.activate()
-	}
-	defer previous.activate()
+	structs, ifaces, leave := enterParameterTypes(tmpl, g.structs, g.ifaces)
+	defer leave()
 	candidate := copyEnv(seed)
 	if hint.kind == kindInterface && typeExprBaseName(tmpl.fn.ReturnType) != "" && !returnsInterface(tmpl.fn.ReturnType, hint, g) {
 		if !g.bindThroughExpectedInterface(tmpl, hint, candidate, params, structs, ifaces) {

@@ -1,0 +1,45 @@
+## A struct argument upcasts to an interface parameter of a generic function or
+## method of another package through an impl only the caller sees (spec 10.3.4,
+## 13.5), also from a runtime-defined package.
+import exec_10_91_generic_interface_arguments.lib.shapes.{Source, Feed, Tool, Box, Runner, apply, maybe, risky, either, feed, feed2, pair, go}
+
+dynimport late.{run}
+
+struct Mine { n: i32 }
+impl Source for Mine { fn pull(self: Self) -> i32 { self.n } }
+impl Feed String for Mine { fn feed(self: Self) -> String { "text" } }
+
+fn main() -> void {
+  m := Mine { n: 1 }
+  print(`${apply(Mine { n: 1 }) { x => x + 1 }}`)
+  print(maybe(m) { x => x + 1 })
+  print(maybe(nil) { x => x + 1 })
+  print(risky(m, 9))
+  print(either(m, "s"))
+  print(feed(m))
+  print(feed2(m) { s => 5 })
+  print(pair(m, "a", 2, m))
+  print(go<i32>(m))
+  print(go(m, "v"))
+  t := Tool { n: 10 }
+  print(t.apply(m) { x => x })
+  print(t.feed(m))
+  print(Tool.make(m, "w"))
+  b := Box { v: 7 }
+  print(b.apply(m) { x => x + 1 })
+  print(b.plain(m))
+  print(t.run(m) { x => x + 1 })
+  print(t.twice(m) { x => x + 1 })
+  r: Runner := t
+  print(r.run(m) { x => x + 1 })
+  dyn.def_package("late")!!.def(`
+import exec_10_91_generic_interface_arguments.lib.shapes.{Source, apply, maybe}
+struct Late { n: i32 }
+impl Source for Late { fn pull(self: Self) -> i32 { self.n } }
+fn run() -> void {
+  print(apply(Late { n: 20 }) { x => x + 1 })
+  print(maybe(Late { n: 30 }) { x => x + 1 })
+}
+`)!!
+  run()
+}
