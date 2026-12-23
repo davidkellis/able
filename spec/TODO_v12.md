@@ -28,7 +28,8 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 
 ## Decided 2026-12-23, to implement
 
-- Array lengths and indexes are `i64` (6.12.2 says `u64`). An array holds at most
+- Array lengths and indexes are `i64` (6.12.2 says `u64`). Design:
+  `v12/design/i64-sizes.md`, which applies it to every size and position. An array holds at most
   about 2^31 elements on the JVM for now; growing past that is a clear error.
 - A future keeps the original error: `value()` returns the `Error` its body
   propagated (12.2.2). `FutureError` remains for failures of the future itself.
