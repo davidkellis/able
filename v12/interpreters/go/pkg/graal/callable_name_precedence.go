@@ -4,13 +4,12 @@ import "slices"
 
 // namedFunctionTieWinner applies the §9.4 step 3 tie-break. Among equally
 // specific candidates, a single function whose name is bound at the call site
-// wins over inherent methods visible only through their method sets. The
-// function may itself be an inherent method bound by name. The result is nil when the tie involves
-// anything else (interface methods, two named functions) or when the remaining
-// signatures are merely incomparable rather than equal.
+// wins over inherent methods visible only through their method sets: a free
+// function or, when the name binds none, an inherent method. The result is nil
+// when the tie involves anything else (interface methods, two named functions)
+// or when the signatures are merely incomparable rather than equal.
 func (g *gen) namedFunctionTieWinner(candidates []*callableCandidate, name string) *callableCandidate {
-	var named *callableCandidate
-	var rest []*callableCandidate
+	var free, bound, tied []*callableCandidate
 	for i, candidate := range candidates {
 		dominated := false
 		for j, other := range candidates {
@@ -22,27 +21,31 @@ func (g *gen) namedFunctionTieWinner(candidates []*callableCandidate, name strin
 		if dominated {
 			continue
 		}
-		if candidate.inherent && !methodNameBound(name, candidate.declaration) {
-			rest = append(rest, candidate)
-			continue
-		}
-		if !candidate.inherent && (candidate.bound != nil || candidate.field != nil || candidate.sig == nil) {
+		tied = append(tied, candidate)
+		switch {
+		case candidate.inherent:
+			if methodNameBound(name, candidate.declaration) {
+				bound = append(bound, candidate)
+			}
+		case candidate.bound != nil || candidate.field != nil || candidate.sig == nil:
 			return nil
+		default:
+			free = append(free, candidate)
 		}
-		if named != nil {
-			return nil
-		}
-		named = candidate
 	}
-	if named == nil {
+	named := free
+	if len(named) == 0 {
+		named = bound
+	}
+	if len(named) != 1 {
 		return nil
 	}
-	for _, other := range rest {
-		if !g.callableEquallySpecific(named, other) {
+	for _, other := range tied {
+		if other != named[0] && !g.callableEquallySpecific(named[0], other) {
 			return nil
 		}
 	}
-	return named
+	return named[0]
 }
 
 // callableEquallySpecific reports an exact tie: each signature is at least as
