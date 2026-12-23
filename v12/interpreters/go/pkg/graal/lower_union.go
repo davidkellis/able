@@ -173,7 +173,24 @@ func resolveInlineUnion(expr *ast.UnionTypeExpression, structs map[string]*struc
 	if compileUnions == nil {
 		compileUnions = map[string]*unionLayout{}
 	}
+	if unionTargets[expr] {
+		return internInlineUnion(variants), nil
+	}
 	return writtenUnionType(variants), nil
+}
+
+// unionTargets holds the unions that implementations are written for. They
+// keep a union's representation, `Error | T` too, because the implementation
+// also serves each member (§10.2.5).
+var unionTargets = map[*ast.UnionTypeExpression]bool{}
+
+func noteUnionTarget(target ast.TypeExpression) {
+	if name, ok := typeNameOf(target); ok && typeAliases[name] != nil {
+		target = typeAliases[name]
+	}
+	if union, ok := target.(*ast.UnionTypeExpression); ok {
+		unionTargets[union] = true
+	}
 }
 
 // writtenUnionType gives `Error | T` the type of its shorthand `!T` (§11.2.1).

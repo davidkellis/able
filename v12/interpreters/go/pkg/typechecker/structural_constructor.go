@@ -1,5 +1,7 @@
 package typechecker
 
+import "able/interpreter-go/pkg/ast"
+
 // `nil | T` and `Error | T` have no name to apply, so the constructor that an
 // alias such as `type Opt T = nil | T` names is kept as `?` with an unknown
 // argument and as Result.
@@ -63,4 +65,29 @@ func (c *Checker) unionInstanceArguments(union UnionType) []Type {
 		}
 	}
 	return args
+}
+
+// writtenAsUnion reports an implementation target spelled `A | B`, or an alias
+// of one. Such an implementation also serves each member (§10.2.5).
+func (c *declarationCollector) writtenAsUnion(target ast.TypeExpression) bool {
+	if simple, ok := target.(*ast.SimpleTypeExpression); ok {
+		decl, _ := lookupTypeNameIn(c.env, identifierName(simple.Name))
+		alias, ok := decl.(AliasType)
+		if !ok || alias.Definition == nil {
+			return false
+		}
+		target = alias.Definition.TargetType
+	}
+	_, ok := target.(*ast.UnionTypeExpression)
+	return ok
+}
+
+// resultAsUnion lists the members of `!T`.
+func resultAsUnion(t Type) Type {
+	success, ok := resultSuccessType(t)
+	if !ok || isUnknownType(success) {
+		return t
+	}
+	members := []Type{InterfaceType{InterfaceName: "Error"}}
+	return UnionLiteralType{Members: append(members, unionVariantsFromType(success)...)}
 }

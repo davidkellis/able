@@ -47,6 +47,16 @@ impl Orelse A for Array {
   }
 }
 
+## Implementations for `?T` and `!T` are separate; one for a written union also
+## serves its members (spec 10.2.5).
+interface Kind { fn kind(self: Self) -> String }
+impl<T> Kind for ?T { fn kind(self: Self) -> String { "option" } }
+impl<T> Kind for !T { fn kind(self: Self) -> String { "result" } }
+interface Text { fn text(self: Self) -> String }
+impl Text for Error | String {
+  fn text(self: Self) -> String { self match { case e: Error => e.message(), case s: String => s } }
+}
+
 struct Bad {}
 impl Error for Bad {
   fn message(self: Self) -> String { "bad" }
@@ -88,6 +98,11 @@ fn compiled() {
   results: Array (Error | i32) := [get(1), written(0)]
   for r in results { print(r or { 9 }) }
   print(P.of(3).inc().x)
+  print(z.kind())
+  print(good.kind())
+  words: !String := "words"
+  print(words.text())
+  print("member".text())
 }
 
 fn main() {
@@ -138,6 +153,14 @@ impl Orelse A for Array {
   }
 }
 
+interface Kind { fn kind(self: Self) -> String }
+impl<T> Kind for ?T { fn kind(self: Self) -> String { \"option\" } }
+impl<T> Kind for !T { fn kind(self: Self) -> String { \"result\" } }
+interface Text { fn text(self: Self) -> String }
+impl Text for Error | String {
+  fn text(self: Self) -> String { self match { case e: Error => e.message(), case s: String => s } }
+}
+
 struct Bad {}
 impl Error for Bad {
   fn message(self: Self) -> String { \"bad\" }
@@ -179,6 +202,11 @@ fn run() {
   results: Array (Error | i32) := [get(1), written(0)]
   for r in results { print(r or { 9 }) }
   print(P.of(3).inc().x)
+  print(z.kind())
+  print(good.kind())
+  words: !String := \"words\"
+  print(words.text())
+  print(\"member\".text())
 }
 ") or { e => raise e }
   dynimport rules.rt.{run}

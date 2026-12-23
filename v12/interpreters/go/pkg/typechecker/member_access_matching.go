@@ -229,7 +229,7 @@ func matchFunctionArgument(actual Type, pattern FunctionType, subst map[string]T
 }
 
 func matchUnionLiteralTarget(object Type, target UnionLiteralType, params []GenericParamSpec) (map[string]Type, int, bool) {
-	if objUnion, ok := object.(UnionLiteralType); ok {
+	if objUnion, ok := resultAsUnion(object).(UnionLiteralType); ok {
 		if len(objUnion.Members) != len(target.Members) {
 			return nil, 0, false
 		}

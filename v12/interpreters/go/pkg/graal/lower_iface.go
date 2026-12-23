@@ -303,6 +303,7 @@ func collectUserImpls(filename string, module *ast.Module, structs map[string]*s
 			return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
 		}
 		impl = normalized
+		noteUnionTarget(impl.TargetType)
 		inferImplGenerics(impl, structs, ifaces)
 		if err := noteNamedImplementation(filename, module, impl); err != nil {
 			return nil, err

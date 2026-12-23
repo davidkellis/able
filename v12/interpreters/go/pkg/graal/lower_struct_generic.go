@@ -61,6 +61,7 @@ func resetCompileState() {
 	allIfaces = map[string]*ifaceLayout{}
 	primitiveImplLayouts = map[string]*structLayout{}
 	unionImplLayouts = nil
+	unionTargets = map[*ast.UnionTypeExpression]bool{}
 	interfaceViews = map[string]interfaceView{}
 	foreignInterfaceBridges = map[string]foreignInterfaceBridge{}
 	methodTargets = nil

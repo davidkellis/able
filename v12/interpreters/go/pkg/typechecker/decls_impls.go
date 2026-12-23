@@ -150,6 +150,9 @@ func (c *declarationCollector) collectImplementationDefinition(def *ast.Implemen
 	if targetType == nil {
 		targetType = UnknownType{}
 	}
+	if c.writtenAsUnion(def.TargetType) && !isTypeConstructorTarget(def.TargetType, nil, c.env) {
+		targetType = resultAsUnion(targetType)
+	}
 	targetLabel := nonEmpty(typeName(targetType))
 
 	interfaceArgs := make([]Type, len(def.InterfaceArgs))
