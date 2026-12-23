@@ -42,12 +42,10 @@ fixtures. Programs are type-checked strictly by default, and so is every
 fixture in the sweep.
 
 **Performance.** `v12/benchmarks/run.py --warm N` measures what gate 2 asks for.
-The first warmed run (2026-12-22, 17 programs, many rows noisy) met 1.02 on
-eight, and monte_carlo_pi followed (1.42 to 0.99); the misses were nbody 1.29, matrixmultiply 1.05, distance_field 1.27, fasta 1.10,
-quicksort 1.29-1.45, word_frequency 1.53, future_pipeline 1.29 and
-channel_rollup 2.42. Changes since then (single bounds check for primitive
-arrays, flat String-keyed maps, two-lock channels, stdlib `hypot`) and the
-removal of benchmark-shaped lowering have not been measured together yet.
+The warmed run of 2026-12-23 (17 programs, most rows still noisy) met 1.02 on
+11. Above it: channel_rollup 1.26 (2.42 the day before), quicksort 1.20,
+nbody 1.13, word_frequency 1.05, unicode_scalar_pipeline 1.05 and
+binarytrees 1.05.
 
 **Standard library.** Added on 2026-12-23: `cli`, `log`, `io.glob`,
 `encoding.csv`, `encoding.toml`, `compress` (gzip, zlib, deflate, zip),
