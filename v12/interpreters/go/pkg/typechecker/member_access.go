@@ -307,6 +307,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			})
 			break
 		}
+		if fnType, ok := c.primitiveQualifiedSelfMethod(env, expr, objectType, memberName); ok {
+			return diags, c.finalizeMemberAccessType(expr, wrapType, fnType)
+		}
 		var (
 			candidates  []FunctionType
 			methodFound bool
@@ -359,6 +362,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				Node:    expr,
 			})
 			break
+		}
+		if fnType, ok := c.primitiveQualifiedSelfMethod(env, expr, objectType, memberName); ok {
+			return diags, c.finalizeMemberAccessType(expr, wrapType, fnType)
 		}
 		if ty.Kind == PrimitiveString {
 			var (
