@@ -219,15 +219,20 @@ public final class ChannelWaiterCheck {
       .equals(Set.of(55,66)),"both values must reach a waiting receiver");
     channel.close();
   }
+  // Cancellation stops an operation that has to wait, not one that can
+  // complete at once (spec 12.5), and it never clears the interruption flag.
   static void preInterruptedBufferedOperation(boolean sending, boolean held) throws Exception {
     Chan channel = Chan.createLong(2);
     channel.send(11L);
     FutureTask<Void> task = new FutureTask<>(() -> {
       Thread.currentThread().interrupt();
+      if (sending) channel.send(22L);
+      else check(((Chan.Received) channel.receive()).value.equals(11L), "interrupted receive lost the value");
+      check(Thread.currentThread().isInterrupted(), "interruption flag was cleared");
       try {
-        if (sending) channel.send(22L);
+        if (sending) channel.send(33L);
         else channel.receive();
-        throw new AssertionError("interrupted operation changed the queue");
+        throw new AssertionError("interrupted operation waited or changed the queue");
       } catch (KernelFailure failure) {
         check(failure.type.equals("FutureError"), "wrong buffered interruption error");
         check(Thread.currentThread().isInterrupted(), "interruption flag was cleared");
@@ -237,12 +242,16 @@ public final class ChannelWaiterCheck {
     if (held) channel.lock.lock();
     try {
       Thread.startVirtualThread(task);
-      task.get(3, TimeUnit.SECONDS);
+      if (held) Thread.sleep(20);
     } finally {
       if (held) channel.lock.unlock();
     }
-    check(((Chan.Received) channel.receive()).value.equals(11L), "interruption changed an existing value");
-    check(channel.tryReceive() == null, "interrupted send left a value");
+    task.get(3, TimeUnit.SECONDS);
+    if (sending) {
+      check(((Chan.Received) channel.receive()).value.equals(11L), "interruption changed an existing value");
+      check(((Chan.Received) channel.receive()).value.equals(22L), "interrupted send lost its value");
+    }
+    check(channel.tryReceive() == null, "interrupted operation left a value");
     channel.close();
   }
 
