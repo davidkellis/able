@@ -178,7 +178,7 @@ func rewriteBlockNames(statements []ast.Statement, rename func(string) string) {
 					callees[n.Callee] = true
 				}
 			case *ast.StructFieldInitializer:
-				if n.Name != nil && n.IsShorthand {
+				if n.Name != nil && n.IsShorthand && n.Value == nil {
 					if renamed := rename(n.Name.Name); renamed != n.Name.Name {
 						// `Widget { value }` reads the variable `value`.
 						n.Value, n.IsShorthand = ast.ID(renamed), false

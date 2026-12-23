@@ -202,7 +202,7 @@ func (s *staticImportScope) scoped(node any) bool {
 	case *ast.StructFieldInitializer:
 		if n.Value == nil && n.Name != nil {
 			if target := s.lookup(n.Name.Name, ""); target != nil {
-				n.Value, n.IsShorthand = s.member(target, n.Name), false
+				n.Value = s.member(target, n.Name)
 			}
 			return true
 		}

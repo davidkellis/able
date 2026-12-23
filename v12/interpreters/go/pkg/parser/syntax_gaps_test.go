@@ -57,6 +57,18 @@ func TestStatementsAreNotMerged(t *testing.T) {
 	}
 }
 
+// `S { mk }` stays a shorthand field: a positional struct rereads it by order.
+func TestStaticImportKeepsShorthand(t *testing.T) {
+	module, err := parseSource(t, "import a.{T.make::mk}\nfn f() { S { mk } }")
+	if err != nil {
+		t.Fatal(err)
+	}
+	field := module.Body[0].(*ast.FunctionDefinition).Body.Body[0].(*ast.StructLiteral).Fields[0]
+	if _, ok := field.Value.(*ast.MemberAccessExpression); !ok || !field.IsShorthand {
+		t.Errorf("got value %T, shorthand %v", field.Value, field.IsShorthand)
+	}
+}
+
 // Free uses of an imported `Type.fn` go through the hidden import; bindings of
 // the same name shadow it.
 func TestStaticImportScopes(t *testing.T) {
