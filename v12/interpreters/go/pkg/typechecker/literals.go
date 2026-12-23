@@ -319,6 +319,18 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 		return c.checkExpression(env, expr)
 	}
 	c.narrowLocalFromExpected(env, expr, expected)
+	if lambda, ok := expr.(*ast.LambdaExpression); ok && lambda != nil {
+		// `?(A -> B)` and `!(A -> B)` type a lambda through their callable.
+		inner := expected
+		if nullable, ok := inner.(NullableType); ok {
+			inner = nullable.Inner
+		} else if success, ok := resultSuccessType(inner); ok {
+			inner = success
+		}
+		if callable, ok := callableContext(inner); ok {
+			return c.checkLambdaExpressionWithExpectedType(env, lambda, &callable)
+		}
+	}
 	if expectedCallable, ok := callableContext(expected); ok {
 		if lambda, ok := expr.(*ast.LambdaExpression); ok && lambda != nil {
 			return c.checkLambdaExpressionWithExpectedType(env, lambda, &expectedCallable)
@@ -558,6 +570,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			argDiags, argType = c.checkPlaceholderArgument(env, arg, c.argumentExpectedType(calleeType, e, i, argTypes))
 		} else {
 			argDiags, argType = c.checkExpression(env, arg)
+			argType = c.upcastArrayLiteral(arg, argType, argumentParameter(calleeType, i))
 		}
 		diags = append(diags, argDiags...)
 		argTypes[i] = argType
@@ -605,9 +618,10 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			})
 		}
 		explicitTypeArgs := e.TypeArguments
+		openLambdaResults(argsForCheck, argTypesForCheck)
 		instantiated, instDiags := c.instantiateFunctionCall(fnType, e, argTypesForCheck, expectedReturn)
 		ownParams := functionTypeParameterNames(fnType)
-		lambdaDiags, retyped := c.checkCallableArguments(env, argsForCheck, argTypesForCheck, instantiated.Params, ownParams)
+		lambdaDiags, retyped := c.checkCallableArguments(env, argsForCheck, argTypesForCheck, c.callbackParameters(instantiated), ownParams)
 		// A callback typed from its parameter (`{ x => x * 2 }` for `T -> U`)
 		// now has a result type: infer the call's remaining type arguments
 		// from it (§7.1.4), as long as each round settles another one.
@@ -620,7 +634,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			if next == 0 || next >= remaining {
 				open, next = nil, 0
 			}
-			lambdaDiags, _ = c.checkCallableArguments(env, argsForCheck, argTypesForCheck, instantiated.Params, open)
+			lambdaDiags, _ = c.checkCallableArguments(env, argsForCheck, argTypesForCheck, c.callbackParameters(instantiated), open)
 			remaining = next
 		}
 		diags = append(diags, instDiags...)
@@ -716,7 +730,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 				}
 			}
 		}
-		resultType = instantiated.Return
+		resultType = c.callResultType(instantiated)
 	} else if applyReturn, applyDiags, matched := c.resolveApplyCall(calleeType, argTypesForCheck, e); matched {
 		diags = append(diags, applyDiags...)
 		diags = append(diags, c.checkCallObligations(env, e, FunctionType{})...)

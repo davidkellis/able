@@ -125,7 +125,7 @@ func (g *gen) partialMember(mem *ast.MemberAccessExpression, value valType, args
 		if method.static || !g.methodSetVisible(method) {
 			continue
 		}
-		bound, matches := method.receiverBindings(value)
+		value, bound, matches := method.instanceBindings(value)
 		if !matches {
 			continue
 		}

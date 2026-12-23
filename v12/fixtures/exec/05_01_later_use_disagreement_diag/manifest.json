@@ -1,0 +1,9 @@
+{
+  "description": "a literal must fit the type an earlier use fixed, and a generic call that no use fixes needs an annotation",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_01_later_use_disagreement_diag/main.able:9:11 typechecker: literal 5000 does not fit in u8",
+      "typechecker: v12/fixtures/exec/05_01_later_use_disagreement_diag/main.able:10:3 typechecker: cannot infer the type of zs from its later uses; annotate it (zs: Type := ...)"
+    ]
+  }
+}

@@ -113,7 +113,7 @@ func (g *gen) finishLocals() {
 			g.markCaptured(name)
 		}
 		for _, literal := range directGenerators(g.fn.fn.Body) {
-			for _, name := range lambdaFree(generatorLambda(literal, valType{kind: kindIter, class: "able/prog/GeneratorInference"})) {
+			for _, name := range lambdaFree(generatorLambda(literal, valType{kind: kindIter, class: generatorInferenceClass})) {
 				g.markCaptured(name)
 			}
 		}
@@ -326,7 +326,7 @@ func walkNode(node ast.Node, bound map[string]bool, found map[string]bool, enter
 		switch n := child.(type) {
 		case *ast.IteratorLiteral:
 			if enterLambda && found != nil {
-				for _, name := range lambdaFree(generatorLambda(n, valType{kind: kindIter, class: "able/prog/GeneratorInference"})) {
+				for _, name := range lambdaFree(generatorLambda(n, valType{kind: kindIter, class: generatorInferenceClass})) {
 					if !bound[name] {
 						found[name] = true
 					}

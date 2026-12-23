@@ -73,7 +73,7 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 		if method.static || !g.methodSetVisible(method) || owner != "" && targetBaseName(method.target) != owner {
 			continue
 		}
-		bound, matches := method.receiverBindings(value)
+		value, bound, matches := method.instanceBindings(value)
 		if !matches {
 			continue
 		}

@@ -113,6 +113,16 @@ func (g *gen) inferStructLiteral(expr *ast.StructLiteral, template *structTempla
 		actual, handled, err := valType{}, false, error(nil)
 		if wantErr != nil {
 			actual, handled, err = g.inferFieldCallback(template, i, value, bound)
+			if !handled {
+				actual, handled = g.upcastArrayLiteral(value, template.fields[i].typ, ifaces, params, bound,
+					func(expr ast.TypeExpression, typ valType, bound map[string]valType) error {
+						defer template.enter()()
+						return bindTypeExpr(expr, typ, bound, params, structs, ifaces, nil)
+					}, func(expr ast.TypeExpression, bound map[string]valType) (valType, error) {
+						defer template.enter()()
+						return resolveTypeEnv(expr, structs, ifaces, bound)
+					})
+			}
 		}
 		if !handled {
 			actual, err = g.inferHandleType(value)
@@ -174,6 +184,15 @@ func (g *gen) inferStructLiteral(expr *ast.StructLiteral, template *structTempla
 	}
 	g.noteStructLiteralType(expr, valType{kind: kindStruct, class: layout.className, arguments: args})
 	return layout, nil
+}
+
+// enter activates the template's declaring scope until the returned function runs.
+func (template *structTemplate) enter() func() {
+	previous := currentTypes()
+	if template.home != nil {
+		template.home.types.activate()
+	}
+	return previous.activate
 }
 
 // untypedCallback reports a lambda or placeholder expression that takes its

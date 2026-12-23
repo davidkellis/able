@@ -66,6 +66,8 @@ func (g *gen) noteRange(expr *ast.RangeExpression) error {
 	if _, ok := g.rangeParts[expr]; ok {
 		return nil
 	}
+	// `x: i64 := (0..n).map(..).sum()` expects i64 of the sum, not the bounds.
+	defer g.withoutValueContext()()
 	start, err := g.inferType(expr.Start)
 	if err != nil {
 		return err
@@ -99,6 +101,7 @@ func (g *gen) emitRange(expr *ast.RangeExpression) (valType, error) {
 	if parts.elem.kind == kindWide {
 		return g.emitWideRange(expr, parts)
 	}
+	defer g.withoutValueContext()()
 	start, err := g.emitExpr(expr.Start)
 	if err != nil {
 		return valType{}, err

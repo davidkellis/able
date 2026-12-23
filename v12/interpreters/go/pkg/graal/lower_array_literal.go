@@ -47,6 +47,11 @@ func (g *gen) arrayLiteralType(literal *ast.ArrayLiteral) (valType, error) {
 		}
 	}
 	for _, expression := range literal.Elements {
+		if callable := presentType(elem); callable.kind == kindFunc && expectedElement != nil {
+			if err := g.noteExpectedLambda(expression, callable); err != nil {
+				return valType{}, err
+			}
+		}
 		previous, hinted := g.hint, g.hinted
 		g.hint, g.hinted = elem, true
 		raw := g.rawFuture
@@ -65,6 +70,14 @@ func (g *gen) arrayLiteralType(literal *ast.ArrayLiteral) (valType, error) {
 		return elem, nil
 	}
 	return g.trackArray(arrayType(elem)), nil
+}
+
+// presentType strips `?` and `!`.
+func presentType(typ valType) valType {
+	for (typ.kind == kindOption || typ.kind == kindResult) && typ.elem != nil {
+		typ = *typ.elem
+	}
+	return typ
 }
 
 // checkedOnArrival reports a dynamic value, alone or in `?` or `!`, whose

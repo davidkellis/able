@@ -33,7 +33,7 @@ func linkInterfaceBases(filename string, module *ast.Module, ifaces map[string]*
 			}
 			base, err := interfaceByType(baseExpr, structs, ifaces, nil)
 			if err != nil {
-				return fmt.Errorf("%s:%d: %w", filename, lineOf(def), err)
+				return placeError(filename, def, err)
 			}
 			if seen[base.className] || base.className == layout.className {
 				return fmt.Errorf("%s:%d: interface %s repeats base %s", filename, lineOf(def), layout.name, base.name)

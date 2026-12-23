@@ -1,0 +1,41 @@
+package exec_05_01_later_use_type_arguments
+
+import able.kernel.{Ordering, Less, Equal, Greater}
+
+struct P { x: i32 }
+derive Eq, Ord for P
+Rv = impl Ord for P { fn cmp(self: Self, o: Self) -> Ordering { o.x.cmp(self.x) } fn partial_cmp(self: Self, o: Self) -> Ordering { self.cmp(o) } }
+struct Store T where T: Ord { items: Array T }
+methods Store T where T: Ord {
+  fn new() -> Store T { Store { items: [] } }
+  fn #put(x: T) -> void { #items.push(x) }
+  fn #lt(a: T, b: T) -> bool { a < b }
+}
+fn run_0() -> void {
+  st := Store.new() using Rv
+  st.put(P { x: 1 })
+  print(st.lt(P { x: 1 }, P { x: 2 }))
+}
+
+fn f<T>(c: T) -> i32 {
+  ws := Array.new()
+  ws.push([c])
+  n := 0
+  for w in ws { n += w.len() as i32 }
+  n
+}
+fn run_1() -> void { print(f("a")) }
+
+fn run_2() -> void {
+  ws := Array.new()
+  for c in [1, 2] { ws.push(spawn do { c }) }
+  t := 0
+  for w in ws { t += w.value() or { 0 } }
+  print(t)
+}
+
+fn main() -> void {
+  run_0()
+  run_1()
+  run_2()
+}

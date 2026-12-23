@@ -1,0 +1,8 @@
+{
+  "description": "a type parameter that only a bound mentions is named as not inferred",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_01_04_uninferred_bound_argument_diag/main.able:8:14 typechecker: cannot infer type argument V of this call to first; write it explicitly, as in first<...>(...)"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+package exec_05_01_later_use_disagreement_diag
+
+fn small() -> u8 { 3 }
+fn mk<T>() -> Array T { [] }
+
+fn main() -> void {
+  xs := Array.new()
+  xs.push(small())
+  xs.push(5_000)
+  zs := mk()
+}

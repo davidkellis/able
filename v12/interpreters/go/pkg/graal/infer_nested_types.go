@@ -65,6 +65,18 @@ func bindNestedType(expr ast.TypeExpression, got valType, bound map[string]valTy
 		}
 		if constructor := constructorBinding(name, bound, subst); constructor != nil {
 			args := constructor.appliedArguments(got)
+			if args == nil && len(t.Arguments) == constructor.arity {
+				// `Self B` for a union, optional or Result also takes a value
+				// of one member.
+				switch {
+				case constructor.union != nil:
+					return true, bindGenericUnionMember(t.Arguments, constructor.union, constructor.prefix, got, bound, params, structs, ifaces, subst)
+				case constructor.kernel == kindOption:
+					return true, bind(ast.NewNullableTypeExpression(t.Arguments[0]), got)
+				case constructor.kernel == kindResult:
+					return true, bind(ast.NewResultTypeExpression(t.Arguments[0]), got)
+				}
+			}
 			if args == nil || len(args) != len(t.Arguments) {
 				return false, nil
 			}
@@ -101,7 +113,7 @@ func bindNestedType(expr ast.TypeExpression, got valType, bound map[string]valTy
 			if layout := allUnions[got.class]; got.kind == kindUnion && layout != nil && layout.declaration == tmpl {
 				args = unionArguments(got, layout)
 			} else {
-				return true, bindGenericUnionMember(t, tmpl, got, bound, params, structs, ifaces, subst)
+				return true, bindGenericUnionMember(t.Arguments, tmpl, nil, got, bound, params, structs, ifaces, subst)
 			}
 		}
 		if args == nil {

@@ -1,10 +1,7 @@
 package graal
 
 import (
-	"crypto/sha256"
 	"fmt"
-	"sort"
-	"strings"
 )
 
 // Reuse only an exact alternative set. Choosing an arbitrary containing union
@@ -105,18 +102,6 @@ func (g *gen) unionOfAlternatives(types []valType) (valType, error) {
 		}
 		return nullableTypeOf(inner), nil
 	}
-	sort.Slice(variants, func(i, j int) bool { return typeIdentity(variants[i]) < typeIdentity(variants[j]) })
-	keys := make([]string, len(variants))
-	for i, typ := range variants {
-		keys[i] = typeIdentity(typ)
-	}
-	key := "inferred:" + strings.Join(keys, "|")
-	if known := compileUnions[key]; known != nil {
-		return unionValueType(known, nil, variants), nil
-	}
-	sum := sha256.Sum256([]byte(key))
-	class := fmt.Sprintf("able/prog/U_%x", sum[:10])
-	layout := &unionLayout{name: key, className: class, variants: eraseUnionVariants(variants)}
-	registerUnion(key, layout)
-	return unionValueType(layout, nil, variants), nil
+	// `[1, "a"]` and a written `i32 | String` are one type with one carrier.
+	return internInlineUnion(variants), nil
 }

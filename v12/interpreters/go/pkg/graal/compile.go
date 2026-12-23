@@ -325,7 +325,7 @@ func (g *gen) prescan(fn *ast.FunctionDefinition) error {
 	for _, param := range fn.Params {
 		name, typ, err := paramType(param, g.structs, g.fn.self, g.ifaces, g.subst)
 		if err != nil {
-			return fmt.Errorf("%s:%d: %w", g.file, lineOf(param), err)
+			return placeError(g.file, param, err)
 		}
 		if _, ok := g.bindings[name]; ok {
 			return g.fail(param, "duplicate parameter %s", name)

@@ -104,6 +104,45 @@ func (c *Checker) checkArrayLiteralSiblings(env *Environment, expr *ast.ArrayLit
 	return diags, arrayType
 }
 
+// upcastArrayLiteral is the type of a checked array literal where `Array (P C)`
+// is declared with C still open: when the elements' implementations of P agree
+// on C, they are upcast to `P C`. Otherwise it is actual.
+func (c *Checker) upcastArrayLiteral(expr ast.Expression, actual, declared Type) Type {
+	literal, ok := expr.(*ast.ArrayLiteral)
+	if !ok || len(literal.Elements) == 0 || declared == nil {
+		return actual
+	}
+	element, ok := arrayElementType(declared)
+	if !ok || !typeHasTypeParameter(element) {
+		return actual
+	}
+	if _, _, ok := interfaceApplication(element); !ok {
+		return actual
+	}
+	subst := make(map[string]Type)
+	for i, item := range literal.Elements {
+		typ, known := c.infer.get(item)
+		if !known || isUnknownType(typ) || len(c.inferTypeArguments(element, typ, subst, item, i)) != 0 {
+			return actual
+		}
+	}
+	for _, name := range typeParameterNames(element) {
+		if subst[name] == nil {
+			return actual
+		}
+	}
+	element = substituteType(element, subst)
+	for _, item := range literal.Elements {
+		typ, _ := c.infer.get(item)
+		if !typeAssignable(typ, element) && !c.typeAssignableToExpectedInterfaceMember(typ, element) {
+			return actual
+		}
+	}
+	upcast := ArrayType{Element: element}
+	c.infer.set(literal, upcast)
+	return upcast
+}
+
 // arrayElementThroughExpectedInterface gives the element type an expected
 // interface application implies for an array literal (§7.1.4, expected
 // interface types): `Iterable i64` relates to `Array T` through

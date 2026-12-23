@@ -245,7 +245,7 @@ func noteSelfConstraints(template *interfaceImplTemplate, dictionary *ifaceLayou
 			structs, ifaces = home.structs, home.ifaces
 		}
 		if err := selfConstraintError(dictionary, target, structs, ifaces); err != nil {
-			return fmt.Errorf("%s:%d: %w", template.filename, lineOf(template.definition), err)
+			return placeError(template.filename, template.definition, err)
 		}
 		return nil
 	})

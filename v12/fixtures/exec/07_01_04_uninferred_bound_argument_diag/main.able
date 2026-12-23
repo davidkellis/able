@@ -1,0 +1,9 @@
+package exec_07_01_04_uninferred_bound_argument_diag
+
+import able.core.interfaces.{Index}
+
+fn first<K, V, C>(c: C, a: K) -> !V where C: Index K V { c[a] }
+
+fn main() -> void {
+  print(first([5, 6], 0_i32) or { -1 })
+}

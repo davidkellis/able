@@ -48,6 +48,7 @@ func unionSuccessBranch(union UnionLiteralType) Type {
 }
 
 func stripOptionOrResultType(c *Checker, t Type) Type {
+	written := t
 	t = normalizeSpecialType(expandAliasForUnion(t))
 	if t == nil || isUnknownType(t) {
 		return t
@@ -72,6 +73,8 @@ func stripOptionOrResultType(c *Checker, t Type) Type {
 		if stripped, changed := stripFailureMembers(c, v.Variants); changed {
 			return stripped
 		}
+	case MapType:
+		return written // `HashMap K V` normalizes to a Map without its methods.
 	}
 	return t
 }

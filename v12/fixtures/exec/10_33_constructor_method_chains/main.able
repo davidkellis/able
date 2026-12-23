@@ -1,0 +1,46 @@
+package exec_10_33_constructor_method_chains
+
+import able.text.string.*
+
+interface Mappable A for M _ {
+  fn map_to<B>(self: Self A, f: A -> B) -> Self B
+  fn void_all(self: Self A) -> Self i32 { self.map_to({ _x => 0 }) }
+}
+union Option T = nil | T
+union Either L R = Lft L | Rgt R
+struct Lft L { l: L }
+struct Rgt R { r: R }
+struct Tag K V { k: K, v: V }
+impl Mappable A for Array {
+  fn map_to<B>(self: Array A, f: A -> B) -> Array B { out: Array B := []; for x in self { out.push(f(x)) }; out }
+}
+impl Mappable A for Option {
+  fn map_to<B>(self: Self A, f: A -> B) -> Self B { self match { case nil => nil, case a: A => f(a) } }
+}
+impl Mappable A for Either L _ {
+  fn map_to<B>(self: Either L A, f: A -> B) -> Either L B { self match { case e: Lft L => e, case Rgt { r } => Rgt { r: f(r) } } }
+}
+impl Mappable A for Tag K _ {
+  fn map_to<B>(self: Tag K A, f: A -> B) -> Tag K B { Tag { k: self.k, v: f(self.v) } }
+}
+fn show(e: Either String i32) -> String { e match { case Lft { l } => `L${l}`, case Rgt { r } => `R${r}` } }
+fn run_0() -> void {
+  print([1, 2].map_to({ x => `<${x}>` })[1]!!)
+  o: Option i32 := 4
+  print(o.map_to({ x => x * 2 }))
+  n: Option i32 := nil
+  print(n.map_to({ x => x * 2 }) == nil)
+  e: Either String i32 := Rgt { r: 5 }
+  print(show(e.map_to({ x => x + 1 })))
+  b: Either String i32 := Lft { l: "bad" }
+  print(show(b.map_to({ x => x + 1 })))
+  t := Tag { k: "k", v: 3 }.map_to({ x => [x, x] })
+  print(`${t.k}${t.v.len()}`)
+  print([5, 6].void_all().sum())
+  print(show(e.void_all()))
+  print(["a", "bb"].map_to({ s => s.len_bytes() }).map_to({ n => n as i32 + 1 }).sum())
+}
+
+fn main() -> void {
+  run_0()
+}

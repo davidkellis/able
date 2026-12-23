@@ -75,14 +75,14 @@ func collectFunctions(filename string, module *ast.Module, structs map[string]*s
 		if fn.ReturnType != nil {
 			ret, err = resolveTypeEnv(fn.ReturnType, structs, ifaces, nil)
 			if err != nil {
-				return nil, nil, fmt.Errorf("%s:%d: %w", filename, lineOf(fn), err)
+				return nil, nil, placeError(filename, fn, err)
 			}
 		}
 		params := make([]valType, len(fn.Params))
 		for i, param := range fn.Params {
 			_, params[i], err = paramType(param, structs, valType{}, ifaces, nil)
 			if err != nil {
-				return nil, nil, fmt.Errorf("%s:%d: %w", filename, lineOf(param), err)
+				return nil, nil, placeError(filename, param, err)
 			}
 		}
 		if name == "main" && prefix == "" {
@@ -114,7 +114,7 @@ func collectFunctions(filename string, module *ast.Module, structs map[string]*s
 		}
 		if external != nil {
 			if err := external.bind(sig); err != nil {
-				return nil, nil, fmt.Errorf("%s:%d: %w", filename, lineOf(fn), err)
+				return nil, nil, placeError(filename, fn, err)
 			}
 		}
 		fns = append(fns, sig)

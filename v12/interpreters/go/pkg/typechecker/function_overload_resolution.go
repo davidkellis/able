@@ -442,7 +442,7 @@ func (c *Checker) applyFunctionCallSignature(
 			}
 		}
 	}
-	return diags, fn.Return
+	return diags, c.callResultType(fn)
 }
 
 func (c *Checker) checkOverloadedFunctionCall(

@@ -1,0 +1,26 @@
+package exec_07_01_04_dynamic_chained_inference
+
+fn main() -> void {
+  p := dyn.def_package("infer.sim")!!
+  p.def {
+    import able.collections.array
+    struct Bx T { v: T }
+    methods Bx A { fn #map_to<B>(f: A -> B) -> Bx B { Bx { v: f(#v) } } }
+    union Maybe T = nil | T
+    methods Maybe T { fn #or0(d: T) -> T { self match { case nil => d, case v => v } } }
+    fn half(x: i32) -> ?i32 { if x % 2 == 0 { x // 2 } else { nil } }
+    fn some(xs: Array i32, ok: bool) -> ?(Array i32) { if ok { xs } else { nil } }
+    fn count_of<T>(xs: Iterable T, f: T -> bool) -> i32 { n := 0; for x in xs { if f(x) { n += 1 } }; n }
+    fn chain() -> i32 { Bx { v: [1, 2] }.map_to({ s => s.len() as i32 }).map_to({ n => n + 1 }).v }
+    fn total() -> i64 { t: i64 := (0...4).lazy().map({ k => k as i64 * 2 }).sum(); t }
+    fn empty() -> i32 { (some([1], false) or { [] }).len() as i32 }
+    fn named() -> i32 { a: ?i32 := half(3); b: ?i32 := half(8); a.or0(7) + b.or0(7) }
+    fn walk() -> i32 { count_of([1, 2, 3].lazy(), { x => x > 1 }) }
+  }!!
+  dynimport infer.sim.{chain, total, empty, named, walk}
+  print(chain())
+  print(total())
+  print(empty())
+  print(named())
+  print(walk())
+}

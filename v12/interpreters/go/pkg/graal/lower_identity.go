@@ -28,6 +28,9 @@ func (g *gen) emitIdentity(call *ast.FunctionCall) error {
 // value, or the boxed primitive.
 func (g *gen) identityOperand(typ valType) {
 	if typ.kind == kindUnion && typ.class != "" {
+		if g.boxedUnionPayload(typ) {
+			return
+		}
 		g.a.getfield(typ.class, "value", "Ljava/lang/Object;")
 		return
 	}

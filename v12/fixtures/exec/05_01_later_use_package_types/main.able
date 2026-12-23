@@ -1,0 +1,19 @@
+import exec_05_01_later_use_package_types.lib
+import able.collections.array
+
+fn run_0() -> void {
+  xs := []
+  xs.push(lib.wrap(1_i64))
+  print(xs[0]!!.x + 5_000_000_000)
+  bs := Array.new()
+  for p in lib.each_of([1, 2], { x => lib.wrap(x) }) { bs.push(p) }
+  print(bs.map({ p => p.x }).sum())
+  ms := [1, "a", 2.5]
+  print(ms.map({ v => v match { case i: i32 => `i${i}`, case s: String => s, case _ => "f" } }).join(","))
+  gs := ms.filter({ v => v match { case _: String => false, case _ => true } })
+  print(gs.len())
+}
+
+fn main() -> void {
+  run_0()
+}

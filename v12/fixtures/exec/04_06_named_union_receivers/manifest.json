@@ -1,0 +1,16 @@
+{
+  "description": "a value of ?T, !T or a written union has the methods of the named union with the same members",
+  "expect": {
+    "stdout": [
+      "2",
+      "1",
+      "i1",
+      "s",
+      "7",
+      "true",
+      "h2",
+      "7"
+    ],
+    "exit": 0
+  }
+}

@@ -120,6 +120,9 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		if len(c.returnTypeStack) == 0 && s.Operator == ast.AssignmentDeclare { // package level
 			c.typeNameReceiver = s.Right
 		}
+		if call, ok := s.Right.(*ast.FunctionCall); ok && s.Operator == ast.AssignmentDeclare {
+			c.declaredCall = call
+		}
 		rhsDiags, typ := c.checkExpressionWithExpectedType(env, s.Right, rhsExpected)
 		diags = append(diags, rhsDiags...)
 		if typ == nil {
@@ -189,7 +192,11 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		}
 		if s.Operator == ast.AssignmentDeclare {
 			diags = append(diags, c.bindPattern(env, s.Left, typ, true, intent)...)
-			c.notePendingLocal(env, s, typ)
+			using, usingDiags := c.takeDeferredUsing(c.notePendingLocal(env, s, typ))
+			diags = append(diags, usingDiags...)
+			if using != nil {
+				c.pendingLocals[len(c.pendingLocals)-1].using = using
+			}
 			if ident, ok := s.Left.(*ast.Identifier); ok && ident != nil && untypedNumericExpression(s.Right) {
 				env.markLiteralInit(ident.Name, s.Right)
 			}
