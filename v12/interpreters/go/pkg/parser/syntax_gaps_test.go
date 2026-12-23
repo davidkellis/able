@@ -111,3 +111,22 @@ func TestStaticImportScopes(t *testing.T) {
 		}
 	}
 }
+
+// A syntax error says where it is and what it could not read.
+func TestSyntaxErrorsNameTheirPlace(t *testing.T) {
+	for _, check := range []struct{ source, want string }{
+		{"union Kind =\n  | String\n  | i32\n", "parser: syntax error: near `| String` (line 2, column 3)"},
+		{"fn main() {\n  y := x +* 2\n}\n", "parser: syntax error: expected identifier (line 2, column 11)"},
+		{"fn main() {\n  print(1\n}\n", "parser: syntax error: expected ')' (line 3, column 1)"},
+	} {
+		p, err := NewModuleParser()
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = p.ParseModule([]byte(check.source))
+		p.Close()
+		if err == nil || err.Error() != check.want {
+			t.Errorf("%q: got %v, want %s", check.source, err, check.want)
+		}
+	}
+}

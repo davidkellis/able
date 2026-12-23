@@ -55,6 +55,8 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - A bound inside a blanket named implementation under an outer `using`
   (10.3.5). Now: the unnamed implementation.
 - `f := task` without an annotation (12.3.3) keeps the handle.
+- May a function body use a package-level binding declared further down the file,
+  as it may call a later function? Now: rejected as undefined.
 - Import cycles: rejected, not mentioned.
 - `5..4` counts down (8.2.5), not mentioned.
 - Character classes on multi-scalar clusters in grapheme mode. Now: every scalar

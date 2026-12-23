@@ -6,9 +6,10 @@ import able.fs
 import able.fs.{File, SeekEnd, SeekStart}
 import able.io
 import able.io.{IOError, IOErrorKind, NotFound, AlreadyExists, IsADirectory, NotADirectory, DirectoryNotEmpty, InvalidInput, Closed}
+import able.io.glob.{Glob}
 import able.io.temp
 
-## Semantics: able.fs operations return `IOError | T` instead of raising,
+## Semantics: able.fs operations return `!T` instead of raising,
 ## with typed kinds; `!` propagates them; walks are lazy and sorted; Files
 ## seek; symlinks and permissions round-trip.
 
@@ -46,8 +47,8 @@ fn run(root: String) -> !void {
 
   walk := fs.walk(root)!
   for entry in walk { print(`walk ${walk.depth()} ${rel(root, entry.path)} ${entry.is_dir}`) }
-  for path in fs.glob(`${root}/**/*.txt`)! { print(`glob ${rel(root, path)}`) }
-  print(`match ${fs.glob_match("[a-c]*.t?t", "b1.txt")} ${fs.glob_match("*", ".dot")}`)
+  for path in Glob.parse("**/*.txt")!.walk(root)! { print(`glob ${rel(root, path.to_string())}`) }
+  print(`match ${Glob.parse("[a-c]*.t?t")!.matches("b1.txt")} ${Glob.parse("*")!.matches(".dot")}`)
 
   meta := fs.stat(`${root}/sub/b.log`)!
   print(`stat ${meta.size} ${meta.is_file} ${meta.is_dir}`)
