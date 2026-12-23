@@ -265,6 +265,9 @@ type ConstraintObligation struct {
 	// designations are the `using` designations in effect where the
 	// obligation arose, for proofs deferred to the end of the module.
 	designations *designationSet
+	// undetermined marks an obligation of a call that does not fix the type
+	// parameter it is about.
+	undetermined bool
 }
 
 type TypeParameterType struct {

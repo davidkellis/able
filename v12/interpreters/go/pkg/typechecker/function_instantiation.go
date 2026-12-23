@@ -141,6 +141,7 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 	if call != nil && len(inst.Obligations) > 0 {
 		var extraObligations []ConstraintObligation
 		for i := range inst.Obligations {
+			inst.Obligations[i].undetermined = obligationUndetermined(fnType.Obligations[i], fnType.TypeParams, subst)
 			node := ast.Node(call)
 			if argNode, ok := argNodes[inst.Obligations[i].TypeParam]; ok {
 				node = argNode
