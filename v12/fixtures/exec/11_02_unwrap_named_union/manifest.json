@@ -1,0 +1,17 @@
+{
+  "description": "a success that is a named union keeps its name and methods",
+  "expect": {
+    "stdout": [
+      "b",
+      "a",
+      "b",
+      "b",
+      "other",
+      "b",
+      "7",
+      "none",
+      "true false"
+    ],
+    "exit": 0
+  }
+}

@@ -81,3 +81,33 @@ func (c *Checker) fitsAnyMember(value Type, members []Type) bool {
 	}
 	return false
 }
+
+// inferenceSuccess is what a value says about T where `!T` is expected: a
+// union's members that are not Errors, or Unknown when there are none.
+func (c *Checker) inferenceSuccess(actual Type) Type {
+	expanded := normalizeSpecialType(expandAliasForUnion(actual))
+	var members []Type
+	switch union := expanded.(type) {
+	case UnionLiteralType:
+		members = union.Members
+	case UnionType:
+		members = union.Variants
+	default:
+		if isFailureType(c, actual) {
+			return UnknownType{}
+		}
+		return actual
+	}
+	successes, failures := make([]Type, 0, len(members)), false
+	for _, member := range members {
+		if isErrorLikeType(c, member) {
+			failures = true
+		} else {
+			successes = append(successes, member)
+		}
+	}
+	if !failures {
+		return actual
+	}
+	return buildUnionType(successes...)
+}

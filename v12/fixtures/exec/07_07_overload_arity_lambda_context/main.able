@@ -1,0 +1,30 @@
+## The overloads left after arity filtering type a lambda argument when they
+## agree on its parameter (spec 7.7 step 3, 7.1.4).
+struct F { n: i32 }
+struct S { k: String }
+fn go(m: String) -> void { print(m) }
+fn go(m: String, f: F -> void) -> void { print(m); f(F { n: 1 }) }
+fn go(m: String, k: i32, f: F -> void) -> void { print(m); f(F { n: k }) }
+fn g<T>(x: i32) -> i32 { x }
+fn g<T>(x: i32, f: F -> T) -> T { f(F { n: x }) }
+fn agree(a: i32, f: F -> i32) -> i32 { f(F { n: a }) }
+fn agree(a: String, f: F -> i32) -> i32 { f(F { n: 9 }) }
+methods S {
+  fn it(self: Self, m: String) -> void { print(m) }
+  fn it(self: Self, m: String, f: F -> void) -> void { print(m); f(F { n: 1 }) }
+  fn map<A, B>(self: Self, f: F -> A) -> A { f(F { n: 4 }) }
+  fn map<A, B>(self: Self, f: F -> A, h: A -> B) -> B { h(f(F { n: 4 })) }
+}
+fn main() -> void {
+  go("with") { f => print(f.n) }
+  go("two", 3) { f => print(f.n) }
+  s := S { k: "k" }
+  s.it("m") { f => print(f.n) }
+  print(s.map({ f => f.n }, { a => a + 1 }))
+  print(agree(2) { f => f.n })
+  print(g(6) { f => f.n })
+  s.it("nested") { f =>
+    s.it("in") { h => print(h.n + f.n) }
+    go("deep") { h => print(h.n) }
+  }
+}

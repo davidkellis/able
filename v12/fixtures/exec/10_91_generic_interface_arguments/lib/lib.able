@@ -1,0 +1,31 @@
+package shapes
+
+interface Source for Self { fn pull(self: Self) -> i32 }
+interface Feed T for Self { fn feed(self: Self) -> T }
+
+struct Tool { n: i32 }
+struct Box T { v: T }
+
+fn apply<T>(source: Source, body: i32 -> T) -> T { body(source.pull()) }
+fn maybe<T>(source: ?Source, body: i32 -> T) -> T { source match { case nil => body(0), case s: Source => body(s.pull()) } }
+fn risky<T>(source: !Source, v: T) -> T { v }
+fn either<T>(source: Source | T, other: T) -> i32 { source match { case s: Source => s.pull(), case _ => 0 } }
+fn feed<T>(source: Feed T) -> T { source.feed() }
+fn feed2<T, U>(source: Feed T, body: T -> U) -> U { body(source.feed()) }
+fn pair<A, B>(source: Source, a: A, b: B, other: Source) -> i32 { source.pull() + other.pull() }
+fn go<T>(source: Source) -> i32 { source.pull() }
+fn go<T>(source: Source, v: T) -> T { v }
+methods Tool {
+  fn apply<T>(self: Self, source: Source, body: i32 -> T) -> T { body(source.pull() + self.n) }
+  fn feed<T>(self: Self, source: Feed T) -> T { source.feed() }
+  fn make<T>(source: Source, v: T) -> T { v }
+}
+methods Box V {
+  fn apply<T>(self: Self, source: Source, body: V -> T) -> T { source.pull(); body(self.v) }
+  fn plain(self: Self, source: Source) -> i32 { source.pull() }
+}
+interface Runner for Self {
+  fn run<T>(self: Self, source: Source, body: i32 -> T) -> T
+  fn twice<T>(self: Self, source: Source, body: i32 -> T) -> T { self.run(source, body) }
+}
+impl Runner for Tool { fn run<T>(self: Self, source: Source, body: i32 -> T) -> T { body(source.pull()) } }

@@ -28,3 +28,20 @@ extern java fn nanos() -> i64 { return Instant.now().getNano(); }
                       (identifier))))))))))
     (host_code_block
       (host_code_chunk))))
+
+==================
+Private extern function
+==================
+
+private extern java fn one() { return; }
+
+---
+
+(source_file
+  (extern_function
+    (host_language)
+    (function_signature
+      (identifier)
+      (parameter_list))
+    (host_code_block
+      (host_code_chunk))))

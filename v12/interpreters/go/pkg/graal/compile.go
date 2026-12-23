@@ -138,6 +138,7 @@ type gen struct {
 	updateSlots            map[*ast.StructLiteral]map[string]binding
 	channelElem            *valType
 	channelNews            map[*ast.MemberAccessExpression]valType
+	causes                 argumentCauses
 	awaitCollections       map[*ast.AwaitExpression]*ast.BlockExpression
 	dynNames               map[string]dynBinding
 	arrays                 map[string]valType
@@ -460,6 +461,11 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 	}()
 	defer g.source(stmt)()
 	defer g.inRegion(stmt)()
+	// A statement's value is discarded: what the enclosing block is expected to
+	// yield says nothing about it.
+	hint, hinted := g.hint, g.hinted
+	g.hinted = false
+	defer func() { g.hint, g.hinted = hint, hinted }()
 	if expr, ok := stmt.(ast.Expression); ok {
 		if native, err := g.nativeArrayInterfaceCall(expr); native != nil || err != nil {
 			if err != nil {

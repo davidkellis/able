@@ -1,0 +1,18 @@
+## Every arm of a match, also after a narrowing pattern, and every member of a
+## named union must fit the expected type (spec 4.1.7, 8.1.2).
+struct Bad { n: i32 }
+impl Error for Bad {
+  fn message(self: Self) -> String { "bad" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+union Big = Bad | i32 | String
+fn inner(n: i32) -> !i32 { if n == 0 { DivisionByZeroError {} } else { n } }
+fn outer(n: ?i32) -> Bad | i32 {
+  n match {
+    case nil => 0,
+    case v: i32 => inner(v)
+  }
+}
+fn narrow(b: Big) -> Bad | i32 { b }
+fn single(b: Big) -> i32 { b }
+fn main() -> void { print("unreachable") }

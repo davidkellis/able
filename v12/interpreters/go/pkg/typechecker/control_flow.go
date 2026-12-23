@@ -125,6 +125,9 @@ func (c *Checker) validateForLoopPattern(pattern ast.Pattern, elementType Type) 
 	if typeAssignable(elementType, expected) && typeAssignable(expected, elementType) {
 		return nil
 	}
+	if members, known := c.patternCoverageComponents(elementType); known && len(members) > 1 && typeAssignable(expected, elementType) {
+		return nil // one alternative of a union: reported as a narrowing pattern
+	}
 	return []Diagnostic{{
 		Message: fmt.Sprintf(
 			"typechecker: for-loop pattern expects type %s, got %s",

@@ -1,0 +1,28 @@
+{
+  "description": "generic callees of another package take interface arguments",
+  "expect": {
+    "stdout": [
+      "2",
+      "2",
+      "1",
+      "9",
+      "1",
+      "text",
+      "5",
+      "2",
+      "1",
+      "v",
+      "11",
+      "text",
+      "w",
+      "8",
+      "1",
+      "2",
+      "2",
+      "2",
+      "21",
+      "31"
+    ],
+    "exit": 0
+  }
+}

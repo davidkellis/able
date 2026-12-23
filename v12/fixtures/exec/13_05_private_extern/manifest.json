@@ -1,0 +1,11 @@
+{
+  "description": "private extern functions are local to their package",
+  "expect": {
+    "stdout": [
+      "42",
+      "7",
+      "4"
+    ],
+    "exit": 0
+  }
+}

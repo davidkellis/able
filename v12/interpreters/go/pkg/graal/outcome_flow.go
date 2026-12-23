@@ -12,6 +12,10 @@ func (g *gen) outcomeSuccessType(typ valType) (valType, error) {
 		case kindOption, kindResult:
 			visit(*value.elem)
 		case kindUnion:
+			if !g.unionCanFail(value) {
+				successes = append(successes, value)
+				return
+			}
 			for _, variant := range unionValueLayout(value).variants {
 				visit(variant)
 			}
@@ -25,12 +29,44 @@ func (g *gen) outcomeSuccessType(typ valType) (valType, error) {
 	if len(successes) == 0 {
 		return valType{kind: kindNever}, nil
 	}
+	if len(successes) == 1 {
+		return valueType(successes[0]), nil
+	}
 	return g.unionOf(successes)
+}
+
+// unionCanFail reports whether a union has a nil or Error member at any depth.
+// One that has none is a success as a whole: it keeps its declared type, and
+// with it the methods of that type.
+func (g *gen) unionCanFail(typ valType) bool {
+	switch typ.kind {
+	case kindOption, kindResult:
+		return true
+	case kindUnion:
+		for _, variant := range unionValueLayout(typ).variants {
+			if g.unionCanFail(variant) {
+				return true
+			}
+		}
+		return false
+	}
+	return typ.kind == kindNil || implementsErrorType(typ, g.structs)
+}
+
+// dispatchOutcome runs success or failure for the alternative a value holds. A
+// union that cannot fail is one alternative (see outcomeSuccessType).
+func (g *gen) dispatchOutcome(typ valType, success, failure func(valType) error) error {
+	return g.dispatchAlternatives(typ, g.unionCanFail, success, failure)
+}
+
+// dispatchLeaves is dispatchOutcome with every union taken apart.
+func (g *gen) dispatchLeaves(typ valType, success, failure func(valType) error) error {
+	return g.dispatchAlternatives(typ, func(valType) bool { return true }, success, failure)
 }
 
 // Each leaf callback must transfer control (return, throw, or jump). The stack
 // prefix is preserved independently for every alternative, including wide values.
-func (g *gen) dispatchOutcome(typ valType, success, failure func(valType) error) error {
+func (g *gen) dispatchAlternatives(typ valType, split func(valType) bool, success, failure func(valType) error) error {
 	prefix := append([]vinfo(nil), g.a.stack[:len(g.a.stack)-1]...)
 	switch typ.kind {
 	case kindFieldValue:
@@ -41,6 +77,9 @@ func (g *gen) dispatchOutcome(typ valType, success, failure func(valType) error)
 			return failure(value)
 		})
 	case kindUnion:
+		if !split(typ) {
+			return success(typ)
+		}
 		layout := unionValueLayout(typ)
 		labels := make([]string, len(layout.variants))
 		for i := range labels {
@@ -54,7 +93,7 @@ func (g *gen) dispatchOutcome(typ valType, success, failure func(valType) error)
 			g.a.setStack(append(append([]vinfo(nil), prefix...), typ.vinfo()))
 			g.a.label(label)
 			variant := g.loadUnionPayload(typ, tag)
-			if err := g.dispatchOutcome(variant, success, failure); err != nil {
+			if err := g.dispatchAlternatives(variant, split, success, failure); err != nil {
 				return err
 			}
 		}
@@ -85,7 +124,7 @@ func (g *gen) dispatchOutcome(typ valType, success, failure func(valType) error)
 		g.a.label(ok)
 		g.a.getfield(outcomeClass, "value", "Ljava/lang/Object;")
 		g.unbox(*typ.elem)
-		return g.dispatchOutcome(*typ.elem, success, failure)
+		return g.dispatchAlternatives(*typ.elem, split, success, failure)
 	default:
 		if extendsError(typ) {
 			g.emitErrorOfView()

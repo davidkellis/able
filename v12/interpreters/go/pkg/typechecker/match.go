@@ -41,13 +41,6 @@ func (c *Checker) checkMatchExpressionWithExpectedType(env *Environment, expr *a
 		if knownAlternatives && len(remaining) == 1 && c.patternUniversallyIrrefutable(env, clause.Pattern) {
 			patternSubject = remaining[0]
 		}
-		reachable := true
-		if typed, ok := clause.Pattern.(*ast.TypedPattern); ok && typed.TypeAnnotation != nil && subjectType != nil && !isUnknownType(subjectType) {
-			expected := c.resolveTypeReference(typed.TypeAnnotation)
-			if expected != nil && !isUnknownType(expected) && !typeAssignable(subjectType, expected) {
-				reachable = false
-			}
-		}
 		if clause.Pattern != nil {
 			if target, ok := clause.Pattern.(ast.AssignmentTarget); ok {
 				diags = append(diags, c.bindPattern(clauseEnv, target, patternSubject, true, nil)...)
@@ -65,8 +58,8 @@ func (c *Checker) checkMatchExpressionWithExpectedType(env *Environment, expr *a
 			bodyDiags, bodyType = c.checkExpression(clauseEnv, clause.Body)
 		}
 		diags = append(diags, bodyDiags...)
-		if !reachable {
-			bodyType = UnknownType{}
+		if len(reachDiags) != 0 {
+			bodyType = UnknownType{} // the clause is reported; its value never exists
 		}
 		branchTypes = append(branchTypes, bodyType)
 		branches = append(branches, clause.Body)

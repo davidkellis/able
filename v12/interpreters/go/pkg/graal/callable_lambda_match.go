@@ -5,15 +5,21 @@ import "able/interpreter-go/pkg/ast"
 // A contextual return annotation is a contract, not evidence that the body
 // satisfies it. Check the body before an overload can win specificity.
 func (g *gen) callableLambdaBodyMatches(lambda *ast.LambdaExpression, typ valType) bool {
+	matches, err := g.lambdaBodyMatches(lambda, typ)
+	return matches && err == nil
+}
+
+// lambdaBodyMatches also returns the error that kept the body from being typed.
+func (g *gen) lambdaBodyMatches(lambda *ast.LambdaExpression, typ valType) (bool, error) {
 	if len(lambda.GenericParams) != 0 || typ.kind != kindFunc {
-		return true
+		return true, nil
 	}
 	if contextual := g.contextualLambdas[lambda]; contextual != nil {
 		lambda = contextual
 	}
 	block := lambdaBlock(lambda)
 	if block == nil {
-		return false
+		return false, nil
 	}
 	shape := functionShape(typ)
 	definition := &ast.FunctionDefinition{ID: ast.ID("lambda argument"), Params: lambda.Params,
@@ -31,20 +37,20 @@ func (g *gen) callableLambdaBodyMatches(lambda *ast.LambdaExpression, typ valTyp
 	context.localVersions = &localVersionState{}
 	context.hint, context.hinted = shape.ret, shape.ret.kind != kindVoid
 	if err := context.prescan(definition); err != nil {
-		return false
+		return false, err
 	}
 	actual, err := context.bodyReturn(block)
 	if err != nil {
-		return false
+		return false, err
 	}
 	if shape.ret.kind == kindVoid || actual.kind == kindNever {
-		return true
+		return true, nil
 	}
 	if actual.kind == kindFieldValue || shape.ret.kind == kindFieldValue {
-		return true // The ordinary return boundary checks open semantic values.
+		return true, nil // The ordinary return boundary checks open semantic values.
 	}
 	if actual.kind == kindFuture && shape.ret.kind != kindFuture {
 		actual = actual.futureResult()
 	}
-	return context.assignable(actual, shape.ret) && argumentDictionariesMatch(actual, shape.ret, context.structs)
+	return context.assignable(actual, shape.ret) && argumentDictionariesMatch(actual, shape.ret, context.structs), nil
 }

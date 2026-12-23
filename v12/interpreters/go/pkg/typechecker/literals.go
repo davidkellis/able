@@ -524,6 +524,10 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		calleeType = inferred
 	}
 
+	if overloads, ok := calleeType.(FunctionOverloadType); ok {
+		calleeType = arityEligibleCallee(overloads, e)
+	}
+
 	// Arguments are checked after the callee so a generic call argument can be
 	// inferred against its parameter type (§7.1.4).
 	for i, arg := range e.Arguments {
@@ -542,6 +546,9 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			if want, ok := c.argumentExpectedType(calleeType, e, i, argTypes).(FunctionType); ok {
 				expected = want
 			}
+		}
+		if _, overloaded := calleeType.(FunctionOverloadType); overloaded && expected == nil && isLambda(arg) {
+			expected = c.argumentExpectedType(calleeType, e, i, argTypes)
 		}
 		if expected != nil {
 			argDiags, argType = c.checkExpressionWithExpectedType(env, arg, expected)

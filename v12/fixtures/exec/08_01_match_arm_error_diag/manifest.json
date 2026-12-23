@@ -1,0 +1,10 @@
+{
+  "description": "an arm or a union member that does not fit is a compile-time error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/08_01_match_arm_error_diag/main.able:10:32 typechecker: function 'outer' body returns i32 | !i32, expected Bad | i32",
+      "typechecker: v12/fixtures/exec/08_01_match_arm_error_diag/main.able:16:32 typechecker: function 'narrow' body returns Big, expected Bad | i32",
+      "typechecker: v12/fixtures/exec/08_01_match_arm_error_diag/main.able:17:26 typechecker: function 'single' body returns Big, expected i32"
+    ]
+  }
+}
