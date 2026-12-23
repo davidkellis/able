@@ -1,0 +1,19 @@
+{
+  "description": "Functional update entries evaluate and overwrite in source order",
+  "expect": {
+    "stdout": [
+      "1",
+      "100",
+      "100",
+      "3",
+      "100",
+      "true",
+      "a",
+      "9",
+      "7",
+      "2",
+      "2"
+    ],
+    "exit": 0
+  }
+}

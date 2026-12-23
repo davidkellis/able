@@ -438,20 +438,31 @@ func (g *gen) structLayoutOf(expr *ast.StructLiteral) (*structLayout, error) {
 		if layout == nil {
 			return nil, g.fail(expr, "unknown struct %s", expr.StructType.Name)
 		}
+		usePositionalFields(expr, layout.positional)
 		g.noteStructLiteralType(expr, typ)
 		return layout, nil
 	}
 	if template := structTemplates[expr.StructType.Name]; template != nil {
+		usePositionalFields(expr, template.positional)
 		return g.inferStructLiteral(expr, template)
 	}
 	layout := g.namedStruct(expr.StructType.Name)
 	if layout == nil {
 		return nil, g.fail(expr, "unknown struct %s", expr.StructType.Name)
 	}
+	usePositionalFields(expr, layout.positional)
 	if typ, err := g.typeOf(ast.NewSimpleTypeExpression(expr.StructType)); err == nil && typ.kind == kindStruct && typ.class == layout.className {
 		g.noteStructLiteralType(expr, typ)
 	}
 	return layout, nil
+}
+
+// usePositionalFields reads `Pair { a, b }`, parsed as shorthand fields, as
+// the positional literal it is (spec 4.5.3).
+func usePositionalFields(expr *ast.StructLiteral, positional bool) {
+	if positional && len(expr.FunctionalUpdateSources) == 0 {
+		expr.UsePositionalFields()
+	}
 }
 
 func structNamed(name string, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType) *structLayout {

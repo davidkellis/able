@@ -67,6 +67,9 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 	if hasInfo && structInfo.StructName != "" {
 		structName = structInfo.StructName
 	}
+	if hasInfo && len(structInfo.Positional) > 0 && len(expr.FunctionalUpdateSources) == 0 {
+		expr.UsePositionalFields()
+	}
 
 	if hasInfo {
 		expected := len(structInfo.TypeParams)
