@@ -659,6 +659,9 @@ func (ctx *parseContext) parseAssignmentTarget(node *sitter.Node) (ast.Assignmen
 			return nil, err
 		}
 		target, ok := expr.(ast.AssignmentTarget)
+		if _, literal := expr.(*ast.StructLiteral); literal {
+			return nil, fmt.Errorf("parser: a struct value cannot be assigned to; in a pattern, `field: Type` annotates a field and `field::name` renames it (spec 5.2.3)")
+		}
 		if !ok {
 			return nil, fmt.Errorf("parser: expression cannot be used as assignment target: %T", expr)
 		}

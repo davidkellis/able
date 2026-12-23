@@ -28,6 +28,7 @@ func TestRejectedSyntax(t *testing.T) {
 		{"fn main() { package Foo; 1 }", "package statement"},
 		{"fn main() { x := Self }", "a type is not a value"},
 		{"fn main() { x := (Array i32) }", "a type is not a value"},
+		{"fn main() { P { x: 1, y } := p }", "`field: Type` annotates a field"},
 		{"import a.{T.make::mk}\nfn mk() {}", "both imported and declared"},
 	} {
 		if _, err := parseSource(t, tc.source); err == nil || !strings.Contains(err.Error(), tc.message) {
