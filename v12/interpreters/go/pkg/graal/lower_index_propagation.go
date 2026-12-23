@@ -23,9 +23,10 @@ func (g *gen) emitPropagatingArrayRead(array valType, at ast.Node) (valType, err
 }
 
 // emitIndexFailure leaves an `xs[i]!` or `xs[i]!!` with the IndexError on the
-// stack.
+// stack. Runtime-defined code is not checked before it runs, so there `!`
+// raises where the return type has no room for the Error.
 func (g *gen) emitIndexFailure(elem valType, at ast.Node) error {
-	if g.unwrappingIndex {
+	if g.unwrappingIndex || g.inDynamicRealm() && !g.assignable(errorType(), g.fn.ret) {
 		g.wrapRaised()
 		return nil
 	}

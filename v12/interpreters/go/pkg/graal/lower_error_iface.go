@@ -85,6 +85,11 @@ func collectErrorImpls(filename string, module *ast.Module, structs map[string]*
 			return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
 		}
 		layout := layoutByClassName(structs, target.class)
+		// A builtin error and the kernel's declaration of it share a class; the
+		// name selects the one this package uses.
+		if name, ok := typeNameOf(impl.TargetType); ok && structs[name] != nil && structs[name].className == target.class {
+			layout = structs[name]
+		}
 		if target.kind != kindStruct || layout == nil {
 			return nil, fmt.Errorf("%s:%d: impl Error needs a struct target", filename, lineOf(impl))
 		}
