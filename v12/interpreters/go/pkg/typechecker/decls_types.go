@@ -164,7 +164,7 @@ func (c *declarationCollector) resolveTypeExpressionWithOptions(expr ast.TypeExp
 		if baseName == "Self" && c.hktSelfConstructor != nil {
 			// Keep the application form the interface's `Self B` substitutes
 			// to, so implementation signatures compare equal.
-			return AppliedType{Base: base, Arguments: args}
+			return applyInterfaceArgsToTargetType(base, args)
 		}
 		if unionBase, ok := base.(UnionType); ok {
 			return c.instantiateUnionType(unionBase, args)
@@ -180,7 +180,7 @@ func (c *declarationCollector) resolveTypeExpressionWithOptions(expr ast.TypeExp
 		}
 		return FunctionType{Params: params, Return: c.resolveTypeExpressionWithOptions(t.ReturnType, typeParams, opts)}
 	case *ast.NullableTypeExpression:
-		return NullableType{Inner: c.resolveTypeExpressionWithOptions(t.InnerType, typeParams, opts)}
+		return nullableOf(c.resolveTypeExpressionWithOptions(t.InnerType, typeParams, opts))
 	case *ast.ResultTypeExpression:
 		inner := c.resolveTypeExpressionWithOptions(t.InnerType, typeParams, opts)
 		if decl, ok := c.env.Lookup("Result"); ok {

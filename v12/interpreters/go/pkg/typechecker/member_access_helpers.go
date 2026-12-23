@@ -27,7 +27,7 @@ func safeAccessValueType(typ Type) Type {
 	if typeCanBeNil(typ) {
 		return typ
 	}
-	return NullableType{Inner: typ}
+	return nullableOf(typ)
 }
 
 func (c *Checker) checkMemberCallTarget(env *Environment, member *ast.MemberAccessExpression) ([]Diagnostic, Type) {

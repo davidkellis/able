@@ -21,7 +21,7 @@ func bindAliasPattern(expr ast.TypeExpression, got valType, bound map[string]val
 				structs, ifaces = home.structs, home.ifaces
 			}
 			if aliasResolving[name] {
-				return true, fmt.Errorf("type alias %s refers to itself", name)
+				return true, aliasTerminationError(name)
 			}
 			aliasResolving[name] = true
 			defer delete(aliasResolving, name)
@@ -45,7 +45,7 @@ func bindAliasPattern(expr ast.TypeExpression, got valType, bound map[string]val
 	}
 	key := fmt.Sprintf("alias:%p", template)
 	if aliasResolving[key] {
-		return true, fmt.Errorf("type alias %s refers to itself", name)
+		return true, aliasTerminationError(name)
 	}
 	aliasResolving[key] = true
 	defer delete(aliasResolving, key)

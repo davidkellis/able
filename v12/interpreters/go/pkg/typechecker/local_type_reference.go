@@ -69,9 +69,7 @@ func (c *Checker) resolveLocalTypeReference(
 		}
 
 	case *ast.NullableTypeExpression:
-		return NullableType{
-			Inner: c.resolveLocalTypeReference(env, typed.InnerType),
-		}
+		return nullableOf(c.resolveLocalTypeReference(env, typed.InnerType))
 
 	case *ast.ResultTypeExpression:
 		inner := c.resolveLocalTypeReference(env, typed.InnerType)

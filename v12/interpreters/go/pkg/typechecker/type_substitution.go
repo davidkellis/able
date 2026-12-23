@@ -61,7 +61,7 @@ func substituteType(t Type, subst map[string]Type) Type {
 	case ArrayType:
 		return ArrayType{Element: substituteType(v.Element, subst)}
 	case NullableType:
-		return NullableType{Inner: substituteType(v.Inner, subst)}
+		return nullableOf(substituteType(v.Inner, subst))
 	case RangeType:
 		return RangeType{Element: substituteType(v.Element, subst)}
 	case UnionType:
