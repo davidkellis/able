@@ -63,6 +63,14 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
   annotated lambda (6.1.7, 7.1.4)? Now: it needs an annotation.
 - `v := x or { e => ... e ... }` where `x` may be nil and `e` is then unbound
   (11.2.4): reject it? Now: fails when `e` is read.
+- Two wildcard imports with the same name that nothing uses, or a local definition
+  with a wildcard's name (13.4): an error? Now: yes, both.
+- 14.2.2 writes `Result Regex RegexError`, but `Result` takes one parameter (4.6).
+- `RegexError.UnsupportedFeature` (14.2.1): are union-qualified variant names meant?
+- `a..b` over a user type with a `Range` implementation: 14 suggests it, 8.2.5
+  allows integers only. Now: integers only.
+- 13.3 does not define `targets:`, `path:`, `git:` and `tag:` in `package.yml`.
+- 17.2 does not say how test filters match, nor the exit code of an empty selection.
 - A discarded `!T` in statement position: accepted silently today. Should the
   checker warn, with `or {}` as the way to say it is meant? A trial lint over the
   stdlib found one real defect (zip extraction ignored a failed close).
